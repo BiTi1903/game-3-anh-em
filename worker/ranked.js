@@ -33,15 +33,11 @@ function rankPage(result,mode,offset){
 async function ranking(db,id,kind,offset){
  const start=offset??0,end=start+pageSize+1;
  if(!Number.isSafeInteger(end)||!Number.isSafeInteger(start)||start<0||offset===null)return fail('Trang không hợp lệ.');
- if(['diff','color','mazeSolo'].includes(kind)){
-  const stageExpr=kind==='diff'
-   ?"CAST(coalesce(json_extract(data,'$.diffBest'),0) AS INTEGER)"
-   :kind==='color'
+ if(['color','mazeSolo'].includes(kind)){
+  const stageExpr=kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBest'),0) AS INTEGER)"
    :"CAST(coalesce(json_extract(data,'$.mazeStages'),(CASE WHEN json_extract(data,'$.gardenTimes.solo1')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo2')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo3')>0 THEN 1 ELSE 0 END)) AS INTEGER)";
-  const timeExpr=kind==='diff'
-   ?"CAST(coalesce(json_extract(data,'$.diffBestTime'),0) AS REAL)"
-   :kind==='color'
+  const timeExpr=kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBestTime'),0) AS REAL)"
    :"CAST(coalesce(json_extract(data,'$.mazeBestTime'),round((coalesce(json_extract(data,'$.gardenTimes.solo1'),0)+coalesce(json_extract(data,'$.gardenTimes.solo2'),0)+coalesce(json_extract(data,'$.gardenTimes.solo3'),0))/1000.0,1)) AS REAL)";
   // Rank the indexed prefix, including earlier ties, before selecting this page.

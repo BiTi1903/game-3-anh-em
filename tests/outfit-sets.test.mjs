@@ -7,7 +7,7 @@ import {priceOf,lookFor} from '../public/closet.js';
 
 test('All complete sets fit the avatar, preserve pet and pose, and debit only missing items',()=>{
  for(const hero of [0,1])for(let i=0;i<setCount;i++){
-  const before=player({hero,coins:40000});
+  const before=player({hero,coins:40000,farm:{nursery:2,hatched:[3]}});
   before.look[32]=3;before.look[38]=2;
   const offer=outfitSet(before,i);
   assert.equal(offer.missing.length,6);
@@ -46,7 +46,7 @@ test('A locked preview can suggest a paid set without lending any piece to a fre
 });
 
 test('Previewing the other avatar cannot equip its starter or premium clothing in a save',()=>{
- assert.equal(setCount,24);
+ assert.equal(setCount,26);
  for(const hero of [0,1]){
   const u=player({hero}),other=player({hero:1-hero});
   const names=new Set(Array.from({length:setCount},(_,i)=>outfitSet(u,i).name));

@@ -4,7 +4,7 @@ import {wearingSet} from './outfit-sets.js';
 import {collectionOutfit} from './wedding.js';
 import {priceOf} from './closet.js';
 
-// Extra cuts use the same coordinates, dye channels and material cache as the base
+// Extra cuts use the same coordinates and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
 // the static-body merge on both the WebGL and the software renderer.
 export function adorn(look,a,top,limbs,kit){

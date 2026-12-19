@@ -5,7 +5,7 @@ import {studio} from '../public/models.js';
 import {animatePet,petAction,petFrame,petLine} from '../public/pets.js';
 import {offer,options} from '../public/closet.js';
 
-test('Each companion unlocks by progress, fits the viewer and reacts after scene batching',t=>{
+test('Each companion unlocks only by hatching, fits the viewer and reacts after scene batching',t=>{
  const now=2000;
  t.mock.method(performance,'now',()=>now);
  const scene=new Scene(),s=studio(),pets=options.find(o=>o.slot===32).list;
@@ -14,9 +14,10 @@ test('Each companion unlocks by progress, fits the viewer and reacts after scene
  assert.equal(empty.children.length,0);
  empty.removeFromParent();
  for(let id=1;id<pets.length;id++){
-  const {owned,need}=offer({hero:0},32,id);
+  const {owned}=offer({hero:0},32,id);
   assert.equal(owned,false,pets[id]);
-  assert.ok(need>0&&offer({hero:0,tasksDone:need},32,id).owned);
+  assert.equal(offer({hero:0,tasksDone:5000,xp:99999},32,id).owned,false);
+  assert.ok(offer({hero:0,farm:{nursery:2,hatched:[id]}},32,id).owned);
   const pet=s.petModel(scene,id);
   s.batch(scene);
   assert.equal(pet.animated,true);
@@ -45,16 +46,17 @@ test('Each companion unlocks by progress, fits the viewer and reacts after scene
  s.dispose(scene)
 });
 
-test('Pet evolution follows saved XP for every companion and does not alter old outfit slots',async()=>{
- const {player,petMilestones}=await import('../public/player.js');
+test('Pet evolution follows feeding progress for every companion and does not alter old outfit slots',async()=>{
+ const {player}=await import('../public/player.js');
  const scene=new Scene(),s=studio();
  for(let stage=0;stage<4;stage++){
-  const u=player({xp:petMilestones[stage],look:Array(51).fill(0)});
+  const look=Array(51).fill(0);look[32]=1;
+  const u=player({xp:99999,look,farm:{nursery:2,hatched:[1],fed:{1:[0,2,20,50][stage]}}});
   assert.equal(u.look[51],stage);
   for(let id=1;id<options[32-7].list.length;id++){
    const pet=s.petModel(scene,id,stage);
    pet.animate(.53);
-   assert.equal(pet.scale.x,([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
+   assert.equal(pet.scale.x,id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
    const [y,span]=petFrame(id,stage);
    const bounds=new Box3().setFromObject(pet,true);
    if(id<8)assert.ok(bounds.max.y<.85);
@@ -78,7 +80,7 @@ test('Companion lines cycle without adjacent repeats, even across refills',()=>{
 test('Saved crops mature once and individual pet levels unlock farming skills without changing coins or XP',async()=>{
  const {player,evolution}=await import('../public/player.js');
  const {tend,petLevel}=await import('../public/farm.js');
- let u=player(),t=1000;
+ let u=player({farm:{nursery:2,hatched:[1]}}),t=1000;
  const plot=(i,c=0)=>tend(u,1,'plot',i,c,t);
  assert.ok(plot(0));assert.ok(!plot(0));t+=14999;assert.ok(!plot(0));
  u=player(JSON.parse(JSON.stringify(u)));t++;assert.ok(plot(0));
@@ -99,8 +101,8 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
   while(tend(u,1,'feed')){}
  }
  assert.equal(evolution(u,1),3);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
- assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(offer(u,32,12).owned&&offer(u,32,13).owned);
- assert.ok(tend(u,1,'replant',0,0,t,id=>offer(u,32,id).owned));
+ assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(!offer(u,32,12).owned&&!offer(u,32,13).owned);
+ assert.ok(tend(u,1,'replant',0,0,t));
  t+=180000;
  assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
  assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
@@ -110,7 +112,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
 test('Harvest preserves ripe crops at capacity, spends real stock on orders and upgrades the barn',async()=>{
  const {player}=await import('../public/player.js');
  const {tend,capacity,stored}=await import('../public/farm.js');
- const u=player({farm:{harvests:5,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
+ const u=player({farm:{nursery:2,hatched:[1],harvests:5,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
  assert.ok(tend(u,1,'collect'));
  assert.equal(u.farm.harvests,6);
  assert.equal(u.farm.plots.length,6);
@@ -149,13 +151,13 @@ test('The bakery finishes jobs in order across reloads and grants each portion o
  assert.ok(!act('take',47000))
 });
 
-test('Eggs require two trained pets, trips keep their original pet, and both survive save and reload',async()=>{
+test('Advanced eggs require two trained pets, trips keep their original pet, and both survive save and reload',async()=>{
  const {player}=await import('../public/player.js');
  const {tend}=await import('../public/farm.js');
  const {validEconomy}=await import('../worker/economy.js');
- const before=player({farm:{harvests:3,fed:{1:2},stars:4,food:2}});
+ const before=player({farm:{nursery:2,hatched:[1,2],harvests:6,fed:{1:2},stars:4,food:2}});
  let u=structuredClone(before);
- const act=(op,t=0,id=1)=>tend(u,id,op,0,0,t,k=>offer(u,32,k).owned);
+ const act=(op,t=0,id=1)=>tend(u,id,op,op==='breed'?5:0,0,t);
  assert.ok(!act('breed'));
  assert.ok(!act('helper',0,14));
  assert.ok(act('feed',0,2));

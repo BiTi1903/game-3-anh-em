@@ -7,19 +7,22 @@ import {hashText} from '../worker/access.js';
 import {player,choices,genders} from '../public/player.js';
 import {options,cleanLook,offer,lookLength} from '../public/closet.js';
 
-test('A simple free starter, sixteen skin tones and independent outfit colors',()=>{
+test('A simple free starter, sixteen skin tones and fixed item colors',()=>{
  assert.deepEqual(choices,[1,0]);assert.deepEqual(choices.map(i=>genders[i]),['Nam','Nữ']);
  assert.equal(new Set(choices.map(hero=>player({hero}).look.join(','))).size,2);
  for(const hero of choices){
   const u=player({hero});
   assert.equal(u.look.length,lookLength);
   for(const o of options)assert.ok(offer(u,o.slot,u.look[o.slot]).owned);
-  for(const slot of [15,22,46,47,49]){
-   const o=options[slot-7];
-   assert.equal(o.colors.length,16);
-   assert.equal(o.free,slot===15?16:5);
-   for(let v=0;v<16;v++)assert.equal(offer(u,slot,v).owned,slot===15||[0,1,2,3,8].includes(v))
+  assert.equal(options[15-7].colors.length,16);
+  for(let v=0;v<16;v++)assert.ok(offer(u,15,v).owned);
+  const changed=u.look.slice();
+  for(const slot of [0,4,5,8,22,46,47,49]){
+   changed[slot]=2;
+   if(slot>=7)assert.equal(offer(u,slot,2).owned,false)
   }
+  const normalized=player({...u,look:changed,favorites:[changed]});
+  assert.deepEqual(normalized.look,u.look);assert.deepEqual(normalized.favorites,[u.look]);
   assert.equal(u.hero,hero);assert.deepEqual(Object.keys(u.looks),[String(hero)])
  }
  const bad=cleanLook(Array(70).fill(1000));
@@ -82,10 +85,10 @@ test('First password setup keeps a legacy PIN and all prior progress and cannot 
  assert.ok(!sql.prepare("SELECT verifier FROM player_saves").get().verifier.includes('Legacy-Test'));
  sql.close()
 });
-test('Seven original groups now share selectors, keep earlier unlocks and clear conflicting overrides',async()=>{
+test('Four original accessory groups now share selectors, keep earlier unlocks and clear conflicting overrides',async()=>{
  const {items,choose,selected,access}=await import('../public/wardrobe.js');
  const u=player({hero:1});assert.equal(u.coins,0);
- for(const [key,slot] of [8,19,25,26,22,47,27].entries()){
+ for(const [key,slot] of [[1,19],[2,25],[3,26],[6,27]]){
   const all=items(slot),tail=all.slice(-3);
   assert.equal(tail[0].key,key);
   assert.equal(access(u,slot,tail[0]).owned,false);
@@ -98,7 +101,7 @@ test('Seven original groups now share selectors, keep earlier unlocks and clear 
  }
  const {unlocked,newItems}=await import('../public/unlocks.js');
  const before=unlocked(u);u.tasksDone=2;
- assert.ok(newItems(before,unlocked(u)).some(a=>a[2]==='Mèo cam'));
+ assert.ok(!newItems(before,unlocked(u)).some(a=>a[2]==='Mèo cam'));
  assert.ok(newItems(before,unlocked(u)).some(a=>a[2]==='Tôm sú'));
  assert.deepEqual(newItems(unlocked(u),unlocked(u)),[])
 });

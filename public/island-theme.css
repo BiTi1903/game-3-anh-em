@@ -1,0 +1,70 @@
+/* Sky, paper and stitched labels. Leave gameplay indicators and canvas
+   colours alone: team colours and the colour puzzle are part of the rules. */
+body #lobby{background:#a7dfee url(art/cloud-port.webp) center/cover}
+body #lobby :is(#profile,#tools button,.glass#onlineBar,#plazaChat button,#party.glass):not([hidden]){
+ background:var(--evergreen);color:var(--cream);border:1.5px solid #f0fcff;box-shadow:0 3px 0 #24446f9c,0 5px 14px #254d6926
+}
+body #lobby #menu button.glass,body #lobby #hobbies button.glass,body #lobby button#shopGold{
+ background:linear-gradient(155deg,#fffef6,#edf8fa);color:#294262;text-shadow:none;border:2px solid var(--cloud-border);box-shadow:inset 0 0 0 2px white,inset 0 -5px #c1dce5,0 3px 0 #3555778c,0 5px 12px #24587324
+}
+body #lobby #menu button.glass .illustration,body #lobby #hobbies button.glass .illustration{height:65%;width:auto;filter:saturate(.83) drop-shadow(0 2px 1px #35456530)}
+body #lobby #shopGold .illustration{width:1.45em;margin-right:.3em}
+body #lobby #tools .illustration{width:min(1.6em,78%);height:auto}
+body #lobby #base{
+ border:2px solid #fbffff;border-radius:50%;isolation:isolate;
+ background:radial-gradient(ellipse,#4165a781 0%,#c8ecffc7 34%,#fafcff 53%,#9ddfff 60%,#faffff 64%,#52bbee 70%);
+ box-shadow:0 0 16px 6px #ecffffcc,0 4px #62beea,0 8px 10px #32669965,inset 0 0 9px white
+}
+body #lobby #base::before{
+ content:"";position:absolute;inset:22% -8% -25%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 11% 46% at 12% 48%,#fff 53%,transparent 74%),
+ radial-gradient(ellipse 14% 48% at 22% 58%,#e5faff 55%,transparent 72%),
+ radial-gradient(ellipse 13% 45% at 80% 53%,#fff 61%,transparent 74%),
+ radial-gradient(ellipse 11% 46% at 90% 40%,#f3ffff 54%,transparent 76%);
+ opacity:.83
+}
+body #lobby #map,body #lobby #play:is([data-act=modes],[data-act=follow]),body #lobby #play[data-act=create]{
+ background:var(--amber);color:#42290c;border:2px solid #a46637;border-radius:24px;box-shadow:var(--raised);outline:var(--stitch);outline-offset:-6px;text-shadow:0 1px #fffff377
+}
+body #lobby #play[data-act=create]{background:var(--evergreen);color:var(--cream);text-shadow:none;border-color:#254b60;box-shadow:0 3px #22425c}
+body #lobby button:active{filter:brightness(.93)}
+body #modal:not(.farmView),body #modal.custom10,body #prizes{
+ background:var(--paper);color:var(--ink);border:2px solid #507386;box-shadow:0 6px 0 #253c66ae,0 14px 42px #22161150
+}
+body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
+body #modal .modal-head h2{color:#fff6dc;text-shadow:0 2px #1a2825}
+body #modal .modal-head .exit{background:#c55462;color:white;border:1px solid #ffdb94}
+body #modal:not(.farmView) :is(button.light,button.chooseHands,.itemFilter,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
+ background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;box-shadow:inset 0 -3px #91bbd066,0 2px #3e698629;text-shadow:none
+}
+body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
+body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);box-shadow:0 2px #162b22;border-color:#8bbbc9}
+body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:last-child:not(:disabled),body #prizes .yellow{
+ background:linear-gradient(#ffe095,#e6ac46);color:#4c2c0f;border:1px solid #936022;box-shadow:inset 0 2px #fff0ca,0 3px #8c5427;text-shadow:none
+}
+body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
+body #modal .gameShelf button[data-act]{background:linear-gradient(165deg,#fffefa,#fff5dc);box-shadow:0 3px #aa895c55}
+body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:#e2eef0;color:#304761}
+body #modal.custom10 #swatch10 button:not(.set,.worn,[data-state=owned]){background:#fff9ed;border-color:#d6d9cc;color:#493721}
+body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0b8}
+body #modal.custom10 .mirror button{background:#2b566fe8}
+body #modal #rankRows>div{color:#283d31;background:#fff9ec;border:1px solid #e7d4ae}
+body #modal #rankRows>div.myRow{background:#ffecb7;border-color:#b6802f}
+body #toast{border:2px solid #ecc178;background:#143f39f7;color:#fffbe8;box-shadow:0 4px #46321d5e,0 10px 28px #36251032}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
+ border:1px solid #9d7544;background:var(--paper);color:#3a342d;text-shadow:none;box-shadow:0 2px #49331c4d
+}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:linear-gradient(#ffdf91,#edb655);color:#462510}
+body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#maze .mHeader,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
+body #colorGame,body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
+body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
+@media(orientation:portrait){body #lobby{background-position:36% center}}
+
+body #lobby #hobbies button.glass{border-radius:19px 19px 14px 14px}
+body #lobby #hobbies button[data-act=farm]{background:linear-gradient(#faffe9,#e4f4ce);border-color:#50785f;box-shadow:inset 0 0 0 2px white,inset 0 -5px #b6d79f,0 3px #30533470}
+body #lobby #menu button[data-act=dress]{background:linear-gradient(#fffdf5,#ffe7e9);box-shadow:inset 0 0 0 2px white,inset 0 -5px #eacabf,0 3px #96536970}
+body #lobby :is(#tools button,#profile){background:linear-gradient(145deg,#375888,#244771)}
+body #modal:not(.farmView) .modal-head{outline:var(--stitch);outline-offset:-5px}
+body #modal :is(button,article) .illustration{filter:saturate(.78)}

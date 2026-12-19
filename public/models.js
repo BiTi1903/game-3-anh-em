@@ -1,10 +1,11 @@
+import {hairOf,shirtOf} from './garment-colors.js';
 import {tailoring} from './tailoring.js';
 import {atelier} from './atelier.js';
 import {hairLocks} from './runway.js';
 import {gait} from './locomotion.js';
 import {makePet,animatePet} from './pets.js';
 import {adorn} from './finery.js';
-import {hairPaint,fabrics,eyes,makeup,heightOf,skinOf,lookFor} from './closet.js';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js';
 import * as T from './three.module.min.js';
 import {RoundedBoxGeometry} from './rounded.js';
 import {thumb} from './food-art.js';
@@ -17,8 +18,8 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 export function studio({compact=false,redraw}={}){
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
- const satinSpec=new T.Color(0x3a3448);
- const mat=c=>c.isMaterial?c:cached(materials,c.isColor?c.getHex():c,()=>new T.MeshPhongMaterial({color:c,shininess:22,specular:satinSpec}));
+ const satinSpec=new T.Color(0x302b39);
+ const mat=c=>c.isMaterial?c:cached(materials,c.isColor?c.getHex():c,()=>new T.MeshPhongMaterial({color:c,shininess:18,specular:satinSpec}));
  const glow=c=>cached(materials,'g'+c,()=>new T.MeshBasicMaterial({color:c}));
  function mesh(p,geo,c,x,y,z){const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);p.add(m);return m}
  const geo=(key,make)=>cached(geos,key,make);
@@ -62,23 +63,23 @@ export function studio({compact=false,redraw}={}){
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?2:4;return t
   })
  }
- // Reuse one neutral weave across dye colours. Small icons and CPU scenes
+ // Reuse one neutral weave across fabric colours. Small icons and CPU scenes
  // keep their single batched colour shader and never fetch this texture.
- function silk(color){
+ function silk(color,pattern='brocade'){
   if(!redraw)return color;
-  const map=tex('brocade',512,512,(g,w,h)=>{
+  const map=tex(pattern,512,512,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
    const image=new Image();
    image.onload=()=>{
-    const t=textures.get('brocade');
+    const t=textures.get(pattern);
     if(!t)return;
-    g.drawImage(image,0,0,w,h);t.needsUpdate=true;redraw()
+    g.globalAlpha=.68;g.drawImage(image,0,0,w,h);t.needsUpdate=true;redraw()
    };
-   image.src='art/brocade.webp'
+   image.src='art/'+pattern+'.webp'
   });
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=T.NoColorSpace;
-  return cached(materials,'silk:'+color,()=>new T.MeshPhongMaterial({map,color,shininess:12,specular:0x201a17}))
+  return cached(materials,pattern+':'+color,()=>new T.MeshPhongMaterial({map,color,shininess:12,specular:0x201a17}))
  }
  function flat(p,x,y,z,w,h,t,lay=false,transparent=false){
   const m=mesh(p,geo('rect',()=>new T.PlaneGeometry()),cached(materials,t.uuid+transparent,()=>new T.MeshBasicMaterial({map:t,transparent,alphaTest:transparent?.005:.45,depthWrite:!transparent})),x,y,z);
@@ -124,7 +125,7 @@ export function studio({compact=false,redraw}={}){
   ['position','normal','color'].forEach((key,i)=>b.setAttribute(key,new T.InterleavedBufferAttribute(data,3,i*3)));
   b.setIndex(new T.BufferAttribute(indices,1));
   if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
-  mesh(p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:22,specular:satinSpec})),0,0,0)
+  mesh(p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
  }
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
@@ -194,9 +195,7 @@ export function studio({compact=false,redraw}={}){
   const rigged=!!rig,arenaKit=rig==='arena';
   if(hero===0||hero===1)look=lookFor(hero,look);
   const theme=atelier[look[21]-41],footwear=atelier[look[24]-12]?.colors;
-  const hue=theme?.colors[3]||[0xff5297,0x4462c6,0xaa55de,0xffad29][hero]||0xde567f;
-  const color=hairPaint[look[8]]||[hue,0xf69494,0x5197d4,0xe1cebd][look[0]||0]||hue;
-  const base=[0xd93667,0x2780cc,0x9a4acd,0x169872][hero],apron=fabrics[look[22]]||[base,0x24afd5,0xffae2c,0xb078ee][look[4]||0]||base;
+  const color=hairOf(look),apron=shirtOf(look,hero);
   const skin=skinOf(look),a=group(parent),top=group(a,0,1.306,0),limbs=[],knees=[];
   const [style,,bang,eyesKind,iris,shape,nose,lip,,blush,brow,glasses,cap,clip,coat,,skirt,shoes,ear,neck,pack,wings]=Array.from({length:22},(_,i)=>look[i+7]||0);
   const [earType,mouth,stud,pendant,tiara,bracelet]=[39,40,41,42,43,44].map(i=>look[i]||0);
@@ -204,7 +203,7 @@ export function studio({compact=false,redraw}={}){
   const [prank,funHat,costume,silly]=[33,34,35,36].map(i=>look[i]||0);
   const wide=[1,.79,.91,1.11,1.23][look[30]]||1,head=[1,.87,1.085,1.16][look[31]]||1;
   a.scale.set(wide,heightOf(look),1);top.scale.set(head*([1,1.08,.91,.911,1.08][shape]||1)/Math.sqrt(wide),head*([1,.93,1.085,.91,1.042][shape]||1)/Math.sqrt(heightOf(look)),head);
-  const bottom=fabrics[look[46]],trim=fabrics[look[49]]||ivory,print=look[48]||0;
+  const bottom=[0x243351,0xd96d89,0x4568a4,0x8d7295,0x4a625e,0xdd9d77][skirt],trim=ivory,print=look[48]||0;
   const growth=look[50]||0;
   a.scale.multiplyScalar(1+growth*.052);
   if(growth){
@@ -213,7 +212,7 @@ export function studio({compact=false,redraw}={}){
     glint.rotation.z=.24+i*.16
    }
   }
-  const boot=fabrics[look[47]]||footwear?.[0]||[0,0x59d3bf,red,brass][look[5]]||[navy,0xba6544,peach,0xb27644,ivory,brass,0xd9589c,0x1b5496,ivory,0x222743,0xeedaf6,0x493358][shoes]||navy;
+  const boot=footwear?.[0]||[navy,0xba6544,peach,0xb27644,ivory,brass,0xd9589c,0x1b5496,ivory,0x222743,0xeedaf6,0x493358][shoes]||navy;
   const badge=(p,x,y,z,w,k)=>flat(p,x,y,z,w,w,icon(k));
 
   const cloth=theme?.colors[0]||(coat||customer?apron:ivory);
@@ -237,7 +236,7 @@ export function studio({compact=false,redraw}={}){
    if(classic){
     ball(arm,u*.01,-.038,.01,.113,.106,.111,cloth,12);
     bar(arm,[u*.015,-.047,.014],[u*.064,-.217,.068],.106,cloth);
-    if(look[49]||coat<4)bar(arm,[u*.044,-.144,.044],[u*.057,-.186,.058],.109,trim);
+    if(coat<4)bar(arm,[u*.044,-.144,.044],[u*.057,-.186,.058],.109,trim);
     if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.109,bottom||trim)
    }else bar(arm,[u*.04,-.13,.04],[u*.064,-.22,.065],.079,skin);
    const glove=hands?.indices[0]?hands.palette[0]:skin;
@@ -252,12 +251,19 @@ export function studio({compact=false,redraw}={}){
    if(coat===5)for(let i=0;i<3;i++)cyl(arm,.024*u,-.05*i,.02,.106,.019,trim);
    if(coat===6)orb(arm,0,-.029,0,.137,peach)
   }
-  if(classic)tailor.jacket(a,cloth,customer&&(look[49]||coat<=2)?trim:null,false);
+  if(classic)tailor.jacket(a,cloth,customer&&coat<=2?trim:null,false);
   if(skirt<20)cyl(a,0,.433,0,.261,.142,bottom||(skirt===2?0x4568a4:navy),.251);
   if([1,3,5].includes(skirt)){
    const fabric=bottom||(skirt===5?peach:apron);
    tailor.skirt(a,fabric,trim,.54,skirt===3?.277:.321,.397,10);
    if(skirt===3)tailor.skirt(a,fabric,trim,.563,.387,.379,10)
+  }
+  if(customer&&(coat===1||coat===2)){
+   for(const d of [-1,1]){
+    bar(a,[d*.196,.867,.206],[0,.68,.28],.032,coat===1?0xd46983:ivory);
+    ball(a,d*.075,.673,.292,.083,.047,.033,coat===1?0xbc4169:0x36746e,12).rotation.z=d*.28
+   }
+   ball(a,0,.676,.327,.032,.032,.019,brass)
   }
   if(coat===3||!customer&&classic){
    box(a,0,.641,.243,.397,.4,.104,customer?(bottom||0x5577bd):apron,.042);
@@ -339,9 +345,9 @@ export function studio({compact=false,redraw}={}){
    ball(top,0,.395,-.457,.158,.163,.16,color)
   }
   const lids=group(top,0,-.044,0);
-  const eyeGlow=new T.Color(eyes[iris]||espresso).lerp(new T.Color(0xffffff),.46);
+  const eyeGlow=new T.Color(eyes[iris]||0x783f25).lerp(new T.Color(0xffcc99),.38);
   for(const u of [-1,1]){
-   const x=u*.155,eyec=eyes[iris]||espresso;
+   const x=u*.155,eyec=iris?eyes[iris]:0x633738;
    if(expression===14)mesh(top,new T.TorusGeometry(.052,.011,8,18,pi),espresso,x,-.023,.457).rotation.z=pi;
    else if(expression===17){
     ball(top,x,-.043,.446,.08,.083,.025,ivory);
@@ -352,20 +358,21 @@ export function studio({compact=false,redraw}={}){
    }else if(eyesKind===3||[6,15,18].includes(expression)||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
    else{
     const start=top.children.length;
-    const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.089;
-    if([4,5,12,13,14,15].includes(look[15]))ball(top,x,-.044,.425,.074,sy+.006,.028,ivory,20);
+    const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.094;
+    ball(top,x,-.044,.425,.081,sy+.006,.029,ivory,22);
+    if(!hero&&eyesKind!==4)ball(top,x+u*.063,-.038+sy*.61,.437,.024,.008,.009,espresso,10).rotation.z=u*.55;
     ball(top,x,-.04,.428,.071,sy+.004,.031,espresso,20);
     ball(top,x,-.044,.449,.059,sy*.9,.018,eyec,20);
     ball(top,x,-.044-sy*.36,.458,.038,sy*.34,.012,eyeGlow,14);
-    ball(top,x,-.042,.461,.034,sy*.62,.012,0x22142b,16);
-    ball(top,x-.018,-.038+sy*.44,.475,.02,.022,.009,glow(0xffffff),10);
+    ball(top,x,-.042,.461,.041,sy*.64,.012,0x22142b,16);
+    ball(top,x-.018,-.038+sy*.44,.475,.022,.024,.009,glow(0xffffff),10);
     ball(top,x+.022,-.048-sy*.26,.474,.011,.011,.007,glow(0xfffcee),8);
     if(eyesKind===1||eyesKind===5)orb(top,x+.016,-.042+sy*.15,.476,.01,glow(0xffffff));
     for(const part of top.children.slice(start)){
      part.position.y+=.044;lids.add(part)
     }
    }
-   ball(top,x,.079,.418,.061,.011,.019,espresso).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.17,0,.4,-.41][brow]||0);
+   ball(top,x,.086,.418,.056,.010,.018,0x653938).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.11,0,.4,-.41][brow]||0);
    if(blush<3)ball(top,u*.247,-.13,.37,.065,.028,.016,blush===1?0xfb8852:0xff8885);
    if(blush===2)for(let i=0;i<3;i++)orb(top,u*(.206+i*.033),-.128-(i%2)*.024,.403-i*.016,.01,wood);
    if(blush===3||blush===4)badge(top,u*.252,-.132,.414,.091,blush===3?'heart':'goldstar');
@@ -377,6 +384,10 @@ export function studio({compact=false,redraw}={}){
    const locks=style===1||style===3;
    ball(top,u*.389,locks?-.049:.04,.155,.096,style===3?.392:locks?.288:.199,.129,color).rotation.z=u*.12;
    if(style===2||!style&&hero===2)ball(top,u*.43,.169,-.13,.194,style===2?.191:.256,.19,color);
+   if(style===2&&!tiara&&!cap){
+    for(const j of [-1,1])ball(top,u*(.408+j*.047),.167+j*.033,.075,.069,.036,.031,ivory,12).rotation.z=u*.62;
+    ball(top,u*.421,.128,.071,.032,.117,.024,ivory,10).rotation.z=u*.29
+   }
    if(style===7){
     for(let i=0;i<6;i++){
      const lock=ball(top,u*(.422+.045*Math.sin(i*1.6)),.083-i*.106,.133+i*.015,.081,.106,.097,color);

@@ -7,8 +7,7 @@ export const phrases={
  maze:['Lối này!','Chờ mình!','Thấy cửa rồi!'],
  kitchen:['Mình làm bánh','Mình pha trà','Xong rồi!'],
  duels:['Tới bạn!','Nước hay!','Chơi lại nhé?'],
- diffGame:['Thấy rồi!','Khó quá!','Qua màn rồi!'],
- color:['Màu này!','Tinh mắt quá!','Thử lại nhé!']
+ color:['Thấy rồi!','Khó quá!','Qua màn rồi!','Màu này!','Tinh mắt quá!','Thử lại nhé!']
 };
 
 // The first snapshot is history, even when empty. Later snapshots can arrive out of order.
@@ -23,7 +22,7 @@ export function chatCursor(){
  }
 }
 
-const slots={tableGames:'.felt header,.pool header',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',diffGame:'.diffBar'};
+const slots={tableGames:'.felt header,.pool header',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" fill="none">'+path+'</svg>';
 const face=icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 9v1m8-1v1m-7 3q3 3.6 6 0"/>');
 const bell=icon('<path d="M6 9a6 6 0 0 1 12 0c0 5 1 5 2 7H4c1-2 2-2 2-7Zm4 11q2 2 4 0"/><path class="quietLine" d="M3 3 21 21"/>');

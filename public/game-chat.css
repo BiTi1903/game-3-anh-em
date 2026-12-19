@@ -14,8 +14,8 @@
 #hud #gameChatToggle{margin-left:auto;margin-right:8px}
 #kitchen #gameChatToggle{height:38px;min-height:36px}
 #kitchen #gameChatToggle i{top:-1px}
-#diffGame .diffBar{position:static;height:auto;flex-shrink:0}
-#diffGame #gameChatToggle{height:38px;min-height:36px}
+#colorGame .hueBar{position:static;height:auto;flex-shrink:0}
+#colorGame #gameChatToggle{height:38px;min-height:36px}
 #duels .duelSide header{gap:5px}
 #duels .duelSide header b{min-width:0}
 #gameChat,#gameChatPop{
@@ -81,14 +81,11 @@
 @media(max-width:650px){
  #duels .duelSide header button:first-child{padding-inline:5px;white-space:nowrap}
  #duels .duelSide header b{font-size:13px}
- #diffGame .diffBar{gap:4px;padding:4px 6px}
- #diffGame .diffTitle{min-width:0;flex-basis:46%}
- #diffGame .diffTitle b{font-size:13px}
- @media(orientation:portrait){
-  #diffGame .diffBoard{grid-template-rows:repeat(2,minmax(0,1fr))}
-  #diffGame .diffBoard canvas{max-height:calc(43dvh - 54px)}
- }
- #diffGame .colorGrid{width:min(88vw,67dvh,500px)}
+ #colorGame .hueBar{gap:4px;padding:4px 6px}
+ #colorGame .hueTitle{min-width:0;flex-basis:46%}
+ #colorGame .hueTitle b{font-size:13px}
+
+ #colorGame .colorGrid{width:min(88vw,67dvh,500px)}
 }
 @media(max-width:400px){
  #maze .mHeader button:not(#gameChatToggle){padding-inline:7px}
@@ -159,11 +156,7 @@ body:has(dialog[open]) #roomNotice,body:has(#gameChat:not([hidden])) #roomNotice
 @media(max-width:359px){
  #kitchen .panTop button{font-size:12px;padding-inline:3px}
 }
-@media(orientation:portrait){
- #diffGame .diffBoard figure:first-child{align-self:end}
- #diffGame .diffBoard figure:last-child{align-self:start}
- #diffGame .diffBoard{gap:clamp(8px,1.7dvh,16px)}
-}
+
 #modal .quality{display:grid;gap:8px}
 #modal .quality div{display:flex;gap:6px}
 #modal .quality button{flex:1;min-height:42px;font-size:14px;border-radius:13px;padding:4px}

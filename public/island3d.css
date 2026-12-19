@@ -272,34 +272,27 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  #plazaChat .plazaToggle{min-height:28px;padding:3px 9px;font-size:12px}
 }
 
-/* Spot the Difference minigame */
-#diffGame{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:max(10px,var(--notch,10px)) max(12px,var(--safe-r,12px)) max(12px,var(--home,12px)) max(12px,var(--safe-l,12px));background:radial-gradient(circle at 20% 10%,#35a8ff,#11265e);color:#fff}
-#diffGame[hidden]{display:none}
-.diffBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0e2557d9;border:2px solid #96e4ff66;border-radius:18px;padding:6px 10px}
-.diffBar button{min-height:36px;padding:4px 11px;border-radius:12px;font:14px Nunito}
-.diffTitle{flex:1;min-width:140px;display:grid}
-.diffTitle b{font:15px Nunito}
-.diffTitle small{font:12px Text;color:#bde8ff}
-.diffProg,.diffTime{background:#ffffff1f;padding:5px 10px;border-radius:12px;font:14px Nunito;white-space:nowrap}
-.diffTime{color:#ffe675}
-.diffBoard{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;justify-items:center}
-.diffBoard figure{margin:0;width:100%;max-height:100%;display:grid;gap:4px;justify-items:center}
-.diffBoard canvas{width:100%;max-height:calc(100dvh - 135px);aspect-ratio:4/3;object-fit:contain;border-radius:18px;border:3px solid #ffffffbb;box-shadow:0 10px 24px #06133366;background:#1a366b;cursor:crosshair;touch-action:manipulation}
-.diffBoard figcaption{font:13px Nunito;color:#dff4ff}
-.diffBoard canvas.missShake{animation:diffShake .28s ease}
-@keyframes diffShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.diffOverlay{position:absolute;inset:0;background:#07133399;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:5}
-.diffOverlay[hidden]{display:none}
-.diffCard{background:#fffaf0;color:#27244d;border:3px solid #ffe066;border-radius:22px;padding:18px 22px;max-width:min(90vw,360px);text-align:center;display:grid;gap:10px;box-shadow:0 16px 36px #06133388}
-.diffCard h3{margin:0;font:20px Nunito}
-.diffCard b{color:#d97706;font:16px Nunito}
-.diffBtns{display:flex;gap:8px;justify-content:center}
-.diffBtns button{min-height:42px;padding:6px 14px;border-radius:14px;font:15px Nunito}
+/* Colour game */
+#colorGame{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:max(10px,var(--notch,10px)) max(12px,var(--safe-r,12px)) max(12px,var(--home,12px)) max(12px,var(--safe-l,12px));background:radial-gradient(circle at 20% 10%,#35a8ff,#11265e);color:#fff}
+#colorGame[hidden]{display:none}
+.hueBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0e2557d9;border:2px solid #96e4ff66;border-radius:18px;padding:6px 10px}
+.hueBar button{min-height:36px;padding:4px 11px;border-radius:12px;font:14px Nunito}
+.hueTitle{flex:1;min-width:140px;display:grid}
+.hueTitle b{font:15px Nunito}
+.hueTitle small{font:12px Text;color:#bde8ff}
+.hueProg,.hueTime{background:#ffffff1f;padding:5px 10px;border-radius:12px;font:14px Nunito;white-space:nowrap}
+.hueTime{color:#ffe675}
+@keyframes hueShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hueOverlay{position:absolute;inset:0;background:#07133399;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:5}
+.hueOverlay[hidden]{display:none}
+.hueCard{background:#fffaf0;color:#27244d;border:3px solid #ffe066;border-radius:22px;padding:18px 22px;max-width:min(90vw,360px);text-align:center;display:grid;gap:10px;box-shadow:0 16px 36px #06133388}
+.hueCard h3{margin:0;font:20px Nunito}
+.hueCard b{color:#d97706;font:16px Nunito}
+.hueBtns{display:flex;gap:8px;justify-content:center}
+.hueBtns button{min-height:42px;padding:6px 14px;border-radius:14px;font:15px Nunito}
 @media(orientation:portrait){
- .diffBoard{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px}
- .diffBoard canvas{max-height:calc(44dvh - 46px);width:auto;max-width:100%}
- .diffBar{gap:5px;padding:5px 8px}
- .diffBar button,.diffProg,.diffTime{font-size:12px;min-height:32px;padding:4px 8px}
+ .hueBar{gap:5px;padding:5px 8px}
+ .hueBar button,.hueProg,.hueTime{font-size:12px;min-height:32px;padding:4px 8px}
 }
 .colorStage{flex:1;min-height:0;display:grid;place-items:center}
 .colorGrid{width:min(88vw,74dvh,500px);aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:clamp(4px,1.2vmin,10px);padding:clamp(8px,1.8vmin,14px);background:#ffffff24;border:2px solid #ffffff66;border-radius:22px;box-shadow:0 14px 34px #06133366}
@@ -379,11 +372,11 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  #lobby #base{bottom:22%}
  #lobby #switcher{bottom:11%}
 }
-#diffGame{background:radial-gradient(ellipse at 30% 0%,#36b9f9,#1963ab 54%,#112957)}
-#diffGame .diffBar{background:#0d3168f5;border-color:#86d6ff;box-shadow:0 3px 0 #102750}
-#diffGame .diffTime,#diffGame .diffProg{display:flex;align-items:center;justify-content:center}
-#diffGame .colorStage{container-type:size}
-#diffGame .colorGrid{width:min(90cqw,96cqh,540px);box-shadow:0 5px 0 #122e68,0 10px 22px #0e264766}
+#colorGame{background:radial-gradient(ellipse at 30% 0%,#36b9f9,#1963ab 54%,#112957)}
+#colorGame .hueBar{background:#0d3168f5;border-color:#86d6ff;box-shadow:0 3px 0 #102750}
+#colorGame .hueTime,#colorGame .hueProg{display:flex;align-items:center;justify-content:center}
+#colorGame .colorStage{container-type:size}
+#colorGame .colorGrid{width:min(90cqw,96cqh,540px);box-shadow:0 5px 0 #122e68,0 10px 22px #0e264766}
 #lobby #party .party-title{gap:4px;font-size:1.04em;white-space:nowrap}
 #lobby #party .actions button{white-space:nowrap}
 #lobby #party .actions button svg{display:none}

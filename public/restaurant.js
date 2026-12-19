@@ -89,7 +89,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    let p=patrons.get(t.i);
    if(!p){
     const g=group(scene,pos.x,0,pos.z),seat=group(g),cash=group(g);
-    const h=t.order%2,look=initialLook(h);look[8]=2+n;look[22]=n+2;look[37]=6;
+    const h=t.order%2,look=initialLook(h);look[37]=6;
     const actor=S.chef(seat,h,look,'',true);actor.a.scale.multiplyScalar(.8);
     const side=facing(state.layout,t.i),distance=side.chair?1.25:.92;
     seat.position.set(side.x*distance,0,side.z*distance);seat.rotation.y=side.turn*Math.PI/2+Math.PI;

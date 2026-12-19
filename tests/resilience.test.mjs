@@ -392,12 +392,12 @@ test('Ranking pages keep ties across the cutoff and show personal rank separatel
  const {sql,db,headers}=await sandbox();
  for(let i=0;i<25;i++){
   const id='extra'+i;
-  sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify({name:'P'+i,diffBest:7,diffBestTime:15}),1);
+  sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify({name:'P'+i,colorBest:7,colorBestTime:15}),1);
   sql.prepare("INSERT INTO match_points VALUES('m',?,'pool',3)").run(id)
  }
- sql.prepare("UPDATE player_saves SET data=? WHERE id=?").run(JSON.stringify({name:'Mây',diffBest:4,diffBestTime:8}),'1'.repeat(64));
+ sql.prepare("UPDATE player_saves SET data=? WHERE id=?").run(JSON.stringify({name:'Mây',colorBest:4,colorBestTime:8}),'1'.repeat(64));
  sql.prepare("INSERT INTO match_points VALUES('m',?,'pool',0)").run('1'.repeat(64));
- for(const kind of ['diff','pool','all']){
+ for(const kind of ['color','pool','all']){
   async function read(offset,status=200){
    const r=await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[0],body:JSON.stringify({op:'rank',kind,offset})}),db);
    assert.equal(r.status,status);return r.json()
@@ -414,7 +414,7 @@ test('Ranking pages keep ties across the cutoff and show personal rank separatel
 test('Profile saves preserve the garden, recipe timers and companion level independently of currency',async()=>{
  const {sql,db,headers}=await sandbox();
  const {tend}=await import('../public/farm.js');
- const user=player({hero:0,farm:{harvests:4,stock:[3],food:2}});
+ const user=player({hero:0,farm:{nursery:2,hatched:[1],harvests:4,stock:[3],food:2}});
  assert.ok(tend(user,1,'feed'));assert.ok(tend(user,1,'cook',0));
  user.look[32]=1;
  const data=player(user);

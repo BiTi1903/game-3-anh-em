@@ -1,5 +1,5 @@
 import {sizes} from '../public/garden.js';
-import {priceOf,fits} from '../public/closet.js';
+import {priceOf,fits,retiredKey,offer} from '../public/closet.js';
 import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
 
@@ -17,7 +17,7 @@ export function validEconomy(next,prev,elapsed=0){
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
- for(const [field,time,unit] of [['colorBest','colorBestTime',8],['diffBest','diffBestTime',28],['mazeStages','mazeBestTime',25]]){
+ for(const [field,time,unit] of [['colorBest','colorBestTime',8],['mazeStages','mazeBestTime',25]]){
   const legacyMaze=field==='mazeStages'&&prev&&!('mazeStages' in prev)?
    sizes.filter((_,i)=>prev.gardenTimes?.['solo'+(i+1)]>0).length:0;
   const score=next[field]??legacyMaze,old=prev?.[field]??legacyMaze;
@@ -37,7 +37,8 @@ export function validEconomy(next,prev,elapsed=0){
   if(!price)return false;
   debit+=price
  }
- for(const key of owned)if(!items.includes(key))return false;
+ for(const key of owned)if(!retiredKey(key)&&!items.includes(key))return false;
+ if(next.look[32]&&!offer(next,32,next.look[32]).owned)return false;
  for(const [slot,index] of next.look.entries()){
   if(index&&slot<50&&!fits(next.hero,slot,index)&&prev?.look?.[slot]!==index)return false;
   if(priceOf(slot,index)&&prev?.look?.[slot]!==index&&!items.includes(slot+':'+index))return false

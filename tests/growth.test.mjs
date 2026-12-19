@@ -19,7 +19,7 @@ test('Completing objectives counts once, even before collecting coins, and growt
  const u=player(),day='2026-10-01';
  const tick=(delta)=>advanceTasks(u,delta,day);
  tick({cook:1});tick({cook:2});
- assert.equal(u.tasksDone,1);assert.ok(offer(u,32,1).owned);
+ assert.equal(u.tasksDone,1);assert.equal(offer(u,32,1).owned,false);
  assert.ok(earned(rewards[0],u));assert.equal(earned(rewards[1],u),false);
  tick({garden:1});assert.ok(offer(u,28,2).owned);
  assert.equal(tick({upgrade:1}).grew,true);assert.equal(rank(u),2);assert.equal(u.look[50],1);assert.ok(offer(u,19,4).owned);

@@ -1,16 +1,14 @@
-import {harvestGoals} from './farm.js';
 import {extendCatalog} from './atelier.js';
 // 0–6 keep the original equipment slots for existing profiles.
 export const hairPaint=[0,0x432538,0x965134,0xffb23e,0xfa5c93,0xb08bea,0x469bde,0x60ccb3,0xe0dcec,0xcb3846];
 export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0xffebde,0xffd4be,0xf5c6a0,0xe7b798,0xd69b79,0xb9795d,0x995940,0x784635,0x60382e,0x42251f];
 export const fabrics=[0,0xf36892,0x43a0d3,0x69be93,0xffaf37,0xbb84ee,0x243351,0xed4645,0xfffbec,0x19c5ca,0xff8970,0x945635,0x7d93eb,0x48504d,0x94c741,0xe3cee8];
-const clothColors='Gốc|Đào|Trời|Bạc hà|Vàng|Tím|Đêm|Đỏ|Sữa|Ngọc|San hô|Nâu|Dừa cạn|Than|Chanh|Tím sữa';
 export const eyes=[0x422738,0x7e4022,0x1c6993,0x257957,0x6a409c,0xb24967,0x3e445e];
 export const makeup=[0x713430,0xc75b52,0xd63f56,0xd97692,0xa54b79,0xbe292d];
 export const groupNames=['Tóc','Khuôn mặt','Trang điểm','Trang phục','Phụ kiện','Vóc dáng','Pet','Đồ troll','Tạo dáng','Trang sức'];
 export const options=[
  [0,'Kiểu tóc','Tóc ngắn|Bob|Hai búi|Tóc dài|Vuốt lệch|Xoăn|Đuôi ngựa|Tết đôi|Dựng gió|Băng đội trưởng|Lọn xoáy|Búi chuông',null,2],
- [0,'Màu tóc','Gốc|Mực|Hạt dẻ|Mật ong|Kẹo dâu|Tử đinh hương|Biển|Bạc hà|Bạch kim|Anh đào',hairPaint,3],
+ [-1,'','Gốc',null,1],
  [0,'Tóc mái','Mái xéo|Mái bằng|Rẽ ngôi|Mái thưa|Lượn sóng|Mái vuốt',null,1],
  [1,'Dáng mắt','Tròn|Long lanh|Hạnh nhân|Cười|Ngái ngủ|To tròn',null,2],
  [1,'Màu mắt','Nâu đen|Nâu trà|Biển|Ngọc bích|Tím|Hồng|Khói',eyes,2],
@@ -24,7 +22,7 @@ export const options=[
  [4,'Mũ','Không|Mũ nồi|Tai mèo|Tai thỏ|Vương miện|Hào quang|Bánh kem|Mũ phi công',null,1],
  [0,'Kẹp tóc','Không|Hoa cúc|Nơ|Sao băng|Trái tim|Kẹo dâu|Tia chớp|Đôi sao',null,1],
  [3,'Áo','Áo thun|Thủy thủ|Hoodie|Yếm|Áo khoác|Áo len|Áo công chúa|||||Khoác dâu kem|Thợ máy đồng|Lụa sen|Đua đêm|Vũ khúc trăng|Giáp băng|Đầm Thiên Hà|Áo Choàng Hoàng Gia|Phượng Hoàng Lửa|Chiến Thần Quang Minh|Cô dâu Ngọc Lan|Chú rể Dạ Yến|Nơ Ballet|Varsity Đại Dương|Lụa Anh Đào|Street Đường Đua|Đầm Dạ Hội|Vest Champagne|Áo Khoác Kẹo Bông|Hoodie Matcha|Đầm Công Chúa Băng|Hoàng Tử Ánh Trăng|Hồ Điệp Pha Lê|Long Kỵ Sĩ|Tiên San Hô|Thuyền Trưởng|Lụa Sen Ngọc|Thần Sấm|Nữ Thần Nhật Thực|Ảo Thuật Gia',null,2],
- [3,'Màu áo',clothColors,fabrics,5],
+ [-1,'','Gốc',null,1],
  [3,'Quần và váy','Quần ngắn|Váy xòe|Jean|Váy tầng|Sọc thể thao|Váy voan|||||Váy dâu tây|Quần thợ máy|Váy lá sen|Quần đua|Váy trăng non|Giáp tuyết|Váy Ngân Hà|Quần Hoàng Đế|Váy Phượng Hoàng|Giáp Quang Minh|Váy cưới Ngọc Lan|Quần Dạ Yến|Váy tầng Ballet|Quần Đại Dương|Váy lụa Anh Đào|Cargo Đường Đua|Váy Dạ Hội|Quần Champagne|Váy Kẹo Bông|Jogger Matcha|Váy Công Chúa Băng|Quần Ánh Trăng|Váy Cánh Bướm|Giáp Long Vân|Váy Sóng Ngầm|Quần Hải Trình|Váy Cánh Sen|Giáp Sấm Sét|Váy Vầng Dương|Quần Ma Thuật',null,2],
  [3,'Giày dép','Sneaker|Ủng|Giày nơ|Giày gấu|Dép thỏ|Ánh kim|Ba lê ngọc|Giày phản lực|Hài băng|Bốt sét|Hài Thủy Tinh Sao|Bốt Thiên Thần',null,2],
  [4,'Hoa tai','Không|Ngọc trai|Vòng vàng|Dâu tây|Trái tim|Sao'],
@@ -34,7 +32,7 @@ export const options=[
  [5,'Chiều cao','Chuẩn|Nhỏ xíu|Thấp|Cao|Cao nhất',null,5],
  [5,'Thân hình','Chuẩn|Mảnh|Nhỏ|Tròn|Mũm mĩm',null,5],
  [5,'Cỡ đầu','Chuẩn|Nhỏ|Tròn to|Siêu chibi',null,4],
- [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh'],
+ [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh|Hươu Thần Rừng|Cá Voi Đảo Mây|Hồ Ly Cửu Vĩ|Thiên Mã Bình Minh|Hải Long Ngọc Bích|Sư Ưng Hoàng Kim'],
  [7,'Mặt hài','Không|Kính mũi giả|Kính mắt ốc|Ria mèo',null,1],
  [7,'Đồ đội đầu','Không|Chảo trứng|Cục Wi-Fi|Mầm ú',null,1],
  [7,'Hóa trang','Không|Áo bánh mì|Phao vịt|Hộp quà',null,1],
@@ -48,13 +46,15 @@ export const options=[
  [9,'Vương miện','Không|Sao băng|Công chúa đào|Pha lê tím|Nữ hoàng biển|Thái dương|Ánh cực quang|||||Tai cáo tuyết|Gạc pha lê|Vòng nguyệt quế|Tai nghe nhịp sáng|Vòng thiên sứ kim cương|Vương miện hoàng đế sao|Râu bướm pha lê|Sừng long kỵ|Nhánh san hô|Mũ thuyền trưởng|Trâm sen ngọc|Tai sấm sét|Vầng nhật thực|Mũ ảo thuật',null,1],
  [9,'Lắc tay','Không|Băng tuyết|Kẹo dâu|Đêm tím|Ngọc bích|Vàng hồng|Cầu vồng|Vòng sao băng|Lắc pha lê lam',null,1],
  [9,'Gọng kim loại','Vàng|Bạc|Vàng hồng|Bạch kim|Hắc kim',null,1],
- [3,'Màu quần và váy',clothColors,fabrics,5],
- [3,'Màu giày',clothColors,fabrics,5],
+ [-1,'','Gốc',null,1],
+ [-1,'','Gốc',null,1],
  [3,'Họa tiết áo','Trơn|Trái tim|Ngôi sao|Hoa nhỏ|Sọc ngang|Gấu con|Nơ|Cánh chim',null,2],
- [3,'Màu viền',clothColors,fabrics,5]
+ [-1,'','Gốc',null,1],
 ].map(([group,name,items,colors,free],i)=>({slot:i+7,group,name,list:items.split('|'),colors,free:free??([4,6].includes(group)?1:2)}));
 export const lookLength=9+options.length;
-export const outfitOrder=[21,22,48,49,23,46,24,47];
+export const outfitOrder=[21,48,23,24];
+export const fixedSlots=[0,4,5,8,22,46,47,49];
+export const retiredKey=key=>/^(21:(23|24|25|26|29|30|31|32)|23:(22|23|24|25|28|29|30|31))$/.test(key);
 export const cleanLook=look=>Array.from({length:lookLength},(_,i)=>Math.max(0,Math.min(i<7||i>=50?3:options[i-7].list.length-1,Number(look?.[i])|0)));
 // Numeric positions in existing saves never shift. Empty titles are retired IDs.
 // Within each list the first 'free' entries are available on the first fitting.
@@ -85,12 +85,12 @@ const cuts={
  44:[[0,2,4,5,7],[0,1,3,6,8]],
  48:[[0,1,3,6],[0,2,4,5,7]]
 };
-const clothOrder=[0,1,2,3,8,4,5,6,7,9,10,11,12,13,14,15];
 function lineup(hero,slot){
  const o=options[slot-7];
- return cuts[slot]?.[hero]|| (o.colors===fabrics?clothOrder:o.list.map((_,i)=>i))
+ return cuts[slot]?.[hero]||o.list.map((_,i)=>i)
 }
 export function fits(hero,slot,index){
+ if(fixedSlots.includes(slot))return index===0;
  const exists=slot<7?index>=0&&index<=3:!!options[slot-7]?.list[index];
  return exists&&(cuts[slot]?.[hero]?.includes(index)??true)
 }
@@ -99,6 +99,7 @@ export function starterChoices(hero,slot){
 }
 export function lookFor(hero,raw){
  const l=cleanLook(raw);
+ for(const key of fixedSlots)l[key]=0;
  for(const slot of [1,2,3,6])if(!fits(hero,slot,l[slot]))l[slot]=0;
  for(const {slot} of options)if(!fits(hero,slot,l[slot]))l[slot]=lineup(hero,slot)[0];
  return l
@@ -122,7 +123,6 @@ const rewards={
  23:{5:1,10:3,11:3},
  24:{6:3,7:3},
  28:{1:2,2:2,3:6,4:6,9:10,10:10},
- 32:{6:8,7:12,8:6,9:10,10:14,11:18,12:20,13:24,14:40,15:50},
  37:{12:1,13:3,14:4,15:6,16:8,17:10,18:12,19:14},
  38:{14:2,15:4,16:6,17:8,18:10,19:12},
  43:{1:3,2:3,3:5,5:5,4:7,6:7,11:11,12:11}
@@ -140,6 +140,11 @@ const prices={
  44:{7:2400,8:2400}
 };
 extendCatalog(options,cuts,prices);
+for(const slot of [21,23])for(const ids of cuts[slot]){
+ for(const id of [...ids])if(retiredKey(slot+':'+id)){
+  ids.splice(ids.indexOf(id),1);options[slot-7].list[id]='';delete prices[slot][id]
+ }
+}
 export function priceOf(slot,index){
  return prices[slot]?.[index]||0
 }
@@ -147,6 +152,7 @@ export function offer(user,slot,index){
  const o=options[slot-7];
  const price=priceOf(slot,index);
  if(!fits(user.hero,slot,index))return {owned:false,need:Infinity,left:Infinity,price};
+ if(slot===32)return {owned:index===0||user.farm?.nursery===2&&Array.isArray(user.farm.hatched)&&user.farm.hatched.includes(index),need:0,left:0,price};
  if(price){
   const owned=Array.isArray(user.purchases)&&user.purchases.includes(slot+':'+index);
   return {owned,need:0,left:0,price}
@@ -155,8 +161,7 @@ export function offer(user,slot,index){
  const [first,interval]=pace[slot]||[1,1];
  const need=tier<0?0:rewards[slot]?.[index]??(first+tier*interval);
  const done=user.tasksDone||0;
- const grown=slot===32&&(user.farm?.hatched?.includes(index)||user.farm?.harvests>=harvestGoals[index]);
- const owned=!!grown||done>=need||index<=(user.unlocked?.[slot]??-1)||user.look?.[slot]===index;
+ const owned=done>=need||index<=(user.unlocked?.[slot]??-1)||user.look?.[slot]===index;
  return {owned,need,left:owned?0:need-done,price}
 }
 export const heightOf=look=>[1,.82,.92,1.09,1.18][look?.[29]||0]||1;

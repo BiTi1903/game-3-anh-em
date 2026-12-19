@@ -180,12 +180,9 @@
 #modal .mazeMenu .gardenGrid{scrollbar-width:thin;scrollbar-color:#86a3c8 #e3f3ff}
 #modal .mazeMenu .gardenChoice.selected{outline:2px solid #128878;outline-offset:-3px}
 #modal .mazeMenu .gardenChoice .hedge10{background-image:linear-gradient(130deg,var(--top),var(--base))}
-#diffGame .colorTile:focus-visible{outline:3px solid white;outline-offset:-6px}
+#colorGame .colorTile:focus-visible{outline:3px solid white;outline-offset:-6px}
 @media(orientation:landscape) and (max-height:480px){
- #diffGame .diffBar{padding:4px;gap:4px}
- #diffGame .diffBoard{gap:6px}
- #diffGame .diffBoard canvas{max-height:calc(100dvh - 112px)}
- #diffGame .diffBoard figcaption{font-size:12px}
+ #colorGame .hueBar{padding:4px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
  #lobby *,#modal *,#gate *,#islandTour *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}

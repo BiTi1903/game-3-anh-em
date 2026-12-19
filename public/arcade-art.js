@@ -1,4 +1,5 @@
-import {hairPaint,skinPaint,fabrics,eyes} from './closet.js';
+import {hairOf,shirtOf} from './garment-colors.js';
+import {skinPaint,eyes} from './closet.js';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');
@@ -133,8 +134,8 @@ export function skyline(theme,arena){
 }
 
 export function fighterIcon({look:l=[],hero:h}){
- const hair=ink(hairPaint[l[8]]||[0x632f38,0x288fbb,0xf97c33,0x7042ac][h]);
- const cloth=ink(fabrics[l[22]]||[0xec4261,0x219ef5,0xfc9334,0x42b98b][h]);
+ const hair=ink(hairOf(l));
+ const cloth=ink(shirtOf(l,h));
  const skin=ink(skinPaint[l[15]]||0xffd4ad),eye=ink(eyes[l[11]]||0x302140);
  const trim=l[21]>=21?gold:cream;
  return sprite(64,64,(b,d,p,s)=>{

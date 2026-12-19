@@ -29,7 +29,19 @@ export const atelier=[
   ['Cực Quang',12,0x362e8f,0x54fff4,0xf959cc,0xad68eb,5,'Quỹ đạo','Tai nghe sao'],
   ['Phi Hành Gia',17,0xe9f2ff,0x1d376a,0x00cefa,0x214471,8,'Động cơ ion','Kính phi hành'],
   ['Nữ Hoàng Hồng',14,0xb31e61,0xffdc89,0xff9eae,0xffdeab,1,'Trướng lụa','Vương miện hồng ngọc'],
-  ['Nhạc Trưởng',15,0x20235a,0xffce75,0xef4156,0x28314c,6,'Phím đàn','Mũ dạ hội']
+  ['Nhạc Trưởng',15,0x20235a,0xffce75,0xef4156,0x28314c,6,'Phím đàn','Mũ dạ hội'],
+  ['Phù Thủy Trà',16,0x355747,0xffdfac,0xd49040,0,0,'Chổi lá','Nón thảo mộc'],
+  ['Nhà Giả Kim',13,0x53375e,0xf5c77b,0x85d4b7,0,0,'Giá pha lê','Nón tinh vân'],
+  ['Thám Hiểm Sa Mạc',14,0x176a77,0xffd499,0xbe632e,0,0,'La bàn cổ','Khăn cát'],
+  ['Du Mục',17,0x984b31,0xf1dca4,0x254452,0,0,'Bánh xe cổ','Khăn quấn'],
+  ['Nàng Dâu Rừng',12,0x587d4b,0xffede1,0xf29685,0,0,'Nhành xuân','Vòng cúc'],
+  ['Kiểm Lâm',15,0x234a3b,0xe7b670,0x89af68,0,0,'Cung rừng','Gạc non'],
+  ['Vũ Điệu Flamenco',16,0x93243c,0x281e37,0xecc379,0,0,'Quạt xếp','Hồng cài tóc'],
+  ['Vũ Công Tango',13,0x22263c,0xbc3442,0xffcf8a,0,0,'Đàn dây','Mũ vành'],
+  ['Sứa Đại Dương',14,0x577dba,0xe1faf6,0xb29add,0,0,'Dải san hô','Mũ sứa'],
+  ['Vệ Binh San Hô',15,0x19486a,0x80d3ce,0xf08176,0,0,'Đinh ba','Mũ vỏ sò'],
+  ['Phi Công Mây',12,0x985637,0xffdaa2,0x618498,0,0,'Tàu lượn','Kính phi công'],
+  ['Cơ Trưởng',17,0x283c54,0xe6ba70,0xa64638,0,0,'Cánh quạt','Mũ bay']
  ].map(([name,hair,...values],i)=>({name,hair,colors:values.slice(0,5),
   items:[(i%2?'Áo khoác ':'Áo ')+name,(i%2?'Quần ':'Váy ')+name,(i%2?'Bốt ':'Hài ')+name,...values.slice(5)]}))
 ];
@@ -37,7 +49,9 @@ const haircuts=['Buộc hai bên','Mái cà phê','Suối mây','Tóc layer','Đ
 const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [1200,980,450,1400,680],[1500,1200,550,1800,820],[1900,1500,680,2200,990],
  [480,390,200,510,260],[780,650,340,940,490],[1100,870,350,1280,500],[970,770,360,1140,540],
- [1300,1040,520,1480,690],[1600,1300,610,1990,900],[950,820,420,1230,500],[1850,1400,650,2160,990]];
+ [1300,1040,520,1480,690],[1600,1300,610,1990,900],[950,820,420,1230,500],[1850,1400,650,2160,990],
+ [480,380,210,520,250],[620,560,260,720,340],[870,740,320,980,480],
+ [1100,900,430,1300,570],[1510,1200,560,1600,730],[820,680,310,970,540]];
 export const offsets={7:12,21:41,23:40,24:12,28:23,43:25};
 export function extendCatalog(options,cuts,prices){
  for(const [i,slot] of [7,21,23,24,28,43].entries()){

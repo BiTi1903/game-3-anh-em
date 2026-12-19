@@ -1,11 +1,12 @@
-import {skinOf,fabrics} from './closet.js';
+import {shirtOf} from './garment-colors.js';
+import {skinOf} from './closet.js';
 import * as T from './three.module.min.js';
 import {pi,group,ivory,brass} from './models.js';
 
 // Palm origin sits at the grip. The sleeve is fitted between the wrist and elbow on every pose.
 export function hands(S,parent,user){
  const skin=skinOf(user.look),{ball,cyl,ring,batch}=S;
- const sleeve=()=>fabrics[user.look?.[22]]||[0xe84575,0x2678dc,0x9943d7,0x10826e][user.hero];
+ const sleeve=()=>shirtOf(user.look,user.hero);
  const arms=[-1,1].map(side=>{
   const root=group(parent),palm=group(root),arm=group(root),fingers=[];
   ball(palm,0,0,0,.101,.071,.133,skin,18);

@@ -5,8 +5,8 @@ import {options,starterChoices} from './closet.js';
 import {stage} from './doll.js';
 
 const tabs=[
- ['Da','skin',15],['Tóc','hair',7,8],['Mặt','face',12,10,11,13,40],
- ['Áo','shirt',21,22,48,49],['Quần','pants',23,46],['Giày','shoes',24,47],
+ ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
+ ['Áo','shirt',21,48],['Quần','pants',23],['Giày','shoes',24],
  ['Cảm xúc','pose',37],['Cỡ','size',29,30,31]
 ];
 const views=[['turnL','Nghiêng trái'],['front','Chính diện'],['turnR','Nghiêng phải'],['back','Mặt sau'],['top','Nhìn từ trên'],['zoom','Cận mặt']];

@@ -1,10 +1,9 @@
 import {petLevel,gardenState} from './farm.js';
-import {cleanLook,lookFor} from './closet.js';
-export const petMilestones=[0,100,400,1000];
-export const petStage=xp=>Math.max(0,petMilestones.findLastIndex(n=>xp>=n));
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js';
+export const petMilestones=[1,2,6,9];
 export function evolution(user,id=user.look[32]){
- const level=petLevel(user,id);
- return Math.max(petStage(user.xp),level>=9?3:level>=6?2:level>=2?1:0)
+ if(!id||!offer(user,32,id).owned)return 0;
+ return petMilestones.findLastIndex(n=>petLevel(user,id)>=n)
 }
 export const genders=['Nữ','Nam'];
 export const choices=[1,0];
@@ -13,10 +12,10 @@ export function initialLook(hero){
  look[29]=1;look[30]=2;look[31]=2;
  // Basic outfits only. The third person on the welcome banner is decorative.
  if(hero===1){
-  look[8]=1;look[15]=8;look[21]=2;look[22]=2;look[47]=2;look[48]=2
+  look[15]=8;look[21]=2;look[48]=2
  }else{
-  look[7]=2;look[8]=2;look[9]=1;look[21]=1;look[22]=8;look[23]=1;look[24]=2;
-  look[46]=1;look[47]=1;look[48]=1
+  look[7]=2;look[9]=1;look[21]=1;look[23]=1;look[24]=2;
+  look[48]=1
  }
  return look
 }
@@ -32,6 +31,9 @@ export function player(data={}){
  }
  u.look=Array.isArray(u.look)?lookFor(u.hero,u.look):initialLook(u.hero);
  if(u.farm)u.farm=gardenState(u.farm);
+ if(!offer(u,32,u.look[32]).owned)u.look[32]=0;
+ if(Array.isArray(u.purchases))u.purchases=u.purchases.filter(k=>!retiredKey(k));
+ if(Array.isArray(u.favorites))u.favorites=u.favorites.map(l=>lookFor(u.hero,l));
  u.look[51]=evolution(u);
  u.looks={[u.hero]:u.look};
  return u

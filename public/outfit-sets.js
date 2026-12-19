@@ -1,5 +1,5 @@
 import {atelier} from './atelier.js';
-import {lookFor,priceOf} from './closet.js';
+import {lookFor,priceOf,retiredKey} from './closet.js';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -16,10 +16,10 @@ const designs=[
  ['Nữ Thần Nhật Thực','Ảo Thuật Gia',1,5,5],
  ...atelier.flatMap((a,i)=>i%2?[]:[[a.name,atelier[i+1].name,2+i/2,6+i/2,6+i/2]])
 
-];
+].map((set,i)=>[...set,i]).filter(([, , , , ,i])=>!retiredKey('21:'+(21+2*i)));
 function setParts(index,h){
- const [,,shoe,head,wing]=designs[index];
- const top=21+index*2+h;
+ const [,,shoe,head,wing,original]=designs[index];
+ const top=21+original*2+h;
  return {7:atelier[top-41]?.hair??(h?9:11),21:top,23:top-1,24:8+shoe*2+h,28:11+wing*2+h,43:13+head*2+h}
 }
 export function matchingSet(hero,slot,id){
@@ -50,7 +50,7 @@ export function buySet(user,index,base){
  return pack
 }
 export function wearingSet(l){
- const h=Number(l[21]%2===0),i=(l[21]-21-h)/2;
+ const h=Number(l[21]%2===0),i=matchingSet(h,21,l[21]);
  return !!designs[i]&&Object.entries(setParts(i,h)).every(([slot,id])=>l[slot]===id)
 }
 export const setCount=designs.length;
