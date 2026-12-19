@@ -1,14 +1,14 @@
-import {roomArt,buildFurniture} from './restaurant-furniture.js?v=1ec2045ae943';
-import {kitchenCamera} from './kitchen-camera.js?v=1ec2045ae943';
-import {actionDuration,performGesture} from './kitchen-actions.js?v=1ec2045ae943';
-import {sticker} from './stickers.js?v=1ec2045ae943';
-import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=1ec2045ae943';
-import * as T from './three.module.min.js?v=1ec2045ae943';
-import {studio,group} from './models.js?v=1ec2045ae943';
-import {gameSurface,followPose,lowPower} from './render.js?v=1ec2045ae943';
-import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=1ec2045ae943';
-import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=1ec2045ae943';
-import {initialLook} from './player.js?v=1ec2045ae943';
+import {roomArt,buildFurniture} from './restaurant-furniture.js?v=219aac07e1c2';
+import {kitchenCamera} from './kitchen-camera.js?v=219aac07e1c2';
+import {actionDuration,performGesture} from './kitchen-actions.js?v=219aac07e1c2';
+import {sticker} from './stickers.js?v=219aac07e1c2';
+import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=219aac07e1c2';
+import * as T from './three.module.min.js?v=219aac07e1c2';
+import {studio,group} from './models.js?v=219aac07e1c2';
+import {gameSurface,followPose,lowPower} from './render.js?v=219aac07e1c2';
+import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=219aac07e1c2';
+import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=219aac07e1c2';
+import {initialLook} from './player.js?v=219aac07e1c2';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -89,7 +89,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    let p=patrons.get(t.i);
    if(!p){
     const g=group(scene,pos.x,0,pos.z),seat=group(g),cash=group(g);
-    const h=t.order%2,look=initialLook(h);look[8]=2+n;look[22]=n+2;look[37]=6;
+    const h=t.order%2,look=initialLook(h);look[37]=6;
     const actor=S.chef(seat,h,look,'',true);actor.a.scale.multiplyScalar(.8);
     const side=facing(state.layout,t.i),distance=side.chair?1.25:.92;
     seat.position.set(side.x*distance,0,side.z*distance);seat.rotation.y=side.turn*Math.PI/2+Math.PI;
@@ -384,7 +384,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
 }
 
 export {tint};
-import {software} from './render.js?v=1ec2045ae943';
+import {software} from './render.js?v=219aac07e1c2';
 export function preview(canvas,o){
  const r=software(canvas,true,154000),scene=new T.Scene(),S=studio();
  const g=food(o);scene.add(g);g.rotation.y=-.44;

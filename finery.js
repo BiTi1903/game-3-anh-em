@@ -1,10 +1,10 @@
-import {runway} from './runway.js?v=1ec2045ae943';
-import {atelier} from './atelier.js?v=1ec2045ae943';
-import {wearingSet} from './outfit-sets.js?v=1ec2045ae943';
-import {collectionOutfit} from './wedding.js?v=1ec2045ae943';
-import {priceOf} from './closet.js?v=1ec2045ae943';
+import {runway} from './runway.js?v=219aac07e1c2';
+import {atelier} from './atelier.js?v=219aac07e1c2';
+import {wearingSet} from './outfit-sets.js?v=219aac07e1c2';
+import {collectionOutfit} from './wedding.js?v=219aac07e1c2';
+import {priceOf} from './closet.js?v=219aac07e1c2';
 
-// Extra cuts use the same coordinates, dye channels and material cache as the base
+// Extra cuts use the same coordinates and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
 // the static-body merge on both the WebGL and the software renderer.
 export function adorn(look,a,top,limbs,kit){

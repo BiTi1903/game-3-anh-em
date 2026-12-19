@@ -1,25 +1,24 @@
-import {options,offer,fits} from './closet.js?v=1ec2045ae943';
+import {options,offer,fits,fixedSlots} from './closet.js?v=219aac07e1c2';
 const outfits=[
-['Tóc gốc','Đào tuyết','Xanh biển','Bạch kim xưa'],
+null,
 ['Không đội','Mầm non','Vòng thiên sứ','Vương miện cổ'],
 ['Không đeo','Ngọc trai nhỏ','Tim đào','Sao băng'],
 ['Không đeo','Mặt ngọc','Thạch anh','Mặt trời'],
-['Bộ gốc','Băng giá','Mật ong','Tím xưa'],
-['Giày gốc','Bạc hà xưa','Đỏ lửa','Ánh kim'],
+null,
+null,
 ['Không đeo','Dâu tím','Biển sâu','Cánh tiên']];
 
 
 // The first seven positions are kept in the save format. Each now lives under
 // its matching control, so changing an item clears only a conflicting layer.
-const original=[8,19,25,26,22,47,27];
-const shades={8:[0xf69494,0x5197d4,0xe1cebd],22:[0x24afd5,0xffae2c,0xb078ee],47:[0x59d3bf,0xe54544,0xffcd40]};
+const original=[-1,19,25,26,-1,-1,27];
 const overrides={19:[20,34,43],20:[19,34,43],34:[19,20,43],43:[19,20,34],25:[41],41:[25],26:[42],42:[26],27:[36],36:[27],37:[40]};
 const thresholds={19:[1,6,3],27:[1,2,2]};
 export function items(slot){
  const o=options[slot-7],old=original.indexOf(slot);
  const list=o.list.map((name,i)=>({name,i,key:slot,color:o.colors?.[i]}));
  if(old>=0)outfits[old].slice(1).forEach((name,n)=>{
-  list.push({name,i:n+1,key:old,color:shades[slot]?.[n]})
+  list.push({name,i:n+1,key:old})
  });
  return list
 }
@@ -36,16 +35,10 @@ export function access(user,slot,item){
  return {owned,need,left:owned?0:need-(user.tasksDone||0)}
 }
 export function choose(look,slot,item){
+ if(fixedSlots.includes(slot))return look.slice();
  const copy=look.slice(),old=original.indexOf(slot);
  if(old>=0)copy[old]=0;
  copy[slot]=0;copy[item.key]=item.i;
- // A new designer piece starts in its own fabric. Colours can be adjusted
- // afterwards and selecting the same piece keeps the custom palette.
- if(look[slot]!==item.i){
-  if(slot===21&&item.i>=41)copy[4]=copy[22]=copy[49]=0;
-  if(slot===23&&item.i>=40)copy[46]=0;
-  if(slot===24&&item.i>=12)copy[5]=copy[47]=0
- }
  if(item.i){
   for(const other of overrides[slot]||[]){
    copy[other]=0;

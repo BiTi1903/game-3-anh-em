@@ -1,12 +1,12 @@
-import {choose,items} from './wardrobe.js?v=1ec2045ae943';
-import {symbol} from './symbols.js?v=1ec2045ae943';
-import {genders,choices,initialLook,player} from './player.js?v=1ec2045ae943';
-import {options,starterChoices} from './closet.js?v=1ec2045ae943';
-import {stage} from './doll.js?v=1ec2045ae943';
+import {choose,items} from './wardrobe.js?v=219aac07e1c2';
+import {symbol} from './symbols.js?v=219aac07e1c2';
+import {genders,choices,initialLook,player} from './player.js?v=219aac07e1c2';
+import {options,starterChoices} from './closet.js?v=219aac07e1c2';
+import {stage} from './doll.js?v=219aac07e1c2';
 
 const tabs=[
- ['Da','skin',15],['Tóc','hair',7,8],['Mặt','face',12,10,11,13,40],
- ['Áo','shirt',21,22,48,49],['Quần','pants',23,46],['Giày','shoes',24,47],
+ ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
+ ['Áo','shirt',21,48],['Quần','pants',23],['Giày','shoes',24],
  ['Cảm xúc','pose',37],['Cỡ','size',29,30,31]
 ];
 const views=[['turnL','Nghiêng trái'],['front','Chính diện'],['turnR','Nghiêng phải'],['back','Mặt sau'],['top','Nhìn từ trên'],['zoom','Cận mặt']];

@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=1ec2045ae943';
+import {symbol} from './symbols.js?v=219aac07e1c2';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],

@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=1ec2045ae943';
+import {symbol} from './symbols.js?v=219aac07e1c2';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -74,11 +74,11 @@ window.anh3Back=()=>{
  if(chat){chat.click();return true}
  const b=document.querySelector('#returnGate,#goBack,#duels:not([hidden]) [data-pvp=back],#battle:not([hidden]) [data-act=pause],#maze:not([hidden]) [data-m=exit]');
  if(b){b.click();return true}
- if(document.querySelector('#kitchen:not([hidden]),#tableGames:not([hidden]),#diffGame:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
+ if(document.querySelector('#kitchen:not([hidden]),#tableGames:not([hidden]),#colorGame:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
  return false
 };
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
- const register=()=>navigator.serviceWorker.register('./sw.js?v=1ec2045ae943',{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register('./sw.js?v=219aac07e1c2',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }

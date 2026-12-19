@@ -1,6 +1,7 @@
+import {guardian} from './guardians.js?v=219aac07e1c2';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=1ec2045ae943';
+import * as T from './three.module.min.js?v=219aac07e1c2';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -9,6 +10,7 @@ const sides=[-1,1];
 
 export function petFrame(id,stage=0,tile=false){
  // Half-width also encloses the caudal fin at full turn.
+ if(id>=16)return [.071,.88+.094*stage];
  if(id>=12)return [.095,.755+.113*stage];
  if(id>=8)return [.07,(id===8?1.19:.742)+(id===8?.091:.097)*stage];
  return [.055,tile?.375:.54+.092*stage]
@@ -35,9 +37,11 @@ function star(color){
  return new T.Mesh(geo,color)
 }
 
-export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk},stage=0){
+export function makePet(parent,id,kit,stage=0){
+ const {group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk}=kit;
  const pet=group(parent);
  pet.name='pet';
+ if(id>=16&&id<=21)return guardian(pet,id,stage,kit);
  if(!coats[id])return pet;
  const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,dragon=id===6,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
@@ -470,7 +474,14 @@ const chatter=[
  'Tớ múa một vòng nhé!|Đuôi tớ màu hoàng hôn.|Hoa trong vườn nở rồi kìa!|Một điệu múa gọi nắng!',
  'Tớ sưởi ấm vườn nhé!|Tớ ngửi thấy mùi bánh cà rốt.|Mình tìm ngọc trên mây nào!|Cánh rực sáng khi cậu ở bên.',
  'Một bông tuyết tặng cậu!|Trượt trên mây nào!|Ai muốn kem cực quang không?|Ngắm vườn từ trên cao cùng tớ nhé!'
-].map(lines=>lines.split('|'));
+,...[
+ 'Đến rừng sương nào!|Cành non nhú trên sừng tớ.|Nghe tiếng lá chưa?|Tớ thích ăn táo.',
+ 'Lên đảo trên lưng tớ nhé!|Cả khu rừng cùng đi.|Mây mềm quá!|Nghe tiếng sóng kìa.',
+ 'Đếm đủ chín đuôi chưa?|Mình đi hái đào nhé.|Cậu thích đuôi nào nhất?|Đuôi tớ giữ ấm giỏi lắm.',
+ 'Bình minh rồi, đi thôi!|Chạy đua với gió nhé?|Lông vũ mềm như nhung.|Cậu có cà rốt không?',
+ 'Xuống thủy cung chơi nhé!|Biển xanh vẫy gọi.|Tớ vừa thấy san hô.|Bơi cùng tớ nào!',
+ 'Vút lên cao nào!|Tớ canh vườn cho cậu.|Có kho báu trên đỉnh núi!|Đôi cánh này chở được cả hai.'
+]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){
  if(!id||!chatter[id])return '';

@@ -1,7 +1,6 @@
-import {couture} from './couture.js?v=1ec2045ae943';
-import * as T from './three.module.min.js?v=1ec2045ae943';
-import {atelier} from './atelier.js?v=1ec2045ae943';
-import {fabrics} from './closet.js?v=1ec2045ae943';
+import {couture} from './couture.js?v=219aac07e1c2';
+import * as T from './three.module.min.js?v=219aac07e1c2';
+import {atelier} from './atelier.js?v=219aac07e1c2';
 
 const sides=[-1,1],cream=0xfff6e2;
 export function hairLocks(head,style,bang,color,{ball,sew,group}){
@@ -64,7 +63,7 @@ export function runway(look,body,head,limbs,kit,motion){
  if(Math.max(coat,bottom,crown,back)>=12)couture(look,body,head,limbs,kit,motion);
  if(coat>=0&&coat<12){
   const [main,lining,accent]=atelier[coat].colors;
-  const c=fabrics[look[22]]||main,edge=fabrics[look[49]]||lining;
+  const c=main,edge=lining;
   const cut=coat>>1,boy=coat%2;
   tailor.jacket(body,c,null,true);
   sew(body,cut===3?accent:edge,[[.49,.282,.27],[.506,.296,.287],[cut===3?.586:.544,.292,.281]]);
@@ -112,7 +111,7 @@ export function runway(look,body,head,limbs,kit,motion){
  }
  if(bottom>=0&&bottom<12){
   const [main,edge,accent]=atelier[bottom].colors;
-  const c=fabrics[look[46]]||main,cut=bottom>>1;
+  const c=main,cut=bottom>>1;
   sew(body,c,[[.365,.221,.195],[.42,.275,.25],[.521,.279,.263]]);
   if(bottom%2===0){
    const y=[.286,.301,.313,.251,.163,.198][cut],r=[.39,.412,.38,.426,.466,.47][cut];

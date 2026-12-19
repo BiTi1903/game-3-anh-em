@@ -1,7 +1,8 @@
-import {handIndices,handCatalog} from './hand-fashion.js?v=1ec2045ae943';
-import * as T from './three.module.min.js?v=1ec2045ae943';
-import {Batch,berry,emblem,pi,tau,ivory,gold,mix} from './kitchen-geometry.js?v=1ec2045ae943';
-import {skinOf,fabrics} from './closet.js?v=1ec2045ae943';
+import {shirtOf} from './garment-colors.js?v=219aac07e1c2';
+import {handIndices,handCatalog} from './hand-fashion.js?v=219aac07e1c2';
+import * as T from './three.module.min.js?v=219aac07e1c2';
+import {Batch,berry,emblem,pi,tau,ivory,gold,mix} from './kitchen-geometry.js?v=219aac07e1c2';
+import {skinOf} from './closet.js?v=219aac07e1c2';
 
 const {sin,cos,max,min}=Math;
 
@@ -82,7 +83,7 @@ export function hand(side=1,look,hero=0,style){
  mirror.scale.x=side<0?-1:1;
  const slots=handIndices(style),[mitt,polish,cuff,badge,fx]=slots;
  const [fabric,paint,trim,pin,shine]=slots.map((i,s)=>handCatalog(hero)[s][i].color);
- const skin=skinOf(look),cloth=mitt?fabric:fabrics[look?.[22]]||0x187d97;
+ const skin=skinOf(look),cloth=mitt?fabric:shirtOf(look,hero);
  const back=mitt?fabric:skin,tipColor=mitt>1?mix(back,ivory,.28):skin;
  const nail=polish?paint:mitt>1?mix(back,ivory,.63):mix(skin,0xffdfd6,.57);
  const edge=mix(cloth,0x142541,.34),b=new Batch();

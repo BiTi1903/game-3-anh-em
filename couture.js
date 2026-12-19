@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=1ec2045ae943';
-import {fabrics} from './closet.js?v=1ec2045ae943';
+import {voyage} from './voyage.js?v=219aac07e1c2';
+import {atelier} from './atelier.js?v=219aac07e1c2';
 
 // Each piece can be worn independently, including with older collections.
 const sides=[-1,1],pearl=0xfffaed;
@@ -11,6 +11,7 @@ function style(id){
 export function couture(look,body,head,limbs,kit,motion){
  const {group,ball,cyl,bar,ring,box,tailor,batch,compact,silk}=kit,{sew}=tailor;
  const coat=look[21]-41,skirt=look[23]-40,hat=look[43]-25,back=look[28]-23;
+ if(Math.max(coat,skirt,hat,back)>=28)voyage(look,body,head,limbs,kit,motion);
  function stone(p,x,y,z,size,edge,gem){
   const a=group(p,x,y,z);a.rotation.z=PI/4;
   box(a,0,0,0,size,size,.022,edge);
@@ -23,8 +24,8 @@ export function couture(look,body,head,limbs,kit,motion){
   }
   ball(p,x,y,z+r*.28,r*.4,r*.4,r*.26,center,8)
  }
- if(coat>=12){
-  const {cut,boy,cloth,edge,gem}=style(coat),fabric=fabrics[look[22]]||cloth,trim=fabrics[look[49]]||edge;
+ if(coat>=12&&coat<28){
+  const {cut,boy,cloth,edge,gem}=style(coat),fabric=cloth,trim=edge;
   tailor.jacket(body,silk(fabric),null,true);
   sew(body,trim,[[.497,.294,.281],[.525,.297,.288],[.56,.289,.283]]);
   const robe=cut===0||cut===4,armor=boy&&[1,2,3,4].includes(cut);
@@ -53,8 +54,8 @@ export function couture(look,body,head,limbs,kit,motion){
   else if(cut===7)for(const s of sides)ball(body,s*.077,.772,.303,.084,.065,.033,gem,10).rotation.z=s*.33;
   else stone(body,0,.695,.317,.102,trim,gem)
  }
- if(skirt>=12){
-  const {cut,boy,cloth,edge,gem}=style(skirt),fabric=fabrics[look[46]]||cloth;
+ if(skirt>=12&&skirt<28){
+  const {cut,boy,cloth,edge,gem}=style(skirt),fabric=cloth;
   sew(body,fabric,[[.358,.228,.195],[.431,.271,.25],[.52,.282,.271]]);
   if(boy)for(const s of sides){
    const leg=limbs[s===1?2:0],w=[.151,.123,.117,.126,.141,.101,.149,.11][cut];
@@ -82,7 +83,7 @@ export function couture(look,body,head,limbs,kit,motion){
    }
   }
  }
- if(hat>=12){
+ if(hat>=12&&hat<28){
   const {cut,boy,cloth,edge,gem}=style(hat);
   if(cut===7&&boy){
    const cap=group(head,-.122,.397,.018);cap.rotation.z=.17;
@@ -110,7 +111,7 @@ export function couture(look,body,head,limbs,kit,motion){
    }
   }
  }
- if(back>=12){
+ if(back>=12&&back<28){
   const {cut,boy,cloth,edge,gem}=style(back);
   for(const s of sides){
    const wing=group(body,s*.153,.704,-.339);
