@@ -463,7 +463,7 @@ export function adorn(look,a,top,limbs,kit){
   glint(collar,0,-.06,.12,.072,0xfff6b8)
  }
  if(look[44]>=7)for(const u of sides){
-  const wrist=limbs[u<0?1:3];
+  const wrist=limbs[u<0?1:3].wrist;
   ring(wrist,0,-.22,0,.115,.014,glow(look[44]===7?0xffdf78:foam),true,20);
   glint(wrist,u*.11,-.22,.08,.055,look[44]===7?0xffb8f0:foam)
  }

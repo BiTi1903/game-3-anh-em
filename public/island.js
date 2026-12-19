@@ -133,7 +133,7 @@ export async function enterIsland(user,sendRoom){
  }
  function showMenu(){
   resetMissions();
-  $('#menu').innerHTML=['Tủ đồ','Kho súng','Nhiệm vụ'].map((s,i)=>act(['dress','guns','quests'][i],emblem(i)+s+(i===2&&missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k))?'<i class="badge">!</i>':''),'glass')).join('')+act('ranks',emblem(3)+'Xếp hạng','glass')
+  $('#menu').innerHTML=['Thời trang','Kho súng','Nhiệm vụ'].map((s,i)=>act(['dress','guns','quests'][i],emblem(i)+s+(i===2&&missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k))?'<i class="badge">!</i>':''),'glass')).join('')+act('ranks',emblem(3)+'Xếp hạng','glass')
 
  }
  function drawHeader(){

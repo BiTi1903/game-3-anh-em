@@ -46,7 +46,7 @@ test('A locked preview can suggest a paid set without lending any piece to a fre
 });
 
 test('Previewing the other avatar cannot equip its starter or premium clothing in a save',()=>{
- assert.equal(setCount,26);
+ assert.equal(setCount,35);
  for(const hero of [0,1]){
   const u=player({hero}),other=player({hero:1-hero});
   const names=new Set(Array.from({length:setCount},(_,i)=>outfitSet(u,i).name));
@@ -91,7 +91,9 @@ test('Every new outfit builds in both render modes with finite animation transfo
     assert.ok(o.matrixWorld.elements.every(Number.isFinite));
     if(o.isMesh)meshes++;
     if(o.material?.map?.wrapS===RepeatWrapping){
-     assert.ok(o.geometry.attributes.uv.array.every(Number.isFinite));woven++
+     const {uv}=o.geometry.attributes;
+     assert.ok(uv&&uv.count===o.geometry.attributes.position.count);
+     assert.ok(uv.array.every(Number.isFinite));woven++
     }
    });
    assert.equal(woven>0,!compact);

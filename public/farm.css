@@ -8,7 +8,7 @@
 }
 #modal.farmView[open]{width:100%;max-width:none;height:100dvh;max-height:none;padding:0;border:none;border-radius:0;background:#abe3ee url(art/cloud-port.webp) 58% center/cover;overflow:hidden;color:var(--ink)}
 #modal.farmView>.modal-head{display:none}
-#modal.farmView>.body{height:100%;max-height:none;padding:0;overflow:hidden}
+#modal.farmView>.body{height:100%;max-height:none;padding:0;overflow:clip}
 .skyFarm{grid-template-columns:minmax(0,1fr);height:100%;margin:auto;max-width:1220px;padding:max(9px,var(--notch,0px)) max(12px,var(--safe-r,0px)) max(10px,var(--home,0px)) max(12px,var(--safe-l,0px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px;font:clamp(13px,1.7vmin,18px)/1.25 Nunito;text-align:left}
 .skyFarm :is(header,nav,.farmTools,.choosePet,.uses,.jobLine,article){display:flex;align-items:center;justify-content:space-between;gap:7px}
 .skyFarm header{position:static;padding:0;height:auto;background:transparent;color:white}
@@ -76,7 +76,7 @@
 .gardenPage article button{flex:none}
 .uses,.jobLine{flex-wrap:wrap;justify-content:flex-start;font-size:.87em}
 .uses span{display:flex;align-items:center;gap:3px}
-.farmStock,.farmRoster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 13px}
+.farmStock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 13px}
 #modal .skyFarm .farmStock button{display:flex;padding:5px;gap:4px;align-items:center;font-size:.94em}
 @media(orientation:portrait){
  .farmLayout{grid-template-columns:100%;grid-template-rows:clamp(98px,16dvh,184px) minmax(0,1fr);gap:7px}
@@ -122,15 +122,14 @@
  color:#442807;background:var(--amber);border:0;border-radius:20px;box-shadow:var(--raised);outline:1px dashed #9c643969;outline-offset:-4px;padding-inline:12px
 }
 #modal .skyFarm article button:enabled{min-height:39px}
-#modal .skyFarm nav{gap:4px;padding:5px;box-shadow:0 3px 0 #3723135c;background:#234967f7;border:1px solid #ddf7fa}
+#modal .skyFarm nav{gap:4px;padding:5px;box-shadow:0 3px 0 #3723135c;background:linear-gradient(#245778f7,#15365dfc);border:2px solid #ffdf98}
 #modal .skyFarm nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:5px 2px;min-height:45px;color:#fff4da;font-size:clamp(11px,1.85vmin,17px);background:none;border:none;box-shadow:none}
-#modal .skyFarm nav button[aria-pressed=true]{background:linear-gradient(#ffe6a5,#f7bc58);color:#432c16}
+#modal .skyFarm nav button[aria-pressed=true]{background:linear-gradient(#fff4c3,#ffc24f);box-shadow:inset 0 1px 1px white,0 2px #96542f;color:#462214}
 #modal .skyFarm nav b:not([hidden]){position:absolute;top:-4px;right:4%;background:#cf4757;border:1.5px solid #fff2b2;border-radius:20px;min-width:20px;padding:2px;color:white}
-#modal .skyFarm nav .illustration{width:clamp(24px,4.1vmin,38px)}
+#modal .skyFarm nav .illustration{width:clamp(32px,5vmin,52px)}
 .petStage{position:relative;min-height:0;min-width:0}
 .petStage canvas{touch-action:none}
 #modal .skyFarm [data-farm=inspect]{width:100%;height:auto;color:#174b46;min-height:27px;background:none;border:none;box-shadow:none;text-align:center;padding:0;font-size:1.05em;border-radius:0}
-#modal .skyFarm .eggLine [data-farm=inspect]{text-align:left;text-decoration:underline;text-underline-offset:3px}
 .skyFarm .eggHome:not(:empty){position:absolute;inset:0}
 #modal .skyFarm .eggHome button{border:0;background:none;box-shadow:none;height:100%;width:100%;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
 #modal .skyFarm .eggHome .illustration{width:auto;max-width:90%;height:68%;max-height:200px;object-fit:contain;filter:drop-shadow(0 6px 3px #34261742)}
@@ -140,7 +139,6 @@
 .skyFarm :is(.gardenPage,.petInfo) progress{display:block;width:100%;accent-color:#61893d;height:9px;margin:3px 0}
 .skyFarm article>div{flex:auto}
 .skyFarm .skillRow{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #d7c6a3}
-.skillRow.earned{background:#e3efd2;color:#335524}
 .skyFarm .nest .illustration{width:42px}
 .skyFarm .farmStock .illustration{width:clamp(24px,4vw,48px)}
 .skyFarm .farmStock button{justify-content:center}
@@ -186,7 +184,7 @@
  .farmLayout{grid-template-rows:108px minmax(0,1fr)}
  .grove{grid-auto-rows:clamp(124px,48%,148px)}
  #modal .skyFarm nav button{min-height:41px;font-size:10px}
- #modal .skyFarm nav .illustration{width:20px}
+ #modal .skyFarm nav .illustration{width:26px}
  #modal .skyFarm .petInfo button{min-height:28px}
 }
 
@@ -195,19 +193,14 @@
 #modal .skyFarm .gardenPage .payable{background:#fff2c9;border:1px solid #eab866}
 #modal .skyFarm .gardenPage .payable button{min-height:42px}
 #modal .skyFarm .farmPopup .illustration.badgeArt{filter:saturate(.73)}
-#modal .skyFarm nav .illustration{filter:saturate(.8) drop-shadow(0 1px 1px #21385155)}
+#modal .skyFarm nav .illustration{filter:drop-shadow(0 2px 1px #112d4777)}
 @media(max-height:410px){.farmNotice{font-size:13px;padding:6px 10px}}
-.habitat{display:grid;grid-template-columns:clamp(72px,11dvh,108px) 1fr;align-items:center;gap:7px 12px;padding:10px;margin-top:12px;background:#edf5ed;border-radius:20px;border:1px solid #bad7d3}
-.habitat .homePicture{aspect-ratio:1;background:url(art/habitats.webp) 0 0/200% 200%;border-radius:15px;box-shadow:0 2px 4px #21485125}
 .habitat>:nth-child(n+3){grid-column:1/-1;margin:0}
-.habitat article{background:#fffdf2}
-.habitat article div{min-width:0}
-#modal .skyFarm .habitat article button{max-width:44%}
 #modal .skyFarm .homeLink button{width:100%;margin:10px 0 5px;background:#e4f2df;color:#32554c;border-color:#9ab997}
 #modal .skyFarm .nurseryTabs button{padding-inline:3px}
 
 .skyFarm{position:relative;isolation:isolate}
-.skyFarm:before{content:"";position:absolute;z-index:-1;inset:0 -100vw;pointer-events:none;background:linear-gradient(160deg,var(--sky,#77cbeb42),#f5ffff35 80%);}
+.skyFarm:before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);pointer-events:none;background:linear-gradient(160deg,var(--sky,#77cbeb42),#f5ffff35 80%);}
 .skyFarm[data-sky="1"]{--sky:#ffc0dca8}
 .skyFarm[data-sky="2"]{--sky:#ffc177cc}
 .skyFarm[data-sky="3"]{--sky:#4d85cbe0}
@@ -251,4 +244,310 @@
  #modal .skyFarm button.floorName{font-size:11px}
  .flight{grid-template-columns:minmax(0,1fr) 30px}
  .cloudRow button>span{font-size:10px;padding-inline:4px}
+}
+
+/* The islands and album share the full viewport. Reserve the live stage for
+   the selected companion so the atlas remains usable on narrow phones. */
+.atlasMode .petHome{display:none}
+.atlasMode .farmLayout{grid-template:100% / 100%}
+.atlasMode .gardenPage{grid-area:1/1;--inset:13px;background:#f9fcf6}
+#modal .skyFarm.atlasMode .gardenPage{padding:0 var(--inset) var(--inset)}
+.atlasMode .nurseryTabs{position:sticky;top:0;z-index:3;padding:9px 0 12px;margin:0;background:linear-gradient(#f9fcf6 85%,transparent)}
+#modal .atlasMode .nurseryTabs button{padding:4px 2px;border-radius:14px;min-height:40px}
+.skyFarm :is(.atlasHeading,.zoneHeading){display:flex;align-items:center;justify-content:space-between;gap:5px;color:#274765}
+.skyFarm .atlasHeading{margin:4px 0 10px}
+.skyFarm .atlasHeading strong,.skyFarm .zoneHeading strong{font:1.37em Titan,Nunito;text-align:center;color:#284f6a}
+.skyFarm .atlasHeading>span{padding:5px 9px;border-radius:18px;color:#236452;background:#dff1d9}
+#modal .skyFarm .zoneHeading button{padding:5px 9px;min-height:34px}
+.skyFarm [data-land="0"]{--pastel:#ddf3ba;--ink:#306c43;--mist:#b8e9ec}
+.skyFarm [data-land="1"]{--pastel:#c8eff9;--ink:#235979;--mist:#9ecff2}
+.skyFarm [data-land="2"]{--pastel:#ffe5bc;--ink:#884326;--mist:#f6c69b}
+.skyFarm [data-land="3"]{--pastel:#e6d8ff;--ink:#594094;--mist:#a9b5ef}
+.skyFarm .resident{display:block;aspect-ratio:1;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 2px #50344645)}
+.skyFarm .resident:not(.painted){background:url(art/pet-egg.webp) center/contain no-repeat;opacity:.55}
+.skyFarm .localPet{display:flex;align-items:center;gap:6px;padding:7px 8px;background:#eef4ee;border-radius:15px;margin:8px 0}
+.skyFarm .localPet:nth-child(even){background:#f4efdf}
+#modal .skyFarm .localPet [data-farm=inspect]{display:flex;align-items:center;text-align:left;gap:7px;flex:1}
+#modal .skyFarm .localPet [data-farm=inspect] small{margin-top:4px;font-size:.82em;color:#47616c}
+.localPet .resident{width:clamp(48px,8vmin,79px);flex:none}
+#modal .skyFarm .localPet>button:nth-child(2){max-width:32%;padding-inline:8px}
+.eggCatalog,.speciesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:10px}
+.eggCatalog .localPet{margin:4px 0}
+.speciesGrid{grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px}
+#modal .skyFarm .speciesCard{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:3px;padding:7px 5px;background:linear-gradient(#fff,var(--pastel));border-radius:17px;border:1px solid #284e621c;box-shadow:0 2px 0 #25455822;color:var(--ink)}
+.speciesCard .resident{max-width:116px}
+.speciesCard small{background:#ffffffaa;padding:4px 5px;border-radius:18px}
+#modal .skyFarm .gardenPage .shortage{background:#fff2dc;color:#864119;font-size:1em;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:normal;min-height:32px;padding:4px 6px;flex-shrink:1;border:1px solid #e5a75d;box-shadow:0 2px 0 #e1b57c}
+.skyFarm .stop.hasRipe:after{content:attr(data-ripe);width:14px;height:14px;right:-4px;top:-4px;line-height:13px;color:white;font-size:10px;background:#b33836}
+#modal .skyFarm button.skillRow{width:100%;text-align:left;padding:9px 6px;background:none;border:0;border-bottom:1px solid #c8d5ce;border-radius:4px;box-shadow:none}
+#modal .skyFarm button.skillRow.earned{background:#e5f1e2;color:#2c5f3d}
+#modal .skyFarm button.skillRow.current{box-shadow:inset 3px 0 #d2842d;background:#fff2d3}
+#modal .skyFarm button.skillRow small{color:#79489b;margin-top:4px}
+.skyFarm .favorite,#modal .skyFarm [data-farm=treat]{display:flex;align-items:center;justify-content:center;gap:4px}
+.skyFarm .choosePet span{white-space:nowrap}
+#modal .skyFarm .stages button{padding-inline:0}
+#modal .skyFarm .stages button:last-child{flex:.65}
+@media(max-width:760px),(max-height:525px){
+ .atlasMode .gardenPage{--inset:8px}
+ .speciesGrid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:7px}
+ #modal .skyFarm .speciesCard{font-size:.97em}
+ .skyFarm .zoneHeading strong{font-size:1.16em}
+ #modal .skyFarm .zoneHeading button{padding:4px 6px}
+ .skyFarm .localPet{padding:6px;gap:4px}
+ #modal .skyFarm .localPet [data-farm=inspect]{gap:4px}
+ .localPet .resident{width:44px}
+ .skyFarm .atlasHeading strong{font-size:1.18em}
+}
+@media(orientation:landscape) and (max-height:525px){
+ .atlasMode .nurseryTabs{padding:4px 0 7px}
+ #modal .atlasMode .nurseryTabs button{min-height:31px;font-size:12px}
+ .skyFarm .atlasHeading{margin:0 0 5px}
+ .skyFarm .atlasHeading>span{padding:2px 8px}
+ #modal .skyFarm .petInfo .stages button{font-size:11px;min-height:26px}
+ .petDetail .petInfo{gap:2px}
+}
+@media(max-width:355px){
+ .speciesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .skyFarm .zoneHeading strong{font-size:1.06em}
+ .skyFarm .nurseryTabs{gap:3px}
+ #modal .skyFarm .nurseryTabs button{font-size:12px}
+}
+
+/* HTML targets overlay the four islands on a single 3D canvas. */
+.skyChart .livePets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.skyChart .isle,.skyChart .skyNest{z-index:1}
+#modal .skyFarm.mapView .gardenPage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0;background:linear-gradient(165deg,#72bfe9 12%,#96ddf0 43%,#f9e2c8)}
+.mapView .nurseryTabs{background:none;margin-inline:var(--inset)}
+.mapWindow{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:none;user-select:none}
+.mapWindow:has(.zoomed){cursor:grab}
+.mapWindow:active{cursor:grabbing}
+.skyChart{position:relative;isolation:isolate;container-type:size;width:100%;height:100%;overflow:hidden}
+.skyChart.zoomed{height:170%;width:170%}
+.skyChart:before,.skyChart:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.skyChart:before{background:
+ radial-gradient(circle at 48% 42%,#fff9ccaf,transparent 30%),
+ radial-gradient(circle at 23% 27%,#fff,transparent 24%),
+ radial-gradient(circle at 70% 37%,#c7ebff,transparent 24%),
+ radial-gradient(circle at 18% 75%,#ffc6868a,transparent 33%),
+ radial-gradient(ellipse at 95% 77%,#7c8feabb,transparent 40%)}
+.skyChart:after{opacity:.78;background:
+ radial-gradient(ellipse 14% 6% at 0% 60%,white 41%,transparent 100%),
+ radial-gradient(ellipse 14% 6% at 9% 62%,#ffffffe3 36%,transparent 100%),
+ radial-gradient(ellipse 12% 6% at 93% 45%,white 35%,transparent 99%),
+ radial-gradient(ellipse 15% 7% at 100% 49%,white 36%,transparent 97%),
+ radial-gradient(ellipse 35% 7% at 54% 102%,#fff,transparent),
+ radial-gradient(circle at 5px 20px,#fffbc9 1.5px,transparent 2px) 0 0 / 89px 71px,
+ radial-gradient(circle at 29px 13px,#fff 1px,transparent 1.6px) 0 0 / 67px 91px}
+.skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skyChart svg+svg{display:none}
+#modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}
+#modal .skyFarm .isle{width:min(43cqw,33cqh);filter:drop-shadow(0 8px 5px #21487540)}
+.isle[data-land="0"]{left:26%;top:30%}
+.isle[data-land="1"]{left:74%;top:21%}
+.isle[data-land="2"]{left:26%;top:76%}
+.isle[data-land="3"]{left:74%;top:67%}
+.isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4;box-shadow:0 3px 0 #31536a42}
+.isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
+.postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
+.mapHud{position:absolute;bottom:9px;inset-inline:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.mapHud b{color:white;background:#245776da;border-radius:16px;padding:5px 9px}
+#modal .skyFarm .mapHud button{pointer-events:auto;font-size:.91em;padding:4px 9px;min-height:31px}
+#modal .skyFarm .skyNest{width:min(18cqw,13cqh);left:50%;top:48%}
+#modal .skyNest .illustration{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #3f5b9285)}
+.skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:.9em;padding:3px 7px}
+@media(orientation:landscape){
+ .skyChart svg:first-of-type{display:none}
+ .skyChart svg+svg{display:block}
+ .isle[data-land="0"]{left:13%;top:60%}
+ .isle[data-land="1"]{left:36%;top:34%}
+ .isle[data-land="2"]{left:64%;top:62%}
+ .isle[data-land="3"]{left:87%;top:34%}
+ #modal .skyFarm .isle{width:min(24cqw,54cqh)}
+ #modal .skyFarm .skyNest{width:min(10cqw,23cqh);top:46%}
+}
+@media(max-height:525px),(max-width:355px){
+ .isleName{font-size:11px;padding:3px 5px;gap:3px;border-width:1px}
+ .isleName b{padding:2px}
+ .postStatus{font-size:10px;padding:3px 6px}
+ .mapHud{bottom:5px;inset-inline:6px}
+ #modal .skyFarm .mapHud button{min-height:27px}
+}
+@media(orientation:landscape) and (max-height:525px){
+ .mapHud{top:22%;bottom:auto}
+ .isle[data-land="1"],.isle[data-land="3"]{top:28%}
+ .isle[data-land="0"],.isle[data-land="2"]{top:56%}
+ .mapHud{display:contents}
+ .mapHud b{position:absolute;left:6px;top:48px}
+ #modal .skyFarm .mapHud button{position:absolute;bottom:7px;right:6px}
+}
+
+.clearing{position:relative;isolation:isolate;overflow:hidden;container-type:size;border-radius:17px;background:var(--mist)}
+.clearing:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 17% 49%,white 1px,#ffe8809c 2px,transparent 5px) 0 0 / 113px 99px,radial-gradient(circle at 75% 88%,white 1px,#fff5c099 2px,transparent 4px) 0 0 / 132px 117px}
+.clearing .livePets{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#modal .skyFarm .wanderer{position:absolute;left:0;top:0;display:grid;align-items:end;justify-items:center;border-radius:15px;background:none;border:none;box-shadow:none;padding:0}
+#modal .skyFarm .wanderer small{border-radius:18px;background:var(--ink);color:white;padding:3px 8px;z-index:1;white-space:nowrap;border:1px solid white;margin-top:-7%}
+#modal .skyFarm .wanderer.chosen small{background:#ffec94;color:#603421}
+#modal .skyFarm .arrange{position:absolute;right:8px;top:8px;min-height:30px;font-size:.9em;padding:3px 10px}
+
+.residents{display:flex;gap:4px;margin:0 0 10px}
+#modal .skyFarm .residents button{position:relative;padding:0;flex:1;max-width:70px;min-height:32px;aspect-ratio:1;border-radius:12px;border:1px solid #95b2c5;box-shadow:0 2px #a4bfcb}
+#modal .skyFarm .residents .chosen{background:#ffe6a5;border:2px solid #c57723;box-shadow:0 2px #a45317}
+#modal .residents .wild:not(.chosen) .resident{opacity:.62}
+.residents i{position:absolute;right:-2px;bottom:0;background:#3b7691;color:white;border-radius:15px;padding:0 4px;font-style:normal}
+.zoneWork .zoneHeading b{font-size:1.1em}
+#modal .zoneWork .zoneHeading button[data-farm=inspect]{flex:none;width:auto;padding:6px 9px;background:#dff2f7;color:#215177;border:1px solid #88b7c7;border-radius:12px}
+#modal .skyFarm .zoneWork article button,.homeLink button{display:block}
+.zoneWork .uses{font-size:1em}
+@media(hover:hover){
+ #modal .skyFarm :is(.isle,.speciesCard):hover{filter:brightness(1.08);translate:0 -3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .skyNest .illustration{animation:petDrift 3.4s ease-in-out var(--delay,0s) infinite}
+ .skyFarm:not(.breeze) .clearing:after{animation:firefly 3s ease-in-out infinite alternate}
+ .skyChart svg path+path{animation:route 8s linear infinite}
+ @keyframes petDrift{50%{translate:3% -6%;rotate:3deg}}
+ @keyframes firefly{from{opacity:.16}to{opacity:1;translate:1% -4%}}
+ @keyframes route{to{stroke-dashoffset:-65}}
+}
+
+/* Atmospheric layers are non-interactive. Use only transforms and opacity. */
+.weather{position:absolute;inset:0 calc(50% - 50vw);z-index:-1;overflow:hidden;pointer-events:none}
+.weather i,.weather b{position:absolute;display:block}
+.weather i{left:var(--x);top:var(--y);height:var(--size);width:var(--size);background:#fffad6;border-radius:100%;box-shadow:0 0 6px #ffda61}
+.weather[data-level="1"] i{background:linear-gradient(45deg,#ff729c,#fff);border-radius:84% 7% 84% 21%;height:calc(var(--size)*1.7);box-shadow:0 0 3px #fb74a785}
+.weather[data-level="2"] i{background:linear-gradient(50deg,#f76028,#ffcf55);clip-path:polygon(49% 0,64% 29%,100% 13%,82% 52%,100% 61%,58% 79%,52% 100%,46% 79%,0 58%,18% 51%,5% 16%,35% 29%);width:calc(var(--size)*1.8);height:calc(var(--size)*2)}
+.weather[data-level="3"] i{background:white;box-shadow:0 0 6px 1px #cefcff}
+.weather[data-level="4"] i,.weather[data-level="3"] i:nth-child(odd){background:#fffaca;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);height:calc(var(--size)*2);width:calc(var(--size)*1.55)}
+.weather:is([data-level="3"],[data-level="4"]) .aurora{position:absolute;inset:-26% -15% 23%;border-radius:45%;transform:rotate(-19deg);background:linear-gradient(172deg,transparent 32%,#ace3ff1c 51%,#58ffd583 59%,#ab83ff73 62%,transparent 68%),linear-gradient(200deg,transparent 36%,#6affdf56 61%,transparent 66%);mask-image:linear-gradient(90deg,transparent,black 33%,#0009 66%,transparent)}
+.weather[data-level="4"] .moon{position:absolute;top:12%;left:6%;width:clamp(54px,10vmin,112px);aspect-ratio:1;border-radius:50%;box-shadow:inset 15px -10px #ffefb0;filter:drop-shadow(0 0 14px #f9e6ab);transform:rotate(-22deg)}
+.weather b{width:16vmin;height:2px;right:2%;top:15%;background:linear-gradient(90deg,#fff5c2,transparent);box-shadow:0 0 7px #fff7e3;opacity:0}
+.weather b:nth-last-child(2){right:34%;top:3%;--wait:-2s}
+.weather b:last-child{right:0;top:46%;--wait:-4s}
+@media(prefers-reduced-motion:no-preference){
+ .weather i{animation:fallingLight var(--rate) linear var(--wait) infinite}
+ .weather[data-level="4"] i{animation:twinkle 2.7s ease-in-out var(--wait) infinite}
+ .weather .aurora{animation:silkSky 10s ease-in-out infinite alternate}
+ .weather b{animation:shootStar 6s ease-out var(--wait,0s) infinite}
+ .shower .weather i{animation:starRain 1.45s ease-in-out calc(var(--wait)*.035) 2,twinkle 2.7s ease-in-out 3s infinite}
+ .breeze .weather .aurora{animation:none}
+ @keyframes fallingLight{0%{opacity:0;transform:translate(-2vw,-24vh) rotate(-55deg)}22%,78%{opacity:.92}100%{opacity:0;transform:translate(8vw,28vh) rotate(178deg)}}
+ @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.25) rotate(28deg)}}
+ @keyframes silkSky{from{opacity:.56;translate:-9% -5%}to{opacity:1;translate:9% 6%}}
+ @keyframes shootStar{0%{transform:translate(10vw,-9vh) rotate(-33deg);opacity:0}4%{opacity:1}22%,100%{transform:translate(-50vw,29vh) rotate(-33deg);opacity:0}}
+ @keyframes starRain{from{transform:translate(10vw,-100vh) scale(2)}to{transform:translate(-10vw,100vh) scale(.8)}}
+}
+
+#modal .skyFarm nav button[hidden]{display:none}
+.flight.meadow{grid-template-columns:100%}
+.meadow .grove:has(.cloudRow:only-child){grid-auto-rows:min(100%,310px)}
+.nextStep{font-size:.96em;text-align:center;margin:2px 0 8px;color:#37604f}
+.cloudRow .shoot{position:absolute;width:7%;height:75%;bottom:3%;background:#49863a;border-radius:100%;transform-origin:bottom}
+.cloudRow .shoot:before,.cloudRow .shoot:after{content:"";position:absolute;top:3%;left:12%;height:50%;width:520%;border-radius:100% 0 95%;background:linear-gradient(40deg,#398444,#bbef62);border:1px solid #538031}
+.cloudRow .shoot:after{left:auto;right:13%;top:21%;transform:scaleX(-1)}
+.cloudRow [data-growth=leaves] .shoot{scale:1.27}
+.cloudRow [data-growth=fruit] .shoot{opacity:.7;rotate:-22deg}
+.cloudRow [data-phase=growing]:not([data-growth=fruit]) b>.produce{visibility:hidden}
+.cloudRow [data-phase=growing][data-growth=fruit] b>.produce{scale:.76}
+.cloudRow .swept b{border-radius:50%;background:#ffffb97a;box-shadow:0 0 0 3px #fff6bf,0 0 16px 6px #ffd25e}
+.clearing{touch-action:none;background:radial-gradient(ellipse 70% 15% at 80% 24%,#fffb,transparent),radial-gradient(ellipse 80% 14% at 20% 60%,white,transparent),linear-gradient(var(--mist),#c3ecff 70%,#fff2c1)}
+.clearing[data-land="3"]{background:radial-gradient(circle at 74% 14%,#ffe9ac 0 4%,#fcdd8c55 4.5%,transparent 11%),radial-gradient(circle at 5px 20px,#fffebf 1px,transparent 1.5px) 0 0 / 77px 41px,linear-gradient(#193476,#807bd6 70%,#ffc8cd)}
+.clearing[data-land="2"]{background:radial-gradient(ellipse at 19% 22%,#fff3a7,transparent 39%),linear-gradient(160deg,#ffb983,#feb098 40%,#ffeaaa)}
+.clearing .orbit{position:absolute;top:7px;left:7px;display:flex;gap:3px}
+#modal .skyFarm .orbit button{padding:4px 8px;min-height:30px;font-size:.9em}
+#modal .skyFarm .orbit button[aria-label]{width:31px;padding:0;font-size:17px}
+#modal .skyFarm .wanderer{pointer-events:auto;cursor:pointer}
+#modal .skyFarm .wanderer small{line-height:1;padding:2px 5px;margin:0;position:absolute;top:85%}
+.clearing .livePets{cursor:grab}
+.clearing:active .livePets{cursor:grabbing}
+@media(max-height:410px){
+ #modal .skyFarm .orbit button{min-height:24px}
+ #modal .skyFarm .orbit button[aria-label]{width:25px}
+}
+#modal .skyFarm .income{position:absolute;right:8px;bottom:8px;min-height:30px;font-size:.9em;padding:4px 10px;background:#fff0bb;border-color:#ae7931;color:#733a18;box-shadow:0 2px 0 #ac7541}
+#modal .skyFarm .wanderer:not(.chosen,.swapTarget) small{display:none}
+#modal .skyFarm .wanderer small{pointer-events:none}
+#modal .skyFarm .wanderer.chosen{z-index:1}
+#modal .skyFarm .clearing :is(.orbit,.income,.arrange){z-index:2}
+#modal .skyFarm .petInfo .stages button:last-child{color:#723080}
+.petDetail .petStage{background:radial-gradient(ellipse at 50% 48%,#fff8,transparent 70%),url(art/pet-islands.webp) var(--left) var(--top)/200% 200%;isolation:isolate}
+.petDetail .petStage:before{content:"";inset:0;position:absolute;z-index:-1;background:radial-gradient(ellipse 30% 5% at 50% 83%,#3519504f,transparent)}
+
+/* The island occupies the viewport. Controls float at the safe edges, with
+   a retractable care panel instead of a permanent split view. */
+#modal .skyFarm.atHome{--rim:max(10px,var(--safe-l,0px),var(--safe-r,0px));--ceiling:max(9px,var(--notch,0px));display:block;padding:0;max-width:none}
+.atHome:before,.atHome nav,.atHome .nurseryTabs,.atHome header strong,.atHome .carePanel{display:none}
+#modal .skyFarm.atHome nav{display:none}
+#modal .skyFarm.atHome :is(.farmLayout,.gardenPage,.zoneLayout,.clearing){display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background-color:transparent;overflow:hidden}
+.atHome header,.atHome .gardenPage>.zoneHeading,.atHome .zoneWork{position:absolute;z-index:5}
+.atHome header{top:calc(var(--ceiling) + 45px);left:var(--rim);width:max-content;right:auto;pointer-events:none}
+#modal .atHome header button:first-child{display:none}
+#modal .atHome header button{pointer-events:auto;border-radius:50%;min-height:32px;width:32px;padding:2px}
+.atHome .farmMoney{background:#103c5be6;box-shadow:0 2px 4px #0c30445c}
+.atHome .gardenPage>.zoneHeading{inset:var(--ceiling) var(--rim) auto}
+.atHome .gardenPage>.zoneHeading strong{color:#fffcdd;letter-spacing:.015em;font-size:clamp(17px,3.4vmin,29px);paint-order:stroke fill;-webkit-text-stroke:4px #20395d;text-shadow:0 3px 0 #1b315683}
+#modal .atHome .gardenPage>.zoneHeading button,.atHome .clearing button.arrange,#modal .atHome .orbit button{background:linear-gradient(#36759b,#193f6d);color:#fff9e6;border:2px solid #ffe2a3;box-shadow:0 3px 0 #193c62;text-shadow:0 1px #19294b}
+#modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 44px);right:var(--rim);border-radius:15px;color:#214662;min-height:33px}
+.atHome .clearing .orbit{top:50%;left:auto;right:var(--rim);transform:translateY(-50%);flex-direction:column;align-items:center;gap:7px}
+#modal .atHome .orbit button[aria-label]{font-size:21px;border-radius:50%;width:38px;height:38px}
+#modal .atHome .orbit button:not([aria-label]){font-size:11px;padding:4px 6px}
+#modal .atHome .clearing .income{top:calc(var(--ceiling) + 87px);left:var(--rim);right:auto;bottom:auto}
+.atHome .zoneWork{bottom:max(var(--home,0px),10px);left:50%;translate:-50% 0;width:min(calc(100% - 2 * var(--rim)),640px);display:grid;justify-items:center;gap:9px;pointer-events:none}
+.atHome .petDock,.atHome .carePanel{pointer-events:auto;display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;border:2px solid #ffdf98;box-shadow:inset 0 1px 3px #fff5,0 4px 0 #172f4f9c,0 8px 18px #12405b44;border-radius:29px;padding:5px 8px;background:#163f62ea}
+.atHome .carePanel{display:none;width:min(410px,100%);color:#2e445f;max-height:51dvh;overflow:auto;overscroll-behavior:contain;background:#fffef3fa;border-radius:19px;padding:10px}
+.atHome.caring .carePanel{display:block}
+#modal .atHome .carePanel article{margin-bottom:0}
+.atHome .residents{margin:0;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;gap:5px;padding:2px 2px 4px}
+#modal .atHome .residents button{flex:none;width:clamp(37px,6vmin,53px);height:auto;min-height:0;border-radius:50%;box-shadow:0 2px 0 #10263e;background:radial-gradient(#fff,#a1d2e4);border:2px solid #9bcde5}
+#modal .atHome .residents button.chosen{border:2px solid #fff7bf;background:radial-gradient(#fff,#ffb855);box-shadow:0 0 0 2px #faaf48}
+#modal .atHome .petDock button.gold{min-height:36px;padding:4px 10px;white-space:nowrap;flex:none}
+@media(orientation:landscape) and (max-height:580px){
+ .atHome .zoneWork{bottom:6px;width:min(95%,580px)}
+ .atHome.caring .clearing .orbit{display:none}
+ .atHome.caring .zoneWork{left:auto;right:var(--rim);translate:none;justify-items:end}
+ .atHome .carePanel{width:min(43vw,370px);max-height:63dvh}
+ #modal .atHome .residents button{width:33px}
+ .atHome .petDock{padding:2px 8px}
+ .atHome .clearing .orbit{top:51%;gap:5px}
+ #modal .atHome .orbit button[aria-label]{width:30px;height:30px}
+ .atHome header{top:calc(var(--ceiling) + 38px)}
+ #modal .atHome .clearing .income{top:calc(var(--ceiling) + 76px)}
+ #modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 38px)}
+}
+@media(max-width:355px){
+ .atHome .gardenPage>.zoneHeading strong{font-size:15px}
+ #modal .atHome .gardenPage>.zoneHeading button{font-size:11px}
+ #modal .atHome .orbit button[aria-label]{height:32px;width:32px}
+}
+
+/* Illustrated navigation and effects stay independent of the world buffer. */
+.skyFarm i.farmIcon,.skyFarm .gleam{display:inline-block;aspect-ratio:1;background:url(art/farm-icons.webp) no-repeat;background-size:300% 300%;vertical-align:middle;pointer-events:none}
+.skyFarm .farmMoney{background:linear-gradient(#163858ed,#2c6284ed);border:1.5px solid #ffe39e;box-shadow:inset 0 -2px 3px #122c4c7d,0 2px 3px #133d6333}
+.skyFarm:not(.atHome) .petInfo,.skyFarm .gardenDock{border:2px solid #ffe5a8;box-shadow:0 2px 0 1px #36617899,inset 0 0 0 2px #fff,0 5px 12px #174e7533;background:linear-gradient(#fffef5,#fff4de)}
+.skyFarm .gardenDock .farmIcon{width:1.6em;margin-right:.24em}
+#modal .skyFarm .gardenDock .seedPick{background:linear-gradient(#e5ffde,#bfeabe);border-color:#509074;color:#1a5849;box-shadow:0 2px #31665177,inset 0 -3px #8ed0ab}
+#modal .skyFarm .gardenDock [data-farm=water]{background:linear-gradient(#e9faff,#b4ecf4);color:#185379;border-color:#5789a3}
+.skyFarm .eggHome{pointer-events:none}
+.skyFarm .eggHome button{pointer-events:auto}
+.skyFarm i.gleam{position:absolute;left:14%;top:26%;width:clamp(20px,16%,78px);background-image:url(art/star-fx.webp);mask-image:radial-gradient(closest-side,#000 64%,transparent);opacity:.93}
+.skyFarm i.gleam:nth-child(2){left:71%;top:17%;width:12%;animation-delay:-.9s}
+.skyFarm i.gleam:nth-child(3){left:74%;top:54%;width:16%;animation-delay:-1.4s}
+.skyFarm i.gleam:nth-child(4){left:8%;top:59%;width:21%;animation-delay:-.5s}
+.skyFarm i.gleam:nth-child(5){left:22%;top:69%;width:56%;transform:scaleY(.27);transform-origin:center top;opacity:.9}
+.skyFarm .wanderer i.gleam{left:-7%;top:9%;width:33%}
+.skyFarm .wanderer i.gleam:nth-child(2){left:68%;top:0;width:25%}
+.skyFarm .wanderer i.gleam:nth-child(3){left:86%;top:48%;width:27%}
+.skyFarm .wanderer i.gleam:nth-child(n+4){display:none}
+@media(prefers-reduced-motion:no-preference){
+ .skyFarm .gleam{animation:petLight 2.45s ease-in-out infinite}
+ @keyframes petLight{0%,100%{scale:.65;translate:0 6%;opacity:.36}50%{scale:1.13;translate:0 -10%;opacity:1}}
+}
+@media(orientation:portrait){
+ .atHome .clearing .orbit{top:24%}
+}
+@media(orientation:portrait) and (max-height:680px){
+ .atHome .clearing .orbit{top:calc(var(--ceiling) + 87px);transform:none;flex-direction:row}
+}
+@media(max-width:355px){
+ .skyFarm .farmMoney{font-size:11px;padding:4px 6px;gap:3px}
+ .skyFarm .gardenDock .farmIcon{display:none}
 }

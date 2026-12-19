@@ -6,6 +6,7 @@ export function hold(actor,s,d,look){
  if(!d)return;
  // Keep the gesturing arm free. Rotate the opposite hand and fit the plate or cup to its palm.
  const hand=actor.limbs[1];hand.rotation.set(-.66,0,.12);
+ actor.wrists[0].rotation.set(0,0,0);
  const palm=new T.Vector3(-.062,-.24,.075).applyEuler(hand.rotation).add(hand.position);
  const pizza=d.kind==='pizza'||d.kind==='cake',holder=group(actor.a,palm.x+.048,palm.y-.074,palm.z+.184);
  const skin=skinOf(look);

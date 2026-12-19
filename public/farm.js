@@ -1,3 +1,5 @@
+import {traits,talent} from './pet-traits.js';
+
 // Farm rewards stay separate from account experience, gold and PvP scores.
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 export const crops=[
@@ -22,7 +24,7 @@ export const terraces=[
 export const improveCost=i=>5*(i+1);
 export const awakenCost=25;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
-export const abilities=['Chăm vườn','Ghép đôi, thám hiểm và đeo ngọc','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thu cả vườn','Tiến hóa, mở đường núi','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Đội vương miện, mở biển mây','Tự gieo lại sau khi hái'];
+export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thu cả vườn','Mở đường núi tuyết','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Mở đường biển mây','Tự gieo lại sau khi hái'];
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
 export const capacity=f=>24+f.barn*12;
 export const stored=f=>f.stock.reduce((a,b)=>a+b,0);
@@ -35,7 +37,10 @@ export const eggs=[
  [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,12,4,120,[1,6]],[13,16,5,150,[2,6]],
  [14,24,8,300,[12,13],3],[15,32,10,420,[6,14],3],
  [16,22,7,180,[3,9],3],[17,30,9,240,[5,8],3],[18,40,12,300,[7,11],4],
- [19,50,15,390,[13,16],4],[20,65,18,480,[12,17],5],[21,80,25,600,[18,20],6]
+ [19,50,15,390,[13,16],4],[20,65,18,480,[12,17],5],[21,80,25,600,[18,20],6],
+ [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
+ [25,33,9,225,[8,24],3],[26,23,7,140,[7,10],3],[27,46,14,320,[13,26],4],
+ [28,58,17,375,[6,15],4],[29,78,24,540,[20,28],5]
 ].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars,seconds,parents,level}));
 export const routes=[
  {name:'Đồng cỏ',level:2,seconds:120,stars:1,food:1},
@@ -45,15 +50,34 @@ export const routes=[
 // Each species has one habitat. One pet works there for a fixed session;
 // switching the garden helper never redirects the job or its reward.
 export const habitats=[
- {name:'Đồi Cỏ May',work:'Gom hạt',pets:[1,2,3,4,9],crop:0,seconds:60,stars:1,food:2},
- {name:'Đầm Vỏ Ốc',work:'Mò ngọc',pets:[5,8,17,20],crop:3,seconds:180,stars:4,food:7},
- {name:'Nhà Lá Thu',work:'Tìm mật',pets:[7,10,11,16,18],crop:4,seconds:300,stars:8,food:15},
- {name:'Đài Sao',work:'Hứng sương',pets:[6,12,13,14,15,19,21],crop:5,seconds:480,stars:12,food:25}
+ {name:'Đồi Cỏ May',work:'Gom hạt',pets:[1,2,3,4,9,22,23],crop:0,seconds:60,stars:1,food:2},
+ {name:'Đầm Vỏ Ốc',work:'Mò ngọc',pets:[5,8,17,20,24,25],crop:3,seconds:180,stars:4,food:7},
+ {name:'Nhà Lá Thu',work:'Tìm mật',pets:[7,10,11,16,18,26,27],crop:4,seconds:300,stars:8,food:15},
+ {name:'Đài Sao',work:'Hứng sương',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:480,stars:12,food:25}
 ];
+// Two residents can light the first pair of lanterns. The island earns
+// one star per half hour at rank two, two at rank three, for up to 6 hours.
+const period=1800000;
+export function islandStatus(f,index,now=Date.now()){
+ const lodge=f.lodges[index],rank=lodge?.rank||1;
+ const cost=rank===1?8:rank===2?20:0;
+ const cycles=lodgedCycles(lodge,now);
+ return {rank,cost,stars:cycles*(rank-1),next:lodge?lodge.start+(cycles+1)*period:0,
+  canUpgrade:!!cost&&f.stars>=cost&&f.layout[index].length>rank}
+}
+function lodgedCycles(lodge,now){
+ return lodge?Math.max(0,Math.min(12,Math.floor((now-lodge.start)/period))):0
+}
 export const homeFor=id=>habitats.findIndex(h=>h.pets.includes(id));
-export function homeYield(index,level){
+export function homeYield(index,level,id=0,awakened=false){
  const h=habitats[index];
- return {food:h.food+level-1,stars:h.stars+Math.floor(level/3),seconds:Math.ceil(h.seconds*(1-(level-1)*.04))}
+ const prize={food:h.food+level-1,stars:h.stars+Math.floor(level/3),seconds:Math.ceil(h.seconds*(1-(level-1)*.04))};
+ if(h.pets.includes(id)){
+  const {stat,value}=talent(id,level,awakened);
+  if(stat==='speed')prize.seconds=Math.ceil(prize.seconds*(100-value)/100);
+  else prize[stat]+=value
+ }
+ return prize
 }
 const requests=[
  ['Bếp Mây',[[0,2]],3],['Quán Gió',[[1,1],[0,1]],5],['Tiệm Bánh',[[2,1]],6],
@@ -105,16 +129,27 @@ export function gardenState(raw={}){
  const queue=Array.isArray(raw.queue)?raw.queue.filter(v=>job(v,recipes)).slice(0,3+oven).map(copy):[];
  const nest=job(nursery.nest,eggs)&&!hatched.includes(eggs[nursery.nest.index].pet)?copy(nursery.nest):null;
  const trip=job(nursery.trip,routes)&&hatched.includes(nursery.trip.id)?{...copy(nursery.trip),id:nursery.trip.id}:null;
+ // A habitat stores only the order of its residents. Ignore unknown IDs
+ // and append any newly hatched species in their original order.
+ const layout=habitats.map(({pets},i)=>{
+  const saved=Array.isArray(nursery.layout?.[i])?nursery.layout[i]:[];
+  return [...new Set([...saved.slice(0,pets.length),...pets])].filter(k=>pets.includes(k)&&hatched.includes(k))
+ });
+ const lodges=layout.map((pets,i)=>{
+  const lodge=nursery.lodges?.[i];
+  if(!lodge||![2,3].includes(lodge.rank)||pets.length<lodge.rank||!Number.isSafeInteger(lodge.start)||lodge.start<0)return null;
+  return {rank:lodge.rank,start:lodge.start}
+ });
  const homes=habitats.map((h,i)=>{
   const session=nursery.homes?.[i];
   if(!session||!h.pets.includes(session.id)||!hatched.includes(session.id)||!Number.isSafeInteger(session.ready))return null;
   const level=Math.min(petLevel({farm:{fed}},session.id),count(session.level));
-  return level?{id:session.id,ready:session.ready,level}:null
+  return level?{id:session.id,ready:session.ready,level,awakened:level===10&&awakened.includes(session.id)&&session.awakened===true}:null
  });
  const log={day:count(raw.log?.day),rain:raw.log?.rain===true,claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  return {plots,fed,awakened,improved,replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
-  barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,
+  barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper:hatched.includes(nursery.helper)?nursery.helper:hatched[0]||0,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length),log}
 }
@@ -152,6 +187,14 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  }else if(action==='replant'){
   if(level<10)return false;
   farm.replant=!farm.replant
+ }else if(action==='treat'){
+  if(!owns(id)||level===levels.length)return false;
+  const favorite=traits[id].crop;
+  if(!spend([[favorite,1]]))return false;
+  const portions=crops[favorite].food+1;
+  const eaten=Math.min(levels[level]-farm.fed[id],portions);
+  farm.fed[id]+=eaten;
+  farm.food+=portions-eaten
  }else if(action==='feed'){
   if(!owns(id)||!farm.food||level===levels.length)return false;
   const amount=Math.min(farm.food,levels[level]-farm.fed[id]);
@@ -207,14 +250,33 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   if(!farm.nest||farm.nest.ready>now)return false;
   const pet=eggs[farm.nest.index].pet;
   farm.hatched.push(pet);farm.helper=pet;farm.nest=null
+ }else if(action==='buildIsland'||action==='pickup'){
+  if(!habitats[index])return false;
+  const {stars,rank,cost,canUpgrade}=islandStatus(farm,index,now);
+  if(action==='buildIsland'){
+   if(!canUpgrade)return false;
+   farm.stars+=stars-cost;
+   farm.lodges[index]={rank:rank+1,start:now}
+  }else{
+   if(!stars)return false;
+   farm.stars+=stars;
+   const lodge=farm.lodges[index],cycles=lodgedCycles(lodge,now);
+   lodge.start=cycles===12?now:lodge.start+period*cycles
+  }
+ }else if(action==='swap'){
+  const lineup=farm.layout[homeFor(id)];
+  if(!lineup||id===index||!lineup.includes(index))return false;
+  const from=lineup.indexOf(id),to=lineup.indexOf(index);
+  lineup[from]=index;lineup[to]=id
  }else if(action==='work'){
   const home=habitats[index];
   if(!home||!home.pets.includes(id)||farm.homes[index]||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
-  farm.homes[index]={id,level,ready:now+homeYield(index,level).seconds*1000}
+  const awakened=farm.awakened.includes(id);
+  farm.homes[index]={id,level,awakened,ready:now+homeYield(index,level,id,awakened).seconds*1000}
  }else if(action==='gather'){
   const job=farm.homes[index];
   if(!job||job.ready>now)return false;
-  const prize=homeYield(index,job.level);
+  const prize=homeYield(index,job.level,job.id,job.awakened);
   farm.food+=prize.food;farm.stars+=prize.stars;farm.homes[index]=null
  }else if(action==='travel'){
   const route=routes[index];
@@ -241,4 +303,21 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  }
  user.farm=gardenState(farm);
  return true
+}
+
+// A horizontal sweep repeats the first pot's action, never uproots a growing
+// crop and never plants in gaps during a harvest. Commit the row once in UI.
+export function sweep(user,id,from,to,crop,now=Date.now()){
+ const farm=gardenState(user.farm);
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||
+    Math.floor(from/3)!==Math.floor(to/3)||Math.max(from,to)>=farm.plots.length)return false;
+ const first=farm.plots[from];
+ if(first&&first.ready>now)return false;
+ let changed=false;
+ for(let i=from;;i+=Math.sign(to-from)){
+  const p=farm.plots[i];
+  if((first?p&&p.ready<=now:!p)&&tend(user,id,'plot',i,crop,now))changed=true;
+  if(i===to)break
+ }
+ return changed
 }

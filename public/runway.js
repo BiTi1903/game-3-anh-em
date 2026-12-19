@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import {atelier} from './atelier.js';
 
 const sides=[-1,1],cream=0xfff6e2;
-export function hairLocks(head,style,bang,color,{ball,sew,group}){
+export function hairLocks(head,style,bang,color,{ball,sew,group,sculpt,compact,strands=color}){
  const shine=new T.Color(color).lerp(new T.Color(0xffecda),.18);
  // Taper each lock and sweep the tips along the hairline, sharing the profile.
  const part=bang===2||style===17,side=bang===0||bang===5||style===13||style===16;
@@ -12,9 +12,12 @@ export function hairLocks(head,style,bang,color,{ball,sew,group}){
   const x=(i-(count-1)/2)*(.68/count),u=x/.34;
   const lock=group(head,x,.253-.044*u*u,.35-.156*u*u);
   lock.rotation.set(-.52,u*.6,part?-Math.sign(u)*.54:side?-.52:bang===4?.35*Math.sin(i*2):-.13*u,'YXZ');
-  const tuft=sew(lock,color,[[-.17,.002,.002,.012],[-.124,.073,.057,.005],[-.052,.119,.091],[.046,.123,.097],[.131,.09,.073],[.2,.003,.003],[.2,.001,.001,-.024]]);
+  const tuft=!compact?sculpt(lock,'fringe',strands):sew(lock,strands,[[-.17,.002,.002,.012],[-.124,.073,.057,.005],[-.052,.119,.091],[.046,.123,.097],[.131,.09,.073],[.2,.003,.003],[.2,.001,.001,-.024]]);
   tuft.scale.set(5.5/count,part?.95+Math.abs(u)*.33:side?.96-u*.19:bang===4?.99+.16*Math.sin(i*3):1,1);
-  if(i===1||i===2||i===count-1)ball(lock,-.018,.023,.096,i===1?.046:.026,.014,.006,shine,8).rotation.z=.13
+  if(i===1||i===2||i===count-1){
+   ball(lock,-.018,.023,.096,i===1?.046:.026,.011,.005,shine,10).rotation.z=.13;
+   ball(lock,.029,.033,.095,.009,.014,.004,shine,8).rotation.z=-.32
+  }
  }
  if(style<12)return;
  if(style===16){
@@ -22,11 +25,18 @@ export function hairLocks(head,style,bang,color,{ball,sew,group}){
   ball(head,.093,-.037,-.51,.195,.441,.173,color,14).rotation.z=.24
  }
  for(const s of sides){
-  if(style===12||style===14){
+  if(style===14&&!compact){
+   for(let i=0;i<3;i++){
+    const strand=sculpt(head,'cascade',strands,s*(.392-i*.119),.117,-.138-i*.144);
+    strand.rotation.z=s*(.108-.09*i);
+    strand.rotation.y=s*(i-.56)*.41;
+    strand.scale.set(.906,1+i*.125,.95)
+   }
+  }else if(style===12||style===14){
    const twin=style===12;
    const tail=group(head,s*(twin?.399:.318),twin?.196:.091,-.182);
    tail.rotation.z=s*(twin?.33:.135);
-   sew(tail,color,[[-.684,.004,.004,-.066],[-.56,.109,.086,-.024],[-.395,.16,.125,.029],[-.202,.176,.154],[-.032,.159,.148],[.121,.075,.077],[.13,.003,.003]],5);
+   sew(tail,strands,[[-.684,.004,.004,-.066],[-.56,.109,.086,-.024],[-.395,.16,.125,.029],[-.202,.176,.154],[-.032,.159,.148],[.121,.075,.077],[.13,.003,.003]],5);
    ball(tail,s*.077,-.51,.026,.079,.153,.069,color,10).rotation.z=-s*.51;
    if(twin)ball(tail,0,.025,.078,.143,.046,.117,cream,10)
   }else if(style!==16){

@@ -1,5 +1,8 @@
+import {taper} from './skin.js';
+import {talent} from './pet-traits.js';
 import {petGrowth,regalia,stardust} from './pet-evolution.js';
 export {petGrowth};
+import {islandPet,fin as swimFin} from './island-pets.js';
 import {guardian} from './guardians.js';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
@@ -45,11 +48,13 @@ export function makePet(parent,id,kit,grade=0){
  const {group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk}=kit;
  const pet=group(parent);
  pet.name='pet';
+ if(id>=22&&id<=29)return islandPet(pet,id,grade,kit);
  if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
  const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,dragon=id===6,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
  const sky=id===12||id===14,phoenix=id===13||id===15;
+ const {tier}=talent(id,Math.min(10,grade+1),grade===10);
  const coat=coats[id],accent=fox?0x9cbcff:dragon?0x147888:fish?0xf6811d:cat?0xc6581f:coral;
  const body=group(pet),eyes=group(body),happy=group(body),parts=[];
  const height=mochi?.14:.158;
@@ -76,7 +81,7 @@ export function makePet(parent,id,kit,grade=0){
   spot.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);
   spot.rotateZ(tilt)
  }
- ball(body,0,0,0,.186,height,.164,coat,24);
+ ball(body,0,0,0,.186,height,.164,kit.pelt(coat),24);
  let jaw;
  if(sky||phoenix){
   const shade=[0x234997,0xb32a54,0x711a63,0x362684][id-12],tip=[0xb4ffff,0xffdb55,0xffb331,0xbbffff][id-12];
@@ -131,11 +136,11 @@ export function makePet(parent,id,kit,grade=0){
   }
   if(sky){
    const tail=hinge(0,-.058,-.096,1,-.34,2.8,.48,'y');
-   for(let i=0;i<9;i++){
-    const x=.15*Math.sin(i*.52),y=-.069*Math.sin(i*.62),z=-i*.049;
-    orb(tail,x,y,z,.093-i*.007,coat,10);
-    cyl(tail,x,y+.081-i*.005,z,.002,.072,tip,.027,5)
-   }
+   taper(tail,Array.from({length:12},(_,j)=>{
+    const i=j*8/11,x=.15*Math.sin(i*.52),y=-.069*Math.sin(i*.62),z=-i*.049,r=.093-i*.007;
+    if(j%2===0)cyl(tail,x,y+.081-i*.005,z,.002,.072,tip,.027,5);
+    return [x,y,z,r,r,coat]
+   }),kit.compact?9:18)
   }else{
    cyl(body,0,-.031,.182,.001,.073,gold,.034,5).rotation.x=1.87;
    ball(body,0,.189,-.024,.036,.119,.033,shade,10);
@@ -151,15 +156,18 @@ export function makePet(parent,id,kit,grade=0){
  if(dolphin){
   // Tapered body and a hinged horizontal fluke. The nose follows the head.
   const tail=hinge(0,.004,-.076,1,.16,3.1,.2,'x');
-  for(let i=0;i<7;i++){
-   const t=i/6;
-   ball(tail,.074*t*t,.05*t*t,-.049*i,.158-.119*t,.138-.105*t,.119-.05*t,coat,12)
-  }
+  taper(body,[[0,0,.021,.177,.149,coat],[0,.004,-.046,.173,.151,coat,tail,.03],
+   [.004,.005,-.098,.158,.134,coat,tail,.29],[.011,.008,-.151,.139,.119,coat,tail,.57],
+   [.022,.017,-.209,.109,.098,coat,tail,.83],[.034,.022,-.267,.083,.069,coat,tail],
+   [.047,.031,-.31,.061,.051,coat,tail],[.061,.042,-.357,.045,.033,coat,tail],
+   [.074,.065,-.408,.042,.026,coat,tail]],kit.compact?12:24);
   ball(tail,0,.132,-.105,.022,.112,.052,0xe64b97).rotation.x=-.63;
   for(const s of sides){
-   ball(tail,.074+s*.077,.061,-.332,.114,.022,.054,0xff5799,14).rotation.y=s*.49;
+   const fluke=swimFin(group(tail,.074,.061,-.332),kit,s,.162,.09,0xff5799,0xffd4dc);
+   fluke.rotation.x=-1.28;
    const fin=hinge(s*.15,-.056,.014,s,-.54,3.2,.24);
-   ball(fin,s*.075,0,0,.109,.026,.062,0xea4c9f,14).rotation.y=s*.48;
+   fin.scale.setScalar(1+tier*.17);
+   swimFin(fin,kit,s,.184,.102,0xea4c9f,0xffacc8).rotation.set(-.54,s*.45,0);
    mark(s*.113,.079,.013,.008,white)
   }
   ball(body,0,-.064,.191,.081,.033,.115,cream);
@@ -175,16 +183,16 @@ export function makePet(parent,id,kit,grade=0){
    ball(ear,s*.064,0,.027,.07,.091,.035,0xf59c91);
    let tip=[s*.066,-.062,.112];
    for(let i=1;i<=8;i++){
-    const a=i*.28,next=[s*(.066+.057*Math.sin(a)),.028-.1*Math.cos(a-.62),.112+.112*Math.sin(.79*a)];
-    bar(body,tip,next,.028-.0027*i,cream);tip=next
+    const a=i*(.28+.037*tier),next=[s*(.066+(.057+.02*tier)*Math.sin(a)),.028-.1*Math.cos(a-.62),.112+(.112+.023*tier)*Math.sin(.79*a)];
+    bar(body,tip,next,.028-.0027*i,tier&&i>5?0x96e6ff:cream);tip=next
    }
   }
   for(let j=-3;j<=3;j++)ball(body,j*.042,.127-j*j*.004,.063,.047,.066,.052,j%2?0x673341:0x864331).rotation.z=-j*.12;
   const trunk=hinge(0,-.016,.149,1,.06,2.7,.26);
-  for(let i=0;i<=10;i++){
-   const a=i*.232;
-   orb(trunk,0,-.148*Math.sin(a),.076*(1-Math.cos(a)),.046-i*.0016,i%3?coat:0x8e4d47,12)
-  }
+  taper(body,Array.from({length:13},(_,i)=>{
+   const a=i*.194,r=.047-i*.0014;
+   return [0,-.016-.148*Math.sin(a),.149+.076*(1-Math.cos(a)),r,r,i%4?coat:0x8e4d47,trunk,Math.min(1,i*.25)]
+  }),kit.compact?10:18);
   for(const s of sides)orb(trunk,.013*s,-.101,.149,.009,ink)
  }
  if(tiger||lion){
@@ -201,7 +209,7 @@ export function makePet(parent,id,kit,grade=0){
    const ear=hinge(s*.128,.113,0,s,-.43,3,.08);
    orb(ear,0,0,0,.064,tiger?ink:coat,12);orb(ear,0,0,.027,.041,coral);
    ball(body,.036*s,-.043,.154,.046,.029,.025,cream);
-   cyl(body,.039*s,-.073,.173,.014,tiger?.069:.031,white,.001,8);
+   cyl(body,.039*s,-.073,.173,.014,tiger?.069+tier*.016:.031,white,.001,8);
    for(const d of sides)bar(body,[s*.05,-.047,.166],[s*.137,-.047+d*.021,.166],.0025,ink);
    if(tiger){
     ball(body,s*.068,.053,.161,.057,.013,.01,ink).rotation.z=s*.42;
@@ -210,7 +218,10 @@ export function makePet(parent,id,kit,grade=0){
   }
   ball(body,0,-.022,.18,.026,.017,.014,ink);
   const tail=hinge(.145,-.083,-.084,1,-.63,2,.29);
-  for(let i=0;i<10;i++)orb(tail,.057*Math.sin(i*.45),.021*i,-.04,i===9&&lion?.044:.022,i===9||tiger&&i%4<2?ink:coat)
+  taper(tail,Array.from({length:10},(_,i)=>{
+   const r=i===9&&lion?.044:.022;
+   return [.057*Math.sin(i*.45),.021*i,-.04,r,r,i===9||tiger&&i%4<2?ink:coat]
+  }))
  }
  if(fish||dragon||fox||berry||dolphin){
   const a=berry?0:1.88;
@@ -228,10 +239,10 @@ export function makePet(parent,id,kit,grade=0){
  if(cat){
   for(let j=-1;j<=1;j++)mark(j*.043,.129,.013,j?.032:.042,accent,j*.25)
   const tail=hinge(.113,-.105,-.07,1,-.18,2,.17);
-  for(let i=0;i<12;i++){
-   const t=i/11;
-   orb(tail,.096*Math.sin(Math.PI*t*.79),.168*t,-.024,.025+t*.009,i>8?cream:i%4<2?coat:accent,10)
-  }
+  taper(tail,Array.from({length:12},(_,i)=>{
+   const t=i/11,r=.025+t*.009;
+   return [.096*Math.sin(Math.PI*t*.79),.168*t,-.024,r,r,i>8?cream:i%4<2?coat:accent]
+  }))
  }
  if(bunny){
   orb(body,0,-.088,-.15,.066,white,14);
@@ -266,14 +277,14 @@ export function makePet(parent,id,kit,grade=0){
    ball(body,0,.153*Math.cos(a),-.154*Math.sin(a),.037,.048,.044,accent,10)
   }
   const tail=hinge(0,-.097,-.081,1,-.13,2.3,.45,'y');
-  for(let j=0;j<9;j++){
-   const t=j/8;
-   orb(tail,.079*t*t,-.045*Math.sin(t*Math.PI),-.162*t,.064-.039*t,j===8?gold:coat)
-  }
+  taper(tail,Array.from({length:9},(_,j)=>{
+   const t=j/8,r=.064-.039*t;
+   return [.079*t*t,-.045*Math.sin(t*Math.PI),-.162*t,r,r,j===8?gold:coat]
+  }))
  }
  if(fox){
   const tiara=star(glow(0xffed87));body.add(tiara);
-  tiara.scale.setScalar(.036);tiara.position.set(0,.102,.129);tiara.rotation.x=-.69;
+  tiara.scale.setScalar(.036+.008*tier);tiara.position.set(0,.102,.129);tiara.rotation.x=-.69;
   for(let j=-1;j<=1;j++){
    const tail=hinge(.046*j,-.098,-.108,1,-j*.94,1.9,.13);
    tail.rotation.x=-.62;
@@ -284,7 +295,7 @@ export function makePet(parent,id,kit,grade=0){
  for(const s of sides){
   if(cat||fox){
    const ear=hinge(s*.096,.091,-.005,s,-.3,3,.067);
-   const length=fox?.18:.15;
+   const length=fox?.18:.15+tier*.014;
    cyl(ear,0,.063,0,.009,length,coat,.086,4).rotation.y=Math.PI/4;
    cyl(ear,0,.074,.031,.004,length*.7,fox?0xcab4ff:0xff9979,.055,4).rotation.y=Math.PI/4;
    orb(ear,0,.063+length/2,0,.01,fox?gold:coat);
@@ -319,15 +330,14 @@ export function makePet(parent,id,kit,grade=0){
    for(let j=0;j<3;j++){
     const feather=group(wing);
     feather.rotation.z=s*(.77-j*.56);
-    const r=berry?.106-j*.015:dragon?.098-j*.01:.083-j*.016;
+    const r=(berry?.106-j*.015:dragon?.098-j*.01:.083-j*.016)+.009*tier;
     ball(feather,s*r,.006,0,r,.037,.026,mochi?0xffbacd:berry?0x91e9ff:0x168db7,10);
     ball(feather,s*r,.006,.013,r*.83,.027,.019,dragon?0x5edcca:white,10)
    }
   }
   if(fish){
    const fin=hinge(s*.15,-.041,.016,s,-.3,7,.25);
-   for(let j=-1;j<=1;j++)
-    ball(fin,s*.048,j*.018,0,.054,.019,.03,j?accent:0xffa536,10).rotation.z=s*j*.44;
+   swimFin(fin,kit,s,.126,.104,accent,0xffda5b);
    for(let j=0;j<3;j++)mark(s*(.119-j*.021),.061+j*.017,.011,.011,accent)
   }else if(!dolphin){
    const paw=hinge(s*.084,-.117,.044,s,.26,3.1,.12);
@@ -365,32 +375,6 @@ export function makePet(parent,id,kit,grade=0){
  }
  pet.scale.setScalar((dolphin?2.26:mammoth?1.82:tiger?1.68:lion?1.53:1)+.165*stage);
  regalia(body,id,grade,kit);
- if(stage>=1){
-  ring(body,0,-.103,0,.145,.011,gold,true,18);
-  jewel(body,0,-.112,.159,.032,1+id%5,[],false)
- }
- if(stage>=2&&(sky||phoenix)){
-  for(const s of sides){
-   ring(body,s*.139,.077,.116,.039,.009,gold,false,12);
-   orb(body,s*.139,.036,.121,.018,white)
-  }
- }else if(stage>=2){
-  for(const s of sides){
-   const wing=group(body,.124*s,.004,-.081);
-   for(let j=0;j<3;j++)ball(wing,s*(.084-j*.012),.046-j*.042,0,.094-j*.009,.034,.026,j===1?0xabefff:cream,10).rotation.z=s*(.64-j*.24);
-   parts.push({part:wing,axis:'y',side:s,angle:.26,speed:5,amount:.39})
-  }
- }
- if(stage>=3){
-  const band=group(body,0,.258,0);
-  ring(band,0,0,0,.079,.013,gold,true,16);
-  for(let i=0;i<6;i++){
-   const t=i*Math.PI/3,x=.08*Math.sin(t),z=.08*Math.cos(t);
-   cyl(band,x,.024,z,.004,.062,gold,.036,6);
-   ball(band,x,.056,z,.012,.015,.012,i%2?coral:white,8)
-  }
-  jewel(band,0,.012,.094,.024,3,[],false);batch(band)
- }
  for(const {part} of parts)batch(part);
  batch(body,true);
  batch(eyes);batch(happy);batch(body);
@@ -471,7 +455,15 @@ const chatter=[
  'Đếm đủ chín đuôi chưa?|Mình đi hái đào nhé.|Cậu thích đuôi nào nhất?|Đuôi tớ giữ ấm giỏi lắm.',
  'Bình minh rồi, đi thôi!|Chạy đua với gió nhé?|Lông vũ mềm như nhung.|Cậu có cà rốt không?',
  'Xuống thủy cung chơi nhé!|Biển xanh vẫy gọi.|Tớ vừa thấy san hô.|Bơi cùng tớ nào!',
- 'Vút lên cao nào!|Tớ canh vườn cho cậu.|Có kho báu trên đỉnh núi!|Đôi cánh này chở được cả hai.'
+ 'Vút lên cao nào!|Tớ canh vườn cho cậu.|Có kho báu trên đỉnh núi!|Đôi cánh này chở được cả hai.',
+ 'Măng non thơm quá!|Tớ giữ cây tre này cho cậu nhé.|Ngủ trưa dưới bóng tre nào!|Cậu nghe lá reo không?',
+ 'Bảy sắc cầu vồng đây!|Tớ vừa ghé vườn hoa.|Có nắng là cánh tớ sáng lên!|Cho tớ đậu trên vai nhé?',
+ 'Tớ mang cả rạn san hô đi chơi!|Đi chậm để ngắm cá nào.|Ngọc trai trên mai tớ đấy.|Biển hôm nay trong veo!',
+ 'Má hồng vì hoa nở đấy!|Cậu bắt bong bóng với tớ nhé?|Tớ cười cả lúc ngủ.|Bơi giữa cánh đào nào!',
+ 'Đuôi tớ làm khăn choàng được đấy!|Một chiếc lá đỏ dành cho cậu.|Leo cây với tớ nhé!|Táo trên cành chín rồi.',
+ 'Đợi tớ xòe đuôi nhé!|Nắng óng như vàng.|Một điệu múa cho cậu!|Đếm giúp tớ mấy mắt ngọc nào!',
+ 'Cú thức để ngắm trăng.|Trăng tròn như mắt tớ!|Thư từ ngân hà đến đây!|Chúc cậu mơ thật đẹp.',
+ 'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!'
 ]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){

@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {player} from '../public/player.js';
+import {traits,talent} from '../public/pet-traits.js';
+import {habitats,homeFor,homeYield,eggs,levels,crops,tend,petLevel,sweep,islandStatus} from '../public/farm.js';
+import {studio} from '../public/models.js';
+import {Scene,Box3} from '../public/three.module.min.js';
+import {buildIsland} from '../public/pet-islands.js';
+
+const reload=u=>player(JSON.parse(JSON.stringify(u)));
+const resident=(hatched,extra={})=>player({farm:{nursery:2,hatched,harvests:85,stars:55,stock:crops.map(()=>2),...extra}});
+test('Each species has its own progression and a home benefit with two unlocks and awakening',()=>{
+ const titles=new Set();
+ for(const {pet} of eggs){
+  const {start,peak,legend,crop}=traits[pet];
+  assert.ok(start>=2&&start<peak&&peak<10&&crops[crop]);
+  titles.add(legend);
+  const h=homeFor(pet);
+  for(const [level,awake,tier] of [[1,false,0],[start,false,1],[peak,false,2],[10,true,3]]){
+   const bonus=talent(pet,level,awake);
+   assert.equal(bonus.tier,tier);
+   const plain=homeYield(h,level),extra=homeYield(h,level,pet,awake);
+   if(!tier)assert.deepEqual(plain,extra);
+   else if(bonus.stat==='speed')assert.ok(extra.seconds<plain.seconds);
+   else assert.equal(extra[bonus.stat],plain[bonus.stat]+bonus.value)
+  }
+ }
+ assert.equal(titles.size,eggs.length)
+});
+test('A favorite gives one bonus portion and preserves leftovers without skipping levels',()=>{
+ for(const {pet} of eggs){
+  const idx=traits[pet].crop;
+  const u=resident([pet]);
+  assert.ok(tend(u,pet,'treat'));
+  assert.equal(u.farm.stock[idx],1);
+  assert.equal(petLevel(u,pet),2);
+  assert.equal(u.farm.food+u.farm.fed[pet],crops[idx].food+1);
+  u.farm.stock[idx]=0;
+  assert.equal(tend(u,pet,'treat'),false);
+  u.farm.stock[idx]=2;u.farm.fed[pet]=levels.at(-1);
+  assert.equal(tend(u,pet,'treat'),false);
+  assert.equal(u.farm.stock[idx],2)
+ }
+});
+test('Work pays the original skill tier once across reload, even when awakened mid-job',()=>{
+ let u=resident([1],{fed:{1:65}});
+ assert.ok(tend(u,1,'work',0,0,100));
+ const job=u.farm.homes[0];
+ assert.ok(tend(u,1,'awaken'));
+ u=reload(u);
+ const amount=homeYield(0,10,1,false);
+ assert.ok(tend(u,1,'gather',0,0,job.ready));
+ assert.equal(u.farm.food,amount.food);
+ assert.equal(tend(u,1,'gather',0,0,job.ready),false);
+ assert.ok(tend(u,1,'work',0,0,job.ready));
+ u=reload(u);
+ assert.ok(u.farm.homes[0].awakened);
+ assert.ok(tend(u,1,'gather',0,0,u.farm.homes[0].ready));
+ assert.equal(u.farm.food,amount.food+homeYield(0,10,1,true).food)
+});
+test('Habitat order persists, excludes visitors and auto-fills newly hatched residents',()=>{
+ let u=resident([1,2,5],{layout:[[1,1,5,42]]});
+ assert.deepEqual(u.farm.layout[0],[1,2]);
+ assert.equal(tend(u,1,'swap',5),false);
+ assert.equal(tend(u,1,'swap',3),false);
+ assert.ok(tend(u,1,'swap',2));
+ assert.ok(tend(u,1,'breed',2,0,100));
+ assert.ok(tend(u,1,'hatch',0,0,100000));
+ u=reload(u);
+ assert.deepEqual(u.farm.layout[0],[2,1,3])
+});
+test('Island upgrades require residents and stars, with offline income capped at six hours',()=>{
+ let u=resident([1,2,3,5],{lodges:[null,{rank:3,start:0}]});
+ const step=1800000;
+ assert.equal(u.farm.lodges[1],null);
+ assert.equal(tend(u,1,'buildIsland',1,0,0),false);
+ assert.ok(tend(u,1,'buildIsland',0,0,0));
+ assert.equal(u.farm.stars,47);
+ assert.equal(tend(u,1,'pickup',0,0,step-1),false);
+ assert.ok(tend(u,1,'pickup',0,0,step+50));
+ assert.equal(tend(u,1,'pickup',0,0,step+51),false);
+ assert.equal(u.farm.stars,48);
+ u=reload(u);
+ assert.ok(tend(u,1,'buildIsland',0,0,step*2));
+ assert.equal(u.farm.stars,29);
+ assert.equal(tend(u,1,'buildIsland',0,0,step*3),false);
+ assert.equal(islandStatus(u.farm,0,step*30).stars,24);
+ assert.ok(tend(u,1,'pickup',0,0,step*30));
+ assert.equal(u.farm.stars,53);
+ assert.equal(tend(u,1,'pickup',0,0,step*30),false);
+ u=resident([1,2],{stars:7});assert.equal(tend(u,1,'buildIsland',0),false)
+});
+test('Sweeping either way uses one action on one row, respecting storage and existing crops',()=>{
+ const u=player({farm:{harvests:6,nursery:2}});
+ assert.ok(sweep(u,0,2,0,0,100));
+ assert.equal(sweep(u,0,1,3,0,100),false);
+ assert.equal(sweep(u,0,0,2,0,101),false);
+ u.farm.plots[1]=null;
+ u.farm.plots[2].ready=24000;
+ assert.ok(sweep(u,0,0,2,0,15100));
+ assert.deepEqual(u.farm.plots.slice(0,2),[null,null]);
+ assert.equal(u.farm.harvests,7);
+ assert.ok(sweep(u,0,0,2,1,15500));
+ assert.equal(u.farm.plots[2].crop,0);
+ u.farm.stock[0]=23;
+ assert.ok(sweep(u,0,2,0,1,90000));
+ assert.equal(u.farm.stock[0],24);
+ assert.ok(u.farm.plots[0]&&u.farm.plots[1])
+});
+test('All four 3D habitats have finite geometry and moving landmarks',()=>{
+ const scene=new Scene(),kit=studio({compact:true});
+ for(let i=0;i<habitats.length;i++){
+  const land=buildIsland(scene,kit,i,3,3.36,3);
+  for(const t of [0,5]){
+   land.animate(t,.76);
+   const b=new Box3().setFromObject(land.island,true);
+   assert.ok(b.max.y>1&&b.min.y<0&&b.max.z>3);
+   assert.ok([...b.min.toArray(),...b.max.toArray()].every(Number.isFinite))
+  }
+  kit.clear(land.island);land.island.removeFromParent()
+ }
+ kit.dispose(scene)
+});

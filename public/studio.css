@@ -124,5 +124,11 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal.custom10 .mirror small{left:3%;bottom:3%;font-size:11px}
 @media(max-width:360px),(orientation:landscape) and (max-height:425px){
  #modal.custom10 .mirror small{padding:4px;font-size:10px}
+ #modal.custom10 .mirror small span{display:none}
  #modal.custom10 .mirror [data-room=previewHero]{font-size:10px;min-height:31px}
 }
+
+/* The palace belongs to the gala collection. Keep the other fittings in the studio. */
+#modal.custom10 .mirror.gala{background:#6966bb url(art/moon-palace.webp) center/100% 100% no-repeat}
+#modal.custom10 .mirror.gala canvas{filter:drop-shadow(0 5px 4px #23255350)}
+#modal.custom10 .mirror.gala :is(button,small,b){background:#302c65eb;color:#fff8eb;border-color:#ffedbc}

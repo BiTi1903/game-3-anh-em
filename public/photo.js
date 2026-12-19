@@ -78,7 +78,7 @@ function dress(scene,S,hero,look,item){
 // Keep the same scene, pose and projection for both the viewfinder and the print.
 function portrait(canvas,hero,look){
  const light=lowPower(),renderer=rendererFor(canvas,true,{pixelLimit:1800*2250});
- const scene=new T.Scene(),subject=group(scene),S=studio(),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
+ const scene=new T.Scene(),subject=group(scene),S=studio({redraw:!light&&!renderer.cpu?()=>renderer.render(scene,cam):undefined}),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
  const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
  scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
  const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3();
