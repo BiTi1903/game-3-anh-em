@@ -1,11 +1,11 @@
-import {gait} from './locomotion.js?v=7e1239e7d35f';
-import {makePet,animatePet} from './pets.js?v=7e1239e7d35f';
-import {adorn} from './finery.js?v=7e1239e7d35f';
-import {hairPaint,fabrics,eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=7e1239e7d35f';
-import * as T from './three.module.min.js?v=7e1239e7d35f';
-import {RoundedBoxGeometry} from './rounded.js?v=7e1239e7d35f';
-import {thumb} from './food-art.js?v=7e1239e7d35f';
-import {mealModel} from './meal-model.js?v=7e1239e7d35f';
+import {gait} from './locomotion.js?v=cf57867c30e8';
+import {makePet,animatePet} from './pets.js?v=cf57867c30e8';
+import {adorn} from './finery.js?v=cf57867c30e8';
+import {hairPaint,fabrics,eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=cf57867c30e8';
+import * as T from './three.module.min.js?v=cf57867c30e8';
+import {RoundedBoxGeometry} from './rounded.js?v=cf57867c30e8';
+import {thumb} from './food-art.js?v=cf57867c30e8';
+import {mealModel} from './meal-model.js?v=cf57867c30e8';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -298,6 +298,7 @@ export function studio({compact=false}={}){
    ball(top,0,.123,-.592,.178,.416,.194,color).rotation.x=-.32;
    ball(top,0,.395,-.457,.158,.163,.16,color)
   }
+  const lids=group(top,0,-.044,0);
   const eyeGlow=new T.Color(eyes[iris]||espresso).lerp(new T.Color(0xffffff),.46);
   for(const u of [-1,1]){
    const x=u*.155,eyec=eyes[iris]||espresso;
@@ -310,6 +311,7 @@ export function studio({compact=false}={}){
     }
    }else if(eyesKind===3||[6,15,18].includes(expression)||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
    else{
+    const start=top.children.length;
     const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.089;
     if([4,5,12,13,14,15].includes(look[15]))ball(top,x,-.044,.425,.074,sy+.006,.028,ivory,20);
     ball(top,x,-.04,.428,.071,sy+.004,.031,espresso,20);
@@ -318,7 +320,10 @@ export function studio({compact=false}={}){
     ball(top,x,-.042,.461,.034,sy*.62,.012,0x22142b,16);
     ball(top,x-.018,-.038+sy*.44,.475,.02,.022,.009,glow(0xffffff),10);
     ball(top,x+.022,-.048-sy*.26,.474,.011,.011,.007,glow(0xfffcee),8);
-    if(eyesKind===1||eyesKind===5)orb(top,x+.016,-.042+sy*.15,.476,.01,glow(0xffffff))
+    if(eyesKind===1||eyesKind===5)orb(top,x+.016,-.042+sy*.15,.476,.01,glow(0xffffff));
+    for(const part of top.children.slice(start)){
+     part.position.y+=.044;lids.add(part)
+    }
    }
    ball(top,x,.079,.418,.061,.011,.019,espresso).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.17,0,.4,-.41][brow]||0);
    if(blush<3)ball(top,u*.247,-.13,.37,.065,.028,.016,blush===1?0xfb8852:0xff8885);
@@ -592,8 +597,10 @@ export function studio({compact=false}={}){
    effects.visible=still
   }
   const fabricMotion=adorn(look,a,top,limbs,{group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
-  const animated=!!(fabricMotion||look[32]);
+  const animated=!!(fabricMotion||look[32]||lids.children.length);
   function animate(time){
+   const blink=(time+.43*hero)%(3.7+hero*.27);
+   lids.scale.y=Math.min(1,.08+Math.abs(blink-2.9)*9);
    fabricMotion?.(time);
    if(look[32])animatePet(a,time*1000)
   }
@@ -628,6 +635,7 @@ export function studio({compact=false}={}){
     box(a,0,.729,-.426,.244,.031,.015,accent)
    }
   }
+  batch(lids);batch(lids,true);
   if(rigged){
    knees.forEach(batch);
    batch(top,true)

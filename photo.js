@@ -1,11 +1,11 @@
-import {hold,portraitMotion} from './photo-hold.js?v=7e1239e7d35f';
-import {photoBook,dishName} from './dish-reward.js?v=7e1239e7d35f';
-import {cleanLook} from './closet.js?v=7e1239e7d35f';
-import * as T from './three.module.min.js?v=7e1239e7d35f';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=7e1239e7d35f';
-import {rendererFor,lowPower} from './render.js?v=7e1239e7d35f';
-import {names} from './art.js?v=7e1239e7d35f';
-import {options,offer} from './closet.js?v=7e1239e7d35f';
+import {hold,portraitMotion} from './photo-hold.js?v=cf57867c30e8';
+import {photoBook,dishName} from './dish-reward.js?v=cf57867c30e8';
+import {cleanLook} from './closet.js?v=cf57867c30e8';
+import * as T from './three.module.min.js?v=cf57867c30e8';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=cf57867c30e8';
+import {rendererFor,lowPower} from './render.js?v=cf57867c30e8';
+import {names} from './art.js?v=cf57867c30e8';
+import {options,offer} from './closet.js?v=cf57867c30e8';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -130,7 +130,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+
   '<label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
   '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
-  '<small aria-live="polite">Kéo để xoay 3D · PNG 1800 × 2250</small></div>'+
+  '<small aria-live="polite"></small></div>'+
   '<div class="photoPrint" hidden><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
  const root=document.querySelector('.photo10'),$=q=>root.querySelector(q),modal=root.closest('dialog');
  const canvas=$('.camera3'),frame=$('canvas'),studio3=portrait(canvas,hero,l);

@@ -1,4 +1,4 @@
-import {hairPaint,skinPaint,fabrics,eyes} from './closet.js?v=7e1239e7d35f';
+import {hairPaint,skinPaint,fabrics,eyes} from './closet.js?v=cf57867c30e8';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');

@@ -1,18 +1,19 @@
-import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=7e1239e7d35f';
+import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=cf57867c30e8';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
-export function openTable({root,onBack,tone,offline,copy,toast}){
+export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
  const select='<select aria-label="Số lỗ"><option value="8">8 lỗ</option><option value="6">6 lỗ</option></select>';
  const btn=(key,text,style='light')=>'<button data-pool="'+key+'" class="'+style+'">'+text+'</button>';
  const q=s=>root.querySelector(s);
- root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Sảnh')+'<strong>Bida</strong>'+select+'</header>'+
+ root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida</strong>'+select+'</header>'+
   '<section class="cardMenu"><div class="poolLogo" aria-hidden="true"><i>1</i><i>8</i><i>9</i></div><h2>Bida hai người</h2>'+
   (offline?'':btn('create','Tạo bàn PvP','blue')+'<div class="joinCards"><input aria-label="Mã bàn bida" placeholder="Mã bàn" autocapitalize="characters" maxlength="6">'+btn('join','Vào bàn')+'</div>')+
   btn('local','Chơi chung máy','yellow')+'<small>Kéo lùi để ngắm và lấy lực. Thả tay để đánh. Đưa hết bi của mình vào lỗ trước bi số 8.</small></section></div>';
+ let cloth,clothKey;
  let board,c,pick,status,score,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
  let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
  function mount(pockets){
-  root.innerHTML='<div class="pool"><header>'+btn('exit','‹ Sảnh')+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
+  root.innerHTML='<div class="pool"><header>'+btn('exit','‹ Trò chơi')+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
    (room?btn('copy',room.code):select)+'</header><div class="poolScore" role="status"></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
    '<footer><span></span>'+btn('again','Ván mới','yellow')+'</footer></div>';
   board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');score=q('.poolScore');
@@ -22,9 +23,9 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
   observer=new ResizeObserver(resize);observer.observe(root);resize()
  }
  function waiting(){
-  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Sảnh')+'<strong>Bida · '+room.pockets+' lỗ</strong></header>'+
+  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida · '+room.pockets+' lỗ</strong></header>'+
    '<section class="cardMenu"><h2>Đợi bạn vào bàn</h2><span>Gửi mã này cho bạn cùng chơi</span>'+
-   btn('copy',room.code,'poolCode yellow')+'<small>Chạm để sao chép mã · 1/2 người</small></section></div>'
+   btn('copy',room.code,'poolCode yellow')+btn('invite','Mời bạn','blue')+'<small>Chạm để sao chép mã · 1/2 người</small></section></div>'
  }
  function canShoot(){
   return !confirming&&!sending&&!g.rolling&&g.winner==null&&(!room||room.me===g.turn&&Date.now()>=unlockAt)
@@ -41,14 +42,39 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
   c.setTransform(scale,0,0,scale,0,0);
   if(portrait){c.translate(510,0);c.rotate(Math.PI/2)}
   c.translate(30,30);
-  c.fillStyle='#603425';c.fillRect(-30,-30,960,510);
+  const key=scale+'-'+g.holes.length;
+  if(key!==clothKey){
+   clothKey=key;
+   cloth=document.createElement('canvas');cloth.width=960*scale;cloth.height=510*scale;
+   const dest=c;c=cloth.getContext('2d');c.setTransform(scale,0,0,scale,30*scale,30*scale);
+   c.fillStyle='#603425';c.fillRect(-30,-30,960,510);
   c.fillStyle='#df9859';c.fillRect(-24,-24,948,498);
   c.fillStyle='#055044';c.fillRect(-14,-14,928,478);
   const felt=c.createRadialGradient(450,225,20,450,225,515);
   felt.addColorStop(0,'#159f89');felt.addColorStop(1,'#006154');
   c.fillStyle=felt;c.fillRect(0,0,W,H);
   for(let j=1;j<8;j++)for(const y of [-19,H+19])arc(W*j/8,y,3,'#fff3af');
-  for(const [x,y] of g.holes){arc(x,y,25,'#0a453a');arc(x,y,22,'#101323')}
+   for(let i=0;i<11000;i++){
+    const x=(i*571.09)%W,y=(i*81.37+17*Math.sin(i))%H;
+    c.fillStyle=i%2?'#00263d18':'#d6fffb12';c.fillRect(x,y,1.1,1.1)
+   }
+   for(let i=0;i<4;i++){
+    c.save();c.translate(W/2,H/2);c.rotate(i*Math.PI/2);
+    const len=(i%2?H:W)/2,edge=(i%2?W:H)/2;
+    line(-len,-edge-21,len,-edge-21,13,'#8b492d');
+    line(-len,-edge-24,len,-edge-24,1.5,'#e6b26f');
+    line(-len,-edge-2,len,-edge-2,6,'#12ac8a');
+    line(-len,-edge+2,len,-edge+2,3,'#023f49');
+    for(let j=1;j<8;j++)arc(-len+len*j/4,-edge-20,2.4,'#ffe297');
+    c.restore()
+   }
+   c.strokeStyle='#c0ffdb42';c.lineWidth=1.8;c.beginPath();c.arc(204,225,85,Math.PI*.5,Math.PI*1.5);c.lineTo(204,440);c.moveTo(204,10);c.lineTo(204,225);c.stroke();
+   for(const [x,y] of g.holes){
+    arc(x,y,27,'#a46f40');arc(x,y,25,'#281e1f');arc(x,y,21,'#040b19');arc(x,y+5,16,'#10213b')
+   }
+   c=dest
+  }
+  c.drawImage(cloth,-30,-30,960,510);
   if(aim){
    const {dx,dy}=aim,d=Math.hypot(dx,dy)||1,x=dx/d,y=dy/d,r=22+Math.min(84,d/2);
    for(let i=22;i<1000;i+=13){
@@ -59,15 +85,22 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
    line(cue.x-x*r,cue.y-y*r,cue.x-x*(r+330),cue.y-y*(r+330),8,'#ffda98');
    line(cue.x-x*r,cue.y-y*r,cue.x-x*(r+10),cue.y-y*(r+10),9,'#0a2950')
   }
+  if(aim){
+   const f=Math.min(1,Math.hypot(aim.dx,aim.dy)/180);
+   line(276,440,624,440,10,'#082541');line(276,440,276+348*f,440,7,f>.85?'#ff8553':'#ffdd52')
+  }
   for(const {id,x,y,out} of g.balls){
    if(out)continue;
    arc(x+1,y+3,R+1,'#04293c88');arc(x,y,R,id>8?'#fffef3':colors[id]);
    if(id>8){
     c.save();c.clip();c.fillStyle=colors[id-8];c.fillRect(x-R,y-8,2*R,16);c.restore()
    }
+   const light=c.createRadialGradient(x-4,y-6,1,x,y,R);
+   light.addColorStop(0,'#ffffff80');light.addColorStop(.48,'#ffffff00');light.addColorStop(1,'#00142c90');
+   arc(x,y,R,light);
    if(id){
-    arc(x,y,7,'#fff');c.save();c.translate(x,y);if(portrait)c.rotate(-Math.PI/2);
-    c.fillStyle='#0a1331';c.textAlign='center';c.textBaseline='middle';c.font='bold 11px sans-serif';c.fillText(id,0,1);c.restore()
+    arc(x,y,7.6,'#fff');c.save();c.translate(x,y);if(portrait)c.rotate(-Math.PI/2);
+    c.fillStyle='#0a1331';c.textAlign='center';c.textBaseline='middle';c.font='bold 12px sans-serif';c.fillText(id,0,1);c.restore()
    }
    arc(x-5,y-7,3,'#ffffffc0')
   }
@@ -81,7 +114,7 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
   const note=aim?'Lực '+Math.min(100,Math.round(Math.hypot(aim.dx,aim.dy)*.58))+'%':sending?'Đang gửi…':g.reason;
   const result=g.winner!=null;
   const label=result?name(g.winner)+' thắng!':(room&&g.turn===room.me?'Lượt của bạn':'Lượt '+name(g.turn))+
-   (g.group==null?' · Chưa chia nhóm':live(g,g.group^g.turn)?(g.group^g.turn?' · Bi sọc':' · Bi trơn'):' · Đánh bi 8');
+   (g.group==null?' · Chưa chia nhóm':live(g,g.group^g.turn)?(g.group^g.turn?' · ◒ Bi sọc':' · ● Bi trơn'):' · Đánh bi 8');
   const again=q('[data-pool=again]');
   if(room){
    again.hidden=!result;
@@ -148,6 +181,7 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
  function apply(next){
   if(room&&next.seq<=room.seq)return;
   const last=room;room=next;
+  if(last?.players.length!==room.players.length)tableChanged();
   const shot=next.shot;
   unlockAt=Date.now()+Math.max(0,(shot?.until||0)-next.now);
   if(next.players.length<2||!board)confirming=false;
@@ -186,7 +220,7 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=7e1239e7d35f')).request;
+   request??=(await import('./duels.js?v=cf57867c30e8')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
@@ -216,6 +250,7 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
   if(key==='exit'||key==='stay'){back();return}
   if(key==='leave'){onBack();return}
   if(confirming||sending)return;
+  if(key==='invite'){invite();return}
   if(key==='copy'){copy(room.code);return}
   if(key==='local')mount(+q('select').value);
   if(key==='create')send('create',{pockets:+q('select').value});
@@ -223,7 +258,8 @@ export function openTable({root,onBack,tone,offline,copy,toast}){
   if(key==='again'){if(room)send('again');else reset()}
  };
  root.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.joinCards input'))q('[data-pool=join]').click()};
- return {back,stop(){
+ if(joinCode)send('join',{code:joinCode});
+ return {back,roomInfo:()=>room?{kind:'pool',code:room.code,locked:false,full:room.players.length===2,members:room.players}:null,stop(){
   if(closed)return;
   closed=true;clearTimeout(timer);clearBoard();leave(room?.code);
   root.onclick=root.onkeydown=null;root.replaceChildren()

@@ -1,4 +1,4 @@
-import {cleanLook,lookFor} from './closet.js?v=7e1239e7d35f';
+import {cleanLook,lookFor} from './closet.js?v=cf57867c30e8';
 export const petMilestones=[0,100,400,1000];
 export const petStage=xp=>Math.max(0,petMilestones.findLastIndex(n=>xp>=n));
 export const genders=['Nữ','Nam'];

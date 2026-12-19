@@ -206,12 +206,13 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
  const root=document.querySelector('#diffGame');
  let level=1,data=null,timeLeft=60,hintsLeft=3,hintIdx=-1,timer=0,ended=false,active=false;
  let diffStageStart=0,colorMistakes=0,colorRunStart=0,colorCleared=0,colorTotalSec=0;
- let pausedAt=document.hidden?performance.now():null,pausedMs=0,deadline=0;
+ let manualPause=false,pausedAt=document.hidden?performance.now():null,pausedMs=0,deadline=0;
  const clock=()=>(pausedAt??performance.now())-pausedMs;
- document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)pausedAt??=performance.now();
+ function syncPause(){
+  if(document.hidden||manualPause)pausedAt??=performance.now();
   else if(pausedAt!==null){pausedMs+=performance.now()-pausedAt;pausedAt=null}
- });
+ }
+ document.addEventListener('visibilitychange',syncPause);
  function updateTime(){
   timeLeft=Math.max(0,(deadline-clock())/1000);
   const label='⏱ '+Math.ceil(timeLeft)+'s',el=root.querySelector('.diffTime');
@@ -220,7 +221,7 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
  }
 
  function stop(){
-  active=false;clearInterval(timer);timer=0;
+  manualPause=false;syncPause();active=false;clearInterval(timer);timer=0;
   if(root){root.hidden=true;root.replaceChildren()}
  }
 
@@ -231,10 +232,10 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
   paintScene(c1,data,false,hintIdx);
   paintScene(c2,data,true,hintIdx);
   const found=data.diffs.filter(d=>d.found).length;
-  root.querySelector('.diffProg').textContent='✓ '+found+' / '+data.diffs.length;
+  root.querySelector('.diffProg').textContent=found+'/'+data.diffs.length;
   root.querySelector('.diffTime').textContent='⏱ '+Math.max(0,Math.ceil(timeLeft))+'s';
   const hb=root.querySelector('[data-diff=hint]');
-  if(hb){hb.textContent='💡 Gợi ý ('+hintsLeft+')';hb.disabled=hintsLeft<=0||ended}
+  if(hb){hb.textContent='Gợi ý '+hintsLeft;hb.disabled=hintsLeft<=0||ended}
  }
 
  function win(){
@@ -286,8 +287,7 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
   diffStageStart=clock();deadline=diffStageStart+timeLeft*1000;
   document.querySelector('#lobby').hidden=true;
   root.hidden=false;
-  const bestNote=user.diffBest?('Kỷ lục: '+user.diffBest+' ải'+(user.diffBestTime?' · '+fmtSec(user.diffBestTime):'')):'Kỷ lục: 0 ải';
-  root.innerHTML='<header class="diffBar"><button type="button" class="light" data-diff="exit">‹ Sảnh</button><div class="diffTitle"><b>Màn '+level+' · '+data.theme.name+'</b><small>'+bestNote+'</small></div><span class="diffProg"></span><span class="diffTime"></span><button type="button" class="yellow" data-diff="hint"></button></header>'+
+  root.innerHTML='<header class="diffBar"><button type="button" class="light" data-diff="exit">‹ Sảnh</button><div class="diffTitle"><b>Màn '+level+'</b></div><span class="diffProg"></span><span class="diffTime"></span><button type="button" class="yellow" data-diff="hint"></button></header>'+
    '<div class="diffBoard"><figure><canvas id="diffLeft" width="560" height="420" aria-label="Hình trái"></canvas><figcaption>Ảnh gốc</figcaption></figure><figure><canvas id="diffRight" width="560" height="420" aria-label="Hình phải"></canvas><figcaption>Tìm điểm khác biệt</figcaption></figure></div>'+
    '<div class="diffOverlay" hidden></div>';
   root.querySelector('#diffLeft').onpointerdown=e=>handleTap(e.currentTarget,e);
@@ -305,7 +305,7 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
   };
   clearInterval(timer);
   timer=setInterval(()=>{
-   if(!active||ended||document.hidden)return;
+   if(!active||ended||manualPause||document.hidden)return;
    if(!updateTime())lose()
   },250);
   draw()
@@ -327,9 +327,8 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
   const oddHue=(hue+(level>=7?Math.round(delta*.4):0))%360;
   const oddCol=`hsl(${oddHue} ${sat}% ${oddLight}%)`;
   timeLeft=Math.max(8,16-Math.min(7,Math.floor(level/4)));deadline=clock()+timeLeft*1000;
-  const livesLabel=()=>'❤️'.repeat(Math.max(0,2-colorMistakes))+'🖤'.repeat(Math.min(2,colorMistakes))+' Sai '+colorMistakes+'/2';
-  const bestNote=user.colorBest?('Kỷ lục: '+user.colorBest+' ải'+(user.colorBestTime?' · '+fmtSec(user.colorBestTime):'')):'Kỷ lục: 0 ải';
-  root.innerHTML='<header class="diffBar"><button type="button" class="light" data-diff="exit">‹ Sảnh</button><div class="diffTitle"><b>🎨 Tìm Màu · Màn '+level+' ('+grid+'×'+grid+')</b><small>'+bestNote+'</small></div><span class="diffProg">'+livesLabel()+'</span><span class="diffTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-diff="toSpot">🔍 Tìm điểm</button></header>'+
+  const livesLabel=()=>'❤️'.repeat(Math.max(0,2-colorMistakes))+'🖤'.repeat(Math.min(2,colorMistakes));
+  root.innerHTML='<header class="diffBar"><button type="button" class="light" data-diff="exit">‹ Sảnh</button><div class="diffTitle"><b>Màu · '+level+'</b></div><span class="diffProg">'+livesLabel()+'</span><span class="diffTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-diff="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
    '<div class="colorStage"><div class="colorGrid" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="diffOverlay" hidden></div>';
@@ -338,12 +337,18 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
    if(b){
     tone();const k=b.dataset.diff;
     if(k==='exit'){stop();onBack()}
-    else if(k==='toSpot')start(Math.max(1,(user.diffBest||0)+1));
+    else if(k==='pause'&&!ended){
+     manualPause=!manualPause;syncPause();
+     const overlay=root.querySelector('.diffOverlay');
+     overlay.hidden=!manualPause;
+     overlay.innerHTML=manualPause?'<div class="diffCard"><h3>Tạm dừng</h3><div class="diffBtns"><button class="yellow" data-diff="pause">Tiếp tục</button><button class="light" data-diff="exit">Về sảnh</button></div></div>':'';
+     root.querySelector('.colorGrid').inert=manualPause
+    }
     else if(k==='retryColor')startColor(1);
     return
    }
    const tile=e.target.closest('[data-tile]');
-   if(!tile||ended)return;
+   if(!tile||ended||manualPause)return;
    if(!updateTime())return loseColor(odd,'time');
    const idx=+tile.dataset.tile;
    if(idx===odd){
@@ -372,7 +377,7 @@ export function bootDiff({user,save,toast,tone,chime,onBack}){
   };
   clearInterval(timer);
   timer=setInterval(()=>{
-   if(!active||ended||document.hidden)return;
+   if(!active||ended||manualPause||document.hidden)return;
    if(!updateTime())loseColor(odd,'time')
   },200)
  }

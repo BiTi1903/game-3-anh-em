@@ -1,8 +1,8 @@
-import {pickups,effects} from './bloom-items.js?v=7e1239e7d35f';
-export {guide} from './bloom-items.js?v=7e1239e7d35f';
-export {newSeed} from './bloom-rules.js?v=7e1239e7d35f';
-import {bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=7e1239e7d35f';
-import {portrait3d} from './doll.js?v=7e1239e7d35f';
+import {pickups,effects} from './bloom-items.js?v=cf57867c30e8';
+export {guide} from './bloom-items.js?v=cf57867c30e8';
+export {newSeed} from './bloom-rules.js?v=cf57867c30e8';
+import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=cf57867c30e8';
+import {portrait3d} from './doll.js?v=cf57867c30e8';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -101,6 +101,14 @@ export function bloomGame(){
   const joy=root.querySelector('#touchMove'),knob=joy.querySelector('i');
   const abort=new AbortController();
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:abort.signal});
+  let zoomed=false;
+  const zoom=document.createElement('button');
+  zoom.id='bloomZoom';zoom.textContent='1×';zoom.ariaLabel='Phóng gần bản đồ';
+  root.append(zoom);
+  on(zoom,'click',()=>{
+   zoomed=!zoomed;zoom.textContent=zoomed?'1.5×':'1×';
+   zoom.ariaLabel=zoomed?'Xem toàn bản đồ':'Phóng gần bản đồ';zoom.blur()
+  });
   const keys=new Set();
   let pointer=null,frame,cache='',boardSize=0,last=performance.now(),elapsed=0;
   function release(){
@@ -176,7 +184,18 @@ export function bloomGame(){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
    const w=portrait?rows:cols,h=portrait?cols:rows;
    const size=Math.min((W-(portrait?18:150))/w,(H-(portrait?176:65))/h);
-   const k=Math.max(5,Math.floor(size)),ox=Math.round((W-k*w)/2),oy=Math.round((H-k*h+(portrait?-42:42))/2);
+   const local=g.p.find(p=>p.id===me);
+   const follow=zoomed&&local?.hp;
+   const k=Math.max(5,Math.floor(size*(follow?1.5:1)));
+   const pos=follow&&positions.get(me);
+   function offset(span,count,cell,shift,margin){
+    const center=(span-count*k+shift)*.5;
+    if(!pos||count*k<=span-2*margin)return Math.round(center);
+    const target=span*.5-(cell+.5)*k;
+    return Math.round(Math.min(margin+shift*.5,Math.max(span-count*k-margin+shift*.5,target)))
+   }
+   const ox=offset(W,w,pos&&(portrait?rows-1-pos[1]:pos[0]),0,portrait?9:75);
+   const oy=offset(H,h,pos&&(portrait?pos[0]:pos[1]),portrait?-42:follow?56:42,portrait?88:40);
    const ratio=Math.min(1.7,devicePixelRatio||1),unit=Math.ceil(k*ratio);
    if(board.width!==Math.round(W*ratio)||board.height!==Math.round(H*ratio)){board.width=Math.round(W*ratio);board.height=Math.round(H*ratio);coast(W,H,ratio,oy)}
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(scene,0,0,W,H);
@@ -189,6 +208,13 @@ export function bloomGame(){
    const x=i=>ox+((portrait?rows-1-Math.floor(i/cols):i%cols)+.5)*k;
    const y=i=>oy+((portrait?i%cols:Math.floor(i/cols))+.5)*k;
    for(const b of g.bombs){
+    if(b.left<=720){
+     const glow=reduce?.32:.35+.14*Math.cos(b.left*.022);
+     for(const i of blast(g,b)){
+      tile(ctx,x(i)-k*.46,y(i)-k*.46,k*.92,k*.92,k*.11,'rgba(255,52,63,'+glow+')');
+      circle(ctx,x(i),y(i),k*.11,'#fffcab')
+     }
+    }
     const u=x(b.cell),v=y(b.cell),r=k*(.35+.035*Math.sin(b.left*.022));
     circle(ctx,u,v+k*.095,r,'#46254270');
     circle(ctx,u,v,r,b.left<600?'#d33056':b.range>7?'#eb1c66':b.pierce?'#903bc1':'#282745');
@@ -221,6 +247,10 @@ export function bloomGame(){
     a[0]+=(p.cell%cols-a[0])*s;a[1]+=(Math.floor(p.cell/cols)-a[1])*s;positions.set(p.id,a);
     const u=ox+((portrait?rows-1-a[1]:a[0])+.5)*k,v=oy+((portrait?a[0]:a[1])+.5)*k;
     circle(ctx,u,v+k*.15,k*.45,'#31244175');circle(ctx,u,v+k*.12,k*.39,colors[p.id]);
+    if(p.id===me){
+     ctx.strokeStyle='#ffffa8';ctx.lineWidth=Math.max(2,k*.075);
+     ctx.beginPath();ctx.ellipse(u,v+k*.14,k*.55,k*.32,0,0,Math.PI*2);ctx.stroke()
+    }
     const r=k*1.63;
     if(p.shield){
      circle(ctx,u,v-k*.27,k*.79,'#5bdbff69');
@@ -230,6 +260,11 @@ export function bloomGame(){
     ctx.globalAlpha=p.cloak?.42:p.safe?.66+.26*Math.sin(now*.021):1;
     ctx.drawImage(portraits.get(p.id),u-r/2,v-r*.82-(p.move?Math.sin(now*.02)*k*.075:0),r,r);
     ctx.globalAlpha=1;
+    if(g.time<146000&&k<37){
+     for(let j=0;j<p.hp;j++)circle(ctx,u+(j-(p.hp-1)/2)*5,v+k*.49,2.2,p.id===me?'#fffca6':'#ff8497');
+     continue
+    }
+    if(!reduce)ctx.globalAlpha=k<37?Math.max(0,Math.min(1,(g.time-146000)/700)):1;
     const label=team.find(q=>q.id===p.id)?.name||'';
     ctx.font='bold '+Math.max(12,Math.min(16,k*.44))+'px Nunito';ctx.textAlign='center';
     const len=Math.min(ctx.measureText(label).width+10,Math.max(65,k*3.5)),left=Math.max(3,Math.min(W-len-3,u-len/2));
@@ -237,6 +272,7 @@ export function bloomGame(){
     const above=v-k*1.1-16;
     const labelY=above<Math.max(58,H*.02+46)?v+k*.56:above;
     tile(ctx,left,labelY,len,17,6,'#251c43db');ctx.fillStyle=p.id===me?'#ffed82':'white';ctx.fillText(label,left+len*.5,labelY+13,len-4);
+    ctx.globalAlpha=1;
     const lives=Math.max(2,p.hp);
     for(let j=0;j<lives;j++)tile(ctx,u+(j-lives/2)*k*.42+1,labelY+18,k*.42-2,4,2,j<p.hp?colors[p.id]:'#4b324c')
    }
@@ -279,7 +315,7 @@ export function bloomGame(){
    if(game.winner!==null){stop();end(game);return}
    frame=requestAnimationFrame(loop)
   }
-  stop=()=>{cancelAnimationFrame(frame);abort.abort();release();root.classList.remove('bloom');root.style.removeProperty('--sea');board.remove();button.remove()};
+  stop=()=>{cancelAnimationFrame(frame);abort.abort();release();root.classList.remove('bloom');root.style.removeProperty('--sea');board.remove();button.remove();zoom.remove()};
   frame=requestAnimationFrame(loop)
  }
  return {startGame,stopGame:()=>stop?.(),pauseGame:v=>{paused=v},localInput,gameFrame:()=>game,
