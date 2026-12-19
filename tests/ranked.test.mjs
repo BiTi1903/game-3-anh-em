@@ -280,6 +280,8 @@ test('Tiến lên PvP keeps hands private, serializes plays and returns a leavin
   assert.equal(view.hand.length,13);assert.equal(view.hands,undefined);
   assert.ok(view.players.every(p=>p.count===13&&!p.hand&&!p.cards))
  }
+ const delta=await game(1,'poll',{code,delta:true,seq:b.seq});
+ assert.deepEqual(Object.keys(delta).sort(),['now','seq']);
  const move={code,seq:a.seq,cards:[a.first]};
  await game(1-a.turn,'move',move,409);
  await game(a.turn,'move',{...move,cards:[]},409);
@@ -333,4 +335,21 @@ test('Private pool rooms seat two, settle shots once and keep server positions a
  assert.equal((await pool(0,'leave',{code})).left,true);
  const lone=await pool(1,'poll',{code});assert.equal(lone.me,0);assert.equal(lone.players.length,1);
  await pool(1,'leave',{code});await pool(1,'poll',{code},404)
+});
+
+for(const kind of ['pool','tienlen'])test(kind+' chat and voice follow seats and reset after departure',async()=>{
+ const {roomMember}=await import('../worker/social.js');
+ const {code}=await call(0,'create',{kind});
+ const seat=i=>roomMember(DB,String(i+1).repeat(64),code,kind);
+ const host=await seat(0);
+ assert.ok(host.voiceKey);
+ assert.equal(await seat(1),null);
+ await call(1,'join',{kind,code});
+ assert.equal((await seat(1)).voiceKey,host.voiceKey);
+ assert.equal((await seat(1)).key,host.key);
+ assert.equal(await seat(2),null);
+ await call(1,'leave',{kind,code});
+ assert.equal(await seat(1),null);
+ const after=await seat(0);
+ assert.notEqual(after?.voiceKey,host.voiceKey)
 });

@@ -21,7 +21,7 @@ export function voiceChat({currentRoom,session,toast}){
  }
  function channel(){
   const r=currentRoom();
-  if(r)return (['kitchen','caro'].includes(r.kind)?r.kind:'arena')+'/'+r.code
+  if(r)return (['kitchen','caro','pool','tienlen'].includes(r.kind)?r.kind:'arena')+'/'+r.code
  }
  let call;
  function update(){

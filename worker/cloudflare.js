@@ -21,7 +21,7 @@ const routes = new Set(['/api/profile', '/api/duel', '/api/room']);
 export default {
   async fetch(request, env) {
     const url=new URL(request.url),path=url.pathname;
-    const voice=/^\/api\/voice\/(arena|kitchen|caro)\/([A-Z0-9]{6})$/.exec(path);
+    const voice=/^\/api\/voice\/(arena|kitchen|caro|pool|tienlen)\/([A-Z0-9]{6})$/.exec(path);
     if (voice||/^\/api\/live\/[A-Z0-9]{6}$/.test(path)) {
       const origin=request.headers.get('Origin');
       const local=url.hostname==='127.0.0.1'&&origin===url.origin;

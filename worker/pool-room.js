@@ -8,7 +8,7 @@ function view(code,s,uid,now){
   game:s.game,shot:s.shot,again:s.again})
 }
 function reset(players,pockets,seq=0){
- return {players,pockets,seq,game:rack(pockets),shot:null,again:[]}
+ return {players,pockets,seq,channel:crypto.randomUUID(),game:rack(pockets),shot:null,again:[]}
 }
 export async function poolRoom(db,uid,d,makeCode){
  const now=Date.now(),sql=(query,...args)=>db.prepare(query).bind(...args).first();
@@ -56,7 +56,7 @@ export async function poolRoom(db,uid,d,makeCode){
     if(s.again.includes(me))return view(code,s,uid,now);
     s.again.push(me);
     if(s.again.length===2){
-     s=reset(s.players,s.pockets,s.seq);
+     s={...reset(s.players,s.pockets,s.seq),channel:s.channel};
      s.game.turn=1-g.winner
     }
    }else if(d.op==='strike'&&g.winner==null&&me===g.turn){

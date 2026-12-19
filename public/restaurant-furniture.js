@@ -6,9 +6,34 @@ import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} 
 const cream=0xffefd7,coral=0xf67351,dark=0x4a2927,mint=0x2f998d,oak=0xd98e54,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a);
 
+// Repeated window panes and floor shadows have a shared texture. Merge
+// their static quads once, preserving UVs and the original material.
+function mergePlanes(root,planes){
+ if(planes.length<2)return;
+ root.updateWorldMatrix(true,true);
+ const inverse=root.matrixWorld.clone().invert(),matrix=new T.Matrix4();
+ const positions=[],uv=[],indices=[],point=vec();
+ for(const plane of planes){
+  const {position,uv:coords}=plane.geometry.attributes;
+  const offset=positions.length/3;
+  matrix.multiplyMatrices(inverse,plane.matrixWorld);
+  for(let i=0;i<position.count;i++){
+   point.fromBufferAttribute(position,i).applyMatrix4(matrix);
+   positions.push(point.x,point.y,point.z);
+   uv.push(coords.getX(i),coords.getY(i))
+  }
+  for(const index of plane.geometry.index.array)indices.push(offset+index);
+  plane.removeFromParent()
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geometry.setIndex(indices);
+ root.add(new T.Mesh(geometry,planes[0].material))
+}
 export function roomArt(scene,S){
  const {box,cyl,ball,flat,label,batch}=S;
- const shop=group(scene);
+ const shop=group(scene),windows=[];
  box(shop,0,-.13,0,11.4,.25,10.2,0xc78353);
  for(let row=0;row<8;row++)for(let col=0;col<9;col++){
   const {x,z}=center(row*9+col);
@@ -30,13 +55,13 @@ export function roomArt(scene,S){
   for(let i=-1;i<=1;i++){
    const x=i*w*.31;
    box(wall,x,2.3,-d+.08,w*.30,2.58,.15,oak,.064);
-   flat(wall,x,2.3,-d+.165,w*.28,2.32,windowTex);
+   windows.push(flat(wall,x,2.3,-d+.165,w*.28,2.32,windowTex));
    box(wall,x,2.3,-d+.18,.07,2.4,.065,cream);
    box(wall,x,1.09,-d+.18,w*.303,.11,.32,oak);
    for(let j=-4;j<=4;j++){
     const x1=x+j*w*.032;
-    box(wall,x1,3.45,-d+.35,w*.032,.49,.16,j%2?cream:coral,.045).rotation.x=-.7;
-    ball(wall,x1,3.23,-d+.48,w*.016,.13,.08,j%2?cream:coral)
+    box(wall,x1,3.45,-d+.35,w*.032,.49,.16,j%2?cream:coral).rotation.x=-.7;
+    ball(wall,x1,3.23,-d+.48,w*.016,.13,.08,j%2?cream:coral,6)
    }
   }
  }
@@ -47,15 +72,16 @@ export function roomArt(scene,S){
  }
  box(shop,0,2.825,-4.7,3.12,.612,.2,0x145c5b,.095);
  label(shop,0,2.825,-4.59,2.86,.5,'BẾP 3 ANH EM','#fff9db');
+ mergePlanes(shop,windows);
  batch(shop);batch(shop,true)
 }
 export function buildFurniture(layout,parent,S,orders,racks,shelves){
  shelves.length=racks.length=0;
- const {box,cyl,label,batch,plant,shade}=S;
+ const {box,cyl,label,batch,plant,shade}=S,shadows=[];
  layout.forEach((k,i)=>{
   if(k==='.')return;
   const {x,z}=center(i),g=group(parent,x,0,z);
-  shade(g,0,.01,0,1.85,1.62);
+  shadows.push(shade(g,0,.01,0,1.85,1.62));
   const face=facing(layout,i);
   g.rotation.y=face.turn*Math.PI/2;
   if(k==='plant'){plant(g,0,0,0,1.55);return}
@@ -85,7 +111,7 @@ export function buildFurniture(layout,parent,S,orders,racks,shelves){
    box(g,side*.144,.72,.618,.164,.037,.044,gold,.017)
   }
   box(g,0,.91,0,1.244,.09,1.236,oak,.025);
-  box(g,0,.969,0,1.246,.062,1.24,cream,.025);
+  box(g,0,.969,0,1.246,.062,1.24,({bakery:0xffe3e8,dough:0xffe1bd,tea:0xd2f5e9})[k]||cream,.025);
   if(Object.hasOwn(counters,k)){
    worktop(group(g,0,1,0),k);
    hit(-.438,.15,1,k==='dough'?1.18:1.42);
@@ -118,5 +144,7 @@ export function buildFurniture(layout,parent,S,orders,racks,shelves){
   near.visible=false;
   shelves.push({near,far,x,z,load:()=>displayRack(near,k,rows,ingredient)})
  });
- batch(parent);batch(parent,true)
+ mergePlanes(parent,shadows);
+ batch(parent);batch(parent,true);
+ parent.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});
 }

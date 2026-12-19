@@ -9,10 +9,10 @@ function fan(cards,hand=false){
   return '<button class="playingCard '+(n%4>1?'redCard':'')+'" '+(hand?'data-card="'+n+'" aria-pressed="false"':'disabled')+'><b>'+text.slice(0,-1)+'</b><span>'+text.slice(-1)+'</span><i>'+text.slice(-1)+'</i></button>'
  }).join('')+'</div>'
 }
-export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
+export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite}){
  let g,local,selected=[],timer,countdown,inflight=false,pending,closed=false,offset=0,closing=false;
  const draw=body=>{
-  root.innerHTML='<div class="felt"><header>'+button('exit','‹ Sảnh')+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
+  root.innerHTML='<div class="felt"><header>'+button('exit','‹ Trò chơi')+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
  };
  function menu(){
   draw('<section class="cardMenu"><div class="showDeck">♠ <em>♥ ♦</em> ♣</div><h2>Tiến lên miền Nam</h2>'+
@@ -30,18 +30,23 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
  }
  function seconds(){
   const clock=root.querySelector('.cardClock');
-  if(clock)clock.innerText=Math.max(0,Math.ceil((g.until-Date.now()-offset)/1000))+'s'
+  if(clock){
+   const left=Math.max(0,Math.ceil((g.until-Date.now()-offset)/1000));
+   clock.textContent=left+'s';clock.style.setProperty('--turn',Math.min(360,12*left)+'deg');
+   clock.classList.toggle('urgent',left<=5)
+  }
  }
  function render(){
   const {playing,me,players,turn,table,winner,passed,first,code,hand}=g;
   const ended=winner!=null;
-  const lineup=players.map((p,i)=>'<div class="'+(i===turn&&!ended?'acting':'')+'"><b>'+esc(p.name)+'</b><small>'+(me===i?'Bạn · ':'')+(playing?(passed.includes(i)?'Đã bỏ':p.count+' lá'):i===0?'Chủ bàn':'Sẵn sàng')+'</small></div>').join('');
+  const seats=players.map((p,i)=>'<div class="'+(i===turn&&!ended?'acting':'')+'"><i class="seatBadge">'+esc(Array.from(p.name)[0]||'•')+'</i><b>'+esc(p.name)+'</b><small>'+(me===i?'Bạn · ':'')+(playing?(passed.includes(i)?'Đã bỏ':p.count+' lá'):i===0?'Chủ bàn':'Sẵn sàng')+'</small></div>');
+  const own=seats.splice(me,1)[0];
   const go=me===0&&players.length>1?button('start',ended?'Ván mới':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
   const status=turn===me?'Lượt của bạn':'Lượt '+esc(players[turn]?.name||'');
   const note=first!=null?'Mở bằng '+label(first):table?esc(players[g.leader].name)+' · '+table.type:'Vòng mới';
-  const center=!playing?'<b>Mã bàn '+code+'</b><small>Gửi mã để bạn bè vào bàn</small>':ended?'<b>🏆 '+(me===winner?'Bạn thắng!':esc(players[winner].name)+' thắng!')+'</b>':
+  const center=!playing?'<b>Mã bàn '+code+'</b>'+(players.length<4?button('invite','Mời bạn','blue'):'<small>Đã đủ người</small>'):ended?'<b>🏆 '+(me===winner?'Bạn thắng!':esc(players[winner].name)+' thắng!')+'</b>':
    '<strong>'+status+(code?' <span class="cardClock"></span>':'')+'</strong><small>'+note+'</small>';
-  draw('<div class="seats">'+lineup+'</div><div class="trick">'+center+(table?fan(table.cards):'')+'</div><div class="yourHand">'+(playing?fan(hand,true):'')+'</div><footer>'+
+  draw('<div class="seats">'+seats.join('')+'</div><div class="trick">'+center+(table?fan(table.cards):'')+'</div><div class="yourHand"><div class="seats ownSeat">'+own+'</div>'+(playing?fan(hand,true):'')+'</div><footer>'+
    (closing?'<span>Rời bàn?</span>'+button('cancel','Ở lại')+button('leave','Rời','yellow'):!playing||ended?go:
     button('hint','Gợi ý')+button('pass','Bỏ lượt')+button('move','Đánh','yellow'))+'</footer>');
   seconds();actions()
@@ -66,7 +71,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
   inflight=true;clearTimeout(timer);
   const previous=g;
   try{
-   const state=await request({op,kind:'tienlen',code:g?.code,seq:g?.seq,...extra});
+   const state=await request({op,kind:'tienlen',delta:true,code:g?.code,seq:g?.seq,...extra});
    if(closed){
     if(!g&&state.code)request({op:'leave',kind:'tienlen',code:state.code}).catch(()=>{});
     return
@@ -75,6 +80,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
    offset=state.now-Date.now();
    if(!g||g.seq!==state.seq){
     g=state;
+    if(!previous||previous.players.length!==g.players.length||g.playing!==previous.playing)tableChanged();
     selected=selected.filter(c=>g.hand.includes(c));
     if(g.me===g.turn&&previous?.turn!==g.me)tone(650,.1,890);
     if(previous?.playing&&!g.playing)toast('Có người rời bàn. Hãy chia lại bài.');
@@ -90,7 +96,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
     const queued=pending;pending=null;
     actions();
     if(queued?.seq===g.seq)send(queued.op,queued.extra);
-    else timer=setTimeout(()=>send('poll'),document.hidden?5000:g.playing?1150:1700)
+    else timer=setTimeout(()=>send('poll'),document.hidden?5000:g.playing?(g.me===g.turn?2300:1150):1700)
    }
   }
  }
@@ -114,6 +120,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
   const k=b.dataset.table;
   if(k==='exit'||k==='cancel'){back();return}
   if(k==='leave'){quit();return}
+  if(k==='invite'){invite();return}
   if(k==='copy'){copy(g.code);return}
   if(!g&&inflight)return;
   if(k==='solo'||k==='start'&&local){solo();return}
@@ -133,6 +140,6 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack}){
    if(local){if(playCards(local,0,cards))step()}else send('move',{cards})
   }
  };
- menu();countdown=setInterval(seconds,500);
- return {stop,back}
+ menu();if(joinCode)send('join',{code:joinCode});countdown=setInterval(seconds,500);
+ return {stop,back,roomInfo:()=>g?.code?{kind:'tienlen',code:g.code,locked:g.playing,full:g.players.length>=4,members:g.players.map(p=>p.name)}:null}
 }

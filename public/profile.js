@@ -1,8 +1,28 @@
+export function mergeBattle(user,receipt,rev){
+ if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
+ for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
+ return true
+}
 import {deviceFields} from './preferences.js';
 import {installButton,bindInstall} from './mobile.js';
 import {symbol} from './symbols.js';
 import {player} from './player.js';
-function creator(){return import('./creator.js')}
+let styles;
+export function loadStyles(){
+ const pack=document.querySelector('link[data-game]');
+ if(!pack)return;
+ return styles??=new Promise((resolve,reject)=>{
+  const link=document.createElement('link');
+  link.rel='stylesheet';link.href=pack.dataset.game;
+  link.onload=()=>resolve();
+  link.onerror=()=>{link.remove();styles=null;reject(Error('Chưa tải được giao diện. Thử lại nhé.'))};
+  document.head.append(link)
+ })
+}
+async function creator(){
+ const [module]=await Promise.all([import('./creator.js'),loadStyles()]);
+ return module
+}
 function welcome(root){
  for(const [n,c] of [...root.children].entries()){
   const image=new Image();
@@ -25,11 +45,11 @@ export function roomHeaders(op){
 }
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
- const auth=op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const auth=op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
  const response=await fetch('api/profile',{method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
  const r=await response.json();
- if(!response.ok)throw Object.assign(new Error(r.error),{status:response.status,rev:r.rev});
+ if(!response.ok)throw Object.assign(new Error(r.error),{status:response.status,rev:r.rev,receipt:r.receipt});
  if(['new','load'].includes(op)&&(!r.session||!r.data))throw Error('Missing game service');
  return r
 }
@@ -41,7 +61,9 @@ function activate(r){
  cacheKey='anh3.d1.pending.'+session.split('.')[0].slice(0,24);
  const pending=read(cacheKey);
  let data=r.data;
+ const payment=data.battleReceipt;delete data.battleReceipt;
  if(pending?.data&&pending.data.hero===data.hero){
+  if(payment?.rev===r.rev&&mergeBattle(pending.data,payment,pending.rev))pending.rev=r.rev;
   if(pending.rev===r.rev){data=pending.data;dirty=true;status='Đang lưu tiếp tiến độ trên máy này…'}
   else if(JSON.stringify(progressData(data))===JSON.stringify(progressData(pending.data)))remove(cacheKey);
   else{conflict=true;serverRev=r.rev;rev=pending.rev;data=pending.data;dirty=true;status='Máy chủ có bản mới hơn.'}
@@ -74,7 +96,8 @@ export function resume(){
    };
    create().catch(reject);return
   }
-  const invite=new URL(location.href).searchParams.has('phong')||new URL(location.href).searchParams.has('bep')||new URL(location.href).searchParams.has('dau');
+  const query=new URL(location.href).searchParams;
+  const invite=['pool','tienlen','phong','bep','dau'].some(k=>query.has(k));
   let busy=false;
   function screen(mode='load',draft=null){
    const start=mode==='load';
@@ -162,7 +185,23 @@ export function playerCloud({user,toast,panel,act}){
   const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
- let rejected=false;
+ let rejected=false,checking;
+ function receive(payment,version){
+  if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
+  rev=version;
+  save();update('Đã nhận thưởng trên máy chủ');
+  window.dispatchEvent(new CustomEvent('battlepaid',{detail:payment.delta}));
+  return true
+ }
+ function reconcile(){
+  if(checking)return checking;
+  checking=(async()=>{
+   await inFlight;
+   const r=await api('receipt');
+   return receive(r.receipt,r.rev)?r.receipt.delta:null
+  })().finally(()=>{checking=null});
+  return checking
+ }
  function update(msg){
   status=msg;
   badge.textContent=conflict?'! Kiểm tra lưu':dirty?'● Chờ lưu':'✓ Đã lưu';
@@ -191,6 +230,7 @@ export function playerCloud({user,toast,panel,act}){
    if(dirty)cache();else remove(cacheKey);
    update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')
   }).catch(e=>{
+   if(e.status===409&&receive(e.receipt,e.rev))return;
    conflict=e.status===409||e.status===422;
    if(e.status===422)rejected=true;
    if(conflict)serverRev=e.rev;
@@ -214,7 +254,7 @@ export function playerCloud({user,toast,panel,act}){
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();upload()}});
  update(status);if(conflict)setTimeout(account,50);if(dirty&&!conflict)timer=setTimeout(upload,650);
- return {save,
+ return {save,reconcile,
   async beforePayment(){
    await flush();
    if(conflict||expired)throw Object.assign(Error('Kiểm tra lưu trong Tài khoản rồi mở lại bếp.'),{status:412});
@@ -234,6 +274,6 @@ export function playerCloud({user,toast,panel,act}){
 }
 
 async function recovery(api,account,backup=false){
- const {openRecovery}=await import('./recovery.js');
+ const [{openRecovery}]=await Promise.all([import('./recovery.js'),loadStyles()]);
  openRecovery(api,account,backup)
 }

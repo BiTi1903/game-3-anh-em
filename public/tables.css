@@ -1,0 +1,104 @@
+#tableGames{background:#082343;color:white;padding:max(6px,var(--notch,0px)) max(8px,var(--safe-r)) max(7px,var(--home)) max(8px,var(--safe-l));overflow:auto}
+#tableGames header,#tableGames footer,.joinCards,.seats{display:flex;gap:8px;align-items:center;justify-content:center}
+#tableGames header{justify-content:space-between;height:auto}
+#tableGames :is(.felt,.pool) header{position:static}
+#tableGames button{font-size:clamp(13px,2vmin,17px);min-height:38px;padding:5px 14px}
+#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:inset 0 0 0 3px #fcda89,inset 0 0 0 6px #9c643d;border-radius:22px}
+.cardMenu{grid-row:2/6;align-self:center;justify-self:center;display:grid;gap:12px;text-align:center;width:min(100%,390px);max-height:100%;overflow:auto;padding:6px}
+.cardMenu .showDeck{font-size:36px;color:#fbfffd}
+.showDeck em{color:#ff7487;font-style:normal}
+.cardMenu p{font:15px/1.5 Text;text-align:left;padding-top:8px}
+.cardMenu summary{cursor:pointer;color:#fff0ab}
+.joinCards input{border-radius:14px;padding:8px;width:56%;min-width:0;text-align:center;text-transform:uppercase}
+.seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:#08364e;color:#effbff;border:2px solid #518d9b;text-align:center}
+.seats b,.seats small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(11px,2vmin,16px)}
+.seats small{font-size:clamp(10px,1.75vmin,13px)}
+.seats .acting{color:#153451;background:#ffdc68;border-color:#fff2b3;box-shadow:0 0 12px #ffcb4255}
+.trick{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(16px,3vmin,27px);gap:3px;text-align:center}
+.trick small{font-size:clamp(12px,1.8vmin,16px);color:#b4fff7}
+.trick strong,.cardClock{color:#ffe67c}
+.fan{display:flex;justify-content:center;width:100%;--card:min(10dvh,13vw,85px);--step:min(calc((94vw - var(--card) - 20px) / max(1,var(--size) - 1)),calc(var(--card) * 1.06))}
+#tableGames .playingCard{background:linear-gradient(120deg,#fff 62%,#dfeaf8);color:#162946;width:var(--card);height:calc(var(--card)*1.45);border:1px solid #a9bace;box-shadow:-1px 3px 6px #001a3a55;display:flex;flex-direction:column;justify-content:start;align-items:start;padding:4px 2px;border-radius:7px;min-height:0;flex:none;font-size:min(calc(var(--card)*.37),4.2vw);line-height:1;position:relative;opacity:1;filter:none;text-shadow:none}
+#tableGames .redCard{color:#df2248}
+.playingCard i{position:absolute;bottom:6%;right:10%;font-style:normal;font-size:1.35em}
+.playingCard+.playingCard{margin-left:calc(var(--step) - var(--card))}
+#tableGames .playingCard[aria-pressed=true]{transform:translateY(-12%);background:#ffe780;border:2px solid #ffb111;color:#164170}
+#tableGames .redCard[aria-pressed=true]{color:#ca0032}
+.yourHand{padding:2dvh 0 1dvh}
+.trick .fan{--card:min(8dvh,11vw,70px)}
+@media (orientation:portrait){
+ .yourHand .fan{display:grid;grid-template-columns:repeat(7,var(--card));gap:12px 3px;--card:min(11.5vw,7.5dvh,78px)}
+ .yourHand .playingCard+.playingCard{margin:0}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .fan{--card:min(16dvh,8vw)}
+ .trick .fan{--card:min(11dvh,7vw)}
+ #tableGames .felt{gap:4px}
+ #tableGames .seats{gap:3px}
+ .trick{font-size:14px}
+ .yourHand{padding:5px}
+}
+#tableGames .pool{display:grid;height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px;align-items:center;text-align:center}
+#tableGames .pool select{border-radius:10px;font:15px Nunito;padding:6px;color:#203461}
+#tableGames .pool canvas{justify-self:center;width:min(100%,calc((100dvh - 140px)*1.88));height:auto;touch-action:none;border-radius:13px;cursor:crosshair}
+#tableGames .poolScore{color:#ffe486}
+#tableGames .pool footer{font-size:13px}
+@media(orientation:portrait){
+ #tableGames .pool canvas{width:min(100%,calc((100dvh - 155px)*.53))}
+}
+.poolLobby .cardMenu{max-width:360px}
+.poolLobby select{border:1px solid #ffffff8a;border-radius:12px;padding:7px 10px;font:15px Nunito;color:#123252;background:#f0fbff}
+.poolLobby small{color:#d7fff5;line-height:1.45}
+.poolLobby input{font:16px Nunito}
+#tableGames .poolLobby button.poolCode{font-size:clamp(21px,5vmin,32px);letter-spacing:.16em;min-height:54px}
+.poolLogo{display:flex;justify-content:center;align-items:end;height:83px}
+.poolLogo i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 31% 19%,#fffd,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#ffde55,#eda216 67%,#a25104);color:#182d46;font:21px Nunito;box-shadow:0 7px 7px #001f25aa}
+.poolLogo i:nth-child(2){z-index:1;transform:translateY(-9px) scale(1.22);background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#586184,#141e36 65%,#080f1e)}
+.poolLogo i:last-child{background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),linear-gradient(white 18%,#ffbd17 18% 80%,#efe4c5 80%);transform:rotate(20deg)}
+.poolConfirm{position:fixed;inset:0;z-index:10;background:#021429b8;display:grid;place-items:center}
+.poolConfirm>div{padding:24px;text-align:center;color:#154165;background:#effcff;border:3px solid #164b71;border-radius:20px}
+.poolConfirm p{margin:10px 0 16px}
+.poolConfirm button{margin:0 5px}
+#tableGames .pool [data-pool=copy]{letter-spacing:.06em}
+@media (orientation:landscape) and (max-height:520px){
+ .poolLobby .poolLogo{display:none}
+ #tableGames .poolLobby .cardMenu{gap:6px;width:min(470px,95%);max-width:none}
+ #tableGames .poolLobby h2{font-size:16px}
+ #tableGames .poolLobby small{font-size:12px}
+ #tableGames .poolLobby button{min-height:34px}
+}
+
+#tableGames .felt{background:radial-gradient(ellipse at 50% 45%,#138b79,#07534f 68%,#032d3c);position:relative;isolation:isolate}
+.felt:before{content:"";position:absolute;z-index:-1;inset:12% 5% 19%;pointer-events:none;border:1px solid #fff2;box-shadow:0 0 0 5px #c5ffd90a,inset 0 0 36px #01384440;border-radius:50%}
+.felt .seatBadge{background:linear-gradient(145deg,#fff5af,#ff9983);color:#623842;border-radius:50%;border:2px solid white;width:30px;height:30px;font:18px/26px Nunito;float:left;margin:1px 4px 0 0}
+.felt .seats>div:nth-child(even) i{background:linear-gradient(145deg,#c7f8ff,#64b7fa);color:#122a5e}
+.felt .seats>div:first-child{border-color:#afffed}
+.felt .cardClock{margin-left:5px;display:inline-grid;place-items:center;background:radial-gradient(closest-side,#0c434e 79%,transparent 82%),conic-gradient(currentColor var(--turn),#fff3 0);border-radius:50%;width:36px;height:36px;font:13px Nunito}
+.felt .cardClock.urgent{color:#ffab9d}
+.felt .trick strong{display:flex;align-items:center}
+#tableGames .yourHand [aria-pressed=true]{transform:translateY(-15%);box-shadow:0 0 0 2px #fff6a6,0 4px 12px #011c29b8}
+#tableGames #gameChatToggle{padding:3px;flex:none;min-height:36px}
+#tableGames header strong{font-size:clamp(13px,3vmin,21px)}
+@media(max-width:490px){
+ #tableGames header{gap:3px}
+ #tableGames header button{padding:4px 6px;font-size:12px}
+ #tableGames .seats{gap:4px}
+ .felt .seatBadge{float:none;display:block;margin:0 auto 2px;width:26px;height:26px;font:15px/22px Nunito}
+ .felt .seats:has(>div:nth-child(3)) .seatBadge{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .trick .fan{animation:deal-in .18s ease-out}
+ .yourHand .playingCard{transition:transform .11s}
+}
+@keyframes deal-in{from{opacity:.2;transform:translateY(12px) rotate(-3deg)}}
+.ownSeat{margin-bottom:12px}
+.ownSeat>div{display:flex;align-items:center;justify-content:center;gap:6px;max-width:224px;padding:3px 7px}
+.ownSeat>div .seatBadge{margin:0}
+@media(orientation:landscape) and (max-height:510px){
+ .ownSeat{display:none}
+ #tableGames .felt:has(.seats:empty) .trick{margin-top:12px}
+ .felt .cardClock{width:30px;height:30px}
+}
+@media(orientation:portrait) and (max-height:650px){
+ .felt .seats:not(.ownSeat) .seatBadge{display:none}
+}

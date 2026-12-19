@@ -14,18 +14,19 @@ const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function restaurant({root,user,read,aim,tap,head,blocked}){
- const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
+ const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:user.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffefd6,1.92);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
  roomArt(scene,S);
  const economy=lowPower();
  const tickets=root.querySelector('.panOrders');
- let ticketEdge=0,ticketBottom=0;
+ let canvasTop=0,ticketEdge=0,ticketBottom=0;
  const ticketObserver=new ResizeObserver(()=>{const r=tickets.getBoundingClientRect();ticketEdge=r.right;ticketBottom=r.bottom});
  ticketObserver.observe(tickets);
+ const view=new T.Frustum(),projection=new T.Matrix4(),bounds=new T.Sphere(vec(),1.38);
  const racks=[],shelves=[],fixed=group(scene),models=new Map(),patrons=new Map(),actors=new Map(),arms=[];
- let worn='';
+ let worn='',style,styleId='';
  const gesture=group(cam),tool={};
  const marker=S.ring(scene,0,0,0,.058,.009,S.glow(0xffcc48));
  marker.rotation.x=Math.PI/2;
@@ -97,6 +98,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
     const bubble=head(n,t);p={g,seat,cash,bubble,actor};patrons.set(t.i,p)
    }
    p.cash.visible=!!paid;p.seat.visible=!paid;
+   if(!paid)p.actor.animate?.(last/1000+t.i);
    p.actor.a.position.z=-Math.max(0,1-elapsed)*1.15;
    p.actor.a.position.y=.22+.014*Math.sin(last*.004+t.i);
    p.actor.a.rotation.x=t.rating?.18+.12*Math.sin(last*.006):0;
@@ -110,7 +112,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    if(!el.hidden){
     const x=clamp((q.x+1)*width/2,40,width-40);
     const top=x<ticketEdge+40?ticketBottom+64:114;
-    el.style.transform='translate(-50%,-90%) translate('+x+'px,'+clamp((1-q.y)*heightPx/2,top,heightPx-60)+'px)'
+    el.style.transform='translate(-50%,-90%) translate('+x+'px,'+clamp(canvasTop+(1-q.y)*heightPx/2,top,canvasTop+heightPx-60)+'px)'
    }
   }
   for(const [i,p] of patrons)if(!live.has(i)){drop(p.g);p.bubble.remove();patrons.delete(i)}
@@ -232,7 +234,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   const {players,state}=r;now=r.now;
   if(cw!==width||ch!==heightPx){
    width=cw;heightPx=ch;
-   cam.aspect=width/heightPx;cam.fov=cam.aspect<1?76:63;cam.updateProjectionMatrix();
+   canvasTop=canvas.offsetTop;cam.aspect=width/heightPx;cam.fov=cam.aspect<1?76:63;cam.updateProjectionMatrix();
   }
   size(cw,ch,idle?0:economy?dt/2:dt);
   const key=k=>Number(keys.has(k));
@@ -258,12 +260,14 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   }
   at.yaw=heading%(Math.PI*2);walk+=dt*8;
   const sway=Math.min(1,Math.hypot(f,u))*Math.sin(walk);
-  const eye=kitchenCamera(at,yaw,pitchAngle,outside);
+  const eye=kitchenCamera(at,yaw,pitchAngle,outside,user.cameraDistance);
   cam.position.set(eye.x,eye.y+(outside?0:sway*.018),eye.z);
   cam.rotation.set(-eye.angle,yaw,0,'YXZ');cam.updateMatrixWorld();
-  const style=wornHands(user),keyStyle=style.join();
-  if(worn!==keyStyle){
-   worn=keyStyle;arms.forEach(drop);arms.length=0;
+  const keyStyle=[user.hero,user.handStyle,user.tasksDone,user.purchases?.length].join('|');
+  if(keyStyle!==styleId){styleId=keyStyle;style=wornHands(user)}
+  const selectedHands=style.join();
+  if(worn!==selectedHands){
+   worn=selectedHands;arms.forEach(drop);arms.length=0;
    for(const side of [-1,1])arms.push(hand(side,user.look,user.hero,style));
    gesture.add(...arms)
   }
@@ -297,7 +301,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
     }
     const pt=vec(body.position.x,body.scale.y*2.17,body.position.z).project(cam);
     el.hidden=pt.z>1||pt.z<-1;
-    el.style.transform='translate('+((1+pt.x)*width*.5-24)+'px,'+((1-pt.y)*heightPx*.5-32)+'px)'
+    el.style.transform='translate('+((1+pt.x)*width*.5-24)+'px,'+(canvasTop+(1-pt.y)*heightPx*.5-32)+'px)'
    }
   }
   for(const [id,a] of actors)if(!players.some(q=>q.id===id)){a.mood?.remove();drop(a.model.a);actors.delete(id)}
@@ -349,8 +353,11 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    pour.material=S.mat(tint(held.parts[0].id))
   }
   const range=renderer.cpu||economy?2.35:user.graphics==='detail'?4.7:3.5;
+  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   let loaded=false;
   for(const rack of shelves){
+   bounds.center.set(rack.x,1.55,rack.z);
+   if(!view.intersectsSphere(bounds)){rack.near.visible=rack.far.visible=false;continue}
    const cutoff=range+(rack.near.visible?.32:0);
    const close=(rack.x-at.x)**2+(rack.z-at.z)**2<cutoff**2;
    if(close&&rack.load&&!loaded&&width){

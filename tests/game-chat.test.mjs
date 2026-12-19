@@ -20,7 +20,7 @@ test('Opening chat ignores history, counts the first message and ignores late po
 
 test('Same six-character code opens the correct game, including older lobby invites',()=>{
  const code='BMQ9P3';
- for(const [kind,query] of Object.entries({kitchen:'bep='+code,caro:'dau='+code,arena:'phong='+code,maze:'phong='+code+'&maze=1',photo:'phong='+code+'&anh=1'})){
+ for(const [kind,query] of Object.entries({pool:'pool='+code,tienlen:'tienlen='+code,kitchen:'bep='+code,caro:'dau='+code,arena:'phong='+code,maze:'phong='+code+'&maze=1',photo:'phong='+code+'&anh=1'})){
   const base='https://example.invalid/play/';
   assert.equal(roomLink(base+'?old=1#here',{kind,code}),base+'?'+query);
   assert.equal(inviteKind({text:inviteText(kind)}),kind)
@@ -44,7 +44,7 @@ test('Two authenticated players exchange game phrases, reactions and a targeted 
  const guest=await (await call(b)).json();
  assert.notEqual(me,guest.me);
  assert.ok(guest.users.some(u=>u.id===me&&u.online));
- assert.equal(Object.keys(phrases).length,6);
+ assert.deepEqual(Object.keys(phrases).sort(),['battle','color','diffGame','duels','kitchen','maze','tableGames']);
  for(const options of Object.values(phrases)){
   for(const text of options)assert.equal((await (await call(a,{text})).json()).chat.at(-1).text,text)
  }
@@ -74,4 +74,16 @@ test('Drafts survive channel switches but never enter another room',async()=>{
  pick('arena:ABCDEF');assert.equal(field.value,'riêng');
  pick('arena:ABCDAA','arena:ABCDAA');assert.equal(field.value,'');
  assert.ok(!drafts.has('arena:ABCDEF'))
+});
+
+test('Fallback backs off at rest, wakes on motion and does not delay WebSocket traffic',async()=>{
+ const {roomCadence}=await import('../public/room-sync.js');
+ const cadence=roomCadence();
+ const tick=(ctrl,more={})=>cadence({playing:true,payload:{ctrl},elapsed:15,...more});
+ const neutral=[0,0,1,0,0,0];
+ for(let i=0;i<5;i++)tick(neutral);
+ assert.equal(tick(neutral),435);
+ assert.equal(tick([1,0,1,0,0,0]),140);
+ assert.equal(tick(neutral,{socket:true}),70);
+ assert.equal(tick(neutral,{hidden:true}),1000)
 });

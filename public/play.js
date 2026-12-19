@@ -335,13 +335,15 @@ function damageMark(w,h){
  ctx.restore()
 }
 function chargeMeter(power){
- const n=Math.floor(power*12),full=power===1;
- box(-39,23,78,12,4,'#12204eee','#fff',1);
- for(let i=0;i<12;i++){
-  ctx.fillStyle=i>=n?'#42608f':full?'#ffdc47':i<6?'#6dfbfe':'#ff9544';
-  ctx.fillRect(-35+i*6,26,5,6)
- }
- label(full?'ĐẦY · THẢ':'Tích '+(power*2).toFixed(1)+' s',0,48,13,full?'#ffeb79':'#fff')
+ const full=power===1;
+ ctx.save();
+ ctx.lineCap='round';
+ ctx.lineWidth=6;
+ ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.strokeStyle='#11234fb8';ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,25,-Math.PI/2,Math.PI*(power*2-.5));
+ ctx.strokeStyle=full?'#ffe675':power>.55?'#ffa741':'#55fbe4';ctx.lineWidth=4;ctx.stroke();
+ ctx.restore();
+ label(full?'ĐẦY · THẢ':'Tích '+(power*2).toFixed(1)+' s',0,43,13,full?'#ffeb79':'#fff')
 }
 function drawBattle({w,h,dt,now,dpr}){
  ctx.setTransform(dpr,0,0,dpr,0,0);

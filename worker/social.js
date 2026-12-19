@@ -17,7 +17,14 @@ export async function roomMember(db,uid,code,kind){
  const sql=(query,...args)=>db.prepare(query).bind(...args).first();
  const now=Date.now();
  let member,key,voiceKey;
- if(kind==='caro'){
+ if(kind==='pool'||kind==='tienlen'){
+  const row=await sql("SELECT state FROM duels WHERE kind=? AND code=? AND touched>?",kind,code,now-86400000);
+  if(row){
+   const table=JSON.parse(row.state);
+   member=table.players.find(p=>p.uid===uid);
+   if(member)key='chat:'+kind+':'+code+':'+(table.channel||await publicId(table.players[0].uid))
+  }
+ }else if(kind==='caro'){
   const row=await sql("SELECT a,state FROM duels WHERE kind='caro' AND code=? AND (a=? OR b=?)",code,uid,uid);
   if(row){
    const s=JSON.parse(row.state);
@@ -70,6 +77,14 @@ export async function roomChat(req,db,d){
 async function requestHost(sql,friend,now){
  const {roomCode:code,kind}=friend;
  if(!code||!kind)return;
+ if(kind==='pool'||kind==='tienlen'){
+  const row=await sql("SELECT state FROM duels WHERE code=? AND kind=? AND touched>?",code,kind,now-86400000);
+  if(!row)return;
+  const table=JSON.parse(row.state);
+  if(table.hands||table.players.length>=(kind==='pool'?2:4))return;
+  const ids=await Promise.all(table.players.map(p=>publicId(p.uid)));
+  return ids.includes(friend.id)?ids[0]:undefined
+ }
  if(kind==='caro'){
   const row=await sql("SELECT a FROM duels WHERE code=? AND b IS NULL AND touched>?",code,now-45000);
   if(row&&await publicId(row.a)===friend.id)return friend.id;
@@ -98,7 +113,7 @@ export async function plazaRoom(req,db,d){
  const target=typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
  const sql=(query,...args)=>db.prepare(query).bind(...args).first();
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);
- const kind=['arena','maze','photo','kitchen','caro'].includes(d.roomKind)?d.roomKind:'arena';
+ const kind=['arena','maze','photo','kitchen','caro','tienlen','pool'].includes(d.roomKind)?d.roomKind:'arena';
  let activeUsers=[],chat=[],asks=[],seen={};
  for(let attempt=0;attempt<5;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'");

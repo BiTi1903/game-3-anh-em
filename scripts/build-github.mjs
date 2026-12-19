@@ -45,13 +45,21 @@ for(const f of await readdir(out)){
  const src=await readFile(out+f,'utf8');
  await writeFile(out+f,src.replace(/(['"])(\.\/[a-z0-9.-]+\.js)\1/g,(_,quote,path)=>quote+path+'?v='+revision+quote))
 }
-// Preserve the original cascade and relative asset URLs in one blocking request.
+// Keep stylesheet order identical to the Worker build. The login view only needs the first pack.
 const html=await readFile(out+'index.html','utf8');
 const sheets=[...html.matchAll(/<link rel="stylesheet" href="([a-z0-9.-]+\.css)">/g)];
-const css=await Promise.all(sheets.map(([,file])=>readFile(out+file,'utf8')));
-const packed=await transform(css.join('\n'),{loader:'css',minifyWhitespace:true});
-await writeFile(out+'game.css',packed.code);
-await writeFile(out+'index.html',sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':'<link rel="stylesheet" href="game.css?v='+revision+'">'),html));
+const split=sheets.findIndex(([,file])=>file==='kitchen.css');
+if(split<1)throw Error('Thiếu CSS đăng nhập hoặc trò chơi');
+async function pack(name,part){
+ const css=await Promise.all(part.map(([,file])=>readFile(out+file,'utf8')));
+ const packed=await transform(css.join('\n'),{loader:'css',minifyWhitespace:true});
+ if(packed.warnings.length)throw Error(JSON.stringify(packed.warnings));
+ await writeFile(out+name,packed.code)
+}
+await pack('entry.css',sheets.slice(0,split));
+await pack('game.css',sheets.slice(split));
+const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
+await writeFile(out+'index.html',sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html));
 for(const [,file] of sheets)await rm(out+file);
 await writeFile(out+'.nojekyll','');
 console.log('Đã đóng gói bản GitHub Pages, có chơi online và chơi trên máy.');

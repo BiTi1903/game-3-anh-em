@@ -74,7 +74,7 @@ window.anh3Back=()=>{
  if(chat){chat.click();return true}
  const b=document.querySelector('#returnGate,#goBack,#duels:not([hidden]) [data-pvp=back],#battle:not([hidden]) [data-act=pause],#maze:not([hidden]) [data-m=exit]');
  if(b){b.click();return true}
- if(document.querySelector('#kitchen:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
+ if(document.querySelector('#kitchen:not([hidden]),#tableGames:not([hidden]),#diffGame:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
  return false
 };
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){

@@ -108,9 +108,9 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  function status(s){
   if(s.cancelled)return 'Trận bị hủy';
-  if(s.winner===-1)return 'Hòa • +1';
+  if(s.winner===-1)return s.local?'Hòa':'Hòa • +1';
   if(s.winner!==null){
-   if(s.local)return (s.winner?'O':'X')+' thắng! · +3';
+   if(s.local)return (s.winner?'O':'X')+' thắng!';
    return s.winner===s.me?'Chiến thắng • +3':'Thua • +0'
   }
   if(!s.players[1])return searching?'Đang tìm đối thủ…':'Đang chờ bạn…';

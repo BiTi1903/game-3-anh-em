@@ -20,7 +20,7 @@ export async function cardRoom(db,uid,d,makeCode){
  }
  if(d.op==='create'){
   await db.prepare("DELETE FROM duels WHERE kind='tienlen' AND touched<?").bind(now-86400000).run();
-  const s={players:[self],seq:0};
+  const s={players:[self],seq:0,channel:crypto.randomUUID()};
   for(let i=0;i<5;i++){
    const code=makeCode();
    const ok=await sql("INSERT OR IGNORE INTO duels(code,kind,a,b,state,touched) VALUES(?,'tienlen',?,'',?,?) RETURNING code",code,uid,JSON.stringify(s),now);
@@ -48,10 +48,11 @@ export async function cardRoom(db,uid,d,makeCode){
     if(await sql("DELETE FROM duels WHERE code=? AND state=? RETURNING code",code,row.state))return answer({left:true});
     continue
    }
-   s={seq:s.seq,players}
+   s={seq:s.seq,players,channel:crypto.randomUUID()}
   }else if(timedOut){
    playCards(s,s.turn,s.table?[]:[s.hands[s.turn][0]])
-  }else if(d.op==='poll'||d.op==='join')return view(code,s,uid,now);
+  }else if(d.op==='poll'&&d.delta&&d.seq===s.seq)return answer({seq:s.seq,now});
+  else if(d.op==='poll'||d.op==='join')return view(code,s,uid,now);
   else if(d.seq!==s.seq)return error('Bàn vừa thay đổi. Chọn lại nhé.',409);
   else if(d.op==='start'&&me===0&&!active&&s.players.length>=2){
    const bytes=crypto.getRandomValues(new Uint32Array(52));

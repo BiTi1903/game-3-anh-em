@@ -1,13 +1,13 @@
 // Keep the sign-in path independent of WebGL, rooms and the game engines.
 try{
- const {resume}=await import('./profile.js');
+ const {resume,loadStyles}=await import('./profile.js');
  const user=await resume();
  const sendRoom=options=>fetch('/api/room',{...options});
  const pending=document.createElement('div');
  pending.className='startLoad';pending.role='status';pending.textContent='Đang vào đảo…';
  document.body.append(pending);
  try{
-  const {enterIsland}=await import('./island.js');
+  const [{enterIsland}]=await Promise.all([import('./island.js'),loadStyles()]);
   await enterIsland(user,sendRoom)
  }finally{pending.remove()}
 }catch(error){

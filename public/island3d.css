@@ -1,7 +1,3 @@
-#gate input[hidden]{display:none}
-#gate #legacy{color:#174678;font:14px Text;min-height:32px;padding:4px}
-#gate .gateLinks{display:grid;grid-template-columns:1fr 1fr;margin:12px auto 0}
-#gate .gateLinks button{width:100%;min-height:32px!important}
 #firstFit .fitView canvas{inset:0;max-height:100%;width:100%;height:100%;transform:none}
 #gate #firstFit .firstTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 #gate .firstTabs button{flex-direction:row;font:14px Nunito;min-height:34px;gap:3px}
@@ -36,8 +32,6 @@
  #lobby #heroes #myOutfit{display:none}
 }
 @media(max-height:510px) and (orientation:landscape){
- #gate .welcome{grid-template-columns:minmax(0,1fr) min(55%,385px)}
- #gate .intro{min-width:0}
  #gate #firstFit{min-height:283px}
  #gate #firstFit .sheet{padding:7px 9px 12px}
  #gate #firstFit .firstTabs button{min-height:26px;padding:2px;font-size:12px}
@@ -409,9 +403,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  #lobby #menu button.glass{font-size:clamp(11px,3.2dvh,14px)}
  #lobby #party .actions button{font-size:11px}
 }
-#gate .gateLinks details{grid-column:1/-1;color:var(--deep,#174678);font:13px Nunito;text-align:center}
-#gate .gateLinks summary{cursor:pointer;line-height:30px}
-#gate .gateLinks details>div{display:grid;grid-template-columns:1fr 1fr;align-items:center}
 
 /* Lobby navigation and small screens */
 #party .soloRoom span{display:flex;align-items:center;gap:5px;font-size:clamp(12px,1.3vw,19px)}
@@ -516,7 +507,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  .bloomMaps canvas{width:38%;height:clamp(40px,14dvh,60px)}
 }
 #battle.bloom{background:radial-gradient(ellipse at center,#ffffff35,transparent 80%),repeating-radial-gradient(ellipse at -15% 110%,#ffffff0b 0 8px,transparent 9px 34px),var(--sea)}
-#battle.bloom>:not(#bloomBoard,#hud,#bloomDrop,#touchMove){display:none!important}
+#battle.bloom>:not(#bloomBoard,#hud,#bloomDrop,#bloomZoom,#touchMove){display:none!important}
 #bloomBoard{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #battle.bloom #hud{z-index:2;align-items:center}
 #battle.bloom #health{font:14px Nunito;color:#ffefc6}

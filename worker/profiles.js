@@ -13,6 +13,12 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
  const body=await req.text();if(body.length>950000)return error('Sổ món quá lớn. Hãy xóa bớt công thức.',413);
  let p;try{p=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
+ if(p?.op==='receipt'){
+  const uid=await sessionId(req,db);
+  if(!uid)return error('Phiên đã hết hạn.',401);
+  const row=await db.prepare("SELECT rev,json_extract(data,'$.battleReceipt') AS receipt FROM player_saves WHERE id=?").bind(uid).first();
+  return answer({rev:row?.rev,receipt:row?.receipt?JSON.parse(row.receipt):null})
+ }
  if(!['new','load','save','secure','backup','recover'].includes(p?.op))return error('Yêu cầu không hợp lệ.');
  if(fresh&&(p.legacy||p.card||p.op==='secure'||(p.op!=='save'&&typeof p.account!=='string')))return error('Máy chủ mới chỉ dùng tên tài khoản và mật khẩu 6 số.');
  const key=await siteKey(db);
@@ -22,7 +28,8 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   if(!id)return error('Phiên đã hết hạn. Nhập lại mã chơi để lưu tiếp.',401)
   if(fresh&&(!Number.isSafeInteger(p.rev)||p.rev<1))return error('Phiên bản lưu chưa đúng. Hãy tải lại game.');
  }else{
-  if(!await allowAttempt(db,key,ip))return error('Bạn đã thử nhiều lần. Đợi tối đa 5 phút rồi thử lại nhé.',429);
+  const bucket=await allowAttempt(db,key,ip);
+  if(!bucket)return error('Bạn đã thử nhiều lần. Đợi tối đa 5 phút rồi thử lại nhé.',429);
   const account=typeof p.account==='string'?p.account.normalize('NFC').trim().toLowerCase():null;
   const pin=req.headers.get('x-player-key')||'';
   if(account!==null){
@@ -65,6 +72,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     if(!row.verifier)return error('Mã cũ chưa có mật khẩu. Hãy tạo mật khẩu để bảo vệ nhân vật.',428);
     if(!valid||!await passwordMatches(p.password,row.verifier))return error('Tài khoản hoặc mật khẩu chưa đúng.',401)
    }
+   if(p.op==='load'&&!db.storage)await db.prepare('UPDATE game_attempts SET hits=hits-1 WHERE bucket=? AND hits>0').bind(bucket).run();
    return answer({session:await issueSession(key,id),rev:row.rev,data:JSON.parse(row.data),updated:Number(row.updated)})
   }
  }
@@ -80,6 +88,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  }
  if(!u||![0,1].includes(u.hero)||!Array.isArray(u.look)||!Array.isArray(u.gun)||!Number.isFinite(u.coins)||!Number.isFinite(u.xp))return error('Hồ sơ chưa đầy đủ.');
  // A single active look belongs to the character originally chosen for this PIN.
+ delete u.battleReceipt;
  if(u.looks)u.looks={[u.hero]:u.look};
  const data=JSON.stringify(u),now=Date.now();
  if(fresh){
@@ -112,5 +121,5 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  const current=await db.prepare("SELECT rev,json_extract(data,'$.hero') AS hero,data,updated FROM player_saves WHERE id=?").bind(id).first();
  if(fresh&&current&&current.rev===Number(p.rev)+1&&current.data===data)return answer({rev:current.rev,updated:current.updated});
  if(current&&current.hero!==u.hero)return error('Mỗi mã chỉ dùng được một nhân vật. Hãy tải lại trang.',403);
- return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:current?.rev},409)
+ return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:current?.rev,receipt:current&&JSON.parse(current.data).battleReceipt},409)
 }

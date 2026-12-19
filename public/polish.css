@@ -16,9 +16,6 @@
  .arenaGrid{gap:7px}
  .arenaGrid span{padding:0}
 }
-#gate .loginOptions,#gate .loginOptions label{display:flex;align-items:center;gap:6px;justify-content:space-between;font:14px Nunito;min-height:38px;margin:0}
-#gate #rememberName{width:19px;height:19px;accent-color:#0c729d}
-#gate #forgot{background:none;color:#095a91;font:14px Nunito;padding:3px;min-height:38px;width:auto;margin:0}
 .recovery{padding:1.2em}
 .recovery :is(input,button){width:100%;min-height:44px;margin:.4em 0}
 .recovery input{padding:.45em;border-radius:10px;border:2px solid #6394af;font:16px Text}
@@ -92,20 +89,7 @@
 }
 
 /* Keep both sign-in paths in the first screen on short phones. */
-#gate.entering,.panSheet .body,#modal .preferences{touch-action:pan-y pinch-zoom}
-@media(orientation:landscape) and (max-height:410px){
- #gate.entering{padding-block:5px 10px}
- #gate.entering .sheet{padding:8px 13px}
- #gate.entering .sheet h1{font-size:19px;margin:0}
- #gate.entering .sheet .pinLabel{font-size:14px;margin:3px 0 1px}
- #gate.entering .sheet input:not([type=checkbox]){height:36px;min-height:0;padding-block:3px}
- #gate.entering .loginOptions,#gate.entering .loginOptions label,#gate.entering #forgot{min-height:32px}
- #gate.entering .sheet :is(.sun,.sea){display:inline-flex;width:48%;min-height:41px;margin:6px 1% 4px 0;font-size:14px}
- #gate.entering .sheet #goBack{display:inline-flex;width:47%;margin:0}
- #gate.entering .sheet .gateLinks{margin:4px 0 0}
- #gate.entering .gateLinks :is(#installGame,#playLocal){min-height:35px}
- #gate.entering .warn:empty{display:none}
-}
+.panSheet .body,#modal .preferences{touch-action:pan-y pinch-zoom}
 #lobby #stage.groupStage #heroName.lineup{display:flex;gap:2px;justify-content:space-evenly;width:39vw;max-width:440px;white-space:nowrap;overflow:hidden;padding:0}
 #heroName.lineup span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;padding:3px 1px;color:white;background:#10386dcc;border-radius:8px;font-size:clamp(11px,1.48vw,15px);text-shadow:none}
 #lobby #map[hidden]+#play{grid-column:1/-1}
@@ -229,8 +213,6 @@
  #kitchen .panOrders canvas{width:29px}
 }
 @media(max-height:410px) and (orientation:landscape){
- #gate.entering .sheet :is(.sun,.sea){gap:3px;width:48%;padding-inline:2px;white-space:nowrap;font-size:14px}
- #gate.entering .sheet :is(.sun,.sea) svg{width:16px}
  #modal.panSheet:has(.boardWindow) .modal-head{padding:5px 12px}
  #modal.panSheet:has(.boardWindow) .body{padding:6px 9px 0}
  #modal.panSheet:has(.boardWindow) .pan3{gap:4px}
@@ -271,46 +253,6 @@
  .offline3 #lobby #hobbies{width:86%;left:7%}
 }
 
-#tableGames{background:#082343;color:white;padding:max(6px,var(--notch,0px)) max(8px,var(--safe-r)) max(7px,var(--home)) max(8px,var(--safe-l));overflow:auto}
-#tableGames header,#tableGames footer,.joinCards,.seats{display:flex;gap:8px;align-items:center;justify-content:center}
-#tableGames header{justify-content:space-between;height:auto}
-#tableGames :is(.felt,.pool) header{position:static}
-#tableGames button{font-size:clamp(13px,2vmin,17px);min-height:38px;padding:5px 14px}
-#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:inset 0 0 0 3px #fcda89,inset 0 0 0 6px #9c643d;border-radius:22px}
-.cardMenu{grid-row:2/6;align-self:center;justify-self:center;display:grid;gap:12px;text-align:center;width:min(100%,390px);max-height:100%;overflow:auto;padding:6px}
-.cardMenu .showDeck{font-size:36px;color:#fbfffd}
-.showDeck em{color:#ff7487;font-style:normal}
-.cardMenu p{font:15px/1.5 Text;text-align:left;padding-top:8px}
-.cardMenu summary{cursor:pointer;color:#fff0ab}
-.joinCards input{border-radius:14px;padding:8px;width:56%;min-width:0;text-align:center;text-transform:uppercase}
-.seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:#08364e;color:#effbff;border:2px solid #518d9b;text-align:center}
-.seats b,.seats small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(11px,2vmin,16px)}
-.seats small{font-size:clamp(10px,1.75vmin,13px)}
-.seats .acting{color:#153451;background:#ffdc68;border-color:#fff2b3;box-shadow:0 0 12px #ffcb4255}
-.trick{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(16px,3vmin,27px);gap:3px;text-align:center}
-.trick small{font-size:clamp(12px,1.8vmin,16px);color:#b4fff7}
-.trick strong,.cardClock{color:#ffe67c}
-.fan{display:flex;justify-content:center;width:100%;--card:min(10dvh,13vw,85px);--step:min(calc((94vw - var(--card) - 20px) / max(1,var(--size) - 1)),calc(var(--card) * 1.06))}
-#tableGames .playingCard{background:linear-gradient(120deg,#fff 62%,#dfeaf8);color:#162946;width:var(--card);height:calc(var(--card)*1.45);border:1px solid #a9bace;box-shadow:-1px 3px 6px #001a3a55;display:flex;flex-direction:column;justify-content:start;align-items:start;padding:4px 2px;border-radius:7px;min-height:0;flex:none;font-size:min(calc(var(--card)*.37),4.2vw);line-height:1;position:relative;opacity:1;filter:none;text-shadow:none}
-#tableGames .redCard{color:#df2248}
-.playingCard i{position:absolute;bottom:6%;right:10%;font-style:normal;font-size:1.35em}
-.playingCard+.playingCard{margin-left:calc(var(--step) - var(--card))}
-#tableGames .playingCard[aria-pressed=true]{transform:translateY(-12%);background:#ffe780;border:2px solid #ffb111;color:#164170}
-#tableGames .redCard[aria-pressed=true]{color:#ca0032}
-.yourHand{padding:2dvh 0 1dvh}
-.trick .fan{--card:min(8dvh,11vw,70px)}
-@media (orientation:portrait){
- .yourHand .fan{display:grid;grid-template-columns:repeat(7,var(--card));gap:12px 3px;--card:min(11.5vw,7.5dvh,78px)}
- .yourHand .playingCard+.playingCard{margin:0}
-}
-@media(orientation:landscape) and (max-height:530px){
- .fan{--card:min(16dvh,8vw)}
- .trick .fan{--card:min(11dvh,7vw)}
- #tableGames .felt{gap:4px}
- #tableGames .seats{gap:3px}
- .trick{font-size:14px}
- .yourHand{padding:5px}
-}
 #lobby #menu{grid-template-rows:repeat(2,minmax(0,1fr));top:31%;bottom:26%}
 @media(orientation:portrait){
  #lobby #menu{top:23%;bottom:45%}
@@ -337,14 +279,6 @@
 }
 .photo10 label.printName{display:flex;align-items:center;gap:8px;cursor:pointer;grid-column:1/-1}
 .photo10 #printName{width:21px;height:21px;margin:0;accent-color:#1684c3}
-#tableGames .pool{display:grid;height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px;align-items:center;text-align:center}
-#tableGames .pool select{border-radius:10px;font:15px Nunito;padding:6px;color:#203461}
-#tableGames .pool canvas{justify-self:center;width:min(100%,calc((100dvh - 140px)*1.88));height:auto;touch-action:none;border-radius:13px;cursor:crosshair}
-#tableGames .poolScore{color:#ffe486}
-#tableGames .pool footer{font-size:13px}
-@media(orientation:portrait){
- #tableGames .pool canvas{width:min(100%,calc((100dvh - 155px)*.53))}
-}
 #kitchen .panTop [data-pan=poses]{font-size:21px;line-height:1}
 #kitchen .panTop [data-pan=help]{background:#ffec90;color:#50391e;font-size:18px}
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
@@ -389,27 +323,6 @@
  #modal .gameShelf button{flex-direction:row}
  .gameShelf section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
  .gameShelf section:last-child small{display:none}
-}
-.poolLobby .cardMenu{max-width:360px}
-.poolLobby select{border:1px solid #ffffff8a;border-radius:12px;padding:7px 10px;font:15px Nunito;color:#123252;background:#f0fbff}
-.poolLobby small{color:#d7fff5;line-height:1.45}
-.poolLobby input{font:16px Nunito}
-#tableGames .poolLobby button.poolCode{font-size:clamp(21px,5vmin,32px);letter-spacing:.16em;min-height:54px}
-.poolLogo{display:flex;justify-content:center;align-items:end;height:83px}
-.poolLogo i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 31% 19%,#fffd,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#ffde55,#eda216 67%,#a25104);color:#182d46;font:21px Nunito;box-shadow:0 7px 7px #001f25aa}
-.poolLogo i:nth-child(2){z-index:1;transform:translateY(-9px) scale(1.22);background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#586184,#141e36 65%,#080f1e)}
-.poolLogo i:last-child{background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),linear-gradient(white 18%,#ffbd17 18% 80%,#efe4c5 80%);transform:rotate(20deg)}
-.poolConfirm{position:fixed;inset:0;z-index:10;background:#021429b8;display:grid;place-items:center}
-.poolConfirm>div{padding:24px;text-align:center;color:#154165;background:#effcff;border:3px solid #164b71;border-radius:20px}
-.poolConfirm p{margin:10px 0 16px}
-.poolConfirm button{margin:0 5px}
-#tableGames .pool [data-pool=copy]{letter-spacing:.06em}
-@media (orientation:landscape) and (max-height:520px){
- .poolLobby .poolLogo{display:none}
- #tableGames .poolLobby .cardMenu{gap:6px;width:min(470px,95%);max-width:none}
- #tableGames .poolLobby h2{font-size:16px}
- #tableGames .poolLobby small{font-size:12px}
- #tableGames .poolLobby button{min-height:34px}
 }
 
 /* Portrait studio. The viewfinder and the exported picture share a 4:5 frame. */

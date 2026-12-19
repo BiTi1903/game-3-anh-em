@@ -42,7 +42,7 @@ export async function allowAttempt(db,key,ip){
  if(Math.random()<.04)await db.prepare('DELETE FROM game_attempts WHERE expires<?').bind(now).run();
  const row=await db.prepare('INSERT INTO game_attempts(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=game_attempts.hits+1 RETURNING hits')
   .bind(bucket,end).first();
- return row.hits<=15
+ return row.hits<=15?bucket:null
 }
 
 // Store only a salted password verifier in its own column, never in saved game data.

@@ -37,7 +37,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  }
  function syncChannel(){
   const r=!offline&&currentRoom();
-  const kind=r&&['kitchen','caro'].includes(r.kind)?r.kind:'arena';
+  const kind=r&&['kitchen','caro','pool','tienlen'].includes(r.kind)?r.kind:'arena';
   const key=r?.code?kind+':'+r.code:'';
   if(key===(channel?.key||''))return false;
   voice?.sync();
@@ -324,14 +324,15 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  function schedule(){
   clearTimeout(timer);
   if(stopped||offline)return;
+  const table=['pool','tienlen'].includes(channel?.kind);
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();
     if(channel)sendRoom();
-    if(!channel||listOpen||Date.now()-lastPlaza>(currentRoom()?.locked?10000:4200)){lastPlaza=Date.now();await send()}
+    if(!channel||listOpen||Date.now()-lastPlaza>(table||currentRoom()?.locked?10000:4200)){lastPlaza=Date.now();await send()}
    }
    schedule()
-  },channel?2400:gameChat?.active()||chatOpen||listOpen?2400:8500)
+  },table&&!gameChat.open()&&!listOpen?5200:channel?2400:gameChat?.active()||chatOpen||listOpen?2400:8500)
  }
 
  mountChat();
@@ -352,7 +353,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  return {
   pickFriends:()=>invites?.pick(),
   showFriends:()=>invites?.refresh(),
-  refresh(){renderOnline();renderChat();schedule();if(!offline)send()},
+  refresh(){syncChannel();renderOnline();renderChat();schedule();if(!offline)send()},
   stop(){stopped=true;clearTimeout(timer)},
   trigger(emote){send({emote})}
  }

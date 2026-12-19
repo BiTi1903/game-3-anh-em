@@ -282,3 +282,70 @@ test('Updated records require earned XP and cannot remove same-day claims',()=>{
  assert.ok(validEconomy({...veteran,xp:25,coins:200,mazeStages:12,mazeBestTime:97},veteran));
  assert.equal(validEconomy({...veteran,xp:50,mazeStages:13,mazeBestTime:98},veteran),false)
 });
+
+for(const mode of ['arena','bloom'])test('Durable '+mode+' payouts survive a reset before the guest reconnects',async()=>{
+ const {sql,send,db,headers}=await sandbox();
+ const {code,token}=await send({op:'create',payout:true});
+ const guest=await send({op:'join',code,payout:true},1);
+ const host={code,token,me:0,payout:true};
+ const {round}=await send({...host,op:'start',boom:mode==='bloom'?1:0});
+ const frame=mode==='arena'?{time:0,p:[{id:0,k:0,d:0},{id:1,k:0,d:0}]}:{boom:1,time:13,winner:1,p:[{id:0,hp:0},{id:1,hp:2}]};
+ const finish={...host,op:'finish',round,frame};
+ const profile=()=>JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get('2'.repeat(64)).data);
+ sql.exec("CREATE TRIGGER lost_points BEFORE INSERT ON match_points BEGIN SELECT RAISE(ABORT,'write failed');END");
+ await assert.rejects(send(finish),/write failed/);
+ assert.equal(profile().rounds,0);
+ sql.exec('DROP TRIGGER lost_points');
+ for(let i=0;i<2;i++)assert.equal((await send(finish)).status,200);
+ await send({...host,op:'reset'});
+ const sync=await send({op:'sync',code,me:1,token:guest.token,payout:true},1);
+ assert.equal(sync.phase,'lobby');
+ assert.equal(sync.frame,null);
+ const {coins,xp,rounds,battleReceipt}=profile();
+ assert.deepEqual([coins,xp,rounds,battleReceipt.base,battleReceipt.rev],[140,mode==='arena'?60:35,1,1,2]);
+ assert.equal(sql.prepare('SELECT count(*) total FROM match_points').get().total,2);
+ const api=body=>profileRequest(db,headers[1],body);
+ const result=await api({op:'receipt'});
+ assert.deepEqual((await result.json()).receipt,battleReceipt);
+ const stale=await api({op:'save',rev:1,data:player({hero:1})});
+ assert.equal(stale.status,409);
+ assert.deepEqual((await stale.json()).receipt,battleReceipt);
+ assert.equal(profile().coins,140)
+});
+
+function profileRequest(db,headers,body){
+ return profile(new Request('https://game.test/api/profile',{method:'POST',headers,body:JSON.stringify(body)}),db,'local',true)
+}
+
+test('Idle HTTP guests read the current snapshot without repeated D1 updates',async()=>{
+ const {sql,send}=await sandbox();
+ const {code,token}=await send({op:'create'});
+ const guest=await send({op:'join',code},1);
+ const {round}=await send({op:'start',code,me:0,token});
+ const poll={op:'sync',inputsOnly:true,code,round,me:1,token:guest.token,ctrl:[0,0,1,0,0,0]};
+ await send(poll,1);
+ const writes=()=>sql.prepare('SELECT total_changes() n').get().n;
+ const before=writes();
+ for(let i=0;i<10;i++)assert.equal((await send(poll,1)).phase,'playing');
+ assert.equal(writes(),before);
+ await send({...poll,ctrl:[1,0,1,0,0,0]},1);
+ assert.equal(writes(),before+1)
+})
+
+test('An expired guest cannot erase the starting roster or the final awards',async()=>{
+ const {sql,send}=await sandbox();
+ const {code,token}=await send({op:'create',payout:true});
+ const host={code,token,me:0,payout:true};
+ const guest=await send({op:'join',code,payout:true},1);
+ const start=await send({...host,op:'start'});
+ assert.doesNotMatch(JSON.stringify(start),/roster|"uid"|2222222222222222/);
+ await send({...host,op:'sync',inputsOnly:true,frame:{time:12000}});
+ await send({op:'leave',code,token:guest.token,me:1},1);
+ const finish={...host,op:'finish',round:start.round,frame:{time:0,p:[{id:0,k:1,d:0},{id:1,k:0,d:1}]}};
+ for(let i=0;i<2;i++)assert.equal((await send(finish)).status,200);
+ assert.deepEqual(sql.prepare("SELECT json_extract(data,'$.coins') c FROM player_saves ORDER BY id").all().map(r=>r.c),[270,140]);
+ await send({...host,op:'reset'});
+ const solo=await send({...host,op:'start'});
+ await send({...finish,round:solo.round});
+ assert.equal(sql.prepare('SELECT count(*) total FROM match_points').get().total,2)
+});

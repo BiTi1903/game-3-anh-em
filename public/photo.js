@@ -130,7 +130,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+
   '<label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
   '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
-  '<small aria-live="polite">Kéo để xoay 3D · PNG 1800 × 2250</small></div>'+
+  '<small aria-live="polite"></small></div>'+
   '<div class="photoPrint" hidden><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
  const root=document.querySelector('.photo10'),$=q=>root.querySelector(q),modal=root.closest('dialog');
  const canvas=$('.camera3'),frame=$('canvas'),studio3=portrait(canvas,hero,l);

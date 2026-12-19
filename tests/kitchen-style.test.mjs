@@ -96,10 +96,10 @@ test('Aisles, seats and supplies follow the edited layout. Placed dishes cannot 
 });
 test('Third person keeps the actor in frame even at a wall and never changes heading',async()=>{
  const {kitchenCamera}=await import('../public/kitchen-camera.js');
- for(const x of [-5.36,0,5.36])for(const z of [-4.74,0,4.74])for(const yaw of [0,1,Math.PI,Math.PI*1.5]){
-  const at={x,z,yaw},q=kitchenCamera(at,yaw,.43,true);
+ for(const x of [-5.36,0,5.36])for(const z of [-4.74,0,4.74])for(const yaw of [0,1,Math.PI,Math.PI*1.5])for(const distance of [2.18,2.58,3.3]){
+  const at={x,z,yaw},q=kitchenCamera(at,yaw,.43,true,distance);
   assert.ok(Math.abs(q.x)<5.5&&Math.abs(q.z)<4.9&&q.y<4);
-  assert.deepEqual(q,kitchenCamera(at,yaw,.43,true));
+  assert.deepEqual(q,kitchenCamera(at,yaw,.43,true,distance));
   const camera=new T.PerspectiveCamera(63,1,.055,26);
   camera.rotation.set(-q.angle,yaw,0,'YXZ');camera.position.set(q.x,q.y,q.z);camera.updateMatrixWorld();
   for(const y of [0,1.7]){

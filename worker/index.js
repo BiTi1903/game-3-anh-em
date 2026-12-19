@@ -1,4 +1,5 @@
 /* global asset */
+import {settleBattle} from './battle-payout.js';
 import {roomChat,plazaRoom} from './social.js';
 import {answer,error,limit,slots} from './responses.js';
 import {handleProfile} from './profiles.js';
@@ -45,8 +46,8 @@ const controls=data=>[clamp(data.ctrl?.[0]),clamp(data.ctrl?.[1]),clamp(data.ctr
  // One release per sequence, duration in ms, yaw divided by pi, pitch in radians.
  ...(data.ctrl?.length>=12?[limit(data.ctrl[8],99999),limit(data.ctrl[9],2000),clamp(data.ctrl[10]),clamp(data.ctrl[11])]:[])];
 const player=(data,t,token)=>JSON.stringify({
- token,t,uid:data.uid,
- activity:['caro','kitchen'].includes(data.activity?.kind)&&typeof data.activity.code==='string'&&/^[A-Z0-9]{6}$/.test(data.activity.code)?{kind:data.activity.kind,code:data.activity.code}:undefined,
+ token,t,uid:data.uid,payout:data.payout===true||undefined,
+ activity:['caro','kitchen','pool','tienlen'].includes(data.activity?.kind)&&typeof data.activity.code==='string'&&/^[A-Z0-9]{6}$/.test(data.activity.code)?{kind:data.activity.kind,code:data.activity.code}:undefined,
  photo:photoState(data.photo),cafe:kitchen(data.cafe),maze:runner(data.maze),name:String(data.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh',
  hero:limit(data.hero,1),look:lookFor(limit(data.hero,1),data.look),gun:clean(data.gun,3,4),
  ctrl:controls(data)
@@ -82,7 +83,8 @@ function roomState(row,me,token,inputsOnly){
  const inputSync=row.phase==='playing';
  const players=[],track=row.phase==='lobby'&&row.frame?JSON.parse(row.frame):null;
  const self=row.phase==='lobby'&&JSON.parse(row['p'+me]),inCafe=self?.cafe;
- slots.forEach(i=>{if(row['p'+i]){const {token:key,t,uid,...info}=JSON.parse(row['p'+i]);if(row.phase!=='lobby')delete info.cafe;
+ slots.forEach(i=>{if(row['p'+i]){const {token:key,t,uid,...info}=JSON.parse(row['p'+i]);delete info.roster;delete info.payout;
+  if(row.phase!=='lobby')delete info.cafe;
   else if(info.cafe&&(!inCafe||i===me))info.cafe=info.cafe.free?{active:true,free:true}:{active:true};
   if(i!==0||row.phase!=='lobby'||Date.now()-t>18000)delete info.activity;
   if(row.phase!=='lobby')delete info.maze;
@@ -93,7 +95,7 @@ function roomState(row,me,token,inputsOnly){
   players.push(inputsOnly&&inputSync?{id:i,ctrl:info.ctrl}:{id:i,...info})}});
  const shot=track?.photo&&self?.photo&&self.photo.seen!==track.id&&Date.now()<track.at+60000&&
   track.group.some(a=>a.id===me&&a.stamp===self.photo.stamp)?{...track,now:Date.now()}:undefined;
- return {code:row.code,me,token,shot,frameDelta:true,roomChat:true,...(inputSync?{inputSync,inputsOnly}:{}),arena:row.arena,round:row.round,phase:row.phase,players,race:track?.duel?{seats:track.seats||2,map:track.map,start:track.start,winner:track.winner,ms:track.ms,now:Date.now()}:null,frame:!track&&me&&row.frame?expandFrame(row):null};
+ return {code:row.code,me,token,shot,settlement:!!JSON.parse(row['p'+me]||'null')?.payout,frameDelta:true,roomChat:true,...(inputSync?{inputSync,inputsOnly}:{}),arena:row.arena,round:row.round,phase:row.phase,players,race:track?.duel?{seats:track.seats||2,map:track.map,start:track.start,winner:track.winner,ms:track.ms,now:Date.now()}:null,frame:!track&&me&&row.frame?expandFrame(row):null};
 }
 export async function room(req,db){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
@@ -113,6 +115,7 @@ export async function room(req,db){
  else delete d.uid;
  const t=Date.now(),cut=t-50000,code=String(d.code||'').toUpperCase();
  const sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ d.payout=d.payout===true&&!!db.batch&&!db.storage;
  const token=d.uid?crypto.randomUUID():null;
  const profile=token?player(d,t,token):null;
  if(d.op==='create'){
@@ -191,14 +194,45 @@ export async function room(req,db){
     return packet(original,me,key)
   }
  }
- const fields=inputsOnly?["p"+me+"=json_set(p"+me+",'$.t',?,'$.ctrl',json(?))"]:
-  ["p"+me+"=json_set(?,'$.hero',json_extract(p"+me+",'$.hero'),'$.uid',json_extract(p"+me+",'$.uid'))"];
- const args=inputsOnly?[t,JSON.stringify(controls(d))]:[player(d,t,key)];
+ // Unchanged, neutral guest input only needs a read until the next heartbeat.
+ if(inputsOnly&&me){
+  const ctrl=controls(d);
+  if(!ctrl[0]&&!ctrl[1]&&!ctrl[4]&&!ctrl[5]){
+   const original=await sql('SELECT * FROM rooms'+where,code,cut,key);
+   if(original?.phase==='playing'){
+    const seat=JSON.parse(original['p'+me]);
+    if(t-seat.t<5000&&JSON.stringify(seat.ctrl)===JSON.stringify(ctrl))return packet(original,me,key,true)
+   }
+  }
+ }
+ const seat='p'+me;
+ const args=[],fields=[];
+ if(inputsOnly){
+  fields.push(seat+"=json_set("+seat+",'$.t',?,'$.ctrl',json(?))");
+  args.push(t,JSON.stringify(controls(d)))
+ }else{
+  const next=player(d,t,key);
+  const updatedSeat="json_set(?,'$.hero',json_extract("+seat+",'$.hero'),'$.uid',json_extract("+seat+",'$.uid'))";
+  args.push(next);
+  if(!me&&d.op==='start'){
+   // Guests may leave before the final frame or a retry arrives. Pin only the
+   // authenticated starting seats in private state and clear them on reset.
+   const seats=slots.map(i=>{
+    args.push(cut);
+    return "json_object('id',"+i+",'uid',CASE WHEN json_extract(p"+i+",'$.t')>=? THEN json_extract(p"+i+",'$.uid') END,'payout',json_extract(p"+i+",'$.payout'))"
+   });
+   fields.push("p0=json_set("+updatedSeat+",'$.roster',json_array("+seats.join(',')+"))")
+  }else if(!me&&d.op!=='reset'){
+   fields.push("p0=CASE WHEN phase='lobby' THEN "+updatedSeat+" ELSE json_set("+updatedSeat+",'$.roster',json_extract(p0,'$.roster')) END");
+   args.push(next)
+  }else fields.push(seat+'='+updatedSeat)
+ }
  let guard='';const guardArgs=[];
  if(!me){
   fields.push('touched=?','arena=?');args.push(t,limit(d.arena,7));
   for(let i=1;i<slots.length;i++){fields.push("p"+i+"=CASE WHEN json_extract(p"+i+",'$.t')<? THEN NULL ELSE p"+i+" END");args.push(cut)}
-  if(d.op==='start'){guard=" AND phase='lobby' AND coalesce(json_extract(frame,'$.duel'),0)=0";fields.push("phase='playing'","round=round+1","frame=?");
+  if(d.op==='start'){
+   guard=" AND phase='lobby' AND coalesce(json_extract(frame,'$.duel'),0)=0";fields.push("phase='playing'","round=round+1","frame=?");
    const boom=limit(d.boom,bloomMapCount);args.push(boom?JSON.stringify({boom,seed:limit(d.seed,2147483647)}):null)
   }
   else if(d.op==='reset'){guard=" AND phase!='lobby'";fields.push("phase='lobby'","frame=NULL")}
@@ -242,21 +276,30 @@ export async function room(req,db){
  const track=row.phase==='lobby'&&row.frame?JSON.parse(row.frame):null;
  const raceDone=track?.duel&&track.winner!==null;
  if(raceDone&&track.pending||row.phase==='finished'&&d.op==='finish'){
-  const members=raceDone?track.pending:slots.map(id=>({id,uid:JSON.parse(row['p'+id])?.uid})).filter(q=>q.uid);
+  const roster=JSON.parse(row.p0)?.roster;
+  const members=raceDone?track.pending:(roster||slots.map(id=>{
+   const seat=JSON.parse(row['p'+id]);
+   return {id,uid:seat?.uid,payout:seat?.payout}
+  })).filter(q=>q.uid);
   if(members.length>=2&&new Set(members.map(q=>q.uid)).size===members.length){
    if(raceDone)await recordPoints(db,'maze-'+await hashText(row.host)+'-'+track.start,'maze',members,track.winner);
    else{
     const frame=JSON.parse(row.frame),players=frame?.p;
+    const pay=async(kind,winner)=>{
+     const mid=kind+'-'+await hashText(row.host)+'-'+row.round;
+     if(db.batch&&members.some(m=>m.payout))await settleBattle(db,mid,kind,members,winner,frame);
+     else await recordPoints(db,mid,kind,members,winner)
+    };
     if(frame?.boom&&frame.boom<=bloomMapCount&&Number.isInteger(frame.winner)&&Array.isArray(players)&&players.length===members.length&&
        members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.hp)&&p.hp>=0&&p.hp<=3))){
      const alive=players.filter(p=>p.hp>0).sort((a,b)=>b.hp-a.hp);
      const winner=alive.length&&alive[0].hp!==alive[1]?.hp?alive[0].id:-1;
      if(winner===frame.winner&&(frame.time===0||alive.length<=1))
-      await recordPoints(db,'bloom-'+await hashText(row.host)+'-'+row.round,'bloom',members,winner)
+      await pay('bloom',winner)
     }
     if(!frame?.boom&&frame?.time===0&&Array.isArray(players)&&players.length===members.length&&members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.k)&&p.k>=0&&p.k<=10&&Number.isInteger(p.d)&&p.d>=0))&&players.reduce((v,p)=>v+p.k-p.d,0)===0){
      const [a,b]=players.slice().sort((a,b)=>b.k-a.k||a.d-b.d);
-     await recordPoints(db,'arena-'+await hashText(row.host)+'-'+row.round,'arena',members,a.k===b.k&&a.d===b.d?-1:a.id)
+     await pay('arena',a.k===b.k&&a.d===b.d?-1:a.id)
     }
    }
   }

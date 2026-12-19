@@ -1,11 +1,11 @@
-// Room codes can overlap across the three services. Carry the destination in
+// Room codes can overlap across game types. Carry the destination in
 // the readable invitation text, with a fallback for older, textless invites.
-const titles={arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};
+const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};
 export const inviteText=kind=>'Mời vào '+titles[kind];
 export const inviteKind=msg=>Object.keys(titles).find(k=>inviteText(k)===msg.text)||'arena';
 export function roomLink(base,{kind,code}){
  const url=new URL(base);url.search='';url.hash='';
- url.searchParams.set(kind==='caro'?'dau':kind==='kitchen'?'bep':'phong',code);
+ url.searchParams.set(['pool','tienlen'].includes(kind)?kind:kind==='caro'?'dau':kind==='kitchen'?'bep':'phong',code);
  if(kind==='maze'||kind==='photo')url.searchParams.set(kind==='maze'?'maze':'anh','1');
  return url.href
 }

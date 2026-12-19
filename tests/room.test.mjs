@@ -181,6 +181,11 @@ test('Six-digit PINs keep leading zeros, prevent collisions and reject stale or 
  assert.equal((await request('save','',r.session,1,data)).status,409);
  assert.equal((await (await request('load',pin)).json()).data.xp,905)
 });
+test('Successful sign-ins on a shared network leave the failed attempt budget intact',async()=>{
+ const pin='291293',ip='shared-wifi';
+ assert.equal((await request('new',pin,'',0,{hero:0,gun:[],look:[],coins:0,xp:0},'register-wifi')).status,200);
+ for(let i=0;i<17;i++)assert.equal((await request('load',pin,'',0,{},ip)).status,200);
+});
 test('Profile attempts are throttled independently of signed sessions',async()=>{
  for(let n=0;n<15;n++)assert.equal((await request('load','457987','',0,{},'limited')).status,401);
  assert.equal((await request('load','457987','',0,{},'limited')).status,429)
