@@ -86,7 +86,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,album=false}){
  function companion(){
   const level=levelOf(id),fed=f.fed[id]||0;
   display(id,evolution(user,id));
-  $('.eggHome').innerHTML=id?'':button('tab',art('egg'),3);
+  $('.eggHome').innerHTML=id?'':'<button data-farm="tab" data-index="3" aria-label="Mở vườn ấp">'+art('egg')+'</button>';
   const ready=f.nest?button('hatch',timer(f.nest.ready,'Đón pet'),0,false,'gold'):'';
   $('.petInfo').innerHTML=(!id?
    '<b>'+(f.nest?'Đang ấp '+names[eggs[f.nest.index].pet]:'Trứng Mochi')+'</b><small>'+(f.nest?'Trứng vẫn ấp khi bạn rời game.':'Pet đầu tiên · Miễn phí')+'</small>'+

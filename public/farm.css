@@ -132,8 +132,8 @@
 #modal .skyFarm [data-farm=inspect]{width:100%;height:auto;color:#174b46;min-height:27px;background:none;border:none;box-shadow:none;text-align:center;padding:0;font-size:1.05em;border-radius:0}
 #modal .skyFarm .eggLine [data-farm=inspect]{text-align:left;text-decoration:underline;text-underline-offset:3px}
 .skyFarm .eggHome:not(:empty){position:absolute;inset:0}
-#modal .skyFarm .eggHome button{border:0;background:none;box-shadow:none;height:100%;width:100%;min-height:0;padding:0;display:grid;place-items:center}
-#modal .skyFarm .eggHome .illustration{width:auto;height:68%;max-height:200px;filter:drop-shadow(0 6px 3px #34261742)}
+#modal .skyFarm .eggHome button{border:0;background:none;box-shadow:none;height:100%;width:100%;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
+#modal .skyFarm .eggHome .illustration{width:auto;max-width:90%;height:68%;max-height:200px;object-fit:contain;filter:drop-shadow(0 6px 3px #34261742)}
 .skyFarm .farmTools{gap:5px}
 .skyFarm .skills{margin-top:6px}
 #modal .skyFarm .seedPick{display:flex;justify-content:center;align-items:center;gap:3px;background:#e9f3d8;padding:3px}
