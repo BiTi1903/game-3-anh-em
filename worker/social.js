@@ -18,7 +18,7 @@ export async function roomMember(db,uid,code,kind){
  const now=Date.now();
  let member,key,voiceKey;
  if(kind==='caro'){
-  const row=await sql("SELECT a,state FROM duels WHERE code=? AND (a=? OR b=?)",code,uid,uid);
+  const row=await sql("SELECT a,state FROM duels WHERE kind='caro' AND code=? AND (a=? OR b=?)",code,uid,uid);
   if(row){
    const s=JSON.parse(row.state);
    if(!s.left)member=s.players[row.a===uid?0:1];
@@ -99,11 +99,14 @@ export async function plazaRoom(req,db,d){
  const sql=(query,...args)=>db.prepare(query).bind(...args).first();
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);
  const kind=['arena','maze','photo','kitchen','caro'].includes(d.roomKind)?d.roomKind:'arena';
- let activeUsers=[],chat=[],asks=[];
+ let activeUsers=[],chat=[],asks=[],seen={};
  for(let attempt=0;attempt<5;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'");
   if(!row)return error('Chưa mở được sảnh chung.',503);
   const state=JSON.parse(row.frame||'{}');
+  // Retain only public IDs and heartbeat times after the online lease expires.
+  // Fold these into the existing plaza update to avoid another D1 write per poll.
+  seen=Object.fromEntries([[meId,now],...Object.entries(state.seen||{}).filter(([id])=>id!==meId)].slice(0,128));
   const prevUsers=Array.isArray(state.users)?state.users.filter(u=>u&&u.t>=cut):[];
   chat=Array.isArray(state.chat)?state.chat.filter(m=>m&&m.at>=now-chatLifetime).slice(-chatLimit):[];
   let seq=Number.isInteger(state.seq)?state.seq:0;
@@ -136,7 +139,7 @@ export async function plazaRoom(req,db,d){
    chat.push({id:seq,from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:'',at:now});
    if(chat.length>chatLimit)chat.splice(0,chat.length-chatLimit)
   }
-  const nextFrame=JSON.stringify({users:activeUsers,chat,seq,asks});
+  const nextFrame=JSON.stringify({users:activeUsers,chat,seq,asks,seen});
   const ok=await sql("UPDATE rooms SET touched=?,arena=arena+1,frame=? WHERE code='PLAZA0' AND phase='plaza' AND arena=? RETURNING arena",now,nextFrame,row.arena);
   if(ok)break;
   if(attempt===4)return error('Sảnh đang đông, thử lại nhé.',409)
@@ -159,12 +162,12 @@ export async function plazaRoom(req,db,d){
     roomCode:live?.roomCode||'',
     emote:live?.emote||'',
     emoteAt:live?.emoteAt||0,
-    updated:Number(acc.updated)||0
+    lastSeen:live?.t||seen[fid]||0,updated:Number(acc.updated)||0
    })
   }
  }catch{}
  for(const u of activeUsers){
-  if(!friends.some(f=>f.id===u.id))friends.push({id:u.id,name:u.name,hero:u.hero,online:true,roomCode:u.roomCode,emote:u.emote,emoteAt:u.emoteAt,updated:now})
+  if(!friends.some(f=>f.id===u.id))friends.push({id:u.id,name:u.name,hero:u.hero,online:true,lastSeen:u.t,roomCode:u.roomCode,emote:u.emote,emoteAt:u.emoteAt,updated:now})
  }
  friends.sort((a,b)=>(b.online-a.online)||(b.updated-a.updated));
  for(const friend of friends){

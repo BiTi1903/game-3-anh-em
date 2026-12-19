@@ -264,3 +264,36 @@ test('Only the host receives join requests. Invites are private and can be resen
  try{Date.now=()=>now+5000;await plaza(0,invite)}finally{Date.now=clock}
  await call(0,'leave',{code,token:a.token},403,room)
 });
+
+test('Tiến lên PvP keeps hands private, serializes plays and returns a leaving seat to the lobby',async()=>{
+ const game=(who,op,data={},status)=>call(who,op,{kind:'tienlen',...data},status);
+ const {code}=await game(0,'create');
+ await game(1,'join',{code});
+ const lobby=await game(0,'poll',{code});
+ await game(2,'poll',{code},403);
+ await call(0,'poll',{kind:'caro',code},404);
+ await game(1,'start',{code,seq:lobby.seq},409);
+ const a=await game(0,'start',{code,seq:lobby.seq}),b=await game(1,'poll',{code});
+ await game(2,'join',{code},409);
+ assert.equal(new Set([...a.hand,...b.hand]).size,26);
+ for(const view of [a,b]){
+  assert.equal(view.hand.length,13);assert.equal(view.hands,undefined);
+  assert.ok(view.players.every(p=>p.count===13&&!p.hand&&!p.cards))
+ }
+ const move={code,seq:a.seq,cards:[a.first]};
+ await game(1-a.turn,'move',move,409);
+ await game(a.turn,'move',{...move,cards:[]},409);
+ await game(a.turn,'move',{...move,cards:[a.first,a.first]},409);
+ const one=await game(a.turn,'move',move);
+ assert.equal(one.hand.length,12);
+ await game(a.turn,'move',move,409);
+ const two=await game(1-a.turn,'move',{code,seq:one.seq,cards:[]});
+ assert.equal(two.turn,a.turn);assert.equal(two.table,null);
+ db.prepare("UPDATE duels SET state=json_set(state,'$.until',1) WHERE code=?").run(code);
+ const timeout=await game(a.turn,'poll',{code});
+ assert.equal(timeout.hand.length,11);assert.equal(timeout.turn,1-a.turn);
+ assert.equal((await game(0,'leave',{code})).left,true);
+ const rest=await game(1,'poll',{code});
+ assert.equal(rest.me,0);assert.equal(rest.playing,false);assert.deepEqual(rest.hand,[]);
+ await game(1,'leave',{code});await game(1,'poll',{code},404)
+});

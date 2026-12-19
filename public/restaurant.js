@@ -13,7 +13,7 @@ import {initialLook} from './player.js';
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
-export function restaurant({root,user,read,aim,tap,head}){
+export function restaurant({root,user,read,aim,tap,head,blocked}){
  const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffefd6,1.92);sun.position.set(-5,9,4);
@@ -211,6 +211,14 @@ export function restaurant({root,user,read,aim,tap,head}){
   for(const a of [-.16,.16])for(const b of [-.16,.16])if(state.layout[cell(x+a,z+b)]!=='.')return false;
   return true
  }
+ let stuck=0;
+ function recenter(){
+  const options=[40,39,41,49].filter(i=>{
+   const p=center(i);return free(p.x,p.z,read().state)
+  });
+  Object.assign(at,center(options[own%options.length]??40));
+  yaw=0;pitchAngle=.49;stuck=0;keys.clear();resetStick()
+ }
  function loop(ts){
   frame=requestAnimationFrame(loop);
   if(document.hidden||document.querySelector('dialog[open]')){keys.clear();drag=null;if(origin)resetStick();return}
@@ -233,9 +241,12 @@ export function restaurant({root,user,read,aim,tap,head}){
   const f=key('KeyW')-key('KeyS')-stick.y,u=key('KeyD')-key('KeyA')+stick.x;
   const speed=2.55*dt/Math.max(1,Math.hypot(f,u)),sin=Math.sin(yaw),cos=Math.cos(yaw);
   const x=at.x+(cos*u-sin*f)*speed,z=at.z-(sin*u+cos*f)*speed;
-  if(!free(at.x,at.z,state)){at.x=0;at.z=.625}
+  if(!free(at.x,at.z,state))recenter();
+  const px=at.x,pz=at.z;
   if(free(x,at.z,state))at.x=x;
   if(free(at.x,z,state))at.z=z;
+  stuck=Math.hypot(f,u)>.32&&Math.hypot(at.x-px,at.z-pz)<.001?stuck+dt:0;
+  if(stuck>1.4){blocked?.();stuck=-5}
   const current=p=>p&&now>=p.at&&now-p.at<actionDuration?p:null;
   const selfPose=current(r.pose);
   outside=third||!!selfPose;
@@ -351,7 +362,7 @@ export function restaurant({root,user,read,aim,tap,head}){
   renderer.render(scene,cam)
  }
  frame=requestAnimationFrame(loop);
- return {at,pick,third:()=>third,toggle(){
+ return {at,pick,recenter,third:()=>third,toggle(){
    if(!third){heading=yaw+Math.PI;pitchAngle=.43}
    return third=!third
   },

@@ -5,7 +5,7 @@ import {handleProfile} from './profiles.js';
 import {kitchenRoom} from './pantry.js';
 import {duelApi,recordPoints} from './ranked.js';
 import {bloomMapCount} from '../public/arena-config.js';
-import {lookFor} from '../public/closet.js';
+import {lookFor,options} from '../public/closet.js';
 import {hashText,sessionId} from './access.js';
 import {chatLifetime} from '../public/chat.js';
 import {garden,runner} from '../public/garden.js';
@@ -24,7 +24,7 @@ function kitchen(c){
 // A photo session only carries the chosen dish and changes to this seat's pose.
 function photoState(c){
  if(!c||typeof c.stamp!=='string'||!/^[a-f0-9]{16}$/.test(c.stamp))return;
- return {stamp:c.stamp,ready:c.ready===true,pose:limit(c.pose,13),face:limit(c.face,11),mouth:c.mouth===true,
+ return {stamp:c.stamp,ready:c.ready===true,pose:limit(c.pose,options[38-7].list.length-1),face:limit(c.face,options[37-7].list.length-1),mouth:c.mouth===true,
   dish:typeof c.dish==='string'&&c.dish.length<=25000?c.dish:'',
   seen:typeof c.seen==='string'?c.seen.slice(0,36):''}
 }
@@ -41,7 +41,9 @@ function match(level,code,seats){
  const map=Math.max(1,limit(level,3)),{gate}=garden(code,map);
  return {duel:true,map,gate,seats:Math.max(2,limit(seats,5)),start:0,winner:null,ms:0}
 }
-const controls=data=>[clamp(data.ctrl?.[0]),clamp(data.ctrl?.[1]),clamp(data.ctrl?.[2]),clamp(data.ctrl?.[3]),+!!data.ctrl?.[4],+!!data.ctrl?.[5],...(data.ctrl?.length>=7?[limit(data.ctrl[6],99999)]:[]),...(data.ctrl?.length>=8?[clamp(data.ctrl[7])]:[])];
+const controls=data=>[clamp(data.ctrl?.[0]),clamp(data.ctrl?.[1]),clamp(data.ctrl?.[2]),clamp(data.ctrl?.[3]),+!!data.ctrl?.[4],+!!data.ctrl?.[5],...(data.ctrl?.length>=7?[limit(data.ctrl[6],99999)]:[]),...(data.ctrl?.length>=8?[clamp(data.ctrl[7])]:[]),
+ // One release per sequence, duration in ms, yaw divided by pi, pitch in radians.
+ ...(data.ctrl?.length>=12?[limit(data.ctrl[8],99999),limit(data.ctrl[9],2000),clamp(data.ctrl[10]),clamp(data.ctrl[11])]:[])];
 const player=(data,t,token)=>JSON.stringify({
  token,t,uid:data.uid,
  activity:['caro','kitchen'].includes(data.activity?.kind)&&typeof data.activity.code==='string'&&/^[A-Z0-9]{6}$/.test(data.activity.code)?{kind:data.activity.kind,code:data.activity.code}:undefined,

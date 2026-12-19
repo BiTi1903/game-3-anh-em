@@ -11,7 +11,7 @@ globalThis.Image=class{async decode(){}};
 globalThis.Path2D=class{constructor(){return stub}};
 const {relativeMove}=await import('../public/play.js');
 const {resolutionScale,followPose}=await import('../public/render.js');
-const {createArena3D}=await import('../public/arena3d.js');
+
 
 test('Turning the camera rotates movement and strafing without changing analog strength',()=>{
  for(const yaw of [0,.52,Math.PI/2,Math.PI,-1.43]){
@@ -30,29 +30,6 @@ test('World resolution drops under sustained load and recovers only after stable
  assert.equal(sample(.05),.55);
  for(let i=0;i<119;i++)assert.equal(sample(.016),.55);
  assert.ok(sample(.016)>.55)
-});
-
-test('3D crosshair and labels track the line of fire in portrait and landscape',()=>{
- const context={
-  createImageData(w,h){return {data:new Uint8Array(w*h*4)}},
-  putImageData(image){assert.ok(image.data.some(value=>value>0))}
- };
- const canvas={getContext:k=>k==='2d'?context:null};
- const local={id:0,x:98,y:114,hero:0,dir:1,look:[],ammo:13};
- const enemy={id:1,x:437,y:114,hero:1,dir:-1,look:[],ammo:13};
- const game={p:[local,enemy],med:[{x:200,y:120,cd:0}],b:[{from:0,x:320,y:114,dx:460,dy:0}]};
- const scene=createArena3D(canvas,{arena:0,W:1320,H:760,blocks:[[202,155,156,62]],local});
- try{
-  for(const [w,h] of [[80,140],[140,80]]){
-   const options={w,h,angle:0,game,local,dt:.3,now:600,fx:[]};
-   const cross=scene.sync(options),label=scene.marker(enemy);
-   assert.ok(Math.abs(cross.x-w/2)<1e-8);
-   assert.ok(Math.abs(cross.x-label.x)<1e-8);
-   assert.ok(label.y>0&&label.y<cross.y&&cross.y<h);
-   scene.sync({...options,angle:Math.PI});
-   assert.equal(scene.marker(enemy),null)
-  }
- }finally{scene.dispose()}
 });
 
 test('Remote movement takes the short turn across pi and converges at the same rate on slower screens',()=>{

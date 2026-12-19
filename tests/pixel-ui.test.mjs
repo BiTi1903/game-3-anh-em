@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {photoBook} from '../public/dish-reward.js';
+import {photoBook,packProp,unpackProp} from '../public/dish-reward.js';
 import {skyline,fighterIcon,blasterIcon,flashSprite} from '../public/arcade-art.js';
 import {themes} from '../public/arena-config.js';
 
@@ -9,10 +9,15 @@ test('Both photo rooms work before the first kitchen visit and accept old and ne
  const rec={name:'Pizza',d:{kind:'pizza',pieces:[]}};
  const notebook=[{kind:'cup',parts:[{id:'jelly'},{id:'milk'}]},{kind:'cake',parts:[]},{kind:'pizza',size:30,parts:[{id:'ham',x:1,z:2}]}];
  const props=photoBook({notebook,book:[rec]});
- assert.equal(props.length,3);
- assert.deepEqual(props[0].d.extras,['jelly']);
- assert.equal(props[1].d.pieces[0].k,'ham');
- assert.deepEqual(props[2],rec)
+ assert.equal(props.length,4);
+ assert.deepEqual(props[0].d.parts.map(p=>p.id),['jelly','milk']);
+ assert.equal(props[1].d.kind,'cake');
+ assert.equal(props[2].d.parts[0].id,'ham');
+ for(const {d} of props.slice(0,3))assert.deepEqual(unpackProp(packProp({...d,by:2,private:true})),d);
+ const raw=JSON.stringify({kind:'cake',size:800,parts:Array(70).fill({id:'icing',x:300})});
+ const cake=unpackProp(raw);
+ assert.equal(cake.parts.length,48);assert.equal(cake.size,42);assert.equal(cake.parts[0].x,.42);
+ assert.deepEqual(props[3],rec)
 });
 
 test('Pixel assets use whole texels across all biomes, wearable dyes and weapon options',t=>{

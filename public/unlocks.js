@@ -12,7 +12,7 @@ export function unlocked(user){
   for(const item of items(o.slot)){
    const state=access(user,o.slot,item);
    if(!state.owned||state.price||!fits(user.hero,item.key,item.i))continue;
-   const group=o.slot===32?'Pet':o.group===8?'Tạo dáng · '+o.name:'Tủ đồ · '+o.name;
+   const group=o.slot===32?'Pet':o.group===8?'Tạo dáng · '+o.name:'Thời trang · '+o.name;
    set.set(item.key+'-'+item.i,[['hair','face','skin','shirt','extra','size','pet','face','pose','extra'][o.group],group,item.name])
   }
  }

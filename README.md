@@ -22,20 +22,24 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 
 ## Chơi
 
-* Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chế độ chơi** mở thẳng danh sách trò. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
+* Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chơi ngay** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 18 bản đồ, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
 * Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.3.2 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
-* Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Mở **Thêm** để tạo dáng. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
-* **Pet** lớn lên tại các mốc 100, 400 và 1.000 XP của tài khoản. Bấm vào từng mốc để xem thử. **Cửa hàng → Set** có 6 bộ cho mỗi nhân vật. Mua một lần sẽ mặc đủ 6 món và chỉ trừ vàng cho các món còn thiếu. Có thể mua lẻ và phối lại từng món. Tóc và trang sức nằm trong **Phụ kiện**.
+* Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Chạm biểu tượng mặt cười để tạo dáng. Trong **Thêm** có mã mời, trong **Xếp quán** có **+ Kệ trống**. Bấm **?** để xem gợi ý theo món đang cầm hoặc trở về lối đi. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
+* **Pet** lớn lên tại các mốc 100, 400 và 1.000 XP của tài khoản. Bấm vào từng mốc để xem thử. **Cửa hàng → Set** có 10 bộ cho mỗi nhân vật. Mua một lần sẽ mặc đủ 6 món và chỉ trừ vàng cho các món còn thiếu. Có thể mua lẻ và phối lại từng món. Tóc và trang sức nằm trong **Phụ kiện**.
 
 * Đăng ký bằng tên tài khoản và mật khẩu 6 chữ số. Tài khoản máy chủ cũ không được nhập lại. Không chia sẻ mật khẩu hoặc mã cá nhân.
 * Chọn nam hoặc nữ, đổi ngoại hình rồi mở thêm đồ qua nhiệm vụ. Vào **Cửa hàng** để thử và mua đồ hiệu ứng bằng vàng.
 * Khi vào phòng, chat mặc định gửi trong phòng. Chọn Sảnh để nhắn cho mọi người. Tin nhắn hiện lại trên màn hình của cả người gửi.
-* Đấu súng 3D có tám bản đồ. Đạn dừng ở lần chạm tường đầu tiên. Dùng WASD hoặc kéo ở ⅓ màn hình bên trái để đi. Vuốt ngang, dọc bên phải để ngắm ở góc nhìn thứ nhất. Giữ nút đỏ để bắn và kéo ngay trên nút để chỉnh hướng. Đua mê cung có đấm (F), tàng hình 5 giây (Q) và sơn chữ (G).
+* Đấu súng Pixel có tám bản đồ. Đạn dừng ở lần chạm tường đầu tiên. Dùng WASD hoặc kéo ở ⅓ màn hình bên trái để đi. Vuốt ngang, dọc bên phải để ngắm ở góc nhìn thứ nhất. Trên PC, rê chuột để ngắm, Esc thả chuột. Chạm nút đỏ, nhấp trái hoặc nhấn cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Cảnh báo đỏ chỉ hướng bị bắn. Đua mê cung có đấm (F), tàng hình 5 giây (Q) và sơn chữ (G).
 * **Bếp** có **Làm tự do** và **Mở quán**. Tạo phòng hoặc vào lại mã bắt đầu bằng B. Một quán online có tối đa bốn người, tự lưu độc lập với sảnh đấu. Mã bếp ngoại tuyến chỉ dùng được trên máy. Ai biết mã bếp đều có thể vào và thay đổi bố trí.
 * Kéo để nhìn hoặc dùng các phím mũi tên. Chạm vào chỗ muốn đặt, nhấn E để dùng tâm ngắm. Chọn nguyên liệu, chạm để rót hết hoặc giữ Rót để đong. Chạm vết đổ để lau. Đổi vị trí nguyên liệu trên kệ hoặc xếp quán trên lưới 9×8. Đổi góc nhìn bằng **Góc 1 / Góc 3**.
 * Mở đơn hoặc **Sổ món**, chọn **Chuẩn bị** để ghim công thức và chọn đúng loại ly hoặc đế bánh. Cầm món và bấm **Nguyên liệu** để thêm lượng còn thiếu. Có thể đặt món lên bàn để tự rót và trang trí. Bếp có sẵn trà đã ủ, bột đã ủ và cốt bánh đã nướng. Chọn **Dụng cụ** để khuấy, đóng nắp, nướng, cắt hoặc lưu món. Trong quán, xem đơn trên đầu khách, mang món tới gần bàn và chạm vào khách. Khách ăn xong mới để lại đánh giá và vàng nếu đạt yêu cầu.
+* Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh.
+* **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
+* **Bida** dành cho hai người thay phiên trên một thiết bị, chọn bàn 8 hoặc 6 lỗ. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
+* **Cá lớn nuốt cá bé** chơi đơn. Tránh cá lớn hơn và ăn 30 cá nhỏ.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
 ## Phòng thời gian thực

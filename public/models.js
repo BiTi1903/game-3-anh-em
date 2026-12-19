@@ -301,7 +301,14 @@ export function studio({compact=false}={}){
   const eyeGlow=new T.Color(eyes[iris]||espresso).lerp(new T.Color(0xffffff),.46);
   for(const u of [-1,1]){
    const x=u*.155,eyec=eyes[iris]||espresso;
-   if(eyesKind===3||expression===6||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
+   if(expression===14)mesh(top,new T.TorusGeometry(.052,.011,8,18,pi),espresso,x,-.023,.457).rotation.z=pi;
+   else if(expression===17){
+    ball(top,x,-.043,.446,.08,.083,.025,ivory);
+    for(let i=0;i<26;i++){
+     const t=i*.5;
+     orb(top,x+.0054*t*Math.sin(t),-.043+.0054*t*Math.cos(t),.47,.011,espresso)
+    }
+   }else if(eyesKind===3||[6,15,18].includes(expression)||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
    else{
     const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.089;
     if([4,5,12,13,14,15].includes(look[15]))ball(top,x,-.044,.425,.074,sy+.006,.028,ivory,20);
@@ -313,7 +320,7 @@ export function studio({compact=false}={}){
     ball(top,x+.022,-.048-sy*.26,.474,.011,.011,.007,glow(0xfffcee),8);
     if(eyesKind===1||eyesKind===5)orb(top,x+.016,-.042+sy*.15,.476,.01,glow(0xffffff))
    }
-   ball(top,x,.079,.418,.061,.011,.019,espresso).rotation.z=u*([-.17,0,.4,-.41][brow]||0);
+   ball(top,x,.079,.418,.061,.011,.019,espresso).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.17,0,.4,-.41][brow]||0);
    if(blush<3)ball(top,u*.247,-.13,.37,.065,.028,.016,blush===1?0xfb8852:0xff8885);
    if(blush===2)for(let i=0;i<3;i++)orb(top,u*(.206+i*.033),-.128-(i%2)*.024,.403-i*.016,.01,wood);
    if(blush===3||blush===4)badge(top,u*.252,-.132,.414,.091,blush===3?'heart':'goldstar');
@@ -369,7 +376,16 @@ export function studio({compact=false}={}){
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
   if(nose!==3)ball(top,0,-.093,.465,nose===1?.033:.019,nose===1?.022:.015,.013,nose===2?peach:new T.Color(skin).multiplyScalar(.78));
   const lipstick=lip?(makeup[lip]||espresso):([4,5,12,13,14,15].includes(look[15])?0xff998d:espresso);
-  if(mouth>0&&mouth<7){
+  if(expression===12||expression===13){
+   mesh(top,new T.TorusGeometry(.046,.012,8,18,pi),espresso,0,-.206,.463);
+   if(expression===13)for(const u of [-1,1])ball(top,.223*u,-.144,.367,.091,.063,.046,0xff7670)
+  }else if(expression===14||expression===17)ball(top,0,-.174,.444,.036,.038,.016,espresso);
+  else if(expression===16){
+   for(const u of [-1,1]){
+    mesh(top,new T.TorusGeometry(.032,.009,8,16,pi),espresso,.032*u,-.166,.458).rotation.z=pi;
+    for(const j of [-1,1])bar(top,[.208*u,-.133,.433],[.336*u,-.133+j*.025,.415],.007,espresso)
+   }
+  }else if(mouth>0&&mouth<7){
    const c=lip?lipstick:espresso;
    if(mouth===1||mouth===2||mouth===6){
     const n=mouth===2?2:1;
@@ -388,11 +404,11 @@ export function studio({compact=false}={}){
    ball(tongue,0,-.044,.002,.052,.065,.018,0xff5877);
    bar(tongue,[0,-.017,.02],[0,-.06,.022],.004,0xbc3457);
    ball(tongue,.024,-.07,.018,.011,.006,.003,0xffadc0)
-  }else if(expression===3){
+  }else if(expression===3||expression===15){
    for(const u of [-1,1])ball(top,u*.019,-.171,.461,.034,.022,.025,lip?lipstick:0xe74672).rotation.z=u*.43;
    badge(top,.13,-.182,.535,.104,'heart')
   }else if(expression===5)ball(top,0,-.182,.44,.038,.048,.014,espresso);
-  else if(expression===6){ball(top,0,-.164,.446,.086,.069,.018,0x892e40);ball(top,0,-.189,.459,.056,.035,.009,0xff6988)}
+  else if(expression===6||expression===18){ball(top,0,-.164,.446,.086,.069,.018,0x892e40);ball(top,0,-.189,.459,.056,.035,.009,0xff6988)}
   else if(expression===7){
    for(const u of [-1,1])ball(top,.221*u,-.146,.335,.123,.097,.068,skin);
    ball(top,0,-.179,.445,.055,.011,.013,lipstick)
@@ -492,7 +508,7 @@ export function studio({compact=false}={}){
   }
   if(look[32]&&!arenaKit){
    const level=look[51]||0;
-   petModel(a,look[32],level).position.set(.69+.065*level,.45+.049*level,.064)
+   petModel(a,look[32],level).position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
   }
   if(name)label(a,0,2.128,0,1.28,.252,name,'#ffffff','#203d48');
   // Align each limb to its resting pose. Locomotion temporarily replaces the pose.
@@ -511,6 +527,36 @@ export function studio({compact=false}={}){
   if(expression===9)for(const u of [-1,1])badge(top,u*.155,-.02,.495,.14,'heart');
   if(expression===10)star(top,.25,-.1,.47,.058,0xfff08a);
   if(expression===11)for(const u of [-1,1])ball(top,u*.22,-.135,.41,.075,.042,.03,0xff6b95);
+  for(const u of [-1,1]){
+   if(pose===14||pose===19){
+    if(pose===19||u===1){
+     bar(effects,[u*.202,.858,.226],[u*.231,1.051,.356],.068,skin);
+     orb(effects,u*.231,1.051,.356,.104,skin)
+    }
+   }
+   if(pose===16){
+    ball(effects,u*.415,.915,.085,.108,.128,.108,skin);
+    bar(effects,[u*.493,.894,.076],[u*.49,1.096,.114],.07,skin);
+    orb(effects,u*.489,1.09,.114,.099,skin);
+    star(effects,u*.606,1.15,.14,.054,0xffe650)
+   }
+   if(pose===18)for(let j=0;j<3;j++)bar(effects,[u*(.37+.041*j),.1,.08],[u*(.507+.077*j),.112+j*.067,.097],.013,0xffc31a);
+   if(expression===12||expression===18){
+    const x=u*(expression===12?.154:.221);
+    ball(top,x,-.132,.455,.022,expression===12?.064:.036,.012,0x5bd7ff);
+    orb(top,x,-.16,.465,.014,ivory)
+   }
+   if(expression===19){
+    box(top,.155*u,-.031,.489,.076,.076,.017,glow(0x8fffee)).rotation.z=.785;
+    star(top,.155*u,-.031,.508,.051,ivory)
+   }
+  }
+  if(expression===14)for(let j=0;j<3;j++){
+   const x=.255+j*.086,y=.009+j*.081;
+   for(const d of [-1,1])bar(top,[x-.029,y+.03*d,.456],[x+.029,y+.03*d,.456],.009,0x4c87cb);
+   bar(top,[x-.029,y-.03,.456],[x+.029,y+.03,.456],.009,0x4c87cb)
+  }
+  if(expression===15)badge(top,.263,-.092,.536,.141,'heart');
   if(armed){
    const gun=group(limbs[1],-.061,-.196,.117);gun.rotation.z=.2;
    const tint=hero===1?0x00bdef:0xf961a6;
@@ -529,7 +575,10 @@ export function studio({compact=false}={}){
    [.41,.45,-.36,-1.85,0,-.39,-1.79,-.54],[-.92,.52,-.13,-2.23,-.39,-.48,-.34,2.23],
    [.12,-.28,-.53,-.96,-.93,.4,-.23,.64],[.74,0,-1.24,-.14,0,0,-1.24,.14],[0,.21,-.24,-.98,-.91,-.27,-.13,2.07],
    [.08,.12,-.18,-2.55,.08,-.12,-.18,2.55],[.14,.16,-.35,-.52,-.2,-.14,-1.22,.72],
-   [-.35,.22,-.25,-1.55,-.35,-.22,-.25,1.55],[.12,-.15,-.85,.55,-.15,.18,-.15,2.2]
+   [-.35,.22,-.25,-1.55,-.35,-.22,-.25,1.55],[.12,-.15,-.85,.55,-.15,.18,-.15,2.2],
+   [.04,.15,-.68,.6,-.49,-.13,-.99,-.49],[.1,.06,-.38,-1.4,-1.17,-.41,-.15,1.91],
+   [.04,-.19,0,-1.58,.04,.19,0,1.58],[-.31,-.2,-.99,.21,-.42,.12,-.84,-.17],
+   [.12,-.58,.17,-.71,.12,.58,.17,.71],[.11,.1,-1.05,.48,-.27,-.08,-1.05,-.48]
   ];
   function move(stride=null,busy=false,time=performance.now()/1000){
    if(animated&&time!==null)animate(time);
@@ -537,8 +586,9 @@ export function studio({compact=false}={}){
    const angles=still?poses[pose]||[]:[];
    limbs.forEach((m,i)=>m.rotation.set(still?angles[2*i]||0:(i===0||i===3?1:-1)*(stride||0)-(busy&&i%2?.47:0),0,angles[2*i+1]||0));
    if(still&&pose===1)arm.rotation.set(-.42,0,1.98);
-   top.rotation.z=still?([0,.179,-.14,.26,-.155,-.37,.17,-.21,.24,-.19,.12,-.16,.08,-.18][pose]||0):0;
-   top.rotation.x=still&&pose===5?.41:0;
+   top.rotation.z=still?([0,.179,-.14,.26,-.155,-.37,.17,-.21,.24,-.19,.12,-.16,.08,-.18,-.21,-.15,.06,.21,0,.18][pose]||0):0;
+   top.rotation.x=still?({5:.41,14:.16,17:.32,18:-.23,19:.11}[pose]||0):0;
+   if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
   const fabricMotion=adorn(look,a,top,limbs,{group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});

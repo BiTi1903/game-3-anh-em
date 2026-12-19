@@ -17,12 +17,12 @@ const {startGame,stopGame,gameFrame,gunStats,pauseGame,boost,advanceShot,arenaNa
 const people=[0,1,2,3].map(id=>({id,name:'Pilot '+id,look:[0,0,0,0,0,0,0],hero:id,gun:[0,0,0],ctrl:[0,0,0,0,0,0]}));
 const options={me:0,owner:true,user:{assist:true},tone(){},getPlayers:()=>people};
 function advance(ms,step=25){while(ms>0){const d=Math.min(ms,step);now+=d;ms-=d;tick();if(!gameFrame())return}}
-test('Timer, pause and full solo battle with auto aim on all eight maps',()=>{
+test('Timer, pause and full solo battle with manual fire on all eight maps',()=>{
  for(let arena=0;arena<arenaNames.length;arena++){
   let result;startGame({...options,arena,members:people.slice(0,1),end:f=>result=f});
   pauseGame(true);advance(3000);assert.equal(gameFrame().time,93);pauseGame(false);
-  handlers.keydown({code:'Space',preventDefault(){}});
-  advance(5000,250);assert.equal(gameFrame().time,88);
+  advance(3250,250);handlers.keydown({code:'Space',preventDefault(){}});
+  advance(1500,250);handlers.keyup({code:"Space"});advance(250,250);assert.equal(gameFrame().time,88);
   assert.equal(gameFrame().p.length,4);assert.ok(gameFrame().p[0].ammo<16);
   advance(89000,300);assert.equal(result.time,0);
   const kills=result.p.reduce((s,p)=>s+p.k,0),deaths=result.p.reduce((s,p)=>s+p.d,0);
@@ -61,7 +61,7 @@ test('A hit costs exactly 2 HP and respawn restores the two speed charges',()=>{
  for(const p of people)p.ctrl=[0,0,0,0,0,0];
  startGame({...options,arena:0,members:people,end(){}});
  people[3].ctrl=[0,0,0,-1,1,0];
- advance(3050);boost();advance(1150);assert.equal(gameFrame().p[0].health,8);
+ advance(3050);boost();advance(665);assert.equal(gameFrame().p[0].health,8);
  advance(900);assert.ok(gameFrame().p[0].dead>0);people[3].ctrl=[0,0,0,0,0,0];
  advance(2600);assert.equal(gameFrame().p[0].health,10);assert.equal(gameFrame().p[0].boosts,2);stopGame()
 })
@@ -100,4 +100,38 @@ test('Host releases remote fire after an interruption and sends compact motion o
  assert.deepEqual(gameFrame().p[1].look,people[1].look);
  last=now;advance(260);assert.ok(gameFrame().p[1].ammo<fired);
  stopGame()
+});
+
+test('Press, cap, release, tap and pause are distinct actions, with no automatic shot',async()=>{
+ const {chargedShot,chargeLimit,localInput}=await import('../public/play.js');
+ const tap=chargedShot(0),full=chargedShot(2000);
+ assert.equal(chargeLimit,2000);assert.equal(tap.radius,0);assert.equal(tap.damage,2);
+ assert.ok(full.speed>tap.speed&&full.radius>chargedShot(500).radius);
+ assert.deepEqual(full,chargedShot(4500));
+ for(const p of people)p.ctrl=[0,0,0,0,0,0];
+ startGame({...options,arena:0,members:people,end(){}});
+ advance(3150);
+ const down=()=>handlers.keydown({code:'Space',preventDefault(){}}),up=()=>handlers.keyup({code:'Space'});
+ down();advance(2400);assert.equal(gameFrame().p[0].ammo,16);
+ up();assert.deepEqual(localInput().slice(8),[1,2000,0,0]);advance(25);
+ assert.equal(gameFrame().b[0].power,1);
+ advance(760);assert.equal(gameFrame().p[0].ammo,15);
+ down();up();advance(25);
+ assert.equal(gameFrame().b[0].power,0);
+ advance(500);down();pauseGame(true);up();pauseGame(false);advance(500);
+ assert.equal(gameFrame().p[0].ammo,14);stopGame()
+});
+
+test('A repeated remote release explodes once and reports the direction of the hit',async()=>{
+ const {damageDirection}=await import('../public/play.js');
+ for(const p of people)p.ctrl=[0,0,0,0,0,0];
+ startGame({...options,arena:0,members:people,end(){}});
+ advance(5200);
+ people[3].ctrl=[0,0,1,0,0,0,0,0,1,2000,-.5,0];
+ advance(430);const f=gameFrame();
+ assert.equal(f.p[0].health,4);assert.equal(f.bursts.length,1);assert.equal(f.bursts[0].power,1);
+ assert.ok(damageDirection(f.p[0].hitAngle,0)[0]>.99);
+ assert.ok(damageDirection(f.p[0].hitAngle,Math.PI/2)[1]<-.99);
+ advance(1000);assert.equal(gameFrame().p[3].ammo,15);
+ assert.equal(gameFrame().p[0].health,4);stopGame()
 });

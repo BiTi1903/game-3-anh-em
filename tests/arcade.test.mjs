@@ -2,17 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shotY,unit,arenaNames,themes} from '../public/arena-config.js';
 globalThis.Image=class {};
-const {arcadeCamera,arcadeMode}=await import('../public/arcade.js');
+const {arcadeCamera}=await import('../public/arcade.js');
 const {deviceFields}=await import('../public/preferences.js');
 
-test('Lightweight view is the default and can be overridden on one device',()=>{
- assert.equal(arcadeMode({}),true);
- assert.equal(arcadeMode({graphics:'speed'}),true);
- assert.equal(arcadeMode({graphics:'auto'}),true);
- assert.equal(arcadeMode({graphics:'detail'}),true);
- assert.equal(arcadeMode({graphics:'detail',gunView:'arcade'}),true);
- assert.equal(arcadeMode({graphics:'speed',gunView:'3d'}),false);
- assert.ok(deviceFields.includes('gunView'));
+test('Obsolete 3D and aim assist settings are not restored on this device',()=>{
+ assert.ok(!deviceFields.includes('gunView'));
+ assert.ok(!deviceFields.includes('assist'));
  assert.equal(themes.length,arenaNames.length)
 });
 

@@ -32,14 +32,14 @@ export const specials=[
  ['Bánh vườn xanh','cake',20,2,{icing:60,kiwi:50,berry:20,sprinkles:10},['Chọn cốt trà xanh.','Phủ kem và xếp kiwi theo vòng tròn.','Thêm việt quất và cốm màu.']]
 ];
 export const counters={bar:'cup',bakery:'cake',dough:'pizza'};
-export const furniture={tea:'Trà & sữa',sweet:'Siro & quả',cold:'Topping',dairy:'Sốt & phô mai',savory:'Thịt & rau',oven:'Lò nướng',cake:'Bánh kem',bench:'Bàn bếp',bar:'Pha trà',bakery:'Làm bánh',dough:'Pizza',serve:'Giao món',table:'Bàn ăn',plant:'Cây',seat:'Ghế'};
+export const furniture={tea:'Trà & sữa',sweet:'Siro & quả',cold:'Topping',dairy:'Sốt & phô mai',savory:'Thịt & rau',oven:'Lò nướng',cake:'Bánh kem',bench:'Kệ đặt món',bar:'Pha trà',bakery:'Làm bánh',dough:'Pizza',serve:'Giao món',table:'Bàn ăn',plant:'Cây',seat:'Ghế'};
 export const pitch=1.25;
 export const center=i=>({x:(i%9-4)*pitch,z:(Math.floor(i/9)-3.5)*pitch});
 export function defaultLayout(){
  return ['tea sweet cold bench cake bench dairy savory oven'.split(' '),
  '. . . . . . . . .'.split(' '),
  '. table . . . . . table .'.split(' '),
- '. . . bakery bar dough . . .'.split(' '),
+ '. bench bench bakery bar dough bench bench .'.split(' '),
  '. . . . . . . . .'.split(' '),
  '. table . . . . . table .'.split(' '),
  '. . . . . . . . .'.split(' '),

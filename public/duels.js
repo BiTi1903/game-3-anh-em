@@ -1,11 +1,11 @@
 import {portrait3d} from './doll.js';
 import {roomHeaders,offline} from './profile.js';
 import {side,winningLine} from './caro.js';
-const title={caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng 3D',bloom:'Bom Hoa',diff:'Khác biệt',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tất cả'};
+const title={caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',diff:'Khác biệt',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tất cả'};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
 const fmtSec=s=>{const n=Math.max(0,Number(s)||0);if(!n)return '--';if(n>=60){const m=Math.floor(n/60),r=(n-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}return n.toFixed(1)+'s'};
-async function request(data){
+export async function request(data){
  const r=await fetch('/api/duel',{method:'POST',headers:{...roomHeaders('duel'),'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)});
  const ans=await r.json();
  if(!r.ok)throw Object.assign(new Error(ans.error),{status:r.status});

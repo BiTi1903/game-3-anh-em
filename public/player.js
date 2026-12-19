@@ -17,7 +17,8 @@ export function initialLook(hero){
 }
 export function player(data={}){
  const u={name:'Tân Binh',hero:0,xp:0,coins:0,gems:30,gun:Array.from({length:4},()=>[0,0,0]),
-  owned:Array(7).fill(0),sound:true,assist:true,rounds:0,kills:0,wins:0,...data};
+  owned:Array(7).fill(0),sound:true,rounds:0,kills:0,wins:0,...data};
+ delete u.assist;delete u.gunView;
  const old=u.hero;
  u.hero=old===1||old===3?1:0;
  if(old===2||old===3){

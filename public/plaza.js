@@ -4,6 +4,12 @@ import {roomInvites,visibleChat} from './room-invites.js';
 import {bootGameChat,chatCursor,switchDraft} from './game-chat.js';
 import {chatLimit,chatText,EMOTES,reactions} from './chat.js';
 
+export function offlineTime(last,now){
+ if(!last)return 'Offline';
+ const mins=Math.floor(Math.max(now-last,0)/60000);
+ if(!mins)return 'Vừa offline';
+ return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
+}
 export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
@@ -14,6 +20,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  const accept=chatCursor();
  let meId=offline?'local':'',users=[],chat=[],request=0,chatOpen=false,listOpen=false,selected=null,timer=0,stopped=false,inflight=0,gameChat;
 
+ let serverDelta=0;
  let asks=[],directory=[],directoryAt=0,voice;
  const unreadIds=new Set();
  const invites=offline?null:roomInvites({currentRoom,createRoom:inviteRoom,join:joinRoom,copy,send,toast,chime,esc,changed:renderOnline,getState:()=>({me:meId,users}),readInvite(id){unreadIds.delete(id);renderChat()}});
@@ -138,7 +145,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  }
  function renderFriendsDrawer(others){
   const rows=others.length?others.map(u=>{
-   const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?'Trong phòng':'Online'):'Offline';
+   const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
    const action=roomButtons(u);
    return '<div class="fRow'+(u.online?' on':' off')+'" data-plaza-user="'+esc(u.id)+'">'+
     '<span class="dot'+(u.online?'':' off')+'"></span>'+
@@ -282,10 +289,16 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
    meId=data.me||meId;
    asks=data.asks||[];
    users=data.users||[];
+   serverDelta=(data.now||Date.now())-Date.now();
    if(listAccounts){
-    directory=users.map(({id,name,hero})=>({id,name,hero,online:false}));
+    directory=users.map(({id,name,hero,lastSeen})=>({id,name,hero,lastSeen,online:false}));
     directoryAt=Date.now()
    }else{
+    for(const u of users){
+     const entry=directory.find(v=>v.id===u.id);
+     if(entry)entry.lastSeen=u.lastSeen||entry.lastSeen;
+     else directory.push({id:u.id,name:u.name,hero:u.hero,lastSeen:u.lastSeen,online:false})
+    }
     const ids=new Set(users.map(u=>u.id));
     users.push(...directory.filter(u=>!ids.has(u.id)))
    }

@@ -1,7 +1,6 @@
-import {photoBook} from './dish-reward.js';
+import {photoBook,packProp,dishName} from './dish-reward.js';
 import {cleanLook} from './closet.js';
 import {offer,options} from './closet.js';
-import {pack} from './cafe-net.js';
 import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
@@ -37,11 +36,11 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  const init=info(),entries=[['Tay trống','']];
  const addDish=(name,d)=>{
   if(!d)return 0;
-  const raw=pack(d);
+  const raw=packProp(d);
   const i=entries.findIndex(a=>a[1]===raw);if(i!==-1)return i;
   entries.push([name,raw]);return entries.length-1
  };
- const recent=addDish('Vừa làm · '+(dish?.kind==='pizza'?'Pizza':'Trà sữa'),dish);
+ const recent=addDish('Vừa làm · '+dishName(dish?.kind),dish);
  for(const rec of photoBook(user))addDish(rec.name,rec.d);
  const my={stamp:nonce(),ready:false,face:init.look[37]||0,pose:init.look[38]||0,mouth:true,dish:entries[recent][1]};
  if(previous){
@@ -207,7 +206,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
     return
    }
    clearInterval(timer);count.textContent='♥';chime();
-   const out=document.createElement('canvas');out.width=1440;out.height=1080;
+   const out=document.createElement('canvas');out.width=2048;out.height=1536;
    art.render(out,shot.group,shot.style);
    out.toBlob(blob=>{
     if(!active())return;
@@ -217,7 +216,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
     paper.replaceChildren(photo);
     $('#bpCount').textContent='Đã chụp · '+shot.group.length+' người';
     by('invite').hidden=true;
-    $('.boothEdit').innerHTML='<div id="bpResult"><b>Ảnh của chúng mình</b><span>1440 × 1080 px · Có thể nhấn giữ ảnh để lưu.</span><a download="Anh-3-nhom-'+room+'.png">Tải ảnh nhóm PNG</a><button>Chụp lại</button></div>';
+    $('.boothEdit').innerHTML='<div id="bpResult"><b>Ảnh của chúng mình</b><span>2048 × 1536 px · Có thể nhấn giữ ảnh để lưu.</span><a download="Anh-3-nhom-'+room+'.png">Tải ảnh nhóm PNG</a><button>Chụp lại</button></div>';
     $('#bpResult a').href=url;
     $('#bpResult button').onclick=()=>{dispose();reopen({my,o})};
     nudge()

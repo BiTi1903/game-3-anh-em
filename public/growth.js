@@ -10,6 +10,10 @@ export const missions=[
  ['happy','Nhận đánh giá từ 3 sao',1,150,3],
  ['gardens','Thoát 2 mê cung',2,200,4]
 ];
+export function missionOrder(daily){
+ const priority=([key,,count])=>daily.claimed.includes(key)?2:daily[key]>=count?0:1;
+ return missions.map((m,i)=>[m,i]).sort(([a],[b])=>priority(a)-priority(b))
+}
 export const steps=[0,3,6,10];
 export const rank=user=>steps.filter(n=>(user.tasksDone||0)>=n).length;
 export const milestones=['Nhỏ xíu','Lấp lánh','Tỏa sáng','Ngôi sao'];

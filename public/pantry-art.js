@@ -227,7 +227,7 @@ export function rackSilhouette(parent,kind,ids){
   const gap=1.16/keys.length,z=-.355+row*.356,y=1.095+(2-row)*.247;
   const accent=({tea:0x148e88,sweet:0xd66183,cold:0x4185ad,cake:0xd07390,dairy:0xe98f45,savory:0x70a24c})[kind]||0x329990;
   box(accent,0,(y+1)*.5,z,1.19,y-1,.355);
-  box(0xfff4d3,0,y,z,1.20,.025,.357);
+  box(0xfff4d3,0,y,z,1.20,.025,.354);
   keys.forEach((id,i)=>{
    const x=(i-(keys.length-1)/2)*gap;
    if(liquid(id)||kind==='tea'&&row===0){
@@ -261,7 +261,8 @@ export function displayRack(parent,kind,rows,names){
  const ink='#'+theme.toString(16).padStart(6,'0');
  for(const {row,keys,z,y} of rows){
   const gap=1.16/keys.length;
-  b.cube(theme,0,(y+1)*.5,z,1.19,y-1,.354);
+  // End the riser inside the cap, never coplanar with the exposed shelf.
+  b.cube(theme,0,(y+.965)*.5,z,1.19,y-1.043,.352);
   b.cube(ivory,0,y-.025,z,1.202,.05,.355);
   const strip=new T.CanvasTexture(Object.assign(document.createElement('canvas'),{width:768,height:60}));
   const ctx=strip.image.getContext('2d'),px=768/keys.length;

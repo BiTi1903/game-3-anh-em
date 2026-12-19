@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Box3,Scene} from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
-import {animatePet,petAction} from '../public/pets.js';
+import {animatePet,petAction,petFrame,petLine} from '../public/pets.js';
 import {offer,options} from '../public/closet.js';
 
 test('Each companion unlocks by progress, fits the viewer and reacts after scene batching',t=>{
@@ -28,8 +28,13 @@ test('Each companion unlocks by progress, fits the viewer and reacts after scene
    animatePet(scene,now+675);
    const bounds=new Box3().setFromObject(pet,true);
    assert.ok(!bounds.isEmpty());
-   assert.ok(bounds.min.y>=-.355&&bounds.max.y<=.465,pets[id]);
-   assert.ok(bounds.min.x>=-.38&&bounds.max.x<=.38,pets[id]);
+   const [y,span]=petFrame(id);
+   if(id<8){
+    assert.ok(bounds.min.y>=-.355&&bounds.max.y<=.465,pets[id]);
+    assert.ok(bounds.min.x>=-.38&&bounds.max.x<=.38,pets[id])
+   }
+   assert.ok(bounds.min.x>=-span&&bounds.max.x<=span,pets[id]);
+   assert.ok(bounds.min.y>=y-span&&bounds.max.y<=y+span,pets[id]);
    scene.traverseVisible(m=>assert.ok(m.matrixWorld.elements.every(Number.isFinite)));
    assert.ok(!bounds.equals(resting));
    animatePet(scene,now+1500);
@@ -46,13 +51,26 @@ test('Pet evolution follows saved XP for every companion and does not alter old 
  for(let stage=0;stage<4;stage++){
   const u=player({xp:petMilestones[stage],look:Array(51).fill(0)});
   assert.equal(u.look[51],stage);
-  for(let id=1;id<=7;id++){
+  for(let id=1;id<options[32-7].list.length;id++){
    const pet=s.petModel(scene,id,stage);
    pet.animate(.53);
-   assert.equal(pet.scale.x,1+.165*stage);
-   assert.ok(new Box3().setFromObject(pet,true).max.y<.85);
+   assert.equal(pet.scale.x,([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
+   const [y,span]=petFrame(id,stage);
+   const bounds=new Box3().setFromObject(pet,true);
+   if(id<8)assert.ok(bounds.max.y<.85);
+   assert.ok(bounds.min.y>=y-span&&bounds.max.y<=y+span,options[32-7].list[id]);
+   assert.ok(bounds.min.x>=-span&&bounds.max.x<=span,options[32-7].list[id]);
    s.clear(pet);pet.removeFromParent()
   }
  }
  s.dispose(scene)
+});
+
+test('Companion lines cycle without adjacent repeats, even across refills',()=>{
+ assert.equal(petLine(0),'');
+ for(let id=1;id<options[32-7].list.length;id++){
+  const lines=Array.from({length:70},()=>petLine(id));
+  assert.equal(new Set(lines.slice(0,25)).size,25);
+  for(let i=1;i<lines.length;i++)assert.notEqual(lines[i],lines[i-1])
+ }
 });
