@@ -1,15 +1,15 @@
-import {hairOf,shirtOf} from './garment-colors.js?v=219aac07e1c2';
-import {tailoring} from './tailoring.js?v=219aac07e1c2';
-import {atelier} from './atelier.js?v=219aac07e1c2';
-import {hairLocks} from './runway.js?v=219aac07e1c2';
-import {gait} from './locomotion.js?v=219aac07e1c2';
-import {makePet,animatePet} from './pets.js?v=219aac07e1c2';
-import {adorn} from './finery.js?v=219aac07e1c2';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=219aac07e1c2';
-import * as T from './three.module.min.js?v=219aac07e1c2';
-import {RoundedBoxGeometry} from './rounded.js?v=219aac07e1c2';
-import {thumb} from './food-art.js?v=219aac07e1c2';
-import {mealModel} from './meal-model.js?v=219aac07e1c2';
+import {hairOf,shirtOf} from './garment-colors.js?v=2c96d578964c';
+import {tailoring} from './tailoring.js?v=2c96d578964c';
+import {atelier} from './atelier.js?v=2c96d578964c';
+import {hairLocks} from './runway.js?v=2c96d578964c';
+import {gait} from './locomotion.js?v=2c96d578964c';
+import {makePet,animatePet,petGrowth} from './pets.js?v=2c96d578964c';
+import {adorn} from './finery.js?v=2c96d578964c';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=2c96d578964c';
+import * as T from './three.module.min.js?v=2c96d578964c';
+import {RoundedBoxGeometry} from './rounded.js?v=2c96d578964c';
+import {thumb} from './food-art.js?v=2c96d578964c';
+import {mealModel} from './meal-model.js?v=2c96d578964c';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -171,7 +171,7 @@ export function studio({compact=false,redraw}={}){
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
  function petModel(parent,pet,stage=0){
-  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk},stage)
+  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage)
  }
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z);
@@ -557,8 +557,8 @@ export function studio({compact=false,redraw}={}){
    }
   }
   if(look[32]&&!arenaKit){
-   const level=look[51]||0;
-   petModel(a,look[32],level).position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
+   const grade=look[51]||0,level=petGrowth(grade);
+   petModel(a,look[32],grade).position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
   }
   if(name)label(a,0,2.128,0,1.28,.252,name,'#ffffff','#203d48');
   // Align each limb to its resting pose. Locomotion temporarily replaces the pose.

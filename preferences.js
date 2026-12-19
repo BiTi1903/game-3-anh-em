@@ -1,6 +1,6 @@
 const switches={sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
 const sliders={
- fxVolume:['Hiệu ứng',85],musicVolume:['Nhạc nền',70],
+ fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
 };
 export const deviceFields=[...Object.keys(switches),...Object.keys(sliders),'graphics','cameraDistance','thirdKitchen','mazeMusic'];
@@ -19,7 +19,7 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
   const [title,start]=sliders[k],v=user[k]??start;
   return `<label class="row">${title}<input type="range" min="0" max="100" data-volume="${k}" value="${v}"><output>${v}</output></label>`
  }
- const sections=[['Âm thanh','sound','fxVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Trợ năng','colorAssist']];
+ const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Trợ năng','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const scroll=modal.querySelector('.preferences')?modal.scrollTop:0;
  panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div></div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
@@ -30,6 +30,8 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
    el.nextElementSibling.value=el.value;
    if(el.dataset.volume.endsWith('Volume'))mix()
   };
-  el.onchange=()=>{controlsLayout(user);save();tone()}
+  el.onchange=()=>{controlsLayout(user);save();
+   if(el.dataset.volume==='petVolume')tone('pet:greet',user.farm?.helper||1);
+   else tone('adjust',Number(el.value))}
  }
 }

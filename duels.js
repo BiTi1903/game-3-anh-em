@@ -1,6 +1,6 @@
-import {portrait3d} from './doll.js?v=219aac07e1c2';
-import {roomHeaders,offline} from './profile.js?v=219aac07e1c2';
-import {side,winningLine} from './caro.js?v=219aac07e1c2';
+import {portrait3d} from './doll.js?v=2c96d578964c';
+import {roomHeaders,offline} from './profile.js?v=2c96d578964c';
+import {side,winningLine} from './caro.js?v=2c96d578964c';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tổng PvP'};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
@@ -72,7 +72,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
     more.hidden=false;more.textContent='Thử lại'
    }finally{more.disabled=false}
   }
-  more.onclick=()=>{tone();load()};
+  more.onclick=()=>{tone('more');load()};
   await load()
  }
  // Keep the two rendered models across turns, timer ticks and rematches.
@@ -173,7 +173,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const cell=stage.lastElementChild.children[i];
   if(selected!==cell){
    clearSelection();selected=cell;
-   cell.dataset.mark=s.turn?'○':'✕';
+   tone('aim');cell.dataset.mark=s.turn?'○':'✕';
    cell.classList.add('chosenCell');cell.setAttribute('aria-pressed','true');
    $('#caroHint').textContent='Ô '+String.fromCharCode(65+i%side)+(Math.floor(i/side)+1)+' · Chạm lại để đánh';
    return
@@ -182,9 +182,9 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    submitting=true;$('#caroHint').textContent='Đang đánh…';
    send('move',{i,seq:s.seq,mid:s.mid});return
   }
-  s.seq++;s.last=i;s.board[i]=s.turn+1;s.line=winningLine(s.board,i,s.blockBoth);
+  tone('stone',s.turn);s.seq++;s.last=i;s.board[i]=s.turn+1;s.line=winningLine(s.board,i,s.blockBoth);
   if(s.line||s.seq===s.board.length){
-   s.winner=s.line?s.turn:-1;user.localStats??=[0,0,0];user.localStats[s.line?s.turn:2]++;save();tone(688,.22,1220)
+   s.winner=s.line?s.turn:-1;user.localStats??=[0,0,0];user.localStats[s.line?s.turn:2]++;save();tone('caroWin')
   }else s.turn=1-s.turn;
   redraw()
  }
@@ -205,7 +205,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    if(prev!==round)return;
    shift=data.now-Date.now();
    if(!joined){close();lobby.hidden=true;joined=true;searching=op==='find'}
-   if(data.seq!==prev?.seq||data.winner!==prev?.winner)tone(470,.13,870);
+   if(data.winner!=null&&prev?.winner!==data.winner)tone('caroWin');
+   else if(data.seq!==prev?.seq)tone(data.seq?'stone':'tableReady',1-data.turn);
    round=data;redraw()
   }catch(err){
    if(prev!==round)return;
@@ -254,7 +255,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const valid=round&&round.mid===press.mid&&round.seq===press.seq&&round.turn===press.turn&&round.winner===null;
   if(valid)previewAt(e);
   const cell=preview;resetDrag();
-  if(valid&&cell){tone();play(+cell.dataset.val)}
+  if(valid&&cell){play(+cell.dataset.val)}
  });
  for(const name of ['pointercancel','lostpointercapture'])stage.addEventListener(name,e=>{
   if(e.pointerId===press?.id)resetDrag()
@@ -263,7 +264,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const b=e.target.closest('[data-pvp]');if(!b)return;
   const op=b.dataset.pvp,v=b.dataset.val;
   if(op==='move'&&e.detail)return;
-  tone();
+  if(op!=='move')tone(op);
   if(op==='rule'){
    blockBoth=v==='1';
    for(const el of document.querySelectorAll('.caroRules button'))el.setAttribute('aria-pressed',String(el===b));

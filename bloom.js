@@ -1,8 +1,8 @@
-import {pickups,effects} from './bloom-items.js?v=219aac07e1c2';
-export {guide} from './bloom-items.js?v=219aac07e1c2';
-export {newSeed} from './bloom-rules.js?v=219aac07e1c2';
-import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=219aac07e1c2';
-import {portrait3d} from './doll.js?v=219aac07e1c2';
+import {pickups,effects} from './bloom-items.js?v=2c96d578964c';
+export {guide} from './bloom-items.js?v=2c96d578964c';
+export {newSeed} from './bloom-rules.js?v=2c96d578964c';
+import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=2c96d578964c';
+import {portrait3d} from './doll.js?v=2c96d578964c';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -129,11 +129,11 @@ export function bloomGame(){
   });
   on(board,'pointermove',steer);
   for(const event of ['pointerup','pointercancel','lostpointercapture'])on(board,event,e=>{if(pointer?.id===e.pointerId)release()});
-  on(button,'pointerdown',e=>{e.preventDefault();sequence++;tone()});
-  on(button,'click',e=>{if(e.detail===0)sequence++});
+  on(button,'pointerdown',e=>{e.preventDefault();sequence++;tone('bomb')});
+  on(button,'click',e=>{if(e.detail===0){sequence++;tone('bomb')}});
   on(window,'keydown',e=>{
    if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,button'))return;
-   if(e.code==='Space'){e.preventDefault();if(!e.repeat)sequence++;return}
+   if(e.code==='Space'){e.preventDefault();if(!e.repeat){sequence++;tone('bomb')}return}
    keys.add(e.code);keyboard()
   });
   function keyboard(){

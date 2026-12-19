@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=219aac07e1c2';
+import {symbol} from './symbols.js?v=2c96d578964c';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
@@ -40,7 +40,7 @@ export function tour(tone){
   }
   d.onclick=e=>{
    const k=e.target.closest('button')?.dataset.tour;
-   if(!k)return;tone();
+   if(!k)return;tone(k==='next'?'tutorial':k,n);
    if(k==='skip'||k==='next'&&n===steps.length-1){d.close();return}
    n=Math.max(0,n+(k==='prev'?-1:1));paint()
   };

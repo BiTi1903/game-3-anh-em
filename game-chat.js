@@ -1,5 +1,5 @@
-import {sticker,messageLine} from './stickers.js?v=219aac07e1c2';
-import {chatText,EMOTES,reactions} from './chat.js?v=219aac07e1c2';
+import {sticker,messageLine} from './stickers.js?v=2c96d578964c';
+import {chatText,EMOTES,reactions} from './chat.js?v=2c96d578964c';
 export {EMOTES,reactions};
 export const phrases={
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
@@ -123,13 +123,13 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
   panel.hidden=true;toggle.setAttribute('aria-expanded','false')
  }
  toggle.onclick=()=>{
-  tone();
+  tone(panel.hidden?'chatOpen':'chatClose');
   if(!panel.hidden){close();return}
   panel.hidden=false;pop.hidden=true;toggle.setAttribute('aria-expanded','true');
   markRead();fit();draw(true);
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  };
- $('.gcClose').onclick=close;
+ $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
   if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))close()
  },true);

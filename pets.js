@@ -1,14 +1,17 @@
-import {guardian} from './guardians.js?v=219aac07e1c2';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=2c96d578964c';
+export {petGrowth};
+import {guardian} from './guardians.js?v=2c96d578964c';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=219aac07e1c2';
+import * as T from './three.module.min.js?v=2c96d578964c';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
 const irises=[0,0xa35a59,0x15837a,0x576cd4,0xb94273,0x2680a4,0x068790,0xbc5cc9,0x38bdda,0x71bfff,0xff511f,0x5da638,0x2740be,0xf49b18,0xffbf39,0x6c3bba];
 const sides=[-1,1];
 
-export function petFrame(id,stage=0,tile=false){
+export function petFrame(id,grade=0,tile=false){
+ const stage=petGrowth(grade);
  // Half-width also encloses the caudal fin at full turn.
  if(id>=16)return [.071,.88+.094*stage];
  if(id>=12)return [.095,.755+.113*stage];
@@ -37,11 +40,12 @@ function star(color){
  return new T.Mesh(geo,color)
 }
 
-export function makePet(parent,id,kit,stage=0){
+export function makePet(parent,id,kit,grade=0){
+ const stage=petGrowth(grade);
  const {group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk}=kit;
  const pet=group(parent);
  pet.name='pet';
- if(id>=16&&id<=21)return guardian(pet,id,stage,kit);
+ if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
  const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,dragon=id===6,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
@@ -360,6 +364,7 @@ export function makePet(parent,id,kit,stage=0){
   jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4,1,5,2,1][id],[],false)
  }
  pet.scale.setScalar((dolphin?2.26:mammoth?1.82:tiger?1.68:lion?1.53:1)+.165*stage);
+ regalia(body,id,grade,kit);
  if(stage>=1){
   ring(body,0,-.103,0,.145,.011,gold,true,18);
   jewel(body,0,-.112,.159,.032,1+id%5,[],false)
@@ -387,12 +392,9 @@ export function makePet(parent,id,kit,stage=0){
   jewel(band,0,.012,.094,.024,3,[],false);batch(band)
  }
  for(const {part} of parts)batch(part);
+ batch(body,true);
  batch(eyes);batch(happy);batch(body);
- const simple=globalThis.document?.body?.dataset?.graphics==='speed'||globalThis.navigator?.hardwareConcurrency<=4;
- const sparks=Array.from({length:simple?3:4+stage},(_,i)=>{
-  const glint=star(glow([0xffe983,white,0x79fff8][i%3]));
-  pet.add(glint);return glint
- });
+ const sparkle=stardust(pet,id,grade,kit);
  const hearts=sides.map(s=>{
   const heart=group(pet);
   for(const d of sides)ball(heart,.009*d,0,0,.012,.022,.013,0xff407d,10).rotation.z=-d*.61;
@@ -432,18 +434,7 @@ export function makePet(parent,id,kit,stage=0){
    if(sky&&axis==='z')part.rotation.y=side*(.28+.24*Math.cos(t*4.8));
    part.rotation[axis]=side*(angle+amount*(1+hop)*Math.sin(t*speed+hop*6+love*4))
   }
-  for(const [i,glint] of sparks.entries()){
-   const a=i*2*Math.PI/sparks.length+t*.36;
-   const r=.261+hop*.046+.016*stage+.07*love;
-   glint.position.set(r*Math.cos(a),.027+r*.9*Math.sin(a),.045+.094*Math.sin(a*3));
-   if(loving){
-    glint.position.x=r*Math.pow(Math.sin(a),3);
-    glint.position.y=.16+r*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16;
-    glint.position.z=.23
-   }
-   glint.rotation.z=t*(.95+.16*stage)+i;
-   glint.scale.setScalar(.007+(.023+.021*hop+.006*stage)*(.5+.5*Math.sin(t*4.9+i*2)))
-  }
+  sparkle(t,hop,love);
   for(const [i,h] of hearts.entries()){
    h.visible=loving;
    if(loving){

@@ -1,9 +1,9 @@
-import {petLevel,gardenState} from './farm.js?v=219aac07e1c2';
-import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=219aac07e1c2';
-export const petMilestones=[1,2,6,9];
+import {petLevel,gardenState} from './farm.js?v=2c96d578964c';
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=2c96d578964c';
+export const petMilestones=[1,2,4,6,9,10];
 export function evolution(user,id=user.look[32]){
  if(!id||!offer(user,32,id).owned)return 0;
- return petMilestones.findLastIndex(n=>petLevel(user,id)>=n)
+ return user.farm.awakened?.includes(id)?10:petLevel(user,id)-1
 }
 export const genders=['Nữ','Nam'];
 export const choices=[1,0];

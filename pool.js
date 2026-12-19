@@ -1,4 +1,4 @@
-import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=219aac07e1c2';
+import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=2c96d578964c';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -134,6 +134,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   scale=Math.min(2,Math.max(1,Math.ceil(board.clientWidth*devicePixelRatio/width*4)/4));
   board.width=Math.round(width*scale);board.height=Math.round((portrait?960:510)*scale);paint()
  }
+ const impacts={ball:0,rail:0};
  function run(t){
   // Online play has a shared end time. A stalled tab must not delay the next turn.
   if(settled&&Date.now()>=unlockAt){
@@ -141,8 +142,11 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   }
   elapsed+=Math.min(settled? .25:.08,(t-prev)/1000);prev=t;
   const before=g.down.length;
-  while(elapsed>=step&&g.rolling){physics(g);elapsed-=step}
-  if(g.down.length>before)tone(640,.15,1100);
+  impacts.ball=impacts.rail=0;
+  while(elapsed>=step&&g.rolling){physics(g,impacts);elapsed-=step}
+  if(g.down.length>before)tone('pocket');
+  else if(impacts.ball>42)tone('ball',Math.min(1,Math.sqrt(impacts.ball/820)));
+  else if(impacts.rail>65)tone('rail',Math.min(1,Math.sqrt(impacts.rail/870)));
   if(!g.rolling&&settled){g=settled;settled=null}
   paint();if(g.rolling)raf=requestAnimationFrame(run)
  }
@@ -172,7 +176,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
  }
  function roll(dx,dy,delay=0){
   if(!strike(g,dx,dy))return;
-  prev=performance.now();elapsed=delay;tone(245,.08,65);raf=requestAnimationFrame(run)
+  prev=performance.now();elapsed=delay;tone('cue',Math.min(1,Math.hypot(dx,dy)/180));raf=requestAnimationFrame(run)
  }
  function reset(){cancelAnimationFrame(raf);aim=null;g=rack(+pick.value);paint()}
  function clearBoard(){
@@ -189,7 +193,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    if(board)toast('Bạn chơi đã rời bàn. Gửi lại mã để mời bạn khác.');
    clearBoard();waiting();return
   }
-  if(!board){mount(next.pockets);tone(680,.14,940);return}
+  if(!board){mount(next.pockets);tone('tableReady');return}
   aim=null;cancelAnimationFrame(raf);
   // A late poll may have missed an entire turn. Never replay from a stale rack.
   if(shot&&last.seq+1===next.seq&&shot.at!==last.shot?.at&&!last.game.rolling&&last.game.winner==null){
@@ -220,7 +224,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=219aac07e1c2')).request;
+   request??=(await import('./duels.js?v=2c96d578964c')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
@@ -247,6 +251,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
  }
  root.onclick=e=>{
   const key=e.target.closest('[data-pool]')?.dataset.pool;
+  if(key)tone(key==='again'||key==='local'?'rack':key);
   if(key==='exit'||key==='stay'){back();return}
   if(key==='leave'){onBack();return}
   if(confirming||sending)return;

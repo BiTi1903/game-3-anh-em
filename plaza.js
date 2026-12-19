@@ -1,8 +1,8 @@
-import {sticker,messageLine} from './stickers.js?v=219aac07e1c2';
-import {voiceChat} from './voice.js?v=219aac07e1c2';
-import {roomInvites,visibleChat} from './room-invites.js?v=219aac07e1c2';
-import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=219aac07e1c2';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=219aac07e1c2';
+import {sticker,messageLine} from './stickers.js?v=2c96d578964c';
+import {voiceChat} from './voice.js?v=2c96d578964c';
+import {roomInvites,visibleChat} from './room-invites.js?v=2c96d578964c';
+import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=2c96d578964c';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=2c96d578964c';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -200,8 +200,8 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
    '<div class="plazaFeed" aria-live="polite"></div>'+
    '<div class="plazaQuick">'+reactions.map(k=>'<button type="button" data-plaza-quick="'+k+'" title="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div>'+
    '<form class="plazaForm"><input type="text" maxlength="80" placeholder="'+(offline?'Gửi cảm xúc trên máy…':'Nhắn tin với mọi người…')+'" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
-  chatBox.querySelector('.plazaToggle').onclick=()=>{chatOpen=!chatOpen;if(chatOpen){syncChannel();selectedUnread().clear();listOpen=false;selected=null;renderOnline()}tone();renderChat();if(chatOpen)chatBox.querySelector('input')?.focus()};
-  chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone();renderChat()};
+  chatBox.querySelector('.plazaToggle').onclick=()=>{chatOpen=!chatOpen;if(chatOpen){syncChannel();selectedUnread().clear();listOpen=false;selected=null;renderOnline()}tone(chatOpen?'chatOpen':'chatClose');renderChat();if(chatOpen)chatBox.querySelector('input')?.focus()};
+  chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone('chatClose');renderChat()};
   let posting=false;
   async function submit(payload){
    if(posting)return;
@@ -236,7 +236,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('.plazaToggle').focus()}
  });
  onlineBar.onclick=e=>{
-  if(e.target.closest('[data-plaza-list]')){listOpen=!listOpen;selected=null;if(listOpen){chatOpen=false;renderChat();send();schedule()}tone();renderOnline();return}
+  if(e.target.closest('[data-plaza-list]')){listOpen=!listOpen;selected=null;if(listOpen){chatOpen=false;renderChat();send();schedule()}tone(listOpen?'friends':'close');renderOnline();return}
   if(e.target.closest('[data-plaza-close]')){selected=null;renderOnline();return}
   const answer=e.target.closest('[data-answer]');
   if(answer){
@@ -258,11 +258,12 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   if(chip){
    const uid=chip.dataset.plazaUser;
    listOpen=false;selected=selected===uid?null:uid;
-   tone();renderOnline()
+   tone('friend');renderOnline()
   }
  };
 
  async function send(payload={}){
+  if(payload.text)tone('chatSend');
   if(payload.emote){
    tone(payload.emote==='sparkle'?780:620,.09,1080);
    if(!gameChat.active())spawnFloat(heroStage,payload.emote)
@@ -306,7 +307,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
    updateUnread('lobby',chat,fresh);
    if(!gameChat.active())for(const m of fresh){
     if(m.from===meId||m.target!==meId||!m.emote||m.emote==='invite')continue;
-    chime();
+    tone('message');
     spawnFloat(heroStage,m.emote);
     toast(m.name+' · '+(EMOTES[m.emote]?.[1]||'Biểu cảm'))
    }
