@@ -49,11 +49,6 @@
  .closet{font-size:clamp(11px,3.28dvh,15px);height:73dvh}
  .drawers{gap:.23em}
 }
-#boost{position:absolute;left:2.4%;bottom:3%;width:max(58px,3.4em);height:max(56px,3.3em);flex-direction:column;gap:0;border:2px solid #442660;background:linear-gradient(#bd84ff,#6b3bce);color:white;font-size:17px;text-shadow:0 2px #281361}
-#boost svg{width:1.9em;height:1.9em}
-#boost span{font-size:.79em}
-#boost.sprinting{opacity:1;filter:none;box-shadow:0 0 1em #fff08c}
-@media(pointer:coarse),(max-width:820px){#boost{bottom:calc(min(29vw,27vh) + 7vh);left:5%}}
 .arenaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72em}
 .arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:.95em;background:#1b4276;border:2px solid #0e2853;box-shadow:0 .18em #0d244e}
 .arenaGrid .chosen{background:#0d786f;outline:3px solid #ffbd11}

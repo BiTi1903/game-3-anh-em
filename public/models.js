@@ -3,7 +3,7 @@ import {tailoring} from './tailoring.js';
 import {atelier} from './atelier.js';
 import {hairLocks} from './runway.js';
 import {gait} from './locomotion.js';
-import {makePet,animatePet} from './pets.js';
+import {makePet,animatePet,petGrowth} from './pets.js';
 import {adorn} from './finery.js';
 import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js';
 import * as T from './three.module.min.js';
@@ -171,7 +171,7 @@ export function studio({compact=false,redraw}={}){
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
  function petModel(parent,pet,stage=0){
-  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk},stage)
+  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage)
  }
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z);
@@ -557,8 +557,8 @@ export function studio({compact=false,redraw}={}){
    }
   }
   if(look[32]&&!arenaKit){
-   const level=look[51]||0;
-   petModel(a,look[32],level).position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
+   const grade=look[51]||0,level=petGrowth(grade);
+   petModel(a,look[32],grade).position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
   }
   if(name)label(a,0,2.128,0,1.28,.252,name,'#ffffff','#203d48');
   // Align each limb to its resting pose. Locomotion temporarily replaces the pose.

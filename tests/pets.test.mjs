@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Box3,Scene} from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
-import {animatePet,petAction,petFrame,petLine} from '../public/pets.js';
+import {animatePet,petAction,petFrame,petLine,petGrowth} from '../public/pets.js';
 import {offer,options} from '../public/closet.js';
 
 test('Each companion unlocks only by hatching, fits the viewer and reacts after scene batching',t=>{
@@ -49,15 +49,16 @@ test('Each companion unlocks only by hatching, fits the viewer and reacts after 
 test('Pet evolution follows feeding progress for every companion and does not alter old outfit slots',async()=>{
  const {player}=await import('../public/player.js');
  const scene=new Scene(),s=studio();
- for(let stage=0;stage<4;stage++){
+ for(const [grade,food] of [[0,0],[1,2],[3,9],[5,20],[8,50],[9,65],[10,65]]){
+  const stage=petGrowth(grade);
   const look=Array(51).fill(0);look[32]=1;
-  const u=player({xp:99999,look,farm:{nursery:2,hatched:[1],fed:{1:[0,2,20,50][stage]}}});
-  assert.equal(u.look[51],stage);
+  const u=player({xp:99999,look,farm:{nursery:2,hatched:[1],fed:{1:food},awakened:grade===10?[1]:[]}});
+  assert.equal(u.look[51],grade);
   for(let id=1;id<options[32-7].list.length;id++){
-   const pet=s.petModel(scene,id,stage);
+   const pet=s.petModel(scene,id,grade);
    pet.animate(.53);
    assert.equal(pet.scale.x,id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
-   const [y,span]=petFrame(id,stage);
+   const [y,span]=petFrame(id,grade);
    const bounds=new Box3().setFromObject(pet,true);
    if(id<8)assert.ok(bounds.max.y<.85);
    assert.ok(bounds.min.y>=y-span&&bounds.max.y<=y+span,options[32-7].list[id]);
@@ -100,7 +101,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
   while(tend(u,1,'mill',2)){}
   while(tend(u,1,'feed')){}
  }
- assert.equal(evolution(u,1),3);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
+ assert.equal(evolution(u,1),9);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
  assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(!offer(u,32,12).owned&&!offer(u,32,13).owned);
  assert.ok(tend(u,1,'replant',0,0,t));
  t+=180000;
@@ -172,4 +173,23 @@ test('Advanced eggs require two trained pets, trips keep their original pet, and
  assert.ok(!act('return',119999,6));assert.ok(act('return',120000,6));
  assert.equal(u.farm.stars,4);assert.ok(!act('return',120001,6));
  assert.ok(validEconomy(u,before))
+});
+
+test('Each species has its own timbre and responds differently to petting, feeding and play',async()=>{
+ const {petVoice}=await import('../public/pet-voices.js');
+ const voices=new Set();
+ for(let id=1;id<options.find(o=>o.slot===32).list.length;id++){
+  const responses=new Set();
+  for(const action of ['pet','feed','play']){
+   const calls=[];
+   petVoice({call:(...args)=>calls.push(args),noise(){},note(){}},id,action,1);
+   assert.ok(calls.length);
+   if(action==='pet'){
+    const timbre=JSON.stringify(calls[0][1]);
+    assert.ok(!voices.has(timbre));voices.add(timbre)
+   }
+   responses.add(JSON.stringify(calls))
+  }
+  assert.equal(responses.size,3)
+ }
 });

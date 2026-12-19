@@ -57,7 +57,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode
  function step(){
   g={...local,me:0,hand:local.hands[0],playing:true,players:local.players.map((p,i)=>({...p,count:local.hands[i].length}))};
   selected=[];render();
-  if(g.winner!=null){tone(600,.28,1060);return}
+  if(g.winner!=null){tone('cardWin');return}
   if(g.turn)timer=setTimeout(()=>{
    playCards(local,g.turn,suggest(local,local.hands[g.turn]));step()
   },820)
@@ -118,6 +118,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
   const k=b.dataset.table;
+  if(k)tone(k==='move'?'cardDrop':k==='solo'||k==='start'?'shuffle':k);
   if(k==='exit'||k==='cancel'){back();return}
   if(k==='leave'){quit();return}
   if(k==='invite'){invite();return}
@@ -130,7 +131,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode
   if(b.hasAttribute('data-card')){
    const c=+b.dataset.card;
    selected=selected.includes(c)?selected.filter(n=>n!==c):[...selected,c];
-   tone(390+c*6,.045,590);actions()
+   tone('cardPick',c);actions()
   }else if(k==='hint'){
    selected=suggest(g,g.hand);
    if(!selected.length)toast('Không chặn được. Hãy bỏ lượt.');

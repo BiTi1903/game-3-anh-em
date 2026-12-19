@@ -1,0 +1,69 @@
+// Fundamental, seconds, harmonics, syllable contour, vibrato (Hz and depth),
+// and the centre of the breath noise. Indices match the permanent species IDs.
+const voices=[
+ null,
+ [610,.25,[1,.21,.04],[.81,1.08,1.22,1],7,.018,1800], // Mochi
+ [425,.48,[.62,1,.47,.14,.08],[.7,1.15,1.32,1.26,.92,.65],5,.022,1100], // cat
+ [870,.17,[1,.28,.17],[.84,1.1,1.12,.82],13,.035,3200], // rabbit
+ [1030,.27,[1,.05,.19,.03],[1,1.33,1.19,1.5],10,.023,4100], // fairy
+ [320,.17,[1,.39,.22],[.55,.7,1.5,1.8],8,.012,850], // puffer
+ [215,.4,[.7,.94,.53,.17,.35],[.85,.79,1.38,1.22,.9],19,.052,660], // mist dragon
+ [545,.33,[1,.72,.12,.31],[.91,1.32,1.1,1.26,.76],12,.045,2150], // star fox
+ [1160,.26,[1,.05,.03],[.69,.86,1.52,1.2,.84],21,.045,2800], // dolphin
+ [158,.58,[.46,.67,.91,1,.68,.35,.29],[.66,.97,1.2,1.15,1.06,.72],8,.038,610], // mammoth
+ [132,.38,[.82,.91,.52,.35,.51,.18,.2],[1.1,1.38,1,.79,.71],31,.12,470], // tiger
+ [107,.52,[1,.45,.71,.59,.22,.57,.19,.21],[.82,1.24,1.34,1.1,.9,.61],24,.11,365], // lion
+ [196,.57,[.69,.84,.61,.34,.22,.4],[.63,.92,1.5,1.37,1.06,.97],12,.047,940], // sky dragon
+ [748,.42,[1,.32,.22,.14,.08],[.82,1,1.48,1.31,1.53,1.1],14,.043,3300], // phoenix
+ [144,.5,[.5,1,.73,.47,.24,.49,.26,.16],[.82,1.37,1.19,.84,1,.66],29,.095,550], // ruby dragon
+ [932,.49,[1,.09,.14,.18],[1.4,1.26,.88,1.32,1.12,1.51],9,.028,3900], // frost phoenix
+ [369,.42,[1,.41,.31,.08],[.61,1.15,1,1.02,.79],6,.034,1650], // deer
+ [220,.73,[1,.5,.22,.11,.04],[1.45,1.38,1,.72,.81,1.1],4,.024,485], // whale
+ [494,.36,[.78,.57,.23,.38,.11],[.8,1.44,1.25,1.31,.91],16,.047,1950], // nine-tailed fox
+ [330,.55,[.83,.95,.5,.21,.16,.21],[.88,1.54,1.29,1.18,.91,.69],9,.096,1350], // pegasus
+ [176,.61,[.7,.62,1,.27,.36,.29],[1.23,1.45,1.07,.82,.69,.92],15,.057,730], // sea dragon
+ [587,.4,[.6,.71,.4,.52,.2,.08],[.83,1.43,1.25,.95,.65],18,.055,2600] // griffin
+];
+
+export function petVoice({call,note,noise},id,action,level){
+ if(!voices[id])return;
+ const [pitch,length,harmonics,path,speed,depth,breath]=voices[id];
+ const base=pitch*(1-.012*Math.min(10,level-1));
+ const wild=[6,9,10,11,12,14,20,21].includes(id);
+ const bright=[3,4,8,13,15].includes(id);
+ function syllable(at,tune,duration,volume=1){
+  const hz=base*tune,seconds=length*duration;
+  const volumeScale=(bright?.037:wild?.083:.055)*volume;
+  call(at,harmonics,hz,path,seconds,volumeScale,speed,depth);
+  noise(at,breath,seconds*.92,(wild?.11:.036)*volume,breath*.6,1.4,.031);
+  if(wild)call(at,harmonics,hz*.502,path,seconds*.94,.036*volume,speed*.66,.09);
+  if(id===5||id===8||id===20)note(at+seconds*.67,490,.085,.029,'sine',1110);
+  if(id===2&&action==='pet')call(at+.04,harmonics,115,[1,.92,1.02,.84],.55,.041,26,.145);
+  if(id===17)call(at+.12,harmonics,hz*1.502,path,seconds,.017,3,.028);
+  if(id===19)for(let i=0;i<3;i++)note(at+i*.102,224,.06,.027,'triangle',100)
+ }
+ function sparkle(start,notes){
+  for(const [i,hz] of notes.entries())note(start+i*.081,hz,.31,.028,'sine',hz*1.004)
+ }
+ switch(action){
+  case 'pet':syllable(0,.89,1.09,.88);break;
+  case 'play':syllable(0,1.12,.55);syllable(length*.48+.05,1.32,.8,.9);break;
+  case 'feed':
+   for(const at of [0,.094]){noise(at,2700,.091,.083,650);note(at,330,.055,.043,'triangle',175)}
+   syllable(.18,.98,.78);break;
+  case 'level':case 'awaken':
+   sparkle(0,action==='level'?[523,659,784,1047]:[392,523,784,988,1175,1568]);
+   syllable(.23,1.12,1);break;
+  case 'hatch':
+   for(let i=0;i<3;i++)noise(i*.077,1800+i*640,.084,.104,700);
+   note(.19,230,.15,.056,'sine',780);
+   syllable(.29,1.19,1.08);break;
+  case 'away':syllable(0,.81,.67,.8);noise(.05,1700,.31,.05,300);break;
+  case 'trip':syllable(0,1,.59);noise(.12,480,.32,.077,2750,.9,.09);break;
+  case 'home':syllable(0,.97,.86);sparkle(.17,[784,1175,988]);break;
+  case 'work':note(0,340,.071,.04,'triangle',167);syllable(.08,1.04,.61);break;
+  case 'helper':syllable(0,1.1,.83);sparkle(.13,[587,880]);break;
+  case 'join':syllable(.05,1.03,1);sparkle(0,[494,740,988]);break;
+  case 'greet':syllable(0,1,.84);if(bright||id===1)syllable(length*.75,1.21,.52,.75);break
+ }
+}

@@ -27,7 +27,7 @@ const maps=[
  [[184,229,190,61],[946,470,190,61],[184,470,190,61],[946,229,190,61],[477,170,78,136],[765,454,78,136],[438,481,181,64],[701,215,181,64],[628,348,64,64],[120,349,70,70],[1130,341,70,70]]
 ];
 const spawns=[[98,114],[1222,646],[1222,114],[98,646]];
-let opts,game,blocks,corners,anim,paused,prev,elapsed,fx=[],pressed={},mouse={},ctrl=[],local,latest,timer,lastPaint,report=[],sounds={},keyFire=false;
+let opts,game,blocks,corners,anim,paused,prev,elapsed,fx=[],pressed={},mouse={},ctrl=[],local,latest,timer,lastPaint,report=[],sounds={};
 let beat,renderer,angle=0,pitch=0,frameGap=85;
 let charging=null,release=[0,0,0,0];
 function unmount(){
@@ -136,10 +136,9 @@ function controls(dt=0){
  let dx=(+!!pressed.KeyD)-(+!!pressed.KeyA),dy=(+!!(pressed.KeyS||pressed.ArrowDown))-(+!!(pressed.KeyW||pressed.ArrowUp));
  if(sticks.move.active){dx=sticks.move.x;dy=sticks.move.y;if(Math.hypot(dx,dy)<.08)dx=dy=0}
  angle+=clamp(dt,0,.1)*((+!!pressed.ArrowRight)-(+!!pressed.ArrowLeft))*2.6;
- return [...relativeMove(dx,dy,angle),Math.cos(angle),Math.sin(angle),0,+(!!pressed.KeyR||keyFire),boostId,pitch,...release]
+ return [...relativeMove(dx,dy,angle),Math.cos(angle),Math.sin(angle),0,+!!pressed.KeyR,boostId,pitch,...release]
 }
-export function localInput(){const result=controls();keyFire=false;return result}
-export function reload(){charging=null;keyFire=true}
+export function localInput(){return controls()}
 function emit(p,c,num=10){for(let i=0;i<num;i++){const a=Math.random()*6.28,s=40+Math.random()*135;fx.push({x:p.x,y:p.y,height:p.height,dx:s*Math.cos(a),dy:s*Math.sin(a),life:.3+Math.random()*.25,color:c})}}
 function shotSound(){if(performance.now()-(sounds.last||0)>70){opts.tone(340,.088,60,.06,'triangle');sounds.last=performance.now()}}
 // Travel in short steps so wall collisions work at low frame rates too.
@@ -244,7 +243,6 @@ function step(dt){
   if((load&&p.ammo<g.mag)||p.ammo===0){p.reload=g.reload;continue}
   fireShot(p,input,g)
  }
- keyFire=false;
  for(const m of game.med){
   if(m.cd>0){m.cd-=dt;continue}
   const p=game.p.find(p=>!p.dead&&p.health<maxHealth&&distance(p,m)<39);
@@ -400,10 +398,6 @@ function paint(dt,now){
  const txt=game.time>90?Math.ceil(game.time-90):local.dead?'Hồi sinh sau '+Math.ceil(local.dead):'';
  hud('#count',txt);
  hud('#time',Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' · '+local.k+'/10');
- hud('#boost span',local.sprint>0?local.sprint.toFixed(1)+'s':local.boosts+'/2');
- const disabled=!!(local.dead||!local.boosts||local.sprint||game.time>90);
- if($('#boost').disabled!==disabled)$('#boost').disabled=disabled;
- $('#boost').classList.toggle('sprinting',!!local.sprint);
  hud('#ammo',local.reload>0?'Đang nạp…':local.ammo+' / '+gunStats(local.gun).mag);
  report=report.filter(r=>now-r.t<3000);hud('#feed',report.slice(-3).map(r=>r.s).join('\n'))
 }
@@ -429,7 +423,7 @@ function loop(now){
 }
 export function resetInput(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();
- charging=null;pressed={};mouse={};keyFire=false;Object.values(sticks).forEach(s=>s.release())}
+ charging=null;pressed={};mouse={};Object.values(sticks).forEach(s=>s.release())}
 export function stopGame(){beat?.stop();beat=null;clearInterval(timer);cancelAnimationFrame(anim);game=null;unmount();resetInput()}
 export function pauseGame(value){paused=value;if(value)beat?.hush();prev=performance.now();resetInput()}
 export function startGame(config){

@@ -430,7 +430,11 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  }
  $('.closet').onclick=async e=>{
   const b=e.target.closest('[data-room]');if(!b)return;
-  const k=b.dataset.room,n=+b.dataset.opt;tone();
+  const k=b.dataset.room,n=+b.dataset.opt;
+  if(k==='test'){
+   const group=options[slot-7]?.group;
+   tone(slot===24?'tryShoe':group===0?'tryHair':group===9?'tryJewel':group===3||catalog?'tryClothes':'tryFace')
+  }else if(!['wearSet','buy','apply','style'].includes(k))tone(k==='photo'?'shutter':k,n);
   if(k==='previewHero'){
    if(!viewOnly){
     previousFit={saved,sample,slot,setView,setIndex,catalog,ideas,ideaIndex,focus,filter:filter.value};
@@ -467,16 +471,16 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase(offer.name,offer.price,user.coins)))return;
    if(disposed||viewOnly)return;
    const pack=buySet(user,n,saved);
-   if(!pack){toast('Còn thiếu '+(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
-   dispose();close();refresh();toast('Đã mặc Set '+pack.name);return
+   if(!pack){tone('error');toast('Còn thiếu '+(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
+   tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc Set '+pack.name);return
   }
   if(k==='buy'){
    const product=items(slot)[n],cost=access(user,slot,product);
    if(!cost.price||cost.owned||selected(sample,slot)!==n)return;
-   if(user.coins<cost.price){toast('Còn thiếu '+(cost.price-user.coins)+' vàng. Mở quán, chơi súng hoặc vượt mê cung để kiếm thêm.');return}
+   if(user.coins<cost.price){tone('error');toast('Còn thiếu '+(cost.price-user.coins)+' vàng. Mở quán, chơi súng hoặc vượt mê cung để kiếm thêm.');return}
    if(!(await confirmPurchase(product.name,cost.price,user.coins))||disposed||viewOnly||user.coins<cost.price)return;
    user.coins-=cost.price;user.purchases=[...(user.purchases||[]),slot+':'+product.i];
-   swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
+   tone('buy');swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
   }
   if(k==='pin'){
    pin(saved);update(true);return
@@ -530,7 +534,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    apply()
   }
   function apply(){
-   user.look=sample.slice();user.looks={[hero]:user.look};dispose();close();refresh();
+   tone('apply');user.look=sample.slice();user.looks={[hero]:user.look};dispose();close();refresh();
    toast(poses?'Đã lưu dáng và biểu cảm.':'Đã lưu trang phục cho '+(user.followName?names[hero]:user.name))
   }
  };

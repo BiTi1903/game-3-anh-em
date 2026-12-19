@@ -51,7 +51,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   root.onclick=e=>{
    const b=e.target.closest('[data-hue]');
    if(b){
-    tone();const k=b.dataset.hue;
+    const k=b.dataset.hue;tone(k==='pause'&&manualPause?'resume':k);
     if(k==='exit'){stop();onBack()}
     else if(k==='pause'&&!ended){
      manualPause=!manualPause;syncPause();

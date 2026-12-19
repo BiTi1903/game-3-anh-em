@@ -129,11 +129,11 @@ export function bloomGame(){
   });
   on(board,'pointermove',steer);
   for(const event of ['pointerup','pointercancel','lostpointercapture'])on(board,event,e=>{if(pointer?.id===e.pointerId)release()});
-  on(button,'pointerdown',e=>{e.preventDefault();sequence++;tone()});
-  on(button,'click',e=>{if(e.detail===0)sequence++});
+  on(button,'pointerdown',e=>{e.preventDefault();sequence++;tone('bomb')});
+  on(button,'click',e=>{if(e.detail===0){sequence++;tone('bomb')}});
   on(window,'keydown',e=>{
    if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,button'))return;
-   if(e.code==='Space'){e.preventDefault();if(!e.repeat)sequence++;return}
+   if(e.code==='Space'){e.preventDefault();if(!e.repeat){sequence++;tone('bomb')}return}
    keys.add(e.code);keyboard()
   });
   function keyboard(){

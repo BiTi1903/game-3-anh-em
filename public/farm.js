@@ -12,6 +12,15 @@ export const recipes=[
  ['Sữa chua quả mọng',[[10,1],[4,1]],105,77],['Bánh sen',[[11,1],[6,2]],120,105]
 ].map(([name,uses,seconds,food])=>({name,uses,seconds,food,need:Math.max(...uses.map(([i])=>crops[i].need))}));
 export const floors=[0,6,18,40,75];
+export const terraces=[
+ ['Đồng Cỏ','Hái cây để mở tầng tiếp theo.'],
+ ['Đồi Hoa Đào','Cây chín nhanh hơn 20%.'],
+ ['Rừng Lá Thu','Mỗi chậu thu hoạch thêm 1 phần ăn.'],
+ ['Suối Băng','Cây được pet tưới cho thêm 1 sao khi hái.'],
+ ['Vườn Trăng','Hái được hai nông sản nếu kho còn chỗ.']
+];
+export const improveCost=i=>5*(i+1);
+export const awakenCost=25;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
 export const abilities=['Chăm vườn','Ghép đôi, thám hiểm và đeo ngọc','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thu cả vườn','Tiến hóa, mở đường núi','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Đội vương miện, mở biển mây','Tự gieo lại sau khi hái'];
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
@@ -88,6 +97,8 @@ export function gardenState(raw={}){
  const hatched=eggs.map(e=>e.pet).filter(id=>Array.isArray(nursery.hatched)&&nursery.hatched.includes(id));
  const fed={};
  for(const id of hatched)fed[id]=Math.min(count(nursery.fed?.[id]),levels.at(-1));
+ const awakened=hatched.filter(id=>fed[id]===levels.at(-1)&&Array.isArray(nursery.awakened)&&nursery.awakened.includes(id));
+ const improved=flags(raw.improved,plots.length/3);
  const job=(v,list)=>v&&Number.isInteger(v.index)&&list[v.index]&&Number.isSafeInteger(v.ready);
  const copy=v=>({index:v.index,ready:v.ready});
  const oven=Math.min(3,count(raw.oven));
@@ -100,9 +111,9 @@ export function gardenState(raw={}){
   const level=Math.min(petLevel({farm:{fed}},session.id),count(session.level));
   return level?{id:session.id,ready:session.ready,level}:null
  });
- const log={day:count(raw.log?.day),claimed:flags(raw.log?.claimed,story.length+daily.length)};
+ const log={day:count(raw.log?.day),rain:raw.log?.rain===true,claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
- return {plots,fed,replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
+ return {plots,fed,awakened,improved,replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
   barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,
   helper:hatched.includes(nursery.helper)?nursery.helper:hatched[0]||0,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length),log}
@@ -117,7 +128,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  if(!Number.isInteger(index)||index<0||!Number.isSafeInteger(now)||id!==0&&!owns(id))return false;
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
  const level=id?petLevel({farm},id):0;
- const plant=i=>({crop:i,ready:now+1000*crops[i].seconds,watered:false});
+ const plant=(i,plot)=>({crop:i,ready:now+(Math.floor(plot/3)===1?800:1000)*crops[i].seconds,watered:false});
  const seed=Number.isInteger(crop)&&crops[crop]?.need<=farm.harvests;
  function record(key){
   farm[key]++;farm.log[key]=(farm.log[key]||0)+1
@@ -145,17 +156,28 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   if(!owns(id)||!farm.food||level===levels.length)return false;
   const amount=Math.min(farm.food,levels[level]-farm.fed[id]);
   farm.food-=amount;farm.fed[id]+=amount
+ }else if(action==='awaken'){
+  if(level!==10||farm.awakened.includes(id)||farm.stars<awakenCost||!spend([[5,2],[8,1]]))return false;
+  farm.stars-=awakenCost;farm.awakened.push(id)
+ }else if(action==='improve'){
+  const cost=improveCost(index);
+  if(farm.harvests<18||index>=farm.plots.length/3||farm.stars<cost||farm.improved.includes(index))return false;
+  farm.stars-=cost;farm.improved.push(index)
+ }else if(action==='rain'){
+  if(farm.harvests<75||farm.log.rain||!farm.plots.some(p=>p&&p.ready>now))return false;
+  farm.log.rain=true;
+  for(const p of farm.plots)if(p&&p.ready>now)p.ready=now
  }else if(action==='water'){
   if(level<3||!farm.plots.some(p=>p&&!p.watered&&p.ready>now))return false;
   for(const p of farm.plots)if(p&&!p.watered&&p.ready>now){p.ready=now+Math.ceil((p.ready-now)/2);p.watered=true}
  }else if(action==='plantAll'){
   if(level<4||!seed||!farm.plots.includes(null))return false;
-  farm.plots=farm.plots.map(p=>p||plant(crop))
+  farm.plots=farm.plots.map((p,i)=>p||plant(crop,i))
  }else if(action==='collect'){
   if(level<5||stored(farm)>=capacity(farm)||!farm.plots.some(p=>p&&p.ready<=now))return false;
   for(let i=0;i<farm.plots.length;i++)harvest(i)
  }else if(action==='plot'&&index<farm.plots.length&&seed){
-  if(!farm.plots[index])farm.plots[index]=plant(crop);
+  if(!farm.plots[index])farm.plots[index]=plant(crop,index);
   else if(!harvest(index))return false
  }else if(action==='mill'){
   if(!crops[index]||!spend([[index,1]]))return false;
@@ -169,6 +191,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   if(!farm.queue.length||farm.queue[0].ready>now)return false;
   while(farm.queue[0]?.ready<=now){farm.food+=recipes[farm.queue.shift().index].food;record('cooked')}
  }else if(action==='deliver'){
+  if(farm.harvests<3)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
   farm.stars+=order[2];record('delivered')
@@ -206,8 +229,14 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  function harvest(i){
   const p=farm.plots[i];
   if(!p||p.ready>now||stored(farm)>=capacity(farm))return false;
-  farm.stock[p.crop]++;if(level>=7)farm.food++;
-  record('harvests');farm.plots[i]=level>=10&&farm.replant?plant(p.crop):null;
+  const floor=Math.floor(i/3);
+  farm.stock[p.crop]+=floor===4&&stored(farm)+1<capacity(farm)?2:1;
+  if(level>=7)farm.food++;
+  if(farm.awakened.includes(id))farm.food+=2;
+  if(farm.improved.includes(floor))farm.food++;
+  if(floor===2)farm.food++;
+  if(floor===3&&p.watered)farm.stars++;
+  record('harvests');farm.plots[i]=level>=10&&farm.replant?plant(p.crop,i):null;
   return true
  }
  user.farm=gardenState(farm);

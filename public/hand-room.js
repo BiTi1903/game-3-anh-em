@@ -128,14 +128,14 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
  }
  q('.handDrawer').onclick=async e=>{
   const btn=e.target.closest('button');if(!btn)return;
-  tone();
   if(btn.hasAttribute('data-finger')){
+   tone('finger');
    slot=+btn.dataset.finger;sample=owned.slice();
    if(store)sample[slot]=catalog[slot].findIndex(e=>e.price);
    update(true);return
   }
   if(btn.hasAttribute('data-sample')){
-   const n=+btn.dataset.sample;
+   const n=+btn.dataset.sample;tone('tryJewel');
    sample[slot]=n;
    if(handAccess(user,catalog[slot][n]).owned)owned[slot]=n;
    update();return
@@ -146,10 +146,10 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
    if(quests&&(!item.price||user.coins<item.price)){quests();return}
    if(item.price&&user.coins>=item.price&&!(await confirmPurchase(item.name,item.price,user.coins)))return;
    if(!purchaseHand(user,slot,n)){toast('Kiếm thêm vàng từ đơn khách, nhiệm vụ, bắn súng hoặc mê cung nhé!');return}
-   owned[slot]=n;save();update(true);toast('Đã mua '+item.name+'! Chọn Đeo ngay để dùng.');return
+   tone('buy');owned[slot]=n;save();update(true);toast('Đã mua '+item.name+'! Chọn Đeo ngay để dùng.');return
   }
   if(!equipHands(user,sample))return;
-  save();close();toast('Đã lưu bộ tay bếp.')
+  tone('handSave');save();close();toast('Đã lưu bộ tay bếp.')
  };
  update(true)
 }

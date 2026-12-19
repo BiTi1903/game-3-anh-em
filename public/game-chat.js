@@ -123,13 +123,13 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
   panel.hidden=true;toggle.setAttribute('aria-expanded','false')
  }
  toggle.onclick=()=>{
-  tone();
+  tone(panel.hidden?'chatOpen':'chatClose');
   if(!panel.hidden){close();return}
   panel.hidden=false;pop.hidden=true;toggle.setAttribute('aria-expanded','true');
   markRead();fit();draw(true);
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  };
- $('.gcClose').onclick=close;
+ $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
   if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))close()
  },true);

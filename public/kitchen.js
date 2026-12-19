@@ -126,27 +126,29 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    if(id!==epoch)return;
    if(r.paidRev)cloud.confirmPayment(r.paidRev);
    if(!r.receiptOnly)receive(r);
-   if(entry){queue.shift();reward(r.result)}
+   if(entry){queue.shift();soundFor(entry.cmd);reward(r.result)}
    if(r.receiptOnly){hide();onBack();toast('Đã nhận thưởng. Mở lại bếp để tiếp tục.');return}
    orders();
    if(!queue.length&&m('[data-pan=discard]')){close();back()}
   }catch(e){
    if(id!==epoch)return;
    if([401,403,404,412].includes(e.status)){hide();onBack();toast(e.message);return}
-   if(e.status===400&&entry){queue.shift();msg(e.message)}
+   if(e.status===400&&entry){queue.shift();tone('error');msg(e.message)}
    else{msg('Đang kết nối lại…');delay=1400}
   }finally{if(id===epoch){busy=false;schedule((queue.length||pendingPose)&&delay!==1400?10:delay)}}
  }
+ function soundFor(cmd){
+  if(cmd.type!=='collect')tone('pan:'+cmd.type)
+ }
  function send(cmd){
   if(!visible)return;
-  tone();
   if(!offline){
    if(queue.length>=3){msg('Đang lưu thao tác…');return}
    queue.push({cmd,nonce:crypto.randomUUID()});schedule(0);return
   }
   const next=JSON.parse(JSON.stringify(state)),result=operate(next,me,cmd,clock());
-  if(result.error){msg(result.error);return}
-  state=next;
+  if(result.error){tone('error');msg(result.error);return}
+  soundFor(cmd);state=next;
   if(!persist('anh3.d1.kitchen.'+code,state))toast('Bộ nhớ máy đã đầy.');
   reward(result);orders()
  }
@@ -329,6 +331,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  function action(e){
   const b=e.target.closest('[data-pan]');if(!b)return;
   const k=b.dataset.pan,v=b.dataset.value,n=+v;
+  if(k==='snap')tone('shutter');else if(['camera','more','help','back','ok','poses'].includes(k))tone(k);
   if(k==='mode'){mode=v;menu(m('#panCode').value);return}
   if(k==='create'){enter();return}
   if(k==='resume'){enter(v);return}

@@ -40,7 +40,7 @@ export function tour(tone){
   }
   d.onclick=e=>{
    const k=e.target.closest('button')?.dataset.tour;
-   if(!k)return;tone();
+   if(!k)return;tone(k==='next'?'tutorial':k,n);
    if(k==='skip'||k==='next'&&n===steps.length-1){d.close();return}
    n=Math.max(0,n+(k==='prev'?-1:1));paint()
   };

@@ -108,3 +108,57 @@ test('Retired pieces are removed from saves and favorites without a refund or a 
  assert.ok(validEconomy(after,before));
  after.purchases=[];assert.equal(validEconomy(after,before),false)
 });
+
+test('Awakening is paid once per max-level pet and only the garden helper grants food',()=>{
+ let u=player({farm:{nursery:2,hatched:[1,2],fed:{1:65,2:50},harvests:25,stars:50,stock:[0,0,0,0,0,4,0,0,2]}});
+ u.look[32]=1;
+ assert.equal(tend(u,2,'awaken'),false);
+ assert.ok(tend(u,1,'awaken'));u=reload(u);
+ assert.equal(tend(u,1,'awaken'),false);
+ assert.deepEqual([u.look[51],u.farm.stars,u.farm.stock[5],u.farm.stock[8]],[10,25,2,1]);
+ assert.deepEqual(u.farm.awakened,[1]);
+ for(const id of [1,2]){
+  assert.ok(tend(u,id,'helper'));
+  assert.ok(tend(u,id,'plot',id,0,100));
+  const food=u.farm.food;
+  assert.ok(tend(u,id,'plot',id,0,15100));
+  assert.equal(u.farm.food-food,id===1?3:1)
+ }
+});
+
+test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',()=>{
+ let u=player({farm:{harvests:17,stars:40}});
+ assert.equal(tend(u,0,'improve',1),false);
+ assert.equal(tend(u,0,'plot',6),false);
+ assert.ok(tend(u,0,'plot',3,0,0));
+ assert.equal(u.farm.plots[3].ready,12000);
+ assert.ok(tend(u,0,'plot',3,0,12000));
+ assert.ok(tend(u,0,'improve',2));
+ u=reload(u);
+ assert.equal(u.farm.stars,25);assert.equal(tend(u,0,'improve',2),false);
+ assert.equal(tend(u,0,'improve',3),false);
+ assert.ok(tend(u,0,'plot',6,0,0));assert.ok(tend(u,0,'plot',6,0,15000));
+ assert.equal(u.farm.food,2);
+ u=player({farm:{harvests:75,nursery:2,hatched:[1],fed:{1:5},stock:[21]}});
+ for(const i of [9,12,13])assert.ok(tend(u,1,'plot',i,0,0));
+ assert.ok(tend(u,1,'water',0,0,0));
+ for(const i of [12,9])assert.ok(tend(u,1,'plot',i,0,7500));
+ assert.equal(u.farm.stock[0],24);assert.equal(u.farm.stars,1);
+ assert.equal(tend(u,1,'plot',13,0,7500),false);
+ assert.ok(tend(u,1,'mill',0));assert.ok(tend(u,1,'plot',13,0,7500));
+ assert.equal(u.farm.stock[0],24)
+});
+
+test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnight and never doubles as watering',()=>{
+ let now=Date.parse('2026-03-10T16:59:59Z');
+ let u=player({farm:{harvests:74}});
+ const act=(op,i=0)=>tend(u,0,op,i,0,now);
+ assert.ok(act('plot'));assert.equal(act('rain'),false);
+ now+=15000;assert.ok(act('plot'));
+ assert.equal(act('rain'),false);
+ now=Date.parse('2026-03-11T16:59:59Z');
+ assert.ok(act('plot',9));assert.ok(act('rain'));assert.ok(act('plot',9));
+ assert.equal(u.farm.stars,0);assert.ok(act('plot',12));
+ u=reload(u);assert.equal(act('rain'),false);
+ now+=1000;assert.ok(act('rain'));assert.ok(act('plot',12))
+});

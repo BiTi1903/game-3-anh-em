@@ -152,7 +152,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  root.onclick=async e=>{
   if(locked||requesting)return;
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  const d=b.dataset;tone();
+  const d=b.dataset;tone(d.b||Object.keys(d)[0]);
   if('tab' in d){page=Number(d.tab);reflect();$('#bpPanels').scrollTop=0;return}
   if('stamp' in d){
    if(o.stickers.length>=16){toast('Mỗi ảnh gắn được 16 sticker.');return}

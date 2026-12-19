@@ -46,10 +46,6 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
  #battle #touchAim i{background:linear-gradient(#ffe456,#ff9b18);font-size:19px}
  #battle #touchMove i{background:linear-gradient(#45baff,#1673d6)}
  #battle #touchMove i:after{content:"";width:38%;aspect-ratio:1;border-radius:50%;border:2px solid #fff9}
- #battle :is(#boost,#reload){height:49px;width:49px;border-radius:16px;left:auto;right:auto;bottom:calc(var(--ctl-y) + var(--ctl) + 12px)}
- .largeTouch #battle :is(#boost,#reload){width:56px;height:56px}
- #battle #reload{right:var(--off-r);font-size:20px}
- #battle #boost{left:var(--off-l);font-size:16px}
  #battle #ammo{bottom:var(--ctl-y);font-size:14px;white-space:nowrap;padding:.55em .76em}
  #battle #feed{top:calc(var(--notch) + 55px);right:var(--off-r)}
  #maze .mHeader{top:max(2%,calc(var(--notch) + 5px));left:max(2%,var(--safe-l));right:max(2%,var(--safe-r))}
@@ -77,8 +73,6 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
 }
 @media(orientation:landscape) and (pointer:coarse){
  #battle {--ctl-y:max(4dvh,calc(var(--home) + 7px),var(--host-space,0px))}
- #battle #boost{left:calc(var(--off-l) + var(--ctl) + 11px);bottom:var(--ctl-y)}
- #battle #reload{right:calc(var(--off-r) + var(--ctl) + 11px);bottom:var(--ctl-y)}
  #battle #ammo{bottom:max(4dvh,calc(var(--home) + 6px))}
  #lobby #tools{gap:5px}
  #lobby header{left:max(2%,var(--safe-l));right:max(2%,var(--safe-r))}

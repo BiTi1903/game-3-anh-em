@@ -1,9 +1,11 @@
+import {petGrowth,regalia,stardust} from './pet-evolution.js';
 // The large companions use a separate articulated torso, head and tail.
 const palettes=[
  [0xab6743,0xf6dfad,0x58865b],[0x486ea1,0xc6edee,0x52967f],[0xf5e9cb,0xc9553d,0xcd852d],
  [0xffefe0,0xcb7768,0xffce75],[0x186c79,0x82d3be,0xe2ad52],[0xbc733b,0xffebcd,0x704032]
 ];
-export function guardian(pet,id,stage,{group,ball,cyl,ring,bar,batch,silk}){
+export function guardian(pet,id,grade,kit){
+ const {group,ball,cyl,ring,bar,batch,silk}=kit,stage=petGrowth(grade);
  const [fur,light,accent]=palettes[id-16],gold=0xe4ae50,ink=0x302138;
  const {PI,cos,sin}=Math,sides=[-1,1],rig=group(pet),parts=[];
  const deer=id===16,whale=id===17,fox=id===18,horse=id===19,sea=id===20,griffin=id===21;
@@ -65,14 +67,15 @@ export function guardian(pet,id,stage,{group,ball,cyl,ring,bar,batch,silk}){
    if(whale)leaf(wing,.136*s,0,0,.061,.197,light,-s*1.22);
    else for(let j=0;j<7;j++){
     const feather=group(wing);feather.rotation.z=s*(.53-j*.185);
-    const length=.205-j*.016;
+    const length=.167+.009*stage-j*.013;
     ball(feather,s*length,0,-.015*j,length,.041,.02,j%2?light:accent,10);
     ball(feather,s*length*.76,0,.018-.015*j,length*.8,.036,.018,horse?fur:light,10)
    }
   }
  }
  if(fox){
-  for(let i=-4;i<=4;i++){
+  const fan=grade>=8?4:grade>=5?3:grade>=2?2:1;
+  for(let i=-fan;i<=fan;i++){
    const tail=joint(body,0,0,-.166,(m,t)=>{m.rotation.z=i*.351+.07*sin(t*2+i);m.rotation.x=-.38-.09*cos(t+i)});
    leaf(tail,0,.244,0,.069,.235,i%2?light:fur,.09);
    leaf(tail,-.026,.411,0,.053,.111,i%2?fur:light,.28)
@@ -119,7 +122,9 @@ export function guardian(pet,id,stage,{group,ball,cyl,ring,bar,batch,silk}){
   }
  }
  for(const {node} of [...parts].reverse())batch(node);
- batch(head);batch(body);
+ regalia(head,id,grade,kit);
+ batch(head,true);batch(head);batch(body);
+ const sparkle=stardust(pet,id,grade,kit);
  let start=-2,action;
  pet.animated=true;
  pet.react=k=>{
@@ -129,6 +134,7 @@ export function guardian(pet,id,stage,{group,ball,cyl,ring,bar,batch,silk}){
  pet.animate=t=>{
   const phase=Math.min(1,Math.max(0,(t-start)/1.35)),pulse=sin(PI*phase);
   const hop=action==='play'?pulse:0;
+  sparkle(t,hop,action==='pet'?pulse:0);
   rig.position.y=.067*hop+(whale||flying||sea?.041:.011)*sin(t*2.5);
   rig.rotation.y=(whale||sea?-.59:-.24)+.18*sin(t*1.64)+(action==='play'?2*PI*phase*phase*(3-2*phase):0);
   head.rotation.z=.06*sin(t*2.2)+(action==='pet'?.37*pulse:0);

@@ -55,7 +55,7 @@ export const lookLength=9+options.length;
 export const outfitOrder=[21,48,23,24];
 export const fixedSlots=[0,4,5,8,22,46,47,49];
 export const retiredKey=key=>/^(21:(23|24|25|26|29|30|31|32)|23:(22|23|24|25|28|29|30|31))$/.test(key);
-export const cleanLook=look=>Array.from({length:lookLength},(_,i)=>Math.max(0,Math.min(i<7||i>=50?3:options[i-7].list.length-1,Number(look?.[i])|0)));
+export const cleanLook=look=>Array.from({length:lookLength},(_,i)=>Math.max(0,Math.min(i===51?10:i<7||i>=50?3:options[i-7].list.length-1,Number(look?.[i])|0)));
 // Numeric positions in existing saves never shift. Empty titles are retired IDs.
 // Within each list the first 'free' entries are available on the first fitting.
 const cuts={

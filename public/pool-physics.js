@@ -43,7 +43,7 @@ export function strike(g,dx,dy){
  cue.vx=dx*v;cue.vy=dy*v;
  g.rolling=true;g.first=null;g.down=[];g.reason='';return true
 }
-export function physics(g){
+export function physics(g,impacts){
  let moving=false;
  const balls=g.balls;
  for(let i=0;i<balls.length;i++){
@@ -57,8 +57,8 @@ export function physics(g){
    if(x*x+y*y<441){sunk=true;break}
   }
   if(sunk){a.out=true;a.vx=a.vy=0;g.down.push(a.id);continue}
-  if(a.x<R||a.x>W-R){a.x=Math.max(R,Math.min(W-R,a.x));a.vx*=-.86}
-  if(a.y<R||a.y>H-R){a.y=Math.max(R,Math.min(H-R,a.y));a.vy*=-.86}
+  if(a.x<R||a.x>W-R){if(impacts)impacts.rail=Math.max(impacts.rail,Math.abs(a.vx));a.x=Math.max(R,Math.min(W-R,a.x));a.vx*=-.86}
+  if(a.y<R||a.y>H-R){if(impacts)impacts.rail=Math.max(impacts.rail,Math.abs(a.vy));a.y=Math.max(R,Math.min(H-R,a.y));a.vy*=-.86}
   if(!a.vx&&!a.vy)continue;
   const speed=Math.sqrt(a.vx*a.vx+a.vy*a.vy),drag=speed<4?0:Math.max(0,1-(90/speed+.59)*step);
   a.vx*=drag;a.vy*=drag;
@@ -76,6 +76,7 @@ export function physics(g){
    a.x-=x*q;a.y-=y*q;b.x+=x*q;b.y+=y*q;
    const impulse=((a.vx-b.vx)*x+(a.vy-b.vy)*y)*.98;
    if(impulse<=0)continue;
+   if(impacts)impacts.ball=Math.max(impacts.ball,impulse);
    if(!i)g.first??=b.id;
    a.vx-=x*impulse;a.vy-=y*impulse;b.vx+=x*impulse;b.vy+=y*impulse
   }

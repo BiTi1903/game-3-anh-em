@@ -449,10 +449,11 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  listen(window,'orientationchange',()=>{releaseStick();look=null});
  listen(root,'click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
-  tone();if(b.dataset.m==='exit')onLeave();
+  if(b.dataset.m!=='music')tone(b.dataset.m==='next'?'nextMaze':b.dataset.m);
+  if(b.dataset.m==='exit')onLeave();
   if(b.dataset.m==='music'){
-   if(!user.sound){user.sound=true;user.mazeMusic=true;tone()}else user.mazeMusic=user.mazeMusic===false;
-   if(user.mazeMusic)audio()?.resume();else score.hush();
+   if(!user.sound){user.sound=true;user.mazeMusic=true}else user.mazeMusic=user.mazeMusic===false;
+   tone(user.mazeMusic?'musicOn':'musicOff');if(!user.mazeMusic)score.hush();
    musicLabel();save()
   }
   if(b.dataset.m==='ready'){ready=true;submit()}
