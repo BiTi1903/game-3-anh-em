@@ -1,11 +1,14 @@
-import {gait} from './locomotion.js?v=cf57867c30e8';
-import {makePet,animatePet} from './pets.js?v=cf57867c30e8';
-import {adorn} from './finery.js?v=cf57867c30e8';
-import {hairPaint,fabrics,eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=cf57867c30e8';
-import * as T from './three.module.min.js?v=cf57867c30e8';
-import {RoundedBoxGeometry} from './rounded.js?v=cf57867c30e8';
-import {thumb} from './food-art.js?v=cf57867c30e8';
-import {mealModel} from './meal-model.js?v=cf57867c30e8';
+import {tailoring} from './tailoring.js?v=3f3e879598fb';
+import {atelier} from './atelier.js?v=3f3e879598fb';
+import {hairLocks} from './runway.js?v=3f3e879598fb';
+import {gait} from './locomotion.js?v=3f3e879598fb';
+import {makePet,animatePet} from './pets.js?v=3f3e879598fb';
+import {adorn} from './finery.js?v=3f3e879598fb';
+import {hairPaint,fabrics,eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=3f3e879598fb';
+import * as T from './three.module.min.js?v=3f3e879598fb';
+import {RoundedBoxGeometry} from './rounded.js?v=3f3e879598fb';
+import {thumb} from './food-art.js?v=3f3e879598fb';
+import {mealModel} from './meal-model.js?v=3f3e879598fb';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -168,10 +171,12 @@ export function studio({compact=false}={}){
   g.userData.twinkle=true;
   return g
  }
+ const tailor=tailoring({compact,geo,mesh,bar,ball,box});
  function chef(parent,hero,look=[],name='',customer=false,armed=false,hands=null,rig=null){
   const rigged=!!rig,arenaKit=rig==='arena';
   if(hero===0||hero===1)look=lookFor(hero,look);
-  const hue=[0xff5297,0x4462c6,0xaa55de,0xffad29][hero]||0xde567f;
+  const theme=atelier[look[21]-41],footwear=atelier[look[24]-12]?.colors;
+  const hue=theme?.colors[3]||[0xff5297,0x4462c6,0xaa55de,0xffad29][hero]||0xde567f;
   const color=hairPaint[look[8]]||[hue,0xf69494,0x5197d4,0xe1cebd][look[0]||0]||hue;
   const base=[0xd93667,0x2780cc,0x9a4acd,0x169872][hero],apron=fabrics[look[22]]||[base,0x24afd5,0xffae2c,0xb078ee][look[4]||0]||base;
   const skin=skinOf(look),a=group(parent),top=group(a,0,1.306,0),limbs=[],knees=[];
@@ -190,10 +195,11 @@ export function studio({compact=false}={}){
     glint.rotation.z=.24+i*.16
    }
   }
-  const boot=fabrics[look[47]]||[0,0x59d3bf,red,brass][look[5]]||[navy,0xba6544,peach,0xb27644,ivory,brass,0xd9589c,0x1b5496,ivory,0x222743][shoes]||navy;
+  const boot=fabrics[look[47]]||footwear?.[0]||[0,0x59d3bf,red,brass][look[5]]||[navy,0xba6544,peach,0xb27644,ivory,brass,0xd9589c,0x1b5496,ivory,0x222743,0xeedaf6,0x493358][shoes]||navy;
   const badge=(p,x,y,z,w,k)=>flat(p,x,y,z,w,w,icon(k));
 
-  const cloth=coat||customer?apron:ivory;
+  const cloth=theme?.colors[0]||(coat||customer?apron:ivory);
+  const classic=coat<21;
   for(const u of [-1,1]){
    const leg=group(a,.132*u,.47,0);limbs.push(leg);
    const sock=skirt===2?(bottom||0x3364a2):skirt===4?ivory:skin;
@@ -207,14 +213,15 @@ export function studio({compact=false}={}){
     cyl(leg,0,-.16,0,.121,.021,new T.Color(denim).lerp(new T.Color(trim),.19))
    }
    if(skirt===4)for(let i=0;i<3;i++)cyl(leg,0,-.129-i*.057,0,.086,.026,bottom||peach);
-   box(shin,0,-.183,.045,.232,.152,.315,boot,.061);
-   box(shin,0,-.249,.045,.239,.054,.326,trim,.022);
-   box(shin,0,-.121,.104,.135,.03,.052,trim,.012);
-   if(shoes===1)cyl(shin,0,-.087,0,.112,.194,boot);
-   if(shoes===2||shoes===3||shoes===4)badge(shin,0,-.144,.203,.14,shoes===2?'bow':shoes===3?'bear':'heart');
+   tailor.shoes(shin,u,shoes,boot,footwear?.[1]||trim,footwear?.[2]||apron);
+   if(shoes===3||shoes===4)badge(shin,0,-.144,.203,.14,shoes===3?'bear':'heart');
    const arm=group(a,u*.267,.868,0);limbs.push(arm);
-   bar(arm,[0,0,0],[u*.064,-.21,.065],.104,cloth);
-   if(look[49]||coat===0)bar(arm,[u*.044,-.144,.044],[u*.057,-.186,.058],.11,trim);
+   if(classic){
+    ball(arm,u*.01,-.038,.01,.113,.106,.111,cloth,12);
+    bar(arm,[u*.015,-.047,.014],[u*.064,-.217,.068],.106,cloth);
+    if(look[49]||coat<4)bar(arm,[u*.044,-.144,.044],[u*.057,-.186,.058],.109,trim);
+    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.109,bottom||trim)
+   }else bar(arm,[u*.04,-.13,.04],[u*.064,-.22,.065],.079,skin);
    const glove=hands?.indices[0]?hands.palette[0]:skin;
    ball(arm,.062*u,-.24,.075,.097,.099,.096,glove);
    if(hands){
@@ -227,25 +234,41 @@ export function studio({compact=false}={}){
    if(coat===5)for(let i=0;i<3;i++)cyl(arm,.024*u,-.05*i,.02,.106,.019,trim);
    if(coat===6)orb(arm,0,-.029,0,.137,peach)
   }
-  cyl(a,0,.71,0,.239,.424,cloth,.276,22);
-  cyl(a,0,.433,0,.267,.142,bottom||(skirt===2?0x4568a4:navy),.255);
-  if([1,3,5].includes(skirt)||coat===6)for(let i=0;i<(skirt===3?3:1);i++){
-   const y=.465+i*.062,r=.386-i*.037;
-   cyl(a,0,y,0,.248,.199,bottom||(skirt===5?peach:apron),r,26);cyl(a,0,y-.091,0,r,.021,trim)
+  if(classic)tailor.jacket(a,cloth,customer&&(look[49]||coat<=2)?trim:null,false);
+  if(skirt<20)cyl(a,0,.433,0,.261,.142,bottom||(skirt===2?0x4568a4:navy),.251);
+  if([1,3,5].includes(skirt)){
+   const fabric=bottom||(skirt===5?peach:apron);
+   tailor.skirt(a,fabric,trim,.54,skirt===3?.277:.321,.397,10);
+   if(skirt===3)tailor.skirt(a,fabric,trim,.563,.387,.379,10)
   }
-  if(!customer||coat===3){
+  if(coat===3||!customer&&classic){
    box(a,0,.641,.243,.397,.4,.104,customer?(bottom||0x5577bd):apron,.042);
    box(a,0,.561,.301,.227,.11,.027,oat,.011);
    for(let u of [-1,1])bar(a,[.175*u,.905,.124],[.133*u,.711,.286],.031,apron)
   }
-  if(coat===1||coat===4)for(let u of [-1,1])bar(a,[.194*u,.888,.18],[0,.7,.298],.033,trim);
-  if(coat===2){ring(a,0,.869,0,.26,.07,apron,true);for(let u of [-1,1])bar(a,[.1*u,.862,.272],[.066*u,.652,.299],.012,trim)}
-  if(coat===4||coat===5)for(let i=0;i<4;i++)orb(a,0,.758-.078*i,.303,.021,brass);
-  if(look[49]||coat===0){
-   if(customer)cyl(a,0,.521,0,.276,.034,trim,.284,22)
+  if(coat===1||coat===4)for(const u of [-1,1]){
+   const edge=coat===1?bottom||trim:trim;
+   bar(a,[.192*u,.87,.16],[0,.689,.262],.042,edge);
+   if(coat===1){
+    bar(a,[.18*u,.878,.192],[0,.716,.291],.009,cloth);
+    if(!print&&!neck&&!pendant){
+     ball(a,u*.063,.701,.296,.073,.046,.036,edge,10).rotation.z=u*.27;
+     bar(a,[0,.687,.278],[u*.061,.581,.26],.023,edge)
+    }
+   }
   }
+  if(coat===1&&!print&&!neck&&!pendant)orb(a,0,.702,.332,.034,brass);
+  if(coat===2){
+   ring(a,0,.866,0,.244,.074,apron,true,20);
+   for(const u of [-1,1]){
+    bar(a,[.087*u,.853,.298],[.062*u,.692,.276],.012,trim);
+    ball(a,u*.062,.692,.277,.016,.024,.016,brass,8);
+    bar(a,[.103*u,.614,.237],[.152*u,.559,.215],.012,trim)
+   }
+  }
+  if(coat===4||coat===5)for(let i=0;i<3;i++)ball(a,0,.684-.063*i,.26,.02,.02,.016,brass,8);
   if(print&&print!==7&&coat<21){
-   const z=(!customer||coat===3)?.326:coat>=11?.316:.274;
+   const z=(!customer||coat===3)?.326:coat>=11?.316:.26;
    if(print===4){
     if(!customer||coat===3){
      for(let y of [.68,.742])box(a,0,y,z,.339,.03,.017,trim,.008)
@@ -290,7 +313,6 @@ export function studio({compact=false}={}){
    ball(a,u*(.334+i*.054),.644+i*.086,-.252,.099,.231,.063,c).rotation.z=-u*(.73+i*.052)
   }
   ball(top,0,.04,-.055,.461,.441,.433,color,28);
-  ball(top,0,.22,.16,.32,.075,.28,new T.Color(color).lerp(new T.Color(ivory),.28),18);
   ball(top,0,-.036,.081,.413,.366,.379,skin,28);
   for(let i=-2;i<=2;i++)ball(top,.118*i,-.026,-.346+.015*i*i,.107,style===3?.544:.227,.098,color);
   if(style===6){
@@ -371,13 +393,7 @@ export function studio({compact=false}={}){
   if(hero===1&&style===0&&!cap&&!funHat&&!tiara){
    for(const s of [-1,1])ball(top,s*.048,.425,.046,.063,.124,.072,color).rotation.z=-s*.74
   }
-  const count=bang===3?7:5;
-  for(let i=0;i<count;i++){
-   const x=(i-(count-1)/2)*(.689/count);
-   const m=ball(top,x,.229+(bang===4?.032*Math.cos(i*3):0),.361-.034*(x/.134)**2,.525/count,bang===2?.092+Math.abs(x)*.291:.127,.077,color,16);
-   m.rotation.z=bang===0?-.44:bang===2?Math.sign(x)*.58:bang===5?.81:0;
-   ball(top,x-.026,.249,.432-.031*(x/.134)**2,.023,.012,.008,new T.Color(color).lerp(new T.Color(ivory),.23))
-  }
+  hairLocks(top,style,bang,color,{ball,group,sew:tailor.sew});
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
   if(nose!==3)ball(top,0,-.093,.465,nose===1?.033:.019,nose===1?.022:.015,.013,nose===2?peach:new T.Color(skin).multiplyScalar(.78));
   const lipstick=lip?(makeup[lip]||espresso):([4,5,12,13,14,15].includes(look[15])?0xff998d:espresso);
@@ -596,7 +612,7 @@ export function studio({compact=false}={}){
    if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
-  const fabricMotion=adorn(look,a,top,limbs,{group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  const fabricMotion=adorn(look,a,top,limbs,{tailor,compact,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   const animated=!!(fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);

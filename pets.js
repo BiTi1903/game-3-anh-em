@@ -1,6 +1,6 @@
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=cf57867c30e8';
+import * as T from './three.module.min.js?v=3f3e879598fb';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44];

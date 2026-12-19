@@ -1,4 +1,4 @@
-import {options,offer,fits} from './closet.js?v=cf57867c30e8';
+import {options,offer,fits} from './closet.js?v=3f3e879598fb';
 const outfits=[
 ['Tóc gốc','Đào tuyết','Xanh biển','Bạch kim xưa'],
 ['Không đội','Mầm non','Vòng thiên sứ','Vương miện cổ'],
@@ -39,6 +39,13 @@ export function choose(look,slot,item){
  const copy=look.slice(),old=original.indexOf(slot);
  if(old>=0)copy[old]=0;
  copy[slot]=0;copy[item.key]=item.i;
+ // A new designer piece starts in its own fabric. Colours can be adjusted
+ // afterwards and selecting the same piece keeps the custom palette.
+ if(look[slot]!==item.i){
+  if(slot===21&&item.i>=41)copy[4]=copy[22]=copy[49]=0;
+  if(slot===23&&item.i>=40)copy[46]=0;
+  if(slot===24&&item.i>=12)copy[5]=copy[47]=0
+ }
  if(item.i){
   for(const other of overrides[slot]||[]){
    copy[other]=0;

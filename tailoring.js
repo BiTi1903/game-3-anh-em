@@ -1,0 +1,56 @@
+import * as T from './three.module.min.js?v=3f3e879598fb';
+
+// Rings are [height, width radius, depth radius, forward offset, fold depth].
+// Shared seam vertices keep normals continuous around each garment.
+export function surface(rows,segments,folds=0){
+ const points=[],indices=[];
+ for(const [j,[y,x,z=x,offset=0,depth=0]] of rows.entries()){
+  for(let i=0;i<segments;i++){
+   const t=i*Math.PI*2/segments,wave=depth*Math.cos(folds*t);
+   points.push((x+wave)*Math.sin(t),y+wave*.25,offset+(z+wave)*Math.cos(t));
+   if(!j)continue;
+   const a=(j-1)*segments+i,b=(j-1)*segments+(i+1)%segments;
+   indices.push(a,b,a+segments,b,b+segments,a+segments)
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ return geometry
+}
+export function tailoring({compact,geo,mesh,bar,ball,box}){
+ function sew(p,c,rows,folds=0){
+  const n=folds?folds*(compact?3:5):compact?12:24;
+  const g=geo('fabric:'+folds+':'+rows.join('|'),()=>surface(rows,n,folds));
+  return mesh(p,g,c,0,0,0)
+ }
+ function jacket(body,c,edge,premium){
+  sew(body,c,premium?
+   [[.502,.21],[.5,.288,.274],[.547,.286,.275],[.651,.273,.269],[.784,.276,.263],[.866,.267,.247],[.934,.167,.163],[.942,.012]]:
+   [[.495,.19],[.49,.266,.25],[.529,.277,.261],[.64,.247,.247],[.778,.264,.24],[.872,.255,.219],[.932,.173,.152],[.94,.012]]);
+  if(edge)sew(body,edge,[[.503,.275,.258],[.514,.281,.266],[.54,.276,.264]])
+ }
+ function skirt(body,c,hem,top,bottom,radius,folds){
+  const y=f=>bottom+f*(top-bottom),r=radius;
+  // Turn the edge under the skirt so the lining is visible from below.
+  const edge=[y(.15),r-.009,r*.90-.008,0,.018];
+  sew(body,c,[edge,[y(.45),r-.05,r*.90-.039,0,.013],[y(.77),r-.092,r*.90-.07,0,.008],[top,Math.min(.267,r-.1),.247,0,.002]],folds);
+  sew(body,hem,[[bottom+.014,r-.053,r*.90-.06,0,.013],[bottom,r-.008,r*.90-.01,0,.018],[y(.07),r,r*.90,0,.019],edge],folds)
+ }
+ function shoes(shin,u,id,c,sole,accent){
+  sew(shin,sole,[[-.275,.001,.001,.046],[-.274,.113,.15,.046],[-.259,.126,.17,.048],[-.226,.127,.17,.048],[-.219,.116,.161,.048]]);
+  sew(shin,c,[[-.228,.125,.167,.048],[-.19,.124,.164,.05],[-.158,.118,.147,.045],[-.127,.103,.119,.023],[-.112,.096,.101,.012],[-.121,.076,.079]]);
+  if(id===0||id===5||id>=12&&id%2){
+   for(const d of [0,.031])bar(shin,[-.054,-.133-d,.155+d],[.054,-.133-d,.155+d],.011,sole);
+   bar(shin,[u*.118,-.177,.069],[u*.113,-.142,-.022],.012,accent)
+  }else if(id===2||id>=12&&id%2===0){
+   for(const s of [-1,1])ball(shin,s*.04,-.149,.173,.045,.029,.025,accent,8).rotation.z=s*.39;
+   ball(shin,0,-.149,.191,.022,.025,.021,sole,8)
+  }else if(id===1){
+   sew(shin,c,[[-.17,.112],[-.1,.106],[.008,.118],[.008,.078]]);
+   sew(shin,sole,[[-.03,.118],[-.006,.119]]);
+   box(shin,u*.058,-.057,.094,.049,.035,.024,accent)
+  }
+ }
+ return {sew,jacket,skirt,shoes}
+}

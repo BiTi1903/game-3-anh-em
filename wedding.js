@@ -17,7 +17,7 @@ export function collectionOutfit(look,body,head,limbs,kit){
  const {sin,cos,PI}=Math;
  const petal=(p,x,y,z,w,h,c,a)=>{ball(p,x,y,z,w,h,.04,c,12).rotation.z=a};
  const hat=look[43]-5;
- if(hat>=12){
+ if(hat>=12&&hat<palette.length){
   const [base,edge,detail]=palette[hat];
   for(const s of pair){
    switch(hat){
@@ -60,19 +60,19 @@ export function collectionOutfit(look,body,head,limbs,kit){
    star(head,0,.441,.429,.088,edge)
   }
  }
- if(coat>=0){
+ if(coat>=0&&coat<palette.length){
   const [base,edge,detail]=palette[coat],formal=[1,7,11].includes(coat);
   const bow=(p,x,y,z,c,r)=>{
    for(const s of pair)ball(p,x+s*r,y,z,r*1.18,r*.78,r*.58,c,10).rotation.z=s*.26;
    ball(p,x,y,z+.016,r*.58,r*.61,r*.52,edge,10)
   };
-  cyl(body,0,.717,0,.261,.427,base,.29,24);
+  kit.tailor.jacket(body,base,null,true);
   ring(body,0,.528,0,.288,.022,edge,true);
   for(const s of pair){
    const arm=limbs[s<0?1:3];
    const puff=coat%2===0;
    ball(arm,s*.02,-.048,.012,.135,puff?.122:.14,.141,puff?edge:base,12);
-   cyl(arm,s*.025,-.144,.03,.119,.058,base,.11,14);
+   cyl(arm,s*.038,-.149,.045,.119,.086,base,.11,14);
    ring(arm,s*.025,-.166,.03,.113,.012,edge,true,16);
   }
   if(coat>=12){
@@ -165,20 +165,19 @@ export function collectionOutfit(look,body,head,limbs,kit){
    star(body,.133,.767,.262,.063,detail)
   }
  }
- if(lower>=0){
+ if(lower>=0&&lower<palette.length){
   const [base,edge,detail]=palette[lower];
   cyl(body,0,.466,0,.29,.122,base,.287,24);
   if(lower%2===0){
    const long=[0,6,10,14,18].includes(lower),layers=long?3:lower===2?3:2;
-   const step=long?.115:.069;
-   for(let j=0;j<layers;j++){
-    const r=.368+j*.052,y=.544-step*(j+1);
-    cyl(body,0,y+step*.52,0,r-.079,step*1.16,j%2&&lower===2?edge:base,r,32);
-    ring(body,0,y,0,r,.013,j===layers-1?detail:edge,true,32);
-    for(let i=0;i<14;i++){
-     const t=(i+.5*j)*PI/7;
-     ball(body,sin(t)*r,y,cos(t)*r,.066,.028,.023,edge,8).rotation.y=t
-    }
+   const y=long?.163:lower===2?.245:.285,r=long?.473:.414;
+   kit.tailor.skirt(body,base,detail,.536,y,r,12);
+   if(layers===3)kit.tailor.skirt(body,lower===2?edge:base,edge,.551,y+.108,r-.01,12);
+   if(long)kit.tailor.skirt(body,base,edge,.56,.371,.441,12);
+   for(let i=0;i<12;i++){
+    const t=i*PI/6;
+    const gem=ball(body,(r+.003)*sin(t),y+.054,(r*.9+.002)*cos(t),.019,.025,.015,edge,8);
+    gem.rotation.y=t
    }
    if(lower>=12)for(let i=0;i<12;i++){
     const t=i*PI/6,p=[sin(t),cos(t)],r=long?.423:.392;
