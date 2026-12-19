@@ -1,5 +1,5 @@
-import {sticker,messageLine} from './stickers.js?v=3f3e879598fb';
-import {chatText,EMOTES,reactions} from './chat.js?v=3f3e879598fb';
+import {sticker,messageLine} from './stickers.js?v=1ec2045ae943';
+import {chatText,EMOTES,reactions} from './chat.js?v=1ec2045ae943';
 export {EMOTES,reactions};
 export const phrases={
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],

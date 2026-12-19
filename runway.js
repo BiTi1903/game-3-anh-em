@@ -1,6 +1,7 @@
-import * as T from './three.module.min.js?v=3f3e879598fb';
-import {atelier} from './atelier.js?v=3f3e879598fb';
-import {fabrics} from './closet.js?v=3f3e879598fb';
+import {couture} from './couture.js?v=1ec2045ae943';
+import * as T from './three.module.min.js?v=1ec2045ae943';
+import {atelier} from './atelier.js?v=1ec2045ae943';
+import {fabrics} from './closet.js?v=1ec2045ae943';
 
 const sides=[-1,1],cream=0xfff6e2;
 export function hairLocks(head,style,bang,color,{ball,sew,group}){
@@ -60,7 +61,8 @@ export function runway(look,body,head,limbs,kit,motion){
   ball(p,x,y,z+.031,.059,.059,.032,edge,10);
   ball(p,x,y,z+.055,.037,.035,.022,c,8)
  }
- if(coat>=0){
+ if(Math.max(coat,bottom,crown,back)>=12)couture(look,body,head,limbs,kit,motion);
+ if(coat>=0&&coat<12){
   const [main,lining,accent]=atelier[coat].colors;
   const c=fabrics[look[22]]||main,edge=fabrics[look[49]]||lining;
   const cut=coat>>1,boy=coat%2;
@@ -108,14 +110,14 @@ export function runway(look,body,head,limbs,kit,motion){
    star(body,0,y,.354,.049,cream)
   }else ribbon(body,0,.736,.318,boy?.69:.89,accent,edge)
  }
- if(bottom>=0){
+ if(bottom>=0&&bottom<12){
   const [main,edge,accent]=atelier[bottom].colors;
   const c=fabrics[look[46]]||main,cut=bottom>>1;
   sew(body,c,[[.365,.221,.195],[.42,.275,.25],[.521,.279,.263]]);
   if(bottom%2===0){
    const y=[.286,.301,.313,.251,.163,.198][cut],r=[.39,.412,.38,.426,.466,.47][cut];
    tailor.skirt(body,c,edge,.537,y,r,cut===2?8:12);
-   if(cut>=3)tailor.skirt(body,cut===5?accent:c,cut===4?accent:edge,.529,y+.117,r-.019,10);
+   if(cut>=3)tailor.skirt(body,cut===5?accent:c,cut===4?accent:edge,.552,y+.117,r+.016,12);
    for(let i=0;i<12;i++){
     const pivot=group(body);pivot.rotation.y=i*PI/6;
     if(cut===0||cut===1){
@@ -135,7 +137,7 @@ export function runway(look,body,head,limbs,kit,motion){
    }
   }
  }
- if(crown>=0){
+ if(crown>=0&&crown<12){
   const [c,edge,accent]=atelier[crown].colors;
   const cut=crown>>1;
   if(crown===1||cut===1||crown===9){
@@ -174,7 +176,7 @@ export function runway(look,body,head,limbs,kit,motion){
    }
   }
  }
- if(back>=0)for(const s of sides){
+ if(back>=0&&back<12)for(const s of sides){
   const [c,edge,accent]=atelier[back].colors;
   const wing=group(body,s*.165,.656,-.307),cut=back>>1;
   if(cut===0){

@@ -1,4 +1,5 @@
-import {extendCatalog} from './atelier.js?v=3f3e879598fb';
+import {harvestGoals} from './farm.js?v=1ec2045ae943';
+import {extendCatalog} from './atelier.js?v=1ec2045ae943';
 // 0–6 keep the original equipment slots for existing profiles.
 export const hairPaint=[0,0x432538,0x965134,0xffb23e,0xfa5c93,0xb08bea,0x469bde,0x60ccb3,0xe0dcec,0xcb3846];
 export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0xffebde,0xffd4be,0xf5c6a0,0xe7b798,0xd69b79,0xb9795d,0x995940,0x784635,0x60382e,0x42251f];
@@ -33,7 +34,7 @@ export const options=[
  [5,'Chiều cao','Chuẩn|Nhỏ xíu|Thấp|Cao|Cao nhất',null,5],
  [5,'Thân hình','Chuẩn|Mảnh|Nhỏ|Tròn|Mũm mĩm',null,5],
  [5,'Cỡ đầu','Chuẩn|Nhỏ|Tròn to|Siêu chibi',null,4],
- [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng'],
+ [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh'],
  [7,'Mặt hài','Không|Kính mũi giả|Kính mắt ốc|Ria mèo',null,1],
  [7,'Đồ đội đầu','Không|Chảo trứng|Cục Wi-Fi|Mầm ú',null,1],
  [7,'Hóa trang','Không|Áo bánh mì|Phao vịt|Hộp quà',null,1],
@@ -121,7 +122,7 @@ const rewards={
  23:{5:1,10:3,11:3},
  24:{6:3,7:3},
  28:{1:2,2:2,3:6,4:6,9:10,10:10},
- 32:{6:8,7:12,8:6,9:10,10:14,11:18},
+ 32:{6:8,7:12,8:6,9:10,10:14,11:18,12:20,13:24,14:40,15:50},
  37:{12:1,13:3,14:4,15:6,16:8,17:10,18:12,19:14},
  38:{14:2,15:4,16:6,17:8,18:10,19:12},
  43:{1:3,2:3,3:5,5:5,4:7,6:7,11:11,12:11}
@@ -154,7 +155,8 @@ export function offer(user,slot,index){
  const [first,interval]=pace[slot]||[1,1];
  const need=tier<0?0:rewards[slot]?.[index]??(first+tier*interval);
  const done=user.tasksDone||0;
- const owned=done>=need||index<=(user.unlocked?.[slot]??-1)||user.look?.[slot]===index;
+ const grown=slot===32&&(user.farm?.hatched?.includes(index)||user.farm?.harvests>=harvestGoals[index]);
+ const owned=!!grown||done>=need||index<=(user.unlocked?.[slot]??-1)||user.look?.[slot]===index;
  return {owned,need,left:owned?0:need-done,price}
 }
 export const heightOf=look=>[1,.82,.92,1.09,1.18][look?.[29]||0]||1;

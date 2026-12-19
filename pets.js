@@ -1,14 +1,15 @@
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=3f3e879598fb';
+import * as T from './three.module.min.js?v=1ec2045ae943';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
-const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44];
-const irises=[0,0xa35a59,0x15837a,0x576cd4,0xb94273,0x2680a4,0x068790,0xbc5cc9,0x38bdda,0x71bfff,0xff511f,0x5da638];
+const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
+const irises=[0,0xa35a59,0x15837a,0x576cd4,0xb94273,0x2680a4,0x068790,0xbc5cc9,0x38bdda,0x71bfff,0xff511f,0x5da638,0x2740be,0xf49b18,0xffbf39,0x6c3bba];
 const sides=[-1,1];
 
 export function petFrame(id,stage=0,tile=false){
  // Half-width also encloses the caudal fin at full turn.
+ if(id>=12)return [.095,.755+.113*stage];
  if(id>=8)return [.07,(id===8?1.19:.742)+(id===8?.091:.097)*stage];
  return [.055,tile?.375:.54+.092*stage]
 }
@@ -34,12 +35,13 @@ function star(color){
  return new T.Mesh(geo,color)
 }
 
-export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh},stage=0){
+export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk},stage=0){
  const pet=group(parent);
  pet.name='pet';
  if(!coats[id])return pet;
  const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,dragon=id===6,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
+ const sky=id===12||id===14,phoenix=id===13||id===15;
  const coat=coats[id],accent=fox?0x9cbcff:dragon?0x147888:fish?0xf6811d:cat?0xc6581f:coral;
  const body=group(pet),eyes=group(body),happy=group(body),parts=[];
  const height=mochi?.14:.158;
@@ -68,6 +70,76 @@ export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh
  }
  ball(body,0,0,0,.186,height,.164,coat,24);
  let jaw;
+ if(sky||phoenix){
+  const shade=[0x234997,0xb32a54,0x711a63,0x362684][id-12],tip=[0xb4ffff,0xffdb55,0xffb331,0xbbffff][id-12];
+  if(id>=14){
+   ring(body,0,.217,-.047,.167,.012,tip,true,20);
+   for(let i=-2;i<=2;i++)cyl(body,i*.056,.158,-.074,.003,.149-.028*Math.abs(i),i%2?tip:shade,.049,5)
+  }
+  for(const s of sides){
+   const wing=hinge(.133*s,.001,-.057,s,.32,sky?4.8:3.6,.44);
+   if(sky){
+    // A scalloped membrane, folded over the same shoulder joint as the spars.
+    wing.scale.setScalar(.94+.036*stage);
+    const shape=new T.Shape(),elbow=[s*.151,.129,.009];
+    const tips=[[.41,.098],[.314,-.025],[.195,-.112],[.066,-.129]];
+    shape.moveTo(0,0);
+    shape.lineTo(elbow[0],elbow[1]);
+    shape.quadraticCurveTo(s*.278,.19,s*.41,.098);
+    for(let i=1;i<tips.length;i++){
+     const [x,y]=tips[i],[px,py]=tips[i-1];
+     shape.quadraticCurveTo(s*((x+px)/2-.061),(y+py)/2+.078,s*x,y)
+    }
+    shape.closePath();
+    mesh(wing,new T.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:false,curveSegments:5}),coat,0,0,-.007);
+    bar(wing,[0,0,0],elbow,.016,shade);
+    for(const [x,y] of tips){
+     bar(wing,elbow,[x*s,y,.01],.009,shade);
+     orb(wing,x*s,y,.011,.012,tip)
+    }
+    cyl(wing,s*.154,.177,0,.001,.104,gold,.026,7).rotation.z=-.24*s;
+    ball(wing,s*.145,.128,.018,.034,.049,.018,silk(tip),12);
+    const horn=group(body,s*.092,.12,-.011);horn.rotation.z=-s*.42;
+    cyl(horn,0,.061,0,.012,.172,gold,.047,7);
+    cyl(horn,-s*.031,.08,0,.002,.082,tip,.023,6).rotation.z=s*.81;
+    ball(body,.036*s,-.042,.168,.057,.034,.044,cream,12);
+    orb(body,s*.028,-.027,.205,.008,ink);
+    const whisker=[[s*.073,-.048,.188],[s*.141,-.081,.198],[s*.211,-.072,.197],[s*.239,-.039,.18]];
+    for(let k=1;k<whisker.length;k++)bar(body,whisker[k-1],whisker[k],.006-k*.001,gold)
+   }else{
+    // Long primary feathers with a lighter, tapered inner fan.
+    for(let j=0;j<5;j++){
+     const feather=group(wing);
+     feather.rotation.z=s*(.49-j*.23);
+     const length=.215-j*.021+stage*.009;
+     ball(feather,s*length,0,0,length,.049,.023,j===0?silk(shade):j%2?coat:shade,12);
+     ball(feather,s*length*.85,.006,.018,length*.78,.034,.015,j%2?cream:tip,10);
+     bar(feather,[0,0,.034],[s*length*1.62,0,.032],.003,gold);
+     ball(feather,s*length*1.55,0,.033,.02,.012,.006,coat,8)
+    }
+    ball(body,s*.043,.17,-.003,.033,.102,.024,tip,10).rotation.z=-s*.54;
+    mark(s*.106,.061,.021,.04,gold,-s*.65)
+   }
+  }
+  if(sky){
+   const tail=hinge(0,-.058,-.096,1,-.34,2.8,.48,'y');
+   for(let i=0;i<9;i++){
+    const x=.15*Math.sin(i*.52),y=-.069*Math.sin(i*.62),z=-i*.049;
+    orb(tail,x,y,z,.093-i*.007,coat,10);
+    cyl(tail,x,y+.081-i*.005,z,.002,.072,tip,.027,5)
+   }
+  }else{
+   cyl(body,0,-.031,.182,.001,.073,gold,.034,5).rotation.x=1.87;
+   ball(body,0,.189,-.024,.036,.119,.033,shade,10);
+   for(let i=-2;i<=2;i++){
+    const tail=hinge(i*.034,-.085,-.103,1,i*.41,2.7+i*.13,.117);
+    tail.rotation.x=.64;
+    ball(tail,0,-.172,0,.046,.217,.026,i===0?silk(coat):i%2?shade:coat,10);
+    ball(tail,0,-.244,.018,.032,.115,.018,tip,8)
+   }
+  }
+  mark(0,.081,.021,.035,tip)
+ }
  if(dolphin){
   // Tapered body and a hinged horizontal fluke. The nose follows the head.
   const tail=hinge(0,.004,-.076,1,.16,3.1,.2,'x');
@@ -281,14 +353,19 @@ export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh
  if(!fish&&!dolphin&&!mammoth){
   const ribbon=fox?0x8873d2:berry?0x1eaa64:bunny?0x52aee4:dragon?0x147888:cat?0x1aa495:0xff8cae;
   ball(body,0,-.122,.006,.128,.036,.115,ribbon,16);
-  jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4][id],[],false)
+  jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4,1,5,2,1][id],[],false)
  }
  pet.scale.setScalar((dolphin?2.26:mammoth?1.82:tiger?1.68:lion?1.53:1)+.165*stage);
  if(stage>=1){
   ring(body,0,-.103,0,.145,.011,gold,true,18);
   jewel(body,0,-.112,.159,.032,1+id%5,[],false)
  }
- if(stage>=2){
+ if(stage>=2&&(sky||phoenix)){
+  for(const s of sides){
+   ring(body,s*.139,.077,.116,.039,.009,gold,false,12);
+   orb(body,s*.139,.036,.121,.018,white)
+  }
+ }else if(stage>=2){
   for(const s of sides){
    const wing=group(body,.124*s,.004,-.081);
    for(let j=0;j<3;j++)ball(wing,s*(.084-j*.012),.046-j*.042,0,.094-j*.009,.034,.026,j===1?0xabefff:cream,10).rotation.z=s*(.64-j*.24);
@@ -308,7 +385,7 @@ export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh
  for(const {part} of parts)batch(part);
  batch(eyes);batch(happy);batch(body);
  const simple=globalThis.document?.body?.dataset?.graphics==='speed'||globalThis.navigator?.hardwareConcurrency<=4;
- const sparks=Array.from({length:simple?4:6+stage*2},(_,i)=>{
+ const sparks=Array.from({length:simple?3:4+stage},(_,i)=>{
   const glint=star(glow([0xffe983,white,0x79fff8][i%3]));
   pet.add(glint);return glint
  });
@@ -336,12 +413,19 @@ export function makePet(parent,id,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh
   const roar=jaw&&!loving?Math.max(hop,Math.max(0,Math.sin(t*1.18))**12):0;
   if(jaw)jaw.position.y=-.039-roar*.037;
   body.rotation.x=love*.14*Math.sin(progress*10)-.156*roar+(dolphin?.1*breath:0);
+  if(sky||phoenix){
+   body.position.y+=.047+.056*Math.sin(t*3);
+   body.rotation.x+=.12*Math.cos(t*3);
+   body.rotation.z+=(phoenix?.21:.097)*Math.sin(t*2.1);
+   if(!playing)body.rotation.y=sky?.49*Math.sin(t*1.56):.72*Math.sin(t*2.1)
+  }
   if(dolphin&&!playing)body.rotation.y=-.65+.22*breath;
   const squash=.018*breath-.09*love+.04*hop;
   body.scale.set(1-squash*.55,1+squash,1-squash*.55);
   eyes.visible=!(love>.28||(t+id*.31)%3.7<.106);
   happy.visible=!eyes.visible;
   for(const {part,axis,side,angle,speed,amount} of parts){
+   if(sky&&axis==='z')part.rotation.y=side*(.28+.24*Math.cos(t*4.8));
    part.rotation[axis]=side*(angle+amount*(1+hop)*Math.sin(t*speed+hop*6+love*4))
   }
   for(const [i,glint] of sparks.entries()){
@@ -381,7 +465,11 @@ const chatter=[
  'Chíu chíu! Bơi ra khơi nào!|Cả biển hồng lên khi mình nhảy!|Tớ phun cầu vồng cho cậu xem.|Lên lưng tớ, mình lướt sóng!|Vẫy đuôi một cái là mưa luôn!|Ai gọi cục kẹo hồng khổng lồ đó?|Có tiếng cá con gọi mình kìa!|Sóng này vừa đủ để nhào lộn!',
  'Vòi dài gắp topping siêu chuẩn!|Tớ nhớ mọi lần mình gặp nhau.|Một bước của mình bằng mấy bước cậu?|Băng tan rồi, đi chơi thôi!|Ngà của tớ sáng chưa nè?|Tớ ủ ấm cho cả đội nhé!|Bông tuyết vừa đậu lên vòi tớ.|Ôm lấy vòi tớ này!',
  'Grừừ! Ai dám trêu bạn tớ?|Để tớ đi trước mở đường!|Tớ gầm giỏi hơn mèo cam mà!|Nanh bén nhưng ôm rất êm.|Rón rén nào, mình đang phục kích.|Suỵt! Nghe tiếng chân không?|Gừ… bụng tớ kêu đó.|Cậu đếm hết sọc của tớ chưa?',
- 'Bờm hôm nay vào nếp ghê!|Gầm một tiếng chào bình minh!|Cậu là vua của đội mình.|Đón nắng trên đồi với tớ nhé!|Bờm này làm gối êm lắm.|Tớ gác cửa, cậu cứ yên tâm!|Gió ơi, đừng làm rối bờm tớ!|Một tiếng gầm vang khắp đảo!'
+ 'Bờm hôm nay vào nếp ghê!|Gầm một tiếng chào bình minh!|Cậu là vua của đội mình.|Đón nắng trên đồi với tớ nhé!|Bờm này làm gối êm lắm.|Tớ gác cửa, cậu cứ yên tâm!|Gió ơi, đừng làm rối bờm tớ!|Một tiếng gầm vang khắp đảo!',
+ 'Bám chắc nhé, mình cất cánh!|Mây hôm nay mát quá!|Rồng tưới cây bằng mưa nhé?|Mình bay vòng qua vườn nào!',
+ 'Tớ múa một vòng nhé!|Đuôi tớ màu hoàng hôn.|Hoa trong vườn nở rồi kìa!|Một điệu múa gọi nắng!',
+ 'Tớ sưởi ấm vườn nhé!|Tớ ngửi thấy mùi bánh cà rốt.|Mình tìm ngọc trên mây nào!|Cánh rực sáng khi cậu ở bên.',
+ 'Một bông tuyết tặng cậu!|Trượt trên mây nào!|Ai muốn kem cực quang không?|Ngắm vườn từ trên cao cùng tớ nhé!'
 ].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){
