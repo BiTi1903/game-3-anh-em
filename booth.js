@@ -1,7 +1,7 @@
-import {photoBook,packProp,dishName} from './dish-reward.js?v=dfee49a3472e';
-import {cleanLook} from './closet.js?v=dfee49a3472e';
-import {offer,options} from './closet.js?v=dfee49a3472e';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=dfee49a3472e';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=7e1239e7d35f';
+import {cleanLook} from './closet.js?v=7e1239e7d35f';
+import {offer,options} from './closet.js?v=7e1239e7d35f';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=7e1239e7d35f';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -58,11 +58,18 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  const active=()=>!closed&&root.isConnected&&modal.open;
  const send=()=>active()&&!locked?{...my,seen}:undefined;
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let last=0,dirty=false;
+ function tick(now){
+  raf=0;if(!active()||locked)return;
+  if(!document.hidden&&(dirty||now-last>=art.interval)){
+   last=now;dirty=false;art.render(preview,members,o,motion?now/1000:0)
+  }
+  if(motion)raf=requestAnimationFrame(tick)
+ }
  function paint(){
-  if(raf||closed||locked)return;
-  raf=requestAnimationFrame(()=>{
-   raf=0;if(active()&&!locked)art.render(preview,members,o)
-  })
+  dirty=true;
+  if(!raf&&!closed&&!locked)raf=requestAnimationFrame(tick)
  }
  function own(){
   return {id:me(),...info(),photo:my}
@@ -198,7 +205,8 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
   status.textContent='Cả nhóm nhìn vào ống kính nhé!';
   root.classList.add('shooting');
   const until=performance.now()+shot.at-shot.now;
-  art.render(preview,shot.group,shot.style);
+  const moment=(shot.at%60000)/1000;
+  art.render(preview,shot.group,shot.style,moment);
   function countdown(){
    const seconds=clamp(Math.ceil((until-performance.now())/1000),0,3);
    if(seconds){
@@ -207,7 +215,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
    }
    clearInterval(timer);count.textContent='♥';chime();
    const out=document.createElement('canvas');out.width=2048;out.height=1536;
-   art.render(out,shot.group,shot.style);
+   art.render(out,shot.group,shot.style,moment);
    out.toBlob(blob=>{
     if(!active())return;
     url=blob?URL.createObjectURL(blob):out.toDataURL('image/png');

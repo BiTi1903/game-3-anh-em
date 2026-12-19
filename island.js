@@ -1,17 +1,17 @@
-import {preferences,controlsLayout} from './preferences.js?v=dfee49a3472e';
-import {arenaLink} from './live.js?v=dfee49a3472e';
-import {wornHands} from './hand-fashion.js?v=dfee49a3472e';
-import {bootPlaza} from './plaza.js?v=dfee49a3472e';
-import {mixer} from './score.js?v=dfee49a3472e';
-import {shareRoom} from './mobile.js?v=dfee49a3472e';
-import {missions,missionOrder,resetDaily,advanceTasks,rank,progress} from './growth.js?v=dfee49a3472e';
-import {genders,petStage} from './player.js?v=dfee49a3472e';
-import {symbol} from './symbols.js?v=dfee49a3472e';
-import {unlocked,newItems,showPrizes} from './unlocks.js?v=dfee49a3472e';
-import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=dfee49a3472e';
-import {matchReward} from './recipes.js?v=dfee49a3472e';
-import {registerPortrait,names,defaults,ic,item,face,loadArt,drawFaces,drawHero} from './art.js?v=dfee49a3472e';
-import {gunStats,arenaNames,bloomMapCount} from './arena-config.js?v=dfee49a3472e';
+import {preferences,controlsLayout} from './preferences.js?v=7e1239e7d35f';
+import {arenaLink} from './live.js?v=7e1239e7d35f';
+import {wornHands} from './hand-fashion.js?v=7e1239e7d35f';
+import {bootPlaza} from './plaza.js?v=7e1239e7d35f';
+import {mixer} from './score.js?v=7e1239e7d35f';
+import {shareRoom} from './mobile.js?v=7e1239e7d35f';
+import {missions,missionOrder,resetDaily,advanceTasks,rank,progress} from './growth.js?v=7e1239e7d35f';
+import {genders,petStage} from './player.js?v=7e1239e7d35f';
+import {symbol} from './symbols.js?v=7e1239e7d35f';
+import {unlocked,newItems,showPrizes} from './unlocks.js?v=7e1239e7d35f';
+import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=7e1239e7d35f';
+import {matchReward} from './recipes.js?v=7e1239e7d35f';
+import {registerPortrait,names,defaults,ic,item,face,loadArt,drawFaces,drawHero} from './art.js?v=7e1239e7d35f';
+import {gunStats,arenaNames,bloomMapCount} from './arena-config.js?v=7e1239e7d35f';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
@@ -60,17 +60,17 @@ export async function enterIsland(user,sendRoom){
  const cloud=playerCloud({user,toast,panel,act,close});
  user.sales??={pizza:0,tea:0};
  let kitchen,duels,arena,bloom,match;
- async function loadBloom(){return bloom??=await import('./bloom.js?v=dfee49a3472e')}
+ async function loadBloom(){return bloom??=await import('./bloom.js?v=7e1239e7d35f')}
  async function loadKitchen(){
-  const {bootKitchen}=await import('./kitchen.js?v=dfee49a3472e');
+  const {bootKitchen}=await import('./kitchen.js?v=7e1239e7d35f');
   return kitchen??=bootKitchen({cloud,offline,copy,inviteOnline:()=>plaza.pickFriends(),request:extra=>call('pantry',extra),groupPhoto,earn,me,people,playerName,roomCode:()=>connection?.code,user,save,panel,close,toast,chime,tone,esc,onBack:()=>{$('#lobby').hidden=false;refresh()}});
  }
  async function loadDuels(){
-  const {bootDuels}=await import('./duels.js?v=dfee49a3472e');
+  const {bootDuels}=await import('./duels.js?v=7e1239e7d35f');
   return duels??=bootDuels({user,save:()=>{save();if(offline)party()},panel,close,tone,toast,esc,inviteOnline:()=>plaza.pickFriends(),busy:()=>busy||running||!!connection&&!owner()});
  }
  async function loadArena(){
-  return arena??=await import('./play.js?v=dfee49a3472e')
+  return arena??=await import('./play.js?v=7e1239e7d35f')
  }
  async function openMode(load,show){
   const last=mode;
@@ -86,7 +86,7 @@ export async function enterIsland(user,sendRoom){
   if(running||busy)return;
   close();busy=true;
   try{
-   const {bootDiff}=await import('./diff.js?v=dfee49a3472e');
+   const {bootDiff}=await import('./diff.js?v=7e1239e7d35f');
    puzzles??=bootDiff({user,save,toast,tone,chime,onBack:()=>{$('#lobby').hidden=false;refresh()}});
    if(!running&&!$('#lobby').hidden)color?puzzles.openColor():puzzles.open()
   }catch{toast('Chưa tải được trò chơi. Thử lại nhé.')}
@@ -103,7 +103,7 @@ export async function enterIsland(user,sendRoom){
  let selectedGarden=1,seats=2;
  async function mapsGarden(pvp=false){
   try{
-   const {gardens,previewGardens}=await import('./maze.js?v=dfee49a3472e');
+   const {gardens,previewGardens}=await import('./maze.js?v=7e1239e7d35f');
    const needed=Math.max(2,...people().map(p=>p.id+1));seats=Math.max(needed,seats);
    const palette=n=>'#'+n.toString(16).padStart(6,'0');
    const maps=connection?gardens.slice(0,3):gardens;
@@ -126,7 +126,7 @@ export async function enterIsland(user,sendRoom){
   const root=$('#maze'),session=++mazeSession;
   $('#lobby').hidden=true;root.hidden=false;root.textContent='Đang mở mê cung…';
   try{
-   const {startMaze}=await import('./maze.js?v=dfee49a3472e');
+   const {startMaze}=await import('./maze.js?v=7e1239e7d35f');
    if(session!==mazeSession)return;
    maze=startMaze({root,audio:()=>audio,earn,me,people,user,save,toast,chime,tone,initial,live:()=>connection?.race,submit:()=>{if(!inflight)schedule()},code:()=>connection?.code,onLeave:()=>{if(connection?.race){perform('leave');return}closeMaze();$('#lobby').hidden=false;refresh()}})
   }catch(e){
@@ -230,7 +230,7 @@ export async function enterIsland(user,sendRoom){
  }
  async function openEditor(section='closet'){
   try{
-   const {dressing}=await import('./doll.js?v=dfee49a3472e');
+   const {dressing}=await import('./doll.js?v=7e1239e7d35f');
    dressing({section,quests,user,refresh,panel,close,toast,tone})
   }catch{toast('Chưa mở được thời trang. Hãy thử lại nhé.')}
  }
@@ -241,14 +241,14 @@ export async function enterIsland(user,sendRoom){
   const skin=mods.skin||0;
   panel('Kho súng 3 Anh Em','<div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh mất 2 HP. Giữ tối đa 2 giây rồi thả để gây đến 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===false?'Cầm súng ở sảnh':'Cất súng ở sảnh','blue primary')+'<div class="gunMods">'+gunModNames.map(([k,label],idx)=>act('gunMod',label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+(u[i]+1)*300+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div><p class="note">Nâng súng và gắn phụ kiện Pixel cho nhân vật của bạn.</p>','guns')
   const target=modal.querySelector('.skinLink');
-  import('./arcade-art.js?v=dfee49a3472e').then(({blasterIcon,finishes})=>{
+  import('./arcade-art.js?v=7e1239e7d35f').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;
    target.querySelector('small').textContent=finishes[skin]?.[0]||finishes[0][0];
    target.querySelector('canvas').getContext('2d').drawImage(blasterIcon(user,mods),0,0)
   })
  }
  async function skins(){
-  const {blasterIcon,finishes}=await import('./arcade-art.js?v=dfee49a3472e');
+  const {blasterIcon,finishes}=await import('./arcade-art.js?v=7e1239e7d35f');
   if(mode!=='guns'||!modal.open)return;
   panel('Skin súng Pixel','<div class="skinTools">'+act('guns','‹ Kho súng','light')+'<span>Chạm để trang bị</span></div><div class="skins">'+finishes.map(([name],i)=>
    act('applySkin','<canvas width="162" height="134"></canvas><span>'+name+'</span>','light',i)).join('')+'</div>','skins',true);
@@ -286,7 +286,7 @@ export async function enterIsland(user,sendRoom){
   }
   const code=connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=dfee49a3472e');
+   const {enterBooth}=await import('./booth.js?v=7e1239e7d35f');
    if(connection?.code!==code||running||inMaze())return;
    booth?.dispose();
    booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime,tone,
@@ -498,15 +498,15 @@ export async function enterIsland(user,sendRoom){
    row('Hành động',card('map',symbol('aim'),'Đấu súng','Pixel · 8 bản đồ')+
     card('bloom','💣','Bom Hoa',bloomMapCount+' bản đồ')+card('maze',mazeIcon,'Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'))+
    row('Chơi cùng bạn',card('cards','🃏','Tiến lên',offline?'Đấu với máy':'Máy · PvP 2–4')+
-    card('pool','🎱','Bida','2 người cùng máy')+card('caro','❌','Cờ caro','1 đấu 1'))+
+    card('pool','🎱','Bida',offline?'2 người cùng máy':'PvP · Cùng máy')+card('caro','❌','Cờ caro','1 đấu 1'))+
    row('Thư giãn',card('kitchen',symbol('cook'),'Bếp',cooks?cooks+' bạn trong bếp':'Mở quán · Tự do')+
     card('fish','🐠','Cá lớn nuốt cá bé','Chơi đơn')+card('diff',diffIcon,'Tìm điểm khác','Chơi đơn')+
     card('colorFind',colorIcon,'Tìm màu','Chơi đơn'))+'</div>','modes',true)
  }
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
-  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=dfee49a3472e')),
-  pool:()=>openSide(()=>import('./pool.js?v=dfee49a3472e')),fish:()=>openSide(()=>import('./fish.js?v=dfee49a3472e')),
+  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=7e1239e7d35f')),
+  pool:()=>openSide(()=>import('./pool.js?v=7e1239e7d35f')),fish:()=>openSide(()=>import('./fish.js?v=7e1239e7d35f')),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -542,7 +542,7 @@ export async function enterIsland(user,sendRoom){
   },
   profile,characters,store:()=>openEditor('store'),dress:()=>openEditor(),pets:()=>openEditor('pets'),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,reload:()=>arena?.reload(),boost:()=>arena?.boost(),home,
   lastPrizes(){showPrizes(user.lastRewards)},
-  revisit(){close();openMode(()=>import('./tour.js?v=dfee49a3472e'),m=>m.tour(tone))},
+  revisit(){close();openMode(()=>import('./tour.js?v=7e1239e7d35f'),m=>m.tour(tone))},
   toggleGun(){user.armed=!user.armed;refresh();guns()},
   skins,applySkin(i){
    const item=modal.querySelector('.skins button[data-id="'+i+'"]');
@@ -552,7 +552,7 @@ export async function enterIsland(user,sendRoom){
    item.setAttribute('aria-pressed','true');
    toast('Đã trang bị '+item.textContent)
   },
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=dfee49a3472e'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=7e1239e7d35f'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend((u[i]+1)*300,()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(){if(user.gems<10)return;user.gems-=10;user.coins+=300;refresh();wallet();chime()},
@@ -597,7 +597,7 @@ export async function enterIsland(user,sendRoom){
   assetsReady=result.status==='fulfilled';
   if(assetsReady&&!$('#lobby').hidden)showMenu()
  });
- const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=dfee49a3472e'),import('./pets.js?v=dfee49a3472e')]);
+ const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=7e1239e7d35f'),import('./pets.js?v=7e1239e7d35f')]);
  const bubble=document.createElement('div');
  bubble.id='petTalk';bubble.hidden=true;bubble.setAttribute('role','status');
  $('#stage').append(bubble);
@@ -669,7 +669,7 @@ export async function enterIsland(user,sendRoom){
  const linked=query.get('phong');
  const invitedKitchen=query.get('bep');
  if(invitationDuel||linked||invitedKitchen?.length===6)history.replaceState(null,'',location.pathname);
- if(firstVisit&&!modal.open)openMode(()=>import('./tour.js?v=dfee49a3472e'),m=>m.tour(tone));
+ if(firstVisit&&!modal.open)openMode(()=>import('./tour.js?v=7e1239e7d35f'),m=>m.tour(tone));
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)openKitchen(invitedKitchen);

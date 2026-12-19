@@ -1,14 +1,14 @@
-import {roomArt,buildFurniture} from './restaurant-furniture.js?v=dfee49a3472e';
-import {kitchenCamera} from './kitchen-camera.js?v=dfee49a3472e';
-import {actionDuration,performGesture} from './kitchen-actions.js?v=dfee49a3472e';
-import {sticker} from './stickers.js?v=dfee49a3472e';
-import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=dfee49a3472e';
-import * as T from './three.module.min.js?v=dfee49a3472e';
-import {studio,group} from './models.js?v=dfee49a3472e';
-import {gameSurface,followPose,lowPower} from './render.js?v=dfee49a3472e';
-import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=dfee49a3472e';
-import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=dfee49a3472e';
-import {initialLook} from './player.js?v=dfee49a3472e';
+import {roomArt,buildFurniture} from './restaurant-furniture.js?v=7e1239e7d35f';
+import {kitchenCamera} from './kitchen-camera.js?v=7e1239e7d35f';
+import {actionDuration,performGesture} from './kitchen-actions.js?v=7e1239e7d35f';
+import {sticker} from './stickers.js?v=7e1239e7d35f';
+import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=7e1239e7d35f';
+import * as T from './three.module.min.js?v=7e1239e7d35f';
+import {studio,group} from './models.js?v=7e1239e7d35f';
+import {gameSurface,followPose,lowPower} from './render.js?v=7e1239e7d35f';
+import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=7e1239e7d35f';
+import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=7e1239e7d35f';
+import {initialLook} from './player.js?v=7e1239e7d35f';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -138,7 +138,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    for(const f of [0,.2,.4,.6,.8,1])hit(base+height(o)*f,over)
   }
   // A tap on the upper shelves can be nearly horizontal, above the worktop plane.
-  if(!carried(state,own))for(const rack of racks){
+  if(carried(state,own)?.kind!=='part')for(const rack of racks){
    const p=ray.ray.intersectBox(rack.box,rackPoint);
    if(!p||Math.hypot(p.x-at.x,p.z-at.z)>3.25)continue;
    const d=origin.distanceTo(p);
@@ -377,7 +377,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
 }
 
 export {tint};
-import {software} from './render.js?v=dfee49a3472e';
+import {software} from './render.js?v=7e1239e7d35f';
 export function preview(canvas,o){
  const r=software(canvas,true,154000),scene=new T.Scene(),S=studio();
  const g=food(o);scene.add(g);g.rotation.y=-.44;

@@ -1,15 +1,15 @@
-import {confirmPurchase} from './purchase.js?v=dfee49a3472e';
-import {setCount,outfitSet,buySet} from './outfit-sets.js?v=dfee49a3472e';
-import {petMilestones,petStage} from './player.js?v=dfee49a3472e';
-import {remix,recover} from './collection.js?v=dfee49a3472e';
-import * as T from './three.module.min.js?v=dfee49a3472e';
-import {petAction,petLine,petFrame} from './pets.js?v=dfee49a3472e';
-import {studio} from './models.js?v=dfee49a3472e';
-import {rendererFor,software,lowPower} from './render.js?v=dfee49a3472e';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=dfee49a3472e';
-import {symbol} from './symbols.js?v=dfee49a3472e';
-import {items,selected,choose,access} from './wardrobe.js?v=dfee49a3472e';
-import {ic,names} from './art.js?v=dfee49a3472e';
+import {confirmPurchase} from './purchase.js?v=7e1239e7d35f';
+import {setCount,outfitSet,buySet} from './outfit-sets.js?v=7e1239e7d35f';
+import {petMilestones,petStage} from './player.js?v=7e1239e7d35f';
+import {remix,recover} from './collection.js?v=7e1239e7d35f';
+import * as T from './three.module.min.js?v=7e1239e7d35f';
+import {petAction,petLine,petFrame} from './pets.js?v=7e1239e7d35f';
+import {studio} from './models.js?v=7e1239e7d35f';
+import {rendererFor,software,lowPower} from './render.js?v=7e1239e7d35f';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=7e1239e7d35f';
+import {symbol} from './symbols.js?v=7e1239e7d35f';
+import {items,selected,choose,access} from './wardrobe.js?v=7e1239e7d35f';
+import {ic,names} from './art.js?v=7e1239e7d35f';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
@@ -143,13 +143,14 @@ export function portrait3d(el,i,look,armed=false,tile=false){
  el.getContext('2d').drawImage(tmp,0,0,el.width,el.height);v.dispose()
 }
 
-export function dressing({section='closet',quests,user,refresh,panel,close,toast,tone}){
+export function dressing({section='closet',target,quests,user,refresh,panel,close,toast,tone}){
  const modal=document.querySelector('#modal'),$=q=>modal.querySelector(q);
  const hero=user.hero,store=section==='store',pets=section==='pets',poses=section==='poses',ward=!pets&&!poses&&!store;
  let catalog=false,history=[],favorites=Array.isArray(user.favorites)?user.favorites.slice(0,4):[];
- let setView=store,setIndex=setCount-1;
+ let setView=store&&target?.item===undefined,setIndex=target?.index??setCount-1;
  let previewStage=petStage(user.xp);
- let sample=lookFor(hero,user.look),saved=sample,slot=pets?32:poses?38:21,focus=false;
+ let saved=lookFor(hero,target?.base||user.look),slot=pets?32:poses?38:target?.slot??21,focus=false;
+ let sample=target?.item===undefined?saved:choose(saved,slot,items(slot)[target.item]);
  const title=store?'Cửa hàng':pets?'Pet của bạn':poses?'Tạo dáng':'Thời trang';
  const saveLabel=pets?'Lưu Pet':poses?'Lưu dáng':'Mặc ngay';
  panel(title,'<section class="closet"><div class="mirror"><canvas aria-label="Xoay nhân vật 3D"></canvas><button data-room="zoom">Cận mặt</button><button data-room="photo">Chụp ảnh</button><small>↔ Xoay</small><b></b><i class="glints"></i></div><div class="drawers"><div id="categories10"></div><div id="types10"></div><div id="swatch10"></div><div class="wardBuy"></div></div></section>','doll',true);
@@ -157,7 +158,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
  if(ward||store){
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=dfee49a3472e');
+   const {handRoom}=await import('./hand-room.js?v=7e1239e7d35f');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -182,7 +183,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   for(const b of host.querySelectorAll('button[data-opt]')){
    // Keep the full catalogue available for old purchases and saved outfits.
    const featured=filter.value==='featured'&&!filter.hidden;
-   b.hidden=featured?!!simple[slot]?.includes(+b.dataset.opt)&&!b.classList.contains('set'):
+   b.hidden=featured?!setView&&!!simple[slot]?.includes(+b.dataset.opt)&&!b.classList.contains('set'):
     !!filter.value&&!filter.hidden&&filter.value!==b.dataset.state;
    if(!b.hidden)count++
   }
@@ -293,8 +294,10 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   const pack=outfitSet(user,setIndex,saved);
   sample=pack.look;
   if(redraw){
-   shopTabs();
+   if(store)shopTabs();
+   else $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử Set',true)+btn('category',10,'♡ Bộ đã lưu');
    const host=$('#swatch10');
+   host.classList.remove('catalog');
    host.classList.add('illustrated');
    host.innerHTML=Array.from({length:setCount},(_,rank)=>{
     const i=setCount-1-rank;
@@ -309,7 +312,8 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    el.classList.toggle('set',on);el.setAttribute('aria-pressed',String(on))
   }
   filterItems();
-  $('.wardBuy').innerHTML=btn('wearSet',setIndex,pack.price?ic('coin')+buyLabel(pack.price):'Mặc cả Set');
+  if(ward)$('.mirror b').textContent=pack.name;
+  $('.wardBuy').innerHTML=ward&&pack.price?btn('goStore',setIndex,ic('coin')+'Mua Set · '+pack.price+' vàng'):btn('wearSet',setIndex,pack.price?ic('coin')+buyLabel(pack.price):'Mặc cả Set');
   $('.mirror').classList.remove('faceView');
   $('[data-room=zoom]').textContent=focus?'Toàn thân':'Cận mặt';
   v.dress(hero,sample,focus)
@@ -319,12 +323,15 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   $('.mirror b').textContent=store?user.coins+' vàng':pets?(items(32)[sample[32]]?.name||'Pet'):'★ '+(1+(sample[50]||0));
   $('.mirror').style.setProperty('--hue',hero?'#1474a4':'#9a4e96');
   $('.glints').hidden=!setView&&!radiant(sample)&&!pets;
+  if(ward&&redraw){
+   $('#categories10').innerHTML=btn('outfits',setIndex,symbol('shirt')+'Set',setView||catalog)+
+    [3,0,1,2,4,9,5,7].map(n=>btn('category',n,symbol(groupIcons[n]||'extra')+(['Tóc','Mặt','Phấn','Áo','Đồ','Dáng','','Vui','','Đá'][n]),!catalog&&!setView&&n===o.group)).join('')
+  }
   if(setView){showSet(redraw);syncAction();return}
   if(redraw){
-   if(ward)$('#categories10').innerHTML=[10,3,0,1,2,4,9,5,7].map(n=>btn('category',n,symbol(groupIcons[n]||'extra')+(['Tóc','Mặt','Phấn','Áo','Đồ','Dáng','','Vui','','Đá','Bộ'][n]),n===(catalog?10:o.group))).join('');
    $('#swatch10').classList.toggle('catalog',catalog);
    if(catalog){
-    $('#types10').innerHTML='<strong>Bộ sưu tập</strong>'+btn('pin',0,'♡ Lưu bộ');
+    $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử Set')+btn('pin',0,'♡ Lưu bộ');
     $('#swatch10').classList.add('illustrated');
     $('#swatch10').innerHTML=favorites.map((a,n)=>btn('test',n,'<canvas width="100" height="100"></canvas><span>'+('♡ Bộ '+(n+1))+'</span>',false)).join('');
     if(!favorites.length)$('#swatch10').innerHTML='<p class="emptyFit">Chọn Lưu bộ để giữ lại trang phục đang mặc.</p>';tiles([])
@@ -359,7 +366,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    if(!catalog){const a=access(user,slot,list[n]);offerState(b,a);b.classList.toggle('lockedItem',!a.owned)}
   }
   filterItems();
-  $('.wardBuy').innerHTML=cost.owned?btn('apply',i,ic('check')+saveLabel):cost.price?btn('buy',i,ic('coin')+buyLabel(cost.price)):'<button type="button" disabled>'+ic('lock')+' Còn '+cost.left+' nhiệm vụ để mở</button>';
+  $('.wardBuy').innerHTML=cost.owned?btn('apply',i,ic('check')+saveLabel):cost.price?btn(ward?'goStore':'buy',i,ic('coin')+(ward?'Mua · '+cost.price+' vàng':buyLabel(cost.price))):'<button type="button" disabled>'+ic('lock')+' Còn '+cost.left+' nhiệm vụ để mở</button>';
   if(store&&(slot===21&&i>=21||slot===23&&i>=20)){
    $('.wardBuy').insertAdjacentHTML('afterbegin',btn('setPreview',0,'Thử cả bộ'))
   }
@@ -377,11 +384,18 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   const b=e.target.closest('[data-room]');if(!b)return;
   const k=b.dataset.room,n=+b.dataset.opt;tone();
   if(k==='earn'){dispose();quests();return}
+  if(k==='goStore'&&ward){
+   const target=setView?{base:saved,index:setIndex}:{base:saved,slot,item:n};
+   dispose();dressing({section:'store',target,quests,user,refresh,panel,close,toast,tone});return
+  }
   if(k==='outfits'){
+   if(setView&&!b.closest('#swatch10'))return;
+   catalog=false;
    const redraw=!setView;setView=true;setIndex=n;slot=21;focus=false;v.front();update(redraw);return
   }
   if(k==='wearSet'&&setView&&setIndex===n){
    const offer=outfitSet(user,n,saved);
+   if(offer.price&&!store)return;
    if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase(offer.name,offer.price,user.coins)))return;
    const pack=buySet(user,n,saved);
    if(!pack){toast('Còn thiếu '+(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
@@ -412,7 +426,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   if(k==='mix'){swap(remix(user,saved));return}
   if(k==='photo'){
    if(sample!==saved&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=dfee49a3472e').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=7e1239e7d35f').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){
@@ -439,5 +453,6 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    toast(pets?(sample[32]?items(32)[sample[32]].name+' sẽ đi cùng bạn!':'Đã cho Pet nghỉ ngơi.'):poses?'Đã lưu dáng và biểu cảm.':'Đã lưu trang phục cho '+(user.followName?names[hero]:user.name))
   }
  };
- update(true)
+ update(true);
+ if(target)$('#swatch10 button.set')?.scrollIntoView({block:'nearest'})
 }

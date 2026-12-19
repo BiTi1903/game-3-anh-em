@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=dfee49a3472e';
-import {food} from './pantry-art.js?v=dfee49a3472e';
-import {group} from './models.js?v=dfee49a3472e';
-import {skinOf} from './closet.js?v=dfee49a3472e';
+import * as T from './three.module.min.js?v=7e1239e7d35f';
+import {food} from './pantry-art.js?v=7e1239e7d35f';
+import {group} from './models.js?v=7e1239e7d35f';
+import {skinOf} from './closet.js?v=7e1239e7d35f';
 export function hold(actor,s,d,look){
  if(!d)return;
  // Keep the gesturing arm free. Rotate the opposite hand and fit the plate or cup to its palm.
@@ -22,4 +22,14 @@ export function hold(actor,s,d,look){
   for(let k=0;k<3;k++)s.ball(holder,-.071,.063-.051*k,.159,.081,.038,.036,skin).rotation.z=.16;
  }
  return holder
+}
+
+// Animate relative to the selected pose so the hands stay attached to their prop.
+export function portraitMotion(actor){
+ const y=actor.a.position.y,tilt=actor.top.rotation.y;
+ return time=>{
+  actor.animate(time);
+  actor.a.position.y=y+.014*Math.sin(time*2.4);
+  actor.top.rotation.y=tilt+.085*Math.sin(time*1.46)
+ }
 }

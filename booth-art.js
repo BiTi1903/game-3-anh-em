@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=dfee49a3472e';
-import {studio,group,pi} from './models.js?v=dfee49a3472e';
-import {rendererFor,software} from './render.js?v=dfee49a3472e';
-import {unpackProp} from './dish-reward.js?v=dfee49a3472e';
-import {hold} from './photo-hold.js?v=dfee49a3472e';
+import * as T from './three.module.min.js?v=7e1239e7d35f';
+import {studio,group,pi} from './models.js?v=7e1239e7d35f';
+import {rendererFor,software,lowPower} from './render.js?v=7e1239e7d35f';
+import {unpackProp} from './dish-reward.js?v=7e1239e7d35f';
+import {hold,portraitMotion} from './photo-hold.js?v=7e1239e7d35f';
 
 export const themes=[
  ['Mây đào','#ffaecd','#ffe9dd','#fff3cf','#d4638d','#b13e75'],
@@ -152,8 +152,8 @@ export function boothArt({cpu=false}={}){
  const s=studio(),sun=new T.DirectionalLight(0xfff7de,2.22);
  sun.position.set(-3,6,4);scene.add(new T.HemisphereLight(0xffffff,0xffdfd3,2.13),sun);
  const lineup=group(scene);let actors=[],hash='',key='',dim=0;
- const renderer=cpu?software(raw,true,3145728):rendererFor(raw,true);
- function render(canvas,groupMembers,o){
+ const renderer=cpu?software(raw,true,3145728):rendererFor(raw,true,{pixelLimit:3145728});
+ function render(canvas,groupMembers,o,time=0){
   const w=canvas.width,h=canvas.height,f=w/1200,n=groupMembers.length;
   const sig=JSON.stringify(groupMembers);
   if(sig!==hash){
@@ -167,10 +167,10 @@ export function boothArt({cpu=false}={}){
     if(pet&&n>1){
      pet.position.set(.36,.3,.51);pet.scale.multiplyScalar(p.look[32]>=8?.413:.75)
     }
-    hold(model,s,unpackProp(p.dish),p.look);return a
+    hold(model,s,unpackProp(p.dish),p.look);return {a,move:portraitMotion(model)}
    })
   }
-  const next=[o.bg,o.filter,o.pitch,o.zoom,o.yaw,w,o.names].join(':');
+  const next=[o.bg,o.filter,o.pitch,o.zoom,o.yaw,w,o.names,time].join(':');
   if(next!==key){
    if(dim!==w){dim=w;renderer.setPixelRatio(1);renderer.setSize(w,h,false);base.width=w;base.height=h}
    const yaw=o.yaw*pi/180,pitch=o.pitch*pi/180;
@@ -179,10 +179,11 @@ export function boothArt({cpu=false}={}){
    const focus=new T.Vector3(0,1.082,0);
    cam.position.set(9*Math.sin(yaw)*Math.cos(pitch),focus.y+9*Math.sin(pitch),9*Math.cos(yaw)*Math.cos(pitch));
    cam.lookAt(focus);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+   actors.forEach(({move},i)=>move(time+i*.72));
    renderer.render(scene,cam);
    const c=base.getContext('2d');c.setTransform(f,0,0,f,0,0);backdrop(c,o.bg,Math.min(768,450+1.082*1200/span));c.drawImage(raw,0,0,1200,900);
    if(o.names)groupMembers.forEach((p,i)=>{
-    const pt=new T.Vector3().copy(actors[i].position).project(cam);
+    const pt=new T.Vector3().copy(actors[i].a.position).project(cam);
     const x=Math.max(125,Math.min(1075,600+pt.x*600)),y=Math.min(799,Math.max(660,450-pt.y*450+38));
     c.font='bold 32px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
     const width=Math.min(219,Math.max(110,c.measureText(p.name).width+40));
@@ -198,5 +199,5 @@ export function boothArt({cpu=false}={}){
    ctx.drawImage(stamp(a.id),-size/2,-size/2,size,size);ctx.restore()
   }
  }
- return {render,dispose(){s.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ return {render,interval:renderer.cpu?160:lowPower()?80:50,dispose(){s.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
