@@ -1,12 +1,12 @@
-import {symbol} from './symbols.js?v=f5ec3b22d9bd';
+import {symbol} from './symbols.js?v=dfee49a3472e';
 
 const steps=[
- ['#menu [data-act=dress]','shirt','Tủ đồ','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
+ ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
  ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
- ['#menu [data-act=kitchen]','cook','Bếp','Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
- ['#menu [data-act=maze]','maze','Mê cung','Tìm cổng xanh trước đối thủ.']
+ ['#map','cook','Bếp','Vào Chơi ngay → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
+ ['#map','maze','Mê cung','Vào Chơi ngay → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];
 export function tour(tone){
  return new Promise(resolve=>{

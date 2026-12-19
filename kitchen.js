@@ -1,7 +1,7 @@
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=f5ec3b22d9bd';
-import {ic} from './art.js?v=f5ec3b22d9bd';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=f5ec3b22d9bd';
-import {applyDish} from './dish-reward.js?v=f5ec3b22d9bd';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=dfee49a3472e';
+import {ic} from './art.js?v=dfee49a3472e';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=dfee49a3472e';
+import {applyDish} from './dish-reward.js?v=dfee49a3472e';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -20,7 +20,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  user.served??=[0,0,0,0];
  let mode='free',view=null,state,code='',me=0,players=[],rev,delta=0,visible=false,timer,busy=false,loading=false,epoch=0;
  let rackOnly=false,pin=-1,step=0,tab=0,kind='cup',style=0,color=palette[0],size=500,draft,selected,tool='',latest,aimed,aimTag='',paint,art,heldStart=0;
- const icons={tea:'🥛',sweet:'🍓',cold:'🧊',dairy:'🧀',savory:'🥬',oven:'🔥',cake:'🍰',bench:'🔪',bar:'🧋',bakery:'🧁',dough:'🍕',serve:'🛎️',table:'🍽️',plant:'🪴',seat:'🪑','.':'✕'};
+ const icons={tea:'🥛',sweet:'🍓',cold:'🧊',dairy:'🧀',savory:'🥬',oven:'🔥',cake:'🍰',bench:'🗄️',bar:'🧋',bakery:'🧁',dough:'🍕',serve:'🛎️',table:'🍽️',plant:'🪴',seat:'🪑','.':'✕'};
  let zoomGrid=false;
  const queue=[],clock=()=>Date.now()+delta;
  let pose,pendingPose,pouringPointer,pourItem;
@@ -50,7 +50,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  function schedule(ms){clearTimeout(timer);if(visible&&!offline)timer=setTimeout(sync,ms)}
  function receive(r){
   if(r.state)state=r.state;code=r.code;rev=r.rev;me=r.me;players=r.players;delta=r.now-Date.now();
-  if($('.code3'))$('.code3').textContent=code+' · '+players.length+'/4'
+  if(m('.code3'))m('.code3').textContent=code+' · '+players.length+'/4'
  }
  async function enter(key,reserved){
   if(loading)return;
@@ -59,7 +59,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   try{
    const [r,lib]=await Promise.all([
     offline?null:reserved||request({action:key?'join':'create',code:key,mode}),
-    import('./restaurant.js?v=f5ec3b22d9bd')
+    import('./restaurant.js?v=dfee49a3472e')
    ]);
    if(id!==epoch||!m('.pan3')||!modal.open)return;
    if(offline){
@@ -73,14 +73,17 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    rackOnly=false;tool='';pin=-1;mode=state.mode;aimTag='';tab=0;kind='cup';size=500;style=0;
    close();visible=true;root.hidden=false;document.querySelector('#lobby').hidden=true;
    root.innerHTML='<canvas class="panorama" aria-label="Bếp 3D"></canvas><div class="people3"></div>'+
-    '<div class="panTop">'+btn('back',ic('door')+'<span>Sảnh</span>')+btn('copy','<span class="panInvite">'+(offline?'Mã':'Mời')+'</span>'+'<span class="code3">'+esc(code)+' · '+players.length+'/4</span>')+btn('camera',user.thirdKitchen?'Góc 3':'Góc 1')+btn('book','Sổ món')+btn('more','Thêm')+'</div>'+
+    '<div class="panTop">'+btn('back',ic('door')+'<span>Sảnh</span>')+btn('camera',user.thirdKitchen?'Góc 3':'Góc 1')+btn('book','Sổ món')+btn('poses','😄')+btn('help','?')+btn('more','Thêm')+'</div>'+
     '<button class="snapKitchen" data-pan="snap" aria-label="Chụp ảnh" title="Chụp ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>'+
     '<div class="panOrders"></div><div class="panTip" hidden></div><div class="pad3d"><i></i></div><div class="panDot"></div><output class="info3" hidden></output>'+
     '<div class="carry3"></div><div class="panKeys"></div><div class="panBar">'+btn('base','Ly & bánh')+btn('stock','Nguyên liệu')+btn('tools','Dụng cụ')+'</div>';
    $('.panTop [data-pan=back]').setAttribute('aria-label','Về sảnh');
+   for(const [k,title] of [['poses','Động tác'],['help','Gợi ý và thoát kẹt']]){
+    const b=$('[data-pan='+k+']');b.title=title;b.setAttribute('aria-label',title)
+   }
    root.className=mode==='serve'?'serving3':'';
    paint=lib.paintMeal;art=lib;
-   view=lib.restaurant({root,user,read,aim,tap,head});
+   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.')});
    busy=false;queue.length=0;schedule(200);orders();
    msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
@@ -208,7 +211,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   send({type:h.kind==='part'?'apply':'place',id:p.id,x:p.x,z:p.z,amount})
  }
  function tap(p){
-  if(!p){msg('Tiến lại gần hoặc kéo xuống để nhìn bàn.');return}
+  if(!p){msg('Nhìn xuống mặt kệ trống hoặc tiến gần hơn. Bấm ? nếu bị kẹt.');return}
   const h=held();
   if(p.k==='table'&&mode==='serve'&&!p.obj&&(!h||vessels[h.kind])){guest(p.i);return}
   if(h){apply(p);return}
@@ -284,12 +287,21 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    return btn('cell',icon+arrow,i,i===selected).replace('<button','<button title="'+label+'" aria-label="Ô '+(i+1)+' · '+label+'" data-kind="'+k+'"')
   }).join('');
   const hint=tool?(tool==='.'?'Chọn ô cần xóa':'Đặt '+furniture[tool]+' vào ô trống'):selected!=null?(furniture[draft[selected]]||'Ô trống')+' · Chọn ô để đổi':'Chọn hai ô để đổi chỗ. ☆ Lối vào';
-  show('Xếp quán','<div class="design3"><div class="boardWindow"><div class="board3'+(zoomGrid?' zoomGrid':'')+'">'+cells+'</div></div><div><div class="boardHint">'+btn('zoomGrid',zoomGrid?'− Thu nhỏ':'+ Phóng to')+'<span role="status">'+hint+'</span></div><div class="panTabs">'+Object.entries({...furniture,'.':'Xóa'}).map(([k,v])=>btn('piece',icons[k]+' '+v,k,k===tool)).join('')+'</div></div></div><div class="panTabs">'+btn('reset','Mẫu có sẵn')+btn('arrange','Lưu bố trí','',true)+'</div>');
+  show('Xếp quán','<div class="design3"><div class="boardWindow"><div class="board3'+(zoomGrid?' zoomGrid':'')+'">'+cells+'</div></div><div><div class="boardHint">'+btn('zoomGrid',zoomGrid?'− Thu nhỏ':'+ Phóng to')+'<span role="status">'+hint+'</span></div><div class="panTabs">'+Object.entries({...furniture,'.':'Xóa'}).map(([k,v])=>btn('piece',icons[k]+' '+v,k,k===tool)).join('')+'</div></div></div><div class="panTabs">'+btn('shelves','+ Kệ trống')+btn('reset','Mẫu có sẵn')+btn('arrange','Lưu bố trí','',true)+'</div>');
   m('.boardWindow').scrollTo(x,y);
   if(prev&&!tool)m('.body').scrollTop=scroll
  }
  function help(){
-  show('Cách chơi','<ol><li>Kéo trái để đi, vuốt để nhìn.</li><li>Ghim đơn bằng Chuẩn bị. Cầm ly hoặc bánh rồi mở Nguyên liệu để thêm trực tiếp.</li><li>Muốn tự trang trí, đặt món lên bàn rồi lấy từng nguyên liệu. Giữ Rót để đong.</li><li>Mở Dụng cụ để chế biến.</li><li>Giao món cho khách rồi nhặt vàng trên bàn.</li></ol>'+btn('ok','Đã hiểu','','on'),false)
+  const dish=held(),order=specials[pin];
+  let next=mode==='serve'?'Chạm hình món trên đơn, chọn Chuẩn bị để xem từng bước.':'Chọn Ly & bánh để bắt đầu, hoặc chọn một mẫu trong Sổ món.';
+  if(order)next='Chọn Ly & bánh → '+vessels[order[1]][order[3]+1]+' · '+order[2]+(order[1]==='cup'?' ml':' cm');
+  if(dish?.kind==='part')next='Nhìn xuống món trên kệ, chạm Rải hoặc giữ Rót. Đặt chai nếu muốn đổi nguyên liệu.';
+  else if(dish){
+   const key=order&&dish.kind===order[1]&&Object.keys(order[4]).find(id=>remaining(dish,id)>0);
+   next=key?'Nguyên liệu → '+stock.find(([,o])=>o[key])[0]+' → '+portion({id:key,amount:remaining(dish,key)}):
+    dish.kind==='pizza'&&!dish.baked?'Mở Dụng cụ → Nướng pizza.':mode==='serve'?'Kiểm tra món rồi đến bàn khách để giao.':'Mở Dụng cụ để hoàn thiện và lưu món.'
+  }
+  show('Gợi ý trong bếp','<p class="panNote">'+esc(next)+'</p>'+btn('unstick','Kẹt chỗ? Về lối đi','',true)+'<ol><li>Kéo trái để đi, vuốt để nhìn.</li><li>Ghim đơn bằng Chuẩn bị. Cầm ly hoặc bánh rồi mở Nguyên liệu để thêm trực tiếp.</li><li>Muốn tự trang trí, đặt món lên bàn rồi lấy từng nguyên liệu. Giữ Rót để đong.</li><li>Mở Dụng cụ để chế biến.</li><li>Giao món cho khách rồi nhặt vàng trên bàn.</li></ol>'+btn('ok','Đã hiểu','','on'),false)
  }
  function action(e){
   const b=e.target.closest('[data-pan]');if(!b)return;
@@ -304,7 +316,14 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='discard'){close();queue.length=0;back();return}
   if(k==='ok'){close();return}
   if(k==='more'){
-   show('Bếp của bạn','<div class="kitchenPoses">'+Object.entries(kitchenActions).map(([key,label])=>btn('pose',label,key)).join('')+'</div><div class="panTabs">'+btn('snap','Chụp ảnh')+btn('hands','Tay bếp')+btn('map','Xếp quán')+btn('help','Cách chơi')+btn('copyCode','Sao chép mã')+'</div>',false);return
+   show('Bếp của bạn','<h3 class="code3">'+code+' · '+players.length+'/4</h3><div class="panTabs">'+(offline?'':btn('copy','Mời bạn'))+btn('copyCode','Sao chép mã')+btn('snap','Chụp ảnh')+btn('hands','Tay bếp')+btn('map','Xếp quán')+btn('help','Cách chơi')+'</div>',false);return
+  }
+  if(k==='poses'){
+   const icons={kiss:'😘',jump:'🤸',dance:'💃',laugh:'😂',lie:'😴',cry:'😭'};
+   show('Động tác','<div class="kitchenPoses">'+Object.entries(kitchenActions).map(([key,label])=>btn('pose',icons[key],key).replace('<button','<button aria-label="'+label+'" title="'+label+'"')).join('')+'</div>',false);return
+  }
+  if(k==='unstick'){
+   close();view.recenter();msg('Đã về lối đi giữa bếp.');return
   }
   if(k==='pose'&&Object.hasOwn(kitchenActions,v)){
    close();pose={kind:v,at:clock()};
@@ -319,7 +338,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   }
   if(k==='help'){help();return}
   if(k==='copy'){
-   if(!offline)return inviteOnline();
+   if(!offline){close();return inviteOnline()}
    show('Phòng '+code,'<p>Bếp này chỉ lưu trên thiết bị.</p>'+btn('copyCode','Sao chép mã'),false);return
   }
   if(k==='copyCode'){copy(code);return}
@@ -363,7 +382,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=f5ec3b22d9bd').then(({handRoom})=>{
+   import('./hand-room.js?v=dfee49a3472e').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -373,10 +392,14 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='guest'){guest(n);return}
   if(k==='book'){book();return}
   if(k==='recipe'){recipe(n);return}
-  if(k==='pin'){pin=n;step=0;close();tip();return}
+  if(k==='pin'){pin=n;step=0;close();tip();msg('Đã ghim đơn. Chạm ? để xem nguyên liệu còn thiếu.');return}
   if(k==='unpin'){pin=-1;tip();return}
   if(k==='hint'){step=Math.max(0,Math.min(specials[pin][5].length-1,step+n));tip();return}
   if(k==='zoomGrid'){zoomGrid=!zoomGrid;grid();return}
+  if(k==='shelves'){
+   for(const i of [28,29,33,34])if(draft[i]==='.'&&!state.items.some(o=>o.by==null&&Math.hypot(o.x-center(i).x,o.z-center(i).z)<.9))draft[i]='bench';
+   grid();return
+  }
   if(k==='map'){zoomGrid=false;draft=state.layout.slice();tool='';selected=null;grid();return}
   if(k==='reset'){tool='';selected=null;draft=defaultLayout();grid();return}
   if(k==='piece'){tool=tool===v?'':v;selected=null;grid();return}
@@ -407,7 +430,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=f5ec3b22d9bd');
+   await import('./restaurant.js?v=dfee49a3472e');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key);return enter(key,room)}
   },

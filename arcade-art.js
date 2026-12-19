@@ -1,4 +1,4 @@
-import {hairPaint,skinPaint,fabrics,eyes} from './closet.js?v=f5ec3b22d9bd';
+import {hairPaint,skinPaint,fabrics,eyes} from './closet.js?v=dfee49a3472e';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');
@@ -109,7 +109,25 @@ export function skyline(theme,arena){
     b(arena===4?'#fff8f7':'#ffdf91',x,186+rand(2),32,4)
    }
   }
+  // Shore huts, lighthouses and tiny boats give the horizontal band depth.
+  for(let i=0;i<7;i++){
+   const x=65+i*134,y=171-rand(9),wall=night?'#463877':cream,roof=[gold,'#fc6353',ice][i%3];
+   if(i%3===1){
+    p(wall,x-9,187,x-5,132,x+5,132,x+9,187);
+    for(let j=0;j<3;j++)b(roof,x-6,140+15*j,13,6);
+    b(navy,x-10,132,21,3);b(cream,x-6,121,13,11);b(gold,x-4,123,8,7);
+    p('#e44562',x-11,121,x,111,x+11,121);s(x,126,5)
+   }else{
+    b(wall,x-14,y,28,188-y);p(roof,x-19,y,x-6,y-11,x+6,y-11,x+20,y);
+    b(navy,x-15,y,30,2);b('#8b5267',x-3,y+5,6,182-y);
+    for(const u of [-11,6])b(night?gold:steel,x+u,y+4,5,6)
+   }
+  }
   b(night?'#353684':'#299aba',0,189,960,35);
+  for(let x=74;x<960;x+=242){
+   p(cream,x,197,x+1,172,x+13,197);p('#ff757a',x-2,197,x-3,180,x-11,197);
+   p(navy,x-15,199,x+17,199,x+10,204,x-10,204);b(ice,x-17,204,35,1)
+  }
   for(let j=0;j<245;j++)b(j%3?'#a2fafe9e':'#ffffffaa',rand(960),189+rand(34),rand(17)+2,1)
  })
 }
@@ -140,6 +158,10 @@ export function fighterIcon({look:l=[],hero:h}){
    d(eye,x,28,3,5);b('#fff',x-2,25,3,3);b('#fff',x+1,30,1,1);
    b('#fc8578',x<32?16:44,32,5,2)
   }
+  for(const x of [15,41]){
+   b(tint(hair,52),x,12,5,1);b(tint(hair,77),x+1,13,2,1);
+   b(tint(cloth,60),x+2,52,5,1)
+  }
   b(navy,30,34,5,1);
   if(l[18]){b(navy,15,23,35,2);b(navy,19,33,10,1);b(navy,36,33,10,1)}
   if(l[19]||l[43]){
@@ -152,8 +174,25 @@ export function fighterIcon({look:l=[],hero:h}){
 }
 
 // A first person ion carbine, with separate muzzle, prism, rail and crystal.
+export const finishes=[
+ ['Nguyên bản'],
+ ['Rồng lửa','#f04439','#ffcd52','#ff7a39','#621e40','#fff0a6'],
+ ['Thủy long','#137dbd','#a5faff','#28ffd8','#1c337e','#c9ffff'],
+ ['Kỳ lân','#b166ec','#ff9bd8','#ffec83','#642dbc','#ffefec'],
+ ['Mèo đào','#fc7f9d','#fff7cc','#ffb6dc','#92234d','#fff3fa'],
+ ['Hổ sấm','#ff9c21','#1e284f','#fff256','#732440','#ffe39e'],
+ ['Cáo tuyết','#76ddef','#f8ffff','#78fff7','#245191','#e0f2ff'],
+ ['Tinh tú','#5234aa','#ffe663','#94aeff','#191b55','#c6ceff'],
+ ['Cực quang','#00a8a7','#92ff7a','#45ffe4','#25448a','#adfff2'],
+ ['Nhật thực','#353148','#ff804a','#ffd236','#141432','#ffa63e'],
+ ['Sen ngọc','#059679','#ffd775','#ff96bd','#104851','#f8ffcb'],
+ ['Hồng ngọc','#bc1655','#fff288','#ff5360','#561442','#ffd9bf'],
+ ['Lam tinh','#3343b7','#d5a2ff','#42faff','#17134c','#b5e7ff']
+];
 export function blasterIcon(local,mods={}){
- const c=['#f34475','#168ee9','#ff8644','#8254de'][local.hero],dark=tint(c,-58);
+ const skin=finishes[mods.skin]?+mods.skin:0;
+ const [,c=['#f34475','#168ee9','#ff8644','#8254de'][local.hero],gold='#ffb12f',ice='#84ffff',steel='#3f6095',cream='#fff8da']=finishes[skin];
+ const dark=tint(c,-58),motif=Math.floor((skin-1)/3);
  return sprite(162,134,(b,d,p,s)=>{
   p(navy,5,114,34,68,48,55,71,59,103,134,9,134);
   p('#4e6097',10,116,36,77,54,71,72,104,60,134,25,134);
@@ -179,17 +218,59 @@ export function blasterIcon(local,mods={}){
   p(c,106,103,142,79,162,93,162,134,119,134);
   p(dark,116,112,162,91,162,134,126,134);p(gold,131,114,162,99,162,105,133,120);
   p(navy,45,43,65,34,105,58,84,73);
+  for(let i=0;i<4;i++){
+   b(dark,81+i*5,81+i*4,5,3);b(ice,81+i*5,80+i*4,4,1)
+  }
+  if(skin){
+   // Four silhouettes: swept horns, animal ears, orbiting stars, cut crystals.
+   const crest=mods.scope===false?79:48;
+   if(motif===0){
+    for(let i=0;i<4;i++){
+     const x=18+i*9,y=27-i*2;
+     p(navy,x-3,y,x+3,y-15,x+11,y-21,x+8,y+2);
+     p(gold,x,y,x+3,y-12,x+9,y-17,x+6,y+1);
+     b(cream,x+3,y-9,2,5)
+    }
+   }else if(motif===1){
+    for(const dir of [-1,1]){
+     const x=86+dir*13,y=crest-15;
+     p(navy,x-dir*13,y,x+dir*6,y-19,x+dir*10,y+9);
+     p(c,x-dir*9,y,x+dir*5,y-14,x+dir*7,y+8);
+     p(cream,x-dir*5,y,x+dir*4,y-8,x+dir*4,y+3)
+    }
+   }else if(motif===2){
+    for(let i=0;i<5;i++)s(28+18*i,15+(i%2)*6,3+i%3,i%2?ice:gold);
+    for(let i=0;i<16;i++)b(i%3?ice:cream,112+(i*17)%43,88+(i*13)%37,2,2)
+   }else{
+    for(let i=0;i<3;i++){
+     const x=102+i*10,y=57+i*6;
+     p(navy,x-6,y,x+2,y-22,x+11,y-11,x+5,y+4);
+     p(ice,x-4,y,x+2,y-18,x+8,y-10,x+4,y+2);
+     p(cream,x-3,y,x+2,y-18,x+2,y-6)
+    }
+   }
+  }
   if(mods.scope!==false){
    d(navy,55,31,14,16);p(navy,57,15,92,28,81,67,46,45);
    p(steel,47,23,56,17,86,29,71,35);p(ice,52,21,56,19,83,29,77,30);
    p(gold,47,25,51,28,50,42,57,50,50,46,45,39);
    d(navy,84,49,22);d(steel,84,48,20);d(gold,84,49,18);d(navy,84,49,16);
-   d('#126bb0',84,49,13);d('#19bbdc',83,46,11);d('#73fcff',80,43,7);
+   d(skin?dark:'#126bb0',84,49,13);d(skin?c:'#19bbdc',83,46,11);d(skin?ice:'#73fcff',80,43,7);
    b(cream,77,39,6,3);b(cream,75,42,3,3);s(88,51,5,'#ff3b48');d(cream,88,51,1);
    for(let i=0;i<3;i++)b(cream,68+i*4,31-i*2,3,2)
   }
   if(mods.laser!==false){b(navy,52,59,14,7);b('#ff305f',54,60,9,3);b(cream,54,60,5,1)}
   d(navy,116,91,16);d(gold,116,91,13);d('#b23533',116,92,10);s(116,91,9,'#fff59d');s(114,88,3);
+  if(skin){
+   d(steel,116,91,11);
+   if(motif===0)p(ice,107,95,117,81,116,90,124,88,113,101,116,94);
+   if(motif===1){
+    for(const x of [110,116,122])d(cream,x,x===116?85:88,2);
+    d(cream,116,94,5,4)
+   }
+   if(motif===2){d(gold,116,91,8);d(steel,119,88,7);s(120,89,4,ice)}
+   if(motif===3){p(ice,107,90,116,82,125,90,116,101);p(cream,107,90,116,82,116,91)}
+  }
   if(mods.charm!==false){
    b(navy,84,98,2,17);b(gold,85,99,1,16);
    d(gold,85,115,4);p(navy,76,122,85,114,94,122,85,134);
@@ -201,5 +282,18 @@ export function flashSprite(){
  return sprite(65,65,(b,d,p,s)=>{
   s(32,32,32,'#ff8330');s(32,32,24,'#ffe035');s(32,32,14);
   for(let i=0;i<5;i++)s(8+i*12,[20,49,13,55,18][i],3,'#fff9ab')
+ })
+}
+
+export function energySprite(enemy){
+ return sprite(49,49,(b,d,p,s)=>{
+  const edge=enemy?'#ff3046':'#0c64ff',mid=enemy?'#ffae32':'#1effff';
+  d(edge+'33',24,24,24);d(edge+'66',24,24,19);
+  d(edge,24,24,15);d(mid,24,24,13);d(cream,24,24,9);
+  for(let i=0;i<8;i++){
+   const t=i*Math.PI/4;
+   s(Math.round(24+18*Math.cos(t)),Math.round(24+18*Math.sin(t)),i%2?2:5,mid)
+  }
+  s(24,24,19,'#ffffff');b('#fff',19,19,10,10)
  })
 }

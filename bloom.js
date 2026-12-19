@@ -1,8 +1,8 @@
-import {pickups,effects} from './bloom-items.js?v=f5ec3b22d9bd';
-export {guide} from './bloom-items.js?v=f5ec3b22d9bd';
-export {newSeed} from './bloom-rules.js?v=f5ec3b22d9bd';
-import {bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=f5ec3b22d9bd';
-import {portrait3d} from './doll.js?v=f5ec3b22d9bd';
+import {pickups,effects} from './bloom-items.js?v=dfee49a3472e';
+export {guide} from './bloom-items.js?v=dfee49a3472e';
+export {newSeed} from './bloom-rules.js?v=dfee49a3472e';
+import {bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=dfee49a3472e';
+import {portrait3d} from './doll.js?v=dfee49a3472e';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -169,6 +169,9 @@ export function bloomGame(){
     c.textAlign='center';c.fillStyle='#fffbdf';c.font='bold 19px Nunito';c.fillText(title,W*.5,(top+54)/2)
    }
   }
+  const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let oldPower='';
+  const confetti=[];
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
    const w=portrait?rows:cols,h=portrait?cols:rows;
@@ -191,11 +194,26 @@ export function bloomGame(){
     circle(ctx,u,v,r,b.left<600?'#d33056':b.range>7?'#eb1c66':b.pierce?'#903bc1':'#282745');
     circle(ctx,u-r*.28,v-r*.29,.33*r,'#ffffff90');
     circle(ctx,u+r*.56,v-r,.15*k,'#ff7435');
-    circle(ctx,u+r*.56,v-r,.085*k,'#fff982')
+    circle(ctx,u+r*.56,v-r,.085*k,'#fff982');
+    if(!reduce){
+     for(let j=0;j<5;j++){
+      const a=now*.008+j*1.257,off=r*(.52+.24*Math.cos(now*.017));
+      circle(ctx,u+r*.56+off*Math.cos(a),v-r+off*Math.sin(a),k*.041,'#fff599')
+     }
+    }
+    for(let j=0;j<5;j++)circle(ctx,u+r*.29*Math.sin(j*1.257),v+r*.16+r*.29*Math.cos(j*1.257),r*.2,'#ff93bc');
+    circle(ctx,u,v+r*.16,r*.2,'#ffed89')
    }
    for(const b of g.flames){
     const u=x(b.cell),v=y(b.cell),r=k*.61*Math.min(1,b.left/190);
-    circle(ctx,u,v,r,'#ff5525db');circle(ctx,u,v,r*.8,'#ffba37');circle(ctx,u,v,r*.49,'#ffffb7')
+    const age=reduce?0:1-b.left/440;
+    circle(ctx,u,v,r*1.32,'#ff587638');
+    for(let j=0;j<6;j++){
+     const a=age*1.4+j*1.047,d=r*.54;
+     circle(ctx,u+d*Math.cos(a),v+d*Math.sin(a),r*.5,j%2?'#ff5176':'#ff7829');
+     if(!reduce)circle(ctx,u+k*age*Math.cos(a),v+k*age*Math.sin(a),r*.071,'#fffabe')
+    }
+    circle(ctx,u,v,r*.75,'#ffbe37');circle(ctx,u,v,r*.46,'#ffffca')
    }
    for(const p of g.p){
     if(!p.hp||p.cloak&&p.id!==me)continue;
@@ -225,6 +243,16 @@ export function bloomGame(){
    const self=g.p.find(p=>p.id===me),seconds=Math.ceil(g.time/1000);
    if(self?.hp){
     const active=Object.keys(effects).filter(key=>self[key]);
+    const power=[self.range,self.cap,...active].join();
+    if(!reduce&&oldPower&&power!==oldPower){
+     for(let i=0;i<12;i++)confetti.push({at:now,x:x(self.cell),y:y(self.cell),a:i*.524})
+    }
+    oldPower=power;
+    while(confetti.length&&now-confetti[0].at>540)confetti.shift();
+    for(const q of confetti){
+     const t=(now-q.at)/540;
+     circle(ctx,q.x+Math.sin(q.a)*k*t*1.4,q.y+(Math.cos(q.a)*1.3-1.4)*k*t,k*.09*(1-t),q.a<3?'#ffe472':'#98fff9')
+    }
     const cols=portrait?3:1;
     active.forEach((key,i)=>{
      const [glyph,bg]=pickups[effects[key]],row=Math.floor(i/cols);

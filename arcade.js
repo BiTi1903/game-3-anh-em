@@ -1,9 +1,5 @@
-import {unit,shotY,coverHeight,themes} from './arena-config.js?v=f5ec3b22d9bd';
-import {skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=f5ec3b22d9bd';
-
-export function arcadeMode(user){
- return user.gunView!=='3d'
-}
+import {unit,shotY,coverHeight,themes} from './arena-config.js?v=dfee49a3472e';
+import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=dfee49a3472e';
 
 // Coordinates in the playfield use 28 units per metre. The camera looks
 // along +X at yaw zero. Match the 3D sight line, field of view and pitch.
@@ -90,6 +86,12 @@ function geometry(W,H,blocks,palette){
     panel(u+.02,.10,.085,.034,'#ffbf42')
    }
    for(let i=0;i<4;i++)panel(.305+i*.1,.19,.055,.04,'#21356b66',.01);
+   for(const u of [.21,.74]){
+    panel(u,.32,.045,.42,'#14244f38');
+    panel(u+.01,.35,.012,.32,'#d9ffff80');
+    panel(u+.008,.68,.028,.035,'#ffffe0')
+   }
+   panel(.31,.705,.38,.018,'#ddffffa6');
    if(dy)panel(0,0,1,1,'#172c5736')
   }
   if(rail){
@@ -120,24 +122,24 @@ function geometry(W,H,blocks,palette){
 // Keep only the selected panorama and weapon, including across rematches.
 let kit;
 export function preparePixel(arena,player,mods={}){
- const key=[arena,player.hero,mods.scope,mods.muzzle,mods.charm,mods.laser].join(':');
+ const key=[arena,player.hero,mods.skin,mods.scope,mods.muzzle,mods.charm,mods.laser].join(':');
  if(kit?.key!==key){
-  kit={key,sky:skyline(themes[arena],arena),gun:blasterIcon(player,mods),flash:kit?.flash||flashSprite()}
+  kit={key,orbs:kit?.orbs||[energySprite(false),energySprite(true)],sky:skyline(themes[arena],arena),gun:blasterIcon(player,mods),flash:kit?.flash||flashSprite()}
  }
  return kit
 }
 export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality}){
  const camera=arcadeCamera(),theme=themes[arena];
- const {sky,gun,flash}=preparePixel(arena,local,mods);
+ const {sky,gun,flash,orbs}=preparePixel(arena,local,mods);
  const buffer=document.createElement('canvas'),g=buffer.getContext('2d',{alpha:false});
- const budget=quality==='speed'?96000:quality==='detail'?390000:210000;
+ const budget=quality==='speed'?96000:quality==='detail'?520000:225000;
  let gradient,skyHeight;
  const {ground,faces}=geometry(W,H,blocks,theme);
  const icons=[],queue=[];
  const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let walk=0,lastAmmo=local.ammo,kick=0;
- function sync({w,h,angle,pitch,game,local,dt,fx,now}){
-  const ratio=Math.min(.83,Math.sqrt(budget/(w*h)));
+ function sync({w,h,angle,pitch,game,local,dt,fx,now,power=0}){
+  const ratio=Math.min(quality==='detail'?1:.86,Math.sqrt(budget/(w*h)));
   const bw=Math.round(w*ratio),bh=Math.round(h*ratio);
   if(buffer.width!==bw||buffer.height!==bh){
    buffer.width=bw;buffer.height=bh;g.imageSmoothingEnabled=false;
@@ -180,6 +182,7 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
   }
   for(const p of game.p)if(p!==local&&!p.dead&&visible(local,p))add(p,'player',1.22);
   for(const p of game.med)if(p.cd<=0&&visible(local,p))add(p,'med',.68);
+  for(const b of game.bursts||[])add(b,'burst',b.height);
   for(const b of game.b)add(b,'shot',b.height??shotY);
   for(let i=0;i<Math.min(14,fx.length);i++)add(fx[i],'spark',fx[i].height??1.35);
   queue.sort((a,b)=>b.depth-a.depth);
@@ -206,12 +209,29 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
      g.drawImage(sprite,-size*.5,-size*.5,size,size);g.restore()
     }else{
      const r=meter*.48;
+     g.fillStyle='#193550';g.fillRect(x-r*1.04,y-r*1.11,r*2.1,r*2.16);
+     g.fillStyle='#cbffec';g.fillRect(x-r*.55,y-r*1.38,r*1.1,r*.28);
      g.fillStyle='#087361';g.fillRect(x-r,y-r,r*2,r*2);
      g.fillStyle='#26d69a';g.fillRect(x-r*.91,y-r*.92,r*1.82,r*1.66);
+     g.fillStyle='#9dffcb';g.fillRect(x-r*.85,y-r*.92,r*1.7,r*.13);
+     g.fillStyle='#159778';g.fillRect(x-r*.92,y+r*.51,r*1.84,r*.25);
      g.fillStyle='#fff';g.fillRect(x-r*.61,y-r*.29,r*1.22,.42*r);g.fillRect(x-r*.21,y-r*.69,r*.42,1.22*r)
     }
    }else{
-    const r=Math.min(32,Math.max(1.8,meter*(kind==='shot'?.14:.065)));
+    if(kind==='burst'){
+     const life=Math.max(0,1-(p.at-game.time)/.36);
+     const r=Math.min(h*.58,(.85+p.power*3.9)*meter);
+     const radius=r*(1-life*life);
+     g.globalAlpha=life;
+     if(life>.34)g.drawImage(flash,x-r*life,y-r*life,2*r*life,2*r*life);
+     for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,size=Math.max(2,r*.15*life);
+      g.fillStyle=j%2?'#ff7437':'#fff58a';
+      g.fillRect(x+radius*Math.cos(a)-size/2,y+radius*Math.sin(a)-size/2,size,size)
+     }
+     g.globalAlpha=1;continue
+    }
+    const r=Math.min(h*.18,Math.max(2,meter*(kind==='shot'?.15+.47*(p.power||0):.065)));
     const color=p.color||(p.from===local.id?'#10ddff':'#ff5013');
     g.fillStyle=color;
     if(kind==='shot'){
@@ -225,11 +245,9 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
        }
       }
      }
-     g.globalAlpha=.32;g.fillRect(x-2*r,y-2*r,4*r,4*r);g.globalAlpha=1;
-     g.fillRect(x-r*1.6,y-r*.45,r*3.2,r*.9);g.fillRect(x-r*.45,y-r*1.6,r*.9,3.2*r)
-    }
-    g.fillRect(x-r,y-r,r*2,r*2);
-    if(kind==='shot'){g.fillStyle='#fffbc9';g.fillRect(x-r/2,y-r/2,r,r)}
+     g.globalAlpha=1;
+     g.drawImage(orbs[+(p.from!==local.id)],x-1.55*r,y-1.55*r,3.1*r,3.1*r)
+    }else g.fillRect(x-r,y-r,r*2,r*2)
    }
   }
   if(!local.dead){
@@ -243,6 +261,14 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
    if(kick>.24&&!reduce)g.drawImage(flash,10-41*kick,22-41*kick,82*kick,82*kick);
    g.rotate(reload*.38);g.translate(0,reduce?0:-kick*8);
    g.drawImage(gun,0,0);
+   if(power>0){
+    const r=8+power*31;
+    g.drawImage(orbs[0],10-r,22-r,r*2,r*2);
+    if(!reduce)for(let j=0;j<9;j++){
+     const a=now*.005+j*2.4,v=r+24-(now*.04+j*4)%24;
+     g.fillStyle=power===1?'#ffed6c':'#bbffff';g.fillRect(10+Math.cos(a)*v,22+Math.sin(a)*v,3,3)
+    }
+   }
    if(!reduce&&quality!=='speed'){
     const pulse=.48+.4*Math.sin(now*.006);
     g.fillStyle='#ffffff';g.globalAlpha=pulse;

@@ -1,4 +1,4 @@
-import {lookFor,priceOf} from './closet.js?v=f5ec3b22d9bd';
+import {lookFor,priceOf} from './closet.js?v=dfee49a3472e';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -8,7 +8,11 @@ const designs=[
  ['Anh Đào','Tia Chớp',0,1,0],
  ['Dạ Hội','Champagne',1,0,1],
  ['Kẹo Bông','Matcha',0,0,1],
- ['Nữ Hoàng Băng','Hoàng Tử Sao',1,1,0]
+ ['Nữ Hoàng Băng','Hoàng Tử Sao',1,1,0],
+ ['Hồ Điệp Pha Lê','Long Kỵ Sĩ',0,2,2],
+ ['Tiên San Hô','Thuyền Trưởng',1,3,3],
+ ['Sen Ngọc','Thần Sấm',0,4,4],
+ ['Nữ Thần Nhật Thực','Ảo Thuật Gia',1,5,5]
 ];
 export function outfitSet(user,index,base=user.look){
  const h=user.hero,[girl,boy,shoe,head,wing]=designs[index];

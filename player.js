@@ -1,4 +1,4 @@
-import {cleanLook,lookFor} from './closet.js?v=f5ec3b22d9bd';
+import {cleanLook,lookFor} from './closet.js?v=dfee49a3472e';
 export const petMilestones=[0,100,400,1000];
 export const petStage=xp=>Math.max(0,petMilestones.findLastIndex(n=>xp>=n));
 export const genders=['Nữ','Nam'];
@@ -17,7 +17,8 @@ export function initialLook(hero){
 }
 export function player(data={}){
  const u={name:'Tân Binh',hero:0,xp:0,coins:0,gems:30,gun:Array.from({length:4},()=>[0,0,0]),
-  owned:Array(7).fill(0),sound:true,assist:true,rounds:0,kills:0,wins:0,...data};
+  owned:Array(7).fill(0),sound:true,rounds:0,kills:0,wins:0,...data};
+ delete u.assist;delete u.gunView;
  const old=u.hero;
  u.hero=old===1||old===3?1:0;
  if(old===2||old===3){

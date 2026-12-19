@@ -1,9 +1,9 @@
-import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=f5ec3b22d9bd';
-import {options,fits} from './closet.js?v=f5ec3b22d9bd';
-import {items,access} from './wardrobe.js?v=f5ec3b22d9bd';
-import {foods,rewards,earned} from './recipes.js?v=f5ec3b22d9bd';
-import {milestones,rank} from './growth.js?v=f5ec3b22d9bd';
-import {symbol} from './symbols.js?v=f5ec3b22d9bd';
+import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=dfee49a3472e';
+import {options,fits} from './closet.js?v=dfee49a3472e';
+import {items,access} from './wardrobe.js?v=dfee49a3472e';
+import {foods,rewards,earned} from './recipes.js?v=dfee49a3472e';
+import {milestones,rank} from './growth.js?v=dfee49a3472e';
+import {symbol} from './symbols.js?v=dfee49a3472e';
 
 export function unlocked(user){
  const set=new Map();
@@ -12,7 +12,7 @@ export function unlocked(user){
   for(const item of items(o.slot)){
    const state=access(user,o.slot,item);
    if(!state.owned||state.price||!fits(user.hero,item.key,item.i))continue;
-   const group=o.slot===32?'Pet':o.group===8?'Tạo dáng · '+o.name:'Tủ đồ · '+o.name;
+   const group=o.slot===32?'Pet':o.group===8?'Tạo dáng · '+o.name:'Thời trang · '+o.name;
    set.set(item.key+'-'+item.i,[['hair','face','skin','shirt','extra','size','pet','face','pose','extra'][o.group],group,item.name])
   }
  }

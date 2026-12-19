@@ -1,6 +1,6 @@
-import {wearingSet} from './outfit-sets.js?v=f5ec3b22d9bd';
-import {collectionOutfit} from './wedding.js?v=f5ec3b22d9bd';
-import {priceOf} from './closet.js?v=f5ec3b22d9bd';
+import {wearingSet} from './outfit-sets.js?v=dfee49a3472e';
+import {collectionOutfit} from './wedding.js?v=dfee49a3472e';
+import {priceOf} from './closet.js?v=dfee49a3472e';
 
 // Extra cuts use the same coordinates, dye channels and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
@@ -105,7 +105,7 @@ export function adorn(look,a,top,limbs,kit){
   glint(a,0,.628,.333,.063)
  }
  // Keep the centre available for custom prints and pendants.
- if(coat>=21||skirt>=20)collectionOutfit(look,a,top,limbs,kit);
+ if(coat>=21||skirt>=20||crown>=17)collectionOutfit(look,a,top,limbs,kit);
  if(coat>=11&&coat<=20){
   const tint=[rose,0x824526,0x228e88,ink,0x703ed5,blue,0x2b1d68,0x1d3b8a,0xc92a54,0xedf6ff][coat-11]||blue;
   const accent=[milk,gold,0x85f7c6,0x5dffeb,0xffd783,ice,0xffa8e8,0xffdf72,0xffc745,0x4ef6ff][coat-11]||ice;
@@ -244,7 +244,80 @@ export function adorn(look,a,top,limbs,kit){
  // Wing pivots remain on the back. Feather size and flap speed vary by material.
  if(wings>=9)for(const u of sides){
   const hinge=group(a,u*.14,.679,-.315),hue=[foam,0xffad56,0xf8bbff,0x88eaff,0xffca48,0x88f4ff][wings-9]||foam;
-  if(wings===9){
+  if(wings===15){
+   for(const v of sides){
+    const vane=group(hinge,.17*u,.025,0);
+    vane.rotation.z=-u*(v>0?.78:2.06);
+    const h=v>0?.47:.317;
+    for(const [i,c] of [0x46207c,0x75ffef,0x7046cb].entries())
+     ball(vane,0,h,0.028*i,.227-.05*i,h-.049*i,.044,c,16);
+    for(const j of [-1,0,1])ball(vane,.095*j,1.56*h-.059*j*j,.098,.043,.052,.021,j?milk:rose);
+    jewel(vane,0,h,.122,.058,3,look)
+   }
+  }else if(wings===16){
+   for(let i=0;i<5;i++){
+    const part=group(hinge,u*.14,.11,.019*i);
+    part.rotation.z=-u*(.53+.334*i);
+    const h=.94-i*.084;
+    cyl(part,0,h*.5,0,.021,h,i%2?0x149c76:0x095049,.172,4);
+    bar(part,[0,.04,.064],[0,h,.024],.013,0xffd278);
+    cyl(part,0,h,.021,.003,.2,0x90ffce,.053,5)
+   }
+  }else if(wings===17){
+   for(let i=-3;i<=3;i++){
+    const fin=group(hinge,u*.079,.046,.019*i);
+    fin.rotation.z=-u*(1.08+.226*i);
+    const h=.72-i*i*.031;
+    petal(fin,0,h*.55,0,.138,h*.56,i%2?0xff8798:0xffceab,0);
+    bar(fin,[0,.079,.042],[0,h,.042],.01,milk);
+    ball(fin,0,h,.048,.036,.036,.036,glow(i%2?foam:milk))
+   }
+  }else if(wings===18){
+   const mast=group(hinge,.46*u,.09,0);mast.rotation.z=-u*.43;
+   bar(mast,[0,-.235,0],[0,.653,0],.019,gold);
+   for(let j=0;j<3;j++){
+    const y=.439-.23*j,w=.336+j*.134;
+    box(mast,0,y,.009,w,.202,.061,j===1?0xb62551:milk,.022);
+    box(mast,0,y+.104,.047,w+.05,.028,.028,0x162c5d)
+   }
+   star(mast,0,.21,.059,.094,gold)
+  }else if(wings===19){
+   for(let i=0;i<5;i++){
+    const leaf=group(hinge,.16*u,.059,.026*i);
+    leaf.rotation.z=-u*(.52+i*.373);
+    const h=.817-.052*i;
+    petal(leaf,0,h/2,0,.159,h/2,0x176753,0);
+    petal(leaf,0,h/2,.024,.127,h*.481,i%2?0x4eebc1:0x81e0b5,0);
+    petal(leaf,0,h*.31,.057,.112,h*.321,i%2?0xff73ac:0xffdae3,0);
+    glint(leaf,0,h,.016,.06)
+   }
+  }else if(wings===20){
+   for(let i=0;i<3;i++){
+    const bolt=group(hinge,.174*u,.14-.106*i,.028*i);
+    bolt.rotation.z=-u*(.57+.39*i);
+    for(const [x,y,X,Y] of [[0,0,-.118,.42],[-.118,.42,.057,.33],[.057,.33,-.104,.821]]){
+     bar(bolt,[x,y,0],[X,Y,0],.072,0x2c4486);
+     bar(bolt,[x,y,.05],[X,Y,.05],.043,glow(i===1?0xffea68:ice))
+    }
+   }
+  }else if(wings===21){
+   ring(hinge,.374*u,.178,0,.338,.029,0xff7423,false,32);
+   ring(hinge,.374*u,.178,0,.401,.01,gold,false,32);
+   for(let j=0;j<9;j++){
+    const t=j*.421-.31,x=u*(.374+.4*sin(t)),y=.178+.4*cos(t);
+    cyl(hinge,x,y,0,.002,j%2?.222:.349,j%2?0xe4496e:gold,.062,5).rotation.z=-u*t;
+    glint(hinge,x,y,.066,.054)
+   }
+  }else if(wings===22){
+   for(let j=0;j<5;j++){
+    const card=group(hinge,u*.169,.059,j*.036);
+    card.rotation.z=-u*(.48+j*.393);
+    box(card,0,.456,0,.249,.54,.035,gold,.018);
+    box(card,0,.456,.015,.215,.489,.028,j%2?milk:0x552371,.012);
+    box(card,0,.589,.032,.101,.101,.021,j%2?rose:gold).rotation.z=.785;
+    glint(card,.066,.295,.034,.043,rose)
+   }
+  }else if(wings===9){
    for(let j=0;j<2;j++){
     const vane=group(hinge);
     vane.rotation.z=u*(j?-1.883:-.883);
@@ -311,7 +384,7 @@ export function adorn(look,a,top,limbs,kit){
    hinge.rotation.z=u*.065*sin(t*2.5)
   })
  }
- if(crown>=11){
+ if(crown>=11&&crown<=16){
   if(crown===11){
    for(const u of sides){
     const ear=group(top,u*.31,.34,.073);
@@ -395,18 +468,19 @@ export function adorn(look,a,top,limbs,kit){
  // its path. Never stack effects when multiple premium pieces are worn.
  if([7,21,23,24,28,41,42,43,44].some(slot=>priceOf(slot,look[slot]))){
   const complete=wearingSet(look);
+  const shimmer=coat>=33?[0x9dfff6,0x67ffd7,0xff92bf,0xffcd70,0xffa4dc,0x8dfaff,0xff9c47,0xf6a6ff][coat-33]:0;
   const tint=coat===14||coat===16||coat===20||wings===12||wings===14?foam:coat===19||wings===13?0xff9e54:0xffe282;
   for(let i=0;i<8;i++){
    const u=i%2?1:-1;
-   const mote=star(a,0,0,0,(complete?.074:.042)+.016*(i%3),complete?[0xffe980,0xffb7dc,0xb9ffff,milk][i%4]:i%3?tint:milk);
+   const mote=star(a,0,0,0,(complete?.074:.042)+.016*(i%3),shimmer&&i%2?shimmer:complete?[0xffe980,0xffb7dc,0xb9ffff,milk][i%4]:i%3?tint:milk);
    mote.userData.twinkle=false;
    const drift=t=>{
     const phase=(t*.52+.135*i)%1;
     if(complete){
-     const angle=t*1.25+i*PI/4;
+     const angle=t*1.25+i*PI/4+(shimmer?.21*sin(t*3+i):0);
      mote.position.set(.72*cos(angle),.09+1.9*phase,.54*sin(angle));
      mote.rotation.z=i+t*.86;
-     mote.scale.setScalar(.01+sin(phase*PI)*(.63+.45*cos(5*t+i)));
+     mote.scale.setScalar(.01+sin(phase*PI)*(shimmer?.78+.61*cos(7*t+i):.63+.45*cos(5*t+i)));
      return
     }
     mote.position.set(u*(.33+.23*phase+.04*sin(phase*8+i)),.16+.92*phase,.32+.08*cos(phase*5+i));

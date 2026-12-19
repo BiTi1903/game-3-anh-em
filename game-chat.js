@@ -1,5 +1,5 @@
-import {sticker,messageLine} from './stickers.js?v=f5ec3b22d9bd';
-import {chatText,EMOTES,reactions} from './chat.js?v=f5ec3b22d9bd';
+import {sticker,messageLine} from './stickers.js?v=dfee49a3472e';
+import {chatText,EMOTES,reactions} from './chat.js?v=dfee49a3472e';
 export {EMOTES,reactions};
 export const phrases={
  battle:['Theo mình!','Yểm trợ!','Bắn hay!'],

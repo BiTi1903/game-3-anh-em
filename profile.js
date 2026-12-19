@@ -1,8 +1,8 @@
-import {deviceFields} from './preferences.js?v=f5ec3b22d9bd';
-import {installButton,bindInstall} from './mobile.js?v=f5ec3b22d9bd';
-import {symbol} from './symbols.js?v=f5ec3b22d9bd';
-import {player} from './player.js?v=f5ec3b22d9bd';
-function creator(){return import('./creator.js?v=f5ec3b22d9bd')}
+import {deviceFields} from './preferences.js?v=dfee49a3472e';
+import {installButton,bindInstall} from './mobile.js?v=dfee49a3472e';
+import {symbol} from './symbols.js?v=dfee49a3472e';
+import {player} from './player.js?v=dfee49a3472e';
+function creator(){return import('./creator.js?v=dfee49a3472e')}
 function welcome(root){
  for(const [n,c] of [...root.children].entries()){
   const image=new Image();
@@ -98,7 +98,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=f5ec3b22d9bd').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=dfee49a3472e').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -234,6 +234,6 @@ export function playerCloud({user,toast,panel,act}){
 }
 
 async function recovery(api,account,backup=false){
- const {openRecovery}=await import('./recovery.js?v=f5ec3b22d9bd');
+ const {openRecovery}=await import('./recovery.js?v=dfee49a3472e');
  openRecovery(api,account,backup)
 }

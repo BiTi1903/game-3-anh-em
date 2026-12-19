@@ -1,15 +1,17 @@
-import {photoBook} from './dish-reward.js?v=f5ec3b22d9bd';
-import {cleanLook} from './closet.js?v=f5ec3b22d9bd';
-import * as T from './three.module.min.js?v=f5ec3b22d9bd';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=f5ec3b22d9bd';
-import {software} from './render.js?v=f5ec3b22d9bd';
-import {names} from './art.js?v=f5ec3b22d9bd';
-import {options,offer} from './closet.js?v=f5ec3b22d9bd';
+import {hold} from './photo-hold.js?v=dfee49a3472e';
+import {photoBook,dishName} from './dish-reward.js?v=dfee49a3472e';
+import {cleanLook} from './closet.js?v=dfee49a3472e';
+import * as T from './three.module.min.js?v=dfee49a3472e';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=dfee49a3472e';
+import {software} from './render.js?v=dfee49a3472e';
+import {names} from './art.js?v=dfee49a3472e';
+import {options,offer} from './closet.js?v=dfee49a3472e';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
- ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049']
+ ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
+ ['Hoàng hôn','#fc8e78','#ffe695','#8a3151'],['Cực quang','#183560','#78f0c4','#15335b']
 ];
-export function snapshot(canvas,hero,look,bg,item,label){
+export function snapshot(canvas,hero,look,bg,item,label,showName=true,displayName=names[hero]){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  const [,a,b,tone]=backgrounds[bg];
  const gradient=c.createLinearGradient(0,0,0,h);
@@ -25,27 +27,34 @@ export function snapshot(canvas,hero,look,bg,item,label){
  }
  c.fillStyle='#fff7dc';c.beginPath();c.ellipse(450,892,405,92,0,0,pi*2);c.fill();
  c.fillStyle='#ffffff';c.beginPath();c.ellipse(450,870,405,94,0,0,pi*2);c.fill();
- c.fillStyle=bg===2?'white':tone;c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText(names[hero]+'  ×  '+label,450,1047,780);
+ c.fillStyle=bg===2?'white':tone;c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText(showName?displayName+'  ×  '+label:label,450,1047,780);
  c.fillStyle=bg===2?'white':tone;c.font='34px Nunito, sans-serif';c.fillText('✦   3 ANH EM   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
- const frame=document.createElement('canvas'),renderer=software(frame,true,1050000);
+ const frame=document.createElement('canvas'),renderer=software(frame,true,w*h);
  renderer.setSize(w,h);
  const scene=new T.Scene(),S=studio(),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
  cam.position.set(0,1.96,6);cam.lookAt(0,1.00,0);
  const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
  scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
  const model=S.chef(scene,hero,look,'',true);
- model.a.position.set(-.395,.048,-.06);model.a.rotation.y=.225;
+ const carry=!!item?.kind;
+ model.a.position.set(carry?.05:-.395,.048,-.06);model.a.rotation.y=look[38]===17?-1.84:look[38]===15?.64:carry?-.085:.225;
  model.a.scale.multiplyScalar(Math.min(1.09,1.17/model.a.scale.y));
+ const pet=model.a.getObjectByName('pet');
+ if(pet){
+  pet.position.applyAxisAngle(new T.Vector3(0,1,0),-model.a.rotation.y);
+  pet.rotation.y=-model.a.rotation.y
+ }
+ if(carry){
+  hold(model,S,item,look);
+  S.shade(scene,0,.013,0,1.45,.8)
+ }else{
  const prop=group(scene,.62,.05,.21);
  const {box,ball,cyl,ring,bar}=S;
  S.shade(prop,0,.009,0,1.1,.73);
  cyl(prop,0,.189,0,.29,.378,0xffba55,.358);cyl(prop,0,.39,0,.387,.077,ivory);
  ring(prop,0,.355,0,.379,.021,brass,true);
- if(item?.kind){
-  const dish=S.meal(prop,item,true),pizza=item.kind==='pizza';
-  dish.scale.setScalar(pizza?1.25:1.52);dish.position.y=pizza?.833:.443;dish.rotation.x=pizza?.91:0
- }else if(item==='gift'){
+ if(item==='gift'){
   box(prop,0,.712,0,.565,.55,.54,peach,.048);box(prop,0,.907,0,.62,.149,.596,0xff7182,.026);
   box(prop,0,.727,0,.098,.57,.605,brass);
   for(const u of [-1,1])ring(prop,u*.105,1.08,.049,.115,.036,brass)
@@ -65,36 +74,62 @@ export function snapshot(canvas,hero,look,bg,item,label){
    ball(prop,x-.105,y+.121,.17,.04,.072,.018,ivory)
   }
  }
- S.batch(prop);renderer.render(scene,cam);c.drawImage(frame,0,0,w,h);S.dispose(scene);renderer.dispose()
+ S.batch(prop)
+ }
+ // Fit pets, hats, dishes and wide poses inside the printed frame.
+ const bounds=new T.Box3().setFromObject(model.a);
+ const dx=(bounds.max.x+bounds.min.x)/2,dy=(bounds.min.y+bounds.max.y)/2;
+ const scale=Math.max(1,(bounds.max.x-bounds.min.x)/2.34,(bounds.max.y-bounds.min.y)/2.38);
+ if(carry||look[32]){
+  cam.position.x=dx;cam.position.y=dy+.96;cam.zoom=1/scale;cam.updateProjectionMatrix()
+ }
+ renderer.render(scene,cam);c.drawImage(frame,0,0,w,h);S.dispose(scene);renderer.dispose();
+ frame.width=frame.height=0
 }
 export function photo({panel,user,dish,look=user.look,hero=user.hero}){
- const objects=[...(dish?[['Món vừa làm',dish]]:[]),...photoBook(user).map(o=>[o.name,o.d]),['Hoa tươi','flower'],['Quà xinh','gift'],['Bóng bay','balloon']];
+ const displayName=user.followName?user.heroNames?.[hero]:user.name||undefined;
+ const objects=photoBook(user).map(({name,d})=>[name,d]);
+ const recent=dish||(!objects.length&&user.latestDish);
+ if(recent)objects.unshift([dishName(recent.kind)||'Món vừa làm',recent]);
+ objects.push(['Hoa tươi','flower'],['Quà xinh','gift'],['Bóng bay','balloon']);
  const l=cleanLook(look);
  let bg=0,obj=0;
- panel('Góc ảnh 3 Anh Em','<section class="photo10"><img width="900" height="1125" alt="Ảnh kỷ niệm"><div><label>Đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>Bạn cũng có thể nhấn giữ ảnh để lưu.</small><button class="blue primary" data-act="groupPhoto">Chụp cùng bạn bè</button></div></section>','photo',true);
+ panel('Chụp riêng','<section class="photo10"><img width="900" height="1125" alt="Ảnh kỷ niệm"><div><label>Món cầm tay và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>PNG 1800 × 2250 · Nhấn giữ ảnh để lưu.</small><button class="blue primary" data-act="groupPhoto">Chụp cùng bạn bè</button></div></section>','photo',true);
  const root=document.querySelector('.photo10'),canvas=document.createElement('canvas'),link=root.querySelector('a'),image=root.querySelector('img');
- canvas.width=900;canvas.height=1125;
+ canvas.width=576;canvas.height=720;
  const modal=root.closest('dialog');
- let url,seq=0;
+ let url,seq=0,timer;
  const release=()=>{if(url){const last=url;setTimeout(()=>URL.revokeObjectURL(last),30000);url=null}};
- const observer=new MutationObserver(()=>{if(!root.isConnected||!modal.open){seq++;release();observer.disconnect()}});
+ const observer=new MutationObserver(()=>{if(!root.isConnected||!modal.open){seq++;clearTimeout(timer);release();observer.disconnect()}});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function draw(){
   const [name,item]=objects[obj];
-  snapshot(canvas,hero,l,bg,item,dish&&obj===0?(dish.kind==='pizza'?'Pizza':'Trà sữa'):name);
+  const title=dishName(item?.kind)||name,printName=root.querySelector('#printName').checked;
   const n=++seq;
-  link.removeAttribute('href');link.textContent='Đang tạo ảnh…';
-  canvas.toBlob(blob=>{
+  clearTimeout(timer);
+  snapshot(canvas,hero,l,bg,item,title,printName,displayName);
+  image.src=canvas.toDataURL('image/jpeg',.93);
+  link.removeAttribute('href');link.textContent='Đang tạo ảnh nét…';
+  timer=setTimeout(async()=>{
+   await document.fonts.ready;
    if(n!==seq)return;
-   release();url=blob?URL.createObjectURL(blob):canvas.toDataURL('image/png');
-   image.src=url;link.href=url;link.textContent='Tải ảnh PNG'
-  },'image/png')
+   const full=document.createElement('canvas');
+   full.width=1800;full.height=2250;
+   snapshot(full,hero,l,bg,item,title,printName,displayName);
+   full.toBlob(blob=>{
+    if(n!==seq)return;
+    release();url=blob?URL.createObjectURL(blob):full.toDataURL('image/png');
+    full.width=full.height=0;
+    image.src=url;link.href=url;link.textContent='Tải ảnh PNG'
+   },'image/png')
+  },320)
  }
  function select(id,choices,set,val=0,slot){
   const el=root.querySelector('#'+id);
   choices.forEach((s,i)=>{if(!slot||offer(user,slot,i).owned)el.add(new Option(s,String(i)))});
   el.value=String(val);el.onchange=()=>{set(+el.value);draw()}
  }
+ root.querySelector('#printName').onchange=draw;
  select('prop10',objects.map(a=>a[0]),i=>obj=i);
  select('bg10',backgrounds.map(a=>a[0]),i=>bg=i);
  for(const [id,n] of [['face10',37],['pose10',38]])select(id,options[n-7].list,i=>{l[n]=i;if(n===37)l[40]=0},l[n],n);

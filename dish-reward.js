@@ -1,19 +1,30 @@
-import {fresh} from './recipes.js?v=f5ec3b22d9bd';
- const photoToppings=new Set(['pepperoni','mushroom','ham','pineapple','chicken','pepper','basil','olive','cherry','shrimp','goldstar','crown']);
-function photoDish(dish){
- const k=dish.kind==='cup'?'tea':dish.kind;
- if(k!=='pizza'&&k!=='tea'||!Array.isArray(dish.parts))return null;
- const d=fresh(k);
- if(k==='pizza')d.pieces=dish.parts.filter(p=>photoToppings.has(p.id)).map(p=>({k:p.id,x:p.x*22000/dish.size,y:p.z*22000/dish.size,a:0}));
- else d.extras=dish.parts.filter(p=>['pearl','jelly','pudding','cream','oreo'].includes(p.id)).map(p=>p.id);
- return d
+import {ingredient,vessels} from './pantry.js?v=dfee49a3472e';
+import {pack,unpack} from './cafe-net.js?v=dfee49a3472e';
+
+const clamp=(v,min,max)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):min;
+export const dishName=k=>({cup:'Trà sữa',tea:'Trà sữa',cake:'Bánh kem',pizza:'Pizza'})[k];
+// Keep the kitchen mesh data, but never send seat, room or inventory fields.
+// Apply the same limits to a remote guest's prop before building its geometry.
+function prop(d){
+ if(!d||!Object.hasOwn(vessels,d.kind)||!Array.isArray(d.parts))return null;
+ const kind=d.kind,cup=kind==='cup';
+ const parts=d.parts.slice(0,48).filter(p=>typeof p?.id==='string'&&Object.hasOwn(ingredient,p.id))
+  .map(p=>({id:p.id,amount:clamp(p.amount,1,900),x:clamp(p.x??0,-.42,.42),z:clamp(p.z??0,-.42,.42)}));
+ return {kind,parts,size:cup?clamp(d.size,350,900):clamp(d.size,18,42),style:Math.trunc(clamp(d.style,0,2)),
+  color:clamp(d.color,0,0xffffff),baked:clamp(d.baked,0,2),mixed:!!d.mixed,cut:!!d.cut,lid:!!d.lid}
 }
-// The photo renderer accepts legacy pizza and tea props, not raw kitchen records.
+export function packProp(d){
+ return Array.isArray(d.parts)?JSON.stringify(prop(d)):pack(d)
+}
+export function unpackProp(raw){
+ if(!raw||typeof raw!=='string'||raw.length>25000)return null;
+ try{return prop(JSON.parse(raw))||unpack(raw)}catch{return null}
+}
 export function photoBook(user){
  const props=[];
- for(const [i,dish] of (user.notebook||[]).entries()){
-  const d=photoDish(dish);
-  if(d)props.push({name:(d.kind==='tea'?'Trà sữa':'Pizza')+' · '+(i+1),d})
+ for(const [i,item] of (user.notebook||[]).entries()){
+  const d=prop(item);
+  if(d)props.push({name:dishName(d.kind)+' · '+(i===0?'Vừa làm':i+1),d})
  }
  return props.concat(Array.isArray(user.book)?user.book:[])
 }
@@ -21,8 +32,7 @@ export function applyDish(user,result,serveStreak=0){
   const dish=result.finished;
   user.sales??={pizza:0,tea:0};
   const {coins=0,stars=0}=result,k=dish.kind==='cup'?'tea':dish.kind;
-  const prop=photoDish(dish);
-  if(prop)user.latestDish=prop;
+  user.latestDish=prop(dish);
   user.notebook=[dish,...(user.notebook||[])].slice(0,16);
   let bonus=0;
   if(stars>=4){serveStreak++;if(serveStreak>=2)bonus=Math.min(100,(serveStreak-1)*25)}
