@@ -24,3 +24,23 @@ test('All complete sets fit the avatar, preserve pet and pose, and debit only mi
   assert.equal(buySet(poor,i),null);assert.deepEqual(poor,initial)
  }
 });
+
+test('A locked preview can suggest a paid set without lending any piece to a free look',async()=>{
+ const {suggestions}=await import('../public/collection.js');
+ const {offer,options}=await import('../public/closet.js');
+ for(const hero of [0,1]){
+  const user=player({hero}),before=structuredClone(user);
+  const preview=outfitSet(user,setCount-1);
+  const looks=suggestions(user,user.look,21,preview.look);
+  assert.equal(looks[0].price,preview.price);
+  assert.deepEqual(looks[0].look,preview.look);
+  const free=looks.filter(item=>!item.price);
+  assert.ok(free.length>=3);
+  assert.equal(new Set(free.map(item=>item.look.join())).size,free.length);
+  for(const {look} of free){
+   assert.equal(look[21],user.look[21]);
+   for(const {slot} of options)assert.ok(offer(user,slot,look[slot]).owned,'unowned slot '+slot)
+  }
+  assert.deepEqual(user,before)
+ }
+});

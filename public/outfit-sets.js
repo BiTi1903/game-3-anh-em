@@ -1,3 +1,4 @@
+import {atelier} from './atelier.js';
 import {lookFor,priceOf} from './closet.js';
 
 // A set is a combination of existing item IDs. Owning the pieces also
@@ -12,14 +13,24 @@ const designs=[
  ['Hồ Điệp Pha Lê','Long Kỵ Sĩ',0,2,2],
  ['Tiên San Hô','Thuyền Trưởng',1,3,3],
  ['Sen Ngọc','Thần Sấm',0,4,4],
- ['Nữ Thần Nhật Thực','Ảo Thuật Gia',1,5,5]
+ ['Nữ Thần Nhật Thực','Ảo Thuật Gia',1,5,5],
+ ...atelier.flatMap((a,i)=>i%2?[]:[[a.name,atelier[i+1].name,2+i/2,6+i/2,6+i/2]])
+
 ];
+function setParts(index,h){
+ const [,,shoe,head,wing]=designs[index];
+ const top=21+index*2+h;
+ return {7:atelier[top-41]?.hair??(h?9:11),21:top,23:top-1,24:8+shoe*2+h,28:11+wing*2+h,43:13+head*2+h}
+}
+export function matchingSet(hero,slot,id){
+ return designs.findIndex((_,i)=>setParts(i,hero)[slot]===id)
+}
 export function outfitSet(user,index,base=user.look){
- const h=user.hero,[girl,boy,shoe,head,wing]=designs[index];
+ const h=user.hero,[girl,boy]=designs[index];
  const look=lookFor(h,base);
  // Keep skin, face, pose, proportions, pet and progress. Remove conflicting layers.
  for(const slot of [0,1,2,3,4,5,6,8,18,19,20,22,25,26,27,33,34,35,36,41,42,44,46,47,48,49])look[slot]=0;
- const parts={7:h?9:11,21:21+index*2+h,23:20+index*2+h,24:8+shoe*2+h,28:11+wing*2+h,43:13+head*2+h};
+ const parts=setParts(index,h);
  const missing=[];
  let price=0;
  for(const [slot,id] of Object.entries(parts)){
@@ -40,8 +51,6 @@ export function buySet(user,index,base){
 }
 export function wearingSet(l){
  const h=Number(l[21]%2===0),i=(l[21]-21-h)/2;
- if(!designs[i]||l[23]!==l[21]-1)return false;
- const [,,shoe,head,wing]=designs[i];
- return l[7]===(h?9:11)&&l[24]===8+shoe*2+h&&l[43]===13+head*2+h&&l[28]===11+wing*2+h
+ return !!designs[i]&&Object.entries(setParts(i,h)).every(([slot,id])=>l[slot]===id)
 }
 export const setCount=designs.length;

@@ -1,3 +1,5 @@
+import {runway} from './runway.js';
+import {atelier} from './atelier.js';
 import {wearingSet} from './outfit-sets.js';
 import {collectionOutfit} from './wedding.js';
 import {priceOf} from './closet.js';
@@ -105,7 +107,8 @@ export function adorn(look,a,top,limbs,kit){
   glint(a,0,.628,.333,.063)
  }
  // Keep the centre available for custom prints and pendants.
- if(coat>=21||skirt>=20||crown>=17)collectionOutfit(look,a,top,limbs,kit);
+ if(coat>=41||skirt>=40||crown>=25||wings>=23)runway(look,a,top,limbs,kit,motion);
+ if(coat>=21&&coat<41||skirt>=20&&skirt<40||crown>=17&&crown<25)collectionOutfit(look,a,top,limbs,kit);
  if(coat>=11&&coat<=20){
   const tint=[rose,0x824526,0x228e88,ink,0x703ed5,blue,0x2b1d68,0x1d3b8a,0xc92a54,0xedf6ff][coat-11]||blue;
   const accent=[milk,gold,0x85f7c6,0x5dffeb,0xffd783,ice,0xffa8e8,0xffdf72,0xffc745,0x4ef6ff][coat-11]||ice;
@@ -223,7 +226,7 @@ export function adorn(look,a,top,limbs,kit){
    glint(leg,u*.102,-.22,.067,.045,accent)
   }
  }
- if(shoes>=6)for(const u of sides){
+ if(shoes>=6&&shoes<12)for(const u of sides){
   const leg=limbs[u<0?0:2];
   const accent=[0xffb8ee,0x5dffeb,ice,0xffdc36,0xb6f2ff,0xffe169][shoes-6]||ice;
   if(shoes===6||shoes===8||shoes===10){
@@ -242,7 +245,7 @@ export function adorn(look,a,top,limbs,kit){
   glint(leg,.069*u,-.329,.177,.048,accent)
  }
  // Wing pivots remain on the back. Feather size and flap speed vary by material.
- if(wings>=9)for(const u of sides){
+ if(wings>=9&&wings<23)for(const u of sides){
   const hinge=group(a,u*.14,.679,-.315),hue=[foam,0xffad56,0xf8bbff,0x88eaff,0xffca48,0x88f4ff][wings-9]||foam;
   if(wings===15){
    for(const v of sides){
@@ -468,9 +471,9 @@ export function adorn(look,a,top,limbs,kit){
  // its path. Never stack effects when multiple premium pieces are worn.
  if([7,21,23,24,28,41,42,43,44].some(slot=>priceOf(slot,look[slot]))){
   const complete=wearingSet(look);
-  const shimmer=coat>=33?[0x9dfff6,0x67ffd7,0xff92bf,0xffcd70,0xffa4dc,0x8dfaff,0xff9c47,0xf6a6ff][coat-33]:0;
+  const shimmer=coat>=41?atelier[coat-41]?.colors[2]:coat>=33?[0x9dfff6,0x67ffd7,0xff92bf,0xffcd70,0xffa4dc,0x8dfaff,0xff9c47,0xf6a6ff][coat-33]:0;
   const tint=coat===14||coat===16||coat===20||wings===12||wings===14?foam:coat===19||wings===13?0xff9e54:0xffe282;
-  for(let i=0;i<8;i++){
+  for(let i=0;i<(kit.compact?4:8);i++){
    const u=i%2?1:-1;
    const mote=star(a,0,0,0,(complete?.074:.042)+.016*(i%3),shimmer&&i%2?shimmer:complete?[0xffe980,0xffb7dc,0xb9ffff,milk][i%4]:i%3?tint:milk);
    mote.userData.twinkle=false;

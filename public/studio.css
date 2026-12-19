@@ -82,3 +82,23 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 @media(max-width:380px){
  #diffGame .diffBar .diffTitle{flex:none}
 }
+
+/* Full silhouettes need more room than individual pieces. */
+#modal.custom10 #swatch10.illustrated.looks:not(.catalog){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{
+ height:clamp(104px,16dvh,158px);padding:0 2px 5px;border-radius:14px;
+ background:radial-gradient(ellipse at 50% 42%,white 20%,#f0e8ff 95%);color:#443363;
+ font-size:clamp(12px,1.55vw,15px);line-height:1.12
+}
+#modal.custom10 #swatch10.looks button[data-state=owned]{background:linear-gradient(#fff,#e0f8f4)}
+#modal.custom10 #swatch10.looks button.set{background:linear-gradient(#fff,#fff1c8);outline-width:3px}
+#modal.custom10 #swatch10.looks canvas{height:calc(100% - 34px);flex:1;min-height:0}
+#modal.custom10 #swatch10.looks small{margin-top:2px;padding:2px 4px}
+#modal.custom10 #types10 strong{align-self:center;color:#574178;font-size:14px;flex:1;white-space:nowrap;text-align:center}
+#modal.custom10 #types10 [data-room=return]{flex:0 0 auto}
+#modal.custom10 .mirror small{left:6px;translate:0;pointer-events:none}
+#modal.custom10 .mirror b{max-width:52%;font-size:12px}
+@media(orientation:landscape) and (max-height:420px){
+ #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{height:clamp(92px,29dvh,115px)}
+ #modal.custom10 .mirror b{max-width:45%;font-size:11px;padding:5px}
+}
