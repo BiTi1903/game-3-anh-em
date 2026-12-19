@@ -1,6 +1,11 @@
+import {petLevel,gardenState} from './farm.js';
 import {cleanLook,lookFor} from './closet.js';
 export const petMilestones=[0,100,400,1000];
 export const petStage=xp=>Math.max(0,petMilestones.findLastIndex(n=>xp>=n));
+export function evolution(user,id=user.look[32]){
+ const level=petLevel(user,id);
+ return Math.max(petStage(user.xp),level>=9?3:level>=6?2:level>=2?1:0)
+}
 export const genders=['Nữ','Nam'];
 export const choices=[1,0];
 export function initialLook(hero){
@@ -26,7 +31,8 @@ export function player(data={}){
   if(u.heroNames?.[old])u.heroNames[u.hero]=u.heroNames[old]
  }
  u.look=Array.isArray(u.look)?lookFor(u.hero,u.look):initialLook(u.hero);
- u.look[51]=petStage(u.xp);
+ if(u.farm)u.farm=gardenState(u.farm);
+ u.look[51]=evolution(u);
  u.looks={[u.hero]:u.look};
  return u
 }

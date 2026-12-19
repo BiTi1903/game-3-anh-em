@@ -19,7 +19,20 @@ export async function recordPoints(db,mid,kind,players,winner){
   await db.storage.flush()
  }
 }
-async function ranking(db,id,kind){
+const pageSize=20;
+function rankPage(result,mode,offset){
+ const data=JSON.parse(result.rows).map(r=>({...r,name:viewName(r.name)}));
+ const self=data.find(r=>r.me)||null;
+ const page=data.filter(r=>r.inPage).map(({inPage,...row})=>row);
+ const rows=page.slice(0,pageSize);
+ // Older clients expect a separate last row for a viewer outside the top 20.
+ if(offset===undefined&&self&&!rows.some(r=>r.me))rows.push(self);
+ if(self)delete self.inPage;
+ return reply({mode,rows,self,nextOffset:page.length>pageSize?(offset??0)+pageSize:null})
+}
+async function ranking(db,id,kind,offset){
+ const start=offset??0,end=start+pageSize+1;
+ if(!Number.isSafeInteger(end)||!Number.isSafeInteger(start)||start<0||offset===null)return fail('Trang không hợp lệ.');
  if(['diff','color','mazeSolo'].includes(kind)){
   const stageExpr=kind==='diff'
    ?"CAST(coalesce(json_extract(data,'$.diffBest'),0) AS INTEGER)"
@@ -31,35 +44,36 @@ async function ranking(db,id,kind){
    :kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBestTime'),0) AS REAL)"
    :"CAST(coalesce(json_extract(data,'$.mazeBestTime'),round((coalesce(json_extract(data,'$.gardenTimes.solo1'),0)+coalesce(json_extract(data,'$.gardenTimes.solo2'),0)+coalesce(json_extract(data,'$.gardenTimes.solo3'),0))/1000.0,1)) AS REAL)";
-  // Sort only narrow index entries. Read profiles for the top 20 and self.
+  // Rank the indexed prefix, including earlier ties, before selecting this page.
+  // Fetch full profiles only for the page, one lookahead row and the viewer.
   const query=`WITH leaders AS (
     SELECT id AS player,${stageExpr} AS stages,${timeExpr} AS sec,
      CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END AS duration
-    FROM player_saves WHERE ${stageExpr}>0 ORDER BY stages DESC,duration,id LIMIT 20
+    FROM player_saves WHERE ${stageExpr}>0 ORDER BY stages DESC,duration,id LIMIT ?
    ), ranked AS (
-    SELECT player,stages,sec,rank() OVER (ORDER BY stages DESC,duration) pos FROM leaders
+    SELECT player,stages,sec,rank() OVER (ORDER BY stages DESC,duration) pos,
+     row_number() OVER (ORDER BY stages DESC,duration,player) seq FROM leaders
     UNION ALL
     SELECT me.id,me.stages,me.sec,1+(SELECT count(*) FROM player_saves WHERE ${stageExpr}>0 AND
-     (${stageExpr}>me.stages OR (${stageExpr}=me.stages AND CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END<me.duration)))
+     (${stageExpr}>me.stages OR (${stageExpr}=me.stages AND CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END<me.duration))),0
     FROM (SELECT id,${stageExpr} stages,${timeExpr} sec,CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END duration
       FROM player_saves WHERE id=? AND ${stageExpr}>0) me WHERE me.id NOT IN (SELECT player FROM leaders)
    )
-   SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?)) AS rows
-   FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player ORDER BY pos,player)`;
-  const result=await single(db,query,id,id);
-  const rows=JSON.parse(result?.rows||'[]').map(v=>({...v,name:viewName(v.name)}));
-  return reply({mode:'stage',rows})
+   SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?,'inPage',seq>?)) AS rows
+   FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE seq>? OR player=? ORDER BY pos,player)`;
+  return rankPage(await single(db,query,end,id,id,start,start,id),'stage',offset)
  }
- const cat=['caro','bloom','arena','maze'].includes(kind)?kind:'all';
+ const cat=kind??'all';
+ if(!['all','caro','bloom','arena','maze','pool'].includes(cat))return fail('Bảng xếp hạng không hợp lệ.');
  const query=`WITH scores AS (
- SELECT player,SUM(points) pts,COUNT(*) games,SUM(points=3) wins FROM match_points WHERE (?='all' OR kind=?) GROUP BY player
+ SELECT player,SUM(points) pts,COUNT(*) games,SUM(points=3) wins FROM match_points ${cat==='all'?'':'WHERE kind=?'} GROUP BY player
  ), ranked AS (
  SELECT player,pts,games,wins,rank() OVER (ORDER BY pts DESC,wins DESC) pos,
- row_number() OVER (ORDER BY pts DESC,wins DESC,player) seq FROM scores)
- SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'pts',pts,'games',games,'wins',wins,'me',player=?)) AS rows
- FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE seq<=20 OR player=? ORDER BY seq)`;
- const result=await single(db,query,cat,cat,id,id);
- return reply({mode:'pvp',rows:JSON.parse(result.rows).map(v=>({...v,name:viewName(v.name)}))})
+ row_number() OVER (ORDER BY pts DESC,wins DESC,player) seq FROM scores WHERE EXISTS(SELECT 1 FROM player_saves WHERE id=player))
+ SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'pts',pts,'games',games,'wins',wins,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
+ FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE (seq>? AND seq<=?) OR player=? ORDER BY seq)`;
+ const params=cat==='all'?[]:[cat];
+ return rankPage(await single(db,query,...params,id,start,end,start,end,id),'pvp',offset)
 }
 const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),i=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[i%32]).join('');
 const playerAt=(r,id)=>r.a===id?0:r.b===id?1:-1;
@@ -78,9 +92,9 @@ export async function duelApi(req,db){
  const body=await req.text();if(body.length>32000)return fail('Dữ liệu quá lớn.',413);
  let d;try{d=JSON.parse(body)}catch{return fail('Dữ liệu không hợp lệ.')}
  if(!d||typeof d!=='object')return fail('Dữ liệu không hợp lệ.');
+ if(d.op==='rank')return ranking(db,id,d.kind,d.offset);
  if(d.kind==='pool')return poolRoom(db,id,d,makeCode);
  if(d.kind==='tienlen')return cardRoom(db,id,d,makeCode);
- if(d.op==='rank')return ranking(db,id,d.kind);
  if(!['create','join','find','ready','poll','again','move','leave'].includes(d.op))return fail('Thao tác không hợp lệ.');
  const t=Date.now(),kind=d.kind,code=String(d.code||'').toUpperCase();
  const send=(r,s=JSON.parse(r.state))=>reply({code:r.code,me:playerAt(r,id),now:t,...s});

@@ -26,10 +26,10 @@ export function suggestions(user,base,slot=21,preview=base){
  const {hero}=user;
  const wardrobe=new Map();
  function available(key){
-  if(!wardrobe.has(key))wardrobe.set(key,items(key).filter(entry=>entry.key===key&&access(user,key,entry).owned));
+  if(!wardrobe.has(key))wardrobe.set(key,new Map(items(key).filter(entry=>entry.key===key&&access(user,key,entry).owned).map(e=>[e.i,e])));
   return wardrobe.get(key)
  }
- const owns=(key,id)=>available(key).some(entry=>entry.i===id);
+ const owns=(key,id)=>available(key).has(id);
  const result=[],seen=new Set();
  function add(item){
   const key=item.look.join();
@@ -45,11 +45,11 @@ export function suggestions(user,base,slot=21,preview=base){
  const ranked=palettes.filter(([,a,b,t])=>owns(22,a)&&owns(46,b)&&owns(49,t)&&owns(47,a));
  const score=([,a,b])=>Number(a===shade)*2+Number(b===shade);
  ranked.sort((a,b)=>score(b)-score(a));
- const pick=(key,...ids)=>ids.find(id=>owns(key,id))??available(key)[0].i;
+ const pick=(key,...ids)=>ids.find(id=>owns(key,id))??available(key).keys().next().value;
  for(const [i,[name,a,b,t]] of ranked.entries()){
   let look=base.slice();
   const set=(key,id)=>{
-   if(key!==slot&&owns(key,id))look=choose(look,key,items(key)[id])
+   if(key!==slot&&owns(key,id))look=choose(look,key,available(key).get(id))
   };
   for(const key of [19,20,26,27,28,33,34,35,36,42,43,48])set(key,0);
   const top=hero?[2,0,4,5]:[1,3,6],lower=hero?[0,2,4]:[1,3,5];

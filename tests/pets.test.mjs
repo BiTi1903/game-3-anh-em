@@ -74,3 +74,100 @@ test('Companion lines cycle without adjacent repeats, even across refills',()=>{
   for(let i=1;i<lines.length;i++)assert.notEqual(lines[i],lines[i-1])
  }
 });
+
+test('Saved crops mature once and individual pet levels unlock farming skills without changing coins or XP',async()=>{
+ const {player,evolution}=await import('../public/player.js');
+ const {tend,petLevel}=await import('../public/farm.js');
+ let u=player(),t=1000;
+ const plot=(i,c=0)=>tend(u,1,'plot',i,c,t);
+ assert.ok(plot(0));assert.ok(!plot(0));t+=14999;assert.ok(!plot(0));
+ u=player(JSON.parse(JSON.stringify(u)));t++;assert.ok(plot(0));
+ assert.ok(offer(u,32,1).owned);assert.equal(u.farm.stock[0],1);
+ assert.ok(tend(u,1,'mill',0));assert.equal(u.farm.food,1);
+ assert.ok(tend(u,1,'feed'));assert.ok(!tend(u,1,'feed'));
+ assert.ok(!tend(u,1,'water'));assert.ok(!tend(u,1,'collect'));
+ for(let j=0;j<8;j++){
+  for(let i=0;i<3;i++)if(!u.farm.plots[i])assert.ok(plot(i,2));
+  if(j===1){
+   assert.ok(tend(u,1,'water',0,0,t));assert.ok(!tend(u,1,'water',0,0,t));
+   assert.equal(u.farm.plots[0].ready,t+90000)
+  }
+  t+=180000;
+  if(j===0)for(let i=0;i<3;i++)assert.ok(plot(i));
+  else assert.ok(tend(u,1,'collect',0,0,t));
+  while(tend(u,1,'mill',2)){}
+  while(tend(u,1,'feed')){}
+ }
+ assert.equal(evolution(u,1),3);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
+ assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(offer(u,32,12).owned&&offer(u,32,13).owned);
+ assert.ok(tend(u,1,'replant',0,0,t,id=>offer(u,32,id).owned));
+ t+=180000;
+ assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
+ assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
+ assert.equal(u.coins,0);assert.equal(u.xp,0)
+});
+
+test('Harvest preserves ripe crops at capacity, spends real stock on orders and upgrades the barn',async()=>{
+ const {player}=await import('../public/player.js');
+ const {tend,capacity,stored}=await import('../public/farm.js');
+ const u=player({farm:{harvests:5,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
+ assert.ok(tend(u,1,'collect'));
+ assert.equal(u.farm.harvests,6);
+ assert.equal(u.farm.plots.length,6);
+ assert.equal(stored(u.farm),capacity(u.farm));
+ assert.ok(!tend(u,1,'plot',1));
+ assert.equal(u.farm.plots[1].crop,2);
+ assert.ok(!tend(u,1,'upgrade'));
+ assert.ok(tend(u,1,'deliver',0));
+ assert.equal(u.farm.stock[0],22);
+ assert.ok(!tend(u,1,'deliver',0));
+ assert.ok(tend(u,1,'plot',1));
+ assert.ok(tend(u,1,'deliver',1));
+ assert.equal(u.farm.stars,9);
+ assert.ok(tend(u,1,'upgrade'));
+ assert.equal(capacity(u.farm),36);
+ assert.equal(u.farm.stars,3);
+ assert.ok(!tend(u,1,'upgrade'))
+});
+
+test('The bakery finishes jobs in order across reloads and grants each portion once',async()=>{
+ const {player}=await import('../public/player.js');
+ const {tend}=await import('../public/farm.js');
+ let u=player({farm:{stock:[8]}});
+ const act=(action,t)=>tend(u,0,action,0,0,t);
+ for(let j=0;j<3;j++)assert.ok(act('cook',1000));
+ assert.ok(!act('cook',1000));
+ assert.equal(u.farm.stock[0],2);
+ assert.deepEqual(u.farm.queue.map(j=>j.ready),[16000,31000,46000]);
+ u=player(JSON.parse(JSON.stringify(u)));
+ assert.ok(!act('take',15999));
+ assert.ok(act('take',16000));
+ assert.equal(u.farm.food,5);
+ assert.ok(!act('take',16000));
+ assert.ok(act('take',46000));
+ assert.equal(u.farm.food,15);
+ assert.ok(!act('take',47000))
+});
+
+test('Eggs require two trained pets, trips keep their original pet, and both survive save and reload',async()=>{
+ const {player}=await import('../public/player.js');
+ const {tend}=await import('../public/farm.js');
+ const {validEconomy}=await import('../worker/economy.js');
+ const before=player({farm:{harvests:3,fed:{1:2},stars:4,food:2}});
+ let u=structuredClone(before);
+ const act=(op,t=0,id=1)=>tend(u,id,op,0,0,t,k=>offer(u,32,k).owned);
+ assert.ok(!act('breed'));
+ assert.ok(!act('helper',0,14));
+ assert.ok(act('feed',0,2));
+ assert.ok(act('breed'));assert.ok(!act('breed'));
+ assert.equal(u.farm.stars,2);
+ assert.ok(act('travel'));assert.ok(!act('travel',0,2));
+ u=player(JSON.parse(JSON.stringify(u)));
+ assert.ok(!act('hatch',59999));assert.ok(act('hatch',60000));
+ assert.equal(u.farm.helper,6);assert.equal(u.farm.trip.id,1);
+ for(const id of [1,2,6])assert.ok(offer(u,32,id).owned);
+ assert.ok(!act('hatch',60001));assert.ok(!act('breed',60001));
+ assert.ok(!act('return',119999,6));assert.ok(act('return',120000,6));
+ assert.equal(u.farm.stars,4);assert.ok(!act('return',120001,6));
+ assert.ok(validEconomy(u,before))
+});

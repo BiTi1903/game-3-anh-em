@@ -8,7 +8,16 @@
 #caroHelp{font-size:14px;line-height:1.35}
 #caroHint{grid-column:1/-1;font-size:13px;color:#fff;line-height:1.25}
 .rankTabs{margin-bottom:14px;flex-wrap:wrap}.rankTabs button{flex:1 1 28%;font-size:13px;min-height:38px;padding:4px 8px;white-space:nowrap}
-#rankRows{display:grid;gap:6px;margin-bottom:14px}
+#rankSelf{padding:10px 12px;margin-bottom:6px;border-radius:14px;background:linear-gradient(115deg,#423086,#6443a4);color:#fff6c9;text-align:center;font-size:15px}
+#rankRows{display:grid;gap:6px;margin:12px 0}
+#rankMore{width:100%;margin-bottom:6px}
+#rankRows span{min-width:0;overflow-wrap:anywhere}
+#rankRows small,#rankRows strong{white-space:nowrap}
+@media(max-width:440px){
+ .rankTabs button{font-size:12px;padding:3px;white-space:normal}
+ #rankRows>div:not([hidden]){gap:6px;padding:9px 6px;font-size:13px}
+ #rankSelf{font-size:13px}
+}
 #rankRows>div{display:flex;align-items:center;gap:10px;padding:12px;border-radius:15px;background:#e2ebfa}
 #rankRows>div.myRow{background:#ffe495}
 #rankRows span{flex:1}#rankRows b{width:24px;text-align:center}#rankRows strong{color:#733599}

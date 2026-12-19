@@ -1,7 +1,7 @@
 import {portrait3d} from './doll.js';
 import {roomHeaders,offline} from './profile.js';
 import {side,winningLine} from './caro.js';
-const title={caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',diff:'Khác biệt',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tất cả'};
+const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',diff:'Khác biệt',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tổng PvP'};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
 const fmtSec=s=>{const n=Math.max(0,Number(s)||0);if(!n)return '--';if(n>=60){const m=Math.floor(n/60),r=(n-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}return n.toFixed(1)+'s'};
@@ -40,7 +40,6 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const tm=user.mazeBestTime||(solos.length?Math.round((solos.reduce((a,b)=>a+b,0)/1000)*10)/10:0);
   return st?[{rank:1,name:user.name||'Bạn',stages:st,time:tm,me:true}]:[]
  }
- const boards=new Map();
  async function rank(kind='all'){
   const stageMode=['diff','color','mazeSolo'].includes(kind);
   if(offline){
@@ -53,26 +52,32 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    const rows=selfStageRow(tab);
    panel('Xếp hạng · '+title[tab],'<div class="rankTabs">'+tabs+'</div><section id="rankRows">'+(rows.map(r=>'<div class="myRow"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' ải</strong></div>').join('')||'Chưa có kỷ lục.')+'</section><small>Xếp theo số ải cao nhất · Bằng ải tính thời gian nhanh hơn</small>','ranks');return
   }
-  const tabs=['all','bloom','caro','arena','maze','diff','color','mazeSolo'];
-  const note=stageMode?'Xếp theo số ải cao nhất · Bằng ải tính thời gian hoàn thành nhanh hơn':'Thắng +3 &nbsp; · &nbsp; Hòa +1 &nbsp; · &nbsp; Thua +0';
-  panel('Bảng Xếp Hạng','<div class="rankTabs">'+tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+'</div><section id="rankRows">Đang tải…</section><small>'+note+'</small>','ranks');
-  const el=$('#rankRows');
-  try{
-   const cached=boards.get(kind),now=Date.now();
-   const res=cached&&now-cached.at<10000?cached.res:await request({op:'rank',kind});
-   if(res!==cached?.res)boards.set(kind,{at:now,res});
-   if(stageMode){
-    const rows=res.mode==='stage'?res.rows:selfStageRow(kind);
-    el.innerHTML=rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' ải</strong></div>').join('')||'Chưa có ai vượt ải.'
-   }else{
-    el.innerHTML=(res.rows||[]).map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+r.wins+'/'+r.games+' thắng</small><strong>'+r.pts+' đ</strong></div>').join('')||'Chưa có trận đấu.'
-   }
-  }catch{
-   if(stageMode){
-    const rows=selfStageRow(kind);
-    el.innerHTML=rows.map(r=>'<div class="myRow"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' ải</strong></div>').join('')||'Chưa có kỷ lục.'
-   }else el.innerText='Chưa tải được bảng điểm.'
+  const tabs=['all','pool','caro','bloom','arena','maze','diff','color','mazeSolo'];
+  const note=stageMode?'Ưu tiên nhiều ải hơn, sau đó là thời gian ngắn hơn.':'Thắng +3 · Hòa +1 · Thua +0. Bằng điểm xét số trận thắng.';
+  panel('Bảng xếp hạng','<div class="rankTabs">'+tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
+   '</div><div id="rankSelf" role="status">Đang tải…</div><small>'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');
+  const el=$('#rankRows'),summary=$('#rankSelf'),more=$('#rankMore');
+  const stats=r=>stageMode?fmtSec(r.time):r.wins+'/'+r.games+' thắng';
+  const value=r=>stageMode?r.stages+' ải':r.pts+' đ';
+  let offset=0;
+  async function load(){
+   more.disabled=true;more.textContent='Đang tải…';
+   try{
+    const res=await request({op:'rank',kind,offset});
+    if(!el.isConnected)return;
+    const self=res.self||res.rows.find(r=>r.me);
+    summary.textContent=self?'Hạng của bạn · #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng';
+    el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
+    if(!el.children.length)el.textContent=stageMode?'Chưa có ai vượt ải.':'Chưa có trận đấu.';
+    offset=res.nextOffset;
+    more.hidden=offset==null;more.textContent='Xem thêm'
+   }catch{
+    if(!offset)summary.textContent='Chưa tải được bảng điểm.';
+    more.hidden=false;more.textContent='Thử lại'
+   }finally{more.disabled=false}
   }
+  more.onclick=()=>{tone();load()};
+  await load()
  }
  // Keep the two rendered models across turns, timer ticks and rematches.
  const portraits=new Map();

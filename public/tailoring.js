@@ -2,26 +2,38 @@ import * as T from './three.module.min.js';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
-export function surface(rows,segments,folds=0){
- const points=[],indices=[];
+export function surface(rows,segments,folds=0,woven=false){
+ const points=[],indices=[],uv=[],stride=segments+(woven?1:0);
+ const bottom=rows[0][0],height=rows.at(-1)[0]-bottom;
  for(const [j,[y,x,z=x,offset=0,depth=0]] of rows.entries()){
-  for(let i=0;i<segments;i++){
-   const t=i*Math.PI*2/segments,wave=depth*Math.cos(folds*t);
+  for(let i=0;i<stride;i++){
+   const t=(i%segments)*Math.PI*2/segments+(woven?Math.PI:0),wave=depth*Math.cos(folds*t);
    points.push((x+wave)*Math.sin(t),y+wave*.25,offset+(z+wave)*Math.cos(t));
-   if(!j)continue;
-   const a=(j-1)*segments+i,b=(j-1)*segments+(i+1)%segments;
-   indices.push(a,b,a+segments,b,b+segments,a+segments)
+   if(woven)uv.push(i/segments*(folds?3:2),.5*(y-bottom)/height);
+   if(!j||i===segments)continue;
+   const a=(j-1)*stride+i,b=(j-1)*stride+(i+1)%stride;
+   indices.push(a,b,a+stride,b,b+stride,a+stride)
   }
  }
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
  geometry.setIndex(indices);geometry.computeVertexNormals();
+ if(woven){
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  // The UV seam is at the back. Average its two normals to keep lighting continuous.
+  const n=geometry.attributes.normal,v=new T.Vector3(),w=new T.Vector3();
+  for(let i=0;i<n.count;i+=stride){
+   v.fromBufferAttribute(n,i).add(w.fromBufferAttribute(n,i+segments)).normalize();
+   n.setXYZ(i,v.x,v.y,v.z);n.setXYZ(i+segments,v.x,v.y,v.z)
+  }
+ }
  return geometry
 }
 export function tailoring({compact,geo,mesh,bar,ball,box}){
  function sew(p,c,rows,folds=0){
   const n=folds?folds*(compact?3:5):compact?12:24;
-  const g=geo('fabric:'+folds+':'+rows.join('|'),()=>surface(rows,n,folds));
+  const woven=!!c.map;
+  const g=geo((woven?'woven:':'fabric:')+folds+':'+rows.join('|'),()=>surface(rows,n,folds,woven));
   return mesh(p,g,c,0,0,0)
  }
  function jacket(body,c,edge,premium){

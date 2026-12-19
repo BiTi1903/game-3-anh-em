@@ -8,7 +8,7 @@ import {bootPlaza} from './plaza.js';
 import {mixer} from './score.js';
 import {shareRoom} from './mobile.js';
 import {missions,missionOrder,resetDaily,advanceTasks,rank,progress} from './growth.js';
-import {genders,petStage} from './player.js';
+import {genders,evolution} from './player.js';
 import {symbol} from './symbols.js';
 import {unlocked,newItems,showPrizes} from './unlocks.js';
 import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js';
@@ -43,7 +43,7 @@ export async function enterIsland(user,sendRoom){
    setTimeout(()=>{chime();showPrizes(additions)},260)
   }else if(fresh.length)toast('✓ Đã hoàn thành '+fresh.length+' nhiệm vụ. Vào Nhiệm vụ để nhận vàng!')
  }
- function save(){user.look[51]=petStage(user.xp);cloud.save()}
+ function save(){user.look[51]=evolution(user);cloud.save()}
  const level=()=>1+Math.floor(user.xp/100);
  const fmt=x=>x.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
@@ -218,7 +218,11 @@ export async function enterIsland(user,sendRoom){
   if(action==='follow')play.textContent=({caro:'VÀO CARO',pool:'VÀO BIDA',tienlen:'VÀO BÀN BÀI'})[linked.kind]||'VÀO BẾP';
   play.disabled=action==='wait'||busy;
  }
- function refresh(){user.look[51]=petStage(user.xp);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()}
+ function refresh(source){
+  // Normal farm operations do not change the lobby avatar or party.
+  if(source==='farm'&&user.look[51]===evolution(user))return save();
+  user.look[51]=evolution(user);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()
+ }
  function close(){modal.close();mode='';if(paused){paused=false;match.pauseGame(false)}}
  function panel(title,body,kind='',wide=false){
   mode=kind;modal.className=wide?'wide':'';
@@ -568,6 +572,7 @@ export async function enterIsland(user,sendRoom){
    if(connection&&!owner()){toast('Chủ phòng chọn màn đua nhé.');return}
    perform(connection?'duel':'create',{duel:3,seats})
   },
+  farm:()=>openMode(()=>import('./pet-farm.js'),lib=>lib.openFarm({user,refresh,tone,panel,toast,exit:close})),
   profile,characters,store:()=>openEditor('store'),dress:()=>openEditor(),pets:()=>openEditor('pets'),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,reload:()=>arena?.reload(),boost:()=>arena?.boost(),home,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openMode(()=>import('./tour.js'),m=>m.tour(tone))},

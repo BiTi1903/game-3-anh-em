@@ -102,3 +102,27 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{height:clamp(92px,29dvh,115px)}
  #modal.custom10 .mirror b{max-width:45%;font-size:11px;padding:5px}
 }
+#modal.custom10 .mirror [data-room=previewHero]{top:auto;bottom:5px;right:51px;padding:5px 10px;background:#42296b;color:white;min-height:35px}
+#modal.custom10 .mirror button[hidden],#modal.custom10 .chooseHands[hidden]{display:none}
+#modal.custom10 .wardBuy strong{align-self:center;font-size:13px;color:#4b336b}
+#modal.custom10 #swatch10.looks button[data-state=owned]:not(.set){background:linear-gradient(155deg,#fff,#cff3eb)}
+#modal.custom10 #swatch10.looks button.set:not([hidden]){background:linear-gradient(160deg,#fffdf4,#ffe7ad)}
+#modal.custom10 #swatch10.looks button>span{min-height:30px}
+@media(max-width:360px),(orientation:landscape) and (max-height:420px){
+ #modal.custom10 .mirror [data-room=previewHero]{font-size:11px;padding:3px 6px;right:46px}
+ #modal.custom10 .mirror:has([data-room=previewHero]) small{font-size:10px;padding:5px}
+}
+#modal.petsView #categories10{display:flex;align-items:center;gap:10px;font-size:14px;color:#215345}
+#modal.petsView #categories10 [data-room=farm]{background:#126853;color:white;padding:4px 14px;min-height:36px;height:auto;flex:none;font-size:14px}
+#modal.custom10 .mirror{background:#eedcc9 url(art/atelier.webp) center/100% 100% no-repeat}
+#modal.custom10 .mirror:before{background:none}
+#modal.custom10 .mirror .glints{opacity:.23;background:none}
+#modal.custom10 .mirror canvas{height:93%;filter:drop-shadow(0 4px 3px #49322338)}
+#modal.custom10 .mirror button,#modal.custom10 .mirror [data-room=previewHero]{background:#473849ed}
+#modal.custom10 .mirror:has([data-room=previewHero]) [data-room=photo]{top:calc(4% + 38px);bottom:auto;right:3%;width:34px;height:34px}
+#modal.custom10 .mirror [data-room=previewHero]{right:3%;bottom:3%;font-size:11px;padding:4px 7px}
+#modal.custom10 .mirror small{left:3%;bottom:3%;font-size:11px}
+@media(max-width:360px),(orientation:landscape) and (max-height:425px){
+ #modal.custom10 .mirror small{padding:4px;font-size:10px}
+ #modal.custom10 .mirror [data-room=previewHero]{font-size:10px;min-height:31px}
+}

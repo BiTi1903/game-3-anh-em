@@ -72,8 +72,22 @@ export async function poolRoom(db,uid,d,makeCode){
    }else return error('Chưa đến lượt của bạn.',409)
   }
   s.seq++;
-  const ok=await sql("UPDATE duels SET state=?,a=?,b=?,touched=? WHERE kind='pool' AND code=? AND state=? RETURNING code",
-   JSON.stringify(s),s.players[0].uid,s.players[1]?.uid||'',now,code,row.state);
+  const finished=d.op==='strike'&&s.game.winner!=null;
+  if(finished)s.resultId='pool-'+crypto.randomUUID();
+  const state=JSON.stringify(s);
+  const save=db.prepare("UPDATE duels SET state=?,a=?,b=?,touched=? WHERE kind='pool' AND code=? AND state=? RETURNING code")
+   .bind(state,s.players[0].uid,s.players[1]?.uid||'',now,code,row.state);
+  let ok;
+  if(finished){
+   // Only the winning compare-and-swap can match this unique final snapshot.
+   // Both players and the settled table commit together on D1 and local SQLite.
+   const points=db.prepare(`INSERT INTO match_points(match_id,player,kind,points)
+    SELECT ?,a,'pool',? FROM duels WHERE code=? AND state=?
+    UNION ALL SELECT ?,b,'pool',? FROM duels WHERE code=? AND state=?`)
+    .bind(s.resultId,s.game.winner===0?3:0,code,state,s.resultId,s.game.winner===1?3:0,code,state);
+   const [saved]=await db.batch([save,points]);
+   ok=saved.results.length
+  }else ok=await save.first();
   if(ok)return d.op==='leave'?answer({left:true}):view(code,s,uid,now)
  }
  return error('Bàn đang cập nhật. Thử lại nhé.',409)

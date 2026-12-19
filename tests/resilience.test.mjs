@@ -349,3 +349,79 @@ test('An expired guest cannot erase the starting roster or the final awards',asy
  await send({...finish,round:solo.round});
  assert.equal(sql.prepare('SELECT count(*) total FROM match_points').get().total,2)
 });
+
+test('Pool final shot and points commit together, survive replay and count again only after a new match',async()=>{
+ const {sql,db,headers}=await sandbox();
+ async function pool(who,op,details={},status=200){
+  const r=await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[who],body:JSON.stringify({kind:'pool',op,...details})}),db);
+  assert.equal(r.status,status);return r.json()
+ }
+ const {code}=await pool(0,'create');
+ let table=await pool(1,'join',{code});
+ for(const who of [0,1]){
+  const g=table.game;
+  g.group=0;
+  for(const b of g.balls){
+   b.out=b.id!==0&&b.id!==8;b.x=450;b.y=b.id===8?60:180
+  }
+  sql.prepare("UPDATE duels SET state=json_set(state,'$.game',json(?)) WHERE code=?").run(JSON.stringify(g),code);
+  const shot={code,seq:table.seq,dx:0,dy:-60};
+  if(!who){
+   sql.exec("CREATE TRIGGER stop_pool BEFORE INSERT ON match_points BEGIN SELECT RAISE(ABORT,'interrupted');END;");
+   await assert.rejects(pool(who,'strike',shot),/interrupted/);
+   assert.equal((await pool(0,'poll',{code})).game.winner,null);
+   sql.exec('DROP TRIGGER stop_pool')
+  }
+  const end=await pool(who,'strike',shot);
+  assert.equal(end.game.winner,who);
+  await pool(who,'strike',shot,409);
+  await pool(1,'poll',{code});
+  const ranks=await pool(0,'rank',{offset:0});
+  assert.deepEqual(ranks.rows.map(r=>r.pts),who?[3,3]:[3,0]);
+  assert.equal(ranks.self.games,who+1);
+  assert.deepEqual((await pool(0,'rank',{kind:'all',offset:0})).rows,ranks.rows);
+  assert.deepEqual((await pool(0,'rank',{kind:'caro',offset:0})).rows,[]);
+  sql.prepare("UPDATE duels SET state=json_set(state,'$.shot.until',0) WHERE code=?").run(code);
+  const wait=await pool(0,'again',{code,seq:end.seq});
+  table=await pool(1,'again',{code,seq:wait.seq})
+ }
+ assert.equal(sql.prepare("SELECT COUNT(*) n FROM match_points WHERE kind='pool'").get().n,4)
+});
+
+test('Ranking pages keep ties across the cutoff and show personal rank separately',async()=>{
+ const {sql,db,headers}=await sandbox();
+ for(let i=0;i<25;i++){
+  const id='extra'+i;
+  sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify({name:'P'+i,diffBest:7,diffBestTime:15}),1);
+  sql.prepare("INSERT INTO match_points VALUES('m',?,'pool',3)").run(id)
+ }
+ sql.prepare("UPDATE player_saves SET data=? WHERE id=?").run(JSON.stringify({name:'Mây',diffBest:4,diffBestTime:8}),'1'.repeat(64));
+ sql.prepare("INSERT INTO match_points VALUES('m',?,'pool',0)").run('1'.repeat(64));
+ for(const kind of ['diff','pool','all']){
+  async function read(offset,status=200){
+   const r=await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[0],body:JSON.stringify({op:'rank',kind,offset})}),db);
+   assert.equal(r.status,status);return r.json()
+  }
+  const a=await read(0),b=await read(a.nextOffset);
+  assert.equal(a.rows.length,20);assert.equal(b.rows.length,6);assert.equal(b.nextOffset,null);
+  assert.equal(a.self.rank,26);assert.deepEqual(a.self,b.rows.at(-1));
+  const all=[...a.rows,...b.rows];
+  assert.equal(new Set(all.map(r=>r.name)).size,26);assert.ok(all.slice(0,25).every(r=>r.rank===1));
+  await read(-1,400);await read(1.2,400)
+ }
+});
+
+test('Profile saves preserve the garden, recipe timers and companion level independently of currency',async()=>{
+ const {sql,db,headers}=await sandbox();
+ const {tend}=await import('../public/farm.js');
+ const user=player({hero:0,farm:{harvests:4,stock:[3],food:2}});
+ assert.ok(tend(user,1,'feed'));assert.ok(tend(user,1,'cook',0));
+ user.look[32]=1;
+ const data=player(user);
+ const save=await profileRequest(db,headers[0],{op:'save',rev:1,data});
+ assert.equal(save.status,200);
+ const row=sql.prepare('SELECT data FROM player_saves WHERE id=?').get('1'.repeat(64));
+ const loaded=player(JSON.parse(row.data));
+ assert.deepEqual(loaded.farm,data.farm);
+ assert.equal(loaded.look[51],1);assert.equal(loaded.xp,0);assert.equal(loaded.coins,0)
+});

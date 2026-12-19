@@ -44,3 +44,60 @@ test('A locked preview can suggest a paid set without lending any piece to a fre
   assert.deepEqual(user,before)
  }
 });
+
+test('Previewing the other avatar cannot equip its starter or premium clothing in a save',()=>{
+ assert.equal(setCount,24);
+ for(const hero of [0,1]){
+  const u=player({hero}),other=player({hero:1-hero});
+  const names=new Set(Array.from({length:setCount},(_,i)=>outfitSet(u,i).name));
+  assert.equal(names.size,setCount);
+  for(const look of [other.look,outfitSet(other,setCount-1).look]){
+   const next=structuredClone(u);
+   next.look[21]=look[21];
+   assert.notEqual(lookFor(hero,next.look)[21],look[21]);
+   assert.equal(validEconomy(next,u),false)
+  }
+ }
+});
+
+test('Embroidered fabric closes its UV seam and keeps the same normals at the back',async()=>{
+ const {surface}=await import('../public/tailoring.js');
+ const g=surface([[.15,.48,.44,0,.019],[.3,.34],[.55,.27]],40,8,true);
+ const {position,normal,uv}=g.attributes;
+ for(let i=0;i<position.count;i+=41){
+  for(const a of [position,normal])for(const read of ['getX','getY','getZ'])assert.equal(a[read](i),a[read](i+40));
+  assert.equal(uv.getX(i),0);assert.equal(uv.getX(i+40),3)
+ }
+ assert.equal(g.index.count,2*40*6);
+ assert.ok(uv.array.every(Number.isFinite));g.dispose()
+});
+
+test('Every new outfit builds in both render modes with finite animation transforms',async t=>{
+ const {document,Image}=globalThis;
+ t.after(()=>Object.assign(globalThis,{document,Image}));
+ const ctx=new Proxy({},{get:()=>()=>ctx});
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ globalThis.Image=class{};
+ const {studio}=await import('../public/models.js');
+ const {Scene,RepeatWrapping}=await import('../public/three.module.min.js');
+ for(const compact of [true,false]){
+  const s=studio({compact,redraw:compact?undefined:()=>{}}),scene=new Scene();
+  for(const hero of [0,1])for(let i=16;i<setCount;i++){
+   const {look}=outfitSet(player({hero}),i);
+   const model=s.chef(scene,hero,look,'',true);
+   model.animate?.(.7);scene.updateMatrixWorld(true);
+   let meshes=0,woven=0;
+   scene.traverseVisible(o=>{
+    assert.ok(o.matrixWorld.elements.every(Number.isFinite));
+    if(o.isMesh)meshes++;
+    if(o.material?.map?.wrapS===RepeatWrapping){
+     assert.ok(o.geometry.attributes.uv.array.every(Number.isFinite));woven++
+    }
+   });
+   assert.equal(woven>0,!compact);
+   assert.ok(meshes>0&&meshes<60,'batched meshes '+meshes);
+   s.clear(model.a);model.a.removeFromParent()
+  }
+  s.dispose(scene)
+ }
+});

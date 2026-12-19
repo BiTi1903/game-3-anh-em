@@ -39,6 +39,7 @@ export function validEconomy(next,prev,elapsed=0){
  }
  for(const key of owned)if(!items.includes(key))return false;
  for(const [slot,index] of next.look.entries()){
+  if(index&&slot<50&&!fits(next.hero,slot,index)&&prev?.look?.[slot]!==index)return false;
   if(priceOf(slot,index)&&prev?.look?.[slot]!==index&&!items.includes(slot+':'+index))return false
  }
  for(const [id,gun] of next.gun.entries()){

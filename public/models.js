@@ -14,7 +14,7 @@ export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false}={}){
+export function studio({compact=false,redraw}={}){
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
  const satinSpec=new T.Color(0x3a3448);
@@ -61,6 +61,24 @@ export function studio({compact=false}={}){
    const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h,c);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?2:4;return t
   })
+ }
+ // Reuse one neutral weave across dye colours. Small icons and CPU scenes
+ // keep their single batched colour shader and never fetch this texture.
+ function silk(color){
+  if(!redraw)return color;
+  const map=tex('brocade',512,512,(g,w,h)=>{
+   g.fillStyle='#fff';g.fillRect(0,0,w,h);
+   const image=new Image();
+   image.onload=()=>{
+    const t=textures.get('brocade');
+    if(!t)return;
+    g.drawImage(image,0,0,w,h);t.needsUpdate=true;redraw()
+   };
+   image.src='art/brocade.webp'
+  });
+  map.wrapS=T.RepeatWrapping;
+  map.colorSpace=T.NoColorSpace;
+  return cached(materials,'silk:'+color,()=>new T.MeshPhongMaterial({map,color,shininess:12,specular:0x201a17}))
  }
  function flat(p,x,y,z,w,h,t,lay=false,transparent=false){
   const m=mesh(p,geo('rect',()=>new T.PlaneGeometry()),cached(materials,t.uuid+transparent,()=>new T.MeshBasicMaterial({map:t,transparent,alphaTest:transparent?.005:.45,depthWrite:!transparent})),x,y,z);
@@ -152,7 +170,7 @@ export function studio({compact=false}={}){
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
  function petModel(parent,pet,stage=0){
-  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh},stage)
+  return makePet(parent,pet,{group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk},stage)
  }
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z);
@@ -612,7 +630,7 @@ export function studio({compact=false}={}){
    if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
-  const fabricMotion=adorn(look,a,top,limbs,{tailor,compact,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  const fabricMotion=adorn(look,a,top,limbs,{tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   const animated=!!(fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);

@@ -27,7 +27,10 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
 * Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.3.2 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
 * Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Chạm biểu tượng mặt cười để tạo dáng. Trong **Thêm** có mã mời, trong **Xếp quán** có **+ Kệ trống**. Bấm **?** để xem gợi ý theo món đang cầm hoặc trở về lối đi. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
-* **Pet** lớn lên tại các mốc 100, 400 và 1.000 XP của tài khoản. Bấm vào từng mốc để xem thử. **Cửa hàng → Set** có 10 bộ cho mỗi nhân vật. Mua một lần sẽ mặc đủ 6 món và chỉ trừ vàng cho các món còn thiếu. Có thể mua lẻ và phối lại từng món. Tóc và trang sức nằm trong **Phụ kiện**.
+* **Pet** có 15 loài, gồm Rồng Thiên Vân, Phượng Vũ, Rồng Hỏa Ngọc và Phượng Băng Tinh. Mỗi pet có 10 cấp riêng. Ngoại hình tiến hóa ở cấp 2, 6 và 9. Mốc 100, 400 và 1.000 XP của tài khoản vẫn có hiệu lực nếu cao hơn. Chạm các mốc trong Pet để xem thử.
+* **Nông trại** mở từ sảnh hoặc trong Pet. Chọn hạt và chạm chậu trống. Hái cây đầu tiên để đón Bé Mochi. Hái 6 rồi 18 lần để mở đủ 3 tầng, mỗi tầng 3 chậu. Vào **Xưởng** để xay ngay hoặc xếp tối đa 3 món vào lò bánh rồi nhận thức ăn. Cho pet ăn để mở tưới cây ở cấp 3, thu cả vườn ở cấp 5, thêm thức ăn khi hái ở cấp 7 và tự gieo lại ở cấp 10. Tắt tự gieo trước khi hái để đổi giống.
+* **Giao hàng** cho sao để nâng kho hoặc ấp trứng. Trong **Đảo pet**, chọn pet chăm vườn, cử pet cấp 2 đi thám hiểm hoặc ghép đúng cặp pet từ cấp 2 để ấp trứng. Vẫn giữ cả hai pet sau khi ghép. Quay lại nhận sao và đón pet khi đồng hồ kết thúc. Các mốc thời gian dựa vào đồng hồ thiết bị, kể cả khi đóng game. Sao và vật phẩm nông trại chỉ dùng trong nông trại.
+* **Cửa hàng → Set** có 24 bộ cho mỗi nhân vật. Mua cả bộ sẽ mặc 6 món và chỉ trừ vàng cho các món còn thiếu. Có thể mua lẻ và phối lại từng món trong **Tủ đồ**. **Xem mẫu nam** hoặc **Xem mẫu nữ** cho phép thử trên mẫu khác giới. Khi trở lại, nhân vật của bạn giữ nguyên bộ đang phối. Chỉ mua, lưu và mặc đồ dành cho nhân vật của mình.
 
 * Đăng ký bằng tên tài khoản và mật khẩu 6 chữ số. Tài khoản máy chủ cũ không được nhập lại. Không chia sẻ mật khẩu hoặc mã cá nhân.
 * Chọn nam hoặc nữ, đổi ngoại hình rồi mở thêm đồ qua nhiệm vụ. Vào **Cửa hàng** để thử và mua đồ hiệu ứng bằng vàng.
@@ -39,7 +42,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Trong **Thời trang → Set**, thử bộ hoàn chỉnh hoặc mở **Bộ đã lưu**. Bấm **Mua Set** để xem đúng bộ trong Cửa hàng. Phần đã sở hữu được trừ khỏi giá. Khi sở hữu đủ, có thể mặc ngay trong Thời trang.
 * Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh. Trong Chụp riêng, kéo để xoay góc máy 3D, dùng thanh thu phóng và bấm **Giữ dáng** nếu cần. Chọn **Chụp ảnh** rồi tải PNG 1800 × 2250 hoặc chụp lại.
 * **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
-* **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Chơi chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
+* **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Hai người chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
 * **Cá lớn nuốt cá bé** chơi đơn. Tránh cá lớn hơn và ăn 30 cá nhỏ.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
@@ -51,7 +54,7 @@ Bom Hoa dùng chung kết nối ArenaLive và đường dự phòng HTTP của �
 
 Mở http://localhost:3000 để tạo tài khoản thử hoặc chọn chơi trên máy. Bản web sử dụng bộ nhớ cục bộ riêng khi mở `/?may=1`.
 
-Dùng hai tài khoản khác nhau để thử chơi chung. Cơ sở dữ liệu SQLite của máy thử nằm ngoài Git. Điểm PvP từ đấu súng, đua mê cung và Caro tính 3 điểm khi thắng, 1 điểm hòa. Tài khoản, vàng và XP dùng cho nhóm bạn. Số dư và kết quả một số trò vẫn phụ thuộc dữ liệu từ thiết bị.
+Dùng hai tài khoản khác nhau để thử chơi chung. Cơ sở dữ liệu SQLite của máy thử nằm ngoài Git. Trong **Xếp hạng**, **Tổng PvP** cộng điểm từ Bida, Caro, Bom Hoa, Đấu súng Pixel và Đua mê cung trực tuyến. Thắng được 3 điểm, hòa 1 điểm, thua 0 điểm. Bằng điểm xét số trận thắng. Chơi chung máy không tính vào bảng này. Khác biệt, Tìm màu và Mê cung (Ải) xếp theo số ải rồi thời gian. Mỗi bảng hiển thị hạng cá nhân và nút **Xem thêm** để tải tiếp 20 người. Tài khoản, vàng và XP dùng cho nhóm bạn. Số dư và kết quả một số trò vẫn phụ thuộc dữ liệu từ thiết bị.
 
 ## Vận hành trên gói Free
 
@@ -95,3 +98,11 @@ Nhánh chính là `main`. Để tự push sau mỗi commit đã qua kiểm tra t
 Nhân vật, phụ kiện mới, bối cảnh pixel và âm thanh được tạo trong mã nguồn. Giữ giấy phép Three.js và phông chữ tại `public/three-LICENSE.txt` và `public/art/*LICENSE.txt`. Ý tưởng lưu trọn bộ và phối thử được tham khảo từ [Fashion Templates](https://www.guildwars2.com/en/news/coming-soon-fashion-templates/). [Tiny Battle](https://kenney-assets.itch.io/tiny-battle) là tài liệu tham khảo về pixel art. Không dùng sprite hoặc mã nguồn của hai trò chơi này.
 
 Các công thức mô phỏng trong game được điều chỉnh từ [thực đơn Gong cha](https://www.gong-cha.com/usa/us-en), [Pizza 4P’s](https://pizza4ps.com/vn/menu/), [Good Food](https://www.bbcgoodfood.com/recipes/bubble-tea), [Ooni](https://ooni.com/blogs/recipes/margherita-pizza) và [Hungry Huy](https://www.hungryhuy.com/taro-milk-tea/). Lượng nước, thể tích topping và độ nướng được đơn giản hóa cho trò chơi.
+
+## Tham khảo thiết kế
+
+Các dự án công khai sau cung cấp ví dụ về cơ chế chơi và cách tổ chức mã. Đây là dự án của cộng đồng. Chưa xác minh được mã nguồn chính thức của các trò thương mại được nhắc đến. Bản cập nhật dùng mô hình, tranh và mã riêng của 3 Anh Em.
+
+* [Đảo Rồng](https://github.com/Dragon9468/Mod-Dao-Rong) mô tả các giai đoạn tiến hóa. [Dragon City](https://github.com/escalopa/dragon-city/blob/main/scripts/ui/breeding_panel.gd) minh họa cách chọn bố mẹ và theo dõi trứng.
+* [Khu vườn trên mây](https://github.com/thienminhkl/kvtm-game/blob/main/src/lib/game/store.ts) minh họa cách chia tầng vườn và lưu trạng thái cây. [Farming](https://github.com/Qwekem482/Farming/tree/main/Assets/Scripts) có ví dụ về dây chuyền sản xuất và đơn hàng kiểu Hay Day.
+* [Live Portrait Maker](https://github.com/zephyo/Live-Portrait-Maker/blob/master/Scripts/DressManager.cs) và [MakeHuman](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/plugins/3_libraries_clothes_chooser.py) minh họa cách quản lý lớp trang phục và vùng bị che khi thay đồ.
