@@ -297,3 +297,40 @@ test('Tiến lên PvP keeps hands private, serializes plays and returns a leavin
  assert.equal(rest.me,0);assert.equal(rest.playing,false);assert.deepEqual(rest.hand,[]);
  await game(1,'leave',{code});await game(1,'poll',{code},404)
 });
+
+test('Private pool rooms seat two, settle shots once and keep server positions across reconnects',async()=>{
+ const pool=(who,op,data={},status)=>call(who,op,{kind:'pool',...data},status);
+ const a=await pool(0,'create',{pockets:6}),code=a.code;
+ assert.equal(a.game.holes.length,6);assert.equal(a.players.length,1);
+ await pool(0,'strike',{code,seq:a.seq,dx:100,dy:0},409);
+ await pool(2,'poll',{code},403);
+ await call(1,'join',{kind:'tienlen',code},404);
+ await call(1,'join',{kind:'caro',code},404);
+ const b=await pool(1,'join',{code:code.toLowerCase()});
+ assert.equal(b.me,1);assert.equal(b.game.turn,0);assert.equal(b.game.holes.length,6);
+ await pool(2,'join',{code},409);
+ const play={code,seq:b.seq,dx:162,dy:0};
+ await pool(1,'strike',play,409);
+ await pool(0,'strike',{...play,dx:0},400);
+ await pool(0,'strike',{...play,dx:'abc'},400);
+ await pool(0,'strike',{...play,dy:300},400);
+ const hit=await pool(0,'strike',{...play,game:{winner:0}});
+ assert.ok(hit.shot.until>hit.now);assert.equal(hit.game.rolling,false);assert.equal(hit.game.first,1);
+ assert.equal(hit.game.winner,null);
+ assert.notDeepEqual(hit.game.balls,b.game.balls);
+ await pool(0,'strike',play,409);
+ await pool(hit.game.turn,'strike',{...play,seq:hit.seq},409);
+ const guest=await pool(1,'poll',{code,seq:b.seq});
+ assert.deepEqual(guest.game,hit.game);assert.deepEqual(guest.shot,hit.shot);
+ assert.equal((await pool(0,'poll',{code,seq:hit.seq})).game,undefined);
+ assert.deepEqual((await pool(0,'join',{code})).game,hit.game);
+ db.prepare("UPDATE duels SET state=json_set(state,'$.shot.until',0,'$.game.winner',0) WHERE code=?").run(code);
+ const waiting=await pool(1,'again',{code,seq:hit.seq});
+ assert.equal(waiting.game.winner,0);
+ const restarted=await pool(0,'again',{code,seq:waiting.seq});
+ assert.equal(restarted.game.winner,null);assert.equal(restarted.game.turn,1);
+ assert.deepEqual(restarted.game.balls,a.game.balls);assert.equal(restarted.shot,null);
+ assert.equal((await pool(0,'leave',{code})).left,true);
+ const lone=await pool(1,'poll',{code});assert.equal(lone.me,0);assert.equal(lone.players.length,1);
+ await pool(1,'leave',{code});await pool(1,'poll',{code},404)
+});

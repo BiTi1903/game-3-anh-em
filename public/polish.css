@@ -390,3 +390,102 @@
  .gameShelf section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
  .gameShelf section:last-child small{display:none}
 }
+.poolLobby .cardMenu{max-width:360px}
+.poolLobby select{border:1px solid #ffffff8a;border-radius:12px;padding:7px 10px;font:15px Nunito;color:#123252;background:#f0fbff}
+.poolLobby small{color:#d7fff5;line-height:1.45}
+.poolLobby input{font:16px Nunito}
+#tableGames .poolLobby button.poolCode{font-size:clamp(21px,5vmin,32px);letter-spacing:.16em;min-height:54px}
+.poolLogo{display:flex;justify-content:center;align-items:end;height:83px}
+.poolLogo i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 31% 19%,#fffd,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#ffde55,#eda216 67%,#a25104);color:#182d46;font:21px Nunito;box-shadow:0 7px 7px #001f25aa}
+.poolLogo i:nth-child(2){z-index:1;transform:translateY(-9px) scale(1.22);background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#586184,#141e36 65%,#080f1e)}
+.poolLogo i:last-child{background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),linear-gradient(white 18%,#ffbd17 18% 80%,#efe4c5 80%);transform:rotate(20deg)}
+.poolConfirm{position:fixed;inset:0;z-index:10;background:#021429b8;display:grid;place-items:center}
+.poolConfirm>div{padding:24px;text-align:center;color:#154165;background:#effcff;border:3px solid #164b71;border-radius:20px}
+.poolConfirm p{margin:10px 0 16px}
+.poolConfirm button{margin:0 5px}
+#tableGames .pool [data-pool=copy]{letter-spacing:.06em}
+@media (orientation:landscape) and (max-height:520px){
+ .poolLobby .poolLogo{display:none}
+ #tableGames .poolLobby .cardMenu{gap:6px;width:min(470px,95%);max-width:none}
+ #tableGames .poolLobby h2{font-size:16px}
+ #tableGames .poolLobby small{font-size:12px}
+ #tableGames .poolLobby button{min-height:34px}
+}
+
+/* Portrait studio. The viewfinder and the exported picture share a 4:5 frame. */
+.photo10 [hidden]{display:none!important}
+.photo10 figure{margin:0;position:relative;aspect-ratio:4/5;width:min(100%,48dvh);justify-self:center}
+.photo10 figure canvas,.photo10 figure img{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.photo10 .camera3{cursor:grab;touch-action:none}
+.photo10 .camera3:active{cursor:grabbing}
+.photo10 .camTools{display:flex;align-items:center;gap:5px;grid-column:1/-1}
+.photo10 .camTools button{padding:5px 8px;min-height:32px;font-size:.96em;white-space:nowrap}
+.photo10 .camTools input{min-width:42px;flex:1;accent-color:#ad498c;margin:0}
+.photo10 .primary{grid-column:1/-1;margin:0}
+@media(orientation:portrait){
+ .photo10 figure{width:min(100%,clamp(126px,calc(73dvh - 271px),36dvh))}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .photo10 #snap10,.photo10 [data-act=groupPhoto]{grid-column:auto}
+ .photo10 .primary{font-size:13px}
+}
+@media(orientation:portrait){
+ #modal:has(.photo10) .body{padding:8px 10px}
+ .photo10 #snap10,.photo10 [data-act=groupPhoto]{grid-column:auto}
+ .photo10 .photoEdit .primary{font-size:clamp(12px,3.55vw,16px);line-height:1.12}
+ .photo10 figure{width:min(100%,clamp(125px,calc(71dvh - 268px),38dvh))}
+ .photo10:has(.photoPrint:not([hidden])) figure{width:min(100%,46dvh)}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #modal:has(.photo10) .modal-head{padding-block:5px}
+ .photo10>div{gap:2px}
+}
+
+/* Keep the serving size, colour and action button together on short screens. */
+#modal.panSheet .body{scroll-padding-bottom:64px;scrollbar-width:thin}
+#modal .pan3 .bins3{grid-template-columns:repeat(auto-fit,minmax(99px,1fr));gap:6px}
+@media(max-width:420px),(max-height:460px){
+ #modal .pan3 .bins3{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px}
+ #modal .pan3 .bins3 button{padding:4px;font-size:13px}
+ #modal .pan3 .bins3 canvas{width:min(100%,64px)}
+ #modal .pan3 .quickParts button{font-size:13px;min-height:36px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #modal.panSheet:has(#sizePan) .modal-head{padding:5px 12px}
+ #modal.panSheet:has(#sizePan) .body{padding:5px 10px 0}
+ #modal.panSheet .pan3:has(#sizePan),#modal.panSheet .customDish:has(#sizePan)>div{gap:5px}
+ #modal.panSheet .customDish:has(#sizePan) h3{display:none}
+ #modal.panSheet .pan3:has(#sizePan) .panTabs button{min-height:34px;padding:3px;font-size:14px}
+ #modal.panSheet .pan3:has(#sizePan) .dyes3 button{max-width:34px}
+ #modal.panSheet .pan3:has(#sizePan) label{display:flex;align-items:center;gap:4px;white-space:nowrap;font:14px Nunito}
+ #modal.panSheet #sizePan{flex:1;min-width:40px;margin:0}
+ #modal.panSheet .pan3:has(#sizePan) p{font-size:13px;line-height:1.18}
+ #modal.panSheet [data-pan=make]{min-height:39px;bottom:5px;margin-bottom:6px}
+ #modal.panSheet .pan3:has(#qty3) .panTabs:not(.panFooter){display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #modal.panSheet .pan3:has(#qty3) [data-pan=preset]{min-height:32px;padding:2px}
+ #modal.panSheet .customDish:has(#qty3)>div{gap:3px}
+ #modal.panSheet #qty3{margin:2px 0;height:26px}
+ #modal.panSheet .pan3:has(#qty3){gap:4px}
+ #modal.panSheet .pan3:has(#qty3) p{margin:0;font-size:14px}
+}
+
+@media(orientation:portrait) and (max-height:660px){
+ #modal.groupDialog .body{padding:5px 8px 8px}
+ #modal #booth{gap:6px}
+ #modal #paper{width:min(100%,36dvh)}
+ #modal #bpPanels{height:21dvh}
+ #modal .bpFields{gap:4px}
+ #modal #bpStatus{margin-bottom:4px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #modal.groupDialog .modal-head,#modal:has(.caroRules) .modal-head{padding:5px 12px}
+ #modal.groupDialog .body,#modal:has(.caroRules) .body{padding:6px 11px 9px}
+ #modal #paper{width:min(100%,65dvh)}
+ #modal #bpPanels{height:33dvh}
+ #modal .bpFields{gap:5px}
+ #modal .bpFields select{min-height:2.5em}
+ #modal #bpStatus{margin-bottom:4px}
+ #modal .duelMenu:has(.caroRules){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #modal .duelMenu:has(.caroRules)>:is(div,small,[data-pvp=local]){grid-column:1/-1}
+ #modal .duelMenu:has(.caroRules) :is(button,input){min-height:37px;font-size:14px;margin:0;padding:4px}
+}

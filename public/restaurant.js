@@ -138,7 +138,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    for(const f of [0,.2,.4,.6,.8,1])hit(base+height(o)*f,over)
   }
   // A tap on the upper shelves can be nearly horizontal, above the worktop plane.
-  if(!carried(state,own))for(const rack of racks){
+  if(carried(state,own)?.kind!=='part')for(const rack of racks){
    const p=ray.ray.intersectBox(rack.box,rackPoint);
    if(!p||Math.hypot(p.x-at.x,p.z-at.z)>3.25)continue;
    const d=origin.distanceTo(p);

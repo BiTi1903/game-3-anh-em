@@ -1,9 +1,9 @@
-import {hold} from './photo-hold.js';
+import {hold,portraitMotion} from './photo-hold.js';
 import {photoBook,dishName} from './dish-reward.js';
 import {cleanLook} from './closet.js';
 import * as T from './three.module.min.js';
 import {group,studio,pi,ivory,brass,peach,green} from './models.js';
-import {software} from './render.js';
+import {rendererFor,lowPower} from './render.js';
 import {names} from './art.js';
 import {options,offer} from './closet.js';
 const backgrounds=[
@@ -11,7 +11,7 @@ const backgrounds=[
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
  ['Hoàng hôn','#fc8e78','#ffe695','#8a3151'],['Cực quang','#183560','#78f0c4','#15335b']
 ];
-export function snapshot(canvas,hero,look,bg,item,label,showName=true,displayName=names[hero]){
+function backdrop(canvas,bg,label,displayName){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  const [,a,b,tone]=backgrounds[bg];
  const gradient=c.createLinearGradient(0,0,0,h);
@@ -27,26 +27,22 @@ export function snapshot(canvas,hero,look,bg,item,label,showName=true,displayNam
  }
  c.fillStyle='#fff7dc';c.beginPath();c.ellipse(450,892,405,92,0,0,pi*2);c.fill();
  c.fillStyle='#ffffff';c.beginPath();c.ellipse(450,870,405,94,0,0,pi*2);c.fill();
- c.fillStyle=bg===2?'white':tone;c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText(showName?displayName+'  ×  '+label:label,450,1047,780);
+ c.fillStyle=bg===2?'white':tone;c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
  c.fillStyle=bg===2?'white':tone;c.font='34px Nunito, sans-serif';c.fillText('✦   3 ANH EM   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
- const frame=document.createElement('canvas'),renderer=software(frame,true,w*h);
- renderer.setSize(w,h);
- const scene=new T.Scene(),S=studio(),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
- cam.position.set(0,1.96,6);cam.lookAt(0,1.00,0);
- const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
- scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
+}
+function dress(scene,S,hero,look,item){
  const model=S.chef(scene,hero,look,'',true);
  const carry=!!item?.kind;
- model.a.position.set(carry?.05:-.395,.048,-.06);model.a.rotation.y=look[38]===17?-1.84:look[38]===15?.64:carry?-.085:.225;
+ model.a.position.set((!item||carry)? .05:-.395,.048,-.06);model.a.rotation.y=look[38]===17?-1.84:look[38]===15?.64:carry?-.085:item? .225:0;
  model.a.scale.multiplyScalar(Math.min(1.09,1.17/model.a.scale.y));
  const pet=model.a.getObjectByName('pet');
  if(pet){
   pet.position.applyAxisAngle(new T.Vector3(0,1,0),-model.a.rotation.y);
   pet.rotation.y=-model.a.rotation.y
  }
- if(carry){
-  hold(model,S,item,look);
+ if(carry||!item){
+  if(carry)hold(model,S,item,look);
   S.shade(scene,0,.013,0,1.45,.8)
  }else{
  const prop=group(scene,.62,.05,.21);
@@ -76,62 +72,143 @@ export function snapshot(canvas,hero,look,bg,item,label,showName=true,displayNam
  }
  S.batch(prop)
  }
- // Fit pets, hats, dishes and wide poses inside the printed frame.
- const bounds=new T.Box3().setFromObject(model.a);
- const dx=(bounds.max.x+bounds.min.x)/2,dy=(bounds.min.y+bounds.max.y)/2;
- const scale=Math.max(1,(bounds.max.x-bounds.min.x)/2.34,(bounds.max.y-bounds.min.y)/2.38);
- if(carry||look[32]){
-  cam.position.x=dx;cam.position.y=dy+.96;cam.zoom=1/scale;cam.updateProjectionMatrix()
+ return portraitMotion(model)
+}
+
+// Keep the same scene, pose and projection for both the viewfinder and the print.
+function portrait(canvas,hero,look){
+ const light=lowPower(),renderer=rendererFor(canvas,true,{pixelLimit:1800*2250});
+ const scene=new T.Scene(),subject=group(scene),S=studio(),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
+ const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
+ scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
+ const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3();
+ let move,yaw=0,pitch=.14,zoom=1;
+ function project(){
+  const cos=Math.cos(pitch);
+  cam.position.set(Math.sin(yaw)*cos,Math.sin(pitch),Math.cos(yaw)*cos).multiplyScalar(8).add(center);
+  cam.lookAt(center);cam.updateMatrixWorld();
+  // Project all eight corners, including pets, hats and items behind the actor.
+  bounds.clone().applyMatrix4(cam.matrixWorldInverse).getSize(size);
+  const fit=Math.max(.85,size.x/2.4,size.y/2.28);
+  cam.zoom=zoom/fit;cam.updateProjectionMatrix()
  }
- renderer.render(scene,cam);c.drawImage(frame,0,0,w,h);S.dispose(scene);renderer.dispose();
- frame.width=frame.height=0
+ function change(item){
+  S.clear(subject);move=dress(subject,S,hero,look,item);
+  bounds.setFromObject(subject,true).getCenter(center);project()
+ }
+ function resize(){
+  const w=renderer.cpu?288:Math.min(light?600:900,Math.max(480,Math.round(canvas.clientWidth*devicePixelRatio)));
+  renderer.setSize(w,Math.round(w*1.25),false)
+ }
+ function render(time){move(time);renderer.render(scene,cam)}
+ function print(out){
+  try{
+   renderer.setSize(out.width,out.height,false);
+   renderer.render(scene,cam);
+   out.getContext('2d').drawImage(canvas,0,0,out.width,out.height)
+  }finally{resize()}
+ }
+ function orbit(dx,dy){
+  yaw+=dx;pitch=Math.min(.8,Math.max(-.32,pitch+dy));project()
+ }
+ function scale(k){zoom=k;project()}
+ function reset(){yaw=0;pitch=.14;scale(1)}
+ resize();
+ return {change,render,print,reset,orbit,scale,interval:renderer.cpu?120:light?50:33,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function photo({panel,user,dish,look=user.look,hero=user.hero}){
- const displayName=user.followName?user.heroNames?.[hero]:user.name||undefined;
+ const displayName=(user.followName?user.heroNames?.[hero]:user.name)||names[hero];
  const objects=photoBook(user).map(({name,d})=>[name,d]);
  const recent=dish||(!objects.length&&user.latestDish);
  if(recent)objects.unshift([dishName(recent.kind)||'Món vừa làm',recent]);
- objects.push(['Hoa tươi','flower'],['Quà xinh','gift'],['Bóng bay','balloon']);
+ objects.push(['Tay trống',null],['Hoa tươi','flower'],['Quà xinh','gift'],['Bóng bay','balloon']);
  const l=cleanLook(look);
  let bg=0,obj=0;
- panel('Chụp riêng','<section class="photo10"><img width="900" height="1125" alt="Ảnh kỷ niệm"><div><label>Món cầm tay và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>PNG 1800 × 2250 · Nhấn giữ ảnh để lưu.</small><button class="blue primary" data-act="groupPhoto">Chụp cùng bạn bè</button></div></section>','photo',true);
- const root=document.querySelector('.photo10'),canvas=document.createElement('canvas'),link=root.querySelector('a'),image=root.querySelector('img');
- canvas.width=576;canvas.height=720;
- const modal=root.closest('dialog');
- let url,seq=0,timer;
- const release=()=>{if(url){const last=url;setTimeout(()=>URL.revokeObjectURL(last),30000);url=null}};
- const observer=new MutationObserver(()=>{if(!root.isConnected||!modal.open){seq++;clearTimeout(timer);release();observer.disconnect()}});
+ panel('Chụp riêng','<section class="photo10">'+
+  '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
+  '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
+  '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+
+  '<label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
+  '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
+  '<small aria-live="polite">Kéo để xoay 3D · PNG 1800 × 2250</small></div>'+
+  '<div class="photoPrint" hidden><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
+ const root=document.querySelector('.photo10'),$=q=>root.querySelector(q),modal=root.closest('dialog');
+ const canvas=$('.camera3'),frame=$('canvas'),studio3=portrait(canvas,hero,l);
+ const hint=$('small'),tip=hint.textContent;
+ let url,closed=false,locked=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let raf=0,time=0,last=0,drag;
+ const release=()=>{if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),30000);url=null}};
+ const observer=new MutationObserver(()=>{
+  if(!root.isConnected||!modal.open){
+   closed=true;cancelAnimationFrame(raf);observer.disconnect();release();studio3.dispose()
+  }
+ });
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
+ function tick(now){
+  raf=0;if(closed||locked||paused)return;
+  if(!document.hidden&&now-last>=studio3.interval){
+   time+=Math.min(150,now-last)/1000;last=now;studio3.render(time)
+  }
+  raf=requestAnimationFrame(tick)
+ }
  function draw(){
+  if(closed||locked)return;
+  studio3.render(time);if(!paused&&!raf)raf=requestAnimationFrame(tick)
+ }
+ function background(target=frame){
   const [name,item]=objects[obj];
-  const title=dishName(item?.kind)||name,printName=root.querySelector('#printName').checked;
-  const n=++seq;
-  clearTimeout(timer);
-  snapshot(canvas,hero,l,bg,item,title,printName,displayName);
-  image.src=canvas.toDataURL('image/jpeg',.93);
-  link.removeAttribute('href');link.textContent='Đang tạo ảnh nét…';
-  timer=setTimeout(async()=>{
-   await document.fonts.ready;
-   if(n!==seq)return;
-   const full=document.createElement('canvas');
-   full.width=1800;full.height=2250;
-   snapshot(full,hero,l,bg,item,title,printName,displayName);
-   full.toBlob(blob=>{
-    if(n!==seq)return;
-    release();url=blob?URL.createObjectURL(blob):full.toDataURL('image/png');
-    full.width=full.height=0;
-    image.src=url;link.href=url;link.textContent='Tải ảnh PNG'
-   },'image/png')
-  },320)
+  backdrop(target,bg,item?dishName(item.kind)||name:'',$('#printName').checked?displayName:'')
  }
+ function rebuild(){studio3.change(objects[obj][1]);background();draw()}
+ function pauseLabel(){$('#pause10').textContent=paused?'Tiếp tục':'Giữ dáng'}
+ $('#pause10').onclick=()=>{paused=!paused;pauseLabel();draw()};
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary||locked)return;
+  canvas.setPointerCapture(e.pointerId);drag=e
+ };
+ canvas.onpointermove=e=>{
+  if(!drag||drag.pointerId!==e.pointerId||locked)return;
+  studio3.orbit((drag.clientX-e.clientX)*5/canvas.clientWidth,(e.clientY-drag.clientY)*2/canvas.clientHeight);
+  drag=e;draw()
+ };
+ canvas.onlostpointercapture=()=>{drag=null};
+ canvas.onkeydown=e=>{
+  const step={ArrowRight:[-.2,0],ArrowLeft:[.2,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
+  if(step){e.preventDefault();studio3.orbit(...step);draw()}
+ };
+ $('#zoom10').oninput=e=>{studio3.scale(+e.target.value/100);draw()};
+ $('#front10').onclick=()=>{$('#zoom10').value='100';studio3.reset();draw()};
  function select(id,choices,set,val=0,slot){
-  const el=root.querySelector('#'+id);
+  const el=$('#'+id);
   choices.forEach((s,i)=>{if(!slot||offer(user,slot,i).owned)el.add(new Option(s,String(i)))});
-  el.value=String(val);el.onchange=()=>{set(+el.value);draw()}
+  el.value=String(val);el.onchange=()=>{set(+el.value);if(id==='bg10')background();else rebuild()}
  }
- root.querySelector('#printName').onchange=draw;
+ $('#printName').onchange=()=>background();
  select('prop10',objects.map(a=>a[0]),i=>obj=i);
  select('bg10',backgrounds.map(a=>a[0]),i=>bg=i);
  for(const [id,n] of [['face10',37],['pose10',38]])select(id,options[n-7].list,i=>{l[n]=i;if(n===37)l[40]=0},l[n],n);
- draw()
+ $('#snap10').onclick=async()=>{
+  if(locked)return;
+  locked=true;$('.photoEdit').inert=true;hint.textContent='Đang lưu ảnh…';
+  const out=document.createElement('canvas');
+  try{
+   await document.fonts.ready;
+   if(closed)return;
+   out.width=1800;out.height=2250;background(out);studio3.print(out);
+   const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+   if(closed)return;
+   if(!blob)throw Error();
+   url=URL.createObjectURL(blob);$('img').src=url;$('a').href=url;
+   $('.photoEdit').hidden=canvas.hidden=true;$('.photoPrint').hidden=$('img').hidden=false;
+   $('a').focus()
+  }catch{
+   hint.textContent='Chưa lưu được ảnh. Hãy thử lại nhé.';locked=false;draw()
+  }finally{out.width=out.height=0;$('.photoEdit').inert=false}
+ };
+ $('#again10').onclick=()=>{
+  $('.photoEdit').hidden=canvas.hidden=false;$('.photoPrint').hidden=$('img').hidden=true;
+  $('img').removeAttribute('src');$('a').removeAttribute('href');release();hint.textContent=tip;
+  locked=false;draw();$('#snap10').focus()
+ };
+ pauseLabel();rebuild()
 }

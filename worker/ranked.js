@@ -1,3 +1,4 @@
+import {poolRoom} from './pool-room.js';
 import {cardRoom} from './card-room.js';
 import {lookFor} from '../public/closet.js';
 import {side,winningLine} from '../public/caro.js';
@@ -77,6 +78,7 @@ export async function duelApi(req,db){
  const body=await req.text();if(body.length>32000)return fail('Dữ liệu quá lớn.',413);
  let d;try{d=JSON.parse(body)}catch{return fail('Dữ liệu không hợp lệ.')}
  if(!d||typeof d!=='object')return fail('Dữ liệu không hợp lệ.');
+ if(d.kind==='pool')return poolRoom(db,id,d,makeCode);
  if(d.kind==='tienlen')return cardRoom(db,id,d,makeCode);
  if(d.op==='rank')return ranking(db,id,d.kind);
  if(!['create','join','find','ready','poll','again','move','leave'].includes(d.op))return fail('Thao tác không hợp lệ.');

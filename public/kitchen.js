@@ -1,6 +1,6 @@
 import {kitchenActions,actionDuration} from './kitchen-actions.js';
 import {ic} from './art.js';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js';
 import {applyDish} from './dish-reward.js';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
@@ -195,28 +195,34 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  }
  function aim(p){
   aimed=p;
-  if(mode==='serve'&&offline&&Math.floor(clock()/500)!==latest){latest=Math.floor(clock()/500);orders()}
+  if(mode==='serve'&&Math.floor(clock()/500)!==latest){latest=Math.floor(clock()/500);orders()}
   const h=held(),o=p?.obj,key=[h?.id,h?.parts[0]?.amount,h?.parts.length,o?.id,o?.parts.length,p?.k,p?.i,h?.baked,queue.length,user.coins].join();
   if(aimTag===key)return;aimTag=key;
   const liquid=h?.kind==='part'&&isLiquid(h.parts[0].id);
   $('.carry3').textContent=[queue.length?'Đang lưu':'',h?title(h):o?title(o):'',mode==='serve'?user.coins+' vàng':''].filter(Boolean).join(' · ');
   $('.panBar [data-pan=tools]').hidden=!(h||o)||!vessels[(h||o).kind];
   $('.panBar [data-pan=base]').hidden=!!h;
-  const take=h?liquid?'Rót':h.kind==='part'?h.parts[0].id==='icing'?'Bắt kem':'Rải':'Đặt':o?o.kind==='spill'?'Lau':'Cầm':p?.k==='table'?'Bàn':stockKeys.includes(p?.k)?'Lấy đồ':counters[p?.k]?furniture[p.k]:'Chọn';
+  const service=p?.k==='table'&&mode==='serve'&&!o&&(!h||vessels[h.kind]);
+  const take=!o&&stockKeys.includes(p?.k)&&h?.kind!=='part'?'Lấy đồ':h?.kind==='pizza'&&p?.k==='oven'?'Nướng':service?h?'Giao món':'Bàn':h?liquid?'Rót':h.kind==='part'?h.parts[0].id==='icing'?'Bắt kem':'Rải':'Đặt':o?o.kind==='spill'?'Lau':'Cầm':p?.k==='table'?'Bàn':counters[p?.k]?furniture[p.k]:'Chọn';
   $('.panKeys').innerHTML=(liquid?btn('place','Đặt chai'):'')+(h?btn('trash','Bỏ'):'')+btn(liquid?'pour':'use',take,'',true)
  }
  function apply(p,amount){
   if(!p){msg('Nhìn xuống mặt bàn hoặc sàn.');return}
   const h=held();
+  if(!h)return;
   send({type:h.kind==='part'?'apply':'place',id:p.id,x:p.x,z:p.z,amount})
  }
  function tap(p){
   if(!p){msg('Nhìn xuống mặt kệ trống hoặc tiến gần hơn. Bấm ? nếu bị kẹt.');return}
   const h=held();
   if(p.k==='table'&&mode==='serve'&&!p.obj&&(!h||vessels[h.kind])){guest(p.i);return}
+  if(!p.obj&&stockKeys.includes(p.k)&&h?.kind!=='part'){
+   if(queue.length){msg('Đang lưu món…');return}
+   rackOnly=true;tool='';tab=stockKeys.indexOf(p.k);pantry();return
+  }
+  if(h?.kind==='pizza'&&p.k==='oven'){tools();return}
   if(h){apply(p);return}
   if(p.obj){send({type:'take',id:p.id});return}
-  if(stockKeys.includes(p.k)){rackOnly=true;tool='';tab=stockKeys.indexOf(p.k);pantry();return}
   if(Object.hasOwn(counters,p.k)){
    selectBase(counters[p.k]);return
   }
@@ -238,7 +244,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(held()&&!dish){msg('Đặt đồ hoặc rót hết trước khi lấy thêm.');return}
   if(dish?.lid){msg('Vào Dụng cụ để mở nắp ly trước.');return}
   const all=rackStock(tab,user.stockOrder);
-  const needed=pin>=0&&dish?.kind===specials[pin][1]?Object.keys(specials[pin][4]).filter(k=>remaining(dish,k)>0):[];
+  const needed=pin>=0&&dish?.kind===specials[pin][1]?Object.keys(specials[pin][4]).filter(k=>(!rackOnly||all.includes(k))&&remaining(dish,k)>0):[];
   const quick=needed.length?'<div class="panTabs quickParts">'+needed.map(k=>btn('quick',ingredient[k]+' · '+remaining(dish,k)+(isLiquid(k)?' ml':' g'),k,true)).join('')+'</div>':'';
   const tabs=rackOnly?'':'<div class="panTabs pantryTabs">'+stock.map(([n],i)=>btn('tab',n,i,tab===i)).join('')+'</div>';
   show(rackOnly?'Kệ '+stock[tab][0]:'Kệ nguyên liệu',quick+tabs+
@@ -262,7 +268,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   const h=held()||aimed?.obj;
   if(!h||!vessels[h.kind]){msg('Cầm ly hoặc bánh, hay nhìn vào món cần chỉnh.');return}
   const cup=h.kind==='cup';
-  show(title(h),'<div class="customDish"><canvas width="300" height="250"></canvas><div><p>'+esc(chips(h))+'</p><p>'+(cup?h.parts.reduce((a,b)=>a+b.amount,0)+' / '+h.size+' ml':h.kind==='pizza'?'Độ nướng '+Math.round(h.baked*100)+'%':'Cốt '+vessels.cake[h.style+1])+'</p><div class="panTabs">'+(cup?btn('op',h.mixed?'Phân lớp':'Khuấy','mix')+btn('op',h.lid?'Mở nắp':'Đậy nắp','lid'):(h.kind==='pizza'?btn('op','Nướng thêm 25%','bake'):'')+btn('op',h.cut?'Ghép miếng':'Cắt bánh','cut'))+'</div></div></div>'+(held()&&mode==='free'?btn('finish','Hoàn thành & lưu công thức','','on'):btn('ok','Tiếp tục','','on')));
+  const bake=h.kind==='pizza'?pizzaStatus(h.baked):null;
+  const heat=bake==='burnt'?'Đã cháy':bake==='ready'?'Đã chín':'Còn sống';
+  show(title(h),'<div class="customDish"><canvas width="300" height="250"></canvas><div><p>'+esc(chips(h))+'</p><p>'+(cup?h.parts.reduce((a,b)=>a+b.amount,0)+' / '+h.size+' ml':h.kind==='pizza'?heat+' · '+Math.round(h.baked*100)+'% · Chín ở 75–125%':'Cốt '+vessels.cake[h.style+1])+'</p><div class="panTabs">'+(cup?btn('op',h.mixed?'Phân lớp':'Khuấy','mix')+btn('op',h.lid?'Mở nắp':'Đậy nắp','lid'):(bake&&bake!=='burnt'?btn('op',h.baked===1.25?'Nướng nữa sẽ cháy':'Nướng thêm 25%','bake'):'')+btn('op',h.cut?'Ghép miếng':'Cắt bánh','cut'))+'</div></div></div>'+(held()&&mode==='free'?btn('finish','Hoàn thành & lưu công thức','','on'):btn('ok','Tiếp tục','','on')));
   art.preview(m('.customDish canvas'),h)
  }
  function book(){
@@ -298,8 +306,14 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(dish?.kind==='part')next='Nhìn xuống món trên kệ, chạm Rải hoặc giữ Rót. Đặt chai nếu muốn đổi nguyên liệu.';
   else if(dish){
    const key=order&&dish.kind===order[1]&&Object.keys(order[4]).find(id=>remaining(dish,id)>0);
-   next=key?'Nguyên liệu → '+stock.find(([,o])=>o[key])[0]+' → '+portion({id:key,amount:remaining(dish,key)}):
-    dish.kind==='pizza'&&!dish.baked?'Mở Dụng cụ → Nướng pizza.':mode==='serve'?'Kiểm tra món rồi đến bàn khách để giao.':'Mở Dụng cụ để hoàn thiện và lưu món.'
+   const bake=dish.kind==='pizza'?pizzaStatus(dish.baked):null;
+   if(order&&dish.kind!==order[1])next='Đơn ghim cần '+vessels[order[1]][0]+'. Đặt món đang cầm lên kệ để làm món khác.';
+   else if(bake==='burnt')next='Pizza đã cháy. Làm đế mới và dừng nướng ở 75–125%.';
+   else if(key&&dish.lid)next='Chọn Dụng cụ → Mở nắp trước khi thêm '+ingredient[key]+'.';
+   else if(key)next='Nguyên liệu → '+stock.find(([,o])=>o[key])[0]+' → '+portion({id:key,amount:remaining(dish,key)});
+   else if(bake==='raw')next='Pizza còn sống. Mở Dụng cụ → Nướng thêm 25% đến khi đạt 75–125%.';
+   else if(!dish.parts.length)next='Mở Nguyên liệu để thêm vào món hoặc chạm vào một kệ.';
+   else next=mode==='serve'?'Kiểm tra món rồi đến bàn khách để giao.':'Mở Dụng cụ để hoàn thiện và lưu món.'
   }
   show('Gợi ý trong bếp','<p class="panNote">'+esc(next)+'</p>'+btn('unstick','Kẹt chỗ? Về lối đi','',true)+'<ol><li>Kéo trái để đi, vuốt để nhìn.</li><li>Ghim đơn bằng Chuẩn bị. Cầm ly hoặc bánh rồi mở Nguyên liệu để thêm trực tiếp.</li><li>Muốn tự trang trí, đặt món lên bàn rồi lấy từng nguyên liệu. Giữ Rót để đong.</li><li>Mở Dụng cụ để chế biến.</li><li>Giao món cho khách rồi nhặt vàng trên bàn.</li></ol>'+btn('ok','Đã hiểu','','on'),false)
  }
@@ -397,8 +411,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hint'){step=Math.max(0,Math.min(specials[pin][5].length-1,step+n));tip();return}
   if(k==='zoomGrid'){zoomGrid=!zoomGrid;grid();return}
   if(k==='shelves'){
-   for(const i of [28,29,33,34])if(draft[i]==='.'&&!state.items.some(o=>o.by==null&&Math.hypot(o.x-center(i).x,o.z-center(i).z)<.9))draft[i]='bench';
-   grid();return
+   const next=addShelves(draft,state.items),count=next.filter((k,i)=>k!==draft[i]).length;
+   if(!count){toast('Chọn Kệ đặt món rồi chọn một ô trống phù hợp.');return}
+   draft=next;tool='';selected=null;grid();toast('Đã thêm '+count+' kệ. Bấm Lưu bố trí để áp dụng.');return
   }
   if(k==='map'){zoomGrid=false;draft=state.layout.slice();tool='';selected=null;grid();return}
   if(k==='reset'){tool='';selected=null;draft=defaultLayout();grid();return}

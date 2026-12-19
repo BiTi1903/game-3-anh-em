@@ -23,3 +23,13 @@ export function hold(actor,s,d,look){
  }
  return holder
 }
+
+// Animate relative to the selected pose so the hands stay attached to their prop.
+export function portraitMotion(actor){
+ const y=actor.a.position.y,tilt=actor.top.rotation.y;
+ return time=>{
+  actor.animate(time);
+  actor.a.position.y=y+.014*Math.sin(time*2.4);
+  actor.top.rotation.y=tilt+.085*Math.sin(time*1.46)
+ }
+}

@@ -1,0 +1,80 @@
+import {rack,physics,strike,step} from '../public/pool-physics.js';
+import {answer,error} from './responses.js';
+
+const day=86400000;
+function view(code,s,uid,now){
+ const me=s.players.findIndex(p=>p.uid===uid);
+ return answer({code,me,now,seq:s.seq,pockets:s.pockets,players:s.players.map(p=>p.name),
+  game:s.game,shot:s.shot,again:s.again})
+}
+function reset(players,pockets,seq=0){
+ return {players,pockets,seq,game:rack(pockets),shot:null,again:[]}
+}
+export async function poolRoom(db,uid,d,makeCode){
+ const now=Date.now(),sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ let self;
+ if(d.op==='create'||d.op==='join'){
+  const row=db.storage?await db.storage.readPlayer(uid):await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
+  if(!row)return error('Đăng nhập để chơi PvP.',401);
+  const name=db.storage?JSON.parse(row.data).name:row.name;
+  self={uid,name:String(name||'Bạn chơi').replace(/[<>]/g,'').slice(0,14)}
+ }
+ if(d.op==='create'){
+  await db.prepare("DELETE FROM duels WHERE kind='pool' AND touched<?").bind(now-day).run();
+  const s=reset([self],d.pockets===6?6:8);
+  for(let i=0;i<5;i++){
+   const code=makeCode();
+   const ok=await sql("INSERT OR IGNORE INTO duels(code,kind,a,b,state,touched) VALUES(?,'pool',?,'',?,?) RETURNING code",code,uid,JSON.stringify(s),now);
+   if(ok)return view(code,s,uid,now)
+  }
+  return error('Thử tạo bàn lại nhé.',503)
+ }
+ const code=String(d.code||'').trim().toUpperCase();
+ if(!/^[A-Z0-9]{6}$/.test(code))return error('Mã bàn gồm 6 ký tự.');
+ for(let attempt=0;attempt<3;attempt++){
+  const row=await sql("SELECT state FROM duels WHERE code=? AND kind='pool' AND touched>?",code,now-day);
+  if(!row)return error('Bàn đã đóng hoặc mã sai.',404);
+  let s=JSON.parse(row.state);
+  const me=s.players.findIndex(p=>p.uid===uid);
+  if(me<0){
+   if(d.op!=='join')return error('Bạn không ở bàn này.',403);
+   if(s.players.length===2)return error('Bàn đã có hai người.',409);
+   s.players.push(self)
+  }else if(d.op==='leave'){
+   if(s.players.length===1){
+    if(await sql("DELETE FROM duels WHERE code=? AND kind='pool' AND state=? RETURNING code",code,row.state))return answer({left:true});
+    continue
+   }
+   s=reset([s.players[1-me]],s.pockets,s.seq)
+  }else if(d.op==='join'||d.op==='poll'){
+   if(d.op==='poll'&&s.seq===d.seq)return answer({seq:s.seq,now});
+   return view(code,s,uid,now)
+  }else{
+   const g=s.game;
+   if(s.players.length!==2||d.seq!==s.seq||now<s.shot?.until)return error('Bàn vừa thay đổi. Chờ bi dừng nhé.',409);
+   if(d.op==='again'&&g.winner!=null){
+    if(s.again.includes(me))return view(code,s,uid,now);
+    s.again.push(me);
+    if(s.again.length===2){
+     s=reset(s.players,s.pockets,s.seq);
+     s.game.turn=1-g.winner
+    }
+   }else if(d.op==='strike'&&g.winner==null&&me===g.turn){
+    const {dx,dy}=d;
+    // Only the cue impulse comes from the client. Persist one settled snapshot
+    // per shot, never per animation frame. Clients replay from the previous one.
+    if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.hypot(dx,dy)>200||!strike(g,dx,dy))
+     return error('Hướng hoặc lực đánh không hợp lệ.');
+    let ticks=0;
+    while(g.rolling&&ticks<960){physics(g);ticks++}
+    if(g.rolling)return error('Thử đánh lại nhé.',409);
+    s.shot={dx,dy,by:me,at:now,until:now+Math.ceil(ticks*step*1000)}
+   }else return error('Chưa đến lượt của bạn.',409)
+  }
+  s.seq++;
+  const ok=await sql("UPDATE duels SET state=?,a=?,b=?,touched=? WHERE kind='pool' AND code=? AND state=? RETURNING code",
+   JSON.stringify(s),s.players[0].uid,s.players[1]?.uid||'',now,code,row.state);
+  if(ok)return d.op==='leave'?answer({left:true}):view(code,s,uid,now)
+ }
+ return error('Bàn đang cập nhật. Thử lại nhé.',409)
+}

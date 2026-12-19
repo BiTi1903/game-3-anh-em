@@ -498,7 +498,7 @@ export async function enterIsland(user,sendRoom){
    row('Hành động',card('map',symbol('aim'),'Đấu súng','Pixel · 8 bản đồ')+
     card('bloom','💣','Bom Hoa',bloomMapCount+' bản đồ')+card('maze',mazeIcon,'Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'))+
    row('Chơi cùng bạn',card('cards','🃏','Tiến lên',offline?'Đấu với máy':'Máy · PvP 2–4')+
-    card('pool','🎱','Bida','2 người cùng máy')+card('caro','❌','Cờ caro','1 đấu 1'))+
+    card('pool','🎱','Bida',offline?'2 người cùng máy':'PvP · Cùng máy')+card('caro','❌','Cờ caro','1 đấu 1'))+
    row('Thư giãn',card('kitchen',symbol('cook'),'Bếp',cooks?cooks+' bạn trong bếp':'Mở quán · Tự do')+
     card('fish','🐠','Cá lớn nuốt cá bé','Chơi đơn')+card('diff',diffIcon,'Tìm điểm khác','Chơi đơn')+
     card('colorFind',colorIcon,'Tìm màu','Chơi đơn'))+'</div>','modes',true)

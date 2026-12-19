@@ -5,7 +5,8 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {profile,room} from '../worker/index.js';
 import {player} from '../public/player.js';
 import {priceOf,offer,starterChoices,fits,options} from '../public/closet.js';
-import {startRoom,operate,specials,judge,carried,ingredient,drinks,defaultLayout} from '../public/pantry.js';
+import {applyDish} from '../public/dish-reward.js';
+import {addShelves,startRoom,operate,specials,judge,carried,ingredient,drinks,defaultLayout} from '../public/pantry.js';
 import {issueSession,siteKey} from '../worker/access.js';
 
 const db=new DatabaseSync(':memory:');
@@ -115,4 +116,38 @@ test('A chef can prepare every pinned order in hand. Bad additions and mismatche
   if(kind==='pizza')for(let i=0;i<4;i++)cmd('bake');
   assert.equal(judge(dish,n).stars,5)
  }
+});
+
+test('Extra shelves extend a fresh kitchen and avoid occupied squares, the entrance and blocked paths',()=>{
+ const room=startRoom('serve'),orig=room.layout.slice();
+ const items=[{x:-2.5,z:4.375,by:null}];
+ const expanded=addShelves(orig,items);
+ assert.deepEqual(orig,room.layout);
+ assert.equal(expanded[65],'.');
+ assert.equal(expanded[40],'.');
+ assert.equal(expanded.filter(k=>k==='bench').length,10);
+ assert.deepEqual(operate(room,0,{type:'layout',layout:expanded},0),{});
+ for(let n=0;n<4;n++){
+  const layout=addShelves(room.layout,items);
+  assert.deepEqual(operate(room,0,{type:'layout',layout},0),{})
+ }
+});
+test('Partial orders, raw pizza and burnt pizza do not award stars for happy customers or streak gold',()=>{
+ const [,kind,size,style,needs]=specials[1];
+ const parts=Object.entries(needs).map(([id,amount])=>({id,amount}));
+ const dish={kind,size,style,parts,baked:1};
+ for(const baked of [.75,1,1.25])assert.equal(judge({...dish,baked},1).stars,5);
+ for(const item of [{...dish,baked:.5},{...dish,baked:1.5},{...dish,parts:parts.slice(0,-1)}]){
+  const rating=judge(item,1);
+  assert.ok(rating.stars<=2);
+  assert.equal(rating.coins,0)
+ }
+ const user=player(),before=user.coins;
+ const earned=applyDish(user,{stars:4,coins:0,finished:dish},3);
+ assert.equal(earned.serveStreak,0);
+ assert.equal(earned.tasks.happy,0);
+ assert.equal(user.coins,before);
+ const paid=applyDish(user,{...judge(dish,1),finished:dish},1);
+ assert.equal(paid.totalCoins,215);
+ assert.equal(paid.tasks.happy,1)
 });

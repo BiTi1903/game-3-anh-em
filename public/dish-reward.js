@@ -35,10 +35,10 @@ export function applyDish(user,result,serveStreak=0){
   user.latestDish=prop(dish);
   user.notebook=[dish,...(user.notebook||[])].slice(0,16);
   let bonus=0;
-  if(stars>=4){serveStreak++;if(serveStreak>=2)bonus=Math.min(100,(serveStreak-1)*25)}
+  if(coins>0&&stars>=4){serveStreak++;if(serveStreak>=2)bonus=Math.min(100,(serveStreak-1)*25)}
   else if(stars>0)serveStreak=0;
   const totalCoins=coins+bonus;
   if(totalCoins){user.coins+=totalCoins;user.xp+=stars*5+(bonus?5:0);user.sales[k]=(user.sales[k]||0)+1;}
-  const tasks={cook:1,[k]:1,serve:stars?1:0,happy:stars>=3?1:0};
+  const tasks={cook:1,[k]:1,serve:stars?1:0,happy:coins>0&&stars>=3?1:0};
   return {tasks,totalCoins,bonus,serveStreak,stars}
 }

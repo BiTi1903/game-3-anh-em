@@ -65,6 +65,9 @@ export function startRoom(mode,now=0){
  const layout=defaultLayout();
  return {mode:mode==='serve'?'serve':'free',layout,items:[],next:1,tables:layout.map((k,i)=>k==='table'?{i,order:[0,1,2,3][[19,25,46,52].indexOf(i)],arrive:now+[19,25,46,52].indexOf(i)*3500}:null).filter(Boolean)}
 }
+export function pizzaStatus(baked){
+ return baked>1.25?'burnt':baked>=.7?'ready':'raw'
+}
 export function judge(o,n){
  const [,kind,size,style,needs]=specials[n];
  if(o.kind!==kind)return {stars:1,coins:0,note:'Khách muốn món khác.'};
@@ -73,10 +76,14 @@ export function judge(o,n){
  const keys=Object.keys(needs),missing=keys.filter(k=>!qty[k]);
  const accuracy=keys.reduce((t,k)=>t+Math.min((qty[k]||0)/needs[k],needs[k]/(qty[k]||1)),0)/keys.length;
  const wrong=Object.keys(qty).filter(k=>!needs[k]).length;
- const ready=kind!=='pizza'||o.baked>=.7&&o.baked<=1.25;
- const stars=Math.max(1,Math.min(5,Math.round(accuracy*3+(ready?.9:0)+(size===o.size?.65:0)+(style===o.style?.45:0)-wrong*.6)));
- const good=!missing.length&&ready&&stars>=3;
- return {stars,coins:good?stars*38:0,note:missing.length?'Thiếu '+ingredient[missing[0]]:!ready?o.baked>1.25?'Hơi cháy rồi!':'Đế còn sống':wrong?'Khác vị đã gọi':stars===5?'Vừa miệng lắm!':'Chỉnh lại định lượng nhé!'}
+ const status=kind==='pizza'?pizzaStatus(o.baked):'ready';
+ const score=accuracy*3+.9+(size===o.size?.65:0)+(style===o.style?.45:0)-wrong*.6;
+ // Incomplete or uncooked food cannot count as a happy customer or earn a streak.
+ const complete=!missing.length&&status==='ready';
+ const stars=Math.max(1,Math.min(complete?5:2,Math.round(score)));
+ const note=missing.length?'Thiếu '+ingredient[missing[0]]:status==='burnt'?'Bánh đã cháy!':status==='raw'?'Đế còn sống':
+  wrong?'Khác vị đã gọi':size!==o.size?'Khác kích cỡ đã gọi':style!==o.style?'Khác kiểu đã gọi':stars===5?'Vừa miệng lắm!':'Chỉnh lại định lượng nhé!';
+ return {stars,coins:stars>=3?stars*38:0,note}
 }
 function validLayout(a){
  if(!Array.isArray(a)||a.length!==72||a.some(k=>k!=='.'&&!Object.hasOwn(furniture,k))||!a.includes('table')||a.filter(q=>q==='table').length>8||a[40]!=='.')return false;
@@ -88,6 +95,19 @@ export function dishRadius(o){
  if(o.kind==='cup')return [.115,.126,.104][o.style]||.115;
  if(o.kind==='pizza'||o.kind==='cake')return (o.size||30)/100;
  return .072
+}
+// Prefer the main worktop, then the service counter and edges. Leave the aisles open.
+export function addShelves(layout,items){
+ const next=layout.slice();
+ const busy=new Set(items.filter(o=>o.by==null).map(o=>cell(o.x,o.z)));
+ let count=0;
+ for(const i of [28,29,33,34,65,68,64,69,70,36,44,54,62]){
+  if(next[i]!=='.'||busy.has(i))continue;
+  next[i]='bench';
+  if(!validLayout(next))next[i]='.';
+  else if(++count===4)break
+ }
+ return next
 }
 export function carried(state,seat){return state.items.find(o=>o.by===seat)}
 export function operate(s,seat,c,now){
