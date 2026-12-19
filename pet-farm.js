@@ -1,10 +1,10 @@
-import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,homeYield} from './farm.js?v=2c96d578964c';
-import {art,emblem} from './farm-art.js?v=2c96d578964c';
-import {options} from './closet.js?v=2c96d578964c';
-import {evolution,petMilestones} from './player.js?v=2c96d578964c';
-import {mantleName} from './pet-evolution.js?v=2c96d578964c';
-import {petFrame,petLine} from './pets.js?v=2c96d578964c';
-import {stage} from './doll.js?v=2c96d578964c';
+import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,homeYield} from './farm.js?v=83454330927a';
+import {art,emblem} from './farm-art.js?v=83454330927a';
+import {options} from './closet.js?v=83454330927a';
+import {evolution,petMilestones} from './player.js?v=83454330927a';
+import {mantleName} from './pet-evolution.js?v=83454330927a';
+import {petFrame,petLine} from './pets.js?v=83454330927a';
+import {stage} from './doll.js?v=83454330927a';
 
 const names=options.find(o=>o.slot===32).list;
 const tabs=['Vườn','Xưởng','Giao hàng','Đảo pet','Nhiệm vụ'];
@@ -86,7 +86,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,album=false}){
  function companion(){
   const level=levelOf(id),fed=f.fed[id]||0;
   display(id,evolution(user,id));
-  $('.eggHome').innerHTML=id?'':button('tab',art('egg'),3);
+  $('.eggHome').innerHTML=id?'':'<button data-farm="tab" data-index="3" aria-label="Mở vườn ấp">'+art('egg')+'</button>';
   const ready=f.nest?button('hatch',timer(f.nest.ready,'Đón pet'),0,false,'gold'):'';
   $('.petInfo').innerHTML=(!id?
    '<b>'+(f.nest?'Đang ấp '+names[eggs[f.nest.index].pet]:'Trứng Mochi')+'</b><small>'+(f.nest?'Trứng vẫn ấp khi bạn rời game.':'Pet đầu tiên · Miễn phí')+'</small>'+

@@ -1,5 +1,5 @@
-import {petLevel,gardenState} from './farm.js?v=2c96d578964c';
-import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=2c96d578964c';
+import {petLevel,gardenState} from './farm.js?v=83454330927a';
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=83454330927a';
 export const petMilestones=[1,2,4,6,9,10];
 export function evolution(user,id=user.look[32]){
  if(!id||!offer(user,32,id).owned)return 0;

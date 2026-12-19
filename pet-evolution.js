@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=2c96d578964c';
+import * as T from './three.module.min.js?v=83454330927a';
 
 // Appearance grade is level minus one. Grade 10 is a permanent awakening.
 // Keep the original proportions at levels 1, 2, 6 and 9.

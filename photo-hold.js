@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=2c96d578964c';
-import {food} from './pantry-art.js?v=2c96d578964c';
-import {group} from './models.js?v=2c96d578964c';
-import {skinOf} from './closet.js?v=2c96d578964c';
+import * as T from './three.module.min.js?v=83454330927a';
+import {food} from './pantry-art.js?v=83454330927a';
+import {group} from './models.js?v=83454330927a';
+import {skinOf} from './closet.js?v=83454330927a';
 export function hold(actor,s,d,look){
  if(!d)return;
  // Keep the gesturing arm free. Rotate the opposite hand and fit the plate or cup to its palm.

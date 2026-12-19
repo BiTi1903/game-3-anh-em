@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=2c96d578964c';
+import {atelier} from './atelier.js?v=83454330927a';
 
 // The same cut keeps its colour in portraits, gameplay and first-person view.
 const hairTones=[0x4f343a,0x342035,0x98513f,0x301c27,0x2b1f25,0x8a5236,0xac5635,0x8b4c37,0x1d303a,0x482521,0xc78556,0x523043,0x723433,0x34242a,0xd7b27d,0x253345,0x492e34,0x6d5143];

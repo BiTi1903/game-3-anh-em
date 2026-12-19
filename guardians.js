@@ -1,4 +1,4 @@
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=2c96d578964c';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=83454330927a';
 // The large companions use a separate articulated torso, head and tail.
 const palettes=[
  [0xab6743,0xf6dfad,0x58865b],[0x486ea1,0xc6edee,0x52967f],[0xf5e9cb,0xc9553d,0xcd852d],

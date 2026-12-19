@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=2c96d578964c';
-import {studio,group,pi} from './models.js?v=2c96d578964c';
-import {rendererFor,software,lowPower} from './render.js?v=2c96d578964c';
-import {unpackProp} from './dish-reward.js?v=2c96d578964c';
-import {hold,portraitMotion} from './photo-hold.js?v=2c96d578964c';
+import * as T from './three.module.min.js?v=83454330927a';
+import {studio,group,pi} from './models.js?v=83454330927a';
+import {rendererFor,software,lowPower} from './render.js?v=83454330927a';
+import {unpackProp} from './dish-reward.js?v=83454330927a';
+import {hold,portraitMotion} from './photo-hold.js?v=83454330927a';
 
 export const themes=[
  ['Mây đào','#ffaecd','#ffe9dd','#fff3cf','#d4638d','#b13e75'],

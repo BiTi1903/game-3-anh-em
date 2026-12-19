@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=2c96d578964c';
+import {atelier} from './atelier.js?v=83454330927a';
 
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
 export function voyage(look,body,head,limbs,kit,motion){
