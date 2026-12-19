@@ -1,4 +1,5 @@
-import {atelier} from './atelier.js?v=83454330927a';
+import {gala} from './gala.js?v=bf1f315240c7';
+import {atelier} from './atelier.js?v=bf1f315240c7';
 
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
 export function voyage(look,body,head,limbs,kit,motion){
@@ -14,6 +15,7 @@ export function voyage(look,body,head,limbs,kit,motion){
  for(const [slot,start] of [[21,41],[23,40],[43,25],[28,23]]){
   const index=look[slot]-start;
   if(index<28)continue;
+  if(index>=40){gala(index,slot,body,head,limbs,kit,motion);continue}
   const [cloth,edge,accent]=atelier[index].colors;
   const cut=(index-28)>>1,boy=index%2;
   const woven=silk(cloth,[0,2,3].includes(cut)?'roses':'brocade');

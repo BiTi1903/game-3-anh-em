@@ -1,7 +1,7 @@
-import {shirtOf} from './garment-colors.js?v=83454330927a';
-import {skinOf} from './closet.js?v=83454330927a';
-import * as T from './three.module.min.js?v=83454330927a';
-import {pi,group,ivory,brass} from './models.js?v=83454330927a';
+import {shirtOf} from './garment-colors.js?v=bf1f315240c7';
+import {skinOf} from './closet.js?v=bf1f315240c7';
+import * as T from './three.module.min.js?v=bf1f315240c7';
+import {pi,group,ivory,brass} from './models.js?v=bf1f315240c7';
 
 // Palm origin sits at the grip. The sleeve is fitted between the wrist and elbow on every pose.
 export function hands(S,parent,user){

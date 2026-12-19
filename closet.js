@@ -1,4 +1,4 @@
-import {extendCatalog} from './atelier.js?v=83454330927a';
+import {extendCatalog} from './atelier.js?v=bf1f315240c7';
 // 0–6 keep the original equipment slots for existing profiles.
 export const hairPaint=[0,0x432538,0x965134,0xffb23e,0xfa5c93,0xb08bea,0x469bde,0x60ccb3,0xe0dcec,0xcb3846];
 export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0xffebde,0xffd4be,0xf5c6a0,0xe7b798,0xd69b79,0xb9795d,0x995940,0x784635,0x60382e,0x42251f];
@@ -32,7 +32,7 @@ export const options=[
  [5,'Chiều cao','Chuẩn|Nhỏ xíu|Thấp|Cao|Cao nhất',null,5],
  [5,'Thân hình','Chuẩn|Mảnh|Nhỏ|Tròn|Mũm mĩm',null,5],
  [5,'Cỡ đầu','Chuẩn|Nhỏ|Tròn to|Siêu chibi',null,4],
- [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh|Hươu Thần Rừng|Cá Voi Đảo Mây|Hồ Ly Cửu Vĩ|Thiên Mã Bình Minh|Hải Long Ngọc Bích|Sư Ưng Hoàng Kim'],
+ [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh|Hươu Thần Rừng|Cá Voi Đảo Mây|Hồ Ly Cửu Vĩ|Thiên Mã Bình Minh|Hải Long Ngọc Bích|Sư Ưng Hoàng Kim|Gấu Trúc Thanh Diệp|Bướm Tiên Cầu Vồng|Rùa San Hô|Kỳ Giông Anh Đào|Gấu Đỏ Phong Linh|Công Hoàng Kim|Cú Bạc Ngân Hà|Cá Đuối Thiên Hà'],
  [7,'Mặt hài','Không|Kính mũi giả|Kính mắt ốc|Ria mèo',null,1],
  [7,'Đồ đội đầu','Không|Chảo trứng|Cục Wi-Fi|Mầm ú',null,1],
  [7,'Hóa trang','Không|Áo bánh mì|Phao vịt|Hộp quà',null,1],

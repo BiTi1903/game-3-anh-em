@@ -1,8 +1,8 @@
-import {runway} from './runway.js?v=83454330927a';
-import {atelier} from './atelier.js?v=83454330927a';
-import {wearingSet} from './outfit-sets.js?v=83454330927a';
-import {collectionOutfit} from './wedding.js?v=83454330927a';
-import {priceOf} from './closet.js?v=83454330927a';
+import {runway} from './runway.js?v=bf1f315240c7';
+import {atelier} from './atelier.js?v=bf1f315240c7';
+import {wearingSet} from './outfit-sets.js?v=bf1f315240c7';
+import {collectionOutfit} from './wedding.js?v=bf1f315240c7';
+import {priceOf} from './closet.js?v=bf1f315240c7';
 
 // Extra cuts use the same coordinates and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
@@ -463,7 +463,7 @@ export function adorn(look,a,top,limbs,kit){
   glint(collar,0,-.06,.12,.072,0xfff6b8)
  }
  if(look[44]>=7)for(const u of sides){
-  const wrist=limbs[u<0?1:3];
+  const wrist=limbs[u<0?1:3].wrist;
   ring(wrist,0,-.22,0,.115,.014,glow(look[44]===7?0xffdf78:foam),true,20);
   glint(wrist,u*.11,-.22,.08,.055,look[44]===7?0xffb8f0:foam)
  }

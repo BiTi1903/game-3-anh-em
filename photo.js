@@ -1,11 +1,11 @@
-import {hold,portraitMotion} from './photo-hold.js?v=83454330927a';
-import {photoBook,dishName} from './dish-reward.js?v=83454330927a';
-import {cleanLook} from './closet.js?v=83454330927a';
-import * as T from './three.module.min.js?v=83454330927a';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=83454330927a';
-import {rendererFor,lowPower} from './render.js?v=83454330927a';
-import {names} from './art.js?v=83454330927a';
-import {options,offer} from './closet.js?v=83454330927a';
+import {hold,portraitMotion} from './photo-hold.js?v=bf1f315240c7';
+import {photoBook,dishName} from './dish-reward.js?v=bf1f315240c7';
+import {cleanLook} from './closet.js?v=bf1f315240c7';
+import * as T from './three.module.min.js?v=bf1f315240c7';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=bf1f315240c7';
+import {rendererFor,lowPower} from './render.js?v=bf1f315240c7';
+import {names} from './art.js?v=bf1f315240c7';
+import {options,offer} from './closet.js?v=bf1f315240c7';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -78,7 +78,7 @@ function dress(scene,S,hero,look,item){
 // Keep the same scene, pose and projection for both the viewfinder and the print.
 function portrait(canvas,hero,look){
  const light=lowPower(),renderer=rendererFor(canvas,true,{pixelLimit:1800*2250});
- const scene=new T.Scene(),subject=group(scene),S=studio(),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
+ const scene=new T.Scene(),subject=group(scene),S=studio({redraw:!light&&!renderer.cpu?()=>renderer.render(scene,cam):undefined}),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
  const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
  scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
  const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3();

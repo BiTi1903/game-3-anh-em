@@ -1,7 +1,7 @@
-import {photoBook,packProp,dishName} from './dish-reward.js?v=83454330927a';
-import {cleanLook} from './closet.js?v=83454330927a';
-import {offer,options} from './closet.js?v=83454330927a';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=83454330927a';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=bf1f315240c7';
+import {cleanLook} from './closet.js?v=bf1f315240c7';
+import {offer,options} from './closet.js?v=bf1f315240c7';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=bf1f315240c7';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={

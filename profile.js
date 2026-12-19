@@ -3,10 +3,10 @@ export function mergeBattle(user,receipt,rev){
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {deviceFields} from './preferences.js?v=83454330927a';
-import {installButton,bindInstall} from './mobile.js?v=83454330927a';
-import {symbol} from './symbols.js?v=83454330927a';
-import {player} from './player.js?v=83454330927a';
+import {deviceFields} from './preferences.js?v=bf1f315240c7';
+import {installButton,bindInstall} from './mobile.js?v=bf1f315240c7';
+import {symbol} from './symbols.js?v=bf1f315240c7';
+import {player} from './player.js?v=bf1f315240c7';
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -20,7 +20,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=83454330927a'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=bf1f315240c7'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -121,7 +121,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=83454330927a').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=bf1f315240c7').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -274,6 +274,6 @@ export function playerCloud({user,toast,panel,act}){
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=83454330927a'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=bf1f315240c7'),loadStyles()]);
  openRecovery(api,account,backup)
 }

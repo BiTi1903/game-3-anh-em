@@ -1,9 +1,9 @@
-import {confirmPurchase} from './purchase.js?v=83454330927a';
-import * as T from './three.module.min.js?v=83454330927a';
-import {rendererFor,software} from './render.js?v=83454330927a';
-import {hand,animateHand,food} from './pantry-art.js?v=83454330927a';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=83454330927a';
-import {ic} from './art.js?v=83454330927a';
+import {confirmPurchase} from './purchase.js?v=bf1f315240c7';
+import * as T from './three.module.min.js?v=bf1f315240c7';
+import {rendererFor,software} from './render.js?v=bf1f315240c7';
+import {hand,animateHand,food} from './pantry-art.js?v=bf1f315240c7';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=bf1f315240c7';
+import {ic} from './art.js?v=bf1f315240c7';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);

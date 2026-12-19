@@ -1,9 +1,9 @@
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=83454330927a';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=bf1f315240c7';
 export {arenaNames,gunStats};
-import {createArcade} from './arcade.js?v=83454330927a';
-export {preparePixel} from './arcade.js?v=83454330927a';
-import {nightScore} from './score.js?v=83454330927a';
-import {colors,defaults as names} from './art.js?v=83454330927a';
+import {createArcade} from './arcade.js?v=bf1f315240c7';
+export {preparePixel} from './arcade.js?v=bf1f315240c7';
+import {nightScore} from './score.js?v=bf1f315240c7';
+import {colors,defaults as names} from './art.js?v=bf1f315240c7';
 const palettes=[
  ['#f1d59d','#65ceef','#ff9862','#24bdde'],['#bed6e3','#60bcf1','#e8ae47','#2796be'],
  ['#8bd39c','#70cdab','#ff9572','#5abfa3'],['#ffd3dc','#e681ad','#9a85d9','#f28aa2'],
