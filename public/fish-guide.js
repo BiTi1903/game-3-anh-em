@@ -72,8 +72,8 @@ export function progression(tank,f,btn,preview,free){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare,f.mark)+
-  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%</p>'+
+  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>'+(shown?'+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%':'Cho ăn để tăng cấp và thân thiết.')+'</p>'+
   (plan?btn('preview',preview?'Xem hiện tại':'Xem bậc sau'):'<b>Đã đạt bậc cao nhất</b>')+'</div></div>'+
-  (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+level(f)+'/'+plan.need+' · Thân '+f.bond+'/'+plan.bond+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
+  (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+(level(f)>=plan.need?'✓':level(f)+'/'+plan.need)+' · Thân '+(f.bond>=plan.bond?'✓':f.bond+'/'+plan.bond)+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
    btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</article>':'')
 }

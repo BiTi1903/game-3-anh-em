@@ -778,3 +778,28 @@
  .skyFarm .carePanel article:has([data-farm=work])>div{display:contents}
  .skyFarm .carePanel article:has([data-farm=work])>div>small{grid-column:1/-1;grid-row:2;margin:0;text-align:center;white-space:nowrap}
 }
+.farmPopup .visitReef{display:block;background:#0b6993 url(art/lagoon.webp) center/cover;border-radius:18px;touch-action:none;width:100%;height:clamp(158px,44dvh,395px)}
+.farmPopup #petAlias{display:block;width:100%;margin-top:7px;padding:9px;border:2px solid #528bad;border-radius:12px;font:inherit;color:#164865;background:#fff}
+#modal .skyFarm .farmPin{background:#e4f7fe;color:#195471;font-size:12px;padding:5px 9px;min-height:34px;margin:3px}
+#modal .skyFarm .choosePet :is(button,b){overflow-wrap:anywhere;white-space:normal;min-width:0;line-height:1.16}
+#modal .skyFarm .choosePet span{white-space:normal}
+#modal .atHome .gardenPage>.zoneHeading{gap:4px}
+#modal .atHome .gardenPage>.zoneHeading button{flex:none}
+#modal .atHome .gardenPage>.zoneHeading strong{flex:1;line-height:1.05}
+@media(max-width:385px){
+ #modal .atHome .gardenPage>.zoneHeading button{font-size:11px;padding:5px}
+ #modal .atHome .gardenPage>.zoneHeading strong{font-size:14px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ #modal .skyFarm .choosePet :is(button,b){font-size:12px;padding:3px 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .gardening .cloudRow:not(.sleeping) [data-growth="shoot"] b{animation:budRise .45s both}
+ .gardening .cloudRow [data-phase="ripe"] b{animation:budRise .56s both}
+ .gardening .cloudRow .mutant img{animation:budRise .7s both}
+ .gardening .cloudRow .watered b img{transform-origin:center bottom;animation:leafWave .75s ease-out}
+ body:not([data-graphics="speed"]) .gardening .cloudRow:is([data-floor="3"],[data-floor="4"]):not(.sleeping) .floorName:after{content:'✦  ✧';color:#ffe478;margin-left:4px;animation:cloudGlint 2s ease-in-out infinite alternate}
+}
+@keyframes budRise{0%{transform:scale(.58) translateY(8px)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes leafWave{25%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
+@keyframes cloudGlint{from{opacity:.35}to{opacity:1}}

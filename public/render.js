@@ -51,6 +51,19 @@ export function followPose(body,x,z,yaw,dt){
 
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
+// Detect a software GL driver once, before allocating any multisampled buffers.
+// The renderer still uses WebGL and all interactions remain in CSS coordinates.
+let accelerated;
+export function constrained(){
+ if(lowPower())return true;
+ if(accelerated==null){
+  const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});
+  const ext=gl?.getExtension('WEBGL_debug_renderer_info');
+  accelerated=!!gl&&(!ext||!/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)));
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+ }
+ return !accelerated
+}
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
  // In the speed preset, let browsers with only software WebGL fall back
  // to the bounded CPU rasterizer instead of compiling a full GPU pipeline.

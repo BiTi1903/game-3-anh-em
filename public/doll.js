@@ -1,12 +1,13 @@
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js';
 import {confirmPurchase} from './purchase.js';
-import {setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js';
+import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js';
 import {initialLook} from './player.js';
 import {suggestions,recover} from './collection.js';
 import * as T from './three.module.min.js';
 import {petAction} from './pets.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
-import {rendererFor,software,lowPower} from './render.js';
+import {rendererFor,software,constrained} from './render.js';
 import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js';
 import {symbol} from './symbols.js';
 import {items,selected,choose,access} from './wardrobe.js';
@@ -16,9 +17,12 @@ import {ic,names} from './art.js';
 const swatches=new Map();
 export function stage(canvas,thumb=false,tile=false,onFrame){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.02,20);
- const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!lowPower()});
- const S=studio({compact:thumb||lowPower()||!!renderer.cpu,
-  redraw:!thumb&&!lowPower()&&!renderer.cpu?render:undefined});
+ const limited=thumb||constrained(),mirror=!!canvas.closest('.mirror');
+ if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
+ const cache=new Map();
+ const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
+ const S=studio({compact:thumb||limited||!!renderer.cpu,
+  redraw:!thumb&&!limited&&!renderer.cpu?render:undefined});
  const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(3.2,7.2,6.2);
  const rim=new T.DirectionalLight(0xcbe9ff,1.42);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
@@ -54,8 +58,14 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   render()
  }
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const idle=lobby&&!reduced&&!renderer.cpu;
- const pacing=frameBudget({max:lowPower()?30:60,software:renderer.cpu?90:0});
+ const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
+ const pacing=frameBudget({max:limited?30:60,software:renderer.cpu?90:0});
+ let tap=-1,zone=0,swivel=0;
+ function react(y){
+  if(!model?.top||reduced||renderer.cpu)return;
+  zone=y;tap=performance.now();
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(animate)
+ }
  let lastPose='',transition;
  const joints=actor=>[actor.top,...actor.limbs,...actor.wrists];
  function tweenPose(now){
@@ -90,17 +100,17 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     rig.a.position.x=offset*1.44;
     rig.a.position.z=-Math.abs(offset)*.25;
     rig.a.rotation.y=poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
-    if(p.id!==self&&idle&&!lowPower()){
+    if(p.id!==self&&idle&&!limited){
      rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
     }
    }
    if(!others.size)model.a.position.x=model.a.position.z=0
   }
-  const resolution=thumb||!lobby?1:pacing.scale;
+  const resolution=thumb||renderer.cpu?1:pacing.scale;
   const size=w+','+h+','+resolution;
   if(lastSize!==size){
    lastSize=size;
-   renderer.setPixelRatio(resolution*Math.min(lowPower()?1:renderer.cpu?1.5:document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
+   renderer.setPixelRatio(resolution*Math.min(limited?1:renderer.cpu?1.5:document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
   }
   for(const o of others.values())o.animate?.(stamp/1000);
   if(idle&&model.top){
@@ -108,7 +118,15 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    const breath=Math.sin(stamp*.00245);
    model.top.position.y=model.headY+.008*breath;
    model.top.rotation.y=(displayPose===17?.88:0)+.065*Math.sin(stamp*.00121);
-   model.a.position.y=.005*(1+breath)
+   const pulse=tap<0?0:Math.sin(Math.PI*Math.min(1,Math.max(0,stamp-tap)/720));
+   model.top.rotation.y+=swivel;
+   swivel*=.82;
+   model.top.position.y+=pulse*(zone<.45?-.048:.018);
+   model.a.position.y=.005*(1+breath)+(zone>=.45?.095:0)*pulse;
+   if(!displayPose&&!transition){
+    model.top.rotation.z=.02*breath+(zone<.45?.21:0)*pulse;
+    model.limbs[3].rotation.z=(limited?0:.035*(1+breath))+(zone>=.45?pulse*(1.96+.28*Math.sin(stamp*.027)):0)
+   }
   }
   renderer.render(scene,cam)
  }
@@ -132,12 +150,24 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
    joints(model).map(part=>part.quaternion.clone()):null;
   transition=null;
-  lastPose=pose;cancelAnimationFrame(frame);
-  if(model){S.clear(model.a);model.a.removeFromParent()}
-  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
+  const previous=lastPose;lastPose=pose;tap=-1;cancelAnimationFrame(frame);
+  const cached=cache.get(pose);
+  cache.delete(pose);
+  if(model){
+   model.a.removeFromParent();
+   if(mirror&&!from){
+    cache.set(previous,{model,bounds});
+    if(cache.size>(limited?2:4)){
+     const [key,entry]=cache.entries().next().value;
+     cache.delete(key);S.clear(entry.model.a)
+    }
+   }else S.clear(model.a)
+  }
+  if(cached){model=cached.model;scene.add(model.a)}
+  else model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
   displayPose=i===-1?0:l[38];
   if(displayPose===15)model.animated=true;
-  bounds=new T.Box3().setFromObject(model.a);zoom=face;
+  bounds=cached?.bounds||new T.Box3().setFromObject(model.a);zoom=face;
   if(from&&model.limbs){
    const start=performance.now();
    transition={from,to:joints(model).map(part=>part.quaternion.clone()),start};
@@ -146,7 +176,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   render();
   if(!thumb&&(transition||model.animated||model.a.animated||idle)&&(!reduced||i===-1))frame=requestAnimationFrame(animate)
  }
- return {software:!!renderer.cpu,dress,group,resize:render,interact:k=>petAction(model.a,k),view(yaw,pitch,close,defer=false){angle=yaw;tilt=pitch;zoom=close;if(!tile&&!defer)render()},turn(dx){angle+=dx;render()},front(back=false){angle=back?Math.PI-.15:-.15},dispose(){cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ return {software:!!renderer.cpu,react,dress,group,resize:render,interact:k=>petAction(model.a,k),view(yaw,pitch,close,defer=false){angle=yaw;tilt=pitch;zoom=close;if(!tile&&!defer)render()},turn(dx){if(idle)swivel=Math.max(-.16,Math.min(.16,-dx*.49));angle+=dx;render()},front(back=false){angle=back?Math.PI-.15:-.15},dispose(){cancelAnimationFrame(frame);for(const {model} of cache.values())S.clear(model.a);cache.clear();S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function portrait3d(el,i,look,armed=false,tile=false){
  const tmp=document.createElement('canvas'),v=stage(tmp,true,tile);v.dress(i,look,false,armed);
@@ -178,7 +208,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
  }
  const canvas=$('.mirror canvas'),v=stage(canvas);
- const mini=document.createElement('canvas'),thumb=stage(mini,true,true);
+ const mini=document.createElement('canvas');let thumb;
  let x,disposed=false,job=0,visibility,dragFrame=0,turn=0;
  const filter=document.createElement('select');
  const likes=new Set(Array.isArray(owner.likes)?owner.likes.filter(k=>typeof k==='string').slice(-128):[]);
@@ -205,9 +235,13 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  if(ward){
   filter.prepend(new Option('Chọn lọc','featured'));filter.value='featured'
  }
+ const tierFilters=tiers.map((label,i)=>new Option(label,'tier'+i));
+ filter.append(...tierFilters);
  if(ward||store)$('.chooseHands').before(filter);
  const simple={21:[4,5],23:[5],19:[5],20:[3],25:[2],27:[3],22:[12,13,15],47:[12,13,15]};
  function filterItems(){
+  for(const option of tierFilters)option.hidden=!setView;
+  if(!setView&&filter.value.startsWith('tier'))filter.value='';
   filter.hidden=viewOnly||!!ideas||catalog&&!setView;
   const host=$('#swatch10');
   host.querySelector('.emptyFilter')?.remove();
@@ -217,7 +251,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    const featured=filter.value==='featured'&&!filter.hidden;
    const liked=likes.has(keyOf(+b.dataset.opt));
    b.classList.toggle('likedPiece',liked&&!ideas&&!catalog);
-   b.hidden=filter.value==='liked'&&!filter.hidden?!liked:featured?!setView&&!!simple[slot]?.includes(+b.dataset.opt)&&!b.classList.contains('set'):
+   b.hidden=filter.value.startsWith('tier')&&!filter.hidden?filter.value!=='tier'+b.dataset.tier:filter.value==='liked'&&!filter.hidden?!liked:featured?!setView&&!!simple[slot]?.includes(+b.dataset.opt)&&!b.classList.contains('set'):
     !!filter.value&&!filter.hidden&&filter.value!==b.dataset.state;
    if(!b.hidden)count++
   }
@@ -257,15 +291,23 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  function buyLabel(price){
   return price>user.coins?'Thiếu '+(price-user.coins)+' vàng':'Mua · '+price+' vàng'
  }
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX};
+ let startX,startY;
+ canvas.onpointerup=e=>{
+  if(Math.hypot(e.clientX-startX,e.clientY-startY)<7)v.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)
+ };
+ canvas.onpointerdown=e=>{startX=e.clientX;startY=e.clientY;canvas.setPointerCapture(e.pointerId);x=e.clientX};
  canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId))return;
   turn+=(e.clientX-x)*.018;x=e.clientX;
   if(!dragFrame)dragFrame=requestAnimationFrame(()=>{v.turn(turn);turn=dragFrame=0})
  };
- const resize=new ResizeObserver(()=>{if(!disposed)v.resize()});resize.observe(canvas);
+ let size=canvas.clientWidth+','+canvas.clientHeight;
+ const resize=new ResizeObserver(()=>{
+  const next=canvas.clientWidth+','+canvas.clientHeight;
+  if(!disposed&&next!==size){size=next;v.resize()}
+ });resize.observe(canvas);
  function dispose(){
-  if(disposed)return;disposed=true;cancelAnimationFrame(dragFrame);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb.dispose()
+  if(disposed)return;disposed=true;cancelAnimationFrame(dragFrame);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
  }
  const observer=new MutationObserver(()=>{if(!modal.open||!canvas.isConnected)dispose()});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
@@ -275,10 +317,12 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   {name:'Tóc & mặt',icon:'face',groups:[0,1,2]},
   {name:'Phụ kiện',icon:'extra',groups:[4,9,7]}
  ];
- const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
- function tiles(list){
+ function tiles(list,retry=false){
   cancelAnimationFrame(job);job=0;visibility?.disconnect();
   const root=$('#swatch10'),canvases=root.querySelectorAll('canvas'),queue=[],base=sample;
+  if(!retry&&!catalog&&!ideas&&paintSheet(hero,setView?0:slot,canvases,()=>{
+   if(!disposed&&canvases[0]?.isConnected)tiles(list,true)
+  }))return;
   function draw(){
    job=0;
    if(disposed)return;
@@ -289,19 +333,15 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
     if(el.parentElement.hidden){visibility?.observe(el);continue}
     const n=+el.parentElement.dataset.opt;
     const l=ideas?ideas[n].look.slice():setView?outfitSet(user,n,saved).look:catalog?(recover(user,base,favorites[n])):choose(base,slot,list[n]);
-    if(![29,30,31].includes(slot)&&(!setView||l[30]!==5))l[29]=l[30]=l[31]=0;
-    l[50]=0;l[51]=0;
-    l[32]=0;
-    if(slot!==38)l[38]=0;
-    if(!ideas&&[7,9,10,12,13,16,17].includes(slot))l[1]=l[19]=l[20]=l[18]=l[34]=l[43]=0;
-    const frame=ideas||catalog||setView?false:frames[slot]||false;
+    const {frame,yaw}=cropThumb(ideas||catalog||setView?0:slot,l);
     const key=[hero,slot,frame,l].join('|');
     const cached=swatches.get(key);
     if(cached){
      swatches.delete(key);swatches.set(key,cached);
      el.getContext('2d').drawImage(cached,0,0);continue
     }
-    thumb.view(ideas?-.16:[27,28].includes(slot)?Math.PI-.12:[25,39,41].includes(slot)?.8:-.12,0,frame);
+    thumb??=stage(mini,true,true);
+    thumb.view(ideas?-.16:yaw,0,frame);
     thumb.dress(hero,l,frame);
     el.getContext('2d').drawImage(mini,0,0,100,100);
     const copy=document.createElement('canvas');copy.width=copy.height=100;
@@ -377,6 +417,8 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   for(const el of $('#swatch10').querySelectorAll('button[data-opt]')){
    if(redraw){
     const item=outfitSet(user,+el.dataset.opt,saved);
+    el.dataset.tier=tierOfSet(+el.dataset.opt,hero);
+    el.title=tiers[el.dataset.tier]+' · '+item.name;
     offerState(el,{owned:!item.price,price:item.price});
     el.classList.toggle('worn',!viewOnly&&!item.price&&item.look.join()===user.look.join())
    }
@@ -385,7 +427,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   filterItems();
   $('.mirror b').textContent=viewOnly?pack.name:store?user.coins+' vàng':pack.name;
-  $('.mirror small').innerHTML=viewOnly?'↔ Xoay':(6-pack.missing.length)+'/6 món<span> · ↔ Xoay</span>';
+  $('.mirror small').innerHTML=tiers[tierOfSet(setIndex,hero)]+(viewOnly?'':' · '+(6-pack.missing.length)+'/6');
   $('.wardBuy').innerHTML=ward&&pack.price?btn('goStore',setIndex,ic('coin')+'Mua Set · '+pack.price+' vàng'):btn('wearSet',setIndex,pack.price?ic('coin')+buyLabel(pack.price):'Mặc cả Set');
   mirror()
  }

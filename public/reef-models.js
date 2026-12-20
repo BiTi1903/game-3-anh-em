@@ -75,7 +75,7 @@ export function swimmer(kit,parent,fish,small,cpu){
    skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0);
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
- const material=new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
+ const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
  if(!cpu)material.onBeforeCompile=twoBones;
  const body=new T.SkinnedMesh(geo,material);
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));

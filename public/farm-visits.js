@@ -5,9 +5,9 @@ import {habitatScene} from './pet-habitat.js';
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
 export function visits({visit,dialog,button,esc,user,popup,names,save}){
- let scene,roster=[],friend,guest,sent,area=0,request=0;
+ let guestTank,viewer,scene,roster=[],friend,guest,sent,area=0,request=0;
  function reset(){
-  request++;scene?.dispose();scene=null
+  request++;scene?.dispose();scene=null;viewer?.stop();viewer=null
  }
  popup.addEventListener('close',reset);
  function garden(){
@@ -29,7 +29,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   });
   const island='<div class="clearing guestIsland" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+'</div>';
   dialog('Vườn của '+esc(friend.name),'<div class="visitNav">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>'+
-   island+'<p>'+(pets.length?'Chạm Pet để chọn, chạm đất để gọi lại gần.':'Khu này chưa có Pet.')+'</p><div class="visitRows">'+garden()+'</div>'+
+   (guestTank?.fish?.length?button('visitReef','Bể cá · '+guestTank.fish.length+' con ›'):'')+island+'<p>'+(pets.length?'Chạm Pet để chọn, chạm đất để gọi lại gần.':'Khu này chưa có Pet.')+'</p><div class="visitRows">'+garden()+'</div>'+
    '<p>'+(sent?'Đã giúp hôm nay. Mai quay lại nhé!':'Mỗi ngày chọn một lần tưới giúp hoặc tặng 2 phần ăn miễn phí.')+'</p>','',
    button('friends','‹ Bạn')+(sent?button('dismiss','Đóng'):button('visitWater','Tưới giúp')+button('visitGift','Tặng quà',0,false,'gold')));
   scene??=habitatScene();
@@ -45,7 +45,23 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   }
  }
  async function open(op,n){
-  if(op==='visitLand'){area=n;show();return}
+  if(op==='visitLand'){viewer?.stop();viewer=null;area=n;show();return}
+  if(op==='visitReef'&&guestTank?.fish.length){
+   reset();
+   const turn=request;
+   dialog('Bể cá của '+esc(friend.name),'<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas><p class="visitSpecies"></p>','',button('visitLand','‹ Về đảo',area));
+   const [{reefScene},{aquarium,species}]=await Promise.all([import('./reef.js'),import('./aquarium.js')]);
+   if(request!==turn||!popup.open||!popup.isConnected)return;
+   const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
+   let focus;
+   const select=f=>{
+    focus=f.key;
+    popup.querySelector('.visitSpecies').textContent=species[f.id][0]+' · Chạm cá để xem, chụm hai ngón để thu nhỏ.'
+   };
+   select(tank.fish[0]);
+   viewer=reefScene(popup.querySelector('canvas'),tank,{readOnly:true,selected:()=>focus,select,hud(){},paused:()=>false,placing:()=>false});
+   return
+  }
   reset();
   const turn=request;
   const visible=()=>request===turn&&popup.open&&popup.isConnected;
@@ -67,7 +83,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     friend=roster[n];
     const data=await visit({garden:'visit',target:friend.id});
     if(!visible())return;
-    guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length))
+    guestTank=data.reef;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length))
    }else{
     await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
     if(!visible())return;

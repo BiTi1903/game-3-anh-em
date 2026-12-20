@@ -2,28 +2,11 @@ import {recordStep,drawFor} from './activity.js';
 import {traits,talent} from './pet-traits.js';
 
 import {aquarium} from './aquarium.js';
-// Never reorder crops, recipes or species. Saved plots and jobs use their indices.
-export const crops=[
- ['Cà rốt',15,1,0],['Dâu tây',60,3,0],['Bí vàng',180,7,0],['Bắp',90,5,6],
- ['Nho tím',240,10,12],['Thanh long',420,18,18],['Lúa mì',30,2,3],['Táo đỏ',150,8,9],
- ['Hướng dương',300,14,25],['Đào tiên',480,24,40],['Việt quất',600,32,55],['Sen trắng',900,50,75],
- ['Dâu tinh tú',180,32,18],['Sen nguyệt',480,85,40],['Quả phượng',720,160,75]
-].map(([name,seconds,food,need])=>({name,seconds,food,need}));
-export const recipes=[
- ['Bánh cà rốt',[[0,2]],15,5],['Mứt dâu',[[1,2]],25,12],['Súp bí',[[2,1],[3,1]],40,23],
- ['Kem cực quang',[[4,1],[5,1]],60,50],['Bánh mì',[[6,2]],20,9],['Bánh táo',[[6,1],[7,1]],35,19],
- ['Ngũ cốc',[[8,1],[3,2]],65,43],['Trà đào',[[9,1],[1,1]],90,52],
- ['Sữa chua quả mọng',[[10,1],[4,1]],105,77],['Bánh sen',[[11,1],[6,2]],120,105],
- ['Thạch sao',[[12,1],[1,1]],90,78],['Mật trăng',[[13,1],[8,1]],115,190],['Nước phượng',[[14,1],[5,1]],180,360]
-].map(([name,uses,seconds,food])=>({name,uses,seconds,food,need:Math.max(...uses.map(([i])=>crops[i].need))}));
-export const floors=[0,6,18,40,75];
-export const terraces=[
- ['Đồng Cỏ','Hái cây để mở tầng tiếp theo.'],
- ['Đồi Hoa Đào','Cây chín nhanh hơn 20%.'],
- ['Rừng Lá Thu','Mỗi chậu thu hoạch thêm 1 phần ăn.'],
- ['Suối Băng','Cây được pet tưới cho thêm 1 sao khi hái.'],
- ['Vườn Trăng','Hái được hai nông sản nếu kho còn chỗ.']
-];
+import {catalog} from './farm-catalog.js';
+export const crops=catalog.crops;
+export const recipes=catalog.recipes;
+export const floors=catalog.floors;
+export const terraces=catalog.terraces;
 export const improveCost=i=>5*(i+1);
 export const awakenCost=25;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
@@ -102,12 +85,23 @@ const story=[
 ];
 const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món','cooked',2,4,4],['Giao đơn hàng','delivered',2,5,5],['Đi thám hiểm','trips',1,5,4]];
 export const farmDay=now=>Math.floor((now+7*3600000)/86400000);
-export function tasks(f,now=Date.now()){
+// Append permanent goals after the original daily IDs. Their progress
+// derives from the same validated tank and garden during server replay.
+const milestones=[
+ ['Hái 1 ô, đón Pet và cho cá ăn','welcome',3,3,3],
+ ['Hái 6 ô, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
+ ['Giao tàu, nhận quà Pet và lặn biển','voyager',3,12,10]
+];
+export function tasks(f,now=Date.now(),tank){
  const log=f.log.day===farmDay(now)?f.log:{};
  const best=Math.max(0,...Object.values(f.fed));
- const total={...f,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
- return [...story,...daily].map(([name,key,goal,stars,food],i)=>{
-  const today=i>=story.length,src=today?log:total;
+ const steps=(...list)=>list.filter(Boolean).length;
+ const welcome=steps(f.harvests,f.hatched.length,tank?.fish?.some(a=>a.meals>0));
+ const keeper=steps(f.harvests>=6,f.hatched.length>=2,tank?.seen?.length>=3);
+ const voyager=steps(f.cargoCount,f.jobs,tank?.visits?.some(Boolean));
+ const total={...f,welcome,keeper,voyager,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
+ return [...story,...daily,...milestones].map(([name,key,goal,stars,food],i)=>{
+  const today=i>=story.length&&i<story.length+daily.length,src=today?log:total;
   return {name,goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
  })
 }
@@ -250,7 +244,7 @@ export function gardenState(raw={}){
   replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
   barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper,nursery:2,tutorial:nursery.tutorial===true,
-  trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length),log}
+  trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
 }
 export const seedCost=i=>Math.max(0,i-11);
 export function growTime(f,i,plot){
@@ -313,7 +307,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.tutorial)return false;
   farm.tutorial=true
  }else if(action==='claim'){
-  const item=tasks(farm,now)[index];
+  const item=tasks(farm,now,aquarium(user.aquarium,now))[index];
   if(!item||item.claimed||item.value<item.goal)return false;
   (item.today?farm.log:farm).claimed.push(index);
   farm.stars+=item.stars;farm.food+=item.food

@@ -176,3 +176,19 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 @media (orientation:landscape){
  #battle.bloom #bloomZoom{left:auto;right:max(2%,var(--safe-r));bottom:calc(max(6%,var(--home)) + clamp(66px,16vmin,105px) + 10px);transform:none}
 }
+#modal.custom10 #swatch10.looks button[data-tier]{border-bottom:4px solid var(--rarity,#92b4ba)}
+#modal [data-tier="1"]{--rarity:#259ee7}
+#modal [data-tier="2"]{--rarity:#9f5bde}
+#modal [data-tier="3"]{--rarity:#f69b2b}
+#modal [data-tier="4"]{--rarity:#e34380}
+@media (orientation:landscape) and (max-height:445px){
+ #modal.custom10 .closet{grid-template-columns:40% minmax(0,1fr)}
+ #modal.custom10 #swatch10.illustrated.looks:not(.catalog){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (orientation:portrait) and (min-height:720px){
+ #modal.custom10 .closet{grid-template-rows:41% minmax(0,1fr)}
+}
+/* A filter on a live canvas forces an extra blur pass on every frame. */
+body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backdrop{backdrop-filter:none;background:#0c2349c9}
+#lobby #hero canvas.budgetCanvas,#modal.custom10 .mirror canvas.budgetCanvas,#modal .petStage canvas.budgetCanvas{filter:none}
+#modal.custom10 .mirror:has(.budgetCanvas) .glints:before{animation:none}

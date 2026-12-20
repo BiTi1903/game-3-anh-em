@@ -166,3 +166,22 @@
  .lagoon .specimens small{justify-self:center}
  #tableGames .lagoon header b{padding-inline:4px}
 }
+#tableGames .lagoon .schoolJump{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px}
+#tableGames .lagoon .schoolJump button{flex:none;min-height:36px}
+#tableGames .lagoon .schoolJump button:disabled{background:#ffeabc;opacity:1}
+#tableGames .lagoon.reefCinema :is(header,footer,.reefShortcuts),#tableGames .reefCinema .reefView button:not([data-reef=view]){display:none}
+#tableGames .reefCinema .reefView{top:var(--top);opacity:.65}
+@media (max-width:430px),(max-height:450px){
+ #tableGames .lagoon .reefView{display:grid;grid-template-columns:repeat(2,40px);gap:2px}
+ #tableGames .lagoon .reefView button{min-width:40px;min-height:38px}
+ #tableGames .lagoon.reefCinema .reefView{display:flex}
+ #tableGames .lagoon .reefTabs{display:flex;overflow-x:auto;gap:5px}
+ #tableGames .lagoon .reefTabs button{flex:none;min-height:35px;padding:4px 9px}
+}
+/* The small preset uses the painted backdrop and one composited shaft of light. */
+.lagoon:has(>canvas.budgetCanvas):after{content:"";pointer-events:none;position:absolute;inset:0;
+ background:linear-gradient(115deg,transparent 21%,#e1ffff18 23%,transparent 32%,#c8faff13 39%,transparent 42%);z-index:-1}
+@media (prefers-reduced-motion:no-preference){
+ .lagoon:has(>canvas.budgetCanvas):after{animation:reefShaft 7s ease-in-out infinite alternate}
+}
+@keyframes reefShaft{to{transform:translateX(14%);opacity:.52}}

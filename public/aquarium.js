@@ -194,7 +194,7 @@ export function care(tank,action,id,now=Date.now(),args={}){
 }
 
 // Meal levels track care. A separate permanent rank is bought per individual.
-export const forms=['Cá con','Vây lụa','Vảy ngọc','Vương miện'];
+export const forms=['Nguyên bản','Vây lụa','Vảy ngọc','Vương miện'];
 export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại'];
 export const fishBonus=f=>[0,1,2,4][f.form||0];
 export const diveReward=(f,i)=>dives[i][3]+fishBonus(f)*(i+1)*2;

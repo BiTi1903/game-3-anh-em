@@ -60,15 +60,27 @@ try{
  await reachable('.mirror [data-room=like],.mirror [data-room=compare],.mirror [data-room=photo]');
  await click('[data-room=like]');await click('[data-room=compare]');
  assert.equal(await page.locator('[data-room=compare]').getAttribute('aria-pressed'),'true');
+ await click('#categories10 [data-room=outfits]');
+ const sheet='#swatch10.looks [data-tier="4"] canvas';
+ await page.waitForFunction(q=>{
+  const first=document.querySelector(q);
+  return first&&first.getContext('2d').getImageData(0,0,100,100).data.some(v=>v)
+ },sheet);
+ await page.locator('.itemFilter').selectOption('tier1');
+ assert.ok(await page.locator('#swatch10 [data-tier="1"]:visible').count());
+ assert.equal(await page.locator('#swatch10 [data-tier="4"]:visible').count(),0);
  await click('#modal .exit');
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
  await reachable('#snap10,#printName');
  await click('#modal .exit');
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=feed],[data-reef=book],[data-reef=exit]');
- await click('[data-reef=feed]');
+ await page.evaluate(()=>{
+  const feed=document.querySelector('[data-reef=feed]');
+  feed.click();feed.click();document.querySelector('[data-reef=exit]').click()
+ });
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
- await click('[data-reef=exit]');await click('#map');await click('#modal [data-act=kitchen]');
+ await click('#map');await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();
  await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=poses],.panTop [data-pan=back]');
  assert.equal(await page.locator('.panTop [data-pan=book]').evaluate(e=>getComputedStyle(e).color),'rgb(18, 55, 86)');
@@ -126,7 +138,14 @@ try{
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
  await farm('tab',1);await farm('bench',1);
  assert.match(await page.locator('[data-farm=cultivar][data-index="12"]').first().innerText(),/Thiếu 1 hạt hiếm/);
+ await farm('pinRecipe',0);
+ await page.waitForFunction(()=>document.querySelector('.nextStep')?.textContent.includes('Bánh cà rốt'));
+ await farm('jump');await farm('pinBack');await farm('pinRecipe',0);
  await farm('tab',3);await farm('nursery',1);await farm('inspect',1);
+ await farm('rename',1);
+ await page.locator('#petAlias').fill('Bông');
+ await farm('alias',1);
+ assert.match(await page.locator('.choosePet').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
  await farm('exit');
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
@@ -143,6 +162,11 @@ try{
  await click('[data-reef=buy][data-id="1"]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  await reachable('.lagoon .bar button,.lagoon .reefView button,[data-reef=library]');
+ await click('[data-reef=view]');
+ assert.equal(await page.locator('.lagoon footer').isVisible(),false);
+ await click('[data-reef=view]');await click('[data-reef=exit]');
+ await click('#hobbies [data-act=fish]');
+ assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
 }finally{await browser.close()}

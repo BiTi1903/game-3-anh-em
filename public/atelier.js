@@ -59,11 +59,27 @@ export const atelier=[
   ['Vườn Hồng Bánh Ngọt',12,0xe05882,0xffedc2,0xff92ab,0xffb6ba,0,'Nơ mâm xôi','Băng đô thỏ hồng'],
   ['Hoàng Tử Kẹo Dâu',13,0xbb2943,0xffe2a5,0xff94b8,0x943d45,0,'Ruy băng dâu','Vương miện bánh kem'],
   ['Lôi Quang Tím',14,0x573aa0,0x91f6ff,0xb48aff,0x997bea,0,'Cánh điện quang','Tai nghe pha lê'],
-  ['Kỵ Sĩ Tinh Lôi',15,0x1f2765,0x66faff,0x9857ff,0x1c1d50,0,'Động cơ tinh lôi','Giáp đầu tia chớp']
+  ['Kỵ Sĩ Tinh Lôi',15,0x1f2765,0x66faff,0x9857ff,0x1c1d50,0,'Động cơ tinh lôi','Giáp đầu tia chớp'],
+  ['Phố Mơ',18,0xfb6386,0xffeed3,0x40d9cd,0x932354,0,'Túi mèo phố','Mũ tai mèo'],
+  ['Ván Trượt Đêm',19,0x205575,0x9cfe5d,0xff802f,0x1a233c,0,'Ván trượt neon','Mũ nhạc phố'],
+  ['Nhịp Xung Hồng',20,0x431764,0x53efff,0xfd56c2,0xde76ff,0,'Cánh xung kép','Kính quang phổ'],
+  ['Lữ Khách Số',21,0x13384c,0xff7b43,0x58f9ed,0x60daff,0,'Động cơ plasma','Kính điện tử'],
+  ['Lụa Tầm Xuân',22,0xec5576,0xffdf9b,0xacf3df,0x4b2645,0,'Dải lụa đào','Trâm mai'],
+  ['Kiếm Khách Trúc',23,0x164449,0xffdba7,0x72ffc5,0x29323d,0,'Dải lụa trúc','Trâm phỉ thúy'],
+  ['Nữ Thần Sóng',24,0x1371b7,0xd5faff,0x29efc3,0x6ecced,0,'Vây ngọc trai','Vương miện san hô'],
+  ['Chúa Tể Thủy Triều',25,0x133462,0x72ffda,0xffd384,0x27579a,0,'Cánh hải lưu','Miện đại dương'],
+  ['Công Chúa Tuyết',18,0x6dabff,0xfffaff,0xadefff,0xbabaff,0,'Cánh băng giá','Tiara sương lạnh'],
+  ['Vệ Binh Băng',19,0x384088,0x97ffff,0xecf2ff,0xe1e6ff,0,'Khiên băng','Miện cực quang'],
+  ['Thiên Hà Nhỏ',20,0x6b39bf,0xffcf73,0xe6b0fd,0xa0a5fb,0,'Quỹ đạo sao','Vành trăng nhỏ'],
+  ['Hoàng Tử Vũ Trụ',21,0x22235f,0xffcf72,0x8fa6ff,0xc9cfff,0,'Thiên thể','Vầng nhật tinh'],
+  ['Long Nữ Hoàng Hôn',22,0x9e2244,0xffdd88,0xff7855,0x5c1d42,0,'Cánh rồng lửa','Sừng hổ phách'],
+  ['Đế Vương Long Tộc',23,0x132938,0xffba52,0xff5447,0x2c222c,0,'Cánh hắc long','Sừng dung nham'],
+  ['Hồ Ly Trăng Non',24,0xffdde5,0xc48a45,0xf24770,0xffd2e1,0,'Cửu vĩ hồng','Tai hồ ly đào'],
+  ['Hồ Ly Trăng Bạc',25,0x33315f,0xffd87a,0x74cffa,0xe0e0ff,0,'Cửu vĩ lam','Tai hồ ly tuyết']
  ].map(([name,hair,...values],i)=>({name,hair,colors:values.slice(0,5),
   items:[(i%2?'Áo khoác ':'Áo ')+name,(i%2?'Quần ':'Váy ')+name,(i%2?'Bốt ':'Hài ')+name,...values.slice(5)]}))
 ];
-const haircuts=['Buộc hai bên','Mái cà phê','Suối mây','Tóc layer','Đuôi ruy băng','Rẽ ngôi gió'];
+const haircuts=['Buộc hai bên','Mái cà phê','Suối mây','Tóc layer','Đuôi ruy băng','Rẽ ngôi gió','Búi đôi','Mái sóng','Tết neon','Vuốt ngược','Tóc trâm','Búi kiếm sĩ','Suối tiên','Mái rủ'];
 const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [1200,980,450,1400,680],[1500,1200,550,1800,820],[1900,1500,680,2200,990],
  [480,390,200,510,260],[780,650,340,940,490],[1100,870,350,1280,500],[970,770,360,1140,540],
@@ -72,7 +88,9 @@ const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [1100,900,430,1300,570],[1510,1200,560,1600,730],[820,680,310,970,540],
  [1600,1310,620,1950,810],[1470,1220,530,1660,820],[1770,1350,640,2190,970],[1900,1570,720,2340,1050],
  [1930,1600,720,2360,1080],[1700,1420,590,2100,890],[1310,1070,450,1750,770],
- [980,750,350,1280,640],[1750,1490,710,2120,970]];
+ [980,750,350,1280,640],[1750,1490,710,2120,970],
+ [340,290,170,390,190],[750,610,270,850,380],[950,780,360,1010,470],[1320,1110,480,1490,680],
+ [1420,1230,530,1600,720],[1560,1360,640,1830,900],[1910,1580,750,2220,1100],[1930,1590,750,2420,1110]];
 export const offsets={7:12,21:41,23:40,24:12,28:23,43:25};
 export function extendCatalog(options,cuts,prices){
  for(const [i,slot] of [7,21,23,24,28,43].entries()){

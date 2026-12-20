@@ -665,6 +665,7 @@ export async function enterIsland(user,sendRoom){
  nextTalk();
  registerPortrait(portrait3d);
  function lobbyStage(canvas){
+  canvas.onpointerup=e=>avatar.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight);
   return stage(canvas,false,false,ms=>{
    if(document.body.dataset.graphics!=='detail'||!quality.sample(user.graphics,ms,false))return false;
    applyQuality();return true

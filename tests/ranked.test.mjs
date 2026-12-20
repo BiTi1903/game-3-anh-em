@@ -359,7 +359,9 @@ test('Garden visits expose scenery only, and send one daily gift to the chosen r
  await plaza(-1,'list',null,401);
  const {friends}=await plaza(1,'list');
  const target=friends[0].id;
- const {farm,sent}=await plaza(1,'visit',target);
+ const {farm,sent,reef}=await plaza(1,'visit',target);
+ assert.deepEqual(Object.keys(reef).sort(),['decor','fish','rank','region','theme']);
+ assert.deepEqual(Object.keys(reef.fish[0]).sort(),['form','id','key','mark','meals','rare']);
  assert.equal(sent,false);
  assert.ok(Array.isArray(farm.layout)&&!('food' in farm)&&!('stars' in farm));
  assert.ok((await plaza(1,'gift',target)).sent);

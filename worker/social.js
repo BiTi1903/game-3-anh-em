@@ -1,3 +1,4 @@
+import {aquarium} from '../public/aquarium.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
@@ -126,11 +127,15 @@ async function gardenVisit(db,d,uid,me,now){
  if(!target)return error('Vườn này tạm vắng. Mở lại danh sách bạn nhé.',404);
  const code='garden:'+day+':'+d.target+':'+me;
  if(d.garden==='visit'){
-  const saved=await sql("SELECT json_extract(data,'$.farm') AS garden FROM player_saves WHERE id=?",target);
+  const saved=await sql("SELECT json_extract(data,'$.farm') AS garden,json_extract(data,'$.aquarium') AS reef FROM player_saves WHERE id=?",target);
   const f=gardenState(JSON.parse(saved?.garden||'null'));
   const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
   const {plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges}=f;
-  return answer({farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges},sent:!!sent})
+  const tank=aquarium(JSON.parse(saved?.reef||'null'),now);
+  const fish=tank.fish.filter(f=>f.key!==tank.dive?.key).map(({id,form,mark,rare,meals},key)=>
+   ({id,key,form,mark,rare,meals:Math.min(15,meals)}));
+  const reef={fish,rank:tank.rank,decor:tank.decor,theme:tank.theme,region:tank.region};
+  return answer({reef,farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges},sent:!!sent})
  }
  if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
  const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);

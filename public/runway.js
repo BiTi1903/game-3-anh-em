@@ -3,10 +3,10 @@ import * as T from './three.module.min.js';
 import {atelier} from './atelier.js';
 
 const sides=[-1,1],cream=0xfff6e2;
-export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,compact,strands=color}){
+export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,compact,batch,motion,strands=color}){
  const shine=new T.Color(color).lerp(new T.Color(0xffecda),.18);
  // Taper each lock and sweep the tips along the hairline, sharing the profile.
- const part=bang===2||style===17,side=bang===0||bang===5||style===13||style===16;
+ const part=bang===2||style===17||style===25||style===23,side=bang===0||bang===5||style===13||style===16;
  const count=bang===3?7:part?6:5;
  for(let i=0;i<count;i++){
   const x=(i-(count-1)/2)*(.68/count),u=x/.34;
@@ -20,6 +20,27 @@ export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,com
   }
  }
  if(style<12)return;
+ if(style>=18){
+  if(style===23)ball(head,0,.398,-.207,.175,.166,.148,strands,16);
+  for(const s of sides){
+   if(style===18||style===22)ball(head,s*.345,style===18?.29:.04,-.19,.18,.172,.17,strands,16);
+   if(style%2){
+    for(let j=0;j<3;j++){
+     const lock=carve(head,'forelock',strands,s*(.24+j*.062),.31-j*.09,.22-j*.065);
+     lock.rotation.set(style===21?.71:-.1,s*.73,s*(style===25?.18:.98));
+     lock.scale.set(s*.87,style===19?.9:1.19,.88)
+    }
+    continue
+   }
+   const lock=group(head,s*.394,.124,style===20?.015:-.126);
+   const length=style===18?.38:style===24?.91:.7;
+   if(style===20){
+    for(let j=0;j<7;j++)ball(lock,s*(.038+.035*Math.sin(j*3)),.02-j*.096,.02,.093-.005*j,.115,.085,strands,10).rotation.z=s*(j%2?.55:-.55)
+   }else sew(lock,strands,[[-length,.003,.003,.11],[-length*.82,.088,.078,.066],[-length*.55,.127,.111,-.025],[-.095,.136,.135],[.045,.11,.108],[.145,.016,.015]],5);
+   batch(lock);motion.push(t=>{lock.rotation.z=s*.13+.062*Math.sin(t*2+s*.6);lock.rotation.x=.079*Math.cos(t*1.8+s)})
+  }
+  return
+ }
  if(style===16){
   ball(head,0,.274,-.394,.165,.15,.149,cream,12);
   ball(head,.093,-.037,-.51,.195,.441,.173,color,14).rotation.z=.24
