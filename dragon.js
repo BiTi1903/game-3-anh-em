@@ -1,0 +1,145 @@
+import {petGrowth,stardust} from './pet-evolution.js?v=bd68ab824a1c';
+import {talent} from './pet-traits.js?v=bd68ab824a1c';
+
+const families={
+ 6:[0x4cbdad,0x146477,0xdfffe4,0x96efef],
+ 12:[0x4291cf,0x293b8a,0xfff3cf,0x8fe9ff],
+ 14:[0xc44c49,0x622046,0xffce78,0xff9837],
+ 20:[0x278c91,0x163661,0x8cebd5,0xe3ffc1]
+};
+const gold=0xffc771,ink=0x282136,ivory=0xfff1cf;
+const sides=[-1,1];
+
+// Each moving part owns one merged mesh. Hand-off between the head, neck,
+// chest and tail uses overlapping scale plates centred on the joint.
+export function dragonModel(pet,id,grade,kit){
+ const {group,carve,ball,bar,ring,glow,batch,compact,mastery=0}=kit;
+ pet.userData.wingRank=mastery;
+ const [coat,deep,belly,light]=families[id];
+ const small=id===6,sea=id===20,fire=id===14,wind=id===12;
+ const stage=petGrowth(grade),{tier}=talent(id,Math.min(grade+1,10),grade===10);
+ pet.scale.setScalar((sea?1.36:1)+(sea?.128:.165)*stage);
+ const rig=group(pet),head=group(rig,0,.083,.109),chest=group(rig,0,-.074,-.053);
+ const gaze=group(head),joints=[],wings=[],paws=[],whiskers=[];
+ const aura=stardust(pet,id,grade,kit);
+ const dot=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c,compact?7:11);
+ function blade(p,kind,x,y,z,w,h,r,c){
+  const shape=carve(p,kind,c,x,y,z);
+  shape.scale.set(w,h,Math.abs(w));shape.rotation.z=r;
+  return shape
+ }
+ carve(head,'petFace',coat).scale.set(.194,.164,.169);
+ carve(head,'snout',belly,0,-.057,.121).scale.set(.79,.71,.78);
+ carve(chest,'petChest',coat).scale.set(.137,.163,.183);
+ for(let i=0;i<5;i++){
+  const t=i/4;
+  const plate=blade(chest,'scale',0,.056-t*.165,.147-t*t*.043,.31-t*.12,.134,0,i%2?belly:ivory);
+  plate.rotation.x=-.39*t
+ }
+ for(const s of sides){
+  const eyes=group(gaze,.081*s,.002,.143);eyes.rotation.y=s*.35;
+  ball(eyes,0,0,0,.038,.045,.018,deep,16);
+  ball(eyes,0,-.003,.007,.032,.036,.016,fire?gold:light,14);
+  ball(eyes,0,.005,.015,.022,.032,.014,ink,14);
+  dot(eyes,-.01,.017,.028,.009,glow(0xfffdf4));
+  dot(eyes,.012,-.017,.026,.004,ivory);
+  ball(head,s*.036,-.045,.231,.009,.006,.006,deep,9);
+  blade(head,'quill',s*.041,.046,.154,.114,.092,-s*1.21,deep);
+  const horn=blade(head,'crest',s*.093,.11,-.002,s*.141,.119+.023*tier,-s*(sea?.84:fire?.22:.43),fire?deep:gold);
+  horn.rotation.x=-.44;
+  if(wind||tier>0)blade(head,'crest',s*.119,.145,-.026,s*.079,.106,-s*1.02,light);
+  for(let i=0;i<3+tier;i++){
+   const plume=blade(head,fire?'crest':'quill',s*.131,.073-i*.032,.01,s*.124,.109+.023*Math.sin(i),-s*(.89+i*.31),[deep,light,coat][i%3]);
+   plume.rotation.y=s*.39
+  }
+  if(!small){
+   const strand=group(head,.058*s,-.073,.212);whiskers.push(strand);
+   const points=[[0,0,0],[s*.083,-.029,-.01],[s*.163,-.011,-.023],[s*.192,.019,-.033]];
+   for(let j=1;j<points.length;j++)bar(strand,points[j-1],points[j],.007-.0013*j,gold);
+   dot(strand,...points.at(-1),.008,light)
+  }
+  const wing=group(rig,s*.102,.003,-.089);
+  wings.push(wing);
+  wing.scale.setScalar(small?.59+.031*tier:sea?.67:1+.039*tier);
+  if(mastery){
+   // Faceted diadem, trailing pinions and a second pair of antlers.
+   const gem=[0,light,0xe7bcff,0xffdd73][mastery];
+   blade(head,'scale',s*.064,.116,.094,s*.135,.129,-s*.58,gold);
+   blade(head,'scale',s*.056,.131,.107,s*.075,.074,-s*.58,glow(gem));
+   if(mastery>=2){
+    blade(head,'crest',s*.046,.138,.048,s*.117,.163,-s*.23,gem);
+    for(let i=0;i<2;i++)blade(wing,'quill',s*.093,.023,.017,s*.127,.42-i*.054,-s*(.99+i*.48),gem)
+   }
+   if(mastery===3){
+    ring(head,0,.297,0,.173,.011,glow(gold),true,20);
+    blade(head,'crest',s*.117,.091,.047,s*.123,.186,-s*1.117,gold)
+   }
+  }
+  const n=fire?4:sea?6:5;
+  for(let i=0;i<n;i++){
+   const angle=.63+i*(fire?.432:.32),length=.379-i*.038+stage*.011;
+   const lobe=blade(wing,fire?'sailwing':'quill',s*.047,.009,-i*.009,s*(fire?.245:.219),length,-s*angle,i%2?deep:coat);
+   lobe.rotation.x=.08*i;
+   const edge=blade(wing,'quill',s*.061,.009,.005-i*.009,s*.126,length*.88,-s*angle,i%2?light:belly);
+   edge.rotation.x=lobe.rotation.x;
+   if(!compact||i%2===0)bar(wing,[s*.041,0,.019],[s*(.052+length*.73*Math.sin(angle)),length*.73*Math.cos(angle),.025-i*.009],.0055,gold)
+  }
+  for(const d of [-1,1]){
+   const paw=group(chest,s*.092,-.021,d*.082);
+   paws.push(paw);
+   if(sea)blade(paw,'quill',0,0,0,.143,.158,-s*2.12,light);
+   else{
+    ball(paw,.026*s,-.052,0,.049,.084,.053,coat,11);
+    ball(paw,.031*s,-.112,.019,.045,.037,.063,deep,10);
+    for(let i=-1;i<=1;i++)dot(paw,.031*s+i*.023,-.127,.066,.012,ivory)
+   }
+  }
+ }
+ for(let i=0;i<=tier;i++)blade(head,'scale',0,.07+.034*i,.151-.019*i,.066,.078,0,i?gold:light);
+ for(let i=0;i<(small?4:sea?9:7);i++){
+  const prev=joints.at(-1),width=.083-i*.007;
+  const part=prev?group(prev,0,0,-.054):group(chest,0,-.017,-.113);
+  joints.push(part);
+  ball(part,0,0,-.024,width,width*.91,.072,coat,10);
+  blade(part,'crest',0,width*.71,-.015,.082,.061+.011*tier,0,i%2?deep:gold).rotation.x=-.72
+ }
+ for(const s of sides){
+  const plume=blade(joints.at(-1),'quill',0,0,-.027,.17,.174,s*.56,fire?gold:light);
+  plume.rotation.order='XYZ';plume.rotation.x=-1.36
+ }
+ if(grade>=7){
+  ring(chest,0,0,.018,.162,.012,gold,true,18);
+  dot(chest,0,-.012,.176,.031,glow(light))
+ }
+ for(const m of [gaze,...whiskers,...paws,...joints.slice().reverse(),...wings,head,chest]){batch(m);batch(m,true)}
+ let start=-10,action;
+ pet.animated=true;
+ pet.react=kind=>{
+  if(!['pet','play'].includes(kind))return false;
+  action=kind;start=performance.now()*.001;return true
+ };
+ pet.animate=t=>{
+  const u=Math.max(0,Math.min(1,(t-start)/1.5)),pulse=Math.sin(u*Math.PI);
+  const hop=action==='play'?pulse:0,love=action==='pet'?pulse:0;
+  const wave=t*(sea?1.9:fire?3.46:2.78);
+  rig.scale.setScalar(small?.7:sea?.82:.96);
+  rig.position.y=.022+.046*Math.sin(wave)+hop*.09;
+  rig.rotation.y=(sea?-.49:-.31)+.26*Math.sin(wave*.61)+hop*.97;
+  rig.rotation.z=.069*Math.cos(wave)+love*.16;
+  head.rotation.y=.16*Math.cos(wave*.58);head.rotation.x=.1*Math.sin(wave+.6)+love*.29-.25*hop;
+  gaze.scale.y=love>.27||(t+id*.17)%4<.11?.15:1;
+  for(let i=0;i<wings.length;i++){
+   const side=sides[i];
+   wings[i].rotation.z=side*(.044+(.36+hop*.35)*Math.cos(wave*1.64));
+   wings[i].rotation.y=side*(.36+.27*Math.sin(wave*1.64));
+   if(whiskers[i])whiskers[i].rotation.z=side*.19*Math.sin(wave*1.3)
+  }
+  for(let i=0;i<joints.length;i++){
+   joints[i].rotation.y=.19*Math.sin(wave-.54*i);
+   joints[i].rotation.x=.145*Math.cos(wave-.51*i)+.069
+  }
+  for(let i=0;i<paws.length;i++)paws[i].rotation.x=.24*Math.sin(wave+i*2)+.42*hop;
+  aura(t,hop,love)
+ };
+ pet.animate(0);return pet
+}

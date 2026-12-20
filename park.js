@@ -1,4 +1,4 @@
-import {group} from './models.js?v=5379cd2130ac';
+import {group} from './models.js?v=bd68ab824a1c';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.
@@ -6,11 +6,18 @@ export function park(parent,kit,list,rx,rz){
  const land=group(parent),still=group(land),flow=group(land);
  const {ball,box,cyl,ring,bar,glow}=kit;
  const colors=[0xc7614b,0x466eaa,0x4a998b,0xb46691];
- for(const {slot,kind,pet} of list){
+ for(const {slot,kind,pet,rank=1} of list){
   const a=(slot%4*3+Math.floor(slot/4)+1.55)*Math.PI/6;
   const x=rx*.89*Math.sin(a),z=-rz*.86*Math.cos(a);
   const m=group(still,x,.06,z);
   m.rotation.y=-.54*Math.sin(a);
+  m.scale.setScalar(1+.085*(rank-1));
+  if(rank>1)ring(m,0,.061,0,.54,.034,0xfbd37b,true,14);
+  if(rank===3)for(const d of [-1,1]){
+   const q=kit.carve(m,'quill',0x92f1e1,d*.38,.12,0);
+   q.scale.set(d*.42,.58,.37);q.rotation.z=-d*.48;
+   ball(m,d*.46,.35,.14,.081,.095,.081,glow(0xffea87),7)
+  }
   const rock=0x747591;
   if(!kind){
    box(m,0,.26,0,.67,.52,.57,0xffdc9b,.05);

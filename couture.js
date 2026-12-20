@@ -1,5 +1,5 @@
-import {voyage} from './voyage.js?v=5379cd2130ac';
-import {atelier} from './atelier.js?v=5379cd2130ac';
+import {voyage} from './voyage.js?v=bd68ab824a1c';
+import {atelier} from './atelier.js?v=bd68ab824a1c';
 
 // Each piece can be worn independently, including with older collections.
 const sides=[-1,1],pearl=0xfffaed;
@@ -45,7 +45,9 @@ export function couture(look,body,head,limbs,kit,motion){
     box(body,s*.123,.704,.267,.174,.069,.034,trim).rotation.z=s*.4;
     box(sleeve,0,.015,.13,.164,.044,.031,gem)
    }else{
-    bar(body,[s*.208,.855,.178],[0,boy?.585:.678,.292],.032,trim);
+    const fold=kit.carve(body,'lapel',trim,s*.116,.786,.248);
+    fold.scale.set(s*1.25,boy?1.21:1,1.1);fold.rotation.z=.33*s;
+    bar(body,[s*.202,.867,.194],[0,boy?.585:.678,.313],.014,gem);
     if(!boy)ball(body,s*.087,.759,.274,.083,.093,.037,trim,12).rotation.z=s*.53;
     else for(let i=0;i<3;i++)ball(body,s*.098,.58+i*.063,.266,.017,.017,.014,trim,8)
    }

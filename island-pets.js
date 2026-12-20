@@ -1,7 +1,7 @@
-import {taper} from './skin.js?v=5379cd2130ac';
-import * as T from './three.module.min.js?v=5379cd2130ac';
-import {petGrowth,stardust} from './pet-evolution.js?v=5379cd2130ac';
-import {talent} from './pet-traits.js?v=5379cd2130ac';
+import {taper} from './skin.js?v=bd68ab824a1c';
+import * as T from './three.module.min.js?v=bd68ab824a1c';
+import {petGrowth,stardust} from './pet-evolution.js?v=bd68ab824a1c';
+import {talent} from './pet-traits.js?v=bd68ab824a1c';
 
 const cream=0xfff4dd,ink=0x31233f,gold=0xffbd45;
 const coats=[
@@ -45,9 +45,9 @@ export function islandPet(pet,id,grade,kit){
   joints.push([m,fn]);return m
  };
  pet.scale.setScalar(1.36+.128*petGrowth(grade));
- ball(body,0,-.044,-.05,.148,.142,.167,kit.pelt(coat),16);
+ kit.carve(body,'petChest',kit.pelt(coat),0,-.044,-.05).scale.set(.148,.142,.167);
  ball(body,0,-.084,.054,.106,.095,.116,cream,14);
- ball(head,0,0,0,axolotl?.225:.191,manta?.111:.164,.159,kit.pelt(coat),22);
+ kit.carve(head,'petFace',kit.pelt(coat)).scale.set(axolotl?.225:.191,manta?.111:.164,.159);
  if(panda||red){
   ball(head,0,-.058,.135,.087,.054,.048,cream);
   ball(head,0,-.038,.182,.027,.016,.014,ink);

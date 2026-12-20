@@ -1,7 +1,6 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=5379cd2130ac';
-import {art} from './farm-art.js?v=5379cd2130ac';
-import {potImage,sprout} from './planters.js?v=5379cd2130ac';
-import {habitatScene} from './pet-habitat.js?v=5379cd2130ac';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=bd68ab824a1c';
+import {potImage,sprout,produce} from './planters.js?v=bd68ab824a1c';
+import {habitatScene} from './pet-habitat.js?v=bd68ab824a1c';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -16,7 +15,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const pots=guest.plots.map((p,i)=>{
     if(tierOf(guest,i)!==n)return '';
     return '<i style="background-image:url('+potImage(n,guest.pots[potKey(guest,i)])+')">'+
-     (p?p.ready<=Date.now()?art(p.crop):'<img alt="Đang lớn" src="'+sprout(p.crop,'leaves')+'">':'')+'</i>'
+     (p?p.ready<=Date.now()? '<img alt="Chín" src="'+produce(p.crop)+'">' :'<img alt="Đang lớn" src="'+sprout(p.crop,'leaves')+'">':'')+'</i>'
    });
    return '<div class="visitRow"><b>'+name+'</b>'+pots.join('')+'</div>'
   });
@@ -26,11 +25,11 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const pets=guest.layout[area];
   const slots=pets.map(id=>{
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
-   return '<button class="wanderer" aria-label="'+names[id]+'" data-index="'+id+'" data-grade="'+grade+'"><small>'+names[id]+'</small></button>'
+   return '<button class="wanderer" aria-label="'+names[id]+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small>'+names[id]+'</small></button>'
   });
   const island='<div class="clearing guestIsland" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+'</div>';
   dialog('Vườn của '+esc(friend.name),'<div class="visitNav">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>'+
-   island+'<p>'+(pets.length?'Chạm Pet để gọi, kéo để xoay đảo.':'Khu này chưa có Pet.')+'</p><div class="visitRows">'+garden()+'</div>'+
+   island+'<p>'+(pets.length?'Chạm Pet để chọn, chạm đất để gọi lại gần.':'Khu này chưa có Pet.')+'</p><div class="visitRows">'+garden()+'</div>'+
    '<p>'+(sent?'Đã giúp hôm nay. Mai quay lại nhé!':'Mỗi ngày chọn một lần tưới giúp hoặc tặng 2 phần ăn miễn phí.')+'</p>','',
    button('friends','‹ Bạn')+(sent?button('dismiss','Đóng'):button('visitWater','Tưới giúp')+button('visitGift','Tặng quà',0,false,'gold')));
   scene??=habitatScene();

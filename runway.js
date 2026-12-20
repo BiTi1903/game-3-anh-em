@@ -1,19 +1,19 @@
-import {couture} from './couture.js?v=5379cd2130ac';
-import * as T from './three.module.min.js?v=5379cd2130ac';
-import {atelier} from './atelier.js?v=5379cd2130ac';
+import {couture} from './couture.js?v=bd68ab824a1c';
+import * as T from './three.module.min.js?v=bd68ab824a1c';
+import {atelier} from './atelier.js?v=bd68ab824a1c';
 
 const sides=[-1,1],cream=0xfff6e2;
-export function hairLocks(head,style,bang,color,{ball,sew,group,sculpt,compact,strands=color}){
+export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,compact,strands=color}){
  const shine=new T.Color(color).lerp(new T.Color(0xffecda),.18);
  // Taper each lock and sweep the tips along the hairline, sharing the profile.
  const part=bang===2||style===17,side=bang===0||bang===5||style===13||style===16;
  const count=bang===3?7:part?6:5;
  for(let i=0;i<count;i++){
   const x=(i-(count-1)/2)*(.68/count),u=x/.34;
-  const lock=group(head,x,.253-.044*u*u,.35-.156*u*u);
+  const lock=group(head,x,.257-.037*u*u+.014*Math.sin(5*i+style),.364-.162*u*u);
   lock.rotation.set(-.52,u*.6,part?-Math.sign(u)*.54:side?-.52:bang===4?.35*Math.sin(i*2):-.13*u,'YXZ');
-  const tuft=!compact?sculpt(lock,'fringe',strands):sew(lock,strands,[[-.17,.002,.002,.012],[-.124,.073,.057,.005],[-.052,.119,.091],[.046,.123,.097],[.131,.09,.073],[.2,.003,.003],[.2,.001,.001,-.024]]);
-  tuft.scale.set(5.5/count,part?.95+Math.abs(u)*.33:side?.96-u*.19:bang===4?.99+.16*Math.sin(i*3):1,1);
+  const tuft=carve(lock,'forelock',strands);
+  tuft.scale.set((part?Math.sign(u):1)*5.81/count,part?.95+Math.abs(u)*.33:side?.96-u*.19:bang===4?.99+.16*Math.sin(i*3):1,1);
   if(i===1||i===2||i===count-1){
    ball(lock,-.018,.023,.096,i===1?.046:.026,.011,.005,shine,10).rotation.z=.13;
    ball(lock,.029,.033,.095,.009,.014,.004,shine,8).rotation.z=-.32
@@ -90,7 +90,9 @@ export function runway(look,body,head,limbs,kit,motion){
    sew(sleeve,edge,[[-.123,.081],[-.121,wide?.151:.11],[-.076,wide?.145:.116]]);
    if(cut===2||cut===5)bar(sleeve,[s*.11,.041,.061],[s*.11,-.079,.083],.018,accent);
    if(cut===1||cut===0||cut===4){
-    bar(body,[s*.174,.879,.191],[s*.013,.684,.288],cut===4?.039:.031,edge);
+    const lapel=kit.carve(body,'lapel',edge,s*.103,.789,.256);
+    lapel.scale.set(s*1.18,1,1.1);lapel.rotation.z=.24*s;
+    bar(body,[s*.174,.879,.213],[s*.013,.684,.313],.012,accent);
     if(cut===1)bar(body,[s*.214,.863,.192],[s*.029,.649,.29],.012,edge);
     if(cut===4)bar(body,[s*.17,.869,.221],[s*.027,.71,.317],.013,accent)
    }else if(cut===2){

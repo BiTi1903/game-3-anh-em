@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=5379cd2130ac';
-import {reefData} from './reef-data.js?v=5379cd2130ac';
-import * as T from './three.module.min.js?v=5379cd2130ac';
-import {group} from './models.js?v=5379cd2130ac';
-import {species} from './aquarium.js?v=5379cd2130ac';
+import {sculpted} from './sculpt.js?v=bd68ab824a1c';
+import {reefData} from './reef-data.js?v=bd68ab824a1c';
+import * as T from './three.module.min.js?v=bd68ab824a1c';
+import {group} from './models.js?v=bd68ab824a1c';
+import {species} from './aquarium.js?v=bd68ab824a1c';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -19,7 +19,7 @@ function shapes(kit,small){
 // Head, trunk and three caudal vertebrae. Both adjoining bones influence
 // each ring of vertices, with the greatest bend at the narrow tail base.
 export function swimmer(kit,parent,fish,small,cpu){
- const {ball,batch}=kit,{id,rare}=fish;
+ const {ball,batch}=kit,{id,rare,form=0}=fish;
  const [, ,base,pattern,edge]=species[id],ink=0x15263a;
  const hue=new T.Color(rare?0xffbc4b:base),accent=new T.Color(pattern),border=new T.Color(edge);
  const disc=[1,2,6].includes(id),ray=id===9,puffer=id===8,koi=[3,5,10,11,13].includes(id),veil=[4,7,11,13,14].includes(id);
@@ -52,6 +52,10 @@ export function swimmer(kit,parent,fish,small,cpu){
    }else if(Math.sin(stripe*(id===2?24:17))>.57)c.copy(accent);
    if(y<-.46)c.lerp(new T.Color(0xfff4d6),-.75*(y+.46));
    if(y>.64)c.lerp(border,(y-.64)*.84);
+   // Countershading, a band of reflected sky, and a staggered scale pattern.
+   const shimmer=Math.cos(52*u+Math.round(4*y)*Math.PI)*Math.cos(12*y);
+   c.multiplyScalar(.88+.17*Math.cos(a-.28)+.048*shimmer);
+   if(y>.05&&y<.56&&u>.24&&form>=2)c.lerp(new T.Color(0xffeda5),.14+.13*shimmer);
    c.toArray(rgb,rgb.length);
    skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0);
  }
@@ -84,9 +88,22 @@ export function swimmer(kit,parent,fish,small,cpu){
    rim.rotation.copy(fin.rotation);rim.scale.set(.61,1.05,1.2)
   }
   batch(flipper);
+  if(id===11||id===13){
+   const whisker=shape(head,'plume',0xffcf6d,.5,.014,side*.075);
+   whisker.rotation.set(side*.97,.09,.98);whisker.scale.set(.06,.52,.11)
+  }
+  if(form||id===14){
+   const threads=Math.max(form,id===14?3:1);
+   for(let i=0;i<threads;i++){
+    const silk=shape(tail,'plume',i===0?pattern:i===1?0xffde93:edge);
+    silk.rotation.z=Math.PI/2+side*(.2+.26*i);
+    silk.scale.set(side*(ray?.25:.42),(.58+.09*threads)*(ray?1.25:1),.54)
+   }
+  }
   if(ray)continue;
   const fan=group(tail);fan.rotation.z=Math.PI/2-side*(id===12?.96:veil?.57:.48);
-  const lobe=shape(fan,veil?'ribbon':'fan',base);
+  if(id===12)tail.rotation.x=1.32;
+  const lobe=shape(fan,veil?'ribbon':id===12?'fluke':'fan',base);
   lobe.scale.set(side*(veil?1.56:.96),puffer?.51:veil?.77:.81,1);
   const thread=shape(fan,veil?'ribbon':'fan',pattern,-side*.047,0,.004);
   thread.scale.set(side*.41,veil?.7:.76,1.07);
@@ -109,13 +126,23 @@ export function swimmer(kit,parent,fish,small,cpu){
  }
  ball(head,.569,lip-.006,0,.031,.014,.055,ink,10);
  ball(head,.558,lip-.025,0,.038,.018,.06,base,10);
+ if(form===3)for(let i=-2;i<=2;i++){
+  const crown=shape(head,'horn',i%2?pattern:0xffcc54,.193+i*.058,tall*.78,0);
+  crown.scale.set(.18,.42-.089*Math.abs(i),.26);
+  crown.rotation.z=-i*.23
+ }
+ if(form>=2||id===6||puffer)for(let i=0;i<9;i++){
+  const a=i*Math.PI/4.5;
+  const m=shape(head,'horn',form>=2?0xffe496:pattern,.016,tall*.81*Math.cos(a),wide*.83*Math.sin(a));
+  m.rotation.x=a;m.scale.set(.123,form>=2?.27:.195,.14)
+ }
  batch(head);batch(tail);
  const v=new T.Vector3();
  function animate(t,speed){
   const wave=t*5+fish.key;
   for(let i=1;i<5;i++)bones[i].rotation.y=Math.sin(wave-i*.78)*(.046+i*.042)*(1+speed*.56);
   fans.forEach((fin,i)=>{fin.rotation.x=(i?1:-1)*.38*Math.sin(wave*1.17);fin.rotation.z=(ray?.09:.33)*Math.cos(wave)});
-  if(id>=7||rare)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7));
+  if(id>=7||rare||form>1)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7));
   if(cpu){
    body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
    const pos=geo.attributes.position;
@@ -207,11 +234,19 @@ export function reef(kit,scene,small){
  batch(tide,true);
  const attr=tide.children[0].geometry.attributes.position,rest=attr.data.array.slice(),stride=attr.data.stride;
  const per=attr.count/bubbles.length;
- function furnish(list){
+ function furnish(list,reach){
   kit.clear(ornaments);
-  for(const {x,z,type} of list){
-   const p=group(ornaments,x*4.8,-2.27,z*2.3);
-   p.scale.setScalar(1.75);
+  for(const {x,z,type,rank=1} of list){
+   const p=group(ornaments,x*reach,-2.27,z*2.3);
+   p.scale.setScalar(1.68+.13*(rank-1));
+   if(rank>1)for(const d of [-1,1]){
+    const leaf=shape(p,'blade',type%2?0xa480e2:0x38cbb5,d*.221,0,-.073);
+    leaf.scale.setScalar(.51);leaf.rotation.z=-d*.58;
+    if(rank===3){
+     const gem=shape(p,'gem',0xffd683,d*.236,.02,.134);
+     gem.scale.setScalar(.52);gem.rotation.z=-d*.4
+    }
+   }
    if(!type)coral(p,0xff827c);
    if(type===1)leaves(p);
    if(type===2)shell(p);

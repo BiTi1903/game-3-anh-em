@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=5379cd2130ac';
+import * as T from './three.module.min.js?v=bd68ab824a1c';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
@@ -7,7 +7,8 @@ export function surface(rows,segments,folds=0,woven=false){
  const bottom=rows[0][0],height=rows.at(-1)[0]-bottom;
  for(const [j,[y,x,z=x,offset=0,depth=0]] of rows.entries()){
   for(let i=0;i<stride;i++){
-   const t=(i%segments)*Math.PI*2/segments+(woven?Math.PI:0),wave=depth*Math.cos(folds*t);
+   const t=(i%segments)*Math.PI*2/segments+(woven?Math.PI:0),pleat=folds*t;
+   const wave=depth*(.83*Math.cos(pleat)+.17*Math.cos(2*pleat));
    points.push((x+wave)*Math.sin(t),y+wave*.25,offset+(z+wave)*Math.cos(t));
    if(woven)uv.push(i/segments*(folds?3:2),.5*(y-bottom)/height);
    if(!j||i===segments)continue;
@@ -31,7 +32,7 @@ export function surface(rows,segments,folds=0,woven=false){
 }
 export function tailoring({compact,geo,mesh,bar,ball,box}){
  function sew(p,c,rows,folds=0){
-  const n=folds?folds*(compact?3:5):compact?12:24;
+  const n=folds?folds*(compact?3:6):compact?12:24;
   const woven=!!c.map;
   const g=geo((woven?'woven:':'fabric:')+folds+':'+rows.join('|'),()=>surface(rows,n,folds,woven));
   return mesh(p,g,c,0,0,0)
@@ -39,18 +40,19 @@ export function tailoring({compact,geo,mesh,bar,ball,box}){
  function jacket(body,c,edge,premium){
   sew(body,c,premium?
    [[.502,.21],[.5,.288,.274],[.547,.286,.275],[.651,.273,.269],[.784,.276,.263],[.866,.267,.247],[.934,.167,.163],[.942,.012]]:
-   [[.495,.19],[.49,.266,.25],[.529,.277,.261],[.64,.247,.247],[.778,.264,.24],[.872,.255,.219],[.932,.173,.152],[.94,.012]]);
+   [[.495,.19],[.49,.266,.25],[.529,.277,.261],[.55,.275,.261],[.595,.261,.255],[.64,.247,.247],[.778,.264,.24],[.872,.255,.219],[.932,.173,.152],[.94,.012]]);
   if(edge)sew(body,edge,[[.503,.275,.258],[.514,.281,.266],[.54,.276,.264]])
  }
  function skirt(body,c,hem,top,bottom,radius,folds){
   const y=f=>bottom+f*(top-bottom),r=radius;
   // Turn the edge under the skirt so the lining is visible from below.
   const edge=[y(.15),r-.009,r*.90-.008,0,.018];
-  sew(body,c,[edge,[y(.45),r-.05,r*.90-.039,0,.013],[y(.77),r-.092,r*.90-.07,0,.008],[top,Math.min(.267,r-.1),.247,0,.002]],folds);
+  sew(body,c,[edge,[y(.22),r-.016,r*.9-.014,0,.017],[y(.45),r-.05,r*.90-.039,0,.013],[y(.77),r-.092,r*.90-.07,0,.008],[top,Math.min(.267,r-.1),.247,0,.002]],folds);
   sew(body,hem,[[bottom+.014,r-.053,r*.90-.06,0,.013],[bottom,r-.008,r*.90-.01,0,.018],[y(.07),r,r*.90,0,.019],edge],folds)
  }
  function shoes(shin,u,id,c,sole,accent){
   sew(shin,sole,[[-.275,.001,.001,.046],[-.274,.113,.15,.046],[-.259,.126,.17,.048],[-.226,.127,.17,.048],[-.219,.116,.161,.048]]);
+  if(!compact)sew(shin,accent,[[-.257,.126,.171,.048],[-.252,.128,.172,.048],[-.247,.127,.171,.048]]);
   sew(shin,c,[[-.228,.125,.167,.048],[-.19,.124,.164,.05],[-.158,.118,.147,.045],[-.127,.103,.119,.023],[-.112,.096,.101,.012],[-.121,.076,.079]]);
   if(id===0||id===5||id>=12&&id%2){
    for(const d of [0,.031])bar(shin,[-.054,-.133-d,.155+d],[.054,-.133-d,.155+d],.011,sole);

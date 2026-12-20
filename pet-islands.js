@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=5379cd2130ac';
-import {group} from './models.js?v=5379cd2130ac';
+import * as T from './three.module.min.js?v=bd68ab824a1c';
+import {group} from './models.js?v=bd68ab824a1c';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -112,10 +112,9 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   const needles=night?[0x393478,0x5a50ae,0x967bee]:[0x116744,0x218453,0x62ba48];
   for(let i=0;i<3;i++){
    const r=.47-i*.078,h=.54+i*.26;
-   cyl(tree,0,h,0,.064,.71,needles[i],r,9);
+   kit.carve(tree,'pine',needles[i],0,h-.12,0).scale.set(r,.66,r);
    if(!mini)for(let j=0;j<6;j++){
     const a=j*1.047+i;
-    ball(tree,r*.55*Math.cos(a),h-.203,r*.55*Math.sin(a),r*.53,r*.49,r*.52,needles[i],7);
     if(i===0||j%2===0)dot(tree,r*Math.cos(a),h-.24,r*Math.sin(a),.047,night?glow(0xffedab):j%2?0xfa6a49:0xffce43)
    }
   }
@@ -132,7 +131,8 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   cyl(tree,0,.57,0,.063,1.24,bark,.111).rotation.z=.17;
   for(let j=0;j<8;j++){
    const frond=group(tree,-.1,1.14,0);frond.rotation.y=j*2.4;
-   ball(frond,.314,.06,0,.425,.074,.16,j%2?0x229958:0x83cd43,8).rotation.z=j%2?.36:-.35
+   const leaf=kit.carve(frond,'leaf',j%2?0x229958:0x83cd43);
+   leaf.scale.set(.58,.93,.81);leaf.rotation.set(.1,j*.26,-1.52);leaf.rotateY(1.4)
   }
   dot(tree,0,1.06,.13,.114,wood)
  };
@@ -335,7 +335,7 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   dot(props,x,.62,z,.149,glow(0xffe391));cyl(props,x,.8,z,.026,.128,gold,.186)
  }
  batch(props);batch(props,true);batch(landmark);batch(landmark,true);
- return {island,animate(t,yaw){
+ return {island,animate(t){
   if(surf){
    const wave=1+.012*Math.sin(t*1.54);
    surf.scale.set(wave,1,wave);surf.rotation.y=.013*Math.sin(t*.91)
@@ -346,8 +346,5 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   }
   if(rotor)rotor.rotation.z=t*.5+.48;
   if(pearl)pearl.position.y=.676+.062*Math.sin(t*2.1);
-  landmark.visible=Math.cos(yaw)>-.28;
-  if(rotor)rotor.visible=landmark.visible;
-  if(pearl)pearl.visible=landmark.visible
  }}
 }
