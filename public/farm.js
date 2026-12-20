@@ -6,6 +6,13 @@ import {catalog} from './farm-catalog.js';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
+export const farmNeeds=[0,1,3,0,2];
+const unlockAt={mill:1,cook:2,claim:2,work:2,deliver:3,customer:3,upgrade:3,oven:3,build:3,millBuild:12};
+export function farmAccess(farm,action,index=0){
+ if(action==='tab')return farm.harvests>=farmNeeds[index];
+ if(action==='cook'&&(!recipes[index]||farm.harvests<recipes[index].need))return false;
+ return farm.harvests>=(unlockAt[action]??0)
+}
 export const terraces=catalog.terraces;
 export const improveCost=i=>5*(i+1);
 export const awakenCost=25;
@@ -279,6 +286,9 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=fals
 function applyStep(user,farm,id,action,index,crop,now){
  const owns=k=>farm.hatched.includes(k);
  if(!Number.isInteger(index)||index<0||!Number.isSafeInteger(now)||id!==0&&!owns(id))return false;
+ // Season 1 profiles share the same checks in the browser and Worker.
+ // Restored saves may already own stations from before harvest gates.
+ if(user.islandSeason===1&&!farmAccess(farm,action,index))return false;
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;

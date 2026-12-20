@@ -112,9 +112,25 @@ try{
  await click('#modal .exit');
  await click('[data-act=farm]');
  await reachable('[data-farm=plot],[data-farm=exit]');
- assert.equal(await page.locator('[data-farm=tab]:visible').count(),2);
- await click('[data-farm=tab][data-index="3"]');
- await reachable('.firstHatch [data-farm=breed]');
+ const locked=async(q)=>{
+  const el=page.locator(q);
+  assert.equal(await el.getAttribute('aria-disabled'),'true');
+  const box=await el.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+ };
+ assert.equal(await page.locator('nav [data-farm=tab][data-lock]:visible').count(),3);
+ await locked('nav [data-farm=tab][data-index="1"]');
+ assert.match(await page.locator('.farmNotice').innerText(),/1 chậu/);
+ await reachable('[data-farm=plot][data-guided]');
+ await click('[data-farm=guide]');await click('[data-farm=coach][data-index="0"]');
+ assert.equal(await page.locator('.playGuide').count(),0);
+ await click('[data-farm=guide]');await click('[data-farm=coach][data-index="1"]');
+ await click('[data-farm=plot][data-index="0"]');
+ await reachable('[data-farm=plot][data-guided][data-index="0"]');
+ await click('[data-farm=plot][data-guided]');
+ assert.equal(await page.locator('.firstPlant progress:visible').count(),1);
+ await click('nav [data-farm=tab][data-index="3"]');
+ await reachable('.firstHatch [data-farm=breed][data-guided]');
  await click('[data-farm=exit]');
  await click('#hobbies [data-act=fish]');
  const aquarium=page.locator('.lagoon>canvas');
@@ -124,7 +140,11 @@ try{
   assert.equal(await aquarium.getAttribute('data-marked'),marked)
  }
  await reachable('[data-reef=feed],[data-reef=help],[data-reef=exit]');
- assert.equal(await page.locator('[data-reef=book]:visible,[data-reef=shop]:visible').count(),0);
+ await reachable('.bar [data-reef=feed][data-guided]');
+ assert.equal(await page.locator('.bar [data-lock]:visible').count(),4);
+ await locked('.bar [data-reef=shop]');
+ assert.match(await page.locator('.lagoon output').innerText(),/2 bữa/);
+ assert.equal(await page.locator('.lagoon dialog[open]').count(),0);
  await page.evaluate(()=>{
   const feed=document.querySelector('[data-reef=feed]');
   feed.click();feed.click();document.querySelector('[data-reef=exit]').click()
@@ -132,7 +152,12 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=book]');
- assert.ok(await page.locator('[data-reef=shop]').isHidden());
+ await reachable('[data-reef=clean][data-guided]');
+ assert.equal(await page.locator('.bar [data-lock]:visible').count(),2);
+ await click('.bar [data-reef=book]');
+ await locked('.reefTabs [data-id="1"]');
+ assert.match(await page.locator('.reefLockReason').innerText(),/2 bữa/);
+ await click('[data-reef=close]');
  await click('[data-reef=exit]');
  await click('#map');await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();

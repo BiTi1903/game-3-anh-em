@@ -31,7 +31,7 @@
 .isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4;box-shadow:0 3px 0 #31536a42}
 .isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
 .postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
-#modal .skyFarm .skyNest{width:min(18cqw,13cqh);left:50%;top:48%}
+#modal .skyFarm .skyNest{min-width:42px;width:min(18cqw,13cqh);left:50%;top:48%}
 #modal .skyNest .illustration{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #3f5b9285)}
 .skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:.9em;padding:3px 7px}
 @media(orientation:landscape){
