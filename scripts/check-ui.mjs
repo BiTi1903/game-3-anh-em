@@ -49,6 +49,8 @@ try{
  await click('#choosePin');await click('[data-tour=skip]');
  await reachable('#map, #menu [data-act=dress], #menu [data-act=quests]');
  await click('[data-act=settings]');
+ await click('[data-act=showFps]');
+ assert.equal(await page.locator('[data-act=showFps]').innerText(),'Bật');
  for(const [id,mode] of [[1,'speed'],[2,'detail'],[0,null]]){
   const q='[data-act=graphics][data-id="'+id+'"]';
   await click(q);
@@ -72,6 +74,14 @@ try{
  await click('#modal .exit');
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
  await reachable('#snap10,#printName');
+ // Reduced motion starts the photo preview paused. Only moving scenes report FPS.
+ assert.equal(await page.locator('#pause10').innerText(),'Tiếp tục');
+ await click('#pause10');
+ await page.waitForFunction(()=>/^[1-9]\d* FPS$/.test(document.querySelector('#fpsMeter')?.textContent));
+ assert.equal(await page.locator('#fpsMeter').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+ await click('#modal .exit');
+ await click('[data-act=settings]');await click('[data-act=showFps]');
+ assert.equal(await page.locator('#fpsMeter').count(),0);
  await click('#modal .exit');
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=feed],[data-reef=book],[data-reef=exit]');

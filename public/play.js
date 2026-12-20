@@ -1,3 +1,4 @@
+import {present} from './frame-meter.js';
 import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js';
 export {arenaNames,gunStats};
 import {restoreRoster} from './room-sync.js';
@@ -38,7 +39,7 @@ function unmount(){
 }
 function mountArcade(){
  const quality=document.body?.dataset?.graphics||opts.user.graphics;
- pacing=frameBudget({initial:60,max:quality==='speed'?60:90});
+ pacing=frameBudget();
  renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality});
  if(canvas.dataset)canvas.dataset.view='arcade'
 }
@@ -429,7 +430,7 @@ function loop(now){
  if(paused||document.hidden){pacing.reset();return}
  // Input, simulation and network timing stay on tick, independent of paint.
  const dt=pacing.due(now);
- if(dt)paint(dt,now)
+ if(dt){paint(dt,now);present(canvas,now)}
 }
 export function resetInput(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();

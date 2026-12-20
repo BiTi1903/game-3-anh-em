@@ -1,3 +1,4 @@
+import {present} from './frame-meter.js';
 import {pickups,effects} from './bloom-items.js';
 export {guide} from './bloom-items.js';
 export {newSeed} from './bloom-rules.js';
@@ -321,7 +322,7 @@ export function bloomGame(){
     elapsed+=dt;
     while(elapsed>=40){bloomTick(game,inputs,40);elapsed-=40}
    }
-   draw(now,dt);
+   draw(now,dt);present(board,now);
    if(game.winner!==null){stop();end(game);return}
    frame=requestAnimationFrame(loop)
   }

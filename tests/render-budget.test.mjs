@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {frameBudget} from '../public/frame-budget.js';
+import {terrainWindow} from '../public/terrain-view.js';
 import * as T from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
 import {swimmer} from '../public/reef-models.js';
@@ -79,4 +80,57 @@ test('all fish retain their posed eyes, fins and tail in one GPU mesh at both de
   }
   kit.dispose(scene)
  }
+});
+
+test('active clocks draw at 60 from startup, including fractional refresh rates',()=>{
+ for(const hz of [59.94,60,90,120,144]){
+  const clock=frameBudget();
+  let frames=0;
+  for(let i=0;i<Math.floor(hz*10);i++){
+   if(clock.due(100+i*1000/hz))frames++;
+   if(i===Math.floor(hz)-1)assert.ok(frames>=59)
+  }
+  assert.ok(Math.abs(frames-600)<=1,hz+' Hz gave '+frames+' draws');
+  assert.equal(clock.scale,1);assert.equal(clock.fps,60)
+ }
+});
+
+test('motion is prioritised before resolution on overload and on recovery',()=>{
+ const clock=frameBudget({floor:.625});
+ let now=100;
+ const run=(n,dt)=>{for(let i=0;i<n;i++)clock.due(now+=dt)};
+ run(150,1000/60);
+ run(1,145);
+ run(30,1000/60);
+ assert.equal(clock.scale,1);
+ run(130,22);
+ assert.equal(clock.fps,60);
+ assert.equal(clock.scale,.625);
+ run(90,1000/30);
+ assert.equal(clock.fps,30);
+ run(105,1000/60);
+ assert.equal(clock.fps,60);
+ assert.equal(clock.scale,.625);
+ run(700,1000/60);
+ assert.equal(clock.scale,1)
+});
+
+test('cached island landmarks stay aligned with taps during zoom and pet care',()=>{
+ const view=new T.OrthographicCamera(-3.23,3.23,7.28,-6.7,.01,80);
+ view.position.set(0,30*Math.sin(.66),30*Math.cos(.66));view.lookAt(0,0,0);
+ view.updateMatrixWorld();
+ const land=view.clone();
+ land.zoom=1/1.18;land.updateProjectionMatrix();
+ for(const [magnify,offset] of [[1,0],[1.16,0],[1.39,234]]){
+  view.zoom=magnify;view.setViewOffset(390,844,0,offset,390,844);
+  const crop=terrainWindow(view,land);
+  assert.ok(crop);
+  for(const point of [[0,0,0],[1,.4,1],[-2,1.7,-1]]){
+   const live=new T.Vector3(...point).project(view),cached=new T.Vector3(...point).project(land);
+   assert.ok(Math.abs((live.x+1)*.5*crop.w+crop.x-(cached.x+1)*.5)<1e-6);
+   assert.ok(Math.abs((live.y+1)*.5*crop.h+crop.y-(cached.y+1)*.5)<1e-6)
+  }
+ }
+ view.position.x+=4;view.updateMatrixWorld();
+ assert.equal(terrainWindow(view,land),undefined)
 });

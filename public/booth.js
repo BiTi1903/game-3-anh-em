@@ -1,3 +1,5 @@
+import {present} from './frame-meter.js';
+import {frameBudget} from './frame-budget.js';
 import {photoBook,packProp,dishName} from './dish-reward.js';
 import {cleanLook} from './closet.js';
 import {offer,options} from './closet.js';
@@ -59,11 +61,16 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  const active=()=>!closed&&root.isConnected&&modal.open;
  const send=()=>active()&&!locked?{...my,seen}:undefined;
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- let last=0,dirty=false;
+ const clock=frameBudget({software:art.cpu?160:0});
+ let dirty=false;
  function tick(now){
   raf=0;if(!active()||locked)return;
-  if(!document.hidden&&(dirty||now-last>=art.interval)){
-   last=now;dirty=false;art.render(preview,members,o,motion?now/1000:0)
+  if(document.hidden)clock.reset();
+  else if(clock.due(now,dirty)){
+   const w=4*Math.round(168*clock.scale);
+   if(preview.width!==w){preview.width=w;preview.height=w*.75}
+   dirty=false;art.render(preview,members,o,motion?now/1000:0);
+   present(preview,now)
   }
   if(motion)raf=requestAnimationFrame(tick)
  }

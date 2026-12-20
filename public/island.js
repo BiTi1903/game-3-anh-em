@@ -613,6 +613,7 @@ export async function enterIsland(user,sendRoom){
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},
   sound(){user.sound=!user.sound;mix();if(user.sound)tone('soundOn');drawHeader();save();if(mode==='settings')settings();if(mode==='pause')pause()},
+  showFps(){user.showFps=!user.showFps;controlsLayout(user);save();settings()},
   graphics(i){user.graphics=['auto','speed','detail'][i]||'auto';applyQuality();save();settings()},
   leftHand(){user.leftHand=!user.leftHand;controlsLayout(user);save();settings()},
   mazeGuide(){user.mazeGuide=!user.mazeGuide;save();settings()},

@@ -1,3 +1,4 @@
+import {present} from './frame-meter.js';
 import {roomArt,buildFurniture} from './restaurant-furniture.js';
 import {kitchenCamera} from './kitchen-camera.js';
 import {actionDuration,performGesture} from './kitchen-actions.js';
@@ -21,7 +22,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
  scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
  roomArt(scene,S);
  const economy=lowPower();
- const activeClock=frameBudget({max:economy?30:60,initial:60,software:renderer.cpu?45:0});
+ const activeClock=frameBudget({floor:.625,software:renderer.cpu?45:0});
  const idleClock=frameBudget({max:30,software:renderer.cpu?70:0});
  let clock;
  const tickets=root.querySelector('.panOrders');
@@ -375,7 +376,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    rack.near.visible=close&&!rack.load;
    rack.far.visible=!rack.near.visible
   }
-  renderer.render(scene,cam)
+  renderer.render(scene,cam);present(canvas,ts)
  }
  frame=requestAnimationFrame(loop);
  return {at,pick,recenter,third:()=>third,toggle(){

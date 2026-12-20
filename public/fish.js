@@ -67,8 +67,9 @@ export function openTable({root,user,save,tone,onBack}){
    b.disabled=n>0;b.textContent=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+'s':b.dataset.title
   }
  }
+ const display=$('.lagoon');
  const reef=reefScene(canvas,tank,{
-  selected:()=>active.key,cinema:()=>$('.lagoon').classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
+  selected:()=>active.key,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
   select(f){active=f;remember();tone('water');say(fishName(f)+' · Đói '+condition(tank,f).hunger+'%')},
   dropped(f){
    // The accepted interaction is the transaction. Animation is cosmetic and

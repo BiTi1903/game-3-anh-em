@@ -392,3 +392,4 @@
  #modal .duelMenu:has(.caroRules)>:is(div,small,[data-pvp=local]){grid-column:1/-1}
  #modal .duelMenu:has(.caroRules) :is(button,input){min-height:37px;font-size:14px;margin:0;padding:4px}
 }
+#modal .preferences .quality>.row button{flex:0 0 68px}

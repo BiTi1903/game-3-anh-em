@@ -1,6 +1,7 @@
+import {present} from './frame-meter.js';
 import {nightScore} from './score.js';
 import {frameBudget} from './frame-budget.js';
-import {gameSurface,followPose,lowPower} from './render.js';
+import {gameSurface,followPose} from './render.js';
 import * as T from './three.module.min.js';
 import {garden,timeCode,vanishMs,variant} from './garden.js';
 import {mazeActions} from './maze-actions.js';
@@ -273,7 +274,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   b.innerHTML=ic(on?'sound':'mute')+' Nhạc';b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
- const pacing=frameBudget({initial:60,max:lowPower()?30:90,software:renderer.cpu?48:0});
+ const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
@@ -425,7 +426,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    const punch=actions?.swing(f.jab);
    if(punch)f.model.limbs[1].rotation.set(-punch*1.55,0,0)
   }
-  size(root.clientWidth,root.clientHeight,renderDt*pacing.fps/60,pacing.scale);renderer.render(scene,camera)
+  size(root.clientWidth,root.clientHeight,renderDt*pacing.fps/60,pacing.scale);renderer.render(scene,camera);present(canvas,t)
  }
  listen(window,'resize',resize);
  listen(window,'keydown',e=>{
