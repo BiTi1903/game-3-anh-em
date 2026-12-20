@@ -1,18 +1,19 @@
-import {brilliantCut} from './gem-cut.js?v=5daa3a4922a1';
-import {sculpted} from './sculpt.js?v=5daa3a4922a1';
-import {armSkin,legSkin} from './figure.js?v=5daa3a4922a1';
-import {hairOf,shirtOf} from './garment-colors.js?v=5daa3a4922a1';
-import {tailoring} from './tailoring.js?v=5daa3a4922a1';
-import {atelier} from './atelier.js?v=5daa3a4922a1';
-import {hairLocks} from './runway.js?v=5daa3a4922a1';
-import {gait} from './locomotion.js?v=5daa3a4922a1';
-import {makePet,animatePet,petGrowth} from './pets.js?v=5daa3a4922a1';
-import {adorn} from './finery.js?v=5daa3a4922a1';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=5daa3a4922a1';
-import * as T from './three.module.min.js?v=5daa3a4922a1';
-import {RoundedBoxGeometry} from './rounded.js?v=5daa3a4922a1';
-import {thumb} from './food-art.js?v=5daa3a4922a1';
-import {mealModel} from './meal-model.js?v=5daa3a4922a1';
+import {inherited} from './pet-traits.js?v=50e740bfe42e';
+import {brilliantCut} from './gem-cut.js?v=50e740bfe42e';
+import {sculpted} from './sculpt.js?v=50e740bfe42e';
+import {armSkin,legSkin} from './figure.js?v=50e740bfe42e';
+import {hairOf,shirtOf} from './garment-colors.js?v=50e740bfe42e';
+import {tailoring} from './tailoring.js?v=50e740bfe42e';
+import {atelier} from './atelier.js?v=50e740bfe42e';
+import {hairLocks} from './runway.js?v=50e740bfe42e';
+import {gait} from './locomotion.js?v=50e740bfe42e';
+import {makePet,animatePet,petGrowth} from './pets.js?v=50e740bfe42e';
+import {adorn} from './finery.js?v=50e740bfe42e';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=50e740bfe42e';
+import * as T from './three.module.min.js?v=50e740bfe42e';
+import {RoundedBoxGeometry} from './rounded.js?v=50e740bfe42e';
+import {thumb} from './food-art.js?v=50e740bfe42e';
+import {mealModel} from './meal-model.js?v=50e740bfe42e';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -217,9 +218,11 @@ export function studio({compact=false,redraw,distant=false}={}){
   return g
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
- function petModel(parent,pet,stage=0,mastery=0){
+ function petModel(parent,pet,stage=0,mastery=0,lineage=0){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
-  const rig=makePet(parent,pet,{mastery,carve,pelt:c=>silk(c,'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
+  const gene=inherited(lineage);
+  const dye=c=>gene?new T.Color(c).lerp(new T.Color(gene.color),.31).getHex():c;
+  const rig=makePet(parent,pet,{mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
   if(mastery&&!rig.userData.wingRank){
    // Paired plumes, set outside the torso so they do not hide facial features.
    const badge=group(rig,0,-.12,-.137);
@@ -848,5 +851,5 @@ export function studio({compact=false,redraw,distant=false}={}){
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
 }

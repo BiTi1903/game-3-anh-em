@@ -1,15 +1,15 @@
-import {confirmPurchase} from './purchase.js?v=5daa3a4922a1';
-import {setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=5daa3a4922a1';
-import {initialLook} from './player.js?v=5daa3a4922a1';
-import {suggestions,recover} from './collection.js?v=5daa3a4922a1';
-import * as T from './three.module.min.js?v=5daa3a4922a1';
-import {petAction} from './pets.js?v=5daa3a4922a1';
-import {studio} from './models.js?v=5daa3a4922a1';
-import {rendererFor,software,lowPower} from './render.js?v=5daa3a4922a1';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=5daa3a4922a1';
-import {symbol} from './symbols.js?v=5daa3a4922a1';
-import {items,selected,choose,access} from './wardrobe.js?v=5daa3a4922a1';
-import {ic,names} from './art.js?v=5daa3a4922a1';
+import {confirmPurchase} from './purchase.js?v=50e740bfe42e';
+import {setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=50e740bfe42e';
+import {initialLook} from './player.js?v=50e740bfe42e';
+import {suggestions,recover} from './collection.js?v=50e740bfe42e';
+import * as T from './three.module.min.js?v=50e740bfe42e';
+import {petAction} from './pets.js?v=50e740bfe42e';
+import {studio} from './models.js?v=50e740bfe42e';
+import {rendererFor,software,lowPower} from './render.js?v=50e740bfe42e';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=50e740bfe42e';
+import {symbol} from './symbols.js?v=50e740bfe42e';
+import {items,selected,choose,access} from './wardrobe.js?v=50e740bfe42e';
+import {ic,names} from './art.js?v=50e740bfe42e';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
@@ -120,7 +120,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(onFrame?.(now-stamp))return;
   stamp=now;(model.animate||model.a.animate)?.(now/1000);render()
  }
- function dress(i,l,face=false,armed=false,mastery=0){
+ function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
   const pose=i+'|'+l+'|'+armed+'|'+mastery;
   if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
   const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
@@ -128,7 +128,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   transition=null;
   lastPose=pose;cancelAnimationFrame(frame);
   if(model){S.clear(model.a);model.a.removeFromParent()}
-  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
+  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
   displayPose=i===-1?0:l[38];
   if(displayPose===15)model.animated=true;
   bounds=new T.Box3().setFromObject(model.a);zoom=face;
@@ -165,7 +165,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=5daa3a4922a1');
+   const {handRoom}=await import('./hand-room.js?v=50e740bfe42e');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -535,7 +535,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=5daa3a4922a1').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=50e740bfe42e').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){

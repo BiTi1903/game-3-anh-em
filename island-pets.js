@@ -1,7 +1,7 @@
-import {taper} from './skin.js?v=5daa3a4922a1';
-import * as T from './three.module.min.js?v=5daa3a4922a1';
-import {petGrowth,stardust} from './pet-evolution.js?v=5daa3a4922a1';
-import {talent} from './pet-traits.js?v=5daa3a4922a1';
+import {taper} from './skin.js?v=50e740bfe42e';
+import * as T from './three.module.min.js?v=50e740bfe42e';
+import {petGrowth,stardust} from './pet-evolution.js?v=50e740bfe42e';
+import {talent} from './pet-traits.js?v=50e740bfe42e';
 
 const cream=0xfff4dd,ink=0x31233f,gold=0xffbd45;
 const coats=[
@@ -157,6 +157,10 @@ export function islandPet(pet,id,grade,kit){
   if(panda)ball(head,x,.002,.134,.067,.076,.026,dark).rotation.z=s*.43;
   const eye=link(head,x,.002,owl?.194:.149,(m,t)=>{m.scale.y=(t+id*.2)%3.7<.113?.087:1});
   eye.rotation.y=s*.36;
+  if(!manta&&!owl){
+   const cheek=ball(head,s*.114,-.034,.129,.027,.012,.009,0xff8a97,8);
+   cheek.rotation.y=s*.65
+  }
   if(owl)ring(eye,0,0,0,.067,.01,tier?gold:dark);
   ball(eye,0,0,0,.042,.051,.026,ink);
   ball(eye,0,-.015,.014,.031,.026,.016,accent);

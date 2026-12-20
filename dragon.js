@@ -1,5 +1,5 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=5daa3a4922a1';
-import {talent} from './pet-traits.js?v=5daa3a4922a1';
+import {petGrowth,stardust} from './pet-evolution.js?v=50e740bfe42e';
+import {talent} from './pet-traits.js?v=50e740bfe42e';
 
 const families={
  6:[0x4cbdad,0x146477,0xdfffe4,0x96efef],
@@ -15,7 +15,7 @@ const sides=[-1,1];
 export function dragonModel(pet,id,grade,kit){
  const {group,carve,ball,bar,ring,glow,batch,compact,mastery=0}=kit;
  pet.userData.wingRank=mastery;
- const [coat,deep,belly,light]=families[id];
+ const [base,deep,belly,light]=families[id],coat=kit.dye?kit.dye(base):base;
  const small=id===6,sea=id===20,fire=id===14,wind=id===12;
  const stage=petGrowth(grade),{tier}=talent(id,Math.min(grade+1,10),grade===10);
  pet.scale.setScalar((sea?1.36:1)+(sea?.128:.165)*stage);

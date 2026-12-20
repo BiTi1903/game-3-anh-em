@@ -1,4 +1,4 @@
-import {stage} from './doll.js?v=5daa3a4922a1';
+import {stage} from './doll.js?v=50e740bfe42e';
 
 // Only the selected pet needs a live scene. Draw the visible residents, one
 // per frame, into a single offscreen software renderer and reuse the pictures.
@@ -11,10 +11,10 @@ export function gallery(page){
   if(!el)return;
   const key=el.dataset.portrait;
   if(!cache.has(key)){
-   const [id,grade,mastery]=key.split('-').map(Number);
+   const [id,grade,mastery,lineage]=key.split('-').map(Number);
    render??=stage(scratch,true,true);
    const look=[];look[32]=id;look[51]=grade;
-   render.dress(-1,look,false,false,mastery);
+   render.dress(-1,look,false,false,mastery,lineage);
    const tile=document.createElement('canvas');
    tile.width=tile.height=100;
    tile.getContext('2d').drawImage(scratch,0,0,100,100);

@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=5daa3a4922a1';
-import {studio} from './models.js?v=5daa3a4922a1';
-import {software} from './render.js?v=5daa3a4922a1';
-import {swimmer} from './reef-models.js?v=5daa3a4922a1';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=5daa3a4922a1';
+import * as T from './three.module.min.js?v=50e740bfe42e';
+import {studio} from './models.js?v=50e740bfe42e';
+import {software} from './render.js?v=50e740bfe42e';
+import {swimmer} from './reef-models.js?v=50e740bfe42e';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=50e740bfe42e';
 
 export const portrait=(id,form=0,rare=false,mark=0)=>'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
 // Use the same skeleton, markings and attachments in the guide, at the shop

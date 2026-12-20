@@ -1,13 +1,13 @@
-import {dragonModel} from './dragon.js?v=5daa3a4922a1';
-import {taper} from './skin.js?v=5daa3a4922a1';
-import {talent} from './pet-traits.js?v=5daa3a4922a1';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=5daa3a4922a1';
+import {dragonModel} from './dragon.js?v=50e740bfe42e';
+import {taper} from './skin.js?v=50e740bfe42e';
+import {talent} from './pet-traits.js?v=50e740bfe42e';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=50e740bfe42e';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=5daa3a4922a1';
-import {guardian} from './guardians.js?v=5daa3a4922a1';
+import {islandPet,fin as swimFin} from './island-pets.js?v=50e740bfe42e';
+import {guardian} from './guardians.js?v=50e740bfe42e';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=5daa3a4922a1';
+import * as T from './three.module.min.js?v=50e740bfe42e';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -302,8 +302,8 @@ export function makePet(parent,id,kit,grade=0){
   }
 
   // Each glossy eye has a dark rim, iris, pupil and two reflected lights.
-  const eye=group(eyes,s*.069,.012,.151);
-  eye.rotation.y=s*.34;
+  const eye=group(eyes,s*.069,.008,.154);
+  eye.rotation.y=s*.34;eye.scale.set(1.085,1.075,1);
   ball(eye,0,0,0,.034,.044,.015,ink,16);
   ball(eye,0,-.006,.006,.029,.035,.011,irises[id],14);
   ball(eye,0,.004,.011,.021,.031,.009,ink);
@@ -327,6 +327,10 @@ export function makePet(parent,id,kit,grade=0){
  if(!fish&&!dolphin&&!mammoth){
   const ribbon=fox?0x8873d2:berry?0x1eaa64:bunny?0x52aee4:cat?0x1aa495:0xff8cae;
   ball(body,0,-.122,.006,.128,.036,.115,ribbon,16);
+  for(const side of sides){
+   const fold=kit.carve(body,'ribbonKnot',ribbon,side*.012,-.129,.116);
+   fold.scale.set(.061,.069,.066);fold.rotation.z=-side*1.23
+  }
   jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4,1,5,2,1][id],[],false)
  }
  pet.scale.setScalar((dolphin?2.26:mammoth?1.82:tiger?1.68:lion?1.53:1)+.165*stage);

@@ -3,10 +3,10 @@ export function mergeBattle(user,receipt,rev){
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {deviceFields} from './preferences.js?v=5daa3a4922a1';
-import {installButton,bindInstall} from './mobile.js?v=5daa3a4922a1';
-import {symbol} from './symbols.js?v=5daa3a4922a1';
-import {player} from './player.js?v=5daa3a4922a1';
+import {deviceFields} from './preferences.js?v=50e740bfe42e';
+import {installButton,bindInstall} from './mobile.js?v=50e740bfe42e';
+import {symbol} from './symbols.js?v=50e740bfe42e';
+import {player} from './player.js?v=50e740bfe42e';
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -20,7 +20,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=5daa3a4922a1'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=50e740bfe42e'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -35,7 +35,7 @@ const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
 let loginName='',preferencesKey='';
 function progressData(user){
- const data={...user};
+ const data={...user};delete data._steps;
  for(const key of deviceFields)delete data[key];
  return data
 }
@@ -72,6 +72,7 @@ function activate(r){
  last=JSON.stringify(progressData(data));
  const prefs=read(preferencesKey,{});
  const u=player(data);
+ u._steps=data===pending?.data?pending.steps||[]:[];
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
 }
@@ -121,7 +122,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=5daa3a4922a1').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js?v=50e740bfe42e').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -209,7 +210,7 @@ export function playerCloud({user,toast,panel,act}){
   const el=document.querySelector('#syncNote');if(el)el.textContent=msg
  }
  function cache(){
-  try{localStorage.setItem(cacheKey,JSON.stringify({rev,data:progressData(user)}))}
+  try{localStorage.setItem(cacheKey,JSON.stringify({rev,data:progressData(user),steps:user._steps}))}
   catch{toast('Không thể lưu tạm trên máy.')}
  }
  function save(){
@@ -224,8 +225,9 @@ export function playerCloud({user,toast,panel,act}){
   clearTimeout(timer);
   if(!dirty||conflict||expired)return;
   if(inFlight)return inFlight;
-  const snap=last;
-  inFlight=api('save',{data:JSON.parse(snap),rev}).then(r=>{
+  const snap=last,steps=user._steps?.slice()||[];
+  inFlight=api('save',{data:JSON.parse(snap),rev,steps}).then(r=>{
+   user._steps?.splice(0,steps.length);
    rev=r.rev;dirty=last!==snap;
    if(dirty)cache();else remove(cacheKey);
    update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')
@@ -274,6 +276,6 @@ export function playerCloud({user,toast,panel,act}){
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=5daa3a4922a1'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=50e740bfe42e'),loadStyles()]);
  openRecovery(api,account,backup)
 }

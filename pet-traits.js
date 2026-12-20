@@ -42,3 +42,11 @@ export function talent(id,level,awakened=false){
  const value=tier*(t.stat==='speed'?8:t.stat==='food'?3:1);
  return {tier,stat:t.stat,value,name:['Sơ sinh',t.bud,t.bloom,t.legend][tier]}
 }
+
+// The badge colour is shared by the hatchery, portraits and the live model.
+export const inheritance={
+ speed:{color:0x78dbff,bonus:'làm nhanh hơn 6%'},
+ food:{color:0x7ed689,bonus:'+2 phần ăn'},
+ stars:{color:0xffaf64,bonus:'+1 sao'}
+};
+export const inherited=id=>inheritance[traits[id]?.stat];

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=5daa3a4922a1';
-import {group} from './models.js?v=5daa3a4922a1';
+import * as T from './three.module.min.js?v=50e740bfe42e';
+import {group} from './models.js?v=50e740bfe42e';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -54,7 +54,7 @@ function shore(parent,kit,index,rx,rz,atlas,rand){
  const turf=kit.tex('soil'+key,640,640,g=>{
   g.beginPath();g.arc(320,320,316,0,Math.PI*2);g.clip();
   g.fillStyle='#'+palettes[index][0].toString(16);g.fillRect(0,0,640,640);
-  if(ready){g.globalAlpha=night?.85:.76;sample(g,index,0,0,640,640);g.globalAlpha=1}
+  if(ready){g.globalAlpha=night?.22:.46;sample(g,index,0,0,640,640);g.globalAlpha=1}
   const tint=g.createRadialGradient(320,350,0,320,320,320);
   tint.addColorStop(0,night?'#b59df882':'#fffab345');
   tint.addColorStop(.74,'#efff8a06');tint.addColorStop(1,'#132b524b');
@@ -71,7 +71,7 @@ function shore(parent,kit,index,rx,rz,atlas,rand){
  const ocean=kit.tex('tide'+key,1024,1024,g=>{
   g.fillStyle=night?'#274781':lagoon?'#178fd5':'#28b5d3';g.fillRect(0,0,1024,1024);
   if(ready){
-   g.globalAlpha=night?.24:.46;
+   g.globalAlpha=night?.12:.28;
    for(let x=0;x<4;x++)for(let y=0;y<4;y++){
     g.save();g.translate(x*256+(x%2)*256,y*256+(y%2)*256);
     g.scale(x%2?-1:1,y%2?-1:1);sample(g,1,0,0,256,256);g.restore()
