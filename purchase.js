@@ -1,3 +1,4 @@
+import {purchaseWarning} from './site.js?v=b78cc6f1dc90';
 export function confirmPurchase(name,price,balance){
  const dialog=document.createElement('dialog');
  dialog.className='recovery';
@@ -6,6 +7,19 @@ export function confirmPurchase(name,price,balance){
  dialog.querySelector('button').textContent='Mua với '+price+' vàng';
  document.body.append(dialog);
  return new Promise(resolve=>{
+  const form=dialog.querySelector('form'),yes=form.querySelector('button');
+  form.onsubmit=async e=>{
+   if(e.submitter!==yes)return;
+   e.preventDefault();
+   if(yes.disabled)return;
+   yes.disabled=true;yes.textContent='Đang kiểm tra…';
+   const warning=await purchaseWarning();
+   if(!dialog.open)return;
+   if(!warning){dialog.close('yes');return}
+   dialog.querySelector('h2').textContent='Chưa mua';
+   dialog.querySelector('p').textContent=warning;
+   yes.remove();form.querySelector('button').textContent='Đóng'
+  };
   dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='yes')};
   dialog.showModal()
  })

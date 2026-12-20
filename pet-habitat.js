@@ -1,11 +1,11 @@
-import {present} from './frame-meter.js?v=3ba649619b3f';
-import {park,signature} from './park.js?v=3ba649619b3f';
-import * as T from './three.module.min.js?v=3ba649619b3f';
-import {studio,group} from './models.js?v=3ba649619b3f';
-import {frameBudget} from './frame-budget.js?v=3ba649619b3f';
-import {rendererFor,constrained} from './render.js?v=3ba649619b3f';
-import {terrainWindow} from './terrain-view.js?v=3ba649619b3f';
-import {buildIsland} from './pet-islands.js?v=3ba649619b3f';
+import {present} from './frame-meter.js?v=b78cc6f1dc90';
+import {park,signature} from './park.js?v=b78cc6f1dc90';
+import * as T from './three.module.min.js?v=b78cc6f1dc90';
+import {studio,group} from './models.js?v=b78cc6f1dc90';
+import {frameBudget} from './frame-budget.js?v=b78cc6f1dc90';
+import {rendererFor,constrained} from './render.js?v=b78cc6f1dc90';
+import {terrainWindow} from './terrain-view.js?v=b78cc6f1dc90';
+import {buildIsland} from './pet-islands.js?v=b78cc6f1dc90';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.

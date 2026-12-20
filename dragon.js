@@ -1,5 +1,5 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=3ba649619b3f';
-import {talent} from './pet-traits.js?v=3ba649619b3f';
+import {petGrowth,stardust} from './pet-evolution.js?v=b78cc6f1dc90';
+import {talent} from './pet-traits.js?v=b78cc6f1dc90';
 
 const families={
  6:[0x4cbdad,0x146477,0xdfffe4,0x96efef],

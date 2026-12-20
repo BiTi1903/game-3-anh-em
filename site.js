@@ -1,0 +1,55 @@
+// Public, plain-text configuration only. Offline profiles retain bundled defaults.
+export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{}};
+let online=false,revision=0;
+async function readSettings(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
+ try{
+  const response=await fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/config',{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',body:'{}',cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(!Number.isSafeInteger(data.rev)||!Array.isArray(data.settings?.closed))throw Error();
+  return data
+ }finally{clearTimeout(timeout)}
+}
+export async function loadSettings(){
+ online=true;
+ try{
+  const result=await readSettings();
+  revision=result.rev;
+  Object.assign(site,result.settings)
+ }catch{/* A configuration outage must not prevent login. */}
+}
+export async function purchaseWarning(){
+ if(!online)return '';
+ if(site.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+ try{
+  const {rev,settings}=await readSettings();
+  if(settings.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+  if(rev!==revision&&JSON.stringify(settings.prices)!==JSON.stringify(site.prices))return 'Giá đã thay đổi. Mở lại game để xem giá mới.';
+  return ''
+ }catch{return 'Chưa kiểm tra được giá. Vui lòng thử lại.'}
+}
+export function updateMenu(root){
+ for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act],#shopGold')){
+  const key=b.dataset.act,name=site.labels[key];
+  const span=b.querySelector('small')?.parentElement;
+  const text=span?.querySelector('small')?span.firstChild:b.lastChild;
+  if(name&&text?.nodeType===3){text.nodeValue=name;b.setAttribute('aria-label',name)}
+  if(site.closed.includes(key)){
+   b.disabled=true;b.setAttribute('aria-label',(name||text?.textContent||'')+' · Tạm đóng');
+   if(span?.querySelector('small'))span.querySelector('small').textContent='Tạm đóng';
+   else if(text?.nodeType===3)text.nodeValue='Tạm đóng'
+  }
+ }
+}
+export function showNotice(){
+ const message=site.text.notice;
+ if(!message)return;
+ try{if(localStorage.getItem('anh3.notice')===message)return}catch{}
+ const dialog=document.createElement('dialog');
+ dialog.className='recovery';
+ dialog.innerHTML='<form method="dialog"><h2>Thông báo</h2><p></p><button class="yellow">Đã hiểu</button></form>';
+ dialog.querySelector('p').textContent=message;dialog.querySelector('p').style.overflowWrap='anywhere';
+ dialog.onclose=()=>{dialog.remove();try{localStorage.setItem('anh3.notice',message)}catch{}};
+ document.body.append(dialog);dialog.showModal()
+}

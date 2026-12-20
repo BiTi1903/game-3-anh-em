@@ -1,6 +1,6 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=3ba649619b3f';
-import {potStyle,sprout,produce} from './planters.js?v=3ba649619b3f';
-import {habitatScene} from './pet-habitat.js?v=3ba649619b3f';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=b78cc6f1dc90';
+import {potStyle,sprout,produce} from './planters.js?v=b78cc6f1dc90';
+import {habitatScene} from './pet-habitat.js?v=b78cc6f1dc90';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -50,7 +50,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    reset();
    const turn=request;
    dialog('Bể cá của '+esc(friend.name),'<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas><p class="visitSpecies"></p>','',button('visitLand','‹ Về đảo',area));
-   const [{reefScene},{aquarium,species}]=await Promise.all([import('./reef.js?v=3ba649619b3f'),import('./aquarium.js?v=3ba649619b3f')]);
+   const [{reefScene},{aquarium,species}]=await Promise.all([import('./reef.js?v=b78cc6f1dc90'),import('./aquarium.js?v=b78cc6f1dc90')]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
    let focus;

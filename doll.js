@@ -1,21 +1,22 @@
-import {afterPaint} from './after-paint.js?v=3ba649619b3f';
-import {fittingRig} from './fitting-rig.js?v=3ba649619b3f';
-import {showScenery} from './fashion-scenes.js?v=3ba649619b3f';
-import {present} from './frame-meter.js?v=3ba649619b3f';
-import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=3ba649619b3f';
-import {confirmPurchase} from './purchase.js?v=3ba649619b3f';
-import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=3ba649619b3f';
-import {initialLook} from './player.js?v=3ba649619b3f';
-import {suggestions,recover} from './collection.js?v=3ba649619b3f';
-import * as T from './three.module.min.js?v=3ba649619b3f';
-import {petAction} from './pets.js?v=3ba649619b3f';
-import {studio} from './models.js?v=3ba649619b3f';
-import {frameBudget} from './frame-budget.js?v=3ba649619b3f';
-import {rendererFor,software,constrained} from './render.js?v=3ba649619b3f';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=3ba649619b3f';
-import {symbol} from './symbols.js?v=3ba649619b3f';
-import {items,selected,choose,access} from './wardrobe.js?v=3ba649619b3f';
-import {ic,names} from './art.js?v=3ba649619b3f';
+import {site} from './site.js?v=b78cc6f1dc90';
+import {afterPaint} from './after-paint.js?v=b78cc6f1dc90';
+import {fittingRig} from './fitting-rig.js?v=b78cc6f1dc90';
+import {showScenery} from './fashion-scenes.js?v=b78cc6f1dc90';
+import {present} from './frame-meter.js?v=b78cc6f1dc90';
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=b78cc6f1dc90';
+import {confirmPurchase} from './purchase.js?v=b78cc6f1dc90';
+import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=b78cc6f1dc90';
+import {initialLook} from './player.js?v=b78cc6f1dc90';
+import {suggestions,recover} from './collection.js?v=b78cc6f1dc90';
+import * as T from './three.module.min.js?v=b78cc6f1dc90';
+import {petAction} from './pets.js?v=b78cc6f1dc90';
+import {studio} from './models.js?v=b78cc6f1dc90';
+import {frameBudget} from './frame-budget.js?v=b78cc6f1dc90';
+import {rendererFor,software,constrained} from './render.js?v=b78cc6f1dc90';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=b78cc6f1dc90';
+import {symbol} from './symbols.js?v=b78cc6f1dc90';
+import {items,selected,choose,access} from './wardrobe.js?v=b78cc6f1dc90';
+import {ic,names} from './art.js?v=b78cc6f1dc90';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
@@ -259,7 +260,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=3ba649619b3f');
+   const {handRoom}=await import('./hand-room.js?v=b78cc6f1dc90');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -666,6 +667,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    owner.likes=Array.from(likes);refresh();filterItems();mirror();syncAction();return
   }
   if(k==='earn'){dispose();quests();return}
+  if((k==='goStore'||k==='ideaShop')&&site.closed.includes('store')){toast('Cửa hàng đang tạm đóng.');return}
   if(k==='goStore'&&ward){
    const target=setView?{base:saved,index:setIndex}:{base:saved,slot,item:n};
    dispose();dressing({section:'store',target,quests,user,refresh,panel,close,toast,tone});return
@@ -719,7 +721,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=3ba649619b3f').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=b78cc6f1dc90').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){
