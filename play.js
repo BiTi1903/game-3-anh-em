@@ -1,9 +1,11 @@
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=50e740bfe42e';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=8dd2139d2fd3';
 export {arenaNames,gunStats};
-import {createArcade} from './arcade.js?v=50e740bfe42e';
-export {preparePixel} from './arcade.js?v=50e740bfe42e';
-import {nightScore} from './score.js?v=50e740bfe42e';
-import {colors,defaults as names} from './art.js?v=50e740bfe42e';
+import {restoreRoster} from './room-sync.js?v=8dd2139d2fd3';
+import {frameBudget} from './frame-budget.js?v=8dd2139d2fd3';
+import {createArcade} from './arcade.js?v=8dd2139d2fd3';
+export {preparePixel} from './arcade.js?v=8dd2139d2fd3';
+import {nightScore} from './score.js?v=8dd2139d2fd3';
+import {colors,defaults as names} from './art.js?v=8dd2139d2fd3';
 const palettes=[
  ['#f1d59d','#65ceef','#ff9862','#24bdde'],['#bed6e3','#60bcf1','#e8ae47','#2796be'],
  ['#8bd39c','#70cdab','#ff9572','#5abfa3'],['#ffd3dc','#e681ad','#9a85d9','#f28aa2'],
@@ -27,7 +29,7 @@ const maps=[
  [[184,229,190,61],[946,470,190,61],[184,470,190,61],[946,229,190,61],[477,170,78,136],[765,454,78,136],[438,481,181,64],[701,215,181,64],[628,348,64,64],[120,349,70,70],[1130,341,70,70]]
 ];
 const spawns=[[98,114],[1222,646],[1222,114],[98,646]];
-let opts,game,blocks,corners,anim,paused,prev,elapsed,fx=[],pressed={},mouse={},ctrl=[],local,latest,timer,lastPaint,report=[],sounds={};
+let opts,game,blocks,corners,anim,paused,prev,elapsed,fx=[],pressed={},mouse={},ctrl=[],local,latest,timer,pacing,report=[],sounds={};
 let beat,renderer,angle=0,pitch=0,frameGap=85;
 let charging=null,release=[0,0,0,0];
 function unmount(){
@@ -35,7 +37,9 @@ function unmount(){
  if(canvas.dataset)delete canvas.dataset.view
 }
 function mountArcade(){
- renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality:document.body?.dataset?.graphics||opts.user.graphics});
+ const quality=document.body?.dataset?.graphics||opts.user.graphics;
+ pacing=frameBudget({initial:60,max:quality==='speed'?60:90});
+ renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality});
  if(canvas.dataset)canvas.dataset.view='arcade'
 }
 let boostId=0;
@@ -268,6 +272,7 @@ export function gameFrame(compact=false){
  return JSON.parse(JSON.stringify(frame,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v))
 }
 export function receiveFrame(f){
+ if(game&&f?.compact)f=restoreRoster(f,game.p);
  if(!opts||!game||opts.owner||!Array.isArray(f?.p)||!Array.isArray(f.b)||!Array.isArray(f.med)||!f.p.find(p=>p?.id===opts.me))return;
  if(f.b.length>96||!f.b.every(b=>b&&[b.x,b.y,b.dx,b.dy,b.life,b.height??shotY,b.rise??0].every(Number.isFinite)&&(b.power==null||Number.isFinite(b.power)&&b.power>=0&&b.power<=1)&&Math.hypot(b.dx,b.dy)<bulletSpeed+581))return;
  if(!Array.isArray(f.bursts))f.bursts=[];
@@ -349,7 +354,7 @@ function chargeMeter(power){
 function drawBattle({w,h,dt,now,dpr}){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  const power=charge(now);
- const hit=renderer.sync({w,h,dt,now,game,local,angle,pitch,fx,power});
+ const hit=renderer.sync({w,h,dt,now,game,local,angle,pitch,fx,power,scale:pacing.scale});
  let aimed=false;
  const labels=[];
  for(const p of game.p){
@@ -421,8 +426,10 @@ function tick(){
 function loop(now){
  if(!game)return;
  anim=requestAnimationFrame(loop);
- if(!paused&&!document.hidden)paint(Math.min(.2,Math.max(0,now-lastPaint)/1000),now);
- lastPaint=now
+ if(paused||document.hidden){pacing.reset();return}
+ // Input, simulation and network timing stay on tick, independent of paint.
+ const dt=pacing.due(now);
+ if(dt)paint(dt,now)
 }
 export function resetInput(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -437,7 +444,7 @@ export function startGame(config){
  game={p:list.map(createPlayer),time:93,b:[],bursts:[],med:[{x:287,y:345,cd:0},{x:1033,y:415,cd:0}]};
  local=game.p.find(q=>q.id===opts.me);angle=local.dir>0?0:Math.PI;pitch=0;
  charging=null;release=[0,0,0,0];mountArcade();
- elapsed=0;frameGap=85;lastPaint=prev=latest=performance.now();timer=setInterval(tick,16);fx=[];report=[];paused=false;anim=requestAnimationFrame(loop)
+ elapsed=0;frameGap=85;prev=latest=performance.now();timer=setInterval(tick,16);fx=[];report=[];paused=false;anim=requestAnimationFrame(loop)
 }
 const sticks={};
 for(let id of ['move','aim']){

@@ -20,3 +20,20 @@ export function roomCadence(){
   return Math.max(15,(still>=4?450:155)-elapsed)
  }
 }
+
+// A round starts with the full roster. Subsequent snapshots reuse static
+// appearance by seat, never by array order. Bots carry their own appearance.
+export function restoreRoster(frame,players){
+ if(!frame?.compact)return frame;
+ if(!Array.isArray(frame.p)||frame.p.length>4)return null;
+ for(const motion of frame.p){
+  if(!motion)return null;
+  if(motion.bot)continue;
+  const seat=players.find(p=>p.id===motion.id);
+  if(!seat)return null;
+  const {hero,name,look,gun}=seat;
+  Object.assign(motion,{hero,name,look,gun})
+ }
+ delete frame.compact;
+ return frame
+}

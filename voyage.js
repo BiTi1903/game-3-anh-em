@@ -1,5 +1,5 @@
-import {gala} from './gala.js?v=50e740bfe42e';
-import {atelier} from './atelier.js?v=50e740bfe42e';
+import {gala} from './gala.js?v=8dd2139d2fd3';
+import {atelier} from './atelier.js?v=8dd2139d2fd3';
 
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
 export function voyage(look,body,head,limbs,kit,motion){

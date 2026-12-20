@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=50e740bfe42e';
+import * as T from './three.module.min.js?v=8dd2139d2fd3';
 
-import {preset} from './preferences.js?v=50e740bfe42e';
+import {preset} from './preferences.js?v=8dd2139d2fd3';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -30,8 +30,8 @@ export function gameSurface(canvas,{cpu=false,pixelLimit=150000,budget=960000,dp
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
  let width,height,scale;
- function size(w,h,dt=0){
-  const next=Math.max(minScale,quality(dt));
+ function size(w,h,dt=0,cap=1){
+  const next=Math.max(minScale,Math.min(cap,quality(dt)));
   if(!w||!h||width===w&&height===h&&scale===next)return;
   width=w;height=h;scale=next;
   const ratio=scale*Math.min(dpr,window.devicePixelRatio||1,Math.sqrt((renderer.cpu?pixelLimit:budget)/(w*h)));

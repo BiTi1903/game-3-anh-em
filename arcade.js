@@ -1,5 +1,5 @@
-import {unit,shotY,coverHeight,themes} from './arena-config.js?v=50e740bfe42e';
-import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=50e740bfe42e';
+import {unit,shotY,coverHeight,themes} from './arena-config.js?v=8dd2139d2fd3';
+import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=8dd2139d2fd3';
 
 // Coordinates in the playfield use 28 units per metre. The camera looks
 // along +X at yaw zero. Match the 3D sight line, field of view and pitch.
@@ -138,8 +138,8 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
  const icons=[],queue=[];
  const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let walk=0,lastAmmo=local.ammo,kick=0;
- function sync({w,h,angle,pitch,game,local,dt,fx,now,power=0}){
-  const ratio=Math.min(quality==='detail'?1:.86,Math.sqrt(budget/(w*h)));
+ function sync({w,h,angle,pitch,game,local,dt,fx,now,power=0,scale=1}){
+  const ratio=scale*Math.min(quality==='detail'?1:.86,Math.sqrt(budget/(w*h)));
   const bw=Math.round(w*ratio),bh=Math.round(h*ratio);
   if(buffer.width!==bw||buffer.height!==bh){
    buffer.width=bw;buffer.height=bh;g.imageSmoothingEnabled=false;

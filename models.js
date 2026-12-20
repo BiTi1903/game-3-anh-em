@@ -1,25 +1,27 @@
-import {inherited} from './pet-traits.js?v=50e740bfe42e';
-import {brilliantCut} from './gem-cut.js?v=50e740bfe42e';
-import {sculpted} from './sculpt.js?v=50e740bfe42e';
-import {armSkin,legSkin} from './figure.js?v=50e740bfe42e';
-import {hairOf,shirtOf} from './garment-colors.js?v=50e740bfe42e';
-import {tailoring} from './tailoring.js?v=50e740bfe42e';
-import {atelier} from './atelier.js?v=50e740bfe42e';
-import {hairLocks} from './runway.js?v=50e740bfe42e';
-import {gait} from './locomotion.js?v=50e740bfe42e';
-import {makePet,animatePet,petGrowth} from './pets.js?v=50e740bfe42e';
-import {adorn} from './finery.js?v=50e740bfe42e';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=50e740bfe42e';
-import * as T from './three.module.min.js?v=50e740bfe42e';
-import {RoundedBoxGeometry} from './rounded.js?v=50e740bfe42e';
-import {thumb} from './food-art.js?v=50e740bfe42e';
-import {mealModel} from './meal-model.js?v=50e740bfe42e';
+import {inherited} from './pet-traits.js?v=8dd2139d2fd3';
+import {brilliantCut} from './gem-cut.js?v=8dd2139d2fd3';
+import {sculpted} from './sculpt.js?v=8dd2139d2fd3';
+import {armSkin,legSkin} from './figure.js?v=8dd2139d2fd3';
+import {hairOf,shirtOf} from './garment-colors.js?v=8dd2139d2fd3';
+import {tailoring} from './tailoring.js?v=8dd2139d2fd3';
+import {atelier} from './atelier.js?v=8dd2139d2fd3';
+import {hairLocks} from './runway.js?v=8dd2139d2fd3';
+import {gait} from './locomotion.js?v=8dd2139d2fd3';
+import {makePet,animatePet,petGrowth} from './pets.js?v=8dd2139d2fd3';
+import {adorn} from './finery.js?v=8dd2139d2fd3';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=8dd2139d2fd3';
+import * as T from './three.module.min.js?v=8dd2139d2fd3';
+import {RoundedBoxGeometry} from './rounded.js?v=8dd2139d2fd3';
+import {thumb} from './food-art.js?v=8dd2139d2fd3';
+import {mealModel} from './meal-model.js?v=8dd2139d2fd3';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export function studio({compact=false,redraw,distant=false}={}){
+ const fabrics=new Map();
+ let refresh=0;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
  const carve=(p,name,c,x=0,y=0,z=0)=>sculpt(p,name+(compact?'Lite':''),c,x,y,z);
@@ -78,8 +80,17 @@ export function studio({compact=false,redraw,distant=false}={}){
   const key=tile===null?pattern:pattern+'#'+tile;
   const map=tex(key,512,512,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
-   const image=new Image();
-   image.onload=()=>{
+   if(!fabrics.has(pattern)){
+    const image=new Image();
+    image.decoding='async';
+    fabrics.set(pattern,new Promise(resolve=>{
+     image.onload=()=>resolve(image);
+     image.onerror=()=>resolve(null);
+     image.src='art/'+pattern+'.webp'
+    }))
+   }
+   fabrics.get(pattern).then(image=>{
+    if(!image)return;
     const t=textures.get(key);
     if(!t||t.image!==g.canvas)return;
     if(tile===null){
@@ -90,9 +101,9 @@ export function studio({compact=false,redraw,distant=false}={}){
      const y=tile<2?0:split,hTile=tile<2?split:image.height-split;
      g.drawImage(image,(tile%2)*x+3,y+3,x-6,hTile-6,0,0,w,h)
     }
-    t.needsUpdate=true;redraw()
-   };
-   image.src='art/'+pattern+'.webp'
+    t.needsUpdate=true;
+    if(!refresh)refresh=requestAnimationFrame(()=>{refresh=0;redraw()})
+   })
   });
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
@@ -127,7 +138,15 @@ export function studio({compact=false,redraw,distant=false}={}){
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
  const snapshot=(p,target)=>mergeParts(p,false,target);
- function mergeParts(p,unlit,proxy){
+ // Pack a skinned mesh and rigid attachments in the same bind space.
+ // The original spine keeps its blended weights. Each attachment follows
+ // the corresponding bone, including when the rig is mirrored.
+ function bindParts(body,joints){
+  const bindings=new Map([[body,-1]]);
+  for(const [part,index] of joints)part.traverse(m=>{if(m.isMesh)bindings.set(m,index)});
+  body.geometry=mergeParts(body.parent,false,null,bindings)
+ }
+ function mergeParts(p,unlit,proxy,bindings){
   // A distant, rigid snapshot keeps the source rig intact for instant promotion.
   // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
@@ -139,18 +158,28 @@ export function studio({compact=false,redraw,distant=false}={}){
    if(!m.isMesh)return;
    const mat=m.material;
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
-   if(proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
+   if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
    all.push(m);vertices+=m.geometry.attributes.position.count;n+=(m.geometry.index||m.geometry.attributes.position).count
   }});
   if(!n)return;
   // Preserve shared vertices of indexed primitives when merging static geometry.
   const indices=vertices>65535?new Uint32Array(n):new Uint16Array(n);
+  const joints=bindings&&new Uint16Array(vertices*4),weights=bindings&&new Float32Array(vertices*4);
   const a=new Float32Array(vertices*stride),v=V(0,0,0);let offset=0,cursor=0;
   for(const m of all){
    const matrix=new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld);
    const normal=new T.Matrix3().getNormalMatrix(matrix),g=m.geometry,c=m.material.color;
    const total=(g.index||g.attributes.position).count;
    const base=offset/stride,mirrored=matrix.determinant()<0;
+   if(bindings){
+    const bone=bindings.get(m);
+    if(bone===-1){
+     joints.set(g.attributes.skinIndex.array,base*4);
+     weights.set(g.attributes.skinWeight.array,base*4)
+    }else for(let i=base*4,end=i+g.attributes.position.count*4;i<end;i+=4){
+     joints[i]=bone;weights[i]=1
+    }
+   }
    // A mirrored piece loses its negative scale after merging. Reverse winding
    // here so the renderer still culls the back of the left curl, thumb and wing.
    for(let i=0;i<total;i++){
@@ -162,15 +191,20 @@ export function studio({compact=false,redraw,distant=false}={}){
     v.fromBufferAttribute(g.attributes.normal,k).applyNormalMatrix(normal).toArray(a,offset+3);
     if(woven){
      a[offset+6]=g.attributes.uv.getX(k);a[offset+7]=g.attributes.uv.getY(k)
-    }else if(proxy&&g.attributes.color)v.fromBufferAttribute(g.attributes.color,k).toArray(a,offset+6);
+    }else if((proxy||bindings)&&g.attributes.color)v.fromBufferAttribute(g.attributes.color,k).toArray(a,offset+6);
     else c.toArray(a,offset+6);
     offset+=stride
    }
-   if(!proxy){m.removeFromParent();if(!g.shared)g.dispose()}
+   if(!proxy){if(!m.isSkinnedMesh)m.removeFromParent();if(!g.shared)g.dispose()}
   }
   const b=new T.BufferGeometry(),data=new T.InterleavedBuffer(a,stride);
   ['position','normal',woven?'uv':'color'].forEach((key,i)=>b.setAttribute(key,new T.InterleavedBufferAttribute(data,key==='uv'?2:3,i*3)));
   b.setIndex(new T.BufferAttribute(indices,1));
+  if(bindings){
+   b.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
+   b.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
+   return b
+  }
   if(woven)return mesh(p,b,woven,0,0,0);
   if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
   mesh(proxy||p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
@@ -178,7 +212,7 @@ export function studio({compact=false,redraw,distant=false}={}){
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
- function dispose(p){clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
+ function dispose(p){if(refresh)cancelAnimationFrame(refresh);fabrics.clear();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  function plant(p,x,y,z,s=1,c=ivory){
   const a=group(p,x,y,z);a.scale.setScalar(s);shade(a,0,.008,0,.72);
   cyl(a,0,.16,0,.21,.32,c,.155);cyl(a,0,.316,0,.22,.066,c);
@@ -851,5 +885,5 @@ export function studio({compact=false,redraw,distant=false}={}){
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,snapshot,clear,dispose,icon,petModel}
 }

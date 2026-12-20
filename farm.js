@@ -1,7 +1,7 @@
-import {recordStep,drawFor} from './activity.js?v=50e740bfe42e';
-import {traits,talent} from './pet-traits.js?v=50e740bfe42e';
+import {recordStep,drawFor} from './activity.js?v=8dd2139d2fd3';
+import {traits,talent} from './pet-traits.js?v=8dd2139d2fd3';
 
-import {aquarium} from './aquarium.js?v=50e740bfe42e';
+import {aquarium} from './aquarium.js?v=8dd2139d2fd3';
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 export const crops=[
  ['Cà rốt',15,1,0],['Dâu tây',60,3,0],['Bí vàng',180,7,0],['Bắp',90,5,6],
@@ -273,8 +273,9 @@ export function canBreed(f,egg){
  return !!egg&&!f.nest&&!f.hatched.includes(egg.pet)&&f.harvests>=egg.need&&f.stars>=egg.stars&&
   egg.parents.every(id=>f.hatched.includes(id)&&petLevel({farm:f},id)>=egg.level)
 }
-export function tend(user,id,action,index=0,crop=0,now=Date.now()){
- const farm=gardenState(user.farm),owns=k=>farm.hatched.includes(k);
+export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=false){
+ // During server replay each prior step has already normalized this private copy.
+ const farm=replaying?user.farm:gardenState(user.farm),owns=k=>farm.hatched.includes(k);
  if(!Number.isInteger(index)||index<0||!Number.isSafeInteger(now)||id!==0&&!owns(id))return false;
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
  const base=tiers(farm),weather=climate(now),random=drawFor(user);

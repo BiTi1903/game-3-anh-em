@@ -1,11 +1,12 @@
-import {nightScore} from './score.js?v=50e740bfe42e';
-import {gameSurface,followPose} from './render.js?v=50e740bfe42e';
-import * as T from './three.module.min.js?v=50e740bfe42e';
-import {garden,timeCode,vanishMs,variant} from './garden.js?v=50e740bfe42e';
-import {mazeActions} from './maze-actions.js?v=50e740bfe42e';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=50e740bfe42e';
-import {hands} from './hands.js?v=50e740bfe42e';
-import {ic} from './art.js?v=50e740bfe42e';
+import {nightScore} from './score.js?v=8dd2139d2fd3';
+import {frameBudget} from './frame-budget.js?v=8dd2139d2fd3';
+import {gameSurface,followPose,lowPower} from './render.js?v=8dd2139d2fd3';
+import * as T from './three.module.min.js?v=8dd2139d2fd3';
+import {garden,timeCode,vanishMs,variant} from './garden.js?v=8dd2139d2fd3';
+import {mazeActions} from './maze-actions.js?v=8dd2139d2fd3';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=8dd2139d2fd3';
+import {hands} from './hands.js?v=8dd2139d2fd3';
+import {ic} from './art.js?v=8dd2139d2fd3';
 const unit=2.43,lemon=0xffdc49;
 export const gardens=[
  ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
@@ -272,6 +273,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   b.innerHTML=ic(on?'sound':'mute')+' Nhạc';b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
+ const pacing=frameBudget({initial:60,max:lowPower()?30:90,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
@@ -398,6 +400,10 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   }else if(!crossed&&elapsed>4800)$('#mGuide').hidden=true;
   if(crossed)$('#mGuide').hidden=false;
   score.pulse(run&&user.sound&&user.mazeMusic!==false,Math.min(level,5),Math.hypot(p.x-world.gate.x,p.z-world.gate.z));
+  // Keep the race, collisions and timer running at the input cadence.
+  if(document.hidden||paused){pacing.reset();return}
+  const renderDt=pacing.due(t);
+  if(!renderDt)return;
   camera.position.set(p.x*unit,1.413+Math.sin(bob)*.037,p.z*unit);
   art.moon.position.copy(camera.position);
   art.fireflies.position.set(Math.cos(t*.001)*.17,Math.sin(t*.002)*.12,Math.sin(t*.001)*.17);
@@ -413,13 +419,13 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   art.animateGate(Math.hypot(p.x-world.gate.x,p.z-world.gate.z),t);
   for(const f of friends.values()){
    const a=f.model.a,g=f.goal;
-   followPose(a,g.x*unit,g.z*unit,f.yaw,dt);
+   followPose(a,g.x*unit,g.z*unit,f.yaw,renderDt);
    a.visible=!(f.vanish&&now<f.vanish+vanishMs)&&Math.hypot(a.position.x-camera.position.x,a.position.z-camera.position.z)>1.18;
-   f.model.ride(a.position.x,a.position.z,a.rotation.y,dt,a.position.distanceTo(camera.position));
+   f.model.ride(a.position.x,a.position.z,a.rotation.y,renderDt,a.position.distanceTo(camera.position));
    const punch=actions?.swing(f.jab);
    if(punch)f.model.limbs[1].rotation.set(-punch*1.55,0,0)
   }
-  size(root.clientWidth,root.clientHeight,dt);renderer.render(scene,camera)
+  size(root.clientWidth,root.clientHeight,renderDt*pacing.fps/60,pacing.scale);renderer.render(scene,camera)
  }
  listen(window,'resize',resize);
  listen(window,'keydown',e=>{

@@ -16,3 +16,26 @@ export function drawFor(user){
   return (state>>>0)/4294967296
  }
 }
+
+// Keep one immutable prefix in flight. Acknowledgements can resume the same
+// journal after a timeout, but only the final revision consumes the prefix.
+export const batchSize=24;
+export function progressSender(send){
+ let prefix;
+ return async function submit(data,rev,steps,progress){
+  const base=(data.worldSeq||0)-steps.length;
+  if(prefix&&(prefix.rev!==rev||prefix.base!==base||prefix.offset>=steps.length))prefix=null;
+  let offset=prefix?.offset||0;
+  while(steps.length-offset>batchSize){
+   const stop=offset+batchSize;
+   const {checkpoint}=await send({stage:true,rev,steps:steps.slice(offset,stop),checkpoint:prefix?.checkpoint});
+   if(checkpoint?.state?.worldSeq!==base+stop)throw Error('Chưa xác nhận được tiến độ.');
+   prefix={checkpoint,offset:stop,rev,base};
+   offset=stop;progress?.(stop,steps.length)
+  }
+  const result=await send({data,rev,steps:steps.slice(offset),checkpoint:prefix?.checkpoint});
+  if(result.rev!==rev+1)throw Error('Chưa xác nhận được phiên bản lưu.');
+  prefix=null;
+  return result
+ }
+}

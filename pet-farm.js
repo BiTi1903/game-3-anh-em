@@ -1,20 +1,20 @@
-import {shipments,canGild,gates} from './farm.js?v=50e740bfe42e';
-import {landmark} from './orchard.js?v=50e740bfe42e';
-import {visits} from './farm-visits.js?v=50e740bfe42e';
-import {potImage,sprout,produce} from './planters.js?v=50e740bfe42e';
-import {pressSeconds,pressCost,dragons,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding} from './farm.js?v=50e740bfe42e';
-import {siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,expansionCost,climate,visitor,furnitureCost} from './farm.js?v=50e740bfe42e';
-import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize} from './farm.js?v=50e740bfe42e';
-import {art,emblem,farmIcon,aura} from './farm-art.js?v=50e740bfe42e';
-import {options} from './closet.js?v=50e740bfe42e';
-import {evolution} from './player.js?v=50e740bfe42e';
-import {traits,talent,inherited} from './pet-traits.js?v=50e740bfe42e';
-import {habitatScene} from './pet-habitat.js?v=50e740bfe42e';
-import {mountMap,skyRoute} from './cloud-map.js?v=50e740bfe42e';
-import {lowPower} from './render.js?v=50e740bfe42e';
-import {gallery} from './pet-gallery.js?v=50e740bfe42e';
-import {petFrame,petLine} from './pets.js?v=50e740bfe42e';
-import {stage} from './doll.js?v=50e740bfe42e';
+import {shipments,canGild,gates} from './farm.js?v=8dd2139d2fd3';
+import {landmark} from './orchard.js?v=8dd2139d2fd3';
+import {visits} from './farm-visits.js?v=8dd2139d2fd3';
+import {potImage,sprout,produce} from './planters.js?v=8dd2139d2fd3';
+import {pressSeconds,pressCost,dragons,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding} from './farm.js?v=8dd2139d2fd3';
+import {siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,expansionCost,climate,visitor,furnitureCost} from './farm.js?v=8dd2139d2fd3';
+import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize} from './farm.js?v=8dd2139d2fd3';
+import {art,emblem,farmIcon,aura} from './farm-art.js?v=8dd2139d2fd3';
+import {options} from './closet.js?v=8dd2139d2fd3';
+import {evolution} from './player.js?v=8dd2139d2fd3';
+import {traits,talent,inherited} from './pet-traits.js?v=8dd2139d2fd3';
+import {habitatScene,prepareIsland} from './pet-habitat.js?v=8dd2139d2fd3';
+import {mountMap,skyRoute} from './cloud-map.js?v=8dd2139d2fd3';
+import {lowPower} from './render.js?v=8dd2139d2fd3';
+import {gallery} from './pet-gallery.js?v=8dd2139d2fd3';
+import {petFrame,petLine} from './pets.js?v=8dd2139d2fd3';
+import {stage} from './doll.js?v=8dd2139d2fd3';
 
 const names=options.find(o=>o.slot===32).list;
 const tabs=['Vườn','Xưởng','Giao hàng','Đảo Pet','Nhiệm vụ'];
@@ -72,7 +72,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function dispose(){
   if(closed)return;
-  closed=true;friends?.reset();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();pictures.dispose();pasture?.dispose();model?.dispose()
+  closed=true;if(warmup)cancelIdleCallback(warmup);friends?.reset();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();pictures.dispose();pasture?.dispose();model?.dispose()
  }
  function notice(message){
   const box=$('.farmNotice');clearTimeout(noticeTimer);
@@ -437,7 +437,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
    farmIcon(3),button('dismiss','Đóng')+(stars?button('pickup','Thu '+stars+' ★',zone,false,'gold'):'')+
    (cost?button('buildIsland','Nâng · '+cost+' ★',zone,!canUpgrade,'gold'):''))
  }
- let zoomed=false,selected=0,moving=false,caring=false,pasture;
+ let zoomed=false,selected=0,moving=false,caring=false,pasture,warmup;
  const position={x:.5,y:.5};
  let building=0,fromSlot=-1,plotPin=null;
  function siteMap(list,limit){
@@ -639,14 +639,37 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
     const next=draft.content.querySelector('.clearing'),old=page.querySelector('.clearing');
     // Keep the canvas and orbit gesture handlers alive during care and feeding.
     if(next&&next.dataset.land===old.dataset.land){
-     const canvas=old.querySelector('.livePets');
      old.dataset.rank=next.dataset.rank;
-     old.replaceChildren(...(canvas?[canvas]:[]),...next.childNodes);
+     // Keep GPU surfaces, touch targets and their captured pointers in place.
+     const previous=new Map([...old.querySelectorAll('.wanderer')].map(b=>[b.dataset.index,b]));
+     for(const child of [...old.children])if(!child.matches('canvas,.wanderer'))child.remove();
+     for(const child of [...next.children]){
+      const prior=child.matches('.wanderer')&&previous.get(child.dataset.index);
+      if(prior){
+       previous.delete(child.dataset.index);
+       for(const key of ['grade','mastery','kin','busy']){
+        if(key in child.dataset)prior.dataset[key]=child.dataset[key];else delete prior.dataset[key]
+       }
+       prior.className=child.className;
+       prior.replaceChildren(...child.childNodes);
+       old.append(prior)
+      }else old.append(child)
+     }
+     for(const node of previous.values())node.remove();
      page.querySelector('.zoneWork').replaceWith(draft.content.querySelector('.zoneWork'))
     }else page.replaceChildren(draft.content)
    }else page.innerHTML=content;
    if(field)mountGarden();
-   if($('.mapWindow'))mountMap($('.mapWindow'),position)
+   if($('.mapWindow')){
+    prepareIsland();mountMap($('.mapWindow'),position);
+    if(!pasture&&!warmup&&window.requestIdleCallback){
+     warmup=requestIdleCallback(()=>{
+      warmup=null;
+      if(closed||pasture||document.hidden||!$('.mapWindow'))return;
+      pasture=habitatScene();pasture.warm()
+     })
+    }
+   }
   }
   page.scrollTop=top;
   const clearing=page.querySelector('.clearing');

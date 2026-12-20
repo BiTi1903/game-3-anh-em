@@ -1,6 +1,6 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=50e740bfe42e';
-import {potImage,sprout,produce} from './planters.js?v=50e740bfe42e';
-import {habitatScene} from './pet-habitat.js?v=50e740bfe42e';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=8dd2139d2fd3';
+import {potImage,sprout,produce} from './planters.js?v=8dd2139d2fd3';
+import {habitatScene} from './pet-habitat.js?v=8dd2139d2fd3';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.

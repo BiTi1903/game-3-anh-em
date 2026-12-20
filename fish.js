@@ -1,9 +1,9 @@
-import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=50e740bfe42e';
-import {fishAction} from './world.js?v=50e740bfe42e';
-import {filtration,pollution,schoolMeal} from './aquarium.js?v=50e740bfe42e';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=50e740bfe42e';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=50e740bfe42e';
-import {reefScene} from './reef.js?v=50e740bfe42e';
+import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=8dd2139d2fd3';
+import {fishAction} from './world.js?v=8dd2139d2fd3';
+import {filtration,pollution,schoolMeal} from './aquarium.js?v=8dd2139d2fd3';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=8dd2139d2fd3';
+import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=8dd2139d2fd3';
+import {reefScene} from './reef.js?v=8dd2139d2fd3';
 
 const btn=(op,text,id=0,off=false)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+text+'</button>';
 const row=(title,sub,action,icon='')=>'<article>'+icon+'<b>'+title+'<small>'+sub+'</small></b>'+action+'</article>';
