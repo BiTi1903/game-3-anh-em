@@ -1,22 +1,27 @@
-import * as T from './three.module.min.js?v=8dd2139d2fd3';
-import {studio} from './models.js?v=8dd2139d2fd3';
-import {software} from './render.js?v=8dd2139d2fd3';
-import {swimmer} from './reef-models.js?v=8dd2139d2fd3';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=8dd2139d2fd3';
+import {previewQueue} from './preview-queue.js?v=ce22f25a8212';
+import * as T from './three.module.min.js?v=ce22f25a8212';
+import {studio} from './models.js?v=ce22f25a8212';
+import {software} from './render.js?v=ce22f25a8212';
+import {swimmer} from './reef-models.js?v=ce22f25a8212';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=ce22f25a8212';
 
-export const portrait=(id,form=0,rare=false,mark=0)=>'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
-// Use the same skeleton, markings and attachments in the guide, at the shop
-// and underwater. Only draw visible specimens, one per frame, on a single CPU surface.
+export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
+ '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*50+'%"></span>':
+ '<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
+// Standard fish come from scripts/fish-atlas.mjs. Render individual forms on demand.
 export function illustrations(book){
- const cache=new Map(),queue=new Set();
+ let studio;
+ const queue=previewQueue(book,'data-specimen',36,key=>(studio??=specimenStudio()).picture(key));
+ book.addEventListener('close',queue.reset);
+ return {draw:queue.update,dispose(){book.removeEventListener('close',queue.reset);queue.dispose();studio?.dispose()}}
+}
+export function specimenStudio(){
  const scratch=document.createElement('canvas'),renderer=software(scratch,true);
  const scene=new T.Scene(),kit=studio({compact:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,12);
  camera.position.z=5;
  renderer.setSize(280,176);
- let raf=0;
  function picture(key){
-  if(cache.has(key))return cache.get(key);
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
   model.root.rotation.set(id===9?1.1:.08,-.28,.09);
@@ -37,29 +42,9 @@ export function illustrations(book){
   const tile=document.createElement('canvas');
   tile.width=280;tile.height=176;tile.getContext('2d').drawImage(scratch,0,0,tile.width,tile.height);
   model.dispose();
-  if(cache.size>=36)cache.delete(cache.keys().next().value);
-  cache.set(key,tile);return tile
+  return tile
  }
- function next(){
-  raf=0;
-  if(!book.open||!queue.size)return;
-  const key=queue.values().next().value.dataset.specimen;
-  for(const node of queue)if(node.dataset.specimen===key){
-   node.getContext('2d').drawImage(picture(key),0,0);
-   queue.delete(node);observer.unobserve(node)
-  }
-  if(queue.size)raf=requestAnimationFrame(next)
- }
- const observer=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-   if(isIntersecting&&target.isConnected)queue.add(target);else queue.delete(target)
-  }
-  if(!raf&&queue.size)raf=requestAnimationFrame(next)
- },{root:book,rootMargin:'80px'});
- function clear(){observer.disconnect();queue.clear();cancelAnimationFrame(raf);raf=0}
- book.addEventListener('close',clear);
- return {draw(){clear();for(const node of book.querySelectorAll('[data-specimen]'))observer.observe(node)},
-  dispose(){clear();kit.dispose(scene);renderer.dispose();cache.clear()}}
+ return {picture,dispose(){kit.dispose(scene);renderer.dispose()}}
 }
 export function indexPage(tank,btn,filter){
  const seen=id=>tank.seen.includes(id);
@@ -87,7 +72,7 @@ export function progression(tank,f,btn,preview,free){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare,f.mark)+
-  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>+'+fishBonus({form:shown})+' ngọc mỗi bữa · Lặn nhanh hơn '+shown*10+'%</p>'+
+  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%</p>'+
   (plan?btn('preview',preview?'Xem hiện tại':'Xem bậc sau'):'<b>Đã đạt bậc cao nhất</b>')+'</div></div>'+
   (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+level(f)+'/'+plan.need+' · Thân '+f.bond+'/'+plan.bond+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
    btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</article>':'')

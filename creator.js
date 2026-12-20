@@ -1,9 +1,9 @@
-import {choose,items} from './wardrobe.js?v=8dd2139d2fd3';
-import {symbol} from './symbols.js?v=8dd2139d2fd3';
-import {genders,choices,initialLook,player} from './player.js?v=8dd2139d2fd3';
-import {options,starterChoices} from './closet.js?v=8dd2139d2fd3';
-import {preset} from './preferences.js?v=8dd2139d2fd3';
-import {stage} from './doll.js?v=8dd2139d2fd3';
+import {choose,items} from './wardrobe.js?v=ce22f25a8212';
+import {symbol} from './symbols.js?v=ce22f25a8212';
+import {genders,choices,initialLook,player} from './player.js?v=ce22f25a8212';
+import {options,starterChoices} from './closet.js?v=ce22f25a8212';
+import {preset} from './preferences.js?v=ce22f25a8212';
+import {stage} from './doll.js?v=ce22f25a8212';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
@@ -38,11 +38,20 @@ export function createPlayer(root,draft,back,next){
  root.className='editing';
  const $=s=>root.querySelector(s),canvas=$('.fitView canvas'),v=stage(canvas),name=$('#firstName');
  name.value=u.name;let tab=0,x,yaw=0,tilt=0,zoom=false,dir='front',stopped=false;
- const repaint=()=>v.dress(u.hero,u.look,zoom);
- const resize=new ResizeObserver(()=>v.resize());resize.observe(canvas);
+ let redraw=0,dress=false;
+ // Camera, selection, drag and resize can all change in one display frame.
+ function repaint(updateLook=false){
+  dress||=updateLook;
+  if(!redraw)redraw=requestAnimationFrame(()=>{
+   redraw=0;
+   v.view(yaw,tilt,zoom,dress);
+   if(dress){dress=false;v.dress(u.hero,u.look,zoom)}
+  })
+ }
+ const resize=new ResizeObserver(()=>repaint());resize.observe(canvas);
  const mini=document.createElement('canvas'),thumb=stage(mini,true,true),cache=new Map();
  let job=0;
- function done(){stopped=true;cancelAnimationFrame(job);resize.disconnect();thumb.dispose();v.dispose()}
+ function done(){stopped=true;cancelAnimationFrame(redraw);cancelAnimationFrame(job);resize.disconnect();thumb.dispose();v.dispose()}
  function point(k){
   const zoomButton=$('[data-camera=zoom]');
   if(k==='zoom')zoom=!zoom;
@@ -55,13 +64,13 @@ export function createPlayer(root,draft,back,next){
   zoomButton.title=zoom?'Toàn thân':'Cận mặt';zoomButton.setAttribute('aria-label',zoomButton.title);
   for(const b of root.querySelectorAll('[data-camera]'))b.setAttribute('aria-pressed',String(b.dataset.camera==='zoom'?zoom:b.dataset.camera===dir));
   $('#angleText').textContent=k==='zoom'?(zoom?'Cận mặt':'Toàn thân'):views.find(([id])=>id===k)[1];
-  v.view(yaw,tilt,zoom)
+  repaint()
  }
  $('.fitView').onclick=e=>{const b=e.target.closest('[data-camera]');if(b)point(b.dataset.camera)};
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX};
  canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId))return;
-  const dx=(e.clientX-x)*.018;x=e.clientX;yaw+=dx;v.turn(dx);
+  const dx=(e.clientX-x)*.018;x=e.clientX;yaw+=dx;repaint();
   if(dir){$('[data-camera='+dir+']').setAttribute('aria-pressed','false');dir='';$('#angleText').textContent='Xoay tự do'}
  };
  function previews(){
@@ -111,7 +120,7 @@ export function createPlayer(root,draft,back,next){
    }).join('')+'</div></div>'
   }).join('');
   if(tab===3||tab===6)list.insertAdjacentHTML('beforeend','<div class="growthHint">'+symbol('lock')+' Làm nhiệm vụ để mở thêm đồ.</div>');
-  repaint();previews()
+  repaint(true);previews()
  }
  $('.sheet').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -143,5 +152,5 @@ export function createPlayer(root,draft,back,next){
  };
  name.oninput=()=>$('.warn').textContent='';
  name.onkeydown=e=>{if(e.key==='Enter')name.blur()};
- show();v.view(0,0,false)
+ show()
 }

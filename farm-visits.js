@@ -1,6 +1,6 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=8dd2139d2fd3';
-import {potImage,sprout,produce} from './planters.js?v=8dd2139d2fd3';
-import {habitatScene} from './pet-habitat.js?v=8dd2139d2fd3';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=ce22f25a8212';
+import {potStyle,sprout,produce} from './planters.js?v=ce22f25a8212';
+import {habitatScene} from './pet-habitat.js?v=ce22f25a8212';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -14,7 +14,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const rows=terraces.slice(0,tiers(guest)).map(([name],n)=>{
    const pots=guest.plots.map((p,i)=>{
     if(tierOf(guest,i)!==n)return '';
-    return '<i style="background-image:url('+potImage(n,guest.pots[potKey(guest,i)])+')">'+
+    return '<i style="'+potStyle(n,guest.pots[potKey(guest,i)])+'">'+
      (p?p.ready<=Date.now()? '<img alt="Chín" src="'+produce(p.crop)+'">' :'<img alt="Đang lớn" src="'+sprout(p.crop,'leaves')+'">':'')+'</i>'
    });
    return '<div class="visitRow"><b>'+name+'</b>'+pots.join('')+'</div>'

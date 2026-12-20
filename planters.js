@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=8dd2139d2fd3';
-import {studio,group} from './models.js?v=8dd2139d2fd3';
-import {software} from './render.js?v=8dd2139d2fd3';
+import * as T from './three.module.min.js?v=ce22f25a8212';
+import {studio} from './models.js?v=ce22f25a8212';
+import {software} from './render.js?v=ce22f25a8212';
 
 // Bake small, orthographic 3D stills on demand. A full five-tier garden
-// reuses the same still for every identical pot or seedling, even on CPU.
+// reuses the same still for every identical seedling, even on CPU.
 const cache=new Map();
 function still(key,make){
  if(cache.has(key))return cache.get(key);
@@ -17,29 +17,9 @@ function still(key,make){
  if(cache.size>=72)cache.delete(cache.keys().next().value);
  cache.set(key,url);return url
 }
-export function potImage(t,{style=0,rank=0}={}){
- if(!style&&!rank)return 'art/ceramic-'+t+'.webp';
- return still('pot'+t+style+rank,(scene,{cyl,ring,ball,carve})=>{
-  const body=[0xcd6745,0xde698e,0xd7933d,0x419fbe,0x9357ad][t];
-  const trim=[0xffdd9e,0x99e3bb,0xebb5ff,0xffe396][style];
-  const pot=group(scene,0,-.09,0);
-  carve(pot,'vessel',body);
-  cyl(pot,0,.495,0,.70,.02,0x573322,.7,24);
-  ring(pot,0,.49,0,.745,.048,trim,true,24);
-  ring(pot,0,-.37,0,.60,.045,trim,true,24);
-  for(let j=0;j<rank;j++)ring(pot,0,.29-j*.066,0,.709-j*.007,.024,0xffd455,true,22);
-  for(let j=-2;j<=2;j++){
-   const g=group(pot);g.rotation.y=j*.62;
-   if(style===1){
-    for(let i=0;i<2;i++)ball(g,(i-.5)*.11,-.041,.742,.059,.127,.027,trim,8).rotation.z=(i-.5)*1.21
-   }else if(style===2){
-    for(let i=0;i<5;i++)ball(g,.086*Math.cos(i*1.26),-.049+.09*Math.sin(i*1.26),.741,.065,.067,.032,trim,8);
-    ball(g,0,-.046,.773,.058,.054,.03,0xffce66)
-   }else if(style===3){
-    for(let i=0;i<4;i++)ball(g,0,-.061,.753,.039,.165,.039,trim,7).rotation.z=i*.785
-   }else if(j===0)for(let i=-1;i<=1;i++)ball(g,i*.078,-.042,.741,.032,.105,.028,trim,7).rotation.z=-i*.45
-  }
- })
+// One Blender sheet per terrace. Share it across plots, visits and upgrades.
+export function potStyle(t,{style=0,rank=0}={}){
+ return 'background:url(art/planters-'+t+'.webp) '+style*100/3+'% '+rank*100/3+'% / 400% 400% no-repeat'
 }
 export function sprout(crop,phase){
  return still('seed'+crop%4+phase,(scene,{bar,ball,carve})=>{

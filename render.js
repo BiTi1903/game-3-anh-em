@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=8dd2139d2fd3';
+import * as T from './three.module.min.js?v=ce22f25a8212';
 
-import {preset} from './preferences.js?v=8dd2139d2fd3';
+import {preset} from './preferences.js?v=ce22f25a8212';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -52,7 +52,9 @@ export function followPose(body,x,z,yaw,dt){
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
- const opts={alpha,antialias,powerPreference:'high-performance'};
+ // In the speed preset, let browsers with only software WebGL fall back
+ // to the bounded CPU rasterizer instead of compiling a full GPU pipeline.
+ const opts={alpha,antialias,powerPreference:'high-performance',failIfMajorPerformanceCaveat:lowPower()};
  const context=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts);
  if(context){
   const r=new T.WebGLRenderer({...opts,canvas,context});

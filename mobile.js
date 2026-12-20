@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=8dd2139d2fd3';
+import {symbol} from './symbols.js?v=ce22f25a8212';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -52,7 +52,9 @@ export function bindInstall(root){
  }
 }
 function autoPromptMobile(){
- if(isMobile && !homeScreen && !hasSeenInstall() && new URLSearchParams(location.search).get('cai')!=='1'){
+ const query=new URLSearchParams(location.search);
+ if(['pool','tienlen','phong','bep','dau'].some(key=>query.has(key)))return;
+ if(isMobile && !homeScreen && !hasSeenInstall() && query.get('cai')!=='1'){
   showInstall();
  }
 }
@@ -78,7 +80,7 @@ window.anh3Back=()=>{
  return false
 };
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
- const register=()=>navigator.serviceWorker.register('./sw.js?v=8dd2139d2fd3',{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register('./sw.js?v=ce22f25a8212',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }

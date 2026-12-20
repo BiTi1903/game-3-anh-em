@@ -1,11 +1,13 @@
-import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=8dd2139d2fd3';
-import {fishAction} from './world.js?v=8dd2139d2fd3';
-import {filtration,pollution,schoolMeal} from './aquarium.js?v=8dd2139d2fd3';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=8dd2139d2fd3';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=8dd2139d2fd3';
-import {reefScene} from './reef.js?v=8dd2139d2fd3';
+import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=ce22f25a8212';
+import {fishAction} from './world.js?v=ce22f25a8212';
+import {filtration,pollution,schoolMeal} from './aquarium.js?v=ce22f25a8212';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=ce22f25a8212';
+import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=ce22f25a8212';
+import {hintLandscape,glyph} from './scene-ui.js?v=ce22f25a8212';
+import {reefScene} from './reef.js?v=ce22f25a8212';
 
 const btn=(op,text,id=0,off=false)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+text+'</button>';
+const tool=(op,label)=>btn(op,glyph(op)+'<span>'+label+'</span>');
 const row=(title,sub,action,icon='')=>'<article>'+icon+'<b>'+title+'<small>'+sub+'</small></b>'+action+'</article>';
 const names=['Đàn cá','Chợ cá','Lai tạo','Lặn biển','Trang trí','Thư viện'];
 const left=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
@@ -13,9 +15,10 @@ const fishName=f=>(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1);
 export function openTable({root,user,save,tone,onBack}){
  const tank=user.aquarium=aquarium(user.aquarium);
  root.innerHTML='<section class="lagoon"><canvas aria-label="Chạm nước thả thức ăn, chạm cá để chọn, chụm hai ngón để thu nhỏ"></canvas>'+
-  '<header>'+btn('exit','‹ Sảnh')+'<strong>Rạn San Hô</strong><b></b></header><span class="water"></span>'+
-  '<div class="reefView">'+btn('zoom','＋',1)+btn('zoom','−',-1)+btn('zoom','1×')+'<button data-reef="help" aria-label="Cách nuôi cá">?</button></div>'+btn('library','Thư viện')+btn('school','Cho cả đàn ăn')+
-  '<footer><div class="reefDepth" hidden>'+['Hàng sau','Ở giữa','Phía trước'].map((name,i)=>btn('depth',name,i-1)).join('')+'</div><output aria-live="polite"></output><div class="bar">'+btn('feed','Cho ăn')+btn('clean','Dọn bể')+btn('book','Đàn cá')+btn('shop','Cửa hàng')+btn('decor','Trang trí')+'</div></footer><dialog aria-label="Sổ cá"></dialog></section>';
+  '<header>'+btn('exit','‹ Sảnh')+'<div class="reefTitle"><strong>Rạn San Hô</strong><span class="water"></span></div><b></b><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
+  '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button>'+btn('zoom','1×')+'<button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button></div>'+
+  '<div class="reefShortcuts">'+tool('library','Thư viện')+btn('school','<span>Cho cả đàn ăn</span><small></small>')+'</div>'+
+  '<footer><div class="reefDepth" hidden>'+['Hàng sau','Ở giữa','Phía trước'].map((name,i)=>btn('depth',name,i-1)).join('')+'</div><output aria-live="polite"></output><div class="bar">'+tool('feed','Cho ăn')+tool('clean','Dọn bể')+tool('book','Đàn cá')+tool('shop','Chợ cá')+tool('decor','Trang trí')+'</div></footer><dialog aria-label="Sổ cá"></dialog></section>';
  const $=q=>root.querySelector(q),book=$('dialog'),canvas=$('canvas'),feed=$('[data-reef=feed]');
  let active=tank.fish.find(f=>f.key!==tank.dive?.key)||tank.fish[0],notice='',until=0,feeding=false,placing=null,tab=0,rich=false,syrup=true,closed=false;
  const images=illustrations(book);
@@ -39,18 +42,19 @@ export function openTable({root,user,save,tone,onBack}){
    write('.careTip',busy(active)?'Đang lặn · Đợi cá về để cho ăn.':tank.dirt>=filtration(tank)?'Dọn bể để cho ăn tiếp.':
     t?'Bữa kế tiếp sau '+t+' giây':bonus?'Đang đúng bữa · +'+bonus+' ngọc nếu cho ăn ngay':c.joy<50&&tank.dirt===0?'Cá đã đói · Cho ăn để vui hơn.':c.health<70||c.joy<50?'Dọn bể để cá khỏe và vui hơn.':'Có thể cho ăn · Đói từ 45% có thưởng.')
   }
-  write('header b','✦ '+tank.pearls+' ngọc');
-  write('.water','Nước sạch '+(Math.round(100-pollution(tank)*20))+'% · Bể '+(tank.rank+1));
+  write('header b','✦ '+tank.pearls);
+  write('.water','Sạch '+(Math.round(100-pollution(tank)*20))+'% · Bể '+(tank.rank+1));
   $('.reefDepth').hidden=!placing;
   if(placing)for(const button of root.querySelectorAll('[data-reef=depth]'))button.setAttribute('aria-pressed',+button.dataset.id===placing.z);
-  const count=schoolMeal(tank,Date.now(),rich?user.farm?.food:Infinity).length;
+  const count=tank.fish.length>1&&!feeding&&!placing?schoolMeal(tank,Date.now(),rich?user.farm?.food:Infinity).length:0;
   const batch=$('[data-reef=school]');
   batch.hidden=placing||tank.fish.length<2||feeding||!count;
-  write('[data-reef=school]','Cho '+count+' cá ăn'+(rich?' · '+count+' phần'+(syrup&&user.farm?.nectar?' + '+Math.min(count,user.farm.nectar)+' mật':''):''));
-  batch.dataset.id=count;
+  write('[data-reef=school] span','Cho '+count+' cá ăn');
+  write('[data-reef=school] small',rich?count+' phần'+(syrup&&user.farm?.nectar?' + '+Math.min(count,user.farm.nectar)+' mật':''):'');
+  if(+batch.dataset.id!==count)batch.dataset.id=count;
   feed.disabled=!placing&&(feeding||busy(active)||t>0||tank.dirt>=filtration(tank));
-  feed.textContent=placing?'Hủy đặt':feeding?'Đang ăn…':busy(active)?'Đi lặn':t?'No · '+t+'s':rich?'Ăn ngon':'Cho ăn';
-  write('output',placing?'Chọn hàng rồi chạm vào bể để đặt '+furniture[placing.type][0]:Date.now()<until?notice:
+  write('[data-reef=feed] span',placing?'Hủy đặt':feeding?'Đang ăn':busy(active)?'Đi lặn':t?'No '+t+'s':rich?'Ăn ngon':'Cho ăn');
+  write('output',placing?'Chạm để đặt '+furniture[placing.type][0]:Date.now()<until?notice:
    tank.dirt>=filtration(tank)?'Dọn bể để cho ăn tiếp':tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
    tank.dive&&left(tank.dive.ready)===0?'Đã về bến · Đàn cá → Lặn biển':fishName(active)+' · Cấp '+level(active)+' · '+forms[active.form]);
   for(const b of book.querySelectorAll('[data-ready]')){
@@ -59,9 +63,9 @@ export function openTable({root,user,save,tone,onBack}){
   }
  }
  const reef=reefScene(canvas,tank,{
-  hud,paused:()=>book.open,placing:()=>placing,
-  select(f){active=f;tone('water');say(fishName(f)+' · Đói '+condition(tank,f).hunger+'% · Chạm nước để cho ăn')},
-  dropped(f){feeding=true;active=f;tone('sow');say('Đang bơi tới thức ăn…')},
+  selected:()=>active.key,hud,paused:()=>book.open,placing:()=>placing,
+  select(f){active=f;tone('water');say(fishName(f)+' · Đói '+condition(tank,f).hunger+'%')},
+  dropped(f){feeding=true;active=f;reef.select(f.key);tone('sow');say('Đang cho ăn')},
   blocked(){say(tank.dirt>=filtration(tank)?'Dọn bể trước khi cho ăn nhé.':'Đàn cá đã no hoặc đang lặn.')},
   eaten(f){
    feeding=false;
@@ -79,7 +83,7 @@ export function openTable({root,user,save,tone,onBack}){
  function expedition(f){
   const mission=tank.dive;
   const intro=mission?row(dives[mission.area][0],fishName(tank.fish.find(busy)),timer('return',mission.ready,'Nhận quà')):
-   '<p>'+fishName(f)+' · Cấp '+level(f)+(tank.fish.length===1?' · Đón thêm một cá để trông bể.':' · Lặn lần đầu sẽ mở cảnh biển mới.')+'</p>';
+   '<p>'+fishName(f)+' · Cấp '+level(f)+(tank.fish.length===1?' · Cần 1 cá ở lại bể.':' · Lặn mở vùng mới.')+'</p>';
   return intro+dives.map(([name,l],j)=>{
    const {goal,pearls,drops,seeds}=surveys[j],visits=tank.visits[j],done=tank.mapped[j];
    const send=mission?'':btn('dive',level(f)<l?'Cấp '+l:diveDuration(f,j)+' giây',j,!free(f)||level(f)<l||tank.fish.length===1);
@@ -87,7 +91,7 @@ export function openTable({root,user,save,tone,onBack}){
    return '<section class="seabed" data-zone="'+j+'">'+
     row(name+' · Cấp '+l,diveReward(f,j)+' ngọc · '+(j+1)+' vỏ ốc',send)+
     row('Khảo sát '+Math.min(visits,goal)+'/'+goal,prize,!done&&visits>=goal?btn('survey','Nhận quà',j):visits?btn('region',tank.region===j+1?'Đang ở':'Đến vùng',j+1,tank.region===j+1):'')+'</section>'
-  }).join('')+'<p>Lượt tưới tự dùng khi gieo hạt, giúp cây lớn nhanh hơn 25%.</p>'
+  }).join('')+'<p>Tưới tự động khi gieo · Nhanh hơn 25%.</p>'
  }
  function breeding(f,room){
   const egg=tank.egg;
@@ -95,19 +99,19 @@ export function openTable({root,user,save,tone,onBack}){
   const match=pairing(tank,target);
   if(match&&!match.every(Boolean)){
    const recipe=hybrids.find(r=>r[2]===target);
-   return '<h3>'+species[target][0]+'</h3><p>Cần hai cá từ cấp 2 đang ở trong bể.</p>'+match.map((fish,j)=>
+   return '<h3>'+species[target][0]+'</h3><p>Cần 2 cá cấp 2 trong bể.</p>'+match.map((fish,j)=>
     row(species[recipe[j]][0],fish?'Sẵn sàng · #'+(fish.key+1):'Thiếu cá đủ điều kiện',fish?'':btn('species','Tra loài',recipe[j]))).join('')+btn('tab','Chọn cá khác',0)
   }
   const intro=match?'<h3>'+species[target][0]+'</h3><p>'+fishName(f)+' × '+fishName(match[1])+'</p>':
-   '<p>Chọn bạn ghép cho '+fishName(f)+'. Cả hai cần cấp 2 và ở trong bể.</p>';
+   '<p>Ghép với '+fishName(f)+' · Cả hai từ cấp 2</p>';
   const mates=match?[match[1]]:tank.fish.filter(a=>a!==f);
-  return intro+(!room?'<p>Bể đầy · Cần 1 chỗ cho trứng</p>'+btn('tab','Chuyển cá sang bể phụ',0)+(tank.rank<3?btn('tab','Nâng bể',1):''):'')+
+  return intro+(!room?'<p>Bể đầy · Cần 1 chỗ cho trứng</p>'+btn('tab','Sang bể phụ',0)+(tank.rank<3?btn('tab','Nâng bể',1):''):'')+
    mates.map(a=>{
     const plan=breedPlan(f,a);
-    return row(fishName(a),plan?species[plan.id][0]+' · Bể '+(neededRank(plan.id)+1)+' · '+plan.seconds+'s · '+plan.chance+'% ánh kim':'Chưa đủ cấp',
+    return row(fishName(a),plan?species[plan.id][0]+' · Bể '+(neededRank(plan.id)+1)+'<br>'+plan.seconds+'s · '+plan.chance+'% ánh kim':'Chưa đủ cấp',
      btn('breed',plan?'Ấp · '+plan.cost:'Cấp 2',a.key,!plan||!room||!free(f)||!free(a)||tank.rank<neededRank(plan.id)||tank.pearls<plan.cost),portrait(a.id,a.form,a.rare,a.mark))
    }).join('')+(tank.fish.length===1?btn('tab','Đón thêm cá',1):'')+
-   '<p>Cá con thừa hưởng hoa văn của bố hoặc mẹ, với 25% cơ hội tạo hoa văn ngẫu nhiên. Cá bố mẹ ánh kim và thân thiết cao tăng tỉ lệ con ánh kim.</p>'
+   '<p>Hoa văn ngẫu nhiên 25%. Bố mẹ ánh kim hoặc thân thiết tăng tỉ lệ ánh kim.</p>'
  }
  function panel(i=tab){
   if(i!==0)preview=false;
@@ -120,22 +124,22 @@ export function openTable({root,user,save,tone,onBack}){
    row(fishName(f),'Tạm nghỉ · Giữ cấp và hoa văn',btn('shelter','Chuyển vào',f.key,!free(f)||tank.reserve.length>=20||tank.fish.length<=(tank.dive?2:1)))+
    tank.reserve.map(a=>row(fishName(a),'Cấp '+level(a),btn('release','Đưa về',a.key,tank.fish.length+Number(!!tank.egg)>=fishLimit(tank)),portrait(a.id,a.form,a.rare,a.mark))).join('')+'</details><div class="indexHeading"><h3>'+fishName(f)+'</h3>'+btn('species','Tra loài',f.id)+'</div>'+progression(tank,f,btn,preview,free(f))+'<div class="traits">'+temperaments[nature(f)]+' · '+markings[f.mark]+
    (nature(f)===2?' · Thích bơi cùng loài':nature(f)===1?' · Thích vùng nước sâu':' · Bơi nhanh')+'</div>'+
-   '<small>Vùng ưa thích · '+biomes[neededRank(f.id)+1]+' · '+(tank.region===neededRank(f.id)+1?'Đang hưởng +1 thân thiết mỗi bữa':'Đến vùng này để thêm 1 thân thiết mỗi bữa')+'</small>'+
+   '<small>Thích '+biomes[neededRank(f.id)+1]+' · '+(tank.region===neededRank(f.id)+1?'+1 thân thiết/bữa':'Đến để nhận +1 thân thiết/bữa')+'</small>'+
    '<div class="vitals">'+['Đói','Vui','Sức khỏe','Thân thiết'].map((s,j)=>'<span>'+s+' <b data-vital="'+j+'"></b></span>').join('')+'</div><p class="careTip"></p>'+
    '<details><summary>Thưởng bữa ăn</summary><p>Đói từ 45%, sức khỏe từ 70% và vui từ 50% được thêm 2 ngọc. Cá hòa đồng có bạn cùng loài ở nhà được thêm 1 ngọc nữa. Thức ăn vườn cho 2 bữa và thêm 2 ngọc.</p></details>'+
    row('Thức ăn từ vườn',(user.farm?.food||0)+' phần · '+(user.farm?.nectar||0)+' mật (+3 ngọc)',btn('rich',rich?'Đang dùng':'Dùng',0,!user.farm?.food))+
-   row('Dùng mật khi ăn ngon','1 mật mỗi cá',btn('syrup',syrup?'Đang bật':'Đã tắt'))+
+   row('Thêm mật','1 mật mỗi cá',btn('syrup',syrup?'Đang bật':'Đã tắt'))+
    row('Đã gặp '+tank.seen.length+'/'+species.length+' loài','Đang nuôi '+tank.fish.length+'/'+fishLimit(tank),btn('sell','Bán · '+sellPrice(f),f.key,!free(f)||tank.fish.length<(tank.dive?3:2)))+fish();
   if(i===5)body=entry===-1?indexPage(tank,btn,filter):speciesPage(tank,entry,btn);
-  if(i===1)body=(tank.egg?'<p>Đã dành 1 chỗ cho trứng đang ấp.</p>':'')+row('Bể cấp '+(tank.rank+1),tank.fish.length+'/'+fishLimit(tank)+' chỗ · Mỗi cấp thêm 4 chỗ',btn('upgrade',tank.rank===3?'Tối đa':'Nâng · '+nextTank(tank),0,!(tank.pearls>=nextTank(tank))))+
+  if(i===1)body=(tank.egg?'<p>Trứng đang ấp · 1 chỗ</p>':'')+row('Bể cấp '+(tank.rank+1),tank.fish.length+'/'+fishLimit(tank)+' chỗ'+(tank.rank<3?' · +4 mỗi cấp':''),btn('upgrade',tank.rank===3?'Tối đa':'Nâng · '+nextTank(tank),0,!(tank.pearls>=nextTank(tank))))+
    species.map(([name,cost],id)=>{
     const rank=neededRank(id),shells=needShells(id);
-    return row(name,(tank.seen.includes(id)?'✓ Đã gặp':'Mới')+' · Bể '+(rank+1)+(shells?' · '+shells+' vỏ ốc':''),btn('buy',(cost||5)+' ngọc',id,tank.fish.length+Number(!!tank.egg)>=fishLimit(tank)||tank.rank<rank||tank.shells<shells||tank.pearls<(cost||5)),portrait(id))
+    return row(name,(tank.seen.includes(id)?'✓':'Mới')+' · Bể '+(rank+1)+(shells?' · '+shells+' vỏ ốc':''),btn('buy',(cost||5)+' ngọc',id,tank.fish.length+Number(!!tank.egg)>=fishLimit(tank)||tank.rank<rank||tank.shells<shells||tank.pearls<(cost||5)),portrait(id))
    }).join('');
   if(i===2)body=breeding(f,room);
   if(i===3)body=expedition(f);
   if(i===4)body='<h3>Vùng biển</h3><div class="indexFilter">'+biomes.map((name,j)=>btn('region',name+(j&&!tank.visits[j-1]?' · Khóa':''),j,tank.region===j||j&&!tank.visits[j-1])).join('')+
-   '</div><p>Lặn để mở vùng mới. Cá ăn ở vùng ưa thích tăng thêm 1 thân thiết.</p>'+row('Ánh sáng',['Bình minh','Chiều hồng','Trăng ngọc'][tank.theme],btn('scene','Đổi'))+'<p>Chọn vật và hàng, rồi chạm vào bể để đặt. Thu hồi hoàn lại nửa giá.</p>'+
+   '</div><p>Lặn mở vùng mới · +1 thân thiết ở vùng ưa thích.</p>'+row('Ánh sáng',['Bình minh','Chiều hồng','Trăng ngọc'][tank.theme],btn('scene','Đổi'))+'<p>Thu hồi được hoàn nửa giá.</p>'+
    furniture.map(([n,cost],j)=>row(n,'',btn('place',cost+' ngọc',j,tank.pearls<cost||tank.decor.length>=12))).join('')+
    tank.decor.map((d,j)=>row(furniture[d.type][0]+' #'+(j+1),'Cấp '+d.rank+(d.rank===3?' · Tối đa':d.rank===1?' · Thêm lá':' · Thêm pha lê'),
     '<div class="ornamentTools">'+(d.rank<3?btn('polish','Nâng · '+decorCost(d),j,tank.pearls<decorCost(d)):'')+btn('move','Dời',j)+btn('remove','Thu +'+decorRefund(d),j)+'</div>')).join('');
@@ -183,16 +187,16 @@ export function openTable({root,user,save,tone,onBack}){
   if(op==='evolve'){preview=false;commit(op,active.key,{form:id});return}
   if(op==='help'){
    tone('guide');
-   book.innerHTML='<div class="reefHead"><h3>Cách nuôi cá</h3>'+btn('close','Về bể')+'</div>'+
-    '<p><b>1 · Bữa đầu tiên</b><br>Chạm nước để thả mồi. Cá đói gần nhất sẽ bơi đến ăn. Muốn cho một con cụ thể ăn, chạm cá rồi chọn Cho ăn. Cá có thể ăn sau 36 giây. Đợi đói 45% và giữ nước sạch để nhận thêm ngọc. Bộ lọc tăng thêm 5 bữa mỗi cấp bể.</p>'+
-    '<p><b>2 · Khám phá bể</b><br>Chụm hoặc mở hai ngón tay để thu phóng. Nhấn 1× để về kích thước ban đầu. Xoay ngang điện thoại để ngắm cả đàn.</p>'+
-    '<p><b>3 · Mở rộng đàn</b><br>Vào Cửa hàng để mua cá và nâng bể. Trong Đàn cá, cho một con đi lặn tìm vỏ ốc và mở vùng biển mới. Nhận quà khảo sát trong Lặn biển. Ghép hai con cấp 2 để ấp trứng. Nhớ chừa chỗ cho cá con.</p>'+
-    '<p><b>4 · Từ vườn ra biển</b><br>Bật thức ăn từ vườn trong Đàn cá để tăng thân thiết nhanh hơn. Dùng ngọc trang trí bể hoặc xây nhà trên Đảo Pet.</p>'+'<p><b>5 · Nâng bậc</b><br>Trong Đàn cá, chọn đúng số cá rồi xem trước bậc sau. Thư viện có hình, độ hiếm và cách lai từng loài.</p>'+btn('library','Thư viện');
+   book.innerHTML='<div class="reefHead"><h3>Nuôi cá</h3>'+btn('close','Về bể')+'</div>'+
+    '<p><b>Cho ăn</b> · Chạm cá để chọn hoặc chạm nước để thả mồi. Dọn bể khi bộ lọc đầy.</p>'+
+    '<p><b>Ngắm cá</b> · Chụm hai ngón để thu nhỏ. Bấm 1× để trở về.</p>'+
+    '<p><b>Đàn cá</b> · Nâng bậc, lai tạo và đi lặn. Thức ăn từ vườn tăng thân thiết.</p>'+
+    '<p><b>Trang trí</b> · Chọn vật, chọn hàng rồi chạm vị trí trong bể.</p>';
    book.showModal();book.scrollTop=0;return
   }
   if(op==='depth'&&placing){placing.z=id;hud();return}
   if(op==='zoom'){reef.zoom(id*.19);return}
-  if(op==='close'){preview=false;book.close();reef.select(active.key);hud();return}
+  if(op==='close'){preview=false;book.close();return}
   if(op==='feed'){
    if(placing){placing=null;reef.zoom(0);hud()}else reef.feed(active.key);
    return
@@ -218,6 +222,7 @@ export function openTable({root,user,save,tone,onBack}){
   if(op==='dive'||op==='breed')commit(op,active.key,{area:id,mate:id});
   else commit(op==='confirm'?'sell':op,id)
  };
- hud();if(!active.meals)say('Chạm nước thả mồi · Chụm để thu nhỏ');
+ book.addEventListener('close',()=>{if(!closed&&!book.open){reef.select(active.key);hud()}});
+ hud();hintLandscape(root,'fish');
  return {back(){if(book.open)book.close();else onBack()},stop(){if(closed)return;closed=true;images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
 }

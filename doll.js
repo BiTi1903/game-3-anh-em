@@ -1,16 +1,16 @@
-import {confirmPurchase} from './purchase.js?v=8dd2139d2fd3';
-import {setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=8dd2139d2fd3';
-import {initialLook} from './player.js?v=8dd2139d2fd3';
-import {suggestions,recover} from './collection.js?v=8dd2139d2fd3';
-import * as T from './three.module.min.js?v=8dd2139d2fd3';
-import {petAction} from './pets.js?v=8dd2139d2fd3';
-import {studio} from './models.js?v=8dd2139d2fd3';
-import {frameBudget} from './frame-budget.js?v=8dd2139d2fd3';
-import {rendererFor,software,lowPower} from './render.js?v=8dd2139d2fd3';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=8dd2139d2fd3';
-import {symbol} from './symbols.js?v=8dd2139d2fd3';
-import {items,selected,choose,access} from './wardrobe.js?v=8dd2139d2fd3';
-import {ic,names} from './art.js?v=8dd2139d2fd3';
+import {confirmPurchase} from './purchase.js?v=ce22f25a8212';
+import {setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=ce22f25a8212';
+import {initialLook} from './player.js?v=ce22f25a8212';
+import {suggestions,recover} from './collection.js?v=ce22f25a8212';
+import * as T from './three.module.min.js?v=ce22f25a8212';
+import {petAction} from './pets.js?v=ce22f25a8212';
+import {studio} from './models.js?v=ce22f25a8212';
+import {frameBudget} from './frame-budget.js?v=ce22f25a8212';
+import {rendererFor,software,lowPower} from './render.js?v=ce22f25a8212';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=ce22f25a8212';
+import {symbol} from './symbols.js?v=ce22f25a8212';
+import {items,selected,choose,access} from './wardrobe.js?v=ce22f25a8212';
+import {ic,names} from './art.js?v=ce22f25a8212';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
@@ -146,7 +146,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   render();
   if(!thumb&&(transition||model.animated||model.a.animated||idle)&&(!reduced||i===-1))frame=requestAnimationFrame(animate)
  }
- return {software:!!renderer.cpu,dress,group,resize:render,interact:k=>petAction(model.a,k),view(yaw,pitch,close){angle=yaw;tilt=pitch;zoom=close;if(!tile)render()},turn(dx){angle+=dx;render()},front(back=false){angle=back?Math.PI-.15:-.15},dispose(){cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ return {software:!!renderer.cpu,dress,group,resize:render,interact:k=>petAction(model.a,k),view(yaw,pitch,close,defer=false){angle=yaw;tilt=pitch;zoom=close;if(!tile&&!defer)render()},turn(dx){angle+=dx;render()},front(back=false){angle=back?Math.PI-.15:-.15},dispose(){cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function portrait3d(el,i,look,armed=false,tile=false){
  const tmp=document.createElement('canvas'),v=stage(tmp,true,tile);v.dress(i,look,false,armed);
@@ -171,7 +171,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=8dd2139d2fd3');
+   const {handRoom}=await import('./hand-room.js?v=ce22f25a8212');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -541,7 +541,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=8dd2139d2fd3').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=ce22f25a8212').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){
