@@ -506,7 +506,7 @@ test('The latest snapshot is private to the session and unchanged saves omit dat
  assert.equal(unchanged.data,undefined)
 });
 
-test('Island gestures only reach friends on the same island and disappear on exit',async()=>{
+test('No island avatar or gesture is shared, including with an older client',async()=>{
  const {send}=await sandbox();
  const {code,token}=await send({op:'create'});
  const guest=await send({op:'join',code},1);
@@ -515,9 +515,34 @@ test('Island gestures only reach friends on the same island and disappear on exi
  const island={area:0,action:'wave',turn:42};
  await send({...host,island});
  assert.equal((await other(1)).island,undefined);
- assert.deepEqual((await other(0)).island,island);
- await send({...host,island:{area:0,action:'custom',turn:50}});
- assert.deepEqual((await other(0)).island,{area:0,action:'',turn:0});
+ assert.equal((await other(0)).island,undefined);
+ await send({...host,island:{area:0,action:'dance',turn:50}});
+ assert.equal((await other(0)).island,undefined);
  await send(host);
  assert.equal((await other(0)).island,undefined)
+});
+
+test('The first offline island action keeps its server time boundary across edits and retries',async()=>{
+ const {db,sql,headers}=await sandbox();
+ const {changeSeason,fishAction}=await import('../public/world.js');
+ const {mergeProgress}=await import('../public/save-merge.js');
+ const now=Date.now(),at=now-130000,id='1'.repeat(64);
+ sql.prepare('UPDATE player_saves SET updated=? WHERE id=?').run(at,id);
+ const read=async()=>await (await profileRequest(db,headers[0],{op:'latest',rev:0})).json();
+ const {data:base,rev}=await read();
+ const local={...structuredClone(base),_steps:[]};
+ assert.ok(changeSeason(local,false,at+2000));
+ assert.ok(fishAction(local,'feed',0,{},at+3000));
+ const rename={op:'save',rev,data:{...base,name:'Mây',worldStart:1},steps:[]};
+ for(let i=0;i<2;i++)assert.equal((await profileRequest(db,headers[0],rename)).status,200);
+ const remote=await read();
+ assert.equal(remote.rev,rev+1);assert.equal(remote.data.worldStart,at);
+ const {_steps,...snapshot}=local;
+ const merged=mergeProgress(base,snapshot,remote.data,_steps);
+ const save={op:'save',rev:remote.rev,...merged};
+ for(let i=0;i<2;i++)assert.equal((await profileRequest(db,headers[0],save)).status,200);
+ const latest=await read();
+ assert.equal(latest.rev,rev+2);assert.equal(latest.data.name,'Mây');
+ assert.equal(latest.data.aquarium.fish[0].meals,1);
+ assert.equal(latest.data.worldAt,at+3000)
 });

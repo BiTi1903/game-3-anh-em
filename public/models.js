@@ -10,7 +10,7 @@ import {hairLocks} from './runway.js';
 import {gait} from './locomotion.js';
 import {makePet,animatePet,petGrowth} from './pets.js';
 import {adorn} from './finery.js';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js';
+import {eyes,makeup,skinOf,lookFor} from './closet.js';
 import * as T from './three.module.min.js';
 import {RoundedBoxGeometry} from './rounded.js';
 import {thumb} from './food-art.js';
@@ -283,11 +283,11 @@ export function studio({compact=false,redraw,distant=false}={}){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
   const gene=inherited(lineage);
   const dye=c=>gene?new T.Color(c).lerp(new T.Color(gene.color),.31).getHex():c;
-  const rig=makePet(parent,pet,{mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
+  const rig=makePet(parent,pet,{geo,mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
   if(mastery&&!rig.userData.wingRank){
    // Paired plumes, set outside the torso so they do not hide facial features.
    const badge=group(rig,0,-.12,-.137);
-   const trim=[0x83f4df,0x95b1ff,0xffcf59];
+   const trim=[0x83f4df,0x95b1ff,0xffcf59,0xfff6ce];
    for(const side of [-1,1]){
     for(let i=0;i<mastery;i++){
      const plume=carve(badge,'quill',trim[i],side*.13,.018,0);
@@ -330,15 +330,13 @@ export function studio({compact=false,redraw,distant=false}={}){
   const expression=look[37]||0,pose=look[38]||0;
   const [prank,funHat,costume,silly]=[33,34,35,36].map(i=>look[i]||0);
   const wrists=[];
-  const wide=[1,.79,.91,1.11,1.23][look[30]]||1;
-  const head=[.935,.85,1.02,1.1][look[31]]||.935;
+  const head=.935;
   cyl(a,0,.948,0,.113,.161,skin,.124,18);
-  a.scale.set(wide,heightOf(look),1);
-  top.scale.set(head*([1,1.08,.91,.911,1.08][shape]||1)/Math.sqrt(wide),head*([1,.93,1.085,.91,1.042][shape]||1)/Math.sqrt(heightOf(look)),head);
+  top.scale.set(head*([1,1.08,.91,.911,1.08][shape]||1),head*([1,.93,1.085,.91,1.042][shape]||1),head);
   const headY=top.position.y;
   const bottom=[0x243351,0xd96d89,0x4568a4,0x8d7295,0x4a625e,0xdd9d77][skirt],trim=ivory,print=look[48]||0;
   const growth=look[50]||0;
-  a.scale.multiplyScalar(1+growth*.052);
+  a.scale.setScalar(1+growth*.052);
   if(growth){
    for(let i=0;i<growth;i++){
     const glint=star(a,[-.59,.61,.53][i],[1.52,1.17,1.74][i],.07,.092,[0xffe469,0xffa2db,0x85ecff][i]);

@@ -1,4 +1,5 @@
-import {sticker,messageLine} from './stickers.js';
+import {chatFeed,fitChat} from './chat-panel.js';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js';
 import {voiceChat} from './voice.js';
 import {roomInvites,visibleChat} from './room-invites.js';
 import {bootGameChat,chatCursor,switchDraft} from './game-chat.js';
@@ -10,7 +11,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc}){
+export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -91,6 +92,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
    renderChat(fresh,'room');return true
   }catch(e){
    if(target!==channel)return false;
+   if(e.status===409){toast(e.message);return false}
    if(e.status===403||e.status===400){
     voice?.leave();
     target.unsupported=true;target.retry=Date.now()+30000;
@@ -163,10 +165,11 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   card.innerHTML='<div class="pCardHead"><strong>'+esc(u.name)+'</strong><button type="button" data-plaza-close aria-label="Đóng">×</button></div>'+
    '<div class="pCardBtns">'+
    reactions.map(k=>'<button type="button" data-plaza-act="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+
-   roomButtons(u)+
+   stickerButton+roomButtons(u)+
    '</div>'
  }
 
+ let drawFeed,fit;
  function renderChat(fresh=[],source='lobby'){
   syncChannel();
   const messages=scope==='room'?roomMessages:chat;
@@ -175,55 +178,45 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   const toggleBtn=chatBox.querySelector('.plazaToggle');
   const badge=toggleBtn?.querySelector('i');
   if(badge){badge.hidden=!unread||chatOpen;badge.textContent=unread>9?'9+':String(unread)}
+  const opening=chatOpen&&!chatBox.classList.contains('open');
   chatBox.classList.toggle('open',chatOpen);
-  const feed=chatBox.querySelector('.plazaFeed');
-  if(!feed||!chatOpen)return;
-  const version=[scope,channel?.key,messages.length,messages.at(-1)?.id,meId].join('|');
-  if(feed.dataset.version===version)return;
-  feed.dataset.version=version;
-  if(!messages.length){
-   feed.innerHTML='<p class="plazaHint">'+(offline?'Chế độ ngoại tuyến. Dùng các nút cảm xúc bên dưới nhé!':'Chưa có tin nhắn. Nhắn chào bạn bè Đảo Bí Ẩn nhé!')+'</p>';
-   return
-  }
-  feed.innerHTML=messages.slice(-18).map(m=>{
-   const emo=m.emote?EMOTES[m.emote]:null;
-   const joinBtn=m.emote==='invite'&&m.roomCode&&currentRoom()?.code!==m.roomCode&&m.from!==meId?' <button type="button" class="pJoinLink" data-invite-msg="'+esc(m.id)+'">Vào '+esc(m.roomCode)+'</button>':'';
-   const line=m.text?esc(m.text):emo?(sticker(m.emote)||emo[0])+(m.targetName?' → '+esc(m.targetName):''):'';
-   return '<div class="pMsg'+(m.from===meId?' mine':'')+'"><b>'+esc(m.name)+'</b><span>'+line+joinBtn+'</span></div>'
-  }).join('');
-  feed.scrollTop=feed.scrollHeight
+  toggleBtn.setAttribute('aria-expanded',String(chatOpen));
+  if(!chatOpen)return;
+  if(opening)fit();
+  drawFeed(messages,meId,scope==='room'?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
  }
 
  function mountChat(){
   chatBox.innerHTML='<button type="button" class="plazaToggle glass" aria-label="Mở chat sảnh">💬 <span>Chat</span><i hidden></i></button>'+
-   '<div class="plazaPanel glass"><div class="plazaPanelHead"><b>💬 Trò chuyện Đảo Bí Ẩn</b><button type="button" class="plazaMin" aria-label="Thu gọn">−</button></div>'+
-   '<div class="plazaFeed" aria-live="polite"></div>'+
-   '<div class="plazaQuick">'+reactions.map(k=>'<button type="button" data-plaza-quick="'+k+'" title="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div>'+
-   '<form class="plazaForm"><input type="text" maxlength="80" placeholder="'+(offline?'Gửi cảm xúc trên máy…':'Nhắn tin với mọi người…')+'" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
-  chatBox.querySelector('.plazaToggle').onclick=()=>{chatOpen=!chatOpen;if(chatOpen){syncChannel();selectedUnread().clear();listOpen=false;selected=null;renderOnline()}tone(chatOpen?'chatOpen':'chatClose');renderChat();if(chatOpen)chatBox.querySelector('input')?.focus()};
+   '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">×</button></div>'+
+   '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
+   '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
+  const feed=chatBox.querySelector('.plazaFeed');
+  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
+  drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)});
+  fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
+  chatBox.querySelector('.plazaToggle').onclick=()=>{chatOpen=!chatOpen;if(chatOpen){syncChannel();selectedUnread().clear();listOpen=false;selected=null;renderOnline()}tone(chatOpen?'chatOpen':'chatClose');renderChat();if(chatOpen&&matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})};
   chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone('chatClose');renderChat()};
   let posting=false;
   async function submit(payload){
    if(posting)return;
-   posting=true;
+   posting=true;chatBox.setAttribute('aria-busy','true');
    const input=chatBox.querySelector('input'),draft=input.value;
    try{
     if(await post(payload)&&input.value===draft){
      if(payload.text)input.value='';
-     input.blur();chatOpen=false;renderChat();gameChat.flash(payload)
+     feed.scrollTop=feed.scrollHeight
     }
-   }finally{posting=false}
+   }finally{posting=false;chatBox.removeAttribute('aria-busy')}
   }
   chatBox.querySelector('.plazaForm').onsubmit=e=>{
    e.preventDefault();
    const text=chatText(chatBox.querySelector('input').value);
    if(text)submit({text})
   };
-  chatBox.onclick=e=>{
-   const q=e.target.closest('[data-plaza-quick]');
-   if(q){submit({emote:q.dataset.plazaQuick});return}
-   const j=e.target.closest('[data-invite-msg]');
-   if(j){chatOpen=false;renderChat();invites?.accept(chat.find(m=>String(m.id)===j.dataset.inviteMsg))}
+  chatBox.querySelector('[data-album]').onclick=()=>{
+   const key=chatBox.querySelector('input').dataset.channel;
+   openStickers(user,emote=>{if(chatOpen&&key===chatBox.querySelector('input').dataset.channel)submit({emote})})
   }
  }
 
@@ -249,6 +242,11 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   });return}
   const inv=e.target.closest('[data-plaza-invite]');
   if(inv){const uid=inv.dataset.plazaInvite;selected=null;renderOnline();invites?.invite(uid);return}
+  if(e.target.closest('[data-album]')&&selected){
+   const target=selected;
+   openStickers(user,emote=>{if(target===selected){send({emote,target});selected=null;renderOnline()}});
+   return
+  }
   const actBtn=e.target.closest('[data-plaza-act]');
   if(actBtn&&selected){
    send({emote:actBtn.dataset.plazaAct,target:selected});
@@ -266,7 +264,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   if(payload.text)tone('chatSend');
   if(payload.emote){
    tone(payload.emote==='sparkle'?780:620,.09,1080);
-   if(!gameChat.active())spawnFloat(heroStage,payload.emote)
+   if(!gameChat.active()&&!chatOpen)spawnFloat(heroStage,payload.emote)
   }
   if(offline){
    if(payload.text||payload.emote){
@@ -338,7 +336,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
 
  mountChat();
  gameChat=bootGameChat({
-  offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),
+  user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),
   markRead(){syncChannel();selectedUnread().clear();renderChat();schedule()},
   enter(){chatOpen=false;listOpen=false;selected=null;renderChat();schedule()}
  });

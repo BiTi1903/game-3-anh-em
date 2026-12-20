@@ -62,7 +62,7 @@ export function park(parent,kit,list,rx,rz){
 }
 
 // A single coloured mesh for the chosen pet's signature, reused each frame.
-export function signature(root,id,kit,golden){
+export function signature(root,id,kit,golden,small=false){
  const {ball,glow,ring}=kit;
  const effect=group(root);
  const dragon=[6,12,14,20].includes(id),bird=id===13||id===15;
@@ -75,8 +75,9 @@ export function signature(root,id,kit,golden){
    }
   })
  }else if(id===11||golden)ring(effect,0,.54,-.14,.45,.017,glow(0xffdd65));
- for(let j=0;j<24;j++){
-  const u=j/24,angle=u*19.29;
+ const count=small?14:24;
+ for(let j=0;j<count;j++){
+  const u=j/count,angle=u*19.29;
   let x=.53*Math.sin(angle),z=.47*Math.cos(angle),y=.05+.82*u;
   let color=golden?0xffdf68:0xfff3ba,r=.012+.019*(j%3)/2;
   if(id===9){y*=.24;color=0xdbf9ff;r*=1.6}
@@ -89,14 +90,17 @@ export function signature(root,id,kit,golden){
   }
   if(bird){x*=.45+u*.7;z=-u*.64;y=.46*u;color=id===15?j%2?0x8acfff:0xf6eeff:j%2?0xff9970:0xffd137}
   if(id===29){x=.24*Math.sin(7*u);y=.33+.19*Math.cos(7*u);z=-u*1.19;color=j%3?0xaba3ff:0x6cffff}
-  ball(effect,x,y,z,r,r*(bird?2.2:1),dragon?r*1.9:r,glow(color),6)
+  if(id===30){x=.43*Math.cos(angle);y=u+.06;z=.4*Math.sin(angle);color=j%3?0x7fe6a1:0xffe694}
+  if(id===31){x=(j%2?1:-1)*(.31+.23*u);y=.36+.23*Math.sin(10*u);z=.42-u;color=j%3?0x8cfff4:0xff988a}
+  if(id===32){const arc=4.85*u+.71;x=.46*Math.cos(arc);y=.5+.46*Math.sin(arc);z=-.16;color=j%2?0xc79eff:0xffce70}
+  ball(effect,x,y,z,r,r*(bird||id===30?2.2:1),dragon?r*1.9:r,glow(color),6)
  }
  kit.batch(effect,true);
  return {effect,animate(t,react,yaw){
-  const pulse=react?1:golden||id===29?.82:Math.max(0,Math.sin(t*1.45))**6;
-  effect.visible=pulse>.08;
-  effect.scale.setScalar(.7+pulse*.36);
+  const pulse=react?1:golden||id>=29?.8+.16*Math.sin(t*2.3+id):Math.max(0,Math.sin(t*1.45+id))**4;
+  effect.visible=pulse>.012;
+  effect.scale.setScalar(Math.min(1,pulse*4)*(.72+pulse*.34));
   effect.position.y=.038*Math.sin(t*5);
-  effect.rotation.y=yaw+(dragon?.49*Math.sin(t*1.56):bird||id===9?t:0)
+  effect.rotation.y=yaw+(dragon?.49*Math.sin(t*1.56):bird||id===9?t:id===30?t*.37:0)
  }}
 }

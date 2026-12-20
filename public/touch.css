@@ -24,7 +24,10 @@ body #modal.farmView .flight:not(.meadow){grid-template-columns:minmax(0,1fr) ca
 body #modal.farmView .skyFarm .gardenPage .carePanel [data-farm=work]{min-height:44px}
 body #modal.farmView .skyFarm .gardenPage .floorName{padding-block:3px}
 body #modal.farmView .skyFarm .choosePet button{padding-inline:4px}
-body #modal.farmView .skyFarm .choosePet button b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body #modal.farmView .skyFarm .choosePet button b{white-space:normal;text-wrap:balance;line-height:1.1;overflow-wrap:anywhere}
+body #modal.farmView .skyFarm.gardening .choosePet button{padding-block:2px}
+body #modal.farmView .skyFarm.gardening .choosePet button b{font-size:11px}
+#modal .gardening .cloudRow button[data-farm=plot][data-phase=ripe]>span{padding-inline:9px}
 body #modal.farmView .skyFarm .wanderer.chosen small{
  max-width:140px;overflow:hidden;text-overflow:ellipsis;padding:4px 8px;
  background:#fff4b4;color:#553425;box-shadow:0 2px 6px #4c251b59
@@ -58,6 +61,7 @@ body #modal.custom10 .mirror :is([data-room=photo],[data-room=like]){padding:3px
  body #modal.farmView .skyFarm.gardening:not(.learning) .petHome:has(.choosePet) .farmTools{display:flex;margin:0}
  body #modal.farmView .skyFarm.gardening:not(.learning) .petHome:has(.choosePet) .farmTools button{padding-inline:5px}
  body #modal.farmView .skyFarm.gardening .petInfo{padding:2px}
+ body #modal.farmView .skyFarm.gardening .petHome .choosePet button{padding-inline:1px}
  body #modal.farmView .skyFarm.gardening .gardenDock{padding:4px}
  body #modal.farmView .skyFarm .lift{gap:1px;padding:1px}
  body #modal.farmView .skyFarm .gardenDock .farmTools{gap:3px}
@@ -139,7 +143,7 @@ body #modal .atHome .outingBar small{font-size:12px;max-width:40%}
   content:"";display:block;width:32px;height:4px;background:currentColor;opacity:.3;border-radius:5px;margin:0 auto 4px
  }
 }
-#modal .skyFarm.exploring :is(header,nav,.zoneHeading,.zoneWork,.income,.orbit,.construct,.arrange,.wanderer,.guestTools,.islandPhoto){display:none!important}
+#modal .skyFarm.exploring :is(header,nav,.zoneHeading,.zoneWork,.income,.orbit,.construct,.arrange,.wanderer,.islandPhoto){display:none!important}
 #modal .skyFarm.exploring .clearing{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;isolation:isolate}
 .fieldQuest{position:absolute;inset:0;z-index:40;pointer-events:auto;touch-action:none}
 .fieldQuest :is(.trailTitle,[role=status]){position:absolute;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),7px);background:#113d57ed;color:#fff6cf;border:1px solid #ffdc95;border-radius:24px;display:flex;align-items:center;gap:18px;padding:3px 4px 3px 16px;white-space:nowrap}
@@ -148,19 +152,6 @@ body #modal .skyFarm .trailTitle button{font-size:23px;border-radius:99px;paddin
 body #modal .skyFarm .clearing .fieldQuest .trailSpot{position:absolute;left:0;top:0;width:46px;height:46px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:transparent;border:2px solid #fff9c7;color:white;box-shadow:0 0 0 3px #78443842,0 2px 12px #fff19899;text-shadow:1px 1px 2px #192353,-1px -1px 2px #192353;font-size:18px}
 body #modal .skyFarm .clearing .fieldQuest .trailSpot[hidden]{display:none}
 .fieldQuest .trailSpot:focus-visible{outline:4px solid #20e4ec}
-#modal .skyFarm.atHome .guestTools{position:absolute;bottom:calc(var(--home,0px) + 96px);left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:4px;align-items:center;padding:3px;border-radius:22px;background:#164e64df;color:#fff}
-#modal .skyFarm.atHome .guestTools small{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#164e64df;border-radius:0 0 10px 10px;color:white;max-width:45vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:1px 6px;font-size:11px}
-#modal .skyFarm.atHome .guestTools button{min-height:40px;min-width:40px;white-space:nowrap;padding:3px 9px;line-height:1;font-size:13px}
-#modal .skyFarm.atHome.caring .guestTools{display:none}
-@media(orientation:landscape){
- #modal .skyFarm.atHome .guestTools{left:var(--rim,6px);transform:none;bottom:calc(var(--home,0px) + 68px)}
- #modal .skyFarm.atHome .guestTools small{top:auto;bottom:100%;border-radius:10px 10px 0 0}
-}
-@media(orientation:landscape) and (max-height:345px){
- #modal .skyFarm.atHome .guestTools{bottom:calc(var(--home,0px) + 61px)}
- #modal .skyFarm.atHome .guestTools small{top:50%;left:100%;transform:translateY(-50%);bottom:auto;max-width:18vw;border-radius:0 10px 10px 0}
-}
-
 :is(#modal,#lobby)[data-opening]::after{
  content:"";position:fixed;top:var(--notch,0px);left:0;width:100%;height:4px;
  background:linear-gradient(90deg,#63dcd8,#fff5a6 42%,#63dcd8 76%) 0 0/75% 100%;
@@ -267,3 +258,68 @@ body:has(#modal.farmView[open]) #lobby{visibility:hidden}
 #modal.farmView::backdrop{background:#a6e0ec;backdrop-filter:none}
 #modal.farmView[open]{animation:none;transition:none}
 #modal.farmView .skyFarm nav button,#tableGames .lagoon :is(.bar,.reefNav,.reefShelves) button{transition:none}
+
+/* Keep the action and the number of ready pots on a single line. */
+body #modal.farmView .gardening .skills [data-farm=collect]{flex-grow:1.35;font-variant-numeric:tabular-nums}
+body #modal.farmView .gardening .skills [data-farm=collect] b:not([hidden]){
+ display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:1em;
+ background:#69401e;color:#fff8d2;font-size:11px
+}
+body #modal.farmView .gardening .skills [data-farm=collect]:only-child span{display:inline}
+@media(orientation:landscape) and (max-width:690px){
+ body #modal.farmView .gardening .skills [data-farm=collect]:not(:only-child) .sceneIcon{display:none}
+ body #modal.farmView .mapView .isle[data-land="1"]{left:33%}
+ body #modal.farmView .mapView .isle[data-land="2"]{left:67%}
+ body #modal.farmView .mapView .skyNest{top:43%}
+}
+
+/* Leave one camera control on the island. Gestures reveal a direct reset. */
+#modal .skyFarm.atHome .orbit.cameraTools:not(.expanded)>:not([data-view=tools],[data-view=front]),
+#modal .skyFarm.atHome .orbit.cameraTools:not(.changed):not(.expanded)>[data-view=front]{display:none}
+#modal .skyFarm.atHome .orbit.cameraTools [data-view=tools]{font: bold 14px Nunito}
+#modal .skyFarm.atHome .orbit.cameraTools [data-view=front]{font-size:12px;white-space:nowrap}
+#modal .skyFarm.atHome .orbit.cameraTools.expanded{display:grid;grid-template-columns:repeat(2,var(--tap));gap:3px}
+#modal .skyFarm.atHome .orbit.cameraTools.expanded button{position:static;width:var(--tap);height:var(--tap);min-height:0}
+#modal .skyFarm.atHome .orbit.cameraTools button[aria-expanded=true]{background:#245e76;color:white}
+#tableGames .lagoon .reefView:not(.expanded) [data-reef=zoom]:not([data-id="0"]){display:none}
+#tableGames .lagoon .reefView:not(.expanded){display:flex}
+
+/* The arrows change one tier. The middle button opens the complete list. */
+body #modal.farmView .skyFarm .lift .stop:not([aria-current=true]){display:none}
+body #modal.farmView .skyFarm .lift button.stepTier{width:var(--tap);padding:0;font-size:21px;box-shadow:none;background:#e8f9ff;color:#123d5b;border:none;border-radius:50%}
+body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
+#modal .skyFarm .farmPopup [data-farm=toTier]{width:100%}
+.skyFarm .orderList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));gap:8px}
+#modal .skyFarm .orderList article{margin:0;border:1px solid #cce1de;gap:4px;padding:8px 10px}
+#modal .skyFarm .orderList .orderCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"name pin send" "goods goods send" "price price send";column-gap:6px;row-gap:3px}
+#modal .skyFarm .orderCard>b{grid-area:name;text-align:left}
+#modal .skyFarm .orderCard>small{grid-area:price;margin:1px 0;text-align:left;color:#285f5c}
+#modal .skyFarm .orderCard>[data-farm=deliver],#modal .skyFarm .orderCard>[data-farm=customer]{grid-area:send;padding:4px 9px;max-width:68px}
+#modal .skyFarm .orderCard .farmPin{grid-area:pin;padding:0;margin:0;background:transparent;color:#3e6073;border:none;box-shadow:none;font-size:16px}
+#modal .skyFarm .orderCard .farmPin span{display:none}
+#modal .skyFarm .orderGoods{grid-area:goods;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#modal .skyFarm .orderGoods button,#modal .skyFarm .orderGoods>span{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:12px;white-space:nowrap;font-size:13px}
+#modal .skyFarm .orderGoods>span{color:#126449;background:#cef0df;min-height:38px}
+#modal .skyFarm .orderGoods button{color:#884414;background:#ffedd4;border:1px solid #eebd82;box-shadow:none}
+#modal .skyFarm .orderGoods .illustration{width:24px}
+.skyFarm .taskCard>div{flex:1;min-width:0;text-align:left}
+.skyFarm .taskCard strong{font-size:15px;color:#126b55;min-width:44px;text-align:center}
+.skyFarm .taskCard small{display:flex;align-items:center;gap:3px}
+.skyFarm .taskCard small .illustration{width:20px}
+.skyFarm .rollover{text-align:center;font-size:12px}
+.skyFarm .pastGoals{width:100%;text-align:left}
+.skyFarm .pastGoals summary{padding:12px 5px;color:#246584;cursor:pointer}
+.skyFarm .unlockLine{grid-template-columns:40px minmax(0,1fr);padding:6px;border-radius:12px;gap:10px}
+.skyFarm .unlockLine.upcoming{background:#fff2c7}
+.skyFarm .unlockLine.upcoming b{background:#ffcc63}
+.skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
+.skyChart .isle.unopened .islePreview{filter:grayscale(.95);opacity:.67}
+.skyChart .isle.unopened .isleName{background:#415b70}
+.skyChart .landBadge{position:absolute;right:5%;top:12%;display:grid;place-items:center;line-height:1;min-width:22px;height:22px;padding:0 3px;border-radius:50%;background:#286852;color:#fff;border:2px solid #faffea;box-shadow:0 2px 2px #16466755;font-size:12px}
+.skyChart [data-land="1"] .landBadge{background:#0c6885;border-color:#a1ffff}
+.skyChart [data-land="2"] .landBadge{background:#933720;border-color:#ffdf88}
+.skyChart [data-land="3"] .landBadge{background:#4c2985;border-color:#ffe499;color:#ffef96}
+.skyChart .isle[data-land="3"]:not(.unopened) .isleName{background:#452476;border-color:#ffd972}
+.skyChart .isle:has(.postStatus) .landBadge{top:47%}
+.skyChart .isle:is([data-rank="4"],[data-rank="5"]) .isleName{outline:2px solid #ffbb44}
+.skyChart .isle[data-rank="5"] .isleName:before{content:"✦";color:#ffe36c}

@@ -52,13 +52,27 @@ try{
  const firstTile=await page.waitForSelector('#firstOptions .cuts canvas.painted');
  await click('#firstOptions [data-slot="21"][aria-pressed=false]');
  assert.ok(await firstTile.evaluate(el=>el.isConnected));
- await click('[data-t="7"]');
- assert.equal(await page.locator('[data-t="7"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.firstTabs button').count(),7);
+ await click('[data-t="6"]');
+ assert.equal(await page.locator('[data-t="6"]').getAttribute('aria-pressed'),'true');
+ assert.ok(await page.locator('#firstOptions [data-slot="37"]').count());
  await click('[data-t="0"]');
  assert.equal(await page.locator('#firstFit input[type=file]').count(),0);
  assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
  await click('#choosePin');await click('[data-tour=skip]');
  await reachable('#map, #menu [data-act=dress], #menu [data-act=quests]');
+ await click('.plazaToggle');
+ await reachable('.plazaForm input,.plazaForm button,.plazaMin');
+ await page.fill('.plazaForm input','Tin đang soạn');
+ await click('.plazaForm [data-album]');
+ assert.equal(await page.locator('#stickerBook [data-animal]:disabled').count(),12);
+ assert.ok(await page.locator('#stickerBook').evaluate(el=>el.querySelector('header').getBoundingClientRect().bottom<=el.querySelector('section').getBoundingClientRect().top));
+ await click('[data-animal=laugh]');
+ await page.waitForSelector('.plazaFeed .mine .st-laugh');
+ assert.equal(await page.inputValue('.plazaForm input'),'Tin đang soạn');
+ await click('.plazaForm [type=submit]');
+ await page.locator('.plazaFeed .mine').getByText('Tin đang soạn',{exact:true}).waitFor();
+ await click('.plazaMin');
  await click('[data-act=settings]');
  await click('[data-act=showFps]');
  assert.equal(await page.locator('[data-act=showFps]').innerText(),'Bật');
@@ -78,9 +92,8 @@ try{
  await click('#categories10 [data-room=category][data-opt="3"]');
  assert.equal(await page.locator('#types10 button').count(),4);
  await reachable('#types10 button');
- await click('#categories10 [data-room=category][data-opt="5"]');
- assert.equal(await page.locator('#types10 button').count(),3);
- await reachable('#types10 button');
+ assert.equal(await page.locator('#categories10 [data-room=category][data-opt="5"]').count(),0);
+ await reachable('#categories10 button');
  await click('#categories10 [data-room=category][data-opt="4"]');
  await click('#types10 .groupToggle');
  await click('.wardOptions[open] [data-filter-choice="28"]');
@@ -141,6 +154,7 @@ try{
  assert.equal(await page.locator('.playGuide').count(),0);
  await click('[data-farm=guide]');await click('[data-farm=coach][data-index="1"]');
  await click('[data-farm=plot][data-index="0"]');
+ await click('[data-farm=seed][data-index="0"]');
  await reachable('[data-farm=plot][data-guided][data-index="0"]');
  await click('[data-farm=plot][data-guided]');
  assert.equal(await page.locator('.firstPlant progress:visible').count(),1);
@@ -222,6 +236,9 @@ try{
   user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
   user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
+  if(sessionStorage.getItem('harvestNine')){
+   user.farm={nursery:2,harvests:18,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
+  }
   if(sessionStorage.getItem('fullSchool')){
    user.aquarium.rank=3;
    user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,fed:Date.now(),bond:key===16?75:0}))
@@ -229,16 +246,25 @@ try{
   localStorage.setItem(key,JSON.stringify(user))
  });
  await page.reload();
+ await click('.plazaToggle');await click('.plazaForm [data-album]');
+ await click('#stickerBook [data-animal=chick]');
+ await page.waitForSelector('.plazaFeed .mine .st-animal');
+ await click('.plazaMin');
  const farm=(action,index)=>click('[data-farm='+action+']'+(index==null?'':'[data-index="'+index+'"]'));
  await click('[data-act=farm]');
- await reachable('[data-farm=seeds],[data-farm=exit],[data-farm=tab][data-index="2"]');
- await farm('lift',0);
+ assert.equal(await page.locator('.gardenDock [data-farm=seeds]').count(),0);
+ await reachable('.stepTier,[data-farm=exit],[data-farm=tab][data-index="2"]');
+ await farm('stepTier',1);
+ assert.equal(await page.locator('.stop[aria-current=true]').innerText(),'2');
+ await farm('stepTier',-1);
+ assert.equal(await page.locator('.stop[aria-current=true]').innerText(),'1');
+ await farm('lift',0);await farm('toTier',0);
  const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
  await farm('plot',0);
- assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='growing'));
- await farm('seeds');
+ assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='empty'));
  assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
- await farm('dismiss');
+ await farm('seed',1);
+ assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='growing'&&el.dataset.crop==='1'));
  const plotPoint=i=>page.locator('[data-farm=plot][data-index="'+i+'"]').evaluate(el=>{
   const box=el.getBoundingClientRect();return [box.left+box.width/2,box.top+box.height/2]
  });
@@ -253,6 +279,7 @@ try{
  await touch('touchStart',[b]);await touch('touchMove',[c]);await touch('touchCancel');
  assert.equal(await page.locator('.swept').count(),0);
  await touch('touchStart',[c]);await touch('touchMove',[b]);await touch('touchEnd');
+ await farm('seed',0);
  assert.equal(await page.locator('[data-floor="0"] [data-phase=growing]').count(),3);
  await touch('touchStart',[c]);await touch('touchMove',[a]);await touch('touchEnd');
  assert.equal(await page.locator('[data-floor="0"] [data-phase=growing].watered').count(),3);
@@ -290,19 +317,29 @@ try{
  const reset='[data-view=front]';
  await pinch(island.x+island.width*.5,island.y+island.height*.55);
  assert.notEqual(await page.locator(reset).innerText(),'1×');
- assert.equal(await page.locator('.wanderer.chosen').count(),1);
+ assert.equal(await page.locator('.wanderer.chosen').count(),0);
  await click(reset);
- assert.equal(await page.locator(reset).innerText(),'1×');
+ await click('[data-view=tools]');await click('[data-view=turn]');
+ assert.equal(await page.locator('.clearing').getAttribute('data-angle'),'45');
+ await click(reset);
+ assert.equal(await page.locator('.clearing').getAttribute('data-angle'),'0');
+ assert.equal(await page.locator(reset).textContent(),'1×');
  const pet='.residents [data-index="1"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
  await click(pet);
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
  assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.farmNotice').isVisible(),false);
  await click(pet);
- assert.equal(await page.locator('.wanderer.chosen').count(),1);
- assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.wanderer.chosen,.wanderer .gleam').count(),0);
+ assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'false');
  assert.equal(await page.locator('.carePanel').isVisible(),false);
+ // A burst of selections must leave the last tap in control.
+ await page.evaluate(()=>{
+  for(const id of [2,1,2,2])document.querySelector('.residents [data-index="'+id+'"]').click()
+ });
+ assert.equal(await page.locator('.residents .chosen,.wanderer.chosen').count(),0);
  assert.ok(await residentRig.evaluate(node=>node.isConnected));
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
  const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
@@ -336,7 +373,7 @@ try{
  }
  await page.setViewportSize(gardenSize);
  // The swipe filled tier one. The next free pot is on the faster second tier.
- await farm('seeds');
+ await farm('stepTier',1);await farm('plot',3);
  assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/10s/);
  await farm('dismiss');
  await farm('tab',2);await farm('customer');
@@ -392,8 +429,11 @@ try{
  assert.equal(afterWater[0],beforeWater[0]-1);
  assert.equal(afterWater[2],beforeWater[2]+1);
  assert.equal(afterWater[3].reduce((a,b)=>a+b),beforeWater[3].reduce((a,b)=>a+b)+2);
- await page.waitForFunction(()=>document.querySelector('.lagoon output').textContent.includes('ngọc'));
+ // The transaction already committed. Navigation must work even if the
+ // GPU has not reached the last frame of the feeding animation.
  await click('[data-reef=book]');
+ assert.equal(await page.isVisible('.lagoon dialog[open]'),true);
+ assert.deepEqual(await balances(),afterWater);
  await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
  assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
  await reachable('[data-reef=close]');
@@ -401,15 +441,34 @@ try{
  assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
  await click('[data-reef=shelf][data-id="1"]');
  assert.equal(await page.locator('.reefOrnament').count(),8);
+ await click('[data-reef=place][data-id="0"]');
+ await aquarium.tap({position:water});
+ assert.equal((await balances())[1],afterWater[1]-12);
+ await click('.bar [data-reef=decor]');await click('[data-reef=move]');
+ await click('[data-reef=depth][data-id="1"]');await aquarium.tap({position:water});
+ assert.equal((await balances())[1],afterWater[1]-12);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).aquarium.decor[0].z),1);
+ await click('.bar [data-reef=shop]');
  await click('[data-reef=shelf][data-id="2"]');
  assert.ok(await page.locator('[data-reef=upgrade]').isVisible());
  await click('[data-reef=shelf][data-id="0"]');
  await click('[data-reef=buy][data-id="1"]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
+ assert.equal(await page.locator('.reefView button:visible').count(),2);
+ await click(fishReset);
  await reachable('.lagoon .bar button,.lagoon .reefView button,[data-reef=library]');
+ await click('[data-reef=zoom][data-id="1"]');
+ assert.notEqual(await page.locator(fishReset).innerText(),'1×');
+ await click(fishReset);
+ assert.equal(await page.locator('.reefView button:visible').count(),2);
  await click('[data-reef=view]');
  assert.equal(await page.locator('.lagoon footer').isVisible(),false);
- await click('[data-reef=view]');await click('[data-reef=exit]');
+ await click('[data-reef=view]');
+ const prePack=await balances();
+ await click('[data-reef=pantry]');await click('[data-reef=pack]');
+ assert.equal((await balances())[1],prePack[1]-10);
+ assert.match(await page.locator('.feedSupply strong').innerText(),/10 phần/);
+ await click('[data-reef=close]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  await page.evaluate(()=>sessionStorage.setItem('fullSchool','1'));
@@ -424,6 +483,37 @@ try{
  await click('[data-reef=evolve]');
  assert.equal(await page.locator('.schoolJump :disabled').getAttribute('data-id'),'16');
  assert.ok((await page.textContent('.fishFocus')).includes('Vây lụa'));
+ await page.evaluate(()=>sessionStorage.setItem('harvestNine','1'));
+ await page.reload();await click('#hobbies [data-act=farm]');
+ const harvest='[data-farm=collect]';
+ await reachable(harvest);
+ assert.equal(await page.locator(harvest+' b').innerText(),'8');
+ await click(harvest);
+ const cropState=await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).farm);
+ assert.equal(cropState.harvests,26);
+ assert.equal(cropState.stock[0],8);
+ assert.equal(cropState.plots.filter(Boolean).length,1);
+ assert.ok(cropState.plots[3]);
+ assert.ok(await page.locator(harvest).isDisabled());
+ await click('.farmPopup[open] [data-farm=dismiss]');
+ await farm('exit');await click('#map');await click('#modal [data-act=colorFind]');
+ await page.waitForSelector('.colorGrid');
+ // At level 15 a single correct board neither pays nor advances the record.
+ const streak=await page.evaluate(()=>{
+  const record=()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).colorBest;
+  function choose(correct){
+   const tiles=[...document.querySelectorAll('.colorTile')];
+   const sample=tiles.slice(0,3).map(b=>b.style.background);
+   const common=sample[0]===sample[1]?sample[0]:sample[2];
+   tiles.find(b=>(b.style.background!==common)===correct).click()
+  }
+  for(let i=0;i<14;i++)choose(true);
+  const scores=[record()];choose(true);scores.push(record());choose(true);scores.push(record());
+  choose(false);choose(false);
+  return scores
+ });
+ assert.deepEqual(streak,[14,14,15]);
+ await page.waitForSelector('.hueOverlay:not([hidden]) [data-hue=retryColor]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
  await checkAdmin(browser);

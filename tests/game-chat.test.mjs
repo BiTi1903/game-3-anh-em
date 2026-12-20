@@ -54,6 +54,12 @@ test('Two authenticated players exchange game phrases, reactions and a targeted 
   await call(a,{emote});
   assert.equal((await (await call(b)).json()).chat.at(-1).emote,emote)
  }
+ const sticker={emote:'chick',farm:{harvests:999}};
+ assert.equal((await call(a,sticker)).status,409);
+ db.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run('a'.repeat(64),JSON.stringify({hero:0,farm:{harvests:3}}),Date.now());
+ assert.equal((await call(a,sticker)).status,200);
+ assert.equal((await (await call(b)).json()).chat.at(-1).emote,'chick');
+ assert.equal((await call(b,sticker)).status,409);
  const data={emote:'invite',target:guest.me,roomCode:'BCODE1',text:inviteText('kitchen')};
  await call(a,data);
  const {chat}=await (await call(b)).json(),msg=chat.at(-1);

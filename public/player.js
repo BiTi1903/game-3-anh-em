@@ -8,7 +8,6 @@ export const genders=['Nữ','Nam'];
 export const choices=[1,0];
 export function initialLook(hero){
  const look=cleanLook();
- look[29]=1;look[30]=2;look[31]=2;
  // Basic outfits only. The third person on the welcome banner is decorative.
  if(hero===1){
   look[15]=8;look[21]=2;look[48]=2

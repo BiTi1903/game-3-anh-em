@@ -1,4 +1,60 @@
-# Đảo Bí Ẩn 3.4.0 · Đánh giá Map và Pet
+# Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
+
+## Bản web sau `0b1ae9d` · 20/12/2026
+
+Trong dự án, **Pet** bao gồm Nông trại, Nuôi cá và Đảo Pet. Cả ba khu dùng cùng danh sách loài đã nở, cấp, độ thân thiết, bậc và trạng thái bận. Khi trợ thủ đi làm hoặc thám hiểm, một Pet rảnh sẽ tạm thay cho đến khi bạn nhận quà. Có thể chọn lại trợ thủ trong **Nuôi cá → Đàn cá** hoặc ở vườn.
+
+### Thêm ba loài, giữ nguyên ID và trứng cũ
+
+| Pet | Đảo | Bố mẹ | Mốc thu hoạch | Thử thách tích lũy | Thời gian ấp |
+| --- | --- | --- | --- | --- | --- |
+| Kỳ Lân Ngọc Diệp | Đồi Cỏ May | Hươu Thần Rừng và Bướm Tiên Cầu Vồng cấp 8 | 150 | 16 đơn, 12 việc trên đảo, 1 Pet thức tỉnh | 13 phút |
+| Long Ngư San Hô | Đầm Vỏ Ốc | Hải Long Ngọc Bích và Kỳ Giông Anh Đào cấp 9 | 195 | 14 chuyến thám hiểm, 20 việc trên đảo, 2 Pet thức tỉnh | 16 phút |
+| Linh Miêu Nhật Thực | Nhà Lá Thu | Hồ Ly Cửu Vĩ và Cú Bạc Ngân Hà cấp 10 | 240 | 18 chuyến thám hiểm, 24 đơn, 25 việc trên đảo, 3 Pet thức tỉnh | 20 phút |
+
+- **Vườn ấp** tăng yêu cầu cho 12 loài cũ và thêm 3 loài mới. Sổ Pet hiển thị các mốc đã đạt, kể cả khi chưa mở trứng. Chi phí chỉ trừ lúc bắt đầu ấp.
+- **Nâng bậc** thêm bậc Thần thoại cho 32 loài. Mỗi loài có một tổ hợp riêng gồm loại cá được hỗ trợ, phần thưởng mỗi bữa, cây khoái khẩu, quà thu hoạch và điều kiện huấn luyện. Bậc cuối yêu cầu cấp 10, thức tỉnh, 75 điểm thân thiết, 55 sao, 80 phần ăn và thử thách của loài. Chọn **Hồ sơ → Nâng bậc** để xem chi tiết.
+- **Đồ họa** dùng Blender 5.3.1 qua Python 3.13 để tạo 16 bề mặt từ 8 hình cơ sở, mỗi hình có hai mức chi tiết. Mã nguồn trong [mythic_pets.py](scripts/mythic_pets.py). [mythic-pets.js](public/mythic-pets.js) lắp các khớp, tạo chuyển động, chớp mắt và phản ứng. Số tia sáng và nhịp lóe thay đổi theo bậc. Cấu hình thấp dùng ít hạt hơn. Ba loài mới có âm thanh riêng.
+- **Thu nhanh** mở ở 9 chậu kể cả chậu mở rộng, hoặc sớm hơn với trợ thủ cấp 5. Một lần bấm thu cây chín ở mọi tầng tới khi đầy kho.
+- **Đảo Pet** mở ở trạng thái chưa đánh dấu. Chạm lại để thu bảng chăm sóc và bỏ vòng sáng. Kéo ngang ở 1× để xoay camera. Khi phóng to, kéo để di chuyển. Dùng **3D** để mở các nút xoay, zoom, chụp ảnh. Bấm số × để trở về góc ban đầu. Bể cá giữ góc nhìn cố định và thu gọn nút zoom.
+- **Nuôi cá** cho mở sổ ngay khi cá đang ăn. Bữa ăn chỉ ghi một lần. Dời trang trí miễn phí và kiểm tra món ở vị trí gốc trước khi di chuyển, nâng cấp hay bán.
+- **Đồng bộ** dùng thời điểm hoạt động trong ba khu để kiểm tra nhật ký từng máy. Đổi tên ở máy khác không làm mất quyền ghi bữa ăn trước đó. Giữ kiểm tra số thứ tự, thời gian và số dư. Không thay đổi cấu trúc D1.
+- **Nhớ đăng nhập** cần người chơi chọn trên máy riêng. Thiết bị chỉ lưu phiên có hạn 7 ngày, được mã hóa bằng khóa trình duyệt không xuất được. Mỗi lần mở lại đều kiểm tra phiên với máy chủ. Đăng xuất xóa phiên trên thiết bị.
+- **Tìm màu** giảm dần thời gian và độ chênh màu. Từ ải 15 cần tìm đúng 2 bảng liên tiếp, từ ải 30 cần 3 bảng. Các bảng dùng chung một đồng hồ và chỉ thưởng một lần khi hoàn thành ải. Sai một lần mất tim và bị trừ thời gian. Chế độ tương phản vẫn giữ mức chênh màu lớn hơn.
+
+### Đảo, vườn và bể cá
+
+- Đồi Cỏ May mở sẵn. Ba đảo tiếp theo mở theo loài Pet ấp được. Bản đồ có bậc I đến IV và lối vào Vườn ấp từ đảo khóa. Khi thăm bạn và chụp đảo chỉ hiện Pet cùng cảnh vật. Đã bỏ nhân vật, Vẫy tay, Nhảy và dữ liệu cử chỉ khỏi phòng.
+- Đảo cấp 4 cần 4 cư dân, 8 ca đã hoàn thành và 45 sao. Đảo cấp 5 cần 5 cư dân, 20 ca và 90 sao. Số ca tính chung cho tài khoản. Cấp 4 giảm 20% thời gian ca mới. Cấp 5 thưởng thêm 6 phần ăn ở Đồi Cỏ May, 2 hạt hiếm ở Đầm Vỏ Ốc, 3 sao ở Nhà Lá Thu hoặc 2 sao và 1 hạt hiếm ở Đài Sao.
+- Chạm chậu trống để chọn giống. Vuốt ngang hoặc dùng Gieo hết chỉ chọn một lần. Mũi tên lên và vuốt lên đều đi đến tầng cao hơn. Giao hàng, Hành trình và Nhiệm vụ tách điều kiện, mốc hoàn thành và nút nhận quà.
+- Vườn có 4 cấp tại 0, 6, 25 và 75 lượt hái. Trên mỗi tầng, chạm tên tầng để mở hàng 2 đến 4 bằng sao, tối đa 12 chậu mỗi tầng và 60 chậu cả vườn. Hàng mở rộng cũ, thứ tự mua, cây và nâng cấp chậu giữ nguyên. Nút bên phải tên tầng chuyển hàng, ví dụ 4/4 là chậu 10 đến 12.
+- Bể có 20 loài sau khi thêm Kỳ lân băng, Sư tử hỏa san, Cá kiếm ánh trăng, Hải vương ngọc và Thiên long tinh tú. Blender 5.3.1 dựng lại hình khối ở hai mức chi tiết qua [reef.py](scripts/reef.py). Sổ cá dùng ảnh kết xuất từ mô hình. Mỗi loài có kỹ năng thức tỉnh và hiệu ứng sáng theo bậc.
+- Cám miễn phí hồi một phần sau mỗi 3 phút tới giới hạn theo cấp bể. Gói 5 phần tốn 10 ngọc. Nhiệm vụ cho ăn, dọn bể và lặn về thưởng 3, 2 và 4 phần, làm mới lúc 0 giờ Việt Nam. Cám mua và quà không chiếm chỗ của phần tự hồi. Rải đàn giới hạn theo số phần thực có, số cá đang đói và bộ lọc.
+
+### Trò chuyện và nhân vật
+
+- Tin của mình ở bên phải. Khi đọc lại, tin mới giữ nguyên vị trí cuộn. Vùng chat co theo bàn phím. Lời mời hiện thành từng popup, kể cả khi người nhận đang mở bảng khác.
+- Chạm biểu tượng gà cạnh ô nhập để xem 12 sticker động vật mới. Theo dõi điều kiện từng mẫu trong [sticker-book.js](public/sticker-book.js). Chat và Ảnh nhóm dùng chung hình vector. Máy chủ kiểm tra điều kiện theo hồ sơ của người gửi. Bốn biểu cảm cơ bản vẫn có sẵn.
+- Bỏ Cỡ và Vóc dáng. Hồ sơ cũ, nhân vật mới và bộ yêu thích dùng chung tỉ lệ gốc, giữ cấp và trang phục.
+- Bộ kiểm tra mặc định còn 147 trong số 294 bài. Chạy đầy đủ khi cần với `npm run test:all`. Kiểm tra giao diện dọc và ngang vẫn nằm trong `npm run verify`.
+
+### Kiểm tra hiệu suất trên máy phát triển
+
+Chạy `node scripts/measure-map.mjs` với Chromium, SwiftShader và chế độ Nhanh. Các số dưới đây là từng lượt đo với dữ liệu giả ở bước tối ưu vùng vẽ, trước khi thêm 5 loài cá và thay giao diện chat. Kết quả dao động lớn. “Lần vẽ đầu” tính tới khi gửi khung vẽ, có thể trước khi tải đủ cảnh. Tác vụ liên quan đến GPU vật lý, nhiệt độ và pin cần đo riêng trên điện thoại.
+
+| Tình huống | Trước, tại 0b1ae9d | Sau khi tối ưu vùng vẽ |
+| --- | --- | --- |
+| Đảo 7 Pet, từ bấm đến lần vẽ đầu | 5.185 ms | 3.793 ms |
+| Đảo 7 Pet, tốc độ vẽ trong khoảng lấy mẫu | 3,8 FPS | 13,9 FPS |
+| Đổi Pet 5 lần, trung vị tới khung trình duyệt tiếp theo | 78 ms | 60 ms |
+| Đổi Pet, tốc độ vẽ trong khoảng lấy mẫu | 17,9 FPS | 9,1 FPS |
+| Bể 20 cá, từ bấm tới lần vẽ đầu | 1.327 ms | 683 ms |
+| Bể 20 cá, tốc độ vẽ trong khoảng lấy mẫu | 12,6 FPS | 13,9 FPS |
+
+Vẫn thấy khựng trong mô phỏng, nhất là khi chuyển tab vườn (136–984 ms tới khung tiếp theo). Vườn ghi cả lần vẽ tĩnh đầu tiên từ bản này. Mẫu hoạt ảnh vườn quá ít để kết luận về FPS. Khi đi từ đảo sang bể rồi trở về, kiểm tra WebGL cho thấy cả ba lần dùng cùng một canvas và ngữ cảnh vẫn hoạt động. Bộ nhớ đệm chỉ giữ tối đa một vùng vẽ đã tháo trong 12 giây.
+
+## Lưu trữ bản đánh giá 3.4.0 trước đợt nâng cấp
+
 
 Map và Pet gồm **Nông trại, Đảo Pet và Nuôi cá**. Đợt rà soát này bắt đầu từ `f100ec6`. Các phép thử dùng dữ liệu giả trên máy phát triển.
 

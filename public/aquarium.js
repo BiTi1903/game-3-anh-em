@@ -1,3 +1,7 @@
+import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js';
+import {activePower,fishPower} from './fish-powers.js';
+import {companionMeal} from './companion.js';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 export const species=[
@@ -15,15 +19,20 @@ export const species=[
  ['Cá rồng san hô',330,'#d73762','#fff598','#95174d'],
  ['Kình ngư trăng',480,'#7788da','#fffaf1','#345691'],
  ['Long ngư cầu vồng',660,'#ff9bb2','#fff7b8','#7c46a9'],
- ['Phượng ngư thiên hà',900,'#6455c4','#7efffc','#e279b9']
+ ['Phượng ngư thiên hà',900,'#6455c4','#7efffc','#e279b9'],
+ ['Kỳ lân băng',1050,'#7bcce7','#fffaf0','#3565a7'],
+ ['Sư tử hỏa san',1220,'#eb472a','#ffdc74','#60203b'],
+ ['Cá kiếm ánh trăng',1390,'#4964bc','#b5f7ff','#24356a'],
+ ['Hải vương ngọc',1580,'#15aa8b','#fff2af','#224367'],
+ ['Thiên long tinh tú',1900,'#49358a','#ffce83','#ec799f']
 ];
-export const furniture=[['San hô đào',12],['Lụa biển',16],['Ngọc trai',34],['Cổng đá',56],['Tháp pha lê',92],['Hải quỳ',48],['Tàn tích',85],['Sen sao',125]];
+export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
 export const fishLimit=t=>8+t.rank*4;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
 const mealLimit=(t,stock)=>Math.max(0,Math.min(5,stock,filtration(t)-t.dirt));
-export function mealCount(t,now=Date.now(),stock=Infinity){
+export function mealCount(t,now=Date.now(),stock=foodStock(t,now).total){
  const limit=mealLimit(t,stock);
  let count=0;
  for(const f of t.fish){
@@ -32,15 +41,14 @@ export function mealCount(t,now=Date.now(),stock=Infinity){
  }
  return count
 }
-export function schoolMeal(t,now=Date.now(),stock=Infinity){
+export function schoolMeal(t,now=Date.now(),stock=foodStock(t,now).total){
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock))
 }
 export const nextTank=t=>[38,110,265][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
-export const decorCost=d=>d.rank<3?Math.ceil(furniture[d.type][1]*d.rank*.6):0;
-export const decorRefund=d=>Math.floor((furniture[d.type][1]+(d.rank>1?decorCost({...d,rank:1}):0)+(d.rank>2?decorCost({...d,rank:2}):0))/2);
-const point=n=>Number.isFinite(n)?Math.min(1,Math.max(-1,n)):0;
+export const decorCost=polishCost;
+export const decorRefund=salvage;
 const valid=id=>Number.isInteger(id)&&!!species[id];
 export const temperaments=['Hiếu động','Điềm tĩnh','Hòa đồng'];
 export const markings=['Tự nhiên','Vân ngọc','Sao biển','Cực quang'];
@@ -53,7 +61,7 @@ export const surveys=[
  {goal:2,pearls:35,drops:4,seeds:2},
  {goal:3,pearls:80,drops:6,seeds:4}
 ];
-const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,3),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare});
+const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,4),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare});
 export function aquarium(raw={},now=Date.now()){
  raw=raw||{};
  const fish=[],rank=count(raw.rank,3),list=Array.isArray(raw.fish)?raw.fish:[];
@@ -82,8 +90,8 @@ export function aquarium(raw={},now=Date.now()){
  const mapped=surveys.map(({goal},i)=>visits[i]>=goal&&raw.mapped?.[i]===true);
  const region=Number.isInteger(raw.region)&&visits[raw.region-1]>0?raw.region:0;
  const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
- const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:point(d.x),z:point(d.z)})):[];
- return {version:2,fish,reserve,seen,rank,decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
+ const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
+ return {version:2,fish,reserve,seen,rank,rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
   pearls:count(raw.pearls),dirt:count(raw.dirt,filtration({rank})),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
   egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
@@ -102,9 +110,9 @@ export function mealBonus(tank,f,now=Date.now()){
  if(!f.fed||c.hunger<45||c.health<70||c.joy<50)return 0;
  return 2+(nature(f)===2&&tank.fish.some(a=>a!==f&&a.id===f.id&&tank.dive?.key!==a.key)?1:0)
 }
-export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0)+[0,5,21,61][f.form||0];
+export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
 export const neededRank=id=>id>=12?3:id>=9||id===7?2:id>=4?1:0;
-export const needShells=id=>id>=12?3:id>=9?1:0;
+export const needShells=id=>id>=15?5+id-15:id>=12?3:id>=9?1:0;
 // The species guide must choose two eligible individuals for this exact
 // recipe. Never silently substitute a different species as the parent.
 export function pairing(tank,target){
@@ -128,6 +136,7 @@ export function care(tank,action,id,now=Date.now(),args={}){
   if(!tank.seen.includes(type))tank.seen.push(type);
   tank.seen.sort((a,b)=>a-b)
  }
+ if(action==='pack'||action==='fishTask')return getFood(tank,action,id,now);
  if(action==='region'){
   if(!Number.isInteger(id)||!biomes[id]||id&&!tank.visits[id-1]||tank.region===id)return false;
   tank.region=id
@@ -151,25 +160,29 @@ export function care(tank,action,id,now=Date.now(),args={}){
   if(at<0)return false;
   tank.fish.push(tank.reserve.splice(at,1)[0])
  }else if(action==='school'){
-  const list=schoolMeal(tank,now,args.farm?.food??Infinity);
+  const list=schoolMeal(tank,now,args.farm?.food);
   if(!list.length||id!==list.length)return false;
   for(const f of list)care(tank,'feed',f.key,now,args)
  }else if(action==='clean'&&tank.dirt){
-  tank.dirt=0
+  tank.dirt=0;countTask(tank,1,now)
  }else if(action==='feed'&&free(fish)&&tank.dirt<filtration(tank)&&!wait(fish,now)){
   const farm=args.farm,bonus=mealBonus(tank,fish,now);
-  if(farm&&!(farm.food>=1))return false;
+  if(farm?!(farm.food>=1):!spendMeal(tank,now))return false;
+  countTask(tank,0,now);
   const syrup=args.syrup!==false&&farm&&farm.nectar>0;
   if(farm)farm.food--;
   if(syrup)farm.nectar--;
   fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));tank.dirt++;
   fish.bond=Math.min(100,fish.bond+(farm?5:2)+Number(tank.region===neededRank(fish.id)+1));
-  tank.pearls+=2+bonus+level(fish)+(farm?2:0)+fishBonus(fish)+(fish.rare?1:0)+(syrup?3:0)
+  tank.pearls+=2+bonus+level(fish)+(farm?2:0)+fishBonus(fish)+(fish.rare?1:0)+(syrup?3:0);
+  companionMeal(fish,tank,args.path)
  }else if(action==='evolve'){
   const plan=fishUpgrade(tank,fish);
   if(!plan?.available||args.form!==plan.form)return false;
   tank.pearls-=plan.cost;tank.shells-=plan.shells;fish.form=plan.form
  }else if(action==='upgrade'&&tank.pearls>=nextTank(tank)){
+  const {free,at}=foodStock(tank,now);
+  tank.rations.free=free+5;tank.rations.at=at;
   tank.pearls-=nextTank(tank);tank.rank++
  }else if(action==='breed'&&room&&!tank.egg&&free(fish)){
   const mate=tank.fish.find(f=>f.key===args.mate),plan=breedPlan(fish,mate);
@@ -185,34 +198,25 @@ export function care(tank,action,id,now=Date.now(),args={}){
   tank.dive={area:args.area,key:id,ready:now+diveDuration(fish,args.area)*1000}
  }else if(action==='return'&&tank.dive&&tank.dive.ready<=now){
   tank.visits[tank.dive.area]++;
-  tank.pearls+=diveReward(tank.fish.find(f=>f.key===tank.dive.key),tank.dive.area);tank.shells+=1+tank.dive.area;tank.dive=null
- }else if(action==='place'&&Number.isFinite(args.x)&&Number.isFinite(args.z)){
-  const x=point(args.x),z=point(args.z);
-  if(Number.isInteger(args.move)&&tank.decor[args.move])Object.assign(tank.decor[args.move],{x,z});
-  else{
-   if(!Number.isInteger(id)||!furniture[id]||tank.decor.length>=12||tank.pearls<furniture[id][1])return false;
-   tank.pearls-=furniture[id][1];tank.decor.push({type:id,x,z,rank:1})
-  }
- }else if(action==='polish'&&Number.isInteger(id)&&tank.decor[id]){
-  const d=tank.decor[id],cost=decorCost(d);
-  if(!cost||args.rank!==d.rank+1||tank.pearls<cost)return false;
-  tank.pearls-=cost;d.rank++
- }else if(action==='remove'&&Number.isInteger(id)&&tank.decor[id]){
-  tank.pearls+=decorRefund(tank.decor[id]);tank.decor.splice(id,1)
- }else return false;
+  const diver=tank.fish.find(f=>f.key===tank.dive.key);
+  tank.pearls+=diveReward(diver,tank.dive.area);tank.shells+=diveShells(diver,tank.dive.area);tank.dive=null;
+  countTask(tank,2,now)
+ }else return decorate(tank,action,id,args);
  return true
 }
 
 // Meal levels track care. A separate permanent rank is bought per individual.
-export const forms=['Nguyên bản','Vây lụa','Vảy ngọc','Vương miện'];
+export const forms=['Nguyên bản','Vây lụa','Vảy ngọc','Vương miện','Thức tỉnh'];
+export const formName=(id,form)=>form===4?fishPower(id).name:forms[form];
 export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại'];
-export const fishBonus=f=>[0,1,2,4][f.form||0];
-export const diveReward=(f,i)=>dives[i][3]+fishBonus(f)*(i+1)*2;
-export const diveDuration=(f,i)=>Math.round(dives[i][2]*(1-.1*(f.form||0)));
+export const fishBonus=f=>[0,1,2,4,5][f.form||0]+(activePower(f)?.meal||0);
+export const diveReward=(f,i)=>dives[i][3]+[0,1,2,4,5][f.form||0]*(i+1)*2+(activePower(f)?.treasure||0);
+export const diveShells=(f,i)=>1+i+(activePower(f)?.shells||0);
+export const diveDuration=(f,i)=>Math.round(dives[i][2]*(1-.1*Math.min(3,f.form||0)-(activePower(f)?.speed||0)/100));
 export function fishUpgrade(tank,f){
- if(!f||f.form>=3)return null;
+ if(!f||f.form>=4)return null;
  const form=(f.form||0)+1;
- const [need,bond,cost,shells]=[[2,6,12,0],[4,18,42,1],[6,36,100,3]][form-1];
+ const [need,bond,cost,shells]=[[2,6,12,0],[4,18,42,1],[6,36,100,3],[6,65,240+f.id*10,5+neededRank(f.id)]][form-1];
  const available=level(f)>=need&&f.bond>=bond&&tank.pearls>=cost&&tank.shells>=shells&&tank.dive?.key!==f.key;
  return {form,need,bond,cost,shells,available}
 }
@@ -223,7 +227,8 @@ export function schoolMatches(tank,filter,now=Date.now()){
   filter===2?f.rare||neededRank(f.id)>0:filter===3&&fishUpgrade(tank,f)?.available)
 }
 export const hybrids=[
- [0,1,3],[1,2,8],[3,8,5],[4,5,7],[5,7,10],[7,10,12],[9,11,13],[12,13,14]
+ [0,1,3],[1,2,8],[3,8,5],[4,5,7],[5,7,10],[7,10,12],[9,11,13],[12,13,14],
+ [7,12,15],[6,11,16],[9,15,17],[13,16,18],[14,18,19]
 ];
 export const fieldNotes=[
  'Ba đai trắng nổi trên nền cam, thích luồn qua san hô.',
@@ -240,7 +245,12 @@ export const fieldNotes=[
  'Thân đỏ son, vây xếp lớp và hai sợi râu vàng.',
  'Vầng trăng bạc trên lưng xanh, đuôi ngang như cánh chim.',
  'Thân dài óng sắc cầu vồng, hai râu cong màu hổ phách.',
- 'Đuôi phượng nhiều tầng, ánh tím và xanh ngọc đan xen.'
+ 'Đuôi phượng nhiều tầng, ánh tím và xanh ngọc đan xen.',
+ 'Sừng băng xoắn trên trán, vây trong như sương.',
+ 'Vây lưng tỏa thành bờm đỏ. Vằn vàng như những đốm lửa.',
+ 'Mõm kiếm dài, lưng lam bạc và đuôi hình trăng non.',
+ 'Thân xanh lục tròn, vây xếp tầng viền vàng.',
+ 'Râu vàng, vảy tím điểm sao và dải đuôi nhiều lớp.'
 ];
 
 // These milestones only control the order in which tools are introduced.

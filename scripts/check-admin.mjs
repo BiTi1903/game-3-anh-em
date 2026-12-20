@@ -87,6 +87,7 @@ export async function checkAdmin(browser){
   const created=await page.request.post(url+'/api/profile',{data:{op:'new',account,password,data:player({name:'Thử'})}});
   assert.equal(created.status(),200);
   await page.fill('#accountName',account);await page.fill('#gamePass',password);
+  await page.check('#rememberName');
   await click('#gate button.sun');
   await page.waitForSelector('dialog.recovery p:text("Thông báo thử")');
   await click('dialog.recovery button');
@@ -101,6 +102,14 @@ export async function checkAdmin(browser){
   await page.waitForSelector('dialog.recovery p:text("Giá đã thay đổi")');
   await click('dialog.recovery button');await page.waitForFunction(()=>window.purchase===false);
   await checkDevices(browser,page,url,account,password);
+  await page.reload();
+  await page.waitForSelector('#profile .fullName:text("Bé Mây")');
+  if(await page.isVisible('dialog.recovery button'))await click('dialog.recovery button');
+  await click('#cardLink');await click('[data-act=signout]');
+  await page.waitForSelector('#gamePass');
+  assert.equal(await page.inputValue('#gamePass'),'');
+  assert.equal(await page.isChecked('#rememberName'),false);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('anh3.remember.v1')),null);
   assert.deepEqual(errors,[]);
   console.log('Passed admin device, publishing, player edit and layout checks.')
  }finally{

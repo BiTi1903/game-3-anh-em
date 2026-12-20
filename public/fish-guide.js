@@ -1,12 +1,13 @@
+import {fishPower} from './fish-powers.js';
 import {previewQueue} from './preview-queue.js';
 import * as T from './three.module.min.js';
 import {studio} from './models.js';
 import {software} from './render.js';
 import {swimmer} from './reef-models.js';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
 
 export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
- '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*50+'%"></span>':
+ '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"></span>':
  '<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
 // Standard fish come from scripts/fish-atlas.mjs. Render individual forms on demand.
 export function illustrations(book){
@@ -25,7 +26,7 @@ export function specimenStudio(){
  function picture(key){
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
-  model.root.rotation.set(id===9?1.1:.08,-.28,.09);
+  model.root.rotation.set(id===9?1.1:.12,-.39,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
   // Read these positions directly to avoid skinning a second time for bounds.
@@ -66,20 +67,21 @@ export function speciesPage(tank,id,btn){
  const parent=k=>'<span>'+portrait(k)+species[k][0]+'</span>';
  return '<section class="speciesCard"><div class="portraitBay" data-tier="'+rank+'"><strong>'+species[id][0]+'</strong>'+
   '<small>'+rarity[rank]+' · '+waters[rank]+'</small>'+portrait(id)+'</div>'+
-  '<div class="speciesWays"><p>'+fieldNotes[id]+'</p>'+
+  '<div class="speciesWays"><p>'+fieldNotes[id]+'</p><p>✦ '+fishPower(id).name+' · '+fishPower(id).label+'</p>'+
   '<div class="fishPrice"><b>Bể '+(rank+1)+'<small>'+(species[id][1]||5)+' ngọc'+(shells?' · '+shells+' vỏ ốc':'')+'</small></b>'+btn('offer','Chợ cá',id)+'</div>'+
   (pair?'<div class="parents">'+parent(pair[0])+'<i>+</i>'+parent(pair[1])+'</div>'+btn('pair','Lai tạo · Cấp 2',id):'')+
   tank.reserve.filter(f=>f.id===id).map(f=>'<small>#'+(f.key+1)+' · Bể phụ</small>').join('')+
-  owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div></section>'
+  owned.map(f=>btn('select','#'+(f.key+1)+' · '+formName(id,f.form),f.key)).join('')+'</div></section>'
 }
 export function progression(tank,f,btn,preview,free,library){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
  return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
-  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+forms[shown]+(shown?' · +'+fishBonus({form:shown})+' ngọc':'')+'</small>'+
+  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
-  (plan?'<div class="fishPrice"><b>'+forms[plan.form]+'<small>'+[...needs,plan.cost+' ngọc',plan.shells?plan.shells+' vỏ ốc':''].filter(Boolean).join(' · ')+'</small></b>'+
+  (plan?.form===4||shown===4?'<p class="powerNote">✦ '+fishPower(f.id).name+' · '+fishPower(f.id).label+'</p>':'')+
+  (plan?'<div class="fishPrice"><b>'+formName(f.id,plan.form)+'<small>'+[...needs,plan.cost+' ngọc',plan.shells?plan.shells+' vỏ ốc':''].filter(Boolean).join(' · ')+'</small></b>'+
    btn('evolve','Nâng #'+(f.key+1),f.key,!plan.available||!free,plan.form)+'</div>':'')
 }

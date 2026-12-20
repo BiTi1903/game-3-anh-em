@@ -1,3 +1,4 @@
+import {lockedSticker} from './stickers.js';
 import {aquarium} from '../public/aquarium.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
@@ -55,6 +56,10 @@ export async function roomChat(req,db,d){
  const me=await publicId(uid);
  const text=chatText(d.text);
  const emote=typeof d.emote==='string'&&d.emote!=='invite'&&Object.hasOwn(EMOTES,d.emote)?d.emote:'';
+ if(emote){
+  const reason=await lockedSticker(db,uid,[emote]);
+  if(reason)return error(reason,409)
+ }
  if(text||emote){
   await db.prepare("INSERT OR IGNORE INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES(?,'chat',?,'chat',0,'{}','[]')").bind(key,now).run()
  }
@@ -159,6 +164,10 @@ export async function plazaRoom(req,db,d){
  const roomCode=typeof d.roomCode==='string'&&/^[A-Z0-9]{6}$/.test(d.roomCode.toUpperCase())?d.roomCode.toUpperCase():'';
  const text=chatText(d.text);
  const emote=typeof d.emote==='string'&&Object.hasOwn(EMOTES,d.emote)?d.emote:'';
+ if(emote){
+  const reason=await lockedSticker(db,uid,[emote]);
+  if(reason)return error(reason,409)
+ }
  const target=typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
  const sql=(query,...args)=>db.prepare(query).bind(...args).first();
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);

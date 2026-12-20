@@ -68,8 +68,10 @@ export function previewQueue(root,attribute,capacity,draw){
     image=await offscreen(attribute,key);
     if(stamp!==version||!root.isConnected){image?.close();return}
     if(!pending.has(node)){image?.close();return}
+    // A concurrent panel may have finished the same preview first.
+    if(cache.has(key)){image?.close();image=cache.get(key)}
     image??=draw(key);
-    if(cache.size>=capacity){
+    if(!cache.has(key)&&cache.size>=capacity){
      const oldest=cache.keys().next().value;
      cache.get(oldest).close?.();cache.delete(oldest)
     }

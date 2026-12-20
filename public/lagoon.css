@@ -96,7 +96,7 @@
 .lagoon .refuge{padding:10px 13px;margin:9px auto;border:1px solid #abd8e1;border-radius:15px;background:#e0f6f4}
 .lagoon .refuge summary{cursor:pointer;font-weight:bold;color:#12626f}
 
-.lagoon .baseFish{background:url(art/reef-book.webp) no-repeat;background-size:500% 300%}
+.lagoon .baseFish{background:url(art/reef-book.webp) no-repeat;background-size:500% 400%}
 
 /* The side rails stay out of the swimming lanes. */
 .lagoon{--top:max(8px,var(--notch));--glass:linear-gradient(#124d70ef,#092e51eb)}
@@ -398,4 +398,22 @@
  .lagoon .reefItem b{font-size:12px}
  .lagoon .reefShelves{margin-block:4px}
  .lagoon .fishStock{margin:2px}
+}
+
+.reefPartner .reefHelper{display:inline-block;width:36px;height:36px;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;vertical-align:middle;margin-right:6px}
+.reefPartner select{max-width:100%;font:inherit;color:#134159;border:1px solid #9bb;min-height:40px;border-radius:12px;background:#fff}
+
+#tableGames .lagoon header [data-reef=pantry]{display:grid;gap:1px;align-content:center;padding:2px 10px;color:#ffe491;line-height:1.12;font-size:14px}
+#tableGames .lagoon header [data-reef=pantry] small{font-size:12px;color:#c1fff4;margin:0}
+#tableGames .lagoon header [data-reef=pantry].empty small{color:#ffb699}
+#tableGames .lagoon .feedSupply{max-width:420px;margin:auto;text-align:center}
+#tableGames .lagoon .feedSupply article{text-align:left}
+#tableGames .lagoon .feedSupply h3{margin:16px 0 5px}
+#tableGames .lagoon .feedSupply [data-reef=fishTask]{background:#ffda79;color:#684109}
+#tableGames .lagoon .powerNote{color:#733d88;font-size:13px;padding:5px 8px;background:#f7efff;border-radius:12px}
+@media(max-width:360px){
+ #tableGames .lagoon header{gap:4px}
+ #tableGames .lagoon header [data-reef=pantry]{font-size:12px;padding-inline:6px}
+ #tableGames .lagoon header strong{font-size:13px}
+ #tableGames .lagoon header .water{font-size:11px}
 }

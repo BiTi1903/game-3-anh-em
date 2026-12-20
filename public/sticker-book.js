@@ -1,0 +1,25 @@
+// Stable chat keys and photo IDs. All goals are lifetime counters, never balances.
+export const firstAnimal=12;
+export const animals=[
+ ['chick','Gà con','Hái nông sản','harvests',3],
+ ['cow','Bò sữa','Giao đơn','delivered',2],
+ ['puppy','Cún mừng','Ấp Pet','hatched',2],
+ ['piglet','Heo đào','Nấu món','cooked',3],
+ ['duck','Vịt thủy thủ','Sưu tầm cá','seen',4],
+ ['bunny','Thỏ hoa','Hái nông sản','harvests',40],
+ ['panda','Gấu trúc','Pet làm việc','jobs',6],
+ ['fox','Cáo lửa','Đi thám hiểm','trips',5],
+ ['orca','Cá voi sao','Sưu tầm cá','seen',10],
+ ['unicorn','Kỳ lân','Ấp Pet','hatched',12],
+ ['drake','Rồng ngọc','Thức tỉnh Pet','awakened',2],
+ ['firebird','Phượng vàng','Hái nông sản','harvests',250]
+].map(([key,name,task,field,goal],i)=>({key,name,task,field,goal,id:firstAnimal+i}));
+const byKey=new Map(animals.map(a=>[a.key,a]));
+export const animalFor=key=>byKey.get(key);
+export function stickerProgress(user,a){
+ const tank=user?.aquarium;
+ const raw=a.field==='seen'?[...(tank?.seen||[]),...(tank?.fish||[]).map(f=>f.id),...(tank?.reserve||[]).map(f=>f.id)]:user?.farm?.[a.field];
+ const count=Array.isArray(raw)?new Set(raw).size:Number.isSafeInteger(raw)?Math.max(0,raw):0;
+ const value=Math.min(count,a.goal);
+ return {open:value>=a.goal,label:a.task+' · '+value+'/'+a.goal}
+}

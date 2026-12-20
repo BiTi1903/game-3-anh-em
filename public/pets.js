@@ -1,3 +1,4 @@
+import {mythicPet} from './mythic-pets.js';
 import {dragonModel} from './dragon.js';
 import {taper} from './skin.js';
 import {talent} from './pet-traits.js';
@@ -50,6 +51,7 @@ export function makePet(parent,id,kit,grade=0){
  const pet=group(parent);
  pet.name='pet';
  if([6,12,14,20].includes(id))return dragonModel(pet,id,grade,kit);
+ if(id>=30&&id<=32)return mythicPet(pet,id,grade,kit);
  if(id>=22&&id<=29)return islandPet(pet,id,grade,kit);
  if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
@@ -437,7 +439,10 @@ const chatter=[
  'Đuôi tớ làm khăn choàng được đấy!|Một chiếc lá đỏ dành cho cậu.|Leo cây với tớ nhé!|Táo trên cành chín rồi.',
  'Đợi tớ xòe đuôi nhé!|Nắng óng như vàng.|Một điệu múa cho cậu!|Đếm giúp tớ mấy mắt ngọc nào!',
  'Cú thức để ngắm trăng.|Trăng tròn như mắt tớ!|Thư từ ngân hà đến đây!|Chúc cậu mơ thật đẹp.',
- 'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!'
+ 'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!',
+ 'Tớ nghe mầm cây thức giấc!|Mình đón sương đầu ngày nhé.|Cậu thấy sừng ngọc của tớ không?|Một lá mới mọc rồi!',
+ 'Có tiếng sóng trong vỏ ốc đấy.|Mình đua với cá nhé!|San hô đang nở hoa!|Tớ mang biển lên trời.',
+ 'Nắng ngủ trên đuôi tớ.|Cậu đếm hộ tớ mấy chiếc bóng đi!|Đêm nay mình ngắm trăng nhé.|Meo! Mặt trời đâu mất rồi?'
 ]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){

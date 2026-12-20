@@ -395,7 +395,6 @@ export async function enterIsland(user,sendRoom){
   paying=false;clearTimeout(receiptTimer);refresh();
   if(!stats)toast('Đã nhận thưởng · +'+detail.coins+' vàng · +'+detail.xp+' XP')
  });
- let gathering;
  let pollTimer,inflight,serial=0,lastRound=-1,badSince=0,completed=false;
  async function call(op,extra={}){
   const seat={code:connection?.code,me:me(),token:connection?.token};
@@ -410,7 +409,7 @@ export async function enterIsland(user,sendRoom){
    const photo=booth?.send();
    const active=owner()&&connection?.phase==='lobby'&&(sideGame?.roomInfo?.()||kitchen?.roomInfo()||duels?.roomInfo());
    const activity=active&&!active.full&&!active.locked?{kind:active.kind,code:active.code}:undefined;
-   payload={...info(),op,photo,activity,island:gathering?.state,maze:maze?.send(),...seat,...extra}
+   payload={...info(),op,photo,activity,maze:maze?.send(),...seat,...extra}
   }
   payload.payout=true;
   const body=payload.frame?.compact?JSON.stringify(payload,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v):JSON.stringify(payload);
@@ -442,7 +441,6 @@ export async function enterIsland(user,sendRoom){
   if(r.inputsOnly)r.players=r.players.map(p=>({...connection.players.find(q=>q.id===p.id),...p}));
   const wasPlaying=connection?.phase==='playing';
   connection={...r,token:r.token??connection?.token};
-  gathering?.update?.()
   if(r.race){
    if(inMaze()&&maze&&!maze.racing)closeMaze();
    r.race.received=performance.now();
@@ -606,6 +604,16 @@ export async function enterIsland(user,sendRoom){
   return openSide(kind==='pool'?()=>import('./pool.js'):()=>import('./card-table.js'),code)
  }
  const loadFarm=()=>import('./pet-farm.js'),loadTank=()=>import('./fish.js');
+ // Preload code for previously visited areas only, never a renderer.
+ const connectionInfo=navigator.connection;
+ if(window.requestIdleCallback&&!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType)){
+  const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&loadTank].filter(Boolean);
+  const warmArea=()=>{
+   if(document.hidden||modal.open||running||busy||!visits.length)return;
+   visits.shift()().catch(()=>{}).finally(()=>{if(visits.length)requestIdleCallback(warmArea)})
+  };
+  if(visits.length)requestIdleCallback(warmArea)
+ }
  // Start fetching on touch, but don't allocate a scene or change modes
  // until click confirms it wasn't a cancelled gesture.
  $('#hobbies').addEventListener('pointerdown',e=>{
@@ -615,15 +623,9 @@ export async function enterIsland(user,sendRoom){
   if(action==='fish')loadTank().catch(()=>{})
  },{passive:true});
  function visitFarm(extra={}){
-  const party=connection?{code:connection.code,state:null,notify(){
-   if(connection?.code===this.code&&!inflight&&!busy)schedule(40)
-  },leave(){if(gathering===this)gathering=null}}:null;
-  return openMode(loadFarm,lib=>{
-   gathering=party;
-   return lib.openFarm({party,
-   ...extra,user,refresh,tone,panel,toast,esc,guests:()=>people().filter(p=>p.id!==me()).slice(0,3),visit:offline?null:args=>call('plaza',args),exit:close
-   })
-  })
+  return openMode(loadFarm,lib=>lib.openFarm({
+   ...extra,user,refresh,tone,panel,toast,esc,visit:offline?null:args=>call('plaza',args),exit:close
+  }))
  }
  function openSide(load,joinCode,direct=false){
   return openMode(load,lib=>{
@@ -746,7 +748,7 @@ export async function enterIsland(user,sendRoom){
  });
  modal.addEventListener('cancel',e=>{e.preventDefault();if(mode!=='result')close()});
  document.addEventListener('keydown',e=>{
-  if($('#friendPicker')?.open)return;
+  if($('#friendPicker')?.open||$('#roomNotice')?.open)return;
   if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(mode==='join'||mode==='joinPhoto')handlers.enter();if(mode==='profile')handlers.rename();}
   if(e.key==='Escape'&&!modal.open&&sideGame){sideGame.back();return}
   if(e.key==='Escape'&&!modal.open&&!$('#duels').hidden){duels.back();return}
@@ -813,7 +815,7 @@ export async function enterIsland(user,sendRoom){
   if(!/^[A-Z0-9]{6}$/.test(code)||busy)return;
   const isTable=kind==='pool'||kind==='tienlen';
   if(isTable&&!$('#lobby').hidden)return enterTable(kind,code);
-  if(currentRoom()?.code===code){
+  if(currentRoom()?.code===code&&currentRoom()?.kind===kind){
    if(kind==='photo'&&!booth?.active())return groupPhoto();
    if(kind==='maze'&&!inMaze())return openMaze();
    toast('Bạn đang ở phòng này.');return
@@ -847,7 +849,7 @@ export async function enterIsland(user,sendRoom){
   $('#confirmSwitch').onclick=switchRoom
  }
  const plaza=bootPlaza({
-  offline,call,info,currentRoom,copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
+  user,offline,call,info,currentRoom,copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:joinInvitation,inviteRoom:()=>perform('create',{silent:true}),
   toast,tone,chime:()=>tone('request'),esc
  });

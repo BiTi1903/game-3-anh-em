@@ -1,11 +1,17 @@
+import {foodStock,foodProgress,fishTasks,packSize,packPrice,refillMs} from './fish-food.js';
+import {companionPath} from './companion.js';
+import {away,masteryNames,tend,petLevel} from './farm.js';
+import {options} from './closet.js';
+import {petName} from './garden-guide.js';
 import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js';
 import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js';
 import {changeSeason,fishAction} from './world.js';
 import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution,mealCount,schoolMeal} from './aquarium.js';
 import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
+import {formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
 import {glyph,dismissSheet,rewardTap} from './scene-ui.js';
-import {reefScene} from './reef.js';
+import {tankView} from './tank-view.js';
+import {sceneSurface} from './scene-surface.js';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về bể">×</button>';
@@ -18,11 +24,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
  if(!user.islandSeason&&changeSeason(user))refresh();
  const tank=user.aquarium=aquarium(user.aquarium);
  root.innerHTML='<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm mặt nước để thả thức ăn. Chạm cá để chọn hoặc bỏ chọn. Nhấn Enter để thả thức ăn."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
-  '<header>'+btn('exit','‹ Sảnh')+'<div class="reefTitle"><strong>Rạn San Hô</strong><span class="water"></span></div><b></b><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
-  '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Đặt lại góc nhìn">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">⛶</button></div>'+
+  '<header>'+btn('exit','‹ Sảnh')+'<div class="reefTitle"><strong>Rạn San Hô</strong><span class="water"></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
+  '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Thu phóng" aria-expanded="false">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">⛶</button></div>'+
   '<div class="reefShortcuts">'+tool('library','Thư viện')+'<button data-reef="school" aria-pressed="false"><span></span><small></small></button></div>'+
   '<footer><div class="reefDepth" hidden>'+['Hàng sau','Ở giữa','Phía trước'].map((name,i)=>btn('depth',name,i-1)).join('')+btn('cancelPlace','Hủy')+'</div><output aria-live="polite"></output><div class="bar">'+tool('clean','Dọn bể')+tool('book','Đàn cá')+tool('shop','Cửa hàng')+tool('decor','Bố trí')+(visitFriends?btn('friends',glyph('map')+'<span>Bạn</span>'):'')+'</div></footer><dialog aria-label="Sổ cá"></dialog></section>';
- const $=q=>root.querySelector(q),book=$('dialog'),canvas=$('canvas'),spot=$('.feedSpot');
+ const $=q=>root.querySelector(q),book=$('dialog'),surface=sceneSurface($('canvas')),canvas=surface.canvas,spot=$('.feedSpot');
  let earned=0,spread=false,portions=1;
  let active=tank.fish.find(f=>f.key===user.reefFocus&&f.key!==tank.dive?.key)||tank.fish.find(f=>f.key!==tank.dive?.key)||tank.fish[0],notice='',until=0,feeding=false,placing=null,tab=0,rich=false,syrup=true,closed=false;
  const images=illustrations(book);
@@ -44,7 +50,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
   if(+display.dataset.region!==tank.region){
    display.dataset.region=tank.region;write('header strong',biomes[tank.region])
   }
-  write('header b','✦ '+tank.pearls);
+  const stock=foodStock(tank),r=foodProgress(tank);
+  write('header [data-reef=pantry] span','✦ '+tank.pearls);
+  write('header [data-reef=pantry] small',(rich?'Vườn '+user.farm.food:'Cám '+stock.total)+(fishTasks.some(([,goal],j)=>!(r.claimed&(1<<j))&&r.done[j]===goal)?' ●':''));
+  $('[data-reef=pantry]').classList.toggle('empty',!rich&&!stock.total);
   const purity=Math.max(0,Math.round(100-pollution(tank)*20));
   write('.water','Sạch '+purity+'% · Bể '+(tank.rank+1));
   if(display.dataset.water!==String(purity)){
@@ -60,7 +69,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    const selected=String(+button.dataset.id===placing.z);
    if(button.getAttribute('aria-pressed')!==selected)button.setAttribute('aria-pressed',selected)
   }
-  const count=tank.fish.length>1&&!feeding&&!placing?mealCount(tank,Date.now(),rich?user.farm?.food:Infinity):0;
+  const count=tank.fish.length>1&&!feeding&&!placing?mealCount(tank,Date.now(),rich?user.farm?.food:stock.total):0;
   const batch=$('[data-reef=school]');
   if(batch.hidden!==(count<2))batch.hidden=count<2;
   if(count<2)spread=false;
@@ -69,14 +78,36 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
   write('[data-reef=school] small',rich?count+' phần'+(syrup&&user.farm?.nectar?' + '+Math.min(count,user.farm.nectar)+' mật':''):'');
   if(+batch.dataset.id!==count)batch.dataset.id=count;
   write('output',placing?'Chạm để đặt '+furniture[placing.type][0]:Date.now()<until?notice:spread?'Chạm nước · '+count+' cá':rich?'Thức ăn vườn · '+user.farm.food+' phần':
-   tank.dirt>=filtration(tank)?'Dọn bể để cho ăn tiếp':tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
+   !stock.total?'Hết cám · Chạm Cám để bổ sung':tank.dirt>=filtration(tank)?'Dọn bể để cho ăn tiếp':tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
    tank.dive&&left(tank.dive.ready)===0?'Đã về bến · Lặn biển':'');
   const step=!user.hideFishGuide&&!feeding&&!placing&&!display.classList.contains('reefCinema')&&tankStep(tank,access,t);
   if(step)coach.show(step[0]==='feed'?spot:$('.bar [data-reef='+step[0]+']'),step[1]);
   else coach.clear();
  }
+ function pantry(){
+  const r=foodProgress(tank),stock=foodStock(tank);
+  tab=-1;preview=false;
+  book.innerHTML='<div class="reefHead"><h3>Thức ăn cho cá</h3>'+closeBook+'</div>'+
+   '<section class="feedSupply" data-day="'+r.day+'"><strong>'+stock.total+' phần cám · ✦ '+tank.pearls+'</strong>'+
+   '<p class="refill"></p>'+row('Thêm '+packSize+' phần','Cám mua và quà được giữ riêng',btn('pack','Mua · '+packPrice+' ✦',0,tank.pearls<packPrice||r.extra+packSize>999))+
+   (user.farm?.food?row('Thức ăn vườn',user.farm.food+' phần',btn('rich',rich?'Tắt':'Dùng')):'')+
+   '<h3>Nhiệm vụ hôm nay</h3>'+fishTasks.map(([name,goal,amount],j)=>{
+    const done=r.claimed&(1<<j),ready=r.done[j]===goal;
+    return row(name+' · '+r.done[j]+'/'+goal,'+'+amount+' phần cám',done?'✓':ready?btn('fishTask','Nhận',j,r.extra+amount>999):'')
+   }).join('')+'</section>';
+  showBook();tickBook()
+ }
  function tickBook(){
   if(document.hidden||!book.open)return;
+  const supply=book.querySelector('.feedSupply');
+  if(supply){
+   const r=foodProgress(tank),stock=foodStock(tank);
+   if(+supply.dataset.day!==r.day){pantry();return}
+   write('.feedSupply strong',stock.total+' phần cám · ✦ '+tank.pearls);
+   const seconds=left(stock.next);
+   write('.refill','Miễn phí '+stock.free+'/'+stock.cap+' · '+(seconds?'Thêm 1 sau '+Math.floor(seconds/60)+'p '+seconds%60+'s':'Hồi 1 phần mỗi '+refillMs/60000+' phút'));
+   return
+  }
   const t=wait(active);
   if(schoolFilter===1&&book.querySelector('.schoolPicker')&&schoolMatches(tank,1).map(f=>f.key).join(',')!==shownKeys){panel(0);return}
   if(tab===0&&book.querySelector('.vitals')){
@@ -114,7 +145,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
  }
  unlock();
  const [zoomIn,zoomReset,zoomOut]=display.querySelectorAll('[data-reef=zoom]');
- const reef=reefScene(canvas,tank,{
+ const reef=tankView(surface,tank,{
   zoom(value){
    // Even before the toolbar unlocks, a pinch must be reversible.
    if(!(access&2)){
@@ -123,6 +154,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    }
    const label=Math.round(value*10)/10+'×';
    if(zoomReset.textContent!==label)zoomReset.textContent=label;
+   zoomReset.setAttribute('aria-label',value===1?'Thu phóng':'Đặt lại góc nhìn');
+   view.classList.toggle('changed',value!==1);
    if(zoomIn.disabled!==(value>=1.95))zoomIn.disabled=value>=1.95;
    if(zoomOut.disabled!==(value<=.76))zoomOut.disabled=value<=.76
   },
@@ -132,12 +165,13 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    if(marked)say(species[f.id][0]+(wait(f)?' · No '+wait(f)+'s':' · Chạm nước để cho ăn'));
    else{until=0;hud()}
   },
-  batch:now=>spread?schoolMeal(tank,now,rich?user.farm?.food:Infinity):null,
+  batch:now=>spread?schoolMeal(tank,now,rich?user.farm?.food:undefined):null,
   dropped(f,count,now){
    // The accepted interaction is the transaction. Animation is cosmetic and
    // can be interrupted by navigation, pause or a lost graphics context.
+   if(!rich&&!foodStock(tank,now).total){pantry();return false}
    const before=tank.pearls;
-   if(feeding||!fishAction(user,count>1?'school':'feed',count>1?count:f.key,{rich,syrup},now)){say('Chưa thể cho ăn.');return false}
+   if(feeding||!fishAction(user,count>1?'school':'feed',count>1?count:f.key,{rich,syrup,helper:user.farm?.helper},now)){say('Chưa thể cho ăn.');return false}
    portions=count;earned=tank.pearls-before;
    feeding=true;active=f;user.reefFocus=f.key;
    if(!user.farm?.food)rich=false;
@@ -152,8 +186,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    reef.sync();tone('reward');say((portions>1?portions+' cá':fishName(f))+' · +'+earned+' ngọc')
   },
   place(x){
-   const {type,move,z}=placing;placing=null;
-   commit('place',type,{x,z,move});reef.zoom(0)
+   const {type,move,z,from}=placing;placing=null;
+   commit('place',type,{x,z,move,from});reef.zoom(0)
   }
  });
  function expedition(f){
@@ -165,7 +199,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    const send=mission?'':btn('dive',level(f)<l?'Cấp '+l:diveDuration(f,j)+' giây',j,!free(f)||level(f)<l||tank.fish.length===1);
    const prize=done?'✓ Đã nhận quà khảo sát':pearls+' ngọc · '+drops+' lượt tưới'+(seeds?' · '+seeds+' hạt hiếm':'');
    return '<section class="seabed" data-zone="'+j+'">'+
-    row(name+' · Cấp '+l,diveReward(f,j)+' ngọc · '+(j+1)+' vỏ ốc',send)+
+    row(name+' · Cấp '+l,diveReward(f,j)+' ngọc · '+diveShells(f,j)+' vỏ ốc',send)+
     row('Khảo sát '+Math.min(visits,goal)+'/'+goal,prize,!done&&visits>=goal?btn('survey','Nhận quà',j):visits?btn('region',tank.region===j+1?'Đang ở':'Đến vùng',j+1,tank.region===j+1):'')+'</section>'
   }).join('')+'<p>Tưới tự động khi gieo · Nhanh hơn 25%.</p>'
  }
@@ -208,7 +242,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
   coach.clear();
   if(!book.open)book.showModal();
   clearInterval(bookTimer);
-  if(book.querySelector('.vitals,[data-ready],.schoolPicker'))bookTimer=setInterval(tickBook,500)
+  if(book.querySelector('.vitals,[data-ready],.schoolPicker,.feedSupply'))bookTimer=setInterval(tickBook,500)
  }
  let shownKeys='';
  function fishStrip(matches){
@@ -240,8 +274,22 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    return item('<span class="reefOrnament" style="background-position:'+id%4*100/3+'% '+Math.floor(id/4)*100+'%"></span>',name,tank.decor.length>=12?'Đã đủ 12 món':count?'Trong bể · '+count:'Chọn vị trí',btn('place',cost+' ngọc',id,tank.pearls<cost||tank.decor.length>=12))
   }).join('');
   else items='<div class="reefUpgrade">'+glyph('water')+'<b>Bể cấp '+(tank.rank+1)+'</b><p>'+limit+' chỗ · Lọc '+filtration(tank)+' lượt</p>'+
-   (tank.rank<3?'<p>Thêm 4 chỗ và 5 lượt lọc</p>':'')+btn('upgrade',upgrade,0,tank.rank===3||tank.pearls<nextTank(tank))+'</div>';
+   (tank.rank<3?'<p>Thêm 4 chỗ, 5 lượt lọc và 5 phần cám</p>':'')+btn('upgrade',upgrade,0,tank.rank===3||tank.pearls<nextTank(tank))+'</div>';
   return '<div class="reefShelves">'+categories+'</div>'+status+'<div class="reefShop">'+items+'</div>'
+ }
+ function helperCard(){
+  const farm=user.farm,k=farm?.helper;
+  if(!k)return '';
+  const titles=options.find(o=>o.slot===32).list;
+  const name=i=>petName(user.petNames?.[i])||titles[i];
+  const rank=farm.mastery[k],path=companionPath(k,rank||1);
+  const choices=farm.hatched.filter(i=>!away(farm,i));
+  const icon='<i class="reefHelper" style="background-position:'+(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%"></i>';
+  return '<details class="reefPartner"><summary>'+icon+name(k)+' · Cấp '+petLevel(user,k)+'</summary>'+
+   '<p>Trợ thủ chung · '+masteryNames[rank]+'</p>'+
+   '<p>'+(rank?'Mỗi bữa +1 thân thiết. ':'Nâng bậc Đồng hành trong Sổ Pet để mở. ')+species[path.fish][0]+' '+path.reward+'.</p>'+
+   (choices.length<2?'':'<label>Đổi trợ thủ <select aria-label="Đổi trợ thủ">'+choices.map(i=>'<option value="'+i+'"'+(i===k?' selected':'')+'>'+name(i)+'</option>').join('')+'</select></label>')+
+   '</details>'
  }
  function panel(i=tab){
   if(!(access&tools[i])&&!(i===1&&shelf===1&&access&8))return;
@@ -256,7 +304,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    active=matches[0];preview=false;remember();reef.select(active.key)
   }
   const f=active,room=tank.fish.length<fishLimit(tank);
-  const fish=()=>tank.fish.map(a=>row(fishName(a),forms[a.form]+' · Cấp '+level(a)+(busy(a)?' · Đi lặn':' · '+a.meals+' bữa'),btn('select',a===f?'Đã chọn':'Chọn',a.key),portrait(a.id,a.form,a.rare,a.mark))).join('');
+  const fish=()=>tank.fish.map(a=>row(fishName(a),formName(a.id,a.form)+' · Cấp '+level(a)+(busy(a)?' · Đi lặn':' · '+a.meals+' bữa'),btn('select',a===f?'Đã chọn':'Chọn',a.key),portrait(a.id,a.form,a.rare,a.mark))).join('');
   const tabs=names.map((n,j)=>'<button data-reef="tab" data-id="'+j+'" aria-pressed="'+(j===i)+'">'+n+'</button>');
   const detail=i===5&&entry>=0;
   const head='<div class="reefNav"><div class="reefHead">'+(detail?btn('tab','‹ Thư viện',5):'')+
@@ -268,7 +316,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    fishStrip(matches)+
    '<section class="fishFocus">'+progression(tank,f,btn,preview,free(f),!!(access&2))+'</section>'+
    '<section class="fishCare"><div class="vitals">'+['Đói','Vui','Sức khỏe','Thân thiết'].map((s,j)=>'<span>'+s+' <b data-vital="'+j+'"></b></span>').join('')+'</div><p class="careTip"></p>'+
-   (visitFriends?btn('friends','Ghé bể bạn'):'')+
+   helperCard()+(visitFriends?btn('friends','Ghé bể bạn'):'')+
    (user.farm?.food?row('Thức ăn vườn',user.farm.food+' phần',btn('rich',rich?'Tắt':'Dùng')):'')+
    (user.farm?.food&&user.farm?.nectar?row('Mật','+3 ngọc',btn('syrup',syrup?'Đang bật':'Đã tắt')):'')+
    '<details><summary>Đặc tính &amp; thưởng</summary><p>'+temperaments[nature(f)]+' · '+markings[f.mark]+' · '+biomes[neededRank(f.id)+1]+' (+1 thân/bữa)</p>'+
@@ -288,6 +336,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    tank.decor.map((d,j)=>row(furniture[d.type][0]+' #'+(j+1),'Cấp '+d.rank+(d.rank===3?' · Tối đa':d.rank===1?' · Thêm lá':' · Thêm pha lê'),
     '<div class="ornamentTools">'+(d.rank<3?btn('polish','Nâng · '+decorCost(d),j,tank.pearls<decorCost(d)):'')+btn('move','Dời',j)+btn('remove','Thu +'+decorRefund(d),j)+'</div>')).join('');
   book.innerHTML=head+body;
+  const select=book.querySelector('.reefPartner select');
+  if(select)select.onchange=()=>{
+   if(tend(user,+select.value,'helper')){save();tone('reward')}
+   panel(0);book.querySelector('.reefPartner').open=true
+  };
   if(i===1&&!(access&8))lockTool(book.querySelector('[data-reef=shelf][data-id="1"]'),reefHints[8]);
   for(const button of book.querySelectorAll('.reefTabs button')){
    const mask=tools[+button.dataset.id];
@@ -310,7 +363,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    if(!fishAction(user,op,id))return;
    unlock();save();tone('reward');panel();return
   }
-  if(!fishAction(user,op,id,args)){say('Chưa đủ điều kiện.');return}
+  if(!fishAction(user,op,id,args)){
+   if(book.open)panel();else say(op==='place'?'Chưa thể đặt món này. Ngọc vẫn được giữ.':'Chưa đủ điều kiện.');
+   return
+  }
   if(op==='buy'||op==='hatch'||op==='release')active=tank.fish.at(-1);
   if(!tank.fish.includes(active)||busy(active))active=tank.fish.find(f=>!busy(f))||tank.fish[0];
   user.reefFocus=active.key;unlock();reef.sync();save();tone(op==='clean'?'water':op==='breed'?'breed':'reward');
@@ -318,7 +374,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    if(['shelter','release','evolve','sell','breed','dive','upgrade','polish','remove','return'].includes(op))panel();
    else book.close()
   }
-  say(({buy:'Chào bạn mới!',place:'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',clean:'Nước trong veo!'})[op]||'Đã cập nhật bể')
+  say(({buy:'Chào bạn mới!',place:args?.move!==undefined?'Đã dời đồ · Miễn phí':'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',clean:'Nước trong veo!'})[op]||'Đã cập nhật bể')
  }
  root.onclick=e=>{
   const b=e.target.closest('[data-reef]');if(!b||b.disabled)return;
@@ -338,7 +394,12 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
    b.setAttribute('aria-pressed',String(hide));b.setAttribute('aria-label',hide?'Hiện giao diện':'Ẩn giao diện');hud();return
   }
   if(op==='exit'){onBack();return}
-  if(feeding&&['book','library','shop','decor','help'].includes(op)){say('Đợi cá ăn xong nhé!');return}
+  if(feeding&&['book','library','shop','decor','help','pantry'].includes(op))reef.finishMeal();
+  if(op==='pantry'){placing=null;pantry();tone('guide');return}
+  if(op==='pack'||op==='fishTask'){
+   if(fishAction(user,op,id)){save();tone('reward');rewardTap()}
+   pantry();return
+  }
   if(op==='pair'){
    if(!(access&16)){
     book.innerHTML='<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Nuôi hai cá đến cấp 2 để mở Lai tạo. Mỗi cá cần 3 bữa.</p>'+btn('tab','Xem đàn cá');
@@ -377,14 +438,22 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
   if(op==='help'){
    tone('guide');
    const goals=[[1,'Bữa đầu','feed'],[2,'Cửa hàng','shop'],[4,'Lặn biển','book'],[8,'Trang trí','decor'],[16,'Lai tạo','library']];
-   book.innerHTML='<div class="reefHead"><h3>Nuôi cá</h3>'+closeBook+'</div><p>Chạm nước để thả thức ăn. Chạm cá để chọn riêng, chạm lại để bỏ chọn. Bật Rải đàn rồi chạm nước để cho tối đa 5 cá ăn. Thức ăn vườn chỉ dùng khi bạn bật trong Đàn cá.</p>'+
+   book.innerHTML='<div class="reefHead"><h3>Nuôi cá</h3>'+closeBook+'</div><p>Mỗi cá ăn 1 phần. Chạm Cám để mua bằng ngọc, nhận quà nhiệm vụ hoặc xem giờ hồi miễn phí. Chạm nước để cho ăn. Chạm cá để chọn riêng, chạm lại để bỏ chọn. Bật Rải đàn rồi chạm nước để cho tối đa 5 cá ăn. Thức ăn vườn chỉ dùng khi bạn bật trong Đàn cá.</p>'+
     (!(access&4)?btn('coach',user.hideFishGuide?'Chỉ cho tôi':'Tắt chỉ dẫn'):'')+
     goals.map(([mask,label,icon])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+(access&mask?'✓ Đã mở':reefHints[mask])+'</p>').join('')+
     (user.islandArchive?'<p>Bản lưu cũ nằm trong Cài đặt ở sảnh.</p>':'');
    showBook();book.scrollTop=0;return
   }
   if(op==='depth'&&placing){placing.z=id;hud();return}
-  if(op==='zoom'){reef.zoom(id*.19);return}
+  if(op==='zoom'){
+   if(!id){
+    const open=!view.classList.contains('changed')&&!view.classList.contains('expanded');
+    view.classList.toggle('expanded',open);
+    zoomReset.setAttribute('aria-expanded',String(open));
+    if(open)return
+   }
+   reef.zoom(id*.19);return
+  }
   if(op==='friends'&&visitFriends){book.close();visitFriends();return}
   if(op==='close'){preview=false;book.close();return}
   if(op==='cancelPlace'){placing=null;reef.zoom(0);hud();return}
@@ -392,16 +461,18 @@ export function openTable({root,user,save,refresh=save,tone,onBack,visitFriends}
   if(op==='scene'){tank.theme=(tank.theme+1)%3;save();panel();return}
   if(op==='syrup'){syrup=!syrup;panel();return}
   if(op==='school'){spread=!spread;until=0;hud();return}
-  if(op==='rich'){rich=!rich;panel();return}
+  if(op==='rich'){rich=!rich;if(tab<0)pantry();else panel();return}
   if(op==='select'||op==='jump'){
    const choice=tank.fish.find(f=>f.key===id);if(!choice)return;
    if(op==='select')schoolFilter=0;
    preview=false;active=choice;remember();reef.select(id);panel(0);book.scrollTop=0;until=0;return
   }
   if(op==='sell'){book.innerHTML='<h3>Bán '+fishName(active)+'?</h3><p>Tiến độ nuôi con cá này sẽ mất.</p>'+btn('tab','Giữ lại')+btn('confirm','Bán · '+sellPrice(active)+' ngọc',id);return}
-  if(op==='polish'){commit(op,id,{rank:tank.decor[id].rank+1});return}
+  if(['polish','remove','move'].includes(op)&&!tank.decor[id]){panel(4);return}
+  if(op==='polish'){commit(op,id,{rank:tank.decor[id].rank+1,from:{...tank.decor[id]}});return}
+  if(op==='remove'){commit(op,id,{from:{...tank.decor[id]}});return}
   if(op==='move'||op==='place'){
-   placing=op==='move'?{type:tank.decor[id].type,move:id}:{type:id};
+   placing=op==='move'?{type:tank.decor[id].type,move:id,from:{...tank.decor[id]}}:{type:id};
    placing.z=op==='move'?Math.round(tank.decor[id].z):0;
    book.close();reef.zoom(0);hud();return
   }

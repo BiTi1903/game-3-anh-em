@@ -162,6 +162,8 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 #gate .gateLinks summary{cursor:pointer;line-height:30px}
 #gate .gateLinks details>div{display:grid;grid-template-columns:1fr 1fr;align-items:center}
 #gate .loginOptions,#gate .loginOptions label{display:flex;align-items:center;gap:6px;justify-content:space-between;font:14px Nunito;min-height:38px;margin:0}
+#gate .loginOptions label{font-size:clamp(11px,3.3vw,14px);gap:4px}
+#gate .loginOptions #forgot{font-size:clamp(11px,3.3vw,14px);white-space:nowrap}
 #gate #rememberName{width:19px;height:19px;accent-color:#0c729d}
 #gate #forgot{background:none;color:#095a91;font:14px Nunito;padding:3px;min-height:38px;width:auto;margin:0}
 @media(orientation:landscape) and (max-height:410px){

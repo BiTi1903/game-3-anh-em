@@ -11,7 +11,7 @@ export function skyRoute(){
 
 // Touch screens use native pan. On desktop capture the mouse only after
 // crossing the drag threshold, so clicks on islands still open them.
-export function mountMap(view,position){
+export function mountMap(view,position,zoom){
  const ratio=(value,limit)=>Math.max(0,Math.min(1,value/limit));
  let drag,frame=0,width,height,maxX,maxY;
  function restore(){
@@ -21,6 +21,34 @@ export function mountMap(view,position){
   view.scrollTop=position.y*maxY
  }
  restore();
+ // Native one-finger pan stays intact. A pinch changes the map scale once
+ // per gesture and anchors the new viewport on the point between fingers.
+ let pinch;
+ const span=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ function magnify(on,x,y){
+  if(on){
+   const box=view.getBoundingClientRect();
+   position.x=ratio(x-box.left,width);position.y=ratio(y-box.top,height)
+  }
+  zoom(on)
+ }
+ view.addEventListener('touchstart',e=>{
+  const [a,b]=e.touches;
+  pinch=b?span(a,b):0
+ },{passive:true});
+ view.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length!==2)return;
+  if(e.cancelable)e.preventDefault();
+  const [a,b]=e.touches,scale=span(a,b)/pinch;
+  if(scale>.84&&scale<1.18)return;
+  pinch=0;
+  magnify(scale>1,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)
+ },{passive:false});
+ view.onwheel=e=>{
+  if(!e.deltaY)return;
+  if(e.cancelable)e.preventDefault();
+  magnify(e.deltaY<0,e.clientX,e.clientY)
+ };
  function flush(){
   frame=0;
   if(drag?.active&&view.isConnected)view.scrollTo(drag.toX,drag.toY)

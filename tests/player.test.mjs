@@ -17,7 +17,7 @@ test('A simple free starter, sixteen skin tones and fixed item colors',()=>{
   assert.equal(options[15-7].colors.length,16);
   for(let v=0;v<16;v++)assert.ok(offer(u,15,v).owned);
   const changed=u.look.slice();
-  for(const slot of [0,4,5,8,22,46,47,49]){
+  for(const slot of [0,4,5,8,22,29,30,31,46,47,49]){
    changed[slot]=2;
    if(slot>=7)assert.equal(offer(u,slot,2).owned,false)
   }

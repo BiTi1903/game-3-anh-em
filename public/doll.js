@@ -12,7 +12,7 @@ import * as T from './three.module.min.js';
 import {petAction} from './pets.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
-import {rendererFor,software,constrained} from './render.js';
+import {rendererFor,software,constrained,softwareDriver} from './render.js';
 import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js';
 import {symbol} from './symbols.js';
 import {items,selected,choose,access} from './wardrobe.js';
@@ -41,8 +41,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const limited=thumb||constrained(),mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
  const cache=new Map();
- const lobby=canvas.parentElement?.id==='hero';
- const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
+ const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
+ // Small previews cannot amortize GPU shader compilation on software GL.
+ const raster=thumb||(lobby||petStage)&&softwareDriver();
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
  const S=studio({compact:thumb||limited||!!renderer.cpu,
   redraw:!thumb&&!limited&&!renderer.cpu?render:undefined});
  const base=mirror&&!canvas.closest('.posesView')?fittingRig(S.clear):null;
@@ -86,7 +88,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
- const petStage=canvas.closest?.('.petStage'),preview=lobby||mirror||petStage;
+ const preview=lobby||mirror||petStage;
  const garden=petStage?.closest('.skyFarm');
  let quiet=false;
  // Don't submit a backlog of identical idle poses while the GPU is
@@ -247,6 +249,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    tweenPose(start)
   }
   render();
+  if(petStage)present(canvas,performance.now());
   if(!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle))frame=requestAnimationFrame(animate)
  }
  return {software:!!renderer.cpu,react,dress,group,framing:()=>[cam.position.y,cam.top],
@@ -257,7 +260,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     pacing.reset();frame=requestAnimationFrame(animate)
    }
   },
-  interact:k=>petAction(model.a,k),
+  interact:k=>petAction(model?.a,k),
   view(yaw,pitch,close,defer=false){angle=yaw;tilt=pitch;zoom=close;if(!tile&&!defer)render()},
   turn(dx){
    if(idle){wake();swivel=Math.max(-.16,Math.min(.16,-dx*.49))}
@@ -438,7 +441,6 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  const btn=(k,id,txt,on=false)=>'<button data-room="'+k+'" data-opt="'+id+'" class="'+(on?'set':'')+'">'+txt+'</button>';
  const sections=[
   {name:'Quần áo',icon:'shirt',groups:[3]},
-  {name:'Vóc dáng',icon:'pose',groups:[5]},
   {name:'Tóc & mặt',icon:'face',groups:[0,1,2]},
   {name:'Phụ kiện',icon:'extra',groups:[4,9,7]}
  ];

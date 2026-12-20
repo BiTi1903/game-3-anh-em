@@ -2,12 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {player,choices} from '../public/player.js';
 import {advanceTasks,missions,rank,resetDaily} from '../public/growth.js';
-import {heightOf,offer,cleanLook} from '../public/closet.js';
+import {offer,cleanLook} from '../public/closet.js';
 import {earned,rewards} from '../public/recipes.js';
 
-test('Both starters are tiny, freely editable and have different clothes and accessories',()=>{
+test('Both starters share base proportions and have different clothes and accessories',()=>{
  const [male,female]=choices.map(hero=>player({hero}));
- assert.equal(heightOf(male.look),.82);assert.equal(heightOf(female.look),.82);
+ for(const u of [male,female])assert.deepEqual(u.look.slice(29,32),[0,0,0]);
  for(const slot of [7,9,21,23,24])assert.notEqual(male.look[slot],female.look[slot]);
  for(const u of [male,female]){
   assert.equal(rank(u),1);assert.equal(offer(u,32,1).owned,false);

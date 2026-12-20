@@ -1,0 +1,18 @@
+// Final evolutions are personal. These values are also used in the guide,
+// in the shop previews and by the server when it replays a trip or meal.
+// Name, pearls per meal, extra dive pearls, trip time discount, extra shells.
+const powers=[
+ ['Vành nắng',4,8,0,0],['Bướm gió',1,12,15,0],['Thiên vũ',3,6,10,0],
+ ['Đào tiên',5,0,0,0],['Lụa nguyệt',0,16,15,0],['Biển ngọc',2,20,0,0],
+ ['Nhật hoa',4,0,10,0],['Cực quang',2,6,20,0],['Chanh mật',2,5,5,1],
+ ['Đêm sao',0,10,20,1],['Đèn sâu',1,25,5,0],['Long châu',3,10,0,1],
+ ['Triều bạc',0,35,10,0],['Thất sắc',4,15,10,0],['Phượng vũ',3,15,15,1],
+ ['Ngọc tuyết',2,25,10,1],['Lửa ngầm',6,20,0,0],['Lưỡi nguyệt',3,0,25,1],
+ ['Vương miện biển',2,20,5,2],['Tinh vân',5,30,15,1]
+];
+export function fishPower(id){
+ const [name,meal,treasure,speed,shells]=powers[id];
+ const label=[meal?'+'+meal+' ngọc/bữa':'',treasure?'+'+treasure+' ngọc/lặn':'',speed?'−'+speed+'% thời gian lặn':'',shells?'+'+shells+' vỏ/lặn':''].filter(Boolean).join(' · ');
+ return {name,meal,treasure,speed,shells,label}
+}
+export const activePower=f=>f.form===4?fishPower(f.id):null;

@@ -52,8 +52,8 @@ try{
   kit.dispose(scene);renderer.dispose();
   const seedlings=sheet.toDataURL('image/webp',.97);
   const scratch=document.createElement('canvas'),doll=stage(scratch,true,true);
-  sheet.width=600;sheet.height=500;
-  if(eggs.length>30)throw Error('Add more rows to the portrait sheet and update the CSS.');
+  sheet.width=600;sheet.height=600;
+  if(eggs.length>36)throw Error('Add more rows to the portrait sheet and update the CSS.');
   for(const {pet} of eggs){
    const look=[];
    look[32]=pet;look[51]=0;

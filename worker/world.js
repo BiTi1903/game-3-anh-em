@@ -11,7 +11,11 @@ async function replay(db,id,previous,steps,now,updated){
   farm:gardenState(previous?.farm),aquarium:aquarium(previous?.aquarium,Math.max(now,previous?.worldAt??0))};
  if(previous?.islandSeason)actor.islandSeason=previous.islandSeason;
  if(previous?.islandArchive)actor.islandArchive=previous.islandArchive;
- const earliest=Math.max(0,Math.min(updated,now)-60000);
+ // A rename, kitchen payment or outfit change can advance the profile
+ // revision while a different device has a valid offline journal. Only
+ // the previously accepted world clock can advance its lower bound.
+ const start=actor.worldAt||previous?.worldStart||updated;
+ const earliest=Math.max(0,Math.min(start,now)-60000);
  let inbox;
  try{
   for(const step of steps){

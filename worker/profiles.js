@@ -126,10 +126,14 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  // A single active look belongs to the character originally chosen for this PIN.
  delete u.battleReceipt;
  if(u.looks)u.looks={[u.hero]:u.look};
- const data=JSON.stringify(u),now=Date.now();
+ const now=Date.now();
  if(fresh){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
   const prev=row?JSON.parse(row.data):null;
+  // Before the first island action, preserve the server's original time
+  // across profile-only writes. Never trust a clock supplied by a client.
+  delete u.worldStart;
+  if(!u.worldAt)u.worldStart=prev?.worldStart||row?.updated||now;
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
   const prices=buying?(await settings(db)).settings.prices:undefined;
@@ -137,6 +141,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     !await validWorld(db,id,base||prev,u,p.steps,now,row?.updated)))
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
  }
+ const data=JSON.stringify(u);
  if(p.op==='new'){
   const verifier=await passwordDigest(p.password);
   const row=db.storage?await db.storage.writePlayer({id,data,updated:now,verifier,rev:1})

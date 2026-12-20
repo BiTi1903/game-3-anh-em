@@ -25,9 +25,9 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
  picker.innerHTML='<div class="modal-head"><h2>Mời bạn</h2><button type="button" class="exit" aria-label="Đóng">×</button></div>'+
   '<div class="body"><div data-invite-list></div><div class="friendCopy"><button type="button" class="light"></button>'+
   '<button type="button" class="blue">Chép liên kết</button></div></div>';
- const notice=document.createElement('div');
- notice.id='roomNotice';notice.hidden=true;notice.setAttribute('role','status');
- notice.innerHTML='<span></span><button type="button" class="yellow">Vào</button><button type="button" aria-label="Bỏ qua">×</button>';
+ const notice=document.createElement('dialog');
+ notice.id='roomNotice';notice.setAttribute('aria-labelledby','roomPrompt');
+ notice.innerHTML='<h2>Lời mời</h2><p id="roomPrompt"></p><b></b><footer><button type="button" class="light" autofocus>Bỏ qua</button><button type="button" class="yellow">Vào phòng</button></footer>';
  document.body.append(picker,notice);
  const sent=new Map(),pending=new Set();
  let selected=null,timer;
@@ -101,39 +101,75 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
  }
  picker.querySelector('.exit').onclick=()=>picker.close();
  picker.onclick=e=>{if(e.target===picker)picker.close()};
+ const queue=[];
+ let active=null;
+ function finish(){
+  clearTimeout(timer);
+  active=null;
+  if(notice.open)notice.close()
+ }
  function accept(msg){
-  notice.hidden=true;
-  if(!msg||!msg.roomCode||msg.target&&msg.target!==getState().me)return;
+  if(!msg?.roomCode||msg.target&&msg.target!==getState().me)return;
+  if(active?.id===msg.id)finish();
   readInvite(msg.id);join(msg.roomCode,inviteKind(msg))
  }
- let shownAsk='';
  function respond(ask,approve){
-  const room=currentRoom();if(!room)return;
+  const room=currentRoom();
+  if(active?.id===ask.id)finish();
+  if(!room)return;
   if(approve)invite(ask.from,room,ask.id);
-  else send({answerId:ask.id});
-  notice.hidden=true
+  else send({answerId:ask.id})
  }
+ function choose(yes){
+  const m=active;
+  if(!m)return;
+  if(!m.roomCode)return respond(m,yes);
+  if(yes)accept(m);
+  else{readInvite(m.id);finish()}
+ }
+ function showNext(){
+  if(active||document.hidden)return;
+  while(queue.length){
+   const {message:m,until}=queue.shift();
+   const room=currentRoom();
+   if(until<=Date.now()||m.roomCode&&room?.code===m.roomCode&&room.kind===inviteKind(m))continue;
+   active=m;
+   notice.querySelector('h2').textContent=m.roomCode?'Lời mời chơi':'Xin vào phòng';
+   notice.querySelector('p').textContent=m.name+(m.roomCode?' mời bạn vào '+titles[inviteKind(m)]:' muốn vào phòng của bạn');
+   notice.querySelector('b').textContent=m.roomCode||'';
+   notice.querySelector('.yellow').textContent=m.roomCode?'Vào phòng':'Đồng ý';
+   notice.showModal();chime();
+   timer=setTimeout(finish,until-Date.now());
+   break
+  }
+ }
+ notice.querySelector('.light').onclick=()=>choose(false);
+ notice.querySelector('.yellow').onclick=()=>choose(true);
+ notice.oncancel=e=>{e.preventDefault();choose(false)};
+ notice.onclose=showNext;
+ document.addEventListener('visibilitychange',showNext);
+ let shownAsk='';
  function receive(fresh,asks=[]){
   render();
   const {me}=getState();
-  const msg=fresh.findLast(m=>m.emote==='invite'&&m.target===me&&m.from!==me&&m.roomCode);
-  const ask=asks[0];
-  if(shownAsk&&!asks.some(a=>a.id===shownAsk)){shownAsk='';notice.hidden=true}
-  if(!msg&&(!ask||ask.id===shownAsk))return;
-  if(msg?.roomCode&&msg.roomCode===currentRoom()?.code)return;
-  shownAsk=msg?'':ask.id;
-  notice.querySelector('.yellow').textContent=msg?'Vào':'Đồng ý';
-  if(!msg){
-   notice.querySelector('span').textContent=ask.name+' xin vào phòng';
-   notice.querySelector('.yellow').onclick=()=>respond(ask,true);
-   notice.querySelector('button:last-child').onclick=()=>respond(ask,false)
-  }else{
-  notice.querySelector('span').textContent=msg.name+' mời vào '+titles[inviteKind(msg)];
-  notice.querySelector('.yellow').onclick=()=>accept(msg);
-  notice.querySelector('button:last-child').onclick=()=>{readInvite(msg.id);notice.hidden=true};
+  const pending=m=>m.id===active?.id||queue.some(item=>item.message.id===m.id);
+  for(const message of fresh){
+   if(message.emote==='invite'&&message.target===me&&message.from!==me&&message.roomCode&&!pending(message)){
+    queue.push({message,until:Date.now()+30000})
+   }
   }
-  notice.hidden=false;chime();
-  clearTimeout(timer);timer=setTimeout(()=>notice.hidden=true,15000)
+  if(shownAsk&&!asks.some(a=>a.id===shownAsk)){
+   if(active?.id===shownAsk)finish();
+   const i=queue.findIndex(item=>item.message.id===shownAsk);
+   if(i>=0)queue.splice(i,1);
+   shownAsk=''
+  }
+  const ask=asks[0];
+  if(ask&&!shownAsk){
+   shownAsk=ask.id;
+   queue.push({message:{id:ask.id,name:ask.name,from:ask.from},until:Date.now()+15000})
+  }
+  showNext()
  }
  return {pick,invite,receive,refresh,accept,cooldown,respond}
 }

@@ -1,8 +1,8 @@
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
-export function frameBudget({max=60,initial=60,software=0,floor=.75,emergencyFloor=.5}={}){
+export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.75,emergencyFloor=.5}={}){
  let fps=software?1000/software:Math.min(initial,max);
- let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=1,cooldown=0,heavy=0;
+ let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=initialScale,cooldown=0,heavy=0;
  function reset(){
   next=last=callback=spare=late=stalls=heavy=cooldown=0
  }

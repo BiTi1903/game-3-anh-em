@@ -221,6 +221,8 @@ test('Four seats can join a photo, and get the exact same frozen dish, pose and 
  assert.match(blocked.error,/4 người/);
  const view=await send('sync',seats[2],photos[2]);
  assert.deepEqual(view.players.map(p=>p.photo.pose),[1,2,3,4]);
+ const locked=await send('snap',seats[1],{style:{...style,stickers:[{id:12}]},stamps});
+ assert.match(locked.error,/Gà con/);
  const taken=await send('snap',seats[1],{style,stamps,group:[{name:'Override'}]});
  const shot=taken.shot;
  assert.equal(shot.by,1);assert.equal(shot.group.length,4);

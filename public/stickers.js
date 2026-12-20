@@ -1,4 +1,5 @@
-// Four original chibi stickers. Only the keys travel over chat.
+import {animals,animalFor,stickerProgress} from './sticker-book.js';
+import {animalSvg} from './sticker-art.js';
 import {EMOTES,reactions} from './chat.js';
 const faces={
  cry:['#ffe37e','#f9a02d',
@@ -12,6 +13,8 @@ const faces={
   '<path d="M13 31q6-11 12 0m14 0q6-11 12 0" fill="none"/><g class="giggle"><path d="M20 36q12 4 24 0-10 26-24 0Z" fill="#572840"/><path d="M26 44q6-6 12 0-6 8-12 0" fill="#ff8293" stroke="none"/></g><path d="M4 14 9 18M12 8l2 5m46 1-5 4m-3-10-2 5" stroke="#ffc734" stroke-width="3.5"/>']
 };
 export function sticker(key){
+ const animal=animalFor(key);
+ if(animal)return animalSvg(key,animal.name);
  if(!reactions.includes(key))return '';
  const [base,shadow,expression]=faces[key];
  return '<svg class="sticker st-'+key+'" role="img" aria-label="'+EMOTES[key][1]+'" viewBox="0 0 64 64">'+
@@ -27,4 +30,27 @@ export function messageLine(node,m){
  if(html)node.innerHTML=html;
  else node.textContent=m.text||EMOTES[m.emote]?.[0]||'';
  if(!m.text&&m.targetName)node.append(' → '+m.targetName)
+}
+
+export const stickerButton='<button type="button" data-album aria-label="Sticker" aria-haspopup="dialog">'+sticker('chick')+'</button>';
+export function openStickers(user,send){
+ if(document.querySelector('#stickerBook'))return;
+ const dialog=document.createElement('dialog');
+ dialog.id='stickerBook';dialog.setAttribute('aria-labelledby','stickerHeading');
+ const available=new Set(reactions);
+ const cards=animals.map(a=>{
+  const {open,label}=stickerProgress(user,a);
+  if(open)available.add(a.key);
+  return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small></button>'
+ });
+ dialog.innerHTML='<header><b id="stickerHeading">Sticker · '+(available.size-reactions.length)+'/'+animals.length+' thú</b><button type="button" aria-label="Đóng sticker">×</button></header>'+
+  '<section><div>'+reactions.map(k=>'<button type="button" data-animal="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div><div>'+cards.join('')+'</div></section>';
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b&&e.target!==dialog)return;
+  dialog.close();
+  if(available.has(b?.dataset.animal))send(b.dataset.animal)
+ };
+ document.body.append(dialog);dialog.showModal()
 }

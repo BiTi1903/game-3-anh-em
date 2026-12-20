@@ -5,7 +5,7 @@ export const farmIcon=id=>tile('illustration farmIcon',id);
 export const gleam=id=>tile('gleam',id);
 export function aura(id,level){
  if(!id)return '';
- const kind=[0,2,4,1,4,3,3,7,3,1,5,0,7,5,5,1,8,3,2,7,3,0,4,8,3,4,5,0,1,7][id]??0;
+ const kind=[0,2,4,1,4,3,3,7,3,1,5,0,7,5,5,1,8,3,2,7,3,0,4,8,3,4,5,0,1,7,4,3,2][id]??0;
  return gleam(kind)+(level>=3?gleam(0):'')+(level>=6?gleam(kind):'')+(level>=9?gleam(7):'')+(level===10?gleam(6):'')
 }
 function sprite(sheet,id){

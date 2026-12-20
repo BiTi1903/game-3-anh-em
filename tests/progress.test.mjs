@@ -60,3 +60,64 @@ test('A level ten pet can complete its daily meal, with cooldown persisted and r
  assert.equal(restored.tasksDone,count);
  assert.equal(restored.farm.food,2)
 });
+
+test('A later profile-only write must not invalidate a meal queued offline',async()=>{
+ const now=Date.now(),at=now-120000;
+ const {fishAction}=await import('../public/world.js');
+ const base=player({islandSeason:1,farm:gardenState(),aquarium:aquarium({},at),worldSeq:1,worldAt:at-10000});
+ const u={...structuredClone(base),_steps:[]};
+ assert.ok(fishAction(u,'feed',0,{},at));
+ const {_steps,...local}=u,remote={...structuredClone(base),name:'Mây'};
+ const merged=mergeProgress(base,local,remote,_steps);
+ assert.equal(merged.data.name,remote.name);
+ assert.equal(merged.data.aquarium.fish[0].meals,1);
+ assert.ok(await validWorld(null,'test',remote,merged.data,merged.steps,now,now-1000));
+ assert.equal(await validWorld(null,'test',merged.data,merged.data,merged.steps,now,now),false);
+ for(const at of [base.worldAt-1,now+60001]){
+  const bad={...structuredClone(base),_steps:[]};
+  assert.ok(fishAction(bad,'feed',0,{},at));
+  const {_steps,...next}=bad;
+  assert.equal(await validWorld(null,'test',base,next,_steps,now,now),false)
+ }
+});
+
+test('A stale move, upgrade or refund never targets another ornament or creates a purchase',async()=>{
+ const {fishAction}=await import('../public/world.js');
+ const now=Date.now(),base={aquarium:aquarium({pearls:100,decor:[{type:1,x:0,z:0}]},now)};
+ const u={...structuredClone(base),_steps:[]};
+ for(const move of [0,10,null,-1,1.5,'0']){
+  assert.equal(fishAction(u,'place',0,{x:.5,z:.3,move},now),false);
+  assert.deepEqual(u.aquarium,base.aquarium);assert.equal(u._steps.length,0)
+ }
+ assert.ok(fishAction(u,'place',0,{x:.5,z:.3},now));
+ const from={...u.aquarium.decor[1]};
+ assert.ok(fishAction(u,'place',0,{x:.8,z:1,move:1,from},now));
+ const before=structuredClone(u);
+ assert.equal(fishAction(u,'place',0,{x:0,z:0,move:1,from},now),false);
+ assert.equal(fishAction(u,'polish',1,{rank:2,from},now),false);
+ assert.equal(fishAction(u,'remove',1,{from},now),false);
+ assert.deepEqual(u,before);
+ assert.equal(u.aquarium.pearls,88);
+ const {_steps,...next}=u;
+ assert.ok(await validWorld(null,'test',base,next,_steps,now,now))
+});
+
+test('Quick harvest unlocks at nine pots including extensions, honors capacity, and journals once',async()=>{
+ const now=Date.now(),ripe={crop:0,ready:now-10},growing={crop:1,ready:now+20000};
+ const farm=extra=>gardenState({harvests:8,opened:2,plots:[ripe,growing,null,null,ripe,null,ripe,ripe,ripe],...extra});
+ const small={farm:farm({}),islandSeason:1,_steps:[]};
+ assert.equal(small.farm.plots.length,6);
+ assert.equal(tend(small,0,'collect',0,0,now),false);
+ for(const options of [{expanded:[0]},{harvests:18,opened:3},{expanded:[1],stock:[22]}]){
+  const base=player({islandSeason:1,farm:farm(options)}),u={...structuredClone(base),_steps:[]};
+  assert.equal(u.farm.plots.length,9);
+  assert.ok(tend(u,0,'collect',0,0,now));
+  const count=options.stock?2:5;
+  assert.equal(u.farm.harvests,base.farm.harvests+count);
+  assert.equal(u.farm.plots[1].ready,growing.ready);
+  assert.equal(u.farm.plots.filter(Boolean).length,6-count);
+  assert.equal(tend(u,0,'collect',0,0,now),false);
+  const {_steps,...next}=u;assert.equal(_steps.length,1);
+  assert.ok(await validWorld(null,'test',base,next,_steps,now,now))
+ }
+});

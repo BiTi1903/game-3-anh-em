@@ -5,7 +5,7 @@ export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0x
 export const fabrics=[0,0xf36892,0x43a0d3,0x69be93,0xffaf37,0xbb84ee,0x243351,0xed4645,0xfffbec,0x19c5ca,0xff8970,0x945635,0x7d93eb,0x48504d,0x94c741,0xe3cee8];
 export const eyes=[0x422738,0x7e4022,0x1c6993,0x257957,0x6a409c,0xb24967,0x3e445e];
 export const makeup=[0x713430,0xc75b52,0xd63f56,0xd97692,0xa54b79,0xbe292d];
-export const groupNames=['Tóc','Khuôn mặt','Trang điểm','Trang phục','Phụ kiện','Vóc dáng','Pet','Đồ troll','Tạo dáng','Trang sức'];
+export const groupNames=['Tóc','Khuôn mặt','Trang điểm','Trang phục','Phụ kiện','','Pet','Đồ troll','Tạo dáng','Trang sức'];
 export const options=[
  [0,'Kiểu tóc','Tóc ngắn|Bob|Hai búi|Tóc dài|Vuốt lệch|Xoăn|Đuôi ngựa|Tết đôi|Dựng gió|Băng đội trưởng|Lọn xoáy|Búi chuông',null,2],
  [-1,'','Gốc',null,1],
@@ -29,10 +29,9 @@ export const options=[
  [4,'Vòng cổ','Không|Ngọc biển|Nơ hồng|Trái tim|Mặt trời|Cà vạt'],
  [4,'Balo','Không|Cặp sách|Gấu nâu|Mèo con|Dâu tây|Rồng con'],
  [4,'Cánh','Không|Thiên thần|Bướm|Dơi|Cầu vồng|||||Cánh chuồn|Cánh đồng hồ|Cánh đàn hạc|Cánh băng|Cánh Phượng Hoàng|Cánh Tinh Vân|Hồ điệp cực quang|Cánh rồng ngọc|Vây ngọc trai|Buồm viễn dương|Sen nở|Cánh lôi điện|Quỹ đạo nhật thực|Bài ma thuật'],
- [5,'Chiều cao','Chuẩn|Nhỏ xíu|Thấp|Cao|Cao nhất',null,5],
- [5,'Thân hình','Chuẩn|Mảnh|Nhỏ|Tròn|Mũm mĩm',null,5],
- [5,'Cỡ đầu','Chuẩn|Nhỏ|Tròn to|Siêu chibi',null,4],
- [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh|Hươu Thần Rừng|Cá Voi Đảo Mây|Hồ Ly Cửu Vĩ|Thiên Mã Bình Minh|Hải Long Ngọc Bích|Sư Ưng Hoàng Kim|Gấu Trúc Thanh Diệp|Bướm Tiên Cầu Vồng|Rùa San Hô|Kỳ Giông Anh Đào|Gấu Đỏ Phong Linh|Công Hoàng Kim|Cú Bạc Ngân Hà|Cá Đuối Thiên Hà'],
+ // Retire body overrides in place. Pet, pose and level IDs stay unchanged.
+ [-1,'','Gốc',null,1],[-1,'','Gốc',null,1],[-1,'','Gốc',null,1],
+ [6,'Pet','Không|Bé Mochi|Mèo cam|Thỏ tuyết|Tiên dâu|Cá nóc|Rồng sương|Cáo sao|Cá heo hồng khổng lồ|Ma mút băng hà|Hổ nanh lửa|Sư tử bờm nắng|Rồng Thiên Vân|Phượng Vũ|Rồng Hỏa Ngọc|Phượng Băng Tinh|Hươu Thần Rừng|Cá Voi Đảo Mây|Hồ Ly Cửu Vĩ|Thiên Mã Bình Minh|Hải Long Ngọc Bích|Sư Ưng Hoàng Kim|Gấu Trúc Thanh Diệp|Bướm Tiên Cầu Vồng|Rùa San Hô|Kỳ Giông Anh Đào|Gấu Đỏ Phong Linh|Công Hoàng Kim|Cú Bạc Ngân Hà|Cá Đuối Thiên Hà|Kỳ Lân Ngọc Diệp|Long Ngư San Hô|Linh Miêu Nhật Thực'],
  [7,'Mặt hài','Không|Kính mũi giả|Kính mắt ốc|Ria mèo',null,1],
  [7,'Đồ đội đầu','Không|Chảo trứng|Cục Wi-Fi|Mầm ú',null,1],
  [7,'Hóa trang','Không|Áo bánh mì|Phao vịt|Hộp quà',null,1],
@@ -53,7 +52,7 @@ export const options=[
 ].map(([group,name,items,colors,free],i)=>({slot:i+7,group,name,list:items.split('|'),colors,free:free??([4,6].includes(group)?1:2)}));
 export const lookLength=9+options.length;
 export const outfitOrder=[21,48,23,24];
-export const fixedSlots=[0,4,5,8,22,46,47,49];
+export const fixedSlots=[0,4,5,8,22,29,30,31,46,47,49];
 export const retiredKey=key=>/^(21:(23|24|25|26|29|30|31|32)|23:(22|23|24|25|28|29|30|31))$/.test(key);
 export const cleanLook=look=>Array.from({length:lookLength},(_,i)=>Math.max(0,Math.min(i===51?10:i<7||i>=50?3:options[i-7].list.length-1,Number(look?.[i])|0)));
 // Numeric positions in existing saves never shift. Empty titles are retired IDs.
@@ -166,5 +165,4 @@ export function offer(user,slot,index){
  const owned=done>=need||index<=(user.unlocked?.[slot]??-1)||user.look?.[slot]===index;
  return {owned,need,left:owned?0:need-done,price}
 }
-export const heightOf=look=>[1,.82,.92,1.09,1.18][look?.[29]||0]||1;
 export const skinOf=look=>skinPaint[look?.[15]]||skinPaint[0];

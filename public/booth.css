@@ -98,3 +98,7 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
  #tools10 button{font-size:.85em}
  #bpTabs button{font-size:.81em}
 }
+#stamps button{position:relative}
+#stamps .sticker{max-width:100%;max-height:100%}
+#stamps [aria-disabled=true] .sticker{opacity:.55}
+#stamps [aria-disabled=true]:after{content:'🔒';position:absolute;bottom:0;right:0;font-size:12px}

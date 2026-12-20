@@ -5,7 +5,7 @@ import * as T from './three.module.min.js';
 // Keep the original proportions at levels 1, 2, 6 and 9.
 export const petGrowth=grade=>[0,1,1.2,1.45,1.7,2,2.33,2.65,3,3.16,3.3][grade]??0;
 const accents=[0,0xff83af,0x4eddb0,0x91beff,0xff6591,0xffb549,0x6df2e2,0xaf92fa,0x79dfff,
- 0x7adfff,0xff8134,0xffb52b,0x62eafa,0xff884d,0xff5473,0x97a6ff,0x65c59b,0x78cbfa,0xff824f,0xff97b4,0x3dddc1,0xef9b47,0x60ed8d,0xa96efa,0x7bf7ed,0xff8096,0xff7042,0x70faef,0x89caff,0x8b7aff];
+ 0x7adfff,0xff8134,0xffb52b,0x62eafa,0xff884d,0xff5473,0x97a6ff,0x65c59b,0x78cbfa,0xff824f,0xff97b4,0x3dddc1,0xef9b47,0x60ed8d,0xa96efa,0x7bf7ed,0xff8096,0xff7042,0x70faef,0x89caff,0x8b7aff,0x66efba,0xff987a,0xd7adff];
 const hues=[0,0xb54589,0x136358,0x5a63ae,0x8c1945,0xd46230,0x17778c,0x513b93,0xce3770,
  0x31548e,0xb12a21,0x954221,0x164980,0xab2539,0x76124a,0x493196,0x215742,0x274b78,0x9e2733,0x87528c,0x08577c,0x7b3931,0x90581d,0x2d6747,0x522b91,0x1c7d81,0xa33565,0x9f3132,0x18668d,0x305aae,0x483387];
 const sides=[-1,1],gold=0xffcc64,pearl=0xfff3d5;
@@ -113,9 +113,9 @@ export function regalia(head,id,grade,{ball,group,bar,cyl,ring,glow}){
 
 // A single dynamic mesh for the entire field of four-point sparks. Vertices
 // move in place, independently of the animal and without per-frame allocations.
-export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
+export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow,mastery=0}){
  const {tier,stat}=talent(id,Math.min(10,grade+1),grade===10);
- const count=compact?3+Math.floor(grade*.6)+tier:4+grade*2+2*tier;
+ const count=compact?3+Math.floor(grade*.6)+tier+mastery:4+grade*2+2*tier+mastery*3;
  const geo=new T.BufferGeometry(),positions=new T.BufferAttribute(new Float32Array(count*27),3);
  const colors=[],indices=[];
  const palette=[pearl,accents[id],0xffe393,0xffffff].map(n=>new T.Color(n));
@@ -157,10 +157,12 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
    seal.scale.setScalar(1+.036*Math.sin(t*2.1)+.15*love)
   }
   for(let i=0;i<count;i++){
-   const a=i*2.39996+t*(.37+.032*grade)*(id%2?1:-1),r=.246+.01*grade+hop*.041+love*.058;
+   const a=i*2.39996+t*(.37+.032*grade+.027*mastery)*(id%2?1:-1);
+   const flare=mastery?Math.max(0,Math.cos((t*1.56-id*.49)+i*.57))**10:0;
+   const r=.246+.01*grade+hop*.041+love*.058+.006*mastery+.024*flare;
    const x=r*Math.cos(a),y=.044+r*(.79+.15*Math.sin(i*5))*Math.sin(a),z=.114+.18*Math.sin(a*3+i);
    const pulse=(.5+.5*Math.sin(t*(3.1+i%3)+i*4.5))**2;
-   const size=(.013+.0023*grade+.02*hop)*(.32+1.24*pulse)*(i%3===0?1.22:.82);
+   const size=(.013+.0023*grade+.02*hop+.009*mastery*flare)*(.32+1.24*pulse)*(i%3===0?1.22:.82);
    const base=i*9;
    positions.setXYZ(base,x,y,z+.001);
    const from=palette[i%3],to=palette[(i+1)%3];

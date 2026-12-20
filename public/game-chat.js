@@ -1,4 +1,5 @@
-import {sticker,messageLine} from './stickers.js';
+import {chatFeed,fitChat} from './chat-panel.js';
+import {openStickers,stickerButton,messageLine} from './stickers.js';
 import {chatText,EMOTES,reactions} from './chat.js';
 export {EMOTES,reactions};
 export const phrases={
@@ -42,7 +43,7 @@ export function switchDraft(input,drafts,{key,hint,room}){
  input.placeholder=hint;
  return prev!==key
 }
-export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoom,displayName}){
+export function bootGameChat({user,offline,send,markRead,enter,tone,accept,currentRoom,displayName}){
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
@@ -57,8 +58,7 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
  panel.innerHTML='<div class="gcHead"><b id="gameChatTitle">'+(offline?'Chat trên máy':'Chat chung')+'</b>'+
   '<button type="button" class="gcMute">'+bell+'</button><button type="button" class="gcClose" aria-label="Đóng chat">'+cross+'</button></div>'+
   '<div class="gcFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
-  '<div class="gcPhrases"></div><div class="gcEmotes">'+reactions.map(k=>'<button type="button" data-reaction="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div>'+
-  '<form><input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
+  '<div class="gcPhrases"></div><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
  const pop=document.createElement('div');
  pop.id='gameChatPop';pop.hidden=true;pop.setAttribute('role','status');
  pop.innerHTML='<b></b><span></span>';
@@ -87,37 +87,10 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
   for(const animation of pop.getAnimations?.()||[])animation.currentTime=0;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,2900)
  }
- function draw(force=false){
-  const follow=force||feed.scrollHeight-feed.scrollTop-feed.clientHeight<20;
-  const lines=history.slice(-18);
-  const existing=new Map(Array.from(feed.children,el=>[el.dataset.id,el]));
-  for(const m of lines){
-   const key=String(m.id);
-   if(existing.delete(key))continue;
-   const row=document.createElement('div'),name=document.createElement('b'),line=document.createElement('span');
-   row.dataset.id=key;row.classList.toggle('mine',m.from===me);
-   name.textContent=m.from===me?displayName():m.name;
-   messageLine(line,m);row.append(name,line);
-   if(m.emote==='invite'&&m.roomCode&&m.roomCode!==currentRoom()?.code&&m.from!==me){
-    const b=document.createElement('button');b.type='button';b.textContent='Vào';
-    b.onclick=()=>{close();accept(m)};row.append(b)
-   }
-   feed.append(row)
-  }
-  for(const el of existing.values())el.remove();
-  if(!lines.length){
-   if(feed.firstChild?.nodeType!==Node.TEXT_NODE)feed.textContent=offline?'Chỉ hiện trên máy này':'Chào mọi người bằng một biểu cảm nhé!'
-  }
-  else if(feed.firstChild?.nodeType===Node.TEXT_NODE)feed.firstChild.remove();
-  if(follow)feed.scrollTop=feed.scrollHeight
- }
- function fit(){
-  if(panel.hidden)return;
-  const v=window.visualViewport,h=Math.round(v?.height||innerHeight);
-  panel.style.setProperty('--gc-height',h+'px');
-  panel.style.setProperty('--gc-top',(v?.offsetTop||0)+'px');
-  panel.classList.toggle('compact',h<240)
- }
+ feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
+ const render=chatFeed(feed,currentRoom,m=>{close();accept(m)});
+ const draw=force=>render(history,me,input.dataset.channel,force);
+ const fit=fitChat(panel,()=>!panel.hidden,feed);
  function close(){
   if(panel.contains(document.activeElement))document.activeElement.blur();
   panel.hidden=true;toggle.setAttribute('aria-expanded','false')
@@ -131,18 +104,15 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
  };
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))close()
+  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook'))close()
  },true);
  window.addEventListener('keydown',e=>{
-  if(panel.hidden)return;
+  if(panel.hidden||document.querySelector('dialog[open]'))return;
   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}
   // Keep Space, WASD, arrows and game shortcuts out of the game while composing.
   // Let keyup through so a movement key held before opening is released.
   e.stopPropagation()
  },true);
- window.addEventListener('resize',fit);
- window.visualViewport?.addEventListener('resize',fit);
- window.visualViewport?.addEventListener('scroll',fit);
  async function post(payload,quick){
   if(pending)return;
   pending=true;panel.setAttribute('aria-busy','true');
@@ -157,7 +127,10 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
  }
  panel.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.reaction)post({emote:b.dataset.reaction},true);
+  if(b.hasAttribute('data-album')){
+   const gameAtOpen=game,channel=input.dataset.channel;
+   openStickers(user,emote=>{if(gameAtOpen===game&&channel===input.dataset.channel&&!panel.hidden)post({emote},true)})
+  }
   if(b.dataset.phrase)post({text:b.dataset.phrase},true)
  };
  $('form').onsubmit=e=>{
@@ -189,7 +162,6 @@ export function bootGameChat({offline,send,markRead,enter,tone,accept,currentRoo
  return {
   active:()=>!!game,
   open:()=>!panel.hidden,
-  flash:payload=>notify({...payload,from:me}),
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
    history=messages;me=self;
