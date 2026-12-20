@@ -16,10 +16,10 @@ function paint(type,key){
  }
  return tile
 }
-self.onmessage=({data:{type,key,id}})=>{
+self.onmessage=async({data:{type,key,id}})=>{
  let image;
  try{
-  image=paint(type,key).transferToImageBitmap();
+  image=type==='terrain'?(await import('./terrain-preview.js')).landscape(key):paint(type,key).transferToImageBitmap();
   self.postMessage({id,image},[image])
  }catch{
   image?.close();

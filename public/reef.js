@@ -65,6 +65,7 @@ export function reefScene(canvas,tank,events){
  }),0,0,0);
  halo.scale.set(.85,.52,1);
  const shadow=kit.shade(scene,0,-2.24,0,1.3,.7);
+ const screen=new T.Vector3(),local=new T.Vector3();
  const school=new Map(),food=group(scene),ray=new T.Raycaster(),point=new T.Vector3();
  for(let i=0;i<6;i++)kit.ball(food,Math.sin(i*4)*.118,Math.cos(i*3)*.085,i*.023,.044,.043,.05,i%2?0xffe180:0xff8446,7);
  kit.batch(food);food.visible=false;
@@ -72,7 +73,7 @@ export function reefScene(canvas,tank,events){
  const reach=()=>Math.min(4.8,width*.78);
  let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,meal=null,nextHUD=0,scale=1;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const pacing=frameBudget({floor:.625,software:renderer.cpu?80:0});
+ const pacing=frameBudget({floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5,software:renderer.cpu?80:0});
  const quiet=frameBudget({software:80});
  let clock,band;
  const fullBand=[.1,.9],wideBand=[.29,.625],tallBand=[.24,.75];
@@ -103,12 +104,13 @@ export function reefScene(canvas,tank,events){
   camera.left=-width;camera.right=width;camera.top=height-inset;camera.bottom=-height-inset;
   density();
   project();
-  if(before&&before!==width){bed.furnish(tank.decor,reach());sync()}
+  if(before){if(before!==width)arrangement=null;sync()}
  }
  const observe=new ResizeObserver(resize);observe.observe(canvas);resize();
  const range=()=>Math.min(4.85,width*(h<410?.55:.68));
  let arrangement,focusId,pending=0;
- const visibleFish=[];
+ const visibleFish=[],leaders=new Map();
+ let schoolScale,region;
  const distant=schoolModels(kit);
  let crowded=small,calmSince=0;
  function quality(f){
@@ -139,23 +141,33 @@ export function reefScene(canvas,tank,events){
  }
  function select(id,show=true){
   marked=show;
-  canvas.dataset.marked=String(marked);
-  if(id===focusId)return;
-  sync(id)
+  if(canvas.dataset.marked!==String(marked))canvas.dataset.marked=String(marked);
+  if(id!==focusId)updateModels(id,true)
  }
- function sync(id=events.selected(),budget=2){
-  pending=0;
-  focusId=id;
-  canvas.dataset.focus=String(id);
-  bed.region(tank.region);
-  seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][tank.region]);
-  for(const [key,a] of school)if(!tank.fish.includes(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
+ function sync(id=events.selected()){
+  if(region!==tank.region){
+   region=tank.region;bed.region(region);
+   seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][region])
+  }
+  const furniture=JSON.stringify(tank.decor);
+  if(furniture!==arrangement){bed.furnish(tank.decor,reach());arrangement=furniture}
+  const live=new Set(tank.fish);
+  for(const [key,a] of school)if(!live.has(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
   // Allow more water between large adults in a narrow portrait tank.
   const densityFactor=w<h?1.96-.44*clamp((tank.fish.length-6)/14,0,1):h<400?2.04:2.32;
-  const size=Math.min(1.11,densityFactor/Math.sqrt(tank.fish.length));
+  schoolScale=Math.min(1.11,densityFactor/Math.sqrt(tank.fish.length));
+  updateModels(id,true)
+ }
+ // Filling a school over several frames does not change the water, decor,
+ // or fish data. Only build missing rigs or change their level of detail.
+ function updateModels(id,refresh=false){
+  let budget=2,regroup=refresh;
+  pending=0;
+  if(id!==focusId){focusId=id;canvas.dataset.focus=String(id)}
   tank.fish.forEach((f,i)=>{
    let a=school.get(f.key);
    const cheap=quality(f);
+   if(!refresh&&a?.cheap===cheap)return;
    if(a&&cheap!==a.cheap&&(f.key===focusId||a===meal?.a||budget-- > 0)){
     release(a);
     Object.assign(a,model(f,cheap));
@@ -170,20 +182,22 @@ export function reefScene(canvas,tank,events){
     a={...model(f,cheap),f,form:f.form,x:i?range()*.94*radius*Math.cos(2.4*i):0,
      y:i?1.53*radius*Math.sin(2.4*i):.25,z:Math.sin(i)*1.2,
      nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
-    school.set(f.key,a)
+    a.root.position.set(a.x,a.y,a.z);school.set(f.key,a);regroup=true
    }
    a.root.visible=f.key!==tank.dive?.key;
-   a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9?.9:1)*size*(focusId===f.key?1.16:1))
+   a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9?.9:1)*schoolScale*(focusId===f.key?1.16:1))
   });
-  const leaders=new Map();visibleFish.length=0;
-  for(const a of school.values()){
-   if(a.root.visible)visibleFish.push(a);
-   a.leader=leaders.get(a.f.id);
-   if(!a.leader&&a.root.visible)leaders.set(a.f.id,a)
+  if(regroup){
+   leaders.clear();visibleFish.length=0;
+   for(const a of school.values()){
+    if(a.root.visible)visibleFish.push(a);
+    a.leader=leaders.get(a.f.id);
+    if(!a.leader&&a.root.visible)leaders.set(a.f.id,a)
+   }
   }
-  if(pending)canvas.setAttribute('aria-busy','true');else canvas.removeAttribute('aria-busy');
-  const furniture=JSON.stringify(tank.decor);
-  if(furniture!==arrangement){bed.furnish(tank.decor,reach());arrangement=furniture}
+  if(!!pending!==canvas.hasAttribute('aria-busy')){
+   if(pending)canvas.setAttribute('aria-busy','true');else canvas.removeAttribute('aria-busy')
+  }
  }
  sync();
  function locate(x,y){
@@ -217,11 +231,11 @@ export function reefScene(canvas,tank,events){
    // even on narrow phones, with the camera held at the same angle.
    events.place(clamp(p.x/reach(),-1,1));return
   }
-  const local=p.clone().project(camera);
+  local.copy(p).project(camera);
   let nearest=null,distance=Infinity;
   for(const a of school.values()){
    if(!a.root.visible)continue;
-   const screen=a.root.position.clone().project(camera);
+   screen.copy(a.root.position).project(camera);
    const d=Math.hypot((local.x-screen.x)*w*.5,(local.y-screen.y)*h*.68);
    if(d<Math.max(26,h*.32*a.root.scale.x*zoom/height)&&d<distance){distance=d;nearest=a}
   }
@@ -240,15 +254,18 @@ export function reefScene(canvas,tank,events){
   if(close!==(zoom>=1.42))pending=1
  }
  function magnify(v,direct=false){
-  targetZoom=clamp(v,.76,1.95);
+  const next=clamp(v,.76,1.95);
+  if(next===targetZoom)return;
+  targetZoom=next;
   if(direct||reduced.matches)advanceZoom(targetZoom);
   events.zoom?.(targetZoom)
  }
  canvas.onpointerdown=e=>{
+  if(e.button!==0||pointers.size>=2)return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1)drag={x:e.clientX,y:e.clientY};
-  else{drag=null;pinch=span()/zoom}
+  if(pointers.size===1&&e.isPrimary)drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  else{drag=null;pinch=pointers.size===2?span()/zoom:0}
  };
  canvas.onpointermove=e=>{
   const v=pointers.get(e.pointerId);if(!v)return;
@@ -258,12 +275,11 @@ export function reefScene(canvas,tank,events){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.hypot(dx,dy)>7)drag.moved=true;
  };
- canvas.onpointerup=e=>{
-  pointers.delete(e.pointerId);
-  if(drag&&!drag.moved)tap(e.clientX,e.clientY);
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(!pointers.delete(e.pointerId))return;
+  if(e.type==='pointerup'&&drag?.id===e.pointerId&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=7)tap(e.clientX,e.clientY);
   drag=null
  };
- canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null};
  canvas.onwheel=e=>{e.preventDefault();magnify(targetZoom-e.deltaY*.0015)};
  // Apply equal and opposite separation to each pair once. The fish
  // chasing a meal ignores its share, but still deflects the others.
@@ -276,8 +292,10 @@ export function reefScene(canvas,tank,events){
     const b=visibleFish[j],x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;
     const up=y*vertical-z*depth;
     const gap=(a.f.id===9||b.f.id===9?2.46:a.f.key===focusId||b.f.key===focusId?2.32:1.93)*(a.root.scale.x+b.root.scale.x)**2*.25;
+    if(x*x>=Math.max(gap,1.2))continue;
     const repel=Math.max(0,gap-x*x-up*up*1.62)*strength;
     const push=Math.max(0,1.2-x*x-y*y*1.8-z*z*.29)*1.5;
+    if(!push&&!repel)continue;
     const dx=x*(repel+push),dy=up*repel+y*push,dz=z*push*.57;
     a.pushX+=dx;a.pushY+=dy;a.pushZ+=dz;
     b.pushX-=dx;b.pushY-=dy;b.pushZ-=dz
@@ -382,7 +400,7 @@ export function reefScene(canvas,tank,events){
     if(now-calmSince>4000){crowded=false;calmSince=0;pending=1}
    }else calmSince=0
   }
-  if(pending)sync(focusId,2);
+  if(pending)updateModels(focusId);
   const active=reduced.matches&&!meal?quiet:pacing;
   if(clock!==active){clock=active;clock.reset()}
   const dt=clock.due(now);
@@ -430,6 +448,8 @@ export function reefScene(canvas,tank,events){
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();
+   canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
+   pointers.clear();
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();
    spare.clear();school.clear();

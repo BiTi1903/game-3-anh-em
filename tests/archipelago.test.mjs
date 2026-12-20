@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {gardenState,tend,sweep,tiers,receiveGifts} from '../public/farm.js';
-import {aquarium,filtration,schoolMeal,reefMilestones} from '../public/aquarium.js';
+import {aquarium,filtration,schoolMeal,mealCount,reefMilestones} from '../public/aquarium.js';
 import {changeSeason,fishAction} from '../public/world.js';
 import {validWorld} from '../worker/world.js';
 
@@ -190,4 +190,14 @@ test('Starting from an empty save has no archive, and milestones do not disappea
  assert.equal(reefMilestones(aquarium({pearls:12})),11);
  assert.equal(reefMilestones(t,11),15);
  assert.equal(reefMilestones(aquarium({version:2,fish:[{id:1,key:0,meals:3},{id:0,key:1,meals:3}]})),31)
+});
+
+test('Aquarium shortcut count matches the fish that will eat, including dives and full tanks',()=>{
+ const tank={rank:3,fish:Array.from({length:20},(_,key)=>({id:key%10,key,fed:key<16?now:0}))};
+ for(const dive of [null,{key:18}])for(const dirt of [0,17,19,20]){
+  Object.assign(tank,{dive,dirt});
+  for(const time of [now,now+900000])for(const stock of [0,1,2,5,Infinity]){
+   assert.equal(mealCount(tank,time,stock),schoolMeal(tank,time,stock).length)
+  }
+ }
 });

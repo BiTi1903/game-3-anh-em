@@ -33,6 +33,10 @@ test('adaptive quality recovers, pauses without catch-up and respects software l
  assert.ok(clock.due(now+=30000)<.02);
  assert.equal(clock.due(now+1),0);
  assert.ok(clock.due(now+1,true)>0);
+ const island=frameBudget({floor:.625,emergencyFloor:.625});
+ for(let i=1;i<=120;i++)island.due(i*110);
+ assert.equal(island.scale,.625);
+ assert.equal(island.fps,30);
  const slow=frameBudget({software:80});
  for(let i=1;i<=700;i++)slow.due(i*10);
  assert.equal(slow.fps,12.5);assert.equal(slow.scale,1)

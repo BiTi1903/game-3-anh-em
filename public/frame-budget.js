@@ -1,6 +1,6 @@
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
-export function frameBudget({max=60,initial=60,software=0,floor=.75}={}){
+export function frameBudget({max=60,initial=60,software=0,floor=.75,emergencyFloor=.5}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=1,cooldown=0,heavy=0;
  function reset(){
@@ -24,7 +24,8 @@ export function frameBudget({max=60,initial=60,software=0,floor=.75}={}){
    spare=gap<=headroom?spare+1:Math.max(0,spare-(gap>=30?12:3));
    if(now>=cooldown){
     if(heavy>=3){
-     scale=Math.max(.5,scale-.25);fps=Math.min(fps,30);
+     // A tiny mobile canvas may already be at its minimum legible size.
+     scale=Math.max(emergencyFloor,scale-.25);fps=Math.min(fps,30);
      adjust(now,1000)
     }else if(fps>60&&stalls>=6){
      fps=60;adjust(now,1200)

@@ -366,3 +366,6 @@
 #tableGames .lagoon.needsCleaning .bar [data-reef=feed]:disabled{background:transparent;color:#d6e2e6}
 #tableGames .lagoon .reefView button[data-id="0"]{font-variant-numeric:tabular-nums;white-space:nowrap}
 #tableGames .lagoon .reefView button:disabled{opacity:.4}
+
+#tableGames .lagoon .reefView.resetOnly button:not([data-id="0"]){display:none}
+#tableGames .lagoon .reefView.resetOnly button[data-id="0"]{min-width:44px;min-height:44px}

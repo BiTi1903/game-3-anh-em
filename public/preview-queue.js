@@ -28,13 +28,13 @@ export function warmPreviews(){
   return worker
  }catch{unavailable();return null}
 }
-function offscreen(type,key){
+export function offscreen(type,key,transfer=[]){
  if(!warmPreviews())return null;
  try{
   clearTimeout(expiry);
   expiry=setTimeout(unavailable,5000);
   const order=++id;
-  worker.postMessage({type,key,id:order});
+  worker.postMessage({type,key,id:order},transfer);
   return new Promise(resolve=>requests.set(order,resolve))
  }catch{unavailable();return null}
 }

@@ -95,7 +95,8 @@ export function software(canvas,alpha,pixelLimit=302000){
   const clearAlpha=alpha&&!scene.background;
   const r0=clearAlpha?0:tint(bg.r),g0=clearAlpha?0:tint(bg.g),b0=clearAlpha?0:tint(bg.b),a0=clearAlpha?0:255;
   zbuf.fill(1e9);
-  for(let i=0;i<pixels.length;i+=4){pixels[i]=r0;pixels[i+1]=g0;pixels[i+2]=b0;pixels[i+3]=a0}
+  if(clearAlpha)pixels.fill(0);
+  else for(let i=0;i<pixels.length;i+=4){pixels[i]=r0;pixels[i+1]=g0;pixels[i+2]=b0;pixels[i+3]=a0}
   scene.updateMatrixWorld();cam.updateMatrixWorld();clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   const transparent=[],frustum=new T.Frustum().setFromProjectionMatrix(clip);
   function draw(m){
@@ -201,7 +202,9 @@ export function software(canvas,alpha,pixelLimit=302000){
  }
  return {cpu:true,render,setPixelRatio(){},setSize(w,h){
   const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)));
-  W=canvas.width=Math.max(1,Math.round(w*r));H=canvas.height=Math.max(1,Math.round(h*r));
+  const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
+  if(W===width&&H===height&&canvas.width===width&&canvas.height===height&&buffer)return;
+  W=canvas.width=width;H=canvas.height=height;
   buffer=ctx.createImageData(W,H);pixels=buffer.data;zbuf=new Float32Array(W*H)
  },dispose(){view=buffer=pixels=zbuf=null},forceContextLoss(){}}
 }

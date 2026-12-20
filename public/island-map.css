@@ -140,12 +140,32 @@
 
 /* Reuse the already downloaded map illustration while the WebGL passes load. */
 .clearing[data-arriving] .petWorld{background:var(--island-preview) center/contain no-repeat}
-.clearing[data-arriving] :is(.wanderer,.livePets,.islandBackdrop){visibility:hidden}
+.clearing[data-arriving]:not([data-preview]) :is(.wanderer,.livePets,.islandBackdrop){visibility:hidden}
 
 #modal .atHome .residents{scroll-padding-inline:5px;padding-inline:4px}
 #modal .atHome .residents .chosen{background:radial-gradient(#fffced 24%,#ffbf5a);box-shadow:0 0 0 2px #ffd05a,inset 0 -3px #d6793c66}
-#modal .atHome .orbit [data-view=front]{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}
+#modal .atHome .clearing .orbit button[data-view=front]{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}
 @media(prefers-reduced-motion:no-preference){
  #modal .atHome .residents .painted{animation:residentIn .16s ease-out}
  @keyframes residentIn{from{transform:scale(.95)}}
+}
+
+/* The edge cues stay outside the row's scrolling contents. */
+.atHome .residentRail{position:relative;min-width:0;max-width:100%}
+.residentRail.earlier:before,.residentRail.later:after{
+ content:"";position:absolute;z-index:2;inset-block:2px 4px;width:24px;
+ pointer-events:none;background:linear-gradient(90deg,#163f62 8%,#163f6200);
+ border-radius:18px 0 0 18px
+}
+.residentRail.earlier:before{left:-4px}
+.residentRail.later:after{right:-4px;transform:scaleX(-1)}
+#modal .atHome .clearing .orbit button:disabled{opacity:.54}
+#modal .atHome .clearing .orbit button:focus-visible,
+#modal .atHome .residents button:focus-visible{outline:3px solid #ffe384;outline-offset:-3px}
+
+.isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e,0 4px 6px #14376050}
+.isle[aria-current=location] .isleName:after{content:"";position:absolute;left:50%;top:-10px;border-inline:6px solid transparent;border-top:7px solid #ffef94;transform:translateX(-50%)}
+@media(orientation:portrait){
+ .skyFarm.atHome .rotateNote{top:auto;bottom:calc(var(--home) + 92px)}
+ .skyFarm.atHome.caring .rotateNote{display:none}
 }

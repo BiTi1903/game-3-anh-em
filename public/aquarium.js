@@ -22,9 +22,19 @@ export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh
 export const fishLimit=t=>8+t.rank*4;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
+const mealLimit=(t,stock)=>Math.max(0,Math.min(5,stock,filtration(t)-t.dirt));
+export function mealCount(t,now=Date.now(),stock=Infinity){
+ const limit=mealLimit(t,stock);
+ let count=0;
+ for(const f of t.fish){
+  if(count>=limit)break;
+  if(f.key!==t.dive?.key&&!wait(f,now))count++
+ }
+ return count
+}
 export function schoolMeal(t,now=Date.now(),stock=Infinity){
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
-  .slice(0,Math.min(5,stock,filtration(t)-t.dirt))
+  .slice(0,mealLimit(t,stock))
 }
 export const nextTank=t=>[38,110,265][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;

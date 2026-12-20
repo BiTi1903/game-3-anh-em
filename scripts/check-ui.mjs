@@ -28,6 +28,8 @@ try{
   return route.fulfill({path})
  });
  await page.routeWebSocket('**/*',ws=>ws.close());
+ const input=await page.context().newCDPSession(page);
+ const touch=(type,points=[])=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
  const click=q=>page.locator(q).first().click();
  async function reachable(q){
   await page.locator(q).first().waitFor();
@@ -148,6 +150,18 @@ try{
   await aquarium.tap({position:{x:box.width/2,y:box.height*.47}});
   assert.equal(await aquarium.getAttribute('data-marked'),marked)
  }
+ // Releasing the first finger of a pinch must never select or feed a fish.
+ const pinch=async(x,y)=>{
+  await touch('touchStart',[[x-25,y],[x+25,y]]);
+  await touch('touchMove',[[x-52,y],[x+52,y]]);
+  await touch('touchEnd')
+ };
+ await pinch(box.width/2,box.height*.47);
+ assert.equal(await aquarium.getAttribute('data-marked'),'false');
+ const fishReset='[data-reef=zoom][data-id="0"]';
+ assert.notEqual(await page.locator(fishReset).innerText(),'1×');
+ await click(fishReset);
+ assert.equal(await page.locator(fishReset).innerText(),'1×');
  await reachable('[data-reef=feed],[data-reef=help],[data-reef=exit]');
  await reachable('.bar [data-reef=feed][data-guided]');
  assert.equal(await page.locator('.bar [data-lock]:visible').count(),4);
@@ -181,7 +195,7 @@ try{
   Date.now=()=>1800000010000+Math.floor(performance.now()-start);
   const key='anh3.d1.local.v1',user=JSON.parse(localStorage.getItem(key));
   user.coins=user.xp=0;
-  user.farm={nursery:2,hatched:[1],fed:{1:2},tutorial:true,food:5,harvests:18,barn:5,
+  user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
   user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:Date.now()}))};
   if(sessionStorage.getItem('fullSchool')){
@@ -198,6 +212,19 @@ try{
  const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
  await farm('plot',0);
  assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='growing'));
+ await farm('seeds');
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
+ await farm('dismiss');
+ const plotPoint=i=>page.locator('[data-farm=plot][data-index="'+i+'"]').evaluate(el=>{
+  const box=el.getBoundingClientRect();return [box.left+box.width/2,box.top+box.height/2]
+ });
+ const a=await plotPoint(0),b=await plotPoint(1),c=await plotPoint(2);
+ await touch('touchStart',[a]);await touch('touchMove',[c]);await touch('touchEnd');
+ assert.ok(await firstPlot.evaluate(el=>!el.classList.contains('watered')));
+ await touch('touchStart',[b]);await touch('touchMove',[c]);await touch('touchCancel');
+ assert.equal(await page.locator('.swept').count(),0);
+ await touch('touchStart',[c]);await touch('touchMove',[b]);await touch('touchEnd');
+ assert.equal(await page.locator('[data-floor="0"] [data-phase=growing]').count(),3);
  await farm('floor',0);await farm('potInfo',0);
  const pot=page.locator('.potPreview');
  const style=()=>pot.evaluate(el=>getComputedStyle(el).backgroundPosition);
@@ -221,8 +248,20 @@ try{
  assert.notEqual(await style(),initialStyle);
  await farm('dismiss');
  await farm('tab',3);
- await reachable('[data-farm=homes][data-index="0"],[data-farm=zoom]');
- await farm('homes',0);
+ await reachable('.isle[data-farm=homes][data-index="0"],[data-farm=zoom]');
+ await farm('zoom');
+ const chart=page.locator('.mapWindow');
+ assert.ok(await chart.evaluate(el=>el.scrollWidth>el.clientWidth&&el.scrollLeft>0));
+ await farm('zoom');
+ await click('.isle[data-farm=homes][data-index="0"]');
+ await page.waitForSelector('.clearing:not([data-arriving]) .islandBackdrop');
+ const island=await page.locator('.clearing').boundingBox();
+ const reset='[data-view=front]';
+ await pinch(island.x+island.width*.5,island.y+island.height*.55);
+ assert.notEqual(await page.locator(reset).innerText(),'1×');
+ assert.equal(await page.locator('.wanderer.chosen').count(),0);
+ await click(reset);
+ assert.equal(await page.locator(reset).innerText(),'1×');
  const pet='.residents [data-index="1"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
@@ -234,10 +273,21 @@ try{
  assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'false');
  assert.ok(await residentRig.evaluate(node=>node.isConnected));
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
+ const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
+ await click('.residents [data-index="2"]');
+ await click('.carePanel [data-farm=feed]');
+ assert.deepEqual(errors,[]);
+ assert.match(await page.locator('.farmPopup[open] #farmTitle').innerText(),/lên cấp 2/);
+ await farm('dismiss');
+ assert.ok(await residentRig.evaluate(node=>node.isConnected));
+ assert.ok(await residentButton.evaluate(node=>node.isConnected));
+ assert.ok(await levelingPet.evaluate(node=>node.isConnected&&node.getAttribute('aria-pressed')==='true'));
  await farm('homes',-1);
+ assert.equal(await page.locator('.isle[aria-current=location]').getAttribute('data-land'),'0');
  await farm('tab',0);
+ // The swipe filled tier one. The next free pot is on the faster second tier.
  await farm('seeds');
- assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/10s/);
  await farm('dismiss');
  await farm('tab',2);await farm('customer');
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
