@@ -1,10 +1,13 @@
-import {symbol} from './symbols.js?v=370b6e6428d7';
+import {icon as symbol} from './game-menu.js?v=f100ec6d1b1a';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
  ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
+ ['#hobbies [data-act=farm]','sprout','Nông trại','Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
+ ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng và cho Pet ăn. Chọn Pet rồi chạm đất để gọi lại gần.'],
+ ['#hobbies [data-act=fish]','fish','Nuôi cá','Chạm nước để gọi cá. Chọn cá rồi nhấn <b>Cho ăn</b> để kiếm ngọc xây đảo.'],
  ['#map','cook','Bếp','Vào Chơi ngay → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
  ['#map','maze','Mê cung','Vào Chơi ngay → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];

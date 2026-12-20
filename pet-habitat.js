@@ -1,12 +1,13 @@
-import {present} from './frame-meter.js?v=370b6e6428d7';
-import {park,signature} from './park.js?v=370b6e6428d7';
-import * as T from './three.module.min.js?v=370b6e6428d7';
-import {studio,group} from './models.js?v=370b6e6428d7';
-import {frameBudget} from './frame-budget.js?v=370b6e6428d7';
-import {rendererFor,constrained} from './render.js?v=370b6e6428d7';
-import {offscreen} from './preview-queue.js?v=370b6e6428d7';
-import {terrainWindow} from './terrain-view.js?v=370b6e6428d7';
-import {buildIsland} from './pet-islands.js?v=370b6e6428d7';
+import {keeper,greet,changeCharm} from './island-companion.js?v=f100ec6d1b1a';
+import {present} from './frame-meter.js?v=f100ec6d1b1a';
+import {park,signature} from './park.js?v=f100ec6d1b1a';
+import * as T from './three.module.min.js?v=f100ec6d1b1a';
+import {studio,group} from './models.js?v=f100ec6d1b1a';
+import {frameBudget} from './frame-budget.js?v=f100ec6d1b1a';
+import {rendererFor,constrained} from './render.js?v=f100ec6d1b1a';
+import {offscreen} from './preview-queue.js?v=f100ec6d1b1a';
+import {terrainWindow} from './terrain-view.js?v=f100ec6d1b1a';
+import {buildIsland} from './pet-islands.js?v=f100ec6d1b1a';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -28,13 +29,14 @@ export function prepareIsland(){
  }
  return terrainImage
 }
-export function habitatScene(){
+export function habitatScene(user){
+ let visitor,arriving=false;
  const canvas=document.createElement('canvas'),small=constrained();
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
  const renderer=rendererFor(canvas,true,{antialias:!small,pixelLimit:212000});
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,80);
  const detail=!renderer.cpu&&!small&&Math.min(innerWidth,innerHeight)>=640;
- const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{dirty=true}:undefined}),actors=new Map();
+ const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{dirty=true;wake()}:undefined}),actors=new Map();
  const distant=studio({compact:true,distant:true});
  // Scenery sits behind the selected high-detail pet. Cache the lighter
  // terrain kit across visits and keep the actor's full articulated rig.
@@ -69,7 +71,7 @@ export function habitatScene(){
   for(const entry of lands.values())discard(entry);
   lands.clear()
  }
- const invalidate=()=>{clearLands();baked=null;dirty=rebuild=true};
+ const invalidate=()=>{clearLands();baked=null;dirty=rebuild=true;wake()};
  canvas.addEventListener('webglcontextrestored',invalidate);
  // Ask the driver to compile the common material variants during map
  // idle time. No render or readback, and no rigs for unopened islands.
@@ -206,6 +208,7 @@ export function habitatScene(){
   if(!host||frame)return;
   dirty=true;pacing.reset();frame=requestAnimationFrame(paint)
  }
+ motion.addEventListener('change',wake);
  const visibility=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.target===host){
    hidden=!entry.isIntersecting;
@@ -217,6 +220,8 @@ export function habitatScene(){
   if(!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
   const token=tokenFor(a.id,a.grade,a.mastery,a.kin,a.maker===kit);
+  // Cached rigs must not retain the detached island and all its controls.
+  a.button=a.labelHost=a.chase=a.visit=a.destination=null;
   reserve.set(token,a);
  }
  // Only evict after the next island has reclaimed its residents.
@@ -236,7 +241,7 @@ export function habitatScene(){
   const token=tokenFor(id,grade,mastery,kin,featured);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
-   a.x=null;a.wander=a.nap=a.until=a.holdUntil=a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
+   a.x=null;a.commandUntil=a.wander=a.nap=a.until=a.holdUntil=a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
   }
   const root=group(scene),body=group(root);
   const maker=featured?kit:distant;
@@ -295,7 +300,7 @@ export function habitatScene(){
    }
    previous=origin
   }
-  dirty=true
+  dirty=true;wake()
  }
  // Store the previous island with its own camera and target. The active
  // island plus one on small screens (two elsewhere) bounds GPU residency.
@@ -374,7 +379,7 @@ export function habitatScene(){
    if(width>height)a.homeX*=.85
   }
   const size=Math.min(rx*(count===1?1.1:count===2?.78:1.68/cols),split?1.46:2.24)*(back?.94:1);
-  if(a.x==null||paused||(caret||feature)&&active===a.id||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
+  if(a.x==null||paused||(caret||feature)&&active===a.id&&!(a.commandUntil>performance.now())||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
   // Normalization fits the model. Restore a visible size difference
   // between a hatchling, an adult and its awakened form.
   a.radius=size*(a.id===active&&count>3?1.3:1)*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0));
@@ -417,7 +422,16 @@ export function habitatScene(){
    // Keep a complete old frame together when reprojecting an existing view.
    if(backdrop.isConnected){dirty=false;return}
   }
-  if(motion.matches&&!dirty&&now>settle)return;
+  if(user&&!pending.length&&!waiting&&!first&&!paused&&!caret&&arriving){
+   visitor??=keeper(distant,scene,user);
+   visitor.place(rx,rz,count>=5);
+   if(!motion.matches)greet(actors.get(active),visitor,now);
+   arriving=false;dirty=true;settle=now+3000
+  }
+  if(motion.matches&&!dirty&&now>settle){
+   if(!waiting&&!pending.length&&!first){cancelAnimationFrame(frame);frame=0}
+   return
+  }
   const dt=pacing.due(now,dirty);
   if(!dt)return;
   const nextScale=motion.matches?1:pacing.scale;
@@ -551,6 +565,10 @@ export function habitatScene(){
     if(highlight&&chosen)a.fx.animate(reduced?0:t,responding,body.rotation.y);
     else a.fx.effect.visible=false
    }
+   if(a.pin){
+    a.pin.position.set(a.charm===1?-.25:0,body.position.y+.51+(a.charm===3?.08:0),.16);
+    a.pin.rotation.y=body.rotation.y
+   }
    if(a.marker)a.marker.visible=highlight&&chosen;
    // Keep labels out of the resident strip, including after a zoom or rotation.
    const above=py+side*.03+21>dockTop;
@@ -562,7 +580,10 @@ export function habitatScene(){
    if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
   }
   if(shadows)shadows.instanceMatrix.needsUpdate=true;
-  renderer.render(scene,camera);present(canvas,now);
+  if(visitor&&!paused&&!caret&&!arriving)visitor.draw(reduced?0:t);
+  renderer.render(scene,camera);
+  if(visitor)visitor.root.visible=false;
+  present(canvas,now);
   if(transition){
    animation?.cancel();animation=stage.animate(transition,{duration:185,easing:'ease-out'});
    transition=null
@@ -576,7 +597,8 @@ export function habitatScene(){
   }
  }
  function detach(){
-  framing=previous=transition=plan=null;pending.length=0;
+  stage=null;framing=previous=transition=plan=null;pending.length=0;
+  for(const a of actors.values())a.button=a.labelHost=null;
   animation?.cancel();animation=null;
   cover?.removeEventListener('close',wake);cover=null;
   cancelAnimationFrame(frame);frame=0;observer.disconnect();visibility.disconnect();host=null;canvas.remove();backdrop.remove()
@@ -667,7 +689,12 @@ export function habitatScene(){
    }
    if(e.target.closest('button')||paused)return;
    const a=actors.get(active);
-   if(!a||a.busy||caret||!where)return;
+   if(!a||a.busy||!where)return;
+   function call(until){
+    a.until=a.commandUntil=until;a.chase=a.visit=null;a.nap=a.holdUntil=0;
+    settle=until+2500;dirty=true;wake();
+    host.dispatchEvent(new CustomEvent('pet-call',{bubbles:true,detail:active}))
+   }
    const rect=stage.getBoundingClientRect();
    cursor.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
    ray.setFromCamera(cursor,camera);
@@ -676,13 +703,13 @@ export function habitatScene(){
    if(stop){
     a.destination=stop;
     a.goalX=.81*stop.x;a.goalZ=.76*stop.z+.18;
-    a.until=performance.now()+5400;a.nap=stop.kind===0?a.until:0;
+    call(performance.now()+5400);a.nap=stop.kind===0?a.until:0;
     a.wander=a.until;settle=a.until;dirty=true;return
    }
    if(Math.hypot(point.x/rx,point.z/rz)>.9||point.z<-.81)return;
    a.destination=null;
    for(const other of actors.values())if(a!==other&&Math.hypot(point.x-other.x,point.z-other.z)<(other.radius+a.radius)*.34)return;
-   a.goalX=point.x;a.goalZ=point.z;a.until=performance.now()+4500;settle=a.until+2500;dirty=true
+   a.goalX=point.x;a.goalZ=point.z;call(performance.now()+4500)
   },true)
  }
  function spec(button){
@@ -692,7 +719,7 @@ export function habitatScene(){
  function attach(button,index){
   const args=spec(button),id=args[0];
   const actor=actors.get(id)||make(...args);
-  actor.busy=button.hasAttribute('data-busy');
+  actor.busy=button.hasAttribute('data-busy');changeCharm(actor,user);
   if(!actors.has(id)){
    actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
   }
@@ -705,6 +732,34 @@ export function habitatScene(){
   actor.transform='';actor.button=button;actor.side=0;actor.index=index;
   actors.set(id,actor);
   return actor
+ }
+ // Read pixels only on demand. Re-render in this same task because WebGL
+ // may discard its drawing buffer as soon as the frame is presented.
+ function photo(guests=[]){
+  if(!host||!visitor||arriving||caret||paused||pending.length||bakeLand&&rebuild||first)return;
+  const output=document.createElement('canvas'),ctx=output.getContext('2d');
+  output.width=canvas.width;output.height=canvas.height;
+  if(backdrop.isConnected)ctx.drawImage(backdrop,0,0,output.width,output.height);
+  const group=[visitor];
+  try{
+   for(const p of guests)if(Array.isArray(p.look))group.push(keeper(distant,scene,p));
+   for(const [i,v] of group.entries()){
+    v.draw(0);
+    if(group.length>1){
+     const offset=i-(group.length-1)/2;
+     v.root.position.set(offset*rx*.31,.03,rz*(.91-Math.abs(offset)*.086));
+     v.root.rotation.y=-offset*.19;
+     v.root.scale.setScalar(Math.min(.81,rx*.18))
+    }
+   }
+   renderer.render(scene,camera);
+   ctx.drawImage(canvas,0,0,output.width,output.height);
+   return output
+  }finally{
+   for(const v of group.slice(1)){distant.clear(v.root);v.root.removeFromParent()}
+   visitor.place(rx,rz,count>=5);visitor.root.rotation.y=.4;visitor.root.visible=false;
+   dirty=true;wake()
+  }
  }
  function blueprint(sheet){
    if(!host)return;
@@ -738,12 +793,13 @@ export function habitatScene(){
     const waiting=pending.findIndex(entry=>+entry.button.dataset.index===id);
     if(!previous||!current&&waiting<0)return;
     const incoming=current||pending.splice(waiting,1)[0];
+    const from=previous.button,to=incoming.button;
     active=id;panX=panZ=0;
     // Swap only the two rigs and their physical slots. Other pets keep
     // walking, napping or playing with their existing companions.
     for(const a of [previous,current])if(a){actors.delete(a.id);retire(a)}
-    const next=attach(incoming.button,previous.index);
-    const prior=attach(previous.button,incoming.index);trimReserve();
+    const next=attach(to,previous.index);
+    const prior=attach(from,incoming.index);trimReserve();
     if(!pending.length)host.removeAttribute('aria-busy');
     resize(new Set([next.id,prior.id]))
    }else resize(new Set([id]));
@@ -753,12 +809,13 @@ export function habitatScene(){
    highlight=marked;
    structures=builds;
    const same=host&&host===el;
-   if(!same)detach();else cancelAnimationFrame(frame);
+   if(!same)detach();else{cancelAnimationFrame(frame);frame=0}
    if(!el)return;
    if(selected!==active||!same)panX=panZ=0;
    host=el;active=selected;paused=arranging;
    if(+host.dataset.land!==area){area=+host.dataset.land;zoom=1}
    if(!same){
+    arriving=!!user;
     stage=host.querySelector('.petWorld')||document.createElement('div');
     stage.className='petWorld';host.prepend(stage);stage.prepend(canvas);pacing.reset()
    }
@@ -783,16 +840,16 @@ export function habitatScene(){
     cover?.addEventListener('close',wake);
     visibility.observe(host);observer.observe(host)
    }
-   resize();frame=requestAnimationFrame(paint)
+   resize();wake()
   },
-  blueprint,
+  blueprint,photo,
   react(id,kind='pet'){
    const a=actors.get(id);
    if(!a)return;
    a.reactUntil=performance.now()+1400;
-   settle=a.reactUntil+500;dirty=true;a.rig.react(kind)
+   settle=a.reactUntil+500;dirty=true;wake();a.rig.react(kind)
   },
-  dispose(){atlas.removeEventListener('load',loaded);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
+  dispose(){motion.removeEventListener('change',wake);atlas.removeEventListener('load',loaded);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}

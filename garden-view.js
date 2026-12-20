@@ -1,11 +1,12 @@
-import {tiers,floors} from './farm.js?v=370b6e6428d7';
+import {tiers,floors} from './farm.js?v=f100ec6d1b1a';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple){
  const $=q=>root.querySelector(q);
- let altitude=0,offset=0,visibility;
+ let altitude=0,offset=0,visibility,hop;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function disconnect(){
+  hop?.cancel();hop=null;
   visibility?.disconnect();visibility=null
  }
  function fly(n,smooth=true){
@@ -111,7 +112,7 @@ export function gardenGestures(root,state,execute,tone,simple){
    if(!dragged){
     if(Math.max(dx,dy)<10)return;
     swipe.horizontal=dx>dy;
-    if(swipe.horizontal&&(!swipe.plot||swipe.phase==='growing')){
+    if(swipe.horizontal&&!swipe.plot){
      swipe=null;dragged=true;return
     }
     if(swipe.horizontal){
@@ -133,8 +134,9 @@ export function gardenGestures(root,state,execute,tone,simple){
    if(swipe.horizontal){
     const from=+swipe.plot.dataset.index,to=sweepTo(e.clientX);
     const valid=swipe.plot.dataset.phase===swipe.phase&&from!==to;
+    const action=swipe.phase==='growing'?'sprinkle':'plot';
     unmark();swipe=null;
-    if(valid)execute('plot',from,to);
+    if(valid)execute(action,from,to);
     return
    }
    const dy=swipe.y-e.clientY,from=swipe.from;
@@ -152,7 +154,28 @@ export function gardenGestures(root,state,execute,tone,simple){
   };
   flight.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true)
  }
- return {fly,mountGarden,dispose:disconnect,get altitude(){return altitude},remember(){
+ // Animate the existing companion canvas. Never clone the model or request
+ // a second WebGL context for a helper effect.
+ function assist(index){
+  if(simple||reduced.matches)return;
+  const actor=$('.petStage canvas'),field=$('.grove');
+  if(!actor||!field)return;
+  const bed=field.getBoundingClientRect();
+  const plot=index==null?[...field.querySelectorAll('[data-farm=plot]')].find(el=>{
+   const rect=el.getBoundingClientRect();
+   return rect.top>=bed.top&&rect.bottom<=bed.bottom
+  }):field.querySelector('[data-farm=plot][data-index="'+index+'"]');
+  if(!plot)return;
+  hop?.cancel();
+  const p=plot.getBoundingClientRect(),a=actor.getBoundingClientRect();
+  if(a.width<5||p.bottom<bed.top||p.top>bed.bottom)return;
+  const x=p.left+p.width/2-a.left-a.width/2,y=p.top+p.height*.22-a.top-a.height/2;
+  const stop='translate('+x+'px,'+y+'px) scale('+Math.min(1,76/a.width)+')';
+  hop=actor.animate([{transform:'none'},{transform:stop+' rotate(-12deg)',offset:.38},
+   {transform:stop+' translateY(-14px) rotate(9deg)',offset:.52},{transform:stop,offset:.65},
+   {transform:'none'}],{duration:930,easing:'ease-in-out'})
+ }
+ return {fly,mountGarden,assist,dispose:disconnect,get altitude(){return altitude},remember(){
   disconnect();
   const old=$('.grove');
   if(old)offset=Math.max(0,old.scrollHeight-old.clientHeight-old.scrollTop)

@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=370b6e6428d7';
+import {symbol} from './symbols.js?v=f100ec6d1b1a';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  cards:'<rect x="4" y="3" width="14" height="20" rx="3" fill="#70b7ff" transform="rotate(-15 11 13)"/><g transform="rotate(12 17 15)"><rect x="10" y="4" width="15" height="21" rx="3" fill="white"/><path d="M17 20q-9-8-4-10 2-1 4 2 4-5 6 0 1 3-6 8" stroke="none" fill="#f74768"/></g>',
@@ -19,5 +19,6 @@ export function gameMenu(act,others,offline,maps){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('colorFind','Tìm màu','Chơi đơn'))+'</div>'
+  card('colorFind','Tìm màu','Chơi đơn'))+
+  row('Đảo Mây',card('farm','Nông trại','Trồng và chế biến','sprout')+card('pets','Đảo Pet','Chăm và khám phá','pet')+card('fish','Nuôi cá','Cho ăn và lặn'))+'</div>'
 }

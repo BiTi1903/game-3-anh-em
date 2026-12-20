@@ -1,10 +1,10 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=370b6e6428d7';
-import {potStyle,sprout,produce} from './planters.js?v=370b6e6428d7';
-import {habitatScene} from './pet-habitat.js?v=370b6e6428d7';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=f100ec6d1b1a';
+import {potStyle,sprout,produce} from './planters.js?v=f100ec6d1b1a';
+import {habitatScene} from './pet-habitat.js?v=f100ec6d1b1a';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
-export function visits({visit,dialog,button,esc,user,popup,names,save}){
+export function visits({visit,visitTanks=false,dialog,button,esc,user,popup,names,save}){
  let guestTank,viewer,scene,roster=[],friend,guest,sent,area=0,request=0;
  function reset(){
   request++;scene?.dispose();scene=null;viewer?.stop();viewer=null
@@ -50,7 +50,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    reset();
    const turn=request;
    dialog('Bể cá của '+esc(friend.name),'<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas><p class="visitSpecies"></p>','',button('visitLand','‹ Về đảo',area));
-   const [{reefScene},{aquarium,species}]=await Promise.all([import('./reef.js?v=370b6e6428d7'),import('./aquarium.js?v=370b6e6428d7')]);
+   const [{reefScene},{aquarium,species}]=await Promise.all([import('./reef.js?v=f100ec6d1b1a'),import('./aquarium.js?v=f100ec6d1b1a')]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
    let focus;
@@ -74,7 +74,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     if(gained.length)save();
     roster=data.friends;
     const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng 2 phần ăn'));
-    dialog('Bạn trên đảo mây',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
+    dialog(visitTanks?'Ghé bể bạn':'Bạn trên đảo mây',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
      '<p>Tưới giúp giảm 25% thời gian còn lại. Nếu vườn trống, nước sẽ dành cho lần gieo tới. Quà được nhận khi mở mục Bạn.</p>'+
      (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit',esc(a.name)+' ›',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
     return
@@ -83,7 +83,8 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     friend=roster[n];
     const data=await visit({garden:'visit',target:friend.id});
     if(!visible())return;
-    guestTank=data.reef;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length))
+    guestTank=data.reef;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length));
+    if(visitTanks&&guestTank?.fish?.length){await open('visitReef');return}
    }else{
     await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
     if(!visible())return;

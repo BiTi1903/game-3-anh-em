@@ -8,7 +8,12 @@ export const missions=[
  ['tea','Pha 1 ly trà sữa',1,100,2],
  ['pizza','Nướng 1 pizza',1,100,2],
  ['happy','Nhận đánh giá từ 3 sao',1,150,3],
- ['gardens','Thoát 2 mê cung',2,200,4]
+ ['gardens','Thoát 2 mê cung',2,200,4],
+ ['harvest','Thu hoạch 3 chậu',3,100,2],
+ ['mill','Nhận sản phẩm từ xưởng',1,100,2],
+ ['petMeal','Cho Pet ăn',1,100,2],
+ ['fishMeal','Cho cá ăn',1,100,2],
+ ['islandJob','Nhận quà công việc hoặc thám hiểm',1,140,3]
 ];
 export function missionOrder(daily){
  const priority=([key,,count])=>daily.claimed.includes(key)?2:daily[key]>=count?0:1;
@@ -37,6 +42,11 @@ export function advanceTasks(user,add={},date){
  const level=rank(user);
  user.look[50]=level-1;
  return {fresh,level,grew:level>before}
+}
+// Journal replay uses a world-only actor. Only completed actions on a player
+// profile advance the shared daily track, once per objective per local day.
+export function lifeTask(user,key,count=1){
+ if(user.look)advanceTasks(user,{[key]:count})
 }
 export function progress(user){
  const level=rank(user),count=user.tasksDone||0;

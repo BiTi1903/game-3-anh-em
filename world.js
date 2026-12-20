@@ -1,6 +1,7 @@
-import {aquarium,care,reefMilestones} from './aquarium.js?v=370b6e6428d7';
-import {gardenState} from './farm.js?v=370b6e6428d7';
-import {recordStep,drawFor} from './activity.js?v=370b6e6428d7';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=f100ec6d1b1a';
+import {gardenState} from './farm.js?v=f100ec6d1b1a';
+import {lifeTask} from './growth.js?v=f100ec6d1b1a';
+import {recordStep,drawFor} from './activity.js?v=f100ec6d1b1a';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
@@ -10,6 +11,7 @@ export function fishAction(user,op,id,args={},now=Date.now()){
  if(args.rich&&!farm)return false;
  if(!care(tank,op,id,now,{...args,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
+ if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
  recordStep(user,now,1,op,id,args);
  return true
 }

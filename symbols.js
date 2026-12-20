@@ -3,6 +3,7 @@ const happy='<circle cx="14" cy="15" r="11" fill="#ffd4a3"/><path d="M10 13v2m8-
 const hair='<path d="M3 15C0 6 7 1 14 2c9-1 13 6 11 15l-4-6-3 1-2-5Q11 13 5 12Z" fill="#914634"/><path d="M7 7l4-2" stroke="#ffe4bb"/>';
 const shirt='<path d="M9 3L2 8l3 7 3-1-1 11h14l-1-11 3 1 3-7-7-5Z" fill="#ff8498"/><path d="M10 3q4 8 8 0Z" fill="white"/><path d="M14 12c-5-5-8 2 0 7 8-5 5-12 0-7" fill="#ffdf56" stroke-width="1.2"/>';
 const art={
+ sprout:'<path fill="#73d596" d="M14 20Q2 20 2 7q11 0 12 10Q14 3 26 3q0 13-12 14v7"/><path fill="#f6b475" d="M4 20h20l-3 6H7z"/>',
  pet:'<g fill="#fff6db"><ellipse cx="4" cy="11" rx="3" ry="4"/><ellipse cx="10" cy="6" rx="3.2" ry="4.5"/><ellipse cx="18" cy="6" rx="3.2" ry="4.5"/><ellipse cx="24" cy="11" rx="3" ry="4"/><path d="M4 21q0-3 4-6 6-7 12 0 8 6 1 10-3 1-7-1-10 4-10-3Z"/></g><path fill="#ff7085" d="M14 22q-7-5-3-6 2-1 3 1 2-3 4 0 1 2-4 5Z"/>',
  pose:'<path d="M3 6l8 7 11-8M12 14l2 5m-6 7 6-7 7 5" stroke-width="5"/><path d="M3 6l8 7 11-8M12 14l2 5m-6 7 6-7 7 5" stroke="#ffdb8e" stroke-width="2.6"/><circle cx="11.5" cy="6" r="4.5" fill="#fff4d6"/><path fill="#ffed4f" stroke-width="1.2" d="m23 10 1.3 3.7L28 15l-3.7 1.3L23 20l-1.3-3.7L18 15l3.7-1.3Z"/>',
  aim:'<circle fill="#ff747f" cx="14" cy="14" r="11"/><circle fill="white" cx="14" cy="14" r="7"/><circle fill="#ffd655" cx="14" cy="14" r="3"/><path d="M14 1v6m0 14v6M1 14h6m14 0h6"/>',
