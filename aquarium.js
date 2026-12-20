@@ -76,7 +76,7 @@ export function aquarium(raw={},now=Date.now()){
  const reserve=[];
  for(const f of fish)keys.add(f.key);
  read(Array.isArray(raw.reserve)?raw.reserve:[],20,reserve);
- const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
+ const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||reserve.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
  const dive=raw.dive,egg=raw.egg;
  const visits=dives.map((_,i)=>count(raw.visits?.[i]));
  const mapped=surveys.map(({goal},i)=>visits[i]>=goal&&raw.mapped?.[i]===true);
@@ -215,6 +215,12 @@ export function fishUpgrade(tank,f){
  const [need,bond,cost,shells]=[[2,6,12,0],[4,18,42,1],[6,36,100,3]][form-1];
  const available=level(f)>=need&&f.bond>=bond&&tank.pearls>=cost&&tank.shells>=shells&&tank.dive?.key!==f.key;
  return {form,need,bond,cost,shells,available}
+}
+// A chip, the details and an action must all identify the same individual.
+export function schoolMatches(tank,filter,now=Date.now()){
+ if(!filter)return tank.fish;
+ return tank.fish.filter(f=>filter===1?f.key!==tank.dive?.key&&!wait(f,now):
+  filter===2?f.rare||neededRank(f.id)>0:filter===3&&fishUpgrade(tank,f)?.available)
 }
 export const hybrids=[
  [0,1,3],[1,2,8],[3,8,5],[4,5,7],[5,7,10],[7,10,12],[9,11,13],[12,13,14]

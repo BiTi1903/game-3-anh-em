@@ -1,4 +1,4 @@
-import {icon as symbol} from './game-menu.js?v=f100ec6d1b1a';
+import {icon as symbol} from './game-menu.js?v=0b1ae9dd6603';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
@@ -7,7 +7,7 @@ const steps=[
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
  ['#hobbies [data-act=farm]','sprout','Nông trại','Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
  ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng và cho Pet ăn. Chọn Pet rồi chạm đất để gọi lại gần.'],
- ['#hobbies [data-act=fish]','fish','Nuôi cá','Chạm nước để gọi cá. Chọn cá rồi nhấn <b>Cho ăn</b> để kiếm ngọc xây đảo.'],
+ ['#hobbies [data-act=fish]','fish','Nuôi cá','<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
  ['#map','cook','Bếp','Vào Chơi ngay → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
  ['#map','maze','Mê cung','Vào Chơi ngay → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];
@@ -34,7 +34,7 @@ export function tour(tone){
   }
   function paint(){
    const [,icon,title,body]=steps[n];
-   $('.tourTop b').textContent='3 ANH EM  ·  '+(n+1)+' / '+steps.length;
+   $('.tourTop b').textContent='ĐẢO BÍ ẨN  ·  '+(n+1)+' / '+steps.length;
    $('.tourStory').innerHTML='<div>'+symbol(icon)+'<h2 id="tourTitle">'+title+'</h2></div><p>'+body+'</p>';
    $('.tourKeys div').innerHTML=steps.map((_,i)=>'<i class="'+(i===n?'on':'')+'"></i>').join('');
    $('[data-tour=prev]').disabled=n===0;

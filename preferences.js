@@ -1,4 +1,4 @@
-import {enableMeter} from './frame-meter.js?v=f100ec6d1b1a';
+import {enableMeter} from './frame-meter.js?v=0b1ae9dd6603';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -41,7 +41,7 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
   return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
  }).join('');
  function option(k){
-  if(switches[k])return '<div class="row">'+switches[k]+act(k,user[k]?'Bật':'Tắt',user[k]?'blue':'flat')+'</div>';
+  if(switches[k])return '<div class="row">'+switches[k]+act(k,user[k]?'Bật':'Tắt',user[k]?'blue':'flat').replace('<button','<button aria-label="'+switches[k]+'" aria-pressed="'+!!user[k]+'"')+'</div>';
   const [title,start]=sliders[k],v=user[k]??start;
   return `<label class="row">${title}<input type="range" min="0" max="100" data-volume="${k}" value="${v}"><output>${v}</output></label>`
  }

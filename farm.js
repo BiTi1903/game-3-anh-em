@@ -1,10 +1,10 @@
-import {outing} from './island-games.js?v=f100ec6d1b1a';
-import {lifeTask} from './growth.js?v=f100ec6d1b1a';
-import {recordStep,drawFor} from './activity.js?v=f100ec6d1b1a';
-import {traits,talent} from './pet-traits.js?v=f100ec6d1b1a';
+import {outing} from './island-games.js?v=0b1ae9dd6603';
+import {lifeTask} from './growth.js?v=0b1ae9dd6603';
+import {recordStep,drawFor} from './activity.js?v=0b1ae9dd6603';
+import {traits,talent} from './pet-traits.js?v=0b1ae9dd6603';
 
-import {aquarium} from './aquarium.js?v=f100ec6d1b1a';
-import {catalog} from './farm-catalog.js?v=f100ec6d1b1a';
+import {aquarium} from './aquarium.js?v=0b1ae9dd6603';
+import {catalog} from './farm-catalog.js?v=0b1ae9dd6603';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -105,7 +105,7 @@ export function tasks(f,now=Date.now(),tank){
  const log=f.log.day===farmDay(now)?f.log:{};
  const best=Math.max(0,...Object.values(f.fed));
  const steps=(...list)=>list.filter(Boolean).length;
- const welcome=steps(f.harvests,f.hatched.length,tank?.fish?.some(a=>a.meals>0));
+ const welcome=steps(f.harvests,f.hatched.length,tank?.fish?.some(a=>a.meals>0)||tank?.reserve?.some(a=>a.meals>0));
  const keeper=steps(f.harvests>=6,f.hatched.length>=2,tank?.seen?.length>=3);
  const voyager=steps(f.cargoCount,f.jobs,tank?.visits?.some(Boolean));
  const total={...f,welcome,keeper,voyager,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
@@ -246,7 +246,7 @@ export function gardenState(raw={}){
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
   .map(building));
  const shards=Object.fromEntries(hatched.map(k=>[k,Math.min(count(raw.shards?.[k]),5)]));
- const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
+ const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:raw.games?.[k]?.[4]?5:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
  const discoveries=habitats.map((_,i)=>count(raw.discoveries?.[i]));
  const adopted=Object.fromEntries(hatched.filter(k=>stamp(raw.adopted?.[k])).map(k=>[k,raw.adopted[k]]));
  return {adopted,discoveries,kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
@@ -339,6 +339,10 @@ function applyStep(user,farm,id,action,index,crop,now){
   const eaten=Math.min(levels[level]-farm.fed[id],portions);
   farm.affection[id]=Math.min(100,farm.affection[id]+2);farm.fed[id]+=eaten;
   farm.food+=portions-eaten
+ }else if(action==='snack'){
+  if(!owns(id)||away(farm,id)||level!==levels.length||!farm.food||farm.games[id][4]>now)return false;
+  farm.food--;farm.affection[id]=Math.min(100,farm.affection[id]+1);
+  farm.games[id][4]=now+30000
  }else if(action==='feed'){
   if(!owns(id)||!farm.food||level===levels.length)return false;
   const amount=Math.min(farm.food,levels[level]-farm.fed[id]);
@@ -599,7 +603,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  progress(farm);
  if(picked)lifeTask(user,'harvest',picked);
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
- else if(action==='feed'||action==='treat')lifeTask(user,'petMeal');
+ else if(action==='feed'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='return')lifeTask(user,'islandJob');
  recordStep(user,now,0,id,action,index,crop);
  return true

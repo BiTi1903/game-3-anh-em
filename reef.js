@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=f100ec6d1b1a';
-import * as T from './three.module.min.js?v=f100ec6d1b1a';
-import {studio,group} from './models.js?v=f100ec6d1b1a';
-import {rendererFor,constrained} from './render.js?v=f100ec6d1b1a';
-import {frameBudget} from './frame-budget.js?v=f100ec6d1b1a';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=f100ec6d1b1a';
-import {level,wait,nature,filtration,pollution} from './aquarium.js?v=f100ec6d1b1a';
+import {present} from './frame-meter.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import {studio,group} from './models.js?v=0b1ae9dd6603';
+import {rendererFor,constrained} from './render.js?v=0b1ae9dd6603';
+import {frameBudget} from './frame-budget.js?v=0b1ae9dd6603';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=0b1ae9dd6603';
+import {level,wait,nature,filtration,pollution} from './aquarium.js?v=0b1ae9dd6603';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -59,7 +59,7 @@ export function reefScene(canvas,tank,events){
  const surface=small?null:water(scene),bed=reef(kit,scene,!detail);
  const focus=group(scene);
  // Feeding remembers its target even when the player hides the highlight.
- let marked=false;
+ let marked=false,panX,panY;
  const halo=kit.mesh(focus,kit.geo('halo',()=>new T.RingGeometry(.965,1,64)),new T.MeshBasicMaterial({
   color:0xbffff9,transparent:true,opacity:.67,depthWrite:false
  }),0,0,0);
@@ -140,7 +140,7 @@ export function reefScene(canvas,tank,events){
   }
  }
  function select(id,show=true){
-  marked=show;
+  marked=show;panX=panY=undefined;
   if(canvas.dataset.marked!==String(marked))canvas.dataset.marked=String(marked);
   if(id!==focusId)updateModels(id,true)
  }
@@ -205,25 +205,36 @@ export function reefScene(canvas,tank,events){
   ray.setFromCamera({x:2*(x-r.left)/w-1,y:1-2*(y-r.top)/h},camera);
   ray.ray.at(20,point);return point
  }
- function drop(v,key){
-  if(meal||events.readOnly)return;
+ function drop(v){
+  if(meal||events.readOnly||events.placing()||events.paused())return;
+  const now=Date.now(),batch=events.batch(now),target=marked&&!batch?school.get(focusId):null;
   let best=Infinity,pick;
-  for(const a of school.values()){
-   if(!a.root.visible||wait(a.f)||key!=null&&a.f.key!==key)continue;
+  for(const a of visibleFish){
+   if(wait(a.f,now)||target&&a!==target||batch&&!batch.includes(a.f))continue;
    const d=Math.hypot(v.x-a.x,v.y-a.y,v.z-a.z);
    if(d<best){best=d;pick=a}
   }
-  if(!pick||tank.dirt>=filtration(tank)){events.blocked();return}
-  if(events.dropped(pick.f)===false)return;
-  meal={a:pick,at:elapsed,target:v.clone()};
+  if(!pick||tank.dirt>=filtration(tank)){events.blocked(target?.f);return}
+  if(events.dropped(pick.f,batch?.length??1,now)===false)return;
+  if(batch)select(pick.f.key,false);
+  const start=v.clone(),end=v.clone();
+  end.x=clamp(v.x,-range(),range());end.y=clamp(v.y-.95,-1.48,1.42);
+  meal={a:pick,at:elapsed,start,end,count:batch?.length??1};
+  if(batch)for(const [i,f] of batch.entries()){
+   const a=school.get(f.key);
+   if(!a||a===pick)continue;
+   a.tx=end.x+Math.cos(i*2.4)*.62;a.ty=end.y+Math.sin(i*2.4)*.38;
+   a.tz=end.z;a.until=a.greetUntil=elapsed+1.8
+  }
   if(pick.cheap===2)pending=1;
-  food.position.copy(v);food.visible=true
+  food.position.copy(start);food.visible=true
  }
- function feed(key){
-  const a=school.get(key);if(!a)return;
-  const forward=a.dx>0?.64:-.64;
-  drop(point.set(clamp(a.x+forward,-range(),range()),Math.min(a.y+.35,1.25),a.z),key)
- }
+ if(!events.readOnly)canvas.onkeydown=e=>{
+  if(e.repeat||!['Enter',' '].includes(e.key))return;
+  e.preventDefault();
+  const box=canvas.getBoundingClientRect();
+  drop(locate(box.left+w*.5,box.top+h*.32))
+ };
  function tap(x,y){
   const p=locate(x,y);
   if(events.placing()){
@@ -243,7 +254,8 @@ export function reefScene(canvas,tank,events){
    select(nearest.f.key,nearest.f.key!==focusId||!marked);
    events.select(nearest.f,marked);return
   }
-  // A tap on the glass is always free. Only the feeding controls spend food.
+  if(!events.readOnly){drop(p);return}
+  // Guests can call a fish without changing the owner's tank.
   const a=school.get(focusId);
   if(!a?.root.visible||meal)return;
   a.tx=clamp(p.x,-range(),range());
@@ -260,6 +272,7 @@ export function reefScene(canvas,tank,events){
  }
  function magnify(v,direct=false){
   const next=clamp(v,.76,1.95);
+  if(next<=1)panX=panY=undefined;
   if(next===targetZoom)return;
   targetZoom=next;
   if(direct||reduced.matches)advanceZoom(targetZoom);
@@ -269,7 +282,7 @@ export function reefScene(canvas,tank,events){
   if(e.button!==0||pointers.size>=2)return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1&&e.isPrimary)drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  if(pointers.size===1&&e.isPrimary)drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:camera.position.x,cy:camera.position.y-20*depth};
   else{drag=null;pinch=pointers.size===2?span()/zoom:0}
  };
  canvas.onpointermove=e=>{
@@ -279,6 +292,11 @@ export function reefScene(canvas,tank,events){
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.hypot(dx,dy)>7)drag.moved=true;
+  if(drag.moved&&zoom>1&&!events.placing()){
+   const span=1-1/zoom;
+   panX=clamp(drag.cx-2*width*dx/(zoom*w),-width*span,width*span);
+   panY=clamp(drag.cy+2*height*dy/(zoom*h),-height*span,height*span)
+  }
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
   if(!pointers.delete(e.pointerId))return;
@@ -288,6 +306,7 @@ export function reefScene(canvas,tank,events){
  canvas.onwheel=e=>{e.preventDefault();magnify(targetZoom-e.deltaY*.0015)};
  // Apply equal and opposite separation to each pair once. The fish
  // chasing a meal ignores its share, but still deflects the others.
+ let nextSteer=0;
  function steer(){
   for(const a of visibleFish)a.pushX=a.pushY=a.pushZ=0;
   const strength=school.size>10?4.55:3.2;
@@ -324,7 +343,9 @@ export function reefScene(canvas,tank,events){
    const b=a.leader,pull=a.f.meals<3?.93:a.nature===2?.81:.58;
    const gap=(a.root.scale.x+b.root.scale.x)*.81;
    const lane=(a.f.key%2?1:-1)*gap*.52;
-   dx+=(clamp(b.x-Math.sign(b.dx)*gap,-range(),range())-a.x-dx)*pull;
+   // Look ahead into a turn, keeping a little space for the leader.
+   const lead=clamp(b.dx*.32,-gap*.62,gap*.62);
+   dx+=(clamp(b.x+lead-Math.cos(b.turn)*gap,-range(),range())-a.x-dx)*pull;
    dy+=(clamp(b.y+lane,-1.43,1.6)-a.y-dy)*pull;
    dz+=(b.z-lane-a.z-dz)*pull
   }
@@ -365,7 +386,7 @@ export function reefScene(canvas,tank,events){
    a.animate(a.phase,Math.min(1,speed));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
    const skip=!featured&&!hunting&&school.size>6&&zoom<1.42;
-   const delay=far?(renderer.cpu?.16:crowded?.10:.055):crowded?.042:0;
+   const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded?.055:0;
    a.poseAt=elapsed+(skip?delay:0)
   }
  }
@@ -422,12 +443,18 @@ export function reefScene(canvas,tank,events){
   }
   if(meal){
    const age=elapsed-meal.at;
-   food.position.y=meal.target.y-Math.min(.44,age*.16);
+   const t=Math.min(1,age/.95);
+   food.position.lerpVectors(meal.start,meal.end,t*(2-t));
+   food.position.y-=Math.min(.21,age*.12);
    food.rotation.y=age*1.6;
-   food.scale.setScalar(Math.max(.32,1-age*.32))
+   food.scale.setScalar((meal.count>1?2.1:1.5)*Math.max(.46,1-age*.28))
   }
   band=events.cinema?.()?fullBand:h<410?wideBand:tallBand;
-  steer();
+  // A slower steering tick can reuse accelerations between draws, but
+  // always resample for a meal or a new school before moving its first fish.
+  if(meal||elapsed>=nextSteer||visibleFish.some(a=>a.pushX===undefined)){
+   steer();nextSteer=elapsed+(crowded||visibleFish.length>8?1/24:0)
+  }
   for(const a of visibleFish)swim(a,dt);
   if(visibleFish.length>8)separate(dt);
   for(const a of visibleFish)a.root.position.set(a.x,a.y,a.z);
@@ -443,17 +470,20 @@ export function reefScene(canvas,tank,events){
   }
   const follow=focus.visible&&zoom>1&&!meal;
   const k=Math.min(1,dt*4.5),pan=1-1/zoom;
-  camera.position.x+=((follow?chosen.x*pan:0)-camera.position.x)*k;
-  camera.position.y+=(20*depth+(follow?chosen.y*pan:0)-camera.position.y)*k;
+  const px=panX??(follow?chosen.x*pan:0),py=panY??(follow?chosen.y*pan:0);
+  if(!meal){
+   camera.position.x+=(px-camera.position.x)*k;
+   camera.position.y+=(20*depth+py-camera.position.y)*k
+  }
   bed.animate(elapsed);surface?.update(elapsed,w/h,tank);
   renderer.render(scene,camera);present(canvas,now)
  }
  raf=requestAnimationFrame(frame);
- return {feed,sync,select,zoom(delta){magnify(delta?targetZoom+delta:1)},
+ return {sync,select,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();
-   canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
+   canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();

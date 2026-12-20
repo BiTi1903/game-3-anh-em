@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=f100ec6d1b1a';
-import {group} from './models.js?v=f100ec6d1b1a';
-import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=f100ec6d1b1a';
-import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=f100ec6d1b1a';
+import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import {group} from './models.js?v=0b1ae9dd6603';
+import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=0b1ae9dd6603';
+import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=0b1ae9dd6603';
 
 const cream=0xffefd7,coral=0xf67351,dark=0x4a2927,mint=0x2f998d,oak=0xd98e54,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a);
@@ -71,7 +71,7 @@ export function roomArt(scene,S){
   ball(shop,x,3.12,z,.175,.17,.175,S.glow(0xffec99))
  }
  box(shop,0,2.825,-4.7,3.12,.612,.2,0x145c5b,.095);
- label(shop,0,2.825,-4.59,2.86,.5,'BẾP 3 ANH EM','#fff9db');
+ label(shop,0,2.825,-4.59,2.86,.5,'BẾP ĐẢO BÍ ẨN','#fff9db');
  mergePlanes(shop,windows);
  batch(shop);batch(shop,true)
 }

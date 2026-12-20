@@ -7,9 +7,12 @@ export function afterPaint(){
  }
  function run(fn){
   cancel();
+  // A saturated graphics queue can delay rAF for hundreds of ms.
+  // Don't block navigation on a frame the browser cannot submit yet.
+  const finish=()=>{cancel();fn()};
+  timer=setTimeout(finish,48);
   frame=requestAnimationFrame(()=>{
-   frame=0;
-   timer=setTimeout(()=>{timer=0;fn()},0)
+   frame=0;clearTimeout(timer);timer=setTimeout(finish,0)
   })
  }
  return {run,cancel}

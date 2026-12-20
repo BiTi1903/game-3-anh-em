@@ -1,8 +1,9 @@
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=f100ec6d1b1a';
-import {reservation,kitchenLink} from './kitchen-link.js?v=f100ec6d1b1a';
-import {ic} from './art.js?v=f100ec6d1b1a';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=f100ec6d1b1a';
-import {applyDish} from './dish-reward.js?v=f100ec6d1b1a';
+import {photoLink} from './photo-export.js?v=0b1ae9dd6603';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=0b1ae9dd6603';
+import {reservation,kitchenLink} from './kitchen-link.js?v=0b1ae9dd6603';
+import {ic} from './art.js?v=0b1ae9dd6603';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=0b1ae9dd6603';
+import {applyDish} from './dish-reward.js?v=0b1ae9dd6603';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -46,7 +47,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  }
  function menu(invite=''){
   const recent=offline?stored(recentKey):user.lastKitchen;
-  show('Bếp 3 Anh Em','<div class="chooseShop">'+btn('mode','<b>Làm tự do</b><small>Thử công thức</small>','free',mode==='free')+btn('mode','<b>Mở quán</b><small>Đón khách, thu vàng</small>','serve',mode==='serve')+'</div>'+
+  show('Bếp Đảo Bí Ẩn','<div class="chooseShop">'+btn('mode','<b>Làm tự do</b><small>Thử công thức</small>','free',mode==='free')+btn('mode','<b>Mở quán</b><small>Đón khách, thu vàng</small>','serve',mode==='serve')+'</div>'+
    btn('create','Tạo phòng','','on')+
    '<div class="joinPan"><input aria-label="Mã bếp" placeholder="Nhập mã bếp" maxlength="6" id="panCode" value="'+esc(invite)+'">'+btn('join','Vào phòng')+'</div>'+
    (/^B[A-Z0-9]{5}$/.test(recent)?btn('resume','Mở lại bếp '+recent,recent):'')+
@@ -63,7 +64,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(key&&!/^B[A-Z0-9]{5}$/.test(key)){toast('Nhập mã bếp gồm 6 ký tự, bắt đầu bằng B.');return}
   loading=true;const id=++epoch,accept=reservation(modal,request);
   try{
-   const lib=await import('./restaurant.js?v=f100ec6d1b1a');
+   const lib=await import('./restaurant.js?v=0b1ae9dd6603');
    if(!accept(reserved)||id!==epoch)return;
    const r=offline?null:reserved||await request({action:key?'join':'create',code:key,mode});
    if(!accept(r)||id!==epoch)return;
@@ -82,7 +83,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
     '<button class="snapKitchen" data-pan="snap" aria-label="Chụp ảnh" title="Chụp ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>'+
     '<div class="panOrders"></div><div class="panTip" hidden></div><div class="pad3d"><i></i></div><div class="panDot"></div><span class="aimName" hidden></span><output class="info3" hidden></output>'+
     '<div class="carry3"></div><div class="panKeys"></div><div class="panBar">'+btn('base','Ly & bánh')+btn('stock','Nguyên liệu')+btn('tools','Dụng cụ')+'</div>';
-   $('.panTop [data-pan=back]').setAttribute('aria-label','Về sảnh');
+   for(const [key,label] of Object.entries({back:'Về sảnh',poses:'Động tác',help:'Hướng dẫn bếp',camera:'Đổi góc nhìn'})){
+    $('.panTop [data-pan='+key+']').setAttribute('aria-label',label)
+   }
    for(const [k,title] of [['poses','Động tác'],['help','Gợi ý và thoát kẹt']]){
     const b=$('[data-pan='+k+']');b.title=title;b.setAttribute('aria-label',title)
    }
@@ -376,8 +379,8 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='snap'){
    close();
    const photo=view.snapshot();
-   show('Ảnh trong bếp','<img class="kitchenPhoto" alt="Ảnh trong bếp"><div class="panTabs">'+btn('ok','Về bếp')+'<a class="savePhoto" download="3-anh-em-bep.png">Lưu ảnh</a></div>');
-   m('.kitchenPhoto').src=m('.savePhoto').href=photo;return
+   show('Ảnh trong bếp','<img class="kitchenPhoto" alt="Ảnh trong bếp"><div class="panTabs">'+btn('ok','Về bếp')+'<a class="savePhoto" download="dao-bi-an-bep.png">Lưu ảnh</a></div>');
+   photoLink(modal,photo,m('.savePhoto'),m('.kitchenPhoto'));return
   }
   if(k==='help'){help();return}
   if(k==='copy'){
@@ -425,7 +428,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=f100ec6d1b1a').then(({handRoom})=>{
+   import('./hand-room.js?v=0b1ae9dd6603').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -480,7 +483,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code,visit}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=f100ec6d1b1a');
+   await import('./restaurant.js?v=0b1ae9dd6603');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key);return enter(key,room)}
   },

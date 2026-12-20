@@ -1,9 +1,10 @@
-import {present} from './frame-meter.js?v=f100ec6d1b1a';
-import {frameBudget} from './frame-budget.js?v=f100ec6d1b1a';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=f100ec6d1b1a';
-import {cleanLook} from './closet.js?v=f100ec6d1b1a';
-import {offer,options} from './closet.js?v=f100ec6d1b1a';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=f100ec6d1b1a';
+import {photoURL,releasePhoto} from './photo-export.js?v=0b1ae9dd6603';
+import {present} from './frame-meter.js?v=0b1ae9dd6603';
+import {frameBudget} from './frame-budget.js?v=0b1ae9dd6603';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=0b1ae9dd6603';
+import {cleanLook} from './closet.js?v=0b1ae9dd6603';
+import {offer,options} from './closet.js?v=0b1ae9dd6603';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=0b1ae9dd6603';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -21,7 +22,7 @@ const faces=options[37-7],poses=options[38-7];
 export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toast,nudge,shoot,chime,tone,reopen,previous}){
  const modal=document.querySelector('#modal');
  const safeRoom=String(room||'').replace(/[^A-Z0-9]/gi,'').slice(0,12);
- panel('Phòng ảnh 3 Anh Em','<div id="booth">'+
+ panel('Phòng ảnh Đảo Bí Ẩn','<div id="booth">'+
  '<section class="boothPreview"><div class="boothInfo"><b id="bpCount"></b>'+button('invite','Mời bạn online hoặc chép liên kết',icon('link')+' Mời bạn · '+safeRoom)+'</div>'+
  '<div id="paper"><canvas width="672" height="504" aria-label="Xem trước ảnh nhóm 3D"></canvas><div id="focusSticker" hidden></div><div id="bpCountdown" role="status" hidden></div></div>'+
  '<div id="bpPeople"></div></section>'+
@@ -54,7 +55,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  function dispose(){
   if(closed)return;
   closed=true;observer.disconnect();clearInterval(timer);cancelAnimationFrame(raf);art.dispose();
-  if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),30000)}
+  releasePhoto(url)
  }
  const observer=new MutationObserver(()=>{if(!root.isConnected||!modal.open)dispose()});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
@@ -126,7 +127,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  populate('pose',poses,my.pose);populate('face',faces,my.face);
  entries.forEach(([name],i)=>pick('dish').add(new Option(name,String(i))));
  pick('dish').value=String(Math.max(0,entries.findIndex(a=>a[1]===my.dish)));
- $('#bpNote').textContent=entries.length===1?'Làm món trong Bếp 3 Anh Em hoặc lưu công thức vào Sổ món để cầm khi chụp.':'Bạn có thể cầm món vừa làm hoặc một món trong Sổ món.';
+ $('#bpNote').textContent=entries.length===1?'Làm món trong Bếp Đảo Bí Ẩn hoặc lưu công thức vào Sổ món để cầm khi chụp.':'Bạn có thể cầm món vừa làm hoặc một món trong Sổ món.';
  stickerNames.forEach((s,i)=>{
   const b=document.createElement('button');b.dataset.stamp=i;b.setAttribute('aria-label',s);
   const c=document.createElement('canvas');c.width=c.height=108;c.getContext('2d').drawImage(stamp(i),0,0,108,108);b.append(c);$('#stamps').append(b)
@@ -223,19 +224,23 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
    clearInterval(timer);count.textContent='♥';chime();
    const out=document.createElement('canvas');out.width=2048;out.height=1536;
    art.render(out,shot.group,shot.style,moment);
-   out.toBlob(blob=>{
-    if(!active())return;
-    url=blob?URL.createObjectURL(blob):out.toDataURL('image/png');
+   photoURL(out).then(result=>{
+    if(!active()){releasePhoto(result);return}
+    url=result;
     root.classList.remove('shooting');root.classList.add('printed');
     const photo=new Image();photo.alt='Ảnh chụp chung của nhóm';photo.src=url;
     paper.replaceChildren(photo);
     $('#bpCount').textContent='Đã chụp · '+shot.group.length+' người';
     by('invite').hidden=true;
-    $('.boothEdit').innerHTML='<div id="bpResult"><b>Ảnh của chúng mình</b><span>2048 × 1536 px · Có thể nhấn giữ ảnh để lưu.</span><a download="Anh-3-nhom-'+room+'.png">Tải ảnh nhóm PNG</a><button>Chụp lại</button></div>';
+    $('.boothEdit').innerHTML='<div id="bpResult"><b>Ảnh của chúng mình</b><span>2048 × 1536 px · Có thể nhấn giữ ảnh để lưu.</span><a download="Dao-Bi-An-nhom-'+room+'.png">Tải ảnh nhóm PNG</a><button>Chụp lại</button></div>';
     $('#bpResult a').href=url;
     $('#bpResult button').onclick=()=>{dispose();reopen({my,o})};
     nudge()
-   },'image/png')
+   }).catch(()=>{
+    if(!active())return;
+    root.classList.remove('shooting');count.textContent='';
+    toast('Không lưu được ảnh. Hãy chụp lại.')
+   })
   }
   timer=setInterval(countdown,100);countdown()
  }

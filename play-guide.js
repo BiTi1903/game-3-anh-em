@@ -1,4 +1,4 @@
-import {filtration} from './aquarium.js?v=f100ec6d1b1a';
+import {filtration} from './aquarium.js?v=0b1ae9dd6603';
 
 // Progress comes from completed actions. A reload, a different pot or an egg
 // that hatched offline should never send a player back to a scripted click.
@@ -27,7 +27,7 @@ export function tankStep(tank,access,waiting){
  if(access&4)return;
  if(tank.dirt&&(!(access&2)||tank.dirt>=filtration(tank)))return ['clean','Dọn nước'];
  if(access&2&&tank.pearls>=5)return ['shop','Đón thêm cá'];
- if(!waiting)return ['feed',access?'Cho ăn lần nữa':'Cho cá ăn']
+ if(!waiting)return ['feed','Chạm nước để thả thức ăn']
 }
 
 export function lockTool(button,reason){
@@ -61,16 +61,16 @@ export function playGuide(root){
   const clip=target.closest('.gardenPage,.grove')?.getBoundingClientRect();
   hint.hidden=!box.width||!box.height||!!clip&&(y+area.top<clip.top||y+area.top>clip.bottom);
   if(hint.hidden)return;
-  const plot=target.dataset.farm==='plot';
+  const water=target.classList.contains('feedSpot'),plot=water||target.dataset.farm==='plot';
   const bottom=!!target.closest('nav,.bar,.petDock')||y>area.height-54;
-  const anchor=plot?y-box.height*.14:bottom?box.top-area.top+3:y+box.height*.33;
+  const anchor=water?y:plot?y-box.height*.14:bottom?box.top-area.top+3:y+box.height*.33;
   const at=plot?x:x+Math.min(96,box.width*.39);
   // Keep labels off faces, action captions and price tags.
   hint.classList.toggle('onPlot',plot);
   if(plot){
    const w=tag.offsetWidth;
    tag.style.left=Math.max(6,Math.min(area.width-w-6,x-w/2))+'px';
-   tag.style.top=Math.max(5,anchor-42-tag.offsetHeight)+'px'
+   tag.style.top=Math.max(5,water?anchor+48:anchor-42-tag.offsetHeight)+'px'
   }
   hint.style.setProperty('--spot-x',at+'px');
   hint.style.setProperty('--spot-y',anchor+'px');

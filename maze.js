@@ -1,13 +1,13 @@
-import {present} from './frame-meter.js?v=f100ec6d1b1a';
-import {nightScore} from './score.js?v=f100ec6d1b1a';
-import {frameBudget} from './frame-budget.js?v=f100ec6d1b1a';
-import {gameSurface,followPose} from './render.js?v=f100ec6d1b1a';
-import * as T from './three.module.min.js?v=f100ec6d1b1a';
-import {garden,timeCode,vanishMs,variant} from './garden.js?v=f100ec6d1b1a';
-import {mazeActions} from './maze-actions.js?v=f100ec6d1b1a';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=f100ec6d1b1a';
-import {hands} from './hands.js?v=f100ec6d1b1a';
-import {ic} from './art.js?v=f100ec6d1b1a';
+import {present} from './frame-meter.js?v=0b1ae9dd6603';
+import {nightScore} from './score.js?v=0b1ae9dd6603';
+import {frameBudget} from './frame-budget.js?v=0b1ae9dd6603';
+import {gameSurface,followPose} from './render.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import {garden,timeCode,vanishMs,variant} from './garden.js?v=0b1ae9dd6603';
+import {mazeActions} from './maze-actions.js?v=0b1ae9dd6603';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=0b1ae9dd6603';
+import {hands} from './hands.js?v=0b1ae9dd6603';
+import {ic} from './art.js?v=0b1ae9dd6603';
 const unit=2.43,lemon=0xffdc49;
 export const gardens=[
  ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
@@ -176,7 +176,7 @@ function gardenScene(scene,S,world,level,players,race,light){
    box(hgroup,0,.225,.043,unit,.076,.186,glow(accent),.032);
    if(!race&&((x===1+sx*corridor&&z===1+sz*corridor&&dx===-sx&&dz===-sz)||
       (x+dx+z+dz>3&&(x*17+z*13+t*5)%11===1))){
-    const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'3 Anh Em';
+    const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'Đảo Bí Ẩn';
     const words=[who+' ơi, cố lên!',who+' đã ghé qua','Đợi '+who+' nhé!',who+' • Đi tiếp nào'][i%4];
     const lines=words.length<=12?[words]:[who,['Cố lên nhé!','Đã ghé qua','Đợi mình nhé!','Đi tiếp nào'][i%4]];
     box(hgroup,0,1.29,.15,1.74,.56,.061,0x192447,.03);

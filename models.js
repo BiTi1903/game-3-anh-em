@@ -1,20 +1,20 @@
-import {inherited} from './pet-traits.js?v=f100ec6d1b1a';
-import {brilliantCut} from './gem-cut.js?v=f100ec6d1b1a';
-import {sculpted} from './sculpt.js?v=f100ec6d1b1a';
-import {armSkin,legSkin} from './figure.js?v=f100ec6d1b1a';
-import {hairOf,shirtOf} from './garment-colors.js?v=f100ec6d1b1a';
-import {tailoring} from './tailoring.js?v=f100ec6d1b1a';
-import {atelier} from './atelier.js?v=f100ec6d1b1a';
-import {compactSurface} from './mesh-lod.js?v=f100ec6d1b1a';
-import {hairLocks} from './runway.js?v=f100ec6d1b1a';
-import {gait} from './locomotion.js?v=f100ec6d1b1a';
-import {makePet,animatePet,petGrowth} from './pets.js?v=f100ec6d1b1a';
-import {adorn} from './finery.js?v=f100ec6d1b1a';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=f100ec6d1b1a';
-import * as T from './three.module.min.js?v=f100ec6d1b1a';
-import {RoundedBoxGeometry} from './rounded.js?v=f100ec6d1b1a';
-import {thumb} from './food-art.js?v=f100ec6d1b1a';
-import {mealModel} from './meal-model.js?v=f100ec6d1b1a';
+import {inherited} from './pet-traits.js?v=0b1ae9dd6603';
+import {brilliantCut} from './gem-cut.js?v=0b1ae9dd6603';
+import {sculpted} from './sculpt.js?v=0b1ae9dd6603';
+import {armSkin,legSkin} from './figure.js?v=0b1ae9dd6603';
+import {hairOf,shirtOf} from './garment-colors.js?v=0b1ae9dd6603';
+import {tailoring} from './tailoring.js?v=0b1ae9dd6603';
+import {atelier} from './atelier.js?v=0b1ae9dd6603';
+import {compactSurface} from './mesh-lod.js?v=0b1ae9dd6603';
+import {hairLocks} from './runway.js?v=0b1ae9dd6603';
+import {gait} from './locomotion.js?v=0b1ae9dd6603';
+import {makePet,animatePet,petGrowth} from './pets.js?v=0b1ae9dd6603';
+import {adorn} from './finery.js?v=0b1ae9dd6603';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import {RoundedBoxGeometry} from './rounded.js?v=0b1ae9dd6603';
+import {thumb} from './food-art.js?v=0b1ae9dd6603';
+import {mealModel} from './meal-model.js?v=0b1ae9dd6603';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -112,8 +112,12 @@ export function studio({compact=false,redraw,distant=false}={}){
    map.repeat.set(pattern==='wisteria'||pattern==='legends'||pattern==='pearls'?2/3:1,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
    if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
-    map,color,metalness:pattern==='pearls'?.13:.045,roughness:pattern==='pearls'?.42:.63,sheen:.66,sheenColor:0xbcb1ff,
-    sheenRoughness:.46,clearcoat:pattern==='pet-weave'&&tile===1?.33:.14,clearcoatRoughness:.52,
+    map,color,metalness:pattern==='pearls'?.16:.015,
+    roughness:pattern==='pearls'?.35:pattern==='pet-weave'?.76:.54,
+    sheen:pattern==='pet-weave'?.38:.64,
+    sheenColor:new T.Color(color).lerp(new T.Color(0xffeee4),.55),
+    sheenRoughness:pattern==='gala'?.35:.54,
+    clearcoat:pattern==='pearls'?.32:pattern==='pet-weave'&&tile===1?.24:.045,clearcoatRoughness:.4,
     // Relief follows the illustrated thread. The low preset never loads a map.
     bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
    }))
@@ -371,7 +375,14 @@ export function studio({compact=false,redraw,distant=false}={}){
     const sleeve=carve(arm,'cuff',cloth,.019*u,.004,.014);
     sleeve.rotation.set(-.19,0,.24*u);
     const cord=ring(arm,.036*u,-.117,.044,.114,.009,coat===1?0xd77c84:ivory,true,16);
-    cord.rotation.z=u*.27
+    cord.rotation.z=u*.27;
+    if(!compact){
+     // Piping and a small inset fastener, batched with the upper sleeve.
+     const edge=ring(arm,.031*u,-.095,.04,.116,.005,trim,true,16);
+     edge.rotation.z=cord.rotation.z;
+     ball(arm,.058*u,-.103,.155,.019,.019,.008,brass,8);
+     ball(arm,.054*u,-.099,.162,.007,.007,.003,ivory,6)
+    }
    }
    if(classic&&coat<4)bar(wrist,[u*.044,-.144,.044],[u*.057,-.186,.058],.106,trim);
    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.105,bottom||trim);
@@ -807,7 +818,11 @@ export function studio({compact=false,redraw,distant=false}={}){
    wrists.forEach((elbow,i)=>{
     const s=i?1:-1,hand=limbs[2*i+1];
     elbow.rotation.set(0,0,0);
-    if(still&&pose===16){
+    if(!still&&!busy&&stride){
+     // Keep the forearm relaxed as the upper arm swings behind the torso.
+     elbow.rotation.x=-Math.min(.38,Math.abs(stride)*.29+Math.max(0,-hand.rotation.x)*.35);
+     hand.rotation.z=s*Math.min(.095,Math.abs(stride)*.14)
+    }else if(still&&pose===16){
      hand.rotation.set(-.26,0,s*1.29);elbow.rotation.z=s*1.69
     }else if(still&&(pose===19||pose===14&&i)){
      hand.rotation.set(-1.077,0,-s*.25);elbow.rotation.x=-1.63

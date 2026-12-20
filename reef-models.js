@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=f100ec6d1b1a';
-import {reefData} from './reef-data.js?v=f100ec6d1b1a';
-import * as T from './three.module.min.js?v=f100ec6d1b1a';
-import {group} from './models.js?v=f100ec6d1b1a';
-import {species} from './aquarium.js?v=f100ec6d1b1a';
+import {sculpted} from './sculpt.js?v=0b1ae9dd6603';
+import {reefData} from './reef-data.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import {group} from './models.js?v=0b1ae9dd6603';
+import {species} from './aquarium.js?v=0b1ae9dd6603';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -379,7 +379,7 @@ export function reef(kit,scene,small){
    if(type===6)ruins(p);
    if(type===7)lily(p)
   }
-  batch(ornaments)
+  batch(ornaments);return ornaments
  }
  return {furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});

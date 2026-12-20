@@ -1,9 +1,9 @@
-import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=f100ec6d1b1a';
-import {options,fits} from './closet.js?v=f100ec6d1b1a';
-import {items,access} from './wardrobe.js?v=f100ec6d1b1a';
-import {foods,rewards,earned} from './recipes.js?v=f100ec6d1b1a';
-import {milestones,rank} from './growth.js?v=f100ec6d1b1a';
-import {symbol} from './symbols.js?v=f100ec6d1b1a';
+import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=0b1ae9dd6603';
+import {options,fits} from './closet.js?v=0b1ae9dd6603';
+import {items,access} from './wardrobe.js?v=0b1ae9dd6603';
+import {foods,rewards,earned} from './recipes.js?v=0b1ae9dd6603';
+import {milestones,rank} from './growth.js?v=0b1ae9dd6603';
+import {symbol} from './symbols.js?v=0b1ae9dd6603';
 
 export function unlocked(user){
  const set=new Map();
@@ -22,7 +22,7 @@ export function unlocked(user){
   })
  }
  for(const r of rewards)if(earned(r,user)){
-  for(const k of [r.pizza,r.tea])set.set(k,['cook','Bếp 3 Anh Em',foods[k]])
+  for(const k of [r.pizza,r.tea])set.set(k,['cook','Bếp Đảo Bí Ẩn',foods[k]])
  }
  return set
 }

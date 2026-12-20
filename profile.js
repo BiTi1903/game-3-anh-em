@@ -1,14 +1,15 @@
-import {site,loadSettings} from './site.js?v=f100ec6d1b1a';
+import {mergeProgress} from './save-merge.js?v=0b1ae9dd6603';
+import {site,loadSettings} from './site.js?v=0b1ae9dd6603';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=f100ec6d1b1a';
-import {deviceFields} from './preferences.js?v=f100ec6d1b1a';
-import {installButton,bindInstall} from './mobile.js?v=f100ec6d1b1a';
-import {symbol} from './symbols.js?v=f100ec6d1b1a';
-const loadPlayer=()=>import('./player.js?v=f100ec6d1b1a');
+import {progressSender} from './activity.js?v=0b1ae9dd6603';
+import {deviceFields} from './preferences.js?v=0b1ae9dd6603';
+import {installButton,bindInstall} from './mobile.js?v=0b1ae9dd6603';
+import {symbol} from './symbols.js?v=0b1ae9dd6603';
+const loadPlayer=()=>import('./player.js?v=0b1ae9dd6603');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -22,7 +23,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=f100ec6d1b1a'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=0b1ae9dd6603'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -41,13 +42,13 @@ function progressData(user){
  for(const key of deviceFields)delete data[key];
  return data
 }
-let session='',rev=0,dirty=false,status='',inFlight,timer,last='',cacheKey='',conflict=false,serverRev=0,expired=false;
+let baseline,session='',rev=0,dirty=false,status='',inFlight,timer,last='',cacheKey='',conflict=false,serverRev=0,expired=false;
 export function roomHeaders(op){
  return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat')?{'X-Game-Session':session}:{}
 }
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
- const auth=op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const auth=op==='latest'||op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
  const response=await fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/profile',{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
  const r=await response.json();
@@ -65,11 +66,20 @@ async function activate(r){
  const pending=read(cacheKey);
  let data=r.data;
  const payment=data.battleReceipt;delete data.battleReceipt;
+ baseline=JSON.stringify(progressData(player(data)));
  if(pending?.data&&pending.data.hero===data.hero){
   if(payment?.rev===r.rev&&mergeBattle(pending.data,payment,pending.rev))pending.rev=r.rev;
   if(pending.rev===r.rev){data=pending.data;dirty=true;status='Đang lưu tiếp tiến độ trên máy này…'}
   else if(JSON.stringify(progressData(data))===JSON.stringify(progressData(pending.data)))remove(cacheKey);
-  else{conflict=true;serverRev=r.rev;rev=pending.rev;data=pending.data;dirty=true;status='Máy chủ có bản mới hơn.'}
+  else{
+   const merged=mergeProgress(pending.base,pending.data,JSON.parse(baseline),pending.steps);
+   if(merged){
+    data=pending.data=merged.data;pending.steps=merged.steps;dirty=true;status='Đang đồng bộ hai thiết bị…'
+   }else{
+    baseline=pending.base?JSON.stringify(pending.base):null;
+    conflict=true;serverRev=r.rev;rev=pending.rev;data=pending.data;dirty=true;status='Hai máy cùng sửa tiến độ. Kiểm tra trước khi tiếp tục.'
+   }
+  }
  }
  preferencesKey=cacheKey+'.device';
  last=JSON.stringify(progressData(data));
@@ -96,7 +106,7 @@ export function resume(){
     });
     $('#choosePin').textContent='Vào chơi';
     $('#returnGate').hidden=true;
-    $('.firstTitle span').textContent='3 Anh Em'
+    $('.firstTitle span').textContent='Đảo Bí Ẩn'
    };
    create().catch(reject);return
   }
@@ -134,7 +144,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=f100ec6d1b1a'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=0b1ae9dd6603'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -192,16 +202,19 @@ export function resume(){
   screen()
  })
 }
-export function playerCloud({user,toast,panel,act}){
+export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=>{}}){
  const badge=document.querySelector('#cardLink');
  if(offline){
   const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',payload));
- let rejected=false,checking,storedPrefs,retry;
+ let rejected=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false;
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
+  if(baseline){
+   const old=JSON.parse(baseline);mergeBattle(old,payment,rev);baseline=JSON.stringify(old)
+  }
   rev=version;
   save();update('Đã nhận thưởng trên máy chủ');
   window.dispatchEvent(new CustomEvent('battlepaid',{detail:payment.delta}));
@@ -223,7 +236,7 @@ export function playerCloud({user,toast,panel,act}){
   const el=document.querySelector('#syncNote');if(el)el.textContent=msg
  }
  function cache(){
-  try{localStorage.setItem(cacheKey,JSON.stringify({rev,data:progressData(user),steps:user._steps}))}
+  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+'}')}
   catch{toast('Không thể lưu tạm trên máy.')}
  }
  function save(){
@@ -245,7 +258,7 @@ export function playerCloud({user,toast,panel,act}){
   const steps=user._steps?.slice(0,Math.max(0,user._steps.length-((user.worldSeq||0)-count)))||[];
   inFlight=submit(data,rev,steps,(i,n)=>update('Đang đồng bộ '+i+'/'+n+' thao tác…')).then(r=>{
    user._steps?.splice(0,steps.length);
-   rev=r.rev;dirty=last!==snap;
+   rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
    if(dirty)cache();else remove(cacheKey);
    update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')
   }).catch(e=>{
@@ -253,6 +266,7 @@ export function playerCloud({user,toast,panel,act}){
    conflict=e.status===409||e.status===422;
    if(e.status===422)rejected=true;
    if(conflict)serverRev=e.rev;
+   if(e.status===409){pendingPull=true;setTimeout(()=>checkLatest(),0)}
    if(e.status===401)expired=true;
    update(e.status===422?'Vàng hoặc vật phẩm đã thay đổi. Dùng tiến độ máy chủ để tiếp tục. Cài đặt máy này vẫn được giữ.':conflict?'Máy khác đã lưu bản mới. Chọn bản muốn giữ.':e.status?e.message:'Đã lưu tạm. Đang chờ kết nối.');
    if(!e.status||e.status>=500||e.status===429){
@@ -261,21 +275,69 @@ export function playerCloud({user,toast,panel,act}){
   }).finally(()=>{inFlight=null;if(!retry&&!conflict&&last!==snap)timer=setTimeout(upload,500)});
   return inFlight
  }
+ // Re-read on resume, conflict or explicit sync. Only swap live objects in
+ // the lobby, never while a game owns references into the current save.
+ async function pull(force){
+  if(!canSync()){pendingPull=true;update('Rời phòng và về sảnh để cập nhật bản lưu từ máy khác.');return}
+  pendingPull=false;lastPull=Date.now();
+  const at=rev;
+  const r=await api('latest',{rev:force?0:at});
+  if(!r.data||r.rev<at||expired)return;
+  const {player}=await loadPlayer();
+  if(at!==rev||inFlight||checking||!canSync()){pendingPull=true;return}
+  delete r.data.battleReceipt;
+  const latest=progressData(player(r.data));
+  const merged=force||!dirty?{data:latest,steps:[]}:
+   mergeProgress(baseline&&JSON.parse(baseline),progressData(user),latest,user._steps);
+  if(!merged){
+   conflict=true;serverRev=r.rev;
+   update('Cùng một phần tiến độ đã đổi ở hai máy. Bản trên máy này vẫn được giữ.');
+   return
+  }
+  if(force&&dirty){
+   const pending=localStorage.getItem(cacheKey);
+   if(pending)localStorage.setItem(cacheKey+'.previous',pending)
+  }
+  const next=player(merged.data);
+  for(const k of deviceFields)if(k in user)next[k]=user[k];
+  for(const k of Object.keys(user))if(!Object.hasOwn(next,k))delete user[k];
+  Object.assign(user,next,{_steps:merged.steps});
+  rev=r.rev;baseline=JSON.stringify(latest);last=JSON.stringify(progressData(user));
+  conflict=rejected=false;retry=null;clearTimeout(timer);
+  dirty=last!==baseline||merged.steps.length>0;
+  if(dirty){cache();timer=setTimeout(upload,500)}else remove(cacheKey);
+  update(dirty?'Đang lưu phần vừa gộp…':'Đã đồng bộ với máy chủ');
+  refreshed();toast(dirty?'Đã gộp thay đổi từ hai máy':'Đã cập nhật tiến độ')
+ }
+ function checkLatest(force=false){
+  if(pulling)return force?pulling.then(()=>{if(conflict)return checkLatest(true)}):pulling;
+  if(expired||inFlight||checking||retry||!force&&rejected)return;
+  pulling=pull(force).catch(e=>{
+   if(e.status===401)expired=true;
+   update(e.status?e.message:'Chưa kiểm tra được bản mới. Thử lại khi có mạng.')
+  }).finally(()=>{pulling=null});
+  return pulling
+ }
  async function flush(){
   save();await inFlight;if(dirty)await upload()
  }
  function account(){
   panel('Tiến độ của bạn','<div class="cardForm"><p id="syncNote"></p><p>Tiến độ tự lưu theo tài khoản. Giữ kín mật khẩu, chỉ gửi mã phòng cho bạn bè.</p>'+
-   (expired?act('reenter','Đăng nhập lại','yellow primary'):conflict?(rejected?'':act('chooseLocal','Thử lưu lại tiến độ máy này','yellow primary'))+act('chooseRemote','Dùng tiến độ máy chủ','blue primary'):act('flush','Lưu ngay','yellow primary'))+
+   (expired?act('reenter','Đăng nhập lại','yellow primary'):conflict?(rejected?'':act('chooseLocal','Kiểm tra và gộp lại','yellow primary'))+act('chooseRemote','Dùng tiến độ máy chủ','blue primary'):act('flush','Đồng bộ ngay','yellow primary'))+
    act('backup','Lấy mã khôi phục','light primary')+act('signout','Đăng xuất','light primary')+'</div>','account');
   update(status)
  }
- window.addEventListener('online',upload);
+ const resumeSync=()=>{if(dirty&&!conflict)upload();else checkLatest()};
+ window.addEventListener('online',resumeSync);
+ setInterval(()=>{
+  if(!document.hidden&&!dirty&&!expired&&canSync()&&Date.now()-lastPull>=90000)checkLatest()
+ },30000);
+ document.addEventListener('close',()=>{if(pendingPull)setTimeout(()=>checkLatest(),0)},true);
  window.addEventListener('pagehide',()=>{save();upload()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){save();upload()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();upload()}else resumeSync()});
  update(status);if(conflict)setTimeout(account,50);if(dirty&&!conflict)timer=setTimeout(upload,650);
- return {save,reconcile,
+ return {save,reconcile,resume(){if(pendingPull)setTimeout(()=>checkLatest(),0)},
   async beforePayment(){
    await flush();
    if(conflict||expired)throw Object.assign(Error('Kiểm tra lưu trong Tài khoản rồi mở lại bếp.'),{status:412});
@@ -283,18 +345,17 @@ export function playerCloud({user,toast,panel,act}){
    return rev
   },
   confirmPayment(next){rev=Math.max(rev,next)},
-  actions:{account,backup:()=>recovery(api,loginName,true),reenter:()=>location.reload(),flush:async()=>{await flush();account()},
+  actions:{account,backup:()=>recovery(api,loginName,true),reenter:()=>location.reload(),flush:async()=>{await flush();await checkLatest();account()},
   signout:async()=>{await flush();if(dirty){account();toast('Chờ lưu xong trước khi thoát nhé.');return}location.reload()},
-  chooseLocal:async()=>{
-   if(!confirm('Dùng tiến độ trên máy này thay cho bản đã lưu trên máy chủ?'))return;
-   if(!serverRev){toast('Hãy tải lại trang để xác thực.');return}
-   rev=serverRev;conflict=false;cache();await flush();account()
-  },
-  chooseRemote:()=>{if(confirm('Bỏ bản chưa đồng bộ trên máy này và tải lại từ máy chủ?')){remove(cacheKey);last=JSON.stringify(progressData(user));dirty=false;location.reload()}}
+  chooseLocal:async()=>{await checkLatest();if(conflict)toast('Chưa thể gộp an toàn. Bản trên máy chủ được giữ nguyên.');account()},
+  chooseRemote:async()=>{
+   if(!serverRev||!confirm('Dùng bản máy chủ '+serverRev+'? Bản chưa đồng bộ được lưu riêng trên máy này.'))return;
+   await checkLatest(true);account()
+  }
  }}
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=f100ec6d1b1a'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=0b1ae9dd6603'),loadStyles()]);
  openRecovery(api,account,backup)
 }
