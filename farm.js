@@ -1,8 +1,8 @@
-import {recordStep,drawFor} from './activity.js?v=613145a61d6b';
-import {traits,talent} from './pet-traits.js?v=613145a61d6b';
+import {recordStep,drawFor} from './activity.js?v=370b6e6428d7';
+import {traits,talent} from './pet-traits.js?v=370b6e6428d7';
 
-import {aquarium} from './aquarium.js?v=613145a61d6b';
-import {catalog} from './farm-catalog.js?v=613145a61d6b';
+import {aquarium} from './aquarium.js?v=370b6e6428d7';
+import {catalog} from './farm-catalog.js?v=370b6e6428d7';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;

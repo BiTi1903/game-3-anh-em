@@ -14,7 +14,7 @@ export function warmPreviews(){
  if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=613145a61d6b',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=370b6e6428d7',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
     if(!resolve){data.image?.close();return}
@@ -28,13 +28,13 @@ export function warmPreviews(){
   return worker
  }catch{unavailable();return null}
 }
-function offscreen(type,key){
+export function offscreen(type,key,transfer=[]){
  if(!warmPreviews())return null;
  try{
   clearTimeout(expiry);
   expiry=setTimeout(unavailable,5000);
   const order=++id;
-  worker.postMessage({type,key,id:order});
+  worker.postMessage({type,key,id:order},transfer);
   return new Promise(resolve=>requests.set(order,resolve))
  }catch{unavailable();return null}
 }

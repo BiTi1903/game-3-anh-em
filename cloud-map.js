@@ -12,22 +12,32 @@ export function skyRoute(){
 // Touch screens use native pan. On desktop capture the mouse only after
 // crossing the drag threshold, so clicks on islands still open them.
 export function mountMap(view,position){
- view.scrollLeft=position.x*(view.scrollWidth-view.clientWidth);
- view.scrollTop=position.y*(view.scrollHeight-view.clientHeight);
- let drag,frame=0;
+ const ratio=(value,limit)=>Math.max(0,Math.min(1,value/limit));
+ let drag,frame=0,width,height,maxX,maxY;
+ function restore(){
+  width=view.clientWidth;height=view.clientHeight;
+  maxX=view.scrollWidth-width;maxY=view.scrollHeight-height;
+  view.scrollLeft=position.x*maxX;
+  view.scrollTop=position.y*maxY
+ }
+ restore();
  function flush(){
   frame=0;
-  if(drag?.active)view.scrollTo(drag.toX,drag.toY)
+  if(drag?.active&&view.isConnected)view.scrollTo(drag.toX,drag.toY)
  }
  view.onscroll=()=>{
-  if(view.scrollWidth>view.clientWidth)position.x=view.scrollLeft/(view.scrollWidth-view.clientWidth);
-  if(view.scrollHeight>view.clientHeight)position.y=view.scrollTop/(view.scrollHeight-view.clientHeight)
+  // Rotation can dispatch scroll before ResizeObserver. Keep the previous
+  // normalized position, and ignore iOS overscroll beyond either edge.
+  if(!view.isConnected)return;
+  if(view.clientWidth!==width||view.clientHeight!==height){restore();return}
+  if(maxX>0)position.x=ratio(view.scrollLeft,maxX);
+  if(maxY>0)position.y=ratio(view.scrollTop,maxY)
  };
  view.onpointerdown=e=>{
-  if(e.pointerType==='mouse'&&!e.button)drag={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop}
+  if((maxX||maxY)&&e.pointerType==='mouse'&&!e.button)drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop}
  };
  view.onpointermove=e=>{
-  if(!drag||!(e.buttons&1))return;
+  if(drag?.id!==e.pointerId||!(e.buttons&1))return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.active){
    if(Math.abs(dx)+Math.abs(dy)<6)return;
@@ -36,8 +46,10 @@ export function mountMap(view,position){
   drag.toX=drag.left-dx;drag.toY=drag.top-dy;
   if(!frame)frame=requestAnimationFrame(flush)
  };
- view.onpointerup=view.onpointercancel=()=>{
+ view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
   if(frame){cancelAnimationFrame(frame);flush()}
   drag=null
- }
+ };
+ return restore
 }

@@ -1,9 +1,10 @@
-import {tiers,floors} from './farm.js?v=613145a61d6b';
+import {tiers,floors} from './farm.js?v=370b6e6428d7';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple){
  const $=q=>root.querySelector(q);
  let altitude=0,offset=0,visibility;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function disconnect(){
   visibility?.disconnect();visibility=null
  }
@@ -11,20 +12,33 @@ export function gardenGestures(root,state,execute,tone,simple){
   const grove=$('.grove'),row=grove?.querySelector('.cloudRow[data-floor="'+n+'"]');
   if(!row)return;
   const top=grove.scrollTop+row.getBoundingClientRect().top-grove.getBoundingClientRect().top-(grove.clientHeight-row.clientHeight)/2;
-  grove.scrollTo({top,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+  grove.scrollTo({top,behavior:smooth&&!reduced.matches?'smooth':'instant'});
   highlight(Math.min(n,tiers(state())-1))
  }
  function highlight(n){
-  altitude=n;root.dataset.sky=n;
   const sky=$('.weather');
-  if(sky&&sky.dataset.level!==String(n)){
+  if(altitude===n&&sky?.dataset.level===String(n))return;
+  altitude=n;root.dataset.sky=n;
+  if(sky){
    sky.dataset.level=n;
-   const count=(simple?3:6)*(n+1);
-   sky.innerHTML='<div class="aurora"></div><div class="moon"></div>'+Array.from({length:count},(_,i)=>
-    '<i style="--x:'+((i*47+5)%99)+'%;--y:'+((i*23+7)%96)+'%;--wait:-'+((i*71)%130)/10+'s;--rate:'+(7+(i%7))+'s;--size:'+(5+i%6)+'px"></i>'
-   ).join('')+(n===4?'<b></b><b></b><b></b>':'')
+   // Keep animated particles alive between tiers. Add a group only the
+   // first time it is needed, then hide the extra groups on the way down.
+   if(!sky.children.length)sky.innerHTML='<div class="aurora"></div><div class="moon"></div>';
+   const count=simple?3:6;
+   for(let level=sky.children.length-2;level<=n;level++){
+    const group=document.createElement('span');
+    group.innerHTML=Array.from({length:count},(_,j)=>{
+     const i=level*count+j;
+     return '<i style="--x:'+((i*47+5)%99)+'%;--y:'+((i*23+7)%96)+'%;--wait:-'+((i*71)%130)/10+'s;--rate:'+(7+(i%7))+'s;--size:'+(5+i%6)+'px"></i>'
+    }).join('')+(level===4?'<b></b><b></b><b></b>':'');
+    sky.append(group)
+   }
+   for(let i=2;i<sky.children.length;i++)if(sky.children[i].hidden!==(i>n+2))sky.children[i].hidden=i>n+2
   }
-  for(const b of root.querySelectorAll('.stop'))b.setAttribute('aria-current',String(+b.dataset.index===n))
+  for(const b of root.querySelectorAll('.stop')){
+   const current=String(+b.dataset.index===n);
+   if(b.getAttribute('aria-current')!==current)b.setAttribute('aria-current',current)
+  }
  }
  function mountGarden(){
   root.classList.remove('shower');
@@ -39,24 +53,34 @@ export function gardenGestures(root,state,execute,tone,simple){
   }
   grove.scrollTop=grove.scrollHeight-grove.clientHeight-offset;
   highlight(altitude);
-  let viewWidth=grove.clientWidth,viewHeight=grove.clientHeight;
+  let viewWidth,viewHeight,range,centers;
+  function measure(){
+   viewWidth=grove.clientWidth;viewHeight=grove.clientHeight;
+   range=grove.scrollHeight-viewHeight;
+   const origin=grove.scrollTop-grove.getBoundingClientRect().top-viewHeight/2;
+   centers=rows.filter(row=>!row.classList.contains('sleeping')).map(row=>{
+    const box=row.getBoundingClientRect();
+    return {floor:+row.dataset.floor,top:origin+box.top+box.height/2}
+   })
+  }
+  measure();
   grove.onscroll=()=>{
    if(!grove.isConnected)return;
    // A device rotation can deliver a scroll event before ResizeObserver.
    // Preserve the chosen tier instead of treating that change as a swipe.
    if(viewWidth!==grove.clientWidth||viewHeight!==grove.clientHeight){
-    viewWidth=grove.clientWidth;viewHeight=grove.clientHeight;
+    measure();
     fly(altitude,false);return
    }
-   offset=grove.scrollHeight-grove.clientHeight-grove.scrollTop;
-   const y=grove.getBoundingClientRect().top+grove.clientHeight/2;
+   const top=grove.scrollTop;
+   offset=range-top;
    let nearest=0,best=Infinity;
-   for(const row of rows){
-    const box=row.getBoundingClientRect(),d=Math.abs(box.top+box.height/2-y);
-    if(d<best&&!row.classList.contains('sleeping')){nearest=+row.dataset.floor;best=d}
+   for(const row of centers){
+    const distance=Math.abs(row.top-top);
+    if(distance<best){nearest=row.floor;best=distance}
    }
    if(offset<3)nearest=0;
-   if(grove.scrollTop<3&&offset>3)nearest=tiers(state())-1;
+   else if(top<3)nearest=tiers(state())-1;
    if(altitude!==nearest)highlight(nearest)
   };
   // Gestures select a tier by direction. The summit sits above the meadow
@@ -64,41 +88,54 @@ export function gardenGestures(root,state,execute,tone,simple){
   // so taps still activate the pot, floor label or numbered stop.
   let swipe,dragged=false;
   flight.onpointerdown=e=>{
-   if(!e.isPrimary||e.button!==0)return;
+   if(!e.isPrimary){if(swipe){unmark();swipe=null;dragged=true}return}
+   if(e.button!==0)return;
    const plot=e.target.closest('[data-farm=plot]');
    dragged=false;
-   swipe={id:e.pointerId,x:e.clientX,y:e.clientY,from:altitude,plot}
+   swipe={id:e.pointerId,x:e.clientX,y:e.clientY,from:altitude,plot,phase:plot?.dataset.phase}
   };
   const unmark=()=>flight.querySelectorAll('.swept').forEach(el=>el.classList.remove('swept'));
   function sweepTo(x){
-   const cells=swipe.cells;
-   const a=cells.indexOf(swipe.plot);
-   const b=cells.reduce((best,el,i)=>{
-    return x>=swipe.edges[i]?i:best
-   },0);
-   cells.forEach((el,i)=>el.classList.toggle('swept',(i-a)*(i-b)<=0&&el.dataset.phase===swipe.plot.dataset.phase));
-   return +cells[b].dataset.index
+   const {cells,edges,phase,first}=swipe;
+   let last=0;
+   while(last<edges.length&&x>=edges[last])last++;
+   if(swipe.last!==last){
+    swipe.last=last;
+    cells.forEach((el,i)=>el.classList.toggle('swept',(i-first)*(i-last)<=0&&el.dataset.phase===phase))
+   }
+   return +cells[last].dataset.index
   }
   flight.onpointermove=e=>{
    if(!swipe||swipe.id!==e.pointerId)return;
    const dx=Math.abs(swipe.x-e.clientX),dy=Math.abs(swipe.y-e.clientY);
    if(!dragged){
     if(Math.max(dx,dy)<10)return;
-    swipe.horizontal=swipe.plot&&dx>dy;
+    swipe.horizontal=dx>dy;
+    if(swipe.horizontal&&(!swipe.plot||swipe.phase==='growing')){
+     swipe=null;dragged=true;return
+    }
     if(swipe.horizontal){
      swipe.cells=[...swipe.plot.parentNode.querySelectorAll('[data-farm=plot]')];
-     swipe.edges=swipe.cells.map(el=>{const r=el.getBoundingClientRect();return r.left-.03*r.width})
+     swipe.first=swipe.cells.indexOf(swipe.plot);
+     const boxes=swipe.cells.map(el=>el.getBoundingClientRect());
+     swipe.edges=boxes.slice(1).map((r,i)=>(boxes[i].right+r.left)/2)
     }
     dragged=true;flight.setPointerCapture(e.pointerId)
    }
    if(swipe.horizontal)sweepTo(e.clientX)
   };
-  flight.onpointercancel=()=>{unmark();swipe=null};
+  flight.onpointercancel=flight.onlostpointercapture=e=>{
+   if(e.type==='lostpointercapture'&&e.target!==flight)return;
+   if(swipe?.id===e.pointerId){unmark();swipe=null;dragged=true}
+  };
   flight.onpointerup=e=>{
    if(!swipe||swipe.id!==e.pointerId)return;
    if(swipe.horizontal){
     const from=+swipe.plot.dataset.index,to=sweepTo(e.clientX);
-    unmark();swipe=null;execute('plot',from,to);return
+    const valid=swipe.plot.dataset.phase===swipe.phase&&from!==to;
+    unmark();swipe=null;
+    if(valid)execute('plot',from,to);
+    return
    }
    const dy=swipe.y-e.clientY,from=swipe.from;
    swipe=null;

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=613145a61d6b';
-import {group} from './models.js?v=613145a61d6b';
+import * as T from './three.module.min.js?v=370b6e6428d7';
+import {group} from './models.js?v=370b6e6428d7';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -45,10 +45,11 @@ function terrain(parent,rx,rz,colors,rand){
 // geometry in world space when the camera rotates, even on the CPU path.
 function shore(parent,kit,index,rx,rz,atlas,rand){
  const night=index===3,lagoon=index===1;
- const ready=atlas?.naturalWidth>0;
+ const width=atlas?.naturalWidth??atlas?.width,height=atlas?.naturalHeight??atlas?.height;
+ const ready=width>0;
  const key=index+'-'+ready;
  const sample=(g,k,x,y,w,h)=>{
-  const a=atlas.naturalWidth/2,b=atlas.naturalHeight/2;
+  const a=width/2,b=height/2;
   g.drawImage(atlas,k%2*a+2,Math.floor(k/2)*b+2,a-4,b-4,x,y,w,h)
  };
  const turf=kit.tex('soil'+key,640,640,g=>{

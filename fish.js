@@ -1,11 +1,11 @@
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=613145a61d6b';
-import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=613145a61d6b';
-import {changeSeason,fishAction} from './world.js?v=613145a61d6b';
-import {reefMilestones,filtration,pollution,schoolMeal} from './aquarium.js?v=613145a61d6b';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=613145a61d6b';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=613145a61d6b';
-import {hintLandscape,glyph} from './scene-ui.js?v=613145a61d6b';
-import {reefScene} from './reef.js?v=613145a61d6b';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=370b6e6428d7';
+import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=370b6e6428d7';
+import {changeSeason,fishAction} from './world.js?v=370b6e6428d7';
+import {reefMilestones,filtration,pollution,mealCount} from './aquarium.js?v=370b6e6428d7';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=370b6e6428d7';
+import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=370b6e6428d7';
+import {hintLandscape,glyph} from './scene-ui.js?v=370b6e6428d7';
+import {reefScene} from './reef.js?v=370b6e6428d7';
 
 const btn=(op,text,id=0,off=false)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về bể">×</button>';
@@ -56,8 +56,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(depth.hidden!==!placing)depth.hidden=!placing;
   const clean=$('[data-reef=clean]'),off=!!(access&1)&&(!tank.dirt||feeding);
   if(clean.disabled!==off)clean.disabled=off;
-  if(placing)for(const button of root.querySelectorAll('[data-reef=depth]'))button.setAttribute('aria-pressed',+button.dataset.id===placing.z);
-  const count=tank.fish.length>1&&!feeding&&!placing?schoolMeal(tank,Date.now(),rich?user.farm?.food:Infinity).length:0;
+  if(placing)for(const button of depth.querySelectorAll('[data-reef=depth]')){
+   const selected=String(+button.dataset.id===placing.z);
+   if(button.getAttribute('aria-pressed')!==selected)button.setAttribute('aria-pressed',selected)
+  }
+  const count=tank.fish.length>1&&!feeding&&!placing?mealCount(tank,Date.now(),rich?user.farm?.food:Infinity):0;
   const batch=$('[data-reef=school]');
   if(batch.hidden!==(count<2))batch.hidden=count<2;
   write('[data-reef=school] span','Cho '+count+' cá ăn');
@@ -93,7 +96,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(b.textContent!==label)b.textContent=label
   }
  }
- const display=$('.lagoon'),coach=playGuide(display);
+ const display=$('.lagoon'),coach=playGuide(display),view=$('.reefView');
  const tools=[1,2,16,4,8,2];
  let access=-1;
  function unlock(){
@@ -103,15 +106,24 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   for(const [op,mask] of Object.entries(reefNeeds)){
    lockTool($('[data-reef='+op+']'),access&mask?'':reefHints[mask])
   }
-  $('.reefView').hidden=$('[data-reef=library]').hidden=!(access&2);
+  $('[data-reef=library]').hidden=!(access&2);
+  if(access&2)view.classList.remove('resetOnly');
+  view.hidden=!(access&2)&&!view.classList.contains('resetOnly');
   display.classList.toggle('smallSchool',!(access&4))
  }
  unlock();
+ const [zoomIn,zoomReset,zoomOut]=display.querySelectorAll('[data-reef=zoom]');
  const reef=reefScene(canvas,tank,{
   zoom(value){
-   write('[data-reef=zoom][data-id="0"]',Math.round(value*10)/10+'×');
-   $('[data-reef=zoom][data-id="1"]').disabled=value>=1.95;
-   $('[data-reef=zoom][data-id="-1"]').disabled=value<=.76
+   // Even before the toolbar unlocks, a pinch must be reversible.
+   if(!(access&2)){
+    view.classList.toggle('resetOnly',value!==1);
+    if(view.hidden!==(value===1))view.hidden=value===1
+   }
+   const label=Math.round(value*10)/10+'×';
+   if(zoomReset.textContent!==label)zoomReset.textContent=label;
+   if(zoomIn.disabled!==(value>=1.95))zoomIn.disabled=value>=1.95;
+   if(zoomOut.disabled!==(value<=.76))zoomOut.disabled=value<=.76
   },
   selected:()=>active.key,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
   select(f,marked){
