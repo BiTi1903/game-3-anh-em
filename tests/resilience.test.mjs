@@ -493,3 +493,31 @@ test('Long reconnect journals resume in bounded steps, then write D1 once',async
  assert.equal(read().rev,2);
  assert.deepEqual(JSON.parse(read().data).farm,data.farm)
 });
+
+test('The latest snapshot is private to the session and unchanged saves omit data',async()=>{
+ const {db,headers}=await sandbox();
+ const payload={op:'latest',rev:0};
+ assert.equal((await profileRequest(db,{'Content-Type':'application/json'},payload)).status,401);
+ const latest=await (await profileRequest(db,headers[1],payload)).json();
+ assert.equal(latest.data.hero,1);
+ assert.ok(latest.rev>0);
+ const unchanged=await (await profileRequest(db,headers[1],{...payload,rev:latest.rev})).json();
+ assert.equal(unchanged.rev,latest.rev);
+ assert.equal(unchanged.data,undefined)
+});
+
+test('Island gestures only reach friends on the same island and disappear on exit',async()=>{
+ const {send}=await sandbox();
+ const {code,token}=await send({op:'create'});
+ const guest=await send({op:'join',code},1);
+ const host={op:'sync',code,me:0,token};
+ const other=async area=>(await send({op:'sync',code,token:guest.token,me:1,island:{area}},1)).players.find(p=>p.id===0);
+ const island={area:0,action:'wave',turn:42};
+ await send({...host,island});
+ assert.equal((await other(1)).island,undefined);
+ assert.deepEqual((await other(0)).island,island);
+ await send({...host,island:{area:0,action:'custom',turn:50}});
+ assert.deepEqual((await other(0)).island,{area:0,action:'',turn:0});
+ await send(host);
+ assert.equal((await other(0)).island,undefined)
+});

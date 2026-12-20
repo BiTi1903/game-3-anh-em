@@ -23,7 +23,7 @@
 .lagoon article i{width:19px;height:19px;border:2px solid white;box-shadow:0 1px 4px #25517166;border-radius:50%}
 .lagoon dialog p{font-size:14px;margin:8px 3px}
 #tableGames .lagoon button:disabled{opacity:.6}
-#tableGames .lagoon [data-reef=feed],#tableGames .reefTabs [aria-pressed=true]{background:linear-gradient(#ffeaa0,#ffbd55);color:#563719}
+#tableGames .reefTabs [aria-pressed=true]{background:linear-gradient(#ffeaa0,#ffbd55);color:#563719}
 .lagoon .reefHead,.lagoon .reefTabs{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:10px}
 .lagoon .reefTabs{position:sticky;top:-13px;padding:8px 0;background:#f7fcff;z-index:2}
 #tableGames .lagoon .reefTabs button{flex:1;min-width:0;padding:4px 2px;font-size:12px}
@@ -115,9 +115,8 @@
 #tableGames .reefShortcuts [data-reef=library]{background:var(--glass);color:#fffadf;border-color:#c5ffffa6}
 #tableGames .reefShortcuts [data-reef=school]{background:linear-gradient(#fff6b9,#ffc259);color:#643415;border-color:#ffe483}
 #tableGames .lagoon footer{bottom:max(9px,var(--home));gap:7px}
-.lagoon .bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
+.lagoon .bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
 #tableGames .lagoon .bar button{min-height:56px;flex-direction:column;gap:3px;background:none;color:#f4ffff;border:none;box-shadow:none;line-height:1.12;font-size:clamp(11px,1.8vmin,15px);padding:3px 1px}
-#tableGames .lagoon .bar [data-reef=feed]{background:linear-gradient(#fff6ad,#ffb553);color:#583510}
 #tableGames .lagoon .bar button:active,#tableGames .lagoon .reefView button:active{background:#ccf9ff;color:#083759}
 #tableGames .lagoon .reefTabs button,#tableGames .lagoon .indexFilter button{min-height:40px}
 @media(orientation:landscape){
@@ -260,8 +259,6 @@
 #tableGames .lagoon .bar{border-radius:26px;gap:2px;border-color:#a5e6fc91;box-shadow:0 5px 14px #01325650,inset 0 1px #fff3}
 #tableGames .lagoon .bar button{border-radius:20px}
 #tableGames .lagoon .bar .sceneIcon{color:#89f6e5}
-#tableGames .lagoon .bar button[data-reef=feed] .sceneIcon{color:#753e07}
-#tableGames .lagoon .bar button[data-reef=feed]:disabled{opacity:1;background:#ffffff1c;color:#cce8f7}
 #tableGames .lagoon .bar button:disabled .sceneIcon{color:inherit}
 .lagoon output:empty{display:none}
 
@@ -363,9 +360,42 @@
 .lagoon .water:after{content:"";position:absolute;bottom:-4px;left:50%;translate:-50% 0;width:min(92%,98px);height:3px;border-radius:4px;background:linear-gradient(to right,var(--meter,#67f4c9) var(--clean),#12304d var(--clean))}
 .lagoon.needsCleaning .water{--meter:#ffcc67;color:#ffe49c}
 #tableGames .lagoon.needsCleaning .bar [data-reef=clean]{background:linear-gradient(#fff6ad,#ffb553);color:#583510}
-#tableGames .lagoon.needsCleaning .bar [data-reef=feed]:disabled{background:transparent;color:#d6e2e6}
 #tableGames .lagoon .reefView button[data-id="0"]{font-variant-numeric:tabular-nums;white-space:nowrap}
 #tableGames .lagoon .reefView button:disabled{opacity:.4}
 
 #tableGames .lagoon .reefView.resetOnly button:not([data-id="0"]){display:none}
 #tableGames .lagoon .reefView.resetOnly button[data-id="0"]{min-width:44px;min-height:44px}
+
+.lagoon .feedSpot{position:absolute;top:32%;left:33%;width:1px;height:1px;pointer-events:none}
+#tableGames .reefShortcuts [data-reef=school][aria-pressed=false]{background:var(--glass);color:#fff;border-color:#b7e4ed}
+#tableGames .lagoon .reefDepth button{min-width:0;padding-inline:7px}
+@media(max-width:375px){#tableGames .lagoon .reefDepth button{font-size:11px;padding-inline:5px}}
+
+/* The shop uses two static atlases, even with the entire catalog open. */
+.lagoon .reefShelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px auto;max-width:454px}
+#tableGames .lagoon .reefShelves button{background:#e2f2f7;color:#22617c;padding:4px;font-size:13px}
+#tableGames .lagoon .reefShelves [aria-pressed=true]{background:#126781;color:white}
+.lagoon .fishStock{text-align:center;color:#31667b;font:13px Nunito;margin:7px}
+.lagoon .reefShop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,45%),1fr));gap:8px}
+.lagoon .reefItem,.lagoon .reefUpgrade{
+ min-width:0;display:grid;align-content:end;text-align:center;justify-items:center;gap:3px;padding:8px;
+ border-radius:18px;background:linear-gradient(#bde6ed,#f3fcff 65%);border:1px solid #cae7ed
+}
+.lagoon .reefItem b{font-size:14px}
+.lagoon .reefItem small{font-size:12px;color:#31667b}
+.lagoon .reefItem .reefOrnament{background:url(art/reef-decor.webp) no-repeat;background-size:400% 200%;aspect-ratio:1.5}
+#tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){width:100%;max-width:145px;margin:0;filter:drop-shadow(0 3px 3px #0c517845)}
+#tableGames .lagoon .reefItem button{width:100%;font-size:13px;padding:5px;margin-top:3px}
+#tableGames .lagoon .reefItem button:disabled{color:#486476;background:#dfebef;opacity:1}
+.lagoon .reefUpgrade{grid-column:1/-1;align-content:center;padding:17px}
+.lagoon .reefUpgrade .sceneIcon{width:42px;height:42px}
+.lagoon .reefUpgrade p{margin:0}
+#tableGames .lagoon .reefUpgrade button{margin-top:6px}
+@media(max-height:380px) and (orientation:landscape){
+ #tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){max-width:100px}
+ .lagoon .reefShop{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lagoon .reefItem{padding:4px;gap:1px}
+ .lagoon .reefItem b{font-size:12px}
+ .lagoon .reefShelves{margin-block:4px}
+ .lagoon .fishStock{margin:2px}
+}

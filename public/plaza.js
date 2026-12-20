@@ -182,7 +182,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
   if(feed.dataset.version===version)return;
   feed.dataset.version=version;
   if(!messages.length){
-   feed.innerHTML='<p class="plazaHint">'+(offline?'Chế độ ngoại tuyến. Dùng các nút cảm xúc bên dưới nhé!':'Chưa có tin nhắn. Nhắn chào bạn bè 3 Anh Em nhé!')+'</p>';
+   feed.innerHTML='<p class="plazaHint">'+(offline?'Chế độ ngoại tuyến. Dùng các nút cảm xúc bên dưới nhé!':'Chưa có tin nhắn. Nhắn chào bạn bè Đảo Bí Ẩn nhé!')+'</p>';
    return
   }
   feed.innerHTML=messages.slice(-18).map(m=>{
@@ -196,7 +196,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
 
  function mountChat(){
   chatBox.innerHTML='<button type="button" class="plazaToggle glass" aria-label="Mở chat sảnh">💬 <span>Chat</span><i hidden></i></button>'+
-   '<div class="plazaPanel glass"><div class="plazaPanelHead"><b>💬 Trò chuyện 3 Anh Em</b><button type="button" class="plazaMin" aria-label="Thu gọn">−</button></div>'+
+   '<div class="plazaPanel glass"><div class="plazaPanelHead"><b>💬 Trò chuyện Đảo Bí Ẩn</b><button type="button" class="plazaMin" aria-label="Thu gọn">−</button></div>'+
    '<div class="plazaFeed" aria-live="polite"></div>'+
    '<div class="plazaQuick">'+reactions.map(k=>'<button type="button" data-plaza-quick="'+k+'" title="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div>'+
    '<form class="plazaForm"><input type="text" maxlength="80" placeholder="'+(offline?'Gửi cảm xúc trên máy…':'Nhắn tin với mọi người…')+'" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';

@@ -16,6 +16,15 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
  const body=await req.text();if(body.length>950000)return error('Sổ món quá lớn. Hãy xóa bớt công thức.',413);
  let p;try{p=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
+ if(p?.op==='latest'){
+  const uid=await sessionId(req,db);
+  if(!uid)return error('Phiên đã hết hạn. Hãy đăng nhập lại.',401);
+  if(!Number.isSafeInteger(p.rev)||p.rev<0)return error('Phiên bản lưu chưa đúng.');
+  const row=db.storage?await db.storage.readPlayer(uid):
+   await db.prepare('SELECT rev,updated,CASE WHEN rev<>? THEN data END AS data FROM player_saves WHERE id=?').bind(p.rev,uid).first();
+  if(!row)return error('Không tìm thấy bản lưu.',404);
+  return answer({rev:row.rev,updated:row.updated,...(row.rev!==p.rev&&row.data?{data:JSON.parse(row.data)}:{})})
+ }
  if(p?.op==='receipt'){
   const uid=await sessionId(req,db);
   if(!uid)return error('Phiên đã hết hạn.',401);

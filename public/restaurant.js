@@ -387,7 +387,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    const visible=marker.visible;
    try{
     marker.visible=false;renderer.render(scene,cam);
-    return canvas.toDataURL('image/png')
+    return canvas
    }finally{marker.visible=visible}
   },pouring:v=>pouring=v,action:k=>{anim=k;start=performance.now()},
   stop(){ticketObserver.disconnect();events.abort();cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}

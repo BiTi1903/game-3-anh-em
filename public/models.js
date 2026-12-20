@@ -112,8 +112,12 @@ export function studio({compact=false,redraw,distant=false}={}){
    map.repeat.set(pattern==='wisteria'||pattern==='legends'||pattern==='pearls'?2/3:1,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
    if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
-    map,color,metalness:pattern==='pearls'?.13:.045,roughness:pattern==='pearls'?.42:.63,sheen:.66,sheenColor:0xbcb1ff,
-    sheenRoughness:.46,clearcoat:pattern==='pet-weave'&&tile===1?.33:.14,clearcoatRoughness:.52,
+    map,color,metalness:pattern==='pearls'?.16:.015,
+    roughness:pattern==='pearls'?.35:pattern==='pet-weave'?.76:.54,
+    sheen:pattern==='pet-weave'?.38:.64,
+    sheenColor:new T.Color(color).lerp(new T.Color(0xffeee4),.55),
+    sheenRoughness:pattern==='gala'?.35:.54,
+    clearcoat:pattern==='pearls'?.32:pattern==='pet-weave'&&tile===1?.24:.045,clearcoatRoughness:.4,
     // Relief follows the illustrated thread. The low preset never loads a map.
     bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
    }))
@@ -371,7 +375,14 @@ export function studio({compact=false,redraw,distant=false}={}){
     const sleeve=carve(arm,'cuff',cloth,.019*u,.004,.014);
     sleeve.rotation.set(-.19,0,.24*u);
     const cord=ring(arm,.036*u,-.117,.044,.114,.009,coat===1?0xd77c84:ivory,true,16);
-    cord.rotation.z=u*.27
+    cord.rotation.z=u*.27;
+    if(!compact){
+     // Piping and a small inset fastener, batched with the upper sleeve.
+     const edge=ring(arm,.031*u,-.095,.04,.116,.005,trim,true,16);
+     edge.rotation.z=cord.rotation.z;
+     ball(arm,.058*u,-.103,.155,.019,.019,.008,brass,8);
+     ball(arm,.054*u,-.099,.162,.007,.007,.003,ivory,6)
+    }
    }
    if(classic&&coat<4)bar(wrist,[u*.044,-.144,.044],[u*.057,-.186,.058],.106,trim);
    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.105,bottom||trim);
@@ -807,7 +818,11 @@ export function studio({compact=false,redraw,distant=false}={}){
    wrists.forEach((elbow,i)=>{
     const s=i?1:-1,hand=limbs[2*i+1];
     elbow.rotation.set(0,0,0);
-    if(still&&pose===16){
+    if(!still&&!busy&&stride){
+     // Keep the forearm relaxed as the upper arm swings behind the torso.
+     elbow.rotation.x=-Math.min(.38,Math.abs(stride)*.29+Math.max(0,-hand.rotation.x)*.35);
+     hand.rotation.z=s*Math.min(.095,Math.abs(stride)*.14)
+    }else if(still&&pose===16){
      hand.rotation.set(-.26,0,s*1.29);elbow.rotation.z=s*1.69
     }else if(still&&(pose===19||pose===14&&i)){
      hand.rotation.set(-1.077,0,-s*.25);elbow.rotation.x=-1.63

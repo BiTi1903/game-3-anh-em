@@ -127,10 +127,19 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 }
 #modal.petsView #categories10{display:flex;align-items:center;gap:10px;font-size:14px;color:#215345}
 #modal.petsView #categories10 [data-room=farm]{background:#126853;color:white;padding:4px 14px;min-height:36px;height:auto;flex:none;font-size:14px}
-#modal.custom10 .mirror{background:
- radial-gradient(ellipse 42% 5% at 50% 82%,#65455b3b,transparent),
- radial-gradient(ellipse at 50% 38%,#fff9ef 8%,transparent 67%),
- linear-gradient(#efddcf,#f6e7d7 68%,#e6ceba)}
+/* A lit cyclorama and low oval plinth behind the transparent avatar. */
+#modal.custom10 .mirror{
+ --backdrop:#deacac;--floor:#fae1ce;--rim-light:#fff1c6;
+ background:
+ radial-gradient(ellipse 32% 4% at 50% 82%,#6f44503d,transparent 88%),
+ radial-gradient(ellipse 46% 8% at 50% 83%,#fff7eb 66%,var(--rim-light) 68% 73%,transparent 75%),
+ radial-gradient(ellipse 46% 8% at 50% 84.5%,#a15e695c 68%,transparent 77%),
+ radial-gradient(ellipse at 50% 39%,#fffdf7 13%,transparent 68%),
+ linear-gradient(112deg,#fff8 4%,transparent 32% 72%,#fff6),
+ linear-gradient(var(--backdrop),var(--floor) 70%,var(--floor) 73%,var(--backdrop) 120%);
+ box-shadow:inset 0 0 0 1px #62395021
+}
+#modal.custom10.oceanWard .mirror{--backdrop:#82bfc8;--floor:#d7f1f5;--rim-light:#c1f3fc}
 #modal.custom10 .mirror:before{background:none}
 #modal.custom10 .mirror .glints{opacity:.23;background:none}
 #modal.custom10 .mirror canvas{height:93%;filter:drop-shadow(0 4px 3px #49322338)}

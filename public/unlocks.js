@@ -22,7 +22,7 @@ export function unlocked(user){
   })
  }
  for(const r of rewards)if(earned(r,user)){
-  for(const k of [r.pizza,r.tea])set.set(k,['cook','Bếp 3 Anh Em',foods[k]])
+  for(const k of [r.pizza,r.tea])set.set(k,['cook','Bếp Đảo Bí Ẩn',foods[k]])
  }
  return set
 }

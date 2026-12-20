@@ -116,4 +116,4 @@ const server=http.createServer(async(req,res)=>{
   res.end(JSON.stringify({error:'Lỗi máy chủ.'}))
  }
 });
-server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('3 Anh Em server listening on',server.address().port));
+server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Đảo Bí Ẩn server listening on',server.address().port));

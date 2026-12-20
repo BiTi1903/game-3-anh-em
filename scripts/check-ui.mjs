@@ -70,6 +70,10 @@ try{
  }
  await click('#modal .exit');
  await click('#menu [data-act=dress]');
+ assert.ok(await page.locator('#modal.custom10').evaluate(el=>{
+  const {width,height}=el.getBoundingClientRect();
+  return Math.abs(width-innerWidth)<2&&Math.abs(height-innerHeight)<2
+ }),'full-screen wardrobe');
  await reachable('.mirror [data-room=like],.mirror [data-room=compare],.mirror [data-room=photo]');
  await click('#categories10 [data-room=category][data-opt="3"]');
  assert.equal(await page.locator('#types10 button').count(),4);
@@ -162,16 +166,22 @@ try{
  assert.notEqual(await page.locator(fishReset).innerText(),'1×');
  await click(fishReset);
  assert.equal(await page.locator(fishReset).innerText(),'1×');
- await reachable('[data-reef=feed],[data-reef=help],[data-reef=exit]');
- await reachable('.bar [data-reef=feed][data-guided]');
+ await reachable('[data-reef=help],[data-reef=exit]');
+ assert.equal(await page.locator('[data-reef=feed]').count(),0);
+ await page.waitForSelector('.feedSpot[data-guided]');
+ assert.match(await page.locator('.lagoon .guideTag').innerText(),/Chạm nước/);
  assert.equal(await page.locator('.bar [data-lock]:visible').count(),4);
  await locked('.bar [data-reef=shop]');
  assert.match(await page.locator('.lagoon output').innerText(),/2 bữa/);
  assert.equal(await page.locator('.lagoon dialog[open]').count(),0);
- await page.evaluate(()=>{
-  const feed=document.querySelector('[data-reef=feed]');
-  feed.click();feed.click();document.querySelector('[data-reef=exit]').click()
- });
+ const spot=await page.locator('.lagoon .feedSpot').boundingBox();
+ await touch('touchStart',[[spot.x,spot.y]]);
+ await touch('touchMove',[[spot.x+50,spot.y]]);
+ await touch('touchEnd');
+ await page.waitForSelector('.feedSpot[data-guided]');
+ for(let i=0;i<2;i++)await page.touchscreen.tap(spot.x,spot.y);
+ await page.waitForSelector('.feedSpot:not([data-guided])');
+ await click('[data-reef=exit]');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=book]');
@@ -182,10 +192,24 @@ try{
  assert.match(await page.locator('.reefLockReason').innerText(),/2 bữa/);
  await click('[data-reef=close]');
  await click('[data-reef=exit]');
- await click('#map');await click('#modal [data-act=kitchen]');
+ await click('#map');
+ for(const [mode,attr,start] of [['cards','table','solo'],['pool','pool','local']]){
+  await click('#modal [data-act='+mode+']');
+  const control='[data-'+attr+'='+start+']',exit='[data-'+attr+'=exit]';
+  await page.waitForSelector(control);
+  await page.locator(control).scrollIntoViewIfNeeded();
+  await reachable(control+','+exit);
+  assert.ok(await page.locator(control).evaluate(el=>el.offsetHeight>=40));
+  await click(exit)
+ }
+ await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();
  await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=poses],.panTop [data-pan=back]');
  assert.equal(await page.locator('.panTop [data-pan=book]').evaluate(e=>getComputedStyle(e).color),'rgb(18, 55, 86)');
+ await click('.snapKitchen');
+ await page.waitForSelector('.savePhoto[href^="blob:"]');
+ await page.waitForFunction(()=>document.querySelector('.kitchenPhoto')?.naturalWidth>0);
+ await click('#modal [data-pan=ok]');
  await click('.panTop [data-pan=back]');
  await page.locator('#map').waitFor();
  // Reopen the same offline save with supplies for two deliveries. Start
@@ -200,7 +224,7 @@ try{
   user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('fullSchool')){
    user.aquarium.rank=3;
-   user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,fed:Date.now()}))
+   user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,fed:Date.now(),bond:key===16?75:0}))
   }
   localStorage.setItem(key,JSON.stringify(user))
  });
@@ -283,6 +307,13 @@ try{
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
  const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
  await click('.residents [data-index="2"]');
+ await click('.carePanel [data-farm=explore]');
+ await page.waitForSelector('.fieldQuest .trailSpot');
+ for(let i=0;i<3;i++)await click('.trailSpot');
+ await page.waitForSelector('.farmPopup[open]');
+ await farm('dismiss');
+ assert.equal(await page.locator('.fieldQuest').count(),0);
+ if(!await page.locator('.carePanel').isVisible())await farm('care');
  await click('.carePanel [data-farm=feed]');
  assert.deepEqual(errors,[]);
  assert.match(await page.locator('.farmPopup[open] #farmTitle').innerText(),/lên cấp 2/);
@@ -293,6 +324,17 @@ try{
  await farm('homes',-1);
  assert.equal(await page.locator('.isle[aria-current=location]').getAttribute('data-land'),'0');
  await farm('tab',0);
+ const gardenSize=page.viewportSize();
+ for(const viewport of [{width:844,height:390},...sizes]){
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(()=>{
+   const stage=document.querySelector('.gardening .petStage');
+   if(!stage)return false;
+   const box=stage.getBoundingClientRect(),info=stage.nextElementSibling.getBoundingClientRect();
+   return box.height>=36&&box.width>=36&&(box.right<=info.left+1||box.bottom<=info.top+1)
+  })
+ }
+ await page.setViewportSize(gardenSize);
  // The swipe filled tier one. The next free pot is on the faster second tier.
  await farm('seeds');
  assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/10s/);
@@ -328,7 +370,8 @@ try{
  });
  const beforeWater=await balances();
  assert.ok(beforeWater[0]>0);
- // Tapping the glass must not trigger the automatic hungry-fish fallback.
+ // Only a deliberate, stationary tap may use the enabled garden ration.
+ // Repeated taps during the same animation must not spend a second portion.
  const water=await aquarium.evaluate(el=>{
   const {left,top,width,height}=el.getBoundingClientRect();
   for(let y=height*.25;y<height*.7;y+=16){
@@ -338,15 +381,29 @@ try{
   }
  });
  assert.ok(water);
- await aquarium.tap({position:water});
- await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+ const glass=await aquarium.boundingBox();
+ await touch('touchStart',[[glass.x+water.x,glass.y+water.y]]);
+ await touch('touchMove',[[glass.x+water.x+50,glass.y+water.y]]);
+ await touch('touchEnd');
  assert.deepEqual(await balances(),beforeWater);
+ await aquarium.tap({position:water});
+ await aquarium.tap({position:water});
+ const afterWater=await balances();
+ assert.equal(afterWater[0],beforeWater[0]-1);
+ assert.equal(afterWater[2],beforeWater[2]+1);
+ assert.equal(afterWater[3].reduce((a,b)=>a+b),beforeWater[3].reduce((a,b)=>a+b)+2);
+ await page.waitForFunction(()=>document.querySelector('.lagoon output').textContent.includes('ngọc'));
  await click('[data-reef=book]');
  await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
  assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
  await reachable('[data-reef=close]');
  await click('[data-reef=tab][data-id="1"]');
  assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
+ await click('[data-reef=shelf][data-id="1"]');
+ assert.equal(await page.locator('.reefOrnament').count(),8);
+ await click('[data-reef=shelf][data-id="2"]');
+ assert.ok(await page.locator('[data-reef=upgrade]').isVisible());
+ await click('[data-reef=shelf][data-id="0"]');
  await click('[data-reef=buy][data-id="1"]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  await reachable('.lagoon .bar button,.lagoon .reefView button,[data-reef=library]');
@@ -360,6 +417,13 @@ try{
  await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
  await click('.schoolJump [data-id="19"]');
  await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
+ await click('[data-reef=showFish][data-id="1"]');
+ assert.equal(await page.locator('[data-reef=evolve]').count(),0);
+ await click('[data-reef=showFish][data-id="3"]');
+ assert.equal(await page.locator('[data-reef=evolve]').getAttribute('data-id'),'16');
+ await click('[data-reef=evolve]');
+ assert.equal(await page.locator('.schoolJump :disabled').getAttribute('data-id'),'16');
+ assert.ok((await page.textContent('.fishFocus')).includes('Vây lụa'));
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
  await checkAdmin(browser);

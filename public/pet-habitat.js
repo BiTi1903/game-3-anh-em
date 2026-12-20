@@ -1,3 +1,5 @@
+import {islandParty} from './island-party.js';
+import {outingScene} from './outing-scene.js';
 import {keeper,greet,changeCharm} from './island-companion.js';
 import {present} from './frame-meter.js';
 import {park,signature} from './park.js';
@@ -30,7 +32,7 @@ export function prepareIsland(){
  return terrainImage
 }
 export function habitatScene(user){
- let visitor,arriving=false;
+ let visitor,arriving=false,quest;
  const canvas=document.createElement('canvas'),small=constrained();
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
  const renderer=rendererFor(canvas,true,{antialias:!small,pixelLimit:212000});
@@ -41,6 +43,7 @@ export function habitatScene(user){
  // Scenery sits behind the selected high-detail pet. Cache the lighter
  // terrain kit across visits and keep the actor's full articulated rig.
  const terrainKit=distant;
+ const party=islandParty(distant,scene);
  // All nine residents use the same contact shadow. Submit it in one draw.
  let shadows,shadowPlane;
  const shadowMatrix=new T.Matrix4();
@@ -336,7 +339,7 @@ export function habitatScene(user){
   rx=Math.min(6.15*expansion,half*aspect*.87);rz=3.36*expansion;
   camera.left=-half*aspect;camera.right=-camera.left;
   camera.top=half+.29;camera.bottom=.29-half;
-  const panel=!host.closest('.farmPopup')&&host.closest('.skyFarm').querySelector('.carePanel');
+  const panel=host.closest('.farmPopup')?null:host.closest('.skyFarm')?.querySelector('.carePanel');
   caret=panel?.offsetWidth?panel.getBoundingClientRect():null;
   const dock=panel?.parentElement.querySelector('.petDock');
   dockTop=dock?.offsetHeight?dock.getBoundingClientRect().top-host.getBoundingClientRect().top:height;
@@ -468,11 +471,12 @@ export function habitatScene(user){
     const lodge=where.stops.find(b=>b.pet===a.id);
     const visit=lodge||where.stops.find(b=>b.kind===a.habit[2]&&b.kind);
     a.visit=visit&&Math.random()<.46?visit:null;
-    const rest=!chosen&&(a.visit?.kind===0||Math.random()<.14);
-    const friend=!rest&&!a.visit&&Math.random()<.38&&[...actors.values()].find(b=>
+    const energy=a.habit[0],sleepy=energy<1.2;
+    const rest=!chosen&&(a.visit?.kind===0||Math.random()<(sleepy?.32:energy>2?.06:.14));
+    const friend=!rest&&!a.visit&&Math.random()<(energy>2?.56:.32)&&[...actors.values()].find(b=>
      b!==a&&!b.busy&&!b.chase&&!b.visit&&!(caret&&b.id===active)&&!(b.nap>now)&&!(b.until>now)&&
      Math.abs(b.homeX-homeX)<radius*1.85&&Math.abs(b.homeZ-homeZ)<radius);
-    a.wander=now+2200+Math.random()*3200;
+    a.wander=now+(rest&&sleepy?4500:2200)+Math.random()*3200;
     a.nap=rest?a.wander:0;
     a.dx=(Math.random()-.5)*Math.min(radius,rx*.48);
     a.dz=(Math.random()-.5)*.68;
@@ -571,7 +575,7 @@ export function habitatScene(user){
    }
    if(a.marker)a.marker.visible=highlight&&chosen;
    // Keep labels out of the resident strip, including after a zoom or rotation.
-   const above=py+side*.03+21>dockTop;
+   const above=py+side*.03+21>dockTop||party.present&&py>height*.45&&py>side+50;
    if(a.above!==above||a.labelHost!==button){
     button.classList.toggle('labelAbove',above);a.above=above;a.labelHost=button
    }
@@ -580,8 +584,10 @@ export function habitatScene(user){
    if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
   }
   if(shadows)shadows.instanceMatrix.needsUpdate=true;
-  if(visitor&&!paused&&!caret&&!arriving)visitor.draw(reduced?0:t);
+  if(quest)quest.paint(reduced?0:t,rx,rz,width,height);
+  else if(visitor&&!paused&&!caret&&!arriving)party.draw(visitor,rx,rz,reduced?0:t,now);
   renderer.render(scene,camera);
+  quest?.hide();party.hide();
   if(visitor)visitor.root.visible=false;
   present(canvas,now);
   if(transition){
@@ -597,6 +603,8 @@ export function habitatScene(user){
   }
  }
  function detach(){
+  party.clear();
+  quest?.dispose();quest=null;
   stage=null;framing=previous=transition=plan=null;pending.length=0;
   for(const a of actors.values())a.button=a.labelHost=null;
   animation?.cancel();animation=null;
@@ -617,6 +625,7 @@ export function habitatScene(user){
    frameIsland()
   }
   host.onpointerdown=e=>{
+   if(quest)return;
    if(e.button!==0||e.target.closest('button:not(.wanderer)'))return;
    if(!caret&&!paused&&e.pointerType==='touch'&&touches.size<2){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -666,6 +675,7 @@ export function habitatScene(user){
    stage.style.translate='';start=null
   };
   host.addEventListener('click',e=>{
+   if(quest||e.target.closest('.fieldQuest'))return;
    const command=e.target.closest('[data-view]')?.dataset.view;
    if(command){
     changeZoom(command==='front'?1:zoom+Number(command));return
@@ -799,9 +809,13 @@ export function habitatScene(user){
     // walking, napping or playing with their existing companions.
     for(const a of [previous,current])if(a){actors.delete(a.id);retire(a)}
     const next=attach(to,previous.index);
-    const prior=attach(from,incoming.index);trimReserve();
-    if(!pending.length)host.removeAttribute('aria-busy');
-    resize(new Set([next.id,prior.id]))
+    // Don't build both detail levels during one tap. The retiring pet's
+    // cheaper model can join the normal one-per-frame warmup queue.
+    if(reserve.has(tokenFor(...spec(from))))attach(from,incoming.index);
+    else{from.hidden=true;pending.unshift({button:from,index:incoming.index})}
+    trimReserve();
+    if(pending.length)host.setAttribute('aria-busy','true');else host.removeAttribute('aria-busy');
+    resize(new Set([next.id,previous.id]))
    }else resize(new Set([id]));
    dirty=true
   },
@@ -843,6 +857,21 @@ export function habitatScene(user){
    resize();wake()
   },
   blueprint,photo,
+  guests(roster){if(party.update(roster)){settle=performance.now()+500;wake()}},
+  wave(action){party.wave(action);settle=performance.now()+2500;wake()},
+  outing(options){
+   quest?.dispose();quest=null;
+   if(!host)return;
+   zoom=1;panX=panZ=0;
+   if(options)quest=outingScene({...options,host,kit:distant,scene,camera,follow(p){
+    const pet=actors.get(active);
+    if(!pet)return;
+    pet.goalX=p.x;pet.goalZ=p.z;pet.until=pet.commandUntil=performance.now()+1400;
+    pet.nap=0;pet.destination=pet.chase=pet.visit=null;pet.rig.react('play');
+    dirty=true;settle=pet.until;wake()
+   }});
+   resize();dirty=true;wake()
+  },
   react(id,kind='pet'){
    const a=actors.get(id);
    if(!a)return;

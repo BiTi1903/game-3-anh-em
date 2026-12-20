@@ -41,6 +41,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const limited=thumb||constrained(),mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
  const cache=new Map();
+ const lobby=canvas.parentElement?.id==='hero';
  const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
  const S=studio({compact:thumb||limited||!!renderer.cpu,
   redraw:!thumb&&!limited&&!renderer.cpu?render:undefined});
@@ -49,8 +50,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(entry.outfit)base.release(entry.outfit);
   else S.clear(entry.model.a)
  }
- const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(3.2,7.2,6.2);
- const rim=new T.DirectionalLight(0xcbe9ff,1.42);rim.position.set(-4.5,4.2,-5.5);
+ const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
+ const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
  scene.add(light,rim,bounce,new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58));
  let displayPose=0;
@@ -62,7 +63,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   return Math.PI*2*t*t*(3-2*t)
  }
  let model,angle=-.15,zoom=false,tilt=0,bounds,bufferWidth,bufferHeight,bufferScale,frame=0,stamp=0;
- const lobby=canvas.parentElement?.id==='hero',fitting=!!canvas.closest?.('.fitView');
+ const fitting=!!canvas.closest?.('.fitView');
  const others=new Map();
  let lineup=[],self=0;
  // Reuse each rig across heartbeats, changing it only when the seat's outfit changes.
@@ -88,6 +89,13 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const petStage=canvas.closest?.('.petStage'),preview=lobby||mirror||petStage;
  const garden=petStage?.closest('.skyFarm');
  let quiet=false;
+ // Don't submit a backlog of identical idle poses while the GPU is
+ // compiling the first outfit, resizing, or busy with a previous frame.
+ const gl=preview&&!renderer.cpu?renderer.getContext():null;
+ let fence=null;
+ function releaseFence(){
+  if(fence){gl.deleteSync(fence);fence=null}
+ }
  const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0;
  function wake(){
@@ -167,19 +175,28 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    model.top.position.y+=pulse*(zone<.45?-.048:.018);
    model.a.position.y=.005*(1+breath)+(zone>=.45?.095:0)*pulse;
    if(!displayPose&&!transition){
+    const sway=Math.sin(stamp*.00151+.8);
+    model.top.rotation.x=.022*sway;
     model.top.rotation.z=.02*breath+(zone<.45?.21:0)*pulse;
+    model.limbs[1].rotation.x=.035*sway;
+    model.limbs[1].rotation.z=-.028*(1+breath);
+    model.limbs[3].rotation.x=-.035*sway;
     model.limbs[3].rotation.z=(limited?0:.035*(1+breath))+(zone>=.45?pulse*(1.96+.28*Math.sin(stamp*.027)):0)
    }
   }
-  renderer.render(scene,cam)
+  renderer.render(scene,cam);
+  if(gl?.fenceSync){
+   releaseFence();fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  }
  }
  function animate(now){
   // The garden's ResizeObserver resumes this canvas when its tab returns.
   if(!canvas.isConnected||petStage&&!canvas.clientWidth){frame=0;return}
   frame=requestAnimationFrame(animate);
-  if(document.hidden||document.querySelector(lobby?'dialog[open]':'.farmPopup[open]')){
+  if(document.hidden||document.querySelector(lobby?'dialog[open],#lobby[data-opening],#lobby[hidden]':'.farmPopup[open]')){
    pacing.reset();stamp=now;return
   }
+  if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
   if(garden){
    const slow=pacing.scale<=.75||pacing.fps<=30;
@@ -234,6 +251,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  return {software:!!renderer.cpu,react,dress,group,framing:()=>[cam.position.y,cam.top],
   resize(){
+   if(canvas.clientWidth===bufferWidth&&canvas.clientHeight===bufferHeight&&(!petStage||frame))return;
    render();
    if(petStage&&model&&!frame&&!reduced){
     pacing.reset();frame=requestAnimationFrame(animate)
@@ -247,7 +265,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   },
   front(back=false){angle=back?Math.PI-.15:-.15},
   dispose(){
-   cancelAnimationFrame(frame);
+   cancelAnimationFrame(frame);releaseFence();
    for(const entry of cache.values())release(entry);
    cache.clear();S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
   }

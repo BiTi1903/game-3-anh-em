@@ -1,3 +1,4 @@
+import {photoURL,releasePhoto} from './photo-export.js';
 import {fashionScene,sceneImage} from './fashion-scenes.js';
 import {present} from './frame-meter.js';
 import {frameBudget} from './frame-budget.js';
@@ -43,7 +44,7 @@ function backdrop(canvas,bg,label,displayName,image){
   c.fillStyle=shade;c.fillRect(0,0,900,1125)
  }else plainBackdrop(c,bg);
  c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
- c.font='34px Nunito, sans-serif';c.fillText('✦   3 ANH EM   ✦',450,77);
+ c.font='34px Nunito, sans-serif';c.fillText('✦   ĐẢO BÍ ẨN   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
 }
 function dress(scene,S,hero,look,item){
@@ -155,13 +156,13 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   '<label>Ánh sáng<select id="light10"></select></label><label>Góc máy<select id="angle10"></select></label><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
   '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
   '<small aria-live="polite"></small></div>'+
-  '<div class="photoPrint" hidden><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
+  '<div class="photoPrint" hidden><a class="yellow primary" download="Dao-Bi-An.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
  const root=document.querySelector('.photo10'),$=q=>root.querySelector(q),modal=root.closest('dialog');
  const canvas=$('.camera3'),frame=$('canvas'),studio3=portrait(canvas,hero,l);
  const hint=$('small'),tip=hint.textContent;
  let url,closed=false,locked=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let raf=0,time=0,drag,dirty=false;
- const release=()=>{if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),30000);url=null}};
+ const release=()=>{if(url){releasePhoto(url);url=null}};
  const observer=new MutationObserver(()=>{
   if(!root.isConnected||!modal.open){
    closed=true;cancelAnimationFrame(raf);observer.disconnect();release();studio3.dispose()
@@ -243,20 +244,19 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
    if(bg===auto)await ready;
    if(closed)return;
    out.width=1800;out.height=2250;background(out);studio3.print(out);
-   const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
-   if(closed)return;
-   if(!blob)throw Error();
-   url=URL.createObjectURL(blob);$('img').src=url;$('a').href=url;
+   url=await photoURL(out);
+   if(closed){release();return}
+   $('img').src=url;$('a').href=url;
    $('.photoEdit').hidden=canvas.hidden=true;$('.photoPrint').hidden=$('img').hidden=false;
    $('a').focus()
   }catch{
-   hint.textContent='Chưa lưu được ảnh. Hãy thử lại nhé.';locked=false;draw()
+   hint.textContent='Chưa lưu được ảnh. Hãy thử lại nhé.';locked=false;$('.photoEdit').inert=false;draw()
   }finally{out.width=out.height=0;$('.photoEdit').inert=false}
  };
  $('#again10').onclick=()=>{
   $('.photoEdit').hidden=canvas.hidden=false;$('.photoPrint').hidden=$('img').hidden=true;
   $('img').removeAttribute('src');$('a').removeAttribute('href');release();hint.textContent=tip;
-  locked=false;draw();$('#snap10').focus()
+  locked=false;$('.photoEdit').inert=false;draw();$('#snap10').focus()
  };
  pauseLabel();rebuild()
 }

@@ -379,7 +379,7 @@ export function reef(kit,scene,small){
    if(type===6)ruins(p);
    if(type===7)lily(p)
   }
-  batch(ornaments)
+  batch(ornaments);return ornaments
  }
  return {furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});

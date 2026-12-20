@@ -47,8 +47,13 @@ function match(level,code,seats){
 const controls=data=>[clamp(data.ctrl?.[0]),clamp(data.ctrl?.[1]),clamp(data.ctrl?.[2]),clamp(data.ctrl?.[3]),+!!data.ctrl?.[4],+!!data.ctrl?.[5],...(data.ctrl?.length>=7?[limit(data.ctrl[6],99999)]:[]),...(data.ctrl?.length>=8?[clamp(data.ctrl[7])]:[]),
  // One release per sequence, duration in ms, yaw divided by pi, pitch in radians.
  ...(data.ctrl?.length>=12?[limit(data.ctrl[8],99999),limit(data.ctrl[9],2000),clamp(data.ctrl[10]),clamp(data.ctrl[11])]:[])];
+function islandPresence(state){
+ if(!Number.isInteger(state?.area)||state.area<0||state.area>3)return;
+ const action=['wave','dance','heart'].includes(state.action)?state.action:'';
+ return {area:state.area,action,turn:action?limit(state.turn,2000000000):0}
+}
 const player=(data,t,token)=>JSON.stringify({
- token,t,uid:data.uid,payout:data.payout===true||undefined,
+ token,t,uid:data.uid,island:islandPresence(data.island),payout:data.payout===true||undefined,
  activity:['caro','kitchen','pool','tienlen'].includes(data.activity?.kind)&&typeof data.activity.code==='string'&&/^[A-Z0-9]{6}$/.test(data.activity.code)?{kind:data.activity.kind,code:data.activity.code}:undefined,
  photo:photoState(data.photo),cafe:kitchen(data.cafe),maze:runner(data.maze),name:String(data.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh',
  hero:limit(data.hero,1),look:lookFor(limit(data.hero,1),data.look),gun:clean(data.gun,3,4),
@@ -106,6 +111,7 @@ function roomState(row,me,token,inputsOnly,knownRoster){
    return
   }
   const {token:key,t,uid,roster,payout,...info}=seat;
+  if(row.phase!=='lobby'||!self?.island||info.island?.area!==self.island.area||now-t>18000)delete info.island;
   if(row.phase!=='lobby')delete info.cafe;
   else if(info.cafe&&(!inCafe||i===me))info.cafe=info.cafe.free?{active:true,free:true}:{active:true};
   if(i!==0||row.phase!=='lobby'||Date.now()-t>18000)delete info.activity;

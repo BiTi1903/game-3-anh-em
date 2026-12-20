@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const asset=path=>readFileSync(new URL('../public'+path,import.meta.url));
-test('Anh 3 launches standalone at the game root with valid iPhone and Android icons',()=>{
+test('Đảo Bí Ẩn launches standalone at the game root with valid iPhone and Android icons',()=>{
  const app=JSON.parse(asset('/manifest.webmanifest'));
  assert.equal(app.start_url,'/');
  assert.equal(app.display,'standalone');
@@ -46,13 +46,16 @@ test('Offline fallback handles redirects and leaves account and room requests al
  assert.match(await offline.text(),/Thử lại/)
 });
 
-test('3 Anh Em exposes an absolute JPG for social previews and a matching app download',()=>{
+test('Đảo Bí Ẩn exposes an absolute JPG for social previews and a matching app download',()=>{
  const page=asset('/index.html').toString();
  const home='https://biti1903.github.io/game-3-anh-em/';
  const tags=Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)].map(([,key,value])=>[key,value]));
  assert.equal(tags['og:url'],home);
- assert.equal(tags['og:title'],'3 Anh Em');
- assert.equal(tags['og:image'],home+'art/3-anh-em.jpg?v=chibi2');
+ assert.equal(tags['og:title'],'Đảo Bí Ẩn');
+ for(const key of ['twitter:title','og:site_name','apple-mobile-web-app-title','application-name'])assert.equal(tags[key],tags['og:title']);
+ assert.match(page,/<title>Đảo Bí Ẩn<\/title>/);
+ assert.doesNotMatch(page,/3 anh em|>anh em<|>3<\/text>/i);
+ assert.equal(tags['og:image'],home+'art/3-anh-em.jpg?v=daobian1');
  assert.equal(tags['og:image:secure_url'],tags['og:image']);
  assert.equal(tags['og:image:type'],'image/jpeg');
  assert.equal(tags['twitter:card'],'summary_large_image');
@@ -66,26 +69,26 @@ test('3 Anh Em exposes an absolute JPG for social previews and a matching app do
  const apk=asset('/3%20Anh%20Em.apk');
  assert.ok(apk.includes('APK Sig Block 42'));
  const android=readFileSync('android/AndroidManifest.xml','utf8');
- assert.match(android,/android:label="3 Anh Em"/);
+ assert.match(android,/android:label="Đảo Bí Ẩn"/);
  assert.match(android,/package="vn.game3anhem.game"/);
  const install=asset('/mobile.js').toString();
- assert.ok(install.includes('href="./3-anh-em-3.3.2.apk" download="3-anh-em-3.3.2.apk"'));
- assert.ok(install.includes('Tải 3 Anh Em · 3.3.2'));
- assert.doesNotMatch(install + asset('/voice.js').toString(),/3 Anh Em Mic|3-anh-em-mic/i);
- assert.equal(JSON.parse(asset('/manifest.webmanifest')).name,'3 Anh Em')
+ assert.ok(install.includes('href="./dao-bi-an-3.4.0.apk" download="dao-bi-an-3.4.0.apk"'));
+ assert.ok(install.includes('Tải Đảo Bí Ẩn · 3.4.0'));
+ assert.doesNotMatch(install + asset('/voice.js').toString(),/Đảo Bí Ẩn Mic|3-anh-em-mic/i);
+ assert.equal(JSON.parse(asset('/manifest.webmanifest')).name,'Đảo Bí Ẩn')
 })
 
 
-test('3 Anh Em distributes the verified 3.3.2 APK separately from the 3.2 package',()=>{
- const file='3-anh-em-3.3.2.apk';
+test('Đảo Bí Ẩn distributes the verified 3.4.0 APK separately from the 3.2 package',()=>{
+ const file='dao-bi-an-3.4.0.apk';
  const apk=asset('/'+file);
  // SHA-256 recorded after apksigner, zipalign and Android manifest verification.
- assert.equal(createHash('sha256').update(apk).digest('hex'),'df51e64a524ed06638243001f1a51b7abd2adf45bd56f2fc1af4c30cbadb806c');
+ assert.equal(createHash('sha256').update(apk).digest('hex'),'fbfb28965e45b3cef31face3fef58a82a80cd069f558001f6b5c957626746e3d');
  assert.ok(apk.includes('APK Sig Block 42'));
  assert.notDeepEqual(apk,asset('/3%20Anh%20Em.apk'));
  assert.ok(asset('/mobile.js').toString().includes("fetch('./"+file+"'"));
  const java=readFileSync('android/src/vn/game3anhem/anh3/GameActivity.java','utf8');
- assert.match(java,/Anh3Android\/3\.3\.2/);
+ assert.match(java,/Anh3Android\/3\.4\.0/);
  assert.ok(java.includes('resources.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])'));
  assert.ok(java.includes('requestPermissions(new String[]{MIC}, VOICE)'));
  assert.ok(java.includes('canUseMic(r) && checkSelfPermission(MIC)'));

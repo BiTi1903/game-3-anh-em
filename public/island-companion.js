@@ -16,11 +16,17 @@ export function keeper(kit,scene,user){
  return {root,place(rx,rz,many){
   root.scale.setScalar(Math.min(.78,rx*(many?.15:.22)));
   root.position.set(-rx*(many?.26:.38),.03,rz*(many?.8:.59))
- },draw(time){
+ },draw(time,action=''){
   root.visible=true;
-  actor.top.rotation.z=.06*Math.sin(time*1.4);
-  actor.top.position.y=actor.headY+.018*Math.cos(time*2.4);
-  actor.limbs[3].rotation.z=1.18+.25*Math.sin(time*4)
+  const dance=action==='dance',wave=action==='wave',heart=action==='heart';
+  const beat=Math.sin(time*(dance?7:1.4));
+  actor.top.rotation.z=(dance?.19:.05)*beat;
+  actor.top.position.y=actor.headY+(dance?.07*Math.abs(beat):.018*Math.cos(time*2.4));
+  actor.top.rotation.y=.12*Math.sin(time*1.12);
+  actor.limbs[1].rotation.z=heart?-2.1:dance?-1.4-.4*beat:-.18;
+  actor.limbs[3].rotation.z=heart?2.1:wave?2.4+.44*Math.sin(time*12):dance?1.4-.4*beat:1.1+.18*beat;
+  actor.limbs[0].rotation.x=dance?.38*beat:0;
+  actor.limbs[2].rotation.x=-actor.limbs[0].rotation.x
  }}
 }
 export function greet(a,player,now){

@@ -50,7 +50,7 @@ export function specimenStudio(){
 export function indexPage(tank,btn,filter){
  const seen=id=>tank.seen.includes(id);
  const labels=['Tất cả','Đang nuôi','Chưa gặp','Thần thoại'];
- const count=id=>tank.fish.filter(f=>f.id===id).length;
+ const count=id=>tank.fish.concat(tank.reserve).filter(f=>f.id===id).length;
  return '<div class="indexHeading"><h3>Thư viện cá</h3><b>'+tank.seen.length+' / '+species.length+' loài</b></div>'+
   '<div class="indexFilter">'+labels.map((label,i)=>btn('filter',label,i,filter===i)).join('')+'</div>'+
   '<div class="specimens">'+(species.map(([name],id)=>{
@@ -69,16 +69,17 @@ export function speciesPage(tank,id,btn){
   '<div class="speciesWays"><p>'+fieldNotes[id]+'</p>'+
   '<div class="fishPrice"><b>Bể '+(rank+1)+'<small>'+(species[id][1]||5)+' ngọc'+(shells?' · '+shells+' vỏ ốc':'')+'</small></b>'+btn('offer','Chợ cá',id)+'</div>'+
   (pair?'<div class="parents">'+parent(pair[0])+'<i>+</i>'+parent(pair[1])+'</div>'+btn('pair','Lai tạo · Cấp 2',id):'')+
+  tank.reserve.filter(f=>f.id===id).map(f=>'<small>#'+(f.key+1)+' · Bể phụ</small>').join('')+
   owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div></section>'
 }
 export function progression(tank,f,btn,preview,free,library){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
- return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+'</strong>'+
+ return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
   '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+forms[shown]+(shown?' · +'+fishBonus({form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
   (plan?'<div class="fishPrice"><b>'+forms[plan.form]+'<small>'+[...needs,plan.cost+' ngọc',plan.shells?plan.shells+' vỏ ốc':''].filter(Boolean).join(' · ')+'</small></b>'+
-   btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</div>':'')
+   btn('evolve','Nâng #'+(f.key+1),f.key,!plan.available||!free,plan.form)+'</div>':'')
 }

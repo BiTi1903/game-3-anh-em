@@ -19,7 +19,7 @@ const icons={
  check:'M4 12l5 5L20 6',back:'M21 12H4l7-7m-7 7 7 7'
 };
 const icon=id=>`<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
-const logo='<div class="brand"><b>3</b> Anh Em</div>';
+const logo='<div class="brand"><b>?</b> Đảo Bí Ẩn</div>';
 const art=`<svg aria-hidden="true" viewBox="0 0 440 306" class="land">
  <circle cx="279" cy="106" r="67" fill="#ffcc69"/>
  <path stroke="#fff9ce" stroke-width="3" stroke-linecap="round" d="M203 39l-4-5m55-11-2-9m99 39 7-5m-42-23 2-7M90 72v12m-6-6h12m285 33v10m-5-5h10"/>
@@ -156,7 +156,7 @@ function sync(){
 
 function home(){
  const count=Object.keys(model.features).length;
- $('#view').innerHTML=`<div class="billboard"><div><span class="label">${icon('check')} THIẾT BỊ ĐÃ DUYỆT</span><h2>3 Anh Em</h2><p>Web &amp; Android · Bản ${model.rev}<br>${model.published?'Xuất bản '+when(model.published):'Đang dùng cấu hình gốc'}</p></div>${art}</div>
+ $('#view').innerHTML=`<div class="billboard"><div><span class="label">${icon('check')} THIẾT BỊ ĐÃ DUYỆT</span><h2>Đảo Bí Ẩn</h2><p>Web &amp; Android · Bản ${model.rev}<br>${model.published?'Xuất bản '+when(model.published):'Đang dùng cấu hình gốc'}</p></div>${art}</div>
  <div class="tiles">${[['people','Tổng hồ sơ',number(model.total)],['play','Đang mở',count-draft.closed.length+' / '+count],['shop','Giá đã đổi',Object.keys(draft.prices).length]].map(([k,title,n])=>`<button data-tab="${k}">${icon(k)} ${title}<strong>${n}</strong></button>`).join('')}</div>
  <section class="overview"><div class="row spread"><h2>Quản lý nhanh</h2><button id="reload">Làm mới</button></div>
  <button class="line" id="lockedList">${icon('people')} Tài khoản đã khóa <strong>${number(model.locked)}</strong></button>

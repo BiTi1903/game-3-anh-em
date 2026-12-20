@@ -176,7 +176,7 @@ function gardenScene(scene,S,world,level,players,race,light){
    box(hgroup,0,.225,.043,unit,.076,.186,glow(accent),.032);
    if(!race&&((x===1+sx*corridor&&z===1+sz*corridor&&dx===-sx&&dz===-sz)||
       (x+dx+z+dz>3&&(x*17+z*13+t*5)%11===1))){
-    const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'3 Anh Em';
+    const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'Đảo Bí Ẩn';
     const words=[who+' ơi, cố lên!',who+' đã ghé qua','Đợi '+who+' nhé!',who+' • Đi tiếp nào'][i%4];
     const lines=words.length<=12?[words]:[who,['Cố lên nhé!','Đã ghé qua','Đợi mình nhé!','Đi tiếp nào'][i%4]];
     box(hgroup,0,1.29,.15,1.74,.56,.061,0x192447,.03);

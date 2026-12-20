@@ -1,4 +1,8 @@
-#modal.custom10{width:min(99vw,1040px);height:min(97dvh,720px);max-height:98dvh;border:3px solid #382962;border-radius:22px;background:linear-gradient(140deg,#fff8fd,#f1eeff);overflow:hidden}
+body #modal.custom10{
+ position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-height:none;max-width:none;
+ padding:var(--notch,0px) var(--safe-r,0px) var(--home,0px) var(--safe-l,0px);
+ border:0;border-radius:0;background:#fff8ef;overflow:hidden;box-sizing:border-box
+}
 #modal.custom10[open]{display:flex;flex-direction:column}
 #modal.custom10 .modal-head{background:linear-gradient(115deg,#51247b,#8f54db 58%,#b65b99);min-height:42px;flex:none;height:clamp(42px,8dvh,60px);padding:0 14px}
 #modal.custom10 h2{font-size:clamp(17px,4dvh,24px)}

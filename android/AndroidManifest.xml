@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="vn.game3anhem.game" android:versionCode="9" android:versionName="3.3.2">
+    package="vn.game3anhem.game" android:versionCode="10" android:versionName="3.4.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-    <application android:label="3 Anh Em" android:icon="@drawable/icon" android:theme="@style/Anh3Theme"
+    <application android:label="Đảo Bí Ẩn" android:icon="@drawable/icon" android:theme="@style/Anh3Theme"
         android:allowBackup="false" android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
         <activity android:name="vn.game3anhem.anh3.GameActivity" android:exported="true"

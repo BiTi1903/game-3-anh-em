@@ -1,14 +1,16 @@
-# 3 Anh Em
+# Đảo Bí Ẩn
 
 **Nhật ký dự án** — “Map và pet” là tên gọi chung của ba khu vực Nuôi cá, Nông trại và Đảo Pet. Khi nhận yêu cầu về “map và pet”, kiểm tra cả ba khu vực.
 
-[Chơi 3 Anh Em](https://biti1903.github.io/game-3-anh-em/) · [Tải 3 Anh Em 3.3.2](https://biti1903.github.io/game-3-anh-em/3-anh-em-3.3.2.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
+[Chơi Đảo Bí Ẩn](https://biti1903.github.io/game-3-anh-em/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
-**3 Anh Em 3.3.2** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ 3.3 hoặc 3.3.1 và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
+**Đảo Bí Ẩn 3.4.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ các bản 3.3.x và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
+
+[Báo cáo hiệu suất, giao diện và cơ chế Map và Pet](REVIEW-MAP-PET.md)
 
 ## Quản trị web và Android online
 
-Mở [Quản trị 3 Anh Em](https://chibi-blast-dao-may.lebaothien19032003.workers.dev/admin/) trong trình duyệt riêng của bạn. Trang quản trị nằm trên tên miền Worker. Mật khẩu chơi game không cấp quyền quản trị.
+Mở [Quản trị Đảo Bí Ẩn](https://chibi-blast-dao-may.lebaothien19032003.workers.dev/admin/) trong trình duyệt riêng của bạn. Trang quản trị nằm trên tên miền Worker. Mật khẩu chơi game không cấp quyền quản trị.
 
 1. Bấm **Sao chép** để lấy mã thiết bị công khai gồm 64 ký tự. Mỗi hồ sơ trình duyệt có một khóa riêng lưu trên máy. Tránh tab ẩn danh.
 2. Chủ kho **BiTi1903** mở [Actions → Admin devices](https://github.com/BiTi1903/game-3-anh-em/actions/workflows/admin.yml), chọn **Run workflow** trên nhánh **main**. Chọn **approve**, dán mã vào ô **device**, rồi chạy. Chỉ duyệt thiết bị bạn kiểm soát. Mỗi thiết bị được duyệt có đầy đủ quyền quản trị trong game.
@@ -46,7 +48,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chơi ngay** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 18 bản đồ, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
-* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.3.2 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
+* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.4.0 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
 * Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Chạm biểu tượng mặt cười để tạo dáng. Trong **Thêm** có mã mời, trong **Xếp quán** có **+ Kệ trống**. Bấm **?** để xem gợi ý theo món đang cầm hoặc trở về lối đi. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
 * **Nông trại → Đảo Mây** có hướng dẫn lần đầu. Bấm **?** để xem lại. Trứng Bé Mochi miễn phí, ấp 10 giây rồi bấm **Đón pet**. Trong lúc chờ, chọn giống, chạm chậu để gieo và chạm lại khi cây chín. Kéo ngang qua các chậu để gieo hoặc hái cùng lúc. Chậu đang lớn được giữ nguyên. Có 15 giống cây và 5 tầng. Mỗi tầng có 3 chậu ban đầu, mở thêm hàng thứ hai sau 6 lượt hái kể từ mốc mở tầng, tối đa 30 chậu. Đổi kiểu chậu miễn phí, mỗi lần nâng cấp giảm 10% thời gian trồng cho lần gieo sau. Hái đủ 6, 18, 40 và 75 ô để mở từng tầng tiếp theo. Vuốt lên trong vườn để lên cao hoặc chạm số tầng. Chạm tên tầng để xem đặc quyền, chạm số ô đã hái để xem hành trình mở khóa.
 * **Đồi Hoa Đào** giảm 20% thời gian trồng, **Rừng Lá Thu** thêm 1 phần ăn mỗi chậu, **Suối Băng** thêm 1 sao nếu pet đã tưới, **Vườn Trăng** cho 2 nông sản khi kho đủ chỗ. Từ 18 ô đã hái, dùng sao nâng từng tầng một lần để thêm 1 phần ăn mỗi chậu. Khi mở Vườn Trăng, chạm tên tầng để gọi mưa làm chín cả vườn mỗi ngày một lần.
@@ -71,7 +73,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh. Trong Chụp riêng, kéo để xoay góc máy 3D, dùng thanh thu phóng và bấm **Giữ dáng** nếu cần. Chọn **Chụp ảnh** rồi tải PNG 1800 × 2250 hoặc chụp lại.
 * **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
 * **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Hai người chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
-* **Nuôi cá** mở trực tiếp từ sảnh. Xoay ngang điện thoại để ngắm bể rộng hơn, chụm hoặc mở hai ngón để thu phóng. Bể và các đảo Pet có góc nhìn cố định. Chạm nước để thả mồi. Bấm **?** để xem hướng dẫn. Cho tối đa 5 cá ăn cùng lúc. Bộ lọc chứa được 5, 10, 15 hoặc 20 lượt ăn tùy cấp bể. Trong **Đàn cá**, bạn có thể chuyển tối đa 20 cá sang bể phụ và giữ nguyên cấp, hoa văn và bậc tiến hóa. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc. Mỗi cá có thể ăn sau 36 giây. Từ bữa thứ hai, giữ sức khỏe từ 70%, vui từ 50% và đợi đói ít nhất 45% để kiếm thêm 2 ngọc. Cá hòa đồng còn được thêm 1 ngọc khi có bạn cùng loài trong bể.
+* **Nuôi cá** mở trực tiếp từ sảnh. Xoay ngang điện thoại để ngắm bể rộng hơn, chụm hoặc mở hai ngón để thu phóng. Bể và các đảo Pet có góc nhìn cố định. Chạm nước để thả thức ăn. Chạm vào cá để chọn riêng, chạm lần nữa để bỏ chọn. Bật **Rải đàn** rồi chạm nước để cho tối đa 5 cá ăn. **Cửa hàng** có cá cảnh, đồ trang trí và nâng bể. Bấm **Bạn** để thăm bạn và **⛶** để ẩn các nút. Bộ lọc chứa được 5, 10, 15 hoặc 20 lượt ăn tùy cấp bể. Trong **Đàn cá**, bạn có thể chuyển tối đa 20 cá sang bể phụ và giữ nguyên cấp, hoa văn và bậc tiến hóa. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc. Mỗi cá có thể ăn sau 36 giây. Từ bữa thứ hai, giữ sức khỏe từ 70%, vui từ 50% và đợi đói ít nhất 45% để kiếm thêm 2 ngọc. Cá hòa đồng còn được thêm 1 ngọc khi có bạn cùng loài trong bể.
 * **Thư viện cá → Lai tạo** ưu tiên cặp đủ cấp có độ thân thiết cao nhất cho loài đang xem. Cá con có thể thừa hưởng hoa văn hoặc sinh hoa văn mới. Lần lặn đầu ở mỗi vùng mở một cảnh trong **Trang trí**. Cho cá ăn tại vùng ưa thích để thêm 1 điểm thân thiết mỗi bữa. Khảo sát đủ số lượt ở Rừng tảo, Rạn tím, Vực ánh trăng và Đền sao để nhận ngọc, lượt tưới và hạt hiếm trong **Lặn biển**. Lượt tưới tự dùng khi gieo và giảm 25% thời gian trồng.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
@@ -106,7 +108,7 @@ Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `AN
 ANH3_HOST=appassets.androidplatform.net APK_OUT="$PWD/android/build/local.apk" bash android/build.sh
 ```
 
-Bản 3.3.2 giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/3-anh-em-3.3.2.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
+Bản 3.4.0 giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/dao-bi-an-3.4.0.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
 
 ```sh
 ANH3_VARIANT=mic ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh
@@ -118,7 +120,7 @@ ANH3_VARIANT=mic ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash and
 ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh
 ```
 
-Tệp đầu ra là `public/3 Anh Em.apk`. Bản GitHub Pages còn tạo bản sao `anh-3-3d.apk` để hỗ trợ các liên kết tương đối cũ. Thay đổi game trên web không yêu cầu ký lại APK.
+Lệnh này tạo `public/dao-bi-an-legacy.apk`. Các đường dẫn cũ trên GitHub Pages, kể cả `anh-3-3d.apk`, vẫn trỏ đến tệp 3.2 đã xác minh. Bản mới cho người chơi là `dao-bi-an-3.4.0.apk`. Thay đổi game trên web không yêu cầu ký lại APK.
 
 ## GitHub
 
@@ -132,7 +134,7 @@ Các công thức mô phỏng trong game được điều chỉnh từ [thực �
 
 ## Tham khảo thiết kế
 
-Các dự án công khai sau cung cấp ví dụ về cơ chế chơi và cách tổ chức mã. Đây là dự án của cộng đồng. Chưa xác minh được mã nguồn chính thức của các trò thương mại được nhắc đến. Bản cập nhật dùng mô hình, tranh và mã riêng của 3 Anh Em.
+Các dự án công khai sau cung cấp ví dụ về cơ chế chơi và cách tổ chức mã. Đây là dự án của cộng đồng. Chưa xác minh được mã nguồn chính thức của các trò thương mại được nhắc đến. Bản cập nhật dùng mô hình, tranh và mã riêng của Đảo Bí Ẩn.
 
 * [Đảo Rồng](https://github.com/Dragon9468/Mod-Dao-Rong) mô tả các giai đoạn tiến hóa và [điều kiện mở đảo](https://github.com/Dragon9468/Mod-Dao-Rong/blob/main/js/islands_data.js). [Dragon City](https://github.com/escalopa/dragon-city/blob/main/scripts/ui/breeding_panel.gd) minh họa cách chọn bố mẹ, theo dõi trứng và [quản lý nơi ở](https://github.com/escalopa/dragon-city/blob/main/scripts/ui/habitat_panel.gd).
 * [Khu vườn trên mây](https://github.com/thienminhkl/kvtm-game/blob/main/src/lib/game/store.ts) minh họa cách chia tầng vườn, lưu trạng thái cây và [hướng dẫn lần đầu](https://github.com/thienminhkl/kvtm-game/blob/main/src/components/game/Tutorial.tsx). [Farming](https://github.com/Qwekem482/Farming/tree/main/Assets/Scripts) có ví dụ về dây chuyền sản xuất và [đơn hàng](https://github.com/Qwekem482/Farming/blob/main/Assets/Scripts/Order/OrderSystem.cs) kiểu Hay Day.

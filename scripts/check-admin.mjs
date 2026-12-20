@@ -1,3 +1,4 @@
+import {checkDevices} from './check-devices.mjs';
 // A real browser and a private local SQLite file. No production requests.
 import {DatabaseSync} from 'node:sqlite';
 import {spawn} from 'node:child_process';
@@ -99,6 +100,7 @@ export async function checkAdmin(browser){
   await click('dialog.recovery button[value=yes]');
   await page.waitForSelector('dialog.recovery p:text("Giá đã thay đổi")');
   await click('dialog.recovery button');await page.waitForFunction(()=>window.purchase===false);
+  await checkDevices(browser,page,url,account,password);
   assert.deepEqual(errors,[]);
   console.log('Passed admin device, publishing, player edit and layout checks.')
  }finally{

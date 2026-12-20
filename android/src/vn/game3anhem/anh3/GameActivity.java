@@ -109,7 +109,7 @@ public final class GameActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.3.2");
+        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.4.0");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient(){
@@ -154,8 +154,8 @@ public final class GameActivity extends Activity {
                         for(String mode:new String[]{"maze","bep","anh"})
                             if("1".equals(u.getQueryParameter(mode)))link+="&"+mode+"=1";
                         Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain");
-                        share.putExtra(Intent.EXTRA_TEXT,"Vào phòng "+code+" chơi 3 Anh Em nhé!\n"+link);
-                        startActivity(Intent.createChooser(share,"Mời bạn chơi 3 Anh Em"));
+                        share.putExtra(Intent.EXTRA_TEXT,"Vào phòng "+code+" chơi Đảo Bí Ẩn nhé!\n"+link);
+                        startActivity(Intent.createChooser(share,"Mời bạn chơi Đảo Bí Ẩn"));
                     }
                 }
                 return true;
@@ -178,7 +178,7 @@ public final class GameActivity extends Activity {
                 photo = Base64.decode(url.substring(url.indexOf(',')+1),Base64.DEFAULT);
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType(png?"image/png":"image/jpeg");
-                i.putExtra(Intent.EXTRA_TITLE,"Anh3-"+System.currentTimeMillis()+(png?".png":".jpg"));
+                i.putExtra(Intent.EXTRA_TITLE,"Dao-Bi-An-"+System.currentTimeMillis()+(png?".png":".jpg"));
                 startActivityForResult(i,SAVE_PHOTO);
             } catch(RuntimeException ex) { photo=null; }
         });
@@ -197,19 +197,19 @@ public final class GameActivity extends Activity {
     }
     private void load(){
         failed=false;
-        status.setText("Đang mở 3 Anh Em…");
+        status.setText("Đang mở Đảo Bí Ẩn…");
         notice.setVisibility(View.VISIBLE);
         retry.setVisibility(View.GONE);
         web.loadUrl(GAME);
     }
     private void showError(){
-        failed=true;status.setText("Chưa kết nối được với 3 Anh Em.\nHãy kiểm tra mạng rồi thử lại.");
+        failed=true;status.setText("Chưa kết nối được với Đảo Bí Ẩn.\nHãy kiểm tra mạng rồi thử lại.");
         notice.setVisibility(View.VISIBLE);retry.setVisibility(View.VISIBLE);
     }
     @Override public void onBackPressed(){
         web.evaluateJavascript("Boolean(window.anh3Back && window.anh3Back())",value -> {
             if(!"true".equals(value) && !isFinishing())
-                new AlertDialog.Builder(this).setTitle("Thoát 3 Anh Em?")
+                new AlertDialog.Builder(this).setTitle("Thoát Đảo Bí Ẩn?")
                     .setNegativeButton("Ở lại",null).setPositiveButton("Thoát",(dialog,which)->finish()).show();
         });
     }
