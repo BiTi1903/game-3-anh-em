@@ -30,7 +30,7 @@ function water(scene){
     float glow=smoothstep(.33,1.,tc.y)*(.7+.3*sin(9.*tc.x+clock*.27));
     reef=mix(reef,vec3(.24,1.,.92),glow*.31);
     reef=mix(reef,vec3(.02,.12,.37),.32*(1.-tc.y));
-    gl_FragColor=vec4((reef*.73+vec3(.38,.92,1.)*ray*tc.y)*tint,1.);
+    gl_FragColor=vec4((reef*.62+vec3(.38,.92,1.)*ray*tc.y)*tint,1.);
     #include <colorspace_fragment>
    }`
  }));
@@ -59,7 +59,7 @@ export function reefScene(canvas,tank,events){
  const surface=small?null:water(scene),bed=reef(kit,scene,!detail);
  const focus=group(scene);
  // A fine oval behind the active specimen, independent of mesh detail.
- const halo=kit.mesh(focus,kit.geo('halo',()=>new T.RingGeometry(.962,1,48)),kit.glow(0xffef9b),0,0,0);
+ const halo=kit.mesh(focus,kit.geo('halo',()=>new T.RingGeometry(.925,1,56)),kit.glow(0xfff5ae),0,0,0);
  halo.scale.set(.76,.49,1);
  const shadow=kit.shade(scene,0,-2.24,0,1.3,.7);
  const fixedLight=kit.glow(0xfff5cb);
@@ -150,7 +150,11 @@ export function reefScene(canvas,tank,events){
    }
    if(!a){
     if(f.key!==focusId&&budget--<=0){pending++;return}
-    a={...model(f,cheap),f,form:f.form,x:i?range()*.83*Math.cos(2.42*i):0,y:i?1.55*Math.sin(2.42*i):.25,z:Math.sin(i)*1.2,
+    // Spread a large school across the water from its very first frame.
+    // The earlier single ellipse stacked neighbours before steering settled.
+    const radius=tank.fish.length>6?Math.sqrt(i/(tank.fish.length-1)):1;
+    a={...model(f,cheap),f,form:f.form,x:i?range()*.94*radius*Math.cos(2.4*i):0,
+     y:i?1.53*radius*Math.sin(2.4*i):.25,z:Math.sin(i)*1.2,
      nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
     school.set(f.key,a)
    }
@@ -344,8 +348,9 @@ export function reefScene(canvas,tank,events){
   const dt=clock.due(now);
   if(!dt)return;
   elapsed+=dt;
-  if(scale!==pacing.scale){
-   scale=pacing.scale;
+  const nextScale=active===quiet?1:pacing.scale;
+  if(scale!==nextScale){
+   scale=nextScale;
    density()
   }
   if(meal){

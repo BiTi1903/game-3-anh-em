@@ -72,7 +72,7 @@ test('Embroidered fabric closes its UV seam and keeps the same normals at the ba
  assert.ok(uv.array.every(Number.isFinite));g.dispose()
 });
 
-test('Every new outfit builds in both render modes with finite animation transforms',async t=>{
+test('Every outfit builds in both render modes with finite animation transforms',async t=>{
  const {document,Image}=globalThis;
  t.after(()=>Object.assign(globalThis,{document,Image}));
  const ctx=new Proxy({},{get:()=>()=>ctx});
@@ -82,8 +82,8 @@ test('Every new outfit builds in both render modes with finite animation transfo
  const {Scene,RepeatWrapping}=await import('../public/three.module.min.js');
  for(const compact of [true,false]){
   const s=studio({compact,redraw:compact?undefined:()=>{}}),scene=new Scene();
-  for(const hero of [0,1])for(let i=16;i<setCount;i++){
-   const {look}=outfitSet(player({hero}),i);
+  for(const hero of [0,1])for(let i=0;i<setCount;i++){
+   const {look,name}=outfitSet(player({hero}),i);
    const model=s.chef(scene,hero,look,'',true);
    model.animate?.(.7);scene.updateMatrixWorld(true);
    let meshes=0,woven=0;
@@ -96,8 +96,10 @@ test('Every new outfit builds in both render modes with finite animation transfo
      assert.ok(uv.array.every(Number.isFinite));woven++
     }
    });
-   assert.equal(woven>0,!compact);
-   assert.ok(meshes>0&&meshes<60,'batched meshes '+meshes);
+   if(i>=16)assert.equal(woven>0,!compact);
+   const ceiling=i>=16?59:compact?64:70;
+   assert.ok(meshes>0&&meshes<=ceiling,name+' batched meshes '+meshes);
+   if(i===0&&!hero&&compact)assert.ok(meshes<60,'Ngọc Lan should batch fixed highlights');
    s.clear(model.a);model.a.removeFromParent()
   }
   s.dispose(scene)

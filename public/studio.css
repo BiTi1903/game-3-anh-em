@@ -44,7 +44,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal.panSheet .boardHint button{min-height:36px;padding-inline:6px}
 #kitchen .aimName{translate:-50% calc(-100% - 12px)}
 #kitchen .panTop button{min-width:36px;min-height:36px}
-#modal.closetView #categories10{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#modal.closetView #categories10{grid-template-columns:.68fr 1fr 1.06fr 1.15fr 1.07fr;gap:4px}
 #modal.closetView #categories10 button{min-width:0;white-space:nowrap;font-size:clamp(11px,2.8vw,15px);min-height:44px;padding:3px 0}
 #modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
 #modal.closetView #types10 button{flex:1 0 auto;white-space:nowrap;min-width:62px;height:39px;padding-inline:10px;scroll-snap-align:center}
@@ -196,3 +196,32 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backdrop{backdrop-filter:none;background:#0c2349c9}
 #lobby #hero canvas.budgetCanvas,#modal.custom10 .mirror canvas.budgetCanvas,#modal .petStage canvas.budgetCanvas{filter:none}
 #modal.custom10 .mirror:has(.budgetCanvas) .glints:before{animation:none}
+
+/* Separate body proportions from clothes. Long catalogues use a native picker. */
+#modal.closetView #types10:empty{display:none}
+#modal.closetView #categories10 button{font-size:clamp(11px,2.8vw,13px);padding-inline:1px}
+#modal.closetView #types10 button{min-width:0;flex:1 1 auto;font-size:12px;padding-inline:3px}
+#modal.closetView #types10:has(select) button{flex:0 0 42px;font:22px/1 Nunito}
+#modal.closetView #types10 select{flex:1;min-width:0;border:1px solid #8eb5c9;border-radius:12px;background:#f6fbff;color:#184864;padding:0 10px;font:14px Nunito;text-align:center;height:39px}
+#modal.closetView .wardBuy strong{background:#e2eff6;color:#235175;padding:7px;border-radius:12px;font-size:12px}
+#modal.custom10 .mirror[data-scenery]{background-image:radial-gradient(ellipse at 50% 46%,#29264165,#35214b32 60%,transparent 84%),linear-gradient(#1b274538,transparent 40%,#22113144),var(--scene-art)}
+@media(orientation:landscape) and (max-height:475px){
+ #modal.custom10 .drawers{gap:4px}
+ #modal.closetView #categories10 button{font-size:clamp(11px,1.58vw,13px);height:38px;min-height:38px;flex-direction:row;gap:3px}
+ #modal.closetView #categories10 svg{height:17px}
+ #modal.closetView #types10{gap:4px;padding-bottom:2px}
+ #modal.closetView #types10 :is(button,select){height:36px;min-height:36px}
+ #modal.custom10 #swatch10.illustrated.looks:not(.catalog){grid-template-columns:repeat(auto-fit,minmax(137px,1fr))}
+ #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{height:clamp(96px,29dvh,130px)}
+ #modal.custom10 #swatch10.illustrated:not(.looks,.catalog){grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+ #modal.custom10 #swatch10.illustrated:not(.looks,.catalog) button{height:clamp(92px,26dvh,126px)}
+ #modal.custom10 #swatch10.illustrated button>span{line-height:1.1;text-wrap:balance}
+ #modal.custom10 .wardBuy button{min-height:38px}
+}
+@media(max-width:785px) and (orientation:landscape){
+ #modal.closetView #categories10 svg{display:none}
+}
+@media(max-width:355px){
+ #modal.closetView #categories10{gap:2px}
+ #modal.closetView #categories10 button{white-space:normal;line-height:1.1}
+}

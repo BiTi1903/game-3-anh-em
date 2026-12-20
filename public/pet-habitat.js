@@ -141,7 +141,7 @@ export function habitatScene(){
    scenery(false)
   }
  }
- let scale=1,ratio=1,dirty=true,settle=0,caret,covered=false;
+ let scale=1,ratio=1,dirty=true,settle=0,caret,dockTop,covered=false;
  const light=new T.DirectionalLight(0xfff1e1,1.88);
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xd6ecff,.86);
@@ -239,6 +239,8 @@ export function habitatScene(){
   camera.top=half+.29;camera.bottom=.29-half;
   const panel=!host.closest('.farmPopup')&&host.closest('.skyFarm').querySelector('.carePanel');
   caret=panel?.offsetWidth?panel.getBoundingClientRect():null;
+  const dock=panel?.parentElement.querySelector('.petDock');
+  dockTop=dock?.offsetHeight?dock.getBoundingClientRect().top-host.getBoundingClientRect().top:height;
   ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(width*height)));
   if(prevRatio!==ratio||prevWidth!==width||prevHeight!==height){
    if(renderer.cpu)renderer.setSize(width,height,false);
@@ -302,8 +304,9 @@ export function habitatScene(){
   if(motion.matches&&!dirty&&now>settle)return;
   const dt=pacing.due(now,dirty);
   if(!dt)return;
-  if(scale!==pacing.scale){
-   scale=pacing.scale;
+  const nextScale=motion.matches?1:pacing.scale;
+  if(scale!==nextScale){
+   scale=nextScale;
    renderer.setPixelRatio(ratio*scale);
    if(!bakeLand&&scale<1){bakeLand=true;rebuild=true}
    else if(bakeLand&&target&&canvas.width>target.width*1.32)rebuild=true
@@ -424,6 +427,11 @@ export function habitatScene(){
    }
    if(a.fx)a.fx.animate(reduced?0:t,responding,body.rotation.y);
    if(a.marker)a.marker.visible=chosen;
+   // Keep labels out of the resident strip, including after a zoom or rotation.
+   const above=py+side*.03+21>dockTop;
+   if(a.above!==above||a.labelHost!==button){
+    button.classList.toggle('labelAbove',above);a.above=above;a.labelHost=button
+   }
    if(side!==a.side){button.style.width=button.style.height=side+'px';a.side=side}
    const transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)';
    if(a.transform!==transform){button.style.transform=transform;a.transform=transform}

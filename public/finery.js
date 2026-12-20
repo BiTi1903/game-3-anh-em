@@ -230,8 +230,8 @@ export function adorn(look,a,top,limbs,kit){
   const leg=limbs[u<0?0:2];
   const accent=[0xffb8ee,0x5dffeb,ice,0xffdc36,0xb6f2ff,0xffe169][shoes-6]||ice;
   if(shoes===6||shoes===8||shoes===10){
-   for(const v of sides)bar(leg,[.071*v,-.232,.058],[-.062*v,-.346,.139],.011,shoes===10?glow(accent):accent);
-   if(shoes===6||shoes===10)for(const v of sides)petal(leg,.043*v,-.328,.182,.029,.057,shoes===10?glow(accent):trim,-v*1.06);
+   for(const v of sides)bar(leg,[.071*v,-.232,.058],[-.062*v,-.346,.139],.011,shoes===10?glow(accent):accent).userData.inlay=shoes===10;
+   if(shoes===6||shoes===10)for(const v of sides)petal(leg,.043*v,-.328,.182,.029,.057,shoes===10?glow(accent):trim,-v*1.06).userData.inlay=shoes===10;
    jewel(leg,0,-.337,.196,.038,shoes===6?2:1,look)
   }else{
    cyl(leg,0,-.287,0,.111,.153,shoes===11?gold:boot);
@@ -361,12 +361,14 @@ export function adorn(look,a,top,limbs,kit){
     glint(blade,0,h*.934,.044,.059,hue)
    }
   }else if(wings===13){
+   const edges=[0xdf6540,0xcf385b,0xdf6f35,0xb93158,0xc85439,0x9e3250];
+   const golds=[0xffdf8d,0xffca64,0xffbb59,0xf89b4d,0xec7540,0xde5943];
    for(let j=0;j<6;j++){
     const plume=group(hinge,.18*u,.04,j*.02);
     plume.rotation.z=u*(-.48-j*.26);
     const h=.92-j*.085;
-    petal(plume,0,h*.5,0,.15,h*.52,j%2?0xff3d67:0xff9a2e,0);
-    petal(plume,0,h*.55,.035,.085,h*.45,glow(0xffe166),0);
+    petal(plume,0,h*.5,0,.15,h*.52,edges[j],0);
+    petal(plume,0,h*.55,.035,.085,h*.45,golds[j],0);
     glint(plume,0,h*.96,.045,.065,0xfff3a8)
    }
    jewel(hinge,u*.22,.12,.06,.065,5,look)
@@ -441,6 +443,7 @@ export function adorn(look,a,top,limbs,kit){
     const ang=j*PI/3;
     jewel(halo,.39*cos(ang),.01,.39*sin(ang),.038,j%2?1:2,look,j%2===0)
    }
+   batch(halo);
    motion.push(t=>{halo.rotation.y=t*.9;halo.position.y=.58+.035*sin(t*2.4)})
   }else{
    ring(top,0,.37,0,.42,.028,gold,true,32);

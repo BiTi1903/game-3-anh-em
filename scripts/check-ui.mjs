@@ -60,6 +60,20 @@ try{
  await click('#modal .exit');
  await click('#menu [data-act=dress]');
  await reachable('.mirror [data-room=like],.mirror [data-room=compare],.mirror [data-room=photo]');
+ await click('#categories10 [data-room=category][data-opt="3"]');
+ assert.equal(await page.locator('#types10 button').count(),4);
+ await reachable('#types10 button');
+ await click('#categories10 [data-room=category][data-opt="5"]');
+ assert.equal(await page.locator('#types10 button').count(),3);
+ await reachable('#types10 button');
+ await click('#categories10 [data-room=category][data-opt="4"]');
+ await page.locator('#types10 select').selectOption('28');
+ assert.equal(await page.locator('#types10 select').inputValue(),'28');
+ await click('.mirror [data-room=previewHero]');
+ assert.equal(await page.locator('.wardBuy button').count(),1);
+ await reachable('.wardBuy [data-room=previewHero]');
+ await click('.wardBuy [data-room=previewHero]');
+ await click('#categories10 [data-room=category][data-opt="3"]');
  await click('[data-room=like]');await click('[data-room=compare]');
  assert.equal(await page.locator('[data-room=compare]').getAttribute('aria-pressed'),'true');
  await click('#categories10 [data-room=outfits]');
@@ -111,6 +125,10 @@ try{
   user.farm={nursery:2,hatched:[1],fed:{1:2},tutorial:true,food:5,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
   user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:Date.now()}))};
+  if(sessionStorage.getItem('fullSchool')){
+   user.aquarium.rank=3;
+   user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,fed:Date.now()}))
+  }
   localStorage.setItem(key,JSON.stringify(user))
  });
  await page.reload();
@@ -152,6 +170,7 @@ try{
  await farm('tab',2);await farm('customer');
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
  await farm('tab',1);await farm('bench',1);
+ await reachable('.recipeGrid article:first-child [data-farm=cook]');
  assert.match(await page.locator('[data-farm=cultivar][data-index="12"]').first().innerText(),/Thiếu 1 hạt hiếm/);
  await farm('pinRecipe',0);
  await page.waitForFunction(()=>document.querySelector('.nextStep')?.textContent.includes('Bánh cà rốt'));
@@ -182,6 +201,11 @@ try{
  await click('[data-reef=view]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
+ await page.evaluate(()=>sessionStorage.setItem('fullSchool','1'));
+ await page.reload();
+ await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
+ await click('.schoolJump [data-id="19"]');
+ await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
 }finally{await browser.close()}

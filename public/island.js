@@ -252,7 +252,9 @@ export async function enterIsland(user,sendRoom){
   drawFaces(modal,{[user.hero]:user.look});
  }
  function characters(){
-  panel('Nhân vật của bạn','<div class="myCharacter"><canvas width="360" height="370" id="myAvatar"></canvas><div><h3>'+esc(playerName())+'</h3><p>'+genders[user.hero]+' · Chibi cấp '+rank(user)+'</p><small>Đổi diện mạo trong Thời trang.</small></div></div>'+progress(user)+act('dress',ic('edit')+' Phối đồ','yellow primary')+act('profile','Sửa tên và xem hồ sơ','light primary'),'characters');
+  panel('Nhân vật của bạn','<div class="myCharacter"><canvas width="360" height="370" id="myAvatar"></canvas>'+
+   '<div><h3>'+esc(playerName())+' <small>· '+genders[user.hero]+'</small></h3>'+progress(user)+'</div></div>'+
+   '<div class="characterActions">'+act('dress',ic('edit')+' Phối đồ','yellow primary')+act('profile','Sửa hồ sơ','light primary')+'</div>','characters');
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  async function openEditor(section='closet'){
