@@ -1,12 +1,12 @@
-import {taper} from './skin.js?v=87545f0df998';
-import {talent} from './pet-traits.js?v=87545f0df998';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=87545f0df998';
+import {taper} from './skin.js?v=5379cd2130ac';
+import {talent} from './pet-traits.js?v=5379cd2130ac';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=5379cd2130ac';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=87545f0df998';
-import {guardian} from './guardians.js?v=87545f0df998';
+import {islandPet,fin as swimFin} from './island-pets.js?v=5379cd2130ac';
+import {guardian} from './guardians.js?v=5379cd2130ac';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=87545f0df998';
+import * as T from './three.module.min.js?v=5379cd2130ac';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -82,7 +82,7 @@ export function makePet(parent,id,kit,grade=0){
   spot.rotateZ(tilt)
  }
  ball(body,0,0,0,.186,height,.164,kit.pelt(coat),24);
- let jaw;
+ let jaw,mane;
  if(sky||phoenix){
   const shade=[0x234997,0xb32a54,0x711a63,0x362684][id-12],tip=[0xb4ffff,0xffdb55,0xffb331,0xbbffff][id-12];
   if(id>=14){
@@ -196,10 +196,11 @@ export function makePet(parent,id,kit,grade=0){
   for(const s of sides)orb(trunk,.013*s,-.101,.149,.009,ink)
  }
  if(tiger||lion){
+  if(lion)mane=hinge(0,0,0,1,0,2.7,.069);
   if(lion)for(let i=0;i<18;i++){
    const a=i*Math.PI/9;
-   ball(body,.187*Math.sin(a),.173*Math.cos(a),-.016,.073,i%2?.129:.101,.09,i%2?0xbc4c23:0xe97823,12).rotation.z=-a;
-   ball(body,.18*Math.sin(a),.16*Math.cos(a),.049,.041,.08,.043,i%2?0xff8c21:0xe55719,10).rotation.z=-a
+   ball(mane,.187*Math.sin(a),.173*Math.cos(a),-.016,.073,i%2?.129:.101,.09,i%2?0xbc4c23:0xe97823,12).rotation.z=-a;
+   ball(mane,.18*Math.sin(a),.16*Math.cos(a),.049,.041,.08,.043,i%2?0xff8c21:0xe55719,10).rotation.z=-a
   }
   if(tiger)for(let j=-1;j<=1;j++)mark(j*.047,.113,.012,j?.03:.048,ink,j*.3);
   jaw=group(body,0,-.052,.148);
@@ -401,6 +402,8 @@ export function makePet(parent,id,kit,grade=0){
   body.rotation.z=.042*Math.sin(t*1.88)+love*.23+.16*hop;
   body.rotation.y=playing?Math.PI*2*progress*progress*(3-2*progress):0;
   const roar=jaw&&!loving?Math.max(hop,Math.max(0,Math.sin(t*1.18))**12):0;
+  if(mane)mane.scale.setScalar(1+.038*breath+.16*roar);
+  if(tiger){body.position.z=hop*.18;body.position.y+=hop*.06}
   if(jaw)jaw.position.y=-.039-roar*.037;
   body.rotation.x=love*.14*Math.sin(progress*10)-.156*roar+(dolphin?.1*breath:0);
   if(sky||phoenix){
@@ -409,7 +412,12 @@ export function makePet(parent,id,kit,grade=0){
    body.rotation.z+=(phoenix?.21:.097)*Math.sin(t*2.1);
    if(!playing)body.rotation.y=sky?.49*Math.sin(t*1.56):.72*Math.sin(t*2.1)
   }
-  if(dolphin&&!playing)body.rotation.y=-.65+.22*breath;
+  if(dolphin){
+   if(!playing)body.rotation.y=-.65+.22*breath;
+   const leap=playing?hop:Math.max(0,Math.sin(t*1.45))**6;
+   body.position.y+=leap*.11;
+   body.rotation.x-=leap*.68*Math.cos(playing?progress*Math.PI:t*1.45)
+  }
   const squash=.018*breath-.09*love+.04*hop;
   body.scale.set(1-squash*.55,1+squash,1-squash*.55);
   eyes.visible=!(love>.28||(t+id*.31)%3.7<.106);

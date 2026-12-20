@@ -1,18 +1,18 @@
-import {brilliantCut} from './gem-cut.js?v=87545f0df998';
-import {sculpted} from './sculpt.js?v=87545f0df998';
-import {armSkin,legSkin} from './figure.js?v=87545f0df998';
-import {hairOf,shirtOf} from './garment-colors.js?v=87545f0df998';
-import {tailoring} from './tailoring.js?v=87545f0df998';
-import {atelier} from './atelier.js?v=87545f0df998';
-import {hairLocks} from './runway.js?v=87545f0df998';
-import {gait} from './locomotion.js?v=87545f0df998';
-import {makePet,animatePet,petGrowth} from './pets.js?v=87545f0df998';
-import {adorn} from './finery.js?v=87545f0df998';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=87545f0df998';
-import * as T from './three.module.min.js?v=87545f0df998';
-import {RoundedBoxGeometry} from './rounded.js?v=87545f0df998';
-import {thumb} from './food-art.js?v=87545f0df998';
-import {mealModel} from './meal-model.js?v=87545f0df998';
+import {brilliantCut} from './gem-cut.js?v=5379cd2130ac';
+import {sculpted} from './sculpt.js?v=5379cd2130ac';
+import {armSkin,legSkin} from './figure.js?v=5379cd2130ac';
+import {hairOf,shirtOf} from './garment-colors.js?v=5379cd2130ac';
+import {tailoring} from './tailoring.js?v=5379cd2130ac';
+import {atelier} from './atelier.js?v=5379cd2130ac';
+import {hairLocks} from './runway.js?v=5379cd2130ac';
+import {gait} from './locomotion.js?v=5379cd2130ac';
+import {makePet,animatePet,petGrowth} from './pets.js?v=5379cd2130ac';
+import {adorn} from './finery.js?v=5379cd2130ac';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=5379cd2130ac';
+import * as T from './three.module.min.js?v=5379cd2130ac';
+import {RoundedBoxGeometry} from './rounded.js?v=5379cd2130ac';
+import {thumb} from './food-art.js?v=5379cd2130ac';
+import {mealModel} from './meal-model.js?v=5379cd2130ac';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -123,17 +123,21 @@ export function studio({compact=false,redraw,distant=false}={}){
   }),true,true)
  }
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
- function batch(p,unlit=false){
+ const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
+ const snapshot=(p,target)=>mergeParts(p,false,target);
+ function mergeParts(p,unlit,proxy){
+  // A distant, rigid snapshot keeps the source rig intact for instant promotion.
+  // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
   const inverse=p.matrixWorld.clone().invert(),all=[];let n=0,vertices=0;
   // The hair cap, fringe and curls use a common material and UV map.
   // Preserve their UVs instead of issuing a draw call for every strand.
   const woven=unlit?.isMaterial?unlit:null,stride=woven?8:9;
-  p.traverse(m=>{
+  p[proxy?'traverseVisible':'traverse'](m=>{
    if(!m.isMesh)return;
    const mat=m.material;
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
-   if(woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
+   if(proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
    all.push(m);vertices+=m.geometry.attributes.position.count;n+=(m.geometry.index||m.geometry.attributes.position).count
   }});
   if(!n)return;
@@ -156,17 +160,18 @@ export function studio({compact=false,redraw,distant=false}={}){
     v.fromBufferAttribute(g.attributes.normal,k).applyNormalMatrix(normal).toArray(a,offset+3);
     if(woven){
      a[offset+6]=g.attributes.uv.getX(k);a[offset+7]=g.attributes.uv.getY(k)
-    }else c.toArray(a,offset+6);
+    }else if(proxy&&g.attributes.color)v.fromBufferAttribute(g.attributes.color,k).toArray(a,offset+6);
+    else c.toArray(a,offset+6);
     offset+=stride
    }
-   m.removeFromParent();if(!g.shared)g.dispose()
+   if(!proxy){m.removeFromParent();if(!g.shared)g.dispose()}
   }
   const b=new T.BufferGeometry(),data=new T.InterleavedBuffer(a,stride);
   ['position','normal',woven?'uv':'color'].forEach((key,i)=>b.setAttribute(key,new T.InterleavedBufferAttribute(data,key==='uv'?2:3,i*3)));
   b.setIndex(new T.BufferAttribute(indices,1));
   if(woven)return mesh(p,b,woven,0,0,0);
   if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
-  mesh(p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
+  mesh(proxy||p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
  }
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
@@ -814,5 +819,5 @@ export function studio({compact=false,redraw,distant=false}={}){
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,clear,dispose,icon,petModel}
+ return {mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
 }

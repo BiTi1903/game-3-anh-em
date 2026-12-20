@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=87545f0df998';
-import {shapes} from './sculpt-data.js?v=87545f0df998';
+import * as T from './three.module.min.js?v=5379cd2130ac';
+import {shapes} from './sculpt-data.js?v=5379cd2130ac';
 
 // Decode only the pieces in use. Each studio caches and releases the result
 // in its geometry pool, even when several players wear the same hairstyle.
@@ -8,8 +8,8 @@ function unpack(data){
  for(let i=0;i<values.length;i++)values[i]=bytes.charCodeAt(2*i)|bytes.charCodeAt(2*i+1)<<8;
  return values
 }
-export function sculpted(name){
- const [coords,faces]=shapes[name],g=new T.BufferGeometry();
+export function sculpted(name,source=shapes){
+ const [coords,faces]=source[name],g=new T.BufferGeometry();
  const positions=Float32Array.from(unpack(coords),x=>x/24000);
  g.setIndex(new T.BufferAttribute(new Uint16Array(unpack(faces).buffer),1));
  g.setAttribute('position',new T.BufferAttribute(positions,3));

@@ -1,11 +1,11 @@
-import {hold,portraitMotion} from './photo-hold.js?v=87545f0df998';
-import {photoBook,dishName} from './dish-reward.js?v=87545f0df998';
-import {cleanLook} from './closet.js?v=87545f0df998';
-import * as T from './three.module.min.js?v=87545f0df998';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=87545f0df998';
-import {rendererFor,lowPower} from './render.js?v=87545f0df998';
-import {names} from './art.js?v=87545f0df998';
-import {options,offer} from './closet.js?v=87545f0df998';
+import {hold,portraitMotion} from './photo-hold.js?v=5379cd2130ac';
+import {photoBook,dishName} from './dish-reward.js?v=5379cd2130ac';
+import {cleanLook} from './closet.js?v=5379cd2130ac';
+import * as T from './three.module.min.js?v=5379cd2130ac';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=5379cd2130ac';
+import {rendererFor,lowPower} from './render.js?v=5379cd2130ac';
+import {names} from './art.js?v=5379cd2130ac';
+import {options,offer} from './closet.js?v=5379cd2130ac';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],

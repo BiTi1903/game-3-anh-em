@@ -1,0 +1,83 @@
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=5379cd2130ac';
+import {art} from './farm-art.js?v=5379cd2130ac';
+import {potImage,sprout} from './planters.js?v=5379cd2130ac';
+import {habitatScene} from './pet-habitat.js?v=5379cd2130ac';
+
+// Visiting uses a read-only snapshot. Only the recipient applies a delivered
+// watering or gift, along with its receipt, when opening their friends list.
+export function visits({visit,dialog,button,esc,user,popup,names,save}){
+ let scene,roster=[],friend,guest,sent,area=0,request=0;
+ function reset(){
+  request++;scene?.dispose();scene=null
+ }
+ popup.addEventListener('close',reset);
+ function garden(){
+  const rows=terraces.slice(0,tiers(guest)).map(([name],n)=>{
+   const pots=guest.plots.map((p,i)=>{
+    if(tierOf(guest,i)!==n)return '';
+    return '<i style="background-image:url('+potImage(n,guest.pots[potKey(guest,i)])+')">'+
+     (p?p.ready<=Date.now()?art(p.crop):'<img alt="Đang lớn" src="'+sprout(p.crop,'leaves')+'">':'')+'</i>'
+   });
+   return '<div class="visitRow"><b>'+name+'</b>'+pots.join('')+'</div>'
+  });
+  return rows.reverse().join('')
+ }
+ function show(){
+  const pets=guest.layout[area];
+  const slots=pets.map(id=>{
+   const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
+   return '<button class="wanderer" aria-label="'+names[id]+'" data-index="'+id+'" data-grade="'+grade+'"><small>'+names[id]+'</small></button>'
+  });
+  const island='<div class="clearing guestIsland" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+'</div>';
+  dialog('Vườn của '+esc(friend.name),'<div class="visitNav">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>'+
+   island+'<p>'+(pets.length?'Chạm Pet để gọi, kéo để xoay đảo.':'Khu này chưa có Pet.')+'</p><div class="visitRows">'+garden()+'</div>'+
+   '<p>'+(sent?'Đã giúp hôm nay. Mai quay lại nhé!':'Mỗi ngày chọn một lần tưới giúp hoặc tặng 2 phần ăn miễn phí.')+'</p>','',
+   button('friends','‹ Bạn')+(sent?button('dismiss','Đóng'):button('visitWater','Tưới giúp')+button('visitGift','Tặng quà',0,false,'gold')));
+  scene??=habitatScene();
+  const host=popup.querySelector('.guestIsland');
+  const focus=id=>{
+   for(const el of host.querySelectorAll('.wanderer'))el.classList.toggle('chosen',+el.dataset.index===id);
+   scene.show(host,id,false,null,guest.builds[area])
+  };
+  focus(pets[0]);
+  host.onclick=e=>{
+   const el=e.target.closest('.wanderer');
+   if(el){const id=+el.dataset.index;focus(id);scene.react(id,'play')}
+  }
+ }
+ async function open(op,n){
+  if(op==='visitLand'){area=n;show();return}
+  reset();
+  const turn=request;
+  const visible=()=>request===turn&&popup.open&&popup.isConnected;
+  dialog('Ghé thăm','<p>Đang mở vườn…</p>','',button('dismiss','Đóng'));
+  try{
+   if(op==='friends'){
+    const data=await visit({garden:'list'});
+    if(!visible())return;
+    const gained=receiveGifts(user,data.gifts);
+    if(gained.length)save();
+    roster=data.friends;
+    const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng 2 phần ăn'));
+    dialog('Bạn trên đảo mây',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
+     '<p>Tưới giúp giảm 25% thời gian còn lại. Nếu vườn trống, nước sẽ dành cho lần gieo tới. Quà được nhận khi mở mục Bạn.</p>'+
+     (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit',esc(a.name)+' ›',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
+    return
+   }
+   if(op==='visit'){
+    friend=roster[n];
+    const data=await visit({garden:'visit',target:friend.id});
+    if(!visible())return;
+    guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length))
+   }else{
+    await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
+    if(!visible())return;
+    sent=true
+   }
+   show()
+  }catch(err){
+   if(visible())dialog('Ghé thăm','<p>'+esc(err.status?err.message:'Chưa kết nối được. Hãy mở lại danh sách bạn.')+'</p>','',button('friends','Thử lại')+button('dismiss','Đóng'))
+  }
+ }
+ return {open,reset}
+}

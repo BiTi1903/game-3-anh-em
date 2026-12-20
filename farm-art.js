@@ -13,5 +13,6 @@ function sprite(sheet,id){
 }
 export const art=id=>id==='food'?farmIcon(7):id==='star'?farmIcon(6):id==='egg'
  ?'<img class="illustration" src="art/pet-egg.webp" alt="Trứng pet">'
+ :typeof id==='number'&&id>=12?sprite('produce rareCrop rare'+id,[1,11,5][id-12])
  :sprite('produce',cells[id]??id);
 export const emblem=id=>sprite('badgeArt',id);
