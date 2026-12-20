@@ -1,6 +1,6 @@
-import {fits} from './closet.js?v=5cd25de53ac8';
-import {items} from './wardrobe.js?v=5cd25de53ac8';
-import {setCount} from './outfit-sets.js?v=5cd25de53ac8';
+import {fits} from './closet.js?v=8721b1b391e2';
+import {items} from './wardrobe.js?v=8721b1b391e2';
+import {setCount} from './outfit-sets.js?v=8721b1b391e2';
 
 const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
 
@@ -26,7 +26,7 @@ export function lookup(hero,sheet){
  for(const group of cells.values())for(const id of group.keys())group.set(id,count++);
  return {cells,rows:Math.ceil(count/10)}
 }
-export function paintSheet(hero,slot,canvases,fallback){
+export function paintSheet(hero,slot,ready,fallback){
  const sheet=sheets.findIndex(a=>a.includes(slot));
  if(sheet<0)return false;
  const {cells,rows}=lookup(hero,sheet),group=cells.get(slot);
@@ -34,11 +34,12 @@ export function paintSheet(hero,slot,canvases,fallback){
  image.decoding='async';
  image.onload=()=>{
   if(image.width!==1000||image.height!==rows*100)return fallback();
-  for(const el of canvases){
-   if(!el.isConnected)continue;
+  ready(el=>{
    const index=group.get(+el.parentElement.dataset.opt);
-   if(index!=null)el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100)
-  }
+   if(index==null)return false;
+   el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
+   return true
+  })
  };
  image.onerror=fallback;
  image.src='art/fitting-'+hero+'-'+sheet+'.webp';

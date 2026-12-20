@@ -1,9 +1,9 @@
-import {previewQueue} from './preview-queue.js?v=5cd25de53ac8';
-import * as T from './three.module.min.js?v=5cd25de53ac8';
-import {studio} from './models.js?v=5cd25de53ac8';
-import {software} from './render.js?v=5cd25de53ac8';
-import {swimmer} from './reef-models.js?v=5cd25de53ac8';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=5cd25de53ac8';
+import {previewQueue} from './preview-queue.js?v=8721b1b391e2';
+import * as T from './three.module.min.js?v=8721b1b391e2';
+import {studio} from './models.js?v=8721b1b391e2';
+import {software} from './render.js?v=8721b1b391e2';
+import {swimmer} from './reef-models.js?v=8721b1b391e2';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=8721b1b391e2';
 
 export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
  '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*50+'%"></span>':
@@ -61,19 +61,23 @@ export function indexPage(tank,btn,filter){
 }
 export function speciesPage(tank,id,btn){
  const rank=neededRank(id),pair=hybrids.find(p=>p[2]===id),owned=tank.fish.filter(f=>f.id===id);
- const home=waters[rank]+' · '+rarity[rank],shells=needShells(id);
- return '<div class="indexHeading">'+btn('tab','‹ Thư viện',5)+'<b>'+home+'</b></div>'+
-  '<div class="fishSpot" data-tier="'+rank+'">'+portrait(id)+'<div><h3>'+species[id][0]+'</h3><p>'+fieldNotes[id]+'</p></div></div>'+
-  '<p><b>Chợ cá</b> · Bể '+(rank+1)+' · '+(species[id][1]||5)+' ngọc'+(shells?' và '+shells+' vỏ ốc':'')+'</p>'+
-  (pair?'<p><b>Lai tạo</b> · '+species[pair[0]][0]+' + '+species[pair[1]][0]+' từ cấp 2, bể '+(rank+1)+'.</p>':'')+
-  '<div class="indexFilter">'+btn('offer','Đến chợ',id)+(pair?btn('pair','Lai tạo',id):'')+owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div>'
+ const shells=needShells(id);
+ const parent=k=>'<span>'+portrait(k)+species[k][0]+'</span>';
+ return '<section class="speciesCard"><div class="portraitBay" data-tier="'+rank+'"><strong>'+species[id][0]+'</strong>'+
+  '<small>'+rarity[rank]+' · '+waters[rank]+'</small>'+portrait(id)+'</div>'+
+  '<div class="speciesWays"><p>'+fieldNotes[id]+'</p>'+
+  '<div class="fishPrice"><b>Bể '+(rank+1)+'<small>'+(species[id][1]||5)+' ngọc'+(shells?' · '+shells+' vỏ ốc':'')+'</small></b>'+btn('offer','Chợ cá',id)+'</div>'+
+  (pair?'<div class="parents">'+parent(pair[0])+'<i>+</i>'+parent(pair[1])+'</div>'+btn('pair','Lai tạo · Cấp 2',id):'')+
+  owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div></section>'
 }
-export function progression(tank,f,btn,preview,free){
+export function progression(tank,f,btn,preview,free,library){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
- return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare,f.mark)+
-  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>'+(shown?'+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%':'Cho ăn để tăng cấp và thân thiết.')+'</p>'+
-  (plan?btn('preview',preview?'Xem hiện tại':'Xem bậc sau'):'<b>Đã đạt bậc cao nhất</b>')+'</div></div>'+
-  (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+(level(f)>=plan.need?'✓':level(f)+'/'+plan.need)+' · Thân '+(f.bond>=plan.bond?'✓':f.bond+'/'+plan.bond)+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
-   btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</article>':'')
+ const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
+ return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+'</strong>'+
+  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+forms[shown]+(shown?' · +'+fishBonus({form:shown})+' ngọc':'')+'</small>'+
+  portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
+  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
+  (plan?'<div class="fishPrice"><b>'+forms[plan.form]+'<small>'+[...needs,plan.cost+' ngọc',plan.shells?plan.shells+' vỏ ốc':''].filter(Boolean).join(' · ')+'</small></b>'+
+   btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</div>':'')
 }

@@ -1,9 +1,12 @@
-import {tiers,floors} from './farm.js?v=5cd25de53ac8';
+import {tiers,floors} from './farm.js?v=8721b1b391e2';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple){
  const $=q=>root.querySelector(q);
- let altitude=0,offset=0;
+ let altitude=0,offset=0,visibility;
+ function disconnect(){
+  visibility?.disconnect();visibility=null
+ }
  function fly(n,smooth=true){
   const grove=$('.grove'),row=grove?.querySelector('.cloudRow[data-floor="'+n+'"]');
   if(!row)return;
@@ -27,6 +30,13 @@ export function gardenGestures(root,state,execute,tone,simple){
   root.classList.remove('shower');
   const grove=$('.grove'),flight=$('.flight');
   const rows=[...grove.children];
+  disconnect();
+  if(typeof IntersectionObserver!=='undefined'){
+   visibility=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries)target.classList.toggle('outOfView',!isIntersecting)
+   },{root:grove,rootMargin:'72px 0px'});
+   for(const row of rows)visibility.observe(row)
+  }
   grove.scrollTop=grove.scrollHeight-grove.clientHeight-offset;
   highlight(altitude);
   let viewWidth=grove.clientWidth,viewHeight=grove.clientHeight;
@@ -105,7 +115,8 @@ export function gardenGestures(root,state,execute,tone,simple){
   };
   flight.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true)
  }
- return {fly,mountGarden,get altitude(){return altitude},remember(){
+ return {fly,mountGarden,dispose:disconnect,get altitude(){return altitude},remember(){
+  disconnect();
   const old=$('.grove');
   if(old)offset=Math.max(0,old.scrollHeight-old.clientHeight-old.scrollTop)
  }}

@@ -1,4 +1,4 @@
-import {enableMeter} from './frame-meter.js?v=5cd25de53ac8';
+import {enableMeter} from './frame-meter.js?v=8721b1b391e2';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
