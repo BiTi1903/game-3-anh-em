@@ -20,9 +20,25 @@ import {ic,names} from './art.js';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
+import {previewQueue} from './preview-queue.js';
+
+// Use exactly the same camera framing for worker and on-page previews.
+export function outfitPreviews(root){
+ let thumb;
+ const mini=document.createElement('canvas');
+ const queue=previewQueue(root,'data-look',80,key=>{
+  const [hero,look,angle,crop]=JSON.parse(key);
+  thumb??=stage(mini,true,true);
+  thumb.view(angle,0,crop);thumb.dress(hero,look,crop);
+  const tile=document.createElement('canvas');tile.width=tile.height=100;
+  tile.getContext('2d').drawImage(mini,0,0,100,100);
+  return tile
+ });
+ return {update:queue.update,dispose(){queue.dispose();thumb?.dispose()}}
+}
 export function stage(canvas,thumb=false,tile=false,onFrame){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.02,20);
- const limited=thumb||constrained(),mirror=canvas.closest('.mirror');
+ const limited=thumb||constrained(),mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
  const cache=new Map();
  const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
@@ -69,7 +85,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
- const petStage=canvas.closest('.petStage'),preview=lobby||mirror||petStage;
+ const petStage=canvas.closest?.('.petStage'),preview=lobby||mirror||petStage;
  const garden=petStage?.closest('.skyFarm');
  let quiet=false;
  const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
@@ -585,18 +601,19 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    }
    for(const key of ['#categories10','#types10'])$(key+' .set')?.scrollIntoView({block:'nearest',inline:'center'});
    $('#swatch10').classList.toggle('illustrated',!o.colors);
-   $('#swatch10').innerHTML=list.map((entry,n)=>{
-    if(!fits(hero,entry.key,entry.i)||store&&!priceOf(entry.key,entry.i))return '';
-    const col=entry.color,a=access(user,slot,entry);
+   const order=list.map((entry,n)=>({entry,n,cost:access(user,slot,entry)}))
+    .filter(({entry})=>fits(hero,entry.key,entry.i)&&(!store||priceOf(entry.key,entry.i)));
+   if(ward&&!o.colors){
+    const priority=({n,cost})=>n===i?0:cost.owned?1:cost.price?3:2;
+    order.sort((a,b)=>priority(a)-priority(b))
+   }
+   $('#swatch10').innerHTML=order.map(({entry,n,cost:a})=>{
+    const col=entry.color;
     const art=o.colors?'<i style="background:'+(col?'#'+col.toString(16).padStart(6,'0'):'linear-gradient(135deg,#ebf6ff 46%,#cb6071 46% 54%,#fff 54%)')+'"></i>':
      entry.name==='Không'?'<span class="noItem" aria-hidden="true">×</span>':'<canvas width="100" height="100" aria-hidden="true"></canvas>';
     const detail=viewOnly?'':a.owned?(store?'Đã có':ward?'✓':''):a.price?a.price+' vàng':a.left+' nhiệm vụ';
     return btn('test',n,art+'<span>'+((slot===21&&n>=21||slot===23&&n>=20)?'✦ ':'')+entry.name+(detail?'<small>'+detail+'</small>':'')+'</span>'+(viewOnly||a.owned?'':ic('lock')),n===i)
    }).join('');
-   if(ward&&[21,23,28,43].includes(slot)){
-    const host=$('#swatch10'),first={21:33,23:32,28:15,43:17}[slot];
-    for(const el of [...host.children].reverse())if(+el.dataset.opt>=first)host.prepend(el)
-   }
    if(store&&(slot===21||slot===23)){
     const host=$('#swatch10');
     for(const el of [...host.children])if(+el.dataset.opt<(slot===21?21:20))host.append(el)

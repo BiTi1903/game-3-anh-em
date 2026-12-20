@@ -33,17 +33,46 @@ const art=`<svg aria-hidden="true" viewBox="0 0 440 306" class="land">
  <path fill="#143f41" d="M0 178q144 115 269 128H0zm440 35q-71 12-117 93h117z"/>
  <g fill="#ffd773"><circle cx="80" cy="250" r="6"/><circle cx="61" cy="268" r="4"/><circle cx="99" cy="274" r="5"/><circle cx="375" cy="282" r="4"/><circle cx="391" cy="265" r="6"/></g></svg>`;
 let pair,key,code,model,draft,tab='home',timer,busy=false,profileDirty=false;
-const dirty=()=>model&&JSON.stringify(draft)!==JSON.stringify(model.settings);
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim();
+const dirty=()=>model&&differences(model.settings,draft).length>0;
+const themeNames={auto:'Theo nhân vật',peach:'Đào',ocean:'Đại dương'};
+const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo sảnh'};
+const keys=(a,b)=>new Set([...Object.keys(a),...Object.keys(b)]);
+function differences(base,next){
+ const rows=[];
+ function add(section,key,title,before,after,display=v=>v||'Mặc định'){
+  if(before!==after)rows.push({section,key,title,before,after,old:display(before),value:display(after)})
+ }
+ add('theme',null,'Màu sảnh',base.theme,next.theme,v=>themeNames[v]);
+ add('registration',null,'Đăng ký',base.registration,next.registration,v=>v?'Cho phép':'Tạm dừng');
+ for(const [k,title] of Object.entries(model.features)){
+  add('closed',k,title,base.closed.includes(k),next.closed.includes(k),v=>v?'Đóng':'Mở');
+  add('labels',k,'Tên mục · '+title,base.labels[k],next.labels[k],v=>v||title)
+ }
+ for(const k of keys(base.text,next.text))add('text',k,textNames[k],base.text[k],next.text[k],v=>v||defaults[k]||'Tắt');
+ for(const k of keys(base.prices,next.prices)){
+  const item=model.byKey.get(k);
+  add('prices',k,item?item.name+' · '+item.group:k,base.prices[k],next.prices[k],v=>number(v??item?.price)+' vàng'+(v==null?' (gốc)':''))
+ }
+ return rows
+}
+function setModel(info){
+ model=info;
+ model.byKey=new Map(model.catalog.map(item=>[item.key,item]))
+}
+function review(rows){
+ return rows.length?'<div class="changes">'+rows.map(r=>`<div><strong>${esc(r.title)}</strong><del>${esc(r.old)}</del><span aria-hidden="true"> → </span><ins>${esc(r.value)}</ins></div>`).join('')+'</div>':''
+}
 function toast(text){
  const box=$('#status');box.textContent=text;box.hidden=false;clearTimeout(timer);
  timer=setTimeout(()=>box.hidden=true,5600)
 }
-function confirmChange(title,body,yes){
- modal.innerHTML=`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="row end"><button id="cancel">Hủy</button><button id="yes" class="primary">${esc(yes)}</button></div>`;
+function confirmChange(title,body,yes,rows=[]){
+ modal.innerHTML=`<h2 id="confirmTitle">${esc(title)}</h2><p>${esc(body)}</p>${review(rows)}<div class="row end"><button id="cancel">Hủy</button><button id="yes" class="primary">${esc(yes)}</button></div>`;
  return new Promise(resolve=>{
   modal.onclose=()=>resolve(modal.returnValue==='yes');
   $('#cancel').onclick=()=>modal.close('no');$('#yes').onclick=()=>modal.close('yes');
-  modal.returnValue='';modal.showModal()
+  modal.returnValue='';modal.showModal();modal.scrollTop=0
  })
 }
 async function deviceKeys(){
@@ -66,16 +95,25 @@ async function api(op,data={}){
  const signature=hex(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},pair.privateKey,encoder.encode('3anh-admin-v1:'+message)));
  const response=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({key,message,signature}),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
- const info=await response.json();
- if(response.status===403){model=draft=null;profileDirty=false;gate()}
+ const info=await response.json().catch(()=>({}));
+ if(response.ok&&!Object.keys(info).length)throw Error('Phản hồi không hợp lệ. Hãy kiểm tra lịch sử trước khi thử lại.');
+ if(response.status===403){
+  model=draft=lastPlayer=null;profileDirty=false;
+  query=productQuery=category='';accountStatus=historyScope='all';customOnly=false;
+  offset=shopStart=listTop=0;modal.replaceChildren();gate()
+ }
  if(!response.ok)throw Object.assign(Error(info.error||'Không thể tải dữ liệu.'),{status:response.status});
  return info
 }
 async function run(fn){
  if(busy)return;
- busy=true;root.inert=true;
- try{await fn()}catch(e){toast(e.message||'Mất kết nối. Vui lòng thử lại.')}
- finally{busy=false;root.inert=false}
+ busy=true;root.inert=true;root.setAttribute('aria-busy','true');
+ try{await fn()}catch(e){
+  toast(e.name==='TimeoutError'||e instanceof TypeError?'Chưa nhận được phản hồi. Kiểm tra kết nối và lịch sử trước khi thử lại.':e.message||'Không tải được dữ liệu.');
+  if($('#view')&&!$('#view').childElementCount)$('#view').innerHTML=`<button data-tab="${tab}">Thử lại</button>`;
+  if($('#list')?.textContent==='Đang tải…')$('#list').innerHTML='<button data-tab="people">Thử lại</button>'
+ }
+ finally{busy=false;root.inert=false;root.removeAttribute('aria-busy')}
 }
 const deviceBlock=()=>`<div class="device"><code id="code">${code}</code><button id="copy">${icon('copy')} Sao chép</button></div>`;
 const link=`<a href="${workflow}" rel="noopener noreferrer" target="_blank">Admin devices ${icon('arrow')}</a>`;
@@ -89,35 +127,41 @@ function gate(){
  <small>Chỉ duyệt mã trên thiết bị của bạn. Tránh dùng tab ẩn danh.</small></main></section>`
 }
 async function start(){
- model=await api('home');
+ setModel(await api('home'));
  draft=structuredClone(model.settings);
  tab='home';shell()
 }
 const names={home:'Tổng quan',design:'Giao diện',play:'Trò chơi',shop:'Cửa hàng',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
-function shell(){
+function shell(showPage=true){
  profileDirty=false;
- root.innerHTML=`<div class="layout"><aside>${logo}<nav>${Object.entries(names).map(([k,v])=>button(k,v)).join('')}</nav>
- <a href="${game}" target="_blank" rel="noopener">Mở game ${icon('arrow')}</a></aside>
- <main><header><div><small>QUẢN TRỊ &nbsp; / &nbsp; BẢN ${model.rev}</small><h1>${names[tab]}</h1></div>
+ root.innerHTML=`<div class="layout"><aside>${logo}<nav aria-label="Khu vực quản trị">${Object.entries(names).map(([k,v])=>button(k,v)).join('')}</nav>
+ <a href="${game}" target="_blank" rel="noopener">${icon('arrow')} Mở game</a></aside>
+ <main><header><div><small>BẢN ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
  <div id="view"></div></main></div>`;
  const render={home,design,play,shop,people,history:historyList,key:devices}[tab];
- const selected=$('nav [aria-current]');
- if(selected)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-28;
- window.scrollTo(0,0);sync();return render()
+ $('#status').hidden=true;
+ window.scrollTo(0,0);sync();
+ if(showPage)return render()
 }
 function sync(){
- $('#actions').hidden=!dirty();
+ const changes=differences(model.settings,draft).length;
+ $('#actions').hidden=!changes||!!$('#player');
+ $('#dirty').textContent=changes?' · '+changes+' thay đổi chưa xuất bản':'';
  $('#actions').title='Áp dụng cấu hình chung cho web và app online';
  for(const n of document.querySelectorAll('[data-preview]'))n.textContent=draft.text[n.dataset.preview]||defaults[n.dataset.preview]
 }
-const fields={text:'Nội dung',theme:'Màu sảnh',registration:'Đăng ký',closed:'Chế độ chơi',labels:'Tên mục',prices:'Giá bán'};
+
 function home(){
  const count=Object.keys(model.features).length;
- $('#view').innerHTML=`<div class="billboard"><div><span class="label">3 ANH EM</span><h2>Web &amp; Android</h2><p>Thay đổi chung có hiệu lực khi người chơi mở lại game online.</p></div>${art}</div>
- <div class="tiles">${[['people','Hồ sơ online',number(model.total)],['play','Đang mở',count-draft.closed.length+' / '+count],['shop','Giá tùy chỉnh',Object.keys(draft.prices).length]].map(([k,title,n])=>`<button data-tab="${k}">${icon(k)} ${title}<strong>${n}</strong></button>`).join('')}</div>
+ $('#view').innerHTML=`<div class="billboard"><div><span class="label">${icon('check')} THIẾT BỊ ĐÃ DUYỆT</span><h2>3 Anh Em</h2><p>Web &amp; Android · Bản ${model.rev}<br>${model.published?'Xuất bản '+when(model.published):'Đang dùng cấu hình gốc'}</p></div>${art}</div>
+ <div class="tiles">${[['people','Tổng hồ sơ',number(model.total)],['play','Đang mở',count-draft.closed.length+' / '+count],['shop','Giá đã đổi',Object.keys(draft.prices).length]].map(([k,title,n])=>`<button data-tab="${k}">${icon(k)} ${title}<strong>${n}</strong></button>`).join('')}</div>
+ <section class="overview"><div class="row spread"><h2>Quản lý nhanh</h2><button id="reload">Làm mới</button></div>
+ <button class="line" id="lockedList">${icon('people')} Tài khoản đã khóa <strong>${number(model.locked)}</strong></button>
+ <button class="line" data-tab="key">${icon('key')} Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button>
+ <button class="line" data-tab="history">${icon('history')} Lịch sử thay đổi ${icon('arrow')}</button></section>
  <section><h2>Đăng ký tài khoản</h2>${check('id="registration"','Cho phép tạo tài khoản mới',draft.registration)}<p>Người chơi hiện có vẫn đăng nhập được khi tắt đăng ký.</p></section>
  <small>Bản máy chủ · ${esc(model.release.slice(0,12))} ${dirty()?' · Đang hiển thị bản nháp':''}</small>`
 }
@@ -131,9 +175,9 @@ async function devices(){
 }
 const defaults={welcome:'Chào bạn!',enter:'Vào chơi',signup:'Tạo tài khoản',notice:''};
 function design(){
- const t={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo khi vào sảnh'};
+ const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
- <label>Màu sảnh<select id="theme">${Object.entries({auto:'Theo nhân vật',peach:'Đào',ocean:'Đại dương'}).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
+ <label>Màu sảnh<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
  <section class="sample" data-theme="${draft.theme}"><small>XEM TRƯỚC NỘI DUNG</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>`;sync()
 }
 function play(){
@@ -143,69 +187,130 @@ const pageSize=20;
 function pager(start,more){
  return `<div class="row spread pager"><button data-start="${start-pageSize}" ${start?'':'disabled'}>Trang trước</button><b>${1+start/pageSize}</b><button data-start="${start+pageSize}" ${more?'':'disabled'}>Trang sau</button></div>`
 }
+let shopStart=0,productQuery='',category='',customOnly=false;
 function shop(){
- $('#view').innerHTML=`<section><h2>Giá thời trang</h2><p>Đơn vị vàng. Xóa giá tùy chỉnh để dùng lại giá gốc.</p>
- <div class="filters"><input id="filter" type="search" aria-label="Tên trang phục" placeholder="Tìm trang phục"><select id="group" aria-label="Nhóm trang phục"><option value="">Tất cả nhóm</option>${Array.from(new Set(model.catalog.map(i=>i.group))).map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
+ $('#view').innerHTML=`<section><h2>Giá thời trang</h2>
+ <div class="filters"><input id="filter" type="search" aria-label="Tên trang phục" placeholder="Tìm trang phục" value="${esc(productQuery)}"><select id="group" aria-label="Nhóm trang phục"><option value="">Tất cả nhóm</option>${Array.from(new Set(model.catalog.map(i=>i.group))).map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
+ <div class="row spread">${check('id="customOnly"','Chỉ giá đã đổi',customOnly)}<small id="itemCount"></small></div>
  <div id="list"></div></section>`;
- $('#filter').oninput=$('#group').onchange=()=>goods(0);
- goods(0)
+ $('#group').value=category;
+ $('#filter').oninput=$('#group').onchange=$('#customOnly').onchange=()=>goods(0);
+ goods(shopStart)
 }
 function goods(start){
- const q=$('#filter').value.toLowerCase().trim(),group=$('#group').value;
- const list=model.catalog.filter(i=>(!group||i.group===group)&&i.name.toLowerCase().includes(q));
- $('#list').innerHTML=`<p>${list.length} vật phẩm</p>`+list.slice(start,start+pageSize).map(i=>`<label class="line"><span>${esc(i.name)}<small>${esc(i.group)} · Gốc ${number(i.price)}</small></span>
- <input type="number" min="1" max="1000000" data-price="${i.key}" value="${draft.prices[i.key]??''}" placeholder="${i.price}"></label>`).join('')+pager(start,list.length>start+pageSize)
+ productQuery=$('#filter').value;category=$('#group').value;customOnly=$('#customOnly').checked;
+ const q=fold(productQuery);
+ const list=model.catalog.filter(i=>(!category||i.group===category)&&fold(i.name).includes(q)&&(!customOnly||Object.hasOwn(draft.prices,i.key)));
+ shopStart=start=Math.min(start,Math.max(0,Math.ceil(list.length/pageSize)-1)*pageSize);
+ $('#itemCount').textContent=number(list.length)+' vật phẩm';
+ $('#list').innerHTML=list.length?list.slice(start,start+pageSize).map(i=>`<div class="line product">
+ <label for="price-${i.key}">${esc(i.name)}<small>${esc(i.group)} · ${i.heroes.length===2?'Cả hai':i.heroes[0]?'Nam':'Nữ'} · Gốc ${number(i.price)}</small></label>
+ <input id="price-${i.key}" type="number" inputmode="numeric" min="1" max="1000000" data-price="${i.key}" value="${draft.prices[i.key]??''}" placeholder="${i.price}">
+ <button data-reset="${i.key}" title="Dùng giá gốc" aria-label="Dùng giá gốc cho ${esc(i.name)}" ${Object.hasOwn(draft.prices,i.key)?'':'disabled'}>${icon('back')}</button>
+ </div>`).join('')+pager(start,list.length>start+pageSize):'<p class="empty">Không có vật phẩm phù hợp.</p>'
 }
-let query='',offset=0;
+let query='',offset=0,accountStatus='all',listTop=0,historyScope='all',lastPlayer;
 function people(){
- profileDirty=false;
- $('#view').innerHTML=`<section><form id="search" class="row"><input type="search" maxlength="30" aria-label="Tìm người chơi" value="${esc(query)}" placeholder="Tên hiển thị hoặc đúng tài khoản"><button class="primary">Tìm</button></form>
+ profileDirty=false;lastPlayer=null;
+ $('#view').innerHTML=`<section><form id="search">
+ <input type="search" maxlength="30" aria-label="Tìm người chơi" value="${esc(query)}" placeholder="Tên hoặc đúng tài khoản">
+ <select id="accountStatus" aria-label="Trạng thái tài khoản"><option value="all">Tất cả</option><option value="active">Đang mở</option><option value="blocked">Đã khóa</option></select>
+ <button class="primary">Tìm</button></form>
  <div id="list">Đang tải…</div></section>`;
- $('#search').onsubmit=e=>{e.preventDefault();query=$('#search input').value;run(()=>players(0))};
- return players(offset)
+ $('#accountStatus').value=accountStatus;
+ $('#search').onsubmit=e=>{e.preventDefault();query=$('#search input').value;accountStatus=$('#accountStatus').value;run(()=>players(0))};
+ $('#accountStatus').onchange=()=>$('#search').requestSubmit();
+ sync();return players(offset)
 }
 async function players(start){
- const data=await api('players',{query,offset:start});offset=start;
- $('#list').innerHTML=(data.players.map(p=>`<button class="line" data-id="${esc(p.id)}"><span>${esc(p.name)} ${p.blocked?'<em>Đã khóa</em>':''}<small>${esc(p.id.slice(0,8))} · ${when(p.updated)}</small></span><span>${number(p.coins)} vàng<small>${number(p.xp)} XP</small></span></button>`).join('')||'<p>Không có kết quả.</p>')+pager(start,data.more)
+ const data=await api('players',{query,status:accountStatus,offset:start});
+ if(start&&!data.players.length)return players(0);
+ offset=start;
+ $('#list').innerHTML=(data.players.map(p=>`<button class="line profile" data-id="${esc(p.id)}"><span class="badge">${esc(Array.from(p.name||'?')[0])}</span><span>${esc(p.name)} ${p.blocked?'<em>Đã khóa</em>':''}<small>${esc(p.id.slice(0,8))} · ${when(p.updated)}</small></span><span>${number(p.coins)} vàng<small>${number(p.xp)} XP</small></span></button>`).join('')||'<p class="empty">Không có kết quả.</p>')+pager(start,data.more)
+}
+async function openProfile(id){
+ const {player}=await api('player',{id});
+ if(tab!=='people'){tab='people';shell(false)}
+ editor(player)
 }
 function editor(p){
- profileDirty=false;
+ profileDirty=false;lastPlayer=p;window.scrollTo(0,0);
  const items=model.catalog.filter(item=>item.heroes.includes(p.hero)&&!p.items.includes(item.key));
- $('#view').innerHTML=`<button id="return">${icon('back')} Danh sách</button><form id="player"><section>
+ $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><button id="playerHistory">${icon('history')} Lịch sử</button></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} lượt thu hoạch</p>
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
- <label>Tặng trang phục<select name="gift"><option value="">Chọn món chưa sở hữu</option>${items.map(i=>`<option value="${i.key}">${esc(i.name)} · ${esc(i.group)}</option>`).join('')}</select></label></div>
- ${check('name="blocked"','Khóa tài khoản online',p.blocked)}</section>
+ ${check('name="blocked"','Khóa tài khoản online',p.blocked)}</div></section>
+ <section><h2>Tặng trang phục</h2>
+ <div class="filters"><input type="search" id="giftSearch" aria-label="Tìm quà" placeholder="Tìm món hoặc nhóm">
+ <select name="gift" aria-label="Tặng trang phục"></select></div>
+ <div id="gifts"></div><small id="giftCount"></small></section>
  <section><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="0" max="${k.includes('.')?999999:99999999}" required value="${esc(v)}"></label>`).join('')}</div></section>
  <section><label>Lý do cập nhật<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
  <p>Chỉnh sửa hồ sơ có hiệu lực ngay. Nên để người chơi lưu và thoát trước khi sửa.</p>
  <button class="primary">Lưu hồ sơ</button></section></form>`;
  const form=$('#player');
- form.oninput=()=>{profileDirty=true};
+ const gifts=new Set(),select=form.elements.gift;
+ function giftOptions(){
+  const q=fold($('#giftSearch').value);
+  const available=items.filter(i=>!gifts.has(i.key)&&fold(i.name+' '+i.group).includes(q));
+  select.disabled=!available.length||gifts.size>=30;
+  select.innerHTML=`<option value="">${!available.length?'Không có món phù hợp':gifts.size>=30?'Đã chọn 30 món':'Chọn món chưa sở hữu'}</option>`+
+   available.map(i=>`<option value="${i.key}">${esc(i.name)} · ${esc(i.group)}</option>`).join('');
+  $('#giftCount').textContent=gifts.size?'Đã chọn '+gifts.size+'/30 món':'Chỉ hiện món phù hợp với nhân vật.'
+ }
+ function refreshGifts(){
+  giftOptions();
+  $('#gifts').innerHTML=Array.from(gifts,k=>`<button type="button" data-remove="${k}" title="Bỏ món">${esc(model.byKey.get(k).name)} ×</button>`).join('');
+  checkEdited()
+ }
+ function checkEdited(){
+  profileDirty=!!gifts.size||Array.from(form.elements).some(n=>n.name&&n.name!=='gift'&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
+ }
+ form.oninput=checkEdited;
+ $('#giftSearch').oninput=giftOptions;
+ select.onchange=()=>{if(select.value){gifts.add(select.value);refreshGifts()}};
+ $('#gifts').onclick=e=>{const k=e.target.closest('button')?.dataset.remove;if(k){gifts.delete(k);refreshGifts()}};
+ giftOptions();sync();
  form.onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(form),patch={},details=[];
   const name=data.get('nickname').trim(),reason=data.get('reason').trim();
+  if(/[<>]/.test(name+reason))return toast('Bỏ dấu < và > trong tên hoặc lý do.');
   if(!name||!reason)return toast('Điền tên và lý do cập nhật.');
   if(name!==p.name){patch.name=name;details.push('Tên mới '+name)}
   if(data.has('blocked')!==p.blocked){patch.blocked=!p.blocked;details.push(p.blocked?'Mở khóa':'Khóa tài khoản')}
-  if(data.get('gift')){patch.grant=[data.get('gift')];details.push('Tặng '+items.find(i=>i.key===patch.grant[0]).name)}
+  if(gifts.size){patch.grant=[...gifts];details.push('Tặng '+patch.grant.map(k=>model.byKey.get(k).name).join(', '))}
   for(const [k,v] of Object.entries(p.values)){
    const n=Number(data.get(k));
    if(n!==v){patch[k]=n;details.push(model.resources[k]+' '+number(v)+' → '+number(n))}
   }
   if(!details.length)return toast('Chưa thay đổi hồ sơ.');
   run(async()=>{
-   if(!await confirmChange('Cập nhật '+p.name+'?',details.join(' · '),'Lưu ngay'))return;
-   const result=await api('edit',{id:p.id,rev:p.rev,patch,reason});editor(result.player);toast('Đã lưu hồ sơ.')
+   if(!await confirmChange('Cập nhật '+p.name+'?',details.join(' · ')+' — '+reason,'Lưu ngay'))return;
+   try{
+    const result=await api('edit',{id:p.id,rev:p.rev,patch,reason});
+    if(p.blocked!==result.player.blocked)model.locked+=result.player.blocked?1:-1;
+    editor(result.player);toast('Đã lưu hồ sơ.')
+   }catch(err){
+    if(err.status!==409)throw err;
+    const {player}=await api('player',{id:p.id});
+    const changed=Object.keys(p.values).filter(k=>p.values[k]!==player.values[k]).map(k=>({title:model.resources[k],old:number(p.values[k]),value:number(player.values[k])}));
+    if(await confirmChange('Hồ sơ đã thay đổi','Máy chủ đang ở bản '+player.rev+'. Tải lại sẽ bỏ phần đang sửa. Hủy để giữ nội dung và kiểm tra lại.','Tải bản mới',changed))editor(player)
+   }
   })
  }
 }
 async function historyList(before=Number.MAX_SAFE_INTEGER){
- const {events}=await api('history',{before});
- if(before===Number.MAX_SAFE_INTEGER)$('#view').innerHTML='<section id="list"><h2>Thay đổi gần đây</h2><button data-restore="0">Dùng cấu hình gốc</button></section>';
+ const {events,more}=await api('history',{before,scope:historyScope});
+ const site=historyScope==='site',personal=historyScope.length===64;
+ if(before===Number.MAX_SAFE_INTEGER){
+  $('#view').innerHTML=`<section><div class="row spread"><h2>${personal?'Hồ sơ '+esc(historyScope.slice(0,8)):'Thay đổi gần đây'}</h2>
+   ${personal?`<button data-id="${esc(historyScope)}">Mở hồ sơ</button>`:'<button data-restore="0">Cấu hình gốc</button>'}</div>
+   <div class="segments">${Object.entries({all:'Tất cả',site:'Cấu hình',players:'Người chơi'}).map(([k,v])=>`<button data-scope="${k}" aria-pressed="${historyScope===k}">${v}</button>`).join('')}</div>
+   <div id="list" class="events"></div></section>`
+ }
  $('#older')?.remove();
- $('#list').insertAdjacentHTML('beforeend',events.map(e=>`<div class="line"><span>${esc(e.summary)}<small>${when(e.at)} · Thiết bị ${esc(e.device)}</small></span>${e.target==='site'?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`:`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</div>`).join('')+(events.length===25?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p>Hết lịch sử.</p>'))
+ $('#list').insertAdjacentHTML('beforeend',events.map(e=>`<div class="line"><span><small>${e.target==='site'?'Cấu hình':'Hồ sơ'} · Bản ${e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${e.target==='site'?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`:personal||site?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</div>`).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{
  const n=e.target,d=n.dataset;
@@ -215,37 +320,104 @@ root.addEventListener('input',e=>{
  if(d.mode)draft.closed=Object.keys(model.features).filter(k=>k===d.mode?!n.checked:draft.closed.includes(k));
  for(const [key,obj] of [['text',draft.text],['name',draft.labels],['price',draft.prices]]){
   if(!d[key])continue;
-  if(!n.value.trim())delete obj[d[key]];
-  else obj[d[key]]=key==='price'?Number(n.value):n.value
+  const id=d[key],value=n.value.trim();
+  if(key==='price'){
+   const invalid=n.validity.badInput||value&&(!Number.isSafeInteger(+value)||+value<1||+value>1000000);
+   n.setAttribute('aria-invalid',String(!!invalid));
+   if(invalid)obj[id]=value?Number(value):0;
+   else if(!value||+value===model.byKey.get(id).price)delete obj[id];
+   else obj[id]=+value;
+   n.nextElementSibling.disabled=!Object.hasOwn(obj,id)
+  }else if(!value||key==='name'&&value===model.features[id])delete obj[id];
+  else obj[id]=value
  }
  sync()
 });
+// Reapply only edited fields to a newer server snapshot. A conflicting
+// field needs a second review and never triggers an automatic publish.
+async function reconcile(){
+ const latest=await api('home');
+ const next=structuredClone(latest.settings),local=differences(model.settings,draft);
+ const remote=differences(model.settings,latest.settings);
+ const conflicts=[];
+ for(const row of local){
+  const {section,key,after}=row;
+  const other=remote.find(r=>r.section===section&&r.key===key);
+  if(other&&other.after!==after)conflicts.push({...row,old:other.value});
+  if(!key)next[section]=after;
+  else if(section==='closed'){
+   const closed=new Set(next.closed);
+   if(after)closed.add(key);else closed.delete(key);
+   next.closed=Object.keys(latest.features).filter(k=>closed.has(k))
+  }else if(after===undefined)delete next[section][key];
+  else next[section][key]=after
+ }
+ if(conflicts.length&&!await confirmChange('Có thay đổi trùng nhau','So sánh bản '+latest.rev+' với phần bạn sửa. Tiếp tục để giữ phần sửa trong bản nháp.','Giữ trong nháp',conflicts))return;
+ setModel(latest);draft=next;
+ await shell();
+ toast(dirty()?'Đã ghép với bản '+model.rev+'. Kiểm tra lại trước khi xuất bản.':'Đã tải bản '+model.rev+'.')
+}
 async function publish(){
  const invalid=Object.entries(draft.prices).find(([,n])=>!Number.isInteger(n)||n<1||n>1000000);
- if(invalid)return toast('Giá phải từ 1 đến 1.000.000 vàng. Kiểm tra '+model.catalog.find(i=>i.key===invalid[0]).name);
- const summary=Object.keys(fields).filter(k=>JSON.stringify(draft[k])!==JSON.stringify(model.settings[k])).map(k=>fields[k]).join(', ');
- if(!await confirmChange('Xuất bản cho web và app?',summary+'. Người chơi nhận cấu hình khi mở lại game online.','Xuất bản'))return;
- const result=await api('publish',{rev:model.rev,settings:draft});
- Object.assign(model,result);draft=structuredClone(model.settings);
+ if(invalid){
+  const product=model.byKey.get(invalid[0]);
+  productQuery=product.name;category=product.group;customOnly=false;shopStart=0;tab='shop';shell();
+  document.getElementById('price-'+invalid[0])?.focus();
+  return toast('Giá phải từ 1 đến 1.000.000 vàng. Kiểm tra '+product.name)
+ }
+ const rows=differences(model.settings,draft);
+ if(!rows.length)return;
+ if(rows.some(r=>typeof r.after==='string'&&/[<>]/.test(r.after)))return toast('Bỏ dấu < và > trong nội dung hoặc tên mục.');
+ if(!await confirmChange('Xuất bản '+rows.length+' thay đổi?','Người chơi sẽ nhận cấu hình khi mở lại game online.','Xuất bản',rows))return;
+ let result;
+ try{result=await api('publish',{rev:model.rev,settings:draft})}
+ catch(err){if(err.status===409)return reconcile();throw err}
+ Object.assign(model,result);model.published=Date.now();draft=structuredClone(model.settings);
  await shell();toast('Đã lưu cấu hình bản '+model.rev+'.')
 }
 root.addEventListener('click',e=>{
  const n=e.target.closest('button');
- if(!n||n.closest('form'))return;
+ if(!n||!root.contains(n)||n.closest('form'))return;
  run(async()=>{
   const d=n.dataset;
-  if(n.id==='copy'||d.code){await navigator.clipboard.writeText(d.code||code);toast('Đã sao chép mã thiết bị.');return}
+  if(n.id==='copy'||d.code){
+   try{await navigator.clipboard.writeText(d.code||code);toast('Đã sao chép mã thiết bị.')}
+   catch{
+    const range=document.createRange();
+    range.selectNodeContents(d.code?n.closest('.line').querySelector('code'):$('#code'));
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    toast('Nhấn giữ mã thiết bị và chọn Sao chép.')
+   }
+   return
+  }
   if(n.id==='retry')return start();
+  if(n.id==='reload')return reconcile();
+  if(n.id==='lockedList'){tab='people';accountStatus='blocked';offset=0;query='';return shell()}
+  if(d.reset){delete draft.prices[d.reset];goods(shopStart);sync();return}
+  if(d.scope){historyScope=d.scope;return historyList()}
   if(profileDirty&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;
   if(n.id==='publish')return publish();
   if(n.id==='discard'&&await confirmChange('Bỏ bản nháp?','Phục hồi cấu hình đã xuất bản.','Bỏ sửa')){draft=structuredClone(model.settings);return shell()}
-  if(d.tab){tab=d.tab;return shell()}
-  if(d.start)return tab==='shop'?goods(+d.start):players(+d.start);
-  if(n.id==='return')return people();
-  if(d.id){const {player}=await api('player',{id:d.id});if(tab!=='people'){tab='people';await shell()}editor(player);return}
+  if(n.id==='playerHistory'){historyScope=lastPlayer.id;tab='history';return shell()}
+  if(d.tab){
+   if(d.tab==='history')historyScope='all';
+   if(d.tab==='people'&&tab!=='people'){accountStatus='all';offset=0;query=''}
+   tab=d.tab;return shell()
+  }
+  if(d.start){
+   if(tab==='shop')goods(+d.start);else await players(+d.start);
+   window.scrollTo(0,0);return
+  }
+  if(n.id==='return'){await people();window.scrollTo(0,listTop);return}
+  if(d.id){listTop=tab==='people'?window.scrollY:0;return openProfile(d.id)}
   if(d.before)return historyList(+d.before);
-  if(d.restore&&await confirmChange('Dùng cấu hình bản '+d.restore+'?','Thay bản nháp hiện tại. Bạn có thể xem lại trước khi xuất bản.','Tạo bản nháp')){
-   draft=(await api('revision',{rev:+d.restore})).settings;tab='home';return shell()
+  if(d.restore){
+   const {settings}=await api('revision',{rev:+d.restore});
+   const rows=differences(draft,settings);
+   if(!rows.length)return toast('Bản này trùng với cấu hình đang xem.');
+   if(await confirmChange('Dùng cấu hình bản '+d.restore+'?','Thay bản nháp hiện tại. Chỉ xuất bản sau khi bạn xác nhận lại.','Tạo bản nháp',rows)){
+    draft=settings;tab='home';return shell()
+   }
   }
  })
 });

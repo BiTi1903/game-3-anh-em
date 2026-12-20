@@ -20,7 +20,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(18000);
- await page.route('**/*',route=>{
+ await page.context().route('**/*',route=>{
   const url=new URL(route.request().url());
   if(!url.href.startsWith(site))return route.abort();
   const path=resolve(dir,url.pathname.slice(new URL(site).pathname.length)||'index.html');
@@ -44,7 +44,15 @@ try{
  }
  await page.goto(site+'?may=1');
  await page.locator('#firstName').fill('Mây');
- await reachable('#gender button,#choosePin');
+ await reachable('#gender button,#choosePin,[data-camera]');
+ assert.ok(await page.locator('[data-camera]').evaluateAll(buttons=>buttons.every(b=>b.offsetWidth>=40&&b.offsetHeight>=40)));
+ await click('[data-t="2"]');await click('[data-t="3"]');
+ const firstTile=await page.waitForSelector('#firstOptions .cuts canvas.painted');
+ await click('#firstOptions [data-slot="21"][aria-pressed=false]');
+ assert.ok(await firstTile.evaluate(el=>el.isConnected));
+ await click('[data-t="7"]');
+ assert.equal(await page.locator('[data-t="7"]').getAttribute('aria-pressed'),'true');
+ await click('[data-t="0"]');
  assert.equal(await page.locator('#firstFit input[type=file]').count(),0);
  assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
  await click('#choosePin');await click('[data-tour=skip]');

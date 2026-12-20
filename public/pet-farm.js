@@ -422,7 +422,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
  }
  function portrait(k){
   const grade=owned(k)?evolution(user,k):0;
-  return '<canvas class="resident" aria-hidden="true" width="100" height="100" data-portrait="'+k+'-'+grade+'-'+(f.mastery[k]||0)+'-'+(f.kin[k]||0)+'"></canvas>'
+  const position=(k-1)%6*20+'% '+Math.floor((k-1)/6)*25+'%';
+  return '<canvas class="resident" style="background-position:'+position+'" aria-hidden="true" width="100" height="100" data-portrait="'+k+'-'+grade+'-'+(f.mastery[k]||0)+'-'+(f.kin[k]||0)+'"></canvas>'
  }
  const placeStyle=i=>' style="--left:'+(i%2*100)+'%;--top:'+(i>1?100:0)+'%" data-land="'+i+'"';
  const petState=k=>owned(k)?(f.awakened.includes(k)?'✦ Thức tỉnh':'Cấp '+levelOf(k)):
@@ -555,7 +556,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
   const income=islandStatus(f,zone);
   const rewards=residents.length>1?button('island',income.stars?'Thu '+income.stars+' ★':'Đảo cấp '+income.rank+(income.cost?' ↑':''),0,false,'income'):'';
   const view='<div class="clearing" data-rank="'+income.rank+'"'+placeStyle(zone)+'>'+roaming+rewards+(l&&(f.harvests>=3||f.builds[zone].length)?button('construct',glyph('build')+'Xây đảo',0,false,'construct'):'')+
-    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div>'+
+    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại góc nhìn">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div>'+
     (slots.length>1&&owned(k)?button('arrange',glyph('swap')+(moving?'Hủy đổi':'Đổi chỗ'),0,false,'arrange'):'')+'</div>';
   const strip=pets.filter(p=>owned(p)||p===k||(!firstHome()&&(eggs[p-1].need<=f.harvests+1||f.harvests>=6))).map(p=>resident(p)+' aria-label="'+names[p]+'" title="'+names[p]+'" data-index="'+p+'" class="'+(highlight&&k===p?'chosen ':'')+(owned(p)?'':'wild')+'">'+portrait(p)+(owned(p)?'':'<i>+</i>')+'</button>').join('');
   const caption=l?'Chăm sóc':'Xem trứng';
@@ -824,10 +825,14 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
     el.dataset.crop=imageKey;
     el.dataset.phase=phase;el.dataset.growth=growth;
     el.classList.toggle('mutant',!!p?.rare);
-    el.querySelector('b').innerHTML=!p?'＋':!growth||growth==='fruit'?cropPicture(p.crop):'<img class="seedling" alt="" src="'+sprout(p.crop,growth)+'">';
+    el.querySelector('b').innerHTML=!p?'＋':!growth||growth==='fruit'?cropPicture(p.crop):sprout(p.crop,growth);
     el.setAttribute('aria-label','Chậu '+(i+1)+(p?' · '+crops[p.crop].name:'')+' · '+(phase==='ripe'?'Thu hoạch':!p?'Gieo hạt':'Đang lớn · Tưới'))
    }
    const label=!p?(missing(crop)?'Thiếu hạt':'Gieo · '+time(growTime(f,crop,i))):ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'Tưới · ')+time(ms);
+   if(ms>0){
+    const fill=Math.max(0,Math.floor(age*100))+'%';
+    if(el.style.getPropertyValue('--grown')!==fill)el.style.setProperty('--grown',fill)
+   }
    if(el.lastChild.textContent!==label)el.lastChild.textContent=label
   }
   const intro=$('.firstPlant');

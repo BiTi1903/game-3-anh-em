@@ -70,7 +70,7 @@ export function reefScene(canvas,tank,events){
  kit.batch(food);food.visible=false;
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
- let w,h,width,height,zoom=1,elapsed=0,raf,meal=null,nextHUD=0,scale=1;
+ let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,meal=null,nextHUD=0,scale=1;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const pacing=frameBudget({floor:.625,software:renderer.cpu?80:0});
  const quiet=frameBudget({software:80});
@@ -234,10 +234,15 @@ export function reefScene(canvas,tank,events){
  const pointers=new Map();
  let drag,pinch;
  const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
- function magnify(v){
+ function advanceZoom(value){
   const close=zoom>=1.42;
-  zoom=clamp(v,.76,1.95);project();
+  zoom=value;project();
   if(close!==(zoom>=1.42))pending=1
+ }
+ function magnify(v,direct=false){
+  targetZoom=clamp(v,.76,1.95);
+  if(direct||reduced.matches)advanceZoom(targetZoom);
+  events.zoom?.(targetZoom)
  }
  canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);
@@ -248,7 +253,7 @@ export function reefScene(canvas,tank,events){
  canvas.onpointermove=e=>{
   const v=pointers.get(e.pointerId);if(!v)return;
   v.x=e.clientX;v.y=e.clientY;
-  if(pointers.size>1){if(pinch)magnify(span()/pinch);return}
+  if(pointers.size>1){if(pinch)magnify(span()/pinch,true);return}
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.hypot(dx,dy)>7)drag.moved=true;
@@ -259,7 +264,7 @@ export function reefScene(canvas,tank,events){
   drag=null
  };
  canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null};
- canvas.onwheel=e=>{e.preventDefault();magnify(zoom-e.deltaY*.0015)};
+ canvas.onwheel=e=>{e.preventDefault();magnify(targetZoom-e.deltaY*.0015)};
  // Apply equal and opposite separation to each pair once. The fish
  // chasing a meal ignores its share, but still deflects the others.
  function steer(){
@@ -382,6 +387,10 @@ export function reefScene(canvas,tank,events){
   if(clock!==active){clock=active;clock.reset()}
   const dt=clock.due(now);
   if(!dt)return;
+  if(zoom!==targetZoom){
+   const next=zoom+(targetZoom-zoom)*(1-Math.exp(-16*dt));
+   advanceZoom(Math.abs(next-targetZoom)<.002?targetZoom:next)
+  }
   elapsed+=dt;
   const nextScale=active===quiet?1:pacing.scale;
   if(scale!==nextScale){
@@ -417,7 +426,7 @@ export function reefScene(canvas,tank,events){
   renderer.render(scene,camera);present(canvas,now)
  }
  raf=requestAnimationFrame(frame);
- return {feed,sync,select,zoom(delta){magnify(delta?zoom+delta:1)},
+ return {feed,sync,select,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();

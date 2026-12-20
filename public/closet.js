@@ -85,9 +85,9 @@ const cuts={
  44:[[0,2,4,5,7],[0,1,3,6,8]],
  48:[[0,1,3,6],[0,2,4,5,7]]
 };
+const indices=options.map(o=>o.list.map((_,i)=>i));
 function lineup(hero,slot){
- const o=options[slot-7];
- return cuts[slot]?.[hero]||o.list.map((_,i)=>i)
+ return cuts[slot]?.[hero]||indices[slot-7]
 }
 export function fits(hero,slot,index){
  if(fixedSlots.includes(slot))return index===0;

@@ -102,12 +102,11 @@ dialog::backdrop{background:#0a283365}
 [hidden]{display:none!important}
 @media(max-width:800px){
  .layout{display:block;min-width:0}
- aside{height:auto;position:static;padding:12px;display:grid;grid-template-columns:auto auto;gap:10px}
- aside .brand{font-size:17px;margin:0}
- aside .brand b{font-size:22px;width:32px;height:32px;border-radius:10px}
- aside a{padding:0;grid-area:1/2;justify-self:end;align-self:center}
- nav{grid-column:1/-1;display:flex;overflow:auto;min-width:0}
- nav button{font-size:14px;gap:6px;padding:10px;flex:none}
+ aside{height:auto;position:static;padding:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ aside .brand{display:none}
+ aside nav{display:contents}
+ aside nav button,aside>a{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:clamp(11px,3.2vw,14px);padding:4px 0;gap:3px;line-height:1.25;min-height:48px;white-space:nowrap;margin:0;text-decoration:none}
+ aside>a{color:#ffd382}
  .auth{display:block;width:min(520px,94%);margin:14px auto;border-radius:20px}
  .poster{height:112px;overflow:hidden;position:relative}
  .poster .brand{margin:32px 22px}
@@ -135,8 +134,98 @@ dialog::backdrop{background:#0a283365}
 }
 @media(max-width:365px){
  .poster .land{width:143px}
- .tiles{grid-template-columns:1fr}
- .tiles button{display:flex;justify-content:space-between}
- .tiles strong{margin:0}
+ .tiles{gap:4px}
+ .tiles button{font-size:11px;padding:10px 6px}
+ .tiles strong{margin-top:4px;font-size:18px}
  header{flex-wrap:wrap}
+}
+
+/* Controls keep their labels when the phone keyboard is open. */
+html{scroll-padding-top:105px}
+header{background:#eff4f1f7}
+aside nav{scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior:contain}
+nav button{scroll-snap-align:center}
+#root[aria-busy=true]{cursor:progress}
+#dirty{color:#995013;letter-spacing:0}
+input[aria-invalid=true],input:user-invalid{border-color:#c34422;background:#fff3ef}
+input:not([type=checkbox]),select,button{min-height:44px}
+button:enabled:active{transform:translateY(1px)}
+.layout>main,section,.tiles button,.columns>*,.filters>*,.grid>*,header>div{min-width:0}
+h2,.line,.changes,#status{overflow-wrap:anywhere}
+#status{max-width:min(94vw,510px);width:max-content;pointer-events:none}
+#view>section>.row h2,.overview h2,#search input,#search select,.product input,.product label{margin:0}
+.overview .line{justify-content:flex-start;font-weight:550}
+.overview .line>svg{color:var(--teal)}
+.overview .line> :last-child{margin-left:auto}
+.overview .line strong{padding:3px 12px;color:var(--teal);background:#e3f5eb;border-radius:20px}
+.overview .line:last-child,#list .line:last-child{border:0}
+.filters{gap:10px}
+.filters+.row{margin:18px 0 10px}
+.product{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px}
+.product button{padding:0}
+.product input{padding:9px 6px}
+.product:has(button:enabled) input{border-color:#147c70;font-weight:650}
+.product label,.profile>span:nth-child(2){overflow-wrap:anywhere}
+.empty{padding:32px 8px;text-align:center;background:#f4f8f5;border-radius:15px;margin-top:18px}
+#search{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;margin-bottom:10px}
+.profile .badge{background:#ddf5e9;color:#085d53;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:18px}
+.profile:nth-child(3n+2) .badge{background:#ffedd1;color:#734510}
+.profile:nth-child(3n+3) .badge{background:#e7eeff;color:#2b5370}
+.line.profile>span:nth-child(2){flex:1;text-align:left}
+.line.profile>span:last-child{font-variant-numeric:tabular-nums}
+.profile em{display:inline-block;font-style:normal;background:#fff0ea;font-size:12px;padding:2px 6px;border-radius:8px}
+#player .toggle{align-self:end;min-height:46px}
+#player section{margin-top:16px}
+#player section:last-child p{margin-top:16px}
+#gifts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#gifts button{background:#e6f5ee;color:var(--teal);border-color:#b4dac8}
+.segments{display:flex;gap:4px;padding:4px;background:#edf3f0;margin:18px 0 6px;border-radius:14px}
+.segments button{flex:1;white-space:nowrap;padding:6px;border-color:transparent;background:transparent}
+.segments [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 5px #13353420}
+.events .line{line-height:1.55}
+.events .line small:first-child{color:var(--teal);margin-bottom:4px}
+.events .line small:last-child{margin-top:4px}
+#confirm{border:none;width:min(500px,94vw);padding:24px;border-radius:20px;max-height:88dvh;overscroll-behavior:contain;box-shadow:0 12px 55px #1b2d333d;overflow-wrap:anywhere}
+#confirm .end{position:sticky;bottom:-24px;padding:14px 0 8px;background:white}
+.changes{padding:0 14px;background:#f3f7f5;border-radius:14px;margin-bottom:10px;font-size:14px}
+.changes>div{padding:11px 0}
+.changes>div+div{border-top:1px solid var(--line)}
+.changes strong{display:block}
+.changes ins{color:#086050;text-decoration:none;font-weight:600}
+.changes del{color:#8e4133}
+@media(max-width:600px){
+ #search{grid-template-columns:1fr auto}
+ #search input{grid-column:1/-1}
+ #view>section>.row{flex-wrap:wrap}
+ .line{gap:7px}
+ .product{grid-template-columns:minmax(0,1fr) 84px 40px}
+ .product input{font-size:15px}
+ .line.profile>span:last-child{max-width:40%;font-size:13px}
+ .line.profile .badge{width:34px;height:38px;font-size:15px}
+ .profile small{font-size:12px}
+ .segments button{font-size:12px}
+ #player .primary{width:100%}
+ #confirm{padding:18px}
+ #confirm .end{bottom:-18px}
+ .events .line{align-items:flex-start;flex-wrap:wrap}
+ .events .line span{flex:1 1 155px}
+ #actions{gap:6px;flex:none}
+ header{flex-wrap:wrap}
+}
+@media(max-height:456px){
+ header{position:static}
+ html{scroll-padding-top:6px}
+ #confirm{max-height:94dvh}
+}
+
+@media(min-width:560px) and (max-width:800px){
+ aside{grid-template-columns:repeat(8,minmax(0,1fr))}
+ aside nav button,aside>a{font-size:11px}
+}
+@media(max-width:420px){
+ header{padding:12px 0;gap:8px}
+ header #actions{margin-left:auto}
+ header:has(#actions:not([hidden])) small{font-size:10px}
+ header #dirty{display:block;margin-top:2px}
+ .tiles button{padding-inline:8px}
 }

@@ -141,3 +141,11 @@
 /* Reuse the already downloaded map illustration while the WebGL passes load. */
 .clearing[data-arriving] .petWorld{background:var(--island-preview) center/contain no-repeat}
 .clearing[data-arriving] :is(.wanderer,.livePets,.islandBackdrop){visibility:hidden}
+
+#modal .atHome .residents{scroll-padding-inline:5px;padding-inline:4px}
+#modal .atHome .residents .chosen{background:radial-gradient(#fffced 24%,#ffbf5a);box-shadow:0 0 0 2px #ffd05a,inset 0 -3px #d6793c66}
+#modal .atHome .orbit [data-view=front]{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}
+@media(prefers-reduced-motion:no-preference){
+ #modal .atHome .residents .painted{animation:residentIn .16s ease-out}
+ @keyframes residentIn{from{transform:scale(.95)}}
+}

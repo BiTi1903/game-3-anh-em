@@ -46,6 +46,15 @@ async function publish(db,device,p){
  return saved.results.length?answer({rev,settings:value}):conflict()
 }
 
+// SQLite lower() only handles ASCII. Expand Vietnamese characters into
+// literal GLOB sets and bind the pattern like any other query value.
+const accents=new Map();
+for(const family of ['aàáảãạăằắẳẵặâầấẩẫậ','eèéẻẽẹêềếểễệ','iìíỉĩị','oòóỏõọôồốổỗộơờớởỡợ','uùúủũụưừứửữự','yỳýỷỹỵ','dđ']){
+ for(const c of family)accents.set(c,'['+family+family.toUpperCase()+']')
+}
+function namePattern(q){
+ return '*'+Array.from(q,c=>accents.get(c)||('*?['.includes(c)?'['+c+']':c)).join('')+'*'
+}
 const resources={coins:'Vàng',gems:'Kim cương',xp:'XP',tasksDone:'Nhiệm vụ đã xong',
  'farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
  'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc'};
@@ -76,19 +85,19 @@ async function edit(db,device,p,row){
    if(value.trim()!==current.name){
     user.name=value.trim();user.followName=false;
     if(user.heroNames&&typeof user.heroNames==='object')user.heroNames[user.hero]=user.name;
-    changes.push('Tên hiển thị')
+    changes.push('Tên hiển thị '+current.name+' → '+user.name)
    }
   }else if(key==='blocked'){
    if(typeof value!=='boolean')return invalid();
    if(value!==current.blocked){block=value;changes.push(block?'Khóa tài khoản':'Mở khóa tài khoản')}
   }else if(key==='grant'){
    if(!Array.isArray(value)||value.length>30)return invalid();
-   const list=catalog();
+   const list=new Map(catalog().filter(item=>item.heroes.includes(user.hero)).map(item=>[item.key,item]));
    for(const k of value){
-    const item=list.find(a=>a.key===k&&a.heroes.includes(user.hero));
+    const item=list.get(k);
     if(!item)return invalid();
     user.purchases??=[];
-    if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name)}
+    if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name+' ('+item.group+')')}
    }
   }else{
    if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>(key.includes('.')?999999:99999999))return invalid();
@@ -113,15 +122,38 @@ async function edit(db,device,p,row){
  return result.results.length?answer({player:detail({...row,data,rev:p.rev+1,updated:now,blocked:block??row.blocked})}):conflict()
 }
 async function listPlayers(db,p){
- if(!plain(p.query??'',30)||!Number.isInteger(p.offset)||p.offset<0||p.offset>1000000)return invalid();
+ const status=p.status??'all';
+ if(!plain(p.query??'',30)||!Number.isInteger(p.offset)||p.offset<0||p.offset>1000000||
+    !['all','active','blocked'].includes(status))return invalid();
  const q=(p.query||'').normalize('NFC').trim().toLowerCase();
  const id=q?await mac(await siteKey(db),'account:'+q):'';
- const sql=`SELECT id,updated,rev,json_extract(data,'$.name') AS name,json_extract(data,'$.hero') AS hero,
- json_extract(data,'$.xp') AS xp,json_extract(data,'$.coins') AS coins,
- EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked
- FROM player_saves `+(q?"WHERE id=? OR instr(lower(json_extract(data,'$.name')),?)>0 ORDER BY id=? DESC,updated DESC":"ORDER BY updated DESC")+' LIMIT 21 OFFSET ?';
- const {results}=await db.prepare(sql).bind(...(q?[id,q,id]:[]),p.offset).all();
+ const filters=[],args=[];
+ if(q){
+  filters.push('(id=? OR lower(name) GLOB ?)');
+  args.push(id,namePattern(q))
+ }
+ if(status!=='all')filters.push(status==='blocked'?'blocked=1':'blocked=0');
+ const sql=`WITH profiles AS (
+  SELECT id,updated,rev,json_extract(data,'$.hero') AS hero,
+   coalesce(CASE WHEN json_extract(data,'$.followName') AND json_extract(data,'$.hero') IN (0,1) THEN
+    nullif(json_extract(data,CASE json_type(data,'$.heroNames') WHEN 'array' THEN '$.heroNames['||json_extract(data,'$.hero')||']'
+     ELSE '$.heroNames.'||json_extract(data,'$.hero') END),'') END,json_extract(data,'$.name'),'') AS name,
+   json_extract(data,'$.xp') AS xp,json_extract(data,'$.coins') AS coins,
+   EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked
+  FROM player_saves
+ ) SELECT * FROM profiles `+(filters.length?'WHERE '+filters.join(' AND '):'')+
+  ' ORDER BY '+(q?'id=? DESC,':'')+'updated DESC,id LIMIT 21 OFFSET ?';
+ if(q)args.push(id);
+ const {results}=await db.prepare(sql).bind(...args,p.offset).all();
  return answer({players:results.slice(0,20),more:results.length>20})
+}
+async function history(db,p){
+ const scope=p.scope??'all';
+ if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players'].includes(scope)&&!identifier(scope))return invalid();
+ const filter=scope==='all'?'':scope==='players'?" AND target!='site'":' AND target=?';
+ const sql='SELECT seq,at,substr(device,1,10) AS device,target,revision,summary FROM admin_events WHERE seq<?'+filter+' ORDER BY seq DESC LIMIT 26';
+ const {results}=await db.prepare(sql).bind(p.before,...(scope==='site'||identifier(scope)?[scope]:[])).all();
+ return answer({events:results.slice(0,25),more:results.length>25})
 }
 
 export async function admin(req,db,release){
@@ -135,8 +167,14 @@ export async function admin(req,db,release){
  if(!identity)return error('Thiết bị chưa được duyệt hoặc chữ ký hết hạn.',403);
  const {payload:p,device}=identity;
  if(p.op==='home'){
-  const row=await db.prepare('SELECT count(*) AS total FROM player_saves').bind().first();
-  return answer({...await settings(db),release,features,textLimits,resources,catalog:catalog(),total:row.total})
+  const [row,config]=await Promise.all([
+   db.prepare(`SELECT (SELECT count(*) FROM player_saves) AS total,
+    (SELECT count(*) FROM game_settings WHERE key_name GLOB 'block:*' AND secret='locked') AS locked,
+    (SELECT count(*) FROM admin_devices) AS devices,
+    (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
+   settings(db)
+  ]);
+  return answer({...config,release,features,textLimits,resources,catalog:catalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
@@ -150,12 +188,8 @@ export async function admin(req,db,release){
   if(!row)return error('Không tìm thấy người chơi.',404);
   return p.op==='player'?answer({player:detail(row)}):edit(db,device,p,row)
  }
- if(p.op==='history'){
-  if(!Number.isSafeInteger(p.before)||p.before<1)return invalid();
-  const {results}=await db.prepare('SELECT seq,at,substr(device,1,10) AS device,target,revision,summary FROM admin_events WHERE seq<? ORDER BY seq DESC LIMIT 25').bind(p.before).all();
-  return answer({events:results})
- }
- if(p.op==='revision'&&Number.isSafeInteger(p.rev)){
+ if(p.op==='history')return history(db,p);
+ if(p.op==='revision'&&Number.isSafeInteger(p.rev)&&p.rev>=0){
   if(p.rev===0)return answer({settings:defaults()});
   const entry=await db.prepare("SELECT snapshot FROM admin_events WHERE target='site' AND revision=?").bind(p.rev).first();
   return entry?answer({settings:JSON.parse(entry.snapshot)}):invalid()

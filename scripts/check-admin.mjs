@@ -23,10 +23,13 @@ export async function checkAdmin(browser){
   await page.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
   const click=s=>page.locator(s).first().click();
   const check=async()=>{
-   for(const [width,height] of [[320,568],[568,320],[1280,768]]){
+   for(const [width,height] of [[320,568],[390,844],[568,320],[1280,768]]){
     await page.setViewportSize({width,height});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width)
-    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('nav button')].every(b=>b.scrollWidth<=b.clientWidth+1)),'Menu text overlaps at '+width)
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('nav button')].every(b=>{
+     const r=b.getBoundingClientRect();
+     return r.left>=0&&r.right<=innerWidth+1&&r.height>=44&&b.scrollWidth<=b.clientWidth+1
+    })),'Menu text overlaps at '+width)
    }
   };
   await page.goto(url+'/admin/');
@@ -43,14 +46,37 @@ export async function checkAdmin(browser){
   await page.selectOption('#theme','ocean');
   await click('nav [data-tab=play]');await click('[data-mode=fish]');await page.fill('[data-name=farm]','Khu vườn');await check();
   await click('nav [data-tab=shop]');await page.locator('[data-price]').first().fill('2345');await check();
+  await click('#customOnly');assert.equal(await page.locator('[data-price]').count(),1);
+  await click('#publish');
+  assert.match(await page.locator('#confirm .changes').innerText(),/2\.345 vàng/);
+  await click('#cancel');
+  // A second browser publishes one unrelated field. The next confirmation
+  // only creates a merged draft. Nothing else changes until reviewed again.
+  const concurrent={rev:1,settings:{theme:'auto',registration:true,closed:[],text:{signup:'Đăng ký mới'},labels:{},prices:{}}};
+  db.prepare("INSERT INTO game_settings(key_name,secret) VALUES('public-settings-v1',?)").run(JSON.stringify(concurrent));
+  await click('#publish');await click('#yes');
+  await page.waitForSelector('header small:text("BẢN 1")');
+  assert.equal(db.prepare('SELECT count(*) AS count FROM admin_events').get().count,0);
   await click('#publish');await click('#yes');await page.waitForSelector('#actions[hidden]',{state:'attached'});
-  await click('nav [data-tab=people]');await click('[data-id]');await page.waitForSelector('#player');await check();
+  const stored=JSON.parse(db.prepare("SELECT secret FROM game_settings WHERE key_name='public-settings-v1'").get().secret);
+  assert.equal(stored.settings.text.signup,'Đăng ký mới');assert.equal(stored.rev,2);
+  await click('nav [data-tab=people]');await page.fill('#search input','may');await click('#search button');await click('[data-id]');await page.waitForSelector('#player');await check();
+  for(let i=0;i<2;i++)await page.selectOption('[name=gift]',{index:1});
+  assert.equal(await page.locator('[data-remove]').count(),2);
+  await click('[data-remove]');assert.equal(await page.locator('[data-remove]').count(),1);
   await page.fill('[name=coins]','1234');await page.fill('[name=reason]','Hỗ trợ');
-  await click('#player button');await click('#yes');
+  await click('#player .primary');await click('#yes');
   await page.waitForSelector('#player h2+ p:text("Bản 2")');
   assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).coins,1234);
+  assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).purchases.length,1);
+  await click('#playerHistory');await page.waitForSelector('.events .line');
+  assert.equal(await page.locator('.events .line').count(),1);
+  assert.equal(await page.locator('[data-restore]').count(),0);
+  await click('[data-scope=site]');await page.waitForSelector('[data-restore="2"]');
+  await click('[data-restore="0"]');await page.waitForSelector('#confirm .changes');
+  await click('#cancel');
   await click('nav [data-tab=key]');await page.waitForSelector('[data-code]');await check();
-  await click('nav [data-tab=history]');await page.waitForSelector('[data-restore="1"]');await check();
+  await click('nav [data-tab=history]');await page.waitForSelector('[data-restore="2"]');await check();
   await page.reload();await page.waitForSelector('#registration');
   db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
   await click('nav [data-tab=people]');await page.waitForSelector('#retry');
@@ -69,7 +95,7 @@ export async function checkAdmin(browser){
   const price=await page.evaluate(async()=>{const {priceOf}=await import('/closet.js');return priceOf(7,9)});
   assert.equal(price,2345);
   await page.evaluate(()=>{import('/purchase.js').then(m=>m.confirmPurchase('Thử',2345,3000)).then(ok=>window.purchase=ok)});
-  await page.route(url+'/api/config',r=>r.fulfill({json:{rev:2,settings:{closed:[],prices:{'7:9':3000}}}}));
+  await page.route(url+'/api/config',r=>r.fulfill({json:{rev:3,settings:{closed:[],prices:{'7:9':3000}}}}));
   await click('dialog.recovery button[value=yes]');
   await page.waitForSelector('dialog.recovery p:text("Giá đã thay đổi")');
   await click('dialog.recovery button');await page.waitForFunction(()=>window.purchase===false);

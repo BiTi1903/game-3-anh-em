@@ -204,6 +204,8 @@ export function habitatScene(){
   const z=caret?0:Math.max(-rz,Math.min(rz,(focus?.homeZ||0)*factor+panZ));
   camera.position.set(x,30*Math.sin(.66),z+30*Math.cos(.66));
   camera.lookAt(x,0,z);
+  const reset=host.querySelector('[data-view=front]');
+  if(reset)reset.textContent=Math.round(zoom*10)/10+'×';
   camera.zoom=caret?Math.max(zoom,count>3?1.39:1.18):zoom;camera.clearViewOffset();
   if(caret&&focus){
    const target=new T.Vector3(focus.homeX,.38*focus.radius,focus.homeZ);

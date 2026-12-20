@@ -489,7 +489,9 @@
 .gardening .cloudRow button[data-farm=plot]>i{--pot:min(54cqh,110cqw);height:var(--pot);bottom:calc(44% - var(--pot)/2);aspect-ratio:1;filter:drop-shadow(0 4px 2px #0d30333a)}
 .gardening .cloudRow button[data-farm=plot]>b{bottom:46%;height:31%}
 .gardening .cloudRow [data-phase=growing] b{scale:1}
-.cloudRow .seedling{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.skyFarm .seedling{display:block;background:url(art/seedlings.webp) no-repeat;background-size:400% 300%;pointer-events:none}
+.cloudRow .seedling{width:100%;height:100%}
+.skyFarm canvas.resident:not(.painted){background-image:url(art/portraits.webp);background-size:600% 500%;background-repeat:no-repeat}
 .gardening .mutant b{filter:drop-shadow(0 0 5px #ffcb37)}
 .illustration.rare12{filter:hue-rotate(-93deg) drop-shadow(0 1px 3px #7f81d4)!important}
 .illustration.rare13{filter:sepia(1) hue-rotate(158deg) saturate(3)!important}
@@ -551,7 +553,7 @@
 .skyFarm .visitRow{display:flex;align-items:center;justify-content:space-around;gap:1px}
 .skyFarm .visitRow b{font-size:12px;width:24%}
 .skyFarm .visitRow>i{width:15%;max-width:56px;aspect-ratio:1;display:grid;justify-items:center}
-.skyFarm .visitRow>i>:is(img,.illustration){translate:0 -30%;width:79%;height:auto;aspect-ratio:1}
+.skyFarm .visitRow>i>:is(img,.illustration,.seedling){translate:0 -30%;width:79%;height:auto;aspect-ratio:1}
 .skyFarm .guestIsland{width:100%;height:clamp(176px,31dvh,240px);flex:none}
 .skyFarm .guestIsland .wanderer small{font-size:10px}
 @media(max-width:420px){#modal .skyFarm header{gap:3px}#modal .skyFarm header button{padding-inline:6px}.skyFarm header strong{font-size:16px}.skyFarm .farmMoney{padding:5px 6px}}
@@ -934,3 +936,10 @@
 @media(orientation:portrait){
  #modal .gardening .flight.meadow .grove{grid-auto-rows:min(87%,69vw)}
 }
+
+/* The bar only changes when a new percentage is reached. */
+.gardening .cloudRow button[data-phase=growing]>span:after{
+ content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:4px;border-radius:4px;
+ border:1px solid #234234;background:linear-gradient(to right,#a8f25d var(--grown),#1b513d var(--grown));pointer-events:none
+}
+.gardening .cloudRow button[data-phase=growing].watered>span:after{background:linear-gradient(to right,#64e9ff var(--grown),#164254 var(--grown))}

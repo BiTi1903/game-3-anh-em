@@ -357,3 +357,12 @@
  .lagoon .shellCount::before{content:none}
  #tableGames .lagoon .reefNav .reefTabs button{font-size:11px;padding-inline:4px}
 }
+
+/* Keep water quality visible even when a feeding message is showing. */
+.lagoon .water{position:relative}
+.lagoon .water:after{content:"";position:absolute;bottom:-4px;left:50%;translate:-50% 0;width:min(92%,98px);height:3px;border-radius:4px;background:linear-gradient(to right,var(--meter,#67f4c9) var(--clean),#12304d var(--clean))}
+.lagoon.needsCleaning .water{--meter:#ffcc67;color:#ffe49c}
+#tableGames .lagoon.needsCleaning .bar [data-reef=clean]{background:linear-gradient(#fff6ad,#ffb553);color:#583510}
+#tableGames .lagoon.needsCleaning .bar [data-reef=feed]:disabled{background:transparent;color:#d6e2e6}
+#tableGames .lagoon .reefView button[data-id="0"]{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tableGames .lagoon .reefView button:disabled{opacity:.4}

@@ -70,7 +70,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
   }
   return cached(textures,key,()=>{
-   const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h,c);
+   const c=globalThis.document?.createElement('canvas')??new OffscreenCanvas(w,h);c.width=w;c.height=h;paint(c.getContext('2d'),w,h,c);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?2:4;return t
   })
  }

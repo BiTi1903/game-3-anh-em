@@ -127,3 +127,44 @@ test('Workflow only approves a public fingerprint on the expected database',asyn
  await setDevice(request,previous,'approve',code);await setDevice(request,previous,'revoke',code);
  assert.equal(calls.length,2);assert.equal(calls[0].params[0],code);assert.match(calls[1].sql,/DELETE FROM admin_devices/)
 });
+
+test('Search matches Vietnamese display names and exact accounts with literal punctuation and status filters',async()=>{
+ const {approve,sql,call}=await sandbox();approve();
+ const insert=sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)');
+ const a='a'.repeat(64),b='b'.repeat(64);
+ insert.run(a,JSON.stringify(player({name:'ĐÀO MÂY',hero:1})),10);
+ insert.run(b,JSON.stringify(player({name:'Tên cũ',hero:1,followName:true,heroNames:{1:'Đào [Bé]*'}})),10);
+ const search=async(query,status='all')=>(await call('players',{offset:0,query,status})).players;
+ assert.deepEqual((await search('dao')).map(r=>r.id),[a,b]);
+ assert.equal((await search('Đào Mây'.normalize('NFD')))[0].id,a);
+ for(const q of ['[Bé]','*'])assert.deepEqual((await search(q)).map(r=>r.id),[b]);
+ assert.equal((await search('Tên cũ')).length,0);
+ const result=await call('edit',{id:a,rev:1,reason:'Kiểm tra',patch:{blocked:true}});
+ assert.equal(result.status,200);
+ assert.equal((await call('home')).locked,1);
+ assert.deepEqual((await search('','active')).map(r=>r.id),[b]);
+ assert.deepEqual((await search('dao','blocked')).map(r=>r.id),[a]);
+ assert.equal((await call('players',{offset:0,status:'bad'})).status,400)
+});
+
+test('A grant is atomic, the audit filter separates players and revisions and paginates without duplicates',async()=>{
+ const {approve,sql,call}=await sandbox();approve();
+ const id='f'.repeat(64);
+ sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify(player({hero:1})),Date.now());
+ const {settings,catalog}=await call('home'),grant=catalog.filter(i=>i.heroes.includes(1)).slice(0,3).map(i=>i.key);
+ const edit=(patch,rev=1)=>call('edit',{id,rev,reason:'Hỗ trợ',patch});
+ assert.equal((await edit({grant:[...grant,'bad'],coins:500})).status,400);
+ assert.equal((await edit({grant:Array(31).fill(grant[0])})).status,400);
+ assert.equal((await call('player',{id})).player.rev,1);
+ assert.deepEqual((await edit({grant})).player.items,grant);
+ await call('publish',{rev:0,settings:{...settings,registration:false}});
+ for(let i=2;i<=26;i++)assert.equal((await edit({coins:i},i)).status,200);
+ const history=(scope,before=Number.MAX_SAFE_INTEGER)=>call('history',{scope,before});
+ const first=await history(id),second=await history(id,first.events.at(-1).seq);
+ assert.equal(first.more,true);assert.equal(second.more,false);
+ assert.equal(new Set([...first.events,...second.events].map(e=>e.seq)).size,26);
+ assert.ok(first.events.every(e=>e.target===id&&!('snapshot' in e)&&e.device.length===10));
+ assert.equal((await history('players')).events.length,25);
+ assert.deepEqual((await history('site')).events.map(e=>e.revision),[1]);
+ assert.equal((await history('bad')).status,400)
+});

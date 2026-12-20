@@ -16,7 +16,8 @@ export function illustrations(book){
  return {draw:queue.update,dispose(){book.removeEventListener('close',queue.reset);queue.dispose();studio?.dispose()}}
 }
 export function specimenStudio(){
- const scratch=document.createElement('canvas'),renderer=software(scratch,true);
+ const canvas=()=>globalThis.document?.createElement('canvas')??new OffscreenCanvas(280,176);
+ const scratch=canvas(),renderer=software(scratch,true);
  const scene=new T.Scene(),kit=studio({compact:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,12);
  camera.position.z=5;
@@ -39,7 +40,7 @@ export function specimenStudio(){
   camera.position.x=(box.min.x+box.max.x)/2;camera.position.y=(box.min.y+box.max.y)/2;
   camera.top=h;camera.bottom=-h;camera.left=-h*280/176;camera.right=-camera.left;
   camera.updateProjectionMatrix();renderer.render(scene,camera);
-  const tile=document.createElement('canvas');
+  const tile=canvas();
   tile.width=280;tile.height=176;tile.getContext('2d').drawImage(scratch,0,0,tile.width,tile.height);
   model.dispose();
   return tile
