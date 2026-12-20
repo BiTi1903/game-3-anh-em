@@ -1,20 +1,20 @@
-import {inherited} from './pet-traits.js?v=f4138255a6f4';
-import {brilliantCut} from './gem-cut.js?v=f4138255a6f4';
-import {sculpted} from './sculpt.js?v=f4138255a6f4';
-import {armSkin,legSkin} from './figure.js?v=f4138255a6f4';
-import {hairOf,shirtOf} from './garment-colors.js?v=f4138255a6f4';
-import {tailoring} from './tailoring.js?v=f4138255a6f4';
-import {atelier} from './atelier.js?v=f4138255a6f4';
-import {compactSurface} from './mesh-lod.js?v=f4138255a6f4';
-import {hairLocks} from './runway.js?v=f4138255a6f4';
-import {gait} from './locomotion.js?v=f4138255a6f4';
-import {makePet,animatePet,petGrowth} from './pets.js?v=f4138255a6f4';
-import {adorn} from './finery.js?v=f4138255a6f4';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=f4138255a6f4';
-import * as T from './three.module.min.js?v=f4138255a6f4';
-import {RoundedBoxGeometry} from './rounded.js?v=f4138255a6f4';
-import {thumb} from './food-art.js?v=f4138255a6f4';
-import {mealModel} from './meal-model.js?v=f4138255a6f4';
+import {inherited} from './pet-traits.js?v=b89edb9093db';
+import {brilliantCut} from './gem-cut.js?v=b89edb9093db';
+import {sculpted} from './sculpt.js?v=b89edb9093db';
+import {armSkin,legSkin} from './figure.js?v=b89edb9093db';
+import {hairOf,shirtOf} from './garment-colors.js?v=b89edb9093db';
+import {tailoring} from './tailoring.js?v=b89edb9093db';
+import {atelier} from './atelier.js?v=b89edb9093db';
+import {compactSurface} from './mesh-lod.js?v=b89edb9093db';
+import {hairLocks} from './runway.js?v=b89edb9093db';
+import {gait} from './locomotion.js?v=b89edb9093db';
+import {makePet,animatePet,petGrowth} from './pets.js?v=b89edb9093db';
+import {adorn} from './finery.js?v=b89edb9093db';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=b89edb9093db';
+import * as T from './three.module.min.js?v=b89edb9093db';
+import {RoundedBoxGeometry} from './rounded.js?v=b89edb9093db';
+import {thumb} from './food-art.js?v=b89edb9093db';
+import {mealModel} from './meal-model.js?v=b89edb9093db';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -151,17 +151,37 @@ export function studio({compact=false,redraw,distant=false}={}){
   // A distant, rigid snapshot keeps the source rig intact for instant promotion.
   // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
-  const inverse=p.matrixWorld.clone().invert(),all=[];let n=0,vertices=0;
+  const inverse=p.matrixWorld.clone().invert(),all=[];let gems;
   // The hair cap, fringe and curls use a common material and UV map.
   // Preserve their UVs instead of issuing a draw call for every strand.
-  const woven=unlit?.isMaterial?unlit:null,stride=woven?8:9;
+  const woven=unlit?.isMaterial?unlit:null;
   p[proxy?'traverseVisible':'traverse'](m=>{
    if(!m.isMesh)return;
    const mat=m.material;
+   // Gem facets keep their specular material. Only static reflections can
+   // share an emissive batch. Twinkles and the rotating crown stay independent.
+   if(!bindings&&!proxy&&!woven&&unlit!==true&&m.userData.inlay){
+    const key=mat.isMeshBasicMaterial?true:mat;
+    gems??=new Map();
+    if(!gems.has(key))gems.set(key,[]);
+    gems.get(key).push(m);m.userData.inlay=false;
+    return
+   }
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
    if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
-   all.push(m);vertices+=m.geometry.attributes.position.count;n+=(m.geometry.index||m.geometry.attributes.position).count
+   all.push(m)
   }});
+  if(gems)for(const [key,parts] of gems){
+   if(parts.length>1)packParts(p,inverse,parts,key===true?{unlit:true}:{facet:key})
+  }
+  if(all.length)return packParts(p,inverse,all,{unlit,woven,proxy,bindings,step})
+ }
+ function packParts(p,inverse,all,{unlit,woven,proxy,bindings,step,facet}){
+  const stride=woven?8:9;
+  let n=0,vertices=0;
+  for(const {geometry:g} of all){
+   vertices+=g.attributes.position.count;n+=(g.index||g.attributes.position).count
+  }
   if(!n)return;
   // Preserve shared vertices of indexed primitives when merging static geometry.
   const indices=vertices>65535?new Uint32Array(n):new Uint16Array(n);
@@ -207,7 +227,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    b.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
    return b
   }
-  if(woven)return mesh(p,b,woven,0,0,0);
+  if(woven||facet)return mesh(p,b,woven||facet,0,0,0);
   if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
   mesh(proxy||p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
  }
@@ -244,9 +264,10 @@ export function studio({compact=false,redraw,distant=false}={}){
   ring(g,0,0,-r*.18,r*.94,r*.19,metal(l),false,20);
   for(const [px,py] of [[-.72,.72],[.72,.72],[-.72,-.72],[.72,-.72]])ball(g,px*r,py*r,r*.08,r*.17,r*.17,r*.17,metal(l),8);
   const stone=mesh(g,geo('crystal',()=>compact?new T.OctahedronGeometry(1):brilliantCut()),cached(materials,'jewel'+id,()=>new T.MeshPhongMaterial({color:hue,emissive:new T.Color(hue).multiplyScalar(.42),specular:0xffffff,shininess:180,flatShading:true})),0,0,0);
+  stone.userData.inlay=true;
   stone.scale.set(r,r*(id===4?1.48:1.1),r*.82);stone.rotation.set(.17,.27,.17);
-  ball(g,-r*.26,r*.3,(compact?.71:.8)*r,.21*r,.25*r,.09*r,glow(0xffffff),10);
-  ball(g,r*.24,-r*.24,.64*r,.11*r,.11*r,.06*r,glow(0xfff4d6),8);
+  ball(g,-r*.26,r*.3,(compact?.71:.8)*r,.21*r,.25*r,.09*r,glow(0xffffff),10).userData.inlay=true;
+  ball(g,r*.24,-r*.24,.64*r,.11*r,.11*r,.06*r,glow(0xfff4d6),8).userData.inlay=true;
   if(shine){
    const glint=star(g,.68*r,.78*r,.72*r,r*.98,0xfffef7);
    glint.rotation.z=-.21

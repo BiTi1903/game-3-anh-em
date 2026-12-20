@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=f4138255a6f4';
-import {reefData} from './reef-data.js?v=f4138255a6f4';
-import * as T from './three.module.min.js?v=f4138255a6f4';
-import {group} from './models.js?v=f4138255a6f4';
-import {species} from './aquarium.js?v=f4138255a6f4';
+import {sculpted} from './sculpt.js?v=b89edb9093db';
+import {reefData} from './reef-data.js?v=b89edb9093db';
+import * as T from './three.module.min.js?v=b89edb9093db';
+import {group} from './models.js?v=b89edb9093db';
+import {species} from './aquarium.js?v=b89edb9093db';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -183,10 +183,10 @@ export function reef(kit,scene,small){
  const tide=group(scene);
  function coral(p,s){
   for(let j=-2;j<=2;j++){
-   const b=shape(p,'branch',j%2?s:0xff8b94,j*.042,0,j*.021);
+   const b=shape(p,'branch',j%2?s:0xdc8799,j*.042,0,j*.021);
    b.rotation.z=-j*.44;b.scale.set(j<0?-1:1,.88+.2*Math.cos(j*4),1);
    if(!small||j===0){
-    const bud=shape(p,'branch',0xffb773,j*.11,.19,j*.013);
+    const bud=shape(p,'branch',0xdfa877,j*.11,.19,j*.013);
     bud.rotation.z=.66-j*.5;bud.scale.setScalar(.52)
    }
   }
@@ -221,14 +221,14 @@ export function reef(kit,scene,small){
  }
  for(const sign of [-1,1]){
   const spray=group(rock,sign*1.59,-2.38,-.56);
-  spray.scale.setScalar(1.33);coral(spray,sign>0?0xd973a6:0xd66251);
+  spray.scale.setScalar(1.33);coral(spray,sign>0?0xc97a9e:0xbd6b62);
   leaves(group(rock,sign*1.16,-2.39,-.81))
  }
  shell(group(rock,-.84,-2.34,.64));
  for(let j=0;j<(small?17:28);j++){
   const x=5.8*Math.sin(j*2.4),z=2.3*Math.cos(j*3);
   ball(rock,x,-2.46,z,.38+j%4*.13,.18+j%3*.094,.36,[0x226788,0x428997,0xcfa179][j%3],9);
-  if(j%4===1)coral(group(rock,x,-2.31,z),j%3?0xe96867:0xffad3c);
+  if(j%4===1)coral(group(rock,x,-2.31,z),j%3?0xc87478:0xd99952);
   if(j%4===2||j===0||j===12){
    const plant=group(scene,j===0?-1.58:j===12?1.74:x,-2.36,z);
    leaves(plant);plant.scale.setScalar(1+j%3*.45);batch(plant);plants.push(plant)

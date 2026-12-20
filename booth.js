@@ -1,9 +1,9 @@
-import {present} from './frame-meter.js?v=f4138255a6f4';
-import {frameBudget} from './frame-budget.js?v=f4138255a6f4';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=f4138255a6f4';
-import {cleanLook} from './closet.js?v=f4138255a6f4';
-import {offer,options} from './closet.js?v=f4138255a6f4';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=f4138255a6f4';
+import {present} from './frame-meter.js?v=b89edb9093db';
+import {frameBudget} from './frame-budget.js?v=b89edb9093db';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=b89edb9093db';
+import {cleanLook} from './closet.js?v=b89edb9093db';
+import {offer,options} from './closet.js?v=b89edb9093db';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=b89edb9093db';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
