@@ -1,9 +1,10 @@
-import {choose,items} from './wardrobe.js?v=b78cc6f1dc90';
-import {symbol} from './symbols.js?v=b78cc6f1dc90';
-import {genders,choices,initialLook,player} from './player.js?v=b78cc6f1dc90';
-import {options,starterChoices} from './closet.js?v=b78cc6f1dc90';
-import {preset} from './preferences.js?v=b78cc6f1dc90';
-import {stage} from './doll.js?v=b78cc6f1dc90';
+import {choose,items} from './wardrobe.js?v=613145a61d6b';
+import {symbol} from './symbols.js?v=613145a61d6b';
+import {genders,choices,initialLook,player} from './player.js?v=613145a61d6b';
+import {options,starterChoices} from './closet.js?v=613145a61d6b';
+import {preset} from './preferences.js?v=613145a61d6b';
+import {warmPreviews} from './preview-queue.js?v=613145a61d6b';
+import {stage,outfitPreviews} from './doll.js?v=613145a61d6b';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
@@ -37,7 +38,7 @@ export function createPlayer(root,draft,back,next){
   </div></section>`;
  root.className='editing';
  const $=s=>root.querySelector(s),canvas=$('.fitView canvas'),v=stage(canvas),name=$('#firstName');
- name.value=u.name;let tab=0,x,yaw=0,tilt=0,zoom=false,dir='front',stopped=false;
+ name.value=u.name;let tab=0,x,yaw=0,tilt=0,zoom=false,dir='front';
  let redraw=0,dress=false;
  // Camera, selection, drag and resize can all change in one display frame.
  function repaint(updateLook=false){
@@ -49,9 +50,9 @@ export function createPlayer(root,draft,back,next){
   })
  }
  const resize=new ResizeObserver(()=>repaint());resize.observe(canvas);
- const mini=document.createElement('canvas'),thumb=stage(mini,true,true),cache=new Map();
- let job=0;
- function done(){stopped=true;cancelAnimationFrame(redraw);cancelAnimationFrame(job);resize.disconnect();thumb.dispose();v.dispose()}
+ const tiles=outfitPreviews($('#firstOptions'));
+ const warm=setTimeout(warmPreviews,220);
+ function done(){clearTimeout(warm);cancelAnimationFrame(redraw);resize.disconnect();tiles.dispose();v.dispose()}
  function point(k){
   const zoomButton=$('[data-camera=zoom]');
   if(k==='zoom')zoom=!zoom;
@@ -74,13 +75,8 @@ export function createPlayer(root,draft,back,next){
   if(dir){$('[data-camera='+dir+']').setAttribute('aria-pressed','false');dir='';$('#angleText').textContent='Xoay tự do'}
  };
  function previews(){
-  cancelAnimationFrame(job);
-  const queue=Array.from(root.querySelectorAll('.cuts canvas'));
-  function step(){
-   if(stopped)return;
-   const end=performance.now()+9;
-   while(queue.length){
-    const el=queue.shift(),{slot,index}=el.parentElement.dataset;
+  for(const el of root.querySelectorAll('.cuts canvas')){
+    const {slot,index}=el.parentElement.dataset;
     const look=u.look.slice();
     if(+slot<29||+slot>31){look[29]=0;look[30]=0;look[31]=0}
     if([7,9,10,12,16,17].includes(+slot)){look[19]=0;look[20]=0;look[18]=0}
@@ -89,26 +85,17 @@ export function createPlayer(root,draft,back,next){
     if(+slot===24)look[23]=0;
     if(+slot===23)look[24]=0;
     look[+slot]=+index;
-    const key=[u.hero,slot,...look].join(',');
-    let tile=cache.get(key);
-    if(!tile){
-     thumb.view(+slot===7&&+index===6?1.17:-.15,0,frames[slot]||false);
-     thumb.dress(u.hero,look,frames[slot]||false);
-     tile=document.createElement('canvas');tile.width=tile.height=100;
-     tile.getContext('2d').drawImage(mini,0,0,100,100);
-     if(cache.size>90)cache.clear();cache.set(key,tile)
-    }
-    el.getContext('2d').drawImage(tile,0,0);
-    if(performance.now()>end)break
-   }
-   if(queue.length)job=requestAnimationFrame(step)
+    const angle=+slot===7&&+index===6?1.17:-.15;
+    el.dataset.look=JSON.stringify([u.hero,look,angle,frames[slot]||false])
   }
-  job=requestAnimationFrame(step)
+  tiles.update()
  }
- function show(){
+ function show(updateLook=true){
   root.dataset.theme=u.hero===1?'ocean':'peach';
-  $('#gender').innerHTML=choices.map(h=>'<button data-h="'+h+'"'+pressed(h===u.hero)+'>'+symbol(h===1?'boy':'girl')+genders[h]+'</button>').join('');
-  $('.firstTabs').innerHTML=tabs.map(([label,icon],n)=>'<button data-t="'+n+'" aria-label="'+label+'" title="'+label+'"'+pressed(n===tab)+'>'+symbol(icon)+'<span>'+label+'</span></button>').join('');
+  if(!$('#gender').childElementCount)$('#gender').innerHTML=choices.map(h=>'<button data-h="'+h+'"'+pressed(h===u.hero)+'>'+symbol(h===1?'boy':'girl')+genders[h]+'</button>').join('');
+  if(!$('.firstTabs').childElementCount)$('.firstTabs').innerHTML=tabs.map(([label,icon],n)=>'<button data-t="'+n+'" aria-label="'+label+'" title="'+label+'"'+pressed(n===tab)+'>'+symbol(icon)+'<span>'+label+'</span></button>').join('');
+  for(const b of $('#gender').children)b.setAttribute('aria-pressed',String(+b.dataset.h===u.hero));
+  for(const b of $('.firstTabs').children)b.setAttribute('aria-pressed',String(+b.dataset.t===tab));
   const list=$('#firstOptions');
   list.innerHTML=tabs[tab].slice(2).map(slot=>{
    const o=options[slot-7],index=u.look[slot],colors=o.colors;
@@ -119,8 +106,7 @@ export function createPlayer(root,draft,back,next){
      (colors?'<i style="--paint:'+(swatch?paint(swatch):'linear-gradient(135deg,#e5f2ff 46%,#cf5767 46% 54%,#fff 54%)')+'"></i>'+(slot===15?label:''):'<canvas width="100" height="100" aria-hidden="true"></canvas>')+'</button>'
    }).join('')+'</div></div>'
   }).join('');
-  if(tab===3||tab===6)list.insertAdjacentHTML('beforeend','<div class="growthHint">'+symbol('lock')+' Làm nhiệm vụ để mở thêm đồ.</div>');
-  repaint(true);previews()
+  repaint(updateLook);previews()
  }
  $('.sheet').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -130,18 +116,28 @@ export function createPlayer(root,draft,back,next){
    u.hero=+h;
    if(!fitting.has(u.hero))fitting.set(u.hero,initialLook(u.hero));
    u.look=fitting.get(u.hero);
-   point('front')
+   zoom=false;point('front')
   }else if(t!==undefined){
+   if(tab===+t)return;
    tab=+t;$('#firstOptions').scrollTop=0;
    zoom=false;point('front')
   }else if(slot!==undefined){
+   if(b.getAttribute('aria-pressed')==='true')return;
    u.look=choose(u.look,+slot,items(+slot)[+index]);fitting.set(u.hero,u.look);
    if(+slot===20&&+index)u.look[19]=0;
    if(+slot===19&&+index)u.look[20]=0;
    if(+slot===7&&u.look[19]===1)u.look[19]=0;
-   if(+slot===7&&+index===6)point('turnR')
+   if(+slot===7&&+index===6)point('turnR');
+   const part=b.closest('.part');
+   part.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+   b.setAttribute('aria-pressed','true');
+   part.querySelector('p b').textContent=options[slot-7].list[index];
+   repaint(true);
+   if($('#firstOptions').childElementCount>1)previews();
+   return
   }else return;
-  show()
+  show(t===undefined);
+  if(t!==undefined)b.scrollIntoView({block:'nearest',inline:'center'})
  };
  $('#returnGate').onclick=()=>{done();back()};
  $('#choosePin').onclick=()=>{
@@ -152,5 +148,5 @@ export function createPlayer(root,draft,back,next){
  };
  name.oninput=()=>$('.warn').textContent='';
  name.onkeydown=e=>{if(e.key==='Enter')name.blur()};
- show()
+ show();$('[data-camera=front]').setAttribute('aria-pressed','true')
 }

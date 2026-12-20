@@ -1,4 +1,4 @@
-import {Group} from './three.module.min.js?v=b78cc6f1dc90';
+import {Group} from './three.module.min.js?v=613145a61d6b';
 
 // One skeleton per fitting room. A cached outfit owns only its attachments
 // and joint transforms. Compatible limbs and blinking eyes are shared even

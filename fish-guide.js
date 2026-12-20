@@ -1,9 +1,9 @@
-import {previewQueue} from './preview-queue.js?v=b78cc6f1dc90';
-import * as T from './three.module.min.js?v=b78cc6f1dc90';
-import {studio} from './models.js?v=b78cc6f1dc90';
-import {software} from './render.js?v=b78cc6f1dc90';
-import {swimmer} from './reef-models.js?v=b78cc6f1dc90';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=b78cc6f1dc90';
+import {previewQueue} from './preview-queue.js?v=613145a61d6b';
+import * as T from './three.module.min.js?v=613145a61d6b';
+import {studio} from './models.js?v=613145a61d6b';
+import {software} from './render.js?v=613145a61d6b';
+import {swimmer} from './reef-models.js?v=613145a61d6b';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=613145a61d6b';
 
 export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
  '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*50+'%"></span>':
@@ -16,7 +16,8 @@ export function illustrations(book){
  return {draw:queue.update,dispose(){book.removeEventListener('close',queue.reset);queue.dispose();studio?.dispose()}}
 }
 export function specimenStudio(){
- const scratch=document.createElement('canvas'),renderer=software(scratch,true);
+ const canvas=()=>globalThis.document?.createElement('canvas')??new OffscreenCanvas(280,176);
+ const scratch=canvas(),renderer=software(scratch,true);
  const scene=new T.Scene(),kit=studio({compact:true});
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,12);
  camera.position.z=5;
@@ -39,7 +40,7 @@ export function specimenStudio(){
   camera.position.x=(box.min.x+box.max.x)/2;camera.position.y=(box.min.y+box.max.y)/2;
   camera.top=h;camera.bottom=-h;camera.left=-h*280/176;camera.right=-camera.left;
   camera.updateProjectionMatrix();renderer.render(scene,camera);
-  const tile=document.createElement('canvas');
+  const tile=canvas();
   tile.width=280;tile.height=176;tile.getContext('2d').drawImage(scratch,0,0,tile.width,tile.height);
   model.dispose();
   return tile

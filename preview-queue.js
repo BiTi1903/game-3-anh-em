@@ -1,39 +1,105 @@
-// Share the scheduling policy, not the model or renderer. Work only on visible
-// uncached portraits and drop the queue when a panel changes.
+// One worker shared by the dressing room, nursery and aquarium. Do not post
+// a backlog of obsolete looks when the player swipes through several tabs.
+let worker,disabled=false,id=0,expiry;
+const requests=new Map();
+function retire(){
+ clearTimeout(expiry);worker?.terminate();worker=null;
+ for(const resolve of requests.values())resolve(null);
+ requests.clear()
+}
+function unavailable(){
+ disabled=true;retire()
+}
+export function warmPreviews(){
+ if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
+ try{
+  if(!worker){
+   worker=new Worker(new URL('./preview-worker.js?v=613145a61d6b',import.meta.url),{type:'module'});
+   worker.onmessage=({data})=>{
+    const resolve=requests.get(data.id);
+    if(!resolve){data.image?.close();return}
+    requests.delete(data.id);resolve(data.image);
+    if(!requests.size){clearTimeout(expiry);expiry=setTimeout(retire,8000)}
+   };
+   worker.onerror=e=>{e.preventDefault();unavailable()};
+   worker.onmessageerror=unavailable;
+   expiry=setTimeout(retire,8000)
+  }
+  return worker
+ }catch{unavailable();return null}
+}
+function offscreen(type,key){
+ if(!warmPreviews())return null;
+ try{
+  clearTimeout(expiry);
+  expiry=setTimeout(unavailable,5000);
+  const order=++id;
+  worker.postMessage({type,key,id:order});
+  return new Promise(resolve=>requests.set(order,resolve))
+ }catch{unavailable();return null}
+}
+
+// Only finished bitmaps survive a panel close. The cache is bounded per kind.
+const stores=new Map();
 export function previewQueue(root,attribute,capacity,draw){
- const cache=new Map(),pending=new Set();
- let frame=0;
+ if(!stores.has(attribute))stores.set(attribute,new Map());
+ const cache=stores.get(attribute),pending=new Set();
+ let frame=0,version=0,busy=false,observer;
  function copy(node,image){
-  node.getContext('2d').drawImage(image,0,0);
+  const ctx=node.getContext('2d');
+  ctx.clearRect(0,0,node.width,node.height);
+  ctx.drawImage(image,0,0,node.width,node.height);
+  node.paintedKey=node.getAttribute(attribute);
   node.classList.add('painted')
  }
- function next(){
-  frame=0;
-  const first=pending.values().next().value;
-  if(!first||!root.isConnected||root.matches('dialog:not([open])'))return;
-  const key=first.getAttribute(attribute);
-  const image=cache.get(key)||draw(key);
-  if(!cache.has(key)&&cache.size>=capacity)cache.delete(cache.keys().next().value);
-  cache.set(key,image);
-  for(const node of pending)if(node.getAttribute(attribute)===key){
-   copy(node,image);observer.unobserve(node);pending.delete(node)
-  }
-  if(pending.size)frame=requestAnimationFrame(next)
+ function schedule(){
+  if(!busy&&!frame&&pending.size)frame=requestAnimationFrame(next)
  }
- const observer=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-   if(isIntersecting&&root.contains(target))pending.add(target);
-   else pending.delete(target)
-  }
-  if(!frame&&pending.size)frame=requestAnimationFrame(next)
- },{root,rootMargin:'48px'});
- function reset(){observer.disconnect();pending.clear();cancelAnimationFrame(frame);frame=0}
+ async function next(){
+  frame=0;
+  if(!root.isConnected||root.matches('dialog:not([open])'))return;
+  const node=pending.values().next().value;
+  if(!node)return;
+  const key=node.getAttribute(attribute),stamp=version;
+  busy=true;
+  try{
+   let image=cache.get(key);
+   if(!image){
+    image=await offscreen(attribute,key);
+    if(stamp!==version||!root.isConnected){image?.close();return}
+    if(!pending.has(node)){image?.close();return}
+    image??=draw(key);
+    if(cache.size>=capacity){
+     const oldest=cache.keys().next().value;
+     cache.get(oldest).close?.();cache.delete(oldest)
+    }
+    cache.set(key,image)
+   }
+   for(const el of pending)if(el.getAttribute(attribute)===key){
+    pending.delete(el);observer.unobserve(el);copy(el,image)
+   }
+  }finally{busy=false;schedule()}
+ }
+ function reset(){
+  version++;observer?.disconnect();observer=null;pending.clear();cancelAnimationFrame(frame);frame=0
+ }
  function update(){
   reset();
+  observer=new IntersectionObserver((entries,source)=>{
+   if(source!==observer)return;
+   for(const {target,isIntersecting} of entries){
+    if(isIntersecting&&root.contains(target))pending.add(target);
+    else pending.delete(target)
+   }
+   schedule()
+  },{root,rootMargin:'14px'});
   for(const el of root.querySelectorAll('['+attribute+']')){
-   const hit=cache.get(el.getAttribute(attribute));
-   if(hit)copy(el,hit);else observer.observe(el)
+   const key=el.getAttribute(attribute),hit=cache.get(key);
+   if(hit){
+    if(el.classList.contains('painted')&&el.paintedKey===key)continue;
+    cache.delete(key);cache.set(key,hit);copy(el,hit)
+   }else{el.classList.remove('painted');observer.observe(el)}
   }
  }
- return {update,reset,dispose(){reset();cache.clear()}}
+ return {update,reset,dispose:reset}
 }

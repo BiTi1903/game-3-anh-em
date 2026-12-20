@@ -1,20 +1,20 @@
-import {inherited} from './pet-traits.js?v=b78cc6f1dc90';
-import {brilliantCut} from './gem-cut.js?v=b78cc6f1dc90';
-import {sculpted} from './sculpt.js?v=b78cc6f1dc90';
-import {armSkin,legSkin} from './figure.js?v=b78cc6f1dc90';
-import {hairOf,shirtOf} from './garment-colors.js?v=b78cc6f1dc90';
-import {tailoring} from './tailoring.js?v=b78cc6f1dc90';
-import {atelier} from './atelier.js?v=b78cc6f1dc90';
-import {compactSurface} from './mesh-lod.js?v=b78cc6f1dc90';
-import {hairLocks} from './runway.js?v=b78cc6f1dc90';
-import {gait} from './locomotion.js?v=b78cc6f1dc90';
-import {makePet,animatePet,petGrowth} from './pets.js?v=b78cc6f1dc90';
-import {adorn} from './finery.js?v=b78cc6f1dc90';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=b78cc6f1dc90';
-import * as T from './three.module.min.js?v=b78cc6f1dc90';
-import {RoundedBoxGeometry} from './rounded.js?v=b78cc6f1dc90';
-import {thumb} from './food-art.js?v=b78cc6f1dc90';
-import {mealModel} from './meal-model.js?v=b78cc6f1dc90';
+import {inherited} from './pet-traits.js?v=613145a61d6b';
+import {brilliantCut} from './gem-cut.js?v=613145a61d6b';
+import {sculpted} from './sculpt.js?v=613145a61d6b';
+import {armSkin,legSkin} from './figure.js?v=613145a61d6b';
+import {hairOf,shirtOf} from './garment-colors.js?v=613145a61d6b';
+import {tailoring} from './tailoring.js?v=613145a61d6b';
+import {atelier} from './atelier.js?v=613145a61d6b';
+import {compactSurface} from './mesh-lod.js?v=613145a61d6b';
+import {hairLocks} from './runway.js?v=613145a61d6b';
+import {gait} from './locomotion.js?v=613145a61d6b';
+import {makePet,animatePet,petGrowth} from './pets.js?v=613145a61d6b';
+import {adorn} from './finery.js?v=613145a61d6b';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=613145a61d6b';
+import * as T from './three.module.min.js?v=613145a61d6b';
+import {RoundedBoxGeometry} from './rounded.js?v=613145a61d6b';
+import {thumb} from './food-art.js?v=613145a61d6b';
+import {mealModel} from './meal-model.js?v=613145a61d6b';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -70,7 +70,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
   }
   return cached(textures,key,()=>{
-   const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h,c);
+   const c=globalThis.document?.createElement('canvas')??new OffscreenCanvas(w,h);c.width=w;c.height=h;paint(c.getContext('2d'),w,h,c);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?2:4;return t
   })
  }

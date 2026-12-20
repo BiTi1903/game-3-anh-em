@@ -1,4 +1,4 @@
-import {extendCatalog} from './atelier.js?v=b78cc6f1dc90';
+import {extendCatalog} from './atelier.js?v=613145a61d6b';
 // 0–6 keep the original equipment slots for existing profiles.
 export const hairPaint=[0,0x432538,0x965134,0xffb23e,0xfa5c93,0xb08bea,0x469bde,0x60ccb3,0xe0dcec,0xcb3846];
 export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0xffebde,0xffd4be,0xf5c6a0,0xe7b798,0xd69b79,0xb9795d,0x995940,0x784635,0x60382e,0x42251f];
@@ -85,9 +85,9 @@ const cuts={
  44:[[0,2,4,5,7],[0,1,3,6,8]],
  48:[[0,1,3,6],[0,2,4,5,7]]
 };
+const indices=options.map(o=>o.list.map((_,i)=>i));
 function lineup(hero,slot){
- const o=options[slot-7];
- return cuts[slot]?.[hero]||o.list.map((_,i)=>i)
+ return cuts[slot]?.[hero]||indices[slot-7]
 }
 export function fits(hero,slot,index){
  if(fixedSlots.includes(slot))return index===0;

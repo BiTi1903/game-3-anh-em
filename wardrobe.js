@@ -1,4 +1,4 @@
-import {options,offer,fits,fixedSlots} from './closet.js?v=b78cc6f1dc90';
+import {options,offer,fits,fixedSlots} from './closet.js?v=613145a61d6b';
 const outfits=[
 null,
 ['Không đội','Mầm non','Vòng thiên sứ','Vương miện cổ'],
@@ -14,12 +14,16 @@ null,
 const original=[-1,19,25,26,-1,-1,27];
 const overrides={19:[20,34,43],20:[19,34,43],34:[19,20,43],43:[19,20,34],25:[41],41:[25],26:[42],42:[26],27:[36],36:[27],37:[40]};
 const thresholds={19:[1,6,3],27:[1,2,2]};
+// The catalogue is shared. Ownership and prices are read from the player.
+const catalogue=new Map();
 export function items(slot){
+ if(catalogue.has(slot))return catalogue.get(slot);
  const o=options[slot-7],old=original.indexOf(slot);
  const list=o.list.map((name,i)=>({name,i,key:slot,color:o.colors?.[i]}));
  if(old>=0)outfits[old].slice(1).forEach((name,n)=>{
   list.push({name,i:n+1,key:old})
  });
+ catalogue.set(slot,list);
  return list
 }
 export function selected(look,slot){

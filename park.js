@@ -1,5 +1,5 @@
-import {locationOf} from './farm.js?v=b78cc6f1dc90';
-import {group} from './models.js?v=b78cc6f1dc90';
+import {locationOf} from './farm.js?v=613145a61d6b';
+import {group} from './models.js?v=613145a61d6b';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.

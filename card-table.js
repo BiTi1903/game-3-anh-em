@@ -1,5 +1,5 @@
-import {deal,playCards,suggest,validPlay} from './tien-len.js?v=b78cc6f1dc90';
-import {request} from './duels.js?v=b78cc6f1dc90';
+import {deal,playCards,suggest,validPlay} from './tien-len.js?v=613145a61d6b';
+import {request} from './duels.js?v=613145a61d6b';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';

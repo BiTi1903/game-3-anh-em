@@ -1,11 +1,11 @@
-import {present} from './frame-meter.js?v=b78cc6f1dc90';
-import {park,signature} from './park.js?v=b78cc6f1dc90';
-import * as T from './three.module.min.js?v=b78cc6f1dc90';
-import {studio,group} from './models.js?v=b78cc6f1dc90';
-import {frameBudget} from './frame-budget.js?v=b78cc6f1dc90';
-import {rendererFor,constrained} from './render.js?v=b78cc6f1dc90';
-import {terrainWindow} from './terrain-view.js?v=b78cc6f1dc90';
-import {buildIsland} from './pet-islands.js?v=b78cc6f1dc90';
+import {present} from './frame-meter.js?v=613145a61d6b';
+import {park,signature} from './park.js?v=613145a61d6b';
+import * as T from './three.module.min.js?v=613145a61d6b';
+import {studio,group} from './models.js?v=613145a61d6b';
+import {frameBudget} from './frame-budget.js?v=613145a61d6b';
+import {rendererFor,constrained} from './render.js?v=613145a61d6b';
+import {terrainWindow} from './terrain-view.js?v=613145a61d6b';
+import {buildIsland} from './pet-islands.js?v=613145a61d6b';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -204,6 +204,8 @@ export function habitatScene(){
   const z=caret?0:Math.max(-rz,Math.min(rz,(focus?.homeZ||0)*factor+panZ));
   camera.position.set(x,30*Math.sin(.66),z+30*Math.cos(.66));
   camera.lookAt(x,0,z);
+  const reset=host.querySelector('[data-view=front]');
+  if(reset)reset.textContent=Math.round(zoom*10)/10+'×';
   camera.zoom=caret?Math.max(zoom,count>3?1.39:1.18):zoom;camera.clearViewOffset();
   if(caret&&focus){
    const target=new T.Vector3(focus.homeX,.38*focus.radius,focus.homeZ);
