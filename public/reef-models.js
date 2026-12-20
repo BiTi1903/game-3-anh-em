@@ -6,13 +6,9 @@ import {species} from './aquarium.js';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
- const library=new Map();
  return (p,name,c,x=0,y=0,z=0)=>{
-  if(!library.has(name)){
-   const geo=sculpted(name+(small?'L':''),reefData);
-   geo.shared=true;library.set(name,geo)
-  }
-  return kit.mesh(p,library.get(name),c,x,y,z)
+  const id=name+(small?'L':'');
+  return kit.mesh(p,kit.geo('reef:'+id,()=>sculpted(id,reefData)),c,x,y,z)
  }
 }
 
@@ -25,8 +21,9 @@ export function swimmer(kit,parent,fish,small,cpu){
  const disc=[1,2,6].includes(id),ray=id===9,puffer=id===8,koi=[3,5,10,11,13].includes(id),veil=[4,7,11,13,14].includes(id);
  const tall=ray?.115:puffer?.405:disc?.43:koi?.2:.276;
  const wide=ray?.41:puffer?.375:disc?.15:.19;
- const root=group(parent),bones=[],geo=sculpted((small?'small':'fish')+id,reefData);
- geo.rotateZ(-Math.PI/2);
+ const key=(small?'small':'fish')+id;
+ // Bones, colours and CPU deformation stay private to each swimmer.
+ const root=group(parent),bones=[],geo=kit.geo('body:'+key,()=>sculpted(key,reefData).rotateZ(-Math.PI/2)).clone();
  const shape=shapes(kit,small);
  const inkMark=new T.Color([0,0xffefae,0x74ecff,0xc992ff][fish.mark||0]);
  const pts=geo.attributes.position.array.slice(),rgb=[],skin=[],weights=[];
@@ -72,9 +69,9 @@ export function swimmer(kit,parent,fish,small,cpu){
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
  root.add(body);body.add(bones[0]);
- body.bind(new T.Skeleton(bones));body.frustumCulled=false;
+ body.bind(new T.Skeleton(bones));body.boundingSphere=new T.Sphere(new T.Vector3(),1.38);
  const head=group(root),fans=[],tail=group(bones[4],.09,0,0);
- const eyeX=.318,eyeSize=puffer?.09:ray?.046:id===12?.053:.068;
+ const eyeX=.318,eyeSize=puffer?.097:ray?.053:id===12?.065:.078;
  let cheek=0;
  for(let j=0;j<pts.length;j+=3)if(Math.abs(pts[j]-eyeX)<.056)cheek=Math.max(cheek,Math.abs(pts[j+2]));
  const eyeHeight=tall*(ray?.75:.26);
@@ -84,6 +81,8 @@ export function swimmer(kit,parent,fish,small,cpu){
   ball(head,eyeX,eyeHeight,z,eyeSize*1.12,eyeSize*1.19,.046,0xfff7d9,12);
   ball(head,eyeX+.014,eyeHeight,z+side*.027,eyeSize*.84,eyeSize*.98,.04,ink,12);
   ball(head,eyeX+.036,eyeHeight+.028,z+side*.061,.024,.025,.012,0xffffff,8);
+  ball(head,eyeX+.007,eyeHeight-.028,z+side*.06,.028,.013,.007,0x8770d3,7);
+  if(!small)ball(head,eyeX-.09,eyeHeight-.073,z+side*.024,.041,.014,.015,0xff9c8e,8);
   const flipper=group(root,.095,-tall*.12,side*wide*(ray?.53:.77));
   fans.push(flipper);
   const fin=shape(flipper,ray?'sail':'fan',ray?base:edge);
@@ -100,7 +99,7 @@ export function swimmer(kit,parent,fish,small,cpu){
    whisker.rotation.set(side*.97,.09,.98);whisker.scale.set(.06,.52,.11)
   }
   if(form||id===14){
-   const threads=Math.max(form,id===14?3:1);
+   const threads=small?1:Math.max(form,id===14?3:1);
    for(let i=0;i<threads;i++){
     const silk=shape(tail,'plume',i===0?pattern:i===1?0xffde93:edge);
     silk.rotation.z=Math.PI/2+side*(.2+.26*i);
@@ -114,7 +113,7 @@ export function swimmer(kit,parent,fish,small,cpu){
   lobe.scale.set(side*(veil?1.56:.96),puffer?.51:veil?.77:.81,1);
   const thread=shape(fan,veil?'ribbon':'fan',pattern,-side*.047,0,.004);
   thread.scale.set(side*.41,veil?.7:.76,1.07);
-  if(veil){
+  if(veil&&!small){
    const strand=shape(fan,'ribbon',edge,side*.07);
    strand.scale.set(side*.46,.89,.85)
   }
@@ -146,7 +145,7 @@ export function swimmer(kit,parent,fish,small,cpu){
  batch(head);batch(tail);
  const v=new T.Vector3();
  function animate(t,speed){
-  const wave=t*5+fish.key;
+  const wave=t*(4.1+.25*(id%5))+fish.key;
   for(let i=1;i<5;i++)bones[i].rotation.y=Math.sin(wave-i*.78)*(.046+i*.042)*(1+speed*.56);
   fans.forEach((fin,i)=>{fin.rotation.x=(i?1:-1)*.38*Math.sin(wave*1.17);fin.rotation.z=(ray?.09:.33)*Math.cos(wave)});
   if(id>=7||rare||form>1)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7));
@@ -168,7 +167,7 @@ export function reef(kit,scene,small){
  const tide=group(scene);
  function coral(p,s){
   for(let j=-2;j<=2;j++){
-   const b=shape(p,'branch',j%2?s:0xfc9679,j*.042,0,j*.021);
+   const b=shape(p,'branch',j%2?s:0xff8b94,j*.042,0,j*.021);
    b.rotation.z=-j*.44;b.scale.set(j<0?-1:1,.88+.2*Math.cos(j*4),1);
    if(!small||j===0){
     const bud=shape(p,'branch',0xffb773,j*.11,.19,j*.013);
@@ -178,13 +177,13 @@ export function reef(kit,scene,small){
  }
  function leaves(p){
   for(let j=-2;j<=2;j++){
-   const leaf=shape(p,'blade',j%2?0x0e957f:0x41c597,j*.084,0,.058*Math.cos(j*3));
+   const leaf=shape(p,'blade',j%2?0x0e957f:0x4fddaa,j*.084,0,.058*Math.cos(j*3));
    leaf.scale.set(j<0?-1:1,.91+.22*Math.sin(j*4),1);
    leaf.rotation.z=-j*.27
   }
  }
  function shell(p){
-  for(let j=-4;j<=4;j++)for(const half of [-1,1]){
+  for(let j=-4;j<=4;j+=small?2:1)for(const half of [-1,1]){
    const rib=shape(p,'shell',j%2?0xffad9c:0xffdcc4,0,.05,-.18);
    rib.rotation.order='XZY';rib.rotation.x=half>0?.34:1.36;rib.rotation.z=j*.27
   }
@@ -264,7 +263,8 @@ export function reef(kit,scene,small){
    petal.rotation.order='YXZ';petal.rotation.y=a;petal.rotation.x=i%2?.74:1.08;
    petal.scale.set(.81,.64,.6)
   }
-  ball(p,0,.32,0,.12,.18,.12,0xffde7d,9)
+  ball(p,0,.32,0,.14,.17,.14,0xffb52f,9);
+  for(let j=0;j<5;j++)ball(p,.114*Math.cos(j*1.257),.39,.114*Math.sin(j*1.257),.047,.063,.047,0xfff2af,7)
  }
  const habitat=group(scene);
  let current=-1;
@@ -288,8 +288,8 @@ export function reef(kit,scene,small){
  function furnish(list,reach){
   kit.clear(ornaments);
   for(const {x,z,type,rank=1} of list){
-   const p=group(ornaments,x*reach,-2.27,z*2.3);
-   p.scale.setScalar(1.68+.13*(rank-1));
+   const p=group(ornaments,x*reach,-2.28,z*1.84-.48);
+   p.scale.setScalar((list.length>5?1.14:1.48)+.1*(rank-1));
    if(rank>1)for(const d of [-1,1]){
     const leaf=shape(p,'blade',type%2?0xa480e2:0x38cbb5,d*.221,0,-.073);
     leaf.scale.setScalar(.51);leaf.rotation.z=-d*.58;

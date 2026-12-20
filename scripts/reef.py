@@ -35,14 +35,18 @@ for n,(h,w,lip,radii) in enumerate(profiles):
         crown = [.032,.14,.21,.06,.024,.03,.18,.12,-.034,-.02,.01,.052,.081,.092,.127][n]
         ridge = max(0, 1-abs(j-5)/2.5)*crown
         waist = (1-.18*max(0, 1-abs(j-2)/1.8)) if n in (1,2,6,8,12) else 1
-        rows.append((back-ridge*h*.55,x,0,h*r*waist*(1+ridge),w*r**.89*waist,0))
+        # Wide cheek under the eye, raised lip and a tapered caudal peduncle.
+        cheek=max(0,1-abs(j-7)/2.7)
+        tail=max(0,1-abs(j-1)/1.8)
+        rows.append((back-ridge*h*.56+.012*cheek,x,0,h*r*waist*(1+ridge+.09*cheek-.13*tail),
+                     w*r**.89*waist*(1+.105*cheek-.15*tail),0))
         if j:
             prev=rows[-2]
             mid=tuple((a+b)*.5 for a,b in zip(prev,rows[-1]))
             rows.insert(-1,mid)
     rows.append((-lip,.592,0,.013,.022,0))
-    sculpt('fish'+str(n),rows,14,1)
-    sculpt('small'+str(n),rows[::2]+[rows[-1]],10,0)
+    sculpt('fish'+str(n),rows,12,1)
+    sculpt('small'+str(n),rows[::2]+[rows[-1]],9,0)
 
 # Sail, sickle, fan, and silk tail lobes. Their roots pivot independently.
 pieces={
@@ -59,6 +63,10 @@ pieces={
  'gem':[(0,0,0,.105,.121,0),(-.01,.58,.008,.117,.116,.03),(.026,.83,.009,.01,.01,0)]
 }
 for key,rows in pieces.items():
+    if key in ('fan','ribbon','plume','fluke','shell','blade','sail','branch'):
+        # Curved leading edge and a broad ribbon catching the rim light.
+        rows=[(x+.095*y*y,y,z+.075*sin(y*4),rx*(1+.19*sin(y*3)),rz,twist-.24*y)
+              for x,y,z,rx,rz,twist in rows]
     sculpt(key,rows,8,0 if key=='gem' else 1)
     sculpt(key+'L',rows,6,0)
 out=Path(__file__).resolve().parents[1]/'public'/'reef-data.js'

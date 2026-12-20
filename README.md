@@ -52,7 +52,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh. Trong Chụp riêng, kéo để xoay góc máy 3D, dùng thanh thu phóng và bấm **Giữ dáng** nếu cần. Chọn **Chụp ảnh** rồi tải PNG 1800 × 2250 hoặc chụp lại.
 * **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
 * **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Hai người chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
-* **Nuôi cá** trong Chọn trò → Thư giãn. Xoay ngang điện thoại để ngắm bể rộng hơn, chụm hoặc mở hai ngón để thu phóng. Bể và các đảo Pet có góc nhìn cố định. Chạm nước để thả mồi. Bấm **?** để xem hướng dẫn. Mỗi 5 lượt ăn cần dọn bể. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc. Mỗi cá có thể ăn sau 36 giây. Từ bữa thứ hai, giữ sức khỏe từ 70%, vui từ 50% và đợi đói ít nhất 45% để kiếm thêm 2 ngọc. Cá hòa đồng còn được thêm 1 ngọc khi có bạn cùng loài trong bể.
+* **Nuôi cá** mở trực tiếp từ sảnh. Xoay ngang điện thoại để ngắm bể rộng hơn, chụm hoặc mở hai ngón để thu phóng. Bể và các đảo Pet có góc nhìn cố định. Chạm nước để thả mồi. Bấm **?** để xem hướng dẫn. Cho tối đa 5 cá ăn cùng lúc. Bộ lọc chứa được 5, 10, 15 hoặc 20 lượt ăn tùy cấp bể. Trong **Đàn cá**, bạn có thể chuyển tối đa 20 cá sang bể phụ và giữ nguyên cấp, hoa văn và bậc tiến hóa. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc. Mỗi cá có thể ăn sau 36 giây. Từ bữa thứ hai, giữ sức khỏe từ 70%, vui từ 50% và đợi đói ít nhất 45% để kiếm thêm 2 ngọc. Cá hòa đồng còn được thêm 1 ngọc khi có bạn cùng loài trong bể.
 * **Thư viện cá → Lai tạo** ưu tiên cặp đủ cấp có độ thân thiết cao nhất cho loài đang xem. Cá con có thể thừa hưởng hoa văn hoặc sinh hoa văn mới. Lần lặn đầu ở mỗi vùng mở một cảnh trong **Trang trí**. Cho cá ăn tại vùng ưa thích để thêm 1 điểm thân thiết mỗi bữa. Khảo sát đủ số lượt ở Rừng tảo, Rạn tím, Vực ánh trăng và Đền sao để nhận ngọc, lượt tưới và hạt hiếm trong **Lặn biển**. Lượt tưới tự dùng khi gieo và giảm 25% thời gian trồng.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
@@ -120,6 +120,12 @@ Các dự án công khai sau cung cấp ví dụ về cơ chế chơi và cách 
 * [Live Portrait Maker](https://github.com/zephyo/Live-Portrait-Maker/blob/master/Scripts/DressManager.cs) và [MakeHuman](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/plugins/3_libraries_clothes_chooser.py) minh họa cách quản lý lớp trang phục và vùng bị che khi thay đồ.
 
 
+### Hành trình qua ba khu
+
+* Ở **Nông trại**, vào **Xưởng** để làm bánh mì và mứt dâu. Cất hai món rồi vào **Giao hàng** để đổi lấy sao và ngọc. Món trong kho cũng có thể đổi thành phần ăn. Từ tầng ba, xem mục tiêu của tầng trong **Hành trình**.
+* Ở **Đảo Pet**, thu mảnh sau khi Pet làm việc. Dùng 5 mảnh hoặc 1 cổ vật để mở Ánh kim. Trong **Xây đảo**, chọn công trình rồi cất và đặt lại khi cần, giữ nguyên cấp đã mua.
+* Dùng ngọc kiếm được từ **Nuôi cá** để xây công trình. Khi khảo sát xong một vùng biển, nhận thưởng để mang lượt tưới và hạt giống về vườn.
+
 ### Thư viện và nâng cấp
 
 * Trong **Nuôi cá → Thư viện**, chạm hình để xem tên, độ hiếm, môi trường, giá và cặp bố mẹ nếu có. Chọn số cá để mở đúng cá thể trong **Đàn cá**. Cấp tăng theo bữa ăn. Các bậc Vây lụa, Vảy ngọc và Vương miện cần cấp 2, 4 và 6, cùng 6, 18 và 36 điểm thân thiết. Mỗi bậc tăng ngọc khi ăn và giảm thời gian lặn. Trong **Trang trí**, chọn một trong ba hàng, rồi chạm vào bể để đặt. Mỗi vật có thể nâng đến cấp 3.
@@ -134,6 +140,9 @@ Bản này dùng Blender 5.3.1. Chạy từ thư mục gốc của dự án.
 ```sh
 blender -b --factory-startup -P scripts/sculpt.py
 blender -b --factory-startup -P scripts/reef.py
+blender -b --factory-startup -P scripts/archipelago.py
 ```
+
+Lệnh thứ ba dựng ảnh WebP của bốn đảo, năm tầng vườn, chậu và 15 nông sản trong `public/art`. Có thể chạy riêng với `python scripts/archipelago.py` và `bpy==5.3.1`.
 
 Nếu đã cài mô-đun Python `bpy==5.3.1`, có thể dùng `python scripts/sculpt.py` và `python scripts/reef.py`. Hai lệnh xuất lần lượt `public/sculpt-data.js` và `public/reef-data.js`. Các chi tiết tóc, trang phục, Pet, rồng, chậu và cây được định nghĩa trong `scripts/sky_studio.py`. Các mẫu mới có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.

@@ -64,11 +64,11 @@ try{
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
  await reachable('#snap10,#printName');
  await click('#modal .exit');
- await click('#map');await click('#modal [data-act=fish]');
+ await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=feed],[data-reef=book],[data-reef=exit]');
  await click('[data-reef=feed]');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
- await click('[data-reef=exit]');await click('#modal [data-act=kitchen]');
+ await click('[data-reef=exit]');await click('#map');await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();
  await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=poses],.panTop [data-pan=back]');
  assert.equal(await page.locator('.panTop [data-pan=book]').evaluate(e=>getComputedStyle(e).color),'rgb(18, 55, 86)');
@@ -103,7 +103,7 @@ try{
  await farm('exit');
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
  assert.equal(await page.locator('#profile progress').getAttribute('value'),'3');
- await click('#map');await click('#modal [data-act=fish]');await click('[data-reef=book]');
+ await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
  const hunger=page.locator('[data-vital="0"]'),initial=await hunger.innerText();
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
  await page.waitForFunction(value=>document.querySelector('[data-vital="0"]').textContent!==value,initial);

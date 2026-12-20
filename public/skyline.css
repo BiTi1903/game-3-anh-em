@@ -36,3 +36,5 @@ body :is(#lobby,#modal,#tableGames) button:focus-visible{outline:3px solid #1858
  body #lobby :is(#menu,#hobbies) button.glass{transition:translate .16s ease,filter .16s ease}
  body #lobby :is(#menu,#hobbies) button.glass:hover{translate:0 -2px;filter:brightness(1.04)}
 }
+
+body #lobby #hobbies button[data-act=fish]{--wash:#ccf9ff;--edge-color:#267a99;--base-color:#8bd6e2}

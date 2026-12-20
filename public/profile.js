@@ -35,7 +35,7 @@ const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
 let loginName='',preferencesKey='';
 function progressData(user){
- const data={...user};
+ const data={...user};delete data._steps;
  for(const key of deviceFields)delete data[key];
  return data
 }
@@ -72,6 +72,7 @@ function activate(r){
  last=JSON.stringify(progressData(data));
  const prefs=read(preferencesKey,{});
  const u=player(data);
+ u._steps=data===pending?.data?pending.steps||[]:[];
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
 }
@@ -209,7 +210,7 @@ export function playerCloud({user,toast,panel,act}){
   const el=document.querySelector('#syncNote');if(el)el.textContent=msg
  }
  function cache(){
-  try{localStorage.setItem(cacheKey,JSON.stringify({rev,data:progressData(user)}))}
+  try{localStorage.setItem(cacheKey,JSON.stringify({rev,data:progressData(user),steps:user._steps}))}
   catch{toast('Không thể lưu tạm trên máy.')}
  }
  function save(){
@@ -224,8 +225,9 @@ export function playerCloud({user,toast,panel,act}){
   clearTimeout(timer);
   if(!dirty||conflict||expired)return;
   if(inFlight)return inFlight;
-  const snap=last;
-  inFlight=api('save',{data:JSON.parse(snap),rev}).then(r=>{
+  const snap=last,steps=user._steps?.slice()||[];
+  inFlight=api('save',{data:JSON.parse(snap),rev,steps}).then(r=>{
+   user._steps?.splice(0,steps.length);
    rev=r.rev;dirty=last!==snap;
    if(dirty)cache();else remove(cacheKey);
    update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')

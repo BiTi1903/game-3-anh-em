@@ -20,12 +20,34 @@ export function habitatScene(){
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
  const renderer=rendererFor(canvas,true,{antialias:!small,pixelLimit:212000});
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,80);
- const detail=!renderer.cpu&&document.body.dataset.graphics==='detail';
+ const detail=!renderer.cpu&&!small&&Math.min(innerWidth,innerHeight)>=640;
  const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{last=0}:undefined}),actors=new Map();
  const distant=studio({compact:true,distant:true});
  // Scenery sits behind the selected high-detail pet. Cache the lighter
  // terrain kit across visits and keep the actor's full articulated rig.
- const terrainKit=small?distant:detail?studio({compact:true}):kit;
+ const terrainKit=distant;
+ // When many pets share a narrow viewport, keep the terrain in a separate
+ // canvas at native resolution. Rebuild on zoom, layout or construction.
+ const backdrop=document.createElement('canvas');
+ backdrop.className='islandBackdrop';
+ backdrop.setAttribute('aria-hidden','true');
+ let bakeLand=false,rebuild=false;
+ function scenery(visible){
+  if(where)where.land.visible=visible;
+  if(world)world.island.visible=visible
+ }
+ function landscape(){
+  if(!bakeLand||!rebuild)return;
+  scenery(true);
+  const visible=[...actors.values()].filter(a=>a.root.visible);
+  for(const {root} of visible)root.visible=false;
+  renderer.render(scene,camera);
+  backdrop.width=canvas.width;backdrop.height=canvas.height;
+  backdrop.getContext('2d').drawImage(canvas,0,0);
+  canvas.before(backdrop);
+  for(const {root} of visible)root.visible=true;
+  scenery(false);rebuild=false
+ }
  const scaleFor=resolutionScale();
  let scale=1,ratio=1,dirty=true,settle=0,caret,covered=false;
  const light=new T.DirectionalLight(0xfff1e1,1.88);
@@ -44,7 +66,7 @@ export function habitatScene(){
  const reserve=new Map();
  function retire(a){
   a.root.removeFromParent();
-  const token=a.id+'-'+a.grade+'-'+a.mastery+'-'+(a.maker===kit);
+  const token=a.id+'-'+a.kin+'-'+a.grade+'-'+a.mastery+'-'+(a.maker===kit);
   reserve.set(token,a);
   if(reserve.size>4){
    const [key,old]=reserve.entries().next().value;
@@ -54,20 +76,20 @@ export function habitatScene(){
  const atlas=new Image();
  atlas.onload=()=>{key='';if(host)resize()};
  atlas.src='art/island-turf.webp';
- function make(id,grade,mastery){
-  const token=id+'-'+grade+'-'+mastery+'-'+(id===active);
+ function make(id,grade,mastery,kin){
+  const token=id+'-'+kin+'-'+grade+'-'+mastery+'-'+(id===active);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
    a.x=null;a.wander=0;a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
   }
   const root=group(scene),body=group(root);
   const maker=id===active?kit:distant;
-  const rig=maker.petModel(body,id,grade,mastery);
+  const rig=maker.petModel(body,id,grade,mastery,kin);
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
   const marker=maker===kit&&kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
-  if(maker===kit)kit.shade(root,0,.018,0,.96,.79);
-  return {root,body,rig,marker,maker,id,grade,mastery,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
+  maker.shade(root,0,.018,0,.88,.62);
+  return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function frameIsland(){
   const focus=actors.get(active),factor=Math.max(0,1-1/zoom);
@@ -83,7 +105,7 @@ export function habitatScene(){
    const side=left>width*.42;
    camera.setViewOffset(width,height,(target.x+1)*width/2-(side?left:width)/2,(1-target.y)*height/2-(side?height:top+68)/2,width,height)
   }
-  camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=rebuild=true
  }
  function resize(){
   if(!host)return;
@@ -104,18 +126,26 @@ export function habitatScene(){
    if(world){terrainKit.clear(world.island);world.island.removeFromParent()}
    if(where){distant.clear(where.land);where.land.removeFromParent()}
    where=park(scene,distant,structures,rx,rz);
-   key=next;world=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,small)
+   key=next;world=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,!detail)
   }
   const count=actors.size,split=count>3?Math.ceil(count/2):0;
+  bakeLand=count>=5&&!detail;
+  if(!bakeLand){backdrop.remove();scenery(true)}
+  const focus=actors.get(active);
+  const center=split+Math.floor((count-split)/2);
   for(const a of actors.values()){
-   const j=a.index,back=j<split,cols=back?split:count-split;
+   const feature=!paused&&count>=5&&focus;
+   const j=feature?(a===focus?center:a.index===center?focus.index:a.index):a.index;
+   const back=j<split,cols=back?split:count-split;
    a.homeX=((back?j:j-split)-(cols-1)/2)*Math.min(rx*.58,rx*1.79/cols);
    a.homeZ=(back?.22:split?2.23:1.51)-.32*(a.homeX/rx)**2;
+   if(feature&&a===focus){a.homeX=0;a.homeZ=1.46}
+   if(feature&&back)a.homeZ-=.36
    const size=Math.min(rx*(count===1?1.1:count===2?.78:1.68/cols),split?1.46:2.24)*(back?.94:1);
-   if(a.x==null||paused||caret&&active===a.id||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
+   if(a.x==null||paused||(caret||feature)&&active===a.id||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
    // Normalization fits the model. Restore a visible size difference
    // between a hatchling, an adult and its awakened form.
-   a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0));
+   a.radius=size*(a.id===active&&count>3?1.3:1)*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0));
    a.root.scale.setScalar(a.radius);a.body.scale.setScalar(1/a.diameter)
   }
   frameIsland();last=0
@@ -129,18 +159,19 @@ export function habitatScene(){
   if(now-last<interval&&!dirty)return;
   if(motion.matches&&!dirty&&last&&now>settle)return;
   if(!motion.matches&&last&&now-last<400){
-   const next=scaleFor((now-last)/1000*16/Math.max(interval,16));
+   const next=Math.max(.76,scaleFor((now-last)/1000*16/Math.max(interval,16)));
    if(next!==scale){scale=next;renderer.setPixelRatio(ratio*scale)}
   }
   dirty=false;
   const dt=Math.min(.1,(now-last)/1000),t=now/1000;
   last=now;
   const reduced=motion.matches;
-  world.animate(reduced?0:t);where.animate(reduced?0:t);
+  if(!bakeLand||rebuild){world.animate(reduced?0:t);where.animate(reduced?0:t)}
+  landscape();
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active,responding=now<a.reactUntil;
-   const walking=!reduced&&!paused&&!a.busy&&!(caret&&chosen);
+   const walking=!reduced&&!paused&&!a.busy&&!(caret&&chosen)&&!(now>=a.until&&chosen&&actors.size>5);
    const called=walking&&now<a.until;
    if(walking&&!called&&now>=a.wander){
     const lodge=where.stops.find(b=>b.pet===a.id);
@@ -185,17 +216,27 @@ export function habitatScene(){
     const x=dx-b.x,z=dz-b.z,d=Math.hypot(x,z),gap=.42*(radius+b.radius);
     if(d<gap&&d>.001){dx+=x*(gap/d-1);dz+=z*(gap/d-1)}
    }
-   if(walking&&!called){
-    const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.86);
-    dx/=reach;dz/=reach
+   if(walking&&!called&&!a.chase){
+    // Keep other pets clear of the selected face and of each other's feet.
+    for(const b of actors.values()){
+     if(a===b||b.x==null)continue;
+     const x=a.x-b.x,z=a.z-b.z,sep=Math.max(.03,Math.sqrt(x*x+z*z*.58));
+     const overlap=(radius+b.radius)*(b.id===active?.46:.34)-sep;
+     if(overlap>0){dx+=x/sep*overlap;dz+=z/sep*overlap}
+    }
    }
    const ease=Math.min(1,dt*(called?3.2:play?6:a.gait||2));
-   const stepX=(dx-a.x)*ease,stepZ=(dz-a.z)*ease;
+   if(walking&&!called){
+    const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.84);
+    dx/=reach;dz/=reach
+   }
+   const freeze=now<(a.holdUntil||0);
+   const stepX=freeze?0:(dx-a.x)*ease,stepZ=freeze?0:(dz-a.z)*ease;
    a.x+=stepX;a.z+=stepZ;
    root.position.set(a.x,0,a.z);
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
-   const side=Math.round(Math.max(46,height*radius*camera.zoom/(camera.top-camera.bottom)));
+   const side=Math.round(Math.max(44,height*radius*camera.zoom/(camera.top-camera.bottom)));
    const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
@@ -228,64 +269,15 @@ export function habitatScene(){
   }
   renderer.render(scene,camera)
  }
- let chart,overview;
- function clearChart(){
-  if(!chart)return;
-  chart.disconnect();kit.clear(overview);chart=overview=null
- }
- // Position each miniature above its own HTML target. The chart is one
- // canvas, including on mobile when panned or enlarged.
- function showMap(el){
-  overview=new T.Scene();
-  overview.add(...scene.children.filter(child=>child.isLight).map(l=>l.clone()));
-  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,6000);
-  cam.position.z=3000;
-  const miniatures=[...el.querySelectorAll('.isle')].map((button,i)=>{
-   const root=group(overview);
-   root.rotation.x=.48;
-   const island=buildIsland(root,kit,i,4,3.3,+button.dataset.rank,true);
-   const pet=kit.petModel(root,+button.dataset.star,+button.dataset.grade,+button.dataset.mastery||0);
-   const size=new T.Box3().setFromObject(pet).getSize(new T.Vector3());
-   pet.scale.multiplyScalar(3.8/Math.max(size.x,size.y));
-   pet.position.set(1.09,1.15,1.65);
-   return {root,button,island,pet}
-  });
-  el.append(canvas);
-  function layout(){
-   const w=el.clientWidth,h=el.clientHeight;
-   if(!w||!h)return;
-   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1,Math.sqrt(1300000/(w*h))));
-   renderer.setSize(w,h,false);
-   cam.left=0;cam.right=w;cam.top=h;cam.bottom=0;cam.updateProjectionMatrix();
-   for(const {root,button} of miniatures){
-    root.position.set(button.offsetLeft,h-button.offsetTop,0);
-    root.scale.setScalar(button.offsetWidth/8.55)
-   }
-   last=0
-  }
-  function tick(now){
-   if(!el.isConnected)return;
-   frame=requestAnimationFrame(tick);
-   if(document.hidden||now-last<(renderer.cpu?145:48)||el.closest('.skyFarm').querySelector('.farmPopup[open]'))return;
-   const t=now/1000;
-   for(const {island,pet} of miniatures){
-    island.animate(t);
-    pet.animate(t)
-   }
-   renderer.render(overview,cam);last=now;
-   if(motion.matches)cancelAnimationFrame(frame)
-  }
-  chart=new ResizeObserver(()=>{cancelAnimationFrame(frame);layout();frame=requestAnimationFrame(tick)});
-  chart.observe(el);layout();frame=requestAnimationFrame(tick)
- }
  function detach(){
-  clearChart();
-  cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();host=null;canvas.remove()
+  cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();host=null;canvas.remove();backdrop.remove()
  }
  function controls(){
   let start,drag=false;
   host.onpointerdown=e=>{
    if(e.target.closest('button:not(.wanderer)')||!e.isPrimary)return;
+   const tapped=actors.get(+e.target.closest('.wanderer')?.dataset.index);
+   if(tapped)tapped.holdUntil=performance.now()+650;
    drag=false;start={x:e.clientX,y:e.clientY}
   };
   host.onpointermove=e=>{
@@ -315,11 +307,10 @@ export function habitatScene(){
   },true)
  }
  return {
-  show(el,selected,arranging,map,builds=[]){
+  show(el,selected,arranging,builds=[]){
    structures=builds;
    const same=host&&host===el;
    if(!same)detach();else cancelAnimationFrame(frame);
-   if(map){showMap(map);return}
    if(!el)return;
    host=el;active=selected;paused=arranging;
    if(+host.dataset.land!==area){area=+host.dataset.land;zoom=1}
@@ -332,7 +323,7 @@ export function habitatScene(){
    }
    nodes.forEach((button,index)=>{
     const id=+button.dataset.index,grade=+button.dataset.grade;
-    const actor=actors.get(id)||make(id,grade,+button.dataset.mastery||0);
+    const actor=actors.get(id)||make(id,grade,+button.dataset.mastery||0,+button.dataset.kin||0);
     actor.busy=button.hasAttribute('data-busy');
    actor.visit=actor.chase=null;actor.wander=0;
     actor.mood=null;
@@ -341,9 +332,24 @@ export function habitatScene(){
      if(actor.fx){kit.clear(actor.fx.effect);actor.fx.effect.removeFromParent()}
      actor.fx=signature(actor.root,id,kit,gold);actor.gold=gold
     }
-    actor.transform='';actor.button=button;actor.side=0;actor.index=index;actors.set(id,actor)
+    button.style.zIndex=id===active?'3':'2';actor.transform='';actor.button=button;actor.side=0;actor.index=index;actors.set(id,actor)
    });
    if(!same){controls();hidden=false;visibility.observe(host);observer.observe(host)}resize();frame=requestAnimationFrame(paint)
+  },
+  blueprint(plan){
+   if(!host||!world)return;
+   // Read the same island from above, so a tap maps to x/rx and z/rz.
+   const top=new T.OrthographicCamera(-rx,rx,rz,-rz,.1,50);
+   top.position.y=18;top.up.set(0,0,-1);top.lookAt(0,0,0);
+   const visible=[];
+   for(const {root} of actors.values())if(root.visible){visible.push(root);root.visible=false}
+   try{
+    scenery(true);renderer.render(scene,top);
+    plan.getContext('2d').drawImage(canvas,0,0,plan.width,plan.height)
+   }finally{
+    scenery(!bakeLand);for(const root of visible)root.visible=true;
+    renderer.render(scene,camera);dirty=true
+   }
   },
   react(id,kind='pet'){
    const a=actors.get(id);
@@ -351,6 +357,6 @@ export function habitatScene(){
    a.reactUntil=performance.now()+1400;
    settle=a.reactUntil+500;dirty=true;a.rig.react(kind)
   },
-  dispose(){atlas.onload=null;detach();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());if(terrainKit!==kit&&terrainKit!==distant)terrainKit.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
+  dispose(){atlas.onload=null;detach();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
  }
 }

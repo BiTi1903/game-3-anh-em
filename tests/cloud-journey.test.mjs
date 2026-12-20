@@ -102,7 +102,8 @@ test('Recipe browsing picks only eligible parents, preserves markings and feedin
  assert.equal(condition(t,f,now+54000).hunger,45);
  assert.equal(mealBonus(t,f,now+36000),0);
  assert.ok(mealBonus(t,f,now+54000)>=2);
- t.dirt=4;assert.equal(mealBonus(t,f,now+54000),0)
+ t.dirt=4;assert.ok(mealBonus(t,f,now+54000)>=2);
+ t.dirt=16;assert.equal(mealBonus(t,f,now+54000),0)
 });
 test('Survey unlocks scenery and transfers resources to the garden just once',()=>{
  const u=garden();

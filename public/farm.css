@@ -38,14 +38,14 @@
 .grove{display:grid;touch-action:none;min-height:0;grid-auto-rows:clamp(147px,48%,230px);align-content:safe center;gap:5px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 2%,#000 98%,transparent)}
 .grove::-webkit-scrollbar{display:none}
 .cloudRow{isolation:isolate;position:relative;display:flex;justify-content:space-evenly;width:100%;padding:0 7%;max-width:670px;justify-self:center}
-.cloudRow:before,.terraceArt{background:url(art/terraces.webp) center var(--row)/100% 500% no-repeat}
-.cloudRow:before{content:"";inset:38% 0 0;position:absolute;z-index:-1;filter:drop-shadow(0 6px 6px #39547840)}
+.cloudRow:before,.terraceArt{background:var(--grove) center/100% 100% no-repeat}
+.cloudRow:before{content:"";inset:29% 0 0;position:absolute;z-index:-1;filter:drop-shadow(0 6px 6px #39547840)}
 .terraceArt{aspect-ratio:3.5;width:100%}
-[data-floor="0"]{--row:99.9%;--label:#286d59}
-[data-floor="1"]{--row:76%;--label:#a34d71}
-[data-floor="2"]{--row:52%;--label:#8f5427}
-[data-floor="3"]{--row:28%;--label:#296587}
-[data-floor="4"]{--row:3.8%;--label:#694891}
+[data-floor="0"]{--grove:url(art/grove-0.webp);--row:99.9%;--label:#286d59}
+[data-floor="1"]{--grove:url(art/grove-1.webp);--row:76%;--label:#a34d71}
+[data-floor="2"]{--grove:url(art/grove-2.webp);--row:52%;--label:#8f5427}
+[data-floor="3"]{--grove:url(art/grove-3.webp);--row:28%;--label:#296587}
+[data-floor="4"]{--grove:url(art/grove-4.webp);--row:3.8%;--label:#694891}
 .cloudRow.sleeping{filter:saturate(.62)}
 #modal .skyFarm button.floorName{position:absolute;top:2%;z-index:2;background:var(--label);color:white;border:1px solid #ffffffe0;border-radius:25px;min-height:25px;padding:4px 13px;font-size:.94em;box-shadow:0 2px 4px #18284740}
 #modal .skyFarm .sleeping .floorName{top:39%;font-size:1em;min-height:32px}
@@ -313,8 +313,11 @@
  #modal .skyFarm .nurseryTabs button{font-size:12px}
 }
 
-/* HTML targets overlay the four islands on a single 3D canvas. */
-.skyChart .livePets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* The map reuses four Blender stills. Only an open habitat runs a 3D scene. */
+.skyChart .islePreview{position:absolute;inset:6% 0;width:100%;height:88%;object-fit:contain;pointer-events:none;transition:transform .2s}
+.skyChart .isle:active .islePreview{transform:translateY(-4%) scale(1.06)}
+.skyChart .isle[data-rank="3"] .islePreview{filter:drop-shadow(0 0 5px #fff4aa)}
+
 .skyChart .isle,.skyChart .skyNest{z-index:1}
 #modal .skyFarm.mapView .gardenPage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0;background:linear-gradient(165deg,#72bfe9 12%,#96ddf0 43%,#f9e2c8)}
 .mapView .nurseryTabs{background:none;margin-inline:var(--inset)}
@@ -746,3 +749,22 @@
  .gardening .cloudRow button[data-farm=plot]>b{height:27%;bottom:47%}
  .gardening .cloudRow button[data-farm=plot]>span{bottom:4%}
 }
+
+#modal .skyFarm [data-farm=guide]{min-width:36px;min-height:34px}
+#modal .gardening [data-farm=journey]{white-space:normal;line-height:1.13}
+.gardening .grove .orchardArt{display:none}
+@media (orientation:portrait){
+ body #lobby #hobbies,body.offline3 #lobby #hobbies{width:94%!important;left:3%!important;gap:4px}
+ body #lobby #hobbies button.glass{flex:1;min-width:0;flex-direction:column;font-size:clamp(10px,2.8vw,14px);gap:0;padding:2px}
+ body #lobby #hobbies button.glass svg{height:54%;max-width:100%}
+}
+@media (orientation:landscape){
+ body #lobby #hobbies{top:22%;gap:1dvh}
+ body #lobby #hobbies button.glass{height:12dvh;min-height:34px}
+}
+
+#modal .skyFarm .siteMap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%}
+#modal .skyFarm .siteMap b{background:#0b785b}
+
+.skyFarm .islandBackdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#modal .atHome .clearing :is(.orbit,.income,.arrange,[data-farm=construct]){z-index:5}

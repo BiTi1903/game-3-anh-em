@@ -415,14 +415,20 @@ test('Profile saves preserve the garden, recipe timers and companion level indep
  const {sql,db,headers}=await sandbox();
  const {tend}=await import('../public/farm.js');
  const user=player({hero:0,farm:{nursery:2,hatched:[1],harvests:4,stock:[3],food:2}});
+ sql.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify(user),'1'.repeat(64));
+ user._steps=[];
  assert.ok(tend(user,1,'feed'));assert.ok(tend(user,1,'cook',0));
  user.look[32]=1;
- const data=player(user);
- const save=await profileRequest(db,headers[0],{op:'save',rev:1,data});
+ const {_steps:steps,...data}=player(user);
+ const write=(doc,rev=1)=>profileRequest(db,headers[0],{op:'save',rev,data:doc,steps});
+ assert.equal((await write({...data,farm:{...data.farm,stars:100}})).status,422);
+ const save=await write(data);
  assert.equal(save.status,200);
  const row=sql.prepare('SELECT data FROM player_saves WHERE id=?').get('1'.repeat(64));
  const loaded=player(JSON.parse(row.data));
  assert.deepEqual(loaded.farm,data.farm);
+ assert.equal((await write(data)).status,200);
+ assert.equal((await write(data,2)).status,422);
  assert.equal(loaded.look[51],1);assert.equal(loaded.xp,0);assert.equal(loaded.coins,0)
 });
 

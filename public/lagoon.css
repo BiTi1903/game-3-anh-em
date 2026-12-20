@@ -100,3 +100,7 @@
 #tableGames .lagoon .indexFilter [data-reef=region]:disabled{color:#4b6874;background:#dfe9eb;opacity:1}
 #tableGames .lagoon .indexFilter [data-reef=region][aria-pressed=true]{color:white;background:#155464}
 .lagoon header strong{overflow:hidden;text-overflow:ellipsis}
+
+#tableGames .lagoon>[data-reef=school]{position:absolute;left:var(--edge);top:calc(max(10px,var(--notch)) + 90px);background:linear-gradient(#fff3a8,#ffba4a);color:#633611;max-width:56vw;border-radius:20px;box-shadow:0 3px 0 #994d22;font-size:clamp(11px,2.2vmin,15px)}
+.lagoon .refuge{padding:10px 13px;margin:9px auto;border:1px solid #abd8e1;border-radius:15px;background:#e0f6f4}
+.lagoon .refuge summary{cursor:pointer;font-weight:bold;color:#12626f}

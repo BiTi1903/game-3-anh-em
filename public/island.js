@@ -1,6 +1,6 @@
 import {missionPanel,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
-import {gameMenu} from './game-menu.js';
+import {gameMenu,icon as modeIcon} from './game-menu.js';
 import {preferences,controlsLayout,automaticQuality} from './preferences.js';
 import {roomCadence} from './room-sync.js';
 import {battleReward} from './battle-rewards.js';
@@ -526,12 +526,12 @@ export async function enterIsland(user,sendRoom){
  function enterTable(kind,code){
   return openSide(kind==='pool'?()=>import('./pool.js'):()=>import('./card-table.js'),code)
  }
- function openSide(load,joinCode){
+ function openSide(load,joinCode,direct=false){
   return openMode(load,lib=>{
    close();closeSideGame();
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
-   const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();modePicker()};
+   const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
@@ -542,7 +542,7 @@ export async function enterIsland(user,sendRoom){
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
-  pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(()=>import('./fish.js')),
+  pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(()=>import('./fish.js'),null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -672,6 +672,7 @@ export async function enterIsland(user,sendRoom){
   delete $('#party').dataset.looks;
   drawStage();party();stageSize.observe(fresh)
  }
+ $('#hobbies [data-act=fish]').insertAdjacentHTML('afterbegin',modeIcon('fish'));
  for(const [i,action] of ['pets','farm','cameraMenu'].entries())$('#hobbies [data-act='+action+']').insertAdjacentHTML('afterbegin',emblem(i+4));
  $('#tools [data-act=settings]').innerHTML=emblem(12);
  $('#shopGold').innerHTML=emblem(7)+'Cửa hàng';

@@ -11,10 +11,10 @@ export function gallery(page){
   if(!el)return;
   const key=el.dataset.portrait;
   if(!cache.has(key)){
-   const [id,grade,mastery]=key.split('-').map(Number);
+   const [id,grade,mastery,lineage]=key.split('-').map(Number);
    render??=stage(scratch,true,true);
    const look=[];look[32]=id;look[51]=grade;
-   render.dress(-1,look,false,false,mastery);
+   render.dress(-1,look,false,false,mastery,lineage);
    const tile=document.createElement('canvas');
    tile.width=tile.height=100;
    tile.getContext('2d').drawImage(scratch,0,0,100,100);

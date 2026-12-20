@@ -1,3 +1,4 @@
+import {recordStep,drawFor} from './activity.js';
 import {traits,talent} from './pet-traits.js';
 
 import {aquarium} from './aquarium.js';
@@ -95,9 +96,9 @@ export function orders(f){
 }
 const story=[
  ['Hái cây đầu tiên','harvests',1,2,2],['Đón pet đầu tiên','pets',1,2,2],['Làm món ở xưởng','cooked',1,4,3],
- ['Giao hàng','delivered',3,6,5],['Mở 3 tầng mây','harvests',18,8,10],['Ấp 5 loài pet','pets',5,10,12],
+ ['Giao hàng','delivered',3,6,5],['Mở 3 tầng mây','opened',3,8,10],['Ấp 5 loài pet','pets',5,10,12],
  ['Thám hiểm thành công','trips',3,12,15],['Nâng kho','barn',2,12,16],['Pet đạt cấp 10','best',10,15,20],
- ['Mở vườn sen','harvests',75,20,30],['Sưu tập đủ pet','pets',eggs.length,50,65]
+ ['Mở vườn sen','opened',5,20,30],['Sưu tập đủ pet','pets',eggs.length,50,65]
 ];
 const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món','cooked',2,4,4],['Giao đơn hàng','delivered',2,5,5],['Đi thám hiểm','trips',1,5,4]];
 export const farmDay=now=>Math.floor((now+7*3600000)/86400000);
@@ -110,7 +111,18 @@ export function tasks(f,now=Date.now()){
  })
 }
 // Base rows keep their old index. Purchased rows follow them in purchase order.
-export const tiers=f=>floors.filter(n=>n<=f.harvests).length;
+// Old saves retain every unlocked row, including purchased extensions.
+export const tiers=f=>f.opened??floors.filter(n=>n<=f.harvests).length;
+export const gates=['','','Ấp 1 Pet hoặc nấu 1 món','Giao 1 chuyến tàu hoặc nhận quà Pet làm việc','Giao 1 chuyến tàu và nhận quà Pet làm việc'];
+function progress(f){
+ const met=[true,true,f.hatched.length||f.cooked,f.jobs||f.cargoCount,f.jobs&&f.cargoCount];
+ while(f.opened<floors.length&&f.harvests>=floors[f.opened]&&met[f.opened]){
+  f.plots.splice(f.opened*3,0,null,null,null);f.opened++
+ }
+}
+export const canGild=(f,id)=>!!eggs.find(e=>e.pet===id&&e.parents.length)&&f.hatched.includes(id)&&!f.variants.includes(id);
+export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
+
 export const tierOf=(f,i)=>i<tiers(f)*3?Math.floor(i/3):f.expanded[Math.floor(i/3)-tiers(f)];
 export const rowStart=(f,t,extra)=>3*(extra&&f.expanded.includes(t)?tiers(f)+f.expanded.indexOf(t):t);
 export const potKey=(f,i)=>i<tiers(f)*3?i:15+3*tierOf(f,i)+i%3;
@@ -151,7 +163,8 @@ const flags=(list,max)=>Array.from({length:max},(_,i)=>i).filter(i=>Array.isArra
 export function gardenState(raw={}){
  raw=raw||{};
  const harvests=count(raw.harvests);
- const base=tiers({harvests});
+ const unlocked=tiers({harvests});
+ const base=raw.opened?Math.min(unlocked,Math.max(1,count(raw.opened))):unlocked;
  const expanded=Array.isArray(raw.expanded)?[...new Set(raw.expanded.filter(i=>Number.isInteger(i)&&i>=0&&i<base))]:[];
  const pots={};
  for(let i=0;i<30;i++){
@@ -212,6 +225,11 @@ export function gardenState(raw={}){
  const mastery=Object.fromEntries(hatched.map(id=>[id,Math.min(3,count(raw.mastery?.[id]))]));
  const research=crops.map((_,i)=>Math.min(3,count(raw.research?.[i])));
  const affection=Object.fromEntries(hatched.map(id=>[id,Math.min(100,count(raw.affection?.[id]))]));
+ const kin={};
+ for(const {pet,parents} of eggs){
+  const source=raw.kin?.[pet];
+  if(hatched.includes(pet)&&hatched.includes(source)&&parents.includes(source))kin[pet]=source
+ }
  const variants=flags(raw.variants,eggs.length+1).filter(k=>hatched.includes(k));
  const press=stamp(raw.press);
  const batch=raw.cargo;
@@ -219,7 +237,13 @@ export function gardenState(raw={}){
  const mail=Array.isArray(raw.mail)?raw.mail.filter(id=>typeof id==='string'&&id.length<=48).slice(-96):[];
  const log={day:count(raw.log?.day),rain:raw.log?.rain===true,claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
- return {plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
+ const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
+  .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
+  .map(v=>({kind:v.kind,pet:v.kind?0:v.pet,rank:Math.min(3,count(v.rank)||1)})));
+ const shards=Object.fromEntries(hatched.map(k=>[k,Math.min(count(raw.shards?.[k]),5)]));
+ const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
+ return {kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
+  plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
   replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
   barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
@@ -253,7 +277,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  const farm=gardenState(user.farm),owns=k=>farm.hatched.includes(k);
  if(!Number.isInteger(index)||index<0||!Number.isSafeInteger(now)||id!==0&&!owns(id))return false;
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
- const base=tiers(farm),weather=climate(now);
+ const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;
  if(['water','plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
  if(['feed','treat','awaken'].includes(action)&&away(farm,id))return false;
@@ -262,7 +286,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  function plant(i,plot){
   farm.seeds-=seedCost(i);
   const duration=growTime(farm,i,plot);
-  const rare=farm.harvests>=18&&Math.random()<(weather.rain?.09:.035);
+  const rare=farm.harvests>=18&&random()<(weather.rain?.09:.035);
   const watered=farm.drops>0;
   if(watered)farm.drops--;
   return {crop:i,ready:now+duration,start:now,watered,...(rare?{rare:true}:{})}
@@ -296,7 +320,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   if(!spend([[favorite,1]]))return false;
   const portions=crops[favorite].food+1;
   const eaten=Math.min(levels[level]-farm.fed[id],portions);
-  farm.fed[id]+=eaten;
+  farm.affection[id]=Math.min(100,farm.affection[id]+2);farm.fed[id]+=eaten;
   farm.food+=portions-eaten
  }else if(action==='feed'){
   if(!owns(id)||!farm.food||level===levels.length)return false;
@@ -357,7 +381,30 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   farm.visitor=v.turn;record('delivered');user.coins=(user.coins||0)+v.gold;user.xp=(user.xp||0)+3
  }else if(action==='brush'||action==='bath'||action==='ball'||action==='stroke'){
   if(!owns(id)||away(farm,id))return false;
+  const play=['brush','bath','ball','stroke'].indexOf(action);
+  if(farm.games[id][play]>now)return false;
+  farm.games[id][play]=now+30000;
   farm.affection[id]=Math.min(100,farm.affection[id]+(action==='stroke'?1:3))
+ }else if(action==='gild'){
+  if(!canGild(farm,id)||away(farm,id)||farm.shards[id]<5&&!farm.relics)return false;
+  if(farm.shards[id]<5)farm.relics--;
+  farm.variants.push(id)
+ }else if(action==='storeBuild'||action==='restoreBuild'){
+  const {area}=crop||{};
+  if(!Number.isInteger(area)||!farm.layout[area]?.includes(id)||farm.homes[area])return false;
+  const list=farm.builds[area],vault=farm.vault[area];
+  if(action==='storeBuild'){
+   const at=list.findIndex(b=>b.slot===index);
+   if(at<0||vault.length>=24)return false;
+   const {kind,pet,rank}=list.splice(at,1)[0];vault.push({kind,pet,rank})
+  }else{
+   const b=vault[index];
+   if(!b||!b.kind&&list.some(v=>v.pet===b.pet))return false;
+   const slot=Array.from({length:islandStatus(farm,area).rank*4},(_,i)=>i)
+    .find(i=>!list.some(v=>v.slot===i)&&siteOpen(list,locationOf({slot:i})));
+   if(slot==null)return false;
+   list.push({slot,...b});vault.splice(index,1)
+  }
  }else if(action==='mastery'){
   const plan=petUpgrade(farm,id);
   if(!plan?.available||index!==plan.rank)return false;
@@ -388,7 +435,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
    else{delete building.x;delete building.z}
   }else{
    const price=furnitureCost(kind);
-   if(!Number.isInteger(kind)||!price||!kind&&list.some(b=>b.pet===id))return false;
+   if(!Number.isInteger(kind)||!price||!kind&&[...list,...farm.vault[area]].some(b=>b.pet===id))return false;
    const tank=aquarium(user.aquarium,now);
    if(tank.pearls<price)return false;
    tank.pearls-=price;user.aquarium=tank;
@@ -399,7 +446,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   if(farm.harvests<18||index>=base||farm.stars<cost||farm.improved.includes(index))return false;
   farm.stars-=cost;farm.improved.push(index)
  }else if(action==='rain'){
-  if(farm.harvests<75||farm.log.rain||!farm.plots.some(p=>p&&p.ready>now))return false;
+  if(base<5||farm.log.rain||!farm.plots.some(p=>p&&p.ready>now))return false;
   farm.log.rain=true;
   for(const p of farm.plots)if(p&&p.ready>now)p.ready=now
  }else if(action==='water'){
@@ -417,6 +464,16 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  }else if(action==='mill'){
   if(!crops[index]||!spend([[index,1]]))return false;
   farm.food+=crops[index].food
+ }else if(action==='serve'){
+  if(!farm.goods[index])return false;
+  farm.goods[index]--;farm.food+=recipes[index].food
+ }else if(action==='crate'){
+  const pair=shipments[index];
+  if(!pair||farm.harvests<6||pair.some(i=>!farm.goods[i]))return false;
+  for(const i of pair)farm.goods[i]--;
+  const tank=aquarium(user.aquarium,now);
+  tank.pearls+=8+index*4;user.aquarium=tank;
+  farm.stars+=5+index;farm.cargoCount++;record('delivered')
  }else if(action==='cook'){
   const recipe=recipes[index];
   if(!recipe||farm.queue.length>=3+farm.oven||!spend(recipe.uses))return false;
@@ -424,7 +481,7 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   farm.queue.push({index,ready:Math.max(now,farm.queue.at(-1)?.ready||0)+duration*1000})
  }else if(action==='take'){
   if(!farm.queue.length||farm.queue[0].ready>now)return false;
-  while(farm.queue[0]?.ready<=now){farm.food+=recipes[farm.queue.shift().index].food;record('cooked')}
+  while(farm.queue[0]?.ready<=now){const item=farm.queue.shift().index;if(item===0)farm.food+=recipes[item].food;else farm.goods[item]++;record('cooked')}
  }else if(action==='deliver'){
   if(farm.harvests<3)return false;
   const order=orders(farm)[index];
@@ -441,7 +498,10 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  }else if(action==='hatch'){
   if(!farm.nest||farm.nest.ready>now)return false;
   const pet=eggs[farm.nest.index].pet;
-  if(eggs[farm.nest.index].parents.length&&Math.random()<(farm.relics?.4:.1)){
+  const parents=eggs[farm.nest.index].parents;
+  // The closer parent passes down colour and one work speciality.
+  if(parents.length)farm.kin[pet]=parents.reduce((a,b)=>farm.affection[a]>=farm.affection[b]?a:b);
+  if(parents.length&&random()<(farm.relics?.4:.1)){
    farm.variants.push(pet);if(farm.relics)farm.relics--
   }
   farm.hatched.push(pet);if(!farm.preferred)farm.preferred=pet;farm.nest=null
@@ -472,6 +532,8 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
   const job=farm.homes[index];
   if(!job||job.ready>now)return false;
   const prize=islandPrize(farm,index,job.id,job.level,job.awakened);
+  farm.jobs++;
+  if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
   farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;farm.homes[index]=null
  }else if(action==='travel'){
   const route=routes[index];
@@ -508,8 +570,9 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now()){
  }
  if(picked){
   farm.harvests+=picked;farm.log.harvests=(farm.log.harvests||0)+picked;
-  for(let t=base;t<tiers(farm);t++)farm.plots.splice(t*3,0,null,null,null)
  }
+ progress(farm);
+ recordStep(user,now,0,id,action,index,crop);
  user.farm=gardenState(farm);
  return true
 }
@@ -548,7 +611,10 @@ export function receiveGifts(user,messages,now=Date.now()){
   else continue;
   farm.mail.push(m.id);received.push(m)
  }
- if(received.length)user.farm=gardenState(farm);
+ if(received.length){
+  user.farm=gardenState(farm);
+  recordStep(user,now,2,received.map(m=>m.id))
+ }
  return received
 }
 
@@ -589,6 +655,10 @@ export function islandPrize(f,area,id,level,awakened){
   if(stat==='food')result.food+=rank*4;
   if(stat==='stars')result.stars+=rank
  }
+ const inherited=traits[f.kin?.[id]]?.stat;
+ if(inherited==='speed')result.seconds=Math.ceil(result.seconds*.94);
+ if(inherited==='food')result.food+=2;
+ if(inherited==='stars')result.stars++;
  result.food+=Math.floor(f.affection[id]/20);
  result.stars+=Number(f.variants.includes(id));
  result.seeds=Number(level>=5);

@@ -1,3 +1,4 @@
+import {inherited} from './pet-traits.js';
 import {brilliantCut} from './gem-cut.js';
 import {sculpted} from './sculpt.js';
 import {armSkin,legSkin} from './figure.js';
@@ -217,9 +218,11 @@ export function studio({compact=false,redraw,distant=false}={}){
   return g
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
- function petModel(parent,pet,stage=0,mastery=0){
+ function petModel(parent,pet,stage=0,mastery=0,lineage=0){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
-  const rig=makePet(parent,pet,{mastery,carve,pelt:c=>silk(c,'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
+  const gene=inherited(lineage);
+  const dye=c=>gene?new T.Color(c).lerp(new T.Color(gene.color),.31).getHex():c;
+  const rig=makePet(parent,pet,{mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
   if(mastery&&!rig.userData.wingRank){
    // Paired plumes, set outside the torso so they do not hide facial features.
    const badge=group(rig,0,-.12,-.137);
@@ -848,5 +851,5 @@ export function studio({compact=false,redraw,distant=false}={}){
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,snapshot,clear,dispose,icon,petModel}
 }

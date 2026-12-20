@@ -1,3 +1,4 @@
+import {validWorld} from './world.js';
 import {answer,error} from './responses.js';
 import {validEconomy} from './economy.js';
 import {hashText,siteKey,mac,sessionId,issueSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
@@ -93,7 +94,9 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  const data=JSON.stringify(u),now=Date.now();
  if(fresh){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
-  if((p.op==='new'||row?.rev===p.rev)&&!validEconomy(u,row?JSON.parse(row.data):null,row?now-row.updated:0))
+  const prev=row?JSON.parse(row.data):null;
+  if((p.op==='new'||row?.rev===p.rev)&&(!validEconomy(u,prev,row?now-row.updated:0)||
+    !await validWorld(db,id,prev,u,p.steps,now,row?.updated)))
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
  }
  if(p.op==='new'){

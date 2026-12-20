@@ -20,6 +20,12 @@ export const species=[
 export const furniture=[['San hô đào',12],['Lụa biển',16],['Ngọc trai',34],['Cổng đá',56],['Tháp pha lê',92],['Hải quỳ',48],['Tàn tích',85],['Sen sao',125]];
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
 export const fishLimit=t=>8+t.rank*4;
+export const filtration=t=>5*(1+t.rank);
+export const pollution=t=>5*t.dirt/filtration(t);
+export function schoolMeal(t,now=Date.now(),stock=Infinity){
+ return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
+  .slice(0,Math.min(5,stock,filtration(t)-t.dirt))
+}
 export const nextTank=t=>[38,110,265][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export const decorCost=d=>d.rank<3?Math.ceil(furniture[d.type][1]*d.rank*.6):0;
@@ -54,6 +60,11 @@ export function aquarium(raw={},now=Date.now()){
   }
  }
  if(!fish.length)fish.push(fishData(0,0,null,now));
+ const reserve=[],used=new Set(fish.map(f=>f.key));
+ for(const f of (Array.isArray(raw.reserve)?raw.reserve:[]).slice(0,20)){
+  if(!valid(f?.id)||!Number.isSafeInteger(f.key)||f.key<0||f.key>1e12||used.has(f.key))continue;
+  used.add(f.key);reserve.push(fishData(f.id,f.key,f,now))
+ }
  const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
  const dive=raw.dive,egg=raw.egg;
  const visits=dives.map((_,i)=>count(raw.visits?.[i]));
@@ -61,8 +72,8 @@ export function aquarium(raw={},now=Date.now()){
  const region=Number.isInteger(raw.region)&&visits[raw.region-1]>0?raw.region:0;
  const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:point(d.x),z:point(d.z)})):[];
- return {version:2,fish,seen,rank,decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...fish.map(f=>f.key+1)),
-  pearls:count(raw.pearls),dirt:count(raw.dirt,5),theme:count(raw.theme,2),shells:count(raw.shells),
+ return {version:2,fish,reserve,seen,rank,decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...used].map(k=>k+1)),
+  pearls:count(raw.pearls),dirt:count(raw.dirt,filtration({rank})),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
   egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
 }
@@ -73,7 +84,7 @@ export const mealGap=36000;
 export const wait=(f,now=Date.now())=>!f.fed?0:Math.max(0,Math.ceil((f.fed+mealGap-now)/1000));
 export function condition(t,f,now=Date.now()){
  const hunger=f.fed?Math.min(100,Math.max(0,Math.floor((now-f.fed)/1200))):85;
- return {hunger,health:100-t.dirt*11-Math.floor(hunger/5),joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-t.dirt*6)}
+ return {hunger,health:100-Math.ceil(pollution(t)*11)-Math.floor(hunger/5),joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-Math.ceil(pollution(t)*6))}
 }
 export function mealBonus(tank,f,now=Date.now()){
  const c=condition(tank,f,now);
@@ -122,12 +133,22 @@ export function care(tank,action,id,now=Date.now(),args={}){
   tank.pearls-=cost;tank.shells-=needShells(id);add(id)
  }else if(action==='sell'&&free(fish)&&tank.fish.length>(tank.dive?2:1)){
   tank.pearls+=sellPrice(fish);tank.fish.splice(tank.fish.indexOf(fish),1)
+ }else if(action==='shelter'&&free(fish)&&tank.reserve.length<20&&tank.fish.length>(tank.dive?2:1)){
+  tank.reserve.push(tank.fish.splice(tank.fish.indexOf(fish),1)[0])
+ }else if(action==='release'&&tank.fish.length+Number(!!tank.egg)<fishLimit(tank)){
+  const at=tank.reserve.findIndex(a=>a.key===id);
+  if(at<0)return false;
+  tank.fish.push(tank.reserve.splice(at,1)[0])
+ }else if(action==='school'){
+  const list=schoolMeal(tank,now,args.farm?.food??Infinity);
+  if(!list.length||id!==list.length)return false;
+  for(const f of list)care(tank,'feed',f.key,now,args)
  }else if(action==='clean'&&tank.dirt){
   tank.dirt=0
- }else if(action==='feed'&&free(fish)&&tank.dirt<5&&!wait(fish,now)){
+ }else if(action==='feed'&&free(fish)&&tank.dirt<filtration(tank)&&!wait(fish,now)){
   const farm=args.farm,bonus=mealBonus(tank,fish,now);
   if(farm&&!(farm.food>=1))return false;
-  const syrup=farm&&farm.nectar>0;
+  const syrup=args.syrup!==false&&farm&&farm.nectar>0;
   if(farm)farm.food--;
   if(syrup)farm.nectar--;
   fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));tank.dirt++;
@@ -144,8 +165,9 @@ export function care(tank,action,id,now=Date.now(),args={}){
   if(!plan||!free(mate)||tank.pearls<plan.cost||tank.rank<neededRank(plan.id))return false;
   tank.pearls-=plan.cost;
   // A new pattern occasionally emerges. Otherwise a parent passes on its markings.
-  const mark=Math.random()<.25?1+Math.floor(Math.random()*3):(Math.random()<.5?fish:mate).mark;
-  tank.egg={id:plan.id,mark,ready:now+plan.seconds*1000,rare:Math.random()*100<plan.chance}
+  const random=args.random||Math.random;
+  const mark=random()<.25?1+Math.floor(random()*3):(random()<.5?fish:mate).mark;
+  tank.egg={id:plan.id,mark,ready:now+plan.seconds*1000,rare:random()*100<plan.chance}
  }else if(action==='hatch'&&tank.egg&&room&&tank.egg.ready<=now){
   add(tank.egg.id,tank.egg.rare,tank.egg.mark);tank.egg=null
  }else if(action==='dive'&&tank.fish.length>1&&fish&&!tank.dive&&Number.isInteger(args.area)&&dives[args.area]&&level(fish)>=dives[args.area][1]){

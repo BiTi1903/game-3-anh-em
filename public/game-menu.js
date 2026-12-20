@@ -7,7 +7,7 @@ const pictures={
  fish:'<path d="M8 14 2 7v14Z" fill="#ff7848"/><ellipse cx="16" cy="14" rx="10" ry="9" fill="#ffc441"/><path d="M14 7q-4 6 0 14" stroke="#fff" stroke-width="3"/><circle cx="21" cy="12" r="1.2"/>'
 };
  const colorIcon='<svg viewBox="0 0 80 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="10" width="27" height="27" rx="8" fill="#ff6b8b" stroke="#11214b" stroke-width="5"/><rect x="43" y="10" width="27" height="27" rx="8" fill="#ff6b8b" stroke="#11214b" stroke-width="5"/><rect x="10" y="43" width="27" height="27" rx="8" fill="#ff6b8b" stroke="#11214b" stroke-width="5"/><rect x="43" y="43" width="27" height="27" rx="8" fill="#ffe156" stroke="#11214b" stroke-width="5"/></svg>';
-function icon(key){
+export function icon(key){
  if(key==='colorFind')return colorIcon;
  return pictures[key]?'<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="#142d56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+pictures[key]+'</svg>':symbol(key)
 }
@@ -19,5 +19,5 @@ export function gameMenu(act,others,offline,maps){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'Cùng máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('fish','Nuôi cá','Rạn san hô')+card('colorFind','Tìm màu','Chơi đơn'))+'</div>'
+  card('colorFind','Tìm màu','Chơi đơn'))+'</div>'
 }

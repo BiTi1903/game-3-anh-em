@@ -302,8 +302,8 @@ export function makePet(parent,id,kit,grade=0){
   }
 
   // Each glossy eye has a dark rim, iris, pupil and two reflected lights.
-  const eye=group(eyes,s*.069,.012,.151);
-  eye.rotation.y=s*.34;
+  const eye=group(eyes,s*.069,.008,.154);
+  eye.rotation.y=s*.34;eye.scale.set(1.085,1.075,1);
   ball(eye,0,0,0,.034,.044,.015,ink,16);
   ball(eye,0,-.006,.006,.029,.035,.011,irises[id],14);
   ball(eye,0,.004,.011,.021,.031,.009,ink);
@@ -327,6 +327,10 @@ export function makePet(parent,id,kit,grade=0){
  if(!fish&&!dolphin&&!mammoth){
   const ribbon=fox?0x8873d2:berry?0x1eaa64:bunny?0x52aee4:cat?0x1aa495:0xff8cae;
   ball(body,0,-.122,.006,.128,.036,.115,ribbon,16);
+  for(const side of sides){
+   const fold=kit.carve(body,'ribbonKnot',ribbon,side*.012,-.129,.116);
+   fold.scale.set(.061,.069,.066);fold.rotation.z=-side*1.23
+  }
   jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4,1,5,2,1][id],[],false)
  }
  pet.scale.setScalar((dolphin?2.26:mammoth?1.82:tiger?1.68:lion?1.53:1)+.165*stage);

@@ -36,7 +36,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const host=popup.querySelector('.guestIsland');
   const focus=id=>{
    for(const el of host.querySelectorAll('.wanderer'))el.classList.toggle('chosen',+el.dataset.index===id);
-   scene.show(host,id,false,null,guest.builds[area])
+   scene.show(host,id,false,guest.builds[area])
   };
   focus(pets[0]);
   host.onclick=e=>{

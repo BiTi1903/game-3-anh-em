@@ -120,7 +120,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(onFrame?.(now-stamp))return;
   stamp=now;(model.animate||model.a.animate)?.(now/1000);render()
  }
- function dress(i,l,face=false,armed=false,mastery=0){
+ function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
   const pose=i+'|'+l+'|'+armed+'|'+mastery;
   if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
   const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
@@ -128,7 +128,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   transition=null;
   lastPose=pose;cancelAnimationFrame(frame);
   if(model){S.clear(model.a);model.a.removeFromParent()}
-  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
+  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
   displayPose=i===-1?0:l[38];
   if(displayPose===15)model.animated=true;
   bounds=new T.Box3().setFromObject(model.a);zoom=face;
