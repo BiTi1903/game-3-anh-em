@@ -85,24 +85,20 @@ test('3 Anh Em distributes the verified 3.3.2 APK separately from the 3.2 packag
  assert.notDeepEqual(apk,asset('/3%20Anh%20Em.apk'));
  assert.ok(asset('/mobile.js').toString().includes("fetch('./"+file+"'"));
  const java=readFileSync('android/src/vn/game3anhem/anh3/GameActivity.java','utf8');
- assert.match(java,/Anh3Android\/3\.4\.0/);
+ assert.match(java,/Anh3Android\/3\.3\.2/);
  assert.ok(java.includes('resources.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])'));
  assert.ok(java.includes('requestPermissions(new String[]{MIC}, VOICE)'));
  assert.ok(java.includes('canUseMic(r) && checkSelfPermission(MIC)'));
  assert.ok(!java.includes('RESOURCE_VIDEO_CAPTURE'))
 });
 
-test('Character creation allows optional local portrait suggestions and manual choices',()=>{
+test('Character creation uses manual customization only and Android still exports game photos',()=>{
  const creator=asset('/creator.js').toString();
  const java=readFileSync('android/src/vn/game3anhem/anh3/GameActivity.java','utf8');
- assert.match(creator,/type="file" accept="image\/png,image\/jpeg,image\/webp"/);
- assert.match(creator,/import\('\.\/portrait-match\.js'\)/);
- assert.doesNotMatch(asset('/portrait-match.js').toString(),/FormData|localStorage|sendBeacon|XMLHttpRequest/);
+ assert.doesNotMatch(creator,/type="file"|portrait-ai|faceImport/);
  assert.match(creator,/id="gender"/);
  assert.match(creator,/id="choosePin"/);
- assert.match(java,/onShowFileChooser/);
- assert.match(java,/Intent\.ACTION_OPEN_DOCUMENT/);
- assert.match(java,/!trusted\(Uri\.parse\(view\.getUrl\(\)\)\)/);
+ assert.doesNotMatch(java,/onShowFileChooser|ACTION_OPEN_DOCUMENT/);
  assert.match(java,/Intent\.ACTION_CREATE_DOCUMENT/);
  assert.match(java,/getContentResolver\(\)\.openOutputStream/)
 });

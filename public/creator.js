@@ -21,11 +21,7 @@ export function createPlayer(root,draft,back,next){
  const fitting=new Map([[u.hero,u.look]]);
  root.innerHTML=`<section id="firstFit">
   <div class="firstTitle"><button id="returnGate" type="button" aria-label="Quay lại">${symbol('prev')}</button>
-   <h1>Tạo nhân vật</h1><span>1 / 2</span><button id="matchFace" type="button">Ảnh AI</button></div>
-  <dialog id="faceGuide" aria-label="Gợi ý từ ảnh"><h2>Tạo nét mặt từ ảnh</h2>
-  <p>Chọn ảnh của bạn để AI gợi ý màu da và dáng mặt, mắt, mũi. Ảnh chỉ xử lý trên thiết bị và không lưu vào tài khoản. Bạn có thể chỉnh lại từng phần.</p>
-  <input hidden type="file" accept="image/png,image/jpeg,image/webp" id="localFace">
-  <p role="status"></p><button id="pickFace" class="yellow">Chọn ảnh</button><button class="light" id="skipFace">Đóng</button></dialog>
+   <h1>Tạo nhân vật</h1><span>1 / 2</span></div>
   <div class="fitView"><canvas aria-label="Kéo để xoay nhân vật"></canvas>
    <div class="angles sideL">${iconsForView(views.slice(0,3))}</div>
    <div class="angles sideR">${iconsForView(views.slice(3))}</div>
@@ -137,31 +133,6 @@ export function createPlayer(root,draft,back,next){
    if(+slot===7&&+index===6)point('turnR')
   }else return;
   show()
- };
- const guide=$('#faceGuide'),photo=$('#localFace'),status=guide.querySelector('[role=status]');
- const oldAndroid=/Anh3Android\/(?:[12]\.|3\.[0-3](?:\.|$))/.test(navigator.userAgent);
- if(oldAndroid){
-  $('#pickFace').hidden=true;
-  guide.querySelector('p').textContent='Bản APK này chưa có trình chọn ảnh. Mở game trong Chrome để dùng Ảnh AI hoặc chỉnh thủ công ngay tại đây.'
- }
- let sequence=0;
- $('#matchFace').onclick=()=>{status.textContent='';guide.showModal()};
- $('#skipFace').onclick=()=>guide.close();
- $('#pickFace').onclick=()=>photo.click();
- guide.onclose=()=>{sequence++;$('#pickFace').disabled=false};
- photo.onchange=async()=>{
-  const file=photo.files[0];if(!file)return;
-  photo.value='';const current=++sequence;
-  status.textContent='Đang tìm nét mặt trên thiết bị…';$('#pickFace').disabled=true;
-  try{
-   const {suggest}=await import('./portrait-match.js');
-   const edit=await suggest(file,u.hero);
-   if(stopped||!guide.open||sequence!==current)return;
-   Object.assign(u.look,edit);fitting.set(u.hero,u.look);
-   guide.close();tab=2;point('front');show();$('.warn').textContent='Đã gợi ý khuôn mặt. Bạn có thể chỉnh thêm.'
-  }catch(e){
-   if(current===sequence)status.textContent=e.message?.startsWith('Chọn ảnh')?e.message:'Chưa đọc được ảnh. Hãy thử ảnh khác hoặc chỉnh thủ công.'
-  }finally{if(!stopped&&current===sequence)$('#pickFace').disabled=false}
  };
  $('#returnGate').onclick=()=>{done();back()};
  $('#choosePin').onclick=()=>{

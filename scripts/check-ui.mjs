@@ -43,6 +43,9 @@ try{
  }
  await page.goto(site+'?may=1');
  await page.locator('#firstName').fill('Mây');
+ await reachable('#gender button,#choosePin');
+ assert.equal(await page.locator('#firstFit input[type=file]').count(),0);
+ assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
  await click('#choosePin');await click('[data-tour=skip]');
  await reachable('#map, #menu [data-act=dress], #menu [data-act=quests]');
  await click('[data-act=settings]');

@@ -19,8 +19,6 @@ public final class GameActivity extends Activity {
     private static final String BASE_PATH = ReleaseHost.PATH;
     private static final String GAME = "https://" + HOST + BASE_PATH;
     private static final int SAVE_PHOTO = 31;
-    private static final int PICK_FACE = 32;
-    private ValueCallback<Uri[]> pendingFace;
     private WebView web;
     private LinearLayout notice;
     private TextView status;
@@ -111,21 +109,10 @@ public final class GameActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.4.0");
+        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.3.2");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient(){
-            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (pendingFace != null || view.getUrl() == null || !trusted(Uri.parse(view.getUrl()))
-                    || params.getMode() != FileChooserParams.MODE_OPEN) return false;
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
-                pick.setType("image/*");
-                pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/png","image/jpeg","image/webp"});
-                pendingFace=callback;
-                try { startActivityForResult(pick, PICK_FACE); }
-                catch (RuntimeException ex) { pendingFace=null; callback.onReceiveValue(null); }
-                return true;
-            }
             @Override public void onPermissionRequest(PermissionRequest r) {
                 if (!canUseMic(r) || pendingMic != null) { r.deny(); return; }
                 if (checkSelfPermission(MIC) == android.content.pm.PackageManager.PERMISSION_GRANTED)
@@ -199,14 +186,6 @@ public final class GameActivity extends Activity {
     }
     @Override protected void onActivityResult(int req,int result,Intent data) {
         super.onActivityResult(req,result,data);
-        if(req==PICK_FACE){
-            ValueCallback<Uri[]> callback=pendingFace;
-            pendingFace=null;
-            Uri chosen=result==RESULT_OK && data!=null ? data.getData() : null;
-            boolean valid=chosen!=null && "content".equals(chosen.getScheme()) && web.getUrl()!=null && trusted(Uri.parse(web.getUrl()));
-            if(callback!=null)callback.onReceiveValue(valid?new Uri[]{chosen}:null);
-            return;
-        }
         if(req!=SAVE_PHOTO)return;
         if(result==RESULT_OK && photo!=null && data!=null && data.getData()!=null){
             try (OutputStream out=getContentResolver().openOutputStream(data.getData())){
@@ -237,5 +216,5 @@ public final class GameActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
     @Override protected void onPause(){web.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();web.onResume();immersive();}
-    @Override protected void onDestroy(){if(pendingFace!=null)pendingFace.onReceiveValue(null);pendingFace=null;pendingMic=null;web.stopLoading();web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){pendingMic=null;web.stopLoading();web.destroy();super.onDestroy();}
 }

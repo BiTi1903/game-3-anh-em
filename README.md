@@ -23,7 +23,6 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 ## Chơi
 
 * **Cài đặt → Chất lượng hình ảnh** có ba lựa chọn. **Tự động** dùng mức Thấp khi trình duyệt báo tối đa 4 luồng xử lý, tối đa 4 GB RAM, đang tiết kiệm dữ liệu hoặc phải dựng cảnh bằng CPU. Nếu sảnh bị chậm liên tục, game cũng hạ mức cho phiên đó. Chọn **Cao** để xem bề mặt vải và hiệu ứng đầy đủ hoặc **Thấp** để giảm chi tiết và độ phân giải. Cài đặt của mỗi thiết bị được lưu riêng.
-* Trong **Tạo nhân vật → Ảnh AI**, chọn ảnh chân dung để gợi ý màu da và kiểu mặt, mắt, mũi. Game dùng bộ nhận diện và điểm mốc của face-api trên máy, chỉ lưu các lựa chọn tạo hình. Có thể chỉnh lại thủ công. Nếu dùng APK 3.3.2, mở game trong Chrome để chọn ảnh.
 * Trong **Thời trang**, chạm trái tim để đánh dấu món đồ hoặc set, rồi chọn bộ lọc **Yêu thích**. Bấm **So sánh** để xem lại bộ đang mặc. Trong **Nhiệm vụ**, chạm tiến độ để mở đúng trò.
 * Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chơi ngay** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 18 bản đồ, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
@@ -84,7 +83,7 @@ Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `AN
 ANH3_HOST=appassets.androidplatform.net APK_OUT="$PWD/android/build/local.apk" bash android/build.sh
 ```
 
-Bản đang phát hành là 3.3.2. Mã nguồn Android 3.4.0 bổ sung trình chọn ảnh và giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/3-anh-em-3.4.0.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
+Bản 3.3.2 giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/3-anh-em-3.3.2.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
 
 ```sh
 ANH3_VARIANT=mic ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh

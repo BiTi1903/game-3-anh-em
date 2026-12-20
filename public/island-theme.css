@@ -86,12 +86,6 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 @media(max-height:400px){#kitchen .panTop{width:max-content;max-width:94%;padding:2px}#kitchen .panTop button{min-height:32px}}
 #modal .quality small{display:block;margin-top:9px;color:#275876;font-size:13px}
 #modal .preferences h3{color:#145577}
-#firstFit .firstTitle #matchFace{position:static;width:auto;height:36px;padding:0 10px;font-size:13px;border-radius:14px;background:#fff6da;color:#164766}
-#firstFit .firstTitle span{display:none}
-#firstFit #faceGuide{width:min(90vw,380px);padding:18px;border-radius:20px;color:#173953;background:#fff9eb;font-size:15px;line-height:1.55}
-#faceGuide::backdrop{background:#082139aa}
-#faceGuide p{margin:10px 0}
-#faceGuide button{padding:9px 13px;margin:3px;font-size:15px}
 
 #gate .sheet .gateLinks summary{min-height:38px;line-height:38px;text-decoration:underline;text-underline-offset:3px}
 #gate .sheet #forgot{min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
