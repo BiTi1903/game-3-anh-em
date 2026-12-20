@@ -1,6 +1,6 @@
 import {gardenState,receiveGifts,tend} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
-import {fishAction} from '../public/world.js';
+import {changeSeason,fishAction} from '../public/world.js';
 import {hashText,mac} from './access.js';
 
 // Replay a bounded prefix against an isolated copy of the trusted save.
@@ -9,6 +9,8 @@ async function replay(db,id,previous,steps,now,updated){
  const seq=previous?.worldSeq??0;
  const actor={_steps:[],worldSeq:seq,worldAt:previous?.worldAt??0,
   farm:gardenState(previous?.farm),aquarium:aquarium(previous?.aquarium,Math.max(now,previous?.worldAt??0))};
+ if(previous?.islandSeason)actor.islandSeason=previous.islandSeason;
+ if(previous?.islandArchive)actor.islandArchive=previous.islandArchive;
  const earliest=Math.max(0,Math.min(updated,now)-60000);
  let inbox;
  try{
@@ -28,6 +30,8 @@ async function replay(db,id,previous,steps,now,updated){
      inbox=new Map(JSON.parse(row.mail).map(s=>{const gift=JSON.parse(s);return [gift.id,gift]}))
     }
     if(receiveGifts(actor,a.map(key=>inbox.get(key)),at).length!==a.length)return false
+   }else if(kind===3){
+    if((a!==0&&a!==1)||!changeSeason(actor,a===1,at))return false
    }else return false
   }
   return actor
@@ -41,6 +45,7 @@ export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),upd
  if(!actor)return false;
  try{
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(actor.islandSeason!==next.islandSeason||!equal(actor.islandArchive,next.islandArchive))return false;
   // Both representations must use the same field order and clock. A newly
   // placed ornament or egg has not been through the save loader yet.
   const at=Math.max(now,actor.worldAt);
@@ -67,5 +72,7 @@ export async function checkpointWorld(db,key,id,rev,base,steps,now,updated){
  if(!actor)return null;
  const {farm,aquarium,worldSeq,worldAt}=actor;
  const state={farm,aquarium,worldSeq,worldAt};
+ if(actor.islandSeason)state.islandSeason=actor.islandSeason;
+ if(actor.islandArchive)state.islandArchive=actor.islandArchive;
  return {state,tag:await mac(key,message(id,rev,state))}
 }

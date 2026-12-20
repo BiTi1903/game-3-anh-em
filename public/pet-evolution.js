@@ -141,6 +141,7 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
  let seal;
  if(high){
   seal=group(pet,0,id>=16?-.213:-.184,0);
+  pet.evolutionSeal=seal;
   seal.rotation.x=.13;
   ring(seal,0,0,0,.29,.005,glow(accents[id]),true,40);
   if(awakened)ring(seal,0,0,0,.358,.005,glow(gold),true,44);
@@ -151,7 +152,7 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
   batch(seal,true)
  }
  return (t,hop,love)=>{
-  if(seal){
+  if(seal?.visible){
    seal.rotation.y=t*.67;
    seal.scale.setScalar(1+.036*Math.sin(t*2.1)+.15*love)
   }

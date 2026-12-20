@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {gardenState,tend,sweep,tiers,receiveGifts} from '../public/farm.js';
-import {aquarium,filtration,schoolMeal} from '../public/aquarium.js';
-import {fishAction} from '../public/world.js';
+import {aquarium,filtration,schoolMeal,reefMilestones} from '../public/aquarium.js';
+import {changeSeason,fishAction} from '../public/world.js';
 import {validWorld} from '../worker/world.js';
 
 const now=1800000010000;
@@ -145,4 +145,49 @@ test('Sweeping an extra row across a terrace unlock matches individual harvests 
  // The first pick opens three ordinary slots before the remaining extra pots.
  for(const i of [8,10,9])assert.ok(tend(single,0,'plot',i,0,now));
  assert.deepEqual(batch,single)
+});
+
+test('A fresh season is shared by the farm, hatchery and aquarium and can only start once',async()=>{
+ const before={coins:500,xp:48,look:Array(52).fill(0),worldSeq:24,worldAt:now-1000,petNames:{1:'Bông'},
+  farm:gardenState({nursery:2,hatched:[1],helper:1,harvests:22,stars:71,mail:['old']}),
+  aquarium:aquarium({version:2,fish:[{id:3,key:3,meals:10}],next:4,pearls:133})};
+ before.look[32]=1;
+ const user={...copy(before),_steps:[]};
+ assert.ok(changeSeason(user,false,now));
+ assert.equal(user.worldSeq,25);assert.deepEqual(user.farm.mail,['old']);
+ assert.equal(user.look[32],0);assert.equal(user.coins,500);assert.equal(user.xp,48);
+ assert.equal(user.farm.harvests,0);assert.equal(user.farm.hatched.length,0);
+ assert.equal(user.aquarium.pearls,0);assert.deepEqual(user.aquarium.fish.map(f=>f.id),[0]);
+ assert.ok(!changeSeason(user,false,now));
+ assert.ok(tend(user,0,'breed',0,0,now));
+ assert.ok(fishAction(user,'feed',0,{},now));
+ assert.ok(await replay(before,user));
+ const spoof=copy(user);spoof.islandArchive.farm.stars++;
+ assert.equal(await replay(before,spoof),false);
+ const current=copy(user);delete current._steps;
+ user._steps=[];
+ assert.ok(changeSeason(user,true,now));
+ assert.ok(await replay(current,user));
+ assert.equal(user.islandArchive,undefined);
+ assert.deepEqual(user.farm,before.farm);assert.deepEqual(user.aquarium,before.aquarium);
+ assert.equal(user.look[32],1);assert.equal(user.petNames[1],'Bông');
+ assert.ok(!changeSeason(user,true,now));assert.ok(!changeSeason(user,false,now))
+});
+
+test('Starting from an empty save has no archive, and milestones do not disappear after spending',async()=>{
+ const user={_steps:[]};
+ assert.ok(changeSeason(user,false,now));
+ assert.equal(user.islandArchive,undefined);
+ const t=user.aquarium;
+ assert.equal(reefMilestones(t),0);
+ assert.ok(fishAction(user,'feed',0,{},now));
+ assert.equal(reefMilestones(t),1);
+ assert.ok(fishAction(user,'feed',0,{},now+36000));
+ assert.equal(reefMilestones(t),3);
+ assert.ok(fishAction(user,'buy',1,{},now+36000));
+ assert.equal(reefMilestones(t),7);
+ assert.ok(await replay(null,user,now+36000));
+ assert.equal(reefMilestones(aquarium({pearls:12})),11);
+ assert.equal(reefMilestones(t,11),15);
+ assert.equal(reefMilestones(aquarium({version:2,fish:[{id:1,key:0,meals:3},{id:0,key:1,meals:3}]})),31)
 });

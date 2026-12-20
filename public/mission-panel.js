@@ -16,5 +16,7 @@ export function missionPanel(user,act,ic){
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
  const prizes=user.lastRewards?.length?act('lastPrizes',ic('star')+' Xem quà vừa mở','blue primary'):'';
- return progress(user)+prizes+'<p class="note">Chạm vào tiến độ để đến nơi làm nhiệm vụ.</p><div class="stack questList">'+rows+'</div><p class="note">Nhiệm vụ làm mới mỗi ngày. Đổi kim cương lấy vàng trong ví.</p>'
+ return '<div class="questPanel"><section>'+progress(user)+prizes+
+  '<p class="note">Chạm tiến độ để làm nhiệm vụ. Làm mới mỗi ngày.</p></section>'+
+  '<div class="stack questList">'+rows+'</div></div>'
 }

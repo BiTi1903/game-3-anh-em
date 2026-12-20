@@ -102,13 +102,24 @@ try{
  await click('[data-act=settings]');await click('[data-act=showFps]');
  assert.equal(await page.locator('#fpsMeter').count(),0);
  await click('#modal .exit');
+ await click('[data-act=farm]');
+ await reachable('[data-farm=plot],[data-farm=exit]');
+ assert.equal(await page.locator('[data-farm=tab]:visible').count(),2);
+ await click('[data-farm=tab][data-index="3"]');
+ await reachable('.firstHatch [data-farm=breed]');
+ await click('[data-farm=exit]');
  await click('#hobbies [data-act=fish]');
- await reachable('[data-reef=feed],[data-reef=book],[data-reef=exit]');
+ await reachable('[data-reef=feed],[data-reef=help],[data-reef=exit]');
+ assert.equal(await page.locator('[data-reef=book]:visible,[data-reef=shop]:visible').count(),0);
  await page.evaluate(()=>{
   const feed=document.querySelector('[data-reef=feed]');
   feed.click();feed.click();document.querySelector('[data-reef=exit]').click()
  });
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
+ await click('#hobbies [data-act=fish]');
+ await reachable('[data-reef=book]');
+ assert.ok(await page.locator('[data-reef=shop]').isHidden());
+ await click('[data-reef=exit]');
  await click('#map');await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();
  await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=poses],.panTop [data-pan=back]');
@@ -163,6 +174,17 @@ try{
  await farm('dismiss');
  await farm('tab',3);
  await reachable('[data-farm=homes][data-index="0"],[data-farm=zoom]');
+ await farm('homes',0);
+ const pet='.residents [data-index="1"]';
+ const residentRig=await page.locator('.clearing .petWorld').elementHandle();
+ await click(pet);
+ assert.equal(await page.locator('.wanderer.chosen').count(),1);
+ assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
+ await click(pet);
+ assert.equal(await page.locator('.wanderer.chosen').count(),0);
+ assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'false');
+ assert.ok(await residentRig.evaluate(node=>node.isConnected));
+ await farm('homes',-1);
  await farm('tab',0);
  await farm('seeds');
  assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);

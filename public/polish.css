@@ -16,6 +16,15 @@
  .arenaGrid{gap:7px}
  .arenaGrid span{padding:0}
 }
+@media(orientation:landscape) and (min-width:520px) and (max-height:510px){
+ #modal:has(.arenaGrid){max-height:96dvh}
+ #modal:has(.arenaGrid) .modal-head{padding-block:4px}
+ #modal:has(.arenaGrid) .body{padding-block:5px}
+ #modal .arenaGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 5px 7px}
+ #modal .arenaGrid button{padding:3px;gap:2px;font-size:clamp(13px,3.7dvh,16px)}
+ #modal .arenaGrid button>svg:first-child{max-height:clamp(32px,calc(45dvh - 99px),76px)}
+ #modal .mapActions{margin-block:4px}
+}
 .recovery{padding:1.2em}
 .recovery :is(input,button){width:100%;min-height:44px;margin:.4em 0}
 .recovery input{padding:.45em;border-radius:10px;border:2px solid #6394af;font:16px Text}

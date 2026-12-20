@@ -153,7 +153,7 @@ export function habitatScene(){
  let frame=0,host,active,width,height,paused,area,key,world,rx;
  let zoom=1,panX=0,panZ=0,stage,previous,transition,count=0,framing;
  const pending=[];
- let rz=3.36,structures=[],where,hidden=false;
+ let rz=3.36,structures=[],where,hidden=false,highlight=true;
  const visibility=new IntersectionObserver(([entry])=>{hidden=!entry.isIntersecting;dirty=true});
  const reserve=new Map();
  function retire(a){
@@ -414,6 +414,9 @@ export function habitatScene(){
    body.rotation.x=settled&&visit.kind===1?.24+.12*stride:0;
    const far=side<75||Math.abs(point.x)>.78||a.z<.5;
    const rigid=!chosen&&!responding&&(small||renderer.cpu||scale<=.71||far&&count>=5||count>7&&scale<.94);
+   // The evolved pet's two floor rings read as a persistent selection.
+   // Hide them before baking the unselected pose as well.
+   if(rig.evolutionSeal)rig.evolutionSeal.visible=highlight&&chosen;
    if(rigid&&!a.proxy){
     rig.animate(1.15);
     a.proxy=group(body);
@@ -425,8 +428,11 @@ export function habitatScene(){
    if(!rigid&&(chosen||responding||!far||now>=a.nextPose||!a.nextPose)){
     rig.animate(reduced&&!responding?0:asleep?0:t);a.nextPose=now+100
    }
-   if(a.fx)a.fx.animate(reduced?0:t,responding,body.rotation.y);
-   if(a.marker)a.marker.visible=chosen;
+   if(a.fx){
+    if(highlight&&chosen)a.fx.animate(reduced?0:t,responding,body.rotation.y);
+    else a.fx.effect.visible=false
+   }
+   if(a.marker)a.marker.visible=highlight&&chosen;
    // Keep labels out of the resident strip, including after a zoom or rotation.
    const above=py+side*.03+21>dockTop;
    if(a.above!==above||a.labelHost!==button){
@@ -526,7 +532,16 @@ export function habitatScene(){
   prime(id,grade,mastery,kin){
    if(!host&&id&&!actors.size)retire(make(id,grade,mastery,kin,true))
   },
-  show(el,selected,arranging,builds=[]){
+  mark(on){
+   highlight=on;
+   const focus=actors.get(active);
+   if(focus?.marker)focus.marker.visible=on;
+   if(focus?.rig.evolutionSeal)focus.rig.evolutionSeal.visible=on;
+   if(focus?.fx)focus.fx.effect.visible=false;
+   resize();dirty=true
+  },
+  show(el,selected,arranging,builds=[],marked=true){
+   highlight=marked;
    structures=builds;
    const same=host&&host===el;
    if(!same)detach();else cancelAnimationFrame(frame);
@@ -552,8 +567,9 @@ export function habitatScene(){
     const attach=()=>{
      const actor=actors.get(id)||make(...args);
      actor.busy=button.hasAttribute('data-busy');
-     actor.visit=actor.chase=null;actor.wander=0;
-     actor.mood=null;
+     if(!same||!actors.has(id)){
+      actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
+     }
      const gold=button.classList.contains('golden');
      if(id===active&&(!actor.fx||actor.gold!==gold)){
       if(actor.fx){kit.clear(actor.fx.effect);actor.fx.effect.removeFromParent()}

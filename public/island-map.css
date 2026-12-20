@@ -22,7 +22,8 @@
 .skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .skyChart svg+svg{display:none}
 #modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}
-#modal .skyFarm .isle{width:min(43cqw,33cqh);filter:drop-shadow(0 8px 5px #21487540)}
+#modal .skyFarm .isle{width:min(43cqw,33cqh);isolation:isolate}
+.skyChart .isle:before{content:"";position:absolute;inset:66% 18% 10%;background:radial-gradient(ellipse,#21487550,transparent 70%);pointer-events:none}
 .isle[data-land="0"]{left:26%;top:30%}
 .isle[data-land="1"]{left:74%;top:21%}
 .isle[data-land="2"]{left:26%;top:76%}

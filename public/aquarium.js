@@ -226,3 +226,16 @@ export const fieldNotes=[
  'Thân dài óng sắc cầu vồng, hai râu cong màu hổ phách.',
  'Đuôi phượng nhiều tầng, ánh tím và xanh ngọc đan xen.'
 ];
+
+// These milestones only control the order in which tools are introduced.
+// Prices, timers, stock and breeding eligibility are still checked by care().
+export function reefMilestones(t,previous=0){
+ const all=[...t.fish,...t.reserve];
+ const meals=all.reduce((n,f)=>n+f.meals,0);
+ const group=t.next>1||!!t.dive||!!t.egg;
+ const market=group||meals>=2||t.pearls>=5||t.rank>0;
+ const decor=t.decor.length>0||t.rank>0||t.pearls>=12||meals>=4;
+ const pairing=t.egg||all.filter(f=>level(f)>=2).length>=2;
+ const old=Number.isInteger(previous)?previous&31:0;
+ return old|(meals||t.dirt||market||decor?1:0)|(market?2:0)|(group?4:0)|(decor?8:0)|(pairing?16:0)
+}

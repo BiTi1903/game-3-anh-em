@@ -16,7 +16,7 @@ export function gameMenu(act,others,offline,maps){
  const row=(title,html)=>'<section><h3>'+title+'</h3><div>'+html+'</div></section>';
  const cooks=others.filter(p=>p.cafe).length,garden=others.filter(p=>p.maze).length;
  const action=row('Hành động',card('map','Đấu súng','Pixel · 8 bản đồ','aim')+card('bloom','Bom Hoa',maps+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
- const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'Cùng máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
+ const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('colorFind','Tìm màu','Chơi đơn'))+'</div>'

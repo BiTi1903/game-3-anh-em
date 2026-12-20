@@ -276,7 +276,6 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   }
   for(const s of sides){
    if(night){
-    if(s===1)for(const r of [.92,1.02])ring(props,0,.019,.42,r,.011,glow(0xffdf9e),true);
     for(let j=0;j<4;j++){
      const a=j*.79;
      dot(props,Math.cos(a)*.97*s,.034,.42+Math.sin(a)*.97*s,.057,glow(0xffedad))
