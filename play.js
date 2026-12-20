@@ -1,9 +1,9 @@
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=bf1f315240c7';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=910b745ba74e';
 export {arenaNames,gunStats};
-import {createArcade} from './arcade.js?v=bf1f315240c7';
-export {preparePixel} from './arcade.js?v=bf1f315240c7';
-import {nightScore} from './score.js?v=bf1f315240c7';
-import {colors,defaults as names} from './art.js?v=bf1f315240c7';
+import {createArcade} from './arcade.js?v=910b745ba74e';
+export {preparePixel} from './arcade.js?v=910b745ba74e';
+import {nightScore} from './score.js?v=910b745ba74e';
+import {colors,defaults as names} from './art.js?v=910b745ba74e';
 const palettes=[
  ['#f1d59d','#65ceef','#ff9862','#24bdde'],['#bed6e3','#60bcf1','#e8ae47','#2796be'],
  ['#8bd39c','#70cdab','#ff9572','#5abfa3'],['#ffd3dc','#e681ad','#9a85d9','#f28aa2'],
@@ -35,7 +35,7 @@ function unmount(){
  if(canvas.dataset)delete canvas.dataset.view
 }
 function mountArcade(){
- renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality:opts.user.graphics});
+ renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality:document.body?.dataset?.graphics||opts.user.graphics});
  if(canvas.dataset)canvas.dataset.view='arcade'
 }
 let boostId=0;
@@ -330,6 +330,8 @@ function damageMark(w,h){
  ctx.lineWidth=2;ctx.strokeStyle='#820c2c';ctx.fillStyle='#ff2541';
  ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(23,6);ctx.lineTo(0,0);ctx.lineTo(-23,6);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#fff4d9';ctx.fillRect(-3,-8,6,4);
+ ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(0,5);ctx.lineTo(15,13);
+ ctx.lineWidth=3;ctx.strokeStyle='#fff1d2';ctx.stroke();
  ctx.restore()
 }
 function chargeMeter(power){
@@ -341,7 +343,8 @@ function chargeMeter(power){
  ctx.beginPath();ctx.arc(0,0,25,-Math.PI/2,Math.PI*(power*2-.5));
  ctx.strokeStyle=full?'#ffe675':power>.55?'#ffa741':'#55fbe4';ctx.lineWidth=4;ctx.stroke();
  ctx.restore();
- label(full?'ĐẦY · THẢ':'Tích '+(power*2).toFixed(1)+' s',0,43,13,full?'#ffeb79':'#fff')
+ for(let i=0;i<10;i++)box(-40+i*8,33,6,5,1,power>=(i+1)/10?full?'#ffe675':'#6df4ef':'#143151');
+ label(full?'ĐẦY · THẢ ĐỂ BẮN':Math.floor(power*100)+'% · '+(power*2).toFixed(1)+' s',0,52,13,full?'#ffeb79':'#fff')
 }
 function drawBattle({w,h,dt,now,dpr}){
  ctx.setTransform(dpr,0,0,dpr,0,0);

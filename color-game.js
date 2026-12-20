@@ -33,19 +33,19 @@ export function bootColor({user,save,toast,tone,onBack}){
   document.querySelector('#lobby').hidden=true;
   root.hidden=false;
   const grid=Math.min(8,level===1?2:level<=3?3:level<=5?4:level<=8?5:level<=12?6:level<=16?7:8);
-  const delta=Math.max(user.colorAssist?11:2.6,28-level*1.9);
+  const delta=Math.max(user.colorAssist?17:2.6,28-level*1.9);
   const hue=Math.floor(Math.random()*360);
-  const sat=58+Math.floor(Math.random()*28);
-  const light=42+Math.floor(Math.random()*20);
+  const sat=user.colorAssist?36:58+Math.floor(Math.random()*28);
+  const light=user.colorAssist?42:42+Math.floor(Math.random()*20);
   const odd=Math.floor(Math.random()*grid*grid);
   const baseCol=`hsl(${hue} ${sat}% ${light}%)`;
   const oddLight=light>54?light-delta:light+delta;
-  const oddHue=(hue+(level>=7?Math.round(delta*.4):0))%360;
+  const oddHue=user.colorAssist?hue:(hue+(level>=7?Math.round(delta*.4):0))%360;
   const oddCol=`hsl(${oddHue} ${sat}% ${oddLight}%)`;
   timeLeft=Math.max(8,16-Math.min(7,Math.floor(level/4)));deadline=clock()+timeLeft*1000;
   const livesLabel=()=>'❤️'.repeat(Math.max(0,2-colorMistakes))+'🖤'.repeat(Math.min(2,colorMistakes));
   root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>Màu · '+level+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
-   '<div class="colorStage"><div class="colorGrid" style="--n:'+grid+'">'+
+   '<div class="colorStage"><div class="colorGrid'+(user.colorAssist?' contrastGrid':'')+'" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="hueOverlay" hidden></div>';
   root.onclick=e=>{

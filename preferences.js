@@ -1,28 +1,52 @@
-const switches={sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
+const switches={compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
 };
 export const deviceFields=[...Object.keys(switches),...Object.keys(sliders),'graphics','cameraDistance','thirdKitchen','mazeMusic'];
+export function preset(mode,device=globalThis.navigator){
+ if(mode==='speed'||mode==='detail')return mode;
+ const slow=device?.hardwareConcurrency<=4||device?.deviceMemory<=4||device?.connection?.saveData;
+ return slow?'speed':'detail'
+}
+// Only observe active lobby frames. Auto can downshift once per visit, never
+// while the user is in another scene or after choosing a manual preset.
+export function automaticQuality(){
+ let slow=0,limited=false;
+ return {
+  resolve(mode,device){return limited&&mode!=='detail'&&mode!=='speed'?'speed':preset(mode,device)},
+  sample(mode,ms,software){
+   if(mode==='speed'||mode==='detail'||limited){slow=0;return false}
+   if(!software){
+    if(ms<=0||ms>=1200){slow=0;return false}
+    slow=ms>76?slow+1:Math.max(0,slow-2);
+    if(slow<14)return false
+   }
+   limited=true;
+   return true
+  }
+ }
+}
 export function controlsLayout(user){
+ document.body.classList.toggle('compactLobby',!!user.compactLobby);
  document.body.classList.toggle('leftHand',!!user.leftHand);
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
 }
 
 export function preferences({user,act,panel,modal,save,tone,mix}){
  const quality=['auto','speed','detail'].map((v,i)=>{
-  const on=(user.graphics||'auto')===v;
-  return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Mượt','Nét'][i]}</button>`
+  const on=(['speed','detail'].includes(user.graphics)?user.graphics:'auto')===v;
+  return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
  }).join('');
  function option(k){
   if(switches[k])return '<div class="row">'+switches[k]+act(k,user[k]?'Bật':'Tắt',user[k]?'blue':'flat')+'</div>';
   const [title,start]=sliders[k],v=user[k]??start;
   return `<label class="row">${title}<input type="range" min="0" max="100" data-volume="${k}" value="${v}"><output>${v}</output></label>`
  }
- const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Trợ năng','colorAssist']];
+ const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Giao diện','compactLobby','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const scroll=modal.querySelector('.preferences')?modal.scrollTop:0;
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div></div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Đang dùng mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · vải, ánh sáng và hiệu ứng')+'</small></div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
  modal.scrollTop=scroll;
  for(const el of modal.querySelectorAll('[data-volume]')){
   el.oninput=()=>{

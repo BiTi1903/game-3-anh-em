@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=bf1f315240c7';
-import {studio,group} from './models.js?v=bf1f315240c7';
-import {rendererFor,lowPower} from './render.js?v=bf1f315240c7';
-import {buildIsland} from './pet-islands.js?v=bf1f315240c7';
+import * as T from './three.module.min.js?v=910b745ba74e';
+import {studio,group} from './models.js?v=910b745ba74e';
+import {rendererFor,lowPower,resolutionScale} from './render.js?v=910b745ba74e';
+import {buildIsland} from './pet-islands.js?v=910b745ba74e';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -12,6 +12,9 @@ export function habitatScene(){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,80);
  const detail=!renderer.cpu&&document.body.dataset.graphics==='detail';
  const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{last=0}:undefined}),actors=new Map();
+ const distant=studio({compact:true,distant:true});
+ const scaleFor=resolutionScale();
+ let scale=1,ratio=1,dirty=true,settle=0,caret,covered=false;
  const light=new T.DirectionalLight(0xfff1e1,1.88);
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xd6ecff,.86);
@@ -29,12 +32,13 @@ export function habitatScene(){
  atlas.src='art/island-turf.webp';
  function make(id,grade){
   const root=group(scene),body=group(root);
-  const rig=kit.petModel(body,id,grade);
+  const maker=id===active?kit:distant;
+  const rig=maker.petModel(body,id,grade);
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
   const marker=kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
   kit.shade(root,0,.018,0,.96,.79);
-  return {root,body,rig,marker,id,grade,diameter,foot:-box.min.y/diameter,seed:id*2.414}
+  return {root,body,rig,marker,maker,id,grade,diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function orbit(){
   camera.position.set(30*Math.cos(pitch)*Math.sin(yaw),30*Math.sin(pitch),30*Math.cos(pitch)*Math.cos(yaw));
@@ -42,7 +46,16 @@ export function habitatScene(){
   const x=(focus?.homeX||0)*factor,z=(focus?.homeZ||0)*factor;
   camera.position.x+=x;camera.position.z+=z;
   camera.lookAt(x,0,z);
-  camera.zoom=zoom;camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  camera.zoom=zoom;camera.clearViewOffset();
+  if(caret&&focus){
+   const target=new T.Vector3(focus.homeX,.38*focus.radius,focus.homeZ);
+   camera.updateMatrixWorld();target.project(camera);
+   const left=caret.left-host.getBoundingClientRect().left;
+   const top=caret.top-host.getBoundingClientRect().top;
+   const side=left>width*.42;
+   camera.setViewOffset(width,height,(target.x+1)*width/2-(side?left:width)/2,(1-target.y)*height/2-(side?height:top+68)/2,width,height)
+  }
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true
  }
  function resize(){
   if(!host)return;
@@ -51,8 +64,11 @@ export function habitatScene(){
   const aspect=width/height,half=Math.max(3.42,3.23/aspect);
   rx=Math.min(6.15,half*aspect*.87);
   camera.left=-half*aspect;camera.right=-camera.left;
-  camera.top=half+.29;camera.bottom=.29-half;orbit();
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.15:detail?2.5:1.8,Math.sqrt((small?610000:detail?2600000:1260000)/(width*height))));
+  camera.top=half+.29;camera.bottom=.29-half;
+  const panel=host.closest('.skyFarm').querySelector('.carePanel');
+  caret=panel?.offsetWidth?panel.getBoundingClientRect():null;
+  ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(width*height)));
+  renderer.setPixelRatio(ratio*scale);
   renderer.setSize(width,height,false);
   const next=area+'/'+rx+'/'+host.dataset.rank;
   if(key!==next){
@@ -65,7 +81,7 @@ export function habitatScene(){
    a.homeX=((back?j:j-split)-(cols-1)/2)*Math.min(rx*.58,rx*1.79/cols);
    a.homeZ=(back?.22:split?2.23:1.51)-.32*(a.homeX/rx)**2;
    const size=Math.min(rx*(count===1?1.1:count===2?.78:1.68/cols),split?1.46:2.24)*(back?.94:1);
-   if(a.x==null||paused||a.previousWidth!==width){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=0}
+   if(a.x==null||paused||caret&&active===a.id||a.previousWidth!==width){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=0}
    a.radius=size;
    a.root.scale.setScalar(size);a.body.scale.setScalar(1/a.diameter)
   }
@@ -75,14 +91,22 @@ export function habitatScene(){
  function paint(now){
   if(!host?.isConnected)return;
   frame=requestAnimationFrame(paint);
-  if(document.hidden||!width||!height||now-last<interval||host.closest('.skyFarm').querySelector('.farmPopup[open]'))return;
+  if(document.hidden||!width||!height||host.closest('.skyFarm').querySelector('.farmPopup[open]')){covered=true;return}
+  if(covered){dirty=true;covered=false;last=0}
+  if(now-last<interval&&!dirty)return;
+  if(motion.matches&&!dirty&&last&&now>settle)return;
+  if(!motion.matches&&last&&now-last<400){
+   const next=scaleFor((now-last)/1000*16/Math.max(interval,16));
+   if(next!==scale){scale=next;renderer.setPixelRatio(ratio*scale)}
+  }
+  dirty=false;
   const dt=Math.min(.1,(now-last)/1000),t=now/1000;
   last=now;
   const reduced=motion.matches;
   world.animate(reduced?0:t,yaw);
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
-   const walking=!reduced&&!paused,called=now<a.until&&!paused,responding=now<a.reactUntil;
+   const walking=!reduced&&!paused&&!(caret&&active===a.id),called=now<a.until&&!paused,responding=now<a.reactUntil;
    const swing=walking?Math.sin(t*.78+seed):0;
    const dx=called?a.goalX:homeX+swing*rx*(actors.size<4?.155:.073);
    const dz=called?a.goalZ:homeZ+(walking?.241*Math.sin(t*.91+seed):0);
@@ -101,7 +125,8 @@ export function habitatScene(){
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(36,height*radius*zoom/(camera.top-camera.bottom)));
    if(side!==a.side){button.style.width=button.style.height=side+'px';a.side=side}
-   button.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)'
+   const transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)';
+   if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
   }
   renderer.render(scene,camera)
  }
@@ -191,36 +216,37 @@ export function habitatScene(){
    ray.setFromCamera(cursor,camera);
    if(!ray.ray.intersectPlane(ground,point)||Math.hypot(point.x/rx,point.z/rz)>.9||point.z<-.81)return;
    for(const other of actors.values())if(a!==other&&Math.hypot(point.x-other.x,point.z-other.z)<(other.radius+a.radius)*.34)return;
-   a.goalX=point.x;a.goalZ=point.z;a.until=performance.now()+4500
+   a.goalX=point.x;a.goalZ=point.z;a.until=performance.now()+4500;settle=a.until+2500;dirty=true
   },true)
  }
  return {
   show(el,selected,arranging,map){
-   detach();
+   const same=host&&host===el;
+   if(!same)detach();else cancelAnimationFrame(frame);
    if(map){showMap(map);return}
    if(!el)return;
    host=el;active=selected;paused=arranging;
    if(+host.dataset.land!==area){area=+host.dataset.land;yaw=0;pitch=.66;zoom=1}
-   host.prepend(canvas);
+   if(!same)host.prepend(canvas);
    const nodes=[...host.querySelectorAll('.wanderer')];
    for(const a of actors.values()){
-    if(!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade)){
-     kit.clear(a.root);a.root.removeFromParent();actors.delete(a.id)
+    if(a.maker!==(a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade)){
+     a.maker.clear(a.root);a.root.removeFromParent();actors.delete(a.id)
     }
    }
    nodes.forEach((button,index)=>{
     const id=+button.dataset.index,grade=+button.dataset.grade;
     const actor=actors.get(id)||make(id,grade);
-    actor.button=button;actor.side=0;actor.index=index;actors.set(id,actor)
+    actor.transform='';actor.button=button;actor.side=0;actor.index=index;actors.set(id,actor)
    });
-   controls();observer.observe(host);resize();frame=requestAnimationFrame(paint)
+   if(!same){controls();observer.observe(host)}resize();frame=requestAnimationFrame(paint)
   },
   react(id,kind='pet'){
    const a=actors.get(id);
    if(!a)return;
    a.reactUntil=performance.now()+1400;
-   a.rig.react(kind)
+   settle=a.reactUntil+500;dirty=true;a.rig.react(kind)
   },
-  dispose(){atlas.onload=null;detach();actors.clear();kit.dispose(scene);renderer.dispose();renderer.forceContextLoss()}
+  dispose(){atlas.onload=null;detach();actors.clear();kit.dispose(scene);distant.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
  }
 }

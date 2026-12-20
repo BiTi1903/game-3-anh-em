@@ -1,7 +1,8 @@
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=bf1f315240c7';
-import {ic} from './art.js?v=bf1f315240c7';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=bf1f315240c7';
-import {applyDish} from './dish-reward.js?v=bf1f315240c7';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=910b745ba74e';
+import {reservation,kitchenLink} from './kitchen-link.js?v=910b745ba74e';
+import {ic} from './art.js?v=910b745ba74e';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=910b745ba74e';
+import {applyDish} from './dish-reward.js?v=910b745ba74e';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -28,7 +29,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   undo.push(draft.slice())
  }
  const queue=[],clock=()=>Date.now()+delta;
- let pose,pendingPose,pouringPointer,pourItem;
+ let pose,pendingPose,pouringPointer,pourItem,link,visit,urgent=false;
  const read=()=>({state,me,players,now:clock(),pose});
  const held=()=>carried(state,me);
  const cooking=()=>held()&&Object.hasOwn(vessels,held().kind)?held():null;
@@ -60,20 +61,19 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  async function enter(key,reserved){
   if(loading)return;
   if(key&&!/^B[A-Z0-9]{5}$/.test(key)){toast('Nhập mã bếp gồm 6 ký tự, bắt đầu bằng B.');return}
-  loading=true;const id=++epoch;
+  loading=true;const id=++epoch,accept=reservation(modal,request);
   try{
-   const [r,lib]=await Promise.all([
-    offline?null:reserved||request({action:key?'join':'create',code:key,mode}),
-    import('./restaurant.js?v=bf1f315240c7')
-   ]);
-   if(id!==epoch||!m('.pan3')||!modal.open)return;
+   const lib=await import('./restaurant.js?v=910b745ba74e');
+   if(!accept(reserved)||id!==epoch)return;
+   const r=offline?null:reserved||await request({action:key?'join':'create',code:key,mode});
+   if(!accept(r)||id!==epoch)return;
    if(offline){
     code=key||'B'+Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
     state=key?stored('anh3.d1.kitchen.'+key):startRoom(mode,Date.now());
     if(!state){toast('Chưa có mã bếp này trên máy.');return}
     players=[{id:0,hero:user.hero,name:user.name,look:user.look}];me=0;delta=0;
     persist('anh3.d1.kitchen.'+code,state);persist(recentKey,code)
-   }else{receive(r);user.lastKitchen=code;save()}
+   }else{visit=r.visit;receive(r);user.lastKitchen=code;save()}
    pose=pendingPose=null;
    rackOnly=false;tool='';pin=-1;mode=state.mode;aimTag='';tab=0;kind='cup';size=500;style=0;
    close();visible=true;root.hidden=false;document.querySelector('#lobby').hidden=true;
@@ -89,15 +89,23 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    root.className=mode==='serve'?'serving3':'';
    paint=lib.paintMeal;art=lib;
    view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.')});
-   busy=false;queue.length=0;schedule(200);orders();
+   busy=false;urgent=false;queue.length=0;
+   if(!offline)link=kitchenLink({code,me,visit,position:()=>view.at,
+    refresh(){if(visible){if(busy)urgent=true;else schedule(90)}},
+    move(id,[x,z,yaw]){
+     const guest=players.find(p=>p.id===id);
+     if(guest&&id!==me)Object.assign(guest,{x,z,yaw})
+    }
+   });
+   schedule(200);orders();
    msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
   finally{loading=false}
  }
  function hide(){
   if(!visible)return;
-  visible=false;clearTimeout(timer);
-  if(!offline)request({action:'leave',code}).catch(()=>{});
+  visible=false;clearTimeout(timer);link?.stop();link=null;
+  if(!offline)request({action:'leave',code,visit}).catch(()=>{});
   else{
    const obj=held();if(obj)Object.assign(obj,{by:null,x:view?.at.x||0,z:view?.at.z||0});
    persist('anh3.d1.kitchen.'+code,state)
@@ -114,18 +122,22 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  }
  async function sync(){
   if(!visible||busy||offline)return;
-  busy=true;const id=epoch,entry=queue[0];let delay=document.hidden?12000:players.length>1?550:4000;
+  busy=true;const id=epoch,entry=queue[0];let delay=link.delay(players.length);urgent=false;
   try{
    if(entry?.cmd.type==='collect'&&entry.profileRev==null){
     entry.profileRev=await cloud.beforePayment();
     if(id!==epoch)return;
    }
    const gesture=pendingPose;
-   const r=await request({action:'sync',code,rev,at:view.at,pose:gesture&&clock()-gesture.at<actionDuration?gesture.kind:undefined,...entry});
+   const r=await request({action:'sync',code,visit,rev,at:view.at,pose:gesture&&clock()-gesture.at<actionDuration?gesture.kind:undefined,...entry});
    if(gesture===pendingPose)pendingPose=null;
    if(id!==epoch)return;
    if(r.paidRev)cloud.confirmPayment(r.paidRev);
-   if(!r.receiptOnly)receive(r);
+   if(!r.receiptOnly){
+    const changed=rev!==r.rev||gesture;
+    receive(r);link.reapply(players);delay=link.delay(players.length);
+    if(changed&&(entry||gesture))link.changed()
+   }
    if(entry){queue.shift();soundFor(entry.cmd);reward(r.result)}
    if(r.receiptOnly){hide();onBack();toast('Đã nhận thưởng. Mở lại bếp để tiếp tục.');return}
    orders();
@@ -135,10 +147,15 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    if([401,403,404,412].includes(e.status)){hide();onBack();toast(e.message);return}
    if(e.status===400&&entry){queue.shift();tone('error');msg(e.message)}
    else{msg('Đang kết nối lại…');delay=1400}
-  }finally{if(id===epoch){busy=false;schedule((queue.length||pendingPose)&&delay!==1400?10:delay)}}
+  }finally{if(id===epoch){busy=false;schedule((queue.length||pendingPose||urgent)&&delay!==1400?10:delay)}}
  }
  function soundFor(cmd){
-  if(cmd.type!=='collect')tone('pan:'+cmd.type)
+  if(cmd.type!=='collect')tone('pan:'+cmd.type);
+  const cursor=$('.panDot');
+  if(cursor&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   cursor.animate([{boxShadow:'0 0 0 2px #fff'},{boxShadow:'0 0 0 13px #76ffe000'}],{duration:330});
+  const feedback={place:'Đã đặt món',take:'Đã cầm món',pour:'Đã rót',discard:'Đã dọn',serve:'Đã phục vụ'};
+  if(feedback[cmd.type])msg(feedback[cmd.type])
  }
  function send(cmd){
   if(!visible)return;
@@ -408,7 +425,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=bf1f315240c7').then(({handRoom})=>{
+   import('./hand-room.js?v=910b745ba74e').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -460,10 +477,10 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(e.type==='pointerup'&&held()?.id===pourItem&&held()?.kind==='part')apply(view.pick(),t<220?undefined:Math.round(t*.1))
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(event,endPour);
- window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code}).catch(()=>{})});
+ window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code,visit}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=bf1f315240c7');
+   await import('./restaurant.js?v=910b745ba74e');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key);return enter(key,room)}
   },

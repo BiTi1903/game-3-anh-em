@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=bf1f315240c7';
+import {atelier} from './atelier.js?v=910b745ba74e';
 
 const {sin,cos,PI}=Math;
 const sides=[-1,1],ivory=0xfffaed,ink=0x292048;
@@ -12,7 +12,7 @@ export function legends(index,slot,body,head,limbs,kit,motion){
  const fire=cut===0,lotus=cut===1,pink=cut===2,thunder=cut===3;
  const trim=thunder?glow(edge):edge;
  const brocade=()=>{
-  const mat=silk(0xffffff,'legends',cut);
+  const mat=silk(0xffffff,'pearls',[3,1,2,0][cut]);
   return typeof mat==='number'?cloth:mat
  };
  const dot=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c,9);

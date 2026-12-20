@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=bf1f315240c7';
+import * as T from './three.module.min.js?v=910b745ba74e';
 
 // Closed elliptical sections along a centre line. No doubled vertices at the
 // circumference, so a bend has one normal on either side of the seam.
@@ -46,7 +46,7 @@ export function skinSurface(parent,rows,segments=12){
  const bones=Array.from(bindings,([joint,bands])=>({
   joint,bands,center:joint===parent?new T.Vector3():joint.position.clone(),last:new T.Quaternion()
  }));
- const q=new T.Quaternion(),p=new T.Vector3(),rest=new T.Vector3();
+ const q=new T.Quaternion(),bend=new T.Quaternion(),p=new T.Vector3(),rest=new T.Vector3();
  pos.setUsage(T.DynamicDrawUsage);geo.attributes.normal.setUsage(T.DynamicDrawUsage);
  mesh.updateMatrix=function(){
   let changed=false;
@@ -54,10 +54,14 @@ export function skinSurface(parent,rows,segments=12){
    if(last.equals(joint.quaternion))continue;
    last.copy(joint.quaternion);q.copy(last);
    if(joint===parent)q.invert();
-   for(const {start,end,weight} of bands)for(let i=start;i<end;i++){
-    rest.fromArray(points,i*3);
-    p.copy(rest).sub(center).applyQuaternion(q).add(center).lerp(rest,1-weight);
-    pos.setXYZ(i,p.x,p.y,p.z)
+   for(const {start,end,weight} of bands){
+    // Partial rotations keep the radius of each joint even in a tight pose.
+    bend.identity().slerp(q,weight);
+    for(let i=start;i<end;i++){
+     rest.fromArray(points,i*3);
+     p.copy(rest).sub(center).applyQuaternion(bend).add(center);
+     pos.setXYZ(i,p.x,p.y,p.z)
+    }
    }
    changed=true
   }

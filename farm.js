@@ -1,4 +1,4 @@
-import {traits,talent} from './pet-traits.js?v=bf1f315240c7';
+import {traits,talent} from './pet-traits.js?v=910b745ba74e';
 
 // Farm rewards stay separate from account experience, gold and PvP scores.
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.

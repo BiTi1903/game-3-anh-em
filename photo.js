@@ -1,15 +1,16 @@
-import {hold,portraitMotion} from './photo-hold.js?v=bf1f315240c7';
-import {photoBook,dishName} from './dish-reward.js?v=bf1f315240c7';
-import {cleanLook} from './closet.js?v=bf1f315240c7';
-import * as T from './three.module.min.js?v=bf1f315240c7';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=bf1f315240c7';
-import {rendererFor,lowPower} from './render.js?v=bf1f315240c7';
-import {names} from './art.js?v=bf1f315240c7';
-import {options,offer} from './closet.js?v=bf1f315240c7';
+import {hold,portraitMotion} from './photo-hold.js?v=910b745ba74e';
+import {photoBook,dishName} from './dish-reward.js?v=910b745ba74e';
+import {cleanLook} from './closet.js?v=910b745ba74e';
+import * as T from './three.module.min.js?v=910b745ba74e';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=910b745ba74e';
+import {rendererFor,lowPower} from './render.js?v=910b745ba74e';
+import {names} from './art.js?v=910b745ba74e';
+import {options,offer} from './closet.js?v=910b745ba74e';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
- ['Hoàng hôn','#fc8e78','#ffe695','#8a3151'],['Cực quang','#183560','#78f0c4','#15335b']
+ ['Hoàng hôn','#fc8e78','#ffe695','#8a3151'],['Cực quang','#183560','#78f0c4','#15335b'],
+ ['Ngọc trai','#d1f5ff','#f7c5fb','#462268'],['Đèn sân khấu','#24174e','#b886dd','#fff7c4']
 ];
 function backdrop(canvas,bg,label,displayName){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
@@ -77,10 +78,15 @@ function dress(scene,S,hero,look,item){
 
 // Keep the same scene, pose and projection for both the viewfinder and the print.
 function portrait(canvas,hero,look){
- const light=lowPower(),renderer=rendererFor(canvas,true,{pixelLimit:1800*2250});
- const scene=new T.Scene(),subject=group(scene),S=studio({redraw:!light&&!renderer.cpu?()=>renderer.render(scene,cam):undefined}),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
+ const light=lowPower(),renderer=rendererFor(canvas,true,{antialias:!light,pixelLimit:1800*2250});
+ const scene=new T.Scene(),subject=group(scene),S=studio({compact:light,redraw:!light&&!renderer.cpu?()=>renderer.render(scene,cam):undefined}),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
  const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
- scene.add(lamp,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
+ const edge=new T.DirectionalLight(0xb6caff,1.2);edge.position.set(-3,2,-4);
+ scene.add(lamp,edge,new T.HemisphereLight(0xffffff,0xffdfda,2.07));
+ function lighting(i){
+  lamp.color.set([0xffedd3,0xffcfac,0xc9e8ff,0xffecf6][i]);lamp.intensity=[2.13,2.3,2.07,1.7][i];
+  edge.color.set([0xb6caff,0xffdda9,0x7effea,0xff75e3][i]);edge.intensity=[1.2,1.7,2.3,3][i]
+ }
  const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3();
  let move,yaw=0,pitch=.14,zoom=1;
  function project(){
@@ -114,7 +120,7 @@ function portrait(canvas,hero,look){
  function scale(k){zoom=k;project()}
  function reset(){yaw=0;pitch=.14;scale(1)}
  resize();
- return {change,render,print,reset,orbit,scale,interval:renderer.cpu?120:light?50:33,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ return {change,render,print,reset,orbit,scale,lighting,interval:renderer.cpu?120:light?50:33,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const displayName=(user.followName?user.heroNames?.[hero]:user.name)||names[hero];
@@ -128,7 +134,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
   '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
   '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+
-  '<label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
+  '<label>Ánh sáng<select id="light10"></select></label><label>Góc máy<select id="angle10"></select></label><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
   '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
   '<small aria-live="polite"></small></div>'+
   '<div class="photoPrint" hidden><a class="yellow primary" download="3-Anh-Em.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
@@ -177,13 +183,18 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   if(step){e.preventDefault();studio3.orbit(...step);draw()}
  };
  $('#zoom10').oninput=e=>{studio3.scale(+e.target.value/100);draw()};
- $('#front10').onclick=()=>{$('#zoom10').value='100';studio3.reset();draw()};
+ $('#front10').onclick=()=>{$('#angle10').value='0';$('#zoom10').value='100';studio3.reset();draw()};
  function select(id,choices,set,val=0,slot){
   const el=$('#'+id);
   choices.forEach((s,i)=>{if(!slot||offer(user,slot,i).owned)el.add(new Option(s,String(i)))});
-  el.value=String(val);el.onchange=()=>{set(+el.value);if(id==='bg10')background();else rebuild()}
+  el.value=String(val);el.onchange=()=>{set(+el.value);if(id==='bg10')background();else if(id==='light10'||id==='angle10')draw();else rebuild()}
  }
  $('#printName').onchange=()=>background();
+ select('light10',['Tự nhiên','Nắng ấm','Ánh trăng','Viền hồng'],studio3.lighting);
+ select('angle10',['Chính diện','Nghiêng trái','Nghiêng phải','Từ trên','Sau lưng'],i=>{
+  studio3.reset();studio3.scale(+$('#zoom10').value/100);
+  studio3.orbit([0,-.66,.66,0,Math.PI][i],i===3?.47:0)
+ });
  select('prop10',objects.map(a=>a[0]),i=>obj=i);
  select('bg10',backgrounds.map(a=>a[0]),i=>bg=i);
  for(const [id,n] of [['face10',37],['pose10',38]])select(id,options[n-7].list,i=>{l[n]=i;if(n===37)l[40]=0},l[n],n);

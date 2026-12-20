@@ -1,8 +1,8 @@
-import {pickups,effects} from './bloom-items.js?v=bf1f315240c7';
-export {guide} from './bloom-items.js?v=bf1f315240c7';
-export {newSeed} from './bloom-rules.js?v=bf1f315240c7';
-import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=bf1f315240c7';
-import {portrait3d} from './doll.js?v=bf1f315240c7';
+import {pickups,effects} from './bloom-items.js?v=910b745ba74e';
+export {guide} from './bloom-items.js?v=910b745ba74e';
+export {newSeed} from './bloom-rules.js?v=910b745ba74e';
+import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=910b745ba74e';
+import {portrait3d} from './doll.js?v=910b745ba74e';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -196,7 +196,7 @@ export function bloomGame(){
    }
    const ox=offset(W,w,pos&&(portrait?rows-1-pos[1]:pos[0]),0,portrait?9:75);
    const oy=offset(H,h,pos&&(portrait?pos[0]:pos[1]),portrait?-42:follow?56:42,portrait?88:40);
-   const ratio=Math.min(1.7,devicePixelRatio||1),unit=Math.ceil(k*ratio);
+   const ratio=Math.min(document.body?.dataset?.graphics==='speed'?1:1.7,devicePixelRatio||1),unit=Math.ceil(k*ratio);
    if(board.width!==Math.round(W*ratio)||board.height!==Math.round(H*ratio)){board.width=Math.round(W*ratio);board.height=Math.round(H*ratio);coast(W,H,ratio,oy)}
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(scene,0,0,W,H);
    const tag=g.tiles.join('');
@@ -208,11 +208,13 @@ export function bloomGame(){
    const x=i=>ox+((portrait?rows-1-Math.floor(i/cols):i%cols)+.5)*k;
    const y=i=>oy+((portrait?i%cols:Math.floor(i/cols))+.5)*k;
    for(const b of g.bombs){
-    if(b.left<=720){
+    if(b.left<=1050){
      const glow=reduce?.32:.35+.14*Math.cos(b.left*.022);
      for(const i of blast(g,b)){
       tile(ctx,x(i)-k*.46,y(i)-k*.46,k*.92,k*.92,k*.11,'rgba(255,52,63,'+glow+')');
-      circle(ctx,x(i),y(i),k*.11,'#fffcab')
+      ctx.save();ctx.translate(x(i),y(i));ctx.rotate(.7854);
+      tile(ctx,-k*.17,-k*.17,k*.34,k*.34,k*.045,'#88284b');
+      tile(ctx,-k*.11,-k*.11,k*.22,k*.22,k*.03,'#fff1a1');ctx.restore()
      }
     }
     const u=x(b.cell),v=y(b.cell),r=k*(.35+.035*Math.sin(b.left*.022));
@@ -228,7 +230,15 @@ export function bloomGame(){
      }
     }
     for(let j=0;j<5;j++)circle(ctx,u+r*.29*Math.sin(j*1.257),v+r*.16+r*.29*Math.cos(j*1.257),r*.2,'#ff93bc');
-    circle(ctx,u,v+r*.16,r*.2,'#ffed89')
+    circle(ctx,u,v+r*.16,r*.2,'#ffed89');
+    ctx.save();ctx.beginPath();ctx.lineWidth=Math.max(2,k*.074);ctx.strokeStyle=b.left<=1050?'#fff29a':'#9cfff4';
+    ctx.arc(u,v,r*1.15,-Math.PI/2,Math.PI*(b.left*2/2090-.5));ctx.stroke();
+    if(b.left<1050&&k>=20){
+     circle(ctx,u,v,k*.304,'#69213e');
+     ctx.fillStyle='#fff8da';ctx.textAlign='center';ctx.textBaseline='middle';
+     ctx.font='900 '+Math.max(10,k*.35)+'px Nunito';ctx.fillText((b.left/1000).toFixed(1),u,v)
+    }
+    ctx.restore()
    }
    for(const b of g.flames){
     const u=x(b.cell),v=y(b.cell),r=k*.61*Math.min(1,b.left/190);

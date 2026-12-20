@@ -1,4 +1,4 @@
-import {stage} from './doll.js?v=bf1f315240c7';
+import {stage} from './doll.js?v=910b745ba74e';
 
 // Only the selected pet needs a live scene. Draw the visible residents, one
 // per frame, into a single offscreen software renderer and reuse the pictures.

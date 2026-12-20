@@ -1,8 +1,8 @@
-import {sticker,messageLine} from './stickers.js?v=bf1f315240c7';
-import {voiceChat} from './voice.js?v=bf1f315240c7';
-import {roomInvites,visibleChat} from './room-invites.js?v=bf1f315240c7';
-import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=bf1f315240c7';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=bf1f315240c7';
+import {sticker,messageLine} from './stickers.js?v=910b745ba74e';
+import {voiceChat} from './voice.js?v=910b745ba74e';
+import {roomInvites,visibleChat} from './room-invites.js?v=910b745ba74e';
+import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=910b745ba74e';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=910b745ba74e';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -145,7 +145,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
  }
  function renderFriendsDrawer(others){
   const rows=others.length?others.map(u=>{
-   const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
+   const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?({pool:'Bida',caro:'Cờ caro',kitchen:'Đang làm bếp',maze:'Mê cung',photo:'Chụp nhóm',tienlen:'Tiến lên',arena:'Phòng chơi'})[u.activity]||'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
    const action=roomButtons(u);
    return '<div class="fRow'+(u.online?' on':' off')+'" data-plaza-user="'+esc(u.id)+'">'+
     '<span class="dot'+(u.online?'':' off')+'"></span>'+
@@ -333,7 +333,7 @@ export function bootPlaza({offline,call,info,currentRoom,session,joinRoom,invite
     if(!channel||listOpen||Date.now()-lastPlaza>(table||currentRoom()?.locked?10000:4200)){lastPlaza=Date.now();await send()}
    }
    schedule()
-  },table&&!gameChat.open()&&!listOpen?5200:channel?2400:gameChat?.active()||chatOpen||listOpen?2400:8500)
+  },channel?.kind==='kitchen'&&!gameChat.open()&&!listOpen?10500:table&&!gameChat.open()&&!listOpen?5200:channel?2400:gameChat?.active()||chatOpen||listOpen?2400:12000)
  }
 
  mountChat();

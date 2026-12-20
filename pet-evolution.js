@@ -1,5 +1,5 @@
-import {talent} from './pet-traits.js?v=bf1f315240c7';
-import * as T from './three.module.min.js?v=bf1f315240c7';
+import {talent} from './pet-traits.js?v=910b745ba74e';
+import * as T from './three.module.min.js?v=910b745ba74e';
 
 // Appearance grade is level minus one. Grade 10 is a permanent awakening.
 // Keep the original proportions at levels 1, 2, 6 and 9.
@@ -7,7 +7,7 @@ export const petGrowth=grade=>[0,1,1.2,1.45,1.7,2,2.33,2.65,3,3.16,3.3][grade]??
 const accents=[0,0xff83af,0x4eddb0,0x91beff,0xff6591,0xffb549,0x6df2e2,0xaf92fa,0x79dfff,
  0x7adfff,0xff8134,0xffb52b,0x62eafa,0xff884d,0xff5473,0x97a6ff,0x65c59b,0x78cbfa,0xff824f,0xff97b4,0x3dddc1,0xef9b47,0x60ed8d,0xa96efa,0x7bf7ed,0xff8096,0xff7042,0x70faef,0x89caff,0x8b7aff];
 const hues=[0,0xb54589,0x136358,0x5a63ae,0x8c1945,0xd46230,0x17778c,0x513b93,0xce3770,
- 0x31548e,0xb12a21,0x954221,0x164980,0xab2539,0x76124a,0x493196,0x215742,0x274b78,0x9e2733,0x87528c,0x08577c,0x7b3931];
+ 0x31548e,0xb12a21,0x954221,0x164980,0xab2539,0x76124a,0x493196,0x215742,0x274b78,0x9e2733,0x87528c,0x08577c,0x7b3931,0x90581d,0x2d6747,0x522b91,0x1c7d81,0xa33565,0x9f3132,0x18668d,0x305aae,0x483387];
 const sides=[-1,1],gold=0xffcc64,pearl=0xfff3d5;
 // Keep the eyes and the silhouette of each species readable. All fixed parts
 // are batched into the existing head, including the final glowing accents.
@@ -127,6 +127,8 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
   }
  }
  geo.setIndex(indices);geo.setAttribute('position',positions);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ const tint=geo.attributes.color,iridescent=!compact&&tier>=2;
+ if(iridescent)tint.setUsage(T.DynamicDrawUsage);
  const field=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
  // The software renderer also reads normals for unlit meshes.
  const normals=new T.BufferAttribute(new Float32Array(count*27),3);
@@ -149,7 +151,10 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
   batch(seal,true)
  }
  return (t,hop,love)=>{
-  if(seal)seal.rotation.y=t*.67;
+  if(seal){
+   seal.rotation.y=t*.67;
+   seal.scale.setScalar(1+.036*Math.sin(t*2.1)+.15*love)
+  }
   for(let i=0;i<count;i++){
    const a=i*2.39996+t*(.37+.032*grade)*(id%2?1:-1),r=.246+.01*grade+hop*.041+love*.058;
    const x=r*Math.cos(a),y=.044+r*(.79+.15*Math.sin(i*5))*Math.sin(a),z=.114+.18*Math.sin(a*3+i);
@@ -157,12 +162,19 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow}){
    const size=(.013+.0023*grade+.02*hop)*(.32+1.24*pulse)*(i%3===0?1.22:.82);
    const base=i*9;
    positions.setXYZ(base,x,y,z+.001);
+   const from=palette[i%3],to=palette[(i+1)%3];
+   const phase=iridescent?.5+.5*Math.sin(t*1.4+i):0;
    for(let j=0;j<8;j++){
-    const b=j*Math.PI/4+t*.83+i;
+    if(iridescent){
+     const mix=(j%2?.31:.72)*phase;
+     tint.setXYZ(base+1+j,from.r+(to.r-from.r)*mix,from.g+(to.g-from.g)*mix,from.b+(to.b-from.b)*mix)
+    }
+    const b=j*Math.PI/4+t*(stat==='speed'?1.32:.83)+i;
     const span=size*(j%2?(stat==='food'?.44:.21):j%4?(stat==='speed'?.45:.85):1);
     positions.setXYZ(base+1+j,x+span*Math.cos(b),y+span*Math.sin(b),z)
    }
   }
+  if(iridescent)tint.needsUpdate=true;
   positions.needsUpdate=true;
   geo.boundingBox=null
  }
