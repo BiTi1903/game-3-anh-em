@@ -132,3 +132,43 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal.custom10 .mirror.gala{background:#6966bb url(art/moon-palace.webp) center/100% 100% no-repeat}
 #modal.custom10 .mirror.gala canvas{filter:drop-shadow(0 5px 4px #23255350)}
 #modal.custom10 .mirror.gala :is(button,small,b){background:#302c65eb;color:#fff8eb;border-color:#ffedbc}
+
+#modal.custom10 .mirror button:is([data-room=like],[data-room=compare]){
+ position:absolute;left:3%;right:auto;bottom:auto;top:calc(4% + 39px);
+ color:white;background:#473849ec;min-width:34px;min-height:34px;
+ font:12px Nunito;border-radius:16px;padding:4px 8px;z-index:2
+}
+#modal.custom10 .mirror button[data-room=like]{top:calc(4% + 79px);font:24px/1 sans-serif;padding:2px}
+#modal.custom10 .mirror button:is([data-room=compare],[data-room=like])[aria-pressed=true]{background:#ab2353;color:white;border:2px solid #ffe7cf}
+#swatch10 button.likedPiece{position:relative}
+#swatch10 button.likedPiece:before{content:'♥';position:absolute;left:3px;top:3px;color:#b91951;background:#fff9e8;border-radius:50%;font:16px/20px sans-serif;width:20px;z-index:3;pointer-events:none}
+@media (max-width:355px){
+ #modal.custom10 .modal-head h2{white-space:nowrap;font-size:13px}
+ #modal.custom10 .modal-head .itemFilter{width:74px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:420px){
+ #modal.custom10 .mirror button[data-room=compare]{font-size:0;width:34px;padding:0}
+ #modal.custom10 .mirror button[data-room=compare]:before{content:'⇄';font:22px/1 sans-serif}
+ #modal.custom10 .mirror button[data-room=zoom]{padding:4px 6px;min-height:32px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:390px){
+ #modal:has(.photo10){max-height:98dvh;width:min(98vw,820px)}
+ #modal:has(.photo10) .modal-head{min-height:34px;padding-block:2px}
+ #modal .photo10{gap:9px;grid-template-columns:34% minmax(0,1fr)}
+ #modal .photo10 .photoEdit{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px}
+ #modal .photo10 .photoEdit label{font-size:12px;line-height:1.12}
+ #modal .photo10 .photoEdit select{font-size:13px;min-height:30px;height:30px;padding:2px 6px;margin:0}
+ #modal .photo10 .photoEdit .primary{min-height:34px;padding:4px 5px;font-size:13px;margin:0}
+ #modal .photo10 .photoEdit .camTools button{min-height:30px}
+}
+@media (orientation:portrait){
+ #modal .photo10:has(.photoEdit:not([hidden])) figure{width:min(100%,clamp(120px,calc(70dvh - 282px),39dvh))}
+ #modal .photo10 .photoEdit{gap:4px}
+ #modal .photo10 .photoEdit select{margin-top:2px}
+}
+@media (orientation:portrait) and (max-height:690px){
+ #modal .photo10{gap:4px}
+ #modal .photo10 .photoEdit label{font-size:12px;line-height:1.2}
+ #modal .photo10 .photoEdit select{min-height:32px;height:32px;font-size:13px}
+ #modal .photo10 .photoEdit .primary{min-height:36px;margin:0}
+}

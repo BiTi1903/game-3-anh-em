@@ -425,3 +425,20 @@ test('Profile saves preserve the garden, recipe timers and companion level indep
  assert.deepEqual(loaded.farm,data.farm);
  assert.equal(loaded.look[51],1);assert.equal(loaded.xp,0);assert.equal(loaded.coins,0)
 });
+
+test('A late kitchen leave cannot evict a player who already rejoined',async()=>{
+ const {send,row}=await sandbox();
+ const call=(action,extra={},who=0)=>send({op:'pantry',action,...extra},who);
+ const {code,visit}=await call('create');
+ const guest=await call('join',{code},1);
+ assert.ok(visit&&guest.visit&&guest.visit!==visit);
+ assert.equal(JSON.stringify(guest.players).includes(visit),false);
+ const current=await call('join',{code});
+ assert.notEqual(current.visit,visit);
+ await call('leave',{code,visit});
+ assert.equal(JSON.parse(row(code).p0).visit,current.visit);
+ assert.equal((await call('sync',{code,visit})).status,403);
+ assert.equal((await call('sync',{code,visit:current.visit})).players.length,2);
+ await call('leave',{code,visit:current.visit});
+ assert.equal((await call('sync',{code,visit:guest.visit},1)).players.length,1)
+});

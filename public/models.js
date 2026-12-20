@@ -1,3 +1,4 @@
+import {brilliantCut} from './gem-cut.js';
 import {sculpted} from './sculpt.js';
 import {armSkin,legSkin} from './figure.js';
 import {hairOf,shirtOf} from './garment-colors.js';
@@ -17,7 +18,7 @@ export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false,redraw}={}){
+export function studio({compact=false,redraw,distant=false}={}){
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
  const satinSpec=new T.Color(0x302b39);
@@ -34,16 +35,16 @@ export function studio({compact=false,redraw}={}){
   const m=mesh(p,a,c,x,y,z);if(!r)m.scale.set(w,h,d);return m
  }
  function cyl(p,x,y,z,r,h,c,b=r,n=28){
-  if(compact)n=Math.min(n,r>=.20?16:10);
+  if(compact)n=Math.min(n,distant?7:r>=.20?16:10);
   const ratio=b/r,shape=geo('c'+n+'-'+ratio,()=>new T.CylinderGeometry(1,ratio,1,n));
   const m=mesh(p,shape,c,x,y,z);m.scale.set(r,h,r);return m
  }
  function ball(p,x,y,z,a,b,d,c,seg=18){
-  if(compact)seg=Math.min(seg,Math.max(a,b,d)>.30?14:8);
+  if(compact)seg=Math.min(seg,distant?7:Math.max(a,b,d)>.30?14:8);
   const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
  }
  function ring(p,x,y,z,r,t,c,flat=false,n=32){
-  if(compact)n=Math.min(n,14);
+  if(compact)n=Math.min(n,distant?9:14);
   const m=mesh(p,geo('r'+n+'-'+(t/r),()=>new T.TorusGeometry(1,t/r,compact?4:8,n)),c,x,y,z);
   m.scale.setScalar(r);if(flat)m.rotation.x=-pi/2;return m
  }
@@ -93,12 +94,14 @@ export function studio({compact=false,redraw}={}){
   });
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
-  if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'){
-   map.repeat.set(pattern==='wisteria'||pattern==='legends'?2/3:1,2);
+  if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'||pattern==='pearls'||pattern==='pet-weave'){
+   map.repeat.set(pattern==='wisteria'||pattern==='legends'||pattern==='pearls'?2/3:1,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
    if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
-    map,color,metalness:.055,roughness:.59,sheen:.56,sheenColor:0xbcb1ff,
-    sheenRoughness:.46,clearcoat:.14,clearcoatRoughness:.52
+    map,color,metalness:pattern==='pearls'?.13:.045,roughness:pattern==='pearls'?.42:.63,sheen:.66,sheenColor:0xbcb1ff,
+    sheenRoughness:.46,clearcoat:pattern==='pet-weave'&&tile===1?.33:.14,clearcoatRoughness:.52,
+    // Relief follows the illustrated thread. The low preset never loads a map.
+    bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
    }))
   }
   return cached(materials,key+':'+color,()=>new T.MeshPhongMaterial({map,color,shininess:tile===null?12:29,specular:0x302538}))
@@ -141,8 +144,13 @@ export function studio({compact=false,redraw}={}){
    const matrix=new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld);
    const normal=new T.Matrix3().getNormalMatrix(matrix),g=m.geometry,c=m.material.color;
    const total=(g.index||g.attributes.position).count;
-   const base=offset/stride;
-   for(let i=0;i<total;i++)indices[cursor++]=base+(g.index?g.index.getX(i):i);
+   const base=offset/stride,mirrored=matrix.determinant()<0;
+   // A mirrored piece loses its negative scale after merging. Reverse winding
+   // here so the renderer still culls the back of the left curl, thumb and wing.
+   for(let i=0;i<total;i++){
+    const j=mirrored?i+2-2*(i%3):i;
+    indices[cursor++]=base+(g.index?g.index.getX(j):j)
+   }
    for(let k=0;k<g.attributes.position.count;k++){
     v.fromBufferAttribute(g.attributes.position,k).applyMatrix4(matrix).toArray(a,offset);
     v.fromBufferAttribute(g.attributes.normal,k).applyNormalMatrix(normal).toArray(a,offset+3);
@@ -192,9 +200,9 @@ export function studio({compact=false,redraw}={}){
   const g=group(p,x,y,z),hue=[0,0x45dafa,0xff3475,0xa052fc,0x10ce89,0xffa52d,0xb0ecff][id]||0x47e5ff;
   ring(g,0,0,-r*.18,r*.94,r*.19,metal(l),false,20);
   for(const [px,py] of [[-.72,.72],[.72,.72],[-.72,-.72],[.72,-.72]])ball(g,px*r,py*r,r*.08,r*.17,r*.17,r*.17,metal(l),8);
-  const stone=mesh(g,geo('crystal',()=>new T.OctahedronGeometry(1)),cached(materials,'jewel'+id,()=>new T.MeshPhongMaterial({color:hue,emissive:new T.Color(hue).multiplyScalar(.42),specular:0xffffff,shininess:180,flatShading:true})),0,0,0);
+  const stone=mesh(g,geo('crystal',()=>compact?new T.OctahedronGeometry(1):brilliantCut()),cached(materials,'jewel'+id,()=>new T.MeshPhongMaterial({color:hue,emissive:new T.Color(hue).multiplyScalar(.42),specular:0xffffff,shininess:180,flatShading:true})),0,0,0);
   stone.scale.set(r,r*(id===4?1.48:1.1),r*.82);stone.rotation.set(.17,.27,.17);
-  ball(g,-r*.26,r*.3,.71*r,.21*r,.25*r,.09*r,glow(0xffffff),10);
+  ball(g,-r*.26,r*.3,(compact?.71:.8)*r,.21*r,.25*r,.09*r,glow(0xffffff),10);
   ball(g,r*.24,-r*.24,.64*r,.11*r,.11*r,.06*r,glow(0xfff4d6),8);
   if(shine){
    const glint=star(g,.68*r,.78*r,.72*r,r*.98,0xfffef7);
@@ -276,7 +284,8 @@ export function studio({compact=false,redraw}={}){
    armSkin(arm,elbow,u,glove,skin,cloth,classic,compact);
    if(classic&&coat<4)bar(wrist,[u*.044,-.144,.044],[u*.057,-.186,.058],.106,trim);
    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.105,bottom||trim);
-   if(!hands)ball(wrist,u*.009,-.242,.121,.036,.05,.037,glove,12).rotation.z=-u*.45;
+   if(!hands&&!compact)sculpt(wrist,'thumb',glove,u*.014,-.247,.127).rotation.z=-u*.47;
+   else if(!hands)ball(wrist,u*.009,-.242,.121,.036,.05,.037,glove,12).rotation.z=-u*.45;
    if(hands){
     const {indices,palette}=hands;
     ball(wrist,.009*u,-.252,.128,.049,.047,.045,glove);
@@ -367,10 +376,21 @@ export function studio({compact=false,redraw}={}){
    for(const u of [-1,1])bar(a,[u*.224,.931,.11],[u*.232,.65,-.354],.039,wood);
    if(bag>1)badge(a,0,.68,-.436,.312,['','','bear','cat','berrybits','goldstar'][bag]).rotation.y=pi
   }
+  const accents=[];
   const wing=wings||(look[6]===3?1:0);
-  if(wing&&wing<5)for(const u of [-1,1])for(let i=0;i<4;i++){
-   const c=wing===4?[red,brass,green,0x9369ea][i]:[0,ivory,0xad86f8,0x423667][wing];
-   ball(a,u*(.334+i*.054),.644+i*.086,-.252,.099,.231,.063,c).rotation.z=-u*(.73+i*.052)
+  if(wing&&wing<5)for(const u of [-1,1]){
+   const pinion=group(a,u*.214,.656,-.252);
+   for(let i=0;i<4;i++){
+    const c=wing===4?[red,brass,green,0x9369ea][i]:[0,ivory,0xad86f8,0x423667][wing];
+    if(compact)ball(pinion,u*(.12+i*.054),i*.086,.01,.099,.231,.063,c).rotation.z=-u*(.73+i*.052);
+    else{
+     const feather=sculpt(pinion,'flight',c,u*.03,i*.048,.01*i);
+     feather.scale.set(u,1+i*.08,1);
+     feather.rotation.z=-u*(1.89-i*.364);
+     bar(pinion,[0,.05*i,.024+i*.01],[u*.249,.158*i-.083,.04],.008,ivory)
+    }
+   }
+   batch(pinion);accents.push(t=>{pinion.rotation.y=u*(.16+.21*Math.sin(t*2.4));pinion.rotation.z=u*.08*Math.sin(t*2.4+.6)})
   }
   const strands=silk(color,'pet-weave',3);
   ball(top,0,.04,-.055,.461,.441,.433,strands,28);
@@ -464,6 +484,15 @@ export function studio({compact=false,redraw}={}){
   }
   if(hero===1&&style===0&&!cap&&!funHat&&!tiara){
    for(const s of [-1,1])ball(top,s*.048,.425,.046,.063,.124,.072,color).rotation.z=-s*.74
+  }
+  if(!compact)for(const s of [-1,1]){
+   const curl=group(top,.359*s,.222,.222);
+   const lock=sculpt(curl,'curl',color);
+   lock.scale.set(s,style>=12?1.25:hero?.61:.86,1);
+   const glint=new T.Color(color).lerp(new T.Color(0xffd3b0),.26);
+   ball(curl,-.02*s,-.103*lock.scale.y,.038,.008,.043*lock.scale.y,.006,glint,9);
+   batch(curl);
+   accents.push(t=>{curl.rotation.x=.04+.06*Math.sin(t*2.3+s*.27);curl.rotation.z=s*(.094+.05*Math.sin(t*1.9))})
   }
   hairLocks(top,style,bang,color,{ball,group,sculpt,compact,sew:tailor.sew,strands});
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
@@ -683,11 +712,12 @@ export function studio({compact=false,redraw}={}){
    effects.visible=still
   }
   const fabricMotion=adorn(look,a,top,limbs,{sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
-  const animated=!!(fabricMotion||look[32]||lids.children.length);
+  const animated=!!(accents.length||fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);
    lids.scale.y=Math.min(1,.08+Math.abs(blink-2.9)*9);
    fabricMotion?.(time);
+   for(const animatePart of accents)animatePart(time);
    if(look[32])animatePet(a,time*1000)
   }
   if(arenaKit){

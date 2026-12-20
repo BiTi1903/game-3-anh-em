@@ -1,3 +1,4 @@
+import {openKitchenStream,relay,notifyExit} from './kitchen-live.js';
 import {liveFrame} from './index.js';
 
 // A room keeps only transient movement in memory. The D1 row remains the
@@ -7,6 +8,7 @@ export class ArenaLive {
  async fetch(request){
   const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(p=>p.trim());
   const code=new URL(request.url).pathname.split('/').pop();
+  if(protocols[0]==='kitchen-v1')return openKitchenStream(this.ctx,this.db,code,protocols[1]);
   const auth=/^p([0-3])r(\d{1,10})t([a-f0-9-]{36})$/.exec(protocols[1]);
   if(protocols[0]!=='arena-v1'||!auth)return new Response(null,{status:403});
   const [,slot,round,token]=auth,me=Number(slot);
@@ -38,6 +40,8 @@ export class ArenaLive {
    }).catch(()=>{this.nextRefresh=0})
  }
  webSocketMessage(ws,message){
+  const meta=ws.deserializeAttachment();
+  if(meta?.kitchen)return relay(this.ctx,this.db,ws,meta,message);
   // After hibernation require a fresh, authenticated handshake.
   if(!this.row||typeof message!=='string'||message.length>40000)return ws.close(1008,'resync');
   const {me,token,round}=ws.deserializeAttachment(),row=this.row,now=Date.now();
@@ -54,6 +58,6 @@ export class ArenaLive {
   }
   ws.send(JSON.stringify(liveFrame(row,me,data)))
  }
- webSocketClose(ws,code){ws.close(code===1000?1000:1001,'bye')}
+ webSocketClose(ws,code){if(ws.deserializeAttachment()?.kitchen)notifyExit(this.ctx,ws);ws.close(code===1000?1000:1001,'bye')}
  webSocketError(ws){ws.close(1011,'reconnect')}
 }

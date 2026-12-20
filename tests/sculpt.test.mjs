@@ -42,7 +42,9 @@ test('A weighted joint bends the same continuous skin without displacing the soc
  closed(g);
  assert.deepEqual(point(0).toArray(),[0,0,0]);
  assert.ok(point(pos.count-1).distanceTo(new Vector3(1,-1,0))<1e-6);
- assert.ok(point(13).distanceTo(new Vector3(.095,-.905,0))<1e-6);
+ // Half of a quarter turn preserves the section radius at the crease.
+ const diagonal=.19*Math.SQRT1_2;
+ assert.ok(point(13).distanceTo(new Vector3(diagonal,diagonal-1,0))<1e-6);
  const version=pos.version;
  arm.updateMatrixWorld(true);assert.equal(pos.version,version);
  elbow.rotation.z=0;

@@ -1,0 +1,93 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {aquarium,level,care,species} from '../public/aquarium.js';
+import {preset,deviceFields,automaticQuality} from '../public/preferences.js';
+import {brilliantCut} from '../public/gem-cut.js';
+import {studio} from '../public/models.js';
+import {Group,Vector3} from '../public/three.module.min.js';
+import {missionTarget} from '../public/mission-panel.js';
+import {relay} from '../worker/kitchen-live.js';
+
+test('Graphics default follows hardware with per-device overrides',()=>{
+ assert.ok(deviceFields.includes('graphics'));
+ const fast={hardwareConcurrency:8,deviceMemory:8};
+ assert.equal(preset('auto',fast),'detail');
+ for(const d of [{deviceMemory:4},{hardwareConcurrency:2},{connection:{saveData:true}}]){
+  assert.equal(preset('auto',{...fast,...d}),'speed');
+  assert.equal(preset('detail',d),'detail')
+ }
+ assert.equal(preset('speed',fast),'speed')
+});
+
+test('Auto ignores isolated spikes and background tabs, then backs off on sustained stalls',()=>{
+ const q=automaticQuality(),device={hardwareConcurrency:8,deviceMemory:8};
+ for(let i=0;i<60;i++)assert.equal(q.sample('auto',i%2?120:32),false);
+ for(let i=0;i<30;i++)assert.equal(q.sample('detail',110),false);
+ for(let i=0;i<30;i++)assert.equal(q.sample('auto',2000),false);
+ assert.equal(q.resolve('auto',device),'detail');
+ for(let i=0;i<14;i++)q.sample('auto',100);
+ assert.equal(q.resolve('auto',device),'speed');
+ assert.equal(q.resolve('detail',device),'detail');
+ assert.equal(automaticQuality().sample('auto',0,true),true)
+});
+
+test('Care, growth, water quality and adoption survive a reload without duplicate pearls',()=>{
+ const tank=aquarium();
+ const before=JSON.stringify(tank);
+ assert.equal(care(tank,'adopt',1),false);
+ assert.equal(JSON.stringify(tank),before);
+ for(let n=1;n<=5;n++){
+  assert.equal(care(tank,'feed',0,n*12000),true);
+  assert.equal(care(tank,'feed',0,n*12000+11999),false)
+ }
+ assert.equal(care(tank,'feed',0,72000),false);
+ assert.equal(level(tank.fish[0]),2);
+ assert.equal(care(tank,'clean'),true);
+ assert.equal(care(tank,'adopt',1),true);
+ const after=tank.pearls;
+ assert.equal(care(tank,'adopt',1),false);
+ assert.equal(tank.pearls,after);
+ assert.deepEqual(aquarium(JSON.parse(JSON.stringify(tank))),tank);
+ const fix=aquarium({pearls:-5,fish:[{id:1},{id:1},{id:species.length}]});
+ assert.deepEqual(fix.fish.map(f=>f.id),[0,1]);assert.equal(fix.pearls,0)
+});
+
+test('Facets face outwards before and after baking a mirrored left-side accessory',()=>{
+ const s=studio(),root=new Group();
+ const gem=s.mesh(root,brilliantCut(),0x38bbff,0,0,0);
+ gem.scale.x=-1;
+ const check=g=>{
+  const pos=g.getAttribute('position'),a=new Vector3(),b=new Vector3(),c=new Vector3();
+  const read=(v,k)=>v.fromBufferAttribute(pos,g.index?g.index.getX(k):k);
+  for(let i=0;i<(g.index||pos).count;i+=3){
+   read(a,i);read(b,i+1);read(c,i+2);
+   assert.ok(b.sub(a).cross(c.sub(a)).dot(a)>0)
+  }
+ };
+ check(gem.geometry);s.batch(root);check(root.children[0].geometry);
+ s.dispose(root)
+});
+
+test('A completed upgrade path points to combat and the other tasks open the right game',()=>{
+ assert.equal(missionTarget('upgrade',{}),'guns');
+ assert.equal(missionTarget('upgrade',{master:true}),'map');
+ assert.equal(missionTarget('gardens',{}),'maze');
+ assert.equal(missionTarget('serve',{}),'kitchen')
+});
+
+test('Kitchen sockets relay coordinates only, invalidate after an action and revoke stale seats',async()=>{
+ const messages=[];
+ let closed=false;
+ const source={serializeAttachment(){},close(){closed=true}};
+ const peer={readyState:1,send:s=>messages.push(JSON.parse(s))};
+ const ctx={getWebSockets:()=>[source,peer]};
+ const db={prepare:()=>({bind:()=>({first:()=>({p0:null})})})};
+ const meta={id:0,visit:'old',checked:Date.now()};
+ await relay(ctx,db,source,meta,'[1000,1,2]');
+ await relay(ctx,db,source,meta,'[1,2,3]');
+ await relay(ctx,db,source,meta,'change');
+ assert.deepEqual(messages,[{id:0,at:[1,2,3]},{refresh:true}]);
+ meta.checked=meta.last=0;
+ await relay(ctx,db,source,meta,'[3,2,1]');
+ assert.ok(closed);assert.equal(messages.length,2)
+});

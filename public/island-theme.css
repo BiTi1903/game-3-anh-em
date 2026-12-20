@@ -68,3 +68,37 @@ body #lobby #menu button[data-act=dress]{background:linear-gradient(#fffdf5,#ffe
 body #lobby :is(#tools button,#profile){background:linear-gradient(145deg,#375888,#244771)}
 body #modal:not(.farmView) .modal-head{outline:var(--stitch);outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}
+
+/* Each control owns its ink as well as its surface, including the SVG icon. */
+#kitchen .panTop button[data-pan]:not(.on):not([data-pan=help]):not([data-pan=copy]):not(.chatTrigger){color:#123756;background:#fff9ee;text-shadow:none}
+#kitchen .panTop{gap:5px;padding:4px 5px;border-radius:17px;background:#0b4669d9}
+#kitchen .panTop button{min-width:36px;min-height:36px;padding:4px 8px}
+#kitchen .panTop button:active,#kitchen .panKeys button:active{transform:scale(.95)}
+#kitchen .panTop button[data-pan=help]{color:#593811}
+#kitchen .panTop button[data-pan=poses]{font-size:17px}
+#kitchen .panOrders{top:calc(var(--top) + 49px)}
+#kitchen .snapKitchen{top:calc(var(--top) + 50px)}
+#kitchen .panBar button{min-height:41px}
+#kitchen .info3{max-width:min(72%,410px)}
+#kitchen .panDot{box-shadow:0 0 0 2px #142932aa,0 0 0 4px #fff9}
+#kitchen .panDot.touched{background:#7af1ca;transform:scale(1.6)}
+@media(max-width:414px){#kitchen .panTop{gap:2px;padding:3px}#kitchen .panTop button{padding:3px 5px;font-size:12px;min-width:33px}}
+@media(max-height:400px){#kitchen .panTop{width:max-content;max-width:94%;padding:2px}#kitchen .panTop button{min-height:32px}}
+#modal .quality small{display:block;margin-top:9px;color:#275876;font-size:13px}
+#modal .preferences h3{color:#145577}
+#firstFit .firstTitle #matchFace{position:static;width:auto;height:36px;padding:0 10px;font-size:13px;border-radius:14px;background:#fff6da;color:#164766}
+#firstFit .firstTitle span{display:none}
+#firstFit #faceGuide{width:min(90vw,380px);padding:18px;border-radius:20px;color:#173953;background:#fff9eb;font-size:15px;line-height:1.55}
+#faceGuide::backdrop{background:#082139aa}
+#faceGuide p{margin:10px 0}
+#faceGuide button{padding:9px 13px;margin:3px;font-size:15px}
+
+#gate .sheet .gateLinks summary{min-height:38px;line-height:38px;text-decoration:underline;text-underline-offset:3px}
+#gate .sheet #forgot{min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#modal .questList .row button{min-width:82px;min-height:40px;flex-shrink:0}
+#modal .questList .row:has([data-act=reward]:enabled){background:#fff4c4;box-shadow:inset 0 0 0 2px #e6aa34}
+#colorGame .contrastGrid{background:#142944;padding:5px;border-radius:14px}
+#colorGame .contrastGrid button{border:1px solid white;box-shadow:none}
+body.compactLobby #lobby :is(#onlineBar,#brand,#help){display:none}
+body.compactLobby #lobby #menu button:not(:hover){background:#fff9f0ed;box-shadow:0 2px 3px #37221938}
+body[data-graphics=speed] :is(#lobby,#modal) .glass{backdrop-filter:none}

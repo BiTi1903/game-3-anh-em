@@ -22,6 +22,9 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 
 ## Chơi
 
+* **Cài đặt → Chất lượng hình ảnh** có ba lựa chọn. **Tự động** dùng mức Thấp khi trình duyệt báo tối đa 4 luồng xử lý, tối đa 4 GB RAM, đang tiết kiệm dữ liệu hoặc phải dựng cảnh bằng CPU. Nếu sảnh bị chậm liên tục, game cũng hạ mức cho phiên đó. Chọn **Cao** để xem bề mặt vải và hiệu ứng đầy đủ hoặc **Thấp** để giảm chi tiết và độ phân giải. Cài đặt của mỗi thiết bị được lưu riêng.
+* Trong **Tạo nhân vật → Ảnh AI**, chọn ảnh chân dung để gợi ý màu da và kiểu mặt, mắt, mũi. Game dùng bộ nhận diện và điểm mốc của face-api trên máy, chỉ lưu các lựa chọn tạo hình. Có thể chỉnh lại thủ công. Nếu dùng APK 3.3.2, mở game trong Chrome để chọn ảnh.
+* Trong **Thời trang**, chạm trái tim để đánh dấu món đồ hoặc set, rồi chọn bộ lọc **Yêu thích**. Bấm **So sánh** để xem lại bộ đang mặc. Trong **Nhiệm vụ**, chạm tiến độ để mở đúng trò.
 * Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chơi ngay** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 18 bản đồ, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
@@ -47,10 +50,12 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh. Trong Chụp riêng, kéo để xoay góc máy 3D, dùng thanh thu phóng và bấm **Giữ dáng** nếu cần. Chọn **Chụp ảnh** rồi tải PNG 1800 × 2250 hoặc chụp lại.
 * **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
 * **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Hai người chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
-* **Cá lớn nuốt cá bé** chơi đơn. Tránh cá lớn hơn và ăn 30 cá nhỏ.
+* **Nuôi cá** trong Chọn trò → Thư giãn. Cho ăn, dọn bể, nhận ngọc và mở 8 loài cá. Ngọc chỉ dùng trong bể, không trừ vàng của nhân vật.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
 ## Phòng thời gian thực
+
+Bếp gửi chuyển động và thông báo thay đổi qua WebSocket. Khi kênh này gián đoạn, máy chuyển sang đồng bộ HTTP. Thao tác với món, chỗ ngồi, thanh toán và lưu tiến độ vẫn do máy chủ xác thực qua HTTP.
 
 Bom Hoa dùng chung kết nối ArenaLive và đường dự phòng HTTP của đấu súng. Chủ phòng mô phỏng trận, mỗi người gửi thao tác. Khi mất WebSocket, mức dùng Workers và D1 có thể tăng. RoomVoice là Durable Object riêng, kiểm tra tư cách thành viên phòng và chuyển tiếp âm thanh mono 16 kHz qua WebSocket bảo mật. Máy chủ không lưu bản ghi âm. Mỗi người đang nói gửi khoảng 16 KB/giây trước chi phí giao thức. Lưu lượng tăng theo số người nghe. Đây không phải cuộc gọi mã hóa đầu cuối. Theo dõi giới hạn Workers, Durable Objects và D1 trong Cloudflare khi tăng số phòng.
 
@@ -66,7 +71,7 @@ Khi đấu súng, các máy trao đổi chuyển động qua WebSocket của [Du
 
 [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/) giới hạn 100.000 yêu cầu mỗi ngày. [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) có hạn mức 5 triệu dòng đọc và 100.000 dòng ghi mỗi ngày. Giao dịch, chỉ mục và đồng bộ nhiều người đều tiêu tốn hạn mức. Khi đạt giới hạn, chơi online có thể tạm ngừng. Theo dõi Usage trong Cloudflare, đặc biệt khi chơi đấu súng liên tục.
 
-- `npm run verify` chạy kiểm thử, dựng web và đóng gói thử Worker. Thử D1 trên máy bằng `npx wrangler dev --local`. Không có bước tự nâng cấp trả phí.
+- `npm run verify` chạy kiểm thử, dựng web, kiểm tra giao diện trên Chromium và đóng gói thử Worker. Đặt `CHROME_BIN` khi trình duyệt nằm ở đường dẫn khác. Bài kiểm tra dùng bản Pages cục bộ ở cả chiều ngang và dọc. Thử D1 trên máy bằng `npx wrangler dev --local`. Không có bước tự nâng cấp trả phí.
 - `wrangler.json` và `production.json` phải khớp. Workflow kiểm tra dấu nhận diện D1 ở `gh-pages/chibi-storage.json` và chạy các migration chưa áp dụng trong `drizzle/`. Không sửa migration đã chạy.
 - Thiếu secret, sai D1, không truy cập được Worker hoặc sai phiên bản API sẽ chặn phát hành web. Sửa nguyên nhân rồi chạy lại workflow. Không tự tạo kho khác.
 - Bản đang chạy chỉ dùng Cloudflare cho dữ liệu trực tuyến. Tên Worker và D1 vẫn giữ nguyên khi đổi địa chỉ GitHub Pages. Quy trình phát hành dừng nếu mất tệp nhận diện D1.
@@ -79,7 +84,7 @@ Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `AN
 ANH3_HOST=appassets.androidplatform.net APK_OUT="$PWD/android/build/local.apk" bash android/build.sh
 ```
 
-Bản 3.3.2 giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/3-anh-em-3.3.2.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
+Bản đang phát hành là 3.3.2. Mã nguồn Android 3.4.0 bổ sung trình chọn ảnh và giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/3-anh-em-3.4.0.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
 
 ```sh
 ANH3_VARIANT=mic ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh

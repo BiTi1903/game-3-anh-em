@@ -176,9 +176,10 @@ function gardenScene(scene,S,world,level,players,race,light){
       (x+dx+z+dz>3&&(x*17+z*13+t*5)%11===1))){
     const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'3 Anh Em';
     const words=[who+' ơi, cố lên!',who+' đã ghé qua','Đợi '+who+' nhé!',who+' • Đi tiếp nào'][i%4];
-    box(hgroup,0,1.29,.15,1.66,.411,.061,0x382253,.03);
-    for(const u of [-1,1])box(hgroup,0,1.29+u*.209,.18,1.57,.022,.036,glow(0xffd576));
-    label(hgroup,0,1.29,.194,1.56,.289,words,'#ffefac');
+    const lines=words.length<=12?[words]:[who,['Cố lên nhé!','Đã ghé qua','Đợi mình nhé!','Đi tiếp nào'][i%4]];
+    box(hgroup,0,1.29,.15,1.74,.56,.061,0x192447,.03);
+    for(const u of [-1,1])box(hgroup,0,1.29+u*.276,.18,1.68,.022,.036,glow(0xffd576));
+    lines.forEach((line,n)=>label(hgroup,0,1.29+((lines.length-1)/2-n)*.237,.204,1.48,lines.length===1?.313:.229,line,n?'#fff8df':'#ffde81'));
     for(const u of [-1,1])ball(hgroup,.778*u,1.29,.192,.033,.033,.024,glow(0xffdf7b))
    }else if((x+z+t)%3===0){
     bar(hgroup,[0,1.91,0],[0,1.91,.29],.036,wood);

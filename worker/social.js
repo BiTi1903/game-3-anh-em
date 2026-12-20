@@ -187,6 +187,8 @@ export async function plazaRoom(req,db,d){
  friends.sort((a,b)=>(b.online-a.online)||(b.updated-a.updated));
  for(const friend of friends){
   friend.inRoom=!!friend.roomCode;
+  const active=activeUsers.find(u=>u.id===friend.id);
+  if(friend.inRoom&&active)friend.activity=active.kind;
   if(friend.roomCode!==roomCode)friend.roomCode=''
  }
  return answer({me:meId,now,users:friends,

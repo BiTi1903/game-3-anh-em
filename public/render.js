@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
 
+import {preset} from './preferences.js';
+
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
- if(mode==='detail')return false;
- const device=globalThis.navigator;
- return mode==='speed'||device?.deviceMemory<=2||device?.hardwareConcurrency<=4
+ return preset(mode)==='speed'
 }
 
 // Adjust only the world buffer. The independent HUD keeps its native scale.

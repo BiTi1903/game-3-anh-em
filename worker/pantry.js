@@ -46,13 +46,13 @@ async function updateKitchen(req,db,d){
  const savedHero=account?JSON.parse(account.data):await sql("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?",uid);
  const hero=savedHero&&(savedHero.hero===0||savedHero.hero===1)?savedHero.hero:(d.hero===1?1:0);
  const number=(x,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):0;
- const seat={uid,t:now,name:String(d.name||'Bạn').replace(/[<>]/g,'').slice(0,14),hero,
+ const seat={uid,visit:crypto.randomUUID(),t:now,name:String(d.name||'Bạn').replace(/[<>]/g,'').slice(0,14),hero,
   x:number(d.at?.x,-5.5,5.5),z:number(d.at?.z,-4.9,4.9),yaw:number(d.at?.yaw,-7,7)};
  seat.handStyle=handIndices(d.handStyle);
  seat.look=lookFor(seat.hero,d.look);
  const pose=action==='sync'&&typeof d.pose==='string'&&Object.hasOwn(kitchenActions,d.pose)?{kind:d.pose,at:now}:undefined;
  const fresh=q=>q?.pose?.at>now-actionDuration?q.pose:undefined;
- const packed=(key,me,state,seats,rev,result,paidRev)=>answer({code:key,me,rev,now,result,paidRev,
+ const packed=(key,me,state,seats,rev,result,paidRev)=>answer({code:key,me,visit:seats[me]?.visit,rev,now,result,paidRev,
   state:rev===d.rev&&!join?undefined:state,players:seats.flatMap((q,id)=>q?[{id,x:q.x,z:q.z,yaw:q.yaw,name:q.name,hero:q.hero,look:q.look,handStyle:q.handStyle,pose:fresh(q)}]:[])});
  if(create){
   const state=startRoom(d.mode,now);
@@ -92,6 +92,10 @@ async function updateKitchen(req,db,d){
   if(me<0)me=seats.indexOf(null);
   if(me<0)return fail('Phòng đã đủ 4 người.');
   const prev=seats[me];let result;
+  if(!join&&prev){
+   if(d.visit&&d.visit!==prev.visit)return leave?answer({ok:true}):fail('Phòng đã mở ở phiên khác.',403);
+   seat.visit=prev.visit||seat.visit
+  }
   seat.pose=pose||fresh(prev);
   // Keep idle seats alive without rewriting the entire restaurant on each poll.
   if(action==='sync'&&!pose&&!cmd&&prev&&now-prev.t<10000&&rev===row.round&&

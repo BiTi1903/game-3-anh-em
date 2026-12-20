@@ -14,7 +14,7 @@ const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function restaurant({root,user,read,aim,tap,head,blocked}){
- const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:user.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
+ const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffefd6,1.92);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
@@ -226,7 +226,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   if(document.hidden||document.querySelector('dialog[open]')){keys.clear();drag=null;if(origin)resetStick();return}
   if(!last||keys.size||drag||origin||anim||pouring)activeUntil=ts+1200;
   const r=read();
-  const idle=ts>activeUntil&&user.graphics!=='detail'&&r.players.length===1;
+  const idle=ts>activeUntil&&document.body.dataset.graphics!=='detail'&&r.players.length===1;
   if(ts-last<(idle?64:renderer.cpu?45:economy?30:0))return;
   const cw=canvas.clientWidth,ch=canvas.clientHeight;
   if(!cw||!ch)return;
@@ -352,7 +352,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    pour.position.lerpVectors(a,b,.5);pour.scale.y=a.distanceTo(b);pour.quaternion.setFromUnitVectors(vec(0,1,0),b.sub(a).normalize());
    pour.material=S.mat(tint(held.parts[0].id))
   }
-  const range=renderer.cpu||economy?2.35:user.graphics==='detail'?4.7:3.5;
+  const range=renderer.cpu||economy?2.35:document.body.dataset.graphics==='detail'?4.7:3.5;
   view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   let loaded=false;
   for(const rack of shelves){

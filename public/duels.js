@@ -146,7 +146,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    (s.local?'':'<canvas class="duelAvatar" data-seat="'+i+'" aria-hidden="true" width="144" height="144"></canvas>')+
    '<b>'+(i?'○':'✕')+'</b><span>'+esc(q.name)+'</span><small>'+
    (s.ready[i]&&!s.start?'✓':!s.local&&i===s.me?'Bạn':'')+'</small></div>'
-  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm 2 lần cùng ô</small>':'')+action(s));
+  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s));
   if(!s.local)showPlayers(s.players);
   board.classList.toggle('turn',!!playing&&(s.local||s.turn===s.me));
   s.board.forEach((v,i)=>{
@@ -163,7 +163,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   round.opening=round.turn;redraw()
  }
  function clearSelection(){
-  if(selected){selected.classList.remove('chosenCell');selected.removeAttribute('aria-pressed')}
+  if(selected){selected.classList.remove('chosenCell');selected.removeAttribute('aria-pressed');selected.removeAttribute('aria-description')}
   selected=null;submitting=false
  }
  // A selection stays local. Only the second tap on the same empty cell sends a move.
@@ -174,7 +174,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   if(selected!==cell){
    clearSelection();selected=cell;
    tone('aim');cell.dataset.mark=s.turn?'○':'✕';
-   cell.classList.add('chosenCell');cell.setAttribute('aria-pressed','true');
+   cell.classList.add('chosenCell');cell.setAttribute('aria-description','Chạm lần nữa để đánh tại ô này');cell.setAttribute('aria-pressed','true');
    $('#caroHint').textContent='Ô '+String.fromCharCode(65+i%side)+(Math.floor(i/side)+1)+' · Chạm lại để đánh';
    return
   }

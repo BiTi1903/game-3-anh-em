@@ -1,0 +1,27 @@
+#tableGames:has(.lagoon){background:#07577d;padding:0;overflow:hidden}
+.lagoon{height:100%;isolation:isolate;position:relative;overflow:hidden;--edge:max(10px,var(--safe-l),var(--safe-r));color:#fff;font-size:clamp(13px,2vmin,17px)}
+.lagoon:before,.lagoon canvas{position:absolute;inset:0;width:100%;height:100%}
+.lagoon:before{content:"";background:linear-gradient(#04294e66,transparent 23% 68%,#052747ac),url(art/lagoon.webp) center/cover;transition:filter .7s}
+.lagoon[data-scene="1"]:before{filter:hue-rotate(52deg) saturate(.95) brightness(.75)}
+.lagoon[data-scene="2"]:before{filter:hue-rotate(-22deg) brightness(.65)}
+.lagoon canvas{touch-action:none}
+.lagoon header,.lagoon footer{position:absolute;inset:max(10px,var(--notch)) var(--edge) auto;pointer-events:none}
+.lagoon header strong{font-size:clamp(15px,3vmin,25px);text-shadow:0 2px 4px #124672;white-space:nowrap}
+.lagoon header b,.lagoon output{padding:7px 11px;background:#073553dd;border-radius:20px;border:1px solid #ffffff8c}
+.lagoon header b{color:#fff3b7}
+#tableGames .lagoon button{padding:6px clamp(8px,1.7vw,18px);border:1.5px solid #fff6ca;border-radius:16px;color:#0b405c;background:linear-gradient(#fff,#dcf4ff);box-shadow:0 3px #15436290;pointer-events:auto;font-weight:900}
+#tableGames .lagoon button:is(:active,.feed){background:linear-gradient(#fff6ad,#ffb553);color:#583510}
+#tableGames .lagoon footer{inset:auto var(--edge) max(12px,var(--home));flex-wrap:wrap;gap:6px;max-width:550px;margin:auto}
+.lagoon output{text-align:center;max-width:100%;font-size:clamp(12px,2vmin,15px);line-height:1.25}
+.lagoon .bar{display:flex;gap:6px;align-items:center;justify-content:center;width:100%}
+#tableGames .lagoon .bar button{padding:6px 7px;min-height:43px;min-width:0;flex:auto;max-width:146px}
+.lagoon .water{position:absolute;top:calc(max(10px,var(--notch)) + 47px);right:var(--edge);background:#092e52c9;padding:4px 10px;border-radius:18px;font-size:12px}
+.lagoon dialog{background:#f7fcff;color:#154462;width:min(92%,440px);border:3px solid white;border-radius:22px;padding:13px;max-height:88%;overflow:auto}
+.lagoon dialog::backdrop{background:#03193285}
+.lagoon article{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #d4e6ef}
+.lagoon article b{flex:1}
+.lagoon article small{display:block;color:#32647a}
+.lagoon article i{width:19px;height:19px;border:2px solid white;box-shadow:0 1px 4px #25517166;border-radius:50%}
+.lagoon dialog p{font-size:14px;margin:8px 3px}
+#tableGames .lagoon button:disabled{opacity:.6}
+@media(max-height:390px){#tableGames .lagoon .bar button{min-height:34px}.lagoon output{padding:4px 12px}.lagoon .water{top:52px}}
