@@ -10,16 +10,39 @@
 .mazeView{display:block;position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
 .mazeView:active{cursor:grabbing}
 .mHeader,#mTask,#mFriends,#mGuide,.mStick{position:absolute}
-.mHeader{inset:2.42% 2% auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.mHeader button,.mHeader strong,#mTask,#mFriends span,#mGuide{font-size:1em;border:2px solid #103330;box-shadow:inset 0 .15em #ffffff30,0 .16em #0c3433,0 .31em .64em #16433848;border-radius:1em;padding:.65em .98em;background:#123634ed;color:#fffceb;pointer-events:auto}
-.mHeader button:last-child{background:linear-gradient(#1cb89b,#037673)}
-.mHeader #mTime{font-size:1.42em;letter-spacing:.024em;color:#ffdc54;padding:.32em 1em;min-width:4.9em;text-align:center}
-#mTask{left:2%;top:max(12%,4.9em);display:flex;align-items:center;gap:.33em;padding:.58em .88em;pointer-events:none}
+#maze .mHeader{inset:2.42% 2% auto;display:flex;align-items:center;justify-content:flex-end;pointer-events:none;gap:7px}
+#maze .mHeader button,#maze .mHeader strong,#mTask,#mFriends span,#mGuide{
+ font-size:1em;line-height:1.1;border:1px solid #b7e6ff70;box-shadow:0 3px 10px #03072029;
+ border-radius:24px;padding:.66em 1em;background:#071c39d9;color:#f2fbff;pointer-events:auto
+}
+#maze .mHeader [data-m=exit]{margin-right:auto}
+#maze .mHeader [data-act=invite]{background:linear-gradient(#159996,#096976);color:#fff}
+#maze .mHeader :is(#mMusic,#gameChatToggle){position:relative;inset:auto;width:43px;height:43px;padding:0}
+#maze .mHeader #mMusic[aria-pressed=false]{color:#a7c7dd}
+#maze .mHeader #gameChatToggle{background:#aaf3f5;color:#143859}
+#maze .mHeader #gameChatToggle[aria-expanded=true]{background:#ffe79e}
+#maze .mHeader #mTime{position:absolute;left:50%;transform:translateX(-50%);font-size:1.42em;color:#ffe686;
+ padding:0 .92em;display:flex;align-items:center;justify-content:center;height:41px;gap:.42em;min-width:5em;font-variant-numeric:tabular-nums;pointer-events:none}
+#mTime:before{content:'';width:.91em;height:.91em;box-sizing:border-box;border:.11em solid currentColor;border-radius:50%;
+ background:linear-gradient(currentColor 0 0) center 22%/11% 38% no-repeat,linear-gradient(currentColor 0 0) 73% 55%/32% 10% no-repeat}
+#maze #mTask{left:max(2%,var(--safe-l));top:max(12%,calc(var(--notch) + 58px));padding:.48em .85em;pointer-events:none;border:none;color:#b2ffee}
+#maze #mGuide{background:#091c36cf;border:1px solid #abffea54;color:#dffff8;box-shadow:none}
+#maze .mStick{background:#07234379;border:2px solid #efffff78;box-shadow:inset 0 0 23px #3c9dba3b}
+#maze .mStick i{background:linear-gradient(#fff,#bff4ef);border:2px solid #dffffb;box-shadow:0 2px 9px #062949}
+@media(max-width:640px){
+ #maze .mHeader{gap:4px}
+ #maze .mHeader button{padding:0;width:41px;min-height:41px}
+ #maze .mHeader button span{display:none}
+ #maze .mHeader #mTime{min-width:0;font-size:16px;padding-inline:10px}
+}
+@media(max-width:440px){
+ #maze .mHeader #mTime{left:49px;transform:none}
+}
 #mTask b{margin-right:.32em}#mTask span{margin-left:.2em;color:#feefb5}
 #mTask svg{filter:drop-shadow(0 .08em #152838)}
 #mFriends{left:2%;top:max(22%,8.63em);display:grid;justify-items:start;gap:.39em;pointer-events:none}
 #mFriends span{font-size:.87em;pointer-events:none}
-.mStick{width:min(15vw,20dvh);aspect-ratio:1;border:.19em solid #ffffd591;border-radius:50%;background:#1c372f6b;bottom:6%;left:4%;display:grid;place-items:center;touch-action:none}
+.mStick{width:min(15vw,20dvh);aspect-ratio:1;border:.19em solid #ffffd591;border-radius:50%;bottom:6%;left:4%;display:grid;place-items:center;touch-action:none}
 .mStick i{pointer-events:none;width:46%;aspect-ratio:1;background:#fff6d5;border-radius:50%;border:.14em solid #e7a85e;box-shadow:0 .21em #8c502e}
 #mGuide{left:50%;translate:-50% 0;bottom:6%;width:max-content;max-width:52%;text-align:center;pointer-events:none;border-radius:2em;border-color:#ffffff35}
 #mWin{position:absolute;inset:0;background:#15274471;backdrop-filter:blur(4px);display:grid;place-items:center}

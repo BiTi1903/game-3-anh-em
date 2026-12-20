@@ -1,5 +1,7 @@
 # 3 Anh Em
 
+**Nhật ký dự án** — “Map và pet” là tên gọi chung của ba khu vực Nuôi cá, Nông trại và Đảo Pet. Khi nhận yêu cầu về “map và pet”, kiểm tra cả ba khu vực.
+
 [Chơi 3 Anh Em](https://biti1903.github.io/game-3-anh-em/) · [Tải 3 Anh Em 3.3.2](https://biti1903.github.io/game-3-anh-em/3-anh-em-3.3.2.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
 **3 Anh Em 3.3.2** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ 3.3 hoặc 3.3.1 và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.

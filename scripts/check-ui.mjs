@@ -67,8 +67,11 @@ try{
  assert.equal(await page.locator('#types10 button').count(),3);
  await reachable('#types10 button');
  await click('#categories10 [data-room=category][data-opt="4"]');
- await page.locator('#types10 select').selectOption('28');
- assert.equal(await page.locator('#types10 select').inputValue(),'28');
+ await click('#types10 .groupToggle');
+ await click('.wardOptions[open] [data-filter-choice="28"]');
+ await click('#types10 .groupToggle');
+ assert.equal(await page.locator('.wardOptions[open] [aria-pressed=true]').getAttribute('data-filter-choice'),'28');
+ await click('.wardOptions[open] header button');
  await click('.mirror [data-room=previewHero]');
  assert.equal(await page.locator('.wardBuy button').count(),1);
  await reachable('.wardBuy [data-room=previewHero]');
@@ -87,7 +90,12 @@ try{
   const first=document.querySelector(q);
   return first&&first.getContext('2d').getImageData(0,0,100,100).data.some(v=>v)
  },sheet);
- await page.locator('.itemFilter').selectOption('tier1');
+ const lastTile=page.locator('#swatch10 canvas').last();
+ assert.ok(await lastTile.evaluate(el=>!el.getContext('2d').getImageData(0,0,100,100).data.some(v=>v)));
+ await lastTile.scrollIntoViewIfNeeded();
+ await page.waitForFunction(el=>el.getContext('2d').getImageData(0,0,100,100).data.some(v=>v),await lastTile.elementHandle());
+ await click('.filterToggle');
+ await click('.wardOptions[open] [data-filter-choice="tier1"]');
  assert.ok(await page.locator('#swatch10 [data-tier="1"]:visible').count());
  assert.equal(await page.locator('#swatch10 [data-tier="4"]:visible').count(),0);
  await click('#modal .exit');
@@ -109,6 +117,12 @@ try{
  await reachable('.firstHatch [data-farm=breed]');
  await click('[data-farm=exit]');
  await click('#hobbies [data-act=fish]');
+ const aquarium=page.locator('.lagoon>canvas');
+ const box=await aquarium.boundingBox();
+ for(const marked of ['true','false']){
+  await aquarium.tap({position:{x:box.width/2,y:box.height*.47}});
+  assert.equal(await aquarium.getAttribute('data-marked'),marked)
+ }
  await reachable('[data-reef=feed],[data-reef=help],[data-reef=exit]');
  assert.equal(await page.locator('[data-reef=book]:visible,[data-reef=shop]:visible').count(),0);
  await page.evaluate(()=>{
@@ -176,6 +190,7 @@ try{
  await reachable('[data-farm=homes][data-index="0"],[data-farm=zoom]');
  await farm('homes',0);
  const pet='.residents [data-index="1"]';
+ const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
  await click(pet);
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
@@ -184,6 +199,7 @@ try{
  assert.equal(await page.locator('.wanderer.chosen').count(),0);
  assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'false');
  assert.ok(await residentRig.evaluate(node=>node.isConnected));
+ assert.ok(await residentButton.evaluate(node=>node.isConnected));
  await farm('homes',-1);
  await farm('tab',0);
  await farm('seeds');

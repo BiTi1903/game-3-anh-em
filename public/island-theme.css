@@ -34,7 +34,7 @@ body #modal:not(.farmView),body #modal.custom10,body #prizes{
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
 body #modal .modal-head h2{color:#fff6dc;text-shadow:0 2px #1a2825}
 body #modal .modal-head .exit{background:#c55462;color:white;border:1px solid #ffdb94}
-body #modal:not(.farmView) :is(button.light,button.chooseHands,.itemFilter,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
+body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
  background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;box-shadow:inset 0 -3px #91bbd066,0 2px #3e698629;text-shadow:none
 }
 body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
@@ -57,7 +57,7 @@ body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.y
 }
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:linear-gradient(#ffdf91,#edb655);color:#462510}
-body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#maze .mHeader,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
+body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 body #colorGame,body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
 body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
 @media(orientation:portrait){body #lobby{background-position:36% center}}

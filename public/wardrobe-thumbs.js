@@ -26,7 +26,7 @@ export function lookup(hero,sheet){
  for(const group of cells.values())for(const id of group.keys())group.set(id,count++);
  return {cells,rows:Math.ceil(count/10)}
 }
-export function paintSheet(hero,slot,canvases,fallback){
+export function paintSheet(hero,slot,ready,fallback){
  const sheet=sheets.findIndex(a=>a.includes(slot));
  if(sheet<0)return false;
  const {cells,rows}=lookup(hero,sheet),group=cells.get(slot);
@@ -34,11 +34,12 @@ export function paintSheet(hero,slot,canvases,fallback){
  image.decoding='async';
  image.onload=()=>{
   if(image.width!==1000||image.height!==rows*100)return fallback();
-  for(const el of canvases){
-   if(!el.isConnected)continue;
+  ready(el=>{
    const index=group.get(+el.parentElement.dataset.opt);
-   if(index!=null)el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100)
-  }
+   if(index==null)return false;
+   el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
+   return true
+  })
  };
  image.onerror=fallback;
  image.src='art/fitting-'+hero+'-'+sheet+'.webp';

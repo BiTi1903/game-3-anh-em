@@ -33,7 +33,6 @@
 #battle:not(.bloom) #touchAim{transform:scale(var(--aim-scale,1));transform-origin:center}
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
 .leftHand #battle:not(.bloom) #touchMove{right:var(--off-r,4vw);left:auto}
-#modal.custom10 .itemFilter{min-height:34px;max-width:25vw;padding:3px;border-radius:9px;border:1px solid white;color:#203e65;background:white;font:14px Nunito}
 #modal.custom10 .modal-head h2{white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;font-size:clamp(15px,4.2vmin,23px)}
 #modal.custom10 #swatch10{scrollbar-width:thin;scrollbar-color:#168caf #fff9}
 #modal.custom10 #swatch10::-webkit-scrollbar{display:block;width:5px}
@@ -42,7 +41,6 @@
 #modal.custom10 #swatch10 button[hidden]{display:none}
 @media (max-width:385px){
  #modal.custom10 .modal-head{gap:4px;padding:0 6px}
- #modal.custom10 .itemFilter{font-size:12px}
 }
 
 #lobby #party.solo{grid-template-columns:minmax(0,1fr);align-content:center;gap:7px;padding:8px}

@@ -894,3 +894,36 @@
  #modal .firstEgg .firstHatch{flex-direction:column;text-align:center}
  #modal .firstEgg .firstHatch .illustration{width:min(65vw,32dvh);height:min(65vw,32dvh)}
 }
+
+/* Keep plots in the scroll layout. Only pause decorative motion. */
+.gardening .cloudRow.outOfView .seedling,
+.gardening .cloudRow.outOfView .floorName:after,
+.gardening:is(.quietGarden,:has(.farmPopup[open])) :is(.blades,.seedling,.weather i,.weather b,.weather .aurora){
+ animation-play-state:paused!important
+}
+
+/* Garden controls use the meadow palette, with clear space for the crop. */
+#modal .gardening .flight.meadow .grove{grid-auto-rows:min(100%,300px);align-content:center}
+#modal .gardening:not(.learning) .petInfo,#modal .gardening:not(.learning) .gardenDock{
+ color:#164e4d;background:#fffdf3f7;border:2px solid #fff;border-radius:20px;
+ box-shadow:0 3px 1px #27745f47,0 5px 12px #30584721;padding:7px;gap:5px
+}
+#modal .gardening .petInfo .farmTools button,#modal .gardening .gardenDock .farmTools button{
+ background:#e2f2e9;border:1px solid #cee5d9;color:#15534d;border-radius:13px;box-shadow:none;min-height:37px
+}
+#modal .gardening .petInfo .farmTools .gold,#modal .gardening .gardenDock button.seedPick{
+ color:#fff;background:linear-gradient(155deg,#2f956a,#137664);border:0;text-shadow:0 1px 2px #15524044
+}
+#modal .gardening .forecast .nextStep{color:#206951}
+#modal .gardening .forecast [data-farm=season]{background:#edf5e2;color:#335c32}
+#modal .gardening .cloudRow button.floorName{border-color:#ffffffbd;font-size:13px;min-height:30px;padding:5px 12px}
+#modal .gardening .cloudRow button[data-farm=plot]>span{background:#134f46e8;padding:5px 12px;color:#fff}
+#modal .gardening .cloudRow button[data-farm=plot][data-phase=ripe]>span{background:#ffe291;color:#693806}
+#modal .gardening nav{background:linear-gradient(160deg,#135c59,#0d474b);border-color:#efffd9;box-shadow:0 4px 10px #143b322e}
+@media(orientation:landscape) and (max-height:375px){
+ #modal .gardening:not(.learning) :is(.petInfo,.gardenDock){padding:4px;gap:1px}
+ #modal .gardening .petInfo .farmTools button,#modal .gardening .gardenDock .farmTools button{min-height:32px}
+}
+@media(orientation:portrait){
+ #modal .gardening .flight.meadow .grove{grid-auto-rows:min(87%,69vw)}
+}

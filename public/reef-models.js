@@ -25,7 +25,7 @@ function twoBones(shader){
 
 // Head, trunk and three caudal vertebrae. Both adjoining bones influence
 // each ring of vertices, with the greatest bend at the narrow tail base.
-export function swimmer(kit,parent,fish,small,cpu){
+export function swimmer(kit,parent,fish,small,cpu,template=false){
  const {ball,batch}=kit,{id,rare,form=0}=fish;
  const [, ,base,pattern,edge]=species[id],ink=0x15263a;
  const hue=new T.Color(rare?0xffbc4b:base),accent=new T.Color(pattern),border=new T.Color(edge);
@@ -72,14 +72,16 @@ export function swimmer(kit,parent,fish,small,cpu){
     if(fish.mark===3&&Math.sin(24*u-4*y)>.25)c.lerp(inkMark,.68).offsetHSL(u*.43,0,0)
    }
    c.toArray(rgb,rgb.length);
-   skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0);
+   if(!template){skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0)}
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
  if(!cpu)material.onBeforeCompile=twoBones;
- const body=new T.SkinnedMesh(geo,material);
- geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));
- geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+ const body=template?new T.Mesh(geo,material):new T.SkinnedMesh(geo,material);
+ if(!template){
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
+ }
  root.add(body);body.add(bones[0]);
  body.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
  const head=group(root),fans=[],tail=group(bones[4],.09,0,0);
@@ -155,6 +157,14 @@ export function swimmer(kit,parent,fish,small,cpu){
   const m=shape(head,'horn',form>=2?0xffe496:pattern,.016,tall*.81*Math.cos(a),wide*.83*Math.sin(a));
   m.rotation.x=a;m.scale.set(.123,form>=2?.27:.195,.14)
  }
+ if(template){
+  // Flatten the resting pose once per appearance. Preserve colour seams
+  // and eye highlights while collapsing subpixel detail.
+  const proxy=new T.Group();
+  kit.snapshot(root,proxy,.036);
+  kit.clear(root);root.removeFromParent();
+  return proxy.children[0].geometry
+ }
  if(cpu){batch(head);batch(tail)}
  else kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
  root.updateWorldMatrix(true,true);
@@ -175,6 +185,51 @@ export function swimmer(kit,parent,fish,small,cpu){
   }
  }
  return {root,animate,dispose(){body.skeleton.dispose();kit.clear(root);root.removeFromParent()}}
+}
+
+// A distant swimmer needs only its world transform and two bend values.
+// Its template lives until the last matching fish or pooled preview leaves.
+export function schoolModels(kit){
+ const templates=new Map();
+ return function distant(parent,fish){
+  const {id,form=0,mark=0,rare}=fish;
+  const key=[id,form,mark,!!rare].join('/');
+  let entry=templates.get(key);
+  if(!entry){
+   const geometry=swimmer(kit,new T.Group(),fish,true,false,true);
+   geometry.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
+   entry={geometry,refs:0};templates.set(key,entry)
+  }
+  entry.refs++;
+  const bend=new T.Vector2();
+  const material=new T.MeshLambertMaterial({vertexColors:true});
+  const accent=new T.Color(species[id][3]);
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.bend={value:bend};
+   shader.vertexShader='uniform vec2 bend;\n'+shader.vertexShader
+    .replace('#include <beginnormal_vertex>',`
+     #include <beginnormal_vertex>
+     float tail = clamp(.16 - position.x, 0., 1.45);
+     float slope = tail * (2. * bend.x + 3. * tail * bend.y);
+     objectNormal.x -= objectNormal.z * slope;
+    `)
+    .replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     transformed.z -= tail * tail * (bend.x + tail * bend.y);
+    `)
+  };
+  const root=new T.Mesh(entry.geometry,material);
+  parent.add(root);
+  function animate(t,speed){
+   const phase=t*(4.1+.25*(id%5))+fish.key;
+   bend.set(.19*Math.sin(phase-1.2),.11*Math.sin(phase-3.1)).multiplyScalar(1+speed*.48);
+   if(id>=7||rare||form>1)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7))
+  }
+  return {root,animate,dispose(){
+   root.removeFromParent();material.dispose();
+   if(!--entry.refs){entry.geometry.dispose();templates.delete(key)}
+  }}
+ }
 }
 
 export function reef(kit,scene,small){
@@ -247,15 +302,16 @@ export function reef(kit,scene,small){
   ball(rock,Math.cos(j*7.4)*4.55,-2.35-.2*Math.sin(j*5)**2,2.2*Math.sin(j*5),r*1.37,r,r,j%2?0xffdd9d:0xbc8f73,7)
  }
  batch(rock);
- const bubbles=[];
+ // Detail adapts to radius. Preserve the actual vertex ranges in batch order.
+ const ends=[0];
  for(let i=0;i<(small?14:33);i++){
   const r=.014+.037*Math.random();
   const bead=ball(tide,(Math.random()-.5)*11,0,Math.random()*5-2.5,r,r,r,kit.glow(0x9ceeff),6);
-  bubbles.push(bead)
+  ends.push(ends.at(-1)+bead.geometry.attributes.position.count)
  }
  batch(tide,true);
  const attr=tide.children[0].geometry.attributes.position,rest=attr.data.array.slice(),stride=attr.data.stride;
- const per=attr.count/bubbles.length;
+ tide.children[0].frustumCulled=false;
  function anemone(p){
   for(let j=0;j<12;j++){
    const a=j*2.4,x=.16*Math.sin(a),z=.16*Math.cos(a),h=.22+.13*(j%4)/3;
@@ -327,9 +383,9 @@ export function reef(kit,scene,small){
  }
  return {furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
-  for(let j=0;j<bubbles.length;j++){
+  for(let j=0;j<ends.length-1;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
-   for(let i=j*per;i<(j+1)*per;i++){
+   for(let i=ends[j];i<ends[j+1];i++){
     attr.setX(i,rest[i*stride]+x);
     attr.setY(i,rest[i*stride+1]+y)
    }

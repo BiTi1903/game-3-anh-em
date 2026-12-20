@@ -265,13 +265,13 @@ export function previewGardens(modal){
 }
 export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone,chime,toast,initial,live,submit}){
  const score=nightScore(audio),race=!!live(),theme=()=>race?variant(code()):level,title=()=>gardens[theme()-1][0];
- root.innerHTML='<canvas class="mazeView"></canvas><div class="mHeader"><button data-m="exit">'+ic('door')+' Về sảnh</button><strong id="mTime">0:00</strong><button data-act="invite">'+ic('users')+' Mời bạn</button></div>'+
- '<div id="mTask"></div><button id="mMusic" data-m="music"></button><div id="mFriends"></div><div class="mStick"><i></i></div><div id="mGuide"></div><div id="countIn" hidden></div><section id="mWin" hidden></section>';
+ root.innerHTML='<canvas class="mazeView"></canvas><div class="mHeader"><button data-m="exit" aria-label="Về sảnh">'+ic('door')+'<span>Sảnh</span></button><strong id="mTime">0:00</strong><button id="mMusic" data-m="music" aria-label="Nhạc"></button><button data-act="invite" aria-label="Mời bạn">'+ic('users')+'<span>Mời</span></button></div>'+
+ '<div id="mTask"></div><div id="mFriends"></div><div class="mStick"><i></i></div><div id="mGuide"></div><div id="countIn" hidden></div><section id="mWin" hidden></section>';
  const $=q=>root.querySelector(q),canvas=$('.mazeView'),{renderer,size}=gameSurface(canvas);
  const camera=new T.PerspectiveCamera(72,1,.028,115);camera.rotation.order='YXZ';
  function musicLabel(){
   const b=$('#mMusic'),on=user.sound&&user.mazeMusic!==false;
-  b.innerHTML=ic(on?'sound':'mute')+' Nhạc';b.setAttribute('aria-pressed',String(on))
+  b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
  const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
@@ -301,7 +301,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   $('#mWin').hidden=true;$('#mGuide').hidden=false;$('#mTask').hidden=false;
   $('[data-act=invite]').hidden=!race&&level>3;
   $('#mTask').textContent=(race?'Đua · Khó · ':level+' · ')+title();
-  $('#mGuide').textContent='Tìm cổng xanh · Kéo để nhìn quanh';
+  $('#mGuide').textContent='Tìm cổng xanh';
   resize()
  }
  function syncFriends(){
@@ -394,7 +394,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
     if(race){crossed=true;submit()}else finish()
    }
   }
-  if(t-stamp>170){stamp=t;syncFriends();$('#mTime').textContent='⏱ '+timeCode(elapsed)}
+  if(t-stamp>170){stamp=t;syncFriends();$('#mTime').textContent=timeCode(elapsed)}
   if(won||document.hidden||paused)return;
   if(guide&&!won){
    const hint=guide(p);if($('#mGuide').textContent!==hint)$('#mGuide').textContent=hint

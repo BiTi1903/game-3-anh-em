@@ -50,8 +50,6 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
  #battle #feed{top:calc(var(--notch) + 55px);right:var(--off-r)}
  #maze .mHeader{top:max(2%,calc(var(--notch) + 5px));left:max(2%,var(--safe-l));right:max(2%,var(--safe-r))}
  #maze .mHeader button,#maze #mMusic{min-height:43px}
- #maze :is(#mMusic,#mTask){top:max(12%,calc(var(--notch) + 59px))}
- #maze #mMusic{right:max(2%,var(--safe-r))}
  #maze :is(#mTask,#mFriends){left:max(2%,var(--safe-l))}
  #maze #mFriends{top:max(23%,calc(var(--notch) + 112px))}
  #maze .mStick,#kitchen #joy{left:max(4vw,calc(var(--safe-l) + 10px));touch-action:none}

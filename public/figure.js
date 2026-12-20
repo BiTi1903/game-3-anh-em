@@ -3,7 +3,7 @@ import {skinSurface} from './skin.js';
 // The moving ends of a limb follow the same joints as the gloves, bangles
 // and shoes. Ring weights vary gradually across the elbow and the knee.
 export function legSkin(leg,shin,skin,compact){
- skinSurface(leg,[
+ return skinSurface(leg,[
   [0,.048,0,0,0,skin],[0,.029,0,.081,.085,skin],
   [0,-.038,0,.105,.113,skin],[0,-.115,0,.093,.097,skin,shin,.09],
   [0,-.167,.004,.087,.09,skin,shin,.32],[0,-.178,.005,.086,.089,skin,shin,.44],[0,-.187,.006,.085,.086,skin,shin,.55],
