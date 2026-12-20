@@ -145,8 +145,10 @@ for(const slot of [21,23])for(const ids of cuts[slot]){
   ids.splice(ids.indexOf(id),1);options[slot-7].list[id]='';delete prices[slot][id]
  }
 }
+let shopPrices={};
+export function setShopPrices(overrides){shopPrices=overrides}
 export function priceOf(slot,index){
- return prices[slot]?.[index]||0
+ return shopPrices[slot+':'+index]??(prices[slot]?.[index]||0)
 }
 export function offer(user,slot,index){
  const o=options[slot-7];

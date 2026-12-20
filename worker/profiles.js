@@ -1,3 +1,4 @@
+import {settings} from './settings.js';
 import {batchSize} from '../public/activity.js';
 import {checkpointWorld,resumeWorld,validWorld} from './world.js';
 import {answer,error} from './responses.js';
@@ -23,6 +24,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  }
  if(!['new','load','save','secure','backup','recover'].includes(p?.op))return error('Yêu cầu không hợp lệ.');
  if(fresh&&(p.legacy||p.card||p.op==='secure'||(p.op!=='save'&&typeof p.account!=='string')))return error('Máy chủ mới chỉ dùng tên tài khoản và mật khẩu 6 số.');
+ if(fresh&&p.op==='new'&&!(await settings(db)).settings.registration)return error('Tạm dừng tạo tài khoản mới.',403);
  const key=await siteKey(db);
  let id;
  if(p.op==='save'){
@@ -74,6 +76,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     if(!row.verifier)return error('Mã cũ chưa có mật khẩu. Hãy tạo mật khẩu để bảo vệ nhân vật.',428);
     if(!valid||!await passwordMatches(p.password,row.verifier))return error('Tài khoản hoặc mật khẩu chưa đúng.',401)
    }
+   if(fresh&&await db.prepare("SELECT 1 AS blocked FROM game_settings WHERE key_name=? AND secret='locked'").bind('block:'+id).first())return error('Tài khoản đang bị khóa.',403);
    if(p.op==='load'&&!db.storage)await db.prepare('UPDATE game_attempts SET hits=hits-1 WHERE bucket=? AND hits>0').bind(bucket).run();
    return answer({session:await issueSession(key,id),rev:row.rev,data:JSON.parse(row.data),updated:Number(row.updated)})
   }
@@ -118,7 +121,10 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  if(fresh){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
   const prev=row?JSON.parse(row.data):null;
-  if((p.op==='new'||row?.rev===p.rev)&&(!validEconomy(u,prev,row?now-row.updated:0)||
+  const owned=new Set(prev?.purchases||[]);
+  const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
+  const prices=buying?(await settings(db)).settings.prices:undefined;
+  if((p.op==='new'||row?.rev===p.rev)&&(!validEconomy(u,prev,row?now-row.updated:0,prices)||
     !await validWorld(db,id,base||prev,u,p.steps,now,row?.updated)))
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
  }

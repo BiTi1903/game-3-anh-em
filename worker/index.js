@@ -1,3 +1,5 @@
+import {admin} from './admin.js';
+import {publicSettings} from './settings.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
 import {roomChat,plazaRoom} from './social.js';
@@ -334,6 +336,12 @@ export async function profile(req,db,ip,fresh){
 }
 async function serve(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/api/admin'){
+   try{return await admin(request,env.DB,env.CHIBI_RELEASE||'local')}catch{return error('Không cập nhật được. Hãy tải lại và kiểm tra lịch sử.',503)}
+  }
+  if(url.pathname==='/api/config'){
+   try{return await publicSettings(request,env.DB)}catch{return error('Chưa tải được cấu hình.',503)}
+  }
   if(url.pathname==='/api/duel'){try{return await duelApi(request,env.DB)}catch{return error('Chưa kết nối được bảng đấu.',503)}}
   if(url.pathname==='/api/profile'){try{return await profile(request,env.DB,request.headers.get('cf-connecting-ip')||'local',env.D1_FRESH===true)}catch{return error('Chưa kết nối được kho lưu game.',503)}}
   if(url.pathname==='/api/room'){
@@ -344,7 +352,7 @@ async function serve(request,env){
 // Only our published game may access the API from a different origin.
 // The client uses game-specific headers, never another site's cookies.
 const gameOrigin='https://biti1903.github.io';
-const endpoints=new Set(['/api/room','/api/duel','/api/profile']);
+const endpoints=new Set(['/api/room','/api/duel','/api/profile','/api/config']);
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;

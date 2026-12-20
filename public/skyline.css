@@ -15,8 +15,16 @@ body #lobby #map,body #lobby #play:is([data-act=modes],[data-act=follow]){
  border:2px solid #a86732;color:#543315;text-shadow:0 1px #fff9;
  box-shadow:0 4px #9e5d34,inset 0 3px #fff2c9,inset 0 -5px #f19d49,0 9px 15px #75512f29
 }
+body[data-palette=peach] #lobby{--bar-top:#aa5063;--bar-base:#722f50}
+body[data-palette=ocean] #lobby{--bar-top:#087a9e;--bar-base:#104576}
+body[data-palette=peach] #lobby :is(#menu,#hobbies) button.glass,body[data-palette=peach] #lobby #shopGold{
+ --wash:#ffe3db;--edge-color:#af6675;--base-color:#eeb1b9
+}
+body[data-palette=ocean] #lobby :is(#menu,#hobbies) button.glass,body[data-palette=ocean] #lobby #shopGold{
+ --wash:#ccf5fc;--edge-color:#147693;--base-color:#83cedc
+}
 body #lobby :is(#profile,#tools button,.glass#onlineBar,#plazaChat button):not([hidden]){
- background:linear-gradient(145deg,#397892,#214766);
+ background:linear-gradient(145deg,var(--bar-top,#397892),var(--bar-base,#214766));
  box-shadow:inset 0 2px #f5ffff35,inset 0 -3px #11385167,0 2px #14345092,0 5px 13px #23547221
 }
 body #lobby #base{box-shadow:0 0 24px 8px #e4fcffd9,0 3px #7cd1f7,0 7px 12px #20689560,inset 0 0 7px white}

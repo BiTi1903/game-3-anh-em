@@ -1,3 +1,4 @@
+import {site} from './site.js';
 import {playGuide,firstCrop,lockTool} from './play-guide.js';
 import {farmAccess,farmNeeds} from './farm.js';
 import {afterPaint} from './after-paint.js';
@@ -73,11 +74,13 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
  const levelOf=k=>owned(k)?petLevel(user,k):0;
  const hasTrip=()=>f.trip||f.hatched.some(k=>levelOf(k)>=2);
  const coach=playGuide(root);
- const unlocked=i=>farmAccess(f,'tab',i);
+ const closedTab=i=>site.closed.includes(i===3?'pets':'farm');
+ const unlocked=i=>!closedTab(i)&&farmAccess(f,'tab',i);
+ const lockReason=i=>closedTab(i)?'Tạm đóng':'Hái '+farmNeeds[i]+' chậu để mở '+tabs[i];
  function updateTabs(){
   for(const b of root.querySelectorAll('nav button')){
    const i=+b.dataset.index;
-   lockTool(b,unlocked(i)?'':'Hái '+farmNeeds[i]+' chậu để mở '+tabs[i]);
+   lockTool(b,unlocked(i)?'':lockReason(i));
    b.setAttribute('aria-pressed',String(i===tab))
   }
  }
@@ -932,7 +935,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
  }
  function toggleCare(){focusResident(selected,!caring)}
  function go(n){
-  if(!unlocked(n)){notice('Hái '+farmNeeds[n]+' chậu để mở '+tabs[n]);return}
+  if(!unlocked(n)){notice(lockReason(n));return}
   tab=n;detail=0;preview=-1;render(true)
  }
  function reward(title,text,icon=emblem(10)){

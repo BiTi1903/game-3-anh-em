@@ -1,3 +1,4 @@
+import {checkAdmin} from './check-admin.mjs';
 // Test the published bundle in isolation. All requests are intercepted, including
 // calls to the real Worker and requests from service workers.
 import {chromium} from 'playwright-core';
@@ -271,4 +272,5 @@ try{
  await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
+ await checkAdmin(browser);
 }finally{await browser.close()}

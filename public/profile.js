@@ -1,3 +1,4 @@
+import {site,loadSettings} from './site.js';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
@@ -102,6 +103,15 @@ export function resume(){
   const query=new URL(location.href).searchParams;
   const invite=['pool','tienlen','phong','bep','dau'].some(k=>query.has(k));
   let busy=false;
+  function applyGate(){
+   if(busy||!$('#createGame'))return;
+   const {welcome,enter,signup}=site.text;
+   if(welcome)$('h1').textContent=welcome;
+   if(enter)$('.sun').lastChild.nodeValue=enter;
+   $('#createGame').disabled=!site.registration;
+   $('#createGame').lastChild.nodeValue=site.registration?(signup||' Tạo tài khoản'):' Tạm dừng đăng ký'
+  }
+  const ready=loadSettings().then(applyGate);
   function screen(mode='load',draft=null){
    const start=mode==='load';
    const pin='<label class="pinLabel" for="accountName">'+(start?'Tên tài khoản':'Tên đăng nhập · Có thể đổi tại đây')+'</label><input id="accountName" autocomplete="username" placeholder="Nhập tên tài khoản" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false">';
@@ -123,7 +133,7 @@ export function resume(){
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
-   $('#mark').append(brand);
+   $('#mark').append(brand);applyGate();
    if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
@@ -169,13 +179,13 @@ export function resume(){
      if(start&&$('#rememberName').checked)try{localStorage.setItem('anh3.lastName',JSON.stringify(account))}catch{}
      const user=await activate(r);
      document.querySelector('#tools').before(brand);
-     root.remove();resolve(user)
+     await ready;root.remove();resolve(user)
     }catch(error){
      warn(error.status?error.message:'Không kết nối được với máy chủ lưu game. Hãy thử lại.');
 
      button.innerHTML=text;
      for(const b of root.querySelectorAll('button,input'))b.disabled=false;
-     busy=false
+     busy=false;applyGate()
     }
    }
   }

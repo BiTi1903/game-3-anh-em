@@ -1,3 +1,4 @@
+import {adminAsset} from './worker/admin-shell.js';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,statSync} from 'node:fs';
@@ -48,6 +49,8 @@ const DB={
 if(!sqlite.prepare("PRAGMA table_info(player_saves)").all().some(c=>c.name==='receipt'))sqlite.exec(readFileSync('drizzle/0006_resilience.sql','utf8'));
 
 sqlite.exec(readFileSync('drizzle/0007_scores.sql','utf8'));
+sqlite.exec(readFileSync('drizzle/0008_administration.sql','utf8'));
+const adminFiles={html:readFileSync('admin/index.html'),css:readFileSync('admin/style.css'),js:readFileSync('admin/app.js')};
 const types={
  json:'application/json',
  bin:'application/octet-stream',
@@ -62,16 +65,21 @@ const types={
  svg:'image/svg+xml'
 };
 
-const apiRoutes=new Set(['/api/room','/api/profile','/api/duel']);
+const apiRoutes=new Set(['/api/config','/api/admin','/api/room','/api/profile','/api/duel']);
 const pubDir=path.resolve('public');
 const port=Number(process.env.PORT||8080);
 
-http.createServer(async(req,res)=>{
+const server=http.createServer(async(req,res)=>{
  try{
   const host=req.headers.host||'localhost';
-  const url=new URL(req.url,'https://'+host);
+  const url=new URL(req.url,'http://'+host);
   if(url.pathname==='/healthz'){
    res.writeHead(200,{'content-type':'text/plain'});res.end('ok');return
+  }
+  const consolePage=adminAsset(url.pathname,adminFiles);
+  if(consolePage){
+   res.writeHead(200,Object.fromEntries(consolePage.headers));
+   res.end(Buffer.from(await consolePage.arrayBuffer()));return
   }
   if(apiRoutes.has(url.pathname)){
    const chunks=[];
@@ -107,4 +115,5 @@ http.createServer(async(req,res)=>{
   if(!res.headersSent)res.writeHead(500,{'content-type':'application/json'});
   res.end(JSON.stringify({error:'Lỗi máy chủ.'}))
  }
-}).listen(port,'0.0.0.0',()=>console.log('3 Anh Em server listening on',port));
+});
+server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('3 Anh Em server listening on',server.address().port));

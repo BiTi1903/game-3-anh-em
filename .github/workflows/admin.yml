@@ -1,0 +1,45 @@
+name: Admin devices
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Cấp hoặc thu hồi quyền quản trị thiết bị'
+        type: choice
+        options: [approve, revoke]
+        required: true
+      device:
+        description: 'Mã công khai 64 ký tự từ trang Quản trị trên thiết bị của bạn'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: chibi-production
+  cancel-in-progress: false
+jobs:
+  device:
+    if: github.repository_id == '1501626287' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    environment: chibi-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - name: Verify main and production storage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          mkdir -p .wrangler
+          gh api "repos/$GITHUB_REPOSITORY/contents/chibi-storage.json?ref=gh-pages" --jq .content | base64 -d > .wrangler/previous.json
+      - name: Update the approved device
+        env:
+          DEVICE: ${{ inputs.device }}
+          OPERATION: ${{ inputs.operation }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/admin-device.mjs

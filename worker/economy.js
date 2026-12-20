@@ -3,17 +3,17 @@ import {priceOf,fits,retiredKey,offer} from '../public/closet.js';
 import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
 
-function cost(hero,key){
+function cost(hero,key,prices){
  if(typeof key!=='string')return 0;
- if(key.startsWith('hand:'))return handCatalog(hero).flat().find(q=>q.id===key)?.price||0;
+ if(key.startsWith('hand:'))return prices?.[key]??(handCatalog(hero).flat().find(q=>q.id===key)?.price||0);
  const [slot,index]=key.split(':').map(Number);
- return key===slot+':'+index&&fits(hero,slot,index)?priceOf(slot,index):0
+ return key===slot+':'+index&&fits(hero,slot,index)?prices?.[key]??priceOf(slot,index):0
 }
 
 // Kitchen payments have already been booked by the server. This checks the
 // remaining client-side mini-games, inventory and debits in a versioned save.
 // Local single-player scores are estimates, not server-observed events.
-export function validEconomy(next,prev,elapsed=0){
+export function validEconomy(next,prev,elapsed=0,prices){
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
@@ -33,7 +33,7 @@ export function validEconomy(next,prev,elapsed=0){
  let debit=0;
  for(const key of items){
   if(owned.has(key))continue;
-  const price=cost(next.hero,key);
+  const price=cost(next.hero,key,prices);
   if(!price)return false;
   debit+=price
  }

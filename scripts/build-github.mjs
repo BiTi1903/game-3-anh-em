@@ -17,7 +17,7 @@ const edit=async (file,fn)=>{
  if(copy===src)throw new Error('Không thể cập nhật '+file);
  await writeFile(out+file,copy);
 };
-for(const [file,path] of [['profile.js','api/profile'],['main.js','/api/room'],['duels.js','/api/duel']]){
+for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config'],['main.js','/api/room'],['duels.js','/api/duel']]){
  await edit(file,src=>{
   const endpoint=new URL(path,api).href;
   const call="fetch('"+path+"',{";

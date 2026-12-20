@@ -6,9 +6,24 @@
 
 **3 Anh Em 3.3.2** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ 3.3 hoặc 3.3.1 và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
 
+## Quản trị web và Android online
+
+Mở [Quản trị 3 Anh Em](https://chibi-blast-dao-may.lebaothien19032003.workers.dev/admin/) trong trình duyệt riêng của bạn. Trang quản trị nằm trên tên miền Worker. Mật khẩu chơi game không cấp quyền quản trị.
+
+1. Bấm **Sao chép** để lấy mã thiết bị công khai gồm 64 ký tự. Mỗi hồ sơ trình duyệt có một khóa riêng lưu trên máy. Tránh tab ẩn danh.
+2. Chủ kho **BiTi1903** mở [Actions → Admin devices](https://github.com/BiTi1903/game-3-anh-em/actions/workflows/admin.yml), chọn **Run workflow** trên nhánh **main**. Chọn **approve**, dán mã vào ô **device**, rồi chạy. Chỉ duyệt thiết bị bạn kiểm soát. Mỗi thiết bị được duyệt có đầy đủ quyền quản trị trong game.
+3. Khi bước **Update the approved device** thành công, trở lại đúng trình duyệt và bấm **Kiểm tra quyền**. Nếu thiết bị đã được duyệt mà vẫn bị từ chối, kiểm tra đồng hồ hệ thống và hồ sơ trình duyệt.
+4. Lưu mã công khai để thu hồi quyền. Khi mất máy hoặc xóa dữ liệu trình duyệt, dùng **revoke** với mã cũ trong cùng workflow. Mục **Thiết bị** trên một máy đã duyệt cũng liệt kê mã. Duyệt lại từ đầu nếu trình duyệt tạo khóa mới.
+
+**Tổng quan**, **Giao diện**, **Trò chơi** và **Cửa hàng** cùng dùng một bản nháp. Bấm **Xuất bản** để áp dụng cho những lần mở game online tiếp theo. Có thể thay đổi đăng ký, lời chào, nút đăng nhập và đăng ký, thông báo sảnh, màu sảnh, tên trên menu, lối vào 12 mục và giá vàng của trang phục cùng phụ kiện tay bếp. Nhãn menu không đổi tên trong mọi màn hình con. Tạm đóng một mục sẽ khóa lối vào trên giao diện mới, các trận đang chạy vẫn tiếp tục. Thông báo hiện một lần trên mỗi trình duyệt khi vào sảnh thông thường, ưu tiên hướng dẫn và lời mời trước. Cấu hình không thay đổi bản chơi cục bộ, mã nguồn, mô hình 3D hoặc tệp APK.
+
+**Người chơi** cho phép tìm theo tên hiển thị hoặc tên đăng nhập đầy đủ. Có thể đổi tên hiển thị, điều chỉnh vàng, kim cương, XP, nhiệm vụ và tài nguyên map và pet đã khởi tạo, tặng đồ phù hợp hoặc khóa tài khoản. Khóa chặn đăng nhập và phiên lưu online, không buộc mọi phòng đang chạy ngắt kết nối ngay. Nên yêu cầu người chơi lưu và thoát trước. **Lưu hồ sơ** cần lý do, xác nhận và có hiệu lực ngay. Nếu có bản lưu mới hơn, mở lại hồ sơ rồi kiểm tra trước khi sửa. Không nhập thông tin nhạy cảm vào lý do.
+
+**Lịch sử** ghi nhận thay đổi kèm thời gian và mã rút gọn của thiết bị. Chọn bản cấu hình trước để tạo bản nháp và xuất bản lại. Khôi phục cấu hình không đảo ngược giao dịch hay thay đổi hồ sơ người chơi. Không cấp cho máy AI khóa thiết bị, mã khôi phục, token hoặc mật khẩu. GitHub có quyền phát hành mã nên chỉ cho người tin cậy sửa nhánh chính và workflow.
+
 ## Kết nối Cloudflare với GitHub một lần
 
-Trang chính và ứng dụng Android dùng GitHub Pages. Ba API đăng nhập, phòng và đấu trực tuyến dùng Cloudflare Workers. D1 lưu tài khoản, tiến độ, quán, phòng chơi và điểm. Các lần đẩy mã sau vẫn dùng đúng D1 đó. Thu tiền ở bàn và cộng thưởng vào hồ sơ diễn ra trong cùng giao dịch. Nếu mất phản hồi, game có thể gửi lại cùng mã thao tác.
+Trang chính và ứng dụng Android dùng GitHub Pages. Các API game và trang quản trị dùng Cloudflare Workers. D1 lưu tài khoản, tiến độ, quán, phòng chơi và điểm. Các lần đẩy mã sau vẫn dùng đúng D1 đó. Thu tiền ở bàn và cộng thưởng vào hồ sơ diễn ra trong cùng giao dịch. Nếu mất phản hồi, game có thể gửi lại cùng mã thao tác.
 
 1. Mở [Workers & Pages](https://dash.cloudflare.com/) bằng tài khoản sở hữu tên miền workers.dev ghi trong [production.json](production.json). Giữ gói Free. Sao chép **Account ID** bên phải. Giữ nguyên Worker và D1 hiện tại khi đổi tài khoản AI.
 2. Mở [API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token**. Đặt tên `Chibi GitHub`. Chọn **Start from scratch → Start with an Account policy**. Tại **Include** chỉ chọn **Default account** của game. Bỏ dòng Exclude trống. Tìm và chọn hai quyền ghi **Workers Scripts** và **D1** (Edit hoặc Write). IP của GitHub Actions thay đổi. Tránh giới hạn token theo IP máy cá nhân. Xem lại rồi tạo token.

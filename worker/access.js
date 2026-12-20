@@ -31,8 +31,9 @@ export async function sessionId(req,db){
  const valid=await crypto.subtle.verify('HMAC',await siteKey(db),bytes,encoder.encode('session-v2:'+id+'.'+end));
  if(!valid)return null;
  if(db.batch){
-  const reset=await db.prepare('SELECT secret FROM game_settings WHERE key_name=?').bind('reset:'+id).first();
-  if(reset&&+end-7*86400000<=Number(reset.secret))return null
+  const reset=await db.prepare("SELECT 1 AS revoked FROM game_settings WHERE key_name IN (?,?) AND (secret='locked' OR CAST(secret AS INTEGER)>=?) LIMIT 1")
+   .bind('reset:'+id,'block:'+id,+end-7*86400000).first();
+  if(reset?.revoked)return null
  }
  return id
 }

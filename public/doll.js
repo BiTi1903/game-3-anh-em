@@ -1,3 +1,4 @@
+import {site} from './site.js';
 import {afterPaint} from './after-paint.js';
 import {fittingRig} from './fitting-rig.js';
 import {showScenery} from './fashion-scenes.js';
@@ -666,6 +667,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    owner.likes=Array.from(likes);refresh();filterItems();mirror();syncAction();return
   }
   if(k==='earn'){dispose();quests();return}
+  if((k==='goStore'||k==='ideaShop')&&site.closed.includes('store')){toast('Cửa hàng đang tạm đóng.');return}
   if(k==='goStore'&&ward){
    const target=setView?{base:saved,index:setIndex}:{base:saved,slot,item:n};
    dispose();dressing({section:'store',target,quests,user,refresh,panel,close,toast,tone});return

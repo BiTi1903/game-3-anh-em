@@ -38,7 +38,11 @@ const designs=[
 const catalogs=[0,1].map(h=>designs.map((row,s)=>row.map(([f,m,cf,cm,cost],i)=>({
  id:'hand:'+h+':'+s+':'+i,name:h?m:f,color:h?cm:cf,price:Math.max(0,cost),need:Math.max(0,-cost)
 }))));
-export const handCatalog=hero=>catalogs[hero===1?1:0];
+let shop=catalogs;
+export function setHandPrices(prices){
+ shop=catalogs.map(groups=>groups.map(row=>row.map(item=>prices[item.id]?{...item,price:prices[item.id]}:item)))
+}
+export const handCatalog=hero=>shop[hero===1?1:0];
 export function handAccess(user,item){
  const done=Math.max(0,Number(user.tasksDone)||0);
  const owned=item.price?Array.isArray(user.purchases)&&user.purchases.includes(item.id):done>=item.need;

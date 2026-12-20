@@ -1,0 +1,83 @@
+// A real browser and a private local SQLite file. No production requests.
+import {DatabaseSync} from 'node:sqlite';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {player} from '../public/player.js';
+
+export async function checkAdmin(browser){
+ const directory=mkdtempSync(join(tmpdir(),'anh3-admin-')),path=join(directory,'local.sqlite');
+ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB_PATH:path,PORT:'0',HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});
+ let db,page;
+ try{
+  const [line]=await once(server.stdout,'data',{signal:AbortSignal.timeout(8000)});
+  const url='http://127.0.0.1:'+Number(String(line).trim().split(' ').at(-1));
+  db=new DatabaseSync(path);
+  page=await browser.newPage({viewport:{width:1280,height:768},serviceWorkers:'block'});
+  page.setDefaultTimeout(7500);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
+  const click=s=>page.locator(s).first().click();
+  const check=async()=>{
+   for(const [width,height] of [[320,568],[568,320],[1280,768]]){
+    await page.setViewportSize({width,height});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width)
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('nav button')].every(b=>b.scrollWidth<=b.clientWidth+1)),'Menu text overlaps at '+width)
+   }
+  };
+  await page.goto(url+'/admin/');
+  await page.waitForSelector('#root:not([inert]) #code');
+  const code=await page.textContent('#code');
+  assert.match(code,/^[a-f0-9]{64}$/);await check();
+  db.prepare('INSERT INTO admin_devices VALUES(?,?)').run(code,Date.now());
+  const id='b'.repeat(64);
+  db.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify(player({name:'Mây'})),Date.now());
+  await click('#retry');await page.waitForSelector('#registration');await check();
+  await click('nav [data-tab=design]');
+  await page.fill('[data-text=welcome]','Xin chào!');
+  await page.fill('[data-text=notice]','Thông báo thử');
+  await page.selectOption('#theme','ocean');
+  await click('nav [data-tab=play]');await click('[data-mode=fish]');await page.fill('[data-name=farm]','Khu vườn');await check();
+  await click('nav [data-tab=shop]');await page.locator('[data-price]').first().fill('2345');await check();
+  await click('#publish');await click('#yes');await page.waitForSelector('#actions[hidden]',{state:'attached'});
+  await click('nav [data-tab=people]');await click('[data-id]');await page.waitForSelector('#player');await check();
+  await page.fill('[name=coins]','1234');await page.fill('[name=reason]','Hỗ trợ');
+  await click('#player button');await click('#yes');
+  await page.waitForSelector('#player h2+ p:text("Bản 2")');
+  assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).coins,1234);
+  await click('nav [data-tab=key]');await page.waitForSelector('[data-code]');await check();
+  await click('nav [data-tab=history]');await page.waitForSelector('[data-restore="1"]');await check();
+  await page.reload();await page.waitForSelector('#registration');
+  db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
+  await click('nav [data-tab=people]');await page.waitForSelector('#retry');
+  await page.goto(url+'/');await page.waitForSelector('#gate h1:text("Xin chào!")');
+  // A regular game profile sees published values, not the admin's private draft.
+  const account='user'+Date.now(),password=String(Date.now()).slice(-6);
+  const created=await page.request.post(url+'/api/profile',{data:{op:'new',account,password,data:player({name:'Thử'})}});
+  assert.equal(created.status(),200);
+  await page.fill('#accountName',account);await page.fill('#gamePass',password);
+  await click('#gate button.sun');
+  await page.waitForSelector('dialog.recovery p:text("Thông báo thử")');
+  await click('dialog.recovery button');
+  assert.equal(await page.locator('body').getAttribute('data-palette'),'ocean');
+  assert.equal(await page.locator('#hobbies [data-act=fish]').isDisabled(),true);
+  assert.ok((await page.textContent('#hobbies [data-act=farm]')).includes('Khu vườn'));
+  const price=await page.evaluate(async()=>{const {priceOf}=await import('/closet.js');return priceOf(7,9)});
+  assert.equal(price,2345);
+  await page.evaluate(()=>{import('/purchase.js').then(m=>m.confirmPurchase('Thử',2345,3000)).then(ok=>window.purchase=ok)});
+  await page.route(url+'/api/config',r=>r.fulfill({json:{rev:2,settings:{closed:[],prices:{'7:9':3000}}}}));
+  await click('dialog.recovery button[value=yes]');
+  await page.waitForSelector('dialog.recovery p:text("Giá đã thay đổi")');
+  await click('dialog.recovery button');await page.waitForFunction(()=>window.purchase===false);
+  assert.deepEqual(errors,[]);
+  console.log('Passed admin device, publishing, player edit and layout checks.')
+ }finally{
+  await page?.close();db?.close();
+  if(server.exitCode===null){const stopped=once(server,'exit');server.kill();await stopped}
+  rmSync(directory,{recursive:true,force:true})
+ }
+}

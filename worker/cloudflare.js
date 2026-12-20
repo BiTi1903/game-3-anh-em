@@ -1,3 +1,8 @@
+import {adminAsset} from './admin-shell.js';
+import html from '../admin/index.html';
+import css from '../admin/style.css';
+import js from '../admin/app.js';
+import administration from '../drizzle/0008_administration.sql';
 import {openVoice} from './voice.js';
 export {RoomVoice} from './voice.js';
 export {ArenaLive} from './live.js';
@@ -15,12 +20,16 @@ import scores from '../drizzle/0007_scores.sql';
 const schema = [
   ['0000_rooms.sql', rooms], ['0001_profiles.sql', profiles],
   ['0002_game_codes.sql', codes], ['0003_maze.sql', maze],
-  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores]
+  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores], ['0008_administration.sql', administration]
 ];
-const routes = new Set(['/api/profile', '/api/duel', '/api/room']);
+const routes = new Set(['/api/config', '/api/admin', '/api/profile', '/api/duel', '/api/room']);
 export default {
   async fetch(request, env) {
     const url=new URL(request.url),path=url.pathname;
+    if(path.startsWith('/admin')){
+      const page=adminAsset(path,{html,css,js});
+      if(page)return page
+    }
     const voice=/^\/api\/voice\/(arena|kitchen|caro|pool|tienlen)\/([A-Z0-9]{6})$/.exec(path);
     if (voice||/^\/api\/live\/[A-Z0-9]{6}$/.test(path)) {
       const origin=request.headers.get('Origin');
@@ -41,7 +50,7 @@ export default {
       return Response.json({error:'Chưa kết nối được dữ liệu game.'},
         {status:503, headers:{'cache-control':'no-store'}});
     }
-    const response=await game.fetch(request,{DB:env.DB,D1_FRESH:true});
+    const response=await game.fetch(request,{DB:env.DB,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
     response.headers.set('X-Chibi-Release',env.CHIBI_RELEASE||'local');
     return response;
   }

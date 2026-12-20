@@ -14,7 +14,10 @@
     {
       "type": "Text",
       "globs": [
-        "**/*.sql"
+        "**/*.sql",
+        "**/admin/*.html",
+        "**/admin/*.css",
+        "**/admin/app.js"
       ],
       "fallthrough": true
     }
