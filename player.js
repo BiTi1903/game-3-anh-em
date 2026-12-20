@@ -1,5 +1,5 @@
-import {petLevel,gardenState} from './farm.js?v=0b1ae9dd6603';
-import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=0b1ae9dd6603';
+import {petLevel,gardenState} from './farm.js?v=fb7d7d9dc15b';
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=fb7d7d9dc15b';
 export function evolution(user,id=user.look[32]){
  if(!id||!offer(user,32,id).owned)return 0;
  return user.farm.awakened?.includes(id)?10:petLevel(user,id)-1
@@ -8,7 +8,6 @@ export const genders=['Nữ','Nam'];
 export const choices=[1,0];
 export function initialLook(hero){
  const look=cleanLook();
- look[29]=1;look[30]=2;look[31]=2;
  // Basic outfits only. The third person on the welcome banner is decorative.
  if(hero===1){
   look[15]=8;look[21]=2;look[48]=2

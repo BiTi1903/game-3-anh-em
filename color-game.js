@@ -4,6 +4,17 @@ function fmtSec(sec){
  return s.toFixed(1)+'s'
 }
 
+// A late level has several boards sharing one clock and one reward.
+// Keep targets touchable on small phones. Pressure comes from time and
+// consecutive finds, without requiring imperceptibly small colour steps.
+export function colorRound(level,assist=false){
+ const grid=level===1?2:level<=3?3:level<=5?4:level<=8?5:level<=12?6:level<=16?7:8;
+ const boards=level>=30?3:level>=15?2:1;
+ const seconds=Math.max(1.4,level<10?13-level*.8:5.6-(level-10)*.135)*boards;
+ const delta=assist?Math.max(12,28-level*1.2):Math.max(2.3,level<10?29-level*2.25:6.5-(level-10)*.32);
+ return {grid,boards,seconds,delta}
+}
+
 export function bootColor({user,save,toast,tone,onBack}){
  const root=document.querySelector('#colorGame');
  let level=1,timeLeft=60,timer=0,ended=false,active=false;
@@ -17,7 +28,7 @@ export function bootColor({user,save,toast,tone,onBack}){
  document.addEventListener('visibilitychange',syncPause);
  function updateTime(){
   timeLeft=Math.max(0,(deadline-clock())/1000);
-  const label='⏱ '+Math.ceil(timeLeft)+'s',el=root.querySelector('.hueTime');
+  const label='⏱ '+(timeLeft<3?timeLeft.toFixed(1):Math.ceil(timeLeft))+'s',el=root.querySelector('.hueTime');
   if(el&&el.textContent!==label)el.textContent=label;
   return timeLeft>0
  }
@@ -27,13 +38,12 @@ export function bootColor({user,save,toast,tone,onBack}){
   if(root){root.hidden=true;root.replaceChildren()}
  }
 
- function startColor(lv=1){
+ function startColor(lv=1,board=1){
   level=lv;ended=false;active=true;
   if(lv===1){colorMistakes=0;colorRunStart=clock();colorCleared=0;colorTotalSec=0}
   document.querySelector('#lobby').hidden=true;
   root.hidden=false;
-  const grid=Math.min(8,level===1?2:level<=3?3:level<=5?4:level<=8?5:level<=12?6:level<=16?7:8);
-  const delta=Math.max(user.colorAssist?17:2.6,28-level*1.9);
+  const {grid,delta,boards,seconds}=colorRound(level,user.colorAssist);
   const hue=Math.floor(Math.random()*360);
   const sat=user.colorAssist?36:58+Math.floor(Math.random()*28);
   const light=user.colorAssist?42:42+Math.floor(Math.random()*20);
@@ -42,9 +52,10 @@ export function bootColor({user,save,toast,tone,onBack}){
   const oddLight=light>54?light-delta:light+delta;
   const oddHue=user.colorAssist?hue:(hue+(level>=7?Math.round(delta*.4):0))%360;
   const oddCol=`hsl(${oddHue} ${sat}% ${oddLight}%)`;
-  timeLeft=Math.max(8,16-Math.min(7,Math.floor(level/4)));deadline=clock()+timeLeft*1000;
+  if(board===1)deadline=clock()+seconds*1000;
+  timeLeft=Math.max(0,(deadline-clock())/1000);
   const livesLabel=()=>'❤️'.repeat(Math.max(0,2-colorMistakes))+'🖤'.repeat(Math.min(2,colorMistakes));
-  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>Màu · '+level+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
+  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
    '<div class="colorStage"><div class="colorGrid'+(user.colorAssist?' contrastGrid':'')+'" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="hueOverlay" hidden></div>';
@@ -69,6 +80,7 @@ export function bootColor({user,save,toast,tone,onBack}){
    const idx=+tile.dataset.tile;
    if(idx===odd){
     clearInterval(timer);
+    if(board<boards){tone(720,.08,860);startColor(level,board+1);return}
     colorCleared=level;
     colorTotalSec=Math.max(0.1,Math.round(((clock()-colorRunStart)/1000)*10)/10);
     const coins=15+level*8;
@@ -83,19 +95,21 @@ export function bootColor({user,save,toast,tone,onBack}){
     startColor(level+1)
    }else{
     colorMistakes++;
+    deadline-=level>=10?1200:600;
     tone(210,.08,130,.05,'square');
     tile.classList.remove('missShake');void tile.offsetWidth;tile.classList.add('missShake');
     const prog=root.querySelector('.hueProg');
     if(prog)prog.textContent=livesLabel();
     if(colorMistakes>=2){loseColor(odd,'mistakes');return}
-    toast('Sai 1/2! Sai thêm 1 lần nữa là thua nhé.')
+    if(!updateTime())return loseColor(odd,'time');
+    toast(level>=10?'Sai · −1,2 giây · Còn 1 tim':'Sai · −0,6 giây · Còn 1 tim')
    }
   };
   clearInterval(timer);
   timer=setInterval(()=>{
    if(!active||ended||manualPause||document.hidden)return;
    if(!updateTime())loseColor(odd,'time')
-  },200)
+  },100)
  }
 
  function loseColor(odd,reason='time'){

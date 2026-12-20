@@ -1,9 +1,9 @@
-import {tiers,floors} from './farm.js?v=0b1ae9dd6603';
+import {tiers,floors} from './farm.js?v=fb7d7d9dc15b';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple){
  const $=q=>root.querySelector(q);
- let altitude=0,offset=0,visibility,hop;
+ let altitude=0,offset=0,visibility,hop,destination;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function disconnect(){
   hop?.cancel();hop=null;
@@ -13,7 +13,8 @@ export function gardenGestures(root,state,execute,tone,simple){
   const grove=$('.grove'),row=grove?.querySelector('.cloudRow[data-floor="'+n+'"]');
   if(!row)return;
   const top=grove.scrollTop+row.getBoundingClientRect().top-grove.getBoundingClientRect().top-(grove.clientHeight-row.clientHeight)/2;
-  grove.scrollTo({top,behavior:smooth&&!reduced.matches?'smooth':'instant'});
+  destination=Math.max(0,Math.min(grove.scrollHeight-grove.clientHeight,top));
+  grove.scrollTo({top:destination,behavior:smooth&&!reduced.matches?'smooth':'instant'});
   highlight(Math.min(n,tiers(state())-1))
  }
  function highlight(n){
@@ -36,6 +37,10 @@ export function gardenGestures(root,state,execute,tone,simple){
    }
    for(let i=2;i<sky.children.length;i++)if(sky.children[i].hidden!==(i>n+2))sky.children[i].hidden=i>n+2
   }
+  for(const b of root.querySelectorAll('.stepTier')){
+   const target=n+Number(b.dataset.index);
+   b.disabled=target<0||target>=tiers(state())
+  }
   for(const b of root.querySelectorAll('.stop')){
    const current=String(+b.dataset.index===n);
    if(b.getAttribute('aria-current')!==current)b.setAttribute('aria-current',current)
@@ -52,6 +57,7 @@ export function gardenGestures(root,state,execute,tone,simple){
    },{root:grove,rootMargin:'72px 0px'});
    for(const row of rows)visibility.observe(row)
   }
+  destination=null;
   grove.scrollTop=grove.scrollHeight-grove.clientHeight-offset;
   highlight(altitude);
   let viewWidth,viewHeight,range,centers;
@@ -65,6 +71,9 @@ export function gardenGestures(root,state,execute,tone,simple){
    })
   }
   measure();
+  // A floor button owns the target until the player scrolls manually.
+  // A short stack may show two floors at the same physical scroll offset.
+  grove.onwheel=grove.onkeydown=()=>{destination=null};
   grove.onscroll=()=>{
    if(!grove.isConnected)return;
    // A device rotation can deliver a scroll event before ResizeObserver.
@@ -75,6 +84,7 @@ export function gardenGestures(root,state,execute,tone,simple){
    }
    const top=grove.scrollTop;
    offset=range-top;
+   if(destination!=null)return;
    let nearest=0,best=Infinity;
    for(const row of centers){
     const distance=Math.abs(row.top-top);
@@ -141,11 +151,7 @@ export function gardenGestures(root,state,execute,tone,simple){
    }
    const dy=swipe.y-e.clientY,from=swipe.from;
    swipe=null;
-   if(Math.abs(dy)<19){
-    const stop=e.target.closest('.stop');
-    if(stop&&!stop.disabled&&!dragged){const n=+stop.dataset.index;tone('lift',n);fly(n)}
-    return
-   }
+   if(Math.abs(dy)<19)return;
    dragged=true;
    const top=tiers(state())-1,n=Math.min(top,Math.max(0,from+Math.sign(dy)));
    if(n!==from){tone('lift',n);fly(n)}

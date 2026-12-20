@@ -1,20 +1,20 @@
-import {inherited} from './pet-traits.js?v=0b1ae9dd6603';
-import {brilliantCut} from './gem-cut.js?v=0b1ae9dd6603';
-import {sculpted} from './sculpt.js?v=0b1ae9dd6603';
-import {armSkin,legSkin} from './figure.js?v=0b1ae9dd6603';
-import {hairOf,shirtOf} from './garment-colors.js?v=0b1ae9dd6603';
-import {tailoring} from './tailoring.js?v=0b1ae9dd6603';
-import {atelier} from './atelier.js?v=0b1ae9dd6603';
-import {compactSurface} from './mesh-lod.js?v=0b1ae9dd6603';
-import {hairLocks} from './runway.js?v=0b1ae9dd6603';
-import {gait} from './locomotion.js?v=0b1ae9dd6603';
-import {makePet,animatePet,petGrowth} from './pets.js?v=0b1ae9dd6603';
-import {adorn} from './finery.js?v=0b1ae9dd6603';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=0b1ae9dd6603';
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
-import {RoundedBoxGeometry} from './rounded.js?v=0b1ae9dd6603';
-import {thumb} from './food-art.js?v=0b1ae9dd6603';
-import {mealModel} from './meal-model.js?v=0b1ae9dd6603';
+import {inherited} from './pet-traits.js?v=fb7d7d9dc15b';
+import {brilliantCut} from './gem-cut.js?v=fb7d7d9dc15b';
+import {sculpted} from './sculpt.js?v=fb7d7d9dc15b';
+import {armSkin,legSkin} from './figure.js?v=fb7d7d9dc15b';
+import {hairOf,shirtOf} from './garment-colors.js?v=fb7d7d9dc15b';
+import {tailoring} from './tailoring.js?v=fb7d7d9dc15b';
+import {atelier} from './atelier.js?v=fb7d7d9dc15b';
+import {compactSurface} from './mesh-lod.js?v=fb7d7d9dc15b';
+import {hairLocks} from './runway.js?v=fb7d7d9dc15b';
+import {gait} from './locomotion.js?v=fb7d7d9dc15b';
+import {makePet,animatePet,petGrowth} from './pets.js?v=fb7d7d9dc15b';
+import {adorn} from './finery.js?v=fb7d7d9dc15b';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=fb7d7d9dc15b';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
+import {RoundedBoxGeometry} from './rounded.js?v=fb7d7d9dc15b';
+import {thumb} from './food-art.js?v=fb7d7d9dc15b';
+import {mealModel} from './meal-model.js?v=fb7d7d9dc15b';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -283,11 +283,11 @@ export function studio({compact=false,redraw,distant=false}={}){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
   const gene=inherited(lineage);
   const dye=c=>gene?new T.Color(c).lerp(new T.Color(gene.color),.31).getHex():c;
-  const rig=makePet(parent,pet,{mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
+  const rig=makePet(parent,pet,{geo,mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
   if(mastery&&!rig.userData.wingRank){
    // Paired plumes, set outside the torso so they do not hide facial features.
    const badge=group(rig,0,-.12,-.137);
-   const trim=[0x83f4df,0x95b1ff,0xffcf59];
+   const trim=[0x83f4df,0x95b1ff,0xffcf59,0xfff6ce];
    for(const side of [-1,1]){
     for(let i=0;i<mastery;i++){
      const plume=carve(badge,'quill',trim[i],side*.13,.018,0);
@@ -330,15 +330,13 @@ export function studio({compact=false,redraw,distant=false}={}){
   const expression=look[37]||0,pose=look[38]||0;
   const [prank,funHat,costume,silly]=[33,34,35,36].map(i=>look[i]||0);
   const wrists=[];
-  const wide=[1,.79,.91,1.11,1.23][look[30]]||1;
-  const head=[.935,.85,1.02,1.1][look[31]]||.935;
+  const head=.935;
   cyl(a,0,.948,0,.113,.161,skin,.124,18);
-  a.scale.set(wide,heightOf(look),1);
-  top.scale.set(head*([1,1.08,.91,.911,1.08][shape]||1)/Math.sqrt(wide),head*([1,.93,1.085,.91,1.042][shape]||1)/Math.sqrt(heightOf(look)),head);
+  top.scale.set(head*([1,1.08,.91,.911,1.08][shape]||1),head*([1,.93,1.085,.91,1.042][shape]||1),head);
   const headY=top.position.y;
   const bottom=[0x243351,0xd96d89,0x4568a4,0x8d7295,0x4a625e,0xdd9d77][skirt],trim=ivory,print=look[48]||0;
   const growth=look[50]||0;
-  a.scale.multiplyScalar(1+growth*.052);
+  a.scale.setScalar(1+growth*.052);
   if(growth){
    for(let i=0;i<growth;i++){
     const glint=star(a,[-.59,.61,.53][i],[1.52,1.17,1.74][i],.07,.092,[0xffe469,0xffa2db,0x85ecff][i]);

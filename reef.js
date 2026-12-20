@@ -1,10 +1,11 @@
-import {present} from './frame-meter.js?v=0b1ae9dd6603';
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
-import {studio,group} from './models.js?v=0b1ae9dd6603';
-import {rendererFor,constrained} from './render.js?v=0b1ae9dd6603';
-import {frameBudget} from './frame-budget.js?v=0b1ae9dd6603';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=0b1ae9dd6603';
-import {level,wait,nature,filtration,pollution} from './aquarium.js?v=0b1ae9dd6603';
+import {frameGate} from './scene-surface.js?v=fb7d7d9dc15b';
+import {present} from './frame-meter.js?v=fb7d7d9dc15b';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
+import {studio,group} from './models.js?v=fb7d7d9dc15b';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=fb7d7d9dc15b';
+import {frameBudget} from './frame-budget.js?v=fb7d7d9dc15b';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=fb7d7d9dc15b';
+import {level,wait,nature,filtration,pollution} from './aquarium.js?v=fb7d7d9dc15b';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -42,8 +43,9 @@ function water(scene){
  },dispose:()=>image.dispose()}
 }
 
-export function reefScene(canvas,tank,events){
- const renderer=rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
+export function reefScene(canvas,tank,events,surfaceLease){
+ const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
+ const gate=frameGate(renderer);
  const small=constrained()||renderer.cpu;
  if(!events.readOnly)canvas.classList.toggle('budgetCanvas',!!small);
  // Reserve high density meshes for close-ups. Device presets alone cannot
@@ -71,9 +73,13 @@ export function reefScene(canvas,tank,events){
  kit.batch(food);food.visible=false;
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
- let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,meal=null,nextHUD=0,scale=1;
+ let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,meal=null,nextHUD=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const pacing=frameBudget({floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5,software:renderer.cpu?80:0});
+ // Start software GL below native resolution. The frame budget restores
+ // pixels after sustained headroom. UI and touch coordinates stay native.
+ const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
+ const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5,software:renderer.cpu?80:0});
+ let scale=initialScale;
  const quiet=frameBudget({software:80});
  let clock,band;
  const fullBand=[.1,.9],wideBand=[.29,.625],tallBand=[.24,.75];
@@ -133,6 +139,7 @@ export function reefScene(canvas,tank,events){
  }
  function release({root,animate,dispose,key,cheap}){
   root.removeFromParent();
+  spare.get(key)?.dispose();
   spare.set(key,{root,animate,dispose,key,cheap,poseAt:0});
   if(spare.size>4){
    const [id,old]=spare.entries().next().value;
@@ -161,7 +168,7 @@ export function reefScene(canvas,tank,events){
  // Filling a school over several frames does not change the water, decor,
  // or fish data. Only build missing rigs or change their level of detail.
  function updateModels(id,refresh=false){
-  let budget=2,regroup=refresh;
+  let budget=school.size?2:0,regroup=refresh;
   pending=0;
   if(id!==focusId){focusId=id;canvas.dataset.focus=String(id)}
   tank.fish.forEach((f,i)=>{
@@ -213,6 +220,12 @@ export function reefScene(canvas,tank,events){
    if(wait(a.f,now)||target&&a!==target||batch&&!batch.includes(a.f))continue;
    const d=Math.hypot(v.x-a.x,v.y-a.y,v.z-a.z);
    if(d<best){best=d;pick=a}
+  }
+  // An early tap may precede the hungry fish's first frame. Promote
+  // just that fish instead of dropping the tap or creating every model.
+  if(!pick&&!target&&pending&&tank.dirt<filtration(tank)){
+   const next=(batch||tank.fish).find(f=>f.key!==tank.dive?.key&&!wait(f,now));
+   if(next){updateModels(next.key,true);pick=school.get(next.key)}
   }
   if(!pick||tank.dirt>=filtration(tank)){events.blocked(target?.f);return}
   if(events.dropped(pick.f,batch?.length??1,now)===false)return;
@@ -326,6 +339,13 @@ export function reefScene(canvas,tank,events){
    }
   }
  }
+ // Only the animation remains after dropped() commits the meal. Detach
+ // its target before a book action can sell, shelter or upgrade that fish.
+ function finishMeal(){
+  if(!meal)return;
+  const {a}=meal;
+  meal=null;pending=1;food.visible=false;a.until=0;events.eaten(a.f)
+ }
  function swim(a,dt){
   const hunting=meal?.a===a,featured=a.f.key===focusId;
   if(elapsed>=a.until){
@@ -350,9 +370,7 @@ export function reefScene(canvas,tank,events){
    dz+=(b.z-lane-a.z-dz)*pull
   }
   const distance=Math.hypot(dx,dy,dz);
-  if(hunting&&(distance<.39&&elapsed-meal.at>.24||elapsed-meal.at>2.5)){
-   meal=null;pending=1;food.visible=false;a.until=0;events.eaten(a.f)
-  }
+  if(hunting&&(distance<.39&&elapsed-meal.at>.24||elapsed-meal.at>2.5))finishMeal();
   const speed=hunting?Math.min(5,distance*4):Math.min(reduced.matches?.14:a.nature===0?.93:a.nature===1?.47:.76,distance*.85);
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
@@ -426,7 +444,8 @@ export function reefScene(canvas,tank,events){
     if(now-calmSince>4000){crowded=false;calmSince=0;pending=1}
    }else calmSince=0
   }
-  if(pending)updateModels(focusId);
+  if(!meal&&gate.busy())return;
+  if(pending&&clock)updateModels(focusId);
   const active=reduced.matches&&!meal?quiet:pacing;
   if(clock!==active){clock=active;clock.reset()}
   const dt=clock.due(now);
@@ -476,18 +495,19 @@ export function reefScene(canvas,tank,events){
    camera.position.y+=(20*depth+py-camera.position.y)*k
   }
   bed.animate(elapsed);surface?.update(elapsed,w/h,tank);
-  renderer.render(scene,camera);present(canvas,now)
+  renderer.render(scene,camera);gate.submitted();present(canvas,now)
  }
  raf=requestAnimationFrame(frame);
- return {sync,select,zoom(delta){magnify(delta?targetZoom+delta:1)},
+ return {sync,select,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
-   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();
+   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();gate.reset();
    canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();
    spare.clear();school.clear();
-   kit.dispose(scene);if(fine!==kit)fine.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()
+   kit.dispose(scene);if(fine!==kit)fine.dispose(new T.Group());
+   if(surfaceLease)surfaceLease.release();else{renderer.dispose();renderer.forceContextLoss()}
   }}
 }

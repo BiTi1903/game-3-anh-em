@@ -1,13 +1,14 @@
-import {dragonModel} from './dragon.js?v=0b1ae9dd6603';
-import {taper} from './skin.js?v=0b1ae9dd6603';
-import {talent} from './pet-traits.js?v=0b1ae9dd6603';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=0b1ae9dd6603';
+import {mythicPet} from './mythic-pets.js?v=fb7d7d9dc15b';
+import {dragonModel} from './dragon.js?v=fb7d7d9dc15b';
+import {taper} from './skin.js?v=fb7d7d9dc15b';
+import {talent} from './pet-traits.js?v=fb7d7d9dc15b';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=fb7d7d9dc15b';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=0b1ae9dd6603';
-import {guardian} from './guardians.js?v=0b1ae9dd6603';
+import {islandPet,fin as swimFin} from './island-pets.js?v=fb7d7d9dc15b';
+import {guardian} from './guardians.js?v=fb7d7d9dc15b';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -50,6 +51,7 @@ export function makePet(parent,id,kit,grade=0){
  const pet=group(parent);
  pet.name='pet';
  if([6,12,14,20].includes(id))return dragonModel(pet,id,grade,kit);
+ if(id>=30&&id<=32)return mythicPet(pet,id,grade,kit);
  if(id>=22&&id<=29)return islandPet(pet,id,grade,kit);
  if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
@@ -437,7 +439,10 @@ const chatter=[
  'Đuôi tớ làm khăn choàng được đấy!|Một chiếc lá đỏ dành cho cậu.|Leo cây với tớ nhé!|Táo trên cành chín rồi.',
  'Đợi tớ xòe đuôi nhé!|Nắng óng như vàng.|Một điệu múa cho cậu!|Đếm giúp tớ mấy mắt ngọc nào!',
  'Cú thức để ngắm trăng.|Trăng tròn như mắt tớ!|Thư từ ngân hà đến đây!|Chúc cậu mơ thật đẹp.',
- 'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!'
+ 'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!',
+ 'Tớ nghe mầm cây thức giấc!|Mình đón sương đầu ngày nhé.|Cậu thấy sừng ngọc của tớ không?|Một lá mới mọc rồi!',
+ 'Có tiếng sóng trong vỏ ốc đấy.|Mình đua với cá nhé!|San hô đang nở hoa!|Tớ mang biển lên trời.',
+ 'Nắng ngủ trên đuôi tớ.|Cậu đếm hộ tớ mấy chiếc bóng đi!|Đêm nay mình ngắm trăng nhé.|Meo! Mặt trời đâu mất rồi?'
 ]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){

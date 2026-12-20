@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
-import {group} from './models.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
+import {group} from './models.js?v=fb7d7d9dc15b';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -330,7 +330,12 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   }
  }
  for(let j=0;j<rank-1;j++)for(const s of sides){
-  const x=rx*(.76-j*.08)*s,z=.2+j*.98;
+  const x=rx*(.76-j*.08)*s,z=rz*(.07+j*.21);
+  if(j>=2){
+   const light=glow([0xcaff97,0x72edff,0xffac62,0xe4a4ff][index]);
+   for(let k=0;k<3;k++)ball(props,x+s*(k-1)*.115,.29,z,.084,k===1?.38:.24,.096,light,5).rotation.z=(1-k)*.4;
+   if(rank===5)dot(props,x,.99,z,.078,light)
+  }
   cyl(props,x,.27,z,.032,.58,wood);
   dot(props,x,.62,z,.149,glow(0xffe391));cyl(props,x,.8,z,.026,.128,gold,.186)
  }

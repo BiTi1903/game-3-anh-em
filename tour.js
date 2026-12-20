@@ -1,4 +1,4 @@
-import {icon as symbol} from './game-menu.js?v=0b1ae9dd6603';
+import {icon as symbol} from './game-menu.js?v=fb7d7d9dc15b';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],

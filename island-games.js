@@ -6,7 +6,7 @@ export const characters=[
  ['Tinh nghịch','Đố bạn đuổi kịp mình!'],
  ['Mê ngủ','Cho mình ngủ thêm chút nữa nha…']
 ];
-export const personality=id=>[0,0,2,3,1,0,2,3,2,3,2,1,0,2,1,0,3,3,1,0,1,2,3,0,3,2,0,1,2,1][id]||0;
+export const personality=id=>[0,0,2,3,1,0,2,3,2,3,2,1,0,2,1,0,3,3,1,0,1,2,3,0,3,2,0,1,2,1,0,2,3][id]||0;
 export function outing(area,day){
  const n=(day+area*11)%9;
  if(area===0)return {path:[n,(n+5)%9,(n+1)%9],hint:'Chạm vào bướm mỗi khi bướm đổi chỗ.'};

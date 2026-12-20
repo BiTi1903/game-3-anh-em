@@ -1,5 +1,5 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=0b1ae9dd6603';
-import {talent} from './pet-traits.js?v=0b1ae9dd6603';
+import {petGrowth,stardust} from './pet-evolution.js?v=fb7d7d9dc15b';
+import {talent} from './pet-traits.js?v=fb7d7d9dc15b';
 
 const families={
  6:[0x4cbdad,0x146477,0xdfffe4,0x96efef],
@@ -82,14 +82,14 @@ export function dragonModel(pet,id,grade,kit){
   }
   if(mastery){
    // Faceted diadem, trailing pinions and a second pair of antlers.
-   const gem=[0,light,0xe7bcff,0xffdd73][mastery];
+   const gem=[0,light,0xe7bcff,0xffdd73,0xfff1aa][mastery];
    blade(head,'scale',s*.064,.116,.094,s*.135,.129,-s*.58,gold);
    blade(head,'scale',s*.056,.131,.107,s*.075,.074,-s*.58,glow(gem));
    if(mastery>=2){
     blade(head,'crest',s*.046,.138,.048,s*.117,.163,-s*.23,gem);
     for(let i=0;i<2;i++)blade(wing,'quill',s*.093,.023,.017,s*.127,.42-i*.054,-s*(.99+i*.48),gem)
    }
-   if(mastery===3){
+   if(mastery>=3){
     ring(head,0,.297,0,.173,.011,glow(gold),true,20);
     blade(head,'crest',s*.117,.091,.047,s*.123,.186,-s*1.117,gold)
    }

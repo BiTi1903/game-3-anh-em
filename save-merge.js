@@ -2,7 +2,7 @@
 // revision. Interdependent balances, purchases and rewards travel together.
 const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime'];
 const world=['farm','aquarium','islandSeason','islandArchive','worldAt','worldSeq'];
-const derived=new Set(['looks','battleReceipt','_steps']);
+const derived=new Set(['looks','battleReceipt','_steps','worldStart']);
 const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const changed=(a,b,keys)=>keys.some(k=>!same(a[k],b[k]));
 export function mergeProgress(base,local,remote,steps=[]){

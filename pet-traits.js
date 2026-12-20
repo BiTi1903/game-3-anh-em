@@ -29,7 +29,10 @@ export const traits=[null,
  ['Đuôi lá thu','Đốm lửa','Ngọn lửa phong linh',7,3,8,'stars'],
  ['Mắt ngọc','Quạt vàng','Vũ hội hoàng gia',4,5,9,'speed'],
  ['Mi bạc','Cánh trăng','Sứ giả đêm rằm',10,3,7,'food'],
- ['Dải tinh vân','Vây sao chổi','Bầu trời vô tận',11,4,9,'stars']
+ ['Dải tinh vân','Vây sao chổi','Bầu trời vô tận',11,4,9,'stars'],
+ ['Mầm ngọc','Gạc lưu ly','Mưa hoa ngọc diệp',12,3,8,'food'],
+ ['Râu vàng','Sóng san hô','Thủy triều long cung',13,4,8,'speed'],
+ ['Đốm nắng','Vành trăng tím','Vũ khúc nhật thực',14,5,9,'stars']
 ].map(row=>{
  if(!row)return null;
  const [bud,bloom,legend,crop,start,peak,stat]=row;

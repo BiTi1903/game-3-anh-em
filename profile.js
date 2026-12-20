@@ -1,15 +1,16 @@
-import {mergeProgress} from './save-merge.js?v=0b1ae9dd6603';
-import {site,loadSettings} from './site.js?v=0b1ae9dd6603';
+import {remember,remembered,forget,recalled} from './remember.js?v=fb7d7d9dc15b';
+import {mergeProgress} from './save-merge.js?v=fb7d7d9dc15b';
+import {site,loadSettings} from './site.js?v=fb7d7d9dc15b';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=0b1ae9dd6603';
-import {deviceFields} from './preferences.js?v=0b1ae9dd6603';
-import {installButton,bindInstall} from './mobile.js?v=0b1ae9dd6603';
-import {symbol} from './symbols.js?v=0b1ae9dd6603';
-const loadPlayer=()=>import('./player.js?v=0b1ae9dd6603');
+import {progressSender} from './activity.js?v=fb7d7d9dc15b';
+import {deviceFields} from './preferences.js?v=fb7d7d9dc15b';
+import {installButton,bindInstall} from './mobile.js?v=fb7d7d9dc15b';
+import {symbol} from './symbols.js?v=fb7d7d9dc15b';
+const loadPlayer=()=>import('./player.js?v=fb7d7d9dc15b');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -23,7 +24,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=0b1ae9dd6603'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=fb7d7d9dc15b'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -36,9 +37,12 @@ function welcome(root){
 const read=(k,def=null)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}};
 const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
-let loginName='',preferencesKey='';
+let loginName='',preferencesKey='',rememberFailed=false;
 function progressData(user){
  const data={...user};delete data._steps;
+ // The server reattaches this clock. Its property order must not cause a
+ // new local write immediately after a clean pull from another device.
+ delete data.worldStart;
  for(const key of deviceFields)delete data[key];
  return data
 }
@@ -138,13 +142,13 @@ export function resume(){
       ${pin}
       ${pinBox('gamePass','Mật khẩu 6 số')}
       ${start?'':pinBox('repeatPass','Nhập lại mật khẩu')}
-      ${start?'<div class="loginOptions"><label><input id="rememberName" type="checkbox"> Nhớ tên</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
+      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Nhớ đăng nhập · 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=0b1ae9dd6603'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=fb7d7d9dc15b'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -157,7 +161,7 @@ export function resume(){
    if(!start&&draft?.name)$('#accountName').value=draft.name;
    if(start){
     const name=read('anh3.lastName','');
-    $('#rememberName').checked=!!name;$('#accountName').value=name;
+    $('#rememberName').checked=false;$('#accountName').value=name;
     $('#rememberName').onchange=()=>{if(!$('#rememberName').checked)remove('anh3.lastName')};
     $('#forgot').onclick=()=>recovery(api,$('#accountName').value.trim());
     $('#createGame').onclick=edit
@@ -186,7 +190,10 @@ export function resume(){
     try{
      const r=await api(start?'load':'new',payload);
      firstVisit=!start&&!invite;loginName=account;
-     if(start&&$('#rememberName').checked)try{localStorage.setItem('anh3.lastName',JSON.stringify(account))}catch{}
+     if(start&&$('#rememberName').checked){
+      try{await remember(account,r.session);remove('anh3.lastName')}
+      catch{await forget();rememberFailed=true}
+     }else if(remembered())await forget();
      const user=await activate(r);
      document.querySelector('#tools').before(brand);
      await ready;root.remove();resolve(user)
@@ -199,11 +206,33 @@ export function resume(){
     }
    }
   }
-  screen()
+  async function restore(){
+   if(!remembered()){screen();return}
+   busy=true;
+   screen();
+   for(const el of root.querySelectorAll('button,input'))el.disabled=true;
+   $('.sun').textContent='Đang đăng nhập…';
+   try{
+    const saved=await recalled();
+    session=saved.session;
+    const r=await api('latest',{rev:0});
+    if(!r.data)throw Error('Missing profile');
+    loginName=saved.account;
+    const user=await activate({...r,session});
+    document.querySelector('#tools').before(brand);
+    await ready;root.remove();resolve(user)
+   }catch(e){
+    if(!session||e.status===401||e.status===404)await forget();
+    session='';busy=false;screen();
+    $('.warn').textContent=e.status===401?'Phiên đã hết hạn. Đăng nhập lại nhé.':'Chưa thể tự đăng nhập. Bạn có thể đăng nhập lại.'
+   }
+  }
+  restore().catch(reject)
  })
 }
 export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=>{}}){
  const badge=document.querySelector('#cardLink');
+ if(rememberFailed)toast('Máy này chưa lưu được đăng nhập. Lần sau bạn cần nhập lại mật khẩu.');
  if(offline){
   const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
@@ -345,8 +374,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    return rev
   },
   confirmPayment(next){rev=Math.max(rev,next)},
-  actions:{account,backup:()=>recovery(api,loginName,true),reenter:()=>location.reload(),flush:async()=>{await flush();await checkLatest();account()},
-  signout:async()=>{await flush();if(dirty){account();toast('Chờ lưu xong trước khi thoát nhé.');return}location.reload()},
+  actions:{account,backup:()=>recovery(api,loginName,true),reenter:async()=>{await forget();location.reload()},flush:async()=>{await flush();await checkLatest();account()},
+  signout:async()=>{await flush();if(dirty){account();toast('Chờ lưu xong trước khi thoát nhé.');return}await forget();remove('anh3.lastName');location.reload()},
   chooseLocal:async()=>{await checkLatest();if(conflict)toast('Chưa thể gộp an toàn. Bản trên máy chủ được giữ nguyên.');account()},
   chooseRemote:async()=>{
    if(!serverRev||!confirm('Dùng bản máy chủ '+serverRev+'? Bản chưa đồng bộ được lưu riêng trên máy này.'))return;
@@ -356,6 +385,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=0b1ae9dd6603'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=fb7d7d9dc15b'),loadStyles()]);
  openRecovery(api,account,backup)
 }

@@ -1,4 +1,4 @@
-import {wait} from './aquarium.js?v=0b1ae9dd6603';
+import {wait} from './aquarium.js?v=fb7d7d9dc15b';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;

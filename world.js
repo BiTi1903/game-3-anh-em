@@ -1,7 +1,8 @@
-import {aquarium,care,reefMilestones} from './aquarium.js?v=0b1ae9dd6603';
-import {gardenState} from './farm.js?v=0b1ae9dd6603';
-import {lifeTask} from './growth.js?v=0b1ae9dd6603';
-import {recordStep,drawFor} from './activity.js?v=0b1ae9dd6603';
+import {companionPath} from './companion.js?v=fb7d7d9dc15b';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=fb7d7d9dc15b';
+import {gardenState} from './farm.js?v=fb7d7d9dc15b';
+import {lifeTask} from './growth.js?v=fb7d7d9dc15b';
+import {recordStep,drawFor} from './activity.js?v=fb7d7d9dc15b';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
@@ -9,7 +10,11 @@ export function fishAction(user,op,id,args={},now=Date.now()){
  if(user.islandSeason===1&&(op==='buy'||op==='adopt')&&id>=3&&!(reefMilestones(tank)&4))return false;
  const farm=op==='survey'?user.farm||gardenState():args.rich?user.farm:null;
  if(args.rich&&!farm)return false;
- if(!care(tank,op,id,now,{...args,farm,random:drawFor(user)}))return false;
+ // Recompute the perk from the shared save. Older queued meals did not
+ // opt into pet help and must replay at their original value.
+ const helper=user.farm?.helper;
+ const path=helper&&args.helper===helper?companionPath(helper,user.farm.mastery[helper]):null;
+ if(!care(tank,op,id,now,{...args,path,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
  recordStep(user,now,1,op,id,args);

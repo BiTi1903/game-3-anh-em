@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=0b1ae9dd6603';
-import {reefData} from './reef-data.js?v=0b1ae9dd6603';
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
-import {group} from './models.js?v=0b1ae9dd6603';
-import {species} from './aquarium.js?v=0b1ae9dd6603';
+import {sculpted} from './sculpt.js?v=fb7d7d9dc15b';
+import {reefData} from './reef-data.js?v=fb7d7d9dc15b';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
+import {group} from './models.js?v=fb7d7d9dc15b';
+import {species} from './aquarium.js?v=fb7d7d9dc15b';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -14,6 +14,14 @@ function shapes(kit,small){
 
 // Every vertex has at most two influences. Skip two redundant reads of
 // the bone texture in the bundled Three.js skinning shader.
+// A short glint followed by a smaller one. Offset each individual, so
+// even a full school never flashes together. No extra transparent planes.
+function glint(mat,accent,fish,t){
+ const phase=(t+fish.key*.618+fish.id*.37)%(3.6+.13*(fish.id%4));
+ const blink=Math.max(0,1-Math.abs(phase-.18)*5.55, .58-Math.abs(phase-.56)*3.8);
+ const strength=fish.form===4?.43:fish.form>=2||fish.rare?.23:.12;
+ mat.emissive.copy(accent).multiplyScalar(.088+.055*Math.sin(t*2.7+fish.key)+blink*strength)
+}
 function twoBones(shader){
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',`
   mat4 boneMatX = getBoneMatrix(skinIndex.x);
@@ -29,9 +37,9 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  const {ball,batch}=kit,{id,rare,form=0}=fish;
  const [, ,base,pattern,edge]=species[id],ink=0x15263a;
  const hue=new T.Color(rare?0xffbc4b:base),accent=new T.Color(pattern),border=new T.Color(edge);
- const disc=[1,2,6].includes(id),ray=id===9,puffer=id===8,koi=[3,5,10,11,13].includes(id),veil=[4,7,11,13,14].includes(id);
- const tall=ray?.115:puffer?.405:disc?.43:koi?.2:.276;
- const wide=ray?.41:puffer?.375:disc?.15:.19;
+ const disc=[1,2,6,18].includes(id),ray=id===9,puffer=id===8,koi=[3,5,10,11,13,17,19].includes(id),veil=[4,7,11,13,14,18,19].includes(id),whale=id===12||id===15;
+ const tall=ray?.115:puffer?.405:disc?.43:koi?.23:.312;
+ const wide=ray?.41:puffer?.375:whale||id===18?.31:disc?.205:.24;
  const key=(small?'small':'fish')+id;
  // Bones, colours and CPU deformation stay private to each swimmer.
  const root=group(parent),bones=[],geo=kit.geo('body:'+key,()=>sculpted(key,reefData).rotateZ(-Math.PI/2)).clone();
@@ -53,6 +61,18 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
     if(d<.084)c.copy(d<.062?accent:border)
    }else if(id===3||id===8||id===9){
     if(Math.sin(19*u+3*a)*Math.sin(7*a-5*u)>(id===3?.06:.61))c.copy(accent)
+   }else if(id===16){
+    if(Math.sin(38*stripe+2*y)>.05)c.copy(accent);
+    else if(y<-.1)c.lerp(border,.42)
+   }else if(id===18){
+    if(Math.cos(26*u-4*y)>.69)c.copy(accent);
+    else if(y>.33)c.lerp(border,.46)
+   }else if(id===19){
+    if(Math.cos(35*u+3*y)*Math.sin(9*y)> .47)c.copy(accent);
+    else c.lerp(border,u*.74)
+   }else if(id===15||id===17){
+    if(y<.04+.16*Math.cos(8*u))c.copy(accent);
+    if(y>.64)c.lerp(border,.59)
    }else if(id===10||id===7||id>=13){
     if(Math.abs(y-.14*Math.sin(10*u))<.18)c.copy(accent);
     else c.offsetHSL(u*(id>=13?.66:.24),.02,0)
@@ -63,7 +83,8 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
    if(y>.64)c.lerp(border,(y-.64)*.84);
    // Countershading, a band of reflected sky, and a staggered scale pattern.
    const shimmer=Math.cos(52*u+Math.round(4*y)*Math.PI)*Math.cos(12*y);
-   c.multiplyScalar(.88+.17*Math.cos(a-.28)+.048*shimmer);
+   c.multiplyScalar(.81+.24*y+.09*shimmer);
+   if(y>.17&&y<.65)c.lerp(new T.Color(0xfffdf0),.11*(1-Math.abs(y-.41)*4));
    if(y>.05&&y<.56&&u>.24&&form>=2)c.lerp(new T.Color(0xffeda5),.14+.13*shimmer);
    if(fish.mark&&u>.24&&u<.94){
     const wave=y-.19*Math.cos(11*u);
@@ -75,7 +96,7 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
    if(!template){skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0)}
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
- const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
+ const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x344b56});
  if(!cpu)material.onBeforeCompile=twoBones;
  const body=template?new T.Mesh(geo,material):new T.SkinnedMesh(geo,material);
  if(!template){
@@ -85,13 +106,13 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  root.add(body);body.add(bones[0]);
  body.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
  const head=group(root),fans=[],tail=group(bones[4],.09,0,0);
- const eyeX=.318,eyeSize=puffer?.097:ray?.053:id===12?.065:.078;
+ const eyeX=.318,eyeSize=puffer?.097:ray?.053:whale?.065:.083;
  let cheek=0;
  for(let j=0;j<pts.length;j+=3)if(Math.abs(pts[j]-eyeX)<.056)cheek=Math.max(cheek,Math.abs(pts[j+2]));
  const eyeHeight=tall*(ray?.75:.26);
- const lip=[.012,-.036,-.018,-.025,.042,.023,.016,.021,-.023,.012,-.021,.056,-.117,.058,.045][id];
+ const lip=[.012,-.036,-.018,-.025,.042,.023,.016,.021,-.023,.012,-.021,.056,-.117,.058,.045,-.057,-.012,.017,.027,.057][id];
  for(const side of [-1,1]){
-  const z=side*cheek*(ray?.68:.89);
+  const z=side*cheek*(ray?.68:.94);
   ball(head,eyeX,eyeHeight,z,eyeSize*1.12,eyeSize*1.19,.046,0xfff7d9,12);
   ball(head,eyeX+.014,eyeHeight,z+side*.027,eyeSize*.84,eyeSize*.98,.04,ink,12);
   ball(head,eyeX+.036,eyeHeight+.028,z+side*.061,.024,.025,.012,0xffffff,8);
@@ -109,12 +130,12 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
    rim.rotation.copy(fin.rotation);rim.scale.set(.61,1.05,1.2)
   }
   if(cpu)batch(flipper);
-  if(id===11||id===13){
+  if(id===11||id===13||id===19){
    const whisker=shape(head,'plume',0xffcf6d,.5,.014,side*.075);
    whisker.rotation.set(side*.97,.09,.98);whisker.scale.set(.06,.52,.11)
   }
-  if(form||id===14){
-   const threads=small?1:Math.max(form,id===14?3:1);
+  if(form||id===14||id===19){
+   const threads=small?1:Math.max(form,id===14||id===19?3:1);
    for(let i=0;i<threads;i++){
     const silk=shape(tail,'plume',i===0?pattern:i===1?0xffde93:edge);
     silk.rotation.z=Math.PI/2+side*(.2+.26*i);
@@ -122,9 +143,9 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
    }
   }
   if(ray)continue;
-  const fan=group(tail);fan.rotation.z=Math.PI/2-side*(id===12?.96:veil?.57:.48);
-  if(id===12)tail.rotation.x=1.32;
-  const lobe=shape(fan,veil?'ribbon':id===12?'fluke':'fan',base);
+  const fan=group(tail);fan.rotation.z=Math.PI/2-side*(whale?.96:id===17?.87:veil?.57:.48);
+  if(whale)tail.rotation.x=1.32;
+  const lobe=shape(fan,veil?'ribbon':whale||id===17?'fluke':'fan',base);
   lobe.scale.set(side*(veil?1.56:.96),puffer?.51:veil?.77:.81,1);
   const thread=shape(fan,veil?'ribbon':'fan',pattern,-side*.047,0,.004);
   thread.scale.set(side*.41,veil?.7:.76,1.07);
@@ -136,7 +157,7 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  if(ray)kit.bar(tail,[0,0,0],[-.79,.06,0],.016,edge);
  if(!puffer&&!ray){
   const sail=shape(head,'sail',edge,-.024,tall*.64);
-  sail.scale.set(-1,disc?.97:id===12?.57:.4,1);
+  sail.scale.set(-1,disc?.97:whale?.57:id===17?.84:.43,1);
   if(disc||veil){
    const plume=shape(head,veil?'ribbon':'sail',base,-.05,-tall*.62);
    plume.scale.set(-.76,veil?-.81:-.88,.87);
@@ -147,7 +168,20 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  }
  ball(head,.569,lip-.006,0,.031,.014,.055,ink,10);
  ball(head,.558,lip-.025,0,.038,.018,.06,base,10);
- if(form===3)for(let i=-2;i<=2;i++){
+ if(id===15||id===17){
+  const tusk=shape(head,'horn',pattern,.46,id===15?.124:.019);
+  tusk.rotation.z=id===15?-1.04:-1.5;tusk.scale.set(.27,id===15?.78:.93,.28)
+ }
+ if(id===16||id===18||id===19){
+  const count=id===16?7:5;
+  for(let j=0;j<count;j++){
+   const slope=(j-(count-1)/2);
+   const plume=shape(head,id===16?'blade':'plume',j%2?pattern:edge,-.04+slope*.098,tall*(.78-.042*slope*slope));
+   plume.rotation.z=.56-.23*slope;
+   plume.scale.set(id===16?.42:.29,(id===16?.56:.38)-.064*Math.abs(slope),.55)
+  }
+ }
+ if(form>=3)for(let i=-2;i<=2;i++){
   const crown=shape(head,'horn',i%2?pattern:0xffcc54,.193+i*.058,tall*.78,0);
   crown.scale.set(.18,.42-.089*Math.abs(i),.26);
   crown.rotation.z=-i*.23
@@ -156,6 +190,14 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
   const a=i*Math.PI/4.5;
   const m=shape(head,'horn',form>=2?0xffe496:pattern,.016,tall*.81*Math.cos(a),wide*.83*Math.sin(a));
   m.rotation.x=a;m.scale.set(.123,form>=2?.27:.195,.14)
+ }
+ if(form===4)for(const side of [-1,1]){
+  const gem=shape(head,'gem',pattern,.16,tall*.21,side*wide*.94);
+  gem.rotation.x=side*.38;
+  gem.scale.set(.59,.17,.62);
+  const stream=shape(tail,'ribbon',id%2?pattern:0xffce59,0,side*.054,0);
+  stream.rotation.z=1.57+side*(.22+.15*(id%4));
+  stream.scale.set(side*.53,1.17,.78)
  }
  if(template){
   // Flatten the resting pose once per appearance. Preserve colour seams
@@ -171,10 +213,13 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  body.bind(new T.Skeleton(cpu?bones:[...bones,...fans]));
  const v=new T.Vector3();
  function animate(t,speed){
-  const wave=t*(4.1+.25*(id%5))+fish.key;
-  for(let i=1;i<5;i++)bones[i].rotation.y=Math.sin(wave-i*.78)*(.046+i*.042)*(1+speed*.56);
-  fans.forEach((fin,i)=>{fin.rotation.x=(i?1:-1)*.38*Math.sin(wave*1.17);fin.rotation.z=(ray?.09:.33)*Math.cos(wave)});
-  if(id>=7||rare||form>1)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7));
+  const wave=t*(ray?2.3:puffer?5.8:4.1+.25*(id%5))+fish.key;
+  const stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
+  if(!small&&!cpu)material.shininess=46+8*Math.sin(t*1.9+fish.key);
+  for(let i=1;i<5;i++)bones[i].rotation.y=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
+  fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
+   fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)});
+  if(id>=7||rare||form>1)glint(material,accent,fish,t);
   if(cpu){
    body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
    const pos=geo.attributes.position;
@@ -221,9 +266,9 @@ export function schoolModels(kit){
   const root=new T.Mesh(entry.geometry,material);
   parent.add(root);
   function animate(t,speed){
-   const phase=t*(4.1+.25*(id%5))+fish.key;
+   const phase=t*(id===9?2.3:id===8?5.8:4.1+.25*(id%5))+fish.key;
    bend.set(.19*Math.sin(phase-1.2),.11*Math.sin(phase-3.1)).multiplyScalar(1+speed*.48);
-   if(id>=7||rare||form>1)material.emissive.copy(accent).multiplyScalar(.14+.095*Math.sin(t*2.7))
+   if(id>=7||rare||form>1)glint(material,accent,fish,t)
   }
   return {root,animate,dispose(){
    root.removeFromParent();material.dispose();

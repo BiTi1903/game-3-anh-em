@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
 
-import {preset} from './preferences.js?v=0b1ae9dd6603';
+import {preset} from './preferences.js?v=fb7d7d9dc15b';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -54,12 +54,15 @@ export function followPose(body,x,z,yaw,dt){
 // Detect a software GL driver once, before allocating any multisampled buffers.
 // The renderer still uses WebGL and all interactions remain in CSS coordinates.
 let accelerated;
-export function constrained(){
- if(lowPower())return true;
+export function constrained(){return lowPower()||softwareDriver()}
+function hardware(gl){
+ const ext=gl?.getExtension('WEBGL_debug_renderer_info');
+ return !!gl&&(!ext||!/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)))
+}
+export function softwareDriver(){
  if(accelerated==null){
   const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});
-  const ext=gl?.getExtension('WEBGL_debug_renderer_info');
-  accelerated=!!gl&&(!ext||!/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)));
+  accelerated=hardware(gl);
   gl?.getExtension('WEBGL_lose_context')?.loseContext()
  }
  return !accelerated
@@ -70,6 +73,7 @@ export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
  const opts={alpha,antialias,powerPreference:'high-performance',failIfMajorPerformanceCaveat:lowPower()};
  const context=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts);
  if(context){
+  accelerated??=hardware(context);
   const r=new T.WebGLRenderer({...opts,canvas,context});
   r.outputColorSpace=T.SRGBColorSpace;
   r.toneMapping=T.ACESFilmicToneMapping;

@@ -1,11 +1,10 @@
-import {fits} from './closet.js?v=0b1ae9dd6603';
-import {items} from './wardrobe.js?v=0b1ae9dd6603';
-import {setCount} from './outfit-sets.js?v=0b1ae9dd6603';
+import {fits} from './closet.js?v=fb7d7d9dc15b';
+import {items} from './wardrobe.js?v=fb7d7d9dc15b';
+import {setCount} from './outfit-sets.js?v=fb7d7d9dc15b';
 
 const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
 
 export function cropThumb(slot,l){
- if(![29,30,31].includes(slot)&&(!slot||l[30]!==5))l[29]=l[30]=l[31]=0;
  l[50]=l[51]=l[32]=0;
  if(slot!==38)l[38]=0;
  if([7,9,10,12,13,16,17].includes(slot))l[1]=l[19]=l[20]=l[18]=l[34]=l[43]=0;

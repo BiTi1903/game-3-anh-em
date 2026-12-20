@@ -1,8 +1,10 @@
-import * as T from './three.module.min.js?v=0b1ae9dd6603';
-import {studio,group,pi} from './models.js?v=0b1ae9dd6603';
-import {rendererFor,software} from './render.js?v=0b1ae9dd6603';
-import {unpackProp} from './dish-reward.js?v=0b1ae9dd6603';
-import {hold,portraitMotion} from './photo-hold.js?v=0b1ae9dd6603';
+import {animalStamp} from './sticker-art.js?v=fb7d7d9dc15b';
+import {animals,firstAnimal} from './sticker-book.js?v=fb7d7d9dc15b';
+import * as T from './three.module.min.js?v=fb7d7d9dc15b';
+import {studio,group,pi} from './models.js?v=fb7d7d9dc15b';
+import {rendererFor,software} from './render.js?v=fb7d7d9dc15b';
+import {unpackProp} from './dish-reward.js?v=fb7d7d9dc15b';
+import {hold,portraitMotion} from './photo-hold.js?v=fb7d7d9dc15b';
 
 export const themes=[
  ['Mây đào','#ffaecd','#ffe9dd','#fff3cf','#d4638d','#b13e75'],
@@ -15,7 +17,7 @@ export const filters=[
  ['Gốc','#ffffff',0],['Kẹo dâu','#ff82c6',.162],['Kem bơ','#ffcc73',.17],
  ['Mơ tím','#b499ff',.19],['Bạc hà','#7dfbd7',.15],['Phim xưa','#d4aa7b',.25]
 ];
-export const stickerNames=['Tim hồng','Ngôi sao','Cúc trắng','Nơ lụa','Mèo cam','Thỏ hồng','Anh đào','Cầu vồng','Lấp lánh','Trà sữa','Mây cười','Vương miện'];
+export const stickerNames=['Tim hồng','Ngôi sao','Cúc trắng','Nơ lụa','Mèo cam','Thỏ hồng','Anh đào','Cầu vồng','Lấp lánh','Trà sữa','Mây cười','Vương miện',...animals.map(a=>a.name)];
 export const freshStyle=()=>({yaw:0,pitch:6,zoom:100,bg:0,filter:0,names:true,stickers:[]});
 const tau=2*pi;
 function oval(c,x,y,w,h,color,r=0){
@@ -90,7 +92,10 @@ const stamps=new Map();
 export function stamp(id){
  if(stamps.has(id))return stamps.get(id);
  const m=document.createElement('canvas');m.width=m.height=360;
- const c=m.getContext('2d');c.translate(180,180);c.scale(3.6,3.6);motif(c,id);
+ const c=m.getContext('2d');
+ const animal=animals[id-firstAnimal];
+ if(animal)animalStamp(c,animal.key);
+ else{c.translate(180,180);c.scale(3.6,3.6);motif(c,id)}
  const a=document.createElement('canvas');a.width=a.height=360;
  const ctx=a.getContext('2d');
  for(let i=0;i<36;i++)ctx.drawImage(m,14*Math.sin(i*pi/18),14*Math.cos(i*pi/18));

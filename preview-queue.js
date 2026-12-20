@@ -14,7 +14,7 @@ export function warmPreviews(){
  if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=0b1ae9dd6603',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=fb7d7d9dc15b',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
     if(!resolve){data.image?.close();return}
@@ -68,8 +68,10 @@ export function previewQueue(root,attribute,capacity,draw){
     image=await offscreen(attribute,key);
     if(stamp!==version||!root.isConnected){image?.close();return}
     if(!pending.has(node)){image?.close();return}
+    // A concurrent panel may have finished the same preview first.
+    if(cache.has(key)){image?.close();image=cache.get(key)}
     image??=draw(key);
-    if(cache.size>=capacity){
+    if(!cache.has(key)&&cache.size>=capacity){
      const oldest=cache.keys().next().value;
      cache.get(oldest).close?.();cache.delete(oldest)
     }

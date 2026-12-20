@@ -1,10 +1,12 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=0b1ae9dd6603';
-import {present} from './frame-meter.js?v=0b1ae9dd6603';
-import {frameBudget} from './frame-budget.js?v=0b1ae9dd6603';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=0b1ae9dd6603';
-import {cleanLook} from './closet.js?v=0b1ae9dd6603';
-import {offer,options} from './closet.js?v=0b1ae9dd6603';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=0b1ae9dd6603';
+import {photoURL,releasePhoto} from './photo-export.js?v=fb7d7d9dc15b';
+import {present} from './frame-meter.js?v=fb7d7d9dc15b';
+import {frameBudget} from './frame-budget.js?v=fb7d7d9dc15b';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=fb7d7d9dc15b';
+import {cleanLook} from './closet.js?v=fb7d7d9dc15b';
+import {offer,options} from './closet.js?v=fb7d7d9dc15b';
+import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=fb7d7d9dc15b';
+import {sticker} from './stickers.js?v=fb7d7d9dc15b';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=fb7d7d9dc15b';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -130,7 +132,15 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  $('#bpNote').textContent=entries.length===1?'Làm món trong Bếp Đảo Bí Ẩn hoặc lưu công thức vào Sổ món để cầm khi chụp.':'Bạn có thể cầm món vừa làm hoặc một món trong Sổ món.';
  stickerNames.forEach((s,i)=>{
   const b=document.createElement('button');b.dataset.stamp=i;b.setAttribute('aria-label',s);
-  const c=document.createElement('canvas');c.width=c.height=108;c.getContext('2d').drawImage(stamp(i),0,0,108,108);b.append(c);$('#stamps').append(b)
+  const animal=animals[i-firstAnimal];
+  if(animal){
+   const {open,label}=stickerProgress(user,animal);
+   b.innerHTML=sticker(animal.key);
+   if(!open){b.setAttribute('aria-disabled','true');b.title=label;b.setAttribute('aria-label',s+' · '+label)}
+  }else{
+   const c=document.createElement('canvas');c.width=c.height=108;c.getContext('2d').drawImage(stamp(i),0,0,108,108);b.append(c)
+  }
+  $('#stamps').append(b)
  });
  function reflect(){
   for(const el of all('[data-tab]'))el.setAttribute('aria-pressed',Number(el.dataset.tab)===page);
@@ -163,6 +173,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
   const d=b.dataset;tone(d.b||Object.keys(d)[0]);
   if('tab' in d){page=Number(d.tab);reflect();$('#bpPanels').scrollTop=0;return}
   if('stamp' in d){
+   if(b.getAttribute('aria-disabled')==='true'){toast(b.title);return}
    if(o.stickers.length>=16){toast('Mỗi ảnh gắn được 16 sticker.');return}
    const n=o.stickers.length;
    o.stickers.push({id:Number(d.stamp),x:[.21,.79,.39,.61][n%4],y:[.17,.85,.32,.68][Math.floor(n/4)],size:.17,angle:n%2?12:-12});chosen=n

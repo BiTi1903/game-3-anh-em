@@ -1,15 +1,15 @@
-import {choose,items} from './wardrobe.js?v=0b1ae9dd6603';
-import {symbol} from './symbols.js?v=0b1ae9dd6603';
-import {genders,choices,initialLook,player} from './player.js?v=0b1ae9dd6603';
-import {options,starterChoices} from './closet.js?v=0b1ae9dd6603';
-import {preset} from './preferences.js?v=0b1ae9dd6603';
-import {warmPreviews} from './preview-queue.js?v=0b1ae9dd6603';
-import {stage,outfitPreviews} from './doll.js?v=0b1ae9dd6603';
+import {choose,items} from './wardrobe.js?v=fb7d7d9dc15b';
+import {symbol} from './symbols.js?v=fb7d7d9dc15b';
+import {genders,choices,initialLook,player} from './player.js?v=fb7d7d9dc15b';
+import {options,starterChoices} from './closet.js?v=fb7d7d9dc15b';
+import {preset} from './preferences.js?v=fb7d7d9dc15b';
+import {warmPreviews} from './preview-queue.js?v=fb7d7d9dc15b';
+import {stage,outfitPreviews} from './doll.js?v=fb7d7d9dc15b';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
  ['Áo','shirt',21,48],['Quần','pants',23],['Giày','shoes',24],
- ['Cảm xúc','pose',37],['Cỡ','size',29,30,31]
+ ['Cảm xúc','pose',37]
 ];
 const views=[['turnL','Nghiêng trái'],['front','Chính diện'],['turnR','Nghiêng phải'],['back','Mặt sau'],['top','Nhìn từ trên'],['zoom','Cận mặt']];
 const frames={37:[1.28,.58],13:[1.22,.4],7:[1.31,.74],9:[1.32,.62],10:[1.27,.43],12:[1.3,.6],16:[1.25,.42],17:[1.31,.41],18:[1.3,.55],19:[1.46,.83],20:[1.37,.61],21:[.63,.5],23:[.371,.422],24:[.19,.337],48:[.64,.4]};
@@ -78,7 +78,6 @@ export function createPlayer(root,draft,back,next){
   for(const el of root.querySelectorAll('.cuts canvas')){
     const {slot,index}=el.parentElement.dataset;
     const look=u.look.slice();
-    if(+slot<29||+slot>31){look[29]=0;look[30]=0;look[31]=0}
     if([7,9,10,12,16,17].includes(+slot)){look[19]=0;look[20]=0;look[18]=0}
     if(+slot===19)look[20]=0;
     if(+slot===20)look[19]=0;
