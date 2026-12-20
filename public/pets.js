@@ -1,3 +1,4 @@
+import {dragonModel} from './dragon.js';
 import {taper} from './skin.js';
 import {talent} from './pet-traits.js';
 import {petGrowth,regalia,stardust} from './pet-evolution.js';
@@ -48,14 +49,15 @@ export function makePet(parent,id,kit,grade=0){
  const {group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk}=kit;
  const pet=group(parent);
  pet.name='pet';
+ if([6,12,14,20].includes(id))return dragonModel(pet,id,grade,kit);
  if(id>=22&&id<=29)return islandPet(pet,id,grade,kit);
  if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
- const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,dragon=id===6,fox=id===7;
+ const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
- const sky=id===12||id===14,phoenix=id===13||id===15;
+ const phoenix=id===13||id===15;
  const {tier}=talent(id,Math.min(10,grade+1),grade===10);
- const coat=coats[id],accent=fox?0x9cbcff:dragon?0x147888:fish?0xf6811d:cat?0xc6581f:coral;
+ const coat=coats[id],accent=fox?0x9cbcff:fish?0xf6811d:cat?0xc6581f:coral;
  const body=group(pet),eyes=group(body),happy=group(body),parts=[];
  const height=mochi?.14:.158;
  const orb=(p,x,y,z,r,c,n=8)=>ball(p,x,y,z,r,r,r,c,n);
@@ -81,76 +83,38 @@ export function makePet(parent,id,kit,grade=0){
   spot.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);
   spot.rotateZ(tilt)
  }
- ball(body,0,0,0,.186,height,.164,kit.pelt(coat),24);
+ kit.carve(body,'petFace',kit.pelt(coat)).scale.set(tiger||lion?.198:.186,height,.164);
  let jaw,mane;
- if(sky||phoenix){
+ if(phoenix){
   const shade=[0x234997,0xb32a54,0x711a63,0x362684][id-12],tip=[0xb4ffff,0xffdb55,0xffb331,0xbbffff][id-12];
   if(id>=14){
    ring(body,0,.217,-.047,.167,.012,tip,true,20);
    for(let i=-2;i<=2;i++)cyl(body,i*.056,.158,-.074,.003,.149-.028*Math.abs(i),i%2?tip:shade,.049,5)
   }
   for(const s of sides){
-   const wing=hinge(.133*s,.001,-.057,s,.32,sky?4.8:3.6,.44);
-   if(sky){
-    // A scalloped membrane, folded over the same shoulder joint as the spars.
-    wing.scale.setScalar(.94+.036*stage);
-    const shape=new T.Shape(),elbow=[s*.151,.129,.009];
-    const tips=[[.41,.098],[.314,-.025],[.195,-.112],[.066,-.129]];
-    shape.moveTo(0,0);
-    shape.lineTo(elbow[0],elbow[1]);
-    shape.quadraticCurveTo(s*.278,.19,s*.41,.098);
-    for(let i=1;i<tips.length;i++){
-     const [x,y]=tips[i],[px,py]=tips[i-1];
-     shape.quadraticCurveTo(s*((x+px)/2-.061),(y+py)/2+.078,s*x,y)
-    }
-    shape.closePath();
-    mesh(wing,new T.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:false,curveSegments:5}),coat,0,0,-.007);
-    bar(wing,[0,0,0],elbow,.016,shade);
-    for(const [x,y] of tips){
-     bar(wing,elbow,[x*s,y,.01],.009,shade);
-     orb(wing,x*s,y,.011,.012,tip)
-    }
-    cyl(wing,s*.154,.177,0,.001,.104,gold,.026,7).rotation.z=-.24*s;
-    ball(wing,s*.145,.128,.018,.034,.049,.018,silk(tip),12);
-    const horn=group(body,s*.092,.12,-.011);horn.rotation.z=-s*.42;
-    cyl(horn,0,.061,0,.012,.172,gold,.047,7);
-    cyl(horn,-s*.031,.08,0,.002,.082,tip,.023,6).rotation.z=s*.81;
-    ball(body,.036*s,-.042,.168,.057,.034,.044,cream,12);
-    orb(body,s*.028,-.027,.205,.008,ink);
-    const whisker=[[s*.073,-.048,.188],[s*.141,-.081,.198],[s*.211,-.072,.197],[s*.239,-.039,.18]];
-    for(let k=1;k<whisker.length;k++)bar(body,whisker[k-1],whisker[k],.006-k*.001,gold)
-   }else{
+   const wing=hinge(.133*s,.001,-.057,s,.32,3.6,.44);
     // Long primary feathers with a lighter, tapered inner fan.
     for(let j=0;j<5;j++){
      const feather=group(wing);
      feather.rotation.z=s*(.49-j*.23);
      const length=.215-j*.021+stage*.009;
-     ball(feather,s*length,0,0,length,.049,.023,j===0?silk(shade):j%2?coat:shade,12);
+     const plume=kit.carve(feather,'quill',j===0?silk(shade):j%2?coat:shade);
+     plume.rotation.z=-s*Math.PI/2;plume.scale.set(s*.237,length*2,.33);
      ball(feather,s*length*.85,.006,.018,length*.78,.034,.015,j%2?cream:tip,10);
      bar(feather,[0,0,.034],[s*length*1.62,0,.032],.003,gold);
      ball(feather,s*length*1.55,0,.033,.02,.012,.006,coat,8)
     }
     ball(body,s*.043,.17,-.003,.033,.102,.024,tip,10).rotation.z=-s*.54;
     mark(s*.106,.061,.021,.04,gold,-s*.65)
-   }
   }
-  if(sky){
-   const tail=hinge(0,-.058,-.096,1,-.34,2.8,.48,'y');
-   taper(tail,Array.from({length:12},(_,j)=>{
-    const i=j*8/11,x=.15*Math.sin(i*.52),y=-.069*Math.sin(i*.62),z=-i*.049,r=.093-i*.007;
-    if(j%2===0)cyl(tail,x,y+.081-i*.005,z,.002,.072,tip,.027,5);
-    return [x,y,z,r,r,coat]
-   }),kit.compact?9:18)
-  }else{
    cyl(body,0,-.031,.182,.001,.073,gold,.034,5).rotation.x=1.87;
    ball(body,0,.189,-.024,.036,.119,.033,shade,10);
    for(let i=-2;i<=2;i++){
     const tail=hinge(i*.034,-.085,-.103,1,i*.41,2.7+i*.13,.117);
     tail.rotation.x=.64;
-    ball(tail,0,-.172,0,.046,.217,.026,i===0?silk(coat):i%2?shade:coat,10);
+    kit.carve(tail,'quill',i===0?silk(coat):i%2?shade:coat).scale.set(.315,-.437,.49);
     ball(tail,0,-.244,.018,.032,.115,.018,tip,8)
    }
-  }
   mark(0,.081,.021,.035,tip)
  }
  if(dolphin){
@@ -224,7 +188,7 @@ export function makePet(parent,id,kit,grade=0){
    return [.057*Math.sin(i*.45),.021*i,-.04,r,r,i===9||tiger&&i%4<2?ink:coat]
   }))
  }
- if(fish||dragon||fox||berry||dolphin){
+ if(fish||fox||berry||dolphin){
   const a=berry?0:1.88;
   const geo=new T.SphereGeometry(1,32,10,0,2*Math.PI,a,berry?.893:Math.PI-a);
   if(berry)geo.rotateX(Math.PI/2);
@@ -272,17 +236,6 @@ export function makePet(parent,id,kit,grade=0){
   }
   for(const s of sides)ball(body,s*.054,.009,-.189,.052,.087,.038,accent,10).rotation.y=s*.63
  }
- if(dragon){
-  for(let j=0;j<5;j++){
-   const a=j*.44;
-   ball(body,0,.153*Math.cos(a),-.154*Math.sin(a),.037,.048,.044,accent,10)
-  }
-  const tail=hinge(0,-.097,-.081,1,-.13,2.3,.45,'y');
-  taper(tail,Array.from({length:9},(_,j)=>{
-   const t=j/8,r=.064-.039*t;
-   return [.079*t*t,-.045*Math.sin(t*Math.PI),-.162*t,r,r,j===8?gold:coat]
-  }))
- }
  if(fox){
   const tiara=star(glow(0xffed87));body.add(tiara);
   tiara.scale.setScalar(.036+.008*tier);tiara.position.set(0,.102,.129);tiara.rotation.x=-.69;
@@ -316,24 +269,14 @@ export function makePet(parent,id,kit,grade=0){
    ball(ear,0,.087,0,.052,.121,.044,coat,16);
    ball(ear,0,.097,.026,.03,.092,.022,0xffacbd,12)
   }
-  if(dragon){
-   const horn=hinge(s*.088,.116,0,s,-.29,2.2,.04);
-   bar(horn,[0,0,0],[0,.097,0],.021,gold);
-   orb(horn,0,.096,0,.021,gold);
-   bar(horn,[0,.037,0],[s*.041,.063,0],.014,gold);
-   orb(horn,s*.041,.063,0,.014,gold);
-   for(let j=0;j<3;j++){
-    ball(body,s*.164,.027+j*.034,-.013,.076,.023,.035,j===1?0x91efe5:accent,10).rotation.z=s*(.2+j*.29)
-   }
-  }
-  if(berry||dragon||mochi){
+  if(berry||mochi){
    const wing=hinge(s*.124,0,-.058,s,-.1,mochi?4:7,.42,'y');
    for(let j=0;j<3;j++){
     const feather=group(wing);
     feather.rotation.z=s*(.77-j*.56);
-    const r=(berry?.106-j*.015:dragon?.098-j*.01:.083-j*.016)+.009*tier;
+    const r=(berry?.106-j*.015:.083-j*.016)+.009*tier;
     ball(feather,s*r,.006,0,r,.037,.026,mochi?0xffbacd:berry?0x91e9ff:0x168db7,10);
-    ball(feather,s*r,.006,.013,r*.83,.027,.019,dragon?0x5edcca:white,10)
+    ball(feather,s*r,.006,.013,r*.83,.027,.019,white,10)
    }
   }
   if(fish){
@@ -343,7 +286,7 @@ export function makePet(parent,id,kit,grade=0){
   }else if(!dolphin){
    const paw=hinge(s*.084,-.117,.044,s,.26,3.1,.12);
    ball(paw,0,-.023,0,.05,.045,.054,cat||fox?cream:coat);
-   ball(paw,0,-.031,.047,.022,.014,.008,dragon?accent:coral,8)
+   ball(paw,0,-.031,.047,.022,.014,.008,coral,8)
   }
 
   // Each glossy eye has a dark rim, iris, pupil and two reflected lights.
@@ -370,7 +313,7 @@ export function makePet(parent,id,kit,grade=0){
   ball(body,0,-.041,.166,.014,.008,.005,coral,8)
  }
  if(!fish&&!dolphin&&!mammoth){
-  const ribbon=fox?0x8873d2:berry?0x1eaa64:bunny?0x52aee4:dragon?0x147888:cat?0x1aa495:0xff8cae;
+  const ribbon=fox?0x8873d2:berry?0x1eaa64:bunny?0x52aee4:cat?0x1aa495:0xff8cae;
   ball(body,0,-.122,.006,.128,.036,.115,ribbon,16);
   jewel(body,0,-.128,.126,.025,[0,2,5,6,2,0,1,3,5,1,2,4,1,5,2,1][id],[],false)
  }
@@ -406,11 +349,11 @@ export function makePet(parent,id,kit,grade=0){
   if(tiger){body.position.z=hop*.18;body.position.y+=hop*.06}
   if(jaw)jaw.position.y=-.039-roar*.037;
   body.rotation.x=love*.14*Math.sin(progress*10)-.156*roar+(dolphin?.1*breath:0);
-  if(sky||phoenix){
+  if(phoenix){
    body.position.y+=.047+.056*Math.sin(t*3);
    body.rotation.x+=.12*Math.cos(t*3);
    body.rotation.z+=(phoenix?.21:.097)*Math.sin(t*2.1);
-   if(!playing)body.rotation.y=sky?.49*Math.sin(t*1.56):.72*Math.sin(t*2.1)
+   if(!playing)body.rotation.y=.72*Math.sin(t*2.1)
   }
   if(dolphin){
    if(!playing)body.rotation.y=-.65+.22*breath;
@@ -423,7 +366,6 @@ export function makePet(parent,id,kit,grade=0){
   eyes.visible=!(love>.28||(t+id*.31)%3.7<.106);
   happy.visible=!eyes.visible;
   for(const {part,axis,side,angle,speed,amount} of parts){
-   if(sky&&axis==='z')part.rotation.y=side*(.28+.24*Math.cos(t*4.8));
    part.rotation[axis]=side*(angle+amount*(1+hop)*Math.sin(t*speed+hop*6+love*4))
   }
   sparkle(t,hop,love);

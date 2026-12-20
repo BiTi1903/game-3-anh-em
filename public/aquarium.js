@@ -22,9 +22,11 @@ export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh
 export const fishLimit=t=>8+t.rank*4;
 export const nextTank=t=>[38,110,265][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
+export const decorCost=d=>d.rank<3?Math.ceil(furniture[d.type][1]*d.rank*.6):0;
+export const decorRefund=d=>Math.floor((furniture[d.type][1]+(d.rank>1?decorCost({...d,rank:1}):0)+(d.rank>2?decorCost({...d,rank:2}):0))/2);
 const point=n=>Number.isFinite(n)?Math.min(1,Math.max(-1,n)):0;
 const valid=id=>Number.isInteger(id)&&!!species[id];
-const fishData=(id,key,old,now)=>({id,key,meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare});
+const fishData=(id,key,old,now)=>({id,key,form:count(old?.form,3),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare});
 export function aquarium(raw={},now=Date.now()){
  raw=raw||{};
  const fish=[],rank=count(raw.rank,3),list=Array.isArray(raw.fish)?raw.fish:[];
@@ -44,7 +46,7 @@ export function aquarium(raw={},now=Date.now()){
  const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
  const dive=raw.dive,egg=raw.egg;
  const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
- const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,x:point(d.x),z:point(d.z)})):[];
+ const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:point(d.x),z:point(d.z)})):[];
  return {version:2,fish,seen,rank,decor,next:Math.max(count(raw.next,1e12),...fish.map(f=>f.key+1)),
   pearls:count(raw.pearls),dirt:count(raw.dirt,5),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
@@ -56,14 +58,13 @@ export function condition(t,f,now=Date.now()){
  const hunger=f.fed?Math.min(100,Math.max(0,Math.floor((now-f.fed)/1200))):85;
  return {hunger,health:100-t.dirt*11-Math.floor(hunger/5),joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-t.dirt*6)}
 }
-export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0);
+export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0)+[0,5,21,61][f.form||0];
 export const neededRank=id=>id>=12?3:id>=9||id===7?2:id>=4?1:0;
 export const needShells=id=>id>=12?3:id>=9?1:0;
 export function breedPlan(a,b){
  if(!a||!b||a.key===b.key||level(a)<2||level(b)<2)return null;
  const ids=[a.id,b.id].sort((x,y)=>x-y);
- const hybrid={'0,1':3,'1,2':8,'3,8':5,'4,5':7,'5,7':10,'7,10':12,'9,11':13,'12,13':14};
- const id=hybrid[ids.join(',')]??ids[1];
+ const id=hybrids.find(([i,j])=>i===ids[0]&&j===ids[1])?.[2]??ids[1];
  return {id,cost:Math.max(10,Math.ceil(species[id][1]*.52)),seconds:40+id*18,chance:Math.min(45,5+Math.floor((a.bond+b.bond)/5))}
 }
 export function care(tank,action,id,now=Date.now(),args={}){
@@ -76,7 +77,7 @@ export function care(tank,action,id,now=Date.now(),args={}){
   tank.seen.sort((a,b)=>a-b)
  }
  if(action==='adopt'||action==='buy'){
-  if(!valid(id)||!room||tank.rank<neededRank(id)||tank.shells<needShells(id))return false;
+  if(!valid(id)||tank.fish.length+Number(!!tank.egg)>=fishLimit(tank)||tank.rank<neededRank(id)||tank.shells<needShells(id))return false;
   if(action==='adopt'&&tank.fish.some(f=>f.id===id))return false;
   const cost=species[id][1]||5;
   if(cost>tank.pearls)return false;
@@ -93,7 +94,11 @@ export function care(tank,action,id,now=Date.now(),args={}){
   if(syrup)farm.nectar--;
   fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));tank.dirt++;
   fish.bond=Math.min(100,fish.bond+(farm?5:2));
-  tank.pearls+=2+level(fish)+(farm?2:0)+(fish.rare?1:0)+(syrup?3:0)
+  tank.pearls+=2+level(fish)+(farm?2:0)+fishBonus(fish)+(fish.rare?1:0)+(syrup?3:0)
+ }else if(action==='evolve'){
+  const plan=fishUpgrade(tank,fish);
+  if(!plan?.available||args.form!==plan.form)return false;
+  tank.pearls-=plan.cost;tank.shells-=plan.shells;fish.form=plan.form
  }else if(action==='upgrade'&&tank.pearls>=nextTank(tank)){
   tank.pearls-=nextTank(tank);tank.rank++
  }else if(action==='breed'&&room&&!tank.egg&&free(fish)){
@@ -104,18 +109,57 @@ export function care(tank,action,id,now=Date.now(),args={}){
  }else if(action==='hatch'&&tank.egg&&room&&tank.egg.ready<=now){
   add(tank.egg.id,tank.egg.rare);tank.egg=null
  }else if(action==='dive'&&tank.fish.length>1&&fish&&!tank.dive&&Number.isInteger(args.area)&&dives[args.area]&&level(fish)>=dives[args.area][1]){
-  tank.dive={area:args.area,key:id,ready:now+dives[args.area][2]*1000}
+  tank.dive={area:args.area,key:id,ready:now+diveDuration(fish,args.area)*1000}
  }else if(action==='return'&&tank.dive&&tank.dive.ready<=now){
-  tank.pearls+=dives[tank.dive.area][3];tank.shells+=1+tank.dive.area;tank.dive=null
+  tank.pearls+=diveReward(tank.fish.find(f=>f.key===tank.dive.key),tank.dive.area);tank.shells+=1+tank.dive.area;tank.dive=null
  }else if(action==='place'&&Number.isFinite(args.x)&&Number.isFinite(args.z)){
   const x=point(args.x),z=point(args.z);
   if(Number.isInteger(args.move)&&tank.decor[args.move])Object.assign(tank.decor[args.move],{x,z});
   else{
    if(!Number.isInteger(id)||!furniture[id]||tank.decor.length>=12||tank.pearls<furniture[id][1])return false;
-   tank.pearls-=furniture[id][1];tank.decor.push({type:id,x,z})
+   tank.pearls-=furniture[id][1];tank.decor.push({type:id,x,z,rank:1})
   }
+ }else if(action==='polish'&&Number.isInteger(id)&&tank.decor[id]){
+  const d=tank.decor[id],cost=decorCost(d);
+  if(!cost||args.rank!==d.rank+1||tank.pearls<cost)return false;
+  tank.pearls-=cost;d.rank++
  }else if(action==='remove'&&Number.isInteger(id)&&tank.decor[id]){
-  tank.pearls+=Math.floor(furniture[tank.decor[id].type][1]/2);tank.decor.splice(id,1)
+  tank.pearls+=decorRefund(tank.decor[id]);tank.decor.splice(id,1)
  }else return false;
  return true
 }
+
+// Meal levels track care. A separate permanent rank is bought per individual.
+export const forms=['Cá con','Vây lụa','Vảy ngọc','Vương miện'];
+export const waters=['Rạn nắng','Đầm ngọc','Biển đêm','Vực sao'];
+export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại'];
+export const fishBonus=f=>[0,1,2,4][f.form||0];
+export const diveReward=(f,i)=>dives[i][3]+fishBonus(f)*(i+1)*2;
+export const diveDuration=(f,i)=>Math.round(dives[i][2]*(1-.1*(f.form||0)));
+export function fishUpgrade(tank,f){
+ if(!f||f.form>=3)return null;
+ const form=(f.form||0)+1;
+ const [need,bond,cost,shells]=[[2,6,12,0],[4,18,42,1],[6,36,100,3]][form-1];
+ const available=level(f)>=need&&f.bond>=bond&&tank.pearls>=cost&&tank.shells>=shells&&tank.dive?.key!==f.key;
+ return {form,need,bond,cost,shells,available}
+}
+export const hybrids=[
+ [0,1,3],[1,2,8],[3,8,5],[4,5,7],[5,7,10],[7,10,12],[9,11,13],[12,13,14]
+];
+export const fieldNotes=[
+ 'Ba đai trắng nổi trên nền cam, thích luồn qua san hô.',
+ 'Đuôi vàng khuyết, một dải sẫm vắt ngang thân.',
+ 'Vây lưng cao và hai tia vây bụng dài như sợi chỉ.',
+ 'Đốm son trên thân trắng, mỗi vệt tựa một cánh đào.',
+ 'Cặp dải đuôi lượn như hai tà lụa tím.',
+ 'Lưng màu ngọc lục, bụng sáng và thân thon.',
+ 'Thân dẹt gần tròn, các tia vây xòe quanh lưng.',
+ 'Vệt sáng xanh dọc thân đổi sắc theo góc bơi.',
+ 'Thân tròn vàng chanh, vây nhỏ và đốm mật ong.',
+ 'Đôi cánh rộng màu chàm, đuôi dài và những đốm sao.',
+ 'Dải sáng chạy dọc sống lưng giữa làn nước tối.',
+ 'Thân đỏ son, vây xếp lớp và hai sợi râu vàng.',
+ 'Vầng trăng bạc trên lưng xanh, đuôi ngang như cánh chim.',
+ 'Thân dài óng sắc cầu vồng, hai râu cong màu hổ phách.',
+ 'Đuôi phượng nhiều tầng, ánh tím và xanh ngọc đan xen.'
+];

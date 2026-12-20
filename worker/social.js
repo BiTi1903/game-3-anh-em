@@ -129,8 +129,8 @@ async function gardenVisit(db,d,uid,me,now){
   const saved=await sql("SELECT json_extract(data,'$.farm') AS garden FROM player_saves WHERE id=?",target);
   const f=gardenState(JSON.parse(saved?.garden||'null'));
   const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
-  const {plots,harvests,expanded,pots,layout,hatched,fed,awakened,builds,lodges}=f;
-  return answer({farm:{nursery:2,plots,harvests,expanded,pots,layout,hatched,fed,awakened,builds,lodges},sent:!!sent})
+  const {plots,harvests,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges}=f;
+  return answer({farm:{nursery:2,plots,harvests,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges},sent:!!sent})
  }
  if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
  const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);

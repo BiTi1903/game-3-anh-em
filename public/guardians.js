@@ -11,7 +11,7 @@ export function guardian(pet,id,grade,kit){
  const {group,ball,cyl,bar,batch}=kit,stage=petGrowth(grade);
  const [fur,light,accent]=palettes[id-16],gold=0xe4ae50,ink=0x302138;
  const {PI,cos,sin}=Math,sides=[-1,1],rig=group(pet),parts=[];
- const deer=id===16,whale=id===17,fox=id===18,horse=id===19,sea=id===20,griffin=id===21;
+ const deer=id===16,whale=id===17,fox=id===18,horse=id===19,griffin=id===21;
  const flying=horse||griffin;
  const head=group(rig,0,.086,.144),body=group(rig,0,-.015,-.07);
  const {tier}=talent(id,Math.min(10,grade+1),grade===10);
@@ -23,9 +23,9 @@ export function guardian(pet,id,grade,kit){
  function leaf(p,x,y,z,w,h,c,a){
   ball(p,x,y,z,w,h,w*.53,c,12).rotation.z=a
  }
- ball(body,0,0,0,.172,.155,whale?.303:.23,kit.pelt(fur),22);
+ kit.carve(body,'petChest',kit.pelt(fur)).scale.set(.172,.155,whale?.303:.23);
  ball(body,0,-.041,.032,.151,.127,.207,light,14);
- ball(head,0,0,0,whale?.212:.191,.158,.162,kit.pelt(griffin?light:fur),24);
+ kit.carve(head,'petFace',kit.pelt(griffin?light:fur)).scale.set(whale?.212:.191,.158,.162);
  ball(head,0,-.057,.133,.109,.066,griffin?.043:.077,whale?light:griffin?gold:fox?fur:light);
  if(griffin)cyl(head,0,-.076,.197,.006,.125,gold,.057,6).rotation.x=2.22;
  else if(!whale)ball(head,0,-.041,.211,.025,.016,.015,ink);
@@ -37,7 +37,7 @@ export function guardian(pet,id,grade,kit){
   ball(eye,0,.004,.019,.021,.03,.011,ink);
   dot(eye,-.011,.021,.029,.012,0xfffaf1);
   dot(eye,.011,-.015,.029,.005,0xfffaf1);
-  if(fox||sea)leaf(head,.139*s,.041,.116,.014,.05,light,-s*.85);
+  if(fox)leaf(head,.139*s,.041,.116,.014,.05,light,-s*.85);
   if(!whale){
    const ear=group(head,.137*s,.118,0);
    ear.rotation.z=-s*(deer?.97:.42);
@@ -45,14 +45,12 @@ export function guardian(pet,id,grade,kit){
    leaf(ear,0,.049,.029,.033,.068,fox?light:0xdc9684,0);
    for(const d of [-1,1]){
     const leg=joint(body,s*.103,-.06,d*.114,(m,t,hop)=>{m.rotation.x=s*d*(.12+.45*hop)*cos(4*t)});
-    if(!sea){
      ball(leg,0,-.053,0,.061,.109,.066,fur,12);
      ball(leg,0,-.128,.015,.057,.048,.069,horse||deer?ink:light,12);
      if(stage>0)cyl(leg,0,-.094,0,.057,.025,gold)
-    }else fin(leg,kit,s,.19,.109,light,accent).rotation.x=-.72
    }
   }
-  if(deer||sea){
+  if(deer){
    const branch=group(head,.084*s,.108,-.012);
    branch.scale.setScalar(1+.12*tier);
    const a=[s*.106,.142,.001],b=[s*.126,.226,-.053];
@@ -63,7 +61,6 @@ export function guardian(pet,id,grade,kit){
     leaf(branch,...c,.024,.054,deer?accent:light,-d*.43)
    }
    dot(branch,...b,.024,light);
-   if(sea)for(let j=0;j<4;j++)leaf(head,s*(.172+.019*j),.037-j*.044,0,.036,.111,j%2?light:accent,-s*1.03)
   }
   if(whale||flying){
    const wing=joint(body,s*.12,.046,-.014,(m,t,hop)=>{
@@ -85,7 +82,7 @@ export function guardian(pet,id,grade,kit){
    leaf(tail,0,.244,0,.069,.235,i%2?light:fur,.09);
    leaf(tail,-.026,.411,0,.053,.111,i%2?fur:light,.28)
   }
- }else if(whale||sea){
+ }else if(whale){
   const tail=joint(body,0,0,-.135,(m,t)=>{
    m.rotation.x=.18+.25*cos(t*2);m.rotation.y=.46*sin(t*2)
   });
@@ -93,7 +90,6 @@ export function guardian(pet,id,grade,kit){
    const z=-i*.055,r=.153-i*.014;
    return [0,0,z-.055,r,r*.96,fur,tail,Math.min(1,Math.max(0,(i-1)/4))]
   }),kit.compact?10:20);
-  if(sea)for(let i=0;i<6;i++)cyl(tail,0,.131-i*.016,-.064*i,.001,.088,accent,.037,5);
   for(const s of sides)fin(group(tail,0,0,-.354),kit,s,.183,.111,light,accent).rotation.x=-PI/2;
   if(whale){
    ball(body,0,.144,0,.172,.045,.202,accent);
@@ -124,8 +120,8 @@ export function guardian(pet,id,grade,kit){
   const phase=Math.min(1,Math.max(0,(t-start)/1.35)),pulse=sin(PI*phase);
   const hop=action==='play'?pulse:0;
   sparkle(t,hop,action==='pet'?pulse:0);
-  rig.position.y=.067*hop+(whale||flying||sea?.041:.011)*sin(t*2.5);
-  rig.rotation.y=(whale||sea?-.59:-.24)+.18*sin(t*1.64)+(action==='play'?2*PI*phase*phase*(3-2*phase):0);
+  rig.position.y=.067*hop+(whale||flying?.041:.011)*sin(t*2.5);
+  rig.rotation.y=(whale?-.59:-.24)+.18*sin(t*1.64)+(action==='play'?2*PI*phase*phase*(3-2*phase):0);
   head.rotation.z=.06*sin(t*2.2)+(action==='pet'?.37*pulse:0);
   head.rotation.x=.062*cos(t*2.5)-.22*hop;
   for(const {node,animate} of parts)animate(node,t,hop)

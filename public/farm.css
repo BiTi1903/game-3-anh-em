@@ -623,3 +623,39 @@
 .skyFarm .guestIsland .wanderer small{font-size:10px}
 @media(max-width:420px){#modal .skyFarm header{gap:3px}#modal .skyFarm header button{padding-inline:6px}.skyFarm header strong{font-size:16px}.skyFarm .farmMoney{padding:5px 6px}}
 @media(max-width:360px){.skyFarm header:has([data-farm=friends]) strong{display:none}}
+
+/* Field guides and permanent upgrades */
+#modal .skyFarm header [data-farm=library]{width:auto;border-radius:17px;white-space:nowrap;padding-inline:11px;color:#164d5c;background:linear-gradient(#fff8cf,#efda99)}
+.skyFarm .produce{width:clamp(42px,7.4dvh,68px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #55362c35);pointer-events:none}
+.skyFarm .cloudRow .produce{width:100%;height:100%}
+.skyFarm .farmPopup>.produce{width:clamp(64px,14dvh,104px)}
+.skyFarm .libraryTabs{width:100%}
+#modal .skyFarm .speciesBook .wild{background:#e3ebec;color:#365974}
+#modal .skyFarm .speciesBook .wild img{filter:saturate(.42)}
+#modal .skyFarm .speciesBook .legendary{background:linear-gradient(#fffaea,#e7d6ff);color:#473668}
+.skyFarm .farmPopup .nextRank{width:100%;border-radius:14px;background:#e8f3ec;padding:9px;color:#285768}
+.skyFarm .nextRank.current{background:#ffecbb;color:#743f13}
+.skyFarm .farmPopup .nextRank p{font-size:.94em}
+#modal .skyFarm .training{background:linear-gradient(#277c86,#174b68);color:#fff8ce}
+#modal .skyFarm .training small{color:#d7fffe}
+#modal .skyFarm .farmPopup footer button{padding-inline:5px}
+#modal .skyFarm .farmPopup:has(.speciesBook) footer{position:sticky;bottom:-15px;z-index:2;padding-block:5px;background:#fffaf0}
+@media(max-width:565px){.skyFarm header strong{display:none}}
+@media(max-width:359px){#modal .skyFarm header button,#modal .skyFarm header [data-farm=library]{padding-inline:4px;font-size:11px}.skyFarm .farmMoney{gap:1px;font-size:11px}}
+@media(max-height:440px) and (min-width:590px){
+ #modal .skyFarm .farmPopup:has(.speciesBook){width:min(88vw,728px)}
+ .skyFarm .speciesBook{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+#modal .skyFarm .training{display:grid;gap:3px;text-align:center}
+@media(max-width:580px){.skyFarm .speciesGrid.drakes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.skyFarm .workIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+#modal .skyFarm .workIndex button{display:grid;gap:3px;border-width:1px}
+#modal .skyFarm .libraryTabs button{font-size:clamp(11px,2.9vw,14px);padding-inline:4px;line-height:1.18;min-height:38px}
+.skyFarm .libraryTabs [data-farm=petBook][data-index="1"]{flex:.7}
+.skyFarm .libraryTabs [data-farm=works]{flex:1.2}
+#modal .skyFarm .farmPopup:has(.workIndex) footer{position:sticky;bottom:-14px}
+@media(max-width:374px){.skyFarm .libraryTabs{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-height:440px) and (min-width:590px){
+ #modal .skyFarm .farmPopup:has(.workIndex){width:min(89vw,710px)}
+ .skyFarm .workIndex{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

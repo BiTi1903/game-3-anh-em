@@ -51,7 +51,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Chọn **Chụp riêng** hoặc **Ảnh nhóm** để cầm ly, bánh kem hoặc pizza đã làm, đổi dáng và bật hoặc tắt tên trên ảnh. Trong Chụp riêng, kéo để xoay góc máy 3D, dùng thanh thu phóng và bấm **Giữ dáng** nếu cần. Chọn **Chụp ảnh** rồi tải PNG 1800 × 2250 hoặc chụp lại.
 * **Tiến lên miền Nam** có chế độ chơi với ba máy và bàn PvP riêng cho 2–4 người. Gửi mã bàn 6 ký tự cho bạn. Chủ bàn chia bài. Hết 30 giây, máy tự bỏ lượt hoặc đánh lá nhỏ nhất khi mở vòng. Rời bàn sẽ kết thúc ván. Không có cược.
 * **Bida** có hai cách chơi. Chọn bàn 8 hoặc 6 lỗ, bấm **Tạo bàn PvP** rồi chạm mã 6 ký tự để sao chép. Bạn của bạn nhập mã rồi bấm **Vào bàn**. Khi hết ván, cả hai có thể chọn chơi lại. Chọn **Hai người chung máy** để thay phiên trên một thiết bị. Kéo lùi rồi thả để đánh. Đưa hết bi của nhóm mình vào lỗ trước khi đánh bi số 8.
-* **Nuôi cá** trong Chọn trò → Thư giãn. Xoay ngang điện thoại để ngắm bể rộng hơn, kéo để xoay và chụm hai ngón để thu nhỏ. Chạm nước để thả mồi. Bấm **?** để xem hướng dẫn. Mỗi 5 lượt ăn cần dọn bể. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc.
+* **Nuôi cá** trong Chọn trò → Thư giãn. Xoay ngang điện thoại để ngắm bể rộng hơn, chụm hoặc mở hai ngón để thu phóng. Bể và các đảo Pet có góc nhìn cố định. Chạm nước để thả mồi. Bấm **?** để xem hướng dẫn. Mỗi 5 lượt ăn cần dọn bể. Nuôi nhiều cá cùng loài, ghép hai con từ cấp 2 và lặn tìm vỏ ốc. Có 15 loài, 4 cấp bể, tối đa 20 cá. Dùng ngọc mua cá, nâng bể, trang trí và xây Đảo Pet. Bật **Thức ăn từ vườn** trong **Đàn cá** để nhận thêm ngọc.
 * Chơi Caro trên cùng máy hoặc qua mạng. Chạm một lần để chọn, chạm lại chính ô đó để đánh. Với luật **Chặn 2 đầu**, một hàng từ 5 quân bị đối thủ chặn cả hai phía không được tính thắng. Mép bàn không tính là quân chặn.
 
 ## Phòng thời gian thực
@@ -118,6 +118,20 @@ Các dự án công khai sau cung cấp ví dụ về cơ chế chơi và cách 
 * [Live Portrait Maker](https://github.com/zephyo/Live-Portrait-Maker/blob/master/Scripts/DressManager.cs) và [MakeHuman](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/plugins/3_libraries_clothes_chooser.py) minh họa cách quản lý lớp trang phục và vùng bị che khi thay đồ.
 
 
-### Tạo lại mẫu cá và đồ trang trí
+### Thư viện và nâng cấp
 
-Chạy `blender -b --factory-startup -P scripts/reef.py` với Blender 4.3 để xuất `public/reef-data.js`. Mỗi mẫu có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.
+* Trong **Nuôi cá → Thư viện**, chạm hình để xem tên, độ hiếm, môi trường, giá và cặp bố mẹ nếu có. Chọn số cá để mở đúng cá thể trong **Đàn cá**. Cấp tăng theo bữa ăn. Các bậc Vây lụa, Vảy ngọc và Vương miện cần cấp 2, 4 và 6, cùng 6, 18 và 36 điểm thân thiết. Mỗi bậc tăng ngọc khi ăn và giảm thời gian lặn. Trong **Trang trí**, chọn một trong ba hàng, rồi chạm vào bể để đặt. Mỗi vật có thể nâng đến cấp 3.
+* Trong **Đảo Mây → Thư viện**, mở **Rồng** hoặc **Tất cả Pet** để xem ngoại hình, điều kiện ấp, món khoái khẩu và kỹ năng. Ba bậc Đồng hành, Hộ vệ và Huyền thoại cần Pet rảnh ở cấp 3, 7 và 10, với 10, 20 và 30 điểm thân thiết. Bậc cuối cần thức tỉnh. Rồng sương giúp gieo nhanh, Thiên Vân mang thêm hạt hiếm, Hỏa Ngọc kiếm thêm sao và Hải Long mang ngọc về bể cá.
+* Mở **Cây trồng** để xem và nâng riêng từng giống bằng nông sản và sao. Mỗi bậc giảm thêm 8% thời gian từ vụ gieo tiếp theo. Bậc Trĩu quả cho thêm thức ăn, Bội thu cho thêm nông sản nếu kho còn chỗ.
+* Mở **Công trình** để tìm tầng mây, chậu, kho, lò bánh, máy ép và đảo. Máy ép cấp 3 cho 2 nước cốt trong 25 giây. Trong **Xây đảo**, chạm vào ô đã xây để nâng cấp bằng ngọc cá hoặc dời công trình. Nhà riêng chỉ thưởng cho chủ nhà, các công trình khác hỗ trợ mọi Pet làm việc trên đảo đó.
+
+### Tạo lại mô hình bằng Blender
+
+Bản này dùng Blender 5.3.1. Chạy từ thư mục gốc của dự án.
+
+```sh
+blender -b --factory-startup -P scripts/sculpt.py
+blender -b --factory-startup -P scripts/reef.py
+```
+
+Nếu đã cài mô-đun Python `bpy==5.3.1`, có thể dùng `python scripts/sculpt.py` và `python scripts/reef.py`. Hai lệnh xuất lần lượt `public/sculpt-data.js` và `public/reef-data.js`. Các chi tiết tóc, trang phục, Pet, rồng, chậu và cây được định nghĩa trong `scripts/sky_studio.py`. Các mẫu mới có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.

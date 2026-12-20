@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
-import {tend,sweep,tierOf,potKey,visitor,receiveGifts} from '../public/farm.js';
+import {homeYield,tend,sweep,tierOf,potKey,visitor,receiveGifts} from '../public/farm.js';
 import {aquarium,care,condition,fishLimit} from '../public/aquarium.js';
 import {validEconomy} from '../worker/economy.js';
 import {reefData} from '../public/reef-data.js';
@@ -112,4 +112,91 @@ test('Blender aquarium models have valid indexed triangles and a lighter mobile 
    assert.ok(g.attributes.normal.array.every(Number.isFinite));g.dispose()
   }
  }
+});
+
+test('Only the chosen fish evolves, keeps its bonuses on reload and earns more on a shorter dive',()=>{
+ let t=aquarium({fish:[{id:0,meals:21,bond:60}],shells:4,pearls:205},now);
+ assert.ok(care(t,'buy',0,now));
+ assert.ok(!care(t,'evolve',1,now,{form:1}));
+ for(const form of [1,2,3]){
+  assert.ok(care(t,'evolve',0,now,{form}));
+  const copy=reload(t);
+  assert.ok(!care(t,'evolve',0,now,{form}));
+  assert.deepEqual(t,copy);
+  t=aquarium(copy,now)
+ }
+ assert.deepEqual(t.fish.map(f=>f.form),[3,0]);
+ assert.deepEqual([t.pearls,t.shells],[46,0]);
+ assert.ok(care(t,'feed',0,now));
+ assert.equal(t.pearls,58);
+ assert.ok(care(t,'dive',0,now,{area:0}));
+ assert.equal(t.dive.ready,now+42000);
+ assert.ok(care(t,'return',0,t.dive.ready));
+ assert.equal(t.pearls,74);
+ assert.ok(care(t,'place',0,now,{x:.2,z:-1}));
+ assert.ok(care(t,'polish',0,now,{rank:2}));
+ assert.ok(!care(t,'polish',0,now,{rank:2}));
+ assert.ok(care(t,'place',0,now,{move:0,x:.8,z:1}));
+ assert.deepEqual(aquarium(reload(t),now).decor,[{type:0,x:.8,z:1,rank:2}]);
+ t.egg={id:1,ready:now};t.pearls=100;
+ while(t.fish.length<7)assert.ok(care(t,'buy',0,now));
+ assert.ok(!care(t,'buy',0,now));assert.ok(care(t,'hatch',0,now))
+});
+
+test('Cultivar upgrades and Mist Dragon stack on new sowings, not existing plots. Press upgrades respect batches',()=>{
+ let u=resident({stock:[12,4],food:80,hatched:[6],helper:6,fed:{6:65},affection:{6:40},stars:130,replant:false});
+ assert.ok(tend(u,6,'plot',0,0,now));
+ for(const rank of [1,2,3]){
+  assert.ok(tend(u,6,'research',0,rank));
+  assert.ok(!tend(u,6,'research',0,rank))
+ }
+ assert.ok(!tend(u,6,'research',14,1));
+ assert.ok(tend(u,6,'mastery',1));assert.ok(!tend(u,6,'mastery',1));
+ u=player(reload(u));
+ assert.equal(u.farm.stock[0],3);assert.equal(u.farm.food,74);
+ assert.equal(u.farm.plots[0].ready,now+15000);
+ assert.ok(tend(u,6,'plot',1,0,now));
+ assert.equal(u.farm.plots[1].ready,now+10830);
+ assert.ok(tend(u,6,'plot',1,0,now+10830));
+ assert.equal(u.farm.stock[0],5);assert.equal(u.farm.food,76);
+ assert.ok(tend(u,6,'millBuild'));
+ assert.ok(tend(u,6,'pressUpgrade',1));
+ assert.ok(tend(u,6,'press',0,0,now));
+ assert.ok(!tend(u,6,'pressUpgrade',2));
+ assert.ok(tend(u,6,'bottle',0,0,now+35000));
+ assert.ok(tend(u,6,'pressUpgrade',2));
+ assert.ok(tend(u,6,'press',0,0,now+35000));
+ assert.ok(tend(u,6,'bottle',0,0,now+60000));
+ assert.equal(u.farm.pulp,3)
+});
+
+test('Legendary dragon requires awakening, building ranks survive moves and trips pay out only once',()=>{
+ let u=resident({hatched:[12,14,20],fed:{12:65,14:65,20:65},stars:250,food:250,affection:{12:50,14:50,20:50},
+  stock:[0,0,0,0,0,5,0,0,2],harvests:80});
+ u.aquarium=aquarium({pearls:70},now);
+ for(const k of [12,14,20])assert.ok(tend(u,k,'mastery',1));
+ assert.ok(tend(u,14,'mastery',2));
+ assert.ok(!tend(u,14,'mastery',3));
+ assert.ok(tend(u,14,'awaken'));
+ assert.ok(tend(u,14,'mastery',3));
+ assert.ok(tend(u,14,'build',0,{area:3,kind:0}));
+ assert.ok(tend(u,14,'upgradeBuild',0,{area:3,rank:2}));
+ assert.ok(!tend(u,14,'upgradeBuild',0,{area:3,rank:2}));
+ assert.ok(tend(u,14,'moveBuild',2,{area:3,from:0}));
+ assert.ok(tend(u,14,'work',3,0,now));
+ assert.ok(!tend(u,14,'upgradeBuild',2,{area:3,rank:3}));
+ u=player(reload(u));
+ const stars=u.farm.stars;
+ assert.equal(u.farm.builds[3][0].rank,2);assert.equal(u.aquarium.pearls,46);
+ assert.ok(tend(u,14,'gather',3,0,u.farm.homes[3].ready));
+ assert.equal(u.farm.stars,stars+homeYield(3,10,14,true).stars+6+2);
+ const seeds=u.farm.seeds;
+ for(const k of [12,20]){
+  assert.ok(tend(u,k,'travel',0,0,now));
+  assert.ok(!tend(u,k,'mastery',2));
+  assert.ok(tend(u,k,'return',0,0,now+120000));
+  assert.ok(!tend(u,k,'return',0,0,now+120000))
+ }
+ assert.equal(u.farm.seeds,seeds+3);
+ assert.equal(u.aquarium.pearls,50)
 });

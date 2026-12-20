@@ -26,13 +26,13 @@ export function habitatScene(){
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const interval=renderer.cpu?100:small?50:detail?16:33;
  let frame=0,last=0,host,active,width,height,paused,area,key,world,rx;
- let yaw=0,pitch=.66,zoom=1;
+ let zoom=1;
  let rz=3.36,structures=[],where,hidden=false;
  const visibility=new IntersectionObserver(([entry])=>{hidden=!entry.isIntersecting;dirty=true});
  const reserve=new Map();
  function retire(a){
   a.root.removeFromParent();
-  const token=a.id+'-'+a.grade+'-'+(a.maker===kit);
+  const token=a.id+'-'+a.grade+'-'+a.mastery+'-'+(a.maker===kit);
   reserve.set(token,a);
   if(reserve.size>4){
    const [key,old]=reserve.entries().next().value;
@@ -42,26 +42,25 @@ export function habitatScene(){
  const atlas=new Image();
  atlas.onload=()=>{key='';if(host)resize()};
  atlas.src='art/island-turf.webp';
- function make(id,grade){
-  const token=id+'-'+grade+'-'+(id===active);
+ function make(id,grade,mastery){
+  const token=id+'-'+grade+'-'+mastery+'-'+(id===active);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
    a.x=null;a.wander=0;a.reactUntil=0;scene.add(a.root);return a
   }
   const root=group(scene),body=group(root);
   const maker=id===active?kit:distant;
-  const rig=maker.petModel(body,id,grade);
+  const rig=maker.petModel(body,id,grade,mastery);
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
   const marker=kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
   if(!small||maker===kit)kit.shade(root,0,.018,0,.96,.79);
-  return {root,body,rig,marker,maker,id,grade,diameter,foot:-box.min.y/diameter,seed:id*2.414}
+  return {root,body,rig,marker,maker,id,grade,mastery,diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
- function orbit(){
-  camera.position.set(30*Math.cos(pitch)*Math.sin(yaw),30*Math.sin(pitch),30*Math.cos(pitch)*Math.cos(yaw));
+ function frameIsland(){
   const focus=actors.get(active),factor=Math.max(0,1-1/zoom);
   const x=(focus?.homeX||0)*factor,z=(focus?.homeZ||0)*factor;
-  camera.position.x+=x;camera.position.z+=z;
+  camera.position.set(x,30*Math.sin(.66),z+30*Math.cos(.66));
   camera.lookAt(x,0,z);
   camera.zoom=caret?Math.max(zoom,actors.size>3?1.67:1.18):zoom;camera.clearViewOffset();
   if(caret&&focus){
@@ -105,7 +104,7 @@ export function habitatScene(){
    a.radius=size;
    a.root.scale.setScalar(size);a.body.scale.setScalar(1/a.diameter)
   }
-  orbit();last=0
+  frameIsland();last=0
  }
  const observer=new ResizeObserver(resize);
  function paint(now){
@@ -123,7 +122,7 @@ export function habitatScene(){
   const dt=Math.min(.1,(now-last)/1000),t=now/1000;
   last=now;
   const reduced=motion.matches;
-  world.animate(reduced?0:t,yaw);where.animate(reduced?0:t);
+  world.animate(reduced?0:t);where.animate(reduced?0:t);
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active,responding=now<a.reactUntil;
@@ -164,7 +163,7 @@ export function habitatScene(){
    root.visible=visible;
    if(!visible)continue;
    const speed=Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
-   const facing=responding||chosen&&caret?yaw:Math.atan2(stepX/radius*34,.35);
+   const facing=responding||chosen&&caret?0:Math.atan2(stepX/radius*34,.35);
    body.rotation.y+=(facing-body.rotation.y)*Math.min(1,dt*5);
    body.position.y=a.foot+.045+Math.abs(Math.sin(t*7+seed))*speed*.11-(asleep?.057:0);
    body.rotation.z=asleep?.26:Math.sin(t*7+seed)*speed*.09;
@@ -204,7 +203,7 @@ export function habitatScene(){
    const root=group(overview);
    root.rotation.x=.48;
    const island=buildIsland(root,kit,i,4,3.3,+button.dataset.rank,true);
-   const pet=kit.petModel(root,+button.dataset.star,+button.dataset.grade);
+   const pet=kit.petModel(root,+button.dataset.star,+button.dataset.grade,+button.dataset.mastery||0);
    const size=new T.Box3().setFromObject(pet).getSize(new T.Vector3());
    pet.scale.multiplyScalar(3.8/Math.max(size.x,size.y));
    pet.position.set(1.09,1.15,1.65);
@@ -228,8 +227,8 @@ export function habitatScene(){
    frame=requestAnimationFrame(tick);
    if(document.hidden||now-last<(renderer.cpu?145:48)||el.closest('.skyFarm').querySelector('.farmPopup[open]'))return;
    const t=now/1000;
-   for(const {root,island,pet} of miniatures){
-    island.animate(t,0);root.rotation.y=Math.sin(t*.51+root.position.x)*.16;
+   for(const {island,pet} of miniatures){
+    island.animate(t);
     pet.animate(t)
    }
    renderer.render(overview,cam);last=now;
@@ -246,25 +245,22 @@ export function habitatScene(){
   let start,drag=false;
   host.onpointerdown=e=>{
    if(e.target.closest('button:not(.wanderer)')||!e.isPrimary)return;
-   drag=false;start={x:e.clientX,y:e.clientY,yaw,pitch}
+   drag=false;start={x:e.clientX,y:e.clientY}
   };
   host.onpointermove=e=>{
    if(!start||!e.isPrimary)return;
    const dx=e.clientX-start.x,dy=e.clientY-start.y;
    if(!drag&&Math.hypot(dx,dy)<7)return;
-   drag=true;host.setPointerCapture(e.pointerId);
-   yaw=Math.max(-.95,Math.min(.95,start.yaw-dx*.008));
-   pitch=Math.min(1.11,Math.max(.43,start.pitch+dy*.006));
-   orbit()
+   drag=true
   };
   host.onpointerup=host.onpointercancel=()=>{start=null};
   host.addEventListener('click',e=>{
    if(drag&&e.detail){e.stopPropagation();drag=false;return}
    const command=e.target.closest('[data-view]')?.dataset.view;
    if(command){
-    if(command==='front'){yaw=0;pitch=.66;zoom=1}
+    if(command==='front'){zoom=1}
     else zoom=Math.max(.78,Math.min(2.25,zoom+Number(command)));
-    orbit();return
+    frameIsland();return
    }
    if(e.target.closest('button')||paused)return;
    const a=actors.get(active);
@@ -285,17 +281,17 @@ export function habitatScene(){
    if(map){showMap(map);return}
    if(!el)return;
    host=el;active=selected;paused=arranging;
-   if(+host.dataset.land!==area){area=+host.dataset.land;yaw=0;pitch=.66;zoom=1}
+   if(+host.dataset.land!==area){area=+host.dataset.land;zoom=1}
    if(!same)host.prepend(canvas);
    const nodes=[...host.querySelectorAll('.wanderer')];
    for(const a of actors.values()){
-    if(a.maker!==(a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade)){
+    if(a.maker!==(a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery)){
      retire(a);actors.delete(a.id)
     }
    }
    nodes.forEach((button,index)=>{
     const id=+button.dataset.index,grade=+button.dataset.grade;
-    const actor=actors.get(id)||make(id,grade);
+    const actor=actors.get(id)||make(id,grade,+button.dataset.mastery||0);
     actor.busy=button.hasAttribute('data-busy');
     actor.mood=null;
     const gold=button.classList.contains('golden');
