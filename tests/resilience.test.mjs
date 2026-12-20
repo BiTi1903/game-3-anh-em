@@ -6,6 +6,7 @@ import {duelApi} from '../worker/ranked.js';
 import {room,liveFrame,profile} from '../worker/index.js';
 import {issueSession,siteKey} from '../worker/access.js';
 import {validEconomy} from '../worker/economy.js';
+import {restoreRoster} from '../public/room-sync.js';
 import {player} from '../public/player.js';
 import {priceOf,fits} from '../public/closet.js';
 
@@ -90,6 +91,12 @@ test('Round replay repairs a failed ranking write, never awards twice and cannot
  assert.equal(remote.frame.p[0].hero,0);
  assert.ok(!JSON.stringify(remote).includes(token));
  assert.equal(remote.players[1].ctrl[0],1);
+ const light=liveFrame(state,1,{ctrl:[1,0],knownRoster:true,round});
+ assert.ok(light.frame.compact&&!light.frame.p[0].look);
+ assert.ok(JSON.stringify(light).length<JSON.stringify(remote).length);
+ assert.deepEqual(restoreRoster(light.frame,[...remote.frame.p].reverse()),remote.frame);
+ assert.equal(liveFrame(state,1,{knownRoster:true,round:round+1}).frame.p[0].hero,0);
+ assert.ok(!JSON.stringify(light).includes(token));
  const finish={op:'finish',...key,round,frame};
  sql.exec("CREATE TRIGGER interrupt_score BEFORE INSERT ON match_points BEGIN SELECT RAISE(ABORT,'ranking');END;");
  await assert.rejects(send(finish),/ranking/);
@@ -447,4 +454,42 @@ test('A late kitchen leave cannot evict a player who already rejoined',async()=>
  assert.equal((await call('sync',{code,visit:current.visit})).players.length,2);
  await call('leave',{code,visit:current.visit});
  assert.equal((await call('sync',{code,visit:guest.visit},1)).players.length,1)
+});
+
+test('Long reconnect journals resume in bounded steps, then write D1 once',async()=>{
+ const {db,sql,headers}=await sandbox();
+ const {tend}=await import('../public/farm.js');
+ const {progressSender,batchSize}=await import('../public/activity.js');
+ const user=player({farm:{nursery:2,hatched:[1,2]}});
+ const id='1'.repeat(64),read=()=>sql.prepare('SELECT rev,data FROM player_saves WHERE id=?').get(id);
+ sql.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify(user),id);
+ const before=read();user._steps=[];
+ for(let i=0;i<1201;i++)assert.ok(tend(user,1+i%2,'helper'));
+ const {_steps:steps,...data}=user;
+ let calls=0,first,last;
+ const post=(body,index=0)=>profileRequest(db,headers[index],{op:'save',...body});
+ const send=progressSender(async payload=>{
+  assert.ok(payload.steps.length<=batchSize);
+  assert.deepEqual(read(),before);
+  if(++calls===3)throw Error('offline');
+  const response=await post(payload);
+  assert.equal(response.status,200);
+  const result=await response.json();
+  if(payload.stage)first??=result.checkpoint;
+  else last=payload;
+  return result
+ });
+ await assert.rejects(send(data,1,steps),/offline/);
+ assert.equal(first.state.worldSeq,batchSize);
+ const retry={rev:1,stage:true,steps:steps.slice(batchSize,batchSize*2),checkpoint:first};
+ assert.equal((await post(retry,1)).status,422);
+ assert.equal((await post({...retry,rev:2})).status,422);
+ const altered=structuredClone(retry);
+ altered.checkpoint.state.farm.stars=500;
+ assert.equal((await post(altered)).status,422);
+ assert.equal((await send(data,1,steps)).rev,2);
+ assert.equal(calls,Math.ceil(steps.length/batchSize)+1);
+ assert.equal((await post(last)).status,200);
+ assert.equal(read().rev,2);
+ assert.deepEqual(JSON.parse(read().data).farm,data.farm)
 });

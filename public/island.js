@@ -324,7 +324,7 @@ export async function enterIsland(user,sendRoom){
   let payload;
   if(op==='join')payload={...info(),op,code:extra.code.trim().toUpperCase()};
   else if(op==='leave')payload={op,...seat};
-  else if(op==='sync'&&connection?.inputSync&&running)payload={op,...seat,round:connection.round,arena:map,inputsOnly:true,...extra};
+  else if(op==='sync'&&connection?.inputSync&&running)payload={op,...seat,round:connection.round,arena:map,inputsOnly:true,knownRoster:!owner(),...extra};
   else if(op==='roomChat')payload={op,...extra};
   else if(op==='plaza')payload={op,name:playerName(),hero:user.hero,...extra};
   else if(op==='pantry')payload={...info(),op,handStyle:wornHands(user),...extra};

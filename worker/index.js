@@ -53,14 +53,24 @@ const player=(data,t,token)=>JSON.stringify({
  ctrl:controls(data)
 });
 const expired='Phòng đã đóng hoặc mã không đúng.';
-// The guest still receives a full snapshot, including on a mixed-version
-// connection. Only opt-in hosts omit static seat data on the upload.
-function expandFrame(row){
+// Decode each seat once while its stored string is unchanged. The cache
+// belongs to the room row, so a reconnect or a replaced row starts clean.
+const decoded=new WeakMap();
+export function readSeat(row,i){
+ const raw=row['p'+i];
+ if(!raw)return null;
+ let slots=decoded.get(row);
+ if(!slots){slots=[];decoded.set(row,slots)}
+ if(slots[i]?.raw!==raw)slots[i]={raw,value:JSON.parse(raw)};
+ return slots[i].value
+}
+// Older guests, joins and first snapshots still need the complete frame.
+function expandFrame(row,knownRoster){
  const frame=JSON.parse(row.frame);
- if(frame?.compact&&Array.isArray(frame.p)){
+ if(!knownRoster&&frame?.compact&&Array.isArray(frame.p)){
   for(const p of frame.p){
    if(!p||p.bot||!slots.includes(p.id))continue;
-   const seat=JSON.parse(row['p'+p.id]||'null');
+   const seat=readSeat(row,p.id);
    if(!seat)continue;
    const {hero,name,look,gun}=seat;
    Object.assign(p,{hero,name,look,gun})
@@ -69,21 +79,31 @@ function expandFrame(row){
  }
  return frame
 }
-function packet(row,me,token,inputsOnly=false){
- return answer(roomState(row,me,token,inputsOnly))
+function packet(row,me,token,inputsOnly=false,request){
+ const reuse=inputsOnly&&request?.knownRoster===true&&request.round===row.round;
+ return answer(roomState(row,me,token,inputsOnly,reuse))
 }
 export function liveFrame(row,me,data){
- const seat=JSON.parse(row['p'+me]);
+ const seat=readSeat(row,me);
  seat.t=Date.now();seat.ctrl=controls(data);
  row['p'+me]=JSON.stringify(seat);
+ decoded.get(row)[me].raw=row['p'+me];
  if(!me&&data.frame)row.frame=JSON.stringify(data.frame);
- return roomState(row,me,undefined,true)
+ return roomState(row,me,undefined,true,data.knownRoster===true&&data.round===row.round)
 }
-function roomState(row,me,token,inputsOnly){
+function roomState(row,me,token,inputsOnly,knownRoster){
  const inputSync=row.phase==='playing';
  const players=[],track=row.phase==='lobby'&&row.frame?JSON.parse(row.frame):null;
- const self=row.phase==='lobby'&&JSON.parse(row['p'+me]),inCafe=self?.cafe;
- slots.forEach(i=>{if(row['p'+i]){const {token:key,t,uid,...info}=JSON.parse(row['p'+i]);delete info.roster;delete info.payout;
+ const self=readSeat(row,me),inCafe=self?.cafe;
+ const now=Date.now();
+ slots.forEach(i=>{if(row['p'+i]){
+  const seat=readSeat(row,i);
+  const stale=inputSync&&now-seat.t>400;
+  if(inputsOnly&&inputSync){
+   players.push({id:i,ctrl:stale?[0,0,0,0,0,0]:seat.ctrl});
+   return
+  }
+  const {token:key,t,uid,roster,payout,...info}=seat;
   if(row.phase!=='lobby')delete info.cafe;
   else if(info.cafe&&(!inCafe||i===me))info.cafe=info.cafe.free?{active:true,free:true}:{active:true};
   if(i!==0||row.phase!=='lobby'||Date.now()-t>18000)delete info.activity;
@@ -91,11 +111,11 @@ function roomState(row,me,token,inputsOnly){
   else if(info.maze&&(!self?.maze||i===me))info.maze={active:true,level:info.maze.level};
   if(row.phase!=='lobby'||track?.duel||Date.now()-t>18000)delete info.photo;
   else if(info.photo&&!self?.photo)info.photo={active:true};
-  if(inputSync&&Date.now()-t>400)info.ctrl=[0,0,0,0,0,0];
-  players.push(inputsOnly&&inputSync?{id:i,ctrl:info.ctrl}:{id:i,...info})}});
+  if(stale)info.ctrl=[0,0,0,0,0,0];
+  players.push({id:i,...info})}});
  const shot=track?.photo&&self?.photo&&self.photo.seen!==track.id&&Date.now()<track.at+60000&&
   track.group.some(a=>a.id===me&&a.stamp===self.photo.stamp)?{...track,now:Date.now()}:undefined;
- return {code:row.code,me,token,shot,settlement:!!JSON.parse(row['p'+me]||'null')?.payout,frameDelta:true,roomChat:true,...(inputSync?{inputSync,inputsOnly}:{}),arena:row.arena,round:row.round,phase:row.phase,players,race:track?.duel?{seats:track.seats||2,map:track.map,start:track.start,winner:track.winner,ms:track.ms,now:Date.now()}:null,frame:!track&&me&&row.frame?expandFrame(row):null};
+ return {code:row.code,me,token,shot,settlement:!!self?.payout,frameDelta:true,roomChat:true,...(inputSync?{inputSync,inputsOnly}:{}),arena:row.arena,round:row.round,phase:row.phase,players,race:track?.duel?{seats:track.seats||2,map:track.map,start:track.start,winner:track.winner,ms:track.ms,now:Date.now()}:null,frame:!track&&me&&row.frame?expandFrame(row,knownRoster):null};
 }
 export async function room(req,db){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
@@ -201,7 +221,7 @@ export async function room(req,db){
    const original=await sql('SELECT * FROM rooms'+where,code,cut,key);
    if(original?.phase==='playing'){
     const seat=JSON.parse(original['p'+me]);
-    if(t-seat.t<5000&&JSON.stringify(seat.ctrl)===JSON.stringify(ctrl))return packet(original,me,key,true)
+    if(t-seat.t<5000&&JSON.stringify(seat.ctrl)===JSON.stringify(ctrl))return packet(original,me,key,true,d)
    }
   }
  }
@@ -307,7 +327,7 @@ export async function room(req,db){
    await db.prepare("UPDATE rooms SET frame=json_remove(frame,'$.pending') WHERE code=? AND phase='lobby' AND frame=?").bind(code,row.frame).run()
   }
  }
- return packet(row,me,key,inputsOnly)
+ return packet(row,me,key,inputsOnly,d)
 }
 export async function profile(req,db,ip,fresh){
  return handleProfile(req,db,ip,fresh)

@@ -5,6 +5,7 @@ import {suggestions,recover} from './collection.js';
 import * as T from './three.module.min.js';
 import {petAction} from './pets.js';
 import {studio} from './models.js';
+import {frameBudget} from './frame-budget.js';
 import {rendererFor,software,lowPower} from './render.js';
 import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js';
 import {symbol} from './symbols.js';
@@ -54,7 +55,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const idle=lobby&&!reduced&&!renderer.cpu;
- const interval=renderer.cpu?90:lowPower()?64:32;
+ const pacing=frameBudget({max:lowPower()?30:60,software:renderer.cpu?90:0});
  let lastPose='',transition;
  const joints=actor=>[actor.top,...actor.limbs,...actor.wrists];
  function tweenPose(now){
@@ -95,9 +96,11 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    }
    if(!others.size)model.a.position.x=model.a.position.z=0
   }
-  if(lastSize!==w+','+h){
-   lastSize=w+','+h;
-   renderer.setPixelRatio(Math.min(lowPower()?1:renderer.cpu?1.5:document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
+  const resolution=thumb||!lobby?1:pacing.scale;
+  const size=w+','+h+','+resolution;
+  if(lastSize!==size){
+   lastSize=size;
+   renderer.setPixelRatio(resolution*Math.min(lowPower()?1:renderer.cpu?1.5:document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2,window.devicePixelRatio||1));renderer.setSize(w,h,false)
   }
   for(const o of others.values())o.animate?.(stamp/1000);
   if(idle&&model.top){
@@ -112,7 +115,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function animate(now){
   if(!canvas.isConnected)return;
   frame=requestAnimationFrame(animate);
-  if(document.hidden||now-stamp<interval||!canvas.clientWidth||document.querySelector(lobby?'dialog[open]':'.farmPopup[open]'))return;
+  if(document.hidden||document.querySelector(lobby?'dialog[open]':'.farmPopup[open]')){
+   pacing.reset();stamp=now;return
+  }
+  if(!pacing.due(now)||!canvas.clientWidth)return;
   if(transition){
    tweenPose(now);
    if(!transition&&!model.animated&&!model.a.animated&&!idle)cancelAnimationFrame(frame)
@@ -121,7 +127,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   stamp=now;(model.animate||model.a.animate)?.(now/1000);render()
  }
  function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
-  const pose=i+'|'+l+'|'+armed+'|'+mastery;
+  const pose=i+'|'+l+'|'+armed+'|'+mastery+'|'+lineage;
   if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
   const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
    joints(model).map(part=>part.quaternion.clone()):null;

@@ -5,6 +5,7 @@ import {sticker} from './stickers.js';
 import {handCatalog,wornHands,handIndices} from './hand-fashion.js';
 import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
+import {frameBudget} from './frame-budget.js';
 import {gameSurface,followPose,lowPower} from './render.js';
 import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js';
 import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js';
@@ -20,6 +21,9 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
  scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
  roomArt(scene,S);
  const economy=lowPower();
+ const activeClock=frameBudget({max:economy?30:60,initial:60,software:renderer.cpu?45:0});
+ const idleClock=frameBudget({max:30,software:renderer.cpu?70:0});
+ let clock;
  const tickets=root.querySelector('.panOrders');
  let canvasTop=0,ticketEdge=0,ticketBottom=0;
  const ticketObserver=new ResizeObserver(()=>{const r=tickets.getBoundingClientRect();ticketEdge=r.right;ticketBottom=r.bottom});
@@ -223,20 +227,25 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
  }
  function loop(ts){
   frame=requestAnimationFrame(loop);
-  if(document.hidden||document.querySelector('dialog[open]')){keys.clear();drag=null;if(origin)resetStick();return}
+  if(document.hidden||document.querySelector('dialog[open]')){clock=null;keys.clear();drag=null;if(origin)resetStick();return}
   if(!last||keys.size||drag||origin||anim||pouring)activeUntil=ts+1200;
   const r=read();
-  const idle=ts>activeUntil&&document.body.dataset.graphics!=='detail'&&r.players.length===1;
-  if(ts-last<(idle?64:renderer.cpu?45:economy?30:0))return;
+  const idle=ts>activeUntil&&r.players.length===1;
+  const pacing=idle?idleClock:activeClock;
+  if(clock!==pacing){clock=pacing;clock.reset()}
+  const interval=clock.due(ts);
+  if(!interval)return;
   const cw=canvas.clientWidth,ch=canvas.clientHeight;
   if(!cw||!ch)return;
-  dt=Math.min(.075,(ts-last)/1000);last=ts;
+  dt=Math.min(.075,interval);last=ts;
   const {players,state}=r;now=r.now;
   if(cw!==width||ch!==heightPx){
    width=cw;heightPx=ch;
    canvasTop=canvas.offsetTop;cam.aspect=width/heightPx;cam.fov=cam.aspect<1?76:63;cam.updateProjectionMatrix();
   }
-  size(cw,ch,idle?0:economy?dt/2:dt);
+  // Express the observed frame time relative to this scene's target.
+  // Keep adapting while alone and idle, including on software WebGL.
+  size(cw,ch,dt*clock.fps/60,clock.scale);
   const key=k=>Number(keys.has(k));
   yaw+=(key('ArrowLeft')-key('ArrowRight'))*dt*2;
   pitchAngle=clamp(pitchAngle+dt*(key('ArrowDown')-key('ArrowUp')),-.35,1.42);
@@ -358,7 +367,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   for(const rack of shelves){
    bounds.center.set(rack.x,1.55,rack.z);
    if(!view.intersectsSphere(bounds)){rack.near.visible=rack.far.visible=false;continue}
-   const cutoff=range+(rack.near.visible?.32:0);
+   const cutoff=range*activeClock.scale+(rack.near.visible?.32:0);
    const close=(rack.x-at.x)**2+(rack.z-at.z)**2<cutoff**2;
    if(close&&rack.load&&!loaded&&width){
     rack.load();rack.load=null;loaded=true

@@ -1,4 +1,5 @@
-import {validWorld} from './world.js';
+import {batchSize} from '../public/activity.js';
+import {checkpointWorld,resumeWorld,validWorld} from './world.js';
 import {answer,error} from './responses.js';
 import {validEconomy} from './economy.js';
 import {hashText,siteKey,mac,sessionId,issueSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
@@ -77,6 +78,28 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    return answer({session:await issueSession(key,id),rev:row.rev,data:JSON.parse(row.data),updated:Number(row.updated)})
   }
  }
+ let base;
+ if(p.stage||p.checkpoint){
+  if(p.op!=='save'||!Number.isSafeInteger(p.rev)||p.rev<1||!Array.isArray(p.steps)||p.steps.length>batchSize||!p.steps.length)
+   return error('Nhật ký thao tác chưa hợp lệ.');
+  const invalid=()=>answer({error:'Không xác nhận được thao tác.',rev:p.rev},422);
+  if(p.checkpoint){
+   base=await resumeWorld(key,id,p.rev,p.checkpoint);
+   if(!base)return invalid()
+  }
+  if(p.stage){
+   let updated=0;
+   if(!base){
+    const row=db.storage?await db.storage.readPlayer(id):await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first();
+    if(!row)return error('Phiên đã hết hạn.',401);
+    const saved=JSON.parse(row.data);
+    if(row.rev!==p.rev)return answer({error:'Đã có bản lưu mới hơn.',rev:row.rev,receipt:saved.battleReceipt},409);
+    base=saved;updated=row.updated
+   }
+   const checkpoint=await checkpointWorld(db,key,id,p.rev,base,p.steps,Date.now(),updated);
+   return checkpoint?answer({checkpoint}):invalid()
+  }
+ }
  let u=p.data;
  if(p.op==='new'&&p.card){
   u=await priorSave(db,p.card);
@@ -96,7 +119,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
   const prev=row?JSON.parse(row.data):null;
   if((p.op==='new'||row?.rev===p.rev)&&(!validEconomy(u,prev,row?now-row.updated:0)||
-    !await validWorld(db,id,prev,u,p.steps,now,row?.updated)))
+    !await validWorld(db,id,base||prev,u,p.steps,now,row?.updated)))
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
  }
  if(p.op==='new'){

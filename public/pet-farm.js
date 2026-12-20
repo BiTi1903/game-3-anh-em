@@ -9,7 +9,7 @@ import {art,emblem,farmIcon,aura} from './farm-art.js';
 import {options} from './closet.js';
 import {evolution} from './player.js';
 import {traits,talent,inherited} from './pet-traits.js';
-import {habitatScene} from './pet-habitat.js';
+import {habitatScene,prepareIsland} from './pet-habitat.js';
 import {mountMap,skyRoute} from './cloud-map.js';
 import {lowPower} from './render.js';
 import {gallery} from './pet-gallery.js';
@@ -72,7 +72,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function dispose(){
   if(closed)return;
-  closed=true;friends?.reset();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();pictures.dispose();pasture?.dispose();model?.dispose()
+  closed=true;if(warmup)cancelIdleCallback(warmup);friends?.reset();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();pictures.dispose();pasture?.dispose();model?.dispose()
  }
  function notice(message){
   const box=$('.farmNotice');clearTimeout(noticeTimer);
@@ -437,7 +437,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
    farmIcon(3),button('dismiss','Đóng')+(stars?button('pickup','Thu '+stars+' ★',zone,false,'gold'):'')+
    (cost?button('buildIsland','Nâng · '+cost+' ★',zone,!canUpgrade,'gold'):''))
  }
- let zoomed=false,selected=0,moving=false,caring=false,pasture;
+ let zoomed=false,selected=0,moving=false,caring=false,pasture,warmup;
  const position={x:.5,y:.5};
  let building=0,fromSlot=-1,plotPin=null;
  function siteMap(list,limit){
@@ -639,14 +639,37 @@ export function openFarm({user,refresh,panel,exit,tone,toast,visit,esc,album=fal
     const next=draft.content.querySelector('.clearing'),old=page.querySelector('.clearing');
     // Keep the canvas and orbit gesture handlers alive during care and feeding.
     if(next&&next.dataset.land===old.dataset.land){
-     const canvas=old.querySelector('.livePets');
      old.dataset.rank=next.dataset.rank;
-     old.replaceChildren(...(canvas?[canvas]:[]),...next.childNodes);
+     // Keep GPU surfaces, touch targets and their captured pointers in place.
+     const previous=new Map([...old.querySelectorAll('.wanderer')].map(b=>[b.dataset.index,b]));
+     for(const child of [...old.children])if(!child.matches('canvas,.wanderer'))child.remove();
+     for(const child of [...next.children]){
+      const prior=child.matches('.wanderer')&&previous.get(child.dataset.index);
+      if(prior){
+       previous.delete(child.dataset.index);
+       for(const key of ['grade','mastery','kin','busy']){
+        if(key in child.dataset)prior.dataset[key]=child.dataset[key];else delete prior.dataset[key]
+       }
+       prior.className=child.className;
+       prior.replaceChildren(...child.childNodes);
+       old.append(prior)
+      }else old.append(child)
+     }
+     for(const node of previous.values())node.remove();
      page.querySelector('.zoneWork').replaceWith(draft.content.querySelector('.zoneWork'))
     }else page.replaceChildren(draft.content)
    }else page.innerHTML=content;
    if(field)mountGarden();
-   if($('.mapWindow'))mountMap($('.mapWindow'),position)
+   if($('.mapWindow')){
+    prepareIsland();mountMap($('.mapWindow'),position);
+    if(!pasture&&!warmup&&window.requestIdleCallback){
+     warmup=requestIdleCallback(()=>{
+      warmup=null;
+      if(closed||pasture||document.hidden||!$('.mapWindow'))return;
+      pasture=habitatScene();pasture.warm()
+     })
+    }
+   }
   }
   page.scrollTop=top;
   const clearing=page.querySelector('.clearing');

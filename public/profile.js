@@ -3,10 +3,11 @@ export function mergeBattle(user,receipt,rev){
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
+import {progressSender} from './activity.js';
 import {deviceFields} from './preferences.js';
 import {installButton,bindInstall} from './mobile.js';
 import {symbol} from './symbols.js';
-import {player} from './player.js';
+const loadPlayer=()=>import('./player.js');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -56,7 +57,8 @@ async function api(op,payload={}){
 const pinBox=(id,label)=>`<label class="pinLabel" for="${id}">${label}</label><div class="keyField">
  <input id="${id}" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" maxlength="6" autocapitalize="off" spellcheck="false" placeholder="○ ○ ○ ○ ○ ○">
  <button type="button" data-show="${id}" aria-label="Hiện mã" title="Hiện mã">${symbol("show")}</button></div>`;
-function activate(r){
+async function activate(r){
+ const {player}=await loadPlayer();
  session=r.session;rev=r.rev;status='Đã lưu trên máy chủ';
  cacheKey='anh3.d1.pending.'+session.split('.')[0].slice(0,24);
  const pending=read(cacheKey);
@@ -85,9 +87,9 @@ export function resume(){
   const $=s=>root.querySelector(s);
   if(offline){
    const old=read(localKey);
-   if(old){root.remove();resolve(player(old));return}
+   if(old){loadPlayer().then(({player})=>{root.remove();resolve(player(old))}).catch(reject);return}
    const create=async()=>{
-    const {createPlayer}=await creator();
+    const [{createPlayer},{player}]=await Promise.all([creator(),loadPlayer()]);
     createPlayer(root,null,()=>{root.querySelector('#firstName')?.focus()},u=>{
      firstVisit=true;u.heroNames={[u.hero]:u.name};root.remove();resolve(player(u))
     });
@@ -122,7 +124,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else import('./doll.js').then(({portrait3d})=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -165,7 +167,7 @@ export function resume(){
      const r=await api(start?'load':'new',payload);
      firstVisit=!start&&!invite;loginName=account;
      if(start&&$('#rememberName').checked)try{localStorage.setItem('anh3.lastName',JSON.stringify(account))}catch{}
-     const user=activate(r);
+     const user=await activate(r);
      document.querySelector('#tools').before(brand);
      root.remove();resolve(user)
     }catch(error){
@@ -186,7 +188,8 @@ export function playerCloud({user,toast,panel,act}){
   const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
- let rejected=false,checking;
+ const submit=progressSender(payload=>api('save',payload));
+ let rejected=false,checking,storedPrefs,retry;
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
   rev=version;
@@ -214,8 +217,8 @@ export function playerCloud({user,toast,panel,act}){
   catch{toast('Không thể lưu tạm trên máy.')}
  }
  function save(){
-  const prefs=Object.fromEntries(deviceFields.map(k=>[k,user[k]]));
-  try{localStorage.setItem(preferencesKey,JSON.stringify(prefs))}catch{toast('Không lưu được cài đặt máy này.')}
+  const prefs=JSON.stringify(Object.fromEntries(deviceFields.map(k=>[k,user[k]])));
+  try{if(prefs!==storedPrefs){localStorage.setItem(preferencesKey,prefs);storedPrefs=prefs}}catch{toast('Không lưu được cài đặt máy này.')}
   const data=JSON.stringify(progressData(user));if(data===last)return;
   last=data;dirty=true;
   if(conflict){cache();if(!rejected)update('Máy khác có bản mới. Chọn bản muốn giữ trước khi tiếp tục.');return}
@@ -225,8 +228,12 @@ export function playerCloud({user,toast,panel,act}){
   clearTimeout(timer);
   if(!dirty||conflict||expired)return;
   if(inFlight)return inFlight;
-  const snap=last,steps=user._steps?.slice()||[];
-  inFlight=api('save',{data:JSON.parse(snap),rev,steps}).then(r=>{
+  // A timeout can occur after the conditional update succeeded. Resend the
+  // exact original payload first so the server can recognise that revision.
+  const snap=retry?.rev===rev?retry.snap:last,data=JSON.parse(snap),count=data.worldSeq||0;
+  retry=null;
+  const steps=user._steps?.slice(0,Math.max(0,user._steps.length-((user.worldSeq||0)-count)))||[];
+  inFlight=submit(data,rev,steps,(i,n)=>update('Đang đồng bộ '+i+'/'+n+' thao tác…')).then(r=>{
    user._steps?.splice(0,steps.length);
    rev=r.rev;dirty=last!==snap;
    if(dirty)cache();else remove(cacheKey);
@@ -238,8 +245,10 @@ export function playerCloud({user,toast,panel,act}){
    if(conflict)serverRev=e.rev;
    if(e.status===401)expired=true;
    update(e.status===422?'Vàng hoặc vật phẩm đã thay đổi. Dùng tiến độ máy chủ để tiếp tục. Cài đặt máy này vẫn được giữ.':conflict?'Máy khác đã lưu bản mới. Chọn bản muốn giữ.':e.status?e.message:'Đã lưu tạm. Đang chờ kết nối.');
-   if(!e.status||e.status>=500)timer=setTimeout(upload,16000)
-  }).finally(()=>{inFlight=null;if(!conflict&&last!==snap)timer=setTimeout(upload,500)});
+   if(!e.status||e.status>=500||e.status===429){
+    retry={snap,rev};timer=setTimeout(upload,16000)
+   }
+  }).finally(()=>{inFlight=null;if(!retry&&!conflict&&last!==snap)timer=setTimeout(upload,500)});
   return inFlight
  }
  async function flush(){

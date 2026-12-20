@@ -12,6 +12,17 @@ function shapes(kit,small){
  }
 }
 
+// Every vertex has at most two influences. Skip two redundant reads of
+// the bone texture in the bundled Three.js skinning shader.
+function twoBones(shader){
+ shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',`
+  mat4 boneMatX = getBoneMatrix(skinIndex.x);
+  mat4 boneMatY = getBoneMatrix(skinIndex.y);
+  const mat4 boneMatZ = mat4(0.0);
+  const mat4 boneMatW = mat4(0.0);
+ `)
+}
+
 // Head, trunk and three caudal vertebrae. Both adjoining bones influence
 // each ring of vertices, with the greatest bend at the narrow tail base.
 export function swimmer(kit,parent,fish,small,cpu){
@@ -65,11 +76,12 @@ export function swimmer(kit,parent,fish,small,cpu){
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  const material=new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
+ if(!cpu)material.onBeforeCompile=twoBones;
  const body=new T.SkinnedMesh(geo,material);
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
  root.add(body);body.add(bones[0]);
- body.bind(new T.Skeleton(bones));body.boundingSphere=new T.Sphere(new T.Vector3(),1.38);
+ body.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
  const head=group(root),fans=[],tail=group(bones[4],.09,0,0);
  const eyeX=.318,eyeSize=puffer?.097:ray?.053:id===12?.065:.078;
  let cheek=0;
@@ -83,7 +95,8 @@ export function swimmer(kit,parent,fish,small,cpu){
   ball(head,eyeX+.036,eyeHeight+.028,z+side*.061,.024,.025,.012,0xffffff,8);
   ball(head,eyeX+.007,eyeHeight-.028,z+side*.06,.028,.013,.007,0x8770d3,7);
   if(!small)ball(head,eyeX-.09,eyeHeight-.073,z+side*.024,.041,.014,.015,0xff9c8e,8);
-  const flipper=group(root,.095,-tall*.12,side*wide*(ray?.53:.77));
+  const flipper=new T.Bone();
+  root.add(flipper);flipper.position.set(.095,-tall*.12,side*wide*(ray?.53:.77));
   fans.push(flipper);
   const fin=shape(flipper,ray?'sail':'fan',ray?base:edge);
   fin.rotation.order='XZY';
@@ -93,7 +106,7 @@ export function swimmer(kit,parent,fish,small,cpu){
    const rim=shape(flipper,'sail',pattern,-.06);
    rim.rotation.copy(fin.rotation);rim.scale.set(.61,1.05,1.2)
   }
-  batch(flipper);
+  if(cpu)batch(flipper);
   if(id===11||id===13){
    const whisker=shape(head,'plume',0xffcf6d,.5,.014,side*.075);
    whisker.rotation.set(side*.97,.09,.98);whisker.scale.set(.06,.52,.11)
@@ -142,7 +155,10 @@ export function swimmer(kit,parent,fish,small,cpu){
   const m=shape(head,'horn',form>=2?0xffe496:pattern,.016,tall*.81*Math.cos(a),wide*.83*Math.sin(a));
   m.rotation.x=a;m.scale.set(.123,form>=2?.27:.195,.14)
  }
- batch(head);batch(tail);
+ if(cpu){batch(head);batch(tail)}
+ else kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
+ root.updateWorldMatrix(true,true);
+ body.bind(new T.Skeleton(cpu?bones:[...bones,...fans]));
  const v=new T.Vector3();
  function animate(t,speed){
   const wave=t*(4.1+.25*(id%5))+fish.key;

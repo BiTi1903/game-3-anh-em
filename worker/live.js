@@ -1,5 +1,5 @@
 import {openKitchenStream,relay,notifyExit} from './kitchen-live.js';
-import {liveFrame} from './index.js';
+import {liveFrame,readSeat} from './index.js';
 
 // A room keeps only transient movement in memory. The D1 row remains the
 // authority for seats, the round number, checkpoints and final results.
@@ -44,8 +44,8 @@ export class ArenaLive {
   if(meta?.kitchen)return relay(this.ctx,this.db,ws,meta,message);
   // After hibernation require a fresh, authenticated handshake.
   if(!this.row||typeof message!=='string'||message.length>40000)return ws.close(1008,'resync');
-  const {me,token,round}=ws.deserializeAttachment(),row=this.row,now=Date.now();
-  if(round!==row.round||token!==JSON.parse(row['p'+me]||'null')?.token)return ws.close(1008,'seat');
+  const {me,token,round}=meta||{},row=this.row,now=Date.now();
+  if(round!==row.round||!token||token!==readSeat(row,me)?.token)return ws.close(1008,'seat');
   let data;
   try{data=JSON.parse(message)}catch{return ws.close(1008,'json')}
   if(!data||data.round!==round||data.me!==me||data.op!=='sync'||data.code!==row.code)return ws.close(1008,'round');
