@@ -1,9 +1,9 @@
-import {park,signature} from './park.js?v=dbc1a91abdb4';
-import * as T from './three.module.min.js?v=dbc1a91abdb4';
-import {studio,group} from './models.js?v=dbc1a91abdb4';
-import {frameBudget} from './frame-budget.js?v=dbc1a91abdb4';
-import {rendererFor,constrained} from './render.js?v=dbc1a91abdb4';
-import {buildIsland} from './pet-islands.js?v=dbc1a91abdb4';
+import {park,signature} from './park.js?v=5c6920a450db';
+import * as T from './three.module.min.js?v=5c6920a450db';
+import {studio,group} from './models.js?v=5c6920a450db';
+import {frameBudget} from './frame-budget.js?v=5c6920a450db';
+import {rendererFor,constrained} from './render.js?v=5c6920a450db';
+import {buildIsland} from './pet-islands.js?v=5c6920a450db';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -111,7 +111,7 @@ export function habitatScene(){
  const ground=new T.Plane(new T.Vector3(0,1,0),0);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,host,active,width,height,paused,area,key,world,rx;
- let zoom=1,panX=0,panZ=0,stage,previous,transition,count=0;
+ let zoom=1,panX=0,panZ=0,stage,previous,transition,count=0,framing;
  const pending=[];
  let rz=3.36,structures=[],where,hidden=false;
  const visibility=new IntersectionObserver(([entry])=>{hidden=!entry.isIntersecting;dirty=true});
@@ -159,8 +159,18 @@ export function habitatScene(){
    const left=caret.left-host.getBoundingClientRect().left;
    const top=caret.top-host.getBoundingClientRect().top;
    const side=left>width*.42;
-   camera.setViewOffset(width,height,(target.x+1)*width/2-(side?left:width)/2,(1-target.y)*height/2-(side?height:top+68)/2,width,height)
-  }
+   const cx=(side?left:width)/2,cy=(side?height:top+68)/2;
+   const dx=(target.x+1)*width/2-cx,dy=(1-target.y)*height/2-cy;
+   // A job or food row can change the panel height between residents.
+   // Keep the exact projection (and cached terrain) when the new pet fits.
+   const margin=focus.radius*height*camera.zoom/(camera.top-camera.bottom)*.72;
+   const valid=framing&&framing.key===key&&framing.zoom===camera.zoom&&framing.w===width&&framing.h===height&&framing.side===side;
+   if(!valid||Math.abs(dx-framing.dx)>Math.min(24,width*.05)||Math.abs(dy-framing.dy)>Math.min(48,height*.07)
+     ||cx+dx-framing.dx+margin>(side?left:width)||cy+dy-framing.dy+margin>(side?height:top)){
+    framing={dx,dy,key,w:width,h:height,side,zoom:camera.zoom}
+   }
+   camera.setViewOffset(width,height,framing.dx,framing.dy,width,height)
+  }else framing=null
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
   const stamp=[key,width,height,camera.zoom,x,z,camera.view?.enabled?camera.view.offsetX:0,camera.view?.enabled?camera.view.offsetY:0].join('/');
   if(stamp!==projection){
@@ -269,7 +279,7 @@ export function habitatScene(){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active,responding=now<a.reactUntil;
    const walking=!reduced&&!paused&&!a.busy&&!(caret&&chosen)&&!(now>=a.until&&chosen&&count>5);
-   const called=walking&&now<a.until;
+   const called=(walking||reduced&&!paused&&!a.busy&&!caret&&chosen)&&now<a.until;
    if(walking&&!called&&now>=a.wander){
     const lodge=where.stops.find(b=>b.pet===a.id);
     const visit=lodge||where.stops.find(b=>b.kind===a.habit[2]&&b.kind);
@@ -294,7 +304,7 @@ export function habitatScene(){
     }
    }
    const play=walking&&!called&&a.chase;
-   const visit=walking&&(called?a.destination:a.visit);
+   const visit=called?a.destination:walking&&a.visit;
    const settled=visit&&Math.hypot(a.x-visit.x,a.z-visit.z)<radius*.73;
    const asleep=walking&&(!called||visit)&&!responding&&now<a.nap&&(!visit||settled);
    const mood=responding?({8:'≈',9:'💧',10:'Gừ!',11:'Gào!',12:'🔥',13:'❄',14:'✧',29:'✦'}[a.id]||'♥'):asleep?'Zzz':play?now-play.start<900?'♥':'♪':settled?['♥','≈','✦','☀'][visit.kind]:'';
@@ -314,7 +324,7 @@ export function habitatScene(){
     const gap=(radius+b.radius)*(b.id===active?.62:.41);
     if(d<gap){dx+=x*(gap/d-1);dz+=z*(gap/d-1)}
    }
-   const ease=Math.min(1,dt*(called?3.2:play?6:a.gait||2));
+   const ease=reduced?1:Math.min(1,dt*(called?3.2:play?6:a.gait||2));
    if(walking&&!called){
     const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.84);
     dx/=reach;dz/=reach
@@ -331,8 +341,8 @@ export function habitatScene(){
    root.visible=visible;
    if(!visible)continue;
    a.hitX=px;a.hitY=py-.32*side;
-   const speed=Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
-   const facing=responding||chosen&&caret?0:Math.atan2(stepX/radius*34,.35);
+   const speed=reduced?0:Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
+   const facing=reduced||responding||chosen&&caret?0:Math.atan2(stepX/radius*34,.35);
    body.rotation.y+=(facing-body.rotation.y)*Math.min(1,dt*5);
    const stride=Math.sin(t*(4+1.4*a.habit[0])+seed);
    const lift=walking&&a.habit[1]>=.15&&!asleep?.095*(1+Math.sin(t*2.7+seed)):0;
@@ -371,7 +381,7 @@ export function habitatScene(){
   if(canvas.style.background)canvas.style.background=''
  }
  function detach(){
-  previous=transition=null;pending.length=0;
+  framing=previous=transition=null;pending.length=0;
   cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();host=null;canvas.remove();backdrop.remove()
  }
  function controls(){
@@ -386,6 +396,7 @@ export function habitatScene(){
    if(!start||!e.isPrimary)return;
    const dx=e.clientX-start.x,dy=e.clientY-start.y;
    if(!drag&&Math.hypot(dx,dy)<7)return;
+   if(!drag&&!caret&&!paused&&zoom>1)host.setPointerCapture(e.pointerId);
    drag=true;
    if(!caret&&!paused&&zoom>1){
     stage.style.translate=dx+'px '+dy+'px'

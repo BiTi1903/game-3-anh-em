@@ -1,5 +1,5 @@
-import {ingredient,vessels} from './pantry.js?v=dbc1a91abdb4';
-import {pack,unpack} from './cafe-net.js?v=dbc1a91abdb4';
+import {ingredient,vessels} from './pantry.js?v=5c6920a450db';
+import {pack,unpack} from './cafe-net.js?v=5c6920a450db';
 
 const clamp=(v,min,max)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):min;
 export const dishName=k=>({cup:'Trà sữa',tea:'Trà sữa',cake:'Bánh kem',pizza:'Pizza'})[k];
