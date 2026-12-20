@@ -1,10 +1,10 @@
-import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=2b3c6ff6554f';
-import {fishAction} from './world.js?v=2b3c6ff6554f';
-import {filtration,pollution,schoolMeal} from './aquarium.js?v=2b3c6ff6554f';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=2b3c6ff6554f';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=2b3c6ff6554f';
-import {hintLandscape,glyph} from './scene-ui.js?v=2b3c6ff6554f';
-import {reefScene} from './reef.js?v=2b3c6ff6554f';
+import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=f4138255a6f4';
+import {fishAction} from './world.js?v=f4138255a6f4';
+import {filtration,pollution,schoolMeal} from './aquarium.js?v=f4138255a6f4';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=f4138255a6f4';
+import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=f4138255a6f4';
+import {hintLandscape,glyph} from './scene-ui.js?v=f4138255a6f4';
+import {reefScene} from './reef.js?v=f4138255a6f4';
 
 const btn=(op,text,id=0,off=false)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+text+'</button>';
 const tool=(op,label)=>btn(op,glyph(op)+'<span>'+label+'</span>');

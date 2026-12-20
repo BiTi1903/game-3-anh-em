@@ -1,26 +1,25 @@
-import {present} from './frame-meter.js?v=2b3c6ff6554f';
-import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
-import {hold,portraitMotion} from './photo-hold.js?v=2b3c6ff6554f';
-import {photoBook,dishName} from './dish-reward.js?v=2b3c6ff6554f';
-import {cleanLook} from './closet.js?v=2b3c6ff6554f';
-import * as T from './three.module.min.js?v=2b3c6ff6554f';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=2b3c6ff6554f';
-import {rendererFor,lowPower} from './render.js?v=2b3c6ff6554f';
-import {names} from './art.js?v=2b3c6ff6554f';
-import {options,offer} from './closet.js?v=2b3c6ff6554f';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=f4138255a6f4';
+import {present} from './frame-meter.js?v=f4138255a6f4';
+import {frameBudget} from './frame-budget.js?v=f4138255a6f4';
+import {hold,portraitMotion} from './photo-hold.js?v=f4138255a6f4';
+import {photoBook,dishName} from './dish-reward.js?v=f4138255a6f4';
+import {cleanLook} from './closet.js?v=f4138255a6f4';
+import * as T from './three.module.min.js?v=f4138255a6f4';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=f4138255a6f4';
+import {rendererFor,lowPower} from './render.js?v=f4138255a6f4';
+import {names} from './art.js?v=f4138255a6f4';
+import {options,offer} from './closet.js?v=f4138255a6f4';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
  ['Hoàng hôn','#fc8e78','#ffe695','#8a3151'],['Cực quang','#183560','#78f0c4','#15335b'],
  ['Ngọc trai','#d1f5ff','#f7c5fb','#462268'],['Đèn sân khấu','#24174e','#b886dd','#fff7c4']
 ];
-function backdrop(canvas,bg,label,displayName){
- const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const [,a,b,tone]=backgrounds[bg];
- const gradient=c.createLinearGradient(0,0,0,h);
+function plainBackdrop(c,bg){
+ const [,a,b]=backgrounds[bg];
+ const gradient=c.createLinearGradient(0,0,0,1125);
  gradient.addColorStop(0,a);gradient.addColorStop(1,b);
- c.fillStyle=gradient;c.fillRect(0,0,w,h);
- c.save();c.scale(w/900,h/1125);
+ c.fillStyle=gradient;c.fillRect(0,0,900,1125);
  for(let i=0;i<75;i++){
   const x=449+426*Math.sin(i*2.22),y=60+(i*247)%938,r=4+2*(i%14);
   c.fillStyle=i%5?'#ffffff38':'#ffffffcc';c.beginPath();
@@ -30,8 +29,21 @@ function backdrop(canvas,bg,label,displayName){
  }
  c.fillStyle='#fff7dc';c.beginPath();c.ellipse(450,892,405,92,0,0,pi*2);c.fill();
  c.fillStyle='#ffffff';c.beginPath();c.ellipse(450,870,405,94,0,0,pi*2);c.fill();
- c.fillStyle=bg===2?'white':tone;c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
- c.fillStyle=bg===2?'white':tone;c.font='34px Nunito, sans-serif';c.fillText('✦   3 ANH EM   ✦',450,77);
+}
+function backdrop(canvas,bg,label,displayName,image){
+ const c=canvas.getContext('2d');
+ c.save();c.scale(canvas.width/900,canvas.height/1125);
+ if(image){
+  // Fill the 4:5 print with the same centre crop used in the preview.
+  c.imageSmoothingQuality='high';
+  c.drawImage(image,-112.5,0,1125,1125);
+  const shade=c.createLinearGradient(0,0,0,1125);
+  shade.addColorStop(0,'#181139cf');shade.addColorStop(.18,'#18113900');
+  shade.addColorStop(.78,'#18113900');shade.addColorStop(1,'#181139de');
+  c.fillStyle=shade;c.fillRect(0,0,900,1125)
+ }else plainBackdrop(c,bg);
+ c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
+ c.font='34px Nunito, sans-serif';c.fillText('✦   3 ANH EM   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
 }
 function dress(scene,S,hero,look,item){
@@ -133,8 +145,9 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const recent=dish||(!objects.length&&user.latestDish);
  if(recent)objects.unshift([dishName(recent.kind)||'Món vừa làm',recent]);
  objects.push(['Tay trống',null],['Hoa tươi','flower'],['Quà xinh','gift'],['Bóng bay','balloon']);
- const l=cleanLook(look);
- let bg=0,obj=0;
+ const l=cleanLook(look),scene=fashionScene(l),auto=backgrounds.length;
+ const ready=scene?sceneImage(scene):null;
+ let bg=scene?auto:0,obj=0,image;
  panel('Chụp riêng','<section class="photo10">'+
   '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
   '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
@@ -173,7 +186,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  }
  function background(target=frame){
   const [name,item]=objects[obj];
-  backdrop(target,bg,item?dishName(item.kind)||name:'',$('#printName').checked?displayName:'')
+  backdrop(target,bg===auto?0:bg,item?dishName(item.kind)||name:'',$('#printName').checked?displayName:'',bg===auto?image:null)
  }
  function rebuild(){studio3.change(objects[obj][1]);background();draw()}
  function pauseLabel(){$('#pause10').textContent=paused?'Tiếp tục':'Giữ dáng'}
@@ -206,7 +219,20 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   studio3.orbit([0,-.66,.66,0,Math.PI][i],i===3?.47:0)
  });
  select('prop10',objects.map(a=>a[0]),i=>obj=i);
- select('bg10',backgrounds.map(a=>a[0]),i=>bg=i);
+ const titles=backgrounds.map(a=>a[0]);
+ if(scene)titles.push('✦ '+scene.name);
+ select('bg10',titles,i=>bg=i,bg);
+ ready?.then(img=>{
+  if(closed||!canvas.isConnected)return;
+  image=img;
+  if(!img)$('#bg10').options[auto].disabled=true;
+  if(bg!==auto)return;
+  if(!img){
+   bg=0;$('#bg10').value='0';
+   hint.textContent='Chưa tải được cảnh trang phục. Bạn có thể chọn phông khác.'
+  }
+  background()
+ });
  for(const [id,n] of [['face10',37],['pose10',38]])select(id,options[n-7].list,i=>{l[n]=i;if(n===37)l[40]=0},l[n],n);
  $('#snap10').onclick=async()=>{
   if(locked)return;
@@ -214,6 +240,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   const out=document.createElement('canvas');
   try{
    await document.fonts.ready;
+   if(bg===auto)await ready;
    if(closed)return;
    out.width=1800;out.height=2250;background(out);studio3.print(out);
    const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));

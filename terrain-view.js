@@ -1,4 +1,4 @@
-import {Vector3} from './three.module.min.js?v=2b3c6ff6554f';
+import {Vector3} from './three.module.min.js?v=f4138255a6f4';
 
 // Both views are orthographic and share the same camera angle. Their UV
 // mapping therefore holds for every point, independent of its depth.

@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=2b3c6ff6554f';
-import * as T from './three.module.min.js?v=2b3c6ff6554f';
-import {studio,group} from './models.js?v=2b3c6ff6554f';
-import {rendererFor,constrained} from './render.js?v=2b3c6ff6554f';
-import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
-import {swimmer,reef} from './reef-models.js?v=2b3c6ff6554f';
-import {level,wait,nature,filtration,pollution} from './aquarium.js?v=2b3c6ff6554f';
+import {present} from './frame-meter.js?v=f4138255a6f4';
+import * as T from './three.module.min.js?v=f4138255a6f4';
+import {studio,group} from './models.js?v=f4138255a6f4';
+import {rendererFor,constrained} from './render.js?v=f4138255a6f4';
+import {frameBudget} from './frame-budget.js?v=f4138255a6f4';
+import {swimmer,reef} from './reef-models.js?v=f4138255a6f4';
+import {level,wait,nature,filtration,pollution} from './aquarium.js?v=f4138255a6f4';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
