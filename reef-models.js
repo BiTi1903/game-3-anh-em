@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=bd68ab824a1c';
-import {reefData} from './reef-data.js?v=bd68ab824a1c';
-import * as T from './three.module.min.js?v=bd68ab824a1c';
-import {group} from './models.js?v=bd68ab824a1c';
-import {species} from './aquarium.js?v=bd68ab824a1c';
+import {sculpted} from './sculpt.js?v=5daa3a4922a1';
+import {reefData} from './reef-data.js?v=5daa3a4922a1';
+import * as T from './three.module.min.js?v=5daa3a4922a1';
+import {group} from './models.js?v=5daa3a4922a1';
+import {species} from './aquarium.js?v=5daa3a4922a1';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -28,6 +28,7 @@ export function swimmer(kit,parent,fish,small,cpu){
  const root=group(parent),bones=[],geo=sculpted((small?'small':'fish')+id,reefData);
  geo.rotateZ(-Math.PI/2);
  const shape=shapes(kit,small);
+ const inkMark=new T.Color([0,0xffefae,0x74ecff,0xc992ff][fish.mark||0]);
  const pts=geo.attributes.position.array.slice(),rgb=[],skin=[],weights=[];
  for(let i=0;i<5;i++){
   const bone=new T.Bone();
@@ -56,6 +57,12 @@ export function swimmer(kit,parent,fish,small,cpu){
    const shimmer=Math.cos(52*u+Math.round(4*y)*Math.PI)*Math.cos(12*y);
    c.multiplyScalar(.88+.17*Math.cos(a-.28)+.048*shimmer);
    if(y>.05&&y<.56&&u>.24&&form>=2)c.lerp(new T.Color(0xffeda5),.14+.13*shimmer);
+   if(fish.mark&&u>.24&&u<.94){
+    const wave=y-.19*Math.cos(11*u);
+    if(fish.mark===1&&Math.abs(wave)<.15)c.lerp(inkMark,.86);
+    if(fish.mark===2&&Math.cos(u*42)*Math.cos(y*10)>.39)c.lerp(inkMark,.92);
+    if(fish.mark===3&&Math.sin(24*u-4*y)>.25)c.lerp(inkMark,.68).offsetHSL(u*.43,0,0)
+   }
    c.toArray(rgb,rgb.length);
    skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0);
  }
@@ -234,6 +241,50 @@ export function reef(kit,scene,small){
  batch(tide,true);
  const attr=tide.children[0].geometry.attributes.position,rest=attr.data.array.slice(),stride=attr.data.stride;
  const per=attr.count/bubbles.length;
+ function anemone(p){
+  for(let j=0;j<12;j++){
+   const a=j*2.4,x=.16*Math.sin(a),z=.16*Math.cos(a),h=.22+.13*(j%4)/3;
+   kit.bar(p,[x*.6,0,z*.6],[x*1.4,h,z*1.4],.036,j%2?0xdc5671:0xf39e77);
+   ball(p,x*1.4,h,z*1.4,.053,.058,.053,0xffe4a2,6)
+  }
+ }
+ function ruins(p){
+  for(const d of [-1,1]){
+   const h=d>0?.62:.42;
+   kit.cyl(p,.23*d,h*.5,0,.085,h,0x78bba9,.124,7);
+   for(const y of [.035,h])kit.cyl(p,.23*d,y,0,.159,.078,0xffd694,.156,7)
+  }
+  kit.box(p,0,.59,0,.83,.081,.24,0x407b89).rotation.z=.4;
+  shape(p,'gem',0x7ef4df,0,.17).scale.setScalar(.42)
+ }
+ function lily(p){
+  for(let i=0;i<10;i++){
+   const a=i*.6283;
+   const petal=shape(p,'blade',i%2?0xb180ea:0xffcae9,0,.082,0);
+   petal.rotation.order='YXZ';petal.rotation.y=a;petal.rotation.x=i%2?.74:1.08;
+   petal.scale.set(.81,.64,.6)
+  }
+  ball(p,0,.32,0,.12,.18,.12,0xffde7d,9)
+ }
+ const habitat=group(scene);
+ let current=-1;
+ function region(index){
+  if(index===current)return;
+  current=index;kit.clear(habitat);
+  if(!index)return;
+  const plant=[null,leaves,spires,lily,ruins][index];
+  for(const side of [-1,1]){
+   for(let j=0;j<(small?2:4);j++){
+    const p=group(habitat,side*(1.12+1.08*j),-2.35,-1.46-j*.07);
+    const size=[0,2.17,1.43,2.1,1.91][index];
+    p.scale.setScalar(size*(j===0?.86:1.17)+.26*Math.sin(j*4+side));
+    plant(p)
+   }
+   if(index===2)anemone(group(habitat,side*.63,-2.32,.28));
+   if(index===4)spires(group(habitat,side*1.61,-2.25,.52))
+  }
+  batch(habitat)
+ }
  function furnish(list,reach){
   kit.clear(ornaments);
   for(const {x,z,type,rank=1} of list){
@@ -251,16 +302,21 @@ export function reef(kit,scene,small){
    if(type===1)leaves(p);
    if(type===2)shell(p);
    if(type===3)gate(p);
-   if(type===4)spires(p)
+   if(type===4)spires(p);
+   if(type===5)anemone(p);
+   if(type===6)ruins(p);
+   if(type===7)lily(p)
   }
   batch(ornaments)
  }
- return {furnish,animate(t){
+ return {furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.18*Math.sin(t*1.6+i)});
-  for(let i=0;i<attr.count;i++){
-   const j=Math.floor(i/per);
-   attr.setX(i,rest[i*stride]+.14*Math.sin(t*1.7+j));
-   attr.setY(i,rest[i*stride+1]+((t*(.38+.03*(j%7))+j*1.41)%6)-2.38)
+  for(let j=0;j<bubbles.length;j++){
+   const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
+   for(let i=j*per;i<(j+1)*per;i++){
+    attr.setX(i,rest[i*stride]+x);
+    attr.setY(i,rest[i*stride+1]+y)
+   }
   }
   attr.data.needsUpdate=true
  }}

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=bd68ab824a1c';
-import {group} from './models.js?v=bd68ab824a1c';
+import * as T from './three.module.min.js?v=5daa3a4922a1';
+import {group} from './models.js?v=5daa3a4922a1';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -96,7 +96,7 @@ function shore(parent,kit,index,rx,rz,atlas,rand){
  return surf
 }
 
-export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas){
+export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas,lightweight=false){
  const {ball,cyl,box,bar,ring,glow,batch}=kit;
  const island=group(parent),props=group(island),landmark=group(island,0,0,-rz*.62);
  const colors=palettes[index],aqua=index===1,night=index===3;
@@ -113,7 +113,7 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   for(let i=0;i<3;i++){
    const r=.47-i*.078,h=.54+i*.26;
    kit.carve(tree,'pine',needles[i],0,h-.12,0).scale.set(r,.66,r);
-   if(!mini)for(let j=0;j<6;j++){
+   if(!mini)for(let j=0;j<6;j+=lightweight?2:1){
     const a=j*1.047+i;
     if(i===0||j%2===0)dot(tree,r*Math.cos(a),h-.24,r*Math.sin(a),.047,night?glow(0xffedab):j%2?0xfa6a49:0xffce43)
    }
@@ -252,7 +252,7 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
    for(let k=0;k<4;k++)ball(props,x+rand()*.55-.28,.08,z+rand()*.41,.26,.19+rand()*.24,.24,night?0x675eac:aqua?0xedce96:0x82989f,7)
   }
  }
- const count=mini?28:80;
+ const count=mini?28:lightweight?44:80;
  for(let j=0;j<count;j++){
   const a=rand()*Math.PI*2,x=rx*Math.sin(a),z=rz*Math.cos(a);
   const c=night?0x94caff:aqua?0x9dffff:index===2?0xffdc56:0xe2f674;
@@ -318,7 +318,7 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,mini=false,atlas
   }
   for(const r of [.65,.812,1.032])ring(props,0,.027,-1.044,r,.015,glow(0xb9f7ff),true)
  }
- for(let i=0;i<(mini?19:39);i++){
+ for(let i=0;i<(mini||lightweight?19:39);i++){
   const a=i*2.4,r=.39+rand()*.51;
   const x=rx*r*Math.cos(a),z=rz*r*Math.sin(a);
   if(night||aqua){

@@ -1,8 +1,8 @@
-import {sticker,messageLine} from './stickers.js?v=bd68ab824a1c';
-import {voiceChat} from './voice.js?v=bd68ab824a1c';
-import {roomInvites,visibleChat} from './room-invites.js?v=bd68ab824a1c';
-import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=bd68ab824a1c';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=bd68ab824a1c';
+import {sticker,messageLine} from './stickers.js?v=5daa3a4922a1';
+import {voiceChat} from './voice.js?v=5daa3a4922a1';
+import {roomInvites,visibleChat} from './room-invites.js?v=5daa3a4922a1';
+import {bootGameChat,chatCursor,switchDraft} from './game-chat.js?v=5daa3a4922a1';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=5daa3a4922a1';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';

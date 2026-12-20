@@ -1,18 +1,18 @@
-import {brilliantCut} from './gem-cut.js?v=bd68ab824a1c';
-import {sculpted} from './sculpt.js?v=bd68ab824a1c';
-import {armSkin,legSkin} from './figure.js?v=bd68ab824a1c';
-import {hairOf,shirtOf} from './garment-colors.js?v=bd68ab824a1c';
-import {tailoring} from './tailoring.js?v=bd68ab824a1c';
-import {atelier} from './atelier.js?v=bd68ab824a1c';
-import {hairLocks} from './runway.js?v=bd68ab824a1c';
-import {gait} from './locomotion.js?v=bd68ab824a1c';
-import {makePet,animatePet,petGrowth} from './pets.js?v=bd68ab824a1c';
-import {adorn} from './finery.js?v=bd68ab824a1c';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=bd68ab824a1c';
-import * as T from './three.module.min.js?v=bd68ab824a1c';
-import {RoundedBoxGeometry} from './rounded.js?v=bd68ab824a1c';
-import {thumb} from './food-art.js?v=bd68ab824a1c';
-import {mealModel} from './meal-model.js?v=bd68ab824a1c';
+import {brilliantCut} from './gem-cut.js?v=5daa3a4922a1';
+import {sculpted} from './sculpt.js?v=5daa3a4922a1';
+import {armSkin,legSkin} from './figure.js?v=5daa3a4922a1';
+import {hairOf,shirtOf} from './garment-colors.js?v=5daa3a4922a1';
+import {tailoring} from './tailoring.js?v=5daa3a4922a1';
+import {atelier} from './atelier.js?v=5daa3a4922a1';
+import {hairLocks} from './runway.js?v=5daa3a4922a1';
+import {gait} from './locomotion.js?v=5daa3a4922a1';
+import {makePet,animatePet,petGrowth} from './pets.js?v=5daa3a4922a1';
+import {adorn} from './finery.js?v=5daa3a4922a1';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=5daa3a4922a1';
+import * as T from './three.module.min.js?v=5daa3a4922a1';
+import {RoundedBoxGeometry} from './rounded.js?v=5daa3a4922a1';
+import {thumb} from './food-art.js?v=5daa3a4922a1';
+import {mealModel} from './meal-model.js?v=5daa3a4922a1';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -41,8 +41,8 @@ export function studio({compact=false,redraw,distant=false}={}){
   const m=mesh(p,shape,c,x,y,z);m.scale.set(r,h,r);return m
  }
  function ball(p,x,y,z,a,b,d,c,seg=18){
-  if(compact)seg=Math.min(seg,distant?7:Math.max(a,b,d)>.30?14:8);
-  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
+  if(compact)seg=Math.min(seg,distant?(Math.max(a,b,d)<.043?5:7):Math.max(a,b,d)>.30?14:8);
+  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(distant?3:compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
  }
  function ring(p,x,y,z,r,t,c,flat=false,n=32){
   if(compact)n=Math.min(n,distant?9:14);

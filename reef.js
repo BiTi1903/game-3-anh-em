@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=bd68ab824a1c';
-import {studio,group} from './models.js?v=bd68ab824a1c';
-import {rendererFor,lowPower,resolutionScale} from './render.js?v=bd68ab824a1c';
-import {swimmer,reef} from './reef-models.js?v=bd68ab824a1c';
-import {level,wait} from './aquarium.js?v=bd68ab824a1c';
+import * as T from './three.module.min.js?v=5daa3a4922a1';
+import {studio,group} from './models.js?v=5daa3a4922a1';
+import {rendererFor,lowPower,resolutionScale} from './render.js?v=5daa3a4922a1';
+import {swimmer,reef} from './reef-models.js?v=5daa3a4922a1';
+import {level,wait,nature} from './aquarium.js?v=5daa3a4922a1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -11,6 +11,7 @@ function water(scene){
  const image=new T.TextureLoader().load('art/lagoon.webp');
  image.colorSpace=T.SRGBColorSpace;
  const uniforms={map:{value:image},clock:{value:0},aspect:{value:1},tint:{value:new T.Color()}};
+ const palettes=[0xffffff,0x87ffdc,0xe1abff,0x899bf7,0xffcc94].map(t=>new T.Color(t));
  const sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 tc;void main(){tc=uv;gl_Position=vec4(position.xy,1.,1.);}',
@@ -30,7 +31,7 @@ function water(scene){
  scene.add(sheet);
  return {update(t,aspect,tank){
   uniforms.clock.value=t;uniforms.aspect.value=aspect/(image.image?image.image.width/image.image.height:1);
-  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiplyScalar(1-tank.dirt*.085)
+  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiply(palettes[tank.region]).multiplyScalar(1-tank.dirt*.085)
  },dispose:()=>image.dispose()}
 }
 
@@ -38,8 +39,9 @@ export function reefScene(canvas,tank,events){
  const renderer=rendererFor(canvas,true,{antialias:!lowPower(),pixelLimit:225000});
  const small=lowPower()||renderer.cpu,kit=studio({compact:small,distant:small});
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,70);
+ const seaLight=new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59);
  const sun=new T.DirectionalLight(0xfffade,2);
- sun.position.set(4,7,5);scene.add(sun,new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59));
+ sun.position.set(4,7,5);scene.add(sun,seaLight);
  const surface=renderer.cpu?null:water(scene),bed=reef(kit,scene,small);
  const school=new Map(),food=group(scene),ray=new T.Raycaster(),point=new T.Vector3();
  for(let i=0;i<6;i++)kit.ball(food,Math.sin(i*4)*.118,Math.cos(i*3)*.085,i*.023,.044,.043,.05,i%2?0xffe180:0xff8446,7);
@@ -63,7 +65,10 @@ export function reefScene(canvas,tank,events){
    const factor=Math.min(4.85,width*.68)/Math.min(4.85,before*.68);
    for(const a of school.values()){a.x*=factor;a.until=0}
   }
-  camera.left=-width;camera.right=width;camera.top=height;camera.bottom=-height;
+  // Lift the bed above the action bar on wide phones. Ray picking uses
+  // this same asymmetric frustum for food and furniture placement.
+  const inset=Math.max(0,2.8-height*.76);
+  camera.left=-width;camera.right=width;camera.top=height-inset;camera.bottom=-height-inset;
   renderer.setPixelRatio(Math.min(devicePixelRatio,small?1:2,Math.sqrt(1670000/(w*h)))*scale);
   renderer.setSize(w,h,false);project();
   if(before&&before!==width)bed.furnish(tank.decor,reach())
@@ -72,17 +77,24 @@ export function reefScene(canvas,tank,events){
  const range=()=>Math.min(4.85,width*.68);
  let arrangement;
  function sync(){
+  bed.region(tank.region);
+  seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][tank.region]);
   for(const [key,a] of school)if(!tank.fish.includes(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
   tank.fish.forEach((f,i)=>{
    let a=school.get(f.key);
    if(!a){
     a={...swimmer(kit,scene,f,small,renderer.cpu),f,form:f.form,x:i?range()*.83*Math.cos(2.42*i):0,y:i?1.55*Math.sin(2.42*i):.25,z:Math.sin(i)*1.2,
-     dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
+     nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
     school.set(f.key,a)
    }
    a.root.visible=f.key!==tank.dive?.key;
    a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9?.9:1)*Math.min(1.14,2.54/Math.sqrt(tank.fish.length)))
   });
+  const leaders=new Map();
+  for(const a of school.values()){
+   a.leader=leaders.get(a.f.id);
+   if(!a.leader&&a.root.visible)leaders.set(a.f.id,a)
+  }
   const furniture=JSON.stringify(tank.decor);
   if(furniture!==arrangement){bed.furnish(tank.decor,reach());arrangement=furniture}
  }
@@ -155,15 +167,25 @@ export function reefScene(canvas,tank,events){
  function swim(a,dt){
   const hunting=meal?.a===a;
   if(elapsed>=a.until){
-   a.until=elapsed+2+Math.random()*4;
-   a.tx=(Math.random()*2-1)*range();a.ty=Math.random()*Math.min(3.28,height*.83)-Math.min(1.45,height*.41);a.tz=Math.random()*2.8-1.4
+   a.until=elapsed+(a.nature===0?1:2.8)+Math.random()*3.2;
+   a.tx=(Math.random()*2-1)*range();a.ty=Math.random()*Math.min(3.05,height*.7)-Math.min(1.42,height*.37);a.tz=Math.random()*2.8-1.4;
+   if(a.nature===1){a.ty=a.ty*.46-.62;a.tz=-Math.abs(a.tz)}
   }
   let dx=(hunting?food.position.x:a.tx)-a.x,dy=(hunting?food.position.y:a.ty)-a.y,dz=(hunting?food.position.z:a.tz)-a.z;
+  if(!hunting&&a.leader&&a.leader!==meal?.a){
+   // Followers keep a staggered lane instead of converging on one point.
+   const b=a.leader,pull=a.nature===2?.91:.68;
+   const gap=(a.root.scale.x+b.root.scale.x)*.81;
+   const lane=(a.f.key%2?1:-1)*gap*.52;
+   dx+=(clamp(b.x-Math.sign(b.dx)*gap,-range(),range())-a.x-dx)*pull;
+   dy+=(clamp(b.y+lane,-1.43,1.6)-a.y-dy)*pull;
+   dz+=(b.z-lane-a.z-dz)*pull
+  }
   const distance=Math.hypot(dx,dy,dz);
   if(hunting&&distance<.39&&elapsed-meal.at>.24){
    meal=null;food.visible=false;a.until=0;events.eaten(a.f)
   }
-  const speed=hunting?Math.min(5,distance*4):Math.min(reduced.matches?.14:.64,distance*.85);
+  const speed=hunting?Math.min(5,distance*4):Math.min(reduced.matches?.14:a.nature===0?.93:a.nature===1?.47:.76,distance*.85);
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
   if(!hunting)for(const b of school.values()){
@@ -187,7 +209,12 @@ export function reefScene(canvas,tank,events){
   const angle=Math.atan2(-a.dz*.57,a.dx);
   a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*4.1);
   a.root.rotation.set(a.f.id===9?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.52,-.54,.54),'YXZ');
-  a.root.position.set(a.x,a.y,a.z);a.phase+=dt*(.91+speed);a.animate(a.phase,Math.min(1,speed))
+  a.root.position.set(a.x,a.y,a.z);a.phase+=dt*(.91+speed);
+  const near=Math.abs(a.x)<width/zoom+1.4&&Math.abs(a.y)<height/zoom+1;
+  if(hunting||near&&elapsed>=a.poseAt){
+   a.animate(a.phase,Math.min(1,speed));
+   a.poseAt=elapsed+(hunting?0:small&&school.size>6?.12:school.size>10&&a.z<0?.067:0)
+  }
  }
  const interval=renderer.cpu?80:small?33:16;
  function frame(now){
