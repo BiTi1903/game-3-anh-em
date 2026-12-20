@@ -1,4 +1,5 @@
-import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=2b3c6ff6554f';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -148,7 +149,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   else if(impacts.ball>42)tone('ball',Math.min(1,Math.sqrt(impacts.ball/820)));
   else if(impacts.rail>65)tone('rail',Math.min(1,Math.sqrt(impacts.rail/870)));
   if(!g.rolling&&settled){g=settled;settled=null}
-  paint();if(g.rolling)raf=requestAnimationFrame(run)
+  paint();present(board,t);if(g.rolling)raf=requestAnimationFrame(run)
  }
  function pull(e){
   const dx=(aim.x-e.clientX)*(portrait?510:960)/board.clientWidth,dy=(aim.y-e.clientY)*(portrait?960:510)/board.clientHeight;
@@ -224,7 +225,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=5c6920a450db')).request;
+   request??=(await import('./duels.js?v=2b3c6ff6554f')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}

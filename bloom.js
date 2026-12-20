@@ -1,8 +1,9 @@
-import {pickups,effects} from './bloom-items.js?v=5c6920a450db';
-export {guide} from './bloom-items.js?v=5c6920a450db';
-export {newSeed} from './bloom-rules.js?v=5c6920a450db';
-import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=5c6920a450db';
-import {portrait3d} from './doll.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {pickups,effects} from './bloom-items.js?v=2b3c6ff6554f';
+export {guide} from './bloom-items.js?v=2b3c6ff6554f';
+export {newSeed} from './bloom-rules.js?v=2b3c6ff6554f';
+import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=2b3c6ff6554f';
+import {portrait3d} from './doll.js?v=2b3c6ff6554f';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -321,7 +322,7 @@ export function bloomGame(){
     elapsed+=dt;
     while(elapsed>=40){bloomTick(game,inputs,40);elapsed-=40}
    }
-   draw(now,dt);
+   draw(now,dt);present(board,now);
    if(game.winner!==null){stop();end(game);return}
    frame=requestAnimationFrame(loop)
   }

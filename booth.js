@@ -1,7 +1,9 @@
-import {photoBook,packProp,dishName} from './dish-reward.js?v=5c6920a450db';
-import {cleanLook} from './closet.js?v=5c6920a450db';
-import {offer,options} from './closet.js?v=5c6920a450db';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=2b3c6ff6554f';
+import {cleanLook} from './closet.js?v=2b3c6ff6554f';
+import {offer,options} from './closet.js?v=2b3c6ff6554f';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=2b3c6ff6554f';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -59,11 +61,16 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  const active=()=>!closed&&root.isConnected&&modal.open;
  const send=()=>active()&&!locked?{...my,seen}:undefined;
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- let last=0,dirty=false;
+ const clock=frameBudget({software:art.cpu?160:0});
+ let dirty=false;
  function tick(now){
   raf=0;if(!active()||locked)return;
-  if(!document.hidden&&(dirty||now-last>=art.interval)){
-   last=now;dirty=false;art.render(preview,members,o,motion?now/1000:0)
+  if(document.hidden)clock.reset();
+  else if(clock.due(now,dirty)){
+   const w=4*Math.round(168*clock.scale);
+   if(preview.width!==w){preview.width=w;preview.height=w*.75}
+   dirty=false;art.render(preview,members,o,motion?now/1000:0);
+   present(preview,now)
   }
   if(motion)raf=requestAnimationFrame(tick)
  }

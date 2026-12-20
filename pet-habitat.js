@@ -1,9 +1,11 @@
-import {park,signature} from './park.js?v=5c6920a450db';
-import * as T from './three.module.min.js?v=5c6920a450db';
-import {studio,group} from './models.js?v=5c6920a450db';
-import {frameBudget} from './frame-budget.js?v=5c6920a450db';
-import {rendererFor,constrained} from './render.js?v=5c6920a450db';
-import {buildIsland} from './pet-islands.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {park,signature} from './park.js?v=2b3c6ff6554f';
+import * as T from './three.module.min.js?v=2b3c6ff6554f';
+import {studio,group} from './models.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {rendererFor,constrained} from './render.js?v=2b3c6ff6554f';
+import {terrainWindow} from './terrain-view.js?v=2b3c6ff6554f';
+import {buildIsland} from './pet-islands.js?v=2b3c6ff6554f';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -36,14 +38,27 @@ export function habitatScene(){
  // Scenery sits behind the selected high-detail pet. Cache the lighter
  // terrain kit across visits and keep the actor's full articulated rig.
  const terrainKit=distant;
+ // All nine residents use the same contact shadow. Submit it in one draw.
+ let shadows,shadowPlane;
+ const shadowMatrix=new T.Matrix4();
+ if(!renderer.cpu){
+  const plane=distant.shade(new T.Group(),0,.018,0,.88,.62);
+  plane.updateMatrix();shadowPlane=plane.matrix;
+  shadows=new T.InstancedMesh(plane.geometry,plane.material,habits.length);
+  shadows.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  shadows.count=0;shadows.frustumCulled=false;
+  scene.add(shadows)
+ }
  // Render terrain once into GPU memory. Only the software renderer needs
  // a second DOM canvas. Neither path reads WebGL pixels back on selection.
  const backdrop=document.createElement('canvas');
  backdrop.className='islandBackdrop';
  backdrop.setAttribute('aria-hidden','true');
  let first=true,bakeLand=false,rebuild=false,target,projection='';
- const pacing=frameBudget({max:small?30:detail?90:60,software:renderer.cpu?100:0});
- const invalidate=()=>{dirty=rebuild=true};
+ const pacing=frameBudget({floor:.625,software:renderer.cpu?100:0});
+ const landCamera=new T.OrthographicCamera();
+ let baked;
+ const invalidate=()=>{baked=null;dirty=rebuild=true};
  canvas.addEventListener('webglcontextrestored',invalidate);
  // Ask the driver to compile the common material variants during map
  // idle time. No render or readback, and no rigs for unopened islands.
@@ -71,11 +86,28 @@ export function habitatScene(){
   })
  }
  function scenery(visible){
-  if(where)where.land.visible=visible;
-  if(world)world.island.visible=visible
+  // Hidden trees and buildings still have their matrices updated by Three.
+  // Detach the cached terrain until its camera or contents change.
+  for(const land of [where?.land,world?.island]){
+   if(!land)continue;
+   if(visible&&!land.parent)scene.add(land);
+   else if(!visible&&land.parent)land.removeFromParent()
+  }
+  if(shadows)shadows.visible=!visible||!bakeLand
+ }
+ function reuseTerrain(){
+  if(!target||baked!==world)return false;
+  const crop=terrainWindow(camera,landCamera);
+  // A close-up must retain enough source pixels. The animal rigs and
+  // picking rays always use the full, live camera.
+  if(!crop||target.width*crop.w<canvas.width*.68||target.height*crop.h<canvas.height*.68)return false;
+  target.texture.offset.set(crop.x,crop.y);
+  target.texture.repeat.set(crop.w,crop.h);
+  return true
  }
  function landscape(){
   if(!bakeLand||!rebuild)return;
+  if(reuseTerrain()){rebuild=false;return}
   scenery(true);
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
@@ -88,11 +120,19 @@ export function habitatScene(){
    }else{
     // The cached texture is lit in linear light and tone mapped once when
     // Three renders it behind the moving actors.
-    target??=landTarget(canvas.width,canvas.height);
-    target.setSize(canvas.width,canvas.height);
+    // Leave a margin for the care panel. Opening it or changing the
+    // resident can usually reuse this render instead of repainting the island.
+    const pad=!caret&&camera.zoom===1?1.18:1;
+    const w=Math.ceil(canvas.width*pad),h=Math.ceil(canvas.height*pad);
+    target??=landTarget(w,h);
+    target.setSize(w,h);
+    landCamera.copy(camera);
+    landCamera.zoom/=pad;
+    landCamera.updateProjectionMatrix();landCamera.updateMatrixWorld();
     scene.background=null;
     renderer.setRenderTarget(target);
-    renderer.render(scene,camera)
+    renderer.render(scene,landCamera);
+    baked=world;reuseTerrain()
    }
    rebuild=false
   }finally{
@@ -117,6 +157,7 @@ export function habitatScene(){
  const visibility=new IntersectionObserver(([entry])=>{hidden=!entry.isIntersecting;dirty=true});
  const reserve=new Map();
  function retire(a){
+  if(!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
   const token=tokenFor(a.id,a.grade,a.mastery,a.kin,a.maker===kit);
   reserve.set(token,a);
@@ -143,7 +184,7 @@ export function habitatScene(){
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
   const marker=maker===kit&&kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
-  maker.shade(root,0,.018,0,.88,.62);
+  if(!shadows)maker.shade(root,0,.018,0,.88,.62);
   return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function frameIsland(){
@@ -199,8 +240,10 @@ export function habitatScene(){
   const panel=!host.closest('.farmPopup')&&host.closest('.skyFarm').querySelector('.carePanel');
   caret=panel?.offsetWidth?panel.getBoundingClientRect():null;
   ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(width*height)));
-  if(prevRatio!==ratio)renderer.setPixelRatio(ratio*scale);
-  if(prevWidth!==width||prevHeight!==height)renderer.setSize(width,height,false);
+  if(prevRatio!==ratio||prevWidth!==width||prevHeight!==height){
+   if(renderer.cpu)renderer.setSize(width,height,false);
+   else renderer.setDrawingBufferSize(width,height,ratio*scale)
+  }
   const next=area+'/'+rx+'/'+host.dataset.rank+'/'+JSON.stringify(structures);
   if(key!==next){
    rebuild=true;
@@ -210,11 +253,11 @@ export function habitatScene(){
    key=next;world=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,!detail)
   }
   const split=count>3?Math.ceil(count/2):0;
-  const bake=small||count>=5&&!detail;
+  const bake=small||count>=5&&!detail||scale<1;
   if(bake!==bakeLand)rebuild=true;
   bakeLand=bake;
   if(!bakeLand){
-   scene.background=null;target?.dispose();target=null;
+   scene.background=null;target?.dispose();target=baked=null;
    backdrop.remove();scenery(true)
   }else if(renderer.cpu&&!backdrop.isConnected)rebuild=true;
   for(const a of actors.values())place(a,split);
@@ -259,7 +302,12 @@ export function habitatScene(){
   if(motion.matches&&!dirty&&now>settle)return;
   const dt=pacing.due(now,dirty);
   if(!dt)return;
-  if(scale!==pacing.scale){scale=pacing.scale;renderer.setPixelRatio(ratio*scale)}
+  if(scale!==pacing.scale){
+   scale=pacing.scale;
+   renderer.setPixelRatio(ratio*scale);
+   if(!bakeLand&&scale<1){bakeLand=true;rebuild=true}
+   else if(bakeLand&&target&&canvas.width>target.width*1.32)rebuild=true
+  }
   dirty=false;
   const t=now/1000;
   const reduced=motion.matches;
@@ -275,6 +323,8 @@ export function habitatScene(){
     return
    }
   }
+  if(shadows)shadows.count=0;
+  const pixels=height*camera.zoom/(camera.top-camera.bottom);
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active,responding=now<a.reactUntil;
@@ -335,11 +385,15 @@ export function habitatScene(){
    root.position.set(a.x,0,a.z);
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
-   const side=Math.round(Math.max(44,height*radius*camera.zoom/(camera.top-camera.bottom)));
+   const side=Math.round(Math.max(44,pixels*radius));
    const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
    if(!visible)continue;
+   if(shadows){
+    shadowMatrix.makeScale(radius,radius,radius).setPosition(a.x,0,a.z).multiply(shadowPlane);
+    shadows.setMatrixAt(shadows.count++,shadowMatrix)
+   }
    a.hitX=px;a.hitY=py-.32*side;
    const speed=reduced?0:Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
    const facing=reduced||responding||chosen&&caret?0:Math.atan2(stepX/radius*34,.35);
@@ -363,7 +417,8 @@ export function habitatScene(){
     distant.snapshot(body,a.proxy,a.diameter*(small?.036:.022))
    }
    if(a.proxy)a.proxy.visible=rigid;
-   rig.visible=!rigid;
+   if(rigid&&rig.parent)rig.removeFromParent();
+   else if(!rigid&&!rig.parent)body.add(rig);
    if(!rigid&&(chosen||responding||!far||now>=a.nextPose||!a.nextPose)){
     rig.animate(reduced&&!responding?0:asleep?0:t);a.nextPose=now+100
    }
@@ -373,7 +428,8 @@ export function habitatScene(){
    const transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)';
    if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
   }
-  renderer.render(scene,camera);
+  if(shadows)shadows.instanceMatrix.needsUpdate=true;
+  renderer.render(scene,camera);present(canvas,now);
   if(transition){
    stage.animate([{transform:transition},{transform:'none'}],{duration:185,easing:'ease-out'});
    transition=null
@@ -513,7 +569,7 @@ export function habitatScene(){
    const visible=[];
    for(const {root} of actors.values())if(root.visible){visible.push(root);root.visible=false}
    try{
-    scenery(true);renderer.render(scene,top);
+    scenery(true);if(shadows)shadows.visible=false;renderer.render(scene,top);
     plan.getContext('2d').drawImage(canvas,0,0,plan.width,plan.height)
    }finally{
     scene.background=background;scenery(!bakeLand);for(const root of visible)root.visible=true;
@@ -527,6 +583,8 @@ export function habitatScene(){
    settle=a.reactUntil+500;dirty=true;a.rig.react(kind)
   },
   dispose(){atlas.removeEventListener('load',loaded);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
+   scenery(true);shadows?.dispose();
+   for(const a of actors.values())if(!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
  }
 }

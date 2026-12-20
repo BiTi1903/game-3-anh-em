@@ -1,11 +1,13 @@
-import {hold,portraitMotion} from './photo-hold.js?v=5c6920a450db';
-import {photoBook,dishName} from './dish-reward.js?v=5c6920a450db';
-import {cleanLook} from './closet.js?v=5c6920a450db';
-import * as T from './three.module.min.js?v=5c6920a450db';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=5c6920a450db';
-import {rendererFor,lowPower} from './render.js?v=5c6920a450db';
-import {names} from './art.js?v=5c6920a450db';
-import {options,offer} from './closet.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {hold,portraitMotion} from './photo-hold.js?v=2b3c6ff6554f';
+import {photoBook,dishName} from './dish-reward.js?v=2b3c6ff6554f';
+import {cleanLook} from './closet.js?v=2b3c6ff6554f';
+import * as T from './three.module.min.js?v=2b3c6ff6554f';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=2b3c6ff6554f';
+import {rendererFor,lowPower} from './render.js?v=2b3c6ff6554f';
+import {names} from './art.js?v=2b3c6ff6554f';
+import {options,offer} from './closet.js?v=2b3c6ff6554f';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -102,11 +104,14 @@ function portrait(canvas,hero,look){
   S.clear(subject);move=dress(subject,S,hero,look,item);
   bounds.setFromObject(subject,true).getCenter(center);project()
  }
+ const clock=frameBudget({floor:.625,software:renderer.cpu?120:0});
+ let resolution=1;
  function resize(){
-  const w=renderer.cpu?288:Math.min(light?600:900,Math.max(480,Math.round(canvas.clientWidth*devicePixelRatio)));
+  resolution=clock.scale;
+  const w=renderer.cpu?288:Math.round(resolution*Math.min(light?540:900,Math.max(384,canvas.clientWidth*devicePixelRatio)));
   renderer.setSize(w,Math.round(w*1.25),false)
  }
- function render(time){move(time);renderer.render(scene,cam)}
+ function render(time){if(resolution!==clock.scale)resize();move(time);renderer.render(scene,cam)}
  function print(out){
   try{
    renderer.setSize(out.width,out.height,false);
@@ -120,7 +125,7 @@ function portrait(canvas,hero,look){
  function scale(k){zoom=k;project()}
  function reset(){yaw=0;pitch=.14;scale(1)}
  resize();
- return {change,render,print,reset,orbit,scale,lighting,interval:renderer.cpu?120:light?50:33,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ return {change,render,print,reset,orbit,scale,lighting,clock,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const displayName=(user.followName?user.heroNames?.[hero]:user.name)||names[hero];
@@ -142,7 +147,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const canvas=$('.camera3'),frame=$('canvas'),studio3=portrait(canvas,hero,l);
  const hint=$('small'),tip=hint.textContent;
  let url,closed=false,locked=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let raf=0,time=0,last=0,drag;
+ let raf=0,time=0,drag,dirty=false;
  const release=()=>{if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),30000);url=null}};
  const observer=new MutationObserver(()=>{
   if(!root.isConnected||!modal.open){
@@ -151,15 +156,20 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  });
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function tick(now){
-  raf=0;if(closed||locked||paused)return;
-  if(!document.hidden&&now-last>=studio3.interval){
-   time+=Math.min(150,now-last)/1000;last=now;studio3.render(time)
+  raf=0;if(closed||locked||paused&&!dirty)return;
+  if(document.hidden)studio3.clock.reset();
+  else{
+   const dt=studio3.clock.due(now,dirty);
+   if(dt){
+    if(!paused)time+=dt;
+    dirty=false;studio3.render(time);present(canvas,now)
+   }
   }
-  raf=requestAnimationFrame(tick)
+  if(!paused)raf=requestAnimationFrame(tick)
  }
  function draw(){
   if(closed||locked)return;
-  studio3.render(time);if(!paused&&!raf)raf=requestAnimationFrame(tick)
+  dirty=true;if(!raf)raf=requestAnimationFrame(tick)
  }
  function background(target=frame){
   const [name,item]=objects[obj];

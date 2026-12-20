@@ -1,51 +1,56 @@
-// Each scene owns its deadline. Measure the display callback cadence as well
-// as rendered frames so intentionally skipped callbacks are not treated as lag.
-export function frameBudget({max=60,initial=30,software=0}={}){
+// The browser clock and the render clock are separate. A skipped draw on
+// 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
+export function frameBudget({max=60,initial=60,software=0,floor=.75}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=1,cooldown=0,heavy=0;
  function reset(){
-  next=last=callback=spare=late=stalls=heavy=0
+  next=last=callback=spare=late=stalls=heavy=cooldown=0
+ }
+ function adjust(now,delay){
+  spare=late=stalls=heavy=0;cooldown=now+delay
  }
  function due(now,force=false){
   const gap=callback?now-callback:0;
-  // A suspended tab is a pause. Repeated 100–1000 ms frames are overload.
   if(gap>1250)reset();
-  else if(!software){
+  else if(!software&&gap>0){
+   const target=1000/fps;
    heavy=gap>=95?heavy+1:Math.max(0,heavy-1);
-   if(heavy>=3&&now>=cooldown){
-    scale=Math.max(.5,scale-.25);fps=Math.min(fps,30);
-    late=spare=heavy=0;cooldown=now+1000
+   // Keep the canvas deadline near 16.67 ms even on the low preset.
+   // Shrink the 3D buffer first. Repeated missed vblanks are needed to
+   // enter the 30 Hz safety mode, so loading a single asset cannot do it.
+   late=gap>target*1.15?late+1:Math.max(0,late-.55);
+   stalls=gap>=(fps>60?16:31)?stalls+1:Math.max(0,stalls-.65);
+   const headroom=fps===60&&scale===1?12:fps>60?11.8:18.4;
+   spare=gap<=headroom?spare+1:Math.max(0,spare-(gap>=30?12:3));
+   if(now>=cooldown){
+    if(heavy>=3){
+     scale=Math.max(.5,scale-.25);fps=Math.min(fps,30);
+     adjust(now,1000)
+    }else if(fps>60&&stalls>=6){
+     fps=60;adjust(now,1200)
+    }else if(late>=6&&scale>floor){
+     scale=Math.max(floor,scale-.125);
+     adjust(now,650)
+    }else if(fps>30&&scale<=floor&&stalls>=12){
+     fps=30;adjust(now,1400)
+    }else if(fps<60&&max>=60&&spare>=48){
+     // When load subsides, restore motion before spending time on pixels.
+     fps=60;next=0;adjust(now,1800)
+    }else if(spare>=180&&(scale<1||fps<max)){
+     if(scale<1)scale=Math.min(1,scale+.125);
+     else fps=Math.min(max,90);
+     adjust(now,2250)
+    }
    }
   }
   callback=now;
   const interval=1000/fps;
-  if(!software&&gap>0&&gap<300){
-   // At 60 Hz one skipped refresh is not a reason to reduce quality.
-   if(gap<=(fps<60||scale<1&&fps===60?18:12))spare++;
-   else spare=Math.max(0,spare-12);
-   if(gap>1.3*interval)late++;
-   else late=Math.max(0,late-.35);
-   if(now>=cooldown&&late>=5){
-    if(scale>.75)scale=Math.max(.75,scale-.125);
-    else if(fps>30)fps=fps>60?60:30;
-    spare=late=0;cooldown=now+1250
-   }
-   if(spare>=150&&now>=cooldown){
-    if(scale<1)scale=Math.min(1,scale+.125);
-    else if(fps<max)fps=Math.min(max,fps<60?60:90);
-    spare=0;cooldown=now+1750
-   }
-  }
-  if(!force&&now+.9<next)return 0;
+  if(!force&&now+1.25<next)return 0;
   const elapsed=last?now-last:interval;
-  // Carry fractional time forward on displays such as 90/120/144 Hz.
-  // A missed deadline never starts a burst of catch-up renders.
-  next=(force||!next||now-next>interval*.8?now:next)+1000/fps;
+  // Preserve fractional deadlines on high-refresh displays. Never issue
+  // a second render to catch up after a missed frame.
+  next=(force||!next||now-next>interval*.8?now:next)+interval;
   last=now;
-  if(!software&&fps>30){
-   stalls=elapsed>interval*1.42?stalls+1:Math.max(0,stalls-.5);
-   if(stalls>=8){fps=fps>60?60:30;spare=stalls=0;cooldown=now+4500}
-  }
   return Math.max(.0001,Math.min(.105,elapsed/1000))
  }
  return {due,reset,get scale(){return scale},get fps(){return fps}}

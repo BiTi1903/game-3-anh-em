@@ -1,10 +1,10 @@
-import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=5c6920a450db';
-import {fishAction} from './world.js?v=5c6920a450db';
-import {filtration,pollution,schoolMeal} from './aquarium.js?v=5c6920a450db';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=5c6920a450db';
-import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=5c6920a450db';
-import {hintLandscape,glyph} from './scene-ui.js?v=5c6920a450db';
-import {reefScene} from './reef.js?v=5c6920a450db';
+import {illustrations,portrait,indexPage,speciesPage,progression} from './fish-guide.js?v=2b3c6ff6554f';
+import {fishAction} from './world.js?v=2b3c6ff6554f';
+import {filtration,pollution,schoolMeal} from './aquarium.js?v=2b3c6ff6554f';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=2b3c6ff6554f';
+import {forms,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=2b3c6ff6554f';
+import {hintLandscape,glyph} from './scene-ui.js?v=2b3c6ff6554f';
+import {reefScene} from './reef.js?v=2b3c6ff6554f';
 
 const btn=(op,text,id=0,off=false)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+text+'</button>';
 const tool=(op,label)=>btn(op,glyph(op)+'<span>'+label+'</span>');
@@ -67,8 +67,9 @@ export function openTable({root,user,save,tone,onBack}){
    b.disabled=n>0;b.textContent=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+'s':b.dataset.title
   }
  }
+ const display=$('.lagoon');
  const reef=reefScene(canvas,tank,{
-  selected:()=>active.key,cinema:()=>$('.lagoon').classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
+  selected:()=>active.key,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
   select(f){active=f;remember();tone('water');say(fishName(f)+' · Đói '+condition(tank,f).hunger+'%')},
   dropped(f){
    // The accepted interaction is the transaction. Animation is cosmetic and

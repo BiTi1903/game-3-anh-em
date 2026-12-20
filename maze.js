@@ -1,12 +1,13 @@
-import {nightScore} from './score.js?v=5c6920a450db';
-import {frameBudget} from './frame-budget.js?v=5c6920a450db';
-import {gameSurface,followPose,lowPower} from './render.js?v=5c6920a450db';
-import * as T from './three.module.min.js?v=5c6920a450db';
-import {garden,timeCode,vanishMs,variant} from './garden.js?v=5c6920a450db';
-import {mazeActions} from './maze-actions.js?v=5c6920a450db';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=5c6920a450db';
-import {hands} from './hands.js?v=5c6920a450db';
-import {ic} from './art.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {nightScore} from './score.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {gameSurface,followPose} from './render.js?v=2b3c6ff6554f';
+import * as T from './three.module.min.js?v=2b3c6ff6554f';
+import {garden,timeCode,vanishMs,variant} from './garden.js?v=2b3c6ff6554f';
+import {mazeActions} from './maze-actions.js?v=2b3c6ff6554f';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=2b3c6ff6554f';
+import {hands} from './hands.js?v=2b3c6ff6554f';
+import {ic} from './art.js?v=2b3c6ff6554f';
 const unit=2.43,lemon=0xffdc49;
 export const gardens=[
  ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
@@ -273,7 +274,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   b.innerHTML=ic(on?'sound':'mute')+' Nhạc';b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
- const pacing=frameBudget({initial:60,max:lowPower()?30:90,software:renderer.cpu?48:0});
+ const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
@@ -425,7 +426,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    const punch=actions?.swing(f.jab);
    if(punch)f.model.limbs[1].rotation.set(-punch*1.55,0,0)
   }
-  size(root.clientWidth,root.clientHeight,renderDt*pacing.fps/60,pacing.scale);renderer.render(scene,camera)
+  size(root.clientWidth,root.clientHeight,renderDt*pacing.fps/60,pacing.scale);renderer.render(scene,camera);present(canvas,t)
  }
  listen(window,'resize',resize);
  listen(window,'keydown',e=>{

@@ -1,11 +1,12 @@
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=2b3c6ff6554f';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=5c6920a450db';
-import {frameBudget} from './frame-budget.js?v=5c6920a450db';
-import {createArcade} from './arcade.js?v=5c6920a450db';
-export {preparePixel} from './arcade.js?v=5c6920a450db';
-import {nightScore} from './score.js?v=5c6920a450db';
-import {colors,defaults as names} from './art.js?v=5c6920a450db';
+import {restoreRoster} from './room-sync.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {createArcade} from './arcade.js?v=2b3c6ff6554f';
+export {preparePixel} from './arcade.js?v=2b3c6ff6554f';
+import {nightScore} from './score.js?v=2b3c6ff6554f';
+import {colors,defaults as names} from './art.js?v=2b3c6ff6554f';
 const palettes=[
  ['#f1d59d','#65ceef','#ff9862','#24bdde'],['#bed6e3','#60bcf1','#e8ae47','#2796be'],
  ['#8bd39c','#70cdab','#ff9572','#5abfa3'],['#ffd3dc','#e681ad','#9a85d9','#f28aa2'],
@@ -38,7 +39,7 @@ function unmount(){
 }
 function mountArcade(){
  const quality=document.body?.dataset?.graphics||opts.user.graphics;
- pacing=frameBudget({initial:60,max:quality==='speed'?60:90});
+ pacing=frameBudget();
  renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality});
  if(canvas.dataset)canvas.dataset.view='arcade'
 }
@@ -429,7 +430,7 @@ function loop(now){
  if(paused||document.hidden){pacing.reset();return}
  // Input, simulation and network timing stay on tick, independent of paint.
  const dt=pacing.due(now);
- if(dt)paint(dt,now)
+ if(dt){paint(dt,now);present(canvas,now)}
 }
 export function resetInput(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();

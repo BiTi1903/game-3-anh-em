@@ -1,4 +1,5 @@
-const switches={compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
+import {enableMeter} from './frame-meter.js?v=2b3c6ff6554f';
+const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
@@ -28,6 +29,7 @@ export function automaticQuality(){
  }
 }
 export function controlsLayout(user){
+ enableMeter(user.showFps);
  document.body.classList.toggle('compactLobby',!!user.compactLobby);
  document.body.classList.toggle('leftHand',!!user.leftHand);
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
@@ -46,7 +48,7 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
  const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Giao diện','compactLobby','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const scroll=modal.querySelector('.preferences')?modal.scrollTop:0;
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Đang dùng mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · vải, ánh sáng và hiệu ứng')+'</small></div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mục tiêu 60 FPS · Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · vải, ánh sáng và hiệu ứng')+'</small>'+option('showFps')+'</div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
  modal.scrollTop=scroll;
  for(const el of modal.querySelectorAll('[data-volume]')){
   el.oninput=()=>{

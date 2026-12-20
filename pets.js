@@ -1,13 +1,13 @@
-import {dragonModel} from './dragon.js?v=5c6920a450db';
-import {taper} from './skin.js?v=5c6920a450db';
-import {talent} from './pet-traits.js?v=5c6920a450db';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=5c6920a450db';
+import {dragonModel} from './dragon.js?v=2b3c6ff6554f';
+import {taper} from './skin.js?v=2b3c6ff6554f';
+import {talent} from './pet-traits.js?v=2b3c6ff6554f';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=2b3c6ff6554f';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=5c6920a450db';
-import {guardian} from './guardians.js?v=5c6920a450db';
+import {islandPet,fin as swimFin} from './island-pets.js?v=2b3c6ff6554f';
+import {guardian} from './guardians.js?v=2b3c6ff6554f';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=5c6920a450db';
+import * as T from './three.module.min.js?v=2b3c6ff6554f';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];

@@ -1,9 +1,11 @@
-import {confirmPurchase} from './purchase.js?v=5c6920a450db';
-import * as T from './three.module.min.js?v=5c6920a450db';
-import {rendererFor,software} from './render.js?v=5c6920a450db';
-import {hand,animateHand,food} from './pantry-art.js?v=5c6920a450db';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=5c6920a450db';
-import {ic} from './art.js?v=5c6920a450db';
+import {present} from './frame-meter.js?v=2b3c6ff6554f';
+import {frameBudget} from './frame-budget.js?v=2b3c6ff6554f';
+import {confirmPurchase} from './purchase.js?v=2b3c6ff6554f';
+import * as T from './three.module.min.js?v=2b3c6ff6554f';
+import {rendererFor,software} from './render.js?v=2b3c6ff6554f';
+import {hand,animateHand,food} from './pantry-art.js?v=2b3c6ff6554f';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=2b3c6ff6554f';
+import {ic} from './art.js?v=2b3c6ff6554f';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
@@ -18,14 +20,15 @@ export function handStage(canvas,user,tile=false){
   {id:'pearl',amount:50},{id:'brown',amount:35},{id:'milk',amount:255},{id:'ice',amount:55}
  ]});
  if(cup){cup.visible=false;model.add(cup);cup.scale.setScalar(.53);cup.position.set(0,-.106,-.074)}
- let w,h,frame,last=0,slot=0,grip=0,holding=false,angle=0,disposed=false;
+ const clock=frameBudget({software:renderer.cpu?100:0});
+ let w,h,frame,resolution,slot=0,grip=0,holding=false,angle=0,disposed=false;
  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function draw(ms=performance.now()){
   if(disposed)return;
   const width=tile?114:canvas.clientWidth||320,height=tile?90:canvas.clientHeight||260;
-  if(width!==w||height!==h){
-   w=width;h=height;
-   renderer.setPixelRatio(Math.min(1.6,globalThis.devicePixelRatio||1));renderer.setSize(w,h,false)
+  if(width!==w||height!==h||clock.scale!==resolution){
+   w=width;h=height;resolution=clock.scale;
+   renderer.setPixelRatio(resolution*Math.min(1.6,globalThis.devicePixelRatio||1));renderer.setSize(w,h,false)
   }
   const span=tile?slot===2?.089:.109:Math.max(.171,.213*h/w);
   cam.top=span;cam.bottom=-span;cam.left=-span*w/h;cam.right=-cam.left;
@@ -44,10 +47,11 @@ export function handStage(canvas,user,tile=false){
  function loop(ms){
   if(disposed)return;
   frame=requestAnimationFrame(loop);
-  if(document.hidden||ms-last<(renderer.cpu?100:34))return;
-  last=ms;
-  grip+=((holding?1:0)-grip)*.32;
-  draw(ms)
+  if(document.hidden){clock.reset();return}
+  const dt=clock.due(ms);
+  if(!dt)return;
+  grip+=((holding?1:0)-grip)*(1-Math.exp(-dt*10));
+  draw(ms);present(canvas,ms)
  }
  function fit(style,s=0){
   slot=s;arms.forEach(remove);arms.length=0;
