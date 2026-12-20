@@ -1,19 +1,20 @@
-import {inherited} from './pet-traits.js?v=ce22f25a8212';
-import {brilliantCut} from './gem-cut.js?v=ce22f25a8212';
-import {sculpted} from './sculpt.js?v=ce22f25a8212';
-import {armSkin,legSkin} from './figure.js?v=ce22f25a8212';
-import {hairOf,shirtOf} from './garment-colors.js?v=ce22f25a8212';
-import {tailoring} from './tailoring.js?v=ce22f25a8212';
-import {atelier} from './atelier.js?v=ce22f25a8212';
-import {hairLocks} from './runway.js?v=ce22f25a8212';
-import {gait} from './locomotion.js?v=ce22f25a8212';
-import {makePet,animatePet,petGrowth} from './pets.js?v=ce22f25a8212';
-import {adorn} from './finery.js?v=ce22f25a8212';
-import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=ce22f25a8212';
-import * as T from './three.module.min.js?v=ce22f25a8212';
-import {RoundedBoxGeometry} from './rounded.js?v=ce22f25a8212';
-import {thumb} from './food-art.js?v=ce22f25a8212';
-import {mealModel} from './meal-model.js?v=ce22f25a8212';
+import {inherited} from './pet-traits.js?v=dbc1a91abdb4';
+import {brilliantCut} from './gem-cut.js?v=dbc1a91abdb4';
+import {sculpted} from './sculpt.js?v=dbc1a91abdb4';
+import {armSkin,legSkin} from './figure.js?v=dbc1a91abdb4';
+import {hairOf,shirtOf} from './garment-colors.js?v=dbc1a91abdb4';
+import {tailoring} from './tailoring.js?v=dbc1a91abdb4';
+import {atelier} from './atelier.js?v=dbc1a91abdb4';
+import {compactSurface} from './mesh-lod.js?v=dbc1a91abdb4';
+import {hairLocks} from './runway.js?v=dbc1a91abdb4';
+import {gait} from './locomotion.js?v=dbc1a91abdb4';
+import {makePet,animatePet,petGrowth} from './pets.js?v=dbc1a91abdb4';
+import {adorn} from './finery.js?v=dbc1a91abdb4';
+import {eyes,makeup,heightOf,skinOf,lookFor} from './closet.js?v=dbc1a91abdb4';
+import * as T from './three.module.min.js?v=dbc1a91abdb4';
+import {RoundedBoxGeometry} from './rounded.js?v=dbc1a91abdb4';
+import {thumb} from './food-art.js?v=dbc1a91abdb4';
+import {mealModel} from './meal-model.js?v=dbc1a91abdb4';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -137,7 +138,7 @@ export function studio({compact=false,redraw,distant=false}={}){
  }
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
- const snapshot=(p,target)=>mergeParts(p,false,target);
+ const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
  // Pack a skinned mesh and rigid attachments in the same bind space.
  // The original spine keeps its blended weights. Each attachment follows
  // the corresponding bone, including when the rig is mirrored.
@@ -146,7 +147,7 @@ export function studio({compact=false,redraw,distant=false}={}){
   for(const [part,index] of joints)part.traverse(m=>{if(m.isMesh)bindings.set(m,index)});
   body.geometry=mergeParts(body.parent,false,null,bindings)
  }
- function mergeParts(p,unlit,proxy,bindings){
+ function mergeParts(p,unlit,proxy,bindings,step){
   // A distant, rigid snapshot keeps the source rig intact for instant promotion.
   // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
@@ -197,9 +198,10 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
    if(!proxy){if(!m.isSkinnedMesh)m.removeFromParent();if(!g.shared)g.dispose()}
   }
-  const b=new T.BufferGeometry(),data=new T.InterleavedBuffer(a,stride);
+  const [packed,order]=step?compactSurface(a,indices,step):[a,indices];
+  const b=new T.BufferGeometry(),data=new T.InterleavedBuffer(packed,stride);
   ['position','normal',woven?'uv':'color'].forEach((key,i)=>b.setAttribute(key,new T.InterleavedBufferAttribute(data,key==='uv'?2:3,i*3)));
-  b.setIndex(new T.BufferAttribute(indices,1));
+  b.setIndex(new T.BufferAttribute(order,1));
   if(bindings){
    b.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
    b.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
@@ -351,6 +353,10 @@ export function studio({compact=false,redraw,distant=false}={}){
    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.105,bottom||trim);
    if(!hands&&!compact)sculpt(wrist,'thumb',glove,u*.014,-.247,.127).rotation.z=-u*.47;
    else if(!hands)ball(wrist,u*.009,-.242,.121,.036,.05,.037,glove,12).rotation.z=-u*.45;
+   if(!hands&&!compact)for(let j=0;j<4;j++){
+    const offset=(j-1.5)*.035;
+    ball(wrist,u*(.066+offset),-.299+.01*Math.abs(j-1.5),.11-.013*j,.024,.037+(j===1?.006:0),.029,skin,10).rotation.z=u*.15
+   }
    if(hands){
     const {indices,palette}=hands;
     ball(wrist,.009*u,-.252,.128,.049,.047,.045,glove);
@@ -565,7 +571,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    batch(curl);
    accents.push(t=>{curl.rotation.x=.04+.06*Math.sin(t*2.3+s*.27);curl.rotation.z=s*(.094+.05*Math.sin(t*1.9))})
   }
-  hairLocks(top,style,bang,color,{carve,ball,group,sculpt,compact,sew:tailor.sew,strands});
+  hairLocks(top,style,bang,color,{carve,ball,group,sculpt,compact,sew:tailor.sew,strands,batch,motion:accents});
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
   if(nose!==3)ball(top,0,-.093,.465,nose===1?.033:.019,nose===1?.022:.015,.013,nose===2?peach:new T.Color(skin).multiplyScalar(.78));
   const lipstick=lip?(makeup[lip]||espresso):([4,5,12,13,14,15].includes(look[15])?0xff998d:0x813a38);
@@ -786,7 +792,10 @@ export function studio({compact=false,redraw,distant=false}={}){
   const animated=!!(accents.length||fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);
-   lids.scale.y=Math.min(1,.08+Math.abs(blink-2.9)*9);
+   const lid=Math.min(1,Math.abs(blink-2.9)*8);
+   lids.scale.y=.07+.93*lid*lid*(3-2*lid);
+   lids.position.x=.006*Math.sin(time*1.15)+.004*Math.sin(time*2.3);
+   lids.position.y=-.044+.003*Math.cos(time*1.7);
    fabricMotion?.(time);
    for(const animatePart of accents)animatePart(time);
    if(look[32])animatePet(a,time*1000)

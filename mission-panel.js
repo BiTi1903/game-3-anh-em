@@ -1,4 +1,4 @@
-import {missionOrder,progress} from './growth.js?v=ce22f25a8212';
+import {missionOrder,progress} from './growth.js?v=dbc1a91abdb4';
 
 export function missionTarget(key,daily){
  if(key==='upgrade'&&!daily.master)return 'guns';

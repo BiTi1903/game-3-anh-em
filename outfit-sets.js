@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=ce22f25a8212';
-import {lookFor,priceOf,retiredKey} from './closet.js?v=ce22f25a8212';
+import {atelier} from './atelier.js?v=dbc1a91abdb4';
+import {lookFor,priceOf,retiredKey} from './closet.js?v=dbc1a91abdb4';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -24,6 +24,11 @@ function setParts(index,h){
 }
 export function matchingSet(hero,slot,id){
  return designs.findIndex((_,i)=>setParts(i,hero)[slot]===id)
+}
+export const tiers=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+export function tierOfSet(index,hero){
+ const value=Object.entries(setParts(index,hero)).reduce((n,[k,id])=>n+priceOf(+k,id),0);
+ return value<2200?0:value<3800?1:value<5300?2:value<7000?3:4
 }
 export function outfitSet(user,index,base=user.look){
  const h=user.hero,[girl,boy]=designs[index];

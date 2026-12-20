@@ -1,9 +1,9 @@
-import {previewQueue} from './preview-queue.js?v=ce22f25a8212';
-import * as T from './three.module.min.js?v=ce22f25a8212';
-import {studio} from './models.js?v=ce22f25a8212';
-import {software} from './render.js?v=ce22f25a8212';
-import {swimmer} from './reef-models.js?v=ce22f25a8212';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=ce22f25a8212';
+import {previewQueue} from './preview-queue.js?v=dbc1a91abdb4';
+import * as T from './three.module.min.js?v=dbc1a91abdb4';
+import {studio} from './models.js?v=dbc1a91abdb4';
+import {software} from './render.js?v=dbc1a91abdb4';
+import {swimmer} from './reef-models.js?v=dbc1a91abdb4';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js?v=dbc1a91abdb4';
 
 export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
  '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*50+'%"></span>':
@@ -72,8 +72,8 @@ export function progression(tank,f,btn,preview,free){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare,f.mark)+
-  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%</p>'+
+  '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>'+(shown?'+'+fishBonus({form:shown})+' ngọc/bữa<br>Lặn nhanh hơn '+shown*10+'%':'Cho ăn để tăng cấp và thân thiết.')+'</p>'+
   (plan?btn('preview',preview?'Xem hiện tại':'Xem bậc sau'):'<b>Đã đạt bậc cao nhất</b>')+'</div></div>'+
-  (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+level(f)+'/'+plan.need+' · Thân '+f.bond+'/'+plan.bond+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
+  (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+(level(f)>=plan.need?'✓':level(f)+'/'+plan.need)+' · Thân '+(f.bond>=plan.bond?'✓':f.bond+'/'+plan.bond)+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+
    btn('evolve','Nâng bậc',plan.form,!plan.available||!free)+'</article>':'')
 }

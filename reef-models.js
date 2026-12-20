@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=ce22f25a8212';
-import {reefData} from './reef-data.js?v=ce22f25a8212';
-import * as T from './three.module.min.js?v=ce22f25a8212';
-import {group} from './models.js?v=ce22f25a8212';
-import {species} from './aquarium.js?v=ce22f25a8212';
+import {sculpted} from './sculpt.js?v=dbc1a91abdb4';
+import {reefData} from './reef-data.js?v=dbc1a91abdb4';
+import * as T from './three.module.min.js?v=dbc1a91abdb4';
+import {group} from './models.js?v=dbc1a91abdb4';
+import {species} from './aquarium.js?v=dbc1a91abdb4';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -75,7 +75,7 @@ export function swimmer(kit,parent,fish,small,cpu){
    skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0);
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
- const material=new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
+ const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x365065});
  if(!cpu)material.onBeforeCompile=twoBones;
  const body=new T.SkinnedMesh(geo,material);
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));

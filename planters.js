@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=ce22f25a8212';
-import {studio} from './models.js?v=ce22f25a8212';
-import {software} from './render.js?v=ce22f25a8212';
+import * as T from './three.module.min.js?v=dbc1a91abdb4';
+import {studio} from './models.js?v=dbc1a91abdb4';
+import {software} from './render.js?v=dbc1a91abdb4';
 
 // Bake small, orthographic 3D stills on demand. A full five-tier garden
 // reuses the same still for every identical seedling, even on CPU.

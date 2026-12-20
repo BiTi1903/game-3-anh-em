@@ -2,13 +2,21 @@
 // as rendered frames so intentionally skipped callbacks are not treated as lag.
 export function frameBudget({max=60,initial=30,software=0}={}){
  let fps=software?1000/software:Math.min(initial,max);
- let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=1,cooldown=0;
+ let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=1,cooldown=0,heavy=0;
  function reset(){
-  next=last=callback=spare=late=stalls=0
+  next=last=callback=spare=late=stalls=heavy=0
  }
  function due(now,force=false){
   const gap=callback?now-callback:0;
-  if(gap>300)reset();
+  // A suspended tab is a pause. Repeated 100–1000 ms frames are overload.
+  if(gap>1250)reset();
+  else if(!software){
+   heavy=gap>=95?heavy+1:Math.max(0,heavy-1);
+   if(heavy>=3&&now>=cooldown){
+    scale=Math.max(.5,scale-.25);fps=Math.min(fps,30);
+    late=spare=heavy=0;cooldown=now+1000
+   }
+  }
   callback=now;
   const interval=1000/fps;
   if(!software&&gap>0&&gap<300){

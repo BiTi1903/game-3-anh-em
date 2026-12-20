@@ -1,4 +1,4 @@
-import {skinSurface} from './skin.js?v=ce22f25a8212';
+import {skinSurface} from './skin.js?v=dbc1a91abdb4';
 
 // The moving ends of a limb follow the same joints as the gloves, bangles
 // and shoes. Ring weights vary gradually across the elbow and the knee.
@@ -21,7 +21,7 @@ export function armSkin(arm,elbow,s,glove,skin,cloth,classic,compact){
   [.036*s,-.123,.038,r*.93,r*.921,c,elbow,.255],
   [.04*s,-.137,.041,r*.905,r*.905,c,elbow,.39],[.045*s,-.152,.048,r*.933,r*.92,c,elbow,.6],
   [.049*s,-.174,.053,r*.94,r*.91,c,elbow,.85],[.05*s,-.186,.056,r*.93,r*.9,c,elbow],
-  [.051*s,-.189,.057,.073,.071,skin,elbow],[.053*s,-.204,.061,w*.837,w*.796,glove,elbow],
+  [.051*s,-.19,.057,.076,.073,skin,elbow],[.052*s,-.197,.059,.075,.072,glove,elbow],[.053*s,-.204,.061,w*.837,w*.796,glove,elbow],
   [.062*s,y,.075,w,w*.94,glove,elbow],[.063*s,y-.05,.079,w*.87,w*.83,glove,elbow],
   [.066*s,y-.08,.082,w*.56,w*.51,glove,elbow],[.068*s,y-.097,.083,0,0,glove,elbow]
  ],compact?12:22);
