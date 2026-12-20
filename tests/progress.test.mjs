@@ -102,20 +102,27 @@ test('A stale move, upgrade or refund never targets another ornament or creates 
  assert.ok(await validWorld(null,'test',base,next,_steps,now,now))
 });
 
-test('Quick harvest unlocks at nine pots including extensions, honors capacity, and journals once',async()=>{
+test('Quick harvest requires six harvestable pots including extensions, honors capacity, and journals once',async()=>{
  const now=Date.now(),ripe={crop:0,ready:now-10},growing={crop:1,ready:now+20000};
- const farm=extra=>gardenState({harvests:8,opened:2,plots:[ripe,growing,null,null,ripe,null,ripe,ripe,ripe],...extra});
+ const farm=extra=>gardenState({harvests:8,opened:2,plots:[ripe,growing,ripe,null,ripe,null,ripe,ripe,ripe],...extra});
  const small={farm:farm({}),islandSeason:1,_steps:[]};
  assert.equal(small.farm.plots.length,6);
  assert.equal(tend(small,0,'collect',0,0,now),false);
- for(const options of [{expanded:[0]},{harvests:18,opened:3},{expanded:[1],stock:[22]}]){
+ const six={farm:farm({plots:Array(6).fill(ripe)}),islandSeason:1,_steps:[]};
+ assert.ok(tend(six,0,'collect',0,0,now));
+ for(const extra of [{stock:[19]},{plots:Array(5).fill(ripe)},{stock:[18],research:[3]}]){
+  const u={farm:farm({plots:Array(6).fill(ripe),...extra}),islandSeason:1,_steps:[]};
+  assert.equal(tend(u,0,'collect',0,0,now),false);
+  assert.equal(u._steps.length,0)
+ }
+ for(const options of [{expanded:[0]},{harvests:18,opened:3},{expanded:[1],stock:[18]}]){
   const base=player({islandSeason:1,farm:farm(options)}),u={...structuredClone(base),_steps:[]};
   assert.equal(u.farm.plots.length,9);
   assert.ok(tend(u,0,'collect',0,0,now));
-  const count=options.stock?2:5;
+  const count=6;
   assert.equal(u.farm.harvests,base.farm.harvests+count);
   assert.equal(u.farm.plots[1].ready,growing.ready);
-  assert.equal(u.farm.plots.filter(Boolean).length,6-count);
+  assert.equal(u.farm.plots.filter(Boolean).length,7-count);
   assert.equal(tend(u,0,'collect',0,0,now),false);
   const {_steps,...next}=u;assert.equal(_steps.length,1);
   assert.ok(await validWorld(null,'test',base,next,_steps,now,now))

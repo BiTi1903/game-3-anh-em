@@ -58,7 +58,21 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
   },since));
  }
  await p.goto(url+'/');
- await p.evaluate(()=>localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Mây',islandSeason:1,graphics:'speed',farm:{nursery:2,hatched:[1,2,3,4,5,6,7,8,9,22,23],harvests:85,fed:{1:65,2:6},tutorial:true,food:5,stock:Array(10).fill(3),plots:Array.from({length:15},(_,i)=>({crop:i%5,ready:Date.now()-30000}))},aquarium:{version:2,pearls:500,rank:3,fish:Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,bond:key===16?75:0}))}})));
+ // --full keeps the same gestures and adds every unlocked terrace row,
+ // pet and fish species. Keep the original fixture for comparisons.
+ await p.evaluate(full=>{
+  const count=full?60:15;
+  const farm={
+   nursery:2,hatched:full?Array.from({length:32},(_,i)=>i+1):[1,2,3,4,5,6,7,8,9,22,23],
+   harvests:full?480:85,fed:{1:65,2:6},tutorial:true,food:5,stock:Array(10).fill(3),
+   expanded:full?Array.from({length:15},(_,i)=>i):[],
+   plots:Array.from({length:count},(_,i)=>({crop:i%(full?15:5),ready:Date.now()-30000}))
+  };
+  const fish=Array.from({length:20},(_,key)=>({key,id:full?key+10:key%15,meals:15,bond:key===16?75:0}));
+  localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
+   hero:0,name:'Mây',islandSeason:1,graphics:'speed',farm,aquarium:{version:2,pearls:500,rank:3,fish}
+  }))
+ },process.argv.includes('--full'));
  const home=async()=>{await p.goto(url+'/?may=1');await p.waitForSelector('#menu [data-act=dress]');await wait(600)};
  await home();await size(844,390);
  await click('#hobbies [data-act=farm]');await p.waitForSelector('.gardening');await stats('garden');
@@ -69,6 +83,7 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
  await stats('care');
  await home();await size(568,320);await click('#hobbies [data-act=fish]');await p.waitForSelector('.lagoon canvas');await stats('tank');
  await click('[data-reef=book]');
+ for(const key of [19,0,16,4,1]){await click('.schoolJump [data-id="'+key+'"]');await wait(230)}
  for(const id of [1,4,0,1,0]){await click('.reefTabs [data-id="'+id+'"]');await wait(230)}
  console.log('book',await p.evaluate(()=>JSON.stringify(window.taps.map(({name,frame})=>[name,frame]))));
  }finally{server.kill();await browser?.close()}

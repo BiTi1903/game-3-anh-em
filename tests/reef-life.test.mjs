@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {aquarium,care,dividends,pearlRate,condition,lifeLeft,weak} from '../public/aquarium.js';
+import {fishAction} from '../public/world.js';
+import {validWorld} from '../worker/world.js';
+
+const now=1800000000000,hour=3600000;
+const stock=()=>aquarium({version:2,rank:3,fish:[{id:0,key:1,fed:now-96*hour},{id:18,key:2,meals:15,form:4,rare:true}]},now);
+test('first visit protects old saves, later losses and pearl collections replay on the server',async()=>{
+ const old={aquarium:stock(),worldStart:now},user={...structuredClone(old),_steps:[]};
+ const t=user.aquarium;
+ const doAt=(op,key,h)=>fishAction(user,op,key,{},now+h*hour);
+ assert.ok(doAt('watch',0,0));
+ assert.equal(t.fish.length,2);
+ assert.equal(doAt('watch',0,1),false);
+ assert.equal(dividends(t,now+hour).amount,0);
+ assert.ok(doAt('feed',2,1));
+ assert.equal(dividends(t,now+2*hour).amount,7);
+ assert.ok(doAt('income',0,2));
+ assert.equal(doAt('income',0,2),false);
+ assert.equal(dividends(t,now+43*hour).amount,35);
+ assert.ok(weak(t.fish[1],now+20*hour));
+ assert.ok(condition(t,t.fish[1],now+20*hour).health<70);
+ assert.equal(condition(t,t.fish[0],now+48*hour).health,0);
+ assert.equal(doAt('feed',1,48),false);
+ assert.ok(doAt('watch',0,48));
+ assert.deepEqual(t.fish.map(f=>f.key),[2]);
+ assert.ok(doAt('feed',2,48));
+ assert.equal(weak(t.fish[0],now+48*hour),false);
+ assert.ok(doAt('income',0,48));
+ assert.ok(doAt('watch',0,97));
+ assert.deepEqual(t.fish.map(f=>[f.id,f.key,f.meals]),[[0,3,0]]);
+ assert.ok(t.seen.includes(18));
+ const {_steps,...next}=user;
+ assert.ok(await validWorld(null,'local',old,next,_steps,now+97*hour));
+ next.aquarium.tide.bank++;
+ assert.equal(await validWorld(null,'local',old,next,_steps,now+97*hour),false)
+});
+test('each fish earns at its current level and rarity, water quality and fractional earnings persist',()=>{
+ const t=stock(),a=t.fish[0],b=t.fish[1];
+ assert.equal(pearlRate(a),1);
+ for(const next of [{meals:3},{id:9},{form:1},{rare:true}])assert.ok(pearlRate({...a,...next})>pearlRate(a));
+ assert.ok(care(t,'watch',0,now));
+ assert.ok(care(t,'feed',a.key,now));
+ assert.ok(care(t,'feed',b.key,now+hour/2));
+ assert.equal(dividends(t,now+hour).amount,4);
+ assert.ok(care(t,'income',0,now+hour));
+ const copy=aquarium(structuredClone(t),now+3*hour);
+ assert.equal(dividends(copy,now+2*hour).amount,8);
+ copy.dirt=10;
+ assert.ok(care(copy,'clean',0,now+3*hour));
+ assert.equal(dividends(copy,now+3*hour).amount,0);
+ assert.equal(dividends(copy,now+4*hour).amount,8);
+ assert.equal(dividends(copy,now+5*hour).amount,16);
+ assert.equal(care(copy,'income',0,now+hour),false)
+});
+test('shelter and diving pause hunger and earnings without extending the productive time',()=>{
+ for(const pause of [true,false]){
+  const t=stock(),f=t.fish[1];
+  assert.ok(care(t,'watch',0,now));
+  assert.ok(care(t,'feed',2,now));
+  assert.ok(care(t,pause?'shelter':'dive',2,now+hour,{area:0}));
+  const copy=aquarium(t,now+72*hour);
+  assert.equal(lifeLeft(f,now+72*hour),47*hour);
+  assert.ok(care(copy,'watch',0,now+72*hour));
+  assert.ok(care(copy,pause?'release':'return',2,now+72*hour));
+  assert.equal(dividends(copy,now+72*hour).amount,7);
+  assert.equal(dividends(copy,now+80*hour).amount,42);
+  assert.equal(lifeLeft(copy.fish.find(f=>f.key===2),now+73*hour),46*hour)
+ }
+});

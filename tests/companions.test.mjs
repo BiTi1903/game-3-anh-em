@@ -24,19 +24,19 @@ test('Each species trains its own final skill, garden and meal, with one authori
   const path=companionPath(k,4),fav=traits[k].crop;
   assert.ok(species[path.fish]);
   abilities.add([path.fish,path.kind,path.crop].join('/'));
-  const raw={nursery:2,hatched:[k],fed:{[k]:65},awakened:[k],mastery:{[k]:3},affection:{[k]:75},stars:55,food:80,
+  const raw={nursery:2,hatched:[k],fed:{[k]:65},awakened:[k],mastery:{[k]:3},affection:{[k]:75},stars:60,food:80,
    harvests:300,plots:[{crop:fav,ready:now}],replant:false,[path.task]:path.goal-1};
   const farm=gardenState(raw);
   assert.equal(petUpgrade(farm,k).available,false);
   assert.equal(tend({farm},k,'mastery',4,0,now),false);
-  assert.equal(farm.stars,55);
+  assert.equal(farm.stars,60);
   farm[path.task]++;
   const base={farm,aquarium:aquarium({version:2,fish:[{key:0,id:path.fish}]},now)};
   const user={...copy(base),_steps:[]};
   assert.ok(tend(user,k,'mastery',4,0,now));
   assert.equal(tend(user,k,'mastery',4,0,now),false);
   assert.equal(user.farm.stars,0);assert.equal(user.farm.food,0);
-  assert.ok(tend(user,k,'collect',0,0,now));
+  assert.ok(tend(user,k,'plot',0,0,now));
   if(path.crop==='stock')assert.equal(user.farm.stock[fav],2);
   else assert.ok(user.farm[path.crop]>0);
   assert.ok(fishAction(user,'feed',0,{helper:k},now));

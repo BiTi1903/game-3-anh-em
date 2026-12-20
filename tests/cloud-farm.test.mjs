@@ -145,7 +145,8 @@ test('Higher terraces unlock in order, keep upgrades and award bonuses within st
  assert.equal(u.farm.food,2);
  u=player({farm:{harvests:75,nursery:2,hatched:[1],fed:{1:5},stock:[21]}});
  for(const i of [9,12,13])assert.ok(tend(u,1,'plot',i,0,0));
- assert.ok(tend(u,1,'water',0,0,0));
+ assert.ok(!tend(u,1,'water',0,0,0));
+ for(const i of [9,12,13])assert.ok(tend(u,1,'sprinkle',i,0,0));
  for(const i of [12,9])assert.ok(tend(u,1,'plot',i,0,7500));
  assert.equal(u.farm.stock[0],24);assert.equal(u.farm.stars,1);
  assert.equal(tend(u,1,'plot',13,0,7500),false);

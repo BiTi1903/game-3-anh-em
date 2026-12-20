@@ -37,10 +37,10 @@ test('Care, growth, water quality and adoption survive a reload without duplicat
  assert.equal(care(tank,'adopt',1),false);
  assert.equal(JSON.stringify(tank),before);
  for(let n=1;n<=5;n++){
-  assert.equal(care(tank,'feed',0,n*36000),true);
-  assert.equal(care(tank,'feed',0,n*36000+35999),false)
+  assert.equal(care(tank,'feed',0,n*300000),true);
+  assert.equal(care(tank,'feed',0,n*300000+299999),false)
  }
- assert.equal(care(tank,'feed',0,216000),false);
+ assert.equal(care(tank,'feed',0,1800000),false);
  assert.equal(level(tank.fish[0]),2);
  assert.equal(care(tank,'clean'),true);
  assert.equal(care(tank,'adopt',1),true);

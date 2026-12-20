@@ -92,12 +92,13 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
  for(let j=0;j<8;j++){
   for(let i=0;i<3;i++)if(!u.farm.plots[i])assert.ok(plot(i,2));
   if(j===1){
-   assert.ok(tend(u,1,'water',0,0,t));assert.ok(!tend(u,1,'water',0,0,t));
+   assert.ok(tend(u,1,'sprinkle',0,0,t));assert.ok(!tend(u,1,'sprinkle',0,0,t));
+   assert.ok(!u.farm.plots[1].watered);
    assert.equal(u.farm.plots[0].ready,t+90000)
   }
   t+=180000;
-  if(j===0)for(let i=0;i<3;i++)assert.ok(plot(i));
-  else assert.ok(tend(u,1,'collect',0,0,t));
+  assert.ok(!tend(u,1,'collect',0,0,t));
+  for(let i=0;i<3;i++)assert.ok(plot(i));
   while(tend(u,1,'mill',2)){}
   while(tend(u,1,'feed')){}
  }
@@ -114,7 +115,8 @@ test('Harvest preserves ripe crops at capacity, spends real stock on orders and 
  const {player}=await import('../public/player.js');
  const {tend,capacity,stored}=await import('../public/farm.js');
  const u=player({farm:{nursery:2,hatched:[1],harvests:5,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
- assert.ok(tend(u,1,'collect'));
+ assert.ok(!tend(u,1,'collect'));
+ assert.ok(tend(u,1,'plot',0));
  assert.equal(u.farm.harvests,6);
  assert.equal(u.farm.plots.length,6);
  assert.equal(stored(u.farm),capacity(u.farm));

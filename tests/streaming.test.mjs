@@ -25,7 +25,11 @@ test('a selection supersedes pending frames and posted work, closing cancels bot
  run(4);paint();job.cancel();run(5);job.cancel();paint();
  t.mock.timers.tick(1);assert.deepEqual(seen,[3]);
  run(6);run(7);t.mock.timers.tick(55);assert.deepEqual(seen,[3,7]);
- paint();t.mock.timers.tick(100);assert.deepEqual(seen,[3,7])
+ paint();t.mock.timers.tick(100);assert.deepEqual(seen,[3,7]);
+ run(8);run(9);job.flush();job.flush();
+ assert.deepEqual(seen,[3,7,9]);assert.equal(frames.size,0);
+ run(10);paint();job.flush();run(11);job.cancel();job.flush();
+ t.mock.timers.tick(100);assert.deepEqual(seen,[3,7,9,10])
 });
 
 test('distant fish share geometry, retain independent animation and release only the last reference',()=>{

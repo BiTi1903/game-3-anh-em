@@ -91,7 +91,7 @@ test('One filter cycle feeds the whole tank in four actions, preserving reserved
  assert.ok(fishAction(user,'school',5,{rich:true,syrup:false},now));
  assert.equal(user.farm.food,0);assert.equal(user.farm.nectar,3);
  for(let i=0;i<3;i++)assert.ok(fishAction(user,'school',5,{},now));
- assert.equal(schoolMeal(tank,now+36000).length,0);
+ assert.equal(schoolMeal(tank,now+300000).length,0);
  assert.ok(fishAction(user,'shelter',1,{},now));
  assert.ok(fishAction(user,'release',1,{},now));
  assert.equal(tank.fish.at(-1).form,2);
@@ -182,11 +182,11 @@ test('Starting from an empty save has no archive, and milestones do not disappea
  assert.equal(reefMilestones(t),0);
  assert.ok(fishAction(user,'feed',0,{},now));
  assert.equal(reefMilestones(t),1);
- assert.ok(fishAction(user,'feed',0,{},now+36000));
+ assert.ok(fishAction(user,'feed',0,{},now+300000));
  assert.equal(reefMilestones(t),3);
- assert.ok(fishAction(user,'buy',1,{},now+36000));
+ assert.ok(fishAction(user,'buy',1,{},now+300000));
  assert.equal(reefMilestones(t),7);
- assert.ok(await replay(null,user,now+36000));
+ assert.ok(await replay(null,user,now+300000));
  assert.equal(reefMilestones(aquarium({pearls:12})),11);
  assert.equal(reefMilestones(t,11),15);
  assert.equal(reefMilestones(aquarium({version:2,fish:[{id:1,key:0,meals:3},{id:0,key:1,meals:3}]})),31)

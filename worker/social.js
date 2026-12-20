@@ -1,5 +1,5 @@
 import {lockedSticker} from './stickers.js';
-import {aquarium} from '../public/aquarium.js';
+import {aquarium,lifeLeft} from '../public/aquarium.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
@@ -137,7 +137,7 @@ async function gardenVisit(db,d,uid,me,now){
   const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
   const {plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges}=f;
   const tank=aquarium(JSON.parse(saved?.reef||'null'),now);
-  const fish=tank.fish.filter(f=>f.key!==tank.dive?.key).map(({id,form,mark,rare,meals},key)=>
+  const fish=tank.fish.filter(f=>f.key!==tank.dive?.key&&lifeLeft(f,now)).map(({id,form,mark,rare,meals},key)=>
    ({id,key,form,mark,rare,meals:Math.min(15,meals)}));
   const reef={fish,rank:tank.rank,decor:tank.decor,theme:tank.theme,region:tank.region};
   return answer({reef,farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges},sent:!!sent})

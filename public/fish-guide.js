@@ -6,9 +6,11 @@ import {software} from './render.js';
 import {swimmer} from './reef-models.js';
 import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
 
-export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
- '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"></span>':
- '<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
+export function portrait(id,form=0,rare=false,mark=0){
+ const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
+ if(!form&&!rare&&!mark)return '<span class="specimen baseFish" aria-hidden="true"'+position+'></span>';
+ return '<canvas class="specimen" width="280" height="176" aria-hidden="true"'+position+' data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>'
+}
 // Standard fish come from scripts/fish-atlas.mjs. Render individual forms on demand.
 export function illustrations(book){
  let studio;
@@ -26,7 +28,7 @@ export function specimenStudio(){
  function picture(key){
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
-  model.root.rotation.set(id===9?1.1:.12,-.39,.09);
+  model.root.rotation.set(id===9||id===28?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
   // Read these positions directly to avoid skinning a second time for bounds.

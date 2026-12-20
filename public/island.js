@@ -624,7 +624,7 @@ export async function enterIsland(user,sendRoom){
  },{passive:true});
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({
-   ...extra,user,refresh,tone,panel,toast,esc,visit:offline?null:args=>call('plaza',args),exit:close
+   ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:()=>!closed('fish')&&handlers.fish()
   }))
  }
  function openSide(load,joinCode,direct=false){
@@ -633,8 +633,7 @@ export async function enterIsland(user,sendRoom){
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
    const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();cloud.resume?.();if(!direct)modePicker()};
-   const visitFriends=offline?null:()=>{onBack();visitFarm({album:true,visitTanks:true,returnToTank:()=>handlers.fish()})};
-   try{sideGame=lib.openTable({root,user,visitFriends,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
  }
@@ -678,6 +677,7 @@ export async function enterIsland(user,sendRoom){
    if(connection&&!owner()){toast('Chủ phòng chọn màn đua nhé.');return}
    perform(connection?'duel':'create',{duel:3,seats})
   },
+  visits:()=>!offline&&openMode(loadFarm,lib=>lib.openVisits({user,refresh,panel,esc,visit:args=>call('plaza',args),exit:close})),
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
   profile,characters,store:()=>openEditor('store'),dress:()=>openEditor(),pets:()=>visitFarm({album:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
   lastPrizes(){showPrizes(user.lastRewards)},

@@ -6,7 +6,7 @@
     "start": "node server.mjs",
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs && node scripts/validate-artifact.mjs",
-    "test": "node --test \"tests/{archipelago,cloud-farm,companions,ecosystem,first-steps,game-chat,growth,island-paths,mobile,pages,pet-islands,player,progress,release,render-budget,resilience,room,streaming}.test.mjs\"",
+    "test": "node --test \"tests/{archipelago,cloud-farm,companions,ecosystem,first-steps,game-chat,growth,island-paths,mobile,pages,pet-islands,player,progress,reef-life,release,render-budget,resilience,room,streaming}.test.mjs\"",
     "test:all": "node --test tests/*.test.mjs",
     "pages:check": "node scripts/check-pages.mjs",
     "autopush": "git config --local core.hooksPath .githooks",

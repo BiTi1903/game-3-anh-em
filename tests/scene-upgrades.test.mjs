@@ -78,3 +78,19 @@ test('the shared garden, pet and reef achievement replays once and survives a ne
  assert.equal(await validWorld(null,'local',old,next,_steps,now),true);
  assert.equal(tasks(gardenState(user.farm),now+86400000,user.aquarium)[index].claimed,true)
 });
+
+test('new map achievements retain previous reward ids and can each be collected just once',async()=>{
+ const now=1800000000000;
+ const old={farm:gardenState({harvests:55,research:[1,1,1],jobs:8,claimed:[15,16]}),
+  aquarium:aquarium({version:2,seen:[0,1,2,3,4,5,6,7]},now)};
+ const user={...structuredClone(old),_steps:[]};
+ const list=tasks(user.farm,now,user.aquarium);
+ assert.deepEqual(list.slice(18).map(m=>m.key),['varieties','jobs','reef']);
+ for(const i of [18,19,20]){
+  assert.ok(tend(user,0,'claim',i,0,now));
+  assert.equal(tend(user,0,'claim',i,0,now+86400000),false)
+ }
+ assert.deepEqual(gardenState(user.farm).claimed,[15,16,18,19,20]);
+ const {_steps,...next}=user;
+ assert.ok(await validWorld(null,'local',old,next,_steps,now))
+});

@@ -128,13 +128,13 @@ test('Only the chosen fish evolves, keeps its bonuses on reload and earns more o
   t=aquarium(copy,now)
  }
  assert.deepEqual(t.fish.map(f=>f.form),[3,0]);
- assert.deepEqual([t.pearls,t.shells],[46,0]);
+ assert.deepEqual([t.pearls,t.shells],[36,0]);
  assert.ok(care(t,'feed',0,now));
- assert.equal(t.pearls,58);
+ assert.equal(t.pearls,48);
  assert.ok(care(t,'dive',0,now,{area:0}));
  assert.equal(t.dive.ready,now+42000);
  assert.ok(care(t,'return',0,t.dive.ready));
- assert.equal(t.pearls,74);
+ assert.equal(t.pearls,64);
  assert.ok(care(t,'place',0,now,{x:.2,z:-1}));
  assert.ok(care(t,'polish',0,now,{rank:2}));
  assert.ok(!care(t,'polish',0,now,{rank:2}));

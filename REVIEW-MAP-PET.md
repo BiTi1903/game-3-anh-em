@@ -1,5 +1,19 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Bản web sau `fb7d7d9` · 20/12/2026
+
+### Bàn giao
+
+- Vườn giữ các chậu khi đổi tab, ẩn Pet và thẻ trợ thủ. Tưới từng chậu hoặc vuốt theo hàng. Thu nhanh cần ít nhất 6 chậu hái được, có tính phần thưởng và chỗ còn lại. Hành trình nêu rõ mốc thiếu, dẫn đến đúng nơi thực hiện. Ghé thăm đã chuyển về sảnh.
+- Sổ Pet, Cây trồng và Công trình mở theo khu. Vườn ấp dùng thẻ, ưu tiên trứng đã đủ điều kiện. Nút bốn góc thu gọn giao diện ở vườn, bản đồ và từng đảo. Dùng Fullscreen API khi có hỗ trợ. Thoát bằng chính nút này. Chat phòng và sảnh có nút, bản nháp và số tin riêng.
+- Thành tựu 18–20 dùng số giống đã nâng cấp, ca làm và loài cá đã gặp. Giữ số thứ tự nhiệm vụ cũ. Tăng chi phí các bậc cao của giống cây, Pet, đảo và cá. Xem các hàm tính giá trong `public/farm.js` và `public/aquarium.js`.
+- Thêm 10 loài cá với ID 20–29. Dựng lại ảnh sổ bằng `node scripts/fish-atlas.mjs`. Rải đàn dùng một sự kiện `feed` cho từng con chạm viên cám. Viên bị lỡ không tốn cám. Chỉ ghi `clean` sau khi lau hết rêu. Lệnh cũ `school` vẫn hỗ trợ phát lại nhật ký.
+- Bữa cách nhau 5 phút. Lần mở bể đầu tiên ghi `watch` để khởi động đồng hồ cho cá cũ. Đọc hồ sơ và ghé thăm không kích hoạt đồng hồ. Từng con có 6 giờ kiếm ngọc sau khi ăn nếu nước sạch từ 70%. Sau đó yếu dần và mất khi nhịn đủ 48 giờ. Đồng hồ tạm dừng trong bể phụ hoặc khi đi lặn. Nếu bể chính không còn cá bơi, tặng 1 cá hề cấp đầu với mã cá thể mới.
+- `tide.at` lưu mốc quyết toán. `tide.bank` giữ phần ngọc chưa nhận theo đơn vị 1/36.000.000 ngọc. Khi cá được cho ăn, nâng cấp hoặc chuyển bể, chốt thu nhập theo trạng thái cũ trước khi áp dụng thay đổi. `income` chuyển số nguyên vào ví. Worker tính lại theo cùng nhật ký. Không thay đổi lược đồ D1.
+- Chạy `npm run verify` và `npm run test:all`. Kiểm tra riêng vòng đời và chống nhận trùng bằng `node --test tests/reef-life.test.mjs`. Đo bố cục đông Pet và cá bằng `node scripts/measure-map.mjs --full` với dữ liệu giả. Trước khi kết luận về FPS, cần đo trên điện thoại thật.
+
+Các mục cũ bên dưới ghi lại trạng thái ở lần bàn giao tương ứng.
+
 ## Bản web sau `0b1ae9d` · 20/12/2026
 
 Trong dự án, **Pet** bao gồm Nông trại, Nuôi cá và Đảo Pet. Cả ba khu dùng cùng danh sách loài đã nở, cấp, độ thân thiết, bậc và trạng thái bận. Khi trợ thủ đi làm hoặc thám hiểm, một Pet rảnh sẽ tạm thay cho đến khi bạn nhận quà. Có thể chọn lại trợ thủ trong **Nuôi cá → Đàn cá** hoặc ở vườn.

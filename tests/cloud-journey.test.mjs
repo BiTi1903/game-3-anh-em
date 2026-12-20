@@ -98,12 +98,12 @@ test('Recipe browsing picks only eligible parents, preserves markings and feedin
  assert.equal(pairing(t,3)[1],undefined);
  const f=t.fish[3];
  assert.ok(care(t,'feed',3,now));
- assert.equal(wait(f,now+12000),24);
- assert.equal(condition(t,f,now+54000).hunger,45);
- assert.equal(mealBonus(t,f,now+36000),0);
- assert.ok(mealBonus(t,f,now+54000)>=2);
- t.dirt=4;assert.ok(mealBonus(t,f,now+54000)>=2);
- t.dirt=16;assert.equal(mealBonus(t,f,now+54000),0)
+ assert.equal(wait(f,now+12000),288);
+ assert.equal(condition(t,f,now+540000).hunger,45);
+ assert.equal(mealBonus(t,f,now+300000),0);
+ assert.ok(mealBonus(t,f,now+540000)>=2);
+ t.dirt=4;assert.ok(mealBonus(t,f,now+540000)>=2);
+ t.dirt=16;assert.equal(mealBonus(t,f,now+540000),0)
 });
 test('Survey unlocks scenery and transfers resources to the garden just once',()=>{
  const u=garden();

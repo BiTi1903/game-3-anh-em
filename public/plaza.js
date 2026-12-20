@@ -2,7 +2,7 @@ import {chatFeed,fitChat} from './chat-panel.js';
 import {sticker,openStickers,stickerButton,messageLine} from './stickers.js';
 import {voiceChat} from './voice.js';
 import {roomInvites,visibleChat} from './room-invites.js';
-import {bootGameChat,chatCursor,switchDraft} from './game-chat.js';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js';
 import {chatLimit,chatText,EMOTES,reactions} from './chat.js';
 
 export function offlineTime(last,now){
@@ -57,7 +57,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];
   const label=channel?['room','lobby'].map(k=>{
     const count=k==='room'?roomUnread.size:unreadIds.size;
-    return '<button type="button" data-channel="'+k+'" aria-pressed="'+(k===scope)+'">'+(k==='room'?'Phòng':'Sảnh')+(count?' · '+count:'')+'</button>'
+    return '<button type="button" data-channel="'+k+'" aria-pressed="'+(k===scope)+'">'+channelArt[k]+(k==='room'?'Phòng':'Sảnh')+(count?' · '+count:'')+'</button>'
    }).join(''):offline?'Chat trên máy':'Chat sảnh';
   for(const el of headers){
    if(!el||el.dataset.tabs===label)continue;
@@ -125,7 +125,8 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const onlineCount=users.filter(u=>u.online).length||1;
   const totalCount=Math.max(1,users.length);
   onlineBar.classList.toggle('expanded',listOpen);
-  const bar='<button type="button" class="onlineHead" data-plaza-list aria-expanded="'+listOpen+'"><span class="dot"></span><b>Người chơi · '+onlineCount+'/'+totalCount+'</b><i>'+(listOpen?'▾':'▸')+'</i></button>'+
+  const bar='<button type="button" class="onlineHead" data-plaza-list aria-expanded="'+listOpen+'"><span class="dot"></span><b aria-label="Người chơi online">'+onlineCount+'/'+totalCount+'</b><i>'+(listOpen?'▾':'▸')+'</i></button>'+
+   '<button class="visitLobby" data-act="visits">Ghé thăm</button>'+
    (listOpen?renderFriendsDrawer(others):'');
   if(onlineBar.dataset.content!==bar){
    const y=onlineBar.querySelector('.fList')?.scrollTop||0;
@@ -173,21 +174,24 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  function renderChat(fresh=[],source='lobby'){
   syncChannel();
   const messages=scope==='room'?roomMessages:chat;
-  const unread=unreadIds.size+roomUnread.size;
+  const unread={lobby:unreadIds.size,room:roomUnread.size};
   gameChat?.update(messages,meId,unread,scope===source?fresh:[],tabs());
-  const toggleBtn=chatBox.querySelector('.plazaToggle');
-  const badge=toggleBtn?.querySelector('i');
-  if(badge){badge.hidden=!unread||chatOpen;badge.textContent=unread>9?'9+':String(unread)}
+  for(const el of chatBox.querySelectorAll('.plazaToggle')){
+   const key=el.dataset.chat,count=unread[key],badge=el.querySelector('i');
+   el.hidden=key==='room'&&!channel;
+   el.setAttribute('aria-expanded',String(chatOpen&&key===scope));
+   badge.hidden=!count||chatOpen&&key===scope;badge.textContent=count>9?'9+':String(count)
+  }
   const opening=chatOpen&&!chatBox.classList.contains('open');
   chatBox.classList.toggle('open',chatOpen);
-  toggleBtn.setAttribute('aria-expanded',String(chatOpen));
   if(!chatOpen)return;
   if(opening)fit();
   drawFeed(messages,meId,scope==='room'?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
  }
 
  function mountChat(){
-  chatBox.innerHTML='<button type="button" class="plazaToggle glass" aria-label="Mở chat sảnh">💬 <span>Chat</span><i hidden></i></button>'+
+  chatBox.innerHTML=['lobby','room'].map(k=>'<button type="button" data-chat="'+k+'" class="plazaToggle glass" aria-label="Mở chat '+(k==='room'?'phòng':'sảnh')+'">'+
+   channelArt[k]+'<span>'+(k==='room'?'Phòng':'Sảnh')+'</span><i hidden></i></button>').join('')+
    '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">×</button></div>'+
    '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
@@ -195,7 +199,12 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
   drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)});
   fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
-  chatBox.querySelector('.plazaToggle').onclick=()=>{chatOpen=!chatOpen;if(chatOpen){syncChannel();selectedUnread().clear();listOpen=false;selected=null;renderOnline()}tone(chatOpen?'chatOpen':'chatClose');renderChat();if(chatOpen&&matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})};
+  for(const el of chatBox.querySelectorAll('.plazaToggle'))el.onclick=()=>{
+   syncChannel();scope=el.dataset.chat==='room'&&channel?'room':'lobby';
+   chatOpen=true;selectedUnread().clear();listOpen=false;selected=null;renderOnline();
+   tone('chatOpen');renderChat();
+   if(matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})
+  };
   chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone('chatClose');renderChat()};
   let posting=false;
   async function submit(payload){
@@ -226,9 +235,10 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   if(listOpen&&!onlineBar.contains(e.target)){listOpen=false;selected=null;renderOnline()}
  });
  chatBox.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('.plazaToggle').focus()}
+  if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('[data-chat="'+scope+'"]').focus()}
  });
  onlineBar.onclick=e=>{
+  if(e.target.closest('[data-act=visits]')){listOpen=false;selected=null;renderOnline();return}
   if(e.target.closest('[data-plaza-list]')){listOpen=!listOpen;selected=null;if(listOpen){chatOpen=false;renderChat();send();schedule()}tone(listOpen?'friends':'close');renderOnline();return}
   if(e.target.closest('[data-plaza-close]')){selected=null;renderOnline();return}
   const answer=e.target.closest('[data-answer]');
@@ -337,7 +347,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  mountChat();
  gameChat=bootGameChat({
   user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),
-  markRead(){syncChannel();selectedUnread().clear();renderChat();schedule()},
+  markRead(key){syncChannel();scope=key==='room'&&channel?'room':'lobby';selectedUnread().clear();renderChat();schedule()},
   enter(){chatOpen=false;listOpen=false;selected=null;renderChat();schedule()}
  });
  if(!offline){

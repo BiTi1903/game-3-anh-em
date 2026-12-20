@@ -33,7 +33,7 @@ test('Food runs out, refills with elapsed time and preserves purchased and earne
  tank.rations.extra++;
  assert.equal(await replay(base,user),false)
 });
-test('All twenty final fish forms retain distinct powers, timed dives and rewards',async()=>{
+test('All final fish forms retain distinct powers, timed dives and rewards',async()=>{
  const names=new Set(),benefits=new Set();
  for(const id of species.keys()){
   const base={aquarium:aquarium({version:2,rank:3,pearls:1500,shells:12,fish:[{id,key:0,form:3,bond:65,meals:15},{id:0,key:1}]},now)};
@@ -52,16 +52,16 @@ test('All twenty final fish forms retain distinct powers, timed dives and reward
   assert.equal(t.shells-shells,diveShells(f,0));
   assert.ok(await replay(base,user,end))
  }
- assert.equal(names.size,20);assert.equal(benefits.size,20)
+ assert.equal(names.size,species.length);assert.equal(benefits.size,species.length)
 });
 test('Resident gates, completed jobs and distinct bonuses apply to all four islands',async()=>{
  for(const [area,h] of habitats.entries()){
   assert.equal(unlockedIsland(gardenState(),area),area===0);
   const lodges=[];lodges[area]={rank:3,start:now};
-  const data={nursery:2,harvests:100,hatched:h.pets.slice(0,5),stars:135,jobs:7,lodges};
+  const data={nursery:2,harvests:100,hatched:h.pets.slice(0,5),stars:150,jobs:7,lodges};
   const poor={farm:gardenState(data)},pet=h.pets[0];
   assert.equal(tend(poor,pet,'buildIsland',area,0,now),false);
-  assert.equal(poor.farm.stars,135);
+  assert.equal(poor.farm.stars,150);
   const base={farm:gardenState({...data,jobs:20})},user=start(base);
   const prize=()=>islandPrize(user.farm,area,pet,1,false);
   assert.ok(unlockedIsland(user.farm,area));

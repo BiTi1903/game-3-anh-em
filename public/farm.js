@@ -21,10 +21,24 @@ export const terraces=catalog.terraces;
 export const improveCost=i=>5*(i+1);
 export const awakenCost=25;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
-export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Mở Thu nhanh trước 9 chậu','Mở đường núi tuyết','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Mở đường biển mây','Tự gieo lại sau khi hái'];
+export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thêm 1 hạt hiếm khi làm việc trên đảo','Mở đường núi tuyết','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Mở đường biển mây','Tự gieo lại sau khi hái'];
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
-// Extra rows count as pots, too. Keep the early unlock earned by a level 5 helper.
-export const quickHarvest=(farm,level)=>farm.plots.length>=9||level>=5;
+export const quickHarvestMin=6;
+function harvestYield(farm,floor,p,id){
+ const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
+ return 1+Number(floor===4)+Number(farm.research[p.crop]>=3)+Number(!!extra)
+}
+// Match harvest order and storage bonuses. A nearly full barn may fit
+// fewer pots than its remaining slots, especially on the top terrace.
+export function harvestable(farm,id,now){
+ let room=capacity(farm)-stored(farm),count=0;
+ for(let i=0;i<farm.plots.length&&room>0;i++){
+  const p=farm.plots[i];
+  if(!p||p.ready>now)continue;
+  count++;room-=harvestYield(farm,tierOf(farm,i),p,id)
+ }
+ return count
+}
 export const capacity=f=>24+f.barn*12;
 export const stored=f=>f.stock.reduce((a,b)=>a+b,0);
 export const pressSeconds=f=>45-10*f.pressRank;
@@ -66,7 +80,7 @@ export const unlockedIsland=(f,i)=>i===0||!!f.layout[i]?.length;
 const period=1800000;
 export function islandStatus(f,index,now=Date.now()){
  const lodge=f.lodges[index],rank=lodge?.rank||1;
- const cost=[0,8,20,45,90,0][rank];
+ const cost=[0,8,20,50,100,0][rank];
  const jobs=[0,0,0,8,20,0][rank];
  const cycles=lodgedCycles(lodge,now);
  return {rank,cost,jobs,slots:islandSlots(rank),stars:cycles*(rank-1),next:lodge?lodge.start+(cycles+1)*period:0,
@@ -109,7 +123,10 @@ export const farmDay=now=>Math.floor((now+7*3600000)/86400000);
 const milestones=[
  ['Hái 1 ô, đón Pet và cho cá ăn','welcome',3,3,3],
  ['Hái 6 ô, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
- ['Giao tàu, nhận quà Pet và lặn biển','voyager',3,12,10]
+ ['Giao tàu, nhận quà Pet và lặn biển','voyager',3,12,10],
+ ['Nâng cấp 3 giống cây','varieties',3,5,4],
+ ['Nhận quà 8 ca làm của Pet','jobs',8,7,6],
+ ['Sưu tập 8 loài cá','reef',8,8,7]
 ];
 export function tasks(f,now=Date.now(),tank){
  const log=f.log.day===farmDay(now)?f.log:{};
@@ -118,10 +135,10 @@ export function tasks(f,now=Date.now(),tank){
  const welcome=steps(f.harvests,f.hatched.length,tank?.fish?.some(a=>a.meals>0)||tank?.reserve?.some(a=>a.meals>0));
  const keeper=steps(f.harvests>=6,f.hatched.length>=2,tank?.seen?.length>=3);
  const voyager=steps(f.cargoCount,f.jobs,tank?.visits?.some(Boolean));
- const total={...f,welcome,keeper,voyager,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
+ const total={...f,welcome,keeper,voyager,varieties:f.research.filter(Boolean).length,reef:tank?.seen?.length,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
  return [...story,...daily,...milestones].map(([name,key,goal,stars,food],i)=>{
   const today=i>=story.length&&i<story.length+daily.length,src=today?log:total;
-  return {name,goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
+  return {key,name,goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
  })
 }
 // Base rows keep their old index. Purchased rows follow them in purchase order.
@@ -327,7 +344,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;
- if(['water','plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
+ if(['plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
  if(['feed','treat','awaken'].includes(action)&&away(farm,id))return false;
  const seed=Number.isInteger(crop)&&crops[crop]?.need<=farm.harvests;
  const canPlant=i=>farm.seeds>=seedCost(i);
@@ -508,14 +525,11 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(base<5||farm.log.rain||!farm.plots.some(p=>p&&p.ready>now))return false;
   farm.log.rain=true;
   for(const p of farm.plots)if(p&&p.ready>now)p.ready=now
- }else if(action==='water'){
-  if(level<3||!farm.plots.some(p=>p&&!p.watered&&p.ready>now))return false;
-  for(const p of farm.plots)if(p&&!p.watered&&p.ready>now){p.ready=now+Math.ceil((p.ready-now)/2);p.watered=true}
  }else if(action==='plantAll'){
   if(level<4||!seed||!canPlant(crop)||!farm.plots.includes(null))return false;
   farm.plots=farm.plots.map((p,i)=>p||(canPlant(crop)?plant(crop,i):null))
  }else if(action==='collect'){
-  if(!quickHarvest(farm,level)||stored(farm)>=capacity(farm)||!farm.plots.some(p=>p&&p.ready<=now))return false;
+  if(harvestable(farm,id,now)<quickHarvestMin)return false;
   for(let i=0;i<farm.plots.length;i++)harvest(i)
  }else if(action==='plot'&&index<farm.plots.length&&seed){
   if(!farm.plots[index]&&canPlant(crop))farm.plots[index]=plant(crop,index);
@@ -616,11 +630,10 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(!p||p.ready>now||stored(farm)>=capacity(farm))return false;
   const floor=tierOf(farm,i);picked++;
   const rank=farm.research[p.crop];
-  farm.stock[p.crop]+=Math.min(capacity(farm)-stored(farm),1+Number(floor===4)+Number(rank>=3));
+  farm.stock[p.crop]+=Math.min(capacity(farm)-stored(farm),harvestYield(farm,floor,p,id));
   if(id&&farm.mastery[id]===4&&p.crop===traits[id].crop){
    const {crop}=companionPath(id,4);
-   if(crop==='stock')farm.stock[p.crop]+=Number(stored(farm)<capacity(farm));
-   else farm[crop]+=crop==='food'?5:1
+   if(crop!=='stock')farm[crop]+=crop==='food'?5:1
   }
   if(rank>=2)farm.food++;
   if(level>=7)farm.food++;
@@ -702,7 +715,7 @@ export function specialtyBonus(k,rank){
 }
 export function petUpgrade(f,k){
  if(!f.hatched.includes(k)||f.mastery[k]>=4)return null;
- const rank=f.mastery[k]+1,need=[3,7,10,10][rank-1],bond=rank===4?75:rank*10,cost=[6,16,32,55][rank-1],food=[6,18,35,80][rank-1];
+ const rank=f.mastery[k]+1,need=[3,7,10,10][rank-1],bond=rank===4?75:rank*10,cost=[6,16,35,60][rank-1],food=[6,18,35,80][rank-1];
  const challenge=rank===4?companionPath(k,rank):null;
  const available=petLevel({farm:f},k)>=need&&f.affection[k]>=bond&&f.stars>=cost&&f.food>=food&&
   (rank<3||f.awakened.includes(k))&&!away(f,k)&&(!challenge||f[challenge.task]>=challenge.goal);
@@ -710,7 +723,7 @@ export function petUpgrade(f,k){
 }
 export function cropUpgrade(f,i){
  if(!crops[i]||f.research[i]>=3)return null;
- const rank=f.research[i]+1,cost=rank*3,quantity=rank+1;
+ const rank=f.research[i]+1,cost=rank===3?10:rank*3,quantity=rank+1;
  return {rank,cost,quantity,available:crops[i].need<=f.harvests&&f.stars>=cost&&f.stock[i]>=quantity}
 }
 export function harvestBonus(rank){

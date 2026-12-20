@@ -71,9 +71,9 @@ export async function checkDevices(browser,first,url,account,password){
    return r.fulfill({json:{farm:{nursery:2,hatched:[1,2],harvests:12},reef:{fish:[{key:0,id:0}]},sent:false}})
   });
   if(await second.isVisible('#modal[open] .exit'))await second.click('#modal .exit');
-  await second.click('#hobbies [data-act=fish]');
-  await second.click('.bar [data-reef=friends]');
+  await second.click('#onlineBar [data-act=visits]');
   await second.click('[data-farm=visit]');
+  await second.click('.visitNav [data-farm=visitReef]');
   await second.waitForSelector('.visitReef');
   await second.click('[data-farm=visitFull]');
   assert.equal(await second.isVisible('.visitNav'),false);
@@ -86,7 +86,8 @@ export async function checkDevices(browser,first,url,account,password){
   await second.click('.visitLands [data-index="1"]');
   await second.waitForSelector('.guestIsland[data-land="1"] .livePets');
   await second.click('.farmPopup footer [data-farm=dismiss]');
-  await second.waitForSelector('.lagoon>canvas');
+  await second.waitForSelector('#modal',{state:'hidden'});
+  await second.waitForSelector('#onlineBar [data-act=visits]');
   assert.equal(visits,1);
   assert.deepEqual(errors,[]);
   console.log('Passed two-device resume, simultaneous edits, APK photo format and full-screen visits.')
