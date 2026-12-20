@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=8721b1b391e2';
-import * as T from './three.module.min.js?v=8721b1b391e2';
-import {studio,group} from './models.js?v=8721b1b391e2';
-import {rendererFor,constrained} from './render.js?v=8721b1b391e2';
-import {frameBudget} from './frame-budget.js?v=8721b1b391e2';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=8721b1b391e2';
-import {level,wait,nature,filtration,pollution} from './aquarium.js?v=8721b1b391e2';
+import {present} from './frame-meter.js?v=3ba649619b3f';
+import * as T from './three.module.min.js?v=3ba649619b3f';
+import {studio,group} from './models.js?v=3ba649619b3f';
+import {rendererFor,constrained} from './render.js?v=3ba649619b3f';
+import {frameBudget} from './frame-budget.js?v=3ba649619b3f';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=3ba649619b3f';
+import {level,wait,nature,filtration,pollution} from './aquarium.js?v=3ba649619b3f';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -150,6 +150,9 @@ export function reefScene(canvas,tank,events){
   bed.region(tank.region);
   seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][tank.region]);
   for(const [key,a] of school)if(!tank.fish.includes(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
+  // Allow more water between large adults in a narrow portrait tank.
+  const densityFactor=w<h?1.96-.44*clamp((tank.fish.length-6)/14,0,1):h<400?2.04:2.32;
+  const size=Math.min(1.11,densityFactor/Math.sqrt(tank.fish.length));
   tank.fish.forEach((f,i)=>{
    let a=school.get(f.key);
    const cheap=quality(f);
@@ -170,7 +173,7 @@ export function reefScene(canvas,tank,events){
     school.set(f.key,a)
    }
    a.root.visible=f.key!==tank.dive?.key;
-   a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9?.9:1)*Math.min(1.11,(w<h?1.96:h<400?2.04:2.32)/Math.sqrt(tank.fish.length))*(focusId===f.key?1.16:1))
+   a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9?.9:1)*size*(focusId===f.key?1.16:1))
   });
   const leaders=new Map();visibleFish.length=0;
   for(const a of school.values()){
@@ -358,10 +361,11 @@ export function reefScene(canvas,tank,events){
   }
  }
  function frame(now){
+  // The book owns its timers. Sleep completely until its close event.
+  if(events.paused()){clock=null;raf=null;return}
   raf=requestAnimationFrame(frame);
   if(document.hidden||!canvas.isConnected||!w||!h)return;
   if(now>nextHUD){nextHUD=now+500;events.hud()}
-  if(events.paused()){clock=null;return}
   // Use sustained pressure, not one slow touch, to switch the school.
   // Recover gradually and leave the selected or feeding fish articulated.
   if(!small&&!reduced.matches){
@@ -414,6 +418,7 @@ export function reefScene(canvas,tank,events){
  }
  raf=requestAnimationFrame(frame);
  return {feed,sync,select,zoom(delta){magnify(delta?zoom+delta:1)},
+  resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();
    for(const a of school.values())a.dispose();

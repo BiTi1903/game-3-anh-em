@@ -1,9 +1,11 @@
-import {aquarium,care} from './aquarium.js?v=8721b1b391e2';
-import {gardenState} from './farm.js?v=8721b1b391e2';
-import {recordStep,drawFor} from './activity.js?v=8721b1b391e2';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=3ba649619b3f';
+import {gardenState} from './farm.js?v=3ba649619b3f';
+import {recordStep,drawFor} from './activity.js?v=3ba649619b3f';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
+ // Match the introductory market in both the client and server replay.
+ if(user.islandSeason===1&&(op==='buy'||op==='adopt')&&id>=3&&!(reefMilestones(tank)&4))return false;
  const farm=op==='survey'?user.farm||gardenState():args.rich?user.farm:null;
  if(args.rich&&!farm)return false;
  if(!care(tank,op,id,now,{...args,farm,random:drawFor(user)}))return false;

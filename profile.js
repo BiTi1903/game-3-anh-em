@@ -3,11 +3,11 @@ export function mergeBattle(user,receipt,rev){
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=8721b1b391e2';
-import {deviceFields} from './preferences.js?v=8721b1b391e2';
-import {installButton,bindInstall} from './mobile.js?v=8721b1b391e2';
-import {symbol} from './symbols.js?v=8721b1b391e2';
-const loadPlayer=()=>import('./player.js?v=8721b1b391e2');
+import {progressSender} from './activity.js?v=3ba649619b3f';
+import {deviceFields} from './preferences.js?v=3ba649619b3f';
+import {installButton,bindInstall} from './mobile.js?v=3ba649619b3f';
+import {symbol} from './symbols.js?v=3ba649619b3f';
+const loadPlayer=()=>import('./player.js?v=3ba649619b3f');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -21,7 +21,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=8721b1b391e2'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=3ba649619b3f'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -124,7 +124,7 @@ export function resume(){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=8721b1b391e2'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=3ba649619b3f'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -285,6 +285,6 @@ export function playerCloud({user,toast,panel,act}){
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=8721b1b391e2'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=3ba649619b3f'),loadStyles()]);
  openRecovery(api,account,backup)
 }
