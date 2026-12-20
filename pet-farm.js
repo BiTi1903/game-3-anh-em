@@ -1,14 +1,14 @@
-import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,homeYield} from './farm.js?v=910b745ba74e';
-import {art,emblem,farmIcon,aura} from './farm-art.js?v=910b745ba74e';
-import {options} from './closet.js?v=910b745ba74e';
-import {evolution} from './player.js?v=910b745ba74e';
-import {traits,talent} from './pet-traits.js?v=910b745ba74e';
-import {habitatScene} from './pet-habitat.js?v=910b745ba74e';
-import {mountMap,skyRoute} from './cloud-map.js?v=910b745ba74e';
-import {lowPower} from './render.js?v=910b745ba74e';
-import {gallery} from './pet-gallery.js?v=910b745ba74e';
-import {petFrame,petLine} from './pets.js?v=910b745ba74e';
-import {stage} from './doll.js?v=910b745ba74e';
+import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,homeYield} from './farm.js?v=87545f0df998';
+import {art,emblem,farmIcon,aura} from './farm-art.js?v=87545f0df998';
+import {options} from './closet.js?v=87545f0df998';
+import {evolution} from './player.js?v=87545f0df998';
+import {traits,talent} from './pet-traits.js?v=87545f0df998';
+import {habitatScene} from './pet-habitat.js?v=87545f0df998';
+import {mountMap,skyRoute} from './cloud-map.js?v=87545f0df998';
+import {lowPower} from './render.js?v=87545f0df998';
+import {gallery} from './pet-gallery.js?v=87545f0df998';
+import {petFrame,petLine} from './pets.js?v=87545f0df998';
+import {stage} from './doll.js?v=87545f0df998';
 
 const names=options.find(o=>o.slot===32).list;
 const tabs=['Vườn','Xưởng','Giao hàng','Đảo Pet','Nhiệm vụ'];

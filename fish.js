@@ -1,5 +1,5 @@
-import {aquarium,care,level,species,wait} from './aquarium.js?v=910b745ba74e';
-import {lowPower} from './render.js?v=910b745ba74e';
+import {aquarium,care,level,species,wait} from './aquarium.js?v=87545f0df998';
+import {lowPower} from './render.js?v=87545f0df998';
 
 function swimmer(c,f,t,selected){
  const {id}=f.data,[,,scale,pattern,edge]=species[id],v=t*4+id;

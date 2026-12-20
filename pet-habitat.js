@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=910b745ba74e';
-import {studio,group} from './models.js?v=910b745ba74e';
-import {rendererFor,lowPower,resolutionScale} from './render.js?v=910b745ba74e';
-import {buildIsland} from './pet-islands.js?v=910b745ba74e';
+import * as T from './three.module.min.js?v=87545f0df998';
+import {studio,group} from './models.js?v=87545f0df998';
+import {rendererFor,lowPower,resolutionScale} from './render.js?v=87545f0df998';
+import {buildIsland} from './pet-islands.js?v=87545f0df998';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
