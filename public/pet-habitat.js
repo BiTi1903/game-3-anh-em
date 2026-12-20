@@ -6,6 +6,15 @@ import {buildIsland} from './pet-islands.js';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
+// Roaming cadence, hop height and favourite landmark by permanent species ID.
+// Houses are private. Springs, caves and lanterns are shared.
+const habits=[null,
+ [1.9,.10,3],[2.4,.05,0],[1.4,.04,2],[2.6,.14,1],[1.1,.04,1],[1.8,.18,1],
+ [1.3,.10,3],[2.2,.19,1],[.82,.04,2],[3.1,.09,2],[1.45,.05,3],[1.65,.22,3],
+ [2.3,.21,3],[2.72,.14,2],[1.9,.18,1],[2.16,.1,3],[.86,.03,1],[2.62,.12,2],
+ [1.8,.16,3],[1.23,.15,1],[2.33,.19,2],[.94,.06,0],[2.81,.13,3],[.74,.03,1],
+ [1.82,.1,1],[2.48,.11,0],[1.55,.07,3],[1.7,.16,2],[1.21,.2,3]
+];
 export function habitatScene(){
  const canvas=document.createElement('canvas'),small=lowPower();
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
@@ -14,6 +23,9 @@ export function habitatScene(){
  const detail=!renderer.cpu&&document.body.dataset.graphics==='detail';
  const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{last=0}:undefined}),actors=new Map();
  const distant=studio({compact:true,distant:true});
+ // Scenery sits behind the selected high-detail pet. Cache the lighter
+ // terrain kit across visits and keep the actor's full articulated rig.
+ const terrainKit=small?distant:detail?studio({compact:true}):kit;
  const scaleFor=resolutionScale();
  let scale=1,ratio=1,dirty=true,settle=0,caret,covered=false;
  const light=new T.DirectionalLight(0xfff1e1,1.88);
@@ -46,16 +58,16 @@ export function habitatScene(){
   const token=id+'-'+grade+'-'+mastery+'-'+(id===active);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
-   a.x=null;a.wander=0;a.reactUntil=0;scene.add(a.root);return a
+   a.x=null;a.wander=0;a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
   }
   const root=group(scene),body=group(root);
   const maker=id===active?kit:distant;
   const rig=maker.petModel(body,id,grade,mastery);
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
-  const marker=kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
-  if(!small||maker===kit)kit.shade(root,0,.018,0,.96,.79);
-  return {root,body,rig,marker,maker,id,grade,mastery,diameter,foot:-box.min.y/diameter,seed:id*2.414}
+  const marker=maker===kit&&kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
+  if(maker===kit)kit.shade(root,0,.018,0,.96,.79);
+  return {root,body,rig,marker,maker,id,grade,mastery,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function frameIsland(){
   const focus=actors.get(active),factor=Math.max(0,1-1/zoom);
@@ -89,10 +101,10 @@ export function habitatScene(){
   renderer.setSize(width,height,false);
   const next=area+'/'+rx+'/'+host.dataset.rank+'/'+JSON.stringify(structures);
   if(key!==next){
-   if(world){kit.clear(world.island);world.island.removeFromParent()}
-   if(where){kit.clear(where.land);where.land.removeFromParent()}
+   if(world){terrainKit.clear(world.island);world.island.removeFromParent()}
+   if(where){distant.clear(where.land);where.land.removeFromParent()}
    where=park(scene,distant,structures,rx,rz);
-   key=next;world=buildIsland(scene,kit,area,rx,rz,+host.dataset.rank,false,atlas)
+   key=next;world=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,small)
   }
   const count=actors.size,split=count>3?Math.ceil(count/2):0;
   for(const a of actors.values()){
@@ -100,9 +112,11 @@ export function habitatScene(){
    a.homeX=((back?j:j-split)-(cols-1)/2)*Math.min(rx*.58,rx*1.79/cols);
    a.homeZ=(back?.22:split?2.23:1.51)-.32*(a.homeX/rx)**2;
    const size=Math.min(rx*(count===1?1.1:count===2?.78:1.68/cols),split?1.46:2.24)*(back?.94:1);
-   if(a.x==null||paused||caret&&active===a.id||a.previousWidth!==width){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
-   a.radius=size;
-   a.root.scale.setScalar(size);a.body.scale.setScalar(1/a.diameter)
+   if(a.x==null||paused||caret&&active===a.id||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
+   // Normalization fits the model. Restore a visible size difference
+   // between a hatchling, an adult and its awakened form.
+   a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0));
+   a.root.scale.setScalar(a.radius);a.body.scale.setScalar(1/a.diameter)
   }
   frameIsland();last=0
  }
@@ -129,29 +143,53 @@ export function habitatScene(){
    const walking=!reduced&&!paused&&!a.busy&&!(caret&&chosen);
    const called=walking&&now<a.until;
    if(walking&&!called&&now>=a.wander){
-    const rest=Math.random()<.19&&!chosen;
-    const friend=!rest&&!chosen&&Math.random()<.26&&[...actors.values()].find(b=>b!==a&&!b.busy&&Math.abs(b.homeX-homeX)<radius*1.6&&Math.abs(b.homeZ-homeZ)<radius);
-    a.wander=now+1900+Math.random()*3700;
+    const lodge=where.stops.find(b=>b.pet===a.id);
+    const visit=lodge||where.stops.find(b=>b.kind===a.habit[2]&&b.kind);
+    a.visit=visit&&Math.random()<.46?visit:null;
+    const rest=!chosen&&(a.visit?.kind===0||Math.random()<.14);
+    const friend=!rest&&!a.visit&&Math.random()<.38&&[...actors.values()].find(b=>
+     b!==a&&!b.busy&&!b.chase&&!b.visit&&!(caret&&b.id===active)&&!(b.nap>now)&&!(b.until>now)&&
+     Math.abs(b.homeX-homeX)<radius*1.85&&Math.abs(b.homeZ-homeZ)<radius);
+    a.wander=now+2200+Math.random()*3200;
     a.nap=rest?a.wander:0;
-    a.dx=friend?(friend.homeX-homeX)*.21:(Math.random()-.5)*Math.min(radius,rx*.48);
+    a.dx=(Math.random()-.5)*Math.min(radius,rx*.48);
     a.dz=(Math.random()-.5)*.68;
-    a.gait=.7+Math.random()*1.7;
+    a.gait=a.habit[0]*(.81+.38*Math.random());
+    a.chase=null;
     if(friend){
-     a.greet=friend.greet=now+1300;
+     const game={start:now,x:(homeX+friend.homeX)/2,z:(homeZ+friend.homeZ)/2,
+      radius:Math.min(radius,friend.radius)*.61};
+     a.chase=friend.chase=game;
+     a.lane=1;friend.lane=-1;
+     friend.wander=a.wander=now+3200;
      a.rig.react('pet');friend.rig.react('pet')
     }
    }
-   const asleep=walking&&!called&&!responding&&now<a.nap;
-   const mood=asleep?'Zzz':walking&&now<a.greet?'♥':'';
+   const play=walking&&!called&&a.chase;
+   const visit=walking&&!called&&a.visit;
+   const settled=visit&&Math.hypot(a.x-visit.x,a.z-visit.z)<radius*.73;
+   const asleep=walking&&!called&&!responding&&now<a.nap&&(!visit||settled);
+   const mood=asleep?'Zzz':play?now-play.start<900?'♥':'♪':settled?['♥','≈','✦','☀'][visit.kind]:'';
    if(mood!==a.mood){button.dataset.mood=mood;a.mood=mood}
    let dx=called?a.goalX:homeX+(walking?a.dx:0);
    let dz=called?a.goalZ:homeZ+(walking?a.dz:0);
+   if(play){
+    const arc=(now-play.start)*.00196;
+    dx=play.x+play.radius*a.lane*Math.cos(arc);
+    dz=play.z+play.radius*a.lane*Math.sin(arc)
+   }else if(visit){
+    dx=visit.x*.81;dz=visit.z*.76+.18
+   }
    if(walking&&!called)for(const b of actors.values()){
     if(a===b)continue;
     const x=dx-b.x,z=dz-b.z,d=Math.hypot(x,z),gap=.42*(radius+b.radius);
     if(d<gap&&d>.001){dx+=x*(gap/d-1);dz+=z*(gap/d-1)}
    }
-   const ease=Math.min(1,dt*(called?3.2:a.gait||2));
+   if(walking&&!called){
+    const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.86);
+    dx/=reach;dz/=reach
+   }
+   const ease=Math.min(1,dt*(called?3.2:play?6:a.gait||2));
    const stepX=(dx-a.x)*ease,stepZ=(dz-a.z)*ease;
    a.x+=stepX;a.z+=stepZ;
    root.position.set(a.x,0,a.z);
@@ -165,10 +203,13 @@ export function habitatScene(){
    const speed=Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
    const facing=responding||chosen&&caret?0:Math.atan2(stepX/radius*34,.35);
    body.rotation.y+=(facing-body.rotation.y)*Math.min(1,dt*5);
-   body.position.y=a.foot+.045+Math.abs(Math.sin(t*7+seed))*speed*.11-(asleep?.057:0);
-   body.rotation.z=asleep?.26:Math.sin(t*7+seed)*speed*.09;
+   const stride=Math.sin(t*(4+1.4*a.habit[0])+seed);
+   const lift=walking&&a.habit[1]>=.15&&!asleep?.095*(1+Math.sin(t*2.7+seed)):0;
+   body.position.y=a.foot+.045+Math.abs(stride)*speed*a.habit[1]+lift-(asleep?.057:0);
+   body.rotation.z=asleep?.26:stride*speed*.09;
+   body.rotation.x=settled&&visit.kind===1?.24+.12*stride:0;
    const far=side<75||Math.abs(point.x)>.78||a.z<.5;
-   const rigid=!chosen&&!responding&&(small||renderer.cpu||scale<=.71||far&&scale<.9);
+   const rigid=!chosen&&!responding&&(small||renderer.cpu||scale<=.71||far&&actors.size>=5||actors.size>7&&scale<.94);
    if(rigid&&!a.proxy){
     rig.animate(1.15);
     a.proxy=group(body);
@@ -180,7 +221,7 @@ export function habitatScene(){
     rig.animate(reduced&&!responding?0:asleep?0:t);a.nextPose=now+100
    }
    if(a.fx)a.fx.animate(reduced?0:t,responding,body.rotation.y);
-   a.marker.visible=chosen;
+   if(a.marker)a.marker.visible=chosen;
    if(side!==a.side){button.style.width=button.style.height=side+'px';a.side=side}
    const transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)';
    if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
@@ -293,6 +334,7 @@ export function habitatScene(){
     const id=+button.dataset.index,grade=+button.dataset.grade;
     const actor=actors.get(id)||make(id,grade,+button.dataset.mastery||0);
     actor.busy=button.hasAttribute('data-busy');
+   actor.visit=actor.chase=null;actor.wander=0;
     actor.mood=null;
     const gold=button.classList.contains('golden');
     if(id===active&&(!actor.fx||actor.gold!==gold)){
@@ -309,6 +351,6 @@ export function habitatScene(){
    a.reactUntil=performance.now()+1400;
    settle=a.reactUntil+500;dirty=true;a.rig.react(kind)
   },
-  dispose(){atlas.onload=null;detach();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
+  dispose(){atlas.onload=null;detach();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());if(terrainKit!==kit&&terrainKit!==distant)terrainKit.dispose(new T.Group());renderer.dispose();renderer.forceContextLoss()}
  }
 }

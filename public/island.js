@@ -138,7 +138,9 @@ export async function enterIsland(user,sendRoom){
   $('#menu').innerHTML=['Thời trang','Kho súng','Nhiệm vụ'].map((s,i)=>act(['dress','guns','quests'][i],emblem(i)+s+(i===2&&missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k))?'<i class="badge">!</i>':''),'glass')).join('')+act('ranks',emblem(3)+'Xếp hạng','glass')
 
  }
+ let shownCoins,shownXp;
  function drawHeader(){
+  shownCoins=user.coins;shownXp=user.xp;
   $('#profile').innerHTML=face(user.hero)+'<span class="profile-data"><span>'+esc(playerName())+ic('edit')+'</span><small>Cấp '+level()+'<progress value="'+(user.xp%100)+'" max="100"></progress></small></span>';
   for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
    const button=$('[data-act='+action+']');
@@ -219,7 +221,10 @@ export async function enterIsland(user,sendRoom){
  }
  function refresh(source){
   // Normal farm operations do not change the lobby avatar or party.
-  if(source==='farm'&&user.look[51]===evolution(user))return save();
+  if(source==='farm'&&user.look[51]===evolution(user)){
+   if(user.coins!==shownCoins||user.xp!==shownXp)drawHeader();
+   return save()
+  }
   user.look[51]=evolution(user);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()
  }
  function close(){modal.close();mode='';if(paused){paused=false;match.pauseGame(false)}}

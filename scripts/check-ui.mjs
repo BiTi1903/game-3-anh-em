@@ -74,6 +74,42 @@ try{
  assert.equal(await page.locator('.panTop [data-pan=book]').evaluate(e=>getComputedStyle(e).color),'rgb(18, 55, 86)');
  await click('.panTop [data-pan=back]');
  await page.locator('#map').waitFor();
+ // Reopen the same offline save with supplies for two deliveries. Start
+ // inside a ten-minute window to avoid a real clock rollover on CI.
+ await page.addInitScript(()=>{
+  const start=performance.now();
+  Date.now=()=>1800000010000+Math.floor(performance.now()-start);
+  const key='anh3.d1.local.v1',user=JSON.parse(localStorage.getItem(key));
+  user.coins=user.xp=0;
+  user.farm={nursery:2,hatched:[1],fed:{1:2},tutorial:true,food:5,harvests:18,barn:5,
+   stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
+  user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:Date.now()}))};
+  localStorage.setItem(key,JSON.stringify(user))
+ });
+ await page.reload();
+ const farm=(action,index)=>click('[data-farm='+action+']'+(index==null?'':'[data-index="'+index+'"]'));
+ await click('[data-act=farm]');
+ await reachable('[data-farm=seeds],[data-farm=exit],[data-farm=tab][data-index="2"]');
+ await farm('lift',0);
+ await farm('seeds');
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
+ await farm('dismiss');
+ await farm('tab',2);await farm('customer');
+ assert.ok(await page.locator('[data-farm=customer]').isDisabled());
+ await farm('tab',1);await farm('bench',1);
+ assert.match(await page.locator('[data-farm=cultivar][data-index="12"]').first().innerText(),/Thiếu 1 hạt hiếm/);
+ await farm('tab',3);await farm('nursery',1);await farm('inspect',1);
+ assert.equal(await page.locator('[data-farm=feed]').count(),0);
+ await farm('exit');
+ assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
+ assert.equal(await page.locator('#profile progress').getAttribute('value'),'3');
+ await click('#map');await click('#modal [data-act=fish]');await click('[data-reef=book]');
+ const hunger=page.locator('[data-vital="0"]'),initial=await hunger.innerText();
+ await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
+ await page.waitForFunction(value=>document.querySelector('[data-vital="0"]').textContent!==value,initial);
+ await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
+ assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
+ await reachable('[data-reef=close]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
 }finally{await browser.close()}

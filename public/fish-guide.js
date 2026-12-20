@@ -4,7 +4,7 @@ import {software} from './render.js';
 import {swimmer} from './reef-models.js';
 import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,forms,level,fishBonus,fishUpgrade} from './aquarium.js';
 
-export const portrait=(id,form=0,rare=false)=>'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'"></canvas>';
+export const portrait=(id,form=0,rare=false,mark=0)=>'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
 // Use the same skeleton, markings and attachments in the guide, at the shop
 // and underwater. Only draw visible specimens, one per frame, on a single CPU surface.
 export function illustrations(book){
@@ -17,8 +17,8 @@ export function illustrations(book){
  let raf=0;
  function picture(key){
   if(cache.has(key))return cache.get(key);
-  const [id,form,rare]=key.split('-').map(Number);
-  const model=swimmer(kit,scene,{id,form,rare,key:0},false,true);
+  const [id,form,rare,mark]=key.split('-').map(Number);
+  const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
   model.root.rotation.set(id===9?1.1:.08,-.28,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
@@ -81,12 +81,12 @@ export function speciesPage(tank,id,btn){
   '<div class="fishSpot" data-tier="'+rank+'">'+portrait(id)+'<div><h3>'+species[id][0]+'</h3><p>'+fieldNotes[id]+'</p></div></div>'+
   '<p><b>Chợ cá</b> · Bể '+(rank+1)+' · '+(species[id][1]||5)+' ngọc'+(shells?' và '+shells+' vỏ ốc':'')+'</p>'+
   (pair?'<p><b>Lai tạo</b> · '+species[pair[0]][0]+' + '+species[pair[1]][0]+' từ cấp 2, bể '+(rank+1)+'.</p>':'')+
-  '<div class="indexFilter">'+btn('offer','Đến chợ',id)+(pair?btn('tab','Lai tạo',2):'')+owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div>'
+  '<div class="indexFilter">'+btn('offer','Đến chợ',id)+(pair?btn('pair','Lai tạo',id):'')+owned.map(f=>btn('select','#'+(f.key+1)+' · '+forms[f.form],f.key)).join('')+'</div>'
 }
 export function progression(tank,f,btn,preview,free){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
- return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare)+
+ return '<div class="fishSpot" data-tier="'+neededRank(f.id)+'">'+portrait(f.id,shown,f.rare,f.mark)+
   '<div><b>'+(shown!==f.form?'Xem thử · ':'')+forms[shown]+'</b><p>+'+fishBonus({form:shown})+' ngọc mỗi bữa · Lặn nhanh hơn '+shown*10+'%</p>'+
   (plan?btn('preview',preview?'Xem hiện tại':'Xem bậc sau'):'<b>Đã đạt bậc cao nhất</b>')+'</div></div>'+
   (plan?'<article><b>'+forms[plan.form]+'<small>Cấp '+level(f)+'/'+plan.need+' · Thân '+f.bond+'/'+plan.bond+'</small><small>'+plan.cost+' ngọc'+(plan.shells?' · '+plan.shells+' vỏ ốc':'')+'</small></b>'+

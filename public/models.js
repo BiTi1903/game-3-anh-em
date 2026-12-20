@@ -41,8 +41,8 @@ export function studio({compact=false,redraw,distant=false}={}){
   const m=mesh(p,shape,c,x,y,z);m.scale.set(r,h,r);return m
  }
  function ball(p,x,y,z,a,b,d,c,seg=18){
-  if(compact)seg=Math.min(seg,distant?7:Math.max(a,b,d)>.30?14:8);
-  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
+  if(compact)seg=Math.min(seg,distant?(Math.max(a,b,d)<.043?5:7):Math.max(a,b,d)>.30?14:8);
+  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(distant?3:compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
  }
  function ring(p,x,y,z,r,t,c,flat=false,n=32){
   if(compact)n=Math.min(n,distant?9:14);

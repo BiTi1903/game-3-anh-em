@@ -53,14 +53,33 @@ export function dragonModel(pet,id,grade,kit){
    plume.rotation.y=s*.39
   }
   if(!small){
-   const strand=group(head,.058*s,-.073,.212);whiskers.push(strand);
+   const strand=group(head,.058*s,-.073,.212);
+   if(!compact)whiskers.push(strand);
    const points=[[0,0,0],[s*.083,-.029,-.01],[s*.163,-.011,-.023],[s*.192,.019,-.033]];
    for(let j=1;j<points.length;j++)bar(strand,points[j-1],points[j],.007-.0013*j,gold);
    dot(strand,...points.at(-1),.008,light)
   }
   const wing=group(rig,s*.102,.003,-.089);
   wings.push(wing);
-  wing.scale.setScalar(small?.59+.031*tier:sea?.67:1+.039*tier);
+  wing.scale.setScalar((small?.59:sea?.67:1)*(1+.055*tier));
+  if(tier>=2){
+   // Adult wing tips branch into vanes, fins or hooked scales.
+   for(let j=0;j<(sea?3:2);j++){
+    const angle=.49+j*.32;
+    const vane=blade(wing,fire?'crest':'quill',s*.158,.048-.051*j,-.038,s*(sea?.24:.139),
+     .29-.036*j,-s*(angle+(sea?.7:0)),j?light:gold);
+    vane.rotation.x=sea?.52:-.2
+   }
+   blade(chest,'scale',s*.094,.01,.082,s*.19,.21,-s*1.1,deep);
+   blade(chest,'scale',s*.112,.031,.094,s*.132,.152,-s*1.1,fire?gold:light)
+  }
+  if(tier===3){
+   for(let j=0;j<3;j++){
+    const arc=blade(head,wind?'crest':'quill',s*.116,.103-.03*j,-.065,s*.141,
+     .186-.02*j,-s*(.85+j*.37),j===1?light:gold);
+    arc.rotation.x=-.62
+   }
+  }
   if(mastery){
    // Faceted diadem, trailing pinions and a second pair of antlers.
    const gem=[0,light,0xe7bcff,0xffdd73][mastery];
@@ -86,7 +105,7 @@ export function dragonModel(pet,id,grade,kit){
   }
   for(const d of [-1,1]){
    const paw=group(chest,s*.092,-.021,d*.082);
-   paws.push(paw);
+   if(!compact||d===1)paws.push(paw);
    if(sea)blade(paw,'quill',0,0,0,.143,.158,-s*2.12,light);
    else{
     ball(paw,.026*s,-.052,0,.049,.084,.053,coat,11);
@@ -96,15 +115,18 @@ export function dragonModel(pet,id,grade,kit){
   }
  }
  for(let i=0;i<=tier;i++)blade(head,'scale',0,.07+.034*i,.151-.019*i,.066,.078,0,i?gold:light);
+ // Compact rigs share a joint across each pair of tail plates.
+ let lastPlate;
  for(let i=0;i<(small?4:sea?9:7);i++){
-  const prev=joints.at(-1),width=.083-i*.007;
-  const part=prev?group(prev,0,0,-.054):group(chest,0,-.017,-.113);
-  joints.push(part);
+  const width=.083-i*.007;
+  const part=lastPlate?group(lastPlate,0,0,-.054):group(chest,0,-.017,-.113);
+  lastPlate=part;
+  if(!compact||i%2===0)joints.push(part);
   ball(part,0,0,-.024,width,width*.91,.072,coat,10);
   blade(part,'crest',0,width*.71,-.015,.082,.061+.011*tier,0,i%2?deep:gold).rotation.x=-.72
  }
  for(const s of sides){
-  const plume=blade(joints.at(-1),'quill',0,0,-.027,.17,.174,s*.56,fire?gold:light);
+  const plume=blade(lastPlate,'quill',0,0,-.027,.17,.174,s*.56,fire?gold:light);
   plume.rotation.order='XYZ';plume.rotation.x=-1.36
  }
  if(grade>=7){
@@ -122,21 +144,28 @@ export function dragonModel(pet,id,grade,kit){
   const u=Math.max(0,Math.min(1,(t-start)/1.5)),pulse=Math.sin(u*Math.PI);
   const hop=action==='play'?pulse:0,love=action==='pet'?pulse:0;
   const wave=t*(sea?1.9:fire?3.46:2.78);
+  const soar=(tier+1)*.013*Math.max(0,Math.sin(wave*.47))**3;
+  const dive=sea?.095*Math.sin(wave*1.5):fire?-.12*hop:0;
   rig.scale.setScalar(small?.7:sea?.82:.96);
-  rig.position.y=.022+.046*Math.sin(wave)+hop*.09;
+  rig.position.y=.022+.046*Math.sin(wave)+hop*(wind?.142:.09)+soar;
+  rig.rotation.x=dive+soar*Math.cos(wave)*2;
+  rig.position.x=sea?.046*Math.sin(wave):small?.026*Math.cos(wave):0;
   rig.rotation.y=(sea?-.49:-.31)+.26*Math.sin(wave*.61)+hop*.97;
-  rig.rotation.z=.069*Math.cos(wave)+love*.16;
+  rig.rotation.z=(wind?.128:.069)*Math.cos(wave)+love*.16+(sea?.28*hop:0);
   head.rotation.y=.16*Math.cos(wave*.58);head.rotation.x=.1*Math.sin(wave+.6)+love*.29-.25*hop;
   gaze.scale.y=love>.27||(t+id*.17)%4<.11?.15:1;
   for(let i=0;i<wings.length;i++){
    const side=sides[i];
-   wings[i].rotation.z=side*(.044+(.36+hop*.35)*Math.cos(wave*1.64));
+   const beat=wave*(small?2.3:sea?1.22:1.64);
+   wings[i].rotation.z=side*(.044+(fire?.43:.36)*Math.cos(beat)+hop*.35*Math.cos(beat));
+   wings[i].rotation.x=sea?.29*Math.sin(wave):-.081*hop;
    wings[i].rotation.y=side*(.36+.27*Math.sin(wave*1.64));
    if(whiskers[i])whiskers[i].rotation.z=side*.19*Math.sin(wave*1.3)
   }
   for(let i=0;i<joints.length;i++){
-   joints[i].rotation.y=.19*Math.sin(wave-.54*i);
-   joints[i].rotation.x=.145*Math.cos(wave-.51*i)+.069
+   const j=compact?i*2:i;
+   joints[i].rotation.y=(compact?.29:.19)*Math.sin(wave-.54*j);
+   joints[i].rotation.x=(compact?.22:.145)*Math.cos(wave-.51*j)+(compact?.103:.069)
   }
   for(let i=0;i<paws.length;i++)paws[i].rotation.x=.24*Math.sin(wave+i*2)+.42*hop;
   aura(t,hop,love)

@@ -88,11 +88,13 @@ test('The press, fish and home construction share resources without repeated cha
 });
 
 test('Timed orders expire and watering credits and gifts survive a reload exactly once',()=>{
- const u=resident({stock:Array(9).fill(3)}),before=reload(u);
+ const u=resident({stock:Array(9).fill(5)}),before=reload(u);
  const v=visitor(u.farm,now);
  assert.ok(!tend(u,1,'customer',v.turn,0,v.ready));
  assert.ok(tend(u,1,'customer',v.turn,0,now));
+ assert.equal(u.farm.visitor,v.turn);
  assert.ok(!tend(u,1,'customer',v.turn,0,now));
+ assert.ok(!tend(player(reload(u)),1,'customer',v.turn,0,now+1));
  assert.ok(validEconomy(u,before));
  const gifts=[{kind:'water',id:'1-0000000001'},{kind:'gift',id:'1-aabbccddee'}];
  assert.equal(receiveGifts(u,gifts,now).length,2);

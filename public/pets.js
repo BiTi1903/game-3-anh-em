@@ -85,6 +85,7 @@ export function makePet(parent,id,kit,grade=0){
  }
  kit.carve(body,'petFace',kit.pelt(coat)).scale.set(tiger||lion?.198:.186,height,.164);
  let jaw,mane;
+ const streamers=[];
  if(phoenix){
   const shade=[0x234997,0xb32a54,0x711a63,0x362684][id-12],tip=[0xb4ffff,0xffdb55,0xffb331,0xbbffff][id-12];
   if(id>=14){
@@ -93,6 +94,11 @@ export function makePet(parent,id,kit,grade=0){
   }
   for(const s of sides){
    const wing=hinge(.133*s,.001,-.057,s,.32,3.6,.44);
+    if(tier>=2)for(let j=0;j<tier;j++){
+     const streamer=kit.carve(wing,'quill',j===1?tip:shade,.139*s,.038,-.033);
+     streamer.rotation.z=-s*(.74+j*.27);
+     streamer.scale.set(.186,.278+.048*tier-.041*j,.26)
+    }
     // Long primary feathers with a lighter, tapered inner fan.
     for(let j=0;j<5;j++){
      const feather=group(wing);
@@ -111,7 +117,13 @@ export function makePet(parent,id,kit,grade=0){
    ball(body,0,.189,-.024,.036,.119,.033,shade,10);
    for(let i=-2;i<=2;i++){
     const tail=hinge(i*.034,-.085,-.103,1,i*.41,2.7+i*.13,.117);
+    streamers.push(tail);
     tail.rotation.x=.64;
+    tail.scale.y=1+.092*tier;
+    if(tier){
+     ball(tail,0,-.306,.038,.031,.061,.016,shade,9);
+     ball(tail,0,-.317,.047,.019,.033,.014,tier===3?kit.glow(tip):tip,8)
+    }
     kit.carve(tail,'quill',i===0?silk(coat):i%2?shade:coat).scale.set(.315,-.437,.49);
     ball(tail,0,-.244,.018,.032,.115,.018,tip,8)
    }
@@ -353,7 +365,15 @@ export function makePet(parent,id,kit,grade=0){
    body.position.y+=.047+.056*Math.sin(t*3);
    body.rotation.x+=.12*Math.cos(t*3);
    body.rotation.z+=(phoenix?.21:.097)*Math.sin(t*2.1);
-   if(!playing)body.rotation.y=.72*Math.sin(t*2.1)
+   const dance=(id===13?1.8:1.24)*t;
+   if(!playing)body.rotation.y=.67*Math.sin(dance);
+   body.position.x=(.028+.01*tier)*Math.sin(dance*2);
+   body.position.y+=.055*hop+.016*tier*Math.sin(dance);
+   for(let i=0;i<streamers.length;i++){
+    const tail=streamers[i];
+    tail.rotation.x=.7+.14*Math.cos(dance+i*.44)+hop*.29;
+    tail.rotation.y=.19*Math.sin(dance*2-i*.51)
+   }
   }
   if(dolphin){
    if(!playing)body.rotation.y=-.65+.22*breath;

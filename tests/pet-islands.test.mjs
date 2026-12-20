@@ -42,16 +42,17 @@ test('A favorite gives one bonus portion and preserves leftovers without skippin
   assert.equal(u.farm.stock[idx],2)
  }
 });
-test('Work pays the original skill tier once across reload, even when awakened mid-job',()=>{
+test('Work locks awakening until collection and pays the original skill tier once across reload',()=>{
  let u=resident([1],{fed:{1:65}});
  assert.ok(tend(u,1,'work',0,0,100));
  const job=u.farm.homes[0];
- assert.ok(tend(u,1,'awaken'));
+ assert.ok(!tend(u,1,'awaken'));
  u=reload(u);
  const amount=homeYield(0,10,1,false);
  assert.ok(tend(u,1,'gather',0,0,job.ready));
  assert.equal(u.farm.food,amount.food);
  assert.equal(tend(u,1,'gather',0,0,job.ready),false);
+ assert.ok(tend(u,1,'awaken'));
  assert.ok(tend(u,1,'work',0,0,job.ready));
  u=reload(u);
  assert.ok(u.farm.homes[0].awakened);

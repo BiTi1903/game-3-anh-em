@@ -76,7 +76,9 @@ test('Four habitats have distinct residents and a stored job pays at its startin
   assert.equal(tend(u,h.pets[1],'work',i,0,0),false);assert.equal(u.farm.stock[h.crop],old-1);
   assert.ok(homeYield(i,10).seconds<h.seconds&&homeYield(i,10).stars>h.stars)
  }
- assert.ok(tend(u,1,'feed'));
+ assert.ok(!tend(u,1,'feed'));
+ // Legacy saves could contain a level gained during a job.
+ u.farm.fed[1]=5;
  u=reload(u);
  for(const [i,h] of habitats.entries()){
   const t=h.seconds*1000,food=u.farm.food;
@@ -126,7 +128,8 @@ test('Awakening is paid once per max-level pet and only the garden helper grants
  }
 });
 
-test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',()=>{
+test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',t=>{
+ t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
  let u=player({farm:{harvests:17,stars:40}});
  assert.equal(tend(u,0,'improve',1),false);
  assert.equal(tend(u,0,'plot',6),false);
@@ -149,7 +152,8 @@ test('Higher terraces unlock in order, keep upgrades and award bonuses within st
  assert.equal(u.farm.stock[0],24)
 });
 
-test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnight and never doubles as watering',()=>{
+test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnight and never doubles as watering',t=>{
+ t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
  let now=Date.parse('2026-03-10T16:59:59Z');
  let u=player({farm:{harvests:74}});
  const act=(op,i=0)=>tend(u,0,op,i,0,now);
@@ -161,4 +165,16 @@ test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnigh
  assert.equal(u.farm.stars,0);assert.ok(act('plot',12));
  u=reload(u);assert.equal(act('rain'),false);
  now+=1000;assert.ok(act('rain'));assert.ok(act('plot',12))
+});
+
+test('A mutated plant retains its bonus through rain and reload without a watering star',t=>{
+ t.mock.method(Math,'random',()=>0);
+ let u=player({farm:{harvests:75}});
+ assert.ok(tend(u,0,'plot',9,0,100));
+ assert.ok(u.farm.plots[9].rare);
+ assert.ok(tend(u,0,'rain',0,0,101));
+ u=reload(u);
+ assert.ok(tend(u,0,'plot',9,0,101));
+ assert.equal(u.farm.stars,3);
+ assert.equal(u.farm.seeds,1)
 });

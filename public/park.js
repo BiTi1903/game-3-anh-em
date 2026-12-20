@@ -1,3 +1,4 @@
+import {locationOf} from './farm.js';
 import {group} from './models.js';
 
 // Perimeter plots are distributed around the cove so the first four are
@@ -6,11 +7,13 @@ export function park(parent,kit,list,rx,rz){
  const land=group(parent),still=group(land),flow=group(land);
  const {ball,box,cyl,ring,bar,glow}=kit;
  const colors=[0xc7614b,0x466eaa,0x4a998b,0xb46691];
- for(const {slot,kind,pet,rank=1} of list){
-  const a=(slot%4*3+Math.floor(slot/4)+1.55)*Math.PI/6;
-  const x=rx*.89*Math.sin(a),z=-rz*.86*Math.cos(a);
+ const stops=[];
+ for(const item of list){
+  const {kind,pet,rank=1}=item,place=locationOf(item);
+  const x=rx*place.x,z=rz*place.z;
+  stops.push({kind,pet,x,z});
   const m=group(still,x,.06,z);
-  m.rotation.y=-.54*Math.sin(a);
+  m.rotation.y=-.6*place.x;
   m.scale.setScalar(1+.085*(rank-1));
   if(rank>1)ring(m,0,.061,0,.54,.034,0xfbd37b,true,14);
   if(rank===3)for(const d of [-1,1]){
@@ -45,14 +48,15 @@ export function park(parent,kit,list,rx,rz){
   }
  }
  kit.batch(still);kit.batch(still,true);kit.batch(flow,true);
- return {land,animate(t){if(flow.children.length)flow.position.y=Math.sin(t*7)*.054}}
+ return {land,stops,animate(t){if(flow.children.length)flow.position.y=Math.sin(t*7)*.054}}
 }
 
 // A single coloured mesh for the chosen pet's signature, reused each frame.
 export function signature(root,id,kit,golden){
  const {ball,glow,ring}=kit;
  const effect=group(root);
- const fire=[6,12,14].includes(id),bird=id===13||id===15;
+ const dragon=[6,12,14,20].includes(id),bird=id===13||id===15;
+ const spark=id===6?0x8bffd7:id===12?0xa5eaff:id===20?0x5dc9ef:0xff6c21;
  if(id===8){
   [0xff6594,0xffb553,0xffef94,0x66efba,0x84cfff].forEach((color,i)=>{
    for(let j=0;j<=18;j++){
@@ -68,10 +72,14 @@ export function signature(root,id,kit,golden){
   if(id===9){y*=.24;color=0xdbf9ff;r*=1.6}
   if(id===8){color=0xbcfaff;y*=.52;z*=.6}
   if(id===10){x=(j%2?1:-1)*(.26+.12*u);y=.14+u*.65;z=.39;color=0xffb233}
-  if(fire){x*=.31*u;y=.4+.16*u+.083*Math.cos(angle);z=.2+u*.82;r=.077*(1-.65*u);color=j%3?0xff6c21:0xffdf58}
-  if(bird){x*=.45+u*.7;z=-u*.64;y=.46*u;color=j%2?0xff9970:0xffd137}
+  if(dragon){
+   x*=id===12?.58:.31*u;y=.4+.16*u+.083*Math.cos(angle);
+   z=.2+u*.82;r=.077*(1-.65*u);color=j%3?spark:id===14?0xffdf58:0xfffada;
+   if(id===20){x+=.12*Math.sin(8*u);y+=.3*u}
+  }
+  if(bird){x*=.45+u*.7;z=-u*.64;y=.46*u;color=id===15?j%2?0x8acfff:0xf6eeff:j%2?0xff9970:0xffd137}
   if(id===29){x=.24*Math.sin(7*u);y=.33+.19*Math.cos(7*u);z=-u*1.19;color=j%3?0xaba3ff:0x6cffff}
-  ball(effect,x,y,z,r,r*(bird?2.2:1),fire?r*1.9:r,glow(color),6)
+  ball(effect,x,y,z,r,r*(bird?2.2:1),dragon?r*1.9:r,glow(color),6)
  }
  kit.batch(effect,true);
  return {effect,animate(t,react,yaw){
@@ -79,6 +87,6 @@ export function signature(root,id,kit,golden){
   effect.visible=pulse>.08;
   effect.scale.setScalar(.7+pulse*.36);
   effect.position.y=.038*Math.sin(t*5);
-  effect.rotation.y=yaw+(fire?.49*Math.sin(t*1.56):bird||id===9?t:0)
+  effect.rotation.y=yaw+(dragon?.49*Math.sin(t*1.56):bird||id===9?t:0)
  }}
 }

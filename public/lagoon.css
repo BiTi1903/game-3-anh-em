@@ -80,3 +80,23 @@
 .lagoon .ornamentTools{display:flex;justify-content:end;gap:5px;flex-wrap:wrap;max-width:64%}
 #tableGames .lagoon .ornamentTools button{font-size:12px;padding-inline:7px}
 .lagoon .reefDepth[hidden]{display:none}
+
+/* Regional light on the painted backdrop also works without GPU shaders. */
+.lagoon[data-region="1"]:before{background-color:#25ad7f59;background-blend-mode:multiply}
+.lagoon[data-region="2"]:before{background-color:#985dcc70;background-blend-mode:multiply}
+.lagoon[data-region="3"]:before{background-color:#202b95aa;background-blend-mode:multiply}
+.lagoon[data-region="4"]:before{background-color:#db935959;background-blend-mode:multiply}
+.lagoon .traits,.lagoon .careTip{color:#216564;font-size:14px;font-weight:800;margin:8px 0}
+.lagoon .vitals span{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 10px}
+.lagoon .vitals span:nth-child(odd){background:#f8eccd;color:#775129}
+.lagoon details{padding:7px 10px;border-radius:12px;background:#e8eff5}
+.lagoon summary{cursor:pointer;font-weight:800}
+.lagoon .seabed{--tide:#26817d;background:linear-gradient(120deg,#fff,#edf8f9);border:1px solid #c5dfdf;border-left:5px solid var(--tide);border-radius:16px;margin:10px 0;padding:0 10px}
+.lagoon .seabed[data-zone="1"]{--tide:#8458a5}
+.lagoon .seabed[data-zone="2"]{--tide:#4363a3}
+.lagoon .seabed[data-zone="3"]{--tide:#b06028}
+.lagoon .seabed article:last-child{border-bottom:0;color:var(--tide)}
+#tableGames .lagoon button[data-reef=survey],#tableGames .lagoon button[data-reef=return]:enabled,#tableGames .lagoon button[data-reef=hatch]:enabled{background:linear-gradient(#fff2a2,#efb651);color:#583510;box-shadow:0 3px #b77735}
+#tableGames .lagoon .indexFilter [data-reef=region]:disabled{color:#4b6874;background:#dfe9eb;opacity:1}
+#tableGames .lagoon .indexFilter [data-reef=region][aria-pressed=true]{color:white;background:#155464}
+.lagoon header strong{overflow:hidden;text-overflow:ellipsis}
