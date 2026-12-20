@@ -14,7 +14,11 @@ export function skyRoute(){
 export function mountMap(view,position){
  view.scrollLeft=position.x*(view.scrollWidth-view.clientWidth);
  view.scrollTop=position.y*(view.scrollHeight-view.clientHeight);
- let drag;
+ let drag,frame=0;
+ function flush(){
+  frame=0;
+  if(drag?.active)view.scrollTo(drag.toX,drag.toY)
+ }
  view.onscroll=()=>{
   if(view.scrollWidth>view.clientWidth)position.x=view.scrollLeft/(view.scrollWidth-view.clientWidth);
   if(view.scrollHeight>view.clientHeight)position.y=view.scrollTop/(view.scrollHeight-view.clientHeight)
@@ -25,9 +29,15 @@ export function mountMap(view,position){
  view.onpointermove=e=>{
   if(!drag||!(e.buttons&1))return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.abs(dx)+Math.abs(dy)<6)return;
-  view.setPointerCapture(e.pointerId);
-  view.scrollTo(drag.left-dx,drag.top-dy)
+  if(!drag.active){
+   if(Math.abs(dx)+Math.abs(dy)<6)return;
+   view.setPointerCapture(e.pointerId);drag.active=true
+  }
+  drag.toX=drag.left-dx;drag.toY=drag.top-dy;
+  if(!frame)frame=requestAnimationFrame(flush)
  };
- view.onpointerup=view.onpointercancel=()=>{drag=null}
+ view.onpointerup=view.onpointercancel=()=>{
+  if(frame){cancelAnimationFrame(frame);flush()}
+  drag=null
+ }
 }

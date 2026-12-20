@@ -1,5 +1,5 @@
-import {enableMeter} from './frame-meter.js?v=b89edb9093db';
-const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường khi chơi đơn',colorAssist:'Tìm màu · Tăng tương phản'};
+import {enableMeter} from './frame-meter.js?v=5cd25de53ac8';
+const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
@@ -47,9 +47,10 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
  }
  const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Giao diện','compactLobby','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
- const scroll=modal.querySelector('.preferences')?modal.scrollTop:0;
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mục tiêu 60 FPS · Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · vải, ánh sáng và hiệu ứng')+'</small>'+option('showFps')+'</div>'+list+'</div>'+act('help','Cách chơi','light primary'),'settings');
- modal.scrollTop=scroll;
+ const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · tăng chi tiết')+'</small>'+option('showFps')+'</div>'+list+'</div>'+
+  (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary'),'settings');
+ modal.querySelector('.body').scrollTop=scroll;
  for(const el of modal.querySelectorAll('[data-volume]')){
   el.oninput=()=>{
    user[el.dataset.volume]=Number(el.value);

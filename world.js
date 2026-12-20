@@ -1,6 +1,6 @@
-import {aquarium,care} from './aquarium.js?v=b89edb9093db';
-import {gardenState} from './farm.js?v=b89edb9093db';
-import {recordStep,drawFor} from './activity.js?v=b89edb9093db';
+import {aquarium,care} from './aquarium.js?v=5cd25de53ac8';
+import {gardenState} from './farm.js?v=5cd25de53ac8';
+import {recordStep,drawFor} from './activity.js?v=5cd25de53ac8';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
@@ -9,5 +9,45 @@ export function fishAction(user,op,id,args={},now=Date.now()){
  if(!care(tank,op,id,now,{...args,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
  recordStep(user,now,1,op,id,args);
+ return true
+}
+
+// One new start for the three connected areas. An older save can be brought
+// back once. The server replays the same transition, including pending actions.
+export function changeSeason(user,restore=false,at=Date.now()){
+ const farm=gardenState(user.farm),tank=aquarium(user.aquarium,at);
+ if(restore){
+  if(user.islandSeason!==1||!user.islandArchive)return false;
+  const previous=user.islandArchive;
+  user.farm=gardenState(previous.farm);
+  user.farm.mail=[...new Set([...user.farm.mail,...farm.mail])].slice(-96);
+  user.aquarium=aquarium(previous.aquarium,at);
+  user.islandSeason=2;
+  delete user.islandArchive
+ }else{
+  if(user.islandSeason)return false;
+  const first=gardenState(),start=aquarium({},at);
+  if(JSON.stringify(farm)!==JSON.stringify(first)||JSON.stringify(tank)!==JSON.stringify(start)){
+   user.islandArchive={farm,aquarium:tank}
+  }
+  // Keep the receipt list so delivered gifts cannot be claimed twice.
+  first.mail=farm.mail;
+  user.farm=first;user.aquarium=start;user.islandSeason=1
+ }
+ if(user.look){
+  if(restore){
+   const old=user.islandPreferences||{};
+   user.petNames=old.names;user.farmPin=old.pin;user.reefFocus=old.focus;
+   user.look[32]=user.farm.hatched.includes(old.pet)?old.pet:0;
+   delete user.islandPreferences
+  }else{
+   if(user.islandArchive)user.islandPreferences={names:user.petNames,pin:user.farmPin,focus:user.reefFocus,pet:user.look[32]};
+   delete user.petNames;delete user.farmPin;delete user.reefFocus;
+   user.look[32]=0
+  }
+  delete user.reefTools;
+  user.look[51]=0
+ }
+ recordStep(user,at,3,restore?1:0);
  return true
 }
