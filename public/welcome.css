@@ -26,7 +26,7 @@
 .myCharacter p{margin:.4em 0 .7em;color:#236fb0}
 .myCharacter h3{overflow-wrap:anywhere}
 .myCharacter small{font:.9em/1.4 Text}
-#switcher #heroName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.18em .2em;max-width:9em;line-height:1.2}
+#switcher #heroName{white-space:nowrap;overflow:hidden;padding:.18em .2em;max-width:9em;line-height:1.2}
 @media(max-width:360px){#gate #gender button{padding:0 6px}#gate #firstName{padding-inline:8px}}
 .pair.single{height:clamp(120px,21dvh,215px)}
 .pair.single canvas{transform:none}

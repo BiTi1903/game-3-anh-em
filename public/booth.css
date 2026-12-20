@@ -20,8 +20,8 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
 #paper img{user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 #focusSticker{position:absolute;aspect-ratio:1;translate:-50% -50%;border:2px dashed white;outline:1px solid #953e7c;border-radius:18%;pointer-events:none}
 #bpCountdown{position:absolute;inset:0;background:#290c4e40;display:grid;place-items:center;color:white;font-size:clamp(56px,8vw,100px);text-shadow:0 .06em #91246b,0 .08em .22em #451253}
-#bpPeople{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.37em;margin-top:.66em}
-#bpPeople span{padding:.49em .25em;text-align:center;border-radius:.86em;border:1px solid transparent;font-size:.9em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#bpPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:.37em;margin-top:.66em}
+#bpPeople span{padding:.49em .25em;text-align:center;border-radius:.86em;border:1px solid transparent;font-size:clamp(11px,.86em,15px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 #bpPeople .here{background:#ffe5f0;color:#a32560;border-color:#ffbcd6}
 #bpPeople .away{background:#fff;border:1px dashed #cdafd3;color:#876a94}
 #bpPeople .ok{background:#dbf8eb;color:#087553;border-color:#89d8bb}
@@ -35,7 +35,7 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
 .bpFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}
 .bpFields label{display:grid;min-width:0;font-size:.94em;gap:.3em;margin:0;color:#6a3a64}
 .bpFields label:last-child{grid-column:1/-1}
-.bpFields select{color:#452254;background:white;min-height:3em;min-width:0;width:100%;font:1.03em Nunito;border-radius:.85em;border:2px solid #ebd3e9;padding:0 .48em;text-overflow:ellipsis}
+.bpFields select{color:#452254;background:white;min-height:3em;min-width:0;width:100%;font:1.03em Nunito;border-radius:.85em;border:2px solid #ebd3e9;padding:0 .48em;font-size:clamp(12px,3.2vmin,16px)}
 #booth input{accent-color:#d23582}
 .bpPanel label:has(input[type=range]){margin:0;display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.6em;font-size:.96em;min-height:2.45em}
 .bpPanel input[type=range]{padding:0;width:100%;margin:0;border:0;height:2.2em;background:none;cursor:pointer;touch-action:pan-y}

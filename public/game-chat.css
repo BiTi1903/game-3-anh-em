@@ -70,7 +70,7 @@
  max-width:min(92vw,410px);width:max-content;font-size:14px;border-radius:16px
 }
 #gameChatPop b{color:#ffdc75;white-space:normal;overflow-wrap:anywhere;max-width:min(48vw,17ch);flex:none}
-#gameChatPop span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gameChatPop span{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 #gameChatPop.gcReaction span{font-size:26px}
 @media(prefers-reduced-motion:no-preference){
  #gameChat{animation:gcIn .16s ease-out}
@@ -110,7 +110,7 @@
 .friendRows{max-height:min(31dvh,210px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .friendRows>div,.friendCopy{display:flex;align-items:center;gap:7px}
 .friendRows>div{margin-top:6px;border-radius:12px;background:#f7fdff;padding:4px 5px 4px 12px}
-.friendRows span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friendRows span{flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 .friendRows button,.friendCopy button{min-width:75px;padding:4px 10px;min-height:39px;font-size:14px;border-radius:12px}
 .friendRows button:disabled{opacity:.78;box-shadow:none;border-color:#478c92;background:#126d69}
 .friendCopy button{flex:1}

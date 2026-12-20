@@ -91,6 +91,34 @@ try{
  await click('[data-act=farm]');
  await reachable('[data-farm=seeds],[data-farm=exit],[data-farm=tab][data-index="2"]');
  await farm('lift',0);
+ const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
+ await farm('plot',0);
+ assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='growing'));
+ await farm('floor',0);await farm('potInfo',0);
+ const pot=page.locator('.potPreview');
+ const style=()=>pot.evaluate(el=>getComputedStyle(el).backgroundPosition);
+ const atlasSizes=await page.evaluate(async()=>{
+  const {potStyle}=await import('./planters.js');
+  return Promise.all(Array.from({length:5},async(_,t)=>{
+   const probe=document.createElement('i'),positions=new Set();
+   for(let rank=0;rank<4;rank++)for(let style=0;style<4;style++){
+    probe.style.cssText=potStyle(t,{style,rank});
+    positions.add(probe.style.backgroundPosition)
+   }
+   const image=new Image();
+   image.src=probe.style.backgroundImage.split('"')[1];
+   await image.decode();
+   return positions.size===16&&image.naturalWidth===image.naturalHeight&&image.naturalWidth>=4*144
+  }))
+ });
+ assert.ok(atlasSizes.every(Boolean));
+ const initialStyle=await style();
+ await farm('style',0);
+ assert.notEqual(await style(),initialStyle);
+ await farm('dismiss');
+ await farm('tab',3);
+ await reachable('[data-farm=homes][data-index="0"],[data-farm=zoom]');
+ await farm('tab',0);
  await farm('seeds');
  assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
  await farm('dismiss');
@@ -110,6 +138,11 @@ try{
  await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
  assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
  await reachable('[data-reef=close]');
+ await click('[data-reef=tab][data-id="1"]');
+ assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
+ await click('[data-reef=buy][data-id="1"]');
+ assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
+ await reachable('.lagoon .bar button,.lagoon .reefView button,[data-reef=library]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
 }finally{await browser.close()}

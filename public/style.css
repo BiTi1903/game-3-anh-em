@@ -44,7 +44,7 @@ aside{position:absolute;right:var(--pad);bottom:4.7%;width:calc(25 * var(--u));d
 .party-title svg{color:#52e6ff}.party-title b{margin-left:auto;color:#ffde4b;font-size:.9em}
 .slots{gap:.5em;flex-direction:column}
 .player,.empty{width:100%;border-radius:.72em;padding:0 .65em;gap:.65em;height:min(6.05dvh,3.28em);font-size:1em}
-.player{background:linear-gradient(90deg,#2a6db0,#285990);border:1.5px solid #65bdff}.player .face{width:min(4.85dvh,2.65em);border:.1em solid white;border-radius:.55em}.player span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player{background:linear-gradient(90deg,#2a6db0,#285990);border:1.5px solid #65bdff}.player .face{width:min(4.85dvh,2.65em);border:.1em solid white;border-radius:.55em}.player span:nth-child(2){white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 .player svg{margin-left:auto;width:1.55em;height:1.55em}.player small{color:#b7ff9a}
 .empty{color:#c7e4ff;border:2px dashed #80b6e0a6;background:#0b214640;font-family:Text}.empty svg{width:1.15em}
 .actions{gap:.65em;margin-top:.28em}.actions button{flex:1;height:min(5.6dvh,2.85em);font-size:.94em}

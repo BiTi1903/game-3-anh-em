@@ -138,10 +138,24 @@ export async function enterIsland(user,sendRoom){
   $('#menu').innerHTML=['Thời trang','Kho súng','Nhiệm vụ'].map((s,i)=>act(['dress','guns','quests'][i],emblem(i)+s+(i===2&&missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k))?'<i class="badge">!</i>':''),'glass')).join('')+act('ranks',emblem(3)+'Xếp hạng','glass')
 
  }
+ // Measure only when a visible name plate changes size, never on room ticks.
+ const labels=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+   const name=target.querySelector('.fullName');
+   if(name&&contentRect.width&&name.offsetWidth){
+    name.style.scale=Math.min(1,contentRect.width/name.offsetWidth)+' 1'
+   }
+  }
+ });
+ function observeNames(){
+  labels.disconnect();
+  for(const name of document.querySelectorAll('#lobby .fullName'))labels.observe(name.parentNode)
+ }
  let shownCoins,shownXp;
  function drawHeader(){
   shownCoins=user.coins;shownXp=user.xp;
-  $('#profile').innerHTML=face(user.hero)+'<span class="profile-data"><span>'+esc(playerName())+ic('edit')+'</span><small>Cấp '+level()+'<progress value="'+(user.xp%100)+'" max="100"></progress></small></span>';
+  $('#profile').innerHTML=face(user.hero)+'<span class="profile-data"><span><span class="nameSlot"><strong class="fullName">'+esc(playerName())+'</strong></span>'+ic('edit')+'</span><small>Cấp '+level()+'<progress value="'+(user.xp%100)+'" max="100"></progress></small></span>';
+  observeNames();
   for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
    const button=$('[data-act='+action+']');
    button.innerHTML=ic(icon)+(value<10000?fmt(value):value<1000000?Math.floor(value/1000)+'K':Math.floor(value/1000000)+'M');
@@ -184,7 +198,8 @@ export async function enterIsland(user,sendRoom){
    const namesBar=$('#heroName');
    namesBar.title=labelName;namesBar.classList.toggle('lineup',group);
    namesBar.setAttribute('aria-label',labelName);
-   namesBar.innerHTML=group?members.map(p=>'<span>'+esc(p.name.trim())+'</span>').join(''):esc(labelName);
+   namesBar.innerHTML=(group?members:[{name:labelName}]).map(p=>'<span class="nameSlot"><strong class="fullName">'+esc(p.name.trim())+'</strong></span>').join('');
+   observeNames();
    $('#heroName').classList.toggle('longName',labelName.length>8)
   }
   const activePhotos=members.filter(p=>p.id!==me()&&p.photo).length;
@@ -406,7 +421,7 @@ export async function enterIsland(user,sendRoom){
    badSince||=Date.now();
    if(e.status===404||e.status===403||Date.now()-badSince>20000){dropRoom();toast('Đã mất kết nối với phòng.');return}
    toast('Đang kết nối lại…')
-  }finally{inflight=null;if(!busy&&serial===id)schedule(syncDelay({playing:running,socket:live.connected(),hidden:document.hidden,unsynced:badSince,payload,photo:booth?.active(),maze:inMaze(),race:connection?.race,kitchen:kitchen?.active(),table:sideGame?.roomInfo?.(),elapsed:performance.now()-stamp}))}
+  }finally{inflight=null;if(!busy&&serial===id)schedule(syncDelay({playing:running,socket:live.connected(),hidden:document.hidden,unsynced:badSince,payload,remote:connection?.frame,photo:booth?.active(),maze:inMaze(),race:connection?.race,kitchen:kitchen?.active(),table:sideGame?.roomInfo?.(),elapsed:performance.now()-stamp}))}
  }
  function releasePreviousRoom(){
   closeSideGame();

@@ -37,7 +37,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #kitchen{--toolbar:calc(var(--top,10px) + 46px);background:linear-gradient(#385455,#18464d)}
 #kitchen .panorama{top:var(--toolbar);height:calc(100% - var(--toolbar))}
 #kitchen .panDot,#kitchen .aimName{top:calc(50% + var(--toolbar) / 2)}
-#kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:40%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:13px Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
+#kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:76%;text-align:center;text-wrap:balance;font:clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
 #modal.panSheet .board3.zoomGrid{width:max(408px,100%)}
 #modal.panSheet .boardHint{flex-wrap:wrap;gap:5px}
 #modal.panSheet .boardHint span{flex:1 0 95px}
@@ -55,7 +55,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal.petsView #types10{gap:5px}
 #modal.petsView #types10 button{min-height:38px}
 .photoEdit>small:empty{display:none}
-#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + clamp(66px,16vmin,105px) + 15px);right:max(2%,var(--safe-r));z-index:2;width:43px;height:40px;border:2px solid #93d7fe;border-radius:14px;padding:0;background:#113568;color:#fff;box-shadow:0 3px #0c2245;font:15px Nunito}
+#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:2px solid #93d7fe;border-radius:14px;padding:0;background:#113568;color:#fff;box-shadow:0 3px #0c2245;font:15px Nunito}
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
 #colorGame .hueTitle{flex:0 1 auto;white-space:nowrap;min-width:0}
 #colorGame .hueBar [data-hue=pause]{min-width:39px;padding:5px}
@@ -171,4 +171,8 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
  #modal .photo10 .photoEdit label{font-size:12px;line-height:1.2}
  #modal .photo10 .photoEdit select{min-height:32px;height:32px;font-size:13px}
  #modal .photo10 .photoEdit .primary{min-height:36px;margin:0}
+}
+
+@media (orientation:landscape){
+ #battle.bloom #bloomZoom{left:auto;right:max(2%,var(--safe-r));bottom:calc(max(6%,var(--home)) + clamp(66px,16vmin,105px) + 10px);transform:none}
 }

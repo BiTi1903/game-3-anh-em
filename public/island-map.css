@@ -1,0 +1,138 @@
+.mapView .nurseryTabs{background:none;margin-inline:var(--inset)}
+.mapWindow{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:none;user-select:none}
+.mapWindow:has(.zoomed){cursor:grab}
+.mapWindow:active{cursor:grabbing}
+.skyChart{position:relative;isolation:isolate;container-type:size;width:100%;height:100%;overflow:hidden}
+.skyChart.zoomed{height:170%;width:170%}
+.skyChart:before,.skyChart:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.skyChart:before{background:
+ radial-gradient(circle at 48% 42%,#fff9ccaf,transparent 30%),
+ radial-gradient(circle at 23% 27%,#fff,transparent 24%),
+ radial-gradient(circle at 70% 37%,#c7ebff,transparent 24%),
+ radial-gradient(circle at 18% 75%,#ffc6868a,transparent 33%),
+ radial-gradient(ellipse at 95% 77%,#7c8feabb,transparent 40%)}
+.skyChart:after{opacity:.78;background:
+ radial-gradient(ellipse 14% 6% at 0% 60%,white 41%,transparent 100%),
+ radial-gradient(ellipse 14% 6% at 9% 62%,#ffffffe3 36%,transparent 100%),
+ radial-gradient(ellipse 12% 6% at 93% 45%,white 35%,transparent 99%),
+ radial-gradient(ellipse 15% 7% at 100% 49%,white 36%,transparent 97%),
+ radial-gradient(ellipse 35% 7% at 54% 102%,#fff,transparent),
+ radial-gradient(circle at 5px 20px,#fffbc9 1.5px,transparent 2px) 0 0 / 89px 71px,
+ radial-gradient(circle at 29px 13px,#fff 1px,transparent 1.6px) 0 0 / 67px 91px}
+.skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skyChart svg+svg{display:none}
+#modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}
+#modal .skyFarm .isle{width:min(43cqw,33cqh);filter:drop-shadow(0 8px 5px #21487540)}
+.isle[data-land="0"]{left:26%;top:30%}
+.isle[data-land="1"]{left:74%;top:21%}
+.isle[data-land="2"]{left:26%;top:76%}
+.isle[data-land="3"]{left:74%;top:67%}
+.isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4;box-shadow:0 3px 0 #31536a42}
+.isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
+.postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
+#modal .skyFarm .skyNest{width:min(18cqw,13cqh);left:50%;top:48%}
+#modal .skyNest .illustration{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #3f5b9285)}
+.skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:.9em;padding:3px 7px}
+@media(orientation:landscape){
+ .skyChart svg:first-of-type{display:none}
+ .skyChart svg+svg{display:block}
+ .isle[data-land="0"]{left:13%;top:60%}
+ .isle[data-land="1"]{left:36%;top:34%}
+ .isle[data-land="2"]{left:64%;top:62%}
+ .isle[data-land="3"]{left:87%;top:34%}
+ #modal .skyFarm .isle{width:min(24cqw,54cqh)}
+ #modal .skyFarm .skyNest{width:min(10cqw,23cqh);top:46%}
+}
+@media(max-height:525px),(max-width:355px){
+ .isleName{font-size:11px;padding:3px 5px;gap:3px;border-width:1px}
+ .isleName b{padding:2px}
+ .postStatus{font-size:10px;padding:3px 6px}
+}
+@media(orientation:landscape) and (max-height:525px){
+ .isle[data-land="1"],.isle[data-land="3"]{top:28%}
+ .isle[data-land="0"],.isle[data-land="2"]{top:56%}
+}
+
+/* Keep names and the incubator inside the map. The status row owns its space. */
+#modal .skyFarm.mapView .gardenPage{grid-template-rows:auto minmax(0,1fr) auto}
+.mapHud{margin:0 8px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mapHud b{color:white;background:#134b6de8;border-radius:18px;padding:7px 11px}
+#modal .skyFarm .mapHud button{padding:6px 12px;min-height:42px}
+#modal .mapView .nurseryTabs{margin:0;padding:6px;gap:4px}
+#modal .skyFarm.mapView .nurseryTabs button{min-height:44px;font-size:clamp(11px,2.7vw,15px)}
+#modal .skyFarm.mapView .islePreview{width:100%;height:100%;object-fit:contain}
+#modal .skyFarm .skyChart button:active{scale:.96;translate:0}
+#modal .skyFarm .mapWindow:focus-visible{outline:3px solid #ffee7d;outline-offset:-3px}
+@media(orientation:landscape){
+ #modal .skyFarm.mapView .gardenPage{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+ .mapWindow{grid-column:1/-1}
+ .mapHud{grid-area:1/2;margin:0 6px 0 0}
+ .mapHud b{font-size:12px}
+ #modal .skyFarm .mapHud button{min-height:44px;font-size:12px;padding-inline:7px}
+ #modal .skyFarm .isle{width:min(21cqw,50cqh)}
+ .isle[data-land="0"],.isle[data-land="2"]{top:54%}
+ .isle[data-land="1"],.isle[data-land="3"]{top:28%}
+ #modal .skyFarm .skyNest{top:47%}
+}
+@media(orientation:landscape) and (max-width:670px){
+ .mapHud b{display:none}
+ #modal .skyFarm.mapView .nurseryTabs button{font-size:12px}
+ #modal .skyFarm .isle{width:min(21cqw,44cqh)}
+ .isleName{top:81%}
+}
+@media(orientation:portrait) and (max-height:690px){
+ .isleName{top:80%}
+ #modal .skyFarm .isle{width:min(41cqw,29cqh)}
+}
+
+/* A clear center for the habitat, a swipeable rail and one care card. */
+#modal .atHome .gardenPage>.zoneHeading button,#modal .atHome .clearing button.arrange,#modal .atHome .clearing .construct,#modal .atHome .clearing .income{min-height:42px;gap:5px;padding:4px 10px}
+#modal .atHome .sceneIcon{height:17px;width:17px}
+#modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 50px)}
+#modal .atHome header{top:calc(var(--ceiling) + 50px);gap:5px}
+#modal .atHome .clearing .income{top:calc(var(--ceiling) + 101px)}
+#modal .atHome .clearing .construct{top:calc(var(--ceiling) + 151px)}
+#modal .atHome .clearing .orbit{gap:4px}
+#modal .atHome .orbit button{width:44px;height:44px;min-height:44px;border-radius:50%}
+#modal .atHome .residents button{width:44px;min-height:44px;scroll-snap-align:center}
+.atHome .residents{scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}
+#modal .atHome .petDock button.gold{min-height:44px}
+.atHome .petDock{padding:4px 6px;gap:5px}
+#modal .atHome .carePanel{box-shadow:0 6px 18px #0a294557;border-color:#ffdf98}
+#modal .atHome .carePanel button{min-height:42px}
+.atHome.caring .clearing :is(.income,.construct,.orbit),.atHome.caring header{display:none}
+.atHome.caring .wanderer:not(.chosen)::after,.atHome .wanderer:not(.chosen) i.gleam{display:none}
+.atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:11px}
+.atHome .wanderer.chosen i.gleam{opacity:.7}
+#modal .atHome.caring .clearing button.arrange{left:var(--rim);right:auto}
+@media(orientation:portrait){
+ #modal .atHome .orbit{top:calc(var(--ceiling) + 101px);transform:none;flex-direction:column}
+ #modal .atHome .zoneWork{width:min(96%,510px)}
+ #modal .atHome .carePanel{max-height:min(40dvh,300px)}
+}
+@media(max-width:395px){
+ #modal .atHome .clearing button.arrange{padding-inline:7px}
+ #modal .atHome .clearing button.arrange .sceneIcon{display:none}
+ #modal .atHome header{gap:3px;max-width:calc(100% - 105px)}
+ #modal .atHome header button{padding-inline:4px;font-size:11px}
+ #modal .atHome .farmMoney{font-size:11px;padding-inline:4px}
+ #modal .atHome .gardenPage>.zoneHeading button{padding-inline:6px}
+}
+@media(orientation:portrait) and (max-height:675px){
+ #modal .atHome .orbit{flex-direction:row}
+}
+@media(orientation:landscape){
+ #modal .atHome .zoneWork{bottom:max(6px,var(--home));width:min(94%,610px)}
+ #modal .atHome .carePanel{max-height:calc(100dvh - var(--ceiling) - max(var(--home),6px) - 115px)}
+ #modal .atHome .clearing .orbit{top:53%}
+ #modal .atHome .clearing .construct{top:calc(var(--ceiling) + 146px)}
+}
+@media(orientation:landscape) and (max-height:365px){
+ #modal .atHome .clearing .orbit{top:55%}
+ #modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 49px)}
+ #modal .atHome .clearing .income,#modal .atHome .clearing .construct{font-size:11px;padding-inline:6px}
+}
+
+.petWorld{position:absolute;inset:0;transform-origin:0 0}
+#modal .skyFarm .wanderer[hidden]{display:none}
+#modal .atHome .clearing .orbit button{flex-shrink:0;width:44px;height:44px;min-height:44px;padding:0}

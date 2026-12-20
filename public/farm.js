@@ -104,7 +104,8 @@ const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món'
 export const farmDay=now=>Math.floor((now+7*3600000)/86400000);
 export function tasks(f,now=Date.now()){
  const log=f.log.day===farmDay(now)?f.log:{};
- const total={...f,pets:f.hatched.length,best:1+levels.findLastIndex(n=>Math.max(0,...Object.values(f.fed))>=n)};
+ const best=Math.max(0,...Object.values(f.fed));
+ const total={...f,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
  return [...story,...daily].map(([name,key,goal,stars,food],i)=>{
   const today=i>=story.length,src=today?log:total;
   return {name,goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
@@ -214,13 +215,14 @@ export function gardenState(raw={}){
  if(trip&&homes.some(job=>job?.id===trip.id))trip.pending=true;
  const preferred=hatched.includes(nursery.preferred)?nursery.preferred:hatched.includes(nursery.helper)?nursery.helper:hatched[0]||0;
  const helper=[preferred,...hatched].find(k=>k&&!away({trip,homes},k))||0;
+ const building=v=>({kind:v.kind,pet:v.kind?0:v.pet,rank:Math.min(3,count(v.rank)||1)});
  const builds=layout.map((pets,i)=>{
   const old=Array.isArray(raw.builds?.[i])?raw.builds[i]:[];
   const used=new Set();
   return old.filter(v=>{
    if(!v||!Number.isInteger(v.kind)||!furnitureCost(v.kind)||!Number.isInteger(v.slot)||v.slot<0||v.slot>=4*(lodges[i]?.rank||1)||used.has(v.slot)||(!v.kind&&!pets.includes(v.pet)))return false;
    used.add(v.slot);return true
-  }).map(v=>({slot:v.slot,...(v.x!=null?locationOf(v):{}),kind:v.kind,pet:v.kind?0:v.pet,rank:Math.min(3,count(v.rank)||1)}))
+  }).map(v=>({slot:v.slot,...(v.x!=null?locationOf(v):{}),...building(v)}))
  });
  const mastery=Object.fromEntries(hatched.map(id=>[id,Math.min(3,count(raw.mastery?.[id]))]));
  const research=crops.map((_,i)=>Math.min(3,count(raw.research?.[i])));
@@ -239,7 +241,7 @@ export function gardenState(raw={}){
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
-  .map(v=>({kind:v.kind,pet:v.kind?0:v.pet,rank:Math.min(3,count(v.rank)||1)})));
+  .map(building));
  const shards=Object.fromEntries(hatched.map(k=>[k,Math.min(count(raw.shards?.[k]),5)]));
  const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
  return {kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
@@ -274,8 +276,14 @@ export function canBreed(f,egg){
   egg.parents.every(id=>f.hatched.includes(id)&&petLevel({farm:f},id)>=egg.level)
 }
 export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=false){
- // During server replay each prior step has already normalized this private copy.
- const farm=replaying?user.farm:gardenState(user.farm),owns=k=>farm.hatched.includes(k);
+ // Server replay already owns a private normalized copy.
+ const farm=replaying?user.farm:gardenState(user.farm);
+ if(!applyStep(user,farm,id,action,index,crop,now))return false;
+ user.farm=gardenState(farm);
+ return true
+}
+function applyStep(user,farm,id,action,index,crop,now){
+ const owns=k=>farm.hatched.includes(k);
  if(!Number.isInteger(index)||index<0||!Number.isSafeInteger(now)||id!==0&&!owns(id))return false;
  if(farm.log.day!==farmDay(now))farm.log={day:farmDay(now),claimed:[]};
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
@@ -574,7 +582,6 @@ export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=fals
  }
  progress(farm);
  recordStep(user,now,0,id,action,index,crop);
- user.farm=gardenState(farm);
  return true
 }
 
@@ -586,17 +593,18 @@ export function sweep(user,id,from,to,crop,now=Date.now()){
     Math.floor(from/3)!==Math.floor(to/3)||Math.max(from,to)>=farm.plots.length)return false;
  const first=farm.plots[from];
  if(first&&first.ready>now)return false;
+ // One copy for the row, but preserve the precise ordered replay journal.
+ const base=tiers(farm);
  let changed=false;
  for(let i=from;;i+=Math.sign(to-from)){
-  const p=farm.plots[i];
-  const shift=changed?(tiers(user.farm)-tiers(farm))*3:0;
-  const index=i>=tiers(farm)*3?i+shift:i;
-  if((first?p&&p.ready<=now:!p)&&tend(user,id,'plot',index,crop,now))changed=true;
+  const index=i>=base*3?i+(tiers(farm)-base)*3:i;
+  const p=farm.plots[index];
+  if((first?p&&p.ready<=now:!p)&&applyStep(user,farm,id,'plot',index,crop,now))changed=true;
   if(i===to)break
  }
+ if(changed)user.farm=gardenState(farm);
  return changed
 }
-
 
 // Messages stay readable on the server across a lost connection. Record the
 // receipt with the benefit in the same versioned farm save.

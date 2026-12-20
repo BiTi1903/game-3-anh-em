@@ -237,10 +237,10 @@ export function reef(kit,scene,small){
  // A broad sandy bank with a shallow ridge and scattered shell grit.
  ball(rock,0,-4.36,0,8.5,2.06,5.6,0xe7bc83,32);
  for(let i=0;i<(small?22:53);i++){
-  const x=3.75*Math.sin(6.81*i),z=1.12+2.22*(.5+.5*Math.cos(i*5.18));
+  const x=4.6*Math.sin(6.81*i),z=.38+4.2*(.5+.5*Math.cos(i*5.18));
   const y=-4.36+2.06*Math.sqrt(1-(x/8.5)**2-(z/5.6)**2);
   const r=.021+(i%5)*.018;
-  ball(rock,x,y,z,r*1.74,r*.59,r,i%3===1?0xffe4a2:0xd0a379,7)
+  ball(rock,x,y+.024,z,r*1.74,r*.59,r,i%3===1?0xffedc1:0xc8925a,7)
  }
  for(let j=0;j<(small?20:60);j++){
   const r=.043+.035*(j%4);
@@ -326,7 +326,7 @@ export function reef(kit,scene,small){
   batch(ornaments)
  }
  return {furnish,region,animate(t){
-  plants.forEach((p,i)=>{p.rotation.z=.18*Math.sin(t*1.6+i)});
+  plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
   for(let j=0;j<bubbles.length;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
    for(let i=j*per;i<(j+1)*per;i++){

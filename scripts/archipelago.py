@@ -258,12 +258,3 @@ def crop(i):
 for i in range(15):
     crop(i)
     bake('fruit-'+str(i),180,180,2.12,0,.37 if i in (11,13) else .165)
-for i,col in enumerate(['ee704d','f383b0','f0a039','50bdeb','9275da']):
-    shape(1.32,(0,0,-.1),(.585,.585,.51),col)
-    shape('ring',(0,0,.41),(.767,.767,.9),cream)
-    shape('ring',(0,0,-.48),(.625,.625,.57),gold)
-    shape(1,(0,0,.395),(.735,.735,.022),'582a26')
-    flower(0,-.72,-.04,.16,cream)
-    for side in [-1,1]:
-        shape('orb',(side*.29,-.65,-.06),(.079,.07,.164),'ffdb69',(0,side*.75,0))
-    bake('ceramic-'+str(i),176,176,2.04,0,.33)

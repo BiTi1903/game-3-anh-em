@@ -134,3 +134,15 @@ test('A small clock offset on a phone does not block a meal or the next cloud sa
  assert.ok(await replay(data,{...data,_steps:[]},now+1000));
  assert.ok(!await replay(null,user,now-60000))
 });
+
+test('Sweeping an extra row across a terrace unlock matches individual harvests and replay order',()=>{
+ const ripe={crop:0,start:now-17000,ready:now-2000};
+ const batch={_steps:[],farm:gardenState({nursery:2,hatched:[1],harvests:17,expanded:[0],
+  plots:[...Array(6).fill(null),ripe,ripe,ripe]})};
+ const single=structuredClone(batch);
+ assert.ok(sweep(batch,0,8,6,0,now));
+ assert.equal(tiers(batch.farm),3);
+ // The first pick opens three ordinary slots before the remaining extra pots.
+ for(const i of [8,10,9])assert.ok(tend(single,0,'plot',i,0,now));
+ assert.deepEqual(batch,single)
+});

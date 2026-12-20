@@ -141,8 +141,11 @@ Bản này dùng Blender 5.3.1. Chạy từ thư mục gốc của dự án.
 blender -b --factory-startup -P scripts/sculpt.py
 blender -b --factory-startup -P scripts/reef.py
 blender -b --factory-startup -P scripts/archipelago.py
+blender -b --factory-startup -P scripts/planters.py
 ```
 
-Lệnh thứ ba dựng ảnh WebP của bốn đảo, năm tầng vườn, chậu và 15 nông sản trong `public/art`. Có thể chạy riêng với `python scripts/archipelago.py` và `bpy==5.3.1`.
+Lệnh thứ ba dựng ảnh WebP của bốn đảo, năm tầng vườn và 15 nông sản trong `public/art`. Có thể chạy riêng với `python scripts/archipelago.py` và `bpy==5.3.1`.
 
-Nếu đã cài mô-đun Python `bpy==5.3.1`, có thể dùng `python scripts/sculpt.py` và `python scripts/reef.py`. Hai lệnh xuất lần lượt `public/sculpt-data.js` và `public/reef-data.js`. Các chi tiết tóc, trang phục, Pet, rồng, chậu và cây được định nghĩa trong `scripts/sky_studio.py`. Các mẫu mới có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.
+Lệnh thứ tư dựng chậu gốm theo tầng. Mỗi tệp `planters-N.webp` có bốn cột hoa văn và bốn hàng cấp độ. Để xuất riêng tầng đầu, dùng `TERRACE=0 python scripts/planters.py` với `bpy==5.3.1`. Sau khi đổi mô hình cá, chạy `node scripts/fish-atlas.mjs` để cập nhật ảnh thư viện. Có thể đặt `CHROME_BIN` tới tệp thực thi Chromium.
+
+Nếu đã cài mô-đun Python `bpy==5.3.1`, có thể dùng `python scripts/sculpt.py` và `python scripts/reef.py`. Hai lệnh xuất lần lượt `public/sculpt-data.js` và `public/reef-data.js`. Các chi tiết tóc, trang phục, Pet, rồng và cây được định nghĩa trong `scripts/sky_studio.py`. Các mẫu mới có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.

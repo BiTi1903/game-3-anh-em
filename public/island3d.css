@@ -34,15 +34,15 @@
 @media(max-height:510px) and (orientation:landscape){
  #gate #firstFit{min-height:283px}
  #gate #firstFit .sheet{padding:7px 9px 12px}
- #gate #firstFit .firstTabs button{min-height:26px;padding:2px;font-size:12px}
- #gate .firstTabs button svg,#gender svg{display:none}
+ #gate #firstFit .firstTabs button{padding:2px;font-size:12px}
+ #gender svg{display:none}
  #gate #firstFit #choosePin{min-height:36px;padding:4px;font-size:15px;margin-top:5px}
  #lobby #heroes{bottom:3%}
  #lobby #myOutfit{display:none}
  #lobby #switcher{bottom:13%}
  #lobby #shopGold{min-height:26px;padding:3px 10px}
 }
-@media(max-width:390px){#gate .firstTabs button svg{display:none}}
+
 
 /* Bếp */
 #kitchen{--edge:max(9px,env(safe-area-inset-left));--top:max(10px,env(safe-area-inset-top));--low:max(12px,env(safe-area-inset-bottom));font:clamp(14px,1.4vw,17px) Nunito;color:#173745}
@@ -225,7 +225,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #onlineBar .fRow{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:12px;background:#ffffff16}
 #onlineBar .fRow.off{opacity:.68}
 #onlineBar .fMeta{flex:1;min-width:0;display:grid;text-align:left}
-#onlineBar .fMeta b{font:13px Nunito;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onlineBar .fMeta b{font:13px Nunito;overflow-wrap:anywhere;text-wrap:pretty}
 #onlineBar .fMeta small{font:11px Text;color:#b7e7ff}
 #onlineBar .fRow button{min-height:36px;padding:3px 8px;border-radius:10px;font:12px Nunito;white-space:nowrap}
 #onlineBar .fRow button:disabled{opacity:.72;min-width:54px}
@@ -334,7 +334,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #lobby #base{height:10%;bottom:16%;width:72%;background:radial-gradient(ellipse,#315f90a8 0,#78c8e8ad 24%,#ddffff 56%,#85deff 62%,#fff 66%,#27b5ef 70%);box-shadow:0 4px 0 #1077b8,0 8px 0 #12457b,0 15px 14px #0e387849}
 #lobby #hero{bottom:17%;height:70%;animation:none}
 #lobby #hero canvas{filter:drop-shadow(0 4px 3px #12345d42)}
-#lobby #heroName{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby #heroName{max-width:46vw;overflow:hidden;white-space:nowrap}
 #lobby #onlineBar{padding:0;box-shadow:0 2px 0 #102c54}
 #lobby #onlineBar .onlineHead{min-height:34px}
 #lobby #onlineBar .friendsDrawer,#lobby #onlineBar .plazaCard{left:0;transform:none}
@@ -537,3 +537,17 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 @media(min-width:500px) and (max-height:415px){
  .miniChoices.modesGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Keep all eight categories in reach while leaving the options scrollable. */
+#gate #firstFit .firstTabs button{min-height:44px;font-size:12px;gap:3px}
+#gate #firstFit #gender button{min-width:44px;min-height:42px}
+#gate #firstFit #choosePin{min-height:44px}
+#gate #firstFit .firstTabs button svg{flex:none}
+#gate #firstFit .firstTitle span{white-space:nowrap}
+#gate #firstFit .firstTitle h1{font-size:clamp(19px,5.8vmin,30px)}
+@media(max-width:380px),(orientation:landscape) and (max-height:540px){
+ #gate #firstFit .firstTabs button{flex-direction:column;font-size:11px;gap:1px;line-height:1.1}
+ #gate #firstFit .firstTabs button svg{height:18px}
+ #gate #firstFit #gender svg{display:none}
+}
+#kitchen .panTop button{min-height:44px;min-width:44px;flex-shrink:0}

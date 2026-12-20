@@ -11,7 +11,7 @@
 .cardMenu summary{cursor:pointer;color:#fff0ab}
 .joinCards input{border-radius:14px;padding:8px;width:56%;min-width:0;text-align:center;text-transform:uppercase}
 .seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:#08364e;color:#effbff;border:2px solid #518d9b;text-align:center}
-.seats b,.seats small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(11px,2vmin,16px)}
+.seats b,.seats small{display:block;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:clamp(11px,2vmin,16px)}
 .seats small{font-size:clamp(10px,1.75vmin,13px)}
 .seats .acting{color:#153451;background:#ffdc68;border-color:#fff2b3;box-shadow:0 0 12px #ffcb4255}
 .trick{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(16px,3vmin,27px);gap:3px;text-align:center}

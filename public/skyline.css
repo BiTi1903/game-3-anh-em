@@ -38,3 +38,22 @@ body :is(#lobby,#modal,#tableGames) button:focus-visible{outline:3px solid #1858
 }
 
 body #lobby #hobbies button[data-act=fish]{--wash:#ccf9ff;--edge-color:#267a99;--base-color:#8bd6e2}
+
+/* Names retain the same alignment as the characters when the phone rotates. */
+#lobby .nameSlot{display:flex;justify-content:center;align-items:center;min-width:0;max-width:100%;overflow:hidden}
+#lobby .fullName{display:block;flex:none;width:max-content;font:inherit;white-space:nowrap}
+#lobby .profile-data .nameSlot{flex:1;justify-content:start}
+#lobby .profile-data .fullName{transform-origin:left center}
+#lobby .profile-data>span{gap:3px}
+#lobby .profile-data>span svg{flex:none}
+#lobby #heroName:not(.lineup) .nameSlot{max-width:43vw}
+#lobby #stage.groupStage #heroName.lineup:has(:nth-child(3)){width:min(94vw,510px)}
+#lobby #stage.groupStage #heroName.lineup:has(:nth-child(4)){flex-wrap:wrap;gap:2px;justify-content:center}
+#lobby #heroName.lineup:has(:nth-child(4)) .nameSlot{flex:0 0 32%;padding-block:2px}
+body #lobby #menu button.glass,body #lobby #hobbies button.glass{white-space:nowrap}
+@media(max-width:710px),(max-height:400px){
+ body #lobby #menu button.glass{font-size:clamp(10px,2.95vmin,12px);padding-inline:0}
+}
+@media(orientation:landscape){
+ #lobby #stage.groupStage #heroName.lineup:has(:nth-child(3)){width:min(42vw,545px)}
+}

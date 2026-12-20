@@ -52,7 +52,9 @@ export function bindInstall(root){
  }
 }
 function autoPromptMobile(){
- if(isMobile && !homeScreen && !hasSeenInstall() && new URLSearchParams(location.search).get('cai')!=='1'){
+ const query=new URLSearchParams(location.search);
+ if(['pool','tienlen','phong','bep','dau'].some(key=>query.has(key)))return;
+ if(isMobile && !homeScreen && !hasSeenInstall() && query.get('cai')!=='1'){
   showInstall();
  }
 }

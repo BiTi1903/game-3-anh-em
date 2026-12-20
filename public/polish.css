@@ -25,7 +25,7 @@
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
 .leftHand #battle:not(.bloom) #touchMove{right:var(--off-r,4vw);left:auto}
 #modal.custom10 .itemFilter{min-height:34px;max-width:25vw;padding:3px;border-radius:9px;border:1px solid white;color:#203e65;background:white;font:14px Nunito}
-#modal.custom10 .modal-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#modal.custom10 .modal-head h2{white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;font-size:clamp(15px,4.2vmin,23px)}
 #modal.custom10 #swatch10{scrollbar-width:thin;scrollbar-color:#168caf #fff9}
 #modal.custom10 #swatch10::-webkit-scrollbar{display:block;width:5px}
 #modal.custom10 #swatch10::-webkit-scrollbar-thumb{background:#168caf;border-radius:10px}
@@ -91,7 +91,7 @@
 /* Keep both sign-in paths in the first screen on short phones. */
 .panSheet .body,#modal .preferences{touch-action:pan-y pinch-zoom}
 #lobby #stage.groupStage #heroName.lineup{display:flex;gap:2px;justify-content:space-evenly;width:39vw;max-width:440px;white-space:nowrap;overflow:hidden;padding:0}
-#heroName.lineup span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;padding:3px 1px;color:white;background:#10386dcc;border-radius:8px;font-size:clamp(11px,1.48vw,15px);text-shadow:none}
+#heroName.lineup span{min-width:0;flex:1;padding:3px 1px;color:white;background:#10386dcc;border-radius:8px;font-size:clamp(11px,1.48vw,15px);text-shadow:none}
 #lobby #map[hidden]+#play{grid-column:1/-1}
 #lobby #play[data-act=modes]{font-size:clamp(15px,1.7vw,21px)}
 #lobby #map small{font-size:clamp(11px,1.1vw,14px)}
@@ -99,7 +99,7 @@
 #lobby #menu button{font-size:clamp(12px,min(1.6vw,2.6dvh),20px)}
 #lobby #hobbies button,#lobby #groupCamera{background:linear-gradient(#39619b,#183762);border-color:#11305d}
 @media(orientation:portrait){
- #lobby #stage.groupStage #heroName.lineup{width:57vw;max-width:500px}
+ #lobby #stage.groupStage #heroName.lineup{width:72vw;max-width:500px}
  #lobby #menu button{font-size:clamp(11px,3.35vw,17px)}
 }
 #modal .preferences .quality b{display:block;margin:6px 0}

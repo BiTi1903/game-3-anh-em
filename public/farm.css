@@ -54,12 +54,12 @@
 #modal .skyFarm .lift .stop[aria-current=true]{color:#3f3014;background:var(--amber);box-shadow:0 2px #9a612d}
 #modal .skyFarm .lift .stop:disabled{opacity:.43}
 .stop.hasRipe:after{content:"";position:absolute;right:-2px;top:-2px;background:#fd6550;border:1px solid #fffdf4;width:8px;height:8px;border-radius:100%}
-#modal .skyFarm [data-farm=plot]{position:relative;display:block;width:30%;padding:0;min-height:0;height:100%;background:transparent;border:0;box-shadow:none;opacity:1;filter:none;transform:none}
+#modal .skyFarm [data-farm=plot]{position:relative;container-type:size;display:block;width:30%;padding:0;min-height:0;height:100%;background:transparent;border:0;box-shadow:none;opacity:1;filter:none;transform:none}
 #modal .skyFarm [data-farm=plot]:disabled,.lift .stop:disabled{pointer-events:none}
 #modal .skyFarm [data-farm=journey]{padding:2px;white-space:nowrap}
 .cloudRow b>.produce{width:90%;height:90%}
 .cloudRow button>i,.cloudRow button>b,.cloudRow button>span{position:absolute;left:50%;translate:-50% 0}
-.cloudRow button>i{bottom:30%;height:33%;aspect-ratio:1.42;background:url(art/planter.webp) center/contain no-repeat}
+.cloudRow button>i{bottom:30%;height:33%;aspect-ratio:1.42;background-repeat:no-repeat}
 .cloudRow button>b{bottom:50%;height:33%;aspect-ratio:1;display:grid;place-items:center;font:23px Nunito;color:white;text-shadow:0 1px 3px #4d2c28}
 .cloudRow button>span{bottom:10%;width:max-content;padding:3px 8px;border-radius:14px;background:#365444;color:white;font-size:.87em}
 .cloudRow [data-phase=ripe] span{background:#ffdc89;color:#6f3018;box-shadow:0 2px #b45119}
@@ -151,7 +151,8 @@
 .skyFarm .farmPopup h2{margin:0;color:#295575;font:inherit;font-size:1.43em}
 .skyFarm .farmPopup p{margin:0;color:#3a4336;font:1em/1.55 Text,sans-serif}
 .skyFarm .farmPopup footer{position:static;background:none;width:100%;padding:0;display:flex;gap:9px}
-#modal .farmPopup footer button{flex:1;min-height:42px}
+#modal .farmPopup footer button{flex:1;min-height:44px}
+#modal .skyFarm .farmPopup button:is([data-farm=style],[data-farm=pot],[data-farm=expand]){min-height:44px;padding:6px 14px}
 .seedBook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
 #modal .skyFarm .seedBook button{font-size:12px;padding:6px 1px;display:grid;justify-items:center;gap:3px;border-width:1px;border-radius:13px}
 .seedBook .illustration{width:clamp(28px,5.5dvh,52px)}
@@ -320,70 +321,6 @@
 
 .skyChart .isle,.skyChart .skyNest{z-index:1}
 #modal .skyFarm.mapView .gardenPage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0;background:linear-gradient(165deg,#72bfe9 12%,#96ddf0 43%,#f9e2c8)}
-.mapView .nurseryTabs{background:none;margin-inline:var(--inset)}
-.mapWindow{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:none;user-select:none}
-.mapWindow:has(.zoomed){cursor:grab}
-.mapWindow:active{cursor:grabbing}
-.skyChart{position:relative;isolation:isolate;container-type:size;width:100%;height:100%;overflow:hidden}
-.skyChart.zoomed{height:170%;width:170%}
-.skyChart:before,.skyChart:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
-.skyChart:before{background:
- radial-gradient(circle at 48% 42%,#fff9ccaf,transparent 30%),
- radial-gradient(circle at 23% 27%,#fff,transparent 24%),
- radial-gradient(circle at 70% 37%,#c7ebff,transparent 24%),
- radial-gradient(circle at 18% 75%,#ffc6868a,transparent 33%),
- radial-gradient(ellipse at 95% 77%,#7c8feabb,transparent 40%)}
-.skyChart:after{opacity:.78;background:
- radial-gradient(ellipse 14% 6% at 0% 60%,white 41%,transparent 100%),
- radial-gradient(ellipse 14% 6% at 9% 62%,#ffffffe3 36%,transparent 100%),
- radial-gradient(ellipse 12% 6% at 93% 45%,white 35%,transparent 99%),
- radial-gradient(ellipse 15% 7% at 100% 49%,white 36%,transparent 97%),
- radial-gradient(ellipse 35% 7% at 54% 102%,#fff,transparent),
- radial-gradient(circle at 5px 20px,#fffbc9 1.5px,transparent 2px) 0 0 / 89px 71px,
- radial-gradient(circle at 29px 13px,#fff 1px,transparent 1.6px) 0 0 / 67px 91px}
-.skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.skyChart svg+svg{display:none}
-#modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}
-#modal .skyFarm .isle{width:min(43cqw,33cqh);filter:drop-shadow(0 8px 5px #21487540)}
-.isle[data-land="0"]{left:26%;top:30%}
-.isle[data-land="1"]{left:74%;top:21%}
-.isle[data-land="2"]{left:26%;top:76%}
-.isle[data-land="3"]{left:74%;top:67%}
-.isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4;box-shadow:0 3px 0 #31536a42}
-.isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
-.postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
-.mapHud{position:absolute;bottom:9px;inset-inline:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.mapHud b{color:white;background:#245776da;border-radius:16px;padding:5px 9px}
-#modal .skyFarm .mapHud button{pointer-events:auto;font-size:.91em;padding:4px 9px;min-height:31px}
-#modal .skyFarm .skyNest{width:min(18cqw,13cqh);left:50%;top:48%}
-#modal .skyNest .illustration{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #3f5b9285)}
-.skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:.9em;padding:3px 7px}
-@media(orientation:landscape){
- .skyChart svg:first-of-type{display:none}
- .skyChart svg+svg{display:block}
- .isle[data-land="0"]{left:13%;top:60%}
- .isle[data-land="1"]{left:36%;top:34%}
- .isle[data-land="2"]{left:64%;top:62%}
- .isle[data-land="3"]{left:87%;top:34%}
- #modal .skyFarm .isle{width:min(24cqw,54cqh)}
- #modal .skyFarm .skyNest{width:min(10cqw,23cqh);top:46%}
-}
-@media(max-height:525px),(max-width:355px){
- .isleName{font-size:11px;padding:3px 5px;gap:3px;border-width:1px}
- .isleName b{padding:2px}
- .postStatus{font-size:10px;padding:3px 6px}
- .mapHud{bottom:5px;inset-inline:6px}
- #modal .skyFarm .mapHud button{min-height:27px}
-}
-@media(orientation:landscape) and (max-height:525px){
- .mapHud{top:22%;bottom:auto}
- .isle[data-land="1"],.isle[data-land="3"]{top:28%}
- .isle[data-land="0"],.isle[data-land="2"]{top:56%}
- .mapHud{display:contents}
- .mapHud b{position:absolute;left:6px;top:48px}
- #modal .skyFarm .mapHud button{position:absolute;bottom:7px;right:6px}
-}
-
 .clearing{position:relative;isolation:isolate;overflow:hidden;container-type:size;border-radius:17px;background:var(--mist)}
 .clearing:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 17% 49%,white 1px,#ffe8809c 2px,transparent 5px) 0 0 / 113px 99px,radial-gradient(circle at 75% 88%,white 1px,#fff5c099 2px,transparent 4px) 0 0 / 132px 117px}
 .clearing .livePets{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -444,12 +381,6 @@
 .flight.meadow{grid-template-columns:100%}
 .meadow .grove:has(.cloudRow:only-child){grid-auto-rows:min(100%,310px)}
 .nextStep{font-size:.96em;text-align:center;margin:2px 0 8px;color:#37604f}
-.cloudRow .shoot{position:absolute;width:7%;height:75%;bottom:3%;background:#49863a;border-radius:100%;transform-origin:bottom}
-.cloudRow .shoot:before,.cloudRow .shoot:after{content:"";position:absolute;top:3%;left:12%;height:50%;width:520%;border-radius:100% 0 95%;background:linear-gradient(40deg,#398444,#bbef62);border:1px solid #538031}
-.cloudRow .shoot:after{left:auto;right:13%;top:21%;transform:scaleX(-1)}
-.cloudRow [data-growth=leaves] .shoot{scale:1.27}
-.cloudRow [data-growth=fruit] .shoot{opacity:.7;rotate:-22deg}
-.cloudRow [data-phase=growing]:not([data-growth=fruit]) b>.produce{visibility:hidden}
 .cloudRow [data-phase=growing][data-growth=fruit] b>.produce{scale:.76}
 .cloudRow .swept b{border-radius:50%;background:#ffffb97a;box-shadow:0 0 0 3px #fff6bf,0 0 16px 6px #ffd25e}
 .clearing{touch-action:none;background:radial-gradient(ellipse 70% 15% at 80% 24%,#fffb,transparent),radial-gradient(ellipse 80% 14% at 20% 60%,white,transparent),linear-gradient(var(--mist),#c3ecff 70%,#fff2c1)}
@@ -558,7 +489,7 @@
 .gardening .grove{mask-image:none;scroll-padding-block:6px}
 #modal .gardening .cloudRow:not(.sleeping) .floorName{top:4px;left:50%;transform:translateX(-50%);white-space:nowrap}
 #modal .skyFarm .cloudRow .extraRow{position:absolute;top:4px;right:0;min-height:26px;padding:2px 6px;z-index:2;font-size:11px}
-.gardening .cloudRow button[data-farm=plot]>i{height:54%;bottom:17%;aspect-ratio:1;max-width:106%;background-size:contain;background-position:center;filter:drop-shadow(0 4px 2px #0d30333a)}
+.gardening .cloudRow button[data-farm=plot]>i{--pot:min(54cqh,110cqw);height:var(--pot);bottom:calc(44% - var(--pot)/2);aspect-ratio:1;filter:drop-shadow(0 4px 2px #0d30333a)}
 .gardening .cloudRow button[data-farm=plot]>b{bottom:46%;height:31%}
 .gardening .cloudRow [data-phase=growing] b{scale:1}
 .cloudRow .seedling{width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -574,9 +505,11 @@
 #modal .skyFarm .recipeGrid article{margin:0;flex-direction:column;align-items:stretch;gap:4px;text-align:center;font-size:.92em}
 #modal .recipeGrid .uses{flex-wrap:wrap;justify-content:center}
 #modal .recipeGrid .uses button{max-width:100%;flex:1;min-height:30px}
-.skyFarm .potPreview{max-width:114px}
+.skyFarm .potPreview{display:block;width:min(144px,32vmin);aspect-ratio:1;margin:0 auto;filter:drop-shadow(0 5px 3px #31515136)}
 .skyFarm .potTools{flex-wrap:wrap;width:100%}
-#modal .skyFarm .potTools button{flex:1 0 26%;padding:3px}
+#modal .skyFarm .potTools button{flex:1 0 26%;padding:4px 2px;display:flex;gap:3px;align-items:center;justify-content:center;white-space:nowrap;min-height:46px}
+.skyFarm .potTools i{width:clamp(30px,8vmin,44px);aspect-ratio:1}
+@media(max-width:399px){#modal .skyFarm .potTools button{flex-direction:column;font-size:12px;gap:0}}
 .skyFarm .basketFly{position:fixed;pointer-events:none;z-index:8;font-size:25px}
 .gardening.nightfall .weather{background:linear-gradient(#162b605c,#35408435)}
 .gardening.drizzle .weather i:nth-child(even){height:17px;width:2px;rotate:12deg;background:#c3e9ff;border-radius:100%;clip-path:none}
@@ -620,8 +553,8 @@
 .skyFarm .visitRows{width:100%;padding:8px;background:#b6e1ef;border-radius:15px}
 .skyFarm .visitRow{display:flex;align-items:center;justify-content:space-around;gap:1px}
 .skyFarm .visitRow b{font-size:12px;width:24%}
-.skyFarm .visitRow>i{width:15%;max-width:56px;aspect-ratio:.79;background:no-repeat center bottom/100%;display:grid;justify-items:center}
-.skyFarm .visitRow>i>:is(img,.illustration){width:79%;height:auto;aspect-ratio:1}
+.skyFarm .visitRow>i{width:15%;max-width:56px;aspect-ratio:1;display:grid;justify-items:center}
+.skyFarm .visitRow>i>:is(img,.illustration){translate:0 -30%;width:79%;height:auto;aspect-ratio:1}
 .skyFarm .guestIsland{width:100%;height:clamp(176px,31dvh,240px);flex:none}
 .skyFarm .guestIsland .wanderer small{font-size:10px}
 @media(max-width:420px){#modal .skyFarm header{gap:3px}#modal .skyFarm header button{padding-inline:6px}.skyFarm header strong{font-size:16px}.skyFarm .farmMoney{padding:5px 6px}}
@@ -703,8 +636,6 @@
  .gardening .cloudRow{padding-inline:6%}
  .gardening .grove{grid-auto-rows:clamp(112px,calc(50% - 3px),224px)}
 }
-.gardening .orchardArt{position:absolute;pointer-events:none;left:-.5%;bottom:31%;width:16%;height:47%;z-index:-1;overflow:visible;filter:drop-shadow(0 3px 3px #49344930)}
-.gardening .cloudRow:nth-child(even) .orchardArt{left:auto;right:-.5%;transform:scaleX(-1)}
 .gardening .cloudRow[data-floor="3"]:before{filter:drop-shadow(0 6px 5px #408cbd80) drop-shadow(0 -3px 5px #b6f4ff)}
 .gardening .cloudRow[data-floor="4"]:before{filter:drop-shadow(0 6px 9px #896bc9) drop-shadow(0 -5px 8px #fff4ab)}
 .gardening .cloudRow [data-phase=empty] span{background:#174f4ad9}
@@ -735,7 +666,7 @@
 }
 
 @media(orientation:landscape) and (max-height:460px){
- .gardening .cloudRow button[data-farm=plot]>i{height:52%;bottom:21%}
+ .gardening .cloudRow button[data-farm=plot]>i{--pot:min(52cqh,110cqw);bottom:calc(47% - var(--pot)/2)}
  .gardening .cloudRow button[data-farm=plot]>b{bottom:49%;height:29%}
  .gardening .cloudRow button[data-farm=plot]>span{bottom:15%;font-size:11px;padding:3px 7px}
  .skyFarm .gardenPage:has(.cargoCard) .farmBanner,.skyFarm .cargoHelp{display:none}
@@ -752,7 +683,6 @@
 
 #modal .skyFarm [data-farm=guide]{min-width:36px;min-height:34px}
 #modal .gardening [data-farm=journey]{white-space:normal;line-height:1.13}
-.gardening .grove .orchardArt{display:none}
 @media (orientation:portrait){
  body #lobby #hobbies,body.offline3 #lobby #hobbies{width:94%!important;left:3%!important;gap:4px}
  body #lobby #hobbies button.glass{flex:1;min-width:0;flex-direction:column;font-size:clamp(10px,2.8vw,14px);gap:0;padding:2px}
@@ -768,3 +698,83 @@
 
 .skyFarm .islandBackdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #modal .atHome .clearing :is(.orbit,.income,.arrange,[data-farm=construct]){z-index:5}
+
+/* Mobile tools use the same pictograms in the garden, on land and underwater. */
+.sceneIcon,.rotateNote svg{width:21px;height:21px;flex:none}
+.rotateNote{position:absolute;z-index:10;top:21%;left:50%;transform:translateX(-50%);padding:9px 14px;display:flex;gap:8px;align-items:center;white-space:nowrap;color:white;background:#0d3653ef;border:1px solid #cfffffc9;border-radius:25px;box-shadow:0 5px 16px #032d5038;font:13px Nunito;pointer-events:none}
+.skyFarm:has(.farmPopup[open]) .rotateNote,.lagoon:has(dialog[open]) .rotateNote{display:none}
+@media(orientation:landscape){.rotateNote{display:none}}
+.terraceArt .orchardArt{display:block;height:98%;margin:auto;transform:translateY(-10%)}
+#modal .skyFarm header button,#modal .skyFarm nav button{min-height:44px;min-width:44px}
+#modal .skyFarm header button{padding-inline:8px}
+.skyFarm header{gap:4px}
+.skyFarm .farmMoney{flex:none;padding-inline:7px}
+.skyFarm header [data-farm=library] .sceneIcon{display:none}
+#modal .skyFarm .gardenDock .farmTools button{min-height:44px;gap:3px;line-height:1.15}
+#modal .gardening .skills .sceneIcon{width:18px;height:18px}
+#modal .gardening .lift{padding:4px 2px;gap:2px;border-radius:20px}
+.gardening .lift>span{display:none}
+.gardening .flight:not(.meadow){grid-template-columns:minmax(0,1fr) 42px}
+#modal .gardening .lift .stop{width:38px;height:clamp(32px,6dvh,44px);border-radius:16px;padding:0}
+#modal .gardening .gardenDock .forecast .nextStep{margin:0;line-height:1.12}
+#modal .skyFarm .cloudRow .extraRow{min-width:41px;min-height:32px}
+.gardening .cloudRow button[data-farm=plot]>b{transform-origin:50% 92%}
+.gardening .cloudRow button.watered>i{filter:var(--clay,saturate(1)) brightness(.86) saturate(1.17) drop-shadow(0 5px 4px #34476255)}
+.gardening .cloudRow button.watered>i:after{content:"";position:absolute;right:12%;bottom:20%;width:13%;aspect-ratio:1;background:linear-gradient(140deg,#f4ffff,#21baf8);border-radius:60% 0 60% 60%;rotate:-45deg;box-shadow:0 0 2px #216285}
+@media(prefers-reduced-motion:no-preference){
+ .gardening:not(.breeze) .cloudRow [data-phase=growing] .seedling{transform-origin:bottom;animation:breeze 4.8s ease-in-out infinite alternate}
+ .gardening:not(.breeze) .cloudRow button:nth-child(odd) .seedling{animation-delay:-2.9s}
+ .gardening .cloudRow button:active>b{animation:potTap .23s ease-out}
+ @keyframes breeze{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+ @keyframes potTap{40%{transform:rotate(-6deg) scale(.93)}75%{transform:rotate(4deg)}}
+}
+@media(max-width:360px),(max-height:365px){
+ #modal .skyFarm header button{padding-inline:4px;font-size:11px}
+ #modal .skyFarm .gardenDock .farmTools button{font-size:11px;padding-inline:2px;min-height:40px}
+ #modal .gardening .skills .sceneIcon{width:15px;height:15px}
+ .skyFarm .farmMoney{font-size:11px;padding-inline:5px}
+ #modal .gardening .lift .stop{height:31px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ .gardening .gardenDock{padding:4px}
+ .gardening .gardenDock .skills{margin-top:3px}
+ .gardening .forecast{margin:0}
+ #modal .gardening .skills .sceneIcon{display:none}
+ #modal .gardening .petInfo button{min-height:33px}
+ .skyFarm.gardening{gap:5px}
+}
+
+/* Preserve the counters as complete numbers, even with the friend button. */
+@media(max-width:480px){
+ .skyFarm header [data-farm=library] .sceneIcon{display:block}
+ .skyFarm header [data-farm=library] span,.skyFarm header strong{display:none}
+ .skyFarm header .farmMoney.wideAmount,.skyFarm.atHome header .farmMoney{display:grid;grid-template-columns:16px auto;gap:1px 3px;line-height:1.15;border-radius:13px;padding:3px 6px;text-align:right}
+ .skyFarm header .wideAmount .illustration,.skyFarm.atHome header .farmMoney .illustration{width:16px;height:16px}
+}
+#modal .skyFarm :is(header,nav,.nurseryTabs,.bench,.skills,.choosePet) button{white-space:nowrap}
+#modal .skyFarm .nurseryTabs button{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;padding-inline:2px}
+#modal .skyFarm .gardenPage .shortage{display:inline-grid;grid-template-columns:auto 1fr;gap:0 4px;align-content:center;line-height:1.18;padding:5px 7px}
+.skyFarm .shortage .illustration{grid-row:1/3;width:25px;height:25px}
+.skyFarm .shortage small{font-size:1em;color:#8e3f0e;margin:0}
+.skyFarm .shortage b,.skyFarm .shortage small,.skyFarm .uses b,.skyFarm .farmTools.skills button{white-space:nowrap}
+.skyFarm .gardenPage .uses .illustration{width:24px}
+.skyFarm .farmTools.careFood{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
+#modal .skyFarm .careFood button{padding-inline:7px;white-space:nowrap}
+.skyFarm .seedBook b,.skyFarm .seedBook small{white-space:nowrap}
+@media(max-width:390px){
+ .skyFarm .seedBook{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal .skyFarm .nurseryTabs button{font-size:11px}
+ #modal .skyFarm .gardenDock .seedPick .illustration{display:none}
+}
+@media(max-width:365px),(orientation:landscape) and (max-width:720px){
+ #modal .skyFarm .careFood :is(button,.shortage){padding-inline:4px;font-size:11px}
+ .skyFarm .careFood .illustration,.skyFarm .carePanel .uses .illustration{display:none}
+ #modal .skyFarm .careFood .shortage{grid-template-columns:1fr}
+ .skyFarm .carePanel .uses,.skyFarm .carePanel article small{font-size:11px}
+}
+
+@media(orientation:landscape) and (max-width:720px){
+ #modal .skyFarm .carePanel article:has([data-farm=work]){display:grid;grid-template-columns:1fr auto;gap:3px;padding:6px}
+ .skyFarm .carePanel article:has([data-farm=work])>div{display:contents}
+ .skyFarm .carePanel article:has([data-farm=work])>div>small{grid-column:1/-1;grid-row:2;margin:0;text-align:center;white-space:nowrap}
+}

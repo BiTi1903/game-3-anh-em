@@ -87,3 +87,14 @@ test('Fallback backs off at rest, wakes on motion and does not delay WebSocket t
  assert.equal(tick(neutral,{socket:true}),70);
  assert.equal(tick(neutral,{hidden:true}),1000)
 });
+
+test('HTTP guests follow remote action even with idle controls',async()=>{
+ const {roomCadence}=await import('../public/room-sync.js');
+ const delay=roomCadence(),tick=remote=>delay({playing:true,payload:{ctrl:[0,0,1,0,0,0]},remote,elapsed:0});
+ for(let i=0;i<6;i++)tick({p:[{x:1}]});
+ assert.equal(tick({p:[{x:1}]}),450);
+ assert.equal(tick({p:[{x:2}]}),155);
+ for(const k of ['bombs','flames','b'])for(let i=0;i<8;i++)assert.equal(tick({[k]:[{}]}),155);
+ for(let i=0;i<6;i++)tick({});
+ assert.equal(tick({}),450)
+});

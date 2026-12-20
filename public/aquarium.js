@@ -47,12 +47,15 @@ const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old
 export function aquarium(raw={},now=Date.now()){
  raw=raw||{};
  const fish=[],rank=count(raw.rank,3),list=Array.isArray(raw.fish)?raw.fish:[];
- if(raw.version===2){
-  const keys=new Set();
-  for(const f of list.slice(0,8+rank*4)){
+ const keys=new Set();
+ function read(list,limit,out){
+  for(const f of list.slice(0,limit)){
    if(!valid(f?.id)||!Number.isSafeInteger(f.key)||f.key<0||f.key>1e12||keys.has(f.key))continue;
-   keys.add(f.key);fish.push(fishData(f.id,f.key,f,now))
+   keys.add(f.key);out.push(fishData(f.id,f.key,f,now))
   }
+ }
+ if(raw.version===2){
+  read(list,fishLimit({rank}),fish);
  }else{
   for(let id=0;id<species.length;id++){
    const old=list.find(f=>f?.id===id);
@@ -60,11 +63,9 @@ export function aquarium(raw={},now=Date.now()){
   }
  }
  if(!fish.length)fish.push(fishData(0,0,null,now));
- const reserve=[],used=new Set(fish.map(f=>f.key));
- for(const f of (Array.isArray(raw.reserve)?raw.reserve:[]).slice(0,20)){
-  if(!valid(f?.id)||!Number.isSafeInteger(f.key)||f.key<0||f.key>1e12||used.has(f.key))continue;
-  used.add(f.key);reserve.push(fishData(f.id,f.key,f,now))
- }
+ const reserve=[];
+ for(const f of fish)keys.add(f.key);
+ read(Array.isArray(raw.reserve)?raw.reserve:[],20,reserve);
  const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
  const dive=raw.dive,egg=raw.egg;
  const visits=dives.map((_,i)=>count(raw.visits?.[i]));
@@ -72,7 +73,7 @@ export function aquarium(raw={},now=Date.now()){
  const region=Number.isInteger(raw.region)&&visits[raw.region-1]>0?raw.region:0;
  const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:point(d.x),z:point(d.z)})):[];
- return {version:2,fish,reserve,seen,rank,decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...used].map(k=>k+1)),
+ return {version:2,fish,reserve,seen,rank,decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
   pearls:count(raw.pearls),dirt:count(raw.dirt,filtration({rank})),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
   egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}

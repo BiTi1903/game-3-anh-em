@@ -5,7 +5,7 @@
 #switcher #heroName.longName{font:normal .72em Nunito;max-width:9.8em}
 .editHero{display:block;margin:1em 0}.renameActions button{font-size:1em;height:3.2em}
 .linkName{display:flex;align-items:center;gap:.65em;margin:.85em 0}.linkName input{width:1.2em;height:1.2em;margin:0}.choice-grid strong{max-width:100%;overflow-wrap:anywhere}
-#profile{max-width:24vw}.profile-data{min-width:0}.profile-data>span{overflow:hidden;text-overflow:ellipsis}
+#profile{max-width:24vw}.profile-data{min-width:0}.profile-data>span{overflow:hidden}
 #menu{gap:calc(2.13 * var(--u));top:49%}#menu button:nth-child(4) .item{width:4.02em;margin-right:.56em}
 #menu .kitchenDoor{background:linear-gradient(174deg,#ff9046,#f85b37 53%,#ea462a 54%,#cf3925);text-shadow:0 2px 2px #92200c}
 .cookIcon{display:inline-block;aspect-ratio:1;flex-shrink:0;width:2em;background:url(art/cook.webp) 0 0/200% 200% no-repeat;filter:drop-shadow(0 .08em .06em #23133750)}
