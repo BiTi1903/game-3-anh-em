@@ -1,3 +1,4 @@
+import {showScenery} from './fashion-scenes.js';
 import {present} from './frame-meter.js';
 import {paintSheet,cropThumb} from './wardrobe-thumbs.js';
 import {confirmPurchase} from './purchase.js';
@@ -18,7 +19,7 @@ import {ic,names} from './art.js';
 const swatches=new Map();
 export function stage(canvas,thumb=false,tile=false,onFrame){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.02,20);
- const limited=thumb||constrained(),mirror=!!canvas.closest('.mirror');
+ const limited=thumb||constrained(),mirror=canvas.closest('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
  const cache=new Map();
  const renderer=thumb?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
@@ -150,6 +151,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   stamp=now;(model.animate||model.a.animate)?.(now/1000);render();present(canvas,now)
  }
  function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
+  if(mirror)showScenery(mirror,l);
   const pose=i+'|'+l+'|'+armed+'|'+mastery+'|'+lineage;
   if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
   const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
@@ -223,7 +225,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  function mirror(){
   comparing=false;
   const el=$('.mirror');
-  el.classList.toggle('faceView',focus);el.classList.toggle('gala',sample[21]>=81);
+  el.classList.toggle('faceView',focus);
   $('[data-room=zoom]').textContent=focus?'Toàn thân':'Cận mặt';
   const like=$('[data-room=like]'),compare=$('[data-room=compare]');
   if(like){

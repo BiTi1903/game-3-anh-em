@@ -63,6 +63,11 @@ try{
  await click('[data-room=like]');await click('[data-room=compare]');
  assert.equal(await page.locator('[data-room=compare]').getAttribute('aria-pressed'),'true');
  await click('#categories10 [data-room=outfits]');
+ await page.locator('.mirror[data-scenery]').waitFor();
+ await click('[data-room=compare]');
+ await page.locator('.mirror:not([data-scenery])').waitFor();
+ await click('[data-room=compare]');
+ await page.locator('.mirror[data-scenery]').waitFor();
  const sheet='#swatch10.looks [data-tier="4"] canvas';
  await page.waitForFunction(q=>{
   const first=document.querySelector(q);

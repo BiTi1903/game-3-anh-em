@@ -57,3 +57,34 @@ body #lobby #menu button.glass,body #lobby #hobbies button.glass{white-space:now
 @media(orientation:landscape){
  #lobby #stage.groupStage #heroName.lineup:has(:nth-child(3)){width:min(42vw,545px)}
 }
+
+/* Scene art stays on the background plane, independent of the animated 3D canvas. */
+body #lobby[data-scenery]{
+ background-color:#302452;
+ background-image:linear-gradient(180deg,#10163955,transparent 24%,transparent 64%,#10163970),
+ radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art);
+ background-position:center,center,center 53%;
+ background-size:cover;
+}
+body #lobby[data-scenery] #base{
+ border:1px solid #fffde6;
+ background:radial-gradient(ellipse,#23153f70 0%,#3124597d 38%,var(--scene-light) 63%,#fffce0 65%,#49325ebf 68%);
+ box-shadow:0 0 18px 4px var(--scene-light),0 4px #32205180,inset 0 0 8px white
+}
+body #lobby[data-scenery] #base::before{
+ inset:-26% -9%;
+ background:none;
+ border:1px solid var(--scene-light);
+ border-radius:50%;
+ box-shadow:inset 0 0 8px var(--scene-light)
+}
+@media (orientation:portrait){
+ body #lobby[data-scenery]{
+  background-position:center,center,center top;
+  background-size:cover,cover,auto max(76%,100vw);
+  background-repeat:no-repeat;
+  background-color:#242045;
+  background-image:linear-gradient(#14143599,transparent 20%,transparent 59%,#242045 76%),
+   radial-gradient(ellipse 44% 32% at 50% 35%,#fff9ed70,transparent),var(--scene-art)
+ }
+}

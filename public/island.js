@@ -1,3 +1,4 @@
+import {showScenery} from './fashion-scenes.js';
 import {missionPanel,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
 import {gameMenu,icon as modeIcon} from './game-menu.js';
@@ -169,6 +170,7 @@ export async function enterIsland(user,sendRoom){
   const mastery=user.farm?.mastery?.[user.look[32]]||0;
   const look=JSON.stringify([user.hero,user.look,user.armed,mastery]);
   if(look!==stageLook){
+   showScenery($('#lobby'),user.look);
    avatar.dress(user.hero,user.look,false,user.armed===true,mastery);stageLook=look
   }
   $('#myOutfit').innerHTML=ic('edit')+' Phối đồ · ★ '+rank(user);
