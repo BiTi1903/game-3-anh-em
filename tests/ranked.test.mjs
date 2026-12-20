@@ -353,3 +353,21 @@ for(const kind of ['pool','tienlen'])test(kind+' chat and voice follow seats and
  const after=await seat(0);
  assert.notEqual(after?.voiceKey,host.voiceKey)
 });
+
+test('Garden visits expose scenery only, and send one daily gift to the chosen recipient',async()=>{
+ const plaza=(i,garden,target,status=200)=>call(i,'plaza',{garden,target},status,room);
+ await plaza(-1,'list',null,401);
+ const {friends}=await plaza(1,'list');
+ const target=friends[0].id;
+ const {farm,sent}=await plaza(1,'visit',target);
+ assert.equal(sent,false);
+ assert.ok(Array.isArray(farm.layout)&&!('food' in farm)&&!('stars' in farm));
+ assert.ok((await plaza(1,'gift',target)).sent);
+ await plaza(1,'water',target,409);
+ assert.equal((await plaza(1,'list')).gifts.length,0);
+ const others=await Promise.all([plaza(0,'list'),plaza(2,'list')]);
+ const gifts=others.flatMap(v=>v.gifts);
+ assert.equal(gifts.length,1);
+ assert.equal(gifts[0].kind,'gift');
+ assert.ok((await plaza(1,'visit',target)).sent)
+});

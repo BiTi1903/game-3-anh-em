@@ -1,37 +1,121 @@
-// A small independent economy, stored with the profile. Only completed actions
-// are saved. Positions, particles and food in flight are local to this visit.
+// Species IDs 0–7 are the original collection. A separate permanent key
+// identifies individuals so selling a fish never changes another fish's meals.
 export const species=[
- ['Cá hề',0,'#ff822d','#fffbea','#993527'],
- ['Cá bướm',6,'#ffda47','#152d58','#dd720b'],
- ['Cá thiên thần',12,'#69e5ff','#346ac6','#342683'],
- ['Cá chép đào',20,'#fff3df','#ff536b','#e16055'],
- ['Cá cánh voan',30,'#cb96ff','#ffdeff','#5c36bb'],
- ['Cá ngọc bích',42,'#49f3c2','#1263a5','#056484'],
- ['Cá mặt trời',60,'#ffba47','#fff78d','#ee4758'],
- ['Cá cực quang',85,'#7ff8ff','#fffdec','#9773ff']
+ ['Cá hề',0,'#ff7526','#fff9ed','#672b40'],
+ ['Cá bướm',6,'#ffdd55','#17305a','#e88b18'],
+ ['Cá thiên thần',22,'#69dfff','#2756a5','#342683'],
+ ['Cá chép đào',45,'#fff3df','#ff536b','#a82932'],
+ ['Cá cánh voan',80,'#b798ff','#ffdeff','#5633b7'],
+ ['Cá ngọc bích',120,'#37dfac','#baffee','#056484'],
+ ['Cá mặt trời',180,'#ffba47','#fff78d','#c34c38'],
+ ['Cá cực quang',265,'#7ff8ff','#fffdec','#8261d4'],
+ ['Cá nóc chanh',60,'#f2cb46','#fff9e4','#683927'],
+ ['Cá đuối sao',190,'#3948aa','#fff09e','#72dfff'],
+ ['Cá phát sáng',230,'#2183af','#98ffff','#194086'],
+ ['Cá rồng san hô',330,'#d73762','#fff598','#95174d'],
+ ['Kình ngư trăng',480,'#7788da','#fffaf1','#345691'],
+ ['Long ngư cầu vồng',660,'#ff9bb2','#fff7b8','#7c46a9'],
+ ['Phượng ngư thiên hà',900,'#6455c4','#7efffc','#e279b9']
 ];
-const count=(n,max=9999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
+export const furniture=[['San hô đào',12],['Lụa biển',16],['Ngọc trai',34],['Cổng đá',56],['Tháp pha lê',92]];
+export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80]];
+export const fishLimit=t=>8+t.rank*4;
+export const nextTank=t=>[38,110,265][t.rank];
+const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
+const point=n=>Number.isFinite(n)?Math.min(1,Math.max(-1,n)):0;
+const valid=id=>Number.isInteger(id)&&!!species[id];
+const fishData=(id,key,old,now)=>({id,key,meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare});
 export function aquarium(raw={},now=Date.now()){
- const fish=[];
- for(let id=0;id<species.length;id++){
-  const old=Array.isArray(raw?.fish)&&raw.fish.find(f=>f?.id===id);
-  if(!id||old)fish.push({id,meals:count(old?.meals,60),fed:count(old?.fed,now)})
+ raw=raw||{};
+ const fish=[],rank=count(raw.rank,3),list=Array.isArray(raw.fish)?raw.fish:[];
+ if(raw.version===2){
+  const keys=new Set();
+  for(const f of list.slice(0,8+rank*4)){
+   if(!valid(f?.id)||!Number.isSafeInteger(f.key)||f.key<0||f.key>1e12||keys.has(f.key))continue;
+   keys.add(f.key);fish.push(fishData(f.id,f.key,f,now))
+  }
+ }else{
+  for(let id=0;id<species.length;id++){
+   const old=list.find(f=>f?.id===id);
+   if(!id||old)fish.push(fishData(id,id,old,now))
+  }
  }
- return {fish,pearls:count(raw?.pearls),dirt:count(raw?.dirt,5),theme:count(raw?.theme,2)}
+ if(!fish.length)fish.push(fishData(0,0,null,now));
+ const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
+ const dive=raw.dive,egg=raw.egg;
+ const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
+ const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,x:point(d.x),z:point(d.z)})):[];
+ return {version:2,fish,seen,rank,decor,next:Math.max(count(raw.next,1e12),...fish.map(f=>f.key+1)),
+  pearls:count(raw.pearls),dirt:count(raw.dirt,5),theme:count(raw.theme,2),shells:count(raw.shells),
+  dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
+  egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare}:null}
 }
 export const level=f=>Math.min(6,1+Math.floor(f.meals/3));
-export const wait=(f,now=Date.now())=>Math.max(0,Math.ceil((f.fed+12000-now)/1000));
-export function care(tank,action,id,now=Date.now()){
- const fish=tank.fish.find(f=>f.id===id);
- if(action==='adopt'){
-  const cost=species[id]?.[1];
-  if(fish||!cost||cost>tank.pearls)return false;
-  tank.pearls-=cost;tank.fish.push({id,meals:0,fed:0});return true
+export const wait=(f,now=Date.now())=>!f.fed?0:Math.max(0,Math.ceil((f.fed+12000-now)/1000));
+export function condition(t,f,now=Date.now()){
+ const hunger=f.fed?Math.min(100,Math.max(0,Math.floor((now-f.fed)/1200))):85;
+ return {hunger,health:100-t.dirt*11-Math.floor(hunger/5),joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-t.dirt*6)}
+}
+export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0);
+export const neededRank=id=>id>=12?3:id>=9||id===7?2:id>=4?1:0;
+export const needShells=id=>id>=12?3:id>=9?1:0;
+export function breedPlan(a,b){
+ if(!a||!b||a.key===b.key||level(a)<2||level(b)<2)return null;
+ const ids=[a.id,b.id].sort((x,y)=>x-y);
+ const hybrid={'0,1':3,'1,2':8,'3,8':5,'4,5':7,'5,7':10,'7,10':12,'9,11':13,'12,13':14};
+ const id=hybrid[ids.join(',')]??ids[1];
+ return {id,cost:Math.max(10,Math.ceil(species[id][1]*.52)),seconds:40+id*18,chance:Math.min(45,5+Math.floor((a.bond+b.bond)/5))}
+}
+export function care(tank,action,id,now=Date.now(),args={}){
+ const fish=tank.fish.find(f=>f.key===id);
+ const free=f=>f&&tank.dive?.key!==f.key;
+ const room=tank.fish.length<fishLimit(tank);
+ function add(type,rare=false){
+  tank.fish.push(fishData(type,tank.next++,{rare},now));
+  if(!tank.seen.includes(type))tank.seen.push(type);
+  tank.seen.sort((a,b)=>a-b)
  }
- if(action==='clean'&&tank.dirt){tank.dirt=0;return true}
- if(action==='feed'&&fish&&tank.dirt<5&&!wait(fish,now)){
-  fish.fed=now;fish.meals=Math.min(60,fish.meals+1);tank.dirt++;
-  tank.pearls=Math.min(9999,tank.pearls+2+level(fish));return true
- }
- return false
+ if(action==='adopt'||action==='buy'){
+  if(!valid(id)||!room||tank.rank<neededRank(id)||tank.shells<needShells(id))return false;
+  if(action==='adopt'&&tank.fish.some(f=>f.id===id))return false;
+  const cost=species[id][1]||5;
+  if(cost>tank.pearls)return false;
+  tank.pearls-=cost;tank.shells-=needShells(id);add(id)
+ }else if(action==='sell'&&free(fish)&&tank.fish.length>(tank.dive?2:1)){
+  tank.pearls+=sellPrice(fish);tank.fish.splice(tank.fish.indexOf(fish),1)
+ }else if(action==='clean'&&tank.dirt){
+  tank.dirt=0
+ }else if(action==='feed'&&free(fish)&&tank.dirt<5&&!wait(fish,now)){
+  const farm=args.farm;
+  if(farm&&!(farm.food>=1))return false;
+  const syrup=farm&&farm.nectar>0;
+  if(farm)farm.food--;
+  if(syrup)farm.nectar--;
+  fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));tank.dirt++;
+  fish.bond=Math.min(100,fish.bond+(farm?5:2));
+  tank.pearls+=2+level(fish)+(farm?2:0)+(fish.rare?1:0)+(syrup?3:0)
+ }else if(action==='upgrade'&&tank.pearls>=nextTank(tank)){
+  tank.pearls-=nextTank(tank);tank.rank++
+ }else if(action==='breed'&&room&&!tank.egg&&free(fish)){
+  const mate=tank.fish.find(f=>f.key===args.mate),plan=breedPlan(fish,mate);
+  if(!plan||!free(mate)||tank.pearls<plan.cost||tank.rank<neededRank(plan.id))return false;
+  tank.pearls-=plan.cost;
+  tank.egg={id:plan.id,ready:now+plan.seconds*1000,rare:Math.random()*100<plan.chance}
+ }else if(action==='hatch'&&tank.egg&&room&&tank.egg.ready<=now){
+  add(tank.egg.id,tank.egg.rare);tank.egg=null
+ }else if(action==='dive'&&tank.fish.length>1&&fish&&!tank.dive&&Number.isInteger(args.area)&&dives[args.area]&&level(fish)>=dives[args.area][1]){
+  tank.dive={area:args.area,key:id,ready:now+dives[args.area][2]*1000}
+ }else if(action==='return'&&tank.dive&&tank.dive.ready<=now){
+  tank.pearls+=dives[tank.dive.area][3];tank.shells+=1+tank.dive.area;tank.dive=null
+ }else if(action==='place'&&Number.isFinite(args.x)&&Number.isFinite(args.z)){
+  const x=point(args.x),z=point(args.z);
+  if(Number.isInteger(args.move)&&tank.decor[args.move])Object.assign(tank.decor[args.move],{x,z});
+  else{
+   if(!Number.isInteger(id)||!furniture[id]||tank.decor.length>=12||tank.pearls<furniture[id][1])return false;
+   tank.pearls-=furniture[id][1];tank.decor.push({type:id,x,z})
+  }
+ }else if(action==='remove'&&Number.isInteger(id)&&tank.decor[id]){
+  tank.pearls+=Math.floor(furniture[tank.decor[id].type][1]/2);tank.decor.splice(id,1)
+ }else return false;
+ return true
 }

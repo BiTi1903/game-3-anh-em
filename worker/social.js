@@ -1,3 +1,4 @@
+import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
 import {answer,error,limit,slots} from './responses.js';
@@ -100,10 +101,53 @@ async function requestHost(sql,friend,now){
  const ids=await Promise.all(members.map(p=>publicId(p.uid)));
  if(ids.includes(friend.id))return publicId(host)
 }
+// Same roster as the plaza. Visits only expose garden scenery, never the
+// player's full save. Deliver assistance once per pair per Vietnamese day.
+async function gardenVisit(db,d,uid,me,now){
+ const sql=(q,...args)=>db.prepare(q).bind(...args).first();
+ const day=farmDay(now),start=(day-1)*86400000-7*3600000;
+ const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
+  FROM (SELECT id,data FROM player_saves ORDER BY updated DESC LIMIT 32)`);
+ const accounts=JSON.parse(result.rows);
+ const name=v=>String(v||'Tân binh').replace(/[<>&]/g,'').slice(0,14);
+ const friends=[];
+ let target;
+ for(const row of accounts){
+  if(row.key===uid)continue;
+  const id=await publicId(row.key);
+  friends.push({id,name:name(row.name)});
+  if(id===d.target)target=row.key
+ }
+ if(d.garden==='list'){
+  const messages=await sql(`SELECT json_group_array(frame) AS rows FROM
+   (SELECT frame FROM rooms WHERE host=? AND phase='plaza' AND touched>=? ORDER BY touched DESC LIMIT 48)`,'garden:'+me,start);
+  return answer({friends,gifts:JSON.parse(messages.rows).map(v=>JSON.parse(v))})
+ }
+ if(!target)return error('Vườn này tạm vắng. Mở lại danh sách bạn nhé.',404);
+ const code='garden:'+day+':'+d.target+':'+me;
+ if(d.garden==='visit'){
+  const saved=await sql("SELECT json_extract(data,'$.farm') AS garden FROM player_saves WHERE id=?",target);
+  const f=gardenState(JSON.parse(saved?.garden||'null'));
+  const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
+  const {plots,harvests,expanded,pots,layout,hatched,fed,awakened,builds,lodges}=f;
+  return answer({farm:{nursery:2,plots,harvests,expanded,pots,layout,hatched,fed,awakened,builds,lodges},sent:!!sent})
+ }
+ if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
+ const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
+ if(!own)return error('Đăng nhập lại để gửi quà.',401);
+ const gift={id:day+'-'+me,name:name(own.name),kind:d.garden};
+ const sent=await sql(`INSERT INTO rooms(code,phase,touched,host,arena,p0,frame)
+  VALUES(?,'plaza',?,?,0,'{}',?) ON CONFLICT(code) DO NOTHING RETURNING code`,
+  code,now,'garden:'+d.target,JSON.stringify(gift));
+ if(!sent)return error('Bạn đã giúp vườn này hôm nay.',409);
+ await db.prepare("DELETE FROM rooms WHERE phase='plaza' AND code GLOB 'garden:*' AND touched<?").bind(start).run();
+ return answer({sent:true})
+}
 export async function plazaRoom(req,db,d){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
  const now=Date.now(),cut=now-35000,meId=await publicId(uid);
+ if(d.garden)return gardenVisit(db,d,uid,meId,now);
  const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?").bind(uid).first();
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
  const name=String(d.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh';

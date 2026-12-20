@@ -17,3 +17,5 @@ android/legacy/
 *.pass
 
 gha-creds-*.json
+
+__pycache__/

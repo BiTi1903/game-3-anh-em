@@ -1,0 +1,215 @@
+import * as T from './three.module.min.js';
+import {studio,group} from './models.js';
+import {rendererFor,lowPower,resolutionScale} from './render.js';
+import {swimmer,reef} from './reef-models.js';
+import {level,wait} from './aquarium.js';
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// The painted far reef sits behind a refracting water layer. All foreground
+// scenery, food and animals share the same camera and depth buffer.
+function water(scene){
+ const image=new T.TextureLoader().load('art/lagoon.webp');
+ image.colorSpace=T.SRGBColorSpace;
+ const uniforms={map:{value:image},clock:{value:0},aspect:{value:1},tint:{value:new T.Color()},offset:{value:0}};
+ const sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms,depthTest:false,depthWrite:false,
+  vertexShader:'varying vec2 tc;void main(){tc=uv;gl_Position=vec4(position.xy,1.,1.);}',
+  fragmentShader:`uniform float clock,aspect,offset;uniform sampler2D map;uniform vec3 tint;varying vec2 tc;
+   void main(){
+    vec2 p=tc-.5; p*=vec2(min(aspect,1.),min(1./aspect,1.))*.88;
+    float phase=clock+p.y*19.;
+    p.x+=.002*sin(phase+p.x*24.)+.002*cos(clock*1.5+p.y*26.)+offset;
+    p.y+=.0018*cos(p.x*19.-phase);
+    float ray=pow(max(0.,sin(37.*p.x+9.*p.y+.55*sin(phase*.24+p.x*14.))),8.)*.12;
+    vec3 reef=texture2D(map,p+.5).rgb;
+    gl_FragColor=vec4((reef*.73+vec3(.38,.92,1.)*ray*tc.y)*tint,1.);
+    #include <colorspace_fragment>
+   }`
+ }));
+ sheet.frustumCulled=false;sheet.renderOrder=-100;
+ scene.add(sheet);
+ return {update(t,aspect,yaw,tank){
+  uniforms.clock.value=t;uniforms.aspect.value=aspect/(image.image?image.image.width/image.image.height:1);
+  uniforms.offset.value=yaw*.05;
+  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiplyScalar(1-tank.dirt*.085)
+ },dispose:()=>image.dispose()}
+}
+
+export function reefScene(canvas,tank,events){
+ const renderer=rendererFor(canvas,true,{antialias:!lowPower(),pixelLimit:225000});
+ const small=lowPower()||renderer.cpu,kit=studio({compact:small,distant:small});
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,70);
+ const sun=new T.DirectionalLight(0xfffade,2);
+ sun.position.set(4,7,5);scene.add(sun,new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59));
+ const surface=renderer.cpu?null:water(scene),bed=reef(kit,scene,small);
+ const school=new Map(),food=group(scene),ray=new T.Raycaster(),point=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),2.25);
+ for(let i=0;i<6;i++)kit.ball(food,Math.sin(i*4)*.118,Math.cos(i*3)*.085,i*.023,.044,.043,.05,i%2?0xffe180:0xff8446,7);
+ kit.batch(food);food.visible=false;
+ let w,h,width,height,yaw=0,tilt=.11,zoom=1,last=0,elapsed=0,raf,meal=null,nextHUD=0,scale=1;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),adaptive=resolutionScale();
+ function orbit(){
+  camera.position.set(20*Math.cos(tilt)*Math.sin(yaw),20*Math.sin(tilt),20*Math.cos(tilt)*Math.cos(yaw));
+  camera.lookAt(0,0,0);camera.zoom=zoom;
+  camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ }
+ function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  if(!w||!h)return;
+  const before=width;
+  height=clamp(4.25/Math.sqrt(w/h),2.74,4.52);width=height*w/h;
+  if(before&&before!==width){
+   const factor=Math.min(4.85,width*.68)/Math.min(4.85,before*.68);
+   for(const a of school.values()){a.x*=factor;a.until=0}
+  }
+  camera.left=-width;camera.right=width;camera.top=height;camera.bottom=-height;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,small?1:2,Math.sqrt(1670000/(w*h)))*scale);
+  renderer.setSize(w,h,false);orbit()
+ }
+ const observe=new ResizeObserver(resize);observe.observe(canvas);resize();
+ const range=()=>Math.min(4.85,width*.68);
+ let arrangement;
+ function sync(){
+  for(const [key,a] of school)if(!tank.fish.includes(a.f)){a.dispose();school.delete(key)}
+  tank.fish.forEach((f,i)=>{
+   let a=school.get(f.key);
+   if(!a){
+    a={...swimmer(kit,scene,f,small,renderer.cpu),f,x:i?range()*.83*Math.cos(2.42*i):0,y:i?1.55*Math.sin(2.42*i):.25,z:Math.sin(i)*1.2,
+     dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
+    school.set(f.key,a)
+   }
+   a.root.visible=f.key!==tank.dive?.key;
+   a.root.scale.setScalar((.81+.083*level(f))*(f.id===9?.9:1)*Math.min(1.14,2.54/Math.sqrt(tank.fish.length)))
+  });
+  const furniture=JSON.stringify(tank.decor);
+  if(furniture!==arrangement){bed.furnish(tank.decor);arrangement=furniture}
+ }
+ sync();
+ function locate(x,y){
+  const r=canvas.getBoundingClientRect();
+  ray.setFromCamera({x:2*(x-r.left)/w-1,y:1-2*(y-r.top)/h},camera);
+  ray.ray.at(20,point);return point
+ }
+ function drop(v,key){
+  if(meal)return;
+  let best=Infinity,pick;
+  for(const a of school.values()){
+   if(!a.root.visible||wait(a.f)||key!=null&&a.f.key!==key)continue;
+   const d=Math.hypot(v.x-a.x,v.y-a.y,v.z-a.z);
+   if(d<best){best=d;pick=a}
+  }
+  if(!pick||tank.dirt>=5){events.blocked();return}
+  meal={a:pick,at:elapsed,target:v.clone()};
+  food.position.copy(v);food.visible=true;events.dropped(pick.f)
+ }
+ function feed(key){
+  const a=school.get(key);if(!a)return;
+  const forward=a.dx>0?.64:-.64;
+  drop(point.set(clamp(a.x+forward,-range(),range()),Math.min(a.y+.35,1.25),a.z),key)
+ }
+ function tap(x,y){
+  const p=locate(x,y);
+  if(events.placing()){
+   const hit=ray.ray.intersectPlane(ground,point);
+   if(!hit||Math.abs(hit.z)>2.6||Math.abs(hit.x)>5)return events.hint('Chạm đáy cát để đặt. Kéo dọc để nhìn từ trên.');
+   events.place(hit.x/4.8,hit.z/2.3);return
+  }
+  const local=p.clone().project(camera);
+  let nearest=null,distance=Infinity;
+  for(const a of school.values()){
+   if(!a.root.visible)continue;
+   const screen=a.root.position.clone().project(camera);
+   const d=Math.hypot((local.x-screen.x)*w*.5,(local.y-screen.y)*h*.72);
+   if(d<Math.max(26,h*.235*a.root.scale.x*zoom/height)&&d<distance){distance=d;nearest=a}
+  }
+  if(nearest){events.select(nearest.f);return}
+  drop(p)
+ }
+ const pointers=new Map();
+ let drag,pinch;
+ const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+ function magnify(v){zoom=clamp(v,.76,1.95);orbit()}
+ canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1)drag={x:e.clientX,y:e.clientY,yaw,tilt};
+  else{drag=null;pinch=span()/zoom}
+ };
+ canvas.onpointermove=e=>{
+  const v=pointers.get(e.pointerId);if(!v)return;
+  v.x=e.clientX;v.y=e.clientY;
+  if(pointers.size>1){if(pinch)magnify(span()/pinch);return}
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)>7)drag.moved=true;
+  if(drag.moved){yaw=clamp(drag.yaw-dx*.008,-1.08,1.08);tilt=clamp(drag.tilt+dy*.005,-.18,1.13);orbit()}
+ };
+ canvas.onpointerup=e=>{
+  pointers.delete(e.pointerId);
+  if(drag&&!drag.moved)tap(e.clientX,e.clientY);
+  drag=null
+ };
+ canvas.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null};
+ canvas.onwheel=e=>{e.preventDefault();magnify(zoom-e.deltaY*.0015)};
+ function swim(a,dt){
+  const hunting=meal?.a===a;
+  if(elapsed>=a.until){
+   a.until=elapsed+2+Math.random()*4;
+   a.tx=(Math.random()*2-1)*range();a.ty=Math.random()*Math.min(3.28,height*.83)-Math.min(1.45,height*.41);a.tz=Math.random()*2.8-1.4
+  }
+  let dx=(hunting?food.position.x:a.tx)-a.x,dy=(hunting?food.position.y:a.ty)-a.y,dz=(hunting?food.position.z:a.tz)-a.z;
+  const distance=Math.hypot(dx,dy,dz);
+  if(hunting&&distance<.39&&elapsed-meal.at>.24){
+   meal=null;food.visible=false;a.until=0;events.eaten(a.f)
+  }
+  const speed=hunting?Math.min(5,distance*4):Math.min(reduced.matches?.14:.64,distance*.85);
+  const factor=speed/Math.max(.01,distance);
+  dx*=factor;dy*=factor;dz*=factor;
+  if(!hunting)for(const b of school.values()){
+   if(a===b||!b.root.visible)continue;
+   const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;
+   const across=x*Math.cos(yaw)-z*Math.sin(yaw);
+   const up=y*Math.cos(tilt)-(z*Math.cos(yaw)+x*Math.sin(yaw))*Math.sin(tilt);
+   const gap=(a.f.id===9||b.f.id===9?2.46:1.93)*(a.root.scale.x+b.root.scale.x)**2*.25;
+   const repel=Math.max(0,gap-across*across-up*up*1.94)*2.55;
+   dx+=across*Math.cos(yaw)*repel;dy+=up*repel;dz-=across*Math.sin(yaw)*repel;
+   const d=x*x+y*y*1.8+z*z*.29;
+   if(d<1.2){const push=(1.2-d)*1.5;dx+=x*push;dy+=y*push;dz+=z*push*.57}
+  }
+  const mix=Math.min(1,dt*(hunting?8:2.1));
+  a.dx+=(dx-a.dx)*mix;a.dy+=(dy-a.dy)*mix;a.dz+=(dz-a.dz)*mix;
+  if(!hunting){
+   a.dz+=clamp(-a.z+clamp(a.z,-1.7,1.7),-1,1)*dt*9;
+   a.dx+=clamp(-a.x+clamp(a.x,-range(),range()),-1,1)*dt*9;
+   a.dy+=clamp(-a.y+clamp(a.y,-1.35,1.66),-1,1)*dt*9
+  }
+  a.x+=a.dx*dt;a.y+=a.dy*dt;a.z+=a.dz*dt;
+  const angle=Math.atan2(-a.dz*.57,a.dx);
+  a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*4.1);
+  a.root.rotation.set(a.f.id===9?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.52,-.54,.54),'YXZ');
+  a.root.position.set(a.x,a.y,a.z);a.phase+=dt*(.91+speed);a.animate(a.phase,Math.min(1,speed))
+ }
+ const interval=renderer.cpu?80:small?33:16;
+ function frame(now){
+  raf=requestAnimationFrame(frame);
+  if(document.hidden||!canvas.isConnected||!w||!h)return;
+  if(now>nextHUD){nextHUD=now+450;events.hud()}
+  if(events.paused()){last=now;return}
+  if(now-last<(reduced.matches&&!meal?80:interval))return;
+  const dt=Math.min(.105,(now-last)/1000);last=now;elapsed+=dt;
+  if(!reduced.matches&&!renderer.cpu){
+   const changed=adaptive(dt*16/interval);if(scale!==changed){scale=changed;resize()}
+  }
+  if(meal)food.position.y=Math.max(meal.target.y-.44,meal.target.y-(elapsed-meal.at)*.16);
+  for(const a of school.values())if(a.root.visible)swim(a,dt);
+  bed.animate(elapsed);surface?.update(elapsed,w/h,yaw,tank);
+  renderer.render(scene,camera)
+ }
+ raf=requestAnimationFrame(frame);
+ return {feed,sync,zoom(delta){if(!delta){yaw=0;tilt=.11;magnify(1)}else magnify(zoom+delta)},
+  arrange(){tilt=.83;yaw=0;magnify(1)},
+  stop(){
+   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();
+   for(const a of school.values())a.dispose();
+   kit.dispose(scene);renderer.dispose();renderer.forceContextLoss()
+  }}
+}

@@ -25,3 +25,18 @@
 .lagoon dialog p{font-size:14px;margin:8px 3px}
 #tableGames .lagoon button:disabled{opacity:.6}
 @media(max-height:390px){#tableGames .lagoon .bar button{min-height:34px}.lagoon output{padding:4px 12px}.lagoon .water{top:52px}}
+.lagoon .reefView{position:absolute;left:var(--edge);top:calc(max(10px,var(--notch)) + 49px);display:flex;gap:5px}
+#tableGames .lagoon .reefView button{width:35px;min-height:33px;padding:0;background:#093656ac;color:white;border-color:#c9ffff8c}
+#tableGames .lagoon .bar button{padding:5px 3px;font-size:clamp(11px,1.85vmin,15px)}
+#tableGames .lagoon [data-reef=feed],#tableGames .reefTabs [aria-pressed=true]{background:linear-gradient(#ffeaa0,#ffbd55);color:#563719}
+.lagoon .reefHead,.lagoon .reefTabs{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:10px}
+.lagoon .reefTabs{position:sticky;top:-13px;padding:8px 0;background:#f7fcff;z-index:2}
+#tableGames .lagoon .reefTabs button{flex:1;min-width:0;padding:4px 2px;font-size:12px}
+.lagoon .vitals{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.lagoon .vitals span{border-radius:10px;background:#d8f3f2;color:#105866;padding:6px}
+.lagoon article{font-size:14px;padding:9px 1px}
+.lagoon article small{display:block;margin-top:4px}
+#tableGames .lagoon article button{padding-inline:8px;font-size:13px}
+.lagoon article i{width:26px;height:20px;border-radius:70% 38%}
+.lagoon dialog{overscroll-behavior:contain;touch-action:pan-y}
+@media(max-width:359px){.lagoon .bar{gap:3px}#tableGames .lagoon header strong{font-size:12px}.lagoon header b{font-size:11px;padding:6px}}

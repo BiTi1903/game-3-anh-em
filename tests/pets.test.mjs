@@ -167,10 +167,11 @@ test('Advanced eggs require two trained pets, trips keep their original pet, and
  assert.ok(act('travel'));assert.ok(!act('travel',0,2));
  u=player(JSON.parse(JSON.stringify(u)));
  assert.ok(!act('hatch',59999));assert.ok(act('hatch',60000));
- assert.equal(u.farm.helper,6);assert.equal(u.farm.trip.id,1);
+ assert.equal(u.farm.helper,2);assert.equal(u.farm.trip.id,1);
  for(const id of [1,2,6])assert.ok(offer(u,32,id).owned);
  assert.ok(!act('hatch',60001));assert.ok(!act('breed',60001));
  assert.ok(!act('return',119999,6));assert.ok(act('return',120000,6));
+ assert.equal(u.farm.helper,1);
  assert.equal(u.farm.stars,4);assert.ok(!act('return',120001,6));
  assert.ok(validEconomy(u,before))
 });
