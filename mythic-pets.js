@@ -1,7 +1,7 @@
-import {mythicData} from './mythic-data.js?v=fb7d7d9dc15b';
-import {sculpted} from './sculpt.js?v=fb7d7d9dc15b';
-import {petGrowth,stardust} from './pet-evolution.js?v=fb7d7d9dc15b';
-import {talent} from './pet-traits.js?v=fb7d7d9dc15b';
+import {mythicData} from './mythic-data.js?v=bea592ce2281';
+import {sculpted} from './sculpt.js?v=bea592ce2281';
+import {petGrowth,stardust} from './pet-evolution.js?v=bea592ce2281';
+import {talent} from './pet-traits.js?v=bea592ce2281';
 
 const palettes=[
  [0xe9ffe5,0x248275,0x76e5ac,0x087478],

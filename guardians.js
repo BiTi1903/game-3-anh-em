@@ -1,12 +1,12 @@
-import {taper} from './skin.js?v=fb7d7d9dc15b';
-import {talent} from './pet-traits.js?v=fb7d7d9dc15b';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=fb7d7d9dc15b';
+import {taper} from './skin.js?v=bea592ce2281';
+import {talent} from './pet-traits.js?v=bea592ce2281';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=bea592ce2281';
 // The large companions use a separate articulated torso, head and tail.
 const palettes=[
  [0xab6743,0xf6dfad,0x58865b],[0x486ea1,0xc6edee,0x52967f],[0xf5e9cb,0xc9553d,0xcd852d],
  [0xffefe0,0xcb7768,0xffce75],[0x186c79,0x82d3be,0xe2ad52],[0xbc733b,0xffebcd,0x704032]
 ];
-import {fin} from './island-pets.js?v=fb7d7d9dc15b';
+import {fin} from './island-pets.js?v=bea592ce2281';
 export function guardian(pet,id,grade,kit){
  const {group,ball,cyl,bar,batch}=kit,stage=petGrowth(grade);
  const [fur,light,accent]=palettes[id-16],gold=0xe4ae50,ink=0x302138;

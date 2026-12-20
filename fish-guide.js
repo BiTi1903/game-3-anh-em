@@ -1,14 +1,16 @@
-import {fishPower} from './fish-powers.js?v=fb7d7d9dc15b';
-import {previewQueue} from './preview-queue.js?v=fb7d7d9dc15b';
-import * as T from './three.module.min.js?v=fb7d7d9dc15b';
-import {studio} from './models.js?v=fb7d7d9dc15b';
-import {software} from './render.js?v=fb7d7d9dc15b';
-import {swimmer} from './reef-models.js?v=fb7d7d9dc15b';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=fb7d7d9dc15b';
+import {fishPower} from './fish-powers.js?v=bea592ce2281';
+import {previewQueue} from './preview-queue.js?v=bea592ce2281';
+import * as T from './three.module.min.js?v=bea592ce2281';
+import {studio} from './models.js?v=bea592ce2281';
+import {software} from './render.js?v=bea592ce2281';
+import {swimmer} from './reef-models.js?v=bea592ce2281';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=bea592ce2281';
 
-export const portrait=(id,form=0,rare=false,mark=0)=>!form&&!rare&&!mark?
- '<span class="specimen baseFish" aria-hidden="true" style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"></span>':
- '<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>';
+export function portrait(id,form=0,rare=false,mark=0){
+ const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
+ if(!form&&!rare&&!mark)return '<span class="specimen baseFish" aria-hidden="true"'+position+'></span>';
+ return '<canvas class="specimen" width="280" height="176" aria-hidden="true"'+position+' data-specimen="'+id+'-'+form+'-'+Number(rare)+'-'+mark+'"></canvas>'
+}
 // Standard fish come from scripts/fish-atlas.mjs. Render individual forms on demand.
 export function illustrations(book){
  let studio;
@@ -26,7 +28,7 @@ export function specimenStudio(){
  function picture(key){
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
-  model.root.rotation.set(id===9?1.1:.12,-.39,.09);
+  model.root.rotation.set(id===9||id===28?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
   // Read these positions directly to avoid skinning a second time for bounds.

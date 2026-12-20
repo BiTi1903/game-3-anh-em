@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=fb7d7d9dc15b';
-import {changeCharm} from './island-companion.js?v=fb7d7d9dc15b';
-import {present} from './frame-meter.js?v=fb7d7d9dc15b';
-import {park,signature} from './park.js?v=fb7d7d9dc15b';
-import * as T from './three.module.min.js?v=fb7d7d9dc15b';
-import {studio,group} from './models.js?v=fb7d7d9dc15b';
-import {frameBudget} from './frame-budget.js?v=fb7d7d9dc15b';
-import {sceneSurface,frameGate} from './scene-surface.js?v=fb7d7d9dc15b';
-import {constrained,softwareDriver} from './render.js?v=fb7d7d9dc15b';
-import {offscreen} from './preview-queue.js?v=fb7d7d9dc15b';
-import {terrainWindow,panDelta} from './terrain-view.js?v=fb7d7d9dc15b';
-import {buildIsland} from './pet-islands.js?v=fb7d7d9dc15b';
+import {outingScene} from './outing-scene.js?v=bea592ce2281';
+import {changeCharm} from './island-companion.js?v=bea592ce2281';
+import {present} from './frame-meter.js?v=bea592ce2281';
+import {park,signature} from './park.js?v=bea592ce2281';
+import * as T from './three.module.min.js?v=bea592ce2281';
+import {studio,group} from './models.js?v=bea592ce2281';
+import {frameBudget} from './frame-budget.js?v=bea592ce2281';
+import {sceneSurface,frameGate} from './scene-surface.js?v=bea592ce2281';
+import {constrained,softwareDriver} from './render.js?v=bea592ce2281';
+import {offscreen} from './preview-queue.js?v=bea592ce2281';
+import {terrainWindow,panDelta} from './terrain-view.js?v=bea592ce2281';
+import {buildIsland} from './pet-islands.js?v=bea592ce2281';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -31,7 +31,7 @@ export function prepareIsland(){
  }
  return terrainImage
 }
-export function habitatScene(user){
+export function habitatScene(user,flushSelection){
  let quest;
  const surface=sceneSurface(),{canvas}=surface,small=constrained();
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
@@ -737,7 +737,15 @@ export function habitatScene(user){
     if(closest!==tapped){e.stopPropagation();closest.click()}
     return
    }
-   if(e.target.closest('button')||paused)return;
+   if(e.target.closest('button')||paused||!where)return;
+   // Project against the view that was tapped. Applying the pending
+   // selection can recenter the camera and reuse the shared point vector.
+   const rect=stage.getBoundingClientRect();
+   cursor.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
+   ray.setFromCamera(cursor,camera);
+   if(!ray.ray.intersectPlane(ground,point))return;
+   const {x,z}=point;
+   flushSelection?.();
    const a=actors.get(active);
    if(!a||a.busy||!where)return;
    function call(until){
@@ -745,21 +753,16 @@ export function habitatScene(user){
     settle=until+2500;dirty=true;wake();
     host.dispatchEvent(new CustomEvent('pet-call',{bubbles:true,detail:active}))
    }
-   const rect=stage.getBoundingClientRect();
-   cursor.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
-   ray.setFromCamera(cursor,camera);
-   if(!ray.ray.intersectPlane(ground,point))return;
-   const stop=where.stops.find(b=>(b.kind||b.pet===a.id)&&Math.hypot(point.x-b.x,point.z-b.z+.24)<.71);
+   const stop=where.stops.find(b=>(b.kind||b.pet===a.id)&&Math.hypot(x-b.x,z-b.z+.24)<.71);
    if(stop){
     a.destination=stop;
     a.goalX=.81*stop.x;a.goalZ=.76*stop.z+.18;
     call(performance.now()+5400);a.nap=stop.kind===0?a.until:0;
     a.wander=a.until;settle=a.until;dirty=true;return
    }
-   if(Math.hypot(point.x/rx,point.z/rz)>.9||point.z<-.81)return;
-   a.destination=null;
-   for(const other of actors.values())if(a!==other&&Math.hypot(point.x-other.x,point.z-other.z)<(other.radius+a.radius)*.34)return;
-   a.goalX=point.x;a.goalZ=point.z;call(performance.now()+4500)
+   if(Math.hypot(x/rx,z/rz)>.9||z<-.81)return;
+   for(const other of actors.values())if(a!==other&&Math.hypot(x-other.x,z-other.z)<(other.radius+a.radius)*.34)return;
+   a.destination=null;a.goalX=x;a.goalZ=z;call(performance.now()+4500)
   },true)
  }
  function spec(button){

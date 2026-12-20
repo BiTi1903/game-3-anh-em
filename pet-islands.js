@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=fb7d7d9dc15b';
-import {group} from './models.js?v=fb7d7d9dc15b';
+import * as T from './three.module.min.js?v=bea592ce2281';
+import {group} from './models.js?v=bea592ce2281';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[

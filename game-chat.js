@@ -1,8 +1,10 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=fb7d7d9dc15b';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=fb7d7d9dc15b';
-import {chatText,EMOTES,reactions} from './chat.js?v=fb7d7d9dc15b';
+import {chatFeed,fitChat} from './chat-panel.js?v=bea592ce2281';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=bea592ce2281';
+import {chatText,EMOTES,reactions} from './chat.js?v=bea592ce2281';
 export {EMOTES,reactions};
 export const phrases={
+ farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
+ reef:['Ngắm cá nào!','Đến giờ ăn!','Cá đẹp quá!'],
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
  battle:['Theo mình!','Yểm trợ!','Bắn hay!'],
  maze:['Lối này!','Chờ mình!','Thấy cửa rồi!'],
@@ -25,6 +27,10 @@ export function chatCursor(){
 
 const slots={tableGames:'.felt header,.pool header',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" fill="none">'+path+'</svg>';
+export const channelArt={
+ lobby:icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'),
+ room:icon('<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5a3.5 3.5 0 0 1 0 7m2 2q4 1 4 6"/>')
+};
 const face=icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 9v1m8-1v1m-7 3q3 3.6 6 0"/>');
 const bell=icon('<path d="M6 9a6 6 0 0 1 12 0c0 5 1 5 2 7H4c1-2 2-2 2-7Zm4 11q2 2 4 0"/><path class="quietLine" d="M3 3 21 21"/>');
 const cross=icon('<path d="m6 6 12 12M6 18 18 6"/>');
@@ -47,11 +53,17 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
- toggle.setAttribute('aria-label','Chat và biểu cảm');
+ toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
- toggle.innerHTML=face+'<i hidden></i>';
- const badge=toggle.querySelector('i');
+ const roomButton=toggle.cloneNode(false);
+ roomButton.id='roomChatToggle';roomButton.hidden=true;
+ roomButton.setAttribute('aria-label','Chat phòng');
+ const controls=[toggle,roomButton];
+ controls.forEach((el,i)=>{
+  el.dataset.chat=i?'room':'lobby';
+  el.innerHTML=(i?channelArt.room:face)+'<span>'+(i?'Phòng':'Sảnh')+'</span><i hidden></i>'
+ });
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
@@ -78,7 +90,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   try{localStorage.setItem('anh3.quietChat',quiet?'1':'0')}catch{}
  };
  function notify(msg){
-  if(!panel.hidden||document.hidden||document.querySelector('dialog[open]')||msg.emote==='invite')return;
+  if(!panel.hidden||document.hidden||document.querySelector('dialog[open]:not(#modal.farmView)')||msg.emote==='invite')return;
   if(msg.from!==me&&(quiet||msg.target&&msg.target!==me))return;
   pop.querySelector('b').textContent=msg.from===me?displayName():msg.name;
   messageLine(pop.querySelector('span'),msg);
@@ -93,21 +105,20 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  const fit=fitChat(panel,()=>!panel.hidden,feed);
  function close(){
   if(panel.contains(document.activeElement))document.activeElement.blur();
-  panel.hidden=true;toggle.setAttribute('aria-expanded','false')
+  panel.hidden=true;for(const el of controls)el.setAttribute('aria-expanded','false')
  }
- toggle.onclick=()=>{
-  tone(panel.hidden?'chatOpen':'chatClose');
-  if(!panel.hidden){close();return}
-  panel.hidden=false;pop.hidden=true;toggle.setAttribute('aria-expanded','true');
-  markRead();fit();draw(true);
+ for(const el of controls)el.onclick=()=>{
+  if(el.getAttribute('aria-expanded')==='true'){tone('chatClose');close();return}
+  tone('chatOpen');panel.hidden=false;pop.hidden=true;
+  markRead(el.dataset.chat);fit();draw(true);
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  };
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook'))close()
+  if(!panel.hidden&&!panel.contains(e.target)&&!controls.some(el=>el.contains(e.target))&&!e.target.closest('#stickerBook'))close()
  },true);
  window.addEventListener('keydown',e=>{
-  if(panel.hidden||document.querySelector('dialog[open]'))return;
+  if(panel.hidden||document.querySelector('dialog[open]:not(#modal.farmView)'))return;
   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}
   // Keep Space, WASD, arrows and game shortcuts out of the game while composing.
   // Let keyup through so a movement key held before opening is released.
@@ -139,25 +150,33 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   if(text)post({text},false)
  };
  function attach(){
-  const root=roots.find(el=>!el.hidden),bar=root?.querySelector(slots[root.id]);
-  const next=bar?(root.querySelector('.colorStage')?'color':root.id):'';
+  const farm=modal?.open&&modal.classList.contains('farmView')&&modal.querySelector('.skyFarm');
+  const root=farm||roots.find(el=>!el.hidden);
+  const reef=root?.querySelector('.lagoon');
+  const bar=farm?root.querySelector('header'):reef?reef.querySelector('header'):root?.querySelector(slots[root.id]);
+  const next=bar?(farm?'farm':reef?'reef':root.querySelector('.colorStage')?'color':root.id):'';
+  // A modal dialog makes all siblings inert. Keep one feed and input,
+  // moving them into its top layer while this map is active.
+  const host=farm?modal:document.body;
+  if(panel.parentNode!==host)host.append(panel,pop);
   if(next!==game){
    close();pop.hidden=true;game=next;panel.dataset.game=game;feed.replaceChildren();
    enter();
-   if(!game){toggle.remove();return}
+   if(!game){for(const el of controls)el.remove();return}
    $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[game]).map(text=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=b.dataset.phrase=text;return b
    }))
   }
   if(bar&&toggle.parentNode!==bar){
-   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"]'))
+   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"],[data-reef="help"],[data-farm="guide"]'));
+   toggle.after(roomButton)
   }
  }
  const observer=new MutationObserver(attach);
  for(const root of roots)observer.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});
  const modal=document.querySelector('#modal');
- if(modal)new MutationObserver(()=>{if(modal.open){close();pop.hidden=true}}).observe(modal,{attributes:true,attributeFilter:['open']});
+ if(modal)observer.observe(modal,{attributes:true,attributeFilter:['open'],childList:true});
  attach();
  return {
   active:()=>!!game,
@@ -165,8 +184,15 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
    history=messages;me=self;
-   badge.hidden=!unread||!panel.hidden;
-   badge.textContent=unread>9?'9+':String(unread);
+   roomButton.hidden=!channel.room;
+   toggle.classList.toggle('withRoom',!!channel.room);
+   for(const el of controls){
+    const key=el.dataset.chat,count=unread[key],badge=el.querySelector('i');
+    const open=!panel.hidden&&key===(channel.key==='lobby'?'lobby':'room');
+    el.setAttribute('aria-expanded',String(open));
+    badge.hidden=!count||open;
+    badge.textContent=count>9?'9+':String(count)
+   }
    if(!panel.hidden)draw(fresh.some(m=>m.from===me));
    else{
     const msg=fresh.findLast(m=>m.from!==me);
