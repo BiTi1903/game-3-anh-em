@@ -700,10 +700,7 @@
 #modal .atHome .clearing :is(.orbit,.income,.arrange,[data-farm=construct]){z-index:5}
 
 /* Mobile tools use the same pictograms in the garden, on land and underwater. */
-.sceneIcon,.rotateNote svg{width:21px;height:21px;flex:none}
-.rotateNote{position:absolute;z-index:10;top:21%;left:50%;transform:translateX(-50%);padding:9px 14px;display:flex;gap:8px;align-items:center;white-space:nowrap;color:white;background:#0d3653ef;border:1px solid #cfffffc9;border-radius:25px;box-shadow:0 5px 16px #032d5038;font:13px Nunito;pointer-events:none}
-.skyFarm:has(.farmPopup[open]) .rotateNote,.lagoon:has(dialog[open]) .rotateNote{display:none}
-@media(orientation:landscape){.rotateNote{display:none}}
+.sceneIcon{width:21px;height:21px;flex:none}
 .terraceArt .orchardArt{display:block;height:98%;margin:auto;transform:translateY(-10%)}
 #modal .skyFarm header button,#modal .skyFarm nav button{min-height:44px;min-width:44px}
 #modal .skyFarm header button{padding-inline:8px}

@@ -1,17 +1,4 @@
-// One hint per destination per visit. It never owns input or changes orientation.
-const seen=new Set();
-export function hintLandscape(root,scene){
- if(seen.has(scene)||!matchMedia('(orientation:portrait) and (max-width: 800px)').matches)return;
- seen.add(scene);
- const note=document.createElement('div');
- note.className='rotateNote';note.setAttribute('role','status');
- note.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="3"/><path d="M13 6V2l4 4M13 2Q21 2 22 7M6 14v2"/></svg>Xoay ngang để xem rộng hơn';
- root.querySelector('.rotateNote')?.remove();root.append(note);
- const hide=()=>{clearTimeout(timer);note.remove();root.removeEventListener('pointerdown',hide)};
- const timer=setTimeout(hide,3000);
- root.addEventListener('pointerdown',hide,{once:true})
-}
-
+// Shared action symbols for the garden and aquarium.
 const paths={
  feed:'M5 8h14l-1 13H6L5 8ZM4 4h16v4H4zM9 14q3-4 6 0-3 4-6 0Zm0 0-1-1v2z',
  clean:'M3 10Q6 7 9 10T15 10T21 10M3 16Q6 13 9 16T15 16T21 16M16 2v5M13.5 4.5h5',
@@ -27,3 +14,25 @@ const paths={
  collect:'M2 10h20l-3 11H5zM6 10l4-7m8 7-4-7M9 14v3m6-3v3'
 };
 export const glyph=k=>'<svg class="sceneIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.95"><path d="'+paths[k]+'"/></svg>';
+
+// Reserve the heading for a downward dismissal. Scrolls over the contents
+// and presses on the close/return controls keep their native behaviour.
+export function dismissSheet(sheet,heading,close){
+ let start;
+ sheet.addEventListener('pointerdown',e=>{
+  start=null;
+  if(!e.isPrimary||e.pointerType==='mouse'||e.target.closest('button,a')||!e.target.closest(heading))return;
+  start={id:e.pointerId,x:e.clientX,y:e.clientY};
+  sheet.setPointerCapture(e.pointerId)
+ });
+ sheet.addEventListener('pointercancel',()=>{start=null});
+ sheet.addEventListener('pointerup',e=>{
+  if(start?.id!==e.pointerId)return;
+  const down=e.clientY-start.y,side=Math.abs(e.clientX-start.x);
+  start=null;
+  if(down>62&&down>side*1.6&&sheet.open)close()
+ })
+}
+export function rewardTap(){
+ if(navigator.vibrate&&matchMedia('(pointer:coarse) and (prefers-reduced-motion:no-preference)').matches)navigator.vibrate(12)
+}

@@ -19,5 +19,6 @@ export function gameMenu(act,others,offline,maps){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('colorFind','Tìm màu','Chơi đơn'))+'</div>'
+  card('colorFind','Tìm màu','Chơi đơn'))+
+  row('Đảo Mây',card('farm','Nông trại','Trồng và chế biến','sprout')+card('pets','Đảo Pet','Chăm và khám phá','pet')+card('fish','Nuôi cá','Cho ăn và lặn'))+'</div>'
 }

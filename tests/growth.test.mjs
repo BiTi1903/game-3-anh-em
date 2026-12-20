@@ -25,10 +25,10 @@ test('Completing objectives counts once, even before collecting coins, and growt
  assert.equal(tick({upgrade:1}).grew,true);assert.equal(rank(u),2);assert.equal(u.look[50],1);assert.ok(offer(u,19,4).owned);
  tick({pizza:1,tea:1,play:1});assert.equal(rank(u),3);assert.equal(u.look[50],2);
  tick(Object.fromEntries(missions.map(([k,,n])=>[k,n])));
- assert.equal(u.tasksDone,10);assert.equal(rank(u),4);assert.equal(u.look[50],3);
+ assert.equal(u.tasksDone,missions.length);assert.equal(rank(u),4);assert.equal(u.look[50],3);
  assert.equal(cleanLook(u.look)[50],3);assert.ok(offer(u,19,5).owned);
  assert.equal(u.daily.claimed.length,0);
- resetDaily(u,'2026-10-02');assert.equal(u.daily.cook,0);assert.equal(u.tasksDone,10);
+ resetDaily(u,'2026-10-02');assert.equal(u.daily.cook,0);assert.equal(u.tasksDone,missions.length);
  assert.equal(rank(u),4);assert.equal(player(JSON.parse(JSON.stringify(u))).look[50],3)
 });
 

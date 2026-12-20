@@ -197,7 +197,7 @@ try{
   user.coins=user.xp=0;
   user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
-  user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:Date.now()}))};
+  user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('fullSchool')){
    user.aquarium.rank=3;
    user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key%15,meals:15,fed:Date.now()}))
@@ -219,12 +219,19 @@ try{
   const box=el.getBoundingClientRect();return [box.left+box.width/2,box.top+box.height/2]
  });
  const a=await plotPoint(0),b=await plotPoint(1),c=await plotPoint(2);
- await touch('touchStart',[a]);await touch('touchMove',[c]);await touch('touchEnd');
+ // A cancelled gesture leaves plants alone. Finishing a swipe from a
+ // growing pot waters that row and skips the two empty neighbours.
+ await touch('touchStart',[a]);await touch('touchMove',[c]);await touch('touchCancel');
  assert.ok(await firstPlot.evaluate(el=>!el.classList.contains('watered')));
+ await touch('touchStart',[a]);await touch('touchMove',[c]);await touch('touchEnd');
+ assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.classList.contains('watered')));
+ assert.equal(await page.locator('[data-floor="0"] [data-phase=growing]').count(),1);
  await touch('touchStart',[b]);await touch('touchMove',[c]);await touch('touchCancel');
  assert.equal(await page.locator('.swept').count(),0);
  await touch('touchStart',[c]);await touch('touchMove',[b]);await touch('touchEnd');
  assert.equal(await page.locator('[data-floor="0"] [data-phase=growing]').count(),3);
+ await touch('touchStart',[c]);await touch('touchMove',[a]);await touch('touchEnd');
+ assert.equal(await page.locator('[data-floor="0"] [data-phase=growing].watered').count(),3);
  await farm('floor',0);await farm('potInfo',0);
  const pot=page.locator('.potPreview');
  const style=()=>pot.evaluate(el=>getComputedStyle(el).backgroundPosition);
@@ -259,7 +266,7 @@ try{
  const reset='[data-view=front]';
  await pinch(island.x+island.width*.5,island.y+island.height*.55);
  assert.notEqual(await page.locator(reset).innerText(),'1×');
- assert.equal(await page.locator('.wanderer.chosen').count(),0);
+ assert.equal(await page.locator('.wanderer.chosen').count(),1);
  await click(reset);
  assert.equal(await page.locator(reset).innerText(),'1×');
  const pet='.residents [data-index="1"]';
@@ -269,8 +276,9 @@ try{
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
  assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
  await click(pet);
- assert.equal(await page.locator('.wanderer.chosen').count(),0);
- assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('.wanderer.chosen').count(),1);
+ assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.carePanel').isVisible(),false);
  assert.ok(await residentRig.evaluate(node=>node.isConnected));
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
  const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
@@ -310,6 +318,30 @@ try{
  const hunger=page.locator('[data-vital="0"]'),initial=await hunger.innerText();
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
  await page.waitForFunction(value=>document.querySelector('[data-vital="0"]').textContent!==value,initial);
+ await click('[data-reef=showFish][data-id="1"]');
+ assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
+ await click('[data-reef=showFish][data-id="0"]');
+ await click('[data-reef=rich]');await click('[data-reef=close]');
+ const balances=()=>page.evaluate(()=>{
+  const {farm,aquarium}=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));
+  return [farm.food,aquarium.pearls,aquarium.dirt||0,aquarium.fish.map(f=>f.meals)]
+ });
+ const beforeWater=await balances();
+ assert.ok(beforeWater[0]>0);
+ // Tapping the glass must not trigger the automatic hungry-fish fallback.
+ const water=await aquarium.evaluate(el=>{
+  const {left,top,width,height}=el.getBoundingClientRect();
+  for(let y=height*.25;y<height*.7;y+=16){
+   for(let x=12;x<width*.85;x+=20){
+    if(document.elementFromPoint(left+x,top+y)===el)return {x,y}
+   }
+  }
+ });
+ assert.ok(water);
+ await aquarium.tap({position:water});
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+ assert.deepEqual(await balances(),beforeWater);
+ await click('[data-reef=book]');
  await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
  assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
  await reachable('[data-reef=close]');

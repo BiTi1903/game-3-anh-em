@@ -1,3 +1,5 @@
+import {outing} from './island-games.js';
+import {lifeTask} from './growth.js';
 import {recordStep,drawFor} from './activity.js';
 import {traits,talent} from './pet-traits.js';
 
@@ -245,7 +247,9 @@ export function gardenState(raw={}){
   .map(building));
  const shards=Object.fromEntries(hatched.map(k=>[k,Math.min(count(raw.shards?.[k]),5)]));
  const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
- return {kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
+ const discoveries=habitats.map((_,i)=>count(raw.discoveries?.[i]));
+ const adopted=Object.fromEntries(hatched.filter(k=>stamp(raw.adopted?.[k])).map(k=>[k,raw.adopted[k]]));
+ return {adopted,discoveries,kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
   replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
@@ -398,6 +402,13 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.games[id][play]>now)return false;
   farm.games[id][play]=now+30000;
   farm.affection[id]=Math.min(100,farm.affection[id]+(action==='stroke'?1:3))
+ }else if(action==='explore'){
+  const day=farmDay(now);
+  if(!owns(id)||away(farm,id)||homeFor(id)!==index||farm.harvests<2||
+     farm.discoveries[index]>=day||crop!==outing(index,day).path.join(''))return false;
+  farm.discoveries[index]=day;
+  farm.affection[id]=Math.min(100,farm.affection[id]+3);
+  farm.stars+=2
  }else if(action==='gild'){
   if(!canGild(farm,id)||away(farm,id)||farm.shards[id]<5&&!farm.relics)return false;
   if(farm.shards[id]<5)farm.relics--;
@@ -517,6 +528,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(parents.length&&random()<(farm.relics?.4:.1)){
    farm.variants.push(pet);if(farm.relics)farm.relics--
   }
+  farm.adopted[pet]=now;
   farm.hatched.push(pet);if(!farm.preferred)farm.preferred=pet;farm.nest=null
  }else if(action==='buildIsland'||action==='pickup'){
   if(!habitats[index])return false;
@@ -585,25 +597,30 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.harvests+=picked;farm.log.harvests=(farm.log.harvests||0)+picked;
  }
  progress(farm);
+ if(picked)lifeTask(user,'harvest',picked);
+ else if(action==='mill'||action==='take')lifeTask(user,'mill');
+ else if(action==='feed'||action==='treat')lifeTask(user,'petMeal');
+ else if(action==='gather'||action==='return')lifeTask(user,'islandJob');
  recordStep(user,now,0,id,action,index,crop);
  return true
 }
 
 // A horizontal sweep repeats the first pot's action, never uproots a growing
 // crop and never plants in gaps during a harvest. Commit the row once in UI.
-export function sweep(user,id,from,to,crop,now=Date.now()){
+export function sweep(user,id,from,to,crop,now=Date.now(),water=false){
  const farm=gardenState(user.farm);
  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||
     Math.floor(from/3)!==Math.floor(to/3)||Math.max(from,to)>=farm.plots.length)return false;
  const first=farm.plots[from];
- if(first&&first.ready>now)return false;
+ if(water?!first||first.ready<=now:first&&first.ready>now)return false;
  // One copy for the row, but preserve the precise ordered replay journal.
  const base=tiers(farm);
  let changed=false;
  for(let i=from;;i+=Math.sign(to-from)){
   const index=i>=base*3?i+(tiers(farm)-base)*3:i;
   const p=farm.plots[index];
-  if((first?p&&p.ready<=now:!p)&&applyStep(user,farm,id,'plot',index,crop,now))changed=true;
+  const eligible=water?p&&!p.watered&&p.ready>now:first?p&&p.ready<=now:!p;
+  if(eligible&&applyStep(user,farm,id,water?'sprinkle':'plot',index,crop,now))changed=true;
   if(i===to)break
  }
  if(changed)user.farm=gardenState(farm);

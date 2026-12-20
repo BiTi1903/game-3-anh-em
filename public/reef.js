@@ -243,7 +243,12 @@ export function reefScene(canvas,tank,events){
    select(nearest.f.key,nearest.f.key!==focusId||!marked);
    events.select(nearest.f,marked);return
   }
-  drop(p)
+  // A tap on the glass is always free. Only the feeding controls spend food.
+  const a=school.get(focusId);
+  if(!a?.root.visible||meal)return;
+  a.tx=clamp(p.x,-range(),range());
+  a.ty=clamp(p.y,-1.2,1.35);
+  a.tz=1.35;a.until=a.greetUntil=elapsed+2.6
  }
  const pointers=new Map();
  let drag,pinch;
@@ -314,7 +319,7 @@ export function reefScene(canvas,tank,events){
    }
   }
   let dx=(hunting?food.position.x:a.tx)-a.x,dy=(hunting?food.position.y:a.ty)-a.y,dz=(hunting?food.position.z:a.tz)-a.z;
-  if(!hunting&&a.leader&&a.leader!==meal?.a){
+  if(!hunting&&!(a.greetUntil>elapsed)&&a.leader&&a.leader!==meal?.a){
    // Followers keep a staggered lane instead of converging on one point.
    const b=a.leader,pull=a.f.meals<3?.93:a.nature===2?.81:.58;
    const gap=(a.root.scale.x+b.root.scale.x)*.81;

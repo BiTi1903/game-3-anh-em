@@ -232,7 +232,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   render();
   if(!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle))frame=requestAnimationFrame(animate)
  }
- return {software:!!renderer.cpu,react,dress,group,
+ return {software:!!renderer.cpu,react,dress,group,framing:()=>[cam.position.y,cam.top],
   resize(){
    render();
    if(petStage&&model&&!frame&&!reduced){
@@ -289,7 +289,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   fitting.cancel();
   if(!drawn){drawn=true;v.dress(hero,look,focus);return}
   // Paint the selection and price before rebuilding any missing garments.
-  fitting.run(()=>{if(!disposed&&canvas.isConnected)v.dress(hero,look,focus)})
+  fitting.run(()=>{if(!disposed&&canvas.isConnected){v.dress(hero,look,focus);if(!focus&&!look[38])v.react(.65)}})
  }
  const mini=document.createElement('canvas');let thumb;
  let x,disposed=false,job=0,visibility,dragFrame=0,turn=0;
