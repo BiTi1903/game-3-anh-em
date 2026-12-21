@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=06f03bfb0351';
-import {lookFor,priceOf,retiredKey} from './closet.js?v=06f03bfb0351';
+import {atelier} from './atelier.js?v=ace4fc939661';
+import {lookFor,priceOf,retiredKey} from './closet.js?v=ace4fc939661';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -53,6 +53,13 @@ export function buySet(user,index,base){
  user.look=pack.look;
  user.looks={[user.hero]:pack.look};
  return pack
+}
+export function hasCoreLook(l){
+ if(!l)return false;
+ const top=l[21],h=Number(top%2===0),i=matchingSet(h,21,top);
+ if(i<0||!designs[i])return false;
+ const parts=setParts(i,h);
+ return [21,23,24,28,43].every(slot=>l[slot]===parts[slot])
 }
 export function wearingSet(l){
  const h=Number(l[21]%2===0),i=matchingSet(h,21,l[21]);

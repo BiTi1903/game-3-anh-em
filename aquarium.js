@@ -1,7 +1,7 @@
-import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=06f03bfb0351';
-import {activePower,fishPower} from './fish-powers.js?v=06f03bfb0351';
-import {companionMeal} from './companion.js?v=06f03bfb0351';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=06f03bfb0351';
+import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=ace4fc939661';
+import {activePower,fishPower} from './fish-powers.js?v=ace4fc939661';
+import {companionMeal} from './companion.js?v=ace4fc939661';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=ace4fc939661';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 export const species=[
@@ -203,7 +203,10 @@ export function dividends(t,now=Date.now()){
  if(clearEnough(t))for(const f of t.fish){
   if(f.rest===undefined&&hasMeal(f)&&now<f.fed+paidHours*hour)speed+=rate(f)
  }
- return {amount:Math.min(999999-t.pearls,Math.floor(pending/unit)),speed:speed/10,full:pending>=bankLimit,nearFull:pending>=.9*bankLimit}
+ const amount=Math.min(999999-t.pearls,Math.floor(pending/unit));
+ const fill=Math.min(1,pending/bankLimit);
+ const stage=!amount?0:pending>=bankLimit?5:Math.min(4,1+Math.floor(fill*4));
+ return {amount,speed:speed/10,fill,stage,full:pending>=bankLimit,nearFull:pending>=.9*bankLimit}
 }
 function resumeFish(f,now){
  if(f.rest===undefined)return;
