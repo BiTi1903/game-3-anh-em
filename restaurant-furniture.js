@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
-import {group} from './models.js?v=0c1a8f1086b9';
-import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=0c1a8f1086b9';
-import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=0c1a8f1086b9';
+import * as T from './three.module.min.js?v=78276dc005cd';
+import {group} from './models.js?v=78276dc005cd';
+import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=78276dc005cd';
+import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=78276dc005cd';
 
 const cream=0xffefd7,coral=0xf67351,dark=0x4a2927,mint=0x2f998d,oak=0xd98e54,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a);
@@ -73,9 +73,9 @@ export function roomArt(scene,S){
  box(shop,0,2.825,-4.7,3.12,.612,.2,0x145c5b,.095);
  label(shop,0,2.825,-4.59,2.86,.5,'BẾP ĐẢO BÍ ẨN','#fff9db');
  mergePlanes(shop,windows);
- batch(shop);batch(shop,true)
+ batch(shop);batch(shop,true);return shop
 }
-export function buildFurniture(layout,parent,S,orders,racks,shelves){
+export function buildFurniture(layout,parent,S,orders,racks,shelves,perStation=false){
  shelves.length=racks.length=0;
  const {box,cyl,label,batch,plant,shade}=S,shadows=[];
  layout.forEach((k,i)=>{
@@ -145,6 +145,10 @@ export function buildFurniture(layout,parent,S,orders,racks,shelves){
   shelves.push({near,far,x,z,load:()=>displayRack(near,k,rows,ingredient)})
  });
  mergePlanes(parent,shadows);
- batch(parent);batch(parent,true);
+ // On a CPU rasterizer the camera sees only a few stations at a time.
+ // Keep small bounding spheres so stations behind the player cost no vertices.
+ if(perStation){
+  for(const station of parent.children)if(station.isGroup){batch(station);batch(station,true)}
+ }else{batch(parent);batch(parent,true)}
  parent.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});
 }

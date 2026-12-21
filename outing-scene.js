@@ -1,5 +1,5 @@
-import {outing,outings} from './island-games.js?v=0c1a8f1086b9';
-import {group} from './models.js?v=0c1a8f1086b9';
+import {outing,outings} from './island-games.js?v=78276dc005cd';
+import {group} from './models.js?v=78276dc005cd';
 
 // Collectibles and hit areas use the same world coordinates and camera.
 // Only the active clue is animated. Shared geometry belongs to the island.
@@ -48,7 +48,7 @@ export function outingScene({host,kit,scene,camera,area,day,finished,cancel,foll
  function choose(index){
   if(done||area!==0&&picked.has(index))return;
   const i=area===0?path[step]:index;
-  follow(models[index].position);
+  follow(models[index].userData.anchor);
   if(i!==path[step]){
    if(area===1){
     picked.add(i);models[i].visible=false;markers[i].hidden=true;
@@ -64,7 +64,7 @@ export function outingScene({host,kit,scene,camera,area,day,finished,cancel,foll
  for(const i of targets){
   const obj=token(kit,pieces,area,path.indexOf(i)),button=document.createElement('button');
   obj.rotation.x=-.54;
-  models[i]=obj;markers[i]=button;
+  obj.userData.anchor=obj.position.clone();models[i]=obj;markers[i]=button;
   button.className='trailSpot';button.type='button';
   const order=path.indexOf(i);
   const name=area===3?'Sao '+(order+1):area===2?['Lá xanh','Lá vàng','Lá đỏ'][order]:area===1?'Vỏ ốc '+(i+1):'Bướm';
@@ -74,17 +74,20 @@ export function outingScene({host,kit,scene,camera,area,day,finished,cancel,foll
  }
  layer.querySelector('button').onclick=cancel;
  draw();
- const point=scene.position.clone();
+ const point=scene.position.clone(),forward=point.clone();
  return {
   hide(){pieces.visible=false},
   paint(t,rx,rz,width,height){
-   pieces.visible=true;
+   pieces.visible=true;camera.getWorldDirection(forward);
    const scale=(camera.top-camera.bottom)/height/camera.zoom;
    for(const i of targets){
     const obj=models[i];if(!obj.visible)continue;
     const index=area===0?path[step]:i;
     const x=(index%3-1)*rx*.59,z=(Math.floor(index/3)-1)*rz*.68;
-    obj.position.set(x,.39+.063*Math.sin(t*3+i),z);
+    // Move toward the orthographic camera without moving the hit target
+    // or the ground destination. A large resident cannot hide a collectible.
+    obj.userData.anchor.set(x,.39+.063*Math.sin(t*3+i),z);
+    obj.position.copy(obj.userData.anchor).addScaledVector(forward,-4);
     obj.rotation.y=.27*Math.sin(t*3+i);
     obj.scale.setScalar(scale*(area===0?68:54));
     if(!area)obj.scale.x*=.78+.22*Math.cos(t*10);

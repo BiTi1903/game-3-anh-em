@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=0c1a8f1086b9';
-import {present} from './frame-meter.js?v=0c1a8f1086b9';
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
-import {studio,group} from './models.js?v=0c1a8f1086b9';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=0c1a8f1086b9';
-import {frameBudget} from './frame-budget.js?v=0c1a8f1086b9';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=0c1a8f1086b9';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=0c1a8f1086b9';
+import {frameGate} from './scene-surface.js?v=78276dc005cd';
+import {present} from './frame-meter.js?v=78276dc005cd';
+import * as T from './three.module.min.js?v=78276dc005cd';
+import {studio,group} from './models.js?v=78276dc005cd';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=78276dc005cd';
+import {frameBudget} from './frame-budget.js?v=78276dc005cd';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=78276dc005cd';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=78276dc005cd';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -78,7 +78,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  // Start software GL below native resolution. The frame budget restores
  // pixels after sustained headroom. UI and touch coordinates stay native.
  const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
- const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5,software:renderer.cpu?80:0});
+ const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5});
  let scale=initialScale;
  const quiet=frameBudget({software:80});
  let clock,band;
@@ -90,7 +90,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
  function density(){
-  if(renderer.cpu){renderer.setSize(w,h,false);return}
+  if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
   const budget=small?400000:detail?1440000:880000;
   renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1:2,Math.sqrt(budget/(w*h)))*scale)
  }
@@ -117,11 +117,11 @@ export function reefScene(canvas,tank,events,surfaceLease){
  let arrangement,focusId,pending=0;
  const visibleFish=[],leaders=new Map();
  let schoolScale,region;
- const distant=schoolModels(kit);
+ const distant=schoolModels(kit,renderer.cpu);
  let crowded=small,calmSince=0;
  function quality(f){
   const background=f.key!==focusId&&meal?.a?.f!==f;
-  if(!renderer.cpu&&background&&crowded&&tank.fish.length>6&&zoom<1.42)return 2;
+  if(background&&crowded&&tank.fish.length>6&&zoom<1.42)return 2;
   return small||background&&tank.fish.length>(detail?7:3)?1:0
  }
  // Retain a few recently viewed rigs when switching focus. Position,
@@ -152,12 +152,15 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(id!==focusId)updateModels(id,true)
  }
  function sync(id=events.selected()){
-  if(region!==tank.region){
+  const changed=region!==tank.region;
+  if(changed){
    region=tank.region;bed.region(region);
    seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][region])
   }
   const furniture=JSON.stringify(tank.decor);
-  if(furniture!==arrangement){bed.furnish(tank.decor,reach());arrangement=furniture}
+  const moved=furniture!==arrangement;
+  if(moved){bed.furnish(tank.decor,reach());arrangement=furniture}
+  if(changed||moved)renderer.setStatic?.(...bed.stable);
   const live=new Set(tank.fish);
   for(const [key,a] of school)if(!live.has(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
   // Allow more water between large adults in a narrow portrait tank.
@@ -213,7 +216,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   ray.ray.at(20,point);return point
  }
  function drop(v){
-  if(meal||events.readOnly||events.placing()||events.paused())return;
+  if(meal||events.readOnly||events.watching?.()||events.placing()||events.paused())return;
   const now=Date.now();
   if(events.spreading?.()){
    const count=events.scatter(now);
@@ -270,7 +273,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
    // even on narrow phones, with the camera held at the same angle.
    events.place(clamp(p.x/reach(),-1,1));return
   }
-  if(events.spreading?.()){drop(p);return}
+  if(!events.watching?.()&&events.spreading?.()){drop(p);return}
   local.copy(p).project(camera);
   let nearest=null,distance=Infinity;
   for(const a of school.values()){
@@ -283,7 +286,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
    select(nearest.f.key,nearest.f.key!==focusId||!marked);
    events.select(nearest.f,marked);return
   }
-  if(!events.readOnly){drop(p);return}
+  if(!events.readOnly&&!events.watching?.()){drop(p);return}
   // Guests can call a fish without changing the owner's tank.
   const a=school.get(focusId);
   if(!a?.root.visible||meal)return;

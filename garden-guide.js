@@ -1,4 +1,4 @@
-import {orders,recipes,crops} from './farm.js?v=0c1a8f1086b9';
+import {orders,recipes,crops} from './farm.js?v=78276dc005cd';
 
 export function petName(value){
  const s=typeof value==='string'?value.normalize('NFC').trim().replace(/ +/g,' '):'';

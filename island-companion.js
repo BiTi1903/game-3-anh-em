@@ -1,4 +1,4 @@
-import {group} from './models.js?v=0c1a8f1086b9';
+import {group} from './models.js?v=78276dc005cd';
 
 export const accessories=['Không đeo','Nơ đào','Ngọc biển','Vương miện'];
 export const bonds=[0,0,10,20];

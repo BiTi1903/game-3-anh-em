@@ -1,18 +1,18 @@
-import {outingScene} from './outing-scene.js?v=0c1a8f1086b9';
-import {changeCharm} from './island-companion.js?v=0c1a8f1086b9';
-import {present} from './frame-meter.js?v=0c1a8f1086b9';
-import {park,signature} from './park.js?v=0c1a8f1086b9';
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
-import {studio,group} from './models.js?v=0c1a8f1086b9';
-import {frameBudget} from './frame-budget.js?v=0c1a8f1086b9';
-import {sceneSurface,frameGate} from './scene-surface.js?v=0c1a8f1086b9';
-import {constrained,softwareDriver} from './render.js?v=0c1a8f1086b9';
-import {offscreen} from './preview-queue.js?v=0c1a8f1086b9';
-import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=0c1a8f1086b9';
-import {buildIsland} from './pet-islands.js?v=0c1a8f1086b9';
+import {outingScene} from './outing-scene.js?v=78276dc005cd';
+import {changeCharm} from './island-companion.js?v=78276dc005cd';
+import {present} from './frame-meter.js?v=78276dc005cd';
+import {park,signature} from './park.js?v=78276dc005cd';
+import * as T from './three.module.min.js?v=78276dc005cd';
+import {studio,group} from './models.js?v=78276dc005cd';
+import {frameBudget} from './frame-budget.js?v=78276dc005cd';
+import {sceneSurface,frameGate} from './scene-surface.js?v=78276dc005cd';
+import {constrained,softwareDriver} from './render.js?v=78276dc005cd';
+import {offscreen} from './preview-queue.js?v=78276dc005cd';
+import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=78276dc005cd';
+import {buildIsland} from './pet-islands.js?v=78276dc005cd';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
-// and taps on the terrain intersect the same ground plane as the actors.
+// and camera drags never select or redirect a resident.
 // Roaming cadence, hop height and favourite landmark by permanent species ID.
 // Houses are private. Springs, caves and lanterns are shared.
 const habits=[null,
@@ -31,7 +31,7 @@ export function prepareIsland(){
  }
  return terrainImage
 }
-export function habitatScene(user,flushSelection){
+export function habitatScene(user){
  let quest;
  const surface=sceneSurface(),{canvas}=surface,small=constrained();
  canvas.className='livePets';canvas.setAttribute('aria-hidden','true');
@@ -63,7 +63,7 @@ export function habitatScene(user,flushSelection){
  // Start software GL below native resolution. The frame budget restores
  // pixels after sustained headroom. UI and touch coordinates stay native.
  const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
- const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5,software:renderer.cpu?100:0});
+ const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5});
  let landCamera=new T.OrthographicCamera();
  let baked,bitmap,painting=false;
  let threaded=renderer.cpu&&!!(globalThis.createImageBitmap&&globalThis.OffscreenCanvas&&globalThis.Worker);
@@ -195,14 +195,13 @@ export function habitatScene(user,flushSelection){
    scenery(false)
   }
  }
- let scale=initialScale,ratio=1,dirty=true,settle=0,caret,dockTop,covered=false;
+ let scale=initialScale,ratio=1,dirty=true,settle=0,caret,coveredLeft,coveredTop,dockTop,covered=false;
  const light=new T.DirectionalLight(0xfff1e1,1.88);
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xd6ecff,.86);
  rim.position.set(-4,3,-7);
  scene.add(light,rim,new T.HemisphereLight(0xfff9ef,0xf5dbef,1.5));
- const point=new T.Vector3(),cursor=new T.Vector2(),ray=new T.Raycaster();
- const ground=new T.Plane(new T.Vector3(0,1,0),0);
+ const point=new T.Vector3();
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,host,active,width,height,paused,area,key,world,rx;
  let yaw=0,gestureFrame=0,wheelFrame=0,zoom=1,panX=0,panZ=0,stage,previous,transition,count=0,framing;
@@ -229,7 +228,7 @@ export function habitatScene(user,flushSelection){
   idleRig=null
  }
  function primeNeighbour(){
-  if(!window.requestIdleCallback||idleRig!=null||actors.size<2||!actors.has(active)||pending.length||paused||quest)return;
+  if(small||!window.requestIdleCallback||idleRig!=null||actors.size<2||!actors.has(active)||pending.length||paused||quest)return;
   const nextIndex=(actors.get(active).index+1)%count;
   const next=[...actors.values()].find(a=>a.index===nextIndex);
   if(!next)return;
@@ -264,20 +263,20 @@ export function habitatScene(user,flushSelection){
  const loaded=()=>{if(host)resize()};
  if(!atlas.naturalWidth)atlas.addEventListener('load',loaded,{once:true});
  function tokenFor(id,grade,mastery,kin,featured){
-  return [id,kin,grade,mastery,featured].join('-')
+  return [id,kin,grade,mastery,!small&&featured].join('-')
  }
  function make(id,grade,mastery,kin,featured){
   const token=tokenFor(id,grade,mastery,kin,featured);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
-   a.x=null;a.commandUntil=a.wander=a.nap=a.until=a.holdUntil=a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
+   a.x=null;a.commandUntil=a.wander=a.nap=a.until=a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
   }
   const root=group(scene),body=group(root);
-  const maker=featured?kit:distant;
+  const maker=featured&&!small?kit:distant;
   const rig=maker.petModel(body,id,grade,mastery,kin);
   const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
   const diameter=Math.max(size.x,size.y,.4);
-  const marker=maker===kit&&kit.ring(root,0,.026,0,.352,.022,kit.glow(0xffeb7c),true);
+  const marker=(small||maker===kit)&&maker.ring(root,0,.026,0,.352,.022,maker.glow(0xffeb7c),true);
   if(!shadows)maker.shade(root,0,.018,0,.88,.62);
   return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
@@ -304,7 +303,9 @@ export function habitatScene(user,flushSelection){
    camera.updateMatrixWorld();target.project(camera);
    const rect=host.getBoundingClientRect(),left=caret.left-rect.left,top=caret.top-rect.top;
    const side=left>width*.42;
-   const cx=(side?left:width)/2,cy=(side?height:top+68)/2;
+   const rail=host.closest('.skyFarm')?.querySelector('.petDock');
+   const inset=rail?.offsetWidth?rail.getBoundingClientRect().right-rect.left:0;
+   const cx=(inset+(side?left:width))/2,cy=(side?height:top+68)/2;
    const dx=(target.x+1)*width/2-cx,dy=(1-target.y)*height/2-cy;
    // A job or food row can change the panel height between residents.
    // Keep the exact projection (and cached terrain) when the new pet fits.
@@ -371,11 +372,14 @@ export function habitatScene(user,flushSelection){
   camera.top=half+.29;camera.bottom=.29-half;
   const panel=host.closest('.farmPopup')?null:host.closest('.skyFarm')?.querySelector('.carePanel');
   caret=panel?.offsetWidth?panel.getBoundingClientRect():null;
-  const dock=panel?.parentElement.querySelector('.petDock');
-  dockTop=dock?.offsetHeight?dock.getBoundingClientRect().top-host.getBoundingClientRect().top:height;
+  if(caret){
+   const rect=host.getBoundingClientRect();
+   coveredLeft=caret.left-rect.left;coveredTop=caret.top-rect.top
+  }
+  dockTop=caret&&coveredLeft<width*.42?coveredTop:height;
   ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(width*height)));
   if(prevRatio!==ratio||prevWidth!==width||prevHeight!==height){
-   if(renderer.cpu)renderer.setSize(width,height,false);
+   if(renderer.cpu)renderer.setSize(width,height,false,scale);
    else renderer.setDrawingBufferSize(width,height,ratio*scale)
   }
   const next=[area,rx,rz,host.dataset.rank,atlas.naturalWidth,JSON.stringify(structures)].join('/');
@@ -412,6 +416,7 @@ export function habitatScene(user,flushSelection){
    if(width>height)a.homeX*=.85
   }
   const size=Math.min(rx*(count===1?1.1:count===2?.78:1.68/cols),split?1.46:2.24)*(back?.94:1);
+  if(caret&&active===a.id)a.commandUntil=0;
   if(a.x==null||paused||(caret||feature)&&active===a.id&&!(a.commandUntil>performance.now())||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
   // Normalization fits the model. Restore a visible size difference
   // between a hatchling, an adult and its awakened form.
@@ -468,7 +473,8 @@ export function habitatScene(user,flushSelection){
   const nextScale=motion.matches?1:pacing.scale;
   if(scale!==nextScale){
    scale=nextScale;
-   renderer.setPixelRatio(ratio*scale);
+   if(renderer.cpu)renderer.setSize(width,height,false,scale);
+   else renderer.setPixelRatio(ratio*scale);
    if(!bakeLand&&scale<1){bakeLand=true;rebuild=true}
    else if(bakeLand&&target&&canvas.width>target.width*1.32)rebuild=true
   }
@@ -547,14 +553,14 @@ export function habitatScene(user,flushSelection){
     const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.84);
     dx/=reach;dz/=reach
    }
-   const freeze=now<(a.holdUntil||0);
-   const stepX=freeze?0:(dx-a.x)*ease,stepZ=freeze?0:(dz-a.z)*ease;
+   const stepX=(dx-a.x)*ease,stepZ=(dz-a.z)*ease;
    a.x+=stepX;a.z+=stepZ;
    root.position.set(a.x,0,a.z);
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(44,pixels*radius));
-   const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
+   const behind=caret&&!chosen&&px-side>coveredLeft&&py-side*1.5>coveredTop;
+   const visible=!behind&&px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
    if(!visible)continue;
@@ -562,7 +568,6 @@ export function habitatScene(user,flushSelection){
     shadowMatrix.makeScale(radius,radius,radius).setPosition(a.x,0,a.z).multiply(shadowPlane);
     shadows.setMatrixAt(shadows.count++,shadowMatrix)
    }
-   a.hitX=px;a.hitY=py-.32*side;
    const speed=reduced?0:Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
    const facing=chosen&&caret?yaw:reduced||responding?0:Math.atan2(stepX/radius*34,.35);
    const angle=facing-body.rotation.y;
@@ -700,7 +705,7 @@ export function habitatScene(user,flushSelection){
   };
   host.onpointerdown=e=>{
    if(quest)return;
-   if(e.button!==0||e.target.closest('button:not(.wanderer)'))return;
+   if(e.button!==0||e.target.closest('button'))return;
    expand(false);
    if(!caret&&!paused&&e.pointerType==='touch'&&touches.size<2){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -711,8 +716,6 @@ export function habitatScene(user,flushSelection){
     }
    }
    if(!e.isPrimary)return;
-   const tapped=actors.get(+e.target.closest('.wanderer')?.dataset.index);
-   if(tapped)tapped.holdUntil=performance.now()+650;
    drag=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,panX,panZ}
   };
   host.onpointermove=e=>{
@@ -763,49 +766,6 @@ export function habitatScene(user,flushSelection){
     if(command==='front'){yaw=0;framing=null;expand(false)}
     changeZoom(command==='front'?1:zoom+Number(command));return
    }
-   if(drag&&e.detail&&!e.target.closest('button:not(.wanderer)')){e.stopImmediatePropagation();return}
-   const tapped=e.target.closest('.wanderer');
-   if(tapped&&e.detail){
-    // Resolve overlapping buttons by the nearest visible body, not DOM order.
-    const box=stage.getBoundingClientRect();
-    const x=(e.clientX-box.left)*width/box.width,y=(e.clientY-box.top)*height/box.height;
-    let closest=tapped,best=Infinity;
-    for(const a of actors.values()){
-     if(a.button.hidden)continue;
-     const dx=x-a.hitX,dy=y-a.hitY;
-     if(Math.max(Math.abs(dx),Math.abs(dy))>a.side/2)continue;
-     const d=dx*dx+dy*dy;
-     if(d<best){best=d;closest=a.button}
-    }
-    if(closest!==tapped){e.stopImmediatePropagation();closest.click()}
-    return
-   }
-   if(e.target.closest('button')||paused||!where)return;
-   // Project against the view that was tapped. Applying the pending
-   // selection can recenter the camera and reuse the shared point vector.
-   const rect=stage.getBoundingClientRect();
-   cursor.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
-   ray.setFromCamera(cursor,camera);
-   if(!ray.ray.intersectPlane(ground,point))return;
-   const {x,z}=point;
-   flushSelection?.();
-   const a=actors.get(active);
-   if(!a||a.busy||!where)return;
-   function call(until){
-    a.until=a.commandUntil=until;a.chase=a.visit=null;a.nap=a.holdUntil=0;
-    settle=until+2500;dirty=true;wake();
-    host.dispatchEvent(new CustomEvent('pet-call',{bubbles:true,detail:active}))
-   }
-   const stop=where.stops.find(b=>(b.kind||b.pet===a.id)&&Math.hypot(x-b.x,z-b.z+.24)<.71);
-   if(stop){
-    a.destination=stop;
-    a.goalX=.81*stop.x;a.goalZ=.76*stop.z+.18;
-    call(performance.now()+5400);a.nap=stop.kind===0?a.until:0;
-    a.wander=a.until;settle=a.until;dirty=true;return
-   }
-   if(Math.hypot(x/rx,z/rz)>.9||z<-.81)return;
-   for(const other of actors.values())if(a!==other&&Math.hypot(x-other.x,z-other.z)<(other.radius+a.radius)*.34)return;
-   a.destination=null;a.goalX=x;a.goalZ=z;call(performance.now()+4500)
   },true)
  }
  function spec(button){
@@ -878,12 +838,16 @@ export function habitatScene(user,flushSelection){
     active=id;panX=panZ=0;
     // Swap only the two rigs and their physical slots. Other pets keep
     // walking, napping or playing with their existing companions.
-    for(const a of [previous,current])if(a){actors.delete(a.id);retire(a)}
+    // Small screens keep one immutable detail level. Reuse resident
+    // models (including baked poses) and swap only their slots.
+    const index=incoming.index;
+    if(!small){for(const a of [previous,current])if(a){actors.delete(a.id);retire(a)}}
+    else if(previous){previous.x=null;previous.commandUntil=previous.reactUntil=0}
     const next=attach(to,previous.index);
     // Don't build both detail levels during one tap. The retiring pet's
     // cheaper model can join the normal one-per-frame warmup queue.
-    if(reserve.has(tokenFor(...spec(from))))attach(from,incoming.index);
-    else{from.hidden=true;pending.unshift({button:from,index:incoming.index})}
+    if(small||reserve.has(tokenFor(...spec(from))))attach(from,index);
+    else{from.hidden=true;pending.unshift({button:from,index})}
     trimReserve();
     if(pending.length)host.setAttribute('aria-busy','true');else host.removeAttribute('aria-busy');
     resize(new Set([next.id,previous.id]))
@@ -911,7 +875,7 @@ export function habitatScene(user,flushSelection){
    const nodes=[...host.querySelectorAll('.wanderer')];
    pending.length=0;count=nodes.length;
    for(const a of actors.values()){
-    if(a.maker!==(a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery&&(+b.dataset.kin||0)===a.kin)){
+    if(a.maker!==(!small&&a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery&&(+b.dataset.kin||0)===a.kin)){
      retire(a);actors.delete(a.id)
     }
    }

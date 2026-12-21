@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
+import * as T from './three.module.min.js?v=78276dc005cd';
 
-import {preset} from './preferences.js?v=0c1a8f1086b9';
+import {preset} from './preferences.js?v=78276dc005cd';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -35,6 +35,7 @@ export function gameSurface(canvas,{cpu=false,pixelLimit=150000,budget=960000,dp
   if(!w||!h||width===w&&height===h&&scale===next)return;
   width=w;height=h;scale=next;
   const ratio=scale*Math.min(dpr,window.devicePixelRatio||1,Math.sqrt((renderer.cpu?pixelLimit:budget)/(w*h)));
+  if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
   renderer.setSize(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),false)
  }
  return {renderer,size}
@@ -93,15 +94,29 @@ export function software(canvas,alpha,pixelLimit=302000){
  const colors=new Uint8Array(1025);
  for(let i=0;i<1025;i++)colors[i]=Math.round(255*Math.pow(i/1024,.45));
  const tint=c=>colors[Math.min(1024,Math.max(0,c*1024|0))];
+ // Cache only opaque scenery and its depth. The camera, layout, and
+ // visibility must all agree before using it behind animated objects.
+ const fixed=new Set(),lastClip=new T.Matrix4();
+ let plate,depth,ready=false,seen=false,background;
+ function setStatic(...roots){
+  fixed.clear();ready=seen=false;
+  for(const root of roots)root.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent)fixed.add(m)})
+ }
  function render(scene,cam){
   if(!W||!H)return;
   const bg=scene.background||new T.Color(0x83d6ff);
   const clearAlpha=alpha&&!scene.background;
   const r0=clearAlpha?0:tint(bg.r),g0=clearAlpha?0:tint(bg.g),b0=clearAlpha?0:tint(bg.b),a0=clearAlpha?0:255;
-  zbuf.fill(1e9);
-  if(clearAlpha)pixels.fill(0);
-  else for(let i=0;i<pixels.length;i+=4){pixels[i]=r0;pixels[i+1]=g0;pixels[i+2]=b0;pixels[i+3]=a0}
   scene.updateMatrixWorld();cam.updateMatrixWorld();clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  const color=(r0<<24)|(g0<<16)|(b0<<8)|a0;
+  const stable=fixed.size&&seen&&background===color&&lastClip.equals(clip);
+  if(!stable)ready=false;
+  if(ready){pixels.set(plate);zbuf.set(depth)}
+  else{
+   zbuf.fill(1e9);
+   if(clearAlpha)pixels.fill(0);
+   else for(let i=0;i<pixels.length;i+=4){pixels[i]=r0;pixels[i+1]=g0;pixels[i+2]=b0;pixels[i+3]=a0}
+  }
   const transparent=[],frustum=new T.Frustum().setFromProjectionMatrix(clip);
   function draw(m){
    if(!m.geometry||!m.material||!m.material.visible||!frustum.intersectsObject(m))return;
@@ -167,6 +182,7 @@ export function software(canvas,alpha,pixelLimit=302000){
     if(det*front>=-.02)return;
     const L=Math.max(0,Math.ceil(Math.min(x,u,s))),R=Math.min(W-1,Math.floor(Math.max(x,u,s)));
     const top=Math.max(0,Math.ceil(Math.min(y,v,t))),bot=Math.min(H-1,Math.floor(Math.max(y,v,t)));
+    if(L>R||top>bot)return;
     const ax=(v-t)/det,ay=(s-u)/det,bx=(t-y)/det,by=(x-s)/det;
     for(let py=top;py<=bot;py++){
      let A=ax*(L-s)+ay*(py-t),B=bx*(L-s)+by*(py-t),off=py*W+L;
@@ -187,7 +203,9 @@ export function software(canvas,alpha,pixelLimit=302000){
       }
       if(material.depthWrite)zbuf[off]=d;
       const p=off*4;
-      if(clearAlpha){
+      if(opacity===1){
+       pixels[p]=r;pixels[p+1]=g;pixels[p+2]=b;pixels[p+3]=255
+      }else if(clearAlpha){
        const dstA=pixels[p+3]/255,outA=opacity+dstA*(1-opacity);
        if(outA>0){
         const kDst=dstA*(1-opacity)/outA,kSrc=opacity/outA;
@@ -200,15 +218,24 @@ export function software(canvas,alpha,pixelLimit=302000){
     }
    }
   }
-  scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent)transparent.push(m);else draw(m)}});
+  if(fixed.size&&!ready){
+   for(const m of fixed)draw(m);
+   if(stable){
+    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
+    plate.set(pixels);depth.set(zbuf);ready=true
+   }
+   seen=true;lastClip.copy(clip);background=color
+  }
+  scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent)transparent.push(m);else if(!fixed.has(m))draw(m)}});
   for(const m of transparent)draw(m);
   ctx.putImageData(buffer,0,0)
  }
- return {cpu:true,render,setPixelRatio(){},setSize(w,h){
-  const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)));
+ return {cpu:true,render,setStatic,setPixelRatio(){},setSize(w,h,style=false,scale=1){
+  const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)))*scale;
   const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
   if(W===width&&H===height&&canvas.width===width&&canvas.height===height&&buffer)return;
+  plate=depth=null;ready=seen=false;
   W=canvas.width=width;H=canvas.height=height;
   buffer=ctx.createImageData(W,H);pixels=buffer.data;zbuf=new Float32Array(W*H)
- },dispose(){view=buffer=pixels=zbuf=null},forceContextLoss(){}}
+ },dispose(){fixed.clear();plate=depth=view=buffer=pixels=zbuf=null},forceContextLoss(){}}
 }

@@ -1,10 +1,10 @@
-import {fishPower} from './fish-powers.js?v=0c1a8f1086b9';
-import {previewQueue} from './preview-queue.js?v=0c1a8f1086b9';
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
-import {studio} from './models.js?v=0c1a8f1086b9';
-import {software} from './render.js?v=0c1a8f1086b9';
-import {swimmer} from './reef-models.js?v=0c1a8f1086b9';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=0c1a8f1086b9';
+import {fishPower} from './fish-powers.js?v=78276dc005cd';
+import {previewQueue} from './preview-queue.js?v=78276dc005cd';
+import * as T from './three.module.min.js?v=78276dc005cd';
+import {studio} from './models.js?v=78276dc005cd';
+import {software} from './render.js?v=78276dc005cd';
+import {swimmer} from './reef-models.js?v=78276dc005cd';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=78276dc005cd';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -80,7 +80,7 @@ export function progression(tank,f,btn,preview,free,library){
  const shown=preview&&plan?plan.form:f.form;
  const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
  return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
-  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
+  '<small>Cấp '+level(f)+' · '+rarity[neededRank(f.id)]+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
   (plan?.form===4||shown===4?'<p class="powerNote">✦ '+fishPower(f.id).name+' · '+fishPower(f.id).label+'</p>':'')+

@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=0c1a8f1086b9';
-import {reefData} from './reef-data.js?v=0c1a8f1086b9';
-import * as T from './three.module.min.js?v=0c1a8f1086b9';
-import {group} from './models.js?v=0c1a8f1086b9';
-import {species} from './aquarium.js?v=0c1a8f1086b9';
+import {sculpted} from './sculpt.js?v=78276dc005cd';
+import {reefData} from './reef-data.js?v=78276dc005cd';
+import * as T from './three.module.min.js?v=78276dc005cd';
+import {group} from './models.js?v=78276dc005cd';
+import {species} from './aquarium.js?v=78276dc005cd';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -248,7 +248,9 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  else kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
  root.updateWorldMatrix(true,true);
  body.bind(new T.Skeleton(cpu?bones:[...bones,...fans]));
- const v=new T.Vector3();
+ // Only two adjacent joints influence each vertex. Compose the local
+ // transforms once per joint, including the bind pose, on CPU renderers.
+ const transforms=cpu?bones.map(()=>new T.Matrix4()):null;
  function animate(t,speed){
   const wave=t*pace(id)+fish.key;
   const stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
@@ -259,10 +261,16 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
   glint(material,accent,fish,t);
   if(cpu){
    body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
-   const pos=geo.attributes.position;
+   const {position:pos,skinIndex,skinWeight}=geo.attributes;
+   for(let j=0;j<bones.length;j++)transforms[j].multiplyMatrices(body.bindMatrixInverse,bones[j].matrixWorld)
+    .multiply(body.skeleton.boneInverses[j]).multiply(body.bindMatrix);
    for(let i=0;i<pos.count;i++){
-    body.applyBoneTransform(i,v.fromArray(pts,i*3));
-    pos.setXYZ(i,v.x,v.y,v.z)
+    const x=pts[3*i],y=pts[3*i+1],z=pts[3*i+2],w=skinWeight.getY(i);
+    const a=transforms[skinIndex.getX(i)].elements,b=transforms[skinIndex.getY(i)].elements;
+    for(let c=0;c<3;c++){
+     const u=x*a[c]+y*a[c+4]+z*a[c+8]+a[c+12];
+     pos.array[3*i+c]=u+(x*b[c]+y*b[c+4]+z*b[c+8]+b[c+12]-u)*w
+    }
    }
   }
  }
@@ -271,7 +279,7 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
 
 // A distant swimmer needs only its world transform and two bend values.
 // Its template lives until the last matching fish or pooled preview leaves.
-export function schoolModels(kit){
+export function schoolModels(kit,cpu=false){
  const templates=new Map();
  return function distant(parent,fish){
   const {id,form=0,mark=0,rare}=fish;
@@ -301,14 +309,27 @@ export function schoolModels(kit){
     `)
   };
   material.customProgramCacheKey=()=>axis;
-  const root=new T.Mesh(entry.geometry,material);
+  // The CPU path cannot run the bend shader. Keep private positions for
+  // each swimmer and bend them from the shared rest pose without drifting.
+  const geometry=cpu?entry.geometry.clone():entry.geometry;
+  const root=new T.Mesh(geometry,material);
   parent.add(root);
   function animate(t,speed){
    const phase=t*pace(id)+fish.key;
    bend.set(.19*Math.sin(phase-1.2),.11*Math.sin(phase-3.1)).multiplyScalar(1+speed*.48);
+   if(cpu){
+    const base=entry.geometry.attributes.position,pos=geometry.attributes.position;
+    for(let j=0;j<base.count;j++){
+     const tail=Math.min(1.45,.16-base.getX(j));
+     if(tail<=0)continue;
+     const flex=tail*tail*(bend.x+tail*bend.y);
+     if(axis==='y')pos.setY(j,base.getY(j)-flex);else pos.setZ(j,base.getZ(j)-flex)
+    }
+   }
    glint(material,accent,fish,t)
   }
   return {root,animate,dispose(){
+   if(cpu)geometry.dispose();
    root.removeFromParent();material.dispose();
    if(!--entry.refs){entry.geometry.dispose();templates.delete(key)}
   }}
@@ -464,7 +485,7 @@ export function reef(kit,scene,small){
   }
   batch(ornaments);return ornaments
  }
- return {furnish,region,animate(t){
+ return {stable:[rock,habitat,ornaments],furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
   for(let j=0;j<ends.length-1;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
