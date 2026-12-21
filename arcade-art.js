@@ -1,5 +1,5 @@
-import {hairOf,shirtOf} from './garment-colors.js?v=8bf4472b77a7';
-import {skinPaint,eyes} from './closet.js?v=8bf4472b77a7';
+import {hairOf,shirtOf} from './garment-colors.js?v=e7161ecd0560';
+import {skinPaint,eyes} from './closet.js?v=e7161ecd0560';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');

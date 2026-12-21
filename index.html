@@ -1,10 +1,7 @@
 <!doctype html>
-<html lang="vi"><head><script>
-if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3Android/')){
- const base=document.createElement('base');
- base.href='/game-3-anh-em/';
- document.head.prepend(base);
- history.replaceState(history.state,'',"/game-3-anh-em/dao-bi-an/"+location.search+location.hash)
+<html lang="vi"><head><base href="/game-3-anh-em/"><script>
+if(location.hostname==='biti1903.github.io'&&location.pathname!=='/dao-bi-an/'&&!navigator.userAgent.includes('Anh3Android/')){
+ history.replaceState(history.state,'','/dao-bi-an/'+location.search+location.hash)
 }
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Đảo Bí Ẩn</title>
@@ -16,13 +13,13 @@ if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app/anh3-180.png">
-<link rel="canonical" href="https://biti1903.github.io/game-3-anh-em/dao-bi-an/">
+<link rel="canonical" href="https://biti1903.github.io/dao-bi-an/">
 <meta property="og:title" content="Đảo Bí Ẩn">
 <meta property="og:description" content="Khám phá Đảo Bí Ẩn, trồng cây, nuôi cá, chăm Pet và rủ bạn cùng chơi.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="Đảo Bí Ẩn">
-<meta property="og:url" content="https://biti1903.github.io/game-3-anh-em/dao-bi-an/">
+<meta property="og:url" content="https://biti1903.github.io/dao-bi-an/">
 <meta property="og:image" content="https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg?v=daobian1">
 <meta property="og:image:secure_url" content="https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg?v=daobian1">
 <meta property="og:image:type" content="image/jpeg">
@@ -36,7 +33,7 @@ if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3
 <meta name="twitter:image:alt" content="Đảo Bí Ẩn · Hai bạn nữ và một bạn nam chibi trên mây">
 <link rel="icon" type="image/png" sizes="192x192" href="./app/anh3-192.png">
 <link rel="preload" as="image" href="art/loading-island.webp" fetchpriority="high">
-<link rel="stylesheet" href="entry.css?v=8bf4472b77a7" data-game="game.css?v=8bf4472b77a7">
+<link rel="stylesheet" href="entry.css?v=e7161ecd0560" data-game="game.css?v=e7161ecd0560">
 
 
 
@@ -114,5 +111,5 @@ if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3
 <div id="ammo"></div>
 </main>
 <dialog id="modal"></dialog><div role="status" id="toast" popover="manual"></div>
-<script type="module" src="main.js?v=8bf4472b77a7"></script>
+<script type="module" src="main.js?v=e7161ecd0560"></script>
 </body></html>

@@ -1,9 +1,9 @@
-const base=new URL(self.registration.scope).pathname;
+const base='/game-3-anh-em/',scope=new URL(self.registration.scope).pathname;
 // The game needs an internet connection for all player and room state.
 // Only reusable public images and fonts are cached. Code always comes from the server.
-const prefix='anh3-art-'+base+'-', cacheName=prefix+'8';
-const offline='./app/offline.html';
-const warm=[offline,'./app/anh3-180.png','./app/anh3-192.png','./art/loading-island.webp','./art/cloud-port.webp','./art/bold.woff2','./art/nunito.woff2','./art/titan.woff2'];
+const prefix='anh3-art-'+scope+'-', cacheName=prefix+'8';
+const offline='/game-3-anh-em/app/offline.html';
+const warm=[offline,'/game-3-anh-em/app/anh3-180.png','/game-3-anh-em/app/anh3-192.png','/game-3-anh-em/art/loading-island.webp','/game-3-anh-em/art/cloud-port.webp','/game-3-anh-em/art/bold.woff2','/game-3-anh-em/art/nunito.woff2','/game-3-anh-em/art/titan.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(warm)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name);
@@ -11,8 +11,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
- if(req.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(base)||u.pathname.startsWith(base+'api/'))return;
- if(req.mode==='navigate'&&['/','/index.html','/doc.html'].includes(u.pathname.slice(base.length-1))){
+ if(req.method!=='GET'||u.origin!==location.origin||!(req.mode==='navigate'?u.pathname.startsWith(scope):u.pathname.startsWith(base)))return;
+ if(req.mode==='navigate'&&['/','/index.html','/doc.html'].includes(u.pathname.slice(scope.length-1))){
   event.respondWith(fetch(req).catch(async()=>{
    const page=await caches.match(offline);
    // The hosting service may redirect pretty URLs.
