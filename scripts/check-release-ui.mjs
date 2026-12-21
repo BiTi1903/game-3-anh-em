@@ -113,8 +113,10 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  await p.waitForFunction(()=>document.querySelector('.wanderer.chosen').style.width!=='');
  const beforeMove=await positions();
  await p.touchscreen.tap(187,604);
- await p.waitForFunction(old=>document.querySelector('.wanderer.chosen').style.transform!==old,
-  beforeMove.find(a=>a[0]==='3')[1]);
+ await p.waitForFunction(old=>{
+  const el=document.querySelector('.wanderer.chosen[data-index="3"]');
+  return !!el&&el.style.transform!==old
+ },beforeMove.find(a=>a[0]==='3')[1]);
  const moved=await positions();
  assert.equal(moved[0],initial[0]);
  assert.deepEqual(moved.filter(a=>a[0]!=='3'),beforeMove.filter(a=>a[0]!=='3'));

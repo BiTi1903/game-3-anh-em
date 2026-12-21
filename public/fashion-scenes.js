@@ -1,4 +1,4 @@
-import {wearingSet} from './outfit-sets.js';
+import {hasCoreLook} from './outfit-sets.js';
 
 // Only these complete signature outfits change the shared lobby, mirror and photo scene.
 const locations=new Map([
@@ -20,7 +20,7 @@ const locations=new Map([
 
 export function fashionScene(look){
  const scene=locations.get(look?.[21]);
- if(scene&&wearingSet(look))return scene
+ if(scene&&hasCoreLook(look))return scene
 }
 export function bestFashionScene(looks){
  let best;

@@ -117,8 +117,9 @@
 }
 #tableGames .reefShortcuts [data-reef=library]{background:var(--glass);color:#fffadf;border-color:#c5ffffa6}
 #tableGames .lagoon footer{bottom:max(9px,var(--home));gap:7px}
-.lagoon .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
-#tableGames .lagoon .bar button{min-height:56px;flex-direction:column;gap:3px;background:none;color:#f4ffff;border:none;box-shadow:none;line-height:1.12;font-size:clamp(11px,1.8vmin,15px);padding:3px 1px}
+.lagoon .bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
+#tableGames .lagoon .bar button{min-height:52px;flex-direction:column;gap:3px;background:none;color:#f4ffff;border:none;box-shadow:none;line-height:1.12;font-size:clamp(10px,1.7vmin,14px);padding:3px 1px}
+#tableGames .lagoon .bar [data-reef=watch][aria-pressed=true]{background:#ffdf86;color:#5c3507;font-weight:800}
 #tableGames .lagoon .bar button:active,#tableGames .lagoon .reefView button:active{background:#ccf9ff;color:#083759}
 #tableGames .lagoon .reefTabs button,#tableGames .lagoon .indexFilter button{min-height:40px}
 @media(orientation:landscape){
@@ -543,4 +544,10 @@
 @media(orientation:landscape) and (max-height:440px){
  #tableGames .lagoon .diveRoutes .seabed{gap:5px;padding:8px}
  .lagoon .chosenFish{padding-block:3px;margin-bottom:7px}
+}
+#tableGames .lagoon .pearlClam{position:absolute;left:var(--edge);bottom:calc(max(12px,var(--home)) + 104px);z-index:2;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 12px;border-radius:20px;background:linear-gradient(160deg,#fff7c4,#f6c453);color:#5d3408;border:2px solid #fffbe0;box-shadow:0 4px 12px #05264277;font-size:13px}
+#tableGames .lagoon .pearlClam[hidden],#tableGames .lagoon.reefCinema .pearlClam{display:none}
+#tableGames .lagoon .pearlClam[data-stage="4"],#tableGames .lagoon .pearlClam[data-stage="5"]{box-shadow:0 0 0 3px #ffe88a88,0 4px 14px #05264299}
+@media(max-height:440px){
+ #tableGames .lagoon .pearlClam{bottom:calc(max(8px,var(--home)) + 86px);min-height:38px;padding:4px 10px;font-size:12px}
 }

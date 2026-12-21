@@ -13,7 +13,9 @@ test('Only complete signature sets have a scalable scene and no unused scenes sh
   assert.equal(tierOfSet(i,hero),4);
   assert.ok(scene,name);
   assert.equal(fashionScene({21:look[21]}),undefined);
-  for(const part of [7,23,24,28,43]){
+  const altHair=look.slice();altHair[7]=0;
+  assert.equal(fashionScene(altHair)?.id,scene.id);
+  for(const part of [23,24,28,43]){
    const partial=look.slice();partial[part]=0;
    assert.equal(fashionScene(partial),undefined)
   }

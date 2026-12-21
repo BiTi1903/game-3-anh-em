@@ -383,7 +383,7 @@
 #modal .skyFarm.atHome :is(.farmLayout,.gardenPage,.zoneLayout,.clearing){display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background-color:transparent;overflow:hidden}
 .atHome header,.atHome .gardenPage>.zoneHeading,.atHome .zoneWork{position:absolute;z-index:5}
 .atHome header{top:calc(var(--ceiling) + 45px);left:var(--rim);width:max-content;right:auto;pointer-events:none}
-#modal .atHome header button:first-child{display:none}
+#modal .atHome header .mapBack,#modal .atHome header [data-farm=exit]{display:none}
 #modal .atHome header button{pointer-events:auto;border-radius:50%;min-height:32px;width:32px;padding:2px}
 .atHome .farmMoney{background:#103c5be6;box-shadow:0 2px 4px #0c30445c}
 .atHome .gardenPage>.zoneHeading{inset:var(--ceiling) var(--rim) auto}

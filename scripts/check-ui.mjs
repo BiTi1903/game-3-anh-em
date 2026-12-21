@@ -86,10 +86,7 @@ try{
  await click('[data-tour=guide]');await click('#islandTour [data-tour=skip]');
  await click('#menu [data-act=quests]');await click('[data-act=discoveries]');
  await click(book+' [data-tour=skip]');await click('#modal .exit');
- await reachable('#map, #menu [data-act=dress], #menu [data-act=quests]');
- await click('#menu [data-act=extras]');
- await reachable('#modal [data-act=guns],#modal [data-act=ranks]');
- await click('#modal .exit');
+ await reachable('#map, #menu [data-act=dress], #menu [data-act=quests], #menu [data-act=guns], #menu [data-act=ranks]');
  await click('.plazaToggle');
  await reachable('.plazaForm input,.plazaForm button,.plazaMin');
  await page.fill('.plazaForm input','Tin đang soạn');

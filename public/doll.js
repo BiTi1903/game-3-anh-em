@@ -441,7 +441,8 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  const btn=(k,id,txt,on=false)=>'<button data-room="'+k+'" data-opt="'+id+'" class="'+(on?'set':'')+'">'+txt+'</button>';
  const sections=[
   {name:'Quần áo',icon:'shirt',groups:[3]},
-  {name:'Tóc & mặt',icon:'face',groups:[0,1,2]},
+  {name:'Tóc',icon:'face',groups:[0]},
+  {name:'Mặt',icon:'face',groups:[1,2]},
   {name:'Phụ kiện',icon:'extra',groups:[4,9,7]}
  ];
  function tiles(list){

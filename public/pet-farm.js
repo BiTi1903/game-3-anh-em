@@ -577,9 +577,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   parts.push(time(e.seconds*1000));
   return parts.join(' · ')
  }
- function portrait(k){
+ function portrait(k,grade=evolution(user,k)){
   if(!owned(k))return '';
-  const grade=evolution(user,k);
   const position=portraitPosition(k);
   // The atlas already contains exactly this model at its starting stage.
   if(!grade&&!f.mastery[k]&&!f.kin[k])return '<canvas class="resident staticPet" style="background-position:'+position+'" aria-hidden="true" width="100" height="100"></canvas>';
@@ -778,7 +777,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   const residents=f.layout[zone],k=selected,l=levelOf(k);
   const title='<strong>'+(zone+1)+' · '+name+'</strong><button class="careGuide" data-farm="careGuide" aria-label="Cách chăm Pet">?</button>';
   const header='<div class="zoneHeading">'+
-   (firstHome()?title+button('tab','Vườn ›',0)+button('exit','Sảnh'):button('homes','‹ Bản đồ',-1)+title+'<span class="zoneRight">'+button('homes','Tiếp ›',(zone+1)%habitats.length)+button('exit','Sảnh')+'</span>')+'</div>';
+   (firstHome()?title+button('tab','Vườn ›',0)+button('exit','Sảnh'):button('homes','‹ Bản đồ',-1)+title+button('exit','Sảnh'))+'</div>';
   const slots=residents.filter(p=>p!==f.trip?.id),highlight=caring;
   const resident=p=>'<button aria-pressed="'+(highlight&&p===k)+'" data-farm="resident"';
   const roaming=slots.map(p=>'<span aria-hidden="true" data-farm="resident" data-index="'+p+'" data-grade="'+evolution(user,p)+'" data-mastery="'+(f.mastery[p]||0)+'" data-kin="'+(f.kin[p]||0)+'" '+(away(f,p)?'data-busy ':'')+'aria-label="'+names[p]+'" class="wanderer'+(highlight&&k===p?' chosen':'')+'"></span>').join('');
@@ -801,7 +800,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
  function collection(){
   const cards=visibleSpecies().map(k=>'<button class="speciesCard" data-grade="'+gradeOf(k)+'" data-farm="inspect" data-index="'+k+'">'+
    portrait(k)+eggName(k,names[k])+'<small>'+petState(k)+(k===id?' · Trợ thủ':'')+'</small></button>').join('');
-  return '<div class="atlasHeading"><strong>Đã nuôi · '+f.hatched.length+' loài</strong>'+button('nursery','Ấp trứng ›',0)+'</div>'+
+  return '<div class="atlasHeading"><strong>Đã nuôi · '+f.hatched.length+' loài</strong></div>'+
    (cards?'<div class="speciesGrid">'+cards+'</div>':'<p>Ấp quả trứng đầu tiên để đón Pet.</p>')
  }
  // The rail and trip picker use the existing atlas, never a 3D renderer.
@@ -1395,6 +1394,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   $('.farmNotice').hidden=true;
   pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
+  if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}
   if(switching){tabJob.cancel();switching=false;if(op!=='tab')updateTabs()}
   if(reel){clearTimeout(reel);reel=0;if(detail)showPet()}
   if(op==='enlarge'&&detail){enlarge(!root.classList.contains('bigPet'));return}
@@ -1777,7 +1777,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   }
   const feeding=op==='meal'||op==='evolveFeed';
   const k=['helper','meal','evolveFeed','work','gather','awaken'].includes(op)?n:op==='travel'?explorer:id;
-  const level=levelOf(k),before=f;
+  const level=levelOf(k),oldGrade=k?evolution(user,k):0,before=f;
   // Only a gesture across pots can span indices. Work targets a pet and its island.
   const sweeping=(op==='plot'||op==='sprinkle')&&to!==n;
   if(op==='work'||op==='gather')n=homeFor(k);
@@ -1842,15 +1842,22 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   if(op==='customer'){notice('Đã giao · +'+visitor(before,Date.now()).gold+' vàng · +3 XP');return}
   if(op==='pressUpgrade'){notice('Máy ép cấp '+(1+f.pressRank)+' · '+pressSeconds(f)+'s mỗi mẻ');return}
   if(op==='syrup'){notice('+20 phần ăn · +1 mật dâu');return}
-  if(op==='awaken'){reward(names[k]+' đã thức tỉnh','Hào quang đôi và thêm 2 phần ăn mỗi chậu khi chăm vườn.',farmIcon(3));return}
+  if(op==='awaken'){
+   const newGrade=evolution(user,k);
+   const pair='<span class="evoPair">'+portrait(k,oldGrade)+'<b>→</b>'+portrait(k,newGrade)+'</span>';
+   reward(names[k]+' đã thức tỉnh','Hào quang đôi và thêm 2 phần ăn mỗi chậu khi chăm vườn.',pair);
+   pictures.update();return
+  }
   if(op==='buildIsland'){reward('Đảo đã lên cấp '+f.lodges[n].rank,'Đèn dẫn đường đã sáng. Quay lại sau 30 phút để thu sao.');return}
   if(op==='improve'){reward('Đã nâng '+terraces[n][0],'Mỗi chậu ở tầng này cho thêm 1 phần ăn.');return}
   if(op==='rain'){root.classList.add('shower');notice('Mưa sao đã làm chín cả vườn!');return}
   if(feeding){
    if(levelOf(k)>level){
-    const grade=levelOf(k),next=grade<levels.length?'Cấp '+(grade+1)+' · '+abilities[grade]:'Thức tỉnh · '+traits[k].legend;
+    const grade=levelOf(k),newGrade=evolution(user,k),next=grade<levels.length?'Cấp '+(grade+1)+' · '+abilities[grade]:'Thức tỉnh · '+traits[k].legend;
+    const icon=newGrade!==oldGrade?'<span class="evoPair">'+portrait(k,oldGrade)+'<b>→</b>'+portrait(k,newGrade)+'</span>':'<span class="evoPair">'+portrait(k,newGrade)+'</span>';
     reward(names[k]+' lên cấp '+grade,abilities[grade-1]+' · '+specialty(k,grade-1)+
-     '<span class="petNext"><i style="background-position:'+portraitPosition(k)+'"></i>'+next+'</span>',farmIcon(3))
+     '<span class="petNext"><i style="background-position:'+portraitPosition(k)+'"></i>'+next+'</span>',icon);
+    pictures.update()
    }
    else{
     if(page.querySelector('.clearing'))pasture?.react(k);else model?.interact('pet');

@@ -54,6 +54,13 @@ export function buySet(user,index,base){
  user.looks={[user.hero]:pack.look};
  return pack
 }
+export function hasCoreLook(l){
+ if(!l)return false;
+ const top=l[21],h=Number(top%2===0),i=matchingSet(h,21,top);
+ if(i<0||!designs[i])return false;
+ const parts=setParts(i,h);
+ return [21,23,24,28,43].every(slot=>l[slot]===parts[slot])
+}
 export function wearingSet(l){
  const h=Number(l[21]%2===0),i=matchingSet(h,21,l[21]);
  return !!designs[i]&&Object.entries(setParts(i,h)).every(([slot,id])=>l[slot]===id)
