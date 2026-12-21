@@ -1,4 +1,4 @@
-import {bases,sauces,pizzaTops,teaTops,flavors,fresh} from './recipes.js?v=78276dc005cd';
+import {bases,sauces,pizzaTops,teaTops,flavors,fresh} from './recipes.js?v=8bf4472b77a7';
 const tops=[...pizzaTops,'goldstar','shrimp','crown'];
 const extras=[...teaTops,'stars','mango','crystal'];
 const stamps=['heart','cat','bear','flower','bow','sun','cloud','berrybits','mint'];

@@ -1,17 +1,17 @@
-import {present} from './frame-meter.js?v=78276dc005cd';
-import {roomArt,buildFurniture} from './restaurant-furniture.js?v=78276dc005cd';
-import {kitchenCamera} from './kitchen-camera.js?v=78276dc005cd';
-import {actionDuration,performGesture} from './kitchen-actions.js?v=78276dc005cd';
-import {sticker} from './stickers.js?v=78276dc005cd';
-import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=78276dc005cd';
-import * as T from './three.module.min.js?v=78276dc005cd';
-import {studio,group} from './models.js?v=78276dc005cd';
-import {frameGate} from './scene-surface.js?v=78276dc005cd';
-import {frameBudget} from './frame-budget.js?v=78276dc005cd';
-import {gameSurface,followPose,lowPower} from './render.js?v=78276dc005cd';
-import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=78276dc005cd';
-import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=78276dc005cd';
-import {initialLook} from './player.js?v=78276dc005cd';
+import {present} from './frame-meter.js?v=8bf4472b77a7';
+import {roomArt,buildFurniture} from './restaurant-furniture.js?v=8bf4472b77a7';
+import {kitchenCamera} from './kitchen-camera.js?v=8bf4472b77a7';
+import {actionDuration,performGesture} from './kitchen-actions.js?v=8bf4472b77a7';
+import {sticker} from './stickers.js?v=8bf4472b77a7';
+import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=8bf4472b77a7';
+import * as T from './three.module.min.js?v=8bf4472b77a7';
+import {studio,group} from './models.js?v=8bf4472b77a7';
+import {frameGate} from './scene-surface.js?v=8bf4472b77a7';
+import {frameBudget} from './frame-budget.js?v=8bf4472b77a7';
+import {gameSurface,followPose,lowPower} from './render.js?v=8bf4472b77a7';
+import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=8bf4472b77a7';
+import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=8bf4472b77a7';
+import {initialLook} from './player.js?v=8bf4472b77a7';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -19,14 +19,14 @@ const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function restaurant({root,user,read,aim,tap,head,blocked}){
  const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
- const sun=new T.DirectionalLight(0xffefd6,1.92);sun.position.set(-5,9,4);
- scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
+ const sun=new T.DirectionalLight(0xffe5bf,2.06);sun.position.set(-5,9,4);
+ scene.add(sun,new T.HemisphereLight(0xf4faff,0xf5d4bf,1.91));
  const room=roomArt(scene,S),gate=frameGate(renderer);
  let changed=true;
  const economy=lowPower();
  const activeClock=frameBudget({floor:.625});
  const idleClock=frameBudget({max:30});
- let clock;
+ let clock,turnUntil=0;
  const tickets=root.querySelector('.panOrders');
  let canvasTop=0,ticketEdge=0,ticketBottom=0;
  const ticketObserver=new ResizeObserver(()=>{const r=tickets.getBoundingClientRect();ticketEdge=r.right;ticketBottom=r.bottom});
@@ -196,7 +196,8 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   on(el,'pointermove',e=>{
    if(e.pointerId===origin?.id)return steer(e);
    if(e.pointerId!==drag?.id)return;
-   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+   drag.moved=true;turnUntil=performance.now()+190;
    yaw=drag.yaw-(e.clientX-drag.x)*.006;
    pitchAngle=clamp(drag.pitchAngle+(e.clientY-drag.y)*.005,-.35,1.42)
   });
@@ -205,7 +206,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
     steer(e);const pickItem=!origin.moved;
     resetStick();if(pickItem)tap(target(e))
    }else if(e.pointerId===drag?.id){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)tap(target(e));
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)tap(target(e));
     drag=null
    }
   });
@@ -250,8 +251,9 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   }
   // Express the observed frame time relative to this scene's target.
   // Keep adapting while alone and idle, including on software WebGL.
-  size(cw,ch,dt*clock.fps/60,clock.scale);
   const key=k=>Number(keys.has(k));
+  if(key('ArrowLeft')||key('ArrowRight')||key('ArrowDown')||key('ArrowUp'))turnUntil=ts+190;
+  const turning=ts<turnUntil;
   yaw+=(key('ArrowLeft')-key('ArrowRight'))*dt*2;
   pitchAngle=clamp(pitchAngle+dt*(key('ArrowDown')-key('ArrowUp')),-.35,1.42);
   const f=key('KeyW')-key('KeyS')-stick.y,u=key('KeyD')-key('KeyA')+stick.x;
@@ -277,6 +279,10 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   const eye=kitchenCamera(at,yaw,pitchAngle,outside,user.cameraDistance);
   cam.position.set(eye.x,eye.y+(outside?0:sway*.018),eye.z);
   cam.rotation.set(-eye.angle,yaw,0,'YXZ');cam.updateMatrixWorld();
+  // Keep movement, collision and aiming live even if the GPU is behind.
+  // Defer mesh updates and avoid reallocating the drawing buffer per event.
+  if(gate.busy(turning?1:2))return;
+  size(cw,ch,dt*clock.fps/60,turning?Math.min(clock.scale,economy?.625:.78):clock.scale);
   const keyStyle=[user.hero,user.handStyle,user.tasksDone,user.purchases?.length].join('|');
   if(keyStyle!==styleId){styleId=keyStyle;style=wornHands(user)}
   const selectedHands=style.join();
@@ -367,7 +373,6 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    pour.position.lerpVectors(a,b,.5);pour.scale.y=a.distanceTo(b);pour.quaternion.setFromUnitVectors(vec(0,1,0),b.sub(a).normalize());
    pour.material=S.mat(tint(held.parts[0].id))
   }
-  if(gate.busy())return;
   const range=renderer.cpu||economy?2.35:document.body.dataset.graphics==='detail'?4.7:3.5;
   bounds.radius=1.38;
   let loaded=false;
@@ -376,10 +381,10 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    if(!view.intersectsSphere(bounds)){if(rack.near.visible||rack.far.visible)changed=true;rack.near.visible=rack.far.visible=false;continue}
    const cutoff=range*activeClock.scale+(rack.near.visible?.32:0);
    const close=(rack.x-at.x)**2+(rack.z-at.z)**2<cutoff**2;
-   if(close&&rack.load&&!loaded&&width){
+   if(close&&rack.load&&!loaded&&width&&!turning){
     rack.load();rack.load=null;loaded=true
    }
-   const detailed=close&&!rack.load;
+   const detailed=close&&!rack.load&&(!turning||rack.near.visible);
    if(rack.near.visible!==detailed||rack.far.visible===detailed)changed=true;
    rack.near.visible=detailed;
    rack.far.visible=!rack.near.visible
@@ -403,7 +408,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
 }
 
 export {tint};
-import {software} from './render.js?v=78276dc005cd';
+import {software} from './render.js?v=8bf4472b77a7';
 export function preview(canvas,o){
  const r=software(canvas,true,154000),scene=new T.Scene(),S=studio();
  const g=food(o);scene.add(g);g.rotation.y=-.44;

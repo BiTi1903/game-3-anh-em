@@ -53,3 +53,11 @@ export const inheritance={
  stars:{color:0xffaf64,bonus:'+1 sao'}
 };
 export const inherited=id=>inheritance[traits[id]?.stat];
+
+export const accessories=['Không đeo','Nơ đào','Ngọc biển','Vương miện'];
+export const bonds=[0,0,10,20];
+
+export function equippedCharm(farm,choices,id){
+ const kind=choices?.[id];
+ return Number.isInteger(kind)&&accessories[kind]&&farm?.affection?.[id]>=bonds[kind]?kind:0
+}

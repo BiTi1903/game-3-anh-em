@@ -1,4 +1,4 @@
-import {aura} from './farm-art.js?v=78276dc005cd';
+import {aura} from './farm-art.js?v=8bf4472b77a7';
 
 // Keep the rail and its painted canvases in place when only one pet
 // changes. The active button can retain focus and vertical scroll.
@@ -11,6 +11,7 @@ export function updateCare(work,draft){
  for(let i=0;i<strip.children.length;i++){
   const old=strip.children[i],fresh=incoming.children[i];
   const changed=old.querySelector('[data-until]')?.dataset.until!==fresh.querySelector('[data-until]')?.dataset.until;
+  if(changed)old.removeAttribute('aria-description');
   // Keep the actual button as the scroll-snap and focus anchor.
   if(changed||old.classList.contains('wild')!==fresh.classList.contains('wild'))old.replaceChildren(...fresh.childNodes);
   for(const attr of ['class','aria-label','title','aria-pressed'])if(old.getAttribute(attr)!==fresh.getAttribute(attr))old.setAttribute(attr,fresh.getAttribute(attr))
@@ -32,8 +33,16 @@ export function flagResident(page,id,on,grade){
  }
 }
 
+// Scroll only the rail. The camera and the outer dialog stay anchored.
+export function revealResident(button){
+ if(!button)return;
+ const strip=button.parentElement,box=strip.getBoundingClientRect(),item=button.getBoundingClientRect();
+ const bottom=item.bottom+(button.querySelector('.tripClock')?10:0);
+ if(item.top<box.top+4)strip.scrollTop+=item.top-box.top-4;
+ else if(bottom>box.bottom-4)strip.scrollTop+=bottom-box.bottom+4
+}
 export function alignResidents(strip,oldStrip,oldChosen){
- const chosen=strip.querySelector('.chosen')||strip.querySelector('.traveling');
+ const chosen=strip.querySelector('.chosen')||strip.querySelector('.working')||strip.querySelector('.traveling');
  if(strip!==oldStrip){
   const rail=strip.parentNode;
   strip.onscroll=()=>{
@@ -42,6 +51,6 @@ export function alignResidents(strip,oldStrip,oldChosen){
    rail.classList.toggle('later',strip.scrollTop<max-2)
   };
   strip.onscroll();
-  if(chosen)chosen.scrollIntoView({block:'nearest',inline:'center'})
- }else if(chosen&&chosen!==oldChosen)chosen.scrollIntoView({block:'nearest',inline:'nearest'})
+  revealResident(chosen)
+ }else if(chosen!==oldChosen)revealResident(chosen)
 }

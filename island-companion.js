@@ -1,12 +1,8 @@
-import {group} from './models.js?v=78276dc005cd';
+import {group} from './models.js?v=8bf4472b77a7';
+import {accessories,equippedCharm} from './pet-traits.js?v=8bf4472b77a7';
 
-export const accessories=['Không đeo','Nơ đào','Ngọc biển','Vương miện'];
-export const bonds=[0,0,10,20];
-
-export function changeCharm(actor,user){
- const id=actor.id;
- const choice=user?.petCharms?.[id];
- const kind=Number.isInteger(choice)&&accessories[choice]&&user.farm?.affection?.[id]>=bonds[choice]?choice:0;
+export function changeCharm(actor,user,guestCharm){
+ const kind=user?equippedCharm(user.farm,user.petCharms,actor.id):accessories[guestCharm]?guestCharm:0;
  if((actor.charm||0)===kind)return;
  const kit=actor.maker;
  if(actor.pin){kit.clear(actor.pin);actor.pin.removeFromParent();actor.pin=null}

@@ -1,6 +1,6 @@
 // Permanent milestones. Do not spend completions or invalidate an egg that
 // was already paid for when the hatchery requirements changed.
-const labels={trips:'Thám hiểm',jobs:'Việc trên đảo',delivered:'Giao hàng',awakened:'Pet thức tỉnh'};
+const labels={trips:'Thám hiểm',jobs:'Nhận quà ca làm',delivered:'Giao hàng',awakened:'Pet thức tỉnh'};
 export const trials={
  12:{trips:2},13:{jobs:3},
  14:{jobs:6,trips:4},15:{delivered:6,trips:5},
@@ -14,6 +14,6 @@ export const trials={
 export function trialProgress(farm,pet){
  return Object.entries(trials[pet]||{}).map(([key,goal])=>{
   const value=key==='awakened'?farm.awakened?.length:farm[key];
-  return {label:labels[key],value:Math.min(goal,value||0),goal}
+  return {key,label:labels[key],value:Math.min(goal,value||0),goal}
  })
 }

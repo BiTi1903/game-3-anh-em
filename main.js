@@ -6,12 +6,12 @@ function progress(n){
  track.style.setProperty('--ready',n+'%')
 }
 try{
- const {resume,loadStyles}=await import('./profile.js?v=78276dc005cd');
+ const {resume,loadStyles}=await import('./profile.js?v=8bf4472b77a7');
  progress(23);
  const user=await resume(()=>{loading.hidden=true});
  progress(55);
  const sendRoom=options=>fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/room',{credentials:'omit',referrerPolicy:'no-referrer',...options});
- const [{enterIsland}]=await Promise.all([import('./island.js?v=78276dc005cd'),loadStyles()]);
+ const [{enterIsland}]=await Promise.all([import('./island.js?v=8bf4472b77a7'),loadStyles()]);
  progress(82);
  await enterIsland(user,sendRoom);
  progress(100);

@@ -1,13 +1,13 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=78276dc005cd';
-import {potStyle,sprout,produce} from './planters.js?v=78276dc005cd';
-import {afterPaint} from './after-paint.js?v=78276dc005cd';
-import {habitatScene} from './pet-habitat.js?v=78276dc005cd';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=8bf4472b77a7';
+import {potStyle,sprout,produce} from './planters.js?v=8bf4472b77a7';
+import {afterPaint} from './after-paint.js?v=8bf4472b77a7';
+import {habitatScene} from './pet-habitat.js?v=8bf4472b77a7';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
 export function visits({visit,dialog,button,esc,user,popup,names,save}){
  const mount=afterPaint();
- let view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,sent,area=0,request=0;
+ let view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,charms,sent,area=0,request=0;
  function reset(){
   request++;mount.cancel();scene?.dispose();scene=null;viewer?.stop();viewer=null
  }
@@ -42,15 +42,18 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
  }
  function show(){
-  const pets=guest.layout[area];
+  const residents=guest.layout[area],trip=guest.trip,job=guest.homes[area];
+  const pets=residents.filter(id=>trip?.id!==id);
+  const status=id=>job?.id===id?(job.ready<=Date.now()?'Chờ nhận quà':habitats[area].work):'Cấp '+petLevel({farm:guest},id);
   const slots=pets.map(id=>{
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
-   return '<button class="wanderer" aria-label="'+names[id]+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+names[id]+'</small></button>'
+   return '<button class="wanderer'+(guest.variants.includes(id)?' golden':'')+'" '+(job?.id===id?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
   });
   const island='<div class="clearing guestIsland" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';
   const steps='<div class="visitLands">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>';
-  frame(island+steps,pets.length?pets.length+' Pet':'Chưa có Pet');
+  const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>Date.now()?' đi xa':' chờ về'):'';
+  frame(island+steps,[pets.length?pets.length+' Pet':away?'':'Chưa có Pet',away].filter(Boolean).join(' · '));
   const turn=request;
   mount.run(()=>{
    if(turn!==request||!popup.open||!popup.isConnected)return;
@@ -65,7 +68,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     const el=e.target.closest('.wanderer');
     if(el){
      const id=+el.dataset.index;mark(id);scene.select(id,true);scene.react(id,'play');
-     popup.querySelector('.visitSpecies').textContent=names[id]+' · Cấp '+petLevel({farm:guest},id)
+     popup.querySelector('.visitSpecies').textContent=names[id]+' · '+status(id)
     }
    }
   })
@@ -92,7 +95,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level}]=await Promise.all([
-    import('./reef.js?v=78276dc005cd'),import('./aquarium.js?v=78276dc005cd'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=8bf4472b77a7'),import('./aquarium.js?v=8bf4472b77a7'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
@@ -127,7 +130,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     friend=roster[n];
     const data=await visit({garden:'visit',target:friend.id});
     if(!visible())return;
-    guestTank=data.reef;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length));
+    guestTank=data.reef;charms=data.charms;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length));
    }else{
     await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
     if(!visible())return;

@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=78276dc005cd';
-import {present} from './frame-meter.js?v=78276dc005cd';
-import * as T from './three.module.min.js?v=78276dc005cd';
-import {studio,group} from './models.js?v=78276dc005cd';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=78276dc005cd';
-import {frameBudget} from './frame-budget.js?v=78276dc005cd';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=78276dc005cd';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=78276dc005cd';
+import {frameGate} from './scene-surface.js?v=8bf4472b77a7';
+import {present} from './frame-meter.js?v=8bf4472b77a7';
+import * as T from './three.module.min.js?v=8bf4472b77a7';
+import {studio,group} from './models.js?v=8bf4472b77a7';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=8bf4472b77a7';
+import {frameBudget} from './frame-budget.js?v=8bf4472b77a7';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=8bf4472b77a7';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=8bf4472b77a7';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -587,7 +587,11 @@ export function reefScene(canvas,tank,events,surfaceLease){
    camera.position.x+=(px-camera.position.x)*k;
    camera.position.y+=(20*depth+py-camera.position.y)*k
   }
-  sparkle();bed.animate(elapsed);surface?.update(elapsed,w/h,tank);
+  // Subtle moving sunlight uses the existing light, with no extra render pass.
+  const lightTime=reduced.matches?0:elapsed;
+  sun.intensity=2+.085*Math.sin(lightTime*.93);
+  sun.position.x=4+.65*Math.sin(lightTime*.51);
+  sparkle();bed.animate(lightTime);surface?.update(lightTime,w/h,tank);
   renderer.render(scene,camera);gate.submitted();present(canvas,now)
  }
  raf=requestAnimationFrame(frame);

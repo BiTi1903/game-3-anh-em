@@ -1,5 +1,5 @@
-import {stage} from './doll.js?v=78276dc005cd';
-import {previewQueue} from './preview-queue.js?v=78276dc005cd';
+import {stage} from './doll.js?v=8bf4472b77a7';
+import {previewQueue} from './preview-queue.js?v=8bf4472b77a7';
 
 export function gallery(page){
  let render;
