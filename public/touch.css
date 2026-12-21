@@ -542,10 +542,20 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .trialList progress{display:block;width:100%;height:8px;margin:4px 0}
 .skyFarm .seedTrade button{flex-direction:column}
 .skyFarm .seedGuide summary{cursor:pointer;color:#15597b;padding:10px 0}
-.skyFarm .profileNav{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1.16fr 1fr 1.1fr;gap:4px;background:#fffdf3;padding:4px 0 7px}
-#modal.farmView .skyFarm .profileNav button{font-size:clamp(11px,2vmin,15px);padding:3px;line-height:1.14;min-height:39px;min-width:0}
+.skyFarm .profileHeader{position:sticky;top:0;z-index:2;display:grid;gap:6px;background:#fffdf3;padding:4px 0 8px}
+.skyFarm .profileTop{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:5px}
+.skyFarm .profileNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#modal.farmView .skyFarm .profileHeader button{font-size:clamp(11px,2vmin,14px);padding:4px 8px;line-height:1.15;min-height:36px;min-width:0}
+#modal .skyFarm .profileTop button{background:#eef7fb;border-color:#a5cadb;color:#1d4e66}
 #modal .skyFarm .profileNav [aria-pressed=true]{background:#245a72;color:white;border-color:#246882}
-.skyFarm .profileBody{display:grid;gap:7px;text-align:left;min-width:0}
+.skyFarm .profileBody{display:grid;gap:9px;text-align:left;min-width:0;align-content:start}
+.skyFarm .profileBody .petCard{display:grid;gap:8px;padding:10px 11px;border-radius:15px;background:#f7fbf8;border:1px solid #d7e7df}
+.skyFarm .profileBody .petCard h4,.skyFarm .profileBody .petCard h3{margin:0;font-size:13.5px;color:#1d4e66}
+.skyFarm .profileBody .condList{display:grid;gap:6px}
+.skyFarm .profileBody .condRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:11px;background:#fff;border:1px solid #d9e6e2;font-size:12.5px;color:#274455}
+.skyFarm .profileBody .condRow.done{background:#eaf8ef;border-color:#b4dfc3;color:#1f5d38}
+.skyFarm .profileBody .condRow b{font-size:12px;color:#1f6f43}
+#modal.farmView .skyFarm .profileBody .condRow button{min-height:30px;padding:3px 9px;font-size:12px;background:#fff3cf;border-color:#e0b44c;color:#5a3b08;white-space:nowrap}
 .skyFarm .profileBody :is(.farmTools,.atlasHeading,.favorite,.bond){margin:0}
 .skyFarm .profileBody>.farmTools{display:flex}
 .skyFarm .profileBody .favorite,.skyFarm .profileBody .restHint{padding:6px;border-radius:12px;background:#e5f3ef}
@@ -580,8 +590,8 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 @media (orientation:landscape) and (max-height:450px){
  #modal.farmView .skyFarm.petDetail>nav{display:none}
  #modal.farmView .skyFarm.petDetail{grid-template-rows:auto minmax(0,1fr)}
- #modal.farmView .skyFarm.petDetail .profileNav button{min-height:36px;white-space:nowrap;padding-inline:2px}
- #modal.farmView .skyFarm.petDetail .profileNav{grid-template-columns:auto auto auto auto}
+ #modal.farmView .skyFarm.petDetail .profileHeader button{min-height:34px;white-space:nowrap;padding-inline:4px}
+ #modal.farmView .skyFarm.petDetail .profileNav{grid-template-columns:repeat(3,minmax(0,1fr))}
  #modal.farmView .skyFarm.petDetail .farmLayout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 

@@ -70,7 +70,8 @@ export function habitatScene(user){
  const lands=new Map();
  function discard(entry){
   if(entry.world)terrainKit.clear(entry.world.island);
-  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close()
+  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close();
+  if(!renderer.cpu)renderer.renderLists?.dispose()
  }
  function clearLands(){
   for(const entry of lands.values())discard(entry);

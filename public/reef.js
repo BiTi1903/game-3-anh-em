@@ -80,7 +80,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  let scale=initialScale;
  const quiet=frameBudget({software:80});
  let clock,band;
- const fullBand=[.1,.9],wideBand=[.29,.625],tallBand=[.24,.75];
+ const fullBand=[.1,.9],wideBand=[.16,.82],tallBand=[.18,.82];
  camera.position.set(0,20*depth,20*vertical);
  camera.lookAt(0,0,0);
  function project(){
@@ -99,7 +99,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   const before=width;
   height=clamp(4.25/Math.sqrt(w/h),2.74,4.52);width=height*w/h;
   if(before&&before!==width){
-   const factor=Math.min(4.85,width*.68)/Math.min(4.85,before*.68);
+   const factor=Math.min(5.2,width*.84)/Math.min(5.2,before*.84);
    for(const a of school.values()){a.x*=factor;a.until=0}
   }
   // Lift the bed above the action bar on wide phones. Ray picking uses
@@ -111,12 +111,12 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(before){if(before!==width)arrangement=null;sync()}
  }
  const observe=new ResizeObserver(resize);observe.observe(canvas);resize();
- const range=()=>Math.min(4.85,width*(h<410?.55:.68));
+ const range=()=>Math.min(5.2,width*(h<410?.72:.84));
  let arrangement,focusId,pending=0;
  const visibleFish=[],leaders=new Map();
  let schoolScale,region;
  const distant=schoolModels(kit,renderer.cpu);
- let crowded=small,calmSince=0;
+ let crowded=small||softwareDriver()||tank.fish.length>10,calmSince=0;
  function quality(f){
   const background=f.key!==focusId&&!meals.has(f.key);
   if(background&&crowded&&tank.fish.length>6&&zoom<1.42)return 2;
@@ -237,7 +237,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   const el=document.createElement('i');el.className='reefPellet';
   const position=v.clone();position.x=clamp(v.x,-range(),range());
   canvas.parentNode.append(el);projectMarker(el,position);
-  meals.set(pick.f.key,{el,position,y:v.y,at:elapsed});
+  meals.set(pick.f.key,{el,position,y:v.y,at:elapsed,started:performance.now()});
   if(pick.cheap===2)pending=1
  }
  if(!events.readOnly)canvas.onkeydown=e=>{
@@ -379,46 +379,48 @@ export function reefScene(canvas,tank,events,surfaceLease){
   for(const dot of meals.values())dot.el.remove();
   meals.clear();pending=1;events.eaten()
  }
- function swim(a,dt){
+ function swim(a,dt,now){
   const dot=meals.get(a.f.key),hunting=!!dot,featured=a.f.key===focusId;
-  if(elapsed>=a.until){
-   a.until=elapsed+(a.nature===0?1:2.8)+Math.random()*3.2;
-   a.tx=(Math.random()*2-1)*range();a.ty=Math.random()*Math.min(3.05,height*.7)-Math.min(1.42,height*.37);a.tz=Math.random()*2.8-1.4;
-   if(a.nature===1){a.ty=a.ty*.46-.62;a.tz=-Math.abs(a.tz)}
-   if(a.nature===1&&tank.decor.length&&Math.random()<.34){
+  const toGoal=a.until?Math.hypot(a.tx-a.x,a.ty-a.y,a.tz-a.z):0;
+  if(elapsed>=a.until||(!hunting&&toGoal<.55)){
+   a.until=elapsed+(a.nature===0?1.8:3.4)+Math.random()*3.4;
+   a.tx=(Math.random()*2-1)*range();a.ty=Math.random()*Math.min(3.8,height*1.12)-Math.min(1.85,height*.55);a.tz=Math.random()*3.2-1.6;
+   if(a.nature===1){a.ty=a.ty*.55-.55;a.tz=-Math.abs(a.tz)}
+   if(a.nature===1&&tank.decor.length&&Math.random()<.28){
     const shelter=tank.decor[a.f.key%tank.decor.length];
-    a.tx=shelter.x*reach();a.ty=-1.24;a.tz=shelter.z
+    a.tx=shelter.x*reach();a.ty=-1.35;a.tz=shelter.z
    }
   }
   const aim=dot?.position;
-  let dx=(hunting?aim.x:a.tx)-a.x,dy=(hunting?aim.y:a.ty)-a.y,dz=(hunting?aim.z:a.tz)-a.z;
+  let dx=(hunting?aim.x:a.tx)-a.x,dy=(hunting?aim.y:a.ty+Math.sin(elapsed*.75+a.phase*.22)*.18)-a.y,dz=(hunting?aim.z:a.tz)-a.z;
   if(!hunting&&!(a.greetUntil>elapsed)&&a.leader&&!meals.has(a.leader.f.key)){
    // Followers keep a staggered lane instead of converging on one point.
-   const b=a.leader,pull=a.f.meals<3?.93:a.nature===2?.81:.58;
-   const gap=(a.root.scale.x+b.root.scale.x)*.81;
-   const lane=(a.f.key%2?1:-1)*gap*.52;
+   const b=a.leader,pull=a.f.meals<3?.85:a.nature===2?.72:.46;
+   const gap=(a.root.scale.x+b.root.scale.x)*.88;
+   const lane=(a.f.key%2?1:-1)*gap*.56;
    // Look ahead into a turn, keeping a little space for the leader.
    const lead=clamp(b.dx*.32,-gap*.62,gap*.62);
    dx+=(clamp(b.x+lead-Math.cos(b.turn)*gap,-range(),range())-a.x-dx)*pull;
-   dy+=(clamp(b.y+lane,-1.43,1.6)-a.y-dy)*pull;
+   dy+=(clamp(b.y+lane,-1.85,1.95)-a.y-dy)*pull;
    dz+=(b.z-lane-a.z-dz)*pull
   }
   const distance=Math.hypot(dx,dy,dz);
-  if(dot&&distance<.39&&elapsed-dot.at>.24){
+  if(dot&&distance<.39&&(now-dot.started)/1000>.24){
    dot.el.remove();meals.delete(a.f.key);a.until=0;
    if(!meals.size){pending=1;events.eaten()}
   }
-  const sprint=5;
-  const speed=hunting?Math.min(sprint,distance*4):(a.tired?.52:1)*Math.min(reduced.matches?.14:a.nature===0?.93:a.nature===1?.47:.76,distance*.85);
+  const sprint=5.2;
+  const cruise=reduced.matches?.16:a.nature===0?1.08:a.nature===1?.58:.88;
+  const speed=hunting?Math.min(sprint,distance*4.2):(a.tired?.55:1)*Math.min(cruise,Math.max(cruise*.35,distance*.75));
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
   if(!hunting){dx+=a.pushX;dy+=a.pushY;dz+=a.pushZ}
-  const mix=Math.min(1,dt*(hunting?8:2.1));
+  const mix=Math.min(1,dt*(hunting?8.5:1.75));
   a.dx+=(dx-a.dx)*mix;a.dy+=(dy-a.dy)*mix;a.dz+=(dz-a.dz)*mix;
   if(!hunting){
-   a.dz+=clamp(-a.z+clamp(a.z,-1.7,1.7),-1,1)*dt*9;
-   a.dx+=clamp(-a.x+clamp(a.x,-range(),range()),-1,1)*dt*9;
-   a.dy+=clamp(-a.y+clamp(a.y,-1.35,1.66),-1,1)*dt*9
+   a.dz+=clamp(-a.z+clamp(a.z,-1.85,1.85),-1,1)*dt*7;
+   a.dx+=clamp(-a.x+clamp(a.x,-range(),range()),-1,1)*dt*7;
+   a.dy+=clamp(-a.y+clamp(a.y,-1.95,2.1),-1,1)*dt*7
   }
   a.x+=a.dx*dt;a.y+=a.dy*dt;a.z+=a.dz*dt;
   // Keep the centre of each fish inside the visible swimming band. Use
@@ -427,14 +429,14 @@ export function reefScene(canvas,tank,events,surfaceLease){
    const inset=(camera.top+camera.bottom)/2;
    const y=a.y*vertical-a.z*depth;
    const bound=clamp(y,inset+height*(1-2*band[1]),inset+height*(1-2*band[0]));
-   if(bound!==y){a.y+=(bound-y)/vertical;a.dy*=.36}
-   const edge=h<410?width*.57:width*.8;
+   if(bound!==y){a.y+=(bound-y)/vertical;a.dy*=.5}
+   const edge=h<410?width*.74:width*.88;
    a.x=clamp(a.x,-edge,edge)
   }
   const angle=Math.atan2(-a.dz*.57,a.dx);
-  a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*4.1);
-  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.52,-.54,.54),'YXZ');
-  a.phase+=dt*(.91+speed);
+  a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*(hunting?7:3.4));
+  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.38,-.42,.42),'YXZ');
+  a.phase+=dt*(.95+speed);
   const margin=1.8*a.root.scale.x;
   const screenY=(a.y-camera.position.y)*vertical-(a.z-camera.position.z)*depth;
   const near=Math.abs(a.x-camera.position.x)<width/zoom+margin&&Math.abs(screenY-(camera.top+camera.bottom)*.5)<height/zoom+margin;
@@ -442,7 +444,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
    a.animate(a.phase,Math.min(1,speed));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
    const skip=!featured&&!hunting&&school.size>6&&zoom<1.42;
-   const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded?.055:0;
+   const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded&&renderer.cpu?.055:0;
    a.poseAt=elapsed+(skip?delay:0)
   }
  }
@@ -506,12 +508,12 @@ export function reefScene(canvas,tank,events,surfaceLease){
    density()
   }
   for(const [key,dot] of meals){
-   const age=elapsed-dot.at;
+   const age=Math.max(0,(now-dot.started)/1000);
    if(age>=2.5){
     dot.el.remove();meals.delete(key);
     if(!meals.size){pending=1;events.eaten()}
    }else{
-    dot.position.y=clamp(dot.y-age*.62,-1.48,1.42);
+    dot.position.y=clamp(dot.y-age*.62,-1.8,1.7);
     projectMarker(dot.el,dot.position)
    }
   }
@@ -521,18 +523,16 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(meals.size||elapsed>=nextSteer||visibleFish.some(a=>a.pushX===undefined)){
    steer();nextSteer=elapsed+(crowded||visibleFish.length>8?1/24:0)
   }
-  for(const a of visibleFish)swim(a,dt);
+  for(const a of visibleFish)swim(a,dt,now);
   if(visibleFish.length>8)separate(dt);
   for(const a of visibleFish)a.root.position.set(a.x,a.y,a.z);
   const chosen=school.get(focusId);
   focus.visible=marked&&!!chosen?.root.visible&&!events.placing()&&!events.cinema?.();
-  shadow.visible=focus.visible;
+  shadow.visible=false;
   if(focus.visible){
    const size=chosen.root.scale.x;
    focus.position.copy(chosen.root.position);
    focus.position.z-=.14;focus.scale.setScalar(size*(1+.024*Math.sin(elapsed*3)));
-   shadow.position.set(chosen.x,-2.22-.012*chosen.x**2,chosen.z);
-   shadow.scale.set(size*1.45,Math.max(.46,size*.84),1)
   }
   const follow=focus.visible&&zoom>1&&!meals.size;
   const k=Math.min(1,dt*4.5),pan=1-1/zoom;
