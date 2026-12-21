@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=e7161ecd0560';
+import {symbol} from './symbols.js?v=2d5f5f10b163';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -25,13 +25,14 @@ function showInstall(){
   for(const b of d.querySelectorAll('[data-device]'))b.setAttribute('aria-pressed',String(b.dataset.device===device));
   d.querySelector('#mobileHow').innerHTML=device==='ios'?
    '<p class="phoneNote" style="margin:.75em 0 .25em">iPhone / iPad cài trực tiếp qua <b>Safari</b> thành app toàn màn hình (không cần file APK):</p><ol><li>Mở trang này trong trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> '+share+' ở thanh dưới cùng (hoặc menu <b>•••</b>).</li><li>Chọn <b>Thêm vào MH chính</b>, bật <b>Mở dưới dạng ứng dụng web</b> (nếu có), rồi nhấn <b>Thêm</b>.</li></ol>':
-   '<div id="androidApk"></div><ol><li>Cài <b>Đảo Bí Ẩn</b> rồi đăng nhập bằng tài khoản đang dùng. Có thể giữ bản 3.2.</li><li>Vào phòng, mở <b>Chat</b>, chạm mic và chọn <b>Cho phép khi dùng ứng dụng</b>.</li></ol>';
+   '<div id="androidApk"></div><ol><li>Cài <b>Đảo Bí Ẩn</b> rồi đăng nhập bằng tài khoản đang dùng. Bản 3.5 cài riêng. Giữ bản cũ nếu có tiến độ chơi trên máy.</li><li>Vào phòng, mở <b>Chat</b>, chạm mic và chọn <b>Cho phép khi dùng ứng dụng</b>.</li></ol>';
   if(device==='android'){
    // Only offer a native APK that is actually published on this server.
    const target=d.querySelector('#androidApk');
-   fetch('./dao-bi-an-3.4.0.apk',{method:'HEAD',cache:'no-store'}).then(r=>{
+   const apk=new URL('dao-bi-an-3.5.0.apk',location.href);
+   fetch(apk,{method:'HEAD',cache:'no-store'}).then(r=>{
     if(r.ok && /application\/(vnd\.android\.package-archive|octet-stream)/i.test(r.headers.get('content-type')||'') && target.isConnected){
-     target.innerHTML='<a class="apkGet" href="./dao-bi-an-3.4.0.apk" download="dao-bi-an-3.4.0.apk">'+down+' Tải Đảo Bí Ẩn · 3.4.0</a>';
+     target.innerHTML='<a class="apkGet" href="'+apk.href+'" download="dao-bi-an-3.5.0.apk">'+down+' Tải Đảo Bí Ẩn · 3.5.0</a>';
     }
    }).catch(()=>{})
   }
@@ -62,7 +63,11 @@ if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()
 else setTimeout(autoPromptMobile,120);
 
 export async function shareRoom(link,copy){
- if(androidApp){location.href='anh3://share'+new URL(link,location.href).search;return}
+ // The 3.4 and earlier share bridge rebuilds links using its baked-in project path.
+ // Let those versions use Web Share or copy the public link instead.
+ if(androidApp&&location.pathname==='/dao-bi-an/'){
+  location.href='anh3://share'+new URL(link,location.href).search;return
+ }
  if(navigator.share){
   try{await navigator.share({title:'Đảo Bí Ẩn',text:'Vào Đảo Bí Ẩn chơi cùng mình nhé!',url:link});return}
   catch(e){if(e.name==='AbortError')return}
@@ -80,7 +85,7 @@ window.anh3Back=()=>{
  return false
 };
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
- const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=e7161ecd0560',{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=2d5f5f10b163',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }

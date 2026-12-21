@@ -33,9 +33,11 @@ if(location.hostname==='biti1903.github.io'&&location.pathname!=='/dao-bi-an/'&&
 <meta name="twitter:image:alt" content="Đảo Bí Ẩn · Hai bạn nữ và một bạn nam chibi trên mây">
 <link rel="icon" type="image/png" sizes="192x192" href="./app/anh3-192.png">
 <link rel="preload" as="image" href="art/loading-island.webp" fetchpriority="high">
+<link rel="modulepreload" href="launch.js">
 </head><body>
-<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#168ded;color:white;font:bold 18px system-ui">
- <p>Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
+<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 44%,#72f5ff,#0968ce 75%);color:white;font:bold 18px system-ui">
+ <img alt="" width="768" height="768" src="art/loading-island.webp" style="width:min(94vw,63dvh,420px);height:auto;margin:auto">
+ <p style="text-shadow:0 2px 3px #064882">Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
 </div>
 <script type="module">
 const screen=document.getElementById('boot');
