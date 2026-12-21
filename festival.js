@@ -1,11 +1,11 @@
-import {atelier} from './atelier.js?v=923ac1146a6c';
+import {atelier} from './atelier.js?v=06f03bfb0351';
 
 const sides=[-1,1],{sin,cos}=Math;
 // Each garment is independent. The back piece has its own joint so it also
 // follows mixed outfits in the lobby, camera and activity scenes.
 export function festival(index,slot,body,head,limbs,kit,motion){
  const {group,ball,bar,box,ring,tailor,batch,star,silk,glow}=kit;
- const {sew}=tailor,cut=(index-58)>>1,boy=index%2;
+ const {sew}=tailor,rawCut=(index-58)>>1,cut=rawCut<8?rawCut:[6,5,4][(rawCut-8)%3],boy=index%2;
  const [cloth,edge,gem]=atelier[index].colors;
  const satin=silk(cloth,cut===2||cut===7?'roses':'brocade');
  const light=glow(gem),snow=0xfff6ed;

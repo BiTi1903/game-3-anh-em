@@ -1,5 +1,5 @@
-import {stage} from './doll.js?v=923ac1146a6c';
-import {specimenStudio} from './fish-guide.js?v=923ac1146a6c';
+import {stage} from './doll.js?v=06f03bfb0351';
+import {specimenStudio} from './fish-guide.js?v=06f03bfb0351';
 
 let doll,fish;
 const tile=new OffscreenCanvas(100,100);
@@ -19,7 +19,7 @@ function paint(type,key){
 self.onmessage=async({data:{type,key,id}})=>{
  let image;
  try{
-  image=type==='terrain'?(await import('./terrain-preview.js?v=923ac1146a6c')).landscape(key):paint(type,key).transferToImageBitmap();
+  image=type==='terrain'?(await import('./terrain-preview.js?v=06f03bfb0351')).landscape(key):paint(type,key).transferToImageBitmap();
   self.postMessage({id,image},[image])
  }catch{
   image?.close();
