@@ -1,16 +1,16 @@
-import {remember,remembered,forget,recalled} from './remember.js?v=bea592ce2281';
-import {mergeProgress} from './save-merge.js?v=bea592ce2281';
-import {site,loadSettings} from './site.js?v=bea592ce2281';
+import {remember,remembered,forget,recalled} from './remember.js?v=fd46566f0ade';
+import {mergeProgress} from './save-merge.js?v=fd46566f0ade';
+import {site,loadSettings} from './site.js?v=fd46566f0ade';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=bea592ce2281';
-import {deviceFields} from './preferences.js?v=bea592ce2281';
-import {installButton,bindInstall} from './mobile.js?v=bea592ce2281';
-import {symbol} from './symbols.js?v=bea592ce2281';
-const loadPlayer=()=>import('./player.js?v=bea592ce2281');
+import {progressSender} from './activity.js?v=fd46566f0ade';
+import {deviceFields} from './preferences.js?v=fd46566f0ade';
+import {installButton,bindInstall} from './mobile.js?v=fd46566f0ade';
+import {symbol} from './symbols.js?v=fd46566f0ade';
+const loadPlayer=()=>import('./player.js?v=fd46566f0ade');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -24,7 +24,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=bea592ce2281'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=fd46566f0ade'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -96,10 +96,13 @@ async function activate(r){
 export const offline=location.hostname==='appassets.androidplatform.net'||new URL(location.href).searchParams.has('may');
 if(offline)document.body.classList.add('offline3');
 const localKey='anh3.d1.local.v1';
-export function resume(){
+export function resume(showForm=()=>{}){
  return new Promise((resolve,reject)=>{
   const root=document.querySelector('#gate'),brand=document.querySelector('#brand');
   const $=s=>root.querySelector(s);
+  function reveal(){
+   root.hidden=false;showForm()
+  }
   if(offline){
    const old=read(localKey);
    if(old){loadPlayer().then(({player})=>{root.remove();resolve(player(old))}).catch(reject);return}
@@ -108,7 +111,7 @@ export function resume(){
     createPlayer(root,null,()=>{root.querySelector('#firstName')?.focus()},u=>{
      firstVisit=true;u.heroNames={[u.hero]:u.name};root.remove();resolve(player(u))
     });
-    $('#choosePin').textContent='Vào chơi';
+    reveal();$('#choosePin').textContent='Vào chơi';
     $('#returnGate').hidden=true;
     $('.firstTitle span').textContent='Đảo Bí Ẩn'
    };
@@ -128,7 +131,7 @@ export function resume(){
   const ready=loadSettings().then(applyGate);
   function screen(mode='load',draft=null){
    const start=mode==='load';
-   const pin='<label class="pinLabel" for="accountName">'+(start?'Tên tài khoản':'Tên đăng nhập · Có thể đổi tại đây')+'</label><input id="accountName" autocomplete="username" placeholder="Nhập tên tài khoản" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false">';
+   const pin='<label class="pinLabel" for="accountName">'+(start?'Tên tài khoản':'Tên đăng nhập · Có thể đổi tại đây')+'</label><input id="accountName" autocomplete="username" placeholder="Tên đăng nhập" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false">';
    root.className='entering'+(start?'':' shortHero');
    root.innerHTML=`<section class="welcome">
     <div class="intro">
@@ -142,13 +145,13 @@ export function resume(){
       ${pin}
       ${pinBox('gamePass','Mật khẩu 6 số')}
       ${start?'':pinBox('repeatPass','Nhập lại mật khẩu')}
-      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Nhớ đăng nhập · 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
+      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Ghi nhớ 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
-   $('#mark').append(brand);applyGate();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=bea592ce2281'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   $('#mark').append(brand);applyGate();reveal();
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=fd46566f0ade'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -209,9 +212,8 @@ export function resume(){
   async function restore(){
    if(!remembered()){screen();return}
    busy=true;
-   screen();
-   for(const el of root.querySelectorAll('button,input'))el.disabled=true;
-   $('.sun').textContent='Đang đăng nhập…';
+   // Keep the initial splash mounted while the server verifies the saved
+   // session. Only mount the sign-in form if this actually fails.
    try{
     const saved=await recalled();
     session=saved.session;
@@ -385,6 +387,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=bea592ce2281'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=fd46566f0ade'),loadStyles()]);
  openRecovery(api,account,backup)
 }

@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=bea592ce2281';
-import {present} from './frame-meter.js?v=bea592ce2281';
-import * as T from './three.module.min.js?v=bea592ce2281';
-import {studio,group} from './models.js?v=bea592ce2281';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=bea592ce2281';
-import {frameBudget} from './frame-budget.js?v=bea592ce2281';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=bea592ce2281';
-import {level,wait,nature,filtration,pollution,weak} from './aquarium.js?v=bea592ce2281';
+import {frameGate} from './scene-surface.js?v=fd46566f0ade';
+import {present} from './frame-meter.js?v=fd46566f0ade';
+import * as T from './three.module.min.js?v=fd46566f0ade';
+import {studio,group} from './models.js?v=fd46566f0ade';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=fd46566f0ade';
+import {frameBudget} from './frame-budget.js?v=fd46566f0ade';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=fd46566f0ade';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=fd46566f0ade';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -39,7 +39,7 @@ function water(scene){
  scene.add(sheet);
  return {update(t,aspect,tank){
   uniforms.clock.value=t;uniforms.aspect.value=aspect/(image.image?image.image.width/image.image.height:1);
-  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiply(palettes[tank.region]).multiplyScalar(1-pollution(tank)*.085)
+  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiply(palettes[tank.region])
  },dispose:()=>image.dispose()}
 }
 
@@ -256,6 +256,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   food.position.copy(start);food.visible=true
  }
  if(!events.readOnly)canvas.onkeydown=e=>{
+  events.glass?.key(e);
   if(e.repeat||!['Enter',' '].includes(e.key))return;
   e.preventDefault();
   const box=canvas.getBoundingClientRect();
@@ -310,8 +311,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(e.button!==0||pointers.size>=2)return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1&&e.isPrimary)drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:camera.position.x,cy:camera.position.y-20*depth};
-  else{drag=null;pinch=pointers.size===2?span()/zoom:0}
+  if(pointers.size===1&&e.isPrimary)drag={wipe:events.glass?.start(e,zoom>1),id:e.pointerId,x:e.clientX,y:e.clientY,cx:camera.position.x,cy:camera.position.y-20*depth};
+  else{events.glass?.cancel();drag=null;pinch=pointers.size===2?span()/zoom:0}
  };
  canvas.onpointermove=e=>{
   const v=pointers.get(e.pointerId);if(!v)return;
@@ -320,6 +321,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.hypot(dx,dy)>7)drag.moved=true;
+  if(drag.wipe&&drag.moved){events.glass.move(e);return}
   if(drag.moved&&zoom>1&&!events.placing()){
    const span=1-1/zoom;
    panX=clamp(drag.cx-2*width*dx/(zoom*w),-width*span,width*span);
@@ -328,7 +330,11 @@ export function reefScene(canvas,tank,events,surfaceLease){
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
   if(!pointers.delete(e.pointerId))return;
-  if(e.type==='pointerup'&&drag?.id===e.pointerId&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=7)tap(e.clientX,e.clientY);
+  if(e.type==='pointerup'&&drag?.id===e.pointerId){
+   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=7){
+    events.glass?.cancel();tap(e.clientX,e.clientY)
+   }else if(drag.wipe)events.glass.finish(e)
+  }else events.glass?.cancel();
   drag=null
  };
  canvas.onwheel=e=>{e.preventDefault();magnify(targetZoom-e.deltaY*.0015)};

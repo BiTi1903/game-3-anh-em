@@ -1,4 +1,4 @@
-import {tiers,floors} from './farm.js?v=bea592ce2281';
+import {tiers,floors} from './farm.js?v=fd46566f0ade';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple){
@@ -149,7 +149,8 @@ export function gardenGestures(root,state,execute,tone,simple){
     if(valid)execute(action,from,to);
     return
    }
-   const dy=swipe.y-e.clientY,from=swipe.from;
+   // Follow the finger. Pull down to bring the higher island into view.
+   const dy=e.clientY-swipe.y,from=swipe.from;
    swipe=null;
    if(Math.abs(dy)<19)return;
    dragged=true;

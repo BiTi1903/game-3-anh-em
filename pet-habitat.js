@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=bea592ce2281';
-import {changeCharm} from './island-companion.js?v=bea592ce2281';
-import {present} from './frame-meter.js?v=bea592ce2281';
-import {park,signature} from './park.js?v=bea592ce2281';
-import * as T from './three.module.min.js?v=bea592ce2281';
-import {studio,group} from './models.js?v=bea592ce2281';
-import {frameBudget} from './frame-budget.js?v=bea592ce2281';
-import {sceneSurface,frameGate} from './scene-surface.js?v=bea592ce2281';
-import {constrained,softwareDriver} from './render.js?v=bea592ce2281';
-import {offscreen} from './preview-queue.js?v=bea592ce2281';
-import {terrainWindow,panDelta} from './terrain-view.js?v=bea592ce2281';
-import {buildIsland} from './pet-islands.js?v=bea592ce2281';
+import {outingScene} from './outing-scene.js?v=fd46566f0ade';
+import {changeCharm} from './island-companion.js?v=fd46566f0ade';
+import {present} from './frame-meter.js?v=fd46566f0ade';
+import {park,signature} from './park.js?v=fd46566f0ade';
+import * as T from './three.module.min.js?v=fd46566f0ade';
+import {studio,group} from './models.js?v=fd46566f0ade';
+import {frameBudget} from './frame-budget.js?v=fd46566f0ade';
+import {sceneSurface,frameGate} from './scene-surface.js?v=fd46566f0ade';
+import {constrained,softwareDriver} from './render.js?v=fd46566f0ade';
+import {offscreen} from './preview-queue.js?v=fd46566f0ade';
+import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=fd46566f0ade';
+import {buildIsland} from './pet-islands.js?v=fd46566f0ade';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -146,7 +146,7 @@ export function habitatScene(user,flushSelection){
   try{
    if(atlas.naturalWidth)texture=await createImageBitmap(atlas);
    if(!host||stamp!==projection)return;
-   const source=camera.clone(),pad=!caret&&zoom===1?1.18:1;
+   const source=camera.clone(),pad=terrainPadding(camera.zoom,caret);
    source.zoom/=pad;source.updateProjectionMatrix();source.updateMatrixWorld();
    image=await offscreen('terrain',{area,rx,rz,rank:+host.dataset.rank,structures,width:width*pad,height:height*pad,t,
     atlas:texture,view:source.matrixWorld.toArray(),projection:source.projectionMatrix.toArray()},texture?[texture]:[]);
@@ -176,7 +176,7 @@ export function habitatScene(user,flushSelection){
     // Three renders it behind the moving actors.
     // Leave a margin for the care panel. Opening it or changing the
     // resident can usually reuse this render instead of repainting the island.
-    const pad=!caret&&camera.zoom===1?1.18:1;
+    const pad=terrainPadding(camera.zoom,caret);
     const w=Math.ceil(canvas.width*pad),h=Math.ceil(canvas.height*pad);
     target??=landTarget(w,h);
     target.setSize(w,h);
@@ -274,7 +274,7 @@ export function habitatScene(user,flushSelection){
    reset.closest('.orbit').classList.toggle('changed',!!angle||zoom!==1);
    const label=Math.round(zoom*10)/10+'×';
    if(reset.textContent!==label)reset.textContent=label;
-   if(reset.previousElementSibling.disabled!==(zoom<=.78))reset.previousElementSibling.disabled=zoom<=.78;
+   if(reset.previousElementSibling.disabled!==(zoom<=minIslandZoom))reset.previousElementSibling.disabled=zoom<=minIslandZoom;
    if(reset.nextElementSibling.disabled!==(zoom>=2.25))reset.nextElementSibling.disabled=zoom>=2.25
   }
   camera.zoom=caret?Math.max(zoom,count>3?1.39:1.18):zoom;camera.clearViewOffset();
@@ -513,9 +513,11 @@ export function habitatScene(user,flushSelection){
    }
    if(walking&&!called)for(const b of actors.values()){
     if(a===b||b.x==null)continue;
-    const x=dx-b.x,z=dz-b.z,d=Math.max(.001,Math.sqrt(x*x+.5*z*z));
+    const x=dx-b.x,z=dz-b.z,d2=x*x+.5*z*z;
     const gap=(radius+b.radius)*(b.id===active?.62:.41);
-    if(d<gap){dx+=x*(gap/d-1);dz+=z*(gap/d-1)}
+    if(d2>=gap*gap)continue;
+    const push=gap/Math.max(.001,Math.sqrt(d2))-1;
+    dx+=x*push;dz+=z*push
    }
    const ease=reduced?1:Math.min(1,dt*(called?3.2:play?6:a.gait||2));
    if(walking&&!called){
@@ -618,8 +620,30 @@ export function habitatScene(user,flushSelection){
  }
  function controls(){
   let start,drag=false,pinch;
+  // Change the camera instead of shrinking/translating the entire sea.
+  // Keep the previous frame intact while an offscreen render is in flight.
+  function preview(){
+   if(gestureFrame)return;
+   gestureFrame=requestAnimationFrame(()=>{
+    gestureFrame=0;
+    if(painting||gate.busy())return;
+    previous=transition=null;
+    if(pinch)changeZoom(pinch.zoom);
+    else if(start?.pan)move(start.pan)
+   })
+  }
+  function move([x,z]){
+   panX=Math.max(-rx,Math.min(rx,x));
+   panZ=Math.max(-rz,Math.min(rz,z));
+   previous=transition=null;frameIsland()
+  }
+  function offset(e){
+   const unit=(camera.top-camera.bottom)/(height*zoom);
+   const [dx,dz]=panDelta((e.clientX-start.x)*unit,(e.clientY-start.y)*unit,yaw);
+   return [start.panX-dx,start.panZ-dz]
+  }
   const touches=new Map();
-  const limit=value=>Math.min(2.25,Math.max(.78,value));
+  const limit=value=>Math.min(2.25,Math.max(minIslandZoom,value));
   const span=()=>{
    const [a,b]=touches.values();
    return Math.hypot(a.x-b.x,a.y-b.y)
@@ -657,23 +681,21 @@ export function habitatScene(user,flushSelection){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(touches.size===2){
      for(const id of touches.keys())host.setPointerCapture(id);
-     animation?.cancel();stage.style.translate='';
-     pinch={span:Math.max(1,span()),zoom};drag=true;start=null;return
+     animation?.cancel();previous=transition=null;
+     pinch={span:Math.max(1,span()),base:zoom,zoom,panX,panZ};drag=true;start=null;return
     }
    }
    if(!e.isPrimary)return;
    const tapped=actors.get(+e.target.closest('.wanderer')?.dataset.index);
    if(tapped)tapped.holdUntil=performance.now()+650;
-   drag=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,yaw}
+   drag=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,panX,panZ}
   };
   host.onpointermove=e=>{
    const touch=touches.get(e.pointerId);
    if(touch){touch.x=e.clientX;touch.y=e.clientY}
    if(pinch&&touch){
-    // Preview the gesture on a single composited layer. Rebuild terrain
-    // only once, on release, even on devices without WebGL.
-    pinch.zoom=limit(zoom*span()/pinch.span);
-    stage.style.scale=String(pinch.zoom/zoom);return
+    pinch.zoom=limit(pinch.base*span()/pinch.span);
+    preview();return
    }
    if(start?.id!==e.pointerId)return;
    const dx=e.clientX-start.x,dy=e.clientY-start.y;
@@ -681,7 +703,7 @@ export function habitatScene(user,flushSelection){
    if(!drag&&!caret&&!paused)host.setPointerCapture(e.pointerId);
    drag=true;
    if(caret||paused)return;
-   if(zoom>1)stage.style.translate=dx+'px '+dy+'px';
+   if(zoom>1){start.pan=offset(e);preview()}
    else{
     start.angle=start.yaw-dx*2*Math.PI/Math.max(340,width);
     if(!gestureFrame&&!renderer.cpu&&!motion.matches)gestureFrame=requestAnimationFrame(()=>{
@@ -695,21 +717,17 @@ export function habitatScene(user,flushSelection){
    if(e.type==='lostpointercapture'&&e.target!==host)return;
    const touch=touches.delete(e.pointerId);
    if(pinch&&touch){
-    stage.style.scale='';
-    if(e.type==='pointerup'){previous=null;changeZoom(pinch.zoom)}
+    previous=transition=null;
+    if(e.type==='pointerup')changeZoom(pinch.zoom);
+    else{panX=pinch.panX;panZ=pinch.panZ;changeZoom(pinch.base)}
     pinch=null;touches.clear();return
    }
    if(start?.id!==e.pointerId)return;
    if(drag&&!caret&&!paused&&e.type==='pointerup'){
-    if(zoom>1){
-     const unit=(camera.top-camera.bottom)/(height*zoom);
-     const [dx,dz]=panDelta((e.clientX-start.x)*unit,(e.clientY-start.y)*unit,yaw);
-     panX=Math.max(-rx,Math.min(rx,panX-dx));
-     panZ=Math.max(-rz,Math.min(rz,panZ-dz));
-     previous=null;frameIsland()
-    }else if(start.angle!=null)turn(start.angle)
-   }
-   stage.style.translate='';start=null
+    if(zoom>1)move(offset(e));
+    else if(start.angle!=null)turn(start.angle)
+   }else if(start.pan)move([start.panX,start.panZ]);
+   start=null
   };
   host.addEventListener('click',e=>{
    if(quest||e.target.closest('.fieldQuest'))return;
@@ -720,7 +738,7 @@ export function habitatScene(user,flushSelection){
     if(command==='front'){yaw=0;framing=null;expand(false)}
     changeZoom(command==='front'?1:zoom+Number(command));return
    }
-   if(drag&&e.detail&&!e.target.closest('button:not(.wanderer)')){e.stopPropagation();return}
+   if(drag&&e.detail&&!e.target.closest('button:not(.wanderer)')){e.stopImmediatePropagation();return}
    const tapped=e.target.closest('.wanderer');
    if(tapped&&e.detail){
     // Resolve overlapping buttons by the nearest visible body, not DOM order.
@@ -734,7 +752,7 @@ export function habitatScene(user,flushSelection){
      const d=dx*dx+dy*dy;
      if(d<best){best=d;closest=a.button}
     }
-    if(closest!==tapped){e.stopPropagation();closest.click()}
+    if(closest!==tapped){e.stopImmediatePropagation();closest.click()}
     return
    }
    if(e.target.closest('button')||paused||!where)return;

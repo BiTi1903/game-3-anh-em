@@ -1,4 +1,3 @@
-import {filtration} from './aquarium.js?v=bea592ce2281';
 
 // Progress comes from completed actions. A reload, a different pot or an egg
 // that hatched offline should never send a player back to a scripted click.
@@ -17,15 +16,15 @@ export function firstCrop(plots,now){
  return {index:Math.min(1,plots.length-1),phase:0,label:'Chạm để gieo'}
 }
 
-export const reefNeeds={book:1,clean:1,shop:2,library:2,decor:8};
+export const reefNeeds={book:1,shop:2,library:2,decor:8};
 export const reefHints={
  1:'Cho cá ăn lần đầu',2:'Cho ăn 2 bữa hoặc có 5 ngọc',4:'Đón con cá thứ hai',
  8:'Cho ăn 4 bữa hoặc có 12 ngọc',16:'Nuôi 2 cá lên cấp 2'
 };
 
 export function tankStep(tank,access,waiting){
+ if(tank.dirt&&!tank.wiped)return ['wipe','Vuốt vùng đục để lau'];
  if(access&4)return;
- if(tank.dirt&&(!(access&2)||tank.dirt>=filtration(tank)))return ['clean','Dọn nước'];
  if(access&2&&tank.pearls>=5)return ['shop','Đón thêm cá'];
  if(!waiting)return ['feed','Chạm nước để thả thức ăn']
 }
@@ -61,7 +60,7 @@ export function playGuide(root){
   const clip=target.closest('.gardenPage,.grove')?.getBoundingClientRect();
   hint.hidden=!box.width||!box.height||!!clip&&(y+area.top<clip.top||y+area.top>clip.bottom);
   if(hint.hidden)return;
-  const water=target.classList.contains('feedSpot'),plot=water||target.dataset.farm==='plot';
+  const water=target.matches('.feedSpot,.smudge'),plot=water||target.dataset.farm==='plot';
   const bottom=!!target.closest('nav,.bar,.petDock')||y>area.height-54;
   const anchor=water?y:plot?y-box.height*.14:bottom?box.top-area.top+3:y+box.height*.33;
   const at=plot?x:x+Math.min(96,box.width*.39);

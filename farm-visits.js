@@ -1,7 +1,7 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=bea592ce2281';
-import {potStyle,sprout,produce} from './planters.js?v=bea592ce2281';
-import {afterPaint} from './after-paint.js?v=bea592ce2281';
-import {habitatScene} from './pet-habitat.js?v=bea592ce2281';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=fd46566f0ade';
+import {potStyle,sprout,produce} from './planters.js?v=fd46566f0ade';
+import {afterPaint} from './after-paint.js?v=fd46566f0ade';
+import {habitatScene} from './pet-habitat.js?v=fd46566f0ade';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -13,13 +13,20 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
  }
  popup.addEventListener('close',reset);
  function garden(){
-  const rows=terraces.slice(0,tiers(guest)).map(([name],n)=>{
-   const pots=guest.plots.map((p,i)=>{
-    if(tierOf(guest,i)!==n)return '';
-    return '<i style="'+potStyle(n,guest.pots[potKey(guest,i)])+'">'+
-     (p?p.ready<=Date.now()? '<img alt="Chín" src="'+produce(p.crop)+'">' :sprout(p.crop,'leaves'):'')+'</i>'
-   });
-   return '<div class="visitRow"><b>'+name+'</b>'+pots.join('')+'</div>'
+  const now=Date.now(),floors=terraces.slice(0,tiers(guest)).map(()=>[]);
+  for(let i=0;i<guest.plots.length;i++)floors[tierOf(guest,i)].push(i);
+  const rows=floors.map((floor,n)=>{
+   const [name]=terraces[n],pots=[];
+   let ripe=0;
+   for(const i of floor){
+    const p=guest.plots[i],ready=p&&p.ready<=now;
+    if(ready)ripe++;
+    const plant=!p?'':ready?'<img alt="Chín" src="'+produce(p.crop)+'">':sprout(p.crop,'leaves');
+    pots.push('<i class="guestPot" style="'+potStyle(n,guest.pots[potKey(guest,i)])+'">'+plant+'</i>')
+   }
+   const groups=[];
+   for(let j=0;j<pots.length;j+=3)groups.push('<div class="guestShelf">'+pots.slice(j,j+3).join('')+'</div>');
+   return '<section class="visitRow" data-floor="'+n+'"><h3>'+name+(ripe?'<small>'+ripe+' chín</small>':'')+'</h3>'+groups.join('')+'</section>'
   });
   return rows.reverse().join('')
  }
@@ -30,7 +37,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   dialog(esc(friend.name),'<div class="visitNav">'+nav+'</div><section class="visitStage">'+body+'</section>'+
    '<div class="visitActions">'+(sent?'<b>✓ Đã giúp hôm nay</b>':button('visitWater','Tưới giúp')+button('visitGift','Tặng 2 phần',0,false,'gold'))+'</div>'+
    '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">⛶</button>','',
-   button('friends','‹ Bạn')+'<b class="visitSpecies">'+caption+'</b>'+button('dismiss','Đóng'))
+   button('friends','‹ Bạn')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div>'+button('dismiss','Đóng'));
+  popup.querySelector('.visitWho').prepend(popup.querySelector('#visitTitle'));
+  for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
  }
  function show(){
   const pets=guest.layout[area];
@@ -71,7 +80,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   if(op==='visitGarden'){
    if(view===op)return;
    reset();view=op;
-   frame('<div class="visitRows">'+garden()+'</div>',tiers(guest)+' tầng');return
+   frame('<div class="visitRows" tabindex="0" aria-label="Các tầng vườn">'+garden()+'</div>',tiers(guest)+' tầng');return
   }
   if(op==='visitLand'){
    if(!habitats[n]||view===op&&n===area)return;
@@ -83,7 +92,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level}]=await Promise.all([
-    import('./reef.js?v=bea592ce2281'),import('./aquarium.js?v=bea592ce2281'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=fd46566f0ade'),import('./aquarium.js?v=fd46566f0ade'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
