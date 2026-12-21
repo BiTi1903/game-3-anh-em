@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=1a86df16ffdd';
+import {symbol} from './symbols.js?v=49e8bc9ebeeb';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -76,16 +76,16 @@ export async function shareRoom(link,copy){
 }
 window.anh3Back=()=>{
  const d=Array.from(document.querySelectorAll('dialog[open]')).at(-1);
- if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}
  const chat=document.querySelector('#gameChat:not([hidden]) .gcClose');
- if(chat){chat.click();return true}
+ if(chat&&(!d||d.id==='modal'&&d.classList.contains('farmView'))){chat.click();return true}
+ if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}
  const b=document.querySelector('#returnGate,#goBack,#duels:not([hidden]) [data-pvp=back],#battle:not([hidden]) [data-act=pause],#maze:not([hidden]) [data-m=exit]');
  if(b){b.click();return true}
  if(document.querySelector('#kitchen:not([hidden]),#tableGames:not([hidden]),#colorGame:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
  return false
 };
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
- const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=1a86df16ffdd',{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=49e8bc9ebeeb',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }

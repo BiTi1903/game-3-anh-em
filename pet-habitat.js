@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=1a86df16ffdd';
-import {changeCharm} from './island-companion.js?v=1a86df16ffdd';
-import {present} from './frame-meter.js?v=1a86df16ffdd';
-import {park} from './park.js?v=1a86df16ffdd';
-import * as T from './three.module.min.js?v=1a86df16ffdd';
-import {studio,group} from './models.js?v=1a86df16ffdd';
-import {frameBudget} from './frame-budget.js?v=1a86df16ffdd';
-import {sceneSurface,frameGate} from './scene-surface.js?v=1a86df16ffdd';
-import {constrained,softwareDriver} from './render.js?v=1a86df16ffdd';
-import {offscreen} from './preview-queue.js?v=1a86df16ffdd';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=1a86df16ffdd';
-import {buildIsland} from './pet-islands.js?v=1a86df16ffdd';
+import {outingScene} from './outing-scene.js?v=49e8bc9ebeeb';
+import {changeCharm} from './island-companion.js?v=49e8bc9ebeeb';
+import {present} from './frame-meter.js?v=49e8bc9ebeeb';
+import {park} from './park.js?v=49e8bc9ebeeb';
+import * as T from './three.module.min.js?v=49e8bc9ebeeb';
+import {studio,group} from './models.js?v=49e8bc9ebeeb';
+import {frameBudget} from './frame-budget.js?v=49e8bc9ebeeb';
+import {sceneSurface,frameGate} from './scene-surface.js?v=49e8bc9ebeeb';
+import {constrained,softwareDriver} from './render.js?v=49e8bc9ebeeb';
+import {offscreen} from './preview-queue.js?v=49e8bc9ebeeb';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=49e8bc9ebeeb';
+import {buildIsland} from './pet-islands.js?v=49e8bc9ebeeb';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -204,7 +204,7 @@ export function habitatScene(user){
  const point=new T.Vector3();
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,host,active,width,height,paused,area,key,world,rx;
- let gestureFrame=0,wheelFrame=0,zoom=1,pitch=defaultIslandPitch,panX=0,panZ=0,stage,previous,transition,count=0;
+ let gestureFrame=0,wheelFrame=0,zoom=1,pitch=defaultIslandPitch,portraitView=null,panX=0,panZ=0,stage,previous,transition,count=0;
  const pending=[];
  let rz=3.36,structures=[],where,hidden=false,highlight=true;
  let cover,animation;
@@ -290,7 +290,10 @@ export function habitatScene(user){
  }
  function frameIsland(){
   // Selection never changes the player's zoom, pan or framing.
-  const x=panX,z=panZ;
+  // Frame the selected pet in the gap between the rail and the compact side sheet.
+  const shift=portraitView&&width>height&&width<760?Math.min(112,width*.18)*(camera.right-camera.left)/(width*zoom):0;
+  const x=panX+shift,z=panZ;
+  host.classList.toggle('lowView',pitch<.38);
   camera.position.set(x,30*Math.sin(pitch),z+30*Math.cos(pitch));
   camera.lookAt(x,0,z);
   const reset=host.querySelector('[data-view=front]');
@@ -549,7 +552,10 @@ export function habitatScene(user){
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(44,pixels*radius));
-   const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
+   const focus=highlight&&pitch<.38&&actors.get(active);
+   const occludes=focus&&!chosen&&a.z>focus.z&&Math.abs(a.x-focus.x)<.67*(radius+focus.radius)&&
+    (a.z-focus.z)*Math.sin(pitch)<radius;
+   const visible=!occludes&&px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
    if(!visible)continue;
@@ -666,10 +672,10 @@ export function habitatScene(user){
   pet.nap=pet.reactUntil=0;pet.destination=pet.chase=pet.visit=null;
   pet.until=performance.now()+Math.max(1750,1000+Math.hypot(pet.goalX-pet.x,pet.goalZ-pet.z)*320);
   releasePose(pet);
-  dirty=true;wake()
+  dirty=true;wake();return true
  }
  function controls(){
-  let start,drag=false,pinch;
+  let start,drag=false,pinch,led=false;
   // Change the camera instead of shrinking/translating the entire sea.
   // Keep the previous frame intact while an offscreen render is in flight.
   function preview(){
@@ -679,6 +685,7 @@ export function habitatScene(user){
     if(painting||gate.busy())return;
     previous=transition=null;
     if(pinch){pitch=pinch.pitch;changeZoom(pinch.zoom)}
+    else if(start?.tilt!=null)changePitch(start.tilt);
     else if(start?.pan)move(start.pan)
    })
   }
@@ -736,6 +743,7 @@ export function habitatScene(user){
    })
   };
   host.onpointerdown=e=>{
+   led=false;
    if(quest)return;
    if(e.button!==0||e.target.closest('button'))return;
    expand(false);
@@ -748,7 +756,7 @@ export function habitatScene(user){
     }
    }
    if(!e.isPrimary)return;
-   drag=false;start={ground:!e.target.closest('.wanderer,[data-farm]'),id:e.pointerId,x:e.clientX,y:e.clientY,panX,panZ}
+   drag=false;start={ground:!e.target.closest('.wanderer,[data-farm]'),id:e.pointerId,x:e.clientX,y:e.clientY,panX,panZ,pitch}
   };
   host.onpointermove=e=>{
    const touch=touches.get(e.pointerId);
@@ -756,7 +764,7 @@ export function habitatScene(user){
    if(pinch&&touch){
     pinch.zoom=limit(pinch.base*span()/pinch.span);
     const dy=midY()-pinch.midY;
-    if(Math.abs(dy)>12)pinch.pitch=limitPitch(pinch.basePitch+dy/Math.max(240,height)*.9);
+    if(Math.abs(dy)>12)pinch.pitch=limitPitch(pinch.basePitch-dy/Math.max(240,height)*.9);
     preview();return
    }
    if(start?.id!==e.pointerId)return;
@@ -765,7 +773,9 @@ export function habitatScene(user){
    if(!drag&&!paused)host.setPointerCapture(e.pointerId);
    drag=true;
    if(paused)return;
-   if(zoom>1){start.pan=offset(e);preview()}
+   if(zoom<=1&&start.ground&&Math.abs(dy)>Math.abs(dx)){
+    start.tilt=limitPitch(start.pitch-dy/Math.max(240,height)*1.4);preview()
+   }else if(zoom>1){start.pan=offset(e);preview()}
   };
   host.onpointerup=host.onpointercancel=host.onlostpointercapture=e=>{
    // A child losing implicit capture to this host is not a cancellation.
@@ -779,21 +789,23 @@ export function habitatScene(user){
    }
    if(start?.id!==e.pointerId)return;
    if(drag&&!paused&&e.type==='pointerup'){
-    if(zoom>1)move(offset(e));
-   }else if(start.pan)move([start.panX,start.panZ]);
+    if(start.tilt!=null)changePitch(start.tilt);else if(zoom>1)move(offset(e));
+   }else if(start.tilt!=null)changePitch(start.pitch);
+   else if(start.pan)move([start.panX,start.panZ]);
    else if(!drag&&start.ground&&e.type==='pointerup'&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<7&&
-    !e.target.closest('.wanderer,button,[data-farm]'))lead(e);
+    !e.target.closest('.wanderer,button,[data-farm]'))led=lead(e);
    start=null
   };
   host.addEventListener('click',e=>{
    if(quest||e.target.closest('.fieldQuest'))return;
-   if(drag&&e.detail&&e.target.closest('.wanderer')){e.stopPropagation();return}
+   // The pet can reach the finger before Chromium dispatches its synthetic click.
+   if((led||drag)&&e.detail&&e.target.closest('.wanderer')){e.stopPropagation();return}
    const command=e.target.closest('[data-view]')?.dataset.view;
    if(command){
     if(command==='tools'){expand(tools.getAttribute('aria-expanded')!=='true');return}
     if(command==='tiltUp'){changePitch(pitch+.11);return}
     if(command==='tiltDown'){changePitch(pitch-.11);return}
-    if(command==='front'){expand(false);pitch=defaultIslandPitch}
+    if(command==='front'){expand(false);portraitView=null;pitch=defaultIslandPitch}
     changeZoom(command==='front'?1:zoom+Number(command));return
    }
   },true)
@@ -846,6 +858,22 @@ export function habitatScene(user){
   }
  return {
   warm,
+  cameraState:()=>({area,zoom,pitch,panX,panZ,portraitView}),
+  restoreCamera(state){
+   if(!host||area!==state.area)return;
+   ({zoom,pitch,panX,panZ,portraitView}=state);previous=transition=null;frameIsland()
+  },
+  watchingPet:()=>!!portraitView,
+  watchPet(){
+   const a=actors.get(active);
+   if(!a||!host)return;
+   if(portraitView){({zoom,pitch,panX,panZ}=portraitView);portraitView=null}
+   else{
+    portraitView={zoom,pitch,panX,panZ};
+    panX=a.x;panZ=a.z;pitch=.19;zoom=1.65
+   }
+   previous=transition=null;frameIsland();return !!portraitView
+  },
   prime(id,grade,mastery,kin){
    if(!host&&id&&!actors.size)retire(make(id,grade,mastery,kin,true))
   },
@@ -856,6 +884,9 @@ export function habitatScene(user){
    const old=actors.get(active);
    if(old&&(!on||id!==active)){
     releasePose(old);old.until=old.reactUntil=0;old.button.style.zIndex='2'
+   }
+   if(portraitView&&(!on||id!==active)){
+    ({zoom,pitch,panX,panZ}=portraitView);portraitView=null;frameIsland()
    }
    active=id;
    let actor=actors.get(id);
@@ -877,7 +908,7 @@ export function habitatScene(user){
    const same=host&&host===el;
    if(!same)detach();else{cancelAnimationFrame(frame);frame=0}
    if(!el)return;
-   if(!same)panX=panZ=0;
+   if(!same){panX=panZ=0;portraitView=null}
    host=el;active=selected;paused=arranging;
    if(+host.dataset.land!==area){area=+host.dataset.land;zoom=1;pitch=defaultIslandPitch}
    if(!same){

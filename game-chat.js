@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=1a86df16ffdd';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=1a86df16ffdd';
-import {chatText,EMOTES,reactions} from './chat.js?v=1a86df16ffdd';
+import {chatFeed,fitChat} from './chat-panel.js?v=49e8bc9ebeeb';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=49e8bc9ebeeb';
+import {chatText,EMOTES,reactions} from './chat.js?v=49e8bc9ebeeb';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
@@ -31,7 +31,7 @@ export const channelArt={
  lobby:icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'),
  room:icon('<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5a3.5 3.5 0 0 1 0 7m2 2q4 1 4 6"/>')
 };
-const face=icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 9v1m8-1v1m-7 3q3 3.6 6 0"/>');
+const chatBubble=icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>');
 const bell=icon('<path d="M6 9a6 6 0 0 1 12 0c0 5 1 5 2 7H4c1-2 2-2 2-7Zm4 11q2 2 4 0"/><path class="quietLine" d="M3 3 21 21"/>');
 const cross=icon('<path d="m6 6 12 12M6 18 18 6"/>');
 const arrow=icon('<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h14"/>');
@@ -62,7 +62,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  const controls=[toggle,roomButton];
  controls.forEach((el,i)=>{
   el.dataset.chat=i?'room':'lobby';
-  el.innerHTML=(i?channelArt.room:face)+'<span>'+(i?'Phòng':'Sảnh')+'</span><i hidden></i>'
+  el.innerHTML=(i?channelArt.room:chatBubble)+'<span>'+(i?'Phòng':'Sảnh')+'</span><i hidden></i>'
  });
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
@@ -115,7 +115,12 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  };
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!controls.some(el=>el.contains(e.target))&&!e.target.closest('#stickerBook'))close()
+  if(!panel.hidden&&!panel.contains(e.target)&&!controls.some(el=>el.contains(e.target))&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]'))close()
+ },true);
+ document.addEventListener('click',e=>{
+  if(!panel.hidden&&e.target.closest('[data-farm=back],[data-farm=exit],[data-reef=exit]')){
+   e.preventDefault();e.stopPropagation();close()
+  }
  },true);
  window.addEventListener('keydown',e=>{
   if(panel.hidden||document.querySelector('dialog[open]:not(#modal.farmView)'))return;

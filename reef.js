@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=1a86df16ffdd';
-import {present} from './frame-meter.js?v=1a86df16ffdd';
-import * as T from './three.module.min.js?v=1a86df16ffdd';
-import {studio,group} from './models.js?v=1a86df16ffdd';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=1a86df16ffdd';
-import {frameBudget} from './frame-budget.js?v=1a86df16ffdd';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=1a86df16ffdd';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=1a86df16ffdd';
+import {frameGate} from './scene-surface.js?v=49e8bc9ebeeb';
+import {present} from './frame-meter.js?v=49e8bc9ebeeb';
+import * as T from './three.module.min.js?v=49e8bc9ebeeb';
+import {studio,group} from './models.js?v=49e8bc9ebeeb';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=49e8bc9ebeeb';
+import {frameBudget} from './frame-budget.js?v=49e8bc9ebeeb';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=49e8bc9ebeeb';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=49e8bc9ebeeb';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -58,7 +58,9 @@ export function reefScene(canvas,tank,events,surfaceLease){
  sun.position.set(4,7,5);scene.add(sun,seaLight);
  // Small screens use the existing painted, biome-tinted background.
  // Avoid a second full-screen texture upload and refraction pass there.
- const surface=small?null:water(scene),bed=reef(kit,scene,!detail);
+ const surface=small?null:water(scene);
+ // Submit the focal fish first. Build the stationary reef in a later frame.
+ let bed,submitted=false;
  const focus=group(scene);
  // Feeding remembers its target even when the player hides the highlight.
  let marked=false,panX,panY;
@@ -149,7 +151,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(canvas.dataset.marked!==String(marked))canvas.dataset.marked=String(marked);
   if(id!==focusId)updateModels(id,true)
  }
- function sync(id=events.selected()){
+ function syncBed(){
   const changed=region!==tank.region;
   if(changed){
    region=tank.region;bed.region(region);
@@ -158,7 +160,10 @@ export function reefScene(canvas,tank,events,surfaceLease){
   const furniture=JSON.stringify(tank.decor);
   const moved=furniture!==arrangement;
   if(moved){bed.furnish(tank.decor,reach());arrangement=furniture}
-  if(changed||moved)renderer.setStatic?.(...bed.stable);
+  if(changed||moved)renderer.setStatic?.(...bed.stable)
+ }
+ function sync(id=events.selected()){
+  if(bed)syncBed();
   const live=new Set(tank.fish);
   for(const [key,a] of school)if(!live.has(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
   // Allow more water between large adults in a narrow portrait tank.
@@ -443,8 +448,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
    a.animate(a.phase,Math.min(1,speed));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=!featured&&!hunting&&school.size>6&&zoom<1.42;
-   const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded&&renderer.cpu?.055:0;
+   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&zoom<1.42;
+   const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded&&(renderer.cpu||pacing.fps<=30)?.055:0;
    a.poseAt=elapsed+(skip?delay:0)
   }
  }
@@ -490,7 +495,9 @@ export function reefScene(canvas,tank,events,surfaceLease){
    }else calmSince=0
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
-  const filling=!!clock&&pending;
+  const addingBed=submitted&&!bed;
+  if(addingBed){bed=reef(kit,scene,!detail);syncBed()}
+  const filling=!!clock&&pending&&!addingBed;
   const active=reduced.matches&&!meals.size?quiet:pacing;
   if(clock!==active){clock=active;clock.reset()}
   const dt=clock.due(now);
@@ -545,8 +552,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
   const lightTime=reduced.matches?0:elapsed;
   sun.intensity=2+.085*Math.sin(lightTime*.93);
   sun.position.x=4+.65*Math.sin(lightTime*.51);
-  sparkle();bed.animate(lightTime);surface?.update(lightTime,w/h,tank);
-  renderer.render(scene,camera);gate.submitted();present(canvas,now)
+  sparkle();bed?.animate(lightTime);surface?.update(lightTime,w/h,tank);
+  renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
  raf=requestAnimationFrame(frame);
  return {sync,select,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},

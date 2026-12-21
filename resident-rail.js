@@ -32,6 +32,11 @@ export function flagResident(page,id,on){
 export function revealResident(button){
  if(!button)return;
  const strip=button.parentElement,box=strip.getBoundingClientRect(),item=button.getBoundingClientRect();
+ if(strip.scrollWidth>strip.clientWidth+1){
+  if(item.left<box.left+5)strip.scrollLeft+=item.left-box.left-5;
+  else if(item.right>box.right-5)strip.scrollLeft+=item.right-box.right+5;
+  return
+ }
  const bottom=item.bottom+(button.querySelector('.tripClock')?10:0);
  if(item.top<box.top+4)strip.scrollTop+=item.top-box.top-4;
  else if(bottom>box.bottom-4)strip.scrollTop+=bottom-box.bottom+4

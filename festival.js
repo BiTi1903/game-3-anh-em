@@ -1,9 +1,9 @@
-import {atelier} from './atelier.js?v=1a86df16ffdd';
+import {atelier} from './atelier.js?v=49e8bc9ebeeb';
 
 const sides=[-1,1],{sin,cos,PI}=Math;
 // Each garment is independent. The back piece has its own joint so it also
 // follows mixed outfits in the lobby, camera and activity scenes.
-function grandHaoQuang(tier,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem){
+function grandHaoQuang(tier,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem,complete){
  const {group,ball,cyl,bar,box,ring,tailor,batch,star,silk,glow,compact}=kit;
  const {sew}=tailor,satin=silk(cloth,tier===0?'roses':'brocade');
  const aura=glow(gem),shine=glow(edge),snow=0xfff8f2;
@@ -237,6 +237,7 @@ function grandHaoQuang(tier,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem){
  batch(fan);batch(fan,true);
  motion.push(t=>{pivot.rotation.z=.055*sin(t*1.8);pivot.rotation.x=.065*cos(t*1.55)});
  // Orbiting 3D Hào Quang aura motes
+ if(!complete)return;
  const motes=compact?2:4;
  for(let m=0;m<motes;m++){
   const phase=m*PI*2/motes,orb=star(body,0,0,0,m%2?.044:.056,m%2?edge:aura);
@@ -247,12 +248,12 @@ function grandHaoQuang(tier,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem){
   })
  }
 }
-export function festival(index,slot,body,head,limbs,kit,motion){
+export function festival(index,slot,body,head,limbs,kit,motion,complete){
  const {group,ball,bar,box,ring,tailor,batch,star,silk,glow}=kit;
  const {sew}=tailor,rawCut=(index-58)>>1,boy=index%2;
  const [cloth,edge,gem]=atelier[index].colors;
  if(rawCut>=8){
-  grandHaoQuang(rawCut-8,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem);
+  grandHaoQuang(rawCut-8,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem,complete);
   return
  }
  const cut=rawCut;

@@ -1,5 +1,5 @@
-import {stage} from './doll.js?v=1a86df16ffdd';
-import {previewQueue} from './preview-queue.js?v=1a86df16ffdd';
+import {stage} from './doll.js?v=49e8bc9ebeeb';
+import {previewQueue} from './preview-queue.js?v=49e8bc9ebeeb';
 
 export function gallery(page){
  let render;
@@ -14,5 +14,5 @@ export function gallery(page){
   tile.getContext('2d').drawImage(scratch,0,0,100,100);
   return tile
  });
- return {update:queue.update,dispose(){queue.dispose();render?.dispose()}}
+ return {update:queue.update,reset:queue.reset,dispose(){queue.dispose();render?.dispose()}}
 }

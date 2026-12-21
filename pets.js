@@ -1,14 +1,14 @@
-import {mythicPet} from './mythic-pets.js?v=1a86df16ffdd';
-import {dragonModel} from './dragon.js?v=1a86df16ffdd';
-import {taper} from './skin.js?v=1a86df16ffdd';
-import {talent} from './pet-traits.js?v=1a86df16ffdd';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=1a86df16ffdd';
+import {mythicPet} from './mythic-pets.js?v=49e8bc9ebeeb';
+import {dragonModel} from './dragon.js?v=49e8bc9ebeeb';
+import {taper} from './skin.js?v=49e8bc9ebeeb';
+import {talent} from './pet-traits.js?v=49e8bc9ebeeb';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=49e8bc9ebeeb';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=1a86df16ffdd';
-import {guardian} from './guardians.js?v=1a86df16ffdd';
+import {islandPet,fin as swimFin} from './island-pets.js?v=49e8bc9ebeeb';
+import {guardian} from './guardians.js?v=49e8bc9ebeeb';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=1a86df16ffdd';
+import * as T from './three.module.min.js?v=49e8bc9ebeeb';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];

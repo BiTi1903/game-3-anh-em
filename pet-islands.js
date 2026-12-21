@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=1a86df16ffdd';
-import {group} from './models.js?v=1a86df16ffdd';
+import * as T from './three.module.min.js?v=49e8bc9ebeeb';
+import {group} from './models.js?v=49e8bc9ebeeb';
 
 const gold=0xffbf47,cream=0xfff1c9,bark=0x934825,wood=0xc66e34;
 const palettes=[
@@ -88,6 +88,16 @@ function shore(parent,kit,index,rx,rz,atlas,rand){
   g.fillStyle=edge;g.fillRect(-192,-192,384,384);g.restore()
  });
  kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
+ // At grazing angles the front edge of the water is inside the frustum.
+ // A vertical skirt continues its deep-water gradient down to the viewport edge.
+ const deepWater=kit.tex('depth'+key,16,256,g=>{
+  const wash=g.createLinearGradient(0,0,0,256);
+  wash.addColorStop(0,night?'#1a195e':'#0966ae');
+  wash.addColorStop(.36,night?'#101c49':'#07487e');
+  wash.addColorStop(1,'#062a51');g.fillStyle=wash;g.fillRect(0,0,16,256)
+ });
+ const skirt=kit.flat(parent,0,-10.55,rz*4.64,rx*12,20,deepWater);
+ skirt.rotation.x=0;
  const surf=group(parent,0,-.544,0);
  for(let j=0;j<95;j++){
   const a=j*2.4,r=1.16+rand()*.044;
