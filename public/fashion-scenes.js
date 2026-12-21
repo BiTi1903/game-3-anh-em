@@ -2,15 +2,21 @@ import {wearingSet} from './outfit-sets.js';
 
 // Only these complete signature outfits change the shared lobby, mirror and photo scene.
 const locations=new Map([
- [21,'Thác Mộc Lan','ffc5a6',1],
- [22,'Vũ hội Lam Ngọc','ffe5ae',2],
- [39,'Vành Nhật Thực','ffeeac',3],
- [40,'Nhà hát Ảo Ảnh','a1f9ff',4],
- [111,'Đỉnh Rồng Hoàng Hôn','ffdb8b',5],
- [112,'Ngai Hắc Long','ffc680',6],
- [113,'Đền Trăng Non','ffcad4',7],
- [114,'Đền Trăng Bạc','bde6ff',8]
-].map(([id,name,tint,rank])=>[id,{id,name,tint:'#'+tint,rank,url:'art/runway-'+id+'.svg'}]));
+ [21,'Thác Mộc Lan','ffc5a6',1,'svg'],
+ [22,'Vũ hội Lam Ngọc','ffe5ae',2,'svg'],
+ [39,'Vành Nhật Thực','ffeeac',3,'svg'],
+ [40,'Nhà hát Ảo Ảnh','a1f9ff',4,'svg'],
+ [111,'Đỉnh Rồng Hoàng Hôn','ffdb8b',5,'svg'],
+ [112,'Ngai Hắc Long','ffc680',6,'svg'],
+ [113,'Đền Trăng Non','ffcad4',7,'svg'],
+ [114,'Đền Trăng Bạc','bde6ff',8,'svg'],
+ [115,'Cung Điện Phượng Hoàng','ffd494',9,'webp'],
+ [116,'Điện Thái Dương','ffe9a8',10,'webp'],
+ [117,'Biển Sao Ngân Hà','b8d8ff',11,'webp'],
+ [118,'Ngai Tinh Không','a6d4ff',12,'webp'],
+ [119,'Thánh Đường Pha Lê','ffe6f5',13,'webp'],
+ [120,'Lâu Đài Cực Quang','9efce8',14,'webp']
+].map(([id,name,tint,rank,ext])=>[id,{id,name,tint:'#'+tint,rank,url:'art/runway-'+id+'.'+ext}]));
 
 export function fashionScene(look){
  const scene=locations.get(look?.[21]);

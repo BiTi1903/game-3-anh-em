@@ -9,7 +9,7 @@ test('Only complete signature sets have a scalable scene and no unused scenes sh
  for(const hero of [0,1])for(let i=0;i<setCount;i++){
   const {name,look}=outfitSet({hero,look:[]},i);
   const scene=fashionScene(look);
-  if(![0,5,41,42].includes(i)){assert.equal(scene,undefined,name);continue}
+  if(![0,5,41,42,43,44,45].includes(i)){assert.equal(scene,undefined,name);continue}
   assert.equal(tierOfSet(i,hero),4);
   assert.ok(scene,name);
   assert.equal(fashionScene({21:look[21]}),undefined);
@@ -19,14 +19,20 @@ test('Only complete signature sets have a scalable scene and no unused scenes sh
   }
   assert.equal(names.has(scene.name)||urls.has(scene.url),false,name);
   names.add(scene.name);urls.add(scene.url);
-  const data=await readFile(new URL('../public/'+scene.url,import.meta.url),'utf8');
-  assert.match(data,/^<svg .*viewBox=/);
-  assert.doesNotMatch(data,/<image|<script/);
-  assert.ok(data.length<16000,name)
+  if(scene.url.endsWith('.svg')){
+   const data=await readFile(new URL('../public/'+scene.url,import.meta.url),'utf8');
+   assert.match(data,/^<svg .*viewBox=/);
+   assert.doesNotMatch(data,/<image|<script/);
+   assert.ok(data.length<16000,name)
+  }else{
+   const data=await readFile(new URL('../public/'+scene.url,import.meta.url));
+   assert.equal(data.subarray(0,4).toString(),'RIFF',name);
+   assert.ok(data.length<250000,name)
+  }
  }
  const files=await readdir(new URL('../public/art/',import.meta.url));
  assert.deepEqual(files.filter(f=>f.startsWith('runway-')).map(f=>'art/'+f).sort(),[...urls].sort());
- assert.equal(urls.size,8)
+ assert.equal(urls.size,14)
 });
 
 test('Late images never replace the current outfit or the default background',async t=>{

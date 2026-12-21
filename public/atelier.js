@@ -75,7 +75,13 @@ export const atelier=[
   ['Long Nữ Hoàng Hôn',22,0x9e2244,0xffdd88,0xff7855,0x5c1d42,0,'Cánh rồng lửa','Sừng hổ phách'],
   ['Đế Vương Long Tộc',23,0x132938,0xffba52,0xff5447,0x2c222c,0,'Cánh hắc long','Sừng dung nham'],
   ['Hồ Ly Trăng Non',24,0xffdde5,0xc48a45,0xf24770,0xffd2e1,0,'Cửu vĩ hồng','Tai hồ ly đào'],
-  ['Hồ Ly Trăng Bạc',25,0x33315f,0xffd87a,0x74cffa,0xe0e0ff,0,'Cửu vĩ lam','Tai hồ ly tuyết']
+  ['Hồ Ly Trăng Bạc',25,0x33315f,0xffd87a,0x74cffa,0xe0e0ff,0,'Cửu vĩ lam','Tai hồ ly tuyết'],
+  ['Phượng Hoàng Lửa',22,0xb81d33,0xffdf80,0xff6a2b,0x4c1724,0,'Cánh Phượng Hoàng','Vương miện Phượng'],
+  ['Thiên Đế Thái Dương',23,0x1f2238,0xffd76a,0xffaa33,0x2a2538,0,'Quang luân Thái Dương','Miện Thái Dương'],
+  ['Nữ Thần Ngân Hà',24,0x3f2a88,0xd6f6ff,0x76e8ff,0xc7b8ff,0,'Cánh Ngân Hà','Vành Ngân Hà'],
+  ['Chúa Tể Tinh Không',25,0x161d4a,0xffdf88,0x66cfff,0x32407c,0,'Tinh bàn Vũ Trụ','Miện Tinh Không'],
+  ['Thánh Nữ Pha Lê',18,0xf2f7ff,0xffd4eb,0x8ef2ff,0xeef3ff,0,'Cánh Thánh Pha Lê','Tiara Pha Lê'],
+  ['Hoàng Đế Cực Quang',19,0x123e54,0x7cffdf,0xc79bff,0x234f6e,0,'Cánh Cực Quang','Miện Đế Cực Quang']
  ].map(([name,hair,...values],i)=>({name,hair,colors:values.slice(0,5),
   items:[(i%2?'Áo khoác ':'Áo ')+name,(i%2?'Quần ':'Váy ')+name,(i%2?'Bốt ':'Hài ')+name,...values.slice(5)]}))
 ];
@@ -90,7 +96,8 @@ const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [1930,1600,720,2360,1080],[1700,1420,590,2100,890],[1310,1070,450,1750,770],
  [980,750,350,1280,640],[1750,1490,710,2120,970],
  [340,290,170,390,190],[750,610,270,850,380],[950,780,360,1010,470],[1320,1110,480,1490,680],
- [1420,1230,530,1600,720],[1560,1360,640,1830,900],[1910,1580,750,2220,1100],[1930,1590,750,2420,1110]];
+ [1420,1230,530,1600,720],[1560,1360,640,1830,900],[1910,1580,750,2220,1100],[1930,1590,750,2420,1110],
+ [2600,2200,1200,3000,1500],[3000,2600,1400,3500,1800],[3600,3100,1700,4200,2100]];
 export const offsets={7:12,21:41,23:40,24:12,28:23,43:25};
 export function extendCatalog(options,cuts,prices){
  for(const [i,slot] of [7,21,23,24,28,43].entries()){
