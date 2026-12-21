@@ -161,7 +161,6 @@ export function habitatScene(user){
  }
  function landscape(){
   if(!bakeLand||!rebuild)return;
-  if(reuseTerrain()){scene.background=target.texture;scenery(false);rebuild=false;return}
   scenery(true);
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
@@ -196,11 +195,11 @@ export function habitatScene(user){
   }
  }
  let scale=initialScale,ratio=1,dirty=true,settle=0,caret,coveredLeft,coveredTop,dockTop,covered=false;
- const light=new T.DirectionalLight(0xfff1e1,1.88);
+ const light=new T.DirectionalLight(0xffebcb,1.95);
  light.position.set(4,7,5);
- const rim=new T.DirectionalLight(0xd6ecff,.86);
+ const rim=new T.DirectionalLight(0xbfeaff,1.02);
  rim.position.set(-4,3,-7);
- scene.add(light,rim,new T.HemisphereLight(0xfff9ef,0xf5dbef,1.5));
+ scene.add(light,rim,new T.HemisphereLight(0xfff9f2,0xe2cde5,1.36));
  const point=new T.Vector3();
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,host,active,width,height,paused,area,key,world,rx;
@@ -220,28 +219,36 @@ export function habitatScene(user){
   }
  });
  const reserve=new Map();
- // Prime just the neighbour on the resident rail. Do not compete with touch,
- // terrain construction or the scene's first frame on a slow phone.
+ // Swap a visible rig only after a frame has reached the screen. Rapid
+ // selection changes cancel the pending upgrade and keep the live poses.
  let idleRig,primeAfterDraw=false;
  function cancelPrime(){
   if(idleRig!=null)window.cancelIdleCallback?.(idleRig);
   idleRig=null
  }
- function primeNeighbour(){
-  if(small||!window.requestIdleCallback||idleRig!=null||actors.size<2||!actors.has(active)||pending.length||paused||quest)return;
-  const nextIndex=(actors.get(active).index+1)%count;
-  const next=[...actors.values()].find(a=>a.index===nextIndex);
-  if(!next)return;
-  const args=[next.id,next.grade,next.mastery,next.kin,true];
-  if(reserve.has(tokenFor(...args)))return;
+ function promote(){
+  const a=actors.get(active);
+  if(small||!highlight||!a||a.maker===kit||idleRig!=null||paused||quest||!window.requestIdleCallback)return;
   idleRig=requestIdleCallback(deadline=>{
    idleRig=null;
-   if(deadline.timeRemaining()<10||!host?.isConnected||hidden||document.hidden||cover?.open||
-      dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.())return;
-   if(!reserve.has(tokenFor(...args))){retire(make(...args));trimReserve()}
+   if(actors.get(active)!==a||!host?.isConnected||hidden||document.hidden||cover?.open||quest||paused)return;
+   if(deadline.timeRemaining()<9||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
+    primeAfterDraw=true;return
+   }
+   const {button,index,x,z,reactUntil}=a;
+   actors.delete(a.id);retire(a);
+   const upgraded=attach(button,index);
+   place(upgraded);upgraded.x=x;upgraded.z=z;
+   if(reactUntil>performance.now()){upgraded.reactUntil=reactUntil;upgraded.rig.react('pet')}
+   trimReserve();dirty=true;wake()
   })
  }
+ function releasePose(a){
+  if(!a?.still)return;
+  distant.clear(a.still);a.still.removeFromParent();a.still=null
+ }
  function retire(a){
+  releasePose(a);
   if(!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
   const token=tokenFor(a.id,a.grade,a.mastery,a.kin,a.maker===kit);
@@ -311,9 +318,13 @@ export function habitatScene(user){
    // Keep the exact projection (and cached terrain) when the new pet fits.
    const margin=focus.radius*height*camera.zoom/(camera.top-camera.bottom)*.72;
    const valid=framing&&framing.key===key&&framing.zoom===camera.zoom&&framing.w===width&&framing.h===height&&framing.side===side;
+   // Bound the shift to the overscan of the default island. An ordinary
+   // close-up is then a texture crop even when the action sheet is tall.
+   const slack=(camera.zoom*terrainPadding(1,false)-1)*.5-.002;
+   const fit=(offset,extent)=>zoom===1&&bakeLand?Math.max(-extent*slack,Math.min(extent*slack,offset)):offset;
    if(!valid||Math.abs(dx-framing.dx)>Math.min(24,width*.05)||Math.abs(dy-framing.dy)>Math.min(48,height*.07)
      ||cx+dx-framing.dx+margin>(side?left:width)||cy+dy-framing.dy+margin>(side?height:top)){
-    framing={dx,dy,key,w:width,h:height,side,zoom:camera.zoom}
+    framing={dx:fit(dx,width),dy:fit(dy,height),key,w:width,h:height,side,zoom:camera.zoom}
    }
    camera.setViewOffset(width,height,framing.dx,framing.dy,width,height)
   }else framing=null
@@ -482,6 +493,7 @@ export function habitatScene(user){
   const t=now/1000;
   const reduced=motion.matches;
   if(!waiting){
+   if(bakeLand&&rebuild&&reuseTerrain()){scene.background=target.texture;scenery(false);rebuild=false}
    if(!bakeLand||rebuild){terrain().animate(reduced?0:t);where.animate(reduced?0:t)}
    landscape()
   }
@@ -496,9 +508,16 @@ export function habitatScene(user){
   }
   if(shadows)shadows.count=0;
   const pixels=height*camera.zoom/(camera.top-camera.bottom);
+  // The rail remains interactive. In close-up, skip every background
+  // resident on constrained devices, without unloading their poses.
+  const solo=caret&&highlight&&!quest&&count>3&&actors.has(active)&&(small||scale<=.75);
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active&&highlight,responding=now<a.reactUntil;
+   if(solo&&!chosen){
+    if(!button.hidden)button.hidden=true;
+    root.visible=false;continue
+   }
    const walking=!preview&&!reduced&&!paused&&!a.busy&&!(caret&&chosen)&&!(now>=a.until&&chosen&&count>5);
    const called=(walking||reduced&&!paused&&!a.busy&&!caret&&chosen)&&now<a.until;
    if(walking&&!called&&now>=a.wander){
@@ -578,6 +597,9 @@ export function habitatScene(user){
    let roll=asleep?.26:stride*speed*.09;
    if(responding&&!reduced){
     const pulse=Math.sin(Math.min(1,(a.reactUntil-now)/900)*Math.PI);
+    const hop=pulse*pulse;
+    body.position.y+=hop*(a.habit[1]>=.15?.14:.065);
+    roll+=.075*hop*Math.sin(8*pulse+seed);
     if(a.id===8){body.position.y+=pulse*.34;roll+=pulse*.47}
     if(a.id===10||a.id===11)body.position.z=.09*pulse
    }else body.position.z=0;
@@ -596,9 +618,17 @@ export function habitatScene(user){
     distant.snapshot(body,a.proxy,a.diameter*(small?.036:.022))
    }
    if(a.proxy)a.proxy.visible=rigid;
-   if(rigid&&rig.parent)rig.removeFromParent();
-   else if(!rigid&&!rig.parent)body.add(rig);
-   if(!rigid&&(chosen||responding||now>=(a.nextPose||0))){
+   // After sustained slow frames, batch the resting close-up once at full
+   // precision. Breathing and light remain live. Any input restores the rig.
+   const still=solo&&chosen&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
+   if(still&&!a.still){
+    if(!rig.parent)body.add(rig);
+    rig.animate(1.15);a.still=group(body);distant.snapshot(body,a.still,0)
+   }
+   if(a.still)a.still.visible=!!still;
+   if((rigid||still)&&rig.parent)rig.removeFromParent();
+   else if(!rigid&&!still&&!rig.parent)body.add(rig);
+   if(!rigid&&!still&&(chosen||responding||now>=(a.nextPose||0))){
     rig.animate(reduced&&!responding?0:asleep?0:t);
     a.nextPose=now+(resting||far?(scale<.875?165:100):count>3?50:0)
    }
@@ -610,7 +640,10 @@ export function habitatScene(user){
     a.pin.position.set(a.charm===1?-.25:0,body.position.y+.51+(a.charm===3?.08:0),.16);
     a.pin.rotation.y=body.rotation.y
    }
-   if(a.marker)a.marker.visible=highlight&&chosen;
+   if(a.marker){
+    a.marker.visible=highlight&&chosen;
+    if(a.marker.visible)a.marker.scale.setScalar(.352*(reduced?1:1+.035*Math.sin(t*3.2)))
+   }
    // Keep labels out of the resident strip, including after a zoom or rotation.
    const above=py+side*.03+21>dockTop;
    if(a.above!==above||a.labelHost!==button){
@@ -625,7 +658,7 @@ export function habitatScene(user){
   renderer.render(scene,camera);
   quest?.hide();
   gate.submitted();present(canvas,now);
-  if(primeAfterDraw&&!pending.length&&!waiting){primeAfterDraw=false;primeNeighbour()}
+  if(primeAfterDraw&&!pending.length&&!waiting){primeAfterDraw=false;promote()}
   if(transition){
    animation?.cancel();animation=stage.animate(transition,{duration:185,easing:'ease-out'});
    transition=null
@@ -775,11 +808,12 @@ export function habitatScene(user){
  function attach(button,index){
   const args=spec(button),id=args[0];
   const actor=actors.get(id)||make(...args);
-  actor.busy=button.hasAttribute('data-busy');changeCharm(actor,user);
+  actor.busy=button.hasAttribute('data-busy');changeCharm(actor,user,+button.dataset.charm);
   if(!actors.has(id)){
    actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
   }
   const gold=button.classList.contains('golden');
+  if(id===active&&highlight&&!actor.marker)actor.marker=actor.maker.ring(actor.root,0,.026,0,.352,.022,actor.maker.glow(0xffeb7c),true);
   if(id===active&&highlight&&(!actor.fx||actor.gold!==gold)){
    if(actor.fx){kit.clear(actor.fx.effect);actor.fx.effect.removeFromParent()}
    actor.fx=signature(actor.root,id,kit,gold,small||renderer.cpu);actor.gold=gold
@@ -828,7 +862,7 @@ export function habitatScene(user){
    if(!host)return;
    cancelPrime();primeAfterDraw=true;
    highlight=on;
-   if(!on&&actors.has(id))actors.get(id).reactUntil=0;
+   if(!on&&actors.has(id)){releasePose(actors.get(id));actors.get(id).reactUntil=0}
    if(active!==id){
     const previous=actors.get(active),current=actors.get(id);
     const waiting=pending.findIndex(entry=>+entry.button.dataset.index===id);
@@ -836,18 +870,15 @@ export function habitatScene(user){
     const incoming=current||pending.splice(waiting,1)[0];
     const from=previous.button,to=incoming.button;
     active=id;panX=panZ=0;
-    // Swap only the two rigs and their physical slots. Other pets keep
-    // walking, napping or playing with their existing companions.
-    // Small screens keep one immutable detail level. Reuse resident
-    // models (including baked poses) and swap only their slots.
+    // Reuse both visible residents on the input path. Demote a previous
+    // close-up only when its cheaper rig is already in the reserve.
     const index=incoming.index;
-    if(!small){for(const a of [previous,current])if(a){actors.delete(a.id);retire(a)}}
-    else if(previous){previous.x=null;previous.commandUntil=previous.reactUntil=0}
+    releasePose(previous);previous.x=null;previous.commandUntil=previous.reactUntil=0;
+    if(!small&&previous.maker===kit&&reserve.has(tokenFor(...spec(from)))){
+     actors.delete(previous.id);retire(previous)
+    }
     const next=attach(to,previous.index);
-    // Don't build both detail levels during one tap. The retiring pet's
-    // cheaper model can join the normal one-per-frame warmup queue.
-    if(small||reserve.has(tokenFor(...spec(from))))attach(from,index);
-    else{from.hidden=true;pending.unshift({button:from,index})}
+    attach(from,index);
     trimReserve();
     if(pending.length)host.setAttribute('aria-busy','true');else host.removeAttribute('aria-busy');
     resize(new Set([next.id,previous.id]))

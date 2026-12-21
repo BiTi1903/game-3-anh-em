@@ -1,5 +1,6 @@
 import {lockedSticker} from './stickers.js';
 import {aquarium,lifeLeft} from '../public/aquarium.js';
+import {equippedCharm} from '../public/pet-traits.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
@@ -132,15 +133,24 @@ async function gardenVisit(db,d,uid,me,now){
  if(!target)return error('Vườn này tạm vắng. Mở lại danh sách bạn nhé.',404);
  const code='garden:'+day+':'+d.target+':'+me;
  if(d.garden==='visit'){
-  const saved=await sql("SELECT json_extract(data,'$.farm') AS garden,json_extract(data,'$.aquarium') AS reef FROM player_saves WHERE id=?",target);
+  const saved=await sql(`SELECT json_extract(data,'$.farm') AS garden,json_extract(data,'$.aquarium') AS reef,
+   CASE WHEN json_type(data,'$.petCharms')='object' THEN json_extract(data,'$.petCharms') END AS charms
+   FROM player_saves WHERE id=?`,target);
   const f=gardenState(JSON.parse(saved?.garden||'null'));
   const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
-  const {plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges}=f;
+  const {plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants}=f;
+  // Only show accessories actually equipped. Keep bond scores, aliases,
+  // private balances and unhatched preferences out of the guest snapshot.
+  const choices=JSON.parse(saved?.charms||'{}'),charms={};
+  for(const id of hatched){
+   const kind=equippedCharm(f,choices,id);
+   if(kind)charms[id]=kind
+  }
   const tank=aquarium(JSON.parse(saved?.reef||'null'),now);
   const fish=tank.fish.filter(f=>f.key!==tank.dive?.key&&lifeLeft(f,now)).map(({id,form,mark,rare,meals},key)=>
    ({id,key,form,mark,rare,meals:Math.min(15,meals)}));
   const reef={fish,rank:tank.rank,decor:tank.decor,theme:tank.theme,region:tank.region};
-  return answer({reef,farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges},sent:!!sent})
+  return answer({reef,charms,farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants},sent:!!sent})
  }
  if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
  const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);

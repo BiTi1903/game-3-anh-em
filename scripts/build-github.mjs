@@ -26,6 +26,17 @@ for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config']
   return updated.replaceAll("'./profile.js'","'./profile.js?v="+revision+"'").replace("'./duels.js'","'./duels.js?v="+revision+"'");
  });
 }
+// GitHub stores assets under the repository path. Keep invitations, reloads
+// and shared links on the public address, including query strings and hashes.
+const canonical=new URL((await readFile(out+'index.html','utf8')).match(/<link rel="canonical" href="([^"]+)"/)[1]);
+const address=`<script>
+if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3Android/')){
+ const base=document.createElement('base');
+ base.href='/game-3-anh-em/';
+ document.head.prepend(base);
+ history.replaceState(history.state,'',${JSON.stringify(canonical.pathname)}+location.search+location.hash)
+}
+</script>`;
 await edit('index.html',s=>s.replaceAll('href="/','href="./').replace('src="main.js"','src="main.js?v='+revision+'"'));
 await edit('manifest.webmanifest',s=>s.replaceAll('"/','"./'));
 await cp(out+'3 Anh Em.apk',out+'anh-3-3d.apk');
@@ -60,7 +71,11 @@ async function pack(name,part){
 await pack('entry.css',sheets.slice(0,split));
 await pack('game.css',sheets.slice(split));
 const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
-await writeFile(out+'index.html',sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html));
+const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html);
+await writeFile(out+'index.html',page.replace('<head>','<head>'+address));
+// Both URLs use the same bundles and service worker. No second copy of the assets.
+await mkdir(out+'dao-bi-an',{recursive:true});
+await writeFile(out+'dao-bi-an/index.html',page.replace('<head>','<head><base href="../">'));
 for(const [,file] of sheets)await rm(out+file);
 await writeFile(out+'.nojekyll','');
 console.log('Đã đóng gói bản GitHub Pages, có chơi online và chơi trên máy.');

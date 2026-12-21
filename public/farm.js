@@ -319,7 +319,7 @@ export function gardenState(raw={}){
  const batch=raw.cargo;
  const cargo=job(batch,freight)&&[1,2].includes(batch.step)?{...copy(batch),step:batch.step}:null;
  const mail=Array.isArray(raw.mail)?raw.mail.filter(id=>typeof id==='string'&&id.length<=48).slice(-96):[];
- const log={day:count(raw.log?.day),rain:raw.log?.rain===true,claimed:flags(raw.log?.claimed,story.length+daily.length)};
+ const log={day:count(raw.log?.day),swaps:Math.min(3,count(raw.log?.swaps)),rain:raw.log?.rain===true,claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
@@ -328,7 +328,7 @@ export function gardenState(raw={}){
  const games=Object.fromEntries(hatched.map(k=>[k,Array.from({length:raw.games?.[k]?.[4]?5:4},(_,i)=>stamp(raw.games?.[k]?.[i]))]));
  const discoveries=habitats.map((_,i)=>count(raw.discoveries?.[i]));
  const adopted=Object.fromEntries(hatched.filter(k=>stamp(raw.adopted?.[k])).map(k=>[k,raw.adopted[k]]));
- return {adopted,discoveries,kin,opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
+ return {adopted,discoveries,kin,seedGifts:flags(raw.seedGifts,base).filter(i=>i>=2),opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
   replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
@@ -336,6 +336,10 @@ export function gardenState(raw={}){
   helper,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
 }
+// Explicit claims also let returning players collect gifts for previously opened floors.
+export const floorSeeds=(f,i)=>Number.isInteger(i)&&i>=2&&i<tiers(f)&&!f.seedGifts.includes(i)?i:0;
+export const seedTrades=(f,now)=>Math.max(0,tiers(f)-2-(f.log.day===farmDay(now)?f.log.swaps||0:0));
+export const seedPrice=[[0,3],[1,2],[2,1]];
 export const seedCost=i=>Math.max(0,i-11);
 export function growTime(f,i,plot){
  const upgrade=f.pots[potKey(f,plot)]?.rank||0;
@@ -549,6 +553,14 @@ function applyStep(user,farm,id,action,index,crop,now){
    tank.pearls-=price;user.aquarium=tank;
    list.push({slot:index,kind,pet:kind?0:id,rank:1,...(point?locationOf(point):{})})
   }
+ }else if(action==='floorSeeds'){
+  const amount=floorSeeds(farm,index);
+  if(!amount)return false;
+  farm.seedGifts.push(index);farm.seeds+=amount
+ }else if(action==='tradeSeed'){
+  const price=seedPrice[index];
+  if(!price||seedTrades(farm,now)<=0||!spend([price]))return false;
+  farm.log.swaps=(farm.log.swaps||0)+1;farm.seeds++
  }else if(action==='improve'){
   const cost=improveCost(index);
   if(farm.harvests<18||index>=base||farm.stars<cost||farm.improved.includes(index))return false;

@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 const root=$('#root'),modal=$('#confirm');
 const workflow='https://github.com/BiTi1903/game-3-anh-em/actions/workflows/admin.yml';
-const game='https://biti1903.github.io/game-3-anh-em/';
+const game='https://biti1903.github.io/game-3-anh-em/dao-bi-an/';
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const when=t=>new Date(t).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'});
 const number=n=>Number(n||0).toLocaleString('vi-VN');

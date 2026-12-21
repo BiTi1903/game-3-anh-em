@@ -363,7 +363,8 @@ test('Garden visits expose scenery only, and send one daily gift to the chosen r
  assert.deepEqual(Object.keys(reef).sort(),['decor','fish','rank','region','theme']);
  assert.deepEqual(Object.keys(reef.fish[0]).sort(),['form','id','key','mark','meals','rare']);
  assert.equal(sent,false);
- assert.ok(Array.isArray(farm.layout)&&!('food' in farm)&&!('stars' in farm));
+ assert.ok(Array.isArray(farm.layout)&&!('food' in farm)&&!('stars' in farm)&&!('affection' in farm));
+ assert.ok('trip' in farm&&farm.homes.length===4&&Array.isArray(farm.variants)&&farm.kin);
  assert.ok((await plaza(1,'gift',target)).sent);
  await plaza(1,'water',target,409);
  assert.equal((await plaza(1,'list')).gifts.length,0);

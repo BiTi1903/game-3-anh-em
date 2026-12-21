@@ -587,7 +587,11 @@ export function reefScene(canvas,tank,events,surfaceLease){
    camera.position.x+=(px-camera.position.x)*k;
    camera.position.y+=(20*depth+py-camera.position.y)*k
   }
-  sparkle();bed.animate(elapsed);surface?.update(elapsed,w/h,tank);
+  // Subtle moving sunlight uses the existing light, with no extra render pass.
+  const lightTime=reduced.matches?0:elapsed;
+  sun.intensity=2+.085*Math.sin(lightTime*.93);
+  sun.position.x=4+.65*Math.sin(lightTime*.51);
+  sparkle();bed.animate(lightTime);surface?.update(lightTime,w/h,tank);
   renderer.render(scene,camera);gate.submitted();present(canvas,now)
  }
  raf=requestAnimationFrame(frame);

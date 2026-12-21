@@ -104,3 +104,55 @@ test('A rotated island never displays a cached terrain from the front and pannin
  const [x,z]=panDelta(2,0,Math.PI/2);
  assert.ok(Math.abs(x)<1e-8);assert.equal(z,-2)
 });
+
+test('A finished shift is claimed once, opens the last terrace and counts through every breeding chain',async()=>{
+ const affected=new Set();
+ for(const {pet,parents} of eggs){
+  if(trialProgress({},pet).some(t=>t.key==='jobs')||parents.some(p=>affected.has(p)))affected.add(pet)
+ }
+ assert.deepEqual([...affected],[13,14,15,18,19,21,25,27,28,29,30,31,32]);
+ const base={islandSeason:1,farm:gardenState({nursery:2,harvests:75,cargoCount:1,opened:4,
+  hatched:[1,2],stock:[3],plots:[{crop:0,ready:now}]})};
+ const user={...copy(base),_steps:[]};
+ assert.ok(tend(user,2,'work',0,0,now));
+ assert.equal(user.farm.stock[0],2);
+ assert.equal(user.farm.homes[0].id,2);
+ const at=user.farm.homes[0].ready;
+ assert.equal(tend(user,1,'work',0,0,now),false);
+ assert.equal(tend(user,1,'gather',0,0,at-1),false);
+ assert.ok(tend(user,1,'gather',0,0,at));
+ assert.equal(tend(user,1,'gather',0,0,at),false);
+ assert.equal(user.farm.jobs,1);
+ assert.equal(user.farm.opened,5);
+ assert.deepEqual(user.farm.plots[0],base.farm.plots[0]);
+ const {_steps,...next}=user;
+ assert.ok(await validWorld(null,'test',base,next,_steps,at,now));
+ const hatched=eggs.map(e=>e.pet).filter(k=>!affected.has(k));
+ const tree={farm:gardenState({nursery:2,hatched,harvests:260,stars:900,jobs:25,trips:18,delivered:24,
+  fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3]})};
+ for(const k of affected){
+  const egg=eggs[k-1];
+  assert.ok(canBreed(tree.farm,egg),'Unlock pet '+k);
+  assert.ok(tend(tree,0,'breed',k-1,0,now));
+  assert.ok(tend(tree,0,'hatch',0,0,tree.farm.nest.ready));
+  tree.farm.fed[k]=65
+ }
+ assert.equal(tree.farm.hatched.length,32)
+});
+
+test('Retroactive floor gifts and daily seed exchanges survive replay without duplicate credit',async()=>{
+ for(const opened of [2,3,4,5]){
+  const base={islandSeason:1,farm:gardenState({nursery:2,harvests:[0,0,6,18,40,75][opened],opened,stock:[9]})};
+  const user={...copy(base),_steps:[]};
+  for(let n=2;n<=4;n++){
+   assert.equal(tend(user,0,'floorSeeds',n,0,now),n<opened);
+   assert.equal(tend(user,0,'floorSeeds',n,0,now),false)
+  }
+  assert.equal(tend(user,0,'tradeSeed',1,0,now),false);
+  for(let n=0;n<4;n++)assert.equal(tend(user,0,'tradeSeed',0,0,now),n<opened-2);
+  assert.equal(user.farm.stock[0],9-3*(opened-2));
+  assert.equal(user.farm.seeds,[0,0,0,3,7,12][opened]);
+  assert.ok(await replay(base,user));
+  if(opened===3)assert.ok(tend(user,0,'tradeSeed',0,0,now+86400000))
+ }
+});

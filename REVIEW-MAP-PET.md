@@ -1,5 +1,20 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Rà soát từ bản `78276dc`
+
+- **Giao việc.** Khi đổi mã Pet thành chỉ số đảo, thao tác trước đây có thể chạy nhầm vào nhánh kéo chậu. Chỉ gieo và tưới theo hàng mới đi qua nhánh này. Nhận quà đúng giờ cộng một ca, không tự nhận khi xem. Số ca ảnh hưởng trực tiếp hoặc qua bố mẹ tới 13 loài, gồm các mã 13, 14, 15, 18, 19, 21, 25, 27, 28, 29, 30, 31 và 32. Giữ tiến độ và trứng đã trả sao.
+- **Thức ăn cá.** Mở bể ở chế độ ngắm. Chọn **Cho ăn**, xem chi phí, rồi chạm nước. Muốn rải nhiều viên, bật thêm **Rải đàn**. Mật cần bật riêng. Kết thúc lượt thì bể trở lại chế độ ngắm. Hết phần vườn thì người chơi tự chọn đổi sang cám.
+- **Đảo Pet.** Cột trái cuộn riêng. Đồng hồ ca làm và chuyến đi nằm cùng chân dung. Hồ sơ chia thành Chăm sóc, Gắn bó và Kỹ năng. Thẻ thám hiểm tách thời lượng và từng món quà. Trên màn hình ngang thấp, hồ sơ có nút về riêng để dành chỗ cho mô hình.
+- **Ghé thăm.** Dùng một ảnh chụp trạng thái tại thời điểm vào thăm. Ẩn Pet còn đi xa, hiện công việc, màu thừa hưởng, ánh kim và phụ kiện đủ điều kiện. Không gửi tên riêng của Pet, chỉ số thân thiết hay số dư. Mở lại lượt thăm để lấy thay đổi mới.
+- **Tầng mây.** Tầng 3, 4 và 5 tặng lần lượt 2, 3 và 4 hạt hiếm khi bấm nhận, kể cả vườn cũ. Vào **Chọn giống → Hạt hiếm** để nhận quà và đổi 3 cà rốt, 2 dâu tây hoặc 1 bí vàng lấy 1 hạt. Giới hạn tương ứng 1, 2 hoặc 3 lượt mỗi ngày, làm mới lúc 0 giờ Việt Nam.
+- **Dựng cảnh.** Dùng lại nền và mô hình khi chọn Pet, trì hoãn nâng chi tiết đến lúc rảnh. Máy yếu ưu tiên Pet đang chăm, giữ các Pet khác ở cột trái. Khi xoay bếp, tạm giảm độ phân giải cảnh, hoãn dựng kệ mới, giữ nguyên độ nét nút bấm. Chỉnh ánh sáng, nhịp chuyển động, vòng chọn và ánh nắng trong nước. Tôn trọng tùy chọn giảm chuyển động.
+
+### Cách kiểm tra lại
+
+Chạy `npm run verify`, `node --test tests/ranked.test.mjs` và `node scripts/measure-map.mjs` với dữ liệu cục bộ. Kiểm tra dọc 320 × 568, ngang 568 × 320 và 844 × 390. Mở liên kết có mã phòng, tải lại, kiểm tra mã và thử vào chế độ chơi trên máy.
+
+Lần kéo camera bếp 40 bước trên Chromium dựng hình bằng CPU ở 568 × 320 cho trung vị khoảng cách khung hình 36 → 27 ms và phân vị 95 là 93 → 73 ms. Đây là một lần so sánh cục bộ. Thời gian đến khung hình đầu khi chọn Pet và FPS liên tục là hai chỉ số riêng. SwiftShader dao động theo tải máy, cần đo thêm trên điện thoại thật.
+
 ## Chọn Pet, thám hiểm và hiệu suất sau `0c1a8f1`
 
 - **Đảo Pet.** Chọn từ cột trái, chạm lại để bỏ chọn. Kéo để xoay và chụm hai ngón để thu phóng. Chạm nền hoặc Pet đang chạy không đổi lựa chọn. Các nút hoạt động và vật phẩm trong trò khám phá vẫn nhận chạm.

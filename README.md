@@ -2,7 +2,7 @@
 
 **Nhật ký dự án** — “Map và pet” là tên gọi chung của ba khu vực Nuôi cá, Nông trại và Đảo Pet. Khi nhận yêu cầu về “map và pet” hoặc “pet”, kiểm tra cả ba khu vực. Xem [nhật ký nâng cấp](REVIEW-MAP-PET.md).
 
-[Chơi Đảo Bí Ẩn](https://biti1903.github.io/game-3-anh-em/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
+[Chơi Đảo Bí Ẩn](https://biti1903.github.io/game-3-anh-em/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
 **Đảo Bí Ẩn 3.4.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ các bản 3.3.x và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
 

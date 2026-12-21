@@ -70,7 +70,8 @@ export async function checkDevices(browser,first,url,account,password){
    if(op==='list')return r.fulfill({json:{friends:[{id:'b',name:'Bạn'}],gifts:[]}});
    if(op!=='visit')return r.fallback();
    visits++;
-   return r.fulfill({json:{farm:{nursery:2,hatched:[1,2],harvests:12},reef:{fish:[{key:0,id:0}]},sent:false}})
+   return r.fulfill({json:{charms:{1:2},farm:{nursery:2,hatched:[1,2],harvests:12,variants:[1],
+    trip:{id:2,index:0,level:2,ready:Date.now()+30000},homes:[{id:1,level:1,ready:Date.now()+30000}]},reef:{fish:[{key:0,id:0}]},sent:false}})
   });
   if(await second.isVisible('#modal[open] .exit'))await second.click('#modal .exit');
   await second.click('#onlineBar [data-act=visits]');
@@ -90,6 +91,9 @@ export async function checkDevices(browser,first,url,account,password){
   await second.setViewportSize({width:360,height:740});
   await second.click('.visitNav [data-farm=visitLand]');
   await second.waitForSelector('.guestIsland:not([data-arriving]) .livePets');
+  assert.equal(await second.locator('.guestIsland .wanderer').count(),1);
+  assert.equal(await second.locator('.guestIsland .golden[data-busy][data-index="1"][data-charm="2"]').count(),1);
+  assert.match(await second.innerText('.visitSpecies'),/đi xa|chờ về/);
   await second.click('.guestIsland [data-view="-.16"]');
   assert.ok(await second.locator('.guestIsland .petWorld').evaluate(el=>{
    const frame=el.parentNode.getBoundingClientRect(),bounds=el.getBoundingClientRect();

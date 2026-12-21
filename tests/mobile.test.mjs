@@ -48,14 +48,14 @@ test('Offline fallback handles redirects and leaves account and room requests al
 
 test('Đảo Bí Ẩn exposes an absolute JPG for social previews and a matching app download',()=>{
  const page=asset('/index.html').toString();
- const home='https://biti1903.github.io/game-3-anh-em/';
+ const home='https://biti1903.github.io/game-3-anh-em/dao-bi-an/';
  const tags=Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)].map(([,key,value])=>[key,value]));
  assert.equal(tags['og:url'],home);
  assert.equal(tags['og:title'],'Đảo Bí Ẩn');
  for(const key of ['twitter:title','og:site_name','apple-mobile-web-app-title','application-name'])assert.equal(tags[key],tags['og:title']);
  assert.match(page,/<title>Đảo Bí Ẩn<\/title>/);
  assert.doesNotMatch(page,/3 anh em|>anh em<|>3<\/text>/i);
- assert.equal(tags['og:image'],home+'art/3-anh-em.jpg?v=daobian1');
+ assert.equal(tags['og:image'],'https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg?v=daobian1');
  assert.equal(tags['og:image:secure_url'],tags['og:image']);
  assert.equal(tags['og:image:type'],'image/jpeg');
  assert.equal(tags['twitter:card'],'summary_large_image');
