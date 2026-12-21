@@ -396,9 +396,9 @@ function drawBattle({w,h,dt,now,dpr}){
  }
  if(game.time>90){
   const touch=getComputedStyle(sticks.move.el).display!=='none';
-  label(arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
-  label(touch?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
-  label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62+21,14,'#ffea86')
+  label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
+  if(game.time>91.5)label(touch?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
+  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,14,'#ffea86')
  }
  damageMark(w,h);
  for(const e of fx){e.life-=dt;e.x+=e.dx*dt;e.y+=e.dy*dt}fx=fx.filter(e=>e.life>0)

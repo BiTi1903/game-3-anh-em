@@ -102,7 +102,7 @@ Khi đấu súng, các máy trao đổi chuyển động qua WebSocket của [Du
 
 [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/) giới hạn 100.000 yêu cầu mỗi ngày. [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) có hạn mức 5 triệu dòng đọc và 100.000 dòng ghi mỗi ngày. Giao dịch, chỉ mục và đồng bộ nhiều người đều tiêu tốn hạn mức. Khi đạt giới hạn, chơi online có thể tạm ngừng. Theo dõi Usage trong Cloudflare, đặc biệt khi chơi đấu súng liên tục.
 
-- `npm test` và `npm run test:all` đều chạy toàn bộ các tệp `tests/*.test.mjs`. Thêm tệp kiểm thử mới vào đây để bản phát hành tự chạy.
+- `npm test` chạy bộ phát hành (154/308 bài ở đợt tinh gọn). Tệp mới tự động được chạy. `npm run test:all` chạy cả các nhóm mở rộng liệt kê trong `scripts/test-core.mjs`.
 - `npm run verify` chạy ESLint và toàn bộ kiểm thử, dựng web, kiểm tra giao diện trên Chromium và đóng gói thử Worker. Đặt `CHROME_BIN` khi trình duyệt nằm ở đường dẫn khác. Bài kiểm tra dùng bản Pages cục bộ ở cả chiều ngang và dọc. Thử D1 trên máy bằng `npx wrangler dev --local`. Không có bước tự nâng cấp trả phí.
 - `wrangler.json` và `production.json` phải khớp. Workflow kiểm tra dấu nhận diện D1 ở `gh-pages/chibi-storage.json` và chạy các migration chưa áp dụng trong `drizzle/`. Không sửa migration đã chạy.
 - Thiếu secret, sai D1, không truy cập được Worker hoặc sai phiên bản API sẽ chặn phát hành web. Sửa nguyên nhân rồi chạy lại workflow. Không tự tạo kho khác.

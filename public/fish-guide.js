@@ -80,7 +80,7 @@ export function progression(tank,f,btn,preview,free,library){
  const shown=preview&&plan?plan.form:f.form;
  const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
  return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
-  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
+  '<small>Cấp '+level(f)+' · '+rarity[neededRank(f.id)]+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
   (plan?.form===4||shown===4?'<p class="powerNote">✦ '+fishPower(f.id).name+' · '+fishPower(f.id).label+'</p>':'')+

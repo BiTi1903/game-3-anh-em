@@ -73,9 +73,9 @@ export function roomArt(scene,S){
  box(shop,0,2.825,-4.7,3.12,.612,.2,0x145c5b,.095);
  label(shop,0,2.825,-4.59,2.86,.5,'BẾP ĐẢO BÍ ẨN','#fff9db');
  mergePlanes(shop,windows);
- batch(shop);batch(shop,true)
+ batch(shop);batch(shop,true);return shop
 }
-export function buildFurniture(layout,parent,S,orders,racks,shelves){
+export function buildFurniture(layout,parent,S,orders,racks,shelves,perStation=false){
  shelves.length=racks.length=0;
  const {box,cyl,label,batch,plant,shade}=S,shadows=[];
  layout.forEach((k,i)=>{
@@ -145,6 +145,10 @@ export function buildFurniture(layout,parent,S,orders,racks,shelves){
   shelves.push({near,far,x,z,load:()=>displayRack(near,k,rows,ingredient)})
  });
  mergePlanes(parent,shadows);
- batch(parent);batch(parent,true);
+ // On a CPU rasterizer the camera sees only a few stations at a time.
+ // Keep small bounding spheres so stations behind the player cost no vertices.
+ if(perStation){
+  for(const station of parent.children)if(station.isGroup){batch(station);batch(station,true)}
+ }else{batch(parent);batch(parent,true)}
  parent.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});
 }

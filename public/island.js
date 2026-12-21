@@ -177,7 +177,10 @@ export async function enterIsland(user,sendRoom){
  }
  function showMenu(){
   resetMissions();
-  $('#menu').innerHTML=['Thời trang','Kho súng','Nhiệm vụ'].map((s,i)=>act(['dress','guns','quests'][i],emblem(i)+s+(i===2&&missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k))?'<i class="badge">!</i>':''),'glass')).join('')+act('ranks',emblem(3)+'Xếp hạng','glass')
+  const ready=missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k));
+  $('#menu').innerHTML=act('dress',emblem(0)+'Thời trang','glass')+
+   act('quests',emblem(2)+'Nhiệm vụ'+(ready?'<i class="badge">!</i>':''),'glass')+
+   act('extras',emblem(3)+'Thêm','glass')
 
  }
  // Measure only when a visible name plate changes size, never on room ticks.
@@ -661,6 +664,7 @@ export async function enterIsland(user,sendRoom){
    if(!owner()||busy||running||!bloom||i<0||i>=bloomMapCount)return;
    if(connection)perform('start',{boom:i+1,seed:bloomSeed});else launch(people(),i+1,bloomSeed)
   },
+  extras:()=>panel('Thêm','<div class="characterActions">'+act('guns',emblem(1)+'Kho súng','yellow primary')+act('ranks',emblem(3)+'Xếp hạng','light primary')+'</div>','extras'),
   ranks:()=>openMode(loadDuels,g=>g.rank()),caro:()=>openCaro(),colorFind:playPuzzle,kitchen(){if(!running&&!busy)openKitchen()},
   maze(){if(!running&&!busy)mapsGarden()},
   setSeats(n){seats=n;for(const b of modal.querySelectorAll('[data-act=setSeats]'))b.classList.toggle('picked',+b.dataset.id===n);modal.querySelector('[data-act=duel]').textContent='Đua '+n+' người'},
@@ -724,7 +728,7 @@ export async function enterIsland(user,sendRoom){
   arena(i){if(!owner())return;map=i;maps(arena);if(connection&&!inflight)schedule()},
   create:()=>perform('create'),join:()=>join(),enter:()=>perform('join',{code:$('#roomcode').value.trim().toUpperCase()},mode==='joinPhoto'),
   shareRoom:()=>shareRoom(invitation(),copy),copycode:()=>copy(connection.code),copylink:()=>copy(invitation()),
-  practice(){if(!connection&&!running&&!busy){launch(people(),0,null,true);toast('Luyện tập · Bia di chuyển không bắn lại')}},
+  practice(){if(!connection&&!running&&!busy){launch(people(),0,null,true)}},
   confirmLeave:()=>perform('leave'),shoot:()=>openMode(loadArena,()=>{
    if(!owner()||running||busy)return;
    if(connection)perform('start');else launch(people())

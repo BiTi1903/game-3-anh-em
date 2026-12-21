@@ -202,18 +202,7 @@
 #modal .skyFarm .nurseryTabs button{padding-inline:3px}
 
 .skyFarm{position:relative;isolation:isolate}
-.skyFarm:before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);pointer-events:none;background:linear-gradient(160deg,var(--sky,#77cbeb42),#f5ffff35 80%);}
-.skyFarm[data-sky="1"]{--sky:#ffc0dca8}
-.skyFarm[data-sky="2"]{--sky:#ffc177cc}
-.skyFarm[data-sky="3"]{--sky:#4d85cbe0}
-.skyFarm[data-sky="4"]{--sky:#292259ed}
-.skyFarm[data-sky="4"]:before{
- background:
-  radial-gradient(circle at 20px 34px,#fff6c7 1px,transparent 1.8px) 0 0/109px 157px,
-  radial-gradient(circle at 52px 14px,#fff9 1px,transparent 1.8px) 0 0/151px 93px,
-  radial-gradient(ellipse at 45% 20%,#a388e665,transparent 30%),
-  linear-gradient(#202255f7,#665da1ed 50%,#ebbbca99)
-}
+
 .cloudRow[data-floor="1"] button>i{--clay:hue-rotate(-24deg) saturate(.79) brightness(1.29)}
 .cloudRow[data-floor="2"] button>i{--clay:hue-rotate(18deg) saturate(1.2) brightness(1.07)}
 .cloudRow[data-floor="3"] button>i{--clay:hue-rotate(174deg) saturate(.8) brightness(1.31)}

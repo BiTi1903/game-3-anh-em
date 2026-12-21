@@ -6,6 +6,7 @@ import {sticker} from './stickers.js';
 import {handCatalog,wornHands,handIndices} from './hand-fashion.js';
 import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
+import {frameGate} from './scene-surface.js';
 import {frameBudget} from './frame-budget.js';
 import {gameSurface,followPose,lowPower} from './render.js';
 import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js';
@@ -20,10 +21,11 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffefd6,1.92);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xfff9f0,0xf7dfd2,2.04));
- roomArt(scene,S);
+ const room=roomArt(scene,S),gate=frameGate(renderer);
+ let changed=true;
  const economy=lowPower();
- const activeClock=frameBudget({floor:.625,software:renderer.cpu?45:0});
- const idleClock=frameBudget({max:30,software:renderer.cpu?70:0});
+ const activeClock=frameBudget({floor:.625});
+ const idleClock=frameBudget({max:30});
  let clock;
  const tickets=root.querySelector('.panOrders');
  let canvasTop=0,ticketEdge=0,ticketBottom=0;
@@ -45,9 +47,9 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   const orderKey=user.stockOrder?Object.values(user.stockOrder).map(a=>a.join(',')).join('|'):'';
   const layoutKey=state.layout.join()+'|'+orderKey;
   if(layoutKey!==prev){
-   prev=layoutKey;
+   prev=layoutKey;changed=true;
    for(const p of patrons.values()){drop(p.g);p.bubble.remove()}
-   patrons.clear();S.clear(fixed);buildFurniture(state.layout,fixed,S,user.stockOrder,racks,shelves)}
+   patrons.clear();S.clear(fixed);buildFurniture(state.layout,fixed,S,user.stockOrder,racks,shelves,renderer.cpu)}
   const ids=new Set();
   function add(o,key,pos,host){
    ids.add(key);let m=models.get(key);
@@ -102,8 +104,10 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
     for(let j=0;j<5;j++)S.cyl(cash,.09*Math.sin(j),.81+j*.036,.08,.118,.036,gold);
     const bubble=head(n,t);p={g,seat,cash,bubble,actor};patrons.set(t.i,p)
    }
-   p.cash.visible=!!paid;p.seat.visible=!paid;
-   if(!paid)p.actor.animate?.(last/1000+t.i);
+   p.cash.visible=!!paid;
+   const seated=!paid&&view.intersectsSphere(bounds.set(rackPoint.set(pos.x+p.seat.position.x,1,pos.z+p.seat.position.z),1.65));
+   p.seat.visible=seated;
+   if(seated)p.actor.animate?.(last/1000+t.i);
    p.actor.a.position.z=-Math.max(0,1-elapsed)*1.15;
    p.actor.a.position.y=.22+.014*Math.sin(last*.004+t.i);
    p.actor.a.rotation.x=t.rating?.18+.12*Math.sin(last*.006):0;
@@ -317,6 +321,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   for(const [id,a] of actors)if(!players.some(q=>q.id===id)){a.mood?.remove();drop(a.model.a);actors.delete(id)}
   const held=carried(state,own);
   gesture.visible=!outside;
+  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   refresh(state);
   const o=pick();
   marker.visible=!!o;
@@ -362,21 +367,25 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    pour.position.lerpVectors(a,b,.5);pour.scale.y=a.distanceTo(b);pour.quaternion.setFromUnitVectors(vec(0,1,0),b.sub(a).normalize());
    pour.material=S.mat(tint(held.parts[0].id))
   }
+  if(gate.busy())return;
   const range=renderer.cpu||economy?2.35:document.body.dataset.graphics==='detail'?4.7:3.5;
-  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  bounds.radius=1.38;
   let loaded=false;
   for(const rack of shelves){
    bounds.center.set(rack.x,1.55,rack.z);
-   if(!view.intersectsSphere(bounds)){rack.near.visible=rack.far.visible=false;continue}
+   if(!view.intersectsSphere(bounds)){if(rack.near.visible||rack.far.visible)changed=true;rack.near.visible=rack.far.visible=false;continue}
    const cutoff=range*activeClock.scale+(rack.near.visible?.32:0);
    const close=(rack.x-at.x)**2+(rack.z-at.z)**2<cutoff**2;
    if(close&&rack.load&&!loaded&&width){
     rack.load();rack.load=null;loaded=true
    }
-   rack.near.visible=close&&!rack.load;
+   const detailed=close&&!rack.load;
+   if(rack.near.visible!==detailed||rack.far.visible===detailed)changed=true;
+   rack.near.visible=detailed;
    rack.far.visible=!rack.near.visible
   }
-  renderer.render(scene,cam);present(canvas,ts)
+  if(changed){renderer.setStatic?.(room,fixed);changed=false}
+  renderer.render(scene,cam);gate.submitted();present(canvas,ts)
  }
  frame=requestAnimationFrame(loop);
  return {at,pick,recenter,third:()=>third,toggle(){
@@ -390,7 +399,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
     return canvas
    }finally{marker.visible=visible}
   },pouring:v=>pouring=v,action:k=>{anim=k;start=performance.now()},
-  stop(){ticketObserver.disconnect();events.abort();cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+  stop(){gate.reset();ticketObserver.disconnect();events.abort();cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 
 export {tint};

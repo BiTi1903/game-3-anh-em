@@ -1,5 +1,16 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Chọn Pet, thám hiểm và hiệu suất sau `0c1a8f1`
+
+- **Đảo Pet.** Chọn từ cột trái, chạm lại để bỏ chọn. Kéo để xoay và chụm hai ngón để thu phóng. Chạm nền hoặc Pet đang chạy không đổi lựa chọn. Các nút hoạt động và vật phẩm trong trò khám phá vẫn nhận chạm.
+- **Phẩm Pet.** Chia theo số ô cần hái để mở trứng. Thường dưới 6 ô, Hiếm từ 6, Sử thi từ 24, Huyền thoại từ 72, Thần thoại từ 150. Xếp từ cao xuống thấp. Cùng phẩm thì so bậc, cấp và mã loài. Đây là cách trình bày, không thay đổi giá ấp hay thứ tự chỗ ở đã lưu. Trứng chưa nở chỉ hiện tên theo màu và điều kiện ấp. Sổ khám phá cũng giữ bí mật ngoại hình.
+- **Thám hiểm.** Chọn Pet bên trái để xem cấp, điểm đến, thời gian và quà theo Pet. Pet đi xa vắng mặt trên đảo. Chạm đồng hồ ở cột trái để xem chuyến đi. Nhận quà để Pet trở về. Mỗi lúc một chuyến.
+- **Vườn.** Gieo giống thường miễn phí. Chọn **Cách nhận** để xem nguồn hạt hiếm và đến thám hiểm hoặc bến tàu. Màn gieo cho biết số chậu đủ hạt, mỗi chậu Dâu tinh tú cần 1, Sen nguyệt cần 2, Quả phượng cần 3. Giữ giới hạn 3–12 chậu mỗi tầng. Đã bỏ lớp phủ màu theo tầng. Xưởng hiện sức chứa, thu gọn danh sách và đánh dấu nguyên liệu cho đơn ghim.
+- **Bể cá.** Chọn **Ngắm cá** để gọi cá mà không thả thức ăn. Chọn **Cho ăn** để bật lại. Chạm cá xem tên, cấp, phẩm và biến thể ánh kim nếu có. Ẩn giao diện cũng khóa thả thức ăn.
+- **Sảnh và thời trang.** Kho súng và xếp hạng ở mục Thêm. Trên điện thoại dọc, tăng chỗ cho ảnh và giá của từng bộ. Hồ sơ có nút phóng lớn Pet. Luyện tập Pixel hiện lần lượt hướng dẫn ngắm và tích đạn.
+- **Dựng cảnh.** Trên cấu hình thấp, đổi Pet dùng lại mô hình. Khi thiếu WebGL, bếp và bể giữ màu lẫn độ sâu của cảnh tĩnh, dựng lại khi đổi góc, kích thước hoặc bố trí. Bếp loại bớt quầy ngoài khung ở đường CPU, giới hạn số khung chờ GPU. Cá ở xa dùng lưới gọn và đuôi uốn riêng. Nhịp mục tiêu khi thao tác là 60 FPS, có giảm tải khi trễ khung. Bếp một người khi đứng yên ưu tiên tiết kiệm pin ở 30 FPS.
+- **Kiểm tra bổ sung tại máy phát triển.** So sánh từng điểm ảnh của 60 khung với đường dựng không dùng bộ đệm, gồm cả thay góc, vật che và đổi kích thước. Đã kiểm tra 30 loài cá với hai cá thể cùng hình dáng, mỗi con có tư thế độc lập. Các bài này kiểm tra tính đúng của mô hình và bộ đệm. Cần đo FPS và nhiệt độ trên điện thoại thật.
+
 ## Sổ khám phá và rà soát giao diện sau `2f7b799`
 
 ### Chơi thử từ đầu

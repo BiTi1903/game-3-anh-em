@@ -112,6 +112,12 @@
 #tableGames .lagoon .reefView button:nth-child(2){font-size:13px;background:#b3efff32}
 .lagoon .reefShortcuts{right:var(--edge);flex-direction:column;align-items:end;gap:9px}
 #tableGames .reefShortcuts button{min-height:44px;gap:5px;padding:5px 10px;font-size:13px;max-width:40vw}
+#tableGames .lagoon .reefShortcuts [data-reef=watch]{background:#104968ed;color:#fff;border-color:#b0ffffb5}
+#tableGames .lagoon .reefShortcuts [data-reef=watch][aria-pressed=true]{background:#ffdf86;color:#5c3507}
+@media(max-height:390px) and (orientation:landscape){
+ #tableGames .lagoon .reefShortcuts{display:grid;grid-template-columns:max-content max-content;justify-content:end;max-width:none;gap:4px}
+ #tableGames .lagoon .reefShortcuts [data-reef=school]{grid-column:1/-1;justify-self:end}
+}
 #tableGames .reefShortcuts [data-reef=library]{background:var(--glass);color:#fffadf;border-color:#c5ffffa6}
 #tableGames .reefShortcuts [data-reef=school]{background:linear-gradient(#fff6b9,#ffc259);color:#643415;border-color:#ffe483}
 #tableGames .lagoon footer{bottom:max(9px,var(--home));gap:7px}

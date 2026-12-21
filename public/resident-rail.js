@@ -1,7 +1,7 @@
 import {aura} from './farm-art.js';
 
 // Keep the rail and its painted canvases in place when only one pet
-// changes. The active button can retain focus and horizontal scroll.
+// changes. The active button can retain focus and vertical scroll.
 export function updateCare(work,draft){
  const panel=work.querySelector('.carePanel');
  const next=draft.querySelector('.zoneWork');
@@ -10,7 +10,7 @@ export function updateCare(work,draft){
  if(!same){work.replaceWith(next);return}
  for(let i=0;i<strip.children.length;i++){
   const old=strip.children[i],fresh=incoming.children[i];
-  const changed=old.firstElementChild.dataset.portrait!==fresh.firstElementChild.dataset.portrait;
+  const changed=old.querySelector('[data-until]')?.dataset.until!==fresh.querySelector('[data-until]')?.dataset.until;
   // Keep the actual button as the scroll-snap and focus anchor.
   if(changed||old.classList.contains('wild')!==fresh.classList.contains('wild'))old.replaceChildren(...fresh.childNodes);
   for(const attr of ['class','aria-label','title','aria-pressed'])if(old.getAttribute(attr)!==fresh.getAttribute(attr))old.setAttribute(attr,fresh.getAttribute(attr))
@@ -18,14 +18,13 @@ export function updateCare(work,draft){
  const top=panel.scrollTop;
  panel.replaceChildren(...next.querySelector('.carePanel').childNodes);
  panel.scrollTop=top;
- const care=work.querySelector('[data-farm=care]'),label=next.querySelector('[data-farm=care]').textContent;
- if(care.textContent!==label)care.textContent=label
+
 }
 
 export function flagResident(page,id,on,grade){
- for(const el of page.querySelectorAll('[data-farm=resident][data-index="'+id+'"]')){
+ for(const el of page.querySelectorAll(':is([data-farm=resident],.wanderer)[data-index="'+id+'"]')){
   el.classList.toggle('chosen',on);
-  el.setAttribute('aria-pressed',String(on));
+  if(el.matches('button'))el.setAttribute('aria-pressed',String(on));
   if(el.classList.contains('wanderer')){
    el.querySelectorAll('.gleam').forEach(i=>i.remove());
    if(on)el.insertAdjacentHTML('afterbegin',aura(id,grade))
@@ -34,13 +33,13 @@ export function flagResident(page,id,on,grade){
 }
 
 export function alignResidents(strip,oldStrip,oldChosen){
- const chosen=strip.querySelector('.chosen');
+ const chosen=strip.querySelector('.chosen')||strip.querySelector('.traveling');
  if(strip!==oldStrip){
   const rail=strip.parentNode;
   strip.onscroll=()=>{
-   const max=strip.scrollWidth-strip.clientWidth;
-   rail.classList.toggle('earlier',strip.scrollLeft>2);
-   rail.classList.toggle('later',strip.scrollLeft<max-2)
+   const max=strip.scrollHeight-strip.clientHeight;
+   rail.classList.toggle('earlier',strip.scrollTop>2);
+   rail.classList.toggle('later',strip.scrollTop<max-2)
   };
   strip.onscroll();
   if(chosen)chosen.scrollIntoView({block:'nearest',inline:'center'})

@@ -1,4 +1,4 @@
-import {discoveryLevel,discoveryPage,portraitPosition} from './discoveries.js';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js';
 import {icon as symbol} from './game-menu.js';
 
 const steps=[
@@ -7,7 +7,7 @@ const steps=[
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
  ['#hobbies [data-act=farm]','sprout','Nông trại','Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
- ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng và cho Pet ăn. Chọn Pet rồi chạm đất để gọi lại gần.'],
+ ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng, rồi chạm biểu tượng Pet ở cột trái để cho ăn. Chạm lại để bỏ chọn.'],
  ['#hobbies [data-act=fish]','fish','Nuôi cá','<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
  ['#map','cook','Bếp','Vào Chơi ngay → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
  ['#map','maze','Mê cung','Vào Chơi ngay → Mê cung. Tìm cổng xanh trước đối thủ.']
@@ -80,7 +80,7 @@ export function discover(user,tone,source){
   function show(page){
    current=discoveryPage(user,page);
    spread.innerHTML=current.cards.map((c,i)=>'<button data-card="'+i+'" aria-label="'+c.kind+' · '+c.name+'">'+
-    (c.pet?'<i style="background-position:'+portraitPosition(c.pet)+'"></i>':'<img alt="" draggable="false" src="art/'+c.src+'.webp">')+
+    (c.pet&&!user.farm?.hatched?.includes(c.pet)?eggName(c.pet,c.name):c.pet?'<i style="background-position:'+portraitPosition(c.pet)+'"></i>':'<img alt="" draggable="false" src="art/'+c.src+'.webp">')+
     '<b>'+c.kind+'</b></button>').join('');
    $('.bookPages span').textContent=page+' / '+current.total;
    $('[data-turn="-1"]').disabled=page===1;
