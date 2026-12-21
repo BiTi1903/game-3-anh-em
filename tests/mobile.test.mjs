@@ -72,23 +72,28 @@ test('Đảo Bí Ẩn exposes an absolute JPG for social previews and a matching
  assert.match(android,/android:label="Đảo Bí Ẩn"/);
  assert.match(android,/package="vn.game3anhem.game"/);
  const install=asset('/mobile.js').toString();
- assert.ok(install.includes('href="./dao-bi-an-3.4.0.apk" download="dao-bi-an-3.4.0.apk"'));
- assert.ok(install.includes('Tải Đảo Bí Ẩn · 3.4.0'));
+ assert.ok(install.includes('download="dao-bi-an-3.5.0.apk"'));
+ assert.ok(install.includes('Tải Đảo Bí Ẩn · 3.5.0'));
  assert.doesNotMatch(install + asset('/voice.js').toString(),/Đảo Bí Ẩn Mic|3-anh-em-mic/i);
  assert.equal(JSON.parse(asset('/manifest.webmanifest')).name,'Đảo Bí Ẩn')
 })
 
 
-test('Đảo Bí Ẩn distributes the verified 3.4.0 APK separately from the 3.2 package',()=>{
- const file='dao-bi-an-3.4.0.apk';
+test('Đảo Bí Ẩn distributes the verified 3.5.0 APK separately from the 3.2 package',()=>{
+ const file='dao-bi-an-3.5.0.apk';
  const apk=asset('/'+file);
  // SHA-256 recorded after apksigner, zipalign and Android manifest verification.
- assert.equal(createHash('sha256').update(apk).digest('hex'),'fbfb28965e45b3cef31face3fef58a82a80cd069f558001f6b5c957626746e3d');
+ assert.equal(createHash('sha256').update(apk).digest('hex'),'136862993b37ddb77c8d91f785e28515e6b766c9ec5f934e08d2a5bfd45e9c6d');
  assert.ok(apk.includes('APK Sig Block 42'));
  assert.notDeepEqual(apk,asset('/3%20Anh%20Em.apk'));
- assert.ok(asset('/mobile.js').toString().includes("fetch('./"+file+"'"));
+ assert.equal(createHash('sha256').update(asset('/dao-bi-an-3.4.0.apk')).digest('hex'),'fbfb28965e45b3cef31face3fef58a82a80cd069f558001f6b5c957626746e3d');
+ const build=readFileSync('android/build.sh','utf8');
+ assert.ok(build.includes('package=vn.biti1903.daobian'));
+ assert.ok(build.includes('ANH3_PATH=/dao-bi-an/'));
+ assert.ok(!build.includes('/game-3-anh-em/'));
+ assert.ok(asset('/mobile.js').toString().includes("new URL('"+file+"',location.href)"));
  const java=readFileSync('android/src/vn/game3anhem/anh3/GameActivity.java','utf8');
- assert.match(java,/Anh3Android\/3\.4\.0/);
+ assert.match(java,/Anh3Android\/3\.5\.0/);
  assert.ok(java.includes('resources.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])'));
  assert.ok(java.includes('requestPermissions(new String[]{MIC}, VOICE)'));
  assert.ok(java.includes('canUseMic(r) && checkSelfPermission(MIC)'));

@@ -3,10 +3,14 @@
 const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};
 export const inviteText=kind=>'Mời vào '+titles[kind];
 export const inviteKind=msg=>Object.keys(titles).find(k=>inviteText(k)===msg.text)||'arena';
-export function roomLink(base,{kind,code}){
+// Older Android versions still start at the project path. Share the public
+// game address regardless of the path used by their WebView.
+export function roomLink(base,{kind,code,linkedKitchen=false}){
  const url=new URL(base);url.search='';url.hash='';
+ if(url.origin==='https://biti1903.github.io')url.pathname='/dao-bi-an/';
  url.searchParams.set(['pool','tienlen'].includes(kind)?kind:kind==='caro'?'dau':kind==='kitchen'?'bep':'phong',code);
- if(kind==='maze'||kind==='photo')url.searchParams.set(kind==='maze'?'maze':'anh','1');
+ if(linkedKitchen)url.searchParams.set('bep','1');
+ else if(kind==='maze'||kind==='photo')url.searchParams.set(kind==='maze'?'maze':'anh','1');
  return url.href
 }
 export function candidates(users,me,room){

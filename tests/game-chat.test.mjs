@@ -23,8 +23,10 @@ test('Same six-character code opens the correct game, including older lobby invi
  for(const [kind,query] of Object.entries({pool:'pool='+code,tienlen:'tienlen='+code,kitchen:'bep='+code,caro:'dau='+code,arena:'phong='+code,maze:'phong='+code+'&maze=1',photo:'phong='+code+'&anh=1'})){
   const base='https://example.invalid/play/';
   assert.equal(roomLink(base+'?old=1#here',{kind,code}),base+'?'+query);
+  assert.equal(roomLink('https://biti1903.github.io/game-3-anh-em/?may=1#old',{kind,code}),'https://biti1903.github.io/dao-bi-an/?'+query);
   assert.equal(inviteKind({text:inviteText(kind)}),kind)
  }
+ assert.equal(roomLink('https://biti1903.github.io/game-3-anh-em/',{code,kind:'arena',linkedKitchen:true}),'https://biti1903.github.io/dao-bi-an/?phong='+code+'&bep=1');
  assert.equal(inviteKind({text:''}),'arena');
  const users=[{id:1,online:true},{id:2,online:true,roomCode:code},{id:3,online:false},{id:4,online:true,roomCode:'SECOND'}];
  assert.deepEqual(candidates(users,1,{code}),[users[3]])

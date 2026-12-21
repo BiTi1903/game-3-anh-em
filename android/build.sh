@@ -13,11 +13,19 @@ fi
 variant=${ANH3_VARIANT:-game}
 case "$variant" in
   game) output=${APK_OUT:-"$PWD/../public/dao-bi-an-legacy.apk"} ;;
-  mic)
-    [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /game-3-anh-em/ ]] || {
-      echo "Mic releases must use the production game URL." >&2; exit 1
+  island|mic)
+    [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /dao-bi-an/ ]] || {
+      echo "Online releases must use the production game URL." >&2; exit 1
     }
-    output=${APK_OUT:-"$PWD/../public/dao-bi-an-3.4.0.apk"} ;;
+    if [[ "$variant" = island ]]; then
+      package=vn.biti1903.daobian
+      cert=b8ceb615d3fc2ae88da7353751d544f95bde8739e3a9018c01e6aa3e4ea959d3
+      output=${APK_OUT:-"$PWD/../public/dao-bi-an-3.5.0.apk"}
+    else
+      package=vn.game3anhem.mic
+      cert=d0ac0b396c8ef780bf633c1751efde6ec6318ada82c19f6966818489b63aabda
+      output=${APK_OUT:-"$PWD/build/dao-bi-an-mic-3.5.0.apk"}
+    fi ;;
   *) echo "Unknown Android variant." >&2; exit 1 ;;
 esac
 mkdir -p build
@@ -26,10 +34,10 @@ mkdir "$b/classes" "$b/dex"
 trap 'rm -rf "$b"' EXIT
 assets=()
 manifest=AndroidManifest.xml
-if [[ "$variant" = mic ]]; then
-  # A separate Android package lets 3.2 users keep their existing installation.
+if [[ "$variant" = island || "$variant" = mic ]]; then
+  # Separate application IDs keep older installations and local saves intact.
   manifest="$b/AndroidManifest.xml"
-  sed 's/package="vn.game3anhem.game"/package="vn.game3anhem.mic"/' AndroidManifest.xml > "$manifest"
+  sed "s/package=\"vn.game3anhem.game\"/package=\"$package\"/" AndroidManifest.xml > "$manifest"
 elif [[ "$ANH3_HOST" = appassets.androidplatform.net ]]; then
   mkdir "$b/www"
   cp -R ../public/art ../public/app ../public/*.js ../public/*.css ../public/*.html ../public/*.webmanifest ../public/*.txt "$b/www/"
@@ -39,8 +47,8 @@ elif [[ "$ANH3_HOST" = appassets.androidplatform.net ]]; then
   assets=(-A "$b/www")
 fi
 anh3_path=${ANH3_PATH:-/}
-if [[ "$ANH3_HOST" = biti1903.github.io && "$anh3_path" != /game-3-anh-em/ ]]; then
-  echo "Expected ANH3_PATH=/game-3-anh-em/ for this host." >&2; exit 1
+if [[ "$ANH3_HOST" = biti1903.github.io && "$anh3_path" != /dao-bi-an/ ]]; then
+  echo "Expected ANH3_PATH=/dao-bi-an/ for this host." >&2; exit 1
 fi
 if [[ ! "$anh3_path" =~ ^/([A-Za-z0-9._-]+/)*$ ]]; then
   echo "Invalid ANH3_PATH" >&2; exit 1
@@ -59,10 +67,11 @@ java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --release --lib "$platform"
 java -jar "$tools/lib/apksigner.jar" sign --ks "$ANH3_KEYSTORE" --ks-key-alias anh3 --ks-pass env:ANH3_STORE_PASS --v4-signing-enabled false --out "$b/signed.apk" "$b/aligned.apk"
 java -jar "$tools/lib/apksigner.jar" verify --verbose --print-certs "$b/signed.apk" | tee "$b/cert"
 "$tools/zipalign" -c 4 "$b/signed.apk"
-if [[ "$variant" = mic ]]; then
-  grep -Fxq 'Signer #1 certificate SHA-256 digest: d0ac0b396c8ef780bf633c1751efde6ec6318ada82c19f6966818489b63aabda' "$b/cert"
+if [[ "$variant" = island || "$variant" = mic ]]; then
+  grep -Fxq "Signer #1 certificate SHA-256 digest: $cert" "$b/cert"
   "$tools/aapt" dump badging "$b/signed.apk" > "$b/info"
-  grep -Fq "package: name='vn.game3anhem.mic'" "$b/info"
+  grep -Fq "package: name='$package' versionCode='11' versionName='3.5.0'" "$b/info"
+  grep -aFq 'https://biti1903.github.io/dao-bi-an/' "$b/dex/classes.dex"
   grep -Fxq "application-label:'Đảo Bí Ẩn'" "$b/info"
   grep -Fq "uses-permission: name='android.permission.RECORD_AUDIO'" "$b/info"
 fi

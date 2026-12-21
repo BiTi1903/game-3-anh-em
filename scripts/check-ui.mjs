@@ -20,11 +20,13 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(18000);
- const navigations=[];
+ const navigations=[],scripts=[];
  await page.context().route('**/*',route=>{
   const url=new URL(route.request().url());
+  if(route.request().resourceType()==='script')scripts.push(url.pathname);
   if(route.request().isNavigationRequest())navigations.push(url.pathname);
-  if(url.href.startsWith(home)&&url.pathname==='/dao-bi-an/')return route.fulfill({path:resolve(dir,'dao-bi-an/index.html')});
+  if(url.origin===origin&&url.pathname==='/dao-bi-an/')return route.fulfill({path:resolve(dir,'dao-bi-an/index.html')});
+  if(url.href===home+'dao-bi-an-3.5.0.apk')return route.fulfill({path:resolve(dir,'dao-bi-an/dao-bi-an-3.5.0.apk'),contentType:'application/vnd.android.package-archive'});
   if(!url.href.startsWith(site))return route.abort();
   const asset=url.pathname.slice(new URL(site).pathname.length);
   const path=resolve(dir,asset+(asset.endsWith('/')||!asset?'index.html':''));
@@ -54,6 +56,12 @@ try{
  await page.waitForSelector('#accountName');
  assert.equal(page.url(),invite);
  assert.equal(await page.getAttribute('link[rel=canonical]','href'),home);
+ assert.ok(scripts.length<=3,'Unexpected login scripts: '+scripts.join(', '));
+ await click('#installGame');
+ await click('#installGuide [data-device=android]');
+ await page.waitForSelector('#androidApk .apkGet');
+ assert.equal(await page.getAttribute('#androidApk .apkGet','href'),home+'dao-bi-an-3.5.0.apk');
+ await click('#installGuide .exit');
  const manifest=JSON.parse(readFileSync(resolve(dir,'manifest.webmanifest')));
  assert.equal(origin+manifest.start_url,home);
  assert.equal(origin+manifest.scope,home);

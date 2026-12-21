@@ -59,7 +59,7 @@ export async function checkDevices(browser,first,url,account,password){
    const {photoURL,releasePhoto}=await import('/photo-export.js');
    const canvas=document.createElement('canvas');
    canvas.width=24;canvas.height=24;
-   const app=await photoURL(canvas,'WebView Anh3Android/3.4.0'),web=await photoURL(canvas,'Chrome');
+   const app=await photoURL(canvas,'WebView Anh3Android/3.5.0'),web=await photoURL(canvas,'Chrome');
    releasePhoto(web);return [app.startsWith('data:image/png;base64,'),web.startsWith('blob:')]
   });
   assert.deepEqual(photos,[true,true]);

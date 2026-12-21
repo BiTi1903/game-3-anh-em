@@ -1,5 +1,6 @@
 // The public page and the project assets are served at different paths on GitHub Pages.
 import {transform} from 'esbuild';
+import {packPages} from './pack-pages.mjs';
 import production from '../production.json' with {type:'json'};
 const {api}=production;
 if(!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(api)||!api.startsWith('https://'+production.service+'.'))throw Error('Sai địa chỉ Worker');
@@ -22,8 +23,7 @@ for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config']
   const endpoint=new URL(path,api).href;
   const call="fetch('"+path+"',{";
   if(!src.includes(call))throw new Error('Thiếu API '+path);
-  const updated=src.replace(call,"fetch('"+endpoint+"',{credentials:'omit',referrerPolicy:'no-referrer',");
-  return updated.replaceAll("'./profile.js'","'./profile.js?v="+revision+"'").replace("'./duels.js'","'./duels.js?v="+revision+"'");
+  return src.replace(call,"fetch('"+endpoint+"',{credentials:'omit',referrerPolicy:'no-referrer',");
  });
 }
 const assets='/game-3-anh-em/';
@@ -54,6 +54,7 @@ await edit('sw.js',s=>`const base='${assets}',scope=new URL(self.registration.sc
  .replace("u.pathname.startsWith('/api/')","!(req.mode==='navigate'?u.pathname.startsWith(scope):u.pathname.startsWith(base))")
  .replace(".includes(u.pathname)",".includes(u.pathname.slice(scope.length-1))")
  .replace(".test(u.pathname)",".test(u.pathname.slice(base.length-1))"));
+await packPages(out);
 // Version nested imports as well as the entrypoint so an earlier cached UI cannot mix with this release.
 for(const f of await readdir(out)){
  if(!f.endsWith('.js')||f==='three.module.min.js')continue;
@@ -74,14 +75,22 @@ async function pack(name,part){
 await pack('entry.css',sheets.slice(0,split));
 await pack('game.css',sheets.slice(split));
 const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
+const loginPreload='<link rel="modulepreload" href="pack-profile.js?v='+revision+'">';
 const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html).replace('<head>','<head>'+address);
-await writeFile(out+'index.html',page);
-// The user site only needs this stable shell and sw.js. Ship the actual lobby
+await writeFile(out+'index.html',page.replace(link,link+loginPreload));
+// Ship the stable shell, worker and signed installer on the user site. Keep the lobby
 // markup together with its matching versioned modules in each game release.
 const entry='<script type="module" src="main.js?v='+revision+'"></script>';
 if(!page.includes(entry)||!page.includes('</head><body>'))throw Error('Thiếu điểm khởi động game');
 const body=page.split('<body>')[1].split('</body>')[0].replace(entry,'');
-await writeFile(out+'launch.js',`const style=document.createElement('link');
+await writeFile(out+'launch.js',`// Fetch both login modules while the stylesheet loads.
+for(const file of ['main.js','pack-profile.js']){
+ const preload=document.createElement('link');
+ preload.rel='modulepreload';
+ preload.href=file+'?v=${revision}';
+ document.head.append(preload)
+}
+const style=document.createElement('link');
 style.rel='stylesheet';
 style.href='entry.css?v=${revision}';
 style.dataset.game='game.css?v=${revision}';
@@ -93,10 +102,11 @@ await new Promise((resolve,reject)=>{
 document.body.innerHTML=${JSON.stringify(body)};
 await import('./main.js?v=${revision}');
 `);
-const shell=page.split('</head>')[0].replace(link,'').trimEnd()+`
+const shell=page.split('</head>')[0].replace(link,'<link rel="modulepreload" href="launch.js">').trimEnd()+`
 </head><body>
-<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#168ded;color:white;font:bold 18px system-ui">
- <p>Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
+<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 44%,#72f5ff,#0968ce 75%);color:white;font:bold 18px system-ui">
+ <img alt="" width="768" height="768" src="art/loading-island.webp" style="width:min(94vw,63dvh,420px);height:auto;margin:auto">
+ <p style="text-shadow:0 2px 3px #064882">Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
 </div>
 <script type="module">
 const screen=document.getElementById('boot');
@@ -110,6 +120,7 @@ try{await import('./launch.js')}catch(error){
 </body></html>\n`;
 await mkdir(out+'dao-bi-an',{recursive:true});
 await writeFile(out+'dao-bi-an/index.html',shell);
+await cp(out+'dao-bi-an-3.5.0.apk',out+'dao-bi-an/dao-bi-an-3.5.0.apk');
 await writeFile(out+'dao-bi-an/sw.js',`importScripts('${assets}sw.js');\n`);
 for(const [,file] of sheets)await rm(out+file);
 await writeFile(out+'.nojekyll','');

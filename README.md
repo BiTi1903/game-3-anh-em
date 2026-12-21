@@ -2,9 +2,9 @@
 
 **Nhật ký dự án** — “Map và pet” là tên gọi chung của ba khu vực Nuôi cá, Nông trại và Đảo Pet. Khi nhận yêu cầu về “map và pet” hoặc “pet”, kiểm tra cả ba khu vực. Xem [nhật ký nâng cấp](REVIEW-MAP-PET.md).
 
-[Chơi Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
+[Chơi Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.5.0](https://biti1903.github.io/dao-bi-an/dao-bi-an-3.5.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
-**Đảo Bí Ẩn 3.4.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ các bản 3.3.x và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
+**Đảo Bí Ẩn 3.5.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cài riêng với các bản trước do dùng mã gói và khóa ký mới. Giữ ứng dụng cũ nếu muốn tiếp tục chơi bằng dữ liệu lưu riêng trên máy. Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
 
 [Báo cáo hiệu suất, giao diện và cơ chế Map và Pet](REVIEW-MAP-PET.md)
 
@@ -27,7 +27,7 @@ Trước khi xuất bản, kiểm tra từng thay đổi trong hộp xác nhận
 
 ## Kết nối Cloudflare với GitHub một lần
 
-Trang [Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) nằm trong thư mục `dao-bi-an/` của kho `BiTi1903/BiTi1903.github.io`. Trang này tải trực tiếp `launch.js` từ bản phát hành của game. Mỗi lần chạy `build:github`, giao diện và các đường dẫn CSS, JavaScript cùng phiên bản được đóng gói lại tự động. Chỉ đồng bộ hai tệp trong `dist/github/dao-bi-an/` sang kho website khi thay đổi trang khởi động hoặc tệp đăng ký bộ nhớ đệm. Giữ nguyên đường dẫn tài nguyên `/game-3-anh-em/` cho ứng dụng Android.
+Trang [Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) nằm trong thư mục `dao-bi-an/` của kho `BiTi1903/BiTi1903.github.io`. Trang này tải trực tiếp `launch.js` từ bản phát hành của game. Mỗi lần chạy `build:github`, giao diện và các đường dẫn CSS, JavaScript cùng phiên bản được đóng gói lại tự động. Đồng bộ `dist/github/dao-bi-an/` sang kho website khi thay đổi trang khởi động, bộ nhớ đệm hoặc bản cài Android. Giữ nguyên đường dẫn tài nguyên `/game-3-anh-em/` cho ứng dụng Android.
 
 Trang chính và ứng dụng Android dùng GitHub Pages. Các API game và trang quản trị dùng Cloudflare Workers. D1 lưu tài khoản, tiến độ, quán, phòng chơi và điểm. Các lần đẩy mã sau vẫn dùng đúng D1 đó. Thu tiền ở bàn và cộng thưởng vào hồ sơ diễn ra trong cùng giao dịch. Nếu mất phản hồi, game có thể gửi lại cùng mã thao tác.
 
@@ -50,7 +50,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chơi ngay** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 18 bản đồ, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
-* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.4.0 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
+* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.5.0 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
 * Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Chạm biểu tượng mặt cười để tạo dáng. Trong **Thêm** có mã mời, trong **Xếp quán** có **+ Kệ trống**. Bấm **?** để xem gợi ý theo món đang cầm hoặc trở về lối đi. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
 * **Nông trại → Đảo Mây** có hướng dẫn lần đầu. Bấm **?** để xem lại. Trứng Bé Mochi miễn phí, ấp 10 giây rồi bấm **Đón pet**. Trong lúc chờ, chạm chậu trống rồi chọn giống để gieo. Chạm lại khi cây chín. Kéo ngang qua các chậu để gieo hoặc hái cùng lúc. Chạm chậu đang lớn để tưới riêng hoặc vuốt ngang từ một cây đang lớn để tưới hàng đó. Có 15 giống cây và 5 tầng. Mỗi tầng bắt đầu với 3 chậu. Vườn lên cấp 2, 3, 4 khi hái đủ 6, 25, 75 ô. Chạm tên tầng để dùng sao mở từng hàng, lần lượt lên 6, 9 và 12 chậu mỗi tầng, tối đa 60 chậu. Mỗi tầng cần thêm 6 lượt hái tính từ mốc của tầng đó trước lần mở rộng đầu. Nút số hàng cạnh tên tầng chuyển giữa các hàng. Đổi kiểu chậu miễn phí, mỗi lần nâng cấp giảm 10% thời gian trồng cho lần gieo sau. Hái đủ 6, 18, 40 và 75 ô để mở từng tầng tiếp theo. Kéo xuống để thấy tầng cao hơn, kéo lên để về tầng thấp hơn. Có thể bấm mũi tên để chọn tầng. Chạm số tầng để nhảy thẳng tới tầng muốn xem. Chạm tên tầng để xem đặc quyền. Chạm tầng khóa để xem điều kiện còn thiếu.
 * **Thu nhanh** cần ít nhất 6 chậu chín có thể hái vào kho. Nếu thiếu chỗ, Thu nhanh ưu tiên những chậu có ít sản lượng hơn để hái trọn nhiều chậu nhất. Hái lẻ và vuốt hàng cũng giữ nguyên chậu nếu kho thiếu chỗ cho cả phần thưởng. Chạm **Xưởng** để mở kho. Kéo xuống để xem tầng cao hơn, kéo lên để về tầng thấp hơn.
@@ -118,19 +118,13 @@ Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `AN
 ANH3_HOST=appassets.androidplatform.net APK_OUT="$PWD/android/build/local.apk" bash android/build.sh
 ```
 
-Bản 3.4.0 giữ mã gói `vn.game3anhem.mic` và khóa ký từ 3.3 để cập nhật trực tiếp. Cấu hình hai biến ký với khóa này trước khi chạy lệnh dưới đây. Script kiểm tra chứng thư, tên hiển thị và quyền thu âm. Tệp xuất ra là `public/dao-bi-an-3.4.0.apk`. Khi đổi bản, cập nhật tên tệp và mã SHA-256 đã xác minh trong `tests/mobile.test.mjs`.
+Bản 3.5.0 dùng gói `vn.biti1903.daobian`. Giữ khóa ký của gói này để cập nhật các phiên bản sau. Trình build kiểm tra chữ ký, mã gói, phiên bản, quyền mic và đường dẫn trước khi ghi `public/dao-bi-an-3.5.0.apk`. Mở game và mời bạn đều dùng `https://biti1903.github.io/dao-bi-an/`.
 
 ```sh
-ANH3_VARIANT=mic ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh
+ANH3_VARIANT=island ANH3_HOST=biti1903.github.io ANH3_PATH=/dao-bi-an/ bash android/build.sh
 ```
 
-Để tạo bản cập nhật cho gói cũ `vn.game3anhem.game`, dùng đúng khóa ký của 3.2. Giữ khóa ở nơi riêng tư. Chỉ thay APK sau khi kiểm tra chứng thư ký, tên gói, tên hiển thị và đường dẫn trang chủ. Cập nhật mã SHA-256 của tệp trong workflow phát hành khi thay APK đã ký.
-
-```sh
-ANH3_HOST=biti1903.github.io ANH3_PATH=/game-3-anh-em/ bash android/build.sh
-```
-
-Lệnh này tạo `public/dao-bi-an-legacy.apk`. Các đường dẫn cũ trên GitHub Pages, kể cả `anh-3-3d.apk`, vẫn trỏ đến tệp 3.2 đã xác minh. Bản mới cho người chơi là `dao-bi-an-3.4.0.apk`. Thay đổi game trên web không yêu cầu ký lại APK.
+Bản 3.4.0 đã cài vẫn mở đường dẫn nội bộ cũ. WebView dùng tính năng chia sẻ của trình duyệt hoặc sao chép link công khai để tránh trình chia sẻ cũ tự ghép lại địa chỉ. Bản 3.5.0 mở bảng chia sẻ Android. Các gói cũ `vn.game3anhem.mic` và `vn.game3anhem.game` chỉ cập nhật trực tiếp bằng khóa riêng tương ứng. Các tệp APK cũ đã xác minh vẫn được giữ cho người đang sử dụng.
 
 ## GitHub
 

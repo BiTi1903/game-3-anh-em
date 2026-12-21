@@ -109,7 +109,7 @@ public final class GameActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.4.0");
+        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.0");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient(){
@@ -148,14 +148,20 @@ public final class GameActivity extends Activity {
                 Uri u = r.getUrl();
                 if (trusted(u)) return false;
                 if (r.hasGesture() && r.isForMainFrame() && "anh3".equals(u.getScheme()) && "share".equals(u.getHost())){
-                    String code=u.getQueryParameter("phong");
-                    if(code!=null && code.matches("[A-Z0-9]{6}") && !code.matches("[0-9]{6}")){
-                        String link=GAME+"?phong="+code;
-                        for(String mode:new String[]{"maze","bep","anh"})
-                            if("1".equals(u.getQueryParameter(mode)))link+="&"+mode+"=1";
+                    if (v.getUrl()==null || !trusted(Uri.parse(v.getUrl()))) return true;
+                    // Share only known room parameters. The release host owns the full URL.
+                    for (String key : new String[]{"phong","bep","pool","tienlen","dau"}) {
+                        String code=u.getQueryParameter(key);
+                        if(code==null || !code.matches("[A-Z0-9]{6}") || code.matches("[0-9]{6}")) continue;
+                        Uri.Builder link=Uri.parse(GAME).buildUpon().appendQueryParameter(key,code);
+                        if ("phong".equals(key)) {
+                            for(String mode:new String[]{"maze","bep","anh"})
+                                if("1".equals(u.getQueryParameter(mode)))link.appendQueryParameter(mode,"1");
+                        }
                         Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain");
                         share.putExtra(Intent.EXTRA_TEXT,"Vào phòng "+code+" chơi Đảo Bí Ẩn nhé!\n"+link);
                         startActivity(Intent.createChooser(share,"Mời bạn chơi Đảo Bí Ẩn"));
+                        break;
                     }
                 }
                 return true;

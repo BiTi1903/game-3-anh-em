@@ -15,6 +15,7 @@ import {wornHands,setHandPrices} from './hand-fashion.js';
 import {bootPlaza} from './plaza.js';
 import {soundscape} from './sound.js';
 import {shareRoom} from './mobile.js';
+import {roomLink} from './room-invites.js';
 import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js';
 import {genders,evolution} from './player.js';
 import {symbol} from './symbols.js';
@@ -530,7 +531,7 @@ export async function enterIsland(user,sendRoom){
  function join(code=''){
   panel('Vào phòng','<label>Mã phòng<input id="roomcode" maxlength="6" placeholder="Nhập 6 ký tự" autocomplete="off" value="'+esc(code)+'"></label>'+act('enter','Vào phòng','yellow primary'),'join');$('#roomcode').focus()
  }
- const invitation=()=>location.origin+location.pathname+'?phong='+connection.code+(kitchen?.active()?'&bep=1':inMaze()?'&maze=1':'');
+ const invitation=()=>roomLink(location.href,{code:connection.code,kind:inMaze()?'maze':booth?.active()?'photo':'arena',linkedKitchen:kitchen?.active()});
  function invite(){
   if(!connection){perform('create');return}
   panel('Mời bạn chơi Đảo Bí Ẩn',(connection.race?'<p>Phòng đua có '+connection.race.seats+' chỗ. Mời đủ bạn rồi cùng bấm Sẵn sàng.</p>':'<p>Gửi mã hoặc liên kết đến tối đa 3 người bạn.</p>')+act('copycode',connection.code+ic('copy'),'bigcode')+'<div data-invite-list></div><div id="inviteSlots"></div><input readonly aria-label="Liên kết mời" id="inviteURL" value="'+esc(invitation())+'">'+act('shareRoom',ic('users')+' Chia sẻ lời mời','blue primary')+act('copylink',ic('copy')+' Sao chép liên kết','light primary')+(!inMaze()&&!running?act('groupPhoto','Chụp ảnh nhóm','yellow primary'):'')+act('close',kitchen?.active()?'Về bếp':inMaze()?'Về mê cung':'Về sảnh','light primary'),'invite');updateInvite();plaza.showFriends();$('#inviteURL').onclick=e=>e.target.select()
