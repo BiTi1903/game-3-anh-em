@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=8175fde54238';
-import {changeCharm} from './island-companion.js?v=8175fde54238';
-import {present} from './frame-meter.js?v=8175fde54238';
-import {park} from './park.js?v=8175fde54238';
-import * as T from './three.module.min.js?v=8175fde54238';
-import {studio,group} from './models.js?v=8175fde54238';
-import {frameBudget} from './frame-budget.js?v=8175fde54238';
-import {sceneSurface,frameGate} from './scene-surface.js?v=8175fde54238';
-import {constrained,softwareDriver} from './render.js?v=8175fde54238';
-import {offscreen} from './preview-queue.js?v=8175fde54238';
-import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=8175fde54238';
-import {buildIsland} from './pet-islands.js?v=8175fde54238';
+import {outingScene} from './outing-scene.js?v=7d897eb20e27';
+import {changeCharm} from './island-companion.js?v=7d897eb20e27';
+import {present} from './frame-meter.js?v=7d897eb20e27';
+import {park} from './park.js?v=7d897eb20e27';
+import * as T from './three.module.min.js?v=7d897eb20e27';
+import {studio,group} from './models.js?v=7d897eb20e27';
+import {frameBudget} from './frame-budget.js?v=7d897eb20e27';
+import {sceneSurface,frameGate} from './scene-surface.js?v=7d897eb20e27';
+import {constrained,softwareDriver} from './render.js?v=7d897eb20e27';
+import {offscreen} from './preview-queue.js?v=7d897eb20e27';
+import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=7d897eb20e27';
+import {buildIsland} from './pet-islands.js?v=7d897eb20e27';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.

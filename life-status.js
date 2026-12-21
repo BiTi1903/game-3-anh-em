@@ -1,9 +1,9 @@
-import {schoolStatus} from './aquarium.js?v=8175fde54238';
+import {schoolStatus} from './aquarium.js?v=7d897eb20e27';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
- const nest=f?.nest?.ready<=now,job=f?.homes?.some(p=>p&&p.ready<=now)||f?.trip?.ready<=now;
+ const nest=f?.nest?.ready<=now,job=f?.homes?.some(shifts=>(Array.isArray(shifts)?shifts[0]:shifts)?.ready<=now)||f?.trip?.ready<=now;
  const {danger,ready,remaining,expired}=schoolStatus(t,now);
  const fish=expired?'Xem bể':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':ready?'Cho ăn · '+ready:'';
  return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
