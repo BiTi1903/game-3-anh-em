@@ -378,21 +378,6 @@ export function reef(kit,scene,small){
    gem.scale.setScalar(1.2-.24*Math.abs(i));gem.rotation.z=-i*.36
   }
  }
- for(const sign of [-1,1]){
-  const spray=group(rock,sign*1.59,-2.38,-.56);
-  spray.scale.setScalar(1.33);coral(spray,sign>0?0xc97a9e:0xbd6b62);
-  leaves(group(rock,sign*1.16,-2.39,-.81))
- }
- shell(group(rock,-.84,-2.34,.64));
- for(let j=0;j<(small?17:28);j++){
-  const x=5.8*Math.sin(j*2.4),z=2.3*Math.cos(j*3);
-  ball(rock,x,-2.46,z,.38+j%4*.13,.18+j%3*.094,.36,[0x226788,0x428997,0xcfa179][j%3],9);
-  if(j%4===1)coral(group(rock,x,-2.31,z),j%3?0xc87478:0xd99952);
-  if(j%4===2||j===0||j===12){
-   const plant=group(scene,j===0?-1.58:j===12?1.74:x,-2.36,z);
-   leaves(plant);plant.scale.setScalar(1+j%3*.45);batch(plant);plants.push(plant)
-  }
- }
  batch(rock);
  // Detail adapts to radius. Preserve the actual vertex ranges in batch order.
  const ends=[0];

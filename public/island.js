@@ -180,9 +180,9 @@ export async function enterIsland(user,sendRoom){
   resetMissions();
   const ready=missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k));
   $('#menu').innerHTML=act('dress',emblem(0)+'Thời trang','glass')+
+   act('guns',emblem(1)+'Kho súng','glass')+
    act('quests',emblem(2)+'Nhiệm vụ'+(ready?'<i class="badge">!</i>':''),'glass')+
-   act('extras',emblem(3)+'Thêm','glass')
-
+   act('ranks',emblem(3)+'Xếp hạng','glass')
  }
  // Measure only when a visible name plate changes size, never on room ticks.
  const labels=new ResizeObserver(entries=>{
@@ -211,11 +211,15 @@ export async function enterIsland(user,sendRoom){
   $('#tools [data-act=sound]').innerHTML=user.sound?emblem(13):ic('mute');
   drawFaces($('#profile'),{[user.hero]:user.look});
  }
+ function lobbyLooks(){
+  const members=people();
+  return members.length?members.map(p=>p.id===me()?user.look:p.look).filter(Array.isArray):[user.look]
+ }
  function drawStage(){
   const mastery=user.farm?.mastery?.[user.look[32]]||0;
   const look=JSON.stringify([user.hero,user.look,user.armed,mastery]);
   if(look!==stageLook){
-   showScenery($('#lobby'),user.look);
+   showScenery($('#lobby'),lobbyLooks());
    avatar.dress(user.hero,user.look,false,user.armed===true,mastery);stageLook=look
   }
   $('#myOutfit').innerHTML=ic('edit')+' Phối đồ · ★ '+rank(user);
@@ -238,6 +242,7 @@ export async function enterIsland(user,sendRoom){
  }
  function party(){
   const room=$('#party'), members=people();
+  showScenery($('#lobby'),lobbyLooks());
   room.classList.toggle('solo',!offline&&!connection);
   const labelName=members.length>1?members.map(p=>p.name).join(' · '):playerName();
   const group=members.length>1;

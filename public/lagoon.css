@@ -105,16 +105,15 @@
 #tableGames .lagoon header b{background:#052d4b;border:0;color:#ffe989;white-space:nowrap;flex:none}
 #tableGames .lagoon header button{min-width:44px;height:44px;padding:4px 9px;white-space:nowrap}
 #tableGames .lagoon [data-reef=help]{border-radius:50%;font-size:18px}
-.lagoon .reefView,.lagoon .reefShortcuts{position:absolute;top:calc(var(--top) + 62px);display:flex;gap:5px}
-.lagoon .reefView{left:var(--edge);padding:3px;background:var(--glass);border-radius:20px;border:1px solid #bdffff7d}
+.lagoon .reefView{position:absolute;top:calc(var(--top) + 62px);left:var(--edge);display:flex;gap:5px;padding:3px;background:var(--glass);border-radius:20px;border:1px solid #bdffff7d}
 #tableGames .lagoon .reefView button{min-width:44px;min-height:44px;padding:0;font-size:19px;color:white;background:#b3efff1a;box-shadow:none;border:none}
 #tableGames .lagoon .reefView button:nth-child(2){font-size:13px;background:#b3efff32}
-.lagoon .reefShortcuts{right:var(--edge);flex-direction:column;align-items:end;gap:9px}
+.lagoon .reefShortcuts{position:absolute;top:auto;bottom:calc(max(12px,var(--home)) + 74px);right:var(--edge);display:flex;flex-direction:column;align-items:end;gap:9px}
 #tableGames .reefShortcuts button{min-height:44px;gap:5px;padding:5px 10px;font-size:13px;max-width:40vw}
 #tableGames .lagoon .reefShortcuts [data-reef=watch]{background:#104968ed;color:#fff;border-color:#b0ffffb5}
 #tableGames .lagoon .reefShortcuts [data-reef=watch][aria-pressed=true]{background:#ffdf86;color:#5c3507}
 @media(max-height:390px) and (orientation:landscape){
- #tableGames .lagoon .reefShortcuts{display:grid;grid-template-columns:max-content max-content;justify-content:end;max-width:none;gap:4px}
+ #tableGames .lagoon .reefShortcuts{display:grid;grid-template-columns:max-content max-content;justify-content:end;max-width:none;gap:4px;bottom:calc(max(8px,var(--home)) + 60px)}
 }
 #tableGames .reefShortcuts [data-reef=library]{background:var(--glass);color:#fffadf;border-color:#c5ffffa6}
 #tableGames .lagoon footer{bottom:max(9px,var(--home));gap:7px}
@@ -127,14 +126,14 @@
  #tableGames .lagoon footer{max-width:min(570px,85vw)}
  #tableGames .lagoon .bar button{flex-direction:row;gap:4px;min-height:44px}
  #tableGames .lagoon header{max-width:min(570px,85vw)}
- .lagoon .reefShortcuts{max-width:20vw}
+ .lagoon .reefShortcuts{max-width:20vw;bottom:calc(max(8px,var(--home)) + 58px)}
  #tableGames .reefShortcuts button{max-width:100%;font-size:12px}
 }
 @media(max-height:375px) and (orientation:landscape){
  .lagoon .bar .sceneIcon{width:17px;height:17px}
  #tableGames .lagoon footer{bottom:max(6px,var(--home))}
  .lagoon output{padding:3px 10px;font-size:11px}
- .lagoon .reefView,.lagoon .reefShortcuts{top:calc(var(--top) + 57px)}
+ .lagoon .reefView{top:calc(var(--top) + 57px)}
 }
 @media(max-width:360px){
  #tableGames .lagoon header{gap:2px}

@@ -556,6 +556,11 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .profileBody .condRow.done{background:#eaf8ef;border-color:#b4dfc3;color:#1f5d38}
 .skyFarm .profileBody .condRow b{font-size:12px;color:#1f6f43}
 #modal.farmView .skyFarm .profileBody .condRow button{min-height:30px;padding:3px 9px;font-size:12px;background:#fff3cf;border-color:#e0b44c;color:#5a3b08;white-space:nowrap}
+.skyFarm .mysteryEgg{display:inline-flex;align-items:center;justify-content:center;position:relative}
+.skyFarm .mysteryEgg .hatchEgg{filter:brightness(.16) saturate(.15) contrast(1.25) drop-shadow(0 3px 6px #0006)}
+.skyFarm .mysteryEgg:after{content:"?";position:absolute;font:800 22px Titan,Nunito;color:#fff8d6;text-shadow:0 2px 6px #000b;pointer-events:none}
+.skyFarm .farmPopup .petReward3d{display:block;width:min(220px,56vw);height:min(220px,56vw);margin:0 auto 4px;border-radius:20px}
+.skyFarm .zoneHeading .zoneRight{display:flex;align-items:center;gap:5px}
 .skyFarm .profileBody :is(.farmTools,.atlasHeading,.favorite,.bond){margin:0}
 .skyFarm .profileBody>.farmTools{display:flex}
 .skyFarm .profileBody .favorite,.skyFarm .profileBody .restHint{padding:6px;border-radius:12px;background:#e5f3ef}
