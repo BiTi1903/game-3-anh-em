@@ -4,13 +4,13 @@ import {readFile,readdir} from 'node:fs/promises';
 import {setCount,tierOfSet,outfitSet} from '../public/outfit-sets.js';
 import {fashionScene,showScenery} from '../public/fashion-scenes.js';
 
-test('Only complete signature sets have a scalable scene and no unused scenes ship',async()=>{
+test('Every complete outfit has a theme, signature art is unique, and no unused scenes ship',async()=>{
  const names=new Set(),urls=new Set();
  for(const hero of [0,1])for(let i=0;i<setCount;i++){
   const {name,look}=outfitSet({hero,look:[]},i);
   const scene=fashionScene(look);
-  if(![0,5,41,42,43,44,45].includes(i)){assert.equal(scene,undefined,name);continue}
-  assert.equal(tierOfSet(i,hero),4);
+  const signature=[0,5,41,42,43,44,45].includes(i);
+  if(signature)assert.equal(tierOfSet(i,hero),i>=43?5:4);
   assert.ok(scene,name);
   assert.equal(fashionScene({21:look[21]}),undefined);
   const altHair=look.slice();altHair[7]=0;
@@ -19,7 +19,8 @@ test('Only complete signature sets have a scalable scene and no unused scenes sh
    const partial=look.slice();partial[part]=0;
    assert.equal(fashionScene(partial),undefined)
   }
-  assert.equal(names.has(scene.name)||urls.has(scene.url),false,name);
+  if(signature)assert.equal(names.has(scene.name)||urls.has(scene.url),false,name);
+  else assert.equal(scene.rank,0);
   names.add(scene.name);urls.add(scene.url);
   if(scene.url.endsWith('.svg')){
    const data=await readFile(new URL('../public/'+scene.url,import.meta.url),'utf8');
@@ -34,7 +35,7 @@ test('Only complete signature sets have a scalable scene and no unused scenes sh
  }
  const files=await readdir(new URL('../public/art/',import.meta.url));
  assert.deepEqual(files.filter(f=>f.startsWith('runway-')).map(f=>'art/'+f).sort(),[...urls].sort());
- assert.equal(urls.size,14)
+ assert.equal(urls.size,20)
 });
 
 test('Late images never replace the current outfit or the default background',async t=>{

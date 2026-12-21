@@ -1,7 +1,7 @@
 import {tiers,floors} from './farm.js';
 
 // A mounted garden keeps its own scroll position across inventory changes.
-export function gardenGestures(root,state,execute,tone,simple){
+export function gardenGestures(root,state,execute,tone,simple,updatePlots){
  const $=q=>root.querySelector(q);
  let altitude=0,offset=0,visibility,destination,unbind;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,7 +53,12 @@ export function gardenGestures(root,state,execute,tone,simple){
   disconnect();
   if(typeof IntersectionObserver!=='undefined'){
    visibility=new IntersectionObserver(entries=>{
-    for(const {target,isIntersecting} of entries)target.classList.toggle('outOfView',!isIntersecting)
+    if(!grove.isConnected)return;
+    for(const {target,isIntersecting} of entries){
+     if(isIntersecting&&target.classList.contains('outOfView')){
+      target.classList.remove('outOfView');updatePlots(target)
+     }else if(!isIntersecting)target.classList.add('outOfView')
+    }
    },{root:grove,rootMargin:'72px 0px'});
    for(const row of rows)visibility.observe(row)
   }

@@ -9,11 +9,15 @@ import {habitatScene} from './pet-habitat.js';
 // watering or gift, along with its receipt, when opening their friends list.
 export function visits({visit,dialog,button,esc,user,popup,names,save}){
  const mount=afterPaint();
- let view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,charms,sent,area=0,request=0;
+ let rosterScroll=0,view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,charms,sent,area=0,request=0;
  function reset(){
   request++;mount.cancel();scene?.dispose();scene=null;viewer?.stop();viewer=null
  }
  popup.addEventListener('close',reset);
+ popup.addEventListener('cancel',e=>{
+  if(popup.querySelector('.visitStage.full')){e.preventDefault();open('visitFull')}
+  else if(popup.querySelector('.visitStage')){e.preventDefault();open('friends')}
+ });
  function garden(){
   const now=Date.now(),floors=terraces.slice(0,tiers(guest)).map(()=>[]);
   for(let i=0;i<guest.plots.length;i++)floors[tierOf(guest,i)].push(i);
@@ -44,7 +48,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
    '<div class="visitActions">'+actions+'</div>'+
    '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">⛶</button>','',
-   button('friends','‹ Bạn')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
+   button('friends','‹ Về')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
    '<button data-farm="dismiss" aria-label="Đóng">×</button>');
   popup.querySelector('.visitWho').prepend(popup.querySelector('#visitTitle'));
   for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
@@ -124,6 +128,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    return
   }
   if(!['friends','visit','visitGift','visitWater'].includes(op))return;
+  if(op==='visit')rosterScroll=popup.scrollTop;
   const previous=view;reset();view='';
   const turn=request;
   const visible=()=>request===turn&&popup.open&&popup.isConnected;
@@ -139,7 +144,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     dialog('Ghé thăm',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
      '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm 25% thời gian chờ.</p>'+
      (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit','<span class="friendInitial">'+esc([...a.name][0]||'?')+'</span><b>'+esc(a.name)+'</b><span>›</span>',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
-    return
+    popup.scrollTop=rosterScroll;return
    }
    if(op==='visit'){
     friend=roster[n];

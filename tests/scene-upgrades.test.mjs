@@ -32,11 +32,11 @@ test('distant surfaces remove collapsed faces and keep different colours separat
  assert.equal(a[6],1);assert.equal(a[33],0)
 });
 
-test('each avatar has a thumbnail per set and all five tiers are available',async()=>{
+test('each avatar has a thumbnail per set and all six tiers are available',async()=>{
  for(const hero of [0,1]){
   const sets=lookup(hero,0).cells.get(0);
   assert.equal(sets.size,setCount);
-  assert.equal(new Set([...sets.keys()].map(id=>tierOfSet(id,hero))).size,5);
+  assert.equal(new Set([...sets.keys()].map(id=>tierOfSet(id,hero))).size,6);
   for(const i of sheets.keys()){
    const file=await readFile(new URL('../public/art/fitting-'+hero+'-'+i+'.webp',import.meta.url));
    assert.equal(file.toString('ascii',12,16),'VP8X');

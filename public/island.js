@@ -634,15 +634,15 @@ export async function enterIsland(user,sendRoom){
  },{passive:true});
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({
-   ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:()=>!closed('fish')&&handlers.fish()
+   ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&openSide(loadTank,null,true,resumeView)
   }))
  }
- function openSide(load,joinCode,direct=false){
+ function openSide(load,joinCode,direct=false,resumeView){
   return openMode(load,lib=>{
    close();closeSideGame();
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
-   const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();cloud.resume?.();if(!direct)modePicker()};
+   const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
@@ -762,7 +762,7 @@ export async function enterIsland(user,sendRoom){
  document.addEventListener('keydown',e=>{
   if($('#friendPicker')?.open||$('#roomNotice')?.open)return;
   if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(mode==='join'||mode==='joinPhoto')handlers.enter();if(mode==='profile')handlers.rename();}
-  if(e.key==='Escape'&&!modal.open&&sideGame){sideGame.back();return}
+  if(e.key==='Escape'&&!modal.open&&sideGame){e.preventDefault();sideGame.back();return}
   if(e.key==='Escape'&&!modal.open&&!$('#duels').hidden){duels.back();return}
   if(e.key==='Escape'&&!modal.open&&!$('#kitchen').hidden){kitchen.back();return}
   if(e.key==='Escape'&&!modal.open&&!$('#colorGame').hidden){puzzles?.back();return}

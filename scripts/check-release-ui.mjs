@@ -62,7 +62,26 @@ test('Owned pets and hatchable species occupy separate graded lists',async t=>{
  await owned.first().waitFor();
  await ordered(owned,'grade');
  const ids=await owned.evaluateAll(cards=>cards.map(c=>+c.dataset.index).sort((a,b)=>a-b));
- assert.deepEqual(ids,Array.from({length:16},(_,i)=>i+1))
+ assert.deepEqual(ids,Array.from({length:16},(_,i)=>i+1));
+ await p.setViewportSize({width:320,height:568});
+ const tab=i=>tap(p,'.nurseryTabs [data-index="'+i+'"]');
+ await tab(1);
+ await tap(p,'.speciesCard[data-index="3"]');
+ await tap(p,'header [data-farm=exit]');
+ await p.waitForSelector('.speciesCard[data-index="3"]');
+ assert.equal(await p.locator('.mapWindow').count(),0);
+ await tab(3);await tap(p,'.isle[data-index="0"]');
+ await p.waitForSelector('.clearing:not([data-arriving])');
+ await tap(p,'#gameChatToggle');
+ const back=()=>p.evaluate(()=>window.anh3Back());
+ assert.ok(await back());await p.waitForSelector('#gameChat',{state:'hidden'});
+ await tap(p,'.residents [data-index="3"]');
+ const panel=await p.locator('.carePanel').boundingBox(),strip=await p.locator('.residents').boundingBox();
+ assert.ok(panel.y+panel.height<strip.y);
+ await tap(p,'.petSummary');await p.keyboard.press('Escape');
+ await p.waitForSelector('.residents .chosen[data-index="3"]');
+ await back();await p.waitForSelector('.carePanel',{state:'hidden'});
+ await back();await p.waitForSelector('.mapWindow')
 });
 
 test('Island selection preserves the camera and concurrent jobs pay their own pet',async t=>{
@@ -112,7 +131,14 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .wanderer.chosen[data-index="3"]');
  await p.waitForFunction(()=>document.querySelector('.wanderer.chosen').style.width!=='');
  const beforeMove=await positions();
- await p.touchscreen.tap(187,604);
+ // A moving pet can cross a fixed tap position. Pick exposed ground in the cove.
+ const ground=await p.evaluate(()=>{
+  for(const y of [604,590,570,545])for(const x of [187,213,156,225]){
+   if(document.elementFromPoint(x,y)?.matches('.livePets,.petWorld,.clearing'))return [x,y]
+  }
+ });
+ assert.ok(ground);
+ await p.touchscreen.tap(...ground);
  await p.waitForFunction(old=>{
   const el=document.querySelector('.wanderer.chosen[data-index="3"]');
   return !!el&&el.style.transform!==old
@@ -134,7 +160,9 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  await p.waitForSelector('.carePanel [data-farm=gather][data-index="1"]');
  assert.match(await panel.innerText(),/Gom hạt/);
  assert.equal(await panel.locator('.petDish').count(),0);
- await tap(p,'.zoneHeading [data-farm=homes][data-index="-1"]');
+ await tap(p,'.zoneHeading [data-farm=back]');
+ await p.waitForSelector('.carePanel',{state:'hidden'});
+ await tap(p,'.zoneHeading [data-farm=back]');
  await p.waitForSelector('.postStatus[data-shifts="0"]');
  assert.match(await p.innerText('[data-shifts="0"]'),/2 Pet/);
  await p.clock.setFixedTime(new Date(jobs[0].ready+1));
@@ -190,7 +218,31 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'[data-reef=tab][data-id="3"]');
  await p.waitForSelector('.seabed .r-shell');
  assert.equal(await p.locator('.diveRoutes .seabed').count(),4);
- assert.ok(await p.isHidden('#reefTip'))
+ assert.ok(await p.isHidden('#reefTip'));
+ await tap(p,'[data-reef=close]');
+ await tap(p,'.bar [data-reef=library]');
+ await tap(p,'[data-reef=species]');
+ await p.evaluate(()=>window.anh3Back());
+ await p.waitForSelector('.indexFilter');
+ await tap(p,'[data-reef=close]');
+ await tap(p,'.bar [data-reef=book]');
+ await tap(p,'[data-reef=species]');
+ await tap(p,'[data-reef=close]');
+ await p.waitForSelector('.schoolLayout');
+ await tap(p,'[data-reef=close]');
+ await tap(p,'header [data-reef=pantry]');
+ await tap(p,'dialog[open] [data-reef=prizes]');
+ await p.waitForSelector('.feedSupply.prizes');
+ await tap(p,'[data-reef=close]');
+ await p.waitForSelector('.feedSupply:not(.prizes)');
+ await tap(p,'[data-reef=close]');
+ await tap(p,'.bar [data-reef=shop]');
+ await tap(p,'[data-reef=shelf][data-id="1"]');
+ const balance=(await save(p)).aquarium.pearls;
+ await tap(p,'[data-reef=place][data-id="0"]');
+ await p.evaluate(()=>window.anh3Back());
+ await p.waitForSelector('[data-reef=place][data-id="0"]');
+ assert.equal((await save(p)).aquarium.pearls,balance)
 });
 
 test('Admin and recovery use an isolated local database',()=>checkAdmin(browser));

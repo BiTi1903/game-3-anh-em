@@ -1,6 +1,6 @@
 import {hasCoreLook} from './outfit-sets.js';
 
-// Only these complete signature outfits change the shared lobby, mirror and photo scene.
+// Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([
  [21,'Thác Mộc Lan','ffc5a6',1,'svg'],
  [22,'Vũ hội Lam Ngọc','ffe5ae',2,'svg'],
@@ -18,6 +18,18 @@ const locations=new Map([
  [120,'Lâu Đài Cực Quang','9efce8',14,'webp']
 ].map(([id,name,tint,rank,ext])=>[id,{id,name,tint:'#'+tint,rank,url:'art/runway-'+id+'.'+ext}]));
 
+// Keyed by permanent shirt IDs. Retiring a set does not move the others.
+for(const [name,file,tint,pairs] of [
+ ['Phòng khiêu vũ','velvet','#ffd9af',[27,49,63,67,75,83]],
+ ['Rừng đom đóm','grove','#a3ffee',[33,37,53,57,73,85,87,93,103]],
+ ['Vịnh ngọc','bay','#b4f6ff',[35,43,55,77,105]],
+ ['Đồi trăng','moon','#dedcff',[51,59,65,79,81,89,107,109]],
+ ['Phố ánh sáng','neon','#ffb7fc',[45,97,99,101]],
+ ['Vườn đèn lồng','lantern','#ffccab',[41,47,61,69,71,91,95]]
+]){
+ const theme={id:file,name,tint,rank:0,url:'art/runway-'+file+'.svg'};
+ for(const pair of pairs){locations.set(pair,theme);locations.set(pair+1,theme)}
+}
 export function fashionScene(look){
  const scene=locations.get(look?.[21]);
  if(scene&&hasCoreLook(look))return scene

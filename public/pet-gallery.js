@@ -14,5 +14,5 @@ export function gallery(page){
   tile.getContext('2d').drawImage(scratch,0,0,100,100);
   return tile
  });
- return {update:queue.update,dispose(){queue.dispose();render?.dispose()}}
+ return {update:queue.update,reset:queue.reset,dispose(){queue.dispose();render?.dispose()}}
 }

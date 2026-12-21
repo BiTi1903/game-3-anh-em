@@ -551,3 +551,42 @@
 @media(max-height:440px){
  #tableGames .lagoon .pearlClam{bottom:calc(max(8px,var(--home)) + 86px);min-height:38px;padding:4px 10px;font-size:12px}
 }
+
+#tableGames .lagoon .reefTitle{min-width:0;overflow:hidden}
+#tableGames .lagoon .reefTitle :is(strong,.water){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tableGames .lagoon .reefHead [data-reef=close]{width:auto;min-width:50px;height:44px;font-size:14px;padding:0 7px;border-radius:16px;white-space:nowrap}
+#tableGames .lagoon .reefPrizes{position:absolute;right:var(--edge);top:calc(var(--top) + 58px);z-index:3;font:900 14px Nunito,sans-serif;background:linear-gradient(#fff4cd,#ffce64);color:#61421b;border:2px solid #fff9d4;box-shadow:0 3px 8px #193e675c;border-radius:22px;min-height:44px}
+#tableGames .lagoon .feedSupply{grid-template-columns:1fr}
+#tableGames .lagoon .feedSupply.prizes .feedBag,#tableGames .lagoon .feedSupply:not(.prizes) .feedQuests,.lagoon .reefPrizes[hidden]{display:none}
+#tableGames .lagoon dialog:has(.feedSupply){width:min(94%,462px)}
+#tableGames .lagoon .feedSupply button{min-height:44px}
+#tableGames .lagoon button.pearlClam[data-stage]{display:grid;place-items:center;gap:0;background:none;color:white;text-shadow:0 1px 4px #123755;border:none;box-shadow:none;padding:0;min-width:62px;bottom:calc(max(var(--home),10px) + 88px)}
+#tableGames .lagoon button.pearlClam[hidden][data-stage],#tableGames .lagoon.reefCinema .pearlClam[data-stage]{display:none}
+#tableGames .lagoon button.pearlClam svg{width:62px;height:52px;display:block;filter:drop-shadow(0 3px 4px #06235066)}
+.pearlClam b:not(:empty){min-width:42px;background:#083d61dc;padding:2px 6px;border-radius:12px;margin-top:-4px;z-index:1}
+.pearlClam svg circle,.clamLid{transform-origin:36px 46px}
+.pearlClam[data-stage="0"] circle{display:none}
+.pearlClam[data-stage="0"] .clamLid{transform:scaleY(.33)}
+.pearlClam[data-stage="1"] circle{transform:scale(.49)}
+.pearlClam[data-stage="2"] circle{transform:scale(.68)}
+.pearlClam[data-stage="3"] circle{transform:scale(.85)}
+.pearlClam[data-light=near] svg{filter:drop-shadow(0 0 5px #ffd75a)}
+.pearlClam[data-light=full] svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 11px #ffca24)}
+@media(prefers-reduced-motion:no-preference){
+ .pearlClam[data-light=full] circle{animation:pearllight 1.65s ease-in-out infinite alternate}
+ @keyframes pearllight{to{transform:translateY(-5px) scale(1.12)}}
+}
+@media(max-width:399px){
+ #tableGames .lagoon header .reefTitle strong{font-size:12px}
+ #tableGames .lagoon header .reefTitle .water{font-size:11px}
+ #tableGames .lagoon header [data-reef=pantry]{font-size:12px;max-width:87px;overflow:hidden}
+ #tableGames .lagoon header [data-reef=pantry] small{font-size:11px}
+ #tableGames .lagoon dialog:has(.feedSupply) .reefHead h3{font-size:15px}
+}
+@media(max-height:445px){
+ #tableGames .lagoon button.pearlClam[data-stage]{bottom:calc(max(6px,var(--home)) + 68px)}
+ #tableGames .lagoon button.pearlClam svg{width:48px;height:40px}
+}
+@media(max-height:445px){
+ #tableGames .lagoon .reefView.expanded{grid-template-columns:repeat(2,44px)}
+}

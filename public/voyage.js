@@ -1,3 +1,4 @@
+import {hasCoreLook} from './outfit-sets.js';
 import {festival} from './festival.js';
 import {gala} from './gala.js';
 import {atelier} from './atelier.js';
@@ -16,7 +17,7 @@ export function voyage(look,body,head,limbs,kit,motion){
  for(const [slot,start] of [[21,41],[23,40],[43,25],[28,23]]){
   const index=look[slot]-start;
   if(index<28)continue;
-  if(index>=58){festival(index,slot,body,head,limbs,kit,motion);continue}
+  if(index>=58){festival(index,slot,body,head,limbs,kit,motion,slot===28&&hasCoreLook(look));continue}
   if(index>=40){gala(index,slot,body,head,limbs,kit,motion);continue}
   const [cloth,edge,accent]=atelier[index].colors;
   const cut=(index-28)>>1,boy=index%2;

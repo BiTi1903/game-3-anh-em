@@ -25,9 +25,11 @@ function setParts(index,h){
 export function matchingSet(hero,slot,id){
  return designs.findIndex((_,i)=>setParts(i,hero)[slot]===id)
 }
-export const tiers=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+export const tiers=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại','Hào Quang'];
 export function tierOfSet(index,hero){
- const value=Object.entries(setParts(index,hero)).reduce((n,[k,id])=>n+priceOf(+k,id),0);
+ const parts=setParts(index,hero);
+ if(parts[21]>=115&&parts[21]<=120)return 5;
+ const value=Object.entries(parts).reduce((n,[k,id])=>n+priceOf(+k,id),0);
  return value<2200?0:value<3800?1:value<5300?2:value<7000?3:4
 }
 export function outfitSet(user,index,base=user.look){

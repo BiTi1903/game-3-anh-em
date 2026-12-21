@@ -44,7 +44,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal.panSheet .boardHint button{min-height:36px;padding-inline:6px}
 #kitchen .aimName{translate:-50% calc(-100% - 12px)}
 #kitchen .panTop button{min-width:36px;min-height:36px}
-#modal.closetView #categories10{grid-template-columns:.68fr 1fr 1.15fr 1.07fr;gap:4px}
+#modal.closetView #categories10{grid-template-columns:.76fr 1.25fr .8fr .8fr 1.22fr;gap:4px}
 #modal.closetView #categories10 button{min-width:0;white-space:nowrap;font-size:clamp(11px,2.8vw,15px);min-height:44px;padding:3px 0}
 #modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
 #modal.closetView #types10 button{flex:1 0 auto;white-space:nowrap;min-width:62px;height:39px;padding-inline:10px;scroll-snap-align:center}
@@ -210,6 +210,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 #modal [data-tier="2"]{--rarity:#9f5bde}
 #modal [data-tier="3"]{--rarity:#f69b2b}
 #modal [data-tier="4"]{--rarity:#e34380}
+#modal [data-tier="5"]{--rarity:#9141c0;background-image:linear-gradient(125deg,#fff6dc,#f9ecff 40%,#c5f1ff)}
 @media (orientation:landscape) and (max-height:445px){
  #modal.custom10 .closet{grid-template-columns:40% minmax(0,1fr)}
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog){grid-template-columns:repeat(2,minmax(0,1fr))}

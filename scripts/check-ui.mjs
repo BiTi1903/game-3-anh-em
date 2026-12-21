@@ -194,6 +194,8 @@ try{
  await click('nav [data-farm=tab][data-index="3"]');
  await reachable('.firstHatch [data-farm=breed][data-guided]');
  await click('[data-farm=exit]');
+ await page.waitForSelector('.gardening');
+ await click('[data-farm=exit]');
  await click('#hobbies [data-act=fish]');
  const aquarium=page.locator('.lagoon>canvas');
  const box=await aquarium.boundingBox();
@@ -230,6 +232,8 @@ try{
  await page.waitForSelector('.feedSpot[data-guided]');
  for(let i=0;i<2;i++)await page.touchscreen.tap(spot.x,spot.y);
  await page.waitForSelector('.feedSpot:not([data-guided])');
+ await click('[data-reef=exit]');
+ assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
  await click('[data-reef=exit]');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
  await click('#hobbies [data-act=fish]');
@@ -516,7 +520,9 @@ try{
  assert.match(await page.innerText('.trailTask'),/Đồng cỏ/);
  assert.match(await page.innerText('.trailHeading'),/Đang thám hiểm/);
  await farm('homes',0);
- await farm('homes',-1);
+ await click('.zoneHeading [data-farm=back]');
+ await page.waitForSelector('.trailTask');
+ await farm('nursery',3);
  assert.equal(await page.locator('.isle[aria-current=location]').getAttribute('data-land'),'0');
  await farm('tab',0);
  const gardenSize=page.viewportSize();
@@ -562,7 +568,10 @@ try{
  await farm('alias',1);
  assert.match(await page.locator('.choosePet').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
- await farm('exit');
+ // Unwind each preceding screen, including the saved position in the book.
+ for(let i=0;i<50&&await page.locator('#modal .skyFarm').isVisible();i++){
+  await page.evaluate(()=>window.anh3Back())
+ }
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
  assert.equal(await page.locator('#profile progress').getAttribute('value'),'3');
  await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
@@ -708,10 +717,10 @@ try{
  await page.waitForSelector('.pearlBank');
  assert.deepEqual((await tankState()).fish.map(f=>f.key),[1]);
  assert.match(await page.innerText('.pearlBank small'),/1 ngọc/);
- await click('[data-reef=income]');
+ await click('.lagoon dialog[open] [data-reef=income]');
  assert.equal((await tankState()).pearls,1);
  await click('[data-reef=pantry]');
- assert.ok(await page.isDisabled('[data-reef=income]'));
+ assert.ok(await page.isDisabled('.lagoon dialog[open] [data-reef=income]'));
  await page.evaluate(()=>sessionStorage.setItem('harvestNine','1'));
  await page.reload();await click('#hobbies [data-act=farm]');
  const harvest='[data-farm=collect]';
