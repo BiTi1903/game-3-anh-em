@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=15829f92c5e8';
+import {symbol} from './symbols.js?v=8175fde54238';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  cards:'<rect x="4" y="3" width="14" height="20" rx="3" fill="#70b7ff" transform="rotate(-15 11 13)"/><g transform="rotate(12 17 15)"><rect x="10" y="4" width="15" height="21" rx="3" fill="white"/><path d="M17 20q-9-8-4-10 2-1 4 2 4-5 6 0 1 3-6 8" stroke="none" fill="#f74768"/></g>',
@@ -21,7 +21,7 @@ const guides={
  kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
  colorFind:'Chạm ô có màu khác trước khi hết giờ.',
  farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
- pets:'Ấp trứng, chạm Pet trên đảo để chăm. Sổ Pet lưu các bé đã đón về.',
+ pets:'Chọn Pet để xem món bé ăn. Chạm đất trên đảo để gọi bé tới.',
  fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
 };
 export function gameMenu(act,others,offline,maps){

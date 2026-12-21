@@ -1,11 +1,11 @@
-import {amount} from './resources.js?v=15829f92c5e8';
-import {fishPower} from './fish-powers.js?v=15829f92c5e8';
-import {previewQueue} from './preview-queue.js?v=15829f92c5e8';
-import * as T from './three.module.min.js?v=15829f92c5e8';
-import {studio} from './models.js?v=15829f92c5e8';
-import {software} from './render.js?v=15829f92c5e8';
-import {swimmer} from './reef-models.js?v=15829f92c5e8';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=15829f92c5e8';
+import {amount} from './resources.js?v=8175fde54238';
+import {fishPower} from './fish-powers.js?v=8175fde54238';
+import {previewQueue} from './preview-queue.js?v=8175fde54238';
+import * as T from './three.module.min.js?v=8175fde54238';
+import {studio} from './models.js?v=8175fde54238';
+import {software} from './render.js?v=8175fde54238';
+import {swimmer} from './reef-models.js?v=8175fde54238';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=8175fde54238';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';

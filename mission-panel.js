@@ -1,4 +1,4 @@
-import {missionOrder,progress} from './growth.js?v=15829f92c5e8';
+import {missionOrder,progress} from './growth.js?v=8175fde54238';
 
 export function missionTarget(key,daily){
  if(key==='harvest')return 'farm';

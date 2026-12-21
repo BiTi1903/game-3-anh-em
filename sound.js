@@ -1,6 +1,6 @@
-import {mixer} from './score.js?v=15829f92c5e8';
-import {effect} from './effects.js?v=15829f92c5e8';
-import {petVoice} from './pet-voices.js?v=15829f92c5e8';
+import {mixer} from './score.js?v=8175fde54238';
+import {effect} from './effects.js?v=8175fde54238';
+import {petVoice} from './pet-voices.js?v=8175fde54238';
 
 // A kit schedules a whole gesture on the audio clock. Every layer belongs to
 // one gain node, so a new call can fade the previous pet without muting music.
