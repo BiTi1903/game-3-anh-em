@@ -330,7 +330,7 @@ body #modal.farmView .skyFarm header button[data-farm=fullscreen]{
  padding:0;font:22px/1 Nunito;color:#144861
 }
 body #modal.farmView .skyFarm.focusMap:not(.atHome){grid-template-rows:minmax(0,1fr);padding:0}
-#modal .skyFarm.focusMap :is(nav,.gardenDock,.nurseryTabs),#modal .skyFarm.focusMap header>:not([data-farm=fullscreen],#gameChatToggle,#roomChatToggle){display:none!important}
+#modal .skyFarm.focusMap :is(nav,.gardenDock,.nurseryTabs),#modal .skyFarm.focusMap header>:not([data-farm=fullscreen],#gameChatToggle){display:none!important}
 #modal .skyFarm.focusMap:not(.atHome) header{
  position:absolute;z-index:6;top:max(5px,var(--notch));right:max(8px,var(--safe-r));display:flex;gap:5px;align-items:center
 }
@@ -342,10 +342,6 @@ body #modal.farmView .skyFarm.focusMap.gardening .farmLayout{grid-template:100% 
 @media(max-width:400px){
  body #modal.farmView .skyFarm header:has(#gameChatToggle) .farmMoney{display:grid;grid-template-columns:16px auto;gap:1px 3px;line-height:1.1;padding:3px 6px;border-radius:12px;font-size:11px}
  body #modal.farmView .skyFarm header:has(#gameChatToggle) .farmMoney .illustration{width:16px;height:16px}
- #modal.farmView .skyFarm header:has(#roomChatToggle:not([hidden])){gap:2px}
-}
-@media(max-width:385px){
- #tableGames .lagoon header:has(#roomChatToggle:not([hidden])) .reefTitle{display:none}
 }
 @media(orientation:portrait){
  body #modal.farmView .skyFarm.focusMap.gardening .flight:not(.meadow) .grove{grid-auto-rows:min(50%,69vw)}

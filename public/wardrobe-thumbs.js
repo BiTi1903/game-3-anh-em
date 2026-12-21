@@ -25,22 +25,31 @@ export function lookup(hero,sheet){
  for(const group of cells.values())for(const id of group.keys())group.set(id,count++);
  return {cells,rows:Math.ceil(count/10)}
 }
+const sheetCache=new Map();
 export function paintSheet(hero,slot,ready,fallback){
  const sheet=sheets.findIndex(a=>a.includes(slot));
  if(sheet<0)return false;
  const {cells,rows}=lookup(hero,sheet),group=cells.get(slot);
+ const key=hero+'-'+sheet;
+ const paintWith=image=>el=>{
+  const index=group.get(+el.parentElement.dataset.opt);
+  if(index==null)return false;
+  el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
+  return true
+ };
+ const cached=sheetCache.get(key);
+ if(cached){
+  if(cached.width===1000&&cached.height===rows*100){ready(paintWith(cached));return false}
+  sheetCache.delete(key)
+ }
  const image=new Image();
  image.decoding='async';
  image.onload=()=>{
   if(image.width!==1000||image.height!==rows*100)return fallback();
-  ready(el=>{
-   const index=group.get(+el.parentElement.dataset.opt);
-   if(index==null)return false;
-   el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
-   return true
-  })
+  sheetCache.set(key,image);
+  ready(paintWith(image))
  };
  image.onerror=fallback;
- image.src='art/fitting-'+hero+'-'+sheet+'.webp';
+ image.src='art/fitting-'+key+'.webp';
  return true
 }

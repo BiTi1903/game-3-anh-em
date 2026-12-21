@@ -35,7 +35,7 @@ export function controlsLayout(user){
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
 }
 
-export function preferences({user,act,panel,modal,save,tone,mix}){
+export function preferences({user,act,panel,modal,save,refresh,tone,toast,mix}){
  const quality=['auto','speed','detail'].map((v,i)=>{
   const on=(['speed','detail'].includes(user.graphics)?user.graphics:'auto')===v;
   return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
@@ -47,10 +47,29 @@ export function preferences({user,act,panel,modal,save,tone,mix}){
  }
  const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Giao diện','compactLobby','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
+ const gift='<section class="giftBox"><h3>Mã quà tặng</h3><form class="giftForm"><input type="text" id="giftCode" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã quà" placeholder="Nhập mã quà…"><button type="submit" class="yellow">Nhận</button></form></section>';
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · tăng chi tiết')+'</small>'+option('showFps')+'</div>'+list+'</div>'+
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · tăng chi tiết')+'</small>'+option('showFps')+'</div>'+list+gift+'</div>'+
   (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary'),'settings');
  modal.querySelector('.body').scrollTop=scroll;
+ const giftForm=modal.querySelector('.giftForm');
+ if(giftForm)giftForm.onsubmit=e=>{
+  e.preventDefault();
+  const input=giftForm.querySelector('#giftCode');
+  const code=(input?.value||'').trim().toLowerCase();
+  if(!code){toast?.('Hãy nhập mã quà.');return}
+  if(code==='bitideptrai'){
+   user.coins=(user.coins||0)+10000;
+   user.giftClaims=(user.giftClaims||0)+1;
+   input.value='';
+   tone('reward');
+   (refresh||save)();
+   toast?.('Nhập mã thành công · +10.000 vàng!')
+  }else{
+   tone('error');
+   toast?.('Mã quà chưa đúng.')
+  }
+ };
  for(const el of modal.querySelectorAll('[data-volume]')){
   el.oninput=()=>{
    user[el.dataset.volume]=Number(el.value);

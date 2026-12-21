@@ -51,9 +51,12 @@ export function validEconomy(next,prev,elapsed=0,prices){
    for(let j=old+1;j<=level;j++)debit+=300*j
   }
  }
- if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30;
+ if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30&&!(next.giftClaims??0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>3000+Math.max(0,elapsed)/10)return false;
+ const giftClaims=next.giftClaims??0,prevClaims=prev.giftClaims??0;
+ const codeGain=giftClaims-prevClaims;
+ if(!Number.isSafeInteger(giftClaims)||giftClaims<0||codeGain<0||codeGain>100)return false;
  let gold=0,gems=0;
  const claimed=next.daily?.claimed||[];
  if(!Array.isArray(claimed)||new Set(claimed).size!==claimed.length||
@@ -69,7 +72,7 @@ export function validEconomy(next,prev,elapsed=0,prices){
  }
  const exchanged=(prev.gems??30)+gems-(next.gems??30);
  if(exchanged<0||exchanged%10!==0)return false;
- const reward=next.coins+debit-prev.coins-gold-exchanged*30;
+ const reward=next.coins+debit-prev.coins-gold-exchanged*30-codeGain*10000;
  // The color game grants 8 XP per level. Other modes grant at most 9 gold per XP.
  const rate=Math.max(9,Math.min(10000,next.colorBest||0)+2);
  return reward<=gain*rate

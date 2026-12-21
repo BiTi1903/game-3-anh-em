@@ -437,13 +437,27 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
 
   if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code)
  });
- listen(window,'keyup',e=>keys.delete(e.code));listen(window,'blur',()=>{keys.clear();releaseStick();look=null;score.hush()});
- listen(canvas,'pointerdown',e=>{if(won||look)return;canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch}});
+ let mouseLook=null;
+ listen(window,'keyup',e=>keys.delete(e.code));listen(window,'blur',()=>{keys.clear();releaseStick();look=null;mouseLook=null;score.hush()});
+ listen(canvas,'pointerdown',e=>{if(won||look)return;mouseLook=null;canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch}});
  listen(canvas,'pointermove',e=>{
-  if(e.pointerId!==look?.id)return;
-  p.yaw=look.yaw-(e.clientX-look.x)/Math.min(296,root.clientWidth*.36);
-  p.pitch=clamp(look.pitch-(e.clientY-look.y)/Math.min(395,root.clientHeight*.65),-.94,.53)
+  if(e.pointerId===look?.id){
+   p.yaw=look.yaw-(e.clientX-look.x)/Math.min(296,root.clientWidth*.36);
+   p.pitch=clamp(look.pitch-(e.clientY-look.y)/Math.min(395,root.clientHeight*.65),-.94,.53);
+   return
+  }
+  if(e.pointerType!=='mouse'||look||won||document.querySelector('dialog[open]')){mouseLook=null;return}
+  if(mouseLook){
+   const dx=e.clientX-mouseLook.x,dy=e.clientY-mouseLook.y;
+   if(Math.abs(dx)<160&&Math.abs(dy)<160){
+    const sens=.65+(user.sensitivity??50)*.007;
+    p.yaw-=dx*sens/Math.min(296,root.clientWidth*.36);
+    p.pitch=clamp(p.pitch-dy*sens/Math.min(395,root.clientHeight*.65),-.94,.53)
+   }
+  }
+  mouseLook={x:e.clientX,y:e.clientY}
  });
+ listen(canvas,'pointerleave',()=>{mouseLook=null});
  listen(canvas,'lostpointercapture',e=>{if(look?.id===e.pointerId)look=null});
  function move(e){
   if(stickId!==e.pointerId||!stick.hasPointerCapture(e.pointerId))return;
@@ -454,7 +468,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  listen(stick,'pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);move(e)});
  listen(stick,'pointermove',move);listen(stick,'lostpointercapture',e=>{if(e.pointerId===stickId)releaseStick()});
  function releaseStick(){stickId=null;joy={x:0,y:0};stick.firstElementChild.style.translate=''}
- listen(window,'orientationchange',()=>{releaseStick();look=null});
+ listen(window,'orientationchange',()=>{releaseStick();look=null;mouseLook=null});
  listen(root,'click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
   if(b.dataset.m!=='music')tone(b.dataset.m==='next'?'nextMaze':b.dataset.m);

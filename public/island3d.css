@@ -449,7 +449,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #lobby #menu button>.symbol{width:65%;height:56%;margin-bottom:4px}
 #lobby #stage.groupStage #heroName{font-size:clamp(12px,2vmin,18px);max-width:min(39vw,340px)}
 @media(orientation:portrait){#lobby #stage.groupStage #heroName{max-width:55vw}}
-@media(orientation:landscape){#lobby #stage.groupStage #hero{width:91%}}
+@media(orientation:landscape){#lobby #stage.groupStage{width:calc(46 * var(--u))}#lobby #stage.groupStage #hero{width:100%}}
 
 #kitchen .snapKitchen{position:absolute;right:var(--edge);top:calc(var(--top) + 46px);width:41px;height:41px;border-radius:50%;background:#fff7e9;color:#1d5861;border:2px solid white;box-shadow:0 3px 0 #64383059;padding:7px}
 .snapKitchen svg{width:100%;height:100%}

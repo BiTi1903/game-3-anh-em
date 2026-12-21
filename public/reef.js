@@ -91,8 +91,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
  }
  function density(){
   if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
-  const budget=small?400000:detail?1440000:880000;
-  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1:2,Math.sqrt(budget/(w*h)))*scale)
+  const budget=small?520000:detail?1800000:1200000;
+  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1.25:2,Math.sqrt(budget/(w*h)))*scale)
  }
  function resize(){
   if(w===canvas.clientWidth&&h===canvas.clientHeight)return;

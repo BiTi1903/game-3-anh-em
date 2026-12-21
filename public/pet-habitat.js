@@ -442,7 +442,7 @@ export function habitatScene(user){
   // Keep a GPU slot free for a new camera or selection on constrained
   // devices. Coalesce gestures while both submissions are in flight.
   if(gate.busy(small&&!dirty?1:2))return;
-  if(pending.length&&!dirty){
+  if(pending.length&&!dirty&&(!actors.size||pacing.fps>=42||!gate.busy(1))){
    const {button,index}=pending.shift();place(attach(button,index));dirty=true;
    if(!pending.length)host.removeAttribute('aria-busy')
   }

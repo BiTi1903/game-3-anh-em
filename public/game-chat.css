@@ -300,28 +300,15 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle[aria-expand
 /* The same colours and symbols stay with the channel inside the composer. */
 #gameChatToggle span{display:none}
 #lobby #plazaChat:not(.open){display:flex;flex-direction:row;gap:4px;align-items:center}
-#lobby #plazaChat .plazaToggle svg,:is(#plazaChat,#gameChat) button[data-channel] svg{height:17px;width:17px;flex:none}
-body #lobby #plazaChat .plazaToggle:not([hidden]){padding:4px 8px;gap:4px;font-size:13px}
+#lobby #plazaChat .plazaToggle svg,:is(#plazaChat,#gameChat) .chatScope svg{height:17px;width:17px;flex:none}
+#lobby #plazaChat .plazaPanelHead .chatScope,#gameChat .gcHead .chatScope{display:inline-flex;align-items:center;gap:5px}
+body #lobby #plazaChat .plazaToggle:not([hidden]){padding:4px 9px;gap:4px;font-size:13px;line-height:1.1}
 body #lobby #plazaChat.open button.plazaToggle{display:none}
-body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=lobby],body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.withRoom{color:#103953;background:linear-gradient(#a9fcff,#53d9e5);text-shadow:none}
-body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=room],body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #roomChatToggle{
+body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=lobby]{color:#103953;background:linear-gradient(#a9fcff,#53d9e5);text-shadow:none}
+body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=room],body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.inRoom{
  color:#64380c;background:linear-gradient(#fff6a2,#ffc455);text-shadow:none
 }
-body #roomChatToggle,body #gameChatToggle.withRoom{
- position:relative;display:flex;align-items:center;justify-content:center;flex-flow:column;
- width:42px;height:42px;flex:0 0 42px;pointer-events:auto;gap:1px;padding:0;
- font:11px/1 Nunito;border-radius:15px;border:1px solid #12375cb0;
- box-shadow:0 2px 0 #12375c9c,inset 0 2px #fff6
-}
-body #gameChatToggle.withRoom span{display:block}
-body #gameChatToggle.withRoom svg,body #roomChatToggle svg{width:20px;height:20px}
-#roomChatToggle i{position:absolute;right:-3px;top:-3px;border-radius:12px;padding:2px 4px;font:11px Nunito;color:white;background:#db2a57}
-#lobby #plazaChat .plazaPanelHead [data-channel],#gameChat .gcHead [data-channel]{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;padding:4px 7px;width:auto;min-height:38px}
-#lobby #plazaChat .plazaPanelHead [data-channel=room][aria-pressed=true],#gameChat .gcHead [data-channel=room][aria-pressed=true]{background:#ffda78;color:#553913}
+body #gameChatToggle.inRoom span{display:none}
 @media(max-width:370px){
  body #lobby #plazaChat .plazaToggle:not([hidden]){flex-direction:column;font-size:11px;line-height:1;gap:1px;padding:3px 8px}
- #gameChat .gcHead [data-channel] svg{display:none}
-}
-@media(orientation:portrait) and (max-width:480px){
- body #lobby #plazaChat:not(.open):has([data-chat=room]:not([hidden])){top:calc(var(--notch,0px) + clamp(98px,14.4dvh,126px))}
 }

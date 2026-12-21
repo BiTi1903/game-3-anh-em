@@ -1030,9 +1030,22 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   return 'tab/'+v.tab
  }
  function rememberRoute(){
-  if(previousView&&route(previousView)!==route({tab,section,zone,detail})){
-   trail.push(previousView);
-   if(trail.length>48)trail.shift()
+  if(previousView){
+   const prevRoute=route(previousView),currRoute=route({tab,section,zone,detail});
+   if(prevRoute!==currRoute){
+    // Collapse direct island-to-island hops so Back returns straight to the island map.
+    const sameIslandLevel=previousView.tab===3&&previousView.section===3&&previousView.zone>=0&&!previousView.detail&&tab===3&&section===3&&zone>=0&&!detail;
+    if(!sameIslandLevel){
+     const existing=trail.findIndex(v=>route(v)===currRoute);
+     if(existing>=0)trail.splice(existing);
+     else{
+      const prevIdx=trail.findIndex(v=>route(v)===prevRoute);
+      if(prevIdx>=0)trail.splice(prevIdx);
+      trail.push(previousView);
+      if(trail.length>16)trail.shift()
+     }
+    }
+   }
   }
   previousView=null
  }
@@ -1457,7 +1470,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
   if(op==='exit'||op==='back'){back();return}
-  if(op!=='resident'&&op!=='hideCare')previousView=snapshot();else previousView=null;
+  if(op==='tab'){trail.length=0;previousView=null}
+  else if(op!=='resident'&&op!=='hideCare')previousView=snapshot();
+  else previousView=null;
   if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}
   if(switching){tabJob.cancel();switching=false;if(op!=='tab')updateTabs()}
   if(reel){clearTimeout(reel);reel=0;if(detail)showPet()}

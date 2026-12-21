@@ -81,6 +81,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    const old=others.get(p.id);if(old?.key===key)continue;
    if(old){S.clear(old.a);old.a.removeFromParent()}
    const other=S.chef(scene,p.hero,p.look,'',true,false);
+   other.bounds=new T.Box3().setFromObject(other.a);
    other.key=key;others.set(p.id,other)
   }
   canvas.dataset.players=members.length;
@@ -129,19 +130,36 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const portrait=petView&&tile&&!crop;
   const target=crop?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
   const width=Math.max(Math.abs(bounds.max.x),Math.abs(bounds.min.x),Math.abs(bounds.min.z),Math.abs(bounds.max.z));
-  const half=(bounds.max.y-bounds.min.y)/2;
+  const spacing=lineup.length>2?1.34:1.48;
+  let groupMinX=Infinity,groupMaxX=-Infinity,groupMinY=bounds.min.y,groupMaxY=bounds.max.y;
+  if(others.size){
+   for(const [i,p] of lineup.entries()){
+    const b=p.id===self?bounds:others.get(p.id)?.bounds;
+    if(!b)continue;
+    const x=(i-(lineup.length-1)/2)*spacing;
+    const pad=Math.max(Math.abs(b.min.z),Math.abs(b.max.z))*.18;
+    groupMinX=Math.min(groupMinX,x+b.min.x-pad);
+    groupMaxX=Math.max(groupMaxX,x+b.max.x+pad);
+    groupMinY=Math.min(groupMinY,b.min.y);
+    groupMaxY=Math.max(groupMaxY,b.max.y)
+   }
+  }
+  const hasGroup=others.size&&Number.isFinite(groupMinX);
+  const half=((hasGroup?groupMaxY:bounds.max.y)-(hasGroup?groupMinY:bounds.min.y))/2;
   const span=portrait?half*1.05:crop?petView&&!tile&&crop[1]>=1?Math.max(.76,crop[1]*.72):crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
   const margin=fitting?Math.min(w*.22,54):0;
-  const need=portrait?Math.max(bounds.max.x,-bounds.min.x)*1.06:others.size?(lineup.length-1)*.72+.88:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
+  const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,(lineup.length-1)*.74+.92)*1.1:0;
+  const need=portrait?Math.max(bounds.max.x,-bounds.min.x)*1.06:hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
   const a=Math.max(span,need*h/(w-2*margin),tilt&&!crop?Math.hypot(half,width)*1.08:0);
   cam.left=-a*w/h;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
-  cam.position.set(0,(lobby?bounds.min.y+a*.92:target)+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
+  const camX=hasGroup?(groupMinX+groupMaxX)/2:0;
+  cam.position.set(camX,(lobby?(hasGroup?groupMinY:bounds.min.y)+a*.92:target)+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
   cam.updateProjectionMatrix();model.a.rotation.y=angle+poseAngle(displayPose)+(idle?Math.sin(stamp*.00085)*.14:0);
   if(lobby){
    for(const [i,p] of lineup.entries()){
     const rig=p.id===self?model:others.get(p.id);
     const offset=i-(lineup.length-1)/2;
-    rig.a.position.x=offset*1.44;
+    rig.a.position.x=offset*spacing;
     rig.a.position.z=-Math.abs(offset)*.25;
     rig.a.rotation.y=poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
     if(p.id!==self&&idle&&!limited){
@@ -228,16 +246,18 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const previous=lastPose;lastPose=pose;tap=-1;cancelAnimationFrame(frame);
   const cached=cache.get(pose);
   cache.delete(pose);
+  let evicted=null;
   if(model){
    model.a.removeFromParent();
    if(mirror&&!from){
     cache.set(previous,{model,bounds,outfit:base?.park()});
-    if(cache.size>(limited?2:4)){
+    if(cache.size>(limited?5:12)){
      const [key,entry]=cache.entries().next().value;
-     cache.delete(key);release(entry)
+     cache.delete(key);evicted=entry
     }
    }else S.clear(model.a)
   }
+  if(evicted)setTimeout(()=>release(evicted),0);
   if(cached){model=cached.model;if(cached.outfit)base.restore(cached.outfit);scene.add(model.a)}
   else model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery,base);
   displayPose=i===-1?0:l[38];
@@ -308,9 +328,9 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  let drawn=false;
  function tryLook(look){
   fitting.cancel();
-  if(!drawn){drawn=true;v.dress(hero,look,focus);return}
-  // Paint the selection and price before rebuilding any missing garments.
-  fitting.run(()=>{if(!disposed&&canvas.isConnected){v.dress(hero,look,focus);if(!focus&&!look[38])v.react(.65)}})
+  const initial=!drawn;drawn=true;
+  // Paint the modal, selection and price before rebuilding any garments.
+  fitting.run(()=>{if(!disposed&&canvas.isConnected){v.dress(hero,look,focus);if(!initial&&!focus&&!look[38])v.react(.65)}})
  }
  const mini=document.createElement('canvas');let thumb;
  let x,disposed=false,job=0,visibility,dragFrame=0,turn=0;
@@ -550,22 +570,23 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    else $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử Set',true)+btn('category',10,'♡ Bộ đã lưu');
    const host=$('#swatch10');
    host.className='illustrated looks';
+   const packs=new Map();
    host.innerHTML=Array.from({length:setCount},(_,rank)=>{
     const i=setCount-1-rank;
     const item=outfitSet(user,i,saved);
+    packs.set(i,item);
     const info=viewOnly?'':item.price?item.price+' vàng':'Đã có';
     return btn('outfits',i,'<canvas width="100" height="100"></canvas><span>'+item.name+(info?'<small>'+info+'</small>':'')+'</span>',i===setIndex)
    }).join('');
-   host.scrollTop=0;tiles([])
-  }
-  if(redraw){
-   for(const el of $('#swatch10').querySelectorAll('button[data-opt]')){
-    const item=outfitSet(user,+el.dataset.opt,saved);
-    el.dataset.tier=tierOfSet(+el.dataset.opt,hero);
+   host.scrollTop=0;tiles([]);
+   const wornLook=user.look.join();
+   for(const el of host.querySelectorAll('button[data-opt]')){
+    const id=+el.dataset.opt,item=packs.get(id);
+    el.dataset.tier=tierOfSet(id,hero);
     el.title=tiers[el.dataset.tier]+' · '+item.name;
     offerState(el,{owned:!item.price,price:item.price});
-    el.classList.toggle('worn',!viewOnly&&!item.price&&item.look.join()===user.look.join());
-    el.setAttribute('aria-pressed',String(+el.dataset.opt===setIndex))
+    el.classList.toggle('worn',!viewOnly&&!item.price&&item.look.join()===wornLook);
+    el.setAttribute('aria-pressed',String(id===setIndex))
    }
    filterItems()
   }else selectOnly(setIndex);
