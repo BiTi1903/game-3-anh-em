@@ -1,7 +1,9 @@
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=2d5f5f10b163';
-import {potStyle,sprout,produce} from './planters.js?v=2d5f5f10b163';
-import {afterPaint} from './after-paint.js?v=2d5f5f10b163';
-import {habitatScene} from './pet-habitat.js?v=2d5f5f10b163';
+import {farmIcon} from './farm-art.js?v=15829f92c5e8';
+import {glyph} from './scene-ui.js?v=15829f92c5e8';
+import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=15829f92c5e8';
+import {potStyle,sprout,produce} from './planters.js?v=15829f92c5e8';
+import {afterPaint} from './after-paint.js?v=15829f92c5e8';
+import {habitatScene} from './pet-habitat.js?v=15829f92c5e8';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -17,27 +19,33 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   for(let i=0;i<guest.plots.length;i++)floors[tierOf(guest,i)].push(i);
   const rows=floors.map((floor,n)=>{
    const [name]=terraces[n],pots=[];
-   let ripe=0;
+   let ripe=0,growing=0;
    for(const i of floor){
     const p=guest.plots[i],ready=p&&p.ready<=now;
-    if(ready)ripe++;
+    if(ready)ripe++;else if(p)growing++;
     const plant=!p?'':ready?'<img alt="Chín" src="'+produce(p.crop)+'">':sprout(p.crop,'leaves');
     pots.push('<i class="guestPot" style="'+potStyle(n,guest.pots[potKey(guest,i)])+'">'+plant+'</i>')
    }
    const groups=[];
    for(let j=0;j<pots.length;j+=3)groups.push('<div class="guestShelf">'+pots.slice(j,j+3).join('')+'</div>');
-   return '<section class="visitRow" data-floor="'+n+'"><h3>'+name+(ripe?'<small>'+ripe+' chín</small>':'')+'</h3>'+groups.join('')+'</section>'
+   const summary=ripe?ripe+' chậu chín':growing?growing+' đang lớn':'Chưa gieo';
+   return '<section class="visitRow" data-floor="'+n+'"><h3><span>'+(n+1)+'</span>'+name+'<small>'+summary+'</small></h3>'+groups.join('')+'</section>'
   });
   return rows.reverse().join('')
  }
  // The three views share one snapshot. No network trip when changing tabs.
  function frame(body,caption=''){
-  const tabs=[['visitLand','Đảo Pet'],['visitGarden','Vườn'],['visitReef','Bể cá']];
-  const nav=tabs.map(([op,label])=>button(op,label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
-  dialog(esc(friend.name),'<div class="visitNav">'+nav+'</div><section class="visitStage">'+body+'</section>'+
-   '<div class="visitActions">'+(sent?'<b>✓ Đã giúp hôm nay</b>':button('visitWater','Tưới giúp')+button('visitGift','Tặng 2 phần',0,false,'gold'))+'</div>'+
+  const tabs=[['visitLand','Đảo Pet',farmIcon(3)],['visitGarden','Vườn',farmIcon(0)],['visitReef','Bể cá',glyph('book')]];
+  const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
+  const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn 25% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
+  const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">?</button>';
+  const actions=sent?'<b>✓ Đã giúp hôm nay</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng 2 phần',0,false,'gold');
+  dialog(esc(friend.name),'<section class="visitStage">'+body+'</section>'+
+   '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
+   '<div class="visitActions">'+actions+'</div>'+
    '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">⛶</button>','',
-   button('friends','‹ Bạn')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div>'+button('dismiss','Đóng'));
+   button('friends','‹ Bạn')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
+   '<button data-farm="dismiss" aria-label="Đóng">×</button>');
   popup.querySelector('.visitWho').prepend(popup.querySelector('#visitTitle'));
   for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
  }
@@ -47,9 +55,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const status=id=>job?.id===id?(job.ready<=Date.now()?'Chờ nhận quà':habitats[area].work):'Cấp '+petLevel({farm:guest},id);
   const slots=pets.map(id=>{
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
-   return '<button class="wanderer'+(guest.variants.includes(id)?' golden':'')+'" '+(job?.id===id?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
+   return '<button class="wanderer" '+(job?.id===id?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
   });
-  const island='<div class="clearing guestIsland" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
+  const island='<div class="clearing guestIsland" data-arriving style="--island-preview:url(art/haven-'+area+'.webp)" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';
   const steps='<div class="visitLands">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>';
   const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>Date.now()?' đi xa':' chờ về'):'';
@@ -62,18 +70,22 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const mark=id=>{
     for(const el of host.querySelectorAll('.wanderer'))el.classList.toggle('chosen',+el.dataset.index===id)
    };
-   mark(pets[0]);
-   scene.show(host,pets[0],false,guest.builds[area]);
+   scene.show(host,pets[0],false,guest.builds[area],false);
    host.onclick=e=>{
     const el=e.target.closest('.wanderer');
     if(el){
-     const id=+el.dataset.index;mark(id);scene.select(id,true);scene.react(id,'play');
+     const id=+el.dataset.index;mark(id);scene.select(id,true);
      popup.querySelector('.visitSpecies').textContent=names[id]+' · '+status(id)
     }
    }
   })
  }
  async function open(op,n){
+  if(op==='visitHelp'){
+   const tip=popup.querySelector('#visitTip');
+   tip.hidden=!tip.hidden;
+   popup.querySelector('[data-farm=visitHelp]').setAttribute('aria-expanded',String(!tip.hidden));return
+  }
   if(op==='visitFull'){
    const full=popup.querySelector('.visitStage').classList.toggle('full');
    const toggle=popup.querySelector('[data-farm=visitFull]');
@@ -95,7 +107,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level}]=await Promise.all([
-    import('./reef.js?v=2d5f5f10b163'),import('./aquarium.js?v=2d5f5f10b163'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=15829f92c5e8'),import('./aquarium.js?v=15829f92c5e8'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
@@ -123,7 +135,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng 2 phần ăn'));
     dialog('Ghé thăm',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
      '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm 25% thời gian chờ.</p>'+
-     (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit',esc(a.name)+' ›',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
+     (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit','<span class="friendInitial">'+esc([...a.name][0]||'?')+'</span><b>'+esc(a.name)+'</b><span>›</span>',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
     return
    }
    if(op==='visit'){

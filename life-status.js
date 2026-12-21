@@ -1,4 +1,4 @@
-import {schoolStatus} from './aquarium.js?v=2d5f5f10b163';
+import {schoolStatus} from './aquarium.js?v=15829f92c5e8';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
