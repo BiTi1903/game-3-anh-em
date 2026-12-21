@@ -51,7 +51,7 @@ test('Gilding an existing pet keeps its levels, and repeated care has a per-game
  for(let n=0;n<5;n++){
   assert.ok(!tend(user,6,'gild',0,0,time));
   assert.ok(tend(user,6,'work',3,0,time));
-  time=user.farm.homes[3].ready;
+  time=user.farm.homes[3][0].ready;
   assert.ok(tend(user,6,'gather',3,0,time))
  }
  assert.ok(tend(user,6,'gild',0,0,time));assert.ok(!tend(user,6,'gild',0,0,time));

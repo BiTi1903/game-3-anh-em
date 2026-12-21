@@ -509,12 +509,13 @@ try{
  await click('.carePanel [data-farm=activities]');
  await click('.carePanel [data-farm=work]');
  const afterJob=await jobState();
- assert.equal(afterJob.homes[0].id,2);
+ assert.equal(afterJob.homes[0][0].id,2);
  assert.equal(afterJob.stock[0],beforeJob.stock[0]-1);
  assert.deepEqual(afterJob.plots,beforeJob.plots);
  assert.match(await page.innerText('.residents .working .tripClock'),/\d+:\d{2}|Nhận/);
  assert.ok(await page.locator('.carePanel [data-farm=gather]').isDisabled());
  await click('.residents .traveling');
+ await click('.carePanel [data-farm=nursery]');
  assert.match(await page.innerText('.trailTask'),/Đồng cỏ/);
  assert.match(await page.innerText('.trailHeading'),/Đang thám hiểm/);
  await farm('homes',0);

@@ -46,7 +46,7 @@ test('Pet assignment is exclusive, including a legacy job conflict, and hatching
  u.farm.trip={index:0,ready:now,id:1};
  u=player(reload(u));
  assert.ok(!tend(u,2,'return',0,0,now));
- assert.ok(tend(u,2,'gather',0,0,now+100000));
+ assert.ok(tend(u,1,'gather',0,0,now+100000));
  assert.ok(tend(u,2,'return',0,0,now+100000));
  assert.equal(u.farm.helper,1)
 });
@@ -190,7 +190,7 @@ test('Legendary dragon requires awakening, building ranks survive moves and trip
  u=player(reload(u));
  const stars=u.farm.stars;
  assert.equal(u.farm.builds[3][0].rank,2);assert.equal(u.aquarium.pearls,46);
- assert.ok(tend(u,14,'gather',3,0,u.farm.homes[3].ready));
+ assert.ok(tend(u,14,'gather',3,0,u.farm.homes[3][0].ready));
  assert.equal(u.farm.stars,stars+homeYield(3,10,14,true).stars+6+2);
  const seeds=u.farm.seeds;
  for(const k of [12,20]){

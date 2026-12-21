@@ -85,13 +85,13 @@ export const routes=[
  {name:'Đỉnh núi tuyết',level:6,seconds:420,stars:8,food:12},
  {name:'Biển mây',level:9,seconds:1200,stars:24,food:45}
 ];
-// Each species has one habitat. One pet works there for a fixed session;
-// switching the garden helper never redirects the job or its reward.
+// Each resident has an independent shift. The habitat supplies the cost
+// and base rewards. The pet supplies its own level, bonuses and duration.
 export const habitats=[
- {name:'Đồi Cỏ May',work:'Gom hạt',pets:[1,2,3,4,9,22,23,30],crop:0,seconds:60,stars:1,food:2},
- {name:'Đầm Vỏ Ốc',work:'Mò ngọc',pets:[5,8,17,20,24,25,31],crop:3,seconds:180,stars:4,food:7},
- {name:'Nhà Lá Thu',work:'Tìm mật',pets:[7,10,11,16,18,26,27,32],crop:4,seconds:300,stars:8,food:15},
- {name:'Đài Sao',work:'Hứng sương',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:480,stars:12,food:25}
+ {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30],crop:0,seconds:60,stars:1,food:2},
+ {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31],crop:3,seconds:180,stars:4,food:7},
+ {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32],crop:4,seconds:300,stars:8,food:15},
+ {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:480,stars:12,food:25}
 ];
 // Arrival of the first resident opens its habitat, including past saves.
 export const islandTiers=['Đồng cỏ','Thủy tinh','Hổ phách','Thiên hà'];
@@ -112,6 +112,14 @@ function lodgedCycles(lodge,now){
  return lodge?Math.max(0,Math.min(12,Math.floor((now-lodge.start)/period))):0
 }
 export const homeFor=id=>habitats.findIndex(h=>h.pets.includes(id));
+// Permanent species IDs, independent of the order of the portraits.
+export const petWork=[null,
+ 'Gom hạt','Canh vườn','Nhổ cà rốt','Hái dâu','Mò ngọc','Hứng sương','Tìm mật','Dò vỏ ốc',
+ 'Chở gỗ','Tuần rừng','Gom nắng','Dệt mây','Hái lông vũ','Thắp đèn','Kết tinh băng','Ươm mầm',
+ 'Dẫn đàn cá','Nhặt lá đỏ','Đưa thư','Tìm san hô','Soi đường','Hái măng','Thụ phấn','Trồng rong',
+ 'Lọc nước','Nhặt hạt dẻ','Gom lá vàng','Đếm sao','Vẽ ngân hà','Tưới hoa','Tìm ngọc lam','Tìm nấm'
+];
+export const shiftFor=(f,id)=>f.homes[homeFor(id)]?.find(job=>job.id===id);
 export function homeYield(index,level,id=0,awakened=false){
  const h=habitats[index];
  const prize={food:h.food+level-1,stars:h.stars+Math.floor(level/3),seconds:Math.ceil(h.seconds*(1-(level-1)*.04))};
@@ -205,16 +213,16 @@ export function expansionPlan(f,n){
 }
 // Never collect or spend resources automatically when following a shortcut.
 export function jobTarget(f,now){
- const jobs=f.homes.filter(Boolean).sort((a,b)=>a.ready-b.ready);
+ const jobs=f.homes.flat().sort((a,b)=>a.ready-b.ready);
  if(jobs[0]?.ready<=now)return jobs[0].id;
- const free=f.hatched.filter(k=>!away(f,k)&&!f.homes[homeFor(k)]);
+ const free=f.hatched.filter(k=>!away(f,k));
  const stocked=free.find(k=>{
   const seed=habitats[homeFor(k)].crop;
   return f.stock[seed]&&f.harvests>=crops[seed].need
  });
  return stocked||jobs[0]?.id||free[0]||f.hatched[0]||0
 }
-export const away=(f,k)=>f.trip?.id===k?'Thám hiểm':f.homes.some(job=>job?.id===k)?'Làm việc':'';
+export const away=(f,k)=>f.trip?.id===k?'Thám hiểm':shiftFor(f,k)?'Làm việc':'';
 export const expansionCost=n=>10+5*n;
 // Store normalized island coordinates so placement survives rotation of
 // the device and island expansion. Old slots keep their perimeter positions.
@@ -295,15 +303,24 @@ export function gardenState(raw={}){
   if(!lodge||![2,3,4,5].includes(lodge.rank)||pets.length<lodge.rank||!Number.isSafeInteger(lodge.start)||lodge.start<0)return null;
   return {rank:lodge.rank,start:lodge.start}
  });
+ // Old saves have a single job or null in each island slot. Accept both
+ // formats and normalize to one bounded list, earliest completion first.
  const homes=habitats.map((h,i)=>{
-  const session=nursery.homes?.[i];
-  if(!session||!h.pets.includes(session.id)||!hatched.includes(session.id)||!Number.isSafeInteger(session.ready))return null;
-  const level=Math.min(petLevel({farm:{fed}},session.id),count(session.level));
-  return level?{id:session.id,ready:session.ready,level,awakened:level===10&&awakened.includes(session.id)&&session.awakened===true}:null
+  const saved=nursery.homes?.[i];
+  if(!saved)return [];
+  const sessions=Array.isArray(saved)?saved.slice(0,h.pets.length):[saved];
+  const shifts=[];
+  for(const session of sessions){
+   if(!session||!h.pets.includes(session.id)||!hatched.includes(session.id)||
+      !Number.isSafeInteger(session.ready)||session.ready<0||shifts.some(j=>j.id===session.id))continue;
+   const {id,ready}=session,level=Math.min(petLevel({farm:{fed}},id),count(session.level));
+   if(level)shifts.push({id,ready,level,awakened:level===10&&awakened.includes(id)&&session.awakened===true})
+  }
+  return shifts.sort((a,b)=>a.ready-b.ready||a.id-b.id)
  });
  // Convert conflicting legacy assignments to outstanding rewards. They remain
  // claimable at their original time without granting concurrent job benefits.
- if(trip&&homes.some(job=>job?.id===trip.id))trip.pending=true;
+ if(trip&&shiftFor({homes},trip.id))trip.pending=true;
  const preferred=hatched.includes(nursery.preferred)?nursery.preferred:hatched.includes(nursery.helper)?nursery.helper:hatched[0]||0;
  const helper=[preferred,...hatched].find(k=>k&&!away({trip,homes},k))||0;
  const building=v=>({kind:v.kind,pet:v.kind?0:v.pet,rank:Math.min(3,count(v.rank)||1)});
@@ -524,7 +541,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.variants.push(id)
  }else if(action==='storeBuild'||action==='restoreBuild'){
   const {area}=crop||{};
-  if(!Number.isInteger(area)||!farm.layout[area]?.includes(id)||farm.homes[area])return false;
+  if(!Number.isInteger(area)||!farm.layout[area]?.includes(id)||farm.homes[area].length)return false;
   const list=farm.builds[area],vault=farm.vault[area];
   if(action==='storeBuild'){
    const at=list.findIndex(b=>b.slot===index);
@@ -550,13 +567,13 @@ function applyStep(user,farm,id,action,index,crop,now){
   const {area,rank}=crop||{};
   if(!Number.isInteger(area)||!farm.layout[area]?.includes(id))return false;
   const building=farm.builds[area].find(b=>b.slot===index);
-  if(!building||building.rank+1!==rank||farm.homes[area])return false;
+  if(!building||building.rank+1!==rank||farm.homes[area].length)return false;
   const price=improveBuilding(building),tank=aquarium(user.aquarium,now);
   if(!price||tank.pearls<price)return false;
   tank.pearls-=price;user.aquarium=tank;building.rank=rank
  }else if(action==='build'||action==='moveBuild'){
   const {area,kind,from,point}=crop||{},list=farm.builds[area];
-  if(!Number.isInteger(area)||!list||farm.homes[area]||!farm.layout[area].includes(id)||index>=islandStatus(farm,area).slots)return false;
+  if(!Number.isInteger(area)||!list||farm.homes[area].length||!farm.layout[area].includes(id)||index>=islandStatus(farm,area).slots)return false;
   const relocating=action==='moveBuild';
   const destination=point??locationOf({slot:index});
   if(!siteOpen(list,destination,relocating?from:-1)||list.some(b=>b.slot===index&&(!relocating||b.slot!==from)))return false;
@@ -669,16 +686,17 @@ function applyStep(user,farm,id,action,index,crop,now){
   lineup[from]=index;lineup[to]=id
  }else if(action==='work'){
   const home=habitats[index];
-  if(away(farm,id)||!home||!home.pets.includes(id)||farm.homes[index]||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
+  if(away(farm,id)||!home||!home.pets.includes(id)||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
   const awakened=farm.awakened.includes(id);
-  farm.homes[index]={id,level,awakened,ready:now+islandPrize(farm,index,id,level,awakened).seconds*1000}
+  farm.homes[index].push({id,level,awakened,ready:now+islandPrize(farm,index,id,level,awakened).seconds*1000})
  }else if(action==='gather'){
-  const job=farm.homes[index];
+  const jobs=farm.homes[index],job=jobs?.find(j=>j.id===id);
   if(!job||job.ready>now)return false;
   const prize=islandPrize(farm,index,job.id,job.level,job.awakened);
   farm.jobs++;
   if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
-  farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;farm.homes[index]=null
+  farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;
+  jobs.splice(jobs.indexOf(job),1)
  }else if(action==='travel'){
   const route=routes[index];
   if(!route||level<route.level||farm.trip||away(farm,id))return false;

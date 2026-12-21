@@ -116,12 +116,13 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
  const user={...copy(base),_steps:[]};
  assert.ok(tend(user,2,'work',0,0,now));
  assert.equal(user.farm.stock[0],2);
- assert.equal(user.farm.homes[0].id,2);
- const at=user.farm.homes[0].ready;
- assert.equal(tend(user,1,'work',0,0,now),false);
- assert.equal(tend(user,1,'gather',0,0,at-1),false);
- assert.ok(tend(user,1,'gather',0,0,at));
+ assert.equal(user.farm.homes[0][0].id,2);
+ const at=user.farm.homes[0][0].ready;
+ assert.equal(tend(user,2,'work',0,0,now),false);
+ assert.equal(tend(user,2,'gather',0,0,at-1),false);
  assert.equal(tend(user,1,'gather',0,0,at),false);
+ assert.ok(tend(user,2,'gather',0,0,at));
+ assert.equal(tend(user,2,'gather',0,0,at),false);
  assert.equal(user.farm.jobs,1);
  assert.equal(user.farm.opened,5);
  assert.deepEqual(user.farm.plots[0],base.farm.plots[0]);

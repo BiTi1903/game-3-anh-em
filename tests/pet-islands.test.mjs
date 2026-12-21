@@ -45,7 +45,7 @@ test('Favourite crops reward affection without adding communal feed or skipping 
 test('Work locks awakening until collection and pays the original skill tier once across reload',()=>{
  let u=resident([1],{fed:{1:65}});
  assert.ok(tend(u,1,'work',0,0,100));
- const job=u.farm.homes[0];
+ const job=u.farm.homes[0][0];
  assert.ok(!tend(u,1,'awaken'));
  u=reload(u);
  const amount=homeYield(0,10,1,false);
@@ -55,8 +55,8 @@ test('Work locks awakening until collection and pays the original skill tier onc
  assert.ok(tend(u,1,'awaken'));
  assert.ok(tend(u,1,'work',0,0,job.ready));
  u=reload(u);
- assert.ok(u.farm.homes[0].awakened);
- assert.ok(tend(u,1,'gather',0,0,u.farm.homes[0].ready));
+ assert.ok(u.farm.homes[0][0].awakened);
+ assert.ok(tend(u,1,'gather',0,0,u.farm.homes[0][0].ready));
  assert.equal(u.farm.food,amount.food+homeYield(0,10,1,true).food)
 });
 test('Habitat order persists, excludes visitors and auto-fills newly hatched residents',()=>{

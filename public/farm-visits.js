@@ -1,6 +1,6 @@
 import {farmIcon} from './farm-art.js';
 import {glyph} from './scene-ui.js';
-import {gardenState,receiveGifts,petLevel,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
+import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
 import {habitatScene} from './pet-habitat.js';
@@ -50,12 +50,15 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
  }
  function show(){
-  const residents=guest.layout[area],trip=guest.trip,job=guest.homes[area];
+  const residents=guest.layout[area],trip=guest.trip;
   const pets=residents.filter(id=>trip?.id!==id);
-  const status=id=>job?.id===id?(job.ready<=Date.now()?'Chờ nhận quà':habitats[area].work):'Cấp '+petLevel({farm:guest},id);
+  const status=id=>{
+   const shift=shiftFor(guest,id);
+   return shift?(shift.ready<=Date.now()?'Chờ nhận quà':petWork[id]):'Cấp '+petLevel({farm:guest},id)
+  };
   const slots=pets.map(id=>{
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
-   return '<button class="wanderer" '+(job?.id===id?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
+   return '<button class="wanderer" '+(shiftFor(guest,id)?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
   });
   const island='<div class="clearing guestIsland" data-arriving style="--island-preview:url(art/haven-'+area+'.webp)" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';

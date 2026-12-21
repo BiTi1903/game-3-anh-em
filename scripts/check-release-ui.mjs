@@ -65,7 +65,7 @@ test('Owned pets and hatchable species occupy separate graded lists',async t=>{
  assert.deepEqual(ids,Array.from({length:16},(_,i)=>i+1))
 });
 
-test('Selecting a pet on the island or rail preserves zoom and positions',async t=>{
+test('Island selection preserves the camera and concurrent jobs pay their own pet',async t=>{
  const p=await game(t);
  await tap(p,'#hobbies [data-act=pets]');
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
@@ -89,6 +89,8 @@ test('Selecting a pet on the island or rail preserves zoom and positions',async 
   assert.equal(await p.locator('.wanderer.chosen').count(),1);
   assert.deepEqual(await positions(),initial)
  }
+ const at=Date.now();
+ await p.clock.setFixedTime(new Date(at));
  const start=(await save(p)).farm;
  await tap(p,'.carePanel [data-farm=activities]');
  await tap(p,'.carePanel [data-farm=work]');
@@ -103,7 +105,7 @@ test('Selecting a pet on the island or rail preserves zoom and positions',async 
  const next=(await save(p)).farm;
  assert.equal(next.food,start.food);
  assert.equal(next.stock[0],start.stock[0]-2); // work and one meal
- assert.equal(next.homes[0].id,1);
+ assert.equal(next.homes[0][0].id,1);
  assert.equal(next.fed[3],28);
  assert.equal(next.fed[1],start.fed[1]);
  await tap(p,'.farmPopup [data-farm=dismiss]');
@@ -118,9 +120,34 @@ test('Selecting a pet on the island or rail preserves zoom and positions',async 
  assert.deepEqual(moved.filter(a=>a[0]!=='3'),beforeMove.filter(a=>a[0]!=='3'));
  await p.setViewportSize(landscape);
  await p.waitForSelector('.carePanel [data-farm=meal]');
+ await tap(p,'.carePanel [data-farm=activities]');
+ await tap(p,'.carePanel [data-farm=work]');
+ await p.waitForSelector('.carePanel [data-farm=gather][data-index="3"]');
+ assert.match(await panel.innerText(),/Nhổ cà rốt/);
+ assert.equal(await p.locator('.residents .working .tripClock').count(),2);
+ assert.equal(await p.locator('.wanderer[data-busy]').count(),2);
+ const jobs=(await save(p)).farm.homes[0];
+ assert.deepEqual(jobs.map(j=>j.id),[3,1]);
  await tap(p,'.residents [data-index="1"]');
- await p.waitForSelector('.carePanel [data-farm=gather]');
+ await p.waitForSelector('.carePanel [data-farm=gather][data-index="1"]');
+ assert.match(await panel.innerText(),/Gom hạt/);
  assert.equal(await panel.locator('.petDish').count(),0);
+ await tap(p,'.zoneHeading [data-farm=homes][data-index="-1"]');
+ await p.waitForSelector('.postStatus[data-shifts="0"]');
+ assert.match(await p.innerText('[data-shifts="0"]'),/2 Pet/);
+ await p.clock.setFixedTime(new Date(jobs[0].ready+1));
+ await p.waitForSelector('[data-shifts="0"]:text("Nhận 1 quà")');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ await tap(p,'.carePanel [data-farm=gather][data-index="3"]');
+ await p.waitForSelector('.farmPopup[open]');
+ assert.match(await p.innerText('.farmPopup #farmTitle'),/Thỏ tuyết/);
+ await tap(p,'.farmPopup [data-farm=dismiss]');
+ const after=(await save(p)).farm;
+ assert.equal(after.jobs,next.jobs+1);
+ assert.deepEqual(after.homes[0],[jobs[1]]);
+ assert.equal(await p.locator('.residents .working .tripClock').count(),1);
+ await tap(p,'.residents [data-index="1"]');
+ assert.ok(await p.isDisabled('.carePanel [data-farm=gather][data-index="1"]'));
  await p.waitForSelector('.zoneHeading [data-farm=careGuide]')
 });
 

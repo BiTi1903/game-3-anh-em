@@ -33,7 +33,7 @@ test('Harvest, mill, feed and work can grow a character without combat or cookin
  assert.equal(u.farm.food,food);
  assert.equal(u.tasksDone,4);
  assert.ok(tend(u,1,'work',0,0,now));
- const end=u.farm.homes[0].ready;
+ const end=u.farm.homes[0][0].ready;
  assert.equal(lifeStatus(u,end-1).pets,'');
  assert.equal(lifeStatus(u,end).pets,'Có quà');
  assert.ok(tend(u,1,'gather',0,0,end));

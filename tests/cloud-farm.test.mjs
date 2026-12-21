@@ -71,12 +71,13 @@ test('Story and Vietnamese daily rewards cannot be collected twice or carried pa
 test('Four habitats have distinct residents and a stored job pays at its starting level exactly once',()=>{
  const pets=habitats.flatMap(h=>h.pets).sort((a,b)=>a-b);
  assert.deepEqual(pets,eggs.map(e=>e.pet));
- let u=player({farm:{nursery:2,hatched:pets,stock:[2,0,0,1,1,1],food:2,harvests:18}});
+ let u=player({farm:{nursery:2,hatched:pets,stock:[2,0,0,2,2,2],food:2,harvests:18}});
  assert.equal(tend(u,1,'work',1),false);
  for(const [i,h] of habitats.entries()){
   const old=u.farm.stock[h.crop];
   assert.ok(tend(u,h.pets[0],'work',i,0,0));
-  assert.equal(tend(u,h.pets[1],'work',i,0,0),false);assert.equal(u.farm.stock[h.crop],old-1);
+  assert.ok(tend(u,h.pets[1],'work',i,0,0));
+  assert.equal(tend(u,h.pets[2],'work',i,0,0),false);assert.equal(u.farm.stock[h.crop],old-2);
   assert.ok(homeYield(i,10).seconds<h.seconds&&homeYield(i,10).stars>h.stars)
  }
  assert.ok(!tend(u,1,'meal',0));
@@ -85,9 +86,10 @@ test('Four habitats have distinct residents and a stored job pays at its startin
  u=reload(u);
  for(const [i,h] of habitats.entries()){
   const t=h.seconds*1000,food=u.farm.food;
-  assert.equal(tend(u,0,'gather',i,0,t-1),false);
-  assert.ok(tend(u,0,'gather',i,0,t));assert.equal(u.farm.food,food+h.food);
-  assert.equal(tend(u,0,'gather',i,0,t),false)
+  assert.equal(tend(u,h.pets[0],'gather',i,0,t-1),false);
+  assert.ok(tend(u,h.pets[0],'gather',i,0,t));assert.equal(u.farm.food,food+h.food);
+  assert.equal(tend(u,h.pets[0],'gather',i,0,t),false);
+  assert.ok(tend(u,h.pets[1],'gather',i,0,t))
  }
 });
 

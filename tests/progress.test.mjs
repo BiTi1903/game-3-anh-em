@@ -163,7 +163,7 @@ test('Journey chooses an earned gift or stocked job and lists only unfinished ta
  assert.deepEqual(pendingTasks(f,2),[]);
  assert.deepEqual(pendingTasks(f,3),[2,3]);
  assert.equal(jobTarget(f,100),5);
- f.homes[0]={id:1,ready:101};
+ f.homes[0]=[{id:1,ready:101}];
  assert.equal(jobTarget(f,100),5);
  assert.equal(jobTarget(f,101),1);
  f.jobs=1;

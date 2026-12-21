@@ -196,8 +196,8 @@ test('Each species has its own timbre and responds differently to petting, feedi
  }
 });
 
-test('Every pet eats only its own produce, including server replay, work and max level',async()=>{
- const {gardenState,tend,crops,eggs}=await import('../public/farm.js');
+test('Pet diets and simultaneous island jobs remain independent across saves and server replay',async()=>{
+ const {gardenState,tend,crops,eggs,petWork,homeFor,shiftFor,jobTarget,habitats,islandPrize}=await import('../public/farm.js');
  const {petDiet}=await import('../public/pet-traits.js');
  const {validWorld}=await import('../worker/world.js');
  const now=Date.now();
@@ -229,8 +229,51 @@ test('Every pet eats only its own produce, including server replay, work and max
  assert.equal(tend(u,3,'meal',0,0,now+29999),false);
  assert.ok(tend(u,3,'meal',0,0,now+30000));
  assert.equal(u.farm.fed[3],65);
- assert.equal(u.farm.homes[0].id,1);
+ assert.equal(shiftFor(u.farm,1).id,1);
  assert.equal(u.farm.stock[0],1);
+ // A legacy shift can overlap a new, shorter shift. The player can claim
+ // either one first, without the helper taking credit for a different pet.
+ const previous={islandSeason:1,farm:{nursery:2,harvests:9,stock:[2],hatched:[1,2,3],fed:{3:65},
+  homes:[{id:1,level:1,ready:now+60000},null,null,null]}};
+ const actor={...structuredClone(previous),_steps:[]};
+ actor.farm=gardenState(actor.farm);
+ assert.equal(jobTarget(actor.farm,now),2);
+ assert.ok(tend(actor,3,'work',0,0,now));
+ assert.equal(tend(actor,3,'work',0,0,now),false);
+ assert.equal(tend(actor,3,'travel',0,0,now),false);
+ assert.equal(actor.farm.stock[0],1);
+ actor.farm=gardenState(JSON.parse(JSON.stringify(actor.farm)));
+ assert.equal(shiftFor(actor.farm,1).ready,now+60000);
+ const rabbit=shiftFor(actor.farm,3),prize=islandPrize(actor.farm,0,3,rabbit.level,false);
+ assert.ok(rabbit.ready<now+60000);
+ assert.equal(jobTarget(actor.farm,rabbit.ready),3);
+ assert.equal(tend(actor,1,'gather',0,0,rabbit.ready),false);
+ assert.equal(tend(actor,2,'gather',0,0,rabbit.ready),false);
+ assert.equal(tend(actor,3,'gather',1,0,rabbit.ready),false);
+ assert.ok(tend(actor,3,'gather',0,0,rabbit.ready));
+ assert.equal(tend(actor,3,'gather',0,0,now+60000),false);
+ assert.equal(actor.farm.jobs,1);
+ assert.equal(actor.farm.stars,prize.stars);
+ assert.equal(actor.farm.food,prize.food);
+ assert.equal(actor.farm.seeds,prize.seeds);
+ assert.ok(tend(actor,1,'gather',0,0,now+60000));
+ assert.equal(actor.farm.jobs,2);
+ assert.deepEqual(actor.farm.homes[0],[]);
+ const {_steps,...next}=actor;
+ assert.ok(await validWorld(null,'local',previous,next,_steps,now+60000,now));
+ const wrong=structuredClone(_steps);
+ wrong[1][2]=1;
+ assert.equal(await validWorld(null,'local',previous,next,wrong,now+60000,now),false);
+ // All 32 residents can work at once. A tied finish time must not merge jobs.
+ const ids=eggs.map(e=>e.pet);
+ const full={farm:gardenState({nursery:2,harvests:250,hatched:ids,stock:crops.map(()=>10)})};
+ for(const id of ids)assert.ok(tend(full,id,'work',homeFor(id),0,now));
+ assert.equal(new Set(ids.map(id=>petWork[id])).size,ids.length);
+ assert.deepEqual(full.farm.homes.map(list=>list.length),habitats.map(h=>h.pets.length));
+ assert.equal(full.farm.helper,0);
+ for(const id of ids.reverse())assert.ok(tend(full,id,'gather',homeFor(id),0,now+600000));
+ assert.equal(full.farm.jobs,ids.length);
+ assert.equal(full.farm.helper,1);
  const old={farm:gardenState({nursery:2,hatched:[1],food:2})};
  assert.ok(tend(old,1,'feedOne',1,0,now,true));
  assert.equal(old.farm.fed[1],1)
