@@ -1,12 +1,12 @@
-import {companionPath} from './companion.js?v=7d897eb20e27';
-import {trialProgress} from './pet-trials.js?v=7d897eb20e27';
-import {outing} from './island-games.js?v=7d897eb20e27';
-import {lifeTask} from './growth.js?v=7d897eb20e27';
-import {recordStep,drawFor} from './activity.js?v=7d897eb20e27';
-import {traits,talent,petDiet} from './pet-traits.js?v=7d897eb20e27';
+import {companionPath} from './companion.js?v=923ac1146a6c';
+import {trialProgress} from './pet-trials.js?v=923ac1146a6c';
+import {outing} from './island-games.js?v=923ac1146a6c';
+import {lifeTask} from './growth.js?v=923ac1146a6c';
+import {recordStep,drawFor} from './activity.js?v=923ac1146a6c';
+import {traits,talent,petDiet} from './pet-traits.js?v=923ac1146a6c';
 
-import {aquarium} from './aquarium.js?v=7d897eb20e27';
-import {catalog} from './farm-catalog.js?v=7d897eb20e27';
+import {aquarium} from './aquarium.js?v=923ac1146a6c';
+import {catalog} from './farm-catalog.js?v=923ac1146a6c';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -25,6 +25,15 @@ export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới 
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
 // Use growth points independently of the mill's yield: one fruit is one meal.
 // Both the island and the profile quote the exact gain used on server replay.
+export const seedFoodYield=6;
+export function evolutionFoodCost(id,nextLevel){
+ const t=traits[id];
+ if(!t)return 0;
+ if(nextLevel===t.start)return 5;
+ if(nextLevel===t.peak)return 12;
+ if(nextLevel===levels.length)return 25;
+ return 0
+}
 export function mealGain(f,id,crop){
  if(!f.hatched.includes(id)||!petDiet(id).includes(crop))return 0;
  const level=petLevel({farm:f},id);
@@ -409,7 +418,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;
  if(['plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
- if(['meal','feed','feedOne','treat','awaken'].includes(action)&&away(farm,id))return false;
+ if(['meal','evolveFeed','feed','feedOne','treat','awaken'].includes(action)&&away(farm,id))return false;
  const seed=Number.isInteger(crop)&&crops[crop]?.need<=farm.harvests;
  const canPlant=i=>farm.seeds>=seedCost(i);
  function plant(i,plot){
@@ -452,6 +461,15 @@ function applyStep(user,farm,id,action,index,crop,now){
   else farm.fed[id]+=mealGain(farm,id,index);
   const bond=!grown&&index===traits[id].crop?2:1;
   farm.affection[id]=Math.min(100,farm.affection[id]+bond)
+ }else if(action==='evolveFeed'){
+  if(!owns(id)||level>=levels.length)return false;
+  const cost=evolutionFoodCost(id,level+1);
+  if(!cost||farm.food<cost)return false;
+  farm.food-=cost;farm.fed[id]=levels[level];
+  farm.affection[id]=Math.min(100,farm.affection[id]+3)
+ }else if(action==='seedFood'){
+  if(farm.seeds<1)return false;
+  farm.seeds--;farm.food+=seedFoodYield
  }else if(action==='treat'){
   if(!owns(id)||level===levels.length)return false;
   const favorite=traits[id].crop;

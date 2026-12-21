@@ -1,4 +1,4 @@
-import {rendererFor,constrained} from './render.js?v=7d897eb20e27';
+import {rendererFor,constrained} from './render.js?v=923ac1146a6c';
 
 // Reuse at most one detached, transparent WebGL surface during quick trips
 // between islands and the aquarium. All scene objects belong to the caller.

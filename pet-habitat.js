@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=7d897eb20e27';
-import {changeCharm} from './island-companion.js?v=7d897eb20e27';
-import {present} from './frame-meter.js?v=7d897eb20e27';
-import {park} from './park.js?v=7d897eb20e27';
-import * as T from './three.module.min.js?v=7d897eb20e27';
-import {studio,group} from './models.js?v=7d897eb20e27';
-import {frameBudget} from './frame-budget.js?v=7d897eb20e27';
-import {sceneSurface,frameGate} from './scene-surface.js?v=7d897eb20e27';
-import {constrained,softwareDriver} from './render.js?v=7d897eb20e27';
-import {offscreen} from './preview-queue.js?v=7d897eb20e27';
-import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=7d897eb20e27';
-import {buildIsland} from './pet-islands.js?v=7d897eb20e27';
+import {outingScene} from './outing-scene.js?v=923ac1146a6c';
+import {changeCharm} from './island-companion.js?v=923ac1146a6c';
+import {present} from './frame-meter.js?v=923ac1146a6c';
+import {park} from './park.js?v=923ac1146a6c';
+import * as T from './three.module.min.js?v=923ac1146a6c';
+import {studio,group} from './models.js?v=923ac1146a6c';
+import {frameBudget} from './frame-budget.js?v=923ac1146a6c';
+import {sceneSurface,frameGate} from './scene-surface.js?v=923ac1146a6c';
+import {constrained,softwareDriver} from './render.js?v=923ac1146a6c';
+import {offscreen} from './preview-queue.js?v=923ac1146a6c';
+import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=923ac1146a6c';
+import {buildIsland} from './pet-islands.js?v=923ac1146a6c';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -70,7 +70,8 @@ export function habitatScene(user){
  const lands=new Map();
  function discard(entry){
   if(entry.world)terrainKit.clear(entry.world.island);
-  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close()
+  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close();
+  if(!renderer.cpu)renderer.renderLists?.dispose()
  }
  function clearLands(){
   for(const entry of lands.values())discard(entry);

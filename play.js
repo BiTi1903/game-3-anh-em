@@ -1,12 +1,12 @@
-import {present} from './frame-meter.js?v=7d897eb20e27';
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=7d897eb20e27';
+import {present} from './frame-meter.js?v=923ac1146a6c';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=923ac1146a6c';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=7d897eb20e27';
-import {frameBudget} from './frame-budget.js?v=7d897eb20e27';
-import {createArcade} from './arcade.js?v=7d897eb20e27';
-export {preparePixel} from './arcade.js?v=7d897eb20e27';
-import {nightScore} from './score.js?v=7d897eb20e27';
-import {colors,defaults as names} from './art.js?v=7d897eb20e27';
+import {restoreRoster} from './room-sync.js?v=923ac1146a6c';
+import {frameBudget} from './frame-budget.js?v=923ac1146a6c';
+import {createArcade} from './arcade.js?v=923ac1146a6c';
+export {preparePixel} from './arcade.js?v=923ac1146a6c';
+import {nightScore} from './score.js?v=923ac1146a6c';
+import {colors,defaults as names} from './art.js?v=923ac1146a6c';
 const palettes=[
  ['#f1d59d','#65ceef','#ff9862','#24bdde'],['#bed6e3','#60bcf1','#e8ae47','#2796be'],
  ['#8bd39c','#70cdab','#ff9572','#5abfa3'],['#ffd3dc','#e681ad','#9a85d9','#f28aa2'],
@@ -31,7 +31,7 @@ const maps=[
 ];
 const spawns=[[98,114],[1222,646],[1222,114],[98,646]];
 let opts,game,blocks,corners,anim,paused,prev,elapsed,fx=[],pressed={},mouse={},ctrl=[],local,latest,timer,pacing,report=[],sounds={};
-let beat,renderer,angle=0,pitch=0,frameGap=85;
+let beat,renderer,angle=0,pitch=0,frameGap=85,rafActive=false,lastPaint=0,touchMode=false,touchKey='';
 let charging=null,release=[0,0,0,0];
 function unmount(){
  renderer?.dispose();renderer=null;
@@ -395,9 +395,10 @@ function drawBattle({w,h,dt,now,dpr}){
   dot(0,0,3,'#16254b');dot(0,0,2,aimed?'#ff6059':'#fff');ctx.restore()
  }
  if(game.time>90){
-  const touch=getComputedStyle(sticks.move.el).display!=='none';
+  const key=w+'x'+h;
+  if(touchKey!==key){touchKey=key;touchMode=getComputedStyle(sticks.move.el).display!=='none'}
   label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
-  if(game.time>91.5)label(touch?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
+  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
   else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,14,'#ffea86')
  }
  damageMark(w,h);
@@ -434,16 +435,20 @@ function tick(){
 }
 function loop(now){
  if(!game)return;
+ rafActive=true;
  anim=requestAnimationFrame(loop);
  if(paused||document.hidden){pacing.reset();return}
- // Input, simulation and network timing stay on tick, independent of paint.
  const dt=pacing.due(now);
- if(dt){paint(dt,now);present(canvas,now)}
+ if(dt){
+  lastPaint=now;
+  tick();
+  if(game){paint(dt,now);present(canvas,now)}
+ }
 }
 export function resetInput(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();
  charging=null;pressed={};mouse={};Object.values(sticks).forEach(s=>s.release())}
-export function stopGame(){beat?.stop();beat=null;clearInterval(timer);cancelAnimationFrame(anim);game=null;unmount();resetInput()}
+export function stopGame(){beat?.stop();beat=null;clearInterval(timer);cancelAnimationFrame(anim);rafActive=false;game=null;unmount();resetInput()}
 export function pauseGame(value){paused=value;if(value)beat?.hush();prev=performance.now();resetInput()}
 export function startGame(config){
  stopGame();boostId=0;opts=config;if(opts.audio)beat=nightScore(opts.audio,true);const list=[...config.members];
@@ -453,7 +458,9 @@ export function startGame(config){
  game={p:list.map(createPlayer),time:93,b:[],bursts:[],med:[{x:287,y:345,cd:0},{x:1033,y:415,cd:0}]};
  local=game.p.find(q=>q.id===opts.me);angle=local.dir>0?0:Math.PI;pitch=0;
  charging=null;release=[0,0,0,0];mountArcade();
- elapsed=0;frameGap=85;prev=latest=performance.now();timer=setInterval(tick,16);fx=[];report=[];paused=false;anim=requestAnimationFrame(loop)
+ elapsed=0;frameGap=85;rafActive=false;lastPaint=prev=latest=performance.now();
+ timer=setInterval(()=>{if(!rafActive||document.hidden||performance.now()-lastPaint>120)tick()},100);
+ fx=[];report=[];paused=false;anim=requestAnimationFrame(loop)
 }
 const sticks={};
 for(let id of ['move','aim']){

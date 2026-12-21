@@ -1,8 +1,8 @@
-import {sculpted} from './sculpt.js?v=7d897eb20e27';
-import {reefData} from './reef-data.js?v=7d897eb20e27';
-import * as T from './three.module.min.js?v=7d897eb20e27';
-import {group} from './models.js?v=7d897eb20e27';
-import {species} from './aquarium.js?v=7d897eb20e27';
+import {sculpted} from './sculpt.js?v=923ac1146a6c';
+import {reefData} from './reef-data.js?v=923ac1146a6c';
+import * as T from './three.module.min.js?v=923ac1146a6c';
+import {group} from './models.js?v=923ac1146a6c';
+import {species} from './aquarium.js?v=923ac1146a6c';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -392,18 +392,6 @@ export function reef(kit,scene,small){
    const plant=group(scene,j===0?-1.58:j===12?1.74:x,-2.36,z);
    leaves(plant);plant.scale.setScalar(1+j%3*.45);batch(plant);plants.push(plant)
   }
- }
- // A broad sandy bank with a shallow ridge and scattered shell grit.
- ball(rock,0,-4.36,0,8.5,2.06,5.6,0xe7bc83,32);
- for(let i=0;i<(small?22:53);i++){
-  const x=4.6*Math.sin(6.81*i),z=.38+4.2*(.5+.5*Math.cos(i*5.18));
-  const y=-4.36+2.06*Math.sqrt(1-(x/8.5)**2-(z/5.6)**2);
-  const r=.021+(i%5)*.018;
-  ball(rock,x,y+.024,z,r*1.74,r*.59,r,i%3===1?0xffedc1:0xc8925a,7)
- }
- for(let j=0;j<(small?20:60);j++){
-  const r=.043+.035*(j%4);
-  ball(rock,Math.cos(j*7.4)*4.55,-2.35-.2*Math.sin(j*5)**2,2.2*Math.sin(j*5),r*1.37,r,r,j%2?0xffdd9d:0xbc8f73,7)
  }
  batch(rock);
  // Detail adapts to radius. Preserve the actual vertex ranges in batch order.
