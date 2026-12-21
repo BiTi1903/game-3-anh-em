@@ -71,8 +71,15 @@ test('Selecting a pet on the island or rail preserves zoom and positions',async 
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .petWorld canvas');
  await tap(p,'[data-view=tools]');
+ // The zoom label updates before the next render reprojects every hit target.
+ const beforeZoom=await p.locator('.wanderer').evaluateAll(list=>list.map(e=>parseFloat(e.style.width)));
+ assert.ok(beforeZoom.length>1&&beforeZoom.every(w=>w>0));
  await tap(p,'[data-view=".16"]');
- await p.waitForFunction(()=>document.querySelector('[data-view=front]')?.textContent==='1.2×');
+ await p.waitForFunction(widths=>{
+  const pets=[...document.querySelectorAll('.wanderer')];
+  return document.querySelector('[data-view=front]')?.textContent==='1.2×'&&pets.length===widths.length&&
+   pets.every((e,i)=>parseFloat(e.style.width)>widths[i])
+ },beforeZoom);
  const positions=()=>p.evaluate(()=>[document.querySelector('[data-view=front]').textContent,
   ...[...document.querySelectorAll('.wanderer')].map(e=>[e.dataset.index,e.style.transform,e.style.width])]);
  const initial=await positions();
