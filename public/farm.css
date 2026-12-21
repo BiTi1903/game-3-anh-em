@@ -299,7 +299,6 @@
 .skyChart .isle,.skyChart .skyNest{z-index:1}
 #modal .skyFarm.mapView .gardenPage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0;background:linear-gradient(165deg,#72bfe9 12%,#96ddf0 43%,#f9e2c8)}
 .clearing{position:relative;isolation:isolate;overflow:hidden;container-type:size;border-radius:17px;background:var(--mist)}
-.clearing:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 17% 49%,white 1px,#ffe8809c 2px,transparent 5px) 0 0 / 113px 99px,radial-gradient(circle at 75% 88%,white 1px,#fff5c099 2px,transparent 4px) 0 0 / 132px 117px}
 .clearing .livePets{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #modal .skyFarm .wanderer{position:absolute;left:0;top:0;display:grid;align-items:end;justify-items:center;border-radius:15px;background:none;border:none;box-shadow:none;padding:0}
 #modal .skyFarm .wanderer small{border-radius:18px;background:var(--ink);color:white;padding:3px 8px;z-index:1;white-space:nowrap;border:1px solid white;margin-top:-7%}
@@ -320,9 +319,7 @@
  #modal .skyFarm .speciesCard:hover{border-color:#df933a}
 }
 @media(prefers-reduced-motion:no-preference){
- .skyFarm:not(.breeze) .clearing:after{animation:firefly 3s ease-in-out infinite alternate}
 
- @keyframes firefly{from{opacity:.16}to{opacity:1;translate:1% -4%}}
 }
 
 /* Atmospheric layers are non-interactive. Use only transforms and opacity. */
@@ -514,7 +511,6 @@
 .skyFarm .bond b{color:#ac3862}
 .skyFarm .bond .farmTools{margin-top:6px}
 .skyFarm .wanderer[data-mood]:not([data-mood=""])::after{content:attr(data-mood);position:absolute;bottom:90%;background:#fffdf3;padding:3px 8px;border-radius:12px;color:#a13753;box-shadow:0 2px 4px #1234}
-.skyFarm .wanderer.golden::before{content:"✦";position:absolute;left:0;top:18%;font-size:1.45em;color:#ffef96;text-shadow:0 1px 5px #a36a20}
 .skyFarm canvas.golden{filter:drop-shadow(0 0 8px #ffe767) saturate(1.16)}
 .petStage .petToy{position:absolute;z-index:4;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 22%,white,#ff8db0 45%,#bd3667);pointer-events:none}
 .petStage .petToy.ball{width:14%;background:radial-gradient(circle at 33% 22%,#fff9,transparent 66%),conic-gradient(#e4444d 25%,#ffefb6 0 50%,#328cbe 0 75%,#ffd14f 0)}
@@ -950,30 +946,30 @@
 }
 #modal .skyFarm .nurseryTabs button{background:none;border:0;box-shadow:none;border-radius:14px;color:#356078;min-height:41px}
 #modal .skyFarm .nurseryTabs button.gold{background:#fffef6;box-shadow:0 2px 4px #23556430;color:#0a6d68}
-.skyFarm .eggCatalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42%,144px),1fr));gap:10px;padding:2px 2px 12px;align-items:stretch}
-.skyFarm .hatchCard{
- --sky:#dff5dc;--shade:#68c6a0;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px;
- background:linear-gradient(var(--sky),#fff 70%);border:2px solid #fff;border-radius:20px;box-shadow:0 2px 6px #16435522;padding:6px;min-width:0
+#modal .skyFarm :is(.eggCatalog,.speciesGrid){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,160px),1fr));gap:10px;padding:2px 2px 12px}
+#modal .skyFarm :is(.hatchCard,.speciesCard){
+ min-width:0;padding:8px;background:linear-gradient(#ffffff12,#fff 71%),var(--tint);border:2px solid white;
+ border-radius:21px;box-shadow:0 3px 0 #19496819,0 3px 9px #153f531a;color:#255375
 }
-.hatchCard[data-land="1"]{--sky:#c8f1ff;--shade:#6bbed9}
-.hatchCard[data-land="2"]{--sky:#ffe6ca;--shade:#e2a070}
-.hatchCard[data-land="3"]{--sky:#e4dbff;--shade:#ac91dc}
-.skyFarm .hatchCard.canHatch{border-color:#ffcd57;box-shadow:0 2px 8px #e7af4140}
+.skyFarm .hatchCard{display:flex;flex-direction:column;gap:6px}
+#modal .skyFarm .hatchCard.canHatch{border-color:#ffbe49;box-shadow:0 3px 0 #e6a73d55,0 3px 14px #ffbd514d}
 #modal .skyFarm button.hatchPet{
  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:1;gap:4px;
- width:100%;font-size:14px;line-height:1.12;padding:0;background:none;border:0;box-shadow:none;color:#184758;text-align:center;text-wrap:balance
+ width:100%;font-size:15px;line-height:1.2;padding:0;background:none;border:0;box-shadow:none;text-align:center;text-wrap:balance
 }
-#modal .skyFarm .hatchPet small{font-size:12px;color:#456472;line-height:1.2;white-space:normal;margin:auto 0 2px}
+#modal .skyFarm .hatchPet small{font-size:12px;color:#456472;line-height:1.23;white-space:normal;margin:auto 0 2px}
 #modal .skyFarm .canHatch .hatchPet small{color:#087459}
-.hatchArt{display:grid;place-items:center;width:100%;height:88px;background:radial-gradient(ellipse 41% 13% at 50% 83%,var(--shade),#fffa 86%,transparent 94%)}
-#modal .skyFarm .hatchPet .resident{width:84px;height:84px;max-width:none}
-.skyFarm .hatchTime{position:absolute;top:4px;right:4px;padding:2px 6px;background:#ffffffd9;border-radius:11px;color:#335972;font-size:11px;pointer-events:none}
+.skyFarm .hatchEgg{display:block;margin-inline:auto;width:min(100%,112px);height:auto;flex:none;pointer-events:none}
+.skyFarm .nest .hatchEgg{width:70px}
+.skyFarm .hatchTime{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:#fff;border:1px solid #20496819;border-radius:14px;color:#385573;font-size:12px}
+.skyFarm .hatchTime:before{content:"";width:10px;height:10px;border:1.5px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) center 25%/1px 40% no-repeat,linear-gradient(currentColor,currentColor) 70% 60%/30% 1px no-repeat}
 #modal .skyFarm .hatchCard>button:last-child{font-size:13px;width:100%;border:0;border-radius:13px;box-shadow:inset 0 -2px #21425218}
-#modal .skyFarm .hatchCard:not(.canHatch)>button:last-child{background:#edf4f7;color:#2d5673}
-@media(orientation:landscape) and (max-height:420px){
- .skyFarm .eggCatalog{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:7px}
- .skyFarm .hatchArt{height:64px}
- #modal .skyFarm .hatchPet .resident{width:64px;height:64px}
+#modal .skyFarm .hatchCard:not(.canHatch)>button:last-child{background:#e6f2f5;color:#245472}
+@media(max-width:375px),(max-height:430px){
+ #modal .skyFarm :is(.eggCatalog,.speciesGrid){grid-template-columns:repeat(auto-fill,minmax(min(46%,136px),1fr));gap:7px}
+ #modal .skyFarm .hatchCard{padding:5px;gap:4px}
+ #modal .skyFarm .hatchPet{font-size:14px;gap:3px}
+ .skyFarm .hatchPet .hatchEgg{width:80px}
 }
 
 #modal .skyFarm .farmPopup[open]:has(.journeyBody){

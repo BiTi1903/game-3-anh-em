@@ -400,3 +400,13 @@
  #modal .duelMenu:has(.caroRules) :is(button,input){min-height:37px;font-size:14px;margin:0;padding:4px}
 }
 #modal .preferences .quality>.row button{flex:0 0 68px}
+
+.gameShelf .modeTips{margin:0 0 5px;color:#204e70;line-height:1.35;font-size:14px}
+.gameShelf .modeTips summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:16px;cursor:pointer;min-height:36px}
+.gameShelf .modeTips summary::-webkit-details-marker{display:none}
+.gameShelf .modeTips summary span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#126172;background:#cef0ef;border:1px solid #90c8cc}
+.gameShelf .modeTips[open] summary span{color:white;background:#097375}
+.gameShelf .modeTips[open]{padding:2px 10px 6px;background:#eef9fa;border-radius:14px}
+.gameShelf .modeTips p{margin:6px 0}
+.gameShelf .modeTips b{color:#087368;margin-right:4px}
+@media(max-height:460px){.gameShelf .modeTips summary{font-size:14px;min-height:32px}}

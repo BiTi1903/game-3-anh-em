@@ -196,3 +196,30 @@ test('Each species has its own timbre and responds differently to petting, feedi
   assert.equal(responses.size,3)
  }
 });
+
+test('Single pet meals spend one portion per tap, including on replay and level boundaries',async()=>{
+ const {player}=await import('../public/player.js');
+ const {tend}=await import('../public/farm.js');
+ const base=player({farm:{nursery:2,hatched:[1],food:3}});
+ for(const replay of [false,true]){
+  const u=structuredClone(base);
+  for(let i=1;i<=3;i++){
+   assert.ok(tend(u,1,'feedOne',1,0,1000,replay));
+   assert.equal(u.farm.fed[1],i);
+   assert.equal(u.farm.food,3-i)
+  }
+  assert.equal(tend(u,1,'feedOne',1,0,1000,replay),false)
+ }
+ assert.ok(tend(base,1,'feed',1,0,1000,true));
+ assert.equal(base.farm.fed[1],2)
+});
+
+test('Hatchery draws one distinct shell per species with local gradient references',async()=>{
+ const {hatchEgg}=await import('../public/hatch-egg.js');
+ const {eggs}=await import('../public/farm.js');
+ const shells=eggs.map(({pet})=>hatchEgg(pet));
+ for(const shell of shells){
+  for(const [,id] of shell.matchAll(/url\(#(\w+)\)/g))assert.ok(shell.includes('id="'+id+'"'))
+ }
+ assert.equal(new Set(shells.map(s=>s.replace(/shell\d+/g,'shell'))).size,eggs.length)
+});

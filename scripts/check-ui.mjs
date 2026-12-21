@@ -1,19 +1,10 @@
 import {checkAdmin} from './check-admin.mjs';
-// Test the published bundle in isolation. All requests are intercepted, including
-// calls to the real Worker and requests from service workers.
-import {chromium} from 'playwright-core';
-import {existsSync,statSync,readFileSync} from 'node:fs';
-import {resolve,sep} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {launchBrowser,origin,site,home,dir,localRoutes} from './local-pages.mjs';
 
-const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/chromium',chromium.executablePath()].find(p=>p&&existsSync(p));
-if(!executablePath){
- if(process.env.CI)throw Error('Chromium required for release tests');
- console.warn('Install Chromium or set CHROME_BIN to run UI tests.');
- process.exit(0)
-}
-const browser=await chromium.launch({executablePath,args:['--disable-webgl','--disable-dev-shm-usage']});
-const origin='https://biti1903.github.io',site=origin+'/game-3-anh-em/',home=origin+'/dao-bi-an/',dir=resolve('dist/github');
+const browser=await launchBrowser();
 const sizes=[{width:320,height:568},{width:568,height:320}];
 try{
  const page=await browser.newPage({viewport:sizes[0],isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
@@ -21,19 +12,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(18000);
  const navigations=[],scripts=[];
- await page.context().route('**/*',route=>{
-  const url=new URL(route.request().url());
-  if(route.request().resourceType()==='script')scripts.push(url.pathname);
-  if(route.request().isNavigationRequest())navigations.push(url.pathname);
-  if(url.origin===origin&&url.pathname==='/dao-bi-an/')return route.fulfill({path:resolve(dir,'dao-bi-an/index.html')});
-  if(url.href===home+'dao-bi-an-3.5.0.apk')return route.fulfill({path:resolve(dir,'dao-bi-an/dao-bi-an-3.5.0.apk'),contentType:'application/vnd.android.package-archive'});
-  if(!url.href.startsWith(site))return route.abort();
-  const asset=url.pathname.slice(new URL(site).pathname.length);
-  const path=resolve(dir,asset+(asset.endsWith('/')||!asset?'index.html':''));
-  if(!path.startsWith(dir+sep)||!statSync(path,{throwIfNoEntry:false})?.isFile())return route.abort();
-  return route.fulfill({path})
- });
- await page.routeWebSocket('**/*',ws=>ws.close());
+ await localRoutes(page,navigations,scripts);
  const input=await page.context().newCDPSession(page);
  const touch=(type,points=[])=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
  const click=q=>page.locator(q).first().click();
@@ -431,6 +410,17 @@ try{
  await checkFullscreen('.mapWindow');
  await farm('nursery',0);
  await page.waitForSelector('.hatchCard .hatchPet');
+ const tiers=async selector=>page.locator(selector).evaluateAll(cards=>cards.map(c=>+(c.dataset.grade??c.dataset.tier)));
+ const ordered=values=>assert.deepEqual(values,[...values].sort((a,b)=>a-b));
+ ordered(await tiers('.hatchCard'));
+ assert.equal(await page.locator('.hatchCard .hatchEgg').count(),30);
+ assert.equal(await page.locator('.hatchCard .petGrade').count(),0);
+ await page.locator('.hatchCard .hatchPet').first().click();
+ await page.waitForSelector('.farmPopup[open] .eggName');
+ await farm('dismiss');
+ await farm('nursery',1);
+ assert.equal(await page.locator('.speciesCard[data-farm=inspect]').count(),2);
+ assert.equal(await page.locator('[data-farm=filter],.speciesCard .petGrade').count(),0);
  await farm('nursery',3);
  await farm('zoom');
  const chart=page.locator('.mapWindow');
@@ -453,26 +443,21 @@ try{
   assert.ok(stage.width>=island.width-4&&stage.height>=island.height-4);
   await touch('touchEnd');await click(reset)
  }
- await click('[data-view=tools]');await click('[data-view=turn]');
- assert.equal(await page.locator('.clearing').getAttribute('data-angle'),'45');
- await click(reset);
- assert.equal(await page.locator('.clearing').getAttribute('data-angle'),'0');
+ assert.equal(await page.locator('[data-view=turn],[data-farm=arrange]').count(),0);
  assert.equal(await page.locator(reset).textContent(),'1×');
- const grades=await page.locator('.residents button').evaluateAll(items=>items.map(el=>+el.dataset.grade));
- assert.deepEqual(grades,[...grades].sort((a,b)=>b-a));
- const hiddenEgg=page.locator('.residents .wild').first();
- assert.equal(await hiddenEgg.locator('canvas,img').count(),0);
- await hiddenEgg.click();
- await page.waitForSelector('.farmPopup[open] .eggName');
+ ordered(await tiers('.residents button'));
+ assert.equal(await page.locator('.residents button').count(),2);
+ assert.equal(await page.locator('.residents .wild').count(),0);
  assert.equal(await page.locator('.wanderer').count(),1);
  assert.equal(await page.locator('.wanderer[data-index="1"]').count(),0);
  assert.match(await page.locator('.residents [data-index="1"] .tripClock').innerText(),/\d+:\d{2}|Nhận/);
- await farm('dismiss');
  const pet='.residents [data-index="2"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
- await click(pet);
+ await click('.wanderer[data-index="2"]');
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
+ assert.equal(await page.locator(reset).textContent(),'1×');
+ assert.equal(await page.locator('.wanderer .gleam').count(),0);
  assert.equal(await page.locator(pet).getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('.farmNotice').isVisible(),false);
  await click(pet);
@@ -559,9 +544,12 @@ try{
  await farm('jump');await farm('pinBack');await farm('pinRecipe',0);
  await farm('tab',3);await farm('nursery',1);
  assert.equal(await page.locator('.libraryTabs,[data-farm=petBook],[data-farm=works]').count(),0);
+ assert.equal(await page.locator('.speciesCard[data-index="30"]').count(),0);
+ await farm('nursery',0);
  await farm('inspect',30);
  assert.equal(await page.locator('.petDetail').count(),0);
  await farm('dismiss');
+ await farm('nursery',1);
  await farm('inspect',1);
  await farm('profileTab',1);await page.waitForSelector('.profileBody .bond');
  await farm('profileTab',2);await page.waitForSelector('.profileBody [data-farm=training]');
@@ -592,7 +580,7 @@ try{
  const beforeWater=await balances();
  assert.ok(beforeWater[0]>0);
  // Only a deliberate, stationary tap may use the enabled garden ration.
- // Repeated taps during the same animation must not spend a second portion.
+ // Only one fish is hungry. Extra taps do not spend its food twice.
  const water=await aquarium.evaluate(el=>{
   const {left,top,width,height}=el.getBoundingClientRect();
   for(let y=height*.25;y<height*.7;y+=16){
@@ -615,7 +603,7 @@ try{
  await aquarium.tap({position:water});
  await aquarium.tap({position:water});
  const afterWater=await balances();
- assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
+ assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'true');
  assert.equal(afterWater[0],beforeWater[0]-1);
  assert.equal(afterWater[4],2,'Garden food must not take nectar by default');
  assert.equal(afterWater[2],beforeWater[2]+1);
@@ -625,8 +613,17 @@ try{
  await click('[data-reef=book]');
  assert.equal(await page.isVisible('.lagoon dialog[open]'),true);
  assert.deepEqual(await balances(),afterWater);
- await click('[data-reef=tab][data-id="5"]');await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
- assert.equal(await page.locator('[data-reef=breed]').innerText(),'Ấp · 24');
+ await click('[data-reef=tab][data-id="5"]');
+ assert.equal(await page.locator('.indexFilter [data-reef=filter]').count(),3);
+ await click('[data-reef=filter][data-id="2"]');
+ const ranks=await tiers('.specimens [data-tier]');
+ ordered(ranks);assert.ok(ranks.includes(3));
+ assert.equal(await page.locator('.specimens .unseen .unknownFish').count(),ranks.length);
+ await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
+ assert.match(await page.locator('[data-reef=breed]').innerText(),/24 ngọc/);
+ await click('[data-reef=tip]');
+ assert.match(await page.innerText('#reefTip'),/cấp 2/);
+ await click('[data-reef=tip]');
  await reachable('[data-reef=close]');
  await click('[data-reef=tab][data-id="1"]');
  assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
@@ -658,7 +655,7 @@ try{
  const prePack=await balances();
  await click('[data-reef=pantry]');await click('[data-reef=pack]');
  assert.equal((await balances())[1],prePack[1]-10);
- assert.match(await page.locator('.feedSupply strong').innerText(),/10 phần/);
+ assert.match(await page.locator('.feedSupply strong').innerText(),/10 viên cám/);
  await click('[data-reef=close]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
@@ -689,25 +686,22 @@ try{
  await page.evaluate(()=>sessionStorage.setItem('hungrySchool','1'));
  await page.reload();
  await click('#hobbies [data-act=fish]');
- await click('[data-reef=pantry]');
- await click('[data-reef=portions][data-id="3"]');
- await click('[data-reef=close]');
+ assert.equal(await page.locator('[data-reef=school],[data-reef=portions]').count(),0);
  const schoolBefore=await tankState();
  await click('[data-reef=watch]');
- await click('[data-reef=school]');
- await page.evaluate(()=>{
-  window.peak=0;
-  new MutationObserver(()=>window.peak=Math.max(window.peak,document.querySelectorAll('.reefPellet').length))
-   .observe(document.querySelector('.lagoon'),{childList:true})
+ await page.locator('.lagoon>canvas').evaluate(canvas=>{
+  for(let i=0;i<3;i++)canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+  window.peak=document.querySelectorAll('.reefPellet').length
  });
- await page.locator('.lagoon>canvas').tap();
- await page.waitForFunction(()=>window.peak>0&&!document.querySelector('.reefPellet'));
  assert.equal(await page.evaluate(()=>window.peak),3);
+ await page.waitForFunction(()=>!document.querySelector('.reefPellet'));
  const afterMeal=await tankState(),eaters=afterMeal.fish.filter(f=>f.meals>15);
- assert.ok(eaters.length>0&&eaters.length<=3);
+ assert.equal(eaters.length,3);
  assert.ok(eaters.every(f=>f.meals===16&&f.key<10));
  assert.equal(schoolBefore.rations.free-afterMeal.rations.free,eaters.length);
  assert.equal(afterMeal.dirt*3+(afterMeal.silt||0),eaters.length);
+ await click('[data-reef=watch]');
+ assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
  await page.evaluate(()=>sessionStorage.setItem('timedSchool','1'));
  await page.reload();await click('#hobbies [data-act=fish]');
  await click('[data-reef=pantry]');

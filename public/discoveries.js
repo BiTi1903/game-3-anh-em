@@ -7,14 +7,13 @@ import {traits} from './pet-traits.js';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
-export const grades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
 export function gradeOf(k){
  const {need}=eggs[k-1];
  return need>=150?4:need>=72?3:need>=24?2:need>=6?1:0
 }
 export function eggName(k,name){
  const rank=gradeOf(k);
- return '<span class="eggName" data-grade="'+rank+'" title="'+grades[rank]+'">'+name+'</span>'
+ return '<span class="eggName" data-grade="'+rank+'">'+name+'</span>'
 }
 const names=options.find(o=>o.slot===32).list;
 export function discoveryLevel(user){

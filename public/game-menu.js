@@ -11,9 +11,30 @@ export function icon(key){
  if(key==='colorFind')return colorIcon;
  return pictures[key]?'<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="#142d56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+pictures[key]+'</svg>':symbol(key)
 }
+const guides={
+ map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
+ bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
+ maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
+ cards:'Đánh lá hoặc bộ lớn hơn cùng kiểu. Hết bài trước là thắng.',
+ pool:'Ngắm bi, chỉnh lực rồi thả để đánh. Chú ý thứ tự bi cần đưa vào lỗ.',
+ caro:'Chọn ô trống để đặt quân. Xếp năm quân liên tiếp để thắng.',
+ kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
+ colorFind:'Chạm ô có màu khác trước khi hết giờ.',
+ farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
+ pets:'Ấp trứng, chạm Pet trên đảo để chăm. Sổ Pet lưu các bé đã đón về.',
+ fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
+};
 export function gameMenu(act,others,offline,maps){
- const card=(action,label,note,key=action)=>act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light');
- const row=(title,html)=>'<section><h3>'+title+'</h3><div>'+html+'</div></section>';
+ let tips='';
+ const card=(action,label,note,key=action)=>{
+  tips+='<p><b>'+label+'</b> '+guides[action]+'</p>';
+  return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')
+ };
+ const row=(title,html)=>{
+  const guide='<details class="modeTips" name="modeTip"><summary>'+title+'<span aria-label="Cách chơi">?</span></summary>'+tips+'</details>';
+  tips='';
+  return '<section>'+guide+'<div>'+html+'</div></section>'
+ };
  const cooks=others.filter(p=>p.cafe).length,garden=others.filter(p=>p.maze).length;
  const action=row('Hành động',card('map','Đấu súng','Pixel · 8 bản đồ','aim')+card('bloom','Bom Hoa',maps+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));

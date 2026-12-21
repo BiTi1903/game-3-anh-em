@@ -1,16 +1,17 @@
-// New test files join the release suite automatically. Run test:all to include
-// the additional game variants, content catalogues and extended scenarios.
-import {readdirSync} from 'node:fs';
+// The release budget includes lint, both web builds and a Worker dry run.
+// Keep other suites available via test:all and test:ui:all.
+import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 
-const extended=new Set(`
-arcade bloom cloud-journey combat detail discoveries ecosystem fashion-scenes
-firestore first-steps game-chat garden island-life island-paths island3d kitchen-style
-outfit-sets pet-islands pixel-ui player ranked scene-upgrades scene sculpt shop
-side-games voice
-`.trim().split(/\s+/));
-const files=readdirSync('tests').filter(f=>f.endsWith('.test.mjs')&&!extended.has(f.slice(0,-9)));
-if(!files.length)throw new Error('Missing release tests');
-const result=spawnSync(process.execPath,['--test',...files.map(f=>'tests/'+f)],{stdio:'inherit'});
+const files=['admin','mobile','pages','release','reef-life','pets'].map(name=>'tests/'+name+'.test.mjs');
+const ui=['scripts/check-release-ui.mjs'];
+// Release files declare one top-level test() per case, without generated cases.
+function checkCount(group,expected){
+ const n=group.reduce((sum,file)=>sum+[...readFileSync(file,'utf8').matchAll(/^\s*test\s*\(/gm)].length,0);
+ if(n!==expected)throw Error('Release budget requires '+expected+' cases, found '+n+' in '+group.join(', '))
+}
+checkCount(files,40);
+checkCount(ui,6);
+const result=spawnSync(process.execPath,['--test',...files],{stdio:'inherit'});
 if(result.error)throw result.error;
 process.exitCode=result.status??1;

@@ -92,7 +92,7 @@ export async function checkDevices(browser,first,url,account,password){
   await second.click('.visitNav [data-farm=visitLand]');
   await second.waitForSelector('.guestIsland:not([data-arriving]) .livePets');
   assert.equal(await second.locator('.guestIsland .wanderer').count(),1);
-  assert.equal(await second.locator('.guestIsland .golden[data-busy][data-index="1"][data-charm="2"]').count(),1);
+  assert.equal(await second.locator('.guestIsland .wanderer:not(.golden)[data-busy][data-index="1"][data-charm="2"]').count(),1);
   assert.match(await second.innerText('.visitSpecies'),/đi xa|chờ về/);
   await second.click('.guestIsland [data-view="-.16"]');
   assert.ok(await second.locator('.guestIsland .petWorld').evaluate(el=>{

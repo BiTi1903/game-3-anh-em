@@ -1,0 +1,133 @@
+import {after,before,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {checkAdmin} from './check-admin.mjs';
+import {launchBrowser,home,localRoutes} from './local-pages.mjs';
+
+let browser;
+before(async()=>{browser=await launchBrowser()});
+after(async()=>{await browser?.close()});
+
+const portrait={width:390,height:844},landscape={width:568,height:320};
+async function game(t,viewport=portrait){
+ const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
+ page.setDefaultTimeout(30000);
+ await localRoutes(page);
+ await page.addInitScript(()=>{
+  const ids=Array.from({length:16},(_,i)=>i+1);
+  const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
+   tutorial:true,harvests:62,opened:3,stars:21,food:15,barn:5,stock:[6,6,6,6,6,6]};
+  const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
+   rank:3,pearls:146,shells:6,rations:{free:5,at:Date.now()}};
+  localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
+   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:340,farm,aquarium
+  }))
+ });
+ await page.goto(home+'?may=1');
+ await page.waitForSelector('#map');
+ await page.waitForSelector('#islandLoad',{state:'detached'});
+ return page
+}
+const tap=(page,q)=>page.locator(q+':visible').first().tap();
+const save=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
+async function ordered(cards,field){
+ const levels=await cards.evaluateAll((list,key)=>list.map(el=>Number(el.dataset[key])),field);
+ assert.ok(levels.length>1);
+ assert.deepEqual(levels,levels.toSorted((a,b)=>a-b))
+}
+
+test('Pages opens the offline lobby and landscape map instructions',async t=>{
+ const p=await game(t,landscape);
+ await tap(p,'#map');
+ await tap(p,'.modeTips summary');
+ assert.ok(await p.isVisible('.modeTips[open]'));
+ await tap(p,'#modal .exit');
+ await p.waitForSelector('#modal',{state:'hidden'})
+});
+
+test('Owned pets and hatchable species occupy separate graded lists',async t=>{
+ const p=await game(t);
+ await tap(p,'#hobbies [data-act=pets]');
+ await p.waitForSelector('.mapWindow');
+ await tap(p,'[data-farm=nursery][data-index="0"]');
+ await p.waitForSelector('.hatchCard .hatchEgg');
+ assert.equal(await p.locator('.hatchCard .hatchEgg').count(),16);
+ await ordered(p.locator('.hatchCard'),'grade');
+ assert.ok(await p.locator('.hatchCard').evaluateAll(cards=>cards.every(card=>
+  card.querySelector('.hatchTime').getBoundingClientRect().bottom<=card.querySelector('.eggName').getBoundingClientRect().top+1)));
+ await tap(p,'[data-farm=nursery][data-index="1"]');
+ const owned=p.locator('.speciesCard[data-farm=inspect]');
+ await owned.first().waitFor();
+ await ordered(owned,'grade');
+ const ids=await owned.evaluateAll(cards=>cards.map(c=>+c.dataset.index).sort((a,b)=>a-b));
+ assert.deepEqual(ids,Array.from({length:16},(_,i)=>i+1))
+});
+
+test('Selecting a pet on the island or rail preserves zoom and positions',async t=>{
+ const p=await game(t);
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .petWorld canvas');
+ await tap(p,'[data-view=tools]');
+ await tap(p,'[data-view=".16"]');
+ await p.waitForFunction(()=>document.querySelector('[data-view=front]')?.textContent==='1.2×');
+ const positions=()=>p.evaluate(()=>[document.querySelector('[data-view=front]').textContent,
+  ...[...document.querySelectorAll('.wanderer')].map(e=>[e.dataset.index,e.style.transform,e.style.width])]);
+ const initial=await positions();
+ for(const [selector,id] of [['.wanderer','2'],['.residents button','1']]){
+  await tap(p,selector+'[data-index="'+id+'"]');
+  await p.waitForSelector('.wanderer.chosen[data-index="'+id+'"]');
+  assert.equal(await p.locator('.wanderer.chosen').count(),1);
+  assert.deepEqual(await positions(),initial)
+ }
+ const food=(await save(p)).farm.food;
+ await tap(p,'.carePanel [data-farm=feed]');
+ assert.equal((await save(p)).farm.food,food-1);
+ await p.setViewportSize(landscape);
+ await p.waitForSelector('.carePanel [data-farm=feed]');
+ await p.waitForSelector('.zoneHeading [data-farm=careGuide]')
+});
+
+test('Feeding stays active across three independent portions',async t=>{
+ const p=await game(t);
+ await tap(p,'#hobbies [data-act=fish]');
+ await tap(p,'[data-reef=watch]');
+ assert.equal(await p.locator('[data-reef=school],[data-reef=portions]').count(),0);
+ const start=(await save(p)).aquarium.rations.free;
+ const pellets=await p.locator('.lagoon>canvas').evaluate(canvas=>{
+  for(let i=0;i<3;i++)canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+  return document.querySelectorAll('.reefPellet').length
+ });
+ assert.equal(pellets,3);
+ await p.waitForFunction(()=>!document.querySelector('.reefPellet'));
+ const tank=(await save(p)).aquarium;
+ assert.equal(tank.fish.filter(f=>f.meals===16).length,3);
+ assert.equal(start-tank.rations.free,3);
+ assert.equal(await p.getAttribute('[data-reef=watch]','aria-pressed'),'true');
+ await tap(p,'[data-reef=watch]');
+ assert.equal(await p.getAttribute('[data-reef=watch]','aria-pressed'),'false')
+});
+
+test('Fish catalogue masks unknowns and explains breeding and dive rewards',async t=>{
+ const p=await game(t,landscape);
+ await tap(p,'#hobbies [data-act=fish]');
+ await tap(p,'[data-reef=library]');
+ await tap(p,'[data-reef=filter][data-id="2"]');
+ assert.equal(await p.locator('.indexFilter button').count(),3);
+ const fish=p.locator('.specimens button');
+ await ordered(fish,'tier');
+ assert.equal(await fish.count(),await fish.locator('.unknownFish svg').count());
+ assert.ok(await p.locator('.specimens .unseen[data-tier="3"]').count()>0);
+ await tap(p,'[data-reef=tab][data-id="2"]');
+ await p.waitForSelector('.pairCard .r-pearl');
+ await tap(p,'[data-reef=tip]');
+ await p.waitForSelector('#reefTip');
+ await tap(p,'[data-reef=tab][data-id="3"]');
+ await p.waitForSelector('.seabed .r-shell');
+ assert.equal(await p.locator('.diveRoutes .seabed').count(),4);
+ assert.ok(await p.isHidden('#reefTip'))
+});
+
+test('Admin and recovery use an isolated local database',()=>checkAdmin(browser));

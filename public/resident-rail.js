@@ -1,5 +1,3 @@
-import {aura} from './farm-art.js';
-
 // Keep the rail and its painted canvases in place when only one pet
 // changes. The active button can retain focus and vertical scroll.
 export function updateCare(work,draft){
@@ -13,7 +11,7 @@ export function updateCare(work,draft){
   const changed=old.querySelector('[data-until]')?.dataset.until!==fresh.querySelector('[data-until]')?.dataset.until;
   if(changed)old.removeAttribute('aria-description');
   // Keep the actual button as the scroll-snap and focus anchor.
-  if(changed||old.classList.contains('wild')!==fresh.classList.contains('wild'))old.replaceChildren(...fresh.childNodes);
+  if(changed)old.replaceChildren(...fresh.childNodes);
   for(const attr of ['class','aria-label','title','aria-pressed'])if(old.getAttribute(attr)!==fresh.getAttribute(attr))old.setAttribute(attr,fresh.getAttribute(attr))
  }
  const top=panel.scrollTop;
@@ -22,14 +20,11 @@ export function updateCare(work,draft){
 
 }
 
-export function flagResident(page,id,on,grade){
+export function flagResident(page,id,on){
  for(const el of page.querySelectorAll(':is([data-farm=resident],.wanderer)[data-index="'+id+'"]')){
   el.classList.toggle('chosen',on);
   if(el.matches('button'))el.setAttribute('aria-pressed',String(on));
-  if(el.classList.contains('wanderer')){
-   el.querySelectorAll('.gleam').forEach(i=>i.remove());
-   if(on)el.insertAdjacentHTML('afterbegin',aura(id,grade))
-  }
+
  }
 }
 

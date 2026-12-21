@@ -381,7 +381,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;
  if(['plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
- if(['feed','treat','awaken'].includes(action)&&away(farm,id))return false;
+ if(['feed','feedOne','treat','awaken'].includes(action)&&away(farm,id))return false;
  const seed=Number.isInteger(crop)&&crops[crop]?.need<=farm.harvests;
  const canPlant=i=>farm.seeds>=seedCost(i);
  function plant(i,plot){
@@ -427,9 +427,10 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(!owns(id)||away(farm,id)||level!==levels.length||!farm.food||farm.games[id][4]>now)return false;
   farm.food--;farm.affection[id]=Math.min(100,farm.affection[id]+1);
   farm.games[id][4]=now+30000
- }else if(action==='feed'){
+ }else if(action==='feed'||action==='feedOne'){
   if(!owns(id)||!farm.food||level===levels.length)return false;
-  const amount=Math.min(farm.food,levels[level]-farm.fed[id]);
+  // Old offline journals still replay the whole meal to the next level.
+  const amount=action==='feedOne'?1:Math.min(farm.food,levels[level]-farm.fed[id]);
   farm.food-=amount;farm.fed[id]+=amount
  }else if(action==='awaken'){
   if(level!==10||farm.awakened.includes(id)||farm.stars<awakenCost||!spend([[5,2],[8,1]]))return false;
@@ -700,7 +701,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  progress(farm);
  if(picked)lifeTask(user,'harvest',picked);
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
- else if(action==='feed'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
+ else if(action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='return')lifeTask(user,'islandJob');
  recordStep(user,now,0,id,action,index,crop);
  return true
