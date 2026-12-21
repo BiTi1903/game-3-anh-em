@@ -2,7 +2,7 @@
 
 **Nhật ký dự án** — “Map và pet” là tên gọi chung của ba khu vực Nuôi cá, Nông trại và Đảo Pet. Khi nhận yêu cầu về “map và pet” hoặc “pet”, kiểm tra cả ba khu vực. Xem [nhật ký nâng cấp](REVIEW-MAP-PET.md).
 
-[Chơi Đảo Bí Ẩn](https://biti1903.github.io/game-3-anh-em/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
+[Chơi Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.4.0](https://biti1903.github.io/game-3-anh-em/dao-bi-an-3.4.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
 **Đảo Bí Ẩn 3.4.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cập nhật trực tiếp từ các bản 3.3.x và cài song song với [bản 3.2](https://biti1903.github.io/game-3-anh-em/3%20Anh%20Em.apk). Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
 
@@ -26,6 +26,8 @@ Trước khi xuất bản, kiểm tra từng thay đổi trong hộp xác nhận
 **Lịch sử** ghi nhận thay đổi kèm thời gian và mã rút gọn của thiết bị. Có thể lọc cấu hình, thay đổi hồ sơ hoặc mở **Lịch sử** từ một hồ sơ để chỉ xem người đó. Chọn bản cấu hình trước để tạo bản nháp và xuất bản lại. Khôi phục cấu hình không đảo ngược giao dịch hay thay đổi hồ sơ người chơi. Không cấp cho máy AI khóa thiết bị, mã khôi phục, token hoặc mật khẩu. GitHub có quyền phát hành mã nên chỉ cho người tin cậy sửa nhánh chính và workflow.
 
 ## Kết nối Cloudflare với GitHub một lần
+
+Trang [Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) nằm trong thư mục `dao-bi-an/` của kho `BiTi1903/BiTi1903.github.io`. Trang này tải trực tiếp `launch.js` từ bản phát hành của game. Mỗi lần chạy `build:github`, giao diện và các đường dẫn CSS, JavaScript cùng phiên bản được đóng gói lại tự động. Chỉ đồng bộ hai tệp trong `dist/github/dao-bi-an/` sang kho website khi thay đổi trang khởi động hoặc tệp đăng ký bộ nhớ đệm. Giữ nguyên đường dẫn tài nguyên `/game-3-anh-em/` cho ứng dụng Android.
 
 Trang chính và ứng dụng Android dùng GitHub Pages. Các API game và trang quản trị dùng Cloudflare Workers. D1 lưu tài khoản, tiến độ, quán, phòng chơi và điểm. Các lần đẩy mã sau vẫn dùng đúng D1 đó. Thu tiền ở bàn và cộng thưởng vào hồ sơ diễn ra trong cùng giao dịch. Nếu mất phản hồi, game có thể gửi lại cùng mã thao tác.
 

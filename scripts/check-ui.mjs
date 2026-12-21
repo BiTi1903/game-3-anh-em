@@ -2,7 +2,7 @@ import {checkAdmin} from './check-admin.mjs';
 // Test the published bundle in isolation. All requests are intercepted, including
 // calls to the real Worker and requests from service workers.
 import {chromium} from 'playwright-core';
-import {existsSync,statSync} from 'node:fs';
+import {existsSync,statSync,readFileSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -13,15 +13,18 @@ if(!executablePath){
  process.exit(0)
 }
 const browser=await chromium.launch({executablePath,args:['--disable-webgl','--disable-dev-shm-usage']});
-const site='http://127.0.0.1:3018/game-3-anh-em/',dir=resolve('dist/github');
+const origin='https://biti1903.github.io',site=origin+'/game-3-anh-em/',home=origin+'/dao-bi-an/',dir=resolve('dist/github');
 const sizes=[{width:320,height:568},{width:568,height:320}];
 try{
  const page=await browser.newPage({viewport:sizes[0],isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(18000);
+ const navigations=[];
  await page.context().route('**/*',route=>{
   const url=new URL(route.request().url());
+  if(route.request().isNavigationRequest())navigations.push(url.pathname);
+  if(url.href.startsWith(home)&&url.pathname==='/dao-bi-an/')return route.fulfill({path:resolve(dir,'dao-bi-an/index.html')});
   if(!url.href.startsWith(site))return route.abort();
   const asset=url.pathname.slice(new URL(site).pathname.length);
   const path=resolve(dir,asset+(asset.endsWith('/')||!asset?'index.html':''));
@@ -45,17 +48,31 @@ try{
    assert.deepEqual(bad,[],viewport.width+'px '+q+' '+JSON.stringify(bad))
   }
  }
+ // Public invitations must never navigate to the project, even briefly.
+ const invite=home+'?phong=ABCDEF&bep=1#invite';
+ await page.goto(invite);
+ await page.waitForSelector('#accountName');
+ assert.equal(page.url(),invite);
+ assert.equal(await page.getAttribute('link[rel=canonical]','href'),home);
+ const manifest=JSON.parse(readFileSync(resolve(dir,'manifest.webmanifest')));
+ assert.equal(origin+manifest.start_url,home);
+ assert.equal(origin+manifest.scope,home);
+ await page.reload();
+ await page.waitForSelector('#accountName');
+ assert.equal(page.url(),invite);
+ assert.deepEqual(navigations,['/dao-bi-an/','/dao-bi-an/']);
  // The checkbox's whole label is a target, not just its painted square.
- await page.goto(site);
  const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#playLocal,#installGame';
  await reachable(signIn);
  for(const viewport of sizes){
   await page.setViewportSize(viewport);
   await page.waitForFunction(q=>[...document.querySelectorAll(q)].every(el=>el.offsetHeight>=40),signIn)
  }
- await page.goto(site+'dao-bi-an/?may=1');
+ await click('#playLocal');
+ await page.waitForURL(home+'?may=1');
  assert.equal(await page.evaluate(()=>document.baseURI),site);
  await page.locator('#firstName').fill('Mây');
+ assert.equal(page.url(),home+'?may=1');
  await reachable('#gender button,#choosePin,[data-camera]');
  assert.ok(await page.locator('[data-camera]').evaluateAll(buttons=>buttons.every(b=>b.offsetWidth>=40&&b.offsetHeight>=40)));
  await click('[data-t="2"]');await click('[data-t="3"]');
@@ -303,6 +320,7 @@ try{
   localStorage.setItem(key,JSON.stringify(user))
  });
  await page.reload();
+ assert.equal(page.url(),home+'?may=1');
  await click('.plazaToggle');await click('.plazaForm [data-album]');
  await click('#stickerBook [data-animal=chick]');
  await page.waitForSelector('.plazaFeed .mine .st-animal');

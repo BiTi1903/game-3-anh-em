@@ -1,4 +1,4 @@
-// Keep GitHub Pages at the project path. Only game API calls leave this origin.
+// The public page and the project assets are served at different paths on GitHub Pages.
 import {transform} from 'esbuild';
 import production from '../production.json' with {type:'json'};
 const {api}=production;
@@ -26,30 +26,33 @@ for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config']
   return updated.replaceAll("'./profile.js'","'./profile.js?v="+revision+"'").replace("'./duels.js'","'./duels.js?v="+revision+"'");
  });
 }
-// GitHub stores assets under the repository path. Keep invitations, reloads
-// and shared links on the public address, including query strings and hashes.
+const assets='/game-3-anh-em/';
 const canonical=new URL((await readFile(out+'index.html','utf8')).match(/<link rel="canonical" href="([^"]+)"/)[1]);
-const address=`<script>
-if(location.hostname==='biti1903.github.io'&&!navigator.userAgent.includes('Anh3Android/')){
- const base=document.createElement('base');
- base.href='/game-3-anh-em/';
- document.head.prepend(base);
- history.replaceState(history.state,'',${JSON.stringify(canonical.pathname)}+location.search+location.hash)
+const home=canonical.pathname;
+// Normalize older bookmarks without reloading. Android intercepts its original project path.
+const address=`<base href="${assets}"><script>
+if(location.hostname==='${canonical.hostname}'&&location.pathname!=='${home}'&&!navigator.userAgent.includes('Anh3Android/')){
+ history.replaceState(history.state,'','${home}'+location.search+location.hash)
 }
 </script>`;
 await edit('index.html',s=>s.replaceAll('href="/','href="./').replace('src="main.js"','src="main.js?v='+revision+'"'));
-await edit('manifest.webmanifest',s=>s.replaceAll('"/','"./'));
+await edit('manifest.webmanifest',s=>{
+ const app=JSON.parse(s.replaceAll('"/','"./'));
+ return JSON.stringify({...app,start_url:home,scope:home},null,2)
+});
 await cp(out+'3 Anh Em.apk',out+'anh-3-3d.apk');
 await edit('voice.js',s=>s.replace("key,location.href","key,'"+api+"'"));
 await edit('kitchen-link.js',s=>s.replace("code,location.href","code,'"+api+"'"));
 await edit('live.js',s=>s.replace("payload.code,location.href","payload.code,'"+api+"'"));
-await edit('mobile.js',s=>s.replace("register('/sw.js'","register('./sw.js'"));
-await edit('app/offline.html',s=>s.replace('src="/app/','src="./app/'));
-await edit('sw.js',s=>"const base=new URL(self.registration.scope).pathname;\n"+s
- .replace("prefix='anh3-art-'","prefix='anh3-art-'+base+'-'")
- .replaceAll("'/app/","'./app/").replaceAll("'/art/","'./art/")
- .replace("u.pathname.startsWith('/api/')","!u.pathname.startsWith(base)||u.pathname.startsWith(base+'api/')")
- .replace(".includes(u.pathname)",".includes(u.pathname.slice(base.length-1))")
+await edit('mobile.js',s=>s.replace("register('/sw.js'",`register(location.pathname.startsWith('${home}')?'${home}sw.js':'./sw.js'`));
+await edit('app/offline.html',s=>s.replace('src="/app/','src="'+assets+'app/'));
+// A service worker must live under its navigation scope. The public site's
+// worker imports this same script, while images and fonts stay in the project.
+await edit('sw.js',s=>`const base='${assets}',scope=new URL(self.registration.scope).pathname;\n`+s
+ .replace("prefix='anh3-art-'","prefix='anh3-art-'+scope+'-'")
+ .replaceAll("'/app/","'"+assets+"app/").replaceAll("'/art/","'"+assets+"art/")
+ .replace("u.pathname.startsWith('/api/')","!(req.mode==='navigate'?u.pathname.startsWith(scope):u.pathname.startsWith(base))")
+ .replace(".includes(u.pathname)",".includes(u.pathname.slice(scope.length-1))")
  .replace(".test(u.pathname)",".test(u.pathname.slice(base.length-1))"));
 // Version nested imports as well as the entrypoint so an earlier cached UI cannot mix with this release.
 for(const f of await readdir(out)){
@@ -71,11 +74,43 @@ async function pack(name,part){
 await pack('entry.css',sheets.slice(0,split));
 await pack('game.css',sheets.slice(split));
 const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
-const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html);
-await writeFile(out+'index.html',page.replace('<head>','<head>'+address));
-// Both URLs use the same bundles and service worker. No second copy of the assets.
+const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html).replace('<head>','<head>'+address);
+await writeFile(out+'index.html',page);
+// The user site only needs this stable shell and sw.js. Ship the actual lobby
+// markup together with its matching versioned modules in each game release.
+const entry='<script type="module" src="main.js?v='+revision+'"></script>';
+if(!page.includes(entry)||!page.includes('</head><body>'))throw Error('Thiếu điểm khởi động game');
+const body=page.split('<body>')[1].split('</body>')[0].replace(entry,'');
+await writeFile(out+'launch.js',`const style=document.createElement('link');
+style.rel='stylesheet';
+style.href='entry.css?v=${revision}';
+style.dataset.game='game.css?v=${revision}';
+await new Promise((resolve,reject)=>{
+ style.onload=resolve;
+ style.onerror=reject;
+ document.head.append(style)
+});
+document.body.innerHTML=${JSON.stringify(body)};
+await import('./main.js?v=${revision}');
+`);
+const shell=page.split('</head>')[0].replace(link,'').trimEnd()+`
+</head><body>
+<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#168ded;color:white;font:bold 18px system-ui">
+ <p>Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
+</div>
+<script type="module">
+const screen=document.getElementById('boot');
+try{await import('./launch.js')}catch(error){
+ console.error(error);
+ document.body.replaceChildren(screen);
+ screen.querySelector('p').textContent='Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé.';
+ screen.querySelector('button').hidden=false
+}
+</script>
+</body></html>\n`;
 await mkdir(out+'dao-bi-an',{recursive:true});
-await writeFile(out+'dao-bi-an/index.html',page.replace('<head>','<head><base href="../">'));
+await writeFile(out+'dao-bi-an/index.html',shell);
+await writeFile(out+'dao-bi-an/sw.js',`importScripts('${assets}sw.js');\n`);
 for(const [,file] of sheets)await rm(out+file);
 await writeFile(out+'.nojekyll','');
 console.log('Đã đóng gói bản GitHub Pages, có chơi online và chơi trên máy.');
