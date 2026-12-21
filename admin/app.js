@@ -278,7 +278,7 @@ function editor(p){
   if(/[<>]/.test(name+reason))return toast('Bỏ dấu < và > trong tên hoặc lý do.');
   if(!name||!reason)return toast('Điền tên và lý do cập nhật.');
   if(name!==p.name){patch.name=name;details.push('Tên mới '+name)}
-  if(data.has('blocked')!==p.blocked){patch.blocked=!p.blocked;details.push(p.blocked?'Mở khóa':'Khóa tài khoản')}
+  if(data.has('blocked')!==p.blocked){patch.blocked=!p.blocked;details.push(p.blocked?'Mở khóa':'Khóa đăng nhập và lưu online. Phòng đang chơi có thể vẫn tiếp tục.')}
   if(gifts.size){patch.grant=[...gifts];details.push('Tặng '+patch.grant.map(k=>model.byKey.get(k).name).join(', '))}
   for(const [k,v] of Object.entries(p.values)){
    const n=Number(data.get(k));

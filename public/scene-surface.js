@@ -51,9 +51,9 @@ export function frameGate(renderer){
  const gl=renderer.cpu?null:renderer.getContext(),queue=[];
  function remove(){gl.deleteSync(queue.shift())}
  return {
-  busy(){
+  busy(limit=2){
    while(queue.length&&gl.clientWaitSync(queue[0],0,0)!==gl.TIMEOUT_EXPIRED)remove();
-   return queue.length>=2
+   return queue.length>=limit
   },
   submitted(){
    if(!gl?.fenceSync)return;

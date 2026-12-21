@@ -88,7 +88,7 @@ test('GPU pacing bounds work, skips busy frames and releases every fence on scen
  const gl={TIMEOUT_EXPIRED:3,fenceSync:()=>++id,deleteSync:v=>removed.push(v),
   clientWaitSync:(v,_,timeout)=>{assert.equal(timeout,0);return v<=finished?1:3}};
  const gate=frameGate({getContext:()=>gl});
- gate.submitted();assert.equal(gate.busy(),false);
+ gate.submitted();assert.equal(gate.busy(1),true);assert.equal(gate.busy(),false);
  gate.submitted();assert.equal(gate.busy(),true);
  finished=1;assert.equal(gate.busy(),false);
  gate.submitted();gate.submitted();gate.reset();gate.reset();

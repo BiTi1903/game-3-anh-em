@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {aquarium,care,dividends,pearlRate,condition,lifeLeft,weak} from '../public/aquarium.js';
+import {lifeStatus} from '../public/life-status.js';
+import {glassPatches,schoolStatus,clearEnough,aquarium,care,dividends,pearlRate,condition,lifeLeft,weak} from '../public/aquarium.js';
 import {fishAction} from '../public/world.js';
 import {validWorld} from '../worker/world.js';
 
@@ -91,4 +92,42 @@ test('New filters collect a spot every three meals and partial wipes replay once
  assert.ok(t.wiped);
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'local',old,next,_steps,at))
+});
+
+test('A lobby meal reminder never hides the shortest rescue deadline behind an egg or a dive',()=>{
+ const t=stock(),u={aquarium:t},status=at=>lifeStatus(u,at).fish;
+ assert.ok(care(t,'watch',0,now));
+ for(const fish of t.fish)assert.ok(care(t,'feed',fish.key,now));
+ assert.equal(status(now),'');
+ assert.equal(status(now+300000),'Cho ăn · 2');
+ t.fish[0].fed+=hour;t.egg={ready:now+hour};
+ assert.equal(status(now+hour),'Nở rồi');
+ assert.equal(schoolStatus(t,now+47*hour).danger.key,2);
+ assert.equal(status(now+48*hour-60000),'Yếu · 1p');
+ assert.equal(status(now+48*hour),'Xem bể');
+ t.dive={key:2};
+ assert.equal(status(now+48*hour),'Yếu · 1g');
+ t.fish[0].rest=now;
+ assert.equal(status(now+48*hour),'Nở rồi')
+});
+test('Wiping either side persists just the untouched patch across reload and server replay',async()=>{
+ for(const patch of [0,1]){
+  const base={aquarium:aquarium({rank:3,dirt:8},now),worldStart:now};
+  const u={...structuredClone(base),_steps:[]};
+  assert.ok(fishAction(u,'watch',0,{},now));
+  assert.deepEqual(glassPatches(u.aquarium),[0,1]);
+  assert.equal(fishAction(u,'wipe',8,{patch:4},now),false);
+  assert.ok(fishAction(u,'wipe',8,{patch},now));
+  u.aquarium=aquarium(JSON.parse(JSON.stringify(u.aquarium)),now);
+  assert.equal(u.aquarium.dirt,4);
+  assert.deepEqual(glassPatches(u.aquarium),[1-patch]);
+  assert.equal(fishAction(u,'wipe',4,{patch},now),false);
+  const {_steps,...next}=u;
+  assert.ok(await validWorld(null,'test',base,next,_steps,now,now));
+  assert.ok(fishAction(u,'wipe',4,{patch:1-patch},now));
+  assert.deepEqual(glassPatches(u.aquarium),[])
+ }
+ assert.equal(clearEnough({rank:3,dirt:6}),true);
+ assert.equal(clearEnough({rank:3,dirt:7}),false);
+ assert.deepEqual(glassPatches(aquarium({dirt:2,patches:[4,4,6,-1]},now)),[4,0])
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
-import {gardenState,tasks,tend} from '../public/farm.js';
+import {gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
 import {validWorld} from '../worker/world.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
@@ -127,4 +127,49 @@ test('Quick harvest requires six harvestable pots including extensions, honors c
   const {_steps,...next}=u;assert.equal(_steps.length,1);
   assert.ok(await validWorld(null,'test',base,next,_steps,now,now))
  }
+});
+
+test('Complete yields fit before harvesting a pot, a row or six pots and replay exactly',async()=>{
+ const now=Date.now(),ripe={crop:0,ready:now-1000};
+ for(const free of [10,11,12]){
+  const base=player({islandSeason:1,farm:{harvests:8,opened:2,stock:[24-free],research:[3],plots:Array(6).fill(ripe)}});
+  const u={...structuredClone(base),_steps:[]};
+  assert.equal(harvestPlan(u.farm,0,now).missing,12-free);
+  assert.equal(tend(u,0,'collect',0,0,now),free===12);
+  assert.equal(u.farm.stock[0],free===12?24:24-free);
+  assert.equal(u.farm.plots.filter(Boolean).length,free===12?0:6);
+  assert.equal(u._steps.length,free===12?1:0);
+  const {_steps,...after}=u;
+  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+ }
+ const base=player({islandSeason:1,farm:{harvests:8,opened:2,stock:[21],research:[3],plots:Array(6).fill(ripe)}});
+ const u={...structuredClone(base),_steps:[]};
+ assert.ok(sweep(u,0,0,2,0,now));
+ assert.equal(u.farm.stock[0],23);
+ assert.equal(u.farm.plots.filter(Boolean).length,5);
+ assert.equal(tend(u,0,'plot',1,0,now),false);
+ const {_steps,...after}=u;
+ assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+});
+test('A large yield cannot block six complete smaller pots or be partially discarded',()=>{
+ const now=Date.now(),plots=Array.from({length:7},(_,i)=>({crop:i?1:0,ready:now-1}));
+ const u={farm:gardenState({harvests:40,opened:3,stock:[18],research:[3],plots})};
+ assert.ok(tend(u,0,'collect',0,0,now));
+ assert.deepEqual(u.farm.stock.slice(0,2),[18,6]);
+ assert.ok(u.farm.plots[0])
+});
+test('Journey chooses an earned gift or stocked job and lists only unfinished tasks',()=>{
+ const f=gardenState({harvests:40,opened:3,nursery:2,hatched:[1,5],stock:[0,0,0,1]});
+ assert.deepEqual(pendingTasks(f,2),[]);
+ assert.deepEqual(pendingTasks(f,3),[2,3]);
+ assert.equal(jobTarget(f,100),5);
+ f.homes[0]={id:1,ready:101};
+ assert.equal(jobTarget(f,100),5);
+ assert.equal(jobTarget(f,101),1);
+ f.jobs=1;
+ assert.deepEqual(pendingTasks(f,3),[]);
+ assert.deepEqual(pendingTasks(f,4),[2]);
+ f.cargoCount=1;
+ assert.deepEqual(pendingTasks(f,4),[]);
+ assert.equal(jobTarget(gardenState(),100),0)
 });

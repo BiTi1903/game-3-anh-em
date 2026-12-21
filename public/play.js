@@ -158,7 +158,15 @@ export function advanceShot(b,dt,walls,players){
    if(b.height<=0){b.height=0;b.life=0;break}
   }
   const nx=b.x+b.dx*dt/steps,ny=b.y+b.dy*dt/steps;
-  if(hit(nx,ny)){b.life=0;break}
+  if(hit(nx,ny)){
+   if(b.bounced){b.life=0;break}
+   // Resolve each normal independently. A diagonal corner entry hits both.
+   const xWall=hit(nx,b.y),yWall=hit(b.x,ny);
+   if(xWall||!yWall)b.dx=-b.dx;
+   if(yWall||!xWall)b.dy=-b.dy;
+   b.bounced=true;
+   continue
+  }
   b.x=nx;b.y=ny;
   if(players&&inHeight(b.height??shotY)){
    const target=players.find(q=>q.id!==b.from&&!q.dead&&!q.inv&&distance(q,b)<R+4+pad);
@@ -275,7 +283,7 @@ export function gameFrame(compact=false){
 export function receiveFrame(f){
  if(game&&f?.compact)f=restoreRoster(f,game.p);
  if(!opts||!game||opts.owner||!Array.isArray(f?.p)||!Array.isArray(f.b)||!Array.isArray(f.med)||!f.p.find(p=>p?.id===opts.me))return;
- if(f.b.length>96||!f.b.every(b=>b&&[b.x,b.y,b.dx,b.dy,b.life,b.height??shotY,b.rise??0].every(Number.isFinite)&&(b.power==null||Number.isFinite(b.power)&&b.power>=0&&b.power<=1)&&Math.hypot(b.dx,b.dy)<bulletSpeed+581))return;
+ if(f.b.length>96||!f.b.every(b=>b&&(b.bounced===undefined||typeof b.bounced==='boolean')&&[b.x,b.y,b.dx,b.dy,b.life,b.height??shotY,b.rise??0].every(Number.isFinite)&&(b.power==null||Number.isFinite(b.power)&&b.power>=0&&b.power<=1)&&Math.hypot(b.dx,b.dy)<bulletSpeed+581))return;
  if(!Array.isArray(f.bursts))f.bursts=[];
  if(f.bursts.length>64||!f.bursts.every(b=>b&&[b.x,b.y,b.height,b.power,b.at].every(Number.isFinite)&&b.power>=0&&b.power<=1))return;
  if(f.med.length>8||!f.med.every(m=>m&&[m.x,m.y,m.cd].every(Number.isFinite)))return;
@@ -390,7 +398,7 @@ function drawBattle({w,h,dt,now,dpr}){
   const touch=getComputedStyle(sticks.move.el).display!=='none';
   label(arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
   label(touch?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
-  label('Giữ tối đa 2 giây rồi thả để bắn mạnh',w*.5,h*.62+21,14,'#ffea86')
+  label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62+21,14,'#ffea86')
  }
  damageMark(w,h);
  for(const e of fx){e.life-=dt;e.x+=e.dx*dt;e.y+=e.dy*dt}fx=fx.filter(e=>e.life>0)

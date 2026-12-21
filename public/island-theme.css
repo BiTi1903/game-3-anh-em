@@ -88,7 +88,7 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 #modal .preferences h3{color:#145577}
 
 #gate .sheet .gateLinks summary{min-height:38px;line-height:38px;text-decoration:underline;text-underline-offset:3px}
-#gate .sheet #forgot{min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#gate .sheet #forgot{min-height:var(--tap,40px);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #modal .questList .row button{min-width:82px;min-height:40px;flex-shrink:0}
 #modal .questList .row:has([data-act=reward]:enabled){background:#fff4c4;box-shadow:inset 0 0 0 2px #e6aa34}
 #colorGame .contrastGrid{background:#142944;padding:5px;border-radius:14px}

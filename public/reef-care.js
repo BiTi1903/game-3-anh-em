@@ -3,14 +3,13 @@ const positions=[[34,44],[67,64],[71,35],[25,68],[49,56]];
 export function reefGlass(anchor,canWipe,remove){
  const spots=new Map();
  let stroke;
- function sync(count){
-  if(count===spots.size)return;
+ function sync(indices){
+  if(indices.length===spots.size&&indices.every(i=>spots.has(i)))return;
   cancel();
-  for(const [index,node] of spots){
-   if(spots.size<=count)break;
+  for(const [index,node] of spots)if(!indices.includes(index)){
    node.remove();spots.delete(index)
   }
-  for(let i=0;i<positions.length&&spots.size<count;i++){
+  for(const i of indices){
    if(spots.has(i))continue;
    const node=document.createElement('i'),[x,y]=positions[i];
    node.className='smudge';node.setAttribute('aria-hidden','true');
@@ -54,14 +53,12 @@ export function reefGlass(anchor,canWipe,remove){
   move(e);
   const hits=stroke.stains.filter(s=>!s.left);
   cancel();
-  if(hits.length&&canWipe())remove(hits.length,n=>{
-   for(const {index,node} of hits.slice(0,n)){node.remove();spots.delete(index)}
-  })
+  if(hits.length&&canWipe())remove(hits.map(s=>s.index))
  }
  function key(e){
   if(!spots.size||stroke||!canWipe()||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();
-  if(!e.repeat)remove(1,()=>{})
+  if(!e.repeat)remove([spots.keys().next().value])
  }
  return {sync,start,move,finish,cancel,key,first:()=>spots.values().next().value}
 }

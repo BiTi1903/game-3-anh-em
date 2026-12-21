@@ -1,5 +1,20 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Tiếp nối bản `fd46566` · 21/12/2026
+
+### Luật và thao tác
+
+- Mỗi lần hái chỉ lấy chậu còn đủ chỗ cho toàn bộ sản lượng. Thu nhanh cần ít nhất 6 chậu như vậy, ưu tiên chậu ít sản lượng nếu kho chật. Hành trình dùng chung điều kiện với mở tầng. Lối tắt việc Pet ưu tiên quà đã xong, rồi đến Pet có nguyên liệu.
+- Khi cá yếu, sảnh hiện thời hạn gần nhất trước thông báo trứng. Mở bể sẽ chọn con cần cứu trước. Ngọc dừng tích khi nước dưới 70%. Mốc nhắc nhận là 90% của 720 ngọc. Phần thưởng giữ nguyên.
+- Độ bẩn quyết định số vệt. Trường `patches` chỉ lưu vị trí vệt còn lại khi khác mặc định. Lệnh lau mới gửi chỉ số vệt. Máy chủ đối chiếu cả chỉ số và độ bẩn, vẫn nhận lệnh cũ. Không cần đổi cơ sở dữ liệu.
+- Đạn nảy một lần trên tường hoặc biên, kể cả ở góc. Đạn chạm đất hay trúng người vẫn kết thúc ngay. Đơn bếp khác kiểu hoặc kích cỡ nhận tối đa 4 sao. Giữ nguyên luật thức ăn thiếu nguyên liệu, sống hoặc cháy.
+
+### Kiểm tra lại
+
+- Dùng `npm run verify` để chạy toàn bộ tệp kiểm thử, đóng gói web, kiểm tra giao diện và thử đóng gói Worker. Vùng chạm đăng nhập cần cao ít nhất 40 px ở hai chiều màn hình 320 × 568. Với ô Ghi nhớ, tính cả nhãn.
+- Thử 6 chậu cà rốt nghiên cứu cấp 3 cho 12 củ. Kho trống 10 hoặc 11 ô phải giữ nguyên cả 6, trống 12 ô phải nhận đủ. Với bể cấp 4 và độ bẩn 8, lau trái rồi mở lại phải còn vệt phải ở mức sạch 80%. Thử tiếp theo thứ tự ngược lại.
+- Đảo chỉ chuẩn bị thêm một Pet gần vị trí đã chọn khi trình duyệt rảnh. Trên máy yếu, giữ chỗ cho thao tác người chơi trong hàng đợi GPU. Bể chỉ dựng thêm cá khi thực sự vẽ khung. Khi đo bằng `node scripts/measure-map.mjs --full`, ghi riêng lần chọn Pet đầu, các lượt sau và lúc mở lạnh. Kiểm tra trên thiết bị thật trước khi kết luận về FPS.
+
 ## Bản web sau `bea592c` · 21/12/2026
 
 ### Bàn giao

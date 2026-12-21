@@ -38,15 +38,26 @@ test('Four real slots, fire, damage, reloading, movement and upgrade effects',()
  const player=gameFrame().p[1];assert.ok(player.x<1222&&player.ammo<16);
  assert.equal(gameFrame().p[2].ammo,16);stopGame()
 })
-test('Shots stop on first contact with cover and arena boundaries',()=>{
+test('Shots reflect once on cover, boundary and corner, then stop on second contact',()=>{
  assert.ok(bulletSpeed<795);assert.equal(arenaNames.length,8);
- const b={x:36,y:120,dx:bulletSpeed,dy:0,life:3};
- advanceShot(b,.18,[[100,90,40,100]]);
- assert.equal(b.life,0);assert.ok(b.dx>0&&b.x<100);
+ const shot={x:36,y:120,dx:bulletSpeed,dy:0,life:3};
+ const walls=[[100,90,40,100]],b={...shot};
+ advanceShot(b,.11,walls);
+ assert.ok(b.life>0&&b.bounced&&b.dx<0&&b.x<97);
+ // A guest predicting from a serialized host frame must not bounce again.
+ const guest=JSON.parse(JSON.stringify(b));
+ for(const bullet of [b,guest])advanceShot(bullet,.14,walls);
+ assert.equal(b.life,0);assert.deepEqual(guest,b);
  for(const [dx,dy] of [[-bulletSpeed,0],[0,-bulletSpeed],[-bulletSpeed,-bulletSpeed]]){
-  const edge={x:40,y:45,dx,dy,life:3};
-  advanceShot(edge,.2,[]);assert.equal(edge.life,0);assert.deepEqual([edge.dx,edge.dy],[dx,dy])
+  const edge={x:40,y:46,dx,dy,life:3};
+  advanceShot(edge,.06,[]);
+  assert.ok(edge.bounced&&edge.life>0);
+  assert.equal(edge.dx,Math.abs(dx));assert.equal(edge.dy,Math.abs(dy))
  }
+ const target={x:68,y:120,id:2},returning={...shot,x:88,from:1};
+ advanceShot(returning,.014,walls);
+ assert.equal(advanceShot(returning,.05,walls,[target]),target);
+ assert.equal(returning.life,0)
 });
 test('Each player has 10 HP, a two-charge speed boost and cannot spend charges twice from one tap',()=>{
  for(const p of people)p.ctrl=[0,0,0,0,0,0];
@@ -69,8 +80,10 @@ test('A hit costs exactly 2 HP and respawn restores the two speed charges',()=>{
 test('Vertical aim affects shots, cover, ground impacts and hits on other players',()=>{
  const shot={x:36,y:120,dx:bulletSpeed,dy:0,life:3,height:1.63};
  const down={...shot,rise:-10},up={...shot,rise:10};
- for(const b of [up,down])advanceShot(b,.2,[[100,90,40,100]]);
- assert.equal(down.life,0);assert.ok(down.height>0&&down.x<100);
+ advanceShot(up,.2,[[100,90,40,100]]);
+ advanceShot(down,.11,[[100,90,40,100]]);
+ assert.ok(down.bounced&&down.dx<0&&down.height>0&&down.x<100);
+ advanceShot(down,.1,[]);assert.equal(down.life,0);assert.equal(down.height,0);
  const floor={...shot,rise:-10};advanceShot(floor,.2,[]);
  assert.equal(floor.life,0);assert.equal(floor.height,0);
  assert.ok(up.height>3&&up.x>100);assert.ok(up.life>0);

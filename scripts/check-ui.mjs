@@ -44,6 +44,14 @@ try{
    assert.deepEqual(bad,[],viewport.width+'px '+q+' '+JSON.stringify(bad))
   }
  }
+ // The checkbox's whole label is a target, not just its painted square.
+ await page.goto(site);
+ const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#playLocal,#installGame';
+ await reachable(signIn);
+ for(const viewport of sizes){
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(q=>[...document.querySelectorAll(q)].every(el=>el.offsetHeight>=40),signIn)
+ }
  await page.goto(site+'?may=1');
  await page.locator('#firstName').fill('Mây');
  await reachable('#gender button,#choosePin,[data-camera]');

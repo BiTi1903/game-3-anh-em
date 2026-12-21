@@ -114,7 +114,11 @@ test('A chef can prepare every pinned order in hand. Bad additions and mismatche
   assert.equal(dish.parts.length,0);
   for(const [key,amount] of Object.entries(needs))assert.ok(!cmd('add',{id,key,amount}).error);
   if(kind==='pizza')for(let i=0;i<4;i++)cmd('bake');
-  assert.equal(judge(dish,n).stars,5)
+  assert.equal(judge(dish,n).stars,5);
+  const wrongStyle=judge({...dish,style:(style+1)%3},n);
+  assert.deepEqual(wrongStyle,{stars:4,coins:152,note:'Khác kiểu đã gọi'});
+  assert.ok(judge({...dish,size:kind==='cup'?(size===500?700:500):(size===20?30:20)},n).stars<=4);
+  assert.equal(judge({...dish,parts:dish.parts.slice(1)},n).coins,0)
  }
 });
 

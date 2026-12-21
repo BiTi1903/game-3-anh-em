@@ -65,6 +65,8 @@ body #lobby #hobbies .lifeFlag{
  border-radius:17px;font:11px/1.25 Nunito;white-space:nowrap;padding:1px 5px;
  box-shadow:0 2px 4px #29153755;pointer-events:none
 }
+body #lobby #hobbies [data-act=fish] .lifeFlag{font-size:10px;padding-inline:3px}
+body #lobby #hobbies .lifeFlag.mealReady{background:#00665d}
 body #lobby #hobbies button:has(.lifeFlag){position:relative;overflow:visible}
 body #modal .atHome .outingBar{display:flex;align-items:center;gap:6px;margin:5px 0}
 body #modal .atHome .outingBar button{flex:1;background:linear-gradient(#fffbe0,#ffe296);color:#624014}

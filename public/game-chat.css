@@ -12,10 +12,9 @@
  background:#e41c54;border:1.5px solid white;color:white;font:12px/1.15 Nunito
 }
 #hud #gameChatToggle{margin-left:auto;margin-right:8px}
-#kitchen #gameChatToggle{height:38px;min-height:36px}
+#kitchen #gameChatToggle,#colorGame #gameChatToggle{height:var(--tap,40px);min-height:40px;min-width:40px}
 #kitchen #gameChatToggle i{top:-1px}
 #colorGame .hueBar{position:static;height:auto;flex-shrink:0}
-#colorGame #gameChatToggle{height:38px;min-height:36px}
 #duels .duelSide header{gap:5px}
 #duels .duelSide header b{min-width:0}
 #gameChat,#gameChatPop{
