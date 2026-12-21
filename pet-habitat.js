@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=49e8bc9ebeeb';
-import {changeCharm} from './island-companion.js?v=49e8bc9ebeeb';
-import {present} from './frame-meter.js?v=49e8bc9ebeeb';
-import {park} from './park.js?v=49e8bc9ebeeb';
-import * as T from './three.module.min.js?v=49e8bc9ebeeb';
-import {studio,group} from './models.js?v=49e8bc9ebeeb';
-import {frameBudget} from './frame-budget.js?v=49e8bc9ebeeb';
-import {sceneSurface,frameGate} from './scene-surface.js?v=49e8bc9ebeeb';
-import {constrained,softwareDriver} from './render.js?v=49e8bc9ebeeb';
-import {offscreen} from './preview-queue.js?v=49e8bc9ebeeb';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=49e8bc9ebeeb';
-import {buildIsland} from './pet-islands.js?v=49e8bc9ebeeb';
+import {outingScene} from './outing-scene.js?v=d049b29a66c4';
+import {changeCharm} from './island-companion.js?v=d049b29a66c4';
+import {present} from './frame-meter.js?v=d049b29a66c4';
+import {park} from './park.js?v=d049b29a66c4';
+import * as T from './three.module.min.js?v=d049b29a66c4';
+import {studio,group} from './models.js?v=d049b29a66c4';
+import {frameBudget} from './frame-budget.js?v=d049b29a66c4';
+import {sceneSurface,frameGate} from './scene-surface.js?v=d049b29a66c4';
+import {constrained,softwareDriver} from './render.js?v=d049b29a66c4';
+import {offscreen} from './preview-queue.js?v=d049b29a66c4';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=d049b29a66c4';
+import {buildIsland} from './pet-islands.js?v=d049b29a66c4';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -442,7 +442,7 @@ export function habitatScene(user){
   // Keep a GPU slot free for a new camera or selection on constrained
   // devices. Coalesce gestures while both submissions are in flight.
   if(gate.busy(small&&!dirty?1:2))return;
-  if(pending.length&&!dirty){
+  if(pending.length&&!dirty&&(!actors.size||pacing.fps>=42||!gate.busy(1))){
    const {button,index}=pending.shift();place(attach(button,index));dirty=true;
    if(!pending.length)host.removeAttribute('aria-busy')
   }

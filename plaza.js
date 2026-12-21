@@ -1,9 +1,9 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=49e8bc9ebeeb';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=49e8bc9ebeeb';
-import {voiceChat} from './voice.js?v=49e8bc9ebeeb';
-import {roomInvites,visibleChat} from './room-invites.js?v=49e8bc9ebeeb';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=49e8bc9ebeeb';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=49e8bc9ebeeb';
+import {chatFeed,fitChat} from './chat-panel.js?v=d049b29a66c4';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=d049b29a66c4';
+import {voiceChat} from './voice.js?v=d049b29a66c4';
+import {roomInvites,visibleChat} from './room-invites.js?v=d049b29a66c4';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=d049b29a66c4';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=d049b29a66c4';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -50,23 +50,16 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  }
  function tabs(){
   const input=chatBox.querySelector('input');
+  scope=channel?'room':'lobby';
   const key=scope==='room'?channel.key:'lobby';
-  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn trong phòng '+channel.code+'…':'Nhắn ở sảnh chung…';
+  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn riêng trong phòng '+channel.code+'…':'Nhắn ở sảnh chung…';
   const address={key,hint,room:channel?.key};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];
-  const label=channel?['room','lobby'].map(k=>{
-    const count=k==='room'?roomUnread.size:unreadIds.size;
-    return '<button type="button" data-channel="'+k+'" aria-pressed="'+(k===scope)+'">'+channelArt[k]+(k==='room'?'Phòng':'Sảnh')+(count?' · '+count:'')+'</button>'
-   }).join(''):offline?'Chat trên máy':'Chat sảnh';
+  const label=channel?'<span class="chatScope">'+channelArt.room+'Chat phòng · '+channel.code+'</span>':offline?'Chat trên máy':'Chat sảnh';
   for(const el of headers){
    if(!el||el.dataset.tabs===label)continue;
-   el.dataset.tabs=label;el.innerHTML=label;
-   el.onclick=e=>{
-    const next=e.target.closest('button')?.dataset.channel;
-    if(!next||!channel)return;
-    scope=next;selectedUnread().clear();renderChat()
-   }
+   el.dataset.tabs=label;el.innerHTML=label;el.onclick=null
   }
   return address
  }
@@ -173,25 +166,32 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  let drawFeed,fit;
  function renderChat(fresh=[],source='lobby'){
   syncChannel();
-  const messages=scope==='room'?roomMessages:chat;
+  const inRoom=!!channel,key=inRoom?'room':'lobby';
+  scope=key;
+  const messages=inRoom?roomMessages:chat;
   const unread={lobby:unreadIds.size,room:roomUnread.size};
   gameChat?.update(messages,meId,unread,scope===source?fresh:[],tabs());
-  for(const el of chatBox.querySelectorAll('.plazaToggle')){
-   const key=el.dataset.chat,count=unread[key],badge=el.querySelector('i');
-   el.hidden=key==='room'&&!channel;
-   el.setAttribute('aria-expanded',String(chatOpen&&key===scope));
-   badge.hidden=!count||chatOpen&&key===scope;badge.textContent=count>9?'9+':String(count)
+  const toggle=chatBox.querySelector('.plazaToggle');
+  if(toggle){
+   if(toggle.dataset.chat!==key){
+    toggle.dataset.chat=key;
+    toggle.setAttribute('aria-label',inRoom?'Mở chat phòng':'Mở chat sảnh');
+    toggle.innerHTML=channelArt[key]+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
+   }
+   const count=unread[key],badge=toggle.querySelector('i');
+   toggle.setAttribute('aria-expanded',String(chatOpen));
+   badge.hidden=!count||chatOpen;badge.textContent=count>9?'9+':String(count)
   }
   const opening=chatOpen&&!chatBox.classList.contains('open');
   chatBox.classList.toggle('open',chatOpen);
   if(!chatOpen)return;
   if(opening)fit();
-  drawFeed(messages,meId,scope==='room'?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
+  drawFeed(messages,meId,inRoom?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
  }
 
  function mountChat(){
-  chatBox.innerHTML=['lobby','room'].map(k=>'<button type="button" data-chat="'+k+'" class="plazaToggle glass" aria-label="Mở chat '+(k==='room'?'phòng':'sảnh')+'">'+
-   channelArt[k]+'<span>'+(k==='room'?'Phòng':'Sảnh')+'</span><i hidden></i></button>').join('')+
+  chatBox.innerHTML='<button type="button" data-chat="lobby" class="plazaToggle glass" aria-label="Mở chat sảnh">'+
+   channelArt.lobby+'<span>Sảnh</span><i hidden></i></button>'+
    '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">×</button></div>'+
    '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
@@ -199,8 +199,8 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
   drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)});
   fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
-  for(const el of chatBox.querySelectorAll('.plazaToggle'))el.onclick=()=>{
-   syncChannel();scope=el.dataset.chat==='room'&&channel?'room':'lobby';
+  chatBox.querySelector('.plazaToggle').onclick=()=>{
+   syncChannel();scope=channel?'room':'lobby';
    chatOpen=true;selectedUnread().clear();listOpen=false;selected=null;renderOnline();
    tone('chatOpen');renderChat();
    if(matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})
@@ -235,7 +235,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   if(listOpen&&!onlineBar.contains(e.target)){listOpen=false;selected=null;renderOnline()}
  });
  chatBox.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('[data-chat="'+scope+'"]').focus()}
+  if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('.plazaToggle')?.focus()}
  });
  onlineBar.onclick=e=>{
   if(e.target.closest('[data-act=visits]')){listOpen=false;selected=null;renderOnline();return}

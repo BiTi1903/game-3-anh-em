@@ -14,7 +14,7 @@ export function warmPreviews(){
  if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=49e8bc9ebeeb',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=d049b29a66c4',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
     if(!resolve){data.image?.close();return}

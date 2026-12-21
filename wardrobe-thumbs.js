@@ -1,6 +1,6 @@
-import {fits} from './closet.js?v=49e8bc9ebeeb';
-import {items} from './wardrobe.js?v=49e8bc9ebeeb';
-import {setCount} from './outfit-sets.js?v=49e8bc9ebeeb';
+import {fits} from './closet.js?v=d049b29a66c4';
+import {items} from './wardrobe.js?v=d049b29a66c4';
+import {setCount} from './outfit-sets.js?v=d049b29a66c4';
 
 const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
 
@@ -25,22 +25,31 @@ export function lookup(hero,sheet){
  for(const group of cells.values())for(const id of group.keys())group.set(id,count++);
  return {cells,rows:Math.ceil(count/10)}
 }
+const sheetCache=new Map();
 export function paintSheet(hero,slot,ready,fallback){
  const sheet=sheets.findIndex(a=>a.includes(slot));
  if(sheet<0)return false;
  const {cells,rows}=lookup(hero,sheet),group=cells.get(slot);
+ const key=hero+'-'+sheet;
+ const paintWith=image=>el=>{
+  const index=group.get(+el.parentElement.dataset.opt);
+  if(index==null)return false;
+  el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
+  return true
+ };
+ const cached=sheetCache.get(key);
+ if(cached){
+  if(cached.width===1000&&cached.height===rows*100){ready(paintWith(cached));return false}
+  sheetCache.delete(key)
+ }
  const image=new Image();
  image.decoding='async';
  image.onload=()=>{
   if(image.width!==1000||image.height!==rows*100)return fallback();
-  ready(el=>{
-   const index=group.get(+el.parentElement.dataset.opt);
-   if(index==null)return false;
-   el.getContext('2d').drawImage(image,index%10*100,Math.floor(index/10)*100,100,100,0,0,100,100);
-   return true
-  })
+  sheetCache.set(key,image);
+  ready(paintWith(image))
  };
  image.onerror=fallback;
- image.src='art/fitting-'+hero+'-'+sheet+'.webp';
+ image.src='art/fitting-'+key+'.webp';
  return true
 }

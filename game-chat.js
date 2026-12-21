@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=49e8bc9ebeeb';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=49e8bc9ebeeb';
-import {chatText,EMOTES,reactions} from './chat.js?v=49e8bc9ebeeb';
+import {chatFeed,fitChat} from './chat-panel.js?v=d049b29a66c4';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=d049b29a66c4';
+import {chatText,EMOTES,reactions} from './chat.js?v=d049b29a66c4';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
@@ -53,17 +53,11 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
+ toggle.dataset.chat='lobby';toggle.dataset.mode='lobby';
  toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
- const roomButton=toggle.cloneNode(false);
- roomButton.id='roomChatToggle';roomButton.hidden=true;
- roomButton.setAttribute('aria-label','Chat phòng');
- const controls=[toggle,roomButton];
- controls.forEach((el,i)=>{
-  el.dataset.chat=i?'room':'lobby';
-  el.innerHTML=(i?channelArt.room:chatBubble)+'<span>'+(i?'Phòng':'Sảnh')+'</span><i hidden></i>'
- });
+ toggle.innerHTML=chatBubble+'<span>Sảnh</span><i hidden></i>';
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
@@ -105,17 +99,17 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  const fit=fitChat(panel,()=>!panel.hidden,feed);
  function close(){
   if(panel.contains(document.activeElement))document.activeElement.blur();
-  panel.hidden=true;for(const el of controls)el.setAttribute('aria-expanded','false')
+  panel.hidden=true;toggle.setAttribute('aria-expanded','false')
  }
- for(const el of controls)el.onclick=()=>{
-  if(el.getAttribute('aria-expanded')==='true'){tone('chatClose');close();return}
+ toggle.onclick=()=>{
+  if(toggle.getAttribute('aria-expanded')==='true'){tone('chatClose');close();return}
   tone('chatOpen');panel.hidden=false;pop.hidden=true;
-  markRead(el.dataset.chat);fit();draw(true);
+  markRead(toggle.dataset.chat);fit();draw(true);
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  };
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!controls.some(el=>el.contains(e.target))&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]'))close()
+  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]'))close()
  },true);
  document.addEventListener('click',e=>{
   if(!panel.hidden&&e.target.closest('[data-farm=back],[data-farm=exit],[data-reef=exit]')){
@@ -167,15 +161,14 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   if(next!==game){
    close();pop.hidden=true;game=next;panel.dataset.game=game;feed.replaceChildren();
    enter();
-   if(!game){for(const el of controls)el.remove();return}
+   if(!game){toggle.remove();return}
    $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[game]).map(text=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=b.dataset.phrase=text;return b
    }))
   }
   if(bar&&toggle.parentNode!==bar){
-   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"],[data-reef="help"],[data-farm="guide"]'));
-   toggle.after(roomButton)
+   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"],[data-reef="help"],[data-farm="guide"]'))
   }
  }
  const observer=new MutationObserver(attach);
@@ -189,15 +182,17 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
    history=messages;me=self;
-   roomButton.hidden=!channel.room;
-   toggle.classList.toggle('withRoom',!!channel.room);
-   for(const el of controls){
-    const key=el.dataset.chat,count=unread[key],badge=el.querySelector('i');
-    const open=!panel.hidden&&key===(channel.key==='lobby'?'lobby':'room');
-    el.setAttribute('aria-expanded',String(open));
-    badge.hidden=!count||open;
-    badge.textContent=count>9?'9+':String(count)
+   const inRoom=!!channel.room,key=inRoom?'room':'lobby';
+   toggle.classList.toggle('inRoom',inRoom);
+   if(toggle.dataset.mode!==key){
+    toggle.dataset.mode=key;toggle.dataset.chat=key;
+    toggle.setAttribute('aria-label',inRoom?'Chat phòng':offline?'Chat trên máy':'Chat sảnh');
+    toggle.innerHTML=(inRoom?channelArt.room:chatBubble)+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
    }
+   const count=unread[key],badge=toggle.querySelector('i'),open=!panel.hidden;
+   toggle.setAttribute('aria-expanded',String(open));
+   badge.hidden=!count||open;
+   badge.textContent=count>9?'9+':String(count);
    if(!panel.hidden)draw(fresh.some(m=>m.from===me));
    else{
     const msg=fresh.findLast(m=>m.from!==me);

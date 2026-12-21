@@ -1,4 +1,4 @@
-import {hasCoreLook} from './outfit-sets.js?v=49e8bc9ebeeb';
+import {hasCoreLook} from './outfit-sets.js?v=d049b29a66c4';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([
@@ -59,20 +59,28 @@ export function sceneImage(scene){
   })
  }
  recent.set(scene,pending);
- if(recent.size>5)recent.delete(recent.keys().next().value);
+ if(recent.size>12)recent.delete(recent.keys().next().value);
  return pending
 }
 export async function showScenery(host,look){
  const scene=Array.isArray(look)&&Array.isArray(look[0])?bestFashionScene(look):fashionScene(look);
  if(requests.get(host)===scene)return;
  requests.set(host,scene);
- delete host.dataset.scenery;
- host.style.removeProperty('--scene-art');
- host.style.removeProperty('--scene-light');
- if(!scene)return;
+ if(!scene){
+  delete host.dataset.scenery;
+  host.style.removeProperty('--scene-art');
+  host.style.removeProperty('--scene-light');
+  return
+ }
  const image=await sceneImage(scene);
  if(requests.get(host)!==scene||!host.isConnected)return;
- if(!image){requests.delete(host);return}
+ if(!image){
+  requests.delete(host);
+  delete host.dataset.scenery;
+  host.style.removeProperty('--scene-art');
+  host.style.removeProperty('--scene-light');
+  return
+ }
  host.style.setProperty('--scene-art','url("'+scene.url+'")');
  host.style.setProperty('--scene-light',scene.tint);
  host.dataset.scenery=scene.id

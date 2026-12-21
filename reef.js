@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=49e8bc9ebeeb';
-import {present} from './frame-meter.js?v=49e8bc9ebeeb';
-import * as T from './three.module.min.js?v=49e8bc9ebeeb';
-import {studio,group} from './models.js?v=49e8bc9ebeeb';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=49e8bc9ebeeb';
-import {frameBudget} from './frame-budget.js?v=49e8bc9ebeeb';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=49e8bc9ebeeb';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=49e8bc9ebeeb';
+import {frameGate} from './scene-surface.js?v=d049b29a66c4';
+import {present} from './frame-meter.js?v=d049b29a66c4';
+import * as T from './three.module.min.js?v=d049b29a66c4';
+import {studio,group} from './models.js?v=d049b29a66c4';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=d049b29a66c4';
+import {frameBudget} from './frame-budget.js?v=d049b29a66c4';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=d049b29a66c4';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=d049b29a66c4';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -91,8 +91,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
  }
  function density(){
   if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
-  const budget=small?400000:detail?1440000:880000;
-  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1:2,Math.sqrt(budget/(w*h)))*scale)
+  const budget=small?520000:detail?1800000:1200000;
+  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1.25:2,Math.sqrt(budget/(w*h)))*scale)
  }
  function resize(){
   if(w===canvas.clientWidth&&h===canvas.clientHeight)return;
