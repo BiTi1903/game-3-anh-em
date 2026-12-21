@@ -1,38 +1,39 @@
-import {islandTiers,islandPerks,unlockedIsland} from './farm.js?v=2f7b799afdb2';
-import {companionPath} from './companion.js?v=2f7b799afdb2';
-import {species} from './aquarium.js?v=2f7b799afdb2';
-import {trialProgress} from './pet-trials.js?v=2f7b799afdb2';
-import {updateCare,flagResident,alignResidents} from './resident-rail.js?v=2f7b799afdb2';
-import {photoLink} from './photo-export.js?v=2f7b799afdb2';
-import {site} from './site.js?v=2f7b799afdb2';
-import {playGuide,firstCrop,lockTool} from './play-guide.js?v=2f7b799afdb2';
-import {farmAccess,farmNeeds,quickHarvestMin,harvestPlan} from './farm.js?v=2f7b799afdb2';
-import {afterPaint} from './after-paint.js?v=2f7b799afdb2';
-import {changeSeason} from './world.js?v=2f7b799afdb2';
-import {petName,nextFood,pinned} from './garden-guide.js?v=2f7b799afdb2';
-import {shipments,canGild,pendingTasks,needsBoth,jobTarget} from './farm.js?v=2f7b799afdb2';
-import {mapScreen} from './farm-screen.js?v=2f7b799afdb2';
-import {gardenGestures} from './garden-view.js?v=2f7b799afdb2';
-import {outings,personality,characters} from './island-games.js?v=2f7b799afdb2';
-import {accessories,bonds} from './island-companion.js?v=2f7b799afdb2';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=2f7b799afdb2';
-import {landmark} from './orchard.js?v=2f7b799afdb2';
-import {visits} from './farm-visits.js?v=2f7b799afdb2';
-import {potStyle,sprout,produce} from './planters.js?v=2f7b799afdb2';
-import {pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding} from './farm.js?v=2f7b799afdb2';
-import {siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost} from './farm.js?v=2f7b799afdb2';
-import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize} from './farm.js?v=2f7b799afdb2';
-import {art,emblem,farmIcon,aura} from './farm-art.js?v=2f7b799afdb2';
-import {options} from './closet.js?v=2f7b799afdb2';
-import {evolution} from './player.js?v=2f7b799afdb2';
-import {traits,talent,inherited} from './pet-traits.js?v=2f7b799afdb2';
-import {habitatScene,prepareIsland} from './pet-habitat.js?v=2f7b799afdb2';
-import {mountMap,skyRoute} from './cloud-map.js?v=2f7b799afdb2';
-import {lowPower} from './render.js?v=2f7b799afdb2';
-import {gallery} from './pet-gallery.js?v=2f7b799afdb2';
-import {warmPreviews} from './preview-queue.js?v=2f7b799afdb2';
-import {petFrame,petLine} from './pets.js?v=2f7b799afdb2';
-import {stage} from './doll.js?v=2f7b799afdb2';
+import {portraitPosition} from './discoveries.js?v=0c1a8f1086b9';
+import {islandTiers,islandPerks,unlockedIsland} from './farm.js?v=0c1a8f1086b9';
+import {companionPath} from './companion.js?v=0c1a8f1086b9';
+import {species} from './aquarium.js?v=0c1a8f1086b9';
+import {trialProgress} from './pet-trials.js?v=0c1a8f1086b9';
+import {updateCare,flagResident,alignResidents} from './resident-rail.js?v=0c1a8f1086b9';
+import {photoLink} from './photo-export.js?v=0c1a8f1086b9';
+import {site} from './site.js?v=0c1a8f1086b9';
+import {playGuide,firstCrop,lockTool} from './play-guide.js?v=0c1a8f1086b9';
+import {farmAccess,farmNeeds,quickHarvestMin,harvestPlan} from './farm.js?v=0c1a8f1086b9';
+import {afterPaint} from './after-paint.js?v=0c1a8f1086b9';
+import {changeSeason} from './world.js?v=0c1a8f1086b9';
+import {petName,nextFood,pinned} from './garden-guide.js?v=0c1a8f1086b9';
+import {shipments,canGild,pendingTasks,needsBoth,jobTarget} from './farm.js?v=0c1a8f1086b9';
+import {mapScreen} from './farm-screen.js?v=0c1a8f1086b9';
+import {gardenGestures} from './garden-view.js?v=0c1a8f1086b9';
+import {outings,personality,characters} from './island-games.js?v=0c1a8f1086b9';
+import {accessories,bonds} from './island-companion.js?v=0c1a8f1086b9';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=0c1a8f1086b9';
+import {landmark} from './orchard.js?v=0c1a8f1086b9';
+import {visits} from './farm-visits.js?v=0c1a8f1086b9';
+import {potStyle,sprout,produce} from './planters.js?v=0c1a8f1086b9';
+import {pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding} from './farm.js?v=0c1a8f1086b9';
+import {siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost} from './farm.js?v=0c1a8f1086b9';
+import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize} from './farm.js?v=0c1a8f1086b9';
+import {art,emblem,farmIcon,aura} from './farm-art.js?v=0c1a8f1086b9';
+import {options} from './closet.js?v=0c1a8f1086b9';
+import {evolution} from './player.js?v=0c1a8f1086b9';
+import {traits,talent,inherited} from './pet-traits.js?v=0c1a8f1086b9';
+import {habitatScene,prepareIsland} from './pet-habitat.js?v=0c1a8f1086b9';
+import {mountMap,skyRoute} from './cloud-map.js?v=0c1a8f1086b9';
+import {lowPower} from './render.js?v=0c1a8f1086b9';
+import {gallery} from './pet-gallery.js?v=0c1a8f1086b9';
+import {warmPreviews} from './preview-queue.js?v=0c1a8f1086b9';
+import {petFrame,petLine} from './pets.js?v=0c1a8f1086b9';
+import {stage} from './doll.js?v=0c1a8f1086b9';
 
 const speciesNames=options.find(o=>o.slot===32).list;
 const tabs=['Vườn','Xưởng','Giao hàng','Đảo Pet','Nhiệm vụ'];
@@ -148,7 +149,6 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
  }
  const beginner=()=>!f.hatched.length&&(!f.nest||f.nest.index===0);
  const firstHome=()=>f.harvests<2&&f.hatched.length===1&&!f.nest&&!f.trip;
- const portraitPosition=k=>(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%';
  const firstRun=()=>!f.harvests&&!f.food;
  const archiveNote=()=>user.islandArchive?'<small class="archiveTip">Bản cũ có thể khôi phục trong Cài đặt.</small>':'';
  const view=gardenGestures(root,()=>f,execute,tone,simple);
@@ -1618,7 +1618,11 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   if(op==='improve'){reward('Đã nâng '+terraces[n][0],'Mỗi chậu ở tầng này cho thêm 1 phần ăn.');return}
   if(op==='rain'){root.classList.add('shower');notice('Mưa sao đã làm chín cả vườn!');return}
   if(feeding){
-   if(levelOf(k)>level)reward(names[k]+' lên cấp '+levelOf(k),abilities[level]+' · '+specialty(k,level),farmIcon(3));
+   if(levelOf(k)>level){
+    const grade=levelOf(k),next=grade<levels.length?'Cấp '+(grade+1)+' · '+abilities[grade]:'Thức tỉnh · '+traits[k].legend;
+    reward(names[k]+' lên cấp '+grade,abilities[grade-1]+' · '+specialty(k,grade-1)+
+     '<span class="petNext"><i style="background-position:'+portraitPosition(k)+'"></i>'+next+'</span>',farmIcon(3))
+   }
    else{
     if(page.querySelector('.clearing'))pasture?.react(k);else model?.interact('pet');
     notice('Đã ăn '+(op==='snack'?1:f.fed[k]-before.fed[k])+' phần.')

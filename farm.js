@@ -1,12 +1,12 @@
-import {companionPath} from './companion.js?v=2f7b799afdb2';
-import {trialProgress} from './pet-trials.js?v=2f7b799afdb2';
-import {outing} from './island-games.js?v=2f7b799afdb2';
-import {lifeTask} from './growth.js?v=2f7b799afdb2';
-import {recordStep,drawFor} from './activity.js?v=2f7b799afdb2';
-import {traits,talent} from './pet-traits.js?v=2f7b799afdb2';
+import {companionPath} from './companion.js?v=0c1a8f1086b9';
+import {trialProgress} from './pet-trials.js?v=0c1a8f1086b9';
+import {outing} from './island-games.js?v=0c1a8f1086b9';
+import {lifeTask} from './growth.js?v=0c1a8f1086b9';
+import {recordStep,drawFor} from './activity.js?v=0c1a8f1086b9';
+import {traits,talent} from './pet-traits.js?v=0c1a8f1086b9';
 
-import {aquarium} from './aquarium.js?v=2f7b799afdb2';
-import {catalog} from './farm-catalog.js?v=2f7b799afdb2';
+import {aquarium} from './aquarium.js?v=0c1a8f1086b9';
+import {catalog} from './farm-catalog.js?v=0c1a8f1086b9';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -178,7 +178,7 @@ export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
 // Extension IDs 0–4 are the original second rows. Each later set of
 // five adds another row without moving plants or renumbering pot upgrades.
 const stride=5;
-const gardenLevels=[0,6,25,75];
+export const gardenLevels=[0,6,25,75];
 export const gardenRank=f=>gardenLevels.filter(goal=>f.harvests>=goal).length;
 export const tierRows=(f,n)=>1+f.expanded.filter(id=>id%stride===n).length;
 export const potKey=(f,i)=>i<tiers(f)*3?i:3*(stride+f.expanded[Math.floor(i/3)-tiers(f)])+i%3;

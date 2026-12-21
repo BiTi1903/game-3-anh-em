@@ -1,4 +1,5 @@
-import {icon as symbol} from './game-menu.js?v=2f7b799afdb2';
+import {discoveryLevel,discoveryPage,portraitPosition} from './discoveries.js?v=0c1a8f1086b9';
+import {icon as symbol} from './game-menu.js?v=0c1a8f1086b9';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
@@ -50,5 +51,54 @@ export function tour(tone){
   const resize=new ResizeObserver(locate);
   d.onclose=()=>{resize.disconnect();d.remove();resolve()};
   d.showModal();paint();resize.observe(d);resize.observe(card);document.fonts?.ready.then(locate)
+ })
+}
+
+// Existing artwork only. Never construct a second WebGL scene over the lobby.
+export function discover(user,tone,source){
+ const max=discoveryLevel(user),intro=source==='intro';
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');
+  d.id='discoveryBook';d.setAttribute('aria-labelledby','discoveryTitle');
+  d.innerHTML='<div class="bookHead"><h2 id="discoveryTitle">'+(source==='level'?'Mở trang mới!':'Sổ khám phá')+'</h2>'+
+   '<button data-tour="skip">'+(source==='quests'?'Đóng':'Vào sảnh')+'</button></div>'+
+   '<div class="bookSpread"></div><div class="bookDetails" aria-live="polite"></div>'+
+   '<small id="bookNext"></small><div class="bookFoot"><div class="bookPages"><button data-turn="-1" aria-label="Trang trước">'+symbol('prev')+'</button>'+
+   '<span></span><button data-turn="1" aria-label="Trang sau">'+symbol('next')+'</button></div>'+
+   (intro?'<button class="light" data-tour="guide">Hướng dẫn</button>':'')+
+   '<button class="yellow" data-tour="go"></button></div>';
+  const $=s=>d.querySelector(s),spread=$('.bookSpread'),details=$('.bookDetails'),go=$('[data-tour=go]');
+  let current,index;
+  function select(i){
+   index=i;
+   const c=current.cards[i];
+   for(const el of spread.children)el.setAttribute('aria-pressed',String(+el.dataset.card===i));
+   details.innerHTML='<h3>'+c.name+'</h3><p>'+c.story+'</p><div>'+c.goal+'</div>';
+   details.scrollTop=0;
+   go.textContent=c.target==='pets'?'Đến Đảo Pet':'Đến vườn'
+  }
+  function show(page){
+   current=discoveryPage(user,page);
+   spread.innerHTML=current.cards.map((c,i)=>'<button data-card="'+i+'" aria-label="'+c.kind+' · '+c.name+'">'+
+    (c.pet?'<i style="background-position:'+portraitPosition(c.pet)+'"></i>':'<img alt="" draggable="false" src="art/'+c.src+'.webp">')+
+    '<b>'+c.kind+'</b></button>').join('');
+   $('.bookPages span').textContent=page+' / '+current.total;
+   $('[data-turn="-1"]').disabled=page===1;
+   $('[data-turn="1"]').disabled=page===max;
+   $('.bookPages').hidden=max===1;
+   $('#bookNext').textContent=page<max?'Đã mở trang '+(page+1)+' · Chạm › để xem':current.next;
+   select(0)
+  }
+  d.onclick=e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   const {card,turn,tour}=b.dataset;
+   if(card!=null)select(+card);
+   else if(turn)show(current.page+Number(turn));
+   else d.close(tour==='go'?current.cards[index].target:tour);
+   tone('tutorial',index)
+  };
+  d.onclose=()=>{d.remove();resolve(d.returnValue)};
+  show(max);document.body.append(d);d.showModal();
+  spread.firstElementChild.focus({preventScroll:true})
  })
 }

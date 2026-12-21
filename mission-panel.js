@@ -1,4 +1,4 @@
-import {missionOrder,progress} from './growth.js?v=2f7b799afdb2';
+import {missionOrder,progress} from './growth.js?v=0c1a8f1086b9';
 
 export function missionTarget(key,daily){
  if(key==='harvest')return 'farm';
@@ -20,7 +20,7 @@ export function missionPanel(user,act,ic){
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
  const prizes=user.lastRewards?.length?act('lastPrizes',ic('star')+' Xem quà vừa mở','blue primary'):'';
- return '<div class="questPanel"><section>'+progress(user)+act('compareGrowth','So chiều cao','light primary')+prizes+
+ return '<div class="questPanel"><section>'+progress(user)+act('discoveries','Sổ khám phá','blue primary')+act('compareGrowth','So chiều cao','light primary')+prizes+
   '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Làm vườn, chăm Pet và cho cá ăn đều giúp Chibi lớn lên.</p></section>'+
   '<div class="stack questList">'+rows+'</div></div>'
 }
