@@ -149,7 +149,8 @@ export function gardenGestures(root,state,execute,tone,simple){
     if(valid)execute(action,from,to);
     return
    }
-   const dy=swipe.y-e.clientY,from=swipe.from;
+   // Follow the finger. Pull down to bring the higher island into view.
+   const dy=e.clientY-swipe.y,from=swipe.from;
    swipe=null;
    if(Math.abs(dy)<19)return;
    dragged=true;

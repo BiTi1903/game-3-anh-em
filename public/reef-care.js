@@ -1,55 +1,67 @@
-// Measure only the part of a pointer stroke inside each stain. Long sparse
-// touch moves on slower phones must clean the same path as short moves.
-export function wipeGlass(book,dirt,close,complete){
- const spots=[[50,50],[21,28],[78,68],[26,77],[75,22]].slice(0,Math.min(5,dirt));
- book.innerHTML='<div class="wipeGlass"><div class="reefHead"><h3>Vuốt sạch rêu</h3><b aria-live="polite"></b>'+close+'</div>'+
-  '<div class="scrubField" tabindex="0" role="group" aria-label="Kéo qua rêu hoặc dùng phím mũi tên">'+
-  spots.map(([x,y])=>'<i class="smudge" style="left:'+x+'%;top:'+y+'%"></i>').join('')+
-  '<i class="sponge" hidden></i></div></div>';
- const field=book.querySelector('.scrubField'),brush=field.lastElementChild,status=book.querySelector('.reefHead b');
- const stains=spots.map(([x,y],i)=>({x:x/100,y:y/100,node:field.children[i],left:42}));
- let done=0,drag,x,y;
- const update=()=>status.textContent=done+' / '+stains.length;
- update();
- function stroke(nx,ny,r){
-  if(!book.open||done===stains.length)return;
-  nx=Math.max(0,Math.min(r.width,nx));ny=Math.max(0,Math.min(r.height,ny));
-  const dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
-  if(len){
-   for(const s of stains)if(s.left>0){
-    const a=s.x*r.width-x,b=s.y*r.height-y;
-    const along=(a*dx+b*dy)/len,across=(a*dy-b*dx)/len;
-    const half=Math.sqrt(Math.max(0,36**2-across**2));
-    const hit=Math.min(len,along+half)-Math.max(0,along-half);
-    if(hit<=0)continue;
-    s.left=Math.max(0,s.left-hit);
-    s.node.style.opacity=s.left?(.32+.68*s.left/42):0;
-    if(!s.left){done++;update()}
-   }
+// Glass is in screen space. Pan and pinch move the reef behind it.
+const positions=[[34,44],[67,64],[71,35],[25,68],[49,56]];
+export function reefGlass(anchor,canWipe,remove){
+ const spots=new Map();
+ let stroke;
+ function sync(count){
+  if(count===spots.size)return;
+  cancel();
+  for(const [index,node] of spots){
+   if(spots.size<=count)break;
+   node.remove();spots.delete(index)
   }
-  x=nx;y=ny;brush.hidden=false;brush.style.transform='translate('+x+'px,'+y+'px) rotate(-20deg)';
-  if(done===stains.length&&drag===undefined)complete()
+  for(let i=0;i<positions.length&&spots.size<count;i++){
+   if(spots.has(i))continue;
+   const node=document.createElement('i'),[x,y]=positions[i];
+   node.className='smudge';node.setAttribute('aria-hidden','true');
+   node.style.left=x+'%';node.style.top=y+'%';
+   anchor.before(node);spots.set(i,node)
+  }
  }
- field.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  drag=e.pointerId;field.setPointerCapture(drag);
-  const r=field.getBoundingClientRect();
-  x=e.clientX-r.left;y=e.clientY-r.top;stroke(x,y,r)
- };
- field.onpointermove=e=>{
-  if(e.pointerId!==drag)return;
-  const r=field.getBoundingClientRect();stroke(e.clientX-r.left,e.clientY-r.top,r)
- };
- field.onpointercancel=field.onpointerup=field.onlostpointercapture=e=>{
-  if(drag!==e.pointerId)return;
-  drag=undefined;brush.hidden=true;
-  if(done===stains.length&&book.open)complete()
- };
- field.onkeydown=e=>{
-  const step={ArrowUp:[0,-18],ArrowDown:[0,18],ArrowLeft:[-18,0],ArrowRight:[18,0]}[e.key];
-  if(!step||drag!==undefined)return;
+ function cancel(){
+  if(stroke)for(const {node} of stroke.stains)node.style.opacity='';
+  stroke=null
+ }
+ function start(e,zoomed){
+  if(!spots.size||!canWipe())return false;
+  const stains=[];
+  for(const [index,node] of spots){
+   const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,radius=r.width*.4;
+   if(zoomed&&Math.hypot(e.clientX-x,e.clientY-y)>radius)continue;
+   stains.push({index,node,x,y,radius,left:28})
+  }
+  if(!stains.length)return false;
+  stroke={x:e.clientX,y:e.clientY,stains};
+  return true
+ }
+ // Clip the segment to each patch so sparse touch events work on slow phones.
+ function move(e){
+  if(!stroke)return;
+  const {x,y,stains}=stroke,dx=e.clientX-x,dy=e.clientY-y,len=Math.hypot(dx,dy);
+  if(!len)return;
+  for(const s of stains)if(s.left){
+   const a=s.x-x,b=s.y-y,along=(a*dx+b*dy)/len,across=(a*dy-b*dx)/len;
+   const half=Math.sqrt(Math.max(0,s.radius*s.radius-across*across));
+   const hit=Math.min(len,along+half)-Math.max(0,along-half);
+   if(hit<=0)continue;
+   s.left=Math.max(0,s.left-hit);
+   s.node.style.opacity=.12+.88*s.left/28
+  }
+  stroke.x=e.clientX;stroke.y=e.clientY
+ }
+ function finish(e){
+  if(!stroke)return;
+  move(e);
+  const hits=stroke.stains.filter(s=>!s.left);
+  cancel();
+  if(hits.length&&canWipe())remove(hits.length,n=>{
+   for(const {index,node} of hits.slice(0,n)){node.remove();spots.delete(index)}
+  })
+ }
+ function key(e){
+  if(!spots.size||stroke||!canWipe()||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();
-  const r=field.getBoundingClientRect();x??=r.width/2;y??=r.height/2;
-  stroke(x+step[0],y+step[1],r)
+  if(!e.repeat)remove(1,()=>{})
  }
+ return {sync,start,move,finish,cancel,key,first:()=>spots.values().next().value}
 }

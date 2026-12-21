@@ -190,3 +190,19 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
  #gate.entering .intro .pair{max-height:47dvh}
  #gate.entering #forgot{min-height:36px}
 }
+
+/* Compact sign-in card, keeping both account actions in view. */
+#gate.entering:not(.shortHero) .sheet{
+ padding-inline:clamp(14px,5vw,25px);border:2px solid white;border-radius:26px;color:#143f60;
+ background:linear-gradient(#fffef9,#eafbff);box-shadow:0 4px 0 #246692,0 12px 27px #16467945
+}
+#gate.entering .sheet .pinLabel{color:#22526b}
+#gate.entering .sheet input:not([type=checkbox]){background:#f4fbff;border:1.5px solid #98c4d9;box-shadow:inset 0 2px 2px #104a7010}
+#gate.entering .sheet .sun{background:linear-gradient(#ffe87e,#ffc144);border:1px solid #f2a234;box-shadow:0 3px #bc6c24,inset 0 2px #fffa;color:#633509}
+#gate.entering .sheet .sea{background:#d8f4ff;color:#115679;border:1px solid #8fd2e8;box-shadow:0 3px #68abca,inset 0 2px #fffc}
+#gate.entering .sheet .loginOptions label{color:#24516c;cursor:pointer;white-space:nowrap}
+@media(orientation:landscape) and (max-height:410px){
+ #gate.entering:not(.shortHero) .sheet{padding-inline:14px}
+ #gate.entering .sheet .loginOptions :is(label,#forgot){font-size:clamp(11px,2.1vw,14px)}
+}
+#gate.entering .sheet .loginOptions #forgot{text-decoration:none}

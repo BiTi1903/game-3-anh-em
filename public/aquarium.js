@@ -42,7 +42,10 @@ export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh
 export const fishLimit=t=>8+t.rank*4;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
-const mealLimit=(t,stock)=>Math.max(0,Math.min(5,stock,filtration(t)-t.dirt));
+const mealLimit=(t,stock,filtered=true)=>{
+ const space=filtration(t)-t.dirt;
+ return Math.max(0,Math.min(5,stock,filtered?space*3-(t.silt||0):space))
+};
 export function mealCount(t,now=Date.now(),stock=foodStock(t,now).total){
  const limit=mealLimit(t,stock);
  let count=0;
@@ -52,9 +55,9 @@ export function mealCount(t,now=Date.now(),stock=foodStock(t,now).total){
  }
  return count
 }
-export function schoolMeal(t,now=Date.now(),stock=foodStock(t,now).total){
+export function schoolMeal(t,now=Date.now(),stock=foodStock(t,now).total,filtered=true){
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
-  .slice(0,mealLimit(t,stock))
+  .slice(0,mealLimit(t,stock,filtered))
 }
 export const nextTank=t=>[38,110,265][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
@@ -106,6 +109,7 @@ export function aquarium(raw={},now=Date.now()){
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
  return {version:2,fish,reserve,seen,rank,rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
   ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit)}}:{}),
+  ...(raw.wiped?{wiped:true}:{}),...(count(raw.silt,2)?{silt:count(raw.silt,2)}:{}),
   pearls:count(raw.pearls),dirt:count(raw.dirt,filtration({rank})),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
   egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
@@ -246,10 +250,15 @@ function changeTank(tank,action,id,now,args){
   resumeFish(tank.reserve[at],now);
   tank.fish.push(tank.reserve.splice(at,1)[0])
  }else if(action==='school'){
-  const list=schoolMeal(tank,now,args.farm?.food);
+  const list=schoolMeal(tank,now,args.farm?.food,!!args.filtered);
   if(!list.length||id!==list.length)return false;
   for(const f of list)changeTank(tank,'feed',f.key,now,args)
+ }else if(action==='wipe'&&tank.dirt&&id===tank.dirt){
+  tank.dirt=Math.max(0,tank.dirt-tank.rank-1);
+  tank.wiped=true;
+  if(!tank.dirt)countTask(tank,1,now)
  }else if(action==='clean'&&tank.dirt){
+  // Offline actions recorded before direct wiping cleared all spots at once.
   tank.dirt=0;countTask(tank,1,now)
  }else if(action==='feed'&&free(fish)&&tank.dirt<filtration(tank)&&!wait(fish,now)){
   const farm=args.farm,bonus=mealBonus(tank,fish,now);
@@ -258,7 +267,12 @@ function changeTank(tank,action,id,now,args){
   const syrup=args.syrup!==false&&farm&&farm.nectar>0;
   if(farm)farm.food--;
   if(syrup)farm.nectar--;
-  fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));tank.dirt++;
+  // Old journals charged one unit per meal. New filters catch two out of
+  // three portions after the single starter fish demonstrates the first spot.
+  if(!args.filtered||(!tank.wiped&&!tank.dirt&&!fish.meals&&tank.fish.length===1))tank.dirt++;
+  else if(tank.silt===2){delete tank.silt;tank.dirt++}
+  else tank.silt=(tank.silt||0)+1;
+  fish.fed=now;fish.meals=Math.min(90,fish.meals+(farm?2:1));
   fish.bond=Math.min(100,fish.bond+(farm?5:2)+Number(tank.region===neededRank(fish.id)+1));
   tank.pearls+=2+bonus+level(fish)+(farm?2:0)+fishBonus(fish)+(fish.rare?1:0)+(syrup?3:0);
   companionMeal(fish,tank,args.path)

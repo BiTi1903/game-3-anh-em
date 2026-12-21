@@ -1,5 +1,14 @@
 import {Vector3} from './three.module.min.js';
 
+export const minIslandZoom=.78;
+
+// A zoomed-out cache covers the entire remaining pinch. At closer distances
+// leave a small border for pans, unless the care panel has its own framing.
+export function terrainPadding(zoom,care){
+ if(care)return 1;
+ return zoom<1?zoom/minIslandZoom:zoom===1?1.18:1.12
+}
+
 // Both views are orthographic and share the same camera angle. Their UV
 // mapping therefore holds for every point, independent of its depth.
 export function terrainWindow(view,source){

@@ -1,5 +1,30 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Bản web sau `bea592c` · 21/12/2026
+
+### Bàn giao
+
+- Màn hình chờ dùng `art/loading-island.webp` (768 × 768, 67 KiB). Giữ tệp nguồn Blender 5.3.1 trong `art-source`. Khi có phiên ghi nhớ, chỉ tạo biểu mẫu đăng nhập nếu không khôi phục được. Thanh tiến trình đánh dấu các bước nạp mã, xác minh, nạp sảnh và khởi tạo sảnh.
+- Kéo xuống để xem tầng cao hơn, kéo lên để xem tầng thấp hơn. Vuốt ngang vẫn chăm cây theo hàng. Mở kho từ Xưởng. Hành trình tách điều kiện hái đủ chậu và nhiệm vụ phụ, phân biệt chọn một với cần cả hai.
+- Khi ghé thăm, Vườn xếp ba chậu trên mỗi bệ. Đảo Pet dùng camera để thu phóng và kéo. Giữ nền kín khung trong lúc chờ vẽ. Chỉ cập nhật góc nhìn tối đa một lần mỗi khung khi kéo. Tái sử dụng cảnh nền nếu còn đủ vùng ảnh, bỏ qua phép tính khoảng cách chi tiết giữa các Pet ở xa nhau.
+- Lau ngay vệt đục trên kính, kéo ít nhất 28 px trong vệt. Hủy thao tác hoặc dùng hai ngón sẽ không tính. Khi phóng to, bắt đầu ngoài vệt để kéo cảnh. Dùng phím mũi tên khi kính có tiêu điểm. Hoàn tất vệt cuối mới tính một lượt nhiệm vụ.
+- Bữa đầu của cá khởi đầu có vệt hướng dẫn. Sau đó `feed` kèm `filtered` tính ba phần cá ăn cho một đơn vị bẩn. `silt` lưu phần lẻ, `wiped` đánh dấu đã học. `wipe` kiểm tra mức bẩn trước khi trừ một vệt theo cấp bể. Máy chủ vẫn phát lại được các lệnh cũ.
+
+### Kiểm tra bản đồ và Pet
+
+Đo bằng `node scripts/measure-map.mjs --full` trên Chromium, SwiftShader, đồ họa Thấp. Hồ sơ giả có 60 chậu, 32 Pet đã mở và 20 cá. Mỗi cột là một lượt trên máy ảo dùng chung. Nội dung tab xuất hiện khi trình duyệt đổi cây DOM. Lần vẽ đầu tính đến khi gửi khung 3D của cảnh, có thể muộn hơn lúc thấy ảnh chờ.
+
+| Thao tác | Trước | Sau |
+| --- | ---: | ---: |
+| Đổi 5 tab vườn, trung vị đến khi thay nội dung | 164 ms | 108 ms |
+| Vào đảo, lần vẽ đầu | 4.791 ms | 7.998 ms |
+| Đổi Pet 5 lần, trung vị đến lần vẽ tiếp theo | 140 ms | 219 ms |
+| Bể cá, lần vẽ đầu | 1.930 ms | 553 ms |
+
+Thời gian vào đảo và đổi Pet còn cao. Mẫu đảo đầu chỉ có 2 khung ở lượt trước, mẫu chăm Pet sau chỉ có 6 khung. Chưa đủ dữ liệu để kết luận thay đổi FPS trên điện thoại. Khi thử trên máy thật, đo riêng lần mở lạnh và lần quay lại, cùng mức đồ họa. Kiểm tra thu nhỏ từ 1× đến mức thấp nhất, kéo lệch khi phóng to, xoay máy và mở chăm từng Pet. Trên máy chậm ưu tiên xem thời gian dựng địa hình và tải mẫu Pet ban đầu.
+
+Kiểm tra bố cục Chromium và WebKit ở 320 × 568 và 568 × 320 với dữ liệu giả. Tài khoản đã nhớ, thao tác hai ngón, vuốt hai chiều, hủy vuốt và ghi nhận nhiệm vụ có kiểm thử riêng.
+
 ## Bản web sau `fb7d7d9` · 20/12/2026
 
 ### Bàn giao

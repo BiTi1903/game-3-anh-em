@@ -186,7 +186,7 @@ try{
  assert.equal(await page.locator('[data-reef=feed]').count(),0);
  await page.waitForSelector('.feedSpot[data-guided]');
  assert.match(await page.locator('.lagoon .guideTag').innerText(),/Chạm nước/);
- assert.equal(await page.locator('.bar [data-lock]:visible').count(),4);
+ assert.equal(await page.locator('.bar [data-lock]:visible').count(),3);
  await locked('.bar [data-reef=shop]');
  assert.match(await page.locator('.lagoon output').innerText(),/2 bữa/);
  assert.equal(await page.locator('.lagoon dialog[open]').count(),0);
@@ -201,24 +201,26 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=book]');
- await reachable('[data-reef=clean][data-guided]');
+ await page.waitForSelector('.smudge[data-guided]');
+ assert.equal(await page.locator('[data-reef=clean]').count(),0);
+ assert.match(await page.locator('.lagoon .guideTag').innerText(),/Vuốt vùng đục/);
  assert.equal(await page.locator('.bar [data-lock]:visible').count(),2);
  await click('.bar [data-reef=book]');
  await locked('.reefTabs [data-id="1"]');
  assert.match(await page.locator('.reefLockReason').innerText(),/2 bữa/);
  await click('[data-reef=close]');
  const tankState=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).aquarium);
- const cleanGlass=()=>click('.lagoon [data-reef=clean]');
- await cleanGlass();
- await page.locator('.scrubField').tap();await click('[data-reef=close]');
- assert.equal((await tankState()).dirt,1);
- await cleanGlass();
  const stain=await page.locator('.smudge').boundingBox();
  const middle=stain.y+stain.height/2;
+ await page.touchscreen.tap(stain.x+stain.width/2,middle);
+ await touch('touchStart',[[stain.x,middle]]);
+ await touch('touchMove',[[stain.x+stain.width,middle]]);
+ await touch('touchCancel');
+ assert.equal((await tankState()).dirt,1);
  await touch('touchStart',[[stain.x,middle]]);
  await touch('touchMove',[[stain.x+stain.width,middle]]);
  await touch('touchEnd');
- await page.waitForSelector('.lagoon dialog',{state:'hidden'});
+ await page.waitForSelector('.smudge',{state:'detached'});
  assert.equal((await tankState()).dirt,0);
  assert.equal((await tankState()).rations.done[1],1);
  await click('[data-reef=exit]');
@@ -299,6 +301,14 @@ try{
  assert.equal(await page.locator('.stop[aria-current=true]').innerText(),'2');
  await farm('stepTier',-1);
  assert.equal(await page.locator('.stop[aria-current=true]').innerText(),'1');
+ assert.equal(await page.locator('.openBarn').count(),0);
+ const grove=await page.locator('.grove').boundingBox();
+ for(const [dy,level] of [[44,'2'],[-44,'1']]){
+  const x=grove.x+grove.width*.47,y=grove.y+grove.height*.45;
+  await touch('touchStart',[[x,y]]);
+  await touch('touchMove',[[x,y+dy]]);await touch('touchEnd');
+  assert.equal(await page.locator('.stop[aria-current=true]').innerText(),level)
+ }
  await farm('lift',0);await farm('toTier',0);
  const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
  await farm('plot',0);
@@ -372,6 +382,14 @@ try{
  assert.notEqual(await page.locator(reset).innerText(),'1×');
  assert.equal(await page.locator('.wanderer.chosen').count(),0);
  await click(reset);
+ {
+  const x=island.x+island.width*.5,y=island.y+island.height*.55;
+  await touch('touchStart',[[x-53,y],[x+53,y]]);
+  await touch('touchMove',[[x-35,y],[x+35,y]]);
+  const stage=await page.locator('.clearing .petWorld').boundingBox();
+  assert.ok(stage.width>=island.width-4&&stage.height>=island.height-4);
+  await touch('touchEnd');await click(reset)
+ }
  await click('[data-view=tools]');await click('[data-view=turn]');
  assert.equal(await page.locator('.clearing').getAttribute('data-angle'),'45');
  await click(reset);
@@ -472,7 +490,7 @@ try{
  await click('[data-reef=rich]');await click('[data-reef=close]');
  const balances=()=>page.evaluate(()=>{
   const {farm,aquarium}=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));
-  return [farm.food,aquarium.pearls,aquarium.dirt||0,aquarium.fish.map(f=>f.meals)]
+  return [farm.food,aquarium.pearls,(aquarium.dirt||0)*3+(aquarium.silt||0),aquarium.fish.map(f=>f.meals)]
  });
  const beforeWater=await balances();
  assert.ok(beforeWater[0]>0);
@@ -584,7 +602,7 @@ try{
  assert.ok(eaters.length>0&&eaters.length<=3);
  assert.ok(eaters.every(f=>f.meals===16&&f.key<10));
  assert.equal(schoolBefore.rations.free-afterMeal.rations.free,eaters.length);
- assert.equal(afterMeal.dirt,eaters.length);
+ assert.equal(afterMeal.dirt*3+(afterMeal.silt||0),eaters.length);
  await page.evaluate(()=>sessionStorage.setItem('timedSchool','1'));
  await page.reload();await click('#hobbies [data-act=fish]');
  await click('[data-reef=pantry]');
@@ -628,5 +646,7 @@ try{
  await page.waitForSelector('.hueOverlay:not([hidden]) [data-hue=retryColor]');
  assert.deepEqual(errors,[]);
  console.log('Passed local Pages UI checks in portrait and landscape.');
+ // Release the simulated game and all render loops before opening two new devices.
+ await page.context().close();
  await checkAdmin(browser);
 }finally{await browser.close()}

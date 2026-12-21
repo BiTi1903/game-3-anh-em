@@ -147,6 +147,7 @@
 .gardenDock .skills{margin-top:6px}
 #modal .skyFarm .farmPopup[open]{display:flex;align-items:center;flex-direction:column;gap:10px;position:fixed;inset:0;margin:auto;width:min(92vw,435px);max-height:91dvh;height:max-content;padding:18px;border:2px solid #5c8295;border-radius:23px;background:var(--paper);color:#364b42;text-align:center;overflow:auto;touch-action:pan-y;font-size:clamp(13px,2.2vmin,17px);box-shadow:inset 0 0 0 5px #fffbec,0 6px #3b597470,0 16px 40px #1e160f42}
 .farmPopup::backdrop{background:#122d29a6;backdrop-filter:blur(3px)}
+[data-graphics=speed] .farmPopup::backdrop{backdrop-filter:none}
 .skyFarm .farmPopup>.illustration{width:clamp(44px,10dvh,90px)}
 .skyFarm .farmPopup h2{margin:0;color:#295575;font:inherit;font-size:1.43em}
 .skyFarm .farmPopup p{margin:0;color:#3a4336;font:1em/1.55 Text,sans-serif}
@@ -534,12 +535,6 @@
 #modal .atHome header [data-farm=friends]{width:46px;border-radius:16px}
 .skyFarm .visitNav,.skyFarm .visitList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
 .skyFarm .visitList button{overflow-wrap:anywhere}
-.skyFarm .visitRows{width:100%;padding:8px;background:#b6e1ef;border-radius:15px}
-.skyFarm .visitRow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;justify-items:center;gap:6px 1px}
-.skyFarm .visitRow b{font-size:12px;grid-column:1/-1}
-.skyFarm .visitRow>i{width:100%;max-width:56px;aspect-ratio:1;display:grid;justify-items:center}
-.skyFarm .visitRow>i>:is(img,.illustration,.seedling){translate:0 -30%;width:79%;height:auto;aspect-ratio:1}
-.skyFarm .guestIsland{width:100%;height:clamp(176px,31dvh,240px);flex:none}
 .skyFarm .guestIsland .wanderer small{font-size:10px}
 @media(max-width:420px){#modal .skyFarm header{gap:3px}#modal .skyFarm header button{padding-inline:6px}.skyFarm header strong{font-size:16px}.skyFarm .farmMoney{padding:5px 6px}}
 @media(max-width:360px){.skyFarm header:has([data-farm=friends]) strong{display:none}}
@@ -925,8 +920,6 @@
 
 /* The growing area owns the whole map. Pet models live in their profile. */
 #modal .gardening .petHome{display:none}
-#modal .gardening .gardenDock button.openBarn{flex:0 0 46px;padding:0}
-#modal .gardening .openBarn .farmIcon{display:block;width:32px;margin:auto}
 #modal .gardening .cloudRow.sleeping button.floorName{max-width:96%;white-space:normal;line-height:1.2;text-wrap:balance;top:43%;transform:translateY(-50%)}
 @media(orientation:portrait){
  #modal .gardening .farmLayout{grid-template-rows:minmax(0,1fr)}
@@ -994,35 +987,64 @@
  #modal .skyFarm .hatchPet .resident{width:64px;height:64px}
 }
 
-.skyFarm .journeyStats,.skyFarm .futureGoal{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:left}
-.skyFarm .journeyStats{padding:0 4px;color:#346373;font-size:14px}
-.skyFarm .nextGoal{flex:none;width:100%;position:relative;border-radius:20px;background:linear-gradient(135deg,#d9f3fe,#e5f8ed);text-align:left;padding:14px;color:#144760;overflow:hidden}
-.skyFarm .nextGoal>.terraceArt{float:right;width:32%;aspect-ratio:2;margin-top:7px}
-.skyFarm .nextGoal h3{font-size:18px;line-height:1.2;margin:3px 0 10px;text-wrap:balance;color:#214664}
-.skyFarm .nextGoal small{letter-spacing:.04em;color:#146963}
-.skyFarm .nextGoal strong{font-size:14px;color:#0c6556}
-.skyFarm .nextGoal progress{display:block;width:100%;height:10px;accent-color:#0e9780;margin:4px 0}
-.skyFarm .goalNeed{margin-top:10px;border-radius:13px;background:#fff5cf;color:#72431d;padding:9px 12px;line-height:1.28;text-wrap:balance}
-.skyFarm .futureGoal{padding:8px 4px;border-top:1px solid #dfe7dd;flex-wrap:wrap;gap:4px}
-.skyFarm .futureGoal small{color:#346373}
-@media(orientation:landscape) and (min-width:540px){
- #modal .skyFarm .farmPopup[open]:has(.journeyStats){width:min(94vw,666px);display:grid;grid-template-columns:1.2fr 1fr;align-items:start;gap:6px 14px;padding:10px 16px}
- .farmPopup:has(.journeyStats)>:is(h2,footer){grid-column:1/-1}
- .farmPopup:has(.journeyStats) .pastGoals{grid-column:2}
- .farmPopup:has(.journeyStats) .nextGoal{grid-area:3/1/5/2}
- .farmPopup:has(.journeyStats) .pastGoals:first-of-type{grid-row:2/4}
+#modal .skyFarm .farmPopup[open]:has(.journeyBody){
+ animation:none;display:grid;align-items:stretch;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);width:min(94vw,438px);
+ max-height:92dvh;overflow:hidden;gap:12px;padding:15px;background:#fffef7;border:2px solid white;color:#19485e
 }
-
-@media(orientation:landscape) and (max-height:370px){
- #modal .skyFarm .farmPopup[open]:has(.journeyStats){gap:3px 12px;padding-block:5px;max-height:96dvh}
- #modal .farmPopup:has(.journeyStats) h2{font-size:16px}
- #modal .farmPopup:has(.journeyStats) .nextGoal{padding:8px 10px}
- #modal .nextGoal h3{font-size:15px;margin:1px 0 4px}
- #modal .nextGoal .goalNeed{margin-top:4px;font-size:12px;padding:5px 8px}
- #modal .journeyStats,#modal .nextGoal strong{font-size:12px}
- #modal .farmPopup:has(.journeyStats) .futureGoal{font-size:12px;padding-block:5px}
+#modal .journeyBody{display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;text-align:left;scrollbar-width:thin}
+.journeyBody :is(.journeyNow,.journeyHistory){flex:none;min-width:0}
+.journeyStats,.goalCount,.goalHero{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.journeyStats{font-size:13px;padding:6px 5px 9px;color:#286078}
+.journeyStats b{background:#e6f3ee;color:#116653;padding:5px 9px;border-radius:14px}
+.skyFarm .nextGoal{padding:12px 15px;background:linear-gradient(145deg,#d4f2ff,#f2fbec);border:1px solid #c7ebec;border-radius:21px}
+#modal .skyFarm .goalHero small{display:inline-block;font-size:12px;background:var(--label);padding:3px 9px;border-radius:18px;color:#fff}
+.goalHero h3{margin:6px 0 2px;font-size:18px;line-height:1.15;text-wrap:balance;color:#143f5d}
+.skyFarm .goalHero .terraceArt{width:37%;flex:none;aspect-ratio:2.1;filter:drop-shadow(0 5px 3px #08557c30)}
+.goalCount{margin:10px 0 5px;font-size:13px;color:#106655}
+#modal .nextGoal progress{display:block;width:100%;height:9px;border:0;border-radius:12px;overflow:hidden;accent-color:#0d9d80}
+.goalWays h3{font-size:14px;margin:12px 4px 7px}
+#modal .skyFarm .goalWays button{width:100%;background:#fff;border:1px solid #c5e6ec;color:#145064;box-shadow:0 2px #cbe0df;
+ border-radius:16px;padding:5px 10px;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;white-space:normal}
+.goalWays button+button{margin-top:8px}
+.goalWays .farmIcon{width:41px;height:41px;flex:none}
+.goalWays span{flex:1;line-height:1.25}
+#modal .goalWays small,.journeyHistory li small{display:block;margin-top:2px;font-size:12px;color:#48677d}
+.goalWays b{background:#ffdf80;color:#70420a;width:30px;text-align:center;font-size:22px;line-height:30px;border-radius:50%}
+.journeyHistory details{border-top:1px solid #d3e8e9;font-size:14px}
+.journeyHistory summary{cursor:pointer;padding:12px 6px;color:#245575}
+.journeyHistory ul{margin:0;padding:0 3px}
+.journeyHistory li{display:flex;gap:10px;align-items:center;line-height:1.16;margin-bottom:9px}
+.journeyHistory li b{flex:none;width:32px;text-align:center;color:#136853;background:#e1f4ed;border-radius:10px;padding:6px 0}
+@media(orientation:landscape) and (min-width:520px){
+ #modal .skyFarm .farmPopup[open]:has(.journeyBody){width:min(95vw,770px);max-height:96dvh;gap:7px;padding:9px 14px}
+ #modal .journeyBody{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+ .journeyHistory{height:100%;overflow-y:auto}
+ #modal .journeyStats{flex-wrap:wrap}
 }
-
+@media(max-height:640px){
+ #modal .skyFarm .farmPopup[open]:has(.journeyBody){gap:6px;padding:9px 11px}
+ #modal .nextGoal{padding:7px 11px}
+ .goalHero h3{font-size:16px}
+ .goalHero small{font-size:11px}
+ .goalWays h3{margin-block:7px 4px}
+ .goalCount{margin:5px 0}
+ .goalWays .farmIcon{width:33px;height:33px}
+}
+@media(orientation:landscape) and (max-height:425px){
+ #modal .skyFarm .farmPopup:has(.journeyBody) h2{font-size:17px}
+ #modal .journeyBody{grid-template-rows:minmax(0,1fr);min-height:0}
+ #modal .skyFarm .goalHero small{padding:2px 6px;font-size:11px;flex:none}
+ .goalHero>div:first-child{display:flex;align-items:center;gap:5px}
+ .goalHero h3{font-size:14px}
+ #modal .journeyBody .goalHero .terraceArt{width:22%}
+ #modal .journeyNow .goalCount{margin:3px 0}
+ #modal .journeyNow .goalWays h3{margin:4px 0}
+ .journeyNow{overflow:auto}
+ #modal .skyFarm .goalWays button{min-height:40px;font-size:13px;padding:3px 8px}
+ .goalWays button+button{margin-top:5px}
+ #modal .goalWays small{margin:0}
+ #modal .goalHero h3{font-size:15px;margin:2px 0}
+}
 #modal .skyFarm .questTabs{background:#dcede9;padding:4px;border-radius:16px;gap:4px}
 #modal .skyFarm .questTabs button{border:0;box-shadow:none;background:transparent;color:#356078}
 #modal .skyFarm .questTabs button.gold{background:#fff;box-shadow:0 2px 3px #11324f24}
@@ -1033,10 +1055,3 @@
 #modal .skyFarm .taskCard progress{margin-block:5px;border:none;accent-color:#139578}
 #modal .skyFarm .taskCard small{display:flex;align-items:center;gap:5px;color:#624824;font-size:13px}
 #modal .skyFarm .taskCard strong{margin-right:auto;font-size:13px;text-align:left}
-
-@media(orientation:portrait) and (max-height:650px){
- #modal .skyFarm .farmPopup:has(.journeyStats){gap:6px}
- #modal .nextGoal h3{font-size:16px;margin-bottom:4px}
- #modal .skyFarm .nextGoal{padding:9px 11px}
- #modal .futureGoal{font-size:13px;padding-block:4px}
-}

@@ -46,7 +46,7 @@ const timer=(ready,label)=>'<span data-until="'+ready+'" data-done="'+label+'">'
 const progress=(n,max)=>'<progress value="'+n+'" max="'+max+'"></progress>';
 const sortedSeeds=crops.map((_,i)=>i).sort((a,b)=>crops[a].need-crops[b].need);
 const hints=[
- ['Bắt đầu ở Đồng Cỏ','Chạm chậu trống, chọn giống để gieo. Vuốt ngang để chăm cả hàng, vuốt dọc để đổi tầng. Chạm tên tầng để sửa chậu. Chạm cây để tưới. Thu nhanh khi có ít nhất 6 chậu chín.',art(0)],
+ ['Bắt đầu ở Đồng Cỏ','Chạm chậu trống, chọn giống để gieo. Vuốt ngang để chăm cả hàng. Kéo xuống để lên tầng, kéo lên để xuống tầng. Chạm tên tầng để sửa chậu. Chạm cây để tưới. Thu nhanh khi có ít nhất 6 chậu chín.',art(0)],
  ['Nấu thức ăn','Chạm nông sản để xay. Vào Công thức để nấu, Máy ép để làm mật. Chạm nguyên liệu thiếu để gieo.',farmIcon(1)],
  ['Gửi đơn hàng','Giao đơn trong 10 phút để nhận vàng và sao. Hái 6 ô để mở Tàu mây và kiếm ngọc cá.',farmIcon(2)],
  ['Thăm Đảo Pet','Chạm đảo để vào khu nuôi. Chạm Pet để chọn, chạm lại để bỏ vòng sáng và thu bảng. Chạm đất để gọi Pet đến. Kéo ngang để xoay. Chụm hai ngón hoặc cuộn để thu phóng. Khi phóng to, kéo để di chuyển. Bấm 3D để xoay hoặc chụp ảnh, bấm số × để đặt lại. Vào Thư viện để xem Rồng và nâng bậc.',farmIcon(3)],
@@ -291,7 +291,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   appearance=key
  }
  function gardenGoal(count){
-  if(count===floors.length)return 'Hái '+f.harvests+' ô';
+  if(count===floors.length)return 'Hành trình · '+f.harvests+' chậu ›';
   return f.harvests<floors[count]?'Hái thêm '+(floors[count]-f.harvests)+' chậu ›':'Điều kiện tầng '+(count+1)+' ›'
  }
  // Retain only one grid. Index, row, pot finish, level and unlock changes
@@ -317,14 +317,13 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
    floors.slice(0,count).map((_,n)=>button('lift',n+1,n,false,'stop')).reverse().join('')+arrow(-1,'Xuống tầng')+'</div>':'';
   const skills=(level>=4?button('plantAll',glyph('plantAll')+'Gieo<span> hết</span>',0,!f.plots.includes(null)):'')+
    (f.plots.length>=quickHarvestMin?button('collect',glyph('collect')+'Thu<span> nhanh</span><b hidden></b>',0,true,'gold'):'');
-  const stock=f.harvests?'<button data-farm="tab" data-index="1" aria-label="Mở kho" class="openBarn">'+farmIcon(8)+'</button>':'';
   const goal=gardenGoal(count);
   const beds='<div class="weather" aria-hidden="true"></div><div class="flight'+(stops?'':' meadow')+'"><div class="grove" tabindex="0" aria-label="Các tầng mây">'+rows.join('')+'</div>'+stops+'</div>';
   if(firstRun())return [beds,'<div class="gardenDock firstPlant"><div class="cropSteps" aria-label="Vụ đầu">'+
    [glyph('plantAll'),glyph('water'),farmIcon(0)].map((icon,i)=>'<div>'+icon+'<span>'+['Gieo','Tưới','Hái'][i]+'</span></div>').join('')+
    '</div><progress max="100" value="0" aria-label="Cây đang lớn"></progress>'+archiveNote()+'</div>'];
   return [beds,'<div class="gardenDock">'+'<div class="forecast">'+button('season',climate(Date.now()).name)+'<button class="nextStep" data-farm="jump" role="status"></button></div>'+
-   '<div class="farmTools">'+stock+
+   '<div class="farmTools">'+
    button('journey','<span>'+goal+'</span>')+'</div>'+
    (skills?'<div class="farmTools skills">'+skills+'</div>':'')+'</div>']
  }
@@ -380,38 +379,40 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
  }
  function journey(){
   const goals=[[1,'Xay nông sản'],[2,'Công thức, nhiệm vụ và bản đồ Pet'],[3,'Giao hàng'],[6,'Đồi Hoa Đào và tàu mây'],[12,'Máy ép dâu'],[18,'Rừng Lá Thu và dâu tinh tú'],[25,'Hướng dương, thức tỉnh Pet và hàng 3'],[40,'Suối Băng và sen nguyệt'],[75,'Vườn Trăng, quả phượng và hàng 4'],[81,'Mở rộng Vườn Trăng']];
-  const done=[],later=[];
-  let next,links='';
+  const done=[],later=[],count=tiers(f);
+  let next='';
   for(const [goal,label] of goals){
    const floor=floors.indexOf(goal);
-   const met=f.harvests>=goal&&(floor<tiers(f))&&(goal!==81||tiers(f)===floors.length);
-   if(met){done.push('<div class="unlockLine"><b>✓</b><div>'+label+'</div></div>');continue}
-   if(next){
-    later.push('<div class="futureGoal"><b>'+label+'</b><small>'+goal+' chậu'+(floor===4?' · Tàu mây và việc Pet':'')+'</small></div>');
+   const met=f.harvests>=goal&&floor<count&&(goal!==81||count===floors.length);
+   if(met||next){
+    const extra=floor===4?' · Tàu mây và việc Pet':floor===3?' · Tàu mây hoặc việc Pet':'';
+    (met?done:later).push('<li><b>'+(met?'✓':goal)+'</b><span>'+label+
+     (met?'':'<small>'+goal+' chậu'+extra+'</small>')+'</span></li>');
     continue
    }
-   const remaining=Math.max(0,goal-f.harvests);
-   let need='';
+   const need=Math.max(0,goal-f.harvests),ways=[];
+   const route=(i,action,name,icon)=>ways.push(button('journeyLink',farmIcon(icon)+'<span>'+name+
+    '<small>'+action+'</small></span><b aria-hidden="true">›</b>',i));
    if(floor===2&&!f.hatched.length&&!f.cooked){
-    need='Ấp một Pet hoặc nấu một món';
-    links=button('journeyLink','Ấp trứng',0,false,'gold')
-   }else if(floor===3&&!f.jobs&&!f.cargoCount||floor===4&&(!f.jobs||!f.cargoCount)){
-    const ways=[];
-    if(!f.cargoCount){ways.push('Giao 1 chuyến tàu');links+=button('journeyLink','Tàu mây',2,false,'gold')}
-    if(!f.jobs){ways.push('Nhận quà Pet làm việc');links+=button('journeyLink','Đảo Pet',3,false,'gold')}
-    need=ways.join(floor===3?' hoặc ':' và ')
+    route(0,'Ấp một Pet','Vườn ấp',3);route(1,'Nấu một món','Xưởng',1)
    }
-   const progress=remaining?'Hái thêm '+remaining+' chậu':'✓ Đã hái đủ '+goal+' chậu';
-   next='<section class="nextGoal">'+(floor>0?'<div class="terraceArt" data-floor="'+floor+'"></div>':'')+
-    '<small>Sắp mở</small><h3>'+label+'</h3><strong>'+progress+'</strong>'+
-    '<progress aria-label="Chậu đã hái" value="'+Math.min(f.harvests,goal)+'" max="'+goal+'"></progress>'+
-    (need?'<div class="goalNeed">'+need+'</div>':'')+'</section>'
+   if(floor===4||floor===3&&!f.jobs&&!f.cargoCount){
+    if(!f.cargoCount)route(2,'Giao một chuyến tàu','Tàu mây',2);
+    if(!f.jobs)route(3,'Nhận quà Pet làm việc','Đảo Pet',3)
+   }
+   const artIndex=floor>=0?floor:Math.max(0,count-1);
+   const caption=ways.length===1?'Còn một việc':floor===4?'Làm cả hai việc':'Chọn một trong hai';
+   next='<div class="journeyNow"><section class="nextGoal" data-floor="'+artIndex+'">'+
+    '<div class="goalHero"><div><small>'+(floor>0?'Tầng '+(floor+1):'Mốc '+goal+' chậu')+'</small><h3>'+label+'</h3></div><div class="terraceArt"></div></div>'+
+    '<div class="goalCount"><b>'+(need?'Hái thêm '+need+' chậu':'✓ Đủ số chậu')+'</b><span>'+Math.min(f.harvests,goal)+' / '+goal+'</span></div>'+
+    '<progress aria-label="Chậu đã hái" value="'+Math.min(f.harvests,goal)+'" max="'+goal+'"></progress></section>'+
+    (ways.length?'<div class="goalWays"><h3>'+caption+'</h3>'+ways.join('')+'</div>':'')+'</div>'
   }
-  dialog('Hành trình lên mây','<div class="journeyStats"><b>Vườn cấp '+gardenRank(f)+'</b><span>Đã hái '+f.harvests+' chậu</span></div>'+
-   (next||'<h3>Đã mở tất cả các mốc!</h3>')+
-   (later.length?'<details class="pastGoals" '+(later.length<=2?'open':'')+'><summary>Các mốc tiếp theo</summary>'+later.join('')+'</details>':'')+
-   (done.length?'<details class="pastGoals"><summary>Đã mở '+done.length+'/'+goals.length+'</summary>'+done.join('')+'</details>':''),'',
-   button('dismiss','Về vườn')+(links||(unlocked(4)?button('toQuests','Nhiệm vụ',0,false,'gold'):'')))
+  const list=(title,rows)=>rows.length?'<details><summary>'+title+'</summary><ul>'+rows.join('')+'</ul></details>':'';
+  dialog('Hành trình lên mây','<div class="journeyBody">'+(next||'<div class="journeyNow"><h3>Đã mở tất cả các mốc!</h3></div>')+
+   '<div class="journeyHistory"><div class="journeyStats"><b>Vườn cấp '+gardenRank(f)+'</b><span>Đã hái '+f.harvests+' chậu</span></div>'+
+   list('Mốc tiếp theo · '+later.length,later)+list('Đã mở '+done.length+'/'+goals.length,done)+'</div></div>','',
+   button('dismiss','Về vườn')+(unlocked(4)?button('toQuests','Nhiệm vụ',0,false,'gold'):''))
  }
  function potInfo(i){
   const {rank=0}=f.pots[potKey(f,i)]||{},n=tierOf(f,i);
@@ -1382,6 +1383,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   if(op==='journeyLink'){
    popup.close();
    if(n===2){shipping=true;go(2)}
+   else if(n===1){bench=1;go(1)}
    else{section=n;zone=-1;go(3)}
    return
   }

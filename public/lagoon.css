@@ -115,7 +115,7 @@
 #tableGames .reefShortcuts [data-reef=library]{background:var(--glass);color:#fffadf;border-color:#c5ffffa6}
 #tableGames .reefShortcuts [data-reef=school]{background:linear-gradient(#fff6b9,#ffc259);color:#643415;border-color:#ffe483}
 #tableGames .lagoon footer{bottom:max(9px,var(--home));gap:7px}
-.lagoon .bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
+.lagoon .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--glass);border-radius:23px;padding:5px;gap:3px;border:1px solid #b1ecffba;box-shadow:0 4px 9px #03284173}
 #tableGames .lagoon .bar button{min-height:56px;flex-direction:column;gap:3px;background:none;color:#f4ffff;border:none;box-shadow:none;line-height:1.12;font-size:clamp(11px,1.8vmin,15px);padding:3px 1px}
 #tableGames .lagoon .bar button:active,#tableGames .lagoon .reefView button:active{background:#ccf9ff;color:#083759}
 #tableGames .lagoon .reefTabs button,#tableGames .lagoon .indexFilter button{min-height:40px}
@@ -233,7 +233,6 @@
 
 #tableGames .lagoon .bar{display:flex;gap:4px;justify-content:center;width:fit-content;max-width:100%}
 #tableGames .lagoon .bar button{flex:1 1 106px;min-width:0}
-#tableGames .lagoon .bar [data-reef=clean]:disabled{opacity:.68;filter:none}
 #tableGames .lagoon.smallSchool output{font-size:clamp(13px,2.4vmin,16px);padding:7px 13px;max-width:94vw}
 #tableGames .lagoon .fishGoal{display:grid;grid-template-columns:100px 1fr;align-items:center;text-align:left;gap:8px;background:#e9f5f1;padding:10px;border-radius:12px}
 @media(max-width:460px){
@@ -359,7 +358,6 @@
 .lagoon .water{position:relative}
 .lagoon .water:after{content:"";position:absolute;bottom:-4px;left:50%;translate:-50% 0;width:min(92%,98px);height:3px;border-radius:4px;background:linear-gradient(to right,var(--meter,#67f4c9) var(--clean),#12304d var(--clean))}
 .lagoon.needsCleaning .water{--meter:#ffcc67;color:#ffe49c}
-#tableGames .lagoon.needsCleaning .bar [data-reef=clean]{background:linear-gradient(#fff6ad,#ffb553);color:#583510}
 #tableGames .lagoon .reefView button[data-id="0"]{font-variant-numeric:tabular-nums;white-space:nowrap}
 #tableGames .lagoon .reefView button:disabled{opacity:.4}
 
@@ -460,24 +458,21 @@
  .lagoon .feedSupply article .sceneIcon{flex-basis:28px;height:28px;padding:4px}
  #tableGames .lagoon .feedSupply h3{margin:1px 3px 4px}
 }
-#tableGames .lagoon dialog:has(.wipeGlass){
- width:100%;max-width:none;height:100dvh;max-height:none;padding:max(8px,var(--notch)) var(--edge) max(8px,var(--home));
- border:none;border-radius:0;overflow:hidden;background:#084f6361;box-shadow:none;touch-action:none
-}
-#tableGames .lagoon dialog:has(.wipeGlass)::backdrop{background:#03355840;backdrop-filter:none}
-.lagoon .wipeGlass{display:flex;flex-direction:column;height:100%;user-select:none}
-#tableGames .lagoon .wipeGlass .reefHead{width:min(370px,100%);margin:0 auto;gap:12px;color:white;background:#0a405be8;border:1px solid #b2e7e9;border-radius:30px;padding:5px 6px 5px 15px}
-.lagoon .scrubField{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:crosshair}
-.lagoon .scrubField i{position:absolute;pointer-events:none}
 .lagoon .smudge{
- width:74px;height:62px;translate:-50% -50%;border-radius:54% 46% 40% 60%/65% 37% 63% 35%;
- background:radial-gradient(ellipse at 35% 28%,#d9e983 6%,transparent 8%),radial-gradient(ellipse at 64% 71%,#376939 8%,transparent 10%),radial-gradient(ellipse at 75% 19%,#bfda55,transparent 42%),linear-gradient(#95bf41,#4e872e);
- border:3px solid #ddff89;outline:2px dashed #fffece;outline-offset:5px;box-shadow:0 3px 13px #132e1c8f,inset 2px -6px 4px #2a6236ad
+ position:absolute;pointer-events:none;width:clamp(90px,34vmin,149px);aspect-ratio:1;translate:-50% -50%;
+ background:radial-gradient(ellipse 32% 26% at 27% 45%,#e9edc198,transparent),
+ radial-gradient(ellipse 32% 36% at 70% 48%,#aaba79a6,transparent),
+ radial-gradient(ellipse 45% 39% at 44% 59%,#c7d1a4cf 8%,#8799619c 57%,transparent),
+ radial-gradient(ellipse 33% 32% at 45% 36%,#ced9ab99,transparent)
 }
-.lagoon .smudge:nth-child(even){rotate:32deg}
-.lagoon .smudge:before,.lagoon .smudge:after{content:"";position:absolute;left:24%;top:43%;width:7px;height:9px;border-radius:50%;background:#254c29;box-shadow:26px 0 #254c29}
-.lagoon .smudge:after{left:42%;top:60%;width:10px;height:5px;box-shadow:none}
-.lagoon .sponge{left:-26px;top:-17px;width:52px;height:34px;background:radial-gradient(#e89c32 20%,transparent 22%) 0 0/13px 12px,#ffdf63;border:2px solid #fff7bf;border-radius:10px;box-shadow:0 6px #14a998,0 9px #155769}
+.lagoon .smudge:after{
+ content:"";position:absolute;left:30%;top:49%;width:6%;aspect-ratio:1;border-radius:50%;background:#71835f80;
+ box-shadow:19px -13px 2px #f7f4c68c,33px 13px 1px -1px #5873458c,6px 15px 1px -1px #f7fad390,42px -8px 1px #81916470
+}
+@media(prefers-reduced-motion:no-preference){
+ .lagoon:has(.smudge[data-guided]) .tapHere svg{animation:wipeHint 1.6s ease-in-out infinite}
+ @keyframes wipeHint{0%,100%{translate:-18px 2px}50%{translate:23px -4px}}
+}
 
 .lagoon .reefTwinkle{position:absolute;top:-8px;left:-8px;pointer-events:none;filter:drop-shadow(0 0 4px currentColor);transform-origin:0 0}
 .lagoon .reefTwinkle:before,.lagoon .reefTwinkle:after{

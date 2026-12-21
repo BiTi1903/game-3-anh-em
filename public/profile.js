@@ -96,10 +96,13 @@ async function activate(r){
 export const offline=location.hostname==='appassets.androidplatform.net'||new URL(location.href).searchParams.has('may');
 if(offline)document.body.classList.add('offline3');
 const localKey='anh3.d1.local.v1';
-export function resume(){
+export function resume(showForm=()=>{}){
  return new Promise((resolve,reject)=>{
   const root=document.querySelector('#gate'),brand=document.querySelector('#brand');
   const $=s=>root.querySelector(s);
+  function reveal(){
+   root.hidden=false;showForm()
+  }
   if(offline){
    const old=read(localKey);
    if(old){loadPlayer().then(({player})=>{root.remove();resolve(player(old))}).catch(reject);return}
@@ -108,7 +111,7 @@ export function resume(){
     createPlayer(root,null,()=>{root.querySelector('#firstName')?.focus()},u=>{
      firstVisit=true;u.heroNames={[u.hero]:u.name};root.remove();resolve(player(u))
     });
-    $('#choosePin').textContent='Vào chơi';
+    reveal();$('#choosePin').textContent='Vào chơi';
     $('#returnGate').hidden=true;
     $('.firstTitle span').textContent='Đảo Bí Ẩn'
    };
@@ -128,7 +131,7 @@ export function resume(){
   const ready=loadSettings().then(applyGate);
   function screen(mode='load',draft=null){
    const start=mode==='load';
-   const pin='<label class="pinLabel" for="accountName">'+(start?'Tên tài khoản':'Tên đăng nhập · Có thể đổi tại đây')+'</label><input id="accountName" autocomplete="username" placeholder="Nhập tên tài khoản" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false">';
+   const pin='<label class="pinLabel" for="accountName">'+(start?'Tên tài khoản':'Tên đăng nhập · Có thể đổi tại đây')+'</label><input id="accountName" autocomplete="username" placeholder="Tên đăng nhập" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false">';
    root.className='entering'+(start?'':' shortHero');
    root.innerHTML=`<section class="welcome">
     <div class="intro">
@@ -142,12 +145,12 @@ export function resume(){
       ${pin}
       ${pinBox('gamePass','Mật khẩu 6 số')}
       ${start?'':pinBox('repeatPass','Nhập lại mật khẩu')}
-      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Nhớ đăng nhập · 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
+      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Ghi nhớ 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy</button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
-   $('#mark').append(brand);applyGate();
+   $('#mark').append(brand);applyGate();reveal();
    if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
@@ -209,9 +212,8 @@ export function resume(){
   async function restore(){
    if(!remembered()){screen();return}
    busy=true;
-   screen();
-   for(const el of root.querySelectorAll('button,input'))el.disabled=true;
-   $('.sun').textContent='Đang đăng nhập…';
+   // Keep the initial splash mounted while the server verifies the saved
+   // session. Only mount the sign-in form if this actually fails.
    try{
     const saved=await recalled();
     session=saved.session;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {frameBudget} from '../public/frame-budget.js';
-import {terrainWindow} from '../public/terrain-view.js';
+import {terrainWindow,terrainPadding,minIslandZoom} from '../public/terrain-view.js';
 import * as T from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
 import {swimmer} from '../public/reef-models.js';
@@ -124,7 +124,7 @@ test('cached island landmarks stay aligned with taps during zoom and pet care',(
  view.position.set(0,30*Math.sin(.66),30*Math.cos(.66));view.lookAt(0,0,0);
  view.updateMatrixWorld();
  const land=view.clone();
- land.zoom=1/1.18;land.updateProjectionMatrix();
+ land.zoom=1/terrainPadding(1,false);land.updateProjectionMatrix();
  for(const [magnify,offset] of [[1,0],[1.16,0],[1.39,234]]){
   view.zoom=magnify;view.setViewOffset(390,844,0,offset,390,844);
   const crop=terrainWindow(view,land);
@@ -137,4 +137,22 @@ test('cached island landmarks stay aligned with taps during zoom and pet care',(
  }
  view.position.x+=4;view.updateMatrixWorld();
  assert.equal(terrainWindow(view,land),undefined)
+});
+
+test('shrinking an island can reuse the sea down to its last zoom step',()=>{
+ const view=new T.OrthographicCamera(-3,3,6,-6,.01,80);
+ const land=view.clone();
+ land.zoom=.84/terrainPadding(.84,false);
+ land.updateProjectionMatrix();
+ for(const scale of [minIslandZoom,.8,.84,.99,1]){
+  view.zoom=scale;view.updateProjectionMatrix();
+  const crop=terrainWindow(view,land);
+  assert.ok(crop&&crop.x>=-1e-6&&crop.y>=-1e-6&&crop.w<=1.000001&&crop.h<=1.000001)
+ }
+ view.zoom=1.55;
+ land.zoom=view.zoom/terrainPadding(view.zoom,false);
+ land.updateProjectionMatrix();view.updateProjectionMatrix();
+ view.position.x=.14;view.updateMatrixWorld();
+ assert.ok(terrainWindow(view,land));
+ assert.equal(terrainPadding(1.55,true),1)
 });

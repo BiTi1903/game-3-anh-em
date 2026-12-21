@@ -17,7 +17,7 @@ export async function checkAdmin(browser){
   const [line]=await once(server.stdout,'data',{signal:AbortSignal.timeout(8000)});
   const url='http://127.0.0.1:'+Number(String(line).trim().split(' ').at(-1));
   db=new DatabaseSync(path);
-  page=await browser.newPage({viewport:{width:1280,height:768},serviceWorkers:'block'});
+  page=await browser.newPage({viewport:{width:1280,height:768},reducedMotion:'reduce',serviceWorkers:'block'});
   page.setDefaultTimeout(7500);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -89,7 +89,8 @@ export async function checkAdmin(browser){
   await page.fill('#accountName',account);await page.fill('#gamePass',password);
   await page.check('#rememberName');
   await click('#gate button.sun');
-  await page.waitForSelector('dialog.recovery p:text("Thông báo thử")');
+  // The local server loads the unbundled game modules on first sign-in.
+  await page.waitForSelector('dialog.recovery p:text("Thông báo thử")',{timeout:30000});
   await click('dialog.recovery button');
   assert.equal(await page.locator('body').getAttribute('data-palette'),'ocean');
   assert.equal(await page.locator('#hobbies [data-act=fish]').isDisabled(),true);
@@ -102,7 +103,16 @@ export async function checkAdmin(browser){
   await page.waitForSelector('dialog.recovery p:text("Giá đã thay đổi")');
   await click('dialog.recovery button');await page.waitForFunction(()=>window.purchase===false);
   await checkDevices(browser,page,url,account,password);
+  await page.addInitScript(()=>{
+   if(localStorage.getItem('anh3.remember.v1')!=='yes')return;
+   window.formFlashed=false;
+   new MutationObserver(()=>{
+    if(document.querySelector('#accountName'))window.formFlashed=true
+   }).observe(document,{childList:true,subtree:true})
+  });
   await page.reload();
+  await page.waitForSelector('#islandLoad',{state:'detached',timeout:30000});
+  assert.equal(await page.evaluate(()=>window.formFlashed),false);
   await page.waitForSelector('#profile .fullName:text("Bé Mây")');
   if(await page.isVisible('dialog.recovery button'))await click('dialog.recovery button');
   await click('#cardLink');await click('[data-act=signout]');

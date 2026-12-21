@@ -54,8 +54,8 @@ test('Reef hints respect cooldowns, point at a purchase and stop after a second 
  const step=at=>tankStep(t,reefMilestones(t),wait(t.fish[0],at))?.[0];
  assert.equal(step(now),'feed');
  assert.ok(fishAction(user,'feed',0,{},now));
- assert.equal(step(now),'clean');
- assert.ok(fishAction(user,'clean',0,{},now));
+ assert.equal(step(now),'wipe');
+ assert.ok(fishAction(user,'wipe',1,{},now));
  assert.equal(step(now),undefined);
  const later=now+300000;
  assert.equal(step(later),'feed');

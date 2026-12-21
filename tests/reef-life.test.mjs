@@ -69,3 +69,26 @@ test('shelter and diving pause hunger and earnings without extending the product
   assert.equal(lifeLeft(copy.fish.find(f=>f.key===2),now+73*hour),46*hour)
  }
 });
+
+test('New filters collect a spot every three meals and partial wipes replay once',async()=>{
+ const old={aquarium:stock(),worldStart:now},user={...structuredClone(old),_steps:[]};
+ const t=user.aquarium;
+ t.dirt=old.aquarium.dirt=4;
+ for(let i=0;i<3;i++){
+  assert.ok(fishAction(user,'feed',1,{filtered:true},now+i*hour));
+  assert.equal(t.dirt,i===2?5:4);
+  assert.equal(aquarium(t,now+i*hour).silt||0,(i+1)%3)
+ }
+ const at=now+2*hour;
+ assert.equal(fishAction(user,'wipe',1,{},at),false);
+ assert.ok(fishAction(user,'wipe',5,{},at));
+ assert.equal(t.dirt,1);
+ assert.equal(t.rations.done[1],0);
+ assert.equal(fishAction(user,'wipe',5,{},at),false);
+ assert.ok(fishAction(user,'wipe',1,{},at));
+ assert.equal(t.dirt,0);
+ assert.equal(t.rations.done[1],1);
+ assert.ok(t.wiped);
+ const {_steps,...next}=user;
+ assert.ok(await validWorld(null,'local',old,next,_steps,at))
+});

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function checkDevices(browser,first,url,account,password){
- const second=await browser.newPage({viewport:{width:844,height:390},serviceWorkers:'block'});
+ const second=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce',serviceWorkers:'block'});
  second.setDefaultTimeout(11000);
  const errors=[];
  second.on('pageerror',e=>errors.push(e.message));
@@ -22,7 +22,9 @@ export async function checkDevices(browser,first,url,account,password){
   });
   await second.goto(url+'/');
   await second.fill('#accountName',account);await second.fill('#gamePass',password);
-  await second.click('#gate button.sun');await second.click('dialog.recovery button');
+  await second.click('#gate button.sun');
+  // As on the first device, wait for the local server's unbundled game modules.
+  await second.click('dialog.recovery button',{timeout:30000});
   await saved(second);
   await rename(first,'Mây nhỏ');await saved(first);
   await second.evaluate(()=>window.dispatchEvent(new Event('online')));
@@ -79,10 +81,20 @@ export async function checkDevices(browser,first,url,account,password){
   assert.equal(await second.isVisible('.visitNav'),false);
   await second.click('[data-farm=visitFull]');
   await second.click('.visitNav [data-farm=visitGarden]');
-  await second.waitForSelector('.visitRow');
+  await second.waitForSelector('.visitWho #visitTitle:text("Bạn")');
+  await second.waitForSelector('.guestShelf');
+  assert.ok(await second.locator('.guestShelf').first().evaluate(s=>{
+   const {left,right}=s.getBoundingClientRect();
+   return Math.abs(s.firstElementChild.getBoundingClientRect().left-left-(right-s.lastElementChild.getBoundingClientRect().right))<2
+  }));
   await second.setViewportSize({width:360,height:740});
   await second.click('.visitNav [data-farm=visitLand]');
-  await second.waitForSelector('.guestIsland .livePets');
+  await second.waitForSelector('.guestIsland:not([data-arriving]) .livePets');
+  await second.click('.guestIsland [data-view="-.16"]');
+  assert.ok(await second.locator('.guestIsland .petWorld').evaluate(el=>{
+   const frame=el.parentNode.getBoundingClientRect(),bounds=el.getBoundingClientRect();
+   return bounds.width>=frame.width-4&&bounds.height>=frame.height-4
+  }));
   await second.click('.visitLands [data-index="1"]');
   await second.waitForSelector('.guestIsland[data-land="1"] .livePets');
   await second.click('.farmPopup footer [data-farm=dismiss]');

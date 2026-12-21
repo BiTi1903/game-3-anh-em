@@ -28,6 +28,7 @@
 <meta name="twitter:image" content="https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg?v=daobian1">
 <meta name="twitter:image:alt" content="Đảo Bí Ẩn · Hai bạn nữ và một bạn nam chibi trên mây">
 <link rel="icon" type="image/png" sizes="192x192" href="/app/anh3-192.png">
+<link rel="preload" as="image" href="art/loading-island.webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="welcome.css">
 <link rel="stylesheet" href="lobby.css">
@@ -52,7 +53,12 @@
 <link rel="stylesheet" href="play-guide.css">
 <link rel="stylesheet" href="skyline.css">
 <link rel="stylesheet" href="touch.css"></head><body>
-<main id="gate"><div class="startLoad">Đang mở Đảo Bí Ẩn…</div></main>
+<div id="islandLoad" role="status" aria-live="polite">
+ <div class="islandMark"><img alt="" src="art/loading-island.webp" width="768" height="768" fetchpriority="high"></div>
+ <strong>Đang vào đảo…</strong>
+ <div class="sailTrack" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i></i></div>
+</div>
+<main id="gate" hidden></main>
 <main id="lobby" hidden>
 <header><button id="profile" class="glass" data-act="profile"></button>
 <button id="cardLink" data-act="account">Tài khoản</button><div id="brand"><svg viewBox="-4 -13 460 136" role="img" aria-label="Đảo Bí Ẩn">
