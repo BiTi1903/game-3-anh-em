@@ -10,7 +10,7 @@ import {validWorld} from '../worker/world.js';
 import {colorRound} from '../public/color-game.js';
 import {frameGate} from '../public/scene-surface.js';
 import {OrthographicCamera} from '../public/three.module.min.js';
-import {panDelta,terrainWindow} from '../public/terrain-view.js';
+import {panDelta,terrainWindow,minIslandPitch,maxIslandPitch} from '../public/terrain-view.js';
 
 const now=1800000010000;
 const copy=u=>JSON.parse(JSON.stringify(u));
@@ -102,7 +102,11 @@ test('A rotated island never displays a cached terrain from the front and pannin
  b.position.set(16,10,0);b.lookAt(0,0,0);b.updateMatrixWorld();
  assert.equal(terrainWindow(a,b),undefined);
  const [x,z]=panDelta(2,0,Math.PI/2);
- assert.ok(Math.abs(x)<1e-8);assert.equal(z,-2)
+ assert.ok(Math.abs(x)<1e-8);assert.equal(z,-2);
+ assert.ok(minIslandPitch>0.08&&minIslandPitch<0.1&&maxIslandPitch>=0.65);
+ const [,zHigh]=panDelta(0,1,0,maxIslandPitch);
+ const [,zLow]=panDelta(0,1,0,minIslandPitch);
+ assert.ok(zLow>zHigh&&Number.isFinite(zLow))
 });
 
 test('A finished shift is claimed once, opens the last terrace and counts through every breeding chain',async()=>{

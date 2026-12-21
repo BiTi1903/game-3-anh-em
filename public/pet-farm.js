@@ -784,7 +784,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   const income=islandStatus(f,zone);
   const rewards=residents.length?button('island',income.stars?'Thu '+income.stars+' sao':'Đảo cấp '+income.rank+(income.cost?' ↑':''),0,false,'income'):'';
   const view='<div class="clearing" data-rank="'+income.rank+'"'+placeStyle(zone)+'>'+'<div class="islandSky" aria-hidden="true"></div>'+roaming+rewards+(l&&(f.harvests>=3||f.builds[zone].length)?button('construct',glyph('build')+'Xây đảo',0,false,'construct'):'')+
-    '<div class="orbit cameraTools"><button data-view="tools" aria-label="Góc nhìn 3D" aria-expanded="false">3D</button><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại góc nhìn">1×</button><button data-view=".16" aria-label="Phóng to">＋</button><button data-farm="islandPhoto" aria-label="Chụp ảnh đảo">'+emblem(6)+'</button></div></div>';
+    '<div class="orbit cameraTools"><button data-view="tools" aria-label="Góc nhìn 3D" aria-expanded="false">3D</button><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại góc nhìn">1×</button><button data-view=".16" aria-label="Phóng to">＋</button><button data-view="tiltUp" aria-label="Nhìn cao hơn">▲</button><button data-view="tiltDown" aria-label="Nhìn thấp hơn">▼</button><button data-farm="islandPhoto" aria-label="Chụp ảnh đảo">'+emblem(6)+'</button></div></div>';
   const strip=residents.filter(owned).sort(byGrade).map(p=>{
    const abroad=f.trip?.id===p,job=abroad?f.trip:shiftFor(f,p);
    const name=names[p]+(abroad?' · Thám hiểm tại '+routes[f.trip.index].name:job?' · '+petWork[p]:'');
