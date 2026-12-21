@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {offer,options,retiredKey,priceOf} from '../public/closet.js';
+import {petDiet} from '../public/pet-traits.js';
 import {habitats,homeYield,eggs,tasks,recipes,tend,petLevel,canBreed} from '../public/farm.js';
 import {validEconomy} from '../worker/economy.js';
 
@@ -26,7 +27,7 @@ test('Old profiles keep farm inventory and kitchen timers but start with an empt
 });
 
 test('Every species can be hatched once, in dependency order, and trained to level ten',()=>{
- let u=player({farm:{harvests:240,stars:520,food:2200,trips:18,jobs:25,delivered:24,stock:[0,0,0,0,0,6,0,0,3]}}),now=1000;
+ let u=player({farm:{harvests:240,stars:520,food:2200,trips:18,jobs:25,delivered:24,stock:Array(15).fill(180)}}),now=1000;
  assert.equal(eggs.length,options.find(o=>o.slot===32).list.length-1);
  assert.equal(canBreed(u.farm,eggs.at(-1)),false);
  for(const [i,e] of eggs.entries()){
@@ -39,7 +40,8 @@ test('Every species can be hatched once, in dependency order, and trained to lev
   assert.ok(tend(u,0,'hatch',0,0,now));assert.equal(tend(u,0,'hatch',0,0,now),false);
   assert.equal(canBreed(u.farm,e),false);assert.ok(offer(u,32,e.pet).owned);
   for(let level=2;level<=10;level++){
-   assert.ok(tend(u,e.pet,'feed'));assert.equal(petLevel(u,e.pet),level)
+   while(petLevel(u,e.pet)<level)assert.ok(tend(u,e.pet,'meal',petDiet(e.pet)[0],0,now));
+   assert.equal(petLevel(u,e.pet),level)
   }
   assert.equal(tend(u,e.pet,'feed'),false);
   if(e.pet<=3)assert.ok(tend(u,e.pet,'awaken',0,0,now))
@@ -77,7 +79,7 @@ test('Four habitats have distinct residents and a stored job pays at its startin
   assert.equal(tend(u,h.pets[1],'work',i,0,0),false);assert.equal(u.farm.stock[h.crop],old-1);
   assert.ok(homeYield(i,10).seconds<h.seconds&&homeYield(i,10).stars>h.stars)
  }
- assert.ok(!tend(u,1,'feed'));
+ assert.ok(!tend(u,1,'meal',0));
  // Legacy saves could contain a level gained during a job.
  u.farm.fed[1]=5;
  u=reload(u);

@@ -27,19 +27,19 @@ test('Each species has its own progression and a home benefit with two unlocks a
  }
  assert.equal(titles.size,eggs.length)
 });
-test('A favorite gives one bonus portion and preserves leftovers without skipping levels',()=>{
+test('Favourite crops reward affection without adding communal feed or skipping levels',()=>{
  for(const {pet} of eggs){
   const idx=traits[pet].crop;
   const u=resident([pet]);
-  assert.ok(tend(u,pet,'treat'));
+  assert.ok(tend(u,pet,'meal',idx));
   assert.equal(u.farm.stock[idx],1);
   assert.equal(petLevel(u,pet),2);
-  assert.equal(u.farm.food+u.farm.fed[pet],crops[idx].food+1);
+  assert.equal(u.farm.food,0);assert.equal(u.farm.affection[pet],2);
   u.farm.stock[idx]=0;
-  assert.equal(tend(u,pet,'treat'),false);
+  assert.equal(tend(u,pet,'meal',idx),false);
   u.farm.stock[idx]=2;u.farm.fed[pet]=levels.at(-1);
-  assert.equal(tend(u,pet,'treat'),false);
-  assert.equal(u.farm.stock[idx],2)
+  assert.ok(tend(u,pet,'meal',idx));
+  assert.equal(u.farm.stock[idx],1)
  }
 });
 test('Work locks awakening until collection and pays the original skill tier once across reload',()=>{

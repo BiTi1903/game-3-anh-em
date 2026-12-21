@@ -86,10 +86,10 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
  assert.ok(plot(0));assert.ok(!plot(0));t+=14999;assert.ok(!plot(0));
  u=player(JSON.parse(JSON.stringify(u)));t++;assert.ok(plot(0));
  assert.ok(offer(u,32,1).owned);assert.equal(u.farm.stock[0],1);
- assert.ok(tend(u,1,'mill',0));assert.equal(u.farm.food,1);
- assert.ok(tend(u,1,'feed'));assert.ok(!tend(u,1,'feed'));
+ assert.ok(tend(u,1,'meal',0));assert.equal(u.farm.food,0);
+ assert.ok(!tend(u,1,'meal',0));
  assert.ok(!tend(u,1,'water'));assert.ok(!tend(u,1,'collect'));
- for(let j=0;j<8;j++){
+ for(let j=0;j<10;j++){
   for(let i=0;i<3;i++)if(!u.farm.plots[i])assert.ok(plot(i,2));
   if(j===1){
    assert.ok(tend(u,1,'sprinkle',0,0,t));assert.ok(!tend(u,1,'sprinkle',0,0,t));
@@ -99,8 +99,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
   t+=180000;
   assert.ok(!tend(u,1,'collect',0,0,t));
   for(let i=0;i<3;i++)assert.ok(plot(i));
-  while(tend(u,1,'mill',2)){}
-  while(tend(u,1,'feed')){}
+  while(petLevel(u,1)<10&&u.farm.stock[2])assert.ok(tend(u,1,'meal',2,0,t))
  }
  assert.equal(evolution(u,1),9);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
  assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(!offer(u,32,12).owned&&!offer(u,32,13).owned);
@@ -158,12 +157,12 @@ test('Advanced eggs require two trained pets, trips keep their original pet, and
  const {player}=await import('../public/player.js');
  const {tend}=await import('../public/farm.js');
  const {validEconomy}=await import('../worker/economy.js');
- const before=player({farm:{nursery:2,hatched:[1,2],harvests:6,fed:{1:2},stars:4,food:2}});
+ const before=player({farm:{nursery:2,hatched:[1,2],harvests:6,fed:{1:2},stars:4,stock:[0,0,0,0,0,0,1]}});
  let u=structuredClone(before);
  const act=(op,t=0,id=1)=>tend(u,id,op,op==='breed'?5:0,0,t);
  assert.ok(!act('breed'));
  assert.ok(!act('helper',0,14));
- assert.ok(act('feed',0,2));
+ assert.ok(tend(u,2,'meal',6,0,0));
  assert.ok(act('breed'));assert.ok(!act('breed'));
  assert.equal(u.farm.stars,2);
  assert.ok(act('travel'));assert.ok(!act('travel',0,2));
@@ -197,21 +196,44 @@ test('Each species has its own timbre and responds differently to petting, feedi
  }
 });
 
-test('Single pet meals spend one portion per tap, including on replay and level boundaries',async()=>{
- const {player}=await import('../public/player.js');
- const {tend}=await import('../public/farm.js');
- const base=player({farm:{nursery:2,hatched:[1],food:3}});
- for(const replay of [false,true]){
-  const u=structuredClone(base);
-  for(let i=1;i<=3;i++){
-   assert.ok(tend(u,1,'feedOne',1,0,1000,replay));
-   assert.equal(u.farm.fed[1],i);
-   assert.equal(u.farm.food,3-i)
+test('Every pet eats only its own produce, including server replay, work and max level',async()=>{
+ const {gardenState,tend,crops,eggs}=await import('../public/farm.js');
+ const {petDiet}=await import('../public/pet-traits.js');
+ const {validWorld}=await import('../worker/world.js');
+ const now=Date.now();
+ for(const {pet,need} of eggs){
+  const foods=petDiet(pet);
+  assert.ok(foods.length>=1&&foods.length<=2&&new Set(foods).size===foods.length);
+  assert.ok(foods.some(i=>crops[i].need<=need));
+  const base={islandSeason:1,farm:gardenState({nursery:2,hatched:[pet],harvests:240,food:9,stock:crops.map(()=>1)})};
+  for(const index of foods){
+   const u={...structuredClone(base),_steps:[]};
+   assert.ok(tend(u,pet,'meal',index,0,now));
+   assert.equal(u.farm.stock[index],0);
+   assert.equal(u.farm.food,9);
+   assert.equal(u.farm.fed[pet],index===0&&index!==foods[0]?1:2);
+   assert.equal(tend(u,pet,'meal',index,0,now),false);
+   const {_steps,...next}=u;
+   assert.ok(await validWorld(null,'local',base,next,_steps,now,now))
   }
-  assert.equal(tend(u,1,'feedOne',1,0,1000,replay),false)
+  const wrong=crops.findIndex((_,i)=>!foods.includes(i));
+  for(const replay of [true,false])assert.equal(tend(base,pet,'meal',wrong,0,now,replay),false);
+  for(const action of ['feed','feedOne','snack'])assert.equal(tend(base,pet,action),false);
+  assert.equal(base.farm.food,9);
+  assert.equal(base.farm.stock[wrong],1)
  }
- assert.ok(tend(base,1,'feed',1,0,1000,true));
- assert.equal(base.farm.fed[1],2)
+ const u={farm:gardenState({nursery:2,hatched:[1,3],harvests:9,stock:[4],fed:{3:65},food:0})};
+ assert.ok(tend(u,1,'work',0,0,now));
+ assert.equal(tend(u,1,'meal',0,0,now),false);
+ assert.ok(tend(u,3,'meal',0,0,now));
+ assert.equal(tend(u,3,'meal',0,0,now+29999),false);
+ assert.ok(tend(u,3,'meal',0,0,now+30000));
+ assert.equal(u.farm.fed[3],65);
+ assert.equal(u.farm.homes[0].id,1);
+ assert.equal(u.farm.stock[0],1);
+ const old={farm:gardenState({nursery:2,hatched:[1],food:2})};
+ assert.ok(tend(old,1,'feedOne',1,0,now,true));
+ assert.equal(old.farm.fed[1],1)
 });
 
 test('Hatchery draws one distinct shell per species with local gradient references',async()=>{

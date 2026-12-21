@@ -22,10 +22,10 @@ test('Follow the actual pot across a reload, finish the harvest and feed the hat
  assert.equal(crop(t).phase,3);
  assert.ok(tend(user,0,'plot',2,0,t));
  assert.ok(farmAccess(user.farm,'tab',1));
- assert.ok(tend(user,0,'mill',0,0,t));
  assert.ok(tend(user,0,'hatch',0,0,t));
- assert.ok(tend(user,1,'feed',1,0,t));
- assert.equal(user.farm.fed[1],1);
+ assert.ok(tend(user,1,'meal',0,0,t));
+ assert.equal(user.farm.fed[1],2);
+ assert.equal(user.farm.stock[0],0);
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'local',null,next,_steps,t,now))
 });

@@ -23,7 +23,7 @@ test('Delivery ID survives reload and the next guest can still order',()=>{
 test('Trip level is fixed at dispatch and a legacy trip can return once',()=>{
  let u=garden();
  assert.ok(tend(u,1,'travel',0,0,now));
- for(const action of ['feed','treat','helper','stroke','work'])assert.ok(!tend(u,1,action,0,0,now+20));
+ for(const action of ['meal','helper','stroke','work'])assert.ok(!tend(u,1,action,0,0,now+20));
  assert.equal(u.farm.food,100);
  const {ready}=u.farm.trip;
  u.farm.fed[1]=65;

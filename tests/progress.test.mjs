@@ -46,19 +46,19 @@ test('Filtering same-species fish preserves individual IDs, dive state and upgra
 
 test('A level ten pet can complete its daily meal, with cooldown persisted and replayed',async()=>{
  const now=Date.now();
- const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4})});
+ const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4,stock:[2]})});
  const u={...structuredClone(previous),_steps:[]};
- assert.ok(tend(u,1,'snack',0,0,now));
- assert.equal(u.farm.food,3);assert.equal(u.farm.fed[1],65);
+ assert.ok(tend(u,1,'meal',0,0,now));
+ assert.equal(u.farm.stock[0],1);assert.equal(u.farm.fed[1],65);
  assert.ok(u.daily.done.includes('petMeal'));
  const count=u.tasksDone;
  const {_steps,...next}=u;
  assert.ok(await validWorld(null,'test',previous,next,_steps,now,now));
  const restored=player(structuredClone(next));
- assert.equal(tend(restored,1,'snack',0,0,now+29999),false);
- assert.ok(tend(restored,1,'snack',0,0,now+30000));
+ assert.equal(tend(restored,1,'meal',0,0,now+29999),false);
+ assert.ok(tend(restored,1,'meal',0,0,now+30000));
  assert.equal(restored.tasksDone,count);
- assert.equal(restored.farm.food,2)
+ assert.equal(restored.farm.stock[0],0);assert.equal(restored.farm.food,4)
 });
 
 test('A later profile-only write must not invalidate a meal queued offline',async()=>{

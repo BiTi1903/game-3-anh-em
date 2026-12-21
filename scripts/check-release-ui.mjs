@@ -89,11 +89,38 @@ test('Selecting a pet on the island or rail preserves zoom and positions',async 
   assert.equal(await p.locator('.wanderer.chosen').count(),1);
   assert.deepEqual(await positions(),initial)
  }
- const food=(await save(p)).farm.food;
- await tap(p,'.carePanel [data-farm=feed]');
- assert.equal((await save(p)).farm.food,food-1);
+ const start=(await save(p)).farm;
+ await tap(p,'.carePanel [data-farm=activities]');
+ await tap(p,'.carePanel [data-farm=work]');
+ await p.waitForSelector('.carePanel [data-farm=gather]');
+ await tap(p,'.residents [data-index="3"]');
+ const panel=p.locator('.carePanel');
+ assert.match(await panel.innerText(),/Thỏ tuyết/);
+ assert.doesNotMatch(await panel.innerText(),/Bé Mochi|Gom hạt/);
+ assert.equal(await panel.locator('[data-farm=gather],[data-farm=feed]').count(),0);
+ assert.equal(await panel.locator('.petDish').count(),1);
+ await tap(p,'.carePanel [data-farm=meal][data-index="0"]');
+ const next=(await save(p)).farm;
+ assert.equal(next.food,start.food);
+ assert.equal(next.stock[0],start.stock[0]-2); // work and one meal
+ assert.equal(next.homes[0].id,1);
+ assert.equal(next.fed[3],28);
+ assert.equal(next.fed[1],start.fed[1]);
+ await tap(p,'.farmPopup [data-farm=dismiss]');
+ await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .wanderer.chosen[data-index="3"]');
+ await p.waitForFunction(()=>document.querySelector('.wanderer.chosen').style.width!=='');
+ const beforeMove=await positions();
+ await p.touchscreen.tap(187,604);
+ await p.waitForFunction(old=>document.querySelector('.wanderer.chosen').style.transform!==old,
+  beforeMove.find(a=>a[0]==='3')[1]);
+ const moved=await positions();
+ assert.equal(moved[0],initial[0]);
+ assert.deepEqual(moved.filter(a=>a[0]!=='3'),beforeMove.filter(a=>a[0]!=='3'));
  await p.setViewportSize(landscape);
- await p.waitForSelector('.carePanel [data-farm=feed]');
+ await p.waitForSelector('.carePanel [data-farm=meal]');
+ await tap(p,'.residents [data-index="1"]');
+ await p.waitForSelector('.carePanel [data-farm=gather]');
+ assert.equal(await panel.locator('.petDish').count(),0);
  await p.waitForSelector('.zoneHeading [data-farm=careGuide]')
 });
 

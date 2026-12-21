@@ -21,7 +21,7 @@ const guides={
  kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
  colorFind:'Chạm ô có màu khác trước khi hết giờ.',
  farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
- pets:'Ấp trứng, chạm Pet trên đảo để chăm. Sổ Pet lưu các bé đã đón về.',
+ pets:'Chọn Pet để xem món bé ăn. Chạm đất trên đảo để gọi bé tới.',
  fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
 };
 export function gameMenu(act,others,offline,maps){

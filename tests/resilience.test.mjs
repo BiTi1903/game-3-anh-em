@@ -424,7 +424,7 @@ test('Profile saves preserve the garden, recipe timers and companion level indep
  const user=player({hero:0,farm:{nursery:2,hatched:[1],harvests:4,stock:[3],food:2}});
  sql.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify(user),'1'.repeat(64));
  user._steps=[];
- assert.ok(tend(user,1,'feed'));assert.ok(tend(user,1,'cook',0));
+ assert.ok(tend(user,1,'meal',0));assert.ok(tend(user,1,'cook',0));
  user.look[32]=1;
  const {_steps:steps,...data}=player(user);
  const write=(doc,rev=1)=>profileRequest(db,headers[0],{op:'save',rev,data:doc,steps});

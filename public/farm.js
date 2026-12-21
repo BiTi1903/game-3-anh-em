@@ -3,7 +3,7 @@ import {trialProgress} from './pet-trials.js';
 import {outing} from './island-games.js';
 import {lifeTask} from './growth.js';
 import {recordStep,drawFor} from './activity.js';
-import {traits,talent} from './pet-traits.js';
+import {traits,talent,petDiet} from './pet-traits.js';
 
 import {aquarium} from './aquarium.js';
 import {catalog} from './farm-catalog.js';
@@ -23,6 +23,15 @@ export const awakenCost=25;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
 export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thêm 1 hạt hiếm khi làm việc trên đảo','Mở đường núi tuyết','Thêm 1 phần ăn mỗi lần hái','Nấu nhanh hơn 25%','Mở đường biển mây','Tự gieo lại sau khi hái'];
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
+// Use growth points independently of the mill's yield: one fruit is one meal.
+// Both the island and the profile quote the exact gain used on server replay.
+export function mealGain(f,id,crop){
+ if(!f.hatched.includes(id)||!petDiet(id).includes(crop))return 0;
+ const level=petLevel({farm:f},id);
+ if(level===levels.length)return 0;
+ const gain=traits[id].crop===crop?Math.min(5,crops[crop].food+1):Math.min(3,crops[crop].food);
+ return Math.min(gain,levels[level]-f.fed[id])
+}
 export const quickHarvestMin=6;
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
@@ -365,6 +374,8 @@ export function canBreed(f,egg){
   trialProgress(f,egg.pet).every(m=>m.value===m.goal)
 }
 export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=false){
+ // These retired actions exist only to restore journals from older clients.
+ if(!replaying&&['feed','feedOne','snack','treat'].includes(action))return false;
  // Server replay already owns a private normalized copy.
  const farm=replaying?user.farm:gardenState(user.farm);
  if(!applyStep(user,farm,id,action,index,crop,now))return false;
@@ -381,7 +392,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  const base=tiers(farm),weather=climate(now),random=drawFor(user);
  const level=id?petLevel({farm},id):0;
  if(['plantAll','collect','plot','replant','cook','sprinkle'].includes(action)&&id&&id!==farm.helper)return false;
- if(['feed','feedOne','treat','awaken'].includes(action)&&away(farm,id))return false;
+ if(['meal','feed','feedOne','treat','awaken'].includes(action)&&away(farm,id))return false;
  const seed=Number.isInteger(crop)&&crops[crop]?.need<=farm.harvests;
  const canPlant=i=>farm.seeds>=seedCost(i);
  function plant(i,plot){
@@ -415,6 +426,15 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else if(action==='replant'){
   if(level<10)return false;
   farm.replant=!farm.replant
+ }else if(action==='meal'){
+  if(!owns(id)||!petDiet(id).includes(index))return false;
+  const grown=level===levels.length;
+  if(grown&&farm.games[id][4]>now)return false;
+  if(!spend([[index,1]]))return false;
+  if(grown)farm.games[id][4]=now+30000;
+  else farm.fed[id]+=mealGain(farm,id,index);
+  const bond=!grown&&index===traits[id].crop?2:1;
+  farm.affection[id]=Math.min(100,farm.affection[id]+bond)
  }else if(action==='treat'){
   if(!owns(id)||level===levels.length)return false;
   const favorite=traits[id].crop;
@@ -701,7 +721,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  progress(farm);
  if(picked)lifeTask(user,'harvest',picked);
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
- else if(action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
+ else if(action==='meal'||action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='return')lifeTask(user,'islandJob');
  recordStep(user,now,0,id,action,index,crop);
  return true

@@ -235,10 +235,10 @@ export function habitatScene(user){
    if(deadline.timeRemaining()<9||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
     primeAfterDraw=true;return
    }
-   const {button,index,x,z,reactUntil}=a;
+   const {button,index,x,z,reactUntil,goalX,goalZ,until}=a;
    actors.delete(a.id);retire(a);
    const upgraded=attach(button,index);
-   place(upgraded);upgraded.x=x;upgraded.z=z;
+   place(upgraded);Object.assign(upgraded,{x,z,goalX,goalZ,until});
    if(reactUntil>performance.now()){upgraded.reactUntil=reactUntil;upgraded.rig.react('pet')}
    trimReserve();dirty=true;wake()
   })
@@ -531,7 +531,9 @@ export function habitatScene(user){
     const push=gap/Math.max(.001,Math.sqrt(d2))-1;
     dx+=x*push;dz+=z*push
    }
-   const ease=reduced?1:Math.min(1,dt*(called?3.2:play?6:a.gait||2));
+   const guided=called&&chosen&&!quest;
+   const strideRate=guided?Math.min(5,(3.8+a.habit[0])/Math.max(.01,Math.hypot(dx-a.x,dz-a.z))):3.2;
+   const ease=reduced?1:Math.min(1,dt*(called?strideRate:play?6:a.gait||2));
    if(walking&&!called){
     const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.84);
     dx/=reach;dz/=reach
@@ -551,7 +553,7 @@ export function habitatScene(user){
     shadows.setMatrixAt(shadows.count++,shadowMatrix)
    }
    const speed=reduced?0:Math.min(1,Math.hypot(stepX,stepZ)*16/radius);
-   const facing=chosen||reduced||responding?0:Math.atan2(stepX/radius*34,.35);
+   const facing=chosen&&!guided||reduced||responding?0:Math.atan2(stepX/radius*34,.35);
    const angle=facing-body.rotation.y;
    body.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(reduced?1:Math.min(1,dt*5));
    const stride=Math.sin(t*(4+1.4*a.habit[0])+seed);
@@ -583,7 +585,7 @@ export function habitatScene(user){
    if(a.proxy)a.proxy.visible=rigid;
    // After sustained slow frames, batch the resting close-up once at full
    // precision. Breathing and light remain live. Any input restores the rig.
-   const still=chosen&&!quest&&count>3&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
+   const still=chosen&&!called&&!quest&&count>3&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
    if(still&&!a.still){
     if(!rig.parent)body.add(rig);
     rig.animate(1.15);a.still=group(body);distant.snapshot(body,a.still,0)
@@ -639,6 +641,27 @@ export function habitatScene(user){
   animation?.cancel();animation=null;
   cover?.removeEventListener('close',wake);cover=null;
   cancelAnimationFrame(frame);frame=0;observer.disconnect();visibility.disconnect();host=null;canvas.remove();backdrop.remove()
+ }
+ // Project a ground tap through the active orthographic camera, including pan
+ // and zoom. The destination is transient and never alters the saved layout.
+ const ground=new T.Plane(new T.Vector3(0,1,0),0);
+ const pointer=new T.Vector2(),ray=new T.Raycaster();
+ function lead(e){
+  const pet=actors.get(active);
+  if(!user||!highlight||!pet?.button||pet.busy||paused||quest||!pet.button.classList.contains('chosen'))return;
+  const rect=host.getBoundingClientRect();
+  pointer.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
+  ray.setFromCamera(pointer,camera);
+  if(!ray.ray.intersectPlane(ground,point))return;
+  // The coast is elliptical. Keep feet on grass and out of the rear scenery.
+  const r=Math.hypot(point.x/rx,point.z/rz);
+  if(r>1||point.z<-.68*rz)return;
+  const fit=Math.max(1,r/.84);
+  pet.goalX=point.x/fit;pet.goalZ=Math.max(-rz*.42,point.z/fit);
+  pet.nap=pet.reactUntil=0;pet.destination=pet.chase=pet.visit=null;
+  pet.until=performance.now()+Math.max(1750,1000+Math.hypot(pet.goalX-pet.x,pet.goalZ-pet.z)*320);
+  releasePose(pet);
+  dirty=true;wake()
  }
  function controls(){
   let start,drag=false,pinch;
@@ -703,7 +726,7 @@ export function habitatScene(user){
     }
    }
    if(!e.isPrimary)return;
-   drag=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panZ}
+   drag=false;start={ground:!e.target.closest('.wanderer,[data-farm]'),id:e.pointerId,x:e.clientX,y:e.clientY,panX,panZ}
   };
   host.onpointermove=e=>{
    const touch=touches.get(e.pointerId);
@@ -734,6 +757,8 @@ export function habitatScene(user){
    if(drag&&!paused&&e.type==='pointerup'){
     if(zoom>1)move(offset(e));
    }else if(start.pan)move([start.panX,start.panZ]);
+   else if(!drag&&start.ground&&e.type==='pointerup'&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<7&&
+    !e.target.closest('.wanderer,button,[data-farm]'))lead(e);
    start=null
   };
   host.addEventListener('click',e=>{
@@ -804,7 +829,7 @@ export function habitatScene(user){
    highlight=on;
    const old=actors.get(active);
    if(old&&(!on||id!==active)){
-    releasePose(old);old.reactUntil=0;old.button.style.zIndex='2'
+    releasePose(old);old.until=old.reactUntil=0;old.button.style.zIndex='2'
    }
    active=id;
    let actor=actors.get(id);

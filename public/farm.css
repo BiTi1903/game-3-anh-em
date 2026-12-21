@@ -17,7 +17,7 @@
 #modal .skyFarm button{background:linear-gradient(#fff,#ebf4f5);box-shadow:0 3px #31241438,inset 0 -3px #c6dce4;color:#254760;font:inherit;min-height:38px;min-width:0;padding:6px 12px;border:2px solid #638497;border-radius:14px;line-height:1.12;text-shadow:none;letter-spacing:normal}
 #modal .skyFarm button:active{translate:0 2px}
 #modal .skyFarm button:disabled{opacity:.72;filter:saturate(.4)}
-#modal .skyFarm [aria-pressed=true],#modal .skyFarm [data-farm=feed]:enabled,#modal .skyFarm article button:enabled{background:linear-gradient(#ffe8b4,#e6b974);box-shadow:0 3px #975618,inset 0 -3px #dca058;border-color:#863d26;color:#693414}
+#modal .skyFarm [aria-pressed=true],#modal .skyFarm article button:enabled{background:linear-gradient(#ffe8b4,#e6b974);box-shadow:0 3px #975618,inset 0 -3px #dca058;border-color:#863d26;color:#693414}
 .skyFarm nav{background:#324a44cf;padding:6px 7px 9px;border-radius:21px}
 .skyFarm nav button,.farmTools button{flex:1}
 .farmLayout{display:grid;min-width:0;grid-template-rows:minmax(0,1fr);min-height:0;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
@@ -118,7 +118,7 @@
 .skyFarm .illustration{width:1.7em}
 .skyFarm .farmMoney{display:flex;align-items:center;gap:5px;background:var(--evergreen);color:#fff6d5;padding:4px 10px}
 .skyFarm .farmMoney .illustration+ .illustration{margin-left:6px}
-#modal .skyFarm button.gold:enabled,#modal .skyFarm article button:enabled:not([data-farm=inspect]),#modal .skyFarm button[data-farm=feed]:enabled{
+#modal .skyFarm button.gold:enabled,#modal .skyFarm article button:enabled:not([data-farm=inspect]){
  color:#442807;background:var(--amber);border:0;border-radius:20px;box-shadow:var(--raised);outline:1px dashed #9c643969;outline-offset:-4px;padding-inline:12px
 }
 #modal .skyFarm article button:enabled{min-height:39px}
@@ -310,10 +310,7 @@
 #modal .skyFarm .residents .chosen{background:#ffe6a5;border:2px solid #c57723;box-shadow:0 2px #a45317}
 #modal .residents .wild:not(.chosen) .resident{opacity:.62}
 .residents i{position:absolute;right:-2px;bottom:0;background:#3b7691;color:white;border-radius:15px;padding:0 4px;font-style:normal}
-.zoneWork .zoneHeading b{font-size:1.1em}
-#modal .zoneWork .zoneHeading button[data-farm=inspect]{flex:none;width:auto;padding:6px 9px;background:#dff2f7;color:#215177;border:1px solid #88b7c7;border-radius:12px}
 #modal .skyFarm .zoneWork article button,.homeLink button{display:block}
-.zoneWork .uses{font-size:1em}
 @media(hover:hover){
  #modal .skyFarm .isle:hover .isleName{background:#155c73;outline:2px solid #fff}
  #modal .skyFarm .speciesCard:hover{border-color:#df933a}
@@ -401,8 +398,6 @@
 .atHome .petDock,.atHome .carePanel{pointer-events:auto;display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;border:2px solid #ffdf98;box-shadow:inset 0 1px 3px #fff5,0 4px 0 #172f4f9c,0 8px 18px #12405b44;border-radius:29px;padding:5px 8px;background:#163f62ea}
 .atHome .carePanel{display:none;width:min(410px,100%);color:#2e445f;max-height:51dvh;overflow:auto;overscroll-behavior:contain;background:#fffef3fa;border-radius:19px;padding:10px}
 .atHome.caring .carePanel{display:block}
-#modal .atHome .carePanel article{margin-bottom:0}
-#modal .atHome .carePanel article [data-farm=work]{min-height:38px}
 .atHome .residents{margin:0;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;gap:5px;padding:2px 2px 4px}
 #modal .atHome .residents button{flex:none;width:clamp(37px,6vmin,53px);height:auto;min-height:0;border-radius:50%;box-shadow:0 2px 0 #10263e;background:radial-gradient(#fff,#a1d2e4);border:2px solid #9bcde5}
 #modal .atHome .residents button.chosen{border:2px solid #fff7bf;background:radial-gradient(#fff,#ffb855);box-shadow:0 0 0 2px #faaf48}
@@ -702,24 +697,10 @@
 .skyFarm .shortage small{font-size:1em;color:#8e3f0e;margin:0}
 .skyFarm .shortage b,.skyFarm .shortage small,.skyFarm .uses b,.skyFarm .farmTools.skills button{white-space:nowrap}
 .skyFarm .gardenPage .uses .illustration{width:24px}
-.skyFarm .farmTools.careFood{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
-#modal .skyFarm .careFood button{padding-inline:7px;white-space:nowrap}
 .skyFarm .seedBook b,.skyFarm .seedBook small{white-space:nowrap}
 @media(max-width:390px){
  .skyFarm .seedBook{grid-template-columns:repeat(2,minmax(0,1fr))}
  #modal .skyFarm .nurseryTabs button{font-size:11px}
-}
-@media(max-width:365px),(orientation:landscape) and (max-width:720px){
- #modal .skyFarm .careFood :is(button,.shortage){padding-inline:4px;font-size:11px}
- .skyFarm .careFood .illustration,.skyFarm .carePanel .uses .illustration{display:none}
- #modal .skyFarm .careFood .shortage{grid-template-columns:1fr}
- .skyFarm .carePanel .uses,.skyFarm .carePanel article small{font-size:11px}
-}
-
-@media(orientation:landscape) and (max-width:720px){
- #modal .skyFarm .carePanel article:has([data-farm=work]){display:grid;grid-template-columns:1fr auto;gap:3px;padding:6px}
- .skyFarm .carePanel article:has([data-farm=work])>div{display:contents}
- .skyFarm .carePanel article:has([data-farm=work])>div>small{grid-column:1/-1;grid-row:2;margin:0;text-align:center;white-space:nowrap}
 }
 .farmPopup .visitReef{display:block;background:#0b6993 url(art/lagoon.webp) center/cover;border-radius:18px;touch-action:none;width:100%;height:clamp(158px,44dvh,395px)}
 .farmPopup #petAlias{display:block;width:100%;margin-top:7px;padding:9px;border:2px solid #528bad;border-radius:12px;font:inherit;color:#164865;background:#fff}

@@ -481,6 +481,7 @@ try{
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
  const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
  await click('.residents [data-index="2"]');
+ await click('.carePanel [data-farm=activities]');
  await click('.carePanel [data-farm=explore]');
  const trailTarget=await page.waitForSelector('.fieldQuest .trailSpot[style]');
  const pos=await trailTarget.boundingBox();
@@ -494,7 +495,7 @@ try{
  await farm('dismiss');
  assert.equal(await page.locator('.fieldQuest').count(),0);
  if(!await page.locator('.carePanel').isVisible())await click('.residents [data-index="2"]');
- await click('.carePanel [data-farm=feed]');
+ await click('.carePanel [data-farm=meal][data-index="6"]');
  assert.deepEqual(errors,[]);
  assert.match(await page.locator('.farmPopup[open] #farmTitle').innerText(),/lên cấp 2/);
  assert.match(await page.innerText('.petNext'),/Cấp 3/);
@@ -505,6 +506,7 @@ try{
  // A pet id is not its island index. Assigning it cannot plant a row.
  const jobState=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).farm);
  const beforeJob=await jobState();
+ await click('.carePanel [data-farm=activities]');
  await click('.carePanel [data-farm=work]');
  const afterJob=await jobState();
  assert.equal(afterJob.homes[0].id,2);

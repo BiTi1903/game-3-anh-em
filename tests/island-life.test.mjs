@@ -22,7 +22,7 @@ test('Harvest, mill, feed and work can grow a character without combat or cookin
  assert.ok(sweep(u,1,0,2,0,now));
  assert.equal(u.tasksDone,1);
  assert.ok(tend(u,1,'mill',0,0,now));
- assert.ok(tend(u,1,'feed',0,0,now));
+ assert.ok(tend(u,1,'meal',0,0,now));
  assert.equal(u.tasksDone,3);
  assert.equal(rank(u),2);
  assert.equal(u.look[50],1);
