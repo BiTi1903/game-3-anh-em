@@ -1,4 +1,4 @@
-import {wearingSet} from './outfit-sets.js?v=fd46566f0ade';
+import {wearingSet} from './outfit-sets.js?v=2f7b799afdb2';
 
 // Only these complete signature outfits change the shared lobby, mirror and photo scene.
 const locations=new Map([

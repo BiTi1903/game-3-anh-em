@@ -1,12 +1,13 @@
-import {wait} from './aquarium.js?v=fd46566f0ade';
+import {schoolStatus} from './aquarium.js?v=2f7b799afdb2';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
  const nest=f?.nest?.ready<=now,job=f?.homes?.some(p=>p&&p.ready<=now)||f?.trip?.ready<=now;
- const hungry=t?.fish?.filter(a=>a.key!==t.dive?.key&&!wait(a,now)).length;
+ const {danger,ready,remaining,expired}=schoolStatus(t,now);
+ const fish=expired?'Xem bể':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':ready?'Cho ăn · '+ready:'';
  return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
-  pets:nest?'Nở rồi':job?'Có quà':'',fish:t?.egg?.ready<=now?'Nở rồi':hungry?hungry+' đói':''}
+  pets:nest?'Nở rồi':job?'Có quà':'',fish}
 }
 
 // One timer while the lobby is visible, no layout reads or profile writes.
@@ -22,6 +23,7 @@ export function watchLife(lobby,user,modal){
    if(old?.textContent===title)continue;
    const flag=old||document.createElement('span');
    flag.className='lifeFlag';flag.textContent=title;
+   flag.classList.toggle('mealReady',action==='fish'&&title.startsWith('Cho ăn'));
    if(!old)b.append(flag)
   }
   timer=setTimeout(sync,4000)

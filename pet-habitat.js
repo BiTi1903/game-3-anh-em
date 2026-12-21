@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=fd46566f0ade';
-import {changeCharm} from './island-companion.js?v=fd46566f0ade';
-import {present} from './frame-meter.js?v=fd46566f0ade';
-import {park,signature} from './park.js?v=fd46566f0ade';
-import * as T from './three.module.min.js?v=fd46566f0ade';
-import {studio,group} from './models.js?v=fd46566f0ade';
-import {frameBudget} from './frame-budget.js?v=fd46566f0ade';
-import {sceneSurface,frameGate} from './scene-surface.js?v=fd46566f0ade';
-import {constrained,softwareDriver} from './render.js?v=fd46566f0ade';
-import {offscreen} from './preview-queue.js?v=fd46566f0ade';
-import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=fd46566f0ade';
-import {buildIsland} from './pet-islands.js?v=fd46566f0ade';
+import {outingScene} from './outing-scene.js?v=2f7b799afdb2';
+import {changeCharm} from './island-companion.js?v=2f7b799afdb2';
+import {present} from './frame-meter.js?v=2f7b799afdb2';
+import {park,signature} from './park.js?v=2f7b799afdb2';
+import * as T from './three.module.min.js?v=2f7b799afdb2';
+import {studio,group} from './models.js?v=2f7b799afdb2';
+import {frameBudget} from './frame-budget.js?v=2f7b799afdb2';
+import {sceneSurface,frameGate} from './scene-surface.js?v=2f7b799afdb2';
+import {constrained,softwareDriver} from './render.js?v=2f7b799afdb2';
+import {offscreen} from './preview-queue.js?v=2f7b799afdb2';
+import {terrainWindow,panDelta,minIslandZoom,terrainPadding} from './terrain-view.js?v=2f7b799afdb2';
+import {buildIsland} from './pet-islands.js?v=2f7b799afdb2';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and taps on the terrain intersect the same ground plane as the actors.
@@ -221,6 +221,27 @@ export function habitatScene(user,flushSelection){
   }
  });
  const reserve=new Map();
+ // Prime just the neighbour on the resident rail. Do not compete with touch,
+ // terrain construction or the scene's first frame on a slow phone.
+ let idleRig,primeAfterDraw=false;
+ function cancelPrime(){
+  if(idleRig!=null)window.cancelIdleCallback?.(idleRig);
+  idleRig=null
+ }
+ function primeNeighbour(){
+  if(!window.requestIdleCallback||idleRig!=null||actors.size<2||!actors.has(active)||pending.length||paused||quest)return;
+  const nextIndex=(actors.get(active).index+1)%count;
+  const next=[...actors.values()].find(a=>a.index===nextIndex);
+  if(!next)return;
+  const args=[next.id,next.grade,next.mastery,next.kin,true];
+  if(reserve.has(tokenFor(...args)))return;
+  idleRig=requestIdleCallback(deadline=>{
+   idleRig=null;
+   if(deadline.timeRemaining()<10||!host?.isConnected||hidden||document.hidden||cover?.open||
+      dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.())return;
+   if(!reserve.has(tokenFor(...args))){retire(make(...args));trimReserve()}
+  })
+ }
  function retire(a){
   if(!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
@@ -423,7 +444,9 @@ export function habitatScene(user,flushSelection){
   if(hidden||cover?.open){covered=true;return}
   if(covered){dirty=true;covered=false;pacing.reset()}
   // Pay for at most one new resident per frame after drawing the selected one.
-  if(!dirty&&!plan&&gate.busy())return;
+  // Keep a GPU slot free for a new camera or selection on constrained
+  // devices. Coalesce gestures while both submissions are in flight.
+  if(gate.busy(small&&!dirty?1:2))return;
   if(pending.length&&!dirty){
    const {button,index}=pending.shift();place(attach(button,index));dirty=true;
    if(!pending.length)host.removeAttribute('aria-busy')
@@ -597,6 +620,7 @@ export function habitatScene(user,flushSelection){
   renderer.render(scene,camera);
   quest?.hide();
   gate.submitted();present(canvas,now);
+  if(primeAfterDraw&&!pending.length&&!waiting){primeAfterDraw=false;primeNeighbour()}
   if(transition){
    animation?.cancel();animation=stage.animate(transition,{duration:185,easing:'ease-out'});
    transition=null
@@ -610,6 +634,7 @@ export function habitatScene(user,flushSelection){
   }
  }
  function detach(){
+  cancelPrime();
   quest?.dispose();quest=null;
   cancelAnimationFrame(gestureFrame);cancelAnimationFrame(wheelFrame);gestureFrame=wheelFrame=0;
   stage=null;framing=previous=transition=plan=null;pending.length=0;
@@ -841,6 +866,7 @@ export function habitatScene(user,flushSelection){
   },
   select(id,on){
    if(!host)return;
+   cancelPrime();primeAfterDraw=true;
    highlight=on;
    if(!on&&actors.has(id))actors.get(id).reactUntil=0;
    if(active!==id){
@@ -869,6 +895,7 @@ export function habitatScene(user,flushSelection){
    dirty=true
   },
   show(el,selected,arranging,builds=[],marked=true){
+   cancelPrime();primeAfterDraw=true;
    highlight=marked;
    structures=builds;
    const same=host&&host===el;

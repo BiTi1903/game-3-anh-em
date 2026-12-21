@@ -1,11 +1,11 @@
-import {frameGate} from './scene-surface.js?v=fd46566f0ade';
-import {present} from './frame-meter.js?v=fd46566f0ade';
-import * as T from './three.module.min.js?v=fd46566f0ade';
-import {studio,group} from './models.js?v=fd46566f0ade';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=fd46566f0ade';
-import {frameBudget} from './frame-budget.js?v=fd46566f0ade';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=fd46566f0ade';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=fd46566f0ade';
+import {frameGate} from './scene-surface.js?v=2f7b799afdb2';
+import {present} from './frame-meter.js?v=2f7b799afdb2';
+import * as T from './three.module.min.js?v=2f7b799afdb2';
+import {studio,group} from './models.js?v=2f7b799afdb2';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=2f7b799afdb2';
+import {frameBudget} from './frame-budget.js?v=2f7b799afdb2';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=2f7b799afdb2';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=2f7b799afdb2';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -168,7 +168,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  // Filling a school over several frames does not change the water, decor,
  // or fish data. Only build missing rigs or change their level of detail.
  function updateModels(id,refresh=false){
-  let budget=school.size?2:0,regroup=refresh;
+  let budget=school.size?(small?1:2):0,regroup=refresh;
   pending=0;
   if(id!==focusId){focusId=id;canvas.dataset.focus=String(id)}
   tank.fish.forEach((f,i)=>{
@@ -347,10 +347,10 @@ export function reefScene(canvas,tank,events,surfaceLease){
   for(let i=1;i<visibleFish.length;i++){
    const a=visibleFish[i];
    for(let j=0;j<i;j++){
-    const b=visibleFish[j],x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;
-    const up=y*vertical-z*depth;
+    const b=visibleFish[j],x=a.x-b.x;
     const gap=(a.f.id===9||a.f.id===28||b.f.id===9||b.f.id===28?2.46:a.f.key===focusId||b.f.key===focusId?2.32:1.93)*(a.root.scale.x+b.root.scale.x)**2*.25;
     if(x*x>=Math.max(gap,1.2))continue;
+    const y=a.y-b.y,z=a.z-b.z,up=y*vertical-z*depth;
     const repel=Math.max(0,gap-x*x-up*up*1.62)*strength;
     const push=Math.max(0,1.2-x*x-y*y*1.8-z*z*.29)*1.5;
     if(!push&&!repel)continue;
@@ -494,7 +494,9 @@ export function reefScene(canvas,tank,events,surfaceLease){
    const a=visibleFish[i];
    for(let j=0;j<i;j++){
     const b=visibleFish[j];
-    let x=a.x-b.x,y=(a.y-b.y)*vertical-(a.z-b.z)*depth;
+    let x=a.x-b.x;
+    if(Math.abs(x)>=min)continue;
+    let y=(a.y-b.y)*vertical-(a.z-b.z)*depth;
     const d=x*x+y*y;
     if(d>=min*min)continue;
     if(d<.000001){x=.002;y=.001}
@@ -525,12 +527,14 @@ export function reefScene(canvas,tank,events,surfaceLease){
     if(now-calmSince>4000){crowded=false;calmSince=0;pending=1}
    }else calmSince=0
   }
-  if(!meal&&gate.busy())return;
-  if(pending&&clock)updateModels(focusId);
+  if(!meal&&gate.busy(small&&!pending?1:2))return;
+  const filling=!!clock&&pending;
   const active=reduced.matches&&!meal?quiet:pacing;
   if(clock!==active){clock=active;clock.reset()}
   const dt=clock.due(now);
   if(!dt)return;
+  // Never prepare models on callbacks that won't submit a frame.
+  if(filling)updateModels(focusId);
   if(zoom!==targetZoom){
    const next=zoom+(targetZoom-zoom)*(1-Math.exp(-16*dt));
    advanceZoom(Math.abs(next-targetZoom)<.002?targetZoom:next)

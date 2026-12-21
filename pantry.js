@@ -80,7 +80,9 @@ export function judge(o,n){
  const score=accuracy*3+.9+(size===o.size?.65:0)+(style===o.style?.45:0)-wrong*.6;
  // Incomplete or uncooked food cannot count as a happy customer or earn a streak.
  const complete=!missing.length&&status==='ready';
- const stars=Math.max(1,Math.min(complete?5:2,Math.round(score)));
+ const matches=size===o.size&&style===o.style&&!wrong;
+ const limit=complete?(matches?5:4):2;
+ const stars=Math.max(1,Math.min(limit,Math.round(score)));
  const note=missing.length?'Thiếu '+ingredient[missing[0]]:status==='burnt'?'Bánh đã cháy!':status==='raw'?'Đế còn sống':
   wrong?'Khác vị đã gọi':size!==o.size?'Khác kích cỡ đã gọi':style!==o.style?'Khác kiểu đã gọi':stars===5?'Vừa miệng lắm!':'Chỉnh lại định lượng nhé!';
  return {stars,coins:stars>=3?stars*38:0,note}

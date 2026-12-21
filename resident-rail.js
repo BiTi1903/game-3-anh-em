@@ -1,4 +1,4 @@
-import {aura} from './farm-art.js?v=fd46566f0ade';
+import {aura} from './farm-art.js?v=2f7b799afdb2';
 
 // Keep the rail and its painted canvases in place when only one pet
 // changes. The active button can retain focus and horizontal scroll.
