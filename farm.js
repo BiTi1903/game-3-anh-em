@@ -1,12 +1,12 @@
-import {companionPath} from './companion.js?v=ace4fc939661';
-import {trialProgress} from './pet-trials.js?v=ace4fc939661';
-import {outing} from './island-games.js?v=ace4fc939661';
-import {lifeTask} from './growth.js?v=ace4fc939661';
-import {recordStep,drawFor} from './activity.js?v=ace4fc939661';
-import {traits,talent,petDiet} from './pet-traits.js?v=ace4fc939661';
+import {companionPath} from './companion.js?v=1a86df16ffdd';
+import {trialProgress} from './pet-trials.js?v=1a86df16ffdd';
+import {outing} from './island-games.js?v=1a86df16ffdd';
+import {lifeTask} from './growth.js?v=1a86df16ffdd';
+import {recordStep,drawFor} from './activity.js?v=1a86df16ffdd';
+import {traits,talent,petDiet} from './pet-traits.js?v=1a86df16ffdd';
 
-import {aquarium} from './aquarium.js?v=ace4fc939661';
-import {catalog} from './farm-catalog.js?v=ace4fc939661';
+import {aquarium} from './aquarium.js?v=1a86df16ffdd';
+import {catalog} from './farm-catalog.js?v=1a86df16ffdd';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;

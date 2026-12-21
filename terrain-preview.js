@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=ace4fc939661';
-import {studio} from './models.js?v=ace4fc939661';
-import {park} from './park.js?v=ace4fc939661';
-import {buildIsland} from './pet-islands.js?v=ace4fc939661';
-import {software} from './render.js?v=ace4fc939661';
+import * as T from './three.module.min.js?v=1a86df16ffdd';
+import {studio} from './models.js?v=1a86df16ffdd';
+import {park} from './park.js?v=1a86df16ffdd';
+import {buildIsland} from './pet-islands.js?v=1a86df16ffdd';
+import {software} from './render.js?v=1a86df16ffdd';
 
 // This module is only loaded by the preview worker on non-WebGL devices.
 // Camera matrices include the care panel offset and the user's current zoom.

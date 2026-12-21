@@ -1,4 +1,4 @@
-import {hasCoreLook} from './outfit-sets.js?v=ace4fc939661';
+import {hasCoreLook} from './outfit-sets.js?v=1a86df16ffdd';
 
 // Only these complete signature outfits change the shared lobby, mirror and photo scene.
 const locations=new Map([

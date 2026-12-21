@@ -1,6 +1,7 @@
-import {Vector3} from './three.module.min.js?v=ace4fc939661';
+import {Vector3} from './three.module.min.js?v=1a86df16ffdd';
 
 export const minIslandZoom=.78;
+export const minIslandPitch=.088,maxIslandPitch=.66,defaultIslandPitch=.66;
 
 // A zoomed-out cache covers the entire remaining pinch. At closer distances
 // leave a small border for pans, unless the care panel has its own framing.
@@ -20,7 +21,7 @@ export function terrainWindow(view,source){
 }
 
 // Rotate screen drag coordinates into the island's horizontal plane.
-export function panDelta(x,y,yaw){
- const along=y/Math.sin(.66),c=Math.cos(yaw),s=Math.sin(yaw);
+export function panDelta(x,y,yaw,pitch=defaultIslandPitch){
+ const along=y/Math.max(.18,Math.sin(pitch)),c=Math.cos(yaw),s=Math.sin(yaw);
  return [x*c+along*s,along*c-x*s]
 }
