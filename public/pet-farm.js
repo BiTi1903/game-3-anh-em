@@ -726,13 +726,13 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   if(ready>Date.now())return '<div class="careJob">'+art(traits[k].crop)+'<b>Đang no</b>'+
    '<span class="mealWait" data-until="'+ready+'" data-done="Sẵn sàng"></span></div>';
   const evoCost=evolutionFoodCost(k,level+1);
-  if(evoCost){
+  const evoBanner=evoCost?(()=>{
    const enoughFood=f.food>=evoCost;
    const makeFood=enoughFood?'':f.seeds?button('seedFood','Làm từ hạt (+'+seedFoodYield+')',0):button('tab','Tới Xưởng ›',1);
    return '<div class="careJob evoFeed">'+art('food')+'<div><b>Đổi diện mạo Cấp '+(level+1)+'</b><small>Cần '+evoCost+' phần ăn · Hiện có '+f.food+'</small></div>'+
     button('evolveFeed','Tiến hóa · '+evoCost,k,!enoughFood,'gold')+makeFood+'</div>'
-  }
-  return '<div class="petDishes">'+petDiet(k).map(i=>{
+  })():'';
+  return evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
    const qty=f.stock[i],left=crops[i].need-f.harvests,gain=mealGain(f,k,i);
    const hint=qty?'Còn '+qty:left>0?'Hái thêm '+left+' chậu':'Hết món';
    const action=qty?'Ăn':left>0?'Khóa':'Gieo';
