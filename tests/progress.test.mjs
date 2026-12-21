@@ -198,3 +198,53 @@ test('Speedup items 1m, 5m, 10m can be bought with stars, reduce active timers, 
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
+test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet bond, and replays on server',async()=>{
+ const now=Date.now();
+ const base=player({islandSeason:1,farm:{harvests:8,opened:2,nursery:2,hatched:[1],food:120,stars:0,seeds:0}});
+ const u={...structuredClone(base),_steps:[]};
+ assert.ok(tend(u,1,'buyBoostFood',0,0,now));
+ assert.equal(u.farm.boosts[0],1);
+ assert.equal(u.farm.food,108);
+ assert.ok(tend(u,1,'tradeFood',0,0,now));
+ assert.equal(u.farm.stars,4);
+ assert.ok(tend(u,1,'tradeFood',1,0,now));
+ assert.equal(u.farm.seeds,1);
+ assert.ok(tend(u,1,'tradeFood',2,0,now));
+ assert.equal(u.aquarium.pearls,(base.aquarium?.pearls||0)+6);
+ assert.ok(tend(u,1,'feast',0,0,now));
+ assert.equal(u.farm.affection[1],5);
+ assert.equal(u.farm.food,120-12-20-35-25-5);
+ const {_steps,...after}=u;
+ assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+});
+test('Every pet has a unique rarity-scaled skill and gatherAll replays on server',async()=>{
+ const {petSkill,petGrade}=await import('../public/pet-traits.js');
+ const names=new Set();
+ for(let id=1;id<=32;id++){
+  const s=petSkill(id,1,false);
+  assert.ok(s&&s.name&&s.summary);
+  assert.equal(s.grade,petGrade(id));
+  names.add(s.name)
+ }
+ assert.equal(names.size,32);
+ // Higher rarity scales skill power strongly within the same family
+ assert.ok(petSkill(30,1).value>petSkill(19,1).value);
+ assert.ok(petSkill(19,1).value>petSkill(17,1).value);
+ assert.ok(petSkill(17,1).value>petSkill(6,1).value);
+ assert.ok(petSkill(6,1).value>petSkill(3,1).value);
+ assert.ok(petSkill(32,1).value>petSkill(18,1).value);
+ assert.ok(petSkill(18,1).value>petSkill(14,1).value);
+ assert.ok(petSkill(14,1).value>petSkill(2,1).value);
+ const now=Date.now();
+ const base=player({islandSeason:1,farm:{harvests:20,opened:2,nursery:2,hatched:[1,2],helper:2,stock:[10,10,10,10,10,10],stars:0,food:0}});
+ const u={...structuredClone(base),_steps:[]};
+ assert.ok(tend(u,1,'work',0,0,now));
+ assert.ok(tend(u,2,'work',0,0,now));
+ const doneAt=Math.max(...u.farm.homes[0].map(j=>j.ready));
+ assert.ok(tend(u,0,'gatherAll',0,0,doneAt));
+ assert.equal(u.farm.homes[0].length,0);
+ assert.equal(u.farm.jobs,2);
+ const {_steps,...after}=u;
+ assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,doneAt))
+});
+

@@ -131,18 +131,19 @@ export function aquarium(raw={},now=Date.now()){
   egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
 }
 export const level=f=>Math.min(6,1+Math.floor(f.meals/3));
-// A second meal is available at 25% hunger.
+// Feeding cooldown stays responsive (5m) for levelling, while hunger rises slowly over 6 hours.
 export const mealGap=5*60000;
+export const hungerSpan=6*3600000;
 export const wait=(f,now=Date.now())=>!f.fed?0:Math.max(0,Math.ceil((f.fed+mealGap-now)/1000));
 export function condition(t,f,now=Date.now()){
- const hunger=f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*25/mealGap))):Math.min(100,85+Math.floor(elapsed(f,now)/60000));
+ const hunger=f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/hungerSpan))):Math.min(100,60+Math.floor(elapsed(f,now)/(15*60000)));
  const base=100-Math.ceil(pollution(t)*10)-Math.floor(hunger*.15);
  const health=Math.ceil(base*Math.min(1,lifeLeft(f,now)/((lifeHours-paidHours)*hour)));
  return {hunger,health,joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-Math.ceil(pollution(t)*6))}
 }
 export function mealBonus(tank,f,now=Date.now()){
  const c=condition(tank,f,now);
- if(!f.fed||c.hunger<45||c.health<70||c.joy<50)return 0;
+ if(!f.fed||c.hunger<25||c.health<70||c.joy<50)return 0;
  return 2+(nature(f)===2&&tank.fish.some(a=>a!==f&&a.id===f.id&&tank.dive?.key!==a.key)?1:0)
 }
 export const sellPrice=f=>Math.floor(species[f.id][1]*.28)+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
@@ -241,7 +242,8 @@ export function care(t,action,id,now=Date.now(),args={}){
  }else if(action==='income'){
   const amount=Math.min(999999-t.pearls,Math.floor(bank/unit));
   if(!amount)return false;
-  t.pearls+=amount;bank-=amount*unit
+  const extra=args.pearlBonus?Math.max(1,Math.round(amount*args.pearlBonus/100)):0;
+  t.pearls=Math.min(999999,t.pearls+amount+extra);bank-=amount*unit
  }else if(!changeTank(t,action,id,now,args))return false;
  t.tide={at:now,bank};
  return true

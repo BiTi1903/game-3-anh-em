@@ -636,76 +636,94 @@
  color:#5a2d0c;font-weight:900;letter-spacing:.01em
 }
 #tableGames .lagoon dialog button{
- background:linear-gradient(180deg,#ffffff 0%,#e7f3f7 100%);
- border:1.5px solid #9dc3d4;
- box-shadow:0 2.5px 0 #7ba5b8,inset 0 1.5px 0 #fff;
+ background:#ffffff;
+ border:1.5px solid #c5dde7;
+ box-shadow:0 1.5px 0 #a3c5d4;
  color:#184560;transition:transform .08s ease,box-shadow .08s ease
 }
-#tableGames .lagoon dialog button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #7ba5b8}
+#tableGames .lagoon dialog button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
 #tableGames .lagoon .reefHead [data-reef=close]{
- order:-1;margin-left:0;margin-right:auto;
+ order:-1;margin-left:0;margin-right:auto;min-height:36px;height:36px;padding:0 12px;border-radius:12px;
  background:linear-gradient(#245778,#15365d);
- border:2px solid #ffdf98;color:#fff4da;box-shadow:0 2.5px 0 #3723135c,inset 0 1px 0 #ffffff40
+ border:1.5px solid #ffdf98;color:#fff4da;box-shadow:0 2px 0 #37231345
 }
 #tableGames .lagoon .reefHead [data-reef=tip]{
+ width:36px;min-width:36px;height:36px;font-size:17px;
  background:linear-gradient(#245778,#15365d);
- border:2px solid #ffdf98;color:#fff4da;box-shadow:0 2.5px 0 #3723135c,inset 0 1px 0 #ffffff40
+ border:1.5px solid #ffdf98;color:#fff4da;box-shadow:0 2px 0 #37231345
 }
 #tableGames .lagoon .reefNav .reefTabs{
  background:linear-gradient(#245778f7,#15365dfc);
- border:2px solid #ffdf98;border-radius:19px;padding:4px;
- box-shadow:0 3px 0 #37231345
+ border:2px solid #ffdf98;border-radius:16px;padding:4px;gap:3px;
+ box-shadow:0 2.5px 0 #37231340
 }
-#tableGames .lagoon .reefNav .reefTabs button{border:0;box-shadow:none;background:none;color:#fff4da;border-radius:13px}
+#tableGames .lagoon .reefNav .reefTabs button{border:0;box-shadow:none;background:none;color:#fff4da;border-radius:11px;min-height:34px;font-size:12.5px}
 #tableGames .lagoon .reefNav .reefTabs button[aria-pressed=true]{
  background:linear-gradient(#fff4c3,#ffc24f);
- box-shadow:inset 0 1px 1px #fff,0 2px #96542f;color:#462214;
- outline:1px dashed #9c643969;outline-offset:-4px;text-shadow:none
-}
-#tableGames .lagoon .reefShelves button[aria-pressed=true],
-#tableGames .lagoon .schoolFilters button[aria-pressed=true],
-#tableGames .lagoon [data-reef=pair],
-#tableGames .lagoon [data-reef=buy]:enabled{
- background:linear-gradient(#fff4c3,#ffc24f);
- border:1.5px solid #d48926;color:#462214;
- box-shadow:0 2.5px 0 #96542f,inset 0 1px 0 #fff;
+ box-shadow:inset 0 1px 1px #fff,0 1.5px 0 #96542f;color:#462214;
  text-shadow:none
 }
+#tableGames .lagoon .reefShelves,#tableGames .lagoon .schoolFilters{
+ background:#e6f2f6;border-radius:13px;padding:3px;gap:3px;border:1px solid #cce2ea;margin-bottom:8px
+}
+#tableGames .lagoon .reefShelves button,#tableGames .lagoon .schoolFilters button{
+ border:0;box-shadow:none;background:transparent;color:#356178;border-radius:10px;min-height:34px;font-size:12.5px
+}
+#tableGames .lagoon .reefShelves button[aria-pressed=true],
+#tableGames .lagoon .schoolFilters button[aria-pressed=true]{
+ background:#ffffff;color:#0e4a69;box-shadow:0 1.5px 4px #0b3c541f;border:1px solid #bcdbe6
+}
+#tableGames .lagoon [data-reef=pair],
+#tableGames .lagoon [data-reef=buy]:enabled,
 #tableGames .lagoon .fishPrice button:enabled,
 #tableGames .lagoon .reefPrizes{
  background:linear-gradient(180deg,#fff4c3 0%,#ffc24f 100%);
- border:2px solid #d48926;color:#462214;
- box-shadow:0 3px 0 #96542f,inset 0 1.5px 0 #fffbe2
+ border:1.5px solid #d48926;color:#462214;
+ box-shadow:0 2.5px 0 #96542f,inset 0 1px 0 #fffbe2
 }
 #tableGames .lagoon .reefPrizes{
  font-weight:900;animation:questBounce 1.7s ease-in-out infinite
 }
 @keyframes questBounce{0%,100%{transform:translateY(0);box-shadow:0 3px 0 #96542f,0 0 0 0 #ffd86699}50%{transform:translateY(-2px);box-shadow:0 5px 0 #96542f,0 0 0 8px #ffd86600}}
-.lagoon .fishCare .vitals{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
-.lagoon .fishCare .vitals span{font-weight:800;padding-bottom:13px;color:#184560}
+.lagoon .fishCare{display:grid;gap:7px}
+.lagoon .fishCare .vitals{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:8px 10px;border-radius:14px;background:#ffffff;border:1px solid #d2e4ec}
+.lagoon .fishCare .vitals span{font-weight:800;padding-bottom:13px;color:#184560;font-size:12.5px}
 .lagoon .fishCare .vitals span:nth-child(1){--tone:#1ea9bf}
 .lagoon .fishCare .vitals span:nth-child(2){--tone:#32bf84}
 .lagoon .fishCare .vitals span:nth-child(3){--tone:#e66f9a}
 .lagoon .vitals span:after{
- height:9px;border-radius:9px;border:1.5px solid #c6d8e0;
- box-shadow:inset 0 1.5px 2px #0b3c5222;
- background:linear-gradient(180deg,#ffffff55 0%,transparent 55%),linear-gradient(to right,var(--tone) var(--fill),#dfecee var(--fill))
+ height:8px;border-radius:8px;border:1px solid #c6d8e0;
+ box-shadow:inset 0 1px 2px #0b3c521a;
+ background:linear-gradient(180deg,#ffffff55 0%,transparent 55%),linear-gradient(to right,var(--tone) var(--fill),#e3eff3 var(--fill))
 }
+.lagoon .fishCare details{background:#ffffff;border:1px solid #d2e4ec;border-radius:13px;padding:8px 11px;margin:0}
+.lagoon .fishCare details summary{font-weight:800;color:#164863}
 /* Tier-colored Fish Library cards and text: 0 Phổ biến, 1 Hiếm, 2 Quý, 3 Huyền thoại */
 #tableGames .lagoon .specimens button[data-tier="0"]{
- background:linear-gradient(180deg,#f6fdff,#ddf3fa);border:2px solid #6bbad6;box-shadow:0 3px 0 #4d9cb9;color:#0e4f6e
+ background:linear-gradient(180deg,#f6fdff,#ddf3fa);border:2px solid #6bbad6;box-shadow:0 2.5px 0 #4d9cb9;color:#0e4f6e
 }
 #tableGames .lagoon .specimens button[data-tier="0"] b,#tableGames .lagoon .specimens button[data-tier="0"] em{color:#0e5c80}
 #tableGames .lagoon .specimens button[data-tier="1"]{
- background:linear-gradient(180deg,#f2fff8,#d4f7e5);border:2px solid #48b885;box-shadow:0 3px 0 #2e9466;color:#11573b
+ background:linear-gradient(180deg,#f2fff8,#d4f7e5);border:2px solid #48b885;box-shadow:0 2.5px 0 #2e9466;color:#11573b
 }
 #tableGames .lagoon .specimens button[data-tier="1"] b,#tableGames .lagoon .specimens button[data-tier="1"] em{color:#0d6e47}
 #tableGames .lagoon .specimens button[data-tier="2"]{
- background:linear-gradient(180deg,#fbf6ff,#eadcf9);border:2px solid #9d72e0;box-shadow:0 3px 0 #764bb8;color:#4a237d
+ background:linear-gradient(180deg,#fbf6ff,#eadcf9);border:2px solid #9d72e0;box-shadow:0 2.5px 0 #764bb8;color:#4a237d
 }
 #tableGames .lagoon .specimens button[data-tier="2"] b,#tableGames .lagoon .specimens button[data-tier="2"] em{color:#5e2c9e}
 #tableGames .lagoon .specimens button[data-tier="3"]{
- background:linear-gradient(180deg,#fffdf0,#ffeab3);border:2px solid #e8a428;box-shadow:0 3px 0 #c27c10,0 0 12px #ffd45e66;color:#733b00
+ background:linear-gradient(180deg,#fffdf0,#ffeab3);border:2px solid #e8a428;box-shadow:0 2.5px 0 #c27c10,0 0 10px #ffd45e55;color:#733b00
 }
 #tableGames .lagoon .specimens button[data-tier="3"] b,#tableGames .lagoon .specimens button[data-tier="3"] em{color:#9a4d00;font-weight:900}
 #tableGames .lagoon .specimens button em{font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:99px;background:#ffffffaa}
+.lagoon .fishStatusGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.lagoon .fishStatusGrid>div{padding:7px 9px;border-radius:12px;background:#ffffff;border:1px solid #d2e4ec;text-align:center}
+.lagoon .fishStatusGrid small{display:block;font-size:11px;color:#4a7387;margin-bottom:2px}
+.lagoon .fishStatusGrid .careTip,.lagoon .fishStatusGrid .pearlPace{margin:0;padding:0;font-size:13px;font-weight:800;color:#124a66;display:block}
+.lagoon .fishRuleHint{margin:0;text-align:center;font-size:11.5px;color:#3d6f82}
+.lagoon .tankSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 10px}
+.lagoon .tankSteps span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:10px;background:#eef6f9;border:1.5px solid #c3dce6;font-size:10.5px;color:#466d80}
+.lagoon .tankSteps span b{font-size:12px;color:#164761}
+.lagoon .tankSteps span.done{background:#e5f7ed;border-color:#7cc9a0;color:#1b6844}
+.lagoon .tankSteps span.now{background:linear-gradient(#fff4c3,#ffc24f);border-color:#d48926;color:#462214;box-shadow:0 2px 0 #96542f55}
+.lagoon .tankSteps span.now b{color:#462214}
