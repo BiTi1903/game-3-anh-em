@@ -1,8 +1,9 @@
-import {companionPath} from './companion.js?v=d81bba9c6991';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=d81bba9c6991';
-import {gardenState} from './farm.js?v=d81bba9c6991';
-import {lifeTask} from './growth.js?v=d81bba9c6991';
-import {recordStep,drawFor} from './activity.js?v=d81bba9c6991';
+import {companionPath} from './companion.js?v=ec1a096b50d6';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=ec1a096b50d6';
+import {gardenState,petLevel} from './farm.js?v=ec1a096b50d6';
+import {petSkill} from './pet-traits.js?v=ec1a096b50d6';
+import {lifeTask} from './growth.js?v=ec1a096b50d6';
+import {recordStep,drawFor} from './activity.js?v=ec1a096b50d6';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
@@ -14,7 +15,9 @@ export function fishAction(user,op,id,args={},now=Date.now()){
  // opt into pet help and must replay at their original value.
  const helper=user.farm?.helper;
  const path=helper&&args.helper===helper?companionPath(helper,user.farm.mastery[helper]):null;
- if(!care(tank,op,id,now,{...args,path,farm,random:drawFor(user)}))return false;
+ const sk=op==='income'&&helper&&args.helper===helper?petSkill(helper,petLevel(user,helper),!!user.farm.awakened?.includes(helper)):null;
+ const pearlBonus=sk?.kind==='pearl'?sk.value:0;
+ if(!care(tank,op,id,now,{...args,path,pearlBonus,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
  recordStep(user,now,1,op,id,args);

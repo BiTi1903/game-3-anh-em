@@ -47,11 +47,85 @@ const alternate=[null,
 ];
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
+// Rarity tier (0 Thường .. 4 Thần thoại) matches permanent egg hatch gates.
+export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+const gradeTable=[0,
+ 0,0,0,0, 1,1,1,1, 1,1,1,2, 2,2,2,1,
+ 2,3,3,3, 4,1,2,1, 2,1,3,3, 4,4,4,4
+];
+export const petGrade=id=>gradeTable[id]??0;
+
+const workScale={
+ speed:[5,8,11,14,18],
+ food:[2,3,5,7,10],
+ stars:[1,1,2,3,5]
+};
+
 export function talent(id,level,awakened=false){
  const t=traits[id];
+ const grade=petGrade(id);
  const tier=level===10&&awakened?3:level>=t.peak?2:level>=t.start?1:0;
- const value=tier*(t.stat==='speed'?8:t.stat==='food'?3:1);
- return {tier,stat:t.stat,value,name:['Sơ sinh',t.bud,t.bloom,t.legend][tier]}
+ const value=tier*workScale[t.stat][grade];
+ return {tier,grade,stat:t.stat,value,name:['Sơ sinh',t.bud,t.bloom,t.legend][tier]}
+}
+
+// Each species has its own unique active Helper skill scaled by rarity (grade)
+// and evolution tier (0 base, 1 bud, 2 bloom, 3 awakened).
+const skillDefs=[null,
+ ['cook','Bếp Mochi Ấm',[4,6,8,10]],
+ ['order','Mèo Chiêu Tài',[1,1,2,2]],
+ ['grow','Nhảy Gieo Nhanh',[4,5,7,8]],
+ ['bounty','Hái Dâu Ngọt',[1,1,2,2]],
+ ['pearl','Bong Bóng Ngọc',[10,12,15,18]],
+ ['grow','Hơi Sương Mát',[8,10,13,15]],
+ ['lucky','Đuôi Sao May',[3,4,6,7]],
+ ['water','Mưa Sóng Hồng',[56,59,62,64]],
+ ['bounty','Kho Tuyết Đầy',[1,2,2,3]],
+ ['cook','Lửa Bếp Rực',[10,13,16,18]],
+ ['order','Ấn Vàng Hoàng Gia',[2,2,3,4]],
+ ['expedition','Gió Mây Dẫn Lối',[16,20,24,28],2],
+ ['cook','Lửa Phượng Nấu Nhanh',[18,22,26,30]],
+ ['order','Kho Báu Hỏa Long',[3,4,5,6]],
+ ['water','Sương Băng Thần Kỳ',[62,65,69,72]],
+ ['grow','Mầm Xanh Thần Tốc',[9,11,14,16]],
+ ['grow','Đất Đảo Phì Nhiêu',[14,17,21,24]],
+ ['order','Trăng Rằm Tụ Lộc',[5,6,8,9]],
+ ['grow','Nắng Sớm Nảy Lộc',[20,24,28,32]],
+ ['pearl','Triều Châu Long Cung',[28,33,39,44]],
+ ['expedition','Chúa Tể Bầu Trời',[32,38,44,50],6],
+ ['bounty','Rừng Trúc Bội Thu',[2,2,3,4]],
+ ['lucky','Phấn Hoa Đột Biến',[6,8,10,12]],
+ ['pearl','Ngọc Mai San Hô',[12,15,18,20]],
+ ['pearl','Triều Hoa Ngọc Bích',[18,22,26,30]],
+ ['expedition','Đường Tắt Rừng Thu',[10,13,16,20],1],
+ ['lucky','Vũ Khúc Ngọc Hiếm',[10,13,15,18]],
+ ['expedition','Cánh Đêm Xuyên Mây',[24,28,33,38],4],
+ ['pearl','Biển Sao Vô Tận',[40,46,53,60]],
+ ['grow','Mưa Ngọc Diệp',[28,33,38,42]],
+ ['water','Thủy Triều Thần Thánh',[72,76,81,85]],
+ ['order','Nhật Thực Thịnh Vượng',[8,10,12,14]]
+];
+
+export function petSkill(id,level=1,awakened=false){
+ const row=skillDefs[id],t=traits[id];
+ if(!row||!t)return null;
+ const [kind,name,values,extra=0]=row;
+ const tier=level===10&&awakened?3:level>=t.peak?2:level>=t.start?1:0;
+ const value=values[tier];
+ const grade=petGrade(id);
+ return {kind,name,value,extra,tier,grade,gradeName:petGrades[grade],summary:skillText(kind,value,extra)}
+}
+
+export function skillText(kind,value,extra=0){
+ if(kind==='grow')return 'Giảm '+value+'% thời gian trồng cây';
+ if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';
+ if(kind==='order')return '+'+value+' sao mỗi đơn hàng / tàu / khách';
+ if(kind==='lucky')return '+'+value+'% tỷ lệ cây đột biến hiếm';
+ if(kind==='bounty')return '+'+value+' phần ăn mỗi chậu thu hoạch';
+ if(kind==='water')return 'Tưới nước giảm '+value+'% thời gian chờ';
+ if(kind==='pearl')return '+'+value+'% ngọc cá khi thu sò bể cá';
+ if(kind==='expedition')return 'Thám hiểm nhanh '+value+'%'+(extra?' · +'+extra+' sao':'');
+ return ''
 }
 
 // The badge colour is shared by the hatchery, portraits and the live model.
