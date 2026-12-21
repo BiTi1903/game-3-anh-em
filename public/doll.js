@@ -161,7 +161,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     const offset=i-(lineup.length-1)/2;
     rig.a.position.x=offset*spacing;
     rig.a.position.z=-Math.abs(offset)*.25;
-    rig.a.rotation.y=poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
+    rig.a.rotation.y=angle+poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
     if(p.id!==self&&idle&&!limited){
      rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
     }

@@ -26,8 +26,9 @@ test('Existing fish retain progress, individuals can breed, dive and return acro
  assert.equal(t.shells,1);
  assert.ok(care(t,'sell',1,now));
  assert.equal(t.fish.find(f=>f.key===2).meals,0);
+ t.pearls+=60;
  assert.ok(care(t,'upgrade',0,now));
- assert.equal(fishLimit(t),12);
+ assert.equal(fishLimit(t),5);
  assert.ok(care(t,'place',2,now,{x:3,z:-.5}));
  const pearls=t.pearls;
  assert.ok(care(t,'place',2,now,{x:.4,z:.5,move:0}));

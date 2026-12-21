@@ -668,3 +668,14 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 @media(orientation:landscape) and (min-width:760px){
  body #modal.farmView .skyFarm.atHome.caring .carePanel{grid-template-columns:minmax(295px,1.15fr) minmax(0,1fr)}
 }
+.farmPopup .boostIntro{margin:0 0 8px;font-size:13px;color:#27586c}
+.farmPopup .boostList{display:grid;gap:7px}
+.farmPopup .boostRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:14px;background:#f2fbff;border:1px solid #b4d8e8;text-align:left}
+.farmPopup .boostRow b{display:block;font-size:14px;color:#124563}
+.farmPopup .boostRow small{display:block;font-size:12px;color:#396a7e}
+.farmPopup .boostActs{display:flex;gap:5px;flex:none}
+.farmPopup .boostActs button{min-height:36px;padding:4px 10px;font-size:12px}
+@media(max-width:420px){.farmPopup .boostRow{flex-direction:column;align-items:stretch}.farmPopup .boostActs{justify-content:flex-end}}
+#modal .skyFarm nav button.hasReward{box-shadow:0 0 0 2px #ffcf54,0 3px 12px #ff9a2e66;background:linear-gradient(180deg,#fff7d4,#ffe08a)!important;color:#6c3600!important}
+#modal .skyFarm nav button.hasReward b{background:linear-gradient(180deg,#ff6a6a,#d91e48);animation:farmRewardPulse 1.5s ease-in-out infinite}
+@keyframes farmRewardPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}

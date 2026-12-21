@@ -176,12 +176,17 @@ export async function enterIsland(user,sendRoom){
    console.error(e);closeMaze();$('#lobby').hidden=false;toast('Chưa mở được mê cung. Hãy bật WebGL và tải lại trang.')
   }
  }
+ let lastReadyQuests=null;
  function showMenu(){
   resetMissions();
-  const ready=missions.some(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k));
+  const readyCount=missions.filter(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k)).length;
+  if(lastReadyQuests!==null&&readyCount>lastReadyQuests){
+   tone('reward');toast('🎁 Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
+  }
+  lastReadyQuests=readyCount;
   $('#menu').innerHTML=act('dress',emblem(0)+'Thời trang','glass')+
    act('guns',emblem(1)+'Kho súng','glass')+
-   act('quests',emblem(2)+'Nhiệm vụ'+(ready?'<i class="badge">!</i>':''),'glass')+
+   act('quests',emblem(2)+'Nhiệm vụ'+(readyCount?'<i class="badge questPulse">'+readyCount+'</i>':''),'glass'+(readyCount?' hasReward':'') )+
    act('ranks',emblem(3)+'Xếp hạng','glass')
  }
  // Measure only when a visible name plate changes size, never on room ticks.
@@ -786,7 +791,28 @@ export async function enterIsland(user,sendRoom){
  nextTalk();
  registerPortrait(portrait3d);
  function lobbyStage(canvas){
-  canvas.onpointerup=e=>avatar.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight);
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  let startX=0,startY=0,x=0,dragged=false,justDragged=false,turn=0,dragFrame=0;
+  canvas.onpointerdown=e=>{
+   startX=x=e.clientX;startY=e.clientY;dragged=false;
+   canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'
+  };
+  canvas.onpointermove=e=>{
+   if(!canvas.hasPointerCapture(e.pointerId))return;
+   const dx=e.clientX-x;x=e.clientX;
+   if(!dragged&&Math.hypot(e.clientX-startX,e.clientY-startY)>6)dragged=true;
+   if(dragged){
+    turn+=dx*.018;
+    if(!dragFrame)dragFrame=requestAnimationFrame(()=>{avatar.turn(turn);turn=dragFrame=0})
+   }
+  };
+  canvas.onpointerup=e=>{
+   canvas.style.cursor='grab';
+   if(dragged){justDragged=true;setTimeout(()=>{justDragged=false},120);return}
+   avatar.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)
+  };
+  canvas.onlostpointercapture=()=>{canvas.style.cursor='grab'};
+  canvas.addEventListener('click',e=>{if(justDragged){e.preventDefault();e.stopPropagation();justDragged=false}},true);
   return stage(canvas,false,false,ms=>{
    if(document.body.dataset.graphics!=='detail'||!quality.sample(user.graphics,ms,false))return false;
    applyQuality();return true

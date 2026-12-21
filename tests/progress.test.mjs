@@ -102,15 +102,19 @@ test('A stale move, upgrade or refund never targets another ornament or creates 
  assert.ok(await validWorld(null,'test',base,next,_steps,now,now))
 });
 
-test('Quick harvest requires six harvestable pots including extensions, honors capacity, and journals once',async()=>{
+test('Quick harvest unlocks at six pots, collects all ripe pots that fit, honors capacity, and journals once',async()=>{
  const now=Date.now(),ripe={crop:0,ready:now-10},growing={crop:1,ready:now+20000};
  const farm=extra=>gardenState({harvests:8,opened:2,plots:[ripe,growing,ripe,null,ripe,null,ripe,ripe,ripe],...extra});
- const small={farm:farm({}),islandSeason:1,_steps:[]};
- assert.equal(small.farm.plots.length,6);
- assert.equal(tend(small,0,'collect',0,0,now),false);
+ const tiny={farm:gardenState({harvests:2,opened:1,plots:[ripe,ripe,ripe]}),islandSeason:1,_steps:[]};
+ assert.equal(tiny.farm.plots.length,3);
+ assert.equal(tend(tiny,0,'collect',0,0,now),false);
+ const partial={farm:farm({}),islandSeason:1,_steps:[]};
+ assert.equal(partial.farm.plots.length,6);
+ assert.ok(tend(partial,0,'collect',0,0,now));
+ assert.equal(partial.farm.plots.filter(Boolean).length,1);
  const six={farm:farm({plots:Array(6).fill(ripe)}),islandSeason:1,_steps:[]};
  assert.ok(tend(six,0,'collect',0,0,now));
- for(const extra of [{stock:[19]},{plots:Array(5).fill(ripe)},{stock:[18],research:[3]}]){
+ for(const extra of [{stock:[24]},{plots:Array(6).fill(growing)},{stock:[23],research:[3]}]){
   const u={farm:farm({plots:Array(6).fill(ripe),...extra}),islandSeason:1,_steps:[]};
   assert.equal(tend(u,0,'collect',0,0,now),false);
   assert.equal(u._steps.length,0)
@@ -129,16 +133,17 @@ test('Quick harvest requires six harvestable pots including extensions, honors c
  }
 });
 
-test('Complete yields fit before harvesting a pot, a row or six pots and replay exactly',async()=>{
+test('Complete yields fit before harvesting a pot, a row or quick harvest and replay exactly',async()=>{
  const now=Date.now(),ripe={crop:0,ready:now-1000};
- for(const free of [10,11,12]){
+ for(const free of [0,1,2,12]){
   const base=player({islandSeason:1,farm:{harvests:8,opened:2,stock:[24-free],research:[3],plots:Array(6).fill(ripe)}});
   const u={...structuredClone(base),_steps:[]};
-  assert.equal(harvestPlan(u.farm,0,now).missing,12-free);
-  assert.equal(tend(u,0,'collect',0,0,now),free===12);
-  assert.equal(u.farm.stock[0],free===12?24:24-free);
-  assert.equal(u.farm.plots.filter(Boolean).length,free===12?0:6);
-  assert.equal(u._steps.length,free===12?1:0);
+  const fit=Math.floor(free/2);
+  assert.equal(harvestPlan(u.farm,0,now).missing,fit?0:2-free);
+  assert.equal(tend(u,0,'collect',0,0,now),fit>0);
+  assert.equal(u.farm.stock[0],24-free+fit*2);
+  assert.equal(u.farm.plots.filter(Boolean).length,6-fit);
+  assert.equal(u._steps.length,fit>0?1:0);
   const {_steps,...after}=u;
   assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
  }
@@ -151,7 +156,7 @@ test('Complete yields fit before harvesting a pot, a row or six pots and replay 
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
-test('A large yield cannot block six complete smaller pots or be partially discarded',()=>{
+test('A large yield cannot block smaller pots or be partially discarded',()=>{
  const now=Date.now(),plots=Array.from({length:7},(_,i)=>({crop:i?1:0,ready:now-1}));
  const u={farm:gardenState({harvests:40,opened:3,stock:[18],research:[3],plots})};
  assert.ok(tend(u,0,'collect',0,0,now));
@@ -172,4 +177,24 @@ test('Journey chooses an earned gift or stocked job and lists only unfinished ta
  f.cargoCount=1;
  assert.deepEqual(pendingTasks(f,4),[]);
  assert.equal(jobTarget(gardenState(),100),0)
+});
+test('Speedup items 1m, 5m, 10m can be bought with stars, reduce active timers, and replay on server',async()=>{
+ const now=Date.now();
+ const base=player({islandSeason:1,farm:{harvests:8,opened:2,stars:40,plots:[{crop:0,ready:now+400000},null,null,null,null,null]}});
+ const u={...structuredClone(base),_steps:[]};
+ assert.ok(tend(u,0,'buyBoost',0,0,now));
+ assert.ok(tend(u,0,'buyBoost',1,0,now));
+ assert.ok(tend(u,0,'buyBoost',2,0,now));
+ assert.deepEqual(u.farm.boosts,[1,1,1]);
+ assert.equal(u.farm.stars,40-3-10-18);
+ assert.ok(tend(u,0,'useBoost',0,0,now));
+ assert.equal(u.farm.plots[0].ready,now+340000);
+ assert.ok(tend(u,0,'useBoost',1,0,now));
+ assert.equal(u.farm.plots[0].ready,now+40000);
+ assert.ok(tend(u,0,'useBoost',2,0,now));
+ assert.equal(u.farm.plots[0].ready,now);
+ assert.deepEqual(u.farm.boosts,[0,0,0]);
+ assert.equal(tend(u,0,'useBoost',0,0,now),false);
+ const {_steps,...after}=u;
+ assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });

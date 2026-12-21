@@ -552,10 +552,7 @@ export function habitatScene(user){
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(44,pixels*radius));
-   const focus=highlight&&pitch<.38&&actors.get(active);
-   const occludes=focus&&!chosen&&a.z>focus.z&&Math.abs(a.x-focus.x)<.67*(radius+focus.radius)&&
-    (a.z-focus.z)*Math.sin(pitch)<radius;
-   const visible=!occludes&&px>-side&&py>-side&&px<width+side&&py<height+side;
+   const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
    if(!visible)continue;

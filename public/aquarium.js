@@ -39,7 +39,8 @@ export const species=[
 ];
 export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
-export const fishLimit=t=>8+t.rank*4;
+export const tankLimits=[3,5,10,15,20];
+export const fishLimit=t=>tankLimits[t.rank]??20;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
 // The dirt value is authoritative. IDs only describe which patches remain.
@@ -73,7 +74,7 @@ export function schoolMeal(t,now=Date.now(),stock=foodStock(t,now).total,filtere
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock,filtered))
 }
-export const nextTank=t=>[38,110,265][t.rank];
+export const nextTank=t=>[85,220,520,1100][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export const decorCost=polishCost;
 export const decorRefund=salvage;
@@ -94,7 +95,7 @@ const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old
  ...(Number.isSafeInteger(old?.rest)?{rest:count(old.rest,now)}:{})});
 export function aquarium(raw={},now=Date.now()){
  raw=raw||{};
- const fish=[],rank=count(raw.rank,3),list=Array.isArray(raw.fish)?raw.fish:[];
+ const fish=[],rank=count(raw.rank,4),list=Array.isArray(raw.fish)?raw.fish:[];
  const keys=new Set();
  function read(list,limit,out){
   for(const f of list.slice(0,limit)){
@@ -103,7 +104,7 @@ export function aquarium(raw={},now=Date.now()){
   }
  }
  if(raw.version===2){
-  read(list,fishLimit({rank}),fish);
+  read(list,20,fish);
  }else{
   for(let id=0;id<species.length;id++){
    const old=list.find(f=>f?.id===id);

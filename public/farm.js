@@ -42,6 +42,11 @@ export function mealGain(f,id,crop){
  return Math.min(gain,levels[level]-f.fed[id])
 }
 export const quickHarvestMin=6;
+export const speedups=[
+ {name:'Tăng tốc 1 phút',short:'1p',seconds:60,stars:3},
+ {name:'Tăng tốc 5 phút',short:'5p',seconds:300,stars:10},
+ {name:'Tăng tốc 10 phút',short:'10p',seconds:600,stars:18}
+];
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
  return 1+Number(floor===4)+Number(farm.research[p.crop]>=3)+Number(!!extra)
@@ -62,7 +67,7 @@ export function harvestPlan(farm,id,now,only){
  }
  if(total<=free)return {plots:ripe,missing:0};
  ripe.sort((a,b)=>a.amount-b.amount);
- const min=only===undefined?quickHarvestMin:1;
+ const min=1;
  for(const pot of ripe){
   if(room<pot.amount)break;
   plots.push(pot);room-=pot.amount
@@ -367,6 +372,7 @@ export function gardenState(raw={}){
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
   replant:raw.replant!==false,food:count(raw.food),harvests,stock:crops.map((_,i)=>count(raw.stock?.[i])),
+  boosts:speedups.map((_,i)=>count(raw.boosts?.[i])),
   barn:Math.min(6,count(raw.barn)),oven,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
@@ -628,9 +634,28 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else if(action==='plantAll'){
   if(level<4||!seed||!canPlant(crop)||!farm.plots.includes(null))return false;
   farm.plots=farm.plots.map((p,i)=>p||(canPlant(crop)?plant(crop,i):null))
+ }else if(action==='buyBoost'){
+  const item=speedups[index];
+  if(!item||farm.stars<item.stars)return false;
+  farm.stars-=item.stars;farm.boosts[index]++
+ }else if(action==='useBoost'){
+  const item=speedups[index];
+  if(!item||!farm.boosts[index])return false;
+  const ms=item.seconds*1000;
+  let moved=0;
+  for(const p of farm.plots)if(p&&p.ready>now){p.ready=Math.max(now,p.ready-ms);moved++}
+  for(const j of farm.queue)if(j.ready>now){j.ready=Math.max(now,j.ready-ms);moved++}
+  if(farm.nest&&farm.nest.ready>now){farm.nest.ready=Math.max(now,farm.nest.ready-ms);moved++}
+  if(farm.trip&&!farm.trip.pending&&farm.trip.ready>now){farm.trip.ready=Math.max(now,farm.trip.ready-ms);moved++}
+  for(const list of farm.homes)for(const j of list)if(j.ready>now){j.ready=Math.max(now,j.ready-ms);moved++}
+  if(farm.cargo&&farm.cargo.ready>now){farm.cargo.ready=Math.max(now,farm.cargo.ready-ms);moved++}
+  if(farm.press>now){farm.press=Math.max(now,farm.press-ms);moved++}
+  if(!moved)return false;
+  farm.boosts[index]--
  }else if(action==='collect'){
+  if(farm.plots.length<quickHarvestMin)return false;
   const {plots}=harvestPlan(farm,id,now);
-  if(plots.length<quickHarvestMin)return false;
+  if(!plots.length)return false;
   for(const pot of plots)harvest(pot)
  }else if(action==='plot'&&index<farm.plots.length&&seed){
   if(!farm.plots[index]&&canPlant(crop))farm.plots[index]=plant(crop,index);

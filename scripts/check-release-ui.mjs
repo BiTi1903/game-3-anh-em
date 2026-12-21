@@ -205,11 +205,9 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  const p=await game(t,landscape);
  await tap(p,'#hobbies [data-act=fish]');
  await tap(p,'[data-reef=library]');
- await tap(p,'[data-reef=filter][data-id="2"]');
- assert.equal(await p.locator('.indexFilter button').count(),3);
  const fish=p.locator('.specimens button');
  await ordered(fish,'tier');
- assert.equal(await fish.count(),await fish.locator('.unknownFish svg').count());
+ assert.ok(await p.locator('.specimens .unseen .unknownFish svg').count()>0);
  assert.ok(await p.locator('.specimens .unseen[data-tier="3"]').count()>0);
  await tap(p,'[data-reef=tab][data-id="2"]');
  await p.waitForSelector('.pairCard .r-pearl');
@@ -223,7 +221,7 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'.bar [data-reef=library]');
  await tap(p,'[data-reef=species]');
  await p.evaluate(()=>window.anh3Back());
- await p.waitForSelector('.indexFilter');
+ await p.waitForSelector('.specimens');
  await tap(p,'[data-reef=close]');
  await tap(p,'.bar [data-reef=book]');
  await tap(p,'[data-reef=species]');

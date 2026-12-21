@@ -97,7 +97,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
    assert.equal(u.farm.plots[0].ready,t+90000)
   }
   t+=180000;
-  assert.ok(!tend(u,1,'collect',0,0,t));
+  if(u.farm.plots.length<6)assert.ok(!tend(u,1,'collect',0,0,t));
   for(let i=0;i<3;i++)assert.ok(plot(i));
   while(petLevel(u,1)<10&&u.farm.stock[2])assert.ok(tend(u,1,'meal',2,0,t))
  }
