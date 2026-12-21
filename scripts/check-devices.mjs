@@ -33,7 +33,7 @@ export async function checkDevices(browser,first,url,account,password){
   // A stale outfit preference is independent of a name change. The
   // second client must rebase that write, then publish both to the first.
   await rename(first,'Mây xanh');await saved(first);
-  await second.click('#menu [data-act=extras]');await second.click('#modal [data-act=guns]');
+  await second.click('#menu [data-act=guns]');
   const toggle='[data-act=toggleGun]';
   const previous=await second.innerText(toggle);
   await second.click(toggle);await second.click('#modal .exit');
@@ -43,7 +43,7 @@ export async function checkDevices(browser,first,url,account,password){
   await first.evaluate(()=>window.dispatchEvent(new Event('online')));
   await synced;
   await first.waitForSelector('#toast:text("Đã cập nhật tiến độ")');
-  await first.click('#menu [data-act=extras]');await first.click('#modal [data-act=guns]');
+  await first.click('#menu [data-act=guns]');
   assert.notEqual(await first.innerText(toggle),previous);
   await first.click('#modal .exit');await saved(first);
   // Both sessions write the same field. The stale version must not win.
