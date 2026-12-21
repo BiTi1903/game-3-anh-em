@@ -11,7 +11,7 @@ export function lifeStatus(user,now){
 }
 
 // One timer while the lobby is visible, no layout reads or profile writes.
-export function watchLife(lobby,user,modal){
+export function watchLife(lobby,user,modal,onIdle){
  let timer;
  function sync(){
   clearTimeout(timer);
@@ -26,6 +26,7 @@ export function watchLife(lobby,user,modal){
    flag.classList.toggle('mealReady',action==='fish'&&title.startsWith('Cho ăn'));
    if(!old)b.append(flag)
   }
+  onIdle();
   timer=setTimeout(sync,4000)
  }
  const observer=new MutationObserver(sync);

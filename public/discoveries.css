@@ -1,0 +1,61 @@
+#discoveryBook{
+ width:min(94vw,550px);max-width:none;max-height:94dvh;padding:0 clamp(12px,3.5vw,22px) 16px;
+ font-size:clamp(14px,3.8vw,18px);color:#193c64;text-align:center;
+ background:linear-gradient(#1d437e,#5187c7 31%,#ade3f7 51%,#fffae9 67%);
+ border:3px solid #fff6cc;box-shadow:0 0 0 3px #123763,0 6px #133358,0 16px 42px #0b1e4ba6
+}
+#discoveryBook::backdrop{background:#051f45b0;backdrop-filter:none}
+.bookHead,.bookFoot,.bookPages{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bookHead{color:white;padding:6px 0}
+.bookHead h2{font:1.4em Titan,Nunito,sans-serif;color:#fff8d8;text-shadow:0 2px #1a315b}
+.bookHead button,.bookPages button{min-height:44px;min-width:44px}
+.bookHead button{font-size:.92em}
+.bookSpread{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,14px);margin:6px 0 14px}
+.bookSpread button{
+ position:relative;isolation:isolate;display:grid;place-items:center;grid-template:auto 2.1em/100%;gap:0;
+ height:clamp(115px,min(39vw,27dvh),186px);border:2px solid #fff9ee;border-radius:1.14em;
+ background:radial-gradient(ellipse at 50% 48%,#fffbd8,transparent 68%),linear-gradient(#8492f1,#edd2ff);
+ box-shadow:0 4px #18345d66,inset 0 0 0 3px #ffffff42
+}
+.bookSpread button[data-card="1"]{background:radial-gradient(#fffedb,transparent 70%),linear-gradient(#62d4c5,#e4fabb)}
+.bookSpread button[data-card="2"]{background:radial-gradient(#fff,transparent 65%),linear-gradient(#78cfff,#c0f1ff)}
+.bookSpread button[aria-pressed=true]{border-color:#fff4a2;box-shadow:0 0 0 3px #ffb42c,0 5px 0 #ac572b,0 5px 10px #3571a9}
+.bookSpread button:before,.bookSpread button:after{
+ content:"✦";position:absolute;top:4%;left:9%;color:#fffbd7;font-size:1.1em;text-shadow:0 1px #c78d3c
+}
+.bookSpread button:after{top:52%;left:auto;right:6%;font-size:.8em}
+.bookSpread b{grid-row:2;background:#223e71;color:white;width:100%;border-radius:0 0 1em 1em;line-height:2.1}
+.bookSpread [aria-pressed=true] b{background:#ffdf71;color:#623309}
+.bookSpread img,.bookSpread i{display:block;position:absolute;top:0;width:96%;height:calc(100% - 2.1em);object-fit:contain;filter:drop-shadow(0 5px 3px #33236640)}
+.bookSpread [data-card="1"] img{width:78%}
+.bookSpread i,.petNext i{background-image:url(art/portraits.webp);background-size:600% 600%;background-repeat:no-repeat}
+.bookSpread i{top:calc((100% - 2.1em) / 2);translate:0 -50%;height:auto;aspect-ratio:1;width:min(100%,24dvh)}
+.bookDetails{background:#fffdf5;border:2px solid white;border-radius:1em;padding:.7em .65em;box-shadow:0 3px 0 #7198c44d;line-height:1.32}
+.bookDetails h3{font-size:1.35em;color:#2d3b7e}
+.bookDetails p{font:.95em/1.4 Text,sans-serif;margin:.18em 0 .45em}
+.bookDetails div{padding:.45em .6em;border-radius:.7em;background:#dbf4f2;color:#175259;font-size:.94em}
+#bookNext{display:block;color:#425475;line-height:1.3;margin:.95em 0;font-size:.87em}
+.bookFoot{justify-content:center;flex-wrap:wrap}
+.bookPages{gap:0;margin-right:auto;font-size:.88em}
+.bookPages button{border-radius:50%;background:#dbecf6}
+.bookPages button:disabled{opacity:.42}
+.bookPages span{min-width:3.3em}
+.bookFoot>button{flex:1;min-height:46px;padding:.5em .35em}
+.petNext{display:flex;align-items:center;gap:8px;background:#e3f6f7;border-radius:12px;color:#1d5163;margin-top:9px;padding:5px 10px;text-align:left}
+.petNext i{flex:none;width:48px;height:48px}
+@media(max-height:540px) and (orientation:landscape){
+ #discoveryBook[open]{display:grid;grid-template-columns:46% 1fr;gap:0 12px;width:min(94vw,780px);padding:0 12px 10px;font-size:clamp(13px,3.8dvh,17px);background:linear-gradient(#1e4e8c,#7cc5ec 55%,#fff9e7 76%)}
+ .bookHead,.bookFoot,#bookNext{grid-column:1/-1}
+ .bookHead{padding:0}
+ .bookSpread{align-self:center;margin:4px 0}
+ .bookSpread button{height:clamp(94px,37dvh,152px)}
+ .bookSpread i{width:min(100%,28dvh)}
+ .bookDetails{max-height:42dvh;padding:.38em;overflow:auto;overscroll-behavior:contain}
+ .bookDetails h3{font-size:1.14em}
+ #bookNext{margin:.55em 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes bookShine{from{scale:.62;opacity:.55}to{scale:1.12;opacity:1}}
+ .bookSpread button[aria-pressed=true]:before,.bookSpread button[aria-pressed=true]:after{animation:bookShine 1.4s ease-in-out infinite alternate}
+}
+@media(prefers-reduced-motion:reduce){#discoveryBook[open]{animation:none}}

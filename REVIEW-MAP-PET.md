@@ -1,5 +1,57 @@
 # Đảo Bí Ẩn · Nhật ký nâng cấp Pet, bản đồ và điều khiển
 
+## Sổ khám phá và rà soát giao diện sau `2f7b799`
+
+### Chơi thử từ đầu
+
+- Khi vào sảnh lần đầu, chọn **Pet**, **Cây** hoặc **Đảo** trong **Sổ khám phá**. Có thể đến khu vực tương ứng, xem hướng dẫn hoặc vào sảnh ngay. Lời mời vào phòng được ưu tiên. Để xem lại, mở **Nhiệm vụ → Sổ khám phá**.
+- Khi **cấp tài khoản**, **cấp Chibi** hoặc **cấp vườn** đạt 2, 3, 4, sổ mở trang tương ứng. Chỉ cần một trong ba đạt mốc. Nếu vừa vượt nhiều mốc, sổ mở trang cao nhất, có nút xem lại. Sổ đợi về sảnh để tránh ngắt ván chơi, thao tác chăm Pet và hộp nhận thưởng.
+- Mở trang chỉ cho xem hình và điều kiện. Ví dụ để ấp Rồng sương cần hái 6 chậu, có Bé Mochi và Mèo cam cùng đạt cấp 2, có 2 sao và tổ trống. Sau khi đón Rồng sương sẽ mở Đài Sao nếu đây là cư dân đầu tiên. Khi Pet lên cấp, bảng thưởng cũng cho biết kỹ năng cấp sau hoặc tên kỹ năng thức tỉnh.
+- Trang đầu dùng lại ba tệp WebP tổng cộng khoảng 120 KiB khi chưa có bộ nhớ đệm. Sổ dùng ảnh trong game và không tạo thêm cảnh 3D. Không ghi dữ liệu xem trước vào tiến độ hoặc máy chủ.
+
+| Trang | Mốc tài khoản | Hoặc số nhiệm vụ Chibi | Hoặc số chậu đã hái | Pet | Cây | Đảo |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| 1 | 1 | 0 | 0 | Rồng sương | Dâu tinh tú | Đài Sao |
+| 2 | 2 | 3 | 6 | Cá heo hồng khổng lồ | Đào tiên | Đầm Vỏ Ốc |
+| 3 | 3 | 6 | 25 | Kỳ Lân Ngọc Diệp | Sen nguyệt | Đồi Cỏ May |
+| 4 | 4 | 10 | 75 | Linh Miêu Nhật Thực | Quả phượng | Nhà Lá Thu |
+
+### Mục tiêu trên đảo bị lệch khi chạm
+
+Ở 844 × 390, chạm chính giữa vỏ ốc thứ ba và ngôi sao thứ hai ở bên phải từng bị hụt. Vị trí theo camera nằm trong `transform` của nút. Thu nhỏ nút còn 96% khi nhấn cũng làm dịch vị trí theo chiều ngang khoảng 25 px tại x = 629, lớn hơn bán kính nút 23 px. Đã bỏ dịch chuyển và thu nhỏ riêng cho mục tiêu trên đảo, dùng viền sáng khi bấm. Kiểm thử giao diện so sánh vị trí trước và trong lúc nhấn.
+
+Đã hoàn thành Bắt bướm, Mò ngọc, Tìm mật và Nối sao bằng hồ sơ thử mở 32 Pet. Mỗi hoạt động trả 2 sao và 3 điểm thân thiết trong lượt có thưởng. Ở Đầm Vỏ Ốc, Pet vẫn có thể đứng trước hình vỏ ốc. Nên ưu tiên vẽ vật cần tìm phía trên Pet trong lúc chơi.
+
+### Nhận xét khi chơi và điểm cần ưu tiên
+
+| Khu vực | Nhận xét | Hướng xử lý |
+| --- | --- | --- |
+| Vào game, sảnh và nhiệm vụ | Có lối tắt chậu chín và cá đói. Người mới phải nhớ vị trí của nhiều nút. Sổ mới đưa ra mục tiêu cụ thể ngay khi vào game. | Ưu tiên chỉ dẫn một bước gần nhất. Kiểm tra tỉ lệ vào đảo và gieo cây lần đầu trước khi thêm chỉ dẫn thường trực. |
+| Đảo Pet | Bốn đảo khác nhau về địa hình, hoạt động và sản phẩm. Đồi Cỏ May bắt bướm, Đầm Vỏ Ốc mò ngọc, Nhà Lá Thu tìm mật, Đài Sao nối sao. Khi mở bảng chăm ở 568 × 320, một phần sân bị che. | Dùng dải chân dung để chọn Pet bị khuất hoặc thu gọn bảng. Cân nhắc tự dịch camera khi chọn Pet sát mép phải. |
+| Hồ sơ và tiến hóa | Có thể so các cấp, xem phụ kiện và kỹ năng. Khung hình ngang rất ngắn làm Pet thu nhỏ, phải cuộn nhiều để thấy thao tác bên dưới. | Nên cho phóng to riêng mẫu Pet. Giữ tên, cấp và nút chăm ở cùng tầm nhìn. |
+| Vườn, Xưởng, giao hàng | Vuốt dọc đổi tầng và vuốt ngang qua chậu tiết kiệm thao tác. Thu nhanh có kiểm tra sức chứa. Danh sách xay kéo dài ở màn ngang khi đủ giống. | Ưu tiên nguyên liệu cho đơn ghim, hiển thị sản lượng và chỗ trống ngay trước lúc thu nhiều chậu. |
+| Nuôi cá | Cá có hình riêng và bộ lọc. Chạm nước thả thức ăn khi còn khẩu phần. Vệt bẩn và thao tác chụm cần phân biệt với cú chạm. | Nên cho bật khóa cho ăn khi chỉ muốn xem bể. Ưu tiên cảnh báo cá yếu hơn báo có quà. |
+| Thời trang và máy ảnh | Có thể thử cả bộ, xem giá và so sánh. Trước khi sửa, ở 390 × 844, mép dưới hộp thoại cắt qua nút chụp. | Đã cân lại khung xem, xếp 3 cột khi ngang thấp, tăng vùng chạm. Thử xuất PNG được 1800 × 2250. |
+| Đấu súng và mê cung | Bảng chọn có hình riêng cho 8 bản đồ súng và 12 mê cung. Khi luyện bắn trên màn hẹp, dòng hướng dẫn và dòng đếm ngược cùng nằm gần tâm ngắm. | Nên lần lượt hiển thị hai thông tin. Đo trễ lúc kéo và nhả bắn trên máy thật. |
+| Bom Hoa, Caro, Tiến Lên và bida | Một số nút trong chọn bản đồ Bom Hoa chỉ cao 30 px, chọn luật Caro 37 px. Các lá bài trên tay rộng khoảng 37 px ở 320 × 568. | Đã nâng các nút trên và nút chat ở bàn chơi lên ít nhất 40 px. Đã tăng bề rộng lá bài trên tay ở màn dọc nhỏ. Đo tiếp độ chính xác khi kéo cơ trên màn thấp. |
+| Bếp và tìm màu | Bếp có nhiều mô hình và chữ nhỏ cùng lúc. Khi tốc độ vẽ thấp, thao tác đổi góc nhìn khó hơn. Trò tìm màu dễ hiểu, thời gian đếm ngược ngắn. | Ưu tiên bếp khi tối ưu máy yếu. Với tìm màu, kiểm tra độ phân biệt màu ở độ sáng màn hình thấp. |
+
+### Hiệu suất
+
+Chromium, chế độ đồ họa Thấp, tắt WebGL để thử đường dựng dự phòng bằng CPU trên máy ảo. Dữ liệu giả trên máy, mỗi cảnh lấy mẫu khoảng 4,5 giây sau khi chờ 1,35 giây. Đếm số lần gọi `present` từ cảnh đang chơi. 95% số khoảng cách thời gian giữa hai lần vẽ liên tiếp nằm ở mức P95 hoặc thấp hơn. Mẫu ngắn có thể dao động theo tải máy.
+
+| Cảnh | Kích thước | Lần vẽ | FPS trung bình | P95 |
+| --- | --- | ---: | ---: | ---: |
+| Bể 8 cá | 390 × 844 | 43 | 9,6 | 232 ms |
+| Đồi Cỏ May, 7 Pet | 390 × 844 | 41 | 9,1 | 222 ms |
+| Mở bảng chăm Pet | 390 × 844 | 37 | 8,2 | 264 ms |
+| Bếp, góc thứ nhất | 568 × 320 | 29 | 5,9 | 426 ms |
+| Luyện đấu súng Pixel | 568 × 320 | 108 | 23,8 | 116 ms |
+
+- Khi mở sổ cá, bể nền ngừng gửi khung trong khoảng đo. Đường dự phòng CPU chủ động giãn nhịp ở Đảo Pet (100 ms) và bể (80 ms). Tăng giới hạn FPS đơn thuần không xử lý được các khoảng khựng dài. Nên đo phần dựng vật thể, tải mẫu, đổi góc nhìn và chi phí vẽ khi đứng yên riêng.
+- Đã xem các màn hình dọc 320 × 568, 390 × 844 và ngang 568 × 320. Sổ đầu còn được kiểm ở 844 × 390 và 1366 × 768. Đã thử lối vào, đổi thẻ, quay lại hướng dẫn, mở từ Nhiệm vụ và chuyển đến vườn.
+- Chưa đo nhiệt độ hoặc FPS liên tục 20–30 phút trên điện thoại Android và iPhone thật. Chưa kiểm thử tải nhiều phòng trực tuyến, chưa chơi trọn từng bản đồ chiến đấu.
+
 ## Tiếp nối bản `fd46566` · 21/12/2026
 
 ### Luật và thao tác

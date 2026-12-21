@@ -178,7 +178,7 @@ export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
 // Extension IDs 0–4 are the original second rows. Each later set of
 // five adds another row without moving plants or renumbering pot upgrades.
 const stride=5;
-const gardenLevels=[0,6,25,75];
+export const gardenLevels=[0,6,25,75];
 export const gardenRank=f=>gardenLevels.filter(goal=>f.harvests>=goal).length;
 export const tierRows=(f,n)=>1+f.expanded.filter(id=>id%stride===n).length;
 export const potKey=(f,i)=>i<tiers(f)*3?i:3*(stride+f.expanded[Math.floor(i/3)-tiers(f)])+i%3;

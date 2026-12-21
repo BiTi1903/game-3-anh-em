@@ -1,3 +1,4 @@
+import {portraitPosition} from './discoveries.js';
 import {islandTiers,islandPerks,unlockedIsland} from './farm.js';
 import {companionPath} from './companion.js';
 import {species} from './aquarium.js';
@@ -148,7 +149,6 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
  }
  const beginner=()=>!f.hatched.length&&(!f.nest||f.nest.index===0);
  const firstHome=()=>f.harvests<2&&f.hatched.length===1&&!f.nest&&!f.trip;
- const portraitPosition=k=>(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%';
  const firstRun=()=>!f.harvests&&!f.food;
  const archiveNote=()=>user.islandArchive?'<small class="archiveTip">Bản cũ có thể khôi phục trong Cài đặt.</small>':'';
  const view=gardenGestures(root,()=>f,execute,tone,simple);
@@ -1618,7 +1618,11 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,album=
   if(op==='improve'){reward('Đã nâng '+terraces[n][0],'Mỗi chậu ở tầng này cho thêm 1 phần ăn.');return}
   if(op==='rain'){root.classList.add('shower');notice('Mưa sao đã làm chín cả vườn!');return}
   if(feeding){
-   if(levelOf(k)>level)reward(names[k]+' lên cấp '+levelOf(k),abilities[level]+' · '+specialty(k,level),farmIcon(3));
+   if(levelOf(k)>level){
+    const grade=levelOf(k),next=grade<levels.length?'Cấp '+(grade+1)+' · '+abilities[grade]:'Thức tỉnh · '+traits[k].legend;
+    reward(names[k]+' lên cấp '+grade,abilities[grade-1]+' · '+specialty(k,grade-1)+
+     '<span class="petNext"><i style="background-position:'+portraitPosition(k)+'"></i>'+next+'</span>',farmIcon(3))
+   }
    else{
     if(page.querySelector('.clearing'))pasture?.react(k);else model?.interact('pet');
     notice('Đã ăn '+(op==='snack'?1:f.fed[k]-before.fed[k])+' phần.')

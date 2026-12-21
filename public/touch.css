@@ -137,6 +137,9 @@ body #modal .atHome .outingBar small{font-size:12px;max-width:40%}
 .fieldQuest [role=status]{top:auto;bottom:max(env(safe-area-inset-bottom),8px);white-space:normal;width:max-content;max-width:90%;font-size:14px;text-align:center;padding:7px 14px;color:#fff}
 body #modal .skyFarm .trailTitle button{font-size:23px;border-radius:99px;padding:0;width:40px;height:40px;min-height:0;background:#fff8da;color:#214e67}
 body #modal .skyFarm .clearing .fieldQuest .trailSpot{position:absolute;left:0;top:0;width:46px;height:46px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:transparent;border:2px solid #fff9c7;color:white;box-shadow:0 0 0 3px #78443842,0 2px 12px #fff19899;text-shadow:1px 1px 2px #192353,-1px -1px 2px #192353;font-size:18px}
+/* World positions use transform. Scaling on press moves distant hit targets. */
+body #modal .skyFarm .clearing .fieldQuest .trailSpot{transition:none;scale:none;translate:none}
+body #modal .skyFarm .clearing .fieldQuest .trailSpot:active{border-color:#fff;box-shadow:0 0 0 4px #ffc65b,0 0 15px #fff6ba}
 body #modal .skyFarm .clearing .fieldQuest .trailSpot[hidden]{display:none}
 .fieldQuest .trailSpot:focus-visible{outline:4px solid #20e4ec}
 :is(#modal,#lobby)[data-opening]::after{
@@ -361,3 +364,25 @@ body #modal.farmView .skyFarm.focusMap.gardening .farmLayout{grid-template:100% 
 
 #modal .skyFarm.focusMap.atHome:not(.caring) :is(.zoneHeading,.zoneWork,.income,.construct,.arrange){display:none}
 #modal .skyFarm.focusMap.atHome:not(.caring) header{top:var(--ceiling)}
+
+/* Keep short-screen controls usable without pushing the shutter below the fold. */
+#modal.bloomChoice :is(.bloomTabs,.bloomTools) button,
+body #modal .duelMenu:has(.caroRules) :is(button,input),
+body #modal .photo10 .photoEdit :is(select,.printName,.primary,.camTools button,#zoom10){
+ min-height:var(--tap)
+}
+#tableGames #gameChatToggle{min-width:var(--tap);min-height:var(--tap)}
+@media(orientation:portrait){
+ .yourHand .fan{--card:min(calc((100vw - 40px) / 7),8dvh,78px);gap:12px 1px}
+ #modal:has(.photo10){max-height:96dvh}
+ body #modal .photo10:has(.photoEdit:not([hidden])) figure{width:min(100%,clamp(94px,calc(72dvh - 356px),36dvh))}
+}
+#modal .photoEdit small:empty{display:none}
+body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:420px){
+ body #modal .photo10 .photoEdit{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #modal .photo10 .photoEdit label{font-size:12px;line-height:1.15}
+ #modal .photo10 .photoEdit select{width:100%;padding:2px 3px;margin:0}
+ #modal .photo10 label.printName{grid-column:auto;gap:4px}
+ body.offline3 #modal .photoEdit #snap10{grid-column:2/-1}
+}

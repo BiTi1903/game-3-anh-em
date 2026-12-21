@@ -67,7 +67,18 @@ try{
  await click('[data-t="0"]');
  assert.equal(await page.locator('#firstFit input[type=file]').count(),0);
  assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
- await click('#choosePin');await click('[data-tour=skip]');
+ await click('#choosePin');
+ const book='#discoveryBook[open]';
+ await reachable(book+' [data-card],'+book+' [data-tour]');
+ assert.equal(await page.locator(book+' canvas').count(),0);
+ assert.match(await page.innerText('.bookDetails'),/Rồng sương/);
+ await click('[data-card="1"]');
+ assert.match(await page.innerText('.bookDetails'),/Dâu tinh tú/);
+ await click('[data-card="2"]');
+ assert.match(await page.innerText('.bookDetails'),/Đài Sao/);
+ await click('[data-tour=guide]');await click('#islandTour [data-tour=skip]');
+ await click('#menu [data-act=quests]');await click('[data-act=discoveries]');
+ await click(book+' [data-tour=skip]');await click('#modal .exit');
  await reachable('#map, #menu [data-act=dress], #menu [data-act=quests]');
  await click('.plazaToggle');
  await reachable('.plazaForm input,.plazaForm button,.plazaMin');
@@ -136,7 +147,12 @@ try{
  assert.equal(await page.locator('#swatch10 [data-tier="4"]:visible').count(),0);
  await click('#modal .exit');
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
- await reachable('#snap10,#printName');
+ await reachable('#snap10,#printName,.camTools button,.photoEdit select');
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.locator('#snap10').evaluate(el=>{
+  const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.left+b.width/2,b.bottom-3))
+ }));
+ await page.setViewportSize(sizes[1]);
  // Reduced motion starts the photo preview paused. Only moving scenes report FPS.
  assert.equal(await page.locator('#pause10').innerText(),'Tiếp tục');
  await click('#pause10');
@@ -263,6 +279,7 @@ try{
    stock:Array(9).fill(5),research:[3],trip:{index:0,id:1,ready:Date.now()+120000}};
   user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('harvestNine')){
+   user.islandSeason=1;user.tasksDone=0;delete user.daily;
    user.farm={nursery:2,harvests:18,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
   }
   if(sessionStorage.getItem('fullSchool')){
@@ -438,8 +455,14 @@ try{
  const levelingPet=await page.locator('.residents [data-index="2"]').elementHandle();
  await click('.residents [data-index="2"]');
  await click('.carePanel [data-farm=explore]');
- await page.waitForSelector('.fieldQuest .trailSpot');
- for(let i=0;i<3;i++)await click('.trailSpot');
+ const trailTarget=await page.waitForSelector('.fieldQuest .trailSpot[style]');
+ const pos=await trailTarget.boundingBox();
+ await page.mouse.move(pos.x+pos.width/2,pos.y+pos.height/2);
+ await page.mouse.down();
+ const pressed=await trailTarget.boundingBox();
+ assert.ok(Math.abs(pos.x-pressed.x)<1&&Math.abs(pos.y-pressed.y)<1,'Pressing an island target must not move it');
+ await page.mouse.up();
+ for(let i=1;i<3;i++)await click('.trailSpot');
  await page.waitForSelector('.farmPopup[open]');
  await farm('dismiss');
  assert.equal(await page.locator('.fieldQuest').count(),0);
@@ -447,6 +470,7 @@ try{
  await click('.carePanel [data-farm=feed]');
  assert.deepEqual(errors,[]);
  assert.match(await page.locator('.farmPopup[open] #farmTitle').innerText(),/lên cấp 2/);
+ assert.match(await page.innerText('.petNext'),/Cấp 3/);
  await farm('dismiss');
  assert.ok(await residentRig.evaluate(node=>node.isConnected));
  assert.ok(await residentButton.evaluate(node=>node.isConnected));
@@ -634,7 +658,14 @@ try{
  assert.ok(cropState.plots[3]);
  assert.ok(await page.locator(harvest).isDisabled());
  await click('.farmPopup[open] [data-farm=dismiss]');
- await farm('exit');await click('#map');await click('#modal [data-act=colorFind]');
+ assert.equal(await page.locator(book).count(),0);
+ await farm('exit');
+ await page.waitForSelector(book);
+ assert.match(await page.innerText('.bookPages'),/3 \/ 4/);
+ await click('[data-turn="-1"]');
+ assert.match(await page.innerText('.bookDetails'),/Cá heo/);
+ await click('[data-turn="1"]');await click('[data-tour=skip]');
+ await click('#map');await click('#modal [data-act=colorFind]');
  await page.waitForSelector('.colorGrid');
  // At level 15 a single correct board neither pays nor advances the record.
  const streak=await page.evaluate(()=>{

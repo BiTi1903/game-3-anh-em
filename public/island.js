@@ -1,3 +1,4 @@
+import {discoveryLevel} from './discoveries.js';
 import {afterPaint} from './after-paint.js';
 import {watchLife} from './life-status.js';
 import {site,updateMenu,showNotice} from './site.js';
@@ -681,7 +682,8 @@ export async function enterIsland(user,sendRoom){
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
   profile,characters,store:()=>openEditor('store'),dress:()=>openEditor(),pets:()=>visitFarm({album:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
   lastPrizes(){showPrizes(user.lastRewards)},
-  revisit(){close();openMode(()=>import('./tour.js'),m=>m.tour(tone))},
+  revisit(){close();openBook('intro')},
+  discoveries:()=>openBook('quests'),
   toggleGun(){user.armed=!user.armed;refresh();guns()},
   skins,applySkin(i){
    const item=modal.querySelector('.skins button[data-id="'+i+'"]');
@@ -799,7 +801,22 @@ export async function enterIsland(user,sendRoom){
  }
  $('#hobbies [data-act=fish]').insertAdjacentHTML('afterbegin',modeIcon('fish'));
  for(const [i,action] of ['pets','farm','cameraMenu'].entries())$('#hobbies [data-act='+action+']').insertAdjacentHTML('afterbegin',emblem(i+4));
- watchLife($('#lobby'),user,modal);
+ let shownPage=discoveryLevel(user);
+ function openBook(source){
+  openMode(()=>import('./tour.js'),m=>{
+   if(source!=='quests'&&document.querySelector('dialog[open]'))return;
+   shownPage=discoveryLevel(user);
+   m.discover(user,tone,source).then(action=>{
+    if(action==='guide')return m.tour(tone);
+    if((action==='pets'||action==='farm')&&!closed(action))handlers[action]()
+   })
+  })
+ }
+ // Wait until play, rewards and room invitations are out of the way.
+ watchLife($('#lobby'),user,modal,()=>{
+  if(discoveryLevel(user)>shownPage&&!running&&!busy&&!connection&&!sideGame&&!mode&&
+   !document.querySelector('dialog[open],[data-opening]'))openBook('level')
+ });
  $('#tools [data-act=settings]').innerHTML=emblem(12);
  $('#shopGold').innerHTML=emblem(7)+'Cửa hàng';updateMenu(document);
  $('#lobby').hidden=false;
@@ -864,7 +881,7 @@ export async function enterIsland(user,sendRoom){
   return enterTable(kind,query.get(kind))
  }
  if(invitationDuel||linked||invitedKitchen?.length===6)history.replaceState(null,'',location.pathname);
- if(firstVisit&&!modal.open)openMode(()=>import('./tour.js'),m=>m.tour(tone));
+ if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)openBook('intro');
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)openKitchen(invitedKitchen);
