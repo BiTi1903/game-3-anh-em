@@ -1,11 +1,11 @@
-import {amount} from './resources.js?v=d049b29a66c4';
-import {fishPower} from './fish-powers.js?v=d049b29a66c4';
-import {previewQueue} from './preview-queue.js?v=d049b29a66c4';
-import * as T from './three.module.min.js?v=d049b29a66c4';
-import {studio} from './models.js?v=d049b29a66c4';
-import {software} from './render.js?v=d049b29a66c4';
-import {swimmer} from './reef-models.js?v=d049b29a66c4';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=d049b29a66c4';
+import {amount} from './resources.js?v=d81bba9c6991';
+import {fishPower} from './fish-powers.js?v=d81bba9c6991';
+import {previewQueue} from './preview-queue.js?v=d81bba9c6991';
+import * as T from './three.module.min.js?v=d81bba9c6991';
+import {studio} from './models.js?v=d81bba9c6991';
+import {software} from './render.js?v=d81bba9c6991';
+import {swimmer} from './reef-models.js?v=d81bba9c6991';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=d81bba9c6991';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -54,19 +54,16 @@ export function specimenStudio(){
 // Sort views, preserving saved tank order and species IDs.
 export const byRarity=(a,b)=>neededRank(a)-neededRank(b)||a-b;
 const mystery=id=>'<span class="unknownFish">'+portrait(id)+'<svg viewBox="0 0 24 24" aria-label="Chưa gặp" role="img"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="4" fill="currentColor"/><path d="M12 15v3" stroke="#344968" stroke-width="3" stroke-linecap="round"/></svg></span>';
-export function indexPage(tank,btn,filter){
+export function indexPage(tank){
  const seen=id=>tank.seen.includes(id);
- const labels=['Tất cả','Đang nuôi','Chưa gặp'];
  const counts=new Map();
  for(const f of [...tank.fish,...tank.reserve])counts.set(f.id,(counts.get(f.id)||0)+1);
  return '<div class="indexHeading"><h3>Thư viện cá</h3><b>'+tank.seen.length+' / '+species.length+' loài</b></div>'+
-  '<div class="indexFilter">'+labels.map((label,i)=>btn('filter',label,i,filter===i)).join('')+'</div>'+
-  '<div class="specimens">'+(species.map((_,id)=>id).sort(byRarity).map(id=>{
+  '<div class="specimens">'+species.map((_,id)=>id).sort(byRarity).map(id=>{
    const rank=neededRank(id),n=counts.get(id),unknown=!seen(id);
-   if(filter===1&&!n||filter===2&&!unknown)return '';
    return '<button data-reef="species" data-tier="'+rank+'" data-id="'+id+'"'+(unknown?' class="unseen"':'')+'><small>'+(n?n+' con':unknown?'Chưa gặp':'Đã gặp')+'</small>'+
     (unknown?mystery(id):portrait(id))+'<b>'+(unknown?'Bí ẩn':species[id][0])+'</b><em>'+rarity[rank]+'</em></button>'
-  }).join('')||'<p>Đã gặp đủ mọi loài!</p>')+'</div>'
+  }).join('')+'</div>'
 }
 export function speciesPage(tank,id,btn){
  const rank=neededRank(id),pair=hybrids.find(p=>p[2]===id),owned=tank.fish.filter(f=>f.id===id);
@@ -85,7 +82,7 @@ export function progression(tank,f,btn,preview,free,library){
  const shown=preview&&plan?plan.form:f.form;
  const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
  return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
-  '<small>Cấp '+level(f)+' · '+rarity[neededRank(f.id)]+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
+  '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
   (plan?.form===4||shown===4?'<p class="powerNote">✦ '+fishPower(f.id).name+' · '+fishPower(f.id).label+'</p>':'')+

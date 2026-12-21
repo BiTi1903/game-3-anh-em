@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=d049b29a66c4';
-import {changeCharm} from './island-companion.js?v=d049b29a66c4';
-import {present} from './frame-meter.js?v=d049b29a66c4';
-import {park} from './park.js?v=d049b29a66c4';
-import * as T from './three.module.min.js?v=d049b29a66c4';
-import {studio,group} from './models.js?v=d049b29a66c4';
-import {frameBudget} from './frame-budget.js?v=d049b29a66c4';
-import {sceneSurface,frameGate} from './scene-surface.js?v=d049b29a66c4';
-import {constrained,softwareDriver} from './render.js?v=d049b29a66c4';
-import {offscreen} from './preview-queue.js?v=d049b29a66c4';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=d049b29a66c4';
-import {buildIsland} from './pet-islands.js?v=d049b29a66c4';
+import {outingScene} from './outing-scene.js?v=d81bba9c6991';
+import {changeCharm} from './island-companion.js?v=d81bba9c6991';
+import {present} from './frame-meter.js?v=d81bba9c6991';
+import {park} from './park.js?v=d81bba9c6991';
+import * as T from './three.module.min.js?v=d81bba9c6991';
+import {studio,group} from './models.js?v=d81bba9c6991';
+import {frameBudget} from './frame-budget.js?v=d81bba9c6991';
+import {sceneSurface,frameGate} from './scene-surface.js?v=d81bba9c6991';
+import {constrained,softwareDriver} from './render.js?v=d81bba9c6991';
+import {offscreen} from './preview-queue.js?v=d81bba9c6991';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=d81bba9c6991';
+import {buildIsland} from './pet-islands.js?v=d81bba9c6991';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -552,10 +552,7 @@ export function habitatScene(user){
    point.copy(root.position).project(camera);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(44,pixels*radius));
-   const focus=highlight&&pitch<.38&&actors.get(active);
-   const occludes=focus&&!chosen&&a.z>focus.z&&Math.abs(a.x-focus.x)<.67*(radius+focus.radius)&&
-    (a.z-focus.z)*Math.sin(pitch)<radius;
-   const visible=!occludes&&px>-side&&py>-side&&px<width+side&&py<height+side;
+   const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
    if(button.hidden===visible)button.hidden=!visible;
    root.visible=visible;
    if(!visible)continue;

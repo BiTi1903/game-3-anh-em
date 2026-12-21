@@ -1,26 +1,26 @@
-import {site} from './site.js?v=d049b29a66c4';
-import {afterPaint} from './after-paint.js?v=d049b29a66c4';
-import {fittingRig} from './fitting-rig.js?v=d049b29a66c4';
-import {showScenery} from './fashion-scenes.js?v=d049b29a66c4';
-import {present} from './frame-meter.js?v=d049b29a66c4';
-import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=d049b29a66c4';
-import {confirmPurchase} from './purchase.js?v=d049b29a66c4';
-import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=d049b29a66c4';
-import {initialLook} from './player.js?v=d049b29a66c4';
-import {suggestions,recover} from './collection.js?v=d049b29a66c4';
-import * as T from './three.module.min.js?v=d049b29a66c4';
-import {petAction} from './pets.js?v=d049b29a66c4';
-import {studio} from './models.js?v=d049b29a66c4';
-import {frameBudget} from './frame-budget.js?v=d049b29a66c4';
-import {rendererFor,software,constrained,softwareDriver} from './render.js?v=d049b29a66c4';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=d049b29a66c4';
-import {symbol} from './symbols.js?v=d049b29a66c4';
-import {items,selected,choose,access} from './wardrobe.js?v=d049b29a66c4';
-import {ic,names} from './art.js?v=d049b29a66c4';
+import {site} from './site.js?v=d81bba9c6991';
+import {afterPaint} from './after-paint.js?v=d81bba9c6991';
+import {fittingRig} from './fitting-rig.js?v=d81bba9c6991';
+import {showScenery} from './fashion-scenes.js?v=d81bba9c6991';
+import {present} from './frame-meter.js?v=d81bba9c6991';
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=d81bba9c6991';
+import {confirmPurchase} from './purchase.js?v=d81bba9c6991';
+import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=d81bba9c6991';
+import {initialLook} from './player.js?v=d81bba9c6991';
+import {suggestions,recover} from './collection.js?v=d81bba9c6991';
+import * as T from './three.module.min.js?v=d81bba9c6991';
+import {petAction} from './pets.js?v=d81bba9c6991';
+import {studio} from './models.js?v=d81bba9c6991';
+import {frameBudget} from './frame-budget.js?v=d81bba9c6991';
+import {rendererFor,software,constrained,softwareDriver} from './render.js?v=d81bba9c6991';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=d81bba9c6991';
+import {symbol} from './symbols.js?v=d81bba9c6991';
+import {items,selected,choose,access} from './wardrobe.js?v=d81bba9c6991';
+import {ic,names} from './art.js?v=d81bba9c6991';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
-import {previewQueue} from './preview-queue.js?v=d049b29a66c4';
+import {previewQueue} from './preview-queue.js?v=d81bba9c6991';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -161,7 +161,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     const offset=i-(lineup.length-1)/2;
     rig.a.position.x=offset*spacing;
     rig.a.position.z=-Math.abs(offset)*.25;
-    rig.a.rotation.y=poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
+    rig.a.rotation.y=angle+poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
     if(p.id!==self&&idle&&!limited){
      rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
     }
@@ -317,7 +317,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=d049b29a66c4');
+   const {handRoom}=await import('./hand-room.js?v=d81bba9c6991');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -780,7 +780,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=d049b29a66c4').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=d81bba9c6991').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){

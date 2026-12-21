@@ -1,8 +1,8 @@
-import {companionPath} from './companion.js?v=d049b29a66c4';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=d049b29a66c4';
-import {gardenState} from './farm.js?v=d049b29a66c4';
-import {lifeTask} from './growth.js?v=d049b29a66c4';
-import {recordStep,drawFor} from './activity.js?v=d049b29a66c4';
+import {companionPath} from './companion.js?v=d81bba9c6991';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=d81bba9c6991';
+import {gardenState} from './farm.js?v=d81bba9c6991';
+import {lifeTask} from './growth.js?v=d81bba9c6991';
+import {recordStep,drawFor} from './activity.js?v=d81bba9c6991';
 
 export function fishAction(user,op,id,args={},now=Date.now()){
  const tank=user.aquarium??=aquarium({},now);
