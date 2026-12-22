@@ -1,4 +1,4 @@
-import {interacting,stumble} from './calm.js?v=2fd854745294';
+import {interacting,stumble} from './calm.js?v=8b2e77e1613b';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
 export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.75,emergencyFloor=.5}={}){

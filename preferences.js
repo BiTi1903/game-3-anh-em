@@ -1,5 +1,5 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=2fd854745294';
-import {enableMeter} from './frame-meter.js?v=2fd854745294';
+import {assetSettings,bindAssets} from './asset-panel.js?v=8b2e77e1613b';
+import {enableMeter} from './frame-meter.js?v=8b2e77e1613b';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -39,7 +39,7 @@ export function controlsLayout(user){
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
 }
 
-export function preferences({user,act,panel,modal,save,refresh,tone,toast,mix}){
+export function preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix}){
  const quality=['auto','speed','detail'].map((v,i)=>{
   const on=(['speed','detail'].includes(user.graphics)?user.graphics:'auto')===v;
   return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
@@ -53,8 +53,9 @@ export function preferences({user,act,panel,modal,save,refresh,tone,toast,mix}){
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const gift='<section class="giftBox"><h3>Mã quà tặng</h3><form class="giftForm"><input type="text" id="giftCode" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã quà" placeholder="Nhập mã quà…"><button type="submit" class="yellow">Nhận</button></form></section>';
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
+ const authBtn=offline?(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary')):act('signout','Đăng xuất','light primary');
  panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt (tối đa 60 FPS)':'Cao · tăng chi tiết, mở khóa tới 90 FPS trên máy mạnh')+'</small>'+option('showFps')+'</div>'+list+assetSettings()+gift+'</div>'+
-  (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary'),'settings');
+  (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary')+authBtn,'settings');
  bindAssets(modal);
  modal.querySelector('.body').scrollTop=scroll;
  const giftForm=modal.querySelector('.giftForm');

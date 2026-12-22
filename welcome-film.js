@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=2fd854745294';
+import {symbol} from './symbols.js?v=8b2e77e1613b';
 
 const seen='anh3.welcomeFilm.v1';
 
