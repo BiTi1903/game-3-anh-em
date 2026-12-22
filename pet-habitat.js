@@ -1,19 +1,19 @@
-import {whenIdle} from './render-idle.js?v=7c136db5bb7e';
-import {outingScene} from './outing-scene.js?v=7c136db5bb7e';
-import {changeCharm} from './island-companion.js?v=7c136db5bb7e';
-import {present} from './frame-meter.js?v=7c136db5bb7e';
-import {park} from './park.js?v=7c136db5bb7e';
-import * as T from './three.module.min.js?v=7c136db5bb7e';
-import {studio,group} from './models.js?v=7c136db5bb7e';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=7c136db5bb7e';
-import {constrained} from './render.js?v=7c136db5bb7e';
-import {offscreen} from './preview-queue.js?v=7c136db5bb7e';
-import {picture} from './picture.js?v=7c136db5bb7e';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=7c136db5bb7e';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=7c136db5bb7e';
-import {assemble} from './model-pack.js?v=7c136db5bb7e';
-import {loadModel,readyModel} from './model-store.js?v=7c136db5bb7e';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=7c136db5bb7e';
+import {whenIdle} from './render-idle.js?v=1c4e2c333fd6';
+import {outingScene} from './outing-scene.js?v=1c4e2c333fd6';
+import {changeCharm} from './island-companion.js?v=1c4e2c333fd6';
+import {present} from './frame-meter.js?v=1c4e2c333fd6';
+import {park} from './park.js?v=1c4e2c333fd6';
+import * as T from './three.module.min.js?v=1c4e2c333fd6';
+import {studio,group} from './models.js?v=1c4e2c333fd6';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=1c4e2c333fd6';
+import {constrained} from './render.js?v=1c4e2c333fd6';
+import {offscreen} from './preview-queue.js?v=1c4e2c333fd6';
+import {picture} from './picture.js?v=1c4e2c333fd6';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=1c4e2c333fd6';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=1c4e2c333fd6';
+import {assemble} from './model-pack.js?v=1c4e2c333fd6';
+import {loadModel,readyModel} from './model-store.js?v=1c4e2c333fd6';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=1c4e2c333fd6';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
