@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Phim Đảo Bí Ẩn trước lần đăng nhập đầu tiên (đẩy thẳng main, không có PR)
+
+- Dựng hai góc máy riêng cho màn dọc và ngang, mỗi phim 18,5 giây ở 30 hình/giây. Dùng bốn bộ Hào Quang, pet cấp 10 đã thức tỉnh ở bậc Thần thoại, bể 20 cá, thu hoạch, mê cung, bida và đấu súng. Nhạc và hiệu ứng âm thanh được tạo riêng cho phim.
+- `public/profile.js` và `public/welcome-film.js` phát một lần trên trình duyệt trước khi hiện biểu mẫu. Có bật/tắt tiếng, bỏ qua, thoát bằng Esc và nút xem khi máy chặn tự phát. Lỗi tải hoặc phát bị đứng sẽ trả về đăng nhập. Bỏ qua với link mời, chơi trên máy, phiên đã nhớ, chế độ tiết kiệm dữ liệu hoặc giảm chuyển động.
+- `public/intro/` nằm ngoài danh sách tải tài nguyên của game. Chỉ yêu cầu một bản theo chiều màn hình lúc bắt đầu. Xoay máy vẫn giữ toàn khung và vị trí phát. Trạng thái đã xem dùng khóa riêng, không thay đổi dữ liệu nhân vật.
+- Kiểm tra bằng Chromium với bản Pages cục bộ ở cả hai chiều, `node --test scripts/check-welcome-film.mjs` sau khi build, và kiểm tra chức năng đăng nhập bằng SQLite riêng. Chưa thử trên Safari iPhone, Android WebView thật hoặc mạng di động. Giữ nguyên APK.
+
 ## 22/12/2026 · Đổi nút thành "Chat", sửa thiếu popup chat & tách loa nghe độc lập với mic (đẩy thẳng main, không có PR)
 
 - **Đổi nút thành "Chat".** Đổi nhãn và biểu tượng nút `.plazaToggle` (`public/plaza.js`) và `#gameChatToggle` (`public/game-chat.js`) thành biểu tượng bong bóng chat + chữ `Chat` ở cả sảnh lẫn trong phòng (vẫn giữ màu vàng nổi bật khi đang ở trong phòng).
