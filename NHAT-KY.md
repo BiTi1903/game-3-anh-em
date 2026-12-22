@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Gọn sảnh, Đảo Pet, Hạt giống và Nhiệm vụ bể cá
+
+Đẩy trực tiếp lên `main`, không có pull request riêng.
+
+- Cửa hàng và Thư viện cá cùng tra danh sách loài đã gặp. Ô bán cá chưa gặp chỉ hiện khóa, phẩm, giá và điều kiện. Khi đi từ Thư viện, ô tương ứng có viền vàng.
+- Nhiệm vụ bể cá hiện tiến độ ngày, phần thưởng và trạng thái từng việc. Tách phần dựng giao diện kho cám khỏi danh sách nhiệm vụ.
+- Hạt giống chia thành Đổi & nhận, Nơi kiếm và Cách dùng. Hiện nông sản thiếu, số lượt đổi, nguồn thưởng và số chậu có thể gieo. Màn hình ngang thấp dùng hai cột.
+- Thời trang có 10 biểu tượng chỉnh mặt và 15 biểu tượng phụ kiện ngay dưới danh mục. Có thể vuốt hoặc bấm mũi tên.
+- Sảnh dùng biểu tượng bong bóng thoại, căn lại logo và các nút để vàng và kim cương nằm gọn trong ô. Trên Đảo Pet, chuyển Toàn màn hình, Chat và Trợ giúp sang phải.
+- Đã kiểm tra bằng Chromium giả lập kích thước điện thoại dọc, ngang và máy tính. Chưa kiểm tra trên Android hoặc iPhone thật. Giữ nguyên APK và dữ liệu người chơi.
+
 ## 22/12/2026 · Giảm tính toán lặp khi chơi
 
 Đẩy trực tiếp lên `main`, không có pull request riêng. Tích hợp trên bản đã gộp PR 3–7.

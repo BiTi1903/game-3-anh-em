@@ -378,6 +378,11 @@
  border-radius:18px;background:linear-gradient(#bde6ed,#f3fcff 65%);border:1px solid #cae7ed
 }
 .lagoon .reefItem b{font-size:14px}
+.lagoon .reefItem.unseen{background:linear-gradient(145deg,var(--shallow) -75%,#f8fcff 68%)}
+.lagoon .reefItem.unseen b{color:var(--deep)}
+.lagoon .reefItem.fromLibrary{outline:3px solid #df9222;outline-offset:-2px}
+.lagoon .sealedOffer{width:54px;height:54px;box-sizing:border-box;padding:3px;border-radius:50%;background:radial-gradient(ellipse at 50% 0,var(--shallow),var(--deep) 95%)}
+@media(orientation:landscape) and (max-height:500px){.lagoon .sealedOffer{width:40px;height:40px}}
 .lagoon .reefItem small{font-size:12px;color:#31667b}
 .lagoon .reefItem .reefOrnament{background:url(art/reef-decor.webp) no-repeat;background-size:400% 200%;aspect-ratio:1.5}
 #tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){width:100%;max-width:145px;margin:0;filter:drop-shadow(0 3px 3px #0c517845)}
@@ -402,7 +407,6 @@
 #tableGames .lagoon header [data-reef=pantry]{display:grid;gap:1px;align-content:center;padding:2px 10px;color:#ffe491;line-height:1.12;font-size:14px}
 #tableGames .lagoon header [data-reef=pantry] small{font-size:12px;color:#5a2d0c;margin:0}
 #tableGames .lagoon header [data-reef=pantry].empty small{color:#a3210f}
-#tableGames .lagoon .feedSupply [data-reef=fishTask]{background:#ffda79;color:#684109}
 #tableGames .lagoon .powerNote{color:#733d88;font-size:13px;padding:5px 8px;background:#f7efff;border-radius:12px}
 @media(max-width:360px){
  #tableGames .lagoon header{gap:4px}
@@ -439,21 +443,58 @@
 }
 .lagoon .feedSupply article .sceneIcon{box-sizing:border-box;flex:0 0 34px;height:34px;padding:6px;color:#167474;background:#d7f6ed;border-radius:11px}
 .lagoon .feedSupply article:first-of-type .sceneIcon{color:#ac6223;background:#fff1d5}
-.lagoon .feedQuests article:last-child .sceneIcon{color:#5956ab;background:#eae7ff}
 .lagoon .feedSupply article b{flex:1}
 #tableGames .lagoon .feedSupply article small{margin-top:3px;font-size:12px;line-height:1.1;color:#457183}
 #tableGames .lagoon .feedSupply button{padding:5px 9px;font-size:13px;line-height:1.1}
-#tableGames .lagoon .feedSupply button:is([data-reef=rich],[data-reef=pack]):enabled,
-#tableGames .lagoon .feedSupply h3{margin:5px 2px 1px;font-size:16px}
-.lagoon .feedSupply progress{width:57px;height:10px;accent-color:#13a888}
-.lagoon .claimed{background:#dcf6e5;color:#167754;padding:5px 9px;border-radius:50%}
 @media(orientation:landscape) and (min-width:530px){
- #tableGames .lagoon dialog:has(.feedSupply){width:min(96vw,706px);padding:0 9px 7px}
- .lagoon .feedSupply{grid-template-columns:1.07fr 1fr;gap:9px}
- #tableGames .lagoon .feedSupply article{padding:3px 5px;gap:4px;font-size:13px}
+ #tableGames .lagoon dialog:has(.feedSupply){padding:0 9px 7px}
+ #tableGames .lagoon .feedBag article{padding:3px 5px;gap:4px;font-size:13px}
  .lagoon .feedBalance{padding:7px 10px;gap:1px}
- .lagoon .feedSupply article .sceneIcon{flex-basis:28px;height:28px;padding:4px}
- #tableGames .lagoon .feedSupply h3{margin:1px 3px 4px}
+ .lagoon .feedBag article .sceneIcon{flex-basis:28px;height:28px;padding:4px}
+}
+/* The daily view uses the same layout in either task order. */
+#tableGames .lagoon dialog:has(.feedSupply) .reefHead :is([data-reef=pantry],[data-reef=prizes]){flex:none;width:auto;min-width:0;white-space:nowrap;padding-inline:8px}
+#tableGames .lagoon dialog:has(.feedSupply) .reefHead h3{flex:1;text-align:center;white-space:nowrap}
+.lagoon .feedQuests{gap:9px}
+.lagoon .questTide{
+ display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px 12px;
+ padding:14px 16px;color:white;border-radius:16px;text-shadow:0 1px 3px #074165;
+ background:linear-gradient(92deg,#044365fa,#04658ad1 45%,#087fa128),url(art/lagoon.webp) center 54%/cover
+}
+.lagoon .questTide b{font-size:18px}
+.lagoon .questTide span{font-size:13px;color:#fff2b4}
+.lagoon .questTide div{display:flex;grid-column:1/-1;gap:5px;width:min(70%,200px)}
+.lagoon .questTide i{flex:1;height:6px;background:#082e52a3;border-radius:5px}
+.lagoon .questTide .filled{background:linear-gradient(#fff6a5,#ffbf48)}
+#tableGames .lagoon .feedQuests article{
+ gap:11px;padding:11px;border:1px solid #cbe7ec;border-radius:17px;background:#fff;
+ color:#164366;font-size:16px;box-shadow:0 2px 3px #2158790c
+}
+#tableGames .lagoon .feedQuests article.ready{background:linear-gradient(115deg,#fff4d3,#fffdf6 65%);border-color:#f8cd71}
+#tableGames .lagoon .feedQuests .sceneIcon{flex:0 0 44px;height:44px;padding:9px;border-radius:50%;background:#dbeeff;color:#1466a2}
+#tableGames .lagoon .feedQuests [data-task="0"] .sceneIcon{background:#ffebcf;color:#a95419}
+#tableGames .lagoon .feedQuests [data-task="2"] .sceneIcon{background:#e8e4ff;color:#6351ad}
+.lagoon .questInfo{flex:1;min-width:0}
+#tableGames .lagoon .questInfo small{margin-top:4px;color:#366681;font-size:13px}
+#tableGames .lagoon .feedQuests [data-reef=fishTask]{
+ min-width:76px;background:linear-gradient(#ffe69b,#ffc249);border:1px solid #ecaf3f;
+ color:#633c05;border-radius:14px;box-shadow:0 2px #cd862a,inset 0 1px white;font-size:15px
+}
+.lagoon .feedQuests progress{display:block;appearance:none;width:100%;height:6px;border:0;border-radius:6px;background:#dcebef;margin-top:6px;overflow:hidden}
+.lagoon .feedQuests progress::-webkit-progress-bar{background:#dcebef}
+.lagoon .feedQuests progress::-webkit-progress-value{background:#15b8a9;border-radius:6px}
+.lagoon .feedQuests progress::-moz-progress-bar{background:#15b8a9}
+.lagoon .questCount,.lagoon .claimed{padding:6px 9px;border-radius:15px;font-size:13px;white-space:nowrap}
+.lagoon .questCount{background:#e6f4fe;color:#215885}
+.lagoon .claimed{background:#def7eb;color:#146849}
+#tableGames .lagoon .feedQuests .noSpace{color:#844819}
+@media(max-height:400px),(max-width:360px){
+ .lagoon .feedQuests{gap:5px}
+ #tableGames .lagoon .feedQuests article{padding:5px 8px;gap:7px;font-size:14px}
+ #tableGames .lagoon .feedQuests .sceneIcon{flex-basis:36px;height:36px;padding:7px}
+ .lagoon .questTide{padding:7px 11px;gap:4px 8px}
+ .lagoon .questTide b{font-size:16px}
+ .lagoon .claimed{font-size:12px;padding:6px}
 }
 .lagoon .smudge{
  position:absolute;pointer-events:none;width:clamp(90px,34vmin,149px);aspect-ratio:1;translate:-50% -50%;
@@ -556,8 +597,7 @@
 #tableGames .lagoon .reefTitle :is(strong,.water){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tableGames .lagoon .reefHead [data-reef=close]{width:auto;min-width:50px;height:44px;font-size:14px;padding:0 7px;border-radius:16px;white-space:nowrap}
 #tableGames .lagoon .reefPrizes{position:absolute;right:var(--edge);top:calc(var(--top) + 58px);z-index:3;font:900 14px Nunito,sans-serif;background:linear-gradient(#fff4cd,#ffce64);color:#61421b;border:2px solid #fff9d4;box-shadow:0 3px 8px #193e675c;border-radius:22px;min-height:44px}
-#tableGames .lagoon .feedSupply{grid-template-columns:1fr}
-#tableGames .lagoon .feedSupply.prizes .feedBag,#tableGames .lagoon .feedSupply:not(.prizes) .feedQuests,.lagoon .reefPrizes[hidden]{display:none}
+.lagoon .reefPrizes[hidden]{display:none}
 #tableGames .lagoon dialog:has(.feedSupply){width:min(94%,462px)}
 #tableGames .lagoon .feedSupply button{min-height:44px}
 #tableGames .lagoon button.pearlClam[data-stage]{display:grid;place-items:center;gap:0;background:none;color:white;text-shadow:0 1px 4px #123755;border:none;box-shadow:none;padding:0;min-width:62px;bottom:calc(max(var(--home),10px) + 88px)}
@@ -729,3 +769,7 @@
 .lagoon .tankSteps span.done{background:#e5f7ed;border-color:#7cc9a0;color:#1b6844}
 .lagoon .tankSteps span.now{background:linear-gradient(#fff4c3,#ffc24f);border-color:#d48926;color:#462214;box-shadow:0 2px 0 #96542f55}
 .lagoon .tankSteps span.now b{color:#462214}
+
+@media(orientation:landscape) and (min-width:550px) and (max-width:680px){
+ #tableGames .lagoon .reefNav .reefTabs button{font-size:11px;padding-inline:2px}
+}

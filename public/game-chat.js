@@ -28,10 +28,9 @@ export function chatCursor(){
 const slots={tableGames:'.felt header,.pool header',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" fill="none">'+path+'</svg>';
 export const channelArt={
- lobby:icon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'),
+ lobby:icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>'),
  room:icon('<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5a3.5 3.5 0 0 1 0 7m2 2q4 1 4 6"/>')
 };
-const chatBubble=icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>');
 const bell=icon('<path d="M6 9a6 6 0 0 1 12 0c0 5 1 5 2 7H4c1-2 2-2 2-7Zm4 11q2 2 4 0"/><path class="quietLine" d="M3 3 21 21"/>');
 const cross=icon('<path d="m6 6 12 12M6 18 18 6"/>');
 const arrow=icon('<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h14"/>');
@@ -57,7 +56,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
- toggle.innerHTML=chatBubble+'<span>Sảnh</span><i hidden></i>';
+ toggle.innerHTML=channelArt.lobby+'<span>Sảnh</span><i hidden></i>';
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
@@ -187,7 +186,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
    if(toggle.dataset.mode!==key){
     toggle.dataset.mode=key;toggle.dataset.chat=key;
     toggle.setAttribute('aria-label',inRoom?'Chat phòng':offline?'Chat trên máy':'Chat sảnh');
-    toggle.innerHTML=(inRoom?channelArt.room:chatBubble)+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
+    toggle.innerHTML=(inRoom?channelArt.room:channelArt.lobby)+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i'),open=!panel.hidden;
    toggle.setAttribute('aria-expanded',String(open));

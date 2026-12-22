@@ -223,12 +223,37 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 #lobby #hero canvas.budgetCanvas,#modal.custom10 .mirror canvas.budgetCanvas,#modal .petStage canvas.budgetCanvas{filter:none}
 #modal.custom10 .mirror:has(.budgetCanvas) .glints:before{animation:none}
 
-/* Separate body proportions from clothes. Long catalogues use a native picker. */
+/* Long categories scroll below the main tabs. */
 #modal.closetView #types10:empty{display:none}
 #modal.closetView #categories10 button{font-size:clamp(11px,2.8vw,13px);padding-inline:1px}
 #modal.closetView #types10 button{min-width:0;flex:1 1 auto;font-size:12px;padding-inline:3px}
-#modal.closetView #types10:has(.groupToggle) button:not(.groupToggle){flex:0 0 42px;font:22px/1 Nunito}
-#modal.closetView #types10 button.groupToggle{flex:1;min-width:0;border:1px solid #8eb5c9;border-radius:12px;background:#f6fbff;color:#184864;padding:0 10px;font:14px Nunito;text-align:center;height:39px}
+#modal.closetView #types10:has(.slotRail){align-items:center;gap:3px;overflow:visible;padding:0;min-width:0}
+#modal.closetView #types10 .railStep{
+ flex:0 0 var(--tap);font:26px/1 Nunito;color:#1e6283;border:1px solid #bfddea;
+ background:#eff8fc;box-shadow:none;border-radius:13px;padding:0
+}
+#modal.closetView #types10 .railStep:disabled{opacity:.46}
+#modal.closetView .slotRail{
+ display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;
+ overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 0;container:slotList / inline-size
+}
+#modal.closetView #types10 .slotRail button{
+ display:flex;flex:0 0 calc((100% + 5px)/var(--cols,3) - 5px);flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ height:57px;min-width:0;padding:2px 0;background:#eef7fa;border:1px solid #c9e2ec;
+ color:#255472;border-radius:14px;box-shadow:none;font:12px/1.15 Nunito;scroll-snap-align:start
+}
+@container slotList (width < 215px){.slotRail button{--cols:2}}
+@container slotList (width >= 300px){.slotRail button{--cols:4}}
+@container slotList (width >= 380px){.slotRail button{--cols:5}}
+@container slotList (width >= 460px){.slotRail button{--cols:6}}
+@container slotList (width >= 550px){.slotRail button{--cols:7}}
+#modal.closetView #types10 .slotRail svg{display:block;width:28px;height:28px;pointer-events:none}
+#modal.closetView #types10 .slotRail button.set{background:#135778;border-color:#135778;box-shadow:inset 0 -3px #12c9c9;color:white}
+#modal.closetView #types10 .slotRail button:focus-visible{outline:3px solid #e88414;outline-offset:-3px}
+@media(max-height:475px),(max-width:360px){
+ #modal.closetView #types10 .slotRail button{font-size:11px;height:48px}
+ #modal.closetView #types10 .slotRail svg{width:23px;height:23px}
+}
 #modal.closetView .wardBuy strong{background:#e2eff6;color:#235175;padding:7px;border-radius:12px;font-size:12px}
 #modal.custom10 .mirror[data-scenery]{background-image:radial-gradient(ellipse at 50% 46%,#29264165,#35214b32 60%,transparent 84%),linear-gradient(#1b274538,transparent 40%,#22113144),var(--scene-art)}
 @media(orientation:landscape) and (max-height:475px){

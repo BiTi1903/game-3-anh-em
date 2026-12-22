@@ -1,5 +1,6 @@
 import {site} from './site.js';
 import {afterPaint} from './after-paint.js';
+import {slotRail,railEdges} from './slot-rail.js';
 import {fittingRig} from './fitting-rig.js';
 import {showScenery} from './fashion-scenes.js';
 import {present} from './frame-meter.js';
@@ -470,9 +471,10 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  };
  let size=canvas.clientWidth+','+canvas.clientHeight;
  const resize=new ResizeObserver(()=>{
+  railEdges($('#types10 .slotRail'));
   const next=canvas.clientWidth+','+canvas.clientHeight;
   if(!disposed&&next!==size){size=next;v.resize()}
- });resize.observe(canvas);
+ });resize.observe(canvas);resize.observe($('#types10'));
  function dispose(){
   if(disposed)return;disposed=true;fitting.cancel();cancelAnimationFrame(dragFrame);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
  }
@@ -650,18 +652,13 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
     const groups=sections.find(s=>s.groups.includes(o.group))?.groups||[o.group];
     const choices=poses?[38,37].map(i=>options[i-7]):groups.flatMap(g=>g===3?outfitOrder.map(i=>options[i-7]):options.filter(s=>s.group===g));
     const types=$('#types10'),title=q=>({23:'Quần váy',24:'Giày',48:'Họa tiết',42:'Dây đá',45:'Kim loại',43:'Vương miện'}[q.slot]||q.name);
-    if(choices.length>4){
-     const at=choices.findIndex(q=>q.slot===slot);
-     const step=(d,label)=>btn('slot',choices[(at+d+choices.length)%choices.length].slot,label);
-     types.innerHTML=step(-1,'‹')+'<button class="groupToggle" aria-haspopup="dialog">'+title(choices[at])+' ▾</button>'+step(1,'›');
-     types.firstElementChild.setAttribute('aria-label','Nhóm trước');
-     types.lastElementChild.setAttribute('aria-label','Nhóm tiếp theo');
-     types.querySelector('.groupToggle').onclick=()=>chooseOption('Nhóm trang phục',choices.map(q=>[String(q.slot),title(q)]),String(slot),value=>{
-      selectSlot(Number(value));types.querySelector('.groupToggle')?.focus({preventScroll:true})
-     })
-    }else types.innerHTML=choices.map(q=>btn('slot',q.slot,(poses?symbol(q.slot===38?'pose':'face'):'')+title(q),q.slot===slot)).join('')
+    if(choices.length>4)slotRail(types,choices,slot,title);
+    else types.innerHTML=choices.map(q=>btn('slot',q.slot,(poses?symbol(q.slot===38?'pose':'face'):'')+title(q),q.slot===slot)).join('')
    }
-   for(const key of ['#categories10','#types10'])$(key+' .set')?.scrollIntoView({block:'nearest',inline:'center'});
+   for(const key of ['#categories10','#types10']){
+    const chosen=$(key+' .set');
+    chosen?.scrollIntoView({block:'nearest',inline:chosen.closest('.slotRail')?'nearest':'center'})
+   }
    $('#swatch10').classList.toggle('illustrated',!o.colors);
    const order=list.map((entry,n)=>({entry,n,cost:access(user,slot,entry)}))
     .filter(({entry})=>fits(hero,entry.key,entry.i)&&(!store||priceOf(entry.key,entry.i)));

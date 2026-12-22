@@ -299,26 +299,51 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const seedGift=i=>floorSeeds(f,i)?button('floorSeeds','Tầng '+(i+1)+' · Nhận '+floorSeeds(f,i)+' hạt',i,false,'gold'):'';
  function seedGuide(source){
   seedSource=source;
-  const swaps=seedTrades(f,serverNow());
-  const gifts=floors.map((_,i)=>seedGift(i)).join('');
-  const trade=tiers(f)<3?'<p>Mở tầng 3 để đổi nông sản lấy hạt mỗi ngày.</p>':
-   '<b>Đổi lấy 1 hạt · Còn '+swaps+'/'+(tiers(f)-2)+' lượt hôm nay</b>'+
-   '<div class="farmTools seedTrade">'+seedPrice.map(([crop,cost],i)=>button('tradeSeed',art(crop)+crops[crop].name+' × '+cost+'<small>Có '+f.stock[crop]+'</small>',i,!swaps||f.stock[crop]<cost)).join('')+'</div>';
-
-  const costs=crops.map(({name},i)=>seedCost(i)?name+' × '+seedCost(i):'').filter(Boolean);
-  const rewards=freight.filter(o=>o.seeds).map(o=>o.name+' +'+o.seeds).join(' · ');
-  const travel=hasTrip()&&unlocked(3),ship=f.harvests>=freight.find(o=>o.seeds).need&&unlocked(2);
-  dialog('Hạt giống · Có '+f.seeds+' hạt hiếm',
-   '<div class="seedGuide">'+(gifts?'<div class="farmTools">'+gifts+'</div>':'')+trade+
-   '<p>Giống thường miễn phí.</p><b>Hạt hiếm cho 1 chậu</b><p>'+costs.join(' · ')+'</p>'+
-   '<details><summary>Nguồn hạt khác</summary>'+
-   '<p>Cho Pet ăn đến cấp 2, vào Đảo Pet → Thám hiểm. Chọn chuyến rồi quay lại nhận quà.</p>'+
-   '<p>'+routes.map((r,i)=>r.name+' +'+(i+1)).join(' · ')+'</p>'+
-   (travel?button('seedTrip','Đi thám hiểm ›'):button('seedHome','Mở Đảo Pet ›',0,!unlocked(3)))+
-   '<p>Đạt 18 điểm vườn để mở đơn tàu có hạt. Làm đủ hai bước rồi gửi tàu.</p><p>'+rewards+'</p>'+
-   (ship?button('seedShip','Đến bến tàu ›'):'')+
-   '<p>Từ 18 điểm vườn, cây đột biến cho thêm 1 hạt khi hái. Pet từ cấp 5 làm việc trên đảo cũng nhận thêm 1 hạt.</p></details></div>',
-   '',button('seedBack',source?'‹ Về':'Chọn giống',source,false,'gold'))
+  const swaps=seedTrades(f,serverNow()),limit=Math.max(0,tiers(f)-2);
+  const gifts=floors.map((_,i)=>{
+   const count=floorSeeds(f,i);
+   return count?button('floorSeeds','Tầng '+(i+1)+'<small>Nhận +'+count+'</small>',i):''
+  }).join('');
+  const trade=!limit?'<p>Mở tầng 3 để đổi nông sản lấy hạt mỗi ngày.</p>':
+   '<div class="seedLabel">Đổi lấy 1 hạt<span>'+swaps+'/'+limit+' lượt hôm nay</span></div>'+
+   '<div class="seedTrade">'+seedPrice.map(([crop,cost],i)=>{
+    const stock=f.stock[crop],lack=cost-stock;
+    const state=!swaps?'Hết lượt':lack>0?'Thiếu '+lack:'Đổi ngay';
+    return button('tradeSeed',art(crop)+'<span>'+crops[crop].name+' × '+cost+'</span><small>Có '+stock+'</small><b>'+state+'</b>',i,!swaps||lack>0)
+   }).join('')+'</div>';
+  const costs=crops.map(({name},i)=>{
+   const price=seedCost(i);
+   return price?'<div class="seedCost">'+art(i)+'<span>'+name+' × '+price+'</span><b>'+Math.floor(f.seeds/price)+' chậu</b></div>':''
+  }).join('');
+  const travel=hasTrip()&&unlocked(3),orders=freight.filter(o=>o.seeds);
+  const sourceRow=(icon,title,quantity,info,link='')=>'<details name="seedOrigin"><summary>'+glyph(icon)+title+
+   '<b>'+quantity+'</b></summary><p>'+info+'</p>'+link+'</details>';
+  const sources=sourceRow('map','Thám hiểm','1–3 hạt',
+   'Cho Pet ăn đến cấp 2, chọn chuyến rồi nhận quà khi Pet về.'+
+   routes.map((r,i)=>'<span>'+r.name+' · Cấp '+r.level+'<b>+'+(i+1)+'</b></span>').join(''),
+   travel?button('seedTrip','Đi thám hiểm ›'):button('seedHome','Mở Đảo Pet ›',0,!unlocked(3)))+
+   sourceRow('collect','Đơn tàu','1–3 hạt','Hoàn thành hai bước của đơn rồi gửi tàu.'+
+    orders.map(o=>'<span>'+o.name+' · '+o.need+' điểm vườn<b>+'+o.seeds+'</b></span>').join(''),
+    f.harvests>=orders[0].need&&unlocked(2)?button('seedShip','Đến bến tàu ›'):'')+
+   sourceRow('plantAll','Cây đột biến','+1 hạt','Từ 18 điểm vườn, thu hoạch cây đột biến để nhận thêm 1 hạt.')+
+   sourceRow('build','Pet làm việc','+1 hạt','Chọn Pet cấp 5 trở lên làm việc trên đảo. Nhận thêm 1 hạt khi xong việc.',
+    unlocked(3)?button('seedHome','Mở Đảo Pet ›'):'');
+  const pages=[
+   (gifts?'<div class="seedLabel">Quà tầng mây</div><div class="seedGifts">'+gifts+'</div>':'')+trade+
+   (!limit?'<p>Tầng 3, 4, 5 tặng lần lượt 2, 3, 4 hạt khi mở lần đầu.</p>':''),
+   sources,
+   '<p>Giống thường miễn phí. Mỗi chậu giống hiếm dùng số hạt dưới đây.</p><div class="seedLabel">Hạt mỗi chậu<span>Đủ gieo</span></div>'+costs
+  ];
+  dialog('Hạt giống'+resource('seed',f.seeds,true),
+   '<div class="seedGuide"><div class="seedTabs" role="group" aria-label="Hạt giống">'+
+   ['Đổi &amp; nhận','Nơi kiếm','Cách dùng'].map((name,i)=>button('seedPage',name,i)).join('')+'</div>'+
+   pages.map(page=>'<section hidden>'+page+'</section>').join('')+'</div>',
+   '',button('seedBack',source?'‹ Về':'Chọn giống',source,false,'gold'));
+  seedPage(limit?0:1)
+ }
+ function seedPage(index){
+  for(const tab of popup.querySelectorAll('.seedTabs button'))tab.setAttribute('aria-pressed',String(+tab.dataset.index===index));
+  popup.querySelectorAll('.seedGuide>section').forEach((page,i)=>{page.hidden=i!==index})
  }
  let sowing;
  function seedList(op,from,to){
@@ -1872,6 +1897,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return
   }
   if(op==='seedGuide'){seedGuide(n);return}
+  if(op==='seedPage'){seedPage(n);return}
   if(op==='seedBack'){
    if(n||!sowing)library();else seedList(sowing.op,sowing.from,sowing.to);
    return
