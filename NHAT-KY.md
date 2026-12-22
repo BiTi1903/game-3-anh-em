@@ -2,6 +2,27 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Làm đẹp lại 32 Pet
+
+- Cả 32 Pet dùng chung một bộ mặt mới: mắt nhiều lớp có ánh sáng, miệng cười, má hồng, râu và ria cong mượt. Màu và dáng riêng của từng loài giữ nguyên.
+- Bộ lông có bóng đổ theo màu của chính Pet nên trông tròn, mềm ở mọi mức đồ họa. Lông trắng không còn bị xám.
+- Dựng lại các chi tiết xấu: bờm sư tử, ngà ma mút, tai mèo và cáo, gạc hươu, đảo trên lưng cá voi, bờm và cánh thiên mã, mai rùa, cánh cú và công, vây cá, râu rồng.
+- Chuyển động mới: lấy đà trước khi nhảy, chạm đất thì nhún, thỉnh thoảng nhìn quanh. Khi được vuốt ve, Pet nhắm mắt cười, dụi đầu và thả tim.
+- Trang Xem Pet và Sổ Pet phóng Pet to hơn. Ảnh đại diện nét gấp đôi, vẽ lại bằng `scripts/portrait-atlas.mjs`.
+- Thẻ Pet trên đảo xếp lại: ảnh kèm phẩm, thanh kinh nghiệm, kỹ năng nằm riêng một dòng và không che món ăn.
+- Mã mới: `public/pet-look.js` (mặt, lông) và `public/pet-motion.js` (nhịp cử động).
+- Đã kiểm tra bằng Chromium giả lập điện thoại dọc, ngang và máy tính. Chưa thử trên Android hoặc iPhone thật và chưa đo FPS trên máy thật.
+
+## 22/12/2026 · Thêm skill làm giao diện cho Claude
+
+[PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
+
+- `emil-design-eng` và `choreograph` của Emil Kowalski ([emilkowalski/skills](https://github.com/emilkowalski/skills), commit 82d613b, MIT): chuyển động và độ mượt của nút, bảng, cửa sổ. `choreograph` đi kèm vì skill chính dẫn sang nó.
+- `impeccable` 4.13.16 ([pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit c65dbb6, Apache 2.0): review và chỉnh giao diện. Lần đầu dùng, skill tải bộ kiểm tra 0.1.51 từ GitHub và đối chiếu mã SHA-256.
+- `frontend-design` của Anthropic ([anthropics/skills](https://github.com/anthropics/skills), commit c82f95b, Apache 2.0): định hướng thiết kế.
+- `.impeccable/config.json` tắt gửi thống kê và tắt hook tự kiểm tra sau mỗi lần sửa.
+- Chưa dùng các skill này để sửa màn hình nào. Không chạy test game vì không có tệp game nào đổi.
+
 ## 22/12/2026 · Gọn sảnh, Đảo Pet, Hạt giống và Nhiệm vụ bể cá
 
 Đẩy trực tiếp lên `main`, không có pull request riêng.

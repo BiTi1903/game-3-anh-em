@@ -1,0 +1,45 @@
+// One temperament for every companion: when it blinks, where it looks, how it
+// gathers itself before a jump and settles after it. A species adds its own
+// wings, tail and ears on top of the returned beat.
+const length=1.35,lift=.17,land=.74;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>x*x*(3-2*x);
+
+// The first and the resting frames are also baked into thumbnails and distant
+// models, so neither may fall on a blink.
+export function blinking(t,id){
+ const phase=(t+.5+id*.61%2.2)%4.3;
+ return phase<.12||id%3===0&&phase>.23&&phase<.33
+}
+export function flick(t,id,rate=1.3){return Math.max(0,Math.sin(t*rate+id*1.7))**22}
+
+export function temper(pet,id){
+ let start=-9,action='';
+ pet.animated=true;
+ pet.react=kind=>{
+  if(kind!=='pet'&&kind!=='play')return false;
+  start=performance.now()/1000;action=kind;return true
+ };
+ return t=>{
+  const p=clamp((t-start)/length),active=p<1,play=active&&action==='play',loved=active&&action==='pet';
+  const flight=clamp((p-lift)/(land-lift)),landing=clamp((p-land)/(1-land));
+  const love=loved?Math.sin(Math.PI*p):0,hop=play?Math.sin(Math.PI*flight):0;
+  let squash=.015*Math.sin(t*2.4+id);
+  if(play){
+   if(p<lift)squash=-.15*Math.sin(Math.PI*.5*p/lift);
+   else if(p<land)squash=.11*Math.cos(Math.PI*flight)**2-.26*(1-clamp(flight*7));
+   else squash=.11*(1-clamp(landing*5))-.2*Math.sin(Math.PI*landing)*(1-landing)
+  }else if(loved)squash-=.05*love;
+  return {p,play,loved,love,hop,squash,
+   spin:play?Math.PI*2*smooth(flight):0,
+   // Leans into the hand, with a small nuzzle.
+   nuzzle:love*Math.sin(p*17),
+   look:.24*Math.sin(t*.62+id)**3,
+   closed:love>.22||!play&&blinking(t,id)}
+ }
+}
+// Keep the soles on the ground while the body stretches around its centre.
+export function stretch(rig,squash,foot,size=1){
+ rig.scale.set(size*(1-squash*.5),size*(1+squash),size*(1-squash*.5));
+ return foot*squash
+}
