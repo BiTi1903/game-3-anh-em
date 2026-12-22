@@ -1,11 +1,11 @@
-import {rendererFor,constrained,softwareDriver,software,preferCPU} from './render.js?v=81652e3fa1a8';
-import {frameBudget} from './frame-budget.js?v=81652e3fa1a8';
+import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap} from './render.js?v=7c136db5bb7e';
+import {frameBudget} from './frame-budget.js?v=7c136db5bb7e';
 
 // The two 3D habitats share a resolution policy. HUD and touch coordinates
 // stay native while the world adjusts to sustained frame pressure.
 export function habitatBudget(renderer){
  const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
- return frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
+ return frameBudget({max:renderer.cpu?60:highRefreshCap(),initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
 }
 
 // Reuse at most one detached, transparent WebGL surface during quick trips

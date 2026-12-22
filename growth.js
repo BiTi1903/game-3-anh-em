@@ -1,4 +1,4 @@
-import {gameDate} from './clock.js?v=81652e3fa1a8';
+import {gameDate} from './clock.js?v=7c136db5bb7e';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],

@@ -1,12 +1,13 @@
-import {present} from './frame-meter.js?v=81652e3fa1a8';
-import {pickups,effects} from './bloom-items.js?v=81652e3fa1a8';
-export {guide} from './bloom-items.js?v=81652e3fa1a8';
-export {newSeed} from './bloom-rules.js?v=81652e3fa1a8';
-import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=81652e3fa1a8';
-import {portrait3d} from './doll.js?v=81652e3fa1a8';
-import {offscreen} from './preview-queue.js?v=81652e3fa1a8';
-import {frameBudget} from './frame-budget.js?v=81652e3fa1a8';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=81652e3fa1a8';
+import {present} from './frame-meter.js?v=7c136db5bb7e';
+import {pickups,effects} from './bloom-items.js?v=7c136db5bb7e';
+export {guide} from './bloom-items.js?v=7c136db5bb7e';
+export {newSeed} from './bloom-rules.js?v=7c136db5bb7e';
+import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=7c136db5bb7e';
+import {portrait3d} from './doll.js?v=7c136db5bb7e';
+import {offscreen} from './preview-queue.js?v=7c136db5bb7e';
+import {frameBudget} from './frame-budget.js?v=7c136db5bb7e';
+import {highRefreshCap} from './render.js?v=7c136db5bb7e';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=7c136db5bb7e';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -340,7 +341,7 @@ export function bloomGame(){
    if(oldTime!==seconds){timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');oldTime=seconds}
   }
   // Screens above 60 Hz get 60 pictures, which halves the work on them.
-  const pacing=frameBudget({floor:1,emergencyFloor:1});
+  const pacing=frameBudget({max:highRefreshCap(),floor:1,emergencyFloor:1});
   function loop(now){
    if(paused){last=now;frame=requestAnimationFrame(loop);return}
    if(!pacing.due(now)){frame=requestAnimationFrame(loop);return}

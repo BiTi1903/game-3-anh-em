@@ -1,11 +1,11 @@
-import {present} from './frame-meter.js?v=81652e3fa1a8';
-import {frameBudget} from './frame-budget.js?v=81652e3fa1a8';
-import {confirmPurchase} from './purchase.js?v=81652e3fa1a8';
-import * as T from './three.module.min.js?v=81652e3fa1a8';
-import {rendererFor,software} from './render.js?v=81652e3fa1a8';
-import {hand,animateHand,food} from './pantry-art.js?v=81652e3fa1a8';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=81652e3fa1a8';
-import {ic} from './art.js?v=81652e3fa1a8';
+import {present} from './frame-meter.js?v=7c136db5bb7e';
+import {frameBudget} from './frame-budget.js?v=7c136db5bb7e';
+import {confirmPurchase} from './purchase.js?v=7c136db5bb7e';
+import * as T from './three.module.min.js?v=7c136db5bb7e';
+import {rendererFor,software,highRefreshCap} from './render.js?v=7c136db5bb7e';
+import {hand,animateHand,food} from './pantry-art.js?v=7c136db5bb7e';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=7c136db5bb7e';
+import {ic} from './art.js?v=7c136db5bb7e';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
@@ -20,7 +20,7 @@ export function handStage(canvas,user,tile=false){
   {id:'pearl',amount:50},{id:'brown',amount:35},{id:'milk',amount:255},{id:'ice',amount:55}
  ]});
  if(cup){cup.visible=false;model.add(cup);cup.scale.setScalar(.53);cup.position.set(0,-.106,-.074)}
- const clock=frameBudget({software:renderer.cpu?100:0});
+ const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),software:renderer.cpu?100:0});
  let w,h,frame,resolution,slot=0,grip=0,holding=false,angle=0,disposed=false;
  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function draw(ms=performance.now()){

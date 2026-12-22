@@ -1,17 +1,17 @@
-import {present} from './frame-meter.js?v=81652e3fa1a8';
-import {nightScore} from './score.js?v=81652e3fa1a8';
-import {spread,prepareGpu} from './steps.js?v=81652e3fa1a8';
-import {frameBudget} from './frame-budget.js?v=81652e3fa1a8';
-import {gameSurface,followPose,constrained} from './render.js?v=81652e3fa1a8';
-import * as T from './three.module.min.js?v=81652e3fa1a8';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=81652e3fa1a8';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=81652e3fa1a8';
-import {mazeActions} from './maze-actions.js?v=81652e3fa1a8';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=81652e3fa1a8';
-import {hands} from './hands.js?v=81652e3fa1a8';
-import {ic} from './art.js?v=81652e3fa1a8';
-import {clay,grade,place} from './clay.js?v=81652e3fa1a8';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=81652e3fa1a8';
+import {present} from './frame-meter.js?v=7c136db5bb7e';
+import {nightScore} from './score.js?v=7c136db5bb7e';
+import {spread,prepareGpu} from './steps.js?v=7c136db5bb7e';
+import {frameBudget} from './frame-budget.js?v=7c136db5bb7e';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=7c136db5bb7e';
+import * as T from './three.module.min.js?v=7c136db5bb7e';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=7c136db5bb7e';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=7c136db5bb7e';
+import {mazeActions} from './maze-actions.js?v=7c136db5bb7e';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=7c136db5bb7e';
+import {hands} from './hands.js?v=7c136db5bb7e';
+import {ic} from './art.js?v=7c136db5bb7e';
+import {clay,grade,place} from './clay.js?v=7c136db5bb7e';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=7c136db5bb7e';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -318,7 +318,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
- const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;

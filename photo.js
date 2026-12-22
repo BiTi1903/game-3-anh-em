@@ -1,15 +1,15 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=81652e3fa1a8';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=81652e3fa1a8';
-import {present} from './frame-meter.js?v=81652e3fa1a8';
-import {frameBudget} from './frame-budget.js?v=81652e3fa1a8';
-import {hold,portraitMotion} from './photo-hold.js?v=81652e3fa1a8';
-import {photoBook,dishName} from './dish-reward.js?v=81652e3fa1a8';
-import {cleanLook} from './closet.js?v=81652e3fa1a8';
-import * as T from './three.module.min.js?v=81652e3fa1a8';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=81652e3fa1a8';
-import {rendererFor,lowPower} from './render.js?v=81652e3fa1a8';
-import {names} from './art.js?v=81652e3fa1a8';
-import {options,offer} from './closet.js?v=81652e3fa1a8';
+import {photoURL,releasePhoto} from './photo-export.js?v=7c136db5bb7e';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=7c136db5bb7e';
+import {present} from './frame-meter.js?v=7c136db5bb7e';
+import {frameBudget} from './frame-budget.js?v=7c136db5bb7e';
+import {hold,portraitMotion} from './photo-hold.js?v=7c136db5bb7e';
+import {photoBook,dishName} from './dish-reward.js?v=7c136db5bb7e';
+import {cleanLook} from './closet.js?v=7c136db5bb7e';
+import * as T from './three.module.min.js?v=7c136db5bb7e';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=7c136db5bb7e';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=7c136db5bb7e';
+import {names} from './art.js?v=7c136db5bb7e';
+import {options,offer} from './closet.js?v=7c136db5bb7e';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -117,7 +117,7 @@ function portrait(canvas,hero,look){
   S.clear(subject);move=dress(subject,S,hero,look,item);
   bounds.setFromObject(subject,true).getCenter(center);project()
  }
- const clock=frameBudget({floor:.625,software:renderer.cpu?120:0});
+ const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?120:0});
  let resolution=1;
  function resize(){
   resolution=clock.scale;

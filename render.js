@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=81652e3fa1a8';
-import * as T from './three.module.min.js?v=81652e3fa1a8';
+import {timed} from './frame-meter.js?v=7c136db5bb7e';
+import * as T from './three.module.min.js?v=7c136db5bb7e';
 
-import {preset} from './preferences.js?v=81652e3fa1a8';
+import {preset} from './preferences.js?v=7c136db5bb7e';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -55,13 +55,19 @@ export function followPose(body,x,z,yaw,dt){
 // Interactions remain in CSS coordinates whichever path draws the scene.
 let accelerated,probed=false;
 export function constrained(){return lowPower()||softwareDriver()}
+export function highRefreshCap(){
+ if(lowPower()||typeof document?.createElement!=='function'||softwareDriver())return 60;
+ const mem=globalThis.navigator?.deviceMemory;
+ const cores=globalThis.navigator?.hardwareConcurrency||0;
+ return (mem>=6||cores>=6||(mem===undefined&&cores>=4))?90:60
+}
 // Firefox and private modes may hide the debug extension, yet still name a
 // software renderer in the plain RENDERER string.
 function hardware(gl){
  const ext=gl.getExtension('WEBGL_debug_renderer_info');
  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER))
 }
-const contextOf=(canvas,opts)=>canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts);
+const contextOf=(canvas,opts)=>canvas.getContext?.('webgl2',opts)||canvas.getContext?.('webgl',opts);
 export function softwareDriver(){
  if(accelerated==null&&!probed){
   probed=true;
