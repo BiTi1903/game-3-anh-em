@@ -1,4 +1,4 @@
-import {places} from './places.js?v=f626af00c2a0';
+import {places} from './places.js?v=81652e3fa1a8';
 
 const titles={lobby:'Sảnh',dress:'Thời trang',pets:places.pets,album:'Sổ Pet',farm:places.farm,fish:places.fish};
 const seen=new Set();

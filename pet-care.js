@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=f626af00c2a0';
-import {amount as resource} from './resources.js?v=f626af00c2a0';
-import {art,farmIcon} from './farm-art.js?v=f626af00c2a0';
-import {time,timer,button} from './farm-controls.js?v=f626af00c2a0';
-import {eggName} from './discoveries.js?v=f626af00c2a0';
-import {outings} from './island-games.js?v=f626af00c2a0';
-import {traits,petDiet} from './pet-traits.js?v=f626af00c2a0';
+import {serverNow} from './clock.js?v=81652e3fa1a8';
+import {amount as resource} from './resources.js?v=81652e3fa1a8';
+import {art,farmIcon} from './farm-art.js?v=81652e3fa1a8';
+import {time,timer,button} from './farm-controls.js?v=81652e3fa1a8';
+import {eggName} from './discoveries.js?v=81652e3fa1a8';
+import {outings} from './island-games.js?v=81652e3fa1a8';
+import {traits,petDiet} from './pet-traits.js?v=81652e3fa1a8';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,pointsText,mealGain,habitats,away,farmDay} from './farm.js?v=f626af00c2a0';
+ crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=81652e3fa1a8';
 
 export function completedJobs(jobs,now){
  let count=0;
@@ -54,9 +54,10 @@ export function dishes(f,k,level,name,profile=false){
   })():'';
   return evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
    const qty=f.stock[i],left=crops[i].need-f.harvests,gain=mealGain(f,k,i);
-   const hint=qty?'Còn '+qty:left>0?pointsText(f,crops[i].need):'Hết món';
+   const dish=petMeal(i),grown=level===levels.length;
+   const hint=qty?grown?'No '+dish.hours+' giờ · Còn '+qty:'Còn '+qty:left>0?pointsText(f,crops[i].need):'Hết món';
    const action=qty?'Ăn':left>0?'Khóa':'Gieo';
-   const reward=gain?'+'+gain+' XP':'+1 thân thiết';
+   const reward=gain?'+'+gain+' XP':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết';
    return '<button class="petDish" data-farm="'+(qty?'meal':'grow')+'" data-index="'+i+'" data-pet="'+k+'" '+
     (qty?'title="'+reward+'" aria-label="Cho '+name+' ăn '+crops[i].name+', còn '+qty+', '+reward+'"':left>0?'disabled':'')+'>'+
     art(i)+'<span><b>'+crops[i].name+'</b><small>'+hint+'</small></span><strong>'+action+'</strong></button>'
