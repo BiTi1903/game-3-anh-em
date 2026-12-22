@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Đổi nút thành "Chat", sửa thiếu popup chat & tách loa nghe độc lập với mic (đẩy thẳng main, không có PR)
+
+- **Đổi nút thành "Chat".** Đổi nhãn và biểu tượng nút `.plazaToggle` (`public/plaza.js`) và `#gameChatToggle` (`public/game-chat.js`) thành biểu tượng bong bóng chat + chữ `Chat` ở cả sảnh lẫn trong phòng (vẫn giữ màu vàng nổi bật khi đang ở trong phòng).
+- **Sửa các trường hợp thiếu popup chat.** `public/game-chat.js` đưa `#gameChatPop` lên lớp trên cùng của hộp thoại đang mở (`dialog[open]`) nên không còn bị ẩn khi đang mở Trang phục, Cửa hàng, Phòng chờ hay Sổ cá; lọc bỏ lời mời/tin nhắn gửi riêng người khác ngay trong `findLast` để không nuốt mất tin chat thật; gọi `animation.play()` khi tin mới đến liên tiếp; luôn hiện popup khi gửi câu nhanh/sticker; truyền trạng thái `lobbyOpen` từ `public/plaza.js` để tránh đè lên khung chat sảnh đang mở.
+- **Tách Loa nghe và Mic nói độc lập.** `public/voice.js` và `public/game-chat.css` thêm nút **Loa** (mặc định bật khi vào phòng, lưu `anh3.voiceSpk`) tự động kết nối kênh nghe của phòng không cần xin quyền mic, giúp ai bật mic thì nói còn người kia chỉ cần bật loa là nghe được ngay; giữ nguyên kết nối nghe khi tắt mic hoặc từ chối quyền mic, tự mở khóa `AudioContext` khi chạm màn hình.
+- Chưa kiểm tra: 2 điện thoại thật nói chuyện trực tiếp trên mạng 4G/Wi-Fi, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Sửa đồng bộ chat nhanh, lời mời, mở mic ổn định hơn & phóng to popup chat (đẩy thẳng main, không có PR)
 
 - **Đồng bộ chat nhanh & lời mời.** Rút chu kỳ đồng bộ ở `public/plaza.js` (1,1 giây khi đang mở chat/chọn bạn, 1,5 giây trong phòng, 2,5 giây ở sảnh thay vì 5–12 giây), tự gọi đồng bộ ngay khi mở khung chat, quay lại tab/ứng dụng hoặc có mạng lại, theo dõi thêm `#tableGames` và `#modal`. Sửa `post()` không bỏ sót tin khi vừa đổi phòng. Sửa `public/room-invites.js` nhận lời mời gửi sát lúc vừa vào sảnh và không bị kẹt hàng đợi "Xin vào phòng" (`handledAsks`). Tăng số lần thử ghi đồng thời lên 8 và làm mới trạng thái online mỗi 12 giây ở `worker/social.js`.

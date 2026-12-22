@@ -174,18 +174,19 @@
 #voiceBar{position:fixed;right:max(10px,var(--safe-r));top:calc(max(8px,var(--notch)) + 55px);z-index:78;display:flex;gap:4px;padding:3px;background:#10254ced;border-radius:18px;border:1.5px solid #a9dcff;transition:border-color .15s,box-shadow .15s}
 #voiceBar.speaking{border-color:#62f2bd;box-shadow:0 0 0 3px #2de3a344}
 #voiceBar.reconnecting{border-color:#ffd36b}
-#voiceBar button,.plazaPanelHead .roomMic{min-width:34px;height:34px;padding:3px 9px;font:13px Nunito;color:white;background:#284a7b;border-radius:15px}
-#voiceBar button[aria-pressed=true],#gameChat button.roomMic[aria-pressed=true],.plazaPanelHead .roomMic[aria-pressed=true]{background:#167462}
-#voiceBar button:last-child{font-size:20px;background:#ab2a50}
-#gameChat .gcHead .roomMic{width:34px;flex-shrink:0}
-#gameChat .roomMic svg,.plazaPanelHead .roomMic svg{display:block;margin:auto}
-#voiceBar[hidden],.roomMic[hidden]{display:none}
+#voiceBar button,.plazaPanelHead :is(.roomSpk,.roomMic){display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:3px 9px;font:13px Nunito;color:white;background:#284a7b;border-radius:15px}
+#voiceBar button[aria-pressed=true],#gameChat button:is(.roomSpk,.roomMic)[aria-pressed=true],.plazaPanelHead :is(.roomSpk,.roomMic)[aria-pressed=true]{background:#167462}
+#voiceBar button.vbSpk[aria-pressed=false]{background:#6a3548}
+#voiceBar button svg{width:16px;height:16px;flex:none}
+#gameChat .gcHead :is(.roomSpk,.roomMic),.plazaPanelHead :is(.roomSpk,.roomMic){width:34px;padding:0;flex-shrink:0}
+#gameChat :is(.roomSpk,.roomMic) svg,.plazaPanelHead :is(.roomSpk,.roomMic) svg{display:block;margin:auto}
+#voiceBar[hidden],.roomSpk[hidden],.roomMic[hidden]{display:none}
 
 #brand:has(#voiceBar:not([hidden]))>svg{visibility:hidden}
 #brand #voiceBar{position:absolute;pointer-events:auto;top:50%;left:50%;right:auto;translate:-50% -50%;width:max-content;white-space:nowrap}
 @media(orientation:landscape) and (max-width:700px){
  #lobby header #brand:has(#voiceBar:not([hidden])){position:relative;inset:auto}
- #brand #voiceBar button{padding:2px 4px;min-width:28px;font-size:11px}
+ #brand #voiceBar button{padding:2px 6px;min-width:28px;font-size:11px}
 }
 
 .sticker{display:inline-block;vertical-align:middle;width:38px;height:38px;pointer-events:none;overflow:visible}

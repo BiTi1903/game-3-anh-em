@@ -48,7 +48,7 @@ export function switchDraft(input,drafts,{key,hint,room}){
  input.placeholder=hint;
  return prev!==key
 }
-export function bootGameChat({user,offline,send,markRead,enter,tone,accept,currentRoom,displayName}){
+export function bootGameChat({user,offline,send,markRead,enter,tone,accept,currentRoom,displayName,lobbyOpen}){
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
@@ -56,7 +56,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
- toggle.innerHTML=channelArt.lobby+'<span>Sảnh</span><i hidden></i>';
+ toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>';
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
@@ -82,14 +82,21 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   quiet=!quiet;muteState();
   try{localStorage.setItem('anh3.quietChat',quiet?'1':'0')}catch{}
  };
+ function popHost(){
+  const openDialogs=[...document.querySelectorAll('dialog[open]')];
+  return openDialogs.at(-1)||document.body
+ }
  function notify(msg){
-  if(!panel.hidden||document.hidden||document.querySelector('dialog[open]:not(#modal.farmView)')||msg.emote==='invite')return;
+  if(!msg||!panel.hidden||lobbyOpen?.()||document.hidden||msg.emote==='invite')return;
+  if(document.querySelector('#roomNotice[open],#friendPicker[open],#stickerBook[open]'))return;
   if(msg.from!==me&&(quiet||msg.target&&msg.target!==me))return;
-  pop.querySelector('b').textContent=msg.from===me?displayName():msg.name;
+  const host=popHost();
+  if(pop.parentNode!==host)host.append(pop);
+  pop.querySelector('b').textContent=msg.from===me?displayName():(msg.name||'Người chơi');
   messageLine(pop.querySelector('span'),msg);
   pop.classList.toggle('gcReaction',!!msg.emote&&!msg.text);
   pop.hidden=false;
-  for(const animation of pop.getAnimations?.()||[])animation.currentTime=0;
+  for(const animation of pop.getAnimations?.()||[]){animation.currentTime=0;animation.play()}
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,5500)
  }
  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
@@ -128,7 +135,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   const draft=input.value;
   try{
    const ok=await send(payload);
-   if(ok&&draft===input.value){
+   if(ok&&(quick||draft===input.value)){
     if(!quick)input.value='';
     close();notify({...payload,from:me})
    }
@@ -156,7 +163,9 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   // A modal dialog makes all siblings inert. Keep one feed and input,
   // moving them into its top layer while this map is active.
   const host=farm?modal:document.body;
-  if(panel.parentNode!==host)host.append(panel,pop);
+  if(panel.parentNode!==host)host.append(panel);
+  const pHost=popHost();
+  if(pop.parentNode!==pHost)pHost.append(pop);
   if(next!==game){
    close();pop.hidden=true;game=next;panel.dataset.game=game;feed.replaceChildren();
    enter();
@@ -178,6 +187,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  return {
   active:()=>!!game,
   open:()=>!panel.hidden,
+  notify,
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
    history=messages;me=self;
@@ -186,7 +196,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
    if(toggle.dataset.mode!==key){
     toggle.dataset.mode=key;toggle.dataset.chat=key;
     toggle.setAttribute('aria-label',inRoom?'Chat phòng':offline?'Chat trên máy':'Chat sảnh');
-    toggle.innerHTML=(inRoom?channelArt.room:channelArt.lobby)+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
+    toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i'),open=!panel.hidden;
    toggle.setAttribute('aria-expanded',String(open));
@@ -194,7 +204,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
    badge.textContent=count>9?'9+':String(count);
    if(!panel.hidden)draw(fresh.some(m=>m.from===me));
    else{
-    const msg=fresh.findLast(m=>m.from!==me);
+    const msg=fresh.findLast(m=>m.from!==me&&m.emote!=='invite'&&(!m.target||m.target===me));
     if(msg)notify(msg)
    }
   }

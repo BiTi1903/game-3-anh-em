@@ -176,7 +176,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
    if(toggle.dataset.chat!==key){
     toggle.dataset.chat=key;
     toggle.setAttribute('aria-label',inRoom?'Mở chat phòng':'Mở chat sảnh');
-    toggle.innerHTML=channelArt[key]+'<span>'+(inRoom?'Phòng':'Sảnh')+'</span><i hidden></i>'
+    toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i');
    toggle.setAttribute('aria-expanded',String(chatOpen));
@@ -191,7 +191,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
 
  function mountChat(){
   chatBox.innerHTML='<button type="button" data-chat="lobby" class="plazaToggle glass" aria-label="Mở chat sảnh">'+
-   channelArt.lobby+'<span>Sảnh</span><i hidden></i></button>'+
+   channelArt.lobby+'<span>Chat</span><i hidden></i></button>'+
    '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">×</button></div>'+
    '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
@@ -352,7 +352,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
 
  mountChat();
  gameChat=bootGameChat({
-  user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),
+  user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),lobbyOpen:()=>chatOpen,
   markRead(key){
    syncChannel();scope=key==='room'&&channel?'room':'lobby';selectedUnread().clear();renderChat();
    if(!offline){if(channel)sendRoom();else send()}
