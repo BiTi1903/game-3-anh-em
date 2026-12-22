@@ -1,11 +1,11 @@
-import {amount} from './resources.js?v=ebfbb4f8ec14';
-import {fishPower} from './fish-powers.js?v=ebfbb4f8ec14';
-import {previewQueue} from './preview-queue.js?v=ebfbb4f8ec14';
-import * as T from './three.module.min.js?v=ebfbb4f8ec14';
-import {studio} from './models.js?v=ebfbb4f8ec14';
-import {software} from './render.js?v=ebfbb4f8ec14';
-import {swimmer} from './reef-models.js?v=ebfbb4f8ec14';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=ebfbb4f8ec14';
+import {amount} from './resources.js?v=4392b4fe3d02';
+import {fishPower} from './fish-powers.js?v=4392b4fe3d02';
+import {previewQueue} from './preview-queue.js?v=4392b4fe3d02';
+import * as T from './three.module.min.js?v=4392b4fe3d02';
+import {studio} from './models.js?v=4392b4fe3d02';
+import {software} from './render.js?v=4392b4fe3d02';
+import {swimmer} from './reef-models.js?v=4392b4fe3d02';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=4392b4fe3d02';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -54,21 +54,21 @@ export function specimenStudio(){
 // Sort views, preserving saved tank order and species IDs.
 export const byRarity=(a,b)=>neededRank(a)-neededRank(b)||a-b;
 const mystery=id=>'<span class="unknownFish">'+portrait(id)+'<svg viewBox="0 0 24 24" aria-label="Chưa gặp" role="img"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="4" fill="currentColor"/><path d="M12 15v3" stroke="#344968" stroke-width="3" stroke-linecap="round"/></svg></span>';
+export const discovered=(tank,id)=>tank.seen.includes(id);
 export function indexPage(tank){
- const seen=id=>tank.seen.includes(id);
  const counts=new Map();
  for(const f of [...tank.fish,...tank.reserve])counts.set(f.id,(counts.get(f.id)||0)+1);
  return '<div class="indexHeading"><h3>Thư viện cá</h3><b>'+tank.seen.length+' / '+species.length+' loài</b></div>'+
   '<div class="specimens">'+species.map((_,id)=>id).sort(byRarity).map(id=>{
-   const rank=neededRank(id),n=counts.get(id),unknown=!seen(id);
+   const rank=neededRank(id),n=counts.get(id),unknown=!discovered(tank,id);
    return '<button data-reef="species" data-tier="'+rank+'" data-id="'+id+'"'+(unknown?' class="unseen"':'')+'><small>'+(n?n+' con':unknown?'Chưa gặp':'Đã gặp')+'</small>'+
     (unknown?mystery(id):portrait(id))+'<b>'+(unknown?'Bí ẩn':species[id][0])+'</b><em>'+rarity[rank]+'</em></button>'
   }).join('')+'</div>'
 }
 export function speciesPage(tank,id,btn){
  const rank=neededRank(id),pair=hybrids.find(p=>p[2]===id),owned=tank.fish.filter(f=>f.id===id);
- const shells=needShells(id),hidden=!tank.seen.includes(id);
- const parent=k=>'<span>'+(tank.seen.includes(k)?portrait(k)+species[k][0]:mystery(k)+'Chưa gặp')+'</span>';
+ const shells=needShells(id),hidden=!discovered(tank,id);
+ const parent=k=>'<span>'+(discovered(tank,k)?portrait(k)+species[k][0]:mystery(k)+'Chưa gặp')+'</span>';
  return '<section class="speciesCard"><div class="portraitBay'+(hidden?' unseen':'')+'" data-tier="'+rank+'"><strong>'+(hidden?'Loài bí ẩn':species[id][0])+'</strong>'+
   '<small>'+rarity[rank]+' · '+waters[rank]+'</small>'+(hidden?mystery(id):portrait(id))+'</div>'+
   '<div class="speciesWays">'+(hidden?'<p>Đón cá về bể để mở hồ sơ.</p>':'<p>'+fieldNotes[id]+'</p><p>'+fishPower(id).name+' · '+fishPower(id).label+'</p>')+

@@ -1,10 +1,10 @@
-import {serverNow} from './clock.js?v=ebfbb4f8ec14';
+import {serverNow} from './clock.js?v=4392b4fe3d02';
 // Only successful actions advance this clock. Opening a menu, previewing
 // several portions or reloading a save must never add an extra portion.
 export const refillMs=180000,packPrice=10,packSize=5;
 export const rationCapacity=rank=>(rank+1)*5;
 export const fishTasks=[
- ['Cho cá ăn',3,3],['Lau bể',2,2],['Lặn về',1,4]
+ ['Cho cá ăn',3,3],['Lau bể',2,2],['Lặn biển',1,4]
 ];
 const dayAt=now=>Math.floor((now+7*3600000)/86400000);
 const int=(v,max)=>Number.isSafeInteger(v)?Math.max(0,Math.min(max,v)):0;
