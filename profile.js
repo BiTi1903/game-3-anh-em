@@ -1,18 +1,18 @@
-import {welcomeFilm} from './welcome-film.js?v=d829efe880c5';
-import {remember,remembered,forget,recalled} from './remember.js?v=d829efe880c5';
-import {mergeProgress} from './save-merge.js?v=d829efe880c5';
-import {followServer} from './clock.js?v=d829efe880c5';
-import {site,loadSettings} from './site.js?v=d829efe880c5';
+import {welcomeFilm} from './welcome-film.js?v=1af406d89d8f';
+import {remember,remembered,forget,recalled} from './remember.js?v=1af406d89d8f';
+import {mergeProgress} from './save-merge.js?v=1af406d89d8f';
+import {followServer} from './clock.js?v=1af406d89d8f';
+import {site,loadSettings} from './site.js?v=1af406d89d8f';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=d829efe880c5';
-import {deviceFields} from './preferences.js?v=d829efe880c5';
-import {installButton,bindInstall} from './mobile.js?v=d829efe880c5';
-import {symbol} from './symbols.js?v=d829efe880c5';
-const loadPlayer=()=>import('./player.js?v=d829efe880c5');
+import {progressSender} from './activity.js?v=1af406d89d8f';
+import {deviceFields} from './preferences.js?v=1af406d89d8f';
+import {installButton,bindInstall} from './mobile.js?v=1af406d89d8f';
+import {symbol} from './symbols.js?v=1af406d89d8f';
+const loadPlayer=()=>import('./player.js?v=1af406d89d8f');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -26,7 +26,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=d829efe880c5'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=1af406d89d8f'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -145,6 +145,14 @@ export function resume(showForm=()=>{}){
    root.innerHTML=`<section class="welcome">
     <div class="intro">
      <div id="mark"></div>
+     ${start?`<button type="button" id="watchFilm" title="Xem trailer" aria-label="Xem trailer Đảo Bí Ẩn" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 36 36">
+       <rect x="3" y="11" width="30" height="22" rx="5" fill="#153f61"/>
+       <path d="M3 11 2 6Q2 4 4 4L29 1Q31 1 31.5 3L32 7Z" fill="#153f61"/>
+       <path d="M6 4 10 10M15 3 19 9M24 2 28 8" stroke="#fff9df" stroke-width="4"/>
+       <path d="M15 16Q14 15 14 17V27Q14 29 16 28L24 23Q26 22 24 21Z" fill="#fff8cf"/>
+      </svg>
+     </button>`:''}
      <div class="pair${start?' triple':' single'}" role="img" aria-label="${start?'Ba nhân vật, một nam và hai nữ':'Nhân vật bạn chọn'}">${'<canvas width="480" height="500"></canvas>'.repeat(start?3:1)}</div>
     </div>
     <form class="sheet" novalidate>
@@ -157,10 +165,13 @@ export function resume(showForm=()=>{}){
       ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Ghi nhớ 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
-      ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy<small>Chỉ lưu ở máy này</small></button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
+      ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button>'+(installButton?'<div class="gateLinks">'+installButton+'</div>':''):'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=d829efe880c5'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){
+    welcome($('.pair'));bindInstall(root);
+    $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
+   }else Promise.all([import('./doll.js?v=1af406d89d8f'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -219,9 +230,7 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   const savedSession=remembered();
-   await welcomeFilm(invite||savedSession,localKey);
-   if(!savedSession){screen();return}
+   if(!remembered()){screen();return}
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.
@@ -402,6 +411,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=d829efe880c5'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=1af406d89d8f'),loadStyles()]);
  openRecovery(api,account,backup)
 }

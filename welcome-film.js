@@ -1,106 +1,120 @@
-import {symbol} from './symbols.js?v=d829efe880c5';
-
-const seen='anh3.welcomeFilm.v1';
-
-// The film is contained in the viewport. On a tall phone the black bars
-// should not count towards the pixels actually available for the picture.
-function needs4K(){
+// Start with some headroom over each file's bitrate. Pixel density alone
+// tells us nothing about throughput or the ability to sustain a 4K stream.
+const sizes=['-480','-720','','-4k'];
+function initialSize(video){
+ const net=navigator.connection;
+ if(net?.saveData||['slow-2g','2g'].includes(net?.effectiveType))return 0;
+ const speed=net?.downlink;
+ if(speed<1.75)return 0;
+ if(!speed||speed<5||net?.effectiveType==='3g')return 1;
  const short=Math.min(innerWidth,innerHeight),long=Math.max(innerWidth,innerHeight);
- if(Math.min(short,long*9/16)*(devicePixelRatio||1)<=1080)return false;
- const network=navigator.connection;
- if(['slow-2g','2g','3g'].includes(network?.effectiveType))return false;
- return network?.downlink==null||network.downlink>=9
+ const pixels=Math.min(short,long*9/16)*(devicePixelRatio||1);
+ if(pixels>1080&&speed>=18&&video.canPlayType('video/mp4; codecs="avc1.640033, mp4a.40.2"'))return 3;
+ return 2
 }
 
-function filmSource(path,type){
- const source=document.createElement('source');
- source.src=path;source.type=type;
- return source
-}
-
-// Count visits before sign-in, independently of the player's saved game.
-// A room invitation or a restored session should never detour through the film.
-export function welcomeFilm(bypass,localKey){
- try{
-  if(localStorage.getItem(seen))return;
-  localStorage.setItem(seen,'1');
-  if(bypass||localStorage.getItem(localKey)||localStorage.getItem('anh3.lastName')||localStorage.getItem('anh3.installSeen'))return
- }catch{return}
- if(navigator.connection?.saveData||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+// Run synchronously in the login button's click handler so WebViews can
+// start with audio. No film asset is fetched until that gesture.
+export function welcomeFilm(warn){
+ if(document.getElementById('welcomeFilm'))return;
  const dialog=document.createElement('dialog');
- if(!dialog.showModal)return;
  dialog.id='welcomeFilm';
- dialog.setAttribute('aria-label','Phim giới thiệu Đảo Bí Ẩn');
- dialog.innerHTML=`<video playsinline muted disablepictureinpicture disableremoteplayback aria-label="Thời trang, đảo Pet, bể cá, vườn mây và các trò chơi trên Đảo Bí Ẩn"></video>
-  <button class="filmStart" hidden>▶ Xem phim</button>
-  <div class="filmTools">
-   <button class="filmSound" aria-label="Bật tiếng">
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
-     <path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/>
-     <path d="M16 10L21 15M16 15L21 10"/><path d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/>
-    </svg>
-   </button>
-   <button class="filmSkip" autofocus>Bỏ qua ${symbol('next')}</button>
-  </div><div class="filmTime" aria-hidden="true"></div>`;
- const video=dialog.querySelector('video'),sound=dialog.querySelector('.filmSound');
- const start=dialog.querySelector('.filmStart'),track=dialog.querySelector('.filmTime');
- if(!video.canPlayType('video/mp4'))return;
- // Keep this orientation for the whole take, including during a resize.
+ dialog.setAttribute('aria-label','Trailer Đảo Bí Ẩn');
+ dialog.innerHTML=`<video playsinline disablepictureinpicture disableremoteplayback
+  aria-label="Thời trang, đảo Pet, bể cá, vườn mây và các trò chơi trên Đảo Bí Ẩn"></video>
+  <button type="button" class="filmSkip" hidden>Bỏ qua</button>`;
+ const video=dialog.querySelector('video'),skip=dialog.querySelector('button');
+ if(!dialog.showModal||!video.canPlayType('video/mp4'))return warn('Máy này chưa hỗ trợ phát video.');
  const path=matchMedia('(orientation: portrait)').matches?'intro/doc':'intro/ngang';
- return new Promise(resolve=>{
-  let timer,last=0,done=false;
-  function finish(){
-   if(done)return;
-   done=true;
-   clearTimeout(timer);
-   window.removeEventListener('pagehide',finish);
-   dialog.close();dialog.remove();
-   video.pause();video.replaceChildren();video.load();
-   resolve()
+ let size=initialSize(video),position=0,timer,downshift,done=false,attempt=0;
+ function finish(message){
+  if(done)return;
+  done=true;
+  clearTimeout(timer);clearTimeout(downshift);
+  window.removeEventListener('pagehide',dismiss);
+  document.removeEventListener('visibilitychange',visibility);
+  dialog.close();dialog.remove();
+  video.pause();video.removeAttribute('src');video.load();
+  if(message)warn(message)
+ }
+ const dismiss=()=>finish();
+ const failed=()=>finish('Không tải được trailer. Kiểm tra mạng rồi thử lại nhé.');
+ function waitForProgress(){
+  clearTimeout(timer);
+  if(!done&&!document.hidden)timer=setTimeout(failed,15000)
+ }
+ function lighter(){
+  if(done)return;
+  if(size===0)return failed();
+  size--;
+  load()
+ }
+ function stalled(){
+  // A connection estimate can be stale. If even the first second of
+  // Full HD stalls, avoid another round trip through the HD rendition.
+  if(size===2&&position<1)size=1;
+  lighter()
+ }
+ function play(){
+  const current=attempt;
+  video.play().catch(error=>{
+   if(done||current!==attempt||document.hidden)return;
+   if(error.name==='NotAllowedError')finish('Trình duyệt đã chặn phát video. Hãy cho phép âm thanh rồi thử lại.');
+   else if(error.name!=='AbortError')lighter()
+  })
+ }
+ function load(){
+  attempt++;
+  clearTimeout(downshift);
+  const resume=position;
+  dialog.classList.add('buffering');
+  waitForProgress();
+  video.src=path+sizes[size]+'.mp4';
+  video.onloadedmetadata=()=>{if(resume>0)video.currentTime=resume};
+  play()
+ }
+ function visibility(){
+  if(document.hidden){
+   clearTimeout(timer);clearTimeout(downshift);video.pause()
+  }else if(!done&&!video.ended){
+   waitForProgress();play()
   }
-  function deadline(ms){
-   clearTimeout(timer);timer=setTimeout(finish,ms)
+ }
+ dialog.onclose=skip.onclick=dismiss;
+ dialog.oncontextmenu=e=>e.preventDefault();
+ video.onended=dismiss;
+ video.onerror=lighter;
+ // Ignore seek requests from external media controls. A lighter source
+ // resumes at position, which is also the only allowed seek destination.
+ video.onseeking=()=>{
+  if(!done&&Math.abs(video.currentTime-position)>.05)video.currentTime=position
+ };
+ video.onwaiting=()=>{
+  if(done||document.hidden)return;
+  dialog.classList.add('buffering');
+  // A slow first byte is different from a stream falling behind.
+  if(size>0&&!video.seeking&&video.readyState>=1){
+   clearTimeout(downshift);
+   downshift=setTimeout(stalled,position>0?900:5000)
   }
-  function mute(value){
-   video.muted=value;
-   sound.setAttribute('aria-label',value?'Bật tiếng':'Tắt tiếng');
-   sound.classList.toggle('audible',!value)
-  }
-  function play(){
-   start.hidden=true;
-   deadline(3200);
-   video.play().catch(error=>{
-    if(done)return;
-    if(error.name!=='NotAllowedError')return finish();
-    // Some WebViews require a tap even for a muted video.
-    start.hidden=false;
-    deadline(8000)
-   })
-  }
-  dialog.onclose=dialog.querySelector('.filmSkip').onclick=finish;
-  sound.onclick=()=>{
-   mute(!video.muted);
-   if(video.paused)play()
-  };
-  start.onclick=()=>{mute(false);play()};
-  video.onended=video.onerror=finish;
-  video.ontimeupdate=()=>{
-   if(done||video.currentTime<=last||!Number.isFinite(video.duration))return;
-   last=video.currentTime;
-   track.style.transform='scaleX('+last/video.duration+')';
-   deadline(3200)
-  };
-  try{
-   document.body.append(dialog);dialog.showModal();
-   window.addEventListener('pagehide',finish);
-   video.muted=true;video.poster=path+'.webp';
-   // Native source selection skips unsupported codecs and falls through
-   // to Full HD if the 4K source cannot be opened.
-   if(needs4K())video.append(filmSource(path+'-4k.mp4','video/mp4; codecs="avc1.640033, mp4a.40.2"'));
-   const hd=filmSource(path+'.mp4','video/mp4');
-   hd.onerror=finish;
-   video.append(hd);
-   play()
-  }catch{finish()}
- })
+ };
+ video.onplaying=()=>{
+  clearTimeout(downshift);
+  dialog.classList.remove('buffering');
+  waitForProgress()
+ };
+ video.ontimeupdate=()=>{
+  if(done||video.seeking||video.currentTime<=position)return;
+  position=video.currentTime;
+  if(position>=10)skip.hidden=false;
+  waitForProgress()
+ };
+ try{
+  warn('');
+  document.body.append(dialog);dialog.showModal();
+  window.addEventListener('pagehide',dismiss);
+  document.addEventListener('visibilitychange',visibility);
+  video.poster=path+'.webp';
+  load()
+ }catch{failed()}
 }

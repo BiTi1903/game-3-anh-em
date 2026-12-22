@@ -1,5 +1,5 @@
-import {serverNow} from './clock.js?v=d829efe880c5';
-import {schoolStatus} from './aquarium.js?v=d829efe880c5';
+import {serverNow} from './clock.js?v=1af406d89d8f';
+import {schoolStatus} from './aquarium.js?v=1af406d89d8f';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
