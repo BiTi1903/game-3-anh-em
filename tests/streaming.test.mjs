@@ -5,7 +5,6 @@ import {studio} from '../public/models.js';
 import {schoolModels,reef} from '../public/reef-models.js';
 import {species} from '../public/aquarium.js';
 import {afterPaint} from '../public/after-paint.js';
-import {fittingRig} from '../public/fitting-rig.js';
 import {outfitSet} from '../public/outfit-sets.js';
 import {player} from '../public/player.js';
 
@@ -58,32 +57,41 @@ test('distant fish share geometry, retain independent animation and release only
  kit.dispose(scene)
 });
 
-test('the dressing room reuses limbs between uncached sets and restores a parked outfit after eviction',t=>{
+test('the dressing room builds the next set beside the one on display and clears an unfinished one',t=>{
  const {document,Image}=globalThis;
  t.after(()=>Object.assign(globalThis,{document,Image}));
  const ctx=new Proxy({},{get:()=>()=>ctx});
  globalThis.document={createElement:()=>({getContext:()=>ctx})};globalThis.Image=class{};
- const scene=new Scene(),kit=studio({compact:true}),rig=fittingRig(kit.clear);
- const dress=i=>kit.chef(scene,0,outfitSet(player({hero:0}),i).look,'',true,false,null,null,0,rig);
- const meshes=()=>{
-  const ids=new Set();
-  scene.updateMatrixWorld(true);
-  scene.traverse(node=>{
+ const scene=new Scene(),kit=studio({compact:true});
+ const begin=(root,i)=>kit.chefSteps(root,0,outfitSet(player({hero:0}),i).look,'',true);
+ const finish=steps=>{let step;do step=steps.next();while(!step.done);return step.value};
+ const meshes=root=>{
+  const found=new Map();
+  root.updateMatrixWorld(true);
+  root.traverse(node=>{
    assert.ok(node.matrixWorld.elements.every(Number.isFinite));
-   if(node.isMesh)ids.add(node.uuid)
+   if(node.isMesh)found.set(node.uuid,node.geometry)
   });
-  return ids
+  return found
  };
- const first=dress(1),original=meshes();
- first.a.removeFromParent();const saved=rig.park();
- const second=dress(2);
- assert.equal(first.a,second.a);assert.equal(first.top,second.top);
- assert.deepEqual(first.limbs.map(n=>n.uuid),second.limbs.map(n=>n.uuid));
- assert.ok([...meshes()].filter(id=>original.has(id)).length>=2);
- second.a.removeFromParent();const discarded=rig.park();
- rig.restore(saved);scene.add(first.a);rig.release(discarded);
- assert.deepEqual(meshes(),original);
- first.animate?.(.6);assert.deepEqual(meshes(),original);
+ const first=finish(begin(scene,1)),original=meshes(scene);
+ const freed=new Set(),watch=geometry=>geometry.addEventListener('dispose',()=>freed.add(geometry));
+ original.forEach(watch);
+ // The player moves on after a few steps.
+ const holder=new Scene(),half=begin(holder,2);
+ for(let i=0;i<4;i++){assert.equal(half.next().done,false);first.animate(.6+i*.1)}
+ const pieces=[...meshes(holder).values()].filter(geometry=>!geometry.shared);
+ assert.ok(pieces.length);pieces.forEach(watch);
+ half.return();kit.clear(holder);
+ assert.ok(pieces.every(geometry=>freed.has(geometry)));
+ assert.equal(holder.children.length,0);
+ // A finished set takes the stage, and the parked one comes back unharmed.
+ const next=finish(begin(new Scene(),3));
+ first.a.removeFromParent();scene.add(next.a);
+ assert.ok([...meshes(scene).keys()].every(id=>!original.has(id)));
+ next.a.removeFromParent();scene.add(first.a);kit.clear(next.a);
+ assert.deepEqual([...meshes(scene).keys()],[...original.keys()]);
+ assert.ok([...original.values()].every(geometry=>!freed.has(geometry)));
  kit.dispose(scene)
 });
 

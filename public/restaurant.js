@@ -19,7 +19,7 @@ const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
- const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
+ const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffe5bf,2.06);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xf4faff,0xf5d4bf,1.91));

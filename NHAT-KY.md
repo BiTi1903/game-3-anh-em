@@ -2,6 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Thay đồ không đứng hình, nhân vật nhẹ hơn
+
+[PR 24](https://github.com/BiTi1903/game-3-anh-em/pull/24)
+
+- **Thử đồ.** Bộ cũ vẫn cử động trong lúc bộ mới được dựng từng phần nhỏ ở bên cạnh, xong mới đổi. Bấm liên tục thì chỉ làm bộ cuối. Các bộ đang nhìn thấy trên kệ được chuẩn bị trước lúc máy rảnh. Bộ nhớ đệm giới hạn theo dung lượng hình khối: 20 MB, máy yếu 9 MB (`choose`, `scout`, `show` trong `public/avatar-stage.js`, `lookAhead` trong `public/doll.js`). Sảnh và màn tạo nhân vật đổi đồ theo cùng cách. `public/fitting-rig.js` bỏ đi vì mỗi bộ nay có khớp riêng.
+- **Dựng từng phần.** `chefSteps` trong `public/models.js` cùng `finery.js`, `runway.js`, `couture.js`, `voyage.js` là hàm tạo (generator), nghỉ giữa các phần. `chef` vẫn dựng một lần cho chỗ khác.
+- **Ít lần vẽ hơn.** Khoảng 30 ngôi sao lấp lánh của mỗi bộ gộp thành một lưới (`public/sparkle.js`), các mảnh cắt từ cùng một loại vải gộp với nhau (`public/mesh-batch.js`). 92 set: trung vị 39 còn 26 lưới, nhiều nhất 62 còn 48.
+- **Lụa và tóc.** Bỏ MeshPhysicalMaterial, thay bằng Phong có viền sáng (`satin` trong `public/pet-look.js`). Shader ngắn đi 43%. Hình gần như không đổi.
+- **Khớp tay chân.** Tính nhanh hơn khoảng 10 lần trên CPU (`public/skin.js`). Trong bếp, Mê cung và nhóm bạn ở sảnh, cả nhân vật thành một lưới do GPU xoay khớp (`joinRig` trong `public/mesh-batch.js`, bật bằng `studio({skinned:true})`). Trung vị 22 còn 4 lần vẽ mỗi người. Máy không có WebGL vẫn dùng cách cũ.
+- **Mất bộ nhớ đồ họa.** Khi điện thoại thu hồi rồi trả lại, nhân vật trong tủ đồ hiện lại. Nếu không trả lại sau 2,5 giây thì mở phòng thử mới.
+- **Khung nhân vật** trong Thời trang cao hơn khoảng 15% ở màn dọc, rộng hơn khoảng 7% ở màn ngang của điện thoại (`public/studio.css`).
+- **Đo** bằng Chromium giả lập, CPU chậm 4 lần, không tính thời gian GPU. Từ lúc bấm đến khi bộ mới hiện: khoảng 510 còn 155 mili giây. Lần khựng dài nhất: 91 còn 50. Mở Thời trang: không đổi, khoảng 80. Cảnh 8 người đi lại: 236 còn 54 lần vẽ, 4,1 còn 1,8 mili giây JavaScript mỗi khung hình.
+- **Đã đo và không làm.** Đóng gói sẵn từng bộ thành tệp: mở tệp mất 2,6 mili giây so với dựng tại chỗ 3,0, lại phải tải thêm khoảng 68 KB mỗi bộ. Tách ảnh nền tủ đồ ra lớp riêng: ảnh chỉ vẽ lại khi đổi cảnh, mỗi lần dưới 5 mili giây và không nằm trên luồng chính.
+- Bài kiểm tra về phòng thử đồ trong `tests/streaming.test.mjs` viết lại theo cách mới.
+- Không đổi giá, luật hay bản lưu. Chưa kiểm tra: điện thoại thật, GPU thật, iPhone, ứng dụng Android, phòng trực tuyến có bạn bè. Không thay APK.
+
 ## 22/12/2026 · Tải sẵn tài nguyên về máy, cập nhật chỉ tải phần đã đổi
 
 [PR 23](https://github.com/BiTi1903/game-3-anh-em/pull/23)

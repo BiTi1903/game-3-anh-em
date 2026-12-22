@@ -8,10 +8,10 @@ function style(id){
  const [cloth,edge,gem]=atelier[id].colors;
  return {cut:(id-12)>>1,boy:id%2,cloth,edge,gem}
 }
-export function couture(look,body,head,limbs,kit,motion){
+export function* couture(look,body,head,limbs,kit,motion){
  const {group,ball,cyl,bar,ring,box,tailor,batch,compact,silk,bothSides}=kit,{sew}=tailor;
  const coat=look[21]-41,skirt=look[23]-40,hat=look[43]-25,back=look[28]-23;
- if(Math.max(coat,skirt,hat,back)>=28)voyage(look,body,head,limbs,kit,motion);
+ if(Math.max(coat,skirt,hat,back)>=28)yield* voyage(look,body,head,limbs,kit,motion);
  function stone(p,x,y,z,size,edge,gem){
   const a=group(p,x,y,z);a.rotation.z=PI/4;
   box(a,0,0,0,size,size,.022,edge);
@@ -56,6 +56,7 @@ export function couture(look,body,head,limbs,kit,motion){
   else if(cut===7)for(const s of sides)ball(body,s*.077,.772,.303,.084,.065,.033,gem,10).rotation.z=s*.33;
   else stone(body,0,.695,.317,.102,trim,gem)
  }
+ yield;
  if(skirt>=12&&skirt<28){
   const {cut,boy,cloth,edge,gem}=style(skirt),fabric=cloth;
   sew(body,fabric,[[.358,.228,.195],[.431,.271,.25],[.52,.282,.271]]);
@@ -85,6 +86,7 @@ export function couture(look,body,head,limbs,kit,motion){
    }
   }
  }
+ yield;
  if(hat>=12&&hat<28){
   const {cut,boy,cloth,edge,gem}=style(hat);
   if(cut===7&&boy){
@@ -113,6 +115,7 @@ export function couture(look,body,head,limbs,kit,motion){
    }
   }
  }
+ yield;
  if(back>=12&&back<28){
   const {cut,boy,cloth,edge,gem}=style(back);
   for(const s of sides){
