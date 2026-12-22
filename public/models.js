@@ -109,7 +109,9 @@ export function studio({compact=false,redraw,distant=false}={}){
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
   if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'||pattern==='pearls'||pattern==='pet-weave'){
-   map.repeat.set(pattern==='wisteria'||pattern==='legends'||pattern==='pearls'?2/3:1,pattern==='pet-weave'?1:2);
+   // Garments wrap about six times wider than tall. Whole repeats keep the motifs
+   // in proportion and close the seam at the back.
+   map.repeat.set(pattern==='pet-weave'?1:2,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
    if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
     map,color,metalness:pattern==='pearls'?.16:.015,
@@ -299,6 +301,17 @@ export function studio({compact=false,redraw,distant=false}={}){
    batch(badge);batch(badge,true)
   }
   return rig
+ }
+ // Panels carry their trim on +z. Repeat it on the reverse of each panel, so
+ // wings and fans are not blank when the player turns the character around.
+ function bothSides(root){
+  for(const panel of root.children)if(!panel.isMesh)for(const part of panel.children.slice()){
+   if(part.position.z<.006||!part.isMesh&&!part.userData.twinkle)continue;
+   const back=part.clone();
+   back.position.z*=-1;
+   back.quaternion.set(-part.quaternion.x,-part.quaternion.y,part.quaternion.z,part.quaternion.w);
+   panel.add(back)
+  }
  }
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z);
@@ -504,7 +517,8 @@ export function studio({compact=false,redraw,distant=false}={}){
   ball(top,0,.04,-.055,.461,.441,.433,strands,28);
   if(compact)ball(top,0,-.036,.081,.413,.366,.379,skin,18);
   else sculpt(top,'cheeks',skin);
-  for(let i=-2;i<=2;i++)ball(top,.118*i,-.026,-.346+.015*i*i,.107,style===3?.544:.227,.098,color);
+  // Only the long cut needs a back panel. On the others it broke through the crown.
+  if(style===3)for(let i=-2;i<=2;i++)ball(top,.118*i,-.026,-.346+.015*i*i,.107,.544,.098,strands);
   if(style===6){
    ball(top,0,.27,-.453,.14,.155,.135,peach);
    ball(top,0,.123,-.592,.178,.416,.194,color).rotation.x=-.32;
@@ -831,7 +845,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
-  const fabricMotion=adorn(look,a,top,limbs,{carve,sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  const fabricMotion=adorn(look,a,top,limbs,{bothSides,carve,sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   const animated=!!(accents.length||fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);

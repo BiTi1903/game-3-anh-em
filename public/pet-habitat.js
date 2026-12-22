@@ -40,9 +40,10 @@ export function habitatScene(user){
  const detail=!renderer.cpu&&!small&&Math.min(innerWidth,innerHeight)>=640;
  const kit=studio({compact:!detail,redraw:!small&&!renderer.cpu?()=>{dirty=true;wake()}:undefined}),actors=new Map();
  const distant=studio({compact:true,distant:true});
- // Scenery sits behind the selected high-detail pet. Cache the lighter
+ // Scenery sits behind the selected high-detail pet and is drawn once into the
+ // backdrop, so larger screens can afford rounder trees and roofs. Cache the
  // terrain kit across visits and keep the actor's full articulated rig.
- const terrainKit=distant;
+ const terrainKit=detail?studio({compact:true}):distant;
  // All nine residents use the same contact shadow. Submit it in one draw.
  let shadows,shadowPlane;
  const shadowMatrix=new T.Matrix4();
@@ -958,6 +959,6 @@ export function habitatScene(user){
   dispose(){motion.removeEventListener('change',wake);atlas.removeEventListener('load',loaded);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(!a.rig.parent)a.body.add(a.rig);
-   scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());gate.reset();surface.release()}
+   scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }
 }

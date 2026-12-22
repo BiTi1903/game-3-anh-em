@@ -73,13 +73,14 @@ body #lobby #hobbies button:has(.lifeFlag){position:relative;overflow:visible}
 }
 .atHome.drizzle .islandSky::before{
  content:"";position:absolute;inset:0;
- background:radial-gradient(ellipse 1px 6px at 30px 12px,#dbf5ff95,transparent),radial-gradient(ellipse 1px 5px at 68px 52px,#e0f7ff88,transparent);
- background-size:85px 80px
+ background:radial-gradient(ellipse 1px 9px at 30px 14px,#dbf5ff95,transparent),radial-gradient(ellipse 1px 7px at 61px 92px,#e0f7ff88,transparent),
+  radial-gradient(ellipse 1px 11px at 101px 57px,#e8faff80,transparent),radial-gradient(ellipse 1px 6px at 19px 171px,#dbf5ff70,transparent);
+ background-size:73px 80px,127px 120px,179px 120px,97px 240px
 }
 @media(prefers-reduced-motion:no-preference){
- .atHome:not(.breeze) .islandSky::before{top:-80px;animation:shower .9s linear infinite}
+ .atHome:not(.breeze) .islandSky::before{top:-240px;animation:shower 2.1s linear infinite}
  .atHome:not(.breeze) .petWorld{animation:arrival .42s ease-out}
- @keyframes shower{to{transform:translateY(80px)}}
+ @keyframes shower{to{transform:translateY(240px)}}
  @keyframes arrival{from{scale:1.045;opacity:.64}}
 }
 #modal .growthCompare{display:flex;gap:6px;justify-content:center;margin-top:8px}
