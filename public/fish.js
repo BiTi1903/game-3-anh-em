@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {amount} from './resources.js';
 import {reefGlass} from './reef-care.js';
 import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js';
@@ -12,7 +13,7 @@ import {glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,
 import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution} from './aquarium.js';
 import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js';
 import {petSkill} from './pet-traits.js';
-import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
+import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
 import {glyph,dismissSheet,rewardTap} from './scene-ui.js';
 import {tankView} from './tank-view.js';
 import {sceneSurface} from './scene-surface.js';
@@ -23,7 +24,7 @@ const tool=(op,label)=>btn(op,glyph(op)+'<span>'+label+'</span>');
 const row=(title,sub,action,icon='')=>'<article>'+icon+'<b>'+title+'<small>'+sub+'</small></b>'+action+'</article>';
 const names=['Đàn cá','Cửa hàng','Lai tạo','Lặn biển','Bố trí','Thư viện'];
 const duration=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const left=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
+const left=t=>Math.max(0,Math.ceil((t-serverNow())/1000));
 const byFish=(a,b)=>byRarity(a.id,b.id)||a.key-b.key;
 const orderedFish=(tank,filter)=>[...schoolMatches(tank,filter)].sort(byFish);
 const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].filter(Boolean).join(' ');
@@ -44,7 +45,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  const tank=user.aquarium=aquarium(user.aquarium);
  const lossText=lost=>lost.length===1?fishName(lost[0])+' đã mất vì đói':lost.length+' cá đã mất vì đói';
  function checkLoss(){
-  const now=Date.now(),lost=tank.fish.filter(f=>!lifeLeft(f,now));
+  const now=serverNow(),lost=tank.fish.filter(f=>!lifeLeft(f,now));
   if((lost.length||!tank.tide)&&fishAction(user,'watch',0,{},now)){
    save();
    if(lost.length)return lossText(lost)+(tank.fish.some(f=>f.life===now&&!f.meals)?' · Đã tặng cá hề':'')
@@ -386,7 +387,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }).join('');
   else{
    const gain=nextRoom(tank);
-   const steps=[3,5,10,15,20].map((cap,idx)=>'<span class="'+(idx===tank.rank?'now':idx<tank.rank?'done':'')+'">Cấp '+(idx+1)+'<b>'+cap+' cá</b></span>').join('');
+   const steps=tankLimits.map((cap,idx)=>'<span class="'+(idx===tank.rank?'now':idx<tank.rank?'done':'')+'">Cấp '+(idx+1)+'<b>'+cap+' cá</b></span>').join('');
    items='<div class="reefUpgrade">'+glyph('water')+'<b>Bể cấp '+(tank.rank+1)+' · Tối đa '+limit+' cá</b><p>Lọc '+filtration(tank)*3+' phần · '+(tank.rank<4?'Cấp sau thêm '+(gain?gain+' chỗ, ':'')+'5 lượt lọc và 5 cám':'Đã đạt cấp tối đa')+'</p>'+
     '<div class="tankSteps" aria-label="Sức chứa các cấp bể">'+steps+'</div>'+
     btn('upgrade',upgrade,0,tank.rank===4||tank.pearls<nextTank(tank))+'</div>'
@@ -670,7 +671,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  let deadline;
  function scheduleLife(){
   clearTimeout(deadline);
-  const now=Date.now(),next=Math.min(...tank.fish.map(f=>lifeLeft(f,now)));
+  const now=serverNow(),next=Math.min(...tank.fish.map(f=>lifeLeft(f,now)));
   deadline=setTimeout(revisit,Math.max(1000,next+1))
  }
  function revisit(){

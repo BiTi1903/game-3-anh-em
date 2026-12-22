@@ -1,3 +1,4 @@
+import {gameDate} from './clock.js';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
@@ -22,7 +23,7 @@ export function missionOrder(daily){
 export const steps=[0,3,6,10];
 export const rank=user=>steps.filter(n=>(user.tasksDone||0)>=n).length;
 export const milestones=['Nhỏ xíu','Lấp lánh','Tỏa sáng','Ngôi sao'];
-export function resetDaily(user,date=new Date().toLocaleDateString('sv')){
+export function resetDaily(user,date=gameDate()){
  if(user.daily?.date!==date)user.daily={date,claimed:[],done:[]};
  const d=user.daily;
  d.done??=[];d.claimed??=[];

@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {schoolStatus} from './aquarium.js';
 
 export function lifeStatus(user,now){
@@ -16,7 +17,7 @@ export function watchLife(lobby,user,modal,onIdle){
  function sync(){
   clearTimeout(timer);
   if(document.hidden||lobby.hidden||modal.open)return;
-  for(const [action,title] of Object.entries(lifeStatus(user,Date.now()))){
+  for(const [action,title] of Object.entries(lifeStatus(user,serverNow()))){
    const b=lobby.querySelector('#hobbies [data-act="'+action+'"]');
    const old=b.querySelector('.lifeFlag');
    if(!title){old?.remove();continue}

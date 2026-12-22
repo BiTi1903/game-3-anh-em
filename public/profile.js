@@ -1,5 +1,6 @@
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress} from './save-merge.js';
+import {followServer} from './clock.js';
 import {site,loadSettings} from './site.js';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
@@ -53,10 +54,17 @@ export function roomHeaders(op){
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
  const auth=op==='latest'||op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const sent=performance.now();
  const response=await fetch('api/profile',{method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
  const r=await response.json();
+ followServer(r.now,sent);
  if(!response.ok)throw Object.assign(new Error(r.error),{status:response.status,rev:r.rev,receipt:r.receipt});
+ // An active player receives a fresh seven-day session before the old one ends.
+ if(op==='latest'&&r.session&&session){
+  session=r.session;
+  if(remembered())remember(loginName,session).catch(()=>{})
+ }
  if(['new','load'].includes(op)&&(!r.session||!r.data))throw Error('Missing game service');
  return r
 }
@@ -216,10 +224,9 @@ export function resume(showForm=()=>{}){
    // session. Only mount the sign-in form if this actually fails.
    try{
     const saved=await recalled();
-    session=saved.session;
+    session=saved.session;loginName=saved.account;
     const r=await api('latest',{rev:0});
     if(!r.data)throw Error('Missing profile');
-    loginName=saved.account;
     const user=await activate({...r,session});
     document.querySelector('#tools').before(brand);
     await ready;root.remove();resolve(user)

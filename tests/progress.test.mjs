@@ -75,7 +75,9 @@ test('A later profile-only write must not invalidate a meal queued offline',asyn
  assert.equal(await validWorld(null,'test',merged.data,merged.data,merged.steps,now,now),false);
  for(const at of [base.worldAt-1,now+60001]){
   const bad={...structuredClone(base),_steps:[]};
-  assert.ok(fishAction(bad,'feed',0,{},at));
+  assert.ok(fishAction(bad,'feed',0,{},Math.max(at,base.worldAt)));
+  // The client never records such a time itself. Forge it.
+  bad._steps[0][0]=bad.worldAt=at;
   const {_steps,...next}=bad;
   assert.equal(await validWorld(null,'test',base,next,_steps,now,now),false)
  }

@@ -818,6 +818,8 @@
  #modal .firstEgg .firstHatch .illustration{width:min(65vw,32dvh);height:min(65vw,32dvh)}
 }
 
+/* Each terrace has its own pot sheet. Fetch it when the terrace is near. */
+.gardening .cloudRow.outOfView [data-farm=plot]>i:first-child{background-image:none!important}
 /* Keep plots in the scroll layout. Only pause decorative motion. */
 .gardening .cloudRow.outOfView .seedling,
 .gardening .cloudRow.outOfView .floorName:after,

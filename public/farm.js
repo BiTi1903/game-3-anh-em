@@ -1,3 +1,4 @@
+import {serverNow,actionTime} from './clock.js';
 import {companionPath} from './companion.js';
 import {trialProgress} from './pet-trials.js';
 import {outing} from './island-games.js';
@@ -138,7 +139,7 @@ export const islandSlots=rank=>Math.min(12,rank*4);
 export const unlockedIsland=(f,i)=>i===0||!!f.layout[i]?.length;
 
 const period=1800000;
-export function islandStatus(f,index,now=Date.now()){
+export function islandStatus(f,index,now=serverNow()){
  const lodge=f.lodges[index],rank=lodge?.rank||1;
  const cost=[0,8,20,50,100,0][rank];
  const jobs=[0,0,0,8,20,0][rank];
@@ -196,7 +197,7 @@ const milestones=[
  ['Nhận quà 8 ca làm của Pet','jobs',8,7,6],
  ['Sưu tập 8 loài cá','reef',8,8,7]
 ];
-export function tasks(f,now=Date.now(),tank){
+export function tasks(f,now=serverNow(),tank){
  const log=f.log.day===farmDay(now)?f.log:{};
  const best=Math.max(0,...Object.values(f.fed));
  const steps=(...list)=>list.filter(Boolean).length;
@@ -431,9 +432,10 @@ export function canBreed(f,egg){
   egg.parents.every(id=>f.hatched.includes(id)&&petLevel({farm:f},id)>=egg.level)&&
   trialProgress(f,egg.pet).every(m=>m.value===m.goal)
 }
-export function tend(user,id,action,index=0,crop=0,now=Date.now(),replaying=false){
+export function tend(user,id,action,index=0,crop=0,now=serverNow(),replaying=false){
  // These retired actions exist only to restore journals from older clients.
  if(!replaying&&['feed','feedOne','snack','treat'].includes(action))return false;
+ if(!replaying)now=actionTime(user,now);
  // Server replay already owns a private normalized copy.
  const farm=replaying?user.farm:gardenState(user.farm);
  if(!applyStep(user,farm,id,action,index,crop,now))return false;
@@ -779,24 +781,14 @@ function applyStep(user,farm,id,action,index,crop,now){
   const awakened=farm.awakened.includes(id);
   farm.homes[index].push({id,level,awakened,ready:now+islandPrize(farm,index,id,level,awakened).seconds*1000})
  }else if(action==='gather'){
-  const jobs=farm.homes[index],job=jobs?.find(j=>j.id===id);
+  const job=farm.homes[index]?.find(j=>j.id===id);
   if(!job||job.ready>now)return false;
-  const prize=islandPrize(farm,index,job.id,job.level,job.awakened);
-  farm.jobs++;
-  if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
-  farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;
-  jobs.splice(jobs.indexOf(job),1)
+  finishShift(job)
  }else if(action==='gatherAll'){
   const jobs=farm.homes[index];
   const done=jobs?.filter(j=>j.ready<=now)||[];
   if(!done.length)return false;
-  for(const job of done){
-   const prize=islandPrize(farm,index,job.id,job.level,job.awakened);
-   farm.jobs++;
-   if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
-   farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;
-   jobs.splice(jobs.indexOf(job),1)
-  }
+  for(const job of done)finishShift(job)
  }else if(action==='travel'){
   const route=routes[index];
   if(!route||level<route.level||farm.trip||away(farm,id))return false;
@@ -815,6 +807,13 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.trip.index===2)farm.relics++;
   farm.trip=null;record('trips')
  }else return false;
+ function finishShift(job){
+  const prize=islandPrize(farm,index,job.id,job.level,job.awakened),jobs=farm.homes[index];
+  farm.jobs++;
+  if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
+  farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;
+  jobs.splice(jobs.indexOf(job),1)
+ }
  function harvest({i,amount}){
   const p=farm.plots[i];
   const floor=tierOf(farm,i);picked++;
@@ -850,7 +849,8 @@ function applyStep(user,farm,id,action,index,crop,now){
 
 // A horizontal sweep repeats the first pot's action, never uproots a growing
 // crop and never plants in gaps during a harvest. Commit the row once in UI.
-export function sweep(user,id,from,to,crop,now=Date.now(),water=false){
+export function sweep(user,id,from,to,crop,now=serverNow(),water=false){
+ now=actionTime(user,now);
  const farm=gardenState(user.farm);
  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||
     Math.floor(from/3)!==Math.floor(to/3)||Math.max(from,to)>=farm.plots.length)return false;
@@ -872,7 +872,8 @@ export function sweep(user,id,from,to,crop,now=Date.now(),water=false){
 
 // Messages stay readable on the server across a lost connection. Record the
 // receipt with the benefit in the same versioned farm save.
-export function receiveGifts(user,messages,now=Date.now()){
+export function receiveGifts(user,messages,now=serverNow()){
+ now=actionTime(user,now);
  const farm=gardenState(user.farm),received=[];
  for(const m of messages){
   if(!m||!/^\d+-[0-9a-f]{10}$/.test(m.id)||farm.mail.includes(m.id))continue;

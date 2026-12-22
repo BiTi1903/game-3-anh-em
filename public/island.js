@@ -27,7 +27,6 @@ import {gunStats,arenaNames,bloomMapCount} from './arena-config.js';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
- const today=()=>new Date().toLocaleDateString('sv');
 
  const quality=automaticQuality();
  document.body.dataset.graphics=quality.resolve(user.graphics);
@@ -47,11 +46,11 @@ export async function enterIsland(user,sendRoom){
  user.heroNames=names;
  user.followName??=user.name==='Tân Binh';
  const playerName=()=>user.followName?names[user.hero]:user.name;
- function resetMissions(){resetDaily(user,today())}
+ function resetMissions(){resetDaily(user)}
  advanceTasks(user);
  let catalog=unlocked(user);
  function earn(steps){
-  const {fresh,grew}=advanceTasks(user,steps,today());
+  const {fresh,grew}=advanceTasks(user,steps);
   if(fresh.length){shownTasks=user.tasksDone;showMenu();if(grew)drawStage()}
   const after=unlocked(user),additions=newItems(catalog,after);
   catalog=after;
@@ -487,7 +486,7 @@ export async function enterIsland(user,sendRoom){
  function wakeRoom(e){
   if(!running||!connection||busy||inflight||live.connected()||e.repeat||document.hidden)return;
   const now=performance.now();
-  if(now-lastInputSync<90)return;
+  if(now-lastInputSync<syncDelay.tapGap())return;
   lastInputSync=now;schedule()
  }
  for(const event of ['pointerdown','pointerup','keydown','keyup'])window.addEventListener(event,wakeRoom);

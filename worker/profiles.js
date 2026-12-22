@@ -1,10 +1,18 @@
 import {settings} from './settings.js';
 import {batchSize} from '../public/activity.js';
 import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './world.js';
-import {answer,error} from './responses.js';
-import {validEconomy} from './economy.js';
-import {hashText,siteKey,mac,sessionId,issueSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
+import {timedAnswer} from './responses.js';
+import {validEconomy,xpAllowance} from './economy.js';
+import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
 
+// Phones with a wrong clock set their garden and fish timers from this.
+const answer=timedAnswer;
+const error=(message,status=400)=>answer({error:message},status);
+// The XP allowance is the server's own note, not part of the player's save.
+function publicSave(raw){
+ const data=JSON.parse(raw);delete data.earn;
+ return data
+}
 // The former 24-character card can only be imported while choosing a new PIN.
 async function priorSave(db,card){
  if(!/^[A-HJ-NP-Z2-9]{24}$/.test(card))return null;
@@ -23,7 +31,8 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const row=db.storage?await db.storage.readPlayer(uid):
    await db.prepare('SELECT rev,updated,CASE WHEN rev<>? THEN data END AS data FROM player_saves WHERE id=?').bind(p.rev,uid).first();
   if(!row)return error('Không tìm thấy bản lưu.',404);
-  return answer({rev:row.rev,updated:row.updated,...(row.rev!==p.rev&&row.data?{data:JSON.parse(row.data)}:{})})
+  return answer({rev:row.rev,updated:row.updated,session:await renewSession(req,await siteKey(db),uid),
+   ...(row.rev!==p.rev&&row.data?{data:publicSave(row.data)}:{})})
  }
  if(p?.op==='receipt'){
   const uid=await sessionId(req,db);
@@ -74,6 +83,9 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    return answer({ok:true})
   }
   if(p.op==='load'||p.op==='secure'){
+   // Changing network must not give unlimited guesses at one account.
+   const guesses=await allowAttempt(db,key,'account:'+id,40,3600000);
+   if(!guesses)return error('Tài khoản này bị thử sai mật khẩu nhiều lần. Đợi tối đa 1 giờ rồi thử lại nhé.',429);
    let row=existing;
    if(!row)return error('Tài khoản hoặc mật khẩu chưa đúng.',401);
    if(p.op==='secure'){
@@ -86,8 +98,8 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     if(!valid||!await passwordMatches(p.password,row.verifier))return error('Tài khoản hoặc mật khẩu chưa đúng.',401)
    }
    if(fresh&&await db.prepare("SELECT 1 AS blocked FROM game_settings WHERE key_name=? AND secret='locked'").bind('block:'+id).first())return error('Tài khoản đang bị khóa.',403);
-   if(p.op==='load'&&!db.storage)await db.prepare('UPDATE game_attempts SET hits=hits-1 WHERE bucket=? AND hits>0').bind(bucket).run();
-   return answer({session:await issueSession(key,id),rev:row.rev,data:JSON.parse(row.data),updated:Number(row.updated)})
+   if(p.op==='load'&&!db.storage)await db.prepare('UPDATE game_attempts SET hits=hits-1 WHERE bucket IN (?,?) AND hits>0').bind(bucket,guesses).run();
+   return answer({session:await issueSession(key,id),rev:row.rev,data:publicSave(row.data),updated:Number(row.updated)})
   }
  }
  let base;
@@ -132,12 +144,13 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const prev=row?JSON.parse(row.data):null;
   // Before the first island action, preserve the server's original time
   // across profile-only writes. Never trust a clock supplied by a client.
-  delete u.worldStart;
+  delete u.worldStart;delete u.earn;
   if(!u.worldAt)u.worldStart=prev?.worldStart||row?.updated||now;
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
   const prices=buying?(await settings(db)).settings.prices:undefined;
-  const fair=()=>validEconomy(u,prev,row?now-row.updated:0,prices);
+  const allowance=xpAllowance(prev,row?now-(prev.earn?.at??row.updated):0);
+  const fair=()=>validEconomy(u,prev,row?now-row.updated:0,prices,allowance);
   const honest=async()=>{
    if(!fair())return false;
    if(await validWorld(db,id,base||prev,u,p.steps,now,row?.updated))return true;
@@ -146,6 +159,8 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   };
   if((p.op==='new'||row?.rev===p.rev)&&!await honest())
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
+  // Repeating a save that already went through must produce the same bytes.
+  u.earn=prev&&row.rev!==p.rev?prev.earn:{left:Math.floor(allowance-(u.xp-(prev?.xp||0))),at:now}
  }
  const data=JSON.stringify(u);
  if(p.op==='new'){
@@ -153,7 +168,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const row=db.storage?await db.storage.writePlayer({id,data,updated:now,verifier,rev:1})
    :await db.prepare('INSERT INTO player_saves(id,data,updated,verifier,rev) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING rev').bind(id,data,now,verifier,1).first();
   if(!row)return error(p.account!=null?'Tên tài khoản đã được dùng. Hãy chọn tên khác.':'Mã này đã có người dùng.',409);
-  return answer({session:await issueSession(key,id),data:u,rev:Number(row.rev),updated:now})
+  return answer({session:await issueSession(key,id),data:publicSave(data),rev:Number(row.rev),updated:now})
  }
  if(db.storage){
   const previous=await db.storage.readPlayer(id);

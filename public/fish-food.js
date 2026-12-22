@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 // Only successful actions advance this clock. Opening a menu, previewing
 // several portions or reloading a save must never add an extra portion.
 export const refillMs=180000,packPrice=10,packSize=5;
@@ -14,7 +15,7 @@ export function loadFood(raw,rank){
   day:int(raw?.day,100000000),done:fishTasks.map(([,goal],i)=>int(raw?.done?.[i],goal)),claimed:int(raw?.claimed,7)
  }
 }
-export function foodStock(tank,now=Date.now()){
+export function foodStock(tank,now=serverNow()){
  const r=tank.rations,cap=rationCapacity(tank.rank);
  const ticks=r.at&&r.free<cap?Math.max(0,Math.floor((now-r.at)/refillMs)):0;
  const free=Math.min(cap,r.free+ticks),at=free>=cap?0:r.at+ticks*refillMs;
@@ -29,7 +30,7 @@ export function spendMeal(tank,now){
  r.at=at||now;
  return true
 }
-export function foodProgress(tank,now=Date.now()){
+export function foodProgress(tank,now=serverNow()){
  const r=tank.rations;
  return r.day===dayAt(now)?r:{day:dayAt(now),done:[0,0,0],claimed:0}
 }

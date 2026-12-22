@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {frameGate} from './scene-surface.js';
 import {present} from './frame-meter.js';
 import * as T from './three.module.min.js';
@@ -220,7 +221,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  }
  function drop(v){
   if(events.readOnly||events.watching?.()||events.placing()||events.paused())return;
-  const now=Date.now();
+  const now=serverNow();
   const selected=marked?school.get(focusId):null;
   const target=selected&&!wait(selected.f,now)?selected:null;
   let best=Infinity,pick;
@@ -481,7 +482,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(document.hidden||!canvas.isConnected||!w||!h)return;
   if(now>nextHUD){
    nextHUD=now+500;events.hud();
-   const stamp=Date.now();for(const a of school.values())a.tired=weak(a.f,stamp)
+   const stamp=serverNow();for(const a of school.values())a.tired=weak(a.f,stamp)
   }
   // Use sustained pressure, not one slow touch, to switch the school.
   // Recover gradually and leave the selected or feeding fish articulated.

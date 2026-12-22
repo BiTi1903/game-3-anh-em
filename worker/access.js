@@ -22,6 +22,11 @@ export async function issueSession(key,id){
  const data=id+'.'+(Date.now()+7*86400000);
  return data+'.'+await mac(key,'session-v2:'+data)
 }
+// Called after sessionId accepted the same token, so a revoked one never renews.
+export async function renewSession(req,key,id){
+ const end=+(req.headers.get('X-Game-Session')||'').split('.')[1];
+ return end-Date.now()<5*86400000?issueSession(key,id):undefined
+}
 export async function sessionId(req,db){
  const token=req.headers.get('X-Game-Session')||'';
  if(!/^[0-9a-f]{64}\.\d{13}\.[0-9a-f]{64}$/.test(token))return null;
@@ -37,13 +42,13 @@ export async function sessionId(req,db){
  }
  return id
 }
-export async function allowAttempt(db,key,ip){
- const now=Date.now(),window=300000,end=(Math.floor(now/window)+1)*window;
+export async function allowAttempt(db,key,ip,limit=15,window=300000){
+ const now=Date.now(),end=(Math.floor(now/window)+1)*window;
  const bucket=await mac(key,'attempt:'+ip+':'+end);
  if(Math.random()<.04)await db.prepare('DELETE FROM game_attempts WHERE expires<?').bind(now).run();
  const row=await db.prepare('INSERT INTO game_attempts(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=game_attempts.hits+1 RETURNING hits')
   .bind(bucket,end).first();
- return row.hits<=15?bucket:null
+ return row.hits<=limit?bucket:null
 }
 
 // Store only a salted password verifier in its own column, never in saved game data.

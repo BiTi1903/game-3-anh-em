@@ -13,7 +13,11 @@ function cost(hero,key,prices){
 // Kitchen payments have already been booked by the server. This checks the
 // remaining client-side mini-games, inventory and debits in a versioned save.
 // Local single-player scores are estimates, not server-observed events.
-export function validEconomy(next,prev,elapsed=0,prices){
+// XP earned on the phone fits a budget: 3,000 at first, then 5 for each second
+// since the last save, up to 20,000. Every mini-game pays less than that, and
+// saving more often does not raise it.
+export const xpAllowance=(prev,rest=0)=>Math.min(20000,(prev?.earn?.left??3000)+Math.max(0,rest)/200);
+export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(prev,elapsed)){
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
@@ -53,7 +57,7 @@ export function validEconomy(next,prev,elapsed=0,prices){
  }
  if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30&&!(next.giftClaims??0);
  const gain=next.xp-prev.xp;
- if(gain<0||gain>3000+Math.max(0,elapsed)/10)return false;
+ if(gain<0||gain>allowance)return false;
  const giftClaims=next.giftClaims??0,prevClaims=prev.giftClaims??0;
  const codeGain=giftClaims-prevClaims;
  if(!Number.isSafeInteger(giftClaims)||giftClaims<0||codeGain<0||codeGain>100)return false;

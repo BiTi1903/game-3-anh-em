@@ -643,3 +643,70 @@ test('A device with a wrong clock keeps its actions but gains no time',async()=>
  assert.equal((await write(user)).status,200);
  assert.equal(read().farm.queue.length,1);assert.equal(read().farm.food,food)
 });
+
+const call=async(db,op,payload,{session='',ip='local'}={})=>{
+ const r=await profile(new Request('https://game.test/api/profile',{method:'POST',
+  headers:{'content-type':'application/json','x-game-session':session},body:JSON.stringify({op,...payload})}),db,ip,true);
+ return {status:r.status,...await r.json()}
+};
+test('Guessing one account from many networks is limited, other players still sign in',async()=>{
+ const {sql,db}=await sandbox(),who={account:'Mây hồng',password:'012345'};
+ const made=await call(db,'new',{...who,data:player()});
+ assert.equal((await call(db,'new',{...who,account:'Bạn khác',data:player()})).status,200);
+ // Successful sign-ins never use up the allowance.
+ for(let i=0;i<2;i++)assert.equal((await call(db,'load',who,{ip:'home'})).status,200);
+ // Fast forward: 39 wrong guesses are already counted for each account bucket.
+ assert.equal((await call(db,'load',{...who,password:'999999'},{ip:'a'})).status,401);
+ const hour=sql.prepare('SELECT bucket FROM game_attempts WHERE hits=1 AND expires%3600000=0 ORDER BY expires DESC').all();
+ assert.ok(hour.length);
+ for(const {bucket} of hour)sql.prepare('UPDATE game_attempts SET hits=40 WHERE bucket=?').run(bucket);
+ assert.equal((await call(db,'load',who,{ip:'new-network'})).status,429);
+ assert.equal((await call(db,'load',{...who,account:'Bạn khác'},{ip:'new-network'})).status,200);
+ // The owner's signed-in phone keeps working.
+ assert.equal((await call(db,'latest',{rev:made.rev},{session:made.session})).status,200)
+});
+test('An active session renews before it ends, a revoked one does not, answers carry server time',async t=>{
+ const {sql,db}=await sandbox(),id='1'.repeat(64),key=await siteKey(db),real=Date.now();
+ const issued=await issueSession(key,id);
+ const fresh=await call(db,'latest',{rev:1},{session:issued});
+ assert.equal(fresh.status,200);assert.equal(fresh.session,undefined);
+ assert.ok(Math.abs(fresh.now-real)<5000);
+ t.mock.method(Date,'now',()=>real+3*86400000);
+ const later=await call(db,'latest',{rev:1},{session:issued});
+ assert.equal(later.session.split('.')[0],id);
+ assert.equal(+later.session.split('.')[1],real+10*86400000);
+ sql.prepare('INSERT INTO game_settings(key_name,secret) VALUES(?,?)').run('reset:'+id,String(real+3*86400000));
+ const revoked=await call(db,'latest',{rev:1},{session:later.session});
+ assert.equal(revoked.status,401);assert.equal(revoked.session,undefined);assert.ok(revoked.now)
+});
+test('Repeated saves share one XP allowance that the player never receives',async()=>{
+ const {sql,db}=await sandbox(),id='1'.repeat(64),session=await issueSession(await siteKey(db),id);
+ const user=player({hero:0});delete user._steps;
+ const save=(xp,rev)=>call(db,'save',{rev,data:{...user,xp,earn:{left:99999,at:0}}},{session});
+ assert.equal((await save(2900,1)).status,200);
+ // A lost answer: the same bytes are recognised.
+ const again=await save(2900,1);assert.equal(again.status,200);assert.equal(again.rev,2);
+ assert.equal((await save(5800,2)).status,422);
+ assert.equal((await save(2950,2)).status,200);
+ const stored=JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
+ assert.ok(stored.earn.left<=60);
+ assert.equal((await call(db,'latest',{rev:0},{session})).data.earn,undefined)
+});
+test('A guest who switches apps does not push the others onto HTTP',async t=>{
+ const {ArenaLive}=await import('../worker/live.js');
+ const {send,row}=await sandbox();
+ const {code,token}=await send({op:'create'});
+ await send({op:'join',code},1);
+ const {round}=await send({op:'start',code,me:0,token});
+ const peers=[{readyState:1},{readyState:3}],events=[];
+ const channel=new ArenaLive({getWebSockets:slot=>[peers[slot]]},{});
+ channel.row=row(code);channel.seen.set(1,Date.now());
+ const host={deserializeAttachment:()=>({me:0,round,token}),send:data=>events.push(JSON.parse(data)),close(){}};
+ const guest={deserializeAttachment:()=>({me:1,round}),close(){}};
+ const sync=()=>{channel.webSocketMessage(host,JSON.stringify({op:'sync',me:0,round,code}));return events.pop()};
+ channel.webSocketClose(guest,1006);assert.equal(sync(),null);
+ channel.webSocketClose(guest,4001);
+ assert.equal(sync().players.length,2);
+ const now=Date.now();t.mock.method(Date,'now',()=>now+90001);
+ assert.equal(sync(),null)
+});
