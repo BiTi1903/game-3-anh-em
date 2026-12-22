@@ -1,21 +1,22 @@
-import {inherited} from './pet-traits.js?v=a5c1bdd70f61';
-import {brilliantCut} from './gem-cut.js?v=a5c1bdd70f61';
-import {sculpted} from './sculpt.js?v=a5c1bdd70f61';
-import {armSkin,legSkin} from './figure.js?v=a5c1bdd70f61';
-import {hairOf,shirtOf} from './garment-colors.js?v=a5c1bdd70f61';
-import {tailoring} from './tailoring.js?v=a5c1bdd70f61';
-import {atelier} from './atelier.js?v=a5c1bdd70f61';
-import {compactSurface} from './mesh-lod.js?v=a5c1bdd70f61';
-import {hairLocks} from './runway.js?v=a5c1bdd70f61';
-import {gait} from './locomotion.js?v=a5c1bdd70f61';
-import {makePet,animatePet,petGrowth} from './pets.js?v=a5c1bdd70f61';
-import {velvet,plush} from './pet-look.js?v=a5c1bdd70f61';
-import {adorn} from './finery.js?v=a5c1bdd70f61';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=a5c1bdd70f61';
-import * as T from './three.module.min.js?v=a5c1bdd70f61';
-import {RoundedBoxGeometry} from './rounded.js?v=a5c1bdd70f61';
-import {thumb} from './food-art.js?v=a5c1bdd70f61';
-import {mealModel} from './meal-model.js?v=a5c1bdd70f61';
+import {inherited} from './pet-traits.js?v=00fbd7007e0b';
+import {brilliantCut} from './gem-cut.js?v=00fbd7007e0b';
+import {sculpted} from './sculpt.js?v=00fbd7007e0b';
+import {armSkin,legSkin} from './figure.js?v=00fbd7007e0b';
+import {hairOf,shirtOf} from './garment-colors.js?v=00fbd7007e0b';
+import {tailoring} from './tailoring.js?v=00fbd7007e0b';
+import {atelier} from './atelier.js?v=00fbd7007e0b';
+import {compactSurface,raw} from './mesh-lod.js?v=00fbd7007e0b';
+import {picture} from './picture.js?v=00fbd7007e0b';
+import {hairLocks} from './runway.js?v=00fbd7007e0b';
+import {gait} from './locomotion.js?v=00fbd7007e0b';
+import {makePet,animatePet,petGrowth} from './pets.js?v=00fbd7007e0b';
+import {velvet,plush} from './pet-look.js?v=00fbd7007e0b';
+import {adorn} from './finery.js?v=00fbd7007e0b';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=00fbd7007e0b';
+import * as T from './three.module.min.js?v=00fbd7007e0b';
+import {RoundedBoxGeometry} from './rounded.js?v=00fbd7007e0b';
+import {thumb} from './food-art.js?v=00fbd7007e0b';
+import {mealModel} from './meal-model.js?v=00fbd7007e0b';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -84,13 +85,14 @@ export function studio({compact=false,redraw,distant=false}={}){
   const map=tex(key,512,512,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
    if(!fabrics.has(pattern)){
-    const image=new Image();
-    image.decoding='async';
-    fabrics.set(pattern,new Promise(resolve=>{
-     image.onload=()=>resolve(image);
-     image.onerror=()=>resolve(null);
-     image.src='art/'+pattern+'.webp'
-    }))
+    const request=picture('art/'+pattern+'.webp');
+    fabrics.set(pattern,request);
+    // The sheet is large once decoded. Keep it only while neighbouring pieces
+    // of the same outfit are likely to ask for it.
+    request.then(image=>setTimeout(()=>{
+     if(fabrics.get(pattern)===request)fabrics.delete(pattern);
+     image?.close?.()
+    },4000))
    }
    fabrics.get(pattern).then(image=>{
     if(!image)return;
@@ -198,7 +200,7 @@ export function studio({compact=false,redraw,distant=false}={}){
   // Preserve shared vertices of indexed primitives when merging static geometry.
   const indices=vertices>65535?new Uint32Array(n):new Uint16Array(n);
   const joints=bindings&&new Uint16Array(vertices*4),weights=bindings&&new Float32Array(vertices*4);
-  const a=new Float32Array(vertices*stride),v=V(0,0,0);let offset=0,cursor=0;
+  const a=new Float32Array(vertices*stride);let offset=0,cursor=0;
   for(const m of all){
    const matrix=new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld);
    const normal=new T.Matrix3().getNormalMatrix(matrix),g=m.geometry,c=m.material.color;
@@ -215,18 +217,31 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
    // A mirrored piece loses its negative scale after merging. Reverse winding
    // here so the renderer still culls the back of the left curl, thumb and wing.
+   const source=g.index?.array;
    for(let i=0;i<total;i++){
     const j=mirrored?i+2-2*(i%3):i;
-    indices[cursor++]=base+(g.index?g.index.getX(j):j)
+    indices[cursor++]=base+(source?source[j]:j)
    }
-   for(let k=0;k<g.attributes.position.count;k++){
-    v.fromBufferAttribute(g.attributes.position,k).applyMatrix4(matrix).toArray(a,offset);
-    v.fromBufferAttribute(g.attributes.normal,k).applyNormalMatrix(normal).toArray(a,offset+3);
-    if(woven){
-     a[offset+6]=g.attributes.uv.getX(k);a[offset+7]=g.attributes.uv.getY(k)
-    }else if((proxy||bindings)&&g.attributes.color)v.fromBufferAttribute(g.attributes.color,k).toArray(a,offset+6);
-    else c.toArray(a,offset+6);
-    offset+=stride
+   // This runs for every vertex of a new outfit, pet or fish, on the frame that
+   // shows it. Work on the raw arrays instead of one vector object per read.
+   const count=g.attributes.position.count,e=matrix.elements,q=normal.elements;
+   const pos=raw(g.attributes.position),nor=raw(g.attributes.normal);
+   const extra=woven?raw(g.attributes.uv):(proxy||bindings)&&g.attributes.color?raw(g.attributes.color):null;
+   for(let k=0;k<count;k++,offset+=stride){
+    let i=pos.offset+k*pos.stride,x=pos.array[i],y=pos.array[i+1],z=pos.array[i+2];
+    const w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);
+    a[offset]=(e[0]*x+e[4]*y+e[8]*z+e[12])*w;
+    a[offset+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*w;
+    a[offset+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*w;
+    i=nor.offset+k*nor.stride;x=nor.array[i];y=nor.array[i+1];z=nor.array[i+2];
+    const nx=q[0]*x+q[3]*y+q[6]*z,ny=q[1]*x+q[4]*y+q[7]*z,nz=q[2]*x+q[5]*y+q[8]*z;
+    const unit=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
+    a[offset+3]=nx*unit;a[offset+4]=ny*unit;a[offset+5]=nz*unit;
+    if(extra){
+     i=extra.offset+k*extra.stride;
+     a[offset+6]=extra.array[i];a[offset+7]=extra.array[i+1];
+     if(!woven)a[offset+8]=extra.array[i+2]
+    }else{a[offset+6]=c.r;a[offset+7]=c.g;a[offset+8]=c.b}
    }
    if(!proxy){if(!m.isSkinnedMesh)m.removeFromParent();if(!g.shared)g.dispose()}
   }

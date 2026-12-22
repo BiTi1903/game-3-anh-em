@@ -1,19 +1,26 @@
-import {serverNow} from './clock.js?v=a5c1bdd70f61';
-import {frameGate,habitatBudget} from './scene-surface.js?v=a5c1bdd70f61';
-import {present} from './frame-meter.js?v=a5c1bdd70f61';
-import * as T from './three.module.min.js?v=a5c1bdd70f61';
-import {studio,group} from './models.js?v=a5c1bdd70f61';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=a5c1bdd70f61';
-import {frameBudget} from './frame-budget.js?v=a5c1bdd70f61';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=a5c1bdd70f61';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=a5c1bdd70f61';
+import {serverNow} from './clock.js?v=00fbd7007e0b';
+import {frameGate,habitatBudget} from './scene-surface.js?v=00fbd7007e0b';
+import {present} from './frame-meter.js?v=00fbd7007e0b';
+import * as T from './three.module.min.js?v=00fbd7007e0b';
+import {studio,group} from './models.js?v=00fbd7007e0b';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=00fbd7007e0b';
+import {frameBudget} from './frame-budget.js?v=00fbd7007e0b';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=00fbd7007e0b';
+import {picture} from './picture.js?v=00fbd7007e0b';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=00fbd7007e0b';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
 // scenery, food and animals share the same camera and depth buffer.
 function water(scene){
- const image=new T.TextureLoader().load('art/lagoon.webp');
- image.colorSpace=T.SRGBColorSpace;
+ const image=new T.Texture();
+ // WebGL ignores flipY for bitmaps, so the shader reads the picture top down.
+ image.colorSpace=T.SRGBColorSpace;image.flipY=false;
+ let closed=false;
+ picture('art/lagoon.webp').then(art=>{
+  if(!art||closed)return art?.close?.();
+  image.image=art;image.needsUpdate=true
+ });
  const uniforms={map:{value:image},clock:{value:0},aspect:{value:1},tint:{value:new T.Color()}};
  const palettes=[0xffffff,0x87ffdc,0xe1abff,0x899bf7,0xffcc94].map(t=>new T.Color(t));
  const sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -30,7 +37,7 @@ function water(scene){
     float ray=pow(max(0.,sin(37.*p.x+9.*p.y+.55*sin(phase*.24+p.x*14.))),8.)*.12;
     float caustic=sin(p.x*47.+phase)*cos(p.y*56.+p.x*10.-clock*.6);
     ray+=.075*smoothstep(.62,1.,caustic);
-    vec3 reef=texture2D(map,p+.5).rgb;
+    vec3 reef=texture2D(map,vec2(p.x+.5,.5-p.y)).rgb;
     float glow=smoothstep(.33,1.,tc.y)*(.7+.3*sin(9.*tc.x+clock*.27));
     reef=mix(reef,vec3(.24,1.,.92),glow*.31);
     reef=mix(reef,vec3(.02,.12,.37),.32*(1.-tc.y));
@@ -43,7 +50,7 @@ function water(scene){
  return {update(t,aspect,tank){
   uniforms.clock.value=t;uniforms.aspect.value=aspect/(image.image?image.image.width/image.image.height:1);
   uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiply(palettes[tank.region])
- },dispose:()=>image.dispose()}
+ },dispose(){closed=true;image.image?.close?.();image.dispose()}}
 }
 
 export function reefScene(canvas,tank,events,surfaceLease){
