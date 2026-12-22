@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {traits,talent} from '../public/pet-traits.js';
 import {habitats,homeFor,homeYield,eggs,levels,crops,tend,petLevel,sweep,islandStatus} from '../public/farm.js';
+import {foodRule} from '../public/fish-food.js';
 import {studio} from '../public/models.js';
 import {Scene,Box3} from '../public/three.module.min.js';
 import {buildIsland} from '../public/pet-islands.js';
 
 const reload=u=>player(JSON.parse(JSON.stringify(u)));
-const resident=(hatched,extra={})=>player({farm:{nursery:2,hatched,harvests:85,stars:55,stock:crops.map(()=>2),...extra}});
+const resident=(hatched,extra={})=>player({farm:{nursery:2,hatched,harvests:85,stars:55,foodRule,stock:crops.map(()=>2),...extra}});
 test('Each species has its own progression and a home benefit with two unlocks and awakening',()=>{
  const titles=new Set();
  for(const {pet} of eggs){

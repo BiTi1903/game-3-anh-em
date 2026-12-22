@@ -2,6 +2,24 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Cân bằng cám, phần ăn, ngọc và thêm bán cá
+
+PR_LINK
+
+- **Đặt lại cám và phần ăn của mọi người chơi.** Lần đầu bản lưu nạp vào bản này, phần ăn về 20 (người chưa hái cây nào giữ mức đang có, tối đa 20), cám về đầy phần tự hồi theo cấp bể (5–25 viên) và dự trữ về 0. Sao, ngọc, nông sản, món trong kho, cá và Pet giữ nguyên. Số cũ nằm lại trong bản lưu ở `farm.foodBefore` và `aquarium.rations.before`. Dấu đã đặt lại là `farm.foodRule` và `aquarium.rations.rule`, lấy từ `foodRule` trong `public/fish-food.js`, nên mỗi bản lưu chỉ bị đặt lại một lần.
+- **Nguồn cám.** Tự hồi 1 viên mỗi 20 phút thay vì 3 phút, tức 72 viên một ngày. Bể 20 cá ăn khoảng 60 viên.
+- **Nguồn phần ăn** (`public/farm-catalog.js`, `public/farm.js`). Xay trả ít hơn, cây ngắn ngày cần 2–3 cây một mẻ. Món nấu, ca làm trên đảo, thám hiểm, mật dâu và đổi hạt hiếm đều giảm. Thưởng phần ăn khi hái tính theo thời gian cây lớn, phần lẻ cộng dồn ở `farm.crumbs`. Mỗi ca nhận tối đa 8, 10, 15 hoặc 24 phần. Kho thức ăn chứa 100–250 phần theo cấp kho, thiếu chỗ thì chưa xay hay đổi món.
+- **Bốn món ăn** (`dishes` trong `public/fish-food.js`): Cám viên no 8 giờ, Rau vườn 12 giờ, Bánh tảo 18 giờ, Tiệc biển 24 giờ. Trước đây món nào cũng no 6 giờ. Chọn món ngay trên thanh dưới khi đang cho ăn hoặc trong bảng Thức ăn. Cá ăn lại sau một phần tư thời gian no, riêng cá cấp 1 sau 5 phút để lớn nhanh. Từ lúc hết no đến lúc đói lả vẫn là 42 giờ. Sảnh chỉ nhắc "Cho ăn" khi cá đói từ một nửa.
+- **Pet cấp 10** no 8–24 giờ theo nông sản, trước đây ăn lại sau 30 giây. Pet đang lớn ăn như cũ để không chậm lên cấp.
+- **Ngọc theo thời gian** gấp ba: 3–21 ngọc mỗi giờ một cá, trước là 1–7. Vỏ trai chứa 720–6.000 ngọc theo cấp bể, trước là 720 ở mọi cấp.
+- **Bán cá** ở Cửa hàng và trong bảng thông tin cá, có hỏi lại. Giá theo cấp, tối đa khoảng nửa giá mua, cộng thêm khi tiến hóa hoặc ánh kim. Bán được cá trong bể phụ. Không bán được con cuối cùng hoặc con đang lặn.
+- **Mua cá** thì cá rơi từ trên mặt nước xuống rồi mới bơi (`public/reef.js`, `public/tank-view.js`). Máy bật giảm chuyển động thì cá hiện ngay.
+- **Bỏ nút "Cho cả đàn ăn"** và `feedSchool` trong `public/world.js`. Bước `school` trong nhật ký cũ vẫn phát lại được. "Cho cả đảo ăn" ở Đảo Pet giữ nguyên.
+- `worker/world.js`: trang mở từ trước bản này không gửi các dấu mới, máy chủ tự bù từ bản đã lưu để không từ chối lần lưu hồ sơ của họ.
+- Tính thử bằng luật cũ và mới với cùng kịch bản: người chơi vừa (12 cá, 3 lần vào, 40 phút một ngày) từ dư khoảng 6.000 phần ăn mỗi ngày còn dừng ở mức đầy kho 175, ngọc từ khoảng 1.500 lên 3.000 một ngày. Người chơi rất nhiều (20 cá cấp cao, cho ăn mỗi 5 phút suốt 2 giờ) có tổng ngọc giảm khoảng 10% vì cá ăn ít bữa hơn, phần theo thời gian thì tăng 3,5 lần.
+- Bài kiểm tra: sửa kỳ vọng của 28 bài theo số mới, không xóa bài nào. Bài về nút "Cho cả đàn ăn" đổi thành cho từng con ăn. Thêm 4 bài ở `tests/batch-care.test.mjs` và 2 bài ở `scripts/check-islands.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, bản lưu thật của người chơi, cân bằng khi nhiều người chơi thật trong vài ngày.
+
 ## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
 
 [PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)

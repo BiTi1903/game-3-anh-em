@@ -585,7 +585,7 @@ test('A save played under older rules keeps its valid actions and stores the ser
  assert.ok(tend(user,1,'mill',1,0,now+1));
  const second=await write(user,2);
  assert.equal(second.status,200);assert.equal(second.rebased,true);
- assert.equal(read().farm.stock[1],expected.stock[1]-1);
+ assert.equal(read().farm.stock[1],expected.stock[1]-2);
  assert.equal(read().worldSeq,4)
 });
 test('A rebased save never stores edited balances, pets or a repeated journal',async()=>{
@@ -606,7 +606,7 @@ test('A rebased save never stores edited balances, pets or a repeated journal',a
 test('A long old journal continues through checkpoints when one step is refused',async()=>{
  const {tend}=await import('../public/farm.js');
  const {progressSender,recordStep,batchSize}=await import('../public/activity.js');
- const {user,read,write}=await worldSave({nursery:2,hatched:[1],harvests:20,fed:{1:65},affection:{1:100},stock:[60]});
+ const {user,read,write}=await worldSave({nursery:2,hatched:[1],harvests:20,fed:{1:65},affection:{1:100},stock:[240]});
  recordStep(user,Date.now(),0,1,'meal',0,0);
  for(let i=0;i<batchSize+3;i++)assert.ok(tend(user,1,'mill',0));
  const {db,headers,sql}=await sandbox(),id='1'.repeat(64);
@@ -618,7 +618,7 @@ test('A long old journal continues through checkpoints when one step is refused'
  })(data,1,steps);
  assert.equal(result.rebased,true);
  const saved=JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
- assert.equal(saved.farm.stock[0],60-batchSize-3);assert.equal(saved.worldSeq,steps.length)
+ assert.equal(saved.farm.stock[0],240-3*(batchSize+3));assert.equal(saved.worldSeq,steps.length)
 });
 test('A device with a wrong clock keeps its actions but gains no time',async()=>{
  const {tend}=await import('../public/farm.js');

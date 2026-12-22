@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {offer,options,retiredKey,priceOf} from '../public/closet.js';
 import {petDiet} from '../public/pet-traits.js';
-import {habitats,homeYield,eggs,tasks,recipes,tend,petLevel,canBreed} from '../public/farm.js';
+import {habitats,homeYield,eggs,tasks,recipes,crops,perkSeconds,tend,petLevel,canBreed} from '../public/farm.js';
+import {foodRule} from '../public/fish-food.js';
 import {validEconomy} from '../worker/economy.js';
 
 const reload=u=>player(JSON.parse(JSON.stringify(u)));
+// Harvest perks pay one portion per half hour of growing. Count the remainder too.
+const perksPaid=f=>f.food*perkSeconds+(f.crumbs||0);
 test('Old profiles keep farm inventory and kitchen timers but start with an empty hatchery',()=>{
  const before=player({coins:4000,xp:2000,tasksDone:80});
  before.farm={hatched:[1,12,15],fed:{1:65},helper:1,nest:{index:1,ready:1},trip:{id:1,ready:3},harvests:18,
-  stock:[3,5],food:16,stars:11,barn:1,plots:[{crop:2,ready:3000}],queue:[{index:1,ready:3000}]};
+  stock:[3,5],food:16,foodRule,stars:11,barn:1,plots:[{crop:2,ready:3000}],queue:[{index:1,ready:3000}]};
  before.look[32]=1;before.look[51]=3;
  const next=reload(before);
  assert.equal(next.look[32],0);assert.equal(next.look[51],0);
@@ -116,7 +119,7 @@ test('Retired pieces are removed from saves and favorites without a refund or a 
  after.purchases=[];assert.equal(validEconomy(after,before),false)
 });
 
-test('Awakening is paid once per max-level pet and only the garden helper grants food',()=>{
+test('Awakening is paid once per max-level pet and only the garden helper grants food by growing time',()=>{
  let u=player({farm:{nursery:2,hatched:[1,2],fed:{1:65,2:50},harvests:25,stars:50,stock:[0,0,0,0,0,4,0,0,2]}});
  u.look[32]=1;
  assert.equal(tend(u,2,'awaken'),false);
@@ -127,15 +130,15 @@ test('Awakening is paid once per max-level pet and only the garden helper grants
  for(const id of [1,2]){
   assert.ok(tend(u,id,'helper'));
   assert.ok(tend(u,id,'plot',id,0,100));
-  const food=u.farm.food;
+  const food=perksPaid(u.farm);
   assert.ok(tend(u,id,'plot',id,0,15100));
-  assert.equal(u.farm.food-food,id===1?3:1)
+  assert.equal(perksPaid(u.farm)-food,(id===1?3:1)*crops[0].seconds)
  }
 });
 
 test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',t=>{
  t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
- let u=player({farm:{harvests:17,growth:299,stars:40,cooked:1}});
+ let u=player({farm:{harvests:17,growth:299,stars:40,cooked:1,foodRule}});
  assert.equal(tend(u,0,'improve',1),false);
  assert.equal(tend(u,0,'plot',6),false);
  assert.ok(tend(u,0,'plot',3,0,0));
@@ -146,18 +149,18 @@ test('Higher terraces unlock in order, keep upgrades and award bonuses within st
  assert.equal(u.farm.stars,25);assert.equal(tend(u,0,'improve',2),false);
  assert.equal(tend(u,0,'improve',3),false);
  assert.ok(tend(u,0,'plot',6,0,0));assert.ok(tend(u,0,'plot',6,0,15000));
- assert.equal(u.farm.food,2);
- u=player({farm:{harvests:75,nursery:2,hatched:[1],fed:{1:5},stock:[21]}});
+ assert.equal(perksPaid(u.farm),2*crops[0].seconds);
+ u=player({farm:{harvests:75,nursery:2,hatched:[1],fed:{1:5},stock:[19,0,1,1]}});
  for(const i of [9,12,13])assert.ok(tend(u,1,'plot',i,0,0));
  assert.ok(!tend(u,1,'water',0,0,0));
  for(const i of [9,12,13])assert.ok(tend(u,1,'sprinkle',i,0,0));
  for(const i of [12,9])assert.ok(tend(u,1,'plot',i,0,7500));
- assert.equal(u.farm.stock[0],24);assert.equal(u.farm.stars,1);
+ assert.equal(u.farm.stock[0],22);assert.equal(u.farm.stars,1);
  assert.equal(tend(u,1,'plot',13,0,7500),false);
- assert.ok(tend(u,1,'mill',0));
+ assert.ok(tend(u,1,'mill',2));
  assert.equal(tend(u,1,'plot',13,0,7500),false);
  assert.ok(u.farm.plots[13]);
- assert.ok(tend(u,1,'mill',0));assert.ok(tend(u,1,'plot',13,0,7500));
+ assert.ok(tend(u,1,'mill',3));assert.ok(tend(u,1,'plot',13,0,7500));
  assert.equal(u.farm.stock[0],24)
 });
 

@@ -146,10 +146,10 @@ test('The bakery finishes jobs in order across reloads and grants each portion o
  u=player(JSON.parse(JSON.stringify(u)));
  assert.ok(!act('take',15999));
  assert.ok(act('take',16000));
- assert.equal(u.farm.food,5);
+ assert.equal(u.farm.food,2);
  assert.ok(!act('take',16000));
  assert.ok(act('take',46000));
- assert.equal(u.farm.food,15);
+ assert.equal(u.farm.food,6);
  assert.ok(!act('take',47000))
 });
 
@@ -200,12 +200,13 @@ test('Pet diets and simultaneous island jobs remain independent across saves and
  const {gardenState,tend,crops,eggs,petWork,homeFor,shiftFor,jobTarget,habitats,islandPrize}=await import('../public/farm.js');
  const {petDiet}=await import('../public/pet-traits.js');
  const {validWorld}=await import('../worker/world.js');
- const now=Date.now();
+ const {foodRule}=await import('../public/fish-food.js');
+ const now=Date.now(),digest=8*3600000;
  for(const {pet,need} of eggs){
   const foods=petDiet(pet);
   assert.ok(foods.length>=1&&foods.length<=2&&new Set(foods).size===foods.length);
   assert.ok(foods.some(i=>crops[i].need<=need));
-  const base={islandSeason:1,farm:gardenState({nursery:2,hatched:[pet],harvests:240,food:9,stock:crops.map(()=>1)})};
+  const base={islandSeason:1,farm:gardenState({nursery:2,hatched:[pet],harvests:240,food:9,foodRule,stock:crops.map(()=>1)})};
   for(const index of foods){
    const u={...structuredClone(base),_steps:[]};
    assert.ok(tend(u,pet,'meal',index,0,now));
@@ -226,14 +227,14 @@ test('Pet diets and simultaneous island jobs remain independent across saves and
  assert.ok(tend(u,1,'work',0,0,now));
  assert.equal(tend(u,1,'meal',0,0,now),false);
  assert.ok(tend(u,3,'meal',0,0,now));
- assert.equal(tend(u,3,'meal',0,0,now+29999),false);
- assert.ok(tend(u,3,'meal',0,0,now+30000));
+ assert.equal(tend(u,3,'meal',0,0,now+digest-1),false);
+ assert.ok(tend(u,3,'meal',0,0,now+digest));
  assert.equal(u.farm.fed[3],65);
  assert.equal(shiftFor(u.farm,1).id,1);
  assert.equal(u.farm.stock[0],1);
  // A legacy shift can overlap a new, shorter shift. The player can claim
  // either one first, without the helper taking credit for a different pet.
- const previous={islandSeason:1,farm:{nursery:2,harvests:9,stock:[2],hatched:[1,2,3],fed:{3:65},
+ const previous={islandSeason:1,farm:{nursery:2,harvests:9,foodRule,stock:[2],hatched:[1,2,3],fed:{3:65},
   homes:[{id:1,level:1,ready:now+60000},null,null,null]}};
  const actor={...structuredClone(previous),_steps:[]};
  actor.farm=gardenState(actor.farm);
