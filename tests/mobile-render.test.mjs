@@ -88,3 +88,15 @@ test('every compressed textile has a complete sRGB mip chain and rejects malform
   assert.equal(fabricTexture(data),null)
  }
 });
+
+test('Idle work still runs on a phone that never has nine spare milliseconds',async()=>{
+ const {idleSlot}=await import('../public/render-idle.js');
+ const old={request:globalThis.requestIdleCallback,document:globalThis.document};
+ globalThis.document={hidden:false};
+ globalThis.requestIdleCallback=run=>setTimeout(()=>run({didTimeout:false,timeRemaining:()=>2}),40);
+ try{
+  const start=performance.now();
+  await new Promise(done=>idleSlot().schedule(done));
+  assert.ok(performance.now()-start>=600)
+ }finally{globalThis.requestIdleCallback=old.request;globalThis.document=old.document}
+});

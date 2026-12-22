@@ -238,3 +238,13 @@ test('a picture that cannot load resolves to nothing',async t=>{
  globalThis.fetch.mock.mockImplementation(async()=>{throw new Error('offline')});
  assert.equal(await picture('art/missing.webp'),null)
 });
+
+test('Dressing an outfit does not cost the mirror its resolution',()=>{
+ const plan=frameBudget({floor:.625});
+ let now=1000;
+ plan.settle(now,1500);
+ for(let i=0;i<8;i++)plan.due(now+=120);
+ assert.equal(plan.scale,1);
+ for(let i=0;i<30;i++)plan.due(now+=120);
+ assert.ok(plan.scale<1)
+});
