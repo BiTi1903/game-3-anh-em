@@ -41,6 +41,7 @@ export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
 export const tankLimits=[3,5,10,15,20];
 export const fishLimit=t=>Math.max(tankLimits[t.rank]??20,t.cap||0);
+export const nextRoom=t=>t.rank<4?fishLimit({rank:t.rank+1,cap:t.cap})-fishLimit(t):0;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
 // The dirt value is authoritative. IDs only describe which patches remain.
@@ -128,7 +129,7 @@ export function aquarium(raw={},now=Date.now()){
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
  const dirt=count(raw.dirt,filtration({rank}));
  return {version:2,fish,reserve,seen,rank,...(cap>(tankLimits[rank]??20)?{cap}:{}),rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
-  ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit)}}:{}),
+  ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit),...(count(raw.tide.tip,99)?{tip:count(raw.tide.tip,99)}:{})}}:{}),
   ...(raw.wiped?{wiped:true}:{}),...(count(raw.silt,2)?{silt:count(raw.silt,2)}:{}),
   pearls:count(raw.pearls),dirt,...patchState({rank,dirt,patches:raw.patches}),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
@@ -235,7 +236,7 @@ export function care(t,action,id,now=Date.now(),args={}){
  if(now<t.tide.at)return false;
  const lost=t.fish.some(f=>!lifeLeft(f,now));
  if(lost!==(action==='watch'))return false;
- let bank=accrued(t,now);
+ let bank=accrued(t,now),tip=t.tide.tip||0;
  if(lost){
   t.fish=t.fish.filter(f=>lifeLeft(f,now)>0);
   // There must be a swimmer available even when the only survivor is diving.
@@ -246,10 +247,13 @@ export function care(t,action,id,now=Date.now(),args={}){
  }else if(action==='income'){
   const amount=Math.min(999999-t.pearls,Math.floor(bank/unit));
   if(!amount)return false;
-  const extra=args.pearlBonus?Math.max(1,Math.round(amount*args.pearlBonus/100)):0;
+  // Carry hundredths of a bonus pearl, so many small collections pay the
+  // same as one large collection.
+  tip+=amount*(args.pearlBonus||0);
+  const extra=Math.floor(tip/100);tip%=100;
   t.pearls=Math.min(999999,t.pearls+amount+extra);bank-=amount*unit
  }else if(!changeTank(t,action,id,now,args))return false;
- t.tide={at:now,bank};
+ t.tide={at:now,bank,...(tip?{tip}:{})};
  return true
 }
 function changeTank(tank,action,id,now,args){
