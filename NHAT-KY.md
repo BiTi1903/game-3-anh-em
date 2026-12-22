@@ -10,6 +10,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Tên và trạng thái đóng của Nông trại, Pet, Nuôi cá đặt từ trang quản trị vẫn hiện khi đảo đang có nhãn báo.
 - Màn hình dọc hẹp hơn 360 px ẩn nút âm thanh ở sảnh, vẫn bật tắt được trong Cài đặt.
 - Đã xem trên trình duyệt ở 10 cỡ màn hình từ 320×568 đến 1920×1080, phòng 1, 2 và 4 người. Chưa thử trên điện thoại thật và Safari.
+
 ## 22/12/2026 · Thêm skill làm giao diện cho Claude
 
 [PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
