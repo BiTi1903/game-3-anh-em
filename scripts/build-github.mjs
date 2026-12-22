@@ -2,6 +2,7 @@
 import {transform} from 'esbuild';
 import {packPages} from './pack-pages.mjs';
 import {packModels} from './pack-models.mjs';
+import {packAssets} from './pack-assets.mjs';
 import production from '../production.json' with {type:'json'};
 const {api}=production;
 if(!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(api)||!api.startsWith('https://'+production.service+'.'))throw Error('Sai địa chỉ Worker');
@@ -45,16 +46,14 @@ await cp(out+'3 Anh Em.apk',out+'anh-3-3d.apk');
 await edit('voice.js',s=>s.replace("key,location.href","key,'"+api+"'"));
 await edit('kitchen-link.js',s=>s.replace("code,location.href","code,'"+api+"'"));
 await edit('live.js',s=>s.replace("payload.code,location.href","payload.code,'"+api+"'"));
-await edit('mobile.js',s=>s.replace("register('/sw.js'",`register(location.pathname.startsWith('${home}')?'${home}sw.js':'./sw.js'`));
+await edit('mobile.js',s=>s.replace("register('/sw.js'",`register((location.pathname.startsWith('${home}')?'${home}sw.js':'${assets}sw.js')`));
 await edit('app/offline.html',s=>s.replace('src="/app/','src="'+assets+'app/'));
 // A service worker must live under its navigation scope. The public site's
 // worker imports this same script, while images and fonts stay in the project.
-await edit('sw.js',s=>`const base='${assets}',scope=new URL(self.registration.scope).pathname;\n`+s
- .replace("prefix='anh3-art-'","prefix='anh3-art-'+scope+'-'")
- .replaceAll("'/app/","'"+assets+"app/").replaceAll("'/art/","'"+assets+"art/")
- .replace("u.pathname.startsWith('/api/')","!(req.mode==='navigate'?u.pathname.startsWith(scope):u.pathname.startsWith(base))")
- .replace(".includes(u.pathname)",".includes(u.pathname.slice(scope.length-1))")
- .replace(".test(u.pathname)",".test(u.pathname.slice(base.length-1))"));
+await edit('sw.js',s=>s.replace("const base='/'","const base='"+assets+"'")
+ .replace("prefix='anh3-art-'","prefix='anh3-art-'+new URL(self.registration.scope).pathname+'-'")
+ .replaceAll("'/app/","'"+assets+"app/"));
+await edit('asset-release.js',s=>s.replace("revision=''","revision='"+revision+"'"));
 const models=await packModels(out);
 console.log('Đã dựng sẵn '+models.count+' mô hình 3D, '+(models.bytes/1e6).toFixed(1)+' MB.');
 await packPages(out);
@@ -126,5 +125,7 @@ await writeFile(out+'dao-bi-an/index.html',shell);
 await cp(out+'dao-bi-an-3.5.0.apk',out+'dao-bi-an/dao-bi-an-3.5.0.apk');
 await writeFile(out+'dao-bi-an/sw.js',`importScripts('${assets}sw.js');\n`);
 for(const [,file] of sheets)await rm(out+file);
+const kept=await packAssets(out,revision);
+console.log('Danh sách tài nguyên: '+kept.files+' tệp, '+(kept.bytes/1e6).toFixed(1)+' MB.');
 await writeFile(out+'.nojekyll','');
 console.log('Đã đóng gói bản GitHub Pages, có chơi online và chơi trên máy.');
