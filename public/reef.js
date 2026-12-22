@@ -5,7 +5,7 @@ import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
 import {rendererFor,constrained,softwareDriver} from './render.js';
 import {frameBudget} from './frame-budget.js';
-import {swimmer,reef,schoolModels} from './reef-models.js';
+import {swimmer,reef,schoolModels,forgetShapes} from './reef-models.js';
 import {water} from './reef-water.js';
 import {level,wait,nature,filtration,weak} from './aquarium.js';
 import {wideScene} from './terrain-view.js';
@@ -560,6 +560,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();
    spare.clear();school.clear();
+   forgetShapes(kit);forgetShapes(fine);
    kit.dispose(scene);if(fine!==kit)fine.dispose(new T.Group());
    if(surfaceLease)surfaceLease.release();else{renderer.dispose();renderer.forceContextLoss()}
   }}

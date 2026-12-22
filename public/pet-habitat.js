@@ -154,7 +154,8 @@ export function habitatScene(user){
   const crop=terrainWindow(camera,landCamera);
   // A close-up must retain enough source pixels. The animal rigs and
   // picking rays always use the full, live camera.
-  if(!crop||target.width*crop.w<canvas.width*.68||target.height*crop.h<canvas.height*.68)return false;
+  const keep=moving?.34:.68;
+  if(!crop||target.width*crop.w<canvas.width*keep||target.height*crop.h<canvas.height*keep)return false;
   target.texture.offset.set(crop.x,crop.y);
   target.texture.repeat.set(crop.w,crop.h);
   return true
@@ -167,7 +168,8 @@ export function habitatScene(user){
  function showBitmap(){
   if(!bitmap)return false;
   const crop=terrainWindow(camera,landCamera);
-  if(!crop||bitmap.width*crop.w<canvas.width*.68||bitmap.height*crop.h<canvas.height*.68)return false;
+  const keep=moving?.34:.68;
+  if(!crop||bitmap.width*crop.w<canvas.width*keep||bitmap.height*crop.h<canvas.height*keep)return false;
   if(backdrop.width!==canvas.width)backdrop.width=canvas.width;
   if(backdrop.height!==canvas.height)backdrop.height=canvas.height;
   const ctx=backdrop.getContext('2d'),{width:w,height:h}=bitmap;
@@ -211,8 +213,9 @@ export function habitatScene(user){
     // Three renders it behind the moving actors.
     // Leave a margin for the care panel. Opening it or changing the
     // resident can usually reuse this render instead of repainting the island.
-    const pad=terrainPadding(camera.zoom);
-    const w=Math.ceil(canvas.width*pad),h=Math.ceil(canvas.height*pad);
+    // Fingers that tilt the view repaint it on every frame, at fewer pixels.
+    const pad=terrainPadding(camera.zoom),size=pad*(moving?.6:1);
+    const w=Math.ceil(canvas.width*size),h=Math.ceil(canvas.height*size);
     target??=landTarget(w,h);
     target.setSize(w,h);
     landCamera.copy(camera);
@@ -231,6 +234,12 @@ export function habitatScene(user){
   }
  }
  let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
+ // While the player zooms, tilts or pans, the ground makes do with fewer pixels
+ // and only the chosen pet keeps its joints. Both return once the view rests.
+ let moving=false,restAt=0;
+ function touchView(){
+  moving=true;restAt=performance.now()+150;settle=Math.max(settle,restAt+60)
+ }
  const light=new T.DirectionalLight(0xffebcb,1.95);
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xbfeaff,1.02);
@@ -553,6 +562,7 @@ export function habitatScene(user){
   }
   if(hidden||cover?.open){covered=true;return}
   if(covered){dirty=true;covered=false;pacing.reset()}
+  if(moving&&now>restAt){moving=false;dirty=rebuild=true}
   // Pay for at most one new resident per frame after drawing the selected one.
   // Keep a GPU slot free for a new camera or selection on constrained
   // devices. Coalesce gestures while both submissions are in flight.
@@ -707,7 +717,7 @@ export function habitatScene(user){
    }
    const far=side<75||Math.abs(point.x)>.78||a.z<.5;
    const resting=a.id===active&&!highlight;
-   const lively=!(!chosen&&!responding&&(small||renderer.cpu||resting||scale<=.71||far&&count>=5||count>7&&scale<.94));
+   const lively=!(!chosen&&!responding&&(small||renderer.cpu||resting||moving&&a.proxy||scale<=.71||far&&count>=5||count>7&&scale<.94));
    // Without joints the prepared model hops and turns in one piece.
    if(lively&&!a.rig&&(!jointless||chosen))jointless=a;
    const rigid=!lively||!a.rig||now<a.rigReady;
@@ -730,7 +740,7 @@ export function habitatScene(user){
    else if(!rigid&&!still&&!rig.parent)body.add(rig);
    if(!rigid&&!still&&(chosen||responding||now>=(a.nextPose||0))){
     rig.animate(reduced&&!responding?0:asleep?0:t);
-    a.nextPose=now+(resting||far?(scale<.875?165:100):count>3?50:0)
+    a.nextPose=now+(resting||far?(scale<.875?165:100):count>3?highlight&&!chosen?80:50:0)
    }
    if(a.pin){
     a.pin.position.set(a.charm===1?-.25:0,body.position.y+.51+(a.charm===3?.08:0),.16);
@@ -747,10 +757,12 @@ export function habitatScene(user){
     button.classList.toggle('labelAbove',above);a.above=above;a.labelHost=button
    }
    const x=Math.round(px),y=Math.round(py);
-   if(side!==a.side||a.screenX!==x||a.screenY!==y){
+   // At home the box is empty and takes no taps, so it can wait for the fingers.
+   if((side!==a.side||a.screenX!==x||a.screenY!==y)&&!(moving&&!button.firstChild)){
     const size=side/petBox;
     button.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+size.toFixed(4)+') translate(-50%,-82%)';
-    if(side!==a.side)button.style.setProperty('--unscale',(1/size).toFixed(4));
+    // Only a visited island writes a name on its pets.
+    if(side!==a.side&&button.firstChild)button.style.setProperty('--unscale',(1/size).toFixed(4));
     a.side=side;a.screenX=x;a.screenY=y
    }
   }
@@ -823,7 +835,7 @@ export function habitatScene(user){
    gestureFrame=requestAnimationFrame(()=>{
     gestureFrame=0;
     if(painting||gate.busy())return;
-    previous=transition=null;
+    previous=transition=null;touchView();
     if(pinch){pitch=pinch.pitch;changeZoom(pinch.zoom)}
     else if(start?.tilt!=null)changePitch(start.tilt);
     else if(start?.pan)move(start.pan)
@@ -871,6 +883,7 @@ export function habitatScene(user){
    wheelFrame=0;
    if(wheelPitch===undefined&&wheelZoom===undefined)return;
    if(wheelPitch!==undefined){pitch=wheelPitch;wheelPitch=undefined}
+   touchView();
    if(wheelZoom!==undefined){zoom=wheelZoom;wheelZoom=undefined;if(zoom<=1)panX=panZ=0}
    previous=transition=null;
    frameIsland()
