@@ -4,6 +4,7 @@ import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
 import {eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
+import {foodRule} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
@@ -45,8 +46,9 @@ test('Filtering same-species fish preserves individual IDs, dive state and upgra
 });
 
 test('A level ten pet can complete its daily meal, with cooldown persisted and replayed',async()=>{
- const now=Date.now();
- const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4,stock:[2]})});
+ // The second meal is eight hours later on the same local day.
+ const now=1800000000000,full=8*3600000;
+ const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4,foodRule,stock:[2]})});
  const u={...structuredClone(previous),_steps:[]};
  assert.ok(tend(u,1,'meal',0,0,now));
  assert.equal(u.farm.stock[0],1);assert.equal(u.farm.fed[1],65);
@@ -55,8 +57,8 @@ test('A level ten pet can complete its daily meal, with cooldown persisted and r
  const {_steps,...next}=u;
  assert.ok(await validWorld(null,'test',previous,next,_steps,now,now));
  const restored=player(structuredClone(next));
- assert.equal(tend(restored,1,'meal',0,0,now+29999),false);
- assert.ok(tend(restored,1,'meal',0,0,now+30000));
+ assert.equal(tend(restored,1,'meal',0,0,now+full-1),false);
+ assert.ok(tend(restored,1,'meal',0,0,now+full));
  assert.equal(restored.tasksDone,count);
  assert.equal(restored.farm.stock[0],0);assert.equal(restored.farm.food,4)
 });
@@ -260,7 +262,7 @@ test('A journal from the previous rules keeps its valid steps under the new limi
 });
 test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet bond, and replays on server',async()=>{
  const now=Date.now();
- const base=player({islandSeason:1,farm:{harvests:8,opened:2,nursery:2,hatched:[1],food:120,stars:0,seeds:0}});
+ const base=player({islandSeason:1,farm:{harvests:8,opened:2,nursery:2,hatched:[1],food:120,foodRule,barn:1,stars:0,seeds:0}});
  const u={...structuredClone(base),_steps:[]};
  assert.ok(tend(u,1,'buyBoostFood',0,0,now));
  assert.equal(u.farm.boosts[0],1);

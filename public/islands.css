@@ -154,7 +154,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .stockActs{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
 #modal .skyFarm .farmStock button{min-height:40px;padding:4px 10px;border-radius:12px;font:800 13px/1.1 Nunito,sans-serif;white-space:nowrap}
 #modal .skyFarm .farmStock article button:enabled{padding-inline:7px}
-#modal .skyFarm .farmStock>button{min-height:52px;background:#fff}
+#modal .skyFarm .farmStock>button{flex-direction:column;gap:3px;min-height:52px;background:#fff}
 #modal .skyFarm .farmStock button:disabled{background:var(--sky);color:#5b7487;opacity:1}
 .foodExchange{margin:4px 0 10px;padding:10px;border-radius:16px;background:var(--sky)}
 .foodExchange h3{margin:0 0 7px;font-size:14px}
@@ -227,13 +227,11 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
  #modal .skyFarm .isleActions button b{position:static}
 }
 
-/* Đảo San Hô: tank tools, the feeding pill and the sheet's tabs. */
+/* Đảo San Hô: tank tools and the sheet's tabs. */
 #tableGames .lagoon footer{position:absolute;inset:auto var(--edge) max(9px,var(--home));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
 #tableGames .lagoon .bar{width:min(100%,560px)}
 #tableGames .lagoon.smallSchool .bar{width:min(100%,460px)}
 .lagoon output{max-width:100%;padding:6px 13px;border-radius:999px;background:var(--shell);color:#fff;font:800 clamp(12px,3.4vmin,14px)/1.2 Nunito,sans-serif;text-align:center;text-wrap:pretty}
-#tableGames .lagoon .schoolFeed{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 18px 4px 14px;border-radius:999px;background:var(--amber);color:var(--sun-ink);font:900 15px/1 Nunito,sans-serif}
-#tableGames .lagoon .schoolFeed[hidden]{display:none}
 .lagoon .reefView{position:absolute;top:calc(var(--top) + 54px);left:var(--edge);display:grid;padding:3px;border:0;border-radius:16px;background:var(--shell)}
 #tableGames .lagoon .reefView button{min-width:40px;min-height:40px;padding:0;border-radius:13px;background:none;color:var(--shell-ink);font-size:17px}
 #tableGames .lagoon .reefView button[data-id="0"]{font-size:13px;font-variant-numeric:tabular-nums}

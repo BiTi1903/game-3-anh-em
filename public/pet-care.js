@@ -6,7 +6,7 @@ import {eggName} from './discoveries.js';
 import {outings} from './island-games.js';
 import {traits,petDiet} from './pet-traits.js';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,pointsText,mealGain,habitats,away,farmDay} from './farm.js';
+ crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js';
 
 export function completedJobs(jobs,now){
  let count=0;
@@ -54,9 +54,10 @@ export function dishes(f,k,level,name,profile=false){
   })():'';
   return evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
    const qty=f.stock[i],left=crops[i].need-f.harvests,gain=mealGain(f,k,i);
-   const hint=qty?'Còn '+qty:left>0?pointsText(f,crops[i].need):'Hết món';
+   const dish=petMeal(i),grown=level===levels.length;
+   const hint=qty?grown?'No '+dish.hours+' giờ · Còn '+qty:'Còn '+qty:left>0?pointsText(f,crops[i].need):'Hết món';
    const action=qty?'Ăn':left>0?'Khóa':'Gieo';
-   const reward=gain?'+'+gain+' XP':'+1 thân thiết';
+   const reward=gain?'+'+gain+' XP':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết';
    return '<button class="petDish" data-farm="'+(qty?'meal':'grow')+'" data-index="'+i+'" data-pet="'+k+'" '+
     (qty?'title="'+reward+'" aria-label="Cho '+name+' ăn '+crops[i].name+', còn '+qty+', '+reward+'"':left>0?'disabled':'')+'>'+
     art(i)+'<span><b>'+crops[i].name+'</b><small>'+hint+'</small></span><strong>'+action+'</strong></button>'

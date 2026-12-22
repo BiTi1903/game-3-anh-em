@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {homeYield,tend,sweep,tierOf,potKey,visitor,receiveGifts} from '../public/farm.js';
 import {aquarium,care,condition,fishLimit} from '../public/aquarium.js';
+import {foodRule} from '../public/fish-food.js';
 import {validEconomy} from '../worker/economy.js';
 import {reefData} from '../public/reef-data.js';
 import {sculpted} from '../public/sculpt.js';
 const reload=value=>JSON.parse(JSON.stringify(value));
-const resident=values=>player({farm:{nursery:2,hatched:[1,2],fed:{1:65,2:6},helper:1,stars:70,harvests:17,stock:[4,4],...values}});
+const resident=values=>player({farm:{nursery:2,hatched:[1,2],fed:{1:65,2:6},helper:1,stars:70,harvests:17,stock:[4,4],foodRule,...values}});
 const now=1800000000000;
 
 test('Existing fish retain progress, individuals can breed, dive and return across reloads',()=>{
@@ -79,7 +80,7 @@ test('The press, fish and home construction share resources without repeated cha
  assert.equal(t.pearls,18);
  assert.equal(condition(t,t.fish[0],now).hunger,0);
  assert.ok(!care(t,'feed',0,now,{farm:u.farm}));
- assert.equal(u.farm.food,19);assert.equal(u.farm.nectar,0);
+ assert.equal(u.farm.food,3);assert.equal(u.farm.nectar,0);
  const house={area:0,kind:0};
  assert.ok(tend(u,1,'build',1,house));
  assert.ok(!tend(u,1,'build',1,house));
@@ -161,7 +162,7 @@ test('Cultivar upgrades and Mist Dragon stack on new sowings, not existing plots
  assert.ok(tend(u,6,'plot',1,0,now));
  assert.equal(u.farm.plots[1].ready,now+9422);
  assert.ok(tend(u,6,'plot',1,0,now+9422));
- assert.equal(u.farm.stock[0],5);assert.equal(u.farm.food,76);
+ assert.equal(u.farm.stock[0],5);assert.deepEqual([u.farm.food,u.farm.crumbs],[74,30]);
  assert.ok(tend(u,6,'millBuild'));
  assert.ok(tend(u,6,'pressUpgrade',1));
  assert.ok(tend(u,6,'press',0,0,now));

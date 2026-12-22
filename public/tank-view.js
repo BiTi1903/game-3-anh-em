@@ -7,11 +7,12 @@ import {reefScene} from './reef.js';
 export function tankView(surface,tank,events){
  const {canvas}=surface,job=afterPaint();
  let view,closed=false,refresh=false,mark=false;
+ const arrivals=[];
  canvas.dataset.focus=events.selected();
  function start(){
   job.cancel();
   if(view||closed||!canvas.isConnected||events.paused())return;
-  view=reefScene(canvas,tank,events,surface);
+  view=reefScene(canvas,tank,events,surface,arrivals);
   if(mark)view.select(events.selected());
   refresh=mark=false
  }
@@ -32,6 +33,8 @@ export function tankView(surface,tank,events){
    if(view&&!events.paused())view.select(id);
    else mark=true
   },
+  // A bought fish drops in once the shop closes and the water is visible.
+  arrive(id){arrivals.push(id)},
   // Feeding only happens in a running scene.
   focusOn(id){view?.focusOn(id)},
   zoom(delta){if(delta)start();view?.zoom(delta)},

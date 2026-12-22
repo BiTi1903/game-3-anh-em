@@ -269,7 +269,7 @@
 @media(max-width:375px){#tableGames .lagoon .reefDepth button{font-size:11px;padding-inline:5px}}
 
 /* The shop uses two static atlases, even with the entire catalog open. */
-.lagoon .reefShelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px auto;max-width:454px}
+.lagoon .reefShelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px auto;max-width:454px}
 #tableGames .lagoon .reefShelves button{background:#e2f2f7;color:#22617c;padding:4px;font-size:13px}
 #tableGames .lagoon .reefShelves [aria-pressed=true]{background:#126781;color:white}
 .lagoon .fishStock{text-align:center;color:#31667b;font:13px Nunito;margin:7px}
@@ -548,10 +548,33 @@
 #tableGames .lagoon .specimens button em{font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:99px;background:#ffffffaa}
 #tableGames .lagoon .specimens button[data-tier].unseen{background:#dce7ed}
 #tableGames .lagoon .specimens small{color:#fff;background:#23506c}
-.lagoon .fishStatusGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
-.lagoon .fishStatusGrid>div{padding:7px 9px;border-radius:12px;background:#ffffff;border:1px solid #d2e4ec;text-align:center}
-.lagoon .fishStatusGrid small{display:block;font-size:11px;color:#4a7387;margin-bottom:2px}
-.lagoon .fishStatusGrid .careTip,.lagoon .fishStatusGrid .pearlPace{margin:0;padding:0;font-size:13px;font-weight:800;color:#124a66;display:block}
+.lagoon .fishNow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 11px;border-radius:12px;background:#fff;border:1px solid #d2e4ec;font-size:13px;color:#124a66}
+.lagoon .fishNow .careTip{margin:0;padding:0;color:inherit}
+.lagoon .fishNow .pearlPace{font-weight:700;color:#0c6b74}
+.lagoon .sellFish{display:grid;justify-items:center;gap:8px;padding:10px 4px 6px;text-align:center}
+.lagoon .sellFish :is(h3,p){margin:0}
+#tableGames .lagoon .sellFish button{width:min(100%,280px);min-height:44px}
+#tableGames .lagoon .sellFish [data-reef=confirm]{background:var(--amber);color:var(--sun-ink)}
+/* Four dishes: above the bar while feeding, and in the pantry sheet. */
+.lagoon .dishPick,.lagoon .dishList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:min(100%,560px)}
+.lagoon .dishPick[hidden]{display:none}
+.lagoon .dishPick{pointer-events:auto}
+/* The clam steps up so the first dish stays free on narrow screens. */
+@media(max-width:700px){#tableGames .lagoon.reefFeeding button.pearlClam[data-stage]{translate:0 -66px}}
+#tableGames .lagoon :is(.dishPick,.dishList) button{display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;min-height:58px;padding:5px 3px;border:0;border-radius:13px;background:#fffef6;color:#184560;font:800 12px/1.15 Nunito,sans-serif;text-align:center}
+#tableGames .lagoon :is(.dishPick,.dishList) button[aria-pressed=true]{background:var(--amber);color:var(--sun-ink)}
+#tableGames .lagoon :is(.dishPick,.dishList) button.short:not([aria-pressed=true]){background:#d7e4e9}
+.lagoon :is(.dishPick,.dishList) :is(b,small){display:block;font-size:12px}
+.lagoon :is(.dishPick,.dishList) small{font-weight:700}
+#tableGames .lagoon .dishList button{background:#e3eff4}
+@media(max-height:445px){#tableGames .lagoon .dishPick button{min-height:44px;grid-template-columns:auto auto;column-gap:6px}#tableGames .lagoon .dishPick button b{grid-column:1/-1}}
+/* The splash where a bought fish breaks the surface. */
+.lagoon .reefSplash{position:absolute;left:-34px;top:-10px;width:68px;height:20px;pointer-events:none}
+.lagoon .reefSplash:before,.lagoon .reefSplash:after{content:'';position:absolute;inset:0}
+.lagoon .reefSplash:before{border:3px solid #ecfdff;border-radius:50%;animation:splashRing .75s ease-out forwards}
+.lagoon .reefSplash:after{inset:0 0 auto;height:46px;background:radial-gradient(circle at 14px 8px,#effdff 3.2px,#0000 4px),radial-gradient(circle at 30px 3px,#effdff 2.2px,#0000 3px),radial-gradient(circle at 46px 10px,#effdff 4.2px,#0000 5px),radial-gradient(circle at 22px 22px,#effdff 2.2px,#0000 3px),radial-gradient(circle at 38px 26px,#effdff 3.2px,#0000 4px),radial-gradient(circle at 54px 24px,#effdff 1.7px,#0000 2.5px),radial-gradient(circle at 30px 38px,#effdff 2.2px,#0000 3px);animation:splashBubbles .9s ease-out forwards}
+@keyframes splashRing{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes splashBubbles{from{transform:translateY(4px) scale(.5);opacity:1}to{transform:translateY(34px) scale(1.1);opacity:0}}
 .lagoon .fishRuleHint{margin:0;text-align:center;font-size:11.5px;color:#3d6f82}
 .lagoon .tankSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 10px}
 .lagoon .tankSteps span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:10px;background:#eef6f9;border:1.5px solid #c3dce6;font-size:10.5px;color:#466d80}
