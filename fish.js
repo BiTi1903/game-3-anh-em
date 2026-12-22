@@ -1,24 +1,24 @@
-import {serverNow} from './clock.js?v=caaaad506a59';
-import {amount} from './resources.js?v=caaaad506a59';
-import {reefGlass} from './reef-care.js?v=caaaad506a59';
-import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=caaaad506a59';
-import {companionPath} from './companion.js?v=caaaad506a59';
-import {away,masteryNames,tend,petLevel} from './farm.js?v=caaaad506a59';
-import {options} from './closet.js?v=caaaad506a59';
-import {petName} from './garden-guide.js?v=caaaad506a59';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=caaaad506a59';
-import {illustrations,portrait,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=caaaad506a59';
-import {changeSeason,fishAction} from './world.js?v=caaaad506a59';
+import {serverNow} from './clock.js?v=a5c1bdd70f61';
+import {amount} from './resources.js?v=a5c1bdd70f61';
+import {reefGlass} from './reef-care.js?v=a5c1bdd70f61';
+import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=a5c1bdd70f61';
+import {companionPath} from './companion.js?v=a5c1bdd70f61';
+import {away,masteryNames,tend,petLevel} from './farm.js?v=a5c1bdd70f61';
+import {options} from './closet.js?v=a5c1bdd70f61';
+import {petName} from './garden-guide.js?v=a5c1bdd70f61';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=a5c1bdd70f61';
+import {illustrations,portrait,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=a5c1bdd70f61';
+import {changeSeason,fishAction} from './world.js?v=a5c1bdd70f61';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,lifeHours,paidHours,
  mealGap,schoolMatches,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives
-} from './aquarium.js?v=caaaad506a59';
-import {petSkill} from './pet-traits.js?v=caaaad506a59';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=caaaad506a59';
-import {tankView} from './tank-view.js?v=caaaad506a59';
-import {sceneSurface} from './scene-surface.js?v=caaaad506a59';
+} from './aquarium.js?v=a5c1bdd70f61';
+import {petSkill} from './pet-traits.js?v=a5c1bdd70f61';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=a5c1bdd70f61';
+import {tankView} from './tank-view.js?v=a5c1bdd70f61';
+import {sceneSurface} from './scene-surface.js?v=a5c1bdd70f61';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const sealedOffer='<svg class="sealedOffer" viewBox="0 0 70 52" role="img" aria-label="Chưa gặp">'+
@@ -296,7 +296,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(!feeding)earned=caught=0;
    if(!consume(f,now)){say('Chưa thể cho ăn.');return false}
    caught++;syrup=false;feeding=true;active=f;user.reefFocus=f.key;
-   unlock();save();if(+canvas.dataset.focus!==f.key)reef.sync(f.key);tone('sow');until=0;hud();return true
+   unlock();save();if(+canvas.dataset.focus!==f.key)reef.focusOn(f.key);tone('sow');until=0;hud();return true
   },
   blocked(selected){
    say(tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':selected&&wait(selected)?'Cá đã no · '+duration(wait(selected)):'Đàn cá đã no hoặc đang lặn.')

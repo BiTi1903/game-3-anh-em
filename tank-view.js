@@ -1,5 +1,5 @@
-import {afterPaint} from './after-paint.js?v=caaaad506a59';
-import {reefScene} from './reef.js?v=caaaad506a59';
+import {afterPaint} from './after-paint.js?v=a5c1bdd70f61';
+import {reefScene} from './reef.js?v=a5c1bdd70f61';
 
 // Let the toolbar paint before allocating 3D resources. No input queue:
 // the first canvas gesture can start the scene immediately, while choices
@@ -32,6 +32,8 @@ export function tankView(surface,tank,events){
    if(view&&!events.paused())view.select(id);
    else mark=true
   },
+  // Feeding only happens in a running scene.
+  focusOn(id){view?.focusOn(id)},
   zoom(delta){if(delta)start();view?.zoom(delta)},
   finishMeal(){view?.finishMeal()},
   resume(){

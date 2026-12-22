@@ -1,5 +1,5 @@
-import {talent} from './pet-traits.js?v=caaaad506a59';
-import * as T from './three.module.min.js?v=caaaad506a59';
+import {talent} from './pet-traits.js?v=a5c1bdd70f61';
+import * as T from './three.module.min.js?v=a5c1bdd70f61';
 
 // Appearance grade is level minus one. Grade 10 is a permanent awakening.
 // Keep the original proportions at levels 1, 2, 6 and 9.

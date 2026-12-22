@@ -1,4 +1,4 @@
-import {bloomMaps} from './bloom-rules.js?v=caaaad506a59';
+import {bloomMaps} from './bloom-rules.js?v=a5c1bdd70f61';
 
 // What grows around each board, in the order of bloomMaps.
 const lands=[

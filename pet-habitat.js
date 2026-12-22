@@ -1,14 +1,14 @@
-import {outingScene} from './outing-scene.js?v=caaaad506a59';
-import {changeCharm} from './island-companion.js?v=caaaad506a59';
-import {present} from './frame-meter.js?v=caaaad506a59';
-import {park} from './park.js?v=caaaad506a59';
-import * as T from './three.module.min.js?v=caaaad506a59';
-import {studio,group} from './models.js?v=caaaad506a59';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=caaaad506a59';
-import {constrained} from './render.js?v=caaaad506a59';
-import {offscreen} from './preview-queue.js?v=caaaad506a59';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=caaaad506a59';
-import {buildIsland} from './pet-islands.js?v=caaaad506a59';
+import {outingScene} from './outing-scene.js?v=a5c1bdd70f61';
+import {changeCharm} from './island-companion.js?v=a5c1bdd70f61';
+import {present} from './frame-meter.js?v=a5c1bdd70f61';
+import {park} from './park.js?v=a5c1bdd70f61';
+import * as T from './three.module.min.js?v=a5c1bdd70f61';
+import {studio,group} from './models.js?v=a5c1bdd70f61';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=a5c1bdd70f61';
+import {constrained} from './render.js?v=a5c1bdd70f61';
+import {offscreen} from './preview-queue.js?v=a5c1bdd70f61';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=a5c1bdd70f61';
+import {buildIsland} from './pet-islands.js?v=a5c1bdd70f61';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -233,6 +233,16 @@ export function habitatScene(user){
    if(deadline.timeRemaining()<9||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
     primeAfterDraw=true;return
    }
+   // Build the detailed pet first and give the driver time to compile its
+   // materials. The visible pet keeps moving, and the swap itself is cheap.
+   if(!reserve.has(tokenFor(a.id,a.grade,a.mastery,a.kin,true))){
+    const next=make(a.id,a.grade,a.mastery,a.kin,true);
+    retire(next);
+    setTimeout(()=>{
+     if(host&&actors.get(active)===a){primeAfterDraw=true;wake()}
+    },200);
+    return
+   }
    const {button,index,x,z,reactUntil,goalX,goalZ,until}=a;
    actors.delete(a.id);retire(a);
    const upgraded=attach(button,index);
@@ -283,6 +293,9 @@ export function habitatScene(user){
   const diameter=Math.max(size.x,size.y,.4);
   const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
   if(!shadows)maker.shade(root,0,.018,0,.88,.62);
+  // A resident is first drawn as one baked mesh. Start on the materials of its
+  // live rig and marker now, so the first tap does not wait for the driver.
+  renderer.compile?.(root,camera,scene);
   return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function frameIsland(){

@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=caaaad506a59';
-import {frameGate,habitatBudget} from './scene-surface.js?v=caaaad506a59';
-import {present} from './frame-meter.js?v=caaaad506a59';
-import * as T from './three.module.min.js?v=caaaad506a59';
-import {studio,group} from './models.js?v=caaaad506a59';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=caaaad506a59';
-import {frameBudget} from './frame-budget.js?v=caaaad506a59';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=caaaad506a59';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=caaaad506a59';
+import {serverNow} from './clock.js?v=a5c1bdd70f61';
+import {frameGate,habitatBudget} from './scene-surface.js?v=a5c1bdd70f61';
+import {present} from './frame-meter.js?v=a5c1bdd70f61';
+import * as T from './three.module.min.js?v=a5c1bdd70f61';
+import {studio,group} from './models.js?v=a5c1bdd70f61';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=a5c1bdd70f61';
+import {frameBudget} from './frame-budget.js?v=a5c1bdd70f61';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=a5c1bdd70f61';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=a5c1bdd70f61';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -148,7 +148,19 @@ export function reefScene(canvas,tank,events,surfaceLease){
  function select(id,show=true){
   marked=show;panX=panY=undefined;
   if(canvas.dataset.marked!==String(marked))canvas.dataset.marked=String(marked);
-  if(id!==focusId)updateModels(id,true)
+  focusOn(id)
+ }
+ // Resize the school now, then swap the detailed models in over the next
+ // frames. A tap should not wait for two fish to be built.
+ function focusOn(id){
+  if(id===focusId)return;
+  if(!school.has(id)){updateModels(id,true);return}
+  focusId=id;canvas.dataset.focus=String(id);
+  for(const a of school.values())fit(a);
+  pending=pending||1
+ }
+ function fit({f,root}){
+  root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9||f.id===28?.9:f.id===24?1.2:f.id===25?1.32:1)*schoolScale*(focusId===f.key?1.16:1))
  }
  function syncBed(){
   const changed=region!==tank.region;
@@ -176,11 +188,14 @@ export function reefScene(canvas,tank,events,surfaceLease){
   let budget=school.size?(small?1:2):0,regroup=refresh;
   pending=0;
   if(id!==focusId){focusId=id;canvas.dataset.focus=String(id)}
+  // The chosen or fed fish comes first. The others wait for the next frame.
+  const urgent=f=>f.key===focusId||meals.has(f.key);
+  if(!refresh&&tank.fish.some(f=>urgent(f)&&school.get(f.key)?.cheap!==quality(f)))budget=0;
   tank.fish.forEach((f,i)=>{
    let a=school.get(f.key);
    const cheap=quality(f);
    if(!refresh&&a?.cheap===cheap)return;
-   if(a&&cheap!==a.cheap&&(f.key===focusId||meals.has(f.key)||budget-- > 0)){
+   if(a&&cheap!==a.cheap&&(urgent(f)||budget-- > 0)){
     release(a);
     Object.assign(a,model(f,cheap));
     a.root.position.set(a.x,a.y,a.z)
@@ -197,7 +212,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
     a.root.position.set(a.x,a.y,a.z);school.set(f.key,a);regroup=true
    }
    a.root.visible=f.key!==tank.dive?.key;
-   a.root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9||f.id===28?.9:f.id===24?1.2:f.id===25?1.32:1)*schoolScale*(focusId===f.key?1.16:1))
+   fit(a)
   });
   if(regroup){
    nextSteer=0;
@@ -495,7 +510,10 @@ export function reefScene(canvas,tank,events,surfaceLease){
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
   const addingBed=submitted&&!bed;
-  if(addingBed){bed=reef(kit,scene,!detail);syncBed()}
+  if(addingBed){bed=reef(kit,scene,!detail);syncBed();
+   // Start on hidden materials too, such as the ring around a chosen fish.
+   renderer.compile?.(scene,camera)
+  }
   const filling=!!clock&&pending&&!addingBed;
   const active=reduced.matches&&!meals.size?quiet:pacing;
   if(clock!==active){clock=active;clock.reset()}
@@ -555,7 +573,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
  raf=requestAnimationFrame(frame);
- return {sync,select,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
+ return {sync,select,focusOn,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();gate.reset();
