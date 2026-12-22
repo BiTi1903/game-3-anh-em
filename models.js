@@ -1,23 +1,24 @@
-import {inherited} from './pet-traits.js?v=04aed9ca5f3d';
-import {brilliantCut} from './gem-cut.js?v=04aed9ca5f3d';
-import {sculpted} from './sculpt.js?v=04aed9ca5f3d';
-import {armSkin,legSkin} from './figure.js?v=04aed9ca5f3d';
-import {hairOf,shirtOf} from './garment-colors.js?v=04aed9ca5f3d';
-import {tailoring} from './tailoring.js?v=04aed9ca5f3d';
-import {atelier} from './atelier.js?v=04aed9ca5f3d';
-import {meshBatch} from './mesh-batch.js?v=04aed9ca5f3d';
-import {avatarDetail} from './avatar-detail.js?v=04aed9ca5f3d';
-import {fabricStore} from './fabric.js?v=04aed9ca5f3d';
-import {hairLocks} from './runway.js?v=04aed9ca5f3d';
-import {gait} from './locomotion.js?v=04aed9ca5f3d';
-import {makePet,animatePet,petGrowth} from './pets.js?v=04aed9ca5f3d';
-import {velvet,plush} from './pet-look.js?v=04aed9ca5f3d';
-import {adorn} from './finery.js?v=04aed9ca5f3d';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=04aed9ca5f3d';
-import * as T from './three.module.min.js?v=04aed9ca5f3d';
-import {RoundedBoxGeometry} from './rounded.js?v=04aed9ca5f3d';
-import {thumb} from './food-art.js?v=04aed9ca5f3d';
-import {mealModel} from './meal-model.js?v=04aed9ca5f3d';
+import {inherited} from './pet-traits.js?v=1bf93ef3fa71';
+import {brilliantCut} from './gem-cut.js?v=1bf93ef3fa71';
+import {sculpted} from './sculpt.js?v=1bf93ef3fa71';
+import {armSkin,legSkin} from './figure.js?v=1bf93ef3fa71';
+import {hairOf,shirtOf} from './garment-colors.js?v=1bf93ef3fa71';
+import {tailoring} from './tailoring.js?v=1bf93ef3fa71';
+import {atelier} from './atelier.js?v=1bf93ef3fa71';
+import {meshBatch} from './mesh-batch.js?v=1bf93ef3fa71';
+import {avatarDetail} from './avatar-detail.js?v=1bf93ef3fa71';
+import {fabricStore} from './fabric.js?v=1bf93ef3fa71';
+import {hairLocks} from './runway.js?v=1bf93ef3fa71';
+import {gait} from './locomotion.js?v=1bf93ef3fa71';
+import {makePet,animatePet,petGrowth} from './pets.js?v=1bf93ef3fa71';
+import {velvet,plush,satin} from './pet-look.js?v=1bf93ef3fa71';
+import {sparkles} from './sparkle.js?v=1bf93ef3fa71';
+import {adorn} from './finery.js?v=1bf93ef3fa71';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=1bf93ef3fa71';
+import * as T from './three.module.min.js?v=1bf93ef3fa71';
+import {RoundedBoxGeometry} from './rounded.js?v=1bf93ef3fa71';
+import {thumb} from './food-art.js?v=1bf93ef3fa71';
+import {mealModel} from './meal-model.js?v=1bf93ef3fa71';
 export const pi=Math.PI;
 // Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
 const smoother=new Set(['cheeks','curl','cascade','flight']);
@@ -25,7 +26,7 @@ export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}){
+export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false}={}){
  const detail=avatarDetail(avatar,compact);
  const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
@@ -103,18 +104,20 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    // in proportion and close the seam at the back.
    map.repeat.set(pattern==='pet-weave'?1:2,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
-   if(!compact)return cached(materials,key+':'+color,()=>dyed(new T.MeshPhysicalMaterial({
-    map,color:pelt?0xffffff:color,vertexColors:pelt,metalness:pattern==='pearls'?.16:.015,
-    roughness:pattern==='pearls'?.35:pattern==='pet-weave'?.76:.54,
-    sheen:pattern==='pet-weave'?.38:.64,
-    sheenColor:new T.Color(color).lerp(new T.Color(0xffeee4),.55),
-    sheenRoughness:pattern==='gala'?.35:.54,
-    clearcoat:pattern==='pearls'?.32:pattern==='pet-weave'&&tile===1?.24:.045,clearcoatRoughness:.4,
-    // Relief follows the illustrated thread. The low preset never loads a map.
-    bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
-   })))
+   const fur=pattern==='pet-weave';
+   if(!compact)return cached(materials,key+':'+color,()=>dyed(satin(new T.MeshPhongMaterial({
+    map,color:pelt?0xffffff:color,vertexColors:pelt,shininess:fur?9:16,specular:fur?0x17151a:0x26222b
+   }),color,fur?.16:.2)))
   }
-  return cached(materials,key+':'+color,()=>dyed(new T.MeshPhongMaterial({map,color:pelt?0xffffff:color,vertexColors:pelt,shininess:tile===null?12:29,specular:0x302538})))
+  // No extra edge light here, but the same shader as the fancier cloth, so a
+  // new outfit never waits for another program to link.
+  return cached(materials,key+':'+color,()=>dyed(satin(new T.MeshPhongMaterial({map,color:pelt?0xffffff:color,vertexColors:pelt,shininess:tile===null?12:29,specular:0x302538}),color,0)))
+ }
+ // Cloth of a garment. Marked, so pieces from one roll share a draw call.
+ function cloths(color,pattern,tile){
+  const material=silk(color,pattern,tile);
+  if(material.isMaterial)material.userData.cloth=true;
+  return material
  }
  function flat(p,x,y,z,w,h,t,lay=false,transparent=false){
   const m=mesh(p,geo('rect',()=>new T.PlaneGeometry()),cached(materials,t.uuid+transparent,()=>new T.MeshBasicMaterial({map:t,transparent,alphaTest:transparent?.005:.45,depthWrite:!transparent})),x,y,z);
@@ -132,9 +135,9 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- const {batch,snapshot,bindParts,batchLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
+ const {batch,snapshot,bindParts,joinRig,rigProbe,batchLook,unlitLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
-  p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
+  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
  function dispose(p){fabrics.dispose();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  function plant(p,x,y,z,s=1,c=ivory){
@@ -224,18 +227,26 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    return geometry
   });
   mesh(g,shape,glow(c),0,0,0).scale.setScalar(r);
-  g.userData.twinkle=true;
+  g.userData.twinkle=g.userData.star=true;
   return g
  }
  const lightCloth=compact||!!detail?.lightCloth;
  const tailor=tailoring({compact:lightCloth,geo,mesh,bar,ball,box});
- function chef(parent,hero,look=[],name='',customer=false,armed=false,hands=null,rig=null,mastery=0,base=null){
+ // A dressed character takes a weak phone longer than one frame to build. The
+ // steps let a caller spread it over several. chef() runs them in one go.
+ function chef(...order){
+  const steps=chefSteps(...order);
+  for(;;){
+   const {done,value}=steps.next();
+   if(done)return value
+  }
+ }
+ function* chefSteps(parent,hero,look=[],name='',customer=false,armed=false,hands=null,rig=null,mastery=0){
   const rigged=!!rig,arenaKit=rig==='arena';
   if(hero===0||hero===1)look=lookFor(hero,look);
   const theme=atelier[look[21]-41],footwear=atelier[look[24]-12]?.colors;
   const color=theme?.hair===look[7]&&theme?.colors[3]&&look[21]>=89?theme.colors[3]:hairOf(look),apron=shirtOf(look,hero);
-  const joint=base?.joint||((name,...args)=>group(...args));
-  const skin=skinOf(look),a=joint('root',parent),top=joint('head',a,0,1.306,0),limbs=[],knees=[];
+  const skin=skinOf(look),a=group(parent),top=group(a,0,1.306,0),limbs=[],knees=[];
   const [style,,bang,eyesKind,iris,shape,nose,lip,,blush,brow,glasses,cap,clip,coat,,skirt,shoes,ear,neck,pack,wings]=Array.from({length:22},(_,i)=>look[i+7]||0);
   const [earType,mouth,stud,pendant,tiara,bracelet]=[39,40,41,42,43,44].map(i=>look[i]||0);
   const expression=look[37]||0,pose=look[38]||0;
@@ -260,11 +271,10 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
   const cloth=theme?.colors[0]||(coat||customer?apron:ivory);
   const classic=coat<21;
   for(const u of [-1,1]){
-   const leg=joint('leg'+u,a,.132*u,.47,0);limbs.push(leg);
+   const leg=group(a,.132*u,.47,0);limbs.push(leg);
    const sock=skirt===2?(bottom||0x3364a2):skirt===4?ivory:skin;
-   const shin=joint('shin'+u,leg,0,-.185,0);knees.push(shin);
-   if(base)base.part('sock'+u+':'+sock,leg,()=>legSkin(leg,shin,sock,lightCloth));
-   else legSkin(leg,shin,sock,lightCloth);
+   const shin=group(leg,0,-.185,0);knees.push(shin);
+   legSkin(leg,shin,sock,lightCloth);
    if(skirt!==2)cyl(shin,0,-.074,-.004,.099,.109,trim);
    if(skirt===0||skirt===2||skirt===4){
     const denim=bottom||(skirt===2?0x4568a4:navy);
@@ -274,12 +284,11 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    if(skirt===4)for(let i=0;i<3;i++)cyl(leg,0,-.129-i*.057,0,.086,.026,bottom||peach);
    tailor.shoes(shin,u,shoes,boot,footwear?.[1]||trim,footwear?.[2]||apron);
    if(shoes===3||shoes===4)badge(shin,0,-.144,.203,.14,shoes===3?'bear':'heart');
-   const arm=joint('arm'+u,a,u*.267,.868,0);limbs.push(arm);
-   const elbow=joint('elbow'+u,arm,.04*u,-.137,.041),wrist=joint('wrist'+u,elbow,-.04*u,.137,-.041);
+   const arm=group(a,u*.267,.868,0);limbs.push(arm);
+   const elbow=group(arm,.04*u,-.137,.041),wrist=group(elbow,-.04*u,.137,-.041);
    wrists.push(elbow);arm.wrist=wrist;
    const glove=hands?.indices[0]?hands.palette[0]:skin;
-   if(base)base.part(['arm',u,glove,skin,classic?cloth:'bare'].join(':'),arm,()=>armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth));
-   else armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth);
+   armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth);
    if(classic&&coat<4){
     const sleeve=carve(arm,'cuff',cloth,.019*u,.004,.014);
     sleeve.rotation.set(-.19,0,.24*u);
@@ -311,11 +320,12 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    if(coat===5)for(let i=0;i<3;i++)cyl(arm,.024*u,-.05*i,.02,.106,.019,trim);
    if(coat===6)orb(arm,0,-.029,0,.137,peach)
   }
-  if(classic)tailor.jacket(a,silk(cloth,'island-silk',coat%4),customer&&coat<=2?trim:null,false);
+  yield;
+  if(classic)tailor.jacket(a,cloths(cloth,'island-silk',coat%4),customer&&coat<=2?trim:null,false);
   if(skirt<20)cyl(a,0,.433,0,.261,.142,bottom||(skirt===2?0x4568a4:navy),.251);
   if([1,3,5].includes(skirt)){
    const fabric=bottom||(skirt===5?peach:apron);
-   tailor.skirt(a,silk(fabric,'island-silk',skirt%4),trim,.54,skirt===3?.277:.321,.397,10);
+   tailor.skirt(a,cloths(fabric,'island-silk',skirt%4),trim,.54,skirt===3?.277:.321,.397,10);
    if(skirt===3)tailor.skirt(a,fabric,trim,.563,.387,.379,10)
   }
   if(customer&&(coat===1||coat===2)){
@@ -411,6 +421,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    }
    batch(pinion);accents.push(t=>{pinion.rotation.y=u*(.16+.21*Math.sin(t*2.4));pinion.rotation.z=u*.08*Math.sin(t*2.4+.6)})
   }
+  yield;
   const strands=silk(color,'pet-weave',3);
   ball(top,0,.04,-.055,.461,.441,.433,strands,28);
   if(compact)ball(top,0,-.036,.081,.413,.366,.379,skin,18);
@@ -422,13 +433,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    ball(top,0,.123,-.592,.178,.416,.194,color).rotation.x=-.32;
    ball(top,0,.395,-.457,.158,.163,.16,color)
   }
-  let paintEyes=!base;
-  const lids=base?base.part(['eyes',hero,eyesKind,iris,expression].join(':'),top,()=>{
-   paintEyes=true;return group(top,0,-.044,0)
-  }):group(top,0,-.044,0);
-  if(base){
-   lids.position.set(0,-.044,0);lids.scale.setScalar(1)
-  }
+  const lids=group(top,0,-.044,0);
   const eyeGlow=new T.Color(eyes[iris]||0x783f25).lerp(new T.Color(0xffc982),.47);
   for(const u of [-1,1]){
    const x=u*.155,eyec=iris?eyes[iris]:0x633738;
@@ -440,7 +445,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
      orb(top,x+.0054*t*Math.sin(t),-.043+.0054*t*Math.cos(t),.47,.011,espresso)
     }
    }else if(eyesKind===3||[6,15,18].includes(expression)||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
-   else if(paintEyes){
+   else{
     const start=top.children.length;
     const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.094;
     ball(top,x,-.044,.425,.081,sy+.006,.029,ivory,22);
@@ -522,6 +527,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    batch(curl);
    accents.push(t=>{curl.rotation.x=.04+.06*Math.sin(t*2.3+s*.27);curl.rotation.z=s*(.094+.05*Math.sin(t*1.9))})
   }
+  yield;
   hairLocks(top,style,bang,color,{carve,ball,group,sculpt,compact,sew:tailor.sew,strands,batch,motion:accents});
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
   if(nose!==3)ball(top,0,-.093,.465,nose===1?.033:.019,nose===1?.022:.015,.013,nose===2?peach:new T.Color(skin).multiplyScalar(.78));
@@ -743,7 +749,8 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
-  const fabricMotion=adorn(look,a,top,limbs,{bothSides,carve,sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  yield;
+  const fabricMotion=yield* adorn(look,a,top,limbs,{bothSides,carve,sculpt,tailor,compact,silk:cloths,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   const animated=!!(accents.length||fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);
@@ -787,18 +794,23 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
     box(a,0,.729,-.426,.244,.031,.015,accent)
    }
   }
+  yield;
   if(strands.isMaterial)batch(top,strands);
-  if(paintEyes){batch(lids);batch(lids,true)}
+  batch(lids);batch(lids,true);
   wrists.forEach(b=>batch(b));
   if(rigged){
    knees.forEach(batch);
    batch(top,true)
   }
-  [top,...limbs,effects].forEach(batch);batch(a);move(null,false,null);
-  const actor={a,top,limbs,wrists,move,animate,animated,headY};
+  batch(top);
+  yield;
+  [...limbs,effects].forEach(batch);
+  yield;
+  batch(a);move(null,false,null);
+  const actor={a,top,limbs,wrists,move,animate,animated,headY};let near=a;
   if(rigged){
    // Rigid joint hierarchy. Clothing travels with the same joint as its body part.
-   const close=group(a),spine=group(close,0,.5,0),torso=group(spine,0,-.5,0);
+   const close=near=group(a),spine=group(close,0,.5,0),torso=group(spine,0,-.5,0);
    for(const node of [...a.children])if(node!==close){
     (node===limbs[0]||node===limbs[2]?close:torso).add(node)
    }
@@ -846,9 +858,16 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    };
   }
   shade(a,0,.01,0,1.26,.82);
+  sparkles(near,unlitLook());
+  if(skinned){
+   // Limbs are modelled on straight joints, so that is how they are bound.
+   const extent=new T.Box3().setFromObject(near).applyMatrix4(near.matrixWorld.clone().invert());
+   for(const joint of [...limbs,...wrists,...knees])joint.rotation.set(0,0,0);
+   joinRig(near,effects,extent);move(null,false,null)
+  }
   return actor
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,batchLook,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,clear,dispose,icon,petModel}
 }

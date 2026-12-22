@@ -1,21 +1,21 @@
-import {stage,fittingRoom,closeRoom} from './avatar-stage.js?v=04aed9ca5f3d';
+import {stage,fittingRoom,closeRoom} from './avatar-stage.js?v=1bf93ef3fa71';
 export {stage};
-import {site} from './site.js?v=04aed9ca5f3d';
-import {afterPaint} from './after-paint.js?v=04aed9ca5f3d';
-import {slotRail,railEdges} from './slot-rail.js?v=04aed9ca5f3d';
-import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=04aed9ca5f3d';
-import {confirmPurchase} from './purchase.js?v=04aed9ca5f3d';
-import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=04aed9ca5f3d';
-import {initialLook} from './player.js?v=04aed9ca5f3d';
-import {suggestions,recover} from './collection.js?v=04aed9ca5f3d';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=04aed9ca5f3d';
-import {symbol} from './symbols.js?v=04aed9ca5f3d';
-import {items,selected,choose,access} from './wardrobe.js?v=04aed9ca5f3d';
-import {ic,names} from './art.js?v=04aed9ca5f3d';
+import {site} from './site.js?v=1bf93ef3fa71';
+import {afterPaint} from './after-paint.js?v=1bf93ef3fa71';
+import {slotRail,railEdges} from './slot-rail.js?v=1bf93ef3fa71';
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=1bf93ef3fa71';
+import {confirmPurchase} from './purchase.js?v=1bf93ef3fa71';
+import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=1bf93ef3fa71';
+import {initialLook} from './player.js?v=1bf93ef3fa71';
+import {suggestions,recover} from './collection.js?v=1bf93ef3fa71';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=1bf93ef3fa71';
+import {symbol} from './symbols.js?v=1bf93ef3fa71';
+import {items,selected,choose,access} from './wardrobe.js?v=1bf93ef3fa71';
+import {ic,names} from './art.js?v=1bf93ef3fa71';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
-import {offscreen,previewQueue} from './preview-queue.js?v=04aed9ca5f3d';
+import {offscreen,previewQueue} from './preview-queue.js?v=1bf93ef3fa71';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -54,7 +54,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=04aed9ca5f3d');
+   const {handRoom}=await import('./hand-room.js?v=1bf93ef3fa71');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -65,12 +65,47 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  const v=(poses?stage:fittingRoom)($('.mirror canvas'));
  const canvas=$('.mirror canvas');
  const fitting=afterPaint();
+ // Some browsers never give a reclaimed drawing context back. Open the room
+ // again with a new one rather than leave an empty mirror.
+ let rescue;
+ canvas.addEventListener('webglcontextlost',()=>{
+  clearTimeout(rescue);
+  rescue=setTimeout(function check(){
+   if(disposed||!canvas.isConnected||!modal.open)return;
+   if(document.hidden){rescue=setTimeout(check,1000);return}
+   if(v.alive())return;
+   dispose();dressing({section,target,quests,user,refresh,panel,close,toast,tone})
+  },2500)
+ });
  let drawn=false;
  function tryLook(look){
   fitting.cancel();
   const initial=!drawn;drawn=true;
   // Paint the modal, selection and price before rebuilding any garments.
   fitting.run(()=>{if(!disposed&&canvas.isConnected){v.dress(hero,look,focus);if(!initial&&!focus&&!look[38])v.react(.65)}})
+ }
+ // What a tap on this cell of the shelf would put on the character.
+ function lookOf(n){
+  if(ideas)return ideas[n].look;
+  if(setView)return outfitSet(user,n,saved).look;
+  return catalog?recover(user,saved,favorites[n]):choose(saved,slot,items(slot)[n])
+ }
+ // Let the mirror build the outfits on screen in idle time, so a tap finds
+ // them finished. Wait until the shelf has stopped moving.
+ let glance=0;
+ function lookAhead(){
+  clearTimeout(glance);
+  if(!poses)glance=setTimeout(()=>{
+   if(disposed||!modal.open)return;
+   const host=$('#swatch10'),clip=host.getBoundingClientRect(),seen=[];
+   for(const el of host.querySelectorAll('button[data-opt]:not([hidden])')){
+    const box=el.getBoundingClientRect();
+    if(box.bottom>clip.top&&box.top<clip.bottom&&box.right>clip.left&&box.left<clip.right)seen.push(el);
+    else if(seen.length)break
+   }
+   const at=Math.max(0,seen.findIndex(el=>el.classList.contains('set')));
+   v.ahead(hero,seen.map((el,i)=>[Math.abs(i-at),lookOf(+el.dataset.opt)]).sort((a,b)=>a[0]-b[0]).map(([,look])=>look))
+  },300)
  }
  const mini=document.createElement('canvas');let thumb;
  let x,disposed=false,job=0,visibility,dragFrame=0,turn=0;
@@ -162,6 +197,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    if(!b.hidden)count++
   }
   const empty=!count&&filter.value&&!filter.hidden;
+  lookAhead();
   $('.wardBuy').hidden=!!empty;
   $('.mirror').classList.toggle('noMatch',!!empty);
   if(empty)host.insertAdjacentHTML('beforeend','<p class="emptyFilter">Không có món phù hợp. Chọn Tất cả để xem lại.</p>')
@@ -214,8 +250,9 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   const next=canvas.clientWidth+','+canvas.clientHeight;
   if(!disposed&&next!==size){size=next;v.resize()}
  });resize.observe(canvas);resize.observe($('#types10'));
+ $('#swatch10').addEventListener('scroll',lookAhead,{passive:true});
  function dispose(){
-  if(disposed)return;disposed=true;fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
+  if(disposed)return;disposed=true;clearTimeout(glance);fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
  }
  const observer=new MutationObserver(()=>{if(!modal.open||!canvas.isConnected)dispose()});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
@@ -553,7 +590,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=04aed9ca5f3d').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=1bf93ef3fa71').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){

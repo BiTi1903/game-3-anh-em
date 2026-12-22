@@ -1,6 +1,6 @@
-import {couture} from './couture.js?v=04aed9ca5f3d';
-import * as T from './three.module.min.js?v=04aed9ca5f3d';
-import {atelier} from './atelier.js?v=04aed9ca5f3d';
+import {couture} from './couture.js?v=1bf93ef3fa71';
+import * as T from './three.module.min.js?v=1bf93ef3fa71';
+import {atelier} from './atelier.js?v=1bf93ef3fa71';
 
 const sides=[-1,1],cream=0xfff6e2;
 export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,compact,batch,motion,strands=color}){
@@ -70,7 +70,7 @@ export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,com
  }
 }
 
-export function runway(look,body,head,limbs,kit,motion){
+export function* runway(look,body,head,limbs,kit,motion){
  const {group,tailor,ball,bar,box,cyl,ring,star,batch,compact}=kit;
  const {sew}=tailor;
  const coat=look[21]-41,bottom=look[23]-40,crown=look[43]-25,back=look[28]-23;
@@ -91,7 +91,7 @@ export function runway(look,body,head,limbs,kit,motion){
   ball(p,x,y,z+.031,.059,.059,.032,edge,10);
   ball(p,x,y,z+.055,.037,.035,.022,c,8)
  }
- if(Math.max(coat,bottom,crown,back)>=12)couture(look,body,head,limbs,kit,motion);
+ if(Math.max(coat,bottom,crown,back)>=12)yield* couture(look,body,head,limbs,kit,motion);
  if(coat>=0&&coat<12){
   const [main,lining,accent]=atelier[coat].colors;
   const c=main,edge=lining;
@@ -142,6 +142,7 @@ export function runway(look,body,head,limbs,kit,motion){
    star(body,0,y,.354,.049,cream)
   }else ribbon(body,0,.736,.318,boy?.69:.89,accent,edge)
  }
+ yield;
  if(bottom>=0&&bottom<12){
   const [main,edge,accent]=atelier[bottom].colors;
   const c=main,cut=bottom>>1;
@@ -169,6 +170,7 @@ export function runway(look,body,head,limbs,kit,motion){
    }
   }
  }
+ yield;
  if(crown>=0&&crown<12){
   const [c,edge,accent]=atelier[crown].colors;
   const cut=crown>>1;
@@ -208,6 +210,7 @@ export function runway(look,body,head,limbs,kit,motion){
    }
   }
  }
+ yield;
  if(back>=0&&back<12)for(const s of sides){
   const [c,edge,accent]=atelier[back].colors;
   const wing=group(body,s*.165,.656,-.307),cut=back>>1;

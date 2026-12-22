@@ -1,11 +1,12 @@
-import * as T from './three.module.min.js?v=04aed9ca5f3d';
-import {compactSurface,raw} from './mesh-lod.js?v=04aed9ca5f3d';
+import * as T from './three.module.min.js?v=1bf93ef3fa71';
+import {compactSurface,raw} from './mesh-lod.js?v=1bf93ef3fa71';
 
 // A batch shares only the owning studio's material pool. No renderer or scene globals.
 export function meshBatch({compact,materials,mesh,cached,satinSpec}){
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
  const batchLook=()=>cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec}));
+ const unlitLook=()=>cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true}));
  const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
  // Pack a skinned mesh and rigid attachments in the same bind space.
  // The original spine keeps its blended weights. Each attachment follows
@@ -15,11 +16,76 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   for(const [part,index] of joints)part.traverse(m=>{if(m.isMesh)bindings.set(m,index)});
   body.geometry=mergeParts(body.parent,false,null,bindings)
  }
+ // Hand a finished character over to the GPU. Its plain parts become one mesh,
+ // and the glowing ones another. The node that carried a part is now the bone
+ // moving its vertices, so walking and gestures turn the same joints as before.
+ // The renderer without WebGL cannot do this and keeps the separate parts.
+ function joinRig(root,skip,extent){
+  root.updateWorldMatrix(true,true);
+  const bones=[],order=new Map(),lit=new Map(),glowing=new Map();
+  const bone=node=>{
+   if(!order.has(node)){order.set(node,bones.length);bones.push(node)}
+   return order.get(node)
+  };
+  (function visit(node){
+   if(node===skip||node.name==='pet'||node.name==='sparkles')return;
+   const m=node.material;
+   if(node.isMesh&&!node.children.length&&!m.map&&!m.transparent&&m.side===T.FrontSide&&!m.flatShading){
+    const rings=node.userData.rings;
+    if(rings)bendWeights(node,rings,bone);
+    (m.isMeshBasicMaterial?glowing:lit).set(node,rings?-1:bone(node.parent))
+   }
+   for(const child of node.children)visit(child)
+  })(root);
+  if(!bones.length)return;
+  const inverse=root.matrixWorld.clone().invert(),skeleton=new T.Skeleton(bones);
+  for(const [bindings,look] of [[lit,rigLook()],[glowing,rigGlow()]]){
+   if(!bindings.size)continue;
+   const body=new T.SkinnedMesh(packParts(root,inverse,[...bindings.keys()],{bindings}),look);
+   root.add(body);body.bind(skeleton,root.matrixWorld);
+   // Arms reach further than in the pose they were packed in.
+   body.geometry.computeBoundingSphere();
+   body.boundingSphere=body.geometry.boundingSphere.clone();body.boundingSphere.radius+=.6;
+   body.boundingBox=extent
+  }
+ }
+ const rigLook=()=>cached(materials,'rig',()=>batchLook().clone());
+ const rigGlow=()=>cached(materials,'rigGlow',()=>unlitLook().clone());
+ // An unseen sample lets a scene link these two shaders before anyone walks in.
+ function rigProbe(parent){
+  const bone=new T.Object3D(),skeleton=new T.Skeleton([bone]);
+  for(const look of [rigLook(),rigGlow()]){
+   const geometry=new T.BufferGeometry();
+   for(const [name,size] of [['position',3],['normal',3],['color',3],['skinIndex',4],['skinWeight',4]])geometry.setAttribute(name,new T.Float32BufferAttribute(new Float32Array(size*3),size));
+   const body=new T.SkinnedMesh(geometry,look);
+   body.visible=false;body.bind(skeleton);parent.add(body)
+  }
+ }
+ // A ring near an elbow or a knee is shared by the limb and its joint. One at
+ // the shoulder is shared with the trunk, which stays put while the arm turns.
+ function bendWeights(limb,rings,bone){
+  const {parent,geometry}=limb,n=geometry.attributes.position.count;
+  const joints=new Uint16Array(n*4),weights=new Float32Array(n*4),own=bone(parent);
+  for(let i=0;i<n*4;i+=4){joints[i]=own;weights[i]=1}
+  for(const {joint,bands} of rings){
+   let node=joint;
+   if(joint===parent){
+    node=new T.Object3D();node.position.copy(parent.position);
+    parent.parent.add(node);node.updateWorldMatrix(false,false)
+   }
+   const other=bone(node);
+   for(const {start,end,weight} of bands)for(let i=start*4;i<end*4;i+=4){
+    joints[i+1]=other;weights[i+1]=weight;weights[i]=1-weight
+   }
+  }
+  geometry.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
+  geometry.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
+ }
  function mergeParts(p,unlit,proxy,bindings,step){
   // A distant, rigid snapshot keeps the source rig intact for instant promotion.
   // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
-  const inverse=p.matrixWorld.clone().invert(),all=[];let gems;
+  const inverse=p.matrixWorld.clone().invert(),all=[];let gems,cloths;
   // The hair cap, fringe and curls use a common material and UV map.
   // Preserve their UVs instead of issuing a draw call for every strand.
   const woven=unlit?.isMaterial?unlit:null;
@@ -35,6 +101,16 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
     gems.get(key).push(m);m.userData.inlay=false;
     return
    }
+   // Printed cloth keeps its picture, so it merges only with pieces cut from the
+   // same roll. The first batch around a piece settles where it belongs. A later,
+   // wider one must not pull it off a sleeve or a wing that moves.
+   if(!bindings&&!proxy&&!woven&&unlit!==true&&mat.userData.cloth&&m.geometry.attributes.uv){
+    if(m.userData.sewn)return;
+    cloths??=new Map();
+    if(!cloths.has(mat))cloths.set(mat,[]);
+    cloths.get(mat).push(m);m.userData.sewn=true;
+    return
+   }
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
    if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
    all.push(m)
@@ -42,6 +118,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   if(gems)for(const [key,parts] of gems){
    if(parts.length>1)packParts(p,inverse,parts,key===true?{unlit:true}:{facet:key})
   }
+  if(cloths)for(const [cloth,parts] of cloths)if(parts.length>1)packParts(p,inverse,parts,{woven:cloth}).userData.sewn=true;
   if(all.length)return packParts(p,inverse,all,{unlit,woven,proxy,bindings,step})
  }
  function packParts(p,inverse,all,{unlit,woven,proxy,bindings,step,facet}){
@@ -109,8 +186,8 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
    return b
   }
   if(woven||facet)return mesh(p,b,woven||facet,0,0,0);
-  if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
+  if(unlit===true)return mesh(p,b,unlitLook(),0,0,0);
   mesh(proxy||p,b,batchLook(),0,0,0)
  }
- return {batch,snapshot,bindParts,batchLook}
+ return {batch,snapshot,bindParts,joinRig,rigProbe,batchLook,unlitLook}
 }

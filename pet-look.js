@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=04aed9ca5f3d';
-import {raw} from './mesh-lod.js?v=04aed9ca5f3d';
+import * as T from './three.module.min.js?v=1bf93ef3fa71';
+import {raw} from './mesh-lod.js?v=1bf93ef3fa71';
 
 // Shared face and coat of all 32 companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.
@@ -155,6 +155,18 @@ export function plush(material){
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
    'float petEdge=pow(1.-saturate(dot(normal,geometryViewDir)),2.6);\n'+
    'outgoingLight+=petEdge*(diffuseColor.rgb*.42+vec3(.07,.075,.09));\n#include <opaque_fragment>')
+ };
+ return material
+}
+
+// Woven cloth, hair and pelts brighten towards the edge in their own tint. This
+// stands in for a physically based sheen at a fraction of the shader.
+export function satin(material,color,amount){
+ const sheen={value:new T.Color(color).lerp(new T.Color(0xffeee4),.55).multiplyScalar(amount)};
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.clothSheen=sheen;
+  shader.fragmentShader='uniform vec3 clothSheen;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight+=clothSheen*pow(1.-saturate(dot(normal,geometryViewDir)),2.4);\n#include <opaque_fragment>')
  };
  return material
 }
