@@ -1,38 +1,7 @@
 /* The island keeps one primary action, even on the offline home screen. */
-body #lobby #menu{--size:clamp(60px,min(10vw,20dvh),116px);grid-template-rows:repeat(2,var(--size));align-content:center;top:22%;bottom:18%;gap:clamp(7px,1.6dvh,18px)}
-body #lobby #menu button.glass{background:linear-gradient(155deg,#fff 20%,#dbf6ff);border:2px solid #184b79;border-radius:clamp(14px,2vmin,23px);box-shadow:inset 0 -4px 0 #adddf7,0 4px 0 #0b315c88,0 6px 11px #03396824;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px 6px;line-height:1.05;text-shadow:none}
-body #lobby #menu button.glass>.symbol{height:53%;width:auto;margin:0;filter:drop-shadow(0 2px 0 #11386630)}
-body #lobby #map,body #lobby #play{display:flex;justify-content:center;align-items:center;gap:6px;font:clamp(14px,min(2.5vw,4.4dvh),25px)/1.1 Nunito;letter-spacing:.02em;border-radius:16px;min-height:44px;text-align:center}
-body #lobby #map,body #lobby #play:is([data-act=modes],[data-act=follow]){color:#542e05;text-shadow:0 1px #fff9;background:linear-gradient(#fff294,#ffb81c);box-shadow:0 4px #844116,inset 0 3px #fffb,inset 0 -4px #ff9f16;border:2px solid #703814;text-transform:uppercase}
-body #lobby #map svg{position:static;transform:none;width:1.25em;height:1.25em;color:#fff;background:#ea780e;border-radius:50%;padding:3px;box-shadow:0 1px 0 #fff9}
-body #lobby #play[data-act=create]{color:white;background:linear-gradient(#32cef9,#1375db);border-color:#103966;box-shadow:0 4px #0e355e,inset 0 3px #9fefff,inset 0 -4px #0964b8}
-body #lobby #shopGold{color:#143e67;background:linear-gradient(#fff,#d7f6ff);border-color:#174f7a;box-shadow:0 3px #103c6f;text-shadow:none}
-body #lobby #heroName.lineup span{padding:4px 1px}
-body #lobby #soloCamera i:last-child:not([hidden]){position:absolute;top:-9px;background:#c02b6a;color:#fff;border-radius:10px;font:12px Nunito;padding:2px 6px}
 .cameraTools{display:grid;gap:12px;padding:8px}
 .cameraTools button{min-height:48px}
 .cameraTools svg{height:26px;vertical-align:middle}
-body.offline3 #lobby aside{grid-template-rows:auto;top:auto;bottom:max(6dvh,calc(var(--home) + 14px));height:auto}
-body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
-@media(orientation:portrait){
- body #lobby #menu{--size:clamp(58px,min(17vw,11.8dvh),110px);top:20%;bottom:43%;gap:1.5dvh}
- body #lobby #hobbies,body.offline3 #lobby #hobbies{left:16%!important;width:68%!important;gap:10px}
- body #lobby #hobbies button{position:relative;flex:1;height:clamp(40px,6.3dvh,62px);border-radius:16px}
- body.offline3 #lobby #hobbies{top:68%}
- body.offline3 #lobby aside{left:10%;width:80%;bottom:max(8%,calc(var(--home) + 18px))}
- body #lobby #map,body #lobby #play{font-size:clamp(14px,4vw,23px)}
- body.offline3 #lobby #map{font-size:clamp(18px,5.2vw,24px)}
-}
-@media(orientation:landscape){
- body #lobby #hobbies{top:33%;gap:10px}
- body #lobby #hobbies button{position:relative;min-height:46px}
- body #lobby #menu{width:calc(2 * var(--size) + 1.7dvh);grid-template-columns:repeat(2,var(--size))}
- body #lobby aside:has(#party:not(.solo)){top:auto;height:auto;grid-template-rows:auto auto}
-}
-@media(orientation:landscape) and (max-height:410px){
- body #lobby #menu button.glass{font-size:11px;gap:2px}
- body #lobby #map,body #lobby #play{font-size:13px;padding:4px}
-}
 
 #kitchen{--toolbar:calc(var(--top,10px) + 46px);background:linear-gradient(#385455,#18464d)}
 #kitchen .panorama{top:var(--toolbar);height:calc(100% - var(--toolbar))}
@@ -83,14 +52,6 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
  #modal .mazeMenu .gardenGrid{display:flex;overflow:auto hidden;max-height:none;scroll-snap-type:x mandatory;padding:3px;touch-action:pan-x;gap:7px}
  #modal .mazeMenu .gardenChoice{flex:0 0 29%;scroll-snap-align:start;min-height:84px}
  #modal .mazeMenu .gardenChoice .hedge10{height:36px}
-}
-
-@media(orientation:portrait){
- body #lobby aside:has(#party:not(.solo):not([hidden])){height:auto;top:auto;grid-template-rows:auto clamp(46px,7.8dvh,75px)}
- body #lobby #party:not(.solo):not([hidden]){min-height:clamp(54px,9dvh,85px);grid-template-rows:auto;align-items:center}
- body #lobby #party:not(.solo) .actions{display:flex;gap:6px}
- body #lobby #party:not(.solo) .actions button{min-height:37px;padding-inline:5px}
- body #lobby #party .party-title button.code{font-size:clamp(12px,3.2vw,18px)}
 }
 @media(max-width:380px){
  #colorGame .hueBar .hueTitle{flex:none}
@@ -220,7 +181,7 @@ body.offline3 #lobby #map{height:clamp(50px,8dvh,80px)}
 }
 /* A filter on a live canvas forces an extra blur pass on every frame. */
 body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backdrop{backdrop-filter:none;background:#0c2349c9}
-#lobby #hero canvas.budgetCanvas,#modal.custom10 .mirror canvas.budgetCanvas,#modal .petStage canvas.budgetCanvas{filter:none}
+#modal.custom10 .mirror canvas.budgetCanvas,#modal .petStage canvas.budgetCanvas{filter:none}
 #modal.custom10 .mirror:has(.budgetCanvas) .glints:before{animation:none}
 
 /* Long categories scroll below the main tabs. */

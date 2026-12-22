@@ -4,8 +4,7 @@
 body #modal.farmView .skyFarm :is(header,nav,.petInfo,.gardenPage,.farmPopup) button:not(.wanderer,.isle,[data-farm=plot],.sitePoint),
 body #modal.custom10 :is(.mirror button,.chooseHands,.filterToggle,#categories10 button,#types10 button),
 body #modal .exit,
-body #tableGames .lagoon dialog :is(button,summary),
-body #lobby :is(#shopGold,#myOutfit,#tools button,.currency,.plazaToggle){
+body #tableGames .lagoon dialog :is(button,summary){
  min-height:var(--tap);min-width:var(--tap)
 }
 body #modal.farmView .skyFarm.gardening .petStage{position:relative;z-index:3}
@@ -56,17 +55,7 @@ body #modal.custom10 .mirror :is([data-room=photo],[data-room=like]){padding:3px
 body #modal[open] .modal-head button.exit,
 body #modal.custom10 .wardBuy button[data-room],
 body #tableGames .lagoon dialog[open] :is(.reefNav,.reefHead,.fishFocus,.reefTabs) button[data-reef],
-body #lobby :is(#onlineBar,#tools,#plazaChat,#heroes,#switcher) button:not([hidden]),
-body #lobby button#cardLink,body #lobby #heroes button#shopGold,
-body #lobby button#profile.glass{min-height:var(--tap);min-width:var(--tap)}
-body #lobby #hobbies .lifeFlag{
- position:absolute;top:-13px;right:-4px;background:#9d3050;color:white;border:2px solid #fff4cd;
- border-radius:17px;font:11px/1.25 Nunito;white-space:nowrap;padding:1px 5px;
- box-shadow:0 2px 4px #29153755;pointer-events:none
-}
-body #lobby #hobbies [data-act=fish] .lifeFlag{padding-inline:4px}
-body #lobby #hobbies .lifeFlag.mealReady{background:#00665d}
-body #lobby #hobbies button:has(.lifeFlag){position:relative;overflow:visible}
+body #lobby :is(#onlineBar,#plazaChat) button:not([hidden]){min-height:var(--tap);min-width:var(--tap)}
 .atHome .clearing .islandSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .atHome.nightfall .islandSky{
  background:radial-gradient(ellipse at 50% 48%,transparent 22%,#21174554 85%),linear-gradient(#34327350,transparent 70%)
@@ -256,7 +245,6 @@ body :is(#modal .preferences,#tableGames .cardMenu,#kitchen .panTop) button:disa
 :is(#lobby,.skyFarm,.lagoon,.custom10) button:active:not(:disabled,.wanderer,[data-farm=plot]){scale:.96;filter:brightness(1.1);transition:none}
 
 /* Do not repaint idle scenery through an opaque full-screen map. */
-body:has(#modal.farmView[open]) #lobby{visibility:hidden}
 #modal.farmView::backdrop{background:#a6e0ec;backdrop-filter:none}
 #modal.farmView[open]{animation:none;transition:none}
 #modal.farmView .skyFarm nav button,#tableGames .lagoon :is(.bar,.reefNav,.reefShelves) button{transition:none}
@@ -799,54 +787,12 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 /* A task notice inside the farm or a game stays above the harvest message. */
 #toast.compact{top:max(4px,var(--notch,0px));padding:8px 16px;font-size:14px}
 /* Room for the outline and Vietnamese accents around the name plate. */
-#lobby #heroName:not(.lineup){overflow:visible}
-#lobby #heroName:not(.lineup) .nameSlot{padding:.22em .3em}
 @media(orientation:landscape) and (max-height:375px){
  #modal .gardening .helperSkillBar .petGradeTag{display:none}
  #modal .gardening .helperSkillBar{min-height:0;padding-block:2px}
 }
 /* Keep each currency icon inside its button, including when both counts grow. */
-body #lobby #tools{flex:none;gap:clamp(4px,1vw,8px)}
-body #lobby #tools button.currency{
- display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
- gap:clamp(3px,.3em,6px);padding-inline:clamp(5px,.5em,10px);min-width:max-content
-}
-body #lobby #tools button.currency svg{
- margin:0;flex:none;width:clamp(18px,1.7em,30px);height:clamp(18px,1.7em,30px)
-}
-body #lobby #plazaChat .plazaToggle svg{width:22px;height:22px}
-@media(orientation:portrait){
- body #lobby{
-  --top-row:max(2dvh,var(--notch));--row-height:clamp(var(--tap),5.7dvh,55px);
-  --social-top:calc(var(--top-row) + var(--row-height) + 15px + max(var(--tap),min(13vw,46px)))
- }
- body #lobby header{top:var(--top-row);height:var(--row-height);gap:6px}
- body #lobby header #brand{top:calc(100% + 7px);width:min(43%,155px);left:50%;transform:translateX(-50%);margin:0}
- body #lobby header #cardLink{top:calc(100% + 7px)}
- body #lobby #onlineBar{left:max(2%,var(--safe-l));top:var(--social-top)}
- body:not(.offline3) #lobby #plazaChat{top:var(--social-top);right:max(2%,var(--safe-r))}
- body.offline3 #lobby #plazaChat{top:calc(var(--top-row) + var(--row-height) + 7px)}
- body #lobby .profile-data small{white-space:nowrap}
- body #lobby .profile-data progress{min-width:0}
-}
-@media(max-width:395px) and (orientation:portrait){
- body #lobby #profile.glass{gap:5px;padding-right:5px}
- body #lobby #tools button.currency{gap:3px;font-size:11px;padding-inline:4px}
- body #lobby #tools button.currency svg{width:18px;height:18px}
- body #lobby .profile-data small{gap:3px}
-}
-@media(orientation:portrait) and (min-width:620px){
- body #lobby header #brand{width:min(40%,280px)}
-}
 /* Lobby labels stay readable on narrow phones. */
-@media(max-width:710px),(max-height:400px){
- body #lobby #menu button.glass,body #lobby #hobbies button.glass{font-size:12px}
- body #lobby #profile .profile-data small{font-size:11px}
-}
 /* Offline play uses the same button size as online play on a computer. */
-@media(min-width:1100px) and (min-height:700px){
- body.offline3 #lobby #hobbies button.glass{width:112px;height:104px;font-size:17px}
-}
-@media(max-width:370px){body #lobby #menu button.glass{font-size:11.5px}}
 /* Upgrades cost gold, so short screens keep the balance too. */
 #modal .gunPanel .money{display:flex;margin-bottom:2px}

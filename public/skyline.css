@@ -1,33 +1,6 @@
 /* A light enamel finish for the home controls, game picker and wardrobe. */
-body #lobby #menu button.glass,body #lobby #hobbies button.glass,body #lobby button#shopGold{
- --edge-color:#476989;--wash:#e4f4f7;--base-color:#a9cedb;
- background:radial-gradient(ellipse 56% 45% at 44% 14%,#fff9,transparent),linear-gradient(155deg,#fffdf7 8%,var(--wash) 91%);
- border:1.5px solid var(--edge-color);box-shadow:inset 0 0 0 2px #fff9,inset 0 -5px var(--base-color),0 3px #224760a1,0 6px 8px #1e527d22;
- color:#203f5a;text-shadow:0 1px #fff
-}
-body #lobby #menu button.glass{border-radius:38% 38% 18px 18px / 30% 30% 15px 15px}
-body #lobby #hobbies button.glass{border-radius:27px 27px 17px 17px}
-body #lobby #menu button[data-act=dress]{--wash:#ffe4d9;--edge-color:#ac6571;--base-color:#eab7b7}
-body #lobby #hobbies button[data-act=farm]{--wash:#dff3cd;--edge-color:#458072;--base-color:#a9d4ae}
-body #lobby #hobbies button[data-act=pets],body #lobby #menu button[data-act=ranks]{--wash:#e7e0fe;--edge-color:#796499;--base-color:#cbbbe5}
-body #lobby #map,body #lobby #play:is([data-act=modes],[data-act=follow]){
- background:linear-gradient(155deg,#fff1bd50,transparent 36%),linear-gradient(#ffedaa,#ffd170 43%,#ffb859);
- border:2px solid #a86732;color:#543315;text-shadow:0 1px #fff9;
- box-shadow:0 4px #9e5d34,inset 0 3px #fff2c9,inset 0 -5px #f19d49,0 9px 15px #75512f29
-}
 body[data-palette=peach] #lobby{--bar-top:#aa5063;--bar-base:#722f50}
 body[data-palette=ocean] #lobby{--bar-top:#087a9e;--bar-base:#104576}
-body[data-palette=peach] #lobby :is(#menu,#hobbies) button.glass,body[data-palette=peach] #lobby #shopGold{
- --wash:#ffe3db;--edge-color:#af6675;--base-color:#eeb1b9
-}
-body[data-palette=ocean] #lobby :is(#menu,#hobbies) button.glass,body[data-palette=ocean] #lobby #shopGold{
- --wash:#ccf5fc;--edge-color:#147693;--base-color:#83cedc
-}
-body #lobby :is(#profile,#tools button,.glass#onlineBar,#plazaChat button):not([hidden]){
- background:linear-gradient(145deg,var(--bar-top,#397892),var(--bar-base,#214766));
- box-shadow:inset 0 2px #f5ffff35,inset 0 -3px #11385167,0 2px #14345092,0 5px 13px #23547221
-}
-body #lobby #base{box-shadow:0 0 24px 8px #e4fcffd9,0 3px #7cd1f7,0 7px 12px #20689560,inset 0 0 7px white}
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{
  background:linear-gradient(110deg,#154765,#26657a 67%,#387b84);border-bottom:2px solid #f3cc8e
 }
@@ -40,71 +13,12 @@ body #modal .gameShelf button[data-act=fish]{background:linear-gradient(145deg,#
 body #modal.custom10 .wardBuy button:enabled{box-shadow:inset 0 2px #fff5,inset 0 -3px #11244947,0 2px #172f51}
 body #modal .mirror button[data-room]{background:linear-gradient(135deg,#274457ed,#315f6ee0);color:#fffae9;border:1px solid #fff8dcda;box-shadow:0 2px #23344a45}
 body :is(#lobby,#modal,#tableGames) button:focus-visible{outline:3px solid #185883;outline-offset:1px}
-@media (prefers-reduced-motion:no-preference) and (hover:hover){
- body #lobby :is(#menu,#hobbies) button.glass:hover{outline:2px solid #fff;outline-offset:1px}
-}
-
-body #lobby #hobbies button[data-act=fish]{--wash:#ccf9ff;--edge-color:#267a99;--base-color:#8bd6e2}
 
 /* Names retain the same alignment as the characters when the phone rotates. */
-#lobby .nameSlot{display:flex;justify-content:center;align-items:center;min-width:0;max-width:100%;overflow:hidden}
-#lobby .fullName{display:block;flex:none;width:max-content;font:inherit;white-space:nowrap}
-#lobby .profile-data .nameSlot{flex:1;justify-content:start}
-#lobby .profile-data .fullName{transform-origin:left center}
-#lobby .profile-data>span{gap:3px}
-#lobby .profile-data>span svg{flex:none}
-#lobby #heroName:not(.lineup) .nameSlot{max-width:43vw}
-#lobby #stage.groupStage #heroName.lineup:has(:nth-child(3)){width:min(94vw,510px)}
-#lobby #stage.groupStage #heroName.lineup:has(:nth-child(4)){flex-wrap:wrap;gap:2px;justify-content:center}
-#lobby #heroName.lineup:has(:nth-child(4)) .nameSlot{flex:0 0 32%;padding-block:2px}
-body #lobby #menu button.glass,body #lobby #hobbies button.glass{white-space:nowrap}
-@media(max-width:710px),(max-height:400px){
- body #lobby #menu button.glass{font-size:clamp(10px,2.95vmin,12px);padding-inline:0}
-}
-@media(orientation:landscape){
- #lobby #stage.groupStage #heroName.lineup:has(:nth-child(3)){width:min(42vw,545px)}
-}
 
 /* Scene art stays on the background plane, independent of the animated 3D canvas. */
-body #lobby[data-scenery]{
- background-color:#302452;
- background-image:linear-gradient(180deg,#10163955,transparent 24%,transparent 64%,#10163970),
- radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art);
- background-position:center,center,center 53%;
- background-size:cover;
-}
-body #lobby[data-scenery] #base{
- border:1px solid #fffde6;
- background:radial-gradient(ellipse,#23153f70 0%,#3124597d 38%,var(--scene-light) 63%,#fffce0 65%,#49325ebf 68%);
- box-shadow:0 0 18px 4px var(--scene-light),0 4px #32205180,inset 0 0 8px white
-}
-body #lobby[data-scenery] #base::before{
- inset:-26% -9%;
- background:none;
- border:1px solid var(--scene-light);
- border-radius:50%;
- box-shadow:inset 0 0 8px var(--scene-light)
-}
-@media (orientation:portrait){
- body #lobby[data-scenery]{
-  background-position:center,center,center top;
-  background-size:cover,cover,auto max(76%,100vw);
-  background-repeat:no-repeat;
-  background-color:#242045;
-  background-image:linear-gradient(#14143599,transparent 20%,transparent 59%,#242045 76%),
-   radial-gradient(ellipse 44% 32% at 50% 35%,#fff9ed70,transparent),var(--scene-art)
- }
-}
 
 /* Give the avatar a clear silhouette. Reserve the online party column. */
-@media(orientation:landscape){
- #lobby{--party-width:min(28vw,49dvh);--party-right:max(2%,var(--safe-r))}
- #lobby aside{width:var(--party-width);right:var(--party-right)}
- body #lobby #hobbies{left:auto;right:calc(var(--party-right) + var(--party-width) + 1.6vw);gap:1.4dvh}
- body.offline3 #lobby #hobbies{left:auto;right:max(3.4vw,var(--safe-r));top:30%;display:grid;grid-template-columns:repeat(2,1fr);gap:2.3dvh 1.4vw}
- body.offline3 #lobby #hobbies button.glass{width:clamp(61px,11.3vw,92px);height:clamp(48px,16.7dvh,77px);border-radius:20px 20px 15px 15px;font-size:clamp(11px,1.36vw,14px)}
- body.offline3 #lobby #hobbies button svg{height:55%}
-}
 #modal:has(.myCharacter){width:min(96vw,640px)}
 .myCharacter{grid-template-columns:32% minmax(0,1fr);text-align:left}
 .myCharacter h3{margin:0;color:#153f60}

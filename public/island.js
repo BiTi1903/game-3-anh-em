@@ -6,7 +6,7 @@ import {setShopPrices} from './closet.js';
 import {showScenery} from './fashion-scenes.js';
 import {missionPanel,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
-import {gameMenu,icon as modeIcon} from './game-menu.js';
+import {gameMenu} from './game-menu.js';
 import {preferences,controlsLayout,automaticQuality} from './preferences.js';
 import {roomCadence} from './room-sync.js';
 import {battleReward} from './battle-rewards.js';
@@ -183,10 +183,9 @@ export async function enterIsland(user,sendRoom){
    tone('reward');toast('🎁 Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
   }
   lastReadyQuests=readyCount;
-  $('#menu').innerHTML=act('dress',emblem(0)+'Thời trang','glass')+
-   act('guns',emblem(1)+'Kho súng','glass')+
-   act('quests',emblem(2)+'Nhiệm vụ'+(readyCount?'<i class="badge questPulse">'+readyCount+'</i>':''),'glass'+(readyCount?' hasReward':'') )+
-   act('ranks',emblem(3)+'Xếp hạng','glass')
+  const item=(key,i,name,extra='')=>act(key,emblem(i)+'<span class="dockName">'+name+'</span>'+extra,'');
+  $('#menu').innerHTML=item('dress',0,'Thời trang')+item('guns',1,'Kho súng')+
+   item('quests',2,'Nhiệm vụ',readyCount?'<i class="badge questPulse">'+readyCount+'</i>':'')+item('ranks',3,'Xếp hạng')
  }
  // Measure only when a visible name plate changes size, never on room ticks.
  const labels=new ResizeObserver(entries=>{
@@ -226,7 +225,7 @@ export async function enterIsland(user,sendRoom){
    showScenery($('#lobby'),lobbyLooks());
    avatar.dress(user.hero,user.look,false,user.armed===true,mastery);stageLook=look
   }
-  $('#myOutfit').innerHTML=ic('edit')+' Phối đồ · ★ '+rank(user);
+  $('#myOutfit').innerHTML='★ '+rank(user)+' <span>Phối đồ</span>';
  }
  function playerRows(){
   const list=people();
@@ -259,7 +258,8 @@ export async function enterIsland(user,sendRoom){
    $('#heroName').classList.toggle('longName',labelName.length>8)
   }
   const activePhotos=members.filter(p=>p.id!==me()&&p.photo).length;
-  updateFlag($('#soloCamera i:last-child'),activePhotos,' đang tạo dáng');
+  updateFlag($('#soloCamera .badge'),activePhotos,'');
+  $('#soloCamera').title=activePhotos?activePhotos+' bạn đang tạo dáng':'Máy ảnh';
   if(offline){
    room.hidden=true;
   }else{
@@ -285,9 +285,9 @@ export async function enterIsland(user,sendRoom){
   const linked=members.find(p=>p.id===0)?.activity;
   const action=create?'create':owner()?'modes':linked?'follow':'wait';
   if(play.dataset.act!==action){
-   play.dataset.act=action;play.innerHTML=ic(create?'plus':'users')+(create?'TẠO PHÒNG':owner()?'CHỌN TRÒ':'CHỜ CHỦ PHÒNG')
+   play.dataset.act=action;play.innerHTML=ic(create?'plus':'users')+(create?'Tạo phòng':owner()?'Chọn trò':'Chờ chủ phòng')
   }
-  if(action==='follow')play.textContent=({caro:'VÀO CARO',pool:'VÀO BIDA',tienlen:'VÀO BÀN BÀI'})[linked.kind]||'VÀO BẾP';
+  if(action==='follow')play.textContent=({caro:'Vào Caro',pool:'Vào Bida',tienlen:'Vào bàn bài'})[linked.kind]||'Vào bếp';
   play.disabled=action==='wait'||busy;
  }
  function refresh(source){
@@ -847,8 +847,8 @@ export async function enterIsland(user,sendRoom){
   delete $('#party').dataset.looks;
   drawStage();party();stageSize.observe(fresh)
  }
- $('#hobbies [data-act=fish]').insertAdjacentHTML('afterbegin',modeIcon('fish'));
- for(const [i,action] of ['pets','farm','cameraMenu'].entries())$('#hobbies [data-act='+action+']').insertAdjacentHTML('afterbegin',emblem(i+4));
+ $('#shopGold').insertAdjacentHTML('afterbegin',emblem(7));
+ $('#soloCamera').insertAdjacentHTML('afterbegin',emblem(6));
  let shownPage=discoveryLevel(user);
  function openBook(source){
   openMode(()=>import('./tour.js'),m=>{
@@ -866,7 +866,7 @@ export async function enterIsland(user,sendRoom){
    !document.querySelector('dialog[open],[data-opening]'))openBook('level')
  });
  $('#tools [data-act=settings]').innerHTML=emblem(12);
- $('#shopGold').innerHTML=emblem(7)+'Cửa hàng';updateMenu(document);
+ updateMenu(document);
  $('#lobby').hidden=false;
  refresh();
  function currentRoom(){
