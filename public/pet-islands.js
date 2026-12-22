@@ -22,7 +22,9 @@ export const wobble=a=>1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1)+.006*Math.
 
 // Paint the atlas onto the horizontal surfaces. Keep the paint and shore
 // geometry in world space when the camera rotates, even on the CPU path.
-function shore(parent,kit,index,rx,rz,atlas){
+// The kit keeps the finished pictures, so an island can paint them one frame
+// before it places the ground.
+export function shoreArt(kit,index,atlas){
  const night=index===3,lagoon=index===1,land=lands[index];
  const width=atlas?.naturalWidth??atlas?.width,height=atlas?.naturalHeight??atlas?.height;
  const ready=width>0,key=index+'-'+ready;
@@ -42,14 +44,6 @@ function shore(parent,kit,index,rx,rz,atlas){
   wash(320,390,300,night?'#cdbbff70':lagoon?'#d6fff06b':'#fff6a86b');
   for(const [x,y,r] of [[320,110,190],[120,170,130],[520,170,130]])wash(x,y,r,night?'#241a6066':lagoon?'#0a6f9c4a':'#1f5a2f4d')
  });
- const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
- for(let i=1;i<spots.count;i++){
-  const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
-  spots.setXY(i,spots.getX(i)*r,spots.getY(i)*r);
-  uv.setXY(i,.5+spots.getX(i)*.48,.5+spots.getY(i)*.48)
- }
- const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
- ground.geometry=top;ground.scale.set(rx,rz,1);
  const ocean=kit.tex('tide'+key,1024,1024,g=>{
   g.fillStyle=night?'#2b4a92':lagoon?'#1f9ddb':'#2fb4dc';g.fillRect(0,0,1024,1024);
   if(ready){
@@ -83,7 +77,6 @@ function shore(parent,kit,index,rx,rz,atlas){
    g.lineWidth=1+rand();g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x-w/2,y-3,x,y);g.quadraticCurveTo(x+w/2,y-3,x+w,y);g.stroke()
   }
  });
- kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
  // At grazing angles the front edge of the water is inside the frustum.
  // A vertical skirt continues its deep-water gradient down to the viewport edge.
  const deepWater=kit.tex('depth'+key,16,256,g=>{
@@ -92,6 +85,19 @@ function shore(parent,kit,index,rx,rz,atlas){
   wash.addColorStop(.36,night?'#101c49':'#07487e');
   wash.addColorStop(1,'#062a51');g.fillStyle=wash;g.fillRect(0,0,16,256)
  });
+ return {turf,ocean,deepWater}
+}
+function shore(parent,kit,index,rx,rz,atlas){
+ const {turf,ocean,deepWater}=shoreArt(kit,index,atlas);
+ const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
+ for(let i=1;i<spots.count;i++){
+  const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
+  spots.setXY(i,spots.getX(i)*r,spots.getY(i)*r);
+  uv.setXY(i,.5+spots.getX(i)*.48,.5+spots.getY(i)*.48)
+ }
+ const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
+ ground.geometry=top;ground.scale.set(rx,rz,1);
+ kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
  const skirt=kit.flat(parent,0,-10.55,rz*4.64,rx*12,20,deepWater);
  skirt.rotation.x=0;
 }
@@ -136,9 +142,11 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   const [low,high]=night?[0x4c4690,0xa79cf0]:aqua?[0xc99566,0xffe2ad]:autumn?[0x7b6a72,0xc9b9ae]:[0x6d7f86,0xc4d3cd];
   solid.ball(x,y+s*.42,z,s*(.95+rand()*.3),s*(.62+rand()*.25),s*.9,grade(low,high,y,y+s*1.05),m,9)
  };
+ let tufts=0;
  const tuft=(x,z,s=1)=>{
+  const turn=2.3*tufts++;
   for(let i=0;i<3;i++){
-   const a=i*2.1+x/rx*23;
+   const a=i*2.1+turn;
    solid.lathe([[.045*s,0],[.034*s,.09*s],[.001,.2*s]],grade(land.tuft[0],land.tuft[1],0,.17*s),
     tilt(x+.05*s*Math.sin(a),0,z+.05*s*Math.cos(a),.35*Math.cos(a),0,-.35*Math.sin(a)),5)
   }

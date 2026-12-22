@@ -10,7 +10,7 @@ import {constrained} from './render.js';
 import {offscreen} from './preview-queue.js';
 import {picture} from './picture.js';
 import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js';
-import {buildIsland,islandFile} from './pet-islands.js';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js';
 import {assemble} from './model-pack.js';
 import {loadModel,readyModel} from './model-store.js';
 import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js';
@@ -221,7 +221,7 @@ export function habitatScene(user){
  const pending=[];
  // Prepared files usually beat the first frame. Pets and the map picture
  // stand in until then, and after this deadline the island builds its own.
- let landFile,landSettled=false,deadline=0;
+ let landFile,landSettled=false,shorePainted=false,deadline=0;
  let rz=3.36,structures=[],where,hidden=false,highlight=true;
  let cover,animation;
  function wake(){
@@ -436,7 +436,7 @@ export function habitatScene(user){
   key=next;rebuild=true;first=!saved;
   world=saved?.world;where=saved?.where;target=saved?.target;baked=saved?.baked;
   landCamera=saved?.landCamera||new T.OrthographicCamera();
-  terrainStep=saved?0:1;
+  terrainStep=saved?0:1;shorePainted=false;
   if(!saved)host.setAttribute('data-arriving','')
  }
  function resize(changed){
@@ -514,7 +514,10 @@ export function habitatScene(user){
   if(!landSettled&&now>deadline)landSettled=true;
   const preview=!threaded&&(terrainStep===1||terrainStep===2&&!landSettled);
   if(terrainStep===1)terrainStep=threaded?3:2;
-  if(!preview&&terrainStep===2){terrainStep=3;terrain();return}
+  if(!preview&&terrainStep===2){
+   if(!shorePainted){shorePainted=true;shoreArt(terrainKit,area,atlas.image||{});return}
+   terrainStep=3;terrain();return
+  }
   if(terrainStep===3){
    where=park(scene,structures,rx,rz);
    if(threaded)scenery(false);

@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Dựng sẵn Pet và nền đảo khi build game
+
+- **Bước xuất model tự động** (`scripts/pack-models.mjs`, chạy trong `npm run build:github`). Dựng sẵn 864 dạng Pet ở xa (32 loài, đủ cấp và bậc) và 40 nền đảo (4 đảo, 5 cấp, 2 mức chi tiết) bằng chính code của game. Thêm Pet hay cấp mới thì lần build sau tự có. Tổng 17 MB trên máy chủ, mỗi lần vào đảo tải khoảng 150 đến 250 KB. Tệp không nằm trong repo.
+- **Định dạng dùng chung** (`public/model-pack.js`, tải bằng `public/model-store.js`). Có khớp, vật liệu, xương nên trang phục dùng lại được. Mặt đảo giãn theo bề ngang màn hình nên tệp lưu hai đầu rồi trộn, vì vậy không dùng GLB.
+- **Pet** (`public/pet-rest.js`, `public/pet-habitat.js`). Vào đảo là hiện bản nhẹ dựng sẵn. Khớp cử động dựng sau, lúc máy rảnh hoặc khi Pet được chạm. Pet có màu di truyền do Worker dựng. Thiếu tệp hoặc mất mạng thì game tự dựng như cũ sau tối đa 1,5 giây.
+- **Nền đảo** (`public/pet-islands.js`). Phần cố định tách khỏi sóng, thuyền, cối xay và ngọc trai. Bắt đầu tải khi mở bản đồ và ngay lúc chạm vào đảo, không đợi 750 mili giây.
+- Đo trên Chromium giả lập điện thoại, CPU chậm 4 lần, chạy xen kẽ với bản đang có trên `main`, 3 lượt: hình đầu tiên từ khoảng 180 còn 145 mili giây, hiện đủ 8 Pet và nền từ khoảng 890 còn 680, lần khựng dài nhất từ khoảng 175 còn 80.
+- Chọn từng Pet không nhanh hơn. Chưa đo trên điện thoại thật. Bản chạy qua `server.mjs` và Cloudflare chưa có tệp dựng sẵn nên vẫn tự dựng.
+
 ## 22/12/2026 · Giảm tải sảnh, phòng thử đồ, đảo và bể cá trên điện thoại
 
 Đẩy trực tiếp lên `main` theo yêu cầu, không mở PR. Mốc đối chiếu là `00fbd70`.
