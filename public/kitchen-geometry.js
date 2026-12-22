@@ -31,22 +31,43 @@ function bevel(){
  g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(indices);
  return g
 }
+// Growing typed arrays. A finished pizza adds twenty thousand vertices again
+// with every topping, and boxed numbers cost more than the maths.
+function store(){
+ return {p:new Float32Array(3072),n:new Float32Array(3072),c:new Float32Array(3072),i:new Uint32Array(6144),points:0,corners:0}
+}
+function room(data,points,corners){
+ const need=(data.points+points)*3,order=data.corners+corners;
+ if(need>data.p.length)for(const key of ['p','n','c']){
+  const next=new Float32Array(Math.max(need,data[key].length*2));
+  next.set(data[key].subarray(0,data.points*3));data[key]=next
+ }
+ if(order>data.i.length){
+  const next=new Uint32Array(Math.max(order,data.i.length*2));
+  next.set(data.i.subarray(0,data.corners));data.i=next
+ }
+}
 class Batch{
- constructor(data={p:[],n:[],c:[],i:[]},world=new T.Matrix4()){this.data=data;this.world=world}
+ constructor(data=store(),world=new T.Matrix4()){this.data=data;this.world=world}
  at(x,y,z,yaw=0,s=1,rx=0,rz=0){
   return new Batch(this.data,new T.Matrix4().multiplyMatrices(this.world,place(x,y,z,s,s,s,rx,yaw,rz)))
  }
  shape(g,c,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0){
-  const {p,n,c:rgb,i}=this.data,{position,normal}=g.attributes,base=p.length/3;
+  const data=this.data,{position,normal}=g.attributes,base=data.points,order=g.index?.array;
   place(x,y,z,w,h,d,rx,ry,rz).premultiply(this.world);
-  norm.getNormalMatrix(m);hue.set(c);
-  for(let j=0;j<position.count;j++){
-   v.fromBufferAttribute(position,j).applyMatrix4(m);p.push(v.x,v.y,v.z);
-   v.fromBufferAttribute(normal,j).applyNormalMatrix(norm);n.push(v.x,v.y,v.z);
-   rgb.push(hue.r,hue.g,hue.b)
+  hue.set(c);room(data,position.count,order?.length??position.count);
+  const {p,n,c:rgb,i}=data,e=m.elements,f=norm.getNormalMatrix(m).elements,P=position.array,N=normal.array;
+  let at=base*3,k=data.corners;
+  for(let j=0,end=position.count*3;j<end;j+=3,at+=3){
+   const u=P[j],v=P[j+1],t=P[j+2],a=N[j],b=N[j+1],o=N[j+2];
+   p[at]=e[0]*u+e[4]*v+e[8]*t+e[12];p[at+1]=e[1]*u+e[5]*v+e[9]*t+e[13];p[at+2]=e[2]*u+e[6]*v+e[10]*t+e[14];
+   const nx=f[0]*a+f[3]*b+f[6]*o,ny=f[1]*a+f[4]*b+f[7]*o,nz=f[2]*a+f[5]*b+f[8]*o,unit=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
+   n[at]=nx*unit;n[at+1]=ny*unit;n[at+2]=nz*unit;
+   rgb[at]=hue.r;rgb[at+1]=hue.g;rgb[at+2]=hue.b
   }
-  if(g.index)for(const k of g.index.array)i.push(k+base);
-  else for(let j=0;j<position.count;j++)i.push(base+j)
+  if(order)for(let j=0;j<order.length;j++)i[k++]=order[j]+base;
+  else for(let j=0;j<position.count;j++)i[k++]=base+j;
+  data.points+=position.count;data.corners=k
  }
  ball(c,x,y,z,w,h=w,d=w,rx=0,ry=0,rz=0,N=8){
   this.shape(cached('s'+N,()=>new T.SphereGeometry(1,N,max(4,N>>1))),c,x,y,z,w,h,d,rx,ry,rz)
@@ -64,16 +85,21 @@ class Batch{
  lathe(c,profile,N=32){
   this.shape(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),N),c,0,0,0)
  }
- finish(parent,glass=false){
-  const {p,n,c,i}=this.data;
-  if(!p.length)return;
-  const geom=new T.BufferGeometry();
-  for(const [name,data] of [['position',p],['normal',n],['color',c]])geom.setAttribute(name,new T.Float32BufferAttribute(data,3));
-  geom.setIndex(i);
-  const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:glass?90:26,specular:glass?0xffffff:0x161213});
-  if(glass)Object.assign(mat,{transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
-  const mesh=new T.Mesh(geom,mat);mesh.castShadow=!glass;mesh.receiveShadow=true;parent.add(mesh)
+ // Plain typed arrays, so a worker can build the batch and hand it over.
+ pack(){
+  const {p,n,c,i,points,corners}=this.data,size=points*3;
+  return {position:p.slice(0,size),normal:n.slice(0,size),color:c.slice(0,size),index:points>65535?i.slice(0,corners):Uint16Array.from(i.subarray(0,corners))}
  }
+ finish(parent,glass=false){surface(parent,this.pack(),glass)}
+}
+function surface(parent,{position,normal,color,index},glass=false){
+ if(!position.length)return;
+ const geom=new T.BufferGeometry();
+ for(const [name,data] of [['position',position],['normal',normal],['color',color]])geom.setAttribute(name,new T.BufferAttribute(data,3));
+ geom.setIndex(new T.BufferAttribute(index,1));
+ const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:glass?90:26,specular:glass?0xffffff:0x161213});
+ if(glass)Object.assign(mat,{transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
+ const mesh=new T.Mesh(geom,mat);mesh.castShadow=!glass;mesh.receiveShadow=true;parent.add(mesh)
 }
 
 function leaf(b,c){
@@ -102,4 +128,4 @@ function emblem(b,c){
  b.ball(0xa74a49,0,-.009,.011,.002,.0015,.0015)
 }
 
-export {Batch,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix};
+export {Batch,surface,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix};
