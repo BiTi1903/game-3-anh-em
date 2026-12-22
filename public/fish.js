@@ -54,7 +54,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  const tank=user.aquarium=aquarium(user.aquarium);
  // The first visit starts the hunger clock on an older save.
  if(!tank.tide&&fishAction(user,'watch',0))save();
- root.innerHTML='<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Hủy cho ăn để dừng. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
+ root.innerHTML='<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Dừng để thôi cho ăn. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
   '<header>'+btn('exit','‹ Về')+'<div class="reefTitle"><strong>'+places.fish+'</strong><span class="water"></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
   '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Thu phóng" aria-expanded="false">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">⛶</button></div>'+
   '<button class="reefPrizes" data-reef="prizes" hidden></button>'+
@@ -295,7 +295,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(zoomIn.disabled!==(value>=1.95))zoomIn.disabled=value>=1.95;
    if(zoomOut.disabled!==(value<=.76))zoomOut.disabled=value<=.76
   },
-  selected:()=>active.key,watching:observing,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
+  graphics:user.graphics,selected:()=>active.key,watching:observing,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
   select(f){
    disarm();active=f;remember();tone('water');
    say(species[f.id][0]+' · Cấp '+level(f)+' · '+rarity[neededRank(f.id)]+(f.rare?' · Ánh kim':''))

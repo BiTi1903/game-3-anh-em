@@ -35,28 +35,89 @@ function twoBones(shader){
  `)
 }
 
+const spine=()=>Array.from({length:5},(_,i)=>{
+ const bone=new T.Bone();bone.position.x=i?-.216:.18;return bone
+});
+// The measurements that the sculptor and the live skeleton share.
+function build(id){
+ const shapeId=torsos[id-20]??id,ray=shapeId===9,puffer=shapeId===8,whale=shapeId===12||shapeId===15;
+ const disc=[1,2,6,18].includes(shapeId),koi=[3,5,10,11,13,17,19].includes(shapeId);
+ return {shapeId,ray,puffer,whale,disc,koi,
+  tall:ray?.115:puffer?.405:disc?.43:koi?.23:.312,
+  wide:ray?.41:puffer?.375:whale||id===18?.31:disc?.205:.24}
+}
+// Fish that look the same share one skinned mesh in the graphics memory. Bones
+// and materials stay private. A few shapes stay ready after their last fish has
+// left, so choosing the same fish again builds nothing.
+const pools=new WeakMap(),idleShapes=6;
+function shapeOf(kit,fish,small){
+ let pool=pools.get(kit);
+ if(!pool)pools.set(kit,pool=new Map());
+ const key=schoolKey(fish)+(small?'/s':'');
+ let entry=pool.get(key);
+ if(!entry)pool.set(key,entry={geometry:sculptFish(kit,new T.Group(),fish,small,false,'skin'),refs:0});
+ entry.refs++;
+ return {geometry:entry.geometry,release(){
+  if(--entry.refs)return;
+  pool.delete(key);pool.set(key,entry);
+  const idle=[...pool].filter(([,e])=>!e.refs);
+  if(idle.length>idleShapes){pool.delete(idle[0][0]);idle[0][1].geometry.dispose()}
+ }}
+}
+export function forgetShapes(kit){
+ for(const {geometry} of pools.get(kit)?.values()||[])geometry.dispose();
+ pools.delete(kit)
+}
+export function swimmer(kit,parent,fish,small,cpu,template=false){
+ return cpu||template?sculptFish(kit,parent,fish,small,cpu,template):liveFish(kit,parent,fish,small)
+}
+function liveFish(kit,parent,fish,small){
+ const {id}=fish,{ray,puffer,tall,wide}=build(id),{geometry,release}=shapeOf(kit,fish,small);
+ const root=group(parent),bones=spine(),accent=new T.Color(species[id][3]);
+ const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x344b56});
+ material.onBeforeCompile=twoBones;
+ const body=new T.SkinnedMesh(geometry,material);
+ body.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
+ for(let i=1;i<5;i++)bones[i-1].add(bones[i]);
+ root.add(body);body.add(bones[0]);
+ const fans=[-1,1].map(side=>{
+  const fin=new T.Bone();fin.position.set(.095,-tall*.12,side*wide*(ray?.53:.77));root.add(fin);return fin
+ });
+ root.updateWorldMatrix(true,true);
+ body.bind(new T.Skeleton([...bones,...fans]));
+ function animate(t,speed){
+  const wave=t*pace(id)+fish.key,stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
+  if(!small)material.shininess=46+8*Math.sin(t*1.9+fish.key);
+  for(let i=1;i<5;i++)bones[i].rotation[cetacean(id)?'z':'y']=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
+  fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
+   fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)});
+  glint(material,accent,fish,t)
+ }
+ let gone=false;
+ return {root,animate,dispose(){
+  if(gone)return;
+  gone=true;body.skeleton.dispose();material.dispose();root.removeFromParent();release()
+ }}
+}
+
 // Head, trunk and three caudal vertebrae. Both adjoining bones influence
 // each ring of vertices, with the greatest bend at the narrow tail base.
-export function swimmer(kit,parent,fish,small,cpu,template=false){
- const {ball,batch}=kit,{id,rare,form=0}=fish;
+// `template` returns the shape alone: "skin" for the live skeleton above,
+// true for the flattened school model. Otherwise the fish bends on the CPU.
+function sculptFish(kit,parent,fish,small,cpu,template){
+ const {ball,batch}=kit,{id,rare,form=0}=fish,skinned=template!==true;
  const [, ,base,pattern,edge]=species[id],ink=0x15263a;
  const hue=new T.Color(rare?0xffbc4b:base),accent=new T.Color(pattern),border=new T.Color(edge);
- const shapeId=torsos[id-20]??id,dolphin=id>=20&&id<=22,shark=id===23,giant=id===24||id===25;
- const disc=[1,2,6,18].includes(shapeId),ray=shapeId===9,puffer=shapeId===8,koi=[3,5,10,11,13,17,19].includes(shapeId),veil=[4,7,11,13,14,18,19].includes(shapeId),whale=shapeId===12||shapeId===15;
- const tall=ray?.115:puffer?.405:disc?.43:koi?.23:.312;
- const wide=ray?.41:puffer?.375:whale||id===18?.31:disc?.205:.24;
+ const {shapeId,ray,puffer,whale,disc,tall,wide}=build(id),dolphin=id>=20&&id<=22,shark=id===23,giant=id===24||id===25;
+ const veil=[4,7,11,13,14,18,19].includes(shapeId);
  const key=(small?'small':'fish')+shapeId;
  // Bones, colours and CPU deformation stay private to each swimmer.
- const root=group(parent),bones=[],geo=kit.geo('body:'+key,()=>sculpted(key,reefData).rotateZ(-Math.PI/2)).clone();
+ const root=group(parent),bones=spine(),geo=kit.geo('body:'+key,()=>sculpted(key,reefData).rotateZ(-Math.PI/2)).clone();
  const shape=shapes(kit,small);
  const inkMark=new T.Color([0,0xffefae,0x74ecff,0xc992ff][fish.mark||0]);
  if(dolphin||id===25)geo.scale(1,dolphin?.8:.89,dolphin?.87:.96);
  const pts=geo.attributes.position.array.slice(),rgb=[],skin=[],weights=[];
- for(let i=0;i<5;i++){
-  const bone=new T.Bone();
-  bone.position.x=i?-.216:.18;
-  bones.push(bone);if(i)bones[i-1].add(bone)
- }
+ for(let i=1;i<5;i++)bones[i-1].add(bones[i]);
  for(let j=0;j<pts.length;j+=3){
    const x=pts[j],u=(.592-x)/1.212;
    const part=Math.max(0,Math.min(3.99,(.18-x)/.216)),joint=Math.floor(part),w=part-joint;
@@ -114,13 +175,12 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
     if(fish.mark===3&&Math.sin(24*u-4*y)>.25)c.lerp(inkMark,.68).offsetHSL(u*.43,0,0)
    }
    c.toArray(rgb,rgb.length);
-   if(!template){skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0)}
+   if(skinned){skin.push(joint,joint+1,0,0);weights.push(1-w,w,0,0)}
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x344b56});
- if(!cpu)material.onBeforeCompile=twoBones;
- const body=template?new T.Mesh(geo,material):new T.SkinnedMesh(geo,material);
- if(!template){
+ const body=skinned?new T.SkinnedMesh(geo,material):new T.Mesh(geo,material);
+ if(skinned){
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));
   geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
  }
@@ -237,7 +297,7 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
   stream.rotation.z=1.57+side*(.22+.15*(id%4));
   stream.scale.set(side*.53,1.17,.78)
  }
- if(template){
+ if(template===true){
   // Flatten the resting pose once per appearance. Preserve colour seams
   // and eye highlights while collapsing subpixel detail.
   const proxy=new T.Group();
@@ -245,33 +305,34 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
   kit.clear(root);root.removeFromParent();
   return proxy.children[0].geometry
  }
- if(cpu){batch(head);batch(tail)}
- else kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
+ if(template){
+  kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
+  body.removeFromParent();material.dispose();kit.clear(root);
+  return body.geometry
+ }
+ batch(head);batch(tail);
  root.updateWorldMatrix(true,true);
- body.bind(new T.Skeleton(cpu?bones:[...bones,...fans]));
+ body.bind(new T.Skeleton(bones));
  // Only two adjacent joints influence each vertex. Compose the local
  // transforms once per joint, including the bind pose, on CPU renderers.
- const transforms=cpu?bones.map(()=>new T.Matrix4()):null;
+ const transforms=bones.map(()=>new T.Matrix4());
  function animate(t,speed){
   const wave=t*pace(id)+fish.key;
   const stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
-  if(!small&&!cpu)material.shininess=46+8*Math.sin(t*1.9+fish.key);
   for(let i=1;i<5;i++)bones[i].rotation[cetacean(id)?'z':'y']=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
   fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
    fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)});
   glint(material,accent,fish,t);
-  if(cpu){
-   body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
-   const {position:pos,skinIndex,skinWeight}=geo.attributes;
-   for(let j=0;j<bones.length;j++)transforms[j].multiplyMatrices(body.bindMatrixInverse,bones[j].matrixWorld)
-    .multiply(body.skeleton.boneInverses[j]).multiply(body.bindMatrix);
-   for(let i=0;i<pos.count;i++){
-    const x=pts[3*i],y=pts[3*i+1],z=pts[3*i+2],w=skinWeight.getY(i);
-    const a=transforms[skinIndex.getX(i)].elements,b=transforms[skinIndex.getY(i)].elements;
-    for(let c=0;c<3;c++){
-     const u=x*a[c]+y*a[c+4]+z*a[c+8]+a[c+12];
-     pos.array[3*i+c]=u+(x*b[c]+y*b[c+4]+z*b[c+8]+b[c+12]-u)*w
-    }
+  body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
+  const {position:pos,skinIndex,skinWeight}=geo.attributes;
+  for(let j=0;j<bones.length;j++)transforms[j].multiplyMatrices(body.bindMatrixInverse,bones[j].matrixWorld)
+   .multiply(body.skeleton.boneInverses[j]).multiply(body.bindMatrix);
+  for(let i=0;i<pos.count;i++){
+   const x=pts[3*i],y=pts[3*i+1],z=pts[3*i+2],w=skinWeight.getY(i);
+   const a=transforms[skinIndex.getX(i)].elements,b=transforms[skinIndex.getY(i)].elements;
+   for(let c=0;c<3;c++){
+    const u=x*a[c]+y*a[c+4]+z*a[c+8]+a[c+12];
+    pos.array[3*i+c]=u+(x*b[c]+y*b[c+4]+z*b[c+8]+b[c+12]-u)*w
    }
   }
  }
@@ -336,7 +397,7 @@ export function schoolModels(kit,cpu=false){
  }
 }
 
-export function reef(kit,scene,small){
+export function reef(kit,scene,small,cpu=false){
  const shape=shapes(kit,small);
  const {ball,batch}=kit,rock=group(scene),plants=[],ornaments=group(scene);
  const tide=group(scene);
@@ -387,8 +448,25 @@ export function reef(kit,scene,small){
   ends.push(ends.at(-1)+bead.geometry.attributes.position.count)
  }
  batch(tide,true);
- const attr=tide.children[0].geometry.attributes.position,rest=attr.data.array.slice(),stride=attr.data.stride;
- tide.children[0].frustumCulled=false;
+ const foam=tide.children[0],drift=cpu?null:{value:0};
+ foam.frustumCulled=false;
+ const attr=foam.geometry.attributes.position,rest=cpu&&attr.data.array.slice(),stride=attr.data.stride;
+ if(!cpu){
+  // Every vertex knows its bubble, so the driver moves them. Nothing is
+  // uploaded again after the first frame.
+  const owner=new Float32Array(attr.count);
+  for(let j=1;j<ends.length;j++)owner.fill(j-1,ends[j-1],ends[j]);
+  foam.geometry.setAttribute('bubble',new T.BufferAttribute(owner,1));
+  foam.material=foam.material.clone();
+  foam.material.onBeforeCompile=shader=>{
+   shader.uniforms.drift=drift;
+   shader.vertexShader='uniform float drift;\nattribute float bubble;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    `#include <begin_vertex>
+     transformed.x+=.14*sin(drift*1.7+bubble);
+     transformed.y+=mod(drift*(.38+.03*mod(bubble,7.))+bubble*1.41,6.)-2.38;`)
+  };
+  foam.material.customProgramCacheKey=()=>'reef-bubbles'
+ }
  function anemone(p){
   for(let j=0;j<12;j++){
    const a=j*2.4,x=.16*Math.sin(a),z=.16*Math.cos(a),h=.22+.13*(j%4)/3;
@@ -460,6 +538,7 @@ export function reef(kit,scene,small){
  }
  return {stable:[rock,habitat,ornaments],furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
+  if(drift){drift.value=t;return}
   for(let j=0;j<ends.length-1;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
    for(let i=ends[j];i<ends[j+1];i++){

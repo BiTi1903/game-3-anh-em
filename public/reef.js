@@ -5,9 +5,10 @@ import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
 import {rendererFor,constrained,softwareDriver} from './render.js';
 import {frameBudget} from './frame-budget.js';
-import {swimmer,reef,schoolModels} from './reef-models.js';
+import {swimmer,reef,schoolModels,forgetShapes} from './reef-models.js';
 import {water} from './reef-water.js';
 import {level,wait,nature,filtration,weak} from './aquarium.js';
+import {wideScene} from './terrain-view.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
@@ -15,10 +16,11 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const gate=frameGate(renderer);
  const small=constrained()||renderer.cpu;
  if(!events.readOnly)canvas.classList.toggle('budgetCanvas',!!small);
- // Reserve high density meshes for close-ups. Device presets alone cannot
- // predict an expensive aquarium on a small device or a software GL driver.
- const detail=!small&&Math.min(canvas.clientWidth,canvas.clientHeight)>=640;
- const kit=studio({compact:true,distant:true}),fine=small?kit:studio({compact:!detail});
+ // Rounder scenery and more pixels need a large tank to show, or the player's
+ // own choice of high quality. The full fish model costs a capable phone no more
+ // than the compact one, so the chosen and the close-up fish always use it.
+ const detail=!small&&wideScene(events.graphics,canvas.clientWidth,canvas.clientHeight);
+ const kit=studio({compact:true,distant:true}),fine=small?kit:studio();
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,70);
  const seaLight=new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59);
  const sun=new T.DirectionalLight(0xfffade,2);
@@ -40,7 +42,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const school=new Map(),meals=new Map(),ray=new T.Raycaster(),point=new T.Vector3();
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
- let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,nextHUD=0;
+ let w,h,width,height,zoom=1,targetZoom=1,close=false,elapsed=0,raf,nextHUD=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const pacing=habitatBudget(renderer);
  let scale=pacing.scale;
@@ -85,7 +87,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  let crowded=small||softwareDriver()||tank.fish.length>10,calmSince=0;
  function quality(f){
   const background=f.key!==focusId&&!meals.has(f.key);
-  if(background&&crowded&&tank.fish.length>6&&zoom<1.42)return 2;
+  if(background&&crowded&&tank.fish.length>6&&!close)return 2;
   return small||background&&tank.fish.length>(detail?7:3)?1:0
  }
  // Retain a few recently viewed rigs when switching focus. Position,
@@ -273,9 +275,11 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  let drag,pinch;
  const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  function advanceZoom(value){
-  const close=zoom>=1.42;
   zoom=value;project();
-  if(close!==(zoom>=1.42))pending=1
+  // The school changes model on the way in at 1.42 and on the way out at 1.28.
+  // Fingers resting near one limit would rebuild it again and again.
+  const next=close?zoom>1.28:zoom>=1.42;
+  if(next!==close){close=next;pending=1}
  }
  function magnify(v,direct=false){
   const next=clamp(v,.76,1.95);
@@ -459,7 +463,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
    a.animate(a.phase,Math.min(1,speed));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&zoom<1.42;
+   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&!close;
    const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded&&(renderer.cpu||pacing.fps<=30)?.055:0;
    a.poseAt=elapsed+(skip?delay:0)
   }
@@ -507,7 +511,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
   const addingBed=submitted&&!bed;
-  if(addingBed){bed=reef(kit,scene,!detail);syncBed();
+  if(addingBed){bed=reef(kit,scene,!detail,renderer.cpu);syncBed();
    // Start on hidden materials too, such as the ring around a chosen fish.
    renderer.compile?.(scene,camera)
   }
@@ -581,6 +585,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();
    spare.clear();school.clear();
+   forgetShapes(kit);forgetShapes(fine);
    kit.dispose(scene);if(fine!==kit)fine.dispose(new T.Group());
    if(surfaceLease)surfaceLease.release();else{renderer.dispose();renderer.forceContextLoss()}
   }}
