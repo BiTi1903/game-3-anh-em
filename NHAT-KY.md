@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Làm đẹp các map
 
-PR_LINK
+[PR 11](https://github.com/BiTi1903/game-3-anh-em/pull/11)
 
 - **Đảo Pet.** Dựng lại cả bốn đảo bằng khối tròn, mịn, cùng kiểu với Pet: cối xay, vỏ sò, nhà trên cây, đài thiên văn, cây cối, bờ cát, sóng, đảo nhỏ ngoài khơi. Bốn công trình tự xây cũng đổi theo. Phần dựng hình nằm ở `public/clay.js`.
 - **Bản đồ Đảo Pet.** Nền trời mờ đổi thành mặt biển. Hình bốn đảo và năm tầng vườn được chụp từ chính mô hình mới. Khi sửa đảo, chạy lại `node scripts/island-atlas.mjs`.
