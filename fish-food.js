@@ -1,4 +1,4 @@
-import {serverNow} from './clock.js?v=4392b4fe3d02';
+import {serverNow} from './clock.js?v=f229378e91e2';
 // Only successful actions advance this clock. Opening a menu, previewing
 // several portions or reloading a save must never add an extra portion.
 export const refillMs=180000,packPrice=10,packSize=5;
