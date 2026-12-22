@@ -39,7 +39,7 @@ export function slotRail(types,choices,slot,title){
   types.firstElementChild.onclick=()=>move(-1);
   types.lastElementChild.onclick=()=>move(1);
   rail.onscroll=()=>railEdges(rail);
-  railEdges(rail)
+  rail.previousElementSibling.disabled=true
  }
  for(const button of rail.children){
   const selected=+button.dataset.opt===slot;

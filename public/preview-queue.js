@@ -17,7 +17,7 @@ export function warmPreviews(){
    worker=new Worker(new URL('./preview-worker.js',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
-    if(!resolve){data.image?.close();return}
+    if(!resolve){data.image?.close?.();return}
     requests.delete(data.id);resolve(data.image);
     if(!requests.size){clearTimeout(expiry);expiry=setTimeout(retire,8000)}
    };

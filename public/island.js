@@ -1,4 +1,5 @@
 import {discoveryLevel} from './discoveries.js';
+import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
 import {watchLife} from './life-status.js';
 import {site,updateMenu,showNotice} from './site.js';
@@ -299,11 +300,18 @@ export async function enterIsland(user,sendRoom){
   user.look[51]=evolution(user);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()
  }
  function close(){modal.close();mode='';if(paused){paused=false;match.pauseGame(false)}}
- function panel(title,body,kind='',wide=false){
+ function panel(title,body,kind='',wide=false,defer=false){
   mode=kind;modal.className=wide?'wide':'';
   modal.innerHTML='<div class="modal-head"><h2>'+title+'</h2>'+([ 'result' ].includes(kind)?'':act('close',ic('close'),'exit').replace('<button','<button aria-label="Đóng"'))+'</div><div class="body">'+body+'</div>';
-  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.querySelector('.body').scrollTop=0;
-  drawFaces(modal,{[user.hero]:user.look});
+  function reveal(){
+   if(!modal.open)modal.showModal();
+   modal.scrollTop=0;
+   drawFaces(modal,{[user.hero]:user.look})
+  }
+  // The clothes drawer has many cells. Mount the finished grid before
+  // showModal measures focus targets and performs the first layout.
+  if(defer)return reveal;
+  reveal()
  }
  function characters(){
   panel('Nhân vật của bạn','<div class="myCharacter"><canvas width="360" height="370" id="myAvatar"></canvas>'+
@@ -633,8 +641,16 @@ export async function enterIsland(user,sendRoom){
  const loadFarm=()=>import('./pet-farm.js'),loadTank=()=>import('./fish.js');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
- if(window.requestIdleCallback&&!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType)){
-  const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&loadTank].filter(Boolean);
+ const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
+  ()=>document.hidden||modal.open||running||busy));
+ const allowPreload=!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType);
+ if(allowPreload)$('#lobby').addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  const action=e.target.closest('[data-act]')?.dataset.act;
+  if(action==='dress'||action==='store')warmWardrobe(user.hero,action==='store'?0:21)
+ },{passive:true});
+ if(window.requestIdleCallback&&allowPreload){
+  const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
   const warmArea=()=>{
    if(document.hidden||modal.open||running||busy||!visits.length)return;
    visits.shift()().catch(()=>{}).finally(()=>{if(visits.length)requestIdleCallback(warmArea)})
@@ -647,7 +663,7 @@ export async function enterIsland(user,sendRoom){
   const action=e.target.closest('button[data-act]:enabled')?.dataset.act;
   if(e.button!==0||!e.isPrimary)return;
   if(action==='farm'||action==='pets')loadFarm().catch(()=>{});
-  if(action==='fish')loadTank().catch(()=>{})
+  if(action==='fish')(allowPreload?warmTank:loadTank)().catch(()=>{})
  },{passive:true});
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({

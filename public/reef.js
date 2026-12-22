@@ -6,53 +6,10 @@ import {studio,group} from './models.js';
 import {rendererFor,constrained,softwareDriver} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {swimmer,reef,schoolModels} from './reef-models.js';
-import {picture} from './picture.js';
+import {water} from './reef-water.js';
 import {level,wait,nature,filtration,weak} from './aquarium.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// The painted far reef sits behind a refracting water layer. All foreground
-// scenery, food and animals share the same camera and depth buffer.
-function water(scene){
- const image=new T.Texture();
- // WebGL ignores flipY for bitmaps, so the shader reads the picture top down.
- image.colorSpace=T.SRGBColorSpace;image.flipY=false;
- let closed=false;
- picture('art/lagoon.webp').then(art=>{
-  if(!art||closed)return art?.close?.();
-  image.image=art;image.needsUpdate=true
- });
- const uniforms={map:{value:image},clock:{value:0},aspect:{value:1},tint:{value:new T.Color()}};
- const palettes=[0xffffff,0x87ffdc,0xe1abff,0x899bf7,0xffcc94].map(t=>new T.Color(t));
- const sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms,depthTest:false,depthWrite:false,
-  vertexShader:'varying vec2 tc;void main(){tc=uv;gl_Position=vec4(position.xy,1.,1.);}',
-  fragmentShader:`uniform float clock,aspect;uniform sampler2D map;uniform vec3 tint;varying vec2 tc;
-   void main(){
-    vec2 p=tc-.5; p*=vec2(min(aspect,1.),min(1./aspect,1.))*.88;
-    // A tall screen shows a third of the painting. Frame the corals, not the bare sand.
-    p.x-=.24*step(aspect,.7);
-    float phase=clock+p.y*19.;
-    p.x+=.002*sin(phase+p.x*24.)+.002*cos(clock*1.5+p.y*26.);
-    p.y+=.0018*cos(p.x*19.-phase);
-    float ray=pow(max(0.,sin(37.*p.x+9.*p.y+.55*sin(phase*.24+p.x*14.))),8.)*.12;
-    float caustic=sin(p.x*47.+phase)*cos(p.y*56.+p.x*10.-clock*.6);
-    ray+=.075*smoothstep(.62,1.,caustic);
-    vec3 reef=texture2D(map,vec2(p.x+.5,.5-p.y)).rgb;
-    float glow=smoothstep(.33,1.,tc.y)*(.7+.3*sin(9.*tc.x+clock*.27));
-    reef=mix(reef,vec3(.24,1.,.92),glow*.31);
-    reef=mix(reef,vec3(.02,.12,.37),.32*(1.-tc.y));
-    gl_FragColor=vec4((reef*.62+vec3(.38,.92,1.)*ray*tc.y)*tint,1.);
-    #include <colorspace_fragment>
-   }`
- }));
- sheet.frustumCulled=false;sheet.renderOrder=-100;
- scene.add(sheet);
- return {update(t,aspect,tank){
-  uniforms.clock.value=t;uniforms.aspect.value=aspect/(image.image?image.image.width/image.image.height:1);
-  uniforms.tint.value.set([0xffffff,0xffccb0,0x8d8fe4][tank.theme]).multiply(palettes[tank.region])
- },dispose(){closed=true;image.image?.close?.();image.dispose()}}
-}
-
 export function reefScene(canvas,tank,events,surfaceLease){
  const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
  const gate=frameGate(renderer);
@@ -68,7 +25,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  sun.position.set(4,7,5);scene.add(sun,seaLight);
  // Small screens use the existing painted, biome-tinted background.
  // Avoid a second full-screen texture upload and refraction pass there.
- const surface=small?null:water(scene);
+ const surface=small?null:water(scene,!detail);
  // Submit the focal fish first. Build the stationary reef in a later frame.
  let bed,submitted=false;
  const focus=group(scene);
@@ -79,6 +36,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  }),0,0,0);
  halo.scale.set(.85,.52,1);
  const screen=new T.Vector3(),local=new T.Vector3();
+ const pellets=[];
  const school=new Map(),meals=new Map(),ray=new T.Raycaster(),point=new T.Vector3();
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
@@ -196,20 +154,24 @@ export function reefScene(canvas,tank,events,surfaceLease){
   pending=0;
   if(id!==focusId){focusId=id;canvas.dataset.focus=String(id)}
   // The chosen or fed fish comes first. The others wait for the next frame.
-  const urgent=f=>f.key===focusId||meals.has(f.key);
-  if(!refresh&&tank.fish.some(f=>urgent(f)&&school.get(f.key)?.cheap!==quality(f)))budget=0;
+  const needsRig=f=>school.get(f.key)?.cheap!==quality(f);
+  const priority=tank.fish.find(f=>f.key===focusId&&needsRig(f))||
+   tank.fish.find(f=>meals.has(f.key)&&needsRig(f));
+  // Reserve one slot for the leading fish. A flurry of taps still records
+  // every meal immediately, but does not rebuild several rigs in one frame.
+  if(priority)budget=Math.max(0,budget-1);
   tank.fish.forEach((f,i)=>{
    let a=school.get(f.key);
    const cheap=quality(f);
    if(!refresh&&a?.cheap===cheap)return;
-   if(a&&cheap!==a.cheap&&(urgent(f)||budget-- > 0)){
+   if(a&&cheap!==a.cheap&&(f===priority||budget-- > 0)){
     release(a);
     Object.assign(a,model(f,cheap));
     a.root.position.set(a.x,a.y,a.z)
    }
    if(a&&cheap!==a.cheap)pending++;
    if(!a){
-    if(f.key!==focusId&&budget-- <= 0){pending++;return}
+    if(f!==priority&&budget-- <= 0){pending++;return}
     // Spread a large school across the water from its very first frame.
     // The earlier single ellipse stacked neighbours before steering settled.
     const radius=tank.fish.length>6?Math.sqrt(i/(tank.fish.length-1)):1;
@@ -261,7 +223,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(events.dropped(pick.f,now)===false)return;
   // One transaction per tap. Feeding another fish must not wait for
   // the previous animation, and the saved meal survives immediate exit.
-  const el=document.createElement('i');el.className='reefPellet';
+  const el=pellets.pop()||document.createElement('i');el.className='reefPellet';
   const position=v.clone();position.x=clamp(v.x,-range(),range());
   canvas.parentNode.append(el);projectMarker(el,position);
   meals.set(pick.f.key,{el,position,y:v.y,started:performance.now()});
@@ -400,13 +362,17 @@ export function reefScene(canvas,tank,events,surfaceLease){
   projectMarker(shine,local);
   shine.style.setProperty('--pulse',Math.sin(Math.PI*life/.6))
  }
+ function recycle(dot){
+  dot.el.remove();
+  if(pellets.length<8){dot.el.removeAttribute('style');pellets.push(dot.el)}
+ }
  function finishMeal(){
   if(!meals.size)return;
-  for(const dot of meals.values())dot.el.remove();
+  for(const dot of meals.values())recycle(dot);
   meals.clear();pending=1;events.eaten()
  }
  function removeMeal(key,dot){
-  dot.el.remove();meals.delete(key);
+  recycle(dot);meals.delete(key);
   if(!meals.size){pending=1;events.eaten()}
  }
  function swim(a,dt,now,limit,lower,upper,edge){

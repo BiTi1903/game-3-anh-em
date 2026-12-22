@@ -142,6 +142,8 @@ export function velvet(rig,skin){
     const v=j===0?c.r:j===1?c.g:c.b,shaded=v*(1-under+under*shadow[j]*(.46+.54*v/top));
     out[i+j]=shaded+(1-shaded)*sky*top
    }
+   // raw() returns a decoded copy for packed colours. Write back to the GPU attribute.
+   if(color.normalized)color.setXYZ(k,out[i],out[i+1],out[i+2])
   }
   color.needsUpdate=true
  })

@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Giảm tải sảnh, phòng thử đồ, đảo và bể cá trên điện thoại
+
+Đẩy trực tiếp lên `main` theo yêu cầu, không mở PR. Mốc đối chiếu là `00fbd70`.
+
+- Tách cảnh nhân vật, mức chi tiết, ghép lưới, vật liệu, bảng chăm Pet, đồng hồ, chậu cây và nền nước thành mô-đun riêng. Sảnh dựng từng bạn cùng phòng qua nhiều khung hình. Gương giữ mức riêng để xem gần, chuẩn bị bộ đang mặc khi máy rảnh ở chế độ nhẹ và chuẩn bị shader trang sức trên WebGL.
+- Tủ đồ nạp ảnh khi người chơi chạm, dùng chung yêu cầu và giới hạn bộ nhớ đệm ảnh. Worker tạo ảnh khi thiếu ô trong bảng ảnh và dựng trước lưới cá ở xa. Chỉ gửi dạng, loài, màu hiếm và hoa văn. Nếu thiếu Worker, game vẫn dựng được tại chỗ.
+- 13 mẫu vải dùng KTX 1.1 chứa ETC2 sRGB có đủ 10 mức độ phân giải. Chỉ tải mẫu cần dùng khi WebGL hỗ trợ. WebP vẫn dùng được khi thiếu hỗ trợ hoặc tệp lỗi. Tạo lại các tệp trong `public/art/fabric` bằng `python3 scripts/pack-fabrics.py` với ImageMagick 7 và etcpak 0.9.15. Mỗi tệp khoảng 171 KiB.
+- Bảng chăm đặt trên cao, hiện vòng tại điểm dẫn Pet, giữ vị trí, hướng và lệnh di chuyển khi chuyển độ chi tiết. Bảng nhận quà cập nhật ngay khi đủ hai ca và hiện tổng mảnh Ánh kim. Duy trì chế độ không có requestIdleCallback. Bỏ qua chậu chín chưa đổi, chia việc cập nhật đàn cá theo khung hình và tái sử dụng hạt cám. Không chỉnh kinh tế hoặc định dạng bản lưu.
+- Cảnh bốn người mặc đồ cơ bản giảm từ 142.000 còn 30.000 tam giác ở chế độ chi tiết và từ 29.672 còn 24.752 ở chế độ nhẹ. Bốn bộ cầu kỳ trong mẫu đo còn 107.676 và 64.900 tam giác tương ứng. Còn khựng khi mở tủ và tải đảo lần đầu. Chromium giả lập CPU chậm ba lần mất khoảng 276 ms mở tủ ở lượt cuối, trung vị thử 10 món khoảng 112 ms.
+- `node scripts/measure-map.mjs --full --cpu` đo cả lúc chạm và chỉ ghi nhận khung hình của đúng đối tượng. Kiểm tra với dữ liệu giả, màn dọc và ngang, có và không có callback chạy lúc rảnh. Đã đối chiếu màu ETC2 trên WebGL giả lập và thử lỗi tải mẫu. Chưa đo trên Android, iPhone hay GPU vật lý và chưa thử phòng trực tuyến có bốn máy thật. Không thay APK.
+
 ## 22/12/2026 · Giảm khựng hình ở Thời trang, Đảo Pet, nông trại và hồ cá
 
 [PR 13](https://github.com/BiTi1903/game-3-anh-em/pull/13)

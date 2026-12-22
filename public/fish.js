@@ -1,3 +1,4 @@
+export {warmSchool} from './school-cache.js';
 import {serverNow} from './clock.js';
 import {amount} from './resources.js';
 import {reefGlass} from './reef-care.js';
@@ -455,6 +456,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    row(fishName(f),'An toàn · Không tích ngọc',btn('shelter','Chuyển vào',f.key,!free(f)||tank.reserve.length>=20||tank.fish.length<=(tank.dive?2:1)))+'</details>'+
    '<details data-list="fish"><summary>Quản lý · '+tank.fish.length+'/'+fishLimit(tank)+'</summary>'+row(fishName(f),'Cấp '+level(f),btn('sell','Bán '+amount('pearl',sellPrice(f)),f.key,!free(f)||tank.fish.length<(tank.dive?3:2)))+'</details>':'')+'</section>';
  }
+ let alignFrame=0;
  function chooseFish(f){
   const layout=book.querySelector('.schoolLayout'),strip=layout?.querySelector('.schoolJump');
   const chip=strip?.querySelector('[data-id="'+f.key+'"]');
@@ -465,7 +467,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   layout.querySelector('.fishFocus').remove();
   layout.querySelector('.fishCare').remove();
   layout.insertAdjacentHTML('beforeend',fishDetails(f));
-  images.draw();tickBook();revealChoice(chip,offset)
+  images.draw();tickBook();
+  cancelAnimationFrame(alignFrame);
+  alignFrame=requestAnimationFrame(()=>{
+   if(book.open&&chip.isConnected&&chip.disabled)revealChoice(chip,offset)
+  })
  }
  function panel(i=tab){
   if(!(access&tools[i])&&!(i===1&&shelf===1&&access&8))return;
@@ -730,5 +736,5 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(!watching){disarm();if(feeding)reef.finishMeal();hud();return}
   onBack()
  }
- return {back,stop(){if(closed)return;closed=true;document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
+ return {back,stop(){if(closed)return;closed=true;document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();cancelAnimationFrame(alignFrame);images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
 }
