@@ -7,14 +7,14 @@ const crops=[
  ['Nho tím',240,10,12,1,3],['Thanh long',420,18,18,1,5],['Lúa mì',30,2,3,3,1],['Táo đỏ',150,8,9,1,2],
  ['Hướng dương',300,14,25,1,4],['Đào tiên',480,24,40,1,6],['Việt quất',600,32,55,1,8],['Sen trắng',900,50,75,1,12],
  ['Dâu tinh tú',180,32,18,1,8],['Sen nguyệt',480,85,40,1,18],['Quả phượng',720,160,75,1,32]
-].map(([name,seconds,grow,need,mill,food])=>({name,seconds,grow,need,mill,food}));
+].map(([name,seconds,grow,need,mill,food])=>({name,seconds:Math.round(seconds*1.2),grow,need,mill,food}));
 const recipes=[
  ['Bánh cà rốt',[[0,2]],15,2],['Mứt dâu',[[1,2]],25,3],['Súp bí',[[2,1],[3,1]],40,5],
  ['Kem cực quang',[[4,1],[5,1]],60,12],['Bánh mì',[[6,2]],20,2],['Bánh táo',[[6,1],[7,1]],35,4],
  ['Ngũ cốc',[[8,1],[3,2]],65,10],['Trà đào',[[9,1],[1,1]],90,11],
  ['Sữa chua quả mọng',[[10,1],[4,1]],105,17],['Bánh sen',[[11,1],[6,2]],120,20],
  ['Thạch sao',[[12,1],[1,1]],90,15],['Mật trăng',[[13,1],[8,1]],115,35],['Nước phượng',[[14,1],[5,1]],180,58]
-].map(([name,uses,seconds,food])=>({name,uses,seconds,food,need:Math.max(...uses.map(([i])=>crops[i].need))}));
+].map(([name,uses,seconds,food])=>({name,uses,seconds:Math.round(seconds*1.2),food,need:Math.max(...uses.map(([i])=>crops[i].need))}));
 const floors=[0,6,18,40,75];
 const terraces=[
  ['Đồng Cỏ','Hái cây để mở tầng tiếp theo.'],

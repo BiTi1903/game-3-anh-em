@@ -1,9 +1,9 @@
-import {taper} from './skin.js?v=015a06e2d62c';
-import {talent} from './pet-traits.js?v=015a06e2d62c';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=015a06e2d62c';
-import {tube,arc,smile,blush,gaze,ink} from './pet-look.js?v=015a06e2d62c';
-import {temper,stretch,flick} from './pet-motion.js?v=015a06e2d62c';
-import {fin} from './island-pets.js?v=015a06e2d62c';
+import {taper} from './skin.js?v=0731d640e9bb';
+import {talent} from './pet-traits.js?v=0731d640e9bb';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=0731d640e9bb';
+import {tube,arc,smile,blush,gaze,ink} from './pet-look.js?v=0731d640e9bb';
+import {temper,stretch,flick} from './pet-motion.js?v=0731d640e9bb';
+import {fin} from './island-pets.js?v=0731d640e9bb';
 // The large companions use a separate articulated torso, head and tail.
 const palettes=[
  [0xb87548,0xffe9c4,0x6fa36a],[0x4b7fbe,0xe2f7f2,0x7cc26a],[0xfdf1dc,0xe2583a,0xd98a2b],
