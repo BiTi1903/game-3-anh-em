@@ -1,22 +1,24 @@
-import {serverNow} from './clock.js?v=16039011a741';
-import {amount} from './resources.js?v=16039011a741';
-import {reefGlass} from './reef-care.js?v=16039011a741';
-import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=16039011a741';
-import {companionPath} from './companion.js?v=16039011a741';
-import {away,masteryNames,tend,petLevel} from './farm.js?v=16039011a741';
-import {options} from './closet.js?v=16039011a741';
-import {petName} from './garden-guide.js?v=16039011a741';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=16039011a741';
-import {illustrations,portrait,byRarity,indexPage,speciesPage,progression} from './fish-guide.js?v=16039011a741';
-import {changeSeason,fishAction} from './world.js?v=16039011a741';
-import {glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,lifeHours,paidHours} from './aquarium.js?v=16039011a741';
-import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution} from './aquarium.js?v=16039011a741';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=16039011a741';
-import {petSkill} from './pet-traits.js?v=16039011a741';
-import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=16039011a741';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=16039011a741';
-import {tankView} from './tank-view.js?v=16039011a741';
-import {sceneSurface} from './scene-surface.js?v=16039011a741';
+import {serverNow} from './clock.js?v=ebfbb4f8ec14';
+import {amount} from './resources.js?v=ebfbb4f8ec14';
+import {reefGlass} from './reef-care.js?v=ebfbb4f8ec14';
+import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=ebfbb4f8ec14';
+import {companionPath} from './companion.js?v=ebfbb4f8ec14';
+import {away,masteryNames,tend,petLevel} from './farm.js?v=ebfbb4f8ec14';
+import {options} from './closet.js?v=ebfbb4f8ec14';
+import {petName} from './garden-guide.js?v=ebfbb4f8ec14';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=ebfbb4f8ec14';
+import {illustrations,portrait,byRarity,indexPage,speciesPage,progression} from './fish-guide.js?v=ebfbb4f8ec14';
+import {changeSeason,fishAction} from './world.js?v=ebfbb4f8ec14';
+import {
+ glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,lifeHours,paidHours,
+ mealGap,schoolMatches,fishUpgrade,reefMilestones,filtration,pollution,
+ hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes,
+ rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives
+} from './aquarium.js?v=ebfbb4f8ec14';
+import {petSkill} from './pet-traits.js?v=ebfbb4f8ec14';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=ebfbb4f8ec14';
+import {tankView} from './tank-view.js?v=ebfbb4f8ec14';
+import {sceneSurface} from './scene-surface.js?v=ebfbb4f8ec14';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">‹ Về</button>';
@@ -26,7 +28,6 @@ const names=['Đàn cá','Cửa hàng','Lai tạo','Lặn biển','Bố trí','T
 const duration=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const left=t=>Math.max(0,Math.ceil((t-serverNow())/1000));
 const byFish=(a,b)=>byRarity(a.id,b.id)||a.key-b.key;
-const orderedFish=(tank,filter)=>[...schoolMatches(tank,filter)].sort(byFish);
 const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].filter(Boolean).join(' ');
 const tips=[
  'Chạm ảnh để chọn cá. Số sau dấu # là mã riêng của mỗi con. Cho ăn để lên cấp, giữ bể sạch để tích ngọc.',
@@ -62,7 +63,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  let earned=0,caught=0;
  let active=schoolStatus(tank).danger||tank.fish.find(f=>f.key===user.reefFocus&&f.key!==tank.dive?.key)||tank.fish.find(f=>f.key!==tank.dive?.key)||tank.fish[0],notice='',until=0,feeding=false,placing=null,tab=0,rich=false,syrup=false,closed=false;
  const images=illustrations(book);
- let shelf=0,schoolFilter=0,filter=0,entry=-1,preview=false,target=-1,lastPendingTasks=null;
+ let shelf=0,schoolFilter=0,entry=-1,preview=false,target=-1,lastPendingTasks=null;
  // Store drill-downs only. Switching a main tab starts a fresh path.
  const trail=[];
  function remember(){
@@ -195,14 +196,16 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    return
   }
   const t=wait(active);
-  if(schoolFilter===1&&book.querySelector('.schoolPicker')&&orderedFish(tank,1).map(f=>f.key).join(',')!==shownKeys){panel(0);return}
-  if(tab===0&&book.querySelector('.vitals')){
+  if(tab===0&&serverNow()>=nextMeal&&book.querySelector('.schoolPicker')){panel(0);return}
+  const vitals=tab===0&&book.querySelector('.vitals');
+  if(vitals){
    const c=condition(tank,active),bonus=mealBonus(tank,active);
-   [c.hunger,c.joy,c.health,active.bond].forEach((n,i)=>{
-    const label=$('[data-vital="'+i+'"]');
-    if(!label||label.textContent===n+'%')return;
-    label.textContent=n+'%';label.parentElement.style.setProperty('--fill',n+'%')
-   });
+   for(const bar of vitals.children){
+    const label=bar.lastElementChild,key=label.dataset.vital;
+    const value=(key==='bond'?active.bond:c[key])+'%';
+    if(label.textContent===value)continue;
+    label.textContent=value;bar.style.setProperty('--fill',value)
+   }
    const leftMin=Math.ceil(lifeLeft(active)/60000),risk=weak(active)&&!busy(active);
    const stats=$('.fishCare');
    stats.classList.toggle('weakFish',risk);
@@ -347,11 +350,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   clearInterval(bookTimer);
   if(book.querySelector('.vitals,[data-ready],.schoolPicker,.feedSupply'))bookTimer=setInterval(tickBook,500)
  }
- let shownKeys='';
+ let nextMeal=Infinity;
  function fishStrip(matches){
-  shownKeys=matches.map(a=>a.key).join(',');
   const filters=tank.fish.length>1?'<div class="schoolFilters" aria-label="Lọc đàn cá">'+
-   [[0,'Tất cả'],[3,'Nâng bậc']].map(([n,label])=>'<button data-reef="showFish" data-id="'+n+'" aria-pressed="'+(schoolFilter===n)+'">'+label+'</button>').join('')+'</div>':'';
+   ['Tất cả','Đến bữa','Hiếm','Nâng bậc'].map((label,n)=>'<button data-reef="showFish" data-id="'+n+'" aria-pressed="'+(schoolFilter===n)+'">'+label+'</button>').join('')+'</div>':'';
   // Species chips use the static atlas even for evolved fish. Only the selected
   // portrait needs a detailed model, and its individual pattern remains visible.
   const chips=matches.map(a=>'<button data-reef="jump" data-id="'+a.key+'" aria-label="'+fishName(a)+'"'+(a===active?' disabled':'')+'>'+
@@ -414,7 +416,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  },true);
  function fishDetails(f){
   return '<section class="fishFocus">'+progression(tank,f,btn,preview,free(f),!!(access&2))+'</section>'+
-   '<section class="fishCare"><div class="vitals">'+[[1,'Vui'],[2,'Sức khỏe'],[3,'Thân thiết']].map(([j,s])=>'<span>'+s+' <b data-vital="'+j+'"></b></span>').join('')+'</div>'+
+   '<section class="fishCare"><div class="vitals">'+[['joy','Vui'],['health','Sức khỏe'],['bond','Thân thiết']].map(([j,s])=>'<span>'+s+' <b data-vital="'+j+'"></b></span>').join('')+'</div>'+
    '<div class="fishStatusGrid"><div><small>Trạng thái</small><p class="careTip"></p></div><div><small>Thu nhập</small><b class="pearlPace"></b></div></div>'+
    '<p class="fishRuleHint">Cá no tới 6 giờ · 3 bữa = +1 cấp · Nước sạch ≥70% tự tích ngọc</p>'+
    helperCard()+
@@ -430,7 +432,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  function chooseFish(f){
   const layout=book.querySelector('.schoolLayout'),strip=layout?.querySelector('.schoolJump');
   const chip=strip?.querySelector('[data-id="'+f.key+'"]');
-  if(!chip||shownKeys!==orderedFish(tank,schoolFilter).map(a=>a.key).join(',')){panel(0);return}
+  if(!chip||serverNow()>=nextMeal){panel(0);return}
   const offset=strip.scrollLeft;
   strip.querySelector(':disabled').disabled=false;
   chip.disabled=true;
@@ -447,7 +449,15 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(i!==0)preview=false;
   tab=i;
   if(tank.fish.length<2)schoolFilter=0;
-  const matches=orderedFish(tank,schoolFilter);
+  // Only the school tab needs the sorted list. Refresh its meal filter
+  // when a fish becomes eligible instead of sorting twice per second.
+  const now=serverNow();
+  const matches=i===0?(schoolFilter?schoolMatches(tank,schoolFilter,now):tank.fish.slice()).sort(byFish):null;
+  nextMeal=Infinity;
+  if(i===0&&schoolFilter===1)for(const fish of tank.fish){
+   const ready=fish.fed+mealGap;
+   if(fish.key!==tank.dive?.key&&ready>now)nextMeal=Math.min(nextMeal,ready)
+  }
   if(!i&&!matches.includes(active)&&matches.length){
    active=matches[0];preview=false;remember();reef.select(active.key)
   }
@@ -460,7 +470,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   let body='';
   if(!i&&!matches.length)body=fishStrip(matches)+btn('showFish','Xem tất cả',0);
   else if(!i)body='<div class="schoolLayout">'+fishStrip(matches)+fishDetails(f)+'</div>';
-  if(i===5)body=entry===-1?indexPage(tank,btn,filter):speciesPage(tank,entry,btn);
+  if(i===5)body=entry===-1?indexPage(tank):speciesPage(tank,entry,btn);
   if(i===1)body=store();
   if(i===2)body=breeding(f,room);
   if(i===3)body=expedition(f);
@@ -549,7 +559,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    // Food and quests link to each other. Avoid a back-and-forth loop.
    if(tab<0&&trail.at(-1)?.tab<0)trail.pop();
    else{
-    trail.push({tab,entry,target,shelf,schoolFilter,filter,preview,prizes,key:active.key,top:book.scrollTop});
+    trail.push({tab,entry,target,shelf,schoolFilter,preview,prizes,key:active.key,top:book.scrollTop});
     if(trail.length>24)trail.shift()
    }
   }
@@ -581,9 +591,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    panel(2);return
   }
   if(op==='tab'||op==='close')target=-1;
-  if(op==='library'||op==='filter'||op==='species'||op==='tab'&&id===5){
+  if(op==='library'||op==='species'||op==='tab'&&id===5){
    placing=null;entry=op==='species'?id:-1;
-   if(op==='filter')filter=id;
    panel(5);tone('guide');return
   }
   if(op==='offer'){
@@ -602,7 +611,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='preview'){preview=!preview;panel(0);return}
   if(op==='evolve'){
    const form=+b.dataset.form;
-   if(!free(active)||id!==active.key||!orderedFish(tank,schoolFilter).includes(active)||fishUpgrade(tank,active)?.form!==form){panel(0);return}
+   if(!free(active)||id!==active.key||!schoolMatches(tank,schoolFilter).includes(active)||fishUpgrade(tank,active)?.form!==form){panel(0);return}
    preview=false;schoolFilter=0;commit(op,id,{form});return
   }
   if(op==='help'){
@@ -672,7 +681,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(book.querySelector('[data-reef=confirm]')){panel(0);return}
    const last=trail.pop();
    if(last){
-    ({entry,target,shelf,schoolFilter,filter,preview}=last);
+    ({entry,target,shelf,schoolFilter,preview}=last);
     const prior=tank.fish.find(f=>f.key===last.key&&!busy(f));
     if(prior&&prior!==active){active=prior;remember();reef.select(active.key)}
     if(last.tab<0)pantry(last.prizes);else panel(last.tab);

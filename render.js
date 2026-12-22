@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=16039011a741';
+import * as T from './three.module.min.js?v=ebfbb4f8ec14';
 
-import {preset} from './preferences.js?v=16039011a741';
+import {preset} from './preferences.js?v=ebfbb4f8ec14';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -68,6 +68,9 @@ export function softwareDriver(){
  }
  return !accelerated
 }
+// Some software WebGL drivers accept contexts even when the browser is
+// asked to avoid a slow path. Only opt in for scenes with a CPU equivalent.
+export function preferCPU(){return lowPower()&&softwareDriver()}
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
  // In the speed preset, let browsers with only software WebGL fall back
  // to the bounded CPU rasterizer instead of compiling a full GPU pipeline.
@@ -85,7 +88,8 @@ export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
 }
 export function software(canvas,alpha,pixelLimit=302000){
  const ctx=canvas.getContext('2d',{alpha}),maps=new WeakMap(),clip=new T.Matrix4(),mat=new T.Matrix4(),norm=new T.Matrix3();
- let W,H,buffer,pixels,zbuf,view=new Float32Array(0);
+ const transparent=[],frustum=new T.Frustum(),sky=new T.Color(0x83d6ff);
+ let W,H,buffer,pixels,packed,zbuf,view=new Float32Array(0);
  const dataOf=t=>{
   if(maps.has(t))return maps.get(t);
   const img=t.image,a=img.getContext('2d').getImageData(0,0,img.width,img.height);
@@ -96,15 +100,17 @@ export function software(canvas,alpha,pixelLimit=302000){
  const tint=c=>colors[Math.min(1024,Math.max(0,c*1024|0))];
  // Cache only opaque scenery and its depth. The camera, layout, and
  // visibility must all agree before using it behind animated objects.
- const fixed=new Set(),lastClip=new T.Matrix4();
+ // World-space lighting does not change when the camera turns. Cache
+ // three bytes per vertex only for static meshes until setStatic runs again.
+ const fixed=new Map(),lastClip=new T.Matrix4();
  let plate,depth,ready=false,seen=false,background;
  function setStatic(...roots){
   fixed.clear();ready=seen=false;
-  for(const root of roots)root.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent)fixed.add(m)})
+  for(const root of roots)root.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent)fixed.set(m,null)})
  }
  function render(scene,cam){
   if(!W||!H)return;
-  const bg=scene.background||new T.Color(0x83d6ff);
+  const bg=scene.background||sky;
   const clearAlpha=alpha&&!scene.background;
   const r0=clearAlpha?0:tint(bg.r),g0=clearAlpha?0:tint(bg.g),b0=clearAlpha?0:tint(bg.b),a0=clearAlpha?0:255;
   scene.updateMatrixWorld();cam.updateMatrixWorld();clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
@@ -115,16 +121,23 @@ export function software(canvas,alpha,pixelLimit=302000){
   else{
    zbuf.fill(1e9);
    if(clearAlpha)pixels.fill(0);
-   else for(let i=0;i<pixels.length;i+=4){pixels[i]=r0;pixels[i+1]=g0;pixels[i+2]=b0;pixels[i+3]=a0}
+   else{
+    // Read the first pixel back as a word to respect host byte order.
+    pixels[0]=r0;pixels[1]=g0;pixels[2]=b0;pixels[3]=a0;
+    packed.fill(packed[0])
+   }
   }
-  const transparent=[],frustum=new T.Frustum().setFromProjectionMatrix(clip);
+  transparent.length=0;frustum.setFromProjectionMatrix(clip);
   function draw(m){
    if(!m.geometry||!m.material||!m.material.visible||!frustum.intersectsObject(m))return;
    const geo=m.geometry,attrs=geo.attributes,pos=attrs.position,normal=attrs.normal,col=attrs.color,uv=attrs.uv;
    if(!pos||!normal)return;
    const material=m.material,tex=material.map,index=geo.index?.array,c=material.color;
    const map=tex?dataOf(tex):null,light=material.isMeshLambertMaterial||material.isMeshPhongMaterial||material.isMeshStandardMaterial;
-   const e=mat.multiplyMatrices(clip,m.matrixWorld).elements,f=norm.getNormalMatrix(m.matrixWorld).elements;
+   const baked=fixed.get(m);
+   const e=mat.multiplyMatrices(clip,m.matrixWorld).elements;
+   const f=light&&!baked&&!tex?norm.getNormalMatrix(m.matrixWorld).elements:null;
+   const paint=baked===null&&f?new Uint8Array(pos.count*3):null;
    const size=pos.count*9,near=cam.near;
    if(view.length<size+36)view=new Float32Array(size+36);
    const a=view,src=pos.array,nr=normal.array,stride=pos.data?.stride||3,no=normal.offset||0,cc=col?.offset||0,rgb=col?.array;
@@ -134,8 +147,12 @@ export function software(canvas,alpha,pixelLimit=302000){
     a[i+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])*inv)*H*.5;
     a[i+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*inv;
     a[i+3]=w;
-    if(w<near){a[i]=(1-(e[0]*x+e[4]*y+e[8]*z+e[12]))*W*.5;a[i+1]=(1+(e[1]*x+e[5]*y+e[9]*z+e[13]))*H*.5}
-    if(tex){a[i+4]=uv.array[k]*inv;a[i+5]=uv.array[k+1]*inv}
+    // Textured triangles sample the map directly and never read vertex colours.
+    if(tex){a[i+4]=uv.array[k]*inv;a[i+5]=uv.array[k+1]*inv;continue}
+    if(baked){
+     const offset=i/3;
+     a[i+6]=baked[offset];a[i+7]=baked[offset+1];a[i+8]=baked[offset+2];continue
+    }
     let br=1,rim=0;
     if(light){
      const xx=nr[j+no],yy=nr[j+no+1],zz=nr[j+no+2];
@@ -148,8 +165,13 @@ export function software(canvas,alpha,pixelLimit=302000){
      br=.72+.5*key+.12*fill+rim
     }
     const rC=(col?rgb[j+cc]:c.r)*br+rim*.35,gC=(col?rgb[j+cc+1]:c.g)*br*.995+rim*.35,bC=(col?rgb[j+cc+2]:c.b)*br*.985+rim*.42;
-    a[i+6]=tint(rC);a[i+7]=tint(gC);a[i+8]=tint(bC)
+    a[i+6]=tint(rC);a[i+7]=tint(gC);a[i+8]=tint(bC);
+    if(paint){
+     const offset=i/3;
+     paint[offset]=a[i+6];paint[offset+1]=a[i+7];paint[offset+2]=a[i+8]
+    }
    }
+   if(paint)fixed.set(m,paint);
    const count=index?.length||pos.count,front=m.matrixWorld.determinant()<0?-1:1;
    // Clip triangles crossing the eye plane before division. Invisible geometry
    // behind the camera must never cover the player's hands or fill the frame.
@@ -219,7 +241,7 @@ export function software(canvas,alpha,pixelLimit=302000){
    }
   }
   if(fixed.size&&!ready){
-   for(const m of fixed)draw(m);
+   for(const m of fixed.keys())draw(m);
    if(stable){
     plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
     plate.set(pixels);depth.set(zbuf);ready=true
@@ -236,6 +258,6 @@ export function software(canvas,alpha,pixelLimit=302000){
   if(W===width&&H===height&&canvas.width===width&&canvas.height===height&&buffer)return;
   plate=depth=null;ready=seen=false;
   W=canvas.width=width;H=canvas.height=height;
-  buffer=ctx.createImageData(W,H);pixels=buffer.data;zbuf=new Float32Array(W*H)
- },dispose(){fixed.clear();plate=depth=view=buffer=pixels=zbuf=null},forceContextLoss(){}}
+  buffer=ctx.createImageData(W,H);pixels=buffer.data;packed=new Uint32Array(pixels.buffer,pixels.byteOffset,W*H);zbuf=new Float32Array(W*H)
+ },dispose(){fixed.clear();transparent.length=0;plate=depth=view=buffer=pixels=packed=zbuf=null},forceContextLoss(){}}
 }

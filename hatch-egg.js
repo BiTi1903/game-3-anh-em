@@ -1,4 +1,4 @@
-import {gradeOf} from './discoveries.js?v=16039011a741';
+import {petGrade} from './pet-traits.js?v=ebfbb4f8ec14';
 
 // Indexed by permanent species ID. The shell hints at the hatchling without
 // creating a 3D model or showing its unlocked portrait in the nursery.
@@ -39,7 +39,7 @@ function features(kind,c,d){
 }
 let sequence=0;
 export function hatchEgg(k){
- const [body,accent,kind]=designs[k],c='#'+body,d='#'+accent,tier=gradeOf(k),jewel=gems[tier];
+ const [body,accent,kind]=designs[k],c='#'+body,d='#'+accent,tier=petGrade(k),jewel=gems[tier];
  const uid='shell'+(++sequence),rainbow=tier===4;
  const band=rainbow?'url(#'+uid+'r)':jewel;
  const patch=['panda','owl','tiger'].includes(kind)?both(oval(45,51,11,12,kind==='panda'?d:'#fffaeb')):'';

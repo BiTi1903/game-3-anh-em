@@ -1,9 +1,9 @@
-import {photoLink} from './photo-export.js?v=16039011a741';
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=16039011a741';
-import {reservation,kitchenLink} from './kitchen-link.js?v=16039011a741';
-import {ic} from './art.js?v=16039011a741';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=16039011a741';
-import {applyDish} from './dish-reward.js?v=16039011a741';
+import {photoLink} from './photo-export.js?v=ebfbb4f8ec14';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=ebfbb4f8ec14';
+import {reservation,kitchenLink} from './kitchen-link.js?v=ebfbb4f8ec14';
+import {ic} from './art.js?v=ebfbb4f8ec14';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=ebfbb4f8ec14';
+import {applyDish} from './dish-reward.js?v=ebfbb4f8ec14';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -33,7 +33,10 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  let pose,pendingPose,pouringPointer,pourItem,link,visit,urgent=false;
  const read=()=>({state,me,players,now:clock(),pose});
  const held=()=>carried(state,me);
- const cooking=()=>held()&&Object.hasOwn(vessels,held().kind)?held():null;
+ function cooking(){
+  const dish=held();
+  return dish&&Object.hasOwn(vessels,dish.kind)?dish:null
+ }
  const remaining=(dish,key)=>Math.max(0,(specials[pin]?.[4]?.[key]||0)-(dish?.parts||[]).reduce((q,p)=>q+(p.id===key?p.amount:0),0));
  const msg=t=>{const e=$('.info3');if(e){e.textContent=t;e.hidden=false;clearTimeout(e.timer);e.timer=setTimeout(()=>e.hidden=true,2900)}};
  function show(name,html,wide=true){
@@ -64,7 +67,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(key&&!/^B[A-Z0-9]{5}$/.test(key)){toast('Nhập mã bếp gồm 6 ký tự, bắt đầu bằng B.');return}
   loading=true;const id=++epoch,accept=reservation(modal,request);
   try{
-   const lib=await import('./restaurant.js?v=16039011a741');
+   const lib=await import('./restaurant.js?v=ebfbb4f8ec14');
    if(!accept(reserved)||id!==epoch)return;
    const r=offline?null:reserved||await request({action:key?'join':'create',code:key,mode});
    if(!accept(r)||id!==epoch)return;
@@ -192,13 +195,13 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   el.innerHTML=status==='waiting'?image(t.order)+'<b>Bàn '+(n+1)+'</b>':status==='eating'?'Đang ăn…':'★ '+t.rating.stars+' <b>+'+t.rating.coins+' vàng</b>';
   if(status==='waiting')paint(el.querySelector('canvas'),t.order)
  }
- function orders(){
+ function orders(now=clock()){
   if(mode!=='serve')return;
   const el=$('.panOrders');
-  const key=state.tables.map(t=>[t.i,t.order,t.rating?clock()>=t.until?2:1:0,t.arrive<=clock()]).join();
+  const key=state.tables.map(t=>[t.i,t.order,t.rating?now>=t.until?2:1:0,t.arrive<=now]).join();
   if(key===el.dataset.key)return;
   el.dataset.key=key;
-  el.innerHTML=state.tables.map((t,n)=>t.arrive>clock()?'':btn('guest','<b>'+(n+1)+'</b>'+(t.rating?clock()<t.until?'…':ic('coin')+' Thu':image(t.order)),t.i)).join('');
+  el.innerHTML=state.tables.map((t,n)=>t.arrive>now?'':btn('guest','<b>'+(n+1)+'</b>'+(t.rating?now<t.until?'…':ic('coin')+' Thu':image(t.order)),t.i)).join('');
   for(const c of el.querySelectorAll('canvas'))paint(c,+c.dataset.meal)
  }
  function guest(i){
@@ -220,10 +223,10 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   }
   recipe(t.order,'Bàn '+(state.tables.indexOf(t)+1)+' · ')
  }
- function aim(p){
+ function aim(p,h,now){
   aimed=p;
-  if(mode==='serve'&&Math.floor(clock()/500)!==latest){latest=Math.floor(clock()/500);orders()}
-  const h=held(),o=p?.obj,key=[h?.id,h?.parts[0]?.amount,h?.parts.length,o?.id,o?.parts.length,p?.k,p?.i,h?.baked,queue.length,user.coins].join();
+  if(mode==='serve'&&Math.floor(now/500)!==latest){latest=Math.floor(now/500);orders(now)}
+  const o=p?.obj,key=[h?.id,h?.parts[0]?.amount,h?.parts.length,o?.id,o?.parts.length,p?.k,p?.i,h?.baked,queue.length,user.coins].join();
   if(aimTag===key)return;aimTag=key;
   const liquid=h?.kind==='part'&&isLiquid(h.parts[0].id);
   $('.carry3').textContent=[queue.length?'Đang lưu':'',h?title(h):o?title(o):'',mode==='serve'?user.coins+' vàng':''].filter(Boolean).join(' · ');
@@ -407,7 +410,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    if(tool!=='sort'){quantity(v);return}
    if(!selected){selected=v;b.classList.add('on');return}
    const ids=[...modal.querySelectorAll('[data-pan=portion]')].map(b=>b.dataset.value),x=ids.indexOf(selected),y=ids.indexOf(v);
-   [ids[x],ids[y]]=[ids[y],ids[x]];user.stockOrder??={};user.stockOrder[tab]=ids;save();selected=null;pantry();return
+   [ids[x],ids[y]]=[ids[y],ids[x]];user.stockOrder={...user.stockOrder,[tab]:ids};save();selected=null;pantry();return
   }
   if(k==='preset'){const q=m('#qty3');q.value=n;q.dispatchEvent(new Event('input'));return}
   if(k==='quick'){quantity(v);return}
@@ -428,7 +431,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=16039011a741').then(({handRoom})=>{
+   import('./hand-room.js?v=ebfbb4f8ec14').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -483,7 +486,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code,visit}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=16039011a741');
+   await import('./restaurant.js?v=ebfbb4f8ec14');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key);return enter(key,room)}
   },

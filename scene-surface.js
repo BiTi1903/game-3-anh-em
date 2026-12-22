@@ -1,4 +1,12 @@
-import {rendererFor,constrained} from './render.js?v=16039011a741';
+import {rendererFor,constrained,softwareDriver,software,preferCPU} from './render.js?v=ebfbb4f8ec14';
+import {frameBudget} from './frame-budget.js?v=ebfbb4f8ec14';
+
+// The two 3D habitats share a resolution policy. HUD and touch coordinates
+// stay native while the world adjusts to sustained frame pressure.
+export function habitatBudget(renderer){
+ const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
+ return frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
+}
 
 // Reuse at most one detached, transparent WebGL surface during quick trips
 // between islands and the aquarium. All scene objects belong to the caller.
@@ -26,7 +34,10 @@ export function sceneSurface(placeholder){
  return {
   canvas,
   acquire(pixelLimit){
-   return renderer??=rendererFor(canvas,true,{antialias:!constrained(),pixelLimit})
+   if(renderer)return renderer;
+   renderer=preferCPU()?software(canvas,true,pixelLimit):
+    rendererFor(canvas,true,{antialias:!constrained(),pixelLimit});
+   return renderer
   },
   release(){
    if(closed)return;

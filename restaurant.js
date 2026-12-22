@@ -1,23 +1,23 @@
-import {present} from './frame-meter.js?v=16039011a741';
-import {roomArt,buildFurniture} from './restaurant-furniture.js?v=16039011a741';
-import {kitchenCamera} from './kitchen-camera.js?v=16039011a741';
-import {actionDuration,performGesture} from './kitchen-actions.js?v=16039011a741';
-import {sticker} from './stickers.js?v=16039011a741';
-import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=16039011a741';
-import * as T from './three.module.min.js?v=16039011a741';
-import {studio,group} from './models.js?v=16039011a741';
-import {frameGate} from './scene-surface.js?v=16039011a741';
-import {frameBudget} from './frame-budget.js?v=16039011a741';
-import {gameSurface,followPose,lowPower} from './render.js?v=16039011a741';
-import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=16039011a741';
-import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=16039011a741';
-import {initialLook} from './player.js?v=16039011a741';
+import {present} from './frame-meter.js?v=ebfbb4f8ec14';
+import {roomArt,buildFurniture} from './restaurant-furniture.js?v=ebfbb4f8ec14';
+import {kitchenCamera} from './kitchen-camera.js?v=ebfbb4f8ec14';
+import {actionDuration,performGesture} from './kitchen-actions.js?v=ebfbb4f8ec14';
+import {sticker} from './stickers.js?v=ebfbb4f8ec14';
+import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=ebfbb4f8ec14';
+import * as T from './three.module.min.js?v=ebfbb4f8ec14';
+import {studio,group} from './models.js?v=ebfbb4f8ec14';
+import {frameGate} from './scene-surface.js?v=ebfbb4f8ec14';
+import {frameBudget} from './frame-budget.js?v=ebfbb4f8ec14';
+import {gameSurface,followPose,lowPower,preferCPU} from './render.js?v=ebfbb4f8ec14';
+import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=ebfbb4f8ec14';
+import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js?v=ebfbb4f8ec14';
+import {initialLook} from './player.js?v=ebfbb4f8ec14';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function restaurant({root,user,read,aim,tap,head,blocked}){
- const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
+ const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffe5bf,2.06);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xf4faff,0xf5d4bf,1.91));
@@ -33,24 +33,32 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
  ticketObserver.observe(tickets);
  const view=new T.Frustum(),projection=new T.Matrix4(),bounds=new T.Sphere(vec(),1.38);
  const racks=[],shelves=[],fixed=group(scene),models=new Map(),patrons=new Map(),actors=new Map(),arms=[];
- let worn='',style,styleId='';
+ let worn='',style,lastHands,lastHero,lastTasks,lastPurchases;
  const gesture=group(cam),tool={};
  const marker=S.ring(scene,0,0,0,.058,.009,S.glow(0xffcc48));
  marker.rotation.x=Math.PI/2;
  const pour=S.cyl(scene,0,0,0,.013,1,0xffffff),ray=new T.Raycaster();
  const rackPoint=vec(),own=read().me,at={x:[0,-.42,.42,0][own],z:[.75,1.14,1.14,1.57][own],yaw:0},keys=new Set(),stick={x:0,y:0};
  let outside=false,heading=Math.PI;
- let yaw=0,pitchAngle=.43,third=!!user.thirdKitchen,last=0,frame=0,drag,prev='',width=0,heightPx=0,walk=0,grip=0,pouring=0,anim='',start=0;
+ let yaw=0,pitchAngle=.43,third=!!user.thirdKitchen,last=0,frame=0,drag,width=0,heightPx=0,walk=0,grip=0,pouring=0,anim='',start=0;
  const events=new AbortController(),on=(el,k,handler)=>el.addEventListener(k,handler,{signal:events.signal});
  const drop=g=>{g.removeFromParent();S.clear(g)};
+ // Layout edits replace the array. An incoming online snapshot may
+ // hold an equivalent copy, so compare its contents only on replacement.
+ let layout,stockOrder;
+ const ids=new Set(),live=new Set();
  function refresh(state){
-  const orderKey=user.stockOrder?Object.values(user.stockOrder).map(a=>a.join(',')).join('|'):'';
-  const layoutKey=state.layout.join()+'|'+orderKey;
-  if(layoutKey!==prev){
-   prev=layoutKey;changed=true;
-   for(const p of patrons.values()){drop(p.g);p.bubble.remove()}
-   patrons.clear();S.clear(fixed);buildFurniture(state.layout,fixed,S,user.stockOrder,racks,shelves,renderer.cpu)}
-  const ids=new Set();
+  if(layout!==state.layout||stockOrder!==user.stockOrder){
+   const rebuild=stockOrder!==user.stockOrder||!layout||layout.length!==state.layout.length||
+    layout.some((k,i)=>k!==state.layout[i]);
+   layout=state.layout;stockOrder=user.stockOrder;
+   if(rebuild){
+    changed=true;
+    for(const p of patrons.values()){drop(p.g);p.bubble.remove()}
+    patrons.clear();S.clear(fixed);buildFurniture(layout,fixed,S,stockOrder,racks,shelves,renderer.cpu)
+   }
+  }
+  ids.clear();live.clear();
   function add(o,key,pos,host){
    ids.add(key);let m=models.get(key);
    const lastPart=o.parts?.at(-1);
@@ -63,16 +71,16 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    const g=m.g;
    if(host===own&&!outside){
     if(g.parent!==gesture)gesture.add(g);
-    const small=o.kind==='part'&&height(o)<.16;
-    const s=Math.min(small?.94:.68,.152/radius(o),cam.aspect*.146/radius(o));
+    const tall=height(o),r=radius(o),small=o.kind==='part'&&tall<.16;
+    const s=Math.min(small?.94:.68,.152/r,cam.aspect*.146/r);
     g.scale.setScalar(s);
-    g.position.set(small?Math.min(.157,cam.aspect*.159):o.kind==='part'?Math.min(.124,cam.aspect*.09):0,-.139-height(o)*s*.46,-.491);
+    g.position.set(small?Math.min(.157,cam.aspect*.159):o.kind==='part'?Math.min(.124,cam.aspect*.09):0,-.139-tall*s*.46,-.491);
     g.rotation.set(small?.85:.3,0,0);
     if(pouring&&o.kind==='part'&&liquid(o.parts[0].id)){
      // Rotate around the cook's grasp, not the base of the carton.
      g.rotation.set(-.2,0,1.84);
      g.position.set(Math.min(.12,cam.aspect*.16),.067,-.49)
-       .sub(vec(0,height(o)*s*.49,0).applyQuaternion(g.quaternion))
+       .sub(probe.set(0,tall*s*.49,0).applyQuaternion(g.quaternion))
     }
     return
    }
@@ -87,7 +95,6 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    g.position.set(pos.x,m.y,pos.z)
   }
   for(const o of state.items)add(o,o.id,{x:o.x,y:surface(state.layout[cell(o.x,o.z)]),z:o.z},o.by);
-  const live=new Set();
   if(state.mode==='serve')for(const [n,t] of state.tables.entries()){
    const pos=center(t.i),elapsed=(now-t.arrive)/1000;
    if(elapsed<0)continue;
@@ -112,12 +119,13 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    p.actor.a.position.y=.22+.014*Math.sin(last*.004+t.i);
    p.actor.a.rotation.x=t.rating?.18+.12*Math.sin(last*.006):0;
    if(t.meal&&!paid)add(t.meal,'meal'+t.i,{...pos,y:.78},null);
-   const q=vec(pos.x+(paid?0:p.seat.position.x),paid?1.16:1.97,pos.z+(paid?0:p.seat.position.z)).project(cam),el=p.bubble;
+   const q=rackPoint.set(pos.x+(paid?0:p.seat.position.x),paid?1.16:1.97,pos.z+(paid?0:p.seat.position.z)).applyMatrix4(projection),el=p.bubble;
    const status=paid?'paid':t.rating?'eating':'waiting';
    if(el.dataset.status!==status||el.dataset.order!=t.order){
     el.dataset.status=status;el.dataset.order=t.order;head(n,t,el,status)
    }
-   el.hidden=q.z>=1||q.z<0||Math.abs(q.x)>1||Math.abs(q.y)>1;
+   const hidden=q.z>=1||q.z<0||Math.abs(q.x)>1||Math.abs(q.y)>1;
+   if(el.hidden!==hidden)el.hidden=hidden;
    if(!el.hidden){
     const x=clamp((q.x+1)*width/2,40,width-40);
     const top=x<ticketEdge+40?ticketBottom+64:114;
@@ -128,30 +136,31 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   for(const [id,m] of models)if(!ids.has(id)){drop(m.g);models.delete(id)}
  }
  let dt=0,now=0,activeUntil=0;
- function pick(x=0,y=0){
-  const {state}=read();ray.setFromCamera({x,y},cam);
+ const probe=vec(),up=vec(0,1,0),planes=[0,.51,.77,1],slices=[0,.2,.4,.6,.8,1];
+ function pick(x=0,y=0,state=read().state,held=carried(state,own)){
+  ray.setFromCamera({x,y},cam);
   const {origin,direction}=ray.ray;
   let best=Infinity,result=null;
   function hit(h,check){
    if(direction.y>=-.02)return;
    const d=(h-origin.y)/direction.y;
    if(d<=0||d>best)return;
-   const p=ray.ray.at(d,vec()),i=cell(p.x,p.z);
-   if(Math.abs(p.x)>5.6||Math.abs(p.z)>5||Math.hypot(p.x-at.x,p.z-at.z)>3.25)return;
+   const p=ray.ray.at(d,probe),i=cell(p.x,p.z);
+   if(Math.abs(p.x)>5.6||Math.abs(p.z)>5||(p.x-at.x)**2+(p.z-at.z)**2>3.25**2)return;
    const test=check(p,i);
    if(test){result={x:p.x,y:h,z:p.z,i,k:state.layout[i],...test};best=d}
   }
-  for(const h of [0,.51,.77,1])hit(h,(p,i)=>surface(state.layout[i])===h?{}:null);
+  for(const h of planes)hit(h,(p,i)=>surface(state.layout[i])===h?{}:null);
   for(const o of state.items){
    if(o.by!=null)continue;
-   const base=surface(state.layout[cell(o.x,o.z)]);
-   const over=(p)=>Math.hypot(p.x-o.x,p.z-o.z)<=radius(o)?{id:o.id,obj:o}:null;
-   for(const f of [0,.2,.4,.6,.8,1])hit(base+height(o)*f,over)
+   const base=surface(state.layout[cell(o.x,o.z)]),r=radius(o),tall=height(o);
+   const over=p=>(p.x-o.x)**2+(p.z-o.z)**2<=r*r?{id:o.id,obj:o}:null;
+   for(const f of slices)hit(base+tall*f,over)
   }
   // A tap on the upper shelves can be nearly horizontal, above the worktop plane.
-  if(carried(state,own)?.kind!=='part')for(const rack of racks){
+  if(held?.kind!=='part')for(const rack of racks){
    const p=ray.ray.intersectBox(rack.box,rackPoint);
-   if(!p||Math.hypot(p.x-at.x,p.z-at.z)>3.25)continue;
+   if(!p||(p.x-at.x)**2+(p.z-at.z)**2>3.25**2)continue;
    const d=origin.distanceTo(p);
    if(d<best&&(!result?.obj||result.i!==rack.i)){
     best=d;result={x:p.x,y:p.y,z:p.z,i:rack.i,k:state.layout[rack.i]}
@@ -257,25 +266,25 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   yaw+=(key('ArrowLeft')-key('ArrowRight'))*dt*2;
   pitchAngle=clamp(pitchAngle+dt*(key('ArrowDown')-key('ArrowUp')),-.35,1.42);
   const f=key('KeyW')-key('KeyS')-stick.y,u=key('KeyD')-key('KeyA')+stick.x;
-  const speed=2.55*dt/Math.max(1,Math.hypot(f,u)),sin=Math.sin(yaw),cos=Math.cos(yaw);
+  const magnitude=Math.hypot(f,u),speed=2.55*dt/Math.max(1,magnitude),sin=Math.sin(yaw),cos=Math.cos(yaw);
   const x=at.x+(cos*u-sin*f)*speed,z=at.z-(sin*u+cos*f)*speed;
   if(!free(at.x,at.z,state))recenter();
   const px=at.x,pz=at.z;
-  if(free(x,at.z,state))at.x=x;
-  if(free(at.x,z,state))at.z=z;
-  stuck=Math.hypot(f,u)>.32&&Math.hypot(at.x-px,at.z-pz)<.001?stuck+dt:0;
+  if(x!==at.x&&free(x,at.z,state))at.x=x;
+  if(z!==at.z&&free(at.x,z,state))at.z=z;
+  stuck=magnitude>.32&&Math.hypot(at.x-px,at.z-pz)<.001?stuck+dt:0;
   if(stuck>1.4){blocked?.();stuck=-5}
   const current=p=>p&&now>=p.at&&now-p.at<actionDuration?p:null;
   const selfPose=current(r.pose);
   outside=third||!!selfPose;
   if(!outside)heading=yaw;
   else if(selfPose)heading=yaw+Math.PI;
-  else if(Math.hypot(f,u)>.08){
+  else if(magnitude>.08){
    const delta=yaw+Math.atan2(-u,f)-heading;
    heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*16))
   }
   at.yaw=heading%(Math.PI*2);walk+=dt*8;
-  const sway=Math.min(1,Math.hypot(f,u))*Math.sin(walk);
+  const sway=Math.min(1,magnitude)*Math.sin(walk);
   const eye=kitchenCamera(at,yaw,pitchAngle,outside,user.cameraDistance);
   cam.position.set(eye.x,eye.y+(outside?0:sway*.018),eye.z);
   cam.rotation.set(-eye.angle,yaw,0,'YXZ');cam.updateMatrixWorld();
@@ -283,24 +292,30 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   // Defer mesh updates and avoid reallocating the drawing buffer per event.
   if(gate.busy(turning?1:2))return;
   size(cw,ch,dt*clock.fps/60,turning?Math.min(clock.scale,economy?.625:.78):clock.scale);
-  const keyStyle=[user.hero,user.handStyle,user.tasksDone,user.purchases?.length].join('|');
-  if(keyStyle!==styleId){styleId=keyStyle;style=wornHands(user)}
-  const selectedHands=style.join();
-  if(worn!==selectedHands){
-   worn=selectedHands;arms.forEach(drop);arms.length=0;
-   for(const side of [-1,1])arms.push(hand(side,user.look,user.hero,style));
-   gesture.add(...arms)
+  // Equipping hands replaces the style array. Avoid formatting an outfit
+  // key every frame, and still refresh when its unlock conditions change.
+  if(!style||lastHands!==user.handStyle||lastHero!==user.hero||lastTasks!==user.tasksDone||lastPurchases!==user.purchases){
+   const changedHero=lastHero!==user.hero;
+   lastHands=user.handStyle;lastHero=user.hero;lastTasks=user.tasksDone;lastPurchases=user.purchases;
+   style=wornHands(user);
+   const selectedHands=style.join();
+   if(changedHero||worn!==selectedHands){
+    worn=selectedHands;arms.forEach(drop);arms.length=0;
+    for(const side of [-1,1])arms.push(hand(side,user.look,user.hero,style));
+    gesture.add(...arms)
+   }
   }
+  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   for(const p of players){
    if(p.id===own&&!outside&&!actors.has(own))continue;
    let a=actors.get(p.id);
-   const indices=p.id===own?style:handIndices(p.handStyle),outfit=indices.join();
-   if(!a||a.name!==p.name||a.outfit!==outfit||a.appearance!==p.look.join()){
+   const indices=p.id===own?style:handIndices(p.handStyle),outfit=p.id===own?worn:indices.join(),appearance=p.look.join();
+   if(!a||a.name!==p.name||a.outfit!==outfit||a.appearance!==appearance){
     if(a){a.mood?.remove();drop(a.model.a)}
     const palette=indices.map((n,i)=>handCatalog(p.hero)[i][n].color);
     const model=S.chef(scene,p.hero,p.look,p.id===own?'':p.name,true,false,{indices,palette},'kitchen');
     model.a.position.set(p.x,0,p.z);model.a.rotation.y=p.yaw+Math.PI;
-    model.a.scale.multiplyScalar(.81);a={name:p.name,model,outfit,appearance:p.look.join()};actors.set(p.id,a)
+    model.a.scale.multiplyScalar(.81);a={name:p.name,model,outfit,appearance};actors.set(p.id,a)
    }
    const body=a.model.a,local=p.id===own,q=local?at:p;
    const pose=local?selfPose:current(p.pose);
@@ -319,7 +334,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
      el.dataset.kind=pose.kind;
      el.innerHTML=pose.kind==='kiss'?'<svg viewBox="0 0 48 48"><path fill="#ff487d" stroke="#fff" stroke-width="3" d="M24 43C-18 14 13-6 24 11 36-6 66 14 24 43Z"/></svg>':sticker(pose.kind)
     }
-    const pt=vec(body.position.x,body.scale.y*2.17,body.position.z).project(cam);
+    const pt=rackPoint.set(body.position.x,body.scale.y*2.17,body.position.z).applyMatrix4(projection);
     el.hidden=pt.z>1||pt.z<-1;
     el.style.transform='translate('+((1+pt.x)*width*.5-24)+'px,'+(canvasTop+(1-pt.y)*heightPx*.5-32)+'px)'
    }
@@ -327,31 +342,31 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   for(const [id,a] of actors)if(!players.some(q=>q.id===id)){a.mood?.remove();drop(a.model.a);actors.delete(id)}
   const held=carried(state,own);
   gesture.visible=!outside;
-  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   refresh(state);
-  const o=pick();
+  const o=pick(0,0,state,held??null);
   marker.visible=!!o;
   if(o){
    const target=o.obj;
    marker.position.set(target?.x??o.x,o.y+.012,target?.z??o.z);
    marker.scale.setScalar((target?Math.max(.065,radius(target)+.018):held?.085:.058)*(1+.05*Math.sin(ts*.007)))
   }
-  aim(o);
+  aim(o,held,now);
   const m=held&&models.get(held.id)?.g;
   grip+=((held?1:0)-grip)*Math.min(1,dt*12);
   const elapsed=(ts-start)/1000;
   if(elapsed>1.2)anim='';
+  const handScale=Math.min(.85,cam.aspect*1.04),heldHeight=m?height(held):0,heldRadius=m?radius(held):0;
   for(const [i,a] of arms.entries()){
-   const side=i?1:-1,hold=!!m&&(i||held.kind!=='part'),s=Math.min(.85,cam.aspect*1.04);
+   const side=i?1:-1,hold=!!m&&(i||held.kind!=='part'),s=handScale;
    a.scale.setScalar(s);animateHand(a,hold?grip:.07,ts/1000);
    a.position.set(side*.229*Math.min(1,cam.aspect),-.175+.008*sway,-.377);
    if(hold){
     const scale=m.scale.x;
-    const small=held.kind==='part'&&height(held)<.16;
-    a.position.set(m.position.x+side*(radius(held)*scale+.049*s),m.position.y+height(held)*scale*.37-(small?.039*s:0),m.position.z+.104*s)
+    const small=held.kind==='part'&&heldHeight<.16;
+    a.position.set(m.position.x+side*(heldRadius*scale+.049*s),m.position.y+heldHeight*scale*.37-(small?.039*s:0),m.position.z+.104*s)
     if(pouring){
-     const pivot=vec(0,height(held)*scale*.49,0).applyQuaternion(m.quaternion).add(m.position);
-     a.position.copy(pivot).add(vec(.049*s,-radius(held)*scale-.047*s,.101*s))
+     const pivot=probe.set(0,heldHeight*scale*.49,0).applyQuaternion(m.quaternion).add(m.position);
+     a.position.set(.049*s,-heldRadius*scale-.047*s,.101*s).add(pivot)
     }
    }
    if(!i&&anim){
@@ -363,14 +378,16 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   if((anim==='knife'||anim==='spoon')&&!tool[anim]){
    tool[anim]=utensil(anim);gesture.add(tool[anim])
   }
-  for(const [name,g] of Object.entries(tool)){
+  for(const name in tool){
+   const g=tool[name];
    g.visible=anim===name;
-   g.position.copy(arms[0].position).add(vec(.066,0,-.067));g.rotation.x=name==='spoon'?-1.25:-.46
+   if(!g.visible)continue;
+   g.position.set(.066,0,-.067).add(arms[0].position);g.rotation.x=name==='spoon'?-1.25:-.46
   }
   pour.visible=!!(pouring&&o&&m&&!outside&&held.kind==='part'&&liquid(held.parts[0].id));
   if(pour.visible){
-   const a=m.localToWorld(spoutOf(held.parts[0].id)),b=vec(o.x,o.y,o.z);
-   pour.position.lerpVectors(a,b,.5);pour.scale.y=a.distanceTo(b);pour.quaternion.setFromUnitVectors(vec(0,1,0),b.sub(a).normalize());
+   const a=m.localToWorld(spoutOf(held.parts[0].id)),b=probe.set(o.x,o.y,o.z);
+   pour.position.lerpVectors(a,b,.5);pour.scale.y=a.distanceTo(b);pour.quaternion.setFromUnitVectors(up,b.sub(a).normalize());
    pour.material=S.mat(tint(held.parts[0].id))
   }
   const range=renderer.cpu||economy?2.35:document.body.dataset.graphics==='detail'?4.7:3.5;
@@ -408,7 +425,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
 }
 
 export {tint};
-import {software} from './render.js?v=16039011a741';
+import {software} from './render.js?v=ebfbb4f8ec14';
 export function preview(canvas,o){
  const r=software(canvas,true,154000),scene=new T.Scene(),S=studio();
  const g=food(o);scene.add(g);g.rotation.y=-.44;

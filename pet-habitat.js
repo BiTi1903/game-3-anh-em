@@ -1,15 +1,14 @@
-import {outingScene} from './outing-scene.js?v=16039011a741';
-import {changeCharm} from './island-companion.js?v=16039011a741';
-import {present} from './frame-meter.js?v=16039011a741';
-import {park} from './park.js?v=16039011a741';
-import * as T from './three.module.min.js?v=16039011a741';
-import {studio,group} from './models.js?v=16039011a741';
-import {frameBudget} from './frame-budget.js?v=16039011a741';
-import {sceneSurface,frameGate} from './scene-surface.js?v=16039011a741';
-import {constrained,softwareDriver} from './render.js?v=16039011a741';
-import {offscreen} from './preview-queue.js?v=16039011a741';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=16039011a741';
-import {buildIsland} from './pet-islands.js?v=16039011a741';
+import {outingScene} from './outing-scene.js?v=ebfbb4f8ec14';
+import {changeCharm} from './island-companion.js?v=ebfbb4f8ec14';
+import {present} from './frame-meter.js?v=ebfbb4f8ec14';
+import {park} from './park.js?v=ebfbb4f8ec14';
+import * as T from './three.module.min.js?v=ebfbb4f8ec14';
+import {studio,group} from './models.js?v=ebfbb4f8ec14';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=ebfbb4f8ec14';
+import {constrained} from './render.js?v=ebfbb4f8ec14';
+import {offscreen} from './preview-queue.js?v=ebfbb4f8ec14';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=ebfbb4f8ec14';
+import {buildIsland} from './pet-islands.js?v=ebfbb4f8ec14';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -61,10 +60,7 @@ export function habitatScene(user){
  backdrop.className='islandBackdrop';
  backdrop.setAttribute('aria-hidden','true');
  let first=true,bakeLand=false,rebuild=false,target,projection='',terrainStep=0,plan;
- // Start software GL below native resolution. The frame budget restores
- // pixels after sustained headroom. UI and touch coordinates stay native.
- const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
- const pacing=frameBudget({initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5});
+ const pacing=habitatBudget(renderer);
  let landCamera=new T.OrthographicCamera();
  let baked,bitmap,painting=false;
  let threaded=renderer.cpu&&!!(globalThis.createImageBitmap&&globalThis.OffscreenCanvas&&globalThis.Worker);
@@ -196,13 +192,13 @@ export function habitatScene(user){
    scenery(false)
   }
  }
- let scale=initialScale,ratio=1,dirty=true,settle=0,covered=false;
+ let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  const light=new T.DirectionalLight(0xffebcb,1.95);
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xbfeaff,1.02);
  rim.position.set(-4,3,-7);
  scene.add(light,rim,new T.HemisphereLight(0xfff9f2,0xe2cde5,1.36));
- const point=new T.Vector3();
+ const point=new T.Vector3(),screenMatrix=new T.Matrix4();
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,host,active,width,height,paused,area,key,world,rx;
  let gestureFrame=0,wheelFrame=0,zoom=1,pitch=defaultIslandPitch,portraitView=null,panX=0,panZ=0,stage,previous,transition,count=0;
@@ -488,6 +484,7 @@ export function habitatScene(user){
   }
   if(shadows)shadows.count=0;
   const pixels=height*camera.zoom/(camera.top-camera.bottom);
+  screenMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active&&highlight,responding=now<a.reactUntil;
@@ -550,7 +547,7 @@ export function habitatScene(user){
    const stepX=(dx-a.x)*ease,stepZ=(dz-a.z)*ease;
    a.x+=stepX;a.z+=stepZ;
    root.position.set(a.x,0,a.z);
-   point.copy(root.position).project(camera);
+   point.copy(root.position).applyMatrix4(screenMatrix);
    const px=(1+point.x)*width/2,py=(1-point.y)*height/2;
    const side=Math.round(Math.max(44,pixels*radius));
    const visible=px>-side&&py>-side&&px<width+side&&py<height+side;
@@ -620,8 +617,11 @@ export function habitatScene(user){
     button.classList.toggle('labelAbove',above);a.above=above;a.labelHost=button
    }
    if(side!==a.side){button.style.width=button.style.height=side+'px';a.side=side}
-   const transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0) translate(-50%,-82%)';
-   if(a.transform!==transform){button.style.transform=transform;a.transform=transform}
+   const x=Math.round(px),y=Math.round(py);
+   if(a.screenX!==x||a.screenY!==y){
+    button.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-82%)';
+    a.screenX=x;a.screenY=y
+   }
   }
   if(shadows)shadows.instanceMatrix.needsUpdate=true;
   if(quest)quest.paint(reduced?0:t,rx,rz,width,height);
@@ -820,7 +820,7 @@ export function habitatScene(user){
    actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
   }
   button.style.zIndex=id===active?'3':'2';
-  actor.transform='';actor.button=button;actor.side=0;actor.index=index;
+  actor.screenX=actor.screenY=null;actor.button=button;actor.side=0;actor.index=index;
   actors.set(id,actor);
   return actor
  }
