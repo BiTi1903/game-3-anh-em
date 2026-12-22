@@ -1,5 +1,6 @@
 import {present} from './frame-meter.js';
 import {roomArt,buildFurniture} from './restaurant-furniture.js';
+import {finish,spread,prepareGpu} from './steps.js';
 import {kitchenCamera} from './kitchen-camera.js';
 import {actionDuration,performGesture} from './kitchen-actions.js';
 import {sticker} from './stickers.js';
@@ -10,18 +11,20 @@ import {frameGate} from './scene-surface.js';
 import {frameBudget} from './frame-budget.js';
 import {gameSurface,followPose,lowPower,preferCPU} from './render.js';
 import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js';
-import {center,facing,surface,cell,carried,ingredient,specials} from './pantry.js';
+import {center,facing,surface,cell,carried} from './pantry.js';
 import {initialLook} from './player.js';
+import {offscreen} from './preview-queue.js';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
-export function restaurant({root,user,read,aim,tap,head,blocked}){
+export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
  const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffe5bf,2.06);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xf4faff,0xf5d4bf,1.91));
- const room=roomArt(scene,S),gate=frameGate(renderer);
+ const gate=frameGate(renderer);
+ let room;
  let changed=true;
  const economy=lowPower();
  const activeClock=frameBudget({floor:.625});
@@ -55,7 +58,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
    if(rebuild){
     changed=true;
     for(const p of patrons.values()){drop(p.g);p.bubble.remove()}
-    patrons.clear();S.clear(fixed);buildFurniture(layout,fixed,S,stockOrder,racks,shelves,renderer.cpu)
+    patrons.clear();S.clear(fixed);finish(buildFurniture(layout,fixed,S,stockOrder,racks,shelves,renderer.cpu))
    }
   }
   ids.clear();live.clear();
@@ -135,6 +138,63 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   for(const [i,p] of patrons)if(!live.has(i)){drop(p.g);p.bubble.remove();patrons.delete(i)}
   for(const [id,m] of models)if(!ids.has(id)){drop(m.g);models.delete(id)}
  }
+ // The worker shapes the full shelves. They replace their silhouettes one per
+ // frame. Without a worker each one is shaped here, as the cook walks up to it.
+ const stocked=[];
+ function order(rack){
+  const mesh=offscreen('rack-mesh',rack.mesh);
+  if(!mesh)return false;
+  rack.ordered=true;
+  mesh.then(model=>stocked.push([rack,model||undefined]));
+  return true
+ }
+ function equip(){
+  // Equipping hands replaces the style array. Avoid formatting an outfit
+  // key every frame, and still refresh when its unlock conditions change.
+  if(style&&lastHands===user.handStyle&&lastHero===user.hero&&lastTasks===user.tasksDone&&lastPurchases===user.purchases)return;
+  const changedHero=lastHero!==user.hero;
+  lastHands=user.handStyle;lastHero=user.hero;lastTasks=user.tasksDone;lastPurchases=user.purchases;
+  style=wornHands(user);
+  const selectedHands=style.join();
+  if(changedHero||worn!==selectedHands){
+   worn=selectedHands;arms.forEach(drop);arms.length=0;
+   for(const side of [-1,1])arms.push(hand(side,user.look,user.hero,style));
+   gesture.add(...arms)
+  }
+ }
+ function cook(p){
+  let a=actors.get(p.id);
+  const indices=p.id===own?style:handIndices(p.handStyle),outfit=p.id===own?worn:indices.join(),appearance=p.look.join();
+  if(a&&a.name===p.name&&a.outfit===outfit&&a.appearance===appearance)return a;
+  if(a){a.mood?.remove();drop(a.model.a)}
+  const palette=indices.map((n,i)=>handCatalog(p.hero)[i][n].color);
+  const model=S.chef(scene,p.hero,p.look,p.id===own?'':p.name,true,false,{indices,palette},'kitchen');
+  model.a.position.set(p.x,0,p.z);model.a.rotation.y=p.yaw+Math.PI;
+  model.a.scale.multiplyScalar(.81);a={name:p.name,model,outfit,appearance};actors.set(p.id,a);
+  return a
+ }
+ function* setup(){
+  room=yield* roomArt(scene,S);
+  yield;
+  layout=read().state.layout;stockOrder=user.stockOrder;
+  yield* buildFurniture(layout,fixed,S,stockOrder,racks,shelves,renderer.cpu);
+  yield;
+  if(!renderer.cpu)shelves.forEach(order);
+  equip();
+  yield;
+  for(const p of read().players)if(p.id!==own||third){cook(p);yield}
+  if(renderer.cpu)return;
+  size(canvas.clientWidth,canvas.clientHeight,0,activeClock.scale);
+  yield;
+  // A hidden cup brings its glass along, or the first cup freezes the kitchen.
+  const cup=food({kind:'cup',size:500,style:0,color:0xffffff,lid:true,parts:[]});
+  cup.visible=false;scene.add(cup);
+  S.rigProbe?.(scene);
+  yield* prepareGpu(renderer,scene,cam,()=>!hurry);
+  drop(cup)
+ }
+ let hurry=false;
+ const opening=spread(setup(),()=>{frame=requestAnimationFrame(loop);ready?.()},e=>failed?.(e));
  let dt=0,now=0,activeUntil=0;
  const probe=vec(),up=vec(0,1,0),planes=[0,.51,.77,1],slices=[0,.2,.4,.6,.8,1];
  function pick(x=0,y=0,state=read().state,held=carried(state,own)){
@@ -292,31 +352,11 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   // Defer mesh updates and avoid reallocating the drawing buffer per event.
   if(gate.busy(turning?1:2))return;
   size(cw,ch,dt*clock.fps/60,turning?Math.min(clock.scale,economy?.625:.78):clock.scale);
-  // Equipping hands replaces the style array. Avoid formatting an outfit
-  // key every frame, and still refresh when its unlock conditions change.
-  if(!style||lastHands!==user.handStyle||lastHero!==user.hero||lastTasks!==user.tasksDone||lastPurchases!==user.purchases){
-   const changedHero=lastHero!==user.hero;
-   lastHands=user.handStyle;lastHero=user.hero;lastTasks=user.tasksDone;lastPurchases=user.purchases;
-   style=wornHands(user);
-   const selectedHands=style.join();
-   if(changedHero||worn!==selectedHands){
-    worn=selectedHands;arms.forEach(drop);arms.length=0;
-    for(const side of [-1,1])arms.push(hand(side,user.look,user.hero,style));
-    gesture.add(...arms)
-   }
-  }
+  equip();
   view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   for(const p of players){
    if(p.id===own&&!outside&&!actors.has(own))continue;
-   let a=actors.get(p.id);
-   const indices=p.id===own?style:handIndices(p.handStyle),outfit=p.id===own?worn:indices.join(),appearance=p.look.join();
-   if(!a||a.name!==p.name||a.outfit!==outfit||a.appearance!==appearance){
-    if(a){a.mood?.remove();drop(a.model.a)}
-    const palette=indices.map((n,i)=>handCatalog(p.hero)[i][n].color);
-    const model=S.chef(scene,p.hero,p.look,p.id===own?'':p.name,true,false,{indices,palette},'kitchen');
-    model.a.position.set(p.x,0,p.z);model.a.rotation.y=p.yaw+Math.PI;
-    model.a.scale.multiplyScalar(.81);a={name:p.name,model,outfit,appearance};actors.set(p.id,a)
-   }
+   const a=cook(p);
    const body=a.model.a,local=p.id===own,q=local?at:p;
    const pose=local?selfPose:current(p.pose);
    if(!pose&&a.mood){a.mood.remove();a.mood=null}
@@ -392,13 +432,18 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   }
   const range=renderer.cpu||economy?2.35:document.body.dataset.graphics==='detail'?4.7:3.5;
   bounds.radius=1.38;
+  // A rebuilt layout has new shelves. Goods meant for the old ones are dropped.
   let loaded=false;
+  if(!turning&&stocked.length){
+   const [rack,model]=stocked.shift();
+   if(shelves.includes(rack)){rack.load(model);rack.load=null;loaded=changed=true}
+  }
   for(const rack of shelves){
    bounds.center.set(rack.x,1.55,rack.z);
    if(!view.intersectsSphere(bounds)){if(rack.near.visible||rack.far.visible)changed=true;rack.near.visible=rack.far.visible=false;continue}
    const cutoff=range*activeClock.scale+(rack.near.visible?.32:0);
    const close=(rack.x-at.x)**2+(rack.z-at.z)**2<cutoff**2;
-   if(close&&rack.load&&!loaded&&width&&!turning){
+   if(close&&rack.load&&!rack.ordered&&!loaded&&!turning&&(renderer.cpu||!order(rack))){
     rack.load();rack.load=null;loaded=true
    }
    const detailed=close&&!rack.load&&(!turning||rack.near.visible);
@@ -409,60 +454,20 @@ export function restaurant({root,user,read,aim,tap,head,blocked}){
   if(changed){renderer.setStatic?.(room,fixed);changed=false}
   renderer.render(scene,cam);gate.submitted();present(canvas,ts)
  }
- frame=requestAnimationFrame(loop);
  return {at,pick,recenter,third:()=>third,toggle(){
    if(!third){heading=yaw+Math.PI;pitchAngle=.43}
    return third=!third
   },
   snapshot(){
+   hurry=true;opening.hurry();
    const visible=marker.visible;
    try{
     marker.visible=false;renderer.render(scene,cam);
     return canvas
    }finally{marker.visible=visible}
   },pouring:v=>pouring=v,action:k=>{anim=k;start=performance.now()},
-  stop(){gate.reset();ticketObserver.disconnect();events.abort();cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+  stop(){opening.cancel();stocked.length=0;shelves.length=0;gate.reset();ticketObserver.disconnect();events.abort();cancelAnimationFrame(frame);S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 
 export {tint};
-import {software} from './render.js';
-export function preview(canvas,o){
- const r=software(canvas,true,154000),scene=new T.Scene(),S=studio();
- const g=food(o);scene.add(g);g.rotation.y=-.44;
- const size=Math.max(radius(o)*1.13,height(o)*.72,.068);
- const cam=new T.OrthographicCamera(-size*1.18,size*1.18,size,-size,.01,20);
- cam.position.set(0,height(o)*.5+(o.kind==='cup'||o.kind==='part'&&height(o)>.2?1:4.2),3);
- cam.lookAt(0,height(o)*.5,0);
- canvas.dataset.previewWidth??=canvas.width;
- canvas.dataset.previewHeight??=canvas.height;
- r.setSize(+canvas.dataset.previewWidth,+canvas.dataset.previewHeight);r.render(scene,cam);
- S.dispose(scene);r.dispose()
-}
-const icons=new Map();
-export function paintStock(canvas,id){
- if(!Object.hasOwn(ingredient,id))return;
- if(!icons.has(id)){
-  const c=document.createElement('canvas');c.width=120;c.height=96;
-  preview(c,{kind:'part',parts:[{id,amount:liquid(id)?650:40}]});
-  icons.set(id,c)
- }
- canvas.getContext('2d').drawImage(icons.get(id),0,0,canvas.width,canvas.height)
-}
-const samples=new Map();
-export function paintMeal(canvas,n){
- if(!samples.has(n)){
-  const [,kind,size,style,needs]=specials[n];
-  const c=document.createElement('canvas');c.width=172;c.height=150;
-  const parts=[];
-  for(const [id,total] of Object.entries(needs)){
-   const count=kind==='cup'||['icing','oil','cheese','sauce','blue','cheddar','parmesan','chocolate'].includes(id)?1:6;
-   for(let j=0;j<count;j++){
-    const a=j*Math.PI/3+parts.length*.06+id.length*1.3,r=count===1?0:size*(id==='berry'?.003:.006);
-    parts.push({id,x:Math.cos(a)*r,z:Math.sin(a)*r,amount:total/count})
-   }
-  }
-  preview(c,{kind,size,style,color:[0xff798e,0x489ff1,0x78ab35][n%3],parts,baked:1,lid:true});samples.set(n,c)
- }
- canvas.getContext('2d').drawImage(samples.get(n),0,0,canvas.width,canvas.height)
-}
-
+export {preview,paintStock,paintMeal} from './kitchen-preview.js';
