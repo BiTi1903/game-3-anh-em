@@ -8,7 +8,7 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
 #gate .gateLinks #installGame{font-family:Nunito;color:#085ca0}
 #installGame svg{width:18px}
 #installGuide{width:min(92vw,396px);background:#fffaf0;max-height:89dvh}
-.installTop{display:flex;gap:.85em;align-items:center;padding:1.15em;background:#1376b9;color:white;border-bottom:3px solid #123564}
+.installTop{display:flex;gap:.85em;align-items:center;padding:1.15em;background:#1376b9;color:white;}
 .installTop img{border:2px solid #fff;border-radius:22%}
 .installTop h2{font-size:1.55em}
 .installTop small{font-size:.72em;letter-spacing:.1em;color:#d8f7ff}
@@ -24,7 +24,7 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
 #mobileHow b{font-family:Nunito;color:#103661}
 #mobileHow li svg{display:inline-block;vertical-align:middle;color:#1672ce;margin:0 1px}
 #mobileHow small{display:block;text-align:center;color:#45607d;font-size:13px}
-.apkGet,.playNow{display:flex;align-items:center;justify-content:center;text-align:center;gap:.45em;width:100%;min-height:48px;font:17px Nunito;border-radius:14px;border:2px solid #112c4c;text-decoration:none}
+.apkGet,.playNow{display:flex;align-items:center;justify-content:center;text-align:center;gap:.45em;width:100%;min-height:48px;font:17px Nunito;border-radius:14px;border:0;text-decoration:none}
 .apkGet{background:#ffd143;color:#522d0a;border-color:#623016;margin:1em auto .64em}
 .playNow{background:#2597e2;color:white;margin-top:1em}
 .phoneNote{font:14px/1.45 Text;padding:.75em .94em;background:#e7f2fc;color:#27496b;border-radius:12px}

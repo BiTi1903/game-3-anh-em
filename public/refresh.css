@@ -12,7 +12,7 @@ body #modal.custom10{
 .mirror:before,.glints{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 10px 0/69px 82px,radial-gradient(circle,#ffe49b 2px,transparent 3px) 25px 43px/93px 97px;z-index:-1}
 .mirror .glints:before{position:absolute;content:"✦";left:14%;top:32%;font-size:24px;color:#fff5c1;text-shadow:0 0 5px white;animation:shine 2s ease-in-out infinite alternate}
 @keyframes shine{to{opacity:.35;transform:translateY(-8px)}}
-#modal .mirror button{background:#301759b8;color:white;min-height:35px;border:1px solid #fffc;font-size:12px;padding:6px 11px}
+#modal .mirror button{background:#301759b8;color:white;min-height:35px;border:0;font-size:12px;padding:6px 11px}
 #modal .mirror b{font-size:12px}
 #modal .drawers{gap:5px}
 #modal .drawers button{min-height:0;padding:3px;border-radius:11px;font:clamp(11px,1.65vw,15px)/1.14 Nunito}
@@ -57,7 +57,7 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 .offlineCard{text-align:center;color:#fff1b6}
 @media(max-height:355px) and (orientation:landscape){#modal .closet{grid-template-columns:32% minmax(0,1fr)}}
 #station #toolHead{align-items:center;gap:5px}
-#station .ownerPlate{font-size:clamp(11px,1.6vw,16px);white-space:nowrap;min-width:0;max-width:58%;overflow-x:auto;scrollbar-width:none;background:#97462b;color:#fff9d8;border:2px solid #ffe49e;border-radius:11px;padding:6px 12px;margin:auto}
+#station .ownerPlate{font-size:clamp(11px,1.6vw,16px);white-space:nowrap;min-width:0;max-width:58%;overflow-x:auto;scrollbar-width:none;background:#97462b;color:#fff9d8;border:0;border-radius:11px;padding:6px 12px;margin:auto}
 #station:has(#quickCook:is([data-step=cup],[data-step=mix],[data-step=water],[data-step=steep],[data-step=shake],[data-step=finish],[data-step=pour],[data-step=decant])) .ownerPlate{background:#116860}
 .offline3 [data-k=group]{display:none}
 @media(max-height:540px){#battle .stick{display:grid}}
@@ -120,12 +120,12 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 
 /* Compact sign-in card, keeping both account actions in view. */
 #gate.entering:not(.shortHero) .sheet{
- padding-inline:clamp(14px,5vw,25px);border:2px solid white;border-radius:26px;color:#143f60;
+ padding-inline:clamp(14px,5vw,25px);border:0;border-radius:26px;color:#143f60;
  background:#f5fdfc}
 #gate.entering .sheet .pinLabel{color:#22526b}
 #gate.entering .sheet input:not([type=checkbox]){background:#f4fbff;border:1.5px solid #98c4d9}
-#gate.entering .sheet .sun{background:#ffd561;border:1px solid #f2a234;color:#633509}
-#gate.entering .sheet .sea{background:#d8f4ff;color:#115679;border:1px solid #8fd2e8}
+#gate.entering .sheet .sun{background:#ffd561;border:0;color:#633509}
+#gate.entering .sheet .sea{background:#d8f4ff;color:#115679;border:0}
 #gate.entering .sheet .loginOptions label{color:#24516c;cursor:pointer;white-space:nowrap;min-height:var(--tap,44px)}
 @media(orientation:landscape) and (max-height:410px){
  #gate.entering:not(.shortHero) .sheet{padding-inline:14px}

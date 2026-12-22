@@ -2,17 +2,17 @@
    colours alone: team colours and the colour puzzle are part of the rules. */
 body #lobby button:active{filter:brightness(.93)}
 body #modal:not(.farmView),body #modal.custom10,body #prizes{
- background:var(--paper);color:var(--ink);border:2px solid #507386}
+ background:var(--paper);color:var(--ink);border:0}
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
 body #modal .modal-head h2{color:#fff6dc}
-body #modal .modal-head .exit{background:#c55462;color:white;border:1px solid #ffdb94}
+body #modal .modal-head .exit{background:#c55462;color:white;border:0}
 body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
  background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;text-shadow:none
 }
 body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
 body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);border-color:#8bbbc9}
 body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:last-child:not(:disabled),body #prizes .yellow{
- background:#f3c66e;color:#4c2c0f;border:1px solid #936022;text-shadow:none
+ background:#f3c66e;color:#4c2c0f;border:0;text-shadow:none
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
@@ -23,9 +23,9 @@ body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0
 body #modal.custom10 .mirror button{background:#2b566fe8}
 body #modal #rankRows>div{color:#283d31;background:#fff9ec;border:1px solid #e7d4ae}
 body #modal #rankRows>div.myRow{background:#ffecb7;border-color:#b6802f}
-body #toast{border:2px solid #ecc178;background:#143f39f7;color:#fffbe8}
+body #toast{border:0;background:#143f39f7;color:#fffbe8}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
- border:1px solid #9d7544;background:var(--paper);color:#3a342d;text-shadow:none}
+ border:0;background:var(--paper);color:#3a342d;text-shadow:none}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:#f6cb73;color:#462510}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}

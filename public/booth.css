@@ -4,7 +4,7 @@
 #tools10 [data-act=groupPhoto]{background:#9b3568;color:#fff}
 .bpWelcome{text-align:center;padding:.7em .3em .25em}.bpWelcome b{font-size:1.26em;color:#953e7c}.bpWelcome p{margin-top:.6em}
 .photo10 [data-act=groupPhoto]{grid-column:1/-1;margin:0}
-dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,97vw);max-height:96dvh;background:#fff8fc;color:#412653;border:3px solid #452353;overscroll-behavior:contain;font-size:clamp(15px,1.3vw,19px)}
+dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,97vw);max-height:96dvh;background:#fff8fc;color:#412653;border:0;overscroll-behavior:contain;font-size:clamp(15px,1.3vw,19px)}
 .groupDialog .modal-head{padding:.58em 1.1em;background:#723583;border-color:#482251}
 .groupDialog .body{padding:.83em}
 #booth{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1em;align-items:center}

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {places} from '../public/places.js';
 import {photoBook,packProp,unpackProp} from '../public/dish-reward.js';
 import {skyline,fighterIcon,blasterIcon,flashSprite} from '../public/arcade-art.js';
 import {themes} from '../public/arena-config.js';
@@ -41,4 +43,11 @@ test('Pixel assets use whole texels across all biomes, fixed garments and weapon
  const hero={hero:1};
  const bare=blasterIcon(hero,{charm:false,scope:false,muzzle:false,laser:false});
  assert.ok(blasterIcon(hero).paints.size>bare.paints.size)
+});
+
+test('The lobby page shows the same three island names as places.js',()=>{
+ const page=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const lobby=page.match(/<nav id="hobbies"[\s\S]*?<\/nav>/)[0];
+ const shown=[...lobby.matchAll(/<button data-act="(\w+)">.*?class="placeName">([^<]+)</g)].map(m=>[m[1],m[2]]);
+ assert.deepEqual(Object.fromEntries(shown),places);
 });

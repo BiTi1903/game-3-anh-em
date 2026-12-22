@@ -10,7 +10,7 @@ body #modal .gameShelf button[data-act]{
 }
 body #modal .gameShelf button[data-act=fish]{background:#d7f7f4;border-color:#5d9cae}
 body #modal.custom10 .wardBuy button:enabled{}
-body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:1px solid #fff8dcda}
+body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:0}
 body :is(#lobby,#modal,#tableGames) button:focus-visible{outline:3px solid #185883;outline-offset:1px}
 
 /* Names retain the same alignment as the characters when the phone rotates. */

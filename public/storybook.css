@@ -6,7 +6,7 @@
  --cloud-border:#4b7689
 }
 #gate{background:#9cbfc7 url(art/cloud-port.webp) 35% center/cover}
-#gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:2px solid #56788a}
+#gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:0}
 #gate .sheet h1,#gate .sheet label,#gate .sheet .gateLinks button,#gate .sheet #forgot{color:var(--pine)}
 #gate .sheet input:not([type=checkbox]){border:1.5px solid #9bb6c1;background:#fffdf7;color:var(--ink)}
 #gate .sheet input:focus{outline:3px solid #34836d44}

@@ -220,7 +220,7 @@ test('Feeding stays active across three independent portions',async t=>{
  const p=await game(t);
  await tap(p,'#hobbies [data-act=fish]');
  await tap(p,'[data-reef=watch]');
- assert.equal(await p.locator('[data-reef=school],[data-reef=portions]').count(),0);
+ assert.equal(await p.locator('[data-reef=school]:visible,[data-reef=portions]').count(),0);
  const start=(await save(p)).aquarium.rations.free;
  const pellets=await p.locator('.lagoon>canvas').evaluate(canvas=>{
   for(let i=0;i<3;i++)canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));

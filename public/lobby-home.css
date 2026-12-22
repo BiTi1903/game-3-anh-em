@@ -18,7 +18,7 @@
 /* Status bar */
 #lobby header{position:static;grid-area:top;height:auto;display:flex;align-items:center;gap:var(--gap);z-index:3;min-width:0}
 #lobby :is(#profile,#cardLink,#tools button,#onlineBar,#party){
- background:var(--plate);border:2px solid var(--rim);color:#fff;text-shadow:none;backdrop-filter:none}
+ background:var(--plate);border:0;color:#fff;text-shadow:none;backdrop-filter:none}
 #lobby #profile{
  flex:0 1 auto;height:var(--bar);width:clamp(140px,19vw,250px);min-width:0;padding:0 .7em 0 0;gap:.6em;
  border-radius:16px;font:clamp(14px,2.2vmin,19px)/1.15 Nunito;text-align:left
@@ -53,7 +53,7 @@
 #lobby #onlineBar :is(.friendsDrawer,.plazaCard){left:0;transform:none}
 #plazaChat{grid-area:chat;position:relative;align-self:start;justify-self:end;display:flex;gap:6px;z-index:11;margin-top:var(--gap)}
 #plazaChat.open{z-index:70}
-#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:2px solid var(--rim);background:#fffbea;color:#174a68;font:14px Nunito;text-shadow:none;backdrop-filter:none}
+#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:0;background:#fffbea;color:#174a68;font:14px Nunito;text-shadow:none;backdrop-filter:none}
 #lobby #plazaChat .plazaToggle[data-chat=room]{background:#ffdf83;color:#5b310b}
 #lobby #plazaChat .plazaToggle svg{width:21px;height:21px}
 #lobby #plazaChat .plazaToggle i{position:absolute;top:-8px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;color:#fff;font:12px/17px Nunito}
@@ -81,13 +81,13 @@
 #hobbies{display:contents}
 #lobby #hobbies button{position:relative;display:block;width:var(--isle);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0}
 #hobbies img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 10px 9px #1b4a6a4d);transition:translate .28s var(--out)}
-#hobbies .placeName{position:absolute;left:50%;bottom:5%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:2px solid var(--rim);background:#fffbea;color:#17405c;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
+#hobbies .placeName{position:absolute;left:50%;bottom:5%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
 #hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
 #hobbies .lifeFlag.mealReady{background:#0b6f68}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
 
 /* Dock */
-#dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:2px solid var(--rim);background:var(--plate)}
+#dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
 #menu{display:contents}
 #lobby #dock button{position:relative;flex:1 1 0;width:var(--slot);min-width:0;min-height:calc(var(--slot) * .86);flex-direction:column;gap:1px;padding:2px 0 5px;border:0;border-radius:15px;background:none;box-shadow:none;color:#fff;text-shadow:none;font:clamp(10.5px,calc(var(--slot) * .165),15px)/1.15 Nunito}
 #dock .illustration{width:calc(var(--slot) * .56);transition:translate .2s var(--out)}
@@ -104,7 +104,7 @@
 #lobby #party .actions button{min-height:36px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
 #lobby #party .actions .blue{background:#fffbea;color:#174a68}
-#lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:2px solid #7a3d10;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:clamp(18px,3.4vmin,28px)/1.1 Nunito}
+#lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:#174a68;font-size:clamp(16px,2.6vmin,22px)}
 

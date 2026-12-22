@@ -44,7 +44,7 @@
 .pair.single{height:clamp(120px,21dvh,215px)}
 .pair.single canvas{transform:none}
 .pair.single:before{width:40%}
-#gate .sheet{width:100%;position:relative;border:3px solid #122e55;background:#fff8eb;border-radius:28px;padding:26px 22px 14px}
+#gate .sheet{width:100%;position:relative;border:0;background:#fff8eb;border-radius:28px;padding:26px 22px 14px}
 #gate .tag{width:fit-content;background:#167abc;color:white;font-size:11px;letter-spacing:1.6px;border-radius:22px;padding:5px 13px;margin:0 auto 7px}
 #gate h1{font:normal 26px/1.2 Nunito;text-align:center;letter-spacing:-.5px}
 #gate .subtitle{font:15px/1.4 Text,sans-serif;text-align:center;margin:6px auto 14px;color:#42607d;text-wrap:balance}

@@ -17,6 +17,7 @@
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
     "worker:check": "wrangler deploy --dry-run --outdir .wrangler/check",
     "test:ui": "node --test scripts/check-release-ui.mjs",
+    "test:ui:islands": "node --test scripts/check-islands.mjs",
     "test:ui:all": "node scripts/check-ui.mjs"
   },
   "devDependencies": {

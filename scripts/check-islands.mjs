@@ -1,0 +1,81 @@
+// The one-tap tools of the three islands, used the way a player uses them.
+import {after,before,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {launchBrowser,home,localRoutes} from './local-pages.mjs';
+
+let browser;
+before(async()=>{browser=await launchBrowser()});
+after(async()=>{await browser?.close()});
+
+async function game(t,viewport){
+ const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
+ page.setDefaultTimeout(20000);
+ await localRoutes(page);
+ await page.addInitScript(()=>{
+  const now=Date.now(),ids=Array.from({length:16},(_,i)=>i+1);
+  const growing=crop=>({crop,ready:now+400000,start:now-60000});
+  const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
+   tutorial:true,harvests:62,opened:3,stars:21,food:15,barn:5,stock:[6,6,6,6,6,6],seeds:3,
+   plots:[growing(2),growing(3),null,null,null,null,growing(2),null,null]};
+  const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
+   rank:3,pearls:146,shells:6,rations:{free:5,at:now,
+    day:Math.floor((now+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
+  localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
+   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
+  }))
+ });
+ await page.goto(home+'?may=1');
+ await page.waitForSelector('#map');
+ await page.waitForSelector('#islandLoad',{state:'detached'});
+ return page
+}
+const portrait={width:390,height:844},landscape={width:568,height:320};
+const tap=(page,q)=>page.locator(q+':visible').first().tap();
+const save=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
+const saved=(page,check,arg)=>page.waitForFunction(({check,arg})=>
+ Function('user','arg','return '+check)(JSON.parse(localStorage.getItem('anh3.d1.local.v1')),arg),{check,arg});
+
+for(const [name,viewport] of Object.entries({portrait,landscape}))
+ test('Đảo Mây keeps the chosen seed in hand, then waters and grinds in one tap, '+name,async t=>{
+  const p=await game(t,viewport);
+  await tap(p,'#hobbies [data-act=farm]');
+  // The tray covers the dock and leaves every pot where it was.
+  const pot=p.locator('[data-farm=plot][data-index="2"]'),before=await pot.boundingBox();
+  await pot.tap();
+  await p.waitForSelector('.seedTray [data-farm=seed]');
+  assert.deepEqual(await pot.boundingBox(),before);
+  await tap(p,'.seedTray [data-farm=seed][data-index="0"]');
+  await tap(p,'.seedTray [data-farm=dismiss]');
+  await p.waitForSelector('.seedTray',{state:'detached'});
+  await tap(p,'.gardenDock [data-farm=waterAll]');
+  await saved(p,'user.farm.plots.filter(Boolean).length===4&&user.farm.plots.every(p=>!p||p.watered)');
+  const food=(await save(p)).farm.food;
+  await tap(p,'nav [data-farm=tab][data-index="1"]');
+  await tap(p,'[data-farm=millAll][data-index="0"]');
+  await saved(p,'user.farm.stock[0]===0&&user.farm.food>arg',food)
+ });
+
+test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each',async t=>{
+ const p=await game(t,portrait);
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ const meals=(await save(p)).farm.fed;
+ await tap(p,'.isleActions [data-farm=feedAll]');
+ await saved(p,'Object.keys(arg).filter(k=>user.farm.fed[k]>arg[k]).length>1',meals);
+ await tap(p,'.isleActions [data-farm=workAll]');
+ await saved(p,'user.farm.homes.flat().length>1')
+});
+
+test('Đảo San Hô feeds the whole school with one portion for each hungry fish',async t=>{
+ const p=await game(t,portrait);
+ await tap(p,'#hobbies [data-act=fish]');
+ const start=(await save(p)).aquarium.rations.free;
+ await tap(p,'.schoolFeed');
+ await saved(p,'user.aquarium.fish.every(f=>f.meals===16)');
+ assert.equal(start-(await save(p)).aquarium.rations.free,5);
+ // Nobody is hungry now, so the offer goes away.
+ await p.waitForSelector('.schoolFeed',{state:'hidden'})
+});

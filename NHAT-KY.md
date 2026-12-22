@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Bỏ nút nổi 3D, đổi tên và làm lại giao diện ba hòn đảo (PR #15)
+
+- **Bỏ nổi 3D trong cả game.** Nút, khung, hộp thoại và thẻ ở mọi màn đều phẳng: không cạnh dày, không bóng cứng, không chuyển màu, không viền dày quanh khung. Bóng dưới nhân vật, Pet, cá và cây vẫn giữ vì đó là hình vẽ.
+- **Đổi tên.** Nông trại là Đảo Mây, Nuôi cá là Đảo San Hô, Đảo Pet giữ nguyên. Tên nằm ở `public/places.js`. `index.html` chép lại ba tên cho lần vẽ đầu, `tests/pixel-ui.test.mjs` kiểm tra hai nơi khớp nhau.
+- **Giao diện chung ba đảo** ở `public/islands.css`: thanh trên (về, tên đảo, tiền, công cụ), thanh dưới, thẻ chuyển trang và nút dụng cụ dùng một kiểu. Thanh dưới của Đảo Mây và Đảo Pet có thêm lối sang San Hô, bấm Về thì trở lại chỗ cũ. Luật cũ bị thay đã xóa khỏi `farm.css`, `lagoon.css`, `island-map.css`, `touch.css`, `game-chat.css`.
+- **Đảo Mây.** Chạm chậu trống thì khay giống hiện ngay tại bảng dụng cụ, không che vườn, giữ giống vừa chọn để gieo tiếp và ghi "Đơn cần" ở giống đơn đang thiếu. Thêm Tưới hết, Xay hết, Nhận tất cả quà. Xưởng hiện mức đầy của kho.
+- **Đảo Pet.** Thêm Cho cả đảo ăn và Giao việc, hiện khi đảo có từ hai bé.
+- **Đảo San Hô.** Sáu thẻ nằm một hàng có biểu tượng. Thêm Cho cả đàn ăn khi có từ hai cá đói, ẩn khi đang thả từng viên. Cá chưa gặp trong Thư viện đổi sang nền sáng vì chữ "Bí ẩn" trên nền tối gần như không đọc được.
+- **Không đổi luật, giá, thưởng hay bản lưu.** Các nút một chạm (`waterAll`, `millAll`, `claimAll`, `feedIsland`, `workIsland` trong `public/farm.js`, `feedSchool` trong `public/world.js`) lặp lại thao tác lẻ đã có, nên máy chủ phát lại nhật ký như cũ. Chúng chừa lại nông sản của đơn hoặc món đã ghim.
+- Bài kiểm tra mới: `tests/batch-care.test.mjs` (luật và phát lại trên máy chủ), `scripts/check-islands.mjs` (`npm run test:ui:islands`, bấm thử các nút mới ở màn dọc và ngang).
+- Bản cũ từng có nút Cho cả đàn ăn rồi bỏ, không ghi lý do. Bài "Feeding stays active" nay kiểm tra nút này ẩn khi đang thả từng viên thay vì không tồn tại.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, phòng nhiều người chơi trực tuyến. Không thay APK.
+
 ## 22/12/2026 · Giảm tải sảnh, phòng thử đồ, đảo và bể cá trên điện thoại
 
 Đẩy trực tiếp lên `main` theo yêu cầu, không mở PR. Mốc đối chiếu là `00fbd70`.

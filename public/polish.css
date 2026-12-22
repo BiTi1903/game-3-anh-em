@@ -73,7 +73,7 @@
 #modal .preferences .quality>div button{flex:1}
 #modal.custom10 .wardBuy[hidden],.mirror.noMatch button,.mirror.noMatch canvas,.mirror.noMatch .glints,.mirror.noMatch small{display:none}
 #modal.custom10 .mirror.noMatch:after{content:'Chọn bộ lọc khác để thử đồ';position:absolute;left:0;right:0;top:52%;text-align:center;font:15px Nunito;color:#192e53}
-#modal.custom10 .wardBuy [data-room=earn]{background:#e0f6ff;border:2px solid #166191;color:#123966;text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
+#modal.custom10 .wardBuy [data-room=earn]{background:#e0f6ff;border:0;color:#123966;text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
 #modal #swatch10 [data-state=sale] small{color:#975508;background:#fff1c8;border-radius:5px;padding:1px}
 #modal #swatch10 [data-state=owned] small{color:#076747}
 #modal #swatch10 [data-state=locked] small{color:#583692}
@@ -217,8 +217,8 @@
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
 #kitchen .panTop [data-pan=camera]{margin-left:auto}
 #kitchen .panTop [data-pan=book]{margin-left:0}
-#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:2px solid #18517c;border-radius:17px;background:#fffbea;color:#4b3455;font:clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
-#petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:solid #18517c;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
+#petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:0;transform:rotate(45deg)}
 .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(13px,1.9dvh,17px)}
 .photo10 a,.photo10 small{grid-column:1/-1}
 .photo10 label{display:flex;flex-direction:column;justify-content:flex-end}

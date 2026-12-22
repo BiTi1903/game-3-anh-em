@@ -728,9 +728,10 @@ try{
  await page.evaluate(()=>sessionStorage.setItem('hungrySchool','1'));
  await page.reload();
  await click('#hobbies [data-act=fish]');
- assert.equal(await page.locator('[data-reef=school],[data-reef=portions]').count(),0);
  const schoolBefore=await tankState();
  await click('[data-reef=watch]');
+ // Feeding by hand and the one-tap meal never compete for the same screen.
+ assert.equal(await page.locator('[data-reef=school]:visible,[data-reef=portions]').count(),0);
  await page.locator('.lagoon>canvas').evaluate(canvas=>{
   for(let i=0;i<3;i++)canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
   window.peak=document.querySelectorAll('.reefPellet').length

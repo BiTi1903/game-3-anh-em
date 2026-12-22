@@ -78,13 +78,9 @@
 }
 
 /* A clear center for the habitat, a swipeable rail and one care card. */
-#modal .atHome .gardenPage>.zoneHeading button,#modal .atHome .clearing button.arrange,#modal .atHome .clearing .construct,#modal .atHome .clearing .income{min-height:42px;gap:5px;padding:4px 10px}
+#modal .atHome .clearing button.arrange{min-height:42px;gap:5px;padding:4px 10px}
 #modal .atHome .sceneIcon{height:17px;width:17px}
 #modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 50px)}
-#modal .atHome header{top:calc(var(--ceiling) + 50px);right:var(--rim);width:auto;justify-content:flex-start;gap:5px}
-#modal .atHome header [data-farm=fullscreen]{margin-left:auto}
-#modal .atHome .clearing .income{top:calc(var(--ceiling) + 101px)}
-#modal .atHome .clearing .construct{top:calc(var(--ceiling) + 151px)}
 #modal .atHome .clearing .orbit{gap:4px}
 #modal .atHome .orbit button{width:44px;height:44px;min-height:44px;border-radius:50%}
 #modal .atHome .residents button{width:44px;min-height:44px;scroll-snap-align:center}
@@ -106,10 +102,6 @@
 @media(max-width:395px){
  #modal .atHome .clearing button.arrange{padding-inline:7px}
  #modal .atHome .clearing button.arrange .sceneIcon{display:none}
- #modal .atHome header{gap:3px}
- #modal .atHome header button{padding-inline:4px;font-size:11px}
- #modal .atHome .farmMoney{font-size:11px;padding-inline:4px}
- #modal .atHome .gardenPage>.zoneHeading button{padding-inline:6px}
 }
 @media(orientation:portrait) and (max-height:675px){
  #modal .atHome .orbit{flex-direction:row}
@@ -118,12 +110,10 @@
  #modal .atHome .zoneWork{bottom:max(6px,var(--home));width:min(94%,610px)}
  #modal .atHome .carePanel{max-height:calc(100dvh - var(--ceiling) - max(var(--home),6px) - 115px)}
  #modal .atHome .clearing .orbit{top:53%}
- #modal .atHome .clearing .construct{top:calc(var(--ceiling) + 146px)}
 }
 @media(orientation:landscape) and (max-height:365px){
  #modal .atHome .clearing .orbit{top:55%}
  #modal .atHome .clearing button.arrange{top:calc(var(--ceiling) + 49px)}
- #modal .atHome .clearing .income,#modal .atHome .clearing .construct{font-size:11px;padding-inline:6px}
 }
 
 .petWorld{position:absolute;inset:0;transform-origin:0 0}
