@@ -1,5 +1,6 @@
 import {present} from './frame-meter.js';
 import {nightScore} from './score.js';
+import {spread,prepareGpu} from './steps.js';
 import {frameBudget} from './frame-budget.js';
 import {gameSurface,followPose,constrained,highRefreshCap} from './render.js';
 import * as T from './three.module.min.js';
@@ -103,7 +104,7 @@ function exitGate(scene,S,world,leaf,crown){
   }
  }
 }
-function gardenScene(scene,S,world,level,players,race,light){
+function* gardenScene(scene,S,world,level,players,race,light){
  const [,leaf,crown,floor]=gardens[level];
  const palette=(level-1)%3;
  const accent=level<=3?[0x5beaba,0xf490ee,0x6ce6ff][palette]:crown;
@@ -117,6 +118,7 @@ function gardenScene(scene,S,world,level,players,race,light){
  // The dome follows the player.
  const moon=skyDome(scene,S,level,dusk,mist,crown);
  moon.rotation.y=world.free(2,1)?pi/2:0;
+ yield;
  const land=group(scene),tiles=Array.from({length:n},()=>Array(n));
  const sun=new T.DirectionalLight(0xc6d6ff,1.7*light);sun.position.set(-7,11,-4);
  scene.add(new T.HemisphereLight(0xd6e6ff,0xc39ade,1.75*light),sun);
@@ -138,6 +140,7 @@ function gardenScene(scene,S,world,level,players,race,light){
  // Only keep detailed geometry for recent sight lines. A stable tile seed
  // keeps flowers, lamps and wall signs in the same place when revisiting.
  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+  if(!x&&z%4===3)yield;
   const u=x*unit,v=z*unit;
   const edge=x===0||z===0||x===n-1||z===n-1;
   const h=edge?2.89:2.32;
@@ -162,10 +165,14 @@ function gardenScene(scene,S,world,level,players,race,light){
    crowns.crown([[0,height,0,1.05],[.7,height-.45,.2,.72],[-.68,height-.4,-.2,.74],[.1,height+.62,.1,.68]],leaf,crown,place(u,0,v,rand()*6),10)
   }
  }
+ yield;
  crowns.mesh(land);
+ yield;
  const lit=new T.Color(1,1,1).multiplyScalar(Math.min(1.25,light));
  panels(land,walls,new T.MeshBasicMaterial({map:hedgeTexture(S,level,leaf,crown,accent),color:lit}));
+ yield;
  panels(land,floors,new T.MeshBasicMaterial({map:pathTexture(S,level,floor,leaf,crown),color:lit}));
+ yield;
  panels(land,glows,new T.MeshBasicMaterial({map:lampTexture(S),transparent:true,depthWrite:false}),1);
  function detail({x,z,h,seed}){
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -221,13 +228,29 @@ function gardenScene(scene,S,world,level,players,race,light){
   return done()
  }
  const cache=new Map();
+ yield;
  S.batch(land);
+ yield;
  // Sample sight lines only when moving. Include the adjacent tiles so foliage
  // at the edges of an opening doesn't pop in when turning a corner.
  const rays=Array.from({length:72},(_,i)=>[Math.sin(i*pi/36)*.125,Math.cos(i*pi/36)*.125]);
- let lastX=-1,lastZ=-1;
- function visibility(x,z){
-  if(Math.hypot(x-lastX,z-lastZ)<.11)return;
+ let lastX=-1,lastZ=-1,wanted=[],shown=0;
+ // The painted hedges are always there. Their flowers, lamps and signs are
+ // built nearest first, a few milliseconds per frame. Returns how many wait.
+ function visibility(x,z,budget=3){
+  if(Math.hypot(x-lastX,z-lastZ)>=.11)look(x,z);
+  for(const until=performance.now()+budget;wanted.length;){
+   const cell=wanted.shift();
+   cache.set(cell,detail(cell));
+   if(performance.now()>=until)break
+  }
+  while(cache.size>Math.max(88,shown)){
+   const [cell,tile]=cache.entries().next().value;
+   S.clear(tile);tile.removeFromParent();cache.delete(cell)
+  }
+  return wanted.length
+ }
+ function look(x,z){
   lastX=x;lastZ=z;
   const visible=new Set();
   for(const tile of cache.values())tile.visible=false;
@@ -243,14 +266,14 @@ function gardenScene(scene,S,world,level,players,race,light){
     }
    }
   }
+  wanted=[];shown=visible.size;
   for(const cell of visible){
-   const tile=cache.get(cell)||detail(cell);
+   const tile=cache.get(cell);
+   if(!tile){wanted.push(cell);continue}
    tile.visible=true;cache.delete(cell);cache.set(cell,tile)
   }
-  while(cache.size>Math.max(88,visible.size)){
-   const [cell,tile]=cache.entries().next().value;
-   S.clear(tile);tile.removeFromParent();cache.delete(cell)
-  }
+  const far=cell=>(cell.x-x)**2+(cell.z-z)**2;
+  wanted.sort((a,b)=>far(a)-far(b))
  }
  const fireflies=group(scene);
  for(let i=0;i<world.cells.length;i++){
@@ -258,6 +281,7 @@ function gardenScene(scene,S,world,level,players,race,light){
   star(fireflies,cell.x*unit+rand()-.5,rand()*1.8+.25,cell.z*unit+rand()-.5,.033,[0xffea80,0xffb2ef,0x86ffe7][palette])
  }
  S.batch(fireflies,true);spark.dispose();
+ yield;
  const animateGate=exitGate(scene,S,world,leaf,crown);
  return {animateGate,moon,fireflies,visibility}
 }
@@ -296,7 +320,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  musicLabel();
  const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
- const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
+ const S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
  let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,won=false,look;
  let stickId=null,joy={x:0,y:0},room=code(),arms,actions,ready=false,crossed=false,now=0;
@@ -311,18 +335,31 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   p={...world.start,yaw:world.free(2,1)?-pi/2:pi,pitch:-.113};
   actions?.reset();start=elapsed=0;won=crossed=false;keys.clear();look=null;joy={x:0,y:0};
  }
- function begin(){
-  S.clear(scene);friends.clear();camera.clear();
-  world=garden(race?room:'CHIBI',level,race);art=gardenScene(scene,S,world,theme(),people().map(p=>p.name),race,brightness);
+ function* build(){
+  yield true;
+  S.clear(scene);friends.clear();camera.clear();actions=null;
+  art=yield* gardenScene(scene,S,world,theme(),people().map(p=>p.name),race,brightness);
   guide=!race&&user.mazeGuide?exitDirections(world):null;
   scene.add(camera);arms=hands(S,camera,user);
   if(race)actions=mazeActions({world,scene,unit,root,actor:()=>p,submit,tone,toast});
-  spawn();stamp=-500;bob=0;
+  stamp=-500;bob=0;
+  resize();
+  yield;
+  while(art.visibility(p.x,p.z,6))yield;
+  if(people().length>1)S.rigProbe?.(scene);
+  yield* prepareGpu(renderer,scene,camera)
+ }
+ let opening;
+ function begin(){
+  cancelAnimationFrame(frame);opening?.cancel();
+  world=garden(race?room:'CHIBI',level,race);spawn();
   $('#mWin').hidden=true;$('#mGuide').hidden=false;$('#mTask').hidden=false;
   $('[data-act=invite]').hidden=!race&&level>sharedGardens;
   $('#mTask').textContent=(race?'Đua · Khó · ':mazeLevels.indexOf(level)+1+' · ')+title();
-  $('#mGuide').textContent='Tìm cổng xanh';
-  resize()
+  $('#mGuide').textContent='Đang mở mê cung…';
+  opening=spread(build(),()=>{
+   $('#mGuide').textContent='Tìm cổng xanh';prior=performance.now();frame=requestAnimationFrame(tick)
+  },e=>{console.error(e);onLeave();toast('Chưa mở được mê cung. Hãy thử lại.')})
  }
  function syncFriends(){
   const peers=people().filter(a=>a.id!==me()&&a.maze?.level===level&&Number.isFinite(a.maze.x));
@@ -369,7 +406,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  function tick(t){
   frame=requestAnimationFrame(tick);
   const dt=clamp((t-prior)/1000,0,.112);prior=t;
-  if(!room&&code()){room=code();begin();toast('Đã mở vườn chung cho cả phòng.')}
+  if(!room&&code()){room=code();begin();toast('Đã mở vườn chung cho cả phòng.');return}
   const paused=!!document.querySelector('dialog[open]'),round=live();
   if(paused)keys.clear();
   let run=!paused&&!won&&!crossed;
@@ -457,7 +494,10 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  });
  let mouseLook=null;
  listen(window,'keyup',e=>keys.delete(e.code));listen(window,'blur',()=>{keys.clear();releaseStick();look=null;mouseLook=null;score.hush()});
- listen(canvas,'pointerdown',e=>{if(won||look)return;mouseLook=null;canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch}});
+ listen(canvas,'pointerdown',e=>{
+  // The left third is a floating stick, as in the kitchen and both arenas.
+  if(e.pointerType!=='mouse'&&!won&&stickId===null&&e.clientX-root.getBoundingClientRect().left<root.clientWidth/3){grab(e,canvas,e.clientX,e.clientY);return}
+  if(won||look)return;mouseLook=null;canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch}});
  listen(canvas,'pointermove',e=>{
   if(e.pointerId===look?.id){
    p.yaw=look.yaw-(e.clientX-look.x)/Math.min(296,root.clientWidth*.36);
@@ -477,15 +517,25 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  });
  listen(canvas,'pointerleave',()=>{mouseLook=null});
  listen(canvas,'lostpointercapture',e=>{if(look?.id===e.pointerId)look=null});
+ let hub=null;
+ function grab(e,el,x,y){
+  const r=stick.getBoundingClientRect(),u=r.left+r.width/2,v=r.top+r.height/2;
+  stickId=e.pointerId;hub={x:x??u,y:y??v,radius:r.width*.316};
+  stick.style.translate=(hub.x-u)+'px '+(hub.y-v)+'px';
+  el.setPointerCapture(e.pointerId);move(e)
+ }
  function move(e){
-  if(stickId!==e.pointerId||!stick.hasPointerCapture(e.pointerId))return;
-  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  const m=Math.max(r.width*.316,Math.hypot(x,y));joy={x:x/m,y:y/m};
+  if(stickId!==e.pointerId)return;
+  const x=e.clientX-hub.x,y=e.clientY-hub.y,m=Math.max(hub.radius,Math.hypot(x,y));
+  joy={x:x/m,y:y/m};
   stick.firstElementChild.style.translate=joy.x*70+'% '+joy.y*70+'%'
  }
- listen(stick,'pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);move(e)});
- listen(stick,'pointermove',move);listen(stick,'lostpointercapture',e=>{if(e.pointerId===stickId)releaseStick()});
- function releaseStick(){stickId=null;joy={x:0,y:0};stick.firstElementChild.style.translate=''}
+ listen(stick,'pointerdown',e=>{if(stickId===null)grab(e,stick)});
+ for(const el of [stick,canvas]){
+  listen(el,'pointermove',move);
+  listen(el,'lostpointercapture',e=>{if(e.pointerId===stickId)releaseStick()})
+ }
+ function releaseStick(){stickId=null;hub=null;joy={x:0,y:0};stick.style.translate='';stick.firstElementChild.style.translate=''}
  listen(window,'orientationchange',()=>{releaseStick();look=null;mouseLook=null});
  listen(root,'click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
@@ -499,23 +549,9 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   if(b.dataset.m==='ready'){ready=true;submit()}
   if(b.dataset.m==='next'&&won){const list=open();level=list[(list.indexOf(level)+1)%list.length];begin()}
  });
- // Link every shader in the driver first. Drawing straight away links them one
- // by one on the page thread and freezes the door for a third of a second.
- let stopped=false;
- function show(){
-  if(stopped||frame)return;
-  $('#mGuide').textContent='Tìm cổng xanh';prior=performance.now();frame=requestAnimationFrame(tick)
- }
  begin();
- if(renderer.cpu||!renderer.compileAsync)show();
- else{
-  $('#mGuide').textContent='Đang mở mê cung…';
-  renderer.compileAsync(scene,camera).then(show,show);
-  // A driver that never reports back must not keep the player outside.
-  setTimeout(show,3000)
- }
  return {racing:race,send:()=>({x:Math.round(p.x*100),z:Math.round(p.z*100),level,yaw:Math.round(p.yaw*180/pi)%360,ready,time:won?Math.round(elapsed):0,...actions?.send()}),
-  stop(){stopped=true;score.stop();cancelAnimationFrame(frame);listeners.abort();S.dispose(scene);renderer.dispose();renderer.forceContextLoss();root.replaceChildren()}}
+  stop(){opening.cancel();score.stop();cancelAnimationFrame(frame);listeners.abort();S.dispose(scene);renderer.dispose();renderer.forceContextLoss();root.replaceChildren()}}
 }
 
 // Trace the route once per maze, then look up the next tile as the camera turns.

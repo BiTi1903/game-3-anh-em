@@ -158,3 +158,15 @@ export function plush(material){
  };
  return material
 }
+
+// Woven cloth, hair and pelts brighten towards the edge in their own tint. This
+// stands in for a physically based sheen at a fraction of the shader.
+export function satin(material,color,amount){
+ const sheen={value:new T.Color(color).lerp(new T.Color(0xffeee4),.55).multiplyScalar(amount)};
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.clothSheen=sheen;
+  shader.fragmentShader='uniform vec3 clothSheen;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight+=clothSheen*pow(1.-saturate(dot(normal,geometryViewDir)),2.4);\n#include <opaque_fragment>')
+ };
+ return material
+}

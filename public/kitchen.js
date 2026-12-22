@@ -94,7 +94,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    }
    root.className=mode==='serve'?'serving3':'';
    paint=lib.paintMeal;art=lib;
-   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.')});
+   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.'),
+    ready:()=>msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ'),
+    failed:e=>{console.error(e);if(visible)back();toast('Chưa mở được bếp. Hãy thử lại.')}});
    busy=false;urgent=false;queue.length=0;
    if(!offline)link=kitchenLink({code,me,visit,position:()=>view.at,
     refresh(){if(visible){if(busy)urgent=true;else schedule(90)}},
@@ -104,7 +106,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
     }
    });
    schedule(200);orders();
-   msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ');
+   msg('Đang mở bếp…');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
   finally{loading=false}
  }

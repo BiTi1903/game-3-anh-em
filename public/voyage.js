@@ -3,8 +3,9 @@ import {festival} from './festival.js';
 import {gala} from './gala.js';
 import {atelier} from './atelier.js';
 
+// Runs in steps, one per garment, see chefSteps.
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
-export function voyage(look,body,head,limbs,kit,motion){
+export function* voyage(look,body,head,limbs,kit,motion){
  const {group,ball,cyl,bar,box,ring,tailor,batch,compact,silk}=kit;
  const {PI,sin,cos}=Math,sides=[-1,1],brass=0xe2b56d;
  function flower(p,x,y,z,c,r=.064){
@@ -17,6 +18,7 @@ export function voyage(look,body,head,limbs,kit,motion){
  for(const [slot,start] of [[21,41],[23,40],[43,25],[28,23]]){
   const index=look[slot]-start;
   if(index<28)continue;
+  yield;
   if(index>=58){festival(index,slot,body,head,limbs,kit,motion,slot===28&&hasCoreLook(look));continue}
   if(index>=40){gala(index,slot,body,head,limbs,kit,motion);continue}
   const [cloth,edge,accent]=atelier[index].colors;

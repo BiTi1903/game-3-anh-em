@@ -1,7 +1,9 @@
+import {offerAssets} from './asset-panel.js';
+import {resumeAssets} from './asset-store.js';
 import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
-import {idleSlot} from './render-idle.js';
+import {idleSlot,whenIdle} from './render-idle.js';
 import {watchLife} from './life-status.js';
 import {site,updateMenu,showNotice} from './site.js';
 import {setShopPrices} from './closet.js';
@@ -302,10 +304,19 @@ export async function enterIsland(user,sendRoom){
   user.look[51]=evolution(user);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()
  }
  function close(){modal.close();mode='';if(paused){paused=false;match.pauseGame(false)}}
+ // A closed window gives back its buttons and pictures. The wardrobe alone
+ // leaves some 390 elements and 55 canvases, which stayed until the next window.
+ let unshown=false;
+ modal.addEventListener('close',()=>whenIdle(()=>{
+  if(modal.open||unshown)return;
+  for(const canvas of modal.querySelectorAll('canvas'))canvas.width=canvas.height=0;
+  modal.replaceChildren()
+ }));
  function panel(title,body,kind='',wide=false,defer=false){
-  mode=kind;modal.className=wide?'wide':'';
+  mode=kind;modal.className=wide?'wide':'';unshown=defer;
   modal.innerHTML='<div class="modal-head"><h2>'+title+'</h2>'+([ 'result' ].includes(kind)?'':act('close',ic('close'),'exit').replace('<button','<button aria-label="Đóng"'))+'</div><div class="body">'+body+'</div>';
   function reveal(){
+   unshown=false;
    if(!modal.open)modal.showModal();
    modal.scrollTop=0;
    drawFaces(modal,{[user.hero]:user.look})
@@ -950,6 +961,9 @@ export async function enterIsland(user,sendRoom){
   return enterTable(kind,query.get(kind))
  }
  if(invitationDuel||linked||invitedKitchen?.length===6)history.replaceState(null,'',location.pathname);
+ const atLeisure=()=>!invitationDuel&&!linked&&!invitedKitchen&&!linkedMaze&&!modal.open&&!document.querySelector('dialog[open]');
+ if(atLeisure())await offerAssets({panel,modal,close,free:atLeisure});
+ resumeAssets();
  if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)openBook('intro');
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));

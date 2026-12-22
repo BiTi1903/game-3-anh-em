@@ -7,7 +7,7 @@ import {priceOf} from './closet.js';
 // Extra cuts use the same coordinates and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
 // the static-body merge on both the WebGL and the software renderer.
-export function adorn(look,a,top,limbs,kit){
+export function* adorn(look,a,top,limbs,kit){
  const {group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold,bothSides}=kit;
  const style=look[7],cap=look[19],clip=look[20],coat=look[21],skirt=look[23],shoes=look[24],wings=look[28],crown=look[43],print=look[48];
  const {sin,cos,PI}=Math;
@@ -110,8 +110,9 @@ export function adorn(look,a,top,limbs,kit){
   glint(a,0,.628,.333,.063)
  }
  // Keep the centre available for custom prints and pendants.
- if(coat>=41||skirt>=40||crown>=25||wings>=23)runway(look,a,top,limbs,kit,motion);
+ if(coat>=41||skirt>=40||crown>=25||wings>=23)yield* runway(look,a,top,limbs,kit,motion);
  if(coat>=21&&coat<41||skirt>=20&&skirt<40||crown>=17&&crown<25)collectionOutfit(look,a,top,limbs,kit);
+ yield;
  if(coat>=11&&coat<=20){
   const tint=[rose,0x824526,0x228e88,ink,0x703ed5,blue,0x2b1d68,0x1d3b8a,0xc92a54,0xedf6ff][coat-11]||blue;
   const accent=[milk,gold,0x85f7c6,0x5dffeb,0xffd783,ice,0xffa8e8,0xffdf72,0xffc745,0x4ef6ff][coat-11]||ice;
@@ -247,6 +248,7 @@ export function adorn(look,a,top,limbs,kit){
   }
   glint(leg,.069*u,-.329,.177,.048,accent)
  }
+ yield;
  // Wing pivots remain on the back. Feather size and flap speed vary by material.
  if(wings>=9&&wings<23)for(const u of sides){
   const hinge=group(a,u*.14,.679,-.315),hue=[foam,0xffad56,0xf8bbff,0x88eaff,0xffca48,0x88f4ff][wings-9]||foam;
@@ -392,6 +394,7 @@ export function adorn(look,a,top,limbs,kit){
    hinge.rotation.z=u*.065*sin(t*2.5)
   })
  }
+ yield;
  if(crown>=11&&crown<=16){
   if(crown===11){
    for(const u of sides){

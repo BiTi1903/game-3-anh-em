@@ -13,6 +13,57 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Đàn cá & Nâng bậc.** Bỏ 2 bộ lọc "Đến bữa" và "Hiếm" ở Đàn cá (giữ "Tất cả" và "Nâng bậc"), thiết kế lại thẻ Nâng bậc với tiến trình 5 bậc, quyền lợi bậc kế tiếp và danh sách điều kiện đạt/thiếu rõ ràng (`public/fish.js`, `public/fish-guide.js`, `public/touch.css`, `public/lagoon.css`, `scripts/check-ui.mjs`).
 - Chưa kiểm tra: điện thoại thật, màn hình 90/120Hz phần cứng thật, iPhone, ứng dụng Android, phòng trực tuyến. Không thay APK.
 
+## 22/12/2026 · Thay đồ không đứng hình, nhân vật nhẹ hơn
+
+[PR 24](https://github.com/BiTi1903/game-3-anh-em/pull/24)
+
+- **Thử đồ.** Bộ cũ vẫn cử động trong lúc bộ mới được dựng từng phần nhỏ ở bên cạnh, xong mới đổi. Bấm liên tục thì chỉ làm bộ cuối. Các bộ đang nhìn thấy trên kệ được chuẩn bị trước lúc máy rảnh. Bộ nhớ đệm giới hạn theo dung lượng hình khối: 20 MB, máy yếu 9 MB (`choose`, `scout`, `show` trong `public/avatar-stage.js`, `lookAhead` trong `public/doll.js`). Sảnh và màn tạo nhân vật đổi đồ theo cùng cách. `public/fitting-rig.js` bỏ đi vì mỗi bộ nay có khớp riêng.
+- **Dựng từng phần.** `chefSteps` trong `public/models.js` cùng `finery.js`, `runway.js`, `couture.js`, `voyage.js` là hàm tạo (generator), nghỉ giữa các phần. `chef` vẫn dựng một lần cho chỗ khác.
+- **Ít lần vẽ hơn.** Khoảng 30 ngôi sao lấp lánh của mỗi bộ gộp thành một lưới (`public/sparkle.js`), các mảnh cắt từ cùng một loại vải gộp với nhau (`public/mesh-batch.js`). 92 set: trung vị 39 còn 26 lưới, nhiều nhất 62 còn 48.
+- **Lụa và tóc.** Bỏ MeshPhysicalMaterial, thay bằng Phong có viền sáng (`satin` trong `public/pet-look.js`). Shader ngắn đi 43%. Hình gần như không đổi.
+- **Khớp tay chân.** Tính nhanh hơn khoảng 10 lần trên CPU (`public/skin.js`). Trong bếp, Mê cung và nhóm bạn ở sảnh, cả nhân vật thành một lưới do GPU xoay khớp (`joinRig` trong `public/mesh-batch.js`, bật bằng `studio({skinned:true})`). Trung vị 22 còn 4 lần vẽ mỗi người. Máy không có WebGL vẫn dùng cách cũ.
+- **Mất bộ nhớ đồ họa.** Khi điện thoại thu hồi rồi trả lại, nhân vật trong tủ đồ hiện lại. Nếu không trả lại sau 2,5 giây thì mở phòng thử mới.
+- **Khung nhân vật** trong Thời trang cao hơn khoảng 15% ở màn dọc, rộng hơn khoảng 7% ở màn ngang của điện thoại (`public/studio.css`).
+- **Đo** bằng Chromium giả lập, CPU chậm 4 lần, không tính thời gian GPU. Từ lúc bấm đến khi bộ mới hiện: khoảng 510 còn 155 mili giây. Lần khựng dài nhất: 91 còn 50. Mở Thời trang: không đổi, khoảng 80. Cảnh 8 người đi lại: 236 còn 54 lần vẽ, 4,1 còn 1,8 mili giây JavaScript mỗi khung hình.
+- **Đã đo và không làm.** Đóng gói sẵn từng bộ thành tệp: mở tệp mất 2,6 mili giây so với dựng tại chỗ 3,0, lại phải tải thêm khoảng 68 KB mỗi bộ. Tách ảnh nền tủ đồ ra lớp riêng: ảnh chỉ vẽ lại khi đổi cảnh, mỗi lần dưới 5 mili giây và không nằm trên luồng chính.
+- Bài kiểm tra về phòng thử đồ trong `tests/streaming.test.mjs` viết lại theo cách mới.
+- Không đổi giá, luật hay bản lưu. Chưa kiểm tra: điện thoại thật, GPU thật, iPhone, ứng dụng Android, phòng trực tuyến có bạn bè. Không thay APK.
+
+## 22/12/2026 · Tải sẵn tài nguyên về máy, cập nhật chỉ tải phần đã đổi
+
+[PR 23](https://github.com/BiTi1903/game-3-anh-em/pull/23)
+
+- **Mã nội dung cho từng tệp.** Trước đây 904 model 3D dùng chung một mã, đổi màu một Pet thì máy tải lại cả 17 MB dù chỉ 27 tệp khác. Nay mỗi tệp có mã riêng (`scripts/pack-models.mjs`). `scripts/pack-assets.mjs` ghi `asset-list.json` lúc build: mọi tệp game có thể gọi, kèm mã, dung lượng và nhóm.
+- **Kho trên máy** ở `public/sw.js`, viết lại. Tệp có trong danh sách được lưu một lần, lần sau đọc từ máy, không hỏi lại mạng cho đến khi bản mới ghi mã khác. Chỉ lưu khi nội dung khớp mã. Bản cũ còn mở không bị nhận nhầm code bản mới. Tài khoản, tiến độ và phòng vẫn chỉ ở máy chủ.
+- **APK Android** nay cũng dùng kho này (`public/mobile.js`), không cần cài lại APK. Khi mất mạng, ứng dụng vẫn hiện màn hình báo lỗi riêng của nó.
+- **Màn hình "Tải tài nguyên"** hiện một lần trên mỗi máy khi vào game: Tải tất cả, hoặc Vừa chơi vừa tải. Vào bằng link mời thì bỏ qua, lần sau mới hỏi. Tải nền dùng 2 luồng, chờ lúc người chơi không chạm và hình không khựng (`public/calm.js`), dừng hẳn khi đang trong trận, bếp hoặc mê cung.
+- **Cài đặt → Tài nguyên trên máy**: dung lượng đã dùng, tải toàn bộ, tải HD, chỉ tải khi có Wi-Fi, kiểm tra và sửa, xóa. Mục Wi-Fi chỉ hiện khi trình duyệt cho biết loại mạng, iPhone và đa số máy tính không cho biết. "HD" là bản chi tiết cao của 4 đảo Pet, thứ duy nhất game có hai mức.
+- **Không thêm KTX2/Basis.** Ảnh vải lớn đã nén sẵn dạng ETC2 (`public/art/fabric`), Pet, đảo và nhân vật tô màu theo đỉnh nên không có texture để nén.
+- Đo bằng Chromium với độ trễ 100 mili giây mỗi yêu cầu, mở lại game từ 1.128 còn 646 mili giây, số yêu cầu mạng từ 55 còn 9. Tải tất cả là khoảng 42 MB, gồm 7 MB video giới thiệu.
+- Sáu ảnh trong `public/art` không nơi nào gọi tới (crew, habitats, moon-palace, planter, sky-orchard, terraces, khoảng 1,6 MB) nên không nằm trong danh sách. Chưa xóa khỏi kho.
+- Bài kiểm tra mới: `tests/assets.test.mjs`, `scripts/check-assets.mjs` (`npm run test:ui:assets`).
+- Lần đầu mở bản này, máy tải lại ảnh đã lưu theo kiểu cũ một lần. Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, iPhone, APK trên máy Android thật (mới giả lập bằng Chromium), GitHub Pages thật.
+
+## 22/12/2026 · Hiệu suất chung, sảnh sau khi thoát map, bếp và các map
+
+[PR 19](https://github.com/BiTi1903/game-3-anh-em/pull/19)
+
+- **Sảnh lag một lúc sau khi thoát Thời trang hoặc map.** Có ba nguyên nhân trong mã. (1) Khung hình bị trễ lúc đóng map làm bộ giữ nhịp hạ FPS và độ nét của sảnh, rồi nhiều giây sau mới tăng lại. Nay sảnh khởi động lại nhịp khi hiện ra, lấy lại độ nét đã giữ được trước đó và không chấm điểm 1,2 giây đầu (`restart` trong `public/frame-budget.js`). Chế độ Tự động cũng không xét 3 giây đầu. (2) Phòng thử đồ được dựng lại ngay khi sảnh vừa hiện. Nay việc này chờ sảnh ổn định và người chơi không chạm (`keepRoom` trong `public/avatar-stage.js`). (3) Cửa sổ Thời trang đã đóng vẫn giữ 392 phần tử và 55 canvas. Nay cửa sổ trả lại hết khi đóng (`public/island.js`).
+- **Việc nền dùng chung một luật chờ** ở file mới `public/calm.js`: không chạy khi đang chạm, khi cảnh vừa mở hoặc khi khung hình đang trễ. Khi đang chạm, cảnh 3D hạ độ nét sớm hơn và tăng lại chậm hơn.
+- **Hiện FPS** chỉ đếm khung hình thật sự được vẽ, không còn báo 60 trong lúc chờ shader. Bảng có thêm thời gian CPU, thời gian GPU (trình duyệt hỗ trợ mới có) và lần khựng dài nhất trong 3 giây (`public/frame-meter.js`).
+- **Chọn cách vẽ.** Bỏ `failIfMajorPerformanceCaveat` vì cờ này đẩy cả máy có GPU sang vẽ bằng CPU. Chỉ trình duyệt thật sự dùng GPU giả lập, ở mức Thấp, mới vẽ bằng CPU (`public/render.js`). Phần vẽ bằng CPU nhanh hơn khoảng 25%, ảnh ra giống từng điểm ảnh.
+- **Tải trang.** Luồng vẽ ảnh nền dùng chung gói mã với trang, bỏ khoảng 408 KB bị tải hai lần. Có hai gói mới `pack-base.js` và `pack-drawing.js`; bản dựng tự dừng nếu gói của luồng nền chạm vào trang (`scripts/pack-pages.mjs`). Màn đăng nhập nay có bốn file mã thay vì ba, tổng dung lượng gần như cũ.
+- **Hàng đợi vẽ ảnh nhỏ.** Một lần lỗi hoặc mạng chậm không còn tắt luồng nền cả phiên: nghỉ vài giây rồi thử lại, bỏ hẳn sau ba lần lỗi liên tiếp (`public/preview-queue.js`).
+- **Bếp và Mê Cung mở theo từng bước nhỏ** (`public/steps.js`), có dòng "Đang mở…" thay vì đứng hình. Kệ hàng và ảnh món dựng ở luồng nền, bảng tên hàng trên mỗi kệ gom thành một ảnh. Hoa, đèn và bảng gỗ trong Mê Cung dựng dần từ gần ra xa.
+- **Bom Hoa** chỉ vẽ lại các ô vừa đổi, vẽ mỗi khung hình một bản đồ ở màn chọn, vẽ chân dung ở luồng nền và giới hạn 60 khung hình trên màn 90/120 Hz.
+- **Cần điều khiển Mê Cung** nổi theo ngón tay ở một phần ba bên trái, giống bếp, Đấu súng và Bom Hoa.
+- Đo bằng Chromium không có GPU, CPU chậm 4 lần, tác vụ dài nhất khi mở: bếp 505 còn khoảng 165 ms, Mê Cung 399 còn 117 ms, Bom Hoa 231 còn 154 ms, màn chọn Bom Hoa 128 còn 89 ms.
+- Đã kiểm tra và không cần sửa: sau khi thoát từng map chỉ còn vòng vẽ của sảnh chạy; vào ra mỗi map bốn lần, bộ nhớ và số canvas không tăng.
+- `scripts/check-ui.mjs` nay cho phép bốn file mã ở màn đăng nhập và chữ đo thêm sau số FPS. Bài mới: `tests/calm.test.mjs`, `tests/steps.test.mjs`, `tests/preview-queue.test.mjs`.
+- Không đổi luật, giá, thưởng hay bản lưu. Không thay APK.
+- Chưa kiểm tra: điện thoại thật, GPU thật, iPhone, ứng dụng Android, phòng trực tuyến. Lỗi sảnh lag được tìm từ mã và bản giả lập, chưa tái hiện được trên máy thật.
+
 ## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
 
 [PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)

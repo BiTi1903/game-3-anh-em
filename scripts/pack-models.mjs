@@ -17,14 +17,18 @@ function* models(){
   return collect(islandModel(area,narrow,depth,rank,lite),{end:islandModel(area,wide,depth,rank,lite)})
  }];
 }
-// Writes art/model/<name>-<tag>.bin and the tag that the game asks for.
+// Writes art/model/<name>-<hash of the content>.bin. A release that changes one
+// pet leaves the names of all other models alone, and phones keep those files.
 export async function packModels(dir){
- const files=[...models()].map(([name,make])=>[name,gzipSync(new Uint8Array(encode(make())),{level:9})]);
- const hash=createHash('sha256');
- for(const [name,data] of files)hash.update(name).update(data);
- const tag=hash.digest('hex').slice(0,10);
  await mkdir(dir+'art/model',{recursive:true});
- await Promise.all(files.map(([name,data])=>writeFile(dir+'art/model/'+name+'-'+tag+'.bin',data)));
- await writeFile(dir+'model-release.js',"export const release='"+tag+"';\n");
- return {count:files.length,bytes:files.reduce((sum,[,data])=>sum+data.length,0)}
+ let count=0,bytes=0;
+ const writes=[];
+ for(const [name,make] of models()){
+  const data=gzipSync(new Uint8Array(encode(make())),{level:9});
+  const hash=createHash('sha256').update(data).digest('hex').slice(0,10);
+  writes.push(writeFile(dir+'art/model/'+name+'-'+hash+'.bin',data));
+  count++;bytes+=data.length
+ }
+ await Promise.all(writes);
+ return {count,bytes}
 }

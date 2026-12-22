@@ -172,11 +172,15 @@
 #modal [data-tier="4"]{--rarity:#e34380}
 #modal [data-tier="5"]{--rarity:#9141c0;background-image:linear-gradient(125deg,#fff6dc,#f9ecff 40%,#c5f1ff)}
 @media (orientation:landscape) and (max-height:445px){
- #modal.custom10 .closet{grid-template-columns:40% minmax(0,1fr)}
+ #modal.custom10 .closet{grid-template-columns:43% minmax(0,1fr)}
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (orientation:portrait) and (min-height:720px){
+/* The character comes first. One full row of the shelf stays in view below. */
+@media (orientation:portrait){
  #modal.custom10 .closet{grid-template-rows:41% minmax(0,1fr)}
+}
+@media (orientation:portrait) and (min-height:720px){
+ #modal.custom10 .closet{grid-template-rows:47% minmax(0,1fr)}
 }
 /* A filter on a live canvas forces an extra blur pass on every frame. */
 body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backdrop{backdrop-filter:none;background:#0c2349c9}
