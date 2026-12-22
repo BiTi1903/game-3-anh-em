@@ -104,7 +104,6 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
   picker.showModal();refresh()
  }
  picker.querySelector('.exit').onclick=()=>picker.close();
- picker.onclick=e=>{if(e.target===picker)picker.close()};
  const queue=[];
  let active=null;
  function finish(){

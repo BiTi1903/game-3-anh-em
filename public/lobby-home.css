@@ -6,7 +6,7 @@
  --out:cubic-bezier(.23,1,.32,1);
  display:grid;column-gap:var(--gap);
  padding:max(var(--gap),var(--notch)) var(--side) max(var(--gap),var(--home));
- background:#a7dfee url(art/lobby-sky.webp) center/cover;isolation:isolate
+ background:#d9f0fb url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat;overflow:hidden;isolation:isolate
 }
 #lobby[data-scenery]{
  background:linear-gradient(#10163966,transparent 24%,transparent 64%,#10163970),
@@ -63,9 +63,21 @@
 #stage{container-type:size;position:relative;left:auto;transform:none;width:auto;height:auto;min-width:0;min-height:0;grid-area:stage;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
 #stage #hero{position:relative;bottom:auto;flex:1;min-height:0;width:100%;height:auto;display:block;z-index:1}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#stage #base{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--plate-h) * .3);width:min(100cqw,64cqh);height:auto;aspect-ratio:5/3;border:0;border-radius:0;background:url(art/isle-hero.webp) center/100% 100%;box-shadow:none;filter:drop-shadow(0 12px 10px #1b4a6a4d)}
-#stage.groupStage #base{width:min(106cqw,80cqh)}
-#lobby[data-scenery] #base{bottom:calc(var(--plate-h) - 2px);aspect-ratio:5;border-radius:50%;background:radial-gradient(#0b1230a6,#0b123055 45%,transparent 70%);filter:none}
+/* The terrace fills the lower part of the screen. Its plaza, 54% down the
+   picture, stays under the feet whatever the height of the buttons below. */
+#stage #base{
+ --ground:max(100vw,2.6 * (100cqh - var(--plate-h)));
+ position:absolute;left:50%;bottom:calc(var(--plate-h) + 2.5cqh - var(--ground) * .153);width:var(--ground);height:auto;aspect-ratio:3;translate:-50% 0;
+ border:0;border-radius:0;background:url(art/lobby-terrace.webp) center/100% 100%;box-shadow:none
+}
+/* The shade under the feet ties the character to the paving. */
+#stage::before{content:"";position:absolute;left:50%;bottom:calc(var(--plate-h) + .6cqh);width:min(76cqw,32cqh);height:5cqh;translate:-50% 0;z-index:1;border-radius:50%;background:radial-gradient(closest-side,#3a2a1880,#3a2a1855 55%,#3a2a1800)}
+#stage.groupStage::before{width:min(100cqw,74cqh);opacity:.8}
+#lobby[data-scenery] #stage::before{content:none}
+#stage.groupStage #base{--ground:max(100vw,3.3 * (100cqh - var(--plate-h)))}
+#stage #base::after{content:"";position:absolute;inset:82% 0 auto;height:100vh;background:linear-gradient(#77b33d00,#77b33d calc(var(--ground) * .058))}
+#lobby[data-scenery] #base{bottom:calc(var(--plate-h) - 2px);width:min(100cqw,64cqh);aspect-ratio:5;border-radius:50%;background:radial-gradient(#0b1230a6,#0b123055 45%,transparent 70%)}
+#lobby[data-scenery] #base::after{content:none}
 #switcher{--stroke:#17425f;flex:none;min-height:var(--plate-h);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;max-width:100%}
 #switcher h1{max-width:100%;line-height:1}
 #lobby #switcher button{pointer-events:auto;background:none;border:0;box-shadow:none}
@@ -77,11 +89,12 @@
 #myOutfit::after{content:"";position:absolute;inset:-6px -4px -8px}
 #lobby #petTalk{bottom:52%}
 
-/* Floating islands: the three places people come back to every day */
+/* Floating islands: the three places people come back to every day. They stand
+   still: a moving island makes a phone redraw the whole screen every frame. */
 #hobbies{display:contents}
 #lobby #hobbies button{position:relative;display:block;width:var(--isle);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0}
-#hobbies img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 10px 9px #1b4a6a4d);transition:translate .28s var(--out)}
-#hobbies .placeName{position:absolute;left:50%;bottom:5%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
+#hobbies img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
+#hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
 #hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
 #hobbies .lifeFlag.mealReady{background:#0b6f68}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
@@ -114,15 +127,6 @@
  #lobby #dock button:hover{background:#ffffff1f}
  #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
 }
-@media(prefers-reduced-motion:no-preference){
- body:not([data-graphics=speed]) #hobbies button{animation:drift 7s ease-in-out infinite}
- /* The garden, the islands and the tank cover the lobby. Rest behind them. */
- body:has(dialog[open]) #hobbies button{animation-play-state:paused}
- #hobbies button:nth-child(2){animation-delay:-2.6s!important}
- #hobbies button:nth-child(3){animation-delay:-4.9s!important}
-}
-@keyframes drift{50%{translate:0 -5px}}
-
 @media(orientation:landscape){
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
@@ -133,8 +137,8 @@
  #lobby #stage.groupStage{margin-inline:-5vw}
  #lobby #hobbies button{grid-row:2/-1;margin-bottom:calc(var(--dock-h) + var(--gap))}
  #hobbies [data-act=farm]{grid-column:1;align-self:start;justify-self:start;margin-top:calc(var(--tap) + var(--gap) + 4px)}
- #hobbies [data-act=pets]{grid-column:1;align-self:end;justify-self:end}
- #lobby #hobbies [data-act=fish]{grid-column:3;grid-row:2/4;align-self:center;justify-self:start;margin:0 0 0 14%}
+ #lobby #hobbies [data-act=pets]{grid-column:1;align-self:end;justify-self:end;margin-bottom:calc(var(--dock-h) + 25dvh)}
+ #lobby #hobbies [data-act=fish]{grid-column:3;grid-row:2/4;align-self:center;justify-self:start;margin:0 0 7dvh 14%}
  #dock{width:max-content;max-width:none}
  #lobby #dock button{flex:none;letter-spacing:-.01em}
 }
@@ -152,8 +156,8 @@
  #dock{display:grid;grid-template-columns:repeat(3,var(--slot))}
  #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}
  #dock .illustration{width:calc(var(--row) * .58)}
- #lobby #hobbies [data-act=farm]{align-self:end;margin-top:0}
- #lobby #hobbies [data-act=fish]{margin:0}
+ #lobby #hobbies :is([data-act=farm],[data-act=pets]){align-self:start;margin:calc(var(--tap) + 2px) 0 0}
+ #lobby #hobbies [data-act=fish]{margin:0;align-self:start}
  #lobby #party.solo{padding:3px}
  #lobby #party.solo .party-title{display:none}
  #lobby #party.solo :is(.actions,.joinCode){flex:1}
@@ -175,10 +179,10 @@
 @media(orientation:portrait){
  #lobby{
   --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 6),96px);
-  --isle:min(calc((100vw - 2 * var(--side)) / 3 + 6px),23dvh);--plate-h:clamp(62px,9.4dvh,92px);
+  --isle:min(calc((100vw - 2 * var(--side)) / 3 + 6px),17dvh);--plate-h:clamp(62px,9.4dvh,92px);
   --side:max(8px,var(--safe-l),var(--safe-r));
-  grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "farm pets fish" auto "play play play" auto "dock dock dock" auto/minmax(0,1fr) auto minmax(0,1fr);
-  row-gap:var(--gap);background-position:36% center
+  grid-template:"top top top" auto "social . chat" auto "farm pets fish" auto "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) auto minmax(0,1fr);
+  row-gap:var(--gap);background-position:84% top
  }
  #lobby[data-scenery]{background-position:center,center,center}
  #lobby header{display:contents}
@@ -187,12 +191,14 @@
  #lobby #tools button{height:var(--tap);min-width:40px}
  #lobby #tools .currency{padding:0 7px 0 5px;gap:3px}
  #lobby #brand{position:relative;inset:auto;translate:none;grid-column:1/-1;grid-row:2;justify-self:center;align-self:start;width:min(38vw,24dvh,280px);z-index:2}
- #lobby #cardLink{grid-area:chat;grid-row:2/4;align-self:start;justify-self:end;margin-top:calc(var(--tap) + var(--gap));padding:0 10px;z-index:3}
+ #lobby #cardLink{grid-area:chat;grid-row:2/5;align-self:start;justify-self:end;margin-top:calc(var(--tap) + var(--gap));padding:0 10px;z-index:3}
  #onlineBar,#plazaChat{margin-top:0}
- #onlineBar{flex-direction:column;grid-row:2/4}
+ #onlineBar{flex-direction:column;grid-row:2/5}
  #onlineBar .onlineHead,#onlineBar .visitLobby{padding:0 10px;font-size:13px}
- #lobby #stage{grid-column:1/-1;grid-row:2/4;padding-top:min(10vw,6dvh)}
- #lobby #hobbies button{grid-row:4;justify-self:center;margin:0 -3px}
+ /* The islands hang in an arc over the player: the outer two leave room for the bars above them. */
+ #lobby #stage{margin-top:calc(8px - var(--tap))}
+ #lobby #hobbies button{grid-row:3;justify-self:center;align-self:start;margin:calc(var(--tap) + 2px) -3px 0}
+ #lobby #hobbies [data-act=pets]{margin-top:0}
  #hobbies [data-act=farm]{grid-column:1}
  #hobbies [data-act=pets]{grid-column:2}
  #hobbies [data-act=fish]{grid-column:3}

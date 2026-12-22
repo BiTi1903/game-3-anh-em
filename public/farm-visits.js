@@ -17,6 +17,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
  }
  popup.addEventListener('close',reset);
  popup.addEventListener('cancel',e=>{
+  if(e.detail==='outside')return;
   if(popup.querySelector('.visitStage.full')){e.preventDefault();open('visitFull')}
   else if(popup.querySelector('.visitStage')){e.preventDefault();open('friends')}
  });
