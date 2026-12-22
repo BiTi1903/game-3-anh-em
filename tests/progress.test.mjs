@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
-import {gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
+import {boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
 import {validWorld} from '../worker/world.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
@@ -124,7 +124,7 @@ test('Quick harvest unlocks at six pots, collects all ripe pots that fit, honors
   assert.equal(u.farm.plots.length,9);
   assert.ok(tend(u,0,'collect',0,0,now));
   const count=6;
-  assert.equal(u.farm.harvests,base.farm.harvests+count);
+  assert.equal(u.farm.log.harvests,count);
   assert.equal(u.farm.plots[1].ready,growing.ready);
   assert.equal(u.farm.plots.filter(Boolean).length,7-count);
   assert.equal(tend(u,0,'collect',0,0,now),false);
@@ -197,6 +197,64 @@ test('Speedup items 1m, 5m, 10m can be bought with stars, reduce active timers, 
  assert.equal(tend(u,0,'useBoost',0,0,now),false);
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+});
+test('A booster moves one chosen job, stops at the daily limit and cannot fund itself',async()=>{
+ const now=Date.now(),wait=now+900000;
+ const base=player({islandSeason:1,farm:{harvests:80,opened:5,nursery:2,hatched:[1,2],fed:{1:65,2:65},boosts:[boostLimit+1,0,0],
+  plots:Array(15).fill({crop:0,ready:wait}),queue:[{index:0,ready:wait},{index:0,ready:wait+15000}],
+  homes:[[{id:1,level:10,ready:wait},{id:2,level:10,ready:wait}]],nest:{index:2,ready:wait},press:wait,cargo:{index:0,step:1,ready:wait}}});
+ const u={...structuredClone(base),_steps:[]},use=target=>tend(u,1,'useBoost',0,target,now);
+ assert.equal(boostTargets(u.farm,now).length,21);
+ assert.equal(use({kind:'plot',id:99}),false);
+ assert.ok(use({kind:'plot',id:3}));
+ assert.deepEqual(u.farm.plots.map(p=>p.ready),Array.from({length:15},(_,i)=>wait-(i===3?60000:0)));
+ assert.ok(use({kind:'shift',id:2}));
+ assert.deepEqual(u.farm.homes[0].map(j=>[j.id,j.ready]),[[2,wait-60000],[1,wait]]);
+ assert.ok(use({kind:'oven',id:0}));
+ assert.deepEqual(u.farm.queue.map(j=>j.ready),[wait-60000,wait-45000]);
+ for(const kind of ['nest','press','cargo'])assert.ok(use({kind,id:0}));
+ assert.deepEqual([u.farm.nest.ready,u.farm.press,u.farm.cargo.ready],Array(3).fill(wait-60000));
+ while(boostsLeft(u.farm,now))assert.ok(use());
+ assert.equal(use(),false);assert.equal(u.farm.boosts[0],1);
+ assert.equal(boostsLeft(u.farm,now+86400000),boostLimit);
+ const {_steps,...after}=u;
+ assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+});
+test('Garden points follow growing time after six pots and keep every point from older saves',async()=>{
+ const now=Date.now(),ripe=crop=>({crop,ready:now-1});
+ const score=(farm,pots)=>{
+  const base=player({islandSeason:1,farm:{opened:5,...farm,plots:pots.map(ripe)}}),u={...structuredClone(base),_steps:[]};
+  for(let i=0;i<pots.length;i++)assert.ok(tend(u,0,'plot',i,0,now));
+  return {base,u}
+ };
+ let {u}=score({harvests:4},[0,0,0]);
+ assert.deepEqual([u.farm.harvests,u.farm.growth],[6,15]);
+ ({u}=score({harvests:75},[0]));
+ const carrot=u.farm.growth;
+ const slow=score({harvests:75,growth:13600},[11]);
+ assert.equal(carrot,15);
+ assert.deepEqual([slow.u.farm.harvests,slow.u.farm.growth],[76,100]);
+ assert.equal(slow.u.farm.log.harvests,1);
+ const {_steps,...after}=slow.u;
+ assert.ok(await validWorld(null,'test',slow.base,after,_steps,now,now));
+ assert.equal(gardenState({harvests:240}).harvests,240);
+ assert.equal(pointsText(gardenState({harvests:2}),6),'Hái thêm 4 chậu');
+ assert.equal(pointsText(gardenState({harvests:39,growth:1500}),40),'Thêm 0,5 điểm vườn')
+});
+test('A journal from the previous rules keeps its valid steps under the new limits',async()=>{
+ const {rebaseWorld}=await import('../worker/world.js');
+ const now=Date.now(),old=now-60*3600000;
+ const base=player({islandSeason:1,farm:{harvests:17,growth:0,opened:2,nursery:2,hatched:[1],boosts:[2,0,0],
+  plots:[{crop:0,ready:now-1},{crop:0,ready:now+600000},{crop:0,ready:now+300000}]},
+  aquarium:{version:2,tide:{at:old,bank:0},fish:[{id:1,key:4,meals:9,form:2,fed:old,life:old}]}});
+ // The old page counted a full point, opened a new crop and replaced the fish.
+ const steps=[[now,0,1,'plot',0,0],[now,0,1,'plot',0,5],[now,0,1,'useBoost',0,0],[now,1,'watch',0,{}],[now,1,'feed',5,{}],[now,1,'feed',4,{}]];
+ const next={...structuredClone(base),worldSeq:(base.worldSeq||0)+steps.length,worldAt:now};
+ assert.equal(await validWorld(null,'test',base,next,steps,now,now),false);
+ assert.ok(await rebaseWorld(null,'test',base,next,steps,now,now));
+ assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,15,1]);
+ assert.deepEqual(next.farm.plots.slice(0,3).map(p=>p?.ready??null),[null,now+540000,now+300000]);
+ assert.deepEqual(next.aquarium.fish.map(f=>[f.key,f.form,f.fed]),[[4,2,now]])
 });
 test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet bond, and replays on server',async()=>{
  const now=Date.now();

@@ -100,7 +100,7 @@ test('Sweeping either way uses one action on one row, respecting storage and exi
  u.farm.plots[2].ready=24000;
  assert.ok(sweep(u,0,0,2,0,15100));
  assert.deepEqual(u.farm.plots.slice(0,2),[null,null]);
- assert.equal(u.farm.harvests,7);
+ assert.equal(u.farm.harvests,6);assert.equal(u.farm.growth,15);
  assert.ok(sweep(u,0,0,2,1,15500));
  assert.equal(u.farm.plots[2].crop,0);
  u.farm.stock[0]=23;

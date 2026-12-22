@@ -23,14 +23,17 @@ test('first visit protects old saves, later losses and pearl collections replay 
  assert.ok(weak(t.fish[1],now+20*hour));
  assert.ok(condition(t,t.fish[1],now+20*hour).health<70);
  assert.equal(condition(t,t.fish[0],now+48*hour).health,0);
- assert.equal(doAt('feed',1,48),false);
+ // Starved fish stay. A watch step from an older client changes nothing.
  assert.ok(doAt('watch',0,48));
- assert.deepEqual(t.fish.map(f=>f.key),[2]);
+ assert.deepEqual(t.fish.map(f=>f.key),[1,2]);
+ assert.ok(doAt('feed',1,48));
+ assert.equal(condition(t,t.fish[0],now+48*hour).health>70,true);
  assert.ok(doAt('feed',2,48));
- assert.equal(weak(t.fish[0],now+48*hour),false);
+ assert.equal(weak(t.fish[1],now+48*hour),false);
  assert.ok(doAt('income',0,48));
+ assert.equal(dividends(t,now+97*hour).amount,dividends(t,now+54*hour).amount);
  assert.ok(doAt('watch',0,97));
- assert.deepEqual(t.fish.map(f=>[f.id,f.key,f.meals]),[[0,3,0]]);
+ assert.deepEqual(t.fish.map(f=>[f.id,f.key,f.form]),[[0,1,0],[18,2,4]]);
  assert.ok(t.seen.includes(18));
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'local',old,next,_steps,now+97*hour));
@@ -104,7 +107,7 @@ test('A lobby meal reminder never hides the shortest rescue deadline behind an e
  assert.equal(status(now+hour),'Nở rồi');
  assert.equal(schoolStatus(t,now+47*hour).danger.key,2);
  assert.equal(status(now+48*hour-60000),'Yếu · 1p');
- assert.equal(status(now+48*hour),'Xem bể');
+ assert.equal(status(now+48*hour),'Đói lả');
  t.dive={key:2};
  assert.equal(status(now+48*hour),'Yếu · 1g');
  t.fish[0].rest=now;

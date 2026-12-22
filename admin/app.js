@@ -237,7 +237,7 @@ function editor(p){
  profileDirty=false;lastPlayer=p;window.scrollTo(0,0);
  const items=model.catalog.filter(item=>item.heroes.includes(p.hero)&&!p.items.includes(item.key));
  $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><button id="playerHistory">${icon('history')} Lịch sử</button></div><form id="player"><section>
- <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} lượt thu hoạch</p>
+ <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
  ${check('name="blocked"','Khóa tài khoản online',p.blocked)}</div></section>
  <section><h2>Tặng trang phục</h2>

@@ -135,7 +135,7 @@ test('Awakening is paid once per max-level pet and only the garden helper grants
 
 test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',t=>{
  t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
- let u=player({farm:{harvests:17,stars:40,cooked:1}});
+ let u=player({farm:{harvests:17,growth:299,stars:40,cooked:1}});
  assert.equal(tend(u,0,'improve',1),false);
  assert.equal(tend(u,0,'plot',6),false);
  assert.ok(tend(u,0,'plot',3,0,0));
@@ -164,7 +164,7 @@ test('Higher terraces unlock in order, keep upgrades and award bonuses within st
 test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnight and never doubles as watering',t=>{
  t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
  let now=Date.parse('2026-03-10T16:59:59Z');
- let u=player({farm:{harvests:74,cargoCount:1,jobs:1}});
+ let u=player({farm:{harvests:74,growth:8999,cargoCount:1,jobs:1}});
  const act=(op,i=0)=>tend(u,0,op,i,0,now);
  assert.ok(act('plot'));assert.equal(act('rain'),false);
  now+=15000;assert.ok(act('plot'));

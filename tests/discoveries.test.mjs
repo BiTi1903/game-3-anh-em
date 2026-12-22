@@ -13,7 +13,7 @@ test('Opening the first preview does not initialize, migrate or pay rewards',()=
   assert.match(next,/6 chậu/);
   assert.deepEqual(cards.map(c=>c.name),['Rồng sương','Dâu tinh tú','Đài Sao']);
   assert.match(cards[0].goal,/Mèo cam cấp 2/);
-  assert.match(cards[1].goal,/18 chậu/);
+  assert.match(cards[1].goal,/18 điểm vườn/);
   assert.match(cards[2].goal,/Rồng sương/);
   assert.deepEqual(user,before)
  }
