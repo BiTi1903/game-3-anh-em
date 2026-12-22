@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Video 5 giây theo khu vực (đẩy thẳng main, không có PR)
+
+- Sảnh, Thời trang, Đảo Pet, Sổ Pet, Đảo Mây và Đảo San Hô có sáu clip riêng. Dựng từ model và hình trong game tại 5320da1, kèm nhạc nền, xuất MP4 960 × 540 ở 24 khung hình mỗi giây.
+- Chỉ yêu cầu clip khi vào khu đó lần đầu trong phiên. Có thể bỏ qua hoặc dùng nút quay lại. Cài đặt có công tắc tự phát trên thiết bị và nút xem lại từng clip. Tự bỏ qua trên mạng 2G, chế độ tiết kiệm dữ liệu và giảm chuyển động.
+- Kiểm tra bằng Chromium mô phỏng điện thoại. Chưa thử trên iPhone hay Android thật. Không thay đổi lưu trữ, tài khoản, phòng hoặc APK.
+
 ## 22/12/2026 · Bỏ nút nổi 3D, đổi tên và làm lại giao diện ba hòn đảo (PR #16)
 
 - **Bỏ nổi 3D trong cả game.** Nút, khung, hộp thoại và thẻ ở mọi màn đều phẳng: không cạnh dày, không bóng cứng, không chuyển màu, không viền dày quanh khung. Bóng dưới nhân vật, Pet, cá và cây vẫn giữ vì đó là hình vẽ.

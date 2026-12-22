@@ -1,3 +1,4 @@
+import {previewClip} from './clips.js';
 import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
@@ -114,12 +115,12 @@ export async function enterIsland(user,sendRoom){
   return arena??=await import('./play.js')
  }
  let opening=0;
- async function openMode(load,show){
+ async function openMode(load,show,clip){
   const ticket=++opening,last=mode,host=modal.open?modal:$('#lobby');
   host.dataset.opening=ticket;
   try{
    // Import while the pressed frame is painted, even on a warm module cache.
-   const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve))]);
+   const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve)),clip&&previewClip(clip,user)]);
    if(ticket===opening&&!running&&last===mode&&!$('#lobby').hidden)await show(game)
   }catch(e){if(ticket===opening){console.error(e);toast('Chưa tải được trò chơi. Thử lại nhé.')}}
   finally{if(+host.dataset.opening===ticket)delete host.dataset.opening}
@@ -322,7 +323,7 @@ export async function enterIsland(user,sendRoom){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}),section==='closet'?'dress':null)
  }
  const gunModNames=[['scope','🎯 Ngắm Holo'],['muzzle','✨ Nòng sáng'],['laser','🔴 Tia laser'],['charm','💎 Móc pha lê']];
  function guns(){
@@ -674,7 +675,7 @@ export async function enterIsland(user,sendRoom){
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({
    ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&openSide(loadTank,null,true,resumeView)
-  }))
+  }),extra.resumeView||extra.workshop?null:extra.album?'pets':'farm')
  }
  function openSide(load,joinCode,direct=false,resumeView){
   return openMode(load,lib=>{
@@ -684,7 +685,7 @@ export async function enterIsland(user,sendRoom){
    const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
-  })
+  },load===loadTank?'fish':null)
  }
  function modePicker(){
   panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline),'modes',true);updateMenu(modal)
@@ -950,6 +951,7 @@ export async function enterIsland(user,sendRoom){
   return enterTable(kind,query.get(kind))
  }
  if(invitationDuel||linked||invitedKitchen?.length===6)history.replaceState(null,'',location.pathname);
+ if(!invitationDuel&&!linked&&!invitedKitchen&&!linkedMaze&&!modal.open&&!document.querySelector('dialog[open]'))await previewClip('lobby',user);
  if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)openBook('intro');
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));

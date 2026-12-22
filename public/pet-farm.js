@@ -1,3 +1,4 @@
+import {previewClip} from './clips.js';
 import {time,timer,button,updateTimers} from './farm-controls.js';
 import {paintPlots,cropPicture} from './garden-plots.js';
 import {careCard,dishes,updateClaim,shardReward} from './pet-care.js';
@@ -1426,7 +1427,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  function go(n){
   if(!unlocked(n)){notice(lockReason(n));return}
-  tab=n;detail=0;preview=-1;render(true)
+  tab=n;detail=0;preview=-1;render(true);
+  if(n===0)previewClip('farm',user);
+  if(n===3&&section===3)previewClip('pets',user);
+  if(n===3&&section===1)previewClip('album',user)
  }
  function reward(title,text,icon=emblem(10)){
   dialog(title,'<p>'+text+'</p>',icon,button('dismiss','Tuyệt quá!',0,false,'gold'))

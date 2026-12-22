@@ -1,3 +1,4 @@
+import {clipSettings,bindClips} from './clips.js';
 import {enableMeter} from './frame-meter.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
@@ -52,8 +53,9 @@ export function preferences({user,act,panel,modal,save,refresh,tone,toast,mix}){
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const gift='<section class="giftBox"><h3>Mã quà tặng</h3><form class="giftForm"><input type="text" id="giftCode" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã quà" placeholder="Nhập mã quà…"><button type="submit" class="yellow">Nhận</button></form></section>';
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · tăng chi tiết')+'</small>'+option('showFps')+'</div>'+list+gift+'</div>'+
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt':'Cao · tăng chi tiết')+'</small>'+option('showFps')+'</div>'+list+clipSettings()+gift+'</div>'+
   (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary'),'settings');
+ bindClips(modal,user);
  modal.querySelector('.body').scrollTop=scroll;
  const giftForm=modal.querySelector('.giftForm');
  if(giftForm)giftForm.onsubmit=e=>{
