@@ -77,7 +77,7 @@ async function pack(name,part){
 await pack('entry.css',sheets.slice(0,split));
 await pack('game.css',sheets.slice(split));
 const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
-const loginPreload='<link rel="modulepreload" href="pack-profile.js?v='+revision+'">';
+const loginPreload=['pack-profile.js','pack-base.js'].map(file=>'<link rel="modulepreload" href="'+file+'?v='+revision+'">').join('');
 const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html).replace('<head>','<head>'+address);
 await writeFile(out+'index.html',page.replace(link,link+loginPreload));
 // Ship the stable shell, worker and signed installer on the user site. Keep the lobby
@@ -85,8 +85,8 @@ await writeFile(out+'index.html',page.replace(link,link+loginPreload));
 const entry='<script type="module" src="main.js?v='+revision+'"></script>';
 if(!page.includes(entry)||!page.includes('</head><body>'))throw Error('Thiếu điểm khởi động game');
 const body=page.split('<body>')[1].split('</body>')[0].replace(entry,'');
-await writeFile(out+'launch.js',`// Fetch both login modules while the stylesheet loads.
-for(const file of ['main.js','pack-profile.js']){
+await writeFile(out+'launch.js',`// Fetch the login modules while the stylesheet loads.
+for(const file of ['main.js','pack-profile.js','pack-base.js']){
  const preload=document.createElement('link');
  preload.rel='modulepreload';
  preload.href=file+'?v=${revision}';

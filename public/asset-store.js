@@ -3,6 +3,7 @@
 // when. Accounts and progress are elsewhere and are never touched here.
 import {assetList} from './asset-list.js';
 import {revision} from './asset-release.js';
+import {calm} from './calm.js';
 import {places} from './places.js';
 
 const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',clips:'Video giới thiệu'};
@@ -92,7 +93,7 @@ function hold(){
  return playing()?'play':''
 }
 // While the player watches the progress, eight files at a time. Behind the
-// game only two, and none during a match.
+// game only two, each at a quiet moment, and none during a match.
 export function hurryAssets(on){hurry=on;tell()}
 export async function loadAssets(){
  if(phase!=='idle'||!await openAssets()||phase!=='idle')return;
@@ -100,8 +101,12 @@ export async function loadAssets(){
  phase='loading';problem='';tell();
  let misses=0,lost=0;
  async function lane(index){
+  let since=performance.now();
   while(queue.length&&mine===ticket){
-   if(hold()||index>1&&!hurry){await pause(600);tell();continue}
+   if(hold()||index>1&&!hurry){await pause(600);tell();since=performance.now();continue}
+   // A device that is late all the time still gets its turn after 12 seconds.
+   if(!hurry&&!calm(performance.now()-since>12000)){await pause(250);continue}
+   since=performance.now();
    const file=queue.shift();
    const result=await ask({task:'keep',path:file.path}).catch(()=>({ok:false}));
    if(mine!==ticket)return;
