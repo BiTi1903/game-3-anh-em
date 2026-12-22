@@ -1,6 +1,6 @@
 import {serverNow,actionTime} from './clock.js';
 import {companionPath} from './companion.js';
-import {aquarium,care,reefMilestones} from './aquarium.js';
+import {aquarium,care,reefMilestones,schoolMeal} from './aquarium.js';
 import {gardenState,petLevel} from './farm.js';
 import {petSkill} from './pet-traits.js';
 import {lifeTask} from './growth.js';
@@ -24,6 +24,18 @@ export function fishAction(user,op,id,args={},now=serverNow()){
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
  recordStep(user,now,1,op,id,args);
  return true
+}
+
+// One tap for the whole school, hungriest first. It repeats the single meal, so
+// food, water, pearls and the server replay match feeding fish one by one.
+// Stops when the food runs out or the glass needs a wipe.
+export function feedSchool(user,args={},now=serverNow()){
+ const fed=[],stock=()=>args.rich?user.farm?.food:undefined;
+ for(;;){
+  const [next]=schoolMeal(user.aquarium,now,stock());
+  if(!next||!fishAction(user,'feed',next.key,{...args,filtered:true},now))return fed;
+  fed.push(next)
+ }
 }
 
 // One new start for the three connected areas. An older save can be brought
