@@ -4,13 +4,13 @@ body #modal.custom10{
  border:0;border-radius:0;background:#fff8ef;overflow:hidden;box-sizing:border-box
 }
 #modal.custom10[open]{display:flex;flex-direction:column}
-#modal.custom10 .modal-head{background:linear-gradient(115deg,#51247b,#8f54db 58%,#b65b99);min-height:42px;flex:none;height:clamp(42px,8dvh,60px);padding:0 14px}
+#modal.custom10 .modal-head{background:#8746a5;min-height:42px;flex:none;height:clamp(42px,8dvh,60px);padding:0 14px}
 #modal.custom10 h2{font-size:clamp(17px,4dvh,24px)}
 #modal.custom10 .body{flex:1;overflow:hidden;max-height:none;padding:7px 7px 10px;min-height:0}
 #modal .closet{height:100%;grid-template-columns:38% minmax(0,1fr);grid-template-rows:100%;gap:7px;font-size:clamp(12px,2.1dvh,16px)}
 #modal .mirror{background:radial-gradient(ellipse 42% 9% at 50% 85%,#f9e4ff 64%,#fff 69%,#e8a8ee 75%,#ffdb74 79%,transparent 82%),radial-gradient(ellipse 75% 68% at 50% 67%,#fff0fc,#efd8ff 38%,transparent 85%),linear-gradient(150deg,#302058,var(--hue),#ffbbe4);isolation:isolate}
 .mirror:before,.glints{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 10px 0/69px 82px,radial-gradient(circle,#ffe49b 2px,transparent 3px) 25px 43px/93px 97px;z-index:-1}
-.mirror .glints:before{position:absolute;content:"✦";left:14%;top:32%;font-size:24px;color:#fff5c1;text-shadow:0 0 5px white,6em -1em white,1em 5em white,7em 4em #fff6a9;animation:shine 2s ease-in-out infinite alternate}
+.mirror .glints:before{position:absolute;content:"✦";left:14%;top:32%;font-size:24px;color:#fff5c1;text-shadow:0 0 5px white;animation:shine 2s ease-in-out infinite alternate}
 @keyframes shine{to{opacity:.35;transform:translateY(-8px)}}
 #modal .mirror button{background:#301759b8;color:white;min-height:35px;border:1px solid #fffc;font-size:12px;padding:6px 11px}
 #modal .mirror b{font-size:12px}
@@ -29,10 +29,10 @@ body #modal.custom10{
 #modal #swatch10 button{height:clamp(54px,10dvh,84px);font-size:clamp(11px,1.55vw,14px)}
 #modal #swatch10.illustrated button{height:clamp(81px,21dvh,136px);overflow:hidden;padding:1px 1px 5px}
 #modal #swatch10 canvas{width:100%;height:calc(100% - 16px);object-fit:contain}
-#modal #swatch10.catalog button{background:linear-gradient(155deg,#eee3ff,#ffeffc);color:#513580;border-color:#cfb5ef;height:clamp(103px,32dvh,184px)}
-#modal #swatch10.catalog button:nth-child(2){background:linear-gradient(150deg,#aff1fa,#f2fffc)}
-#modal #swatch10.catalog button:nth-child(3){background:linear-gradient(150deg,#ffdc92,#fff2e4)}
-#modal #swatch10.catalog button:nth-child(4){background:linear-gradient(150deg,#ffaeca,#fff0f3)}
+#modal #swatch10.catalog button{background:#f7e9fe;color:#513580;border-color:#cfb5ef;height:clamp(103px,32dvh,184px)}
+#modal #swatch10.catalog button:nth-child(2){background:#d1f8fb}
+#modal #swatch10.catalog button:nth-child(3){background:#ffe7bb}
+#modal #swatch10.catalog button:nth-child(4){background:#ffcfdf}
 #modal #swatch10 button.set{border:2px solid #8b46cc;box-shadow:0 0 0 1px #8b46cc}
 #modal #swatch10 button.worn:after{content:"✓";position:absolute;right:2px;top:2px;border-radius:50%;background:#7041b8;color:white;width:18px;line-height:18px}
 #modal .wardBuy{display:flex;gap:5px}
@@ -52,13 +52,13 @@ body #modal.custom10{
 #battle .stick{touch-action:none}
 body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,22vmin,148px)}
 #battle #touchAim{background:#eb475e83;border:3px solid #ffddd7}
-#battle #touchAim i{background:linear-gradient(#ff584d,#cf255b)}
+#battle #touchAim i{background:#e73f54}
 .offline3 :is(.seatPicker,[data-act=duel],[data-act=join],[data-act=invite],#groupCamera,[data-act=groupPhoto],[data-k=chat]){display:none!important}
 .offlineCard{text-align:center;color:#fff1b6}
 @media(max-height:355px) and (orientation:landscape){#modal .closet{grid-template-columns:32% minmax(0,1fr)}}
 #station #toolHead{align-items:center;gap:5px}
-#station .ownerPlate{font-size:clamp(11px,1.6vw,16px);white-space:nowrap;min-width:0;max-width:58%;overflow-x:auto;scrollbar-width:none;background:#97462b;color:#fff9d8;border:2px solid #ffe49e;box-shadow:0 3px #552218;border-radius:11px;padding:6px 12px;margin:auto}
-#station:has(#quickCook:is([data-step=cup],[data-step=mix],[data-step=water],[data-step=steep],[data-step=shake],[data-step=finish],[data-step=pour],[data-step=decant])) .ownerPlate{background:#116860;box-shadow:0 3px #07443d}
+#station .ownerPlate{font-size:clamp(11px,1.6vw,16px);white-space:nowrap;min-width:0;max-width:58%;overflow-x:auto;scrollbar-width:none;background:#97462b;color:#fff9d8;border:2px solid #ffe49e;border-radius:11px;padding:6px 12px;margin:auto}
+#station:has(#quickCook:is([data-step=cup],[data-step=mix],[data-step=water],[data-step=steep],[data-step=shake],[data-step=finish],[data-step=pour],[data-step=decant])) .ownerPlate{background:#116860}
 .offline3 [data-k=group]{display:none}
 @media(max-height:540px){#battle .stick{display:grid}}
 @media(max-width:380px){#station #toolHead button{font-size:12px;padding:4px 5px}#station .ownerPlate{padding:5px}}
@@ -121,12 +121,11 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 /* Compact sign-in card, keeping both account actions in view. */
 #gate.entering:not(.shortHero) .sheet{
  padding-inline:clamp(14px,5vw,25px);border:2px solid white;border-radius:26px;color:#143f60;
- background:linear-gradient(#fffef9,#eafbff);box-shadow:0 4px 0 #246692,0 12px 27px #16467945
-}
+ background:#f5fdfc}
 #gate.entering .sheet .pinLabel{color:#22526b}
-#gate.entering .sheet input:not([type=checkbox]){background:#f4fbff;border:1.5px solid #98c4d9;box-shadow:inset 0 2px 2px #104a7010}
-#gate.entering .sheet .sun{background:linear-gradient(#ffe87e,#ffc144);border:1px solid #f2a234;box-shadow:0 3px #bc6c24,inset 0 2px #fffa;color:#633509}
-#gate.entering .sheet .sea{background:#d8f4ff;color:#115679;border:1px solid #8fd2e8;box-shadow:0 3px #68abca,inset 0 2px #fffc}
+#gate.entering .sheet input:not([type=checkbox]){background:#f4fbff;border:1.5px solid #98c4d9}
+#gate.entering .sheet .sun{background:#ffd561;border:1px solid #f2a234;color:#633509}
+#gate.entering .sheet .sea{background:#d8f4ff;color:#115679;border:1px solid #8fd2e8}
 #gate.entering .sheet .loginOptions label{color:#24516c;cursor:pointer;white-space:nowrap;min-height:var(--tap,44px)}
 @media(orientation:landscape) and (max-height:410px){
  #gate.entering:not(.shortHero) .sheet{padding-inline:14px}

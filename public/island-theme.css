@@ -2,38 +2,36 @@
    colours alone: team colours and the colour puzzle are part of the rules. */
 body #lobby button:active{filter:brightness(.93)}
 body #modal:not(.farmView),body #modal.custom10,body #prizes{
- background:var(--paper);color:var(--ink);border:2px solid #507386;box-shadow:0 6px 0 #253c66ae,0 14px 42px #22161150
-}
+ background:var(--paper);color:var(--ink);border:2px solid #507386}
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
-body #modal .modal-head h2{color:#fff6dc;text-shadow:0 2px #1a2825}
+body #modal .modal-head h2{color:#fff6dc}
 body #modal .modal-head .exit{background:#c55462;color:white;border:1px solid #ffdb94}
 body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
- background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;box-shadow:inset 0 -3px #91bbd066,0 2px #3e698629;text-shadow:none
+ background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;text-shadow:none
 }
 body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
-body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);box-shadow:0 2px #162b22;border-color:#8bbbc9}
+body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);border-color:#8bbbc9}
 body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:last-child:not(:disabled),body #prizes .yellow{
- background:linear-gradient(#ffe095,#e6ac46);color:#4c2c0f;border:1px solid #936022;box-shadow:inset 0 2px #fff0ca,0 3px #8c5427;text-shadow:none
+ background:#f3c66e;color:#4c2c0f;border:1px solid #936022;text-shadow:none
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
-body #modal .gameShelf button[data-act]{background:linear-gradient(165deg,#fffefa,#fff5dc);box-shadow:0 3px #aa895c55}
+body #modal .gameShelf button[data-act]{background:#fffaeb}
 body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:#e2eef0;color:#304761}
 body #modal.custom10 #swatch10 button:not(.set,.worn,[data-state=owned]){background:#fff9ed;border-color:#d6d9cc;color:#493721}
 body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0b8}
 body #modal.custom10 .mirror button{background:#2b566fe8}
 body #modal #rankRows>div{color:#283d31;background:#fff9ec;border:1px solid #e7d4ae}
 body #modal #rankRows>div.myRow{background:#ffecb7;border-color:#b6802f}
-body #toast{border:2px solid #ecc178;background:#143f39f7;color:#fffbe8;box-shadow:0 4px #46321d5e,0 10px 28px #36251032}
+body #toast{border:2px solid #ecc178;background:#143f39f7;color:#fffbe8}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
- border:1px solid #9d7544;background:var(--paper);color:#3a342d;text-shadow:none;box-shadow:0 2px #49331c4d
-}
+ border:1px solid #9d7544;background:var(--paper);color:#3a342d;text-shadow:none}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
-body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:linear-gradient(#ffdf91,#edb655);color:#462510}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:#f6cb73;color:#462510}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 body #colorGame,body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
 body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
-body #modal:not(.farmView) .modal-head{outline:var(--stitch);outline-offset:-5px}
+body #modal:not(.farmView) .modal-head{outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}
 
 /* Each control owns its ink as well as its surface, including the SVG icon. */

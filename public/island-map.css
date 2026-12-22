@@ -19,7 +19,7 @@
 .isle[data-land="1"]{left:74%;top:21%}
 .isle[data-land="2"]{left:26%;top:76%}
 .isle[data-land="3"]{left:74%;top:67%}
-.isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4;box-shadow:0 3px 0 #31536a42}
+.isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4}
 .isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
 .postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
 #modal .skyFarm .skyNest{min-width:42px;width:min(18cqw,13cqh);left:50%;top:48%}
@@ -91,7 +91,7 @@
 .atHome .residents{scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}
 #modal .atHome .petDock button.gold{min-height:44px}
 .atHome .petDock{padding:4px 6px;gap:5px}
-#modal .atHome .carePanel{box-shadow:0 6px 18px #0a294557;border-color:#ffdf98}
+#modal .atHome .carePanel{border-color:#ffdf98}
 #modal .atHome .carePanel button{min-height:42px}
 .atHome.caring .clearing :is(.income,.construct,.orbit),.atHome.caring header{display:none}
 .atHome.caring .wanderer:not(.chosen)::after,.atHome .wanderer:not(.chosen) i.gleam{display:none}
@@ -135,7 +135,7 @@
 .clearing[data-arriving]:not([data-preview]) :is(.wanderer,.livePets,.islandBackdrop){visibility:hidden}
 
 #modal .atHome .residents{scroll-padding-inline:5px;padding-inline:4px}
-#modal .atHome .residents .chosen{background:radial-gradient(#fffced 24%,#ffbf5a);box-shadow:0 0 0 2px #ffd05a,inset 0 -3px #d6793c66}
+#modal .atHome .residents .chosen{background:#ffe09a;box-shadow:0 0 0 2px #ffd05a}
 #modal .atHome .clearing .orbit button[data-view=front]{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}
 @media(prefers-reduced-motion:no-preference){
  #modal .atHome .residents .painted{animation:residentIn .16s ease-out}
@@ -146,7 +146,7 @@
 .atHome .residentRail{position:relative;min-width:0;max-width:100%}
 .residentRail.earlier:before,.residentRail.later:after{
  content:"";position:absolute;z-index:2;inset-block:2px 4px;width:24px;
- pointer-events:none;background:linear-gradient(90deg,#163f62 8%,#163f6200);
+ pointer-events:none;background:#163f6280;
  border-radius:18px 0 0 18px
 }
 .residentRail.earlier:before{left:-4px}
@@ -155,7 +155,7 @@
 #modal .atHome .clearing .orbit button:focus-visible,
 #modal .atHome .residents button:focus-visible{outline:3px solid #ffe384;outline-offset:-3px}
 
-.isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e,0 4px 6px #14376050}
+.isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e}
 .isle[aria-current=location] .isleName:after{content:"";position:absolute;left:50%;top:-10px;border-inline:6px solid transparent;border-top:7px solid #ffef94;transform:translateX(-50%)}
 @media(orientation:portrait){
  .skyFarm.atHome .rotateNote{top:auto;bottom:calc(var(--home) + 92px)}

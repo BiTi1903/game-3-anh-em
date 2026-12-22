@@ -3,6 +3,6 @@
 .linkName{display:flex;align-items:center;gap:.65em;margin:.85em 0}.linkName input{width:1.2em;height:1.2em;margin:0}.choice-grid strong{max-width:100%;overflow-wrap:anywhere}
 .cookIcon{display:inline-block;aspect-ratio:1;flex-shrink:0;width:2em;background:url(art/cook.webp) 0 0/200% 200% no-repeat;filter:drop-shadow(0 .08em .06em #23133750)}
 .cook1{background-position:100% 0}.cook2{background-position:0 100%}.cook3{background-position:100% 100%}
-.kBadge{display:inline-block;position:relative;width:4.17em;height:4.3em;flex-shrink:0;margin-left:-.45em;margin-right:.3em;filter:drop-shadow(0 2px #12244c)}
+.kBadge{display:inline-block;position:relative;width:4.17em;height:4.3em;flex-shrink:0;margin-left:-.45em;margin-right:.3em}
 .kBadge .cookIcon{width:3.5em;position:absolute;left:-.08em;top:.45em;transform:rotate(-16deg)}.kBadge .cook1{left:1.6em;transform:rotate(9deg);top:.65em}
 .kPrize{background:#fff1bc;color:#843300;border-radius:.7em;padding:.7em;text-align:center;margin-bottom:.3em}

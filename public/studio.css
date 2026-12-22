@@ -3,7 +3,7 @@
 .cameraTools button{min-height:48px}
 .cameraTools svg{height:26px;vertical-align:middle}
 
-#kitchen{--toolbar:calc(var(--top,10px) + 46px);background:linear-gradient(#385455,#18464d)}
+#kitchen{--toolbar:calc(var(--top,10px) + 46px);background:#284d51}
 #kitchen .panorama{top:var(--toolbar);height:calc(100% - var(--toolbar))}
 #kitchen .panDot,#kitchen .aimName{top:calc(50% + var(--toolbar) / 2)}
 #kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:76%;text-align:center;text-wrap:balance;font:clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
@@ -24,7 +24,7 @@
 #modal.petsView #types10{gap:5px}
 #modal.petsView #types10 button{min-height:38px}
 .photoEdit>small:empty{display:none}
-#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:2px solid #93d7fe;border-radius:14px;padding:0;background:#113568;color:#fff;box-shadow:0 3px #0c2245;font:15px Nunito}
+#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:2px solid #93d7fe;border-radius:14px;padding:0;background:#113568;color:#fff;font:15px Nunito}
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
 #colorGame .hueTitle{flex:0 1 auto;white-space:nowrap;min-width:0}
 #colorGame .hueBar [data-hue=pause]{min-width:39px;padding:5px}
@@ -64,8 +64,8 @@
  background:radial-gradient(ellipse at 50% 42%,white 20%,#f0e8ff 95%);color:#443363;
  font-size:clamp(12px,1.55vw,15px);line-height:1.12
 }
-#modal.custom10 #swatch10.looks button[data-state=owned]{background:linear-gradient(#fff,#e0f8f4)}
-#modal.custom10 #swatch10.looks button.set{background:linear-gradient(#fff,#fff1c8);outline-width:3px}
+#modal.custom10 #swatch10.looks button[data-state=owned]{background:#f0fcfa}
+#modal.custom10 #swatch10.looks button.set{background:#fff8e4;outline-width:3px}
 #modal.custom10 #swatch10.looks canvas{height:calc(100% - 34px);flex:1;min-height:0}
 #modal.custom10 #swatch10.looks small{margin-top:2px;padding:2px 4px}
 #modal.custom10 #types10 strong{align-self:center;color:#574178;font-size:14px;flex:1;white-space:nowrap;text-align:center}
@@ -79,8 +79,8 @@
 #modal.custom10 .mirror [data-room=previewHero]{top:auto;bottom:5px;right:51px;padding:5px 10px;background:#42296b;color:white;min-height:35px}
 #modal.custom10 .mirror button[hidden],#modal.custom10 .chooseHands[hidden]{display:none}
 #modal.custom10 .wardBuy strong{align-self:center;font-size:13px;color:#4b336b}
-#modal.custom10 #swatch10.looks button[data-state=owned]:not(.set){background:linear-gradient(155deg,#fff,#cff3eb)}
-#modal.custom10 #swatch10.looks button.set:not([hidden]){background:linear-gradient(160deg,#fffdf4,#ffe7ad)}
+#modal.custom10 #swatch10.looks button[data-state=owned]:not(.set){background:#e7f9f5}
+#modal.custom10 #swatch10.looks button.set:not([hidden]){background:#fff2d1}
 #modal.custom10 #swatch10.looks button>span{min-height:30px}
 @media(max-width:360px),(orientation:landscape) and (max-height:420px){
  #modal.custom10 .mirror [data-room=previewHero]{font-size:11px;padding:3px 6px;right:46px}
@@ -208,7 +208,7 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 @container slotList (width >= 460px){.slotRail button{--cols:6}}
 @container slotList (width >= 550px){.slotRail button{--cols:7}}
 #modal.closetView #types10 .slotRail svg{display:block;width:28px;height:28px;pointer-events:none}
-#modal.closetView #types10 .slotRail button.set{background:#135778;border-color:#135778;box-shadow:inset 0 -3px #12c9c9;color:white}
+#modal.closetView #types10 .slotRail button.set{background:#135778;border-color:#135778;color:white}
 #modal.closetView #types10 .slotRail button:focus-visible{outline:3px solid #e88414;outline-offset:-3px}
 @media(max-height:475px),(max-width:360px){
  #modal.closetView #types10 .slotRail button{font-size:11px;height:48px}
@@ -253,13 +253,13 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 }
 
 #modal.custom10 .modal-head button.filterToggle{width:auto;max-width:26vw;min-height:35px;padding:4px 10px;font:13px Nunito;white-space:nowrap;color:#164968;border:1px solid #b9eff5;background:#e1f6fb;border-radius:14px;box-shadow:none}
-#modal.custom10 .wardOptions{position:fixed;inset:0;margin:auto;width:min(355px,94vw);max-height:90dvh;padding:0 14px 14px;border:2px solid white;background:#f5fbff;border-radius:23px;color:#114665;box-shadow:0 9px 38px #07193066;overflow:auto;overscroll-behavior:contain}
+#modal.custom10 .wardOptions{position:fixed;inset:0;margin:auto;width:min(355px,94vw);max-height:90dvh;padding:0 14px 14px;border:2px solid white;background:#f5fbff;border-radius:23px;color:#114665;overflow:auto;overscroll-behavior:contain}
 .wardOptions::backdrop{background:#061a3696}
 #modal.custom10 .wardOptions header{position:sticky;top:0;min-height:55px;padding:8px 0;display:flex;justify-content:space-between;align-items:center;background:#f5fbff;font-size:17px}
 #modal .wardOptions div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #modal.custom10 .wardOptions button{min-width:0;min-height:42px;border:1px solid #cbe2ed;border-radius:14px;background:#e9f5fb;color:#1d536d;box-shadow:none;padding:4px;font:14px Nunito}
 #modal.custom10 .wardOptions header button{font-size:23px;line-height:1;min-height:36px;width:36px;border-radius:50%}
-#modal.custom10 .wardOptions button[aria-pressed=true]{background:linear-gradient(135deg,#12788b,#14557c);color:white;border-color:#206486}
+#modal.custom10 .wardOptions button[aria-pressed=true]{background:#136784;color:white;border-color:#206486}
 #modal.custom10 .wardOptions button[aria-pressed=true]:before{content:'✓';margin-right:6px;color:#a3ffdd}
 @media(orientation:landscape) and (min-width:510px){
  #modal.custom10 .wardOptions{width:min(500px,92vw)}

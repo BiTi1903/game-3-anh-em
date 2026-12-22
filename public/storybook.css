@@ -1,18 +1,16 @@
 :root{
  --pine:#235369;--ink:#2b425d;--cream:#fffdf3;
- --paper:linear-gradient(150deg,#fffef6,#f8f4e8);
- --evergreen:linear-gradient(150deg,#31778a,#295372);
- --amber:linear-gradient(#ffdf88,#f8b448);
- --stitch:1px dashed #fff9dcaf;
- --cloud-border:#4b7689;
- --raised:inset 0 2px 0 #fff7ce,0 3px 0 #b66d37,0 5px 6px #224b6430
+ --paper:#fcf9ef;
+ --evergreen:#2d657e;
+ --amber:#fcca68;
+ --cloud-border:#4b7689
 }
 #gate{background:#9cbfc7 url(art/cloud-port.webp) 35% center/cover}
-#gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:2px solid #56788a;box-shadow:0 4px #315376,0 12px 40px #173e7152,inset 0 0 0 4px #fffaeb}
+#gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:2px solid #56788a}
 #gate .sheet h1,#gate .sheet label,#gate .sheet .gateLinks button,#gate .sheet #forgot{color:var(--pine)}
-#gate .sheet input:not([type=checkbox]){border:1.5px solid #9bb6c1;background:#fffdf7;color:var(--ink);box-shadow:inset 0 3px 4px #8d572511}
+#gate .sheet input:not([type=checkbox]){border:1.5px solid #9bb6c1;background:#fffdf7;color:var(--ink)}
 #gate .sheet input:focus{outline:3px solid #34836d44}
-#gate .sheet :is(.sun,.sea){border:0;background:var(--amber);color:#4b2a12;border-radius:22px;text-shadow:none;outline:var(--stitch);outline-offset:-5px;box-shadow:0 3px #5b654e77}
+#gate .sheet :is(.sun,.sea){border:0;background:var(--amber);color:#4b2a12;border-radius:22px;text-shadow:none;outline-offset:-5px}
 #gate .sheet .sea{background:var(--evergreen);color:#fff5dd}
 #gate .fitView{background:#eddbc1 url(art/atelier.webp) center/100% 100%}
 #gate .fitView:before{display:none}

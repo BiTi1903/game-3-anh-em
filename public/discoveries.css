@@ -7,22 +7,19 @@
 #discoveryBook::backdrop{background:#051f45b0;backdrop-filter:none}
 .bookHead,.bookFoot,.bookPages{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .bookHead{color:white;padding:6px 0}
-.bookHead h2{font:1.4em Titan,Nunito,sans-serif;color:#fff8d8;text-shadow:0 2px #1a315b}
+.bookHead h2{font:1.4em Titan,Nunito,sans-serif;color:#fff8d8}
 .bookHead button,.bookPages button{min-height:44px;min-width:44px}
 .bookHead button{font-size:.92em}
 .bookSpread{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,14px);margin:6px 0 14px}
 .bookSpread button{
  position:relative;isolation:isolate;display:grid;place-items:center;grid-template:auto 2.1em/100%;gap:0;
  height:clamp(115px,min(39vw,27dvh),186px);border:2px solid #fff9ee;border-radius:1.14em;
- background:radial-gradient(ellipse at 50% 48%,#fffbd8,transparent 68%),linear-gradient(#8492f1,#edd2ff);
- box-shadow:0 4px #18345d66,inset 0 0 0 3px #ffffff42
-}
-.bookSpread button[data-card="1"]{background:radial-gradient(#fffedb,transparent 70%),linear-gradient(#62d4c5,#e4fabb)}
-.bookSpread button[data-card="2"]{background:radial-gradient(#fff,transparent 65%),linear-gradient(#78cfff,#c0f1ff)}
-.bookSpread button[aria-pressed=true]{border-color:#fff4a2;box-shadow:0 0 0 3px #ffb42c,0 5px 0 #ac572b,0 5px 10px #3571a9}
+ background:#cdbff8}
+.bookSpread button[data-card="1"]{background:#b5ebc6}
+.bookSpread button[data-card="2"]{background:#a9e3ff}
+.bookSpread button[aria-pressed=true]{border-color:#fff4a2;box-shadow:0 0 0 3px #ffb42c}
 .bookSpread button:before,.bookSpread button:after{
- content:"✦";position:absolute;top:4%;left:9%;color:#fffbd7;font-size:1.1em;text-shadow:0 1px #c78d3c
-}
+ content:"✦";position:absolute;top:4%;left:9%;color:#fffbd7;font-size:1.1em}
 .bookSpread button:after{top:52%;left:auto;right:6%;font-size:.8em}
 .bookSpread b{grid-row:2;background:#223e71;color:white;width:100%;border-radius:0 0 1em 1em;line-height:2.1}
 .bookSpread [aria-pressed=true] b{background:#ffdf71;color:#623309}
@@ -30,7 +27,7 @@
 .bookSpread [data-card="1"] img{width:78%}
 .bookSpread i,.petNext i{background-image:url(art/portraits.webp);background-size:600% 600%;background-repeat:no-repeat}
 .bookSpread i{top:calc((100% - 2.1em) / 2);translate:0 -50%;height:auto;aspect-ratio:1;width:min(100%,24dvh)}
-.bookDetails{background:#fffdf5;border:2px solid white;border-radius:1em;padding:.7em .65em;box-shadow:0 3px 0 #7198c44d;line-height:1.32}
+.bookDetails{background:#fffdf5;border:2px solid white;border-radius:1em;padding:.7em .65em;line-height:1.32}
 .bookDetails h3{font-size:1.35em;color:#2d3b7e}
 .bookDetails p{font:.95em/1.4 Text,sans-serif;margin:.18em 0 .45em}
 .bookDetails div{padding:.45em .6em;border-radius:.7em;background:#dbf4f2;color:#175259;font-size:.94em}
