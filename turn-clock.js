@@ -1,0 +1,10 @@
+export const turnMs=20000;
+export function showClock(clock,until){
+ const ms=until-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ if(clock&&clock.textContent!==left+'s'){
+  clock.textContent=left+'s';
+  clock.style.setProperty('--turn',Math.min(360,360*left*1000/turnMs)+'deg');
+  clock.classList.toggle('urgent',left<=5)
+ }
+ return ms<=0
+}

@@ -1,5 +1,6 @@
-import {present} from './frame-meter.js?v=1af406d89d8f';
-import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=1af406d89d8f';
+import {turnMs,showClock} from './turn-clock.js?v=dcafd2aa7de6';
+import {present} from './frame-meter.js?v=dcafd2aa7de6';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=dcafd2aa7de6';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -9,15 +10,17 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida</strong>'+select+'</header>'+
   '<section class="cardMenu"><div class="poolLogo" aria-hidden="true"><i>1</i><i>8</i><i>9</i></div><h2>Bida hai người</h2>'+
   (offline?'':btn('create','Tạo bàn PvP · Tính hạng','blue')+'<div class="joinCards"><input aria-label="Mã bàn bida" placeholder="Mã bàn" autocapitalize="characters" maxlength="6">'+btn('join','Vào bàn')+'</div>')+
-  btn('local','Hai người chung máy','yellow')+'<small>Kéo lùi để ngắm và lấy lực. Thả tay để đánh. Đưa hết bi của mình vào lỗ trước bi số 8.</small></section></div>';
- let cloth,clothKey;
- let board,c,pick,status,score,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
+  btn('local','Hai người chung máy','yellow')+'<small>20 giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
+ let cloth,clothKey,clock,deadline,turnLabel,placement;
+ let board,c,pick,status,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
  let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
  function mount(pockets){
   root.innerHTML='<div class="pool"><header>'+btn('exit','‹ Trò chơi')+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
-   (room?btn('copy',room.code):select)+'</header><div class="poolScore" role="status"></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
+   (room?btn('copy',room.code):select)+'</header><div class="poolScore"><span role="status"></span><time></time></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
    '<footer><span></span>'+btn('again','Ván mới','yellow')+'</footer></div>';
-  board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');score=q('.poolScore');
+  board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');
+  clock=q('time');turnLabel=q('.poolScore span');
+  if(!room)deadline=Date.now()+turnMs;
   if(pick){pick.value=String(pockets);pick.onchange=reset}
   else q('[data-pool=copy]').title='Sao chép mã bàn';
   g=room?.game||rack(pockets);bindBoard();
@@ -29,7 +32,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    btn('copy',room.code,'poolCode yellow')+btn('invite','Mời bạn','blue')+'<small>Chạm để sao chép mã · 1/2 người</small></section></div>'
  }
  function canShoot(){
-  return !confirming&&!sending&&!g.rolling&&g.winner==null&&(!room||room.me===g.turn&&Date.now()>=unlockAt)
+  return Date.now()<deadline&&!confirming&&!sending&&!g.rolling&&g.winner==null&&(!room||room.me===g.turn&&Date.now()>=unlockAt)
  }
  function name(seat){
   return room?room.me===seat?'Bạn':room.players[seat]:'Người '+(seat+1)
@@ -78,10 +81,16 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   c.drawImage(cloth,-30,-30,960,510);
   if(aim){
    const {dx,dy}=aim,d=Math.hypot(dx,dy)||1,x=dx/d,y=dy/d,r=22+Math.min(84,d/2);
-   for(let i=22;i<1000;i+=13){
-    const a=cue.x+i*x,b=cue.y+i*y;
-    if(a<0||a>W||b<0||b>H||g.balls.some(q=>q.id&&!q.out&&Math.hypot(q.x-a,q.y-b)<R*2))break;
-    arc(a,b,2.5,'#ffffffc9')
+   if(d>=5){
+    const hit=aimContact(g,x,y),b=hit.target,tint=!b?'#ffffffac':hit.legal?'#b1ff9c':'#ff8381';
+    c.save();
+    c.setLineDash([5,8]);line(cue.x,cue.y,hit.x,hit.y,2.6,tint);c.setLineDash([]);
+    c.beginPath();c.arc(hit.x,hit.y,R,0,2*Math.PI);c.strokeStyle=tint;c.stroke();
+    if(b){
+     c.beginPath();c.rect(0,0,W,H);c.clip();
+     line(b.x,b.y,b.x+4*(b.x-hit.x),b.y+4*(b.y-hit.y),3,tint)
+    }
+    c.restore()
    }
    line(cue.x-x*r,cue.y-y*r,cue.x-x*(r+330),cue.y-y*(r+330),8,'#ffda98');
    line(cue.x-x*r,cue.y-y*r,cue.x-x*(r+10),cue.y-y*(r+10),9,'#0a2950')
@@ -106,24 +115,29 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    arc(x-5,y-7,3,'#ffffffc0')
   }
   if(confirming)return;
+  clock.hidden=g.rolling||g.winner!=null||Date.now()<unlockAt;
+  if(!clock.hidden)showClock(clock,deadline);
   if(g.rolling){
-   if(score.textContent!=='Bi đang lăn…')score.textContent='Bi đang lăn…';
+   if(turnLabel.textContent!=='Bi đang lăn…')turnLabel.textContent='Bi đang lăn…';
    if(status.textContent)status.textContent='';
    board.style.cursor='default';return
   }
   const busy=room&&(sending||Date.now()<unlockAt);
   const note=aim?'Lực '+Math.min(100,Math.round(Math.hypot(aim.dx,aim.dy)*.58))+'%':sending?'Đang gửi…':g.reason;
   const result=g.winner!=null;
+  const own=g.group^g.turn;
+  const remaining=g.balls.filter(b=>!b.out&&b.id&&b.id!==8&&Number(b.id>8)===own).length;
   const label=result?name(g.winner)+' thắng!':(room&&g.turn===room.me?'Lượt của bạn':'Lượt '+name(g.turn))+
-   (g.group==null?' · Chưa chia nhóm':live(g,g.group^g.turn)?(g.group^g.turn?' · ◒ Bi sọc':' · ● Bi trơn'):' · Đánh bi 8');
+   (g.group==null?' · Bàn mở':remaining?' · '+remaining+(own?' bi sọc':' bi trơn'):' · Đánh bi 8');
   const again=q('[data-pool=again]');
   if(room){
    again.hidden=!result;
    again.disabled=busy||room.again.includes(room.me);
    again.textContent=room.again.includes(room.me)?'Đã sẵn sàng':room.again.length?'Đồng ý chơi lại':'Chơi lại'
   }
-  if(score.textContent!==label)score.textContent=label;
-  const message=room&&result&&room.again.length?'Đợi người còn lại…':note;
+  if(turnLabel.textContent!==label)turnLabel.textContent=label;
+  const message=room&&result&&room.again.length?'Đợi người còn lại…':
+   !aim&&g.inHand&&!result?g.reason+(room&&room.me!==g.turn?' · Đối thủ đặt bi':placement?' · Kéo để đánh':' · Chạm đặt bi trắng'):note;
   if(status.textContent!==message)status.textContent=message;
   board.style.cursor=canShoot()?'crosshair':'default'
  }
@@ -148,6 +162,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   if(g.down.length>before)tone('pocket');
   else if(impacts.ball>42)tone('ball',Math.min(1,Math.sqrt(impacts.ball/820)));
   else if(impacts.rail>65)tone('rail',Math.min(1,Math.sqrt(impacts.rail/870)));
+  if(!g.rolling&&!room)deadline=Date.now()+turnMs;
   if(!g.rolling&&settled){g=settled;settled=null}
   paint();present(board,t);if(g.rolling)raf=requestAnimationFrame(run)
  }
@@ -168,8 +183,14 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    if(canShoot()&&Math.hypot(dx,dy)>=5){
     if(room){
      const factor=Math.min(1,180/Math.hypot(dx,dy));
-     send('strike',{dx:dx*factor,dy:dy*factor})
-    }else roll(dx,dy)
+     send('strike',{dx:dx*factor,dy:dy*factor,place:placement})
+    }else{placement=null;roll(dx,dy)}
+   }else if(canShoot()&&g.inHand){
+    const rect=board.getBoundingClientRect();
+    const u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;
+    const x=(portrait?v:u)*960-30,y=(portrait?1-u:v)*510-30;
+    if(placeCue(g,x,y))placement={x,y};
+    else toast('Chọn chỗ trống trên mặt bàn.')
    }
    paint()
   };
@@ -179,7 +200,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   if(!strike(g,dx,dy))return;
   prev=performance.now();elapsed=delay;tone('cue',Math.min(1,Math.hypot(dx,dy)/180));raf=requestAnimationFrame(run)
  }
- function reset(){cancelAnimationFrame(raf);aim=null;g=rack(+pick.value);paint()}
+ function reset(){cancelAnimationFrame(raf);placement=aim=null;deadline=Date.now()+turnMs;g=rack(+pick.value);paint()}
  function clearBoard(){
   cancelAnimationFrame(raf);observer?.disconnect();board=null;aim=null;settled=null
  }
@@ -188,6 +209,8 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   const last=room;room=next;
   if(last?.players.length!==room.players.length)tableChanged();
   const shot=next.shot;
+  placement=null;
+  deadline=Date.now()+((next.until||next.now+turnMs)-next.now);
   unlockAt=Date.now()+Math.max(0,(shot?.until||0)-next.now);
   if(next.players.length<2||!board)confirming=false;
   if(next.players.length<2){
@@ -199,6 +222,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   // A late poll may have missed an entire turn. Never replay from a stale rack.
   if(shot&&last.seq+1===next.seq&&shot.at!==last.shot?.at&&!last.game.rolling&&last.game.winner==null){
    g=structuredClone(last.game);settled=next.game;
+   if(shot.place)placeCue(g,shot.place.x,shot.place.y);
    const elapsed=Math.max(0,next.now-shot.at)/1000;
    roll(shot.dx,shot.dy,Math.min(elapsed,Math.max(0,(shot.until-shot.at)/1000-.35)))
   }else{g=next.game;settled=null}
@@ -225,7 +249,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=1af406d89d8f')).request;
+   request??=(await import('./duels.js?v=dcafd2aa7de6')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
@@ -264,10 +288,21 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   if(key==='again'){if(room)send('again');else reset()}
  };
  root.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.joinCards input'))q('[data-pool=join]').click()};
+ const ticker=setInterval(()=>{
+  if(!board||g.rolling||g.winner!=null||Date.now()<unlockAt)return;
+  if(clock.hidden)paint();
+  if(!showClock(clock,deadline))return;
+  placement=aim=null;
+  if(room){
+   if(!polling&&!sending)send('poll')
+  }else{
+   expireShot(g);deadline=Date.now()+turnMs;paint()
+  }
+ },250);
  if(joinCode)send('join',{code:joinCode});
  return {back,roomInfo:()=>room?{kind:'pool',code:room.code,locked:false,full:room.players.length===2,members:room.players}:null,stop(){
   if(closed)return;
-  closed=true;clearTimeout(timer);clearBoard();leave(room?.code);
+  closed=true;clearInterval(ticker);clearTimeout(timer);clearBoard();leave(room?.code);
   root.onclick=root.onkeydown=null;root.replaceChildren()
  }}
 }

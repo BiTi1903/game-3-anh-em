@@ -1,18 +1,18 @@
-import {welcomeFilm} from './welcome-film.js?v=1af406d89d8f';
-import {remember,remembered,forget,recalled} from './remember.js?v=1af406d89d8f';
-import {mergeProgress} from './save-merge.js?v=1af406d89d8f';
-import {followServer} from './clock.js?v=1af406d89d8f';
-import {site,loadSettings} from './site.js?v=1af406d89d8f';
+import {welcomeFilm,firstTrailer} from './welcome-film.js?v=dcafd2aa7de6';
+import {remember,remembered,forget,recalled} from './remember.js?v=dcafd2aa7de6';
+import {mergeProgress} from './save-merge.js?v=dcafd2aa7de6';
+import {followServer} from './clock.js?v=dcafd2aa7de6';
+import {site,loadSettings} from './site.js?v=dcafd2aa7de6';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=1af406d89d8f';
-import {deviceFields} from './preferences.js?v=1af406d89d8f';
-import {installButton,bindInstall} from './mobile.js?v=1af406d89d8f';
-import {symbol} from './symbols.js?v=1af406d89d8f';
-const loadPlayer=()=>import('./player.js?v=1af406d89d8f');
+import {progressSender} from './activity.js?v=dcafd2aa7de6';
+import {deviceFields} from './preferences.js?v=dcafd2aa7de6';
+import {installButton,bindInstall} from './mobile.js?v=dcafd2aa7de6';
+import {symbol} from './symbols.js?v=dcafd2aa7de6';
+const loadPlayer=()=>import('./player.js?v=dcafd2aa7de6');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -26,7 +26,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=1af406d89d8f'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=dcafd2aa7de6'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -171,7 +171,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=1af406d89d8f'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=dcafd2aa7de6'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -230,7 +230,7 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   if(!remembered()){screen();return}
+   if(!remembered()){await firstTrailer(invite,localKey);screen();return}
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.
@@ -411,6 +411,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=1af406d89d8f'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=dcafd2aa7de6'),loadStyles()]);
  openRecovery(api,account,backup)
 }

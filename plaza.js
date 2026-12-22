@@ -1,9 +1,9 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=1af406d89d8f';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=1af406d89d8f';
-import {voiceChat} from './voice.js?v=1af406d89d8f';
-import {roomInvites,visibleChat} from './room-invites.js?v=1af406d89d8f';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=1af406d89d8f';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=1af406d89d8f';
+import {chatFeed,fitChat} from './chat-panel.js?v=dcafd2aa7de6';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=dcafd2aa7de6';
+import {voiceChat} from './voice.js?v=dcafd2aa7de6';
+import {roomInvites,visibleChat} from './room-invites.js?v=dcafd2aa7de6';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=dcafd2aa7de6';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=dcafd2aa7de6';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -52,7 +52,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const input=chatBox.querySelector('input');
   scope=channel?'room':'lobby';
   const key=scope==='room'?channel.key:'lobby';
-  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn riêng trong phòng '+channel.code+'…':'Nhắn ở sảnh chung…';
+  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':'Nhắn ở sảnh…';
   const address={key,hint,room:channel?.key};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];

@@ -1,0 +1,1 @@
+const r=2e4;function a(t,n){const e=n-Date.now(),s=Math.max(0,Math.ceil(e/1e3));return t&&t.textContent!==s+"s"&&(t.textContent=s+"s",t.style.setProperty("--turn",Math.min(360,360*s*1e3/2e4)+"deg"),t.classList.toggle("urgent",s<=5)),e<=0}export{a as s,r as t};

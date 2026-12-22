@@ -15,7 +15,9 @@ export function voiceChat({currentRoom,session,toast}){
  const logo=document.querySelector('#brand'),modal=document.querySelector('#modal');
  function position(){
   const lobby=!document.querySelector('#lobby').hidden;
-  const parent=modal?.open?modal:lobby&&logo?logo:document.body;
+  // The in-game Chat header already contains both live switches.
+  bar.classList.toggle('folded',!lobby||!!modal?.open);
+  const parent=lobby&&logo?logo:document.body;
   if(bar.parentElement!==parent)parent.append(bar)
  }
  const spkSwitches=[],micSwitches=[];
@@ -53,6 +55,8 @@ export function voiceChat({currentRoom,session,toast}){
   const inRoom=!!channel();
   const micOn=!!call?.micOn,live=call?.socket?.readyState===1;
   bar.hidden=!inRoom;
+  if(inRoom)document.body.dataset.roomVoice=micOn?'mic':speaker?'listen':'off';
+  else delete document.body.dataset.roomVoice;
   bar.classList.toggle('reconnecting',!!call?.reconnecting);
   if(inRoom)position();
   spkBtn.innerHTML=(speaker?spkOnIcon:spkOffIcon)+'<span>'+(speaker?'Loa':'Tắt loa')+'</span>';
@@ -73,6 +77,7 @@ export function voiceChat({currentRoom,session,toast}){
    b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(speaker))
   }
   for(const b of micSwitches){
+   b.disabled=!!call?.micBusy;
    b.hidden=!inRoom;
    b.innerHTML=micOn?micIcon:micOffIcon;
    b.title=micOn?'Tắt mic':'Bật mic phòng';
@@ -173,7 +178,7 @@ export function voiceChat({currentRoom,session,toast}){
    if(call!==c||channel()!==c.key){stream.getTracks().forEach(t=>t.stop());if(call===c&&!speaker)leave();return}
    c.stream=stream;c.track=stream.getAudioTracks()[0];
    c.track.onended=()=>{if(call===c){c.micOn=false;c.track=null;if(!speaker)leave();else update()}};
-   await ctx.audioWorklet.addModule(new URL('./voice-processor.js?v=1af406d89d8f',import.meta.url));
+   await ctx.audioWorklet.addModule(new URL('./voice-processor.js?v=dcafd2aa7de6',import.meta.url));
    if(call!==c)return;
    c.node=new AudioWorkletNode(ctx,'room-audio',{channelCount:1,channelCountMode:'explicit'});
    c.sink=ctx.createGain();c.sink.gain.value=0;

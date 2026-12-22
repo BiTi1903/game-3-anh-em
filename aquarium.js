@@ -1,8 +1,8 @@
-import {serverNow} from './clock.js?v=1af406d89d8f';
-import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=1af406d89d8f';
-import {activePower,fishPower} from './fish-powers.js?v=1af406d89d8f';
-import {companionMeal} from './companion.js?v=1af406d89d8f';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=1af406d89d8f';
+import {serverNow} from './clock.js?v=dcafd2aa7de6';
+import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=dcafd2aa7de6';
+import {activePower,fishPower} from './fish-powers.js?v=dcafd2aa7de6';
+import {companionMeal} from './companion.js?v=dcafd2aa7de6';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=dcafd2aa7de6';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 export const species=[
