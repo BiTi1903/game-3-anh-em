@@ -1,11 +1,13 @@
-import {companionPath} from './companion.js?v=b1fc5c4792c7';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=b1fc5c4792c7';
-import {gardenState,petLevel} from './farm.js?v=b1fc5c4792c7';
-import {petSkill} from './pet-traits.js?v=b1fc5c4792c7';
-import {lifeTask} from './growth.js?v=b1fc5c4792c7';
-import {recordStep,drawFor} from './activity.js?v=b1fc5c4792c7';
+import {serverNow,actionTime} from './clock.js?v=16039011a741';
+import {companionPath} from './companion.js?v=16039011a741';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=16039011a741';
+import {gardenState,petLevel} from './farm.js?v=16039011a741';
+import {petSkill} from './pet-traits.js?v=16039011a741';
+import {lifeTask} from './growth.js?v=16039011a741';
+import {recordStep,drawFor} from './activity.js?v=16039011a741';
 
-export function fishAction(user,op,id,args={},now=Date.now()){
+export function fishAction(user,op,id,args={},now=serverNow()){
+ now=actionTime(user,now);
  const tank=user.aquarium??=aquarium({},now);
  // Match the introductory market in both the client and server replay.
  if(user.islandSeason===1&&(op==='buy'||op==='adopt')&&id>=3&&!(reefMilestones(tank)&4))return false;
@@ -26,7 +28,8 @@ export function fishAction(user,op,id,args={},now=Date.now()){
 
 // One new start for the three connected areas. An older save can be brought
 // back once. The server replays the same transition, including pending actions.
-export function changeSeason(user,restore=false,at=Date.now()){
+export function changeSeason(user,restore=false,at=serverNow()){
+ at=actionTime(user,at);
  const farm=gardenState(user.farm),tank=aquarium(user.aquarium,at);
  if(restore){
   if(user.islandSeason!==1||!user.islandArchive)return false;

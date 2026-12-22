@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=b1fc5c4792c7';
+import * as T from './three.module.min.js?v=16039011a741';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
@@ -43,6 +43,10 @@ export function tailoring({compact,geo,mesh,bar,ball,box}){
    [[.495,.19],[.49,.266,.25],[.529,.277,.261],[.55,.275,.261],[.595,.261,.255],[.64,.247,.247],[.778,.264,.24],[.872,.255,.219],[.932,.173,.152],[.94,.012]]);
   if(edge)sew(body,edge,[[.503,.275,.258],[.514,.281,.266],[.54,.276,.264]])
  }
+ // A thin pleated coattail hanging from the waist, wide enough to read as cloth.
+ function tail(p,c,length,width){
+  return sew(p,c,[[-length,width*.5,.012,0,.006],[-length*.9,width*.86,.016,0,.009],[-length*.5,width*.94,.02,0,.009],[-.06,width*.8,.026,0,.006],[0,width*.55,.028]],4)
+ }
  function skirt(body,c,hem,top,bottom,radius,folds){
   const y=f=>bottom+f*(top-bottom),r=radius;
   // Turn the edge under the skirt so the lining is visible from below.
@@ -66,5 +70,5 @@ export function tailoring({compact,geo,mesh,bar,ball,box}){
    box(shin,u*.058,-.057,.094,.049,.035,.024,accent)
   }
  }
- return {sew,jacket,skirt,shoes}
+ return {sew,jacket,skirt,tail,shoes}
 }

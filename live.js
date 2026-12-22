@@ -2,9 +2,9 @@
 // the regular API. One outstanding request keeps phones from building a backlog.
 export function arenaLink(){
  let streaming=false,checkpointing=false,socket,identity='',retryAt=0,checkpoint=0,pending;
- function close(){
+ function close(code){
   const old=socket;socket=null;streaming=false;identity='';
-  if(old)old.close();
+  if(old)code?old.close(code):old.close();
   pending?.(null)
  }
  async function exchange(payload,body){
@@ -29,12 +29,16 @@ export function arenaLink(){
   if(socket?.readyState!==1||pending)return null;
   if(Date.now()-checkpoint>9000){checkpoint=Date.now();checkpointing=streaming;return null}
   return new Promise(resolve=>{
-   const timeout=setTimeout(close,950);
+   const timeout=setTimeout(()=>close(),950);
    pending=result=>{clearTimeout(timeout);pending=null;streaming=!!result;resolve(result)};
    try{socket.send(body)}catch{close()}
   })
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)close()});
- window.addEventListener('pagehide',close);
- return {exchange,close,checkpointing:()=>checkpointing,connected:()=>socket?.readyState===1&&streaming}
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden||!socket)return;
+  // Tell the room this guest only switched apps, then reconnect on return.
+  close(4001);retryAt=0
+ });
+ window.addEventListener('pagehide',()=>close());
+ return {exchange,close:()=>close(),checkpointing:()=>checkpointing,connected:()=>socket?.readyState===1&&streaming}
 }

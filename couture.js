@@ -1,5 +1,5 @@
-import {voyage} from './voyage.js?v=b1fc5c4792c7';
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
+import {voyage} from './voyage.js?v=16039011a741';
+import {atelier} from './atelier.js?v=16039011a741';
 
 // Each piece can be worn independently, including with older collections.
 const sides=[-1,1],pearl=0xfffaed;
@@ -9,7 +9,7 @@ function style(id){
  return {cut:(id-12)>>1,boy:id%2,cloth,edge,gem}
 }
 export function couture(look,body,head,limbs,kit,motion){
- const {group,ball,cyl,bar,ring,box,tailor,batch,compact,silk}=kit,{sew}=tailor;
+ const {group,ball,cyl,bar,ring,box,tailor,batch,compact,silk,bothSides}=kit,{sew}=tailor;
  const coat=look[21]-41,skirt=look[23]-40,hat=look[43]-25,back=look[28]-23;
  if(Math.max(coat,skirt,hat,back)>=28)voyage(look,body,head,limbs,kit,motion);
  function stone(p,x,y,z,size,edge,gem){
@@ -152,7 +152,7 @@ export function couture(look,body,head,limbs,kit,motion){
      }
     }
    }
-   batch(wing);
+   bothSides(wing);batch(wing);
    if(!compact)motion.push(t=>{wing.rotation.y=s*(.17+.125*cos(t*2));wing.rotation.z=s*.043*sin(t*2)})
   }
  }

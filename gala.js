@@ -1,6 +1,6 @@
-import {legends} from './legends.js?v=b1fc5c4792c7';
-import {moonFashion} from './moon-fashion.js?v=b1fc5c4792c7';
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
+import {legends} from './legends.js?v=16039011a741';
+import {moonFashion} from './moon-fashion.js?v=16039011a741';
+import {atelier} from './atelier.js?v=16039011a741';
 
 const {PI,sin,cos}=Math;
 const sides=[-1,1],pearl=0xfff8e7;
@@ -8,7 +8,7 @@ const sides=[-1,1],pearl=0xfff8e7;
 export function gala(index,slot,body,head,limbs,kit,motion){
  if(index>=50)return legends(index,slot,body,head,limbs,kit,motion);
  if(index>=48)return moonFashion(index,slot,body,head,limbs,kit,motion);
- const {group,ball,ring,bar,cyl,tailor,batch,star,silk,compact}=kit;
+ const {group,ball,ring,bar,cyl,tailor,batch,star,silk,compact,bothSides}=kit;
  const boy=index%2,cut=(index-40)>>1;
  const [cloth,edge,gem]=atelier[index].colors;
  const embroidered=()=>{const mat=silk(0xffffff,'gala',cut);return typeof mat==='number'?cloth:mat};
@@ -80,10 +80,10 @@ export function gala(index,slot,body,head,limbs,kit,motion){
    tailor.sew(leg,weave(),[[-.306,.092],[-.263,.115],[-.152,w],[.021,.14]]);
    cyl(leg,0,-.236,0,.124,.037,edge);
    bar(leg,[s*.088,-.231,.088],[s*.117,-.026,.096],.014,edge);
-   const flap=group(body,s*.219,.526,-.167);flap.rotation.z=s*(cut===3?.48:.25);
+   const flap=group(body,s*.142,.528,-.27);flap.rotation.set(.07,0,s*(cut===3?.24:.17));
    const h=[.403,.491,.307,.435][cut],fabric=embroidered();
-   tailor.sew(flap,fabric,[[-h,.036,.033],[-h*.8,.132,.071],[-.09,.114,.151],[0,.094,.139]]);
-   dot(flap,0,-h,.02,.029,edge)
+   tailor.tail(flap,fabric,h,.142);
+   dot(flap,0,-h,0,.024,edge)
   }
  }else if(slot===43){
   const crown=group(head,0,.338,0);
@@ -136,7 +136,7 @@ export function gala(index,slot,body,head,limbs,kit,motion){
      if(j%2===0)star(lobe,0,upper?.417:.256,.084,.062,pearl)
     }
    }
-   batch(wing);batch(wing,true);
+   bothSides(wing);batch(wing);batch(wing,true);
    motion.push(t=>{
     wing.rotation.y=s*(.211+.165*sin(t*(cut===3?3.8:1.73)));
     wing.rotation.z=s*.066*cos(t*1.87)

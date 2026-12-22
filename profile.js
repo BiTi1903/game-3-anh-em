@@ -1,16 +1,17 @@
-import {remember,remembered,forget,recalled} from './remember.js?v=b1fc5c4792c7';
-import {mergeProgress} from './save-merge.js?v=b1fc5c4792c7';
-import {site,loadSettings} from './site.js?v=b1fc5c4792c7';
+import {remember,remembered,forget,recalled} from './remember.js?v=16039011a741';
+import {mergeProgress} from './save-merge.js?v=16039011a741';
+import {followServer} from './clock.js?v=16039011a741';
+import {site,loadSettings} from './site.js?v=16039011a741';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=b1fc5c4792c7';
-import {deviceFields} from './preferences.js?v=b1fc5c4792c7';
-import {installButton,bindInstall} from './mobile.js?v=b1fc5c4792c7';
-import {symbol} from './symbols.js?v=b1fc5c4792c7';
-const loadPlayer=()=>import('./player.js?v=b1fc5c4792c7');
+import {progressSender} from './activity.js?v=16039011a741';
+import {deviceFields} from './preferences.js?v=16039011a741';
+import {installButton,bindInstall} from './mobile.js?v=16039011a741';
+import {symbol} from './symbols.js?v=16039011a741';
+const loadPlayer=()=>import('./player.js?v=16039011a741');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -24,7 +25,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=b1fc5c4792c7'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=16039011a741'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -53,10 +54,17 @@ export function roomHeaders(op){
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
  const auth=op==='latest'||op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const sent=performance.now();
  const response=await fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/profile',{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
  const r=await response.json();
+ followServer(r.now,sent);
  if(!response.ok)throw Object.assign(new Error(r.error),{status:response.status,rev:r.rev,receipt:r.receipt});
+ // An active player receives a fresh seven-day session before the old one ends.
+ if(op==='latest'&&r.session&&session){
+  session=r.session;
+  if(remembered())remember(loginName,session).catch(()=>{})
+ }
  if(['new','load'].includes(op)&&(!r.session||!r.data))throw Error('Missing game service');
  return r
 }
@@ -151,7 +159,7 @@ export function resume(showForm=()=>{}){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy<small>Chỉ lưu ở máy này</small></button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=b1fc5c4792c7'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=16039011a741'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -216,10 +224,9 @@ export function resume(showForm=()=>{}){
    // session. Only mount the sign-in form if this actually fails.
    try{
     const saved=await recalled();
-    session=saved.session;
+    session=saved.session;loginName=saved.account;
     const r=await api('latest',{rev:0});
     if(!r.data)throw Error('Missing profile');
-    loginName=saved.account;
     const user=await activate({...r,session});
     document.querySelector('#tools').before(brand);
     await ready;root.remove();resolve(user)
@@ -240,7 +247,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',payload));
- let rejected=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false;
+ let rejected=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false;
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
   if(baseline){
@@ -291,7 +298,11 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
    if(dirty)cache();else remove(cacheKey);
-   update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')
+   // The server replayed these actions under newer rules. Keep playing and
+   // take its copy once this page is clean and back in the lobby.
+   if(r.rebased)stale=pendingPull=true;
+   update(dirty?'Đang lưu…':stale?'Đã lưu. Game vừa cập nhật, về sảnh để nhận bản mới.':'Đã lưu trên máy chủ');
+   if(stale&&!dirty)setTimeout(()=>checkLatest(),0)
   }).catch(e=>{
    if(e.status===409&&receive(e.receipt,e.rev))return;
    conflict=e.status===409||e.status===422;
@@ -310,12 +321,13 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  // the lobby, never while a game owns references into the current save.
  async function pull(force){
   if(!canSync()){pendingPull=true;update('Rời phòng và về sảnh để cập nhật bản lưu từ máy khác.');return}
+  if(stale&&dirty&&!force){pendingPull=true;return}
   pendingPull=false;lastPull=Date.now();
   const at=rev;
-  const r=await api('latest',{rev:force?0:at});
+  const r=await api('latest',{rev:force||stale?0:at});
   if(!r.data||r.rev<at||expired)return;
   const {player}=await loadPlayer();
-  if(at!==rev||inFlight||checking||!canSync()){pendingPull=true;return}
+  if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
   const latest=progressData(player(r.data));
   const merged=force||!dirty?{data:latest,steps:[]}:
@@ -334,7 +346,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   for(const k of Object.keys(user))if(!Object.hasOwn(next,k))delete user[k];
   Object.assign(user,next,{_steps:merged.steps});
   rev=r.rev;baseline=JSON.stringify(latest);last=JSON.stringify(progressData(user));
-  conflict=rejected=false;retry=null;clearTimeout(timer);
+  conflict=rejected=stale=false;retry=null;clearTimeout(timer);
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,500)}else remove(cacheKey);
   update(dirty?'Đang lưu phần vừa gộp…':'Đã đồng bộ với máy chủ');
@@ -387,6 +399,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=b1fc5c4792c7'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=16039011a741'),loadStyles()]);
  openRecovery(api,account,backup)
 }

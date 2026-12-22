@@ -1,20 +1,20 @@
-import {inherited} from './pet-traits.js?v=b1fc5c4792c7';
-import {brilliantCut} from './gem-cut.js?v=b1fc5c4792c7';
-import {sculpted} from './sculpt.js?v=b1fc5c4792c7';
-import {armSkin,legSkin} from './figure.js?v=b1fc5c4792c7';
-import {hairOf,shirtOf} from './garment-colors.js?v=b1fc5c4792c7';
-import {tailoring} from './tailoring.js?v=b1fc5c4792c7';
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
-import {compactSurface} from './mesh-lod.js?v=b1fc5c4792c7';
-import {hairLocks} from './runway.js?v=b1fc5c4792c7';
-import {gait} from './locomotion.js?v=b1fc5c4792c7';
-import {makePet,animatePet,petGrowth} from './pets.js?v=b1fc5c4792c7';
-import {adorn} from './finery.js?v=b1fc5c4792c7';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=b1fc5c4792c7';
-import * as T from './three.module.min.js?v=b1fc5c4792c7';
-import {RoundedBoxGeometry} from './rounded.js?v=b1fc5c4792c7';
-import {thumb} from './food-art.js?v=b1fc5c4792c7';
-import {mealModel} from './meal-model.js?v=b1fc5c4792c7';
+import {inherited} from './pet-traits.js?v=16039011a741';
+import {brilliantCut} from './gem-cut.js?v=16039011a741';
+import {sculpted} from './sculpt.js?v=16039011a741';
+import {armSkin,legSkin} from './figure.js?v=16039011a741';
+import {hairOf,shirtOf} from './garment-colors.js?v=16039011a741';
+import {tailoring} from './tailoring.js?v=16039011a741';
+import {atelier} from './atelier.js?v=16039011a741';
+import {compactSurface} from './mesh-lod.js?v=16039011a741';
+import {hairLocks} from './runway.js?v=16039011a741';
+import {gait} from './locomotion.js?v=16039011a741';
+import {makePet,animatePet,petGrowth} from './pets.js?v=16039011a741';
+import {adorn} from './finery.js?v=16039011a741';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=16039011a741';
+import * as T from './three.module.min.js?v=16039011a741';
+import {RoundedBoxGeometry} from './rounded.js?v=16039011a741';
+import {thumb} from './food-art.js?v=16039011a741';
+import {mealModel} from './meal-model.js?v=16039011a741';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -109,7 +109,9 @@ export function studio({compact=false,redraw,distant=false}={}){
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
   if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'||pattern==='pearls'||pattern==='pet-weave'){
-   map.repeat.set(pattern==='wisteria'||pattern==='legends'||pattern==='pearls'?2/3:1,pattern==='pet-weave'?1:2);
+   // Garments wrap about six times wider than tall. Whole repeats keep the motifs
+   // in proportion and close the seam at the back.
+   map.repeat.set(pattern==='pet-weave'?1:2,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
    if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
     map,color,metalness:pattern==='pearls'?.16:.015,
@@ -299,6 +301,17 @@ export function studio({compact=false,redraw,distant=false}={}){
    batch(badge);batch(badge,true)
   }
   return rig
+ }
+ // Panels carry their trim on +z. Repeat it on the reverse of each panel, so
+ // wings and fans are not blank when the player turns the character around.
+ function bothSides(root){
+  for(const panel of root.children)if(!panel.isMesh)for(const part of panel.children.slice()){
+   if(part.position.z<.006||!part.isMesh&&!part.userData.twinkle)continue;
+   const back=part.clone();
+   back.position.z*=-1;
+   back.quaternion.set(-part.quaternion.x,-part.quaternion.y,part.quaternion.z,part.quaternion.w);
+   panel.add(back)
+  }
  }
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z);
@@ -504,7 +517,8 @@ export function studio({compact=false,redraw,distant=false}={}){
   ball(top,0,.04,-.055,.461,.441,.433,strands,28);
   if(compact)ball(top,0,-.036,.081,.413,.366,.379,skin,18);
   else sculpt(top,'cheeks',skin);
-  for(let i=-2;i<=2;i++)ball(top,.118*i,-.026,-.346+.015*i*i,.107,style===3?.544:.227,.098,color);
+  // Only the long cut needs a back panel. On the others it broke through the crown.
+  if(style===3)for(let i=-2;i<=2;i++)ball(top,.118*i,-.026,-.346+.015*i*i,.107,.544,.098,strands);
   if(style===6){
    ball(top,0,.27,-.453,.14,.155,.135,peach);
    ball(top,0,.123,-.592,.178,.416,.194,color).rotation.x=-.32;
@@ -831,7 +845,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    if(pose===17)top.rotation.y=still?.88:0;
    effects.visible=still
   }
-  const fabricMotion=adorn(look,a,top,limbs,{carve,sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  const fabricMotion=adorn(look,a,top,limbs,{bothSides,carve,sculpt,tailor,compact,silk,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   const animated=!!(accents.length||fabricMotion||look[32]||lids.children.length);
   function animate(time){
    const blink=(time+.43*hero)%(3.7+hero*.27);

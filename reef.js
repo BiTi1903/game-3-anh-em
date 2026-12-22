@@ -1,11 +1,12 @@
-import {frameGate} from './scene-surface.js?v=b1fc5c4792c7';
-import {present} from './frame-meter.js?v=b1fc5c4792c7';
-import * as T from './three.module.min.js?v=b1fc5c4792c7';
-import {studio,group} from './models.js?v=b1fc5c4792c7';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=b1fc5c4792c7';
-import {frameBudget} from './frame-budget.js?v=b1fc5c4792c7';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=b1fc5c4792c7';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=b1fc5c4792c7';
+import {serverNow} from './clock.js?v=16039011a741';
+import {frameGate} from './scene-surface.js?v=16039011a741';
+import {present} from './frame-meter.js?v=16039011a741';
+import * as T from './three.module.min.js?v=16039011a741';
+import {studio,group} from './models.js?v=16039011a741';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=16039011a741';
+import {frameBudget} from './frame-budget.js?v=16039011a741';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=16039011a741';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=16039011a741';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -220,7 +221,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  }
  function drop(v){
   if(events.readOnly||events.watching?.()||events.placing()||events.paused())return;
-  const now=Date.now();
+  const now=serverNow();
   const selected=marked?school.get(focusId):null;
   const target=selected&&!wait(selected.f,now)?selected:null;
   let best=Infinity,pick;
@@ -481,7 +482,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(document.hidden||!canvas.isConnected||!w||!h)return;
   if(now>nextHUD){
    nextHUD=now+500;events.hud();
-   const stamp=Date.now();for(const a of school.values())a.tired=weak(a.f,stamp)
+   const stamp=serverNow();for(const a of school.values())a.tired=weak(a.f,stamp)
   }
   // Use sustained pressure, not one slow touch, to switch the school.
   // Recover gradually and leave the selected or feeding fish articulated.

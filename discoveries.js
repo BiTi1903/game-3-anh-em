@@ -1,9 +1,9 @@
-import {options} from './closet.js?v=b1fc5c4792c7';
-import {rank} from './growth.js?v=b1fc5c4792c7';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,petLevel,seedCost,unlockedIsland} from './farm.js?v=b1fc5c4792c7';
-import {outings} from './island-games.js?v=b1fc5c4792c7';
-import {trialProgress} from './pet-trials.js?v=b1fc5c4792c7';
-import {traits} from './pet-traits.js?v=b1fc5c4792c7';
+import {options} from './closet.js?v=16039011a741';
+import {rank} from './growth.js?v=16039011a741';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=16039011a741';
+import {outings} from './island-games.js?v=16039011a741';
+import {trialProgress} from './pet-trials.js?v=16039011a741';
+import {traits} from './pet-traits.js?v=16039011a741';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
@@ -28,7 +28,7 @@ function petGoal(f,id){
  const egg=eggs.find(e=>e.pet===id);
  if(canBreed(f,egg))return 'Đủ điều kiện · Vào tổ để ấp trứng';
  const goals=[];
- if(f.harvests<egg.need)goals.push('Hái thêm '+(egg.need-f.harvests)+' chậu');
+ if(f.harvests<egg.need)goals.push(pointsText(f,egg.need));
  const parents=egg.parents.filter(k=>!f.hatched.includes(k)||petLevel({farm:f},k)<egg.level);
  if(parents.length)goals.push(parents.map(k=>names[k]).join(' và ')+' cấp '+egg.level);
  for(const t of trialProgress(f,id))if(t.value<t.goal)goals.push(t.label+' '+t.value+'/'+t.goal);
@@ -45,11 +45,11 @@ export function discoveryPage(user,page=discoveryLevel(user)){
  const next=gardenLevels[page];
  return {
   page,total:pages.length,
-  next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · Hái thêm '+(next-f.harvests)+' chậu hoặc lên cấp '+(page+1),
+  next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · '+pointsText(f,next)+' hoặc lên cấp '+(page+1),
   cards:[
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
    {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay được '+seed.food+' phần ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
-    goal:more>0?'Hái thêm '+more+' chậu để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
+    goal:more>0?pointsText(f,seed.need)+' để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
    {kind:'Đảo',name:island.name,src:'haven-'+zone,story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
     goal:open?'Đã mở đảo · '+f.layout[zone].length+'/'+island.pets.length+' loài':'Đón một Pet của đảo để mở, ví dụ '+names[island.pets[0]]+'.',target:'pets'}
   ]

@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
+import {atelier} from './atelier.js?v=16039011a741';
 
 const sides=[-1,1],{sin,cos,PI}=Math;
 // Each garment is independent. The back piece has its own joint so it also
@@ -100,15 +100,14 @@ function grandHaoQuang(tier,boy,slot,body,head,limbs,kit,motion,cloth,edge,gem,c
     diamond(greave,0,-.148,.14,.034,.034,aura);
     batch(greave);batch(greave,true);
     // Twin layered billowing imperial coattails with gold piping & tassels
-    const flap=group(body,s*.225,.535,-.115);
-    sew(flap,satin,[[-.5,.012],[-.39,.148,.076],[-.18,.178,.116],[0,.076]]);
-    sew(flap,edge,[[-.508,.014],[-.42,.152,.078]]);
-    bar(flap,[s*.032,-.04,.078],[s*.042,-.45,.042],.015,edge);
-    bar(flap,[-s*.045,-.05,.074],[-s*.038,-.43,.04],.01,aura);
-    diamond(flap,0,-.35,.088,.06,.06,aura);
-    ball(flap,0,-.46,.056,.024,.038,.024,edge,8);
-    flap.rotation.z=s*.28;
-    batch(flap);batch(flap,true);motion.push(t=>{flap.rotation.x=.13*sin(2.1*t+s)})
+    const flap=group(body,s*.145,.532,-.27);
+    tailor.tail(flap,satin,.5,.15);
+    bar(flap,[s*.032,-.05,-.046],[s*.042,-.45,-.034],.012,edge);
+    bar(flap,[-s*.045,-.05,-.046],[-s*.038,-.43,-.034],.009,aura);
+    diamond(flap,0,-.35,-.044,.05,.05,aura);
+    ball(flap,0,-.49,0,.022,.032,.022,edge,8);
+    flap.rotation.z=s*.17;
+    batch(flap);batch(flap,true);motion.push(t=>{flap.rotation.x=.09+.06*sin(2.1*t+s)})
    }
    // Central rear royal mantle with embroidered border & emblems
    const cape=group(body,0,.52,-.24);
@@ -392,11 +391,11 @@ export function festival(index,slot,body,head,limbs,kit,motion,complete){
     ball(greave,0,-.14,.122,.028,.028,.02,light,8);
     batch(greave);batch(greave,true);
     if(cut>=2){
-     const flap=group(body,s*.222,.535,-.126);
-     sew(flap,cloth,[[-.42,.01],[-.34,.12,.072],[-.14,.15,.108],[0,.062]]);
-     bar(flap,[s*.03,-.04,.072],[s*.036,-.37,.04],.012,edge);
-     flap.rotation.z=s*.32;
-     batch(flap);batch(flap,true);motion.push(t=>{flap.rotation.x=.12*sin(2*t+s)})
+     const flap=group(body,s*.142,.532,-.27);
+     tailor.tail(flap,cloth,.42,.138);
+     bar(flap,[s*.03,-.05,-.045],[s*.036,-.37,-.034],.01,edge);
+     flap.rotation.z=s*.17;
+     batch(flap);batch(flap,true);motion.push(t=>{flap.rotation.x=.09+.06*sin(2*t+s)})
     }
    }
   }else{

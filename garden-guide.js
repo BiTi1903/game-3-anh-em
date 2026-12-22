@@ -1,11 +1,12 @@
-import {orders,recipes,crops} from './farm.js?v=b1fc5c4792c7';
+import {serverNow} from './clock.js?v=16039011a741';
+import {orders,recipes,crops} from './farm.js?v=16039011a741';
 
 export function petName(value){
  const s=typeof value==='string'?value.normalize('NFC').trim().replace(/ +/g,' '):'';
  return /^[\p{L}\p{N}][\p{L}\p{N} .-]{0,13}$/u.test(s)?s:''
 }
 
-export function nextFood(f,now=Date.now()){
+export function nextFood(f,now=serverNow()){
  const i=f.plots.reduce((first,p,i)=>p&&(first<0||p.ready<f.plots[first].ready)?i:first,-1);
  if(i<0)return {label:'Gieo cà rốt cho Pet',i};
  const p=f.plots[i],name=crops[p.crop].name.toLowerCase();
@@ -13,7 +14,7 @@ export function nextFood(f,now=Date.now()){
 }
 
 // Order indices rotate after delivery. Never redirect a pin to a new customer.
-export function pinned(f,pin,now=Date.now()){
+export function pinned(f,pin,now=serverNow()){
  if(!pin||!Number.isInteger(pin.index)||pin.index<0)return;
  const {index,kind}=pin;
  let item;

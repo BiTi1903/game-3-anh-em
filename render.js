@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=b1fc5c4792c7';
+import * as T from './three.module.min.js?v=16039011a741';
 
-import {preset} from './preferences.js?v=b1fc5c4792c7';
+import {preset} from './preferences.js?v=16039011a741';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -145,9 +145,9 @@ export function software(canvas,alpha,pixelLimit=302000){
      const key=Math.max(0,ux*.38+uy*.84+uz*.39);
      const fill=Math.max(0,-ux*.45+uy*.35+uz*.4);
      rim=material.isMeshPhongMaterial||material.isMeshStandardMaterial?Math.pow(1-Math.min(1,Math.abs(uz)),2.4)*.16:0;
-     br=.58+.58*key+.12*fill+rim
+     br=.72+.5*key+.12*fill+rim
     }
-    const rC=(col?rgb[j+cc]:c.r)*br+rim*.35,gC=(col?rgb[j+cc+1]:c.g)*br*.985+rim*.35,bC=(col?rgb[j+cc+2]:c.b)*br*.96+rim*.42;
+    const rC=(col?rgb[j+cc]:c.r)*br+rim*.35,gC=(col?rgb[j+cc+1]:c.g)*br*.995+rim*.35,bC=(col?rgb[j+cc+2]:c.b)*br*.985+rim*.42;
     a[i+6]=tint(rC);a[i+7]=tint(gC);a[i+8]=tint(bC)
    }
    const count=index?.length||pos.count,front=m.matrixWorld.determinant()<0?-1:1;

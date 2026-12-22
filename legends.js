@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
+import {atelier} from './atelier.js?v=16039011a741';
 
 const {sin,cos,PI}=Math;
 const sides=[-1,1],ivory=0xfffaed,ink=0x292048;
@@ -6,13 +6,13 @@ const sides=[-1,1],ivory=0xfffaed,ink=0x292048;
 // Phoenix, lotus, patisserie and storm. Parts are intentionally independent
 // so a crown, coat, hem and pair of wings can belong to four different sets.
 export function legends(index,slot,body,head,limbs,kit,motion){
- const {group,ball,bar,box,cyl,ring,star,jewel,batch,tailor,silk,compact,sculpt,glow}=kit;
+ const {group,ball,bar,box,cyl,ring,star,jewel,batch,tailor,silk,compact,sculpt,glow,bothSides}=kit;
  const cut=(index-50)>>1,boy=index%2;
  const [cloth,edge,gem]=atelier[index].colors;
  const fire=cut===0,lotus=cut===1,pink=cut===2,thunder=cut===3;
  const trim=thunder?glow(edge):edge;
  const brocade=()=>{
-  const mat=silk(0xffffff,'pearls',[3,1,2,0][cut]);
+  const mat=silk(0xffffff,'legends',cut);
   return typeof mat==='number'?cloth:mat
  };
  const dot=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c,9);
@@ -87,7 +87,13 @@ export function legends(index,slot,body,head,limbs,kit,motion){
    bar(leg,[s*.092,-.223,.086],[s*.105,-.041,.105],.013,trim)
   }
   if(boy||lotus||fire)for(const s of sides){
-   const flap=group(body,s*.201,.536,-.19);flap.rotation.z=s*(lotus?.692:boy?.363:.831);
+   if(boy){
+    const tail=group(body,s*.142,.532,-.27);tail.rotation.set(.07,0,s*.17);
+    tailor.tail(tail,brocade(),length,.142);
+    dot(tail,0,-length,0,.022,edge);
+    continue
+   }
+   const flap=group(body,s*.201,.536,-.19);flap.rotation.z=s*(lotus?.692:.831);
    tailor.sew(flap,brocade(),[[-length,.006,.005],[-length*.899,.108,.054],[-length*.522,.153,.116],[-.078,.144,.141],[0,.101,.123]],5);
    dot(flap,0,-length,0,.022,edge)
   }
@@ -167,7 +173,7 @@ export function legends(index,slot,body,head,limbs,kit,motion){
      star(blade,0,h,.052,.086,edge)
     }
    }
-   batch(wing);batch(wing,true);
+   bothSides(wing);batch(wing);batch(wing,true);
    motion.push(t=>{
     wing.rotation.y=s*(.147+.187*sin(2*t+cut));
     wing.rotation.z=s*(lotus&&boy?.028:.078)*sin(t*2.55)

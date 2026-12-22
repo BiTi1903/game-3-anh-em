@@ -2,10 +2,10 @@ let doll,fish;
 const tile=new OffscreenCanvas(100,100);
 async function paint(type,key){
  if(type==='data-specimen'){
-  if(!fish){const {specimenStudio}=await import('./fish-guide.js?v=b1fc5c4792c7');fish=specimenStudio()}
+  if(!fish){const {specimenStudio}=await import('./fish-guide.js?v=16039011a741');fish=specimenStudio()}
   return fish.picture(key)
  }
- if(!doll){const {stage}=await import('./doll.js?v=b1fc5c4792c7');doll=stage(tile,true,true)}
+ if(!doll){const {stage}=await import('./doll.js?v=16039011a741');doll=stage(tile,true,true)}
  if(type==='data-portrait'){
   const [id,grade,mastery,kin]=key.split('-').map(Number);
   const look=[];look[32]=id;look[51]=grade;
@@ -19,7 +19,7 @@ async function paint(type,key){
 self.onmessage=async({data:{type,key,id}})=>{
  let image;
  try{
-  image=type==='terrain'?(await import('./terrain-preview.js?v=b1fc5c4792c7')).landscape(key):(await paint(type,key)).transferToImageBitmap();
+  image=type==='terrain'?(await import('./terrain-preview.js?v=16039011a741')).landscape(key):(await paint(type,key)).transferToImageBitmap();
   self.postMessage({id,image},[image])
  }catch{
   image?.close();

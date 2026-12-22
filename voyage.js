@@ -1,7 +1,7 @@
-import {hasCoreLook} from './outfit-sets.js?v=b1fc5c4792c7';
-import {festival} from './festival.js?v=b1fc5c4792c7';
-import {gala} from './gala.js?v=b1fc5c4792c7';
-import {atelier} from './atelier.js?v=b1fc5c4792c7';
+import {hasCoreLook} from './outfit-sets.js?v=16039011a741';
+import {festival} from './festival.js?v=16039011a741';
+import {gala} from './gala.js?v=16039011a741';
+import {atelier} from './atelier.js?v=16039011a741';
 
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
 export function voyage(look,body,head,limbs,kit,motion){
@@ -50,7 +50,10 @@ export function voyage(look,body,head,limbs,kit,motion){
      cyl(leg,0,-.243,0,.125,.044,edge);
      box(leg,s*.108,-.119,.089,.081,.104,.063,accent,.012)
     }
-    if(cut===0||cut===2)for(const s of sides)ball(body,s*.207,.335,-.212,.162,.264,.075,cloth,12).rotation.z=s*.46
+    if(cut===0||cut===2)for(const s of sides){
+     const tail=group(body,s*.142,.532,-.27);tail.rotation.set(.07,0,s*.17);
+     tailor.tail(tail,cloth,.4,.138)
+    }
    }else{
     const y=[.117,.208,.18,.098,.224][cut],r=[.458,.401,.495,.479,.459][cut];
     tailor.skirt(body,woven,edge,.552,y,r,12);
