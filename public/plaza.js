@@ -52,7 +52,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const input=chatBox.querySelector('input');
   scope=channel?'room':'lobby';
   const key=scope==='room'?channel.key:'lobby';
-  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn riêng trong phòng '+channel.code+'…':'Nhắn ở sảnh chung…';
+  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':'Nhắn ở sảnh…';
   const address={key,hint,room:channel?.key};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];

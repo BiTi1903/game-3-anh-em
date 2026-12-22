@@ -31,38 +31,80 @@ export function deal(players,random=Math.random){
  }
  const hands=players.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b));
  const first=Math.min(...hands.map(hand=>hand[0]));
- return {players,hands,first,turn:hands.findIndex(h=>h[0]===first),table:null,passed:[],leader:null,winner:null}
+ return {players,hands,first,turn:hands.findIndex(h=>h[0]===first),table:null,passed:[],leader:null,winner:null,order:[],last:null}
 }
 export function validPlay(g,hand,cards){
  if(!Array.isArray(cards)||cards.length>13||!cards.every(n=>hand.includes(n)))return false;
  if(!cards.length)return !!g.table;
  return (g.first==null||cards.includes(g.first))&&beats(combination(cards),g.table)
 }
-export function playCards(g,seat,cards){
+// Build candidates by rank instead of walking all 8191 subsets per seat.
+// For runs only the highest card breaks ties, so lower ranks need one choice.
+export function suggest(g,hand){
+ if(!hand.length)return [];
+ if(validPlay(g,hand,hand))return hand.slice();
+ const ranks=Array.from({length:13},()=>[]);
+ for(const id of hand)ranks[id>>2].push(id);
+ const table=g.table,low=g.first??hand[0];
+ let best=[],cost=Infinity;
+ function trySet(cards){
+  if(!table&&!cards.includes(low))return;
+  const a=combination(cards);
+  if(!beats(a,table))return;
+  const score=table?(a.type===table.type?0:100)+a.top:a.top-a.n*16;
+  if(score<cost){best=cards;cost=score}
+ }
+ for(let r=0;r<13;r++){
+  const rank=ranks[r];
+  if(!rank.length||!table&&r!==(low>>2))continue;
+  for(let n=1;n<=rank.length;n++){
+   if(table&&n!==table.n&&n!==4)continue;
+   for(let i=n-1;i<rank.length;i++)trySet([...rank.slice(0,n-1),rank[i]])
+  }
+  for(const width of [1,2]){
+   if(width===1&&table&&table.type!=='Sảnh')continue;
+   const run=[];
+   for(let j=r;j<12&&ranks[j].length>=width;j++){
+    const row=ranks[j];
+    if(j-r>=2)for(let i=width-1;i<row.length;i++)trySet([...run,...row.slice(0,width-1),row[i]]);
+    run.push(...row.slice(0,width))
+   }
+  }
+ }
+ return best
+}
+
+export function playCards(g,seat,cards,timed=false){
  if(g.winner!=null||g.turn!==seat||!validPlay(g,g.hands[seat],cards))return false;
+ const n=g.players.length;
+ g.order??=[];
+ const last=g.last={seat,timed,skipped:[],played:cards.length>0};
  if(cards.length){
   g.table=combination(cards);g.first=null;g.leader=seat;
   g.hands[seat]=g.hands[seat].filter(n=>!cards.includes(n));
-  if(!g.hands[seat].length){g.winner=seat;return true}
+  if(!g.hands[seat].length){
+   g.order.push(seat);
+   if(g.order.length===n-1){
+    g.order.push(g.hands.findIndex(h=>h.length));
+    g.winner=g.order[0];return true
+   }
+  }
  }else g.passed.push(seat);
- do{g.turn=(g.turn+1)%g.players.length}while(g.passed.includes(g.turn));
- if(g.turn===g.leader){g.passed=[];g.table=null;g.leader=null}
+ // A finished leader can still be beaten. If nobody beats them, the
+ // next remaining player clockwise opens a clean round, including passers.
+ const leader=g.leader;
+ for(let step=1;step<=n;step++){
+  const i=(seat+step)%n;
+  if(i===leader)break;
+  if(!g.hands[i].length||g.passed.includes(i))continue;
+  if(suggest(g,g.hands[i]).length){g.turn=i;return true}
+  last.skipped.push(i);g.passed.push(i)
+ }
+ last.cleared=g.table;last.leader=leader;
+ g.passed=[];g.table=null;g.leader=null;g.turn=leader;
+ while(!g.hands[g.turn].length)g.turn=(g.turn+1)%n;
  return true
 }
-// Only enumerate combinations of the acting player's hand. Hints never read rivals' cards.
-export function suggest(g,hand){
- if(!g.table&&combination(hand))return hand.slice();
- let best=null;
- const size=g.table?.n;
- for(let mask=1;mask<(1<<hand.length);mask++){
-  const cards=[];
-  for(let i=0;i<hand.length;i++)if(mask&(1<<i))cards.push(hand[i]);
-  if(size&&cards.length!==size&&cards.length!==4&&cards.length<6)continue;
-  if(!size&&cards[0]!==hand[0])continue;
-  const a=combination(cards);
-  if(!beats(a,g.table))continue;
-  const cost=size?(a.type===g.table.type?0:100)+a.top:a.top-a.n*16;
-  if(!best||cost<best.cost)best={cost,cards}
- }
- return best?.cards||[]
+export function expireTurn(g){
+ return playCards(g,g.turn,g.table?[]:[g.hands[g.turn][0]],true)
 }

@@ -13,10 +13,20 @@ function initialSize(video){
  return 2
 }
 
-// Run synchronously in the login button's click handler so WebViews can
-// start with audio. No film asset is fetched until that gesture.
-export function welcomeFilm(warn){
- if(document.getElementById('welcomeFilm'))return;
+export function firstTrailer(invite,localKey){
+ try{
+  const store=localStorage,key='anh3.welcomeFilm.v1';
+  if(store.getItem(key))return;
+  store.setItem(key,'1');
+  if(invite||store.getItem(localKey)||store.getItem('anh3.lastName')||store.getItem('anh3.installSeen')||
+   matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return
+ }catch{return}
+ return new Promise(resolve=>welcomeFilm(()=>{},resolve))
+}
+
+// A replay runs synchronously in the click handler, with audio enabled.
+export function welcomeFilm(warn,complete){
+ if(document.getElementById('welcomeFilm'))return complete?.();
  const dialog=document.createElement('dialog');
  dialog.id='welcomeFilm';
  dialog.setAttribute('aria-label','Trailer Đảo Bí Ẩn');
@@ -24,7 +34,7 @@ export function welcomeFilm(warn){
   aria-label="Thời trang, đảo Pet, bể cá, vườn mây và các trò chơi trên Đảo Bí Ẩn"></video>
   <button type="button" class="filmSkip" hidden>Bỏ qua</button>`;
  const video=dialog.querySelector('video'),skip=dialog.querySelector('button');
- if(!dialog.showModal||!video.canPlayType('video/mp4'))return warn('Máy này chưa hỗ trợ phát video.');
+ if(!dialog.showModal||!video.canPlayType('video/mp4')){warn('Máy này chưa hỗ trợ phát video.');complete?.();return}
  const path=matchMedia('(orientation: portrait)').matches?'intro/doc':'intro/ngang';
  let size=initialSize(video),position=0,timer,downshift,done=false,attempt=0;
  function finish(message){
@@ -35,7 +45,8 @@ export function welcomeFilm(warn){
   document.removeEventListener('visibilitychange',visibility);
   dialog.close();dialog.remove();
   video.pause();video.removeAttribute('src');video.load();
-  if(message)warn(message)
+  if(message)warn(message);
+  complete?.()
  }
  const dismiss=()=>finish();
  const failed=()=>finish('Không tải được trailer. Kiểm tra mạng rồi thử lại nhé.');
@@ -59,7 +70,9 @@ export function welcomeFilm(warn){
   const current=attempt;
   video.play().catch(error=>{
    if(done||current!==attempt||document.hidden)return;
-   if(error.name==='NotAllowedError')finish('Trình duyệt đã chặn phát video. Hãy cho phép âm thanh rồi thử lại.');
+   if(error.name==='NotAllowedError'&&complete&&!video.muted){
+    video.muted=true;play()
+   }else if(error.name==='NotAllowedError')finish('Trình duyệt đã chặn phát video. Hãy cho phép âm thanh rồi thử lại.');
    else if(error.name!=='AbortError')lighter()
   })
  }
@@ -81,6 +94,9 @@ export function welcomeFilm(warn){
   }
  }
  dialog.onclose=skip.onclick=dismiss;
+ if(complete)dialog.onclick=e=>{
+  if(e.target!==skip&&video.muted){video.muted=false;if(video.paused)play()}
+ };
  dialog.oncontextmenu=e=>e.preventDefault();
  video.onended=dismiss;
  video.onerror=lighter;

@@ -1,3 +1,4 @@
+import {turnMs} from '../public/turn-clock.js';
 import {poolRoom} from './pool-room.js';
 import {cardRoom} from './card-room.js';
 import {lookFor} from '../public/closet.js';
@@ -143,13 +144,13 @@ export async function duelApi(req,db){
  }else if(s.winner===null){
   if(d.op==='ready'&&r.b&&!s.start){
    s.ready[me]=true;
-   if(s.ready.every(Boolean)){s.start=t;s.until=s.start+35000}
+   if(s.ready.every(Boolean)){s.start=t;s.until=s.start+turnMs}
   }else if(d.op==='move'){
    if(!s.start||s.kind!=='caro'||s.turn!==me||d.seq!==s.seq||!Number.isInteger(d.i)||s.board[d.i]!==0)return fail('Ô đã chọn hoặc chưa đến lượt.',409);
    s.board[d.i]=me+1;s.seq++;s.last=d.i;
    s.line=winningLine(s.board,d.i,s.blockBoth);
    if(s.line)s.winner=me;else if(s.seq===s.board.length)s.winner=-1;
-   else{s.turn=1-me;s.until=t+35000}
+   else{s.turn=1-me;s.until=t+turnMs}
 
   }
  }

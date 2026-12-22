@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Trailer lần đầu, Tiến lên đủ hạng và lượt 20 giây (đẩy thẳng main, không có PR)
+
+- Khôi phục tự chiếu trước đăng nhập lần đầu theo trình duyệt. Nếu máy chặn tự phát có tiếng, chạm vào phim để bật tiếng. Giữ biểu tượng xem lại, mốc bỏ qua 10 giây và đường vào thẳng khi có lời mời, phiên đã lưu, tùy chọn giảm chuyển động hoặc tiết kiệm dữ liệu.
+- Tiến lên đánh tới khi chỉ còn một người giữ bài. Viền sáng trên bộ gợi ý, bấm Đánh để dùng hoặc chọn lại. Bàn tự bỏ khi không thể chặn, báo lý do, xử lý lượt kế sau khi người giữ cái hết bài và hiển thị thứ hạng. Người đã hết bài có thể rời mà không hủy ván của người còn lại.
+- Tiến lên, bida và caro cùng dùng lượt 20 giây. Bida tính giờ từ lúc bi dừng. Có đường ngắm, điểm tiếp xúc, màu báo đúng nhóm, luật chạm băng và quyền đặt bi trắng sau lỗi hoặc hết giờ. Máy chủ kiểm tra vị trí trước khi nhận cú đánh. Chuyển bảng điều khiển sang cạnh bàn ở màn ngang rộng.
+- Khi chơi, nút loa và mic nằm trong Chat, có dấu trạng thái trên nút mở Chat. Rút gọn nhắc nhập tin trên màn nhỏ.
+- Kiểm tra Chromium ngang và dọc, bàn PvP ba trình duyệt với SQLite riêng, mô phỏng 900 ván bài và kiểm tra lượt hết giờ. Chưa thử trên iPhone, WebView Android và cuộc gọi mic giữa điện thoại thật. Không thay APK.
+
 ## 22/12/2026 · Mở trailer có tiếng từ màn đăng nhập (đẩy thẳng main, không có PR)
 
 - Bấm biểu tượng phim cạnh logo để tải và xem trailer dọc hoặc ngang. Không tự phát khi vào game. Ẩn điều khiển, chặn tua và chỉ hiện chữ “Bỏ qua” khi đã phát được 10 giây. Kết thúc phim giữ nguyên nội dung đang nhập.

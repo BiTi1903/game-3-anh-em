@@ -1,4 +1,4 @@
-import {welcomeFilm} from './welcome-film.js';
+import {welcomeFilm,firstTrailer} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress} from './save-merge.js';
 import {followServer} from './clock.js';
@@ -230,7 +230,7 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   if(!remembered()){screen();return}
+   if(!remembered()){await firstTrailer(invite,localKey);screen();return}
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.

@@ -7,7 +7,7 @@ let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
 
-async function visitor(t,width,height,options={}){
+async function visitor(t,width,height,options={},fresh=false){
  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block',...options});
  page.setDefaultTimeout(8000);
  const errors=[],media=[];
@@ -17,6 +17,7 @@ async function visitor(t,width,height,options={}){
   if(path.includes('/intro/'))media.push(path.split('/').at(-1))
  });
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
+ if(!fresh)await page.addInitScript(()=>localStorage.setItem('anh3.welcomeFilm.v1','1'));
  await localRoutes(page);
  return {page,media}
 }
@@ -94,7 +95,7 @@ test('Slow and metered links use smaller videos, failed 4K falls back to Full HD
 
 test('Room links and reduced motion skip all film downloads',async t=>{
  for(const query of ['?phong=ABCDEF','']){
-  const {page,media}=await visitor(t,568,320,{reducedMotion:query?'no-preference':'reduce'});
+  const {page,media}=await visitor(t,568,320,{reducedMotion:query?'no-preference':'reduce'},true);
   await page.goto(home+query);
   await page.waitForSelector('#accountName');
   assert.equal(page.url(),home+query);
@@ -147,4 +148,29 @@ test('A stalled player releases the form and the movie element',async t=>{
  await page.locator('.warn').waitFor();
  await closed(page);
  await page.fill('#accountName','May')
+});
+
+test('First visit plays before the form, recovers blocked autoplay, and reloads without media',async t=>{
+ const {page,media}=await visitor(t,390,844,{},true);
+ await page.addInitScript(()=>{
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){
+   HTMLMediaElement.prototype.play=play;
+   return Promise.reject(new DOMException('Gesture required','NotAllowedError'))
+  }
+ });
+ await page.goto(home);
+ const v=page.locator('#welcomeFilm video');
+ await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+ assert.equal(await page.locator('#accountName').count(),0);
+ assert.ok(await v.evaluate(x=>x.muted));
+ await page.mouse.click(150,300);
+ assert.equal(await v.evaluate(x=>x.muted),false);
+ await v.evaluate(x=>x.playbackRate=4);
+ await page.click('.filmSkip');
+ await page.waitForSelector('#accountName');
+ media.length=0;
+ await page.reload();
+ await page.waitForSelector('#watchFilm');
+ assert.deepEqual(media,[])
 });
