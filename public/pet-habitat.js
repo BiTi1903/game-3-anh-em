@@ -213,8 +213,10 @@ export function habitatScene(user){
     // Three renders it behind the moving actors.
     // Leave a margin for the care panel. Opening it or changing the
     // resident can usually reuse this render instead of repainting the island.
-    // Fingers that tilt the view repaint it on every frame, at fewer pixels.
-    const pad=terrainPadding(camera.zoom),size=pad*(moving?.6:1);
+    // Fingers that tilt the view repaint it on every frame, so those take fewer
+    // pixels. A zoom needs one new picture at most and gets it sharp at once.
+    const now=performance.now(),pad=terrainPadding(camera.zoom),size=pad*(moving&&now-landAt<250?.6:1);
+    landAt=now;
     const w=Math.ceil(canvas.width*size),h=Math.ceil(canvas.height*size);
     target??=landTarget(w,h);
     target.setSize(w,h);
@@ -236,7 +238,7 @@ export function habitatScene(user){
  let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  // While the player zooms, tilts or pans, the ground makes do with fewer pixels
  // and only the chosen pet keeps its joints. Both return once the view rests.
- let moving=false,restAt=0;
+ let moving=false,restAt=0,landAt=0;
  function touchView(){
   moving=true;restAt=performance.now()+150;settle=Math.max(settle,restAt+60)
  }

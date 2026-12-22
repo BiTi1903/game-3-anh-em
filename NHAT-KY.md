@@ -2,6 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Đảo Mây, Đảo Pet, Đảo San Hô: nhẹ hơn khi zoom, chọn pet bằng danh sách
+
+PR_LINK
+
+- **Đảo Pet, zoom.** Khung của mỗi pet giữ cố định 100 px, vị trí và độ lớn chỉ đổi bằng `transform` (`public/pet-habitat.js`, `public/farm.css`). Trong lúc chụm hoặc kéo, nền dùng lại bản đã vẽ và pet không được chọn tạm đứng dáng. Cả hai nét lại 150 mili giây sau khi dừng tay.
+- **Đảo Pet, chọn pet.** Chỉ chọn được trong danh sách. Chạm vào pet trên đảo không đổi lựa chọn nữa. Khi có pet được chọn, các pet khác cập nhật dáng mỗi 80 mili giây.
+- **Độ chi tiết.** Bỏ ngưỡng cạnh màn hình 640. Pet đang chọn dùng model đầy đủ khi hiện từ 230 điểm ảnh trên máy đủ sức, trở lại bản gọn khi dưới 190. Cảnh rộng tính theo diện tích hiển thị hoặc mức đồ họa Cao (`wideScene` trong `public/terrain-view.js`).
+- **Ảnh chờ Đảo Pet.** `islandFrame` và `islandPicture` trong `public/terrain-view.js` đặt ảnh chờ đúng khung của camera 3D, nền chờ cùng màu biển. Có thêm bộ ảnh ngang `public/art/haven-wide-0..3.webp`. Dựng lại cả hai bộ bằng `scripts/island-atlas.mjs`.
+- **Đảo San Hô.** Bong bóng di chuyển trong vertex shader, máy không có GPU vẫn tính bằng CPU. Cá cùng loài, cùng dáng dùng chung hình học và xương riêng (`public/reef-models.js`). Model cá đổi ở mức zoom 1,42 khi vào và 1,28 khi ra, nên không đổi qua lại (`public/reef.js`).
+- **Màn ngang thấp.** Danh sách pet xếp hai cột, hiện đủ 8 con. Bảng công cụ của Đảo Mây gọn trong một màn, nút mùa chuyển xuống hàng liên kết (`public/islands.css`, `public/pet-farm.js`).
+- **Hướng dẫn.** Sửa lời nhắc cho cá ăn và chọn pet trong `public/tour.js`, `public/fish.js` và README.
+- Bài kiểm tra đọc độ lớn của pet từ `transform` thay cho chiều rộng, và kiểm tra rằng chạm pet trên đảo không đổi lựa chọn. Thêm bài cho ảnh chờ, bong bóng và hình cá dùng chung.
+- Đo bằng Chromium mô phỏng điện thoại, CPU chậm 4 lần, không có GPU: khi zoom Đảo Pet, thời gian tính bố cục mỗi khung từ khoảng 2,3 còn 1,3 mili giây. FPS gần như không đổi, 57 đến 59 ở cả hai bản. Bể cá không còn gửi lại dữ liệu bong bóng mỗi khung (trước là 12 đến 13 KB).
+- Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
 
 [PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)
