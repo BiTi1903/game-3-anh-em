@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=5320da1d958d';
-import {pickups,effects} from './bloom-items.js?v=5320da1d958d';
-export {guide} from './bloom-items.js?v=5320da1d958d';
-export {newSeed} from './bloom-rules.js?v=5320da1d958d';
-import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=5320da1d958d';
-import {portrait3d} from './doll.js?v=5320da1d958d';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=5320da1d958d';
+import {present} from './frame-meter.js?v=4e289ad0e6c8';
+import {pickups,effects} from './bloom-items.js?v=4e289ad0e6c8';
+export {guide} from './bloom-items.js?v=4e289ad0e6c8';
+export {newSeed} from './bloom-rules.js?v=4e289ad0e6c8';
+import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=4e289ad0e6c8';
+import {portrait3d} from './doll.js?v=4e289ad0e6c8';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=4e289ad0e6c8';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
