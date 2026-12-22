@@ -22,10 +22,10 @@ export function gateAudio(root){
    if(now-last<.055)return;
    last=now;
    const osc=ctx.createOscillator(),env=ctx.createGain();
-   const hz=button.dataset.slot?659:button.dataset.camera?440:523;
+   const hz=button.dataset.slot?248:button.dataset.camera?350:295;
    osc.frequency.setValueAtTime(hz,now);
    osc.frequency.exponentialRampToValueAtTime(hz*.89,now+.09);
-   env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(volume*.00075,now+.006);
+   env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(volume*.00049,now+.006);
    env.gain.exponentialRampToValueAtTime(.00001,now+.132);
    osc.connect(env);env.connect(ctx.destination);osc.start(now);osc.stop(now+.14)
   }catch{} // Login also works without Web Audio.

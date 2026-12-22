@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Làm dịu âm nút và thay giọng Pet (đẩy thẳng main, không có PR)
+
+- Cố định 9 tiếng nút theo chức năng, giảm âm cao và hạn chế chồng tiếng khi chạm nhanh. Thêm 11 bản thu động vật, dùng tiếng rừ rừ khi vuốt mèo và giữ giọng dự phòng khi mất mạng. Nguồn và giấy phép có trong Cài đặt.
+- Kiểm tra bằng Web Audio trên Chromium. Chưa nghe thử trên loa điện thoại và tai nghe thật.
+
 ## 22/12/2026 · Vườn Hộ Vệ (đẩy thẳng main, không có PR)
 
 - Thêm trò chơi đơn trong Chọn trò → Thư giãn. Dùng hình nông sản và Mochi của game, 4 làn, 3 màn, 5 cây, nâng cấp và kỹ năng Pet. Nắng và tiến độ chỉ dùng trong lượt chơi.

@@ -4,15 +4,22 @@ const gestures=new Map();
 function bind(clip,keys,volume=.14,tune=1,layer=false){
  for(const key of keys.split(' '))gestures.set(key,{clip,volume,tune,layer})
 }
-bind('tap','touch finger aim ok',.14,.94,true);
-bind('tick','adjust',.12);
-bind('soft','slot tryFace filter pin',.14);
-bind('toggle','settings soundOn musicOn musicOff fullscreen switch toggleGun');
-bind('tab','category tab nursery profileTab seed region filterToggle shelf zoom',.15);
-bind('select','ready choose map sort color',.13);
-bind('back','prev undo cancel back return skip dismiss',.14);
-bind('close','close leave exit home quit bloomBack confirmLeave chatClose',.12);
-bind('open','next more chatOpen previewHero preview cameraMenu',.13);
+// A control's role determines its sound, independent of item index or
+// previous taps. Use the same grouping while the MP3 is loading.
+const controls=new Map();
+function buttons(clip,hz,keys){
+ for(const key of keys.split(' '))controls.set(key,{clip,hz})
+}
+buttons('tap',295,'touch finger aim ok');
+buttons('tick',370,'adjust');
+buttons('soft',248,'slot tryFace filter pin');
+buttons('toggle',278,'soundOn musicOn musicOff fullscreen switch toggleGun showFps compactLobby largeTouch leftHand mazeGuide colorAssist thirdKitchen mazeMusic');
+buttons('tab',330,'category tab nursery profileTab seed region filterToggle shelf zoom graphics');
+buttons('select',392,'ready choose map sort color');
+buttons('back',225,'prev undo cancel back return skip dismiss');
+buttons('close',241,'close leave exit home quit bloomBack confirmLeave chatClose');
+buttons('open',350,'next more chatOpen previewHero preview cameraMenu modes settings profile characters poses invite');
+export function buttonCue(key){return controls.get(key)}
 bind('error','error',.13,.92);
 bind('paper','cardPick guide help tutorial lesson library rank',.14);
 bind('page','cards guideBook journey quests ranks',.12,1.3);
@@ -27,11 +34,11 @@ bind('silk','tryHair idea',.12,1.42);
 bind('zip','handSave style',.12,1.28);
 bind('step','tryShoe',.16);
 bind('step','footstep',.072,.98);
-bind('crystal','tryJewel gems',.12,1.32,true);
+bind('crystal','tryJewel gems',.12,1.02,true);
 bind('silk','setPreview outfits',.14,1.08,true);
 bind('coins','buy sold exchange claim wallet store',.14,1.24,true);
 bind('okay','apply unlock gardenUnlock fishEvolve',.11,1.02,true);
-bind('bell','reward cardWin caroWin arenaWin bloomWin mazeClear',.08,1.25,true);
+bind('bell','reward cardWin caroWin arenaWin bloomWin mazeClear',.065,.94,true);
 bind('plop','sow fishFeed bomb',.17,.96,true);
 bind('pop','harvest collect fishSelect pets inspect chatSend message',.16,1.14,true);
 bind('shell','seeds plantAll expand',.12,1.26,true);
@@ -57,10 +64,10 @@ export function gesture(sample,key,value){
  if(!g)return false;
  const impact=key==='rail'||key==='ball'||key==='cue';
  const velocity=impact?.25+.75*(value??1):1;
- const tune=key==='fire'?1-.42*value:key==='tab'||key==='slot'?1+(value%5||0)*.035:1;
+ const tune=key==='fire'?1-.42*value:1;
  if(!sample(g.clip,0,g.volume*velocity,g.tune*tune))return false;
  if(key==='tryShoe')sample('step',.114,.115,1.13);
- if(key==='setPreview'||key==='outfits')sample('crystal',.119,.096,1.24);
+ if(key==='setPreview'||key==='outfits')sample('crystal',.119,.069,.97);
  if(key==='pan:bake')sample('bell',.32,.071,1.16);
  return !g.layer
 }

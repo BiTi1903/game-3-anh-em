@@ -1,3 +1,4 @@
+import {buttonCue} from './foley.js';
 import {audioDevice} from './audio-device.js';
 import {islandScore} from './island-score.js';
 import {bankFile,clips} from './clips.js';
@@ -126,19 +127,20 @@ export function soundscape(user,create=audioDevice){
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    if(!started&&music){started=true;music.run()}
    if((pet?user.petVolume:user.fxVolume)===0)return;
-   const key=pet?name+value:name,at=ctx.currentTime;
-   const delay=pet?.14:['wipe','bloomBurst','pan:pour'].includes(name)?.19:name==='touch'?.055:.038;
+   const button=buttonCue(name);
+   const key=button?'ui:'+button.clip:pet?name+value:name,at=ctx.currentTime;
+   const delay=pet?.24:button?.065:['wipe','bloomBurst','pan:pour'].includes(name)?.19:.038;
    if(at-recent.get(key)<delay)return;
    if(recent.size>=128)recent.clear();
    recent.set(key,at);
    // Keep pet calls and fitting-room sounds from piling up on rapid taps.
-   const group=pet?'pet':['tryClothes','tryShoe','tryJewel','tryHair','setPreview','outfits'].includes(name)?'fit':'';
+   const group=button?'ui':pet?'pet':['tryClothes','tryShoe','tryJewel','tryHair','setPreview','outfits'].includes(name)?'fit':'';
    if(group)for(let i=playing.length-1;i>=0;i--)if(playing[i].group===group)fade(playing.splice(i,1)[0]);
    if(playing.length>=8)fade(playing.shift());
    const bus=ctx.createGain(),sources=new Set(),track={bus,pet,group,sources};
    const channel=mixer(ctx);
    bus.connect(pet?channel.pet:channel.fx);
-   const rate=typeof name==='number'?1:[1,.982,1.013,.992,1.021][variation++%5];
+   const rate=pet?[1,.982,1.013,.992,1.021][variation++%5]:1;
    const sound=kit(ctx,bus,cache,rate,sources);
    if(pet)music?.duck();
    if(pet)petVoice(sound,value,name.slice(4),level);
@@ -164,8 +166,11 @@ export function soundscape(user,create=audioDevice){
    const b=event.target.closest?.('button:enabled,[role="button"]:not([aria-disabled=true]),summary');
    if(!b||!user.sound||b.dataset.act||b.matches('.filmSkip,#bloomDrop,canvas')||!event.isTrusted)return;
    const before=sequence,at=performance.now();
+   const role=b.matches('[role=tab],summary,[data-seed]')?'tab':
+    b.matches('[aria-pressed],[role=switch]')?'switch':
+    b.matches('.exit,[data-do=exit]')?'close':'touch';
    setTimeout(()=>{
-    if(before===sequence&&performance.now()-at<140)tone('touch')
+    if(before===sequence&&performance.now()-at<140)tone(role)
    },0)
   },true);
   doc.addEventListener('visibilitychange',()=>{

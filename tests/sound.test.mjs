@@ -19,7 +19,7 @@ function capture(useBank){
   }
  }}
 }
-test('Shipped CC0 clips have non-overlapping ranges, space between cuts and a versioned path',async()=>{
+test('Shipped sound clips have non-overlapping ranges, space between cuts and a versioned path',async()=>{
  const bank=await readFile(new URL('../public/'+bankFile,import.meta.url));
  assert.ok(bankFile.includes(createHash('sha256').update(bank).digest('hex').slice(0,10)));
  assert.ok(bank.length<300000);
@@ -36,7 +36,7 @@ test('All pet stages retain a distinct voice and care/evolution gestures without
   const {start,peak}=traits[id];
   const render=(key,level)=>{
    const {kit,events}=capture(bank);petVoice(kit,id,key,level);
-   assert.ok(events.some(([kind])=>kind==='call'));
+   assert.ok(events.some(([kind])=>kind==='call'||bank&&clips[kind]));
    return JSON.stringify(events)
   };
   const actions=['hatch','pet','bath','brush','play','level','feed','evolve','awaken','trip','home'];
@@ -52,5 +52,26 @@ test('Taps, actions, impacts, clothing and purchases work during loading and aft
    assert.ok(events.length,key);
    if(bank)assert.ok(events.some(([name])=>clips[name]),key)
   }
+ }
+});
+
+test('Real calls play once without an oscillator doubling the recording',()=>{
+ for(const [id,clip] of [[2,'meow'],[3,'bunny'],[7,'fox'],[10,'tiger'],[11,'lion'],[16,'deer'],[17,'whale'],[19,'horse'],[27,'peacock']]){
+  const {events,kit}=capture(true);
+  petVoice(kit,id,'greet',1);
+  assert.deepEqual(events.map(e=>e[0]),[clip])
+ }
+ const {events,kit}=capture(true);
+ petVoice(kit,2,'pet',4);
+ assert.equal(events[0][0],'purr')
+});
+test('Button pitch and clip are stable across tabs, indices and loading states',()=>{
+ for(const bank of [true,false]){
+  const cue=(key,value)=>{const {kit,events}=capture(bank);effect(kit,key,value);return events};
+  assert.deepEqual(cue('tab',1),cue('category',12));
+  assert.deepEqual(cue('back'),cue('cancel'));
+  assert.deepEqual(cue('soundOn'),cue('switch'));
+  assert.notDeepEqual(cue('tab'),cue('back'));
+  assert.notDeepEqual(cue('switch'),cue('touch'))
  }
 });
