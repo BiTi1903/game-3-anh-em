@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Làm đẹp các map
+
+PR_LINK
+
+- **Đảo Pet.** Dựng lại cả bốn đảo bằng khối tròn, mịn, cùng kiểu với Pet: cối xay, vỏ sò, nhà trên cây, đài thiên văn, cây cối, bờ cát, sóng, đảo nhỏ ngoài khơi. Bốn công trình tự xây cũng đổi theo. Phần dựng hình nằm ở `public/clay.js`.
+- **Bản đồ Đảo Pet.** Nền trời mờ đổi thành mặt biển. Hình bốn đảo và năm tầng vườn được chụp từ chính mô hình mới. Khi sửa đảo, chạy lại `node scripts/island-atlas.mjs`.
+- **Mê cung.** Tường cây có lá và hoa, lối đi lát đá, bầu trời có trăng, sao và cực quang, đèn hắt sáng lên tường. Bố cục, cổng ra và cách chơi giữ nguyên.
+- **Bom Hoa.** 18 bản đồ có cảnh riêng quanh bàn, như dừa, tuyết, nấm, đèn lồng, núi lửa, hành tinh. Bàn chơi có viền đảo. Khối đá và bụi hoa có sáng tối.
+- **Đấu súng.** Tám đấu trường có công trình riêng bên bờ, như cần cẩu, chùa, lều tuyết, nhà bánh, vòng quay, kim tự tháp. Màu nước theo từng nơi.
+- **Bể cá.** Màn hình dọc nhìn thấy rạn san hô thay vì nền cát trống.
+- Đã kiểm tra bằng Chromium giả lập ở 390 × 844, 844 × 390 và 1280 × 760. Khi không có GPU, mê cung giảm từ 60 còn khoảng 50 khung hình mỗi giây. Chưa kiểm tra trên điện thoại thật và chưa đo khi có nhiều người trong mê cung.
+
 ## 22/12/2026 · Làm đẹp lại 32 Pet
 
 - Cả 32 Pet dùng chung một bộ mặt mới: mắt nhiều lớp có ánh sáng, miệng cười, má hồng, râu và ria cong mượt. Màu và dáng riêng của từng loài giữ nguyên.
