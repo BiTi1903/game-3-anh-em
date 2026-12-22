@@ -705,6 +705,7 @@ export async function enterIsland(user,sendRoom){
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
+  guard:()=>openSide(()=>import("./guard.js")),
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;

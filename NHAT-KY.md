@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Vườn Hộ Vệ (đẩy thẳng main, không có PR)
+
+- Thêm trò chơi đơn trong Chọn trò → Thư giãn. Dùng hình nông sản và Mochi của game, 4 làn, 3 màn, 5 cây, nâng cấp và kỹ năng Pet. Nắng và tiến độ chỉ dùng trong lượt chơi.
+- Kiểm tra luật thắng thua, chi phí, tạm dừng và thao tác trên Chromium mô phỏng màn hình dọc, ngang. Chưa đo FPS trên điện thoại thật.
+
 ## 22/12/2026 · Âm thanh tương tác, tiến hóa Pet và nhạc theo khu vực (đẩy thẳng main, không có PR)
 
 - Phối 56 mẫu CC0 với hiệu ứng Web Audio. Ghi nguồn và tên tệp gốc trong AUDIO.md. Game giải mã một gói âm thanh khoảng 220 KiB, có tiếng tổng hợp dự phòng khi mất mạng hoặc tải chậm.
