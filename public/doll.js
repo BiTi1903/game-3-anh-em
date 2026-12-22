@@ -101,6 +101,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(fence){gl.deleteSync(fence);fence=null}
  }
  const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
+ let nap=0;
+ function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0;
  function wake(){
   lastInput=performance.now();
@@ -110,7 +112,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function react(y){
   if(!model?.top||reduced||renderer.cpu)return;
   wake();zone=y;tap=performance.now();
-  cancelAnimationFrame(frame);frame=requestAnimationFrame(animate)
+  halt();frame=requestAnimationFrame(animate)
  }
  let lastPose='',transition;
  const joints=actor=>[actor.top,...actor.limbs,...actor.wrists];
@@ -219,7 +221,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(!canvas.isConnected||petStage&&!canvas.clientWidth){frame=0;return}
   frame=requestAnimationFrame(animate);
   if(document.hidden||document.querySelector(lobby?'dialog[open],#lobby[data-opening],#lobby[hidden]':'.farmPopup[open]')){
-   pacing.reset();stamp=now;return
+   // Covered by another screen. Look again a few times a second, so the
+   // garden, the islands and the tank have every frame to themselves.
+   pacing.reset();stamp=now;halt();frame=-1;
+   nap=setTimeout(()=>{frame=requestAnimationFrame(animate)},200);return
   }
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
@@ -231,14 +236,23 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   }
   // A stalled fitting room should not keep redrawing an idle pose at half resolution.
   if(mirror&&!onFrame&&!transition&&pacing.scale<.875&&now-lastInput>1600){
-   cancelAnimationFrame(frame);resting=true;bufferScale=0;render();return
+   halt();resting=true;bufferScale=0;render();return
   }
   if(transition){
    tweenPose(now);
-   if(!transition&&!model.animated&&!model.a.animated&&!idle)cancelAnimationFrame(frame)
+   if(!transition&&!model.animated&&!model.a.animated&&!idle)halt()
   }
   if(onFrame?.(now-stamp))return;
   stamp=now;(model.animate||model.a.animate)?.(now/1000);render();present(canvas,now)
+ }
+ // Few outfits have cut gems. Start on their two materials with the first
+ // outfit, or the first gem set the player tries freezes the mirror.
+ let warmed=false;
+ function warm(){
+  warmed=true;
+  const sample=new T.Group();
+  S.jewel(sample,0,0,0,.1,1);
+  renderer.compile(sample,cam,scene);S.clear(sample)
  }
  function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
   if(mirror)showScenery(mirror,l);
@@ -248,7 +262,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    joints(model).map(part=>part.quaternion.clone()):null;
   transition=null;lastInput=performance.now();
   if(resting){resting=false;bufferScale=0}
-  const previous=lastPose;lastPose=pose;tap=-1;cancelAnimationFrame(frame);
+  const previous=lastPose;lastPose=pose;tap=-1;halt();
   const cached=cache.get(pose);
   cache.delete(pose);
   let evicted=null;
@@ -274,6 +288,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    tweenPose(start)
   }
   render();
+  if(mirror&&!warmed&&!renderer.cpu)warm();
   if(petStage)present(canvas,performance.now());
   if(!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle))frame=requestAnimationFrame(animate)
  }
@@ -293,7 +308,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   },
   front(back=false){angle=back?Math.PI-.15:-.15},
   dispose(){
-   cancelAnimationFrame(frame);releaseFence();
+   halt();releaseFence();
    for(const entry of cache.values())release(entry);
    cache.clear();S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
   }

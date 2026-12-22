@@ -14,7 +14,6 @@ body #modal.custom10{
 @keyframes shine{to{opacity:.35;transform:translateY(-8px)}}
 #modal .mirror button{background:#301759b8;color:white;min-height:35px;border:1px solid #fffc;font-size:12px;padding:6px 11px}
 #modal .mirror b{font-size:12px}
-#modal .mirror canvas{filter:drop-shadow(0 5px 4px #56186b42)}
 #modal .drawers{gap:5px}
 #modal .drawers button{min-height:0;padding:3px;border-radius:11px;font:clamp(11px,1.65vw,15px)/1.14 Nunito}
 #modal #categories10{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:0}

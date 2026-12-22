@@ -103,7 +103,7 @@
 #modal.custom10.oceanWard .mirror{--backdrop:#82bfc8;--floor:#d7f1f5;--rim-light:#c1f3fc}
 #modal.custom10 .mirror:before{background:none}
 #modal.custom10 .mirror .glints{opacity:.23;background:none}
-#modal.custom10 .mirror canvas{height:93%;filter:drop-shadow(0 4px 3px #49322338)}
+#modal.custom10 .mirror canvas{height:93%}
 #modal.custom10 .mirror button,#modal.custom10 .mirror [data-room=previewHero]{background:#473849ed}
 #modal.custom10 .mirror:has([data-room=previewHero]) [data-room=photo]{top:calc(4% + 38px);bottom:auto;right:3%;width:34px;height:34px}
 #modal.custom10 .mirror [data-room=previewHero]{right:3%;bottom:3%;font-size:11px;padding:4px 7px}
@@ -120,7 +120,6 @@
  linear-gradient(#16113430,transparent 27%,transparent 70%,#1f154441),var(--scene-art) center 57%/cover no-repeat;
  box-shadow:inset 0 0 0 2px var(--scene-light)
 }
-#modal.custom10 .mirror[data-scenery] canvas{filter:drop-shadow(0 5px 4px #23255350)}
 #modal.custom10 .mirror[data-scenery] :is(button,small,b){background:#302c65eb;color:#fff8eb;border-color:#ffedbc}
 
 #modal.custom10 .mirror button:is([data-room=like],[data-room=compare]){
