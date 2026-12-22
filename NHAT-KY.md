@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
 
-[PR SO_PR](https://github.com/BiTi1903/game-3-anh-em/pull/SO_PR)
+[PR 22](https://github.com/BiTi1903/game-3-anh-em/pull/22)
 
 - **Cảnh sảnh.** Nhân vật đứng trên sân đá tròn giữa vườn hoa, phía sau là biển mây và ba hòn đảo. Đảo, sân và trời dùng chung một kiểu và một hướng nắng. Trước đây cảnh trộn nền vẽ tay với đảo bóng tròn, đảo xếp rời rạc.
 - **Màn dọc.** Ba đảo treo thành vòng cung phía trên nhân vật thay vì nằm chen giữa nhân vật và nút Chọn trò. **Màn ngang.** Đảo nằm trên trời, không đè lên thanh dưới.
