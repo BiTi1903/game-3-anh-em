@@ -12,8 +12,12 @@ class VoiceProcessor extends AudioWorkletProcessor{
    this.peak=Math.max(this.peak,value);
    this.packet[this.index++]=128+Math.round(Math.sign(sample)*127*Math.log2(1+255*value)/8);
    if(this.index===1281){
-    if(this.peak>.009)this.hold=4;
-    if(this.hold>0){this.port.postMessage(this.packet.buffer);this.hold--}
+    if(this.peak>.0045)this.hold=4;
+    if(this.hold>0){
+     const copy=this.packet.slice();
+     this.port.postMessage(copy.buffer,[copy.buffer]);
+     this.hold--
+    }
     this.index=1;this.peak=0
    }
   }

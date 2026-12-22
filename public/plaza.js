@@ -96,7 +96,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   }finally{roomBusy--}
  }
  async function post(payload){
-  if(syncChannel()){renderChat();return false}
+  if(syncChannel())renderChat();
   const target=channel,where=scope;
   const ok=await (where==='room'?sendRoom(payload):send(payload));
   if(syncChannel())renderChat();
@@ -203,6 +203,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
    syncChannel();scope=channel?'room':'lobby';
    chatOpen=true;selectedUnread().clear();listOpen=false;selected=null;renderOnline();
    tone('chatOpen');renderChat();
+   if(!offline){if(channel)sendRoom();else send();schedule()}
    if(matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})
   };
   chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone('chatClose');renderChat()};
@@ -270,6 +271,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   }
  };
 
+ let booted=false;
  async function send(payload={}){
   if(payload.text)tone('chatSend');
   if(payload.emote){
@@ -298,7 +300,8 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
    meId=data.me||meId;
    asks=data.asks||[];
    users=data.users||[];
-   serverDelta=(data.now||Date.now())-Date.now();
+   const serverNow=data.now||Date.now();
+   serverDelta=serverNow-Date.now();
    if(listAccounts){
     directory=users.map(({id,name,hero,lastSeen})=>({id,name,hero,lastSeen,online:false}));
     directoryAt=Date.now()
@@ -319,7 +322,9 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
     spawnFloat(heroStage,m.emote);
     toast(m.name+' · '+(EMOTES[m.emote]?.[1]||'Biểu cảm'))
    }
-   invites.receive(fresh,asks);
+   const inviteFeed=!booted?nextChat.filter(m=>m.emote==='invite'&&m.target===meId&&m.from!==meId&&serverNow-m.at<25000):fresh;
+   booted=true;
+   invites.receive(inviteFeed,asks);
    if(!gameChat.active())renderOnline();
    renderChat(fresh);
    return true
@@ -333,37 +338,58 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  function schedule(){
   clearTimeout(timer);
   if(stopped||offline)return;
-  const table=['pool','tienlen'].includes(channel?.kind);
+  const open=chatOpen||gameChat?.open()||invites?.picking();
+  const delay=open?1100:channel||listOpen?1500:2500;
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();
     if(channel)sendRoom();
-    if(!channel||listOpen||Date.now()-lastPlaza>(table||currentRoom()?.locked?10000:4200)){lastPlaza=Date.now();await send()}
+    if(!channel||listOpen||invites?.picking()||Date.now()-lastPlaza>3000){lastPlaza=Date.now();await send()}
    }
    schedule()
-  },channel?.kind==='kitchen'&&!gameChat.open()&&!listOpen?10500:table&&!gameChat.open()&&!listOpen?5200:channel?2400:gameChat?.active()||chatOpen||listOpen?2400:12000)
+  },delay)
  }
 
  mountChat();
  gameChat=bootGameChat({
   user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),
-  markRead(key){syncChannel();scope=key==='room'&&channel?'room':'lobby';selectedUnread().clear();renderChat();schedule()},
+  markRead(key){
+   syncChannel();scope=key==='room'&&channel?'room':'lobby';selectedUnread().clear();renderChat();
+   if(!offline){if(channel)sendRoom();else send()}
+   schedule()
+  },
   enter(){chatOpen=false;listOpen=false;selected=null;renderChat();schedule()}
  });
+ let changes;
+ const wake=()=>{
+  if(stopped||offline||document.hidden)return;
+  if(syncChannel())renderChat();
+  if(channel)sendRoom();
+  lastPlaza=Date.now();send();schedule()
+ };
  if(!offline){
   voice=voiceChat({currentRoom,session,toast});
-  const changes=new MutationObserver(()=>{if(syncChannel()){renderChat();schedule();send()}});
-  for(const root of document.querySelectorAll('#kitchen,#duels,#lobby,#battle,#maze'))changes.observe(root,{attributes:true,attributeFilter:['hidden']})
+  changes=new MutationObserver(()=>{if(syncChannel()){renderChat();schedule();send()}else voice?.sync()});
+  for(const root of document.querySelectorAll('#kitchen,#duels,#lobby,#battle,#maze,#tableGames,#modal')){
+   changes.observe(root,{attributes:true,attributeFilter:['hidden','open']})
+  }
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('online',wake)
  }
  renderOnline();
  renderChat();
- if(!offline){send();schedule()}
+ if(!offline){lastPlaza=Date.now();send();schedule()}
 
  return {
   pickFriends:()=>invites?.pick(),
   showFriends:()=>invites?.refresh(),
-  refresh(){syncChannel();renderOnline();renderChat();schedule();if(!offline)send()},
-  stop(){stopped=true;clearTimeout(timer)},
+  refresh(){syncChannel();renderOnline();renderChat();schedule();if(!offline){if(channel)sendRoom();lastPlaza=Date.now();send()}},
+  stop(){
+   stopped=true;clearTimeout(timer);changes?.disconnect();
+   document.removeEventListener('visibilitychange',wake);
+   window.removeEventListener('online',wake);
+   voice?.leave()
+  },
   trigger(emote){send({emote})}
  }
 }

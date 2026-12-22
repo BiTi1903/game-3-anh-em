@@ -16,19 +16,19 @@ export async function openVoice(request,env,kind,code){
 }
 export class RoomVoice{
  constructor(ctx,env){this.ctx=ctx;this.db=env.DB;this.rates=new Map()}
- peers(){
-  return this.ctx.getWebSockets().filter(ws=>ws.readyState===1)
+ peers(skip){
+  return this.ctx.getWebSockets().filter(ws=>ws!==skip&&ws.readyState===1)
  }
- announce(){
-  const peers=this.peers();
-  for(const peer of peers)peer.send(String(peers.length))
+ announce(skip){
+  const peers=this.peers(skip),msg=String(peers.length);
+  for(const peer of peers)try{peer.send(msg)}catch{}
  }
  fetch(request){
   const seat=JSON.parse(request.headers.get('X-Voice-Seat'));
-  const taken=new Set();
+  const taken=new Set(),dropped=new Set();
   for(const peer of this.peers()){
    const who=peer.deserializeAttachment();
-   if(who.uid===seat.uid)peer.close(1000,'replaced');
+   if(who.uid===seat.uid){dropped.add(peer);try{peer.close(1000,'replaced')}catch{}}
    else taken.add(who.slot)
   }
   const slot=[0,1,2,3,4].find(n=>!taken.has(n));
@@ -36,7 +36,9 @@ export class RoomVoice{
   const [client,ws]=Object.values(new WebSocketPair());
   this.ctx.acceptWebSocket(ws);
   ws.serializeAttachment({...seat,slot,checked:Date.now()});
-  this.announce();
+  const active=this.peers().filter(p=>!dropped.has(p));
+  const msg=String(active.length);
+  for(const peer of active)try{peer.send(msg)}catch{}
   return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':'voice-v1'}})
  }
  async webSocketMessage(ws,raw){
@@ -44,8 +46,8 @@ export class RoomVoice{
   const seat=ws.deserializeAttachment(),now=Date.now();
   const rate=this.rates.get(ws);
   if(!rate||now-rate.start>=1000)this.rates.set(ws,{start:now,count:1});
-  else if(++rate.count>22)return;
-  if(now-seat.checked>=15000){
+  else if(++rate.count>26)return;
+  if(now-seat.checked>=8000){
    const member=await roomMember(this.db,seat.uid,seat.code,seat.kind);
    if(!member||member.voiceKey!==seat.key)return ws.close(1008,'left');
    seat.checked=now;ws.serializeAttachment(seat)
@@ -53,15 +55,16 @@ export class RoomVoice{
   if(raw==='ping')return this.announce();
   // Sender indices are assigned by this room, never by a client.
   new Uint8Array(raw)[0]=seat.slot;
-  for(const peer of this.peers()){
-   if(peer===ws)continue;
+  for(const peer of this.peers(ws)){
    const other=peer.deserializeAttachment();
    if(now-other.checked>36000)peer.close(1008,'inactive');
-   else peer.send(raw)
+   else try{peer.send(raw)}catch{}
   }
  }
  webSocketClose(ws){
-  this.rates.delete(ws);ws.close(1000,'bye');this.announce()
+  this.rates.delete(ws);
+  try{ws.close(1000,'bye')}catch{}
+  this.announce(ws)
  }
  webSocketError(ws){this.webSocketClose(ws)}
 }

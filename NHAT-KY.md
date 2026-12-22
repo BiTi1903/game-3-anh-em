@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Sửa đồng bộ chat nhanh, lời mời, mở mic ổn định hơn & phóng to popup chat (đẩy thẳng main, không có PR)
+
+- **Đồng bộ chat nhanh & lời mời.** Rút chu kỳ đồng bộ ở `public/plaza.js` (1,1 giây khi đang mở chat/chọn bạn, 1,5 giây trong phòng, 2,5 giây ở sảnh thay vì 5–12 giây), tự gọi đồng bộ ngay khi mở khung chat, quay lại tab/ứng dụng hoặc có mạng lại, theo dõi thêm `#tableGames` và `#modal`. Sửa `post()` không bỏ sót tin khi vừa đổi phòng. Sửa `public/room-invites.js` nhận lời mời gửi sát lúc vừa vào sảnh và không bị kẹt hàng đợi "Xin vào phòng" (`handledAsks`). Tăng số lần thử ghi đồng thời lên 8 và làm mới trạng thái online mỗi 12 giây ở `worker/social.js`.
+- **Sửa mở mic chập chờn & đồng bộ số người.** `worker/voice.js` loại bỏ socket đang đóng/bị thay thế khỏi số lượng phòng ngay lập tức, hạ chu kỳ kiểm tra ghế xuống 8 giây (khớp ping 9 giây từ client để người tắt mic/nghe không bị đá nhầm) và nới trần burst lên 26 gói/giây. `public/voice-processor.js` sao chép buffer trước khi gửi tránh ghi đè gói âm thanh và hạ ngưỡng nhận giọng (`0.0045`) giảm đứt chữ. `public/voice.js` thêm tự nối lại WebSocket khi mạng chập chờn (tối đa 4 lần), tự đánh thức `AudioContext`, bộ đệm chống giật 80–420 ms kèm làm mượt đầu gói, ngõ nối tắt tiếng tránh vọng cục bộ, giữ thoại 15 giây khi lỡ ẩn tab và đặt `#voiceBar` lên lớp trên cùng khi đang mở `#modal`.
+- **Popup chat to dài hơn.** Nới rộng và cao hơn khung `#gameChat` (`420×490`), `#plazaChat .plazaPanel` (`430×540`) và thông báo nổi `#gameChatPop` (tối đa `520px`, hiện 3 dòng trong 5,5 giây) kèm viền và chữ rõ hơn ở `public/game-chat.css`, `public/game-chat.js`.
+- Chưa kiểm tra: 2 điện thoại thật nói chuyện trực tiếp trên mạng 4G/Wi-Fi, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Bỏ video xem trước, mở khóa 90 FPS, đồng bộ giao diện & tối ưu Đảo San Hô (đẩy thẳng main, không có PR)
 
 - **Bỏ video xem trước.** Gỡ 6 clip xem trước 5 giây, `public/clips.js`, `public/clips.css`, `scripts/check-clips.mjs` và các lời gọi ở `public/index.html`, `public/island.js`, `public/pet-farm.js`, `public/preferences.js`.
