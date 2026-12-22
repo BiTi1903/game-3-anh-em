@@ -18,6 +18,25 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Không đổi luật, giá, thưởng hay bản lưu.
 - Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, iPhone, ứng dụng Android. Không thay APK.
 
+## 22/12/2026 · Hiệu suất chung, sảnh sau khi thoát map, bếp và các map
+
+[PR 19](https://github.com/BiTi1903/game-3-anh-em/pull/19)
+
+- **Sảnh lag một lúc sau khi thoát Thời trang hoặc map.** Có ba nguyên nhân trong mã. (1) Khung hình bị trễ lúc đóng map làm bộ giữ nhịp hạ FPS và độ nét của sảnh, rồi nhiều giây sau mới tăng lại. Nay sảnh khởi động lại nhịp khi hiện ra, lấy lại độ nét đã giữ được trước đó và không chấm điểm 1,2 giây đầu (`restart` trong `public/frame-budget.js`). Chế độ Tự động cũng không xét 3 giây đầu. (2) Phòng thử đồ được dựng lại ngay khi sảnh vừa hiện. Nay việc này chờ sảnh ổn định và người chơi không chạm (`keepRoom` trong `public/avatar-stage.js`). (3) Cửa sổ Thời trang đã đóng vẫn giữ 392 phần tử và 55 canvas. Nay cửa sổ trả lại hết khi đóng (`public/island.js`).
+- **Việc nền dùng chung một luật chờ** ở file mới `public/calm.js`: không chạy khi đang chạm, khi cảnh vừa mở hoặc khi khung hình đang trễ. Khi đang chạm, cảnh 3D hạ độ nét sớm hơn và tăng lại chậm hơn.
+- **Hiện FPS** chỉ đếm khung hình thật sự được vẽ, không còn báo 60 trong lúc chờ shader. Bảng có thêm thời gian CPU, thời gian GPU (trình duyệt hỗ trợ mới có) và lần khựng dài nhất trong 3 giây (`public/frame-meter.js`).
+- **Chọn cách vẽ.** Bỏ `failIfMajorPerformanceCaveat` vì cờ này đẩy cả máy có GPU sang vẽ bằng CPU. Chỉ trình duyệt thật sự dùng GPU giả lập, ở mức Thấp, mới vẽ bằng CPU (`public/render.js`). Phần vẽ bằng CPU nhanh hơn khoảng 25%, ảnh ra giống từng điểm ảnh.
+- **Tải trang.** Luồng vẽ ảnh nền dùng chung gói mã với trang, bỏ khoảng 408 KB bị tải hai lần. Có hai gói mới `pack-base.js` và `pack-drawing.js`; bản dựng tự dừng nếu gói của luồng nền chạm vào trang (`scripts/pack-pages.mjs`). Màn đăng nhập nay có bốn file mã thay vì ba, tổng dung lượng gần như cũ.
+- **Hàng đợi vẽ ảnh nhỏ.** Một lần lỗi hoặc mạng chậm không còn tắt luồng nền cả phiên: nghỉ vài giây rồi thử lại, bỏ hẳn sau ba lần lỗi liên tiếp (`public/preview-queue.js`).
+- **Bếp và Mê Cung mở theo từng bước nhỏ** (`public/steps.js`), có dòng "Đang mở…" thay vì đứng hình. Kệ hàng và ảnh món dựng ở luồng nền, bảng tên hàng trên mỗi kệ gom thành một ảnh. Hoa, đèn và bảng gỗ trong Mê Cung dựng dần từ gần ra xa.
+- **Bom Hoa** chỉ vẽ lại các ô vừa đổi, vẽ mỗi khung hình một bản đồ ở màn chọn, vẽ chân dung ở luồng nền và giới hạn 60 khung hình trên màn 90/120 Hz.
+- **Cần điều khiển Mê Cung** nổi theo ngón tay ở một phần ba bên trái, giống bếp, Đấu súng và Bom Hoa.
+- Đo bằng Chromium không có GPU, CPU chậm 4 lần, tác vụ dài nhất khi mở: bếp 505 còn khoảng 165 ms, Mê Cung 399 còn 117 ms, Bom Hoa 231 còn 154 ms, màn chọn Bom Hoa 128 còn 89 ms.
+- Đã kiểm tra và không cần sửa: sau khi thoát từng map chỉ còn vòng vẽ của sảnh chạy; vào ra mỗi map bốn lần, bộ nhớ và số canvas không tăng.
+- `scripts/check-ui.mjs` nay cho phép bốn file mã ở màn đăng nhập và chữ đo thêm sau số FPS. Bài mới: `tests/calm.test.mjs`, `tests/steps.test.mjs`, `tests/preview-queue.test.mjs`.
+- Không đổi luật, giá, thưởng hay bản lưu. Không thay APK.
+- Chưa kiểm tra: điện thoại thật, GPU thật, iPhone, ứng dụng Android, phòng trực tuyến. Lỗi sảnh lag được tìm từ mã và bản giả lập, chưa tái hiện được trên máy thật.
+
 ## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
 
 [PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)

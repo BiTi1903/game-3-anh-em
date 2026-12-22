@@ -4,6 +4,8 @@ export {guide} from './bloom-items.js';
 export {newSeed} from './bloom-rules.js';
 import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js';
 import {portrait3d} from './doll.js';
+import {offscreen} from './preview-queue.js';
+import {frameBudget} from './frame-budget.js';
 import {paintLand,boardEdge,tone} from './bloom-scenery.js';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
@@ -14,12 +16,28 @@ function circle(c,x,y,r,color){
 function tile(c,x,y,w,h,r,color){
  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
 }
-function paintBoard(canvas,g,tileSize){
- const [,,,,sand,alt,rock,bush,petal]=bloomMaps[g.boom-1];
- canvas.width=tileSize*g.w;canvas.height=tileSize*g.h;
+// A crate that breaks changes a tile or two. Given the tiles of the last paint,
+// only those cells are drawn again. Rocks and bushes reach a little into the
+// cells around them, so those are part of the repair.
+function paintBoard(canvas,g,tileSize,before){
  const c=canvas.getContext('2d');
- c.scale(tileSize,tileSize);
- for(let i=0;i<g.tiles.length;i++){
+ if(!before){
+  canvas.width=tileSize*g.w;canvas.height=tileSize*g.h;
+  c.scale(tileSize,tileSize);
+  paintCells(c,g,g.tiles.keys());return
+ }
+ for(const i of g.tiles.keys()){
+  if(g.tiles[i]===before[i])continue;
+  const x=i%g.w,y=Math.floor(i/g.w);
+  c.save();c.beginPath();c.rect(x-1,y-1,3,3);c.clip();
+  paintCells(c,g,[...g.tiles.keys()].filter(n=>Math.abs(n%g.w-x)<3&&Math.abs(Math.floor(n/g.w)-y)<3));
+  c.restore()
+ }
+}
+function paintCells(c,g,cells){
+ cells=[...cells];
+ const [,,,,sand,alt,rock,bush,petal]=bloomMaps[g.boom-1];
+ for(const i of cells){
   const x=i%g.w,y=Math.floor(i/g.w);
   c.fillStyle=(x+y)%2?sand:alt;c.fillRect(x,y,1,1);
   if(i%3===1){
@@ -27,7 +45,8 @@ function paintBoard(canvas,g,tileSize){
    circle(c,x+.34,y+.61,.022,'#46303929')
   }
  }
- for(const [i,k] of g.tiles.entries()){
+ for(const i of cells){
+  const k=g.tiles[i];
   if(!k)continue;
   c.save();c.translate(i%g.w+.5,Math.floor(i/g.w)+.5);
   if(k!==MUD)tile(c,-.44,-.26,.93,.75,.26,'#37204035');
@@ -83,8 +102,17 @@ export function mapMenu(act){
   act('bloomStart','<canvas aria-hidden="true" style="--sea:'+sea+'"></canvas><span>'+label+'<small>'+w+' × '+h+'</small></span>','light',i)).join('')+'</div>'
 }
 export function drawPreviews(root,seed){
- root.querySelectorAll('.bloomMaps canvas').forEach(canvas=>paintBoard(canvas,bloomWorld(+canvas.parentNode.dataset.id,[],seed),8))
+ const boards=[...root.querySelectorAll('.bloomMaps canvas')],ticket=drawing={};
+ // One map per frame. A second shuffle takes over from the first.
+ function next(){
+  const canvas=boards.shift();
+  if(ticket!==drawing||!canvas?.isConnected)return;
+  paintBoard(canvas,bloomWorld(+canvas.parentNode.dataset.id,[],seed),8);
+  if(boards.length)requestAnimationFrame(next)
+ }
+ next()
 }
+let drawing;
 export function bloomGame(){
  let game,stop,paused=false,sequence=0,dx=0,dy=0;
  // A portrait screen rotates the board clockwise, never the labels or controls.
@@ -111,7 +139,7 @@ export function bloomGame(){
    zoom.ariaLabel=zoomed?'Xem toàn bản đồ':'Phóng gần bản đồ';zoom.blur()
   });
   const keys=new Set();
-  let pointer=null,frame,cache='',boardSize=0,last=performance.now(),elapsed=0;
+  let pointer=null,frame,cache,boardSize=0,last=performance.now(),elapsed=0;
   function release(){
    keys.clear();dx=dy=0;pointer=null;joy.style.translate='';knob.style.transform=''
   }
@@ -143,11 +171,23 @@ export function bloomGame(){
   }
   on(window,'keyup',e=>{if(keys.delete(e.code))keyboard()});
   on(window,'resize',release);on(window,'blur',release);on(document,'visibilitychange',release);
-  const portraits=new Map(),positions=new Map();
+  const portraits=new Map(),positions=new Map(),faces=[];
   for(const p of team){
    const c=document.createElement('canvas');c.width=c.height=100;
-   portrait3d(c,p.hero,p.look||[],false,true);portraits.set(p.id,c)
+   portraits.set(p.id,c);faces.push([c,p.hero,p.look||[]])
   }
+  // The worker paints the players. Until then each one is a coloured disc.
+  // Without a worker the page paints one face per frame.
+  async function paintFaces(){
+   for(const [c,hero,look] of faces){
+    const image=await offscreen('data-look',JSON.stringify([hero,look,-.15,false]));
+    if(abort.signal.aborted){image?.close();return}
+    if(image){c.getContext('2d').drawImage(image,0,0,100,100);image.close();continue}
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    portrait3d(c,hero,look,false,true)
+   }
+  }
+  paintFaces();
   const bg=document.createElement('canvas');
   const [title,cols,rows,sea]=bloomMaps[map];
   root.style.setProperty('--sea',sea);
@@ -185,8 +225,8 @@ export function bloomGame(){
    const ratio=Math.min(document.body?.dataset?.graphics==='speed'?1:1.7,devicePixelRatio||1),unit=Math.ceil(k*ratio);
    if(board.width!==Math.round(W*ratio)||board.height!==Math.round(H*ratio)){board.width=Math.round(W*ratio);board.height=Math.round(H*ratio);coast(W,H,ratio,oy)}
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(scene,0,0,W,H);
-   const tag=g.tiles.join('');
-   if(cache!==tag||boardSize!==unit){paintBoard(bg,g,unit);cache=tag;boardSize=unit}
+   const same=boardSize===unit&&cache?.length===g.tiles.length;
+   if(!same||g.tiles.some((k,i)=>k!==cache[i])){paintBoard(bg,g,unit,same?cache:null);cache=g.tiles.slice();boardSize=unit}
    boardEdge(ctx,ox,oy,w*k,h*k,map);
    ctx.save();
    if(portrait){ctx.translate(ox+w*k,oy);ctx.rotate(Math.PI/2)}
@@ -299,9 +339,12 @@ export function bloomGame(){
    if(oldStatus!==txt){hp.textContent=txt;oldStatus=txt}
    if(oldTime!==seconds){timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');oldTime=seconds}
   }
+  // Screens above 60 Hz get 60 pictures, which halves the work on them.
+  const pacing=frameBudget({floor:1,emergencyFloor:1});
   function loop(now){
+   if(paused){last=now;frame=requestAnimationFrame(loop);return}
+   if(!pacing.due(now)){frame=requestAnimationFrame(loop);return}
    const dt=Math.max(0,Math.min(250,now-last));last=now;
-   if(paused){frame=requestAnimationFrame(loop);return}
    if(owner){
     const inputs=Object.fromEntries(getPlayers().map(p=>[p.id,p.ctrl]));inputs[me]=localInput();
     elapsed+=dt;

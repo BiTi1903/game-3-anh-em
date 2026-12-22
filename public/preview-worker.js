@@ -1,6 +1,7 @@
 let doll,fish,pets,portrait,school,resident;
 const tile=new OffscreenCanvas(100,100);
 async function paint(type,key){
+ if(type==='data-meal'||type==='data-stock')return (await import('./kitchen-preview.js')).kitchenPicture(type,key);
  if(type==='data-specimen'){
   if(!fish){const {specimenStudio}=await import('./fish-guide.js');fish=specimenStudio()}
   return fish.picture(key)
@@ -30,6 +31,11 @@ self.onmessage=async({data:{type,key,id}})=>{
    const mesh=swimmer(school,new Group(),{id:idFish,form,mark,rare},true,false,true);
    const vertices=mesh.attributes.position.data.array,indices=mesh.index.array;
    self.postMessage({id,image:{vertices,indices}},[vertices.buffer,indices.buffer]);
+   return
+  }
+  if(type==='rack-mesh'){
+   const data=(await import('./pantry-art.js')).rackModel(...key);
+   self.postMessage({id,image:data},Object.values(data).flatMap(part=>Object.values(part).map(array=>array.buffer)));
    return
   }
   if(type==='pet-mesh'){

@@ -35,7 +35,8 @@ try{
  await page.waitForSelector('#accountName');
  assert.equal(page.url(),invite);
  assert.equal(await page.getAttribute('link[rel=canonical]','href'),home);
- assert.ok(scripts.length<=3,'Unexpected login scripts: '+scripts.join(', '));
+ // launch, main, pack-profile and the part of it shared with the drawing worker.
+ assert.ok(scripts.length<=4,'Unexpected login scripts: '+scripts.join(', '));
  await click('#installGame');
  await click('#installGuide [data-device=android]');
  await page.waitForSelector('#androidApk .apkGet');
@@ -170,7 +171,7 @@ try{
  // Reduced motion starts the photo preview paused. Only moving scenes report FPS.
  assert.equal(await page.locator('#pause10').innerText(),'Tiếp tục');
  await click('#pause10');
- await page.waitForFunction(()=>/^[1-9]\d* FPS$/.test(document.querySelector('#fpsMeter')?.textContent));
+ await page.waitForFunction(()=>/^[1-9]\d* FPS( ·|$)/.test(document.querySelector('#fpsMeter')?.textContent));
  assert.equal(await page.locator('#fpsMeter').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
  await click('#modal .exit');
  await click('[data-act=settings]');await click('[data-act=showFps]');
