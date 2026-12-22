@@ -1,33 +1,34 @@
-import {inherited} from './pet-traits.js?v=00fbd7007e0b';
-import {brilliantCut} from './gem-cut.js?v=00fbd7007e0b';
-import {sculpted} from './sculpt.js?v=00fbd7007e0b';
-import {armSkin,legSkin} from './figure.js?v=00fbd7007e0b';
-import {hairOf,shirtOf} from './garment-colors.js?v=00fbd7007e0b';
-import {tailoring} from './tailoring.js?v=00fbd7007e0b';
-import {atelier} from './atelier.js?v=00fbd7007e0b';
-import {compactSurface,raw} from './mesh-lod.js?v=00fbd7007e0b';
-import {picture} from './picture.js?v=00fbd7007e0b';
-import {hairLocks} from './runway.js?v=00fbd7007e0b';
-import {gait} from './locomotion.js?v=00fbd7007e0b';
-import {makePet,animatePet,petGrowth} from './pets.js?v=00fbd7007e0b';
-import {velvet,plush} from './pet-look.js?v=00fbd7007e0b';
-import {adorn} from './finery.js?v=00fbd7007e0b';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=00fbd7007e0b';
-import * as T from './three.module.min.js?v=00fbd7007e0b';
-import {RoundedBoxGeometry} from './rounded.js?v=00fbd7007e0b';
-import {thumb} from './food-art.js?v=00fbd7007e0b';
-import {mealModel} from './meal-model.js?v=00fbd7007e0b';
+import {inherited} from './pet-traits.js?v=4099cc9392dd';
+import {brilliantCut} from './gem-cut.js?v=4099cc9392dd';
+import {sculpted} from './sculpt.js?v=4099cc9392dd';
+import {armSkin,legSkin} from './figure.js?v=4099cc9392dd';
+import {hairOf,shirtOf} from './garment-colors.js?v=4099cc9392dd';
+import {tailoring} from './tailoring.js?v=4099cc9392dd';
+import {atelier} from './atelier.js?v=4099cc9392dd';
+import {meshBatch} from './mesh-batch.js?v=4099cc9392dd';
+import {avatarDetail} from './avatar-detail.js?v=4099cc9392dd';
+import {fabricStore} from './fabric.js?v=4099cc9392dd';
+import {hairLocks} from './runway.js?v=4099cc9392dd';
+import {gait} from './locomotion.js?v=4099cc9392dd';
+import {makePet,animatePet,petGrowth} from './pets.js?v=4099cc9392dd';
+import {velvet,plush} from './pet-look.js?v=4099cc9392dd';
+import {adorn} from './finery.js?v=4099cc9392dd';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=4099cc9392dd';
+import {RoundedBoxGeometry} from './rounded.js?v=4099cc9392dd';
+import {thumb} from './food-art.js?v=4099cc9392dd';
+import {mealModel} from './meal-model.js?v=4099cc9392dd';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false,redraw,distant=false}={}){
- const fabrics=new Map();
- let refresh=0;
+export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}){
+ const detail=avatarDetail(avatar,compact);
+ const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
- const carve=(p,name,c,x=0,y=0,z=0)=>sculpt(p,name+(compact?'Lite':''),c,x,y,z);
+ const carve=(p,name,c,x=0,y=0,z=0)=>sculpt(p,name+(compact||detail?.lightCloth?'Lite':''),c,x,y,z);
  const satinSpec=new T.Color(0x302b39);
  const mat=c=>c.isMaterial?c:cached(materials,c.isColor?c.getHex():c,()=>new T.MeshPhongMaterial({color:c,shininess:18,specular:satinSpec}));
  const glow=c=>cached(materials,'g'+c,()=>new T.MeshBasicMaterial({color:c}));
@@ -37,22 +38,25 @@ export function studio({compact=false,redraw,distant=false}={}){
   return mesh(p,geo('sculpt:'+name,()=>sculpted(name)),c,x,y,z)
  }
  function box(p,x,y,z,w,h,d,c,r=0){
-  if(compact&&r<.035)r=0;
+  if((compact||detail)&&r<.035)r=0;
   const a=r?geo([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,1,r)):geo('cube',()=>new T.BoxGeometry());
   const m=mesh(p,a,c,x,y,z);if(!r)m.scale.set(w,h,d);return m
  }
  function cyl(p,x,y,z,r,h,c,b=r,n=28){
-  if(compact)n=Math.min(n,distant?7:r>=.20?16:10);
+  if(detail)n=Math.min(n,r>=.20?detail.edge:detail.smallEdge);
+  else if(compact)n=Math.min(n,distant?7:r>=.20?16:10);
   const ratio=b/r,shape=geo('c'+n+'-'+ratio,()=>new T.CylinderGeometry(1,ratio,1,n));
   const m=mesh(p,shape,c,x,y,z);m.scale.set(r,h,r);return m
  }
  function ball(p,x,y,z,a,b,d,c,seg=18){
-  if(compact)seg=Math.min(seg,distant?(Math.max(a,b,d)<.043?5:7):Math.max(a,b,d)>.30?14:8);
-  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(distant?3:compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
+  if(detail)seg=Math.min(seg,detail.segments(Math.max(a,b,d)));
+  else if(compact)seg=Math.min(seg,distant?(Math.max(a,b,d)<.043?5:7):Math.max(a,b,d)>.30?14:8);
+  const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(distant?3:detail||compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
  }
  function ring(p,x,y,z,r,t,c,flat=false,n=32){
-  if(compact)n=Math.min(n,distant?9:14);
-  const m=mesh(p,geo('r'+n+'-'+(t/r),()=>new T.TorusGeometry(1,t/r,compact?4:8,n)),c,x,y,z);
+  if(detail)n=Math.min(n,r>.16?detail.edge:detail.smallEdge);
+  else if(compact)n=Math.min(n,distant?9:14);
+  const m=mesh(p,geo('r'+n+'-'+(t/r),()=>new T.TorusGeometry(1,t/r,detail||compact?4:8,n)),c,x,y,z);
   m.scale.setScalar(r);if(flat)m.rotation.x=-pi/2;return m
  }
  function bar(p,start,end,r,c){
@@ -76,41 +80,16 @@ export function studio({compact=false,redraw,distant=false}={}){
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?2:4;return t
   })
  }
+ const fabrics=fabricStore({etc2,size:swatchSize,textures,materials,redraw});
  // Reuse one neutral weave across fabric colours. Small icons and CPU scenes
  // keep their single batched colour shader and never fetch this texture.
  function silk(color,pattern='brocade',tile=null){
   if(!redraw||typeof Image==='undefined')return color;
   const key=tile===null?pattern:pattern+'#'+tile;
   const pelt=pattern==='pet-weave'&&tile<3;
-  const map=tex(key,512,512,(g,w,h)=>{
+  const map=tex(key,swatchSize,swatchSize,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
-   if(!fabrics.has(pattern)){
-    const request=picture('art/'+pattern+'.webp');
-    fabrics.set(pattern,request);
-    // The sheet is large once decoded. Keep it only while neighbouring pieces
-    // of the same outfit are likely to ask for it.
-    request.then(image=>setTimeout(()=>{
-     if(fabrics.get(pattern)===request)fabrics.delete(pattern);
-     image?.close?.()
-    },4000))
-   }
-   fabrics.get(pattern).then(image=>{
-    if(!image)return;
-    const t=textures.get(key);
-    if(!t||t.image!==g.canvas)return;
-    if(tile===null){
-     g.globalAlpha=pattern==='wisteria'?1:.68;g.drawImage(image,0,0,w,h)
-    }else{
-     // Short plush. At full strength the drawn hairs grey out a pale coat.
-     if(pelt)g.globalAlpha=.46;
-     // The embroidered border separates the two rows at 47% in the gala artwork.
-     const x=image.width/2,split=Math.round(image.height*(pattern==='gala'?.47:.5));
-     const y=tile<2?0:split,hTile=tile<2?split:image.height-split;
-     g.drawImage(image,(tile%2)*x+3,y+3,x-6,hTile-6,0,0,w,h)
-    }
-    t.needsUpdate=true;
-    if(!refresh)refresh=requestAnimationFrame(()=>{refresh=0;redraw()})
-   })
+   fabrics.paint(g,key,pattern,tile,pelt)
   });
   // A pelt is tinted per vertex once the whole animal is assembled.
   const dyed=m=>{if(pelt)m.userData.coat=color;return m};
@@ -150,118 +129,11 @@ export function studio({compact=false,redraw,distant=false}={}){
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
- const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
- const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
- // Pack a skinned mesh and rigid attachments in the same bind space.
- // The original spine keeps its blended weights. Each attachment follows
- // the corresponding bone, including when the rig is mirrored.
- function bindParts(body,joints){
-  const bindings=new Map([[body,-1]]);
-  for(const [part,index] of joints)part.traverse(m=>{if(m.isMesh)bindings.set(m,index)});
-  body.geometry=mergeParts(body.parent,false,null,bindings)
- }
- function mergeParts(p,unlit,proxy,bindings,step){
-  // A distant, rigid snapshot keeps the source rig intact for instant promotion.
-  // Input may already contain vertex-coloured batches from several moving joints.
-  p.updateWorldMatrix(true,true);
-  const inverse=p.matrixWorld.clone().invert(),all=[];let gems;
-  // The hair cap, fringe and curls use a common material and UV map.
-  // Preserve their UVs instead of issuing a draw call for every strand.
-  const woven=unlit?.isMaterial?unlit:null;
-  p[proxy?'traverseVisible':'traverse'](m=>{
-   if(!m.isMesh)return;
-   const mat=m.material;
-   // Gem facets keep their specular material. Only static reflections can
-   // share an emissive batch. Twinkles and the rotating crown stay independent.
-   if(!bindings&&!proxy&&!woven&&unlit!==true&&m.userData.inlay){
-    const key=mat.isMeshBasicMaterial?true:mat;
-    gems??=new Map();
-    if(!gems.has(key))gems.set(key,[]);
-    gems.get(key).push(m);m.userData.inlay=false;
-    return
-   }
-   const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
-   if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
-   all.push(m)
-  }});
-  if(gems)for(const [key,parts] of gems){
-   if(parts.length>1)packParts(p,inverse,parts,key===true?{unlit:true}:{facet:key})
-  }
-  if(all.length)return packParts(p,inverse,all,{unlit,woven,proxy,bindings,step})
- }
- function packParts(p,inverse,all,{unlit,woven,proxy,bindings,step,facet}){
-  const stride=woven?8:9;
-  let n=0,vertices=0;
-  for(const {geometry:g} of all){
-   vertices+=g.attributes.position.count;n+=(g.index||g.attributes.position).count
-  }
-  if(!n)return;
-  // Preserve shared vertices of indexed primitives when merging static geometry.
-  const indices=vertices>65535?new Uint32Array(n):new Uint16Array(n);
-  const joints=bindings&&new Uint16Array(vertices*4),weights=bindings&&new Float32Array(vertices*4);
-  const a=new Float32Array(vertices*stride);let offset=0,cursor=0;
-  for(const m of all){
-   const matrix=new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld);
-   const normal=new T.Matrix3().getNormalMatrix(matrix),g=m.geometry,c=m.material.color;
-   const total=(g.index||g.attributes.position).count;
-   const base=offset/stride,mirrored=matrix.determinant()<0;
-   if(bindings){
-    const bone=bindings.get(m);
-    if(bone===-1){
-     joints.set(g.attributes.skinIndex.array,base*4);
-     weights.set(g.attributes.skinWeight.array,base*4)
-    }else for(let i=base*4,end=i+g.attributes.position.count*4;i<end;i+=4){
-     joints[i]=bone;weights[i]=1
-    }
-   }
-   // A mirrored piece loses its negative scale after merging. Reverse winding
-   // here so the renderer still culls the back of the left curl, thumb and wing.
-   const source=g.index?.array;
-   for(let i=0;i<total;i++){
-    const j=mirrored?i+2-2*(i%3):i;
-    indices[cursor++]=base+(source?source[j]:j)
-   }
-   // This runs for every vertex of a new outfit, pet or fish, on the frame that
-   // shows it. Work on the raw arrays instead of one vector object per read.
-   const count=g.attributes.position.count,e=matrix.elements,q=normal.elements;
-   const pos=raw(g.attributes.position),nor=raw(g.attributes.normal);
-   const extra=woven?raw(g.attributes.uv):(proxy||bindings)&&g.attributes.color?raw(g.attributes.color):null;
-   for(let k=0;k<count;k++,offset+=stride){
-    let i=pos.offset+k*pos.stride,x=pos.array[i],y=pos.array[i+1],z=pos.array[i+2];
-    const w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);
-    a[offset]=(e[0]*x+e[4]*y+e[8]*z+e[12])*w;
-    a[offset+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*w;
-    a[offset+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*w;
-    i=nor.offset+k*nor.stride;x=nor.array[i];y=nor.array[i+1];z=nor.array[i+2];
-    const nx=q[0]*x+q[3]*y+q[6]*z,ny=q[1]*x+q[4]*y+q[7]*z,nz=q[2]*x+q[5]*y+q[8]*z;
-    const unit=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
-    a[offset+3]=nx*unit;a[offset+4]=ny*unit;a[offset+5]=nz*unit;
-    if(extra){
-     i=extra.offset+k*extra.stride;
-     a[offset+6]=extra.array[i];a[offset+7]=extra.array[i+1];
-     if(!woven)a[offset+8]=extra.array[i+2]
-    }else{a[offset+6]=c.r;a[offset+7]=c.g;a[offset+8]=c.b}
-   }
-   if(!proxy){if(!m.isSkinnedMesh)m.removeFromParent();if(!g.shared)g.dispose()}
-  }
-  const [packed,order]=step?compactSurface(a,indices,step):[a,indices];
-  const b=new T.BufferGeometry(),data=new T.InterleavedBuffer(packed,stride);
-  ['position','normal',woven?'uv':'color'].forEach((key,i)=>b.setAttribute(key,new T.InterleavedBufferAttribute(data,key==='uv'?2:3,i*3)));
-  b.setIndex(new T.BufferAttribute(order,1));
-  if(bindings){
-   b.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
-   b.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
-   return b
-  }
-  if(woven||facet)return mesh(p,b,woven||facet,0,0,0);
-  if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
-  mesh(proxy||p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
- }
+ const {batch,snapshot,bindParts}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
- function dispose(p){if(refresh)cancelAnimationFrame(refresh);fabrics.clear();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
+ function dispose(p){fabrics.dispose();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  function plant(p,x,y,z,s=1,c=ivory){
   const a=group(p,x,y,z);a.scale.setScalar(s);shade(a,0,.008,0,.72);
   cyl(a,0,.16,0,.21,.32,c,.155);cyl(a,0,.316,0,.22,.066,c);
@@ -352,7 +224,8 @@ export function studio({compact=false,redraw,distant=false}={}){
   g.userData.twinkle=true;
   return g
  }
- const tailor=tailoring({compact,geo,mesh,bar,ball,box});
+ const lightCloth=compact||!!detail?.lightCloth;
+ const tailor=tailoring({compact:lightCloth,geo,mesh,bar,ball,box});
  function chef(parent,hero,look=[],name='',customer=false,armed=false,hands=null,rig=null,mastery=0,base=null){
   const rigged=!!rig,arenaKit=rig==='arena';
   if(hero===0||hero===1)look=lookFor(hero,look);
@@ -387,9 +260,9 @@ export function studio({compact=false,redraw,distant=false}={}){
    const leg=joint('leg'+u,a,.132*u,.47,0);limbs.push(leg);
    const sock=skirt===2?(bottom||0x3364a2):skirt===4?ivory:skin;
    const shin=joint('shin'+u,leg,0,-.185,0);knees.push(shin);
-   if(base)base.part('sock'+u+':'+sock,leg,()=>legSkin(leg,shin,sock,compact));
-   else legSkin(leg,shin,sock,compact);
-   if(skirt!==2)cyl(shin,0,-.074,0,.092,.109,trim);
+   if(base)base.part('sock'+u+':'+sock,leg,()=>legSkin(leg,shin,sock,lightCloth));
+   else legSkin(leg,shin,sock,lightCloth);
+   if(skirt!==2)cyl(shin,0,-.074,-.004,.099,.109,trim);
    if(skirt===0||skirt===2||skirt===4){
     const denim=bottom||(skirt===2?0x4568a4:navy);
     cyl(leg,0,-.096,0,.129,.142,denim,.119);
@@ -402,14 +275,14 @@ export function studio({compact=false,redraw,distant=false}={}){
    const elbow=joint('elbow'+u,arm,.04*u,-.137,.041),wrist=joint('wrist'+u,elbow,-.04*u,.137,-.041);
    wrists.push(elbow);arm.wrist=wrist;
    const glove=hands?.indices[0]?hands.palette[0]:skin;
-   if(base)base.part(['arm',u,glove,skin,classic?cloth:'bare'].join(':'),arm,()=>armSkin(arm,elbow,u,glove,skin,cloth,classic,compact));
-   else armSkin(arm,elbow,u,glove,skin,cloth,classic,compact);
+   if(base)base.part(['arm',u,glove,skin,classic?cloth:'bare'].join(':'),arm,()=>armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth));
+   else armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth);
    if(classic&&coat<4){
     const sleeve=carve(arm,'cuff',cloth,.019*u,.004,.014);
     sleeve.rotation.set(-.19,0,.24*u);
     const cord=ring(arm,.036*u,-.117,.044,.114,.009,coat===1?0xd77c84:ivory,true,16);
     cord.rotation.z=u*.27;
-    if(!compact){
+    if(!lightCloth){
      // Piping and a small inset fastener, batched with the upper sleeve.
      const edge=ring(arm,.031*u,-.095,.04,.116,.005,trim,true,16);
      edge.rotation.z=cord.rotation.z;
@@ -419,9 +292,9 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
    if(classic&&coat<4)bar(wrist,[u*.044,-.144,.044],[u*.057,-.186,.058],.106,trim);
    if(coat===1||coat===2)bar(arm,[u*.035,-.115,.036],[u*.039,-.127,.04],.105,bottom||trim);
-   if(!hands&&!compact)sculpt(wrist,'thumb',glove,u*.014,-.247,.127).rotation.z=-u*.47;
+   if(!hands&&!lightCloth)sculpt(wrist,'thumb',glove,u*.014,-.247,.127).rotation.z=-u*.47;
    else if(!hands)ball(wrist,u*.009,-.242,.121,.036,.05,.037,glove,12).rotation.z=-u*.45;
-   if(!hands&&!compact)for(let j=0;j<4;j++){
+   if(!hands&&!lightCloth)for(let j=0;j<4;j++){
     const offset=(j-1.5)*.035;
     ball(wrist,u*(.066+offset),-.299+.01*Math.abs(j-1.5),.11-.013*j,.024,.037+(j===1?.006:0),.029,skin,10).rotation.z=u*.15
    }
@@ -525,7 +398,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    const pinion=group(a,u*.214,.656,-.252);
    for(let i=0;i<4;i++){
     const c=wing===4?[red,brass,green,0x9369ea][i]:[0,ivory,0xad86f8,0x423667][wing];
-    if(compact)ball(pinion,u*(.12+i*.054),i*.086,.01,.099,.231,.063,c).rotation.z=-u*(.73+i*.052);
+    if(lightCloth)ball(pinion,u*(.12+i*.054),i*.086,.01,.099,.231,.063,c).rotation.z=-u*(.73+i*.052);
     else{
      const feather=sculpt(pinion,'flight',c,u*.03,i*.048,.01*i);
      feather.scale.set(u,1+i*.08,1);
@@ -637,7 +510,7 @@ export function studio({compact=false,redraw,distant=false}={}){
   if(hero===1&&style===0&&!cap&&!funHat&&!tiara){
    for(const s of [-1,1])ball(top,s*.048,.425,.046,.063,.124,.072,color).rotation.z=-s*.74
   }
-  if(!compact)for(const s of [-1,1]){
+  if(!lightCloth)for(const s of [-1,1]){
    const curl=group(top,.359*s,.222,.222);
    const lock=sculpt(curl,'curl',color);
    lock.scale.set(s,style>=12?1.25:hero?.61:.86,1);

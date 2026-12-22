@@ -1,0 +1,340 @@
+import {fittingRig} from './fitting-rig.js?v=4099cc9392dd';
+import {showScenery} from './fashion-scenes.js?v=4099cc9392dd';
+import {present} from './frame-meter.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=4099cc9392dd';
+import {petAction,petBounds} from './pets.js?v=4099cc9392dd';
+import {studio} from './models.js?v=4099cc9392dd';
+import {frameBudget} from './frame-budget.js?v=4099cc9392dd';
+import {rendererFor,software,constrained,softwareDriver} from './render.js?v=4099cc9392dd';
+import {idleSlot} from './render-idle.js?v=4099cc9392dd';
+
+// A single mobile outfit can be assembled before the touch, with no new GL
+// context, texture requests or animation loop. Park only the currently worn
+// look. Other players, poses and quality levels must not borrow its skeleton.
+let standby;
+function clearStandby(){
+ if(!standby)return;
+ clearTimeout(standby.timer);
+ standby.kit.dispose(standby.model.a);
+ standby=null
+}
+function prepareOutfit(hero,look){
+ clearStandby();
+ const kit=studio({compact:true,avatar:'portrait'}),base=fittingRig(kit.clear);
+ const model=kit.chef(new T.Group(),hero,look,'',true,false,null,null,0,base);
+ const bounds=new T.Box3().setFromObject(model.a);
+ standby={kit,model,bounds,base,key:hero+'|'+look,timer:setTimeout(clearStandby,45000)}
+}
+function takeOutfit(initial){
+ if(!initial||standby?.key!==initial.hero+'|'+initial.look)return null;
+ const ready=standby;standby=null;clearTimeout(ready.timer);return ready
+}
+
+export function stage(canvas,thumb=false,tile=false,onFrame,initial){
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.02,20);
+ const limited=thumb||constrained(),mirror=canvas.closest?.('.mirror');
+ if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
+ const cache=new Map();
+ const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
+ // Small previews cannot amortize GPU shader compilation on software GL.
+ const raster=thumb||(lobby||petStage)&&softwareDriver();
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
+ let prepared=mirror&&limited?takeOutfit(initial):null;
+ const S=prepared?.kit??studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact:thumb||limited||!!renderer.cpu,
+  etc2:!thumb&&!limited&&!renderer.cpu&&renderer.extensions.has('WEBGL_compressed_texture_etc'),
+  redraw:!thumb&&!limited&&!renderer.cpu?render:undefined});
+ const base=mirror&&!canvas.closest('.posesView')?prepared?.base??fittingRig(S.clear):null;
+ function release(entry){
+  if(entry.outfit)base.release(entry.outfit);
+  else S.clear(entry.model.a)
+ }
+ const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
+ const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
+ const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
+ scene.add(light,rim,bounce,new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58));
+ let displayPose=0;
+ function poseAngle(pose){
+  if(pose===17)return -1.92;
+  if(pose!==15)return 0;
+  if(reduced||thumb)return .65;
+  const t=Math.min(1,(stamp%4200)/2400);
+  return Math.PI*2*t*t*(3-2*t)
+ }
+ let model,angle=-.15,zoom=false,tilt=0,bounds,bufferWidth,bufferHeight,bufferScale,frame=0,stamp=0;
+ const fitting=!!canvas.closest?.('.fitView');
+ const others=new Map();
+ let guests,guestFrame=0;
+ let lineup=[],self=0;
+ // Reuse each rig across heartbeats, changing it only when the seat's outfit changes.
+ function group(members,me){
+  lineup=members;self=me;
+  cancelAnimationFrame(guestFrame);guestFrame=0;
+  const active=new Set(members.map(p=>p.id));
+  for(const [id,other] of others)if(!active.has(id)||id===me){
+   guests.clear(other.a);other.a.removeFromParent();others.delete(id)
+  }
+  const queue=[];
+  for(const p of members){
+   if(p.id===me)continue;
+   const key=p.hero+':'+p.look;
+   const old=others.get(p.id);if(old?.key===key)continue;
+   queue.push({p,old,key})
+  }
+  canvas.dataset.players=members.length;
+  function next(){
+   guestFrame=0;
+   const {p,old,key}=queue.shift();
+   if(old){guests.clear(old.a);old.a.removeFromParent()}
+   guests??=studio({compact:true,avatar:'guest'});
+   const other=guests.chef(scene,p.hero,p.look,'',true,false);
+   other.bounds=new T.Box3().setFromObject(other.a);
+   other.key=key;others.set(p.id,other);
+   if(queue.length)guestFrame=requestAnimationFrame(next);
+   render()
+  }
+  if(queue.length)next();else render()
+ }
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
+ const preview=lobby||mirror||petStage;
+ const garden=petStage?.closest('.skyFarm');
+ let quiet=false;
+ // Don't submit a backlog of identical idle poses while the GPU is
+ // compiling the first outfit, resizing, or busy with a previous frame.
+ const gl=preview&&!renderer.cpu?renderer.getContext():null;
+ let fence=null;
+ function releaseFence(){
+  if(fence){gl.deleteSync(fence);fence=null}
+ }
+ const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
+ let nap=0;
+ function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
+ let tap=-1,zone=0,swivel=0,resting=false,lastInput=0;
+ function wake(){
+  lastInput=performance.now();
+  if(!resting)return;
+  resting=false;bufferScale=0;pacing.reset();frame=requestAnimationFrame(animate)
+ }
+ function react(y){
+  if(!model?.top||reduced||renderer.cpu)return;
+  wake();zone=y;tap=performance.now();
+  halt();frame=requestAnimationFrame(animate)
+ }
+ let lastPose='',transition;
+ const joints=actor=>[actor.top,...actor.limbs,...actor.wrists];
+ function tweenPose(now){
+  const {from,to,start}=transition;
+  const t=Math.max(0,Math.min(1,(now-start)/380));
+  const ease=t*t*(3-2*t);
+  joints(model).forEach((part,i)=>part.quaternion.slerpQuaternions(from[i],to[i],ease));
+  if(t===1)transition=null
+ }
+ function render(){
+  if(!model)return;
+  // A tile is a square preview. Its size is 100 unless the caller asks for more.
+  const edge=tile===true?100:tile;
+  const w=edge||canvas.clientWidth||350,h=edge||canvas.clientHeight||360;
+  const crop=Array.isArray(zoom)?zoom:null;
+  const scale=model.a.scale.y;
+  const focus=zoom&&!crop;
+  const petView=model.a.name==='pet';
+  const portrait=petView&&tile&&!crop;
+  // Fill the companion's own stage, with just enough headroom for a jump.
+  const parlour=petView&&!tile&&!!crop;
+  const target=crop&&!parlour?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
+  const width=Math.max(Math.abs(bounds.max.x),Math.abs(bounds.min.x),Math.abs(bounds.min.z),Math.abs(bounds.max.z));
+  const spacing=lineup.length>2?1.34:1.48;
+  let groupMinX=Infinity,groupMaxX=-Infinity,groupMinY=bounds.min.y,groupMaxY=bounds.max.y;
+  if(others.size){
+   for(const [i,p] of lineup.entries()){
+    const b=p.id===self?bounds:others.get(p.id)?.bounds??bounds;
+    if(!b)continue;
+    const x=(i-(lineup.length-1)/2)*spacing;
+    const pad=Math.max(Math.abs(b.min.z),Math.abs(b.max.z))*.18;
+    groupMinX=Math.min(groupMinX,x+b.min.x-pad);
+    groupMaxX=Math.max(groupMaxX,x+b.max.x+pad);
+    groupMinY=Math.min(groupMinY,b.min.y);
+    groupMaxY=Math.max(groupMaxY,b.max.y)
+   }
+  }
+  const hasGroup=others.size&&Number.isFinite(groupMinX);
+  const half=((hasGroup?groupMaxY:bounds.max.y)-(hasGroup?groupMinY:bounds.min.y))/2;
+  const span=portrait?half*1.05:parlour?Math.min(half*1.5,crop[1]):crop?crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
+  const margin=fitting?Math.min(w*.22,54):0;
+  const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,(lineup.length-1)*.74+.92)*1.1:0;
+  const need=portrait?(bounds.max.x-bounds.min.x)*.53:parlour?Math.min(width*1.16,crop[1]):hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
+  const a=Math.max(span,need*h/(w-2*margin),tilt&&!crop?Math.hypot(half,width)*1.08:0);
+  cam.left=-a*w/h;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
+  const camX=hasGroup?(groupMinX+groupMaxX)/2:portrait?(bounds.max.x+bounds.min.x)/2:0;
+  cam.position.set(camX,(lobby?(hasGroup?groupMinY:bounds.min.y)+a*.92:target)+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
+  cam.updateProjectionMatrix();model.a.rotation.y=angle+poseAngle(displayPose)+(idle?Math.sin(stamp*.00085)*.14:0);
+  if(lobby){
+   for(const [i,p] of lineup.entries()){
+    const rig=p.id===self?model:others.get(p.id);
+    if(!rig)continue;
+    const offset=i-(lineup.length-1)/2;
+    rig.a.position.x=offset*spacing;
+    rig.a.position.z=-Math.abs(offset)*.25;
+    rig.a.rotation.y=angle+poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
+    if(p.id!==self&&idle&&!limited){
+     rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
+    }
+   }
+   if(!others.size)model.a.position.x=model.a.position.z=0
+  }
+  // Preserve thin features on small previews. Once motion stops, spend
+  // the available pixel budget on a single crisp still.
+  const still=preview&&(reduced||resting);
+  const resolution=thumb||renderer.cpu||still?1:pacing.scale;
+  if(bufferWidth!==w||bufferHeight!==h||bufferScale!==resolution){
+   bufferWidth=w;bufferHeight=h;bufferScale=resolution;
+   if(renderer.cpu)renderer.setSize(w,h,false);
+   else{
+    const quality=limited?(still?1.5:1):document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2;
+    const pixels=still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1;
+    const ratio=Math.min(quality,pixels,Math.sqrt((limited?310000:960000)/(w*h)));
+    const density=preview?Math.max(Math.min(1,ratio),resolution*ratio):resolution*ratio;
+    renderer.setDrawingBufferSize(w,h,density)
+   }
+  }
+  for(const o of others.values())o.animate?.(stamp/1000);
+  if(idle&&model.top){
+   // Soft idle pose, independent of accessory animations or manual rotation.
+   const breath=Math.sin(stamp*.00245);
+   model.top.position.y=model.headY+.008*breath;
+   model.top.rotation.y=(displayPose===17?.88:0)+.065*Math.sin(stamp*.00121);
+   const pulse=tap<0?0:Math.sin(Math.PI*Math.min(1,Math.max(0,stamp-tap)/720));
+   model.top.rotation.y+=swivel;
+   swivel*=.82;
+   model.top.position.y+=pulse*(zone<.45?-.048:.018);
+   model.a.position.y=.005*(1+breath)+(zone>=.45?.095:0)*pulse;
+   if(!displayPose&&!transition){
+    const sway=Math.sin(stamp*.00151+.8);
+    model.top.rotation.x=.022*sway;
+    model.top.rotation.z=.02*breath+(zone<.45?.21:0)*pulse;
+    model.limbs[1].rotation.x=.035*sway;
+    model.limbs[1].rotation.z=-.028*(1+breath);
+    model.limbs[3].rotation.x=-.035*sway;
+    model.limbs[3].rotation.z=(limited?0:.035*(1+breath))+(zone>=.45?pulse*(1.96+.28*Math.sin(stamp*.027)):0)
+   }
+  }
+  renderer.render(scene,cam);
+  if(gl?.fenceSync){
+   releaseFence();fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  }
+ }
+ function animate(now){
+  // The garden's ResizeObserver resumes this canvas when its tab returns.
+  if(!canvas.isConnected||petStage&&!canvas.clientWidth){frame=0;return}
+  frame=requestAnimationFrame(animate);
+  if(document.hidden||document.querySelector(lobby?'dialog[open],#lobby[data-opening],#lobby[hidden]':'.farmPopup[open]')){
+   // Covered by another screen. Look again a few times a second, so the
+   // garden, the islands and the tank have every frame to themselves.
+   pacing.reset();stamp=now;halt();frame=-1;
+   nap=setTimeout(()=>{frame=requestAnimationFrame(animate)},200);return
+  }
+  if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
+  if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
+  if(garden){
+   const slow=pacing.scale<=.75||pacing.fps<=30;
+   if(slow!==quiet&&(slow||pacing.scale===1)){
+    quiet=slow;garden.classList.toggle('quietGarden',quiet)
+   }
+  }
+  // A stalled fitting room should not keep redrawing an idle pose at half resolution.
+  if(mirror&&!onFrame&&!transition&&pacing.scale<.875&&now-lastInput>1600){
+   halt();resting=true;bufferScale=0;render();return
+  }
+  if(transition){
+   tweenPose(now);
+   if(!transition&&!model.animated&&!model.a.animated&&!idle)halt()
+  }
+  if(onFrame?.(now-stamp))return;
+  stamp=now;(model.animate||model.a.animate)?.(now/1000);render();present(canvas,now)
+ }
+ // Few outfits have cut gems. Start on their two materials with the first
+ // outfit, or the first gem set the player tries freezes the mirror.
+ const warmJob=idleSlot();
+ let warmed=false;
+ function warm(){
+  warmed=true;
+  const sample=new T.Group();
+  S.jewel(sample,0,0,0,.1,1);
+  if(renderer.compileAsync)renderer.compileAsync(sample,cam,scene).catch(()=>{}).finally(()=>S.clear(sample));
+  else{renderer.compile(sample,cam,scene);S.clear(sample)}
+ }
+ function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
+  if(mirror)showScenery(mirror,l);
+  const pose=i+'|'+l+'|'+armed+'|'+mastery+'|'+lineage;
+  if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
+  const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
+   joints(model).map(part=>part.quaternion.clone()):null;
+  transition=null;lastInput=performance.now();
+  if(resting){resting=false;bufferScale=0}
+  const previous=lastPose;lastPose=pose;tap=-1;halt();
+  const cached=cache.get(pose);
+  cache.delete(pose);
+  let evicted=null;
+  if(model){
+   model.a.removeFromParent();
+   if(mirror&&!from){
+    cache.set(previous,{model,bounds,outfit:base?.park()});
+    if(cache.size>(limited?4:8)){
+     const [key,entry]=cache.entries().next().value;
+     cache.delete(key);evicted=entry
+    }
+   }else S.clear(model.a)
+  }
+  if(evicted)setTimeout(()=>release(evicted),0);
+  const ready=prepared&&!armed&&!mastery&&!lineage&&prepared.key===i+'|'+l?prepared:null;
+  if(prepared&&!ready)base.release(base.park());
+  prepared=null;
+  if(ready){model=ready.model;scene.add(model.a)}
+  else if(cached){model=cached.model;if(cached.outfit)base.restore(cached.outfit);scene.add(model.a)}
+  else model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery,base);
+  displayPose=i===-1?0:l[38];
+  if(displayPose===15)model.animated=true;
+  bounds=ready?.bounds||cached?.bounds||(i===-1?petBounds(model.a):new T.Box3().setFromObject(model.a));zoom=face;
+  if(from&&model.limbs){
+   const start=performance.now();
+   transition={from,to:joints(model).map(part=>part.quaternion.clone()),start};
+   tweenPose(start)
+  }
+  render();
+  if(mirror&&!warmed&&!renderer.cpu)warmJob.schedule(warm);
+  if(lobby&&limited){
+   clearStandby();
+   const look=l.slice();
+   warmJob.schedule(()=>{
+    if(canvas.isConnected&&canvas.clientWidth&&!document.querySelector('dialog[open],#lobby[data-opening],#lobby[hidden]'))prepareOutfit(i,look)
+   })
+  }
+  if(petStage)present(canvas,performance.now());
+  if(!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle))frame=requestAnimationFrame(animate)
+ }
+ return {software:!!renderer.cpu,react,dress,group,framing:()=>[cam.position.y,cam.top],
+  resize(){
+   if(canvas.clientWidth===bufferWidth&&canvas.clientHeight===bufferHeight&&(!petStage||frame))return;
+   render();
+   if(petStage&&model&&!frame&&!reduced){
+    pacing.reset();frame=requestAnimationFrame(animate)
+   }
+  },
+  interact:k=>petAction(model?.a,k),
+  view(yaw,pitch,close,defer=false){angle=yaw;tilt=pitch;zoom=close;if(!tile&&!defer)render()},
+  turn(dx){
+   if(idle){wake();swivel=Math.max(-.16,Math.min(.16,-dx*.49))}
+   angle+=dx;if(!idle)render()
+  },
+  front(back=false){angle=back?Math.PI-.15:-.15},
+  dispose(){
+   halt();cancelAnimationFrame(guestFrame);warmJob.cancel();releaseFence();
+   for(const entry of cache.values())release(entry);
+   cache.clear();
+   if(lobby)clearStandby();
+   if(prepared){S.clear(prepared.model.a);prepared=null}
+   if(guests){for(const a of others.values()){guests.clear(a.a);a.a.removeFromParent()}others.clear();guests.dispose(new T.Group())}
+   S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
+  }
+ }
+}

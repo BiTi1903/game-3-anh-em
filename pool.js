@@ -1,5 +1,5 @@
-import {present} from './frame-meter.js?v=00fbd7007e0b';
-import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=00fbd7007e0b';
+import {present} from './frame-meter.js?v=4099cc9392dd';
+import {rack,physics,strike,step,R,W,H,live} from './pool-physics.js?v=4099cc9392dd';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -225,7 +225,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=00fbd7007e0b')).request;
+   request??=(await import('./duels.js?v=4099cc9392dd')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}

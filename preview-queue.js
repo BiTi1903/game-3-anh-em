@@ -14,10 +14,10 @@ export function warmPreviews(){
  if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=00fbd7007e0b',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=4099cc9392dd',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
-    if(!resolve){data.image?.close();return}
+    if(!resolve){data.image?.close?.();return}
     requests.delete(data.id);resolve(data.image);
     if(!requests.size){clearTimeout(expiry);expiry=setTimeout(retire,8000)}
    };

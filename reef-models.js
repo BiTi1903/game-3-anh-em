@@ -1,8 +1,9 @@
-import {sculpted} from './sculpt.js?v=00fbd7007e0b';
-import {reefData} from './reef-data.js?v=00fbd7007e0b';
-import * as T from './three.module.min.js?v=00fbd7007e0b';
-import {group} from './models.js?v=00fbd7007e0b';
-import {species} from './aquarium.js?v=00fbd7007e0b';
+import {sculpted} from './sculpt.js?v=4099cc9392dd';
+import {reefData} from './reef-data.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=4099cc9392dd';
+import {schoolKey,preparedSchool} from './school-cache.js?v=4099cc9392dd';
+import {group} from './models.js?v=4099cc9392dd';
+import {species} from './aquarium.js?v=4099cc9392dd';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -282,11 +283,10 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
 export function schoolModels(kit,cpu=false){
  const templates=new Map();
  return function distant(parent,fish){
-  const {id,form=0,mark=0,rare}=fish;
-  const key=[id,form,mark,!!rare].join('/');
+  const {id}=fish,key=schoolKey(fish);
   let entry=templates.get(key);
   if(!entry){
-   const geometry=swimmer(kit,new T.Group(),fish,true,false,true);
+   const geometry=preparedSchool(key)??swimmer(kit,new T.Group(),fish,true,false,true);
    geometry.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
    entry={geometry,refs:0};templates.set(key,entry)
   }

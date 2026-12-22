@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=00fbd7007e0b';
-import {raw} from './mesh-lod.js?v=00fbd7007e0b';
+import * as T from './three.module.min.js?v=4099cc9392dd';
+import {raw} from './mesh-lod.js?v=4099cc9392dd';
 
 // Shared face and coat of all 32 companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.
@@ -142,6 +142,8 @@ export function velvet(rig,skin){
     const v=j===0?c.r:j===1?c.g:c.b,shaded=v*(1-under+under*shadow[j]*(.46+.54*v/top));
     out[i+j]=shaded+(1-shaded)*sky*top
    }
+   // raw() returns a decoded copy for packed colours. Write back to the GPU attribute.
+   if(color.normalized)color.setXYZ(k,out[i],out[i+1],out[i+2])
   }
   color.needsUpdate=true
  })

@@ -1,15 +1,16 @@
-import {outingScene} from './outing-scene.js?v=00fbd7007e0b';
-import {changeCharm} from './island-companion.js?v=00fbd7007e0b';
-import {present} from './frame-meter.js?v=00fbd7007e0b';
-import {park} from './park.js?v=00fbd7007e0b';
-import * as T from './three.module.min.js?v=00fbd7007e0b';
-import {studio,group} from './models.js?v=00fbd7007e0b';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=00fbd7007e0b';
-import {constrained} from './render.js?v=00fbd7007e0b';
-import {offscreen} from './preview-queue.js?v=00fbd7007e0b';
-import {picture} from './picture.js?v=00fbd7007e0b';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=00fbd7007e0b';
-import {buildIsland} from './pet-islands.js?v=00fbd7007e0b';
+import {whenIdle} from './render-idle.js?v=4099cc9392dd';
+import {outingScene} from './outing-scene.js?v=4099cc9392dd';
+import {changeCharm} from './island-companion.js?v=4099cc9392dd';
+import {present} from './frame-meter.js?v=4099cc9392dd';
+import {park} from './park.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=4099cc9392dd';
+import {studio,group} from './models.js?v=4099cc9392dd';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=4099cc9392dd';
+import {constrained} from './render.js?v=4099cc9392dd';
+import {offscreen} from './preview-queue.js?v=4099cc9392dd';
+import {picture} from './picture.js?v=4099cc9392dd';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=4099cc9392dd';
+import {buildIsland} from './pet-islands.js?v=4099cc9392dd';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -223,37 +224,56 @@ export function habitatScene(user){
  const reserve=new Map();
  // Swap a visible rig only after a frame has reached the screen. Rapid
  // selection changes cancel the pending upgrade and keep the live poses.
- let idleRig,primeAfterDraw=false;
+ let idleRig,swapTimer,primeAfterDraw=false;
  function cancelPrime(){
-  if(idleRig!=null)window.cancelIdleCallback?.(idleRig);
+  idleRig?.();clearTimeout(swapTimer);
   idleRig=null
  }
  function promote(){
   const a=actors.get(active);
-  if(small||!highlight||!a||a.maker===kit||idleRig!=null||paused||quest||!window.requestIdleCallback)return;
-  idleRig=requestIdleCallback(deadline=>{
+  if(small||!highlight||!a||idleRig!=null||paused||quest)return;
+  idleRig=whenIdle(room=>{
    idleRig=null;
    if(actors.get(active)!==a||!host?.isConnected||hidden||document.hidden||cover?.open||quest||paused)return;
-   if(deadline.timeRemaining()<9||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
+   if(!room||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
     primeAfterDraw=true;return
    }
+   // Return the last close-up to its cached rig outside the tap handler.
+   for(const old of actors.values()){
+    if(old===a||old.maker!==kit)continue;
+    if(old.reactUntil>performance.now()){
+     if(a.maker===kit){
+      clearTimeout(swapTimer);
+      swapTimer=setTimeout(()=>{primeAfterDraw=true;wake()},Math.max(20,old.reactUntil-performance.now()+16))
+     }
+     continue
+    }
+    if(!reserve.has(tokenFor(old.id,old.grade,old.mastery,old.kin,false))&&a.maker!==kit)continue;
+    swapRig(old);primeAfterDraw=true;return
+   }
+   if(a.maker===kit)return;
    // Build the detailed pet first and give the driver time to compile its
    // materials. The visible pet keeps moving, and the swap itself is cheap.
    if(!reserve.has(tokenFor(a.id,a.grade,a.mastery,a.kin,true))){
     const next=make(a.id,a.grade,a.mastery,a.kin,true);
     retire(next);
-    setTimeout(()=>{
-     if(host&&actors.get(active)===a){primeAfterDraw=true;wake()}
+    swapTimer=setTimeout(()=>{
+     if(host&&highlight&&actors.get(active)===a){primeAfterDraw=true;wake()}
     },200);
     return
    }
-   const {button,index,x,z,reactUntil,goalX,goalZ,until}=a;
-   actors.delete(a.id);retire(a);
-   const upgraded=attach(button,index);
-   place(upgraded);Object.assign(upgraded,{x,z,goalX,goalZ,until});
-   if(reactUntil>performance.now()){upgraded.reactUntil=reactUntil;upgraded.rig.react('pet')}
-   trimReserve();dirty=true;wake()
+   swapRig(a);primeAfterDraw=true
   })
+ }
+ function swapRig(a){
+  const {button,index,x,z,reactUntil,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination}=a;
+  actors.delete(a.id);retire(a);
+  const next=attach(button,index);
+  place(next);
+  Object.assign(next,{x,z,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination});
+  next.body.quaternion.copy(a.body.quaternion);
+  if(reactUntil>performance.now()){next.reactUntil=reactUntil;next.rig.react('pet')}
+  trimReserve();dirty=true;wake()
  }
  function releasePose(a){
   if(!a?.still)return;
@@ -687,6 +707,14 @@ export function habitatScene(user){
   pet.nap=pet.reactUntil=0;pet.destination=pet.chase=pet.visit=null;
   pet.until=performance.now()+Math.max(1750,1000+Math.hypot(pet.goalX-pet.x,pet.goalZ-pet.z)*320);
   releasePose(pet);
+  if(!motion.matches&&host.animate&&host.getAnimations){
+   const ring=host.querySelector('.walkTarget')||document.createElement('i');
+   ring.className='walkTarget';ring.setAttribute('aria-hidden','true');
+   ring.style.left=e.clientX-rect.left+'px';ring.style.top=e.clientY-rect.top+'px';
+   if(!ring.parentNode)host.append(ring);
+   for(const anim of ring.getAnimations())anim.cancel();
+   ring.animate([{transform:'scale(.45)',opacity:1},{transform:'scale(1.4)',opacity:0}],{duration:490,easing:'ease-out'}).onfinish=()=>ring.remove()
+  }
   dirty=true;wake();return true
  }
  function controls(){

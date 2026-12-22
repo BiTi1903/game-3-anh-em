@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=00fbd7007e0b';
+import {symbol} from './symbols.js?v=4099cc9392dd';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -101,7 +101,7 @@ if(!androidApp){
  })
 }
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
- const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=00fbd7007e0b',{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register(location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'./sw.js?v=4099cc9392dd',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }
