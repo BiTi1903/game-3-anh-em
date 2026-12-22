@@ -236,7 +236,9 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  }
  let startX,startY;
  canvas.onpointerup=e=>{
-  if(Math.hypot(e.clientX-startX,e.clientY-startY)<7)v.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)
+  if(Math.hypot(e.clientX-startX,e.clientY-startY)<7){
+   tone('touch');v.react((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)
+  }
  };
  canvas.onpointerdown=e=>{startX=e.clientX;startY=e.clientY;canvas.setPointerCapture(e.pointerId);x=e.clientX};
  canvas.onpointermove=e=>{

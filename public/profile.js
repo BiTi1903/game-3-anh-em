@@ -1,3 +1,4 @@
+import {gateAudio} from './audio-device.js';
 import {welcomeFilm,firstTrailer} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress} from './save-merge.js';
@@ -109,6 +110,7 @@ export function resume(showForm=()=>{}){
  return new Promise((resolve,reject)=>{
   const root=document.querySelector('#gate'),brand=document.querySelector('#brand');
   const $=s=>root.querySelector(s);
+  gateAudio(root);
   function reveal(){
    root.hidden=false;showForm()
   }

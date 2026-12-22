@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Âm thanh tương tác, tiến hóa Pet và nhạc theo khu vực (đẩy thẳng main, không có PR)
+
+- Phối 56 mẫu CC0 với hiệu ứng Web Audio. Ghi nguồn và tên tệp gốc trong AUDIO.md. Game giải mã một gói âm thanh khoảng 220 KiB, có tiếng tổng hợp dự phòng khi mất mạng hoặc tải chậm.
+- 32 loài Pet thay đổi giọng theo cấp và mốc riêng. Tách tiếng vuốt, chải, tắm, ăn, chơi, nở trứng, lên cấp, tiến hóa và thức tỉnh. Xem lại từng giai đoạn trong hồ sơ có âm thanh theo đúng hình thái.
+- Thêm nhạc theo khu vực, giảm nhạc khi Pet lên tiếng. Bổ sung phản hồi khi chạm, thử đồ, mua bán, chăm vườn, nuôi cá, nấu ăn và chơi các trò. Dùng các thanh âm lượng sẵn có, giảm tiếng chồng khi chạm nhanh.
+- Kiểm tra 120 ca liên quan, Chromium ngang và dọc, tín hiệu đầu ra Web Audio, tắt tiếng từng kênh hiệu ứng và Pet, phát lại tiến hóa Mèo cam trên dữ liệu thử. Chưa đánh giá bằng loa và tai nghe trên điện thoại thật hoặc cuộc gọi nhiều người. Giữ nguyên APK.
+
 ## 22/12/2026 · Trailer lần đầu, Tiến lên đủ hạng và lượt 20 giây (đẩy thẳng main, không có PR)
 
 - Khôi phục tự chiếu trước đăng nhập lần đầu theo trình duyệt. Nếu máy chặn tự phát có tiếng, chạm vào phim để bật tiếng. Giữ biểu tượng xem lại, mốc bỏ qua 10 giây và đường vào thẳng khi có lời mời, phiên đã lưu, tùy chọn giảm chuyển động hoặc tiết kiệm dữ liệu.

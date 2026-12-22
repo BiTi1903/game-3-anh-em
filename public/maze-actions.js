@@ -70,10 +70,10 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   if(buttons.hidden||panel.open||document.querySelector('dialog[open]'))return;
   const p=actor();
   if(id==='hide'&&!hide.disabled){
-   vanish=Math.floor(now);tone(520,.33,1440);submit()
+   vanish=Math.floor(now);tone('vanish');submit()
   }else if(id==='punch'&&!hit.disabled){
    jab={at:Math.floor(now),x:Math.round(p.x*100),z:Math.round(p.z*100),yaw:Math.round(p.yaw*180/Math.PI)%360};
-   tone(245,.135,70,.045,'triangle');submit()
+   tone('punch');submit()
   }else if(id==='paint'){
    panel.querySelector('p').textContent=world.wall(p)?'Giữ lại 4 hình gần nhất của bạn trong lượt đua.':'Đến gần và nhìn thẳng vào tường để xịt.';
    panel.showModal();input.focus();input.select()
@@ -94,7 +94,7 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   if(!wall){toast('Đến gần tường rồi bấm Xịt sơn. Chữ của bạn vẫn được giữ.');return}
   own=own.filter(o=>faceId(o)!==faceId(wall)).slice(-3);
   own.push({...wall,text,ink,at:Math.floor(now)});
-  tone(1550,.25,280,.023,'sawtooth');submit()
+  tone('spray');submit()
  };
  function receive(peers){
   const visible=new Map();
@@ -118,7 +118,7 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
    // A playful nudge, with no damage or stun. Keep collisions and finish checks.
    const angle=punch.yaw*Math.PI/180;
    world.walk(actor(),-.12*Math.sin(angle),-.12*Math.cos(angle));
-   bump=now;tone(260,.12,600);toast(peer.name+' vừa đấm yêu bạn!')
+   bump=now;tone('hurt');toast(peer.name+' vừa đấm yêu bạn!')
   }
  }
  function tick(time,playing){

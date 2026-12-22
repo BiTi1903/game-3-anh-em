@@ -157,8 +157,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    else{msg('Đang kết nối lại…');delay=1400}
   }finally{if(id===epoch){busy=false;schedule((queue.length||pendingPose||urgent)&&delay!==1400?10:delay)}}
  }
+ const pours=new WeakSet();
  function soundFor(cmd){
-  if(cmd.type!=='collect')tone('pan:'+cmd.type);
+  if(cmd.type!=='collect')tone(pours.has(cmd)?'pan:pour':'pan:'+cmd.type);
   const cursor=$('.panDot');
   if(cursor&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
    cursor.animate([{boxShadow:'0 0 0 2px #fff'},{boxShadow:'0 0 0 13px #76ffe000'}],{duration:330});
@@ -167,6 +168,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  }
  function send(cmd){
   if(!visible)return;
+  if(cmd.type==='apply'&&isLiquid(held()?.parts[0]?.id)||cmd.type==='add'&&isLiquid(cmd.key))pours.add(cmd);
   if(!offline){
    if(queue.length>=3){msg('Đang lưu thao tác…');return}
    queue.push({cmd,nonce:crypto.randomUUID()});schedule(0);return

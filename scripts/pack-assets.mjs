@@ -43,7 +43,7 @@ export async function packAssets(dir,revision){
   return text.includes(stem+'.'+ext)||["'","\"","`"].some(q=>text.includes(q+stem+q))||text.includes('art/'+start)
  }
  const art=names.filter(name=>/^art\/(model|fabric)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
-  /^(art|app)\/[\w-]+\.(webp|svg|png|woff2)$/.test(name)&&used(name));
+  /^(art|app)\/[\w-]+\.(webp|svg|png|woff2|mp3)$/.test(name)&&used(name));
  const groups={basic:[]};
  let files=0,bytes=0;
  for(const name of [...scripts.keys(),...styles,...art].sort()){

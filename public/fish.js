@@ -277,7 +277,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    done++
   }
   if(!done)return;
-  disarm();glass.sync(glassPatches(tank));save();tone('water');
+  disarm();glass.sync(glassPatches(tank));save();tone('wipe');
   if(tank.dirt)hud();else say('Nước trong veo!')
  });
  const reef=tankView(surface,tank,{
@@ -297,7 +297,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   },
   graphics:user.graphics,selected:()=>active.key,watching:observing,cinema:()=>display.classList.contains('reefCinema'),hud,paused:()=>book.open,placing:()=>placing,
   select(f){
-   disarm();active=f;remember();tone('water');
+   disarm();active=f;remember();tone('fishSelect');
    say(species[f.id][0]+' · Cấp '+level(f)+' · '+rarity[neededRank(f.id)]+(f.rare?' · Ánh kim':''))
   },
   dropped(f,now){
@@ -308,7 +308,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(!feeding)earned=caught=0;
    if(!consume(f,now)){say('Chưa thể cho ăn.');return false}
    caught++;syrup=false;feeding=true;active=f;user.reefFocus=f.key;
-   unlock();save();if(+canvas.dataset.focus!==f.key)reef.focusOn(f.key);tone('sow');until=0;hud();return true
+   unlock();save();if(+canvas.dataset.focus!==f.key)reef.focusOn(f.key);tone('fishFeed');until=0;hud();return true
   },
   blocked(selected){
    say(tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':selected&&wait(selected)?'Cá đã no · '+duration(wait(selected)):'Đàn cá đã no hoặc đang lặn.')
@@ -582,13 +582,14 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }
   const purse=tank.pearls;
   if(!fishAction(user,op,id,args)){
+   tone('error');
    if(book.open)panel();else say(op==='place'?'Chưa thể đặt món này. Ngọc vẫn được giữ.':'Chưa đủ điều kiện.');
    return
   }
   if(op==='buy'||op==='hatch'||op==='release')active=tank.fish.at(-1);
   if(op==='buy')reef.arrive(active.key);
   if(!tank.fish.includes(active)||busy(active))active=tank.fish.find(f=>!busy(f))||tank.fish[0];
-  user.reefFocus=active.key;unlock();reef.sync();save();tone(op==='breed'?'breed':'reward');
+  user.reefFocus=active.key;unlock();reef.sync();save();tone(({breed:'breed',buy:'fishArrive',sell:'sold',hatch:'fishArrive',place:'fishSelect',dive:'dive',evolve:'fishEvolve',polish:'fishEvolve',return:'fishArrive',region:'dive'})[op]||'reward');
   if(book.open){
    if(['shelter','release','evolve','sell','breed','dive','upgrade','polish','remove','return'].includes(op))panel();
    else book.close()
@@ -599,6 +600,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const b=e.target.closest('[data-reef]');if(!b||b.disabled)return;
   const op=b.dataset.reef,id=+b.dataset.id;
   if(b.dataset.lock){
+   tone('error');
    if(!book.open)say(b.dataset.lock);
    else{
     const bar=book.querySelector('.reefNav');
@@ -737,7 +739,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='select'||op==='jump'){
    const choice=tank.fish.find(f=>f.key===id);if(!choice)return;
    if(op==='select')schoolFilter=0;
-   preview=false;active=choice;remember();reef.select(id);
+   preview=false;active=choice;remember();reef.select(id);tone('fishSelect');
    if(op==='jump')chooseFish(choice);else panel(0);
    book.scrollTop=0;until=0;return
   }

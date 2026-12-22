@@ -203,13 +203,17 @@ export function bloomGame(){
    }
   }
   const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let oldPower='';
+  let oldPower='',flames=0,lives;
   const confetti=[];
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
    const w=portrait?rows:cols,h=portrait?cols:rows;
    const size=Math.min((W-(portrait?18:150))/w,(H-(portrait?176:65))/h);
    const local=g.p.find(p=>p.id===me);
+   if(g.flames.length>flames)tone('bloomBurst',Math.min(1,(g.flames.length-flames)/12));
+   flames=g.flames.length;
+   if(local?.hp<lives)tone('hurt');
+   lives=local?.hp;
    // Nothing left to steer once the player is out, so the controls step aside.
    if(root.classList.contains('spectating')===!!local?.hp)root.classList.toggle('spectating',!local?.hp);
    const follow=zoomed&&local?.hp;
@@ -317,6 +321,7 @@ export function bloomGame(){
    if(self?.hp){
     const active=Object.keys(effects).filter(key=>self[key]);
     const power=[self.range,self.cap,...active].join();
+    if(oldPower&&power!==oldPower&&power.length>=oldPower.length)tone('pickup');
     if(!reduce&&oldPower&&power!==oldPower){
      for(let i=0;i<12;i++)confetti.push({at:now,x:x(self.cell),y:y(self.cell),a:i*.524})
     }
