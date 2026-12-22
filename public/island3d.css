@@ -322,6 +322,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #battle.bloom #health{font:14px Nunito;color:#ffefc6}
 #battle.bloom #touchMove,#bloomDrop{display:grid;grid-template-columns:100%;grid-template-rows:100%;position:absolute;place-items:center;bottom:max(6%,var(--home));width:clamp(66px,16vmin,105px);height:auto;aspect-ratio:1;z-index:1;touch-action:none}
 #battle.bloom #touchMove{left:2%;pointer-events:none}
+#battle.bloom.spectating :is(#touchMove,#bloomDrop){visibility:hidden}
 #bloomDrop{right:2%;padding:7px;background:#fdb65c;border:3px solid white;border-radius:50%}
 #bloomDrop svg{width:76%;height:76%;grid-area:1/1}
 @media(max-width:440px){#battle.bloom #health{font-size:12px;padding:8px 6px}#battle.bloom #time{font-size:13px;left:46%}}

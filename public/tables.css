@@ -72,7 +72,6 @@
 .felt:before{content:"";position:absolute;z-index:-1;inset:12% 5% 19%;pointer-events:none;border:1px solid #fff2;box-shadow:0 0 0 5px #c5ffd90a,inset 0 0 36px #01384440;border-radius:50%}
 .felt .seatBadge{background:#ffc799;color:#623842;border-radius:50%;border:2px solid white;width:30px;height:30px;font:18px/26px Nunito;float:left;margin:1px 4px 0 0}
 .felt .seats>div:nth-child(even) i{background:#96d8fd;color:#122a5e}
-.felt .seats>div:first-child{border-color:#afffed}
 .felt .cardClock{margin-left:5px;display:inline-grid;place-items:center;background:radial-gradient(closest-side,#0c434e 79%,transparent 82%),conic-gradient(currentColor var(--turn),#fff3 0);border-radius:50%;width:36px;height:36px;font:13px Nunito}
 .felt .cardClock.urgent{color:#ffab9d}
 .felt .trick strong{display:flex;align-items:center}

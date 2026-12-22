@@ -400,9 +400,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const rank=neededRank(id),shells=needShells(id),cost=price||5;
    const buy=btn('buy',amount('pearl',cost,true),id,full||tank.rank<rank||tank.shells<shells||tank.pearls<cost);
    if(!discovered(tank,id)){
-    const requirements=['Bể cấp '+(rank+1)];
+    const requirements=tank.rank<rank?['Cần bể '+(rank+1)]:[];
     if(shells)requirements.push(shells+' vỏ ốc');
     if(full)requirements.push('Bể đầy');
+    if(!requirements.length)requirements.push('Chưa gặp');
     return '<div class="reefItem unseen" data-tier="'+rank+'">'+sealedOffer+'<b>'+rarity[rank]+'</b><small>'+requirements.join(' · ')+'</small>'+buy+'</div>'
    }
    const reason=full?'Bể đầy':tank.rank<rank?'Cần bể '+(rank+1):shells?shells+' vỏ ốc':'Đã gặp';

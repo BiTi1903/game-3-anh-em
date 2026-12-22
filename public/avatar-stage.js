@@ -120,7 +120,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
  let nap=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
- let tap=-1,zone=0,swivel=0,resting=false,lastInput=0;
+ let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;
  function wake(){
   lastInput=performance.now();
   if(!resting)return;
@@ -279,7 +279,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    }
   }
   // A stalled fitting room should not keep redrawing an idle pose at half resolution.
-  if(mirror&&!onFrame&&!transition&&pacing.scale<.875&&now-lastInput>1600){
+  // It rests between blinks, or the still would keep its eyes half shut.
+  if(mirror&&!onFrame&&!transition&&eyesOpen&&pacing.scale<.875&&now-lastInput>1600){
    halt();resting=true;bufferScale=0;render();return
   }
   if(transition){
@@ -287,7 +288,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    if(!transition&&!model.animated&&!model.a.animated&&!idle)halt()
   }
   if(onFrame?.(now-stamp))return;
-  stamp=now;(model.animate||model.a.animate)?.(now/1000);render();present(canvas,now)
+  stamp=now;eyesOpen=(model.animate||model.a.animate)?.(now/1000)!==false;render();present(canvas,now)
  }
  // Few outfits have cut gems. Start on their two materials with the first
  // outfit, or the first gem set the player tries freezes the mirror.

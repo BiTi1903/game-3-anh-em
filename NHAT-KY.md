@@ -2,6 +2,25 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
+
+[PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)
+
+- **Đấu súng.** Tên bản đồ và lời nhắc đầu trận không còn bị ép vào 174 px (`public/play.js`). Tia lửa sát camera không phóng thành ô vàng lớn (`public/arcade.js`).
+- **Font tiêu đề** `public/art/titan.woff2` có thêm 94 chữ tiếng Việt, tiêu đề không còn trộn hai font. Dựng bằng `scripts/titan_vietnamese.py` từ `art-source/titan-one.woff2`, từ 17 lên 19 KB. Tên bên trong font đổi thành "Dao Bi An Display" vì giấy phép giữ riêng tên gốc.
+- **Bếp.** Treo đèn cao hơn để góc 3 không bị che bảng hiệu (`public/restaurant-furniture.js`).
+- **Tiến lên.** Bỏ viền sáng luôn nằm ở ghế bot đầu tiên (`public/tables.css`).
+- **Đảo Mây.** Nhãn trên "Thu nhanh" ghi "Đầy" khi kho hết chỗ. Màn ngang ẩn biểu tượng khi có nhãn.
+- **Đảo Pet.** Số đảo nằm trong bảng tên thay vì trôi bên cạnh.
+- **Đảo San Hô.** Vỏ trai trống vẽ khép lại (`public/lagoon.css`). Cá chưa gặp chỉ ghi "Cần bể" khi bể chưa đủ cấp, còn lại ghi "Chưa gặp".
+- **Thời trang.** Trên máy chậm, hình xem trước chỉ dừng khi mắt đang mở (`public/avatar-stage.js`, `public/models.js`).
+- **Bom Hoa.** Ẩn cần điều khiển và nút bom khi đã bị loại.
+- **Chung.** Bảng hướng dẫn cài đặt phẳng như các khung khác. Hộp thoại dài trên máy tính giữ góc bo khi có thanh cuộn. Lời nhắc tạm dừng chỉ nói đến phím trên máy có chuột.
+- **Vào Mê cung và Đảo Pet lần đầu.** Nguyên nhân là trình duyệt liên kết từng shader ngay trong khung hình đầu. Mê cung nay liên kết shader ở nền trước khi vẽ, chờ tối đa 3 giây (`public/maze.js`). Đảo Pet trên máy yếu chuẩn bị shader lúc rảnh (`warmMap` trong `public/pet-farm.js`). Đo bằng Chromium không có GPU: lần khựng dài nhất ở Mê cung từ 442–514 còn 388–453 mili giây, phần còn lại chủ yếu là máy đo tự vẽ bằng CPU. Mức giảm trên GPU thật chưa đo.
+- Bài "Fish catalogue" trong `scripts/check-release-ui.mjs` nay đợi chữ "Chưa gặp" thay cho "Bể cấp 2" ở cá đã đủ cấp bể.
+- Không đổi luật, giá, thưởng hay bản lưu. Độ khó của bot Đấu súng giữ nguyên.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, iPhone, ứng dụng Android, phòng trực tuyến, âm thanh. Không thay APK.
+
 ## 22/12/2026 · Video 5 giây theo khu vực (đẩy thẳng main, không có PR)
 
 - Sảnh, Thời trang, Đảo Pet, Sổ Pet, Đảo Mây và Đảo San Hô có sáu clip riêng. Dựng từ model và hình trong game tại 5320da1, kèm nhạc nền, xuất MP4 960 × 540 ở 24 khung hình mỗi giây.

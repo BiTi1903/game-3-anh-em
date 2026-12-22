@@ -753,7 +753,8 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    lids.position.y=-.044+.003*Math.cos(time*1.7);
    fabricMotion?.(time);
    for(const animatePart of accents)animatePart(time);
-   if(look[32])animatePet(a,time*1000)
+   if(look[32])animatePet(a,time*1000);
+   return lid===1
   }
   if(arenaKit){
    // Team headset, padded cuffs and utility belt share the rig's opaque

@@ -478,8 +478,9 @@
 #tableGames .lagoon button.pearlClam svg{width:62px;height:52px;display:block;filter:drop-shadow(0 3px 4px #06235066)}
 .pearlClam b:not(:empty){min-width:42px;background:#083d61dc;padding:2px 6px;border-radius:12px;margin-top:-4px;z-index:1}
 .pearlClam svg circle,.clamLid{transform-origin:36px 46px}
-.pearlClam[data-stage="0"] circle{display:none}
-.pearlClam[data-stage="0"] .clamLid{transform:scaleY(.33)}
+/* No pearl yet: the shell stays shut, with no hollow or loose lid in view. */
+.pearlClam[data-stage="0"] :is(circle,ellipse){display:none}
+.pearlClam[data-stage="0"] .clamLid{transform:scaleY(.58)}
 .pearlClam[data-stage="1"] circle{transform:scale(.49)}
 .pearlClam[data-stage="2"] circle{transform:scale(.68)}
 .pearlClam[data-stage="3"] circle{transform:scale(.85)}

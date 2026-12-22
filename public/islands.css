@@ -102,6 +102,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
  #modal .gardening .skills button{min-height:40px;flex-direction:row;gap:5px;justify-content:center;padding-inline:4px}
  #modal .gardening .skills .sceneIcon{width:18px;height:18px}
  #modal .gardening .skills button b:not([hidden]){position:static}
+ #modal .gardening .skills button:has(b:not([hidden])) .sceneIcon{display:none}
  #modal .gardenDock .forecast button,#modal .gardenDock .dockLinks button{min-height:34px;font-size:12px}
 }
 @media(orientation:landscape) and (max-height:360px){
