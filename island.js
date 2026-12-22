@@ -1,31 +1,32 @@
-import {discoveryLevel} from './discoveries.js?v=6455f80dc329';
-import {warmWardrobe} from './wardrobe-thumbs.js?v=6455f80dc329';
-import {afterPaint} from './after-paint.js?v=6455f80dc329';
-import {idleSlot} from './render-idle.js?v=6455f80dc329';
-import {watchLife} from './life-status.js?v=6455f80dc329';
-import {site,updateMenu,showNotice} from './site.js?v=6455f80dc329';
-import {setShopPrices} from './closet.js?v=6455f80dc329';
-import {showScenery} from './fashion-scenes.js?v=6455f80dc329';
-import {missionPanel,missionTarget} from './mission-panel.js?v=6455f80dc329';
-import {emblem} from './farm-art.js?v=6455f80dc329';
-import {gameMenu} from './game-menu.js?v=6455f80dc329';
-import {preferences,controlsLayout,automaticQuality} from './preferences.js?v=6455f80dc329';
-import {roomCadence} from './room-sync.js?v=6455f80dc329';
-import {battleReward} from './battle-rewards.js?v=6455f80dc329';
-import {arenaLink} from './live.js?v=6455f80dc329';
-import {wornHands,setHandPrices} from './hand-fashion.js?v=6455f80dc329';
-import {bootPlaza} from './plaza.js?v=6455f80dc329';
-import {soundscape} from './sound.js?v=6455f80dc329';
-import {shareRoom} from './mobile.js?v=6455f80dc329';
-import {roomLink} from './room-invites.js?v=6455f80dc329';
-import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js?v=6455f80dc329';
-import {genders,evolution} from './player.js?v=6455f80dc329';
-import {symbol} from './symbols.js?v=6455f80dc329';
-import {unlocked,newItems,showPrizes} from './unlocks.js?v=6455f80dc329';
-import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=6455f80dc329';
-import {matchReward} from './recipes.js?v=6455f80dc329';
-import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js?v=6455f80dc329';
-import {gunStats,arenaNames,bloomMapCount} from './arena-config.js?v=6455f80dc329';
+import {discoveryLevel} from './discoveries.js?v=5320da1d958d';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=5320da1d958d';
+import {afterPaint} from './after-paint.js?v=5320da1d958d';
+import {idleSlot} from './render-idle.js?v=5320da1d958d';
+import {watchLife} from './life-status.js?v=5320da1d958d';
+import {site,updateMenu,showNotice} from './site.js?v=5320da1d958d';
+import {setShopPrices} from './closet.js?v=5320da1d958d';
+import {showScenery} from './fashion-scenes.js?v=5320da1d958d';
+import {missionPanel,missionTarget} from './mission-panel.js?v=5320da1d958d';
+import {emblem} from './farm-art.js?v=5320da1d958d';
+import {gameMenu} from './game-menu.js?v=5320da1d958d';
+import {preferences,controlsLayout,automaticQuality} from './preferences.js?v=5320da1d958d';
+import {roomCadence} from './room-sync.js?v=5320da1d958d';
+import {battleReward} from './battle-rewards.js?v=5320da1d958d';
+import {arenaLink} from './live.js?v=5320da1d958d';
+import {wornHands,setHandPrices} from './hand-fashion.js?v=5320da1d958d';
+import {bootPlaza} from './plaza.js?v=5320da1d958d';
+import {soundscape} from './sound.js?v=5320da1d958d';
+import {shareRoom} from './mobile.js?v=5320da1d958d';
+import {roomLink} from './room-invites.js?v=5320da1d958d';
+import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js?v=5320da1d958d';
+import {genders,evolution} from './player.js?v=5320da1d958d';
+import {symbol} from './symbols.js?v=5320da1d958d';
+import {unlocked,newItems,showPrizes} from './unlocks.js?v=5320da1d958d';
+import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=5320da1d958d';
+import {matchReward} from './recipes.js?v=5320da1d958d';
+import {places} from './places.js?v=5320da1d958d';
+import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js?v=5320da1d958d';
+import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js?v=5320da1d958d';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
@@ -100,17 +101,17 @@ export async function enterIsland(user,sendRoom){
  });
  user.sales??={pizza:0,tea:0};
  let kitchen,duels,arena,bloom,match;
- async function loadBloom(){return bloom??=await import('./bloom.js?v=6455f80dc329')}
+ async function loadBloom(){return bloom??=await import('./bloom.js?v=5320da1d958d')}
  async function loadKitchen(){
-  const {bootKitchen}=await import('./kitchen.js?v=6455f80dc329');
+  const {bootKitchen}=await import('./kitchen.js?v=5320da1d958d');
   return kitchen??=bootKitchen({cloud,offline,copy,inviteOnline:()=>plaza.pickFriends(),request:extra=>call('pantry',extra),groupPhoto,earn,me,people,playerName,roomCode:()=>connection?.code,user,save,panel,close,toast,chime:()=>tone('sold'),tone,esc,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
  }
  async function loadDuels(){
-  const {bootDuels}=await import('./duels.js?v=6455f80dc329');
+  const {bootDuels}=await import('./duels.js?v=5320da1d958d');
   return duels??=bootDuels({user,save:()=>{save();if(offline)party()},panel,close,tone,toast,esc,inviteOnline:()=>plaza.pickFriends(),busy:()=>busy||running||!!connection&&!owner()});
  }
  async function loadArena(){
-  return arena??=await import('./play.js?v=6455f80dc329')
+  return arena??=await import('./play.js?v=5320da1d958d')
  }
  let opening=0;
  async function openMode(load,show){
@@ -130,7 +131,7 @@ export async function enterIsland(user,sendRoom){
   if(running||busy)return;
   close();busy=true;
   try{
-   const {bootColor}=await import('./color-game.js?v=6455f80dc329');
+   const {bootColor}=await import('./color-game.js?v=5320da1d958d');
    puzzles??=bootColor({user,save,toast,tone,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
    if(!running&&!$('#lobby').hidden)puzzles.openColor()
   }catch{toast('Chưa tải được trò chơi. Thử lại nhé.')}
@@ -146,17 +147,17 @@ export async function enterIsland(user,sendRoom){
  let selectedGarden=1,seats=2;
  async function mapsGarden(pvp=false){
   try{
-   const {gardens,previewGardens}=await import('./maze.js?v=6455f80dc329');
+   const {gardens,previewGardens}=await import('./maze.js?v=5320da1d958d');
    const needed=Math.max(2,...people().map(p=>p.id+1));seats=Math.max(needed,seats);
    const palette=n=>'#'+n.toString(16).padStart(6,'0');
-   const maps=connection?gardens.slice(0,3):gardens;
-   if(selectedGarden>maps.length)selectedGarden=1;
+   const maps=connection?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
+   if(!maps.includes(selectedGarden))selectedGarden=maps[0];
    const tab=(k,name,on)=>act(k,name,on?'blue':'light');
    const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',connection?'Chơi chung':'Tự chơi',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
-   const choices=()=>'<div class="gardenGrid">'+maps.map(([title,base,top],n)=>{
-    const time=user.gardenTimes?.['solo'+(n+1)],difficulty=n<2?['Dễ','Vừa'][n]:n<5?'Khó':n<9?'Rất khó':'Cực khó';
-    return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(n+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+(time/1000).toFixed(1)+' s':'')+'</small>','gardenChoice '+(selectedGarden===n+1?'selected':''),n+1)
-   }).join('')+'</div><div class="raceBtns">'+act('enterGarden','Vào '+maps[selectedGarden-1][0],'yellow primary')+'</div>';
+   const choices=()=>'<div class="gardenGrid">'+maps.map((n,i)=>{
+    const [title,base,top]=gardens[n],time=user.gardenTimes?.['solo'+n],difficulty=n<3?['Dễ','Vừa'][n-1]:n<6?'Khó':n<10?'Rất khó':'Cực khó';
+    return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(i+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+(time/1000).toFixed(1)+' s':'')+'</small>','gardenChoice '+(selectedGarden===n?'selected':''),n)
+   }).join('')+'</div><div class="raceBtns">'+act('enterGarden','Vào '+gardens[selectedGarden][0],'yellow primary')+'</div>';
    const race=()=>'<div class="raceRandom">'+mazeIcon+'<b>Bản đồ ngẫu nhiên · Khó</b></div>'+
     '<div class="seatPicker" role="group" aria-label="Số người đua"><span>'+ic('users')+' Số người</span>'+[2,3,4,5].map(n=>act('setSeats',n,n===seats?'picked':'',n,n<needed)).join('')+'</div>'+
     '<div class="raceBtns">'+act('duel','Đua '+seats+' người','yellow primary','',!owner())+'</div>'+(!connection?act('join','Nhập mã phòng','gardenJoin'):'');
@@ -170,7 +171,7 @@ export async function enterIsland(user,sendRoom){
   const root=$('#maze'),session=++mazeSession;
   $('#lobby').hidden=true;root.hidden=false;root.textContent='Đang mở mê cung…';
   try{
-   const {startMaze}=await import('./maze.js?v=6455f80dc329');
+   const {startMaze}=await import('./maze.js?v=5320da1d958d');
    if(session!==mazeSession)return;
    maze=startMaze({root,audio,earn,me,people,user,save,toast,chime:()=>tone('mazeClear'),tone,initial,live:()=>connection?.race,submit:()=>{if(!inflight)schedule()},code:()=>connection?.code,onLeave:()=>{if(connection?.race){perform('leave');return}closeMaze();$('#lobby').hidden=false;refresh()}})
   }catch(e){
@@ -321,7 +322,7 @@ export async function enterIsland(user,sendRoom){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js?v=6455f80dc329'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js?v=5320da1d958d'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  const gunModNames=[['scope','🎯 Ngắm Holo'],['muzzle','✨ Nòng sáng'],['laser','🔴 Tia laser'],['charm','💎 Móc pha lê']];
  function guns(){
@@ -330,14 +331,14 @@ export async function enterIsland(user,sendRoom){
   const skin=mods.skin||0;
   panel('Kho súng','<section class="gunPanel"><div><div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,label],idx)=>act('gunMod',label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+(u[i]+1)*300+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
   const target=modal.querySelector('.skinLink');
-  import('./arcade-art.js?v=6455f80dc329').then(({blasterIcon,finishes})=>{
+  import('./arcade-art.js?v=5320da1d958d').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;
    target.querySelector('small').textContent=finishes[skin]?.[0]||finishes[0][0];
    target.querySelector('canvas').getContext('2d').drawImage(blasterIcon(user,mods),0,0)
   })
  }
  async function skins(){
-  const {blasterIcon,finishes}=await import('./arcade-art.js?v=6455f80dc329');
+  const {blasterIcon,finishes}=await import('./arcade-art.js?v=5320da1d958d');
   if(mode!=='guns'||!modal.open)return;
   panel('Skin súng Pixel','<div class="skinTools">'+act('guns','‹ Kho súng','light')+'<span>Chạm để trang bị</span></div><div class="skins">'+finishes.map(([name],i)=>
    act('applySkin','<canvas width="162" height="134"></canvas><span>'+name+'</span>','light',i)).join('')+'</div>','skins',true);
@@ -378,7 +379,7 @@ export async function enterIsland(user,sendRoom){
  function settings(){
   preferences({user,act,panel,modal,save,refresh,tone,toast,mix})
  }
- function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>Nông trại</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>Nuôi cá</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>Đảo Pet</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
+ function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>'+places.farm+'</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>'+places.fish+'</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>'+places.pets+'</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
  function maps({miniMap,preparePixel}){
   const selected=map;
   if(modal.open&&mode==='map'&&modal.querySelector('.arenaGrid')){
@@ -392,7 +393,7 @@ export async function enterIsland(user,sendRoom){
    const start=modal.querySelector('button[data-act=shoot]');
    if(start)start.textContent='Bắt đầu · '+arenaNames[selected]
   }else{
-   panel('Chọn bản đồ','<div class="arenaGrid">'+arenaNames.map((s,i)=>act('arena',miniMap(i)+'<span>'+s+(map===i?ic('check'):'')+'</span>',map===i?'chosen':'',i,!owner())).join('')+'</div>'+(!owner()?'<p class="note">Chủ phòng chọn bản đồ.</p>':'<div class="mapActions">'+(!connection?act('practice','Luyện tập','blue primary'):'')+act('shoot','Bắt đầu · '+arenaNames[map],'yellow primary')+'</div>'),'map',true);
+   panel('Chọn bản đồ','<div class="arenaGrid">'+arenaMaps.map(i=>act('arena',miniMap(i)+'<span>'+arenaNames[i]+(map===i?ic('check'):'')+'</span>',map===i?'chosen':'',i,!owner())).join('')+'</div>'+(!owner()?'<p class="note">Chủ phòng chọn bản đồ.</p>':'<div class="mapActions">'+(!connection?act('practice','Luyện tập','blue primary'):'')+act('shoot','Bắt đầu · '+arenaNames[map],'yellow primary')+'</div>'),'map',true);
    for(const b of modal.querySelectorAll('.arenaGrid button[data-act=arena]'))b.setAttribute('aria-pressed',String(+b.dataset.id===selected))
   }
   requestAnimationFrame(()=>{
@@ -409,7 +410,7 @@ export async function enterIsland(user,sendRoom){
   }
   const code=connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=6455f80dc329');
+   const {enterBooth}=await import('./booth.js?v=5320da1d958d');
    if(connection?.code!==code||running||inMaze())return;
    booth?.dispose();
    booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime:()=>tone('shutter'),tone,
@@ -481,9 +482,12 @@ export async function enterIsland(user,sendRoom){
    if(inMaze()&&maze&&!maze.racing)closeMaze();
    r.race.received=performance.now();
    if(!inMaze()&&!running){prepareRoomGame();openMaze(r.race.map)}
-  }if(!owner())map=r.arena;if(!running&&!kitchen?.active()&&!inMaze())party();
+  }if(!owner())map=mapOpen(r.arena)?r.arena:arenaMaps[0];if(!running&&!kitchen?.active()&&!inMaze())party();
   if(!owner()&&r.phase==='playing'&&lastRound!==r.round){
-   lastRound=r.round;launch(r.players,r.frame?.boom,r.frame?.seed);
+   lastRound=r.round;
+   // A host on an older version can still be playing on a removed map.
+   if(mapOpen(r.arena,r.frame?.boom))launch(r.players,r.frame?.boom,r.frame?.seed);
+   else toast('Trận này dùng bản đồ đã bỏ. Chờ trận sau nhé.')
   }
   if(wasPlaying&&r.phase!=='playing'&&paying)checkPayment();
   if(!owner()&&r.frame&&running){match.receiveFrame(r.frame)}
@@ -622,9 +626,9 @@ export async function enterIsland(user,sendRoom){
  let homeRequested=false;
  function home(){if(connection&&owner()){if(completed||inflight&&connection.phase==='playing'){homeRequested=true;toast('Đang lưu kết quả…');return}perform('reset')}else goHome()}
  function spend(price,callback){if(user.coins<price){tone('error');toast('Chưa đủ vàng. Hãy chơi thêm hoặc đổi kim cương trong ví.');return}user.coins-=price;callback();save();tone('upgrade');drawHeader();showMenu()}
- let bloomPage=0,bloomSeed;
+ let bloomSeed;
  function selectBloom(){
-  panel('Bom Hoa · '+(people().length>1?people().length+' người':'Đấu với máy'),bloom.mapMenu(act,bloomPage)+
+  panel('Bom Hoa · '+(people().length>1?people().length+' người':'Đấu với máy'),bloom.mapMenu(act)+
    '<div class="bloomTools">'+act('bloomShuffle','Đảo vị trí')+act('bloomHelp','Cách chơi')+(!connection&&!offline?act('create','Tạo phòng','blue'):'')+'</div>','bloom');
   modal.classList.add('bloomChoice');bloom.drawPreviews(modal,bloomSeed)
  }
@@ -637,9 +641,9 @@ export async function enterIsland(user,sendRoom){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=6455f80dc329'):()=>import('./card-table.js?v=6455f80dc329'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=5320da1d958d'):()=>import('./card-table.js?v=5320da1d958d'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=6455f80dc329'),loadTank=()=>import('./fish.js?v=6455f80dc329');
+ const loadFarm=()=>import('./pet-farm.js?v=5320da1d958d'),loadTank=()=>import('./fish.js?v=5320da1d958d');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
@@ -683,12 +687,12 @@ export async function enterIsland(user,sendRoom){
   })
  }
  function modePicker(){
-  panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline,bloomMapCount),'modes',true);updateMenu(modal)
+  panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline),'modes',true);updateMenu(modal)
  }
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
-  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=6455f80dc329')),
-  pool:()=>openSide(()=>import('./pool.js?v=6455f80dc329')),fish:()=>openSide(loadTank,null,true),
+  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=5320da1d958d')),
+  pool:()=>openSide(()=>import('./pool.js?v=5320da1d958d')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -697,12 +701,11 @@ export async function enterIsland(user,sendRoom){
    if(!owner()){toast('Chủ phòng chọn bản đồ để bắt đầu.');return}
    bloomSeed=g.newSeed();selectBloom()
   }),
-  bloomSet(n){bloomPage=n;selectBloom()},
   bloomShuffle(){bloomSeed=bloom.newSeed();bloom.drawPreviews(modal,bloomSeed)},
   bloomHelp(){panel('Cách chơi Bom Hoa',bloom.guide()+act('bloomBack','Quay lại','blue primary'), 'bloomHelp')},
   bloomBack(){if(running)pause();else selectBloom()},
   bloomStart(i){
-   if(!owner()||busy||running||!bloom||i<0||i>=bloomMapCount)return;
+   if(!owner()||busy||running||!bloom||!bloomMapIds.includes(i))return;
    if(connection)perform('start',{boom:i+1,seed:bloomSeed});else launch(people(),i+1,bloomSeed)
   },
   extras:()=>panel('Thêm','<div class="characterActions">'+act('guns',emblem(1)+'Kho súng','yellow primary')+act('ranks',emblem(3)+'Xếp hạng','light primary')+'</div>','extras'),
@@ -739,7 +742,7 @@ export async function enterIsland(user,sendRoom){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp riêng','yellow')+(offline?'':act('groupPhoto','Ảnh nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=6455f80dc329'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=5320da1d958d'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend((u[i]+1)*300,()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(){if(user.gems<10)return;user.gems-=10;user.coins+=300;refresh();wallet();tone('exchange')},
@@ -754,7 +757,7 @@ export async function enterIsland(user,sendRoom){
     act('settings','Giữ tiến độ hiện tại','blue primary')+act('restoreIslands','Khôi phục bản cũ','light primary'),'oldIslands')
   },
   restoreIslands(){
-   openMode(()=>import('./world.js?v=6455f80dc329'),lib=>{
+   openMode(()=>import('./world.js?v=5320da1d958d'),lib=>{
     if(mode!=='oldIslands'||!lib.changeSeason(user,true))return;
     refresh();close();toast('Đã khôi phục vườn, pet và bể cá.')
    })
@@ -805,7 +808,7 @@ export async function enterIsland(user,sendRoom){
  });
  window.addEventListener('pagehide',()=>{if(connection)call('leave').catch(()=>{})});
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=ic(el.dataset.icon));
- const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=6455f80dc329'),import('./pets.js?v=6455f80dc329')]);
+ const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=5320da1d958d'),import('./pets.js?v=5320da1d958d')]);
  const bubble=document.createElement('div');
  bubble.id='petTalk';bubble.hidden=true;bubble.setAttribute('role','status');
  $('#stage').append(bubble);
@@ -869,7 +872,7 @@ export async function enterIsland(user,sendRoom){
  $('#soloCamera').insertAdjacentHTML('afterbegin',emblem(6));
  let shownPage=discoveryLevel(user);
  function openBook(source){
-  openMode(()=>import('./tour.js?v=6455f80dc329'),m=>{
+  openMode(()=>import('./tour.js?v=5320da1d958d'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{

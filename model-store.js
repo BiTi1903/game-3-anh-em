@@ -1,4 +1,4 @@
-import {release} from './model-release.js?v=6455f80dc329';
+import {release} from './model-release.js?v=5320da1d958d';
 
 // Models prepared by scripts/pack-models.mjs. The file name carries the tag of
 // the release, so a cached copy can never mix with newer code. A missing file,

@@ -1,7 +1,7 @@
-import {hasCoreLook} from './outfit-sets.js?v=6455f80dc329';
-import {festival} from './festival.js?v=6455f80dc329';
-import {gala} from './gala.js?v=6455f80dc329';
-import {atelier} from './atelier.js?v=6455f80dc329';
+import {hasCoreLook} from './outfit-sets.js?v=5320da1d958d';
+import {festival} from './festival.js?v=5320da1d958d';
+import {gala} from './gala.js?v=5320da1d958d';
+import {atelier} from './atelier.js?v=5320da1d958d';
 
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
 export function voyage(look,body,head,limbs,kit,motion){

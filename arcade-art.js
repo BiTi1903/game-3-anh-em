@@ -1,6 +1,6 @@
-import {hairOf,shirtOf} from './garment-colors.js?v=6455f80dc329';
-import {skinPaint,eyes} from './closet.js?v=6455f80dc329';
-import {seas} from './arena-config.js?v=6455f80dc329';
+import {hairOf,shirtOf} from './garment-colors.js?v=5320da1d958d';
+import {skinPaint,eyes} from './closet.js?v=5320da1d958d';
+import {seas} from './arena-config.js?v=5320da1d958d';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');
@@ -43,26 +43,7 @@ export function oval(g,x,y,w,h,color){
 // Panoramic tiles. The far ridge is periodic so turning through north has no seam.
 function shoreline(arena,{b,d,p,s},x,y,i,night){
  const roof=[gold,'#fc6353',ice][i%3],big=i%3===1;
- if(arena===1){
-  if(i%2){
-   // Harbour crane with a hanging container.
-   for(const u of [-13,9])b('#e8683f',x+u,y-54,4,54);
-   b('#e8683f',x-13,y-34,26,3);b('#ff9159',x-34,y-60,66,6);b('#c34a31',x-34,y-55,66,2);
-   p('#ff9159',x-4,y-60,x,y-78,x+4,y-60);b(navy,x-27,y-54,1,17);b('#3fb4d8',x-36,y-37,20,9);b('#bff2ff',x-35,y-36,18,2);b(navy,x+14,y-53,9,8)
-  }else{
-   p('#22386b',x-42,y-9,x+42,y-9,x+34,y+4,x-35,y+4);b('#e2574f',x-37,y,72,2);
-   for(let k=0;k<6;k++)for(let j=0;j<2+(k+i)%2;j++)b(['#ff8a4d','#3fb4d8','#ffd15c','#6fca8b'][(k+j+i)%4],x-31+k*9,y-16-j*7,8,6);
-   b(cream,x+25,y-25,11,16);b(navy,x+27,y-22,7,3)
-  }
- }else if(arena===2){
-  // Low farmhouses, hay and turbines.
-  if(big){
-   p(cream,x-3,y,x-1,y-62,x+2,y-62,x+4,y);for(const [u,v] of [[0,-31],[27,14],[-27,14]])p('#f3fbff',x-2,y-62,x+u-1,y-62+v,x+u+2,y-61+v,x+2,y-61);d(gold,x,y-62,3)
-  }else{
-   b('#d9583f',x-15,y-19,30,19);p('#8c3340',x-19,y-19,x-10,y-31,x+10,y-31,x+19,y-19);b(cream,x-5,y-12,10,12);b('#8c3340',x-1,y-12,1,12);
-   d('#f2c04f',x+24,y-5,6);d('#d79a35',x+24,y-5,3)
-  }
- }else if(arena===3){
+ if(arena===3){
   if(big){
    // Three-storey pagoda.
    for(let k=0;k<3;k++){const w=20-k*5,v=y-k*18;b('#fff0dd',x-w+5,v-13,2*w-10,13);b('#c9485b',x-w+7,v-9,4,9);b('#c9485b',x+w-11,v-9,4,9);p('#5b3f7d',x-w-4,v-11,x-w+3,v-18,x+w-3,v-18,x+w+4,v-11);b('#8a68b0',x-w+3,v-18,2*w-6,2)}
@@ -74,16 +55,6 @@ function shoreline(arena,{b,d,p,s},x,y,i,night){
  }else if(arena===4){
   if(big){p('#9fd2f5',x-30,y+2,x-17,y-34,x-7,y-24,x+5,y-49,x+30,y+2);p('#f8ffff',x-24,y-7,x-16,y-34,x-9,y-22,x+5,y-49,x+11,y-32,x+1,y-12);p('#c9ecff',x+5,y-49,x+30,y+2,x+12,y+2)}
   else{d('#d3eefb',x,y,20,17);d('#f8ffff',x-2,y-2,17,14);b('#d3eefb',x-14,y-6,25,1);b('#d3eefb',x-10,y-12,17,1);d('#4b78ad',x+11,y,8,9);d('#2b4c83',x+12,y,5,7);b('#ff8a4d',x-25,y-24,2,24);p('#ff6b57',x-23,y-24,x-10,y-20,x-23,y-16)}
- }else if(arena===5){
-  if(big){
-   // Gingerbread house with icing.
-   b('#b86b42',x-16,y-24,32,24);p('#fff4fa',x-23,y-22,x,y-45,x+23,y-22);p('#ff7fb2',x-18,y-24,x,y-42,x+18,y-24);
-   for(const u of [-12,-2,8])d(['#ffe06c','#7ff0dc','#fff'][(u+12)/10],x+u+2,y-26,2);
-   b('#fff4fa',x-16,y-10,32,2);b('#7c3f4c',x-4,y-13,8,13);d(gold,x+9,y-16,3)
-  }else{
-   for(const [u,h,c] of [[-14,40,'#ff5f9c'],[10,28,'#59d3d8']]){b('#fff4fa',x+u,y-h,3,h);d(c,x+u+1,y-h,11);d('#fff4fa',x+u+1,y-h,7);d(c,x+u+1,y-h,4)}
-   for(let k=0;k<5;k++)b(k%2?'#fff4fa':'#ff5f6d',x+26,y-25+k*5,4,5);b('#ff5f6d',x+28,y-29,8,4);b('#fff4fa',x+34,y-27,4,6)
-  }
  }else if(arena===6){
   if(i===3){
    // A lit Ferris wheel.
@@ -92,12 +63,6 @@ function shoreline(arena,{b,d,p,s},x,y,i,night){
    p('#6c58bd',x-15,y,x-2,y-44,x+2,y-44,x+15,y,x+11,y,x,y-38,x-11,y);d(cream,x,y-44,4)
   }else if(big){p('#463877',x-9,y,x-5,y-55,x+5,y-55,x+9,y);for(let j=0;j<3;j++)b('#ff83c9',x-6,y-47+15*j,13,4);b(navy,x-10,y-55,21,3);b(cream,x-6,y-66,13,11);b(gold,x-4,y-64,8,7);p('#e44562',x-11,y-66,x,y-76,x+11,y-66);s(x,y-61,5)}
   else{b('#463877',x-14,y-20,28,20);p(roof,x-19,y-20,x-6,y-31,x+6,y-31,x+20,y-20);for(const u of [-11,6])b(gold,x+u,y-14,5,6)}
- }else if(arena===7){
-  if(big){p('#e9a552',x-46,y+2,x,y-52,x+46,y+2);p('#c67a41',x,y-52,x+46,y+2,x+7,y+2);for(let k=1;k<6;k++)b('#d18f49',x-k*8,y-52+k*9,k*8,1);p('#fff0b5',x-7,y-44,x,y-52,x+7,y-44,x+1,y-46)}
-  else{
-   b('#2f9466',x-3,y-31,7,31);b('#54bd82',x-3,y-31,2,31);b('#2f9466',x-14,y-22,4,10);b('#2f9466',x-14,y-14,12,4);b('#2f9466',x+11,y-27,4,12);b('#2f9466',x+3,y-18,12,4);d('#ff8db0',x,y-32,2);
-   p('#f6d28d',x+18,y,x+18,y-14,x+30,y-19,x+42,y-14,x+42,y);b('#a55b3a',x+27,y-9,6,9);p('#e8613f',x+15,y-13,x+30,y-24,x+45,y-13)
-  }
  }else if(big){
   p(cream,x-9,y,x-5,y-55,x+5,y-55,x+9,y);
   for(let j=0;j<3;j++)b(roof,x-6,y-47+15*j,13,6);
@@ -108,16 +73,15 @@ function shoreline(arena,{b,d,p,s},x,y,i,night){
  }
 }
 export function skyline(theme,arena){
- const night=arena===6,city=[1,6].includes(arena),ridge=ink(theme[6]);
+ const night=arena===6,ridge=ink(theme[6]);
  let seed=arena+88;
  const rand=n=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return Math.floor(seed*n/4294967296)};
  return sprite(960,224,(b,d,p,s)=>{
   for(let i=0;i<22;i++){
    const x=56+rand(840),y=12+rand(102);
    if(night){s(x,y,1+rand(3));continue}
-   const color=arena===7?'#ffebad':'#ffffff';
    for(const [dx,r] of [[-24,8],[-13,15],[4,20],[20,12],[32,6]]){
-    d('#e1f6ff',x+dx,y-r/2,r,Math.ceil(r*.7));d(color,x+dx-2,y-r/2-4,r-1,Math.ceil(r*.63))
+    d('#e1f6ff',x+dx,y-r/2,r,Math.ceil(r*.7));d('#ffffff',x+dx-2,y-r/2-4,r-1,Math.ceil(r*.63))
    }
    b('#ffffffbd',x-48,y+5,90,2);b('#ffffffbd',x-20,y+10,36,1)
   }
@@ -134,44 +98,36 @@ export function skyline(theme,arena){
   }
   for(let i=0;i<30;i++){
    const x=i*32+12,y=125+rand(35);
-   if(city){
+   if(night){
     const c=i%2?ridge:ink(theme[5]);
     b(c,x-11,y,26,191-y);b(tint(c,25),x-11,y,8,191-y);
     b(c,x-6,y-6,14,7);b(c,x,y-18,2,16);b('#ff6164',x,y-18,2,2);
-    for(let j=y+4;j<187;j+=6)for(let k=x-8;k<x+12;k+=6)if(rand(3))b(night?'#ffe572':ice,k,j,3,2)
-   }else if(arena===4||arena===7){
-    p(arena===4?'#7da2e1':'#dc8362',x-32,192,x,y-13,x+40,192);
-    p(arena===4?'#f7fffe':'#ffe29c',x-14,y+18,x,y-13,x+18,y+17,x+2,y+9,x-3,y+16)
+    for(let j=y+4;j<187;j+=6)for(let k=x-8;k<x+12;k+=6)if(rand(3))b('#ffe572',k,j,3,2)
+   }else if(arena===4){
+    p('#7da2e1',x-32,192,x,y-13,x+40,192);
+    p('#f7fffe',x-14,y+18,x,y-13,x+18,y+17,x+2,y+9,x-3,y+16)
    }else{
     if(!arena&&i%3!==0)continue;
     const offset=rand(20)-9;
     b('#724565',x,160+offset,4,31-offset);
-    const leaf=['#1aa483','', '#60aa47','#ec74a0','','#9b65c5'][arena];
     if(!arena){
      for(const dx of [-24,-14,12,24])p(dx<0?'#12958b':'#2abba0',x,164+offset,x+dx*.6,143+offset,x+dx,(dx%12?141:163)+offset,x+dx*.6,155+offset)
     }else{
      for(const dx of [-10,9,0]){
-      d(leaf,x+dx,(dx?165:155)+offset,13);d(tint(leaf,37),x+dx-3,(dx?160:150)+offset,9)
+      d('#ec74a0',x+dx,(dx?165:155)+offset,13);d(tint('#ec74a0',37),x+dx-3,(dx?160:150)+offset,9)
      }
-     if(arena===5){d(cream,x,151,6);d('#ff6688',x,151,3)}
     }
    }
   }
   for(const x of [48,375,808]){
-   if(arena===1||arena===4&&x===375)continue;
+   if(arena===4&&x===375)continue;
    const y=85+rand(29);
-   if(arena===2){
-    p(cream,x-7,190,x-2,y,x+3,y,x+8,190);
-    p(cream,x-2,y,x-40,y-5,x-38,y-10,x,y-3);
-    p(cream,x,y,x+18,y-32,x+24,y-30,x+3,y);
-    p(cream,x,y,x+20,y+36,x+12,y+37,x-3,y);
-    d(gold,x,y,4)
-   }else if(!night){
+   if(!night){
     d('#d44950',x,y,12,14);d('#ff9056',x-2,y-3,10,11);d(cream,x-2,y,4,14);
     b(navy,x-3,y+14,7,2);b('#ab594c',x-2,y+18,5,4)
    }
   }
-  if(!city){
+  if(!night){
    for(let x=0;x<960;x+=32){
     const rise=rand(6);
     d(tint(ridge,-25),x+16,190,27,5+rise);

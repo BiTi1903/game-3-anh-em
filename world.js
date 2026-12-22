@@ -1,10 +1,10 @@
-import {serverNow,actionTime} from './clock.js?v=6455f80dc329';
-import {companionPath} from './companion.js?v=6455f80dc329';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=6455f80dc329';
-import {gardenState,petLevel} from './farm.js?v=6455f80dc329';
-import {petSkill} from './pet-traits.js?v=6455f80dc329';
-import {lifeTask} from './growth.js?v=6455f80dc329';
-import {recordStep,drawFor} from './activity.js?v=6455f80dc329';
+import {serverNow,actionTime} from './clock.js?v=5320da1d958d';
+import {companionPath} from './companion.js?v=5320da1d958d';
+import {aquarium,care,reefMilestones,schoolMeal} from './aquarium.js?v=5320da1d958d';
+import {gardenState,petLevel} from './farm.js?v=5320da1d958d';
+import {petSkill} from './pet-traits.js?v=5320da1d958d';
+import {lifeTask} from './growth.js?v=5320da1d958d';
+import {recordStep,drawFor} from './activity.js?v=5320da1d958d';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
  now=actionTime(user,now);
@@ -24,6 +24,18 @@ export function fishAction(user,op,id,args={},now=serverNow()){
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
  recordStep(user,now,1,op,id,args);
  return true
+}
+
+// One tap for the whole school, hungriest first. It repeats the single meal, so
+// food, water, pearls and the server replay match feeding fish one by one.
+// Stops when the food runs out or the glass needs a wipe.
+export function feedSchool(user,args={},now=serverNow()){
+ const fed=[],stock=()=>args.rich?user.farm?.food:undefined;
+ for(;;){
+  const [next]=schoolMeal(user.aquarium,now,stock());
+  if(!next||!fishAction(user,'feed',next.key,{...args,filtered:true},now))return fed;
+  fed.push(next)
+ }
 }
 
 // One new start for the three connected areas. An older save can be brought

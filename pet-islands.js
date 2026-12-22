@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=6455f80dc329';
-import {group} from './models.js?v=6455f80dc329';
-import {clay,clayLook,grade,place,tilt} from './clay.js?v=6455f80dc329';
-import {assemble,decode} from './model-pack.js?v=6455f80dc329';
+import * as T from './three.module.min.js?v=5320da1d958d';
+import {group} from './models.js?v=5320da1d958d';
+import {clay,clayLook,grade,place,tilt} from './clay.js?v=5320da1d958d';
+import {assemble,decode} from './model-pack.js?v=5320da1d958d';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;

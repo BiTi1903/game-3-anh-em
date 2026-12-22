@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=6455f80dc329';
+import * as T from './three.module.min.js?v=5320da1d958d';
 
-import {preset} from './preferences.js?v=6455f80dc329';
+import {preset} from './preferences.js?v=5320da1d958d';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;

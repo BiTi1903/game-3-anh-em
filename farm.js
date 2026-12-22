@@ -1,13 +1,13 @@
-import {serverNow,actionTime} from './clock.js?v=6455f80dc329';
-import {companionPath} from './companion.js?v=6455f80dc329';
-import {trialProgress} from './pet-trials.js?v=6455f80dc329';
-import {outing} from './island-games.js?v=6455f80dc329';
-import {lifeTask} from './growth.js?v=6455f80dc329';
-import {recordStep,drawFor} from './activity.js?v=6455f80dc329';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=6455f80dc329';
+import {serverNow,actionTime} from './clock.js?v=5320da1d958d';
+import {companionPath} from './companion.js?v=5320da1d958d';
+import {trialProgress} from './pet-trials.js?v=5320da1d958d';
+import {outing} from './island-games.js?v=5320da1d958d';
+import {lifeTask} from './growth.js?v=5320da1d958d';
+import {recordStep,drawFor} from './activity.js?v=5320da1d958d';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=5320da1d958d';
 
-import {aquarium} from './aquarium.js?v=6455f80dc329';
-import {catalog} from './farm-catalog.js?v=6455f80dc329';
+import {aquarium} from './aquarium.js?v=5320da1d958d';
+import {catalog} from './farm-catalog.js?v=5320da1d958d';
 export {eggs};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
@@ -883,6 +883,53 @@ export function sweep(user,id,from,to,crop,now=serverNow(),water=false){
  if(changed)user.farm=gardenState(farm);
  return changed
 }
+
+// One tap for a whole garden, stock, island or prize list. It repeats the same
+// step a player would tap: each one is checked and journalled on its own, so
+// the server replays it as is and journals from older clients stay valid.
+// Returns how many steps went through. The pinned order keeps its goods.
+function repeat(user,now,run){
+ now=actionTime(user,now);
+ const farm=gardenState(user.farm);
+ let count=0;
+ run(farm,(id,action,index=0,crop=0)=>{
+  if(!applyStep(user,farm,id,action,index,crop,now))return false;
+  count++;return true
+ },now);
+ if(count)user.farm=gardenState(farm);
+ return count
+}
+export const dryPots=(f,now)=>f.plots.filter(p=>p&&!p.watered&&p.ready>now).length;
+export const waterAll=(user,id,now=serverNow())=>
+ repeat(user,now,(farm,step)=>farm.plots.forEach((_,i)=>step(id,'sprinkle',i)));
+export const millAll=(user,id,crop,keep=0,now=serverNow())=>
+ repeat(user,now,(farm,step)=>{while(farm.stock[crop]>keep&&step(id,'mill',crop));});
+export const claimAll=(user,id,now=serverNow())=>
+ repeat(user,now,(farm,step,at)=>tasks(farm,at,aquarium(user.aquarium,at))
+  .forEach((t,i)=>{if(!t.claimed&&t.value>=t.goal)step(id,'claim',i)}));
+const spare=(f,keep)=>f.stock.map((n,i)=>n-(keep.get(i)||0));
+// One meal for each resident at home below the last level, favourite food first.
+export function mealPlan(f,area,keep=new Map()){
+ const stock=spare(f,keep),plan=[];
+ for(const id of f.layout[area]||[]){
+  if(!f.hatched.includes(id)||away(f,id)||petLevel({farm:f},id)>=levels.length)continue;
+  const crop=petDiet(id).find(i=>stock[i]>0);
+  if(crop===undefined)continue;
+  stock[crop]--;plan.push([id,crop])
+ }
+ return plan
+}
+export const feedIsland=(user,area,keep,now=serverNow())=>
+ repeat(user,now,(farm,step)=>mealPlan(farm,area,keep).forEach(([id,crop])=>step(id,'meal',crop)));
+// Every free resident starts a shift. The garden helper keeps its place.
+export function shiftPlan(f,area,keep=new Map()){
+ const {crop}=habitats[area];
+ if(f.harvests<Math.max(unlockAt.work,crops[crop].need))return [];
+ return f.layout[area].filter(id=>f.hatched.includes(id)&&id!==f.helper&&!away(f,id))
+  .slice(0,Math.max(0,spare(f,keep)[crop]))
+}
+export const workIsland=(user,area,keep,now=serverNow())=>
+ repeat(user,now,(farm,step)=>shiftPlan(farm,area,keep).forEach(id=>step(id,'work',area)));
 
 // Messages stay readable on the server across a lost connection. Record the
 // receipt with the benefit in the same versioned farm save.

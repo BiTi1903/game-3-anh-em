@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=6455f80dc329';
-import {pickups,effects} from './bloom-items.js?v=6455f80dc329';
-export {guide} from './bloom-items.js?v=6455f80dc329';
-export {newSeed} from './bloom-rules.js?v=6455f80dc329';
-import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=6455f80dc329';
-import {portrait3d} from './doll.js?v=6455f80dc329';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=6455f80dc329';
+import {present} from './frame-meter.js?v=5320da1d958d';
+import {pickups,effects} from './bloom-items.js?v=5320da1d958d';
+export {guide} from './bloom-items.js?v=5320da1d958d';
+export {newSeed} from './bloom-rules.js?v=5320da1d958d';
+import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=5320da1d958d';
+import {portrait3d} from './doll.js?v=5320da1d958d';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=5320da1d958d';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -78,10 +78,9 @@ function paintBoard(canvas,g,tileSize){
   c.restore()
  }
 }
-export function mapMenu(act,page){
- const tabs=groups.map((label,i)=>act('bloomSet',label,i===page?'blue':'light',i));
- return '<div class="bloomTabs">'+tabs.join('')+'</div><div class="bloomMaps">'+bloomMaps.map(([label,w,h,sea],i)=>
-  Math.floor(i/6)!==page?'':act('bloomStart','<canvas aria-hidden="true" style="--sea:'+sea+'"></canvas><span>'+label+'<small>'+w+' × '+h+'</small></span>','light',i)).join('')+'</div>'
+export function mapMenu(act){
+ return '<div class="bloomMaps">'+Object.entries(bloomMaps).map(([i,[label,w,h,sea]])=>
+  act('bloomStart','<canvas aria-hidden="true" style="--sea:'+sea+'"></canvas><span>'+label+'<small>'+w+' × '+h+'</small></span>','light',i)).join('')+'</div>'
 }
 export function drawPreviews(root,seed){
  root.querySelectorAll('.bloomMaps canvas').forEach(canvas=>paintBoard(canvas,bloomWorld(+canvas.parentNode.dataset.id,[],seed),8))

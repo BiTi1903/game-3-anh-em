@@ -1,10 +1,28 @@
+import {mazeLevels} from './arena-config.js?v=5320da1d958d';
 // A room code and level uniquely determine the paths and the opening in the boundary.
+// Levels no longer in the picker stay in this table: saves count them, and races
+// derive their layout from its length, which every client in a race must share.
 export const sizes=[11,15,19,21,21,23,23,25,25,27,29,31];
 export const hardRaceLevel=3;
 export function variant(code){
  let hash=0;
  for(const c of String(code))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
  return 4+hash%(sizes.length-3)
+}
+
+// A race borrows the look of one of the open gardens.
+export const raceGarden=code=>mazeLevels[variant(code)%mazeLevels.length];
+
+// Update the solo record after a win. It covers the open gardens and never goes
+// down: an older record, which may include removed gardens, stands until the
+// player has cleared as many of the open ones. The time is the total in seconds.
+export function mazeRecord(user){
+ const times=user.gardenTimes||{},valid=v=>Number.isFinite(v)&&v>0;
+ const best=user.mazeStages??Object.entries(times).filter(([k,v])=>/^solo\d+$/.test(k)&&valid(v)).length;
+ const solos=mazeLevels.map(n=>times['solo'+n]).filter(valid);
+ user.mazeStages=Math.max(best,solos.length);
+ if(solos.length&&solos.length>=Math.min(best,mazeLevels.length))
+  user.mazeBestTime=Math.round(solos.reduce((a,b)=>a+b,0)/100)/10
 }
 
 // Build a twisting tree first. Test each new cross-link against distances

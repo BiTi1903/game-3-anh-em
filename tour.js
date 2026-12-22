@@ -1,14 +1,15 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=6455f80dc329';
-import {icon as symbol} from './game-menu.js?v=6455f80dc329';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=5320da1d958d';
+import {icon as symbol} from './game-menu.js?v=5320da1d958d';
+import {places} from './places.js?v=5320da1d958d';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
  ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
- ['#hobbies [data-act=farm]','sprout','Nông trại','Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
- ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng, rồi chạm biểu tượng Pet ở cột trái để cho ăn. Chạm lại để bỏ chọn.'],
- ['#hobbies [data-act=fish]','fish','Nuôi cá','<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
+ ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
+ ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm biểu tượng Pet ở cột trái để cho ăn. Chạm lại để bỏ chọn.'],
+ ['#hobbies [data-act=fish]','fish',places.fish,'<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
  ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
  ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];

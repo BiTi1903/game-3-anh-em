@@ -1,6 +1,7 @@
-import {portrait3d} from './doll.js?v=6455f80dc329';
-import {roomHeaders,offline} from './profile.js?v=6455f80dc329';
-import {side,winningLine} from './caro.js?v=6455f80dc329';
+import {portrait3d} from './doll.js?v=5320da1d958d';
+import {roomHeaders,offline} from './profile.js?v=5320da1d958d';
+import {side,winningLine} from './caro.js?v=5320da1d958d';
+import {mazeLevels} from './arena-config.js?v=5320da1d958d';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tổng PvP'};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
@@ -32,7 +33,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    return st?[{rank:1,name:user.name||'Bạn',stages:st,time:tm,me:true}]:[]
   }
   const solos=Object.entries(user.gardenTimes||{}).filter(([k])=>/^solo\d+$/.test(k)).map(([,v])=>v).filter(v=>Number.isFinite(v)&&v>0);
-  const st=user.mazeStages||solos.length;
+  const st=Math.min(mazeLevels.length,user.mazeStages||solos.length);
   const tm=user.mazeBestTime||(solos.length?Math.round((solos.reduce((a,b)=>a+b,0)/1000)*10)/10:0);
   return st?[{rank:1,name:user.name||'Bạn',stages:st,time:tm,me:true}]:[]
  }
