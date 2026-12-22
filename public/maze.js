@@ -3,7 +3,8 @@ import {nightScore} from './score.js';
 import {frameBudget} from './frame-budget.js';
 import {gameSurface,followPose,constrained} from './render.js';
 import * as T from './three.module.min.js';
-import {garden,timeCode,vanishMs,variant} from './garden.js';
+import {mazeLevels,sharedGardens} from './arena-config.js';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js';
 import {mazeActions} from './maze-actions.js';
 import {studio,group,pi,ivory,wood,brass} from './models.js';
 import {hands} from './hands.js';
@@ -11,20 +12,15 @@ import {ic} from './art.js';
 import {clay,grade,place} from './clay.js';
 import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js';
 const unit=2.43,lemon=0xffdc49;
-export const gardens=[
- ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
- ['Trăng tím',0x412d72,0x9871cf,0x514674],
- ['Đêm cực quang',0x143760,0x4aa8c0,0x365878],
- ['Hồ san hô',0x643658,0xf68d93,0x533f70],
- ['Đồi hổ phách',0x604632,0xeeb966,0x604c54],
- ['Khe ngọc bích',0x095954,0x4bdeb7,0x2e5669],
- ['Vườn mây',0x41478c,0xada5fc,0x485587],
- ['Rừng sao băng',0x174583,0x6fcbff,0x334076],
- ['Ngõ hoa đào',0x793757,0xf496cf,0x623d64],
- ['Đảo lửa',0x6e303c,0xff8352,0x55384f],
- ['Đầm nguyệt thực',0x383163,0xa576ed,0x39375e],
- ['Vực vô tận',0x103353,0x30dacb,0x243461]
-];
+// Keyed by level, in the order of mazeLevels.
+export const gardens={
+ 1:['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
+ 2:['Trăng tím',0x412d72,0x9871cf,0x514674],
+ 3:['Đêm cực quang',0x143760,0x4aa8c0,0x365878],
+ 5:['Đồi hổ phách',0x604632,0xeeb966,0x604c54],
+ 9:['Ngõ hoa đào',0x793757,0xf496cf,0x623d64],
+ 10:['Đảo lửa',0x6e303c,0xff8352,0x55384f]
+};
 const clock=()=>performance.now();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
@@ -108,7 +104,7 @@ function exitGate(scene,S,world,leaf,crown){
  }
 }
 function gardenScene(scene,S,world,level,players,race,light){
- const [,leaf,crown,floor]=gardens[level-1];
+ const [,leaf,crown,floor]=gardens[level];
  const palette=(level-1)%3;
  const accent=level<=3?[0x5beaba,0xf490ee,0x6ce6ff][palette]:crown;
  const {box,cyl,bar,glow,label}=S;
@@ -272,21 +268,23 @@ export function previewGardens(modal){
  function draw(index){
   const tile=tiles[index];
   if(!tile?.isConnected||!modal.open)return;
-  if(!previews.has(index)){
-   const {grid,n}=garden('CHIBI',index+1);
+  const level=Number(tile.closest('.gardenChoice').dataset.id);
+  if(!previews.has(level)){
+   const {grid,n}=garden('CHIBI',level);
    let path='';
    for(let row=0;row<n;row++)for(let col=0;col<n;col++){
     if(grid[row][col])path+='M'+col+' '+row+'h1v1h-1Z'
    }
-   previews.set(index,'<svg aria-hidden="true" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path fill="#fff9d9" d="'+path+'"/></svg>')
+   previews.set(level,'<svg aria-hidden="true" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path fill="#fff9d9" d="'+path+'"/></svg>')
   }
-  tile.querySelector('i').innerHTML=previews.get(index);
+  tile.querySelector('i').innerHTML=previews.get(level);
   if(index+1<tiles.length)requestAnimationFrame(()=>draw(index+1))
  }
  requestAnimationFrame(()=>draw(0))
 }
 export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone,chime,toast,initial,live,submit}){
- const score=nightScore(audio),race=!!live(),theme=()=>race?variant(code()):level,title=()=>gardens[theme()-1][0];
+ const score=nightScore(audio),race=!!live(),theme=()=>race?raceGarden(code()):level,title=()=>gardens[theme()][0];
+ const open=()=>room?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
  root.innerHTML='<canvas class="mazeView"></canvas><div class="mHeader"><button data-m="exit" aria-label="Về sảnh">'+ic('door')+'<span>Sảnh</span></button><strong id="mTime">0:00</strong><button id="mMusic" data-m="music" aria-label="Nhạc"></button><button data-act="invite" aria-label="Mời bạn">'+ic('users')+'<span>Mời</span></button></div>'+
  '<div id="mTask"></div><div id="mFriends"></div><div class="mStick"><i></i></div><div id="mGuide"></div><div id="countIn" hidden></div><section id="mWin" hidden></section>';
  const $=q=>root.querySelector(q),canvas=$('.mazeView'),{renderer,size}=gameSurface(canvas);
@@ -321,8 +319,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   if(race)actions=mazeActions({world,scene,unit,root,actor:()=>p,submit,tone,toast});
   spawn();stamp=-500;bob=0;
   $('#mWin').hidden=true;$('#mGuide').hidden=false;$('#mTask').hidden=false;
-  $('[data-act=invite]').hidden=!race&&level>3;
-  $('#mTask').textContent=(race?'Đua · Khó · ':level+' · ')+title();
+  $('[data-act=invite]').hidden=!race&&level>sharedGardens;
+  $('#mTask').textContent=(race?'Đua · Khó · ':mazeLevels.indexOf(level)+1+' · ')+title();
   $('#mGuide').textContent='Tìm cổng xanh';
   resize()
  }
@@ -360,14 +358,12 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   const scope=race?'duel'+level:'solo'+level;
   if(win){
    user.gardenTimes[scope]=Math.min(user.gardenTimes[scope]||Infinity,Math.max(1,Math.round(elapsed)));
-   const solos=gardens.map((_,i)=>user.gardenTimes['solo'+(i+1)]).filter(v=>Number.isFinite(v)&&v>0);
-   user.mazeStages=solos.length;
-   user.mazeBestTime=solos.length?Math.round((solos.reduce((a,b)=>a+b,0)/1000)*10)/10:0;
+   mazeRecord(user)
   }
   save();$('#mGuide').hidden=true;$('#mTask').hidden=true;
   const screen=$('#mWin');screen.hidden=false;
   screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+(win?25:5)+' XP</b>'+
-   (race?'':'<button data-m="next" class="yellow primary">'+(level===(room?3:gardens.length)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light primary">Về sảnh</button></div>';
+   (race?'':'<button data-m="next" class="yellow primary">'+(level===open().at(-1)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light primary">Về sảnh</button></div>';
   screen.querySelector('h3').textContent=result?(people().find(p=>p.id===result.winner)?.name||'Đối thủ')+' về đích sau '+(result.ms/1000).toFixed(2)+' giây':timeCode(elapsed)+' · Kỷ lục '+timeCode(user.gardenTimes[scope])
  }
  function tick(t){
@@ -501,7 +497,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    musicLabel();save()
   }
   if(b.dataset.m==='ready'){ready=true;submit()}
-  if(b.dataset.m==='next'&&won){level=level%(room?3:gardens.length)+1;begin()}
+  if(b.dataset.m==='next'&&won){const list=open();level=list[(list.indexOf(level)+1)%list.length];begin()}
  });
  begin();frame=requestAnimationFrame(tick);
  return {racing:race,send:()=>({x:Math.round(p.x*100),z:Math.round(p.z*100),level,yaw:Math.round(p.yaw*180/pi)%360,ready,time:won?Math.round(elapsed):0,...actions?.send()}),

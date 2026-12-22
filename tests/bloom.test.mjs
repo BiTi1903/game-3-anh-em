@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bloomMapCount} from '../public/arena-config.js';
+import {bloomMapIds,mapOpen} from '../public/arena-config.js';
 import {bloomMaps,bloomWorld,bloomTick,blast,CRATE,ICE,CRACK,MUD,FULL,SHIELD,RUSH,CLOAK,HEART,MAGNET,PIERCE,bonus} from '../public/bloom-rules.js';
 
 const members=[0,1,2,3].map(id=>({id}));
-test('All 18 boards have two exits at all spawns and connected clearable tiles',()=>{
+test('All six boards have two exits at all spawns and connected clearable tiles',()=>{
  const layouts=new Set();
- for(const map of bloomMaps.keys()){
+ assert.deepEqual(Object.keys(bloomMaps).map(Number),bloomMapIds);assert.equal(bloomMapIds.length,6);
+ for(const map of bloomMapIds){
   const g=bloomWorld(map,members),{w,h,tiles}=g;
   assert.ok(w>=15&&h>=13);layouts.add(tiles.join(''));
   const seen=new Set([0]);
@@ -20,7 +21,7 @@ test('All 18 boards have two exits at all spawns and connected clearable tiles',
    assert.ok(blast(g,{cell:p.cell,range:2}).every(i=>!tiles[i]))
   }
  }
- assert.equal(layouts.size,bloomMapCount)
+ assert.equal(layouts.size,bloomMapIds.length)
 });
 test('Held input cannot duplicate a bomb. A wall blocks blasts and prevents wraparound',()=>{
  const g=bloomWorld(0,members);
@@ -33,7 +34,7 @@ test('Held input cannot duplicate a bomb. A wall blocks blasts and prevents wrap
  assert.ok(!blast(g,{cell:g.w,range:3}).includes(g.w-1))
 });
 test('Chain reactions destroy flowers, hurt once per hit, settle a draw and freeze',()=>{
- const g=bloomWorld(1,members.slice(0,2));
+ const g=bloomWorld(2,members.slice(0,2));
  g.p[1].cell=3;g.tiles[3]=0;g.tiles[4]=2;
  g.bombs.push({id:0,cell:0,range:2,left:20},{id:1,cell:2,range:3,left:1000});
  bloomTick(g,[],40);
@@ -53,7 +54,7 @@ test('Powerups affect the actual blast radius, inventory and movement',()=>{
 });
 
 test('A room seed reproduces its asymmetric preview and a shuffle changes every arena',()=>{
- for(const i of bloomMaps.keys()){
+ for(const i of bloomMapIds){
   const a=bloomWorld(i,members,583);
   assert.deepEqual(a,bloomWorld(i,members,583));
   assert.notDeepEqual(a.tiles,bloomWorld(i,members,584).tiles);
@@ -62,7 +63,7 @@ test('A room seed reproduces its asymmetric preview and a shuffle changes every 
  }
 });
 test('Crates drop gear, ice cracks in two blasts and mud persists after an explosion',()=>{
- const g=bloomWorld(4,members);g.tiles.fill(0);
+ const g=bloomWorld(6,members);g.tiles.fill(0);
  const cell=2*g.w+4;
  g.tiles[cell-1]=CRATE;g.tiles[cell+1]=ICE;g.tiles[cell+g.w]=MUD;
  const fire=()=>{g.bombs.push({cell,left:5,range:4});bloomTick(g,[],40)};
@@ -80,7 +81,7 @@ test('Full and piercing charges work together once and never cross stone',()=>{
  assert.equal(g.p[0].full+g.p[0].pierce,0)
 });
 test('Magnet collects adjacent gear, timers run down, hearts cap at three and shields block one hit',()=>{
- const g=bloomWorld(13,members);g.tiles.fill(0);
+ const g=bloomWorld(17,members);g.tiles.fill(0);
  const p=g.p[0];
  g.tiles[1]=MAGNET;g.tiles[2]=RUSH;g.tiles[1+g.w]=CLOAK;
  bloomTick(g,[[1]],200);assert.ok(p.rush&&p.cloak&&p.magnet);
@@ -88,4 +89,10 @@ test('Magnet collects adjacent gear, timers run down, hearts cap at three and sh
  bloomTick(g,[],200);assert.equal(p.hp,3);assert.equal(p.shield,1);
  g.flames=[{cell:p.cell,left:900}];bloomTick(g,[],40);assert.equal(p.hp,3);assert.equal(p.shield,0);
  bloomTick(g,[],8500);assert.equal(p.rush+p.cloak+p.magnet,0)
+});
+
+test('Removed maps are closed in both games, and only a Bom Hoa match looks at the board number',()=>{
+ assert.deepEqual([0,1,2,3,4,5,6,7].filter(n=>mapOpen(n)),[0,3,4,6]);
+ assert.deepEqual(Array.from({length:20},(_,i)=>i+1).filter(n=>mapOpen(5,n)),bloomMapIds.map(n=>n+1));
+ assert.equal(mapOpen(5,0),false)
 });

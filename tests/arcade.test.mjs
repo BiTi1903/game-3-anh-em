@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shotY,unit,arenaNames,themes} from '../public/arena-config.js';
+import {shotY,unit,arenaMaps,themes,seas} from '../public/arena-config.js';
 globalThis.Image=class {};
 const {arcadeCamera}=await import('../public/arcade.js');
 const {deviceFields}=await import('../public/preferences.js');
@@ -8,7 +8,7 @@ const {deviceFields}=await import('../public/preferences.js');
 test('Obsolete 3D and aim assist settings are not restored on this device',()=>{
  assert.ok(!deviceFields.includes('gunView'));
  assert.ok(!deviceFields.includes('assist'));
- assert.equal(themes.length,arenaNames.length)
+ for(const table of [themes,seas])assert.deepEqual(Object.keys(table).map(Number),arenaMaps)
 });
 
 test('The new reticle matches the simulation for horizontal and elevated shots',()=>{

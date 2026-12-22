@@ -9,7 +9,7 @@ import {answer,error,limit,slots} from './responses.js';
 import {handleProfile} from './profiles.js';
 import {kitchenRoom} from './pantry.js';
 import {duelApi,recordPoints} from './ranked.js';
-import {bloomMapCount} from '../public/arena-config.js';
+import {mapOpen} from '../public/arena-config.js';
 import {lookFor,options} from '../public/closet.js';
 import {hashText,sessionId} from './access.js';
 import {chatLifetime} from '../public/chat.js';
@@ -209,6 +209,9 @@ export async function room(req,db){
  }
  if(!['sync','start','finish','reset'].includes(d.op))return error('Thao tác không hợp lệ.');
  if(me&&d.op!=='sync')return error('Chỉ chủ phòng có thể bắt đầu.');
+ // An older client still lists the removed maps. Newer guests cannot draw them.
+ const arena=limit(d.arena,7),boom=limit(d.boom,18);
+ if(d.op==='start'&&!mapOpen(arena,boom))return error('Bản đồ này đã bỏ. Tải lại trang rồi chọn bản đồ khác nhé.',409);
  // Use the original seat's character on every sync, independent of client input.
  // New clients send controls only after a full snapshot of this round.
  // Keep the authenticated profile in its seat, even if the host just reset.
@@ -216,7 +219,7 @@ export async function room(req,db){
  if(d.op==='sync'&&!inputsOnly&&!d.maze&&!d.photo&&!d.cafe&&!d.frame){
   // Steady lobby: reads do not have to rewrite a seat or all of its peers.
   const original=await sql("SELECT * FROM rooms"+where,code,cut,key);
-  if(original&&original.phase==='lobby'&&!original.frame&&(me||original.arena===limit(d.arena,7))){
+  if(original&&original.phase==='lobby'&&!original.frame&&(me||original.arena===arena)){
    const seat=JSON.parse(original['p'+me]);
    if(t-seat.t<12000&&player({...d,uid:seat.uid,hero:seat.hero},seat.t,key)===original['p'+me])
     return packet(original,me,key)
@@ -257,11 +260,11 @@ export async function room(req,db){
  }
  let guard='';const guardArgs=[];
  if(!me){
-  fields.push('touched=?','arena=?');args.push(t,limit(d.arena,7));
+  fields.push('touched=?','arena=?');args.push(t,arena);
   for(let i=1;i<slots.length;i++){fields.push("p"+i+"=CASE WHEN json_extract(p"+i+",'$.t')<? THEN NULL ELSE p"+i+" END");args.push(cut)}
   if(d.op==='start'){
    guard=" AND phase='lobby' AND coalesce(json_extract(frame,'$.duel'),0)=0";fields.push("phase='playing'","round=round+1","frame=?");
-   const boom=limit(d.boom,bloomMapCount);args.push(boom?JSON.stringify({boom,seed:limit(d.seed,2147483647)}):null)
+   args.push(boom?JSON.stringify({boom,seed:limit(d.seed,2147483647)}):null)
   }
   else if(d.op==='reset'){guard=" AND phase!='lobby'";fields.push("phase='lobby'","frame=NULL")}
   else if(d.frame){guard=" AND phase='playing'";
@@ -318,7 +321,7 @@ export async function room(req,db){
      if(db.batch&&members.some(m=>m.payout))await settleBattle(db,mid,kind,members,winner,frame);
      else await recordPoints(db,mid,kind,members,winner)
     };
-    if(frame?.boom&&frame.boom<=bloomMapCount&&Number.isInteger(frame.winner)&&Array.isArray(players)&&players.length===members.length&&
+    if(frame?.boom&&frame.boom<=18&&Number.isInteger(frame.winner)&&Array.isArray(players)&&players.length===members.length&&
        members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.hp)&&p.hp>=0&&p.hp<=3))){
      const alive=players.filter(p=>p.hp>0).sort((a,b)=>b.hp-a.hp);
      const winner=alive.length&&alive[0].hp!==alive[1]?.hp?alive[0].id:-1;

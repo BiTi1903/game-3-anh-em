@@ -38,7 +38,7 @@
  #modal:has(.mazeMenu){max-height:97dvh}
  #modal:has(.mazeMenu) .body{padding:6px 10px 8px}
  #modal:has(.mazeMenu) .modal-head{padding-block:4px}
- #modal .mazeMenu .gardenGrid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:4px;max-height:calc(97dvh - 115px);padding:2px;touch-action:pan-y}
+ #modal .mazeMenu .gardenGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:calc(97dvh - 115px);padding:2px;touch-action:pan-y}
  #modal .mazeMenu .gardenChoice{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;min-height:44px;gap:0 5px;padding:3px;text-align:left;font-size:13px}
  #modal .mazeMenu .gardenChoice .hedge10{grid-row:span 2;height:100%}
  #modal .mazeMenu .gardenChoice b{font-size:13px;align-self:end}

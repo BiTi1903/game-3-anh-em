@@ -40,7 +40,10 @@ test('Four clients, concurrent join, match, commands, scoreboard, next round and
  assert.equal(JSON.stringify(players[1]).includes(host.token),false);
  assert.ok((await send('start',players[1])).error);
  assert.ok((await send('sync',{...host,token:players[1].token})).error);
- const match=await send('start',host,{arena:2});assert.equal(match.arena,2);assert.equal(match.phase,'playing');
+ // An older client can still pick a removed map. The room stays in the lobby.
+ for(const old of [{arena:2},{boom:5}])assert.match((await send('start',host,old)).error,/đã bỏ/);
+ assert.equal((await send('sync',host)).phase,'lobby');
+ const match=await send('start',host,{arena:4});assert.equal(match.arena,4);assert.equal(match.phase,'playing');
  let previous=match;
  for(let i=0;i<8;i++){
   previous=await send('sync',previous);
