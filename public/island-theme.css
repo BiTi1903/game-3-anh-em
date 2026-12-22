@@ -1,32 +1,5 @@
 /* Sky, paper and stitched labels. Leave gameplay indicators and canvas
    colours alone: team colours and the colour puzzle are part of the rules. */
-body #lobby{background:#a7dfee url(art/cloud-port.webp) center/cover}
-body #lobby :is(#profile,#tools button,.glass#onlineBar,#plazaChat button,#party.glass):not([hidden]){
- background:var(--evergreen);color:var(--cream);border:1.5px solid #f0fcff;box-shadow:0 3px 0 #24446f9c,0 5px 14px #254d6926
-}
-body #lobby #menu button.glass,body #lobby #hobbies button.glass,body #lobby button#shopGold{
- background:linear-gradient(155deg,#fffef6,#edf8fa);color:#294262;text-shadow:none;border:2px solid var(--cloud-border);box-shadow:inset 0 0 0 2px white,inset 0 -5px #c1dce5,0 3px 0 #3555778c,0 5px 12px #24587324
-}
-body #lobby #menu button.glass .illustration,body #lobby #hobbies button.glass .illustration{height:65%;width:auto;filter:saturate(.83) drop-shadow(0 2px 1px #35456530)}
-body #lobby #shopGold .illustration{width:1.45em;margin-right:.3em}
-body #lobby #tools .illustration{width:min(1.6em,78%);height:auto}
-body #lobby #base{
- border:2px solid #fbffff;border-radius:50%;isolation:isolate;
- background:radial-gradient(ellipse,#4165a781 0%,#c8ecffc7 34%,#fafcff 53%,#9ddfff 60%,#faffff 64%,#52bbee 70%);
- box-shadow:0 0 16px 6px #ecffffcc,0 4px #62beea,0 8px 10px #32669965,inset 0 0 9px white
-}
-body #lobby #base::before{
- content:"";position:absolute;inset:22% -8% -25%;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse 11% 46% at 12% 48%,#fff 53%,transparent 74%),
- radial-gradient(ellipse 14% 48% at 22% 58%,#e5faff 55%,transparent 72%),
- radial-gradient(ellipse 13% 45% at 80% 53%,#fff 61%,transparent 74%),
- radial-gradient(ellipse 11% 46% at 90% 40%,#f3ffff 54%,transparent 76%);
- opacity:.83
-}
-body #lobby #map,body #lobby #play:is([data-act=modes],[data-act=follow]),body #lobby #play[data-act=create]{
- background:var(--amber);color:#42290c;border:2px solid #a46637;border-radius:24px;box-shadow:var(--raised);outline:var(--stitch);outline-offset:-6px;text-shadow:0 1px #fffff377
-}
-body #lobby #play[data-act=create]{background:var(--evergreen);color:var(--cream);text-shadow:none;border-color:#254b60;box-shadow:0 3px #22425c}
 body #lobby button:active{filter:brightness(.93)}
 body #modal:not(.farmView),body #modal.custom10,body #prizes{
  background:var(--paper);color:var(--ink);border:2px solid #507386;box-shadow:0 6px 0 #253c66ae,0 14px 42px #22161150
@@ -60,12 +33,6 @@ body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 body #colorGame,body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
 body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
-@media(orientation:portrait){body #lobby{background-position:36% center}}
-
-body #lobby #hobbies button.glass{border-radius:19px 19px 14px 14px}
-body #lobby #hobbies button[data-act=farm]{background:linear-gradient(#faffe9,#e4f4ce);border-color:#50785f;box-shadow:inset 0 0 0 2px white,inset 0 -5px #b6d79f,0 3px #30533470}
-body #lobby #menu button[data-act=dress]{background:linear-gradient(#fffdf5,#ffe7e9);box-shadow:inset 0 0 0 2px white,inset 0 -5px #eacabf,0 3px #96536970}
-body #lobby :is(#tools button,#profile){background:linear-gradient(145deg,#375888,#244771)}
 body #modal:not(.farmView) .modal-head{outline:var(--stitch);outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}
 
@@ -93,6 +60,5 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 #modal .questList .row:has([data-act=reward]:enabled){background:#fff4c4;box-shadow:inset 0 0 0 2px #e6aa34}
 #colorGame .contrastGrid{background:#142944;padding:5px;border-radius:14px}
 #colorGame .contrastGrid button{border:1px solid white;box-shadow:none}
-body.compactLobby #lobby :is(#onlineBar,#brand,#help){display:none}
-body.compactLobby #lobby #menu button:not(:hover){background:#fff9f0ed;box-shadow:0 2px 3px #37221938}
+body.compactLobby #lobby :is(#onlineBar,#brand){display:none}
 body[data-graphics=speed] :is(#lobby,#modal) .glass{backdrop-filter:none}

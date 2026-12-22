@@ -16,32 +16,12 @@
 #modal .mirror canvas{object-fit:contain}
 #modal .mirror [data-room=play]{top:auto;bottom:4%}
 #modal .wardBuy svg{width:1.3em;height:1.3em}
-#lobby #hero canvas{transform:none;filter:drop-shadow(0 12px 18px #102a5c44)}
-#lobby #heroes{display:flex;gap:7px;justify-content:center;width:100%;align-items:center}
-#lobby #shopGold,#lobby #myOutfit{font:clamp(12px,1.3vw,17px) Nunito;border-radius:20px;padding:4px 10px;min-height:33px;white-space:nowrap}
-#shopGold svg{height:1.2em;width:1.2em}
-#shopGold span{display:flex}
-@media(orientation:portrait){
- #lobby #heroes{bottom:2%;width:auto}
- #lobby #myOutfit{display:none}
- #lobby #hero{height:79%;bottom:22%}
- #lobby #shopGold{min-height:27px;padding:3px 12px}
- #lobby #switcher{bottom:11%}
-}
-@media(max-height:355px) and (orientation:landscape){
- #lobby #heroes{display:flex;bottom:0;gap:4px}
- #lobby #heroes #myOutfit{display:none}
-}
 @media(max-height:510px) and (orientation:landscape){
  #gate #firstFit{min-height:283px}
  #gate #firstFit .sheet{padding:7px 9px 12px}
  #gate #firstFit .firstTabs button{padding:2px;font-size:12px}
  #gender svg{display:none}
  #gate #firstFit #choosePin{min-height:36px;padding:4px;font-size:15px;margin-top:5px}
- #lobby #heroes{bottom:3%}
- #lobby #myOutfit{display:none}
- #lobby #switcher{bottom:13%}
- #lobby #shopGold{min-height:26px;padding:3px 10px}
 }
 
 
@@ -205,20 +185,8 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 
 /* Crisp UI polish, online friends list & live plaza chat */
 #lobby .glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px #0d235433,inset 0 1px 0 #ffffff66}
-#lobby #base{box-shadow:0 0 36px #74e5ff66,inset 0 2px 10px #ffffff88}
-#onlineBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--notch,0px) + clamp(98px,13.8dvh,118px));z-index:12;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:22px;max-width:min(44vw,420px);color:#fff;font:13px Nunito}
-#onlineBar .onlineHead{display:flex;align-items:center;gap:5px;background:#0e2d66b8;color:#fff;border:1px solid #9be7ff66;border-radius:16px;padding:4px 9px;min-height:28px;font:13px Nunito;white-space:nowrap;flex-shrink:0}
-#onlineBar .onlineHead i{font-style:normal;opacity:.85}
 #onlineBar .dot{width:8px;height:8px;border-radius:50%;background:#3bf58a;box-shadow:0 0 8px #3bf58a;flex-shrink:0}
 #onlineBar .dot.off{background:#9eb0c9;box-shadow:none}
-#onlineBar .onlineList{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;min-width:0}
-#onlineBar .onlineList::-webkit-scrollbar{display:none}
-#onlineBar .onlineChip{position:relative;display:flex;align-items:center;gap:4px;background:#ffffff24;border:1px solid #ffffff55;color:#fff;border-radius:15px;padding:3px 8px;min-height:28px;font:12px Nunito;white-space:nowrap}
-#onlineBar .onlineChip.active,#onlineBar .onlineChip:hover{background:#ffe56c;color:#271a52;border-color:#fff}
-#onlineBar .onlineChip .pBubble{font-style:normal;font-size:13px;margin-left:2px;animation:plazaPop .3s ease}
-#onlineBar .onlineEmpty{font:12px Text;opacity:.88;white-space:nowrap;padding:0 4px}
-#onlineBar .onlineEmotes{display:flex;gap:4px}
-#onlineBar .onlineEmotes button{background:#ffffff26;border:1px solid #ffffff55;border-radius:12px;min-height:28px;min-width:30px;padding:2px 6px;font-size:14px}
 #onlineBar .friendsDrawer,#onlineBar .plazaCard{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(92vw,340px);background:#102a5ef0;border:2px solid #9ee9ff99;border-radius:18px;padding:10px;box-shadow:0 12px 28px #07133377;color:#fff;z-index:20}
 #onlineBar .fHead,#onlineBar .pCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:15px Nunito}
 #onlineBar .fHead button,#onlineBar .pCardHead button{background:#ffffff22;color:#fff;border-radius:50%;width:26px;height:26px;min-height:26px;padding:0;font-size:16px}
@@ -234,27 +202,13 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #onlineBar .pCardBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #onlineBar .pCardBtns button{min-height:34px;border-radius:12px;font:13px Nunito;background:#ffffff24;color:#fff}
 #onlineBar .pCardBtns button.yellow{color:#3d2207}
-
-#plazaChat{position:absolute;top:calc(var(--notch,0px) + clamp(98px,13.8dvh,118px));right:calc(min(25vw,312px) + 14px);z-index:16;display:flex;flex-direction:column-reverse;align-items:flex-end}
-#plazaChat .plazaToggle{position:relative;display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:20px;min-height:34px;color:#fff;font:13px Nunito}
-#plazaChat .plazaToggle i{position:absolute;top:-5px;right:-5px;background:#ff3b6b;color:#fff;font:11px Nunito;font-style:normal;min-width:18px;height:18px;border-radius:10px;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
 .plazaFloat{position:absolute;left:50%;top:22%;font-size:34px;pointer-events:none;z-index:18;animation:plazaRise 1.45s ease-out forwards;filter:drop-shadow(0 4px 8px #0a1f4a66)}
 @keyframes plazaRise{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.18)}100%{opacity:0;transform:translate(-50%,-62px) scale(.92)}}
 @keyframes plazaPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 .gunMods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .gunMods button{min-height:38px;border-radius:12px;font:13px Nunito;padding:5px 8px}
 @media(orientation:portrait){
- #lobby #menu{top:calc(var(--notch,0px) + 168px);bottom:40%;gap:.7dvh}
- #onlineBar{top:calc(var(--notch,0px) + 124px);left:max(8px,var(--safe-l,8px));transform:none;max-width:calc(100vw - 102px);padding:3px 6px}
  #onlineBar .friendsDrawer,#onlineBar .plazaCard{left:0;transform:none}
- #plazaChat{top:calc(var(--notch,0px) + 124px);right:max(8px,var(--safe-r,8px));left:auto;bottom:auto;transform:none;align-items:flex-end;flex-direction:column-reverse}
- #plazaChat .plazaToggle{min-height:34px;padding:4px 10px;font-size:13px}
-}
-@media(max-height:500px) and (orientation:landscape){
- #onlineBar{top:calc(var(--notch,0px) + 66px);padding:2px 6px}
- #onlineBar .onlineHead,#onlineBar .onlineChip{min-height:24px;font-size:11px;padding:2px 7px}
- #plazaChat{top:calc(var(--notch,0px) + 66px)}
- #plazaChat .plazaToggle{min-height:28px;padding:3px 9px;font-size:12px}
 }
 
 /* Colour game */
@@ -289,8 +243,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #lobby button,#modal button{transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
 #lobby button:active,#modal button:active{transform:scale(.96)}
 #lobby .yellow,#modal .yellow{background:linear-gradient(180deg,#ffef7a 0%,#ffcb32 54%,#f5a418 100%);box-shadow:0 4px 0 #b86c08,0 8px 18px #ffbd2844,inset 0 1px 0 #fffbe0}
-#lobby #menu button{box-shadow:0 5px 14px #0a1f4b38,inset 0 1px 0 #ffffff77}
-#lobby #menu button:hover{filter:brightness(1.07)}
 #modal{box-shadow:0 20px 56px #07133388,0 0 0 2px #ffffff44}
 #modal .modal-head{background:linear-gradient(135deg,#1867c9,#2ca4e8);text-shadow:0 1px 2px #0b245266}
 #modal.storeView .modal-head{background:linear-gradient(135deg,#6f34c9,#c64ba6 60%,#ff9843)}
@@ -301,91 +253,17 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 
 
 /* Keep the social controls beside the character and the play controls below. */
-#lobby #menu{grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(8px,1.7dvh,16px);grid-auto-flow:column}
-#lobby #menu button.glass{
- color:#143763;text-shadow:none;border:2px solid #135083;
- background:linear-gradient(160deg,#fff 5%,#e1f7ff 68%,#aadfff);
- box-shadow:inset 0 -3px 0 #68b3e463,0 3px 0 #123669,0 6px 12px #0d437633;
- padding-bottom:5px
-}
-#lobby #menu button.kitchenDoor{background:linear-gradient(155deg,#fff9e2,#ffce89)}
-#lobby #menu button.mazeDoor{background:linear-gradient(155deg,#ecfffa,#85e9d4)}
-#lobby #menu button.glass:hover{filter:brightness(1.05)}
-#lobby #profile,#lobby #party{background:linear-gradient(145deg,#164988f7,#102d61fa);border:2px solid #97e6ff;box-shadow:0 3px 0 #0a2958,0 8px 20px #12386b38}
-#lobby #party{border-radius:18px}
-#lobby #party .statTiles span{background:#91dfff21;font-size:1em}
-#lobby #party .roomRank,#lobby #party .offlineRank{display:flex;align-items:center;gap:4px;min-height:30px;padding:3px 7px;color:#fff0a4;border-radius:12px;background:#b4ddff24}
-#party :is(.roomRank,.offlineRank) svg{height:1.3em;width:1.3em}
-#lobby #base{height:10%;bottom:16%;width:72%;background:radial-gradient(ellipse,#315f90a8 0,#78c8e8ad 24%,#ddffff 56%,#85deff 62%,#fff 66%,#27b5ef 70%);box-shadow:0 4px 0 #1077b8,0 8px 0 #12457b,0 15px 14px #0e387849}
-#lobby #hero{bottom:17%;height:70%;animation:none}
-#lobby #hero canvas{filter:drop-shadow(0 4px 3px #12345d42)}
-#lobby #heroName{max-width:46vw;overflow:hidden;white-space:nowrap}
-#lobby #onlineBar{padding:0;box-shadow:0 2px 0 #102c54}
-#lobby #onlineBar .onlineHead{min-height:34px}
 #lobby #onlineBar .friendsDrawer,#lobby #onlineBar .plazaCard{left:0;transform:none}
-#lobby #plazaChat .plazaToggle{min-height:34px}
-@media(orientation:landscape){
- #lobby #onlineBar{left:max(2%,var(--safe-l));top:16%;transform:none;max-width:24vw}
- #lobby #menu{top:calc(16% + 46px);bottom:5%}
- .offline3 #lobby #menu{top:20%}
- #lobby #plazaChat{right:max(2%,var(--safe-r));top:16%}
- #lobby #hobbies,#lobby #groupCamera{left:60%}
- #lobby #switcher{bottom:10%}
- #lobby #hero{left:-5%}
- #lobby #base,#lobby #switcher,#lobby #heroes{margin-left:-10%}
-}
-@media(orientation:portrait){
- #lobby #menu{top:max(20dvh,calc(var(--notch,0px) + 139px));bottom:41%;gap:1.2dvh}
- .offline3 #lobby #menu{top:18.5dvh;bottom:37%}
- .offline3 #lobby #stage{height:48%;top:16%}
- .offline3 #lobby #hobbies{top:65%}
- #lobby #stage{top:16%;height:44%;width:60%}
- #lobby #hero{bottom:22%;height:80%}
- #lobby #base{bottom:20%;width:84%}
- #lobby #switcher{bottom:10%}
- #lobby #heroes{bottom:0}
- .offline3 #lobby #plazaChat{top:calc(var(--notch,0px) + 9dvh)}
- .offline3 #lobby aside{top:auto;grid-template-rows:auto 7.8dvh}
- .offline3 #lobby #party{gap:6px;padding:8px 10px}
- .offline3 #lobby #party .statTiles span{font-size:clamp(11px,3vw,15px)}
-}
 @media(orientation:portrait) and (max-height:720px){
  #gate #firstFit .firstTabs button{font-size:12px;min-height:28px}
- #lobby #menu{gap:6px}
- #lobby #stage{top:17%;height:43%}
- #lobby #hero{height:76%;bottom:24%}
- #lobby #base{bottom:22%}
- #lobby #switcher{bottom:11%}
 }
 #colorGame{background:radial-gradient(ellipse at 30% 0%,#36b9f9,#1963ab 54%,#112957)}
 #colorGame .hueBar{background:#0d3168f5;border-color:#86d6ff;box-shadow:0 3px 0 #102750}
 #colorGame .hueTime,#colorGame .hueProg{display:flex;align-items:center;justify-content:center}
 #colorGame .colorStage{container-type:size}
 #colorGame .colorGrid{width:min(90cqw,96cqh,540px);box-shadow:0 5px 0 #122e68,0 10px 22px #0e264766}
-#lobby #party .party-title{gap:4px;font-size:1.04em;white-space:nowrap}
-#lobby #party .actions button{white-space:nowrap}
-#lobby #party .actions button svg{display:none}
-#lobby #party .player>span:not(.face){text-align:center}
-@media(orientation:portrait){
- #lobby button#groupCamera{height:5.6dvh;width:30vw;flex-direction:row;gap:3px}
- #lobby #hobbies button{height:5.6dvh}
- #lobby #party .roomRank{padding-inline:4px}
- #lobby #onlineBar{top:calc(var(--notch,0px) + clamp(98px,14.4dvh,126px))}
- #lobby #onlineBar .onlineHead{min-height:30px}
- #lobby #plazaChat{top:calc(var(--notch,0px) + clamp(98px,14.4dvh,126px))}
- #lobby #party{grid-template-columns:minmax(0,1fr) minmax(0,1.13fr)}
- #lobby #party .party-title{font-size:clamp(10px,2.8vw,15px)}
-}
-@media(orientation:landscape) and (max-height:420px){
- #lobby #party .roomRank{padding-inline:4px}
- #lobby #menu button.glass{font-size:clamp(11px,3.2dvh,14px)}
- #lobby #party .actions button{font-size:11px}
-}
 
 /* Lobby navigation and small screens */
-#party .soloRoom span{display:flex;align-items:center;gap:5px;font-size:clamp(12px,1.3vw,19px)}
-#party .soloRoom svg{height:1.25em;width:1.25em}
-#party .soloRoom small{font:clamp(11px,1vw,15px) Text;color:#bdecff}
 .miniChoices{display:grid;gap:12px;padding:5px}
 .miniChoices button{display:grid;grid-template-columns:52px 1fr;text-align:left;gap:14px;font-size:17px;padding:12px 14px;min-height:80px;border-radius:18px}
 .miniChoices button svg,.miniChoices .xoboard{height:46px;width:46px}
@@ -396,60 +274,14 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #modal.custom10 #swatch10 .lockedItem svg{background:#fff2bd;border-radius:8px}
 #modal .modal-head .exit{position:relative;min-width:32px;min-height:32px}
 #modal .modal-head .exit::before{content:"";position:absolute;inset:-5px}
-#lobby #menu button.glass{font-size:clamp(12px,min(1.54vw,3.4dvh),20px)}
-#lobby #menu button.glass>svg,#lobby #menu button.glass .item{max-height:62%;max-width:85%}
-#lobby #menu button.glass .kBadge{max-width:90%;height:59%;max-height:62%}
-@media(orientation:portrait){
- #lobby #menu button.glass{font-size:clamp(11px,3.2vw,17px)}
- #lobby #menu{grid-template-rows:repeat(3,minmax(0,1fr));bottom:42%}
- #lobby #tools button.currency{min-width:40px;font-size:clamp(11px,3vw,15px)}
- #lobby #switcher{bottom:12%}
- #lobby #party .actions button{font-size:clamp(11px,3.25vw,15px)}
-}
 @media(orientation:landscape) and (max-height:420px){
- #lobby #heroes{bottom:1%;display:flex}
- #lobby #switcher{bottom:13%}
- #lobby #base{bottom:20%}
- #lobby #hero{bottom:21%}
- #lobby header #brand{width:21%;left:36%}
- #lobby #menu button.glass{font-size:12px}
- #lobby #tools button.currency{font-size:12px;gap:.25em;padding:0 .48em}
- #lobby #tools button.currency svg{margin:0;width:1.7em;height:1.7em}
- #party .soloRoom small{display:none}
- #lobby #party .actions button{font-size:12px}
  .miniChoices{gap:7px}
  .miniChoices button{min-height:62px;font-size:15px;padding:7px 12px}
  .miniChoices small{font-size:12px}
 }
-@media(orientation:landscape) and (max-width:700px){
- #lobby header #brand{position:static;flex:1 1 17%;min-width:0;max-width:17%;margin:auto}
- #lobby header{gap:6px}
- #lobby #cardLink{margin:0;padding:4px 6px}
- #lobby :is(#groupCamera,#hobbies button){width:10vw;padding:2px;letter-spacing:-.2px}
-}
-@media(max-width:360px) and (orientation:portrait){
- #lobby #tools{gap:4px}
- #lobby #tools button.currency{padding:0 .23em;gap:.15em}
- #lobby #tools button.currency svg{width:1.65em;margin:0}
- #lobby #profile{min-width:0;gap:.5em}
-}
-@media(max-width:360px) and (orientation:portrait),(max-height:360px) and (orientation:landscape){
- #lobby #menu button.kitchenDoor .kBadge{height:53%;margin:0 0 4px}
-}
-@media(orientation:landscape) and (max-height:355px){
- #lobby #switcher{bottom:14%}
- #lobby #heroes #shopGold{min-height:31px;padding:3px 10px}
- #lobby #base{bottom:22%}
- #lobby #hero{bottom:23%}
-}
 @media(prefers-reduced-motion:reduce){
  #lobby *,#gate *,#modal *{animation:none!important;transition:none!important}
 }
-
-#lobby #menu button>.symbol{width:65%;height:56%;margin-bottom:4px}
-#lobby #stage.groupStage #heroName{font-size:clamp(12px,2vmin,18px);max-width:min(39vw,340px)}
-@media(orientation:portrait){#lobby #stage.groupStage #heroName{max-width:55vw}}
-@media(orientation:landscape){#lobby #stage.groupStage{width:calc(46 * var(--u))}#lobby #stage.groupStage #hero{width:100%}}
 
 #kitchen .snapKitchen{position:absolute;right:var(--edge);top:calc(var(--top) + 46px);width:41px;height:41px;border-radius:50%;background:#fff7e9;color:#1d5861;border:2px solid white;box-shadow:0 3px 0 #64383059;padding:7px}
 .snapKitchen svg{width:100%;height:100%}
@@ -494,7 +326,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #bloomDrop{right:2%;padding:7px;background:linear-gradient(#ffeb78,#fa8040);border:3px solid white;box-shadow:0 5px #442855;border-radius:50%}
 #bloomDrop svg{width:76%;height:76%;grid-area:1/1}
 @media(max-width:440px){#battle.bloom #health{font-size:12px;padding:8px 6px}#battle.bloom #time{font-size:13px;left:46%}}
-#party .actions .joinCode{grid-column:1/-1;flex:1}
 .bloomTabs,.bloomTools{display:flex;gap:6px}
 .bloomTabs{margin-bottom:10px}
 .bloomTools{margin-top:11px}

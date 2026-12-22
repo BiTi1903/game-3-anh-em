@@ -159,21 +159,15 @@
 #modal .quality div{display:flex;gap:6px}
 #modal .quality button{flex:1;min-height:42px;font-size:14px;border-radius:13px;padding:4px}
 #modal .quality button[aria-pressed=true]{box-shadow:0 3px 0 #06367a,inset 0 0 0 2px #82edff}
-#lobby #tools button.currency,#lobby #cardLink,#lobby #heroName,#lobby #shopGold,#lobby [data-act=ranks]{min-height:36px}
-#lobby #tools button.currency{background:linear-gradient(#143d79,#09224e);border:1px solid #c1edff99;box-shadow:0 2px 0 #041e4ca8}
-#lobby #heroName{font-weight:900;letter-spacing:.1px}
-#lobby #menu button[data-act]{border-color:#18396c;box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #4365a721,0 3px 0 #123962,0 6px 10px #03386d30}
-#lobby #play:not(:disabled){background:linear-gradient(#fff576,#ffbc29 73%,#ffa410);box-shadow:inset 0 2px 0 #fffbc5,0 4px 0 #9b470c,0 6px 12px #38230842}
-#lobby #menu button[data-act]:active,#lobby #play:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 -3px 0 #11346733}
+#lobby [data-act=ranks]{min-height:36px}
 #modal .drawers #categories10 button{min-height:43px}
 #modal .drawers #types10 button{min-height:32px}
 @media(min-height:720px) and (orientation:portrait){
  #modal .drawers #categories10{gap:4px}
  #modal .drawers #types10 button{min-height:36px}
- #lobby #shopGold,#lobby #tools button.currency{min-height:39px}
 }
 @media(max-height:640px) and (orientation:portrait),(max-height:390px) and (orientation:landscape){
- #lobby #cardLink,#lobby #heroName,#lobby #shopGold,#lobby [data-act=ranks]{min-height:31px}
+ #lobby [data-act=ranks]{min-height:31px}
 }
 
 /* Room voice stays reachable after closing either chat panel. */
@@ -217,8 +211,7 @@
 @keyframes bounceLaugh{27%{transform:scale(1.11,.9)}68%{transform:translateY(-4px) rotate(6deg) scale(.95,1.06)}}
 
 /* Chat in the lobby stays within the visible part of a phone screen. */
-#lobby #plazaChat.open{z-index:70}
-#plazaChat .plazaPanel,#plazaChat.open .plazaToggle{display:none}
+#plazaChat .plazaPanel{display:none}
 #lobby #plazaChat.open .plazaPanel{
  position:fixed;top:calc(var(--gc-top,0px) + max(7px,var(--notch)));right:max(8px,var(--safe-r));
  width:min(360px,calc(100vw - max(8px,var(--safe-r)) - max(8px,var(--safe-l))));
@@ -299,16 +292,9 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle[aria-expand
 
 /* The same colours and symbols stay with the channel inside the composer. */
 #gameChatToggle span{display:none}
-#lobby #plazaChat:not(.open){display:flex;flex-direction:row;gap:4px;align-items:center}
-#lobby #plazaChat .plazaToggle svg,:is(#plazaChat,#gameChat) .chatScope svg{height:17px;width:17px;flex:none}
+:is(#plazaChat,#gameChat) .chatScope svg{height:17px;width:17px;flex:none}
 #lobby #plazaChat .plazaPanelHead .chatScope,#gameChat .gcHead .chatScope{display:inline-flex;align-items:center;gap:5px}
-body #lobby #plazaChat .plazaToggle:not([hidden]){padding:4px 9px;gap:4px;font-size:13px;line-height:1.1}
-body #lobby #plazaChat.open button.plazaToggle{display:none}
-body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=lobby]{color:#103953;background:linear-gradient(#a9fcff,#53d9e5);text-shadow:none}
-body #lobby #plazaChat button.plazaToggle:not([hidden])[data-chat=room],body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.inRoom{
+body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.inRoom{
  color:#64380c;background:linear-gradient(#fff6a2,#ffc455);text-shadow:none
 }
 body #gameChatToggle.inRoom span{display:none}
-@media(max-width:370px){
- body #lobby #plazaChat .plazaToggle:not([hidden]){flex-direction:column;font-size:11px;line-height:1;gap:1px;padding:3px 8px}
-}

@@ -31,10 +31,8 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
 @media(max-width:360px){#gate .gateLinks #migrate,#gate .gateLinks #installGame{font-size:13px;padding-inline:4px}#mobileHow{font-size:15px}}
 @media(pointer:coarse),(max-width:820px),(max-height:540px){
  :root{--pad:max(3.8vw,calc(var(--safe-l) + 8px),calc(var(--safe-r) + 8px))}
- #lobby header{top:max(2%,calc(var(--notch) + 5px))}
  #gate{padding-inline:max(12px,var(--safe-l)) max(12px,var(--safe-r))}
- #lobby .sq,#hud .sq{min-width:40px;min-height:40px}
- #lobby #help,#lobby #myOutfit{min-height:36px}
+ #hud .sq{min-width:40px;min-height:40px}
  #hud{left:max(2%,calc(var(--safe-l) + 6px));right:max(2%,calc(var(--safe-r) + 6px));top:max(1.9%,calc(var(--notch) + 5px))}
  #battle{--ctl:clamp(80px,min(26vw,22dvh),125px);--ctl-y:max(4dvh,calc(var(--home) + 12px),var(--host-space,0px));--off-l:max(4vw,calc(var(--safe-l) + 10px));--off-r:max(4vw,calc(var(--safe-r) + 10px))}
  .largeTouch #battle{--ctl:clamp(96px,min(32vw,27dvh),151px)}
@@ -61,20 +59,12 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
  #kitchen #floorHud{bottom:max(3dvh,calc(var(--home) + 10px))}
 }
 @media(orientation:portrait) and (pointer:coarse){
- #lobby #menu{top:calc(37.85% + min(2.5dvh,var(--notch)))}
- #lobby header #brand{top:115%;width:48%;left:26%}
- #lobby #help{bottom:35%}
- #lobby aside{bottom:max(2.6%,calc(var(--home) + 6px))}
- .largeTouch #lobby #menu button{min-height:min(48px,7.2dvh)}
  #battle #ammo{bottom:calc(var(--ctl-y) + 5px)}
  #kitchen #joy{bottom:max(22dvh,calc(var(--host-space,0px) + 16dvh))}
 }
 @media(orientation:landscape) and (pointer:coarse){
  #battle {--ctl-y:max(4dvh,calc(var(--home) + 7px),var(--host-space,0px))}
  #battle #ammo{bottom:max(4dvh,calc(var(--home) + 6px))}
- #lobby #tools{gap:5px}
- #lobby header{left:max(2%,var(--safe-l));right:max(2%,var(--safe-r))}
- #lobby header #brand{max-width:30vw}
  #maze #mFriends{font-size:.86em;gap:.2em}
  #maze #mFriends span{padding:.31em .58em}
  #maze #mGuide{bottom:max(6%,calc(var(--home) + 6px))}

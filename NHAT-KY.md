@@ -25,6 +25,15 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mã mới: `public/pet-look.js` (mặt, lông) và `public/pet-motion.js` (nhịp cử động).
 - Đã kiểm tra bằng Chromium giả lập điện thoại dọc, ngang và máy tính. Chưa thử trên Android hoặc iPhone thật và chưa đo FPS trên máy thật.
 
+## 22/12/2026 · Sảnh mới với các hòn đảo nổi
+
+- Nông trại, Đảo Pet và Nuôi cá thành ba hòn đảo 3D nổi quanh nhân vật, nhãn "chín", "Cho ăn", "Nở rồi" gắn trên đảo. Nhân vật đứng trên một hòn đảo riêng. Ảnh dựng từ `scripts/lobby_isles.py`.
+- Thời trang, Kho súng, Nhiệm vụ, Xếp hạng, Cửa hàng và Máy ảnh gom vào một thanh ở dưới. Chọn trò là nút nổi nhất, Tạo phòng và Nhập mã phòng nhẹ hơn.
+- Bố cục sảnh nằm trong một tệp `lobby-home.css`, bỏ các luật cũ chồng nhau ở 17 tệp CSS khác. Sửa lỗi nút Cửa hàng bị che trên điện thoại khi chơi trên máy.
+- Tên và trạng thái đóng của Nông trại, Pet, Nuôi cá đặt từ trang quản trị vẫn hiện khi đảo đang có nhãn báo.
+- Màn hình dọc hẹp hơn 360 px ẩn nút âm thanh ở sảnh, vẫn bật tắt được trong Cài đặt.
+- Đã xem trên trình duyệt ở 10 cỡ màn hình từ 320×568 đến 1920×1080, phòng 1, 2 và 4 người. Chưa thử trên điện thoại thật và Safari.
+
 ## 22/12/2026 · Thêm skill làm giao diện cho Claude
 
 [PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
