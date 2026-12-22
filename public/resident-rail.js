@@ -21,7 +21,7 @@ export function updateCare(work,draft){
 }
 
 export function flagResident(page,id,on){
- for(const el of page.querySelectorAll(':is([data-farm=resident],.wanderer)[data-index="'+id+'"]')){
+ for(const el of page.querySelectorAll(':is(.residents button,.wanderer)[data-index="'+id+'"]')){
   el.classList.toggle('chosen',on);
   if(el.matches('button'))el.setAttribute('aria-pressed',String(on));
 

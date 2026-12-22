@@ -336,7 +336,7 @@ export function schoolModels(kit,cpu=false){
  }
 }
 
-export function reef(kit,scene,small){
+export function reef(kit,scene,small,cpu=false){
  const shape=shapes(kit,small);
  const {ball,batch}=kit,rock=group(scene),plants=[],ornaments=group(scene);
  const tide=group(scene);
@@ -387,8 +387,25 @@ export function reef(kit,scene,small){
   ends.push(ends.at(-1)+bead.geometry.attributes.position.count)
  }
  batch(tide,true);
- const attr=tide.children[0].geometry.attributes.position,rest=attr.data.array.slice(),stride=attr.data.stride;
- tide.children[0].frustumCulled=false;
+ const foam=tide.children[0],drift=cpu?null:{value:0};
+ foam.frustumCulled=false;
+ const attr=foam.geometry.attributes.position,rest=cpu&&attr.data.array.slice(),stride=attr.data.stride;
+ if(!cpu){
+  // Every vertex knows its bubble, so the driver moves them. Nothing is
+  // uploaded again after the first frame.
+  const owner=new Float32Array(attr.count);
+  for(let j=1;j<ends.length;j++)owner.fill(j-1,ends[j-1],ends[j]);
+  foam.geometry.setAttribute('bubble',new T.BufferAttribute(owner,1));
+  foam.material=foam.material.clone();
+  foam.material.onBeforeCompile=shader=>{
+   shader.uniforms.drift=drift;
+   shader.vertexShader='uniform float drift;\nattribute float bubble;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    `#include <begin_vertex>
+     transformed.x+=.14*sin(drift*1.7+bubble);
+     transformed.y+=mod(drift*(.38+.03*mod(bubble,7.))+bubble*1.41,6.)-2.38;`)
+  };
+  foam.material.customProgramCacheKey=()=>'reef-bubbles'
+ }
  function anemone(p){
   for(let j=0;j<12;j++){
    const a=j*2.4,x=.16*Math.sin(a),z=.16*Math.cos(a),h=.22+.13*(j%4)/3;
@@ -460,6 +477,7 @@ export function reef(kit,scene,small){
  }
  return {stable:[rock,habitat,ornaments],furnish,region,animate(t){
   plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
+  if(drift){drift.value=t;return}
   for(let j=0;j<ends.length-1;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;
    for(let i=ends[j];i<ends[j+1];i++){
