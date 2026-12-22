@@ -6,10 +6,19 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 - Nông trại, Đảo Pet và Nuôi cá thành ba hòn đảo 3D nổi quanh nhân vật, nhãn "chín", "Cho ăn", "Nở rồi" gắn trên đảo. Nhân vật đứng trên một hòn đảo riêng. Ảnh dựng từ `scripts/lobby_isles.py`.
 - Thời trang, Kho súng, Nhiệm vụ, Xếp hạng, Cửa hàng và Máy ảnh gom vào một thanh ở dưới. Chọn trò là nút nổi nhất, Tạo phòng và Nhập mã phòng nhẹ hơn.
-- Bố cục sảnh nằm trong một tệp `lobby-home.css`, bỏ các luật cũ chồng nhau ở 18 tệp CSS khác. Sửa lỗi nút Cửa hàng bị che trên điện thoại khi chơi trên máy.
+- Bố cục sảnh nằm trong một tệp `lobby-home.css`, bỏ các luật cũ chồng nhau ở 17 tệp CSS khác. Sửa lỗi nút Cửa hàng bị che trên điện thoại khi chơi trên máy.
 - Tên và trạng thái đóng của Nông trại, Pet, Nuôi cá đặt từ trang quản trị vẫn hiện khi đảo đang có nhãn báo.
 - Màn hình dọc hẹp hơn 360 px ẩn nút âm thanh ở sảnh, vẫn bật tắt được trong Cài đặt.
 - Đã xem trên trình duyệt ở 10 cỡ màn hình từ 320×568 đến 1920×1080, phòng 1, 2 và 4 người. Chưa thử trên điện thoại thật và Safari.
+## 22/12/2026 · Thêm skill làm giao diện cho Claude
+
+[PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
+
+- `emil-design-eng` và `choreograph` của Emil Kowalski ([emilkowalski/skills](https://github.com/emilkowalski/skills), commit 82d613b, MIT): chuyển động và độ mượt của nút, bảng, cửa sổ. `choreograph` đi kèm vì skill chính dẫn sang nó.
+- `impeccable` 4.13.16 ([pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit c65dbb6, Apache 2.0): review và chỉnh giao diện. Lần đầu dùng, skill tải bộ kiểm tra 0.1.51 từ GitHub và đối chiếu mã SHA-256.
+- `frontend-design` của Anthropic ([anthropics/skills](https://github.com/anthropics/skills), commit c82f95b, Apache 2.0): định hướng thiết kế.
+- `.impeccable/config.json` tắt gửi thống kê và tắt hook tự kiểm tra sau mỗi lần sửa.
+- Chưa dùng các skill này để sửa màn hình nào. Không chạy test game vì không có tệp game nào đổi.
 
 ## 22/12/2026 · Gọn sảnh, Đảo Pet, Hạt giống và Nhiệm vụ bể cá
 
