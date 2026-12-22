@@ -1,4 +1,4 @@
-import {Vector3} from './three.module.min.js?v=1bf93ef3fa71';
+import {Vector3} from './three.module.min.js?v=f626af00c2a0';
 
 export const minIslandZoom=.78;
 export const minIslandPitch=.088,maxIslandPitch=.66,defaultIslandPitch=.66;
@@ -25,3 +25,37 @@ export function panDelta(x,y,yaw,pitch=defaultIslandPitch){
  const along=y/Math.max(.18,Math.sin(pitch)),c=Math.cos(yaw),s=Math.sin(yaw);
  return [x*c+along*s,along*c-x*s]
 }
+
+// How an island is framed before any zoom, tilt or pan: the half height of the
+// view, the island's radii and how far the world sits below the centre. The live
+// camera and the waiting picture share it, so one replaces the other in place.
+export function islandFrame(width,height,rank=1,tools=true){
+ const aspect=width/height,expansion=1+.06*(rank-1),half=Math.max(3.42,3.23/aspect)*expansion;
+ return {half,rx:Math.min(6.15*expansion,half*aspect*.87),rz:3.36*expansion,
+  // Leave room above the island for the fixed care card, even when closed.
+  lift:.29+(tools?half*Math.min(.24,120/height):0)}
+}
+// The baked pictures of scripts/island-atlas.mjs, seen at the same tilt. `x` and
+// `y` are half the width and height they cover and `up` raises their centre.
+export const islandShots={
+ tall:{name:'haven-',rx:2.81,rz:3.36,x:3.7,y:3.7,up:.6,width:480,height:480},
+ wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.35,y:3.7,up:.6,width:960,height:560}
+};
+// The coast and everything on it is placed at a multiple of the radii, so a
+// picture stretched by the ratio of the radii lands on the same coast.
+export function islandPicture(area,width,height,rank,tools){
+ const {half,rx,rz,lift}=islandFrame(width,height,rank,tools),unit=height/(2*half);
+ const shot=islandShots[rx/rz>1.1?'wide':'tall'],w=2*shot.x*unit*rx/shot.rx,h=2*shot.y*unit*rz/shot.rz;
+ return {src:'art/'+shot.name+area+'.webp',width:w,height:h,
+  left:(width-w)/2,top:(half+lift)*unit-h*(shot.y+shot.up)/(2*shot.y),
+  // The open water around the coast, read from the finished scene.
+  sea:seas[area===3?1:0].map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}
+}
+const seas=[
+ [[8,'#0074c2'],[5,'#239ec9'],[2,'#51bad0'],[-3.8,'#4db5d0'],[-5.2,'#2ea5cb']],
+ [[8,'#000b62'],[5,'#003892'],[2,'#0251a3'],[-3.8,'#064da2'],[-5.2,'#003f97']]
+];
+// A scene that fills a tablet or a desktop window shows its scenery large enough
+// for the rounder models and more pixels. On a phone only the animal the player
+// brings close needs them, unless the player asked for high quality.
+export const wideScene=(graphics,width=innerWidth,height=innerHeight)=>graphics==='detail'||width*height>=520000;

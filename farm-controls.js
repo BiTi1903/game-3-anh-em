@@ -1,4 +1,4 @@
-import {serverNow} from './clock.js?v=1bf93ef3fa71';
+import {serverNow} from './clock.js?v=f626af00c2a0';
 
 export const time=ms=>{
  const t=Math.max(0,Math.ceil(ms/1000));

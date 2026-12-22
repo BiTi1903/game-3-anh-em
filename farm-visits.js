@@ -1,11 +1,11 @@
-import {serverNow} from './clock.js?v=1bf93ef3fa71';
-import {farmIcon} from './farm-art.js?v=1bf93ef3fa71';
-import {glyph} from './scene-ui.js?v=1bf93ef3fa71';
-import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=1bf93ef3fa71';
-import {potStyle,sprout,produce} from './planters.js?v=1bf93ef3fa71';
-import {afterPaint} from './after-paint.js?v=1bf93ef3fa71';
-import {places} from './places.js?v=1bf93ef3fa71';
-import {habitatScene} from './pet-habitat.js?v=1bf93ef3fa71';
+import {serverNow} from './clock.js?v=f626af00c2a0';
+import {farmIcon} from './farm-art.js?v=f626af00c2a0';
+import {glyph} from './scene-ui.js?v=f626af00c2a0';
+import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=f626af00c2a0';
+import {potStyle,sprout,produce} from './planters.js?v=f626af00c2a0';
+import {afterPaint} from './after-paint.js?v=f626af00c2a0';
+import {places} from './places.js?v=f626af00c2a0';
+import {habitatScene,previewIsland} from './pet-habitat.js?v=f626af00c2a0';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -66,11 +66,12 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
    return '<button class="wanderer" '+(shiftFor(guest,id)?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
   });
-  const island='<div class="clearing guestIsland" data-arriving style="--island-preview:url(art/haven-'+area+'.webp)" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
+  const island='<div class="clearing guestIsland" data-arriving data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'"><div class="petWorld">'+slots.join('')+'</div>'+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';
   const steps='<div class="visitLands">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>';
   const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>serverNow()?' đi xa':' chờ về'):'';
   frame(island+steps,[pets.length?pets.length+' Pet':away?'':'Chưa có Pet',away].filter(Boolean).join(' · '));
+  previewIsland(popup.querySelector('.guestIsland'));
   const turn=request;
   mount.run(()=>{
    if(turn!==request||!popup.open||!popup.isConnected)return;
@@ -116,7 +117,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level}]=await Promise.all([
-    import('./reef.js?v=1bf93ef3fa71'),import('./aquarium.js?v=1bf93ef3fa71'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=f626af00c2a0'),import('./aquarium.js?v=f626af00c2a0'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});

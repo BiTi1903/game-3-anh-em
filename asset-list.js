@@ -1,4 +1,4 @@
-import {revision} from './asset-release.js?v=1bf93ef3fa71';
+import {revision} from './asset-release.js?v=f626af00c2a0';
 
 // asset-list.json, written by scripts/pack-assets.mjs:
 // {revision, groups: {id: [[path, hash, bytes, 1 when it is extra detail], …]}}
