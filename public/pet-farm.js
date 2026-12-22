@@ -764,9 +764,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    steps.shift()();
    if(steps.length)schedule();else warmup=null
   }
-  // On phones skip speculative shader compilation. If idle time is
-  // available, prepare just the likely first resident after the surface.
-  if(simple)steps.splice(1,window.requestIdleCallback?1:2);
+  // Shaders link inside the driver, so phones also start them here in idle
+  // time instead of on the tap. Without idle callbacks prepare the surface only.
+  if(simple&&!window.requestIdleCallback)steps.length=1;
   warmup={timer:setTimeout(schedule,simple?750:360)}
  }
  const position={x:.5,y:.5};
@@ -821,8 +821,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    const income=islandStatus(f,i),locked=!unlockedIsland(f,i);
    return '<button class="isle'+(locked?' unopened':'')+'" data-farm="homes" data-index="'+i+'" data-rank="'+income.rank+'"'+(lastIsland===i?' aria-current="location"':'')+placeStyle(i)+'>'+
     '<img class="islePreview" draggable="false" alt="" src="art/haven-'+i+'.webp">'+
-    '<span class="landBadge" aria-label="Đảo '+(i+1)+'">'+(i+1)+'</span>'+
-    '<span class="isleName">'+name+' <b>'+(locked?'Khóa':seen.length+'/'+pets.length)+'</b></span>'+
+    '<span class="isleName"><i class="landBadge" aria-label="Đảo '+(i+1)+'">'+(i+1)+'</i>'+name+' <b>'+(locked?'Khóa':seen.length+'/'+pets.length)+'</b></span>'+
     (busy.length?'<span class="postStatus" data-shifts="'+i+'">'+shiftLabel(busy,serverNow())+'</span>':income.stars?'<span class="postStatus">+'+income.stars+' sao</span>':'')+'</button>'
   }).join('');
   return '<div class="mapWindow" tabindex="0" aria-label="Bản đồ Đảo Pet"><div class="skyChart'+(zoomed?' zoomed':'')+'">'+skyRoute()+chart+
@@ -1308,7 +1307,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     const label=!ripe?'Chưa có chậu chín':!count?'Cần thêm '+plan.missing+' chỗ trong kho':partial?'Thu nhanh · '+count+'/'+ripe+' chậu (Kho sắp đầy)':'Thu nhanh · '+count+' chậu';
     const badge=all.querySelector('b');
     if(all.title!==label){all.title=label;all.setAttribute('aria-label',label)}
-    const text=!ripe?'0':!count?'Cần '+plan.missing+' chỗ':partial?count+'/'+ripe:String(count);
+    const text=!ripe?'0':!count?'Đầy':partial?count+'/'+ripe:String(count);
     if(badge.textContent!==text)badge.textContent=text;
     badge.hidden=!ripe;
     if(all.disabled!==!count)all.disabled=!count

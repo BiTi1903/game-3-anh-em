@@ -313,8 +313,9 @@ function box(x,y,w,h,r,fill,stroke,l=2){
  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=l;ctx.stroke()}
 }
 function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
-function label(s,x,y,size,c='#fff',outline='#0a2043'){
- ctx.font=size+'px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle=outline;ctx.lineWidth=5;ctx.strokeText(s,x,y,174);ctx.fillStyle=c;ctx.fillText(s,x,y,174)
+// Fighter names stay narrow. Banners pass the free width of the screen.
+function label(s,x,y,size,c='#fff',room=174){
+ ctx.font=size+'px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#0a2043';ctx.lineWidth=5;ctx.strokeText(s,x,y,room);ctx.fillStyle=c;ctx.fillText(s,x,y,room)
 }
 function hud(selector,value){
  const el=$(selector);if(el.textContent!==value)el.textContent=value
@@ -391,9 +392,9 @@ function drawBattle({w,h,dt,now,dpr}){
  if(game.time>90){
   const key=w+'x'+h;
   if(touchKey!==key){touchKey=key;touchMode=getComputedStyle(sticks.move.el).display!=='none'}
-  label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
-  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
-  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,14,'#ffea86')
+  label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678',w-24);
+  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,clamp(w*.018,15,20),'#fff',w-24);
+  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,clamp(w*.018,15,20),'#ffea86',w-24)
  }
  damageMark(w,h);
  for(const e of fx){e.life-=dt;e.x+=e.dx*dt;e.y+=e.dy*dt}fx=fx.filter(e=>e.life>0)

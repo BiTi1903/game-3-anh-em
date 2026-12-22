@@ -278,12 +278,11 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 .skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
 .skyChart .isle.unopened .islePreview{filter:grayscale(.95);opacity:.67}
 .skyChart .isle.unopened .isleName{background:#415b70}
-.skyChart .landBadge{position:absolute;right:5%;top:12%;display:grid;place-items:center;line-height:1;min-width:22px;height:22px;padding:0 3px;border-radius:50%;background:#286852;color:#fff;border:2px solid #faffea;font-size:12px}
-.skyChart [data-land="1"] .landBadge{background:#0c6885;border-color:#a1ffff}
-.skyChart [data-land="2"] .landBadge{background:#933720;border-color:#ffdf88}
-.skyChart [data-land="3"] .landBadge{background:#4c2985;border-color:#ffe499;color:#ffef96}
+.skyChart .landBadge{display:grid;place-items:center;font-style:normal;line-height:1;min-width:1.55em;height:1.55em;margin-block:-2px;border-radius:50%;background:#fffdf4;color:#1f5a47;font-size:.84em}
+.skyChart [data-land="1"] .landBadge{color:#0c5a74}
+.skyChart [data-land="2"] .landBadge{color:#8a321c}
+.skyChart [data-land="3"] .landBadge{color:#4c2985}
 .skyChart .isle[data-land="3"]:not(.unopened) .isleName{background:#452476;border-color:#ffd972}
-.skyChart .isle:has(.postStatus) .landBadge{top:47%}
 .skyChart .isle:is([data-rank="4"],[data-rank="5"]) .isleName{outline:2px solid #ffbb44}
 .skyChart .isle[data-rank="5"] .isleName:before{content:"✦";color:#ffe36c}
 body #modal.farmView .skyFarm.focusMap:not(.atHome){grid-template-rows:minmax(0,1fr);padding:0}

@@ -7,27 +7,27 @@ button,.stick,.mStick,#joy{-webkit-touch-callout:none}
 #gate .gateLinks #migrate,#gate .gateLinks #installGame{margin:0;padding:0 7px;font:14px Text;color:#20557f;min-height:44px;white-space:nowrap;width:auto;gap:5px}
 #gate .gateLinks #installGame{font-family:Nunito;color:#085ca0}
 #installGame svg{width:18px}
-#installGuide{width:min(92vw,396px);background:#fffaf0;max-height:89dvh}
-.installTop{display:flex;gap:.85em;align-items:center;padding:1.15em;background:#1376b9;color:white;}
-.installTop img{border:2px solid #fff;border-radius:22%}
+#installGuide{width:min(92vw,396px);background:var(--paper);border:0;max-height:89dvh}
+.installTop{display:flex;gap:.85em;align-items:center;padding:1.15em;background:#266276;color:var(--cream)}
+.installTop img{border-radius:22%}
 .installTop h2{font-size:1.55em}
-.installTop small{font-size:.72em;letter-spacing:.1em;color:#d8f7ff}
-.installTop .exit{margin-left:auto;min-width:40px;min-height:40px;font-size:24px}
+.installTop small{font-size:.72em;letter-spacing:.1em;color:#d5ebee}
+.installTop .exit{margin-left:auto;background:#c55462;min-width:40px;min-height:40px;font-size:24px}
 .installBody{padding:1em 1.1em 1.2em}
-.devices{display:grid;grid-template-columns:1fr 1fr;gap:.28em;padding:.27em;background:#dfedfa;border-radius:16px}
-.devices button{color:#235081;min-height:44px;border-radius:13px;font-size:15px}
-.devices button[aria-pressed=true]{background:#155caa;color:#fff}
+.devices{display:grid;grid-template-columns:1fr 1fr;gap:.28em;padding:.27em;background:#e2eef0;border-radius:16px}
+.devices button{color:#304761;min-height:44px;border-radius:13px;font-size:15px}
+.devices button[aria-pressed=true]{background:var(--evergreen);color:var(--cream)}
 #mobileHow{font:16px/1.45 Text;color:#254463}
 #mobileHow ol{list-style:none;counter-reset:how;padding:0;margin:1em 0}
 #mobileHow li{position:relative;margin:.75em 0;padding-left:2.38em;counter-increment:how}
-#mobileHow li:before{content:counter(how);position:absolute;left:0;top:-1px;width:1.7em;height:1.7em;background:#ffdb5a;border:1px solid #bc7526;color:#734008;display:grid;place-content:center;border-radius:50%;font: .94em Nunito}
+#mobileHow li:before{content:counter(how);position:absolute;left:0;top:-1px;width:1.7em;height:1.7em;background:#f3c66e;color:#4c2c0f;display:grid;place-content:center;border-radius:50%;font: .94em Nunito}
 #mobileHow b{font-family:Nunito;color:#103661}
 #mobileHow li svg{display:inline-block;vertical-align:middle;color:#1672ce;margin:0 1px}
 #mobileHow small{display:block;text-align:center;color:#45607d;font-size:13px}
 .apkGet,.playNow{display:flex;align-items:center;justify-content:center;text-align:center;gap:.45em;width:100%;min-height:48px;font:17px Nunito;border-radius:14px;border:0;text-decoration:none}
-.apkGet{background:#ffd143;color:#522d0a;border-color:#623016;margin:1em auto .64em}
-.playNow{background:#2597e2;color:white;margin-top:1em}
-.phoneNote{font:14px/1.45 Text;padding:.75em .94em;background:#e7f2fc;color:#27496b;border-radius:12px}
+.apkGet{background:#f3c66e;color:#4c2c0f;margin:1em auto .64em}
+.playNow{background:var(--evergreen);color:var(--cream);margin-top:1em}
+.phoneNote{font:14px/1.45 Text;padding:.75em .94em;background:#e2eef0;color:#304761;border-radius:12px}
 @media(max-width:360px){#gate .gateLinks #migrate,#gate .gateLinks #installGame{font-size:13px;padding-inline:4px}#mobileHow{font-size:15px}}
 @media(pointer:coarse),(max-width:820px),(max-height:540px){
  :root{--pad:max(3.8vw,calc(var(--safe-l) + 8px),calc(var(--safe-r) + 8px))}
