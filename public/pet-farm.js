@@ -1623,7 +1623,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return
   }
   if(op==='serve'||op==='crate'){
-   if(tend(user,id,op,n)){f=user.farm;refresh('farm');render(true);tone('reward');notice(op==='crate'?'Đã giao hàng · +'+(8+n*4)+' ngọc · +'+(5+n)+' sao':'+'+recipes[n].food+' phần ăn')}
+   const stars=f.stars;
+   if(tend(user,id,op,n)){f=user.farm;refresh('farm');render(true);tone('reward');notice(op==='crate'?'Đã giao hàng · +'+(8+n*4)+' ngọc · +'+(f.stars-stars)+' sao':'+'+recipes[n].food+' phần ăn')}
    return
   }
   if(op==='taskGo'){
@@ -1640,12 +1641,12 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='questTab'){daily=!!n;render(true);return}
   if(op==='port'){shipping=!!n;render(true);return}
   if(op==='cargo'){
-   const step=f.cargo?.step||0;
+   const step=f.cargo?.step||0,stars=f.stars;
    if(!tend(user,id,'cargo',n,step)){notice('Kiểm tra nguyên liệu và thời gian chờ.');return}
    f=user.farm;refresh('farm');render(true);tone('reward');
    const order=freight[n];
    if(f.cargo)notice(order.steps[step].name+' · '+time(order.steps[step].seconds*1000));
-   else reward('Tàu mây đã cập bến','+'+order.stars+' sao · +'+order.pearls+' ngọc cá'+(order.seeds?' · +'+order.seeds+' hạt hiếm':'')+' · +18 vàng · +3 XP',farmIcon(2));
+   else reward('Tàu mây đã cập bến','+'+(f.stars-stars)+' sao · +'+order.pearls+' ngọc cá'+(order.seeds?' · +'+order.seeds+' hạt hiếm':'')+' · +18 vàng · +3 XP',farmIcon(2));
    return
   }
   if(op==='station'){
@@ -2008,7 +2009,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   }
   if(op==='pot'||op==='style'){potInfo(n);return}
   if(op==='expand'){fly(n);notice(f.plots.length===quickHarvestMin?'Đã mở Thu nhanh. Dùng khi có cây chín.':'Đã mở chậu '+(3*rowsShown[n]+1)+'–'+(3*rowsShown[n]+3));return}
-  if(op==='customer'){notice('Đã giao · +'+visitor(before,Date.now()).gold+' vàng · +3 XP');return}
+  if(op==='customer'){notice('Đã giao · '+(f.stars>before.stars?'+'+(f.stars-before.stars)+' sao · ':'')+'+'+visitor(before,Date.now()).gold+' vàng · +3 XP');return}
   if(op==='pressUpgrade'){notice('Máy ép cấp '+(1+f.pressRank)+' · '+pressSeconds(f)+'s mỗi mẻ');return}
   if(op==='syrup'){notice('+20 phần ăn · +1 mật dâu');return}
   if(op==='awaken'){

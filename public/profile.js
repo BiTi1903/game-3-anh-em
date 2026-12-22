@@ -240,7 +240,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',payload));
- let rejected=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false;
+ let rejected=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false;
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
   if(baseline){
@@ -291,7 +291,11 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
    if(dirty)cache();else remove(cacheKey);
-   update(dirty?'Đang lưu…':'Đã lưu trên máy chủ')
+   // The server replayed these actions under newer rules. Keep playing and
+   // take its copy once this page is clean and back in the lobby.
+   if(r.rebased)stale=pendingPull=true;
+   update(dirty?'Đang lưu…':stale?'Đã lưu. Game vừa cập nhật, về sảnh để nhận bản mới.':'Đã lưu trên máy chủ');
+   if(stale&&!dirty)setTimeout(()=>checkLatest(),0)
   }).catch(e=>{
    if(e.status===409&&receive(e.receipt,e.rev))return;
    conflict=e.status===409||e.status===422;
@@ -310,12 +314,13 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  // the lobby, never while a game owns references into the current save.
  async function pull(force){
   if(!canSync()){pendingPull=true;update('Rời phòng và về sảnh để cập nhật bản lưu từ máy khác.');return}
+  if(stale&&dirty&&!force){pendingPull=true;return}
   pendingPull=false;lastPull=Date.now();
   const at=rev;
-  const r=await api('latest',{rev:force?0:at});
+  const r=await api('latest',{rev:force||stale?0:at});
   if(!r.data||r.rev<at||expired)return;
   const {player}=await loadPlayer();
-  if(at!==rev||inFlight||checking||!canSync()){pendingPull=true;return}
+  if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
   const latest=progressData(player(r.data));
   const merged=force||!dirty?{data:latest,steps:[]}:
@@ -334,7 +339,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   for(const k of Object.keys(user))if(!Object.hasOwn(next,k))delete user[k];
   Object.assign(user,next,{_steps:merged.steps});
   rev=r.rev;baseline=JSON.stringify(latest);last=JSON.stringify(progressData(user));
-  conflict=rejected=false;retry=null;clearTimeout(timer);
+  conflict=rejected=stale=false;retry=null;clearTimeout(timer);
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,500)}else remove(cacheKey);
   update(dirty?'Đang lưu phần vừa gộp…':'Đã đồng bộ với máy chủ');

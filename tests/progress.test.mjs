@@ -247,4 +247,30 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,doneAt))
 });
-
+test('Bonus pearls are the same for many small collections and one large one',async()=>{
+ const {aquarium,care}=await import('../public/aquarium.js');
+ const now=1800000000000;
+ const collect=(minutes,pearlBonus)=>{
+  let t=aquarium({version:2,pearls:0,tide:{at:now,bank:0},fish:[{id:0,key:0,meals:18,fed:now,life:now}]},now);
+  for(let m=minutes;m<=360;m+=minutes){
+   care(t,'income',0,now+m*60000,{pearlBonus});
+   t=aquarium(JSON.parse(JSON.stringify(t)),now+m*60000)
+  }
+  return t.pearls
+ };
+ const plain=collect(360,0);
+ assert.ok(plain>10);
+ for(const bonus of [10,20,60]){
+  assert.equal(collect(360,bonus),plain+Math.floor(plain*bonus/100));
+  assert.equal(collect(1,bonus),collect(360,bonus))
+ }
+});
+test('A tank over its limit keeps its room, and an upgrade never promises fewer places',async()=>{
+ const {aquarium,care,fishLimit,nextRoom}=await import('../public/aquarium.js');
+ const fill=(rank,n)=>aquarium({version:2,rank,pearls:9999,fish:Array.from({length:n},(_,key)=>({id:0,key}))});
+ const old=fill(0,8);
+ assert.equal(fishLimit(old),8);assert.equal(nextRoom(old),0);
+ assert.ok(!care(old,'buy',0));assert.ok(care(old,'sell',7));
+ assert.equal(fishLimit(aquarium(JSON.parse(JSON.stringify(old)))),8);
+ assert.equal(nextRoom(fill(0,1)),2);assert.equal(nextRoom(fill(2,14)),1);assert.equal(nextRoom(fill(4,20)),0)
+});

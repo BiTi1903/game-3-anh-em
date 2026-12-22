@@ -12,7 +12,7 @@ import {glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,
 import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution} from './aquarium.js';
 import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js';
 import {petSkill} from './pet-traits.js';
-import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
+import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextRoom,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js';
 import {glyph,dismissSheet,rewardTap} from './scene-ui.js';
 import {tankView} from './tank-view.js';
 import {sceneSurface} from './scene-surface.js';
@@ -385,9 +385,9 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    return item('<span class="reefOrnament" style="background-position:'+id%4*100/3+'% '+Math.floor(id/4)*100+'%"></span>',name,tank.decor.length>=12?'Đã đủ 12 món':count?'Trong bể · '+count:'Chọn vị trí',btn('place',amount('pearl',cost,true),id,tank.pearls<cost||tank.decor.length>=12))
   }).join('');
   else{
-   const gain=tank.rank<4?fishLimit({rank:tank.rank+1})-limit:0;
+   const gain=nextRoom(tank);
    const steps=[3,5,10,15,20].map((cap,idx)=>'<span class="'+(idx===tank.rank?'now':idx<tank.rank?'done':'')+'">Cấp '+(idx+1)+'<b>'+cap+' cá</b></span>').join('');
-   items='<div class="reefUpgrade">'+glyph('water')+'<b>Bể cấp '+(tank.rank+1)+' · Tối đa '+limit+' cá</b><p>Lọc '+filtration(tank)*3+' phần · '+(tank.rank<4?'Cấp sau thêm '+gain+' chỗ, 5 lượt lọc và 5 cám':'Đã đạt cấp tối đa')+'</p>'+
+   items='<div class="reefUpgrade">'+glyph('water')+'<b>Bể cấp '+(tank.rank+1)+' · Tối đa '+limit+' cá</b><p>Lọc '+filtration(tank)*3+' phần · '+(tank.rank<4?'Cấp sau thêm '+(gain?gain+' chỗ, ':'')+'5 lượt lọc và 5 cám':'Đã đạt cấp tối đa')+'</p>'+
     '<div class="tankSteps" aria-label="Sức chứa các cấp bể">'+steps+'</div>'+
     btn('upgrade',upgrade,0,tank.rank===4||tank.pearls<nextTank(tank))+'</div>'
   }
