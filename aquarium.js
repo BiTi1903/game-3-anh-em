@@ -1,7 +1,7 @@
-import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=ec1a096b50d6';
-import {activePower,fishPower} from './fish-powers.js?v=ec1a096b50d6';
-import {companionMeal} from './companion.js?v=ec1a096b50d6';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=ec1a096b50d6';
+import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=b1fc5c4792c7';
+import {activePower,fishPower} from './fish-powers.js?v=b1fc5c4792c7';
+import {companionMeal} from './companion.js?v=b1fc5c4792c7';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=b1fc5c4792c7';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 export const species=[
@@ -40,7 +40,7 @@ export const species=[
 export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
 export const tankLimits=[3,5,10,15,20];
-export const fishLimit=t=>tankLimits[t.rank]??20;
+export const fishLimit=t=>Math.max(tankLimits[t.rank]??20,t.cap||0);
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
 // The dirt value is authoritative. IDs only describe which patches remain.
@@ -117,18 +117,22 @@ export function aquarium(raw={},now=Date.now()){
  read(Array.isArray(raw.reserve)?raw.reserve:[],20,reserve);
  const seen=species.map((_,i)=>i).filter(i=>fish.some(f=>i===f.id)||reserve.some(f=>i===f.id)||Array.isArray(raw.seen)&&raw.seen.includes(i));
  const dive=raw.dive,egg=raw.egg;
+ const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
+ const validEgg=timed(egg)&&valid(egg.id);
+ // Preserve grandfathered slot capacity for legacy saves without changing rank or filtration.
+ const occupied=fish.length+Number(validEgg);
+ const cap=Math.max(count(raw.cap,20),occupied);
  const visits=dives.map((_,i)=>count(raw.visits?.[i]));
  const mapped=surveys.map(({goal},i)=>visits[i]>=goal&&raw.mapped?.[i]===true);
  const region=Number.isInteger(raw.region)&&visits[raw.region-1]>0?raw.region:0;
- const timed=v=>Number.isSafeInteger(v?.ready)&&v.ready>=0;
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
  const dirt=count(raw.dirt,filtration({rank}));
- return {version:2,fish,reserve,seen,rank,rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
+ return {version:2,fish,reserve,seen,rank,...(cap>(tankLimits[rank]??20)?{cap}:{}),rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
   ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit)}}:{}),
   ...(raw.wiped?{wiped:true}:{}),...(count(raw.silt,2)?{silt:count(raw.silt,2)}:{}),
   pearls:count(raw.pearls),dirt,...patchState({rank,dirt,patches:raw.patches}),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
-  egg:timed(egg)&&valid(egg.id)?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
+  egg:validEgg?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
 }
 export const level=f=>Math.min(6,1+Math.floor(f.meals/3));
 // Feeding cooldown stays responsive (5m) for levelling, while hunger rises slowly over 6 hours.

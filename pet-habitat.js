@@ -1,15 +1,15 @@
-import {outingScene} from './outing-scene.js?v=ec1a096b50d6';
-import {changeCharm} from './island-companion.js?v=ec1a096b50d6';
-import {present} from './frame-meter.js?v=ec1a096b50d6';
-import {park} from './park.js?v=ec1a096b50d6';
-import * as T from './three.module.min.js?v=ec1a096b50d6';
-import {studio,group} from './models.js?v=ec1a096b50d6';
-import {frameBudget} from './frame-budget.js?v=ec1a096b50d6';
-import {sceneSurface,frameGate} from './scene-surface.js?v=ec1a096b50d6';
-import {constrained,softwareDriver} from './render.js?v=ec1a096b50d6';
-import {offscreen} from './preview-queue.js?v=ec1a096b50d6';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=ec1a096b50d6';
-import {buildIsland} from './pet-islands.js?v=ec1a096b50d6';
+import {outingScene} from './outing-scene.js?v=b1fc5c4792c7';
+import {changeCharm} from './island-companion.js?v=b1fc5c4792c7';
+import {present} from './frame-meter.js?v=b1fc5c4792c7';
+import {park} from './park.js?v=b1fc5c4792c7';
+import * as T from './three.module.min.js?v=b1fc5c4792c7';
+import {studio,group} from './models.js?v=b1fc5c4792c7';
+import {frameBudget} from './frame-budget.js?v=b1fc5c4792c7';
+import {sceneSurface,frameGate} from './scene-surface.js?v=b1fc5c4792c7';
+import {constrained,softwareDriver} from './render.js?v=b1fc5c4792c7';
+import {offscreen} from './preview-queue.js?v=b1fc5c4792c7';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=b1fc5c4792c7';
+import {buildIsland} from './pet-islands.js?v=b1fc5c4792c7';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -724,20 +724,20 @@ export function habitatScene(user){
    tools.parentNode.classList.toggle('expanded',on)
   }
   let wheelZoom,wheelPitch;
+  function commitWheel(){
+   wheelFrame=0;
+   if(wheelPitch===undefined&&wheelZoom===undefined)return;
+   if(wheelPitch!==undefined){pitch=wheelPitch;wheelPitch=undefined}
+   if(wheelZoom!==undefined){zoom=wheelZoom;wheelZoom=undefined;if(zoom<=1)panX=panZ=0}
+   previous=transition=null;
+   frameIsland()
+  }
   host.onwheel=e=>{
    if(quest||paused||e.target.closest('button')||!e.deltaY)return;
    e.preventDefault();
-   if(e.shiftKey){
-    wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
-    if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{
-     wheelFrame=0;changePitch(wheelPitch);wheelPitch=undefined
-    });
-    return
-   }
-   wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
-   if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{
-    wheelFrame=0;changeZoom(wheelZoom);wheelZoom=undefined
-   })
+   if(e.shiftKey)wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
+   else wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
+   if(!wheelFrame)wheelFrame=requestAnimationFrame(commitWheel)
   };
   host.onpointerdown=e=>{
    led=false;

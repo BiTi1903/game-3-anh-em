@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=ec1a096b50d6';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=ec1a096b50d6';
-import {chatText,EMOTES,reactions} from './chat.js?v=ec1a096b50d6';
+import {chatFeed,fitChat} from './chat-panel.js?v=b1fc5c4792c7';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=b1fc5c4792c7';
+import {chatText,EMOTES,reactions} from './chat.js?v=b1fc5c4792c7';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
@@ -91,7 +91,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   pop.classList.toggle('gcReaction',!!msg.emote&&!msg.text);
   pop.hidden=false;
   for(const animation of pop.getAnimations?.()||[])animation.currentTime=0;
-  clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,2900)
+  clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,4500)
  }
  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
  const render=chatFeed(feed,currentRoom,m=>{close();accept(m)});

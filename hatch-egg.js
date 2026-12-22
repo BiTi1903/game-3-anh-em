@@ -1,4 +1,4 @@
-import {gradeOf} from './discoveries.js?v=ec1a096b50d6';
+import {gradeOf} from './discoveries.js?v=b1fc5c4792c7';
 
 // Indexed by permanent species ID. The shell hints at the hatchling without
 // creating a 3D model or showing its unlocked portrait in the nursery.

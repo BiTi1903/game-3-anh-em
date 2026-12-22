@@ -1,11 +1,11 @@
-import {stage} from './doll.js?v=ec1a096b50d6';
-import {specimenStudio} from './fish-guide.js?v=ec1a096b50d6';
-
 let doll,fish;
 const tile=new OffscreenCanvas(100,100);
-function paint(type,key){
- if(type==='data-specimen')return (fish??=specimenStudio()).picture(key);
- doll??=stage(tile,true,true);
+async function paint(type,key){
+ if(type==='data-specimen'){
+  if(!fish){const {specimenStudio}=await import('./fish-guide.js?v=b1fc5c4792c7');fish=specimenStudio()}
+  return fish.picture(key)
+ }
+ if(!doll){const {stage}=await import('./doll.js?v=b1fc5c4792c7');doll=stage(tile,true,true)}
  if(type==='data-portrait'){
   const [id,grade,mastery,kin]=key.split('-').map(Number);
   const look=[];look[32]=id;look[51]=grade;
@@ -19,7 +19,7 @@ function paint(type,key){
 self.onmessage=async({data:{type,key,id}})=>{
  let image;
  try{
-  image=type==='terrain'?(await import('./terrain-preview.js?v=ec1a096b50d6')).landscape(key):paint(type,key).transferToImageBitmap();
+  image=type==='terrain'?(await import('./terrain-preview.js?v=b1fc5c4792c7')).landscape(key):(await paint(type,key)).transferToImageBitmap();
   self.postMessage({id,image},[image])
  }catch{
   image?.close();

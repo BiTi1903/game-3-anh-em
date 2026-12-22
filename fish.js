@@ -1,21 +1,21 @@
-import {amount} from './resources.js?v=ec1a096b50d6';
-import {reefGlass} from './reef-care.js?v=ec1a096b50d6';
-import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=ec1a096b50d6';
-import {companionPath} from './companion.js?v=ec1a096b50d6';
-import {away,masteryNames,tend,petLevel} from './farm.js?v=ec1a096b50d6';
-import {options} from './closet.js?v=ec1a096b50d6';
-import {petName} from './garden-guide.js?v=ec1a096b50d6';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=ec1a096b50d6';
-import {illustrations,portrait,byRarity,indexPage,speciesPage,progression} from './fish-guide.js?v=ec1a096b50d6';
-import {changeSeason,fishAction} from './world.js?v=ec1a096b50d6';
-import {glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,lifeHours,paidHours} from './aquarium.js?v=ec1a096b50d6';
-import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution} from './aquarium.js?v=ec1a096b50d6';
-import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=ec1a096b50d6';
-import {petSkill} from './pet-traits.js?v=ec1a096b50d6';
-import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=ec1a096b50d6';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=ec1a096b50d6';
-import {tankView} from './tank-view.js?v=ec1a096b50d6';
-import {sceneSurface} from './scene-surface.js?v=ec1a096b50d6';
+import {amount} from './resources.js?v=b1fc5c4792c7';
+import {reefGlass} from './reef-care.js?v=b1fc5c4792c7';
+import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=b1fc5c4792c7';
+import {companionPath} from './companion.js?v=b1fc5c4792c7';
+import {away,masteryNames,tend,petLevel} from './farm.js?v=b1fc5c4792c7';
+import {options} from './closet.js?v=b1fc5c4792c7';
+import {petName} from './garden-guide.js?v=b1fc5c4792c7';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=b1fc5c4792c7';
+import {illustrations,portrait,byRarity,indexPage,speciesPage,progression} from './fish-guide.js?v=b1fc5c4792c7';
+import {changeSeason,fishAction} from './world.js?v=b1fc5c4792c7';
+import {glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,lifeHours,paidHours} from './aquarium.js?v=b1fc5c4792c7';
+import {schoolMatches,fishUpgrade,reefMilestones,filtration,pollution} from './aquarium.js?v=b1fc5c4792c7';
+import {hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes} from './aquarium.js?v=b1fc5c4792c7';
+import {petSkill} from './pet-traits.js?v=b1fc5c4792c7';
+import {rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,nextTank,condition,sellPrice,neededRank,needShells,furniture,dives} from './aquarium.js?v=b1fc5c4792c7';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=b1fc5c4792c7';
+import {tankView} from './tank-view.js?v=b1fc5c4792c7';
+import {sceneSurface} from './scene-surface.js?v=b1fc5c4792c7';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">‹ Về</button>';
@@ -428,7 +428,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    (rich||user.farm?.food?row('Thức ăn vườn',amount('food',user.farm.food,true),btn('rich',rich?'Dùng cám':'Dùng đồ vườn')):'')+
    (rich&&user.farm?.nectar?row('Mật','+3 ngọc/bữa',btn('syrup',syrup?'Đang bật':'Đang tắt')):'')+
    '<details><summary>Đặc tính &amp; thưởng</summary><p>'+temperaments[nature(f)]+' · '+markings[f.mark]+' · Hợp '+biomes[neededRank(f.id)+1]+' (+1 thân/bữa)</p>'+
-   '<p>Cho ăn 3 bữa lên 1 cấp. Sức khỏe ≥70% và vui ≥50% thưởng thêm 2 ngọc mỗi bữa.</p>'+
+   '<p>Có thể ăn sau 5 phút. Thưởng thêm 2 ngọc khi đói từ 25%, khỏe từ 70%, vui từ 50%.</p>'+
    (nature(f)===2?'<p>Có bạn cùng loài trong bể thưởng thêm 1 ngọc.</p>':'')+'</details>'+
    (access&4?'<details class="refuge" data-list="reserve"><summary>Bể phụ · '+tank.reserve.length+'/20</summary>'+
    row(fishName(f),'An toàn · Không tích ngọc',btn('shelter','Chuyển vào',f.key,!free(f)||tank.reserve.length>=20||tank.fish.length<=(tank.dive?2:1)))+'</details>'+

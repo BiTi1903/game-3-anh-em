@@ -1,9 +1,9 @@
-import {present} from './frame-meter.js?v=ec1a096b50d6';
-import {pickups,effects} from './bloom-items.js?v=ec1a096b50d6';
-export {guide} from './bloom-items.js?v=ec1a096b50d6';
-export {newSeed} from './bloom-rules.js?v=ec1a096b50d6';
-import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=ec1a096b50d6';
-import {portrait3d} from './doll.js?v=ec1a096b50d6';
+import {present} from './frame-meter.js?v=b1fc5c4792c7';
+import {pickups,effects} from './bloom-items.js?v=b1fc5c4792c7';
+export {guide} from './bloom-items.js?v=b1fc5c4792c7';
+export {newSeed} from './bloom-rules.js?v=b1fc5c4792c7';
+import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=b1fc5c4792c7';
+import {portrait3d} from './doll.js?v=b1fc5c4792c7';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
