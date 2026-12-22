@@ -106,9 +106,6 @@
 .raceRandom{display:flex;justify-content:center;gap:12px;align-items:center;border-radius:16px;padding:14px;background:linear-gradient(135deg,#25436e,#482868);color:#ffe877}
 .raceRandom svg{width:60px;height:60px}
 .mazeMenu .gardenJoin{margin-top:0;min-height:33px}
-@media(min-width:640px){
- .mazeMenu .gardenGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 @media(max-width:410px){
  #modal:has(.mazeMenu) .body{padding:10px 7px}
  .mazeMenu .gardenGrid{gap:5px;font-size:13px}

@@ -344,7 +344,7 @@ body #modal.farmView .skyFarm.focusMap.gardening .farmLayout{grid-template:100% 
 #modal .skyFarm.focusMap.atHome:not(.caring) header{top:var(--ceiling)}
 
 /* Keep short-screen controls usable without pushing the shutter below the fold. */
-#modal.bloomChoice :is(.bloomTabs,.bloomTools) button,
+#modal.bloomChoice .bloomTools button,
 body #modal .duelMenu:has(.caroRules) :is(button,input),
 body #modal .photo10 .photoEdit :is(select,.printName,.primary,.camTools button,#zoom10){
  min-height:var(--tap)

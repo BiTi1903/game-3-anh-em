@@ -1,4 +1,5 @@
 import {symbol} from './symbols.js';
+import {arenaMaps,bloomMapIds} from './arena-config.js';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  cards:'<rect x="4" y="3" width="14" height="20" rx="3" fill="#70b7ff" transform="rotate(-15 11 13)"/><g transform="rotate(12 17 15)"><rect x="10" y="4" width="15" height="21" rx="3" fill="white"/><path d="M17 20q-9-8-4-10 2-1 4 2 4-5 6 0 1 3-6 8" stroke="none" fill="#f74768"/></g>',
@@ -24,7 +25,7 @@ const guides={
  pets:'Chọn Pet để xem món bé ăn. Chạm đất trên đảo để gọi bé tới.',
  fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
 };
-export function gameMenu(act,others,offline,maps){
+export function gameMenu(act,others,offline){
  let tips='';
  const card=(action,label,note,key=action)=>{
   tips+='<p><b>'+label+'</b> '+guides[action]+'</p>';
@@ -36,7 +37,7 @@ export function gameMenu(act,others,offline,maps){
   return '<section>'+guide+'<div>'+html+'</div></section>'
  };
  const cooks=others.filter(p=>p.cafe).length,garden=others.filter(p=>p.maze).length;
- const action=row('Hành động',card('map','Đấu súng','Pixel · 8 bản đồ','aim')+card('bloom','Bom Hoa',maps+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
+ const action=row('Hành động',card('map','Đấu súng','Pixel · '+arenaMaps.length+' bản đồ','aim')+card('bloom','Bom Hoa',bloomMapIds.length+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+

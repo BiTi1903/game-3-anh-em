@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Giảm số bản đồ của Bom Hoa, Đấu súng và Mê cung
+
+[PR __PR__](https://github.com/BiTi1903/game-3-anh-em/pull/__PR__)
+
+- **Bom Hoa** từ 18 còn 6: Đảo Dừa, Hồ Băng, Rừng Trúc, Suối Kẹo, Núi Lửa, Vũ Trụ Tím. Bỏ ba thẻ nhóm vì sáu bản đồ vừa một trang.
+- **Đấu súng** từ 8 còn 4: Đảo Bí Ẩn, Vườn Đào, Băng Trôi, Đêm Sao.
+- **Mê cung** từ 12 còn 6: Rừng đom đóm, Trăng tím, Đêm cực quang, Đồi hổ phách, Ngõ hoa đào, Đảo lửa. Đua PvP vẫn có đường đi riêng theo mã phòng, chỉ lấy màu của một trong sáu vườn này.
+- Danh sách bản đồ nằm ở `public/arena-config.js`. Mỗi bản đồ giữ số cũ (ví dụ Đêm Sao vẫn là số 6) vì phòng, bản lưu và máy chưa tải lại trang gọi bản đồ bằng số. Không dùng lại số của bản đồ đã bỏ.
+- Chủ phòng dùng bản cũ mà chọn bản đồ đã bỏ thì máy chủ không mở trận và nhắc tải lại trang. Khách dùng bản mới gặp trận như vậy thì ở lại sảnh và thấy thông báo.
+- Kỷ lục mê cung không bị xóa hay giảm. Bảng xếp hạng Mê cung (Ải) tính tối đa 6 ải, bằng ải thì xét tổng thời gian. Kỷ lục cũ có tính vườn đã bỏ thì giữ nguyên thời gian, cho đến khi người chơi qua số vườn còn lại nhiều bằng kỷ lục đó (tối đa sáu).
+- Bố cục và cảnh của các bản đồ còn lại giống hệt bản trước. Đã chơi thử bằng Chromium ở 390 × 844, 844 × 390 và 320 × 568, gồm phòng có một máy bản cũ và một máy bản mới. Chưa thử trên điện thoại thật.
+
 ## 22/12/2026 · Giảm tải sảnh, phòng thử đồ, đảo và bể cá trên điện thoại
 
 Đẩy trực tiếp lên `main` theo yêu cầu, không mở PR. Mốc đối chiếu là `00fbd70`.

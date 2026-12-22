@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {garden,timeCode,runner} from '../public/garden.js';
+import {garden,timeCode,runner,raceGarden,mazeRecord,sizes} from '../public/garden.js';
+import {mazeLevels} from '../public/arena-config.js';
 test('Every garden can be finished by walking to the gate without keys',()=>{
  for(let i=0;i<26;i++)for(let level=1;level<=3;level++){
   const w=garden('ROOM'+i,level),p={...w.start};
@@ -94,8 +95,9 @@ function measure(world){
  return {length:dist.get(id(world.gate.x,world.gate.z)),loops:edges/2-dist.size+1}
 }
 
-test('The nine extra solo gardens are fully connected, branch into loops and have long solutions',()=>{
- for(let level=4;level<=12;level++){
+test('The three larger solo gardens are fully connected, branch into loops and have long solutions',()=>{
+ assert.equal(mazeLevels.length,6);
+ for(const level of mazeLevels.slice(3)){
   const world=garden('CHIBI',level),m=measure(world);
   assert.ok(m.loops>=25);
   assert.ok(m.length>=67+(level-4)*11);
@@ -113,4 +115,25 @@ test('Race layouts vary across rooms but preserve the server finish and match on
   layouts.add(JSON.stringify(world.grid))
  }
  assert.equal(layouts.size,250)
+});
+
+test('A solo record covers the six open gardens and never drops for players of the removed ones',()=>{
+ assert.equal(sizes.length,12);
+ const fresh={gardenTimes:{solo1:10000}};mazeRecord(fresh);
+ assert.deepEqual([fresh.mazeStages,fresh.mazeBestTime],[1,10]);
+ fresh.gardenTimes.solo5=30500;mazeRecord(fresh);
+ assert.deepEqual([fresh.mazeStages,fresh.mazeBestTime],[2,40.5]);
+ // Nine cleared before the change, five of them still open.
+ const old={gardenTimes:Object.fromEntries([1,2,3,4,5,6,7,8,9].map(n=>['solo'+n,20000])),mazeStages:9,mazeBestTime:180};
+ mazeRecord(old);assert.deepEqual([old.mazeStages,old.mazeBestTime],[9,180]);
+ old.gardenTimes.solo10=20000;mazeRecord(old);
+ assert.deepEqual([old.mazeStages,old.mazeBestTime],[9,120]);
+ // A save from before the count was stored, with removed gardens in it.
+ const early={gardenTimes:{solo1:5000,solo4:5000,solo6:5000,solo7:5000,duel3:900}};
+ mazeRecord(early);assert.equal(early.mazeStages,4)
+});
+
+test('Every race takes the look of an open garden',()=>{
+ const seen=new Set(Array.from({length:200},(_,i)=>raceGarden('ROOM'+i)));
+ assert.deepEqual([...seen].sort((a,b)=>a-b),mazeLevels)
 });
