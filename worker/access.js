@@ -18,8 +18,8 @@ export async function siteKey(db){
  return key
 }
 export const mac=async(key,text)=>asHex(await crypto.subtle.sign('HMAC',key,encoder.encode(text)));
-export async function issueSession(key,id){
- const data=id+'.'+(Date.now()+7*86400000);
+export async function issueSession(key,id,at=Date.now()){
+ const data=id+'.'+(at+7*86400000);
  return data+'.'+await mac(key,'session-v2:'+data)
 }
 // Called after sessionId accepted the same token, so a revoked one never renews.
@@ -36,9 +36,11 @@ export async function sessionId(req,db){
  const valid=await crypto.subtle.verify('HMAC',await siteKey(db),bytes,encoder.encode('session-v2:'+id+'.'+end));
  if(!valid)return null;
  if(db.batch){
-  const reset=await db.prepare("SELECT 1 AS revoked FROM game_settings WHERE key_name IN (?,?) AND (secret='locked' OR CAST(secret AS INTEGER)>=?) LIMIT 1")
-   .bind('reset:'+id,'block:'+id,+end-7*86400000).first();
-  if(reset?.revoked)return null
+  const issued=+end-7*86400000;
+  const revoked=await db.prepare(
+   "SELECT key_name FROM game_settings WHERE (key_name IN (?,?) AND (secret='locked' OR CAST(secret AS INTEGER)>=?)) OR (key_name=? AND CAST(secret AS INTEGER)>?) LIMIT 1"
+  ).bind('reset:'+id,'block:'+id,issued,'login:'+id,issued).first();
+  if(revoked)return null
  }
  return id
 }

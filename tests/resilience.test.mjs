@@ -653,8 +653,9 @@ test('Guessing one account from many networks is limited, other players still si
  const {sql,db}=await sandbox(),who={account:'Mây hồng',password:'012345'};
  const made=await call(db,'new',{...who,data:player()});
  assert.equal((await call(db,'new',{...who,account:'Bạn khác',data:player()})).status,200);
- // Successful sign-ins never use up the allowance.
- for(let i=0;i<2;i++)assert.equal((await call(db,'load',who,{ip:'home'})).status,200);
+ // Successful sign-ins never use up the allowance; each new login supersedes the previous session.
+ let active=made;
+ for(let i=0;i<2;i++){active=await call(db,'load',who,{ip:'home'});assert.equal(active.status,200)}
  // Fast forward: 39 wrong guesses are already counted for each account bucket.
  assert.equal((await call(db,'load',{...who,password:'999999'},{ip:'a'})).status,401);
  const hour=sql.prepare('SELECT bucket FROM game_attempts WHERE hits=1 AND expires%3600000=0 ORDER BY expires DESC').all();
@@ -662,8 +663,9 @@ test('Guessing one account from many networks is limited, other players still si
  for(const {bucket} of hour)sql.prepare('UPDATE game_attempts SET hits=40 WHERE bucket=?').run(bucket);
  assert.equal((await call(db,'load',who,{ip:'new-network'})).status,429);
  assert.equal((await call(db,'load',{...who,account:'Bạn khác'},{ip:'new-network'})).status,200);
- // The owner's signed-in phone keeps working.
- assert.equal((await call(db,'latest',{rev:made.rev},{session:made.session})).status,200)
+ // The owner's latest signed-in phone keeps working; the superseded earlier session is revoked.
+ assert.equal((await call(db,'latest',{rev:active.rev},{session:active.session})).status,200);
+ assert.equal((await call(db,'latest',{rev:made.rev},{session:made.session})).status,401)
 });
 test('An active session renews before it ends, a revoked one does not, answers carry server time',async t=>{
  const {sql,db}=await sandbox(),id='1'.repeat(64),key=await siteKey(db),real=Date.now();

@@ -466,7 +466,7 @@ export async function enterIsland(user,sendRoom){
    if(packet)return packet
   }else if(['finish','leave','reset'].includes(op))live.close();
   const res=await sendRoom({method:'POST',headers:{'Content-Type':'application/json',...roomHeaders(op)},body,signal:AbortSignal.timeout(8500),keepalive:op==='leave'||op==='pantry'&&extra.action==='leave'});
-  const data=await res.json();if(!res.ok){const err=new Error(data.error);err.status=res.status;throw err}
+  const data=await res.json();if(!res.ok){if(res.status===401)cloud.onExpired?.();const err=new Error(data.error);err.status=res.status;throw err}
   // D1 has the last checkpoint, which can be several seconds older than the live stream.
   if(payload.inputsOnly&&live.checkpointing()&&data.phase==='playing'){
    if(payload.me)data.frame=null;

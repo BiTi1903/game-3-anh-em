@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Cơ chế game online (1 phiên/tài khoản, tự lưu 100%) & mở rộng trang Admin tặng Pet, Cá, khôi phục bản cũ (đẩy thẳng main, không có PR)
+
+- **1 tài khoản chỉ online 1 thiết bị (`worker/access.js`, `worker/profiles.js`, `public/profile.js`, `public/island.js`).** Khi thiết bị mới đăng nhập (`load`), máy chủ ghi mốc `login:<id>` để thu hồi ngay phiên cũ; thiết bị cũ tự ngắt phòng/chat/mic và hiện bảng thông báo *"Phiên đăng nhập đã kết thúc"* (nút *Đăng nhập lại*), tránh 2 máy ghi đè mất dữ liệu nhau.
+- **Tự lưu & đồng bộ 100%, bỏ hết nút lưu/đồng bộ tay (`public/profile.js`).** Tự gửi bản lưu sau 300 ms, tự đồng bộ máy chủ mỗi 15 giây / khi quay lại tab / khi về sảnh, tự gộp hoặc tự lấy bản chuẩn máy chủ khi lệch bản (409/422) mà không còn kẹt trạng thái bắt người chơi bấm chọn bản.
+- **Mở rộng trang Admin (`worker/admin.js`, `admin/app.js`, `admin/style.css`).** Bổ sung mục **Tặng Pet** (đủ 32 loài), **Tặng Cá** (đủ 30 loài, tối đa 20 con/bể), **Khôi phục vườn, Pet & cá cũ** (khi tài khoản có `islandArchive`), cùng ô chỉnh **Điểm vườn** và **Cấp bể cá (0–4)**.
+- Cập nhật kịch bản kiểm tra 2 thiết bị ở `scripts/check-devices.mjs`. Chưa kiểm tra: 2 điện thoại thật đăng nhập cùng lúc trên mạng thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Tự động đồng bộ máy chủ nhanh hơn & tự phục hồi khi lệch bản lưu 422 (đẩy thẳng main, không có PR)
 
 - **Tự động đồng bộ máy chủ (`public/profile.js`).** Rút chu kỳ tự kiểm tra bản mới từ máy chủ xuống 15 giây khi ở sảnh (thay vì 90 giây), tự đồng bộ khi quay lại cửa sổ game (`focus`) hoặc vừa thoát trận/đóng bảng về sảnh.

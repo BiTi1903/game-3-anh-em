@@ -1,6 +1,15 @@
 import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
+import {options} from '../public/closet.js';
+import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
+import {gardenState} from '../public/farm.js';
+import {species,aquarium,fishLimit} from '../public/aquarium.js';
+import {changeSeason} from '../public/world.js';
+
+const petNames=options.find(o=>o.group===6)?.list||[];
+const petCatalog=()=>eggs.map(({pet})=>({id:pet,name:petNames[pet]||'Pet '+pet,grade:petGrades[petGrade(pet)]||'Thường'}));
+const fishCatalog=()=>species.map((s,id)=>({id,name:s[0]}));
 
 const encoder=new TextEncoder();
 const bytes=hex=>Uint8Array.from(hex.match(/../g),b=>parseInt(b,16));
@@ -56,8 +65,8 @@ function namePattern(q){
  return '*'+Array.from(q,c=>accents.get(c)||('*?['.includes(c)?'['+c+']':c)).join('')+'*'
 }
 const resources={coins:'Vàng',gems:'Kim cương',xp:'XP',tasksDone:'Nhiệm vụ đã xong',
- 'farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
- 'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc'};
+ 'farm.harvests':'Điểm vườn','farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
+ 'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc','aquarium.rank':'Cấp bể cá (0–4)'};
 function field(user,k){
  const [section,sub]=k.split('.');
  return sub?[user[section],sub]:[user,k]
@@ -67,19 +76,30 @@ function detail(row){
  const user=JSON.parse(row.data),values={};
  for(const k of Object.keys(resources)){
   const [obj,prop]=field(user,k);
-  if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0)
+  if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0);
+  else if(k.startsWith('farm.')||k.startsWith('aquarium.'))values[k]=0
  }
  return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
   name:String(user.followName?user.heroNames?.[user.hero]||user.name:user.name||'').slice(0,14),
   values,items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
+  ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
+  ownedFish:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.map(f=>f?.id).filter(n=>Number.isInteger(n)&&!!species[n]):[],
+  hasArchive:!!user.islandArchive,
   pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:user.farm?.harvests||0}
 }
 async function edit(db,device,p,row){
  if(row.rev!==p.rev)return conflict();
  if(!record(p.patch)||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ const now=Date.now();
  const current=detail(row),user=JSON.parse(row.data),changes=[];
  let block;
+ if(p.patch.restoreArchive===true){
+  if(!user.islandArchive)return invalid();
+  if(changeSeason(user,true,now))changes.push('Khôi phục vườn, Pet & cá cũ');
+  else return invalid()
+ }
  for(const [key,value] of Object.entries(p.patch)){
+  if(key==='restoreArchive')continue;
   if(key==='name'){
    if(!plain(value,14)||!value.trim())return invalid();
    if(value.trim()!==current.name){
@@ -99,9 +119,40 @@ async function edit(db,device,p,row){
     user.purchases??=[];
     if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name+' ('+item.group+')')}
    }
+  }else if(key==='grantPets'){
+   if(!Array.isArray(value)||value.length>32)return invalid();
+   const farm=gardenState(user.farm);
+   let added=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
+    if(!farm.hatched.includes(id)){
+     farm.hatched.push(id);
+     if(!farm.preferred)farm.preferred=id;
+     added++;
+     changes.push('Tặng Pet '+(petNames[id]||'#'+id))
+    }
+   }
+   if(added)user.farm=gardenState(farm)
+  }else if(key==='grantFish'){
+   if(!Array.isArray(value)||value.length>20)return invalid();
+   const tank=aquarium(user.aquarium,now);
+   let added=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||!species[id])return invalid();
+    if(tank.fish.length>=20)return error('Bể cá đã đầy tối đa 20 con.');
+    tank.fish.push({id,key:tank.next++,mark:0,form:0,meals:0,fed:0,bond:0,rare:false});
+    if(!tank.seen.includes(id))tank.seen.push(id);
+    if(tank.fish.length>fishLimit(tank))tank.cap=Math.max(tank.cap||0,tank.fish.length);
+    added++;
+    changes.push('Tặng cá '+species[id][0])
+   }
+   if(added)user.aquarium=aquarium(tank,now)
   }else{
-   if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>(key.includes('.')?999999:99999999))return invalid();
+   const max=key==='aquarium.rank'?4:key.includes('.')?999999:99999999;
+   if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>max)return invalid();
    if(value!==current.values[key]){
+    if(key.startsWith('farm.'))user.farm=gardenState(user.farm);
+    if(key.startsWith('aquarium.'))user.aquarium=aquarium(user.aquarium,now);
     const [obj,prop]=field(user,key);
     obj[prop]=value;
     changes.push(resources[key]+' '+current.values[key]+' → '+value)
@@ -109,7 +160,7 @@ async function edit(db,device,p,row){
   }
  }
  if(!changes.length)return invalid();
- const now=Date.now(),data=JSON.stringify(user);
+ const data=JSON.stringify(user);
  if(data.length>900000&&data.length>row.data.length)return error('Hồ sơ quá lớn để thêm vật phẩm.');
  const statements=[
   db.prepare('UPDATE player_saves SET data=?,rev=rev+1,updated=? WHERE id=? AND rev=? AND '+known+' RETURNING rev')
@@ -174,7 +225,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,catalog:catalog(),...row})
+  return answer({...config,release,features,textLimits,resources,catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
