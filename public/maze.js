@@ -1,7 +1,7 @@
 import {present} from './frame-meter.js';
 import {nightScore} from './score.js';
 import {frameBudget} from './frame-budget.js';
-import {gameSurface,followPose,constrained} from './render.js';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js';
 import * as T from './three.module.min.js';
 import {mazeLevels,sharedGardens} from './arena-config.js';
 import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js';
@@ -294,7 +294,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   b.innerHTML=ic(on?'sound':'mute');b.setAttribute('aria-pressed',String(on))
  }
  musicLabel();
- const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;

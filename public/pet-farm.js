@@ -1,4 +1,3 @@
-import {previewClip} from './clips.js';
 import {time,timer,button,updateTimers} from './farm-controls.js';
 import {paintPlots,cropPicture} from './garden-plots.js';
 import {careCard,dishes,updateClaim,shardReward} from './pet-care.js';
@@ -1426,10 +1425,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  function go(n){
   if(!unlocked(n)){notice(lockReason(n));return}
-  tab=n;detail=0;preview=-1;render(true);
-  if(n===0)previewClip('farm',user);
-  if(n===3&&section===3)previewClip('pets',user);
-  if(n===3&&section===1)previewClip('album',user)
+  tab=n;detail=0;preview=-1;render(true)
  }
  function reward(title,text,icon=emblem(10)){
   dialog(title,'<p>'+text+'</p>',icon,button('dismiss','Tuyệt quá!',0,false,'gold'))
@@ -1612,8 +1608,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    const rows=speedups.map((item,i)=>{
     const own=f.boosts[i];
     return '<div class="boostRow"><div><b>⚡ '+item.name+'</b><small>Đang có: '+own+' · Giảm '+item.short+' cho một việc</small></div>'+
-     '<div class="boostActs">'+button('buyBoost',item.stars+' sao',i,f.stars<item.stars,'')+
-     button('buyBoostFood',item.food+' phần',i,f.food<item.food,'')+
+     '<div class="boostActs">'+button('buyBoost',resource('star',item.stars),i,f.stars<item.stars,'')+
+     button('buyBoostFood',resource('food',item.food),i,f.food<item.food,'')+
      button('useBoost','Dùng',i,!own||!targets.length||!left,'gold')+'</div></div>'
    }).join('');
    dialog('Đạo cụ tăng tốc','<p class="boostIntro">'+statusLine+' Mỗi đạo cụ dùng cho một chậu, lò nấu, trứng, ca làm Pet, tàu mây, máy ép hoặc chuyến thám hiểm.</p><div class="boostList">'+rows+'</div>','',button('dismiss','Đóng'));

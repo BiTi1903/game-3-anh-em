@@ -80,12 +80,29 @@ export function speciesPage(tank,id,btn){
 export function progression(tank,f,btn,preview,free,library){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
- const needs=plan?[level(f)<plan.need?'Cấp '+plan.need:'',f.bond<plan.bond?'Thân '+plan.bond+'%':''].filter(Boolean):[];
+ const steps=[0,1,2,3,4].map(stage=>{
+  const cls=stage<f.form?'done':stage===f.form?'now':plan&&stage===plan.form?'next':'';
+  return '<span class="'+cls+'"><b>'+(stage<f.form?'✓':stage+1)+'</b><small>'+formName(f.id,stage)+'</small></span>'
+ }).join('');
+ const gain=plan?fishBonus({id:f.id,form:plan.form})-fishBonus(f):0;
+ const reqs=plan?[
+  '<span class="'+(level(f)>=plan.need?'ok':'short')+'">'+(level(f)>=plan.need?'✓ ':'')+'Cấp '+level(f)+'/'+plan.need+'</span>',
+  '<span class="'+(f.bond>=plan.bond?'ok':'short')+'">'+(f.bond>=plan.bond?'✓ ':'')+'Thân '+f.bond+'/'+plan.bond+'%</span>',
+  '<span class="'+(tank.pearls>=plan.cost?'ok':'short')+'">'+amount('pearl',plan.cost,false)+'</span>',
+  ...(plan.shells?['<span class="'+(tank.shells>=plan.shells?'ok':'short')+'">'+amount('shell',plan.shells,false)+'</span>']:[])
+ ].join(''):'';
+ const power=fishPower(f.id);
+ const card=plan
+  ?'<div class="fishEvolveCard"><div class="evoHead"><b>Nâng bậc · '+formName(f.id,f.form)+' → '+formName(f.id,plan.form)+'</b><small>Bậc '+(f.form+1)+'/5</small></div>'+
+   '<div class="evoSteps" aria-label="Tiến trình tiến hóa">'+steps+'</div>'+
+   '<div class="evoGain"><span>Quyền lợi bậc sau: <b>+'+gain+' ngọc/bữa</b>'+(plan.form===4?' · Mở ✦ '+power.name+' ('+power.label+')':'')+'</span></div>'+
+   '<div class="evoReqs">'+reqs+'</div>'+
+   btn('evolve',plan.available&&free?'Nâng lên '+formName(f.id,plan.form)+' · #'+(f.key+1):'Chưa đủ điều kiện nâng #'+(f.key+1),f.key,!plan.available||!free,plan.form)+'</div>'
+  :'<div class="fishEvolveCard maxed"><div class="evoHead"><b>✦ Đã đạt '+formName(f.id,4)+' tối đa</b><small>Bậc 5/5</small></div>'+
+   '<div class="evoSteps" aria-label="Tiến trình tiến hóa">'+steps+'</div>'+
+   '<p class="powerNote">✦ '+power.name+' · '+power.label+'</p></div>';
  return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
   '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
-  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
-  (plan?.form===4||shown===4?'<p class="powerNote">✦ '+fishPower(f.id).name+' · '+fishPower(f.id).label+'</p>':'')+
-  (plan?'<div class="fishPrice"><b>'+formName(f.id,plan.form)+'<small>'+[...needs,amount('pearl',plan.cost,true),plan.shells?amount('shell',plan.shells,true):''].filter(Boolean).join(' · ')+'</small></b>'+
-   btn('evolve','Nâng #'+(f.key+1),f.key,!plan.available||!free,plan.form)+'</div>':'')
+  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+card
 }

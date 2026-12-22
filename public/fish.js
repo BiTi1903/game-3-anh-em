@@ -39,7 +39,7 @@ const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].f
 const tips=[
  'Chạm ảnh để chọn cá. Số sau dấu # là mã riêng của mỗi con. Cho ăn để lên cấp, giữ bể sạch để tích ngọc.',
  'Dùng ngọc để mua cá và đồ trang trí. Một số loài cần thêm vỏ ốc từ chuyến lặn. Nâng bể để tăng chỗ và mở loài mới.',
- 'Chọn cá đầu tiên ở Đàn cá, rồi chọn bạn ghép. Cả hai cần cấp 2 và đang ở bể. Bấm Ấp để trả ngọc. Cá bố mẹ vẫn ở lại.',
+ 'Chọn cá bố/mẹ ngay phía trên rồi chọn bạn ghép. Cả hai cần cấp 2 và đang ở bể. Công thức lai loài mới luôn hiện trên cùng. Cá bố mẹ vẫn ở lại bể.',
  'Mỗi chuyến lặn nhận ngọc và vỏ ốc. Khi cá trở về, nhận quà để tính một lượt khảo sát. Đủ lượt sẽ có quà thêm.',
  'Lặn lần đầu để mở vùng biển. Chọn Dời, chọn hàng rồi chạm trong bể để đặt đồ. Thu hồi được hoàn nửa giá.',
  'Chạm bóng cá để xem cách mở. Đón cá về bể để thấy tên và hình. Chưa gặp gồm cả cá Thần thoại.',
@@ -127,7 +127,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    tone('reward');notice='🎁 Hoàn thành nhiệm vụ cá! Bấm Quà để nhận thưởng.';until=Date.now()+3600
   }
   lastPendingTasks=pendingTasks;
-  write('header [data-reef=pantry] small',rich?'Vườn '+user.farm.food:'Cám '+stock.total);
+  writeAmount('header [data-reef=pantry] small',rich?'food':'feed',rich?user.farm.food:stock.total,false);
   const rewards=$('.reefPrizes'),hideRewards=!pendingTasks||placing!=null||display.classList.contains('reefCinema');
   if(rewards.hidden!==hideRewards)rewards.hidden=hideRewards;
   if(pendingTasks)write('.reefPrizes','🎁 Quà · '+pendingTasks);
@@ -339,21 +339,44 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  }
  function breeding(f,room){
   const egg=tank.egg;
-  if(egg)return row(species[egg.id][0],room?'Đang ấp · Hết giờ để đón cá':'Cần một chỗ trống',room?timer('hatch',egg.ready,'Đón cá'):btn('tab','Về đàn',0),portrait(egg.id));
+  if(egg)return '<div class="breedEgg">'+row(species[egg.id][0],room?'Đang ấp · Chờ nở để đón cá mới':'Cần 1 chỗ trống trong bể để đón cá',room?timer('hatch',egg.ready,'Đón cá'):btn('tab','Về đàn',0),portrait(egg.id))+'</div>';
   const match=pairing(tank,target);
   if(match&&!match.every(Boolean)){
    const recipe=hybrids.find(r=>r[2]===target);
-   return '<h3>Ghép đôi để đón '+species[target][0]+'</h3><p>Cần 2 cá cấp 2 trong bể.</p>'+match.map((fish,j)=>
-    row(species[recipe[j]][0],fish?'Sẵn sàng · #'+(fish.key+1):'Cần cá cấp 2 đang ở bể',fish?'':btn('species','Tra loài',recipe[j]),portrait(recipe[j]))).join('')+btn('tab','Chọn cá khác',0)
+   return '<div class="breedTarget"><h3>Ghép đôi để đón '+species[target][0]+'</h3><p>Cần đủ 2 cá cấp 2 đang ở bể.</p>'+match.map((fish,j)=>
+    row(species[recipe[j]][0],fish?'Sẵn sàng · #'+(fish.key+1):'Cần cá cấp 2 đang ở bể',fish?'':btn('species','Tra loài',recipe[j]),portrait(recipe[j]))).join('')+btn('breedPick','Chọn cặp khác',-1)+'</div>'
   }
-  const mates=match?[match[1]]:tank.fish.filter(a=>a!==f).sort(byFish);
-  return currentFish(f,'Cá đã chọn')+(!room?'<p>Bể đầy · Cần 1 chỗ cho trứng</p>'+btn('tab','Sang bể phụ',0)+(tank.rank<4?btn('tab','Nâng bể',1):''):'')+
-   (mates.length?'<div class="reefPairs">'+mates.map(a=>{
-    const plan=breedPlan(f,a),rank=plan?neededRank(plan.id):0;
-    const reason=!room?'Bể đầy':busy(f)||busy(a)?'Đang đi lặn':!plan?'Cả hai cần cấp 2':tank.rank<rank?'Cần bể cấp '+(rank+1):tank.pearls<plan.cost?'Thiếu '+amount('pearl',plan.cost-tank.pearls,true):'';
-    const result=plan?portrait(plan.id)+'<div><small>Cá con dự kiến</small><b>'+species[plan.id][0]+'</b><small>'+travelTime(plan.seconds)+' · '+plan.chance+'% ánh kim</small></div>':'<small>Cho cá ăn để lên cấp 2</small>';
-    return '<div class="pairCard"><div class="pairParent">'+portrait(a.id,a.form,a.rare,a.mark)+'<div><small>Ghép với</small><b>'+fishName(a)+'</b><small>Cấp '+level(a)+'</small></div></div>'+
-     '<div class="pairChild">'+result+'</div>'+btn('breed',reason||'Ấp '+amount('pearl',plan.cost,true),a.key,!!reason)+'</div>'
+  const eligible=a=>level(a)>=2&&!busy(a);
+  const readyFish=tank.fish.filter(eligible).sort(byFish);
+  if(!match&&!eligible(f)&&readyFish.length){f=active=readyFish[0];remember()}
+  const sortedAll=tank.fish.slice().sort((a,b)=>(Number(eligible(b))-Number(eligible(a)))||byFish(a,b));
+  const picker=!match?'<div class="breedStep"><b>1. Chọn cá bố/mẹ</b><small>'+readyFish.length+'/'+tank.fish.length+' cá sẵn sàng (từ Cấp 2)</small></div>'+
+   '<div class="breedPicker" aria-label="Chọn cá bố mẹ">'+sortedAll.map(a=>{
+    const ok=eligible(a),picked=a===f;
+    const tag=busy(a)?'Đang lặn':level(a)<2?'Cấp '+level(a):'Cấp '+level(a);
+    return '<button data-reef="breedPick" data-id="'+a.key+'" aria-pressed="'+picked+'" class="'+(ok?'ready':'wait')+'">'+
+     portrait(a.id,a.form,a.rare,a.mark)+'<b>'+(a.rare?'✦ ':'')+'#'+(a.key+1)+'</b><small>'+tag+'</small></button>'
+   }).join('')+'</div>':'';
+  const needMore=!match&&readyFish.length<2?'<div class="breedNotice"><b>Cần ít nhất 2 cá từ Cấp 2 đang ở bể</b><small>Hiện có '+readyFish.length+'/2 cá đủ điều kiện. Cho cá ăn 3 bữa để lên Cấp 2.</small>'+btn('tab','Về Đàn cá',0)+'</div>':'';
+  const fullNotice=!room?'<div class="breedNotice warn"><b>Bể đã đầy · Cần 1 chỗ trống cho trứng</b><small>Chuyển 1 cá sang bể phụ hoặc nâng bể để tiếp tục ấp.</small><div class="breedNoticeActs">'+btn('tab','Sang bể phụ',0)+(tank.rank<4?btn('tab','Nâng bể',1):'')+'</div></div>':'';
+  const rawMates=match?[match[1]]:tank.fish.filter(a=>a!==f);
+  const cards=rawMates.map(a=>{
+   const plan=breedPlan(f,a),rank=plan?neededRank(plan.id):0;
+   const isHybrid=!!plan&&hybrids.some(([i,j,out])=>out===plan.id&&(i===f.id&&j===a.id||i===a.id&&j===f.id));
+   const isNew=!!plan&&!discovered(tank,plan.id);
+   const reason=!room?'Bể đầy':busy(f)||busy(a)?'Đang đi lặn':!plan?(level(f)<2?'Cá chọn chưa cấp 2':'Bạn ghép chưa cấp 2'):tank.rank<rank?'Cần bể cấp '+(rank+1):tank.pearls<plan.cost?'Thiếu '+amount('pearl',plan.cost-tank.pearls,true):'';
+   return {a,plan,isHybrid,isNew,reason}
+  }).sort((x,y)=>(Number(!x.reason)-Number(!y.reason))||(Number(x.isNew&&x.isHybrid)-Number(y.isNew&&y.isHybrid))||(Number(x.isHybrid)-Number(y.isHybrid))||(Number(!!x.plan)-Number(!!y.plan))||byFish(x.a,y.a));
+  const step2=cards.length?'<div class="breedStep"><b>2. Chọn bạn ghép cho '+fishName(f)+'</b><small>'+(match?'Công thức loài đang tra':'Ưu tiên công thức lai và loài mới')+'</small></div>':'';
+  return picker+fullNotice+needMore+step2+
+   (cards.length?'<div class="reefPairs">'+cards.map(({a,plan,isHybrid,isNew,reason})=>{
+    const badge=isHybrid?'<span class="hybridTag'+(isNew?' fresh':'')+'">'+(isNew?'✦ Lai loài mới':'✦ Công thức lai')+'</span>':'';
+    const result=plan?portrait(plan.id)+'<div><small>Cá con dự kiến</small><b>'+species[plan.id][0]+'</b><small>'+travelTime(plan.seconds)+' · '+plan.chance+'% ánh kim</small></div>':'<div><small>Chưa đủ điều kiện</small><b>Cần cả 2 cá cấp 2</b><small>Cho cá ăn đủ 3 bữa</small></div>';
+    return '<div class="pairCard'+(isHybrid?' hybrid':'')+(reason?' locked':'')+'">'+badge+
+     '<div class="pairBody"><div class="pairParent">'+portrait(a.id,a.form,a.rare,a.mark)+'<div><small>Bạn ghép</small><b>'+fishName(a)+'</b><small>Cấp '+level(a)+' · Thân '+a.bond+'%</small></div></div>'+
+     '<span class="pairArrow" aria-hidden="true">→</span>'+
+     '<div class="pairChild">'+result+'</div></div>'+
+     btn('breed',reason||'Ấp trứng · '+amount('pearl',plan.cost,true),a.key,!!reason)+'</div>'
    }).join('')+'</div>':btn('tab','Đón thêm cá',1))
  }
  // Reveal the active choice without scrolling the dialog or resetting the strip.
@@ -378,14 +401,16 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  }
  let nextMeal=Infinity;
  function fishStrip(matches){
+  const evoCount=schoolMatches(tank,3).length;
   const filters=tank.fish.length>1?'<div class="schoolFilters" aria-label="Lọc đàn cá">'+
-   ['Tất cả','Đến bữa','Hiếm','Nâng bậc'].map((label,n)=>'<button data-reef="showFish" data-id="'+n+'" aria-pressed="'+(schoolFilter===n)+'">'+label+'</button>').join('')+'</div>':'';
+   [[0,'Tất cả ('+tank.fish.length+')'],[3,'Nâng bậc'+(evoCount?' ('+evoCount+')':'')]].map(([n,label])=>
+    '<button data-reef="showFish" data-id="'+n+'" aria-pressed="'+(schoolFilter===n)+'">'+label+'</button>').join('')+'</div>':'';
   // Species chips use the static atlas even for evolved fish. Only the selected
   // portrait needs a detailed model, and its individual pattern remains visible.
   const chips=matches.map(a=>'<button data-reef="jump" data-id="'+a.key+'" aria-label="'+fishName(a)+'"'+(a===active?' disabled':'')+'>'+
    portrait(a.id)+'<small>'+(a.rare?'✦ ':'')+'#'+(a.key+1)+'</small></button>').join('');
   return '<div class="schoolPicker">'+filters+'<div class="schoolJump" aria-label="Chọn nhanh">'+
-   (chips||'<small role="status">Chưa có cá phù hợp</small>')+'</div></div>'
+   (chips||'<small role="status">Chưa có cá đủ điều kiện nâng bậc</small>')+'</div></div>'
  }
  function store(){
   const categories=['Cá cảnh','Trang trí','Nâng bể'].map((label,j)=>
@@ -504,7 +529,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const tabs=names.map((n,j)=>'<button data-reef="tab" data-id="'+j+'" aria-pressed="'+(j===i)+'">'+glyph(tabIcons[j])+'<span>'+n+'</span></button>');
   const detail=i===5&&entry>=0;
   const head='<div class="reefNav"><div class="reefHead">' +
-   '<b class="reefWallet">'+amount('pearl',tank.pearls,true)+(tank.shells?amount('shell',tank.shells,true):'')+'</b>'+tipButton(i)+closeBook+'</div>'+
+   '<b class="reefWallet">'+amount('pearl',tank.pearls,false)+amount(rich?'food':'feed',rich?user.farm.food:foodStock(tank).total,false)+(tank.shells?amount('shell',tank.shells,false):'')+'</b>'+tipButton(i)+closeBook+'</div>'+
    (detail?'':'<div class="reefTabs" style="--tabs:'+tabs.length+'">'+tabs.join('')+'</div>')+'</div>';
   let body='';
   if(!i&&!matches.length)body=fishStrip(matches)+btn('showFish','Xem tất cả',0);
@@ -634,6 +659,12 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    target=id;
    const pair=pairing(tank,id);
    if(pair?.every(Boolean))active=pair[0];
+   panel(2);return
+  }
+  if(op==='breedPick'){
+   target=-1;
+   const choice=tank.fish.find(f=>f.key===id);
+   if(choice){active=choice;remember();reef.select(id)}
    panel(2);return
   }
   if(op==='tab'||op==='close')target=-1;

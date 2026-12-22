@@ -3,6 +3,7 @@ import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js';
 export {arenaNames,gunStats};
 import {restoreRoster} from './room-sync.js';
 import {frameBudget} from './frame-budget.js';
+import {highRefreshCap} from './render.js';
 import {createArcade} from './arcade.js';
 export {preparePixel} from './arcade.js';
 import {nightScore} from './score.js';
@@ -33,7 +34,7 @@ function unmount(){
 }
 function mountArcade(){
  const quality=document.body?.dataset?.graphics||opts.user.graphics;
- pacing=frameBudget();
+ pacing=frameBudget({max:highRefreshCap()});
  renderer=createArcade(ctx,{arena:opts.arena,W,H,blocks,local,mods:opts.user.gunMods,visible:clear,quality});
  if(canvas.dataset)canvas.dataset.view='arcade'
 }

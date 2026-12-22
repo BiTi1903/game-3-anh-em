@@ -114,15 +114,16 @@
 .skyFarm .skillRow{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #d7c6a3}
 .skyFarm .nest .illustration{width:42px}
 .gardenPage .farmTools{margin:7px 0}
-#modal .skyFarm .farmPopup[open]{display:flex;align-items:center;flex-direction:column;gap:10px;position:fixed;inset:0;margin:auto;width:min(92vw,435px);max-height:91dvh;height:max-content;padding:18px;border:0;border-radius:23px;background:var(--paper);color:#364b42;text-align:center;overflow:auto;touch-action:pan-y;font-size:clamp(13px,2.2vmin,17px)}
+#modal .skyFarm .farmPopup[open]{display:flex;align-items:center;flex-direction:column;gap:10px;position:fixed;inset:0;margin:auto;width:min(92vw,435px);max-height:91dvh;height:max-content;padding:18px;border:2px solid #9ec2d0;border-radius:23px;background:var(--paper);color:#364b42;text-align:center;overflow:auto;touch-action:pan-y;font-size:clamp(13px,2.2vmin,17px)}
 .farmPopup::backdrop{background:#122d29a6;backdrop-filter:blur(3px)}
 [data-graphics=speed] .farmPopup::backdrop{backdrop-filter:none}
 .skyFarm .farmPopup>.illustration{width:clamp(44px,10dvh,90px)}
 .skyFarm .farmPopup h2{margin:0;color:#295575;font:inherit;font-size:1.43em}
 .skyFarm .farmPopup p{margin:0;color:#3a4336;font:1em/1.55 Text,sans-serif}
 .skyFarm .farmPopup footer{position:static;background:none;width:100%;padding:0;display:flex;gap:9px}
-#modal .farmPopup footer button{flex:1;min-height:44px}
-#modal .skyFarm .farmPopup button:is([data-farm=style],[data-farm=pot],[data-farm=expand]){min-height:44px;padding:6px 14px}
+#modal .farmPopup footer button{flex:1;min-height:44px;border:1.5px solid #98b9c9;border-radius:14px;background:#eef6fa;color:#1d4a66;font:900 14.5px/1 Nunito,sans-serif}
+#modal .farmPopup footer button.gold:enabled{background:var(--amber);border-color:#c6891d;color:var(--sun-ink)}
+#modal .skyFarm .farmPopup button:is([data-farm=style],[data-farm=pot],[data-farm=expand]){min-height:44px;padding:6px 14px;border:1.5px solid #98b9c9;border-radius:14px}
 .seedBook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
 #modal .skyFarm .seedBook button{font-size:12px;padding:6px 1px;display:grid;justify-items:center;gap:3px;border-width:1px;border-radius:13px}
 .seedBook .illustration{width:clamp(28px,5.5dvh,52px)}
@@ -490,12 +491,17 @@
  .gardening:not(.breeze) .blades{animation:millTurn 16s linear infinite}
  @keyframes millTurn{to{transform:rotate(360deg)}}
 }
-.skyFarm .cargoCard{margin-block:10px;padding:10px;background:#edf3e5;border:1px solid #b9d3c8;border-radius:16px;text-align:left}
-.skyFarm .cargoRoute{display:flex;gap:4px;align-items:center;margin:7px 0}
-.skyFarm .cargoRoute span{flex:1;padding:6px 3px;text-align:center;background:#ffffffa8;border-radius:9px;font-size:.88em}
-.skyFarm .cargoRoute .current{color:#fff;background:#286558}
-.skyFarm .cargoCard button.gold{width:100%}
-.skyFarm .cargoCard .uses{justify-content:start}
+.skyFarm .cargoCard{margin-block:10px;padding:12px;background:#f2f8ec;border:1.5px solid #adcbb9;border-radius:16px;text-align:left;display:grid;gap:8px}
+.skyFarm .cargoCard>b{font-size:15.5px;color:#174b44}
+.skyFarm .cargoCard>p{margin:0;font-weight:700;color:#275852}
+.skyFarm .cargoRoute{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:0}
+.skyFarm .cargoRoute span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:5px 6px;text-align:center;background:#fff;border:1.5px solid #b6d3c6;border-radius:11px;font:800 12.5px/1.15 Nunito,sans-serif;color:#24554d;text-wrap:balance}
+.skyFarm .cargoRoute .current{color:#fff;background:#1e6b5d;border-color:#124a40}
+.skyFarm .cargoCard .uses{justify-content:start;gap:6px}
+#modal .skyFarm .cargoCard .uses :is(button,span){border:1.5px solid #96c7b0;border-radius:12px;min-height:36px;padding:3px 10px 3px 6px;font:800 13px/1 Nunito,sans-serif}
+#modal .skyFarm .cargoCard .uses button{border-color:#e0a15c;background:#ffe7ce;color:#7a390b}
+#modal .skyFarm .cargoCard button.gold{width:100%;min-height:44px;border:1.5px solid #c6891d;border-radius:14px;font:900 14px/1 Nunito,sans-serif}
+#modal .skyFarm .cargoCard button.gold:disabled{border-color:#b4cad6;background:#e8f1f6;color:#526d7f;opacity:1}
 .skyFarm .siteEditor{display:grid;width:100%;justify-items:center;gap:6px}
 #modal .skyFarm .siteMap{isolation:isolate;position:relative;width:min(94%,336px);aspect-ratio:1.92;min-height:0;border-radius:50%;border:5px solid #99cbda;background:radial-gradient(ellipse at 55% 48%,#f6eab4 0%,#9ccd85 64%,#568654 76%);cursor:crosshair}
 #modal .skyFarm .siteMap :is(span,b,i){position:absolute;transform:translate(-50%,-50%);color:white;background:#704b38;border-radius:9px;min-width:20px;padding:4px;font-size:12px;pointer-events:none}

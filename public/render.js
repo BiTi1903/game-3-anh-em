@@ -56,13 +56,19 @@ export function followPose(body,x,z,yaw,dt){
 // The renderer still uses WebGL and all interactions remain in CSS coordinates.
 let accelerated;
 export function constrained(){return lowPower()||softwareDriver()}
+export function highRefreshCap(){
+ if(lowPower()||typeof document?.createElement!=='function'||softwareDriver())return 60;
+ const mem=globalThis.navigator?.deviceMemory;
+ const cores=globalThis.navigator?.hardwareConcurrency||0;
+ return (mem>=6||cores>=6||(mem===undefined&&cores>=4))?90:60
+}
 function hardware(gl){
  const ext=gl?.getExtension('WEBGL_debug_renderer_info');
  return !!gl&&(!ext||!/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)))
 }
 export function softwareDriver(){
  if(accelerated==null){
-  const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});
+  const gl=document.createElement('canvas').getContext?.('webgl2',{antialias:false});
   accelerated=hardware(gl);
   gl?.getExtension('WEBGL_lose_context')?.loseContext()
  }

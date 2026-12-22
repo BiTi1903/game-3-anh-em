@@ -5,7 +5,7 @@ import * as T from './three.module.min.js';
 import {petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
-import {rendererFor,software,constrained,softwareDriver} from './render.js';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js';
 import {idleSlot} from './render-idle.js';
 
 // One fitting room is kept ready while the lobby is on screen: a GL context,
@@ -117,7 +117,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function releaseFence(){
   if(fence){gl.deleteSync(fence);fence=null}
  }
- const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?90:0});
  let nap=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;

@@ -596,12 +596,11 @@ try{
  assert.match(initial,/Bữa sau · \d+:\d{2}/);
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
  await page.waitForFunction(([q,value])=>document.querySelector(q).textContent!==value,[tip,initial]);
- await click('[data-reef=showFish][data-id="2"]');
- assert.equal(await page.locator('.schoolJump button').count(),1);
- assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
- await click('[data-reef=showFish][data-id="1"]');
- assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
+ assert.equal(await page.locator('[data-reef=showFish]').count(),2);
+ await click('[data-reef=showFish][data-id="3"]');
  await click('[data-reef=showFish][data-id="0"]');
+ assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
+ assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
  await click('[data-reef=rich]');await click('[data-reef=close]');
  const balances=()=>page.evaluate(()=>{
   const {farm,aquarium}=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));
@@ -715,11 +714,6 @@ try{
  await click('.schoolJump [data-id="19"]');
  assert.equal(await page.locator('.fishCare [data-reef=select]').count(),0);
  await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
- await click('[data-reef=showFish][data-id="1"]');
- assert.equal(await page.locator('[data-reef=evolve]').count(),0);
- assert.equal(await page.locator('.schoolJump button').count(),0);
- await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+301000});
- await page.waitForFunction(()=>document.querySelectorAll('.schoolJump button').length===20);
  await click('[data-reef=showFish][data-id="3"]');
  assert.equal(await page.locator('[data-reef=evolve]').getAttribute('data-id'),'16');
  await click('[data-reef=evolve]');

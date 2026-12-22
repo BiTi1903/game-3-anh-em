@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Bỏ video xem trước, mở khóa 90 FPS, đồng bộ giao diện & tối ưu Đảo San Hô (đẩy thẳng main, không có PR)
+
+- **Bỏ video xem trước.** Gỡ 6 clip xem trước 5 giây, `public/clips.js`, `public/clips.css`, `scripts/check-clips.mjs` và các lời gọi ở `public/index.html`, `public/island.js`, `public/pet-farm.js`, `public/preferences.js`.
+- **Mở khóa 90 FPS.** Thêm `highRefreshCap()` trong `public/render.js` và nối `max: highRefreshCap()` vào `frameBudget` ở `public/scene-surface.js`, `public/avatar-stage.js`, `public/play.js`, `public/maze.js`, `public/restaurant.js`, `public/hand-room.js`, `public/photo.js`, `public/booth.js` để thiết bị mạnh tự động nâng lên 90 FPS và hạ về 60 FPS nếu khựng.
+- **Đồng bộ giao diện & viền nút.** Bổ sung viền rõ (`1.5px`), căn đều chữ/kích thước nút cho Đơn vườn, Tàu mây (3 cột đều), Đạo cụ tăng tốc (lưới 3 cột + icon sao/phần ăn), Bảng xếp hạng (lưới 2×4 / 4×2 đối xứng) và hộp thoại Đảo San Hô (`public/islands.css`, `public/farm.css`, `public/touch.css`, `public/duels.css`, `public/island-theme.css`, `public/lagoon.css`, `public/pet-farm.js`).
+- **Icon cám ở Đảo San Hô.** Nâng cấp icon `.r-feed` và hiển thị icon cám kèm số lượng ở thanh trên cùng lẫn ví trong sổ cá (`public/fish.js`, `public/touch.css`, `public/islands.css`).
+- **Cá bơi êm hơn & biểu hiện khi đói.** Kéo dài hành trình bơi và ưu tiên bơi thẳng thay vì quay đầu giữa bể (giảm >50% lần xoay) ở `public/reef.js`; cá đói nhiều bơi chậm, nổi lên gần mặt nước và hiện bong bóng suy nghĩ hình cám (đỏ + `!` khi đói lả) ở `public/reef.js`, `public/lagoon.css`.
+- **Giao diện & logic Lai tạo cá.** Tự chọn cá bố/mẹ cấp 2 đủ điều kiện, bổ sung thanh chọn cá bố/mẹ trực tiếp ngay trong tab Lai tạo (`breedPick`), sắp xếp cặp sẵn sàng và công thức lai loài mới lên đầu kèm thẻ nhận diện (`public/fish.js`, `public/lagoon.css`).
+- **Đàn cá & Nâng bậc.** Bỏ 2 bộ lọc "Đến bữa" và "Hiếm" ở Đàn cá (giữ "Tất cả" và "Nâng bậc"), thiết kế lại thẻ Nâng bậc với tiến trình 5 bậc, quyền lợi bậc kế tiếp và danh sách điều kiện đạt/thiếu rõ ràng (`public/fish.js`, `public/fish-guide.js`, `public/touch.css`, `public/lagoon.css`, `scripts/check-ui.mjs`).
+- Chưa kiểm tra: điện thoại thật, màn hình 90/120Hz phần cứng thật, iPhone, ứng dụng Android, phòng trực tuyến. Không thay APK.
+
 ## 22/12/2026 · Sửa các lỗi thấy khi chơi thử bản đang chạy
 
 [PR 18](https://github.com/BiTi1903/game-3-anh-em/pull/18)
