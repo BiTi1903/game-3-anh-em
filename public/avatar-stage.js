@@ -6,6 +6,7 @@ import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
 import {rendererFor,software,constrained,softwareDriver} from './render.js';
 import {idleSlot} from './render-idle.js';
+import {arrive,interacting,whenCalm} from './calm.js';
 
 // One fitting room is kept ready while the lobby is on screen: a GL context,
 // linked shaders, fabrics and the worn outfit. It is built in idle time, and
@@ -41,8 +42,10 @@ function prepareRoom(hero,look){
 }
 
 // Time left between two frames. A busy phone has two or three milliseconds
-// to spare, enough for one of the small steps that make up an outfit.
+// to spare, enough for one of the small steps that make up an outfit. Nothing
+// runs while a finger is on the screen or has only just left it.
 function spare(run){
+ if(interacting()){setTimeout(spare,120,run);return}
  if(!globalThis.requestIdleCallback){setTimeout(run,50,4);return}
  const since=performance.now(),limit={timeout:400};
  requestIdleCallback(function look(deadline){
@@ -126,7 +129,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(fence){gl.deleteSync(fence);fence=null}
  }
  const pacing=frameBudget({floor:.625,software:renderer.cpu?90:0});
- let nap=0;
+ let nap=0,away=false,judging=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;
  function wake(){
@@ -300,8 +303,12 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(document.hidden||document.querySelector(lobby?'dialog[open],#lobby[data-opening],#lobby[hidden]':'.farmPopup[open]')){
    // Covered by another screen. Look again a few times a second, so the
    // garden, the islands and the tank have every frame to themselves.
-   pacing.reset();stamp=now;halt();frame=-1;
+   away=true;stamp=now;halt();frame=-1;
    nap=setTimeout(()=>{frame=requestAnimationFrame(animate)},200);return
+  }
+  if(away){
+   // The frames lost while the other screen closed say nothing about this one.
+   away=false;stamp=now;judging=now+3000;pacing.restart(now);arrive()
   }
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
@@ -320,8 +327,9 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    tweenPose(now);
    if(!transition&&!model.animated&&!model.a.animated&&!idle)halt()
   }
-  if(onFrame?.(now-stamp))return;
-  stamp=now;eyesOpen=(model.animate||model.a.animate)?.(now/1000)!==false;render();present(canvas,now)
+  if(now>=judging&&onFrame?.(now-stamp))return;
+  stamp=now;eyesOpen=(model.animate||model.a.animate)?.(now/1000)!==false;
+  if(render())present(canvas,now)
  }
  // Few outfits have cut gems. Start on their two materials with the first
  // outfit, or the first gem set the player tries freezes the mirror.
@@ -486,25 +494,27 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  // Prepare the fitting room while this lobby is idle on screen. Give it back
  // about 15 seconds after another screen or app has taken over.
- let watch=0,away=0,done='',queued=false;
+ let watch=0,gone=0,done='',roomJob=null;
+ function dropRoomJob(){roomJob?.();roomJob=null}
  function watchRoom(hero,look){
-  clearInterval(watch);away=0;queued=false;warmJob.cancel();
+  clearInterval(watch);gone=0;dropRoomJob();
   watch=setInterval(()=>keepRoom(hero,look),700)
  }
  const covered=()=>document.hidden||!canvas.isConnected||!canvas.clientWidth||!!document.querySelector('dialog[open],#lobby[data-opening],#lobby[hidden]');
  function keepRoom(hero,look){
   if(covered()){
-   queued=false;warmJob.cancel();
-   if(room&&++away>20)closeRoom();
+   dropRoomJob();
+   if(room&&++gone>20)closeRoom();
    return
   }
-  away=0;
+  gone=0;
   if(!room)done='';
   const key=hero+'|'+look;
-  if(queued||done===key||navigator.deviceMemory<=2)return;
-  queued=true;
-  warmJob.schedule(()=>{
-   queued=false;
+  if(roomJob||done===key||navigator.deviceMemory<=2)return;
+  // One step at a time, and only while the lobby runs smoothly and nobody is
+  // touching it. A step that costs a frame puts the next one off by a second.
+  roomJob=whenCalm(()=>{
+   roomJob=null;
    if(covered())return;
    if(prepareRoom(hero,look))keepRoom(hero,look);else done=key
   })
@@ -568,7 +578,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    halt();cancelAnimationFrame(guestFrame);warmJob.cancel();releaseFence();
    for(const outfit of outfits.values())S.clear(outfit.model.a);
    outfits.clear();
-   if(lobby){clearInterval(watch);closeRoom()}
+   if(lobby){clearInterval(watch);dropRoomJob();closeRoom()}
    if(guests){for(const a of others.values()){guests.clear(a.a);a.a.removeFromParent()}others.clear();guests.dispose(new T.Group())}
    S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
   }
