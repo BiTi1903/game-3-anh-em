@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {software} from '../public/render.js';
 import {frameBudget} from '../public/frame-budget.js';
 import {terrainWindow,terrainPadding,minIslandZoom} from '../public/terrain-view.js';
 import * as T from '../public/three.module.min.js';
@@ -155,4 +156,32 @@ test('shrinking an island can reuse the sea down to its last zoom step',()=>{
  view.position.x=.14;view.updateMatrixWorld();
  assert.ok(terrainWindow(view,land));
  assert.equal(terrainPadding(1.55,true),1)
+});
+
+test('cached scenery matches full renders after camera, visibility, lighting and size changes',()=>{
+ function target(){
+  const ctx={createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){this.frame=image.data}};
+  const renderer=software({getContext:()=>ctx},false);
+  renderer.setSize(144,80);
+  return {ctx,renderer}
+ }
+ const cached=target(),full=target(),scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1.8,.025,24);
+ cam.position.z=4;
+ const cube=color=>new T.Mesh(new T.BoxGeometry(1.6,1.6,1),new T.MeshLambertMaterial({color}));
+ const fixed=cube(0xff6622),mobile=cube(0x55ffee);
+ scene.add(fixed,mobile);
+ cached.renderer.setStatic(fixed);
+ for(let i=0;i<18;i++){
+  mobile.position.set(Math.sin(i*.42),0,Math.cos(i*.53)*1.5);
+  if(i===4)cam.rotation.y=.18;
+  if(i===7){fixed.visible=false;cached.renderer.setStatic(fixed)}
+  if(i===10){
+   fixed.visible=true;fixed.rotation.y=.47;fixed.material.color.set(0x6688ff);
+   cached.renderer.setStatic(fixed)
+  }
+  if(i===14)for(const {renderer} of [cached,full])renderer.setSize(100,60);
+  for(const {renderer} of [cached,full])renderer.render(scene,cam);
+  assert.ok(Buffer.from(cached.ctx.frame).equals(Buffer.from(full.ctx.frame)),`frame ${i}`)
+ }
+ cached.renderer.dispose();full.renderer.dispose()
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
-import {boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
+import {eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
 import {validWorld} from '../worker/world.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
@@ -280,7 +280,10 @@ test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet b
 test('Every pet has a unique rarity-scaled skill and gatherAll replays on server',async()=>{
  const {petSkill,petGrade}=await import('../public/pet-traits.js');
  const names=new Set();
- for(let id=1;id<=32;id++){
+ for(const [i,egg] of eggs.entries()){
+  const id=egg.pet;
+  assert.equal(id,i+1);
+  assert.equal(petGrade(id),[6,24,72,150].filter(min=>egg.need>=min).length);
   const s=petSkill(id,1,false);
   assert.ok(s&&s.name&&s.summary);
   assert.equal(s.grade,petGrade(id));
@@ -301,7 +304,17 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
  assert.ok(tend(u,1,'work',0,0,now));
  assert.ok(tend(u,2,'work',0,0,now));
  const doneAt=Math.max(...u.farm.homes[0].map(j=>j.ready));
+ const singles=structuredClone(u),mixed=structuredClone(u);
+ assert.ok(tend(singles,1,'gather',0,0,doneAt));
+ assert.ok(tend(singles,2,'gather',0,0,doneAt));
+ mixed.farm.homes[0][1].ready=doneAt+500;
+ assert.ok(tend(mixed,0,'gatherAll',0,0,doneAt));
+ assert.deepEqual(mixed.farm.homes[0].map(job=>job.id),[2]);
+ assert.equal(tend(mixed,0,'gatherAll',0,0,doneAt),false);
+ assert.ok(tend(mixed,2,'gather',0,0,doneAt+500));
  assert.ok(tend(u,0,'gatherAll',0,0,doneAt));
+ assert.deepEqual(singles.farm,u.farm);
+ assert.deepEqual(mixed.farm,u.farm);
  assert.equal(u.farm.homes[0].length,0);
  assert.equal(u.farm.jobs,2);
  const {_steps,...after}=u;

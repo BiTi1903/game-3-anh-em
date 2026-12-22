@@ -4,10 +4,11 @@ import {trialProgress} from './pet-trials.js';
 import {outing} from './island-games.js';
 import {lifeTask} from './growth.js';
 import {recordStep,drawFor} from './activity.js';
-import {traits,talent,petDiet,petSkill} from './pet-traits.js';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js';
 
 import {aquarium} from './aquarium.js';
 import {catalog} from './farm-catalog.js';
+export {eggs};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -99,12 +100,11 @@ export function harvestPlan(farm,id,now,only){
  }
  if(total<=free)return {plots:ripe,missing:0};
  ripe.sort((a,b)=>a.amount-b.amount);
- const min=1;
  for(const pot of ripe){
   if(room<pot.amount)break;
   plots.push(pot);room-=pot.amount
  }
- const missing=plots.length<min&&ripe.length>=min?ripe.slice(0,min).reduce((s,p)=>s+p.amount,-free):0;
+ const missing=!plots.length&&ripe.length?ripe[0].amount-free:0;
  return {plots:plots.sort((a,b)=>a.i-b.i),missing}
 }
 export const capacity=f=>24+f.barn*12;
@@ -132,19 +132,6 @@ export const pressSeconds=f=>{
 export const pressCost=f=>f.pressRank<2?8*(f.pressRank+1):0;
 export const costOfBarn=f=>6+f.barn*4;
 export const costOfOven=f=>10+f.oven*10;
-export const eggs=[
- // species, harvests required, incubation cost and seconds, parents, parent level
- [1,0,0,10],[2,2,0,20],[3,3,1,30],[4,5,2,40],[5,6,2,45],
- [6,6,2,60,[1,2]],[7,9,3,70,[3,4]],[8,12,4,90,[4,5]],[9,15,4,105,[1,3]],
- [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,24,4,120,[1,6],3],[13,30,5,150,[2,6],3],
- [14,48,8,300,[12,13],5],[15,60,10,420,[6,14],5],
- [16,22,7,180,[3,9],3],[17,30,9,240,[5,8],3],[18,72,12,300,[7,11],6],
- [19,90,15,390,[13,16],6],[20,110,18,480,[12,17],7],[21,180,25,600,[18,20],9],
- [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
- [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
- [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
- [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10]
-].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars,seconds,parents,level}));
 export const routes=[
  {name:'Đồng cỏ',level:2,seconds:120,stars:1,food:1},
  {name:'Đỉnh núi tuyết',level:6,seconds:420,stars:8,food:12},
@@ -807,15 +794,23 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(away(farm,id)||!home||!home.pets.includes(id)||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
   const awakened=farm.awakened.includes(id);
   farm.homes[index].push({id,level,awakened,ready:now+islandPrize(farm,index,id,level,awakened).seconds*1000})
- }else if(action==='gather'){
-  const job=farm.homes[index]?.find(j=>j.id===id);
-  if(!job||job.ready>now)return false;
-  finishShift(job)
- }else if(action==='gatherAll'){
+ }else if(action==='gather'||action==='gatherAll'){
   const jobs=farm.homes[index];
-  const done=jobs?.filter(j=>j.ready<=now)||[];
-  if(!done.length)return false;
-  for(const job of done)finishShift(job)
+  if(!jobs?.length)return false;
+  // Single claims and batch claims must pay the same rewards in queue order.
+  let remaining=0;
+  for(const job of jobs){
+   if(job.ready>now||action==='gather'&&job.id!==id){
+    jobs[remaining++]=job;
+    continue
+   }
+   const prize=islandPrize(farm,index,job.id,job.level,job.awakened);
+   farm.jobs++;
+   if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
+   farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds
+  }
+  if(remaining===jobs.length)return false;
+  jobs.length=remaining
  }else if(action==='travel'){
   const route=routes[index];
   if(!route||level<route.level||farm.trip||away(farm,id))return false;
@@ -834,13 +829,6 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.trip.index===2)farm.relics++;
   farm.trip=null;record('trips')
  }else return false;
- function finishShift(job){
-  const prize=islandPrize(farm,index,job.id,job.level,job.awakened),jobs=farm.homes[index];
-  farm.jobs++;
-  if(canGild(farm,job.id))farm.shards[job.id]=Math.min(5,farm.shards[job.id]+1);
-  farm.food+=prize.food;farm.stars+=prize.stars;farm.seeds+=prize.seeds;
-  jobs.splice(jobs.indexOf(job),1)
- }
  function harvest({i,amount}){
   const p=farm.plots[i];
   const floor=tierOf(farm,i);picked.push(crops[p.crop].seconds);

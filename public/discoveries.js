@@ -3,16 +3,12 @@ import {rank} from './growth.js';
 import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
 import {outings} from './island-games.js';
 import {trialProgress} from './pet-trials.js';
-import {traits} from './pet-traits.js';
+import {traits,petGrade} from './pet-traits.js';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
-export function gradeOf(k){
- const {need}=eggs[k-1];
- return need>=150?4:need>=72?3:need>=24?2:need>=6?1:0
-}
 export function eggName(k,name){
- const rank=gradeOf(k);
+ const rank=petGrade(k);
  return '<span class="eggName" data-grade="'+rank+'">'+name+'</span>'
 }
 const names=options.find(o=>o.slot===32).list;

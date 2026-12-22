@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Giảm tính toán lặp khi chơi
+
+Đẩy trực tiếp lên `main`, không có pull request riêng. Tích hợp trên bản đã gộp PR 3–7.
+
+- Đảo Pet, bể cá và bếp dùng bộ dựng hình CPU của game khi chọn đồ họa Thấp trên trình duyệt chỉ có WebGL phần mềm. Giữ WebGL khi có GPU. Tái sử dụng màu chiếu sáng của cảnh tĩnh khi xoay camera.
+- Bếp chỉ so lại bố trí khi dữ liệu đổi. Vườn chỉ lưu vị trí để quay về từ bể cá. Pet nhận thưởng trong một lượt duyệt và dùng chung cách tính phẩm từ trứng.
+- Đàn cá có lại nút Đến bữa và Hiếm. Danh sách Đến bữa cập nhật theo giờ máy chủ khi cá đến lượt ăn.
+- Cập nhật kiểm tra giao diện, so ảnh có và không dùng bộ nhớ đệm, đối chiếu thưởng từng pet với nhận tất cả.
+- Chưa đo trên Android và iPhone thật, chưa kiểm tra nhiệt độ khi chơi lâu hoặc tải phòng trực tuyến đông người.
+
 ## 22/12/2026 · Sửa các lỗi trong đợt review
 
 Mã quà giữ nguyên. Chưa thử trên điện thoại thật.

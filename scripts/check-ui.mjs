@@ -131,13 +131,15 @@ try{
  await reachable('.wardBuy [data-room=previewHero]');
  await click('.wardBuy [data-room=previewHero]');
  await click('#categories10 [data-room=category][data-opt="3"]');
- await click('[data-room=like]');await click('[data-room=compare]');
- assert.equal(await page.locator('[data-room=compare]').getAttribute('aria-pressed'),'true');
+ const compare=page.locator('.mirror [data-room=compare][aria-pressed]');
+ await click('[data-room=like]');await compare.click();
+ assert.equal(await compare.getAttribute('aria-pressed'),'true');
  await click('#categories10 [data-room=outfits]');
  await page.locator('.mirror[data-scenery]').waitFor();
- await click('[data-room=compare]');
+ await compare.click();
  await page.locator('.mirror:not([data-scenery])').waitFor();
- await click('[data-room=compare]');
+ await page.locator('.wardBuy [data-room=compare]').click();
+ assert.equal(await compare.getAttribute('aria-pressed'),'false');
  await page.locator('.mirror[data-scenery]').waitFor();
  const sheet='#swatch10.looks [data-tier="4"] canvas';
  await page.waitForFunction(q=>{
@@ -193,7 +195,7 @@ try{
  assert.equal(await page.locator('.firstPlant progress:visible').count(),1);
  await click('nav [data-farm=tab][data-index="3"]');
  await reachable('.firstHatch [data-farm=breed][data-guided]');
- await click('[data-farm=exit]');
+ await click('nav [data-farm=tab][data-index="0"]');
  await page.waitForSelector('.gardening');
  await click('[data-farm=exit]');
  await click('#hobbies [data-act=fish]');
@@ -290,10 +292,11 @@ try{
   user.coins=user.xp=0;
   user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],nectar:2,trip:{index:0,id:1,ready:Date.now()+120000}};
-  user.aquarium={version:2,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
+  user.aquarium={version:2,rank:1,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('harvestNine')){
    user.islandSeason=1;user.tasksDone=0;delete user.daily;
-   user.farm={nursery:2,harvests:18,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
+   // Eight carrots add 120 growing seconds, crossing the rank-3 gate at 25 points.
+   user.farm={nursery:2,harvests:24,growth:2895,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
   }
   if(sessionStorage.getItem('fullSchool')){
    user.aquarium.rank=3;user.aquarium.rations={free:20,at:Date.now()};
@@ -521,8 +524,7 @@ try{
  assert.match(await page.innerText('.trailHeading'),/Đang thám hiểm/);
  await farm('homes',0);
  await click('.zoneHeading [data-farm=back]');
- await page.waitForSelector('.trailTask');
- await farm('nursery',3);
+ await page.waitForSelector('.mapWindow');
  assert.equal(await page.locator('.isle[aria-current=location]').getAttribute('data-land'),'0');
  await farm('tab',0);
  const gardenSize=page.viewportSize();
@@ -568,16 +570,25 @@ try{
  await farm('alias',1);
  assert.match(await page.locator('.choosePet').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
- // Unwind each preceding screen, including the saved position in the book.
- for(let i=0;i<50&&await page.locator('#modal .skyFarm').isVisible();i++){
-  await page.evaluate(()=>window.anh3Back())
- }
+ // Back returns from the pet profile to its book, then to the lobby.
+ await page.evaluate(()=>window.anh3Back());
+ await page.waitForSelector('.speciesCard[data-index="1"]');
+ await page.evaluate(()=>window.anh3Back());
+ await page.waitForSelector('#modal .skyFarm',{state:'hidden'});
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
  assert.equal(await page.locator('#profile progress').getAttribute('value'),'3');
  await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
- const hunger=page.locator('[data-vital="0"]'),initial=await hunger.innerText();
+ // The current meal timer lives in the status panel, separately from the three vitals.
+ const vitals=page.locator('.fishCare [data-vital]');
+ assert.equal(await vitals.count(),3);
+ assert.ok((await vitals.allTextContents()).every(value=>/^\d+%$/.test(value)));
+ const tip='.fishCare .careTip',initial=await page.innerText(tip);
+ assert.match(initial,/Bữa sau · \d+:\d{2}/);
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
- await page.waitForFunction(value=>document.querySelector('[data-vital="0"]').textContent!==value,initial);
+ await page.waitForFunction(([q,value])=>document.querySelector(q).textContent!==value,[tip,initial]);
+ await click('[data-reef=showFish][data-id="2"]');
+ assert.equal(await page.locator('.schoolJump button').count(),1);
+ assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
  await click('[data-reef=showFish][data-id="1"]');
  assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
  await click('[data-reef=showFish][data-id="0"]');
@@ -623,11 +634,13 @@ try{
  assert.equal(await page.isVisible('.lagoon dialog[open]'),true);
  assert.deepEqual(await balances(),afterWater);
  await click('[data-reef=tab][data-id="5"]');
- assert.equal(await page.locator('.indexFilter [data-reef=filter]').count(),3);
- await click('[data-reef=filter][data-id="2"]');
+ const hiddenFish=page.locator('.specimens .unseen');
+ assert.ok(await hiddenFish.count()>0);
  const ranks=await tiers('.specimens [data-tier]');
  ordered(ranks);assert.ok(ranks.includes(3));
- assert.equal(await page.locator('.specimens .unseen .unknownFish').count(),ranks.length);
+ assert.equal(await hiddenFish.locator('.unknownFish').count(),await hiddenFish.count());
+ assert.equal(await page.locator('.specimens :not(.unseen)[data-tier] .unknownFish').count(),0);
+ assert.equal(await page.locator('.specimens [data-tier]:not(.unseen)').count(),3);
  await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
  assert.match(await page.locator('[data-reef=breed]').innerText(),/24 ngọc/);
  await click('[data-reef=tip]');
@@ -664,7 +677,7 @@ try{
  const prePack=await balances();
  await click('[data-reef=pantry]');await click('[data-reef=pack]');
  assert.equal((await balances())[1],prePack[1]-10);
- assert.match(await page.locator('.feedSupply strong').innerText(),/10 viên cám/);
+ assert.match(await page.locator('.feedSupply strong').innerText(),/15 viên cám/);
  await click('[data-reef=close]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
@@ -687,6 +700,9 @@ try{
  await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
  await click('[data-reef=showFish][data-id="1"]');
  assert.equal(await page.locator('[data-reef=evolve]').count(),0);
+ assert.equal(await page.locator('.schoolJump button').count(),0);
+ await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+301000});
+ await page.waitForFunction(()=>document.querySelectorAll('.schoolJump button').length===20);
  await click('[data-reef=showFish][data-id="3"]');
  assert.equal(await page.locator('[data-reef=evolve]').getAttribute('data-id'),'16');
  await click('[data-reef=evolve]');
@@ -715,7 +731,7 @@ try{
  await page.reload();await click('#hobbies [data-act=fish]');
  await click('[data-reef=pantry]');
  await page.waitForSelector('.pearlBank');
- assert.deepEqual((await tankState()).fish.map(f=>f.key),[1]);
+ assert.deepEqual((await tankState()).fish.map(f=>f.key),[1,2]);
  assert.match(await page.innerText('.pearlBank small'),/1 ngọc/);
  await click('.lagoon dialog[open] [data-reef=income]');
  assert.equal((await tankState()).pearls,1);
@@ -728,7 +744,9 @@ try{
  assert.equal(await page.locator(harvest+' b').innerText(),'8');
  await click(harvest);
  const cropState=await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).farm);
- assert.equal(cropState.harvests,26);
+ assert.equal(cropState.log.harvests,8);
+ assert.equal(cropState.harvests,25);
+ assert.equal(cropState.growth,15);
  assert.equal(cropState.stock[0],8);
  assert.equal(cropState.plots.filter(Boolean).length,1);
  assert.ok(cropState.plots[3]);

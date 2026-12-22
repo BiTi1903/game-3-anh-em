@@ -47,13 +47,23 @@ const alternate=[null,
 ];
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
-// Rarity tier (0 Thường .. 4 Thần thoại) matches permanent egg hatch gates.
+export const eggs=[
+ // species, harvests required, incubation cost and seconds, parents, parent level
+ [1,0,0,10],[2,2,0,20],[3,3,1,30],[4,5,2,40],[5,6,2,45],
+ [6,6,2,60,[1,2]],[7,9,3,70,[3,4]],[8,12,4,90,[4,5]],[9,15,4,105,[1,3]],
+ [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,24,4,120,[1,6],3],[13,30,5,150,[2,6],3],
+ [14,48,8,300,[12,13],5],[15,60,10,420,[6,14],5],
+ [16,22,7,180,[3,9],3],[17,30,9,240,[5,8],3],[18,72,12,300,[7,11],6],
+ [19,90,15,390,[13,16],6],[20,110,18,480,[12,17],7],[21,180,25,600,[18,20],9],
+ [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
+ [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
+ [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
+ [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10]
+].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars,seconds,parents,level}));
+// The hatch gate is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
-const gradeTable=[0,
- 0,0,0,0, 1,1,1,1, 1,1,1,2, 2,2,2,1,
- 2,3,3,3, 4,1,2,1, 2,1,3,3, 4,4,4,4
-];
-export const petGrade=id=>gradeTable[id]??0;
+const gradeTable=eggs.map(({need})=>need>=150?4:need>=72?3:need>=24?2:need>=6?1:0);
+export const petGrade=id=>gradeTable[id-1]??0;
 
 const workScale={
  speed:[5,8,11,14,18],

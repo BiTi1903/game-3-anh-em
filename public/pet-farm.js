@@ -1,9 +1,15 @@
 import {serverNow} from './clock.js';
 import {amount as resource} from './resources.js';
 import {hatchEgg} from './hatch-egg.js';
-import {gradeOf,eggName} from './discoveries.js';
-import {portraitPosition} from './discoveries.js';
-import {islandTiers,islandPerks,unlockedIsland,shiftFor,petWork} from './farm.js';
+import {eggName,portraitPosition} from './discoveries.js';
+import {
+ islandTiers,islandPerks,unlockedIsland,shiftFor,petWork,
+ boostTargets,boostsLeft,boostLimit,pointCost,pointsLeft,pointsText,farmAccess,mealGain,evolutionFoodCost,seedFoodYield,farmNeeds,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,routeStars,
+ floorSeeds,seedTrades,seedPrice,shipments,canGild,pendingTasks,needsBoth,jobTarget,
+ pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding,
+ siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost,
+ terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize
+} from './farm.js';
 import {companionPath} from './companion.js';
 import {species} from './aquarium.js';
 import {trialProgress} from './pet-trials.js';
@@ -11,11 +17,9 @@ import {updateCare,flagResident,alignResidents,revealResident} from './resident-
 import {photoLink} from './photo-export.js';
 import {site} from './site.js';
 import {playGuide,firstCrop,lockTool} from './play-guide.js';
-import {boostTargets,boostsLeft,boostLimit,pointCost,pointsLeft,pointsText,farmAccess,mealGain,evolutionFoodCost,seedFoodYield,farmNeeds,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,routeStars} from './farm.js';
 import {afterPaint} from './after-paint.js';
 import {changeSeason} from './world.js';
 import {petName,pinned} from './garden-guide.js';
-import {floorSeeds,seedTrades,seedPrice,shipments,canGild,pendingTasks,needsBoth,jobTarget} from './farm.js';
 import {mapScreen} from './farm-screen.js';
 import {gardenGestures} from './garden-view.js';
 import {outings,personality,characters} from './island-games.js';
@@ -23,13 +27,10 @@ import {glyph,dismissSheet,rewardTap} from './scene-ui.js';
 import {landmark} from './orchard.js';
 import {visits} from './farm-visits.js';
 import {potStyle,sprout,produce} from './planters.js';
-import {pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding} from './farm.js';
-import {siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost} from './farm.js';
-import {terraces,improveCost,awakenCost,crops,levels,abilities,petLevel,gardenState,tend,sweep,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor,islandPrize} from './farm.js';
 import {art,emblem,farmIcon,aura} from './farm-art.js';
 import {options} from './closet.js';
 import {evolution} from './player.js';
-import {traits,petDiet,talent,petSkill,inherited,accessories,bonds} from './pet-traits.js';
+import {traits,petDiet,talent,petSkill,petGrade,inherited,accessories,bonds} from './pet-traits.js';
 import {habitatScene,prepareIsland} from './pet-habitat.js';
 import {mountMap,skyRoute} from './cloud-map.js';
 import {lowPower} from './render.js';
@@ -106,7 +107,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const levelOf=k=>owned(k)?petLevel(user,k):0;
  // Species rarity follows the permanent hatch requirements. Mastery
  // and level break ties without changing IDs, layout, or save order.
- const byGrade=(a,b)=>gradeOf(a)-gradeOf(b)||(f.mastery[b]||0)-(f.mastery[a]||0)||levelOf(b)-levelOf(a)||a-b;
+ const byGrade=(a,b)=>petGrade(a)-petGrade(b)||(f.mastery[b]||0)-(f.mastery[a]||0)||levelOf(b)-levelOf(a)||a-b;
  const hasTrip=()=>f.trip||f.hatched.some(k=>levelOf(k)>=2);
  const coach=playGuide(root);
  const closedTab=i=>site.closed.includes(i===3?'pets':'farm');
@@ -820,7 +821,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    const name=names[p]+(abroad?' · Thám hiểm tại '+routes[f.trip.index].name:job?' · '+petWork[p]:'');
    const badge=job?'<strong class="tripClock">'+timer(job.ready,'Nhận')+'</strong>':'';
    const cls=(abroad?'traveling ':job?'working ':'')+(highlight&&k===p?'chosen':'');
-   return resident(p)+' aria-label="'+name+'" title="'+name+'" data-grade="'+gradeOf(p)+'" data-index="'+p+'" class="'+cls+'">'+
+   return resident(p)+' aria-label="'+name+'" title="'+name+'" data-grade="'+petGrade(p)+'" data-index="'+p+'" class="'+cls+'">'+
     icon(p)+badge+'</button>'
   }).join('');
   return header+'<div class="zoneLayout">'+view+
@@ -828,7 +829,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  const visibleSpecies=()=>[...f.hatched].sort(byGrade);
  function collection(){
-  const cards=visibleSpecies().map(k=>'<button class="speciesCard" data-grade="'+gradeOf(k)+'" data-farm="inspect" data-index="'+k+'">'+
+  const cards=visibleSpecies().map(k=>'<button class="speciesCard" data-grade="'+petGrade(k)+'" data-farm="inspect" data-index="'+k+'">'+
    portrait(k)+eggName(k,names[k])+'<small>'+petState(k)+(k===id?' · Trợ thủ':'')+'</small></button>').join('');
   return '<div class="atlasHeading"><strong>Đã nuôi · '+f.hatched.length+' loài</strong></div>'+
    (cards?'<div class="speciesGrid">'+cards+'</div>':'<p>Ấp quả trứng đầu tiên để đón Pet.</p>')
@@ -836,7 +837,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // The rail and trip picker use the existing atlas, never a 3D renderer.
  const icon=k=>'<span aria-hidden="true" class="petIcon" style="background-position:'+portraitPosition(k)+'"></span>';
  function expedition(){
-  const trip=f.trip,list=trip?[trip.id]:[...f.hatched].sort(byGrade);
+  const trip=f.trip,list=trip?[trip.id]:visibleSpecies();
   const k=trip?.id||(list.includes(explorer)&&idle(explorer)?explorer:0)||
    list.find(i=>idle(i)&&levelOf(i)>=2)||list.find(idle)||list[0];
   if(!k)return '<p>Ấp trứng và cho Pet ăn đến cấp 2 để thám hiểm.</p>';
@@ -897,7 +898,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
       goal?goal.label+' '+goal.value+'/'+goal.goal:e.stars>f.stars?'Thiếu '+resource('star',(e.stars-f.stars)):active?'Chờ ổ trống':'Sẵn sàng';
      const card='<span class="mysteryEgg">'+hatchEgg(k)+'</span><span class="hatchTime">'+time(e.seconds*1000)+'</span>'+eggName(k,'Bí ẩn')+'<small>'+hint+'</small>';
      const foot=ready?incubate(e,k-1):button('inspect','Điều kiện ›',k);
-     return '<section class="hatchCard'+(ready?' canHatch':'')+'" data-grade="'+gradeOf(k)+'">'+
+     return '<section class="hatchCard'+(ready?' canHatch':'')+'" data-grade="'+petGrade(k)+'">'+
       button('inspect',card,k,false,'hatchPet')+foot+'</section>'
     }).join('')+'</div>')
  }
@@ -1054,42 +1055,14 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   box.querySelector('b:last-child').textContent=f.food;
   box.classList.toggle('wideAmount',f.stars>99999||f.food>9999)
  }
- // Capture navigation state only. Inventory and timers always come from the live user.
- const trail=resumeView?.trail||[];
- let previousView;
+ // Only a trip to the aquarium needs a snapshot. Back follows the view hierarchy.
  function snapshot(){
   const rail=$('.residents'),focus=document.activeElement?.closest('[data-farm]');
   return {tab,section,zone,selected,caring,activityPet,detail,profileTab,daily,bench,shipping,zoomed,explorer,lastIsland,
    map:{...position},tier:view.altitude,rows:[...rowsShown],top:page.scrollTop,rail:rail?.scrollTop,x:rail?.scrollLeft,
    focus:focus&&[focus.dataset.farm,focus.dataset.index],camera:mounted?.isConnected?pasture?.cameraState():null}
  }
- function route(v){
-  if(v.detail)return 'profile';
-  if(v.tab===3)return 'pets/'+v.section+'/'+v.zone;
-  return 'tab/'+v.tab
- }
- function rememberRoute(){
-  if(previousView){
-   const prevRoute=route(previousView),currRoute=route({tab,section,zone,detail});
-   if(prevRoute!==currRoute){
-    // Collapse direct island-to-island hops so Back returns straight to the island map.
-    const sameIslandLevel=previousView.tab===3&&previousView.section===3&&previousView.zone>=0&&!previousView.detail&&tab===3&&section===3&&zone>=0&&!detail;
-    if(!sameIslandLevel){
-     const existing=trail.findIndex(v=>route(v)===currRoute);
-     if(existing>=0)trail.splice(existing);
-     else{
-      const prevIdx=trail.findIndex(v=>route(v)===prevRoute);
-      if(prevIdx>=0)trail.splice(prevIdx);
-      trail.push(previousView);
-      if(trail.length>16)trail.shift()
-     }
-    }
-   }
-  }
-  previousView=null
- }
  function restore(v){
-  previousView=null;
   ({tab,section,zone,selected,caring,activityPet,detail,profileTab,daily,bench,shipping,zoomed,explorer,lastIsland}=v);
   if(zone>=0&&!unlockedIsland(f,zone)){zone=-1;caring=false}
   if(caring&&(zone<0||!f.layout[zone].includes(selected)))caring=false;
@@ -1125,7 +1098,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   dispose();exit()
  }
  function render(reset=false){
-  rememberRoute();restoreMap=null;
+  restoreMap=null;
   const oldStrip=page.querySelector('.residents'),oldChosen=oldStrip?.querySelector('.chosen');
   const focus=page.contains(document.activeElement)?document.activeElement:null;
   const top=reset?0:page.scrollTop,field=tab===0&&!detail;
@@ -1264,14 +1237,19 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   root.classList.toggle('nightfall',weather.night);root.classList.toggle('drizzle',weather.rain);
   const season=$('[data-farm=season]');
   if(season&&season.textContent!==weather.name)season.textContent=weather.name;
-  const byTier=Array(floors.length).fill(0);
-  let ripe=0;
+  const showNav=!root.classList.contains('atHome'),inGarden=tab===0&&!detail;
+  const byTier=inGarden?Array(floors.length).fill(0):null;
+  let ripe=0,growing=false;
   for(let i=0;i<f.plots.length;i++){
    const p=f.plots[i];
    if(!p)continue;
-   if(p.ready<=now){ripe++;byTier[tierOf(f,i)]++}
+   if(p.ready>now)growing=true;
+   else{
+    ripe++;
+    if(byTier)byTier[tierOf(f,i)]++
+   }
   }
-  if(tab===0&&!detail)updatePlots(page,now);
+  if(inGarden)updatePlots(page,now);
   const intro=$('.firstPlant');
   if(intro){
    const {index,phase}=firstCrop(f.plots,now);
@@ -1330,8 +1308,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    }
    if(el.parentElement.matches('button:not([data-farm=port])')&&el.parentElement.disabled!==(ms>0))el.parentElement.disabled=ms>0
   }
-  if($('[data-farm=take]'))$('[data-farm=take]').disabled=f.queue[0].ready>now;
-  for(const b of root.querySelectorAll('.stop')){
+  const take=$('[data-farm=take]');
+  if(take&&take.disabled!==(f.queue[0].ready>now))take.disabled=f.queue[0].ready>now;
+  if(byTier)for(const b of root.querySelectorAll('.stop')){
    const i=+b.dataset.index;
    const ready=byTier[i]||0;
    b.classList.toggle('hasRipe',ready>0);
@@ -1339,7 +1318,6 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    b.dataset.ripe=ready;
    b.setAttribute('aria-label','Chọn tầng · '+terraces[i][0]+(ready?' · '+ready+' chậu chín':''))
   }
-  const showNav=!root.classList.contains('atHome');
   const collect=$('.income');
   if(collect){
    const stars=islandStatus(f,zone,now).stars,balance='Thu '+stars+' sao';
@@ -1376,8 +1354,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    })
   }
   teach(now);
-  const running=countdown||guest||f.cargo?.ready>now||f.press>now||f.homes.some(list=>list.at(-1)?.ready>now)||
-   [f.trip,f.nest,...f.queue,...f.plots].some(p=>p&&p.ready>now);
+  const running=countdown||guest||growing||f.cargo?.ready>now||f.press>now||f.homes.some(list=>list.some(job=>job.ready>now))||
+   f.trip?.ready>now||f.nest?.ready>now||f.queue.some(job=>job.ready>now);
   const midnight=(day+1)*86400000-7*3600000;
   clock=setTimeout(tick,Math.min(running?1000:60000,Math.max(20,midnight-now)))
  }
@@ -1512,9 +1490,6 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
   if(op==='exit'||op==='back'){back();return}
-  if(op==='tab'){trail.length=0;previousView=null}
-  else if(op!=='resident'&&op!=='hideCare')previousView=snapshot();
-  else previousView=null;
   if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}
   if(switching){tabJob.cancel();switching=false;if(op!=='tab')updateTabs()}
   if(reel){clearTimeout(reel);reel=0;if(detail)showPet()}
@@ -1634,7 +1609,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return
   }
   if(op==='taskGo'){
-   if(n===5){openTank({trail:[...trail],view:snapshot()});return}
+   if(n===5){openTank({view:snapshot()});return}
    if(n===6){library();return}
    if(n===7){zone=-1;section=hasTrip()?2:1;go(3);return}
    if(n===8){zone=-1;section=0;go(3);return}
