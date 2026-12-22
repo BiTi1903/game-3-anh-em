@@ -22,6 +22,8 @@ function water(scene){
   fragmentShader:`uniform float clock,aspect;uniform sampler2D map;uniform vec3 tint;varying vec2 tc;
    void main(){
     vec2 p=tc-.5; p*=vec2(min(aspect,1.),min(1./aspect,1.))*.88;
+    // A tall screen shows a third of the painting. Frame the corals, not the bare sand.
+    p.x-=.24*step(aspect,.7);
     float phase=clock+p.y*19.;
     p.x+=.002*sin(phase+p.x*24.)+.002*cos(clock*1.5+p.y*26.);
     p.y+=.0018*cos(p.x*19.-phase);

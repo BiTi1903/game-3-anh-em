@@ -15,3 +15,5 @@ export const themes=[
  ['#0d1445','#837ccf','#555691',0x3b61bc,0xae4ace,0x242459,0x373475],
  ['#ed7f54','#fff2ac','#ffda86',0x0fa594,0xe26937,0xba5933,0xdb7f49]
 ];
+// Water between the arena and its shore, also below the painted horizon.
+export const seas=['#1fa3c4','#2386ab','#2aa3b4','#6a9fd6','#6cb9e8','#c77fd0','#353684','#2ea6a4'];
