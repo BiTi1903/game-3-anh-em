@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Mở Thời trang nhanh hơn, nhân vật nhẹ hơn
+
+[PR 17](https://github.com/BiTi1903/game-3-anh-em/pull/17)
+
+- **Phòng thử đồ giữ sẵn** (`public/avatar-stage.js`). Lúc sảnh rảnh, game dựng trước khung vẽ 3D, shader, vải và bộ đang mặc. Đóng tủ thì giữ lại. Khi người chơi sang màn hình khác khoảng 15 giây thì trả bộ nhớ. Máy có từ 2 GB RAM trở xuống không dựng trước, chỉ giữ lại sau khi đóng. Tạo dáng vẫn dùng khung riêng.
+- **Đổi đồ.** Dựng mô hình và vẽ nằm ở hai khung hình, shader mới biên dịch ở nền. Độ nét không còn tụt vì vài khung hình dài lúc tải đồ (`settle` trong `public/frame-budget.js`).
+- **Việc làm lúc rảnh** (`public/render-idle.js`). Trên máy yếu, việc chuẩn bị trước có khi không bao giờ chạy vì trình duyệt luôn chỉ còn 2–3 mili giây. Nay chạy sau khoảng 0,65 giây chờ.
+- **Âm thanh** được mở lúc rảnh trên Chromium, không đợi lần chạm đầu.
+- **Nhân vật nhẹ hơn.** Đầu, lọn tóc và suối tóc có thêm bản `Mid` từ `scripts/sculpt.py` (chạy bằng gói Python `bpy`). Trong gương ở chế độ thường, trung vị 56 bộ từ 26.514 còn 15.562 tam giác. Ở sảnh từ 12.372 còn 9.108. Hình gần như không đổi.
+- Đo bằng Chromium giả lập điện thoại, CPU chậm bốn lần, không tính thời gian GPU, trung vị 3 lượt. Mở tủ lần đầu: từ 311 còn 132 mili giây, chế độ nhẹ từ 240 còn 106. Đóng rồi mở lại: từ 266 còn 72 mili giây, chế độ nhẹ từ 161 còn 74.
+- Đã thử chỉ tạo ô trang phục đang nhìn thấy, nhưng đo không nhanh hơn nên không đưa vào.
+- Chưa đo trên điện thoại thật, chưa thử Safari.
+
 ## 22/12/2026 · Dựng sẵn Pet và nền đảo khi build game
 
 [PR 15](https://github.com/BiTi1903/game-3-anh-em/pull/15)
