@@ -60,11 +60,11 @@ body #lobby :is(#onlineBar,#tools,#plazaChat,#heroes,#switcher) button:not([hidd
 body #lobby button#cardLink,body #lobby #heroes button#shopGold,
 body #lobby button#profile.glass{min-height:var(--tap);min-width:var(--tap)}
 body #lobby #hobbies .lifeFlag{
- position:absolute;top:-6px;right:-4px;background:#9d3050;color:white;border:2px solid #fff4cd;
+ position:absolute;top:-13px;right:-4px;background:#9d3050;color:white;border:2px solid #fff4cd;
  border-radius:17px;font:11px/1.25 Nunito;white-space:nowrap;padding:1px 5px;
  box-shadow:0 2px 4px #29153755;pointer-events:none
 }
-body #lobby #hobbies [data-act=fish] .lifeFlag{font-size:10px;padding-inline:3px}
+body #lobby #hobbies [data-act=fish] .lifeFlag{padding-inline:4px}
 body #lobby #hobbies .lifeFlag.mealReady{background:#00665d}
 body #lobby #hobbies button:has(.lifeFlag){position:relative;overflow:visible}
 .atHome .clearing .islandSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
@@ -105,7 +105,7 @@ body #lobby #hobbies button:has(.lifeFlag){position:relative;overflow:visible}
 }
 #modal .farmPopup #farmTitle,#tableGames .lagoon .reefHead{touch-action:none}
 @media(pointer:coarse){
- #modal .farmPopup #farmTitle::before,#tableGames .lagoon .reefHead>b::before{
+ #modal .farmPopup #farmTitle::before,#tableGames .lagoon .reefNav::before{
   content:"";display:block;width:32px;height:4px;background:currentColor;opacity:.3;border-radius:5px;margin:0 auto 4px
  }
 }
@@ -297,8 +297,8 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 #modal .skyFarm .orderCard>b{grid-area:name;text-align:left}
 #modal .skyFarm .orderCard>small{grid-area:price;margin:1px 0;text-align:left;color:#285f5c}
 #modal .skyFarm .orderCard>[data-farm=deliver],#modal .skyFarm .orderCard>[data-farm=customer]{grid-area:send;padding:4px 9px;max-width:68px}
-#modal .skyFarm .orderCard .farmPin{grid-area:pin;padding:0;margin:0;background:transparent;color:#3e6073;border:none;box-shadow:none;font-size:16px}
-#modal .skyFarm .orderCard .farmPin span{display:none}
+#modal .skyFarm .orderCard .farmPin{grid-area:pin;padding:0;margin:0;background:transparent;color:#3e6073;border:none;box-shadow:none;font-size:16px;display:flex;align-items:center;gap:3px}
+#modal .skyFarm .orderCard .farmPin span{display:block;margin:0;font-size:12px}
 #modal .skyFarm .orderGoods{grid-area:goods;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #modal .skyFarm .orderGoods button,#modal .skyFarm .orderGoods>span{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:12px;white-space:nowrap;font-size:13px}
 #modal .skyFarm .orderGoods>span{color:#126449;background:#cef0df;min-height:38px}
@@ -729,5 +729,32 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 #modal .skyFarm .recipeGrid .uses :is(b,small){white-space:normal;overflow-wrap:anywhere;min-width:0}
 #modal .skyFarm .recipeGrid .uses button{min-height:44px;height:auto}
 #modal .skyFarm .recipeGrid .uses .illustration{flex:none}
-
-
+/* Four garden tools share two rows. One row cannot hold their labels. */
+#modal.farmView .gardening .gardenDock .skills:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal .gardening .gardenDock .skills button{min-width:0;overflow:hidden}
+/* The helper's bonus wraps under the name instead of ending in an ellipsis. */
+#modal .gardening .helperSkillBar{flex-wrap:wrap;height:auto;gap:2px 6px}
+#modal .gardening .helperSkillBar small{flex:1 0 100%;white-space:normal}
+/* Cancel stays in view under a long list of seeds or boosts. */
+#modal .skyFarm .farmPopup:has(.seedOptions,.boostList) footer{position:sticky;bottom:-18px;z-index:2;padding-block:6px;background:#fffaf0}
+/* A task notice inside the farm or a game stays above the harvest message. */
+#toast.compact{top:max(4px,var(--notch,0px));padding:8px 16px;font-size:14px}
+/* Room for the outline and Vietnamese accents around the name plate. */
+#lobby #heroName:not(.lineup){overflow:visible}
+#lobby #heroName:not(.lineup) .nameSlot{padding:.22em .3em}
+@media(orientation:landscape) and (max-height:375px){
+ #modal .gardening .helperSkillBar .petGradeTag{display:none}
+ #modal .gardening .helperSkillBar{min-height:0;padding-block:2px}
+}
+/* Lobby labels stay readable on narrow phones. */
+@media(max-width:710px),(max-height:400px){
+ body #lobby #menu button.glass,body #lobby #hobbies button.glass{font-size:12px}
+ body #lobby #profile .profile-data small{font-size:11px}
+}
+/* Offline play uses the same button size as online play on a computer. */
+@media(min-width:1100px) and (min-height:700px){
+ body.offline3 #lobby #hobbies button.glass{width:112px;height:104px;font-size:17px}
+}
+@media(max-width:370px){body #lobby #menu button.glass{font-size:11.5px}}
+/* Upgrades cost gold, so short screens keep the balance too. */
+#modal .gunPanel .money{display:flex;margin-bottom:2px}
