@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=2c122a5ac62c';
+import * as T from './three.module.min.js?v=6455f80dc329';
 
 // Closed elliptical sections along a centre line. No doubled vertices at the
 // circumference, so a bend has one normal on either side of the seam.
@@ -51,7 +51,9 @@ export function skinSurface(parent,rows,segments=12){
  mesh.updateMatrix=function(){
   let changed=false;
   for(const {joint,bands,center,last} of bones){
-   if(last.equals(joint.quaternion))continue;
+   // An idle sway moves by far less than a pixel per frame. Wait until the
+   // joint has turned about .2 degrees before rebuilding the whole limb.
+   if(1-Math.abs(last.dot(joint.quaternion))<2e-6)continue;
    last.copy(joint.quaternion);q.copy(last);
    if(joint===parent)q.invert();
    for(const {start,end,weight} of bands){

@@ -1,24 +1,26 @@
-import {inherited} from './pet-traits.js?v=2c122a5ac62c';
-import {brilliantCut} from './gem-cut.js?v=2c122a5ac62c';
-import {sculpted} from './sculpt.js?v=2c122a5ac62c';
-import {armSkin,legSkin} from './figure.js?v=2c122a5ac62c';
-import {hairOf,shirtOf} from './garment-colors.js?v=2c122a5ac62c';
-import {tailoring} from './tailoring.js?v=2c122a5ac62c';
-import {atelier} from './atelier.js?v=2c122a5ac62c';
-import {meshBatch} from './mesh-batch.js?v=2c122a5ac62c';
-import {avatarDetail} from './avatar-detail.js?v=2c122a5ac62c';
-import {fabricStore} from './fabric.js?v=2c122a5ac62c';
-import {hairLocks} from './runway.js?v=2c122a5ac62c';
-import {gait} from './locomotion.js?v=2c122a5ac62c';
-import {makePet,animatePet,petGrowth} from './pets.js?v=2c122a5ac62c';
-import {velvet,plush} from './pet-look.js?v=2c122a5ac62c';
-import {adorn} from './finery.js?v=2c122a5ac62c';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=2c122a5ac62c';
-import * as T from './three.module.min.js?v=2c122a5ac62c';
-import {RoundedBoxGeometry} from './rounded.js?v=2c122a5ac62c';
-import {thumb} from './food-art.js?v=2c122a5ac62c';
-import {mealModel} from './meal-model.js?v=2c122a5ac62c';
+import {inherited} from './pet-traits.js?v=6455f80dc329';
+import {brilliantCut} from './gem-cut.js?v=6455f80dc329';
+import {sculpted} from './sculpt.js?v=6455f80dc329';
+import {armSkin,legSkin} from './figure.js?v=6455f80dc329';
+import {hairOf,shirtOf} from './garment-colors.js?v=6455f80dc329';
+import {tailoring} from './tailoring.js?v=6455f80dc329';
+import {atelier} from './atelier.js?v=6455f80dc329';
+import {meshBatch} from './mesh-batch.js?v=6455f80dc329';
+import {avatarDetail} from './avatar-detail.js?v=6455f80dc329';
+import {fabricStore} from './fabric.js?v=6455f80dc329';
+import {hairLocks} from './runway.js?v=6455f80dc329';
+import {gait} from './locomotion.js?v=6455f80dc329';
+import {makePet,animatePet,petGrowth} from './pets.js?v=6455f80dc329';
+import {velvet,plush} from './pet-look.js?v=6455f80dc329';
+import {adorn} from './finery.js?v=6455f80dc329';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=6455f80dc329';
+import * as T from './three.module.min.js?v=6455f80dc329';
+import {RoundedBoxGeometry} from './rounded.js?v=6455f80dc329';
+import {thumb} from './food-art.js?v=6455f80dc329';
+import {mealModel} from './meal-model.js?v=6455f80dc329';
 export const pi=Math.PI;
+// Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
+const smoother=new Set(['cheeks','curl','cascade','flight']);
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
@@ -28,13 +30,14 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
  const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  function cached(map,key,make){if(!map.has(key)){const obj=make();obj.shared=true;map.set(key,obj)}return map.get(key)}
- const carve=(p,name,c,x=0,y=0,z=0)=>sculpt(p,name+(compact||detail?.lightCloth?'Lite':''),c,x,y,z);
+ const carve=(p,name,c,x=0,y=0,z=0)=>sculpt(p,name+(compact||detail?.lightSculpt?'Lite':''),c,x,y,z);
  const satinSpec=new T.Color(0x302b39);
  const mat=c=>c.isMaterial?c:cached(materials,c.isColor?c.getHex():c,()=>new T.MeshPhongMaterial({color:c,shininess:18,specular:satinSpec}));
  const glow=c=>cached(materials,'g'+c,()=>new T.MeshBasicMaterial({color:c}));
  function mesh(p,geo,c,x,y,z){const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);p.add(m);return m}
  const geo=(key,make)=>cached(geos,key,make);
  function sculpt(p,name,c,x=0,y=0,z=0){
+  if(detail&&smoother.has(name))name+='Mid';
   return mesh(p,geo('sculpt:'+name,()=>sculpted(name)),c,x,y,z)
  }
  function box(p,x,y,z,w,h,d,c,r=0){

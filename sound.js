@@ -1,6 +1,16 @@
-import {mixer} from './score.js?v=2c122a5ac62c';
-import {effect} from './effects.js?v=2c122a5ac62c';
-import {petVoice} from './pet-voices.js?v=2c122a5ac62c';
+import {mixer} from './score.js?v=6455f80dc329';
+import {effect} from './effects.js?v=6455f80dc329';
+import {petVoice} from './pet-voices.js?v=6455f80dc329';
+
+// Reuse one second of noise, starting at different points for each rustle.
+function noiseBuffer(ctx,cache){
+ if(!cache.noise){
+  const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  cache.noise=buffer
+ }
+ return cache.noise
+}
 
 // A kit schedules a whole gesture on the audio clock. Every layer belongs to
 // one gain node, so a new call can fade the previous pet without muting music.
@@ -27,14 +37,8 @@ function kit(ctx,output,cache,rate,sources){
   envelope(osc,osc,offset,duration,volume,attack)
  }
  function noise(offset,hz,duration,volume,end=hz,q=.85,attack=.006){
-  // Reuse one second of noise, starting at different points for each rustle.
-  if(!cache.noise){
-   const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);
-   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-   cache.noise=buffer
-  }
   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),at=now+offset;
-  src.buffer=cache.noise;src.playbackRate.value=.88+Math.random()*.2;
+  src.buffer=noiseBuffer(ctx,cache);src.playbackRate.value=.88+Math.random()*.2;
   filter.type='bandpass';filter.Q.value=q;
   filter.frequency.setValueAtTime(hz*rate,at);
   filter.frequency.exponentialRampToValueAtTime(end*rate,at+duration);
@@ -67,6 +71,15 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
  let ctx,cache,last='',lastTime=-1,variation=0;
  const playing=[];
  function mix(){if(ctx)mixer(ctx,user)}
+ function open(){
+  ctx=create();cache={waves:new Map()};playing.length=0;mix()
+ }
+ // Opening the device and filling the noise buffer takes a few frames on a
+ // phone. Do it while nobody is tapping. It stays silent until a gesture.
+ function prime(){
+  if(ctx||!user.sound)return;
+  try{open();noiseBuffer(ctx,cache)}catch{}
+ }
  function fade(track){
   const at=ctx.currentTime;
   track.bus.gain.setTargetAtTime(0,at,.009);
@@ -77,7 +90,7 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
   const pet=typeof name==='string'&&name.startsWith('pet:');
   try{
    if(!ctx||ctx.state==='closed'){
-    ctx=create();cache={waves:new Map()};playing.length=0;mix()
+    open()
    }
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    if((pet?user.petVolume:user.fxVolume)===0)return;
@@ -106,5 +119,5 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    // Browsers without audio output must still be able to play.
   }
  }
- return {tone,mix,audio:()=>ctx}
+ return {tone,mix,prime,audio:()=>ctx}
 }
