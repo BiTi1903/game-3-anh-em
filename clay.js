@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=1c4e2c333fd6';
+import * as T from './three.module.min.js?v=2fd854745294';
 
 // Soft scenery for the islands. Each piece is a smooth surface with painted
 // light in its vertex colours. Everything added to one lump is one draw call,
