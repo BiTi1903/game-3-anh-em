@@ -19,6 +19,7 @@ import {trialProgress} from './pet-trials.js';
 import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js';
 import {photoLink} from './photo-export.js';
 import {site} from './site.js';
+import {places} from './places.js';
 import {playGuide,firstCrop,lockTool} from './play-guide.js';
 import {afterPaint} from './after-paint.js';
 import {changeSeason} from './world.js';
@@ -43,7 +44,7 @@ import {petFrame,petLine} from './pets.js';
 import {stage} from './doll.js';
 
 const speciesNames=options.find(o=>o.slot===32).list;
-const tabs=['Vườn','Xưởng','Giao hàng','Đảo Pet','Nhiệm vụ'];
+const tabs=['Vườn','Xưởng','Giao hàng',places.pets,'Nhiệm vụ'];
 const cloudEgg=index=>index!=null?hatchEgg(index+1):'<span aria-hidden="true" class="cloudEgg" data-tone="0"><i></i></span>';
 const progress=(n,max)=>'<progress value="'+n+'" max="'+max+'"></progress>';
 const sortedSeeds=crops.map((_,i)=>i).sort((a,b)=>crops[a].need-crops[b].need);
@@ -77,10 +78,10 @@ export function openVisits({user,refresh,panel,exit,visit,esc}){
 export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,album=false,workshop:showWorkshop=false}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const names=speciesNames.map((name,i)=>petName(user.petNames?.[i])||name);
- panel('Đảo Mây','<section class="skyFarm"></section>','farm',true);
+ panel(places.farm,'<section class="skyFarm"></section>','farm',true);
  const root=document.querySelector('.skyFarm'),modal=root.closest('dialog');
  modal.classList.add('farmView');
- root.innerHTML='<header>'+button('exit','‹ Về')+'<strong>Đảo Mây</strong><button data-farm="library" data-index="0" aria-label="Thư viện">'+glyph('library')+'<span>Thư viện</span></button><span class="farmMoney">'+art('star')+'<b></b>'+art('food')+'<b></b></span>'+'<button data-farm="fullscreen" aria-label="Toàn màn hình" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path/></svg></button><button data-farm="guide" aria-label="Cách chơi">?</button>'+'</header>'+
+ root.innerHTML='<header>'+button('exit','‹ Về')+'<strong>'+places.farm+'</strong><button data-farm="library" data-index="0" aria-label="Thư viện">'+glyph('library')+'<span>Thư viện</span></button><span class="farmMoney">'+art('star')+'<b></b>'+art('food')+'<b></b></span>'+'<button data-farm="fullscreen" aria-label="Toàn màn hình" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path/></svg></button><button data-farm="guide" aria-label="Cách chơi">?</button>'+'</header>'+
   '<div class="farmLayout"><div class="petHome"><div class="petStage"><canvas tabindex="0" role="button" aria-label="Xem pet"></canvas><div class="eggHome"></div><button data-farm="enlarge" aria-label="Phóng to Pet" aria-pressed="false">⛶</button></div><div class="petInfo"></div></div>'+
   '<div class="gardenPage"></div></div><nav>'+tabs.map((label,i)=>button('tab',farmIcon(i)+'<span>'+label+'</span><b hidden></b>',i)).join('')+'</nav>'+
   '<dialog class="farmPopup" aria-labelledby="farmTitle"></dialog><div class="farmNotice" role="status" hidden></div>';
@@ -883,7 +884,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const targets={harvests:0,opened:0,cooked:1,delivered:2,jobs:3,best:3,reef:5,varieties:6,trips:7,pets:8,
    welcome:!f.harvests?0:!f.hatched.length?8:5,keeper:f.harvests<6?0:f.hatched.length<2?8:5,
    voyager:!f.cargoCount?9:!f.jobs?3:5};
-  const routes=['Vườn','Xưởng','Giao hàng','Đảo Pet','','Bể cá','Giống cây','Thám hiểm','Ấp trứng','Tàu mây'];
+  const routes=['Vườn','Xưởng','Giao hàng',places.pets,'',places.fish,'Giống cây','Thám hiểm','Ấp trứng','Tàu mây'];
   const cards=[],paid=[];
   const ordered=list.map((m,i)=>({m,i})).filter(({m})=>m.today===daily)
    .sort((a,b)=>priority(a.m)-priority(b.m)||b.m.value/b.m.goal-a.m.value/a.m.goal);
@@ -1101,7 +1102,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   updateMoney();
   const desk=!detail&&!atlas&&!field;
   root.classList.toggle('deskMode',desk);
-  $('header strong').textContent=detail?'Xem Pet':atlas?'Đảo Pet':desk?tabs[tab]:'Đảo Mây';
+  $('header strong').textContent=detail?'Xem Pet':atlas?places.pets:desk?tabs[tab]:places.farm;
   updateTabs();
   page.classList.toggle('field',field);
   if(detail)showPet();

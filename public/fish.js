@@ -1,5 +1,6 @@
 export {warmSchool} from './school-cache.js';
 import {serverNow} from './clock.js';
+import {places} from './places.js';
 import {amount} from './resources.js';
 import {reefGlass} from './reef-care.js';
 import {foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js';
@@ -53,7 +54,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  // The first visit starts the hunger clock on an older save.
  if(!tank.tide&&fishAction(user,'watch',0))save();
  root.innerHTML='<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Hủy cho ăn để dừng. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
-  '<header>'+btn('exit','‹ Về')+'<div class="reefTitle"><strong>Rạn San Hô</strong><span class="water"></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
+  '<header>'+btn('exit','‹ Về')+'<div class="reefTitle"><strong>'+places.fish+'</strong><span class="water"></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
   '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Thu phóng" aria-expanded="false">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">⛶</button></div>'+
   '<button class="reefPrizes" data-reef="prizes" hidden></button>'+
   '<button class="pearlClam" data-reef="income" data-stage="0" hidden aria-label="Nhận ngọc tích lũy">'+
@@ -96,9 +97,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(book.open){tickBook();return}
   const t=wait(active);
   if(+display.dataset.scene!==tank.theme)display.dataset.scene=tank.theme;
-  if(+display.dataset.region!==tank.region){
-   display.dataset.region=tank.region;write('header strong',biomes[tank.region])
-  }
+  if(+display.dataset.region!==tank.region)display.dataset.region=tank.region;
   const stock=foodStock(tank),r=foodProgress(tank);
   const income=dividends(tank);
   writeAmount('header [data-reef=pantry]>span','pearl',tank.pearls+(income.amount?' ＋':''));
@@ -127,7 +126,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(pendingTasks)write('.reefPrizes','🎁 Quà · '+pendingTasks);
   $('[data-reef=pantry]').classList.toggle('empty',!rich&&!stock.total);
   const purity=Math.max(0,Math.round(100-pollution(tank)*20));
-  write('.water','Sạch '+purity+'%');
+  write('.water','Sạch '+purity+'% · '+biomes[tank.region]);
   if(display.dataset.water!==String(purity)){
    display.dataset.water=purity;
    display.style.setProperty('--clean',purity+'%');
@@ -656,7 +655,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='help'){
    tone('guide');
    const goals=[[1,'Bữa đầu','feed'],[2,'Cửa hàng','shop'],[4,'Lặn biển','book'],[8,'Trang trí','decor'],[16,'Lai tạo','library']];
-   book.innerHTML='<div class="reefHead"><h3>Nuôi cá</h3>'+closeBook+'</div><p>Bấm Cho ăn một lần. Mỗi lần chạm nước thả một phần cho một cá đói. Bấm Hủy cho ăn để dừng. Chạm cá khi đang ngắm để chọn riêng. Vuốt trực tiếp lên vệt đục để lau.</p>'+
+   book.innerHTML='<div class="reefHead"><h3>'+places.fish+'</h3>'+closeBook+'</div><p>Bấm Cho ăn một lần. Mỗi lần chạm nước thả một phần cho một cá đói. Bấm Hủy cho ăn để dừng. Chạm cá khi đang ngắm để chọn riêng. Vuốt trực tiếp lên vệt đục để lau.</p>'+
     '<p>Cá tạo ngọc trong '+paidHours+' giờ sau khi ăn nếu bể sạch từ 70%. Chạm sò dưới đáy bể để nhận. Cấp, phẩm, tiến hóa và ánh kim tăng thu nhập.</p>'+
     '<p>Sau '+paidHours+' giờ cá yếu dần. Sau '+lifeHours+' giờ cá đói lả. Cá không mất, cho ăn một bữa là khỏe lại. Bể phụ và lặn tạm dừng cả hai đồng hồ.</p>'+
     (!(access&4)?btn('coach',user.hideFishGuide?'Chỉ cho tôi':'Tắt chỉ dẫn'):'')+

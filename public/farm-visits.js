@@ -4,6 +4,7 @@ import {glyph} from './scene-ui.js';
 import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
+import {places} from './places.js';
 import {habitatScene} from './pet-habitat.js';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
@@ -40,7 +41,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
  }
  // The three views share one snapshot. No network trip when changing tabs.
  function frame(body,caption=''){
-  const tabs=[['visitLand','Đảo Pet',farmIcon(3)],['visitGarden','Vườn',farmIcon(0)],['visitReef','Bể cá',glyph('book')]];
+  const tabs=[['visitLand',places.pets,farmIcon(3)],['visitGarden',places.farm,farmIcon(0)],['visitReef',places.fish,glyph('book')]];
   const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
   const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn 25% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
   const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">?</button>';
