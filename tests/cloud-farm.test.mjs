@@ -30,7 +30,7 @@ test('Old profiles keep farm inventory and kitchen timers but start with an empt
 });
 
 test('Every species can be hatched once, in dependency order, and trained to level ten',()=>{
- let u=player({farm:{harvests:240,stars:520,food:2200,trips:18,jobs:25,delivered:24,stock:Array(15).fill(180)}}),now=1000;
+ let u=player({farm:{harvests:240,stars:700,food:2200,trips:18,jobs:25,delivered:24,stock:Array(15).fill(180)}}),now=1000;
  assert.equal(eggs.length,options.find(o=>o.slot===32).list.length-1);
  assert.equal(canBreed(u.farm,eggs.at(-1)),false);
  for(const [i,e] of eggs.entries()){
@@ -57,7 +57,7 @@ test('Story and Vietnamese daily rewards cannot be collected twice or carried pa
  let u=player({farm:{}});
  function batch(){
   for(let i=0;i<3;i++)assert.ok(tend(u,0,'plot',i,0,now));
-  now+=15000;
+  now+=18000;
   for(let i=0;i<3;i++)assert.ok(tend(u,0,'plot',i,0,now))
  }
  const claim=i=>tend(u,0,'claim',i,0,now);
@@ -97,7 +97,7 @@ test('Four habitats have distinct residents and a stored job pays at its startin
 });
 
 test('Upgraded oven has six slots and high-level pets shorten the queue',()=>{
- const u=player({farm:{nursery:2,hatched:[1],fed:{1:38},stars:60,stock:[14]}});
+ const u=player({farm:{nursery:2,hatched:[1],fed:{1:38},stars:72,stock:[14]}});
  for(let i=0;i<3;i++)assert.ok(tend(u,1,'oven'));
  assert.equal(u.farm.stars,0);
  for(let i=0;i<6;i++)assert.ok(tend(u,1,'cook',0,0,100));
@@ -125,52 +125,52 @@ test('Awakening is paid once per max-level pet and only the garden helper grants
  assert.equal(tend(u,2,'awaken'),false);
  assert.ok(tend(u,1,'awaken'));u=reload(u);
  assert.equal(tend(u,1,'awaken'),false);
- assert.deepEqual([u.look[51],u.farm.stars,u.farm.stock[5],u.farm.stock[8]],[10,25,2,1]);
+ assert.deepEqual([u.look[51],u.farm.stars,u.farm.stock[5],u.farm.stock[8]],[10,20,2,1]);
  assert.deepEqual(u.farm.awakened,[1]);
  for(const id of [1,2]){
   assert.ok(tend(u,id,'helper'));
   assert.ok(tend(u,id,'plot',id,0,100));
   const food=perksPaid(u.farm);
-  assert.ok(tend(u,id,'plot',id,0,15100));
+  assert.ok(tend(u,id,'plot',id,0,18100));
   assert.equal(perksPaid(u.farm)-food,(id===1?3:1)*crops[0].seconds)
  }
 });
 
 test('Higher terraces unlock in order, keep upgrades and award bonuses within storage capacity',t=>{
  t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
- let u=player({farm:{harvests:17,growth:299,stars:40,cooked:1,foodRule}});
+ let u=player({farm:{harvests:17,growth:359,stars:40,cooked:1,foodRule}});
  assert.equal(tend(u,0,'improve',1),false);
  assert.equal(tend(u,0,'plot',6),false);
  assert.ok(tend(u,0,'plot',3,0,0));
- assert.equal(u.farm.plots[3].ready,12000);
- assert.ok(tend(u,0,'plot',3,0,12000));
+ assert.equal(u.farm.plots[3].ready,14400);
+ assert.ok(tend(u,0,'plot',3,0,14400));
  assert.ok(tend(u,0,'improve',2));
  u=reload(u);
- assert.equal(u.farm.stars,25);assert.equal(tend(u,0,'improve',2),false);
+ assert.equal(u.farm.stars,22);assert.equal(tend(u,0,'improve',2),false);
  assert.equal(tend(u,0,'improve',3),false);
- assert.ok(tend(u,0,'plot',6,0,0));assert.ok(tend(u,0,'plot',6,0,15000));
+ assert.ok(tend(u,0,'plot',6,0,0));assert.ok(tend(u,0,'plot',6,0,18000));
  assert.equal(perksPaid(u.farm),2*crops[0].seconds);
  u=player({farm:{harvests:75,nursery:2,hatched:[1],fed:{1:5},stock:[19,0,1,1]}});
  for(const i of [9,12,13])assert.ok(tend(u,1,'plot',i,0,0));
  assert.ok(!tend(u,1,'water',0,0,0));
  for(const i of [9,12,13])assert.ok(tend(u,1,'sprinkle',i,0,0));
- for(const i of [12,9])assert.ok(tend(u,1,'plot',i,0,7500));
+ for(const i of [12,9])assert.ok(tend(u,1,'plot',i,0,9000));
  assert.equal(u.farm.stock[0],22);assert.equal(u.farm.stars,1);
- assert.equal(tend(u,1,'plot',13,0,7500),false);
+ assert.equal(tend(u,1,'plot',13,0,9000),false);
  assert.ok(tend(u,1,'mill',2));
- assert.equal(tend(u,1,'plot',13,0,7500),false);
+ assert.equal(tend(u,1,'plot',13,0,9000),false);
  assert.ok(u.farm.plots[13]);
- assert.ok(tend(u,1,'mill',3));assert.ok(tend(u,1,'plot',13,0,7500));
+ assert.ok(tend(u,1,'mill',3));assert.ok(tend(u,1,'plot',13,0,9000));
  assert.equal(u.farm.stock[0],24)
 });
 
 test('Moon garden rain requires a growing plant, refreshes at Vietnamese midnight and never doubles as watering',t=>{
  t.mock.method(Math,'random',()=>.95); // Isolate the terrace bonus from mutation rewards.
  let now=Date.parse('2026-03-10T16:59:59Z');
- let u=player({farm:{harvests:74,growth:8999,cargoCount:1,jobs:1}});
+ let u=player({farm:{harvests:74,growth:10799,cargoCount:1,jobs:1}});
  const act=(op,i=0)=>tend(u,0,op,i,0,now);
  assert.ok(act('plot'));assert.equal(act('rain'),false);
- now+=15000;assert.ok(act('plot'));
+ now+=18000;assert.ok(act('plot'));
  assert.equal(act('rain'),false);
  now=Date.parse('2026-03-11T16:59:59Z');
  assert.ok(act('plot',9));assert.ok(act('rain'));assert.ok(act('plot',9));

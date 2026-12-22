@@ -21,8 +21,8 @@ export function farmAccess(farm,action,index=0){
  return farm.harvests>=(unlockAt[action]??0)
 }
 export const terraces=catalog.terraces;
-export const improveCost=i=>5*(i+1);
-export const awakenCost=25;
+export const improveCost=i=>Math.ceil(5*(i+1)*1.2);
+export const awakenCost=30;
 export const levels=[0,2,5,9,14,20,28,38,50,65];
 export const abilities=['Chăm vườn','Ghép đôi và thám hiểm','Tưới giảm nửa thời gian chờ','Gieo tất cả chậu trống','Thêm 1 hạt hiếm khi làm việc trên đảo','Mở đường núi tuyết','Thêm 1 phần ăn mỗi 30 phút cây lớn','Nấu nhanh hơn 25%','Mở đường biển mây','Tự gieo lại sau khi hái'];
 export const petLevel=(user,id)=>1+levels.findLastIndex(n=>(user.farm?.fed?.[id]||0)>=n);
@@ -81,7 +81,7 @@ export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boos
 // farm.harvests is the garden score behind every gate. The first six pots
 // score one each. Later points cost growing time, so a slow crop is worth
 // more than a quick one. Saves keep every point earned under the old rule.
-export const pointCost=score=>score<6?0:score<18?300:score<40?3000:score<75?9000:14400;
+export const pointCost=score=>score<6?0:score<18?360:score<40?3600:score<75?10800:17280;
 function addGrowth(f,seconds){
  if(f.harvests<6){f.harvests++;return}
  f.growth=(f.growth||0)+seconds;
@@ -149,22 +149,22 @@ export const pressSeconds=f=>{
  const base=45-10*f.pressRank,sk=activePetSkill(f);
  return sk?.kind==='cook'?Math.max(5,Math.ceil(base*(100-sk.value)/100)):base
 };
-export const pressCost=f=>f.pressRank<2?8*(f.pressRank+1):0;
-export const costOfBarn=f=>6+f.barn*4;
-export const costOfOven=f=>10+f.oven*10;
+export const pressCost=f=>f.pressRank<2?Math.ceil(8*(f.pressRank+1)*1.2):0;
+export const costOfBarn=f=>Math.ceil((6+f.barn*4)*1.2);
+export const costOfOven=f=>Math.ceil((10+f.oven*10)*1.2);
 export const routes=[
- {name:'Đồng cỏ',level:2,seconds:120,stars:1,food:1},
- {name:'Đỉnh núi tuyết',level:6,seconds:420,stars:8,food:4},
- {name:'Biển mây',level:9,seconds:1200,stars:24,food:10}
+ {name:'Đồng cỏ',level:2,seconds:144,stars:1,food:1},
+ {name:'Đỉnh núi tuyết',level:6,seconds:504,stars:8,food:4},
+ {name:'Biển mây',level:9,seconds:1440,stars:24,food:10}
 ];
 // Each resident has an independent shift. The habitat supplies the cost
 // and base rewards. The pet supplies its own level, bonuses and duration.
 // Food from one shift, with every bonus, never passes the habitat's cap.
 export const habitats=[
- {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30],crop:0,seconds:60,stars:1,food:1,cap:8},
- {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31],crop:3,seconds:180,stars:4,food:2,cap:10},
- {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32],crop:4,seconds:300,stars:8,food:3,cap:15},
- {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:480,stars:12,food:5,cap:24}
+ {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30],crop:0,seconds:72,stars:1,food:1,cap:8},
+ {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31],crop:3,seconds:216,stars:4,food:2,cap:10},
+ {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32],crop:4,seconds:360,stars:8,food:3,cap:15},
+ {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:576,stars:12,food:5,cap:24}
 ];
 // Arrival of the first resident opens its habitat, including past saves.
 export const islandTiers=['Đồng cỏ','Thủy tinh','Hổ phách','Thiên hà'];

@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Thêm xóa vật phẩm/Pet/Cá trong Admin & tăng +20% độ khó các map và Pet (đẩy thẳng main, không có PR)
+
+- **Xóa vật phẩm trong Admin (`worker/admin.js`, `admin/app.js`, `admin/style.css`).** Bổ sung nút đánh dấu xóa (`revoke`, `revokePets`, `revokeFish`) cho từng Trang phục đang sở hữu (tự gỡ khỏi `look`/`handStyle`), từng Pet (tự gỡ khỏi đảo/trợ thủ/chuyến đi) và từng con Cá trong bể (luôn giữ tối thiểu 1 con).
+- **Tăng +20% độ khó các map & Pet (`public/farm-catalog.js`, `public/farm.js`, `public/pet-traits.js`, `public/aquarium.js`).** Tăng +20% thời gian trồng cây & nấu công thức, điểm vườn lên tầng sau 6 chậu đầu, chi phí nâng kho/lò/máy ép/tầng vườn, chi phí sao & thời gian ấp trứng Pet, chi phí thức tỉnh (`25 → 30`), thời gian làm việc trên đảo & thám hiểm, giá mua cá, giá nâng bể cá (`[105, 265, 625, 1320]`), thời gian lặn và lai tạo cá (vẫn giữ nguyên mốc cấp 10 của Pet để không hạ cấp Pet đã thức tỉnh của người chơi cũ).
+- Cập nhật kỳ vọng số liệu tương ứng ở `tests/cloud-farm.test.mjs`, `tests/pets.test.mjs`, `tests/progress.test.mjs`. Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Cơ chế game online (1 phiên/tài khoản, tự lưu 100%) & mở rộng trang Admin tặng Pet, Cá, khôi phục bản cũ (đẩy thẳng main, không có PR)
 
 - **1 tài khoản chỉ online 1 thiết bị (`worker/access.js`, `worker/profiles.js`, `public/profile.js`, `public/island.js`).** Khi thiết bị mới đăng nhập (`load`), máy chủ ghi mốc `login:<id>` để thu hồi ngay phiên cũ; thiết bị cũ tự ngắt phòng/chat/mic và hiện bảng thông báo *"Phiên đăng nhập đã kết thúc"* (nút *Đăng nhập lại*), tránh 2 máy ghi đè mất dữ liệu nhau.

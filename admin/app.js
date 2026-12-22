@@ -239,24 +239,28 @@ function editor(p){
  const ownedPets=new Set(p.ownedPets||[]);
  const petList=(model.petCatalog||[]).filter(pet=>!ownedPets.has(pet.id));
  const fishList=model.fishCatalog||[];
+ const ownedFishList=p.ownedFishList||[];
  const fishRoom=Math.max(0,20-(p.fish||0));
  $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><button id="playerHistory">${icon('history')} Lịch sử</button></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
  ${check('name="blocked"','Khóa tài khoản online',p.blocked)}
  ${p.hasArchive?check('name="restoreArchive"','Khôi phục vườn, Pet & cá cũ',false):''}</div></section>
- <section><h2>Tặng Pet (${number(p.pets)}/32)</h2>
+ <section><h2>Pet (${number(p.pets)}/32)</h2>
  <div class="filters"><input type="search" id="petSearch" aria-label="Tìm Pet" placeholder="Tìm tên hoặc phẩm Pet">
  <select name="petGift" aria-label="Tặng Pet"></select></div>
- <div id="petGifts"></div><small id="petGiftCount"></small></section>
- <section><h2>Tặng Cá (${number(p.fish)}/20)</h2>
+ <div id="petGifts"></div><small id="petGiftCount"></small>
+ ${ownedPets.size?'<small>Đang có (bấm để đánh dấu xóa):</small><div id="ownedPets" class="ownedList"></div>':''}</section>
+ <section><h2>Cá (${number(p.fish)}/20)</h2>
  <div class="filters"><input type="search" id="fishSearch" aria-label="Tìm Cá" placeholder="Tìm loài cá">
  <select name="fishGift" aria-label="Tặng Cá"></select></div>
- <div id="fishGifts"></div><small id="fishGiftCount"></small></section>
- <section><h2>Tặng trang phục</h2>
+ <div id="fishGifts"></div><small id="fishGiftCount"></small>
+ ${ownedFishList.length>1?'<small>Đang có trong bể (bấm để đánh dấu xóa, luôn giữ ít nhất 1 con):</small><div id="ownedFish" class="ownedList"></div>':''}</section>
+ <section><h2>Trang phục (${p.items.length} món)</h2>
  <div class="filters"><input type="search" id="giftSearch" aria-label="Tìm quà" placeholder="Tìm món hoặc nhóm">
  <select name="gift" aria-label="Tặng trang phục"></select></div>
- <div id="gifts"></div><small id="giftCount"></small></section>
+ <div id="gifts"></div><small id="giftCount"></small>
+ ${p.items.length?'<small>Đang sở hữu (bấm để đánh dấu xóa):</small><div id="ownedItems" class="ownedList"></div>':''}</section>
  <section><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="0" max="${k==='aquarium.rank'?4:k.includes('.')?999999:99999999}" required value="${esc(v)}"></label>`).join('')}</div></section>
  <section><label>Lý do cập nhật<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
  <p>Chỉnh sửa hồ sơ có hiệu lực ngay. Người chơi sẽ tự động đồng bộ về máy khi ở sảnh.</p>
@@ -265,6 +269,7 @@ function editor(p){
  const gifts=new Set(),select=form.elements.gift;
  const petGifts=new Set(),petSelect=form.elements.petGift;
  const fishGifts=[],fishSelect=form.elements.fishGift;
+ const revokeItems=new Set(),revokePets=new Set(),revokeFish=new Set();
  const petById=new Map((model.petCatalog||[]).map(x=>[x.id,x]));
  const fishById=new Map(fishList.map(x=>[x.id,x]));
  function giftOptions(){
@@ -273,7 +278,7 @@ function editor(p){
   select.disabled=!available.length||gifts.size>=30;
   select.innerHTML=`<option value="">${!available.length?'Không có món phù hợp':gifts.size>=30?'Đã chọn 30 món':'Chọn món chưa sở hữu'}</option>`+
    available.map(i=>`<option value="${i.key}">${esc(i.name)} · ${esc(i.group)}</option>`).join('');
-  $('#giftCount').textContent=gifts.size?'Đã chọn '+gifts.size+'/30 món':'Chỉ hiện món phù hợp với nhân vật.'
+  $('#giftCount').textContent=gifts.size?'Đã chọn tặng '+gifts.size+'/30 món':'Chỉ hiện món phù hợp với nhân vật.'
  }
  function petOptions(){
   const q=fold($('#petSearch').value);
@@ -281,34 +286,43 @@ function editor(p){
   petSelect.disabled=!available.length;
   petSelect.innerHTML=`<option value="">${!available.length?'Đã sở hữu đủ hoặc không khớp':'Chọn Pet chưa sở hữu'}</option>`+
    available.map(i=>`<option value="${i.id}">${esc(i.name)} · ${esc(i.grade)}</option>`).join('');
-  $('#petGiftCount').textContent=petGifts.size?'Đã chọn '+petGifts.size+' Pet':'Chỉ hiện Pet người chơi chưa có.'
+  $('#petGiftCount').textContent=petGifts.size?'Đã chọn tặng '+petGifts.size+' Pet':'Chỉ hiện Pet người chơi chưa có.'
  }
  function fishOptions(){
   const q=fold($('#fishSearch').value);
   const available=fishList.filter(i=>fold(i.name).includes(q));
-  const left=Math.max(0,fishRoom-fishGifts.length);
+  const left=Math.max(0,fishRoom+revokeFish.size-fishGifts.length);
   fishSelect.disabled=!available.length||!left;
   fishSelect.innerHTML=`<option value="">${!left?'Bể cá đã đủ 20 con':!available.length?'Không tìm thấy loài cá':'Chọn loài cá để tặng'}</option>`+
    available.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('');
-  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn '+fishGifts.length+' cá (còn '+left+' chỗ)':'Có thể tặng nhiều con cùng loài, tối đa 20 cá trong bể.'
+  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn tặng '+fishGifts.length+' cá (còn '+left+' chỗ)':'Có thể tặng nhiều con cùng loài, tối đa 20 cá trong bể.'
+ }
+ function refreshOwned(){
+  const op=$('#ownedPets');
+  if(op)op.innerHTML=[...ownedPets].map(id=>`<button type="button" data-del-pet="${id}" class="${revokePets.has(id)?'marked':''}">${esc(petById.get(id)?.name||('Pet '+id))} ${revokePets.has(id)?'↩':'×'}</button>`).join('');
+  const of=$('#ownedFish');
+  if(of)of.innerHTML=ownedFishList.map(f=>`<button type="button" data-del-fish="${f.key}" class="${revokeFish.has(f.key)?'marked':''}">${esc(f.name)} #${f.key} ${revokeFish.has(f.key)?'↩':'×'}</button>`).join('');
+  const oi=$('#ownedItems');
+  if(oi)oi.innerHTML=p.items.map(k=>`<button type="button" data-del-item="${k}" class="${revokeItems.has(k)?'marked':''}">${esc(model.byKey.get(k)?.name||k)} ${revokeItems.has(k)?'↩':'×'}</button>`).join('');
+  fishOptions();checkEdited()
  }
  function refreshGifts(){
   giftOptions();
-  $('#gifts').innerHTML=Array.from(gifts,k=>`<button type="button" data-remove="${k}" title="Bỏ món">${esc(model.byKey.get(k).name)} ×</button>`).join('');
+  $('#gifts').innerHTML=Array.from(gifts,k=>`<button type="button" data-remove="${k}" title="Bỏ món">+ ${esc(model.byKey.get(k).name)} ×</button>`).join('');
   checkEdited()
  }
  function refreshPets(){
   petOptions();
-  $('#petGifts').innerHTML=Array.from(petGifts,id=>`<button type="button" data-remove-pet="${id}" title="Bỏ Pet">${esc(petById.get(id)?.name||('Pet '+id))} ×</button>`).join('');
+  $('#petGifts').innerHTML=Array.from(petGifts,id=>`<button type="button" data-remove-pet="${id}" title="Bỏ Pet">+ ${esc(petById.get(id)?.name||('Pet '+id))} ×</button>`).join('');
   checkEdited()
  }
  function refreshFish(){
   fishOptions();
-  $('#fishGifts').innerHTML=fishGifts.map((id,idx)=>`<button type="button" data-remove-fish="${idx}" title="Bỏ cá">${esc(fishById.get(id)?.name||('Cá '+id))} ×</button>`).join('');
+  $('#fishGifts').innerHTML=fishGifts.map((id,idx)=>`<button type="button" data-remove-fish="${idx}" title="Bỏ cá">+ ${esc(fishById.get(id)?.name||('Cá '+id))} ×</button>`).join('');
   checkEdited()
  }
  function checkEdited(){
-  profileDirty=!!gifts.size||!!petGifts.size||!!fishGifts.length||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
+  profileDirty=!!gifts.size||!!petGifts.size||!!fishGifts.length||!!revokeItems.size||!!revokePets.size||!!revokeFish.size||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
  }
  form.oninput=checkEdited;
  $('#giftSearch').oninput=giftOptions;
@@ -316,11 +330,14 @@ function editor(p){
  $('#fishSearch').oninput=fishOptions;
  select.onchange=()=>{if(select.value){gifts.add(select.value);refreshGifts()}};
  petSelect.onchange=()=>{if(petSelect.value){petGifts.add(Number(petSelect.value));refreshPets()}};
- fishSelect.onchange=()=>{if(fishSelect.value&&fishGifts.length<fishRoom){fishGifts.push(Number(fishSelect.value));refreshFish()}};
+ fishSelect.onchange=()=>{if(fishSelect.value&&fishGifts.length<fishRoom+revokeFish.size){fishGifts.push(Number(fishSelect.value));refreshFish()}};
  $('#gifts').onclick=e=>{const k=e.target.closest('button')?.dataset.remove;if(k){gifts.delete(k);refreshGifts()}};
  $('#petGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removePet;if(k){petGifts.delete(Number(k));refreshPets()}};
  $('#fishGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removeFish;if(k!==undefined){fishGifts.splice(Number(k),1);refreshFish()}};
- giftOptions();petOptions();fishOptions();sync();
+ $('#ownedPets')?.addEventListener('click',e=>{const id=Number(e.target.closest('button')?.dataset.delPet);if(!id)return;if(revokePets.has(id))revokePets.delete(id);else revokePets.add(id);refreshOwned()});
+ $('#ownedFish')?.addEventListener('click',e=>{const fk=e.target.closest('button')?.dataset.delFish;if(fk===undefined)return;const n=Number(fk);if(revokeFish.has(n))revokeFish.delete(n);else if(ownedFishList.length-revokeFish.size>1)revokeFish.add(n);else toast('Cần giữ lại ít nhất 1 con cá.');refreshOwned()});
+ $('#ownedItems')?.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.delItem;if(!k)return;if(revokeItems.has(k))revokeItems.delete(k);else revokeItems.add(k);refreshOwned()});
+ giftOptions();petOptions();refreshOwned();sync();
  form.onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(form),patch={},details=[];
@@ -330,8 +347,11 @@ function editor(p){
   if(name!==p.name){patch.name=name;details.push('Tên mới '+name)}
   if(data.has('blocked')!==p.blocked){patch.blocked=!p.blocked;details.push(p.blocked?'Mở khóa':'Khóa đăng nhập và lưu online. Phòng đang chơi có thể vẫn tiếp tục.')}
   if(p.hasArchive&&data.has('restoreArchive')){patch.restoreArchive=true;details.push('Khôi phục vườn, Pet & cá cũ')}
+  if(revokePets.size){patch.revokePets=[...revokePets];details.push('Xóa Pet '+patch.revokePets.map(id=>petById.get(id)?.name||id).join(', '))}
   if(petGifts.size){patch.grantPets=[...petGifts];details.push('Tặng Pet '+patch.grantPets.map(id=>petById.get(id)?.name||id).join(', '))}
+  if(revokeFish.size){patch.revokeFish=[...revokeFish];details.push('Xóa '+patch.revokeFish.length+' cá')}
   if(fishGifts.length){patch.grantFish=[...fishGifts];details.push('Tặng cá '+patch.grantFish.map(id=>fishById.get(id)?.name||id).join(', '))}
+  if(revokeItems.size){patch.revoke=[...revokeItems];details.push('Xóa '+patch.revoke.map(k=>model.byKey.get(k)?.name||k).join(', '))}
   if(gifts.size){patch.grant=[...gifts];details.push('Tặng '+patch.grant.map(k=>model.byKey.get(k).name).join(', '))}
   for(const [k,v] of Object.entries(p.values)){
    const n=Number(data.get(k));

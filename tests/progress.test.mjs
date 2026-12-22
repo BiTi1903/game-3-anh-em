@@ -232,18 +232,18 @@ test('Garden points follow growing time after six pots and keep every point from
   return {base,u}
  };
  let {u}=score({harvests:4},[0,0,0]);
- assert.deepEqual([u.farm.harvests,u.farm.growth],[6,15]);
+ assert.deepEqual([u.farm.harvests,u.farm.growth],[6,18]);
  ({u}=score({harvests:75},[0]));
  const carrot=u.farm.growth;
- const slow=score({harvests:75,growth:13600},[11]);
- assert.equal(carrot,15);
+ const slow=score({harvests:75,growth:16300},[11]);
+ assert.equal(carrot,18);
  assert.deepEqual([slow.u.farm.harvests,slow.u.farm.growth],[76,100]);
  assert.equal(slow.u.farm.log.harvests,1);
  const {_steps,...after}=slow.u;
  assert.ok(await validWorld(null,'test',slow.base,after,_steps,now,now));
  assert.equal(gardenState({harvests:240}).harvests,240);
  assert.equal(pointsText(gardenState({harvests:2}),6),'Hái thêm 4 chậu');
- assert.equal(pointsText(gardenState({harvests:39,growth:1500}),40),'Thêm 0,5 điểm vườn')
+ assert.equal(pointsText(gardenState({harvests:39,growth:1800}),40),'Thêm 0,5 điểm vườn')
 });
 test('A journal from the previous rules keeps its valid steps under the new limits',async()=>{
  const {rebaseWorld}=await import('../worker/world.js');
@@ -256,7 +256,7 @@ test('A journal from the previous rules keeps its valid steps under the new limi
  const next={...structuredClone(base),worldSeq:(base.worldSeq||0)+steps.length,worldAt:now};
  assert.equal(await validWorld(null,'test',base,next,steps,now,now),false);
  assert.ok(await rebaseWorld(null,'test',base,next,steps,now,now));
- assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,15,1]);
+ assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,18,1]);
  assert.deepEqual(next.farm.plots.slice(0,3).map(p=>p?.ready??null),[null,now+540000,now+300000]);
  assert.deepEqual(next.aquarium.fish.map(f=>[f.key,f.form,f.fed]),[[4,2,now]])
 });
@@ -320,7 +320,7 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
  assert.equal(u.farm.homes[0].length,0);
  assert.equal(u.farm.jobs,2);
  const {_steps,...after}=u;
- assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,doneAt))
+ assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,now))
 });
 test('Bonus pearls are the same for many small collections and one large one',async()=>{
  const {aquarium,care}=await import('../public/aquarium.js');

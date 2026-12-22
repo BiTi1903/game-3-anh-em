@@ -37,9 +37,9 @@ export const species=[
  ['Cá nóc mật ong',29,'#f6a529','#fff8a8','#83395d',0,0],
  ['Cá đuối cực quang',200,'#3772ba','#74ffdf','#9b6dee',2,1],
  ['Cá xiêm sao băng',110,'#3156cb','#ffde84','#ff5294',1,0]
-];
+].map(([name,price,...rest])=>[name,price?Math.round(price*1.2):0,...rest]);
 export const furniture=ornaments;
-export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
+export const dives=[['Rừng tảo',1,72,8],['Rạn tím',3,360,30],['Vực ánh trăng',5,1440,80],['Đền sao',6,2160,135]];
 export const tankLimits=[3,5,10,15,20];
 export const fishLimit=t=>Math.max(tankLimits[t.rank]??20,t.cap||0);
 export const nextRoom=t=>t.rank<4?fishLimit({rank:t.rank+1,cap:t.cap})-fishLimit(t):0;
@@ -76,7 +76,7 @@ export function schoolMeal(t,now=serverNow(),stock=foodStock(t,now).total,filter
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock,filtered))
 }
-export const nextTank=t=>[85,220,520,1100][t.rank];
+export const nextTank=t=>[105,265,625,1320][t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export const decorCost=polishCost;
 export const decorRefund=salvage;
@@ -175,7 +175,7 @@ export function breedPlan(a,b){
  if(!a||!b||a.key===b.key||level(a)<2||level(b)<2)return null;
  const ids=[a.id,b.id].sort((x,y)=>x-y);
  const id=hybrids.find(([i,j])=>i===ids[0]&&j===ids[1])?.[2]??ids[1];
- return {id,cost:Math.max(10,Math.ceil(species[id][1]*.52)),seconds:40+id*18,chance:Math.min(55,5+Math.floor((a.bond+b.bond)/5)+(a.rare?5:0)+(b.rare?5:0))}
+ return {id,cost:Math.max(12,Math.ceil(species[id][1]*.52)),seconds:Math.round((40+id*18)*1.2),chance:Math.min(55,5+Math.floor((a.bond+b.bond)/5)+(a.rare?5:0)+(b.rare?5:0))}
 }
 // Old saves opt in via one journal event on their first tank visit. Reading
 // a profile (including a friend's visit) must never start or reset a clock.

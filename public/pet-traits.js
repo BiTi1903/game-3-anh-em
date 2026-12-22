@@ -59,7 +59,7 @@ export const eggs=[
  [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
  [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
  [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10]
-].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars,seconds,parents,level}));
+].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars:stars?Math.ceil(stars*1.2):0,seconds:Math.round(seconds*1.2),parents,level}));
 // The hatch gate is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
 const gradeTable=eggs.map(({need})=>need>=150?4:need>=72?3:need>=24?2:need>=6?1:0);

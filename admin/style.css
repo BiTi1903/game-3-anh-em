@@ -177,8 +177,10 @@ h2,.line,.changes,#status{overflow-wrap:anywhere}
 #player .toggle{align-self:end;min-height:46px}
 #player section{margin-top:16px}
 #player section:last-child p{margin-top:16px}
-#gifts,#petGifts,#fishGifts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#gifts,#petGifts,#fishGifts,.ownedList{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #gifts button,#petGifts button,#fishGifts button{background:#e6f5ee;color:var(--teal);border-color:#b4dac8}
+.ownedList button{background:#f3f7f6;color:#27444a;border-color:#c9d8d7;font-size:13px;padding:4px 9px}
+.ownedList button.marked{background:#fdeaea;color:#a5222d;border-color:#e5a3a9;text-decoration:line-through}
 .segments{display:flex;gap:4px;padding:4px;background:#edf3f0;margin:18px 0 6px;border-radius:14px}
 .segments button{flex:1;white-space:nowrap;padding:6px;border-color:transparent;background:transparent}
 .segments [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 5px #13353420}

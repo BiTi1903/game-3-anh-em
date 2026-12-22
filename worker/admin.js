@@ -84,6 +84,7 @@ function detail(row){
   values,items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
   ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
   ownedFish:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.map(f=>f?.id).filter(n=>Number.isInteger(n)&&!!species[n]):[],
+  ownedFishList:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.filter(f=>Number.isInteger(f?.id)&&!!species[f.id]&&Number.isSafeInteger(f?.key)).map(f=>({key:f.key,id:f.id,name:species[f.id][0]})):[],
   hasArchive:!!user.islandArchive,
   pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:user.farm?.harvests||0}
 }
@@ -119,6 +120,24 @@ async function edit(db,device,p,row){
     user.purchases??=[];
     if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name+' ('+item.group+')')}
    }
+  }else if(key==='revoke'){
+   if(!Array.isArray(value)||value.length>50)return invalid();
+   const list=new Map(catalog().map(item=>[item.key,item]));
+   for(const k of value){
+    if(typeof k!=='string'||!Array.isArray(user.purchases))return invalid();
+    const at=user.purchases.indexOf(k);
+    if(at<0)continue;
+    user.purchases.splice(at,1);
+    if(k.startsWith('hand:')){
+     const parts=k.split(':'),slot=+parts[2],idx=+parts[3];
+     if(Array.isArray(user.handStyle)&&user.handStyle[slot]===idx)user.handStyle[slot]=0
+    }else{
+     const [slot,idx]=k.split(':').map(Number);
+     if(Array.isArray(user.look)&&user.look[slot]===idx)user.look[slot]=0
+    }
+    const item=list.get(k);
+    changes.push('Xóa '+(item?item.name:k))
+   }
   }else if(key==='grantPets'){
    if(!Array.isArray(value)||value.length>32)return invalid();
    const farm=gardenState(user.farm);
@@ -133,6 +152,25 @@ async function edit(db,device,p,row){
     }
    }
    if(added)user.farm=gardenState(farm)
+  }else if(key==='revokePets'){
+   if(!Array.isArray(value)||value.length>32)return invalid();
+   const farm=gardenState(user.farm);
+   let removed=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
+    const at=farm.hatched.indexOf(id);
+    if(at<0)continue;
+    farm.hatched.splice(at,1);
+    if(farm.helper===id)farm.helper=0;
+    if(farm.preferred===id)farm.preferred=farm.hatched[0]||0;
+    if(farm.trip?.id===id)farm.trip=null;
+    farm.homes=farm.homes.map(list=>list.filter(j=>j.id!==id));
+    farm.layout=farm.layout.map(list=>list.filter(p=>p!==id));
+    if(Array.isArray(user.look)&&user.look[32]===id){user.look[32]=0;user.look[51]=0}
+    removed++;
+    changes.push('Xóa Pet '+(petNames[id]||'#'+id))
+   }
+   if(removed)user.farm=gardenState(farm)
   }else if(key==='grantFish'){
    if(!Array.isArray(value)||value.length>20)return invalid();
    const tank=aquarium(user.aquarium,now);
@@ -147,6 +185,21 @@ async function edit(db,device,p,row){
     changes.push('Tặng cá '+species[id][0])
    }
    if(added)user.aquarium=aquarium(tank,now)
+  }else if(key==='revokeFish'){
+   if(!Array.isArray(value)||value.length>20)return invalid();
+   const tank=aquarium(user.aquarium,now);
+   let removed=0;
+   for(const fk of value){
+    if(!Number.isSafeInteger(fk))return invalid();
+    const at=tank.fish.findIndex(f=>f.key===fk);
+    if(at<0)continue;
+    if(tank.fish.length<=1)return error('Bể cá cần giữ lại ít nhất 1 con cá.');
+    const [gone]=tank.fish.splice(at,1);
+    if(tank.dive?.key===fk)tank.dive=null;
+    removed++;
+    changes.push('Xóa cá '+(species[gone.id]?.[0]||('#'+gone.id)))
+   }
+   if(removed)user.aquarium=aquarium(tank,now)
   }else{
    const max=key==='aquarium.rank'?4:key.includes('.')?999999:99999999;
    if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>max)return invalid();
