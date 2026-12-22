@@ -5,7 +5,10 @@ export function compactSurface(data,indices,step){
  let size=0;
  for(let i=0;i<data.length;i+=9){
   const xyz=(Math.round(data[i]/step)+256)*262144+(Math.round(data[i+1]/step)+256)*512+Math.round(data[i+2]/step)+256;
-  const rgb=(Math.round(data[i+6]*255)*256+Math.round(data[i+7]*255))*256+Math.round(data[i+8]*255);
+  // Compare square roots in seven steps. A soft shade across one coat still merges,
+  // while an eye or a marking beside it stays separate.
+  const tone=k=>Math.round(Math.sqrt(data[i+k])*7);
+  const rgb=(tone(6)*256+tone(7))*256+tone(8);
   const hash=xyz*16777216+rgb;
   let id=index.get(hash);
   if(id===undefined){

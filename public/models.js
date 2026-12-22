@@ -9,6 +9,7 @@ import {compactSurface} from './mesh-lod.js';
 import {hairLocks} from './runway.js';
 import {gait} from './locomotion.js';
 import {makePet,animatePet,petGrowth} from './pets.js';
+import {velvet,plush} from './pet-look.js';
 import {adorn} from './finery.js';
 import {eyes,makeup,skinOf,lookFor} from './closet.js';
 import * as T from './three.module.min.js';
@@ -79,6 +80,7 @@ export function studio({compact=false,redraw,distant=false}={}){
  function silk(color,pattern='brocade',tile=null){
   if(!redraw||typeof Image==='undefined')return color;
   const key=tile===null?pattern:pattern+'#'+tile;
+  const pelt=pattern==='pet-weave'&&tile<3;
   const map=tex(key,512,512,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
    if(!fabrics.has(pattern)){
@@ -97,6 +99,8 @@ export function studio({compact=false,redraw,distant=false}={}){
     if(tile===null){
      g.globalAlpha=pattern==='wisteria'?1:.68;g.drawImage(image,0,0,w,h)
     }else{
+     // Short plush. At full strength the drawn hairs grey out a pale coat.
+     if(pelt)g.globalAlpha=.46;
      // The embroidered border separates the two rows at 47% in the gala artwork.
      const x=image.width/2,split=Math.round(image.height*(pattern==='gala'?.47:.5));
      const y=tile<2?0:split,hTile=tile<2?split:image.height-split;
@@ -106,6 +110,8 @@ export function studio({compact=false,redraw,distant=false}={}){
     if(!refresh)refresh=requestAnimationFrame(()=>{refresh=0;redraw()})
    })
   });
+  // A pelt is tinted per vertex once the whole animal is assembled.
+  const dyed=m=>{if(pelt)m.userData.coat=color;return m};
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
   if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'||pattern==='pearls'||pattern==='pet-weave'){
@@ -113,8 +119,8 @@ export function studio({compact=false,redraw,distant=false}={}){
    // in proportion and close the seam at the back.
    map.repeat.set(pattern==='pet-weave'?1:2,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
-   if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
-    map,color,metalness:pattern==='pearls'?.16:.015,
+   if(!compact)return cached(materials,key+':'+color,()=>dyed(new T.MeshPhysicalMaterial({
+    map,color:pelt?0xffffff:color,vertexColors:pelt,metalness:pattern==='pearls'?.16:.015,
     roughness:pattern==='pearls'?.35:pattern==='pet-weave'?.76:.54,
     sheen:pattern==='pet-weave'?.38:.64,
     sheenColor:new T.Color(color).lerp(new T.Color(0xffeee4),.55),
@@ -122,9 +128,9 @@ export function studio({compact=false,redraw,distant=false}={}){
     clearcoat:pattern==='pearls'?.32:pattern==='pet-weave'&&tile===1?.24:.045,clearcoatRoughness:.4,
     // Relief follows the illustrated thread. The low preset never loads a map.
     bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
-   }))
+   })))
   }
-  return cached(materials,key+':'+color,()=>new T.MeshPhongMaterial({map,color,shininess:tile===null?12:29,specular:0x302538}))
+  return cached(materials,key+':'+color,()=>dyed(new T.MeshPhongMaterial({map,color:pelt?0xffffff:color,vertexColors:pelt,shininess:tile===null?12:29,specular:0x302538})))
  }
  function flat(p,x,y,z,w,h,t,lay=false,transparent=false){
   const m=mesh(p,geo('rect',()=>new T.PlaneGeometry()),cached(materials,t.uuid+transparent,()=>new T.MeshBasicMaterial({map:t,transparent,alphaTest:transparent?.005:.45,depthWrite:!transparent})),x,y,z);
@@ -300,6 +306,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
    batch(badge);batch(badge,true)
   }
+  velvet(rig,cached(materials,'plush',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec}))));
   return rig
  }
  // Panels carry their trim on +z. Repeat it on the reverse of each panel, so

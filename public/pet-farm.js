@@ -633,7 +633,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const position=portraitPosition(k);
   // The atlas already contains exactly this model at its starting stage.
   if(!grade&&!f.mastery[k]&&!f.kin[k])return '<canvas class="resident staticPet" style="background-position:'+position+'" aria-hidden="true" width="100" height="100"></canvas>';
-  return '<canvas class="resident" style="background-position:'+position+'" aria-hidden="true" width="100" height="100" data-portrait="'+k+'-'+grade+'-'+(f.mastery[k]||0)+'-'+(f.kin[k]||0)+'"></canvas>'
+  return '<canvas class="resident" style="background-position:'+position+'" aria-hidden="true" width="200" height="200" data-portrait="'+k+'-'+grade+'-'+(f.mastery[k]||0)+'-'+(f.kin[k]||0)+'"></canvas>'
  }
  const placeStyle=i=>' style="--left:'+(i%2*100)+'%;--top:'+(i>1?100:0)+'%" data-land="'+i+'"';
  const petState=k=>owned(k)?(f.awakened.includes(k)?'✦ Thức tỉnh':'Cấp '+levelOf(k)):
@@ -814,12 +814,16 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const activities=canAssign&&activityPet===k;
   const label=(f.discoveries[zone]===farmDay(serverNow())?'✓ ':'')+outings[zone];
   const switcher=canAssign?button('activities',activities?'Món ăn':'Hoạt động',k,false,'activityLink'):'';
-  const xp=level<levels.length?f.fed[k]+'/'+levels[level]+' XP':'Tối đa';
-  const roleTag=away(f,k)?'Đang bận':k===id?'Trợ thủ vườn':'Rảnh';
+  const goal=levels[level],xp=goal?f.fed[k]+'/'+goal+' XP':'Tối đa';
+  const filled=goal?Math.min(1,Math.max(0,(f.fed[k]-levels[level-1])/(goal-levels[level-1]))):1;
+  const roleTag=away(f,k)?' · Đang bận':k===id?' · Trợ thủ':'';
   const sk=petSkill(k,level,f.awakened.includes(k));
   const summary='<button class="petSummary" data-farm="inspect" data-index="'+k+'" aria-label="Hồ sơ '+names[k]+'">'+
-   icon(k)+'<span>'+eggName(k,names[k])+' <em class="petGradeTag" data-grade="'+sk.grade+'">'+sk.gradeName+'</em><small>Cấp '+level+' · '+xp+' · ♥ '+f.affection[k]+' · '+roleTag+'</small><small class="petSkillHint">✨ '+sk.name+': '+sk.summary+'</small></span><i aria-hidden="true">›</i></button>';
-  const top='<div class="careTop">'+summary+button('watchPet',pasture?.watchingPet()?'1×':'Ngắm')+switcher+'<button data-farm="hideCare" aria-label="Đóng thông tin Pet">×</button></div>';
+   '<span class="careFace">'+icon(k)+'<em class="petGradeTag" data-grade="'+sk.grade+'">'+sk.gradeName+'</em></span>'+
+   '<span class="careFacts">'+eggName(k,names[k])+'<small><span>Cấp '+level+'</span><span>♥ '+f.affection[k]+roleTag+'</span><span>'+xp+'</span></small>'+
+   '<span class="careBar" style="--fill:'+filled.toFixed(3)+'"></span></span></button>';
+  const top='<div class="careTop">'+summary+button('watchPet',pasture?.watchingPet()?'1×':'Ngắm')+switcher+'<button data-farm="hideCare" aria-label="Đóng thông tin Pet">×</button></div>'+
+   '<p class="petSkillHint"><b>'+sk.name+'</b> '+sk.summary+'</p>';
   if(!activities)return top+petDishes(k);
   const plan=islandPrize(f,zone,k,level,f.awakened.includes(k));
   const stock=f.stock[seed]&&crops[seed].need<=f.harvests;
