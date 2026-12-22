@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Đảo Mây, Đảo Pet, Đảo San Hô: nhẹ hơn khi zoom, chọn pet bằng danh sách
 
-PR_LINK
+[PR 21](https://github.com/BiTi1903/game-3-anh-em/pull/21)
 
 - **Đảo Pet, zoom.** Khung của mỗi pet giữ cố định 100 px, vị trí và độ lớn chỉ đổi bằng `transform` (`public/pet-habitat.js`, `public/farm.css`). Trong lúc chụm hoặc kéo, nền dùng lại bản đã vẽ và pet không được chọn tạm đứng dáng. Cả hai nét lại 150 mili giây sau khi dừng tay.
 - **Đảo Pet, chọn pet.** Chỉ chọn được trong danh sách. Chạm vào pet trên đảo không đổi lựa chọn nữa. Khi có pet được chọn, các pet khác cập nhật dáng mỗi 80 mili giây.
