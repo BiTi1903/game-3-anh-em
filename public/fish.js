@@ -43,16 +43,8 @@ const fishName=f=>(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1);
 export function openTable({root,user,save,refresh=save,tone,onBack}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const tank=user.aquarium=aquarium(user.aquarium);
- const lossText=lost=>lost.length===1?fishName(lost[0])+' đã mất vì đói':lost.length+' cá đã mất vì đói';
- function checkLoss(){
-  const now=serverNow(),lost=tank.fish.filter(f=>!lifeLeft(f,now));
-  if((lost.length||!tank.tide)&&fishAction(user,'watch',0,{},now)){
-   save();
-   if(lost.length)return lossText(lost)+(tank.fish.some(f=>f.life===now&&!f.meals)?' · Đã tặng cá hề':'')
-  }
-  return ''
- }
- const missed=checkLoss();
+ // The first visit starts the hunger clock on an older save.
+ if(!tank.tide&&fishAction(user,'watch',0))save();
  root.innerHTML='<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Hủy cho ăn để dừng. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
   '<header>'+btn('exit','‹ Về')+'<div class="reefTitle"><strong>Rạn San Hô</strong><span class="water"></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">?</button></header>'+
   '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Thu phóng" aria-expanded="false">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">⛶</button></div>'+
@@ -115,7 +107,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const hint=capped?'Ví đầy':income.amount?'Nhận '+income.amount+' ngọc tích lũy':'Cách tích ngọc';
    if(clam.getAttribute('aria-label')!==hint)clam.setAttribute('aria-label',hint)
   }
-  const {danger,remaining}=schoolStatus(tank);
+  const {danger,remaining,expired}=schoolStatus(tank);
   display.classList.toggle('weakSchool',!!danger);
   const pendingTasks=fishTasks.filter(([,goal],j)=>!(r.claimed&(1<<j))&&r.done[j]>=goal).length;
   if(lastPendingTasks!==null&&pendingTasks>lastPendingTasks){
@@ -154,7 +146,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const cost=(rich?'1 phần vườn':'1 viên cám')+(rich&&syrup&&user.farm?.nectar?' + 1 mật':'');
   const hint=tank.dirt>=filtration(tank)?'Vuốt vùng đục để cho ăn tiếp':
    !observing()?'Chạm nước · '+cost:
-   danger?'Cứu cá #'+(danger.key+1)+' · Còn '+remaining+(!stock.total&&!rich?' · Hết cám':''):
+   danger?'Cá #'+(danger.key+1)+(expired?' đói lả · Cho ăn ngay':' đang yếu · Đói lả sau '+remaining)+(!stock.total&&!rich?' · Hết cám':''):
    rich&&!user.farm.food?'Hết phần vườn · Chọn cám trong kho':
    !stock.total&&!rich?'Hết cám · Chạm Cám để bổ sung':
    tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
@@ -214,7 +206,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const leftMin=Math.ceil(lifeLeft(active)/60000),risk=weak(active)&&!busy(active);
    const stats=$('.fishCare');
    stats.classList.toggle('weakFish',risk);
-   write('.pearlPace',busy(active)?'Tạm nghỉ khi lặn':risk?'Còn '+Math.floor(leftMin/60)+' giờ '+leftMin%60+' phút để cứu cá':!clearEnough(tank)?'Cần nước sạch từ 70%':(!active.fed||active.fed<active.life?'Sau khi ăn · ':'')+'+'+pearlRate(active)+' ngọc/giờ');
+   write('.pearlPace',busy(active)?'Tạm nghỉ khi lặn':risk?leftMin?'Đói lả sau '+Math.floor(leftMin/60)+' giờ '+leftMin%60+' phút':'Đang đói lả · Chưa tạo ngọc':!clearEnough(tank)?'Cần nước sạch từ 70%':(!active.fed||active.fed<active.life?'Sau khi ăn · ':'')+'+'+pearlRate(active)+' ngọc/giờ');
    write('.careTip',busy(active)?'Đang lặn':tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':risk?'Cá đang yếu · Cho ăn ngay':
     t?'Bữa sau · '+duration(t):bonus?'Thả thức ăn · +'+bonus+' ngọc':c.health<70||c.joy<50&&tank.dirt?'Vuốt vùng đục để lau':'Sẵn sàng ăn')
   }
@@ -511,7 +503,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }
   if(op==='buy'||op==='hatch'||op==='release')active=tank.fish.at(-1);
   if(!tank.fish.includes(active)||busy(active))active=tank.fish.find(f=>!busy(f))||tank.fish[0];
-  user.reefFocus=active.key;unlock();reef.sync();scheduleLife();save();tone(op==='breed'?'breed':'reward');
+  user.reefFocus=active.key;unlock();reef.sync();save();tone(op==='breed'?'breed':'reward');
   if(book.open){
    if(['shelter','release','evolve','sell','breed','dive','upgrade','polish','remove','return'].includes(op))panel();
    else book.close()
@@ -618,7 +610,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const goals=[[1,'Bữa đầu','feed'],[2,'Cửa hàng','shop'],[4,'Lặn biển','book'],[8,'Trang trí','decor'],[16,'Lai tạo','library']];
    book.innerHTML='<div class="reefHead"><h3>Nuôi cá</h3>'+closeBook+'</div><p>Bấm Cho ăn một lần. Mỗi lần chạm nước thả một phần cho một cá đói. Bấm Hủy cho ăn để dừng. Chạm cá khi đang ngắm để chọn riêng. Vuốt trực tiếp lên vệt đục để lau.</p>'+
     '<p>Cá tạo ngọc trong '+paidHours+' giờ sau khi ăn nếu bể sạch từ 70%. Chạm sò dưới đáy bể để nhận. Cấp, phẩm, tiến hóa và ánh kim tăng thu nhập.</p>'+
-    '<p>Sau '+paidHours+' giờ cá yếu dần. Bỏ đói '+lifeHours+' giờ sẽ mất cá. Bể phụ và lặn tạm dừng cả hai đồng hồ.</p>'+
+    '<p>Sau '+paidHours+' giờ cá yếu dần. Sau '+lifeHours+' giờ cá đói lả. Cá không mất, cho ăn một bữa là khỏe lại. Bể phụ và lặn tạm dừng cả hai đồng hồ.</p>'+
     (!(access&4)?btn('coach',user.hideFishGuide?'Chỉ cho tôi':'Tắt chỉ dẫn'):'')+
     goals.map(([mask,label,icon])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+(access&mask?'✓ Đã mở':reefHints[mask])+'</p>').join('')+
     (user.islandArchive?'<p>Bản lưu cũ nằm trong Cài đặt ở sảnh.</p>':'');
@@ -666,30 +658,13 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(+canvas.dataset.focus!==active.key)reef.select(active.key);
   hud()
  });
- // A single deadline also covers a tank left open overnight. Feeding
- // postpones it, returning from shelter can bring it forward.
- let deadline;
- function scheduleLife(){
-  clearTimeout(deadline);
-  const now=serverNow(),next=Math.min(...tank.fish.map(f=>lifeLeft(f,now)));
-  deadline=setTimeout(revisit,Math.max(1000,next+1))
- }
  function revisit(){
   if(closed)return;
   if(document.hidden){disarm();return}
   hud();
-  if(feeding)reef.finishMeal();
-  const lost=checkLoss();
-  if(lost){
-   if(book.open)book.close();
-   active=tank.fish.find(f=>f===active&&!busy(f))||tank.fish.find(f=>!busy(f))||tank.fish[0];
-   reef.sync();unlock();say(lost);until=Date.now()+9000
-  }
-  scheduleLife()
+  if(feeding)reef.finishMeal()
  }
  document.addEventListener('visibilitychange',revisit);
- scheduleLife();
- if(missed){notice=missed;until=Date.now()+9000}
  hud();
  let placeTop=0;
  function back(){
@@ -713,5 +688,5 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(!watching){disarm();if(feeding)reef.finishMeal();hud();return}
   onBack()
  }
- return {back,stop(){if(closed)return;closed=true;clearTimeout(deadline);document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
+ return {back,stop(){if(closed)return;closed=true;document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
 }

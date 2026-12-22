@@ -182,7 +182,7 @@ export function schoolStatus(tank,now=serverNow()){
  for(const fish of tank?.fish||[]){
   if(fish.key===tank.dive?.key||fish.rest!==undefined)continue;
   if(weak(fish,now)&&(!danger||lifeLeft(fish,now)<lifeLeft(danger,now)))danger=fish;
-  if(!wait(fish,now)&&lifeLeft(fish,now))ready++
+  if(!wait(fish,now))ready++
  }
  const minutes=danger?Math.ceil(lifeLeft(danger,now)/60000):0;
  const remaining=minutes>=60?Math.floor(minutes/60)+'g'+(minutes%60?String(minutes%60).padStart(2,'0'):''):minutes+'p';
@@ -235,17 +235,11 @@ export function care(t,action,id,now=serverNow(),args={}){
   return true
  }
  if(now<t.tide.at)return false;
- const lost=t.fish.some(f=>!lifeLeft(f,now));
- if(lost!==(action==='watch'))return false;
+ // Fish wait, exhausted, until their next meal. Older clients still report
+ // starved fish with a watch step, which no longer removes anything.
+ if(action==='watch')return t.fish.some(f=>!lifeLeft(f,now));
  let bank=accrued(t,now),tip=t.tide.tip||0;
- if(lost){
-  t.fish=t.fish.filter(f=>lifeLeft(f,now)>0);
-  // There must be a swimmer available even when the only survivor is diving.
-  if(!t.fish.some(f=>f.key!==t.dive?.key)){
-   t.fish.push(fishData(0,t.next++,{life:now},now));
-   if(!t.seen.includes(0))t.seen.unshift(0)
-  }
- }else if(action==='income'){
+ if(action==='income'){
   const amount=Math.min(999999-t.pearls,Math.floor(bank/unit));
   if(!amount)return false;
   // Carry hundredths of a bonus pearl, so many small collections pay the
