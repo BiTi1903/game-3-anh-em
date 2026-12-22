@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene} from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
-import {schoolModels,reef} from '../public/reef-models.js';
+import {schoolModels,reef,swimmer,forgetShapes} from '../public/reef-models.js';
 import {species} from '../public/aquarium.js';
 import {afterPaint} from '../public/after-paint.js';
 import {outfitSet} from '../public/outfit-sets.js';
@@ -99,7 +99,7 @@ test('mixed bubble sizes keep all triangles intact when wrapping to the bottom',
  const kit=studio({compact:true,distant:true}),scene=new Scene();
  let i=0;
  t.mock.method(Math,'random',()=>++i%2?.1:.99);
- const tank=reef(kit,scene,true);
+ const tank=reef(kit,scene,true,true);
  const particles=scene.children.find(node=>node.children[0]?.material?.isMeshBasicMaterial&&!node.children[0].frustumCulled);
  const {index,attributes:{position}}=particles.children[0].geometry;
  for(const time of [0,4.4,7.5,12,18]){
@@ -109,5 +109,32 @@ test('mixed bubble sizes keep all triangles intact when wrapping to the bottom',
    assert.ok(Math.max(...y)-Math.min(...y)<.11)
   }
  }
+ // On the graphics chip every corner of a triangle follows the same bubble,
+ // and the shared vertices never change after the first upload.
+ const live=new Scene();
+ reef(kit,live,true).animate(4.4);
+ const foam=live.children.find(node=>node.children[0]?.geometry.attributes.bubble).children[0];
+ const {bubble,position:still}=foam.geometry.attributes,shader={uniforms:{},vertexShader:'#include <begin_vertex>'};
+ for(let j=0;j<foam.geometry.index.count;j+=3){
+  const owners=[0,1,2].map(n=>bubble.getX(foam.geometry.index.getX(j+n)));
+  assert.equal(new Set(owners).size,1)
+ }
+ foam.material.onBeforeCompile(shader);
+ assert.equal(shader.uniforms.drift.value,4.4);assert.match(shader.vertexShader,/mod\(drift/);
+ assert.equal(still.data.version,0);
+ kit.dispose(live);kit.dispose(scene)
+});
+
+test('fish that look alike share one skinned shape and keep it for the next visit',()=>{
+ const kit=studio({compact:true,distant:true}),scene=new Scene();
+ const fish=key=>({id:3,key,form:1,mark:2,rare:false}),mesh=rig=>rig.root.children.find(node=>node.isSkinnedMesh);
+ const a=swimmer(kit,scene,fish(1),true,false),b=swimmer(kit,scene,fish(2),true,false);
+ assert.equal(mesh(a).geometry,mesh(b).geometry);
+ assert.notEqual(mesh(a).skeleton,mesh(b).skeleton);assert.notEqual(mesh(a).material,mesh(b).material);
+ const shape=mesh(a).geometry;let freed=0;shape.addEventListener('dispose',()=>freed++);
+ a.dispose();a.dispose();b.dispose();
+ const again=swimmer(kit,scene,fish(4),true,false);
+ assert.equal(mesh(again).geometry,shape);assert.equal(freed,0);
+ again.dispose();forgetShapes(kit);assert.equal(freed,1);
  kit.dispose(scene)
 });

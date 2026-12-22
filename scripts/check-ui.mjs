@@ -469,7 +469,7 @@ try{
  const pet='.residents [data-index="2"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
- await click('.wanderer[data-index="2"]');
+ await click(pet);
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
  assert.equal(await page.locator(reset).textContent(),'1×');
  assert.equal(await page.locator('.wanderer .gleam').count(),0);
