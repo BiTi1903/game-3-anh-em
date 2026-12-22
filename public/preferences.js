@@ -7,7 +7,10 @@ const sliders={
 export const deviceFields=[...Object.keys(switches),...Object.keys(sliders),'graphics','cameraDistance','thirdKitchen','mazeMusic'];
 export function preset(mode,device=globalThis.navigator){
  if(mode==='speed'||mode==='detail')return mode;
- const slow=device?.hardwareConcurrency<=4||device?.deviceMemory<=4||device?.connection?.saveData;
+ // Safari reports 4 cores for every device below 8 and never reports memory, so
+ // 4 cores alone says nothing there. automaticQuality still steps down if slow.
+ const memory=device?.deviceMemory,cores=device?.hardwareConcurrency;
+ const slow=cores<=(memory===undefined?2:4)||memory<=4||device?.connection?.saveData;
  return slow?'speed':'detail'
 }
 // Only observe active lobby frames. Auto can downshift once per visit, never
