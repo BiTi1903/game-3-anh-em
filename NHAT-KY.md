@@ -4,6 +4,8 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Dựng sẵn Pet và nền đảo khi build game
 
+[PR 15](https://github.com/BiTi1903/game-3-anh-em/pull/15)
+
 - **Bước xuất model tự động** (`scripts/pack-models.mjs`, chạy trong `npm run build:github`). Dựng sẵn 864 dạng Pet ở xa (32 loài, đủ cấp và bậc) và 40 nền đảo (4 đảo, 5 cấp, 2 mức chi tiết) bằng chính code của game. Thêm Pet hay cấp mới thì lần build sau tự có. Tổng 17 MB trên máy chủ, mỗi lần vào đảo tải khoảng 150 đến 250 KB. Tệp không nằm trong repo.
 - **Định dạng dùng chung** (`public/model-pack.js`, tải bằng `public/model-store.js`). Có khớp, vật liệu, xương nên trang phục dùng lại được. Mặt đảo giãn theo bề ngang màn hình nên tệp lưu hai đầu rồi trộn, vì vậy không dùng GLB.
 - **Pet** (`public/pet-rest.js`, `public/pet-habitat.js`). Vào đảo là hiện bản nhẹ dựng sẵn. Khớp cử động dựng sau, lúc máy rảnh hoặc khi Pet được chạm. Pet có màu di truyền do Worker dựng. Thiếu tệp hoặc mất mạng thì game tự dựng như cũ sau tối đa 1,5 giây.
