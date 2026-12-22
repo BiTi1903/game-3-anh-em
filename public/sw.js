@@ -21,7 +21,7 @@ self.addEventListener('fetch',event=>{
    })
   }));return
  }
- if(u.search||!/^\/(art|app)\/[a-z0-9-]+\.(png|woff2|webp)$/i.test(u.pathname))return;
+ if(u.search||!/^\/((art|app)\/[a-z0-9-]+\.(png|woff2|webp)|art\/model\/[a-z0-9-]+\.bin)$/i.test(u.pathname))return;
  const update=caches.open(cacheName).then(async cache=>{
   const res=await fetch(req);
   if(res.ok&&res.type==='basic'&&!res.redirected&&/^(image|font|application\/octet-stream)/.test(res.headers.get('Content-Type')||'')){

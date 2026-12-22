@@ -36,7 +36,7 @@ import {art,emblem,farmIcon,aura} from './farm-art.js';
 import {options} from './closet.js';
 import {evolution} from './player.js';
 import {traits,petDiet,talent,petSkill,petGrade,inherited,accessories,bonds} from './pet-traits.js';
-import {habitatScene,prepareIsland} from './pet-habitat.js';
+import {habitatScene,fetchIsland} from './pet-habitat.js';
 import {mountMap,skyRoute} from './cloud-map.js';
 import {lowPower} from './render.js';
 import {gallery} from './pet-gallery.js';
@@ -698,6 +698,11 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  const tabJob=afterPaint(),mountJob=afterPaint(),selectionJob=afterPaint();
  let cancelOuting,cameraRestore,pendingOuting,restoreMap,lastIsland=-1,zoomed=false,selected=0,activityPet=0,caring=false,pasture,warmup,mounted;
+ // Fetch the prepared ground and residents ahead of the tap that opens them.
+ function fetchZone(area){
+  if(!(area>=0)||!f.layout[area])return;
+  fetchIsland(area,islandStatus(f,area).rank,f.layout[area].filter(p=>p!==f.trip?.id).map(p=>[p,evolution(user,p),f.mastery[p]||0,f.kin[p]||0]))
+ }
  function mountIsland(el){
   selectionJob.cancel();mountJob.cancel();
   const show=()=>{
@@ -714,6 +719,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(mounted)pasture.show(null);
   mounted=null;
   if(!el)return;
+  fetchZone(zone);
   el.setAttribute('aria-busy','true');
   el.setAttribute('data-arriving','');
   el.style.setProperty('--island-preview','url("art/haven-'+zone+'.webp")');
@@ -1207,7 +1213,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    }
    if($('.mapWindow')){
 
-    prepareIsland();restoreMap=mountMap($('.mapWindow'),position,on=>{
+    fetchZone(Math.max(0,lastIsland));restoreMap=mountMap($('.mapWindow'),position,on=>{
      if(on!==zoomed)$('[data-farm=zoom]')?.click()
     });
     $('[data-farm=zoom]').setAttribute('aria-pressed',String(zoomed));
@@ -1486,6 +1492,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  // A second tap can arrive before the deferred 3D selection has painted.
  root.addEventListener('pointerdown',e=>{
+  const isle=e.target.closest?.('[data-farm=homes]:not(.unopened)');
+  if(isle)fetchZone(+isle.dataset.index);
   if(caring&&e.target.closest('.clearing'))selectionJob.flush()
  },{capture:true,passive:true});
  root.onclick=e=>{

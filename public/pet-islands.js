@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {group} from './models.js';
-import {clay,grade,place,tilt} from './clay.js';
+import {clay,clayLook,grade,place,tilt} from './clay.js';
+import {assemble,decode} from './model-pack.js';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;
@@ -21,7 +22,9 @@ export const wobble=a=>1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1)+.006*Math.
 
 // Paint the atlas onto the horizontal surfaces. Keep the paint and shore
 // geometry in world space when the camera rotates, even on the CPU path.
-function shore(parent,kit,index,rx,rz,atlas,quality){
+// The kit keeps the finished pictures, so an island can paint them one frame
+// before it places the ground.
+export function shoreArt(kit,index,atlas){
  const night=index===3,lagoon=index===1,land=lands[index];
  const width=atlas?.naturalWidth??atlas?.width,height=atlas?.naturalHeight??atlas?.height;
  const ready=width>0,key=index+'-'+ready;
@@ -41,14 +44,6 @@ function shore(parent,kit,index,rx,rz,atlas,quality){
   wash(320,390,300,night?'#cdbbff70':lagoon?'#d6fff06b':'#fff6a86b');
   for(const [x,y,r] of [[320,110,190],[120,170,130],[520,170,130]])wash(x,y,r,night?'#241a6066':lagoon?'#0a6f9c4a':'#1f5a2f4d')
  });
- const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
- for(let i=1;i<spots.count;i++){
-  const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
-  spots.setXY(i,spots.getX(i)*r,spots.getY(i)*r);
-  uv.setXY(i,.5+spots.getX(i)*.48,.5+spots.getY(i)*.48)
- }
- const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
- ground.geometry=top;ground.scale.set(rx,rz,1);
  const ocean=kit.tex('tide'+key,1024,1024,g=>{
   g.fillStyle=night?'#2b4a92':lagoon?'#1f9ddb':'#2fb4dc';g.fillRect(0,0,1024,1024);
   if(ready){
@@ -82,7 +77,6 @@ function shore(parent,kit,index,rx,rz,atlas,quality){
    g.lineWidth=1+rand();g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x-w/2,y-3,x,y);g.quadraticCurveTo(x+w/2,y-3,x+w,y);g.stroke()
   }
  });
- kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
  // At grazing angles the front edge of the water is inside the frustum.
  // A vertical skirt continues its deep-water gradient down to the viewport edge.
  const deepWater=kit.tex('depth'+key,16,256,g=>{
@@ -91,33 +85,55 @@ function shore(parent,kit,index,rx,rz,atlas,quality){
   wash.addColorStop(.36,night?'#101c49':'#07487e');
   wash.addColorStop(1,'#062a51');g.fillStyle=wash;g.fillRect(0,0,16,256)
  });
+ return {turf,ocean,deepWater}
+}
+function shore(parent,kit,index,rx,rz,atlas){
+ const {turf,ocean,deepWater}=shoreArt(kit,index,atlas);
+ const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
+ for(let i=1;i<spots.count;i++){
+  const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
+  spots.setXY(i,spots.getX(i)*r,spots.getY(i)*r);
+  uv.setXY(i,.5+spots.getX(i)*.48,.5+spots.getY(i)*.48)
+ }
+ const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
+ ground.geometry=top;ground.scale.set(rx,rz,1);
+ kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
  const skirt=kit.flat(parent,0,-10.55,rz*4.64,rx*12,20,deepWater);
  skirt.rotation.x=0;
- const surf=group(parent,0,-.54,0),foam=clay(quality);
+}
+// Two lines of foam that swell around the coast.
+function breakers(parent,index,rx,rz,quality){
+ const night=index===3,surf=group(parent,0,-.54,0),foam=clay(quality);
+ surf.name='surf';
  for(const [r,width,color] of [[1.142,.036,night?0xdfe4ff:0xffffff],[1.225,.017,night?0x9db4ff:0xb9fff4]])
   foam.surface(96,1,(u,v,p)=>{
    const a=u*tau,k=wobble(a)*r+(v-.5)*width*Math.max(0,.55+.6*Math.sin(9*a+r*40))+.008*Math.sin(13*a);
    p.set(rx*k*Math.sin(a),0,rz*k*Math.cos(a))
   },color,null,true,true);
- foam.mesh(surf,true);
- return surf
+ foam.mesh(surf,true)
 }
 
-export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweight=false){
+// Everything on an island that does not depend on the player's screen beyond
+// its width `rx`. Every position is a constant plus a multiple of rx, so the
+// build can store both limits and the phone only blends them. Keep it so:
+// never feed rx into an angle, a radius or a random choice.
+export const islandSpan=rank=>{const grow=1+.06*(rank-1);return {narrow:2.81*grow,wide:6.15*grow,depth:3.36*grow}};
+export const islandFile=(index,rank,lightweight)=>['isle',index,rank,lightweight?'lite':'full'].join('-');
+export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const q=lightweight?.7:1.15,land=lands[index],aqua=index===1,autumn=index===2,night=index===3;
- const island=group(parent),solid=clay(q),light=clay(q),shadows=[];
+ const island=new T.Group(),solid=clay(q),light=clay(q),shadows=[];
  let seed=47+index;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const pick=list=>list[Math.floor(rand()*list.length)];
  const shadow=(x,z,w,d=w*.7)=>shadows.push([x-w*.1,z-d*.06,w,d]);
- const surf=atlas?shore(island,kit,index,rx,rz,atlas,q):null;
+ if(!bare)breakers(island,index,rx,rz,q);
 
  // The rolled grass edge hangs over a soft cliff, down to the beach.
  const coast=(outline,color,hem=0)=>solid.surface(96,outline.length-1,(u,v,p)=>{
   const a=u*tau,[r,y,drop=0]=outline[Math.round(v*(outline.length-1))],k=r*wobble(a);
   p.set(rx*k*Math.sin(a),y-drop*hem*(.5+.5*Math.sin(a*26)*Math.sin(a*7+1)),rz*k*Math.cos(a))
  },color);
- if(!atlas)coast([[.96,.01],[.001,.01]],land.turf);
+ if(bare)coast([[.96,.01],[.001,.01]],land.turf);
  coast([[.99,-.17,1],[1.018,-.13,1],[1.024,-.05],[1,.018],[.965,.034],[.94,.004]],grade(land.edge[0],land.edge[1],-.2,.03),.13);
  coast([[.93,-.56],[.955,-.37],[.965,-.26],[.985,-.1]],(p,u,v)=>grade(land.cliff[0],land.cliff[1],-.5,-.12)(p,u,v).offsetHSL(0,0,.018*Math.sin(p.y*50+u*30)));
  coast([[1.13,-.58],[1.1,-.51],[1.04,-.41],[.94,-.36]],grade(land.sand[0],land.sand[1],-.54,-.4));
@@ -126,9 +142,11 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   const [low,high]=night?[0x4c4690,0xa79cf0]:aqua?[0xc99566,0xffe2ad]:autumn?[0x7b6a72,0xc9b9ae]:[0x6d7f86,0xc4d3cd];
   solid.ball(x,y+s*.42,z,s*(.95+rand()*.3),s*(.62+rand()*.25),s*.9,grade(low,high,y,y+s*1.05),m,9)
  };
+ let tufts=0;
  const tuft=(x,z,s=1)=>{
+  const turn=2.3*tufts++;
   for(let i=0;i<3;i++){
-   const a=i*2.1+x*7;
+   const a=i*2.1+turn;
    solid.lathe([[.045*s,0],[.034*s,.09*s],[.001,.2*s]],grade(land.tuft[0],land.tuft[1],0,.17*s),
     tilt(x+.05*s*Math.sin(a),0,z+.05*s*Math.cos(a),.35*Math.cos(a),0,-.35*Math.sin(a)),5)
   }
@@ -206,6 +224,7 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
 
  // A little sailboat drifts past.
  const boat=group(island,-rx*.56,-.46,6.41),hull=clay(q);
+ boat.name='boat';
  hull.surface(18,5,(u,v,p)=>{
   const a=u*tau,k=[.45,.8,.97,1,.92,.86][Math.round(v*5)],y=[-.1,-.03,.08,.16,.16,.09][Math.round(v*5)];
   p.set(.56*k*Math.sin(a),y+.09*Math.abs(Math.sin(a))**3,.23*k*Math.cos(a))
@@ -222,7 +241,6 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
 
  // Landmarks. Each one keeps the silhouette that its island is known for.
  const lz=-rz*.62,home=place(0,0,lz);
- let rotor,pearl;
  const door=(y,z,m,s=1)=>{
   solid.arch(0,y,z-.02,.6*s,.78*s,.07,grade(0xe8b566,0xffe2a0,y,y+.7),m);
   solid.arch(0,y,z+.04,.47*s,.69*s,.05,grade(0x8a4526,0xbf6f3a,y,y+.6),m);
@@ -247,7 +265,8 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
    for(let i=-1;i<=1;i++)solid.ball(i*.13,.71,.95,.075,.07,.07,pick([0xff86a8,0xffd24f,0xfff3dc]),wall,7);
    solid.crown([[s*1.06,.13,.42,.2],[s*1.24,.1,.24,.16],[s*.92,.1,.64,.15]],...leaves[0][1],home,9)
   }
-  rotor=group(island,0,1.42,lz+1.1);
+  const rotor=group(island,0,1.42,lz+1.1);
+  rotor.name='rotor';
   const sails=clay(q);
   for(let i=0;i<4;i++){
    const m=tilt(0,0,0,0,0,i*Math.PI/2);
@@ -270,7 +289,8 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   half(tilt(0,.1,lz-.28,-.12),.4,1.62);
   half(tilt(0,.14,lz+.04,1.42),.24,1.2);
   solid.ball(0,.13,lz-.1,.42,.2,.24,grade(0xe86c8c,0xffb7bb,0,.3),null,12);
-  pearl=group(island,0,.62,lz+.62);
+  const pearl=group(island,0,.62,lz+.62);
+  pearl.name='pearl';
   const gem=clay(1.3);gem.ball(0,0,0,.36,.36,.36,grade(0xe2b8e6,0xffffff,-.34,.16),null,16);gem.mesh(pearl);
   const shine=clay(1);shine.ball(-.13,.16,.26,.065,.05,.03,0xffffff,tilt(0,0,0,-.35),8);shine.mesh(pearl,true);
   for(const s of sides)palm(rx*s*.59,-rz*.55,1.3,s)
@@ -397,8 +417,8 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   lamp(x,z)
  }
  // One mesh holds every contact shadow.
- if(atlas){
-  const blot=kit.shade(new T.Group(),0,0,0,1).material,spots=[],uvs=[],ups=[],order=[];
+ if(!bare){
+  const spots=[],uvs=[],ups=[],order=[];
   shadows.forEach(([x,z,w,d],i)=>{
    for(const [a,b] of [[-1,1],[1,1],[1,-1],[-1,-1]]){spots.push(x+a*w/2,.016+i*.0006,z+b*d/2);uvs.push((a+1)/2,(1-b)/2);ups.push(0,1,0)}
    order.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)
@@ -407,9 +427,28 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   pools.setAttribute('position',new T.Float32BufferAttribute(spots,3));
   pools.setAttribute('normal',new T.Float32BufferAttribute(ups,3));
   pools.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-  island.add(new T.Mesh(pools,blot));
+  const pool=new T.Mesh(pools,clayLook('shade'));
+  island.add(pool)
  }
  solid.mesh(island);light.mesh(island,true);
+ return island
+}
+
+// `file` is a model prepared by the build. Without it the island is built here.
+export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweight=false,file){
+ let island;
+ if(file&&atlas){
+  const {narrow,wide}=islandSpan(rank);
+  island=assemble(decode(file,(rx-narrow)/(wide-narrow)),clayLook)
+ }else island=islandModel(index,rx,rz,rank,lightweight,!atlas);
+ parent.add(island);
+ if(atlas){
+  // The contact shadows share the kit's soft blot.
+  const blot=kit.shade(new T.Group(),0,0,0,1).material;
+  for(const m of island.children)if(m.material?.name==='shade'){m.material.dispose();m.material=blot}
+  shore(island,kit,index,rx,rz,atlas)
+ }
+ const [surf,boat,rotor,pearl]=['surf','boat','rotor','pearl'].map(name=>island.getObjectByName(name));
  return {island,animate(t){
   if(surf){
    const wave=1+.012*Math.sin(t*1.54);
