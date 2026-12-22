@@ -393,8 +393,69 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
 #modal .skyFarm .farmStock button{min-height:50px}
 #modal .skyFarm [data-farm=stockAll],#modal .skyFarm .seedBalance{width:100%;margin:7px 0;min-height:44px}
 #modal .skyFarm .seedBalance{color:#115544;background:#dcffed}
-#modal .skyFarm .seedGuide{text-align:left;line-height:1.35}
+#modal .skyFarm .farmPopup[open]:has(.seedGuide){
+ width:min(94vw,426px);max-height:94dvh;gap:12px;padding:15px;
+ border:2px solid #fffef2;background:#fffdf5;overflow:hidden
+}
+#modal .skyFarm .farmPopup:has(.seedGuide) h2{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:20px}
+#modal .skyFarm .farmPopup:has(.seedGuide) #farmTitle::before{position:absolute;top:4px;left:calc(50% - 16px)}
+#modal .seedGuide, #modal .seedGuide section{min-height:0;width:100%}
+#modal .skyFarm .seedGuide{display:flex;flex-direction:column;gap:12px;text-align:left;font-size:14px;line-height:1.3}
+#modal .skyFarm .farmPopup:has(.seedGuide) h2 .resource{background:#e2f4e7;color:#145b4a;padding:6px 10px;font-size:14px;border-radius:18px}
+#modal .skyFarm .seedGuide section{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px 0 3px}
+#modal .skyFarm .seedGuide section[hidden]{display:none}
 #modal .skyFarm .seedGuide b{color:#10685e}
+.skyFarm .seedTabs,.skyFarm .seedTrade,.skyFarm .seedGifts{display:flex;gap:6px}
+.skyFarm .seedTabs{padding:3px;gap:2px;background:#e7f1ed;border-radius:15px}
+#modal .skyFarm .seedGuide button{flex:1;padding:5px 2px;border-radius:12px;font-size:13px;border:1px solid #c2e1da;background:#fff;box-shadow:none;color:#225651}
+#modal .skyFarm .seedTabs button{border:0;color:#416560;background:none}
+#modal .skyFarm .seedTabs [aria-pressed=true]{background:#106c63;color:white;box-shadow:0 2px 4px #23655822}
+.skyFarm .seedLabel,.skyFarm .seedCost,.skyFarm .seedGuide summary,.skyFarm .seedGuide p span{display:flex;align-items:center;gap:8px}
+.skyFarm .seedLabel{justify-content:space-between;color:#244b5f;font-size:15px;margin-bottom:7px}
+.skyFarm .seedLabel span{font-size:12px;color:#426579}
+.skyFarm .seedGifts{margin-bottom:14px}
+#modal .skyFarm .seedGifts button{display:flex;flex-direction:column;gap:0;align-items:center;justify-content:center;white-space:nowrap;background:#fff4d7;border:1px solid #edcd86;color:#774208;padding-block:7px}
+#modal .skyFarm .seedGuide button small{display:block;font-size:12px;line-height:1.3;margin-top:3px;color:inherit}
+#modal .skyFarm .seedTrade button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 3px}
+#modal .skyFarm .seedTrade .produce{width:clamp(38px,7dvh,58px);height:auto;margin-bottom:3px}
+#modal .skyFarm .seedTrade button b{margin-top:6px;padding:5px 3px;border-radius:8px;background:#106c63;color:white;width:94%;font-size:12px}
+#modal .skyFarm .seedTrade button:disabled{background:#f6f8f6;color:#47666a;opacity:1;filter:none;border-color:#d5e4de}
+#modal .skyFarm .seedTrade button:disabled b{background:#e8eeed;color:#4c636b}
+.skyFarm .seedGuide details{border-bottom:1px solid #dce9e5;padding:2px 0}
+.skyFarm .seedGuide summary{cursor:pointer;min-height:46px;color:#215170;list-style:none}
+.skyFarm .seedGuide summary::-webkit-details-marker{display:none}
+.skyFarm .seedGuide summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #568996;border-width:0 2px 2px 0;margin:0 6px 3px}
+.skyFarm .seedGuide [open] summary:after{transform:rotate(225deg);margin-bottom:-2px}
+.skyFarm .seedGuide summary .sceneIcon{width:24px;height:24px;color:#15887c}
+.skyFarm .seedGuide summary b,.skyFarm .seedGuide p b,.skyFarm .seedCost b{margin-left:auto;white-space:nowrap}
+#modal .skyFarm .seedGuide p{font:14px/1.45 Text,sans-serif;color:#365b61;padding:4px 2px 9px}
+.skyFarm .seedGuide p span{margin-top:6px}
+#modal .skyFarm .seedGuide details button{width:100%;background:#daf3eb;color:#125d53;margin-bottom:9px}
+.skyFarm .seedCost{padding:6px 0;border-top:1px solid #dce9e5;color:#254b59}
+#modal .skyFarm .seedCost .produce{width:42px;flex:none}
+@media(max-height:420px),(max-width:360px){
+ #modal .skyFarm .farmPopup[open]:has(.seedGuide){padding:10px;gap:7px}
+ #modal .skyFarm .seedGuide{font-size:13px;gap:7px}
+ #modal .skyFarm .seedGuide button{font-size:12px}
+ .skyFarm .seedGifts{margin-bottom:8px}
+}
+@media(orientation:landscape) and (max-height:450px) and (min-width:500px){
+ #modal .skyFarm .farmPopup[open]:has(.seedGuide){
+  display:grid;grid-template: auto minmax(0,1fr) auto / 132px minmax(0,1fr);
+  width:min(96vw,640px);height:min(94dvh,322px);gap:7px 14px;align-items:stretch;padding:12px
+ }
+ #modal .skyFarm .farmPopup:has(.seedGuide) h2{flex-direction:column;font-size:17px;gap:3px}
+ #modal .skyFarm .seedGuide{display:contents}
+ #modal .skyFarm .seedGuide .seedTabs{grid-area:2/1;flex-direction:column;overflow-y:auto}
+ #modal .skyFarm .seedGuide section{grid-area:1/2/4/3}
+ #modal .skyFarm .farmPopup:has(.seedGuide) footer{grid-area:3/1}
+ #modal .skyFarm .seedTrade .produce{width:38px}
+ #modal .skyFarm .seedGifts button{padding:4px 0}
+ #modal .skyFarm .seedTrade button{padding:4px 2px}
+ .skyFarm .seedGifts{margin-bottom:8px}
+}
+
+
 #modal .skyFarm .seedOptions small{white-space:normal;line-height:1.3}
 #modal .skyFarm:not(.petDetail) [data-farm=enlarge]{display:none}
 #modal .skyFarm.petDetail [data-farm=enlarge]{position:absolute;top:3px;right:3px;z-index:3;width:44px;height:44px;min-width:44px;padding:0;font-size:24px;background:#123e5dcc;color:white}
@@ -537,8 +598,6 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .trialList>div{display:flex;align-items:center;gap:12px;background:#e8f1ef;border-radius:14px;text-align:left;margin:6px 0;padding:7px 10px}
 .skyFarm .trialList>div>span{flex:1;min-width:0}
 .skyFarm .trialList progress{display:block;width:100%;height:8px;margin:4px 0}
-.skyFarm .seedTrade button{flex-direction:column}
-.skyFarm .seedGuide summary{cursor:pointer;color:#15597b;padding:10px 0}
 .skyFarm .profileHeader{position:sticky;top:0;z-index:2;display:grid;gap:6px;background:#fffdf3;padding:4px 0 8px}
 .skyFarm .profileTop{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:5px}
 .skyFarm .profileNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -745,6 +804,39 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 @media(orientation:landscape) and (max-height:375px){
  #modal .gardening .helperSkillBar .petGradeTag{display:none}
  #modal .gardening .helperSkillBar{min-height:0;padding-block:2px}
+}
+/* Keep each currency icon inside its button, including when both counts grow. */
+body #lobby #tools{flex:none;gap:clamp(4px,1vw,8px)}
+body #lobby #tools button.currency{
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+ gap:clamp(3px,.3em,6px);padding-inline:clamp(5px,.5em,10px);min-width:max-content
+}
+body #lobby #tools button.currency svg{
+ margin:0;flex:none;width:clamp(18px,1.7em,30px);height:clamp(18px,1.7em,30px)
+}
+body #lobby #plazaChat .plazaToggle svg{width:22px;height:22px}
+@media(orientation:portrait){
+ body #lobby{
+  --top-row:max(2dvh,var(--notch));--row-height:clamp(var(--tap),5.7dvh,55px);
+  --social-top:calc(var(--top-row) + var(--row-height) + 15px + max(var(--tap),min(13vw,46px)))
+ }
+ body #lobby header{top:var(--top-row);height:var(--row-height);gap:6px}
+ body #lobby header #brand{top:calc(100% + 7px);width:min(43%,155px);left:50%;transform:translateX(-50%);margin:0}
+ body #lobby header #cardLink{top:calc(100% + 7px)}
+ body #lobby #onlineBar{left:max(2%,var(--safe-l));top:var(--social-top)}
+ body:not(.offline3) #lobby #plazaChat{top:var(--social-top);right:max(2%,var(--safe-r))}
+ body.offline3 #lobby #plazaChat{top:calc(var(--top-row) + var(--row-height) + 7px)}
+ body #lobby .profile-data small{white-space:nowrap}
+ body #lobby .profile-data progress{min-width:0}
+}
+@media(max-width:395px) and (orientation:portrait){
+ body #lobby #profile.glass{gap:5px;padding-right:5px}
+ body #lobby #tools button.currency{gap:3px;font-size:11px;padding-inline:4px}
+ body #lobby #tools button.currency svg{width:18px;height:18px}
+ body #lobby .profile-data small{gap:3px}
+}
+@media(orientation:portrait) and (min-width:620px){
+ body #lobby header #brand{width:min(40%,280px)}
 }
 /* Lobby labels stay readable on narrow phones. */
 @media(max-width:710px),(max-height:400px){

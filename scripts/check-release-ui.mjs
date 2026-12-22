@@ -20,9 +20,10 @@ async function game(t,viewport=portrait){
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
    tutorial:true,harvests:62,opened:3,stars:21,food:15,barn:5,stock:[6,6,6,6,6,6]};
   const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
-   rank:3,pearls:146,shells:6,rations:{free:5,at:Date.now()}};
+   rank:3,pearls:146,shells:6,rations:{free:5,at:Date.now(),
+    day:Math.floor((Date.now()+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
-   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:340,farm,aquarium
+   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
   }))
  });
  await page.goto(home+'?may=1');
@@ -40,6 +41,15 @@ async function ordered(cards,field){
 
 test('Pages opens the offline lobby, map instructions and arenas, and Back closes one screen at a time',async t=>{
  const p=await game(t,landscape);
+ for(const viewport of [{width:320,height:568},portrait,landscape]){
+  await p.setViewportSize(viewport);
+  const contained=await p.locator('#tools .currency').evaluateAll(buttons=>buttons.every(button=>{
+   const cell=button.getBoundingClientRect(),icon=button.querySelector('svg').getBoundingClientRect();
+   return icon.left>cell.left&&icon.right<cell.right&&icon.top>cell.top&&icon.bottom<cell.bottom&&button.scrollWidth<=button.clientWidth+1
+  }));
+  assert.ok(contained,'Currency icon or amount exceeds the button');
+  assert.equal(await p.locator('.plazaToggle[data-chat=lobby] svg path').count(),2)
+ }
  await tap(p,'#map');
  await tap(p,'.modeTips summary');
  assert.ok(await p.isVisible('.modeTips[open]'));
@@ -109,6 +119,12 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .petWorld canvas');
  await tap(p,'[data-view=tools]');
+ const tools=await p.locator('.skyFarm header :is([data-farm=fullscreen],#gameChatToggle,[data-farm=guide])').evaluateAll(nodes=>nodes.map(b=>{
+  const {left,right,top,bottom}=b.getBoundingClientRect();
+  return {left,right,clear:b.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2))}
+ }));
+ assert.equal(tools.length,3);
+ assert.ok(tools.every(b=>b.clear)&&tools[0].left>portrait.width/2&&tools[2].right<=portrait.width);
  // The zoom label updates before the next render reprojects every hit target.
  const beforeZoom=await p.locator('.wanderer').evaluateAll(list=>list.map(e=>parseFloat(e.style.width)));
  assert.ok(beforeZoom.length>1&&beforeZoom.every(w=>w>0));
@@ -250,10 +266,23 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'header [data-reef=pantry]');
  await tap(p,'dialog[open] [data-reef=prizes]');
  await p.waitForSelector('.feedSupply.prizes');
+ assert.match(await p.innerText('.questTide'),/2\/3 hoàn thành/);
+ assert.deepEqual(await p.locator('.feedQuests article').evaluateAll(rows=>rows.map(t=>t.dataset.task)),['1','2','0']);
+ await tap(p,'[data-reef=fishTask]');
+ assert.equal(await p.locator('.feedQuests .claimed').count(),2);
+ assert.equal((await save(p)).aquarium.rations.extra,2);
+ assert.equal(await p.locator('[data-reef=fishTask]').count(),0);
  await tap(p,'[data-reef=close]');
  await p.waitForSelector('.feedSupply:not(.prizes)');
  await tap(p,'[data-reef=close]');
  await tap(p,'.bar [data-reef=shop]');
+ const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
+ assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích|specimen|baseFish/);
+ assert.match(await unknown.innerText(),/Hiếm\s+Bể cấp 2\s+120 ngọc/);
+ assert.ok(await unknown.locator('button').isEnabled());
+ assert.equal(await p.locator('.reefItem.unseen .specimen').count(),0);
+ assert.equal(await p.locator('.reefItem .specimen').count(),5);
+ assert.ok(await p.locator('.reefItem.unseen').filter({hasText:'vỏ ốc'}).count()>0);
  await tap(p,'[data-reef=shelf][data-id="1"]');
  const balance=(await save(p)).aquarium.pearls;
  await tap(p,'[data-reef=place][data-id="0"]');

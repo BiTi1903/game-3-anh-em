@@ -4,13 +4,24 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Thêm skill làm giao diện cho Claude
 
-Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
+[PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
 
 - `emil-design-eng` và `choreograph` của Emil Kowalski ([emilkowalski/skills](https://github.com/emilkowalski/skills), commit 82d613b, MIT): chuyển động và độ mượt của nút, bảng, cửa sổ. `choreograph` đi kèm vì skill chính dẫn sang nó.
 - `impeccable` 4.13.16 ([pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit c65dbb6, Apache 2.0): review và chỉnh giao diện. Lần đầu dùng, skill tải bộ kiểm tra 0.1.51 từ GitHub và đối chiếu mã SHA-256.
 - `frontend-design` của Anthropic ([anthropics/skills](https://github.com/anthropics/skills), commit c82f95b, Apache 2.0): định hướng thiết kế.
 - `.impeccable/config.json` tắt gửi thống kê và tắt hook tự kiểm tra sau mỗi lần sửa.
 - Chưa dùng các skill này để sửa màn hình nào. Không chạy test game vì không có tệp game nào đổi.
+
+## 22/12/2026 · Gọn sảnh, Đảo Pet, Hạt giống và Nhiệm vụ bể cá
+
+Đẩy trực tiếp lên `main`, không có pull request riêng.
+
+- Cửa hàng và Thư viện cá cùng tra danh sách loài đã gặp. Ô bán cá chưa gặp chỉ hiện khóa, phẩm, giá và điều kiện. Khi đi từ Thư viện, ô tương ứng có viền vàng.
+- Nhiệm vụ bể cá hiện tiến độ ngày, phần thưởng và trạng thái từng việc. Tách phần dựng giao diện kho cám khỏi danh sách nhiệm vụ.
+- Hạt giống chia thành Đổi & nhận, Nơi kiếm và Cách dùng. Hiện nông sản thiếu, số lượt đổi, nguồn thưởng và số chậu có thể gieo. Màn hình ngang thấp dùng hai cột.
+- Thời trang có 10 biểu tượng chỉnh mặt và 15 biểu tượng phụ kiện ngay dưới danh mục. Có thể vuốt hoặc bấm mũi tên.
+- Sảnh dùng biểu tượng bong bóng thoại, căn lại logo và các nút để vàng và kim cương nằm gọn trong ô. Trên Đảo Pet, chuyển Toàn màn hình, Chat và Trợ giúp sang phải.
+- Đã kiểm tra bằng Chromium giả lập kích thước điện thoại dọc, ngang và máy tính. Chưa kiểm tra trên Android hoặc iPhone thật. Giữ nguyên APK và dữ liệu người chơi.
 
 ## 22/12/2026 · Giảm tính toán lặp khi chơi
 
