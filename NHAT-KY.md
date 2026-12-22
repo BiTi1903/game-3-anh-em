@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Tải sẵn tài nguyên về máy, cập nhật chỉ tải phần đã đổi
 
-PR_LINK
+[PR 23](https://github.com/BiTi1903/game-3-anh-em/pull/23)
 
 - **Mã nội dung cho từng tệp.** Trước đây 904 model 3D dùng chung một mã, đổi màu một Pet thì máy tải lại cả 17 MB dù chỉ 27 tệp khác. Nay mỗi tệp có mã riêng (`scripts/pack-models.mjs`). `scripts/pack-assets.mjs` ghi `asset-list.json` lúc build: mọi tệp game có thể gọi, kèm mã, dung lượng và nhóm.
 - **Kho trên máy** ở `public/sw.js`, viết lại. Tệp có trong danh sách được lưu một lần, lần sau đọc từ máy, không hỏi lại mạng cho đến khi bản mới ghi mã khác. Chỉ lưu khi nội dung khớp mã. Bản cũ còn mở không bị nhận nhầm code bản mới. Tài khoản, tiến độ và phòng vẫn chỉ ở máy chủ.
