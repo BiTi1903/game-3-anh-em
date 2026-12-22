@@ -1,23 +1,23 @@
-import {inherited} from './pet-traits.js?v=4099cc9392dd';
-import {brilliantCut} from './gem-cut.js?v=4099cc9392dd';
-import {sculpted} from './sculpt.js?v=4099cc9392dd';
-import {armSkin,legSkin} from './figure.js?v=4099cc9392dd';
-import {hairOf,shirtOf} from './garment-colors.js?v=4099cc9392dd';
-import {tailoring} from './tailoring.js?v=4099cc9392dd';
-import {atelier} from './atelier.js?v=4099cc9392dd';
-import {meshBatch} from './mesh-batch.js?v=4099cc9392dd';
-import {avatarDetail} from './avatar-detail.js?v=4099cc9392dd';
-import {fabricStore} from './fabric.js?v=4099cc9392dd';
-import {hairLocks} from './runway.js?v=4099cc9392dd';
-import {gait} from './locomotion.js?v=4099cc9392dd';
-import {makePet,animatePet,petGrowth} from './pets.js?v=4099cc9392dd';
-import {velvet,plush} from './pet-look.js?v=4099cc9392dd';
-import {adorn} from './finery.js?v=4099cc9392dd';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=4099cc9392dd';
-import * as T from './three.module.min.js?v=4099cc9392dd';
-import {RoundedBoxGeometry} from './rounded.js?v=4099cc9392dd';
-import {thumb} from './food-art.js?v=4099cc9392dd';
-import {mealModel} from './meal-model.js?v=4099cc9392dd';
+import {inherited} from './pet-traits.js?v=2c122a5ac62c';
+import {brilliantCut} from './gem-cut.js?v=2c122a5ac62c';
+import {sculpted} from './sculpt.js?v=2c122a5ac62c';
+import {armSkin,legSkin} from './figure.js?v=2c122a5ac62c';
+import {hairOf,shirtOf} from './garment-colors.js?v=2c122a5ac62c';
+import {tailoring} from './tailoring.js?v=2c122a5ac62c';
+import {atelier} from './atelier.js?v=2c122a5ac62c';
+import {meshBatch} from './mesh-batch.js?v=2c122a5ac62c';
+import {avatarDetail} from './avatar-detail.js?v=2c122a5ac62c';
+import {fabricStore} from './fabric.js?v=2c122a5ac62c';
+import {hairLocks} from './runway.js?v=2c122a5ac62c';
+import {gait} from './locomotion.js?v=2c122a5ac62c';
+import {makePet,animatePet,petGrowth} from './pets.js?v=2c122a5ac62c';
+import {velvet,plush} from './pet-look.js?v=2c122a5ac62c';
+import {adorn} from './finery.js?v=2c122a5ac62c';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=2c122a5ac62c';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
+import {RoundedBoxGeometry} from './rounded.js?v=2c122a5ac62c';
+import {thumb} from './food-art.js?v=2c122a5ac62c';
+import {mealModel} from './meal-model.js?v=2c122a5ac62c';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -129,7 +129,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- const {batch,snapshot,bindParts}=meshBatch({compact,materials,mesh,cached,satinSpec});
+ const {batch,snapshot,bindParts,batchLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
@@ -846,5 +846,5 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,batchLook,snapshot,clear,dispose,icon,petModel}
 }

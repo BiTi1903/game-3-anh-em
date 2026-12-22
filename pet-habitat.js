@@ -1,16 +1,19 @@
-import {whenIdle} from './render-idle.js?v=4099cc9392dd';
-import {outingScene} from './outing-scene.js?v=4099cc9392dd';
-import {changeCharm} from './island-companion.js?v=4099cc9392dd';
-import {present} from './frame-meter.js?v=4099cc9392dd';
-import {park} from './park.js?v=4099cc9392dd';
-import * as T from './three.module.min.js?v=4099cc9392dd';
-import {studio,group} from './models.js?v=4099cc9392dd';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=4099cc9392dd';
-import {constrained} from './render.js?v=4099cc9392dd';
-import {offscreen} from './preview-queue.js?v=4099cc9392dd';
-import {picture} from './picture.js?v=4099cc9392dd';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=4099cc9392dd';
-import {buildIsland} from './pet-islands.js?v=4099cc9392dd';
+import {whenIdle} from './render-idle.js?v=2c122a5ac62c';
+import {outingScene} from './outing-scene.js?v=2c122a5ac62c';
+import {changeCharm} from './island-companion.js?v=2c122a5ac62c';
+import {present} from './frame-meter.js?v=2c122a5ac62c';
+import {park} from './park.js?v=2c122a5ac62c';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
+import {studio,group} from './models.js?v=2c122a5ac62c';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=2c122a5ac62c';
+import {constrained} from './render.js?v=2c122a5ac62c';
+import {offscreen} from './preview-queue.js?v=2c122a5ac62c';
+import {picture} from './picture.js?v=2c122a5ac62c';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=2c122a5ac62c';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=2c122a5ac62c';
+import {assemble} from './model-pack.js?v=2c122a5ac62c';
+import {loadModel,readyModel} from './model-store.js?v=2c122a5ac62c';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=2c122a5ac62c';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -34,6 +37,14 @@ export function prepareIsland(){
   })
  }
  return terrainArt
+}
+// Start downloads as soon as an island is likely to open. This never builds
+// anything on the main thread.
+const plainDevice=()=>constrained()||Math.min(innerWidth,innerHeight)<640;
+export function fetchIsland(area,rank,forms){
+ prepareIsland();
+ loadModel(islandFile(area,rank,plainDevice()));
+ for(const form of forms)requestPet(...form)
 }
 export function habitatScene(user){
  let quest;
@@ -129,7 +140,7 @@ export function habitatScene(user){
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
  function terrain(){
-  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas.image||{},!detail)
+  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas.image||{},!detail,readyModel(landFile))
  }
  function showBitmap(){
   if(!bitmap)return false;
@@ -208,6 +219,9 @@ export function habitatScene(user){
  let frame=0,host,active,width,height,paused,area,key,world,rx;
  let gestureFrame=0,wheelFrame=0,zoom=1,pitch=defaultIslandPitch,portraitView=null,panX=0,panZ=0,stage,previous,transition,count=0;
  const pending=[];
+ // Prepared files usually beat the first frame. Pets and the map picture
+ // stand in until then, and after this deadline the island builds its own.
+ let landFile,landSettled=false,shorePainted=false,deadline=0;
  let rz=3.36,structures=[],where,hidden=false,highlight=true;
  let cover,animation;
  function wake(){
@@ -255,7 +269,7 @@ export function habitatScene(user){
    // Build the detailed pet first and give the driver time to compile its
    // materials. The visible pet keeps moving, and the swap itself is cheap.
    if(!reserve.has(tokenFor(a.id,a.grade,a.mastery,a.kin,true))){
-    const next=make(a.id,a.grade,a.mastery,a.kin,true);
+    const next=make(a.id,a.grade,a.mastery,a.kin,true,true);
     retire(next);
     swapTimer=setTimeout(()=>{
      if(host&&highlight&&actors.get(active)===a){primeAfterDraw=true;wake()}
@@ -272,7 +286,7 @@ export function habitatScene(user){
   place(next);
   Object.assign(next,{x,z,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination});
   next.body.quaternion.copy(a.body.quaternion);
-  if(reactUntil>performance.now()){next.reactUntil=reactUntil;next.rig.react('pet')}
+  if(reactUntil>performance.now()){next.reactUntil=reactUntil;move(next,'pet')}
   trimReserve();dirty=true;wake()
  }
  function releasePose(a){
@@ -281,7 +295,7 @@ export function habitatScene(user){
  }
  function retire(a){
   releasePose(a);
-  if(!a.rig.parent)a.body.add(a.rig);
+  if(a.rig&&!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
   const token=tokenFor(a.id,a.grade,a.mastery,a.kin,a.maker===kit);
   // Cached rigs must not retain the detached island and all its controls.
@@ -304,23 +318,62 @@ export function habitatScene(user){
  function tokenFor(id,grade,mastery,kin,featured){
   return [id,kin,grade,mastery,!small&&featured].join('-')
  }
- function make(id,grade,mastery,kin,featured){
+ // A pet may stand on the island before its moving parts exist.
+ function move(a,kind){
+  if(a.rig)a.rig.react(kind);else a.greeting=kind
+ }
+ // Build the joints of a resident that was placed from a prepared model.
+ function addRig(a){
+  a.rig=a.maker.petModel(a.body,a.id,a.grade,a.mastery,a.kin);
+  // Give the driver a moment to compile before the first live frame.
+  renderer.compile?.(a.root,camera,scene);
+  a.rig.removeFromParent();
+  a.rigReady=performance.now()+(renderer.cpu?0:90);
+  if(a.greeting&&a.reactUntil>performance.now())a.rig.react(a.greeting);
+  a.greeting=null
+ }
+ let idleParts;
+ // Prepare the other residents while nothing else happens, so that a later
+ // tap finds the joints in place.
+ function stock(){
+  if(idleParts||!host)return;
+  if(![...actors.values()].some(a=>!a.rig))return;
+  idleParts=whenIdle(room=>{
+   idleParts=null;
+   const a=[...actors.values()].find(b=>!b.rig);
+   if(!a||!host||hidden||document.hidden||cover?.open)return;
+   if(room&&!dirty&&!pending.length&&!gate.busy()&&!navigator.scheduling?.isInputPending?.())addRig(a);
+   stockTimer=setTimeout(stock,room?60:240)
+  })
+ }
+ let stockTimer;
+ function make(id,grade,mastery,kin,featured,complete=false){
   const token=tokenFor(id,grade,mastery,kin,featured);
   if(reserve.has(token)){
    const a=reserve.get(token);reserve.delete(token);
    a.x=null;a.commandUntil=a.wander=a.nap=a.until=a.reactUntil=0;a.chase=null;a.visit=null;scene.add(a.root);return a
   }
+  const still=petModelOf(id,grade,mastery,kin);
+  // Show the prepared model first. promote() adds the close-up in idle time.
+  if(still&&featured&&!small&&!complete)return make(id,grade,mastery,kin,false);
   const root=group(scene),body=group(root);
   const maker=featured&&!small?kit:distant;
+  if(still&&maker===distant){
+   const proxy=assemble(still,distant.batchLook),{diameter,foot}=still.meta;
+   body.add(proxy);
+   const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
+   marker.visible=false;
+   if(!shadows)maker.shade(root,0,.018,0,.88,.62);
+   return {root,body,rig:null,proxy,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414}
+  }
   const rig=maker.petModel(body,id,grade,mastery,kin);
-  const box=new T.Box3().setFromObject(rig),size=box.getSize(new T.Vector3());
-  const diameter=Math.max(size.x,size.y,.4);
+  const {diameter,foot}=measure(rig);
   const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
   if(!shadows)maker.shade(root,0,.018,0,.88,.62);
   // A resident is first drawn as one baked mesh. Start on the materials of its
   // live rig and marker now, so the first tap does not wait for the driver.
   renderer.compile?.(root,camera,scene);
-  return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
+  return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414}
  }
  function frameIsland(){
   // Selection never changes the player's zoom, pan or framing.
@@ -383,7 +436,7 @@ export function habitatScene(user){
   key=next;rebuild=true;first=!saved;
   world=saved?.world;where=saved?.where;target=saved?.target;baked=saved?.baked;
   landCamera=saved?.landCamera||new T.OrthographicCamera();
-  terrainStep=saved?0:1;
+  terrainStep=saved?0:1;shorePainted=false;
   if(!saved)host.setAttribute('data-arriving','')
  }
  function resize(changed){
@@ -458,9 +511,13 @@ export function habitatScene(user){
   // replaces this state before the next frame, never attaching stale scenery.
   // Paint the selected pet over the map thumbnail before constructing
   // the terrain. No need to block input on shader setup for the trees.
-  const preview=terrainStep===1&&!threaded;
+  if(!landSettled&&now>deadline)landSettled=true;
+  const preview=!threaded&&(terrainStep===1||terrainStep===2&&!landSettled);
   if(terrainStep===1)terrainStep=threaded?3:2;
-  if(!preview&&terrainStep===2){terrainStep=3;terrain();return}
+  if(!preview&&terrainStep===2){
+   if(!shorePainted){shorePainted=true;shoreArt(terrainKit,area,atlas.image||{});return}
+   terrainStep=3;terrain();return
+  }
   if(terrainStep===3){
    where=park(scene,structures,rx,rz);
    if(threaded)scenery(false);
@@ -477,8 +534,11 @@ export function habitatScene(user){
   // devices. Coalesce gestures while both submissions are in flight.
   if(gate.busy(small&&!dirty?1:2))return;
   if(pending.length&&!dirty&&(!actors.size||pacing.fps>=42||!gate.busy(1))){
-   const {button,index}=pending.shift();place(attach(button,index));dirty=true;
-   if(!pending.length)host.removeAttribute('aria-busy')
+   const i=pending.findIndex(({button})=>now>deadline||petReady(...spec(button).slice(0,4)));
+   if(i>=0){
+    const {button,index}=pending.splice(i,1)[0];place(attach(button,index));dirty=true;
+    if(!pending.length)host.removeAttribute('aria-busy')
+   }
   }
   const waiting=preview||threaded&&rebuild&&(painting||!showBitmap());
   if(waiting&&!preview){
@@ -520,6 +580,7 @@ export function habitatScene(user){
    }
   }
   if(shadows)shadows.count=0;
+  let jointless=null;
   const pixels=height*camera.zoom/(camera.top-camera.bottom);
   screenMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   for(const a of actors.values()){
@@ -548,7 +609,7 @@ export function habitatScene(user){
      a.chase=friend.chase=game;
      a.lane=1;friend.lane=-1;
      friend.wander=a.wander=now+3200;
-     a.rig.react('pet');friend.rig.react('pet')
+     move(a,'pet');move(friend,'pet')
     }
    }
    const play=walking&&!called&&a.chase;
@@ -616,25 +677,26 @@ export function habitatScene(user){
    body.rotation.x=settled&&visit.kind===1?.24+.12*stride:0;
    const far=side<75||Math.abs(point.x)>.78||a.z<.5;
    const resting=a.id===active&&!highlight;
-   const rigid=!chosen&&!responding&&(small||renderer.cpu||resting||scale<=.71||far&&count>=5||count>7&&scale<.94);
+   const lively=!(!chosen&&!responding&&(small||renderer.cpu||resting||scale<=.71||far&&count>=5||count>7&&scale<.94));
+   // Without joints the prepared model hops and turns in one piece.
+   if(lively&&!a.rig&&(!jointless||chosen))jointless=a;
+   const rigid=!lively||!a.rig||now<a.rigReady;
    // The evolved pet's two floor rings read as a persistent selection.
    // Hide them before baking the unselected pose as well.
-   if(rig.evolutionSeal)rig.evolutionSeal.visible=false;
+   if(rig?.evolutionSeal)rig.evolutionSeal.visible=false;
    if(rigid&&!a.proxy){
-    rig.animate(1.15);
-    a.proxy=group(body);
-    distant.snapshot(body,a.proxy,a.diameter*(small?.036:.022))
+    a.proxy=rest(distant,body,rig,group(body),a.diameter*(small?.036:.022))
    }
    if(a.proxy)a.proxy.visible=rigid;
    // After sustained slow frames, batch the resting close-up once at full
    // precision. Breathing and light remain live. Any input restores the rig.
-   const still=chosen&&!called&&!quest&&count>3&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
+   const still=rig&&!rigid&&chosen&&!called&&!quest&&count>3&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
    if(still&&!a.still){
     if(!rig.parent)body.add(rig);
     rig.animate(1.15);a.still=group(body);distant.snapshot(body,a.still,0)
    }
    if(a.still)a.still.visible=!!still;
-   if((rigid||still)&&rig.parent)rig.removeFromParent();
+   if((rigid||still)&&rig?.parent)rig.removeFromParent();
    else if(!rigid&&!still&&!rig.parent)body.add(rig);
    if(!rigid&&!still&&(chosen||responding||now>=(a.nextPose||0))){
     rig.animate(reduced&&!responding?0:asleep?0:t);
@@ -665,6 +727,9 @@ export function habitatScene(user){
   renderer.render(scene,camera);
   quest?.hide();
   gate.submitted();present(canvas,now);
+  // The tap has been answered on screen. Now build the joints it asked for.
+  if(jointless&&!waiting)addRig(jointless);
+  else if(!waiting&&!pending.length)stock();
   if(primeAfterDraw&&!pending.length&&!waiting){primeAfterDraw=false;promote()}
   if(transition){
    animation?.cancel();animation=stage.animate(transition,{duration:185,easing:'ease-out'});
@@ -679,7 +744,7 @@ export function habitatScene(user){
   }
  }
  function detach(){
-  cancelPrime();
+  cancelPrime();idleParts?.();idleParts=null;clearTimeout(stockTimer);
   quest?.dispose();quest=null;
   cancelAnimationFrame(gestureFrame);cancelAnimationFrame(wheelFrame);gestureFrame=wheelFrame=0;
   stage=null;previous=transition=plan=null;pending.length=0;
@@ -960,6 +1025,12 @@ export function habitatScene(user){
    }
    const nodes=[...host.querySelectorAll('.wanderer')];
    pending.length=0;count=nodes.length;
+   deadline=performance.now()+1500;
+   const file=islandFile(area,+host.dataset.rank,!detail);
+   if(file!==landFile){
+    landFile=file;landSettled=false;
+    Promise.all([loadModel(file),atlas.ready]).then(()=>{if(landFile===file){landSettled=true;wake()}})
+   }
    for(const a of actors.values()){
     if(a.maker!==(!small&&a.id===active?kit:distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery&&(+b.dataset.kin||0)===a.kin)){
      retire(a);actors.delete(a.id)
@@ -968,7 +1039,9 @@ export function habitatScene(user){
    nodes.forEach((button,index)=>{
     const id=+button.dataset.index;
     if(button.parentNode!==stage)stage.append(button);
-    if(id===active||actors.has(id)||reserve.has(tokenFor(...spec(button))))attach(button,index);
+    const [,...form]=spec(button);
+    requestPet(id,...form.slice(0,3));
+    if(actors.has(id)||reserve.has(tokenFor(...spec(button)))||id===active&&petReady(id,...form.slice(0,3)))attach(button,index);
     else{button.hidden=true;pending.push({button,index})}
    });
    trimReserve();
@@ -990,7 +1063,7 @@ export function habitatScene(user){
     const pet=actors.get(active);
     if(!pet)return;
     pet.goalX=p.x;pet.goalZ=p.z;pet.until=pet.commandUntil=performance.now()+1400;
-    pet.nap=0;pet.destination=pet.chase=pet.visit=null;pet.rig.react('play');
+    pet.nap=0;pet.destination=pet.chase=pet.visit=null;move(pet,'play');
     dirty=true;settle=pet.until;wake()
    }});
    resize();dirty=true;wake()
@@ -999,11 +1072,11 @@ export function habitatScene(user){
    const a=actors.get(id);
    if(!a)return;
    a.reactUntil=performance.now()+1400;
-   settle=a.reactUntil+500;dirty=true;wake();a.rig.react(kind)
+   settle=a.reactUntil+500;dirty=true;wake();move(a,kind)
   },
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    clearLands();bitmap?.close();scenery(true);shadows?.dispose();
-   for(const a of actors.values())if(!a.rig.parent)a.body.add(a.rig);
+   for(const a of actors.values())if(a.rig&&!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }
 }

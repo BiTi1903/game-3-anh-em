@@ -1,10 +1,11 @@
-import * as T from './three.module.min.js?v=4099cc9392dd';
-import {compactSurface,raw} from './mesh-lod.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
+import {compactSurface,raw} from './mesh-lod.js?v=2c122a5ac62c';
 
 // A batch shares only the owning studio's material pool. No renderer or scene globals.
 export function meshBatch({compact,materials,mesh,cached,satinSpec}){
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
+ const batchLook=()=>cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec}));
  const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
  // Pack a skinned mesh and rigid attachments in the same bind space.
  // The original spine keeps its blended weights. Each attachment follows
@@ -109,7 +110,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   }
   if(woven||facet)return mesh(p,b,woven||facet,0,0,0);
   if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
-  mesh(proxy||p,b,cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec})),0,0,0)
+  mesh(proxy||p,b,batchLook(),0,0,0)
  }
- return {batch,snapshot,bindParts}
+ return {batch,snapshot,bindParts,batchLook}
 }

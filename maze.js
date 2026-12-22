@@ -1,15 +1,15 @@
-import {present} from './frame-meter.js?v=4099cc9392dd';
-import {nightScore} from './score.js?v=4099cc9392dd';
-import {frameBudget} from './frame-budget.js?v=4099cc9392dd';
-import {gameSurface,followPose,constrained} from './render.js?v=4099cc9392dd';
-import * as T from './three.module.min.js?v=4099cc9392dd';
-import {garden,timeCode,vanishMs,variant} from './garden.js?v=4099cc9392dd';
-import {mazeActions} from './maze-actions.js?v=4099cc9392dd';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=4099cc9392dd';
-import {hands} from './hands.js?v=4099cc9392dd';
-import {ic} from './art.js?v=4099cc9392dd';
-import {clay,grade,place} from './clay.js?v=4099cc9392dd';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=4099cc9392dd';
+import {present} from './frame-meter.js?v=2c122a5ac62c';
+import {nightScore} from './score.js?v=2c122a5ac62c';
+import {frameBudget} from './frame-budget.js?v=2c122a5ac62c';
+import {gameSurface,followPose,constrained} from './render.js?v=2c122a5ac62c';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
+import {garden,timeCode,vanishMs,variant} from './garden.js?v=2c122a5ac62c';
+import {mazeActions} from './maze-actions.js?v=2c122a5ac62c';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=2c122a5ac62c';
+import {hands} from './hands.js?v=2c122a5ac62c';
+import {ic} from './art.js?v=2c122a5ac62c';
+import {clay,grade,place} from './clay.js?v=2c122a5ac62c';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=2c122a5ac62c';
 const unit=2.43,lemon=0xffdc49;
 export const gardens=[
  ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],

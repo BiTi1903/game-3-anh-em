@@ -1,12 +1,12 @@
-import {fittingRig} from './fitting-rig.js?v=4099cc9392dd';
-import {showScenery} from './fashion-scenes.js?v=4099cc9392dd';
-import {present} from './frame-meter.js?v=4099cc9392dd';
-import * as T from './three.module.min.js?v=4099cc9392dd';
-import {petAction,petBounds} from './pets.js?v=4099cc9392dd';
-import {studio} from './models.js?v=4099cc9392dd';
-import {frameBudget} from './frame-budget.js?v=4099cc9392dd';
-import {rendererFor,software,constrained,softwareDriver} from './render.js?v=4099cc9392dd';
-import {idleSlot} from './render-idle.js?v=4099cc9392dd';
+import {fittingRig} from './fitting-rig.js?v=2c122a5ac62c';
+import {showScenery} from './fashion-scenes.js?v=2c122a5ac62c';
+import {present} from './frame-meter.js?v=2c122a5ac62c';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
+import {petAction,petBounds} from './pets.js?v=2c122a5ac62c';
+import {studio} from './models.js?v=2c122a5ac62c';
+import {frameBudget} from './frame-budget.js?v=2c122a5ac62c';
+import {rendererFor,software,constrained,softwareDriver} from './render.js?v=2c122a5ac62c';
+import {idleSlot} from './render-idle.js?v=2c122a5ac62c';
 
 // A single mobile outfit can be assembled before the touch, with no new GL
 // context, texture requests or animation loop. Park only the currently worn

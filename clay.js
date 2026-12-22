@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=4099cc9392dd';
+import * as T from './three.module.min.js?v=2c122a5ac62c';
 
 // Soft scenery for the islands. Each piece is a smooth surface with painted
 // light in its vertex colours. Everything added to one lump is one draw call,
@@ -24,6 +24,10 @@ export function tilt(x,y,z,rx=0,ry=0,rz=0,parent){
  return parent?m.premultiply(parent):m
 }
 
+export function clayLook(name){
+ const look=name==='glow'?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshLambertMaterial({vertexColors:true});
+ look.name=name;return look
+}
 export function clay(quality=1){
  const pos=[],nor=[],rgb=[],idx=[],p=new T.Vector3(),n=new T.Vector3();
  const e1=new T.Vector3(),e2=new T.Vector3(),turned=new T.Matrix3();
@@ -143,7 +147,7 @@ export function clay(quality=1){
   const g=new T.BufferGeometry();
   for(const [name,data] of [['position',pos],['normal',nor],['color',rgb]])g.setAttribute(name,new T.Float32BufferAttribute(data,3));
   g.setIndex(pos.length>196605?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
-  const m=new T.Mesh(g,glow?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshLambertMaterial({vertexColors:true}));
+  const m=new T.Mesh(g,clayLook(glow?'glow':'clay'));
   parent.add(m);return m
  }
  return {surface,ball,lathe,tube,solid,plank,arch,hoop,skirt,crown,mesh}
