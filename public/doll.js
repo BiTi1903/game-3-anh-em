@@ -338,9 +338,29 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  const likes=new Set(Array.isArray(owner.likes)?owner.likes.filter(k=>typeof k==='string').slice(-128):[]);
  const keyOf=n=>(setView?'set':slot)+':'+n;
  const selectedKey=()=>keyOf(setView?setIndex:selected(sample,slot));
- let comparing=false;
+ let comparing=false,mirrorMemo=null;
+ function syncCompare(){
+  const title=$('.mirror b'),sub=$('.mirror small'),buy=$('.wardBuy');
+  const compare=$('[data-room=compare]');
+  if(compare){
+   compare.textContent=comparing?'Thử lại':'So sánh';
+   compare.setAttribute('aria-pressed',String(comparing))
+  }
+  if(comparing){
+   if(!mirrorMemo)mirrorMemo={title:title.textContent,sub:sub.innerHTML,buy:buy.innerHTML};
+   title.textContent='Đang mặc';
+   sub.textContent='So sánh · Bấm Thử lại để mua/mặc bộ thử';
+   buy.innerHTML=btn('compare',0,'Quay lại bộ đang thử')
+  }else if(mirrorMemo){
+   title.textContent=mirrorMemo.title;
+   sub.innerHTML=mirrorMemo.sub;
+   buy.innerHTML=mirrorMemo.buy;
+   mirrorMemo=null
+  }
+  tryLook(comparing?owner.look:sample)
+ }
  function mirror(){
-  comparing=false;
+  comparing=false;mirrorMemo=null;
   const el=$('.mirror');
   el.classList.toggle('faceView',focus);
   $('[data-room=zoom]').textContent=focus?'Toàn thân':'Cận mặt';
@@ -571,8 +591,8 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    const host=$('#swatch10');
    host.className='illustrated looks';
    const packs=new Map();
-   host.innerHTML=Array.from({length:setCount},(_,rank)=>{
-    const i=setCount-1-rank;
+   const orderedSets=Array.from({length:setCount},(_,i)=>i).sort((a,b)=>tierOfSet(b,hero)-tierOfSet(a,hero)||b-a);
+   host.innerHTML=orderedSets.map(i=>{
     const item=outfitSet(user,i,saved);
     packs.set(i,item);
     const info=viewOnly?'':item.price?item.price+' vàng':'Đã có';
@@ -715,9 +735,8 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(viewOnly&&(!['outfits','category','slot','test','zoom'].includes(k)||k==='category'&&n===10))return;
   if(k==='compare'){
-   comparing=!comparing;b.textContent=comparing?'Thử lại':'So sánh';
-   b.setAttribute('aria-pressed',String(comparing));
-   tryLook(comparing?owner.look:sample);return
+   comparing=!comparing;
+   syncCompare();return
   }
   if(k==='like'){
    const key=selectedKey();

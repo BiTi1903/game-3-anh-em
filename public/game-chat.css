@@ -64,15 +64,15 @@
 #gameChat.compact :is(.gcPhrases){display:none}
 #gameChatPop{
  top:calc(max(7px,var(--notch)) + 56px);left:50%;translate:-50% 0;
- display:flex;gap:8px;align-items:center;pointer-events:none;padding:6px 12px;
- max-width:min(92vw,410px);width:max-content;font-size:14px;border-radius:16px
+ display:flex;gap:8px;align-items:center;pointer-events:none;padding:7px 13px;
+ max-width:min(92vw,420px);width:max-content;font-size:15px;border-radius:16px
 }
-#gameChatPop b{color:#ffdc75;white-space:normal;overflow-wrap:anywhere;max-width:min(48vw,17ch);flex:none}
-#gameChatPop span{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+#gameChatPop b{color:#ffdc75;white-space:normal;overflow-wrap:anywhere;max-width:min(44vw,17ch);flex:none}
+#gameChatPop span{min-width:0;overflow-wrap:anywhere;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #gameChatPop.gcReaction span{font-size:26px}
 @media(prefers-reduced-motion:no-preference){
  #gameChat{animation:gcIn .16s ease-out}
- #gameChatPop{animation:gcIn .2s ease-out, gcOut .24s ease-in 2.65s forwards}
+ #gameChatPop{animation:gcIn .2s ease-out, gcOut .24s ease-in 4.25s forwards}
  @keyframes gcIn{from{opacity:0;transform:translateY(-6px) scale(.96)}}
  @keyframes gcOut{to{opacity:0;transform:translateY(-7px)}}
 }

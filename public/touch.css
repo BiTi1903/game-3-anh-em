@@ -716,4 +716,17 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 .skyFarm .skillTiers span.active{background:#fff8df;border-color:#e5b243;box-shadow:0 1px 0 rgba(217,156,28,.2)}
 .skyFarm .skillTiers b{font-size:10.5px;color:#3f667a}
 .skyFarm .skillTiers small{font-size:11.5px;font-weight:900;color:#12425e}
+#modal .gardening .gardenPage.field{grid-template-columns:minmax(0,1fr)}
+#modal .gardening .gardenDock{min-width:0}
+@media (max-width:520px){
+ #modal .gardening .helperSkillBar{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;height:auto;min-height:42px;text-align:center}
+ #modal .gardening .helperSkillBar :is(b,small){white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ #modal .gardening .helperSkillBar .petGradeTag{display:none}
+}
+#modal .skyFarm .recipeGrid .uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:6px;min-width:0}
+#modal .skyFarm .recipeGrid .uses>*{min-width:0;max-width:100%;justify-content:center}
+#modal .skyFarm .recipeGrid .uses :is(b,small){white-space:normal;overflow-wrap:anywhere;min-width:0}
+#modal .skyFarm .recipeGrid .uses button{min-height:44px;height:auto}
+#modal .skyFarm .recipeGrid .uses .illustration{flex:none}
+
 

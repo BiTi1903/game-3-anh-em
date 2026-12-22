@@ -11,7 +11,7 @@ const resident=values=>player({farm:{nursery:2,hatched:[1,2],fed:{1:65,2:6},help
 const now=1800000000000;
 
 test('Existing fish retain progress, individuals can breed, dive and return across reloads',()=>{
- let t=aquarium({pearls:500,fish:[{id:0,meals:3},{id:1,meals:3}]},now);
+ let t=aquarium({rank:1,pearls:500,fish:[{id:0,meals:3},{id:1,meals:3}]},now);
  assert.ok(care(t,'buy',1,now));
  assert.deepEqual(t.fish.map(f=>[f.id,f.key]),[[0,0],[1,1],[1,2]]);
  assert.ok(care(t,'breed',0,now,{mate:1}));
@@ -26,9 +26,9 @@ test('Existing fish retain progress, individuals can breed, dive and return acro
  assert.equal(t.shells,1);
  assert.ok(care(t,'sell',1,now));
  assert.equal(t.fish.find(f=>f.key===2).meals,0);
- t.pearls+=60;
+ t.pearls+=200;
  assert.ok(care(t,'upgrade',0,now));
- assert.equal(fishLimit(t),5);
+ assert.equal(fishLimit(t),10);
  assert.ok(care(t,'place',2,now,{x:3,z:-.5}));
  const pearls=t.pearls;
  assert.ok(care(t,'place',2,now,{x:.4,z:.5,move:0}));
@@ -70,8 +70,8 @@ test('The press, fish and home construction share resources without repeated cha
  const u=resident();
  assert.ok(tend(u,1,'millBuild',0,0,now));
  assert.ok(tend(u,1,'press',0,0,now));
- assert.ok(!tend(u,1,'bottle',0,0,now+44999));
- assert.ok(tend(u,1,'bottle',0,0,now+45000));
+ assert.ok(!tend(u,1,'bottle',0,0,now+41999));
+ assert.ok(tend(u,1,'bottle',0,0,now+42000));
  assert.ok(tend(u,1,'syrup'));
  u.aquarium=aquarium({pearls:10});
  const t=u.aquarium;
@@ -142,7 +142,7 @@ test('Only the chosen fish evolves, keeps its bonuses on reload and earns more o
  assert.ok(care(t,'place',0,now,{move:0,x:.8,z:1}));
  assert.deepEqual(aquarium(reload(t),now).decor,[{type:0,x:.8,z:1,rank:2}]);
  t.egg={id:1,ready:now};t.pearls=100;
- while(t.fish.length<7)assert.ok(care(t,'buy',0,now));
+ while(t.fish.length<fishLimit(t)-1)assert.ok(care(t,'buy',0,now));
  assert.ok(!care(t,'buy',0,now));assert.ok(care(t,'hatch',0,now))
 });
 
@@ -157,10 +157,10 @@ test('Cultivar upgrades and Mist Dragon stack on new sowings, not existing plots
  assert.ok(tend(u,6,'mastery',1));assert.ok(!tend(u,6,'mastery',1));
  u=player(reload(u));
  assert.equal(u.farm.stock[0],3);assert.equal(u.farm.food,74);
- assert.equal(u.farm.plots[0].ready,now+15000);
+ assert.equal(u.farm.plots[0].ready,now+13050);
  assert.ok(tend(u,6,'plot',1,0,now));
- assert.equal(u.farm.plots[1].ready,now+10830);
- assert.ok(tend(u,6,'plot',1,0,now+10830));
+ assert.equal(u.farm.plots[1].ready,now+9422);
+ assert.ok(tend(u,6,'plot',1,0,now+9422));
  assert.equal(u.farm.stock[0],5);assert.equal(u.farm.food,76);
  assert.ok(tend(u,6,'millBuild'));
  assert.ok(tend(u,6,'pressUpgrade',1));

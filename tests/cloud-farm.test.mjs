@@ -99,7 +99,7 @@ test('Upgraded oven has six slots and high-level pets shorten the queue',()=>{
  assert.equal(u.farm.stars,0);
  for(let i=0;i<6;i++)assert.ok(tend(u,1,'cook',0,0,100));
  assert.equal(tend(u,1,'cook',0,0,100),false);
- assert.equal(u.farm.queue.at(-1).ready,100+6*Math.ceil(recipes[0].seconds*.75)*1000)
+ assert.equal(u.farm.queue.at(-1).ready,100+6*Math.ceil(recipes[0].seconds*75*92/10000)*1000)
 });
 
 test('Retired pieces are removed from saves and favorites without a refund or a new charge',()=>{

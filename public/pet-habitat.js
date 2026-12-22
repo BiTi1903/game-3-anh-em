@@ -724,20 +724,20 @@ export function habitatScene(user){
    tools.parentNode.classList.toggle('expanded',on)
   }
   let wheelZoom,wheelPitch;
+  function commitWheel(){
+   wheelFrame=0;
+   if(wheelPitch===undefined&&wheelZoom===undefined)return;
+   if(wheelPitch!==undefined){pitch=wheelPitch;wheelPitch=undefined}
+   if(wheelZoom!==undefined){zoom=wheelZoom;wheelZoom=undefined;if(zoom<=1)panX=panZ=0}
+   previous=transition=null;
+   frameIsland()
+  }
   host.onwheel=e=>{
    if(quest||paused||e.target.closest('button')||!e.deltaY)return;
    e.preventDefault();
-   if(e.shiftKey){
-    wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
-    if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{
-     wheelFrame=0;changePitch(wheelPitch);wheelPitch=undefined
-    });
-    return
-   }
-   wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
-   if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{
-    wheelFrame=0;changeZoom(wheelZoom);wheelZoom=undefined
-   })
+   if(e.shiftKey)wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
+   else wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
+   if(!wheelFrame)wheelFrame=requestAnimationFrame(commitWheel)
   };
   host.onpointerdown=e=>{
    led=false;

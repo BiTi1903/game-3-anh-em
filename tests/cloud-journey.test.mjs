@@ -38,7 +38,7 @@ test('Trip level is fixed at dispatch and a legacy trip can return once',()=>{
 });
 test('Preview accounts for each pot, crop, floor, helper and a single watering credit',()=>{
  const u=garden({helper:6,mastery:{6:2},research:[3],drops:1,pots:{3:{rank:2},4:{rank:2}}});
- assert.equal(growTime(u.farm,0,3),Math.round(15000*.8*.8*.76*.9*.75));
+ assert.equal(growTime(u.farm,0,3),Math.round(15000*.8*.8*.76*.9*.92*.75));
  for(const i of [3,4]){
   const ms=growTime(u.farm,0,i);
   assert.ok(tend(u,6,'plot',i,0,now));

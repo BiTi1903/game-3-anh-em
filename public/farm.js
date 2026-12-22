@@ -87,9 +87,20 @@ export function activePetSkill(f){
  if(!id||!f.hatched?.includes(id))return null;
  return petSkill(id,petLevel({farm:f},id),!!f.awakened?.includes(id))
 }
+export function cookSeconds(recipe,level,skill){
+ const pct=skill?.kind==='cook'?skill.value:0;
+ const rate=level>=8?75:100;
+ return Math.max(3,Math.ceil(recipe.seconds*rate*(100-pct)/10000))
+}
+export function routeSeconds(seconds,skill){
+ const pct=skill?.kind==='expedition'?skill.value:0;
+ return Math.max(20,Math.ceil(seconds*(100-pct)/100))
+}
+export const orderStars=(base,skill)=>base+(skill?.kind==='order'?skill.value:0);
+export const routeStars=(route,level,skill)=>route.stars+Math.floor(level/2)+(skill?.kind==='expedition'?skill.extra:0);
 export const pressSeconds=f=>{
  const base=45-10*f.pressRank,sk=activePetSkill(f);
- return sk?.kind==='cook'?Math.max(5,Math.ceil(base*(1-sk.value/100))):base
+ return sk?.kind==='cook'?Math.max(5,Math.ceil(base*(100-sk.value)/100)):base
 };
 export const pressCost=f=>f.pressRank<2?8*(f.pressRank+1):0;
 export const costOfBarn=f=>6+f.barn*4;
@@ -478,7 +489,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else if(action==='meal'){
   if(!owns(id)||!petDiet(id).includes(index))return false;
   const grown=level===levels.length;
-  if(grown&&farm.games[id][4]>now)return false;
+  if(grown&&(farm.games[id][4]>now||farm.affection[id]>=100))return false;
   if(!spend([[index,1]]))return false;
   if(grown)farm.games[id][4]=now+30000;
   else farm.fed[id]+=mealGain(farm,id,index);
@@ -711,13 +722,11 @@ function applyStep(user,farm,id,action,index,crop,now){
   for(const i of pair)farm.goods[i]--;
   const tank=aquarium(user.aquarium,now);
   tank.pearls+=8+index*4;user.aquarium=tank;
-  const bonusStars=helperSkill?.kind==='order'?helperSkill.value:0;
-  farm.stars+=5+index+bonusStars;farm.cargoCount++;record('delivered')
+  farm.stars+=orderStars(5+index,helperSkill);farm.cargoCount++;record('delivered')
  }else if(action==='cook'){
   const recipe=recipes[index];
   if(!recipe||farm.queue.length>=3+farm.oven||!spend(recipe.uses))return false;
-  const cookScale=helperSkill?.kind==='cook'?1-helperSkill.value/100:1;
-  const duration=Math.max(3,Math.ceil(recipe.seconds*(level>=8?.75:1)*cookScale));
+  const duration=cookSeconds(recipe,level,helperSkill);
   farm.queue.push({index,ready:Math.max(now,farm.queue.at(-1)?.ready||0)+duration*1000})
  }else if(action==='take'){
   if(!farm.queue.length||farm.queue[0].ready>now)return false;
@@ -726,8 +735,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.harvests<3)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
-  const bonusStars=helperSkill?.kind==='order'?helperSkill.value:0;
-  farm.stars+=order[2]+bonusStars;user.coins=(user.coins||0)+6;user.xp=(user.xp||0)+1;record('delivered')
+  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+6;user.xp=(user.xp||0)+1;record('delivered')
  }else if(action==='upgrade'||action==='oven'){
   const barn=action==='upgrade',cost=barn?costOfBarn(farm):costOfOven(farm);
   if(farm.stars<cost||(barn?farm.barn>=6:farm.oven>=3))return false;
@@ -793,13 +801,12 @@ function applyStep(user,farm,id,action,index,crop,now){
   const route=routes[index];
   if(!route||level<route.level||farm.trip||away(farm,id))return false;
   const sk=petSkill(id,level,farm.awakened.includes(id));
-  const tripSec=sk?.kind==='expedition'?Math.max(20,Math.ceil(route.seconds*(1-sk.value/100))):route.seconds;
-  farm.trip={id,index,level,ready:now+tripSec*1000}
+  farm.trip={id,index,level,ready:now+routeSeconds(route.seconds,sk)*1000}
  }else if(action==='return'){
   if(!farm.trip||farm.trip.pending||farm.trip.ready>now)return false;
   const route=routes[farm.trip.index];
   const sk=petSkill(farm.trip.id,farm.trip.level,farm.awakened.includes(farm.trip.id));
-  farm.stars+=route.stars+Math.floor(farm.trip.level/2)+(sk?.kind==='expedition'?sk.extra:0);
+  farm.stars+=routeStars(route,farm.trip.level,sk);
   farm.food+=route.food;farm.seeds+=1+farm.trip.index;
   if(farm.trip.id===12)farm.seeds+=farm.mastery[12];
   if(farm.trip.id===20&&farm.mastery[20]){

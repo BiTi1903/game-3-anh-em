@@ -428,7 +428,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    (rich||user.farm?.food?row('Thức ăn vườn',amount('food',user.farm.food,true),btn('rich',rich?'Dùng cám':'Dùng đồ vườn')):'')+
    (rich&&user.farm?.nectar?row('Mật','+3 ngọc/bữa',btn('syrup',syrup?'Đang bật':'Đang tắt')):'')+
    '<details><summary>Đặc tính &amp; thưởng</summary><p>'+temperaments[nature(f)]+' · '+markings[f.mark]+' · Hợp '+biomes[neededRank(f.id)+1]+' (+1 thân/bữa)</p>'+
-   '<p>Cho ăn 3 bữa lên 1 cấp. Sức khỏe ≥70% và vui ≥50% thưởng thêm 2 ngọc mỗi bữa.</p>'+
+   '<p>Có thể ăn sau 5 phút. Thưởng thêm 2 ngọc khi đói từ 25%, khỏe từ 70%, vui từ 50%.</p>'+
    (nature(f)===2?'<p>Có bạn cùng loài trong bể thưởng thêm 1 ngọc.</p>':'')+'</details>'+
    (access&4?'<details class="refuge" data-list="reserve"><summary>Bể phụ · '+tank.reserve.length+'/20</summary>'+
    row(fishName(f),'An toàn · Không tích ngọc',btn('shelter','Chuyển vào',f.key,!free(f)||tank.reserve.length>=20||tank.fish.length<=(tank.dive?2:1)))+'</details>'+
