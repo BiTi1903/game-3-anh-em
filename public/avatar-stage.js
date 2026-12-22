@@ -104,7 +104,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    guestFrame=0;
    const {p,old,key}=queue.shift();
    if(old){guests.clear(old.a);old.a.removeFromParent()}
-   guests??=studio({compact:true,avatar:'guest'});
+   guests??=studio({compact:true,avatar:'guest',skinned:!renderer.cpu});
    const other=guests.chef(scene,p.hero,p.look,'',true,false);
    other.bounds=new T.Box3().setFromObject(other.a);
    other.key=key;others.set(p.id,other);

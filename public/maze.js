@@ -296,7 +296,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  musicLabel();
  const pacing=frameBudget({floor:.625,software:renderer.cpu?48:0});
  const brightness=.55+(user.mazeLight??45)*.01;
- const S=studio({compact:true}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
+ const S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
  let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,won=false,look;
  let stickId=null,joy={x:0,y:0},room=code(),arms,actions,ready=false,crossed=false,now=0;
@@ -510,6 +510,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  if(renderer.cpu||!renderer.compileAsync)show();
  else{
   $('#mGuide').textContent='Đang mở mê cung…';
+  // Friends walk in later. Link their shaders now, along with the maze.
+  if(people().length>1)S.rigProbe(scene);
   renderer.compileAsync(scene,camera).then(show,show);
   // A driver that never reports back must not keep the player outside.
   setTimeout(show,3000)

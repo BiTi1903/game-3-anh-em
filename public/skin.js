@@ -41,6 +41,7 @@ export function skinSurface(parent,rows,segments=12){
  const mesh=new T.Mesh(geo,new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:0x302536}));
  mesh.name='skin';parent.add(mesh);
  if(!bindings.size)return mesh;
+ mesh.userData.rings=Array.from(bindings,([joint,bands])=>({joint,bands}));
  // Update only changed joints. Both the CPU and WebGL renderers consume
  // the same positions, including in photos and halfway through a pose.
  // Partial rotations keep the radius of each joint even in a tight pose.

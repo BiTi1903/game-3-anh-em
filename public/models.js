@@ -26,7 +26,7 @@ export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}){
+export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false}={}){
  const detail=avatarDetail(avatar,compact);
  const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
@@ -135,9 +135,9 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- const {batch,snapshot,bindParts,batchLook,unlitLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
+ const {batch,snapshot,bindParts,joinRig,rigProbe,batchLook,unlitLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
-  p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
+  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
  function dispose(p){fabrics.dispose();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  function plant(p,x,y,z,s=1,c=ivory){
@@ -859,9 +859,15 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
   }
   shade(a,0,.01,0,1.26,.82);
   sparkles(near,unlitLook());
+  if(skinned){
+   // Limbs are modelled on straight joints, so that is how they are bound.
+   const extent=new T.Box3().setFromObject(near).applyMatrix4(near.matrixWorld.clone().invert());
+   for(const joint of [...limbs,...wrists,...knees])joint.rotation.set(0,0,0);
+   joinRig(near,effects,extent);move(null,false,null)
+  }
   return actor
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,clear,dispose,icon,petModel}
 }
