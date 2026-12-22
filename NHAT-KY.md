@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Cân bằng cám, phần ăn, ngọc và thêm bán cá
 
-PR_LINK
+[PR 20](https://github.com/BiTi1903/game-3-anh-em/pull/20)
 
 - **Đặt lại cám và phần ăn của mọi người chơi.** Lần đầu bản lưu nạp vào bản này, phần ăn về 20 (người chưa hái cây nào giữ mức đang có, tối đa 20), cám về đầy phần tự hồi theo cấp bể (5–25 viên) và dự trữ về 0. Sao, ngọc, nông sản, món trong kho, cá và Pet giữ nguyên. Số cũ nằm lại trong bản lưu ở `farm.foodBefore` và `aquarium.rations.before`. Dấu đã đặt lại là `farm.foodRule` và `aquarium.rations.rule`, lấy từ `foodRule` trong `public/fish-food.js`, nên mỗi bản lưu chỉ bị đặt lại một lần.
 - **Nguồn cám.** Tự hồi 1 viên mỗi 20 phút thay vì 3 phút, tức 72 viên một ngày. Bể 20 cá ăn khoảng 60 viên.
