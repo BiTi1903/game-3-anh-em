@@ -250,7 +250,8 @@
 #modal .skyFarm.mapView .gardenPage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0;background:linear-gradient(165deg,#72bfe9 12%,#96ddf0 43%,#f9e2c8)}
 .clearing{position:relative;isolation:isolate;overflow:hidden;container-type:size;border-radius:17px;background:var(--mist)}
 .clearing .livePets{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
-#modal .skyFarm .wanderer{position:absolute;left:0;top:0;display:grid;align-items:end;justify-items:center;border-radius:15px;background:none;border:none;box-shadow:none;padding:0}
+/* A fixed box. The scene only scales it, and the label and mood undo that scale. */
+#modal .skyFarm .wanderer{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;display:grid;align-items:end;justify-items:center;border-radius:15px;background:none;border:none;box-shadow:none;padding:0}
 #modal .skyFarm .wanderer small{border-radius:18px;background:var(--ink);color:white;padding:3px 8px;z-index:1;white-space:nowrap;border:1px solid white;margin-top:-7%}
 #modal .skyFarm .wanderer.chosen small{background:#ffec94;color:#603421}
 #modal .skyFarm .arrange{position:absolute;right:8px;top:8px;min-height:30px;font-size:.9em;padding:3px 10px}
@@ -302,8 +303,8 @@
 .clearing .orbit{position:absolute;top:7px;left:7px;display:flex;gap:3px}
 #modal .skyFarm .orbit button{padding:4px 8px;min-height:30px;font-size:.9em}
 #modal .skyFarm .orbit button[aria-label]{width:31px;padding:0;font-size:17px}
-#modal .skyFarm .wanderer{pointer-events:auto;cursor:pointer}
-#modal .skyFarm .wanderer small{line-height:1;padding:2px 5px;margin:0;position:absolute;top:85%}
+#modal .skyFarm .guestIsland .wanderer{pointer-events:auto;cursor:pointer}
+#modal .skyFarm .wanderer small{line-height:1;padding:2px 5px;margin:0;position:absolute;top:85%;scale:var(--unscale,1);transform-origin:50% 0}
 .clearing .livePets{cursor:grab}
 .clearing:active .livePets{cursor:grabbing}
 @media(max-height:410px){
@@ -420,7 +421,7 @@
 .skyFarm .bond{padding:9px;background:#f9f2e2;border-radius:14px;line-height:1.45;text-align:center}
 .skyFarm .bond b{color:#ac3862}
 .skyFarm .bond .farmTools{margin-top:6px}
-.skyFarm .wanderer[data-mood]:not([data-mood=""])::after{content:attr(data-mood);position:absolute;bottom:90%;background:#fffdf3;padding:3px 8px;border-radius:12px;color:#a13753}
+.skyFarm .wanderer[data-mood]:not([data-mood=""])::after{content:attr(data-mood);position:absolute;bottom:90%;scale:var(--unscale,1);transform-origin:50% 100%;background:#fffdf3;padding:3px 8px;border-radius:12px;color:#a13753}
 .skyFarm canvas.golden{filter:drop-shadow(0 0 8px #ffe767) saturate(1.16)}
 .petStage .petToy{position:absolute;z-index:4;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 22%,white,#ff8db0 45%,#bd3667);pointer-events:none}
 .petStage .petToy.ball{width:14%;background:radial-gradient(circle at 33% 22%,#fff9,transparent 66%),conic-gradient(#e4444d 25%,#ffefb6 0 50%,#328cbe 0 75%,#ffd14f 0)}
@@ -597,7 +598,7 @@
 .deskMode .petHome{display:none}
 .deskMode .farmLayout{grid-template:100% / minmax(0,1fr)}
 .deskMode .gardenPage{grid-area:1 / 1}
-#modal .skyFarm .wanderer.labelAbove small{top:auto;bottom:99%}
+#modal .skyFarm .wanderer.labelAbove small{top:auto;bottom:99%;transform-origin:50% 100%}
 #modal .skyFarm .bond [data-farm=gild]{display:block;width:100%;margin:0 0 7px}
 #modal .skyFarm .bond [data-farm=gild] small{display:block}
 #modal .skyFarm .farmPopup[open]:has(.buildPanel){display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);width:min(96vw,820px);max-height:94dvh;padding:11px 13px;gap:8px;overflow:hidden}

@@ -19,7 +19,7 @@ const paths=[null,
  [11,'bond','stock','jobs',35],     [9,'meal','stars','delivered',36]
 ];
 const goals={cooked:'Nấu món',delivered:'Giao hàng',jobs:'Việc trên đảo',trips:'Thám hiểm',harvests:'Điểm vườn'};
-const crops={food:'+5 thức ăn',stock:'+1 nông sản',stars:'+1 sao',seeds:'+1 hạt hiếm',drops:'+1 giọt sương'};
+const crops={food:'+5 phần ăn/30 phút',stock:'+1 nông sản',stars:'+1 sao',seeds:'+1 hạt hiếm',drops:'+1 giọt sương'};
 export function companionPath(id,rank){
  if(!paths[id])return null;
  const [fish,kind,crop,task,goal]=paths[id];

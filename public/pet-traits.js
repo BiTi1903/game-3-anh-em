@@ -67,7 +67,7 @@ export const petGrade=id=>gradeTable[id-1]??0;
 
 const workScale={
  speed:[5,8,11,14,18],
- food:[2,3,5,7,10],
+ food:[1,1,2,2,3],
  stars:[1,1,2,3,5]
 };
 
@@ -131,7 +131,7 @@ export function skillText(kind,value,extra=0){
  if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';
  if(kind==='order')return '+'+value+' sao mỗi đơn hàng / tàu / khách';
  if(kind==='lucky')return '+'+value+'% tỷ lệ cây đột biến hiếm';
- if(kind==='bounty')return '+'+value+' phần ăn mỗi chậu thu hoạch';
+ if(kind==='bounty')return '+'+value+' phần ăn mỗi 30 phút cây lớn';
  if(kind==='water')return 'Tưới nước giảm '+value+'% thời gian chờ';
  if(kind==='pearl')return '+'+value+'% ngọc cá khi thu sò bể cá';
  if(kind==='expedition')return 'Thám hiểm nhanh '+value+'%'+(extra?' · +'+extra+' sao':'');
@@ -141,7 +141,7 @@ export function skillText(kind,value,extra=0){
 // The badge colour is shared by the hatchery, portraits and the live model.
 export const inheritance={
  speed:{color:0x78dbff,bonus:'làm nhanh hơn 6%'},
- food:{color:0x7ed689,bonus:'+2 phần ăn'},
+ food:{color:0x7ed689,bonus:'+1 phần ăn'},
  stars:{color:0xffaf64,bonus:'+1 sao'}
 };
 export const inherited=id=>inheritance[traits[id]?.stat];

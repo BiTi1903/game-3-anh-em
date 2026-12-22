@@ -8,8 +8,8 @@ const steps=[
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
  ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
- ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm biểu tượng Pet ở cột trái để cho ăn. Chạm lại để bỏ chọn.'],
- ['#hobbies [data-act=fish]','fish',places.fish,'<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
+ ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.'],
+ ['#hobbies [data-act=fish]','fish',places.fish,'Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.'],
  ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
  ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];

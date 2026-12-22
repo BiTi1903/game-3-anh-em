@@ -65,11 +65,28 @@ async function replay(db,id,previous,steps,now,updated,adapt=false){
  }catch{return false}
 }
 
+// A page opened before the food rules changed drops the fields it does not
+// know. Copy only those it left out. The replay below still has to match.
+function keepFoodRule(previous,next){
+ const farm=previous?.farm,bag=previous?.aquarium?.rations;
+ if(farm?.foodRule&&next.farm&&next.farm.foodRule===undefined){
+  for(const k of ['foodRule','foodBefore','crumbs'])if(farm[k]!==undefined)next.farm[k]=farm[k]
+ }
+ const sent=next.aquarium;
+ if(!bag?.rule||!sent?.rations||sent.rations.rule!==undefined)return;
+ for(const k of ['rule','before'])if(bag[k]!==undefined)sent.rations[k]=bag[k];
+ for(const f of Array.isArray(sent.fish)?sent.fish:[]){
+  const old=previous.aquarium.fish?.find(o=>o.key===f?.key);
+  if(old?.diet&&f.diet===undefined)f.diet=old.diet
+ }
+}
+
 export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),updated=now){
  if(!Array.isArray(steps)||steps.length>1200||'_steps' in next)return false;
  if((next.worldSeq??0)!==(previous?.worldSeq??0)+steps.length)return false;
  const actor=await replay(db,id,previous,steps,now,updated);
  if(!actor)return false;
+ keepFoodRule(previous,next);
  try{
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(actor.islandSeason!==next.islandSeason||!equal(actor.islandArchive,next.islandArchive))return false;

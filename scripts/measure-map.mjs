@@ -82,7 +82,7 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
   const count=full?60:15;
   const farm={
    nursery:2,hatched:full?Array.from({length:32},(_,i)=>i+1):[1,2,3,4,5,6,7,8,9,22,23],
-   harvests:full?480:85,fed:{1:65,2:6},tutorial:true,food:5,stock:Array(10).fill(3),
+   harvests:full?480:85,fed:{1:65,2:6},tutorial:true,food:5,foodRule:1,stock:Array(10).fill(3),
    expanded:full?Array.from({length:15},(_,i)=>i):[],
    plots:Array.from({length:count},(_,i)=>({crop:i%(full?15:5),ready:Date.now()-30000}))
   };

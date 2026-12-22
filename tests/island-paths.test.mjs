@@ -71,7 +71,7 @@ test('Resident gates, completed jobs and distinct bonuses apply to all four isla
   assert.equal(four.seconds,Math.ceil(seconds*.8));
   assert.ok(tend(user,pet,'buildIsland',area,0,now));
   const five=prize();
-  assert.deepEqual(['food','seeds','stars'].map(k=>five[k]-four[k]),[[6,0,0],[0,2,0],[0,0,3],[0,1,2]][area]);
+  assert.deepEqual(['food','seeds','stars'].map(k=>five[k]-four[k]),[[2,0,0],[0,2,0],[0,0,3],[0,1,2]][area]);
   assert.equal(user.farm.stars,0);
   const stat=islandStatus(user.farm,area,now);
   assert.equal(stat.slots,12);assert.equal(stat.rank,5);

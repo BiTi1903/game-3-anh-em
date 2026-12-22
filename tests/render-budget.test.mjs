@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {software} from '../public/render.js';
 import {frameBudget} from '../public/frame-budget.js';
-import {terrainWindow,terrainPadding,minIslandZoom} from '../public/terrain-view.js';
+import {terrainWindow,terrainPadding,minIslandZoom,islandFrame,islandPicture,islandShots,wideScene,defaultIslandPitch} from '../public/terrain-view.js';
 import * as T from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
 import {swimmer} from '../public/reef-models.js';
@@ -247,4 +247,25 @@ test('Dressing an outfit does not cost the mirror its resolution',()=>{
  assert.equal(plan.scale,1);
  for(let i=0;i<30;i++)plan.due(now+=120);
  assert.ok(plan.scale<1)
+});
+
+test('the waiting picture lies on the same coast as the live island on every screen',()=>{
+ for(const [w,h] of [[390,844],[360,640],[844,390],[568,320],[1280,760],[1024,768]])for(const rank of [1,3,5]){
+  const {half,rx,rz,lift}=islandFrame(w,h,rank),view=new T.OrthographicCamera(-half*w/h,half*w/h,half+lift,lift-half,.01,80);
+  view.position.set(0,30*Math.sin(defaultIslandPitch),30*Math.cos(defaultIslandPitch));view.lookAt(0,0,0);view.updateMatrixWorld();
+  const p=islandPicture(0,w,h,rank),shot=islandShots[p.src.includes('wide')?'wide':'tall'];
+  const baked=new T.OrthographicCamera(-shot.x,shot.x,shot.y+shot.up,shot.up-shot.y,.1,60);
+  baked.position.set(0,20*Math.sin(defaultIslandPitch),20*Math.cos(defaultIslandPitch));baked.lookAt(0,0,0);baked.updateMatrixWorld();
+  for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.6,.7]]){
+   const live=new T.Vector3(x*rx,0,z*rz).project(view),still=new T.Vector3(x*shot.rx,0,z*shot.rz).project(baked);
+   assert.ok(Math.abs((1+live.x)*w/2-p.left-(1+still.x)*p.width/2)<.5);
+   assert.ok(Math.abs((1-live.y)*h/2-p.top-(1-still.y)*p.height/2)<.5)
+  }
+ }
+});
+
+test('scenery detail follows the size of the view and the player, not its shorter side',()=>{
+ assert.equal(wideScene('auto',390,844),false);assert.equal(wideScene('detail',390,844),true);
+ assert.equal(wideScene('auto',1280,600),true);assert.equal(wideScene('auto',768,1024),true);
+ assert.equal(wideScene(undefined,932,430),false)
 });

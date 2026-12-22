@@ -5,13 +5,47 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 ## 22/12/2026 · Bỏ video xem trước, mở khóa 90 FPS, đồng bộ giao diện & tối ưu Đảo San Hô (đẩy thẳng main, không có PR)
 
 - **Bỏ video xem trước.** Gỡ 6 clip xem trước 5 giây, `public/clips.js`, `public/clips.css`, `scripts/check-clips.mjs` và các lời gọi ở `public/index.html`, `public/island.js`, `public/pet-farm.js`, `public/preferences.js`.
-- **Mở khóa 90 FPS.** Thêm `highRefreshCap()` trong `public/render.js` và nối `max: highRefreshCap()` vào `frameBudget` ở `public/scene-surface.js`, `public/avatar-stage.js`, `public/play.js`, `public/maze.js`, `public/restaurant.js`, `public/hand-room.js`, `public/photo.js`, `public/booth.js` để thiết bị mạnh tự động nâng lên 90 FPS và hạ về 60 FPS nếu khựng.
+- **Mở khóa 90 FPS.** Thêm `highRefreshCap()` trong `public/render.js` và nối `max: highRefreshCap()` vào `frameBudget` ở `public/scene-surface.js`, `public/avatar-stage.js`, `public/play.js`, `public/maze.js`, `public/restaurant.js`, `public/hand-room.js`, `public/photo.js`, `public/booth.js`, `public/bloom.js` để thiết bị mạnh tự động nâng lên 90 FPS và hạ về 60 FPS nếu khựng.
 - **Đồng bộ giao diện & viền nút.** Bổ sung viền rõ (`1.5px`), căn đều chữ/kích thước nút cho Đơn vườn, Tàu mây (3 cột đều), Đạo cụ tăng tốc (lưới 3 cột + icon sao/phần ăn), Bảng xếp hạng (lưới 2×4 / 4×2 đối xứng) và hộp thoại Đảo San Hô (`public/islands.css`, `public/farm.css`, `public/touch.css`, `public/duels.css`, `public/island-theme.css`, `public/lagoon.css`, `public/pet-farm.js`).
 - **Icon cám ở Đảo San Hô.** Nâng cấp icon `.r-feed` và hiển thị icon cám kèm số lượng ở thanh trên cùng lẫn ví trong sổ cá (`public/fish.js`, `public/touch.css`, `public/islands.css`).
 - **Cá bơi êm hơn & biểu hiện khi đói.** Kéo dài hành trình bơi và ưu tiên bơi thẳng thay vì quay đầu giữa bể (giảm >50% lần xoay) ở `public/reef.js`; cá đói nhiều bơi chậm, nổi lên gần mặt nước và hiện bong bóng suy nghĩ hình cám (đỏ + `!` khi đói lả) ở `public/reef.js`, `public/lagoon.css`.
 - **Giao diện & logic Lai tạo cá.** Tự chọn cá bố/mẹ cấp 2 đủ điều kiện, bổ sung thanh chọn cá bố/mẹ trực tiếp ngay trong tab Lai tạo (`breedPick`), sắp xếp cặp sẵn sàng và công thức lai loài mới lên đầu kèm thẻ nhận diện (`public/fish.js`, `public/lagoon.css`).
 - **Đàn cá & Nâng bậc.** Bỏ 2 bộ lọc "Đến bữa" và "Hiếm" ở Đàn cá (giữ "Tất cả" và "Nâng bậc"), thiết kế lại thẻ Nâng bậc với tiến trình 5 bậc, quyền lợi bậc kế tiếp và danh sách điều kiện đạt/thiếu rõ ràng (`public/fish.js`, `public/fish-guide.js`, `public/touch.css`, `public/lagoon.css`, `scripts/check-ui.mjs`).
 - Chưa kiểm tra: điện thoại thật, màn hình 90/120Hz phần cứng thật, iPhone, ứng dụng Android, phòng trực tuyến. Không thay APK.
+
+## 22/12/2026 · Cân bằng cám, phần ăn, ngọc và thêm bán cá
+
+[PR 20](https://github.com/BiTi1903/game-3-anh-em/pull/20)
+
+- **Đặt lại cám và phần ăn của mọi người chơi.** Lần đầu bản lưu nạp vào bản này, phần ăn về 20 (người chưa hái cây nào giữ mức đang có, tối đa 20), cám về đầy phần tự hồi theo cấp bể (5–25 viên) và dự trữ về 0. Sao, ngọc, nông sản, món trong kho, cá và Pet giữ nguyên. Số cũ nằm lại trong bản lưu ở `farm.foodBefore` và `aquarium.rations.before`. Dấu đã đặt lại là `farm.foodRule` và `aquarium.rations.rule`, lấy từ `foodRule` trong `public/fish-food.js`, nên mỗi bản lưu chỉ bị đặt lại một lần.
+- **Nguồn cám.** Tự hồi 1 viên mỗi 20 phút thay vì 3 phút, tức 72 viên một ngày. Bể 20 cá ăn khoảng 60 viên.
+- **Nguồn phần ăn** (`public/farm-catalog.js`, `public/farm.js`). Xay trả ít hơn, cây ngắn ngày cần 2–3 cây một mẻ. Món nấu, ca làm trên đảo, thám hiểm, mật dâu và đổi hạt hiếm đều giảm. Thưởng phần ăn khi hái tính theo thời gian cây lớn, phần lẻ cộng dồn ở `farm.crumbs`. Mỗi ca nhận tối đa 8, 10, 15 hoặc 24 phần. Kho thức ăn chứa 100–250 phần theo cấp kho, thiếu chỗ thì chưa xay hay đổi món.
+- **Bốn món ăn** (`dishes` trong `public/fish-food.js`): Cám viên no 8 giờ, Rau vườn 12 giờ, Bánh tảo 18 giờ, Tiệc biển 24 giờ. Trước đây món nào cũng no 6 giờ. Chọn món ngay trên thanh dưới khi đang cho ăn hoặc trong bảng Thức ăn. Cá ăn lại sau một phần tư thời gian no, riêng cá cấp 1 sau 5 phút để lớn nhanh. Từ lúc hết no đến lúc đói lả vẫn là 42 giờ. Sảnh chỉ nhắc "Cho ăn" khi cá đói từ một nửa.
+- **Pet cấp 10** no 8–24 giờ theo nông sản, trước đây ăn lại sau 30 giây. Pet đang lớn ăn như cũ để không chậm lên cấp.
+- **Ngọc theo thời gian** gấp ba: 3–21 ngọc mỗi giờ một cá, trước là 1–7. Vỏ trai chứa 720–6.000 ngọc theo cấp bể, trước là 720 ở mọi cấp.
+- **Bán cá** ở Cửa hàng và trong bảng thông tin cá, có hỏi lại. Giá theo cấp, tối đa khoảng nửa giá mua, cộng thêm khi tiến hóa hoặc ánh kim. Bán được cá trong bể phụ. Không bán được con cuối cùng hoặc con đang lặn.
+- **Mua cá** thì cá rơi từ trên mặt nước xuống rồi mới bơi (`public/reef.js`, `public/tank-view.js`). Máy bật giảm chuyển động thì cá hiện ngay.
+- **Bỏ nút "Cho cả đàn ăn"** và `feedSchool` trong `public/world.js`. Bước `school` trong nhật ký cũ vẫn phát lại được. "Cho cả đảo ăn" ở Đảo Pet giữ nguyên.
+- `worker/world.js`: trang mở từ trước bản này không gửi các dấu mới, máy chủ tự bù từ bản đã lưu để không từ chối lần lưu hồ sơ của họ.
+- Tính thử bằng luật cũ và mới với cùng kịch bản: người chơi vừa (12 cá, 3 lần vào, 40 phút một ngày) từ dư khoảng 6.000 phần ăn mỗi ngày còn dừng ở mức đầy kho 175, ngọc từ khoảng 1.500 lên 3.000 một ngày. Người chơi rất nhiều (20 cá cấp cao, cho ăn mỗi 5 phút suốt 2 giờ) có tổng ngọc giảm khoảng 10% vì cá ăn ít bữa hơn, phần theo thời gian thì tăng 3,5 lần.
+- Bài kiểm tra: sửa kỳ vọng của 28 bài theo số mới, không xóa bài nào. Bài về nút "Cho cả đàn ăn" đổi thành cho từng con ăn. Thêm 4 bài ở `tests/batch-care.test.mjs` và 2 bài ở `scripts/check-islands.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, bản lưu thật của người chơi, cân bằng khi nhiều người chơi thật trong vài ngày.
+
+## 22/12/2026 · Đảo Mây, Đảo Pet, Đảo San Hô: nhẹ hơn khi zoom, chọn pet bằng danh sách
+
+[PR 21](https://github.com/BiTi1903/game-3-anh-em/pull/21)
+
+- **Đảo Pet, zoom.** Khung của mỗi pet giữ cố định 100 px, vị trí và độ lớn chỉ đổi bằng `transform` (`public/pet-habitat.js`, `public/farm.css`). Trong lúc chụm hoặc kéo, nền dùng lại bản đã vẽ và pet không được chọn tạm đứng dáng. Cả hai nét lại 150 mili giây sau khi dừng tay.
+- **Đảo Pet, chọn pet.** Chỉ chọn được trong danh sách. Chạm vào pet trên đảo không đổi lựa chọn nữa. Khi có pet được chọn, các pet khác cập nhật dáng mỗi 80 mili giây.
+- **Độ chi tiết.** Bỏ ngưỡng cạnh màn hình 640. Pet đang chọn dùng model đầy đủ khi hiện từ 230 điểm ảnh trên máy đủ sức, trở lại bản gọn khi dưới 190. Cảnh rộng tính theo diện tích hiển thị hoặc mức đồ họa Cao (`wideScene` trong `public/terrain-view.js`).
+- **Ảnh chờ Đảo Pet.** `islandFrame` và `islandPicture` trong `public/terrain-view.js` đặt ảnh chờ đúng khung của camera 3D, nền chờ cùng màu biển. Có thêm bộ ảnh ngang `public/art/haven-wide-0..3.webp`. Dựng lại cả hai bộ bằng `scripts/island-atlas.mjs`.
+- **Đảo San Hô.** Bong bóng di chuyển trong vertex shader, máy không có GPU vẫn tính bằng CPU. Cá cùng loài, cùng dáng dùng chung hình học và xương riêng (`public/reef-models.js`). Model cá đổi ở mức zoom 1,42 khi vào và 1,28 khi ra, nên không đổi qua lại (`public/reef.js`).
+- **Màn ngang thấp.** Danh sách pet xếp hai cột, hiện đủ 8 con. Bảng công cụ của Đảo Mây gọn trong một màn, nút mùa chuyển xuống hàng liên kết (`public/islands.css`, `public/pet-farm.js`).
+- **Hướng dẫn.** Sửa lời nhắc cho cá ăn và chọn pet trong `public/tour.js`, `public/fish.js` và README.
+- Bài kiểm tra đọc độ lớn của pet từ `transform` thay cho chiều rộng, và kiểm tra rằng chạm pet trên đảo không đổi lựa chọn. Thêm bài cho ảnh chờ, bong bóng và hình cá dùng chung.
+- Đo bằng Chromium mô phỏng điện thoại, CPU chậm 4 lần, không có GPU: khi zoom Đảo Pet, thời gian tính bố cục mỗi khung từ khoảng 2,3 còn 1,3 mili giây. FPS gần như không đổi, 57 đến 59 ở cả hai bản. Bể cá không còn gửi lại dữ liệu bong bóng mỗi khung (trước là 12 đến 13 KB).
+- Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, iPhone, ứng dụng Android. Không thay APK.
 
 ## 22/12/2026 · Thay đồ không đứng hình, nhân vật nhẹ hơn
 

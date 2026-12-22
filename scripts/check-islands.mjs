@@ -18,10 +18,10 @@ async function game(t,viewport){
   const now=Date.now(),ids=Array.from({length:16},(_,i)=>i+1);
   const growing=crop=>({crop,ready:now+400000,start:now-60000});
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
-   tutorial:true,harvests:62,opened:3,stars:21,food:15,barn:5,stock:[6,6,6,6,6,6],seeds:3,
+   tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[6,6,6,6,6,6],seeds:3,
    plots:[growing(2),growing(3),null,null,null,null,growing(2),null,null]};
   const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
-   rank:3,pearls:146,shells:6,rations:{free:5,at:now,
+   rank:3,pearls:146,shells:6,rations:{rule:1,free:5,at:now,
     day:Math.floor((now+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
    hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
@@ -69,13 +69,34 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  await saved(p,'user.farm.homes.flat().length>1')
 });
 
-test('Đảo San Hô feeds the whole school with one portion for each hungry fish',async t=>{
+test('Đảo San Hô offers four dishes while feeding and drops a bought fish in from above',async t=>{
  const p=await game(t,portrait);
  await tap(p,'#hobbies [data-act=fish]');
- const start=(await save(p)).aquarium.rations.free;
- await tap(p,'.schoolFeed');
- await saved(p,'user.aquarium.fish.every(f=>f.meals===16)');
- assert.equal(start-(await save(p)).aquarium.rations.free,5);
- // Nobody is hungry now, so the offer goes away.
- await p.waitForSelector('.schoolFeed',{state:'hidden'})
+ // The whole school is fed fish by fish, with a dish chosen for each meal.
+ assert.equal(await p.locator('.schoolFeed').count(),0);
+ assert.ok(await p.isHidden('.dishPick'));
+ await tap(p,'[data-reef=watch]');
+ assert.equal(await p.locator('.dishPick [data-reef=dish]:visible').count(),4);
+ await tap(p,'.dishPick [data-reef=dish][data-id="2"]');
+ await p.locator('.lagoon>canvas').press('Enter');
+ await saved(p,'user.farm.food===arg&&user.aquarium.fish.some(f=>f.diet===2&&f.meals===19)',10);
+ await tap(p,'[data-reef=watch]');
+ await p.waitForSelector('.dishPick',{state:'hidden'});
+ await tap(p,'.bar [data-reef=shop]');
+ await tap(p,'[data-reef=buy][data-id="1"]');
+ await saved(p,'user.aquarium.fish.length===6')
 });
+
+for(const [name,viewport] of Object.entries({portrait,landscape}))
+ test('Đảo San Hô sells a fish after a clear question, '+name,async t=>{
+  const p=await game(t,viewport);
+  await tap(p,'#hobbies [data-act=fish]');
+  await tap(p,'.bar [data-reef=shop]');
+  await tap(p,'[data-reef=shelf][data-id="3"]');
+  const before=(await save(p)).aquarium;
+  await tap(p,'[data-reef=sell][data-id="4"]');
+  await p.waitForSelector('.sellFish');
+  assert.equal((await save(p)).aquarium.fish.length,5);
+  await tap(p,'.sellFish [data-reef=confirm]');
+  await saved(p,'user.aquarium.fish.length===4&&!user.aquarium.fish.some(f=>f.key===4)&&user.aquarium.pearls>arg',before.pearls)
+ });

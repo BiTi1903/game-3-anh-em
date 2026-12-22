@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {freight,growTime,locationOf,siteOpen,tend,visitor} from '../public/farm.js';
 import {aquarium,care,condition,mealBonus,pairing,breedPlan,wait,surveys} from '../public/aquarium.js';
+import {foodRule} from '../public/fish-food.js';
 import {validEconomy} from '../worker/economy.js';
 
 const now=1800000000000;
 const copy=v=>JSON.parse(JSON.stringify(v));
-const garden=(extra={})=>player({farm:{nursery:2,hatched:[1,6],helper:1,fed:{1:2},harvests:80,food:100,
+const garden=(extra={})=>player({farm:{nursery:2,hatched:[1,6],helper:1,fed:{1:2},harvests:80,food:100,foodRule,
  stock:Array(12).fill(5),stars:120,barn:6,...extra}});
 test('Delivery ID survives reload and the next guest can still order',()=>{
  const u=garden();
@@ -98,13 +99,13 @@ test('Recipe browsing picks only eligible parents, preserves markings and feedin
  assert.equal(pairing(t,3)[1],undefined);
  const f=t.fish[3];
  assert.ok(care(t,'feed',3,now));
- assert.equal(wait(f,now+12000),288);
- assert.equal(condition(t,f,now+540000).hunger,2);
- assert.equal(condition(t,f,now+5400000).hunger,25);
+ assert.equal(wait(f,now+12000),7188);
+ assert.equal(condition(t,f,now+720000).hunger,2);
+ assert.equal(condition(t,f,now+7200000).hunger,25);
  assert.equal(mealBonus(t,f,now+300000),0);
- assert.ok(mealBonus(t,f,now+5400000)>=2);
- t.dirt=4;assert.ok(mealBonus(t,f,now+5400000)>=2);
- t.dirt=16;assert.equal(mealBonus(t,f,now+5400000),0)
+ assert.ok(mealBonus(t,f,now+7200000)>=2);
+ t.dirt=4;assert.ok(mealBonus(t,f,now+7200000)>=2);
+ t.dirt=16;assert.equal(mealBonus(t,f,now+7200000),0)
 });
 test('Survey unlocks scenery and transfers resources to the garden just once',()=>{
  const u=garden();
