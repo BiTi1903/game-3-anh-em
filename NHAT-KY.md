@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Hiệu suất chung, sảnh sau khi thoát map, bếp và các map
 
-[PR ĐANG MỞ]
+[PR 19](https://github.com/BiTi1903/game-3-anh-em/pull/19)
 
 - **Sảnh lag một lúc sau khi thoát Thời trang hoặc map.** Có ba nguyên nhân trong mã. (1) Khung hình bị trễ lúc đóng map làm bộ giữ nhịp hạ FPS và độ nét của sảnh, rồi nhiều giây sau mới tăng lại. Nay sảnh khởi động lại nhịp khi hiện ra, lấy lại độ nét đã giữ được trước đó và không chấm điểm 1,2 giây đầu (`restart` trong `public/frame-budget.js`). Chế độ Tự động cũng không xét 3 giây đầu. (2) Phòng thử đồ được dựng lại ngay khi sảnh vừa hiện. Nay việc này chờ sảnh ổn định và người chơi không chạm (`keepRoom` trong `public/avatar-stage.js`). (3) Cửa sổ Thời trang đã đóng vẫn giữ 392 phần tử và 55 canvas. Nay cửa sổ trả lại hết khi đóng (`public/island.js`).
 - **Việc nền dùng chung một luật chờ** ở file mới `public/calm.js`: không chạy khi đang chạm, khi cảnh vừa mở hoặc khi khung hình đang trễ. Khi đang chạm, cảnh 3D hạ độ nét sớm hơn và tăng lại chậm hơn.
