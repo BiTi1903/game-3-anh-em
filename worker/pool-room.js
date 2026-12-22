@@ -1,10 +1,11 @@
-import {rack,physics,strike,step} from '../public/pool-physics.js';
+import {turnMs} from '../public/turn-clock.js';
+import {rack,physics,strike,step,expireShot,placeCue} from '../public/pool-physics.js';
 import {answer,error} from './responses.js';
 
 const day=86400000;
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
- return answer({code,me,now,seq:s.seq,pockets:s.pockets,players:s.players.map(p=>p.name),
+ return answer({code,me,now,until:s.until,seq:s.seq,pockets:s.pockets,players:s.players.map(p=>p.name),
   game:s.game,shot:s.shot,again:s.again})
 }
 function reset(players,pockets,seq=0){
@@ -46,6 +47,8 @@ export async function poolRoom(db,uid,d,makeCode){
     continue
    }
    s=reset([s.players[1-me]],s.pockets,s.seq)
+  }else if(s.players.length===2&&s.game.winner==null&&s.until<=now&&now>=(s.shot?.until||0)){
+   expireShot(s.game);s.shot=null
   }else if(d.op==='join'||d.op==='poll'){
    if(d.op==='poll'&&s.seq===d.seq)return answer({seq:s.seq,now});
    return view(code,s,uid,now)
@@ -60,18 +63,20 @@ export async function poolRoom(db,uid,d,makeCode){
      s.game.turn=1-g.winner
     }
    }else if(d.op==='strike'&&g.winner==null&&me===g.turn){
-    const {dx,dy}=d;
-    // Only the cue impulse comes from the client. Persist one settled snapshot
+    const {dx,dy,place}=d;
+    if(place!=null&&!placeCue(g,place.x,place.y))return error('Vị trí bi trắng không hợp lệ.');
+    // Accept only the impulse and a legal cue placement. Persist one settled snapshot
     // per shot, never per animation frame. Clients replay from the previous one.
     if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.hypot(dx,dy)>200||!strike(g,dx,dy))
      return error('Hướng hoặc lực đánh không hợp lệ.');
     let ticks=0;
     while(g.rolling&&ticks<960){physics(g);ticks++}
     if(g.rolling)return error('Thử đánh lại nhé.',409);
-    s.shot={dx,dy,by:me,at:now,until:now+Math.ceil(ticks*step*1000)}
+    s.shot={dx,dy,place:place?{x:place.x,y:place.y}:undefined,by:me,at:now,until:now+Math.ceil(ticks*step*1000)}
    }else return error('Chưa đến lượt của bạn.',409)
   }
   s.seq++;
+  s.until=s.players.length===2&&s.game.winner==null?Math.max(now,s.shot?.until||0)+turnMs:0;
   const finished=d.op==='strike'&&s.game.winner!=null;
   if(finished)s.resultId='pool-'+crypto.randomUUID();
   const state=JSON.stringify(s);

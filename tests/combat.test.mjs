@@ -4,7 +4,7 @@ let now=0, tick;
 const handlers={};
 const g=new Proxy({},{get:(_,k)=>()=>{}});
 const el={getContext:()=>g,firstElementChild:{style:{}}};
-globalThis.document={querySelector:()=>el,createElement:()=>el};
+globalThis.document={addEventListener(){},querySelector:()=>el,createElement:()=>el};
 globalThis.window={addEventListener:(k,fn)=>handlers[k]=fn};
 globalThis.Path2D=class{};
 globalThis.Image=class{async decode(){}};

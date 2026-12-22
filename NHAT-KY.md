@@ -8,6 +8,49 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Tự phục hồi lỗi 422 không cần bấm tay.** Khi bản lưu cục bộ bị lệch luật/bản cũ khiến máy chủ trả 422, game tự sao lưu tạm bản chưa đồng bộ (`.previous`) rồi tự kéo bản chuẩn từ máy chủ ngay khi về sảnh (không khóa cứng đồng bộ mãi mãi như trước), trong khi xung đột sửa cùng một mục trên 2 máy (409) vẫn giữ cơ chế hỏi để không ghi đè mất dữ liệu.
 - Chưa kiểm tra: dữ liệu thật trên D1 của tài khoản người chơi (máy AI không có quyền/token truy cập D1 thật), điện thoại thật, iPhone, APK Android. Không thay APK.
 
+## 22/12/2026 · Trả âm thanh về bản gốc (đẩy thẳng main, không có PR)
+
+- Khôi phục Web Audio của dcafd2a, bỏ hai đợt phối âm ngoài và nhạc nền từng khu. Giữ Vườn Hộ Vệ, không thay đổi dữ liệu người chơi.
+- Kiểm tra tổng hợp âm thanh bằng Chromium. Chưa nghe trên loa điện thoại thật.
+
+## 22/12/2026 · Làm dịu âm nút và thay giọng Pet (đẩy thẳng main, không có PR)
+
+- Cố định 9 tiếng nút theo chức năng, giảm âm cao và hạn chế chồng tiếng khi chạm nhanh. Thêm 11 bản thu động vật, dùng tiếng rừ rừ khi vuốt mèo và giữ giọng dự phòng khi mất mạng. Nguồn và giấy phép có trong Cài đặt.
+- Kiểm tra bằng Web Audio trên Chromium. Chưa nghe thử trên loa điện thoại và tai nghe thật.
+
+## 22/12/2026 · Vườn Hộ Vệ (đẩy thẳng main, không có PR)
+
+- Thêm trò chơi đơn trong Chọn trò → Thư giãn. Dùng hình nông sản và Mochi của game, 4 làn, 3 màn, 5 cây, nâng cấp và kỹ năng Pet. Nắng và tiến độ chỉ dùng trong lượt chơi.
+- Kiểm tra luật thắng thua, chi phí, tạm dừng và thao tác trên Chromium mô phỏng màn hình dọc, ngang. Chưa đo FPS trên điện thoại thật.
+
+## 22/12/2026 · Âm thanh tương tác, tiến hóa Pet và nhạc theo khu vực (đẩy thẳng main, không có PR)
+
+- Phối 56 mẫu CC0 với hiệu ứng Web Audio. Ghi nguồn và tên tệp gốc trong AUDIO.md. Game giải mã một gói âm thanh khoảng 220 KiB, có tiếng tổng hợp dự phòng khi mất mạng hoặc tải chậm.
+- 32 loài Pet thay đổi giọng theo cấp và mốc riêng. Tách tiếng vuốt, chải, tắm, ăn, chơi, nở trứng, lên cấp, tiến hóa và thức tỉnh. Xem lại từng giai đoạn trong hồ sơ có âm thanh theo đúng hình thái.
+- Thêm nhạc theo khu vực, giảm nhạc khi Pet lên tiếng. Bổ sung phản hồi khi chạm, thử đồ, mua bán, chăm vườn, nuôi cá, nấu ăn và chơi các trò. Dùng các thanh âm lượng sẵn có, giảm tiếng chồng khi chạm nhanh.
+- Kiểm tra 120 ca liên quan, Chromium ngang và dọc, tín hiệu đầu ra Web Audio, tắt tiếng từng kênh hiệu ứng và Pet, phát lại tiến hóa Mèo cam trên dữ liệu thử. Chưa đánh giá bằng loa và tai nghe trên điện thoại thật hoặc cuộc gọi nhiều người. Giữ nguyên APK.
+
+## 22/12/2026 · Trailer lần đầu, Tiến lên đủ hạng và lượt 20 giây (đẩy thẳng main, không có PR)
+
+- Khôi phục tự chiếu trước đăng nhập lần đầu theo trình duyệt. Nếu máy chặn tự phát có tiếng, chạm vào phim để bật tiếng. Giữ biểu tượng xem lại, mốc bỏ qua 10 giây và đường vào thẳng khi có lời mời, phiên đã lưu, tùy chọn giảm chuyển động hoặc tiết kiệm dữ liệu.
+- Tiến lên đánh tới khi chỉ còn một người giữ bài. Viền sáng trên bộ gợi ý, bấm Đánh để dùng hoặc chọn lại. Bàn tự bỏ khi không thể chặn, báo lý do, xử lý lượt kế sau khi người giữ cái hết bài và hiển thị thứ hạng. Người đã hết bài có thể rời mà không hủy ván của người còn lại.
+- Tiến lên, bida và caro cùng dùng lượt 20 giây. Bida tính giờ từ lúc bi dừng. Có đường ngắm, điểm tiếp xúc, màu báo đúng nhóm, luật chạm băng và quyền đặt bi trắng sau lỗi hoặc hết giờ. Máy chủ kiểm tra vị trí trước khi nhận cú đánh. Chuyển bảng điều khiển sang cạnh bàn ở màn ngang rộng.
+- Khi chơi, nút loa và mic nằm trong Chat, có dấu trạng thái trên nút mở Chat. Rút gọn nhắc nhập tin trên màn nhỏ.
+- Kiểm tra Chromium ngang và dọc, bàn PvP ba trình duyệt với SQLite riêng, mô phỏng 900 ván bài và kiểm tra lượt hết giờ. Chưa thử trên iPhone, WebView Android và cuộc gọi mic giữa điện thoại thật. Không thay APK.
+
+## 22/12/2026 · Mở trailer có tiếng từ màn đăng nhập (đẩy thẳng main, không có PR)
+
+- Bấm biểu tượng phim cạnh logo để tải và xem trailer dọc hoặc ngang. Không tự phát khi vào game. Ẩn điều khiển, chặn tua và chỉ hiện chữ “Bỏ qua” khi đã phát được 10 giây. Kết thúc phim giữ nguyên nội dung đang nhập.
+- Bỏ nút “Chơi trên máy” trên màn đăng nhập. Giữ đường dẫn trực tiếp và dữ liệu chơi cục bộ.
+- Khắc phục trường hợp đóng phim sau 3,2 giây chờ dữ liệu. Thêm bản 480p và 720p từ bản gốc 4K cho cả hai chiều. Chọn theo mạng và màn hình, hạ chất lượng tại vị trí đang xem khi bị khựng. Nếu không phát được thì trả lại biểu mẫu kèm thông báo.
+- Đã thử Chromium với 7 kích thước màn hình, mô phỏng chậm 4,5 giây trước khi nhận dữ liệu, mạng 0,85–10 Mbps và đổi tốc độ giữa phim. Chưa kiểm tra Safari trên iPhone hoặc WebView Android thật. Không thay APK.
+
+## 22/12/2026 · Phim mở đầu 4K và ảnh kết trên mây (đẩy thẳng main, không có PR)
+
+- Dựng lại phim bằng model, camera và bố cục riêng ở 3840 × 2160 và 2160 × 3840. Giữ 18,5 giây ở 30 hình/giây. Từ giây 16, chỉ còn tranh cối xay gió trên mây và câu “Bạn đã sẵn sàng chưa?”. Các tranh nền dùng độ chi tiết sẵn có trong game.
+- Tạo thêm hai bản Full HD từ khung hình 4K. Trình phát ưu tiên 4K khi phần hình hiển thị vượt Full HD và kết nối đủ nhanh. Trình duyệt có thể bỏ qua nguồn 4K không hỗ trợ hoặc không mở được để phát Full HD. Giữ cờ đã xem, nút bỏ qua và quy tắc không tải phim khi người chơi quay lại.
+- Bổ sung kiểm tra độ phân giải thực, số bản được tải, mạng chậm và dự phòng khi thiếu tệp 4K trong `scripts/check-welcome-film.mjs`. Chưa xác minh trên máy Android, iPhone và mạng di động thật. Giữ nguyên APK và dữ liệu người chơi.
+
 ## 22/12/2026 · Thêm nút Đăng xuất ở Cài đặt/Hồ sơ & bật lại bấm trực tiếp vào Pet trên đảo (đẩy thẳng main, không có PR)
 
 - **Thêm nút Đăng xuất dễ tìm.** Bổ sung nút `Đăng xuất` (hoặc `Đăng nhập online` khi đang chơi trên máy) vào cuối bảng **Cài đặt** (`public/preferences.js`) và bảng **Hồ sơ người chơi** (`public/island.js`), song song với mục Tài khoản ở góc sảnh; sửa `signout` ở `public/profile.js` để vẫn đăng xuất mượt ngay cả khi phiên đã hết hạn.

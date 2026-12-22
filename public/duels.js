@@ -1,3 +1,4 @@
+import {turnMs} from './turn-clock.js';
 import {portrait3d} from './doll.js';
 import {roomHeaders,offline} from './profile.js';
 import {side,winningLine} from './caro.js';
@@ -102,18 +103,23 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  function clock(){
   clearTimeout(countdown);
-  if(!round?.start||round.local||round.winner!==null)return;
+  if(!round?.start||round.winner!==null)return;
   const remaining=round.until-Date.now()-shift;
   const time=stage.querySelector('time'),label=Math.max(0,Math.ceil(remaining/1000))+'s';
   if(time.textContent!==label)time.textContent=label;
-  if(remaining>0)countdown=setTimeout(clock,remaining%1000+15)
+  if(remaining>0)countdown=setTimeout(clock,remaining%1000+15);
+  else if(round.local){
+   round.winner=1-round.turn;round.reason='Hết giờ';
+   user.localStats??=[0,0,0];user.localStats[round.winner]++;save();redraw()
+  }
  }
  function status(s){
   if(s.cancelled)return 'Trận bị hủy';
   if(s.winner===-1)return s.local?'Hòa':'Hòa • +1';
   if(s.winner!==null){
-   if(s.local)return (s.winner?'O':'X')+' thắng!';
-   return s.winner===s.me?'Chiến thắng • +3':'Thua • +0'
+   const reason=s.reason==='Hết giờ'?'Hết giờ · ':'';
+   if(s.local)return reason+(s.winner?'O':'X')+' thắng!';
+   return reason+(s.winner===s.me?'Chiến thắng • +3':'Thua • +0')
   }
   if(!s.players[1])return searching?'Đang tìm đối thủ…':'Đang chờ bạn…';
   if(!s.start)return 'Đã đủ người';
@@ -161,7 +167,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  function local(){
   clearTimeout(timer);close();lobby.hidden=true;previous='';
   round={kind:'caro',blockBoth,players:[{name:user.name},{name:'Bạn chơi'}],board:Array(side**2).fill(0),local:true,me:0,turn:round?.local?1-round.opening:0,seq:0,start:1,winner:null,again:[],ready:[]};
-  round.opening=round.turn;redraw()
+  shift=0;round.opening=round.turn;round.until=Date.now()+turnMs;redraw()
  }
  function clearSelection(){
   if(selected){selected.classList.remove('chosenCell');selected.removeAttribute('aria-pressed');selected.removeAttribute('aria-description')}
@@ -171,6 +177,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  function play(i){
   const s=round;
   if(!s?.start||submitting||s.board[i]!==0||s.winner!==null||(!s.local&&s.turn!==s.me))return;
+  if(Date.now()+shift>=s.until){clock();return}
   const cell=stage.lastElementChild.children[i];
   if(selected!==cell){
    clearSelection();selected=cell;
@@ -186,7 +193,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   tone('stone',s.turn);s.seq++;s.last=i;s.board[i]=s.turn+1;s.line=winningLine(s.board,i,s.blockBoth);
   if(s.line||s.seq===s.board.length){
    s.winner=s.line?s.turn:-1;user.localStats??=[0,0,0];user.localStats[s.line?s.turn:2]++;save();tone('caroWin')
-  }else s.turn=1-s.turn;
+  }else{s.turn=1-s.turn;s.until=Date.now()+turnMs}
   redraw()
  }
  async function send(op,extra={}){

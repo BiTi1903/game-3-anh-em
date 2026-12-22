@@ -195,7 +195,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
    toggle.classList.toggle('inRoom',inRoom);
    if(toggle.dataset.mode!==key){
     toggle.dataset.mode=key;toggle.dataset.chat=key;
-    toggle.setAttribute('aria-label',inRoom?'Chat phòng':offline?'Chat trên máy':'Chat sảnh');
+    toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i'),open=!panel.hidden;
