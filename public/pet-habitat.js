@@ -7,6 +7,7 @@ import {studio,group} from './models.js';
 import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js';
 import {constrained} from './render.js';
 import {offscreen} from './preview-queue.js';
+import {picture} from './picture.js';
 import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js';
 import {buildIsland} from './pet-islands.js';
 
@@ -21,14 +22,17 @@ const habits=[null,
  [1.8,.16,3],[1.23,.15,1],[2.33,.19,2],[.94,.06,0],[2.81,.13,3],[.74,.03,1],
  [1.82,.1,1],[2.48,.11,0],[1.55,.07,3],[1.7,.16,2],[1.21,.2,3],[1.65,.18,1],[2.18,.22,3],[2.72,.11,2]
 ];
-let terrainImage;
+let terrainArt;
 export function prepareIsland(){
- if(!terrainImage){
-  terrainImage=new Image();
-  terrainImage.decoding='async';
-  terrainImage.src='art/island-turf.webp'
+ if(!terrainArt){
+  const art=terrainArt={image:null};
+  art.ready=picture('art/island-turf.webp').then(image=>{
+   art.image=image;
+   // Try again on the next visit after a failed download.
+   if(!image)terrainArt=null
+  })
  }
- return terrainImage
+ return terrainArt
 }
 export function habitatScene(user){
  let quest;
@@ -124,7 +128,7 @@ export function habitatScene(user){
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
  function terrain(){
-  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas,!detail)
+  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas.image||{},!detail)
  }
  function showBitmap(){
   if(!bitmap)return false;
@@ -142,7 +146,7 @@ export function habitatScene(user){
   painting=true;
   let texture,image;
   try{
-   if(atlas.naturalWidth)texture=await createImageBitmap(atlas);
+   if(atlas.image)texture=await createImageBitmap(atlas.image);
    if(!host||stamp!==projection)return;
    const source=camera.clone(),pad=terrainPadding(camera.zoom);
    source.zoom/=pad;source.updateProjectionMatrix();source.updateMatrixWorld();
@@ -276,7 +280,7 @@ export function habitatScene(user){
  }
  const atlas=prepareIsland();
  const loaded=()=>{if(host)resize()};
- if(!atlas.naturalWidth)atlas.addEventListener('load',loaded,{once:true});
+ if(!atlas.image)atlas.ready.then(loaded);
  function tokenFor(id,grade,mastery,kin,featured){
   return [id,kin,grade,mastery,!small&&featured].join('-')
  }
@@ -379,7 +383,7 @@ export function habitatScene(user){
    if(renderer.cpu)renderer.setSize(width,height,false,scale);
    else renderer.setDrawingBufferSize(width,height,ratio*scale)
   }
-  const next=[area,rx,rz,host.dataset.rank,atlas.naturalWidth,JSON.stringify(structures)].join('/');
+  const next=[area,rx,rz,host.dataset.rank,!!atlas.image,JSON.stringify(structures)].join('/');
   if(key!==next)changeLand(next);
   const split=count>3?Math.ceil(count/2):0;
   const bake=renderer.cpu||small||count>=5&&!detail||scale<1;
@@ -969,7 +973,7 @@ export function habitatScene(user){
    a.reactUntil=performance.now()+1400;
    settle=a.reactUntil+500;dirty=true;wake();a.rig.react(kind)
   },
-  dispose(){motion.removeEventListener('change',wake);atlas.removeEventListener('load',loaded);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
+  dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}

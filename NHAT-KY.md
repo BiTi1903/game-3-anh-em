@@ -2,7 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Giảm khựng hình ở Thời trang, Đảo Pet, nông trại và hồ cá
+
+[PR 13](https://github.com/BiTi1903/game-3-anh-em/pull/13)
+
+- **Ghép mô hình 3D** (`public/models.js`, `public/mesh-lod.js`, `public/pet-look.js`). Mỗi lần đổi đồ, chọn Pet hay cá, máy phải ghép lại mô hình ngay giữa lúc vẽ. Nay việc này nhanh hơn 2 đến 4 lần. Hình ra giống hệt bản cũ.
+- **Mở ảnh lớn** (`public/picture.js`). Ảnh hoa văn, ảnh thu nhỏ trong tủ đồ, mặt cỏ Đảo Pet và nền hồ cá được giải nén ở luồng riêng, không chặn màn hình. Khi thêm ảnh lớn cần vẽ lên canvas hoặc mô hình 3D, dùng `picture()`.
+- **Thời trang.** Chất liệu đá quý được chuẩn bị ngay khi mở tủ.
+- **Sảnh.** Khi có màn hình khác che, sảnh chỉ kiểm tra 5 lần mỗi giây, không chạy 60 lần nữa.
+- **Bóng mờ quanh nhân vật** ở Thời trang và sảnh đã bỏ, vì trình duyệt phải làm mờ lại cả khung mỗi hình. Bóng dưới chân vẫn còn.
+- Đo bằng Chromium giả lập điện thoại yếu, so với bản trước. Thử 53 món đồ: lần khựng dài nhất từ 281 còn 93 mili giây, số lần khựng quá 50 mili giây từ 43 còn 19. Mở hồ cá: từ khoảng 210 còn khoảng 95 mili giây. Vào Đảo Pet: từ khoảng 250 còn khoảng 170 mili giây. Đổi thẻ và chọn ô trong nông trại, chọn từng Pet: gần như không đổi.
+- Lần đầu mở Thời trang vẫn khựng khoảng 240 mili giây trên máy yếu giả lập.
+- Chưa đo trên điện thoại thật.
+
 ## 22/12/2026 · Giữ khung hình ổn định ở Đảo Pet và bể cá
+
+[PR 12](https://github.com/BiTi1903/game-3-anh-em/pull/12)
 
 - **Độ nét tự động** (`public/frame-budget.js`). Trước đây game bỏ qua kiểu cứ 3–4 hình lại mất 1, hoặc cứ vài giây lại thử độ nét cao rồi tụt tiếp. Nay phát hiện cả hai, và mỗi lần thử thất bại thì chờ lâu hơn (15 giây, tối đa 5 phút) mới thử lại. Tối đa vẫn 60 hình mỗi giây. Máy yếu có thể thấy hình mờ hơn một chút. Sảnh, mê cung, đấu súng, bếp, máy ảnh dùng chung bộ này.
 - **Đảo Pet.** Vật liệu của Pet được chuẩn bị lúc vào đảo, không đợi đến lần chạm đầu. Mô hình chi tiết dựng trước, đổi vào sau.

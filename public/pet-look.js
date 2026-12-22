@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {raw} from './mesh-lod.js';
 
 // Shared face and coat of all 32 companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.
@@ -113,7 +114,7 @@ const shadow=[.8,.72,.86];
 export function velvet(rig,skin){
  rig.updateWorldMatrix(true,true);
  const inverse=rig.matrixWorld.clone().invert(),matrix=new T.Matrix4(),turn=new T.Matrix3();
- const p=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
+ const c=new T.Color();
  rig.traverse(m=>{
   if(!m.isMesh||m.material.isMeshBasicMaterial)return;
   const coat=m.material.userData.coat;
@@ -126,17 +127,21 @@ export function velvet(rig,skin){
   }else if(skin)m.material=skin;
   const {position,normal,color}=m.geometry.attributes;
   matrix.multiplyMatrices(inverse,m.matrixWorld);turn.getNormalMatrix(matrix);
-  for(let i=0;i<position.count;i++){
-   p.fromBufferAttribute(position,i).applyMatrix4(matrix);
-   n.fromBufferAttribute(normal,i).applyNormalMatrix(turn);
-   if(coat===undefined)c.fromBufferAttribute(color,i);
-   const height=Math.max(0,Math.min(1,(p.y+.21)/.44)),top=Math.max(c.r,c.g,c.b,.001);
-   const under=Math.min(1,.7*(.5-.5*n.y)**1.4+.27*(1-height)),sky=.13*Math.max(0,n.y)*height;
-   const tone=(v,k)=>{
-    const shaded=v*(1-under+under*shadow[k]*(.46+.54*v/top));
-    return shaded+(1-shaded)*sky*top
-   };
-   color.setXYZ(i,tone(c.r,0),tone(c.g,1),tone(c.b,2))
+  const e=matrix.elements,q=turn.elements,at=raw(position),face=raw(normal),tint=raw(color),out=tint.array;
+  for(let k=0;k<position.count;k++){
+   let i=at.offset+k*at.stride,x=at.array[i],y=at.array[i+1],z=at.array[i+2];
+   const py=(e[1]*x+e[5]*y+e[9]*z+e[13])/(e[3]*x+e[7]*y+e[11]*z+e[15]);
+   i=face.offset+k*face.stride;x=face.array[i];y=face.array[i+1];z=face.array[i+2];
+   const nx=q[0]*x+q[3]*y+q[6]*z,ny=q[1]*x+q[4]*y+q[7]*z,nz=q[2]*x+q[5]*y+q[8]*z;
+   const up=ny/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
+   i=tint.offset+k*tint.stride;
+   if(coat===undefined){c.r=out[i];c.g=out[i+1];c.b=out[i+2]};
+   const height=Math.max(0,Math.min(1,(py+.21)/.44)),top=Math.max(c.r,c.g,c.b,.001);
+   const under=Math.min(1,.7*(.5-.5*up)**1.4+.27*(1-height)),sky=.13*Math.max(0,up)*height;
+   for(let j=0;j<3;j++){
+    const v=j===0?c.r:j===1?c.g:c.b,shaded=v*(1-under+under*shadow[j]*(.46+.54*v/top));
+    out[i+j]=shaded+(1-shaded)*sky*top
+   }
   }
   color.needsUpdate=true
  })

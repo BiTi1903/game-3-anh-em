@@ -1,5 +1,6 @@
 import {fits} from './closet.js';
 import {items} from './wardrobe.js';
+import {picture} from './picture.js';
 import {setCount} from './outfit-sets.js';
 
 const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
@@ -42,14 +43,12 @@ export function paintSheet(hero,slot,ready,fallback){
   if(cached.width===1000&&cached.height===rows*100){ready(paintWith(cached));return false}
   sheetCache.delete(key)
  }
- const image=new Image();
- image.decoding='async';
- image.onload=()=>{
-  if(image.width!==1000||image.height!==rows*100)return fallback();
+ picture('art/fitting-'+key+'.webp').then(image=>{
+  if(image?.width!==1000||image.height!==rows*100)return fallback();
+  // Tiles of the open panel may still hold an older sheet, so let it go unclosed.
+  if(sheetCache.size>=4)sheetCache.delete(sheetCache.keys().next().value);
   sheetCache.set(key,image);
   ready(paintWith(image))
- };
- image.onerror=fallback;
- image.src='art/fitting-'+key+'.webp';
+ });
  return true
 }

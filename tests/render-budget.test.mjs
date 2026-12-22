@@ -7,6 +7,8 @@ import * as T from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
 import {swimmer} from '../public/reef-models.js';
 import {species} from '../public/aquarium.js';
+import {compactSurface} from '../public/mesh-lod.js';
+import {picture} from '../public/picture.js';
 
 test('the render clock carries fractional deadlines and accounts for intentional skips',()=>{
  for(const hz of [60,90,120,144]){
@@ -209,4 +211,30 @@ test('cached scenery matches full renders after camera, visibility, lighting and
   assert.ok(Buffer.from(cached.ctx.frame).equals(Buffer.from(full.ctx.frame)),`frame ${i}`)
  }
  cached.renderer.dispose();full.renderer.dispose()
+});
+
+test('merging duplicate vertices keeps every triangle and colour in place',()=>{
+ const {position,normal}=new T.SphereGeometry(1,24,16).toNonIndexed().attributes,data=[],order=[];
+ for(let i=0;i<position.count;i++){
+  data.push(position.getX(i),position.getY(i),position.getZ(i),normal.getX(i),normal.getY(i),normal.getZ(i),...position.getY(i)>0?[1,.2,.1]:[.1,.3,1]);
+  order.push(i)
+ }
+ const before=new Float32Array(data);
+ const [points,faces]=compactSurface(new Float32Array(data),new Uint32Array(order),.001);
+ assert.ok(points.length<before.length/3);
+ // Only the slivers at the poles may collapse.
+ const area=(from,at)=>{
+  const [a,b,c]=at.map(i=>new T.Vector3().fromArray(from,i*9));
+  return b.sub(a).cross(c.sub(a)).length()/2
+ };
+ const total=(from,list)=>{let sum=0;for(let i=0;i<list.length;i+=3)sum+=area(from,[...list.slice(i,i+3)]);return sum};
+ assert.ok(Math.abs(total(before,order)-total(points,faces))<.01);
+ for(let i=0;i<points.length;i+=9)assert.ok(Math.abs(points[i+6]-(points[i+1]>0?1:.1))<1e-5||Math.abs(points[i+1])<.01)
+});
+
+test('a picture that cannot load resolves to nothing',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>({ok:false}));
+ assert.equal(await picture('art/missing.webp'),null);
+ globalThis.fetch.mock.mockImplementation(async()=>{throw new Error('offline')});
+ assert.equal(await picture('art/missing.webp'),null)
 });

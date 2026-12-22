@@ -1,18 +1,33 @@
+// Plain and interleaved attributes both read as array[offset + k * stride].
+export function raw(attribute){
+ const {data,itemSize:size,count}=attribute;
+ if(attribute.normalized){
+  const array=new Float32Array(count*size);
+  for(let i=0;i<array.length;i++)array[i]=attribute.getComponent(Math.floor(i/size),i%size);
+  return {array,stride:size,offset:0}
+ }
+ return data?{array:data.array,stride:data.stride,offset:attribute.offset}:{array:attribute.array,stride:size,offset:0}
+}
 // Vertex clustering for a distant opaque pet. Preserve colour boundaries
 // (eyes and markings) and average the normals in each surviving cell.
 export function compactSurface(data,indices,step){
- const index=new Map(),remap=new Uint32Array(data.length/9),counts=[];
+ const total=data.length/9,remap=new Uint32Array(total),counts=[];
+ // An open-addressed table of two integer keys. A Map of numbers this large
+ // boxes every key, which was most of the cost of resting a pet.
+ let room=64;while(room<total*2)room*=2;
+ const cells=new Int32Array(room),tones=new Int32Array(room),ids=new Int32Array(room);
  let size=0;
+ // Compare square roots in seven steps. A soft shade across one coat still merges,
+ // while an eye or a marking beside it stays separate.
+ const tone=v=>Math.round(Math.sqrt(v)*7);
  for(let i=0;i<data.length;i+=9){
-  const xyz=(Math.round(data[i]/step)+256)*262144+(Math.round(data[i+1]/step)+256)*512+Math.round(data[i+2]/step)+256;
-  // Compare square roots in seven steps. A soft shade across one coat still merges,
-  // while an eye or a marking beside it stays separate.
-  const tone=k=>Math.round(Math.sqrt(data[i+k])*7);
-  const rgb=(tone(6)*256+tone(7))*256+tone(8);
-  const hash=xyz*16777216+rgb;
-  let id=index.get(hash);
-  if(id===undefined){
-   id=size++;index.set(hash,id);counts.push(1);
+  const xyz=(Math.round(data[i]/step)+256)*262144+(Math.round(data[i+1]/step)+256)*512+Math.round(data[i+2]/step)+256|0;
+  const rgb=(tone(data[i+6])*256+tone(data[i+7]))*256+tone(data[i+8])|0;
+  let slot=(Math.imul(xyz,0x9e3779b1)^Math.imul(rgb,0x85ebca6b))>>>7&room-1;
+  while(ids[slot]&&(cells[slot]!==xyz||tones[slot]!==rgb))slot=slot+1&room-1;
+  let id=ids[slot]-1;
+  if(id<0){
+   id=size++;ids[slot]=size;cells[slot]=xyz;tones[slot]=rgb;counts.push(1);
    data.copyWithin(9*id,i,i+9)
   }else{
    counts[id]++;
