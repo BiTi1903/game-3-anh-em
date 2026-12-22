@@ -1,6 +1,7 @@
 // The public page and the project assets are served at different paths on GitHub Pages.
 import {transform} from 'esbuild';
 import {packPages} from './pack-pages.mjs';
+import {packModels} from './pack-models.mjs';
 import production from '../production.json' with {type:'json'};
 const {api}=production;
 if(!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(api)||!api.startsWith('https://'+production.service+'.'))throw Error('Sai địa chỉ Worker');
@@ -54,6 +55,8 @@ await edit('sw.js',s=>`const base='${assets}',scope=new URL(self.registration.sc
  .replace("u.pathname.startsWith('/api/')","!(req.mode==='navigate'?u.pathname.startsWith(scope):u.pathname.startsWith(base))")
  .replace(".includes(u.pathname)",".includes(u.pathname.slice(scope.length-1))")
  .replace(".test(u.pathname)",".test(u.pathname.slice(base.length-1))"));
+const models=await packModels(out);
+console.log('Đã dựng sẵn '+models.count+' mô hình 3D, '+(models.bytes/1e6).toFixed(1)+' MB.');
 await packPages(out);
 // Version nested imports as well as the entrypoint so an earlier cached UI cannot mix with this release.
 for(const f of await readdir(out)){

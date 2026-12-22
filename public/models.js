@@ -129,7 +129,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- const {batch,snapshot,bindParts}=meshBatch({compact,materials,mesh,cached,satinSpec});
+ const {batch,snapshot,bindParts,batchLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
   p.traverse(o=>{if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
@@ -846,5 +846,5 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,snapshot,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,meal,mat,glow,batch,bindParts,batchLook,snapshot,clear,dispose,icon,petModel}
 }
