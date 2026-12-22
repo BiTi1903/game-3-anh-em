@@ -49,7 +49,14 @@ export function mixer(ctx,user){
   mix={fx:ctx.createGain(),music:ctx.createGain(),pet:ctx.createGain()};
   for(const channel of Object.values(mix)){
    channel.gain.value=0;
-   channel.connect(limiter)
+   if(channel===mix.music)channel.connect(limiter);
+   else{
+    // Shared filters soften harsh transients without allocating per tap.
+    const filter=ctx.createBiquadFilter();
+    filter.type='lowpass';filter.Q.value=-3;
+    filter.frequency.value=channel===mix.pet?4200:3400;
+    channel.connect(filter);filter.connect(limiter)
+   }
   }
   buses.set(ctx,mix)
  }
