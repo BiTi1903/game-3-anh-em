@@ -1,25 +1,36 @@
 // One worker shared by the dressing room, nursery and aquarium. Do not post
 // a backlog of obsolete looks when the player swipes through several tabs.
-let worker,disabled=false,id=0,expiry;
+let worker,strikes=0,resting=0,id=0,expiry;
 const requests=new Map();
 function retire(){
  clearTimeout(expiry);worker?.terminate();worker=null;
  for(const resolve of requests.values())resolve(null);
  requests.clear()
 }
+// One slow download or a phone put to sleep must not send every later picture
+// to the page thread. Rest a little longer after each failure in a row and
+// give up only at the third. Any finished picture clears the count.
 function unavailable(){
- disabled=true;retire()
+ strikes++;resting=performance.now()+4000*strikes;retire()
+}
+function overdue(){
+ // Timers of a hidden page say nothing about the worker.
+ if(globalThis.document?.hidden)expiry=setTimeout(overdue,5000);
+ else unavailable()
 }
 export function warmPreviews(){
- if(disabled||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
+ if(strikes>2||performance.now()<resting||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=9bc1eb8f8c80',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=04aed9ca5f3d',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
     if(!resolve){data.image?.close?.();return}
     requests.delete(data.id);resolve(data.image);
-    if(!requests.size){clearTimeout(expiry);expiry=setTimeout(retire,8000)}
+    if(data.image)strikes=0;
+    clearTimeout(expiry);
+    if(requests.size)expiry=setTimeout(overdue,5000);
+    else expiry=setTimeout(retire,8000)
    };
    worker.onerror=e=>{e.preventDefault();unavailable()};
    worker.onmessageerror=unavailable;
@@ -32,7 +43,7 @@ export function offscreen(type,key,transfer=[]){
  if(!warmPreviews())return null;
  try{
   clearTimeout(expiry);
-  expiry=setTimeout(unavailable,5000);
+  expiry=setTimeout(overdue,5000);
   const order=++id;
   worker.postMessage({type,key,id:order},transfer);
   return new Promise(resolve=>requests.set(order,resolve))

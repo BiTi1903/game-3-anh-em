@@ -1,6 +1,7 @@
-import * as T from './three.module.min.js?v=9bc1eb8f8c80';
+import {timed} from './frame-meter.js?v=04aed9ca5f3d';
+import * as T from './three.module.min.js?v=04aed9ca5f3d';
 
-import {preset} from './preferences.js?v=9bc1eb8f8c80';
+import {preset} from './preferences.js?v=04aed9ca5f3d';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -50,39 +51,45 @@ export function followPose(body,x,z,yaw,dt){
  body.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*k
 }
 
-// Use the same scene, meshes, depth testing, perspective and interaction coordinates
-// on browsers where the GPU or WebGL is unavailable.
 // Detect a software GL driver once, before allocating any multisampled buffers.
-// The renderer still uses WebGL and all interactions remain in CSS coordinates.
-let accelerated;
+// Interactions remain in CSS coordinates whichever path draws the scene.
+let accelerated,probed=false;
 export function constrained(){return lowPower()||softwareDriver()}
+// Firefox and private modes may hide the debug extension, yet still name a
+// software renderer in the plain RENDERER string.
 function hardware(gl){
- const ext=gl?.getExtension('WEBGL_debug_renderer_info');
- return !!gl&&(!ext||!/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)))
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');
+ return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER))
 }
+const contextOf=(canvas,opts)=>canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts);
 export function softwareDriver(){
- if(accelerated==null){
-  const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});
-  accelerated=hardware(gl);
-  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+ if(accelerated==null&&!probed){
+  probed=true;
+  const gl=contextOf(document.createElement('canvas'),{antialias:false});
+  if(gl){
+   accelerated=hardware(gl);
+   gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
  }
  return !accelerated
 }
-// Some software WebGL drivers accept contexts even when the browser is
-// asked to avoid a slow path. Only opt in for scenes with a CPU equivalent.
+// The bounded CPU rasterizer beats a GL driver that is itself emulated on the
+// CPU, so the speed preset takes it there. The driver's own name decides.
+// failIfMajorPerformanceCaveat must not: browsers may also refuse a real but
+// blocklisted phone GPU with it, and that GPU is still far faster than JS.
 export function preferCPU(){return lowPower()&&softwareDriver()}
+// Use the same scene, meshes, depth testing, perspective and interaction coordinates
+// on browsers where the GPU or WebGL is unavailable.
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
- // In the speed preset, let browsers with only software WebGL fall back
- // to the bounded CPU rasterizer instead of compiling a full GPU pipeline.
- const opts={alpha,antialias,powerPreference:'high-performance',failIfMajorPerformanceCaveat:lowPower()};
- const context=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts);
+ const opts={alpha,antialias,powerPreference:'high-performance'};
+ const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
   accelerated??=hardware(context);
   const r=new T.WebGLRenderer({...opts,canvas,context});
   r.outputColorSpace=T.SRGBColorSpace;
   r.toneMapping=T.ACESFilmicToneMapping;
   r.toneMappingExposure=1.08;
-  return r
+  return timed(r)
  }
  return software(canvas,alpha,pixelLimit)
 }
@@ -205,26 +212,46 @@ export function software(canvas,alpha,pixelLimit=302000){
     const L=Math.max(0,Math.ceil(Math.min(x,u,s))),R=Math.min(W-1,Math.floor(Math.max(x,u,s)));
     const top=Math.max(0,Math.ceil(Math.min(y,v,t))),bot=Math.min(H-1,Math.floor(Math.max(y,v,t)));
     if(L>R||top>bot)return;
-    const ax=(v-t)/det,ay=(s-u)/det,bx=(t-y)/det,by=(x-s)/det;
+    const ax=(v-t)/det,ay=(s-u)/det,bx=(t-y)/det,by=(x-s)/det,cx=-ax-bx;
+    const zk=a[k+2],zi=a[i+2]-zk,zj=a[j+2]-zk,write=material.depthWrite,solid=!map&&material.opacity===1;
+    const rk=a[k+6],gk=a[k+7],bk=a[k+8],ri=a[i+6]-rk,rj=a[j+6]-rk,gi=a[i+7]-gk,gj=a[j+7]-gk,bi=a[i+8]-bk,bj=a[j+8]-bk;
     for(let py=top;py<=bot;py++){
-     let A=ax*(L-s)+ay*(py-t),B=bx*(L-s)+by*(py-t),off=py*W+L;
-     for(let px=L;px<=R;px++,A+=ax,B+=bx,off++){
+     const A0=ax*(L-s)+ay*(py-t),B0=bx*(L-s)+by*(py-t);
+     let from=L,to=R;
+     // Long rows of a big triangle are mostly outside it. Solve each edge for
+     // the covered span, one pixel wider so the exact test below still decides.
+     if(R-L>5){
+      let lo=0,hi=R-L;
+      if(ax>0)lo=Math.max(lo,-A0/ax);else if(ax<0)hi=Math.min(hi,-A0/ax);
+      if(bx>0)lo=Math.max(lo,-B0/bx);else if(bx<0)hi=Math.min(hi,-B0/bx);
+      const C0=1-A0-B0;
+      if(cx>0)lo=Math.max(lo,-C0/cx);else if(cx<0)hi=Math.min(hi,-C0/cx);
+      if(lo>hi+2)continue;
+      from=L+Math.max(0,Math.floor(lo)-1);to=L+Math.min(R-L,Math.ceil(hi)+1)
+     }
+     let A=A0+ax*(from-L),B=B0+bx*(from-L),off=py*W+from;
+     for(let px=from;px<=to;px++,A+=ax,B+=bx,off++){
       if(A<-.00001||B<-.00001||A+B>1.00001)continue;
-      const C=1-A-B,d=A*a[i+2]+B*a[j+2]+C*a[k+2];
+      const d=zk+A*zi+B*zj;
       if(d< -1||d>1||d>zbuf[off]+.0000001)continue;
+      const p=off*4;
+      if(solid){
+       if(write)zbuf[off]=d;
+       pixels[p]=rk+A*ri+B*rj;pixels[p+1]=gk+A*gi+B*gj;pixels[p+2]=bk+A*bi+B*bj;pixels[p+3]=255;
+       continue
+      }
       let r,g,b,opacity=material.opacity;
       if(map){
-       const inv=1/(A/a[i+3]+B/a[j+3]+C/a[k+3]);
+       const C=1-A-B,inv=1/(A/a[i+3]+B/a[j+3]+C/a[k+3]);
        const tx=Math.floor((A*a[i+4]+B*a[j+4]+C*a[k+4])*inv*tex.repeat.x*map.width);
        const ty=Math.floor((1-(A*a[i+5]+B*a[j+5]+C*a[k+5])*inv)*tex.repeat.y*map.height);
        const o=4*((map.width+tx%map.width)%map.width+((map.height+ty%map.height)%map.height)*map.width);
        opacity*=map.data[o+3]/255;if(opacity<.012)continue;
        r=map.data[o];g=map.data[o+1];b=map.data[o+2]
       }else{
-       r=A*a[i+6]+B*a[j+6]+C*a[k+6];g=A*a[i+7]+B*a[j+7]+C*a[k+7];b=A*a[i+8]+B*a[j+8]+C*a[k+8]
+       r=rk+A*ri+B*rj;g=gk+A*gi+B*gj;b=bk+A*bi+B*bj
       }
-      if(material.depthWrite)zbuf[off]=d;
-      const p=off*4;
+      if(write)zbuf[off]=d;
       if(opacity===1){
        pixels[p]=r;pixels[p+1]=g;pixels[p+2]=b;pixels[p+3]=255
       }else if(clearAlpha){

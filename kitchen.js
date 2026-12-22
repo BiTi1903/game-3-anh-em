@@ -1,9 +1,9 @@
-import {photoLink} from './photo-export.js?v=9bc1eb8f8c80';
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=9bc1eb8f8c80';
-import {reservation,kitchenLink} from './kitchen-link.js?v=9bc1eb8f8c80';
-import {ic} from './art.js?v=9bc1eb8f8c80';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=9bc1eb8f8c80';
-import {applyDish} from './dish-reward.js?v=9bc1eb8f8c80';
+import {photoLink} from './photo-export.js?v=04aed9ca5f3d';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=04aed9ca5f3d';
+import {reservation,kitchenLink} from './kitchen-link.js?v=04aed9ca5f3d';
+import {ic} from './art.js?v=04aed9ca5f3d';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=04aed9ca5f3d';
+import {applyDish} from './dish-reward.js?v=04aed9ca5f3d';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -67,7 +67,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(key&&!/^B[A-Z0-9]{5}$/.test(key)){toast('Nhập mã bếp gồm 6 ký tự, bắt đầu bằng B.');return}
   loading=true;const id=++epoch,accept=reservation(modal,request);
   try{
-   const lib=await import('./restaurant.js?v=9bc1eb8f8c80');
+   const lib=await import('./restaurant.js?v=04aed9ca5f3d');
    if(!accept(reserved)||id!==epoch)return;
    const r=offline?null:reserved||await request({action:key?'join':'create',code:key,mode});
    if(!accept(r)||id!==epoch)return;
@@ -94,7 +94,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    }
    root.className=mode==='serve'?'serving3':'';
    paint=lib.paintMeal;art=lib;
-   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.')});
+   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.'),
+    ready:()=>msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ'),
+    failed:e=>{console.error(e);if(visible)back();toast('Chưa mở được bếp. Hãy thử lại.')}});
    busy=false;urgent=false;queue.length=0;
    if(!offline)link=kitchenLink({code,me,visit,position:()=>view.at,
     refresh(){if(visible){if(busy)urgent=true;else schedule(90)}},
@@ -104,7 +106,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
     }
    });
    schedule(200);orders();
-   msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ');
+   msg('Đang mở bếp…');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
   finally{loading=false}
  }
@@ -431,7 +433,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=9bc1eb8f8c80').then(({handRoom})=>{
+   import('./hand-room.js?v=04aed9ca5f3d').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -486,7 +488,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code,visit}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=9bc1eb8f8c80');
+   await import('./restaurant.js?v=04aed9ca5f3d');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key);return enter(key,room)}
   },

@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=9bc1eb8f8c80';
-import {Batch,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix} from './kitchen-geometry.js?v=9bc1eb8f8c80';
-export {hand,animateHand,utensil} from './kitchen-hands.js?v=9bc1eb8f8c80';
+import * as T from './three.module.min.js?v=04aed9ca5f3d';
+import {Batch,surface,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix} from './kitchen-geometry.js?v=04aed9ca5f3d';
+export {hand,animateHand,utensil} from './kitchen-hands.js?v=04aed9ca5f3d';
 const {sin,cos,max,min}=Math;
 
 // The counters, the grip and the raycast all use these same world units.
@@ -255,23 +255,17 @@ export function shelfRows(kind,ids,hit){
  }
  return result
 }
-export function displayRack(parent,kind,rows,names){
- const b=new Batch(),glass=new Batch();
- const theme={tea:0x19767a,sweet:0xcd5a6a,cold:0x4185ad,cake:0xc14f72,dairy:0xd36630,savory:0x5c8239}[kind];
- const ink='#'+theme.toString(16).padStart(6,'0');
+const rackTheme=kind=>({tea:0x19767a,sweet:0xcd5a6a,cold:0x4185ad,cake:0xc14f72,dairy:0xd36630,savory:0x5c8239})[kind];
+// Twenty to thirty thousand triangles. No page needed, so a worker can do it.
+export function rackModel(kind,rows){
+ const b=new Batch(),glass=new Batch(),theme=rackTheme(kind);
  for(const {row,keys,z,y} of rows){
   const gap=1.16/keys.length;
   // End the riser inside the cap, never coplanar with the exposed shelf.
   b.cube(theme,0,(y+.965)*.5,z,1.19,y-1.043,.352);
   b.cube(ivory,0,y-.025,z,1.202,.05,.355);
-  const strip=new T.CanvasTexture(Object.assign(document.createElement('canvas'),{width:768,height:60}));
-  const ctx=strip.image.getContext('2d'),px=768/keys.length;
-  ctx.font='bold 30px Nunito, sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
   keys.forEach((id,i)=>{
-   const x=(i-(keys.length-1)/2)*gap;
-   ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(i*px+3,2,px-6,56,10);ctx.fill();
-   ctx.fillStyle='#fffdf4';ctx.fillText(names[id],(i+.5)*px,32,px-20);
-   const at=b.at(x,y,z);
+   const x=(i-(keys.length-1)/2)*gap,at=b.at(x,y,z);
    if(kind==='tea'&&row===0&&teas.includes(id)){canister(at,id);return}
    if(liquid(id)){
     const scale=row===0?.92:kind==='tea'?.815:.735;
@@ -290,12 +284,37 @@ export function displayRack(parent,kind,rows,names){
     const target=at.at(cos(a)*d*(w*.5-.04),.122+n*.002,sin(a)*d*.123,a,scale,.12);
     ingredient(target,id)
    }
-  });
-  strip.colorSpace=T.SRGBColorSpace;
-  const sign=new T.Mesh(new T.PlaneGeometry(1.16,.091),new T.MeshBasicMaterial({map:strip,alphaTest:.5}));
-  sign.position.set(0,y-.045,z+.184);sign.rotation.x=-.2;parent.add(sign)
+  })
  }
- b.finish(parent);glass.finish(parent,true)
+ return {solid:b.pack(),glass:glass.pack()}
+}
+// All price strips of a shelf share one picture and one draw call.
+function rackSigns(parent,kind,rows,names){
+ const ink='#'+rackTheme(kind).toString(16).padStart(6,'0'),H=64;
+ const sheet=Object.assign(document.createElement('canvas'),{width:768,height:H*rows.length}),ctx=sheet.getContext('2d');
+ ctx.font='bold 30px Nunito, sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+ const position=[],uv=[],index=[],tilt=-.2;
+ rows.forEach(({keys,z,y},r)=>{
+  const px=768/keys.length,top=r*H,base=r*4;
+  keys.forEach((id,i)=>{
+   ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(i*px+3,top+4,px-6,56,10);ctx.fill();
+   ctx.fillStyle='#fffdf4';ctx.fillText(names[id],(i+.5)*px,top+34,px-20)
+  });
+  for(const [u,v] of [[-1,1],[1,1],[-1,-1],[1,-1]]){
+   position.push(u*.58,y-.045+v*.0455*cos(tilt),z+.184+v*.0455*sin(tilt));
+   uv.push((u+1)/2,1-(top+32-v*30)/sheet.height)
+  }
+  index.push(base,base+2,base+1,base+2,base+3,base+1)
+ });
+ const map=new T.CanvasTexture(sheet),geom=new T.BufferGeometry();
+ map.colorSpace=T.SRGBColorSpace;
+ geom.setAttribute('position',new T.Float32BufferAttribute(position,3));
+ geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(index);
+ parent.add(new T.Mesh(geom,new T.MeshBasicMaterial({map,alphaTest:.5})))
+}
+export function displayRack(parent,kind,rows,names,model=rackModel(kind,rows)){
+ surface(parent,model.solid);surface(parent,model.glass,true);
+ rackSigns(parent,kind,rows,names)
 }
 
 // Work surfaces stay level with a placed dish. Fixed equipment sits along

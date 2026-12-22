@@ -1,14 +1,17 @@
+import {interacting,stumble} from './calm.js?v=04aed9ca5f3d';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
 export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.75,emergencyFloor=.5}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=initialScale,cooldown=0,heavy=0;
- let missed=0,raised=-Infinity,retry=0,hold=15000;
+ let missed=0,raised=-Infinity,retry=0,hold=15000,grace=0;
+ const start=fps;
+ let proven=0,since=0;
  function reset(){
   next=last=callback=spare=late=stalls=heavy=missed=cooldown=0
  }
  function adjust(now,delay){
-  spare=late=stalls=heavy=missed=0;cooldown=now+delay
+  spare=late=stalls=heavy=missed=0;cooldown=now+delay;since=now
  }
  // A level that fails right after it was raised does not fit this device.
  // Wait longer before each new attempt, or quality and speed swing forever.
@@ -21,8 +24,13 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
  function raise(now,delay){raised=now;adjust(now,delay)}
  function due(now,force=false){
   const gap=callback?now-callback:0;
-  if(gap>1250)reset();
-  else if(!software&&gap>0){
+  if(gap>=50)stumble();
+  if(gap>1250)settle(now,800);
+  else if(!software&&gap>0&&now>=grace){
+   since||=now;
+   if(now-since>3000)proven=scale;
+   // A finger on the screen needs the next frame more than it needs pixels.
+   const eager=interacting();
    const target=1000/fps;
    heavy=gap>=95?heavy+1:Math.max(0,heavy-1);
    // Keep the canvas deadline near 16.67 ms even on the low preset.
@@ -41,7 +49,7 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
      lower(now,1000)
     }else if(fps>60&&stalls>=6){
      fps=60;lower(now,1200)
-    }else if((late>=6||missed>.06)&&scale>floor){
+    }else if((late>=(eager?4:6)||missed>.06)&&scale>floor){
      scale=Math.max(floor,scale-.125);
      lower(now,650)
     }else if(fps>30&&scale<=floor&&stalls>=12){
@@ -49,7 +57,7 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
     }else if(fps<60&&max>=60&&spare>=48&&now>=retry){
      // When load subsides, restore motion before spending time on pixels.
      fps=60;next=0;raise(now,1800)
-    }else if(spare>=180&&now>=retry&&(scale<1||fps<max)){
+    }else if(spare>=(eager?360:180)&&now>=retry&&(scale<1||fps<max)){
      if(scale<1)scale=Math.min(1,scale+.125);
      else fps=Math.min(max,90);
      // Notice a failed attempt at once instead of after two slow seconds.
@@ -69,6 +77,13 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
  }
  // Loading an outfit costs a few long frames. They say nothing about the
  // device, and each change of resolution would cost another one.
- function settle(now,delay){reset();cooldown=now+delay}
- return {due,reset,settle,get scale(){return scale},get fps(){return fps}}
+ function settle(now,delay){reset();since=0;grace=cooldown=now+delay}
+ // Back on a screen that had been covered. Whatever the other screen or its
+ // teardown did to the pace is over: full motion again at once, and at least
+ // the resolution this screen last held for a while.
+ function restart(now,delay=1200){
+  settle(now,delay);
+  fps=start;scale=Math.max(scale,floor,proven);raised=-Infinity;retry=0;hold=15000
+ }
+ return {due,reset,settle,restart,get scale(){return scale},get fps(){return fps}}
 }
