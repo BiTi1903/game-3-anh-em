@@ -1,4 +1,4 @@
-import {stage} from './avatar-stage.js';
+import {stage,fittingRoom,closeRoom} from './avatar-stage.js';
 export {stage};
 import {site} from './site.js';
 import {afterPaint} from './after-paint.js';
@@ -60,7 +60,10 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
   }
  }
- const canvas=$('.mirror canvas'),v=stage(canvas,false,false,null,ward&&!target?{hero,look:saved}:null);
+ // Poses move the skeleton itself, so they never share the kept fitting room.
+ if(poses)closeRoom();
+ const v=(poses?stage:fittingRoom)($('.mirror canvas'));
+ const canvas=$('.mirror canvas');
  const fitting=afterPaint();
  let drawn=false;
  function tryLook(look){

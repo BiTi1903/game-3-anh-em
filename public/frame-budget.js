@@ -67,5 +67,8 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
   last=now;
   return Math.max(.0001,Math.min(.105,elapsed/1000))
  }
- return {due,reset,get scale(){return scale},get fps(){return fps}}
+ // Loading an outfit costs a few long frames. They say nothing about the
+ // device, and each change of resolution would cost another one.
+ function settle(now,delay){reset();cooldown=now+delay}
+ return {due,reset,settle,get scale(){return scale},get fps(){return fps}}
 }
