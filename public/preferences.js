@@ -1,4 +1,3 @@
-import {gateVolume} from './audio-device.js';
 import {assetSettings,bindAssets} from './asset-panel.js';
 import {enableMeter} from './frame-meter.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
@@ -40,7 +39,7 @@ export function controlsLayout(user){
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
 }
 
-export function preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix,helperStage=1}){
+export function preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix}){
  const quality=['auto','speed','detail'].map((v,i)=>{
   const on=(['speed','detail'].includes(user.graphics)?user.graphics:'auto')===v;
   return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
@@ -55,7 +54,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
  const gift='<section class="giftBox"><h3>Mã quà tặng</h3><form class="giftForm"><input type="text" id="giftCode" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã quà" placeholder="Nhập mã quà…"><button type="submit" class="yellow">Nhận</button></form></section>';
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
  const authBtn=offline?(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary')):act('signout','Đăng xuất','light primary');
- panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt (tối đa 60 FPS)':'Cao · tăng chi tiết, mở khóa tới 90 FPS trên máy mạnh')+'</small>'+option('showFps')+'</div>'+list+'<a href="https://github.com/BiTi1903/game-3-anh-em/blob/main/AUDIO.md" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép âm thanh</a>'+assetSettings()+gift+'</div>'+
+ panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt (tối đa 60 FPS)':'Cao · tăng chi tiết, mở khóa tới 90 FPS trên máy mạnh')+'</small>'+option('showFps')+'</div>'+list+assetSettings()+gift+'</div>'+
   (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary')+authBtn,'settings');
  bindAssets(modal);
  modal.querySelector('.body').scrollTop=scroll;
@@ -84,9 +83,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
    if(el.dataset.volume.endsWith('Volume'))mix()
   };
   el.onchange=()=>{controlsLayout(user);save();
-   if(el.dataset.volume==='fxVolume')gateVolume(user);
-   if(el.dataset.volume==='petVolume')tone('pet:greet',user.farm?.helper||1,helperStage);
-   else if(el.dataset.volume==='musicVolume')return;
+   if(el.dataset.volume==='petVolume')tone('pet:greet',user.farm?.helper||1);
    else tone('adjust',Number(el.value))}
  }
 }

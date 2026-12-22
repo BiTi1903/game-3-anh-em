@@ -17,7 +17,6 @@ import {battleReward} from './battle-rewards.js';
 import {arenaLink} from './live.js';
 import {wornHands,setHandPrices} from './hand-fashion.js';
 import {bootPlaza} from './plaza.js';
-import {gateVolume} from './audio-device.js';
 import {soundscape} from './sound.js';
 import {shareRoom} from './mobile.js';
 import {roomLink} from './room-invites.js';
@@ -88,8 +87,7 @@ export async function enterIsland(user,sendRoom){
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
  function toast(s,compact=false){const el=$('#toast');el.textContent=s;el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
- const {tone,mix,prime,audio,controls}=soundscape(user);
- controls(document);gateVolume(user);
+ const {tone,mix,prime,audio}=soundscape(user);
  let map=0,connection=null,running=false,mode='',paused=false,stats=null,busy=false;
  const me=()=>connection?.me??0, owner=()=>me()===0;
  const info=()=>({name:playerName(),hero:user.hero,look:user.look,gun:user.gun[user.hero],arena:map});
@@ -390,7 +388,7 @@ export async function enterIsland(user,sendRoom){
   panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level()+' · '+(user.xp%100)+'/100 XP</div></div><label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
  }
  function settings(){
-  preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix,helperStage:1+evolution(user,user.farm?.helper||1)})
+  preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix})
  }
  function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>'+places.farm+'</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>'+places.fish+'</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>'+places.pets+'</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
  function maps({miniMap,preparePixel}){
@@ -764,7 +762,7 @@ export async function enterIsland(user,sendRoom){
   questGo(i){handlers[missionTarget(missions[i][0],user.daily)]()},
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},
-  sound(){user.sound=!user.sound;gateVolume(user);mix();if(user.sound)tone('soundOn');drawHeader();save();if(mode==='settings')settings();if(mode==='pause')pause()},
+  sound(){user.sound=!user.sound;mix();if(user.sound)tone('soundOn');drawHeader();save();if(mode==='settings')settings();if(mode==='pause')pause()},
   oldIslands(){
    if(!user.islandArchive)return;
    panel('Khôi phục tiến độ cũ','<p>Vườn, Đảo Pet và bể cá hiện tại sẽ được thay bằng bản lưu trước khi bắt đầu lại. Chỉ khôi phục được một lần.</p>'+
@@ -830,7 +828,6 @@ export async function enterIsland(user,sendRoom){
   const pet=user.look[32];
   if(document.hidden||!pet||modal.open||$('#lobby').hidden||!$('#hero').clientWidth)return;
   bubble.textContent=petLine(pet);bubble.hidden=false;
-  if(audio()?.state==='running')tone('pet:talk',pet,1+evolution(user,pet));
   setTimeout(()=>{bubble.hidden=true},3850)
  }
  function nextTalk(){

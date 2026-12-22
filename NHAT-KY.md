@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Trả âm thanh về bản gốc (đẩy thẳng main, không có PR)
+
+- Khôi phục Web Audio của dcafd2a, bỏ hai đợt phối âm ngoài và nhạc nền từng khu. Giữ Vườn Hộ Vệ, không thay đổi dữ liệu người chơi.
+- Kiểm tra tổng hợp âm thanh bằng Chromium. Chưa nghe trên loa điện thoại thật.
+
 ## 22/12/2026 · Làm dịu âm nút và thay giọng Pet (đẩy thẳng main, không có PR)
 
 - Cố định 9 tiếng nút theo chức năng, giảm âm cao và hạn chế chồng tiếng khi chạm nhanh. Thêm 11 bản thu động vật, dùng tiếng rừ rừ khi vuốt mèo và giữ giọng dự phòng khi mất mạng. Nguồn và giấy phép có trong Cài đặt.
