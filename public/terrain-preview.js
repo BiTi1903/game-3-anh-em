@@ -15,8 +15,8 @@ export function landscape({area,rx,rz,rank,structures,width,height,t,atlas,view,
  try{
   if(next!==key){
    kit.clear(scene);key=null;
-   where=park(scene,kit,structures,rx,rz);
-   world=buildIsland(scene,kit,area,rx,rz,rank,false,atlas||{},true);
+   where=park(scene,structures,rx,rz);
+   world=buildIsland(scene,kit,area,rx,rz,rank,atlas||{},true);
    key=next
   }
  }finally{atlas?.close()}

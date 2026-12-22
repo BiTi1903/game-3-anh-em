@@ -4,6 +4,7 @@ export {guide} from './bloom-items.js';
 export {newSeed} from './bloom-rules.js';
 import {blast,bloomWorld,bloomTick,bloomMaps,groups,CRATE,ICE,CRACK,MUD} from './bloom-rules.js';
 import {portrait3d} from './doll.js';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -14,7 +15,7 @@ function tile(c,x,y,w,h,r,color){
  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
 }
 function paintBoard(canvas,g,tileSize){
- const [,,,sea,sand,alt,rock,bush,petal]=bloomMaps[g.boom-1];
+ const [,,,,sand,alt,rock,bush,petal]=bloomMaps[g.boom-1];
  canvas.width=tileSize*g.w;canvas.height=tileSize*g.h;
  const c=canvas.getContext('2d');
  c.scale(tileSize,tileSize);
@@ -31,11 +32,12 @@ function paintBoard(canvas,g,tileSize){
   c.save();c.translate(i%g.w+.5,Math.floor(i/g.w)+.5);
   if(k!==MUD)tile(c,-.44,-.26,.93,.75,.26,'#37204035');
   if(k===1){
-   tile(c,-.47,-.39,.94,.82,.17,'#293350');
-   tile(c,-.47,-.53,.94,.81,.17,rock);
-   tile(c,-.43,-.49,.86,.59,.14,'#d8ffff67');
-   tile(c,-.35,-.44,.51,.075,.04,'#ffffff99');
-   c.rotate(.785);tile(c,-.2,-.19,.2,.2,.04,'#fff8')
+   tile(c,-.47,-.36,.94,.82,.2,tone(rock,-.5));
+   tile(c,-.47,-.5,.94,.84,.2,tone(rock,-.16));
+   tile(c,-.47,-.53,.94,.7,.2,rock);
+   tile(c,-.41,-.49,.82,.5,.16,tone(rock,.24));
+   tile(c,-.31,-.44,.42,.08,.04,tone(rock,.62));
+   circle(c,.24,-.12,.05,tone(rock,-.1));circle(c,-.2,-.16,.035,tone(rock,-.1))
   }else if(k===CRATE){
    tile(c,-.46,-.46,.92,.94,.14,'#803f24');
    tile(c,-.4,-.42,.8,.76,.1,'#f5a440');
@@ -57,10 +59,9 @@ function paintBoard(canvas,g,tileSize){
    c.fillStyle='#8d5129b0';c.beginPath();c.ellipse(-.03,.08,.46,.29,-.2,0,Math.PI*2);c.fill();
    circle(c,-.23,.03,.05,'#ffd698');circle(c,.12,.14,.07,'#734233')
   }else if(k===2){
-   tile(c,-.44,-.33,.88,.75,.22,sea);
-   for(let n=0;n<5;n++){
+   for(const [dy,size,color] of [[.07,.27,tone(bush,-.42)],[-.02,.25,bush],[-.08,.17,tone(bush,.22)]])for(let n=0;n<5;n++){
     const a=n*Math.PI*.4;
-    circle(c,.23*Math.sin(a),-.09+.23*Math.cos(a),.245,bush)
+    circle(c,.22*Math.sin(a),dy+.2*Math.cos(a),size,color)
    }
    c.rotate(i*.35);
    for(let n=0;n<5;n++){
@@ -149,31 +150,14 @@ export function bloomGame(){
    portrait3d(c,p.hero,p.look||[],false,true);portraits.set(p.id,c)
   }
   const bg=document.createElement('canvas');
-  const [title,cols,rows,sea,,,rock,bush,petal]=bloomMaps[map];
+  const [title,cols,rows,sea]=bloomMaps[map];
   root.style.setProperty('--sea',sea);
   let oldTime,oldStatus;
   const scene=document.createElement('canvas');
   function coast(W,H,ratio,top){
    scene.width=Math.round(W*ratio);scene.height=Math.round(H*ratio);
    const c=scene.getContext('2d');c.scale(ratio,ratio);
-   const r=Math.min(W,H);
-   for(let i=1;i<35;i++){
-    const x=W*(.5+.49*Math.sin(i*34)),y=H*(.5+.46*Math.cos(i*15));
-    circle(c,x,y,r*.007*(1+i%3),'#ffffff15');
-    circle(c,x-1,y-2,r*.003*(1+i%3),'#ffffff55')
-   }
-   for(const [x,y,angle] of [[0,.29*H,-.21],[W,.24*H,3.26],[0,.81*H,-.64],[W,.78*H,3.88]]){
-    c.save();c.translate(x,y);c.rotate(angle);c.scale(r*.16,r*.16);
-    for(let j=-3;j<=3;j++){
-     c.save();c.rotate(j*.42);
-     c.fillStyle=j%2?rock:bush;
-     c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.36,-.33,1,.03);
-     c.quadraticCurveTo(.46,.27,0,0);c.fill();
-     c.fillStyle='#fff3';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.36,-.33,1,.03);c.fill();c.restore()
-    }
-    for(let i=0;i<6;i++)circle(c,.15*Math.sin(i*1.047),.15*Math.cos(i*1.047),.113,petal);
-    circle(c,0,0,.14,'#ffcd54');c.restore()
-   }
+   paintLand(c,W,H,map);
    if(W<H&&top>128){
     c.textAlign='center';c.fillStyle='#fffbdf';c.font='bold 19px Nunito';c.fillText(title,W*.5,(top+54)/2)
    }
@@ -202,7 +186,7 @@ export function bloomGame(){
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(scene,0,0,W,H);
    const tag=g.tiles.join('');
    if(cache!==tag||boardSize!==unit){paintBoard(bg,g,unit);cache=tag;boardSize=unit}
-   tile(ctx,ox-6,oy-5,w*k+12,h*k+13,9,'#252442');tile(ctx,ox-5,oy-5,w*k+10,h*k+10,8,'#ffe7aa');
+   boardEdge(ctx,ox,oy,w*k,h*k,map);
    ctx.save();
    if(portrait){ctx.translate(ox+w*k,oy);ctx.rotate(Math.PI/2)}
    ctx.drawImage(bg,portrait?0:ox,portrait?0:oy,cols*k,rows*k);ctx.restore();

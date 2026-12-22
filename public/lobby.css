@@ -1,11 +1,6 @@
 #gate.closeUp .fitView:before{display:none}
-#hobbies{position:absolute;top:24%;left:61%;font-size:calc(1.12 * var(--u));display:grid;gap:.95em}
-#hobbies button{flex-direction:column;gap:.15em;border-radius:1em;width:6.3em;height:5.48em;background:linear-gradient(#ffc655,#ed8129 60%,#c24a1f);text-shadow:0 2px 2px #5b211e;border-color:#53294a}
-#hobbies button+button{background:linear-gradient(#bc96ff,#8953df 55%,#5632ab);text-shadow:0 2px 2px #361877}
-#hobbies svg{width:3em;height:3em;filter:drop-shadow(0 2px #36142a52)}
 @media(max-aspect-ratio:1/1){
- #hobbies{font-size:min(2.79vw,1.42dvh);right:var(--pad);left:auto;top:calc(19% + 7em);gap:.8em}
- #groupCamera,#hobbies button{width:6.32em;white-space:nowrap;padding-inline:.25em}
+ #groupCamera{width:6.32em;white-space:nowrap;padding-inline:.25em}
 }
 #islandTour{background:none;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;animation:none;font-size:clamp(14px,min(4.2vw,2.2dvh),19px)}
 #islandTour::backdrop{background:transparent;backdrop-filter:none}

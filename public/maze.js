@@ -1,13 +1,15 @@
 import {present} from './frame-meter.js';
 import {nightScore} from './score.js';
 import {frameBudget} from './frame-budget.js';
-import {gameSurface,followPose} from './render.js';
+import {gameSurface,followPose,constrained} from './render.js';
 import * as T from './three.module.min.js';
 import {garden,timeCode,vanishMs,variant} from './garden.js';
 import {mazeActions} from './maze-actions.js';
 import {studio,group,pi,ivory,wood,brass} from './models.js';
 import {hands} from './hands.js';
 import {ic} from './art.js';
+import {clay,grade,place} from './clay.js';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js';
 const unit=2.43,lemon=0xffdc49;
 export const gardens=[
  ['Rừng đom đóm',0x19485b,0x47b6a1,0x385484],
@@ -109,98 +111,118 @@ function gardenScene(scene,S,world,level,players,race,light){
  const [,leaf,crown,floor]=gardens[level-1];
  const palette=(level-1)%3;
  const accent=level<=3?[0x5beaba,0xf490ee,0x6ce6ff][palette]:crown;
- const {box,cyl,bar,ball,glow,label}=S;
- const {n,grid,rand}=world;
+ const {box,cyl,bar,glow,label}=S;
+ const {n,grid,rand}=world,lean=constrained();
  const sx=world.free(2,1)?1:0,sz=1-sx;
  let corridor=1;
  while(world.free(1+sx*corridor,1+sz*corridor))corridor++;
+ const dusk=new T.Color([0x0f1d46,0x25164a,0x0b1f46][palette]),mist=dusk.clone().lerp(new T.Color(crown),.26);
+ scene.background=dusk;scene.fog=new T.FogExp2(mist,.04);
+ // The dome follows the player.
+ const moon=skyDome(scene,S,level,dusk,mist,crown);
+ moon.rotation.y=world.free(2,1)?pi/2:0;
  const land=group(scene),tiles=Array.from({length:n},()=>Array(n));
- scene.background=new T.Color([0x0c1838,0x20133c,0x061633][palette]);
- scene.fog=new T.FogExp2([0x12254e,0x291842,0x122852][palette],.049);
- const sun=new T.DirectionalLight(0xabceff,1.52*light);sun.position.set(-7,11,-4);
- scene.add(new T.HemisphereLight(0xbedbff,0xbb87d6,1.46*light),sun);
+ const sun=new T.DirectionalLight(0xc6d6ff,1.7*light);sun.position.set(-7,11,-4);
+ scene.add(new T.HemisphereLight(0xd6e6ff,0xc39ade,1.75*light),sun);
  const center=(n-1)*unit/2;
  box(land,center,-.142,center,n*unit,.23,n*unit,0x1f2e50);
- const moon=group(scene);
- // These dots are only a few pixels across. Keep their 3D parallax while
- // reducing each star to eight triangles inside the shared sky batch.
+ // Fireflies are only a few pixels across. Eight triangles each are enough.
  const spark=new T.OctahedronGeometry(1);spark.shared=true;
  function star(parent,x,y,z,s,color){
   S.mesh(parent,spark,glow(color),x,y,z).scale.setScalar(s)
  }
- moon.rotation.y=world.free(2,1)?pi/2:0;
- ball(moon,.4,5.45,12,.84,.84,.84,glow(0xffeba8),18);
- for(let j=0;j<28;j++){
-  const s=rand()*.046+.022;
-  star(moon,rand()*9-4.5,3.1+rand()*4,11,s,0xfff2bf)
+ const walls=[],floors=[],glows=[],crowns=clay(.7);
+ // Every third face has a lantern. The first turn of a solo maze and a few
+ // others have a wooden sign with a player's name.
+ function sign(x,z,t,dx,dz){
+  if(race)return -1;
+  const first=x===1+sx*corridor&&z===1+sz*corridor;
+  return first&&dx===-sx&&dz===-sz||x+dx+z+dz>3&&(x*17+z*13+t*5)%11===1?first?0:x+z*3+t:-1
  }
- for(let i=0;i<104;i++){
-  const t=rand()*pi*2,r=10+rand()*4,s=.021+rand()*.052;
-  star(moon,r*Math.cos(t),5+rand()*11,r*Math.sin(t),s,i%2?0xffffcb:0xc7e7ff)
- }
- S.batch(moon,true);
  // Only keep detailed geometry for recent sight lines. A stable tile seed
  // keeps flowers, lamps and wall signs in the same place when revisiting.
  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
   const u=x*unit,v=z*unit;
   const edge=x===0||z===0||x===n-1||z===n-1;
-  const h=edge?2.89:2.145+rand()*.26;
+  const h=edge?2.89:2.32;
   tiles[z][x]={x,z,h,seed:Math.floor(rand()*4294967296)};
-  if(!grid[z][x])continue;
-  box(land,u,h/2,v,unit-.16,h,unit-.16,leaf);
-  box(land,u,h+.107,v,unit-.04,.385,unit-.04,crown);
-  if(edge&&rand()<.47){
-   const height=h+rand()*2.78;
-   cyl(land,u,h+.63,v,.146,3.07,wood);
-   ball(land,u,h+1.78,v,1.23,1.46,1.23,leaf,9);
-   ball(land,u,height+1.03,v,1,1,1,crown,8)
-  }
- }
- function detail({x,z,h,seed}){
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const u=x*unit,v=z*unit,walls=group(scene);
   if(!grid[z][x]){
-   box(walls,u,-.036,v,unit-.032,.076,unit-.032,(x+z)%2?floor:new T.Color(floor).lerp(new T.Color(crown),.12),.026);
-   for(let k=0;k<6;k++)box(walls,u+(rand()-.5)*2,.005,v+(rand()-.5)*2,.095,.009,.054,rand()>.5?0xf4c377:0xffefb8).rotation.y=k*2.4;
-   S.batch(walls);S.batch(walls,true);return walls
+   floors.push({x:u,y:.004,z:v,w:unit,h:unit,lay:true,tile:x%2});continue
   }
-  box(walls,u,.219,v,unit,.45,unit,0x193062,.114);
-  box(walls,u,h/2+.17,v,unit+.056,h-.12,unit+.056,(x+z)%2?leaf:new T.Color(leaf).multiplyScalar(.85),.23);
-  box(walls,u,h+.107,v,unit+.089,.46,unit+.089,crown,.196);
+  box(land,u,h+.02,v,unit-.1,.3,unit-.1,leaf);
   for(let t=0;t<4;t++){
    const dx=Math.round(Math.sin(t*pi/2)),dz=Math.round(Math.cos(t*pi/2));
    if(!world.free(x+dx,z+dz))continue;
-   const hgroup=group(walls,u+dx*unit*.5,0,v+dz*unit*.5);
-   hgroup.rotation.y=t*pi/2;
-   box(hgroup,0,.112,.053,unit,.211,.14,0x2e2c4e,.053);
-   box(hgroup,0,.225,.043,unit,.076,.186,glow(accent),.032);
-   if(!race&&((x===1+sx*corridor&&z===1+sz*corridor&&dx===-sx&&dz===-sz)||
-      (x+dx+z+dz>3&&(x*17+z*13+t*5)%11===1))){
-    const i=x+z*3+t,who=players[x===1+sx*corridor&&z===1+sz*corridor?0:i%players.length]||'Đảo Bí Ẩn';
-    const words=[who+' ơi, cố lên!',who+' đã ghé qua','Đợi '+who+' nhé!',who+' • Đi tiếp nào'][i%4];
-    const lines=words.length<=12?[words]:[who,['Cố lên nhé!','Đã ghé qua','Đợi mình nhé!','Đi tiếp nào'][i%4]];
-    box(hgroup,0,1.29,.15,1.74,.56,.061,0x192447,.03);
-    for(const u of [-1,1])box(hgroup,0,1.29+u*.276,.18,1.68,.022,.036,glow(0xffd576));
-    lines.forEach((line,n)=>label(hgroup,0,1.29+((lines.length-1)/2-n)*.237,.204,1.48,lines.length===1?.313:.229,line,n?'#fff8df':'#ffde81'));
-    for(const u of [-1,1])ball(hgroup,.778*u,1.29,.192,.033,.033,.024,glow(0xffdf7b))
-   }else if((x+z+t)%3===0){
-    bar(hgroup,[0,1.91,0],[0,1.91,.29],.036,wood);
-    cyl(hgroup,0,1.84,.26,.105,.079,brass,.166,8);
-    cyl(hgroup,0,1.654,.26,.109,.31,glow(0xffde85),.104,8);
-    cyl(hgroup,0,1.494,.26,.127,.056,brass,.072,8);
-    ball(hgroup,0,1.65,.354,.058,.131,.05,glow(0xfff9d7))
+   const out=unit*.5;
+   walls.push({x:u+dx*out,y:h/2,z:v+dz*out,w:unit,h,turn:t*pi/2,tile:(dz?x:z)%2});
+   if((x+z+t)%3===0&&sign(x,z,t,dx,dz)<0){
+    glows.push({x:u+dx*(out+.03),y:1.52,z:v+dz*(out+.03),w:lean?1.3:1.9,h:lean?1.3:1.9,turn:t*pi/2});
+    if(!lean)glows.push({x:u+dx*(out+.66),y:.03,z:v+dz*(out+.66),w:1.8,h:1.8,lay:true})
    }
-   for(let i=0;i<10;i++){
-    const k=(i-4.5)*.219,y=.42+rand()*(h-.64);
-    ball(hgroup,k,y,-.007,.144,.177,.075,[crown,leaf,leaf][i%3],6).rotation.z=rand()*2;
-    if(i===4&&rand()>.37){
-     const c=[0xff6780,ivory,0xbfa2ff,lemon][Math.floor(4*rand())];
-     for(let b=0;b<5;b++)ball(hgroup,k+.104*Math.cos(b*2*pi/5),y+.097*Math.sin(b*2*pi/5),.094,.083,.083,.036,c,7);
-     ball(hgroup,k,y,.139,.059,.056,.028,brass,7)
+  }
+  if(edge&&rand()<.47){
+   const height=h+1.2+rand()*1.5;
+   cyl(land,u,h+.63,v,.146,3.07,wood);
+   crowns.crown([[0,height,0,1.05],[.7,height-.45,.2,.72],[-.68,height-.4,-.2,.74],[.1,height+.62,.1,.68]],leaf,crown,place(u,0,v,rand()*6),10)
+  }
+ }
+ crowns.mesh(land);
+ const lit=new T.Color(1,1,1).multiplyScalar(Math.min(1.25,light));
+ panels(land,walls,new T.MeshBasicMaterial({map:hedgeTexture(S,level,leaf,crown,accent),color:lit}));
+ panels(land,floors,new T.MeshBasicMaterial({map:pathTexture(S,level,floor,leaf,crown),color:lit}));
+ panels(land,glows,new T.MeshBasicMaterial({map:lampTexture(S),transparent:true,depthWrite:false}),1);
+ function detail({x,z,h,seed}){
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const u=x*unit,v=z*unit,walls=group(scene),soft=clay(.7),bright=clay(.7);
+  const done=()=>{soft.mesh(walls);bright.mesh(walls,true);S.batch(walls);S.batch(walls,true);return walls};
+  if(!grid[z][x]){
+   for(let k=0;k<5;k++)soft.ball(u+(rand()-.5)*2,.012,v+(rand()-.5)*2,.06,.012,.035,[0xffd7e8,0xfff0b8,crown][k%3],null,6);
+   return done()
+  }
+  for(let t=0;t<4;t++){
+   const dx=Math.round(Math.sin(t*pi/2)),dz=Math.round(Math.cos(t*pi/2));
+   if(!world.free(x+dx,z+dz))continue;
+   const hgroup=group(walls,u+dx*unit*.5,0,v+dz*unit*.5),m=place(u+dx*unit*.5,0,v+dz*unit*.5,t*pi/2);
+   hgroup.rotation.y=t*pi/2;
+   // A leafy roll along the top hides the edge of the painted hedge.
+   for(let i=0,k=lean?4:5;i<k;i++){
+    const r=.27+rand()*.07;
+    soft.ball((i-(k-1)/2)*2.5/k,h-.02+rand()*.08,-.02,1.7/k,r,r,grade(leaf,crown,h-.24,h+.24),m,9)
+   }
+   box(hgroup,0,.07,.07,unit+.1,.14,.16,new T.Color(floor).lerp(new T.Color(0xcfd8ff),.34));
+   box(hgroup,0,.152,.07,unit+.1,.026,.1,glow(accent));
+   const words=sign(x,z,t,dx,dz);
+   if(words>=0){
+    const who=players[words%players.length]||'Đảo Bí Ẩn';
+    const text=[who+' ơi, cố lên!',who+' đã ghé qua','Đợi '+who+' nhé!',who+' • Đi tiếp nào'][words%4];
+    const lines=text.length<=12?[text]:[who,['Cố lên nhé!','Đã ghé qua','Đợi mình nhé!','Đi tiếp nào'][words%4]];
+    box(hgroup,0,1.29,.15,1.8,.62,.07,0x8a5433,.03);
+    box(hgroup,0,1.29,.18,1.68,.5,.05,0x4a2b2a,.03);
+    for(const u of [-1,1]){
+     bar(hgroup,[u*.7,1.58,.15],[u*.7,2.1,.1],.022,brass);
+     soft.ball(.86*u,1.56,.2,.075,.075,.05,crown,m,8);soft.ball(.8*u,1.03,.2,.06,.06,.05,0xffd576,m,8)
+    }
+    lines.forEach((line,n)=>label(hgroup,0,1.29+((lines.length-1)/2-n)*.225,.212,1.48,lines.length===1?.313:.225,line,n?'#fff8df':'#ffde81'))
+   }else if((x+z+t)%3===0){
+    bar(hgroup,[0,1.95,0],[0,1.95,.3],.03,wood);
+    soft.lathe([[.17,1.76],[.15,1.8],[.06,1.88],[.02,1.95]],grade(0xa8692c,0xf0b95a,1.76,1.95),place(0,0,.27,0,1,m),12);
+    bright.lathe([[.075,1.46],[.125,1.52],[.135,1.62],[.12,1.73],[.08,1.77]],grade(0xffb84a,0xfff6c4,1.46,1.66),place(0,0,.27,0,1,m),12);
+    soft.lathe([[.03,1.41],[.09,1.43],[.09,1.47]],0xd9983f,place(0,0,.27,0,1,m),10)
+   }
+   // Glowing mushrooms and flowers grow at the foot of the hedge.
+   for(let i=0;i<(lean?2:3);i++){
+    const at=(i-(lean?.5:1))*(lean?1.2:.8)+(rand()-.5)*.4,s=.75+rand()*.55;
+    if((i+x+z)%2){
+     soft.lathe([[.03*s,.13],[.022*s,.13+.12*s]],ivory,place(at,0,.12,0,1,m),7);
+     bright.lathe([[.085*s,.12+.11*s],[.075*s,.12+.15*s],[.001,.12+.2*s]],grade(accent,0xffffff,.12+.09*s,.12+.26*s),place(at,0,.12,0,1,m),9)
+    }else{
+     const color=[0xff8fae,ivory,0xcdb4ff,lemon][Math.floor(4*rand())];
+     for(let b=0;b<5;b++)soft.ball(at+.055*s*Math.cos(b*1.257),.21+.055*s*Math.sin(b*1.257),.14,.045*s,.045*s,.02,color,m,6);
+     soft.ball(at,.21,.16,.03*s,.03*s,.018,0xffc04a,m,6)
     }
    }
   }
-  S.batch(walls);S.batch(walls,true);return walls
+  return done()
  }
  const cache=new Map();
  S.batch(land);

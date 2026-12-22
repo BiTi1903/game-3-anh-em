@@ -124,7 +124,7 @@ export function habitatScene(user){
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
  function terrain(){
-  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,!detail)
+  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas,!detail)
  }
  function showBitmap(){
   if(!bitmap)return false;
@@ -425,7 +425,7 @@ export function habitatScene(user){
   if(terrainStep===1)terrainStep=threaded?3:2;
   if(!preview&&terrainStep===2){terrainStep=3;terrain();return}
   if(terrainStep===3){
-   where=park(scene,distant,structures,rx,rz);
+   where=park(scene,structures,rx,rz);
    if(threaded)scenery(false);
    terrainStep=0;dirty=true;return
   }

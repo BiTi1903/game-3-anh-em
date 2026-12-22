@@ -1,0 +1,213 @@
+/* The lobby. All of its layout lives here: a grid of
+   status bar, stage with three floating islands, dock and play buttons. */
+#lobby{
+ --plate:linear-gradient(165deg,var(--bar-top,#397892),var(--bar-base,#214766));
+ --rim:#173d59;--gap:clamp(6px,1.5vmin,14px);--side:max(12px,2vw,var(--safe-l),var(--safe-r));
+ --out:cubic-bezier(.23,1,.32,1);
+ display:grid;column-gap:var(--gap);
+ padding:max(var(--gap),var(--notch)) var(--side) max(var(--gap),var(--home));
+ background:#a7dfee url(art/lobby-sky.webp) center/cover;isolation:isolate
+}
+#lobby[data-scenery]{
+ background:linear-gradient(#10163966,transparent 24%,transparent 64%,#10163970),
+  radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art) center 53%/cover #302452
+}
+#lobby button{transition:transform .16s var(--out),filter .16s ease}
+#lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #14517a}
+
+/* Status bar */
+#lobby header{position:static;grid-area:top;height:auto;display:flex;align-items:center;gap:var(--gap);z-index:3;min-width:0}
+#lobby :is(#profile,#cardLink,#tools button,#onlineBar,#party){
+ background:var(--plate);border:2px solid var(--rim);color:#fff;text-shadow:none;backdrop-filter:none;
+ box-shadow:inset 0 2px #ffffff38,0 3px #14395466
+}
+#lobby #profile{
+ flex:0 1 auto;height:var(--bar);width:clamp(140px,19vw,250px);min-width:0;padding:0 .7em 0 0;gap:.6em;
+ border-radius:16px;font:clamp(14px,2.2vmin,19px)/1.15 Nunito;text-align:left
+}
+#lobby #profile .face{width:calc(var(--bar) + 2px);height:calc(var(--bar) + 2px);margin:-1px 0 -1px -3px;flex:none;border:3px solid #fff;border-radius:16px;outline:2px solid var(--rim);box-shadow:none}
+#lobby .profile-data{flex:1;min-width:0}
+#lobby .profile-data>span{display:flex;align-items:center;gap:5px}
+#lobby .profile-data>span svg{width:.95em;height:.95em;flex:none;color:#d3edff}
+#lobby .profile-data small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:.82em;color:#ffe27a;white-space:nowrap;font-variant-numeric:tabular-nums}
+#lobby .profile-data progress{flex:1;min-width:0;width:0;height:8px;border:0;background:#12304a}
+#lobby .profile-data progress::-webkit-progress-bar{background:#12304a}
+#lobby .profile-data progress::-webkit-progress-value{background:#ffd34d;border-radius:8px}
+#lobby .profile-data progress::-moz-progress-bar{background:#ffd34d;border-radius:8px}
+#lobby .nameSlot{display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;overflow:hidden}
+#lobby .profile-data .nameSlot{flex:1;justify-content:start}
+#lobby .fullName{display:block;flex:none;width:max-content;font:inherit;white-space:nowrap}
+#lobby .profile-data .fullName{transform-origin:left center}
+#lobby #cardLink{min-height:var(--tap);padding:0 .9em;border-radius:14px;font:clamp(12px,1.9vmin,15px)/1.1 Nunito;white-space:nowrap}
+#lobby #brand{position:absolute;inset:max(4px,var(--notch)) auto auto 50%;width:clamp(150px,21vw,330px);translate:-50% 0;pointer-events:none;filter:drop-shadow(0 4px #0f448243)}
+#lobby #tools{display:flex;gap:var(--gap);margin-left:auto;flex:none;font:clamp(14px,2.2vmin,19px) Nunito}
+#lobby #tools button{height:max(var(--tap),calc(var(--bar) - 8px));min-width:max(var(--tap),calc(var(--bar) - 8px));padding:0;border-radius:14px}
+#lobby #tools .currency{padding:0 .7em 0 .5em;gap:.35em;font-variant-numeric:tabular-nums}
+#lobby #tools svg{width:1.6em;height:1.6em;margin:0}
+#lobby #tools .illustration{width:1.75em}
+
+/* Friends and chat */
+#onlineBar{grid-area:social;position:relative;display:flex;align-self:start;justify-self:start;padding:0;z-index:12;border-radius:16px;font:14px Nunito;margin-top:var(--gap)}
+#onlineBar .onlineHead,#onlineBar .visitLobby{min-height:calc(var(--tap) - 4px);padding:0 11px;gap:6px;font:14px Nunito;white-space:nowrap;border-radius:13px}
+#onlineBar .onlineHead{color:#fff;font-variant-numeric:tabular-nums}
+#onlineBar .onlineHead i{font-style:normal;opacity:.8}
+#onlineBar .visitLobby{background:#fffbea;color:#174a68}
+#lobby #onlineBar :is(.friendsDrawer,.plazaCard){left:0;transform:none}
+#plazaChat{grid-area:chat;position:relative;align-self:start;justify-self:end;display:flex;gap:6px;z-index:11;margin-top:var(--gap)}
+#plazaChat.open{z-index:70}
+#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:2px solid var(--rim);background:#fffbea;color:#174a68;font:14px Nunito;text-shadow:none;backdrop-filter:none;box-shadow:0 3px #14395466}
+#lobby #plazaChat .plazaToggle[data-chat=room]{background:#ffdf83;color:#5b310b}
+#lobby #plazaChat .plazaToggle svg{width:21px;height:21px}
+#lobby #plazaChat .plazaToggle i{position:absolute;top:-8px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;color:#fff;font:12px/17px Nunito}
+#lobby #plazaChat.open .plazaToggle{display:none}
+
+/* Character */
+#stage{container-type:size;position:relative;left:auto;transform:none;width:auto;height:auto;min-width:0;min-height:0;grid-area:stage;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
+#stage #hero{position:relative;bottom:auto;flex:1;min-height:0;width:100%;height:auto;display:block;z-index:1}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0c20342b)}
+#stage #base{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--plate-h) * .3);width:min(100cqw,64cqh);height:auto;aspect-ratio:5/3;border:0;border-radius:0;background:url(art/isle-hero.webp) center/100% 100%;box-shadow:none;filter:drop-shadow(0 12px 10px #1b4a6a4d)}
+#stage.groupStage #base{width:min(106cqw,80cqh)}
+#lobby[data-scenery] #base{bottom:calc(var(--plate-h) - 2px);aspect-ratio:5;border-radius:50%;background:radial-gradient(#0b1230a6,#0b123055 45%,transparent 70%);filter:none}
+#switcher{--stroke:#17425f;flex:none;min-height:var(--plate-h);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;max-width:100%}
+#switcher h1{max-width:100%;line-height:1}
+#lobby #switcher button{pointer-events:auto;background:none;border:0;box-shadow:none}
+#lobby #heroName{min-height:34px;padding:.1em .3em;max-width:100%;color:#fff;font:clamp(23px,4.4vmin,40px)/1.15 Titan,Nunito;-webkit-text-stroke:.24em var(--stroke);paint-order:stroke fill;text-shadow:0 .1em 0 var(--stroke)}
+#lobby #heroName:not(.lineup) .nameSlot{padding:.2em .3em;max-width:min(58vw,440px)}
+#lobby #heroName.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;font-size:clamp(14px,2.6vmin,21px)}
+#lobby #heroName.lineup .nameSlot{padding:.2em .3em;max-width:9em}
+#lobby #switcher #myOutfit{min-height:30px;padding:0 13px;gap:5px;border-radius:15px;background:#fffbea;color:#8d2450;font:clamp(12px,1.9vmin,15px) Nunito;box-shadow:0 2px #14395466;position:relative}
+#myOutfit::after{content:"";position:absolute;inset:-6px -4px -8px}
+#lobby #petTalk{bottom:52%}
+
+/* Floating islands: the three places people come back to every day */
+#hobbies{display:contents}
+#lobby #hobbies button{position:relative;display:block;width:var(--isle);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0}
+#hobbies img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 10px 9px #1b4a6a4d);transition:translate .28s var(--out)}
+#hobbies .placeName{position:absolute;left:50%;bottom:5%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:2px solid var(--rim);background:#fffbea;color:#17405c;box-shadow:0 3px #14395466;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
+#hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;box-shadow:0 3px 6px #17364b4d;font:clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
+#hobbies .lifeFlag.mealReady{background:#0b6f68}
+#lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
+
+/* Dock */
+#dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:2px solid var(--rim);background:var(--plate);box-shadow:inset 0 2px #ffffff38,0 3px #14395466}
+#menu{display:contents}
+#lobby #dock button{position:relative;flex:1 1 0;width:var(--slot);min-width:0;min-height:calc(var(--slot) * .86);flex-direction:column;gap:1px;padding:2px 0 5px;border:0;border-radius:15px;background:none;box-shadow:none;color:#fff;text-shadow:none;font:clamp(10.5px,calc(var(--slot) * .165),15px)/1.15 Nunito}
+#dock .illustration{width:calc(var(--slot) * .56);filter:drop-shadow(0 2px 1px #0d2b4166);transition:translate .2s var(--out)}
+#dock .dockName{white-space:nowrap}
+#dock .badge{position:absolute;top:0;right:14%;width:auto;height:auto;min-width:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;box-shadow:none;color:#fff;font:12px/17px Nunito}
+
+/* Play */
+#lobby aside{grid-area:play;position:static;width:auto;height:auto;align-self:end;max-height:none;font-size:inherit;display:grid;grid-template:none/minmax(0,1fr);gap:var(--gap);z-index:3;min-width:0}
+#lobby #party{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:16px;font:clamp(13px,2vmin,17px) Nunito}
+#party .party-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap;font:inherit}
+#party .party-title b{font-variant-numeric:tabular-nums;color:#ffe27a}
+#party .party-title .code{min-height:36px;padding:0 .3em;background:none;border:0;box-shadow:none;color:#fff;font:1.15em Nunito;letter-spacing:.05em}
+#party .actions{display:flex;gap:6px;flex:none}
+#lobby #party .actions button{min-height:36px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
+#party .actions svg{display:none}
+#lobby #party .actions .blue{background:#fffbea;color:#174a68}
+#lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:2px solid #7a3d10;border-radius:18px;background:linear-gradient(#ffe574,#ffbb2b);box-shadow:inset 0 2px #fff6c4,0 4px #a85812;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:clamp(18px,3.4vmin,28px)/1.1 Nunito}
+#lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
+#lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;box-shadow:0 4px #1b4a6a;color:#174a68;font-size:clamp(16px,2.6vmin,22px)}
+
+@media(hover:hover) and (pointer:fine){
+ #lobby #hobbies button:not(:disabled):hover img{translate:0 -7px}
+ #lobby #dock button:hover .illustration{translate:0 -3px}
+ #lobby #dock button:hover{background:#ffffff1f}
+ #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-graphics=speed]) #hobbies button{animation:drift 7s ease-in-out infinite}
+ #hobbies button:nth-child(2){animation-delay:-2.6s!important}
+ #hobbies button:nth-child(3){animation-delay:-4.9s!important}
+}
+@keyframes drift{50%{translate:0 -5px}}
+
+@media(orientation:landscape){
+ #lobby{
+  --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
+  --isle:clamp(92px,min(16vw,32dvh),270px);--plate-h:clamp(66px,13dvh,104px);--dock-h:calc(var(--slot) * .86 + 14px);
+  grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
+ }
+ #lobby #stage{grid-row:1/-1;padding-top:calc(var(--bar) + 6px)}
+ #lobby #stage.groupStage{margin-inline:-5vw}
+ #lobby #hobbies button{grid-row:2/-1;margin-bottom:calc(var(--dock-h) + var(--gap))}
+ #hobbies [data-act=farm]{grid-column:1;align-self:start;justify-self:start;margin-top:calc(var(--tap) + var(--gap) + 4px)}
+ #hobbies [data-act=pets]{grid-column:1;align-self:end;justify-self:end}
+ #lobby #hobbies [data-act=fish]{grid-column:3;grid-row:2/4;align-self:center;justify-self:start;margin:0 0 0 14%}
+ #dock{width:max-content;max-width:none}
+ #lobby #dock button{flex:none;letter-spacing:-.01em}
+}
+@media(orientation:landscape) and (min-width:901px){
+ /* A long name never runs under the dock. */
+ #lobby #heroName:not(.lineup) .nameSlot{max-width:min(440px,calc(100vw - 2 * (var(--side) + 6 * var(--slot) + 24px)))}
+ #lobby #heroName.lineup{max-width:min(520px,calc(100vw - 2 * (var(--side) + 6 * var(--slot) + 24px)))}
+}
+@media(orientation:landscape) and (max-width:900px){
+ /* Phones held sideways: the dock folds into two rows. */
+ #lobby{
+  --slot:clamp(54px,8vw,72px);--row:clamp(40px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--cta:clamp(42px,12.5dvh,52px);
+  --isle:min(calc((100vw - 2 * var(--side)) / 6 - 6px),30dvh,136px)
+ }
+ #dock{display:grid;grid-template-columns:repeat(3,var(--slot))}
+ #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}
+ #dock .illustration{width:calc(var(--row) * .58)}
+ #lobby #hobbies [data-act=farm]{align-self:end;margin-top:0}
+ #lobby #hobbies [data-act=fish]{margin:0}
+ #lobby #party.solo{padding:3px}
+ #lobby #party.solo .party-title{display:none}
+ #lobby #party.solo :is(.actions,.joinCode){flex:1}
+ #lobby #party{font-size:13px;padding:4px}
+ /* The code itself opens the invitation, one button is enough here. */
+ #party:not(.solo) .actions [data-act=invite]{display:none}
+ #lobby #party .party-title .code{padding:0 10px;border-radius:12px;background:#fffbea;color:#174a68}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #lobby{--gap:6px}
+ #lobby #brand{top:54px}
+ #lobby #brand>svg{display:none}
+ #lobby #stage.groupStage{margin-inline:0}
+ #lobby #heroName.lineup{font-size:12px;gap:0 2px}
+ #lobby #heroName.lineup .nameSlot{padding:.2em .1em;max-width:4.6em}
+ #party .party-title b,#party .code svg{display:none}
+ #lobby #party .party-title .code{font-size:13px}
+}
+@media(orientation:portrait){
+ #lobby{
+  --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 6),96px);
+  --isle:min(calc((100vw - 2 * var(--side)) / 3 + 6px),23dvh);--plate-h:clamp(62px,9.4dvh,92px);
+  --side:max(8px,var(--safe-l),var(--safe-r));
+  grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "farm pets fish" auto "play play play" auto "dock dock dock" auto/minmax(0,1fr) auto minmax(0,1fr);
+  row-gap:var(--gap);background-position:36% center
+ }
+ #lobby[data-scenery]{background-position:center,center,center}
+ #lobby header{display:contents}
+ #lobby #profile{grid-area:top;justify-self:start;width:min(100vw - 2 * var(--side) - 224px,300px);z-index:3}
+ #lobby #tools{grid-area:top;justify-self:end;align-self:center;z-index:3;gap:5px;font-size:14px}
+ #lobby #tools button{height:var(--tap);min-width:40px}
+ #lobby #tools .currency{padding:0 7px 0 5px;gap:3px}
+ #lobby #brand{position:relative;inset:auto;translate:none;grid-column:1/-1;grid-row:2;justify-self:center;align-self:start;width:min(38vw,24dvh,280px);z-index:2}
+ #lobby #cardLink{grid-area:chat;grid-row:2/4;align-self:start;justify-self:end;margin-top:calc(var(--tap) + var(--gap));padding:0 10px;z-index:3}
+ #onlineBar,#plazaChat{margin-top:0}
+ #onlineBar{flex-direction:column;grid-row:2/4}
+ #onlineBar .onlineHead,#onlineBar .visitLobby{padding:0 10px;font-size:13px}
+ #lobby #stage{grid-column:1/-1;grid-row:2/4;padding-top:min(10vw,6dvh)}
+ #lobby #hobbies button{grid-row:4;justify-self:center;margin:0 -3px}
+ #hobbies [data-act=farm]{grid-column:1}
+ #hobbies [data-act=pets]{grid-column:2}
+ #hobbies [data-act=fish]{grid-column:3}
+ #lobby aside{grid-template-columns:1.25fr 1fr}
+ #lobby aside #party,#lobby #map:has(~#play[hidden]),#lobby #map[hidden]~#play{grid-column:1/-1}
+ #dock{width:100%}
+ #lobby #dock button{width:auto;flex:1 1 auto}
+}
+@media(orientation:portrait) and (max-width:359px){
+ /* Sound stays in settings, the name needs this width. */
+ #lobby #tools [data-act=sound]{display:none}
+ #lobby #profile{width:calc(100vw - 2 * var(--side) - 180px)}
+ #lobby #profile .profile-data>span svg{display:none}
+ #lobby #brand{width:33vw}
+ #lobby #plazaChat .plazaToggle{padding:0 9px;gap:4px;font-size:13px}
+ #lobby #dock button{font-size:10px;letter-spacing:-.02em}
+}
+body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
