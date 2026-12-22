@@ -10,7 +10,7 @@ import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-se
 import {initialLook} from './player.js';
 import {suggestions,recover} from './collection.js';
 import * as T from './three.module.min.js';
-import {petAction} from './pets.js';
+import {petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
 import {rendererFor,software,constrained,softwareDriver} from './render.js';
@@ -123,13 +123,17 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  function render(){
   if(!model)return;
-  const w=tile?100:canvas.clientWidth||350,h=tile?100:canvas.clientHeight||360;
+  // A tile is a square preview. Its size is 100 unless the caller asks for more.
+  const edge=tile===true?100:tile;
+  const w=edge||canvas.clientWidth||350,h=edge||canvas.clientHeight||360;
   const crop=Array.isArray(zoom)?zoom:null;
   const scale=model.a.scale.y;
   const focus=zoom&&!crop;
   const petView=model.a.name==='pet';
   const portrait=petView&&tile&&!crop;
-  const target=crop?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
+  // Fill the companion's own stage, with just enough headroom for a jump.
+  const parlour=petView&&!tile&&!!crop;
+  const target=crop&&!parlour?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
   const width=Math.max(Math.abs(bounds.max.x),Math.abs(bounds.min.x),Math.abs(bounds.min.z),Math.abs(bounds.max.z));
   const spacing=lineup.length>2?1.34:1.48;
   let groupMinX=Infinity,groupMaxX=-Infinity,groupMinY=bounds.min.y,groupMaxY=bounds.max.y;
@@ -147,13 +151,13 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   }
   const hasGroup=others.size&&Number.isFinite(groupMinX);
   const half=((hasGroup?groupMaxY:bounds.max.y)-(hasGroup?groupMinY:bounds.min.y))/2;
-  const span=portrait?half*1.05:crop?petView&&!tile&&crop[1]>=1?Math.max(.76,crop[1]*.72):crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
+  const span=portrait?half*1.05:parlour?Math.min(half*1.5,crop[1]):crop?crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
   const margin=fitting?Math.min(w*.22,54):0;
   const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,(lineup.length-1)*.74+.92)*1.1:0;
-  const need=portrait?Math.max(bounds.max.x,-bounds.min.x)*1.06:hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
+  const need=portrait?(bounds.max.x-bounds.min.x)*.53:parlour?Math.min(width*1.16,crop[1]):hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
   const a=Math.max(span,need*h/(w-2*margin),tilt&&!crop?Math.hypot(half,width)*1.08:0);
   cam.left=-a*w/h;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
-  const camX=hasGroup?(groupMinX+groupMaxX)/2:0;
+  const camX=hasGroup?(groupMinX+groupMaxX)/2:portrait?(bounds.max.x+bounds.min.x)/2:0;
   cam.position.set(camX,(lobby?(hasGroup?groupMinY:bounds.min.y)+a*.92:target)+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
   cam.updateProjectionMatrix();model.a.rotation.y=angle+poseAngle(displayPose)+(idle?Math.sin(stamp*.00085)*.14:0);
   if(lobby){
@@ -263,7 +267,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   else model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery,base);
   displayPose=i===-1?0:l[38];
   if(displayPose===15)model.animated=true;
-  bounds=cached?.bounds||new T.Box3().setFromObject(model.a);zoom=face;
+  bounds=cached?.bounds||(i===-1?petBounds(model.a):new T.Box3().setFromObject(model.a));zoom=face;
   if(from&&model.limbs){
    const start=performance.now();
    transition={from,to:joints(model).map(part=>part.quaternion.clone()),start};

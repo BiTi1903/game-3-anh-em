@@ -1,26 +1,28 @@
 import {petGrowth,stardust} from './pet-evolution.js';
 import {talent} from './pet-traits.js';
+import {tube,smile,blush,gaze} from './pet-look.js';
+import {temper} from './pet-motion.js';
 
 const families={
- 6:[0x4cbdad,0x146477,0xdfffe4,0x96efef],
- 12:[0x4291cf,0x293b8a,0xfff3cf,0x8fe9ff],
- 14:[0xc44c49,0x622046,0xffce78,0xff9837],
+ 6:[0x56cdb6,0x1c7a85,0xe6ffe6,0x9df2ea],
+ 12:[0x4a9fe0,0x31479c,0xfff3cf,0x8fe9ff],
+ 14:[0xd9534a,0x74234a,0xffce78,0xff9837],
  20:[0x278c91,0x163661,0x8cebd5,0xe3ffc1]
 };
-const gold=0xffc771,ink=0x282136,ivory=0xfff1cf;
+const gold=0xffc771,ivory=0xfff1cf;
 const sides=[-1,1];
 
 // Each moving part owns one merged mesh. Hand-off between the head, neck,
 // chest and tail uses overlapping scale plates centred on the joint.
 export function dragonModel(pet,id,grade,kit){
- const {group,carve,ball,bar,ring,glow,batch,compact,mastery=0}=kit;
+ const {group,carve,ball,ring,glow,batch,compact,mastery=0}=kit;
  pet.userData.wingRank=mastery;
  const [base,deep,belly,light]=families[id],coat=kit.dye?kit.dye(base):base;
  const small=id===6,sea=id===20,fire=id===14,wind=id===12;
  const stage=petGrowth(grade),{tier}=talent(id,Math.min(grade+1,10),grade===10);
  pet.scale.setScalar((sea?1.36:1)+(sea?.128:.165)*stage);
  const rig=group(pet),head=group(rig,0,.083,.109),chest=group(rig,0,-.074,-.053);
- const gaze=group(head),joints=[],wings=[],paws=[],whiskers=[];
+ const joints=[],wings=[],paws=[],whiskers=[];
  const aura=stardust(pet,id,grade,kit);
  const dot=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c,compact?7:11);
  function blade(p,kind,x,y,z,w,h,r,c){
@@ -37,14 +39,10 @@ export function dragonModel(pet,id,grade,kit){
   plate.rotation.x=-.39*t
  }
  for(const s of sides){
-  const eyes=group(gaze,.081*s,.002,.143);eyes.rotation.y=s*.35;
-  ball(eyes,0,0,0,.038,.045,.018,deep,16);
-  ball(eyes,0,-.003,.007,.032,.036,.016,fire?gold:light,14);
-  ball(eyes,0,.005,.015,.022,.032,.014,ink,14);
-  dot(eyes,-.01,.017,.028,.009,glow(0xfffdf4));
-  dot(eyes,.012,-.017,.026,.004,ivory);
   ball(head,s*.036,-.045,.231,.009,.006,.006,deep,9);
-  blade(head,'quill',s*.041,.046,.154,.114,.092,-s*1.21,deep);
+  // The hatchling has round brow dots, its elders a swept brow.
+  if(small)ball(head,s*.074,.076,.133,.02,.0125,.011,deep,12).rotation.z=-s*.2;
+  else blade(head,'quill',s*.045,.058,.147,s*.1,.082,-s*1.32,deep);
   const horn=blade(head,'crest',s*.093,.11,-.002,s*.141,.119+.023*tier,-s*(sea?.84:fire?.22:.43),fire?deep:gold);
   horn.rotation.x=-.44;
   if(wind||tier>0)blade(head,'crest',s*.119,.145,-.026,s*.079,.106,-s*1.02,light);
@@ -55,9 +53,8 @@ export function dragonModel(pet,id,grade,kit){
   if(!small){
    const strand=group(head,.058*s,-.073,.212);
    if(!compact)whiskers.push(strand);
-   const points=[[0,0,0],[s*.083,-.029,-.01],[s*.163,-.011,-.023],[s*.192,.019,-.033]];
-   for(let j=1;j<points.length;j++)bar(strand,points[j-1],points[j],.007-.0013*j,gold);
-   dot(strand,...points.at(-1),.008,light)
+   tube(kit,strand,[[0,0,0],[s*.07,-.03,.012],[s*.142,-.006,-.006],[s*.186,.052,-.03]],[.0072,.0062,.0045,.002],gold,{seg:7});
+   dot(strand,s*.187,.054,-.031,.0088,light)
   }
   const wing=group(rig,s*.102,.003,-.089);
   wings.push(wing);
@@ -101,7 +98,7 @@ export function dragonModel(pet,id,grade,kit){
    lobe.rotation.x=.08*i;
    const edge=blade(wing,'quill',s*.061,.009,.005-i*.009,s*.126,length*.88,-s*angle,i%2?light:belly);
    edge.rotation.x=lobe.rotation.x;
-   if(!compact||i%2===0)bar(wing,[s*.041,0,.019],[s*(.052+length*.73*Math.sin(angle)),length*.73*Math.cos(angle),.025-i*.009],.0055,gold)
+   if(!compact||i%2===0)tube(kit,wing,[[s*.041,0,.019],[s*(.05+length*.4*Math.sin(angle-.09)),length*.4*Math.cos(angle-.09),.03-i*.009],[s*(.052+length*.76*Math.sin(angle)),length*.76*Math.cos(angle),.025-i*.009]],[.0068,.005,.0018],gold,{seg:6})
   }
   for(const d of [-1,1]){
    const paw=group(chest,s*.092,-.021,d*.082);
@@ -114,6 +111,10 @@ export function dragonModel(pet,id,grade,kit){
    }
   }
  }
+ smile(kit,head,-.079,.222,.0145,deep);
+ const look=gaze(kit,head,{x:.083,y:.008,z:.142,yaw:.36,size:small?1.1:1.02,rim:deep,
+  iris:fire?0xe8761c:sea?0x2fa79a:wind?0x2f7fd6:0x1f9aa0,light:fire?0xffe27a:light});
+ blush(kit,head,.139,-.034,.108,.72,fire?0xff9a7c:small?0xff9aa6:0xf79cb8);
  for(let i=0;i<=tier;i++)blade(head,'scale',0,.07+.034*i,.151-.019*i,.066,.078,0,i?gold:light);
  // Compact rigs share a joint across each pair of tail plates.
  let lastPlate;
@@ -133,27 +134,23 @@ export function dragonModel(pet,id,grade,kit){
   ring(chest,0,0,.018,.162,.012,gold,true,18);
   dot(chest,0,-.012,.176,.031,glow(light))
  }
- for(const m of [gaze,...whiskers,...paws,...joints.slice().reverse(),...wings,head,chest]){batch(m);batch(m,true)}
- let start=-10,action;
- pet.animated=true;
- pet.react=kind=>{
-  if(!['pet','play'].includes(kind))return false;
-  action=kind;start=performance.now()*.001;return true
- };
+ for(const m of [...whiskers,...paws,...joints.slice().reverse(),...wings,head,chest]){batch(m);batch(m,true)}
+ const beat=temper(pet,id);
  pet.animate=t=>{
-  const u=Math.max(0,Math.min(1,(t-start)/1.5)),pulse=Math.sin(u*Math.PI);
-  const hop=action==='play'?pulse:0,love=action==='pet'?pulse:0;
+  const {p,love,hop,squash,spin,nuzzle,look:glance,closed}=beat(t);
   const wave=t*(sea?1.9:fire?3.46:2.78);
   const soar=(tier+1)*.013*Math.max(0,Math.sin(wave*.47))**3;
   const dive=sea?.095*Math.sin(wave*1.5):fire?-.12*hop:0;
-  rig.scale.setScalar(small?.7:sea?.82:.96);
-  rig.position.y=.022+.046*Math.sin(wave)+hop*(wind?.142:.09)+soar;
+  const size=small?.7:sea?.82:.96;
+  rig.scale.set(size*(1-squash*.5),size*(1+squash),size*(1-squash*.5));
+  rig.position.y=.022+.046*Math.sin(wave)+hop*(wind?.142:.1)+soar+.2*squash;
   rig.rotation.x=dive+soar*Math.cos(wave)*2;
   rig.position.x=sea?.046*Math.sin(wave):small?.026*Math.cos(wave):0;
-  rig.rotation.y=(sea?-.49:-.31)+.26*Math.sin(wave*.61)+hop*.97;
+  rig.rotation.y=(sea?-.4:-.29)+.18*Math.sin(wave*.61)+(small?spin:hop*.97);
   rig.rotation.z=(wind?.128:.069)*Math.cos(wave)+love*.16+(sea?.28*hop:0);
-  head.rotation.y=.16*Math.cos(wave*.58);head.rotation.x=.1*Math.sin(wave+.6)+love*.29-.25*hop;
-  gaze.scale.y=love>.27||(t+id*.17)%4<.11?.15:1;
+  head.rotation.y=.07*Math.cos(wave*.58)+glance;head.rotation.x=.07*Math.sin(wave+.6)+love*.2-.25*hop;
+  head.rotation.z=.09*love+.06*nuzzle;
+  look(closed);
   for(let i=0;i<wings.length;i++){
    const side=sides[i];
    const beat=wave*(small?2.3:sea?1.22:1.64);
@@ -168,7 +165,7 @@ export function dragonModel(pet,id,grade,kit){
    joints[i].rotation.x=(compact?.22:.145)*Math.cos(wave-.51*j)+(compact?.103:.069)
   }
   for(let i=0;i<paws.length;i++)paws[i].rotation.x=.24*Math.sin(wave+i*2)+.42*hop;
-  aura(t,hop,love)
+  aura(t,hop,love,p)
  };
  pet.animate(0);return pet
 }

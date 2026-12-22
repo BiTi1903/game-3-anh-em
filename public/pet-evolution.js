@@ -136,7 +136,7 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow,master
  geo.setAttribute('normal',normals);
  positions.setUsage(T.DynamicDrawUsage);
  geo.boundingSphere=new T.Sphere(new T.Vector3(),.72);
- pet.add(field);
+ field.name='stardust';pet.add(field);
  const high=grade>=9,awakened=grade===10;
  let seal;
  if(high){
@@ -151,7 +151,21 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow,master
   }
   batch(seal,true)
  }
- return (t,hop,love)=>{
+ // Two hearts rise from every companion that is being stroked.
+ const hearts=sides.map(s=>{
+  const heart=group(pet);
+  for(const d of sides)ball(heart,.009*d,0,0,.0125,.0215,.012,0xff5480,10).rotation.z=-d*.62;
+  ball(heart,-.012,.009,.011,.004,.004,.003,0xffffff,8);
+  batch(heart);heart.visible=false;return {heart,side:s}
+ });
+ return (t,hop,love,p=0)=>{
+  for(const {heart,side} of hearts){
+   heart.visible=love>.02;
+   if(!heart.visible)continue;
+   const late=side>0?.16:0,rise=Math.max(0,p-late);
+   heart.position.set(side*(.125+.07*Math.sin(rise*7)*.4),.13+rise*(side>0?.24:.2),.17);
+   heart.scale.setScalar(1.45*Math.min(1,love*2.2));heart.rotation.z=side*.24*Math.cos(p*9)
+  }
   if(seal?.visible){
    seal.rotation.y=t*.67;
    seal.scale.setScalar(1+.036*Math.sin(t*2.1)+.15*love)

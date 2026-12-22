@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Làm đẹp lại 32 Pet
+
+- Cả 32 Pet dùng chung một bộ mặt mới: mắt nhiều lớp có ánh sáng, miệng cười, má hồng, râu và ria cong mượt. Màu và dáng riêng của từng loài giữ nguyên.
+- Bộ lông có bóng đổ theo màu của chính Pet nên trông tròn, mềm ở mọi mức đồ họa. Lông trắng không còn bị xám.
+- Dựng lại các chi tiết xấu: bờm sư tử, ngà ma mút, tai mèo và cáo, gạc hươu, đảo trên lưng cá voi, bờm và cánh thiên mã, mai rùa, cánh cú và công, vây cá, râu rồng.
+- Chuyển động mới: lấy đà trước khi nhảy, chạm đất thì nhún, thỉnh thoảng nhìn quanh. Khi được vuốt ve, Pet nhắm mắt cười, dụi đầu và thả tim.
+- Trang Xem Pet và Sổ Pet phóng Pet to hơn. Ảnh đại diện nét gấp đôi, vẽ lại bằng `scripts/portrait-atlas.mjs`.
+- Thẻ Pet trên đảo xếp lại: ảnh kèm phẩm, thanh kinh nghiệm, kỹ năng nằm riêng một dòng và không che món ăn.
+- Mã mới: `public/pet-look.js` (mặt, lông) và `public/pet-motion.js` (nhịp cử động).
+- Đã kiểm tra bằng Chromium giả lập điện thoại dọc, ngang và máy tính. Chưa thử trên Android hoặc iPhone thật và chưa đo FPS trên máy thật.
+
 ## 22/12/2026 · Thêm skill làm giao diện cho Claude
 
 [PR 8](https://github.com/BiTi1903/game-3-anh-em/pull/8). Chỉ thêm công cụ cho Claude trong `.claude/skills`, không đổi game.
