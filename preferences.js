@@ -1,5 +1,6 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=dcafd2aa7de6';
-import {enableMeter} from './frame-meter.js?v=dcafd2aa7de6';
+import {gateVolume} from './audio-device.js?v=45327100cb84';
+import {assetSettings,bindAssets} from './asset-panel.js?v=45327100cb84';
+import {enableMeter} from './frame-meter.js?v=45327100cb84';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -39,7 +40,7 @@ export function controlsLayout(user){
  document.body.style.setProperty('--aim-scale',String(.70+(user.controlSize??50)*.006))
 }
 
-export function preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix}){
+export function preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix,helperStage=1}){
  const quality=['auto','speed','detail'].map((v,i)=>{
   const on=(['speed','detail'].includes(user.graphics)?user.graphics:'auto')===v;
   return `<button data-act="graphics" data-id="${i}" aria-pressed="${on}" class="${on?'blue':'light'}">${['Tự động','Thấp','Cao'][i]}</button>`
@@ -83,7 +84,9 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
    if(el.dataset.volume.endsWith('Volume'))mix()
   };
   el.onchange=()=>{controlsLayout(user);save();
-   if(el.dataset.volume==='petVolume')tone('pet:greet',user.farm?.helper||1);
+   if(el.dataset.volume==='fxVolume')gateVolume(user);
+   if(el.dataset.volume==='petVolume')tone('pet:greet',user.farm?.helper||1,helperStage);
+   else if(el.dataset.volume==='musicVolume')return;
    else tone('adjust',Number(el.value))}
  }
 }

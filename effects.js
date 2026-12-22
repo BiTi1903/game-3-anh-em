@@ -1,3 +1,4 @@
+import {gesture} from './foley.js?v=45327100cb84';
 // Small, tactile instruments. Keep the attack short for direct manipulation.
 // Frequencies are in Hz and all times are in seconds.
 const melodies={
@@ -16,7 +17,8 @@ const melodies={
  musicOn:[440,554,659],soundOn:[523,784],ready:[587,880],nextMaze:[392,494,740]
 };
 const closeKeys=['close','leave','exit','back','home','quit','dismiss','return','bloomBack','confirmLeave','skip','cancel'];
-export function effect({note,noise},key,value=0){
+export function effect({note,noise,sample},key,value=0){
+ if(sample&&gesture(sample,key,value))return;
  const tap=(t,hz,v=.054)=>{note(t,hz,.078,v,'triangle',hz*.87);noise(t,2600,.045,.048,760)};
  const pluck=(t,hz,v=.043,len=.23)=>{
   note(t,hz,len,v,'sine',hz*.995);
@@ -39,6 +41,24 @@ export function effect({note,noise},key,value=0){
   note(.022,374+17*closing,.12,.038,'sine',205+7*closing);return
  }
  switch(key){
+  case 'footstep':noise(0,480,.12,.063,110);break;
+  case 'touch':pluck(0,587,.029,.123);break;
+  case 'charge':note(0,294*2**(value/4),.112,.024,'sine',330*2**(value/4));break;
+  case 'fishSelect':bubble(0,315);break;
+  case 'fishFeed':bubble(0,235);bubble(.048,317);break;
+  case 'fishArrive':case 'dive':bubble(0,229);bubble(.083,351);bubble(.17,403);break;
+  case 'fishEvolve':for(const [i,hz] of [440,659,880,1109,1319].entries())pluck(i*.095,hz);break;
+  case 'wipe':swish(0,2400,720);break;
+  case 'pickup':case 'heal':pluck(0,600);pluck(.064,988);break;
+  case 'fire':note(0,340+value*120,.088+value*.126,.05,'triangle',60);break;
+  case 'blast':case 'bloomBurst':
+   note(0,166,.14+value*.15,.061,'triangle',38);
+   if(key==='bloomBurst'){bubble(.03,266);bubble(.091,338);bubble(.146,413)}
+   break;
+  case 'hurt':case 'punch':note(0,207,.14,.054,'triangle',59);break;
+  case 'boost':case 'vanish':note(0,440,.27,.04,'sine',1330);break;
+  case 'spray':noise(0,4300,.27,.09,1530);break;
+  case 'reload':metal();break;
   case 'farm':swish(0,670,2230,.3);pluck(.05,587);pluck(.14,880);break;
   case 'pets':bubble(0,309);bubble(.076,460);break;
   case 'tab':tap(0,311);pluck(.014,[523,587,659,784,880][value]);break;
@@ -61,7 +81,7 @@ export function effect({note,noise},key,value=0){
    noise(0,4200,.61,.144,2100,.63,.115);
    for(const [i,hz] of [1319,1109,988,784,659,523,880].entries())pluck(.035+i*.073,hz,.034,.32);
    break;
-  case 'water':
+  case 'pan:pour':case 'sprinkle':case 'water':
    noise(0,3400,.51,.105,1700,1.2,.071);
    for(const [i,f] of [660,490,780,620,860].entries())bubble(.045+i*.066,f);break;
   case 'breed':tap(0,242);tap(.086,335);pluck(.16,698,.037,.38);break;
@@ -125,6 +145,7 @@ export function effect({note,noise},key,value=0){
   case 'rank':paper();pluck(.059,622);break;
   case 'more':paper();tap(.079,526);break;
   default:{
+   if(sample?.('soft',0,.134,.97))return;
    // Less frequent controls keep a stable two-part acoustic signature.
    let seed=0;for(const c of key)seed=(seed*31+c.charCodeAt(0))%997;
    tap(0,320+seed%331,.033);

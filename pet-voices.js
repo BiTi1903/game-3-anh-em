@@ -1,3 +1,4 @@
+import {talent} from './pet-traits.js?v=45327100cb84';
 // Fundamental, seconds, harmonics, syllable contour, vibrato (Hz and depth),
 // and the centre of the breath noise. Indices match the permanent species IDs.
 const voices=[
@@ -36,18 +37,34 @@ const voices=[
  [437,.41,[1,.67,.28,.09,.12],[.62,1.31,1.12,.77,.62],8,.05,1250]
 ];
 
-export function petVoice({call,note,noise},id,action,level){
+// Textures sit under the species' own call. The same level can mean
+// different stages for two species. Level 11 here is the awakened form.
+const colours=[null,
+ 'pop','meow','chirp','trill','plop','rumble','purr','splash',
+ 'growl','growl','roar','roar','chirp','rumble','trill','purr',
+ 'water','purr','step','growl','roar','purr','chirp','plop',
+ 'pop','chirp','trill','purr','swirl','crystal','splash','trill'
+];
+export function petVoice({call,note,noise,sample=()=>false},id,action,level=1){
  if(!voices[id])return;
  const [pitch,length,harmonics,path,speed,depth,breath]=voices[id];
- const base=pitch*(1-.012*Math.min(10,level-1));
+ const {tier}=talent(id,Math.min(10,level),level>10);
+ const base=pitch*2**(-((level-1)*.21+tier*.65)/12);
+ const colour=colours[id];
  const wild=[6,9,10,11,12,14,20,21].includes(id);
  const bright=[3,4,8,13,15,23,25,27].includes(id);
  function syllable(at,tune,duration,volume=1){
   const hz=base*tune,seconds=length*duration;
-  const volumeScale=(bright?.037:wild?.083:.055)*volume;
+  const recorded=sample(colour,at,(id===2?.158:wild?.135:.084)*volume,
+   (id===11?.87:id===10?1.16:1)*tune*base/pitch);
+  const volumeScale=(bright?.037:wild?.073:.05)*volume*(recorded?(id===2?.23:.72):1);
+  // Stage I adds warmth, stage II a fifth, awakening a high answer.
+  if(tier)call(at,harmonics,hz*.5,path,seconds,.27*volumeScale,speed,.016);
+  if(tier>=2)call(at+.036,harmonics,hz*1.5,path,seconds,.19*volumeScale,speed,.012);
+  if(tier===3)note(at+seconds*.65,bright?1568:1047,.4,.014);
   call(at,harmonics,hz,path,seconds,volumeScale,speed,depth);
   noise(at,breath,seconds*.92,(wild?.11:.036)*volume,breath*.6,1.4,.031);
-  if(wild)call(at,harmonics,hz*.502,path,seconds*.94,.036*volume,speed*.66,.09);
+  if(wild&&!tier)call(at,harmonics,hz*.502,path,seconds*.94,.036*volume,speed*.66,.09);
   if(id===5||id===8||id===20)note(at+seconds*.67,490,.085,.029,'sine',1110);
   if(id===2&&action==='pet')call(at+.04,harmonics,115,[1,.92,1.02,.84],.55,.041,26,.145);
   if(id===17)call(at+.12,harmonics,hz*1.502,path,seconds,.017,3,.028);
@@ -57,22 +74,38 @@ export function petVoice({call,note,noise},id,action,level){
   for(const [i,hz] of notes.entries())note(start+i*.081,hz,.31,.028,'sine',hz*1.004)
  }
  switch(action){
+  case 'talk':syllable(0,1,.67,.56);break;
+  case 'bath':sample('splash',0,.14,1.24);noise(0,2400,.26,.06,570);syllable(.17,1.18,.89);break;
+  case 'brush':
+   for(const t of [0,.165])if(!sample('brush',t,.09,1.47))noise(t,3100,.17,.05,970);
+   syllable(.24,.93,.91);break;
   case 'pet':syllable(0,.89,1.09,.88);break;
-  case 'play':syllable(0,1.12,.55);syllable(length*.48+.05,1.32,.8,.9);break;
+  case 'play':sample('bounce',0,.089,1.32);syllable(0,1.12,.55);syllable(length*.48+.05,1.32,.8,.9);break;
   case 'feed':
+   sample('chew',0,.115,1.23);
    for(const at of [0,.094]){noise(at,2700,.091,.083,650);note(at,330,.055,.043,'triangle',175)}
    syllable(.18,.98,.78);break;
-  case 'level':case 'awaken':
-   sparkle(0,action==='level'?[523,659,784,1047]:[392,523,784,988,1175,1568]);
-   syllable(.23,1.12,1);break;
+  case 'level':
+   sparkle(0,[523,659,784,1047]);syllable(.23,1.12,1);break;
+  case 'evolve':case 'awaken':case 'mastery':case 'shiny':{
+   const crown=action==='awaken',rise=crown?3:Math.max(1,tier);
+   sample(crown?'gong':'swirl',0,.11,1.1);
+   note(0,131,.75,.044,'sine',262,.07);
+   sparkle(.095,[[0],[392,494,587,784],[392,523,659,784,1047],[392,523,784,988,1175,1568]][rise]);
+   sample('bell',.28,.104,.92+rise*.12);
+   syllable(.36,1.05,1);
+   if(crown){sparkle(.78,[1047,1319,1568,2093]);sample('crystal',1,.084,1.2)}
+   break
+  }
   case 'hatch':
+   sample('shell',0,.14,1.32);sample('smash',.18,.076,1.54);
    for(let i=0;i<3;i++)noise(i*.077,1800+i*640,.084,.104,700);
    note(.19,230,.15,.056,'sine',780);
    syllable(.29,1.19,1.08);break;
   case 'away':syllable(0,.81,.67,.8);noise(.05,1700,.31,.05,300);break;
-  case 'trip':syllable(0,1,.59);noise(.12,480,.32,.077,2750,.9,.09);break;
-  case 'home':syllable(0,.97,.86);sparkle(.17,[784,1175,988]);break;
-  case 'work':note(0,340,.071,.04,'triangle',167);syllable(.08,1.04,.61);break;
+  case 'trip':sample('swirl',0,.116);syllable(0,1,.59);noise(.12,480,.32,.077,2750,.9,.09);break;
+  case 'home':sample('coins',.15,.112);syllable(0,.97,.86);sparkle(.17,[784,1175,988]);break;
+  case 'work':sample('clack',0,.107);note(0,340,.071,.04,'triangle',167);syllable(.08,1.04,.61);break;
   case 'helper':syllable(0,1.1,.83);sparkle(.13,[587,880]);break;
   case 'join':syllable(.05,1.03,1);sparkle(0,[494,740,988]);break;
   case 'greet':syllable(0,1,.84);if(bright||id===1)syllable(length*.75,1.21,.52,.75);break

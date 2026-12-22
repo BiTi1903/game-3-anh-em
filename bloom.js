@@ -1,13 +1,13 @@
-import {present} from './frame-meter.js?v=dcafd2aa7de6';
-import {pickups,effects} from './bloom-items.js?v=dcafd2aa7de6';
-export {guide} from './bloom-items.js?v=dcafd2aa7de6';
-export {newSeed} from './bloom-rules.js?v=dcafd2aa7de6';
-import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=dcafd2aa7de6';
-import {portrait3d} from './doll.js?v=dcafd2aa7de6';
-import {offscreen} from './preview-queue.js?v=dcafd2aa7de6';
-import {frameBudget} from './frame-budget.js?v=dcafd2aa7de6';
-import {highRefreshCap} from './render.js?v=dcafd2aa7de6';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=dcafd2aa7de6';
+import {present} from './frame-meter.js?v=45327100cb84';
+import {pickups,effects} from './bloom-items.js?v=45327100cb84';
+export {guide} from './bloom-items.js?v=45327100cb84';
+export {newSeed} from './bloom-rules.js?v=45327100cb84';
+import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=45327100cb84';
+import {portrait3d} from './doll.js?v=45327100cb84';
+import {offscreen} from './preview-queue.js?v=45327100cb84';
+import {frameBudget} from './frame-budget.js?v=45327100cb84';
+import {highRefreshCap} from './render.js?v=45327100cb84';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=45327100cb84';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -203,13 +203,17 @@ export function bloomGame(){
    }
   }
   const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let oldPower='';
+  let oldPower='',flames=0,lives;
   const confetti=[];
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
    const w=portrait?rows:cols,h=portrait?cols:rows;
    const size=Math.min((W-(portrait?18:150))/w,(H-(portrait?176:65))/h);
    const local=g.p.find(p=>p.id===me);
+   if(g.flames.length>flames)tone('bloomBurst',Math.min(1,(g.flames.length-flames)/12));
+   flames=g.flames.length;
+   if(local?.hp<lives)tone('hurt');
+   lives=local?.hp;
    // Nothing left to steer once the player is out, so the controls step aside.
    if(root.classList.contains('spectating')===!!local?.hp)root.classList.toggle('spectating',!local?.hp);
    const follow=zoomed&&local?.hp;
@@ -317,6 +321,7 @@ export function bloomGame(){
    if(self?.hp){
     const active=Object.keys(effects).filter(key=>self[key]);
     const power=[self.range,self.cap,...active].join();
+    if(oldPower&&power!==oldPower&&power.length>=oldPower.length)tone('pickup');
     if(!reduce&&oldPower&&power!==oldPower){
      for(let i=0;i<12;i++)confetti.push({at:now,x:x(self.cell),y:y(self.cell),a:i*.524})
     }

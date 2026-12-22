@@ -1,89 +1,60 @@
-import {places} from './places.js?v=81652e3fa1a8';
-
-const titles={lobby:'Sảnh',dress:'Thời trang',pets:places.pets,album:'Sổ Pet',farm:places.farm,fish:places.fish};
-const seen=new Set();
-const setting='anh3.clips.off';
-let enabled=true;
-try{enabled=localStorage.getItem(setting)!=='1'}catch{}
-let active;
-
-export function previewClip(key,user,manual=false){
- if(!Object.hasOwn(titles,key)||active||document.hidden)return;
- const net=navigator.connection;
- if(!manual&&(!enabled||seen.has(key)||net?.saveData||/2g/.test(net?.effectiveType)||
-  matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-
- const d=document.createElement('dialog');
- const video=document.createElement('video');
- if(!video.canPlayType('video/mp4'))return;
- d.id='areaClip';
- d.setAttribute('aria-label','Giới thiệu '+titles[key]);
- d.innerHTML='<header><strong></strong><button type="button" autofocus>Bỏ qua ›</button></header>';
- d.querySelector('strong').textContent=titles[key];
- video.playsInline=true;
- video.disablePictureInPicture=true;
- video.volume=(user.musicVolume??70)/100;
- video.muted=!user.sound||!navigator.userActivation?.isActive;
- d.prepend(video);
- document.body.append(d);
- active=d;
- return new Promise(resolve=>{
-  let timer;
-  const limit=ms=>{clearTimeout(timer);timer=setTimeout(finish,ms)};
-  function finish(){
-   if(active!==d)return;
-   active=null;
-   clearTimeout(timer);
-   document.removeEventListener('visibilitychange',finish);
-   window.removeEventListener('pagehide',finish);
-   video.pause();
-   video.removeAttribute('src');
-   video.load();
-   d.close();
-   d.remove();
-   resolve()
-  }
-  d.onkeydown=e=>e.stopPropagation();
-  d.oncancel=e=>{e.preventDefault();finish()};
-  d.onclose=finish;
-  d.querySelector('button').onclick=finish;
-  video.onended=video.onerror=finish;
-  // Give a loaded file time to decode its first frame on slower phones.
-  video.onloadedmetadata=()=>{if(active===d)limit(2000)};
-  video.addEventListener('playing',()=>{if(active===d)limit(5500)},{once:true});
-  document.addEventListener('visibilitychange',finish);
-  window.addEventListener('pagehide',finish);
-  try{
-   d.showModal();
-   seen.add(key);
-   // Never hold navigation while waiting on a slow connection or blocked autoplay.
-   limit(manual?5000:1500);
-   video.src=new URL('./clips/'+key+'.mp4',import.meta.url).href;
-   video.play().catch(()=>{
-    if(active!==d)return;
-    if(video.muted)return finish();
-    video.muted=true;
-    video.play().catch(finish)
-   })
-  }catch{finish()}
- })
-}
-
-export function clipSettings(){
- return '<section class="clipSettings"><h3>Video giới thiệu · 5 giây</h3>'+
-  '<div class="row">Tự phát lần đầu mỗi phiên<button type="button" aria-label="Tự phát video giới thiệu" aria-pressed="'+enabled+'" class="'+(enabled?'blue':'flat')+'" data-auto-clips>'+(enabled?'Bật':'Tắt')+'</button></div>'+
-  '<div class="clipList" role="group" aria-label="Xem lại video">'+Object.entries(titles).map(([key,label])=>
-   '<button type="button" class="light" data-clip="'+key+'">▷ '+label+'</button>').join('')+'</div></section>'
-}
-export function bindClips(modal,user){
- modal.querySelector('.clipSettings').onclick=e=>{
-  const btn=e.target.closest('button');
-  if(!btn)return;
-  if(btn.dataset.clip)return previewClip(btn.dataset.clip,user,true);
-  enabled=!enabled;
-  try{localStorage.setItem(setting,enabled?'0':'1')}catch{}
-  btn.setAttribute('aria-pressed',enabled);
-  btn.className=enabled?'blue':'flat';
-  btn.textContent=enabled?'Bật':'Tắt'
- }
-}
+// CC0 sound sources and edits in AUDIO.md. Times in seconds.
+export const bankFile='art/chimes-eafe822a63.mp3';
+export const clips={
+ tap:[0.0, 0.0208],
+ tick:[0.1208, 0.0208],
+ select:[0.2417, 0.1153],
+ tab:[0.4569, 0.0404],
+ soft:[0.5973, 0.0208],
+ toggle:[0.7181, 0.1069],
+ back:[0.925, 0.0743],
+ open:[1.0993, 0.1465],
+ close:[1.3459, 0.19],
+ drop:[1.6359, 0.0723],
+ glass:[1.8082, 0.0572],
+ scroll:[1.9654, 0.19],
+ pluck:[2.2554, 0.0722],
+ error:[2.4277, 0.1045],
+ okay:[2.6322, 0.2898],
+ page:[3.022, 0.3424],
+ paper:[3.4644, 0.0957],
+ cloth:[3.6601, 0.4666],
+ silk:[4.2268, 0.405],
+ coins:[4.7317, 0.49],
+ zip:[5.3217, 0.2039],
+ chop:[5.6256, 0.1287],
+ slice:[5.8543, 0.3867],
+ step:[6.3411, 0.1845],
+ metal:[6.6256, 0.353],
+ latch:[7.0785, 0.1094],
+ pot:[7.288, 0.49],
+ wood:[7.878, 0.1809],
+ door:[8.1589, 0.49],
+ plop:[8.7489, 0.075],
+ pop:[8.9239, 0.1085],
+ dish:[9.1324, 0.301],
+ crystal:[9.5334, 0.2563],
+ smash:[9.8897, 0.2361],
+ bell:[10.2257, 0.9256],
+ gong:[11.2514, 0.6305],
+ splash:[11.9819, 0.5365],
+ water:[12.6184, 0.63],
+ swirl:[13.3484, 0.63],
+ fizz:[14.0784, 0.2366],
+ rain:[14.415, 1.05],
+ clack:[15.565, 0.241],
+ hit:[15.906, 0.1048],
+ shot:[16.1108, 0.1746],
+ boom:[16.3855, 0.1597],
+ bounce:[16.6451, 0.3358],
+ roar:[17.081, 0.6756],
+ growl:[17.8565, 0.7343],
+ rumble:[18.6909, 0.3333],
+ purr:[19.1242, 0.2438],
+ chew:[19.468, 0.2494],
+ chirp:[19.8174, 0.2689],
+ trill:[20.1863, 0.34],
+ shell:[20.6262, 0.2888],
+ brush:[21.015, 0.34],
+ meow:[21.455, 0.8417]
+};

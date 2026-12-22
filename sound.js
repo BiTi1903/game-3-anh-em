@@ -1,6 +1,9 @@
-import {mixer} from './score.js?v=dcafd2aa7de6';
-import {effect} from './effects.js?v=dcafd2aa7de6';
-import {petVoice} from './pet-voices.js?v=dcafd2aa7de6';
+import {audioDevice} from './audio-device.js?v=45327100cb84';
+import {islandScore} from './island-score.js?v=45327100cb84';
+import {bankFile,clips} from './clips.js?v=45327100cb84';
+import {mixer} from './score.js?v=45327100cb84';
+import {effect} from './effects.js?v=45327100cb84';
+import {petVoice} from './pet-voices.js?v=45327100cb84';
 
 // Reuse one second of noise, starting at different points for each rustle.
 function noiseBuffer(ctx,cache){
@@ -64,15 +67,42 @@ function kit(ctx,output,cache,rate,sources){
   osc.frequency.setValueCurveAtTime(curve,now+offset,duration);
   envelope(osc,osc,offset,duration,volume,Math.min(.04,duration*.16),.62)
  }
- return {note,noise,call}
+ // Decode once per audio device. Never replay a late response to an old tap.
+ function sample(key,offset=0,volume=.13,tune=1){
+  if(!cache.bank||!clips[key])return false;
+  const [start,length]=clips[key],src=ctx.createBufferSource(),env=ctx.createGain();
+  const speed=tune*rate,at=now+offset;
+  src.buffer=cache.bank;src.playbackRate.value=speed;
+  env.gain.value=volume;src.connect(env);env.connect(output);
+  sources.add(src);
+  src.start(at,start,length);
+  src.stop(at+length/speed+.002);
+  return true
+ }
+ return {note,noise,call,sample}
 }
 
-export function soundscape(user,create=()=>new AudioContext({latencyHint:'interactive'})){
- let ctx,cache,last='',lastTime=-1,variation=0;
+export function soundscape(user,create=audioDevice){
+ let ctx,cache,variation=0,sequence=0;
+ const recent=new Map();
  const playing=[];
- function mix(){if(ctx)mixer(ctx,user)}
+ let music,started=false;
+ function mix(){
+  if(!ctx)return;
+  mixer(ctx,user);
+  if(started)music?.run();
+  for(let i=playing.length-1;i>=0;i--){
+   if(!user.sound||(playing[i].pet?user.petVolume:user.fxVolume)===0)fade(playing.splice(i,1)[0])
+  }
+ }
+ async function load(device,target){
+  try{
+   const response=await fetch(bankFile);
+   if(response.ok)target.bank=await device.decodeAudioData(await response.arrayBuffer())
+  }catch{} // Keep the synthesis path when the audio pack is unavailable.
+ }
  function open(){
-  ctx=create();cache={waves:new Map()};playing.length=0;mix()
+  ctx=create();cache={waves:new Map()};playing.length=0;recent.clear();mix();load(ctx,cache)
  }
  // Opening the device and filling the noise buffer takes a few frames on a
  // phone. Do it while nobody is tapping. It stays silent until a gesture.
@@ -86,6 +116,7 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
   for(const source of track.sources)source.stop(at+.045)
  }
  function tone(name,value,level=1,gain=.045,type='sine'){
+  sequence++;
   if(!user.sound||globalThis.document?.hidden)return;
   const pet=typeof name==='string'&&name.startsWith('pet:');
   try{
@@ -93,17 +124,23 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
     open()
    }
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
+   if(!started&&music){started=true;music.run()}
    if((pet?user.petVolume:user.fxVolume)===0)return;
    const key=pet?name+value:name,at=ctx.currentTime;
-   if(last===key&&at-lastTime<(pet?.12:.038))return;
-   last=key;lastTime=at;
-   for(let i=playing.length-1;i>=0;i--)if(pet&&playing[i].pet)fade(playing.splice(i,1)[0]);
+   const delay=pet?.14:['wipe','bloomBurst','pan:pour'].includes(name)?.19:name==='touch'?.055:.038;
+   if(at-recent.get(key)<delay)return;
+   if(recent.size>=128)recent.clear();
+   recent.set(key,at);
+   // Keep pet calls and fitting-room sounds from piling up on rapid taps.
+   const group=pet?'pet':['tryClothes','tryShoe','tryJewel','tryHair','setPreview','outfits'].includes(name)?'fit':'';
+   if(group)for(let i=playing.length-1;i>=0;i--)if(playing[i].group===group)fade(playing.splice(i,1)[0]);
    if(playing.length>=8)fade(playing.shift());
-   const bus=ctx.createGain(),sources=new Set(),track={bus,pet,sources};
+   const bus=ctx.createGain(),sources=new Set(),track={bus,pet,group,sources};
    const channel=mixer(ctx);
    bus.connect(pet?channel.pet:channel.fx);
    const rate=typeof name==='number'?1:[1,.982,1.013,.992,1.021][variation++%5];
    const sound=kit(ctx,bus,cache,rate,sources);
+   if(pet)music?.duck();
    if(pet)petVoice(sound,value,name.slice(4),level);
    else if(typeof name==='number')sound.note(0,name,value,gain,type,level);
    else effect(sound,name,value);
@@ -119,5 +156,21 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    // Browsers without audio output must still be able to play.
   }
  }
- return {tone,mix,prime,audio:()=>ctx}
+ // Give each accepted click one cue. Controls with their own sound, even
+ // muted pet voices, take precedence over the generic touch.
+ function controls(doc){
+  music=islandScore(doc,()=>ctx,user);
+  doc.addEventListener('click',event=>{
+   const b=event.target.closest?.('button:enabled,[role="button"]:not([aria-disabled=true]),summary');
+   if(!b||!user.sound||b.dataset.act||b.matches('.filmSkip,#bloomDrop,canvas')||!event.isTrusted)return;
+   const before=sequence,at=performance.now();
+   setTimeout(()=>{
+    if(before===sequence&&performance.now()-at<140)tone('touch')
+   },0)
+  },true);
+  doc.addEventListener('visibilitychange',()=>{
+   if(doc.hidden)for(const track of playing.splice(0))fade(track)
+  })
+ }
+ return {tone,mix,prime,controls,audio:()=>ctx}
 }
