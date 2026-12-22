@@ -1,12 +1,12 @@
-import {present} from './frame-meter.js?v=4e289ad0e6c8';
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=4e289ad0e6c8';
+import {present} from './frame-meter.js?v=9bc1eb8f8c80';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=9bc1eb8f8c80';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=4e289ad0e6c8';
-import {frameBudget} from './frame-budget.js?v=4e289ad0e6c8';
-import {createArcade} from './arcade.js?v=4e289ad0e6c8';
-export {preparePixel} from './arcade.js?v=4e289ad0e6c8';
-import {nightScore} from './score.js?v=4e289ad0e6c8';
-import {colors,defaults as names} from './art.js?v=4e289ad0e6c8';
+import {restoreRoster} from './room-sync.js?v=9bc1eb8f8c80';
+import {frameBudget} from './frame-budget.js?v=9bc1eb8f8c80';
+import {createArcade} from './arcade.js?v=9bc1eb8f8c80';
+export {preparePixel} from './arcade.js?v=9bc1eb8f8c80';
+import {nightScore} from './score.js?v=9bc1eb8f8c80';
+import {colors,defaults as names} from './art.js?v=9bc1eb8f8c80';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
@@ -313,8 +313,9 @@ function box(x,y,w,h,r,fill,stroke,l=2){
  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=l;ctx.stroke()}
 }
 function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
-function label(s,x,y,size,c='#fff',outline='#0a2043'){
- ctx.font=size+'px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle=outline;ctx.lineWidth=5;ctx.strokeText(s,x,y,174);ctx.fillStyle=c;ctx.fillText(s,x,y,174)
+// Fighter names stay narrow. Banners pass the free width of the screen.
+function label(s,x,y,size,c='#fff',room=174){
+ ctx.font=size+'px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#0a2043';ctx.lineWidth=5;ctx.strokeText(s,x,y,room);ctx.fillStyle=c;ctx.fillText(s,x,y,room)
 }
 function hud(selector,value){
  const el=$(selector);if(el.textContent!==value)el.textContent=value
@@ -391,9 +392,9 @@ function drawBattle({w,h,dt,now,dpr}){
  if(game.time>90){
   const key=w+'x'+h;
   if(touchKey!==key){touchKey=key;touchMode=getComputedStyle(sticks.move.el).display!=='none'}
-  label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678');
-  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,14);
-  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,14,'#ffea86')
+  label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678',w-24);
+  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,clamp(w*.018,15,20),'#fff',w-24);
+  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,clamp(w*.018,15,20),'#ffea86',w-24)
  }
  damageMark(w,h);
  for(const e of fx){e.life-=dt;e.x+=e.dx*dt;e.y+=e.dy*dt}fx=fx.filter(e=>e.life>0)

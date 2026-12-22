@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=4e289ad0e6c8';
-import {collect,decode} from './model-pack.js?v=4e289ad0e6c8';
-import {traits} from './pet-traits.js?v=4e289ad0e6c8';
-import {loadModel} from './model-store.js?v=4e289ad0e6c8';
-import {offscreen} from './preview-queue.js?v=4e289ad0e6c8';
+import * as T from './three.module.min.js?v=9bc1eb8f8c80';
+import {collect,decode} from './model-pack.js?v=9bc1eb8f8c80';
+import {traits} from './pet-traits.js?v=9bc1eb8f8c80';
+import {loadModel} from './model-store.js?v=9bc1eb8f8c80';
+import {offscreen} from './preview-queue.js?v=9bc1eb8f8c80';
 
 // A resident that stands far away is one still, simplified mesh. The build
 // prepares every form a player can own. A pet with an inherited colour is

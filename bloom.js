@@ -1,10 +1,10 @@
-import {present} from './frame-meter.js?v=4e289ad0e6c8';
-import {pickups,effects} from './bloom-items.js?v=4e289ad0e6c8';
-export {guide} from './bloom-items.js?v=4e289ad0e6c8';
-export {newSeed} from './bloom-rules.js?v=4e289ad0e6c8';
-import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=4e289ad0e6c8';
-import {portrait3d} from './doll.js?v=4e289ad0e6c8';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=4e289ad0e6c8';
+import {present} from './frame-meter.js?v=9bc1eb8f8c80';
+import {pickups,effects} from './bloom-items.js?v=9bc1eb8f8c80';
+export {guide} from './bloom-items.js?v=9bc1eb8f8c80';
+export {newSeed} from './bloom-rules.js?v=9bc1eb8f8c80';
+import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=9bc1eb8f8c80';
+import {portrait3d} from './doll.js?v=9bc1eb8f8c80';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=9bc1eb8f8c80';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -169,6 +169,8 @@ export function bloomGame(){
    const w=portrait?rows:cols,h=portrait?cols:rows;
    const size=Math.min((W-(portrait?18:150))/w,(H-(portrait?176:65))/h);
    const local=g.p.find(p=>p.id===me);
+   // Nothing left to steer once the player is out, so the controls step aside.
+   if(root.classList.contains('spectating')===!!local?.hp)root.classList.toggle('spectating',!local?.hp);
    const follow=zoomed&&local?.hp;
    const k=Math.max(5,Math.floor(size*(follow?1.5:1)));
    const pos=follow&&positions.get(me);
@@ -309,7 +311,7 @@ export function bloomGame(){
    if(game.winner!==null){stop();end(game);return}
    frame=requestAnimationFrame(loop)
   }
-  stop=()=>{cancelAnimationFrame(frame);abort.abort();release();root.classList.remove('bloom');root.style.removeProperty('--sea');board.remove();button.remove();zoom.remove()};
+  stop=()=>{cancelAnimationFrame(frame);abort.abort();release();root.classList.remove('bloom','spectating');root.style.removeProperty('--sea');board.remove();button.remove();zoom.remove()};
   frame=requestAnimationFrame(loop)
  }
  return {startGame,stopGame:()=>stop?.(),pauseGame:v=>{paused=v},localInput,gameFrame:()=>game,

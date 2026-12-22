@@ -1,5 +1,5 @@
-import {clipSettings,bindClips} from './clips.js?v=4e289ad0e6c8';
-import {enableMeter} from './frame-meter.js?v=4e289ad0e6c8';
+import {clipSettings,bindClips} from './clips.js?v=9bc1eb8f8c80';
+import {enableMeter} from './frame-meter.js?v=9bc1eb8f8c80';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],

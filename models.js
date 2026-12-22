@@ -1,23 +1,23 @@
-import {inherited} from './pet-traits.js?v=4e289ad0e6c8';
-import {brilliantCut} from './gem-cut.js?v=4e289ad0e6c8';
-import {sculpted} from './sculpt.js?v=4e289ad0e6c8';
-import {armSkin,legSkin} from './figure.js?v=4e289ad0e6c8';
-import {hairOf,shirtOf} from './garment-colors.js?v=4e289ad0e6c8';
-import {tailoring} from './tailoring.js?v=4e289ad0e6c8';
-import {atelier} from './atelier.js?v=4e289ad0e6c8';
-import {meshBatch} from './mesh-batch.js?v=4e289ad0e6c8';
-import {avatarDetail} from './avatar-detail.js?v=4e289ad0e6c8';
-import {fabricStore} from './fabric.js?v=4e289ad0e6c8';
-import {hairLocks} from './runway.js?v=4e289ad0e6c8';
-import {gait} from './locomotion.js?v=4e289ad0e6c8';
-import {makePet,animatePet,petGrowth} from './pets.js?v=4e289ad0e6c8';
-import {velvet,plush} from './pet-look.js?v=4e289ad0e6c8';
-import {adorn} from './finery.js?v=4e289ad0e6c8';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=4e289ad0e6c8';
-import * as T from './three.module.min.js?v=4e289ad0e6c8';
-import {RoundedBoxGeometry} from './rounded.js?v=4e289ad0e6c8';
-import {thumb} from './food-art.js?v=4e289ad0e6c8';
-import {mealModel} from './meal-model.js?v=4e289ad0e6c8';
+import {inherited} from './pet-traits.js?v=9bc1eb8f8c80';
+import {brilliantCut} from './gem-cut.js?v=9bc1eb8f8c80';
+import {sculpted} from './sculpt.js?v=9bc1eb8f8c80';
+import {armSkin,legSkin} from './figure.js?v=9bc1eb8f8c80';
+import {hairOf,shirtOf} from './garment-colors.js?v=9bc1eb8f8c80';
+import {tailoring} from './tailoring.js?v=9bc1eb8f8c80';
+import {atelier} from './atelier.js?v=9bc1eb8f8c80';
+import {meshBatch} from './mesh-batch.js?v=9bc1eb8f8c80';
+import {avatarDetail} from './avatar-detail.js?v=9bc1eb8f8c80';
+import {fabricStore} from './fabric.js?v=9bc1eb8f8c80';
+import {hairLocks} from './runway.js?v=9bc1eb8f8c80';
+import {gait} from './locomotion.js?v=9bc1eb8f8c80';
+import {makePet,animatePet,petGrowth} from './pets.js?v=9bc1eb8f8c80';
+import {velvet,plush} from './pet-look.js?v=9bc1eb8f8c80';
+import {adorn} from './finery.js?v=9bc1eb8f8c80';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=9bc1eb8f8c80';
+import * as T from './three.module.min.js?v=9bc1eb8f8c80';
+import {RoundedBoxGeometry} from './rounded.js?v=9bc1eb8f8c80';
+import {thumb} from './food-art.js?v=9bc1eb8f8c80';
+import {mealModel} from './meal-model.js?v=9bc1eb8f8c80';
 export const pi=Math.PI;
 // Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
 const smoother=new Set(['cheeks','curl','cascade','flight']);
@@ -753,7 +753,8 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false}={}
    lids.position.y=-.044+.003*Math.cos(time*1.7);
    fabricMotion?.(time);
    for(const animatePart of accents)animatePart(time);
-   if(look[32])animatePet(a,time*1000)
+   if(look[32])animatePet(a,time*1000);
+   return lid===1
   }
   if(arenaKit){
    // Team headset, padded cuffs and utility belt share the rig's opaque

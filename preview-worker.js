@@ -2,12 +2,12 @@ let doll,fish,pets,portrait,school,resident;
 const tile=new OffscreenCanvas(100,100);
 async function paint(type,key){
  if(type==='data-specimen'){
-  if(!fish){const {specimenStudio}=await import('./fish-guide.js?v=4e289ad0e6c8');fish=specimenStudio()}
+  if(!fish){const {specimenStudio}=await import('./fish-guide.js?v=9bc1eb8f8c80');fish=specimenStudio()}
   return fish.picture(key)
  }
  if(type==='data-portrait'){
   if(!pets){
-   const [{stage},{portraitSize}]=await Promise.all([import('./avatar-stage.js?v=4e289ad0e6c8'),import('./pet-gallery.js?v=4e289ad0e6c8')]);
+   const [{stage},{portraitSize}]=await Promise.all([import('./avatar-stage.js?v=9bc1eb8f8c80'),import('./pet-gallery.js?v=9bc1eb8f8c80')]);
    portrait=new OffscreenCanvas(portraitSize,portraitSize);pets=stage(portrait,true,portraitSize)
   }
   const [id,grade,mastery,kin]=key.split('-').map(Number);
@@ -15,7 +15,7 @@ async function paint(type,key){
   pets.view(-.15,0,false);pets.dress(-1,look,false,false,mastery,kin);
   return portrait
  }
- if(!doll){const {stage}=await import('./avatar-stage.js?v=4e289ad0e6c8');doll=stage(tile,true,true)}
+ if(!doll){const {stage}=await import('./avatar-stage.js?v=9bc1eb8f8c80');doll=stage(tile,true,true)}
  const [hero,look,angle,crop]=JSON.parse(key);
  doll.view(angle,0,crop);doll.dress(hero,look,crop);
  return tile
@@ -24,7 +24,7 @@ self.onmessage=async({data:{type,key,id}})=>{
  let image;
  try{
   if(type==='school-mesh'){
-   const [{studio},{Group},{swimmer}]=await Promise.all([import('./models.js?v=4e289ad0e6c8'),import('./three.module.min.js?v=4e289ad0e6c8'),import('./reef-models.js?v=4e289ad0e6c8')]);
+   const [{studio},{Group},{swimmer}]=await Promise.all([import('./models.js?v=9bc1eb8f8c80'),import('./three.module.min.js?v=9bc1eb8f8c80'),import('./reef-models.js?v=9bc1eb8f8c80')]);
    school??=studio({compact:true,distant:true});
    const [idFish,form,mark,rare]=key.split('/').map(Number);
    const mesh=swimmer(school,new Group(),{id:idFish,form,mark,rare},true,false,true);
@@ -33,13 +33,13 @@ self.onmessage=async({data:{type,key,id}})=>{
    return
   }
   if(type==='pet-mesh'){
-   const [{studio},{restingPet},{transfers}]=await Promise.all([import('./models.js?v=4e289ad0e6c8'),import('./pet-rest.js?v=4e289ad0e6c8'),import('./model-pack.js?v=4e289ad0e6c8')]);
+   const [{studio},{restingPet},{transfers}]=await Promise.all([import('./models.js?v=9bc1eb8f8c80'),import('./pet-rest.js?v=9bc1eb8f8c80'),import('./model-pack.js?v=9bc1eb8f8c80')]);
    resident??=studio({compact:true,distant:true});
    const data=restingPet(resident,...key);
    self.postMessage({id,image:data},transfers(data));
    return
   }
-  image=type==='terrain'?(await import('./terrain-preview.js?v=4e289ad0e6c8')).landscape(key):(await paint(type,key)).transferToImageBitmap();
+  image=type==='terrain'?(await import('./terrain-preview.js?v=9bc1eb8f8c80')).landscape(key):(await paint(type,key)).transferToImageBitmap();
   self.postMessage({id,image},[image])
  }catch{
   image?.close();

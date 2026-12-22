@@ -1,5 +1,5 @@
-import {unit,shotY,coverHeight,themes,seas} from './arena-config.js?v=4e289ad0e6c8';
-import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=4e289ad0e6c8';
+import {unit,shotY,coverHeight,themes,seas} from './arena-config.js?v=9bc1eb8f8c80';
+import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=9bc1eb8f8c80';
 
 // Coordinates in the playfield use 28 units per metre. The camera looks
 // along +X at yaw zero. Match the 3D sight line, field of view and pitch.
@@ -233,7 +233,8 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
      }
      g.globalAlpha=1;continue
     }
-    const r=Math.min(h*.18,Math.max(2,meter*(kind==='shot'?.15+.47*(p.power||0):.065)));
+    // A spark next to the eye must stay a speck, not a slab over the view.
+    const r=Math.min(h*(kind==='shot'?.18:.014),Math.max(2,meter*(kind==='shot'?.15+.47*(p.power||0):.065)));
     const color=p.color||(p.from===local.id?'#10ddff':'#ff5013');
     g.fillStyle=color;
     if(kind==='shot'){

@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=4e289ad0e6c8';
-import {group} from './models.js?v=4e289ad0e6c8';
-import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=4e289ad0e6c8';
-import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=4e289ad0e6c8';
+import * as T from './three.module.min.js?v=9bc1eb8f8c80';
+import {group} from './models.js?v=9bc1eb8f8c80';
+import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=9bc1eb8f8c80';
+import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=9bc1eb8f8c80';
 
 const cream=0xffefd7,coral=0xf67351,dark=0x4a2927,mint=0x2f998d,oak=0xd98e54,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a);
@@ -67,8 +67,9 @@ export function roomArt(scene,S){
  }
  box(shop,0,4.21,0,11.6,.2,10.4,0xffdfba);
  for(const z of [-2.15,2.15])for(const x of [-3,0,3]){
-  cyl(shop,x,3.76,z,.024,.85,dark);cyl(shop,x,3.27,z,.13,.32,mint,.39);
-  ball(shop,x,3.12,z,.175,.17,.175,S.glow(0xffec99))
+  // Hung high enough to stay above the camera that follows the cook.
+  cyl(shop,x,4.02,z,.024,.33,dark);cyl(shop,x,3.79,z,.13,.32,mint,.39);
+  ball(shop,x,3.64,z,.175,.17,.175,S.glow(0xffec99))
  }
  box(shop,0,2.825,-4.7,3.12,.612,.2,0x145c5b,.095);
  label(shop,0,2.825,-4.59,2.86,.5,'BẾP ĐẢO BÍ ẨN','#fff9db');

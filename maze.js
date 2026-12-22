@@ -1,16 +1,16 @@
-import {present} from './frame-meter.js?v=4e289ad0e6c8';
-import {nightScore} from './score.js?v=4e289ad0e6c8';
-import {frameBudget} from './frame-budget.js?v=4e289ad0e6c8';
-import {gameSurface,followPose,constrained} from './render.js?v=4e289ad0e6c8';
-import * as T from './three.module.min.js?v=4e289ad0e6c8';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=4e289ad0e6c8';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=4e289ad0e6c8';
-import {mazeActions} from './maze-actions.js?v=4e289ad0e6c8';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=4e289ad0e6c8';
-import {hands} from './hands.js?v=4e289ad0e6c8';
-import {ic} from './art.js?v=4e289ad0e6c8';
-import {clay,grade,place} from './clay.js?v=4e289ad0e6c8';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=4e289ad0e6c8';
+import {present} from './frame-meter.js?v=9bc1eb8f8c80';
+import {nightScore} from './score.js?v=9bc1eb8f8c80';
+import {frameBudget} from './frame-budget.js?v=9bc1eb8f8c80';
+import {gameSurface,followPose,constrained} from './render.js?v=9bc1eb8f8c80';
+import * as T from './three.module.min.js?v=9bc1eb8f8c80';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=9bc1eb8f8c80';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=9bc1eb8f8c80';
+import {mazeActions} from './maze-actions.js?v=9bc1eb8f8c80';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=9bc1eb8f8c80';
+import {hands} from './hands.js?v=9bc1eb8f8c80';
+import {ic} from './art.js?v=9bc1eb8f8c80';
+import {clay,grade,place} from './clay.js?v=9bc1eb8f8c80';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=9bc1eb8f8c80';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -499,9 +499,23 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   if(b.dataset.m==='ready'){ready=true;submit()}
   if(b.dataset.m==='next'&&won){const list=open();level=list[(list.indexOf(level)+1)%list.length];begin()}
  });
- begin();frame=requestAnimationFrame(tick);
+ // Link every shader in the driver first. Drawing straight away links them one
+ // by one on the page thread and freezes the door for a third of a second.
+ let stopped=false;
+ function show(){
+  if(stopped||frame)return;
+  $('#mGuide').textContent='Tìm cổng xanh';prior=performance.now();frame=requestAnimationFrame(tick)
+ }
+ begin();
+ if(renderer.cpu||!renderer.compileAsync)show();
+ else{
+  $('#mGuide').textContent='Đang mở mê cung…';
+  renderer.compileAsync(scene,camera).then(show,show);
+  // A driver that never reports back must not keep the player outside.
+  setTimeout(show,3000)
+ }
  return {racing:race,send:()=>({x:Math.round(p.x*100),z:Math.round(p.z*100),level,yaw:Math.round(p.yaw*180/pi)%360,ready,time:won?Math.round(elapsed):0,...actions?.send()}),
-  stop(){score.stop();cancelAnimationFrame(frame);listeners.abort();S.dispose(scene);renderer.dispose();renderer.forceContextLoss();root.replaceChildren()}}
+  stop(){stopped=true;score.stop();cancelAnimationFrame(frame);listeners.abort();S.dispose(scene);renderer.dispose();renderer.forceContextLoss();root.replaceChildren()}}
 }
 
 // Trace the route once per maze, then look up the next tile as the camera turns.
