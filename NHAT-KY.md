@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Tự động đồng bộ máy chủ nhanh hơn & tự phục hồi khi lệch bản lưu 422 (đẩy thẳng main, không có PR)
+
+- **Tự động đồng bộ máy chủ (`public/profile.js`).** Rút chu kỳ tự kiểm tra bản mới từ máy chủ xuống 15 giây khi ở sảnh (thay vì 90 giây), tự đồng bộ khi quay lại cửa sổ game (`focus`) hoặc vừa thoát trận/đóng bảng về sảnh.
+- **Tự phục hồi lỗi 422 không cần bấm tay.** Khi bản lưu cục bộ bị lệch luật/bản cũ khiến máy chủ trả 422, game tự sao lưu tạm bản chưa đồng bộ (`.previous`) rồi tự kéo bản chuẩn từ máy chủ ngay khi về sảnh (không khóa cứng đồng bộ mãi mãi như trước), trong khi xung đột sửa cùng một mục trên 2 máy (409) vẫn giữ cơ chế hỏi để không ghi đè mất dữ liệu.
+- Chưa kiểm tra: dữ liệu thật trên D1 của tài khoản người chơi (máy AI không có quyền/token truy cập D1 thật), điện thoại thật, iPhone, APK Android. Không thay APK.
+
 ## 22/12/2026 · Thêm nút Đăng xuất ở Cài đặt/Hồ sơ & bật lại bấm trực tiếp vào Pet trên đảo (đẩy thẳng main, không có PR)
 
 - **Thêm nút Đăng xuất dễ tìm.** Bổ sung nút `Đăng xuất` (hoặc `Đăng nhập online` khi đang chơi trên máy) vào cuối bảng **Cài đặt** (`public/preferences.js`) và bảng **Hồ sơ người chơi** (`public/island.js`), song song với mục Tài khoản ở góc sảnh; sửa `signout` ở `public/profile.js` để vẫn đăng xuất mượt ngay cả khi phiên đã hết hạn.
