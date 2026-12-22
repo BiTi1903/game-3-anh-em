@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 22/12/2026 · Bỏ nút nổi 3D, đổi tên và làm lại giao diện ba hòn đảo (PR #15)
+## 22/12/2026 · Bỏ nút nổi 3D, đổi tên và làm lại giao diện ba hòn đảo (PR #16)
 
 - **Bỏ nổi 3D trong cả game.** Nút, khung, hộp thoại và thẻ ở mọi màn đều phẳng: không cạnh dày, không bóng cứng, không chuyển màu, không viền dày quanh khung. Bóng dưới nhân vật, Pet, cá và cây vẫn giữ vì đó là hình vẽ.
 - **Đổi tên.** Nông trại là Đảo Mây, Nuôi cá là Đảo San Hô, Đảo Pet giữ nguyên. Tên nằm ở `public/places.js`. `index.html` chép lại ba tên cho lần vẽ đầu, `tests/pixel-ui.test.mjs` kiểm tra hai nơi khớp nhau.
