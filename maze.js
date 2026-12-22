@@ -1,17 +1,17 @@
-import {present} from './frame-meter.js?v=fae05159f252';
-import {nightScore} from './score.js?v=fae05159f252';
-import {spread,prepareGpu} from './steps.js?v=fae05159f252';
-import {frameBudget} from './frame-budget.js?v=fae05159f252';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=fae05159f252';
-import * as T from './three.module.min.js?v=fae05159f252';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=fae05159f252';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=fae05159f252';
-import {mazeActions} from './maze-actions.js?v=fae05159f252';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=fae05159f252';
-import {hands} from './hands.js?v=fae05159f252';
-import {ic} from './art.js?v=fae05159f252';
-import {clay,grade,place} from './clay.js?v=fae05159f252';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=fae05159f252';
+import {present} from './frame-meter.js?v=952b80bddeb9';
+import {nightScore} from './score.js?v=952b80bddeb9';
+import {spread,prepareGpu} from './steps.js?v=952b80bddeb9';
+import {frameBudget} from './frame-budget.js?v=952b80bddeb9';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=952b80bddeb9';
+import * as T from './three.module.min.js?v=952b80bddeb9';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=952b80bddeb9';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=952b80bddeb9';
+import {mazeActions} from './maze-actions.js?v=952b80bddeb9';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=952b80bddeb9';
+import {hands} from './hands.js?v=952b80bddeb9';
+import {ic} from './art.js?v=952b80bddeb9';
+import {clay,grade,place} from './clay.js?v=952b80bddeb9';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=952b80bddeb9';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -322,7 +322,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
- let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,stride=0,won=false,look;
+ let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,won=false,look;
  let stickId=null,joy={x:0,y:0},room=code(),arms,actions,ready=false,crossed=false,now=0;
  const listeners=new AbortController();
  const listen=(el,name,cb)=>el.addEventListener(name,cb,{signal:listeners.signal});
@@ -342,7 +342,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   guide=!race&&user.mazeGuide?exitDirections(world):null;
   scene.add(camera);arms=hands(S,camera,user);
   if(race)actions=mazeActions({world,scene,unit,root,actor:()=>p,submit,tone,toast});
-  stamp=-500;bob=0;stride=0;
+  stamp=-500;bob=0;
   resize();
   yield;
   while(art.visibility(p.x,p.z,6))yield;
@@ -440,10 +440,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    if(!race&&!start)start=t;
    p.yaw+=(down('ArrowLeft')-down('ArrowRight'))*dt*2.22;
    if(dist>.08){
-    const speed=dt*1.916/Math.max(.55,dist),x=p.x,z=p.z;
+    const speed=dt*1.916/Math.max(.55,dist);
     world.walk(p,(side*Math.cos(p.yaw)-forward*Math.sin(p.yaw))*speed,-(forward*Math.cos(p.yaw)+side*Math.sin(p.yaw))*speed);
-    stride+=Math.hypot(p.x-x,p.z-z);
-    if(stride>.73){stride=0;tone('footstep')}
     bob+=dt*11
    }
    if(!race)elapsed=start?t-start:0;

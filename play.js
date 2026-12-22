@@ -1,13 +1,13 @@
-import {present} from './frame-meter.js?v=fae05159f252';
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=fae05159f252';
+import {present} from './frame-meter.js?v=952b80bddeb9';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=952b80bddeb9';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=fae05159f252';
-import {frameBudget} from './frame-budget.js?v=fae05159f252';
-import {highRefreshCap} from './render.js?v=fae05159f252';
-import {createArcade} from './arcade.js?v=fae05159f252';
-export {preparePixel} from './arcade.js?v=fae05159f252';
-import {nightScore} from './score.js?v=fae05159f252';
-import {colors,defaults as names} from './art.js?v=fae05159f252';
+import {restoreRoster} from './room-sync.js?v=952b80bddeb9';
+import {frameBudget} from './frame-budget.js?v=952b80bddeb9';
+import {highRefreshCap} from './render.js?v=952b80bddeb9';
+import {createArcade} from './arcade.js?v=952b80bddeb9';
+export {preparePixel} from './arcade.js?v=952b80bddeb9';
+import {nightScore} from './score.js?v=952b80bddeb9';
+import {colors,defaults as names} from './art.js?v=952b80bddeb9';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
@@ -140,7 +140,7 @@ function controls(dt=0){
 }
 export function localInput(){return controls()}
 function emit(p,c,num=10){for(let i=0;i<num;i++){const a=Math.random()*6.28,s=40+Math.random()*135;fx.push({x:p.x,y:p.y,height:p.height,dx:s*Math.cos(a),dy:s*Math.sin(a),life:.3+Math.random()*.25,color:c})}}
-function shotSound(power=0){if(performance.now()-(sounds.last||0)>70){opts.tone('fire',power);sounds.last=performance.now()}}
+function shotSound(){if(performance.now()-(sounds.last||0)>70){opts.tone(340,.088,60,.06,'triangle');sounds.last=performance.now()}}
 // Travel in short steps so wall collisions work at low frame rates too.
 export function advanceShot(b,dt,walls,players){
  const pad=3+9*(b.power||0);
@@ -196,7 +196,7 @@ function fireShot(p,input,g){
  const x=modern?Math.cos(yaw*Math.PI):p.aimX,y=modern?Math.sin(yaw*Math.PI):p.aimY;
  game.b.push({x:p.x+x*flat*21,y:p.y+y*flat*21,height:shotY+rise*21/speed,
   dx:x*flat*speed,dy:y*flat*speed,rise,power,from:p.id,life:2.6});
- if(p===local)shotSound(power)
+ if(p===local)shotSound()
 }
 function explode(b,direct){
  const from=game.p.find(p=>p.id===b.from);
@@ -205,7 +205,7 @@ function explode(b,direct){
  const burst={x:b.x,y:b.y,height:b.height,at:game.time,power,from:b.from};
  game.bursts.push(burst);
  emit(b,power?'#ff8e31':'#ffdc70',power?12:4);
- if(power&&distance(local,b)<480)opts.tone('blast',power);
+ if(power&&distance(local,b)<480)opts.tone(166,.14+power*.15,38,.06,'triangle');
  for(const q of game.p){
   if(q===from||q.dead||q.inv)continue;
   const d=Math.hypot(q.x-b.x,q.y-b.y,Math.max(0,b.height-2.52)/unit);
@@ -215,7 +215,7 @@ function explode(b,direct){
   q.hitAt=game.time;
   q.hitAngle=q===direct?Math.atan2(-b.dy,-b.dx):Math.atan2(b.y-q.y,b.x-q.x);
   if(from===local)opts.tone(1050,.06,600,.06);
-  if(q===local)opts.tone('hurt');
+  if(q===local)opts.tone(158,.12,45,.07,'square');
   if(q.health===0){
    q.dead=2.5;q.d++;from.k++;emit(q,colors[q.hero],23);report.push({s:from.name+'  ✦  '+q.name,t:performance.now()});
    if(from===local)opts.tone(520,.2,1240);
@@ -243,18 +243,18 @@ function step(dt){
   p.sprint=Math.max(0,p.sprint-dt);
   if(request>p.used){
    p.used=request;
-   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=2;emit(p,'#fff66b',12);if(p===local)opts.tone('boost')}
+   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=2;emit(p,'#fff66b',12);if(p===local)opts.tone(440,.21,1170)}
   }
   move(p,x,y,dt);if(Math.abs(ax)>.02)p.dir=Math.sign(ax);
   if(ax||ay){[p.aimX,p.aimY]=norm(ax,ay);p.pitch=clamp(elevation,-1,1)}
   if(p.reload>0){p.reload-=dt;if(p.reload<=0){p.reload=0;p.ammo=g.mag}continue}
-  if((load&&p.ammo<g.mag)||p.ammo===0){p.reload=g.reload;if(p===local)opts.tone('reload');continue}
+  if((load&&p.ammo<g.mag)||p.ammo===0){p.reload=g.reload;continue}
   fireShot(p,input,g)
  }
  for(const m of game.med){
   if(m.cd>0){m.cd-=dt;continue}
   const p=game.p.find(p=>!p.dead&&p.health<maxHealth&&distance(p,m)<39);
-  if(p){p.health=Math.min(maxHealth,p.health+2);m.cd=14;emit(p,'#68ffb1');if(p===local)opts.tone('heal')}
+  if(p){p.health=Math.min(maxHealth,p.health+2);m.cd=14;emit(p,'#68ffb1');if(p===local)opts.tone(680,.22,1190)}
  }
  game.bursts=game.bursts.filter(e=>e.at-game.time<.36);
  for(const b of game.b){
@@ -291,11 +291,7 @@ export function receiveFrame(f){
   if(p.id===opts.me&&(p.dead||p.reload))charging=null;
   if(old?.dead&&!p.dead&&p.id===opts.me){angle=p.x<W/2?0:Math.PI;pitch=0}
   if(old&&old.health>p.health)emit(p,'#ffd950');
-  if(old&&p.id===opts.me){
-   if(old.ammo>p.ammo)shotSound(chargedShot(release[1]).power);
-   if(!old.reload&&p.reload)opts.tone('reload');
-   if(old.health>p.health)opts.tone('hurt')
-  }
+  if(old&&p.id===opts.me&&old.ammo>p.ammo)shotSound();
   if(old&&!old.dead&&!p.dead&&distance(old,p)<90){p.tx=p.x;p.ty=p.y;p.x=old.x;p.y=old.y}
  }
  const now=performance.now();
@@ -363,8 +359,6 @@ function chargeMeter(power){
 function drawBattle({w,h,dt,now,dpr}){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  const power=charge(now);
- const phase=Math.floor(power*4);
- if(charging&&phase&&phase!==charging.phase){charging.phase=phase;opts.tone('charge',phase)}
  const hit=renderer.sync({w,h,dt,now,game,local,angle,pitch,fx,power,scale:pacing.scale});
  let aimed=false;
  const labels=[];
