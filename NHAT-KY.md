@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Giữ khung hình ổn định ở Đảo Pet và bể cá
+
+- **Độ nét tự động** (`public/frame-budget.js`). Trước đây game bỏ qua kiểu cứ 3–4 hình lại mất 1, hoặc cứ vài giây lại thử độ nét cao rồi tụt tiếp. Nay phát hiện cả hai, và mỗi lần thử thất bại thì chờ lâu hơn (15 giây, tối đa 5 phút) mới thử lại. Tối đa vẫn 60 hình mỗi giây. Máy yếu có thể thấy hình mờ hơn một chút. Sảnh, mê cung, đấu súng, bếp, máy ảnh dùng chung bộ này.
+- **Đảo Pet.** Vật liệu của Pet được chuẩn bị lúc vào đảo, không đợi đến lần chạm đầu. Mô hình chi tiết dựng trước, đổi vào sau.
+- **Bể cá.** Chọn hoặc cho cá khác ăn không còn dựng hai con cá ngay lúc chạm. Mỗi khung hình chỉ dựng một phần.
+- **Sảnh.** Ba hòn đảo đứng yên khi có màn hình khác che lên.
+- Đo bằng Chromium giả lập điện thoại 390 × 844. Máy yếu giả lập: Đảo Pet từ 47 lên 58 FPS, bể cá từ 47 lên 58 FPS. Lần chạm Pet đầu tiên, khi giả lập trình điều khiển biên dịch chậm 80 mili giây: từ khoảng 280 còn khoảng 40 mili giây.
+- Chưa đo trên điện thoại thật. Màn hình 90 Hz vẫn chưa đều nhịp vì giữ tối đa 60 FPS.
+
 ## 22/12/2026 · Làm đẹp các map
 
 [PR 11](https://github.com/BiTi1903/game-3-anh-em/pull/11)

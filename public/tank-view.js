@@ -32,6 +32,8 @@ export function tankView(surface,tank,events){
    if(view&&!events.paused())view.select(id);
    else mark=true
   },
+  // Feeding only happens in a running scene.
+  focusOn(id){view?.focusOn(id)},
   zoom(delta){if(delta)start();view?.zoom(delta)},
   finishMeal(){view?.finishMeal()},
   resume(){

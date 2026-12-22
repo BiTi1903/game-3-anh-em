@@ -233,6 +233,16 @@ export function habitatScene(user){
    if(deadline.timeRemaining()<9||dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
     primeAfterDraw=true;return
    }
+   // Build the detailed pet first and give the driver time to compile its
+   // materials. The visible pet keeps moving, and the swap itself is cheap.
+   if(!reserve.has(tokenFor(a.id,a.grade,a.mastery,a.kin,true))){
+    const next=make(a.id,a.grade,a.mastery,a.kin,true);
+    retire(next);
+    setTimeout(()=>{
+     if(host&&actors.get(active)===a){primeAfterDraw=true;wake()}
+    },200);
+    return
+   }
    const {button,index,x,z,reactUntil,goalX,goalZ,until}=a;
    actors.delete(a.id);retire(a);
    const upgraded=attach(button,index);
@@ -283,6 +293,9 @@ export function habitatScene(user){
   const diameter=Math.max(size.x,size.y,.4);
   const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
   if(!shadows)maker.shade(root,0,.018,0,.88,.62);
+  // A resident is first drawn as one baked mesh. Start on the materials of its
+  // live rig and marker now, so the first tap does not wait for the driver.
+  renderer.compile?.(root,camera,scene);
   return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot:-box.min.y/diameter,seed:id*2.414}
  }
  function frameIsland(){
