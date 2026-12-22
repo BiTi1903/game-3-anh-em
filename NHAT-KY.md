@@ -4,6 +4,8 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Giảm khựng hình ở Thời trang, Đảo Pet, nông trại và hồ cá
 
+[PR 13](https://github.com/BiTi1903/game-3-anh-em/pull/13)
+
 - **Ghép mô hình 3D** (`public/models.js`, `public/mesh-lod.js`, `public/pet-look.js`). Mỗi lần đổi đồ, chọn Pet hay cá, máy phải ghép lại mô hình ngay giữa lúc vẽ. Nay việc này nhanh hơn 2 đến 4 lần. Hình ra giống hệt bản cũ.
 - **Mở ảnh lớn** (`public/picture.js`). Ảnh hoa văn, ảnh thu nhỏ trong tủ đồ, mặt cỏ Đảo Pet và nền hồ cá được giải nén ở luồng riêng, không chặn màn hình. Khi thêm ảnh lớn cần vẽ lên canvas hoặc mô hình 3D, dùng `picture()`.
 - **Thời trang.** Chất liệu đá quý được chuẩn bị ngay khi mở tủ.
