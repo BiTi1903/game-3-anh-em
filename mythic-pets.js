@@ -1,22 +1,24 @@
-import {mythicData} from './mythic-data.js?v=f229378e91e2';
-import {sculpted} from './sculpt.js?v=f229378e91e2';
-import {petGrowth,stardust} from './pet-evolution.js?v=f229378e91e2';
-import {talent} from './pet-traits.js?v=f229378e91e2';
+import {mythicData} from './mythic-data.js?v=83e5bde34acc';
+import {sculpted} from './sculpt.js?v=83e5bde34acc';
+import {petGrowth,stardust} from './pet-evolution.js?v=83e5bde34acc';
+import {talent} from './pet-traits.js?v=83e5bde34acc';
+import {tube,smile,blush,gaze} from './pet-look.js?v=83e5bde34acc';
+import {temper,stretch} from './pet-motion.js?v=83e5bde34acc';
 
 const palettes=[
  [0xe9ffe5,0x248275,0x76e5ac,0x087478],
  [0x67dee0,0x245899,0xf28b82,0x633978],
  [0x464278,0x272945,0xcab5ff,0xf2a646]
 ];
-const cream=0xfff1d3,amber=0xffc25e,ink=0x251c38;
+const cream=0xfff4de,amber=0xffc25e;
 
 // Individually hinged Blender parts. Only the eyes, crest, tail and
 // appendages need their own transforms after the static surfaces are joined.
 export function mythicPet(pet,id,grade,kit){
- const {geo,mesh,group,pelt,ball,glow,bar,batch,compact,mastery=0}=kit;
+ const {geo,mesh,group,pelt,ball,glow,batch,compact,mastery=0}=kit;
  const [coat,shade,tint,iris]=palettes[id-30],jade=id===30,sea=id===31,cat=id===32;
  const {tier}=talent(id,Math.min(10,grade+1),grade===10);
- const rig=group(pet),body=group(rig),head=group(rig,0,sea?.046:.083,.077),eyes=group(head);
+ const rig=group(pet),body=group(rig),head=group(rig,0,sea?.046:.083,.077);
  const wings=[],feet=[],tails=[];
  const piece=(parent,shape,color,x,y,z)=>{
   const name=shape+(compact?'L':'');
@@ -26,7 +28,7 @@ export function mythicPet(pet,id,grade,kit){
  pet.scale.setScalar(1.36+.128*petGrowth(grade));
  piece(head,jade?'jade':sea?'tide':'lynx',pelt(coat),0,0,0);
  kit.carve(body,'petChest',pelt(coat),0,-.046,-.068).scale.set(.145,.144,sea?.237:.16);
- ball(body,0,-.073,.042,.112,.11,.09,cream,12);
+ ball(body,0,-.07,.036,.116,.112,.1,cream,26);
  const trim=grade===10?glow(0xffe8a8):amber;
  const tip=mastery>=3?glow(tint):tint;
  if(jade){
@@ -55,8 +57,9 @@ export function mythicPet(pet,id,grade,kit){
    for(let i=0;i<2;i++){
     const foot=group(rig,s*.078,-.088,.01-i*.14);
     feet.push(foot);
-    ball(foot,0,-.036,0,.055,.074,.056,coat,10);
-    ball(foot,0,-.087,.017,.051,.038,.056,jade?amber:cream,10)
+    ball(foot,0,-.036,0,.055,.076,.057,coat,18);
+    ball(foot,0,-.088,.015,.052,.038,.058,jade?0xf2b95c:cream,18);
+    if(cat)for(let j=-1;j<=1;j++)orb(foot,j*.02,-.098,.066,.0095,0xf4a9b4)
    }
   }
   const fin=group(sea?head:body,s*(sea?.136:.098),sea?.009:.012,sea?-.03:-.118);
@@ -71,26 +74,30 @@ export function mythicPet(pet,id,grade,kit){
   if(sea){
    const antler=piece(head,'horn',trim,s*.115,.083,-.037);
    antler.rotation.z=-s*.59;antler.scale.set(s*.72,.68+.055*tier,.72);
-   bar(head,[s*.052,-.077,.152],[s*.204,-.113,.211],.005,amber);
-   orb(head,s*.204,-.113,.211,.012,trim)
+   tube(kit,head,[[s*.05,-.052,.15],[s*.12,-.085,.178],[s*.19,-.066,.158],[s*.236,-.01,.128]],[.0062,.0055,.004,.0022],amber,{seg:7});
+   orb(head,s*.236,-.01,.128,.0105,trim);
+   // Side fins ripple below the gills.
+   const flank=piece(body,'ribbon',tint,s*.12,-.03,-.05);
+   flank.scale.set(s*.62,.52,.7);flank.rotation.set(-.5,0,-s*1.35)
   }
-  if(cat)ball(head,s*.092,-.01,.118,.084,.082,.035,0x7162a6,12);
-  const eye=group(eyes,s*.078,.002,sea?.156:.147);
-  eye.rotation.y=s*.29;
-  ball(eye,0,0,0,.037,.046,.021,ink,12);
-  ball(eye,0,-.011,.008,.031,.03,.019,iris,12);
-  ball(eye,0,.005,.017,.022,.032,.012,ink,10);
-  orb(eye,-.011,.019,.029,.012,glow(0xfff5ec));
-  orb(eye,.01,-.014,.028,.005,cream);
-  ball(head,s*.106,-.048,.138,.024,.011,.01,0xf69997);
-  if(!sea)ball(head,s*.024,-.055,.149,.045,.033,.036,cream,12);
-  bar(head,[0,-.068,.184],[s*.019,-.059,.185],.004,ink);
+  if(cat)ball(head,s*.09,-.004,.112,.08,.079,.036,0x7d6bb8,24);
+  if(!sea)ball(head,s*.022,-.055,.147,.039,.03,.034,0xfffaf0,20);
   for(let i=0;i<tier+mastery;i++){
    const a=.44+i*.27;
    orb(body,s*.136*Math.cos(a),-.012+.105*Math.sin(a),-.16-i*.013,.012,i%2?tint:trim)
   }
  }
- if(!sea)ball(head,0,-.043,.182,.018,.011,.012,shade,9);
+ if(!sea){
+  ball(head,0,-.038,.18,.0165,.0115,.011,jade?0x3c7a68:0x2b2036,14);
+  smile(kit,head,-.06,.18,.0115)
+ }else smile(kit,head,-.046,.163,.013);
+ const look=gaze(kit,head,{x:sea?.09:.08,y:sea?.014:.006,z:sea?.142:.145,yaw:sea?.44:.32,iris,light:jade?0xa8ffd9:sea?0xffc6ee:0xffe7a0});
+ blush(kit,head,.116,-.034,.13,.62,cat?0xe58aa8:0xff97a0);
+ if(cat){
+  // A small eclipse on the brow: a sun held in a violet crescent.
+  ball(head,0,.079,.141,.02,.02,.008,amber,18);
+  tube(kit,head,[[-.03,.076,.129],[-.021,.049,.142],[.004,.04,.147],[.027,.053,.141],[.031,.076,.129]],[.0012,.006,.0075,.006,.0012],0xcdb8ff,{seg:7})
+ }
  for(let i=0;i<(sea?2:cat?1+tier:2+Math.floor(tier/2));i++){
   const tail=group(rig,0,-.05,sea?-.22:-.169);
   tails.push(tail);
@@ -103,27 +110,20 @@ export function mythicPet(pet,id,grade,kit){
   const gem=ball(crest,.032*i,-Math.abs(i)*.008,0,.014,.027-.003*Math.abs(i),.013,i%2?trim:tip,7);
   gem.rotation.z=-i*.33
  }
- for(const node of [...wings,...feet,...tails,eyes,crest,head,body]){batch(node,true);batch(node)}
- const shine=stardust(pet,id,grade,kit);
- let start=-5,action;
- pet.animated=true;
- pet.react=k=>{
-  if(k!=='play'&&k!=='pet')return false;
-  start=performance.now()/1000;action=k;return true
- };
+ for(const node of [...wings,...feet,...tails,crest,head,body]){batch(node,true);batch(node)}
+ const shine=stardust(pet,id,grade,kit),beat=temper(pet,id);
  pet.animate=t=>{
-  const u=Math.max(0,Math.min(1,(t-start)/1.35));
-  const joy=Math.sin(Math.PI*u),hop=action==='play'?joy:0,love=action==='pet'?joy:0;
+  const {p,love,hop,squash,spin,nuzzle,look:glance,closed}=beat(t);
   const phase=t*(jade?2.7:sea?2.1:1.8);
-  rig.rotation.y=(sea?-.48:-.19)+.113*Math.sin(phase)+hop*(cat?.64:.34);
-  rig.rotation.z=sea?.09*Math.sin(phase):cat?.1*hop:0;
-  rig.position.y=(sea?.044:.013)*Math.sin(phase)+hop*(cat?.15:.11);
-  head.rotation.z=.054*Math.sin(phase+.41)+.26*love;
-  head.rotation.x=.075*Math.cos(phase)-hop*.23;
-  const blink=Math.max(0,1-Math.abs(((t+id*.14)%3.65)-1.8)*11);
-  eyes.scale.y=1-.94*Math.max(blink,love*.86);
+  rig.rotation.y=(sea?-.33:-.19)+.1*Math.sin(phase*.7)+(cat||sea?spin:0)+hop*(jade?.34:0);
+  rig.rotation.z=sea?.08*Math.sin(phase):cat?.1*hop:0;
+  rig.position.y=(sea?.044:.006)*Math.sin(phase)+hop*(cat?.15:.12)+stretch(rig,squash,.18);
+  head.rotation.z=.045*Math.sin(phase+.41)+.24*love+.07*nuzzle;
+  head.rotation.x=.05*Math.cos(phase)-hop*.23+.1*love;
+  head.rotation.y=glance;
+  look(closed);
   crest.position.y=.126+.006*Math.sin(t*3);
-  for(let i=0;i<feet.length;i++)feet[i].rotation.x=(i===0||i===3?1:-1)*(.12+.63*hop)*Math.cos(phase*2);
+  for(let i=0;i<feet.length;i++)feet[i].rotation.x=(i===0||i===3?1:-1)*(.05+.63*hop)*Math.cos(phase*2);
   for(let i=0;i<wings.length;i++)wings[i].rotation.z=(i?1:-1)*(.09+.24*Math.cos(phase*(sea?1:2))+.32*hop);
   for(let i=0;i<tails.length;i++){
    const tail=tails[i],side=i%2?-1:1;
@@ -131,7 +131,7 @@ export function mythicPet(pet,id,grade,kit){
    tail.rotation.x=(sea?-1.28:-.24)+.23*Math.sin(phase+i);
    tail.rotation.y=.24*Math.sin(phase+i*.4)
   }
-  shine(t,hop,love)
+  shine(t,hop,love,p)
  };
  pet.animate(0);return pet
 }

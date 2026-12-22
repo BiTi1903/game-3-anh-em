@@ -1,13 +1,13 @@
-import {serverNow,actionTime} from './clock.js?v=f229378e91e2';
-import {companionPath} from './companion.js?v=f229378e91e2';
-import {trialProgress} from './pet-trials.js?v=f229378e91e2';
-import {outing} from './island-games.js?v=f229378e91e2';
-import {lifeTask} from './growth.js?v=f229378e91e2';
-import {recordStep,drawFor} from './activity.js?v=f229378e91e2';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=f229378e91e2';
+import {serverNow,actionTime} from './clock.js?v=83e5bde34acc';
+import {companionPath} from './companion.js?v=83e5bde34acc';
+import {trialProgress} from './pet-trials.js?v=83e5bde34acc';
+import {outing} from './island-games.js?v=83e5bde34acc';
+import {lifeTask} from './growth.js?v=83e5bde34acc';
+import {recordStep,drawFor} from './activity.js?v=83e5bde34acc';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=83e5bde34acc';
 
-import {aquarium} from './aquarium.js?v=f229378e91e2';
-import {catalog} from './farm-catalog.js?v=f229378e91e2';
+import {aquarium} from './aquarium.js?v=83e5bde34acc';
+import {catalog} from './farm-catalog.js?v=83e5bde34acc';
 export {eggs};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;

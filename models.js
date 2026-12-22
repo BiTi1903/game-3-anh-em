@@ -1,20 +1,21 @@
-import {inherited} from './pet-traits.js?v=f229378e91e2';
-import {brilliantCut} from './gem-cut.js?v=f229378e91e2';
-import {sculpted} from './sculpt.js?v=f229378e91e2';
-import {armSkin,legSkin} from './figure.js?v=f229378e91e2';
-import {hairOf,shirtOf} from './garment-colors.js?v=f229378e91e2';
-import {tailoring} from './tailoring.js?v=f229378e91e2';
-import {atelier} from './atelier.js?v=f229378e91e2';
-import {compactSurface} from './mesh-lod.js?v=f229378e91e2';
-import {hairLocks} from './runway.js?v=f229378e91e2';
-import {gait} from './locomotion.js?v=f229378e91e2';
-import {makePet,animatePet,petGrowth} from './pets.js?v=f229378e91e2';
-import {adorn} from './finery.js?v=f229378e91e2';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=f229378e91e2';
-import * as T from './three.module.min.js?v=f229378e91e2';
-import {RoundedBoxGeometry} from './rounded.js?v=f229378e91e2';
-import {thumb} from './food-art.js?v=f229378e91e2';
-import {mealModel} from './meal-model.js?v=f229378e91e2';
+import {inherited} from './pet-traits.js?v=83e5bde34acc';
+import {brilliantCut} from './gem-cut.js?v=83e5bde34acc';
+import {sculpted} from './sculpt.js?v=83e5bde34acc';
+import {armSkin,legSkin} from './figure.js?v=83e5bde34acc';
+import {hairOf,shirtOf} from './garment-colors.js?v=83e5bde34acc';
+import {tailoring} from './tailoring.js?v=83e5bde34acc';
+import {atelier} from './atelier.js?v=83e5bde34acc';
+import {compactSurface} from './mesh-lod.js?v=83e5bde34acc';
+import {hairLocks} from './runway.js?v=83e5bde34acc';
+import {gait} from './locomotion.js?v=83e5bde34acc';
+import {makePet,animatePet,petGrowth} from './pets.js?v=83e5bde34acc';
+import {velvet,plush} from './pet-look.js?v=83e5bde34acc';
+import {adorn} from './finery.js?v=83e5bde34acc';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=83e5bde34acc';
+import * as T from './three.module.min.js?v=83e5bde34acc';
+import {RoundedBoxGeometry} from './rounded.js?v=83e5bde34acc';
+import {thumb} from './food-art.js?v=83e5bde34acc';
+import {mealModel} from './meal-model.js?v=83e5bde34acc';
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
@@ -79,6 +80,7 @@ export function studio({compact=false,redraw,distant=false}={}){
  function silk(color,pattern='brocade',tile=null){
   if(!redraw||typeof Image==='undefined')return color;
   const key=tile===null?pattern:pattern+'#'+tile;
+  const pelt=pattern==='pet-weave'&&tile<3;
   const map=tex(key,512,512,(g,w,h)=>{
    g.fillStyle='#fff';g.fillRect(0,0,w,h);
    if(!fabrics.has(pattern)){
@@ -97,6 +99,8 @@ export function studio({compact=false,redraw,distant=false}={}){
     if(tile===null){
      g.globalAlpha=pattern==='wisteria'?1:.68;g.drawImage(image,0,0,w,h)
     }else{
+     // Short plush. At full strength the drawn hairs grey out a pale coat.
+     if(pelt)g.globalAlpha=.46;
      // The embroidered border separates the two rows at 47% in the gala artwork.
      const x=image.width/2,split=Math.round(image.height*(pattern==='gala'?.47:.5));
      const y=tile<2?0:split,hTile=tile<2?split:image.height-split;
@@ -106,6 +110,8 @@ export function studio({compact=false,redraw,distant=false}={}){
     if(!refresh)refresh=requestAnimationFrame(()=>{refresh=0;redraw()})
    })
   });
+  // A pelt is tinted per vertex once the whole animal is assembled.
+  const dyed=m=>{if(pelt)m.userData.coat=color;return m};
   map.wrapS=T.RepeatWrapping;
   map.colorSpace=tile===null&&pattern!=='wisteria'?T.NoColorSpace:T.SRGBColorSpace;
   if(pattern==='wisteria'||pattern==='gala'||pattern==='legends'||pattern==='pearls'||pattern==='pet-weave'){
@@ -113,8 +119,8 @@ export function studio({compact=false,redraw,distant=false}={}){
    // in proportion and close the seam at the back.
    map.repeat.set(pattern==='pet-weave'?1:2,pattern==='pet-weave'?1:2);
    map.anisotropy=4;
-   if(!compact)return cached(materials,key+':'+color,()=>new T.MeshPhysicalMaterial({
-    map,color,metalness:pattern==='pearls'?.16:.015,
+   if(!compact)return cached(materials,key+':'+color,()=>dyed(new T.MeshPhysicalMaterial({
+    map,color:pelt?0xffffff:color,vertexColors:pelt,metalness:pattern==='pearls'?.16:.015,
     roughness:pattern==='pearls'?.35:pattern==='pet-weave'?.76:.54,
     sheen:pattern==='pet-weave'?.38:.64,
     sheenColor:new T.Color(color).lerp(new T.Color(0xffeee4),.55),
@@ -122,9 +128,9 @@ export function studio({compact=false,redraw,distant=false}={}){
     clearcoat:pattern==='pearls'?.32:pattern==='pet-weave'&&tile===1?.24:.045,clearcoatRoughness:.4,
     // Relief follows the illustrated thread. The low preset never loads a map.
     bumpMap:map,bumpScale:pattern==='pearls'?.0018:.0007
-   }))
+   })))
   }
-  return cached(materials,key+':'+color,()=>new T.MeshPhongMaterial({map,color,shininess:tile===null?12:29,specular:0x302538}))
+  return cached(materials,key+':'+color,()=>dyed(new T.MeshPhongMaterial({map,color:pelt?0xffffff:color,vertexColors:pelt,shininess:tile===null?12:29,specular:0x302538})))
  }
  function flat(p,x,y,z,w,h,t,lay=false,transparent=false){
   const m=mesh(p,geo('rect',()=>new T.PlaneGeometry()),cached(materials,t.uuid+transparent,()=>new T.MeshBasicMaterial({map:t,transparent,alphaTest:transparent?.005:.45,depthWrite:!transparent})),x,y,z);
@@ -300,6 +306,7 @@ export function studio({compact=false,redraw,distant=false}={}){
    }
    batch(badge);batch(badge,true)
   }
+  velvet(rig,cached(materials,'plush',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec}))));
   return rig
  }
  // Panels carry their trim on +z. Repeat it on the reverse of each panel, so
