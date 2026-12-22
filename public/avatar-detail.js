@@ -1,11 +1,11 @@
 // Spend segments on the silhouette and face. Earrings and seams are often
 // only a few pixels wide. Stages outside the lobby and mirror keep their own geometry settings.
-function profile(head,body,trim,bead,edge,smallEdge,lightCloth){
- return {edge,smallEdge,lightCloth,segments(radius){
+function profile(head,body,trim,bead,edge,smallEdge,lightCloth,lightSculpt=lightCloth){
+ return {edge,smallEdge,lightCloth,lightSculpt,segments(radius){
   return radius>.3?head:radius>.13?body:radius>.047?trim:bead
  }}
 }
-const portrait=profile(24,16,11,8,22,14,false);
+const portrait=profile(24,16,10,8,20,12,false,true);
 const player=profile(20,13,9,7,18,12,true);
 const mobile=profile(16,10,8,6,16,10,true);
 const guest=profile(14,9,7,5,14,8,true);

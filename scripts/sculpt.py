@@ -7,8 +7,17 @@ all of them before export. No Blender or runtime model loader on the client.
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blender_mesh import sculpt, meshes
+from blender_mesh import sculpt as loft, meshes
 from sky_studio import collection
+
+
+def sculpt(name, rows, segments=8, depth=1):
+    loft(name, rows, segments, depth)
+    # The mirror shows the head at a few hundred pixels. One level of smoothing
+    # keeps the same outline there with a quarter of the triangles.
+    if depth > 1:
+        loft(name + "Mid", rows, segments, 1)
+
 
 output = Path(__file__).resolve().parents[1] / "public" / "sculpt-data.js"
 

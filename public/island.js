@@ -1,6 +1,7 @@
 import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
+import {idleSlot} from './render-idle.js';
 import {watchLife} from './life-status.js';
 import {site,updateMenu,showNotice} from './site.js';
 import {setShopPrices} from './closet.js';
@@ -84,7 +85,7 @@ export async function enterIsland(user,sendRoom){
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
  function toast(s,compact=false){const el=$('#toast');el.textContent=s;el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
- const {tone,mix,audio}=soundscape(user);
+ const {tone,mix,prime,audio}=soundscape(user);
  let map=0,connection=null,running=false,mode='',paused=false,stats=null,busy=false;
  const me=()=>connection?.me??0, owner=()=>me()===0;
  const info=()=>({name:playerName(),hero:user.hero,look:user.look,gun:user.gun[user.hero],arena:map});
@@ -658,6 +659,7 @@ export async function enterIsland(user,sendRoom){
   };
   if(visits.length)requestIdleCallback(warmArea)
  }
+ if(window.requestIdleCallback&&window.chrome)idleSlot().schedule(prime);
  // Start fetching on touch, but don't allocate a scene or change modes
  // until click confirms it wasn't a cancelled gesture.
  $('#hobbies').addEventListener('pointerdown',e=>{
