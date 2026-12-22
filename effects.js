@@ -1,4 +1,4 @@
-import {gesture} from './foley.js?v=45327100cb84';
+import {gesture} from './foley.js?v=b59ec134423b';
 // Small, tactile instruments. Keep the attack short for direct manipulation.
 // Frequencies are in Hz and all times are in seconds.
 const melodies={

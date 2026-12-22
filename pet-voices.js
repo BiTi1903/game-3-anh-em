@@ -1,4 +1,4 @@
-import {talent} from './pet-traits.js?v=45327100cb84';
+import {talent} from './pet-traits.js?v=b59ec134423b';
 // Fundamental, seconds, harmonics, syllable contour, vibrato (Hz and depth),
 // and the centre of the breath noise. Indices match the permanent species IDs.
 const voices=[

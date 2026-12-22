@@ -1,4 +1,4 @@
-import {mixer} from './score.js?v=45327100cb84';
+import {mixer} from './score.js?v=b59ec134423b';
 
 // Transpositions, seconds per eighth note, and two short phrases (rests are
 // negative). Leave room between phrases for the nearby animals and UI.

@@ -1,11 +1,11 @@
-import {present} from './frame-meter.js?v=45327100cb84';
-import {frameBudget} from './frame-budget.js?v=45327100cb84';
-import {confirmPurchase} from './purchase.js?v=45327100cb84';
-import * as T from './three.module.min.js?v=45327100cb84';
-import {rendererFor,software,highRefreshCap} from './render.js?v=45327100cb84';
-import {hand,animateHand,food} from './pantry-art.js?v=45327100cb84';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=45327100cb84';
-import {ic} from './art.js?v=45327100cb84';
+import {present} from './frame-meter.js?v=b59ec134423b';
+import {frameBudget} from './frame-budget.js?v=b59ec134423b';
+import {confirmPurchase} from './purchase.js?v=b59ec134423b';
+import * as T from './three.module.min.js?v=b59ec134423b';
+import {rendererFor,software,highRefreshCap} from './render.js?v=b59ec134423b';
+import {hand,animateHand,food} from './pantry-art.js?v=b59ec134423b';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=b59ec134423b';
+import {ic} from './art.js?v=b59ec134423b';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
