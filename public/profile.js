@@ -145,6 +145,14 @@ export function resume(showForm=()=>{}){
    root.innerHTML=`<section class="welcome">
     <div class="intro">
      <div id="mark"></div>
+     ${start?`<button type="button" id="watchFilm" title="Xem trailer" aria-label="Xem trailer Đảo Bí Ẩn" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 36 36">
+       <rect x="3" y="11" width="30" height="22" rx="5" fill="#153f61"/>
+       <path d="M3 11 2 6Q2 4 4 4L29 1Q31 1 31.5 3L32 7Z" fill="#153f61"/>
+       <path d="M6 4 10 10M15 3 19 9M24 2 28 8" stroke="#fff9df" stroke-width="4"/>
+       <path d="M15 16Q14 15 14 17V27Q14 29 16 28L24 23Q26 22 24 21Z" fill="#fff8cf"/>
+      </svg>
+     </button>`:''}
      <div class="pair${start?' triple':' single'}" role="img" aria-label="${start?'Ba nhân vật, một nam và hai nữ':'Nhân vật bạn chọn'}">${'<canvas width="480" height="500"></canvas>'.repeat(start?3:1)}</div>
     </div>
     <form class="sheet" novalidate>
@@ -157,10 +165,13 @@ export function resume(showForm=()=>{}){
       ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Ghi nhớ 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
-      ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy<small>Chỉ lưu ở máy này</small></button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
+      ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button>'+(installButton?'<div class="gateLinks">'+installButton+'</div>':''):'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){
+    welcome($('.pair'));bindInstall(root);
+    $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
+   }else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -219,9 +230,7 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   const savedSession=remembered();
-   await welcomeFilm(invite||savedSession,localKey);
-   if(!savedSession){screen();return}
+   if(!remembered()){screen();return}
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.

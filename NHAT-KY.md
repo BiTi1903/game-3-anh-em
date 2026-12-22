@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Mở trailer có tiếng từ màn đăng nhập (đẩy thẳng main, không có PR)
+
+- Bấm biểu tượng phim cạnh logo để tải và xem trailer dọc hoặc ngang. Không tự phát khi vào game. Ẩn điều khiển, chặn tua và chỉ hiện chữ “Bỏ qua” khi đã phát được 10 giây. Kết thúc phim giữ nguyên nội dung đang nhập.
+- Bỏ nút “Chơi trên máy” trên màn đăng nhập. Giữ đường dẫn trực tiếp và dữ liệu chơi cục bộ.
+- Khắc phục trường hợp đóng phim sau 3,2 giây chờ dữ liệu. Thêm bản 480p và 720p từ bản gốc 4K cho cả hai chiều. Chọn theo mạng và màn hình, hạ chất lượng tại vị trí đang xem khi bị khựng. Nếu không phát được thì trả lại biểu mẫu kèm thông báo.
+- Đã thử Chromium với 7 kích thước màn hình, mô phỏng chậm 4,5 giây trước khi nhận dữ liệu, mạng 0,85–10 Mbps và đổi tốc độ giữa phim. Chưa kiểm tra Safari trên iPhone hoặc WebView Android thật. Không thay APK.
+
 ## 22/12/2026 · Phim mở đầu 4K và ảnh kết trên mây (đẩy thẳng main, không có PR)
 
 - Dựng lại phim bằng model, camera và bố cục riêng ở 3840 × 2160 và 2160 × 3840. Giữ 18,5 giây ở 30 hình/giây. Từ giây 16, chỉ còn tranh cối xay gió trên mây và câu “Bạn đã sẵn sàng chưa?”. Các tranh nền dùng độ chi tiết sẵn có trong game.

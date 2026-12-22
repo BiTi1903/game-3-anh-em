@@ -50,14 +50,13 @@ try{
  assert.equal(page.url(),invite);
  assert.deepEqual(navigations,['/dao-bi-an/','/dao-bi-an/']);
  // The checkbox's whole label is a target, not just its painted square.
- const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#playLocal,#installGame';
+ const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#watchFilm,#installGame';
  await reachable(signIn);
  for(const viewport of sizes){
   await page.setViewportSize(viewport);
   await page.waitForFunction(q=>[...document.querySelectorAll(q)].every(el=>el.offsetHeight>=40),signIn)
  }
- await click('#playLocal');
- await page.waitForURL(home+'?may=1');
+ await page.goto(home+'?may=1');
  assert.equal(await page.evaluate(()=>document.baseURI),site);
  await page.locator('#firstName').fill('Mây');
  assert.equal(page.url(),home+'?may=1');
