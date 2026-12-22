@@ -1,4 +1,4 @@
-let doll,fish,pets,portrait,school;
+let doll,fish,pets,portrait,school,resident;
 const tile=new OffscreenCanvas(100,100);
 async function paint(type,key){
  if(type==='data-specimen'){
@@ -30,6 +30,13 @@ self.onmessage=async({data:{type,key,id}})=>{
    const mesh=swimmer(school,new Group(),{id:idFish,form,mark,rare},true,false,true);
    const vertices=mesh.attributes.position.data.array,indices=mesh.index.array;
    self.postMessage({id,image:{vertices,indices}},[vertices.buffer,indices.buffer]);
+   return
+  }
+  if(type==='pet-mesh'){
+   const [{studio},{restingPet},{transfers}]=await Promise.all([import('./models.js'),import('./pet-rest.js'),import('./model-pack.js')]);
+   resident??=studio({compact:true,distant:true});
+   const data=restingPet(resident,...key);
+   self.postMessage({id,image:data},transfers(data));
    return
   }
   image=type==='terrain'?(await import('./terrain-preview.js')).landscape(key):(await paint(type,key)).transferToImageBitmap();
