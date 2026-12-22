@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=952b80bddeb9';
+import {symbol} from './symbols.js?v=2230c4e0cbfc';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
