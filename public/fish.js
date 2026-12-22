@@ -296,7 +296,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(!feeding)earned=caught=0;
    if(!consume(f,now)){say('Chưa thể cho ăn.');return false}
    caught++;syrup=false;feeding=true;active=f;user.reefFocus=f.key;
-   unlock();save();if(+canvas.dataset.focus!==f.key)reef.sync(f.key);tone('sow');until=0;hud();return true
+   unlock();save();if(+canvas.dataset.focus!==f.key)reef.focusOn(f.key);tone('sow');until=0;hud();return true
   },
   blocked(selected){
    say(tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':selected&&wait(selected)?'Cá đã no · '+duration(wait(selected)):'Đàn cá đã no hoặc đang lặn.')

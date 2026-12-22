@@ -120,6 +120,31 @@ test('motion is prioritised before resolution on overload and on recovery',()=>{
  assert.equal(clock.scale,1)
 });
 
+test('a phone just short of full quality settles instead of swinging between two levels',()=>{
+ // Frames cost 4 ms plus 18 ms at full resolution, on a 60 Hz display.
+ const vsync=1000/60,clock=frameBudget({floor:.625});
+ let now=100,done=0,last=0,draws=0,slow=0,changes=0,scale=1;
+ while(now<120000){
+  now=Math.max(now+vsync,Math.ceil(done/vsync-1e-6)*vsync);
+  if(!clock.due(now))continue;
+  if(now-last>25)slow++;
+  last=now;draws++;done=now+4+18*clock.scale**2;
+  if(clock.scale!==scale){scale=clock.scale;changes++}
+ }
+ assert.ok(draws/120>58,draws/120+' FPS');
+ assert.ok(slow<120&&changes<=12,slow+' slow frames, '+changes+' changes')
+});
+
+test('regularly losing one frame in four lowers the resolution, a rare hitch does not',()=>{
+ const steady=frameBudget({floor:.625}),rare=frameBudget({floor:.625});
+ let a=100,b=100;
+ for(let i=1;i<=400;i++){
+  steady.due(a+=i%4?1000/60:1000/30);
+  rare.due(b+=i%60?1000/60:1000/20)
+ }
+ assert.ok(steady.scale<1);assert.equal(rare.scale,1)
+});
+
 test('cached island landmarks stay aligned with taps during zoom and pet care',()=>{
  const view=new T.OrthographicCamera(-3.23,3.23,7.28,-6.7,.01,80);
  view.position.set(0,30*Math.sin(.66),30*Math.cos(.66));view.lookAt(0,0,0);

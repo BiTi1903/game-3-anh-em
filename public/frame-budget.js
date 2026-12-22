@@ -3,12 +3,22 @@
 export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.75,emergencyFloor=.5}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=initialScale,cooldown=0,heavy=0;
+ let missed=0,raised=-Infinity,retry=0,hold=15000;
  function reset(){
-  next=last=callback=spare=late=stalls=heavy=cooldown=0
+  next=last=callback=spare=late=stalls=heavy=missed=cooldown=0
  }
  function adjust(now,delay){
-  spare=late=stalls=heavy=0;cooldown=now+delay
+  spare=late=stalls=heavy=missed=0;cooldown=now+delay
  }
+ // A level that fails right after it was raised does not fit this device.
+ // Wait longer before each new attempt, or quality and speed swing forever.
+ function lower(now,delay){
+  const held=now-raised;
+  if(held<4000){retry=now+hold;hold=Math.min(300000,hold*2)}
+  else if(held>30000)hold=15000;
+  raised=-Infinity;adjust(now,delay)
+ }
+ function raise(now,delay){raised=now;adjust(now,delay)}
  function due(now,force=false){
   const gap=callback?now-callback:0;
   if(gap>1250)reset();
@@ -19,6 +29,8 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
    // Shrink the 3D buffer first. Repeated missed vblanks are needed to
    // enter the 30 Hz safety mode, so loading a single asset cannot do it.
    late=gap>target*1.15?late+1:Math.max(0,late-.55);
+   // One lost frame in every four never forms a streak, yet the player sees it.
+   missed+=((gap>target*1.5&&gap<95)-missed)/90;
    stalls=gap>=(fps>60?16:31)?stalls+1:Math.max(0,stalls-.65);
    const headroom=fps===60&&scale===1?12:fps>60?11.8:18.4;
    spare=gap<=headroom?spare+1:Math.max(0,spare-(gap>=30?12:3));
@@ -26,21 +38,22 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,floor=.
     if(heavy>=3){
      // A tiny mobile canvas may already be at its minimum legible size.
      scale=Math.max(emergencyFloor,scale-.25);fps=Math.min(fps,30);
-     adjust(now,1000)
+     lower(now,1000)
     }else if(fps>60&&stalls>=6){
-     fps=60;adjust(now,1200)
-    }else if(late>=6&&scale>floor){
+     fps=60;lower(now,1200)
+    }else if((late>=6||missed>.06)&&scale>floor){
      scale=Math.max(floor,scale-.125);
-     adjust(now,650)
+     lower(now,650)
     }else if(fps>30&&scale<=floor&&stalls>=12){
-     fps=30;adjust(now,1400)
-    }else if(fps<60&&max>=60&&spare>=48){
+     fps=30;lower(now,1400)
+    }else if(fps<60&&max>=60&&spare>=48&&now>=retry){
      // When load subsides, restore motion before spending time on pixels.
-     fps=60;next=0;adjust(now,1800)
-    }else if(spare>=180&&(scale<1||fps<max)){
+     fps=60;next=0;raise(now,1800)
+    }else if(spare>=180&&now>=retry&&(scale<1||fps<max)){
      if(scale<1)scale=Math.min(1,scale+.125);
      else fps=Math.min(max,90);
-     adjust(now,2250)
+     // Notice a failed attempt at once instead of after two slow seconds.
+     raise(now,400)
     }
    }
   }
