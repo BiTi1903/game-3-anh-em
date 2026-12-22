@@ -510,8 +510,6 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  if(renderer.cpu||!renderer.compileAsync)show();
  else{
   $('#mGuide').textContent='Đang mở mê cung…';
-  // Friends walk in later. Link their shaders now, along with the maze.
-  if(people().length>1)S.rigProbe(scene);
   renderer.compileAsync(scene,camera).then(show,show);
   // A driver that never reports back must not keep the player outside.
   setTimeout(show,3000)

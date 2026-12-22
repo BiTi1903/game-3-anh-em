@@ -382,7 +382,9 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const outfit={model:actor,bounds:new T.Box3().setFromObject(actor.a),bytes:weigh(actor.a),ready:false};
   outfits.set(pose,outfit);
   const wait=renderer.cpu||asleep?null:link(actor);
-  if(wait)wait.then(()=>{outfit.ready=true});else outfit.ready=true;
+  const done=()=>{outfit.ready=true};
+  // A driver that never reports back must not keep the outfit away.
+  if(wait){wait.then(done);setTimeout(done,3000)}else done();
   if(pose!==wanted?.pose&&!renderer.cpu)uploads.push(outfit)
  }
  // One step towards the outfit the player chose.
