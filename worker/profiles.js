@@ -1,6 +1,6 @@
 import {settings} from './settings.js';
 import {batchSize} from '../public/activity.js';
-import {checkpointWorld,resumeWorld,validWorld} from './world.js';
+import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './world.js';
 import {answer,error} from './responses.js';
 import {validEconomy} from './economy.js';
 import {hashText,siteKey,mac,sessionId,issueSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
@@ -112,7 +112,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    return checkpoint?answer({checkpoint}):invalid()
   }
  }
- let u=p.data;
+ let u=p.data,rebased=false;
  if(p.op==='new'&&p.card){
   u=await priorSave(db,p.card);
   if(!u)return error('Không tìm thấy thẻ cũ. Kiểm tra lại hoặc bỏ chọn chuyển tiến độ.',400);
@@ -124,7 +124,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  }
  if(!u||![0,1].includes(u.hero)||!Array.isArray(u.look)||!Array.isArray(u.gun)||!Number.isFinite(u.coins)||!Number.isFinite(u.xp))return error('Hồ sơ chưa đầy đủ.');
  // A single active look belongs to the character originally chosen for this PIN.
- delete u.battleReceipt;
+ delete u.battleReceipt;delete u.rebasedAt;
  if(u.looks)u.looks={[u.hero]:u.look};
  const now=Date.now();
  if(fresh){
@@ -137,8 +137,14 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
   const prices=buying?(await settings(db)).settings.prices:undefined;
-  if((p.op==='new'||row?.rev===p.rev)&&(!validEconomy(u,prev,row?now-row.updated:0,prices)||
-    !await validWorld(db,id,base||prev,u,p.steps,now,row?.updated)))
+  const fair=()=>validEconomy(u,prev,row?now-row.updated:0,prices);
+  const honest=async()=>{
+   if(!fair())return false;
+   if(await validWorld(db,id,base||prev,u,p.steps,now,row?.updated))return true;
+   rebased=p.op==='save'&&await rebaseWorld(db,id,base||prev,u,p.steps,now,row?.updated)&&fair();
+   return rebased
+  };
+  if((p.op==='new'||row?.rev===p.rev)&&!await honest())
    return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
  }
  const data=JSON.stringify(u);
@@ -156,16 +162,22 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const rev=Number(p.rev);
   if(previous.rev===rev){
    const saved=await db.storage.writePlayer({...previous,data,updated:now,rev:rev+1},previous);
-   if(saved)return answer({rev:saved.rev,updated:saved.updated})
+   if(saved)return answer({rev:saved.rev,updated:saved.updated,...(rebased?{rebased}:{})})
   }
   const latest=previous.rev===rev?await db.storage.readPlayer(id):previous;
-  if(latest?.rev===rev+1&&latest.data===data)return answer({rev:latest.rev,updated:latest.updated});
+  if(latest?.rev===rev+1){
+   if(latest.data===data)return answer({rev:latest.rev,updated:latest.updated});
+   if(sameJournal(JSON.parse(latest.data),u))return answer({rev:latest.rev,updated:latest.updated,rebased:true})
+  }
   return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:latest?.rev},409)
  }
  const row=await db.prepare("UPDATE player_saves SET data=?,updated=?,rev=rev+1 WHERE id=? AND rev=? AND json_extract(data,'$.hero')=? RETURNING rev").bind(data,now,id,Number(p.rev)||0,u.hero).first();
- if(row)return answer({rev:row.rev,updated:now});
+ if(row)return answer({rev:row.rev,updated:now,...(rebased?{rebased}:{})});
  const current=await db.prepare("SELECT rev,json_extract(data,'$.hero') AS hero,data,updated FROM player_saves WHERE id=?").bind(id).first();
- if(fresh&&current&&current.rev===Number(p.rev)+1&&current.data===data)return answer({rev:current.rev,updated:current.updated});
+ if(fresh&&current&&current.rev===Number(p.rev)+1){
+  if(current.data===data)return answer({rev:current.rev,updated:current.updated});
+  if(sameJournal(JSON.parse(current.data),u))return answer({rev:current.rev,updated:current.updated,rebased:true})
+ }
  if(current&&current.hero!==u.hero)return error('Mỗi mã chỉ dùng được một nhân vật. Hãy tải lại trang.',403);
  return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:current?.rev,receipt:current&&JSON.parse(current.data).battleReceipt},409)
 }
