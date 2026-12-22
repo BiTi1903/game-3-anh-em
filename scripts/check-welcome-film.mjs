@@ -29,7 +29,7 @@ for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
   assert.equal(await page.locator('#accountName').count(),0);
   const video=page.locator('#welcomeFilm video');
   assert.equal(await video.evaluate(v=>v.muted&&v.playsInline),true);
-  assert.equal(await video.evaluate(v=>v.videoHeight>v.videoWidth),h>w);
+  assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight]),h>w?[1080,1920]:[1920,1080]);
   await page.click('[aria-label="Bật tiếng"]');
   assert.equal(await video.evaluate(v=>v.muted),false);
   await page.click('[aria-label="Tắt tiếng"]');
@@ -46,6 +46,35 @@ for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
   assert.deepEqual(media,[])
  })
 }
+
+test('A high density screen opens just its 4K film on a fast connection',async t=>{
+ for(const [name,w,h,dpr] of [['doc',390,844,3],['ngang',1600,900,2]]){
+  const {page,media}=await visitor(t,w,h,{deviceScaleFactor:dpr});
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',downlink:10}}));
+  await page.goto(home);
+  const video=page.locator('#welcomeFilm video');
+  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+  assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight]),h>w?[2160,3840]:[3840,2160]);
+  assert.deepEqual([...new Set(media.filter(f=>f.endsWith('.mp4')))],[name+'-4k.mp4']);
+  await page.click('.filmSkip');
+  await page.waitForSelector('#accountName')
+ }
+});
+
+test('A slow link or an unavailable 4K source still plays Full HD',async t=>{
+ for(const downlink of [2,10]){
+  const {page,media}=await visitor(t,1280,720,{deviceScaleFactor:2});
+  await page.addInitScript(rate=>Object.defineProperty(navigator,'connection',{value:{downlink:rate}}),downlink);
+  await page.route('**/intro/ngang-4k.mp4',r=>r.abort());
+  await page.goto(home);
+  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+  assert.equal(await page.locator('#welcomeFilm video').evaluate(v=>v.videoWidth),1920);
+  assert.equal(media.includes('ngang-4k.mp4'),downlink===10);
+  assert.ok(media.includes('ngang.mp4'));
+  await page.click('.filmSkip');
+  await page.waitForSelector('#accountName')
+ }
+});
 
 test('Room links and reduced motion skip all film downloads',async t=>{
  for(const query of ['?phong=ABCDEF','']){

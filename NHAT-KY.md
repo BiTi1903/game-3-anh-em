@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Phim mở đầu 4K và ảnh kết trên mây (đẩy thẳng main, không có PR)
+
+- Dựng lại phim bằng model, camera và bố cục riêng ở 3840 × 2160 và 2160 × 3840. Giữ 18,5 giây ở 30 hình/giây. Từ giây 16, chỉ còn tranh cối xay gió trên mây và câu “Bạn đã sẵn sàng chưa?”. Các tranh nền dùng độ chi tiết sẵn có trong game.
+- Tạo thêm hai bản Full HD từ khung hình 4K. Trình phát ưu tiên 4K khi phần hình hiển thị vượt Full HD và kết nối đủ nhanh. Trình duyệt có thể bỏ qua nguồn 4K không hỗ trợ hoặc không mở được để phát Full HD. Giữ cờ đã xem, nút bỏ qua và quy tắc không tải phim khi người chơi quay lại.
+- Bổ sung kiểm tra độ phân giải thực, số bản được tải, mạng chậm và dự phòng khi thiếu tệp 4K trong `scripts/check-welcome-film.mjs`. Chưa xác minh trên máy Android, iPhone và mạng di động thật. Giữ nguyên APK và dữ liệu người chơi.
+
 ## 22/12/2026 · Thêm nút Đăng xuất ở Cài đặt/Hồ sơ & bật lại bấm trực tiếp vào Pet trên đảo (đẩy thẳng main, không có PR)
 
 - **Thêm nút Đăng xuất dễ tìm.** Bổ sung nút `Đăng xuất` (hoặc `Đăng nhập online` khi đang chơi trên máy) vào cuối bảng **Cài đặt** (`public/preferences.js`) và bảng **Hồ sơ người chơi** (`public/island.js`), song song với mục Tài khoản ở góc sảnh; sửa `signout` ở `public/profile.js` để vẫn đăng xuất mượt ngay cả khi phiên đã hết hạn.
