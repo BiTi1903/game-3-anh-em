@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 22/12/2026 · Giảm số bản đồ của Bom Hoa, Đấu súng và Mê cung
 
-[PR __PR__](https://github.com/BiTi1903/game-3-anh-em/pull/__PR__)
+[PR 14](https://github.com/BiTi1903/game-3-anh-em/pull/14)
 
 - **Bom Hoa** từ 18 còn 6: Đảo Dừa, Hồ Băng, Rừng Trúc, Suối Kẹo, Núi Lửa, Vũ Trụ Tím. Bỏ ba thẻ nhóm vì sáu bản đồ vừa một trang.
 - **Đấu súng** từ 8 còn 4: Đảo Bí Ẩn, Vườn Đào, Băng Trôi, Đêm Sao.
