@@ -20,6 +20,22 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bài kiểm tra: sửa kỳ vọng của 28 bài theo số mới, không xóa bài nào. Bài về nút "Cho cả đàn ăn" đổi thành cho từng con ăn. Thêm 4 bài ở `tests/batch-care.test.mjs` và 2 bài ở `scripts/check-islands.mjs`.
 - Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, bản lưu thật của người chơi, cân bằng khi nhiều người chơi thật trong vài ngày.
 
+## 22/12/2026 · Tải sẵn tài nguyên về máy, cập nhật chỉ tải phần đã đổi
+
+[PR 23](https://github.com/BiTi1903/game-3-anh-em/pull/23)
+
+- **Mã nội dung cho từng tệp.** Trước đây 904 model 3D dùng chung một mã, đổi màu một Pet thì máy tải lại cả 17 MB dù chỉ 27 tệp khác. Nay mỗi tệp có mã riêng (`scripts/pack-models.mjs`). `scripts/pack-assets.mjs` ghi `asset-list.json` lúc build: mọi tệp game có thể gọi, kèm mã, dung lượng và nhóm.
+- **Kho trên máy** ở `public/sw.js`, viết lại. Tệp có trong danh sách được lưu một lần, lần sau đọc từ máy, không hỏi lại mạng cho đến khi bản mới ghi mã khác. Chỉ lưu khi nội dung khớp mã. Bản cũ còn mở không bị nhận nhầm code bản mới. Tài khoản, tiến độ và phòng vẫn chỉ ở máy chủ.
+- **APK Android** nay cũng dùng kho này (`public/mobile.js`), không cần cài lại APK. Khi mất mạng, ứng dụng vẫn hiện màn hình báo lỗi riêng của nó.
+- **Màn hình "Tải tài nguyên"** hiện một lần trên mỗi máy khi vào game: Tải tất cả, hoặc Vừa chơi vừa tải. Vào bằng link mời thì bỏ qua, lần sau mới hỏi. Tải nền dùng 2 luồng, chờ lúc người chơi không chạm và hình không khựng (`public/calm.js`), dừng hẳn khi đang trong trận, bếp hoặc mê cung.
+- **Cài đặt → Tài nguyên trên máy**: dung lượng đã dùng, tải toàn bộ, tải HD, chỉ tải khi có Wi-Fi, kiểm tra và sửa, xóa. Mục Wi-Fi chỉ hiện khi trình duyệt cho biết loại mạng, iPhone và đa số máy tính không cho biết. "HD" là bản chi tiết cao của 4 đảo Pet, thứ duy nhất game có hai mức.
+- **Không thêm KTX2/Basis.** Ảnh vải lớn đã nén sẵn dạng ETC2 (`public/art/fabric`), Pet, đảo và nhân vật tô màu theo đỉnh nên không có texture để nén.
+- Đo bằng Chromium với độ trễ 100 mili giây mỗi yêu cầu, mở lại game từ 1.128 còn 646 mili giây, số yêu cầu mạng từ 55 còn 9. Tải tất cả là khoảng 42 MB, gồm 7 MB video giới thiệu.
+- Sáu ảnh trong `public/art` không nơi nào gọi tới (crew, habitats, moon-palace, planter, sky-orchard, terraces, khoảng 1,6 MB) nên không nằm trong danh sách. Chưa xóa khỏi kho.
+- Bài kiểm tra mới: `tests/assets.test.mjs`, `scripts/check-assets.mjs` (`npm run test:ui:assets`).
+- Lần đầu mở bản này, máy tải lại ảnh đã lưu theo kiểu cũ một lần. Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, iPhone, APK trên máy Android thật (mới giả lập bằng Chromium), GitHub Pages thật.
+
 ## 22/12/2026 · Hiệu suất chung, sảnh sau khi thoát map, bếp và các map
 
 [PR 19](https://github.com/BiTi1903/game-3-anh-em/pull/19)
