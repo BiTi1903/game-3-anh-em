@@ -148,8 +148,8 @@ body #lobby[data-scenery] #base::before{
  #modal .gunPanel .gunhead h3{font-size:18px}
  #modal .gunPanel :is(button,.row,.gunhead p){font-size:13px;line-height:1.15}
  #modal .gunPanel :is(button,.row){min-height:36px;padding:4px}
- #modal .gunPanel .gunhead .item{width:52px}
- #modal .gunPanel .gunhead span{max-width:30%}
+ #modal .gunPanel .gunhead .item{width:76px}
+ #modal .gunPanel .gunhead span{flex:none}
  #modal .gunPanel .skinLink canvas{width:52px}
  #modal .gunPanel .row button{min-width:78px}
  #modal .gunPanel .note{font-size:12px;margin:4px 0}

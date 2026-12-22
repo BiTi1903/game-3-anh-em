@@ -38,13 +38,32 @@ async function ordered(cards,field){
  assert.deepEqual(levels,levels.toSorted((a,b)=>a-b))
 }
 
-test('Pages opens the offline lobby and landscape map instructions',async t=>{
+test('Pages opens the offline lobby, map instructions and arenas, and Back closes one screen at a time',async t=>{
  const p=await game(t,landscape);
  await tap(p,'#map');
  await tap(p,'.modeTips summary');
  assert.ok(await p.isVisible('.modeTips[open]'));
  await tap(p,'#modal .exit');
- await p.waitForSelector('#modal',{state:'hidden'})
+ await p.waitForSelector('#modal',{state:'hidden'});
+ // Picking an arena keeps every name. Back closes one screen at a time.
+ await tap(p,'#map');
+ await tap(p,'.gameShelf [data-act=map]');
+ await tap(p,'[data-act=arena][data-id="3"]');
+ const maps=p.locator('.arenaGrid [data-act=arena]');
+ assert.ok((await maps.allInnerTexts()).every(name=>name.trim()&&!name.includes('undefined')));
+ assert.equal(await p.locator('.arenaGrid [aria-pressed=true]').getAttribute('data-id'),'3');
+ await p.goBack();
+ await p.waitForSelector('#modal',{state:'hidden'});
+ await tap(p,'#hobbies [data-act=farm]');
+ await tap(p,'[data-farm=plantAll]');
+ const footer=await p.locator('.farmPopup footer').boundingBox();
+ assert.ok(footer.y+footer.height<=landscape.height);
+ await p.goBack();
+ await p.waitForSelector('.farmPopup',{state:'hidden'});
+ assert.ok(await p.isVisible('.grove'));
+ await p.goBack();
+ await p.waitForSelector('.grove',{state:'hidden'});
+ assert.ok(await p.isVisible('#lobby'))
 });
 
 test('Owned pets and hatchable species occupy separate graded lists',async t=>{
