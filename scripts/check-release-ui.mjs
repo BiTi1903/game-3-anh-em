@@ -144,11 +144,12 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
   assert.equal(await p.locator('.wanderer.chosen').count(),1);
   assert.deepEqual(await positions(),initial)
  }
- // Only the list chooses. A tap on another pet reaches the ground under it.
+ // Tapping a pet directly on the island selects it immediately.
  const other=await p.locator('.wanderer[data-index="2"]').boundingBox();
  await p.touchscreen.tap(other.x+other.width/2,other.y+other.height*.7);
- assert.equal(await p.locator('.wanderer.chosen').getAttribute('data-index'),'1');
- assert.equal(await p.locator('.residents .chosen').getAttribute('data-index'),'1');
+ assert.equal(await p.locator('.wanderer.chosen').getAttribute('data-index'),'2');
+ assert.equal(await p.locator('.residents .chosen').getAttribute('data-index'),'2');
+ await tap(p,'.residents button[data-index="1"]');
  const at=Date.now();
  await p.clock.setFixedTime(new Date(at));
  const start=(await save(p)).farm;
@@ -174,7 +175,7 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  const beforeMove=await positions();
  // A moving pet can cross a fixed tap position. Pick exposed ground in the cove.
  const ground=await p.evaluate(()=>{
-  for(const y of [604,590,570,545])for(const x of [187,213,156,225]){
+  for(const y of [604,590,570,545,515,485,455])for(const x of [187,213,156,225,130,260,300]){
    if(document.elementFromPoint(x,y)?.matches('.livePets,.petWorld,.clearing'))return [x,y]
   }
  });

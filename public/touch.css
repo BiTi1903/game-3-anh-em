@@ -419,10 +419,9 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button[data-opt]{font-size:13px;height:clamp(122px,18dvh,162px)}
 }
 
-/* Only the portraits choose a resident. A tap on the island, pets included,
-   reaches the ground and calls the chosen pet over. */
+/* Both portraits and pets on the island choose a resident. Tapping empty ground calls the chosen pet over. */
 .skyFarm .petIcon{display:block;flex:none;width:46px;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;pointer-events:none}
-body #modal.farmView .atHome .clearing:not(.guestIsland) .wanderer{pointer-events:none}
+body #modal.farmView .atHome .clearing:not(.guestIsland) .wanderer{pointer-events:auto;cursor:pointer}
 body #modal.farmView .skyFarm.atHome .zoneWork{position:absolute;inset:0;translate:none;width:100%;height:100%;display:block;pointer-events:none}
 body #modal.farmView .atHome .petDock{
  position:absolute;left:var(--rim);top:calc(var(--ceiling) + 104px);bottom:max(9px,var(--home));width:80px;

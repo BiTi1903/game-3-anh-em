@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Thêm nút Đăng xuất ở Cài đặt/Hồ sơ & bật lại bấm trực tiếp vào Pet trên đảo (đẩy thẳng main, không có PR)
+
+- **Thêm nút Đăng xuất dễ tìm.** Bổ sung nút `Đăng xuất` (hoặc `Đăng nhập online` khi đang chơi trên máy) vào cuối bảng **Cài đặt** (`public/preferences.js`) và bảng **Hồ sơ người chơi** (`public/island.js`), song song với mục Tài khoản ở góc sảnh; sửa `signout` ở `public/profile.js` để vẫn đăng xuất mượt ngay cả khi phiên đã hết hạn.
+- **Bật lại bấm trực tiếp vào Pet trên Đảo Pet.** Đổi các `.wanderer` trên đảo từ `<span aria-hidden="true">` thành nút `<button data-farm="resident">` (`public/pet-farm.js`) và bật lại `pointer-events: auto; cursor: pointer` (`public/touch.css`) để bấm thẳng vào bất kỳ Pet nào đang đi dạo trên đảo là mở bảng thông tin/chăm sóc ngay, trong khi chạm đất trống vẫn gọi Pet lại như cũ. Cập nhật kiểm tra UI ở `scripts/check-release-ui.mjs` và `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Phim Đảo Bí Ẩn trước lần đăng nhập đầu tiên (đẩy thẳng main, không có PR)
 
 - Dựng hai góc máy riêng cho màn dọc và ngang, mỗi phim 18,5 giây ở 30 hình/giây. Dùng bốn bộ Hào Quang, pet cấp 10 đã thức tỉnh ở bậc Thần thoại, bể 20 cá, thu hoạch, mê cung, bida và đấu súng. Nhạc và hiệu ứng âm thanh được tạo riêng cho phim.

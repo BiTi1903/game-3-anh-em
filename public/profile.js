@@ -392,7 +392,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   },
   confirmPayment(next){rev=Math.max(rev,next)},
   actions:{account,backup:()=>recovery(api,loginName,true),reenter:async()=>{await forget();location.reload()},flush:async()=>{await flush();await checkLatest();account()},
-  signout:async()=>{await flush();if(dirty){account();toast('Chờ lưu xong trước khi thoát nhé.');return}await forget();remove('anh3.lastName');location.reload()},
+  signout:async()=>{if(!expired)await flush();if(dirty&&!expired){account();toast('Chờ lưu xong trước khi thoát nhé.');return}await forget();remove('anh3.lastName');location.reload()},
   chooseLocal:async()=>{await checkLatest();if(conflict)toast('Chưa thể gộp an toàn. Bản trên máy chủ được giữ nguyên.');account()},
   chooseRemote:async()=>{
    if(!serverRev||!confirm('Dùng bản máy chủ '+serverRev+'? Bản chưa đồng bộ được lưu riêng trên máy này.'))return;

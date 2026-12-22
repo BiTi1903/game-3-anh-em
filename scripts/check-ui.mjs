@@ -485,7 +485,7 @@ try{
  await page.locator('.petWorld').evaluate(stage=>stage.click());
  assert.equal(await page.locator('.carePanel').isVisible(),true);
  assert.equal(await page.locator('.residents .chosen').getAttribute('data-index'),'2');
- assert.equal(await page.locator('button.wanderer').count(),0);
+ assert.ok(await page.locator('button.wanderer').count()>=1);
  await click('.residents [data-index="2"]');
  // A burst of selections must leave the last tap in control.
  await page.evaluate(()=>{
