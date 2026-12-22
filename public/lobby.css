@@ -5,7 +5,7 @@
 #islandTour{background:none;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;animation:none;font-size:clamp(14px,min(4.2vw,2.2dvh),19px)}
 #islandTour::backdrop{background:transparent;backdrop-filter:none}
 #islandTour .beacon{position:absolute;box-shadow:0 0 0 3px #ffcf48,0 0 24px 3px #ffdf48,0 0 0 150vmax #07173caa;border-radius:1.2em;border:3px solid white}
-#islandTour section{position:absolute;left:50%;translate:-50% 0;width:min(91vw,24em);border-radius:1.55em;padding:.85em 1.13em 1.1em;background:linear-gradient(170deg,#fff 42%,#fff3dc);border:3px solid #173260;box-shadow:inset 0 0 0 4px white,0 5px #153466,0 10px 24px #06173fc2;max-height:93dvh;overflow:auto}
+#islandTour section{position:absolute;left:50%;translate:-50% 0;width:min(91vw,24em);border-radius:1.55em;padding:.85em 1.13em 1.1em;background:#fff9ee;border:0;max-height:93dvh;overflow:auto}
 .tourTop,.tourKeys,.tourStory>div,.tourKeys>div{display:flex;align-items:center;justify-content:space-between;gap:.6em}
 .tourTop b{background:var(--deep);font-size:.69em;letter-spacing:.085em;color:white;border-radius:1.4em;padding:.45em .94em}
 .tourTop button{font: .85em Text;color:#415570;padding:.72em .2em;text-decoration:underline}
@@ -45,7 +45,7 @@
  .drawers{gap:.23em}
 }
 .arenaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72em}
-.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:.95em;background:#1b4276;border:2px solid #0e2853;box-shadow:0 .18em #0d244e}
+.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:.95em;background:#1b4276;border:2px solid #0e2853}
 .arenaGrid .chosen{background:#0d786f;outline:3px solid #ffbd11}
 .arenaGrid span{display:flex;align-items:center;padding:0 0 .26em}
 .arenaGrid span svg{width:1.1em;height:1.1em}
@@ -55,9 +55,9 @@
 .seatPicker button{background:#edfaff;color:#195371;border:2px solid #abc7de;border-radius:.69em;min-width:2.6em;height:2.6em}
 .seatPicker button.picked{background:#116d68;color:white;border-color:#0a3833}
 #inviteSlots .slots.five{grid-template-columns:repeat(5,minmax(0,1fr));font-size:.78em}
-#prizes{width:min(92vw,430px);padding:0 1em 1em;overflow:hidden;background:linear-gradient(#fffefd,#fff3d9);border:3px solid #11355e}
+#prizes{width:min(92vw,430px);padding:0 1em 1em;overflow:hidden;background:#fff9eb;border:0}
 #prizes[open]{display:flex;flex-direction:column;gap:.78em}
-.prizeHeader{background:linear-gradient(135deg,#255ba4,#803cc2);color:white;text-align:center;margin:0 -1em;padding:.84em .3em;text-shadow:0 2px #11284d}
+.prizeHeader{background:#534cb3;color:white;text-align:center;margin:0 -1em;padding:.84em .3em}
 .prizeHeader svg{width:3em;height:3em;margin:auto}
 .prizeHeader p{font:.93em Text;color:#ffed9e;margin-top:.17em}
 .prizeList{display:grid;gap:.6em;min-height:0;overflow-y:auto;touch-action:pan-y;padding-right:.25em}

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {places} from '../public/places.js';
 import {photoBook,packProp,unpackProp} from '../public/dish-reward.js';
 import {skyline,fighterIcon,blasterIcon,flashSprite} from '../public/arcade-art.js';
 import {themes} from '../public/arena-config.js';
@@ -30,7 +32,7 @@ test('Pixel assets use whole texels across all biomes, fixed garments and weapon
   }};
   return {paints,getContext:()=>context}
  }};
- const biomes=themes.map((theme,i)=>skyline(theme,i));
+ const biomes=Object.entries(themes).map(([arena,theme])=>skyline(theme,Number(arena)));
  assert.ok(biomes.every(canvas=>canvas.width===960&&canvas.paints.size>8));
  const look=[];look[7]=2;look[21]=1;look[8]=7;look[22]=1;look[28]=1;
  const fighter=fighterIcon({hero:0,look});
@@ -41,4 +43,11 @@ test('Pixel assets use whole texels across all biomes, fixed garments and weapon
  const hero={hero:1};
  const bare=blasterIcon(hero,{charm:false,scope:false,muzzle:false,laser:false});
  assert.ok(blasterIcon(hero).paints.size>bare.paints.size)
+});
+
+test('The lobby page shows the same three island names as places.js',()=>{
+ const page=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const lobby=page.match(/<nav id="hobbies"[\s\S]*?<\/nav>/)[0];
+ const shown=[...lobby.matchAll(/<button data-act="(\w+)">.*?class="placeName">([^<]+)</g)].map(m=>[m[1],m[2]]);
+ assert.deepEqual(Object.fromEntries(shown),places);
 });

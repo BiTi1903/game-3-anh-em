@@ -1,12 +1,10 @@
 /* The launcher belongs to each game's own toolbar, away from the two thumb zones. */
 #gameChatToggle{
  position:relative;flex:0 0 43px;height:42px;min-height:40px;padding:0;pointer-events:auto;
- border-radius:15px;color:#12375c;border:2px solid #12375c;
- background:linear-gradient(155deg,#a1fff2,#49dced 60%,#40aaff);
- box-shadow:inset 0 2px 0 #ffffffa3,0 2px 0 #11284c,0 3px 8px #12285336
-}
+ border-radius:15px;color:#12375c;border:0;
+ background:#63d7f5}
 #gameChatToggle svg{width:27px;height:27px}
-#gameChatToggle[aria-expanded=true]{background:linear-gradient(#fff68d,#ffc33c)}
+#gameChatToggle[aria-expanded=true]{background:#ffdd65}
 #gameChatToggle i{
  position:absolute;right:-5px;top:-5px;min-width:19px;padding:1px 3px;border-radius:12px;
  background:#e41c54;border:1.5px solid white;color:white;font:12px/1.15 Nunito
@@ -19,9 +17,8 @@
 #duels .duelSide header b{min-width:0}
 #gameChat,#gameChatPop{
  position:fixed;z-index:80;box-sizing:border-box;color:white;
- background:linear-gradient(145deg,#174679fa,#102852fa 60%,#152044fa);
- border:2px solid #95e8ff;border-radius:22px;
- box-shadow:0 3px 0 #091738,0 9px 25px #07163555,inset 0 1px 0 #ffffff38;
+ background:#142f5afa;
+ border:0;border-radius:22px;
  font:15px/1.25 Nunito,sans-serif
 }
 #gameChat{
@@ -58,7 +55,7 @@
  flex:1;min-width:0;min-height:42px;background:#f3fbff;color:#13345b;
  padding:6px 10px;border-radius:13px;font:16px Text,sans-serif;user-select:text
 }
-#gameChat form button{background:linear-gradient(#ffed7f,#ffbd47);color:#663903;width:46px;min-height:42px}
+#gameChat form button{background:#ffd563;color:#663903;width:46px;min-height:42px}
 #gameChat[aria-busy] :is(form,.gcPhrases) button{opacity:.55;pointer-events:none}
 #gameChat.compact{grid-template-rows:auto minmax(0,1fr) auto;gap:3px;padding:4px 8px}
 #gameChat.compact :is(.gcPhrases){display:none}
@@ -114,8 +111,8 @@
 .friendCopy button{flex:1}
 #roomNotice{
  position:fixed;inset:0;margin:auto;width:min(90vw,340px);max-height:90dvh;
- background:linear-gradient(#eefbff,#fff9e9);border:2px solid #467696;border-radius:24px;
- color:#183f5a;box-shadow:0 6px #264d70,0 12px 44px #09203970;
+ background:#f7faf4;border:0;border-radius:24px;
+ color:#183f5a;
  padding:18px;text-align:center;font:16px/1.3 Nunito;overflow:auto
 }
 #roomNotice::backdrop{background:#09213c87}
@@ -158,7 +155,7 @@
 #modal .quality{display:grid;gap:8px}
 #modal .quality div{display:flex;gap:6px}
 #modal .quality button{flex:1;min-height:42px;font-size:14px;border-radius:13px;padding:4px}
-#modal .quality button[aria-pressed=true]{box-shadow:0 3px 0 #06367a,inset 0 0 0 2px #82edff}
+#modal .quality button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #82edff}
 #lobby [data-act=ranks]{min-height:36px}
 #modal .drawers #categories10 button{min-height:43px}
 #modal .drawers #types10 button{min-height:32px}
@@ -217,8 +214,8 @@
  width:min(360px,calc(100vw - max(8px,var(--safe-r)) - max(8px,var(--safe-l))));
  height:min(420px,calc(var(--gc-height,100dvh) - max(7px,var(--notch)) - max(9px,var(--home))));
  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;
- background:linear-gradient(155deg,#255872,#143550);color:white;font:15px/1.3 Nunito,sans-serif;
- border-radius:19px;border:2px solid #b2ecf5;box-shadow:0 4px #1b425d,0 10px 28px #092b484d;padding:7px 9px 10px
+ background:#1d4761;color:white;font:15px/1.3 Nunito,sans-serif;
+ border-radius:19px;border:0;padding:7px 9px 10px
 }
 #lobby #plazaChat .plazaPanelHead,#lobby #plazaChat .plazaForm{display:flex;align-items:center;gap:6px}
 #lobby #plazaChat .plazaPanelHead b{flex:1;padding-left:4px}
@@ -226,7 +223,7 @@
 #lobby #plazaChat .plazaPanel button.plazaMin{width:38px;font-size:25px}
 #lobby #plazaChat .plazaPanel button:is([aria-pressed=true],.pJoinLink){background:#a1f0e6;color:#12425b}
 #lobby #plazaChat .plazaPanel .pJoinLink{padding-inline:10px}
-#lobby #plazaChat .plazaForm button[type=submit]{width:52px;min-height:42px;color:#61380c;background:linear-gradient(#ffdf83,#ffb348);text-shadow:none}
+#lobby #plazaChat .plazaForm button[type=submit]{width:52px;min-height:42px;color:#61380c;background:#ffc966;text-shadow:none}
 #lobby #plazaChat .plazaForm input{flex:1;min-width:0;min-height:42px;padding:6px 9px;color:#13345b;background:white;user-select:text;font:16px Text;border-radius:12px}
 #plazaChat[aria-busy] form button{opacity:.55;pointer-events:none}
 #lobby #plazaChat .plazaForm [data-album],#gameChat form [data-album]{min-height:42px;background:#ffffff23;width:42px}
@@ -250,7 +247,7 @@
 #gameChat .gcHead b{display:flex;min-width:0;flex-wrap:wrap;gap:2px;padding-left:0}
 #gameChat .gcHead [data-channel]{padding-inline:6px;margin:0;font-size:13px}
 #gameChat .gcHead button{flex-shrink:0}
-#stickerBook{width:min(434px,95vw);overflow:hidden;max-height:94dvh;padding:8px 10px 12px;background:#fffbef;color:#184662;border:2px solid #5494ab}
+#stickerBook{width:min(434px,95vw);overflow:hidden;max-height:94dvh;padding:8px 10px 12px;background:#fffbef;color:#184662;border:0}
 #stickerBook[open]{display:flex;flex-direction:column;gap:7px}
 #stickerBook header{position:static;height:auto;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:6px;font:18px Nunito}
 #stickerBook header button{border-radius:50%;background:#d9ecf0;width:38px;height:38px;font-size:24px}
@@ -278,23 +275,11 @@
  #stickerBook small{font-size:11px}
 }
 
-body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle{
- flex:0 0 var(--tap,42px);width:var(--tap,42px);height:var(--tap,42px);padding:0;
- background:linear-gradient(#acf8ff,#5ad4e3);color:#0b4565;box-shadow:inset 0 1px #fff,0 2px 3px #00335465;
- display:grid;place-items:center;border-radius:50%
-}
-body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle[aria-expanded=true]{background:#ffdc75}
-@media(max-width:380px){
- #tableGames .lagoon header:has(#gameChatToggle){gap:3px}
- #tableGames .lagoon header:has(#gameChatToggle) [data-reef=exit]{padding-inline:5px;font-size:12px}
- #tableGames .lagoon header:has(#gameChatToggle) .water{font-size:10px}
-}
-
 /* The same colours and symbols stay with the channel inside the composer. */
 #gameChatToggle span{display:none}
 :is(#plazaChat,#gameChat) .chatScope svg{height:17px;width:17px;flex:none}
 #lobby #plazaChat .plazaPanelHead .chatScope,#gameChat .gcHead .chatScope{display:inline-flex;align-items:center;gap:5px}
 body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.inRoom{
- color:#64380c;background:linear-gradient(#fff6a2,#ffc455);text-shadow:none
+ color:#64380c;background:#ffdd7c;text-shadow:none
 }
 body #gameChatToggle.inRoom span{display:none}

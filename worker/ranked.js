@@ -2,6 +2,7 @@ import {poolRoom} from './pool-room.js';
 import {cardRoom} from './card-room.js';
 import {lookFor} from '../public/closet.js';
 import {side,winningLine} from '../public/caro.js';
+import {mazeLevels} from '../public/arena-config.js';
 import {sessionId} from './access.js';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 const fail=(error,status=400)=>reply({error},status);
@@ -34,9 +35,11 @@ async function ranking(db,id,kind,offset){
  const start=offset??0,end=start+pageSize+1;
  if(!Number.isSafeInteger(end)||!Number.isSafeInteger(start)||start<0||offset===null)return fail('Trang không hợp lệ.');
  if(['color','mazeSolo'].includes(kind)){
-  const stageExpr=kind==='color'
+  const cleared=kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBest'),0) AS INTEGER)"
    :"CAST(coalesce(json_extract(data,'$.mazeStages'),(CASE WHEN json_extract(data,'$.gardenTimes.solo1')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo2')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo3')>0 THEN 1 ELSE 0 END)) AS INTEGER)";
+  // Records from when there were more gardens count as all of the open ones.
+  const stageExpr=kind==='color'?cleared:'min('+cleared+','+mazeLevels.length+')';
   const timeExpr=kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBestTime'),0) AS REAL)"
    :"CAST(coalesce(json_extract(data,'$.mazeBestTime'),round((coalesce(json_extract(data,'$.gardenTimes.solo1'),0)+coalesce(json_extract(data,'$.gardenTimes.solo2'),0)+coalesce(json_extract(data,'$.gardenTimes.solo3'),0))/1000.0,1)) AS REAL)";
@@ -45,15 +48,15 @@ async function ranking(db,id,kind,offset){
   const query=`WITH leaders AS (
     SELECT id AS player,${stageExpr} AS stages,${timeExpr} AS sec,
      CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END AS duration
-    FROM player_saves WHERE ${stageExpr}>0 ORDER BY stages DESC,duration,id LIMIT ?
+    FROM player_saves WHERE ${cleared}>0 ORDER BY stages DESC,duration,id LIMIT ?
    ), ranked AS (
     SELECT player,stages,sec,rank() OVER (ORDER BY stages DESC,duration) pos,
      row_number() OVER (ORDER BY stages DESC,duration,player) seq FROM leaders
     UNION ALL
-    SELECT me.id,me.stages,me.sec,1+(SELECT count(*) FROM player_saves WHERE ${stageExpr}>0 AND
+    SELECT me.id,me.stages,me.sec,1+(SELECT count(*) FROM player_saves WHERE ${cleared}>0 AND
      (${stageExpr}>me.stages OR (${stageExpr}=me.stages AND CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END<me.duration))),0
     FROM (SELECT id,${stageExpr} stages,${timeExpr} sec,CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END duration
-      FROM player_saves WHERE id=? AND ${stageExpr}>0) me WHERE me.id NOT IN (SELECT player FROM leaders)
+      FROM player_saves WHERE id=? AND ${cleared}>0) me WHERE me.id NOT IN (SELECT player FROM leaders)
    )
    SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?,'inPage',seq>?)) AS rows
    FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE seq>? OR player=? ORDER BY pos,player)`;

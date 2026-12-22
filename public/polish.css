@@ -73,7 +73,7 @@
 #modal .preferences .quality>div button{flex:1}
 #modal.custom10 .wardBuy[hidden],.mirror.noMatch button,.mirror.noMatch canvas,.mirror.noMatch .glints,.mirror.noMatch small{display:none}
 #modal.custom10 .mirror.noMatch:after{content:'Chọn bộ lọc khác để thử đồ';position:absolute;left:0;right:0;top:52%;text-align:center;font:15px Nunito;color:#192e53}
-#modal.custom10 .wardBuy [data-room=earn]{background:#e0f6ff;border:2px solid #166191;color:#123966;box-shadow:0 2px #154071;text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
+#modal.custom10 .wardBuy [data-room=earn]{background:#e0f6ff;border:0;color:#123966;text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
 #modal #swatch10 [data-state=sale] small{color:#975508;background:#fff1c8;border-radius:5px;padding:1px}
 #modal #swatch10 [data-state=owned] small{color:#076747}
 #modal #swatch10 [data-state=locked] small{color:#583692}
@@ -102,9 +102,9 @@
 #modal.panSheet .body{overflow:auto;min-height:0;padding-bottom:0;overscroll-behavior:contain}
 #modal.panSheet .pan3{min-width:0;grid-template-columns:minmax(0,1fr)}
 #modal.panSheet .panFooter{position:sticky;bottom:0;z-index:4;min-height:46px}
-#modal.panSheet .panTabs.panFooter{background:#fff9ec;margin:0;padding:7px 0 10px;box-shadow:0 -4px 6px #713f2112;display:flex;flex-wrap:nowrap;gap:4px}
+#modal.panSheet .panTabs.panFooter{background:#fff9ec;margin:0;padding:7px 0 10px;display:flex;flex-wrap:nowrap;gap:4px}
 #modal.panSheet .panTabs.panFooter button{min-width:0;flex:1;min-height:42px;padding:5px;font-size:14px}
-#modal.panSheet [data-pan=make]{bottom:7px;margin-bottom:10px;box-shadow:0 8px #fff9ec}
+#modal.panSheet [data-pan=make]{bottom:7px;margin-bottom:10px}
 #modal.panSheet .customDish output{display:inline-block;border-radius:8px;background:#14675d;color:white;padding:3px 8px;font:16px Nunito}
 #modal.panSheet .boardWindow{overflow:auto;min-width:0;max-height:53dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #modal.panSheet .board3{width:100%;margin:auto}
@@ -150,7 +150,7 @@
 @media(prefers-reduced-motion:reduce){
  #lobby *,#modal *,#gate *,#islandTour *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
-#modal.handWindow .handFooter .needGold{background:#e2f3ff;color:#184273;box-shadow:0 2px #335786}
+#modal.handWindow .handFooter .needGold{background:#e2f3ff;color:#184273}
 #modal.handWindow .handFooter{gap:5px}
 #modal.handWindow .handFooter button{min-height:42px}
 #modal .mazeMenu .gardenChoice .hedge10:has(svg) i{inset:0;transform:none;display:block;width:100%;height:100%;background:none;border:none;box-shadow:none}
@@ -201,9 +201,9 @@
 .gameShelf small{display:block;color:#42608a;font-size:12px;margin-top:3px}
 .gameShelf i{display:grid;place-items:center;font:30px sans-serif;flex:none;width:39px;height:39px}
 .gameShelf i svg{width:100%;height:100%}
-#modal .gameShelf [data-act=map]{background:linear-gradient(120deg,#75e4ff,#d1f8ff)}
-#modal .gameShelf [data-act=cards]{background:linear-gradient(120deg,#95f2c8,#dbfff5)}
-#modal .gameShelf [data-act=kitchen]{background:linear-gradient(120deg,#ffd083,#fff4d6)}
+#modal .gameShelf [data-act=map]{background:#a3eeff}
+#modal .gameShelf [data-act=cards]{background:#b8f9df}
+#modal .gameShelf [data-act=kitchen]{background:#ffe2ad}
 @media(max-width:720px){
  #modal .gameShelf button{font-size:14px;flex-direction:column;gap:3px;padding:6px 1px}
  .gameShelf section:last-child>div{grid-template-columns:repeat(2,1fr)}
@@ -217,8 +217,8 @@
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
 #kitchen .panTop [data-pan=camera]{margin-left:auto}
 #kitchen .panTop [data-pan=book]{margin-left:0}
-#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:2px solid #18517c;border-radius:17px;background:#fffbea;color:#4b3455;font:clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center;box-shadow:0 4px 0 #12345933}
-#petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:solid #18517c;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
+#petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:0;transform:rotate(45deg)}
 .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(13px,1.9dvh,17px)}
 .photo10 a,.photo10 small{grid-column:1/-1}
 .photo10 label{display:flex;flex-direction:column;justify-content:flex-end}

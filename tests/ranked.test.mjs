@@ -97,6 +97,13 @@ test('Both kitchen tap paths run from empty ingredients to serving, with a valid
   assert.ok(served)
  }
 });
+test('Maze records from twelve gardens rank level with the six that remain, then by time',async()=>{
+ const set=(i,stages,time)=>db.prepare("UPDATE player_saves SET data=json_set(data,'$.mazeStages',?,'$.mazeBestTime',?) WHERE id=?").run(stages,time,String(i+1).repeat(64));
+ set(0,12,900);set(1,6,300);set(2,5,20);
+ const {rows}=await call(0,'rank',{kind:'mazeSolo'});
+ assert.deepEqual(rows.map(r=>[r.rank,r.name,r.stages,r.time]),[[1,'Mây',6,300],[2,'Thiện',6,900],[3,'Ngọc',5,20]]);
+ assert.equal((await call(0,'rank',{kind:'mazeSolo',offset:0})).self.rank,2)
+});
 test('Maze winner and opponent score once even if the client resends finish',async()=>{
  const {garden}=await import('../public/garden.js');
  const h=await call(0,'create',{duel:3,seats:2},200,room),b=await call(1,'join',{code:h.code},200,room);

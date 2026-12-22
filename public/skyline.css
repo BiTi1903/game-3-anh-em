@@ -2,16 +2,15 @@
 body[data-palette=peach] #lobby{--bar-top:#aa5063;--bar-base:#722f50}
 body[data-palette=ocean] #lobby{--bar-top:#087a9e;--bar-base:#104576}
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{
- background:linear-gradient(110deg,#154765,#26657a 67%,#387b84);border-bottom:2px solid #f3cc8e
+ background:#266276;border-bottom:2px solid #f3cc8e
 }
 body #modal .gameShelf button[data-act]{
- background:linear-gradient(155deg,#fffefa,#fff2d6);
- box-shadow:inset 0 -4px #f6d9a1,0 3px #a2724460;
+ background:#fff8e8;
  border-color:#d4ac73;color:#284561
 }
-body #modal .gameShelf button[data-act=fish]{background:linear-gradient(145deg,#ecfff8,#c1eeef);box-shadow:inset 0 -4px #86cbd2,0 3px #33798b50;border-color:#5d9cae}
-body #modal.custom10 .wardBuy button:enabled{box-shadow:inset 0 2px #fff5,inset 0 -3px #11244947,0 2px #172f51}
-body #modal .mirror button[data-room]{background:linear-gradient(135deg,#274457ed,#315f6ee0);color:#fffae9;border:1px solid #fff8dcda;box-shadow:0 2px #23344a45}
+body #modal .gameShelf button[data-act=fish]{background:#d7f7f4;border-color:#5d9cae}
+body #modal.custom10 .wardBuy button:enabled{}
+body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:0}
 body :is(#lobby,#modal,#tableGames) button:focus-visible{outline:3px solid #185883;outline-offset:1px}
 
 /* Names retain the same alignment as the characters when the phone rotates. */

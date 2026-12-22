@@ -1,24 +1,12 @@
-export const bloomMaps=[
- ['Đảo Dừa',15,13,'#167a7c','#ffdf9b','#f7ce85','#568373','#73d873','#ff9561'],
- ['Vườn Đào',17,13,'#a96682','#fff0c5','#ffdaba','#967e98','#ff91af','#ffe26d'],
- ['Hồ Băng',17,15,'#34609d','#d5faff','#b6ecfa','#598ccd','#65e4e3','#bba4ff'],
- ['Đồi Nấm',15,15,'#41714a','#dbeea0','#c5e385','#567264','#ff785d','#fff1ca'],
- ['Đêm Đèn Lồng',19,13,'#382756','#9880bc','#8971a8','#574480','#fb906a','#ffee85'],
- ['Thung Lũng Sao',19,15,'#1b485e','#79cebe','#67beae','#316181','#b696ed','#ffdb72'],
- ['Rừng Trúc',17,15,'#125655','#aadc9a','#93d4a9','#377654','#368556','#ffe994'],
- ['Suối Kẹo',19,13,'#a24b72','#ffc2d4','#ffcddf','#ae5782','#e065ba','#fff8aa'],
- ['Cổng Mây',19,15,'#4369ae','#d6edff','#bdd7ff','#6671c8','#9976eb','#ffedda'],
- ['Núi Lửa',17,15,'#762e43','#ffa672','#eb8860','#643651','#f75241','#ffd45a'],
- ['Mỏ Pha Lê',19,17,'#45296a','#cea9ee','#bc94e2','#7246a8','#5f7eef','#8dfafc'],
- ['Vịnh San Hô',21,15,'#065179','#64cace','#6bdcd7','#2a7796','#ff8274','#ffecb5'],
- ['Đền Cát',19,15,'#86522b','#f8cf85','#f4bf79','#ac6332','#469372','#f6f39e'],
- ['Rừng Đom Đóm',19,17,'#073b56','#5da9a0','#59a096','#2c6559','#4f8044','#e2ff65'],
- ['Phố Neon',21,15,'#251a59','#a697da','#9482c8','#4f3887','#e34bc2','#51fcef'],
- ['Lâu Đài Tuyết',19,17,'#255189','#c7f4ef','#a7dae9','#4c81b0','#7d89cf','#ffffff'],
- ['Đảo Kho Báu',21,17,'#186b64','#f0c982','#ffc885','#b4783c','#43ab57','#ffbc37'],
- ['Vũ Trụ Tím',21,17,'#2e1b50','#9589cb','#a696db','#523687','#8d44dc','#ffc8f9']
-];
-export const groups=['Vườn hoa','Kỳ quan','Mạo hiểm'];
+// Keyed by map number. The number also picks the layout, so it never changes.
+export const bloomMaps={
+ 0:['Đảo Dừa',15,13,'#167a7c','#ffdf9b','#f7ce85','#568373','#73d873','#ff9561'],
+ 2:['Hồ Băng',17,15,'#34609d','#d5faff','#b6ecfa','#598ccd','#65e4e3','#bba4ff'],
+ 6:['Rừng Trúc',17,15,'#125655','#aadc9a','#93d4a9','#377654','#368556','#ffe994'],
+ 7:['Suối Kẹo',19,13,'#a24b72','#ffc2d4','#ffcddf','#ae5782','#e065ba','#fff8aa'],
+ 9:['Núi Lửa',17,15,'#762e43','#ffa672','#eb8860','#643651','#f75241','#ffd45a'],
+ 17:['Vũ Trụ Tím',21,17,'#2e1b50','#9589cb','#a696db','#523687','#8d44dc','#ffc8f9']
+};
 export const newSeed=()=>1+Math.floor(Math.random()*2147483646);
 export const CRATE=6,ICE=7,CRACK=8,MUD=9,FULL=10,SHIELD=11,RUSH=12,CLOAK=13,HEART=14,MAGNET=15,PIERCE=16;
 export const bonus=k=>k>=3&&k<=5||k>=FULL&&k<=PIERCE;
@@ -34,11 +22,7 @@ const rand=(seed,i)=>{
 function post(kind,x,y){
  switch(kind){
   case 0:return x%2&&y%2;
-  case 1:return x%3===1&&y%3!==0;
   case 2:return y%3===1&&x%3!==0;
-  case 3:return x%3&&y%3&&(x+y)%2;
-  case 4:return x%4===2&&y%5!==0||x%4===1&&y%5===2;
-  case 5:return x%4&&y%4&&(x%4===2||y%4===2);
   case 6:return x%5&&y%5&&x%5===y%5;
   case 7:return y%4===1&&x%5!==0||x%5===3&&y%4===2;
   default:return x%4&&y%4&&(x%4===1||y%4===3)
@@ -51,12 +35,12 @@ export function bloomWorld(map,members,seed=newSeed()){
   const x=i%w,y=Math.floor(i/w);
   if(Math.min(x,w-1-x)+Math.min(y,h-1-y)<=3)return 0;
   const n=rand(seed,i);
-  if(x&&y&&x<w-1&&y<h-1&&post(map%9,x+ox,y+oy)&&(map%9===5||n%10!==0))return 1;
+  if(x&&y&&x<w-1&&y<h-1&&post(map%9,x+ox,y+oy)&&n%10!==0)return 1;
   const lane=map<6?x===Math.floor(w/2)||y===Math.floor(h/2):
    map<12?(x+2*y+ox)%8===0:(x+y*3+oy)%11===0;
   if((n>>>8)%100<(lane?22:map<6?73:map<12?75:80)){
    const r=(n>>>16)%100;
-   return r<26?CRATE:r<(map===2||map===15?58:map>=12?48:37)?ICE:2
+   return r<26?CRATE:r<(map===2?58:map>=12?48:37)?ICE:2
   }
   return (n>>>24)%10<(map<6?1:2)?MUD:0
  });

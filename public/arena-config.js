@@ -1,19 +1,22 @@
-export const arenaNames=['Đảo Bí Ẩn','Bến Cảng','Trạm Gió','Vườn Đào','Băng Trôi','Đồi Kẹo','Đêm Sao','Suối Cát'];
+// The maps still in the game. Rooms, saves and older clients name a map by its
+// number, so a map keeps its number and a removed one is never used again.
+export const arenaNames={0:'Đảo Bí Ẩn',3:'Vườn Đào',4:'Băng Trôi',6:'Đêm Sao'};
+export const arenaMaps=Object.keys(arenaNames).map(Number);
+export const bloomMapIds=[0,2,6,7,9,17];
+// Rooms can only share the first three gardens.
+export const mazeLevels=[1,2,3,5,9,10],sharedGardens=3;
+// Bom Hoa sends its map plus one. Zero or nothing means a shooting match.
+export const mapOpen=(arena,boom)=>boom?bloomMapIds.includes(boom-1):arenaMaps.includes(arena);
 export const gunStats=([d=0,s=0,m=0]=[])=>({damage:2,reload:(12-d)/10,delay:.2-.018*s,mag:16+4*m});
-export const bloomMapCount=18;
 
 export const unit=1/28,shotY=1.63;
 export const coverHeight=index=>2.28+(index%3)*.21;
-export const themes=[
+export const themes={
  // zenith, haze, ground, cover, alternating cover, railing, distant islands
- ['#148aff','#b9f4ff','#f3d3a0',0x0baed7,0xff7153,0x1374a2,0x4abda4],
- ['#0471cd','#ffebca','#a6c5d1',0x2a82cc,0xf29d34,0x294671,0x4085a2],
- ['#159fd1','#ecfff5','#9ee095',0x1ca790,0xf7724d,0x339179,0x57b981],
- ['#9575ee','#ffe0db','#ffcfdb',0xea7196,0x9661d0,0x983e75,0xbc83be],
- ['#257adc','#cef8ff','#c8ebff',0x657ee8,0x20c5dd,0x3e88c7,0x88bcf2],
- ['#c861eb','#ffd5f9','#e0cbff',0xeb519c,0x21b9cf,0x903b89,0xb279e7],
- ['#0d1445','#837ccf','#555691',0x3b61bc,0xae4ace,0x242459,0x373475],
- ['#ed7f54','#fff2ac','#ffda86',0x0fa594,0xe26937,0xba5933,0xdb7f49]
-];
+ 0:['#148aff','#b9f4ff','#f3d3a0',0x0baed7,0xff7153,0x1374a2,0x4abda4],
+ 3:['#9575ee','#ffe0db','#ffcfdb',0xea7196,0x9661d0,0x983e75,0xbc83be],
+ 4:['#257adc','#cef8ff','#c8ebff',0x657ee8,0x20c5dd,0x3e88c7,0x88bcf2],
+ 6:['#0d1445','#837ccf','#555691',0x3b61bc,0xae4ace,0x242459,0x373475]
+};
 // Water between the arena and its shore, also below the painted horizon.
-export const seas=['#1fa3c4','#2386ab','#2aa3b4','#6a9fd6','#6cb9e8','#c77fd0','#353684','#2ea6a4'];
+export const seas={0:'#1fa3c4',3:'#6a9fd6',4:'#6cb9e8',6:'#353684'};

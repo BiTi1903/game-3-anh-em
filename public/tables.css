@@ -3,7 +3,7 @@
 #tableGames header{justify-content:space-between;height:auto}
 #tableGames :is(.felt,.pool) header{position:static}
 #tableGames button{font-size:clamp(13px,2vmin,17px);min-height:38px;padding:5px 14px}
-#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:inset 0 0 0 3px #fcda89,inset 0 0 0 6px #9c643d;border-radius:22px}
+#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:none;border-radius:22px}
 .cardMenu{grid-row:2/6;align-self:center;justify-self:center;display:grid;gap:12px;text-align:center;width:min(100%,390px);max-height:100%;overflow:auto;padding:6px}
 .cardMenu .showDeck{font-size:36px;color:#fbfffd}
 .showDeck em{color:#ff7487;font-style:normal}
@@ -56,7 +56,7 @@
 .poolLogo i:nth-child(2){z-index:1;transform:translateY(-9px) scale(1.22);background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),radial-gradient(at 30% 30%,#586184,#141e36 65%,#080f1e)}
 .poolLogo i:last-child{background:radial-gradient(circle at 31% 19%,#fffb,transparent 16%),radial-gradient(circle,white 34%,transparent 36%),linear-gradient(white 18%,#ffbd17 18% 80%,#efe4c5 80%);transform:rotate(20deg)}
 .poolConfirm{position:fixed;inset:0;z-index:10;background:#021429b8;display:grid;place-items:center}
-.poolConfirm>div{padding:24px;text-align:center;color:#154165;background:#effcff;border:3px solid #164b71;border-radius:20px}
+.poolConfirm>div{padding:24px;text-align:center;color:#154165;background:#effcff;border:0;border-radius:20px}
 .poolConfirm p{margin:10px 0 16px}
 .poolConfirm button{margin:0 5px}
 #tableGames .pool [data-pool=copy]{letter-spacing:.06em}
@@ -70,13 +70,13 @@
 
 #tableGames .felt{background:radial-gradient(ellipse at 50% 45%,#138b79,#07534f 68%,#032d3c);position:relative;isolation:isolate}
 .felt:before{content:"";position:absolute;z-index:-1;inset:12% 5% 19%;pointer-events:none;border:1px solid #fff2;box-shadow:0 0 0 5px #c5ffd90a,inset 0 0 36px #01384440;border-radius:50%}
-.felt .seatBadge{background:linear-gradient(145deg,#fff5af,#ff9983);color:#623842;border-radius:50%;border:2px solid white;width:30px;height:30px;font:18px/26px Nunito;float:left;margin:1px 4px 0 0}
-.felt .seats>div:nth-child(even) i{background:linear-gradient(145deg,#c7f8ff,#64b7fa);color:#122a5e}
+.felt .seatBadge{background:#ffc799;color:#623842;border-radius:50%;border:2px solid white;width:30px;height:30px;font:18px/26px Nunito;float:left;margin:1px 4px 0 0}
+.felt .seats>div:nth-child(even) i{background:#96d8fd;color:#122a5e}
 .felt .seats>div:first-child{border-color:#afffed}
 .felt .cardClock{margin-left:5px;display:inline-grid;place-items:center;background:radial-gradient(closest-side,#0c434e 79%,transparent 82%),conic-gradient(currentColor var(--turn),#fff3 0);border-radius:50%;width:36px;height:36px;font:13px Nunito}
 .felt .cardClock.urgent{color:#ffab9d}
 .felt .trick strong{display:flex;align-items:center}
-#tableGames .yourHand [aria-pressed=true]{transform:translateY(-15%);box-shadow:0 0 0 2px #fff6a6,0 4px 12px #011c29b8}
+#tableGames .yourHand [aria-pressed=true]{transform:translateY(-15%);box-shadow:0 0 0 2px #fff6a6}
 #tableGames #gameChatToggle{padding:3px;flex:none;min-height:36px}
 #tableGames header strong{font-size:clamp(13px,3vmin,21px)}
 @media(max-width:490px){

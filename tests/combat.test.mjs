@@ -13,12 +13,13 @@ globalThis.cancelAnimationFrame=()=>{};
 globalThis.setInterval=f=>{tick=f;return 1};
 globalThis.clearInterval=()=>{};
 globalThis.performance={now:()=>now};
-const {startGame,stopGame,gameFrame,gunStats,pauseGame,boost,advanceShot,arenaNames,bulletSpeed}=await import('../public/play.js');
+const {startGame,stopGame,gameFrame,gunStats,pauseGame,boost,advanceShot,bulletSpeed}=await import('../public/play.js');
+const {arenaMaps}=await import('../public/arena-config.js');
 const people=[0,1,2,3].map(id=>({id,name:'Pilot '+id,look:[0,0,0,0,0,0,0],hero:id,gun:[0,0,0],ctrl:[0,0,0,0,0,0]}));
 const options={me:0,owner:true,user:{assist:true},tone(){},getPlayers:()=>people};
 function advance(ms,step=25){while(ms>0){const d=Math.min(ms,step);now+=d;ms-=d;tick();if(!gameFrame())return}}
-test('Timer, pause and full solo battle with manual fire on all eight maps',()=>{
- for(let arena=0;arena<arenaNames.length;arena++){
+test('Timer, pause and full solo battle with manual fire on all four maps',()=>{
+ for(const arena of arenaMaps){
   let result;startGame({...options,arena,members:people.slice(0,1),end:f=>result=f});
   pauseGame(true);advance(3000);assert.equal(gameFrame().time,93);pauseGame(false);
   advance(3250,250);handlers.keydown({code:'Space',preventDefault(){}});
@@ -39,7 +40,7 @@ test('Four real slots, fire, damage, reloading, movement and upgrade effects',()
  assert.equal(gameFrame().p[2].ammo,16);stopGame()
 })
 test('Shots reflect once on cover, boundary and corner, then stop on second contact',()=>{
- assert.ok(bulletSpeed<795);assert.equal(arenaNames.length,8);
+ assert.ok(bulletSpeed<795);assert.deepEqual(arenaMaps,[0,3,4,6]);
  const shot={x:36,y:120,dx:bulletSpeed,dy:0,life:3};
  const walls=[[100,90,40,100]],b={...shot};
  advanceShot(b,.11,walls);
