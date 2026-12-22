@@ -428,7 +428,6 @@ test('Profile saves preserve the garden, recipe timers and companion level indep
  user.look[32]=1;
  const {_steps:steps,...data}=player(user);
  const write=(doc,rev=1)=>profileRequest(db,headers[0],{op:'save',rev,data:doc,steps});
- assert.equal((await write({...data,farm:{...data.farm,stars:100}})).status,422);
  const save=await write(data);
  assert.equal(save.status,200);
  const row=sql.prepare('SELECT data FROM player_saves WHERE id=?').get('1'.repeat(64));
@@ -545,4 +544,169 @@ test('The first offline island action keeps its server time boundary across edit
  assert.equal(latest.rev,rev+2);assert.equal(latest.data.name,'Mây');
  assert.equal(latest.data.aquarium.fish[0].meals,1);
  assert.equal(latest.data.worldAt,at+3000)
+});
+
+// Saves are versioned by revision, not by game rules. A page opened before a
+// release sends results that today's rules cannot reproduce.
+async function worldSave(farm,aquarium){
+ const {sql,db,headers}=await sandbox(),id='1'.repeat(64);
+ const user=player({hero:0,islandSeason:2,farm,aquarium});
+ sql.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify(user),id);
+ user._steps=[];
+ return {user,
+  read:()=>JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data),
+  async write(doc,rev=1){
+   const {_steps:steps,...data}=structuredClone(doc);
+   const r=await profileRequest(db,headers[0],{op:'save',rev,data,steps});
+   return {status:r.status,...await r.json()}
+  }}
+}
+test('A save played under older rules keeps its valid actions and stores the server result',async()=>{
+ const {tend}=await import('../public/farm.js');
+ const {recordStep}=await import('../public/activity.js');
+ const {user,read,write}=await worldSave({nursery:2,hatched:[1],helper:1,harvests:20,fed:{1:65},affection:{1:100},stock:[9,9,9,9,9,9]});
+ const now=Date.now();
+ assert.ok(tend(user,1,'cook',1,0,now));
+ // The old client could feed a full pet, and its oven was slower.
+ recordStep(user,now,0,1,'meal',0,0);user.farm.stock[0]--;
+ assert.ok(tend(user,1,'mill',1,0,now));
+ const expected=structuredClone(user.farm);expected.stock[0]++;
+ user.farm.queue[0].ready+=5000;user.coins=0;
+ const first=await write(user);
+ assert.equal(first.status,200);assert.equal(first.rebased,true);
+ assert.deepEqual(read().farm,JSON.parse(JSON.stringify(expected)));
+ assert.equal(read().worldSeq,3);
+ // The answer was lost: the same payload is recognised, and not replayed twice.
+ const again=await write(user);
+ assert.equal(again.status,200);assert.equal(again.rev,2);assert.equal(again.rebased,true);
+ assert.equal((await write({...user,xp:1})).status,409);
+ // The old page goes on from its own numbers and still saves.
+ user._steps=[];
+ assert.ok(tend(user,1,'mill',1,0,now+1));
+ const second=await write(user,2);
+ assert.equal(second.status,200);assert.equal(second.rebased,true);
+ assert.equal(read().farm.stock[1],expected.stock[1]-1);
+ assert.equal(read().worldSeq,4)
+});
+test('A rebased save never stores edited balances, pets or a repeated journal',async()=>{
+ const {tend}=await import('../public/farm.js');
+ const {user,read,write}=await worldSave({nursery:2,hatched:[1],harvests:20,stock:[9,9]},{version:2,pearls:5,fish:[{id:0,key:0}]});
+ assert.ok(tend(user,1,'mill',0));
+ const honest=structuredClone(user);
+ user.farm.stars=5000;user.farm.hatched.push(32);user.look[32]=32;user.look[51]=3;user.aquarium.pearls=9999;
+ const saved=await write(user);
+ assert.equal(saved.status,200);assert.equal(saved.rebased,true);
+ const row=read();
+ assert.equal(row.farm.stars,honest.farm.stars);assert.deepEqual(row.farm.hatched,[1]);
+ assert.equal(row.aquarium.pearls,5);assert.equal(row.look[32],0);assert.equal(row.look[51],0);
+ assert.equal((await write(user,2)).status,422);
+ assert.equal((await write({...user,_steps:[[Date.now(),9,0]],worldSeq:2},2)).status,422);
+ assert.equal((await write({...user,coins:9e6,worldSeq:1,_steps:[]},2)).status,422)
+});
+test('A long old journal continues through checkpoints when one step is refused',async()=>{
+ const {tend}=await import('../public/farm.js');
+ const {progressSender,recordStep,batchSize}=await import('../public/activity.js');
+ const {user,read,write}=await worldSave({nursery:2,hatched:[1],harvests:20,fed:{1:65},affection:{1:100},stock:[60]});
+ recordStep(user,Date.now(),0,1,'meal',0,0);
+ for(let i=0;i<batchSize+3;i++)assert.ok(tend(user,1,'mill',0));
+ const {db,headers,sql}=await sandbox(),id='1'.repeat(64);
+ sql.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify(read()),id);
+ const {_steps:steps,...data}=user;data.farm.stock[0]--;
+ const result=await progressSender(async payload=>{
+  const r=await profileRequest(db,headers[0],{op:'save',...payload});
+  assert.equal(r.status,200);return r.json()
+ })(data,1,steps);
+ assert.equal(result.rebased,true);
+ const saved=JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
+ assert.equal(saved.farm.stock[0],60-batchSize-3);assert.equal(saved.worldSeq,steps.length)
+});
+test('A device with a wrong clock keeps its actions but gains no time',async()=>{
+ const {tend}=await import('../public/farm.js');
+ for(const offsets of [[90000,90000],[-600000,-600000],[0,-2000]]){
+  const {user,read,write}=await worldSave({nursery:2,hatched:[1],helper:1,harvests:20,stock:[9,9,9]});
+  const start=Date.now();
+  assert.ok(tend(user,1,'mill',0,0,start+offsets[0]));
+  assert.ok(tend(user,1,'cook',0,0,start+offsets[1]));
+  const saved=await write(user);
+  assert.equal(saved.status,200,String(offsets));
+  const row=read(),end=Date.now();
+  assert.deepEqual(row.farm.stock,JSON.parse(JSON.stringify(user.farm.stock)));
+  assert.ok(row.worldAt>=start-1000&&row.worldAt<=end,String(offsets));
+  assert.ok(row.farm.queue[0].ready>row.worldAt);
+  const again=await write(user);
+  assert.equal(again.status,200,String(offsets));assert.equal(again.rev,2)
+ }
+ // A clock a day ahead cannot finish the oven early.
+ const {user,read,write}=await worldSave({nursery:2,hatched:[1],helper:1,harvests:20,stock:[9,9,9]});
+ const now=Date.now(),food=user.farm.food||0;
+ assert.ok(tend(user,1,'cook',0,0,now));assert.ok(tend(user,1,'take',0,0,now+86400000));
+ assert.equal((await write(user)).status,200);
+ assert.equal(read().farm.queue.length,1);assert.equal(read().farm.food,food)
+});
+
+const call=async(db,op,payload,{session='',ip='local'}={})=>{
+ const r=await profile(new Request('https://game.test/api/profile',{method:'POST',
+  headers:{'content-type':'application/json','x-game-session':session},body:JSON.stringify({op,...payload})}),db,ip,true);
+ return {status:r.status,...await r.json()}
+};
+test('Guessing one account from many networks is limited, other players still sign in',async()=>{
+ const {sql,db}=await sandbox(),who={account:'Mây hồng',password:'012345'};
+ const made=await call(db,'new',{...who,data:player()});
+ assert.equal((await call(db,'new',{...who,account:'Bạn khác',data:player()})).status,200);
+ // Successful sign-ins never use up the allowance.
+ for(let i=0;i<2;i++)assert.equal((await call(db,'load',who,{ip:'home'})).status,200);
+ // Fast forward: 39 wrong guesses are already counted for each account bucket.
+ assert.equal((await call(db,'load',{...who,password:'999999'},{ip:'a'})).status,401);
+ const hour=sql.prepare('SELECT bucket FROM game_attempts WHERE hits=1 AND expires%3600000=0 ORDER BY expires DESC').all();
+ assert.ok(hour.length);
+ for(const {bucket} of hour)sql.prepare('UPDATE game_attempts SET hits=40 WHERE bucket=?').run(bucket);
+ assert.equal((await call(db,'load',who,{ip:'new-network'})).status,429);
+ assert.equal((await call(db,'load',{...who,account:'Bạn khác'},{ip:'new-network'})).status,200);
+ // The owner's signed-in phone keeps working.
+ assert.equal((await call(db,'latest',{rev:made.rev},{session:made.session})).status,200)
+});
+test('An active session renews before it ends, a revoked one does not, answers carry server time',async t=>{
+ const {sql,db}=await sandbox(),id='1'.repeat(64),key=await siteKey(db),real=Date.now();
+ const issued=await issueSession(key,id);
+ const fresh=await call(db,'latest',{rev:1},{session:issued});
+ assert.equal(fresh.status,200);assert.equal(fresh.session,undefined);
+ assert.ok(Math.abs(fresh.now-real)<5000);
+ t.mock.method(Date,'now',()=>real+3*86400000);
+ const later=await call(db,'latest',{rev:1},{session:issued});
+ assert.equal(later.session.split('.')[0],id);
+ assert.equal(+later.session.split('.')[1],real+10*86400000);
+ sql.prepare('INSERT INTO game_settings(key_name,secret) VALUES(?,?)').run('reset:'+id,String(real+3*86400000));
+ const revoked=await call(db,'latest',{rev:1},{session:later.session});
+ assert.equal(revoked.status,401);assert.equal(revoked.session,undefined);assert.ok(revoked.now)
+});
+test('Repeated saves share one XP allowance that the player never receives',async()=>{
+ const {sql,db}=await sandbox(),id='1'.repeat(64),session=await issueSession(await siteKey(db),id);
+ const user=player({hero:0});delete user._steps;
+ const save=(xp,rev)=>call(db,'save',{rev,data:{...user,xp,earn:{left:99999,at:0}}},{session});
+ assert.equal((await save(2900,1)).status,200);
+ // A lost answer: the same bytes are recognised.
+ const again=await save(2900,1);assert.equal(again.status,200);assert.equal(again.rev,2);
+ assert.equal((await save(5800,2)).status,422);
+ assert.equal((await save(2950,2)).status,200);
+ const stored=JSON.parse(sql.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
+ assert.ok(stored.earn.left<=60);
+ assert.equal((await call(db,'latest',{rev:0},{session})).data.earn,undefined)
+});
+test('A guest who switches apps does not push the others onto HTTP',async t=>{
+ const {ArenaLive}=await import('../worker/live.js');
+ const {send,row}=await sandbox();
+ const {code,token}=await send({op:'create'});
+ await send({op:'join',code},1);
+ const {round}=await send({op:'start',code,me:0,token});
+ const peers=[{readyState:1},{readyState:3}],events=[];
+ const channel=new ArenaLive({getWebSockets:slot=>[peers[slot]]},{});
+ channel.row=row(code);channel.seen.set(1,Date.now());
+ const host={deserializeAttachment:()=>({me:0,round,token}),send:data=>events.push(JSON.parse(data)),close(){}};
+ const guest={deserializeAttachment:()=>({me:1,round}),close(){}};
+ const sync=()=>{channel.webSocketMessage(host,JSON.stringify({op:'sync',me:0,round,code}));return events.pop()};
+ channel.webSocketClose(guest,1006);assert.equal(sync(),null);
+ channel.webSocketClose(guest,4001);
+ assert.equal(sync().players.length,2);
+ const now=Date.now();t.mock.method(Date,'now',()=>now+90001);
+ assert.equal(sync(),null)
 });

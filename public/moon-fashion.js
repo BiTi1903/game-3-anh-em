@@ -6,7 +6,7 @@ const {sin,cos,PI}=Math;
 // Moonlight ball gown and guard uniform. Each slot works independently,
 // including the little trains that travel with the wing sockets.
 export function moonFashion(index,slot,body,head,limbs,kit,motion){
- const {group,sculpt,ball,bar,ring,tailor,batch,star,silk,jewel,compact}=kit;
+ const {group,sculpt,ball,bar,ring,tailor,batch,star,silk,jewel,compact,bothSides}=kit;
  const boy=index%2,[cloth,gold,ice]=atelier[index].colors;
  const fabric=()=>{
   const material=silk(0xffffff,'wisteria');
@@ -48,10 +48,10 @@ export function moonFashion(index,slot,body,head,limbs,kit,motion){
     const leg=limbs[s>0?2:0];
     tailor.sew(leg,0x212c63,[[-.294,.103],[-.193,.122],[-.095,.138],[.03,.142]]);
     bar(leg,[s*.089,-.25,.088],[s*.105,-.024,.095],.015,gold);
-    const panel=group(body,s*.217,.535,-.158);
-    panel.rotation.z=s*.405;
-    tailor.sew(panel,fabric(),[[-.478,.01,.008],[-.424,.114,.065],[-.304,.154,.092],[-.113,.13,.136],[.012,.094,.117]],4);
-    bead(panel,0,-.474,.003,.028,gold)
+    const panel=group(body,s*.142,.532,-.27);
+    panel.rotation.set(.07,0,s*.2);
+    tailor.tail(panel,fabric(),.478,.146);
+    bead(panel,0,-.478,0,.024,gold)
    }
   }else{
    // Continue the pleats through the gold piping, down to an ivory lining.
@@ -99,7 +99,7 @@ export function moonFashion(index,slot,body,head,limbs,kit,motion){
     bead(feather,0,.71*h,.028,.026,gold);
     star(feather,0,.71*h,.056,.042,snow)
    }
-   batch(wing);batch(wing,true);
+   bothSides(wing);batch(wing);batch(wing,true);
    motion.push(t=>{
     wing.rotation.y=s*(.155+.16*sin(t*1.78));
     wing.rotation.z=s*.052*cos(t*2.1);

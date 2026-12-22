@@ -27,7 +27,6 @@ import {gunStats,arenaNames,bloomMapCount} from './arena-config.js';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
- const today=()=>new Date().toLocaleDateString('sv');
 
  const quality=automaticQuality();
  document.body.dataset.graphics=quality.resolve(user.graphics);
@@ -47,11 +46,11 @@ export async function enterIsland(user,sendRoom){
  user.heroNames=names;
  user.followName??=user.name==='Tân Binh';
  const playerName=()=>user.followName?names[user.hero]:user.name;
- function resetMissions(){resetDaily(user,today())}
+ function resetMissions(){resetDaily(user)}
  advanceTasks(user);
  let catalog=unlocked(user);
  function earn(steps){
-  const {fresh,grew}=advanceTasks(user,steps,today());
+  const {fresh,grew}=advanceTasks(user,steps);
   if(fresh.length){shownTasks=user.tasksDone;showMenu();if(grew)drawStage()}
   const after=unlocked(user),additions=newItems(catalog,after);
   catalog=after;
@@ -73,7 +72,7 @@ export async function enterIsland(user,sendRoom){
     user.lastRewards=additions;tone('unlock')
    }
    if(grew||additions.length||mode==='farm'||sideGame){
-    toast(grew?'★ Chibi lên cấp '+rank(user)+' · Xem quà trong Nhiệm vụ':'✓ Đã xong nhiệm vụ · Về sảnh nhận quà')
+    toast(grew?'★ Chibi lên cấp '+rank(user)+' · Xem quà trong Nhiệm vụ':'✓ Xong nhiệm vụ · Quà ở sảnh',mode==='farm'||!!sideGame)
    }
   }
   user.look[51]=evolution(user);cloud.save()
@@ -82,7 +81,7 @@ export async function enterIsland(user,sendRoom){
  const fmt=x=>x.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
- function toast(s){const el=$('#toast');el.textContent=s;el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
+ function toast(s,compact=false){const el=$('#toast');el.textContent=s;el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
  const {tone,mix,audio}=soundscape(user);
  let map=0,connection=null,running=false,mode='',paused=false,stats=null,busy=false;
  const me=()=>connection?.me??0, owner=()=>me()===0;
@@ -370,12 +369,12 @@ export async function enterIsland(user,sendRoom){
  function settings(){
   preferences({user,act,panel,modal,save,refresh,tone,toast,mix})
  }
- function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>Nông trại</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Vuốt lên để lên tầng cao.</p><p><b>Nuôi cá</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>Đảo Pet</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
+ function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>Nông trại</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>Nuôi cá</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>Đảo Pet</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
  function maps({miniMap,preparePixel}){
   const selected=map;
   if(modal.open&&mode==='map'&&modal.querySelector('.arenaGrid')){
    for(const b of modal.querySelectorAll('.arenaGrid button[data-act=arena]')){
-    const i=+b.dataset.opt,active=i===selected;
+    const i=+b.dataset.id,active=i===selected;
     b.classList.toggle('chosen',active);
     b.setAttribute('aria-pressed',String(active));
     const span=b.querySelector('span');
@@ -385,7 +384,7 @@ export async function enterIsland(user,sendRoom){
    if(start)start.textContent='Bắt đầu · '+arenaNames[selected]
   }else{
    panel('Chọn bản đồ','<div class="arenaGrid">'+arenaNames.map((s,i)=>act('arena',miniMap(i)+'<span>'+s+(map===i?ic('check'):'')+'</span>',map===i?'chosen':'',i,!owner())).join('')+'</div>'+(!owner()?'<p class="note">Chủ phòng chọn bản đồ.</p>':'<div class="mapActions">'+(!connection?act('practice','Luyện tập','blue primary'):'')+act('shoot','Bắt đầu · '+arenaNames[map],'yellow primary')+'</div>'),'map',true);
-   for(const b of modal.querySelectorAll('.arenaGrid button[data-act=arena]'))b.setAttribute('aria-pressed',String(+b.dataset.opt===selected))
+   for(const b of modal.querySelectorAll('.arenaGrid button[data-act=arena]'))b.setAttribute('aria-pressed',String(+b.dataset.id===selected))
   }
   requestAnimationFrame(()=>{
    if(modal.open&&mode==='map'&&map===selected)preparePixel(selected,user,user.gunMods)
@@ -487,7 +486,7 @@ export async function enterIsland(user,sendRoom){
  function wakeRoom(e){
   if(!running||!connection||busy||inflight||live.connected()||e.repeat||document.hidden)return;
   const now=performance.now();
-  if(now-lastInputSync<90)return;
+  if(now-lastInputSync<syncDelay.tapGap())return;
   lastInputSync=now;schedule()
  }
  for(const event of ['pointerdown','pointerup','keydown','keyup'])window.addEventListener(event,wakeRoom);
@@ -666,7 +665,7 @@ export async function enterIsland(user,sendRoom){
   })
  }
  function modePicker(){
-  panel('Chơi ngay',gameMenu(act,people().filter(p=>p.id!==me()),offline,bloomMapCount),'modes',true);updateMenu(modal)
+  panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline,bloomMapCount),'modes',true);updateMenu(modal)
  }
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},

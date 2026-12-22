@@ -630,7 +630,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').style.setProperty('--hue',hero?'#1474a4':'#9a4e96');
   $('.glints').hidden=!setView&&!radiant(sample);
   if(ward&&redraw){
-   $('#categories10').innerHTML=btn('outfits',setIndex,symbol('shirt')+'Set',setView||catalog)+
+   $('#categories10').innerHTML=btn('outfits',setIndex,symbol('pose')+'Set',setView||catalog)+
     sections.map(({name,icon,groups})=>btn('category',groups[0],symbol(icon)+name,!catalog&&!setView&&groups.includes(o.group))).join('')
   }
   if(!setView)$('.mirror small').textContent='↔ Xoay';

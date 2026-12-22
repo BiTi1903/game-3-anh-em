@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js';
 import {activePower,fishPower} from './fish-powers.js';
 import {companionMeal} from './companion.js';
@@ -41,6 +42,7 @@ export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,60,8],['Rạn tím',3,300,30],['Vực ánh trăng',5,1200,80],['Đền sao',6,1800,135]];
 export const tankLimits=[3,5,10,15,20];
 export const fishLimit=t=>Math.max(tankLimits[t.rank]??20,t.cap||0);
+export const nextRoom=t=>t.rank<4?fishLimit({rank:t.rank+1,cap:t.cap})-fishLimit(t):0;
 export const filtration=t=>5*(1+t.rank);
 export const pollution=t=>5*t.dirt/filtration(t);
 // The dirt value is authoritative. IDs only describe which patches remain.
@@ -61,7 +63,7 @@ const mealLimit=(t,stock,filtered=true)=>{
  const space=filtration(t)-t.dirt;
  return Math.max(0,Math.min(5,stock,filtered?space*3-(t.silt||0):space))
 };
-export function mealCount(t,now=Date.now(),stock=foodStock(t,now).total){
+export function mealCount(t,now=serverNow(),stock=foodStock(t,now).total){
  const limit=mealLimit(t,stock);
  let count=0;
  for(const f of t.fish){
@@ -70,7 +72,7 @@ export function mealCount(t,now=Date.now(),stock=foodStock(t,now).total){
  }
  return count
 }
-export function schoolMeal(t,now=Date.now(),stock=foodStock(t,now).total,filtered=true){
+export function schoolMeal(t,now=serverNow(),stock=foodStock(t,now).total,filtered=true){
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock,filtered))
 }
@@ -93,7 +95,7 @@ export const surveys=[
 const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,4),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare,
  ...(Number.isSafeInteger(old?.life)?{life:count(old.life,now)}:{}),
  ...(Number.isSafeInteger(old?.rest)?{rest:count(old.rest,now)}:{})});
-export function aquarium(raw={},now=Date.now()){
+export function aquarium(raw={},now=serverNow()){
  raw=raw||{};
  const fish=[],rank=count(raw.rank,4),list=Array.isArray(raw.fish)?raw.fish:[];
  const keys=new Set();
@@ -128,7 +130,7 @@ export function aquarium(raw={},now=Date.now()){
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
  const dirt=count(raw.dirt,filtration({rank}));
  return {version:2,fish,reserve,seen,rank,...(cap>(tankLimits[rank]??20)?{cap}:{}),rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
-  ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit)}}:{}),
+  ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit),...(count(raw.tide.tip,99)?{tip:count(raw.tide.tip,99)}:{})}}:{}),
   ...(raw.wiped?{wiped:true}:{}),...(count(raw.silt,2)?{silt:count(raw.silt,2)}:{}),
   pearls:count(raw.pearls),dirt,...patchState({rank,dirt,patches:raw.patches}),theme:count(raw.theme,2),shells:count(raw.shells),
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
@@ -138,14 +140,14 @@ export const level=f=>Math.min(6,1+Math.floor(f.meals/3));
 // Feeding cooldown stays responsive (5m) for levelling, while hunger rises slowly over 6 hours.
 export const mealGap=5*60000;
 export const hungerSpan=6*3600000;
-export const wait=(f,now=Date.now())=>!f.fed?0:Math.max(0,Math.ceil((f.fed+mealGap-now)/1000));
-export function condition(t,f,now=Date.now()){
+export const wait=(f,now=serverNow())=>!f.fed?0:Math.max(0,Math.ceil((f.fed+mealGap-now)/1000));
+export function condition(t,f,now=serverNow()){
  const hunger=f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/hungerSpan))):Math.min(100,60+Math.floor(elapsed(f,now)/(15*60000)));
  const base=100-Math.ceil(pollution(t)*10)-Math.floor(hunger*.15);
  const health=Math.ceil(base*Math.min(1,lifeLeft(f,now)/((lifeHours-paidHours)*hour)));
  return {hunger,health,joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-Math.ceil(pollution(t)*6))}
 }
-export function mealBonus(tank,f,now=Date.now()){
+export function mealBonus(tank,f,now=serverNow()){
  const c=condition(tank,f,now);
  if(!f.fed||c.hunger<25||c.health<70||c.joy<50)return 0;
  return 2+(nature(f)===2&&tank.fish.some(a=>a!==f&&a.id===f.id&&tank.dive?.key!==a.key)?1:0)
@@ -173,14 +175,14 @@ const hour=3600000,unit=10*hour,bankLimit=720*unit;
 export const paidHours=6,lifeHours=48;
 const birth=f=>Math.max(f.life??0,f.fed||0);
 const elapsed=(f,now)=>f.life===undefined?0:Math.max(0,(f.rest??now)-birth(f));
-export const lifeLeft=(f,now=Date.now())=>Math.max(0,lifeHours*hour-elapsed(f,now));
-export const weak=(f,now=Date.now())=>elapsed(f,now)>paidHours*hour;
-export function schoolStatus(tank,now=Date.now()){
+export const lifeLeft=(f,now=serverNow())=>Math.max(0,lifeHours*hour-elapsed(f,now));
+export const weak=(f,now=serverNow())=>elapsed(f,now)>paidHours*hour;
+export function schoolStatus(tank,now=serverNow()){
  let danger=null,ready=0;
  for(const fish of tank?.fish||[]){
   if(fish.key===tank.dive?.key||fish.rest!==undefined)continue;
   if(weak(fish,now)&&(!danger||lifeLeft(fish,now)<lifeLeft(danger,now)))danger=fish;
-  if(!wait(fish,now)&&lifeLeft(fish,now))ready++
+  if(!wait(fish,now))ready++
  }
  const minutes=danger?Math.ceil(lifeLeft(danger,now)/60000):0;
  const remaining=minutes>=60?Math.floor(minutes/60)+'g'+(minutes%60?String(minutes%60).padStart(2,'0'):''):minutes+'p';
@@ -203,7 +205,7 @@ function accrued(t,now){
  }
  return Math.min(bankLimit,total)
 }
-export function dividends(t,now=Date.now()){
+export function dividends(t,now=serverNow()){
  const pending=t.tide?accrued(t,now):0;
  let speed=0;
  if(clearEnough(t))for(const f of t.fish){
@@ -221,7 +223,7 @@ function resumeFish(f,now){
  if(f.fed)f.fed+=paused;
  delete f.rest
 }
-export function care(t,action,id,now=Date.now(),args={}){
+export function care(t,action,id,now=serverNow(),args={}){
  if(!t.tide){
   if(action==='income')return false;
   if(action!=='watch')return changeTank(t,action,id,now,args);
@@ -233,23 +235,20 @@ export function care(t,action,id,now=Date.now(),args={}){
   return true
  }
  if(now<t.tide.at)return false;
- const lost=t.fish.some(f=>!lifeLeft(f,now));
- if(lost!==(action==='watch'))return false;
- let bank=accrued(t,now);
- if(lost){
-  t.fish=t.fish.filter(f=>lifeLeft(f,now)>0);
-  // There must be a swimmer available even when the only survivor is diving.
-  if(!t.fish.some(f=>f.key!==t.dive?.key)){
-   t.fish.push(fishData(0,t.next++,{life:now},now));
-   if(!t.seen.includes(0))t.seen.unshift(0)
-  }
- }else if(action==='income'){
+ // Fish wait, exhausted, until their next meal. Older clients still report
+ // starved fish with a watch step, which no longer removes anything.
+ if(action==='watch')return t.fish.some(f=>!lifeLeft(f,now));
+ let bank=accrued(t,now),tip=t.tide.tip||0;
+ if(action==='income'){
   const amount=Math.min(999999-t.pearls,Math.floor(bank/unit));
   if(!amount)return false;
-  const extra=args.pearlBonus?Math.max(1,Math.round(amount*args.pearlBonus/100)):0;
+  // Carry hundredths of a bonus pearl, so many small collections pay the
+  // same as one large collection.
+  tip+=amount*(args.pearlBonus||0);
+  const extra=Math.floor(tip/100);tip%=100;
   t.pearls=Math.min(999999,t.pearls+amount+extra);bank-=amount*unit
  }else if(!changeTank(t,action,id,now,args))return false;
- t.tide={at:now,bank};
+ t.tide={at:now,bank,...(tip?{tip}:{})};
  return true
 }
 function changeTank(tank,action,id,now,args){
@@ -366,7 +365,7 @@ export function fishUpgrade(tank,f){
  return {form,need,bond,cost,shells,available}
 }
 // A chip, the details and an action must all identify the same individual.
-export function schoolMatches(tank,filter,now=Date.now()){
+export function schoolMatches(tank,filter,now=serverNow()){
  if(!filter)return tank.fish;
  return tank.fish.filter(f=>filter===1?f.key!==tank.dive?.key&&!wait(f,now):
   filter===2?f.rare||neededRank(f.id)>0:filter===3&&fishUpgrade(tank,f)?.available)

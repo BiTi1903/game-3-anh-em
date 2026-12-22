@@ -400,8 +400,8 @@
 .reefPartner select{max-width:100%;font:inherit;color:#134159;border:1px solid #9bb;min-height:40px;border-radius:12px;background:#fff}
 
 #tableGames .lagoon header [data-reef=pantry]{display:grid;gap:1px;align-content:center;padding:2px 10px;color:#ffe491;line-height:1.12;font-size:14px}
-#tableGames .lagoon header [data-reef=pantry] small{font-size:12px;color:#c1fff4;margin:0}
-#tableGames .lagoon header [data-reef=pantry].empty small{color:#ffb699}
+#tableGames .lagoon header [data-reef=pantry] small{font-size:12px;color:#5a2d0c;margin:0}
+#tableGames .lagoon header [data-reef=pantry].empty small{color:#a3210f}
 #tableGames .lagoon .feedSupply [data-reef=fishTask]{background:#ffda79;color:#684109}
 #tableGames .lagoon .powerNote{color:#733d88;font-size:13px;padding:5px 8px;background:#f7efff;border-radius:12px}
 @media(max-width:360px){

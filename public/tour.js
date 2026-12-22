@@ -9,8 +9,8 @@ const steps=[
  ['#hobbies [data-act=farm]','sprout','Nông trại','Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
  ['#hobbies [data-act=pets]','pet','Đảo Pet','Ấp trứng, rồi chạm biểu tượng Pet ở cột trái để cho ăn. Chạm lại để bỏ chọn.'],
  ['#hobbies [data-act=fish]','fish','Nuôi cá','<b>Chạm nước</b> để thả thức ăn. Chạm cá để chọn riêng.'],
- ['#map','cook','Bếp','Vào Chơi ngay → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
- ['#map','maze','Mê cung','Vào Chơi ngay → Mê cung. Tìm cổng xanh trước đối thủ.']
+ ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
+ ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.']
 ];
 export function tour(tone){
  return new Promise(resolve=>{

@@ -1,13 +1,26 @@
 import {gardenState,receiveGifts,tend} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
 import {changeSeason,fishAction} from '../public/world.js';
+import {recordStep} from '../public/activity.js';
 import {hashText,mac} from './access.js';
+
+// Fit a journal from a device with a wrong clock between the last accepted
+// action and the server's own time. Correct journals pass through unchanged.
+function alignSteps(steps,floor,now){
+ if(!steps.length||!steps.every(s=>Array.isArray(s)&&Number.isSafeInteger(s[0])))return steps;
+ const last=steps.reduce((n,s)=>Math.max(n,s[0]),0);
+ let shift=Math.min(0,now-last),prev=floor;
+ if(steps[0][0]+shift<floor)shift=floor-steps[0][0];
+ return steps.map(([at,...rest])=>{prev=Math.max(prev,Math.min(now,at+shift));return [prev,...rest]})
+}
 
 // Replay a bounded prefix against an isolated copy of the trusted save.
 // An invalid step discards the entire copy. Only the final save writes to D1.
-async function replay(db,id,previous,steps,now,updated){
+// With adapt, a well-formed step that today's rules refuse is skipped, but it
+// still takes its place in the journal so later steps keep their numbering.
+async function replay(db,id,previous,steps,now,updated,adapt=false){
  const seq=previous?.worldSeq??0;
- const actor={_steps:[],worldSeq:seq,worldAt:previous?.worldAt??0,
+ let actor={_steps:[],worldSeq:seq,worldAt:previous?.worldAt??0,
   farm:gardenState(previous?.farm),aquarium:aquarium(previous?.aquarium,Math.max(now,previous?.worldAt??0))};
  if(previous?.islandSeason)actor.islandSeason=previous.islandSeason;
  if(previous?.islandArchive)actor.islandArchive=previous.islandArchive;
@@ -16,16 +29,26 @@ async function replay(db,id,previous,steps,now,updated){
  // the previously accepted world clock can advance its lower bound.
  const start=actor.worldAt||previous?.worldStart||updated;
  const earliest=Math.max(0,Math.min(start,now)-60000);
+ if(adapt)steps=alignSteps(steps,start||0,now);
  let inbox;
  try{
   for(const step of steps){
    if(!Array.isArray(step))return false;
    const [at,kind,a,b,c,d]=step;
    if(!Number.isSafeInteger(at)||at<earliest||at<actor.worldAt||at>now+60000)return false;
+   let before;
+   if(adapt){actor._steps=[];before=structuredClone(actor)}
+   const attempt=run=>{
+    if(!adapt)return run();
+    let done=false;
+    try{done=run()}catch{ /* An old step may not fit the current rules. */ }
+    if(!done){actor=before;recordStep(actor,...step)}
+    return true
+   };
    if(kind===0){
-    if(!Number.isInteger(a)||typeof b!=='string'||!tend(actor,a,b,c,d,at,true))return false
+    if(!Number.isInteger(a)||typeof b!=='string'||!attempt(()=>tend(actor,a,b,c,d,at,true)))return false
    }else if(kind===1){
-    if(!Number.isInteger(b)||typeof a!=='string'||!fishAction(actor,a,b,c,at))return false
+    if(!Number.isInteger(b)||typeof a!=='string'||!attempt(()=>fishAction(actor,a,b,c,at)))return false
    }else if(kind===2){
     if(!Array.isArray(a)||!a.length||a.length>48)return false;
     if(!inbox){
@@ -33,9 +56,9 @@ async function replay(db,id,previous,steps,now,updated){
      const row=await db.prepare("SELECT json_group_array(frame) AS mail FROM rooms WHERE phase='plaza' AND host=?").bind(host).first();
      inbox=new Map(JSON.parse(row.mail).map(s=>{const gift=JSON.parse(s);return [gift.id,gift]}))
     }
-    if(receiveGifts(actor,a.map(key=>inbox.get(key)),at).length!==a.length)return false
+    if(!attempt(()=>receiveGifts(actor,a.map(key=>inbox.get(key)),at).length===a.length))return false
    }else if(kind===3){
-    if((a!==0&&a!==1)||!changeSeason(actor,a===1,at))return false
+    if((a!==0&&a!==1)||!attempt(()=>changeSeason(actor,a===1,at)))return false
    }else return false
   }
   return actor
@@ -61,6 +84,37 @@ export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),upd
  }catch{return false}
 }
 
+// A page opened before a release keeps playing by the old rules. Its result
+// cannot match ours, so keep the actions and store our own replay of them.
+// Nothing here comes from the submitted farm or tank except the tank theme.
+// The submitted clock is kept only to recognise a resend of the same journal.
+const worldFields=['farm','aquarium','islandSeason','islandArchive','worldAt','worldSeq'];
+export async function rebaseWorld(db,id,previous,next,steps=[],now=Date.now(),updated=now){
+ if(!Array.isArray(steps)||!steps.length||steps.length>1200||'_steps' in next)return false;
+ if((next.worldSeq??0)!==(previous?.worldSeq??0)+steps.length)return false;
+ const actor=await replay(db,id,previous,steps,now,updated,true);
+ if(!actor)return false;
+ next.rebasedAt=next.worldAt;
+ actor.aquarium.theme=aquarium(next.aquarium,Math.max(now,actor.worldAt)).theme;
+ for(const k of worldFields){
+  if(actor[k]===undefined)delete next[k];else next[k]=actor[k]
+ }
+ // A pet whose egg did not hatch under the current rules cannot follow.
+ if(next.look?.[32]&&!next.farm.hatched.includes(next.look[32]))next.look[32]=next.look[51]=0;
+ return true
+}
+// Recognise a resent save whose first copy was stored after a rebase.
+export function sameJournal(stored,sent){
+ const rest=data=>{
+  const copy={...data};
+  for(const k of worldFields)delete copy[k];
+  delete copy.rebasedAt;
+  copy.look=copy.look?.map((v,i)=>i===32||i===51?0:v);
+  return JSON.stringify(copy)
+ };
+ return !!sent.worldAt&&stored.rebasedAt===sent.worldAt&&stored.worldSeq===sent.worldSeq&&rest(stored)===rest(sent)
+}
+
 // A checkpoint is an authenticated continuation, not a second profile.
 // Bind it to the exact account and revision. A failed or concurrent final
 // update cannot consume any part of the journal.
@@ -72,7 +126,7 @@ export async function resumeWorld(key,id,rev,checkpoint){
  return await crypto.subtle.verify('HMAC',key,tag,bytes)?checkpoint.state:null
 }
 export async function checkpointWorld(db,key,id,rev,base,steps,now,updated){
- const actor=await replay(db,id,base,steps,now,updated);
+ const actor=await replay(db,id,base,steps,now,updated)||await replay(db,id,base,steps,now,updated,true);
  if(!actor)return null;
  const {farm,aquarium,worldSeq,worldAt}=actor;
  const state={farm,aquarium,worldSeq,worldAt};

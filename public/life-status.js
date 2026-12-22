@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {schoolStatus} from './aquarium.js';
 
 export function lifeStatus(user,now){
@@ -5,7 +6,7 @@ export function lifeStatus(user,now){
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
  const nest=f?.nest?.ready<=now,job=f?.homes?.some(shifts=>(Array.isArray(shifts)?shifts[0]:shifts)?.ready<=now)||f?.trip?.ready<=now;
  const {danger,ready,remaining,expired}=schoolStatus(t,now);
- const fish=expired?'Xem bể':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':ready?'Cho ăn · '+ready:'';
+ const fish=expired?'Đói lả':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':ready?'Cho ăn · '+ready:'';
  return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
   pets:nest?'Nở rồi':job?'Có quà':'',fish}
 }
@@ -16,7 +17,7 @@ export function watchLife(lobby,user,modal,onIdle){
  function sync(){
   clearTimeout(timer);
   if(document.hidden||lobby.hidden||modal.open)return;
-  for(const [action,title] of Object.entries(lifeStatus(user,Date.now()))){
+  for(const [action,title] of Object.entries(lifeStatus(user,serverNow()))){
    const b=lobby.querySelector('#hobbies [data-act="'+action+'"]');
    const old=b.querySelector('.lifeFlag');
    if(!title){old?.remove();continue}

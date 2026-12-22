@@ -16,7 +16,10 @@ test('Graphics default follows hardware with per-device overrides',()=>{
   assert.equal(preset('auto',{...fast,...d}),'speed');
   assert.equal(preset('detail',d),'detail')
  }
- assert.equal(preset('speed',fast),'speed')
+ assert.equal(preset('speed',fast),'speed');
+ // Safari on iPhone: 4 cores whatever the chip, and no deviceMemory.
+ assert.equal(preset('auto',{hardwareConcurrency:4}),'detail');
+ assert.equal(preset('auto',{hardwareConcurrency:4,deviceMemory:8}),'speed')
 });
 
 test('Auto ignores isolated spikes and background tabs, then backs off on sustained stalls',()=>{

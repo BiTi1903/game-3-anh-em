@@ -53,12 +53,12 @@ test('Pet assignment is exclusive, including a legacy job conflict, and hatching
 });
 
 test('A harvest unlocking a floor in the middle of a sweep preserves expanded pots and plants',()=>{
- const u=resident({replant:false});
+ const u=resident({replant:false,growth:299});
  assert.ok(tend(u,1,'expand',0));
  assert.ok(tend(u,1,'pot',6));
  assert.ok(sweep(u,1,6,8,0,now));
  assert.ok(sweep(u,1,6,7,0,now+20000));
- assert.equal(u.farm.harvests,19);
+ assert.equal(u.farm.harvests,18);assert.equal(u.farm.growth,29);
  assert.equal(tierOf(u.farm,11),0);
  assert.equal(u.farm.pots[potKey(u.farm,9)].rank,1);
  assert.equal(u.farm.plots[11].crop,0);

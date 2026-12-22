@@ -13,7 +13,7 @@ function replay(before,user,end=now){
 }
 
 test('Carrots alone stop at two terraces. Meeting objectives never shifts the extra pots',()=>{
- const user={farm:gardenState({harvests:17,expanded:[0],plots:Array(6).fill(null).concat({crop:1,ready:now+80000})})};
+ const user={farm:gardenState({harvests:17,growth:299,expanded:[0],plots:Array(6).fill(null).concat({crop:1,ready:now+80000})})};
  assert.ok(tend(user,0,'plot',0,0,now));
  assert.ok(tend(user,0,'plot',0,0,now+15000));
  assert.equal(tiers(user.farm),2);
@@ -137,7 +137,7 @@ test('A small clock offset on a phone does not block a meal or the next cloud sa
 
 test('Sweeping an extra row across a terrace unlock matches individual harvests and replay order',()=>{
  const ripe={crop:0,start:now-17000,ready:now-2000};
- const batch={_steps:[],farm:gardenState({nursery:2,hatched:[1],harvests:17,expanded:[0],
+ const batch={_steps:[],farm:gardenState({nursery:2,hatched:[1],harvests:17,growth:299,expanded:[0],
   plots:[...Array(6).fill(null),ripe,ripe,ripe]})};
  const single=structuredClone(batch);
  assert.ok(sweep(batch,0,8,6,0,now));

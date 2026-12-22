@@ -10,8 +10,8 @@ const down='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="curr
 export const installButton=homeScreen?'':'<button type="button" id="installGame">'+down+'Tải / Cài game</button>';
 document.documentElement.classList.toggle('asApp',homeScreen);
 
-function markInstallSeen(){try{sessionStorage.setItem('anh3.installSeen','1')}catch{}}
-function hasSeenInstall(){try{return sessionStorage.getItem('anh3.installSeen')==='1'}catch{return false}}
+function markInstallSeen(){try{localStorage.setItem('anh3.installSeen','1')}catch{}}
+function hasSeenInstall(){try{return localStorage.getItem('anh3.installSeen')==='1'}catch{return false}}
 
 function showInstall(){
  if(document.querySelector('#installGuide'))return;
@@ -84,6 +84,22 @@ window.anh3Back=()=>{
  if(document.querySelector('#kitchen:not([hidden]),#tableGames:not([hidden]),#colorGame:not([hidden])')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true}
  return false
 };
+// The browser's Back button closes the front screen instead of leaving the game.
+// One spare history entry absorbs the press. It is added on a tap because
+// browsers skip entries that a page creates without the player's input.
+if(!androidApp){
+ let armed=false;
+ const arm=()=>{
+  if(armed)return;
+  armed=true;history.pushState({anh3:'back'},'')
+ };
+ for(const type of ['click','keydown'])window.addEventListener(type,arm,{capture:true,passive:true});
+ window.addEventListener('popstate',()=>{
+  armed=false;
+  // Nothing is open in the lobby or at sign-in, so let this press leave.
+  if(window.anh3Back())arm();else history.back()
+ })
+}
 if('serviceWorker' in navigator && window.top===window.self&&!androidApp){
  const register=()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();

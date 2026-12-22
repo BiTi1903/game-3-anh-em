@@ -8,7 +8,7 @@ import {priceOf} from './closet.js';
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
 // the static-body merge on both the WebGL and the software renderer.
 export function adorn(look,a,top,limbs,kit){
- const {group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold}=kit;
+ const {group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold,bothSides}=kit;
  const style=look[7],cap=look[19],clip=look[20],coat=look[21],skirt=look[23],shoes=look[24],wings=look[28],crown=look[43],print=look[48];
  const {sin,cos,PI}=Math;
  const milk=0xfff6db,rose=0xf84771,foam=0xb2fff5,blue=0x1a336e,ice=0x42cdfd,ink=0x30274f;
@@ -53,10 +53,13 @@ export function adorn(look,a,top,limbs,kit){
  }
  if(style===9){
   // Low knot and two silk streamers.
-  cyl(top,0,.193,-.036,.474,.091,blue,.49,36);
-  for(const y of [.147,.233])ring(top,0,y,-.036,.487,.009,ice,true);
-  jewel(top,0,.199,.463,.048,1,look);
-  for(const u of sides)petal(top,.43+u*.064,.126,-.215,.073,.224,u>0?ice:blue,u*.44)
+  // The band sits where hats, horns and crowns do, so headwear replaces it.
+  if(!crown&&!cap&&!look[1]&&!look[34]){
+   cyl(top,0,.193,-.036,.474,.091,blue,.49,36);
+   for(const y of [.147,.233])ring(top,0,y,-.036,.487,.009,ice,true);
+   jewel(top,0,.199,.463,.048,1,look);
+   for(const u of sides)petal(top,.43+u*.064,.126,-.215,.073,.224,u>0?ice:blue,u*.44)
+  }
  }
  if(style===10||style===11){
   for(const u of sides){
@@ -383,7 +386,7 @@ export function adorn(look,a,top,limbs,kit){
    }
    jewel(hinge,u*.22,.12,.06,.065,3,look)
   }
-  batch(hinge);batch(hinge,true);
+  bothSides(hinge);batch(hinge);batch(hinge,true);
   motion.push(t=>{
    hinge.rotation.y=u*(.235+.217*cos(t*(wings===9?5.9:2.5)));
    hinge.rotation.z=u*.065*sin(t*2.5)

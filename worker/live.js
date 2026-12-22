@@ -1,10 +1,11 @@
 import {openKitchenStream,relay,notifyExit} from './kitchen-live.js';
 import {liveFrame,readSeat} from './index.js';
 
+const awayTime=90000;
 // A room keeps only transient movement in memory. The D1 row remains the
 // authority for seats, the round number, checkpoints and final results.
 export class ArenaLive {
- constructor(ctx,env){this.ctx=ctx;this.db=env.DB;this.seen=new Map()}
+ constructor(ctx,env){this.ctx=ctx;this.db=env.DB;this.seen=new Map();this.away=new Map()}
  async fetch(request){
   const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(p=>p.trim());
   const code=new URL(request.url).pathname.split('/').pop();
@@ -24,7 +25,7 @@ export class ArenaLive {
   this.row=row;
   this.ctx.acceptWebSocket(server,[slot]);
   server.serializeAttachment({me,token,round:row.round});
-  this.seen.set(me,Date.now());
+  this.seen.set(me,Date.now());this.away.delete(me);
   return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':'arena-v1'}})
  }
  // The HTTP leave operation changes D1, not this isolate. Recheck missing
@@ -52,12 +53,19 @@ export class ArenaLive {
   this.seen.set(me,now);
   for(let i=0;i<4;i++){
    if(!row['p'+i])continue;
+   // A guest who switched apps stands still. The others keep streaming.
+   const left=this.away.get(i);
+   if(left?.round===round&&now-left.at<awayTime){this.refreshSeats(row,now);continue}
    if(!this.ctx.getWebSockets(String(i)).some(peer=>peer.readyState===1)||now-(this.seen.get(i)||0)>2200){
     this.refreshSeats(row,now);ws.send('null');return
    }
   }
   ws.send(JSON.stringify(liveFrame(row,me,data)))
  }
- webSocketClose(ws,code){if(ws.deserializeAttachment()?.kitchen)notifyExit(this.ctx,ws);ws.close(code===1000?1000:1001,'bye')}
+ webSocketClose(ws,code){
+  const meta=ws.deserializeAttachment();
+  if(meta?.kitchen)notifyExit(this.ctx,ws);
+  else if(code===4001&&meta?.me)this.away.set(meta.me,{at:Date.now(),round:meta.round});
+  ws.close(code===1000?1000:1001,'bye')}
  webSocketError(ws){ws.close(1011,'reconnect')}
 }

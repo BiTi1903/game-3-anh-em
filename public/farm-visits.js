@@ -1,3 +1,4 @@
+import {serverNow} from './clock.js';
 import {farmIcon} from './farm-art.js';
 import {glyph} from './scene-ui.js';
 import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
@@ -19,7 +20,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   else if(popup.querySelector('.visitStage')){e.preventDefault();open('friends')}
  });
  function garden(){
-  const now=Date.now(),floors=terraces.slice(0,tiers(guest)).map(()=>[]);
+  const now=serverNow(),floors=terraces.slice(0,tiers(guest)).map(()=>[]);
   for(let i=0;i<guest.plots.length;i++)floors[tierOf(guest,i)].push(i);
   const rows=floors.map((floor,n)=>{
    const [name]=terraces[n],pots=[];
@@ -58,7 +59,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const pets=residents.filter(id=>trip?.id!==id);
   const status=id=>{
    const shift=shiftFor(guest,id);
-   return shift?(shift.ready<=Date.now()?'Chờ nhận quà':petWork[id]):'Cấp '+petLevel({farm:guest},id)
+   return shift?(shift.ready<=serverNow()?'Chờ nhận quà':petWork[id]):'Cấp '+petLevel({farm:guest},id)
   };
   const slots=pets.map(id=>{
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
@@ -67,7 +68,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const island='<div class="clearing guestIsland" data-arriving style="--island-preview:url(art/haven-'+area+'.webp)" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';
   const steps='<div class="visitLands">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>';
-  const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>Date.now()?' đi xa':' chờ về'):'';
+  const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>serverNow()?' đi xa':' chờ về'):'';
   frame(island+steps,[pets.length?pets.length+' Pet':away?'':'Chưa có Pet',away].filter(Boolean).join(' · '));
   const turn=request;
   mount.run(()=>{
