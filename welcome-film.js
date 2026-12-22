@@ -1,6 +1,22 @@
-import {symbol} from './symbols.js?v=8b2e77e1613b';
+import {symbol} from './symbols.js?v=d829efe880c5';
 
 const seen='anh3.welcomeFilm.v1';
+
+// The film is contained in the viewport. On a tall phone the black bars
+// should not count towards the pixels actually available for the picture.
+function needs4K(){
+ const short=Math.min(innerWidth,innerHeight),long=Math.max(innerWidth,innerHeight);
+ if(Math.min(short,long*9/16)*(devicePixelRatio||1)<=1080)return false;
+ const network=navigator.connection;
+ if(['slow-2g','2g','3g'].includes(network?.effectiveType))return false;
+ return network?.downlink==null||network.downlink>=9
+}
+
+function filmSource(path,type){
+ const source=document.createElement('source');
+ source.src=path;source.type=type;
+ return source
+}
 
 // Count visits before sign-in, independently of the player's saved game.
 // A room invitation or a restored session should never detour through the film.
@@ -39,7 +55,7 @@ export function welcomeFilm(bypass,localKey){
    clearTimeout(timer);
    window.removeEventListener('pagehide',finish);
    dialog.close();dialog.remove();
-   video.pause();video.removeAttribute('src');video.load();
+   video.pause();video.replaceChildren();video.load();
    resolve()
   }
   function deadline(ms){
@@ -77,7 +93,13 @@ export function welcomeFilm(bypass,localKey){
   try{
    document.body.append(dialog);dialog.showModal();
    window.addEventListener('pagehide',finish);
-   video.muted=true;video.poster=path+'.webp';video.src=path+'.mp4';
+   video.muted=true;video.poster=path+'.webp';
+   // Native source selection skips unsupported codecs and falls through
+   // to Full HD if the 4K source cannot be opened.
+   if(needs4K())video.append(filmSource(path+'-4k.mp4','video/mp4; codecs="avc1.640033, mp4a.40.2"'));
+   const hd=filmSource(path+'.mp4','video/mp4');
+   hd.onerror=finish;
+   video.append(hd);
    play()
   }catch{finish()}
  })

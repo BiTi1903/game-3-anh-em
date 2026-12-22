@@ -1,7 +1,7 @@
-import {portrait3d} from './doll.js?v=8b2e77e1613b';
-import {roomHeaders,offline} from './profile.js?v=8b2e77e1613b';
-import {side,winningLine} from './caro.js?v=8b2e77e1613b';
-import {mazeLevels} from './arena-config.js?v=8b2e77e1613b';
+import {portrait3d} from './doll.js?v=d829efe880c5';
+import {roomHeaders,offline} from './profile.js?v=d829efe880c5';
+import {side,winningLine} from './caro.js?v=d829efe880c5';
+import {mazeLevels} from './arena-config.js?v=d829efe880c5';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tổng PvP'};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';

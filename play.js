@@ -1,13 +1,13 @@
-import {present} from './frame-meter.js?v=8b2e77e1613b';
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=8b2e77e1613b';
+import {present} from './frame-meter.js?v=d829efe880c5';
+import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=d829efe880c5';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=8b2e77e1613b';
-import {frameBudget} from './frame-budget.js?v=8b2e77e1613b';
-import {highRefreshCap} from './render.js?v=8b2e77e1613b';
-import {createArcade} from './arcade.js?v=8b2e77e1613b';
-export {preparePixel} from './arcade.js?v=8b2e77e1613b';
-import {nightScore} from './score.js?v=8b2e77e1613b';
-import {colors,defaults as names} from './art.js?v=8b2e77e1613b';
+import {restoreRoster} from './room-sync.js?v=d829efe880c5';
+import {frameBudget} from './frame-budget.js?v=d829efe880c5';
+import {highRefreshCap} from './render.js?v=d829efe880c5';
+import {createArcade} from './arcade.js?v=d829efe880c5';
+export {preparePixel} from './arcade.js?v=d829efe880c5';
+import {nightScore} from './score.js?v=d829efe880c5';
+import {colors,defaults as names} from './art.js?v=d829efe880c5';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
