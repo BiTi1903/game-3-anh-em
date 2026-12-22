@@ -43,11 +43,19 @@ export function skinSurface(parent,rows,segments=12){
  if(!bindings.size)return mesh;
  // Update only changed joints. Both the CPU and WebGL renderers consume
  // the same positions, including in photos and halfway through a pose.
+ // Partial rotations keep the radius of each joint even in a tight pose.
+ const at=pos.array,normal=geo.attributes.normal,face=normal.array;
+ const rest=Float32Array.from(at),upright=Float32Array.from(face);
  const bones=Array.from(bindings,([joint,bands])=>({
   joint,bands,center:joint===parent?new T.Vector3():joint.position.clone(),last:new T.Quaternion()
  }));
- const q=new T.Quaternion(),bend=new T.Quaternion(),p=new T.Vector3(),rest=new T.Vector3();
- pos.setUsage(T.DynamicDrawUsage);geo.attributes.normal.setUsage(T.DynamicDrawUsage);
+ pos.setUsage(T.DynamicDrawUsage);normal.setUsage(T.DynamicDrawUsage);
+ // One sphere around every pose, so culling never measures the limb again.
+ geo.computeBoundingSphere();
+ const sphere=geo.boundingSphere,v=new T.Vector3();
+ for(const {bands,center} of bones)for(const {start,end} of bands)for(let i=start*3;i<end*3;i+=3)
+  sphere.radius=Math.max(sphere.radius,sphere.center.distanceTo(center)+v.fromArray(rest,i).distanceTo(center));
+ const q=new T.Quaternion(),bend=new T.Quaternion(),turn=new T.Matrix4();
  mesh.updateMatrix=function(){
   let changed=false;
   for(const {joint,bands,center,last} of bones){
@@ -56,20 +64,20 @@ export function skinSurface(parent,rows,segments=12){
    if(1-Math.abs(last.dot(joint.quaternion))<2e-6)continue;
    last.copy(joint.quaternion);q.copy(last);
    if(joint===parent)q.invert();
+   const {x:cx,y:cy,z:cz}=center;
    for(const {start,end,weight} of bands){
-    // Partial rotations keep the radius of each joint even in a tight pose.
-    bend.identity().slerp(q,weight);
-    for(let i=start;i<end;i++){
-     rest.fromArray(points,i*3);
-     p.copy(rest).sub(center).applyQuaternion(bend).add(center);
-     pos.setXYZ(i,p.x,p.y,p.z)
+    // Every ring turns as one piece, and its normals turn with it.
+    const e=turn.makeRotationFromQuaternion(bend.identity().slerp(q,weight)).elements;
+    for(let i=start*3;i<end*3;i+=3){
+     const x=rest[i]-cx,y=rest[i+1]-cy,z=rest[i+2]-cz;
+     at[i]=e[0]*x+e[4]*y+e[8]*z+cx;at[i+1]=e[1]*x+e[5]*y+e[9]*z+cy;at[i+2]=e[2]*x+e[6]*y+e[10]*z+cz;
+     const nx=upright[i],ny=upright[i+1],nz=upright[i+2];
+     face[i]=e[0]*nx+e[4]*ny+e[8]*nz;face[i+1]=e[1]*nx+e[5]*ny+e[9]*nz;face[i+2]=e[2]*nx+e[6]*ny+e[10]*nz
     }
    }
    changed=true
   }
-  if(changed){
-   pos.needsUpdate=true;geo.computeVertexNormals();geo.boundingBox=null;geo.boundingSphere=null
-  }
+  if(changed){pos.needsUpdate=normal.needsUpdate=true;geo.boundingBox=null}
   T.Object3D.prototype.updateMatrix.call(this)
  };
  return mesh

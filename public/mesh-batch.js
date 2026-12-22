@@ -6,6 +6,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
  const batchLook=()=>cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec}));
+ const unlitLook=()=>cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true}));
  const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
  // Pack a skinned mesh and rigid attachments in the same bind space.
  // The original spine keeps its blended weights. Each attachment follows
@@ -19,7 +20,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   // A distant, rigid snapshot keeps the source rig intact for instant promotion.
   // Input may already contain vertex-coloured batches from several moving joints.
   p.updateWorldMatrix(true,true);
-  const inverse=p.matrixWorld.clone().invert(),all=[];let gems;
+  const inverse=p.matrixWorld.clone().invert(),all=[];let gems,cloths;
   // The hair cap, fringe and curls use a common material and UV map.
   // Preserve their UVs instead of issuing a draw call for every strand.
   const woven=unlit?.isMaterial?unlit:null;
@@ -35,6 +36,16 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
     gems.get(key).push(m);m.userData.inlay=false;
     return
    }
+   // Printed cloth keeps its picture, so it merges only with pieces cut from the
+   // same roll. The first batch around a piece settles where it belongs. A later,
+   // wider one must not pull it off a sleeve or a wing that moves.
+   if(!bindings&&!proxy&&!woven&&unlit!==true&&mat.userData.cloth&&m.geometry.attributes.uv){
+    if(m.userData.sewn)return;
+    cloths??=new Map();
+    if(!cloths.has(mat))cloths.set(mat,[]);
+    cloths.get(mat).push(m);m.userData.sewn=true;
+    return
+   }
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
    if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
    all.push(m)
@@ -42,6 +53,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   if(gems)for(const [key,parts] of gems){
    if(parts.length>1)packParts(p,inverse,parts,key===true?{unlit:true}:{facet:key})
   }
+  if(cloths)for(const [cloth,parts] of cloths)if(parts.length>1)packParts(p,inverse,parts,{woven:cloth}).userData.sewn=true;
   if(all.length)return packParts(p,inverse,all,{unlit,woven,proxy,bindings,step})
  }
  function packParts(p,inverse,all,{unlit,woven,proxy,bindings,step,facet}){
@@ -109,8 +121,8 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
    return b
   }
   if(woven||facet)return mesh(p,b,woven||facet,0,0,0);
-  if(unlit===true)return mesh(p,b,cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true})),0,0,0);
+  if(unlit===true)return mesh(p,b,unlitLook(),0,0,0);
   mesh(proxy||p,b,batchLook(),0,0,0)
  }
- return {batch,snapshot,bindParts,batchLook}
+ return {batch,snapshot,bindParts,batchLook,unlitLook}
 }

@@ -1,4 +1,3 @@
-import {fittingRig} from './fitting-rig.js';
 import {showScenery} from './fashion-scenes.js';
 import {present} from './frame-meter.js';
 import * as T from './three.module.min.js';
@@ -41,12 +40,23 @@ function prepareRoom(hero,look){
  return room.view.prepare(hero,look)
 }
 
+// Time left between two frames. A busy phone has two or three milliseconds
+// to spare, enough for one of the small steps that make up an outfit.
+function spare(run){
+ if(!globalThis.requestIdleCallback){setTimeout(run,50,4);return}
+ const since=performance.now(),limit={timeout:400};
+ requestIdleCallback(function look(deadline){
+  const left=deadline.timeRemaining();
+  if(left<2.5&&performance.now()-since<400)requestIdleCallback(look,limit);
+  else run(left-1)
+ },limit)
+}
+
 export function stage(canvas,thumb=false,tile=false,onFrame){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.02,20);
  const limited=thumb||constrained();
  let mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
- const cache=new Map();
  const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
@@ -54,11 +64,6 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
  const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,redraw:compact?undefined:render});
- const base=mirror&&!canvas.closest('.posesView')?fittingRig(S.clear):null;
- function release(entry){
-  if(entry.outfit)base.release(entry.outfit);
-  else S.clear(entry.model.a)
- }
  const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
  const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
@@ -73,6 +78,9 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  }
  let model,angle=-.15,zoom=false,tilt=0,bounds,bufferWidth,bufferHeight,bufferScale,frame=0,stamp=0;
  const fitting=!!canvas.closest?.('.fitView');
+ // Screens where one outfit follows another. The next one is built beside the
+ // one on display, a few milliseconds per frame, and only then do they swap.
+ const staged=!thumb&&!!(lobby||fitting||mirror&&!canvas.closest('.posesView'));
  const others=new Map();
  let guests,guestFrame=0;
  let lineup=[],self=0;
@@ -127,6 +135,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   resting=false;bufferScale=0;pacing.reset();frame=requestAnimationFrame(animate)
  }
  function react(y){
+  if(wanted){wanted.touch=y;return}
   if(!model?.top||reduced||renderer.cpu)return;
   wake();zone=y;tap=performance.now();
   halt();frame=requestAnimationFrame(animate)
@@ -143,11 +152,19 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  // Shaders link in the background. Until then the canvas keeps its last frame
  // and the page stays responsive. Materials already drawn here skip the wait.
  const seen=new WeakSet();
- let holding=0,asleep=false,preparing=false,linked=0;
- function settle(){
-  if(!mirror||renderer.cpu||!renderer.compileAsync||reduced){render();return}
+ let linking=null,holding=0,asleep=false,preparing=false,linked=0;
+ function link(actor){
   let fresh=false;
-  model.a.traverse(({material})=>{if(material&&!seen.has(material)){seen.add(material);fresh=true}});
+  actor.a.traverse(({material})=>{if(material&&!seen.has(material)){seen.add(material);fresh=true}});
+  if(fresh&&renderer.compileAsync){
+   // An outfit that shares a material still linking has to wait for it too.
+   const all=linking=Promise.all([linking,renderer.compileAsync(actor.a,cam,scene).catch(()=>{})])
+    .then(()=>{if(linking===all)linking=null})
+  }
+  return linking
+ }
+ function settle(){
+  if(!mirror||renderer.cpu||reduced){render();return}
   const ticket=++holding;
   const show=()=>{
    if(ticket!==holding)return;
@@ -156,18 +173,33 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    render()
   };
   // Build and first draw land on two separate frames.
-  if(fresh)renderer.compileAsync(model.a,cam,scene).catch(()=>{}).then(()=>requestAnimationFrame(show));
-  else requestAnimationFrame(show)
+  Promise.resolve(link(model)).then(()=>requestAnimationFrame(show))
  }
- // Send a waiting outfit and its fabrics to the GPU through a single pixel.
- function upload(){
-  if(!model||renderer.cpu)return;
+ // A phone short of graphics memory takes the context away, often while the
+ // game is in the background. three.js uploads everything again once it is
+ // back, but an idle preview would not draw and the character stayed missing.
+ if(!renderer.cpu)canvas.addEventListener('webglcontextrestored',()=>{
+  fence=null;bufferScale=0;
+  if(asleep||!model||!canvas.isConnected)return;
+  halt();resting=false;holding=0;pacing.reset();render();
+  if(idle||model.animated||model.a.animated)frame=requestAnimationFrame(animate)
+ });
+ // Send an outfit and its fabrics to the GPU through a single pixel. The next
+ // frame clears that pixel before anyone can see it.
+ function upload(actor){
+  if(!actor||renderer.cpu)return;
+  const other=actor!==model,view=renderer.getViewport(new T.Vector4());
+  if(other){scene.add(actor.a);if(model)model.a.visible=false}
   cam.left=cam.bottom=-3;cam.right=cam.top=3;
   cam.position.set(0,1,6);cam.rotation.x=0;cam.updateProjectionMatrix();
-  renderer.render(scene,cam)
+  renderer.setViewport(0,0,1,1);renderer.render(scene,cam);renderer.setViewport(view);
+  if(other){actor.a.removeFromParent();if(model)model.a.visible=true}
  }
+ // True when a frame was drawn.
  function render(){
-  if(!model||holding||asleep)return asleep&&upload();
+  if(asleep){upload(model);return false}
+  if(!model||holding)return false;
+  if(uploads.length&&!wanted)upload(uploads.shift().model);
   // A tile is a square preview. Its size is 100 unless the caller asks for more.
   const edge=tile===true?100:tile;
   const w=edge||canvas.clientWidth||350,h=edge||canvas.clientHeight||360;
@@ -259,6 +291,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(gl?.fenceSync){
    releaseFence();fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
   }
+  return true
  }
  function animate(now){
   // The garden's ResizeObserver resumes this canvas when its tab returns.
@@ -301,57 +334,161 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(renderer.compileAsync)renderer.compileAsync(sample,cam,scene).catch(()=>{}).finally(()=>S.clear(sample));
   else{renderer.compile(sample,cam,scene);S.clear(sample)}
  }
- function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
-  if(mirror)showScenery(mirror,l);
-  const pose=i+'|'+l+'|'+armed+'|'+mastery+'|'+lineage;
-  const moving=()=>!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle);
-  const waking=asleep;
-  asleep=preparing;
-  if(mirror)pacing.settle(performance.now(),1500);
-  if(model&&lastPose===pose&&!thumb){
-   zoom=face;render();
-   if(waking&&moving())frame=requestAnimationFrame(animate);
-   return
+ const moving=()=>!thumb&&!reduced&&(transition||model.animated||model.a.animated||idle);
+ const poseOf=(hero,look,armed=false,mastery=0,lineage=0)=>hero+'|'+look+'|'+armed+'|'+mastery+'|'+lineage;
+
+ // Finished outfits by pose, oldest first, including the one on display. Sets
+ // differ four times in size, so the limit counts geometry and not outfits.
+ const outfits=new Map(),budget=mirror?(limited?9:20)*1048576:0;
+ // `wanted` is what the player chose last, `job` the outfit under construction,
+ // `ahead` the outfits visible on the shelf, `uploads` those the GPU lacks.
+ let wanted=null,job=null,ahead=[],uploads=[],pumping=0,idling=false;
+ function weigh(root){
+  let bytes=0;
+  root.traverse(({geometry})=>{
+   if(!geometry||geometry.shared)return;
+   for(const part of [geometry.index,...Object.values(geometry.attributes)])bytes+=part?.array?.byteLength||0
+  });
+  return bytes
+ }
+ // Outfits still on the shelf go last, the one on display never.
+ function trim(limit=budget,force=true){
+  const shelf=new Set(ahead.map(item=>item.pose));
+  let bytes=0;
+  for(const outfit of outfits.values())bytes+=outfit.bytes;
+  for(const last of force?[false,true]:[false])for(const [pose,outfit] of outfits){
+   if(bytes<=limit)return bytes;
+   if(outfit.model===model||pose===wanted?.pose||!last&&shelf.has(pose))continue;
+   outfits.delete(pose);uploads=uploads.filter(item=>item!==outfit);
+   bytes-=outfit.bytes;S.clear(outfit.model.a)
   }
-  const from=!thumb&&!reduced&&model?.limbs&&canvas.closest('.posesView')?
+  return bytes
+ }
+ function start({pose,hero,look,armed,mastery}){
+  const holder=new T.Group();
+  job={pose,holder,steps:S.chefSteps(holder,hero,look,'',true,armed,null,null,mastery)}
+ }
+ function drop(){
+  if(!job)return;
+  job.steps.return();S.clear(job.holder);job=null
+ }
+ function build(limit){
+  const begun=performance.now();
+  let step;
+  do step=job.steps.next();while(!step.done&&performance.now()-begun<limit);
+  if(!step.done)return;
+  const actor=step.value,{pose}=job;
+  job=null;actor.a.removeFromParent();
+  const outfit={model:actor,bounds:new T.Box3().setFromObject(actor.a),bytes:weigh(actor.a),ready:false};
+  outfits.set(pose,outfit);
+  const wait=renderer.cpu||asleep?null:link(actor);
+  if(wait)wait.then(()=>{outfit.ready=true});else outfit.ready=true;
+  if(pose!==wanted?.pose&&!renderer.cpu)uploads.push(outfit)
+ }
+ // One step towards the outfit the player chose.
+ function advance(limit){
+  const outfit=outfits.get(wanted.pose);
+  if(outfit){if(outfit.ready)show(outfit);return}
+  if(job?.pose!==wanted.pose){drop();start(wanted)}
+  build(limit)
+ }
+ function pump(){
+  pumping=0;
+  if(!wanted||asleep)return;
+  advance(renderer.cpu?Infinity:7);
+  if(!wanted)return;
+  if(renderer.cpu)pump();else pumping=requestAnimationFrame(pump)
+ }
+ // Spare time goes to the worn outfit while the room waits in the lobby, and
+ // to the outfits on the shelf once the player looks around.
+ function scout(){
+  if(idling||asleep!==!!wanted)return;
+  if(!wanted&&job&&!ahead.some(item=>item.pose===job.pose))drop();
+  if(!wanted&&!job){
+   const next=ahead.find(item=>!outfits.has(item.pose)),room=budget*.85;
+   if(!next||trim(room,false)>room)return;
+   start(next)
+  }
+  idling=true;
+  spare(ms=>{
+   idling=false;
+   if(asleep){if(wanted)advance(ms)}
+   else if(job&&!wanted)build(ms);
+   scout()
+  })
+ }
+ function show(outfit){
+  const {pose,hero,look,face,touch}=wanted;
+  wanted=null;halt();tap=-1;
+  model?.a.removeFromParent();
+  outfits.delete(pose);outfits.set(pose,outfit);uploads=uploads.filter(item=>item!==outfit);
+  ({model,bounds}=outfit);lastPose=pose;zoom=face;displayPose=look[38];
+  if(displayPose===15)model.animated=true;
+  scene.add(model.a);
+  setTimeout(trim,0);
+  if(asleep)return;
+  if(mirror)showScenery(mirror,look);
+  lastInput=performance.now();
+  if(resting){resting=false;bufferScale=0}
+  render();
+  if(moving())frame=requestAnimationFrame(animate);
+  if(touch!==null)react(touch);
+  if(mirror&&!warmed&&!renderer.cpu)warmJob.schedule(warm);
+  if(lobby)watchRoom(hero,look);
+  scout()
+ }
+ function choose(hero,look,face,armed,mastery,lineage){
+  const pose=poseOf(hero,look,armed,mastery,lineage),waking=asleep&&!preparing;
+  asleep=preparing;
+  cancelAnimationFrame(pumping);
+  if(model&&lastPose===pose){
+   wanted=null;zoom=face;
+   if(asleep)return;
+   if(mirror)showScenery(mirror,look);
+   render();
+   if(waking&&moving()){halt();frame=requestAnimationFrame(animate)}
+   scout();return
+  }
+  // A room that was put away still wears what was tried on last time.
+  if(waking&&model){model.a.removeFromParent();model=null;lastPose=''}
+  if(!model&&mirror)showScenery(mirror,look);
+  if(mirror)pacing.settle(performance.now(),1500);
+  if(model&&!asleep)wake();
+  wanted={pose,hero,look:look.slice(),face,armed,mastery,touch:null};
+  if(asleep)scout();else pump()
+ }
+ function dress(i,l,face=false,armed=false,mastery=0,lineage=0){
+  if(staged)return choose(i,l,face,armed,mastery,lineage);
+  if(mirror)showScenery(mirror,l);
+  const pose=poseOf(i,l,armed,mastery,lineage);
+  if(model&&lastPose===pose&&!thumb){zoom=face;render();return}
+  const from=!thumb&&!reduced&&model?.limbs&&mirror?
    joints(model).map(part=>part.quaternion.clone()):null;
   transition=null;lastInput=performance.now();
   if(resting){resting=false;bufferScale=0}
-  const previous=lastPose;lastPose=pose;tap=-1;halt();
-  const cached=cache.get(pose);
-  cache.delete(pose);
-  let evicted=null;
-  if(model){
-   model.a.removeFromParent();
-   if(mirror&&!from){
-    cache.set(previous,{model,bounds,outfit:base?.park()});
-    if(cache.size>(limited?4:8)){
-     const [key,entry]=cache.entries().next().value;
-     cache.delete(key);evicted=entry
-    }
-   }else S.clear(model.a)
-  }
-  if(evicted)setTimeout(()=>release(evicted),0);
-  if(cached){model=cached.model;if(cached.outfit)base.restore(cached.outfit);scene.add(model.a)}
-  else model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery,base);
+  lastPose=pose;tap=-1;halt();
+  if(model){model.a.removeFromParent();S.clear(model.a)}
+  model=i===-1?{a:S.petModel(scene,l[32],l[51],mastery,lineage)}:S.chef(scene,i,l,'',true,armed,null,null,mastery);
   displayPose=i===-1?0:l[38];
   if(displayPose===15)model.animated=true;
-  bounds=cached?.bounds||(i===-1?petBounds(model.a):new T.Box3().setFromObject(model.a));zoom=face;
+  bounds=i===-1?petBounds(model.a):new T.Box3().setFromObject(model.a);zoom=face;
   if(from&&model.limbs){
    const start=performance.now();
    transition={from,to:joints(model).map(part=>part.quaternion.clone()),start};
    tweenPose(start)
   }
-  if(asleep)return;
   settle();
   if(mirror&&!warmed&&!renderer.cpu)warmJob.schedule(warm);
-  if(lobby){clearInterval(watch);away=0;queued=false;warmJob.cancel();watch=setInterval(()=>keepRoom(i,l),700)}
   if(petStage)present(canvas,performance.now());
   if(moving())frame=requestAnimationFrame(animate)
  }
  // Prepare the fitting room while this lobby is idle on screen. Give it back
  // about 15 seconds after another screen or app has taken over.
  let watch=0,away=0,done='',queued=false;
+ function watchRoom(hero,look){
+  clearInterval(watch);away=0;queued=false;warmJob.cancel();
+  watch=setInterval(()=>keepRoom(hero,look),700)
+ }
  const covered=()=>document.hidden||!canvas.isConnected||!canvas.clientWidth||!!document.querySelector('dialog[open],#lobby[data-opening],#lobby[hidden]');
  function keepRoom(hero,look){
   if(covered()){
@@ -386,15 +523,23 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   },
   front(back=false){angle=back?Math.PI-.15:-.15},
   alive:()=>!!renderer.cpu||!renderer.getContext().isContextLost(),
+  // Outfits the player can see on the shelf, nearest to the chosen one first.
+  ahead(hero,looks){
+   if(!staged||!mirror||renderer.cpu||navigator.deviceMemory<=2)return;
+   ahead=looks.map(look=>({pose:poseOf(hero,look),hero,look:look.slice(),armed:false,mastery:0}));
+   scout()
+  },
   // One step per call: outfit, shaders, upload. False once all is ready.
   prepare(hero,look){
-   if(lastPose!==hero+'|'+look+'|false|0|0'){
-    preparing=true;this.dress(hero,look);preparing=false;linked=0;return true
+   const pose=poseOf(hero,look);
+   if(wanted?.pose===pose)return true;
+   if(!model||lastPose!==pose){
+    preparing=true;choose(hero,look,false,false,0,0);preparing=false;linked=0;return true
    }
    if(renderer.cpu||linked===2)return false;
    if(!linked){
     linked=1;
-    const done=()=>{if(linked===1)linked=2;if(asleep)upload()};
+    const done=()=>{if(linked===1)linked=2;if(asleep)upload(model)};
     if(!warmed)warm();
     if(renderer.compileAsync)renderer.compileAsync(scene,cam).then(done,done);else done()
    }
@@ -402,7 +547,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   },
   // Pose stages have nothing worth keeping.
   park(){
-   if(!mirror||!base)return false;
+   if(!mirror||!staged)return false;
+   cancelAnimationFrame(pumping);wanted=null;ahead=[];drop();
    halt();warmJob.cancel();releaseFence();
    frame=0;asleep=true;holding=0;transition=null;resting=false;tap=-1;swivel=0;
    canvas.remove();
@@ -416,9 +562,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    placeholder.replaceWith(canvas)
   },
   dispose(){
+   cancelAnimationFrame(pumping);wanted=null;ahead=[];drop();
    halt();cancelAnimationFrame(guestFrame);warmJob.cancel();releaseFence();
-   for(const entry of cache.values())release(entry);
-   cache.clear();
+   for(const outfit of outfits.values())S.clear(outfit.model.a);
+   outfits.clear();
    if(lobby){clearInterval(watch);closeRoom()}
    if(guests){for(const a of others.values()){guests.clear(a.a);a.a.removeFromParent()}others.clear();guests.dispose(new T.Group())}
    S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
