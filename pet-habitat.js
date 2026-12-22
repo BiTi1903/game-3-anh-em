@@ -1,14 +1,14 @@
-import {outingScene} from './outing-scene.js?v=83e5bde34acc';
-import {changeCharm} from './island-companion.js?v=83e5bde34acc';
-import {present} from './frame-meter.js?v=83e5bde34acc';
-import {park} from './park.js?v=83e5bde34acc';
-import * as T from './three.module.min.js?v=83e5bde34acc';
-import {studio,group} from './models.js?v=83e5bde34acc';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=83e5bde34acc';
-import {constrained} from './render.js?v=83e5bde34acc';
-import {offscreen} from './preview-queue.js?v=83e5bde34acc';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=83e5bde34acc';
-import {buildIsland} from './pet-islands.js?v=83e5bde34acc';
+import {outingScene} from './outing-scene.js?v=caaaad506a59';
+import {changeCharm} from './island-companion.js?v=caaaad506a59';
+import {present} from './frame-meter.js?v=caaaad506a59';
+import {park} from './park.js?v=caaaad506a59';
+import * as T from './three.module.min.js?v=caaaad506a59';
+import {studio,group} from './models.js?v=caaaad506a59';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=caaaad506a59';
+import {constrained} from './render.js?v=caaaad506a59';
+import {offscreen} from './preview-queue.js?v=caaaad506a59';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding} from './terrain-view.js?v=caaaad506a59';
+import {buildIsland} from './pet-islands.js?v=caaaad506a59';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -124,7 +124,7 @@ export function habitatScene(user){
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
  function terrain(){
-  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,false,atlas,!detail)
+  return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas,!detail)
  }
  function showBitmap(){
   if(!bitmap)return false;
@@ -425,7 +425,7 @@ export function habitatScene(user){
   if(terrainStep===1)terrainStep=threaded?3:2;
   if(!preview&&terrainStep===2){terrainStep=3;terrain();return}
   if(terrainStep===3){
-   where=park(scene,distant,structures,rx,rz);
+   where=park(scene,structures,rx,rz);
    if(threaded)scenery(false);
    terrainStep=0;dirty=true;return
   }

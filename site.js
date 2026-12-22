@@ -33,7 +33,7 @@ export function updateMenu(root){
  for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act],#shopGold')){
   const key=b.dataset.act,name=site.labels[key];
   const span=b.querySelector('small')?.parentElement;
-  const text=span?.querySelector('small')?span.firstChild:b.lastChild;
+  const text=b.querySelector('.placeName,.dockName')?.firstChild??(span?.querySelector('small')?span.firstChild:b.lastChild);
   if(name&&text?.nodeType===3){text.nodeValue=name;b.setAttribute('aria-label',name)}
   if(site.closed.includes(key)){
    b.disabled=true;b.setAttribute('aria-label',(name||text?.textContent||'')+' · Tạm đóng');

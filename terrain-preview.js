@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=83e5bde34acc';
-import {studio} from './models.js?v=83e5bde34acc';
-import {park} from './park.js?v=83e5bde34acc';
-import {buildIsland} from './pet-islands.js?v=83e5bde34acc';
-import {software} from './render.js?v=83e5bde34acc';
+import * as T from './three.module.min.js?v=caaaad506a59';
+import {studio} from './models.js?v=caaaad506a59';
+import {park} from './park.js?v=caaaad506a59';
+import {buildIsland} from './pet-islands.js?v=caaaad506a59';
+import {software} from './render.js?v=caaaad506a59';
 
 // This module is only loaded by the preview worker on non-WebGL devices.
 // Camera matrices include the care panel offset and the user's current zoom.
@@ -15,8 +15,8 @@ export function landscape({area,rx,rz,rank,structures,width,height,t,atlas,view,
  try{
   if(next!==key){
    kit.clear(scene);key=null;
-   where=park(scene,kit,structures,rx,rz);
-   world=buildIsland(scene,kit,area,rx,rz,rank,false,atlas||{},true);
+   where=park(scene,structures,rx,rz);
+   world=buildIsland(scene,kit,area,rx,rz,rank,atlas||{},true);
    key=next
   }
  }finally{atlas?.close()}

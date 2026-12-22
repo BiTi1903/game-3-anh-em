@@ -1,8 +1,8 @@
-import {runway} from './runway.js?v=83e5bde34acc';
-import {atelier} from './atelier.js?v=83e5bde34acc';
-import {wearingSet} from './outfit-sets.js?v=83e5bde34acc';
-import {collectionOutfit} from './wedding.js?v=83e5bde34acc';
-import {priceOf} from './closet.js?v=83e5bde34acc';
+import {runway} from './runway.js?v=caaaad506a59';
+import {atelier} from './atelier.js?v=caaaad506a59';
+import {wearingSet} from './outfit-sets.js?v=caaaad506a59';
+import {collectionOutfit} from './wedding.js?v=caaaad506a59';
+import {priceOf} from './closet.js?v=caaaad506a59';
 
 // Extra cuts use the same coordinates and material cache as the base
 // doll. Batch moving groups separately so skating, flapping and twinkling survive

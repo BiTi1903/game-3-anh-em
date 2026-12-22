@@ -1,62 +1,53 @@
-import {locationOf} from './farm.js?v=83e5bde34acc';
-import {group} from './models.js?v=83e5bde34acc';
+import {locationOf} from './farm.js?v=caaaad506a59';
+import {group} from './models.js?v=caaaad506a59';
+import {clay,grade,place,tilt} from './clay.js?v=caaaad506a59';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.
-export function park(parent,kit,list,rx,rz){
- const land=group(parent),still=group(land),flow=group(land);
- const {ball,box,cyl,ring,bar,glow}=kit;
- const colors=[0xc7614b,0x466eaa,0x4a998b,0xb46691];
- const stops=[];
+export function park(parent,list,rx,rz){
+ const land=group(parent),still=clay(.8),light=clay(.8),flow=clay(.7),stream=group(land);
+ const roofs=[[0xb9402f,0xff8a62],[0x3560ac,0x7fb4ff],[0x2c8a78,0x7fe0bd],[0x9a4486,0xf59ad0]];
+ const stone=grade(0x6d7089,0xc9cbd8,0,.6),stops=[],sides=[-1,1];
  for(const item of list){
-  const {kind,pet,rank=1}=item,place=locationOf(item);
-  const x=rx*place.x,z=rz*place.z;
+  const {kind,pet,rank=1}=item,spot=locationOf(item);
+  const x=rx*spot.x,z=rz*spot.z;
   stops.push({kind,pet,x,z});
-  const m=group(still,x,.06,z);
-  m.rotation.y=-.6*place.x;
-  m.scale.setScalar((z>1.25?.74:.94)+.065*(rank-1));
-  if(rank>1)ring(m,0,.061,0,.54,.034,0xfbd37b,true,14);
-  if(rank===3)for(const d of [-1,1]){
-   const q=kit.carve(m,'quill',0x92f1e1,d*.38,.12,0);
-   q.scale.set(d*.42,.58,.37);q.rotation.z=-d*.48;
-   ball(m,d*.46,.35,.14,.081,.095,.081,glow(0xffea87),7)
+  const m=place(x,.02,z,-.6*spot.x,(z>1.25?.74:.94)+.065*(rank-1));
+  if(rank>1)still.hoop(0,.03,0,.6,.035,0xfbd37b,m,true,20);
+  if(rank===3)for(const d of sides){
+   still.ball(d*.56,.16,.1,.05,.16,.05,grade(0x3fb7a4,0xb8fff0,0,.3),m,7);
+   light.ball(d*.56,.38,.1,.075,.085,.075,0xffea87,m,8)
   }
-  const rock=0x747591;
   if(!kind){
-   box(m,0,.26,0,.67,.52,.57,0xffdc9b,.05);
-   kit.carve(m,'bonnet',colors[pet%4],0,.53,0).scale.set(.49,.62,.46);
-   ring(m,0,.529,0,.449,.026,0xffcf77,true);
-   for(const side of [-1,1]){
-    ball(m,.221*side,.27,.28,.055,.079,.04,glow(0xffefa6),8);
-    kit.carve(m,'leaf',0x56b785,.31*side,.02,.25).scale.set(.47,.26,.28)
+   still.lathe([[.45,0],[.45,.06],[.38,.08],[.37,.3],[.36,.56]],grade(0xe0ac68,0xfff0c8,0,.5),m,18);
+   for(let i=0;i<3;i++)still.skirt(.48+i*.14,.3,.53-i*.16,.03+.04*(2-i),grade(...roofs[pet%4],.46+i*.14,.76+i*.14),m,8,.08);
+   still.arch(0,.05,.345,.27,.36,.04,0xffe2a0,m);still.arch(0,.05,.37,.2,.31,.03,0x7a3d28,m);
+   for(const d of sides){
+    const wall=tilt(0,0,0,0,d*.95,0,m);
+    still.hoop(0,.32,.375,.075,.02,0xb06a3c,wall,false,14);light.ball(0,.32,.375,.07,.07,.02,0xffefa6,wall,8);
+    still.crown([[d*.44,.08,.2,.12],[d*.52,.06,.06,.1]],0x3f9a3c,0xa5dd52,m,8)
    }
-   ball(m,0,.2,.285,.146,.201,.036,0x623a32);
-   ring(m,0,.42,.312,.07,.019,0xffb144);
-   ball(m,0,.42,.312,.057,.057,.02,glow(0xffef87),8);
-   bar(m,[-.26,.62,0],[-.26,.93,0],.064,0x97554b)
+   still.ball(0,1.08,0,.05,.06,.05,0xffcf77,m,7)
   }else if(kind===1){
-   ball(m,0,0,0,.58,.11,.43,0x229abb);
-   ring(m,0,.089,0,.27,.019,glow(0x9befff),true);
-   for(const side of [-1,1])ball(m,side*.27,.2,-.15,.17,.26,.16,rock,8);
-   ball(m,0,.41,-.23,.25,.26,.18,rock,9);
-   for(const d of [-1,0,1]){
-    const fall=kit.carve(m,'ribbonKnot',d?0x50d4e4:0xb2faff,d*.072,.55,-.055);
-    fall.scale.set(.145,-.49,.3);fall.rotation.x=-.26
-   }
-   for(let i=0;i<5;i++)ball(flow,x+.22*Math.sin(i*7),.12+.055*i,z+.1,.037,.042,.034,glow(0xdfffff),6)
+   for(let i=0;i<11;i++){const a=i*Math.PI*2/11;still.ball(.52*Math.sin(a),.05,.4*Math.cos(a),.1,.08,.09,stone,m,7)}
+   still.surface(20,1,(u,v,p)=>p.set(.5*v*Math.sin(u*Math.PI*2),.07,.38*v*Math.cos(u*Math.PI*2)),grade(0x2fb4dc,0x2fb4dc,0,1),m,true,true);
+   for(const [a,b,c,r] of [[0,.24,-.26,.24],[-.24,.14,-.22,.17],[.25,.16,-.2,.18],[.02,.46,-.27,.15]])still.ball(a,b,c,r,r,r*.85,stone,m,9);
+   for(const d of [-1,0,1])light.tube([[d*.055,.56,-.2],[d*.06,.5,-.06],[d*.07,.28,.0],[d*.08,.08,.04]],()=>[.034,.014],d?0x7fe4f2:0xd6fdff,m,6,5);
+   light.hoop(0,.085,.08,.14,.012,0xd6fdff,m,true,18);light.hoop(0,.082,.08,.23,.009,0x9befff,m,true,18);
+   for(let i=0;i<5;i++)flow.ball(x+.13*Math.sin(i*7),.12+.05*i,z+.12,.026,.03,.026,0xe8ffff,null,6)
   }else if(kind===2){
-   for(let i=0;i<7;i++)ball(m,.34*Math.cos(i*.52),.43*Math.sin(i*.52),0,.19,.22,.27,rock+i*0x030402,8);
-   ball(m,0,.12,-.112,.26,.33,.13,0x342949);
-   for(const d of [-1,1])cyl(m,d*.38,.25,.14,.01,.38,0x68cecf,.094,5).rotation.z=-.41*d
+   for(let i=0;i<7;i++)still.ball(.35*Math.cos(i*.524),.08+.4*Math.sin(i*.524),-.02,.19,.2,.25,stone,m,9);
+   still.ball(0,.14,.02,.29,.34,.16,0x2c2446,m,12);
+   for(const d of sides)for(const [a,h] of [[0,.4],[.1,.25]])still.lathe([[.05,0],[.055,h*.7],[.001,h]],grade(0x35a6c4,0xb4fbff,0,h),tilt(d*(.44+a),0,.14,0,0,-d*(.16+a*3),m),5);
+   still.crown([[-.2,.52,.02,.1],[-.06,.56,.04,.09]],0x3f9a3c,0xa5dd52,m,7)
   }else{
-   cyl(m,0,.35,0,.18,.7,0xf6d1a3,.27,9);
-   cyl(m,0,.73,0,.3,.13,0x856634,.26,9);
-   ball(m,0,.9,0,.18,.25,.18,glow(0xffed70));
-   ring(m,0,.91,0,.27,.028,0xf0ad37).rotation.y=.6;
-   kit.carve(m,'bonnet',0x694d9d,0,1.078,0).scale.set(.29,.32,.29);
-   ball(m,.021,1.34,0,.043,.069,.043,glow(0xffffcb),7)
+   still.lathe([[.3,0],[.29,.07],[.2,.1],[.13,.2],[.12,.56],[.2,.64],[.27,.66],[.27,.72]],grade(0xd69a63,0xffe9c4,0,.6),m,14);
+   light.ball(0,.9,0,.19,.21,.19,0xffed70,m,12);
+   for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;still.tube([[.21*Math.sin(a),.71,.21*Math.cos(a)],[.24*Math.sin(a),.9,.24*Math.cos(a)],[.17*Math.sin(a),1.09,.17*Math.cos(a)]],()=>.02,0xf0ad37,m,5,3)}
+   still.skirt(1.03,.3,.31,.02,grade(0x57409a,0xa98be6,1,1.3),m,6,.12);
+   light.ball(0,1.37,0,.045,.065,.045,0xffffcb,m,7)
   }
  }
- kit.batch(still);kit.batch(still,true);kit.batch(flow,true);
- return {land,stops,animate(t){if(flow.children.length)flow.position.y=Math.sin(t*7)*.054}}
+ still.mesh(land);light.mesh(land,true);flow.mesh(stream,true);
+ return {land,stops,animate(t){if(stream.children.length)stream.position.y=Math.sin(t*7)*.054}}
 }

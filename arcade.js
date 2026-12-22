@@ -1,5 +1,5 @@
-import {unit,shotY,coverHeight,themes} from './arena-config.js?v=83e5bde34acc';
-import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=83e5bde34acc';
+import {unit,shotY,coverHeight,themes,seas} from './arena-config.js?v=caaaad506a59';
+import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=caaaad506a59';
 
 // Coordinates in the playfield use 28 units per metre. The camera looks
 // along +X at yaw zero. Match the 3D sight line, field of view and pitch.
@@ -50,6 +50,8 @@ function geometry(W,H,blocks,palette){
   ground.push([[x,y,0,x+w,y,0,x+w,y+h,0,x,y+h,0],color])
  }
  floor(0,0,W,H,palette[2]);
+ // Large two-tone paving gives the ground depth without busy detail.
+ for(let y=0,row=0;y<H;y+=176,row++)for(let x=row%2*176;x<W;x+=352)floor(x,y,Math.min(176,W-x),Math.min(176,H-y),ink(palette[3])+'1c');
  for(let x=0;x<W;x+=88)floor(x,0,1.7,H,'#644f7d24');
  for(let y=0;y<H;y+=88)floor(0,y,W,1.7,'#644f7d24');
  for(const side of [0,1]){
@@ -159,7 +161,7 @@ export function createArcade(output,{arena,W,H,blocks,local,mods,visible,quality
    g.drawImage(sky,span-offset,0,span+1,tile*224);g.restore()
   }
   const water=Math.max(0,Math.min(h,Math.floor(horizon+tile*34)));
-  g.fillStyle=arena===6?'#353684':'#299aba';g.fillRect(0,water,w,h-water+1);
+  g.fillStyle=seas[arena];g.fillRect(0,water,w,h-water+1);
   if(!reduce&&quality!=='speed'){
    for(let i=1;i<=16;i++){
     const x=(w*(i*.397+now*.000014))%w,y=horizon-((i*43+now*.014)%240);

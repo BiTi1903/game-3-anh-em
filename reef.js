@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=83e5bde34acc';
-import {frameGate,habitatBudget} from './scene-surface.js?v=83e5bde34acc';
-import {present} from './frame-meter.js?v=83e5bde34acc';
-import * as T from './three.module.min.js?v=83e5bde34acc';
-import {studio,group} from './models.js?v=83e5bde34acc';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=83e5bde34acc';
-import {frameBudget} from './frame-budget.js?v=83e5bde34acc';
-import {swimmer,reef,schoolModels} from './reef-models.js?v=83e5bde34acc';
-import {level,wait,nature,filtration,weak} from './aquarium.js?v=83e5bde34acc';
+import {serverNow} from './clock.js?v=caaaad506a59';
+import {frameGate,habitatBudget} from './scene-surface.js?v=caaaad506a59';
+import {present} from './frame-meter.js?v=caaaad506a59';
+import * as T from './three.module.min.js?v=caaaad506a59';
+import {studio,group} from './models.js?v=caaaad506a59';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=caaaad506a59';
+import {frameBudget} from './frame-budget.js?v=caaaad506a59';
+import {swimmer,reef,schoolModels} from './reef-models.js?v=caaaad506a59';
+import {level,wait,nature,filtration,weak} from './aquarium.js?v=caaaad506a59';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The painted far reef sits behind a refracting water layer. All foreground
@@ -22,6 +22,8 @@ function water(scene){
   fragmentShader:`uniform float clock,aspect;uniform sampler2D map;uniform vec3 tint;varying vec2 tc;
    void main(){
     vec2 p=tc-.5; p*=vec2(min(aspect,1.),min(1./aspect,1.))*.88;
+    // A tall screen shows a third of the painting. Frame the corals, not the bare sand.
+    p.x-=.24*step(aspect,.7);
     float phase=clock+p.y*19.;
     p.x+=.002*sin(phase+p.x*24.)+.002*cos(clock*1.5+p.y*26.);
     p.y+=.0018*cos(p.x*19.-phase);

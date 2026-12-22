@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=83e5bde34acc';
+import * as T from './three.module.min.js?v=caaaad506a59';
 
 // Shared face and coat of all 32 companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.

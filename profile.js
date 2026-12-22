@@ -1,17 +1,17 @@
-import {remember,remembered,forget,recalled} from './remember.js?v=83e5bde34acc';
-import {mergeProgress} from './save-merge.js?v=83e5bde34acc';
-import {followServer} from './clock.js?v=83e5bde34acc';
-import {site,loadSettings} from './site.js?v=83e5bde34acc';
+import {remember,remembered,forget,recalled} from './remember.js?v=caaaad506a59';
+import {mergeProgress} from './save-merge.js?v=caaaad506a59';
+import {followServer} from './clock.js?v=caaaad506a59';
+import {site,loadSettings} from './site.js?v=caaaad506a59';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=83e5bde34acc';
-import {deviceFields} from './preferences.js?v=83e5bde34acc';
-import {installButton,bindInstall} from './mobile.js?v=83e5bde34acc';
-import {symbol} from './symbols.js?v=83e5bde34acc';
-const loadPlayer=()=>import('./player.js?v=83e5bde34acc');
+import {progressSender} from './activity.js?v=caaaad506a59';
+import {deviceFields} from './preferences.js?v=caaaad506a59';
+import {installButton,bindInstall} from './mobile.js?v=caaaad506a59';
+import {symbol} from './symbols.js?v=caaaad506a59';
+const loadPlayer=()=>import('./player.js?v=caaaad506a59');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -25,7 +25,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=83e5bde34acc'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=caaaad506a59'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -159,7 +159,7 @@ export function resume(showForm=()=>{}){
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button><div class="gateLinks"><button type="button" id="playLocal">Chơi trên máy<small>Chỉ lưu ở máy này</small></button>'+installButton+'</div>':'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
-   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=83e5bde34acc'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   if(start){welcome($('.pair'));bindInstall(root);$('#playLocal').onclick=()=>location.assign(location.pathname+'?may=1')}else Promise.all([import('./doll.js?v=caaaad506a59'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -399,6 +399,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=83e5bde34acc'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=caaaad506a59'),loadStyles()]);
  openRecovery(api,account,backup)
 }
