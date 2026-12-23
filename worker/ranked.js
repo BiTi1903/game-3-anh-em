@@ -4,6 +4,7 @@ import {cardRoom} from './card-room.js';
 import {lookFor} from '../public/closet.js';
 import {side,winningLine} from '../public/caro.js';
 import {mazeLevels} from '../public/arena-config.js';
+import {levels} from '../public/farm.js';
 import {sessionId} from './access.js';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 const fail=(error,status=400)=>reply({error},status);
@@ -32,16 +33,32 @@ function rankPage(result,mode,offset){
  if(self)delete self.inPage;
  return reply({mode,rows,self,nextOffset:page.length>pageSize?(offset??0)+pageSize:null})
 }
+// Progress on each island comes from the save the server has already replayed.
+// Ties on the score fall back to the second value. Reads scan the saves on
+// purpose: an index here would add row writes to every autosave.
+const saved=path=>"CAST(coalesce(json_extract(data,'$."+path+"'),0) AS INTEGER)";
+const listed=path=>"coalesce(json_array_length(data,'$."+path+"'),0)";
+const islandBoards={
+ farm:{score:saved('farm.harvests'),extra:saved('farm.delivered')},
+ // Every pet starts at level 1 and gains one for each threshold its meals reach.
+ pets:{score:listed('farm.hatched'),extra:listed('farm.hatched')+"+coalesce((SELECT SUM("+
+  levels.slice(1).map(n=>'(value>='+n+')').join('+')+") FROM json_each(data,'$.farm.fed')),0)"},
+ // Count species the way the tank does: those met before plus those kept now.
+ fish:{score:"(SELECT count(*) FROM (SELECT value FROM json_each(data,'$.aquarium.seen') UNION "+
+  ['fish','reserve'].map(list=>"SELECT json_extract(value,'$.id') FROM json_each(data,'$.aquarium."+list+"')").join(' UNION ')+'))',
+  extra:saved('aquarium.rank')+'+1'}
+};
 async function ranking(db,id,kind,offset){
  const start=offset??0,end=start+pageSize+1;
  if(!Number.isSafeInteger(end)||!Number.isSafeInteger(start)||start<0||offset===null)return fail('Trang không hợp lệ.');
- if(['color','mazeSolo'].includes(kind)){
-  const cleared=kind==='color'
+ if(['color','mazeSolo','guard'].includes(kind)){
+  // Vườn Hộ Vệ keeps its best endless run as waves and seconds.
+  const cleared=kind==='guard'?saved('guardBest'):kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBest'),0) AS INTEGER)"
    :"CAST(coalesce(json_extract(data,'$.mazeStages'),(CASE WHEN json_extract(data,'$.gardenTimes.solo1')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo2')>0 THEN 1 ELSE 0 END)+(CASE WHEN json_extract(data,'$.gardenTimes.solo3')>0 THEN 1 ELSE 0 END)) AS INTEGER)";
   // Records from when there were more gardens count as all of the open ones.
-  const stageExpr=kind==='color'?cleared:'min('+cleared+','+mazeLevels.length+')';
-  const timeExpr=kind==='color'
+  const stageExpr=kind!=='mazeSolo'?cleared:'min('+cleared+','+mazeLevels.length+')';
+  const timeExpr=kind==='guard'?"CAST(coalesce(json_extract(data,'$.guardBestTime'),0) AS REAL)":kind==='color'
    ?"CAST(coalesce(json_extract(data,'$.colorBestTime'),0) AS REAL)"
    :"CAST(coalesce(json_extract(data,'$.mazeBestTime'),round((coalesce(json_extract(data,'$.gardenTimes.solo1'),0)+coalesce(json_extract(data,'$.gardenTimes.solo2'),0)+coalesce(json_extract(data,'$.gardenTimes.solo3'),0))/1000.0,1)) AS REAL)";
   // Rank the indexed prefix, including earlier ties, before selecting this page.
@@ -62,6 +79,20 @@ async function ranking(db,id,kind,offset){
    SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?,'inPage',seq>?)) AS rows
    FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE seq>? OR player=? ORDER BY pos,player)`;
   return rankPage(await single(db,query,end,id,id,start,start,id),'stage',offset)
+ }
+ if(Object.hasOwn(islandBoards,kind??'')){
+  const {score,extra}=islandBoards[kind];
+  // Saves from before the islands restarted join once their owner opens one.
+  const query=`WITH scores AS (
+   SELECT id AS player,${score} AS score,${extra} AS extra FROM player_saves
+   WHERE json_extract(data,'$.islandSeason')>0 AND ${score}>0
+  ), ranked AS (
+   SELECT player,score,extra,rank() OVER (ORDER BY score DESC,extra DESC) pos,
+    row_number() OVER (ORDER BY score DESC,extra DESC,player) seq FROM scores
+  )
+  SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'score',score,'extra',extra,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
+  FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE (seq>? AND seq<=?) OR player=? ORDER BY seq)`;
+  return rankPage(await single(db,query,id,start,end,start,end,id),'island',offset)
  }
  const cat=kind??'all';
  if(!['all','caro','bloom','arena','maze','pool'].includes(cat))return fail('Bảng xếp hạng không hợp lệ.');
