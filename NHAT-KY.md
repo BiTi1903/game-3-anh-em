@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Chỉnh mọi con số trong admin, làm lại giao diện admin (PR 35)
+
+- **Tab Con số.** Khoảng 1.950 số trong 80 nhóm sửa được ngay trên trang admin: thời gian trồng, ấp, làm việc và lặn, giá và giá nâng cấp, điểm vườn, mốc mở khóa theo cấp nhân vật, tầng, trứng và cá, số hạt giống, phần thưởng, EXP, nhiệm vụ, tỉ lệ hiếm, sức mạnh trong các trò chơi và vàng ban đầu.
+- **Có hiệu lực không cần phát hành.** Bấm Xuất bản là máy chủ dùng số mới. Người đang mở game nhận số mới sau lần lưu kế tiếp, người mở sau nhận ngay. Người đang chơi mất mạng lúc đổi số vẫn lưu được phần đã làm theo số cũ trong 7 ngày.
+- **Tìm và sửa nhanh.** Tìm có hoặc không dấu, lọc các số khác gốc, nhập thời gian bằng giây, phút, giờ hoặc ngày, nhân cả một cột, trả một số hay cả nhóm về gốc. Số sai khoảng hoặc sai thứ tự bị báo ngay tại ô và máy chủ cũng từ chối.
+- **Giao diện admin mới.** Trang đầu là ô "Bạn muốn chỉnh gì?" và sáu hòn đảo. Menu gồm Tổng quan, Con số, Quần áo, Mục chơi, Lời chào, Người chơi, Lịch sử, Thiết bị. Lịch sử ghi từng số cũ và mới kèm đơn vị, khôi phục được bản trước.
+- **Nơi đặt số.** Cách khai báo ở đầu `public/numbers.js`. Số của vườn và pet ở `public/farm-numbers.js`, `public/farm-catalog.js`, `public/pet-traits.js`; của hồ cá ở `public/reef-numbers.js`, `public/aquarium.js`; của cửa hàng ở `public/shop-numbers.js`; các trò chơi giữ số trong tệp của mình. Máy chủ đọc qua `worker/numbers.js`.
+- Số gốc không đổi so với trước. Pet đã thức tỉnh giữ cấp 10 dù admin nâng mốc EXP.
+- Chưa đưa vào admin: lượng gam nguyên liệu trong Tiệm Bếp (gắn với hình món), số ô tối đa của kho và lò (gắn với bố cục màn hình), và các số cám, đói, phần ăn của cá đang được làm lại ở phần việc khác. Mã quà giữ nguyên, chỉ số vàng của quà sửa được.
+- Đã chạy lint, build, 6 kịch bản giao diện, bài test máy chủ mới (`tests/numbers-server.test.mjs`) và toàn bộ bài test: 414 đạt, 7 bài hỏng đều đã hỏng sẵn trên `main`. Đã thử trên trình duyệt: đổi một số trong admin, trang game đang mở nhận số mới sau khoảng 20 giây.
+- Chưa kiểm tra: điện thoại thật, ứng dụng Android, đổi số trên máy chủ thật. Không thay APK.
+
 ## 23/12/2026 · Bảng nâng cấp đảo dễ hiểu, đảo đẹp dần theo cấp, thêm Sổ giải thích (PR 34)
 
 - **Bảng nâng cấp đảo** viết lại (`islandSheet` trong `public/pet-glossary.js`): đảo đang cho gì, rồi muốn lên cấp sau cần những gì, còn thiếu bao nhiêu. Không còn xem trước cấp sau cho gì. Nâng xong hiện hình đảo mới và những gì vừa được thêm.
