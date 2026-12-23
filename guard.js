@@ -1,13 +1,13 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule} from './guard-data.js?v=c2c47ab49d8e';
-import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating} from './guard-rules.js?v=c2c47ab49d8e';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan} from './guard-progress.js?v=c2c47ab49d8e';
-import {guardArt,foePicture,plantPictures,roadMap} from './guard-art.js?v=c2c47ab49d8e';
-import {petGrades} from './pet-traits.js?v=c2c47ab49d8e';
-import {petData} from './guard-pets.js?v=c2c47ab49d8e';
-import {advanceTasks} from './growth.js?v=c2c47ab49d8e';
-import {gameDate} from './clock.js?v=c2c47ab49d8e';
-import {produce} from './planters.js?v=c2c47ab49d8e';
-import {preset} from './preferences.js?v=c2c47ab49d8e';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule} from './guard-data.js?v=0475e9fc674b';
+import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating} from './guard-rules.js?v=0475e9fc674b';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan} from './guard-progress.js?v=0475e9fc674b';
+import {guardArt,foePicture,plantPictures,roadMap} from './guard-art.js?v=0475e9fc674b';
+import {petGrades} from './pet-traits.js?v=0475e9fc674b';
+import {petData} from './guard-pets.js?v=0475e9fc674b';
+import {advanceTasks} from './growth.js?v=0475e9fc674b';
+import {gameDate} from './clock.js?v=0475e9fc674b';
+import {produce} from './planters.js?v=0475e9fc674b';
+import {preset} from './preferences.js?v=0475e9fc674b';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={

@@ -1,24 +1,25 @@
-import {whenIdle} from './render-idle.js?v=c2c47ab49d8e';
-import {outingScene} from './outing-scene.js?v=c2c47ab49d8e';
-import {changeCharm} from './island-companion.js?v=c2c47ab49d8e';
-import {present} from './frame-meter.js?v=c2c47ab49d8e';
-import {park} from './park.js?v=c2c47ab49d8e';
-import * as T from './three.module.min.js?v=c2c47ab49d8e';
-import {studio,group} from './models.js?v=c2c47ab49d8e';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=c2c47ab49d8e';
-import {constrained} from './render.js?v=c2c47ab49d8e';
-import {offscreen} from './preview-queue.js?v=c2c47ab49d8e';
-import {picture} from './picture.js?v=c2c47ab49d8e';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=c2c47ab49d8e';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=c2c47ab49d8e';
-import {assemble} from './model-pack.js?v=c2c47ab49d8e';
-import {loadModel,readyModel} from './model-store.js?v=c2c47ab49d8e';
-import {petAura,auraTime} from './pet-aura.js?v=c2c47ab49d8e';
-import {petGrowth} from './pets.js?v=c2c47ab49d8e';
-import {petGrade} from './pet-traits.js?v=c2c47ab49d8e';
-import {prismScale} from './pet-prism.js?v=c2c47ab49d8e';
-import {titanReach,titanTone} from './pet-titans.js?v=c2c47ab49d8e';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=c2c47ab49d8e';
+import {whenIdle} from './render-idle.js?v=0475e9fc674b';
+import {outingScene} from './outing-scene.js?v=0475e9fc674b';
+import {changeCharm} from './island-companion.js?v=0475e9fc674b';
+import {present} from './frame-meter.js?v=0475e9fc674b';
+import {park} from './park.js?v=0475e9fc674b';
+import * as T from './three.module.min.js?v=0475e9fc674b';
+import {studio,group} from './models.js?v=0475e9fc674b';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=0475e9fc674b';
+import {constrained} from './render.js?v=0475e9fc674b';
+import {offscreen} from './preview-queue.js?v=0475e9fc674b';
+import {picture} from './picture.js?v=0475e9fc674b';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=0475e9fc674b';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=0475e9fc674b';
+import {islandEffects} from './island-fx.js?v=0475e9fc674b';
+import {assemble} from './model-pack.js?v=0475e9fc674b';
+import {loadModel,readyModel} from './model-store.js?v=0475e9fc674b';
+import {petAura,auraTime} from './pet-aura.js?v=0475e9fc674b';
+import {petGrowth} from './pets.js?v=0475e9fc674b';
+import {petGrade} from './pet-traits.js?v=0475e9fc674b';
+import {prismScale} from './pet-prism.js?v=0475e9fc674b';
+import {titanReach,titanTone} from './pet-titans.js?v=0475e9fc674b';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=0475e9fc674b';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -209,6 +210,7 @@ export function habitatScene(user){
  function landscape(){
   if(!bakeLand||!rebuild)return;
   scenery(true);
+  if(effects)effects.root.visible=false;
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
   try{
@@ -243,6 +245,19 @@ export function habitatScene(user){
    for(const {root} of visible)root.visible=true;
    scenery(false)
   }
+ }
+ // The effects of an upgraded island move with the pets, over the baked ground.
+ let effects,effectsKey;
+ function liven(t,show){
+  const rank=+host.dataset.rank,next=[area,rank,rx,rz].join('/');
+  // They join once the island and its pets stand, never in the same frame.
+  if(show&&!renderer.cpu&&next!==effectsKey&&!pending.length&&!host.hasAttribute('data-arriving')){
+   effects?.dispose();effectsKey=next;effects=islandEffects(area,rank,rx,rz,small);
+   if(effects)scene.add(effects.root)
+  }
+  if(!effects)return;
+  effects.root.visible=show&&next===effectsKey;
+  effects.animate(t,canvas.height*camera.zoom/(camera.top-camera.bottom),motion.matches)
  }
  let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  // While the player zooms, tilts or pans, the ground makes do with fewer pixels
@@ -805,6 +820,7 @@ export function habitatScene(user){
   }
   if(shadows)shadows.instanceMatrix.needsUpdate=true;
   if(quest)quest.paint(reduced?0:t,rx,rz,width,height);
+  liven(reduced?0:t,!waiting&&!quest);
   renderer.render(scene,camera);
   quest?.hide();
   gate.submitted();present(canvas,now);
@@ -1037,7 +1053,7 @@ export function habitatScene(user){
    top.position.y=18;top.up.set(0,0,-1);top.lookAt(0,0,0);
    const background=scene.background;scene.background=null;
    const visible=[];
-   for(const {root} of actors.values())if(root.visible){visible.push(root);root.visible=false}
+   for(const {root} of [...actors.values(),...effects?[effects]:[]])if(root.visible){visible.push(root);root.visible=false}
    try{
     scenery(true);if(shadows)shadows.visible=false;renderer.render(scene,top);
     sheet.getContext('2d').drawImage(canvas,0,0,sheet.width,sheet.height)
@@ -1158,7 +1174,7 @@ export function habitatScene(user){
    settle=a.reactUntil+500;dirty=true;wake();move(a,kind)
   },
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
-   clearLands();bitmap?.close();scenery(true);shadows?.dispose();
+   effects?.dispose();clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(a.rig&&!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);closeKit?.dispose(new T.Group());distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }

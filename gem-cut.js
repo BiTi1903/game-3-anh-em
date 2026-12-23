@@ -1,4 +1,4 @@
-import {BufferGeometry,Float32BufferAttribute} from './three.module.min.js?v=c2c47ab49d8e';
+import {BufferGeometry,Float32BufferAttribute} from './three.module.min.js?v=0475e9fc674b';
 
 // Local +Z points towards the viewer. Independent triangles give each facet a
 // flat normal, so the highlights travel across the crown as the avatar turns.

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=c2c47ab49d8e';
+import * as T from './three.module.min.js?v=0475e9fc674b';
 
 // Light around the companions of the highest rank. Everything here
 // moves in the shader. A frame costs one uniform and one draw call per animal.
