@@ -2,6 +2,23 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Điểm vườn tính theo từng loại cây, giúp bạn bè cũng được điểm, trồng và ấp lâu hơn (PR @@)
+
+- **Điểm vườn.** Trước đây điểm càng cao thì mỗi điểm càng cần nhiều cây. Nay mỗi chậu trả một số điểm cố định theo giống: cà rốt 1, lúa mì 2, dâu 4, bắp 6, táo 10, bí 12, nho 15, hướng dương 20, dâu tinh tú 20, thanh long 30, đào 35, việt quất 45, sen nguyệt 55, sen trắng 60, quả phượng 90 (cột `points` trong `public/farm-catalog.js`).
+- **Giúp bạn bè.** Tưới giúp hoặc tặng thức ăn ở Ghé thăm được 20 điểm mỗi bạn, tối đa 10 bạn mỗi ngày (`helpFriend` trong `public/farm.js`). Máy chủ chỉ cộng khi lượt giúp đã gửi thật (`readInbox` trong `worker/world.js`).
+- **Mốc mở khóa đổi theo thang điểm mới**, công sức trồng tương đương: tầng 2 đến 5 từ 6, 18, 40, 75 thành 10, 80, 1.400, 7.500. Trứng cao nhất từ 381 thành 95.000. Mọi mốc nằm ở `gates` trong `public/farm-catalog.js` và cột `need`.
+- **Người chơi cũ** được đổi điểm một lần sang thang mới (`gardenScore`, dấu `scoreRule` trong bản lưu), không mất điểm, tầng, hàng chậu, pet hay thứ đã mở. BXH và trang admin đọc cùng cách đổi.
+- **Thời gian trồng lâu hơn khoảng 3,3 lần:** cà rốt 18 giây thành 1 phút, bắp 108 giây thành 6 phút, nho 4 phút 48 thành 15 phút, việt quất 12 thành 45 phút, sen trắng 18 phút thành 1 giờ.
+- **Ấp trứng lâu gấp 4 lần ở mọi phẩm:** từ 12 giây đến 45 phút thành 48 giây đến 3 giờ. Trứng đang ấp giữ giờ cũ.
+- **Pet bố mẹ** chỉ còn là điều kiện từ phẩm Huyền thoại (tên đỏ) trở lên (`parentsNeeded` trong `public/pet-traits.js`). Phẩm thấp hơn chỉ cần điểm vườn, sao và thử thách.
+- **Số hạt giống theo từng loại** hiện ở góc thẻ khi gieo và trong thư viện giống: `∞` là hạt không giới hạn, `×N` là số chậu còn đủ hạt.
+- Bảng "Cách kiếm điểm vườn" và "Hành trình lên mây" viết lại theo cách tính mới.
+- **Chỉnh trong admin:** các nhóm `garden.crops`, `garden.gates`, `garden.help`, `garden.seeds`, `garden.seedPrice`, `pets.eggs`, `pets.hatching`, `pets.trials`.
+- **Bước đóng gói** `scripts/build.mjs` ghép máy chủ bằng esbuild, vì cách ghép tự viết không hiểu các kiểu import và export mà bảng số dùng.
+- Lựa chọn khi làm: "pet đỏ" hiểu là Huyền thoại vì phẩm này có tên màu đỏ trong game. Phần ăn và sao từ mỗi chậu giữ nguyên, nên trồng lâu hơn thì kiếm chậm hơn. EXP nhân vật mỗi chậu tăng theo thời gian trồng.
+- Đã chạy lint, build, đóng gói thử Worker, 12 kịch bản giao diện, toàn bộ 418 bài test vì thay đổi chạm nhiều nơi: 411 đạt, 7 bài hỏng đều đã hỏng sẵn trên `main` (trước khi sửa là 16).
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, giúp bạn giữa hai tài khoản thật trên máy chủ. Nhịp chơi tính từ bảng số, chưa đo trên người chơi thật. Không thay APK.
+
 ## 23/12/2026 · Dọn code dư, code trùng và file rác (PR 32)
 
 Không đổi cách chơi, hình ảnh hay bản lưu.
