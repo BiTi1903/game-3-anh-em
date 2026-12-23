@@ -1,18 +1,18 @@
-import {welcomeFilm,firstTrailer} from './welcome-film.js?v=0731d640e9bb';
-import {remember,remembered,forget,recalled} from './remember.js?v=0731d640e9bb';
-import {mergeProgress} from './save-merge.js?v=0731d640e9bb';
-import {followServer} from './clock.js?v=0731d640e9bb';
-import {site,loadSettings} from './site.js?v=0731d640e9bb';
+import {welcomeFilm,firstTrailer} from './welcome-film.js?v=559273b3b526';
+import {remember,remembered,forget,recalled} from './remember.js?v=559273b3b526';
+import {mergeProgress,mergePartial} from './save-merge.js?v=559273b3b526';
+import {followServer} from './clock.js?v=559273b3b526';
+import {site,loadSettings} from './site.js?v=559273b3b526';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=0731d640e9bb';
-import {deviceFields} from './preferences.js?v=0731d640e9bb';
-import {installButton,bindInstall} from './mobile.js?v=0731d640e9bb';
-import {symbol} from './symbols.js?v=0731d640e9bb';
-const loadPlayer=()=>import('./player.js?v=0731d640e9bb');
+import {progressSender} from './activity.js?v=559273b3b526';
+import {deviceFields} from './preferences.js?v=559273b3b526';
+import {installButton,bindInstall} from './mobile.js?v=559273b3b526';
+import {symbol} from './symbols.js?v=559273b3b526';
+const loadPlayer=()=>import('./player.js?v=559273b3b526');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -26,7 +26,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=0731d640e9bb'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=559273b3b526'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -171,7 +171,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=0731d640e9bb'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=559273b3b526'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -259,13 +259,14 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',payload));
- let autoRecover=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
+ let autoRecover=false,recoverTimer=0,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
  function onExpired(){
   if(expired&&kickedShown)return;
   expired=true;kickedShown=true;
-  clearTimeout(timer);
+  clearTimeout(timer);clearTimeout(recoverTimer);
   forget().catch(()=>{});
-  remove(cacheKey);
+  // Keep unsaved local edits so signing back in can resume and merge them.
+  if(dirty)cache();else remove(cacheKey);
   onKick();
   update('Tài khoản đã được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn.');
   panel('Phiên đăng nhập đã kết thúc','<div class="cardForm"><p>Tài khoản này vừa được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn. Đăng nhập lại để tiếp tục chơi và bảo vệ tiến độ.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>','account')
@@ -353,19 +354,22 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   if(expired)return;
   if(!canSync()){pendingPull=true;return}
   if(stale&&dirty&&!force){pendingPull=true;return}
+  clearTimeout(recoverTimer);
   pendingPull=false;lastPull=Date.now();
   const at=rev;
   const r=await api('latest',{rev:force||stale?0:at});
-  if(!r.data||r.rev<at||expired)return;
+  if(!r.data||r.rev<at||expired){if(force){autoRecover=false;if(dirty)timer=setTimeout(upload,300)}return}
   const {player}=await loadPlayer();
   if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
   const latest=progressData(player(r.data));
-  const merged=force||!dirty?{data:latest,steps:[]}:
-   mergeProgress(baseline&&JSON.parse(baseline),progressData(user),latest,user._steps)||{data:latest,steps:[]};
-  const fellBack=!force&&dirty&&merged.data===latest;
-  const recovered=autoRecover||fellBack;
-  if((force||fellBack)&&dirty){
+  const base=baseline&&JSON.parse(baseline),local=progressData(user);
+  const exact=!force&&dirty?mergeProgress(base,local,latest,user._steps):null;
+  const partial=!force&&dirty&&!exact?mergePartial(base,local,latest,user._steps):null;
+  const merged=force||!dirty?{data:latest,steps:[],dropped:force&&dirty}:
+   exact?{...exact,dropped:false}:partial||{data:latest,steps:[],dropped:true};
+  const dropped=!!merged.dropped;
+  if(dropped&&dirty){
    const pending=localStorage.getItem(cacheKey);
    if(pending)localStorage.setItem(cacheKey+'.previous',pending)
   }
@@ -377,15 +381,16 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   conflict=autoRecover=stale=false;retry=null;clearTimeout(timer);
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,300)}else remove(cacheKey);
-  update(dirty?'Đang tự động lưu…':'Đã tự động lưu trên máy chủ');
-  refreshed();toast(recovered?'Đã tự động đồng bộ theo máy chủ':'Đã cập nhật tiến độ mới nhất')
+  update(dirty?'Đang tự động lưu…':dropped?'Đã khôi phục theo bản chuẩn máy chủ':'Đã tự động lưu trên máy chủ');
+  refreshed();toast(dropped?'Bản lưu bị lệch máy chủ · đã khôi phục bản chuẩn':dirty?'Đã tự gộp thay đổi mới nhất':'Đã cập nhật tiến độ mới nhất')
  }
  function checkLatest(force=false){
   if(pulling)return force?pulling.then(()=>{if(autoRecover)return checkLatest(true)}):pulling;
   if(expired||inFlight||checking||retry)return;
   pulling=pull(force).catch(e=>{
    if(e.status===401){onExpired();return}
-   update(e.status?e.message:'Chưa kết nối được máy chủ. Sẽ tự thử lại khi có mạng.')
+   update(e.status?e.message:'Chưa kết nối được máy chủ. Sẽ tự thử lại khi có mạng.');
+   if(autoRecover){clearTimeout(recoverTimer);recoverTimer=setTimeout(()=>checkLatest(true),8000)}
   }).finally(()=>{pulling=null});
   return pulling
  }
@@ -425,6 +430,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=0731d640e9bb'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=559273b3b526'),loadStyles()]);
  openRecovery(api,account,backup)
 }
