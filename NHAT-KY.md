@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Hiệu ứng riêng cho từng pet và cá ngũ sắc (PR #PRNUM)
+
+- **15 pet ngũ sắc, mỗi con một quyền năng** (`public/pet-aura.js`, bảng `spells`). Trước đây con nào cũng chung một vòng hào quang. Nay có bảy loại: lửa (Hỏa Long, Linh Miêu), băng và tinh thể (Băng Phượng, Kiếm Long), nước xoáy (Cá Đuối, Long Ngư, Linh Quy), sét (Bạo Chúa, Thần Long), hoa lá (Kỳ Lân Ngọc Diệp, Cổ Long), vòng chú (Kỳ Lân Thất Bảo, Tam Giác Long), lông vũ (Sư Ưng, Phượng Hoàng). Mỗi loại có vật bay riêng: tàn lửa, bông tuyết, bong bóng, cánh hoa, chữ chú, lông vũ.
+- Vuốt ve, chơi hoặc bấm Múa ngũ sắc thì quyền năng bung to, vòng phép hiện dưới chân, cột sáng phun lên. Trên đảo vòng phép chỉ hiện lúc này, vì vòng nằm yên dưới chân nghĩa là pet đang được chọn.
+- **9 cá ngũ sắc** (`public/reef-spells.js`, tệp mới): dải lụa, ngân hà, lửa hoặc nước uốn theo đường bơi, kèm bong bóng, cánh hoa, bướm, sao, lông vũ. Chạm cá thì có vòng nước xoáy quanh thân lúc cá lộn. Không nhấp nháy. Cả bể dùng một lượt vẽ.
+- Hàm nhiễu, chữ chú, ngôi sao, lông vũ và tia sét trong `public/spell-shapes.js` (tệp mới) phỏng theo bộ mã mở Eteru-ThreeJS-VFX của SunneV, giấy phép Apache 2.0, đã viết gọn lại cho game. Giấy phép ở `public/eteru-LICENSE.txt`. Không đưa thư viện đó vào game.
+- Máy không có chip đồ họa không có hiệu ứng này. Máy bật giảm chuyển động thì bể cá không có dải theo cá.
+- Đo bằng trình duyệt vẽ bằng CPU: hiệu ứng của bốn pet trên một đảo tốn 3,4 → 6,6 phần nghìn giây mỗi khung hình, bể có bốn cá ngũ sắc 6,3 → 7,5. Lint, build và 75 bài test liên quan đều đạt.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Tải video trước đăng nhập, gom gói hình và mô hình (đẩy thẳng main, không có PR)
 
 - Lần đầu mở game, màn Tải tài nguyên hiển thị phần trăm và dung lượng của đúng một trailer 4K theo chiều màn hình. Chờ tải đủ khoảng 48,3 MB và kiểm tra phim trước khi phát. Mạng bị ngắt thì hiện Tải lại, tự thử lại khi mạng trở về. Tải dở chưa đánh dấu hoàn tất. Vẫn giữ lối vào bằng liên kết mời, phiên đã đăng nhập, giảm chuyển động và tiết kiệm dữ liệu.

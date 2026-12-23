@@ -18,7 +18,7 @@ import {petAura,auraTime} from './pet-aura.js';
 import {petGrowth} from './pets.js';
 import {petGrade} from './pet-traits.js';
 import {prismScale} from './pet-prism.js';
-import {titanReach,titanTone} from './pet-titans.js';
+import {titanReach} from './pet-titans.js';
 import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
@@ -403,7 +403,7 @@ export function habitatScene(user){
   if(!a.aura){
    const size=group(a.body);
    size.scale.setScalar((1.36+.128*petGrowth(a.grade))*prismScale);
-   a.aura=petAura(size,{grade:a.grade,mastery:a.mastery,lite:true,ground:false,tone:titanTone[a.id]})
+   a.aura=petAura(size,a.id,{grade:a.grade,mastery:a.mastery,lite:true,ground:false})
   }
   if(a.rig?.aura)a.rig.aura.visible=false;
   return a
