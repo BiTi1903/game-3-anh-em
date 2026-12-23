@@ -1,5 +1,5 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=088c3e386101';
-import {enableMeter} from './frame-meter.js?v=088c3e386101';
+import {assetSettings,bindAssets} from './asset-panel.js?v=4a059017f408';
+import {enableMeter} from './frame-meter.js?v=4a059017f408';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -55,7 +55,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;
  const authBtn=offline?(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary')):act('signout','Đăng xuất','light primary');
  panel('Cài đặt','<div class="preferences"><div class="quality"><b>Chất lượng hình ảnh</b><div>'+quality+'</div><small>Mức '+(document.body.dataset.graphics==='speed'?'Thấp · ưu tiên độ mượt (tối đa 60 FPS)':'Cao · tăng chi tiết, mở khóa tới 90 FPS trên máy mạnh')+'</small>'+option('showFps')+'</div>'+list+assetSettings()+gift+'</div>'+
-  (user.islandArchive?act('oldIslands','Khôi phục vườn, pet và cá cũ','light primary'):'')+act('help','Cách chơi','light primary')+authBtn,'settings');
+  act('help','Cách chơi','light primary')+authBtn,'settings');
  bindAssets(modal);
  modal.querySelector('.body').scrollTop=scroll;
  const giftForm=modal.querySelector('.giftForm');

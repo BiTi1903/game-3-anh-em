@@ -1,20 +1,20 @@
-import {welcomeFilm,firstTrailer} from './welcome-film.js?v=088c3e386101';
-import {remember,remembered,forget,recalled} from './remember.js?v=088c3e386101';
-import {mergeProgress,mergePartial} from './save-merge.js?v=088c3e386101';
-import {followServer} from './clock.js?v=088c3e386101';
-import {site,loadSettings} from './site.js?v=088c3e386101';
+import {welcomeFilm,firstTrailer} from './welcome-film.js?v=4a059017f408';
+import {remember,remembered,forget,recalled} from './remember.js?v=4a059017f408';
+import {mergeProgress,mergePartial} from './save-merge.js?v=4a059017f408';
+import {followServer} from './clock.js?v=4a059017f408';
+import {site,loadSettings} from './site.js?v=4a059017f408';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=088c3e386101';
-import {deviceFields} from './preferences.js?v=088c3e386101';
-import {installButton,bindInstall} from './mobile.js?v=088c3e386101';
-import {symbol} from './symbols.js?v=088c3e386101';
+import {progressSender} from './activity.js?v=4a059017f408';
+import {deviceFields} from './preferences.js?v=4a059017f408';
+import {installButton,bindInstall} from './mobile.js?v=4a059017f408';
+import {symbol} from './symbols.js?v=4a059017f408';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=088c3e386101';
-const loadPlayer=()=>import('./player.js?v=088c3e386101');
+export {dismissOutside} from './dismiss.js?v=4a059017f408';
+const loadPlayer=()=>import('./player.js?v=4a059017f408');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -28,7 +28,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=088c3e386101'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=4a059017f408'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -56,7 +56,7 @@ export function roomHeaders(op){
 }
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
- const auth=op==='latest'||op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const auth=op==='latest'||op==='receipt'||op==='save'?{'X-Game-Session':session}:{};
  const sent=performance.now();
  const response=await fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/profile',{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
@@ -173,7 +173,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=088c3e386101'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=4a059017f408'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -401,9 +401,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   save();await inFlight;if(dirty&&!expired)await upload()
  }
  function account(){
-  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p><p>Tiến độ được tự động lưu và đồng bộ liên tục với máy chủ. Mỗi tài khoản chỉ đăng nhập trên một thiết bị cùng lúc.</p>'+
+  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p><p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
-   act('backup','Lấy mã khôi phục','light primary')+act('signout','Đăng xuất','light primary')+'</div>','account');
+   act('signout','Đăng xuất','light primary')+'</div>','account');
   update(status)
  }
  const resumeSync=()=>{if(expired)return;if(autoRecover)checkLatest(true);else if(dirty)upload();else checkLatest()};
@@ -426,12 +426,12 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    return rev
   },
   confirmPayment(next){rev=Math.max(rev,next)},
-  actions:{account,backup:()=>recovery(api,loginName,true),reenter:async()=>{await forget();location.reload()},
+  actions:{account,reenter:async()=>{await forget();location.reload()},
   signout:async()=>{if(!expired)await flush();await forget();remove('anh3.lastName');location.reload()}
  }}
 }
 
-async function recovery(api,account,backup=false){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=088c3e386101'),loadStyles()]);
- openRecovery(api,account,backup)
+async function recovery(api,account){
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=4a059017f408'),loadStyles()]);
+ openRecovery(api,account)
 }

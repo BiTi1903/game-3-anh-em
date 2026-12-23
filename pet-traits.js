@@ -1,4 +1,4 @@
-import {rareEffort,rareScore} from './farm-catalog.js?v=088c3e386101';
+import {rareEffort,rareScore} from './farm-catalog.js?v=4a059017f408';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
