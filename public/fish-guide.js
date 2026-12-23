@@ -4,7 +4,7 @@ import {previewQueue} from './preview-queue.js';
 import * as T from './three.module.min.js';
 import {studio} from './models.js';
 import {software} from './render.js';
-import {swimmer} from './reef-models.js';
+import {swimmer,flat} from './reef-models.js';
 import {gradeName} from './grade-name.js';
 import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
 
@@ -30,7 +30,7 @@ export function specimenStudio(){
  function picture(key){
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
-  model.root.rotation.set(id===9||id===28?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
+  model.root.rotation.set(flat(id)?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
   // Read these positions directly to avoid skinning a second time for bounds.

@@ -30,7 +30,7 @@ test('Old profiles keep farm inventory and kitchen timers but start with an empt
 });
 
 test('Every species can be hatched once, in dependency order, and trained to level ten',()=>{
- let u=player({farm:{harvests:390,stars:1500,food:3200,trips:30,jobs:42,delivered:39,stock:Array(15).fill(180)}}),now=1000;
+ let u=player({farm:{harvests:390,stars:2300,food:3800,trips:30,jobs:42,delivered:39,stock:Array(15).fill(180)}}),now=1000;
  assert.equal(eggs.length,options.find(o=>o.slot===32).list.length-1);
  assert.equal(canBreed(u.farm,eggs.at(-1)),false);
  for(const [i,e] of eggs.entries()){

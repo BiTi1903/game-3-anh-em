@@ -429,7 +429,7 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
 }
 
 /* Both portraits and pets on the island choose a resident. Tapping empty ground calls the chosen pet over. */
-.skyFarm .petIcon{display:block;flex:none;width:46px;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;pointer-events:none}
+.skyFarm .petIcon{display:block;flex:none;width:46px;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:700% 700%;pointer-events:none}
 body #modal.farmView .atHome .clearing:not(.guestIsland) .wanderer{pointer-events:auto;cursor:pointer}
 body #modal.farmView .skyFarm.atHome .zoneWork{position:absolute;inset:0;translate:none;width:100%;height:100%;display:block;pointer-events:none}
 body #modal.farmView .atHome .petDock{

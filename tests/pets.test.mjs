@@ -58,7 +58,7 @@ test('Pet evolution follows feeding progress for every companion and does not al
   for(let id=1;id<options[32-7].list.length;id++){
    const pet=s.petModel(scene,id,grade);
    pet.animate(.53);
-   assert.equal(pet.scale.x,petGrade(id)===4?(1.36+.128*stage)*1.2:id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
+   assert.equal(pet.scale.x,petGrade(id)===4?(1.36+.128*stage)*2:id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
    const [y,span]=petFrame(id,grade);
    const bounds=new Box3().setFromObject(pet,true);
    if(id<8)assert.ok(bounds.max.y<.85);
@@ -266,9 +266,9 @@ test('Pet diets and simultaneous island jobs remain independent across saves and
  const wrong=structuredClone(_steps);
  wrong[1][2]=1;
  assert.equal(await validWorld(null,'local',previous,next,wrong,now+60000,now),false);
- // All 32 residents can work at once. A tied finish time must not merge jobs.
+ // All residents can work at once. A tied finish time must not merge jobs.
  const ids=eggs.map(e=>e.pet);
- const full={farm:gardenState({nursery:2,harvests:250,hatched:ids,stock:crops.map(()=>10)})};
+ const full={farm:gardenState({nursery:2,harvests:250,hatched:ids,stock:crops.map(()=>12)})};
  for(const id of ids)assert.ok(tend(full,id,'work',homeFor(id),0,now));
  assert.equal(new Set(ids.map(id=>petWork[id])).size,ids.length);
  assert.deepEqual(full.farm.homes.map(list=>list.length),habitats.map(h=>h.pets.length));
