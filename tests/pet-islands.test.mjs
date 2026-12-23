@@ -159,11 +159,12 @@ test('The living effects grow with each level and stay light',()=>{
   let last=0;
   for(let rank=2;rank<=5;rank++){
    const {narrow,depth}=islandSpan(rank),full=islandEffects(area,rank,narrow,depth),calm=islandEffects(area,rank,narrow,depth,true);
-   assert.ok(full.count>last&&full.count<460,area+' '+rank+' '+full.count);
+   const size=full.count+full.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
+   assert.ok(size>last&&size<8000&&full.count<460,area+' '+rank+' '+size+' '+full.count);
    assert.ok(calm.count<full.count*.75);
-   assert.ok(full.root.children.length<=rank);
+   assert.ok(full.root.children.length<=rank+1);
    for(const {geometry} of full.root.children)for(const a of Object.values(geometry.attributes))assert.ok(a.array.every(Number.isFinite));
-   last=full.count;full.dispose();calm.dispose()
+   last=size;full.dispose();calm.dispose()
   }
  }
 });

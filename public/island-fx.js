@@ -1,20 +1,23 @@
 import * as T from './three.module.min.js';
-import {islandSpan} from './pet-islands.js';
+import {islandSpan,wobble} from './pet-islands.js';
 import {islets} from './island-grand.js';
 import {terraces,palaceZ,falls} from './island-realm.js';
+import {travellers,travelVertex,travelFragment,shield,airborne,leapSpeed} from './island-travel.js';
 import {yardZ} from './island-ranks.js';
 
 // Living effects of an upgraded island. They move on the graphics chip, in at
-// most five draw calls, so they also run over the still picture of the ground
+// most six draw calls, so they also run over the still picture of the ground
 // that phones keep behind the pets.
 //  2 butterflies, bubbles, leaves or fireflies
-//  3 running waterfalls with mist, shafts of light over the manor
+//  3 running waterfalls with mist, shafts of light over the manor, and life
+//    outside the island: surf, boats, birds and leaping fish (island-travel.js)
 //  4 a magic circle turns in the yard, ribbons of light wind around the castle
-//  5 a dragon circles the palace, clouds drift past the floating island
+//  5 a dragon circles the palace, clouds stream past the floating island,
+//    shooting stars over the night island
 const tau=Math.PI*2,sides=[-1,1];
-const TWINKLE=0,FALL=1,RISE=2,ORBIT=3,SPRAY=4,FLUTTER=5;
+const TWINKLE=0,FALL=1,RISE=2,ORBIT=3,SPRAY=4,FLUTTER=5,SPLASH=6;
 const GLOW=0,SPARK=1,PETAL=2,WINGS=3,BUBBLE=4,DROP=5;
-const FLOW=0,CIRCLE=1,BEAM=2,CLOUD=3;
+const FLOW=0,CIRCLE=1,BEAM=2,CLOUD=3,SURF=4,METEOR=5,RIPPLE=6;
 const looks=[
  {drift:[0xffffff,0xffa9cf,0xffe07a],air:[0xffef9a,0xffffff,0xffb7dc],magic:0xfff07a,trail:[0xffe66b,0x7dffb0,0xff9ad0],water:0xe9fbff,cloud:0xffffff,
   dragon:[0x12b886,0xa8ffd0,0xffd34d,0xfff6c8]},
@@ -37,6 +40,7 @@ void main(){
  else if(kind<2.5){p+=vec3(reach.x*sin(f*6.283+phase*20.),reach.y*f,reach.z*f);fade=smoothstep(0.,.14,f)*smoothstep(1.,.66,f);turn=.12*sin(time+phase*9.);}
  else if(kind<3.5){float a=6.283*f;p+=vec3(reach.x*sin(a),reach.y*sin(a*2.+phase*6.),reach.z*cos(a));fade=.6+.4*sin(time*3.+phase*40.);}
  else if(kind<4.5){p+=vec3(reach.x*f,4.*reach.y*f*(1.-f),reach.z*f);fade=smoothstep(1.,.7,f);}
+else if(kind>5.5){f=f/speed/.9;p+=vec3(reach.x*f,4.*reach.y*f*(1.-f),reach.z*f);fade=step(f,1.)*smoothstep(1.,.6,f);}
 else{float a=time*speed*6.283+phase*6.283;p+=vec3(reach.x*sin(a),reach.y*sin(a*2.3+phase),reach.z*cos(a*1.4));turn=.5*sin(a*1.7);flap=.25+.75*abs(sin(time*9.+phase*30.));}
  vTint=tint;vLook=vec4(look.y,fade,turn,flap);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -69,7 +73,9 @@ const sheetVertex=`
 attribute vec3 color,info;uniform float time;varying vec2 at;varying vec3 vTint;varying vec2 what;
 void main(){
  at=uv;vTint=color;what=info.xy;vec3 p=position;
- if(info.x>2.5)p.x+=info.z*sin(time*.11+info.y*6.283);
+ if(info.x>4.5){what.y=fract(info.y+time*info.z)/info.z;if(info.x<5.5)p+=vec3(-6.,-2.7,0.)*what.y;}
+ else if(info.x>3.5)what.y=info.y;
+ else if(info.x>2.5)p.x+=info.z>1.?info.z*(fract(time*.014+info.y)-.5):info.z*sin(time*.11+info.y*6.283);
  else if(info.x>1.5)p.x+=(uv.y*uv.y)*info.z*sin(time*.35+info.y*6.283);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
@@ -98,6 +104,17 @@ void main(){
   float x=abs(at.x-.5)*2.;
   a=pow(max(0.,1.-x),1.7)*pow(1.-at.y,1.25)*smoothstep(0.,.05,at.y)*(.55+.25*sin(time*1.1+what.y*20.));
   a+=.5*pow(max(0.,1.-x*4.),2.)*pow(1.-at.y,2.)*smoothstep(0.,.05,at.y);a*=.8;solid=.12;
+ }else if(what.x>5.5){
+  float r=length(at-.5)*2.,age=what.y/1.7;
+  a=age>1.?0.:(line(r-.15-.8*age,.05)+.6*line(r-.7*age,.03))*(1.-age)*step(r,1.);solid=.8;
+ }else if(what.x>4.5){
+  float x=abs(at.y-.5)*2.,age=what.y/1.2;
+  a=age>1.?0.:pow(max(0.,1.-x),2.)*pow(1.-at.x,1.6)*sin(3.1416*age);ink=mix(ink,vec3(1.),smoothstep(.4,.9,a));solid=.3;
+ }else if(what.x>3.5){
+  // Lines of foam run to the shore and break up.
+  float g=at.x*6.2832,run=at.y*2.4+time*.17+.1*sin(g*7.)+.07*sin(g*13.+1.),row=floor(run),w=fract(run);
+  a=smoothstep(.5,.62,w)*smoothstep(.78,.66,w)*(.55+.45*sin(g*(17.+4.*sin(row*7.))+row*5.));
+  a*=smoothstep(0.,.12,at.y)*pow(1.-at.y,.6);solid=.85;
  }else{
   vec2 p=(at-.5)*vec2(3.2,1.6);
   float d=blob(p,vec2(0.,.05),.72)+blob(p,vec2(-.72,-.18),.6)+blob(p,vec2(.7,-.15),.62)+blob(p,vec2(.3,.22),.5)+blob(p,vec2(-1.12,-.3),.38)+blob(p,vec2(1.15,-.28),.4);
@@ -182,8 +199,9 @@ function dragonSkin([body,belly,mane,horn]){
  return geometry([['position',pos,3],['normal',nor,3],['color',rgb,3],['along',along,1]],idx)
 }
 
-// `calm` halves the amount of sparks on weak phones.
-export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false){
+// `calm` halves the amount of sparks on weak phones. `outer` is off for the
+// map pictures, which show the island alone.
+export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false,outer=true){
  if(!(rank>1))return null;
  const aqua=index===1,autumn=index===2,night=index===3,look=looks[index];
  const spots=[],reach=[],tint=[],path=[],kind=[],levels=terraces(rank),base=levels.at(-1)?.[2]||0,pz=palaceZ(rz),top=rank===5;
@@ -238,18 +256,34 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
   for(let i=0;i<many(20);i++)add(ORBIT,i%4?SPARK:GLOW,[0,base+1.9,pz],[1.9,.5,1.4],pick(look.air),span(.18,.32),.05,i/many(20))
  }
 
+ // Outside the island.
+ const outside=outer&&rank>2&&travellers(index,rank,rx,rz,calm);
+ if(outside){
+  for(const {at:[x,,z],way:[long,tall],phase,k} of outside.leaps)for(const [end,late] of [[-.5,0],[.5,airborne]]){
+   const cx=x+long*end*.72;
+   sheet(RIPPLE,look.water,(phase-late+1.03)%1,leapSpeed,1,1,(u,v,p)=>p.set(cx+(u-.5)*1.7*k,-.54,z+(v-.5)*1.7*k));
+   for(let i=0;i<many(10);i++)add(SPLASH,DROP,[cx+span(-.1,.1),-.5,z],[span(-.5,.5),span(.3,.75)*tall,span(-.2,.4)],pick([0xffffff,look.water]),span(.09,.17),leapSpeed,(phase-late+1.03)%1)
+  }
+  if(!top){
+   sheet(SURF,look.water,0,0,calm?64:96,1,(u,v,p)=>{const a=u*tau,r=wobble(a)*(1.13+.5*v);p.set(rx*r*Math.sin(a),-.535,rz*r*Math.cos(a))});
+   for(let i=0;i<many(24);i++){const a=rand()*tau,r=span(1.35,2.3);add(TWINKLE,SPARK,[rx*r*Math.sin(a),-.5,rz*r*Math.cos(a)],[0,0,0],look.water,span(.16,.3),span(.2,.5))}
+  }else{
+   for(let i=0;i<4;i++)cloud(0,[-1.2,.2,-2.9,1.6][i],[-rz-3,-rz-4,rz+1.4,-rz-5][i],[2.6,2,3,1.7][i],rx*3.4);
+   if(night)for(let i=0;i<3;i++){const x=span(.1,1)*rx,y=span(3.2,5),z=-rz-3;sheet(METEOR,look.air[i],rand(),.11+.03*i,1,1,(u,v,p)=>p.set(x+u*2.1-(v-.5)*.07,y+u*.95+(v-.5)*.16,z))}
+  }
+ }
+
  const root=new T.Group(),uniforms={time:{value:0},unit:{value:60}};
  const mesh=(Kind,shape,vertexShader,fragmentShader,order,more=blend,extra)=>{
   const m=new Kind(shape,new T.ShaderMaterial({uniforms:{...uniforms,...extra},vertexShader,fragmentShader,...more}));
   m.frustumCulled=false;m.renderOrder=order;root.add(m)
  };
  if(idx.length)mesh(T.Mesh,geometry([['position',at,3],['uv',uv,2],['color',rgb,3],['info',info,3]],idx),sheetVertex,sheetFragment,5,{...blend,side:T.DoubleSide});
+ if(outside){
+  const hide=new T.Mesh(shield(index,rank,rx,rz),new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}));hide.renderOrder=1;hide.frustumCulled=false;root.add(hide);
+  mesh(T.Mesh,outside.geometry,travelVertex,travelFragment,3,{side:T.DoubleSide})
+ }
  if(rank>3){
-  // The ground is only a picture, so an unseen post stands in for the home and
-  // hides what flies behind it.
-  const post=new T.LatheGeometry([[1.0,0],[1.0,.8],[.68,.86],[.62,1.35],[.4,1.5],[.02,2.4]].map(([r,y])=>new T.Vector2(r,y)),16);
-  post.translate(0,base,pz);
-  const hide=new T.Mesh(post,new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}));hide.renderOrder=1;root.add(hide);
   const p=[],q=[],c=[],o=[],ix=[],n=40;
   for(let k=0;k<3;k++){
    const ink=plain(look.trail[k]);

@@ -33,7 +33,7 @@ await atlasPage(async page=>{
    sunlight(scene);
    const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
-   const effects=islandEffects(i,rank,rx,rz);
+   const effects=islandEffects(i,rank,rx,rz,false,false);
    if(effects){scene.add(effects.root);effects.animate(3.4+i*.6,H/(2*tall))}
    renderer.render(scene,cam);effects?.dispose();
    sheet.width=W;sheet.height=H;

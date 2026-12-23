@@ -171,14 +171,6 @@ export function grand({solid,light,index,rx,rz,lz,k,rank,lite,shadow}){
   const a=s*(gap+(tau*.5-gap-.62)*u),b=v*tau,r=1.0*bend(a)+.015*Math.cos(b);
   p.set(rx*r*Math.sin(a),.35+.036*Math.sin(b),rz*r*Math.cos(a))
  },grade(...rail,.28,.37),null,false,s>0);
- if(aqua&&!top)for(const s of sides){
-  // Dolphins leap on both sides of the jetty.
-  const m=place(rx*s*.62,-.5,rz*1.27,s<0?0:Math.PI,1.05),at=v=>[-.5+1*v,.72*Math.sin(Math.PI*(.12+.8*v)),0];
-  solid.tube([at(0),at(.3),at(.6),at(.85),at(1)],v=>.035+.135*Math.sin(Math.PI*Math.min(1,.12+v*.86))**.8,(p,u,v)=>new T.Color(0x3f8fd8).lerp(new T.Color(0xe6fbff),Math.max(0,Math.sin(u*tau-1.57))*.9),m,10,12);
-  for(const d of sides){solid.ball(.33,.42,d*.12,.028,.028,.02,0x223a66,m,6);solid.tube([[.12,.55,d*.1],[.02,.42,d*.28]],v=>[.075-.04*v,.02],0x4f9fe0,m,6,3);solid.tube([[-.47,.26,0],[-.64,.2,d*.17]],v=>[.06-.03*v,.02],0x3f8fd8,m,6,3)}
-  solid.tube([[.02,.7,0],[-.08,.92,0]],v=>[.02,.09-.06*v],0x3f8fd8,m,6,3);
-  for(const x of [-.55,.52])light.crown([[x,.02,0,.13],[x+.14,0,.06,.09],[x-.14,0,.05,.09]],0xbff4ff,0xffffff,m,7)
- }
  if(rank<5)return;
 
  // Rank 5. A gate on the jetty and guests around the island.
