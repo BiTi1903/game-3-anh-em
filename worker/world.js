@@ -1,7 +1,8 @@
-import {gardenState,receiveGifts,tend} from '../public/farm.js';
+import {gardenState,helpFriend,receiveGifts,tend} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
 import {changeSeason,fishAction} from '../public/world.js';
 import {recordStep} from '../public/activity.js';
+import {scoreRule} from '../public/farm-catalog.js';
 import {numbersNow,withNumbers} from '../public/numbers.js';
 import {hashText,mac} from './access.js';
 
@@ -21,11 +22,23 @@ function alignSteps(steps,floor,now){
 // still takes its place in the journal so later steps keep their numbering.
 // Everything after the inbox runs in one go, so the numbers the caller chose
 // cannot change halfway through.
+const helpStep=s=>Array.isArray(s)&&s[1]===4&&/^[0-9a-f]{10}$/.test(s[2])&&Number.isSafeInteger(s[3]);
 async function readInbox(db,id,steps){
- if(!Array.isArray(steps)||!steps.some(s=>Array.isArray(s)&&s[1]===2))return null;
- const host='garden:'+(await hashText(id)).slice(0,10);
- const row=await db.prepare("SELECT json_group_array(frame) AS mail FROM rooms WHERE phase='plaza' AND host=?").bind(host).first();
- return new Map(JSON.parse(row.mail).map(s=>{const gift=JSON.parse(s);return [gift.id,gift]}))
+ if(!Array.isArray(steps))return null;
+ const mail=steps.some(s=>Array.isArray(s)&&s[1]===2),helps=steps.filter(helpStep).slice(0,64);
+ if(!mail&&!helps.length)return null;
+ const me=(await hashText(id)).slice(0,10),inbox=new Map();
+ if(mail){
+  const row=await db.prepare("SELECT json_group_array(frame) AS mail FROM rooms WHERE phase='plaza' AND host=?").bind('garden:'+me).first();
+  for(const s of JSON.parse(row.mail)){const gift=JSON.parse(s);inbox.set(gift.id,gift)}
+ }
+ // Points for helping a friend need the help this account really sent.
+ if(helps.length){
+  const codes=helps.map(([,,friend,day])=>'garden:'+day+':'+friend+':'+me);
+  const row=await db.prepare("SELECT json_group_array(code) AS sent FROM rooms WHERE phase='plaza' AND code IN ("+codes.map(()=>'?').join(',')+")").bind(...codes).first();
+  for(const code of JSON.parse(row.sent))inbox.set(code.slice(0,-11),true)
+ }
+ return inbox
 }
 function replay(inbox,previous,steps,now,updated,adapt=false){
  const seq=previous?.worldSeq??0;
@@ -62,18 +75,24 @@ function replay(inbox,previous,steps,now,updated,adapt=false){
     if(!attempt(()=>receiveGifts(actor,a.map(key=>inbox.get(key)),at).length===a.length))return false
    }else if(kind===3){
     if((a!==0&&a!==1)||!attempt(()=>changeSeason(actor,a===1,at)))return false
+   }else if(kind===4){
+    if(!helpStep(step)||!attempt(()=>!!inbox.get('garden:'+b+':'+a)&&!!helpFriend(actor,a,b,at)))return false
    }else return false
   }
   return actor
  }catch{return false}
 }
 
-// A page opened before the food rules changed drops the fields it does not
-// know. Copy only those it left out. The replay below still has to match.
+// A page opened before the food or score rules changed drops the fields it does
+// not know. Copy only those it left out. The replay below still has to match.
 function keepFoodRule(previous,next){
  const farm=previous?.farm,bag=previous?.aquarium?.rations;
  if(farm?.foodRule&&next.farm&&next.farm.foodRule===undefined){
   for(const k of ['foodRule','foodBefore','crumbs'])if(farm[k]!==undefined)next.farm[k]=farm[k]
+ }
+ if(farm?.scoreRule===scoreRule&&next.farm&&next.farm.scoreRule===undefined){
+  next.farm.scoreRule=scoreRule;
+  if(farm.helped)next.farm.helped=farm.helped
  }
  const sent=next.aquarium;
  if(!bag?.rule||!sent?.rations||sent.rations.rule!==undefined)return;

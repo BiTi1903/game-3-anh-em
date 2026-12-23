@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
-import {freight,growTime,locationOf,siteOpen,tend,visitor} from '../public/farm.js';
+import {crops,freight,growTime,locationOf,siteOpen,tend,visitor} from '../public/farm.js';
 import {aquarium,care,condition,mealBonus,pairing,breedPlan,wait,surveys} from '../public/aquarium.js';
 import {foodRule} from '../public/fish-food.js';
 import {validEconomy} from '../worker/economy.js';
@@ -39,7 +39,7 @@ test('Trip level is fixed at dispatch and a legacy trip can return once',()=>{
 });
 test('Preview accounts for each pot, crop, floor, helper and a single watering credit',()=>{
  const u=garden({helper:6,mastery:{6:2},research:[3],drops:1,pots:{3:{rank:2},4:{rank:2}}});
- assert.equal(growTime(u.farm,0,3),Math.round(15000*.8*.8*.76*.9*.92*.75));
+ assert.equal(growTime(u.farm,0,3),Math.round(crops[0].seconds*1000*.8*.8*.76*.9*.92*.75));
  for(const i of [3,4]){
   const ms=growTime(u.farm,0,i);
   assert.ok(tend(u,6,'plot',i,0,now));
@@ -53,7 +53,7 @@ test('Each freight delivery persists across both stages, pays once and can fund 
  for(const [i,order] of freight.entries()){
   let u=garden(),time=now;
   const before=copy(u);
-  assert.ok(!tend(garden({harvests:order.need-1}),1,'cargo',i,0,time));
+  assert.ok(!tend(garden({harvests:order.need-1,scoreRule:1}),1,'cargo',i,0,time));
   for(const step of [0,1]){
    assert.ok(tend(u,1,'cargo',i,step,time));
    u=player(copy(u));

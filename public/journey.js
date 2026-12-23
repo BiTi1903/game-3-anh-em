@@ -1,6 +1,7 @@
 import {levelOf,levelProgress,exp} from './experience.js';
 import {derive,numbers,table} from './numbers.js';
 import {places} from './places.js';
+import {catalog} from './farm-catalog.js';
 import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
 import {guardPay} from './guard-pay.js';
 
@@ -97,9 +98,10 @@ export const missionFeature=key=>({
 
 // Everything that pays EXP, with the feature that has to be open first.
 export const sources=[];
+const growing=()=>catalog.crops.map(c=>c.seconds);
 const listSources=()=>[
  ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
- ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(18)+' đến '+exp.harvest(1080)],
+ ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(Math.min(...growing()))+' đến '+exp.harvest(Math.max(...growing()))],
  ['pets','Cho Pet ăn','+'+exp.meal],
  ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
  ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],

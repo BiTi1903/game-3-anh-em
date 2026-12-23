@@ -54,12 +54,12 @@ test('Pet assignment is exclusive, including a legacy job conflict, and hatching
 });
 
 test('A harvest unlocking a floor in the middle of a sweep preserves expanded pots and plants',()=>{
- const u=resident({replant:false,growth:299});
+ const u=resident({replant:false,harvests:78,scoreRule:1});
  assert.ok(tend(u,1,'expand',0));
  assert.ok(tend(u,1,'pot',6));
  assert.ok(sweep(u,1,6,8,0,now));
- assert.ok(sweep(u,1,6,7,0,now+20000));
- assert.equal(u.farm.harvests,18);assert.equal(u.farm.growth,29);
+ assert.ok(sweep(u,1,6,7,0,now+60000));
+ assert.equal(u.farm.harvests,80);
  assert.equal(tierOf(u.farm,11),0);
  assert.equal(u.farm.pots[potKey(u.farm,9)].rank,1);
  assert.equal(u.farm.plots[11].crop,0);
@@ -101,7 +101,7 @@ test('Timed orders expire and watering credits and gifts survive a reload exactl
  const gifts=[{kind:'water',id:'1-0000000001'},{kind:'gift',id:'1-aabbccddee'}];
  assert.equal(receiveGifts(u,gifts,now).length,2);
  assert.ok(tend(u,1,'plot',0,0,now));
- assert.equal(u.farm.plots[0].ready,now+11250);
+ assert.equal(u.farm.plots[0].ready,now+45000);
  assert.equal(u.farm.food,2);
  assert.deepEqual(receiveGifts(player(reload(u)),gifts,now),[])
 });
@@ -158,11 +158,11 @@ test('Cultivar upgrades and Mist Dragon stack on new sowings, not existing plots
  assert.ok(tend(u,6,'mastery',1));assert.ok(!tend(u,6,'mastery',1));
  u=player(reload(u));
  assert.equal(u.farm.stock[0],3);assert.equal(u.farm.food,74);
- assert.equal(u.farm.plots[0].ready,now+13050);
+ assert.equal(u.farm.plots[0].ready,now+52200);
  assert.ok(tend(u,6,'plot',1,0,now));
- assert.equal(u.farm.plots[1].ready,now+9422);
- assert.ok(tend(u,6,'plot',1,0,now+9422));
- assert.equal(u.farm.stock[0],5);assert.deepEqual([u.farm.food,u.farm.crumbs],[74,30]);
+ assert.equal(u.farm.plots[1].ready,now+37688);
+ assert.ok(tend(u,6,'plot',1,0,now+37688));
+ assert.equal(u.farm.stock[0],5);assert.deepEqual([u.farm.food,u.farm.crumbs],[74,120]);
  assert.ok(tend(u,6,'millBuild'));
  assert.ok(tend(u,6,'pressUpgrade',1));
  assert.ok(tend(u,6,'press',0,0,now));

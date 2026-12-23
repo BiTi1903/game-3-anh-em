@@ -13,7 +13,7 @@ const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','g
 // Solo games rank by stages cleared, then by time.
 const stageUnit={color:'ải',mazeSolo:'ải',guard:'đợt'};
 const islandBoards={
- farm:{value:r=>r.score+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
+ farm:{value:r=>r.score.toLocaleString('vi-VN')+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
  pets:{value:r=>r.score+' Pet',stats:r=>'Tổng cấp '+r.extra,note:'Xếp theo số Pet đã có. Bằng nhau xét tổng cấp Pet.'},
  fish:{value:r=>r.score+' loài',stats:r=>'Bể cấp '+r.extra,note:'Xếp theo số loài cá đã gặp. Bằng nhau xét cấp bể.'}
 };

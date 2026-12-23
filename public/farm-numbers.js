@@ -49,10 +49,10 @@ export const trade=numbers('garden.trade',{area:'garden',title:'Thưởng giao h
 // Each shipment reserves only the ingredients for the step being started.
 // Completed batches stay on the dock until the owner explicitly sends them.
 export const freight=[
- ['Tiệm bánh ven biển',6,'Xay bột',[[6,2]],20,'Nướng bánh dâu',[[1,1],[0,1]],35,4,6,0],
- ['Lễ hội đèn lồng',18,'Ủ nước nho',[[4,2]],40,'Sên kẹo rồng',[[5,1],[3,1]],65,8,10,1],
- ['Đài quan sát',40,'Sấy đào tiên',[[9,1],[7,1]],80,'Đóng hộp trà hoa',[[8,1],[1,2]],105,13,16,2],
- ['Yến tiệc Vườn Trăng',75,'Ướp sen',[[11,1],[10,1]],120,'Làm bánh trăng',[[6,2],[9,1]],150,20,24,3]
+ ['Tiệm bánh ven biển',10,'Xay bột',[[6,2]],20,'Nướng bánh dâu',[[1,1],[0,1]],35,4,6,0],
+ ['Lễ hội đèn lồng',80,'Ủ nước nho',[[4,2]],40,'Sên kẹo rồng',[[5,1],[3,1]],65,8,10,1],
+ ['Đài quan sát',1400,'Sấy đào tiên',[[9,1],[7,1]],80,'Đóng hộp trà hoa',[[8,1],[1,2]],105,13,16,2],
+ ['Yến tiệc Vườn Trăng',7500,'Ướp sen',[[11,1],[10,1]],120,'Làm bánh trăng',[[6,2],[9,1]],150,20,24,3]
 ].map(([name,need,prep,first,t1,pack,second,t2,stars,pearls,seeds])=>({
  name,need,steps:[{name:prep,uses:first,seconds:t1},{name:pack,uses:second,seconds:t2}],stars,pearls,seeds
 }));
@@ -122,7 +122,7 @@ export const story=[
 export const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món','cooked',2,4,4],['Giao đơn hàng','delivered',2,5,5],['Đi thám hiểm','trips',1,5,4]];
 export const milestones=[
  ['Hái 1 ô, đón Pet và cho cá ăn','welcome',3,3,3],
- ['Hái 6 ô, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
+ ['Mở Tàu mây, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
  ['Giao tàu, nhận quà Pet và lặn biển','voyager',3,12,10],
  ['Nâng cấp # giống cây','varieties',3,5,4],
  ['Nhận quà # ca làm của Pet','jobs',8,7,6],
