@@ -1,5 +1,5 @@
 // Rebuild the map thumbnails of the four islands at their five ranks and the five garden terraces with
-// node scripts/island-atlas.mjs after changing public/pet-islands.js or
+// node scripts/island-atlas.mjs after changing public/pet-islands.js, island-*.js or
 // public/clay.js. The map then shows the island you land on.
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -10,7 +10,7 @@ await atlasPage(async page=>{
   const canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   // Leave out the offshore islets and the boat.
-  renderer.clippingPlanes=[new T.Plane(new T.Vector3(0,0,1),5.5),new T.Plane(new T.Vector3(0,0,-1),5.6)];
+  renderer.clippingPlanes=[new T.Plane(new T.Vector3(0,0,1),5.5),new T.Plane(new T.Vector3(0,0,-1),6.2)];
   const atlas=new Image();atlas.src='art/island-turf.webp';await atlas.decode();
   // Small pictures keep their full colour, so there is no film curve here.
   const sunlight=scene=>{
@@ -33,13 +33,14 @@ await atlasPage(async page=>{
    sunlight(scene);
    const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
-   const effects=islandEffects(i,rank,rx,rz);
-   if(effects){scene.add(effects.root);effects.animate(7.3+i,H/(2*tall))}
+   const effects=islandEffects(i,rank,rx,rz,false,false);
+   if(effects){scene.add(effects.root);effects.animate(3.4+i*.6,H/(2*tall))}
    renderer.render(scene,cam);effects?.dispose();
    sheet.width=W;sheet.height=H;
    const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+up*scale;
    g.filter='blur(2px)';
-   for(const [size,color] of [[1.24,i===3?'#9db6ff4d':'#a2fff14d'],[1.17,i===3?'#c4d2ffa0':'#d5fff5a6']]){
+   // A floating island has no shallows around it.
+   if(rank<5)for(const [size,color] of [[1.24,i===3?'#9db6ff4d':'#a2fff14d'],[1.17,i===3?'#c4d2ffa0':'#d5fff5a6']]){
     g.beginPath();
     for(let k=0;k<=120;k++){
      const a=k*Math.PI/60,r=size*wobble(a);

@@ -30,8 +30,10 @@ export function panDelta(x,y,yaw,pitch=defaultIslandPitch){
 // view, the island's radii and how far the world sits below the centre. The live
 // camera and the waiting picture share it, so one replaces the other in place.
 export function islandFrame(width,height,rank=1,tools=true){
- const aspect=width/height,expansion=1+.06*(rank-1),half=Math.max(3.42,3.23/aspect)*expansion;
- return {half,rx:Math.min(6.15*expansion,half*aspect*.87),rz:3.36*expansion,
+ const aspect=width/height,expansion=1+.06*(rank-1),reach=Math.max(3.42,3.23/aspect)*expansion;
+ // The palaces of the last two ranks need a little more sky.
+ const half=reach*(aspect>1&&rank>3?1.03+.04*(rank-4):1);
+ return {half,rx:Math.min(6.15*expansion,reach*aspect*.87),rz:3.36*expansion,
   // Leave room above the island for the fixed care card, even when closed.
   lift:.29+(tools?half*Math.min(.24,120/height):0)}
 }
@@ -50,12 +52,14 @@ export function islandPicture(area,width,height,rank,tools){
  return {src:'art/'+shot.name+area+'-'+(rank||1)+'.webp',width:w,height:h,
   left:(width-w)/2,top:(half+lift)*unit-h*(shot.y+shot.up)/(2*shot.y),
   // The open water around the coast, read from the finished scene.
-  sea:seas[area===3?1:0].map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}
+  sea:(rank>4?skies[area]:seas[area===3?1:0]).map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}
 }
 const seas=[
  [[8,'#0074c2'],[5,'#239ec9'],[2,'#51bad0'],[-3.8,'#4db5d0'],[-5.2,'#2ea5cb']],
  [[8,'#000b62'],[5,'#003892'],[2,'#0251a3'],[-3.8,'#064da2'],[-5.2,'#003f97']]
 ];
+// Rank 5 floats above the clouds, under the same colours as skyArt() paints.
+const skies=[['#2f86dc','#6cc0f4','#c9efff'],['#4a7be0','#a08cf0','#ffc4e4'],['#d9567a','#ff9a62','#ffdf94'],['#140c4a','#3a2a94','#8a58c8']].map(([a,b,c])=>[[4.3,a],[-.5,b],[-5.5,c]]);
 // A scene that fills a tablet or a desktop window shows its scenery large enough
 // for the rounder models and more pixels. On a phone only the animal the player
 // brings close needs them, unless the player asked for high quality.

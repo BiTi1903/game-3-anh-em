@@ -8,6 +8,7 @@ import {studio} from '../public/models.js';
 import {Scene,Box3} from '../public/three.module.min.js';
 import {buildIsland,islandModel,islandSpan} from '../public/pet-islands.js';
 import {islandEffects} from '../public/island-fx.js';
+import {groundAt,footOf} from '../public/island-realm.js';
 import {withNumbers} from '../public/numbers.js';
 import {glossary,islandSheet} from '../public/pet-glossary.js';
 
@@ -129,15 +130,18 @@ test('All four 3D habitats have finite geometry and moving landmarks',()=>{
 });
 test('Each island level adds to the scene, and its numbers follow the admin page',()=>{
  for(let area=0;area<4;area++){
-  let last=0;
+  let first=0,ground=0;
   for(let rank=1;rank<=5;rank++){
    const {narrow,depth}=islandSpan(rank);
    let size=0;
    const island=islandModel(area,narrow,depth,rank,true,true);
    island.traverse(m=>{if(m.isMesh){size+=m.geometry.index.count/3;m.geometry.dispose();m.material.dispose()}});
-   // Clearly richer than the level before, and never heavy for a phone.
-   assert.ok(size>last+(rank>1?1500:0)&&size<62000,area+' '+rank+' '+size);
-   last=size
+   // Each level is richer than the plain island and never heavy for a phone.
+   first||=size;
+   assert.ok(size<62000&&(rank===1||size>first+4000),area+' '+rank+' '+size);
+   // From rank 3 on the home climbs higher with each level.
+   const top=groundAt(rank,0,-.7);
+   assert.ok(rank<3?top===0:top>ground,area+' '+rank+' '+top);ground=top
   }
  }
  const user={farm:gardenState({nursery:2,hatched:[1,2,3],stars:50,harvests:20,lodges:[{rank:2,start:0}],builds:[[{slot:7,kind:1,rank:1}]]})};
@@ -155,13 +159,20 @@ test('The living effects grow with each level and stay light',()=>{
   let last=0;
   for(let rank=2;rank<=5;rank++){
    const {narrow,depth}=islandSpan(rank),full=islandEffects(area,rank,narrow,depth),calm=islandEffects(area,rank,narrow,depth,true);
-   assert.ok(full.count>last&&full.count<460,area+' '+rank+' '+full.count);
+   const size=full.count+full.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
+   assert.ok(size>last&&size<8000&&full.count<460,area+' '+rank+' '+size+' '+full.count);
    assert.ok(calm.count<full.count*.75);
-   // One draw call for the sparks, and one more for the aurora.
-   assert.ok(full.root.children.length<=2);
+   assert.ok(full.root.children.length<=rank+1);
    for(const {geometry} of full.root.children)for(const a of Object.values(geometry.attributes))assert.ok(a.array.every(Number.isFinite));
-   last=full.count;full.dispose();calm.dispose()
+   last=size;full.dispose();calm.dispose()
   }
+ }
+});
+test('A building on a terrace stands on its top, and its pet stops in front of the wall',()=>{
+ assert.equal(groundAt(2,0,-.8),0);assert.equal(footOf(2,0,-.8),-.8);
+ for(const rank of [3,4,5]){
+  assert.ok(groundAt(rank,-.21,-.83)>.5);assert.equal(groundAt(rank,-.21,footOf(rank,-.21,-.83)),0);
+  assert.equal(footOf(rank,.4,.5),.5)
  }
 });
 test('The word book and the upgrade sheet only speak of the present level',()=>{

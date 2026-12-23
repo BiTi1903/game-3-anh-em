@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Vẽ lại bốn đảo Pet, mỗi cấp một dáng khác hẳn, hiệu ứng mới (PR 38)
+
+- **Vẽ lại nhà và nền đảo** (`public/island-realm.js`, tệp mới). Cấp 2 là ngôi làng nhỏ. Cấp 3 nhà xây lại to hơn trên ngọn đồi, có cầu thang, hai thác nước, hồ nhỏ. Cấp 4 là lâu đài trên đồi hai tầng, có tháp và cờ. Cấp 5 cả đảo bay lên trời, thác đổ xuống mây, bầu trời riêng cho từng đảo.
+- **Mỗi đảo một kiểu nhà.** Đồi Cỏ May: cối xay gió. Đầm Vỏ Ốc: vỏ sò và ngọc trai. Nhà Lá Thu: lâu đài dưới cây lớn. Đài Sao: đài thiên văn có vành đai. Màu mái đổi theo cấp.
+- **Hiệu ứng thay mới** (`public/island-fx.js`). Cấp 3: thác chảy, tia nắng. Cấp 4: vòng phép xoay giữa sân, ba dải sáng bay quanh mái. Cấp 5: rồng lượn quanh cung điện, mây trôi. Bỏ pháo hoa và đèn trời của PR 37. Máy yếu dùng khoảng một nửa số hạt, máy bật giảm chuyển động thì đứng yên, máy không có chip đồ họa thì không có hiệu ứng.
+- **Chuyển động bên ngoài đảo từ cấp 3** (`public/island-travel.js`, tệp mới). Cấp 3: sóng vỗ vào bờ, thuyền buồm, đàn chim, cá nhảy bắn nước. Cấp 4: thêm đàn chim thứ hai, cá voi, khinh khí cầu. Cấp 5: thuyền bay hoặc cá voi bay lượn quanh đảo, mây trôi ngang, Đài Sao có sao băng. Màu theo từng đảo. Bỏ hai con cá heo đứng yên ở Đầm Vỏ Ốc.
+- Hiệu ứng được nạp từng phần, mỗi khung hình một phần, để không bị khựng.
+- Công trình người chơi đặt ở phía sau nay đứng trên bậc đồi (`groundAt`, `footOf`). Vị trí đã lưu không đổi.
+- Hình đảo trên bản đồ và câu báo khi nâng cấp đổi theo. Giá, số sao và điều kiện nâng cấp không đổi.
+- Đã chạy lint, build, 41 bài test liên quan, kịch bản đảo và giao diện, đều đạt. Đã sửa bài test so số tam giác giữa hai cấp liền nhau (cấp 2 và cấp 3 nay gần bằng nhau) thành so với cấp 1 và so độ cao nền nhà, thêm 1 bài cho công trình trên bậc đồi. Trên máy yếu giả lập, mở đảo cấp 5 mất khoảng 465 phần nghìn giây (bản trước 458), lúc hiện hiệu ứng khựng khoảng 90 phần nghìn giây (bản trước 89), nhịp hình như cũ. Gói tải nặng thêm khoảng 1 MB.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Vườn Hộ Vệ đợt 2: 80 màn, giao diện mới, thêm cơ chế, trang Admin riêng (PR 39)
 
 - **Ba khu vườn mới, tổng 8 khu, 80 màn.** Bãi Biển (thủy triều phủ ba cột ngoài), Núi Lửa (miệng lửa phun định kỳ), Lâu Đài Mây (gió đổi chiều). Thêm 7 quái (Cá Nóc, Ốc Mượn Hồn, Khỉ Trộm Nắng, Nhím Lửa, Gấu Ngủ Gật, Phù Thủy Mây, Diều Thả Lính) và 3 trùm (Bạch Tuộc Mực, Rồng Nham Thạch, Vua Giông).

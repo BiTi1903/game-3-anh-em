@@ -1,18 +1,19 @@
 import {locationOf} from './farm.js';
 import {group} from './models.js';
+import {groundAt,footOf} from './island-realm.js';
 import {clay,grade,place,tilt} from './clay.js';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.
-export function park(parent,list,rx,rz){
+export function park(parent,list,rx,rz,level=1){
  const land=group(parent),still=clay(.8),light=clay(.8),flow=clay(.7),stream=group(land);
  const roofs=[[0xb9402f,0xff8a62],[0x3560ac,0x7fb4ff],[0x2c8a78,0x7fe0bd],[0x9a4486,0xf59ad0]];
  const stone=grade(0x6d7089,0xc9cbd8,0,.6),stops=[],sides=[-1,1];
  for(const item of list){
   const {kind,pet,rank=1}=item,spot=locationOf(item);
   const x=rx*spot.x,z=rz*spot.z;
-  stops.push({kind,pet,x,z});
-  const m=place(x,.02,z,-.6*spot.x,(z>1.25?.74:.94)+.065*(rank-1));
+  stops.push({kind,pet,x,z:rz*footOf(level,spot.x,spot.z)});
+  const m=place(x,.02+groundAt(level,spot.x,spot.z),z,-.6*spot.x,(z>1.25?.74:.94)+.065*(rank-1));
   if(rank>1)still.hoop(0,.03,0,.6,.035,0xfbd37b,m,true,20);
   if(rank===3)for(const d of sides){
    still.ball(d*.56,.16,.1,.05,.16,.05,grade(0x3fb7a4,0xb8fff0,0,.3),m,7);
@@ -34,7 +35,7 @@ export function park(parent,list,rx,rz){
    for(const [a,b,c,r] of [[0,.24,-.26,.24],[-.24,.14,-.22,.17],[.25,.16,-.2,.18],[.02,.46,-.27,.15]])still.ball(a,b,c,r,r,r*.85,stone,m,9);
    for(const d of [-1,0,1])light.tube([[d*.055,.56,-.2],[d*.06,.5,-.06],[d*.07,.28,.0],[d*.08,.08,.04]],()=>[.034,.014],d?0x7fe4f2:0xd6fdff,m,6,5);
    light.hoop(0,.085,.08,.14,.012,0xd6fdff,m,true,18);light.hoop(0,.082,.08,.23,.009,0x9befff,m,true,18);
-   for(let i=0;i<5;i++)flow.ball(x+.13*Math.sin(i*7),.12+.05*i,z+.12,.026,.03,.026,0xe8ffff,null,6)
+   for(let i=0;i<5;i++)flow.ball(x+.13*Math.sin(i*7),.12+.05*i+groundAt(level,spot.x,spot.z),z+.12,.026,.03,.026,0xe8ffff,null,6)
   }else if(kind===2){
    for(let i=0;i<7;i++)still.ball(.35*Math.cos(i*.524),.08+.4*Math.sin(i*.524),-.02,.19,.2,.25,stone,m,9);
    still.ball(0,.14,.02,.29,.34,.16,0x2c2446,m,12);
