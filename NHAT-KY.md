@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR 25)
+
+- **Hai phần trong Xếp hạng (`public/duels.js`, `public/duels.css`).** BXH Game giữ nguyên các bảng cũ và thêm bảng Vườn Hộ Vệ. BXH Đảo có ba bảng: Đảo Mây, Đảo Pet, Đảo San Hô. Bản chơi trên máy cũng có hai phần này.
+- **Cách xếp BXH Đảo (`worker/ranked.js`).** Đảo Mây theo điểm vườn rồi số đơn đã giao. Đảo Pet theo số Pet rồi tổng cấp Pet. Đảo San Hô theo số loài cá đã gặp rồi cấp bể. Người chưa mở đảo nào kể từ khi các đảo bắt đầu lại thì chưa có hạng.
+- **Vườn Hộ Vệ** xếp theo `guardBest` (số đợt ở Vườn vô tận) rồi `guardBestTime` (giây). Bảng trống cho tới khi bản Vườn Hộ Vệ mới ghi hai số này.
+- Không đổi bản lưu hay cấu trúc cơ sở dữ liệu. Kiểm tra bằng test xếp hạng và Chromium với tài khoản giả, màn hình dọc và ngang. Chưa kiểm tra: dữ liệu thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Sửa lỗi P0 đồng bộ dữ liệu (401/409/422), lỗi Admin cá + hoàn tác hồ sơ & rò rỉ WebGL Thời trang (đẩy thẳng main, không có PR)
 
 - **Chống mất dữ liệu khi đồng bộ 401/409/422 (`public/save-merge.js`, `public/profile.js`).**
