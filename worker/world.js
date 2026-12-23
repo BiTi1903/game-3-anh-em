@@ -1,7 +1,8 @@
-import {gardenState,receiveGifts,tend} from '../public/farm.js';
+import {gardenState,helpFriend,receiveGifts,tend} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
 import {changeSeason,fishAction} from '../public/world.js';
 import {recordStep} from '../public/activity.js';
+import {scoreRule} from '../public/farm-catalog.js';
 import {hashText,mac} from './access.js';
 
 // Fit a journal from a device with a wrong clock between the last accepted
@@ -59,18 +60,28 @@ async function replay(db,id,previous,steps,now,updated,adapt=false){
     if(!attempt(()=>receiveGifts(actor,a.map(key=>inbox.get(key)),at).length===a.length))return false
    }else if(kind===3){
     if((a!==0&&a!==1)||!attempt(()=>changeSeason(actor,a===1,at)))return false
+   }else if(kind===4){
+    // Points for helping a friend need the help this account really sent.
+    if(typeof a!=='string'||!/^[0-9a-f]{10}$/.test(a)||!Number.isSafeInteger(b))return false;
+    const code='garden:'+b+':'+a+':'+(await hashText(id)).slice(0,10);
+    const sent=await db.prepare("SELECT 1 AS done FROM rooms WHERE code=? AND phase='plaza'").bind(code).first();
+    if(!attempt(()=>!!sent&&!!helpFriend(actor,a,b,at)))return false
    }else return false
   }
   return actor
  }catch{return false}
 }
 
-// A page opened before the food rules changed drops the fields it does not
-// know. Copy only those it left out. The replay below still has to match.
+// A page opened before the food or score rules changed drops the fields it does
+// not know. Copy only those it left out. The replay below still has to match.
 function keepFoodRule(previous,next){
  const farm=previous?.farm,bag=previous?.aquarium?.rations;
  if(farm?.foodRule&&next.farm&&next.farm.foodRule===undefined){
   for(const k of ['foodRule','foodBefore','crumbs'])if(farm[k]!==undefined)next.farm[k]=farm[k]
+ }
+ if(farm?.scoreRule===scoreRule&&next.farm&&next.farm.scoreRule===undefined){
+  next.farm.scoreRule=scoreRule;
+  if(farm.helped)next.farm.helped=farm.helped
  }
  const sent=next.aquarium;
  if(!bag?.rule||!sent?.rations||sent.rations.rule!==undefined)return;
