@@ -1,28 +1,56 @@
-import {plants,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js';
+import {plants,charms,charmGoals,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js';
 import {rating} from './guard-rules.js';
 import {numbers} from './numbers.js';
 import {guardPay as pay,seedsPerExp} from './guard-pay.js';
 // The saved part of Vườn Hộ Vệ. The page and the server read the same file,
 // so a reward and the check on it cannot drift apart.
 const whole=(v,max=1e6)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,max):0;
+// Levels open one after another, so the first empty one ends the list.
+function stars(list){
+ const out=[];
+ for(const n of Array.isArray(list)?list.slice(0,levelCount):[]){
+  if(!whole(n,3))break;
+  out.push(whole(n,3))
+ }
+ return out
+}
+const ids=(list,all,max)=>(Array.isArray(list)?list:[]).filter((id,i,a)=>Number.isInteger(id)&&all[id]&&a.indexOf(id)===i).slice(0,max);
 export function guardState(v={}){
  v=v&&typeof v==='object'?v:{};
- const wins=[];
- // Levels open one after another, so the first empty one ends the list.
- for(const n of Array.isArray(v.wins)?v.wins.slice(0,levelCount):[]){
-  if(!(whole(n,3)))break;
-  wins.push(whole(n,3))
- }
- return {wins,seeds:whole(v.seeds),ranks:plants.map((_,i)=>Math.max(1,whole(v.ranks?.[i],topLevel))),
-  team:(Array.isArray(v.team)?v.team:[]).filter((id,i,a)=>plants[id]&&a.indexOf(id)===i).slice(0,8),
-  pet:whole(v.pet,99),day:typeof v.day==='string'?v.day.slice(0,10):''}
+ return {wins:stars(v.wins),seeds:whole(v.seeds),ranks:plants.map((_,i)=>Math.max(1,whole(v.ranks?.[i],topLevel))),
+  team:ids(v.team,plants,8),pet:whole(v.pet,99),day:typeof v.day==='string'?v.day.slice(0,10):'',
+  hard:stars(v.hard),kit:ids(v.kit,charms,3),goals:ids(v.goals,goals,goals.length).sort((a,b)=>a-b)}
 }
 export const has=(state,id)=>plants[id].after<state.wins.length;
-export const totalStars=state=>state.wins.reduce((a,b)=>a+b,0);
+const sum=list=>list.reduce((a,b)=>a+b,0);
+export const totalStars=state=>sum(state.wins)+sum(state.hard);
+// The hard version of a garden opens once its boss has been beaten.
+export const hardOpen=(state,level)=>level<=state.hard.length&&state.wins.length>=(Math.floor(level/perWorld)+1)*perWorld;
+export const hasCharm=(state,id)=>state.wins.length>=charms[id].open;
+export const charmRoom=state=>charmGoals.filter(n=>state.wins.length>=n).length;
+export const worn=state=>state.kit.filter(id=>hasCharm(state,id)).slice(0,charmRoom(state));
 export const {goals:slotGoals}=numbers('games.guardSlots',{area:'games',title:'Vườn Hộ Vệ · Ô cây trong đội'},{
  goals:[[25,70],'Tổng sao để mở',{unit:'sao',min:1,rising:true,names:['Ô thứ 7','Ô thứ 8']}]
 });
 export const slots=state=>6+slotGoals.filter(n=>totalStars(state)>=n).length;
+// Achievements read only what is saved, so the server can check a claim too.
+const count=(name,of,read)=>({name,of,read});
+export const goals=[
+ count('Thắng 5 màn',5,s=>s.wins.length),count('Thắng 20 màn',20,s=>s.wins.length),count('Thắng 40 màn',40,s=>s.wins.length),count('Thắng cả 80 màn',80,s=>s.wins.length),
+ count('Được 3 sao ở 5 màn',5,s=>s.wins.filter(n=>n===3).length),count('Được 3 sao ở 25 màn',25,s=>s.wins.filter(n=>n===3).length),count('Được 3 sao ở 60 màn',60,s=>s.wins.filter(n=>n===3).length),
+ count('Hạ 1 trùm',1,s=>Math.floor(s.wins.length/perWorld)),count('Hạ 4 trùm',4,s=>Math.floor(s.wins.length/perWorld)),count('Hạ cả 8 trùm',8,s=>Math.floor(s.wins.length/perWorld)),
+ count('Nâng 3 cây lên cấp 3',3,s=>s.ranks.filter(n=>n>2).length),count('Nâng 8 cây lên cấp 5',8,s=>s.ranks.filter(n=>n>4).length),count('Nâng một cây lên cấp cao nhất',1,s=>s.ranks.filter(n=>n>=topLevel).length),
+ count('Trụ 10 đợt ở Vườn vô tận',10,(s,u)=>u.guardBest||0),count('Trụ 25 đợt ở Vườn vô tận',25,(s,u)=>u.guardBest||0),count('Trụ 40 đợt ở Vườn vô tận',40,(s,u)=>u.guardBest||0),
+ count('Thắng 5 màn Khó',5,s=>s.hard.length),count('Thắng 30 màn Khó',30,s=>s.hard.length)
+];
+export const goalDone=(state,user,id)=>goals[id].read(state,user)>=goals[id].of;
+export function claimGoal(user,id){
+ const s=user.guard=guardState(user.guard);
+ if(!goals[id]||s.goals.includes(id)||!goalDone(s,user,id))return null;
+ s.goals=[...s.goals,id].sort((a,b)=>a-b);
+ user.xp=(user.xp||0)+pay.goal;user.coins=(user.coins||0)+pay.goalGold;s.seeds+=pay.goalSeeds;
+ return {xp:pay.goal,coins:pay.goalGold,seeds:pay.goalSeeds}
+}
 export const spent=ranks=>ranks.reduce((sum,n)=>sum+upgradeCost.slice(1,n).reduce((a,b)=>a+b,0),0);
 
 export function upgrade(user,id){
@@ -45,8 +73,8 @@ export function dailyPlan(date){
 // under goldPerExp and seedsPerExp, the server's own limits.
 export function settle(user,g,date=''){
  const s=user.guard=guardState(user.guard),won=g.state==='won',stars=rating(g);
- const gift={xp:0,coins:0,seeds:0,plant:null,stars,first:false,best:false,slot:false};
- const room=slots(s);
+ const gift={xp:0,coins:0,seeds:0,plant:null,charm:null,stars,first:false,best:false,slot:false};
+ const room=slots(s),list=g.hard?s.hard:s.wins;
  if(g.mode==='endless'){
   // The wave that broke through does not count.
   const waves=Math.max(0,g.wave-1),time=Math.max(1,Math.round(g.time*10)/10);
@@ -57,12 +85,16 @@ export function settle(user,g,date=''){
  }else if(g.mode==='daily'){
   if(won&&s.day!==date){s.day=date;gift.first=true;gift.xp=pay.daily;gift.coins=pay.dailyGold;gift.seeds=pay.dailySeeds}
   else if(won){gift.xp=pay.extra;gift.coins=pay.extraGold}
- }else if(won&&g.level<=s.wins.length){
-  const old=s.wins[g.level]||0,more=Math.max(0,stars-old);
+ }else if(won&&(g.hard?hardOpen(s,g.level):g.level<=s.wins.length)){
+  const old=list[g.level]||0,more=Math.max(0,stars-old);
   gift.first=!old;
   gift.xp=(old?pay.again:pay.first)+more*pay.star;gift.coins=(old?pay.againGold:pay.firstGold)+more*pay.starGold;gift.seeds=(old?pay.againSeeds:pay.firstSeeds)+more*pay.starSeeds;
-  s.wins[g.level]=Math.max(old,stars);
-  if(!old){const id=plants.findIndex(p=>p.after===g.level);if(id>=0)gift.plant=id}
+  list[g.level]=Math.max(old,stars);
+  if(!old&&!g.hard){
+   const id=plants.findIndex(p=>p.after===g.level),charm=charms.findIndex(c=>c.open===g.level+1);
+   if(id>=0)gift.plant=id;
+   if(charm>=0)gift.charm=charm
+  }
  }else if(!won&&g.wave>2){gift.xp=pay.lose;gift.coins=pay.loseGold}
  gift.slot=slots(s)>room;
  user.xp=(user.xp||0)+gift.xp;user.coins=(user.coins||0)+gift.coins;s.seeds+=gift.seeds;
@@ -72,9 +104,12 @@ export function settle(user,g,date=''){
 export function validGuard(next,prev,gain){
  if(next.guard===undefined)return prev?.guard===undefined;
  const now=next.guard,old=guardState(prev?.guard),clean=guardState(now);
- if(!now||typeof now!=='object'||JSON.stringify(now)!==JSON.stringify(clean))return false;
- if(old.wins.some((n,i)=>!(clean.wins[i]>=n))||old.ranks.some((n,i)=>clean.ranks[i]<n))return false;
- if((clean.wins.length-old.wins.length)*pay.first>gain)return false;
+ if(!now||typeof now!=='object'||Array.isArray(now)||Object.keys(now).some(k=>!Object.hasOwn(clean,k)))return false;
+ // A page from before hard levels, charms and achievements sends none of them.
+ if(Object.keys(clean).some(k=>now[k]===undefined?!['hard','kit','goals'].includes(k)||clean[k].length!==old[k].length:JSON.stringify(now[k])!==JSON.stringify(clean[k])))return false;
+ if(['wins','hard'].some(k=>old[k].some((n,i)=>!(clean[k][i]>=n)))||old.goals.some(id=>!clean.goals.includes(id))||old.ranks.some((n,i)=>clean.ranks[i]<n))return false;
+ if((clean.wins.length-old.wins.length+clean.hard.length-old.hard.length)*pay.first+(clean.goals.length-old.goals.length)*pay.goal>gain)return false;
+ if(clean.hard.length>Math.floor(clean.wins.length/perWorld)*perWorld||clean.goals.some(id=>!old.goals.includes(id)&&!goalDone(clean,next,id)))return false;
  if(clean.ranks.some((n,i)=>n>1&&!has(clean,i)))return false;
  return clean.seeds+spent(clean.ranks)-old.seeds-spent(old.ranks)<=gain*seedsPerExp()
 }

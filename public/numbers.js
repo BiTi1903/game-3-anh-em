@@ -30,7 +30,8 @@ function open(id,info){
 // never sees a change.
 // Options: unit, time ('ms','s','m','h': the unit of the stored value), min,
 // max, step (decimals, whole numbers only without it), note, choices (names of
-// 0, 1, 2…), rising (a list whose items may not go down).
+// 0, 1, 2…), flags (names of its
+// bits, `none` for zero), rising (a list whose items may not go down).
 export function numbers(id,info,spec){
  const group=open(id,info),result={};
  for(const [key,[value,label,{names,...options}={}]] of Object.entries(spec)){
@@ -131,6 +132,7 @@ export function numberText(id,value){
  const f=fields.get(id);
  if(value===undefined)value=f?.base;
  if(f?.choices)return f.choices[value]??String(value);
+ if(f?.flags)return f.flags.filter((_,i)=>Math.floor(value/2**i)%2).join(', ')||f.none;
  if(!f?.time)return Number(value).toLocaleString('vi-VN',{maximumFractionDigits:4})+(f?.unit?' '+f.unit:'');
  const ms=value*{ms:1,s:1000,m:60000,h:3600000}[f.time];
  const [name,size]=[['ngày',86400000],['giờ',3600000],['phút',60000]].find(([,n])=>ms>=n&&ms%n===0)||['giây',1000];

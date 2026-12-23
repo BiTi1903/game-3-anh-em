@@ -48,8 +48,18 @@ export async function checkAdmin(browser){
   await click('nav [data-tab=play]');await click('[data-mode=fish]');await page.fill('[data-name=farm]','Khu vườn');await check();
   await click('nav [data-tab=shop]');await page.locator('[data-price]').first().fill('2345');await check();
   await click('#customOnly');assert.equal(await page.locator('[data-price]').count(),1);
+  // Vườn Hộ Vệ: change one level by its picture and let the machine try it.
+  await click('nav [data-tab=guard]');await page.waitForSelector('.levelEdit .pic');
+  await click('[data-garden="6"]');await click('[data-garden-level="63"]');
+  await page.locator('[data-num="games.guardLevels.63.waves"]').fill('3');
+  await click('[data-flag="games.guardLevels.63.foes"][value="0"]');
+  assert.equal(await page.locator('[data-garden-level="63"] .pic').count(),1);
+  await click('[data-trial=one]');await page.waitForSelector('#trial strong:text("Màn 7-4")');
+  assert.match(await page.textContent('#trial'),/thắng \d sao/);await check();
+  for(const part of ['plants','foes','rules']){await click(`[data-part=${part}]`);await check()}
   await click('#publish');
   assert.match(await page.locator('#confirm .changes').innerText(),/2\.345 vàng/);
+  assert.match(await page.locator('#confirm .changes').innerText(),/quái trong màn\s+Tự chọn[^\n]*Bụng Đói/i);
   await click('#cancel');
   // A second browser publishes one unrelated field. The next confirmation
   // only creates a merged draft. Nothing else changes until reviewed again.
@@ -61,6 +71,7 @@ export async function checkAdmin(browser){
   await click('#publish');await click('#yes');await page.waitForSelector('#actions[hidden]',{state:'attached'});
   const stored=JSON.parse(db.prepare("SELECT secret FROM game_settings WHERE key_name='public-settings-v1'").get().secret);
   assert.equal(stored.settings.text.signup,'Đăng ký mới');assert.equal(stored.rev,2);
+  assert.deepEqual(stored.settings.numbers,{'games.guardLevels.63.waves':3,'games.guardLevels.63.foes':1});
   await click('nav [data-tab=people]');await page.fill('#search input','may');await click('#search button');await click('[data-id]');await page.waitForSelector('#player');await check();
   for(let i=0;i<2;i++)await page.selectOption('[name=gift]',{index:1});
   assert.equal(await page.locator('[data-remove]').count(),2);

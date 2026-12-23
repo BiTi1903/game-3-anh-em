@@ -1,5 +1,5 @@
 export function adminAsset(path,files){
- const routes={'/admin':['html','text/html'],'/admin/':['html','text/html'],'/admin/style.css':['css','text/css'],'/admin/app.js':['js','text/javascript']};
+ const routes={'/admin':['html','text/html'],'/admin/':['html','text/html'],'/admin/style.css':['css','text/css'],'/admin/app.js':['js','text/javascript'],'/admin/guard.js':['guard','text/javascript']};
  if(!Object.hasOwn(routes,path))return;
  const [name,type]=routes[path];
  return new Response(files[name],{headers:{
