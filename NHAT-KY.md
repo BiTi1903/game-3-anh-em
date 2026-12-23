@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Hiệu ứng riêng cho từng pet và cá ngũ sắc (PR #PRNUM)
+## 24/12/2026 · Hiệu ứng riêng cho từng pet và cá ngũ sắc (PR 40)
 
 - **15 pet ngũ sắc, mỗi con một quyền năng** (`public/pet-aura.js`, bảng `spells`). Trước đây con nào cũng chung một vòng hào quang. Nay có bảy loại: lửa (Hỏa Long, Linh Miêu), băng và tinh thể (Băng Phượng, Kiếm Long), nước xoáy (Cá Đuối, Long Ngư, Linh Quy), sét (Bạo Chúa, Thần Long), hoa lá (Kỳ Lân Ngọc Diệp, Cổ Long), vòng chú (Kỳ Lân Thất Bảo, Tam Giác Long), lông vũ (Sư Ưng, Phượng Hoàng). Mỗi loại có vật bay riêng: tàn lửa, bông tuyết, bong bóng, cánh hoa, chữ chú, lông vũ.
 - Vuốt ve, chơi hoặc bấm Múa ngũ sắc thì quyền năng bung to, vòng phép hiện dưới chân, cột sáng phun lên. Trên đảo vòng phép chỉ hiện lúc này, vì vòng nằm yên dưới chân nghĩa là pet đang được chọn.
