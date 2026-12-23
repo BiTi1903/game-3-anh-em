@@ -1,24 +1,24 @@
-import {whenIdle} from './render-idle.js?v=fca3f420f878';
-import {outingScene} from './outing-scene.js?v=fca3f420f878';
-import {changeCharm} from './island-companion.js?v=fca3f420f878';
-import {present} from './frame-meter.js?v=fca3f420f878';
-import {park} from './park.js?v=fca3f420f878';
-import * as T from './three.module.min.js?v=fca3f420f878';
-import {studio,group} from './models.js?v=fca3f420f878';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=fca3f420f878';
-import {constrained} from './render.js?v=fca3f420f878';
-import {offscreen} from './preview-queue.js?v=fca3f420f878';
-import {picture} from './picture.js?v=fca3f420f878';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=fca3f420f878';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=fca3f420f878';
-import {assemble} from './model-pack.js?v=fca3f420f878';
-import {loadModel,readyModel} from './model-store.js?v=fca3f420f878';
-import {petAura,auraTime} from './pet-aura.js?v=fca3f420f878';
-import {petGrowth} from './pets.js?v=fca3f420f878';
-import {petGrade} from './pet-traits.js?v=fca3f420f878';
-import {prismScale} from './pet-prism.js?v=fca3f420f878';
-import {titanReach,titanTone} from './pet-titans.js?v=fca3f420f878';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=fca3f420f878';
+import {whenIdle} from './render-idle.js?v=c2c47ab49d8e';
+import {outingScene} from './outing-scene.js?v=c2c47ab49d8e';
+import {changeCharm} from './island-companion.js?v=c2c47ab49d8e';
+import {present} from './frame-meter.js?v=c2c47ab49d8e';
+import {park} from './park.js?v=c2c47ab49d8e';
+import * as T from './three.module.min.js?v=c2c47ab49d8e';
+import {studio,group} from './models.js?v=c2c47ab49d8e';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=c2c47ab49d8e';
+import {constrained} from './render.js?v=c2c47ab49d8e';
+import {offscreen} from './preview-queue.js?v=c2c47ab49d8e';
+import {picture} from './picture.js?v=c2c47ab49d8e';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=c2c47ab49d8e';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=c2c47ab49d8e';
+import {assemble} from './model-pack.js?v=c2c47ab49d8e';
+import {loadModel,readyModel} from './model-store.js?v=c2c47ab49d8e';
+import {petAura,auraTime} from './pet-aura.js?v=c2c47ab49d8e';
+import {petGrowth} from './pets.js?v=c2c47ab49d8e';
+import {petGrade} from './pet-traits.js?v=c2c47ab49d8e';
+import {prismScale} from './pet-prism.js?v=c2c47ab49d8e';
+import {titanReach,titanTone} from './pet-titans.js?v=c2c47ab49d8e';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=c2c47ab49d8e';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -646,7 +646,7 @@ export function habitatScene(user){
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active&&highlight,responding=now<a.reactUntil;
-   const walking=!preview&&!reduced&&!paused&&!a.busy&&!chosen;
+   const walking=!preview&&!reduced&&!paused&&!a.busy&&!a.weary&&!chosen;
    const called=(walking||!paused&&!a.busy&&chosen)&&now<a.until;
    if(walking&&!called&&now>=a.wander){
     const lodge=where.stops.find(b=>b.pet===a.id);
@@ -675,7 +675,8 @@ export function habitatScene(user){
    const play=walking&&!called&&a.chase;
    const visit=called?a.destination:walking&&a.visit;
    const settled=visit&&Math.hypot(a.x-visit.x,a.z-visit.z)<radius*.73;
-   const asleep=walking&&(!called||visit)&&!responding&&now<a.nap&&(!visit||settled);
+   // A worn-out pet lies down at home until it is fed.
+   const asleep=!responding&&(a.weary&&!called||walking&&(!called||visit)&&now<a.nap&&(!visit||settled));
    const mood=responding?({8:'≈',9:'💧',10:'Gừ!',11:'Gào!',12:'🔥',13:'❄',14:'✧',29:'✦'}[a.id]||'♥'):asleep?'Zzz':play?now-play.start<900?'♥':'♪':settled?['♥','≈','✦','☀'][visit.kind]:'';
    if(mood!==a.mood){button.dataset.mood=mood;a.mood=mood}
    let dx=called?a.goalX:chosen?a.x:homeX+(walking?a.dx:0);
@@ -1006,7 +1007,7 @@ export function habitatScene(user){
  function attach(button,index){
   const args=spec(button),id=args[0];
   const actor=actors.get(id)||make(...args);
-  actor.busy=button.hasAttribute('data-busy');changeCharm(actor,user,+button.dataset.charm);
+  actor.busy=button.hasAttribute('data-busy');actor.weary=button.dataset.hunger==='2';changeCharm(actor,user,+button.dataset.charm);
   if(!actors.has(id)){
    actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
   }

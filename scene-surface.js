@@ -1,5 +1,5 @@
-import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap} from './render.js?v=fca3f420f878';
-import {frameBudget} from './frame-budget.js?v=fca3f420f878';
+import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap} from './render.js?v=c2c47ab49d8e';
+import {frameBudget} from './frame-budget.js?v=c2c47ab49d8e';
 
 // The two 3D habitats share a resolution policy. HUD and touch coordinates
 // stay native while the world adjusts to sustained frame pressure.

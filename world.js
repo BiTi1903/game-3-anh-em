@@ -1,19 +1,19 @@
-import {serverNow,actionTime} from './clock.js?v=fca3f420f878';
-import {companionPath} from './companion.js?v=fca3f420f878';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=fca3f420f878';
-import {gardenState,petLevel} from './farm.js?v=fca3f420f878';
-import {petSkill} from './pet-traits.js?v=fca3f420f878';
-import {lifeTask} from './growth.js?v=fca3f420f878';
-import {fishExp} from './experience.js?v=fca3f420f878';
-import {recordStep,drawFor} from './activity.js?v=fca3f420f878';
+import {serverNow,actionTime} from './clock.js?v=c2c47ab49d8e';
+import {companionPath} from './companion.js?v=c2c47ab49d8e';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=c2c47ab49d8e';
+import {gardenState,petLevel} from './farm.js?v=c2c47ab49d8e';
+import {petSkill} from './pet-traits.js?v=c2c47ab49d8e';
+import {lifeTask} from './growth.js?v=c2c47ab49d8e';
+import {fishExp} from './experience.js?v=c2c47ab49d8e';
+import {recordStep,drawFor} from './activity.js?v=c2c47ab49d8e';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
  now=actionTime(user,now);
  const tank=user.aquarium??=aquarium({},now);
  // Match the introductory market in both the client and server replay.
  if(user.islandSeason===1&&(op==='buy'||op==='adopt')&&id>=3&&!(reefMilestones(tank)&4))return false;
- const farm=op==='survey'?user.farm||gardenState():args.rich?user.farm:null;
- if(args.rich&&!farm)return false;
+ const farm=op==='survey'?user.farm||gardenState():args.rich||args.syrup||op==='mix'?user.farm:null;
+ if((args.rich||op==='mix')&&!farm)return false;
  // Recompute the perk from the shared save. Older queued meals did not
  // opt into pet help and must replay at their original value.
  const helper=user.farm?.helper;

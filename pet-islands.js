@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=fca3f420f878';
-import {group} from './models.js?v=fca3f420f878';
-import {clay,clayLook,grade,place,tilt} from './clay.js?v=fca3f420f878';
-import {assemble,decode} from './model-pack.js?v=fca3f420f878';
-import {flourish} from './island-ranks.js?v=fca3f420f878';
+import * as T from './three.module.min.js?v=c2c47ab49d8e';
+import {group} from './models.js?v=c2c47ab49d8e';
+import {clay,clayLook,grade,place,tilt} from './clay.js?v=c2c47ab49d8e';
+import {assemble,decode} from './model-pack.js?v=c2c47ab49d8e';
+import {flourish} from './island-ranks.js?v=c2c47ab49d8e';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;

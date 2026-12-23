@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=fca3f420f878';
-import {amount as resource} from './resources.js?v=fca3f420f878';
-import {art,farmIcon} from './farm-art.js?v=fca3f420f878';
-import {time,timer,button} from './farm-controls.js?v=fca3f420f878';
-import {eggName} from './discoveries.js?v=fca3f420f878';
-import {outings} from './island-games.js?v=fca3f420f878';
-import {traits,petDiet} from './pet-traits.js?v=fca3f420f878';
+import {serverNow} from './clock.js?v=c2c47ab49d8e';
+import {amount as resource} from './resources.js?v=c2c47ab49d8e';
+import {art,farmIcon} from './farm-art.js?v=c2c47ab49d8e';
+import {time,timer,button} from './farm-controls.js?v=c2c47ab49d8e';
+import {eggName} from './discoveries.js?v=c2c47ab49d8e';
+import {outings} from './island-games.js?v=c2c47ab49d8e';
+import {traits,petDiet} from './pet-traits.js?v=c2c47ab49d8e';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,gates,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=fca3f420f878';
+ crops,gates,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay} from './farm.js?v=c2c47ab49d8e';
 
 export function completedJobs(jobs,now){
  let count=0;
@@ -29,6 +29,19 @@ export function shardReward(before,after){
  return count?'+'+count+' mảnh Ánh kim':''
 }
 
+// The tag of a pet in the rail.
+export function hungerTag(f,k,now=serverNow()){
+ const stage=petStage(f,k,now);
+ return stage?'<i class="hungerTag" data-stage="'+stage+'">'+(stage===2?'Đói lả':'Đói')+'</i>':''
+}
+// What being hungry means right now, or how long the last meal lasts.
+export function hungerLine(f,k,now=serverNow()){
+ const until=petFullUntil(f,k),stage=petStage(f,k,now);
+ if(!until||away(f,k))return '';
+ return '<p class="petHunger" data-stage="'+stage+'">'+(stage===2?'<b>Đói lả</b> · Cho ăn một bữa là đi làm lại được':
+  stage?'<b>Đang đói</b> · Làm việc lâu hơn '+petHunger.slow+'%':'<b>No</b> · Còn '+time(until-now))+'</p>'
+}
+
 // The island has only immediate actions. Evolution and skill details live in the profile.
 export function dishes(f,k,level,name,profile=false){
   if(!level)return '';
@@ -41,8 +54,8 @@ export function dishes(f,k,level,name,profile=false){
   }
   if(f.trip?.id===k)return '<div class="careJob">'+farmIcon(2)+'<div><b>'+routes[f.trip.index].name+'</b><small>Thám hiểm</small></div>'+
    button('nursery','Xem chuyến ›',2)+'</div>';
-  if(level===levels.length&&f.affection[k]>=100)return '<div class="careJob">'+art(traits[k].crop)+'<b>Đã tối đa cấp &amp; thân thiết</b></div>';
-  const ready=level===levels.length&&f.games[k][4];
+  const ready=level===levels.length&&f.games[k][4],stage=petStage(f,k);
+  if(level===levels.length&&f.affection[k]>=100&&!stage)return '<div class="careJob">'+art(traits[k].crop)+'<b>Đã tối đa cấp &amp; thân thiết</b></div>'+(profile?hungerLine(f,k):'');
   if(ready>serverNow())return '<div class="careJob">'+art(traits[k].crop)+'<b>Đang no</b>'+
    '<span class="mealWait" data-until="'+ready+'" data-done="Sẵn sàng"></span></div>';
   const evoCost=profile&&evolutionFoodCost(k,level+1);
@@ -52,12 +65,12 @@ export function dishes(f,k,level,name,profile=false){
    return '<div class="careJob evoFeed">'+art('food')+'<div><b>Diện mạo cấp\u00a0'+(level+1)+'</b><small>Cần '+evoCost+' phần ăn · Hiện có '+f.food+'</small></div>'+
     button('evolveFeed','Tiến hóa · '+evoCost,k,!enoughFood,'gold')+makeFood+'</div>'
   })():'';
-  return evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
+  return (stage||profile?hungerLine(f,k):'')+evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
    const qty=f.stock[i],left=crops[i].need-f.harvests,gain=mealGain(f,k,i);
-   const dish=petMeal(i),grown=level===levels.length;
-   const hint=qty?grown?'No '+dish.hours+' giờ · Còn '+qty:'Còn '+qty:left>0?pointsText(f,crops[i].need):'Hết món';
+   const dish=petMeal(i);
+   const hint=qty?'No '+dish.hours+' giờ · ×'+qty:left>0?pointsText(f,crops[i].need):'Hết món';
    const action=qty?'Ăn':left>0?'Khóa':'Gieo';
-   const reward=gain?'+'+gain+' XP':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết';
+   const reward=gain?'+'+gain+' XP, no '+dish.hours+' giờ':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết';
    return '<button class="petDish" data-farm="'+(qty?'meal':'grow')+'" data-index="'+i+'" data-pet="'+k+'" '+
     (qty?'title="'+reward+'" aria-label="Cho '+name+' ăn '+crops[i].name+', còn '+qty+', '+reward+'"':left>0?'disabled':'')+'>'+
     art(i)+'<span><b>'+crops[i].name+'</b><small>'+hint+'</small></span><strong>'+action+'</strong></button>'
@@ -81,7 +94,7 @@ export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face})
   if(!activities)return top+dishes(f,k,level,name);
   const plan=islandPrize(f,zone,k,level,f.awakened.includes(k));
   const stock=f.stock[seed]&&crops[seed].need<=f.harvests;
-  const cost=stock?crops[seed].name+' ×1 · '+time(plan.seconds*1000):'Gieo '+crops[seed].name+' ›';
-  return top+'<div class="careActivities">'+button(stock?'work':'grow',art(seed)+'<span><b>'+petWork[k]+'</b><small>'+cost+'</small></span>',stock?k:seed)+
+  const tired=petStage(f,k)===2,cost=tired?'Đói lả, cho ăn trước':stock?crops[seed].name+' ×1 · '+time(plan.seconds*1000*petPace(f,k)):'Gieo '+crops[seed].name+' ›';
+  return top+'<div class="careActivities">'+button(stock?'work':'grow',art(seed)+'<span><b>'+petWork[k]+'</b><small>'+cost+'</small></span>',stock?k:seed,tired)+
    button('explore',farmIcon(4)+'<span><b>'+label+'</b><small>Chơi cùng Pet</small></span>',k)+'</div>'
  }

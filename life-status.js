@@ -1,14 +1,15 @@
-import {serverNow} from './clock.js?v=fca3f420f878';
-import {schoolStatus} from './aquarium.js?v=fca3f420f878';
+import {serverNow} from './clock.js?v=c2c47ab49d8e';
+import {schoolStatus} from './aquarium.js?v=c2c47ab49d8e';
+import {hungryPets} from './farm.js?v=c2c47ab49d8e';
 
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
  const nest=f?.nest?.ready<=now,job=f?.homes?.some(shifts=>(Array.isArray(shifts)?shifts[0]:shifts)?.ready<=now)||f?.trip?.ready<=now;
- const {danger,hungry,remaining,expired}=schoolStatus(t,now);
- const fish=expired?'Đói lả':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':hungry?'Cho ăn · '+hungry:'';
+ const {hungry,tired}=schoolStatus(t,now),starving=hungryPets(f,now).length;
+ const fish=tired?'Đói lả · '+tired:t?.egg?.ready<=now?'Nở rồi':hungry?'Đói · '+hungry:'';
  return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
-  pets:nest?'Nở rồi':job?'Có quà':'',fish}
+  pets:nest?'Nở rồi':job?'Có quà':starving?'Đói · '+starving:'',fish}
 }
 
 // One timer while the lobby is visible, no layout reads or profile writes.
@@ -24,7 +25,7 @@ export function watchLife(lobby,user,modal,onIdle){
    if(old?.textContent===title)continue;
    const flag=old||document.createElement('span');
    flag.className='lifeFlag';flag.textContent=title;
-   flag.classList.toggle('mealReady',action==='fish'&&title.startsWith('Cho ăn'));
+   flag.classList.toggle('mealReady',title.startsWith('Đói'));
    if(!old)b.append(flag)
   }
   onIdle();

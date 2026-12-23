@@ -1,21 +1,20 @@
-import {serverNow,actionTime} from './clock.js?v=fca3f420f878';
-import {companionPath} from './companion.js?v=fca3f420f878';
-import {trialProgress} from './pet-trials.js?v=fca3f420f878';
-import {outing} from './island-games.js?v=fca3f420f878';
-import {lifeTask} from './growth.js?v=fca3f420f878';
-import {farmExp} from './experience.js?v=fca3f420f878';
-import {recordStep,drawFor} from './activity.js?v=fca3f420f878';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=fca3f420f878';
-import {dishes,foodRule} from './fish-food.js?v=fca3f420f878';
-import {numbers} from './numbers.js?v=fca3f420f878';
+import {serverNow,actionTime} from './clock.js?v=c2c47ab49d8e';
+import {companionPath} from './companion.js?v=c2c47ab49d8e';
+import {trialProgress} from './pet-trials.js?v=c2c47ab49d8e';
+import {outing} from './island-games.js?v=c2c47ab49d8e';
+import {lifeTask} from './growth.js?v=c2c47ab49d8e';
+import {farmExp} from './experience.js?v=c2c47ab49d8e';
+import {recordStep,drawFor} from './activity.js?v=c2c47ab49d8e';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=c2c47ab49d8e';
+import {foodRule} from './fish-food.js?v=c2c47ab49d8e';
 
-import {aquarium} from './aquarium.js?v=fca3f420f878';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=fca3f420f878';
-import {derive} from './numbers.js?v=fca3f420f878';
+import {aquarium} from './aquarium.js?v=c2c47ab49d8e';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=c2c47ab49d8e';
+import {numbers,table,derive} from './numbers.js?v=c2c47ab49d8e';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=fca3f420f878';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=c2c47ab49d8e';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=fca3f420f878';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=c2c47ab49d8e';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -60,13 +59,33 @@ export function mealGain(f,id,crop){
  const gain=traits[id].crop===crop?Math.min(growth.favorite,crops[crop].grow+1):Math.min(growth.other,crops[crop].grow);
  return Math.min(gain,levels[level]-f.fed[id])
 }
-// A grown pet stays full after a meal. Richer crops count as a better dish,
-// with the same four fullness steps as the food in the tank.
-export const petMeals=['Ăn nhẹ','Bữa thường','Bữa no','Đại tiệc'];
+// A meal keeps a pet full. Richer crops count as a better dish. A pet that
+// still grows may eat on while full, a grown one waits until it is hungry.
+export const petMeals=[['Ăn nhẹ',8,2],['Bữa thường',12,3],['Bữa no',18,5],['Đại tiệc',24,8]].map(([name,hours,bond])=>({name,hours,bond}));
+table('pets.meals',{area:'pets',title:'Bữa ăn của Pet',name:m=>m.name},petMeals,{hours:['No trong',{time:'h',min:1,max:240}],bond:['Thân thiết của Pet cấp 10',{max:100}]});
 export const petMeal=crop=>{
  const {grow}=crops[crop],tier=grow<5?0:grow<12?1:grow<30?2:3;
- return {tier,name:petMeals[tier],hours:dishes[tier].hours,bond:dishes[tier].petBond}
+ return {tier,...petMeals[tier]}
 };
+// A pet is full, then hungry, then worn out. It never leaves and never loses a
+// level or its bond: one meal of any kind brings it back.
+export const petHunger=numbers('pets.hunger',{area:'pets',title:'Pet đói'},{
+ start:[8,'No sẵn khi mới nở',{time:'h',min:1,max:240}],
+ weak:[24,'Đói bao lâu thì đói lả',{time:'h',min:1,max:999}],
+ slow:[50,'Làm việc, thám hiểm lâu hơn khi đói',{unit:'%',max:900}]
+});
+const hourMs=3600000;
+export const petFullUntil=(f,id)=>f.hunger&&f.games[id]?.[4]||0;
+export function petStage(f,id,now=serverNow()){
+ const until=petFullUntil(f,id);
+ return !until||now<until?0:now<until+petHunger.weak*hourMs?1:2
+}
+export const hungryPets=(f,now=serverNow())=>f?.hunger?f.hatched.filter(id=>!away(f,id)&&petStage(f,id,now)):[];
+// A hungry pet takes longer over a shift or a trip.
+export const petPace=(f,id,now=serverNow())=>petStage(f,id,now)?1+petHunger.slow/100:1;
+function fillPet(f,id,hours,now){
+ f.games[id][4]=Math.max(petFullUntil(f,id),now+hours*hourMs)
+}
 // Garden food sits in one larder that grows with the barn. A batch from the
 // mill or the pantry waits until all of it fits, so nothing is lost by a tap.
 // Prizes above the limit are not kept.
@@ -414,7 +433,7 @@ export function gardenState(raw={}){
  return {adopted,discoveries,kin,seedGifts:flags(raw.seedGifts,base).filter(i=>i>=2),opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
-  replant:raw.replant!==false,food,foodRule,...(foodBefore?{foodBefore}:{}),...(crumbs?{crumbs}:{}),harvests,scoreRule,...(helped.length?{helped}:{}),stock:crops.map((_,i)=>count(raw.stock?.[i])),
+  replant:raw.replant!==false,food,foodRule,...(raw.hunger===1?{hunger:1}:{}),...(foodBefore?{foodBefore}:{}),...(crumbs?{crumbs}:{}),harvests,scoreRule,...(helped.length?{helped}:{}),stock:crops.map((_,i)=>count(raw.stock?.[i])),
   boosts:speedups.map((_,i)=>count(raw.boosts?.[i])),
   barn,oven:ovenRank,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper,nursery:2,tutorial:nursery.tutorial===true,
@@ -496,17 +515,22 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else if(action==='helper'){
   if(!owns(id)||away(farm,id))return false;
   farm.helper=farm.preferred=id
+ }else if(action==='petClock'){
+  // The first visit under the hunger rules. Everyone starts from a full meal.
+  if(farm.hunger||!farm.hatched.length)return false;
+  farm.hunger=1;
+  for(const k of farm.hatched)farm.games[k][4]=now+petHunger.start*hourMs
  }else if(action==='replant'){
   if(level<10)return false;
   farm.replant=!farm.replant
  }else if(action==='meal'){
   if(!owns(id)||!petDiet(id).includes(index))return false;
   const grown=level===levels.length;
-  if(grown&&(farm.games[id][4]>now||farm.affection[id]>=100))return false;
+  if(grown&&(farm.games[id][4]>now||farm.affection[id]>=100&&!petStage(farm,id,now)))return false;
   if(!spend([[index,1]]))return false;
   const dish=petMeal(index);
-  if(grown)farm.games[id][4]=now+dish.hours*3600000;
-  else farm.fed[id]+=mealGain(farm,id,index);
+  if(!grown)farm.fed[id]+=mealGain(farm,id,index);
+  fillPet(farm,id,dish.hours,now);
   const bond=grown?dish.bond:index===traits[id].crop?friendship.favorite:friendship.meal;
   farm.affection[id]=Math.min(100,farm.affection[id]+bond)
  }else if(action==='evolveFeed'){
@@ -514,6 +538,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   const cost=evolutionFoodCost(id,level+1);
   if(!cost||farm.food<cost)return false;
   farm.food-=cost;farm.fed[id]=levels[level];
+  fillPet(farm,id,petMeals[2].hours,now);
   farm.affection[id]=Math.min(100,farm.affection[id]+friendship.evolve)
  }else if(action==='seedFood'){
   if(farm.seeds<1||!fitsLarder(farm,seedFoodYield))return false;
@@ -696,8 +721,10 @@ function applyStep(user,farm,id,action,index,crop,now){
    const tank=aquarium(user.aquarium,now);tank.pearls+=deal.amount;user.aquarium=tank
   }else farm[deal.kind]+=deal.amount
  }else if(action==='feast'){
-  if(!owns(id)||away(farm,id)||farm.food<friendship.feastFood||farm.affection[id]>=100)return false;
-  farm.food-=friendship.feastFood;farm.affection[id]=Math.min(100,farm.affection[id]+friendship.feast)
+  const starving=petStage(farm,id,now);
+  if(!owns(id)||away(farm,id)||farm.food<friendship.feastFood||farm.affection[id]>=100&&!starving)return false;
+  farm.food-=friendship.feastFood;farm.affection[id]=Math.min(100,farm.affection[id]+friendship.feast);
+  fillPet(farm,id,petMeals[2].hours,now)
  }else if(action==='useBoost'){
   const item=speedups[index];
   if(!item||!farm.boosts[index])return false;
@@ -769,7 +796,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(parents.length&&random()<(farm.relics?gilding.relicChance:gilding.chance)/100){
    farm.variants.push(pet);if(farm.relics)farm.relics--
   }
-  farm.adopted[pet]=now;
+  farm.adopted[pet]=now;farm.games[pet]=[0,0,0,0,now+petHunger.start*hourMs];
   farm.hatched.push(pet);if(!farm.preferred)farm.preferred=pet;farm.nest=null
  }else if(action==='buildIsland'||action==='pickup'){
   if(!habitats[index])return false;
@@ -791,9 +818,9 @@ function applyStep(user,farm,id,action,index,crop,now){
   lineup[from]=index;lineup[to]=id
  }else if(action==='work'){
   const home=habitats[index];
-  if(away(farm,id)||!home||!home.pets.includes(id)||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
+  if(away(farm,id)||petStage(farm,id,now)===2||!home||!home.pets.includes(id)||farm.harvests<crops[home.crop].need||!spend([[home.crop,1]]))return false;
   const awakened=farm.awakened.includes(id);
-  farm.homes[index].push({id,level,awakened,ready:now+islandPrize(farm,index,id,level,awakened).seconds*1000})
+  farm.homes[index].push({id,level,awakened,ready:now+Math.round(islandPrize(farm,index,id,level,awakened).seconds*1000*petPace(farm,id,now))})
  }else if(action==='gather'||action==='gatherAll'){
   const jobs=farm.homes[index];
   if(!jobs?.length)return false;
@@ -813,9 +840,9 @@ function applyStep(user,farm,id,action,index,crop,now){
   jobs.length=remaining
  }else if(action==='travel'){
   const route=routes[index];
-  if(!route||level<route.level||farm.trip||away(farm,id))return false;
+  if(!route||level<route.level||farm.trip||away(farm,id)||petStage(farm,id,now)===2)return false;
   const sk=petSkill(id,level,farm.awakened.includes(id));
-  farm.trip={id,index,level,ready:now+routeSeconds(route.seconds,sk)*1000}
+  farm.trip={id,index,level,ready:now+Math.round(routeSeconds(route.seconds,sk)*1000*petPace(farm,id,now))}
  }else if(action==='return'){
   if(!farm.trip||farm.trip.pending||farm.trip.ready>now)return false;
   const route=routes[farm.trip.index];
@@ -910,11 +937,12 @@ export const claimAll=(user,id,now=serverNow())=>
  repeat(user,now,(farm,step,at)=>tasks(farm,at,aquarium(user.aquarium,at))
   .forEach((t,i)=>{if(!t.claimed&&t.value>=t.goal)step(id,'claim',i)}));
 const spare=(f,keep)=>f.stock.map((n,i)=>n-(keep.get(i)||0));
-// One meal for each resident at home below the last level, favourite food first.
-export function mealPlan(f,area,keep=new Map()){
+// One meal for each resident at home that still grows or is hungry, favourite
+// food first.
+export function mealPlan(f,area,keep=new Map(),now=serverNow()){
  const stock=spare(f,keep),plan=[];
  for(const id of f.layout[area]||[]){
-  if(!f.hatched.includes(id)||away(f,id)||petLevel({farm:f},id)>=levels.length)continue;
+  if(!f.hatched.includes(id)||away(f,id)||petLevel({farm:f},id)>=levels.length&&!petStage(f,id,now))continue;
   const crop=petDiet(id).find(i=>stock[i]>0);
   if(crop===undefined)continue;
   stock[crop]--;plan.push([id,crop])
@@ -922,16 +950,17 @@ export function mealPlan(f,area,keep=new Map()){
  return plan
 }
 export const feedIsland=(user,area,keep,now=serverNow())=>
- repeat(user,now,(farm,step)=>mealPlan(farm,area,keep).forEach(([id,crop])=>step(id,'meal',crop)));
-// Every free resident starts a shift. The garden helper keeps its place.
-export function shiftPlan(f,area,keep=new Map()){
+ repeat(user,now,(farm,step,at)=>mealPlan(farm,area,keep,at).forEach(([id,crop])=>step(id,'meal',crop)));
+// Every free resident starts a shift. The garden helper keeps its place and a
+// worn-out pet rests.
+export function shiftPlan(f,area,keep=new Map(),now=serverNow()){
  const {crop}=habitats[area];
  if(f.harvests<Math.max(gates.cook,crops[crop].need))return [];
- return f.layout[area].filter(id=>f.hatched.includes(id)&&id!==f.helper&&!away(f,id))
+ return f.layout[area].filter(id=>f.hatched.includes(id)&&id!==f.helper&&!away(f,id)&&petStage(f,id,now)<2)
   .slice(0,Math.max(0,spare(f,keep)[crop]))
 }
 export const workIsland=(user,area,keep,now=serverNow())=>
- repeat(user,now,(farm,step)=>shiftPlan(farm,area,keep).forEach(id=>step(id,'work',area)));
+ repeat(user,now,(farm,step,at)=>shiftPlan(farm,area,keep,at).forEach(id=>step(id,'work',area)));
 
 // Messages stay readable on the server across a lost connection. Record the
 // receipt with the benefit in the same versioned farm save.
