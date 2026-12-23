@@ -7,15 +7,14 @@ import {fin} from './island-pets.js';
 // The large companions use a separate articulated torso, head and tail.
 const palettes=[
  [0xb87548,0xffe9c4,0x6fa36a],[0x4b7fbe,0xe2f7f2,0x7cc26a],[0xfdf1dc,0xe2583a,0xd98a2b],
- [0xfff4ec,0xffa79b,0xffc765],[0x186c79,0x82d3be,0xe2ad52],[0xc9833f,0xfff2d8,0x7a4433]
+ [0xfff4ec,0xffa79b,0xffc765],[0x186c79,0x82d3be,0xe2ad52]
 ];
-const lashes=[0xb6efa2,0xa6f1ff,0xffdf92,0xffd9f0,0,0xffd48a];
+const lashes=[0xb6efa2,0xa6f1ff,0xffdf92,0xffd9f0];
 export function guardian(pet,id,grade,kit){
  const {group,ball,cyl,batch}=kit,stage=petGrowth(grade);
  const [fur,light,accent]=palettes[id-16],gold=0xefb950;
  const {PI,cos,sin}=Math,sides=[-1,1],rig=group(pet),parts=[];
- const deer=id===16,whale=id===17,fox=id===18,horse=id===19,griffin=id===21;
- const flying=horse||griffin;
+ const deer=id===16,whale=id===17,fox=id===18,horse=id===19;
  const head=group(rig,0,.086,.144),body=group(rig,0,-.015,-.07);
  const {tier}=talent(id,Math.min(10,grade+1),grade===10);
  const size=1.36+.128*stage;pet.scale.setScalar(size);
@@ -28,14 +27,10 @@ export function guardian(pet,id,grade,kit){
  }
  kit.carve(body,'petChest',kit.pelt(fur)).scale.set(.172,.155,whale?.303:.23);
  ball(body,0,-.045,.038,whale?.152:.143,.122,whale?.268:.204,horse?0xffe6da:fox?0xfffbf2:light,28);
- kit.carve(head,'petFace',kit.pelt(griffin?light:fur)).scale.set(whale?.212:.191,.158,.162);
+ kit.carve(head,'petFace',kit.pelt(fur)).scale.set(whale?.212:.191,.158,.162);
  if(whale){
   ball(head,0,-.058,.022,.186,.098,.15,light,28);
   tube(kit,head,[[-.108,-.036,.142],[-.05,-.066,.175],[0,-.071,.182],[.05,-.066,.175],[.108,-.036,.142]],[.0025,.0042,.0045,.0042,.0025],0x35527e,{seg:6})
- }else if(griffin){
-  // One hooked beak with a short lower half.
-  tube(kit,head,[[0,-.022,.13],[0,-.026,.19],[0,-.046,.222],[0,-.079,.221]],[.049,.041,.024,.004],gold,{seg:12});
-  ball(head,0,-.07,.166,.026,.014,.028,0xd8932f,12)
  }else{
   const [w,h,d]=deer?[.074,.05,.072]:horse?[.083,.055,.074]:[.079,.05,.066];
   ball(head,0,-.054,.143,w,h,d,horse?0xffd3c7:fox?0xfffaf0:light,24);
@@ -45,7 +40,7 @@ export function guardian(pet,id,grade,kit){
   }
   smile(kit,head,-.056,horse?.216:.209,.0125)
  }
- const look=gaze(kit,head,{x:whale?.117:.089,y:whale?.022:.012,z:whale?.128:.139,yaw:whale?.56:.37,iris:[0x3f8a52,0x2f7fb4,0xd97a16,0xb65a9b,0,0xb06a1e][id-16],light:lashes[id-16]});
+ const look=gaze(kit,head,{x:whale?.117:.089,y:whale?.022:.012,z:whale?.128:.139,yaw:whale?.56:.37,iris:[0x3f8a52,0x2f7fb4,0xd97a16,0xb65a9b][id-16],light:lashes[id-16]});
  blush(kit,head,whale?.155:.131,-.031,whale?.103:.106,.72);
  for(const s of sides){
   if(fox){
@@ -57,14 +52,14 @@ export function guardian(pet,id,grade,kit){
    const ear=joint(head,.128*s,.108,-.004,(m,t)=>{m.rotation.z=-s*((deer?1.02:.36)+.24*flick(t,id+s,1.1))});
    ear.rotation.z=-s*(deer?1.02:.36);
    const l=fox?.185:deer?.15:.118;
-   tube(kit,ear,[[0,-.03,0],[0,l*.4,0],[s*.006,l*.94,-.004]],deer?[.042,.052,.01]:[.062,.052,.01],griffin?fur:fur,{seg:14}).scale.z=.6;
+   tube(kit,ear,[[0,-.03,0],[0,l*.4,0],[s*.006,l*.94,-.004]],deer?[.042,.052,.01]:[.062,.052,.01],fur,{seg:14}).scale.z=.6;
    tube(kit,ear,[[0,-.008,.026],[0,l*.4,.03],[s*.004,l*.76,.014]],deer?[.022,.031,.004]:[.036,.032,.004],fox?light:0xffb7a8,{seg:12}).scale.z=.6;
    for(const d of [-1,1]){
     const leg=joint(body,s*.101,-.06,d*.114,(m,t,hop)=>{m.rotation.x=s*d*(.08+.5*hop)*cos(4*t)-.35*hop*d});
-    const hoof=horse?0xf0b95a:deer?0x6d4638:griffin?gold:light;
-    ball(leg,0,-.05,0,.061,.107,.066,griffin&&d>0?light:fur,20);
+    const hoof=horse?0xf0b95a:deer?0x6d4638:light;
+    ball(leg,0,-.05,0,.061,.107,.066,fur,20);
     ball(leg,0,-.131,.012,.056,.043,.064,hoof,18);
-    if(griffin||fox)for(let j=-1;j<=1;j++)ball(leg,j*.025,-.146,.062,.016,.015,.017,griffin?0xf7d98f:0xffffff,10);
+    if(fox)for(let j=-1;j<=1;j++)ball(leg,j*.025,-.146,.062,.016,.015,.017,0xffffff,10);
     if(stage>0)cyl(leg,0,-.094,0,.055,.02,gold)
    }
   }
@@ -89,7 +84,7 @@ export function guardian(pet,id,grade,kit){
     spot.rotation.z=-s*a
    }
   }
-  if(whale||flying){
+  if(whale||horse){
    const wing=joint(body,s*(whale?.13:.112),whale?-.02:.046,whale?.04:-.014,(m,t,hop)=>{
     m.rotation.z=s*(whale?-.5+.2*sin(2.1*t)+.5*hop:.3+(.2+.34*hop)*sin(3.8*t));m.rotation.y=s*.24*cos(t*(whale?2.1:3.8))
    });
@@ -97,9 +92,9 @@ export function guardian(pet,id,grade,kit){
    else for(let j=0;j<7;j++){
     const feather=group(wing);feather.rotation.z=s*(.62-j*.2);
     const length=.33+.018*stage+.024*tier-j*.026,z=-.011*j;
-    const tone=horse?[0xffb3a7,0xffd08a,0xfff0dc][j%3]:j%2?accent:fur;
+    const tone=[0xffb3a7,0xffd08a,0xfff0dc][j%3];
     tube(kit,feather,[[0,0,z],[s*length*.55,.012,z],[s*length,-.006,z-.01]],[.026,.043,.01],tone,{seg:10}).scale.z=.46;
-    tube(kit,feather,[[s*.02,0,z*.46+.012],[s*length*.42,.01,z*.46+.017],[s*length*.74,0,z*.46+.012]],[.018,.029,.006],horse?0xfffaf4:light,{seg:8}).scale.z=.5
+    tube(kit,feather,[[s*.02,0,z*.46+.012],[s*length*.42,.01,z*.46+.017],[s*length*.74,0,z*.46+.012]],[.018,.029,.006],0xfffaf4,{seg:8}).scale.z=.5
    }
   }
  }
@@ -145,11 +140,8 @@ export function guardian(pet,id,grade,kit){
   if(deer){
    ball(tail,0,.018,-.03,.04,.063,.034,fur,16).rotation.x=-.5;
    ball(tail,0,.012,-.046,.033,.054,.03,0xfff7e6,16).rotation.x=-.5
-  }else if(horse){
-   for(let j=0;j<5;j++)tube(kit,tail,[[0,0,.02],[(j-2)*.03,.02,-.09],[(j-2)*.05,-.09,-.14],[(j-2)*.036,-.17,-.1]],[.02,.032,.028,.004],[0xffb3a7,0xffd08a,0xffc6dd,0xffd08a,0xffb3a7][j],{seg:9})
   }else{
-   tube(kit,tail,[[0,-.01,.02],[0,-.03,-.1],[.03,.05,-.19],[.05,.15,-.17]],[.026,.022,.02,.018],fur,{seg:10});
-   ball(tail,.052,.165,-.168,.036,.056,.036,accent,14)
+   for(let j=0;j<5;j++)tube(kit,tail,[[0,0,.02],[(j-2)*.03,.02,-.09],[(j-2)*.05,-.09,-.14],[(j-2)*.036,-.17,-.1]],[.02,.032,.028,.004],[0xffb3a7,0xffd08a,0xffc6dd,0xffd08a,0xffb3a7][j],{seg:9})
   }
   if(horse){
    // A swept mane: a forelock beside the horn and long locks down one cheek.
@@ -159,14 +151,6 @@ export function guardian(pet,id,grade,kit){
    tube(kit,head,[[0,.125,.082],[0,.2,.115],[0,.292,.147]],[.031,.021,.003],gold,{seg:12});
    for(let j=0;j<3;j++)arc(kit,head,0,.162+j*.034,.1175+j*.015,.0255-j*.005,.004,0xfff0c4,true)
   }
-  if(griffin){
-   for(let j=-2;j<=2;j++)tube(kit,head,[[j*.02,.13,.05],[j*.036,.186-.008*j*j,.012],[j*.05,.196-.013*j*j,-.055]],[.017,.026,.004],j%2?fur:accent,{seg:9});
-   for(let j=0;j<9;j++){
-    const a=(j-4)*.36;
-    const ruff=kit.carve(body,'scale',j%2?0xffe3b2:light,.118*sin(a),.045-.05*cos(a),.09+.085*cos(a));
-    ruff.scale.set(.15,.17,.16);ruff.rotation.set(-.35*cos(a),a*.7,0)
-   }
-  }
  }
  for(const {node} of [...parts].reverse())batch(node);
  regalia(head,id,grade,kit);
@@ -175,7 +159,7 @@ export function guardian(pet,id,grade,kit){
  pet.animate=t=>{
   const {p,love,hop,squash,spin,nuzzle,look:glance,closed}=beat(t);
   sparkle(t,hop,love,p);
-  rig.position.y=.08*hop+(whale||flying?.036:.004)*sin(t*2.5)+stretch(rig,squash,.17);
+  rig.position.y=.08*hop+(whale||horse?.036:.004)*sin(t*2.5)+stretch(rig,squash,.17);
   rig.rotation.y=(whale?-.42:-.24)+.13*sin(t*1.64)+spin;
   rig.rotation.x=whale?.05*sin(t*2.5-1)-.3*hop:-.1*hop;
   head.rotation.z=.05*sin(t*2.2)+.26*love+.07*nuzzle;

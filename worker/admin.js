@@ -140,7 +140,7 @@ async function edit(db,device,p,row){
     changes.push('Xóa '+(item?item.name:k)+' ['+k+']')
    }
   }else if(key==='grantPets'){
-   if(!Array.isArray(value)||value.length>32)return invalid();
+   if(!Array.isArray(value)||value.length>eggs.length)return invalid();
    const farm=gardenState(user.farm);
    let added=0;
    for(const id of value){
@@ -154,7 +154,7 @@ async function edit(db,device,p,row){
    }
    if(added)user.farm=gardenState(farm)
   }else if(key==='revokePets'){
-   if(!Array.isArray(value)||value.length>32)return invalid();
+   if(!Array.isArray(value)||value.length>eggs.length)return invalid();
    const farm=gardenState(user.farm);
    let removed=0;
    for(const id of value){

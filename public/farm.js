@@ -161,10 +161,10 @@ export const routes=[
 // and base rewards. The pet supplies its own level, bonuses and duration.
 // Food from one shift, with every bonus, never passes the habitat's cap.
 export const habitats=[
- {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30],crop:0,seconds:72,stars:1,food:1,cap:8},
- {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31],crop:3,seconds:216,stars:4,food:2,cap:10},
- {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32],crop:4,seconds:360,stars:8,food:3,cap:15},
- {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29],crop:5,seconds:576,stars:12,food:5,cap:24}
+ {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30,34],crop:0,seconds:72,stars:1,food:1,cap:8},
+ {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31,35],crop:3,seconds:216,stars:4,food:2,cap:10},
+ {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32,36],crop:4,seconds:360,stars:8,food:3,cap:15},
+ {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29,33],crop:5,seconds:576,stars:12,food:5,cap:24}
 ];
 // Arrival of the first resident opens its habitat, including past saves.
 export const islandTiers=['Đồng cỏ','Thủy tinh','Hổ phách','Thiên hà'];
@@ -190,7 +190,8 @@ export const petWork=[null,
  'Gom hạt','Canh vườn','Nhổ cà rốt','Hái dâu','Mò ngọc','Hứng sương','Tìm mật','Dò vỏ ốc',
  'Chở gỗ','Tuần rừng','Gom nắng','Dệt mây','Hái lông vũ','Thắp đèn','Kết tinh băng','Ươm mầm',
  'Dẫn đàn cá','Nhặt lá đỏ','Đưa thư','Tìm san hô','Soi đường','Hái măng','Thụ phấn','Trồng rong',
- 'Lọc nước','Nhặt hạt dẻ','Gom lá vàng','Đếm sao','Vẽ ngân hà','Tưới hoa','Tìm ngọc lam','Tìm nấm'
+ 'Lọc nước','Nhặt hạt dẻ','Gom lá vàng','Đếm sao','Vẽ ngân hà','Tưới hoa','Tìm ngọc lam','Tìm nấm',
+ 'Gọi mưa lành','Rắc phúc lộc','Giữ mạch nước','Thắp bình minh'
 ];
 export const shiftFor=(f,id)=>f.homes[homeFor(id)]?.find(job=>job.id===id);
 export function homeYield(index,level,id=0,awakened=false){

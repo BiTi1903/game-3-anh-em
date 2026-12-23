@@ -5,13 +5,11 @@ import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor
 import {outings} from './island-games.js';
 import {trialProgress} from './pet-trials.js';
 import {traits,petGrade} from './pet-traits.js';
+import {gradeName} from './grade-name.js';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
-export function eggName(k,name){
- const rank=petGrade(k);
- return '<span class="eggName" data-grade="'+rank+'">'+name+'</span>'
-}
+export const eggName=(k,name,lit)=>gradeName(petGrade(k),name,lit);
 // Character levels that turn a page, next to the garden and Chibi goals.
 const pageLevels=[1,4,5,6];
 const names=options.find(o=>o.slot===32).list;

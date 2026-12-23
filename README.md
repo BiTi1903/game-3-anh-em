@@ -183,6 +183,6 @@ Lệnh thứ ba dựng ảnh WebP của bốn đảo, năm tầng vườn và 15
 
 Lệnh thứ tư dựng chậu gốm theo tầng. Mỗi tệp `planters-N.webp` có bốn cột hoa văn và bốn hàng cấp độ. Để xuất riêng tầng đầu, dùng `TERRACE=0 python scripts/planters.py` với `bpy==5.3.1`. Sau khi đổi mô hình cá, chạy `node scripts/fish-atlas.mjs` để cập nhật ảnh thư viện. Có thể đặt `CHROME_BIN` tới tệp thực thi Chromium.
 
-Dùng Python 3.13 với `bpy==5.3.1` chạy `python3.13 scripts/mythic_pets.py` để dựng lại các bề mặt của Kỳ Lân Ngọc Diệp, Long Ngư San Hô và Linh Miêu Nhật Thực. Chạy `node scripts/garden-atlas.mjs` sau khi đổi hình hoặc thứ tự Pet để cập nhật ảnh thu nhỏ 6 × 6. Luôn giữ ID của những loài đã phát hành.
+Chín Pet ngũ sắc nằm trong `public/pet-prism.js`, chín cá ngũ sắc nằm trong `public/reef-prism.js`, ánh sáng chung nằm trong `public/pet-aura.js`. Chạy `node scripts/garden-atlas.mjs` sau khi đổi hình hoặc thứ tự Pet để cập nhật ảnh thu nhỏ 6 × 6. Luôn giữ ID của những loài đã phát hành.
 
 Nếu đã cài mô-đun Python `bpy==5.3.1`, có thể dùng `python scripts/sculpt.py` và `python scripts/reef.py`. Hai lệnh xuất lần lượt `public/sculpt-data.js` và `public/reef-data.js`. Các chi tiết tóc, trang phục, Pet, rồng và cây được định nghĩa trong `scripts/sky_studio.py`. Các mẫu mới có hai mức chi tiết. Trình duyệt chỉ giải mã các mẫu đang dùng và gắn xương chuyển động khi vào bể. Mã xuất lưới dùng chung với nhân vật nằm trong `scripts/blender_mesh.py`.

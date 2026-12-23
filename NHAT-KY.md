@@ -13,6 +13,17 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Thêm tính năng mới: thêm dòng vào `ladder`, `featureNames`, `doorNotes`, và `sources` nếu có trả EXP.
 - Đã chạy lint, build, `npm test`, 6 kịch bản giao diện, các tệp test liên quan và bài mới `tests/journey.test.mjs`. Đổi số EXP mong đợi trong 4 bài test cũ. 3 bài trong các tệp đó và `scripts/check-ui.mjs` (thời gian cà rốt 12s) đã hỏng sẵn trên `main`, chưa sửa. Chưa kiểm tra: điện thoại thật, ứng dụng Android, phòng online thật. Tốc độ lên cấp tính từ bảng số, chưa đo trên người chơi thật. Không thay APK.
 
+## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR 27)
+
+- **Pet ngũ sắc (`public/pet-prism.js`, `public/pet-aura.js`).** Vẽ lại Sư Ưng Hoàng Kim, Cá Đuối Thiên Hà, Kỳ Lân Ngọc Diệp, Long Ngư San Hô, Linh Miêu Nhật Thực: to hơn 20%, lông vảy đổi màu theo góc nhìn, vòng hào quang và bụi sao. Thêm bộ Tứ Linh: Thần Long Ngũ Sắc (Đài Sao), Kỳ Lân Thất Bảo (Đồi Cỏ May), Linh Quy Lưu Ly (Đầm Vỏ Ốc), Phượng Hoàng Ngũ Sắc (Nhà Lá Thu), có trứng, thử thách, kỹ năng và lời thoại riêng.
+- **Cá ngũ sắc (`public/reef-prism.js`, `public/reef.js`).** Thêm phẩm hiển thị "Ngũ sắc" (`fishGrade`). Vẽ lại Long ngư cầu vồng, Phượng ngư thiên hà, Thiên long tinh tú, Cá ngũ sắc và cho to hơn 27%. Thêm Xiêm Vương Thất Bảo, Khổng Tước Lưu Ly, Hồ Điệp Tiên Ngư, Kình Ngư Cầu Vồng, Lý Ngư Hóa Long cùng 5 công thức lai. Giá và cấp bể của cá cũ giữ nguyên, Cá ngũ sắc vẫn rẻ như trước.
+- **Tương tác.** Nút "Múa ngũ sắc" trên đảo và trong hồ sơ pet, pet thỉnh thoảng tự múa. Cá ngũ sắc bung sáng và lộn vòng khi được chạm hoặc cho ăn, bơi theo ngón tay khi kéo trên kính.
+- **Tên theo màu phẩm (`public/grade-name.js`).** Ấn vào pet hay cá thì tên hiện màu của phẩm: xanh lá, tím, vàng, đỏ, ngũ sắc. Áp dụng cho mọi phẩm, cả thông báo, hộp thoại, sổ pet, cửa hàng và thư viện cá.
+- **Pet ngũ sắc đi cùng ở sảnh (`public/models.js`)** đứng sát sau vai, chân chạm đất, để nhân vật không bị thu nhỏ.
+- **Dọn dẹp.** Bỏ `public/mythic-pets.js`, `public/mythic-data.js`, `scripts/mythic_pets.py` vì không còn dùng. Vẽ lại `portraits.webp` và `reef-book.webp`. Mô hình dựng sẵn tăng khoảng 4 MB.
+- Lỗi có sẵn trên nhánh chính, chưa sửa ở đây: bài "Sweeping either way" trong `tests/pet-islands.test.mjs`, dòng 363 và 449 của `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu. Không thay APK.
+
 ## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
 
 [PR 22](https://github.com/BiTi1903/game-3-anh-em/pull/22)

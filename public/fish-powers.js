@@ -12,7 +12,9 @@ const powers=[
  ['Lướt sóng',2,8,15,0],['Bọt tuyết',1,15,10,1],['Sóng đào',4,12,10,0],
  ['Vây bạc',2,24,20,0],['Khúc hát biển',3,18,0,1],['Đại dương',2,30,10,1],
  ['Ánh ngũ sắc',3,6,5,0],['Mật vàng',4,5,0,0],['Trời phương Bắc',1,16,15,1],
- ['Mưa sao',3,10,10,0]
+ ['Mưa sao',3,10,10,0],
+ ['Lụa vương giả',5,25,10,1],['Mắt ngọc lưu ly',4,35,10,1],['Vũ điệu hồ điệp',3,20,25,1],
+ ['Vòi rồng cầu vồng',4,40,5,2],['Vượt vũ môn',6,30,15,2]
 ];
 export function fishPower(id){
  const [name,meal,treasure,speed,shells]=powers[id];

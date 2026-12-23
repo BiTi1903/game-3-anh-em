@@ -112,7 +112,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
     return
    }
    const suitable=unlit===true?mat.isMeshBasicMaterial:mat.isMeshLambertMaterial||mat.isMeshPhongMaterial;
-   if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&!mat.vertexColors&&!mat.flatShading){
+   if(bindings?bindings.has(m):proxy?m.geometry.attributes.normal&&mat.color&&!mat.transparent:woven?mat===woven&&m.geometry.attributes.uv:suitable&&!mat.map&&!mat.transparent&&(!mat.vertexColors||m.userData.tinted)&&!mat.flatShading){
    all.push(m)
   }});
   if(gems)for(const [key,parts] of gems){
@@ -157,7 +157,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
    // shows it. Work on the raw arrays instead of one vector object per read.
    const count=g.attributes.position.count,e=matrix.elements,q=normal.elements;
    const pos=raw(g.attributes.position),nor=raw(g.attributes.normal);
-   const extra=woven?raw(g.attributes.uv):(proxy||bindings)&&g.attributes.color?raw(g.attributes.color):null;
+   const extra=woven?raw(g.attributes.uv):(proxy||bindings||m.userData.tinted)&&g.attributes.color?raw(g.attributes.color):null;
    for(let k=0;k<count;k++,offset+=stride){
     let i=pos.offset+k*pos.stride,x=pos.array[i],y=pos.array[i+1],z=pos.array[i+2];
     const w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);
