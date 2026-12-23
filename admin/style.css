@@ -252,6 +252,7 @@ dialog::backdrop{background:#142d5680}
  #confirm .end{bottom:-18px}
  .events .line{align-items:flex-start;flex-wrap:wrap}
  .events .line span{flex:1 1 155px}
+ .events .line .row{flex-wrap:wrap;justify-content:flex-end}
 }
 @media(max-height:456px){
  header{position:static}
