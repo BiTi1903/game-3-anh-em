@@ -2,6 +2,7 @@ import {lockedSticker} from './stickers.js';
 import {animals,firstAnimal} from '../public/sticker-book.js';
 import {admin} from './admin.js';
 import {publicSettings} from './settings.js';
+import {useNumbers} from './numbers.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
 import {roomChat,plazaRoom} from './social.js';
@@ -345,6 +346,8 @@ export async function profile(req,db,ip,fresh){
 }
 async function serve(request,env){
   const url=new URL(request.url);
+  // Without them the game still runs on the numbers in the code.
+  if(request.method==='POST'&&env.DB)await useNumbers(env.DB).catch(()=>{});
   if(url.pathname==='/api/admin'){
    try{return await admin(request,env.DB,env.CHIBI_RELEASE||'local')}catch{return error('Không cập nhật được. Hãy tải lại và kiểm tra lịch sử.',503)}
   }

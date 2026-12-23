@@ -2,6 +2,7 @@ import {gardenState,receiveGifts,tend} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
 import {changeSeason,fishAction} from '../public/world.js';
 import {recordStep} from '../public/activity.js';
+import {numbersNow,withNumbers} from '../public/numbers.js';
 import {hashText,mac} from './access.js';
 
 // Fit a journal from a device with a wrong clock between the last accepted
@@ -18,7 +19,15 @@ function alignSteps(steps,floor,now){
 // An invalid step discards the entire copy. Only the final save writes to D1.
 // With adapt, a well-formed step that today's rules refuse is skipped, but it
 // still takes its place in the journal so later steps keep their numbering.
-async function replay(db,id,previous,steps,now,updated,adapt=false){
+// Everything after the inbox runs in one go, so the numbers the caller chose
+// cannot change halfway through.
+async function readInbox(db,id,steps){
+ if(!Array.isArray(steps)||!steps.some(s=>Array.isArray(s)&&s[1]===2))return null;
+ const host='garden:'+(await hashText(id)).slice(0,10);
+ const row=await db.prepare("SELECT json_group_array(frame) AS mail FROM rooms WHERE phase='plaza' AND host=?").bind(host).first();
+ return new Map(JSON.parse(row.mail).map(s=>{const gift=JSON.parse(s);return [gift.id,gift]}))
+}
+function replay(inbox,previous,steps,now,updated,adapt=false){
  const seq=previous?.worldSeq??0;
  let actor={_steps:[],worldSeq:seq,worldAt:previous?.worldAt??0,
   farm:gardenState(previous?.farm),aquarium:aquarium(previous?.aquarium,Math.max(now,previous?.worldAt??0))};
@@ -30,7 +39,6 @@ async function replay(db,id,previous,steps,now,updated,adapt=false){
  const start=actor.worldAt||previous?.worldStart||updated;
  const earliest=Math.max(0,Math.min(start,now)-60000);
  if(adapt)steps=alignSteps(steps,start||0,now);
- let inbox;
  try{
   for(const step of steps){
    if(!Array.isArray(step))return false;
@@ -51,11 +59,6 @@ async function replay(db,id,previous,steps,now,updated,adapt=false){
     if(!Number.isInteger(b)||typeof a!=='string'||!attempt(()=>fishAction(actor,a,b,c,at)))return false
    }else if(kind===2){
     if(!Array.isArray(a)||!a.length||a.length>48)return false;
-    if(!inbox){
-     const host='garden:'+(await hashText(id)).slice(0,10);
-     const row=await db.prepare("SELECT json_group_array(frame) AS mail FROM rooms WHERE phase='plaza' AND host=?").bind(host).first();
-     inbox=new Map(JSON.parse(row.mail).map(s=>{const gift=JSON.parse(s);return [gift.id,gift]}))
-    }
     if(!attempt(()=>receiveGifts(actor,a.map(key=>inbox.get(key)),at).length===a.length))return false
    }else if(kind===3){
     if((a!==0&&a!==1)||!attempt(()=>changeSeason(actor,a===1,at)))return false
@@ -81,10 +84,14 @@ function keepFoodRule(previous,next){
  }
 }
 
-export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),updated=now){
+export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),updated=now,numbers=numbersNow()){
+ const inbox=await readInbox(db,id,steps);
+ return withNumbers(numbers,()=>matches(inbox,previous,next,steps,now,updated))
+}
+function matches(inbox,previous,next,steps,now,updated){
  if(!Array.isArray(steps)||steps.length>1200||'_steps' in next)return false;
  if((next.worldSeq??0)!==(previous?.worldSeq??0)+steps.length)return false;
- const actor=await replay(db,id,previous,steps,now,updated);
+ const actor=replay(inbox,previous,steps,now,updated);
  if(!actor)return false;
  keepFoodRule(previous,next);
  try{
@@ -107,9 +114,10 @@ export async function validWorld(db,id,previous,next,steps=[],now=Date.now(),upd
 // The submitted clock is kept only to recognise a resend of the same journal.
 const worldFields=['farm','aquarium','islandSeason','islandArchive','worldAt','worldSeq'];
 export async function rebaseWorld(db,id,previous,next,steps=[],now=Date.now(),updated=now){
+ const inbox=await readInbox(db,id,steps);
  if(!Array.isArray(steps)||!steps.length||steps.length>1200||'_steps' in next)return false;
  if((next.worldSeq??0)!==(previous?.worldSeq??0)+steps.length)return false;
- const actor=await replay(db,id,previous,steps,now,updated,true);
+ const actor=replay(inbox,previous,steps,now,updated,true);
  if(!actor)return false;
  next.rebasedAt=next.worldAt;
  actor.aquarium.theme=aquarium(next.aquarium,Math.max(now,actor.worldAt)).theme;
@@ -142,8 +150,9 @@ export async function resumeWorld(key,id,rev,checkpoint){
  const bytes=new TextEncoder().encode(message(id,rev,checkpoint.state));
  return await crypto.subtle.verify('HMAC',key,tag,bytes)?checkpoint.state:null
 }
-export async function checkpointWorld(db,key,id,rev,base,steps,now,updated){
- const actor=await replay(db,id,base,steps,now,updated)||await replay(db,id,base,steps,now,updated,true);
+export async function checkpointWorld(db,key,id,rev,base,steps,now,updated,numbers=numbersNow()){
+ const inbox=await readInbox(db,id,steps);
+ const actor=withNumbers(numbers,()=>replay(inbox,base,steps,now,updated))||replay(inbox,base,steps,now,updated,true);
  if(!actor)return null;
  const {farm,aquarium,worldSeq,worldAt}=actor;
  const state={farm,aquarium,worldSeq,worldAt};

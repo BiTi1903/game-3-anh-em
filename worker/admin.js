@@ -1,6 +1,8 @@
 import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
+import {useNumbers} from './numbers.js';
+import {numberList,numberName} from '../public/numbers.js';
 import {options} from '../public/closet.js';
 import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
 import {gardenState} from '../public/farm.js';
@@ -46,13 +48,18 @@ async function publish(db,device,p){
  const prev=current.settings,rev=p.rev+1;
  const changes=Object.keys(value).filter(k=>JSON.stringify(value[k])!==JSON.stringify(prev[k]));
  if(!changes.length)return answer(current);
- const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán'};
+ const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán',numbers:'số liệu'};
+ // Name the numbers that moved, so the history can be read on its own.
+ const moved=[...new Set([...Object.keys(prev.numbers),...Object.keys(value.numbers)])].filter(id=>prev.numbers[id]!==value.numbers[id]);
+ const what=k=>k!=='numbers'?label[k]:label[k]+' ('+moved.slice(0,4).map(id=>numberName(id)+' '+(prev.numbers[id]??'gốc')+' → '+(value.numbers[id]??'gốc')).join('; ')+(moved.length>4?'; và '+(moved.length-4)+' số khác':'')+')';
  const data=JSON.stringify({rev,settings:value});
  const statement=p.rev===0?
   db.prepare('INSERT OR IGNORE INTO game_settings(key_name,secret) SELECT ?,? WHERE '+known+' RETURNING key_name').bind(settingKey,data,device):
   db.prepare("UPDATE game_settings SET secret=? WHERE key_name=? AND json_extract(secret,'$.rev')=? AND "+known+' RETURNING key_name').bind(data,settingKey,p.rev,device);
- const [saved]=await db.batch([statement,event(db,device,'site',rev,'Cập nhật '+changes.map(k=>label[k]).join(', '),JSON.stringify(value))]);
- return saved.results.length?answer({rev,settings:value}):conflict()
+ const [saved]=await db.batch([statement,event(db,device,'site',rev,'Cập nhật '+changes.map(what).join(', '),JSON.stringify(value))]);
+ if(!saved.results.length)return conflict();
+ await useNumbers(db,rev);
+ return answer({rev,settings:value})
 }
 
 // SQLite lower() only handles ASCII. Expand Vietnamese characters into
@@ -285,13 +292,15 @@ async function history(db,p){
  return answer({events:results.slice(0,25),more:results.length>25})
 }
 
+// Large enough for every number of the game changed at once.
+const maxBody=400000;
 export async function admin(req,db,release){
  if(req.method!=='POST'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return invalid();
  const origin=req.headers.get('Origin');
  if(origin&&origin!==new URL(req.url).origin)return error('Sai nguồn truy cập.',403);
- if(+req.headers.get('content-length')>65536)return invalid();
+ if(+req.headers.get('content-length')>maxBody)return invalid();
  const body=await req.text();
- if(body.length>65536)return invalid();
+ if(body.length>maxBody)return invalid();
  const identity=await authenticate(db,body);
  if(!identity)return error('Thiết bị chưa được duyệt hoặc chữ ký hết hạn.',403);
  const {payload:p,device}=identity;
@@ -303,7 +312,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
+  return answer({...config,release,features,textLimits,resources,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
