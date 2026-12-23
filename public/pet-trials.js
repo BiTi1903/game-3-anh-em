@@ -1,7 +1,10 @@
+import {rareEffort} from './farm-catalog.js';
+
 // Permanent milestones. Do not spend completions or invalidate an egg that
 // was already paid for when the hatchery requirements changed.
 const labels={trips:'Thám hiểm',jobs:'Nhận quà ca làm',delivered:'Giao hàng',awakened:'Pet thức tỉnh'};
-export const trials={
+// Plain goals. Every pet here is above the lowest grade, so all are raised.
+const trials={
  12:{trips:2},13:{jobs:3},
  14:{jobs:6,trips:4},15:{delivered:6,trips:5},
  18:{delivered:8,jobs:8},19:{jobs:10,trips:6},
@@ -14,7 +17,8 @@ export const trials={
  35:{trips:14,jobs:18,awakened:2},36:{trips:18,delivered:25,jobs:26,awakened:3}
 };
 export function trialProgress(farm,pet){
- return Object.entries(trials[pet]||{}).map(([key,goal])=>{
+ return Object.entries(trials[pet]||{}).map(([key,plain])=>{
+  const goal=Math.round(plain*rareEffort);
   const value=key==='awakened'?farm.awakened?.length:farm[key];
   return {key,label:labels[key],value:Math.min(goal,value||0),goal}
  })

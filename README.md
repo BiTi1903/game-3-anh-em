@@ -101,7 +101,7 @@ Trên máy riêng, có thể chọn **Nhớ đăng nhập · 7 ngày**. Mỗi l�
 
 Mở http://localhost:3000 để tạo tài khoản thử hoặc chọn chơi trên máy. Bản web sử dụng bộ nhớ cục bộ riêng khi mở `/?may=1`.
 
-Dùng hai tài khoản khác nhau để thử chơi chung. Cơ sở dữ liệu SQLite của máy thử nằm ngoài Git. Trong **Xếp hạng**, **Tổng PvP** cộng điểm từ Bida, Caro, Bom Hoa, Đấu súng Pixel và Đua mê cung trực tuyến. Thắng được 3 điểm, hòa 1 điểm, thua 0 điểm. Bằng điểm xét số trận thắng. Chơi chung máy không tính vào bảng này. Tìm màu và Mê cung (Ải) xếp theo số ải rồi thời gian. Mỗi bảng hiển thị hạng cá nhân và nút **Xem thêm** để tải tiếp 20 người. Tài khoản, vàng và XP dùng cho nhóm bạn. Số dư và kết quả một số trò vẫn phụ thuộc dữ liệu từ thiết bị.
+Dùng hai tài khoản khác nhau để thử chơi chung. Cơ sở dữ liệu SQLite của máy thử nằm ngoài Git. **Xếp hạng** có hai phần: **BXH Game** và **BXH Đảo**. Trong **BXH Game**, **Tổng PvP** cộng điểm từ Bida, Caro, Bom Hoa, Đấu súng Pixel và Đua mê cung trực tuyến. Thắng được 3 điểm, hòa 1 điểm, thua 0 điểm. Bằng điểm xét số trận thắng. Chơi chung máy không tính vào bảng này. Tìm màu và Mê cung (Ải) xếp theo số ải rồi thời gian. Vườn Hộ Vệ xếp theo số đợt trụ được ở Vườn vô tận rồi thời gian. **BXH Đảo** xếp Đảo Mây theo điểm vườn rồi số đơn đã giao, Đảo Pet theo số Pet rồi tổng cấp, Đảo San Hô theo số loài cá đã gặp rồi cấp bể. Mỗi bảng hiển thị hạng cá nhân và nút **Xem thêm** để tải tiếp 20 người. Tài khoản, vàng và XP dùng cho nhóm bạn. Số dư và kết quả một số trò vẫn phụ thuộc dữ liệu từ thiết bị.
 
 ## Vận hành trên gói Free
 

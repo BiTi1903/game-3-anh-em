@@ -6,7 +6,8 @@ function progress(n){
  track.style.setProperty('--ready',n+'%')
 }
 try{
- const {resume,loadStyles}=await import('./profile.js');
+ const {resume,loadStyles,dismissOutside}=await import('./profile.js');
+ dismissOutside();
  progress(23);
  const user=await resume(()=>{loading.hidden=true});
  progress(55);
@@ -19,6 +20,7 @@ try{
 }catch(error){
  console.error(error);
  const dialog=document.createElement('dialog');
+ dialog.dataset.hold='';
  dialog.innerHTML='<div class="body"><h2>Chưa tải đủ dữ liệu game</h2><p>Kiểm tra mạng rồi thử lại nhé. Tiến độ đã lưu vẫn được giữ.</p><button class="yellow primary">Tải lại</button></div>';
  dialog.querySelector('button').onclick=()=>location.reload();
  document.body.append(dialog);dialog.showModal()

@@ -20,7 +20,7 @@ async function game(t,viewport=portrait){
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
    tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[6,6,6,6,6,6]};
   const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
-   rank:3,pearls:146,shells:6,rations:{rule:1,free:5,at:Date.now(),
+   rank:3,pearls:218,shells:6,rations:{rule:1,free:5,at:Date.now(),
     day:Math.floor((Date.now()+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
    hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
@@ -285,7 +285,7 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'.bar [data-reef=shop]');
  const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
  assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích|specimen|baseFish/);
- assert.match(await unknown.innerText(),/Hiếm\s+Chưa gặp\s+144 ngọc/);
+ assert.match(await unknown.innerText(),/Hiếm\s+Chưa gặp\s+216 ngọc/);
  assert.ok(await unknown.locator('button').isEnabled());
  assert.equal(await p.locator('.reefItem.unseen .specimen').count(),0);
  assert.equal(await p.locator('.reefItem .specimen').count(),5);

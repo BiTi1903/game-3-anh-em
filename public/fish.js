@@ -258,7 +258,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }
  }
  dismissSheet(book,'.reefHead',back);
- book.addEventListener('cancel',e=>{e.preventDefault();back()});
+ book.addEventListener('cancel',e=>{
+  e.preventDefault();
+  if(e.detail==='outside'){trail.length=0;preview=false;book.close()}else back()
+ });
  const display=$('.lagoon'),coach=playGuide(display),view=$('.reefView');
  const tools=[1,2,16,4,8,2];
  let access=-1;

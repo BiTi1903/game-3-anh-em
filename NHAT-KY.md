@@ -8,9 +8,40 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Cá ngũ sắc (`public/reef-prism.js`, `public/reef.js`).** Thêm phẩm hiển thị "Ngũ sắc" (`fishGrade`). Vẽ lại Long ngư cầu vồng, Phượng ngư thiên hà, Thiên long tinh tú, Cá ngũ sắc và cho to hơn 27%. Thêm Xiêm Vương Thất Bảo, Khổng Tước Lưu Ly, Hồ Điệp Tiên Ngư, Kình Ngư Cầu Vồng, Lý Ngư Hóa Long cùng 5 công thức lai. Giá và cấp bể của cá cũ giữ nguyên, Cá ngũ sắc vẫn rẻ như trước.
 - **Tương tác.** Nút "Múa ngũ sắc" trên đảo và trong hồ sơ pet, pet thỉnh thoảng tự múa. Cá ngũ sắc bung sáng và lộn vòng khi được chạm hoặc cho ăn, bơi theo ngón tay khi kéo trên kính.
 - **Tên theo màu phẩm (`public/grade-name.js`).** Ấn vào pet hay cá thì tên hiện màu của phẩm: xanh lá, tím, vàng, đỏ, ngũ sắc. Áp dụng cho mọi phẩm, cả thông báo, hộp thoại, sổ pet, cửa hàng và thư viện cá.
+- **Pet ngũ sắc đi cùng ở sảnh (`public/models.js`)** đứng sát sau vai, chân chạm đất, để nhân vật không bị thu nhỏ.
 - **Dọn dẹp.** Bỏ `public/mythic-pets.js`, `public/mythic-data.js`, `scripts/mythic_pets.py` vì không còn dùng. Vẽ lại `portraits.webp` và `reef-book.webp`. Mô hình dựng sẵn tăng khoảng 4 MB.
 - Lỗi có sẵn trên nhánh chính, chưa sửa ở đây: bài "Sweeping either way" trong `tests/pet-islands.test.mjs`, dòng 363 và 449 của `scripts/check-ui.mjs`.
 - Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu. Không thay APK.
+
+## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
+
+[PR 22](https://github.com/BiTi1903/game-3-anh-em/pull/22)
+
+- **Cảnh sảnh.** Nhân vật đứng trên sân đá tròn giữa vườn hoa, phía sau là biển mây và ba hòn đảo. Đảo, sân và trời dùng chung một kiểu và một hướng nắng. Trước đây cảnh trộn nền vẽ tay với đảo bóng tròn, đảo xếp rời rạc.
+- **Màn dọc.** Ba đảo treo thành vòng cung phía trên nhân vật thay vì nằm chen giữa nhân vật và nút Chọn trò. **Màn ngang.** Đảo nằm trên trời, không đè lên thanh dưới.
+- **Nhẹ hơn khi đứng yên.** Cảnh là ảnh tĩnh. Bỏ bóng đổ bằng CSS và chuyển động trôi của ba đảo. Đo bằng Chromium giả lập điện thoại: số lớp trình duyệt phải ghép mỗi khung hình từ 12 còn 6. Ảnh của sảnh từ 181 lên 246 KB, tải một lần.
+- **Nơi sửa.** Bố cục ở `public/lobby-home.css`. Đảo và sân dựng bằng `scripts/lobby_isles.py` (cần `bpy`), trời bằng `scripts/lobby_sky.py` (cần numpy, Pillow). Ảnh: `public/art/isle-*.webp`, `lobby-terrace.webp`, `lobby-sky.webp`. Bỏ `isle-hero.webp`.
+- **Bấm ra ngoài thì cửa sổ đóng** (`public/dismiss.js`), áp dụng cho mọi cửa sổ trong game, đi qua đúng lối thoát như phím Esc và nút Back của Android. Kéo thanh trượt hay bôi chữ ra ngoài không làm đóng. Cửa sổ vừa hiện chưa tới 0,4 giây thì chưa đóng, để không mất lời mời khi đang bấm dở.
+- Ở Đảo San Hô và Ghé thăm, bấm ra ngoài đóng hẳn thay vì lùi một trang. Bấm vào mép trong của bảng Sticker không còn làm đóng.
+- **Giữ lại, không đóng khi bấm ra ngoài:** kết quả trận, mã khôi phục vừa lấy, thông báo chưa tải đủ dữ liệu, hướng dẫn từng bước. Thời trang và Cửa hàng chiếm hết màn hình nên vẫn đóng bằng nút.
+- Bài kiểm tra mới: `tests/dismiss.test.mjs`.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, Safari, ứng dụng Android. Không thay APK, không đổi bản lưu.
+
+## 23/12/2026 · Mở Pet và cá từ phẩm Hiếm trở lên khó hơn 50% (PR 26)
+
+- **Pet (`public/pet-traits.js`, `public/pet-trials.js`).** 28 trứng từ phẩm Hiếm: sao và thời gian ấp nhân 1,5. Thám hiểm, ca làm, giao hàng, Pet thức tỉnh nhân 1,5 rồi làm tròn. Bố mẹ cần thêm 1 cấp (yêu cầu cấp 2 giữ nguyên, tối đa cấp 10).
+- **Điểm vườn** tăng theo thời gian trồng, không theo con số, vì điểm về sau tốn nhiều giờ trồng hơn. Ví dụ 24 thành 28, 72 thành 86, 240 thành 336, mỗi mốc đều tốn khoảng 1,5 lần thời gian.
+- **Cá (`public/aquarium.js`).** 24 loài từ phẩm Hiếm: giá mua, phí ghép đôi, thời gian ấp nhân 1,5, vỏ ốc nhân 1,5 rồi làm tròn. Ba lần nâng bể đầu, vốn để mở phẩm, từ 105, 265, 625 thành 158, 398, 938 ngọc. Lần thứ tư giữ 1.320.
+- **Giữ nguyên:** phẩm thấp nhất, Pet và cá đã có, trứng đang ấp, phẩm của từng loài, giá bán cá, chi phí nâng bậc và tiến hóa.
+- Bảng số trong code vẫn ghi số gốc. Mức tăng nằm ở `rareEffort` trong `public/farm-catalog.js`, loài mới thêm vào bảng tự tăng theo.
+- Đã chạy lint, build, 6 kịch bản giao diện và các tệp test liên quan. 15 test khác trong 13 tệp đó đã hỏng sẵn trên `main` từ đợt tăng 20%, chưa sửa. Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR 25)
+
+- **Hai phần trong Xếp hạng (`public/duels.js`, `public/duels.css`).** BXH Game giữ nguyên các bảng cũ và thêm bảng Vườn Hộ Vệ. BXH Đảo có ba bảng: Đảo Mây, Đảo Pet, Đảo San Hô. Bản chơi trên máy cũng có hai phần này.
+- **Cách xếp BXH Đảo (`worker/ranked.js`).** Đảo Mây theo điểm vườn rồi số đơn đã giao. Đảo Pet theo số Pet rồi tổng cấp Pet. Đảo San Hô theo số loài cá đã gặp rồi cấp bể. Người chưa mở đảo nào kể từ khi các đảo bắt đầu lại thì chưa có hạng.
+- **Vườn Hộ Vệ** xếp theo `guardBest` (số đợt ở Vườn vô tận) rồi `guardBestTime` (giây). Bảng trống cho tới khi bản Vườn Hộ Vệ mới ghi hai số này.
+- Không đổi bản lưu hay cấu trúc cơ sở dữ liệu. Kiểm tra bằng test xếp hạng và Chromium với tài khoản giả, màn hình dọc và ngang. Chưa kiểm tra: dữ liệu thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
 
 ## 23/12/2026 · Sửa lỗi P0 đồng bộ dữ liệu (401/409/422), lỗi Admin cá + hoàn tác hồ sơ & rò rỉ WebGL Thời trang (đẩy thẳng main, không có PR)
 

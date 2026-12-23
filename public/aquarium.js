@@ -2,10 +2,13 @@ import {serverNow} from './clock.js';
 import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js';
 import {activePower,fishPower} from './fish-powers.js';
 import {companionMeal} from './companion.js';
+import {rareEffort} from './farm-catalog.js';
 import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
-export const species=[
+// The table keeps plain prices and shell costs. Grades above the lowest are
+// raised below.
+const plainSpecies=[
  ['Cá hề',0,'#ff7526','#fff9ed','#672b40'],
  ['Cá bướm',6,'#ffdd55','#17305a','#e88b18'],
  ['Cá thiên thần',22,'#69dfff','#2756a5','#342683'],
@@ -43,7 +46,11 @@ export const species=[
  ['Hồ Điệp Tiên Ngư',1650,'#ff7fb8','#fff1b8','#9a68ff',3,10],
  ['Kình Ngư Cầu Vồng',2200,'#3f7ff0','#ffd98a','#9a68ff',3,12],
  ['Lý Ngư Hóa Long',2400,'#f0452f','#ffd15c','#c3221f',3,14]
-].map(([name,price,...rest])=>[name,price?Math.round(price*1.2):0,...rest]);
+].map(([name,price,...rest])=>[name,Math.round(price*1.2),...rest]);
+export const neededRank=id=>plainSpecies[id]?.[5]??(id>=12?3:id>=9||id===7?2:id>=4?1:0);
+export const needShells=id=>Math.round((plainSpecies[id]?.[6]??(id>=15?5+id-15:id>=12?3:id>=9?1:0))*rareEffort);
+const effortFor=id=>neededRank(id)?rareEffort:1;
+export const species=plainSpecies.map(([name,price,...rest],id)=>[name,Math.round(price*effortFor(id)),...rest]);
 export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,72,8],['Rạn tím',3,360,30],['Vực ánh trăng',5,1440,80],['Đền sao',6,2160,135]];
 export const tankLimits=[3,5,10,15,20];
@@ -82,7 +89,8 @@ export function schoolMeal(t,now=serverNow(),stock=foodStock(t,now).total,filter
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock,filtered))
 }
-export const nextTank=t=>[105,265,625,1320][t.rank];
+// The first three upgrades open the rarer grades, so they carry the same rise.
+export const nextTank=t=>[105*rareEffort,265*rareEffort,625*rareEffort,1320].map(Math.round)[t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export const decorCost=polishCost;
 export const decorRefund=salvage;
@@ -163,15 +171,13 @@ export function mealBonus(tank,f,now=serverNow()){
  if(!f.fed||c.hunger<20||c.health<70||c.joy<50)return 0;
  return 2+(nature(f)===2&&tank.fish.some(a=>a!==f&&a.id===f.id&&tank.dive?.key!==a.key)?1:0)
 }
-// A grown fish sells for up to half its shop price. Hatching costs a little
-// more than half, so raising a fish pays and flipping an egg does not.
-export const sellPrice=f=>Math.floor(species[f.id][1]*(.3+.04*(level(f)-1)))+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
+// A grown fish sells for up to half its plain price, below what an egg costs.
+// The rise for rarer grades is left out, so it adds no pearls to owned fish.
+export const sellPrice=f=>Math.floor(plainSpecies[f.id][1]*(.3+.04*(level(f)-1)))+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
 export const canSell=(t,f)=>t.reserve.includes(f)||t.fish.includes(f)&&t.dive?.key!==f.key&&t.fish.length>(t.dive?2:1);
 // The colour of a species. Tank, prices and pearls still follow neededRank.
 const fiveHued=new Set([13,14,19,26,30,31,32,33,34]);
 export const fishGrade=id=>fiveHued.has(id)?4:neededRank(id);
-export const neededRank=id=>species[id]?.[5]??(id>=12?3:id>=9||id===7?2:id>=4?1:0);
-export const needShells=id=>species[id]?.[6]??(id>=15?5+id-15:id>=12?3:id>=9?1:0);
 // The species guide must choose two eligible individuals for this exact
 // recipe. Never silently substitute a different species as the parent.
 export function pairing(tank,target){
@@ -184,7 +190,7 @@ export function breedPlan(a,b){
  if(!a||!b||a.key===b.key||level(a)<2||level(b)<2)return null;
  const ids=[a.id,b.id].sort((x,y)=>x-y);
  const id=hybrids.find(([i,j])=>i===ids[0]&&j===ids[1])?.[2]??ids[1];
- return {id,cost:Math.max(12,Math.ceil(species[id][1]*.52)),seconds:Math.round((40+id*18)*1.2),chance:Math.min(55,5+Math.floor((a.bond+b.bond)/5)+(a.rare?5:0)+(b.rare?5:0))}
+ return {id,cost:Math.max(12,Math.ceil(species[id][1]*.52)),seconds:Math.round((40+id*18)*1.2*effortFor(id)),chance:Math.min(55,5+Math.floor((a.bond+b.bond)/5)+(a.rare?5:0)+(b.rare?5:0))}
 }
 // Old saves opt in via one journal event on their first tank visit. Reading
 // a profile (including a friend's visit) must never start or reset a clock.

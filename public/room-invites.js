@@ -105,7 +105,6 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
   refresh()
  }
  picker.querySelector('.exit').onclick=()=>picker.close();
- picker.onclick=e=>{if(e.target===picker)picker.close()};
  const queue=[];
  const seenInvites=new Set(),handledAsks=new Set();
  let active=null;

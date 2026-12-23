@@ -8,8 +8,8 @@ import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js';
 import {dishes,foodRule} from './fish-food.js';
 
 import {aquarium} from './aquarium.js';
-import {catalog} from './farm-catalog.js';
-export {eggs};
+import {catalog,pointCost} from './farm-catalog.js';
+export {eggs,pointCost};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -81,7 +81,6 @@ export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boos
 // farm.harvests is the garden score behind every gate. The first six pots
 // score one each. Later points cost growing time, so a slow crop is worth
 // more than a quick one. Saves keep every point earned under the old rule.
-export const pointCost=score=>score<6?0:score<18?360:score<40?3600:score<75?10800:17280;
 function addGrowth(f,seconds){
  if(f.harvests<6){f.harvests++;return}
  f.growth=(f.growth||0)+seconds;

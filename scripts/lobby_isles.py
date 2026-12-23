@@ -1,8 +1,9 @@
-"""The floating islands of the lobby: garden, pets, aquarium and the one you stand on.
+"""The lobby scenery: three floating islands and the terrace you stand on.
 
-Run with Blender 5.3.1, or with Python and the bpy package:
-  python3 scripts/lobby_isles.py [garden pets reef hero]
-SIZE sets the width in pixels, OUT the output folder.
+Everything shares one sun, one camera angle and one set of helpers, so the
+pictures belong together. The sky is painted by lobby_sky.py. Run with Python and the bpy package, or Blender 5.3.1:
+  python3 scripts/lobby_isles.py [garden pets reef terrace]
+SCALE multiplies the size in pixels, SAMPLES the quality, OUT is the folder.
 """
 import math as m
 import os
@@ -11,265 +12,697 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector
+import numpy as np
+from mathutils import Euler, Vector, noise
 
-names = [a for a in sys.argv[1:] if a in ('garden', 'pets', 'reef', 'hero')] or ['garden', 'pets', 'reef', 'hero']
-size = int(os.getenv('SIZE', 480))
+ALL = ('garden', 'pets', 'reef', 'terrace')
+names = [a for a in sys.argv[1:] if a in ALL] or ALL
+scale = float(os.getenv('SCALE', 1))
+samples = int(os.getenv('SAMPLES', 48))
 out = Path(os.getenv('OUT', Path(__file__).resolve().parents[1] / 'public/art'))
 rnd = random.Random(7)
-materials = {}
+rng = np.random.default_rng(7)
+SUN = np.array((-.46, -.52, .72))
+SUN = SUN/np.linalg.norm(SUN)
 
 
-def paint(obj, color, rough=.42):
-    if color not in materials:
-        mat = bpy.data.materials.new(color)
-        shader = mat.node_tree.nodes.get("Principled BSDF")
-        shader.inputs["Base Color"].default_value = tuple((int(color[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)) + (1,)
-        shader.inputs["Roughness"].default_value = rough
-        materials[color] = mat
-    obj.data.materials.append(materials[color])
-    for face in getattr(obj.data, "polygons", []):
-        face.use_smooth = True
-    return obj
+def rgb(color):
+    """'rrggbb' to linear light."""
+    if not isinstance(color, str):
+        return np.asarray(color, float)
+    return np.array([(int(color[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)])
 
 
-def ball(p, scale, color, turn=(0, 0, 0), rough=.42):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, location=p, rotation=turn)
-    obj = bpy.context.object
-    obj.scale = (scale,)*3 if isinstance(scale, (int, float)) else scale
-    return paint(obj, color, rough)
+def mix(a, b, t):
+    t = np.clip(np.asarray(t, float), 0, 1)[..., None]
+    return rgb(a)*(1-t)+rgb(b)*t
 
 
-def cone(p, bottom, top, depth, color, turn=(0, 0, 0), bevel=.05):
-    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=bottom, radius2=top, depth=depth, location=p, rotation=turn)
-    obj = bpy.context.object
-    paint(obj, color)
-    mod = obj.modifiers.new('Round', 'BEVEL')
-    mod.width, mod.segments, mod.limit_method = bevel, 4, 'ANGLE'
-    return obj
+def smooth(a, b, x):
+    t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1)
+    return t*t*(3-2*t)
 
 
-def box(p, scale, color, turn=(0, 0, 0), bevel=.05):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=p, rotation=turn)
-    obj = bpy.context.object
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    paint(obj, color)
-    mod = obj.modifiers.new('Round', 'BEVEL')
-    mod.width, mod.segments = bevel, 4
-    return obj
+class Pile:
+    """Collects shapes and hands them to Blender as one mesh per material."""
+
+    def __init__(self, rough=.75, flat=False, glow=0, soft=0, gloss=0):
+        self.settings = rough, flat, glow, soft, gloss
+        self.v, self.f, self.c, self.n, self.size = [], [], [], [], 0
+
+    def add(self, verts, faces, colors, normals=None):
+        verts = np.asarray(verts, float).reshape(-1, 3)
+        colors = np.broadcast_to(rgb(colors), verts.shape)
+        self.v.append(verts)
+        self.c.append(colors)
+        self.f.extend(np.asarray(faces)+self.size if not isinstance(faces, list) else [[i+self.size for i in f] for f in faces])
+        if normals is not None:
+            self.n.append(np.asarray(normals, float).reshape(-1, 3))
+        self.size += len(verts)
+
+    def build(self):
+        if not self.v:
+            return
+        rough, flat, glow, soft, gloss = self.settings
+        data = bpy.data.meshes.new('Pile')
+        data.from_pydata(np.concatenate(self.v).tolist(), [], [list(map(int, f)) for f in self.f])
+        layer = data.color_attributes.new('Paint', 'FLOAT_COLOR', 'POINT')
+        paint = np.concatenate(self.c)
+        layer.data.foreach_set('color', np.concatenate([paint, np.ones((len(paint), 1))], 1).ravel())
+        data.polygons.foreach_set('use_smooth', [not flat]*len(data.polygons))
+        if self.n:
+            normals = np.concatenate(self.n)
+            data.normals_split_custom_set_from_vertices((normals/np.linalg.norm(normals, axis=1, keepdims=True)).tolist())
+        mat = bpy.data.materials.new('Paint')
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        shader = nodes.get('Principled BSDF')
+        attribute = nodes.new('ShaderNodeAttribute')
+        attribute.attribute_name = 'Paint'
+        links.new(attribute.outputs['Color'], shader.inputs['Base Color'])
+        shader.inputs['Roughness'].default_value = rough
+        shader.inputs['Specular IOR Level'].default_value = .5 if gloss else .15
+        shader.inputs['Coat Weight'].default_value = gloss
+        if soft:
+            shader.inputs['Subsurface Weight'].default_value = soft
+            shader.inputs['Subsurface Radius'].default_value = (.3, .3, .3)
+        if glow:
+            links.new(attribute.outputs['Color'], shader.inputs['Emission Color'])
+            shader.inputs['Emission Strength'].default_value = glow
+        data.materials.append(mat)
+        obj = bpy.data.objects.new('Pile', data)
+        bpy.context.scene.collection.objects.link(obj)
 
 
-def ribbon(points, radius, color):
-    curve = bpy.data.curves.new('Ribbon', 'CURVE')
-    curve.dimensions, curve.bevel_depth, curve.bevel_resolution = '3D', radius, 6
-    line = curve.splines.new('BEZIER')
-    line.bezier_points.add(len(points)-1)
-    for knot, point in zip(line.bezier_points, points):
-        knot.co = point[:3]
-        knot.radius = point[3] if len(point) > 3 else 1
-        knot.handle_left_type = knot.handle_right_type = 'AUTO'
-    curve.use_fill_caps = True
-    obj = bpy.data.objects.new('Ribbon', curve)
-    bpy.context.scene.collection.objects.link(obj)
-    return paint(obj, color)
+def grid(rows, columns, closed=True):
+    """Quads between neighbouring rows of a rows x columns sheet."""
+    i, j = np.meshgrid(np.arange(rows-1), np.arange(columns if closed else columns-1), indexing='ij')
+    k = (j+1) % columns
+    return np.stack([i*columns+j, i*columns+k, (i+1)*columns+k, (i+1)*columns+j], -1).reshape(-1, 4)
 
 
-def flower(x, y, z, color, r=.075):
-    for j in range(5):
-        a = j*2*m.pi/5
-        ball((x+r*1.25*m.cos(a), y, z+r*1.25*m.sin(a)), r, color)
-    ball((x, y-.06, z), r*.95, 'ffce0b')
+def turned(points, turn):
+    return points if not any(turn) else points@np.array(Euler(turn).to_matrix()).T
 
 
-def ground(turf, rim, soil):
-    """The same floating base under every destination."""
-    for i in range(3):
-        z = -.5-i*.36
-        ball((0, 0, z), (1.95-i*.55, 1.5-i*.42, .5), soil[0])
-        for j in range(15):
-            a = (j+.5*i)*2*m.pi/15
-            ball(((1.68-i*.55)*m.cos(a), (1.27-i*.4)*m.sin(a), z), (.42, .4, rnd.uniform(.4, .62)), rnd.choice(soil))
-    ball((0, 0, -.12), (2.1, 1.66, .36), turf)
-    for j in range(26):
-        a = j*2*m.pi/26
-        ball((1.92*m.cos(a), 1.5*m.sin(a), -.17), (.33, .3, rnd.uniform(.25, .4)), rnd.choice(rim))
-    for side in (-1, 1):
-        for i in range(5):
-            ball((side*(1.05+.24*i), .5, -1.12+.1*m.sin(i*1.7)), (.33, .3, .2+(.14 if i == 2 else 0)), 'f4fcff')
+def ball(pile, at, size, color, turn=(0, 0, 0), low=None, square=1, seg=24):
+    """An ellipsoid. low tints its underside, square < 1 turns it into a soft box."""
+    size = np.array((size,)*3 if isinstance(size, (int, float)) else size, float)
+    rows = seg//2+1
+    a, b = np.meshgrid(np.linspace(-m.pi/2, m.pi/2, rows), np.arange(seg)*2*m.pi/seg, indexing='ij')
+
+    def power(x):
+        return np.sign(x)*np.abs(x)**square
+    unit = np.stack([power(np.cos(a))*power(np.cos(b)), power(np.cos(a))*power(np.sin(b)), power(np.sin(a))], -1).reshape(-1, 3)
+    points = turned(unit*size, turn)
+    paint = rgb(color) if low is None else mix(low, color, smooth(-1, .5, points[:, 2]/max(1e-6, np.abs(points[:, 2]).max())))
+    pile.add(points+np.array(at), grid(rows, seg), paint)
+
+
+def box(pile, at, size, color, turn=(0, 0, 0), soft=.18):
+    ball(pile, at, np.array(size)/2*1.02, color, turn, square=soft, seg=32)
+
+
+def lathe(pile, at, profile, seg=40, squash=1, turn=(0, 0, 0), wave=None):
+    """Spins (radius, height, colour) points around the z axis."""
+    a = np.arange(seg)*2*m.pi/seg
+    rings, paint = [], []
+    for r, z, color in profile:
+        rr = r*(1 if wave is None else 1+wave(a, z))
+        rings.append(np.stack([rr*np.cos(a), rr*np.sin(a)*squash, np.full(seg, z)], -1))
+        paint.append(np.broadcast_to(rgb(color), (seg, 3)))
+    pile.add(turned(np.concatenate(rings), turn)+np.array(at), grid(len(profile), seg), np.concatenate(paint))
+
+
+def tube(pile, points, radius, color, tip=None, seg=10):
+    """A bent pipe through the points. Radii may be given for each point."""
+    points = np.array(points, float)
+    radii = np.broadcast_to(np.asarray(radius, float), (len(points),))
+    steps = np.linspace(0, len(points)-1, (len(points)-1)*6+1)
+    path, width = [], []
+    for s in steps:
+        i = min(int(s), len(points)-2)
+        t = s-i
+        p0, p1, p2, p3 = (points[min(max(k, 0), len(points)-1)] for k in (i-1, i, i+1, i+2))
+        path.append(.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
+        width.append(radii[i]*(1-t)+radii[i+1]*t)
+    path = np.array(path)
+    ahead = np.gradient(path, axis=0)
+    ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)+1e-9
+    side = np.cross(ahead, (0, 1, .02))
+    side /= np.linalg.norm(side, axis=1, keepdims=True)+1e-9
+    up = np.cross(side, ahead)
+    a = np.arange(seg)*2*m.pi/seg
+    rings = path[:, None]+np.array(width)[:, None, None]*(side[:, None]*np.cos(a)[None, :, None]+up[:, None]*np.sin(a)[None, :, None])
+    paint = np.repeat(mix(color, color if tip is None else tip, steps/steps[-1])[:, None], seg, 1)
+    faces = [list(map(int, f)) for f in grid(len(path), seg)]+[list(range(seg)), list(range((len(path)-1)*seg, len(path)*seg))]
+    pile.add(rings, faces, paint.reshape(-1, 3))
+
+
+def leaves(pile, blobs, count, size, colors, long=1.25):
+    """Foliage: small leaves over the outside of a few balls, shaded like the whole crown."""
+    dark, mid, light = colors
+    middle = np.mean([b[0] for b in blobs], 0)
+    area = np.array([np.mean(np.broadcast_to(b[1], 3))**2 for b in blobs])
+    for (at, radius), share in zip(blobs, area/area.sum()):
+        at, radius = np.array(at, float), np.broadcast_to(np.asarray(radius, float), 3)
+        ball(pile_inner, at, radius*.9, rgb(dark)*.9)
+        n = int(count*share)
+        d = rng.normal(size=(n, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        p = at+d*radius*rng.uniform(.9, 1.08, (n, 1))
+        keep = np.ones(n, bool)
+        for other, r in blobs:
+            if other is not None and not np.allclose(other, at):
+                keep &= np.linalg.norm((p-np.array(other))/np.broadcast_to(r, 3), axis=1) > .86
+        p, d = p[keep], d[keep]
+        n = len(p)
+        whole = p-middle
+        whole /= np.linalg.norm(whole, axis=1, keepdims=True)+1e-9
+        shade = d*.75+whole*.45
+        shade /= np.linalg.norm(shade, axis=1, keepdims=True)
+        tilt = d+rng.normal(size=(n, 3))*.42
+        tilt /= np.linalg.norm(tilt, axis=1, keepdims=True)
+        along = np.cross(tilt, rng.normal(size=(n, 3)))
+        along /= np.linalg.norm(along, axis=1, keepdims=True)
+        across = np.cross(along, tilt)
+        s = size*rng.uniform(.7, 1.25, (n, 1))
+        corners = np.stack([p-along*s*long*.5, p+across*s*.5-along*s*.12, p+across*s*.42+along*s*long*.25, p+along*s*long*.5,
+                            p-across*s*.42+along*s*long*.25, p-across*s*.5-along*s*.12], 1)
+        # A face turned away from its shading normal renders black.
+        looks = np.cross(corners[:, 1]-corners[:, 0], corners[:, 5]-corners[:, 0])
+        away = (looks*shade).sum(1) < 0
+        corners[away] = corners[away][:, ::-1]
+        lit = (shade@SUN)*.5+.5+rng.normal(size=n)*.09
+        paint = mix(dark, mid, smooth(.2, .62, lit))
+        paint = paint*(1-smooth(.6, 1.02, lit)[:, None])+rgb(light)*smooth(.6, 1.02, lit)[:, None]
+        pile.add(corners.reshape(-1, 3), np.arange(n*6).reshape(-1, 6), np.repeat(paint, 6, 0), np.repeat(shade, 6, 0))
+
+
+def blades(pile, points, tall, colors, lean=.35, wide=.16, up=(0, -.25, 1)):
+    """Grass. Every blade is one bent leaf that is lit like the ground under it."""
+    dark, light = colors
+    n = len(points)
+    tall = np.broadcast_to(np.asarray(tall, float), (n,))*rng.uniform(.6, 1.25, n)
+    a = rng.uniform(0, 2*m.pi, n)
+    lean = rng.uniform(.2, 1, n)*lean*tall
+    way = np.stack([np.cos(a), np.sin(a), np.zeros(n)], -1)
+    face = rng.uniform(-.6, .6, n)
+    side = np.stack([np.cos(face), np.sin(face), np.zeros(n)], -1)*(tall*wide)[:, None]
+    top = np.array((0, 0, 1))
+    half = points+way*(lean*.35)[:, None]+top*(tall*.6)[:, None]
+    tip = points+way*lean[:, None]+top*tall[:, None]
+    corners = np.stack([points-side, points+side, half+side*.8, tip, half-side*.8], 1)
+    tone = rng.uniform(0, 1, n)
+    base, end = mix(dark, light, tone*.4), mix(dark, light, .55+tone*.6)
+    paint = np.stack([base, base, (base+end)/2, end, (base+end)/2], 1)
+    pile.add(corners.reshape(-1, 3), np.arange(n*5).reshape(-1, 5), paint.reshape(-1, 3), np.broadcast_to(up, (n*5, 3)))
+
+
+def flower(pile, at, color, size=.1, heart='ffc928', petals=5):
+    """Faces the camera, so it still reads as a flower a few pixels wide."""
+    at = np.array(at, float)
+    right, over = np.array((1., 0, 0)), np.array((0, .5, .87))
+    spin = rnd.uniform(0, 6)
+    for j in range(petals):
+        a = spin+j*2*m.pi/petals
+        c = at+(right*m.cos(a)+over*m.sin(a))*size*.72
+        ball(pile, c, (size*.52, size*.3, size*.5), color, low=rgb(color)*.8, seg=10)
+    ball(pile, at+np.array((0, -.3, .15))*size, size*.4, heart, seg=10)
+
+
+def flowers(at, color, count=6, spread=.28, tall=.2, size=.085):
+    """A small clump with its own leaves."""
+    x, y, z = at
+    spots = [(x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.5)) for _ in range(count)]
+    base = np.array([(px+rnd.gauss(0, .05), py+rnd.gauss(0, .04), z) for px, py in spots for _ in range(9)])
+    blades(grass, base, tall*.95, ('2f7a2c', '79bb3b'), .7, .2)
+    for i, (px, py) in enumerate(spots):
+        flower(petals, (px, py-.02, z+tall*rnd.uniform(.85, 1.3)), color if i % 4 else mix(color, 'ffffff', .45), size*rnd.uniform(.85, 1.15))
+
+
+def tree(at, size, colors, trunk='8a5a38', count=2600, lean=0, blobs=None):
+    x, y, z = at
+    tube(wood, [(x, y, z-.05), (x+lean*.3, y, z+.4*size), (x+lean, y, z+.85*size)], [.13*size, .09*size, .07*size], trunk, rgb(trunk)*.8)
+    crown = blobs or [((0, 0, 1.25), .52), ((-.42, .05, 1.02), .38), ((.43, 0, 1.05), .4), ((.08, -.22, .98), .4), ((-.1, .1, 1.62), .36)]
+    leaves(leaf, [((x+lean+a*size, y+b*size, z+c*size), r*size) for (a, b, c), r in crown], count*2, .095*size, colors)
+
+
+GREEN = '23692f', '4f9f35', 'b5d94c'
+PINK = 'c65a86', 'f193b4', 'ffdbe4'
+
+
+def island(turf, soil, rx=2.02, ry=1.5, deep=1.75, tufts=5200, vines=True, bare=lambda x, y: np.zeros_like(x, bool)):
+    """The floating base: a lawn that hangs over its edge and layered rock below."""
+    phase = rnd.uniform(0, 6)
+
+    def edge(a):
+        return 1+.045*np.sin(3*a+phase)+.03*np.sin(5*a+phase*2)+.016*np.sin(11*a)
+    seg = 120
+    a = np.arange(seg)*2*m.pi/seg
+    dark, mid, light = turf
+    rings, paint = [], []
+    for t in np.linspace(0, 1, 26):
+        x, y = rx*edge(a)*t*np.cos(a), ry*edge(a)*t*np.sin(a)
+        rings.append(np.stack([x, y, .05*(1-t*t)+0*x], -1))
+        patch = np.array([noise.noise((px*1.3, py*1.7, phase)) for px, py in zip(x, y)])
+        paint.append(mix(mid, light, .35+patch*.7-.15*y/ry))
+    for r, z in ((1.025, -.03), (1.04, -.09), (1.035, -.16)):
+        rings.append(np.stack([rx*edge(a)*r*np.cos(a), ry*edge(a)*r*np.sin(a), np.full(seg, z)], -1))
+        paint.append(np.broadcast_to(mix(light, mid, -z*7), (seg, 3)))
+    drip = .25+.1*np.sin(a*9+phase)+.07*np.sin(a*17+1)
+    rings.append(np.stack([rx*edge(a)*1.0*np.cos(a), ry*edge(a)*1.0*np.sin(a), -drip], -1))
+    paint.append(np.broadcast_to(rgb(dark), (seg, 3)))
+    lawn.add(np.concatenate(rings), grid(len(rings), seg), np.concatenate(paint))
+
+    # Rock: few corners and flat faces, so it looks chiselled next to the soft lawn.
+    seg, rows = 30, 8
+    points = np.zeros((rows+1, seg, 3))
+    for i in range(rows+1):
+        t = i/rows
+        for j in range(seg):
+            a = (j+.5*(i % 2))*2*m.pi/seg
+            r = (.98*(1-t)**.8+.015)*edge(a)*(1+(.045 if i % 2 else -.03)+rnd.uniform(-.045, .045))
+            fall = t*(1+.2*m.sin(a*3+phase)*m.sin(m.pi*t))
+            points[i, j] = rx*r*m.cos(a), ry*r*m.sin(a), -.1-deep*fall+rnd.uniform(-.05, .05)*(t < 1)
+    corners = points.reshape(-1, 3)[grid(rows+1, seg)]
+    tint = [mix(soil[0], soil[1], i/rows+rnd.uniform(-.2, .2)) if i % 3 != 1 else mix(soil[0], soil[2], rnd.uniform(.5, 1)) for i in range(rows) for _ in range(seg)]
+    rock.add(corners.reshape(-1, 3), np.arange(len(corners)*4).reshape(-1, 4), np.repeat(np.array(tint).reshape(-1, 3), 4, 0))
+    if vines:
+        for a in np.linspace(m.pi*1.08, m.pi*1.92, 8)+np.array([rnd.uniform(-.12, .12) for _ in range(8)]):
+            x, y, long = rx*.99*m.cos(a), ry*.99*m.sin(a), rnd.uniform(.3, .75)
+            n = int(long*130)
+            t = rng.uniform(0, 1, n)
+            spot = np.column_stack([x+rng.normal(size=n)*.05*(1.2-t)+.04*np.sin(t*5+a), np.full(n, y-.03)+.1*t, -.16-long*t])
+            blades(grass, spot, .09, (dark, light), 1.2, .3)
+
+    # Tufts over the lawn and hanging over the front edge.
+    p = rng.uniform(-1, 1, (tufts*2, 2))
+    angle = np.arctan2(p[:, 1], p[:, 0])
+    p = p[np.hypot(p[:, 0], p[:, 1]) < edge(angle)*1.0]*np.array((rx, ry))
+    p = p[~bare(p[:, 0], p[:, 1])]
+    blades(grass, np.column_stack([p, np.full(len(p), .02)]), .1, (mix(mid, light, .1), mix(mid, light, .8)), .6, .22)
+    a = rng.uniform(0, 2*m.pi, 1500)
+    rim = np.stack([rx*edge(a)*1.03*np.cos(a), ry*edge(a)*1.03*np.sin(a), rng.uniform(-.12, 0, len(a))], -1)
+    blades(grass, rim, .14, (mid, light), 1.1, .2)
+
+
+def post(x, y, z=0., tall=.42):
+    box(wood, (x, y, z+tall/2), (.1, .07, tall), 'fff6e6')
+    ball(wood, (x, y, z+tall), (.058, .042, .06), 'fff6e6', seg=12)
+
+
+def fence(points, z=0., tall=.42):
+    for x, y in points:
+        post(x, y, z, tall)
+    for (x, y), (x2, y2) in zip(points, points[1:]):
+        for h in (.4, .72):
+            tube(wood, [(x, y-.03, z+tall*h), (x2, y2-.03, z+tall*h)], .026, 'f6e8d0')
+
+
+def windmill(x, y, size=1.):
+    def at(dx, dy, dz):
+        return x+dx*size, y+dy*size, dz*size
+    lathe(solid, at(0, 0, 0), [(r*size, z*size, c) for r, z, c in (
+        (.6, 0, 'b9a68c'), (.6, .14, 'd6c6aa'), (.55, .17, 'e9dabc'), (.53, .2, 'fff3da'), (.47, .85, 'fff3da'),
+        (.465, .86, 'a8683c'), (.475, .93, 'a8683c'), (.465, .94, 'fff3da'), (.4, 1.5, 'fff7e6'), (.4, 1.52, 'e8d3ac'))])
+    # Shingled cap, one overlapping ring of tiles after another
+    lathe(solid, at(0, 0, 0), [(.42*size, 1.48*size, '8e3524'), (.55*size, 1.5*size, 'b8452d'), (.05*size, 2.28*size, 'd65a37')])
+    for row in range(8):
+        t = row/8
+        r, z = .56*(1-t)+.06*t, 1.53+.74*t
+        count = max(6, int(24*(1-t*.8)))
+        for j in range(count):
+            a = (j+.5*(row % 2))*2*m.pi/count
+            tone = mix('c94c30', 'f07b4c', rnd.uniform(0, 1))
+            ball(solid, at(r*m.cos(a), r*m.sin(a), z), (r*size*3.3/count, .026*size, .085*size), tone, (.5, 0, a-m.pi/2), square=.6, seg=12)
+    ball(solid, at(0, 0, 2.34), .07*size, 'ffc935', seg=16)
+    # Door and window
+    ball(solid, at(0, -.5, .33), (.17*size, .08*size, .3*size), '7b4526', square=.55)
+    ball(solid, at(0, -.52, .33), (.135*size, .085*size, .265*size), 'a5623a', square=.55)
+    ball(solid, at(.07, -.61, .32), .02*size, 'ffd75c', seg=8)
+    ball(solid, at(0, -.44, 1.12), (.13*size, .06*size, .13*size), 'a8683c')
+    ball(shiny, at(0, -.455, 1.12), (.095*size, .06*size, .095*size), '6fc8ea')
+    # Sails
+    hub = np.array(at(0, -.56, 1.5))
+    for i in range(4):
+        a = m.pi/4+i*m.pi/2+.22
+        way, side = np.array((m.cos(a), 0, m.sin(a))), np.array((-m.sin(a), 0, m.cos(a)))
+        tube(wood, [hub, hub+way*.98*size], .032*size, '9a6138')
+        for k in range(5):
+            c = hub+way*size*(.3+k*.155)
+            tube(wood, [c, c+side*.27*size], .016*size, 'b98050', seg=6)
+        box(solid, hub+way*size*.63+side*size*.15+np.array((0, .02, 0)), (.7*size, .02*size, .25*size), 'fffaf0', (0, -a, 0), .12)
+        tube(wood, [hub+way*size*.28+side*.27*size, hub+way*size*.96+side*.27*size], .02*size, 'b98050', seg=6)
+    ball(solid, hub+np.array((0, -.03, 0)), .085*size, 'ffb52e', seg=16)
+
+
+def bed(x, y, wide, crop):
+    """One raised row in its wooden frame."""
+    box(wood, (x, y, .08), (wide+.12, .4, .17), 'b9814f')
+    box(solid, (x, y, .13), (wide, .3, .16), '7a4a2c', soft=.3)
+    count = max(2, round(wide/.27))
+    for i in range(count):
+        px = x-wide/2+(i+.5)*wide/count
+        if crop == 'cabbage':
+            for ring, (r, tone) in enumerate(((.15, '5fae4a'), (.115, '8fcf5d'), (.075, 'd3eda0'))):
+                for j in range(7):
+                    a = j*2*m.pi/7+ring*.4
+                    ball(solid, (px+r*.55*m.cos(a), y+r*.5*m.sin(a)-.02*ring, .25+ring*.03), (r*.62, r*.55, r*.7), tone, seg=12)
+        elif crop == 'carrot':
+            ball(shiny, (px, y-.02, .24), (.075, .075, .1), 'ff8a2b', seg=14)
+            base = np.repeat([(px, y, .3)], 16, 0)
+            blades(grass, base+rng.normal(size=(16, 3))*.015, .25, ('2f8a2f', '86cf45'), .75, .13)
+        else:
+            leaves(leaf, [((px, y, .3), (.14, .12, .12))], 110, .1, GREEN)
+            for d in (-1, 1):
+                ball(shiny, (px+d*.07, y-.13, .25+.03*d), (.05, .045, .062), 'ef3b46', low='c42236', seg=12)
 
 
 def garden():
-    ground('8fdc2c', ['8cd411', 'a0e616', '7ccf1f'], ['a74922', 'b25327', 'd4702a', 'c4602a'])
-    # Windmill
-    cone((-.72, .62, .92), .56, .42, 1.5, 'fff3d6')
-    cone((-.72, .62, 2.0), .68, .06, .78, 'f0503c', bevel=.08)
-    ball((-.72, .62, 2.42), .1, 'ffce0b')
-    box((-.72, .1, .5), (.32, .16, .6), '9a4e2a', bevel=.12)
-    ball((-.72, .12, 1.18), (.15, .06, .15), '5fc8f0')
-    for i in range(4):
-        a = m.pi/4+i*m.pi/2+.2
-        c = Vector((m.cos(a), 0, m.sin(a)))
-        box(Vector((-.72, -.08, 1.62))+c*.5, (.92, .06, .1), 'b9713c', (0, -a, 0), .03)
-        side = Vector((-m.sin(a), 0, m.cos(a)))
-        box(Vector((-.72, -.1, 1.62))+c*.6+side*.13, (.66, .05, .24), 'fffdf2', (0, -a, 0), .025)
-    ball((-.72, -.13, 1.62), .14, 'ffb21c')
-    # Beds of carrots and strawberries
-    for row, y in enumerate((.28, -.32, -.92)):
-        shift = .62-row*.13
-        width = 1.3+row*.28
-        ball((shift, y, .2), (width*.62, .25, .17), '8a4a2b')
-        for i in range(3+row):
-            x = shift+(i-(2+row)/2)*.42
-            if row == 1:
-                for d in (-1, 0, 1):
-                    ball((x+d*.09, y, .5), (.12, .1, .13), '37b54a')
-                ball((x-.08, y-.2, .4), (.1, .1, .125), 'ff3f55')
-                ball((x+.11, y-.18, .43), (.09, .09, .115), 'ff3f55')
-            else:
-                cone((x, y, .4), .05, .15, .32, 'ff8a1e', bevel=.05)
-                for d in (-1, 0, 1):
-                    ball((x+d*.075, y, .7), (.055, .055, .19), '33c536', (0, d*.45, 0))
-    # Fence and flowers
-    for i in range(4):
-        a = m.pi*(1.09+.085*i)
-        x, y = 1.72*m.cos(a), 1.36*m.sin(a)
-        box((x, y, .3), (.13, .1, .54), 'fffaf0', bevel=.05)
-    ribbon([(1.72*m.cos(m.pi*(1.07+.05*i)), 1.36*m.sin(m.pi*(1.07+.05*i))-.05, .34) for i in range(7)], .045, 'fffaf0')
-    flower(-.62, -1.32, .24, 'ff8fc0')
-    flower(-.25, -1.42, .2, 'fff6d9')
-    for x, y, s in ((1.45, .62, .42), (1.18, .92, .5), (1.62, .3, .3)):
-        for i in range(4):
-            ball((x+rnd.uniform(-.1, .1), y, .3+i*.2), s*(1-.17*i), ('33c536', '5fd337', '29b04a')[i % 3])
+    def bare(x, y):
+        return (np.hypot((x+.72), (y-.42)) < .6) | ((np.abs(x-.66) < .9) & (y < .75) & (y > -.98))
+    island(('3b7d2f', '6fb23a', 'a9d64a'), ('9a6644', '6f4a45', 'c08a5c'), bare=bare)
+    windmill(-.78, .42)
+    for (x, y, wide, crop) in ((.72, .5, 1.25, 'cabbage'), (.66, -.08, 1.42, 'carrot'), (.58, -.68, 1.55, 'berry')):
+        bed(x, y, wide, crop)
+    tree((1.5, .88, 0), .72, GREEN, count=2000)
+    for x, y, z in ((1.22, .5, .76), (1.6, .46, .92), (1.42, .42, 1.12), (1.78, .55, .72)):
+        ball(shiny, (x, y, z), .06, 'f04a3c', seg=14)
+    fence([(1.72*m.cos(a), 1.24*m.sin(a)) for a in np.linspace(m.pi*1.03, m.pi*1.3, 5)], tall=.36)
+    for i in range(5):
+        ball(solid, (-.72+.07*i, -.32-.21*i, .035), (.15, .1, .035), 'e6d8bd', low='b9a98c', seg=16)
+    flowers((-.05, -1.22, .02), 'ff7fa3', 5, .16)
+    flowers((-1.5, .1, .02), 'ffd23f', 5, .13)
+    flowers((1.52, -.5, .02), 'ffffff', 5, .13)
+
+
+def pet(at, size, fur, light, dark):
+    """A round friend that looks at the player."""
+    x, y, z = at
+
+    def ball_at(p, s, *rest, **more):
+        ball(fluff, (x+p[0]*size, y+p[1]*size, z+p[2]*size), tuple(k*size for k in s), *rest, **more)
+    ball_at((0, .05, .3), (.36, .32, .33), fur, low=dark)
+    ball_at((0, -.17, .26), (.22, .15, .22), light)
+    ball_at((0, 0, .82), (.5, .43, .43), fur, low=mix(fur, dark, .4))
+    for s in (-1, 1):
+        ball_at((s*.33, .05, 1.2), (.15, .1, .24), fur, (0, s*.38, 0))
+        ball_at((s*.335, -.03, 1.19), (.085, .05, .16), light, (0, s*.38, 0))
+        ball_at((s*.2, -.27, .05), (.13, .17, .09), fur)
+        ball_at((s*.3, -.2, .42), (.09, .1, .15), fur, (0, -s*.5, 0))
+        ball_at((s*.34, -.34, .72), (.085, .04, .05), 'ff9fae')
+    ball_at((0, -.36, .73), (.2, .11, .13), light)
+    ball_at((0, -.47, .78), (.045, .03, .032), '6b3a3a')
+    for s in (-1, 1):
+        ball(shiny, (x+s*.205*size, y-.385*size, z+.87*size), (.078*size, .04*size, .105*size), '2a1c2e')
+        ball(solid, (x+(s*.205-.025)*size, y-.425*size, z+.91*size), .028*size, 'ffffff', seg=10)
+    tube(solid, [(x-.06*size, y-.465*size, z+.71*size), (x, y-.475*size, z+.68*size), (x+.06*size, y-.465*size, z+.71*size)], .012*size, '6b3a3a', seg=6)
 
 
 def pets():
-    ground('ffb7d3', ['ff9cc4', 'ffc4dc', 'ff8db8'], ['8456b8', '9868cc', '7547a8', 'a97ad8'])
-    # Heart-topped pet house
-    cone((.78, .72, .72), .66, .6, 1.2, 'fff5e6')
-    cone((.78, .72, 1.6), .86, .08, .85, '8f62e6', bevel=.09)
-    ball((.78, .14, .56), (.27, .16, .38), '7a4a8e')
-    ball((.68, .62, 2.12), (.15, .1, .15), 'ff5c8d')
-    ball((.88, .62, 2.12), (.15, .1, .15), 'ff5c8d')
-    ball((.78, .62, 2.0), (.15, .1, .15), 'ff5c8d')
-    # Nest
-    for i in range(20):
-        a = i*2*m.pi/20
-        ball((-.42+.78*m.cos(a), -.42+.6*m.sin(a), .27+.06*(i % 2)), (.25, .12, .12), ('d99440', 'efb45c', 'c47f30')[i % 3],
-             (0, rnd.uniform(-.3, .3), a+m.pi/2))
-    # Hatchling sitting in the lower half of its egg
-    ball((-.42, -.42, .62), (.62, .55, .55), 'fff4dc')
-    for i in range(13):
-        a = i*2*m.pi/13
-        cone((-.42+.56*m.cos(a), -.42+.5*m.sin(a), .95), .15, .01, .28, 'fff4dc', bevel=.01)
-    for x, z, r in ((-.72, .58, .1), (-.34, .46, .12), (-.03, .68, .085)):
-        ball((x, -.42-.55*m.sqrt(max(0, 1-((x+.42)/.62)**2-((z-.62)/.55)**2)), z), (r, .03, r), 'ff8fb4')
-    ball((-.42, -.4, 1.42), (.68, .58, .6), '4fd6b4')
+    def bare(x, y):
+        return (np.hypot(x-.72, y-.5) < .7) | (np.hypot(x+.42, (y+.45)*1.2) < .72)
+    island(('4a8f4b', '86c65a', 'c8e26a'), ('a2707f', '6d5585', 'cf9a94'), bare=bare)
+    # A little house with ears
+    lathe(solid, (.74, .5, 0), [(.7, 0, 'd9b48c'), (.7, .1, 'f0d2a8'), (.655, .13, 'fff1dc'), (.63, .62, 'fff6e8'), (.6, .72, 'f2dcc0')])
+    lathe(solid, (.74, .5, 0), [(.78, .66, 'd65f7f'), (.82, .7, 'ee7f98'), (.8, .8, 'f58ea4'), (.7, 1.06, 'f99fb1'), (.5, 1.3, 'fbaebd'), (.25, 1.43, 'ffbdc9'), (.01, 1.47, 'ffc6d0')])
     for s in (-1, 1):
-        ball((-.42+s*.5, -.34, 1.93), (.15, .1, .27), '4fd6b4', (0, s*.5, 0))
-        ball((-.42+s*.5, -.42, 1.93), (.08, .06, .18), 'ffb3c9', (0, s*.5, 0))
-        cone((-.42+s*.17, -.36, 2.08), .09, .02, .26, 'ffd84a', (0, s*.2, 0), .02)
-        ball((-.42+s*.27, -.92, 1.43), (.095, .05, .13), '2b2350', rough=.15)
-        ball((-.42+s*.27-.03, -.965, 1.48), .035, 'ffffff')
-        ball((-.42+s*.44, -.83, 1.25), (.1, .05, .065), 'ff8fa8')
-        ball((-.42+s*.42, -.86, .98), (.13, .12, .11), '4fd6b4')
-    ribbon([(-.52, -.965, 1.27, .8), (-.42, -.985, 1.215), (-.32, -.965, 1.27, .8)], .024, '2b2350')
-    ball((-.42, -.86, 1.24), (.26, .12, .16), 'b8f5df')
-    # Bone, flowers and candy trees
-    for s in (-1, 1):
-        for d in (-1, 1):
-            ball((1.05+s*.2, -.92+s*.05, .24+d*.07), .1, 'fffaf0')
-    ribbon([(.86, -.97, .24), (1.24, -.87, .24)], .07, 'fffaf0')
-    flower(.45, -1.32, .2, 'fff6d9')
-    flower(-1.5, -.7, .24, 'a77bff')
-    for x, y, h, c in ((-1.42, .52, .95, 'ff82b0'), (-1.0, .92, 1.25, 'ffa3c8')):
-        cone((x, y, h/2), .08, .07, h, 'fff0f6')
-        for i in range(3):
-            ball((x, y, h+i*.2), .4-.09*i, (c, 'ff97bf')[i % 2])
+        lathe(solid, (.74+s*.42, .42, 1.06), [(.26, 0, 'f58ea4'), (.21, .2, 'f993a8'), (.1, .4, 'fba7b7'), (.01, .47, 'ffb9c6')], turn=(0, s*.32, 0), squash=.6)
+        lathe(solid, (.74+s*.43, .28, 1.09), [(.16, 0, 'ffe1e2'), (.12, .16, 'ffe1e2'), (.01, .32, 'ffeceb')], turn=(0, s*.32, 0), squash=.45)
+    ball(solid, (.74, -.1, .33), (.27, .1, .36), 'c98a56', square=.75)
+    ball(solid, (.74, -.13, .31), (.215, .1, .31), '6f4434', square=.8)
+    for dx, dz, r in ((0, 0, .075), (-.1, .085, .038), (-.035, .125, .04), (.035, .125, .04), (.1, .085, .038)):
+        ball(solid, (.74+dx, -.31, .9+dz), (r*1.1, .06, r), 'fffaf2', seg=14)
+    # Nest with an egg and a friend
+    for i in range(150):
+        a = rnd.uniform(0, 2*m.pi)
+        r, h = rnd.uniform(.5, .66), rnd.uniform(.04, .24)
+        c, s = m.cos(a), m.sin(a)
+        p = np.array((-.45+r*c, -.42+r*s*.8, h))
+        d = np.array((-s, c*.8, rnd.uniform(-.25, .25)))*.2
+        tube(wood, [p-d, p+np.array((c, s, 0))*.04, p+d], .022, mix('a8703a', 'f0c679', rnd.random()), seg=5)
+    ball(solid, (-.45, -.42, .1), (.56, .45, .1), 'c98f4f')
+    lathe(shiny, (-.74, -.38, .12), [(.02, 0, 'fff2d8'), (.17, .04, 'fff2d8'), (.27, .18, 'fff6e4'), (.27, .32, 'fffaf0'), (.19, .52, 'fffaf0'), (.09, .62, 'ffffff'), (.01, .65, 'ffffff')], turn=(0, -.16, 0))
+    for dx, dz, r in ((-.1, .3, .06), (.06, .2, .05), (.05, .45, .045), (-.12, .5, .035)):
+        ball(shiny, (-.78+dx, -.62+.18*abs(dz-.3), .12+dz), (r, .04, r), '7cc8c9', seg=14)
+    pet((-.2, -.5, .13), .82, 'ffb45e', 'fff1d8', 'e07f3a')
+    tree((-1.3, .62, 0), .95, PINK, '8b5a4a', 3000)
+    tree((1.66, .5, 0), .5, PINK, '8b5a4a', 1200)
+    lathe(shiny, (.9, -.92, .17), [(.01, -.15, 'ff6d6d'), (.1, -.12, 'ff6d6d'), (.15, -.04, 'ff6d6d'), (.152, -.03, 'fff6e4'), (.152, .03, 'fff6e4'), (.15, .04, '46b5c4'), (.1, .12, '46b5c4'), (.01, .15, '46b5c4')], turn=(.3, .5, 0))
+    flowers((1.45, -.5, .02), 'ffffff', 6, .14)
+    flowers((-1.42, -.42, .02), 'c79bff', 6, .13)
+    flowers((.3, -1.2, .02), 'ff86ab', 5, .13)
+
+
+def palm(x, y, tall, lean):
+    top = (x+lean, y, tall)
+    tube(wood, [(x, y, -.05), (x+lean*.25, y, tall*.45), top], [.12, .085, .065], 'a8754a', 'c99a68')
+    for i in range(1, 9):
+        t = i/9
+        ball(wood, (x+lean*t*t, y, tall*t), (.115-.045*t, .115-.045*t, .022), '8a5c3a', seg=14)
+    for i in range(9):
+        a = i*2*m.pi/9+.2
+        way = np.array((m.cos(a), m.sin(a)*.8, 0))
+        side = np.array((-m.sin(a), m.cos(a), 0))
+        for k in range(15):
+            t = k/14
+            c = np.array(top)+way*.88*t+np.array((0, 0, .28*m.sin(t*2.6)-.42*t*t))
+            for s in (-1, 1):
+                long = .27*m.sin(m.pi*(.12+.8*t))+.05
+                end = c+side*s*long+way*.12+np.array((0, 0, -.1))
+                w = way*.05
+                tone = mix('2f8f3c', 'a5dc4f', .2+.6*t+rnd.uniform(-.15, .2))
+                leaf.add([c-w, c+w, end][::s], [[0, 1, 2]], tone, np.tile(np.array((s*side[0]*.3, s*side[1]*.3-.2, 1)), (3, 1)))
+    for dx, dy in ((-.08, -.09), (.09, -.07), (0, .08)):
+        ball(solid, (top[0]+dx, top[1]+dy, tall-.08), .075, '9a6236', seg=14)
+
+
+def coral(x, y, size, color, tip):
+    for i in range(7):
+        a = -1.05+i*.35+rnd.uniform(-.08, .08)
+        long = size*rnd.uniform(.7, 1.05)*(1-.22*abs(a))
+        mid = (x+m.sin(a)*long*.4, y+rnd.uniform(-.08, .08), long*.55)
+        end = (x+m.sin(a)*long*.75, y+rnd.uniform(-.1, .1), long*m.cos(a*.5))
+        tube(solid, [(x, y, 0), mid, end], [.075*size, .06*size, .05*size], color, tip)
+        ball(solid, end, .062*size, tip, seg=12)
+        fork = (mid[0]+m.sin(a+.6)*long*.28, mid[1]-.03, mid[2]+long*.28)
+        tube(solid, [mid, fork], [.05*size, .042*size], color, tip)
+        ball(solid, fork, .05*size, tip, seg=12)
 
 
 def reef():
-    ground('ffe2a0', ['ffd27a', 'ffe9b5', 'ffc963'], ['158a94', '1ea3a6', '0f7488', '2cb5b0'])
-    ball((0, -.12, .06), (1.6, 1.2, .2), '18b9ea', rough=.08)
-    ball((.02, -.16, .1), (1.3, .93, .19), '46d8f7', rough=.08)
-    for r, z in ((.6, .29), (.42, .31)):
-        ribbon([(.1+r*m.cos(i*m.pi/8), -.38+r*.62*m.sin(i*m.pi/8), z) for i in range(17)], .035, 'e4feff')
-    # Leaping clownfish
-    p, tilt = Vector((.12, -.4, 1.3)), .42
+    sand = 'd8a765', 'f3d08f', 'ffedc0'
+    island(sand, ('4a9a9b', '2e6480', '8ecdbb'), tufts=0, vines=False)
+    # Lagoon with a pale shallow rim and foam
+    seg = 96
+    a = np.arange(seg)*2*m.pi/seg
+    shore = 1+.05*np.sin(3*a+1)+.03*np.sin(5*a)
+    rings, paint = [], []
+    for t in np.linspace(0, 1, 30):
+        x, y = 1.5*shore*t*np.cos(a), 1.06*shore*t*np.sin(a)-.12
+        rings.append(np.stack([x, y, .1+.012*np.sin(x*9+y*5)*np.sin(y*11-x*3)], -1))
+        ripple = np.array([abs(noise.noise((px*2.6, py*3.4, 3))) for px, py in zip(x, y)])
+        paint.append(mix(mix('0f9fc0', '35cbd6', t*1.1), 'd5fbf4', np.clip(smooth(.09, .0, ripple)*.5+smooth(.88, 1, t)*.75, 0, 1)))
+    water.add(np.concatenate(rings), grid(30, seg), np.concatenate(paint))
+    foam = [(1.52*(1+.05*m.sin(3*b+1)+.03*m.sin(5*b))*m.cos(b), 1.08*(1+.05*m.sin(3*b+1)+.03*m.sin(5*b))*m.sin(b)-.12, .1) for b in np.linspace(0, 2*m.pi, 60)]
+    tube(solid, foam, .035, 'ffffff')
+    # Clownfish leaping over a ring of splashes
+    p, tilt = np.array((.02, -.42, 1.08)), .5
     c, s = m.cos(tilt), m.sin(tilt)
 
     def at(x, y, z):
-        return p+Vector((c*x+s*z, y, -s*x+c*z))
-    ball(p, (.78, .4, .54), 'ff7a1c', (0, tilt, 0), .25)
-    for x, w, r in ((-.3, .1, .955), (.17, .12, .99), (.62, .06, .66)):
-        ball(at(x, 0, 0), (w, .4*r+.03, .54*r+.03), 'fffdf6', (0, tilt, 0), .25)
-    for z, r in ((.3, .5), (-.3, -.5)):
-        ball(at(.98, 0, z), (.34, .08, .19), 'ff9430', (0, tilt+r, 0))
-    ball(at(.06, 0, .56), (.34, .07, .2), 'ff9430', (0, tilt, 0))
-    ball(at(.02, -.42, -.12), (.21, .06, .14), 'ffa64d', (0, tilt+.5, 0))
-    ball(at(-.5, -.27, .12), (.12, .08, .14), 'ffffff')
-    ball(at(-.53, -.33, .12), (.075, .05, .095), '1d2140', rough=.15)
-    ball(at(-.56, -.375, .16), .026, 'ffffff')
-    ribbon([at(-.72, -.13, -.1), at(-.64, -.24, -.16), at(-.54, -.31, -.13)], .022, '7a2a10')
-    for x, z, r in ((-.42, .5, .1), (.5, .46, .09), (.82, .78, .065), (-.62, .86, .06), (.28, .4, .08), (-.12, .42, .07)):
-        ball((x, -.62, z), r, 'bff5ff', rough=.1)
-    # Coral, shell and starfish
-    for x, y, h, col in ((-1.32, .5, 1.05, 'ff6f91'), (-1.62, .1, .7, 'ff8fab'), (1.28, .62, 1.0, 'a77bff')):
-        for d in (-1, 0, 1):
-            ribbon([(x, y, .05, 1.2), (x+d*.13, y, h*.45), (x+d*.3, y-.03, h-(.18 if d else 0), .8)], .1, col)
-            ball((x+d*.3, y-.03, h-(.18 if d else 0)), .1, col)
-    for i in range(5):
-        a = m.pi*(i+.5)/5
-        ball((1.42+.17*m.cos(a), -.72, .2+.2*m.sin(a)), (.085, .08, .24), 'ffd9e6', (0, m.pi/2-a, 0))
-    ball((1.42, -.86, .24), .1, 'fffdf8', rough=.1)
+        return p+np.array((c*x+s*z, y, -s*x+c*z))*.92
+    seg, rows = 40, 48
+    b = np.arange(seg)*2*m.pi/seg
+    body, paint = [], []
+    for t in np.linspace(-1, 1, rows):
+        thick = max(0, 1-abs(t)**2.3)**.62*(1-.18*t)
+        ring = np.stack([np.full(seg, t*.72), .27*thick*np.cos(b), .46*thick*np.sin(b)], -1)
+        body.append(np.array([at(*q) for q in ring]))
+        x = t*.72+.035*np.cos(b*2)
+        white = np.maximum.reduce([smooth(.075, .045, np.abs(x-k)) for k in (-.3, .12, .5)])
+        line = np.maximum.reduce([smooth(.115, .085, np.abs(x-k)) for k in (-.3, .12, .5)])
+        tone = mix('ff7a1f', 'ffa23d', np.sin(b)*.4+.3)
+        tone = tone*(1-line[:, None])+rgb('3b2430')*line[:, None]
+        paint.append(tone*(1-white[:, None])+rgb('fffaf2')*white[:, None])
+    shiny.add(np.concatenate(body), grid(rows, seg), np.concatenate(paint))
+    for x, z, sx, sz, r in ((.9, .15, .25, .17, .5), (.9, -.15, .25, .17, -.5), (-.02, .47, .33, .15, .1), (.12, -.44, .18, .11, -.5)):
+        ball(shiny, at(x, 0, z), (sx*.92, .035, sz*.92), 'ff9a35', (0, tilt-r, 0), low='e9641b')
+    ball(shiny, at(.02, -.27, -.1), (.17, .04, .11), 'ffb458', (0, tilt+.5, .3))
+    ball(solid, at(-.46, -.17, .1), (.1, .07, .115), 'ffffff')
+    ball(shiny, at(-.48, -.225, .1), (.062, .04, .078), '1c1b30')
+    ball(solid, at(-.5, -.262, .135), .021, 'ffffff', seg=8)
+    tube(solid, [at(-.66, -.07, -.09), at(-.58, -.13, -.15), at(-.49, -.17, -.12)], .014, '8a2f12', seg=6)
+    for i in range(12):
+        b = i*2*m.pi/12
+        r = rnd.uniform(.26, .4)
+        x, y = .42+r*m.cos(b), -.34+r*.6*m.sin(b)
+        lathe(water, (x, y, .08), [(.05, 0, 'd8fbf8'), (.035, .12, 'c8f6f6'), (.004, rnd.uniform(.24, .36), 'ffffff')], seg=10, turn=(-m.sin(b)*.5, m.cos(b)*.5, 0))
+        ball(water, (x+m.cos(b)*.12, y-.05, rnd.uniform(.35, .7)), rnd.uniform(.022, .045), 'e8ffff', seg=10)
+    ball(water, (.42, -.34, .1), (.36, .22, .035), 'f2ffff')
+    # Giant clam with its pearl
+    for k in range(9):
+        a = m.pi*(k+.5)/9
+        ball(shiny, (-.92+.33*m.cos(a), .62, .2+.4*m.sin(a)), (.085, .08, .34), mix('ff9db4', 'ffd5da', k % 2), (0, m.pi/2-a, 0), low='e97795')
+    ball(shiny, (-.92, .45, .15), (.42, .26, .1), 'ffc3cd', low='e97795')
+    ball(shiny, (-.92, .36, .3), .14, 'fffaf4', low='e8d8e8')
+    palm(1.0, .72, 1.6, .2)
+    coral(-1.62, .12, .8, 'ef5f6c', 'ffb1a4')
+    coral(1.62, -.08, .72, '8a6be0', 'd3c0ff')
+    coral(-.36, 1.04, .75, 'f59a3c', 'ffdc96')
+    for x, y, s in ((1.3, -.78, .17), (1.5, -.62, .1), (-1.36, -.72, .14)):
+        ball(rock, (x, y, .08), (s*1.2, s, s*.8), 'b9b2a6', seg=8)
     for i in range(5):
         a = m.pi/2+i*2*m.pi/5
-        ball((-1.18+.13*m.cos(a), -1.04, .22+.13*m.sin(a)), (.15, .06, .075), 'ff9d2e', (0, -a, 0))
-    for i in range(5):
-        ball((-.72+.02*i, 1.02, .2+i*.2), (.13, .13, .13), ('b06126', 'df8628')[i % 2])
-    for i in range(7):
-        a = i*2*m.pi/7
-        dx, dy = m.cos(a)*.62, m.sin(a)*.5
-        ribbon([(-.63, 1.02, 1.18, .6), (-.63+.55*dx, 1.02+.55*dy, 1.42, 1), (-.63+dx, 1.02+dy, 1.1, .1)], .11, ('33c536', '6fdd3a')[i % 2])
+        ball(solid, (-.95+.085*m.cos(a), -1.2+.05*m.sin(a), .1+.07*m.sin(a)), (.095, .04, .045), 'ff8f4a', (0, -a, 0), seg=14)
 
 
-def hero():
-    ground('8fdc2c', ['8cd411', 'a0e616', '7ccf1f'], ['a74922', 'b25327', 'd4702a', 'c4602a'])
-    ball((0, -.1, .2), (1.2, .85, .06), 'fbe3ad')
+def lavender(x, y, count=16, spread=.34):
+    for _ in range(count):
+        px, py = x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.45)
+        tall = rnd.uniform(.34, .56)
+        tube(wood, [(px, py, 0), (px+rnd.uniform(-.05, .05), py, tall)], .01, '5d9a45', seg=5)
+        for k in range(7):
+            ball(petals, (px+rnd.uniform(-.02, .02), py-.01, tall-.2+k*.045), (.034-.003*k, .034, .03), mix('8a6be0', 'c9b0ff', k/6), seg=8)
+    blades(grass, np.array([(x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.45), 0) for _ in range(count*9)]), .3, ('3c8038', '8ebf58'), .5, .1)
+
+
+def lantern(x, y):
+    lathe(solid, (x, y, 0), [(.17, 0, 'a99a86'), (.17, .1, 'd9ccb4'), (.06, .14, '8a5c3a'), (.045, 1.25, 'a5703f'), (.05, 1.3, 'a5703f')], seg=20)
+    lathe(solid, (x, y, 1.28), [(.13, 0, '7a4c30'), (.13, .04, '7a4c30')], seg=20)
+    ball(glow, (x, y, 1.48), (.115, .115, .16), 'ffd98a')
+    lathe(solid, (x, y, 1.62), [(.2, 0, '2f8f97'), (.17, .05, '43a9ae'), (.04, .2, '6cc6c4'), (.01, .24, '6cc6c4')], seg=20)
+    for i in range(4):
+        a = m.pi/4+i*m.pi/2
+        tube(wood, [(x+.125*m.cos(a), y+.125*m.sin(a), 1.3), (x+.125*m.cos(a), y+.125*m.sin(a), 1.64)], .013, '7a4c30', seg=6)
+
+
+def terrace():
+    """A lawn on the edge of the clouds with the round plaza the players stand on.
+    One picture width is 16 units. The plaza is centred on the origin."""
+    half = 8.6
+
+    def far(x):
+        return 4.3-.018*x*x+.16*np.sin(x*.9+1)+.07*np.sin(x*2.3)
+    xs = np.linspace(-half, half, 260)
+    rings, paint = [], []
+    for t in np.linspace(0, 1, 90):
+        y = -9.5+(far(xs)+9.5)*t
+        z = .1*np.sin(xs*.7)*smooth(2.6, 5, np.hypot(xs, y*1.0))
+        rings.append(np.stack([xs, y, z], -1))
+        patch = np.array([noise.noise((px*.45, py*.6, 1))+.4*noise.noise((px*1.7, py*2.1, 5)) for px, py in zip(xs, y)])
+        paint.append(mix('64a538', 'a2cf4a', .48+patch*.7))
+    for drop, back in ((.12, .06), (.5, .02), (1.4, -.3)):
+        rings.append(np.stack([xs, far(xs)+back, np.full(len(xs), -drop)], -1))
+        paint.append(np.broadcast_to(rgb('4c8b32'), (len(xs), 3)))
+    lawn.add(np.concatenate(rings), grid(len(rings), len(xs), False), np.concatenate(paint))
+
+    # Plaza: a sand bed, three rings of paving and a mosaic ring in the island colours
+    lathe(solid, (0, 0, 0), [(2.62, -.05, 'b98d5a'), (2.62, .035, 'dcb980'), (2.5, .05, 'ecd3a0'), (.01, .05, 'ecd3a0')], seg=96)
+    ball(solid, (0, 0, .05), (.62, .62, .045), 'f7e7c6', square=.5, seg=48)
+    accents = 'f2836b', 'fff0d2', '55b9b4', 'fff0d2'
+    for inner, outer, count in ((.7, 1.16, 11), (1.22, 1.5, 28), (1.56, 2.02, 20), (2.08, 2.48, 26)):
+        for i in range(count):
+            a0, a1 = (i+.5*(count != 28))*2*m.pi/count, (i+1+.5*(count != 28))*2*m.pi/count
+            gap = .028/outer*1.2
+            tone = rgb(accents[i % 4]) if count == 28 else mix('e6d2ac', 'fff3da', rnd.random())
+            steps = np.linspace(a0+gap, a1-gap, 8)
+            top, low = .098+rnd.uniform(-.008, .008), .04
+            sheet = []
+            for r, z in ((inner, low), (inner, top-.012), (inner+.02, top), (outer-.02, top), (outer, top-.012), (outer, low)):
+                sheet.append(np.stack([r*np.cos(steps), r*np.sin(steps), np.full(8, z)], -1))
+            faces = [list(map(int, f)) for f in grid(6, 8, False)]+[[k*8 for k in range(6)], [k*8+7 for k in range(6)]]
+            shade = np.concatenate([np.tile(tone*(.72 if z == low else 1), (8, 1)) for _, z in ((0, low), (0, 1), (0, 1), (0, 1), (0, 1), (0, low))])
+            paving.add(np.concatenate(sheet), faces, shade)
+    # Stepping stones towards the islands on both sides
     for s in (-1, 1):
-        for x, y, r in ((1.62, .5, .3), (1.38, .8, .36), (1.78, .16, .22)):
-            for i in range(3):
-                ball((s*(x+rnd.uniform(-.06, .06)), y, .24+i*.17), r*(1-.2*i), ('33c536', '5fd337', '29b04a')[i])
-        flower(s*1.5, -.82, .24, 'ff8fc0')
-        flower(s*1.2, -1.12, .22, 'fff6d9')
-        flower(s*1.76, -.45, .24, 'fff6d9' if s < 0 else 'ffb0d2')
+        for i in range(8):
+            t = i/7
+            ball(solid, (s*(2.95+3.9*t), .5+2.6*t**1.3+.12*(-1)**i, .02), (.27, .24, .05), mix('d9c8a6', 'f7ead0', rnd.random()), low='a08c6c', square=.8, seg=20)
 
+    # Lawn: denser towards the back, where the blades overlap
+    p = np.column_stack([rng.uniform(-half, half, 120000), rng.uniform(-9.4, 4.4, 120000)])
+    p = p[(p[:, 1] < far(p[:, 0])) & (np.hypot(p[:, 0], p[:, 1]) > 2.6)]
+    patch = np.array([noise.noise((x*.45, y*.6, 1)) for x, y in p])
+    for low, tones in ((True, ('66a63a', '8fc344')), (False, ('78b53f', 'aed452'))):
+        part = p[(patch < .02) == low]
+        blades(grass, np.column_stack([part, np.zeros(len(part))]), .13, tones, .6, .15)
+    edge = rng.uniform(-half, half, 5000)
+    blades(grass, np.column_stack([edge, far(edge)-rng.uniform(0, .15, 5000), np.zeros(5000)]), .22, ('6fae3b', 'b4d956'), .6, .12)
+    a = rng.uniform(0, 2*m.pi, 2600)
+    blades(grass, np.stack([2.64*np.cos(a), 2.64*np.sin(a), 0*a], -1), .16, ('5a9c34', 'a9d24c'), .7, .15)
+
+    # Planting: tall at the sides, low around the plaza so nothing hides the feet
+    for s in (-1, 1):
+        for x, y, r in ((7.6, 3.1, .85), (6.5, 3.5, .62), (8.3, 1.9, .8), (5.6, 3.75, .42)):
+            leaves(leaf, [((s*x, y, r*.45), (r, r*.7, r*.75)), ((s*(x-.5*r), y-.2, r*.25), (r*.6, r*.5, r*.5)), ((s*(x+.5*r), y-.25, r*.3), (r*.65, r*.5, r*.55))], int(7000*r), .13, GREEN)
+        for x, y, z in ((7.5, 2.45, .85), (7.1, 2.5, .45), (8.0, 2.3, .55), (7.85, 2.5, 1.05), (6.5, 3.05, .55), (6.2, 3.1, .3), (6.8, 3.05, .35), (8.2, 1.3, .7), (7.8, 1.35, .3)):
+            for dx, dz, tone in ((0, 0, 'ff7fa6'), (.12, .07, 'ffc1d3')):
+                flower(petals, (s*x+dx, y-.12, z+dz), tone, .125, 'ffe08a', 6)
+        fence([(s*(3.1+.62*i), far(s*(3.1+.62*i))-.35) for i in range(5)], tall=.62)
+        lantern(s*3.15, 1.75)
+        lavender(s*3.55, 1.45)
+        lavender(s*4.1, 1.75, 12)
+        flowers((s*2.8, 1.15, 0), 'ffffff', 7, .2, .24, .075)
+        flowers((s*2.98, -.75, 0), 'ff8fae' if s < 0 else 'ffcf45', 8, .24, .25, .085)
+        flowers((s*2.4, -1.75, 0), 'ffffff', 6, .22, .22, .075)
+        flowers((s*4.9, .3, 0), 'ffcf45' if s < 0 else 'ff8fae', 8, .3, .25, .085)
+        flowers((s*6.3, 1.4, 0), 'ffffff', 9, .35, .25, .085)
+        flowers((s*7.2, -1.1, 0), 'c79bff', 8, .35, .25, .085)
+        flowers((s*5.3, -2.4, 0), 'ffffff', 5, .3, .22, .075)
+        for x, y, r in ((2.78, -.2, .17), (3.05, -.05, .11), (4.6, 2.5, .24), (4.95, 2.4, .15), (6.9, .4, .22)):
+            ball(rock, (s*x, y, r*.35), (r*1.25, r, r*.8), mix('a7a39c', 'd3ccc0', rnd.random()), seg=9)
+    for x, color in ((-1.3, 'ff8fae'), (1.45, 'ffcf45'), (.2, 'ffffff'), (-2.2, 'ffffff'), (2.3, 'ff8fae')):
+        flowers((x, 3.55+rnd.uniform(-.2, .1), 0), color, 7, .3, .25, .085)
+
+
+def sun(strength, color, soft):
+    bpy.ops.object.light_add(type='SUN')
+    lamp = bpy.context.object
+    lamp.data.energy, lamp.data.color, lamp.data.angle = strength, color, soft
+    lamp.rotation_euler = Vector(-SUN).to_track_quat('-Z', 'Y').to_euler()
+
+
+# name: width, height, picture width in units, camera height angle, point in the middle
+FRAMES = {
+    'garden': (512, 512, 4.55, 23, (0, 0, .28)),
+    'pets': (512, 512, 4.55, 23, (0, 0, .14)),
+    'reef': (512, 512, 4.55, 23, (0, 0, .28)),
+    'terrace': (1920, 640, 16, 22, (0, 0, 0)),
+}
 
 for name in names:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    materials.clear()
+    rnd.seed(7)
+    rng = np.random.default_rng(7)
+    lawn, grass, leaf, petals = Pile(.9), Pile(.85), Pile(.8), Pile(.6)
+    pile_inner, rock, solid, wood = Pile(.95), Pile(.9, True), Pile(.6), Pile(.75)
+    shiny, fluff, glow, paving = Pile(.3, gloss=.35), Pile(.8, soft=.15), Pile(.5, glow=1.4), Pile(.7)
+    water = Pile(.12, gloss=.5)
+    globals()[name]()
+    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water):
+        pile.build()
+    wide, high, units, angle, target = FRAMES[name]
     scene = bpy.context.scene
-    {'garden': garden, 'pets': pets, 'reef': reef, 'hero': hero}[name]()
-    bpy.ops.object.camera_add(location=(0, -15, 7.3))
+    tilt = m.radians(angle)
+    bpy.ops.object.camera_add(location=Vector(target)+Vector((0, -m.cos(tilt), m.sin(tilt)))*40)
     cam = scene.camera = bpy.context.object
-    target = Vector((0, 0, -.42 if name == 'hero' else .36))
-    cam.rotation_euler = (target-cam.location).to_track_quat('-Z', 'Y').to_euler()
-    cam.data.type, cam.data.ortho_scale = 'ORTHO', 4.7
+    cam.rotation_euler = (Vector(target)-cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.type, cam.data.ortho_scale, cam.data.clip_end = 'ORTHO', units, 200
+    if name == 'terrace':
+        # The plaza sits at 55% of the height: hedges above, plain lawn below.
+        cam.data.shift_y = (.55-.5)*-high/wide*-1
     scene.world = bpy.data.worlds.new('Sky')
-    scene.world.color = (.52, .68, .93)
-    for loc, power, width, rgb in [((-4, -5, 8), 560, 4, (1, .93, .78)), ((4, -5, 3), 190, 4, (.97, .92, 1)),
-                                   ((2, 3, 5), 800, 3, (.99, 1, .94))]:
-        bpy.ops.object.light_add(type='AREA', location=loc)
-        light = bpy.context.object
-        light.data.energy, light.data.size, light.data.color = power, width, rgb
-        light.rotation_euler = (target-light.location).to_track_quat('-Z', 'Y').to_euler()
+    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.62, .78, 1, 1)
+    scene.world.node_tree.nodes['Background'].inputs[1].default_value = .75
+    sun(2.7, (1, .9, .74), .12)
     scene.render.engine = 'CYCLES'
-    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = 24, True, 4
+    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = samples, True, 4
     scene.view_settings.view_transform = 'Standard'
     scene.render.film_transparent = True
-    scene.render.resolution_x, scene.render.resolution_y = size, round(size*(.6 if name == 'hero' else .96))
+    scene.render.resolution_x, scene.render.resolution_y = round(wide*scale), round(high*scale)
     scene.render.image_settings.file_format = 'WEBP'
     scene.render.image_settings.color_mode = 'RGBA'
-    scene.render.image_settings.quality = 90
-    scene.render.filepath = str(out / f'isle-{name}.webp')
+    scene.render.image_settings.quality = 52 if name == 'terrace' else 74
+    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'isle-{name}.webp'))
     bpy.ops.render.render(write_still=True)
