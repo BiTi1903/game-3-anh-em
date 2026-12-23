@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
+
+[PR 22](https://github.com/BiTi1903/game-3-anh-em/pull/22)
+
+- **Cảnh sảnh.** Nhân vật đứng trên sân đá tròn giữa vườn hoa, phía sau là biển mây và ba hòn đảo. Đảo, sân và trời dùng chung một kiểu và một hướng nắng. Trước đây cảnh trộn nền vẽ tay với đảo bóng tròn, đảo xếp rời rạc.
+- **Màn dọc.** Ba đảo treo thành vòng cung phía trên nhân vật thay vì nằm chen giữa nhân vật và nút Chọn trò. **Màn ngang.** Đảo nằm trên trời, không đè lên thanh dưới.
+- **Nhẹ hơn khi đứng yên.** Cảnh là ảnh tĩnh. Bỏ bóng đổ bằng CSS và chuyển động trôi của ba đảo. Đo bằng Chromium giả lập điện thoại: số lớp trình duyệt phải ghép mỗi khung hình từ 12 còn 6. Ảnh của sảnh từ 181 lên 246 KB, tải một lần.
+- **Nơi sửa.** Bố cục ở `public/lobby-home.css`. Đảo và sân dựng bằng `scripts/lobby_isles.py` (cần `bpy`), trời bằng `scripts/lobby_sky.py` (cần numpy, Pillow). Ảnh: `public/art/isle-*.webp`, `lobby-terrace.webp`, `lobby-sky.webp`. Bỏ `isle-hero.webp`.
+- **Bấm ra ngoài thì cửa sổ đóng** (`public/dismiss.js`), áp dụng cho mọi cửa sổ trong game, đi qua đúng lối thoát như phím Esc và nút Back của Android. Kéo thanh trượt hay bôi chữ ra ngoài không làm đóng. Cửa sổ vừa hiện chưa tới 0,4 giây thì chưa đóng, để không mất lời mời khi đang bấm dở.
+- Ở Đảo San Hô và Ghé thăm, bấm ra ngoài đóng hẳn thay vì lùi một trang. Bấm vào mép trong của bảng Sticker không còn làm đóng.
+- **Giữ lại, không đóng khi bấm ra ngoài:** kết quả trận, mã khôi phục vừa lấy, thông báo chưa tải đủ dữ liệu, hướng dẫn từng bước. Thời trang và Cửa hàng chiếm hết màn hình nên vẫn đóng bằng nút.
+- Bài kiểm tra mới: `tests/dismiss.test.mjs`.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, Safari, ứng dụng Android. Không thay APK, không đổi bản lưu.
+
 ## 23/12/2026 · Mở Pet và cá từ phẩm Hiếm trở lên khó hơn 50% (PR 26)
 
 - **Pet (`public/pet-traits.js`, `public/pet-trials.js`).** 28 trứng từ phẩm Hiếm: sao và thời gian ấp nhân 1,5. Thám hiểm, ca làm, giao hàng, Pet thức tỉnh nhân 1,5 rồi làm tròn. Bố mẹ cần thêm 1 cấp (yêu cầu cấp 2 giữ nguyên, tối đa cấp 10).

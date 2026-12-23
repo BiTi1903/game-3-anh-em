@@ -792,7 +792,6 @@ export async function enterIsland(user,sendRoom){
   quit(){if(connection)leave();else{match?.stopGame();goHome()}}
  };
  document.addEventListener('click',e=>{
-  if(e.target===modal&&mode!=='result'&&(!e.target.closest('.body'))){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();return}
   const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
   if(offline&&['invite','create','join','groupPhoto','duel','joinBooth','makeBooth'].includes(b.dataset.act)){toast('Tính năng này cần bản online.');return}
   const a=b.dataset.act;

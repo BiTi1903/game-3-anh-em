@@ -12,6 +12,8 @@ import {progressSender} from './activity.js';
 import {deviceFields} from './preferences.js';
 import {installButton,bindInstall} from './mobile.js';
 import {symbol} from './symbols.js';
+// Rides along with the sign-in code, so the first screen loads no extra file.
+export {dismissOutside} from './dismiss.js';
 const loadPlayer=()=>import('./player.js');
 let styles;
 export function loadStyles(){
