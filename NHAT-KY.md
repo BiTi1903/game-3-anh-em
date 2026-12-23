@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Tải nhanh trailer 4K và tài nguyên ở sảnh (đẩy thẳng main, không có PR)
+
+- Tải một trailer 4K theo hướng màn hình, chia 12 đoạn tối đa 4 MiB, tối đa 4 yêu cầu đồng thời. Kiểm tra từng đoạn bằng SHA-256 của bản phát hành, lưu đoạn đúng để tải tiếp sau khi mất mạng hoặc đổi mạng. Dùng lại bản nguyên tệp đã lưu trước đây. Nếu máy chủ trả cả video, dùng ngay phản hồi đó. Vẫn chờ đủ phim 25 giây ở độ phân giải 4K trước khi phát.
+- Hiện tốc độ trung bình khi tải trailer, không tính các đoạn đã lưu. Khi chọn tải toàn bộ, ưu tiên yêu cầu mạng của người chơi. Sảnh rảnh tải tối đa 4 gói song song, duy trì 1 lượt khi máy dựng hình chậm thay vì chờ tới 12 giây giữa các lượt. Tải nền vẫn nhường thao tác và trận đấu.
+- Từ máy kiểm tra đến GitHub Pages, video dọc 48,3 MB mất 9,6–15 giây khi tải một lượt và 4,4–6,5 giây khi thử tải từng đoạn song song. Trên Chromium cục bộ với độ trễ 65 ms và giới hạn riêng từng yêu cầu, thời gian lấy đủ video giảm từ 7,11 xuống 2,37 giây. Xem lại đọc bản lưu trong 0,15 giây, không tải thêm byte video nào.
+- Đã chạy lint, build GitHub Pages và 38 bài kiểm thử liên quan. Kiểm tra màn dọc và ngang, đoạn sai nội dung, ngắt giữa chừng, mở lại, phát từ bộ nhớ, tải nền khi máy chậm và dừng khi thao tác hoặc vào trận.
+- Chưa đo trực tiếp trên Wi-Fi và 5G của người chơi, iPhone hay Android thật. Số đo trên máy kiểm tra không đại diện cho mọi nhà mạng. Ứng dụng Android dùng chung bản web, không thay tệp APK.
+
 ## 23/12/2026 · Tải video trước đăng nhập, gom gói hình và mô hình (đẩy thẳng main, không có PR)
 
 - Lần đầu mở game, màn Tải tài nguyên hiển thị phần trăm và dung lượng của đúng một trailer 4K theo chiều màn hình. Chờ tải đủ khoảng 48,3 MB và kiểm tra phim trước khi phát. Mạng bị ngắt thì hiện Tải lại, tự thử lại khi mạng trở về. Tải dở chưa đánh dấu hoàn tất. Vẫn giữ lối vào bằng liên kết mời, phiên đã đăng nhập, giảm chuyển động và tiết kiệm dữ liệu.

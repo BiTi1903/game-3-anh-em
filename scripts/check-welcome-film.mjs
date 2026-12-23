@@ -1,5 +1,6 @@
 // Run after build:github. All URLs, including the two films, are served locally.
 import {after,before,test} from 'node:test';
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {home,launchBrowser,localRoutes} from './local-pages.mjs';
 
@@ -223,4 +224,48 @@ test('A first install retries a partial download before login and reuses the 4K 
  const movie=await start(page);
  assert.equal(await movie.evaluate(v=>v.videoWidth),3840);
  assert.deepEqual(films(media),[])
+});
+
+test('A 4K download resumes after losing Wi-Fi, retries a damaged range and replays offline',async t=>{
+ const {page}=await visitor(t,390,844,{isMobile:true,hasTouch:true},true);
+ const data=await readFile('dist/github/intro/doc-4k.mp4');
+ let interrupted=true,active=0,peak=0,damaged=true;
+ const requests=[];
+ await page.route(trailer,async route=>{
+  const header=route.request().headers().range;
+  const [,a,b]=/^bytes=(\d+)-(\d+)$/.exec(header);
+  const first=Number(a),last=Number(b);
+  requests.push(header);
+  active++;peak=Math.max(peak,active);
+  try{
+   await new Promise(resolve=>setTimeout(resolve,75));
+   if(interrupted&&last===data.length-1)return await route.abort('internetdisconnected');
+   let body=data.subarray(first,last+1);
+   if(damaged&&first===0){body=Buffer.from(body);body[0]^=1;damaged=false}
+   await route.fulfill({status:206,headers:{'Content-Range':`bytes ${first}-${last}/${data.length}`},contentType:'video/mp4',body})
+  }finally{active--}
+ });
+ await page.goto(home);
+ await page.locator('.filmRetry button').waitFor();
+ assert.equal(await page.locator('#accountName').count(),0);
+ assert.equal(await page.locator('#welcomeFilm video').evaluate(v=>v.src),'');
+ assert.ok(peak>1&&peak<=4);
+ const first=requests.find(s=>s.startsWith('bytes=0-'));
+ assert.equal(requests.filter(s=>s===first).length,2,'A damaged range must be fetched again');
+ const saved=await page.evaluate(async()=> (await (await caches.open('anh3-intro')).keys()).length);
+ assert.ok(saved>0);
+ const distinct=new Set(requests).size;
+ requests.length=0;
+ interrupted=false;
+ await page.reload();
+ await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+ assert.equal(requests.length,distinct-saved,'Only missing pieces should cross the network');
+ const video=page.locator('#welcomeFilm video');
+ assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]),[2160,3840,25]);
+ await video.evaluate(v=>v.playbackRate=4);
+ await closed(page);
+ requests.length=0;
+ await page.reload();
+ await start(page);
+ assert.deepEqual(requests,[])
 });

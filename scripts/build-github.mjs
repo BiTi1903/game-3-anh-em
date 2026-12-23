@@ -1,5 +1,7 @@
 // The public page and the project assets are served at different paths on GitHub Pages.
 import {transform} from 'esbuild';
+import {createHash} from 'node:crypto';
+import {partSize} from '../public/film-asset.js';
 import {packPages} from './pack-pages.mjs';
 import {packModels} from './pack-models.mjs';
 import {packAssets} from './pack-assets.mjs';
@@ -20,6 +22,17 @@ const edit=async (file,fn)=>{
  if(copy===src)throw new Error('Không thể cập nhật '+file);
  await writeFile(out+file,copy);
 };
+// Use the existing MP4s on Pages. Per-range hashes prevent mixing releases
+// when an interrupted download is resumed from the device.
+const films={};
+for(const name of ['doc','ngang']){
+ const file=await readFile(out+'intro/'+name+'-4k.mp4');
+ const chunks=films[name]=[];
+ for(let at=0;at<file.length;at+=partSize){
+  chunks.push(createHash('sha256').update(file.subarray(at,at+partSize)).digest('hex'))
+ }
+}
+await edit('film-asset.js',s=>s.replace('const release=null;', 'const release='+JSON.stringify(films)+';'));
 for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config'],['main.js','/api/room'],['duels.js','/api/duel']]){
  await edit(file,src=>{
   const endpoint=new URL(path,api).href;

@@ -131,11 +131,11 @@ const tasks={
  },
  // Never trust paths or offsets from a client. Only the release manifest
  // defines each bundle, and cached members retain their individual hashes.
- async bundle({index,version}){
+ async bundle({index,version,foreground}){
   const list=await listFor(version),pack=list?.bundles[index];
   if(!pack||list.revision!==version||!/^[0-9a-f]{12}$/.test(pack.key))return {ok:false};
   const store=await caches.open(kept);
-  const response=await fetch(base+'bundles/'+pack.key+'.bin',{cache:'force-cache',priority:'low'});
+  const response=await fetch(base+'bundles/'+pack.key+'.bin',{cache:'force-cache',priority:foreground?'high':'low'});
   if(response.status!==200)return {ok:false};
   const data=await response.arrayBuffer();
   if(data.byteLength!==pack.items.reduce((n,item)=>n+item[2],0)||await hashOf(data)!==pack.key)return {ok:false};
@@ -151,7 +151,7 @@ const tasks={
   }
   return {ok:true}
  },
- async keep({path,version}){
+ async keep({path,version,foreground}){
   const list=await listFor(version),hash=list?.files.get(path);
   if(!hash||list.revision!==version)return {ok:false};
   const store=await caches.open(kept);
@@ -159,7 +159,7 @@ const tasks={
   const url=base+path+(/\.(js|css)$/.test(path)?'?v='+version:'');
   // A copy the browser fetched for this visit is good if its hash matches.
   for(const cache of ['force-cache','reload']){
-   const response=await fetch(url,{cache,priority:'low'});
+   const response=await fetch(url,{cache,priority:foreground?'high':'low'});
    if(response.ok&&await keep(store,path,hash,response))return {ok:true}
   }
   return {ok:false}
