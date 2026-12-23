@@ -1,5 +1,5 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=6766019c0347';
-import {enableMeter} from './frame-meter.js?v=6766019c0347';
+import {assetSettings,bindAssets} from './asset-panel.js?v=5eec1d9e6569';
+import {enableMeter} from './frame-meter.js?v=5eec1d9e6569';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],

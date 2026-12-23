@@ -1,6 +1,6 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=6766019c0347';
-import {icon as symbol} from './game-menu.js?v=6766019c0347';
-import {places} from './places.js?v=6766019c0347';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=5eec1d9e6569';
+import {icon as symbol} from './game-menu.js?v=5eec1d9e6569';
+import {places} from './places.js?v=5eec1d9e6569';
 
 const steps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],

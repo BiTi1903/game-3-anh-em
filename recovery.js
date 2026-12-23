@@ -23,6 +23,8 @@ export function openRecovery(api,account,backup){
    const r=await api(backup?'backup':'recover',values);
    f.reset();f.replaceChildren();
    if(backup){
+    // The code is shown once. Only the button puts it away.
+    d.dataset.hold='';
     f.innerHTML='<p>Hãy lưu mã ở nơi an toàn. Sau khi đổi mật khẩu bạn cần lấy mã mới.</p><input readonly aria-label="Mã khôi phục">';
     const input=f.querySelector('input');input.value=r.code;input.onclick=()=>input.select();input.select()
    }else f.textContent='Đã đổi mật khẩu. Đăng nhập lại và lấy mã khôi phục mới nhé.'

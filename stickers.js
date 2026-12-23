@@ -1,6 +1,6 @@
-import {animals,animalFor,stickerProgress} from './sticker-book.js?v=6766019c0347';
-import {animalSvg} from './sticker-art.js?v=6766019c0347';
-import {EMOTES,reactions} from './chat.js?v=6766019c0347';
+import {animals,animalFor,stickerProgress} from './sticker-book.js?v=5eec1d9e6569';
+import {animalSvg} from './sticker-art.js?v=5eec1d9e6569';
+import {EMOTES,reactions} from './chat.js?v=5eec1d9e6569';
 const faces={
  cry:['#ffe37e','#f9a02d',
   '<path d="m16 25 8 4-8 2m32-6-8 4 8 2"/><path fill="#582844" d="M22 43q10-22 20 0c0 9-20 9-20 0Z"/><path fill="#ff7985" stroke="none" d="M25 45q7-8 14 0-7 7-14 0"/>'+
@@ -48,7 +48,7 @@ export function openStickers(user,send){
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.onclick=e=>{
   const b=e.target.closest('button');
-  if(!b&&e.target!==dialog)return;
+  if(!b)return;
   dialog.close();
   if(available.has(b?.dataset.animal))send(b.dataset.animal)
  };
