@@ -6,7 +6,7 @@ import {atlasPage,savePicture} from './atlas-page.mjs';
 await atlasPage(async page=>{
  const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
-  const {buildIsland,islandSpan,wobble}=await import('./pet-islands.js');
+  const {buildIsland,islandSpan,wobble}=await import('./pet-islands.js'),{islandEffects}=await import('./island-fx.js');
   const canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   // Leave out the offshore islets and the boat.
@@ -33,7 +33,9 @@ await atlasPage(async page=>{
    sunlight(scene);
    const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
-   renderer.render(scene,cam);
+   const effects=islandEffects(i,rank,rx,rz);
+   if(effects){scene.add(effects.root);effects.animate(7.3+i,H/(2*tall))}
+   renderer.render(scene,cam);effects?.dispose();
    sheet.width=W;sheet.height=H;
    const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+up*scale;
    g.filter='blur(2px)';
