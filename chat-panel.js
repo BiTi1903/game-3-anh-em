@@ -1,4 +1,4 @@
-import {messageLine} from './stickers.js?v=f5e881059a9f';
+import {messageLine} from './stickers.js?v=e59961bcd501';
 
 // Keep existing rows and their scroll anchor while older messages expire.
 // Lobby and room sequences are independent, even when message IDs coincide.

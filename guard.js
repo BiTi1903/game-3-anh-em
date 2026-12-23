@@ -1,14 +1,14 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites} from './guard-data.js?v=f5e881059a9f';
-import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating,whack} from './guard-rules.js?v=f5e881059a9f';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js?v=f5e881059a9f';
-import {guardPay as pay} from './guard-pay.js?v=f5e881059a9f';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=f5e881059a9f';
-import {petGrades} from './pet-traits.js?v=f5e881059a9f';
-import {petData} from './guard-pets.js?v=f5e881059a9f';
-import {advanceTasks} from './growth.js?v=f5e881059a9f';
-import {gameDate} from './clock.js?v=f5e881059a9f';
-import {produce} from './planters.js?v=f5e881059a9f';
-import {preset} from './preferences.js?v=f5e881059a9f';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites} from './guard-data.js?v=e59961bcd501';
+import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating,whack} from './guard-rules.js?v=e59961bcd501';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js?v=e59961bcd501';
+import {guardPay as pay} from './guard-pay.js?v=e59961bcd501';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=e59961bcd501';
+import {petGrades} from './pet-traits.js?v=e59961bcd501';
+import {petData} from './guard-pets.js?v=e59961bcd501';
+import {advanceTasks} from './growth.js?v=e59961bcd501';
+import {gameDate} from './clock.js?v=e59961bcd501';
+import {produce} from './planters.js?v=e59961bcd501';
+import {preset} from './preferences.js?v=e59961bcd501';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={

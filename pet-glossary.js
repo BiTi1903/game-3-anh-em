@@ -1,8 +1,8 @@
-import {art,farmIcon} from './farm-art.js?v=f5e881059a9f';
-import {button} from './farm-controls.js?v=f5e881059a9f';
-import {work} from './farm-numbers.js?v=f5e881059a9f';
-import {petNames} from './pet-names.js?v=f5e881059a9f';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js?v=f5e881059a9f';
+import {art,farmIcon} from './farm-art.js?v=e59961bcd501';
+import {button} from './farm-controls.js?v=e59961bcd501';
+import {work} from './farm-numbers.js?v=e59961bcd501';
+import {petNames} from './pet-names.js?v=e59961bcd501';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js?v=e59961bcd501';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
