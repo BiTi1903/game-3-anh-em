@@ -82,7 +82,7 @@ test('Owned pets and hatchable species occupy separate graded lists',async t=>{
  await p.waitForSelector('.mapWindow');
  await tap(p,'[data-farm=nursery][data-index="0"]');
  await p.waitForSelector('.hatchCard .hatchEgg');
- assert.equal(await p.locator('.hatchCard .hatchEgg').count(),16);
+ assert.equal(await p.locator('.hatchCard .hatchEgg').count(),20);
  await ordered(p.locator('.hatchCard'),'grade');
  assert.ok(await p.locator('.hatchCard').evaluateAll(cards=>cards.every(card=>
   card.querySelector('.hatchTime').getBoundingClientRect().bottom<=card.querySelector('.eggName').getBoundingClientRect().top+1)));

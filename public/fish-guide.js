@@ -5,7 +5,8 @@ import * as T from './three.module.min.js';
 import {studio} from './models.js';
 import {software} from './render.js';
 import {swimmer} from './reef-models.js';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
+import {gradeName} from './grade-name.js';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -52,7 +53,7 @@ export function specimenStudio(){
  return {picture,dispose(){kit.dispose(scene);renderer.dispose()}}
 }
 // Sort views, preserving saved tank order and species IDs.
-export const byRarity=(a,b)=>neededRank(a)-neededRank(b)||a-b;
+export const byRarity=(a,b)=>fishGrade(a)-fishGrade(b)||neededRank(a)-neededRank(b)||a-b;
 const mystery=id=>'<span class="unknownFish">'+portrait(id)+'<svg viewBox="0 0 24 24" aria-label="Chưa gặp" role="img"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="4" fill="currentColor"/><path d="M12 15v3" stroke="#344968" stroke-width="3" stroke-linecap="round"/></svg></span>';
 export const discovered=(tank,id)=>tank.seen.includes(id);
 export function indexPage(tank){
@@ -60,17 +61,17 @@ export function indexPage(tank){
  for(const f of [...tank.fish,...tank.reserve])counts.set(f.id,(counts.get(f.id)||0)+1);
  return '<div class="indexHeading"><h3>Thư viện cá</h3><b>'+tank.seen.length+' / '+species.length+' loài</b></div>'+
   '<div class="specimens">'+species.map((_,id)=>id).sort(byRarity).map(id=>{
-   const rank=neededRank(id),n=counts.get(id),unknown=!discovered(tank,id);
+   const rank=fishGrade(id),n=counts.get(id),unknown=!discovered(tank,id);
    return '<button data-reef="species" data-tier="'+rank+'" data-id="'+id+'"'+(unknown?' class="unseen"':'')+'><small>'+(n?n+' con':unknown?'Chưa gặp':'Đã gặp')+'</small>'+
-    (unknown?mystery(id):portrait(id))+'<b>'+(unknown?'Bí ẩn':species[id][0])+'</b><em>'+rarity[rank]+'</em></button>'
+    (unknown?mystery(id):portrait(id))+'<b>'+gradeName(rank,unknown?'Bí ẩn':species[id][0])+'</b><em>'+rarity[rank]+'</em></button>'
   }).join('')+'</div>'
 }
 export function speciesPage(tank,id,btn){
- const rank=neededRank(id),pair=hybrids.find(p=>p[2]===id),owned=tank.fish.filter(f=>f.id===id);
+ const rank=neededRank(id),grade=fishGrade(id),pair=hybrids.find(p=>p[2]===id),owned=tank.fish.filter(f=>f.id===id);
  const shells=needShells(id),hidden=!discovered(tank,id);
- const parent=k=>'<span>'+(discovered(tank,k)?portrait(k)+species[k][0]:mystery(k)+'Chưa gặp')+'</span>';
- return '<section class="speciesCard"><div class="portraitBay'+(hidden?' unseen':'')+'" data-tier="'+rank+'"><strong>'+(hidden?'Loài bí ẩn':species[id][0])+'</strong>'+
-  '<small>'+rarity[rank]+' · '+waters[rank]+'</small>'+(hidden?mystery(id):portrait(id))+'</div>'+
+ const parent=k=>'<span>'+(discovered(tank,k)?portrait(k)+gradeName(fishGrade(k),species[k][0]):mystery(k)+'Chưa gặp')+'</span>';
+ return '<section class="speciesCard"><div class="portraitBay'+(hidden?' unseen':'')+'" data-tier="'+grade+'"><strong>'+gradeName(grade,hidden?'Loài bí ẩn':species[id][0],true)+'</strong>'+
+  '<small>'+rarity[grade]+' · '+waters[rank]+'</small>'+(hidden?mystery(id):portrait(id))+'</div>'+
   '<div class="speciesWays">'+(hidden?'<p>Đón cá về bể để mở hồ sơ.</p>':'<p>'+fieldNotes[id]+'</p><p>'+fishPower(id).name+' · '+fishPower(id).label+'</p>')+
   '<div class="fishPrice"><b>Bể cấp '+(rank+1)+'<small>'+amount('pearl',species[id][1]||5,true)+(shells?' · '+amount('shell',shells,true):'')+'</small></b>'+btn('offer','Chợ cá',id)+'</div>'+
   (pair?'<div class="parents">'+parent(pair[0])+'<i>+</i>'+parent(pair[1])+'</div>'+btn('pair','Lai tạo · Cấp 2',id):'')+
@@ -101,7 +102,7 @@ export function progression(tank,f,btn,preview,free,library){
   :'<div class="fishEvolveCard maxed"><div class="evoHead"><b>✦ Đã đạt '+formName(f.id,4)+' tối đa</b><small>Bậc 5/5</small></div>'+
    '<div class="evoSteps" aria-label="Tiến trình tiến hóa">'+steps+'</div>'+
    '<p class="powerNote">✦ '+power.name+' · '+power.label+'</p></div>';
- return '<div class="portraitBay" data-tier="'+neededRank(f.id)+'"><strong>'+(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1)+'</strong>'+
+ return '<div class="portraitBay" data-tier="'+fishGrade(f.id)+'"><strong>'+gradeName(fishGrade(f.id),(f.rare?'✦ ':'')+species[f.id][0],true)+' · #'+(f.key+1)+'</strong>'+
   '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
   (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+card

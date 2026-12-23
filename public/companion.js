@@ -16,7 +16,9 @@ const paths=[null,
  [3,'bond','stock','harvests',200], [4,'meal','stars','delivered',18],
  [13,'pearl','food','delivered',30],[10,'pearl','seeds','trips',24],
  [9,'pearl','drops','trips',28],    [5,'meal','seeds','harvests',300],
- [11,'bond','stock','jobs',35],     [9,'meal','stars','delivered',36]
+ [11,'bond','stock','jobs',35],     [9,'meal','stars','delivered',36],
+ [34,'pearl','drops','trips',34],   [30,'bond','stars','jobs',38],
+ [33,'pearl','stock','harvests',320],[31,'meal','seeds','delivered',40]
 ];
 const goals={cooked:'Nấu món',delivered:'Giao hàng',jobs:'Việc trên đảo',trips:'Thám hiểm',harvests:'Điểm vườn'};
 const crops={food:'+5 phần ăn/30 phút',stock:'+1 nông sản',stars:'+1 sao',seeds:'+1 hạt hiếm',drops:'+1 giọt sương'};

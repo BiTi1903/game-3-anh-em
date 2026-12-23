@@ -39,7 +39,13 @@ const plainSpecies=[
  ['Cá ngũ sắc',35,'#ff739d','#ffeda6','#764ee5',0,0],
  ['Cá nóc mật ong',29,'#f6a529','#fff8a8','#83395d',0,0],
  ['Cá đuối cực quang',200,'#3772ba','#74ffdf','#9b6dee',2,1],
- ['Cá xiêm sao băng',110,'#3156cb','#ffde84','#ff5294',1,0]
+ ['Cá xiêm sao băng',110,'#3156cb','#ffde84','#ff5294',1,0],
+ // The five-colour court. The library shows them in a rank of their own.
+ ['Xiêm Vương Thất Bảo',1250,'#7a5bff','#ffd36b','#ff5c93',3,8],
+ ['Khổng Tước Lưu Ly',1450,'#18b7a4','#ffe08a','#3aa6ff',3,9],
+ ['Hồ Điệp Tiên Ngư',1650,'#ff7fb8','#fff1b8','#9a68ff',3,10],
+ ['Kình Ngư Cầu Vồng',2200,'#3f7ff0','#ffd98a','#9a68ff',3,12],
+ ['Lý Ngư Hóa Long',2400,'#f0452f','#ffd15c','#c3221f',3,14]
 ].map(([name,price,...rest])=>[name,Math.round(price*1.2),...rest]);
 export const neededRank=id=>plainSpecies[id]?.[5]??(id>=12?3:id>=9||id===7?2:id>=4?1:0);
 export const needShells=id=>Math.round((plainSpecies[id]?.[6]??(id>=15?5+id-15:id>=12?3:id>=9?1:0))*rareEffort);
@@ -169,6 +175,9 @@ export function mealBonus(tank,f,now=serverNow()){
 // The rise for rarer grades is left out, so it adds no pearls to owned fish.
 export const sellPrice=f=>Math.floor(plainSpecies[f.id][1]*(.3+.04*(level(f)-1)))+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
 export const canSell=(t,f)=>t.reserve.includes(f)||t.fish.includes(f)&&t.dive?.key!==f.key&&t.fish.length>(t.dive?2:1);
+// The colour of a species. Tank, prices and pearls still follow neededRank.
+const fiveHued=new Set([13,14,19,26,30,31,32,33,34]);
+export const fishGrade=id=>fiveHued.has(id)?4:neededRank(id);
 // The species guide must choose two eligible individuals for this exact
 // recipe. Never silently substitute a different species as the parent.
 export function pairing(tank,target){
@@ -376,7 +385,7 @@ function changeTank(tank,action,id,now,args){
 // Meal levels track care. A separate permanent rank is bought per individual.
 export const forms=['Nguyên bản','Vây lụa','Vảy ngọc','Vương miện','Thức tỉnh'];
 export const formName=(id,form)=>form===4?fishPower(id).name:forms[form];
-export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại'];
+export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại','Ngũ sắc'];
 export const fishBonus=f=>[0,1,2,4,5][f.form||0]+(activePower(f)?.meal||0);
 export const diveReward=(f,i)=>dives[i][3]+[0,1,2,4,5][f.form||0]*(i+1)*2+(activePower(f)?.treasure||0);
 export const diveShells=(f,i)=>1+i+(activePower(f)?.shells||0);
@@ -398,7 +407,8 @@ export const hybrids=[
  [0,1,3],[1,2,8],[3,8,5],[4,5,7],[5,7,10],[7,10,12],[9,11,13],[12,13,14],
  [7,12,15],[6,11,16],[9,15,17],[13,16,18],[14,18,19],
  [2,5,20],[3,20,21],[20,21,22],[9,20,23],[12,21,24],[20,24,25],
- [0,2,26],[1,26,27],[7,9,28],[4,26,29]
+ [0,2,26],[1,26,27],[7,9,28],[4,26,29],
+ [19,29,30],[14,16,31],[1,14,32],[25,26,33],[13,19,34]
 ];
 export const fieldNotes=[
  'Ba đai trắng nổi trên nền cam, thích luồn qua san hô.',
@@ -414,23 +424,28 @@ export const fieldNotes=[
  'Dải sáng chạy dọc sống lưng giữa làn nước tối.',
  'Thân đỏ son, vây xếp lớp và hai sợi râu vàng.',
  'Vầng trăng bạc trên lưng xanh, đuôi ngang như cánh chim.',
- 'Thân dài óng sắc cầu vồng, hai râu cong màu hổ phách.',
- 'Đuôi phượng nhiều tầng, ánh tím và xanh ngọc đan xen.',
+ 'Vảy óng năm màu, gạc vàng, râu dài và sáu dải đuôi lụa.',
+ 'Năm lông đuôi phượng mắt ngọc, đôi vây xòe như cánh và ba mào sáng.',
  'Sừng băng xoắn trên trán, vây trong như sương.',
  'Vây lưng tỏa thành bờm đỏ. Vằn vàng như những đốm lửa.',
  'Mõm kiếm dài, lưng lam bạc và đuôi hình trăng non.',
  'Thân xanh lục tròn, vây xếp tầng viền vàng.',
- 'Râu vàng, vảy tím điểm sao và dải đuôi nhiều lớp.',
+ 'Gạc pha lê tím, vành sao năm hành tinh xoay quanh thân.',
  'Mõm dài, lưng xanh biếc và chiếc đuôi vẫy lên xuống.',
  'Làn da trắng ngà ánh lam, chóp vây như phủ tuyết.',
  'Chú cá heo màu hoa đào mang một dải sáng hồng bên sườn.',
  'Lưng xám, bụng trắng, vây tam giác cao và ba khe mang.',
  'Lưng chàm điểm những vì sao nhỏ, bụng có nếp gấp.',
  'Thân dài màu xanh thẳm, đuôi rộng và lưng lốm đốm bạc.',
- 'Năm dải hồng, vàng, lục, lam và tím trải dài từ đầu đến đuôi.',
+ 'Năm dải hồng, vàng, lục, lam, tím, vương miện nhỏ và đuôi quạt năm cánh.',
  'Tròn như giọt mật, mình vàng với những đường vằn nâu.',
  'Đôi cánh tím lướt sóng, viền sáng như trời phương Bắc.',
- 'Đuôi lụa đỏ xòe rộng, thân lam điểm đốm vàng.'
+ 'Đuôi lụa đỏ xòe rộng, thân lam điểm đốm vàng.',
+ 'Vây lụa xòe nửa vầng trăng, chín nan năm màu, đầu đội vương miện.',
+ 'Đuôi công mở chín mắt ngọc, mào vàng nạm đá quý.',
+ 'Hai đôi cánh bướm rung trong nước, râu cong đính ngọc.',
+ 'Chú cá voi phun vòi nước bảy sắc, vòng ngọc quàng quanh lưng.',
+ 'Cá chép đỏ vượt vũ môn hóa rồng, gạc vàng, ngậm viên ngọc ước.'
 ];
 
 // These milestones only control the order in which tools are introduced.

@@ -34,9 +34,10 @@
 #tableGames .lagoon .indexFilter button:disabled{background:#135c6b;color:white;opacity:1}
 .lagoon .specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px}
 .lagoon [data-tier]{--deep:#356583;--shallow:#78cbc4}
-.lagoon [data-tier="1"]{--deep:#155476;--shallow:#36b592}
-.lagoon [data-tier="2"]{--deep:#353b81;--shallow:#9a89d6}
-.lagoon [data-tier="3"]{--deep:#3d2b5e;--shallow:#c77b74}
+.lagoon [data-tier="1"]{--deep:#45327f;--shallow:#a78be0}
+.lagoon [data-tier="2"]{--deep:#7a5116;--shallow:#e2b85a}
+.lagoon [data-tier="3"]{--deep:#7a2338;--shallow:#e08585}
+.lagoon [data-tier="4"]{--deep:#4b3a9c;--shallow:#e59ac9}
 #tableGames .lagoon [data-reef=species][data-tier]{display:flex;flex-direction:column;align-items:center;position:relative;isolation:isolate;overflow:hidden;justify-content:flex-start;gap:2px;color:#fff;padding:6px 3px 9px;font-size:13px;background:radial-gradient(ellipse at 48% 10%,var(--shallow),var(--deep) 90%);border:1px solid #fff;min-width:0}
 .lagoon .specimens small{font-size:11px;border-radius:10px;align-self:flex-end;padding:2px 7px;background:#11324c99;font-weight:700}
 .lagoon .specimens em{margin-top:auto;color:#ffedbb;font-size:11px;font-style:normal}
@@ -80,7 +81,7 @@
 .lagoon .refuge{padding:10px 13px;margin:9px auto;border:1px solid #abd8e1;border-radius:15px;background:#e0f6f4}
 .lagoon .refuge summary{cursor:pointer;font-weight:bold;color:#12626f}
 
-.lagoon .baseFish,.lagoon canvas.specimen:not(.painted){background:url(art/reef-book.webp) no-repeat;background-size:500% 600%}
+.lagoon .baseFish,.lagoon canvas.specimen:not(.painted){background:url(art/reef-book.webp) no-repeat;background-size:500% 700%}
 
 /* The side rails stay out of the swimming lanes. */
 .lagoon{--top:max(8px,var(--notch));--glass:#0e3e61ed}
@@ -202,8 +203,11 @@
  background-blend-mode:screen,multiply,normal;border-radius:20px;color:white;text-shadow:0 1px 4px #00254f66;
  padding:14px 8px 7px;overflow:hidden;text-align:center;isolation:isolate
 }
-.lagoon .portraitBay[data-tier="3"]{--water:#9c76ee;--bed:#5d2986}
-.lagoon .portraitBay[data-tier="2"]{--water:#6d77ed;--bed:#39468c}
+.lagoon .portraitBay[data-tier="1"]{--water:#7a63dd;--bed:#3b2a80}
+.lagoon .portraitBay[data-tier="2"]{--water:#a8762c;--bed:#5a3a12}
+.lagoon .portraitBay[data-tier="3"]{--water:#b34a63;--bed:#5c1a33}
+.lagoon .portraitBay[data-tier="4"]{--water:#6a4bd6;--bed:#1c3f86}
+.lagoon .portraitBay[data-tier="4"]:before{background:conic-gradient(from 20deg at 50% 58%,#ff5c9340,#ffb53140,#2fd59640,#3aa6ff40,#9a68ff40,#ff5c9340);-webkit-mask:radial-gradient(circle at 50% 58%,#000 10%,transparent 68%);mask:radial-gradient(circle at 50% 58%,#000 10%,transparent 68%)}
 .lagoon .portraitBay:before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(circle at 14% 39%,#fff6 2px,transparent 3px),radial-gradient(circle at 87% 62%,#fffa 1px,transparent 2px),
@@ -528,24 +532,13 @@
 }
 .lagoon .fishCare details{background:#ffffff;border:1.5px solid #c5dde6;border-radius:13px;padding:8px 11px;margin:0}
 .lagoon .fishCare details summary{font-weight:800;color:#164863}
-/* Tier-colored Fish Library cards and text: 0 Phổ biến, 1 Hiếm, 2 Quý, 3 Huyền thoại */
-#tableGames .lagoon .specimens button[data-tier="0"]{
- background:#eaf8fd;border:2px solid #6bbad6;color:#0e4f6e
-}
-#tableGames .lagoon .specimens button[data-tier="0"] b,#tableGames .lagoon .specimens button[data-tier="0"] em{color:#0e5c80}
-#tableGames .lagoon .specimens button[data-tier="1"]{
- background:#e3fbef;border:2px solid #48b885;color:#11573b
-}
-#tableGames .lagoon .specimens button[data-tier="1"] b,#tableGames .lagoon .specimens button[data-tier="1"] em{color:#0d6e47}
-#tableGames .lagoon .specimens button[data-tier="2"]{
- background:#f3e9fc;border:2px solid #9d72e0;color:#4a237d
-}
-#tableGames .lagoon .specimens button[data-tier="2"] b,#tableGames .lagoon .specimens button[data-tier="2"] em{color:#5e2c9e}
-#tableGames .lagoon .specimens button[data-tier="3"]{
- background:#fff4d2;border:2px solid #e8a428;color:#733b00
-}
-#tableGames .lagoon .specimens button[data-tier="3"] b,#tableGames .lagoon .specimens button[data-tier="3"] em{color:#9a4d00;font-weight:900}
-#tableGames .lagoon .specimens button em{font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:99px;background:#ffffffaa}
+/* Library cards share the five colours of the pet ranks: green, purple, yellow, red, five colours. */
+#tableGames .lagoon .specimens button[data-tier="0"]{background:#e2f9e7;border:2px solid #67c184;color:#13723e}
+#tableGames .lagoon .specimens button[data-tier="1"]{background:#f0e5ff;border:2px solid #a673dc;color:#7a2ca5}
+#tableGames .lagoon .specimens button[data-tier="2"]{background:#fff3c8;border:2px solid #e3b02c;color:#8a5200}
+#tableGames .lagoon .specimens button[data-tier="3"]{background:#ffe4e4;border:2px solid #e5717c;color:#b3202f}
+#tableGames .lagoon .specimens button[data-tier="4"]{background:linear-gradient(115deg,#ffe0ec,#fff4c4 28%,#d3fbe8 50%,#d8ebff 74%,#efe0ff);border:2px solid #c48af0;color:#5a2a86}
+#tableGames .lagoon .specimens button em{font-style:normal;color:inherit;font-weight:800;font-size:11px;padding:1px 7px;border-radius:99px;background:#ffffffaa}
 #tableGames .lagoon .specimens button[data-tier].unseen{background:#dce7ed}
 #tableGames .lagoon .specimens small{color:#fff;background:#23506c}
 .lagoon .fishNow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 11px;border-radius:12px;background:#fff;border:1.5px solid #c5dde6;font-size:13px;color:#124a66}
