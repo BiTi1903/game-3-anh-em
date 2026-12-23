@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {traits,talent} from '../public/pet-traits.js';
-import {habitats,homeFor,homeYield,eggs,levels,crops,tend,petLevel,sweep,islandStatus} from '../public/farm.js';
+import {habitats,homeFor,homeYield,eggs,levels,crops,tend,petLevel,sweep,islandStatus,gardenState} from '../public/farm.js';
 import {foodRule} from '../public/fish-food.js';
 import {studio} from '../public/models.js';
 import {Scene,Box3} from '../public/three.module.min.js';
-import {buildIsland} from '../public/pet-islands.js';
+import {buildIsland,islandModel,islandSpan} from '../public/pet-islands.js';
+import {withNumbers} from '../public/numbers.js';
+import {glossary,islandSheet} from '../public/pet-glossary.js';
 
 const reload=u=>player(JSON.parse(JSON.stringify(u)));
 const resident=(hatched,extra={})=>player({farm:{nursery:2,hatched,harvests:85,stars:55,foodRule,stock:crops.map(()=>2),...extra}});
@@ -72,7 +74,8 @@ test('Habitat order persists, excludes visitors and auto-fills newly hatched res
  assert.deepEqual(u.farm.layout[0],[2,1,3])
 });
 test('Island upgrades require residents and stars, with offline income capped at six hours',()=>{
- let u=resident([1,2,3,5],{lodges:[null,{rank:3,start:0}]});
+ // An island nobody lives on has no level. One with residents keeps what it paid for.
+ let u=resident([1,2,3],{lodges:[null,{rank:3,start:0}]});
  const step=1800000;
  assert.equal(u.farm.lodges[1],null);
  assert.equal(tend(u,1,'buildIsland',1,0,0),false);
@@ -122,4 +125,35 @@ test('All four 3D habitats have finite geometry and moving landmarks',()=>{
   kit.clear(land.island);land.island.removeFromParent()
  }
  kit.dispose(scene)
+});
+test('Each island level adds to the scene, and its numbers follow the admin page',()=>{
+ for(let area=0;area<4;area++){
+  let last=0;
+  for(let rank=1;rank<=5;rank++){
+   const {narrow,depth}=islandSpan(rank);
+   let size=0;
+   const island=islandModel(area,narrow,depth,rank,true,true);
+   island.traverse(m=>{if(m.isMesh){size+=m.geometry.index.count/3;m.geometry.dispose();m.material.dispose()}});
+   // Clearly richer than the level before, and never heavy for a phone.
+   assert.ok(size>last+(rank>1?1500:0)&&size<42000,area+' '+rank+' '+size);
+   last=size
+  }
+ }
+ const user={farm:gardenState({nursery:2,hatched:[1,2,3],stars:50,harvests:20,lodges:[{rank:2,start:0}],builds:[[{slot:7,kind:1,rank:1}]]})};
+ withNumbers({'pets.lodge.cost.1':3,'pets.lodge.minutes':60,'pets.lodge.slots.1':4},()=>{
+  const now=islandStatus(user.farm,0,3600000);
+  assert.deepEqual([now.cost,now.stars,now.slots],[3,1,4]);
+  // A lower limit stops new buildings and keeps the ones already paid for.
+  assert.equal(gardenState(user.farm).builds[0].length,1)
+ });
+ assert.equal(islandStatus(user.farm,0,3600000).cost,20)
+});
+test('The word book and the upgrade sheet only speak of the present level',()=>{
+ const farm=gardenState({nursery:2,hatched:[1,2,3],stars:9,harvests:20,lodges:[{rank:2,start:0}]});
+ const sheet=islandSheet(farm,0,islandStatus(farm,0,0),'');
+ assert.match(sheet,/1 sao \/ 30 phút/);assert.match(sheet,/Cần có để lên cấp 3/);assert.match(sheet,/9\/20/);
+ assert.doesNotMatch(sheet,/2 sao \/ 30|cấp 4|cấp 5/);
+ const words=glossary(farm,2);
+ for(const name of ['Sao','Hạt hiếm','Trứng ánh kim','Pet Ánh kim'])assert.ok(words.includes('<b>'+name+'</b>'));
+ assert.doesNotMatch(words,/undefined|NaN/)
 });

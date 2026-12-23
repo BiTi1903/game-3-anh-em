@@ -1,4 +1,4 @@
-// Rebuild the four map thumbnails and the five garden terraces with
+// Rebuild the map thumbnails of the four islands at their five ranks and the five garden terraces with
 // node scripts/island-atlas.mjs after changing public/pet-islands.js or
 // public/clay.js. The map then shows the island you land on.
 import {atlasPage,savePicture} from './atlas-page.mjs';
@@ -6,11 +6,11 @@ import {atlasPage,savePicture} from './atlas-page.mjs';
 await atlasPage(async page=>{
  const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
-  const {buildIsland,wobble}=await import('./pet-islands.js');
+  const {buildIsland,islandSpan,wobble}=await import('./pet-islands.js');
   const canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   // Leave out the offshore islets and the boat.
-  renderer.clippingPlanes=[new T.Plane(new T.Vector3(0,0,1),4.6),new T.Plane(new T.Vector3(0,0,-1),4.6)];
+  renderer.clippingPlanes=[new T.Plane(new T.Vector3(0,0,1),5.5),new T.Plane(new T.Vector3(0,0,-1),5.6)];
   const atlas=new Image();atlas.src='art/island-turf.webp';await atlas.decode();
   // Small pictures keep their full colour, so there is no film curve here.
   const sunlight=scene=>{
@@ -22,14 +22,16 @@ await atlasPage(async page=>{
   // island on phones. The wide one does the same on landscape screens. Both are
   // framed by islandShots, which the game reads to lay them over the live view.
   const {islandShots,defaultIslandPitch:angle}=await import('./terrain-view.js');
-  const kit=studio(),list=[],wide=[],terraces=[];
-  for(const shot of [islandShots.tall,islandShots.wide])for(let i=0;i<4;i++){
-   const {rx,rz,x:half,y:tall,up}=shot,W=shot.width*2,H=shot.height*2;
+  const kit=studio(),pictures={},terraces=[];
+  for(const shot of [islandShots.tall,islandShots.wide])for(let i=0;i<4;i++)for(let rank=1;rank<=5;rank++){
+   // A higher rank is a wider island seen from further away, as in the game.
+   const grow=islandSpan(rank).depth/islandSpan(1).depth,W=shot.width*2,H=shot.height*2;
+   const [rx,rz,half,tall,up]=[shot.rx,shot.rz,shot.x,shot.y,shot.up].map(v=>v*grow);
    renderer.setSize(W,H);
    const scene=new T.Scene(),cam=new T.OrthographicCamera(-half,half,tall+up,up-tall,.1,60);
    cam.position.set(0,20*Math.sin(angle),20*Math.cos(angle));cam.lookAt(0,0,0);
    sunlight(scene);
-   const land=buildIsland(scene,kit,i,rx,rz,2,atlas,false);land.animate(1);
+   const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
    renderer.render(scene,cam);
    sheet.width=W;sheet.height=H;
@@ -46,7 +48,7 @@ await atlasPage(async page=>{
    g.filter='none';g.drawImage(canvas,0,0);
    out.width=shot.width;out.height=shot.height;
    const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(sheet,0,0,out.width,out.height);
-   (shot===islandShots.tall?list:wide).push(out.toDataURL('image/webp',.88));kit.clear(scene)
+   pictures[shot.name+i+'-'+rank]=out.toDataURL('image/webp',.82);kit.clear(scene)
   }
   // The garden terraces use the same trees, grass and light.
   const {clay,grade,place}=await import('./clay.js');
@@ -93,9 +95,8 @@ await atlasPage(async page=>{
    const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(canvas,0,0,768,316);
    terraces.push(out.toDataURL('image/webp',.88));kit.clear(scene)
   }
-  return {haven:list,'haven-wide':wide,grove:terraces}
+  terraces.forEach((url,i)=>{pictures['grove-'+i]=url});
+  return pictures
  });
- for(const [name,urls] of Object.entries(pictures))for(const [i,url] of urls.entries()){
-  await savePicture(name+'-'+i,url)
- }
+ for(const [name,url] of Object.entries(pictures))await savePicture(name,url)
 },{webgl:true});

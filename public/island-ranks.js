@@ -27,8 +27,8 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
  };
  const star=(x,y,z,r,color,m)=>light.solid(starShape(r),color,place(x,y,z,0,1,m));
  // One low blossom: a ring of petals and its heart.
- const blossom=(x,y,z,s,color)=>{
-  solid.lathe([[.13*s,.01],[.11*s,.045*s],[.02*s,.05*s]],color,place(x,y,z,x*7),lite?10:15,u=>1-.34*Math.abs(Math.sin(u*tau*2.5)));
+ const blossom=(x,y,z,s,color,turn)=>{
+  solid.lathe([[.13*s,.01],[.11*s,.045*s],[.02*s,.05*s]],color,place(x,y,z,turn),lite?10:15,u=>1-.34*Math.abs(Math.sin(u*tau*2.5)));
   (night?light:solid).ball(x,y+.06*s,z,.042*s,.035*s,.042*s,night?goldLight:gold,null,6)
  };
 
@@ -36,7 +36,7 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
  const rim=lite?26:38;
  for(let i=0;i<rim;i++){
   const a=(i/(rim-1)-.5)*4.5,r=.972*(1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1));
-  blossom(rx*r*Math.sin(a),.03,rz*r*Math.cos(a),1.45+.45*(i%3===0),tint[i%4])
+  blossom(rx*r*Math.sin(a),.03,rz*r*Math.cos(a),1.45+.45*(i%3===0),tint[i%4],i*2.4)
  }
  for(const s of sides){
   const bed=tilt(s*(autumn?1.45:1.3),0,autumn?1.15:.72,0,s*.75,0,home);
