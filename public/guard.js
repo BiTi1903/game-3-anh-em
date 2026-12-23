@@ -429,7 +429,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   const point=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*stage.width/r.width,(e.clientY-r.top)*stage.height/r.height]};
   stage.onpointerdown=e=>{
    if(e.button||g.state!=='playing')return;
-   view.cursor=null;const [x,y]=point(e);
+   view.cursor=view.ghost=null;const [x,y]=point(e);
    if(tool===null||typeof tool==='number'&&g.cards[tool]?.cool>0){const sun=art.sunAt(g,x,y);if(sun){collect(g,sun);return}}
    use(art.cell(x,y))
   };

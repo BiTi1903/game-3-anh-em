@@ -5,7 +5,10 @@ import {applyNumbers} from '../public/numbers.js';
 import {foes,bosses,worlds,modes,levelCount,levelMode,levelFoes,levelName,perWorld,topLevel} from '../public/guard-data.js';
 import {foePicture,plantPictures,worldPicture} from '../public/guard-art.js';
 import {attempt,usualRank} from './guard-bot.js';
-export {attempt,usualRank,applyNumbers as use,perWorld,topLevel,levelName};
+export {attempt,usualRank,perWorld,topLevel,levelName};
+// The page edits its draft in place, and applyNumbers skips a set it has already
+// seen, so it gets a copy each time.
+export const use=draft=>applyNumbers({...draft});
 export const gardens=worlds.map(w=>w.name);
 const url=canvas=>canvas.toDataURL('image/webp',.86);
 export async function pictures(){
