@@ -50,7 +50,7 @@ export function gameMenu(act,others,offline,user={}){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('guard','Vườn Hộ Vệ','50 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
+  card('guard','Vườn Hộ Vệ','80 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
   row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
   (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
 }

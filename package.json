@@ -15,7 +15,7 @@
     "verify": "npm run lint && npm test && npm run build && npm run build:github && npm run test:ui && npm run worker:check",
     "deploy": "gh workflow run release.yml --repo BiTi1903/game-3-anh-em --ref main",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
-    "worker:check": "wrangler deploy --dry-run --outdir .wrangler/check",
+    "worker:check": "node scripts/pack-admin.mjs && wrangler deploy --dry-run --outdir .wrangler/check",
     "test:ui": "node --test scripts/check-release-ui.mjs",
     "test:ui:assets": "node --test scripts/check-assets.mjs",
     "test:ui:islands": "node --test scripts/check-islands.mjs",

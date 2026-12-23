@@ -14,6 +14,18 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đã chạy lint, build, 41 bài test liên quan, kịch bản đảo và giao diện, đều đạt. Đã sửa bài test so số tam giác giữa hai cấp liền nhau (cấp 2 và cấp 3 nay gần bằng nhau) thành so với cấp 1 và so độ cao nền nhà, thêm 1 bài cho công trình trên bậc đồi. Trên máy yếu giả lập, mở đảo cấp 5 mất khoảng 465 phần nghìn giây (bản trước 458), lúc hiện hiệu ứng khựng khoảng 90 phần nghìn giây (bản trước 89), nhịp hình như cũ. Gói tải nặng thêm khoảng 1 MB.
 - Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
 
+## 23/12/2026 · Vườn Hộ Vệ đợt 2: 80 màn, giao diện mới, thêm cơ chế, trang Admin riêng (PR 39)
+
+- **Ba khu vườn mới, tổng 8 khu, 80 màn.** Bãi Biển (thủy triều phủ ba cột ngoài), Núi Lửa (miệng lửa phun định kỳ), Lâu Đài Mây (gió đổi chiều). Thêm 7 quái (Cá Nóc, Ốc Mượn Hồn, Khỉ Trộm Nắng, Nhím Lửa, Gấu Ngủ Gật, Phù Thủy Mây, Diều Thả Lính) và 3 trùm (Bạch Tuộc Mực, Rồng Nham Thạch, Vua Giông).
+- **Ba kiểu màn mới:** Sương mù, Giữ hoa quý, Đuổi chuột.
+- **Cơ chế mới:** chế độ Khó mở khi qua hết 10 màn của một khu, 12 bùa đeo trước trận, 9 cặp cây hợp sức khi đứng cạnh nhau, quái tinh anh từ màn 2-2, 18 thành tựu nhận thưởng một lần.
+- **Giao diện:** vẽ lại bản đồ, chọn đội, màn đấu, sổ tay và thêm trang Thành tựu. Mỗi khu có cảnh nền riêng (`public/guard-scene.js`, tệp mới), lần đầu gặp thứ mới có bảng giới thiệu. Nút và khung vẫn phẳng.
+- **Admin có tab Vườn Hộ Vệ:** sửa từng màn (kiểu màn, số đợt, độ đông, máu quái, nắng, chọn quái bằng hình), sửa cây, quái, trùm, luật, thưởng, và nút "Cho máy chơi thử" theo bản nháp chưa xuất bản. Tệp `admin/guard-page.js`, `admin/guard-bot.js`; `scripts/pack-admin.mjs` đóng gói thành `/admin/guard.js` khi phát hành và khi mở máy thử.
+- `public/numbers.js` có thêm kiểu số `flags` (nhiều ô đánh dấu trong một con số).
+- **Bản lưu:** màn đã qua, sao, hạt giống, cấp cây và điểm BXH Game (`guardBest`, `guardBestTime`) giữ nguyên. Thêm `hard`, `kit`, `goals` trong `guard`, máy chủ kiểm trong `validGuard`. Trang mở từ trước bản này vẫn lưu được.
+- **Kiểm tra:** `npm run verify` đạt, 18 bài luật chơi (thêm 6), 6 bài chạm ở bốn cỡ màn hình (thêm 1, chạy lướt mọi kiểu màn mới), bài Admin có thêm bước sửa và chơi thử một màn. Máy chơi tự động thắng cả 80 màn thường, khoảng một nửa màn Khó với cây cấp thông thường, thắng 38/40 Thử thách ngày, trụ 32 đến 36 đợt ở Vườn vô tận.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình thật, nghe âm thanh bằng tai, lưu trên máy chủ thật. Độ khó mới chỉ cân bằng bằng máy chơi, chưa có người chơi thử. Không thay APK.
+
 ## 23/12/2026 · Đảo Pet xịn hơn hẳn theo từng cấp, thêm hiệu ứng chuyển động (PR 37)
 
 - **Công trình mới theo cấp** (`public/island-grand.js`, tệp mới). Cấp 2 có cổng hoa trước cửa (Đầm Vỏ Ốc là vương miện ngọc trai) và dù biển. Cấp 3 mở đảo phụ bên phải có cầu nối. Cấp 4 có đảo phụ bên trái, hai tòa tháp, lan can và đường lát quanh bờ. Cấp 5 đổi mái tháp, lan can và đường lát sang vàng, thêm cổng ở cầu cảng.
