@@ -5,7 +5,7 @@ const melodies={
  profile:[330,494],characters:[370,554],poses:[440,587,740],help:[523,698],lastPrizes:[784,988,1175],
  create:[392,587,784],join:[523,659],enter:[440,554,659],invite:[659,988,784],follow:[554,831],
  kitchen:[659,830,988],colorFind:[523,659,784,988],maze:[294,440,349],caro:[440,554],fish:[494,740,988],
- shoot:[294,392,587],practice:[294,392],bloomStart:[370,494,740],gardenEnter:[330,392,523],
+ shoot:[294,392,587],practice:[294,392],bloomStart:[370,494,740],
  arenaWin:[392,494,587,784,988],arenaEnd:[392,330,294],bloomWin:[523,659,784,1047,1319],bloomEnd:[440,392,330],
  mazeClear:[330,494,659,784,988],reward:[659,784,988,1319],unlock:[523,659,784,1047,1568],
  claim:[784,988,1175,1568],exchange:[988,1175,1568],upgrade:[330,494,659,988],

@@ -1,4 +1,4 @@
-import {bases,sauces,pizzaTops,teaTops,flavors,fresh} from './recipes.js?v=4a059017f408';
+import {bases,sauces,pizzaTops,teaTops,flavors,fresh} from './recipes.js?v=ee8235ebe19b';
 const tops=[...pizzaTops,'goldstar','shrimp','crown'];
 const extras=[...teaTops,'stars','mango','crystal'];
 const stamps=['heart','cat','bear','flower','bow','sun','cloud','berrybits','mint'];
@@ -8,7 +8,6 @@ const choose=(key,keys,def=keys[0])=>keys.includes(key)?key:def;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 export const standing=(x,y)=>({x:clamp(x,7,93),y:clamp(y,62,88)});
 export const stations=['pizza','tea'];
-export const stationX=k=>k==='pizza'?24:76;
 export const speed=63;
 export function advance(at,target,dt){
  const dx=target.x-at.x,dy=(target.y-at.y)*.7,distance=Math.hypot(dx,dy);

@@ -1,9 +1,9 @@
-import {serverNow} from './clock.js?v=4a059017f408';
-import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=4a059017f408';
-import {activePower,fishPower} from './fish-powers.js?v=4a059017f408';
-import {companionMeal} from './companion.js?v=4a059017f408';
-import {rareEffort} from './farm-catalog.js?v=4a059017f408';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=4a059017f408';
+import {serverNow} from './clock.js?v=ee8235ebe19b';
+import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js?v=ee8235ebe19b';
+import {activePower,fishPower} from './fish-powers.js?v=ee8235ebe19b';
+import {companionMeal} from './companion.js?v=ee8235ebe19b';
+import {rareEffort} from './farm-catalog.js?v=ee8235ebe19b';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=ee8235ebe19b';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 // The table keeps plain prices and shell costs. Grades above the lowest are
@@ -95,7 +95,6 @@ const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):
 export const decorCost=polishCost;
 export const decorRefund=salvage;
 const valid=id=>Number.isInteger(id)&&!!species[id];
-export const temperaments=['Hiếu động','Điềm tĩnh','Hòa đồng'];
 export const markings=['Tự nhiên','Vân ngọc','Sao biển','Cực quang'];
 export const nature=f=>(f.id*5+f.key)%3;
 export const waters=dives.map(([name])=>name);

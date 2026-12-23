@@ -1,4 +1,4 @@
-import {rareEffort} from './farm-catalog.js?v=4a059017f408';
+import {rareEffort} from './farm-catalog.js?v=ee8235ebe19b';
 
 // Permanent milestones. Do not spend completions or invalidate an egg that
 // was already paid for when the hatchery requirements changed.

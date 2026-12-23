@@ -99,14 +99,6 @@ export function surprise(kind,p){
  for(let i=0;i<n;i++)change(d,pick(allowed(pool).filter(k=>!active(d,k))),p);
  return d
 }
-export function dishTitle(d){
- if(d.kind==='tea')return d.flavor==='galaxy'?foods.galaxy:'Trà sữa '+foods[d.flavor].toLowerCase();
- if(d.base==='rainbow')return 'Pizza cầu vồng';
- const key=d.pieces.find(p=>rewardFor(p.k))?.k||d.pieces[0]?.k;
- return 'Pizza '+(key?foods[key]:foods[d.sauce]).toLowerCase()
-}
-
-
 export function makeMotif(i,ink,width){
   const tau=2*Math.PI;
   const patterns=[];

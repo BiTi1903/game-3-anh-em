@@ -1,10 +1,10 @@
-import {sculpted} from './sculpt.js?v=4a059017f408';
-import {reefData} from './reef-data.js?v=4a059017f408';
-import * as T from './three.module.min.js?v=4a059017f408';
-import {schoolKey,preparedSchool} from './school-cache.js?v=4a059017f408';
-import {group} from './models.js?v=4a059017f408';
-import {species,fishGrade} from './aquarium.js?v=4a059017f408';
-import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=4a059017f408';
+import {sculpted} from './sculpt.js?v=ee8235ebe19b';
+import {reefData} from './reef-data.js?v=ee8235ebe19b';
+import * as T from './three.module.min.js?v=ee8235ebe19b';
+import {schoolKey,preparedSchool} from './school-cache.js?v=ee8235ebe19b';
+import {group} from './models.js?v=ee8235ebe19b';
+import {species,fishGrade} from './aquarium.js?v=ee8235ebe19b';
+import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=ee8235ebe19b';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -49,6 +49,13 @@ const hinge=(id,side)=>{
  const {fin,ray,tall,wide}=build(id);
  return fin?[fin[0],fin[1],side*fin[2]]:[.095,-tall*.12,side*wide*(ray?.53:.77)]
 };
+// One stroke of the body and the side fins, for the full and the light model.
+function swim({id,key},{ray,puffer},bones,fans,t,speed){
+ const wave=t*pace(id)+key,stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
+ for(let i=1;i<5;i++)bones[i].rotation[cetacean(id)?'z':'y']=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
+ fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
+  fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)})
+}
 // Fish that look the same share one skinned mesh in the graphics memory. Bones
 // and materials stay private. A few shapes stay ready after their last fish has
 // left, so choosing the same fish again builds nothing.
@@ -75,7 +82,7 @@ export function swimmer(kit,parent,fish,small,cpu,template=false){
  return cpu||template?sculptFish(kit,parent,fish,small,cpu,template):liveFish(kit,parent,fish,small)
 }
 function liveFish(kit,parent,fish,small){
- const {id}=fish,{ray,puffer}=build(id),{geometry,release}=shapeOf(kit,fish,small);
+ const {id}=fish,shape=build(id),{geometry,release}=shapeOf(kit,fish,small);
  const root=group(parent),bones=spine(),accent=new T.Color(species[id][3]);
  const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x344b56});
  if(prismBuild[id])prismLook(material,twoBones);else material.onBeforeCompile=twoBones;
@@ -90,11 +97,8 @@ function liveFish(kit,parent,fish,small){
  root.updateWorldMatrix(true,true);
  body.bind(new T.Skeleton([...bones,...fans]));
  function animate(t,speed){
-  const wave=t*pace(id)+fish.key,stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
+  swim(fish,shape,bones,fans,t,speed);
   if(!small)material.shininess=46+8*Math.sin(t*1.9+fish.key);
-  for(let i=1;i<5;i++)bones[i].rotation[cetacean(id)?'z':'y']=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
-  fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
-   fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)});
  }
  let gone=false;
  return {root,animate,dispose(){
@@ -362,11 +366,7 @@ function sculptFish(kit,parent,fish,small,cpu,template){
  // transforms once per joint, including the bind pose, on CPU renderers.
  const transforms=bones.map(()=>new T.Matrix4());
  function animate(t,speed){
-  const wave=t*pace(id)+fish.key;
-  const stroke=(ray?.57:puffer?.72:1)*(1+speed*.56);
-  for(let i=1;i<5;i++)bones[i].rotation[cetacean(id)?'z':'y']=Math.sin(wave-i*.78)*(.046+i*.042)*stroke;
-  fans.forEach((fin,i)=>{const beat=wave*1.17+i*.16;
-   fin.rotation.x=(i?1:-1)*(ray?.64:.38)*Math.sin(beat);fin.rotation.z=(ray?.09:.33)*Math.cos(beat)});
+  swim(fish,{ray,puffer},bones,fans,t,speed);
   body.updateWorldMatrix(true,true);body.bindMatrixInverse.copy(body.matrixWorld).invert();
   const {position:pos,skinIndex,skinWeight}=geo.attributes;
   for(let j=0;j<bones.length;j++)transforms[j].multiplyMatrices(body.bindMatrixInverse,bones[j].matrixWorld)

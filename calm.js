@@ -1,4 +1,4 @@
-import {whenIdle} from './render-idle.js?v=4a059017f408';
+import {whenIdle} from './render-idle.js?v=ee8235ebe19b';
 // Work the player did not ask for yet, such as the fitting room, the next
 // outfit or a download, waits here. It must never compete with a finger, a
 // scene that has just opened or a frame that is already late.
@@ -23,11 +23,6 @@ export function stumble(){late=clock()}
 export function calm(slow=false){
  const now=clock();
  return !page?.hidden&&!fingers.size&&now-touched>=600&&now-opened>=1500&&(slow||now-late>=1000)
-}
-// The lobby or one of its windows, not a match, the kitchen, the maze or an island.
-export function atHome(){
- const lobby=page?.querySelector('#lobby');
- return !!lobby&&!lobby.hidden&&!page.querySelector('[data-opening],.farmPopup[open]')
 }
 // Run one job at the next quiet moment. A device that is late all the time
 // would never have one, so after 12 seconds only the player can hold it back.

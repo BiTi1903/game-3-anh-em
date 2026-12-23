@@ -1,6 +1,6 @@
-import {mixer} from './score.js?v=4a059017f408';
-import {effect} from './effects.js?v=4a059017f408';
-import {petVoice} from './pet-voices.js?v=4a059017f408';
+import {mixer} from './score.js?v=ee8235ebe19b';
+import {effect} from './effects.js?v=ee8235ebe19b';
+import {petVoice} from './pet-voices.js?v=ee8235ebe19b';
 
 // Reuse one second of noise, starting at different points for each rustle.
 function noiseBuffer(ctx,cache){

@@ -1,4 +1,4 @@
-import {skinSurface} from './skin.js?v=4a059017f408';
+import {skinSurface} from './skin.js?v=ee8235ebe19b';
 
 // The moving ends of a limb follow the same joints as the gloves, bangles
 // and shoes. Ring weights vary gradually across the elbow and the knee.
