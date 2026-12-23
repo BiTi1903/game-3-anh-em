@@ -1,143 +1,470 @@
-import {match,seeds,gardens,cols,rows,play,tick,burst} from './guard-rules.js';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower} from './guard-data.js';
+import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating} from './guard-rules.js';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan} from './guard-progress.js';
+import {guardArt,foePicture,plantPictures,roadMap} from './guard-art.js';
+import {petGrades} from './pet-traits.js';
+import {petData} from './guard-pets.js';
+import {advanceTasks} from './growth.js';
+import {gameDate} from './clock.js';
+import {produce} from './planters.js';
+import {preset} from './preferences.js';
 
-function crop(i){
- return '<i style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>'
-}
-function draw(ctx,g,w,h){
- ctx.clearRect(0,0,w,h);
- const dx=w/cols,dy=h/rows,size=Math.min(dx,dy);
- for(const b of g.shots){
-  ctx.beginPath();ctx.arc(dx*b.x,dy*(b.row+.5),size*.095,0,Math.PI*2);
-  ctx.fillStyle=b.type===3?'#64eaff':b.type===4?'#ff4a99':'#ff9823';ctx.fill();
-  ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
- }
- for(const e of g.enemies){
-  const r=size*(e.boss?.42:e.fast?.26:.33);
-  ctx.save();ctx.translate(dx*e.x,dy*(e.row+.51));
-  ctx.scale(r,r);
-  ctx.fillStyle='#23413855';ctx.beginPath();ctx.ellipse(0,.79,.92,.2,0,0,Math.PI*2);ctx.fill();
-  ctx.translate(0,-.16*Math.abs(Math.sin(g.time*(e.fast?9:5)+e.row)));
-  ctx.fillStyle=e.boss?'#ffc151':'#443060';
-  ctx.beginPath();ctx.moveTo(-.75,0);ctx.lineTo(-.94,-1.16);ctx.lineTo(0,-.47);ctx.lineTo(.8,-1.16);ctx.lineTo(.75,0);ctx.fill();
-  const fill=ctx.createRadialGradient(-.32,-.55,.09,0,0,1);
-  fill.addColorStop(0,e.hit?'white':e.slow?'#8ef6ff':e.boss?'#ff8372':e.fast?'#ff93c8':'#ba95ff');
-  fill.addColorStop(1,e.slow?'#205d9f':'#381f60');ctx.fillStyle=fill;
-  ctx.beginPath();ctx.ellipse(0,0,1,.86,0,0,Math.PI*2);ctx.fill();
-  for(const sign of [-1,1]){
-   ctx.fillStyle='#fff8b1';ctx.beginPath();ctx.ellipse(-.2+sign*.33,-.07,.23,.14,-sign*.46,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#331e4c';ctx.fillRect(-.32+sign*.33,-.16,.12,.2)
-  }
-  ctx.fillStyle='#3b2149';ctx.fillRect(-.8,-1.38,1.6,.14);
-  ctx.fillStyle='#ffbd69';ctx.fillRect(-.8,-1.38,1.6*e.life/e.max,.14);
-  ctx.restore()
- }
- if(g.flash){ctx.fillStyle='rgba(255,244,171,'+g.flash+')';ctx.fillRect(0,0,w,h)}
-}
-export function openTable({root,tone,onBack}){
+const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
+const icons={
+ sun:svg('<path fill="#ffb21f" d="m12 0 2.6 4 4.6-1.6-.3 4.8 4.8.8-3 3.9 3 3.9-4.7.9.2 4.8-4.6-1.5L12 24l-2.6-4-4.6 1.5.2-4.8-4.7-.9 3-3.9-3-3.9L5 7.2 4.8 2.4 9.4 4z"/><circle cx="12" cy="12" r="6.6" fill="#ffe16b"/>'),
+ star:svg('<path fill="currentColor" d="m12 1.5 3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L12 18.3 5.4 22l1.4-7.5L1.3 9.3l7.5-.9z"/>'),
+ seed:svg('<path fill="#9a6232" d="M12 23C4 23 2.5 14 7 8l5-6 5 6c4.5 6 3 15-5 15Z"/><path fill="#d49a5c" d="M11 20C6.5 19 6 13.5 8.5 10L11 7z"/>'),
+ drop:svg('<path fill="#7feaf7" d="m12 1.5 3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L12 18.3 5.4 22l1.4-7.5L1.3 9.3l7.5-.9z"/><path fill="#e6feff" d="M12 5v8l-6-3 4-.5z"/>'),
+ shovel:svg('<g transform="rotate(40 12 12)"><path fill="#a8642f" d="M10.8 6h2.4v9h-2.4z"/><path fill="#f2a53a" d="M8 1h8v3q0 3-4 3T8 4z"/><path fill="#c3d2dc" d="M7 14h10v4q0 4-5 6-5-2-5-6z"/></g>'),
+ pause:svg('<path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/>'),
+ fast:svg('<path fill="currentColor" d="m3 5 9 7-9 7zM12 5l9 7-9 7z"/>'),
+ lock:svg('<path fill="currentColor" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3h-2.5V7a1.5 1.5 0 0 0-3 0v3z"/>'),
+ crown:svg('<path fill="currentColor" d="M3 19h18v2.5H3zM2 6l5.5 4L12 3l4.5 7L22 6l-1.5 11h-17z"/>'),
+ cart:svg('<path fill="currentColor" d="M1 4h4l1 3h16l-2.5 9H8L4 6.5H1zM9 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4m9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/>'),
+ roll:svg('<path fill="currentColor" d="M11 6c-1-3 1-5 3-5l1 2c-1 0-2 1-2 3 6-1 9 3 9 8s-4 9-10 9S2 19 2 14s3-9 9-8"/>'),
+ stock:svg('<path fill="currentColor" d="M8 2h8l-2 4c5 2 7 7 7 11q0 5-9 5t-9-5c0-4 2-9 7-11z"/>'),
+ endless:svg('<path fill="none" stroke="currentColor" stroke-width="3" d="M12 12c-3-5-9-5-9 0s6 5 9 0 9-5 9 0-6 5-9 0Z"/>'),
+ daily:svg('<path fill="currentColor" d="M3 5h4V2h3v3h4V2h3v3h4v16H3zm3 6v7h12v-7z"/>'),
+ book:svg('<path fill="currentColor" d="M2 4q5-1 9 2v15q-4-3-9-2zM22 4q-5-1-9 2v15q4-3 9-2z"/>'),
+ back:svg('<path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="m15 4-8 8 8 8"/>')
+};
+const starRow=(n,of=3)=>'<span class="gdStars" role="img" aria-label="'+n+' trên '+of+' sao">'+Array.from({length:of},(_,i)=>'<i class="'+(i<n?'on':'')+'">'+icons.star+'</i>').join('')+'</span>';
+const petIcon=id=>'<i class="gdPet" style="background-position:'+(id-1)%6*20+'% '+Math.floor((id-1)/6)*20+'%"></i>';
+// The road through a garden: across a wide screen, up and down a tall one.
+const wide=Array.from({length:perWorld},(_,i)=>[.065+i*.0967,.5+Math.sin(i*1.25+.4)*.24]);
+const tall=Array.from({length:perWorld},(_,i)=>{const row=Math.floor(i/3),x=i%3;return i===9?[.5,.12]:[(row%2?2-x:x)*.33+.17,.86-row*.245+Math.sin(i*2)*.02]});
+let double=false,pictures;
+
+export function openTable({root,user,save,refresh,tone,toast,onBack}){
  const box=document.createElement('div');
- box.className='guard';
- box.innerHTML=`<div class="gdTop"><button data-do="exit" aria-label="Tạm dừng để về chọn trò">‹ Về</button><strong></strong><span></span><b></b><button data-do="pause" aria-label="Tạm dừng"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="5" d="M5 2v16M15 2v16"/></svg></button></div>
- <div class="gdField"><div class="gdGrid">${Array.from({length:rows*cols},(_,i)=>'<button data-cell="'+i+'"></button>').join('')}</div><canvas aria-hidden="true"></canvas></div>
- <div class="gdTools">${seeds.map((s,i)=>'<button data-seed="'+i+'" aria-label="'+s.name+' · '+s.cost+' nắng">'+crop(s.art)+'<span>'+s.cost+'</span></button>').join('')}
- <button data-seed="-1"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(36 16 16)" stroke="#643f29" stroke-width="2"><path stroke-width="4" d="M16 8v13"/><path fill="#ffb043" d="M11 3h10q0 7-5 7t-5-7Z"/><path fill="#b7d9e3" d="M9 17h14q0 10-7 13-7-3-7-13Z"/></g></svg>Nhổ</button><button data-do="pet" aria-label="Mochi đánh toàn vườn"><i></i><span></span></button></div>
- <div class="gdHint" role="status"></div><div class="gdCover"></div>`;
- root.replaceChildren(box);
- const find=q=>box.querySelector(q),canvas=find('canvas'),ctx=canvas.getContext('2d'),cover=find('.gdCover'),hint=find('.gdHint');
- const cells=[...box.querySelectorAll('[data-cell]')],cards=[...box.querySelectorAll('[data-seed]')];
- const energy=find('strong'),wave=find('.gdTop span'),hearts=find('b'),pet=find('[data-do=pet] span');
- let g=match(),selected=0,frame,last,until=0;
- function say(msg){hint.textContent=msg;until=g.time+2.3}
- function render(update=true){
-  draw(ctx,g,canvas.width,canvas.height);
-  if(!update)return;
-  const text=(el,value)=>{if(el.textContent!==value)el.textContent=value};
-  text(energy,'☀ '+Math.floor(g.energy));text(hearts,'♥ '+g.hearts);
-  text(wave,'Đợt '+(g.plan[g.next-1]?.wave||1)+'/3');
-  text(pet,g.charge?Math.ceil(g.charge)+'s':'Mochi');
-  if(g.time>=until)text(hint,selected===-1?'Nhổ cây để lấy lại một nửa nắng':seeds[selected].name+' · '+seeds[selected].hint);
-  cards.forEach((c,i)=>{
-   const active=Number(c.dataset.seed)===selected;
-   if(c.ariaPressed!==String(active))c.ariaPressed=String(active);
-   c.classList.toggle('gdDim',seeds[i]?.cost>g.energy)
-  });
-  const next=g.plan[g.next];
-  cells.forEach((cell,i)=>{
-   const p=g.grid[i],key=p?p.type+'/'+p.level:'empty';
-   if(cell.dataset.key!==key){
-    cell.dataset.key=key;
-    cell.setAttribute('aria-label','Làn '+(1+Math.floor(i/cols))+', ô '+(1+i%cols)+(p?', '+seeds[p.type].name+' cấp '+p.level:', trống'));
-    cell.innerHTML=p?crop(seeds[p.type].art)+(p.level===2?'<small>★</small>':'')+'<u></u>':''
+ box.className='guard';root.replaceChildren(box);
+ let state=user.guard=guardState(user.guard);
+ let g=null,plan=null,frame=0,stopPlay=null,screen='home',world=Math.min(worlds.length-1,Math.floor(state.wins.length/perWorld)),picked=null,tab='plants',alive=true;
+ const find=q=>box.querySelector(q);
+ const owned=petData(user);
+ pictures??=plantPictures(160);
+ let faces=[];
+ pictures.then(list=>{faces=list;if(alive)paintPictures()});
+ // Menus hold empty canvases. They are filled here, once, from the baked art.
+ const foeCache=new Map();
+ function paintPictures(){
+  for(const c of box.querySelectorAll('canvas[data-plant],canvas[data-foe]')){
+   if(c.dataset.done)continue;
+   const id=c.dataset.plant,key=c.dataset.foe;
+   let art;
+   if(id!==undefined)art=faces[id];
+   else{
+    const k=isNaN(key)?key:Number(key);
+    if(!foeCache.has(k))foeCache.set(k,foePicture(k,160));
+    art=foeCache.get(k)
    }
-   if(p){
-    cell.classList.toggle('gdPulse',p.pulse>0);
-    const hp=Math.ceil(100*p.hp/(seeds[p.type].hp*p.level));
-    if(cell.lastChild.dataset.hp!==String(hp)){
-     cell.lastChild.dataset.hp=hp;cell.lastChild.style.transform='scaleX('+hp/100+')'
-    }
-   }
-   cell.classList.toggle('gdWarn',!!next&&next.at-g.time<2&&i===next.row*cols+cols-1)
-  });
- }
- function screen(){
-  cancelAnimationFrame(frame);
-  const ready=g.state==='ready',paused=g.state==='paused',won=g.state==='won';
-  const more=won&&g.stage<gardens.length-1;
-  box.dataset.stage=g.stage;
-  for(const el of box.children)if(el!==cover)el.inert=true;
-  cover.hidden=false;
-  cover.innerHTML=`<div><i></i><h2>${ready?'Vườn Hộ Vệ':paused?'Tạm dừng':won?'Giữ vườn thành công!':'Quái đã vào vườn'}</h2>
-  <b>${g.stage+1} / 3 · ${gardens[g.stage]}</b>
-  <p>${ready?'Chọn cây rồi chạm ô đất. Đặt cà rốt bên trái để bắn quái từ bên phải. Giữ ít nhất 1 tim qua 3 đợt.':paused?'Trồng lại cùng cây để nâng cấp một lần. Chạm Mochi để đánh và làm chậm cả đàn.':'Hạ '+g.kills+' quái · Còn '+g.hearts+' tim'}</p>
-  <button data-do="start">${ready?'Bắt đầu':paused?'Chơi tiếp':more?'Đến '+gardens[g.stage+1]:'Chơi lại'}</button>
-  <button data-do="exit">Về chọn trò</button></div>`;
-  render()
- }
- function loop(now){
-  let dt=Math.min(.15,(now-last)/1000);last=now;
-  const hp=g.hearts,k=g.kills,w=g.next,slot=Math.floor(g.time*15);
-  while(dt>0){const step=Math.min(dt,1/30);tick(g,step);dt-=step}
-  if(hp!==g.hearts)tone('hurt');
-  else if(k!==g.kills)tone('pickup');
-  if(g.next!==w&&g.plan[w].wave!==g.plan[w-1]?.wave)say(['Đặt cà rốt bên trái ô sáng cùng làn','Trồng lại cùng cây để nâng cấp','Đợt cuối · Chạm Mochi để đánh cả đàn'][g.plan[w].wave-1]);
-  if(g.state!=='playing'){tone(g.state==='won'?'arenaWin':'arenaEnd');screen();return}
-  render(slot!==Math.floor(g.time*15));frame=requestAnimationFrame(loop)
- }
- function pause(){if(g.state==='playing'){g.state='paused';screen()}}
- function visibility(){if(document.hidden)pause()}
- box.onclick=e=>{
-  const btn=e.target.closest('button');if(!btn)return;
-  const {do:action,cell,seed}=btn.dataset;
-  if(action==='exit')return g.state==='playing'?pause():onBack();
-  if(action==='start'){
-   if(g.state==='won')g=match((g.stage+1)%gardens.length);
-   if(g.state==='lost')g=match(g.stage);
-   if(g.state==='ready'){selected=0;until=0}
-   box.dataset.stage=g.stage;cover.hidden=true;
-   for(const el of box.children)el.inert=false;
-   g.state='playing';last=performance.now();frame=requestAnimationFrame(loop);return
+   if(!art)continue;
+   c.width=c.height=160;c.getContext('2d').drawImage(art,0,0);c.dataset.done=1
   }
-  if(g.state!=='playing')return;
-  if(action==='pause')return pause();
-  if(action==='pet'){
-   if(burst(g)){tone('pet:play',1,1);say('Mochi · Làm chậm cả đàn trong 3 giây')}
-   else say(g.charge?'Mochi đang hồi sức':'Đợi quái xuất hiện nhé')
-  }else if(seed!==undefined){selected=Number(seed);until=0}
-  else if(cell!==undefined){
+ }
+ const plantArt=id=>'<canvas data-plant="'+id+'" aria-hidden="true"></canvas>';
+ const foeArt=key=>'<canvas data-foe="'+key+'" aria-hidden="true"></canvas>';
+ const head=(title,extra='')=>'<div class="gdHead"><button data-do="back" aria-label="Quay lại">'+icons.back+'</button><h2>'+title+'</h2>'+extra+'</div>';
+ const wallet=()=>'<span class="gdChip" aria-label="'+totalStars(state)+' sao"><i class="on">'+icons.star+'</i>'+totalStars(state)+'</span><span class="gdChip" aria-label="'+state.seeds+' hạt giống">'+icons.seed+state.seeds+'</span>';
+ function show(name,html){
+  stopPlay?.();stopPlay=null;screen=name;
+  box.dataset.screen=name;box.dataset.world=plan&&name!=='home'?Math.floor(plan.level/perWorld):world;
+  box.innerHTML=html;paintPictures()
+ }
+
+ function home(){
+  plan=null;state=guardState(user.guard);
+  const reach=state.wins.length,offset=world*perWorld;
+  const node=i=>{
+   const level=offset+i,n=state.wins[level]||0,open=level<=reach,mode=levelMode(level);
+   const at=(p,k)=>k+'x:'+p[i][0]*100+'%;'+k+'y:'+p[i][1]*100+'%';
+   return '<button data-level="'+level+'" class="gdNode'+(mode==='boss'?' boss':'')+(n?' won':'')+(level===reach?' next':'')+'" style="'+at(wide,'--w')+';'+at(tall,'--t')+'"'+(open?'':' disabled')+
+    ' aria-label="Màn '+levelName(level)+(mode!=='plain'?', '+modes[mode].name:'')+(open?n?', '+n+' sao':', chưa qua':', chưa mở')+'"><b>'+(open?mode==='boss'?icons.crown:icons[mode]||i+1:icons.lock)+'</b>'+(n?starRow(n):'')+'</button>'
+  };
+  const today=state.day===gameDate();
+  show('home',head('Vườn Hộ Vệ',wallet())+
+   '<div role="group" class="gdWorlds" aria-label="Khu vườn">'+worlds.map((w,i)=>{
+    const open=reach>=i*perWorld,n=state.wins.slice(i*perWorld,(i+1)*perWorld).reduce((a,b)=>a+b,0);
+    return '<button data-world="'+i+'" aria-pressed="'+(i===world)+'"'+(open?'':' disabled')+'><b>'+w.name+'</b><small>'+(open?n+'/30 sao':'Chưa mở')+'</small></button>'
+   }).join('')+'</div>'+
+   '<p class="gdRule">'+worlds[world].rule+'</p><section class="gdMap"><canvas aria-hidden="true"></canvas>'+Array.from({length:perWorld},(_,i)=>node(i)).join('')+'</section>'+
+   '<div class="gdModes"><button data-do="endless"'+(reach>=5?'':' disabled')+'>'+icons.endless+'<span>Vườn vô tận<small>'+(reach<5?'Qua màn 1-5 để mở':user.guardBest?'Kỷ lục '+user.guardBest+' đợt':'Trụ càng lâu càng tốt')+'</small></span></button>'+
+   '<button data-do="daily"'+(reach>=3?'':' disabled')+'>'+icons.daily+'<span>Thử thách ngày<small>'+(reach<3?'Qua màn 1-3 để mở':today?'Đã nhận quà hôm nay':'Có quà hôm nay')+'</small></span></button>'+
+   '<button data-do="album">'+icons.book+'<span>Sổ tay<small>Nâng cấp cây</small></span></button></div>');
+  const canvas=find('.gdMap canvas'),area=find('.gdMap');
+  const redraw=()=>{
+   const scale=Math.min(devicePixelRatio||1,2);
+   canvas.width=area.clientWidth*scale;canvas.height=area.clientHeight*scale;
+   if(canvas.width&&canvas.height)roadMap(canvas,world,area.clientHeight>area.clientWidth*.8?tall:wide);
+   area.classList.toggle('tall',area.clientHeight>area.clientWidth*.8)
+  };
+  redraw();
+  const watch=new ResizeObserver(redraw);watch.observe(area);
+  stopPlay=()=>watch.disconnect()
+ }
+
+ // Before a match: who comes, who plants, which pet helps.
+ function defaultTeam(){
+  const open=plants.map((_,i)=>i).filter(i=>has(state,i)),room=slots(state);
+  const team=state.team.filter(i=>open.includes(i)).slice(0,room);
+  for(const i of [8,0,2,7,1,10,3,4,12,5,6,9,11,13,14])if(team.length<room&&open.includes(i)&&!team.includes(i))team.push(i);
+  return team
+ }
+ function prepare(next){
+  plan=next;state=guardState(user.guard);
+  plan.fixed=plan.mode==='daily'||plan.mode==='cart'||plan.mode==='roll';
+  if(plan.mode==='cart')plan.team=plants.map((_,i)=>i).filter(i=>has(state,i)&&i!==8&&i!==13);
+  if(plan.mode==='roll')plan.team=[2];
+  if(!plan.fixed)plan.team=defaultTeam();
+  plan.pet=owned.find(p=>p.id===state.pet)||owned[0];
+  team()
+ }
+ function team(){
+  const mode=plan.mode,boss=mode==='boss'?bosses[Math.floor(plan.level/perWorld)]:null,room=slots(state),where=worlds[Math.floor(plan.level/perWorld)];
+  const seen=mode==='endless'?Object.keys(foes).filter(k=>k!=='mini'):create({...plan,levels:state.ranks}).pool;
+  const title=mode==='endless'||mode==='daily'?modes[mode].name:'Màn '+levelName(plan.level);
+  const note=boss?boss.text:mode==='plain'?where.rule:modes[mode].text;
+  show('team',head(title)+'<div class="gdPrep"><section class="gdBrief"><p><b>'+(boss?boss.name:mode==='plain'?where.name:mode==='endless'||mode==='daily'?where.name:modes[mode].name)+'.</b> '+note+'</p>'+
+   '<h3>Quái sẽ tới</h3><div class="gdFoes">'+(boss?'<figure>'+foeArt(Math.floor(plan.level/perWorld))+'<figcaption>'+boss.name+'</figcaption></figure>':'')+seen.map(k=>'<figure>'+foeArt(k)+'<figcaption>'+foes[k].name+'</figcaption></figure>').join('')+'</div></section>'+
+   '<section class="gdSquad"><h3>'+(plan.fixed?'Cây trong màn này':'Chọn cây <span>'+plan.team.length+'/'+room+'</span>')+'</h3><div class="gdPick">'+
+   (plan.fixed?plan.team:plants.map((_,i)=>i)).map(i=>{
+    const open=plan.fixed||has(state,i),on=plan.team.includes(i);
+    return '<button data-pick="'+i+'" aria-pressed="'+on+'"'+(open&&!plan.fixed?'':' disabled')+(plan.fixed?' class="fixed"':'')+' aria-label="'+(open?plants[i].name+', '+plants[i].role:'Mở ở màn '+levelName(plants[i].after))+'">'+
+     (open?plantArt(i)+'<b>'+plants[i].name+'</b><small>'+plants[i].role+'</small>':icons.lock+'<small>Màn '+levelName(plants[i].after)+'</small>')+'</button>'
+   }).join('')+'</div>'+(plan.fixed?'':'<p class="gdNote">'+(room<8?'Đủ '+slotGoals[room-6]+' sao để mở thêm một ô cây.':'Đã mở đủ tám ô cây.')+'</p>')+
+   '<h3>Pet trợ chiến</h3><div class="gdPets">'+owned.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+'</button>').join('')+'</div>'+
+   '<p class="gdNote" id="gdPetNote"></p></section></div><button data-do="start" class="gdGo">Vào vườn</button>');
+  petNote()
+ }
+ function petNote(){
+  const p=plan.pet;
+  find('#gdPetNote').innerHTML='<b>'+p.name+' · '+petPowers[p.kind].name+'</b> '+petPowers[p.kind].text+' '+petGrades[p.grade]+', mạnh '+Math.round(p.power*100)+'%.'
+ }
+
+ function album(){
+  state=guardState(user.guard);
+  const list=tab==='plants'?plants.map((p,i)=>{
+   const open=has(state,i);
+   return '<button data-card="'+i+'" aria-pressed="'+(picked===i)+'"'+(open?'':' disabled')+'>'+(open?plantArt(i)+'<b>'+p.name+'</b><small>Cấp '+state.ranks[i]+'</small>':icons.lock+'<small>Màn '+levelName(p.after)+'</small>')+'</button>'
+  }).join(''):[...Object.keys(foes),...bosses.keys()].map(k=>{
+   const from=k==='mini'?13:typeof k==='number'?k*perWorld+9:foes[k].from,open=state.wins.length>=from;
+   return '<button data-card="'+k+'" aria-pressed="'+(picked===k)+'"'+(open?'':' disabled')+'>'+(open?foeArt(k)+'<b>'+(foes[k]||bosses[k]).name+'</b>':icons.lock+'<small>Màn '+levelName(from)+'</small>')+'</button>'
+  }).join('');
+  show('album',head('Sổ tay',wallet())+'<div role="group" class="gdTabs"><button data-tab="plants" aria-pressed="'+(tab==='plants')+'">Cây</button><button data-tab="foes" aria-pressed="'+(tab==='foes')+'">Quái</button></div>'+
+   '<div class="gdAlbum"><section class="gdDetail" aria-live="polite"></section><section class="gdPick">'+list+'</section></div>');
+  detail()
+ }
+ function detail(){
+  const el=find('.gdDetail'),k=picked;
+  if(tab==='foes'){
+   const f=foes[k]||bosses[k];
+   el.innerHTML=foeArt(k)+'<div><h3>'+f.name+'</h3><p>'+f.text+'</p><dl><dt>Máu</dt><dd>'+f.hp+'</dd>'+(f.armor?'<dt>Giáp</dt><dd>'+f.armor+'</dd>':'')+(f.shield?'<dt>Khiên</dt><dd>'+f.shield+'</dd>':'')+(f.speed?'<dt>Tốc độ</dt><dd>'+(f.speed>.4?'Nhanh':f.speed>.24?'Vừa':f.speed>.15?'Chậm':'Rất chậm')+'</dd>':'')+'</dl></div>'
+  }else{
+   const p=plants[k],n=state.ranks[k],price=upgradeCost[n],power=levelPower(n);
+   const stat=(label,v,next)=>'<dt>'+label+'</dt><dd>'+Math.round(v*power)+(n<topLevel?'<small> → '+Math.round(v*levelPower(n+1))+'</small>':'')+(next||'')+'</dd>';
+   el.innerHTML=plantArt(k)+'<div><h3>'+p.name+' <span class="gdRank">Cấp '+n+'</span></h3><p>'+p.text+(p.star?' <b>Giọt sao:</b> '+p.star:'')+'</p><dl><dt>Giá</dt><dd>'+p.cost+' nắng</dd><dt>Hồi thẻ</dt><dd>'+p.cool+' giây</dd>'+
+    (p.dmg?stat(p.kind==='heal'?'Hồi máu':'Sát thương',p.dmg):'')+(p.sun&&p.kind==='sun'?stat('Nắng',p.sun):'')+(p.kind==='bomb'?'':stat('Máu',p.hp))+'</dl>'+
+    (n<topLevel?'<button data-do="upgrade" class="gdGo"'+(state.seeds>=price?'':' disabled')+'>Nâng cấp '+icons.seed+price+'</button>'+(state.seeds<price?'<small>Còn thiếu '+(price-state.seeds)+' hạt giống. Qua màn để nhận thêm.</small>':''):'<small>Đã đạt cấp cao nhất.</small>')+'</div>'
+  }
+  paintPictures()
+ }
+
+ // One match on screen.
+ function start(){
+  const settings={level:plan.level,mode:plan.mode,seed:plan.seed,team:plan.team,levels:state.ranks,pet:plan.pet};
+  if(plan.mode==='endless')settings.seed=Math.floor(Math.random()*2**31);
+  g=create(settings);
+  user.guard={...guardState(user.guard),...(plan.fixed?{}:{team:plan.team}),pet:plan.pet.id};
+  const others=owned.filter(p=>p!==plan.pet),watch=Array.from({length:5},(_,i)=>(others.length?others[i%others.length]:plan.pet).id);
+  show('play','<div class="gdTop"><button data-do="pause" aria-label="Tạm dừng">'+icons.pause+'</button><output class="gdSun" aria-label="Nắng">'+icons.sun+'<b></b></output>'+
+   '<div class="gdBar"><i></i>'+flags(g).map(x=>'<u style="left:'+x*100+'%"></u>').join('')+'<span></span></div><button data-do="speed" aria-pressed="'+double+'" aria-label="Chơi nhanh gấp đôi">'+icons.fast+'</button></div>'+
+   '<div class="gdField"><canvas class="gdGround" aria-hidden="true"></canvas><canvas class="gdStage" tabindex="0" role="application" aria-label="Vườn năm làn tám ô. Phím mũi tên để chọn ô, Enter để trồng, số để chọn thẻ."></canvas><strong class="gdCry" aria-live="assertive"></strong></div>'+
+   '<div class="gdHint" role="status"></div><div class="gdTools"><div class="gdCards"></div><div class="gdKit"><button data-tool="dig" aria-label="Xẻng">'+icons.shovel+'<small>Xẻng</small></button><button data-tool="star" aria-label="Giọt sao">'+icons.drop+'<small></small></button><button data-do="pet" aria-label="'+petPowers[plan.pet.kind].name+'">'+petIcon(plan.pet.id)+'<small></small><em></em></button></div></div><div class="gdCover" hidden></div>');
+  const field=find('.gdField'),ground=find('.gdGround'),stage=find('.gdStage'),art=guardArt(),ctx=stage.getContext('2d'),lawn=ground.getContext('2d');
+  const sunText=find('.gdSun b'),fill=find('.gdBar i'),label=find('.gdBar span'),hint=find('.gdHint'),cry=find('.gdCry'),cardBox=find('.gdCards'),cover=find('.gdCover');
+  const digTool=find('[data-tool=dig]'),starTool=find('[data-tool=star]'),petTool=find('[data-do=pet]');
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const view={time:0,dt:0,still,guards:watch,cells:null,cursor:null,ghost:null};
+  let tool=null,last=0,due=0,hintUntil=0,marks='',cardKey='',quiet=0,drag=null,shown='';
+  const set=(el,key,v)=>{if(el[key]!==v)el[key]=v};
+  function say(text,time=2.6){hint.textContent=text;hintUntil=g.time+time}
+  function shout(text){cry.textContent=text;cry.classList.remove('go');void cry.offsetWidth;cry.classList.add('go')}
+  const why={sun:()=>'Cần thêm '+Math.ceil(plants[g.cards[tool].id].cost-g.sun)+' nắng',cool:()=>'Thẻ đang hồi',taken:()=>'Ô này đã có cây khác',top:()=>'Cây đã đủ ba sao',stump:()=>'Dùng xẻng dọn gốc cây trước',lane:()=>'Làn này chưa mở',left:()=>'Đặt bí ở hai cột bên trái',none:()=>'Chọn một thẻ cây trước'};
+  function guide(){
+   if(g.mode==='roll')return 'Đặt bí vào làn có quái ở hai cột bên trái';
+   if(g.mode==='cart')return g.cards.length?'Kéo thẻ từ xe hàng vào vườn':'Xe hàng đang tới';
+   if(g.level===0&&g.mode==='plain'){
+    const suns=g.grid.filter(p=>p?.kind==='sun').length,shots=g.grid.filter(p=>p?.kind==='shot').length;
+    if(!suns)return 'Chạm thẻ Hướng dương, rồi chạm một ô trống sát nhà';
+    if(!shots)return g.sun>=100?'Trồng Cà rốt ở làn có quái để bắn':'Chạm mặt trời để nhận nắng ngay';
+    return 'Trồng thêm Hướng dương để có nhiều nắng, thêm Cà rốt ở mỗi làn'
+   }
+   if(g.level===1&&!g.grid.some(p=>p?.star>1))return 'Trồng cùng loại lên một cây để cây lên sao';
+   if(tool==='dig')return 'Chạm cây để nhổ và lấy lại nửa số nắng';
+   if(tool==='star')return 'Chạm một cây để tung đòn mạnh nhất';
+   if(tool!==null&&g.cards[tool])return plants[g.cards[tool].id].name+': '+plants[g.cards[tool].id].text;
+   return g.stars?'Bạn có giọt sao. Chạm nút sao rồi chạm một cây':'Kéo thẻ cây vào vườn, hoặc chạm thẻ rồi chạm ô'
+  }
+  function pick(next){tool=tool===next?null:next;hintUntil=0;panel(true)}
+  function cells(){
+   if(tool===null)return null;
+   const out=[];
+   for(let i=0;i<g.grid.length;i++){
+    if(tool==='dig'){if(g.grid[i]||g.marks[i]===2)out.push([i,true])}
+    else if(tool==='star'){if(g.grid[i]&&g.grid[i].kind!=='bomb')out.push([i,'star'])}
+    else{const no=refuse(g,i,tool);if(!no||no==='sun'||no==='cool')out.push([i,g.grid[i]?'star':true])}
+   }
+   return out
+  }
+  function panel(force){
+   const key=g.cards.map(c=>c.id+(c.big?'b':'')).join();
+   if(key!==cardKey){
+    cardKey=key;if(typeof tool==='number'&&!g.cards[tool])tool=null;
+    cardBox.style.setProperty('--n',g.cart||g.cards.length>6?4:3);cardBox.style.setProperty('--m',Math.max(6,g.cards.length));
+    cardBox.innerHTML=g.cards.map((c,i)=>'<button data-slot="'+i+'" class="'+(c.big?'big':'')+'" aria-label="'+(c.big?'Bí nổ':plants[c.id].name)+(g.cart?'':', '+plants[c.id].cost+' nắng')+'">'+plantArt(c.id)+(g.cart?'':'<b>'+plants[c.id].cost+'</b>')+'<em></em></button>').join('');
+    paintPictures();force=true
+   }
+   [...cardBox.children].forEach((el,i)=>{
+    const c=g.cards[i],cool=Math.ceil(c.cool/c.max*24)/24;
+    if(el.cool!==cool){el.cool=cool;el.lastChild.style.transform='scaleY('+cool+')'}
+    const poor=!g.cart&&g.sun<plants[c.id].cost;
+    if(el.poor!==poor){el.poor=poor;el.classList.toggle('poor',poor)}
+    if(force)el.setAttribute('aria-pressed',tool===i)
+   });
+   if(force){digTool.setAttribute('aria-pressed',tool==='dig');starTool.setAttribute('aria-pressed',tool==='star')}
+   set(sunText,'textContent',g.cart?'Miễn phí':String(Math.floor(g.sun)));
+   set(starTool.querySelector('small'),'textContent',g.stars+'/3');starTool.classList.toggle('ready',g.stars>0);
+   const wait=Math.ceil(g.charge);
+   set(petTool.querySelector('small'),'textContent',wait?wait+'s':'Gọi!');petTool.classList.toggle('ready',!wait);
+   const now=progress(g).toFixed(2);
+   if(shown!==now){shown=now;fill.style.transform='scaleX('+now+')'}
+   set(label,'textContent',g.mode==='boss'?bosses[g.world].name:g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);
+   if(g.time>=hintUntil)set(hint,'textContent',guide())
+  }
+  const notes={plant:'sow',star:'improve',dig:'replant',guard:'harvest',pet:'pet',drop:'pickup'};
+  function hear(e){
+   if(e.type==='sun')tone(988,.07,1319,.026);
+   else if(e.type==='boom'||e.type==='smash'){tone('bomb')}
+   else if(e.type==='hit'){if(g.time-quiet>.13){quiet=g.time;tone(330,.045,230,.016,'triangle')}}
+   else if(e.type==='eaten')tone(240,.16,120,.04,'triangle');
+   else if(e.type==='pet')tone('pet:play',plan.pet.id,5);
+   else if(e.type==='boost')tone('unlock');
+   else if(e.type==='big'){tone('arenaEnd');shout(g.mode==='boss'?bosses[g.world].name+' đã tới!':'Đợt lớn đang tới!')}
+   else if(e.type==='guard'){tone(notes.guard);say('Pet canh làn đã lao ra. Làn này không còn ai canh.')}
+   else if(e.type==='drop'){tone(notes.drop);say('Nhận một giọt sao. Dùng cho cây bạn cần nhất.')}
+   else if(e.type==='portal')tone(392,.3,196,.035);
+   else if(e.type==='reborn')say('Quả phượng đã hồi sinh');
+   else if(notes[e.type])tone(notes[e.type])
+  }
+  function redraw(){
+   const key=g.marks.join('');
+   if(key!==marks){marks=key;art.ground(lawn,g)}
+  }
+  function paint(dt){
+   view.time+=dt;view.dt=dt;view.cells=cells();
+   redraw();art.draw(ctx,g,view)
+  }
+  function loop(now){
+   frame=requestAnimationFrame(loop);
+   // Aim for 60 pictures a second on faster screens as well.
+   if(now<due-2)return;
+   due=Math.max(due+1000/60,now);
+   const dt=Math.min(.1,(now-last)/1000);last=now;
+   for(let left=dt*(double?2:1);left>0&&g.state==='playing';left-=1/30)tick(g,Math.min(left,1/30));
+   for(const e of g.events){art.notice(e,g,still);hear(e)}
+   g.events.length=0;
+   panel();paint(dt);
+   if(g.state==='choosing'){cancelAnimationFrame(frame);offer()}
+   else if(g.state!=='playing'){cancelAnimationFrame(frame);finish()}
+  }
+  function run(){
+   cover.hidden=true;for(const el of box.children)el.inert=false;
+   g.state='playing';last=due=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
+  }
+  function curtain(html){
+   cancelAnimationFrame(frame);drag=null;view.ghost=null;
+   for(const el of box.children)if(el!==cover)el.inert=true;
+   cover.hidden=false;cover.innerHTML='<div class="gdSheet">'+html+'</div>';paintPictures();cover.querySelector('button')?.focus({preventScroll:true})
+  }
+  function pause(){
+   if(g.state!=='playing')return;
+   g.state='paused';
+   curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button><button data-do="again">Chơi lại từ đầu</button><button data-do="quit">Rời vườn</button>')
+  }
+  function offer(){
+   curtain('<h2>Qua '+g.wave+' đợt</h2><p>Chọn một phép cho cả lượt chơi.</p><div class="gdPerks">'+g.picks.map((k,i)=>{const p=perks.find(p=>p.key===k);return '<button data-perk="'+i+'"><b>'+p.name+'</b><small>'+p.text+'</small></button>'}).join('')+'</div>');
+   tone('reward')
+  }
+  function finish(){
+   const gift=settle(user,g,gameDate()),won=g.state==='won';
+   if(won||gift.waves>4)advanceTasks(user,{play:1});
+   state=guardState(user.guard);
+   // A new plant joins the team by itself while there is room.
+   if(gift.plant!==null&&state.team.length<slots(state)){user.guard.team.push(gift.plant);state=guardState(user.guard)}
+   save();refresh?.();
+   tone(won||gift.best?'arenaWin':'arenaEnd');
+   const pay=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
+   const more=won&&Number.isInteger(plan.level)&&!['daily','endless'].includes(g.mode)&&plan.level+1<levelCount;
+   curtain('<h2>'+(g.mode==='endless'?gift.best?'Kỷ lục mới!':'Hết lượt':won?'Giữ vườn thành công!':'Quái đã vào nhà')+'</h2>'+
+    (g.mode==='endless'?'<p>Trụ được <b>'+gift.waves+' đợt</b>, hạ '+g.kills+' quái. Kỷ lục: '+(user.guardBest||0)+' đợt.</p>':
+     won?(g.mode==='daily'?'':starRow(rating(g)))+'<p>'+(g.mode==='daily'?gift.first?'Đã nhận quà hôm nay.':'Quà hôm nay đã nhận trước đó.':(g.guards.every(Boolean)?'Pet canh làn còn đủ.':'Giữ đủ Pet canh làn để thêm sao.')+' '+(g.lostPlants<=3?'Mất '+g.lostPlants+' cây.':'Mất '+g.lostPlants+' cây, tối đa ba để thêm sao.'))+'</p>':
+     '<p>Quái lọt qua làn '+((g.breach??0)+1)+'. Thử thêm Bí vàng chắn trước, hoặc nâng cấp cây trong Sổ tay.</p>')+
+    (gift.plant!==null?'<div class="gdNew">'+plantArt(gift.plant)+'<p><b>Cây mới: '+plants[gift.plant].name+'</b><br>'+plants[gift.plant].text+'</p></div>':'')+
+    (gift.slot?'<p><b>Mở thêm một ô cây!</b></p>':'')+(pay?'<div class="gdPay">'+pay+'</div>':'')+
+    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+'</button>':'')+'<button data-do="again"'+(more?'':' class="gdGo"')+'>Chơi lại</button>'+(won?'':'<button data-do="album">Nâng cấp cây</button>')+'<button data-do="quit">Bản đồ</button>')
+  }
+  function use(cell){
+   if(g.state!=='playing'||cell<0)return;
    const p=g.grid[cell];
-   if(play(g,Number(cell),selected)){
-    tone(selected===-1?'pickup':'sow');
-    if(selected===-1)selected=0;
-    else if(p)say(seeds[selected].name+' đã lên cấp 2')
-   }else say(selected===-1?'Ô này chưa có cây':p&&p.type!==selected?'Nhổ cây cũ để đổi cây':p?.level===2?'Cây đã đạt cấp tối đa':g.energy<seeds[selected].cost?'Cần thêm '+Math.ceil(seeds[selected].cost-g.energy)+' nắng':'Quái đang đứng ở ô này')
+   if(tool===null){if(p)say(plants[p.type].name+' '+p.star+' sao, máu '+Math.ceil(p.hp)+'/'+Math.round(p.max));return}
+   if(tool==='dig'){if(dig(g,cell)){tool=null;panel(true)}else say(g.marks[cell]===2?'Cần 50 nắng để dọn gốc cây':'Ô này chưa có cây')}
+   else if(tool==='star'){if(boost(g,cell)){tool=null;panel(true)}else say(!g.stars?'Hạ quái phát sáng để nhận giọt sao':'Chạm vào một cây')}
+   else{
+    const no=refuse(g,cell,tool);
+    if(no){say(why[no]());tone('error');return}
+    place(g,cell,tool);tool=null;panel(true)
+   }
+   hintUntil=Math.min(hintUntil,g.time)
   }
-  render()
+  const point=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*stage.width/r.width,(e.clientY-r.top)*stage.height/r.height]};
+  stage.onpointerdown=e=>{
+   if(e.button||g.state!=='playing')return;
+   view.cursor=null;const [x,y]=point(e);
+   if(tool===null||typeof tool==='number'&&g.cards[tool]?.cool>0){const sun=art.sunAt(g,x,y);if(sun){collect(g,sun);return}}
+   use(art.cell(x,y))
+  };
+  stage.onpointermove=e=>{
+   if(g.state!=='playing')return;
+   // Brushing over the sun is enough, no need to hit each one.
+   const [x,y]=point(e);
+   if(e.buttons||e.pointerType==='mouse'){const sun=art.sunAt(g,x,y);if(sun&&(e.buttons||tool===null))collect(g,sun)}
+   if(e.pointerType==='mouse'&&tool!==null){const c=art.cell(x,y);view.cursor=c<0?null:c;view.ghost=typeof tool==='number'&&g.cards[tool]?{id:g.cards[tool].id,x,y}:null}
+   else if(!drag)view.cursor=view.ghost=null
+  };
+  stage.onpointerleave=()=>{if(!drag)view.cursor=view.ghost=null};
+  const tools=find('.gdTools');
+  tools.onpointerdown=e=>{
+   const b=e.target.closest('button[data-slot],button[data-tool]');
+   if(!b||e.button||g.state!=='playing')return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,what:b.dataset.slot===undefined?b.dataset.tool:Number(b.dataset.slot),moved:false};
+   b.setPointerCapture(e.pointerId)
+  };
+  tools.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return;
+   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9){drag.moved=true;tool=drag.what;hintUntil=0;panel(true)}
+   if(!drag.moved)return;
+   const [x,y]=point(e);
+   view.ghost=typeof drag.what==='number'&&g.cards[drag.what]?{id:g.cards[drag.what].id,x,y}:null;
+   const c=art.cell(x,y);view.cursor=c<0?null:c
+  };
+  tools.onpointerup=e=>{
+   if(drag?.id!==e.pointerId)return;
+   const {moved}=drag;drag=null;view.ghost=view.cursor=null;
+   if(!moved)return;
+   tools.dragged=performance.now();
+   const cell=art.cell(...point(e));
+   if(cell>=0)use(cell);else{tool=null;panel(true)}
+  };
+  tools.onpointercancel=()=>{drag=null;view.ghost=view.cursor=null};
+  const keys=e=>{
+   if(!stage.isConnected||g.state!=='playing'||e.target.closest?.('input,textarea'))return;
+   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];
+   if(step){const c=(view.cursor??cols*2+1)+step;if(c>=0&&c<g.grid.length)view.cursor=c}
+   else if(e.key==='Enter'&&document.activeElement===stage&&view.cursor!==null)use(view.cursor);
+   else if(/^[1-8]$/.test(e.key)&&g.cards[e.key-1])pick(e.key-1);
+   else if(e.key==='p'||e.key==='P')pause();
+   else return;
+   e.preventDefault()
+  };
+  addEventListener('keydown',keys);
+  const hidden=()=>{if(document.hidden)pause()};
+  document.addEventListener('visibilitychange',hidden);
+  function fit(){
+   const scale=Math.min(devicePixelRatio||1,preset(document.body.dataset.graphics)==='speed'?1.5:2),W=field.parentElement.clientWidth;
+   // Beds may be taller than wide on a phone, never the other way round by much.
+   const area=field.getBoundingClientRect(),ratio=area.width/Math.max(1,area.height);
+   const width=ratio>1.95?area.height*1.95:Math.min(area.width,W),height=Math.min(area.height,width*1.1);
+   for(const c of [ground,stage]){c.style.width=width+'px';c.style.height=height+'px';c.width=Math.round(width*scale);c.height=Math.round(height*scale)}
+   art.size(stage.width,stage.height,scale);marks='';paint(0)
+  }
+  const watchSize=new ResizeObserver(fit);watchSize.observe(field);
+  stopPlay=()=>{
+   cancelAnimationFrame(frame);watchSize.disconnect();removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden)
+  };
+  play={pause,run,pick,panel,use,finish,tools,redraw:()=>paint(0)};
+  panel(true);
+  art.load(['art/portraits.webp',...new Set([...g.team,2].map(produce))]).then(()=>{
+   if(screen!=='play'||!stage.isConnected)return;
+   marks='';paint(0);if(g.state==='ready')run()
+  })
+ }
+ let play=null;
+ function leave(){
+  // Leaving an endless run still counts the waves that were held.
+  if(g?.mode==='endless'&&g.state==='paused'&&g.wave>1){g.state='lost';play.finish();return}
+  g=null;home()
+ }
+ const nextPlan=level=>({level,mode:levelMode(level)});
+ function back(){
+  if(screen==='play'){
+   if(g.state==='playing')play.pause();
+   else if(g.state==='choosing')return;
+   else leave()
+  }else if(screen==='home')onBack();
+  else if(screen==='album'&&plan)team();
+  else home()
+ }
+ box.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.level!==undefined){tone('tab',Number(d.level)%5);prepare(nextPlan(Number(d.level)));return}
+  if(d.world!==undefined){world=Number(d.world);tone('journey');home();return}
+  if(d.tab){tab=d.tab;picked=tab==='plants'?8:'nibble';tone('tab',1);album();return}
+  if(d.card!==undefined){
+   picked=tab==='plants'||/^\d$/.test(d.card)?Number(d.card):d.card;
+   for(const el of box.querySelectorAll('[data-card]'))el.setAttribute('aria-pressed',el===b);
+   tone('seed',1);detail();return
+  }
+  if(d.pick!==undefined){
+   const id=Number(d.pick),room=slots(state),on=plan.team.includes(id);
+   if(on)plan.team=plan.team.filter(i=>i!==id);
+   else if(plan.team.length<room)plan.team=[...plan.team,id];
+   else{toast('Bỏ một cây ra trước nhé.');return}
+   tone('seed',on?0:3);b.setAttribute('aria-pressed',!on);find('.gdSquad h3 span').textContent=plan.team.length+'/'+room;return
+  }
+  if(d.pet){
+   plan.pet=owned.find(p=>p.id===Number(d.pet));user.guard={...guardState(user.guard),pet:plan.pet.id};
+   for(const el of box.querySelectorAll('[data-pet]'))el.setAttribute('aria-pressed',el===b);
+   tone('pet:play',plan.pet.id,5);petNote();return
+  }
+  if(d.perk!==undefined){tone('unlock');choose(g,Number(d.perk));play.run();return}
+  if(d.slot!==undefined||d.tool){
+   if(performance.now()-(play.tools.dragged||0)<350)return;
+   tone('seed',2);play.pick(d.slot===undefined?d.tool:Number(d.slot));return
+  }
+  switch(d.do){
+   case 'back':tone('back');back();break;
+   case 'endless':tone('modes');prepare({level:0,mode:'endless'});break;
+   case 'daily':tone('modes');prepare(dailyPlan(gameDate()));break;
+   case 'album':tone('guide');picked=8;tab='plants';if(screen!=='team')plan=null;album();break;
+   case 'upgrade':
+    if(upgrade(user,picked)){tone('improve');save();state=guardState(user.guard);album()}
+    break;
+   case 'start':
+    if(!plan.team.some(i=>plants[i].dmg&&plants[i].kind!=='heal')&&plan.mode!=='roll'){toast('Chọn ít nhất một cây biết đánh.');break}
+    tone('ready');start();break;
+   case 'pause':play.pause();break;
+   case 'resume':tone('resume');play.run();break;
+   case 'again':tone('ready');start();break;
+   case 'next':tone('nextMaze');world=Math.floor((plan.level+1)/perWorld);prepare(nextPlan(plan.level+1));break;
+   case 'quit':tone('leave');leave();break;
+   case 'speed':double=!double;b.setAttribute('aria-pressed',double);tone('tab',double?4:0);break;
+   case 'pet':
+    if(callPet(g))play.panel();
+    else tone('error')
+  }
  };
- const resize=new ResizeObserver(()=>{
-  const scale=Math.min(window.devicePixelRatio,2);
-  canvas.width=Math.round(canvas.clientWidth*scale);canvas.height=Math.round(canvas.clientHeight*scale);render()
- });
- resize.observe(canvas);document.addEventListener('visibilitychange',visibility);screen();
- return {back(){if(g.state==='playing')pause();else onBack()},stop(){
-  cancelAnimationFrame(frame);resize.disconnect();document.removeEventListener('visibilitychange',visibility);box.remove()
- }}
+ box.oncontextmenu=e=>e.preventDefault();
+ home();
+ return {back,stop(){alive=false;stopPlay?.();cancelAnimationFrame(frame);box.remove()}}
 }

@@ -5,13 +5,27 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 ## 23/12/2026 · Người mới mở dần tính năng theo cấp, thêm EXP nhân vật (PR 29)
 
 - **Mở theo cấp nhân vật, không theo ngày (`public/journey.js`).** Người chơi mới bắt đầu với Đảo Mây, Thời trang, Bom Hoa. Cấp 2 Đảo Pet. 3 Xưởng, Cửa hàng. 4 Giao hàng, Nhiệm vụ vườn. 5 Đảo San Hô, Máy ảnh. 6 Vườn Hộ Vệ, Ghé thăm. 7 Bếp. 8 Pet thám hiểm, Mê cung. 9 Đấu súng, Kho súng. 10 Xếp hạng, Cờ caro. 11 Lặn biển, Tiến lên. 12 Tàu mây, Xây đảo Pet. 13 Bida. 14 Trang trí bể. 15 Lai tạo cá. 16 Máy ép dâu, Tìm màu. Mốc điểm vườn và bậc bể cá có sẵn vẫn áp dụng bên trong từng tính năng.
-- **20 mục tiêu một lần**, mỗi mục tiêu trả 15 đến 60 EXP, đọc thẳng từ bản lưu nên không mất khi tải lại. Mục tiêu đang làm hiện ở sảnh, chạm để xem lộ trình.
-- **EXP mới (`public/experience.js`).** Hái cây theo thời gian trồng, cho Pet và cá ăn, đón Pet, gặp loài cá mới, ca làm, thám hiểm, lặn biển, nấu món, giao hàng, nhiệm vụ hằng ngày, Tiến lên, Bida, Cờ caro online. EXP của Bom Hoa, Đấu súng, Bếp, Mê cung, Tìm màu giữ nguyên. Người chơi cũ cũng nhận các nguồn này.
+- **21 mục tiêu một lần**, mỗi mục tiêu trả 15 đến 60 EXP, đọc thẳng từ bản lưu nên không mất khi tải lại. Mục tiêu đang làm hiện ở sảnh, chạm để xem lộ trình.
+- **EXP mới (`public/experience.js`).** Hái cây theo thời gian trồng, cho Pet và cá ăn, đón Pet, gặp loài cá mới, ca làm, thám hiểm, lặn biển, nấu món, giao hàng, nhiệm vụ hằng ngày, Tiến lên, Bida, Cờ caro online. EXP của Bom Hoa, Vườn Hộ Vệ, Đấu súng, Bếp, Mê cung, Tìm màu giữ nguyên. Người chơi cũ cũng nhận các nguồn này.
 - **Thang cấp.** 14 cấp đầu cần ít EXP hơn, từ cấp 15 vẫn 100 EXP mỗi cấp. Không ai bị tụt cấp, một số người chơi cũ dưới cấp 14 sẽ thấy cấp tăng.
 - **Người chơi cũ giữ nguyên mọi thứ đã mở.** Chỉ hồ sơ tạo sau bản này có trường `journey`. Khóa chỉ nằm ở giao diện, máy chủ không chặn, bạn mời vào phòng vẫn chơi được trò chưa mở.
 - Người mới xem hướng dẫn 5 bước thay cho Sổ khám phá. Đảo khóa có màu xám và ghi cấp mở, trò còn xa được ẩn, nhiệm vụ của tính năng chưa mở cũng ẩn.
 - Thêm tính năng mới: thêm dòng vào `ladder`, `featureNames`, `doorNotes`, và `sources` nếu có trả EXP.
 - Đã chạy lint, build, `npm test`, 6 kịch bản giao diện, các tệp test liên quan và bài mới `tests/journey.test.mjs`. Đổi số EXP mong đợi trong 4 bài test cũ. 3 bài trong các tệp đó và `scripts/check-ui.mjs` (thời gian cà rốt 12s) đã hỏng sẵn trên `main`, chưa sửa. Chưa kiểm tra: điện thoại thật, ứng dụng Android, phòng online thật. Tốc độ lên cấp tính từ bảng số, chưa đo trên người chơi thật. Không thay APK.
+
+## 23/12/2026 · Vườn Hộ Vệ thành game lớn: 50 màn, 15 cây, 15 quái, 5 trùm
+
+[PR 28](https://github.com/BiTi1903/game-3-anh-em/pull/28)
+
+biti yêu cầu nâng Vườn Hộ Vệ từ game nhỏ thành một game lớn, chơi kiểu giữ vườn theo làn, dùng cây và Pet của chính game.
+
+- **Nội dung mới.** 5 khu vườn, mỗi khu 10 màn và một luật riêng (Đồng Cỏ, Đồi Hoa Đào, Rừng Lá Thu, Suối Băng, Vườn Trăng). Có thêm kiểu màn xe hàng, bí lăn, kho cây có sẵn và trùm cuối khu. "Vườn vô tận" mở sau 5 màn, "Thử thách ngày" mở sau 3 màn.
+- **Cây và Pet.** 15 cây lấy từ 15 giống trồng ở Đảo Mây, trồng chồng cùng loại để lên 2 rồi 3 sao, dùng giọt sao để tung chiêu mạnh, nâng cấp lâu dài bằng hạt giống. Pet của người chơi canh từng làn, một Pet làm đội trưởng có chiêu riêng.
+- **Hình và nhân vật.** Toàn bộ quái, trùm, tên và bản đồ là vẽ mới bằng mã trong repo. Không chép mã, hình, âm thanh, tên hay nhân vật của game khác.
+- **Tệp.** `public/guard-data.js` (mọi con số và tên), `guard-rules.js` (luật chơi), `guard-progress.js` (sao, quà, kiểm bản lưu), `guard-art.js` (hình), `guard-pets.js` (Pet), `guard.js` và `guard.css` (màn hình).
+- **Bản lưu.** Thêm `guard` (sao, hạt giống, cấp cây, đội hình) và `guardBest`, `guardBestTime` cho BXH Game. Máy chủ kiểm trong `worker/economy.js`, gộp hai máy trong `public/save-merge.js`. Tài khoản cũ bắt đầu từ màn 1-1.
+- **Kiểm tra.** `tests/guard.test.mjs` (12 bài), `npm run test:ui:guard` (5 bài chơi bằng chạm ở bốn cỡ màn hình), người chơi tự động `tests/fixtures/guard-bot.mjs` thắng cả 50 màn, vài màn cuối khu cần nâng cấp cây trước.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu, nghe âm thanh bằng tai, lưu tài khoản trên máy chủ thật. Độ khó mới cân bằng bằng máy chơi tự động, chưa có người chơi thử. Không thay APK.
 
 ## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR 27)
 

@@ -19,6 +19,7 @@
     "test:ui": "node --test scripts/check-release-ui.mjs",
     "test:ui:assets": "node --test scripts/check-assets.mjs",
     "test:ui:islands": "node --test scripts/check-islands.mjs",
+    "test:ui:guard": "node --test scripts/check-guard.mjs",
     "test:ui:all": "node scripts/check-ui.mjs"
   },
   "devDependencies": {
