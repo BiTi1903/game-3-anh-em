@@ -1,17 +1,17 @@
-import {present} from './frame-meter.js?v=6839b91792aa';
-import {nightScore} from './score.js?v=6839b91792aa';
-import {spread,prepareGpu} from './steps.js?v=6839b91792aa';
-import {frameBudget} from './frame-budget.js?v=6839b91792aa';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=6839b91792aa';
-import * as T from './three.module.min.js?v=6839b91792aa';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=6839b91792aa';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=6839b91792aa';
-import {mazeActions} from './maze-actions.js?v=6839b91792aa';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=6839b91792aa';
-import {hands} from './hands.js?v=6839b91792aa';
-import {ic} from './art.js?v=6839b91792aa';
-import {clay,grade,place} from './clay.js?v=6839b91792aa';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=6839b91792aa';
+import {present} from './frame-meter.js?v=62770e8a33e4';
+import {nightScore} from './score.js?v=62770e8a33e4';
+import {spread,prepareGpu} from './steps.js?v=62770e8a33e4';
+import {frameBudget} from './frame-budget.js?v=62770e8a33e4';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=62770e8a33e4';
+import * as T from './three.module.min.js?v=62770e8a33e4';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=62770e8a33e4';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=62770e8a33e4';
+import {mazeActions} from './maze-actions.js?v=62770e8a33e4';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=62770e8a33e4';
+import {hands} from './hands.js?v=62770e8a33e4';
+import {ic} from './art.js?v=62770e8a33e4';
+import {clay,grade,place} from './clay.js?v=62770e8a33e4';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=62770e8a33e4';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={

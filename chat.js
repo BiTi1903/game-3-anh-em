@@ -1,4 +1,4 @@
-import {animals} from './sticker-book.js?v=6839b91792aa';
+import {animals} from './sticker-book.js?v=62770e8a33e4';
 export const EMOTES={
  ...Object.fromEntries(animals.map(a=>[a.key,['',a.name]])),
  cry:['','Khóc'],sad:['','Buồn'],smirk:['','Nhếch mép'],laugh:['','Cười'],

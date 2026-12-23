@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=6839b91792aa';
-import {tube} from './pet-look.js?v=6839b91792aa';
-import {opal,auraTime,five} from './pet-aura.js?v=6839b91792aa';
+import * as T from './three.module.min.js?v=62770e8a33e4';
+import {tube} from './pet-look.js?v=62770e8a33e4';
+import {opal,auraTime,five} from './pet-aura.js?v=62770e8a33e4';
 
 // Coat and fins of the fish of the highest rank. The sculptor of reef-models
 // builds head, trunk and skeleton. This file replaces every fin with long,

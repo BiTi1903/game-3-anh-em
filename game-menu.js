@@ -1,6 +1,6 @@
-import {symbol} from './symbols.js?v=6839b91792aa';
-import {places} from './places.js?v=6839b91792aa';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=6839b91792aa';
+import {symbol} from './symbols.js?v=62770e8a33e4';
+import {places} from './places.js?v=62770e8a33e4';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=62770e8a33e4';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  cards:'<rect x="4" y="3" width="14" height="20" rx="3" fill="#70b7ff" transform="rotate(-15 11 13)"/><g transform="rotate(12 17 15)"><rect x="10" y="4" width="15" height="21" rx="3" fill="white"/><path d="M17 20q-9-8-4-10 2-1 4 2 4-5 6 0 1 3-6 8" stroke="none" fill="#f74768"/></g>',
@@ -14,7 +14,7 @@ export function icon(key){
  return pictures[key]?'<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="#142d56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+pictures[key]+'</svg>':symbol(key)
 }
 const guides={
- guard:'Trồng cây chặn quái từ bên phải. Chạm Mochi để đánh toàn vườn.',
+ guard:'Trồng cây để chặn quái đi từ bên phải. Trồng cùng loại lên nhau để cây lên sao. Gọi Pet khi nguy cấp.',
  map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
  bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
  maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
@@ -43,6 +43,6 @@ export function gameMenu(act,others,offline){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('guard','Vườn Hộ Vệ','Thủ vườn','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
+  card('guard','Vườn Hộ Vệ','50 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
   row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+'</div>'
 }

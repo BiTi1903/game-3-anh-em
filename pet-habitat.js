@@ -1,23 +1,23 @@
-import {whenIdle} from './render-idle.js?v=6839b91792aa';
-import {outingScene} from './outing-scene.js?v=6839b91792aa';
-import {changeCharm} from './island-companion.js?v=6839b91792aa';
-import {present} from './frame-meter.js?v=6839b91792aa';
-import {park} from './park.js?v=6839b91792aa';
-import * as T from './three.module.min.js?v=6839b91792aa';
-import {studio,group} from './models.js?v=6839b91792aa';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=6839b91792aa';
-import {constrained} from './render.js?v=6839b91792aa';
-import {offscreen} from './preview-queue.js?v=6839b91792aa';
-import {picture} from './picture.js?v=6839b91792aa';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=6839b91792aa';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=6839b91792aa';
-import {assemble} from './model-pack.js?v=6839b91792aa';
-import {loadModel,readyModel} from './model-store.js?v=6839b91792aa';
-import {petAura,auraTime} from './pet-aura.js?v=6839b91792aa';
-import {petGrowth} from './pets.js?v=6839b91792aa';
-import {petGrade} from './pet-traits.js?v=6839b91792aa';
-import {prismScale} from './pet-prism.js?v=6839b91792aa';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=6839b91792aa';
+import {whenIdle} from './render-idle.js?v=62770e8a33e4';
+import {outingScene} from './outing-scene.js?v=62770e8a33e4';
+import {changeCharm} from './island-companion.js?v=62770e8a33e4';
+import {present} from './frame-meter.js?v=62770e8a33e4';
+import {park} from './park.js?v=62770e8a33e4';
+import * as T from './three.module.min.js?v=62770e8a33e4';
+import {studio,group} from './models.js?v=62770e8a33e4';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=62770e8a33e4';
+import {constrained} from './render.js?v=62770e8a33e4';
+import {offscreen} from './preview-queue.js?v=62770e8a33e4';
+import {picture} from './picture.js?v=62770e8a33e4';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=62770e8a33e4';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=62770e8a33e4';
+import {assemble} from './model-pack.js?v=62770e8a33e4';
+import {loadModel,readyModel} from './model-store.js?v=62770e8a33e4';
+import {petAura,auraTime} from './pet-aura.js?v=62770e8a33e4';
+import {petGrowth} from './pets.js?v=62770e8a33e4';
+import {petGrade} from './pet-traits.js?v=62770e8a33e4';
+import {prismScale} from './pet-prism.js?v=62770e8a33e4';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=62770e8a33e4';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
