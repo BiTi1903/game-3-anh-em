@@ -1,20 +1,9 @@
 // Rebuild the four map thumbnails and the five garden terraces with
 // node scripts/island-atlas.mjs after changing public/pet-islands.js or
 // public/clay.js. The map then shows the island you land on.
-import {chromium} from 'playwright-core';
-import {readFile,writeFile} from 'node:fs/promises';
-import {resolve,sep} from 'node:path';
+import {atlasPage,savePicture} from './atlas-page.mjs';
 
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-try{
- const page=await browser.newPage(),origin='http://127.0.0.1:3118/',dir=resolve('public');
- await page.route('**/*',async r=>{
-  const url=r.request().url(),file=resolve(dir,url.slice(origin.length));
-  if(url===origin)return r.fulfill({contentType:'text/html',body:'<body></body>'});
-  if(!url.startsWith(origin)||!file.startsWith(dir+sep))return r.abort();
-  return r.fulfill({contentType:file.endsWith('.js')?'application/javascript':'image/webp',body:await readFile(file)})
- });
- await page.goto(origin);
+await atlasPage(async page=>{
  const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
   const {buildIsland,wobble}=await import('./pet-islands.js');
@@ -107,6 +96,6 @@ try{
   return {haven:list,'haven-wide':wide,grove:terraces}
  });
  for(const [name,urls] of Object.entries(pictures))for(const [i,url] of urls.entries()){
-  await writeFile('public/art/'+name+'-'+i+'.webp',Buffer.from(url.split(',')[1],'base64'))
+  await savePicture(name+'-'+i,url)
  }
-}finally{await browser.close()}
+},{webgl:true});

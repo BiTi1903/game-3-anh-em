@@ -45,7 +45,6 @@
 .pair.single canvas{transform:none}
 .pair.single:before{width:40%}
 #gate .sheet{width:100%;position:relative;border:0;background:#fff8eb;border-radius:28px;padding:26px 22px 14px}
-#gate .tag{width:fit-content;background:#167abc;color:white;font-size:11px;letter-spacing:1.6px;border-radius:22px;padding:5px 13px;margin:0 auto 7px}
 #gate h1{font:normal 26px/1.2 Nunito;text-align:center;letter-spacing:-.5px}
 #gate .subtitle{font:15px/1.4 Text,sans-serif;text-align:center;margin:6px auto 14px;color:#42607d;text-wrap:balance}
 #gate .sheet h1{-webkit-text-stroke:0;text-shadow:none}
@@ -61,10 +60,8 @@
 #gate .sun,#gate .sea{width:100%;color:#4c2d1d;font-size:18px;display:flex;justify-content:center;align-items:center;gap:.5em;min-height:50px;margin:16px 0 0;padding:8px;border:2px solid #58331f;background:#ffd242;border-radius:16px}
 #gate .sun span,#gate .sea span{font:22px/1 system-ui}
 #gate .sea{background:#2ca6e9;color:white;border-color:#153862}
-#gate #migrate,#gate #goBack{display:flex;width:100%;margin:15px auto -5px;color:#34618a;text-decoration:underline;text-underline-offset:3px;font:14px Text;min-height:40px}
+#gate #goBack{display:flex;width:100%;margin:15px auto -5px;color:#34618a;text-decoration:underline;text-underline-offset:3px;font:14px Text;min-height:40px}
 #gate form small{display:block;margin-top:4px;font:12px/1.4 Text}
-#gate .guestOption{display:flex;align-items:center;gap:10px;margin-top:8px;font:14px Text}
-#gate input#fromGuest{width:20px;height:20px}
 #firstFit{width:min(100%,480px);height:min(100%,904px);min-height:545px;display:grid;grid-template-rows:auto minmax(165px,1fr) minmax(335px,55%);position:relative}
 .firstTitle{display:flex;align-items:center;justify-content:space-between;color:white;text-shadow:1px 1px 7px #104685}
 #gate .firstTitle h1{font-size:24px}
@@ -109,7 +106,7 @@
 .cuts button{background:white;border:1px solid #acd0e6;min-height:37px}
 #gate #firstFit .sun{margin-top:10px;flex-shrink:0;min-height:46px;font-size:17px}
 #people3 button{max-width:152px}
-.choice-grid,#people3{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center}
+#people3{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center}
 @media(min-width:760px) and (min-aspect-ratio:11/10){
  .welcome{width:min(100%,930px);display:grid;grid-template-columns:1fr 410px;gap:5%}
  #gate #brand{width:100%;max-width:480px}
@@ -126,7 +123,7 @@
  #gate .sheet{padding:21px 16px 10px}
  #gate .subtitle{margin:5px auto 8px;font-size:14px}
  .pair{height:24dvh}
- .shortHero #mark,.shortHero .tag{display:none}
+ .shortHero #mark{display:none}
  #gate .sea,#gate .sun{min-height:45px;font-size:16px}
  #gate h1{font-size:23px}
  .part{padding-top:5px}
@@ -138,7 +135,6 @@
  #gate{padding:8px 12px 14px}
  .welcome{width:min(100%,820px);display:grid;grid-template-columns:1fr 354px;gap:3%}
  #gate .sheet{padding:12px 15px}
- #gate .tag{display:none}
  #gate h1{font-size:21px}
  #gate .subtitle{font-size:13px;margin:3px auto}
  #gate .sea,#gate .sun{min-height:39px;margin-top:11px;font-size:16px;padding:4px}

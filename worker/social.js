@@ -4,7 +4,7 @@ import {equippedCharm} from '../public/pet-traits.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
-import {answer,error,limit,slots} from './responses.js';
+import {answer,error,limit,slots,reader} from './responses.js';
 
 const publicIds=new Map();
 async function publicId(id){
@@ -18,7 +18,7 @@ async function publicId(id){
 // outside the six-character space used by join, sync and public invitations.
 export async function roomMember(db,uid,code,kind){
  if(typeof code!=='string'||!/^[A-Z0-9]{6}$/.test(code))return null;
- const sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const sql=reader(db);
  const now=Date.now();
  let member,key,voiceKey;
  if(kind==='pool'||kind==='tienlen'){
@@ -52,7 +52,7 @@ export async function roomChat(req,db,d){
  const membership=await roomMember(db,uid,d.code,d.kind);
  if(!membership)return error('Bạn đã rời phòng.',403);
  const {member,key}=membership;
- const sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const sql=reader(db);
  const now=Date.now(),cut=now-chatLifetime;
  const me=await publicId(uid);
  const text=chatText(d.text);
@@ -111,7 +111,7 @@ async function requestHost(sql,friend,now){
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
 async function gardenVisit(db,d,uid,me,now){
- const sql=(q,...args)=>db.prepare(q).bind(...args).first();
+ const sql=reader(db);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
  const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
   FROM (SELECT id,data FROM player_saves ORDER BY updated DESC LIMIT 32)`);
@@ -179,7 +179,7 @@ export async function plazaRoom(req,db,d){
   if(reason)return error(reason,409)
  }
  const target=typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
- const sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const sql=reader(db);
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);
  const kind=['arena','maze','photo','kitchen','caro','tienlen','pool'].includes(d.roomKind)?d.roomKind:'arena';
  let activeUsers=[],chat=[],asks=[],seen={};

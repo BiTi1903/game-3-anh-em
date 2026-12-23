@@ -56,8 +56,6 @@
 .preferences .giftForm{display:flex;gap:6px;align-items:center;margin-top:4px}
 .preferences .giftForm input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1.5px solid #96bdd9;background:#fff;font:14px Nunito;color:#143b57}
 .preferences .giftForm button{flex:none;min-width:74px;padding-inline:14px}
-@keyframes questDot{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
-
 @media(max-width:420px){
  #modal:has(.arenaGrid) .modal-head{padding:8px}
  #modal:has(.arenaGrid) h2{font-size:16px}
@@ -77,11 +75,6 @@
 #modal #swatch10 [data-state=sale] small{color:#975508;background:#fff1c8;border-radius:5px;padding:1px}
 #modal #swatch10 [data-state=owned] small{color:#076747}
 #modal #swatch10 [data-state=locked] small{color:#583692}
-#modal.petsView #types10{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
-#modal.petsView #types10 button{white-space:normal;min-width:0;height:auto;min-height:34px;padding:3px}
-#modal.petsView #swatch10.illustrated button{height:clamp(93px,14dvh,137px)}
-#modal.petsView #swatch10 canvas{min-height:0;flex:1}
-#modal.petsView .mirror button[hidden]{display:none}
 #modal.posesView .mirror canvas{touch-action:none}
 @media(max-width:385px){
  #modal.custom10 .modal-head{padding:4px 6px;gap:4px}
@@ -91,10 +84,6 @@
  #modal.custom10 #swatch10.illustrated:not(.catalog) button{height:101px;font-size:12px}
  #modal.custom10 .wardBuy button{padding:3px}
  #modal.custom10 .wardBuy [data-room=earn]{font-size:12px}
-}
-@media(orientation:landscape) and (max-height:400px){
- #modal.petsView #types10{grid-template-columns:repeat(4,minmax(0,1fr))}
- #modal.petsView #types10 button{font-size:11px;line-height:1.12}
 }
 /* Sticky actions stay outside the scrolling controls and the plan itself pans. */
 #modal.panSheet[open]{display:flex;flex-direction:column;overflow:hidden}

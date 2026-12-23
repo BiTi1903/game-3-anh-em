@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Dọn code dư, code trùng và file rác (PR 32)
+
+Không đổi cách chơi, hình ảnh hay bản lưu.
+
+- **Ảnh không dùng:** xóa `crew`, `habitats`, `moon-palace`, `planter`, `sky-orchard`, `terraces` trong `public/art` (1,6 MB).
+- **APK cũ:** xóa bản 3.3, 3.3.1 và 3.3.2 trong `public` (1,0 MB), không còn chỗ nào dẫn tới. Giữ `anh-3.apk`, `3 Anh Em.apk`, 3.4.0 và 3.5.0 vì bước phát hành hoặc bài test có kiểm tra.
+- **CSS của màn hình đã bỏ:** xóa hơn 200 quy tắc (17 KB) như quán cũ, bảng chọn trò cũ, thanh lọc cá cũ, nút chụp chung cũ, và 4 hiệu ứng động không ai gọi.
+- **Hàm không ai gọi:** `temperaments`, `stationX`, `atHome`, `groupNames`, `dishTitle`, một âm thanh và hai biểu tượng.
+- **Code trùng gộp lại:** `mergeProgress` dùng chung phần gộp với `mergePartial` (`public/save-merge.js`), động tác bơi dùng chung một hàm `swim` (`public/reef-models.js`), máy chủ dùng chung `answer`, `error`, `reader` (`worker/responses.js`), năm script vẽ ảnh dùng chung `scripts/atlas-page.mjs`.
+- Đã chạy lint, build, đóng gói thử Worker, 236 bài test liên quan, 12 kịch bản giao diện. 6 bài hỏng trong nhóm này đã hỏng sẵn trên `main`, giống hệt bản cũ. So kiểu hiển thị của từng phần tử giữa CSS cũ và mới ở 294 trạng thái màn hình (điện thoại dọc, ngang, máy tính): không khác. Ảnh do script vẽ ra giống từng byte. Danh sách file game tải về máy không đổi.
+- Còn lại: phần chỉ bài test cũ dùng (quán cũ trong `tests/fixtures/legacy`, kho Firestore cũ, các nhánh `db.storage` ở máy chủ), muốn xóa phải bỏ luôn các bài test đó. File của các bản phát hành trước vẫn còn trên nhánh `gh-pages`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, phòng online thật. Không thay APK.
+
 ## 23/12/2026 · Làm gọn Đảo San Hô, thêm cách kiếm điểm vườn, giao diện máy tính không còn kéo giãn (PR 31)
 
 - **Cách kiếm điểm vườn.** Bảng mới trong Đảo Mây (`scoreGuide` trong `public/pet-farm.js`), mở từ "Hành trình lên mây" hoặc dấu ?: điểm đang có, còn bao nhiêu tới điểm sau, 3 quy tắc, số chậu cần hái cho một điểm theo từng cây. Số lấy từ công thức thật, đổi công thức thì bảng đổi theo. Cách tính điểm không đổi.

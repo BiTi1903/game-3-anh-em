@@ -1,7 +1,7 @@
 /* Shared minimum targets. Short screens keep the map in its own column. */
 :root{--tap:44px}
 @media(max-width:360px),(max-height:370px){:root{--tap:40px}}
-body #modal.farmView .skyFarm :is(header,nav,.petInfo,.gardenPage,.farmPopup) button:not(.wanderer,.isle,[data-farm=plot],.sitePoint),
+body #modal.farmView .skyFarm :is(header,nav,.petInfo,.gardenPage,.farmPopup) button:not(.wanderer,.isle,[data-farm=plot]),
 body #modal.custom10 :is(.mirror button,.chooseHands,.filterToggle,#categories10 button,#types10 button),
 body #modal .exit,
 body #tableGames .lagoon dialog :is(button,summary){
@@ -274,8 +274,6 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 .skyFarm .pastGoals summary{padding:10px 14px;border:1.5px solid #b0cbd6;border-radius:14px;background:#f0f7fa;color:#1d4e6b;font:800 14px/1.2 Nunito,sans-serif;cursor:pointer}
 .skyFarm .pastGoals[open] summary{margin-bottom:8px;background:#e4f1f6;border-color:#8db6c7}
 .skyFarm .unlockLine{grid-template-columns:40px minmax(0,1fr);padding:6px;border-radius:12px;gap:10px}
-.skyFarm .unlockLine.upcoming{background:#fff2c7}
-.skyFarm .unlockLine.upcoming b{background:#ffcc63}
 .skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
 .skyChart .isle.unopened .islePreview{filter:grayscale(.95);opacity:.67}
 .skyChart .isle.unopened .isleName{background:#415b70}
@@ -553,10 +551,8 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .trialList>div>span{flex:1;min-width:0}
 .skyFarm .trialList progress{display:block;width:100%;height:8px;margin:4px 0}
 .skyFarm .profileHeader{position:sticky;top:0;z-index:2;display:grid;gap:6px;background:#fffdf3;padding:4px 0 8px}
-.skyFarm .profileTop{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:5px}
 .skyFarm .profileNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #modal.farmView .skyFarm .profileHeader button{font-size:clamp(11px,2vmin,14px);padding:4px 8px;line-height:1.15;min-height:36px;min-width:0}
-#modal .skyFarm .profileTop button{background:#eef7fb;border-color:#a5cadb;color:#1d4e66}
 #modal .skyFarm .profileNav [aria-pressed=true]{background:#245a72;color:white;border-color:#246882}
 .skyFarm .profileBody{display:grid;gap:9px;text-align:left;min-width:0;align-content:start}
 .skyFarm .profileBody .petCard{display:grid;gap:8px;padding:10px 11px;border-radius:15px;background:#f7fbf8;border:1px solid #d7e7df}
@@ -576,9 +572,8 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm :is(button,input),.lagoon :is(button,input){font-family:Nunito,sans-serif;line-height:1.35}
 .tripClock{font-variant-numeric:tabular-nums}
 #modal .atHome.caring header{opacity:0;pointer-events:none}
-.skyFarm .profileBody :is(.farmTools,.atlasHeading,.favorite,.bond){margin:0}
+.skyFarm .profileBody :is(.farmTools,.atlasHeading,.bond){margin:0}
 .skyFarm .profileBody>.farmTools{display:flex}
-.skyFarm .profileBody .favorite,.skyFarm .profileBody .restHint{padding:6px;border-radius:12px;background:#e5f3ef}
 .skyFarm .profileBody .farmTools button{min-width:0;white-space:normal}
 .skyFarm .expedition.onTrip{display:block;max-width:590px;margin-inline:auto}
 .skyFarm .expedition .trailTask{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:9px;align-items:center;background:#ebf7f0;border:1px solid #acd2c7;padding:8px}

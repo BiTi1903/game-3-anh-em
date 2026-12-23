@@ -5,7 +5,7 @@ import {publicSettings} from './settings.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
 import {roomChat,plazaRoom} from './social.js';
-import {answer,error,limit,slots} from './responses.js';
+import {answer,error,limit,slots,reader} from './responses.js';
 import {handleProfile} from './profiles.js';
 import {kitchenRoom} from './pantry.js';
 import {duelApi,recordPoints} from './ranked.js';
@@ -139,7 +139,7 @@ export async function room(req,db){
  }
  else delete d.uid;
  const t=Date.now(),cut=t-50000,code=String(d.code||'').toUpperCase();
- const sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const sql=reader(db);
  d.payout=d.payout===true&&!!db.batch&&!db.storage;
  const token=d.uid?crypto.randomUUID():null;
  const profile=token?player(d,t,token):null;

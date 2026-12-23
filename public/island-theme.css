@@ -48,7 +48,6 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 #kitchen .panBar button{min-height:41px}
 #kitchen .info3{max-width:min(72%,410px)}
 #kitchen .panDot{box-shadow:0 0 0 2px #142932aa,0 0 0 4px #fff9}
-#kitchen .panDot.touched{background:#7af1ca;transform:scale(1.6)}
 @media(max-width:414px){#kitchen .panTop{gap:2px;padding:3px}#kitchen .panTop button{padding:3px 5px;font-size:12px;min-width:33px}}
 @media(max-height:400px){#kitchen .panTop{width:max-content;max-width:94%;padding:2px}#kitchen .panTop button{min-height:32px}}
 #modal .quality small{display:block;margin-top:9px;color:#275876;font-size:13px}

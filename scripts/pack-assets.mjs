@@ -12,11 +12,11 @@ const rules=[
  ['outfit',code('atelier|closet|couture|doll|fabric|fashion-scenes|festival|finery|gala|legends|moon-fashion|outfit-sets|runway|voyage|wardrobe[a-z-]*|wedding')],
  ['hero',/^art\/portraits\./],
  ['hero',code('avatar-stage|creator|figure|garment-colors|models|sculpt-data|skin')],
- ['pets',/^art\/(model\/|coast\.|habitats\.|haven-|island-turf\.|pet-)/],
+ ['pets',/^art\/(model\/|coast\.|haven-|island-turf\.|pet-)/],
  ['pets',code('dragon|guardians|island-pets|pets?|pet-[a-z-]+')],
  ['reef',/^art\/(lagoon|pearls|reef-[a-z]+)\./],
  ['reef',code('aquarium|fish[a-z-]*|reef[a-z-]*')],
- ['garden',/^art\/(farm-icons|fruit-|grove-|orchard|planter|seedlings|star-fx|terraces?)/],
+ ['garden',/^art\/(farm-icons|fruit-|grove-|orchard|planters-|seedlings|star-fx|terrace\.)/],
  ['garden',code('farm[a-z-]*|garden[a-z-]*|orchard|planters')],
  ['kitchen',/^art\/cook\./],
  ['kitchen',code('kitchen[a-z-]*|pantry[a-z-]*|restaurant[a-z-]*|recipes|food-art|meal-model|dish-reward')]

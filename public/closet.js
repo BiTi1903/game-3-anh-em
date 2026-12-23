@@ -5,7 +5,6 @@ export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0x
 export const fabrics=[0,0xf36892,0x43a0d3,0x69be93,0xffaf37,0xbb84ee,0x243351,0xed4645,0xfffbec,0x19c5ca,0xff8970,0x945635,0x7d93eb,0x48504d,0x94c741,0xe3cee8];
 export const eyes=[0x422738,0x7e4022,0x1c6993,0x257957,0x6a409c,0xb24967,0x3e445e];
 export const makeup=[0x713430,0xc75b52,0xd63f56,0xd97692,0xa54b79,0xbe292d];
-export const groupNames=['Tóc','Khuôn mặt','Trang điểm','Trang phục','Phụ kiện','','Pet','Đồ troll','Tạo dáng','Trang sức'];
 export const options=[
  [0,'Kiểu tóc','Tóc ngắn|Bob|Hai búi|Tóc dài|Vuốt lệch|Xoăn|Đuôi ngựa|Tết đôi|Dựng gió|Băng đội trưởng|Lọn xoáy|Búi chuông',null,2],
  [-1,'','Gốc',null,1],

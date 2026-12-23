@@ -142,11 +142,8 @@
 }
 
 /* Let both local and connected players reach every kitchen action. */
-#kitchen .panTop .panInvite{margin-right:4px}
 #kitchen .panTop button{touch-action:manipulation}
 @media(max-width:530px){
- #kitchen .panTop .panInvite+.code3{display:none}
- #kitchen .panTop .panInvite{display:inline;margin:0}
  #kitchen .panTop{gap:3px;justify-content:space-between}
  #kitchen .panTop button{min-height:37px;min-width:32px;padding-inline:5px}
  #kitchen #gameChatToggle{margin:0;flex-basis:37px}
