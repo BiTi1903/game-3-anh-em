@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=ee8235ebe19b';
-import {amount as resource} from './resources.js?v=ee8235ebe19b';
-import {art,farmIcon} from './farm-art.js?v=ee8235ebe19b';
-import {time,timer,button} from './farm-controls.js?v=ee8235ebe19b';
-import {eggName} from './discoveries.js?v=ee8235ebe19b';
-import {outings} from './island-games.js?v=ee8235ebe19b';
-import {traits,petDiet} from './pet-traits.js?v=ee8235ebe19b';
+import {serverNow} from './clock.js?v=fca3f420f878';
+import {amount as resource} from './resources.js?v=fca3f420f878';
+import {art,farmIcon} from './farm-art.js?v=fca3f420f878';
+import {time,timer,button} from './farm-controls.js?v=fca3f420f878';
+import {eggName} from './discoveries.js?v=fca3f420f878';
+import {outings} from './island-games.js?v=fca3f420f878';
+import {traits,petDiet} from './pet-traits.js?v=fca3f420f878';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=ee8235ebe19b';
+ crops,gates,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=fca3f420f878';
 
 export function completedJobs(jobs,now){
  let count=0;
@@ -66,7 +66,7 @@ export function dishes(f,k,level,name,profile=false){
 export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face}){
   if(!level)return '';
   const {crop:seed}=habitats[zone];
-  const canAssign=!away(f,k)&&f.harvests>=2;
+  const canAssign=!away(f,k)&&f.harvests>=gates.cook;
   const activities=canAssign&&activityPet===k;
   const label=(f.discoveries[zone]===farmDay(serverNow())?'✓ ':'')+outings[zone];
   const switcher=canAssign?button('activities',activities?'Món ăn':'Hoạt động',k,false,'activityLink'):'';

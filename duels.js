@@ -1,19 +1,19 @@
-import {turnMs} from './turn-clock.js?v=ee8235ebe19b';
-import {tableExp} from './experience.js?v=ee8235ebe19b';
-import {portrait3d} from './doll.js?v=ee8235ebe19b';
-import {roomHeaders,offline} from './profile.js?v=ee8235ebe19b';
-import {side,winningLine} from './caro.js?v=ee8235ebe19b';
-import {mazeLevels} from './arena-config.js?v=ee8235ebe19b';
-import {aquarium} from './aquarium.js?v=ee8235ebe19b';
-import {petLevel} from './farm.js?v=ee8235ebe19b';
-import {places} from './places.js?v=ee8235ebe19b';
+import {turnMs} from './turn-clock.js?v=fca3f420f878';
+import {tableExp} from './experience.js?v=fca3f420f878';
+import {portrait3d} from './doll.js?v=fca3f420f878';
+import {roomHeaders,offline} from './profile.js?v=fca3f420f878';
+import {side,winningLine} from './caro.js?v=fca3f420f878';
+import {mazeLevels} from './arena-config.js?v=fca3f420f878';
+import {aquarium} from './aquarium.js?v=fca3f420f878';
+import {petLevel} from './farm.js?v=fca3f420f878';
+import {places} from './places.js?v=fca3f420f878';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
 // Solo games rank by stages cleared, then by time.
 const stageUnit={color:'ải',mazeSolo:'ải',guard:'đợt'};
 const islandBoards={
- farm:{value:r=>r.score+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
+ farm:{value:r=>r.score.toLocaleString('vi-VN')+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
  pets:{value:r=>r.score+' Pet',stats:r=>'Tổng cấp '+r.extra,note:'Xếp theo số Pet đã có. Bằng nhau xét tổng cấp Pet.'},
  fish:{value:r=>r.score+' loài',stats:r=>'Bể cấp '+r.extra,note:'Xếp theo số loài cá đã gặp. Bằng nhau xét cấp bể.'}
 };

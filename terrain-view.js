@@ -1,4 +1,4 @@
-import {Vector3} from './three.module.min.js?v=ee8235ebe19b';
+import {Vector3} from './three.module.min.js?v=fca3f420f878';
 
 export const minIslandZoom=.78;
 export const minIslandPitch=.088,maxIslandPitch=.66,defaultIslandPitch=.66;
@@ -35,18 +35,19 @@ export function islandFrame(width,height,rank=1,tools=true){
   // Leave room above the island for the fixed care card, even when closed.
   lift:.29+(tools?half*Math.min(.24,120/height):0)}
 }
-// The baked pictures of scripts/island-atlas.mjs, seen at the same tilt. `x` and
+// The baked pictures of scripts/island-atlas.mjs, one for each island and rank,
+// seen at the same tilt. `x` and
 // `y` are half the width and height they cover and `up` raises their centre.
 export const islandShots={
- tall:{name:'haven-',rx:2.81,rz:3.36,x:3.7,y:3.7,up:.6,width:480,height:480},
- wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.35,y:3.7,up:.6,width:960,height:560}
+ tall:{name:'haven-',rx:2.81,rz:3.36,x:3.925,y:3.925,up:.825,width:480,height:480},
+ wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.73,y:3.925,up:.825,width:960,height:560}
 };
 // The coast and everything on it is placed at a multiple of the radii, so a
 // picture stretched by the ratio of the radii lands on the same coast.
 export function islandPicture(area,width,height,rank,tools){
  const {half,rx,rz,lift}=islandFrame(width,height,rank,tools),unit=height/(2*half);
  const shot=islandShots[rx/rz>1.1?'wide':'tall'],w=2*shot.x*unit*rx/shot.rx,h=2*shot.y*unit*rz/shot.rz;
- return {src:'art/'+shot.name+area+'.webp',width:w,height:h,
+ return {src:'art/'+shot.name+area+'-'+(rank||1)+'.webp',width:w,height:h,
   left:(width-w)/2,top:(half+lift)*unit-h*(shot.y+shot.up)/(2*shot.y),
   // The open water around the coast, read from the finished scene.
   sea:seas[area===3?1:0].map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}

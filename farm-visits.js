@@ -1,19 +1,19 @@
-import {serverNow} from './clock.js?v=ee8235ebe19b';
-import {farmIcon} from './farm-art.js?v=ee8235ebe19b';
-import {glyph} from './scene-ui.js?v=ee8235ebe19b';
-import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=ee8235ebe19b';
-import {potStyle,sprout,produce} from './planters.js?v=ee8235ebe19b';
-import {afterPaint} from './after-paint.js?v=ee8235ebe19b';
-import {places} from './places.js?v=ee8235ebe19b';
-import {petGrade} from './pet-traits.js?v=ee8235ebe19b';
-import {gradeName} from './grade-name.js?v=ee8235ebe19b';
-import {habitatScene,previewIsland} from './pet-habitat.js?v=ee8235ebe19b';
+import {serverNow} from './clock.js?v=fca3f420f878';
+import {farmIcon} from './farm-art.js?v=fca3f420f878';
+import {glyph} from './scene-ui.js?v=fca3f420f878';
+import {grow,gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=fca3f420f878';
+import {potStyle,sprout,produce} from './planters.js?v=fca3f420f878';
+import {afterPaint} from './after-paint.js?v=fca3f420f878';
+import {places} from './places.js?v=fca3f420f878';
+import {petGrade} from './pet-traits.js?v=fca3f420f878';
+import {gradeName} from './grade-name.js?v=fca3f420f878';
+import {habitatScene,previewIsland} from './pet-habitat.js?v=fca3f420f878';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
 export function visits({visit,dialog,button,esc,user,popup,names,save}){
  const mount=afterPaint();
- let rosterScroll=0,view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,charms,sent,area=0,request=0;
+ let rosterScroll=0,view='visitLand',guestTank,viewer,scene,roster=[],friend,guest,charms,sent,earned=0,area=0,request=0;
  function reset(){
   request++;mount.cancel();scene?.dispose();scene=null;viewer?.stop();viewer=null
  }
@@ -46,9 +46,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
  function frame(body,caption=''){
   const tabs=[['visitLand',places.pets,farmIcon(3)],['visitGarden',places.farm,farmIcon(0)],['visitReef',places.fish,glyph('book')]];
   const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
-  const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn 25% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
+  const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn '+grow.friend+'% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
   const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">?</button>';
-  const actions=sent?'<b>✓ Đã giúp hôm nay</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng 2 phần',0,false,'gold');
+  const actions=sent?'<b>✓ Đã giúp hôm nay'+(earned?' · +'+points(earned)+' điểm vườn':'')+'</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng '+grow.gift+' phần',0,false,'gold');
   dialog(esc(friend.name),'<section class="visitStage">'+body+'</section>'+
    '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
    '<div class="visitActions">'+actions+'</div>'+
@@ -120,7 +120,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level,fishGrade}]=await Promise.all([
-    import('./reef.js?v=ee8235ebe19b'),import('./aquarium.js?v=ee8235ebe19b'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=fca3f420f878'),import('./aquarium.js?v=fca3f420f878'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
@@ -146,9 +146,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     const gained=receiveGifts(user,data.gifts);
     if(gained.length)save();
     roster=data.friends;
-    const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng 2 phần ăn'));
+    const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng '+grow.gift+' phần ăn'));
     dialog('Ghé thăm',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
-     '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm 25% thời gian chờ.</p>'+
+     '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm '+grow.friend+'% thời gian chờ.</p><p><b>+'+points(helping.points)+' điểm vườn mỗi bạn · Hôm nay còn '+helpsLeft(gardenState(user.farm),serverNow())+' bạn</b></p>'+
      (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit','<span class="friendInitial">'+esc([...a.name][0]||'?')+'</span><b>'+esc(a.name)+'</b><span>›</span>',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
     popup.scrollTop=rosterScroll;return
    }
@@ -156,9 +156,12 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     friend=roster[n];
     const data=await visit({garden:'visit',target:friend.id});
     if(!visible())return;
-    guestTank=data.reef;charms=data.charms;guest=gardenState(data.farm);sent=data.sent;area=Math.max(0,guest.layout.findIndex(row=>row.length));
+    guestTank=data.reef;charms=data.charms;guest=gardenState(data.farm);sent=data.sent;earned=0;area=Math.max(0,guest.layout.findIndex(row=>row.length));
    }else{
-    await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
+    const {day}=await visit({garden:op==='visitGift'?'gift':'water',target:friend.id});
+    // The help has arrived even if this window closed meanwhile.
+    earned=helpFriend(user,friend.id,day);
+    if(earned)save();
     if(!visible())return;
     sent=true;
     if(previous==='visitGarden'||previous==='visitReef'){await open(previous);return}

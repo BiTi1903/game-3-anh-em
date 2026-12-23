@@ -1,4 +1,5 @@
-import {mazeLevels} from './arena-config.js?v=ee8235ebe19b';
+import {numbers,derive} from './numbers.js?v=fca3f420f878';
+import {mazeLevels} from './arena-config.js?v=fca3f420f878';
 // A room code and level uniquely determine the paths and the opening in the boundary.
 // Levels no longer in the picker stay in this table: saves count them, and races
 // derive their layout from its length, which every client in a race must share.
@@ -180,7 +181,9 @@ export function garden(seed,level=1,race=false){
  return {start,gate,gateYaw,n,grid,cells,free,walk,wall,hit,escaped:p=>Math.hypot(p.x-gate.x,p.z-gate.z)<.44,rand}
 }
 export const timeCode=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-export const vanishMs=5000;
+export const maze=numbers('games.maze',{area:'games',title:'Mê cung · Tàng hình'},{hide:[5,'Tàng hình trong',{time:'s',min:1,max:120}],wait:[13,'Dùng lại sau',{time:'s',min:1,max:600}]});
+export let vanishMs;
+derive(()=>{vanishMs=maze.hide*1000});
 export const cleanPaint=text=>typeof text==='string'?
  [...text.normalize('NFC').replace(/[<>\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').trim()].slice(0,24).join('').trimEnd():'';
 

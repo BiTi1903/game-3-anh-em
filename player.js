@@ -1,5 +1,6 @@
-import {petLevel,gardenState} from './farm.js?v=ee8235ebe19b';
-import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=ee8235ebe19b';
+import {petLevel,gardenState} from './farm.js?v=fca3f420f878';
+import {purse} from './shop-numbers.js?v=fca3f420f878';
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=fca3f420f878';
 export function evolution(user,id=user.look[32]){
  if(!id||!offer(user,32,id).owned)return 0;
  return user.farm.awakened?.includes(id)?10:petLevel(user,id)-1
@@ -18,7 +19,7 @@ export function initialLook(hero){
  return look
 }
 export function player(data={}){
- const u={name:'Tân Binh',hero:0,xp:0,coins:0,gems:30,gun:Array.from({length:4},()=>[0,0,0]),
+ const u={name:'Tân Binh',hero:0,xp:0,coins:purse.coins,gems:purse.gems,gun:Array.from({length:4},()=>[0,0,0]),
   owned:Array(7).fill(0),sound:true,rounds:0,kills:0,wins:0,...data};
  delete u.assist;delete u.gunView;
  const old=u.hero;

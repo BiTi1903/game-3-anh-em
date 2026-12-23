@@ -1,18 +1,20 @@
-import {present} from './frame-meter.js?v=ee8235ebe19b';
-import {arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=ee8235ebe19b';
+import {present} from './frame-meter.js?v=fca3f420f878';
+import {derive} from './numbers.js?v=fca3f420f878';
+import {arena,arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=fca3f420f878';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=ee8235ebe19b';
-import {frameBudget} from './frame-budget.js?v=ee8235ebe19b';
-import {highRefreshCap} from './render.js?v=ee8235ebe19b';
-import {createArcade} from './arcade.js?v=ee8235ebe19b';
-export {preparePixel} from './arcade.js?v=ee8235ebe19b';
-import {nightScore} from './score.js?v=ee8235ebe19b';
-import {colors,defaults as names} from './art.js?v=ee8235ebe19b';
+import {restoreRoster} from './room-sync.js?v=fca3f420f878';
+import {frameBudget} from './frame-budget.js?v=fca3f420f878';
+import {highRefreshCap} from './render.js?v=fca3f420f878';
+import {createArcade} from './arcade.js?v=fca3f420f878';
+export {preparePixel} from './arcade.js?v=fca3f420f878';
+import {nightScore} from './score.js?v=fca3f420f878';
+import {colors,defaults as names} from './art.js?v=fca3f420f878';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
 };
-export const maxHealth=10,bulletSpeed=736,chargeLimit=2000;
+export let maxHealth,bulletSpeed,chargeLimit;
+derive(()=>{maxHealth=arena.health;bulletSpeed=arena.bullet;chargeLimit=arena.charge});
 export function miniMap(i){
  const [floor,c1,c2]=palettes[i];
  return '<svg aria-hidden="true" viewBox="0 0 1320 760"><rect width="1320" height="760" rx="65" fill="'+floor+'"/>'+maps[i].map(([x,y,w,h],k)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(k%2?c2:c1)+'" rx="6" stroke="#183654" stroke-width="12"/><path d="M'+(x+7)+' '+(y+10)+'h'+(w-14)+'" stroke="#fff9" stroke-width="8"/>').join('')+spawns.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="30" fill="'+(k?'#ef476f':'#139d5f')+'" stroke="#fff" stroke-width="10"/>').join('')+'</svg>'
@@ -40,7 +42,7 @@ function mountArcade(){
 }
 let boostId=0;
 export function boost(){
- if(game&&!paused&&game.time<=90&&!local.dead&&!local.sprint&&local.boosts>0&&local.used===boostId)boostId++
+ if(game&&!paused&&game.time<=arena.seconds&&!local.dead&&!local.sprint&&local.boosts>0&&local.used===boostId)boostId++
 }
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const norm=(x,y)=>{const d=Math.hypot(x,y)||1;return [x/d,y/d]};
@@ -58,13 +60,13 @@ function move(p,x,y,dt){
 }
 function createPlayer(data,i){
  const [x,y]=spawns[i];
- return {...data,x,y,fired:0,used:0,aimX:x<W/2?1:-1,aimY:0,dir:x<W/2?1:-1,health:maxHealth,boosts:2,sprint:0,vx:0,vy:0,inv:0,k:0,d:0,ammo:gunStats(data.gun).mag,reload:0,dead:0,wait:0,hurt:0}
+ return {...data,x,y,fired:0,used:0,aimX:x<W/2?1:-1,aimY:0,dir:x<W/2?1:-1,health:maxHealth,boosts:arena.dashes,sprint:0,vx:0,vy:0,inv:0,k:0,d:0,ammo:gunStats(data.gun).mag,reload:0,dead:0,wait:0,hurt:0}
 }
 function spawn(p){
  const others=game.p.filter(q=>q!==p&&!q.dead);
  const s=spawns.map(([x,y])=>({x,y})).sort((a,b)=>Math.min(...others.map(q=>distance(b,q)))-Math.min(...others.map(q=>distance(a,q))));
  if(p===local){angle=s[0].x<W/2?0:Math.PI;pitch=0}
- Object.assign(p,s[0],{hitAt:null,inv:1.4,health:maxHealth,boosts:2,sprint:0,vx:0,vy:0,ammo:gunStats(p.gun).mag,dead:0,reload:0,hurt:0,wait:0})
+ Object.assign(p,s[0],{hitAt:null,inv:arena.revive,health:maxHealth,boosts:arena.dashes,sprint:0,vx:0,vy:0,ammo:gunStats(p.gun).mag,dead:0,reload:0,hurt:0,wait:0})
 }
 function target(p,visible=true){
  return game.p.filter(q=>q.id!==p.id&&!q.dead&&(!visible||clear(p,q))).sort((a,b)=>distance(a,p)-distance(b,p))[0]
@@ -113,7 +115,7 @@ function swipe(dx,dy){
 const inHeight=h=>h>=.04&&h<=2.52;
 const aimedHeight=d=>shotY+Math.tan(pitch)*d*unit;
 function ready(){
- return game&&!paused&&game.time<=90&&game.time>0&&!local.dead&&!local.reload&&local.ammo>0&&!$('dialog').open
+ return game&&!paused&&game.time<=arena.seconds&&game.time>0&&!local.dead&&!local.reload&&local.ammo>0&&!$('dialog').open
 }
 function begin(source){
  if(ready()&&!charging)charging={source,since:performance.now()}
@@ -179,7 +181,7 @@ function remoteInput(id){
 }
 export function chargedShot(ms){
  const power=clamp((ms-150)/(chargeLimit-150),0,1);
- return {power,speed:bulletSpeed+580*power,damage:2+Math.round(4*power),radius:power?38+100*power:0}
+ return {power,speed:bulletSpeed+580*power,damage:arena.damage+Math.round(arena.charged*power),radius:power?38+100*power:0}
 }
 function fireShot(p,input,g){
  const [, ,ax,ay,fire,,,elevation=0,seq,ms,yaw,tilt]=input;
@@ -188,7 +190,7 @@ function fireShot(p,input,g){
  if(p.wait>0)return;
  if(modern)p.fired=seq;
  // Enforce the charge time on the host too. A delayed release may arrive early.
- const duration=modern?Math.min(ms,Math.max(0,((p.lastShot??90)-game.time)*1000+160)):0;
+ const duration=modern?Math.min(ms,Math.max(0,((p.lastShot??arena.seconds)-game.time)*1000+160)):0;
  const {speed,power}=chargedShot(duration);
  p.lastShot=game.time;
  p.wait=p.bot?.38-opts.arena*.012:g.delay;p.ammo--;p.inv=0;
@@ -219,7 +221,7 @@ function explode(b,direct){
   if(q.health===0){
    q.dead=2.5;q.d++;from.k++;emit(q,colors[q.hero],23);report.push({s:from.name+'  ✦  '+q.name,t:performance.now()});
    if(from===local)opts.tone(520,.2,1240);
-   if(from.k>=10)game.time=0
+   if(from.k>=arena.kills)game.time=0
   }
  }
 }
@@ -230,7 +232,7 @@ function step(dt){
    p.bot=true;p.name=names[p.hero]+' BOT';
   }
  }
- if(game.time>90)return;
+ if(game.time>arena.seconds)return;
  for(let p of game.p){
   const g=gunStats(p.gun);p.hurt=Math.max(0,p.hurt-dt);p.inv=Math.max(0,p.inv-dt);p.wait-=dt;
   const input=p.bot?botControl(p):p===local?ctrl:remoteInput(p.id);
@@ -243,7 +245,7 @@ function step(dt){
   p.sprint=Math.max(0,p.sprint-dt);
   if(request>p.used){
    p.used=request;
-   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=2;emit(p,'#fff66b',12);if(p===local)opts.tone(440,.21,1170)}
+   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=arena.dash;emit(p,'#fff66b',12);if(p===local)opts.tone(440,.21,1170)}
   }
   move(p,x,y,dt);if(Math.abs(ax)>.02)p.dir=Math.sign(ax);
   if(ax||ay){[p.aimX,p.aimY]=norm(ax,ay);p.pitch=clamp(elevation,-1,1)}
@@ -254,7 +256,7 @@ function step(dt){
  for(const m of game.med){
   if(m.cd>0){m.cd-=dt;continue}
   const p=game.p.find(p=>!p.dead&&p.health<maxHealth&&distance(p,m)<39);
-  if(p){p.health=Math.min(maxHealth,p.health+2);m.cd=14;emit(p,'#68ffb1');if(p===local)opts.tone(680,.22,1190)}
+  if(p){p.health=Math.min(maxHealth,p.health+arena.medkit);m.cd=arena.medkitWait;emit(p,'#68ffb1');if(p===local)opts.tone(680,.22,1190)}
  }
  game.bursts=game.bursts.filter(e=>e.at-game.time<.36);
  for(const b of game.b){
@@ -278,7 +280,7 @@ export function gameFrame(compact=false){
 export function receiveFrame(f){
  if(game&&f?.compact)f=restoreRoster(f,game.p);
  if(!opts||!game||opts.owner||!Array.isArray(f?.p)||!Array.isArray(f.b)||!Array.isArray(f.med)||!f.p.find(p=>p?.id===opts.me))return;
- if(f.b.length>96||!f.b.every(b=>b&&(b.bounced===undefined||typeof b.bounced==='boolean')&&[b.x,b.y,b.dx,b.dy,b.life,b.height??shotY,b.rise??0].every(Number.isFinite)&&(b.power==null||Number.isFinite(b.power)&&b.power>=0&&b.power<=1)&&Math.hypot(b.dx,b.dy)<bulletSpeed+581))return;
+ if(f.b.length>96||!f.b.every(b=>b&&(b.bounced===undefined||typeof b.bounced==='boolean')&&[b.x,b.y,b.dx,b.dy,b.life,b.height??shotY,b.rise??0].every(Number.isFinite)&&(b.power==null||Number.isFinite(b.power)&&b.power>=0&&b.power<=1)&&Math.hypot(b.dx,b.dy)<3600))return;
  if(!Array.isArray(f.bursts))f.bursts=[];
  if(f.bursts.length>64||!f.bursts.every(b=>b&&[b.x,b.y,b.height,b.power,b.at].every(Number.isFinite)&&b.power>=0&&b.power<=1))return;
  if(f.med.length>8||!f.med.every(m=>m&&[m.x,m.y,m.cd].every(Number.isFinite)))return;
@@ -304,7 +306,7 @@ function simulateGuest(dt){
   if(p.tx!=null){const moving=p===local&&(ctrl[0]||ctrl[1]);const alpha=1-Math.exp(-dt*(moving?3:17));p.x+=(p.tx-p.x)*alpha;p.y+=(p.ty-p.y)*alpha}
   if(p.hurt)p.hurt=Math.max(0,p.hurt-dt)
  }
- if(lag<clamp(frameGap*1.8,220,370)&&game.time<=90){
+ if(lag<clamp(frameGap*1.8,220,370)&&game.time<=arena.seconds){
   if(!local.dead){move(local,ctrl[0],ctrl[1],dt);if(ctrl[2])local.dir=Math.sign(ctrl[2])}
   for(const b of game.b)advanceShot(b,dt,blocks);game.b=game.b.filter(b=>b.life>0)
  }
@@ -381,7 +383,7 @@ function drawBattle({w,h,dt,now,dpr}){
   box(x-size*.5,y,size,7,4,'#19274d','#19274d',3);
   box(x-size*.5,y,size*clamp(p.health/maxHealth,0,1),7,4,p.inv?'#63faff':p.hurt?'#ffd334':'#ff5075')
  }
- if(!local.dead&&hit&&game.time<=90){
+ if(!local.dead&&hit&&game.time<=arena.seconds){
   ctx.save();ctx.translate(hit.x,hit.y);
   if(charging)chargeMeter(power);
   for(let i=0;i<4;i++){
@@ -390,12 +392,12 @@ function drawBattle({w,h,dt,now,dpr}){
   }
   dot(0,0,3,'#16254b');dot(0,0,2,aimed?'#ff6059':'#fff');ctx.restore()
  }
- if(game.time>90){
+ if(game.time>arena.seconds){
   const key=w+'x'+h;
   if(touchKey!==key){touchKey=key;touchMode=getComputedStyle(sticks.move.el).display!=='none'}
   label(opts.practice?'Luyện tập · Bia không bắn lại':arenaNames[opts.arena]+' · Pixel',w*.5,h*.325,clamp(w*.038,20,30),'#ffe678',w-24);
-  if(game.time>91.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,clamp(w*.018,15,20),'#fff',w-24);
-  else label('Giữ 2 giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,clamp(w*.018,15,20),'#ffea86',w-24)
+  if(game.time>arena.seconds+1.5)label(touchMode?'Vuốt để ngắm · Chạm nút đỏ để bắn':'WASD · Rê chuột ngắm · Nhấp trái bắn',w*.5,h*.62,clamp(w*.018,15,20),'#fff',w-24);
+  else label('Giữ '+String(chargeLimit/1000).replace('.',',')+' giây để bắn mạnh · Đạn nảy 1 lần',w*.5,h*.62,clamp(w*.018,15,20),'#ffea86',w-24)
  }
  damageMark(w,h);
  for(const e of fx){e.life-=dt;e.x+=e.dx*dt;e.y+=e.dy*dt}fx=fx.filter(e=>e.life>0)
@@ -407,11 +409,11 @@ function paint(dt,now){
  const dpr=Math.min(limit,window.devicePixelRatio||1,Math.sqrt(budget/(w*h)));
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
  if(renderer)drawBattle({w,h,dt,now,dpr});
- const secs=Math.min(90,Math.ceil(game.time));
+ const secs=Math.min(arena.seconds,Math.ceil(game.time));
  beat?.pulse(!paused&&opts.user.sound&&game.time>0,2,Math.min(local.health,secs/3));
- const txt=game.time>90?Math.ceil(game.time-90):local.dead?'Hồi sinh sau '+Math.ceil(local.dead):'';
+ const txt=game.time>arena.seconds?Math.ceil(game.time-arena.seconds):local.dead?'Hồi sinh sau '+Math.ceil(local.dead):'';
  hud('#count',txt);
- hud('#time',Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' · '+local.k+'/10');
+ hud('#time',Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' · '+local.k+'/'+arena.kills);
  hud('#ammo',local.reload>0?'Đang nạp…':local.ammo+' / '+gunStats(local.gun).mag);
  report=report.filter(r=>now-r.t<3000);hud('#feed',report.slice(-3).map(r=>r.s).join('\n'))
 }
@@ -451,7 +453,7 @@ export function startGame(config){
  if(list.length===1)for(let i=1;i<4;i++){const h=(list[0].hero+i)%4;list.push({id:i,bot:true,name:names[h]+' BOT',hero:h,look:[],gun:[0,0,0]})}
  blocks=maps[config.arena];
  corners=blocks.flatMap(([l,t,w,h])=>[{x:l-34,y:t-34},{x:l+w+34,y:t-34},{x:l-34,y:t+h+34},{x:l+w+34,y:t+h+34}]);
- game={p:list.map(createPlayer),time:93,b:[],bursts:[],med:[{x:287,y:345,cd:0},{x:1033,y:415,cd:0}]};
+ game={p:list.map(createPlayer),time:arena.seconds+3,b:[],bursts:[],med:[{x:287,y:345,cd:0},{x:1033,y:415,cd:0}]};
  local=game.p.find(q=>q.id===opts.me);angle=local.dir>0?0:Math.PI;pitch=0;
  charging=null;release=[0,0,0,0];mountArcade();
  elapsed=0;frameGap=85;rafActive=false;lastPaint=prev=latest=performance.now();

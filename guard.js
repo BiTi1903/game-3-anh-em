@@ -1,13 +1,13 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower} from './guard-data.js?v=ee8235ebe19b';
-import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating} from './guard-rules.js?v=ee8235ebe19b';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan} from './guard-progress.js?v=ee8235ebe19b';
-import {guardArt,foePicture,plantPictures,roadMap} from './guard-art.js?v=ee8235ebe19b';
-import {petGrades} from './pet-traits.js?v=ee8235ebe19b';
-import {petData} from './guard-pets.js?v=ee8235ebe19b';
-import {advanceTasks} from './growth.js?v=ee8235ebe19b';
-import {gameDate} from './clock.js?v=ee8235ebe19b';
-import {produce} from './planters.js?v=ee8235ebe19b';
-import {preset} from './preferences.js?v=ee8235ebe19b';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule} from './guard-data.js?v=fca3f420f878';
+import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating} from './guard-rules.js?v=fca3f420f878';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan} from './guard-progress.js?v=fca3f420f878';
+import {guardArt,foePicture,plantPictures,roadMap} from './guard-art.js?v=fca3f420f878';
+import {petGrades} from './pet-traits.js?v=fca3f420f878';
+import {petData} from './guard-pets.js?v=fca3f420f878';
+import {advanceTasks} from './growth.js?v=fca3f420f878';
+import {gameDate} from './clock.js?v=fca3f420f878';
+import {produce} from './planters.js?v=fca3f420f878';
+import {preset} from './preferences.js?v=fca3f420f878';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -317,7 +317,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(g.state!=='playing'||cell<0)return;
    const p=g.grid[cell];
    if(tool===null){if(p)say(plants[p.type].name+' '+p.star+' sao, máu '+Math.ceil(p.hp)+'/'+Math.round(p.max));return}
-   if(tool==='dig'){if(dig(g,cell)){tool=null;panel(true)}else say(g.marks[cell]===2?'Cần 50 nắng để dọn gốc cây':'Ô này chưa có cây')}
+   if(tool==='dig'){if(dig(g,cell)){tool=null;panel(true)}else say(g.marks[cell]===2?'Cần '+rule.dig+' nắng để dọn gốc cây':'Ô này chưa có cây')}
    else if(tool==='star'){if(boost(g,cell)){tool=null;panel(true)}else say(!g.stars?'Hạ quái phát sáng để nhận giọt sao':'Chạm vào một cây')}
    else{
     const no=refuse(g,cell,tool);

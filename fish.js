@@ -1,23 +1,24 @@
-export {warmSchool} from './school-cache.js?v=ee8235ebe19b';
-import {serverNow} from './clock.js?v=ee8235ebe19b';
-import {places} from './places.js?v=ee8235ebe19b';
-import {amount} from './resources.js?v=ee8235ebe19b';
-import {reefGlass} from './reef-care.js?v=ee8235ebe19b';
-import {dishes,rationCapacity,foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=ee8235ebe19b';
-import {isOpen,lockText} from './journey.js?v=ee8235ebe19b';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=ee8235ebe19b';
-import {gradeName} from './grade-name.js?v=ee8235ebe19b';
-import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=ee8235ebe19b';
-import {changeSeason,fishAction} from './world.js?v=ee8235ebe19b';
+export {warmSchool} from './school-cache.js?v=fca3f420f878';
+import {tankPlan} from './reef-numbers.js?v=fca3f420f878';
+import {serverNow} from './clock.js?v=fca3f420f878';
+import {places} from './places.js?v=fca3f420f878';
+import {amount} from './resources.js?v=fca3f420f878';
+import {reefGlass} from './reef-care.js?v=fca3f420f878';
+import {dishes,rationCapacity,foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=fca3f420f878';
+import {isOpen,lockText} from './journey.js?v=fca3f420f878';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=fca3f420f878';
+import {gradeName} from './grade-name.js?v=fca3f420f878';
+import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=fca3f420f878';
+import {changeSeason,fishAction} from './world.js?v=fca3f420f878';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,weakHours,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=ee8235ebe19b';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=ee8235ebe19b';
-import {tankView} from './tank-view.js?v=ee8235ebe19b';
-import {sceneSurface} from './scene-surface.js?v=ee8235ebe19b';
+} from './aquarium.js?v=fca3f420f878';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=fca3f420f878';
+import {tankView} from './tank-view.js?v=fca3f420f878';
+import {sceneSurface} from './scene-surface.js?v=fca3f420f878';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">‹ Về</button>';
@@ -169,7 +170,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
    tank.dive&&left(tank.dive.ready)===0?'Đã về bến · Lặn biển':
    income.nearFull?'Cám · Kho ngọc '+(income.full?'đầy':'sắp đầy'):
-   !clearEnough(tank)?'Lau bể đến 70% để tích ngọc':
+   !clearEnough(tank)?'Lau bể đến '+tankPlan.clear+'% để tích ngọc':
    income.amount?'Cám · Nhận '+income.amount+' ngọc':'Chạm kính để gọi cá';
   // These lines are all written here, and a fish keeps the colour of its rank.
   const line=placing?'Chạm để đặt '+furniture[placing.type][0]:
@@ -230,7 +231,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const stock=foodStock(tank);
    writeAmount('.feedSupply strong','feed',stock.total,true);
    const income=dividends(tank),take=book.querySelector('[data-reef=income]');
-   write('.pearlBank small',income.full?'Đầy · Hãy nhận ngọc':!clearEnough(tank)?'Cần nước sạch từ 70%':income.nearFull?'Sắp đầy · Nhận ngọc':income.speed?'+'+income.speed+' ngọc/giờ':'Cho cá ăn để tích ngọc');
+   write('.pearlBank small',income.full?'Đầy · Hãy nhận ngọc':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':income.nearFull?'Sắp đầy · Nhận ngọc':income.speed?'+'+income.speed+' ngọc/giờ':'Cho cá ăn để tích ngọc');
    const incomeKey=['pearl',income.amount||0,false,income.amount?'Nhận ':''].join('/');
    if(take.dataset.amount!==incomeKey){take.innerHTML=(income.amount?'Nhận ':'')+amount('pearl',income.amount||0,false);take.dataset.amount=incomeKey}
    if(take.disabled===!!income.amount)take.disabled=!income.amount;
@@ -254,7 +255,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const leftMin=Math.ceil(lifeLeft(active)/60000),risk=weak(active)&&!busy(active);
    const stats=$('.fishCare');
    stats.classList.toggle('weakFish',risk);
-   write('.pearlPace',busy(active)?'Tạm nghỉ khi lặn':risk?leftMin?'Đói lả sau '+Math.floor(leftMin/60)+' giờ '+leftMin%60+' phút':'Đang đói lả · Chưa tạo ngọc':!clearEnough(tank)?'Cần nước sạch từ 70%':(!active.fed||active.fed<active.life?'Sau khi ăn · ':'')+'+'+pearlRate(active)+' ngọc/giờ');
+   write('.pearlPace',busy(active)?'Tạm nghỉ khi lặn':risk?leftMin?'Đói lả sau '+Math.floor(leftMin/60)+' giờ '+leftMin%60+' phút':'Đang đói lả · Chưa tạo ngọc':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':(!active.fed||active.fed<active.life?'Sau khi ăn · ':'')+'+'+pearlRate(active)+' ngọc/giờ');
    write('.careTip',busy(active)?'Đang lặn':tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':risk?'Cá đang yếu · Cho ăn ngay':
     t?'Bữa sau · '+duration(t):bonus?'Thả thức ăn · +'+bonus+' ngọc':c.health<70||c.joy<50&&tank.dirt?'Vuốt vùng đục để lau':'Sẵn sàng ăn')
   }
@@ -667,7 +668,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='income'){
    if(placing||display.classList.contains('reefCinema'))return;
    if(!dividends(tank).amount){
-    say(tank.pearls>=999999?'Ví ngọc đã đầy':!clearEnough(tank)?'Lau bể đến 70% để tích ngọc':'Cho cá ăn để tích ngọc');return
+    say(tank.pearls>=999999?'Ví ngọc đã đầy':!clearEnough(tank)?'Lau bể đến '+tankPlan.clear+'% để tích ngọc':'Cho cá ăn để tích ngọc');return
    }
    const before=tank.pearls;
    const helper=user.farm?.helper;
@@ -736,7 +737,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    book.innerHTML='<div class="reefHead"><h3>Cách nuôi cá</h3>'+closeBook+'</div><div class="reefSteps">'+
     step('feed','Cho ăn','Bấm Cho ăn, chọn món rồi chạm nước. Mỗi lần chạm cho một cá ăn. Món ngon hơn thì no lâu hơn.',
      '<div class="dishHours">'+dishes.map(d=>'<span>'+d.name+'<b>'+d.hours+' giờ</b></span>').join('')+'</div>')+
-    step('collect','Nhận ngọc','Cá còn no và bể sạch từ 70% sẽ tự tạo ngọc. Chạm con sò dưới đáy bể để nhận.')+
+    step('collect','Nhận ngọc','Cá còn no và bể sạch từ '+tankPlan.clear+'% sẽ tự tạo ngọc. Chạm con sò dưới đáy bể để nhận.')+
     step('clean','Lau bể','Vuốt lên vệt đục trên kính cho tới khi nước trong.')+
     step('boost','Nâng bậc','Mỗi 3 bữa cá lên một cấp. Đủ cấp, thân thiết và ngọc thì nâng bậc trong Đàn cá để có thêm ngọc mỗi bữa. Từ bậc 3 cần cả vỏ ốc.')+
     step('breed','Khi cá yếu','Hết no thì cá yếu dần, sau '+weakHours+' giờ sẽ đói lả. Cho ăn một bữa là khỏe lại. Cá không bao giờ mất.')+'</div>'+

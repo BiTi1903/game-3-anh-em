@@ -1,17 +1,18 @@
-import {present} from './frame-meter.js?v=ee8235ebe19b';
-import {nightScore} from './score.js?v=ee8235ebe19b';
-import {spread,prepareGpu} from './steps.js?v=ee8235ebe19b';
-import {frameBudget} from './frame-budget.js?v=ee8235ebe19b';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=ee8235ebe19b';
-import * as T from './three.module.min.js?v=ee8235ebe19b';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=ee8235ebe19b';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=ee8235ebe19b';
-import {mazeActions} from './maze-actions.js?v=ee8235ebe19b';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=ee8235ebe19b';
-import {hands} from './hands.js?v=ee8235ebe19b';
-import {ic} from './art.js?v=ee8235ebe19b';
-import {clay,grade,place} from './clay.js?v=ee8235ebe19b';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=ee8235ebe19b';
+import {mazeReward} from './battle-rewards.js?v=fca3f420f878';
+import {present} from './frame-meter.js?v=fca3f420f878';
+import {nightScore} from './score.js?v=fca3f420f878';
+import {spread,prepareGpu} from './steps.js?v=fca3f420f878';
+import {frameBudget} from './frame-budget.js?v=fca3f420f878';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=fca3f420f878';
+import * as T from './three.module.min.js?v=fca3f420f878';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=fca3f420f878';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=fca3f420f878';
+import {mazeActions} from './maze-actions.js?v=fca3f420f878';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=fca3f420f878';
+import {hands} from './hands.js?v=fca3f420f878';
+import {ic} from './art.js?v=fca3f420f878';
+import {clay,grade,place} from './clay.js?v=fca3f420f878';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=fca3f420f878';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -388,8 +389,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  }
  function finish(result){
   won=true;score.hush();keys.clear();chime();
-  const win=!result||result.winner===me(),coins=win?(race?210:80+10*level):25;
-  user.coins+=coins;user.xp+=win?25:5;
+  const win=!result||result.winner===me(),{xp,coins}=mazeReward(win,race,level);
+  user.coins+=coins;user.xp+=xp;
   user.exits=(user.exits||0)+Number(win);if(win)earn({garden:1,gardens:1});
   user.gardenTimes??={};
   const scope=race?'duel'+level:'solo'+level;
@@ -399,7 +400,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   }
   save();$('#mGuide').hidden=true;$('#mTask').hidden=true;
   const screen=$('#mWin');screen.hidden=false;
-  screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+(win?25:5)+' XP</b>'+
+  screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+xp+' XP</b>'+
    (race?'':'<button data-m="next" class="yellow primary">'+(level===open().at(-1)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light primary">Về sảnh</button></div>';
   screen.querySelector('h3').textContent=result?(people().find(p=>p.id===result.winner)?.name||'Đối thủ')+' về đích sau '+(result.ms/1000).toFixed(2)+' giây':timeCode(elapsed)+' · Kỷ lục '+timeCode(user.gardenTimes[scope])
  }

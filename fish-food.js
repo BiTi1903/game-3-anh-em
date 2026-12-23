@@ -1,4 +1,4 @@
-import {serverNow} from './clock.js?v=ee8235ebe19b';
+import {serverNow} from './clock.js?v=fca3f420f878';
 // Four dishes, shared by the tank and by grown pets. A dearer dish keeps the
 // animal full for longer. The first uses pellets, the others garden food.
 // Name, cost, hours full, growth points and bond for a fish, bond for a pet.

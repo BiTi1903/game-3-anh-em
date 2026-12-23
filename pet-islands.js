@@ -1,7 +1,8 @@
-import * as T from './three.module.min.js?v=ee8235ebe19b';
-import {group} from './models.js?v=ee8235ebe19b';
-import {clay,clayLook,grade,place,tilt} from './clay.js?v=ee8235ebe19b';
-import {assemble,decode} from './model-pack.js?v=ee8235ebe19b';
+import * as T from './three.module.min.js?v=fca3f420f878';
+import {group} from './models.js?v=fca3f420f878';
+import {clay,clayLook,grade,place,tilt} from './clay.js?v=fca3f420f878';
+import {assemble,decode} from './model-pack.js?v=fca3f420f878';
+import {flourish} from './island-ranks.js?v=fca3f420f878';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;
@@ -118,6 +119,9 @@ function breakers(parent,index,rx,rz,quality){
 // build can store both limits and the phone only blends them. Keep it so:
 // never feed rx into an angle, a radius or a random choice.
 export const islandSpan=rank=>{const grow=1+.06*(rank-1);return {narrow:2.81*grow,wide:6.15*grow,depth:3.36*grow}};
+// The house grows a little faster than the view widens, so each rank reads as
+// a bigger home and not a smaller one.
+export const houseSize=rank=>[1,1.09,1.18,1.26,1.36][rank-1]||1;
 export const islandFile=(index,rank,lightweight)=>['isle',index,rank,lightweight?'lite':'full'].join('-');
 export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const q=lightweight?.7:1.15,land=lands[index],aqua=index===1,autumn=index===2,night=index===3;
@@ -240,7 +244,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  hull.ball(0,1.12,0,.05,.05,.05,gold,null,7);hull.mesh(boat);
 
  // Landmarks. Each one keeps the silhouette that its island is known for.
- const lz=-rz*.62,home=place(0,0,lz);
+ const lz=-rz*.62,k=houseSize(rank),home=place(0,0,lz,0,k);
  const door=(y,z,m,s=1)=>{
   solid.arch(0,y,z-.02,.6*s,.78*s,.07,grade(0xe8b566,0xffe2a0,y,y+.7),m);
   solid.arch(0,y,z+.04,.47*s,.69*s,.05,grade(0x8a4526,0xbf6f3a,y,y+.6),m);
@@ -251,7 +255,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   solid.hoop(x,y,z,r,.035,0xa75c33,m);light.ball(x,y,z,r,r,.02,0xffe08a,m,10);
   solid.plank(x,y,z+.02,r*1.9,.025,.03,0xa75c33,m,.004);solid.plank(x,y,z+.02,.025,r*1.9,.03,0xa75c33,m,.004)
  };
- shadow(0,lz,autumn?3.9:aqua?2.7:2.7,1.9);
+ shadow(0,lz,(autumn?3.9:2.7)*k,1.9*k);
  if(index===0){
   solid.lathe([[1.02,0],[1.03,.12],[.96,.24],[.9,.26]],grade(0x8d8f8c,0xd3cfbd,0,.25),home,22,u=>1+.018*Math.sin(u*tau*11));
   solid.lathe([[.9,.2],[.87,.5],[.8,.9],[.74,1.3],[.72,1.42]],grade(0xf1d6a0,0xfffbe9,.2,1.1),home,22);
@@ -265,8 +269,8 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    for(let i=-1;i<=1;i++)solid.ball(i*.13,.71,.95,.075,.07,.07,pick([0xff86a8,0xffd24f,0xfff3dc]),wall,7);
    solid.crown([[s*1.06,.13,.42,.2],[s*1.24,.1,.24,.16],[s*.92,.1,.64,.15]],...leaves[0][1],home,9)
   }
-  const rotor=group(island,0,1.42,lz+1.1);
-  rotor.name='rotor';
+  const rotor=group(island,0,1.42*k,lz+1.1*k);
+  rotor.name='rotor';rotor.scale.setScalar(k);
   const sails=clay(q);
   for(let i=0;i<4;i++){
    const m=tilt(0,0,0,0,0,i*Math.PI/2);
@@ -286,11 +290,11 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
     },color,m,false,back)
   };
   const smoothRib=v=>Math.min(1,Math.max(0,(v-.12)/.7));
-  half(tilt(0,.1,lz-.28,-.12),.4,1.62);
-  half(tilt(0,.14,lz+.04,1.42),.24,1.2);
-  solid.ball(0,.13,lz-.1,.42,.2,.24,grade(0xe86c8c,0xffb7bb,0,.3),null,12);
-  const pearl=group(island,0,.62,lz+.62);
-  pearl.name='pearl';
+  half(tilt(0,.1,-.28,-.12,0,0,home),.4,1.62);
+  half(tilt(0,.14,.04,1.42,0,0,home),.24,1.2);
+  solid.ball(0,.13,-.1,.42,.2,.24,grade(0xe86c8c,0xffb7bb,0,.3),home,12);
+  const pearl=group(island,0,.62*k,lz+.62*k);
+  pearl.name='pearl';pearl.scale.setScalar(k);
   const gem=clay(1.3);gem.ball(0,0,0,.36,.36,.36,grade(0xe2b8e6,0xffffff,-.34,.16),null,16);gem.mesh(pearl);
   const shine=clay(1);shine.ball(-.13,.16,.26,.065,.05,.03,0xffffff,tilt(0,0,0,-.35),8);shine.mesh(pearl,true);
   for(const s of sides)palm(rx*s*.59,-rz*.55,1.3,s)
@@ -300,7 +304,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    const a=-1.5+i*.75;solid.tube([[.2*Math.sin(a),.2,.2*Math.cos(a)],[.5*Math.sin(a),.08,.5*Math.cos(a)],[.82*Math.sin(a),-.03,.82*Math.cos(a)]],v=>.13*(1-v*.75),grade(0x6d3520,0xa8623a,0,.3),home,7,4)
   }
   solid.crown([[0,2.3,-.5,.84],[-.84,2.04,-.42,.66],[.86,2.04,-.42,.66],[-.42,2.62,-.5,.55],[.46,2.58,-.48,.56],[-1.4,1.72,-.3,.45],[1.42,1.74,-.3,.45],[0,2.82,-.45,.46]],0xc23f18,0xffc23c,home,13);
-  const hut=place(0,.52,lz+.62);
+  const hut=place(0,.52,.62,0,1,home);
   solid.plank(0,0,.02,2.02,.13,1.2,grade(0x8d4e2c,0xc98147,-.06,.06),hut);
   solid.plank(0,.45,-.08,1.24,.86,.78,grade(0xd99a58,0xffdc9c,.05,.8),hut,.07);
   for(const s of sides){
@@ -309,7 +313,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    for(let i=0;i<4;i++)solid.plank(s*(.98-.18*i),.2,.57,.045,.3,.045,0xe7b06a,hut,.01);
    solid.plank(s*.7,.35,.57,.64,.05,.06,0xc98147,hut,.012)
   }
-  for(let i=0;i<3;i++)solid.skirt(.9+i*.17,.38,.9-i*.27,.04+.05*(2-i),grade(i%2?0xa8331f:0x8f2a1f,i%2?0xec6a3c:0xd84f30,.88+i*.17,1.26+i*.17),place(0,.52,lz+.52),9,.07);
+  for(let i=0;i<3;i++)solid.skirt(.9+i*.17,.38,.9-i*.27,.04+.05*(2-i),grade(i%2?0xa8331f:0x8f2a1f,i%2?0xec6a3c:0xd84f30,.88+i*.17,1.26+i*.17),place(0,.52,.52,0,1,home),9,.07);
   door(.07,.31,hut,.92);
   for(let j=0;j<4;j++)solid.plank(0,.07+j*.13,1.6-.125*j,.72,.13,.2,grade(0x9a5830,0xdd9a59,0,.5),home,.025)
  }else{
@@ -402,10 +406,10 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   else tuft(x,z,.55)
  }
  if(!aqua)for(let j=0;j<8;j++){
-  const x=.2*Math.sin(j*.9)+(j%2?.09:-.09),z=lz+(autumn?1.95:1.32)+j*.3;
+  const x=.2*Math.sin(j*.9)+(j%2?.09:-.09),z=lz+(autumn?1.95:1.32)*k+j*.3;
   solid.ball(x,.012,z,.2+rand()*.06,.03,.125+rand()*.03,grade(land.path[0],land.path[1],-.01,.035),null,11)
  }
- else for(const r of [.8,1,1.22])light.surface(40,1,(u,v,p)=>p.set((r+.016*v)*Math.sin(u*tau),.021,lz+.45+(r+.016*v)*.8*Math.cos(u*tau)),0xbdf8ff,null,true,true);
+ else for(const r of [.8,1,1.22])light.surface(40,1,(u,v,p)=>p.set((r+.016*v)*k*Math.sin(u*tau),.021,lz+.45*k+(r+.016*v)*.8*k*Math.cos(u*tau)),0xbdf8ff,null,true,true);
 
  for(let j=0;j<rank-1;j++)for(const s of sides){
   const x=rx*(.76-j*.08)*s,z=rz*(.07+j*.21);
@@ -416,6 +420,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   }
   lamp(x,z)
  }
+ if(rank>1)flourish({solid,light,index,rx,rz,lz,k,rank,lite:lightweight,rand,pick,shadow});
  // One mesh holds every contact shadow.
  if(!bare){
   const spots=[],uvs=[],ups=[],order=[];
@@ -457,6 +462,6 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   boat.rotation.z=.071*Math.sin(t*2.2);boat.rotation.y=.42+.154*Math.cos(t*.83);
   boat.position.y=-.46+.04*Math.cos(t*1.58);boat.position.x=rx*(-.56+.225*Math.sin(t*.306));
   if(rotor)rotor.rotation.z=t*.5+.48;
-  if(pearl)pearl.position.y=.62+.06*Math.sin(t*2.1);
+  if(pearl)pearl.position.y=(.62+.06*Math.sin(t*2.1))*houseSize(rank);
  }}
 }

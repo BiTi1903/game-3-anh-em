@@ -1,9 +1,11 @@
-import {serverNow} from './clock.js?v=ee8235ebe19b';
+import {serverNow} from './clock.js?v=fca3f420f878';
 
 export const time=ms=>{
  const t=Math.max(0,Math.ceil(ms/1000));
- return t<60?t+'s':Math.floor(t/60)+'p '+String(t%60).padStart(2,'0')+'s'
+ return t<60?t+'s':t>=3600?Math.floor(t/3600)+'g '+String(Math.floor(t%3600/60)).padStart(2,'0')+'p':Math.floor(t/60)+'p '+String(t%60).padStart(2,'0')+'s'
 };
+// A fixed length reads better without its empty seconds or minutes.
+export const span=ms=>time(ms).replace(/ 00[sp]$/,'');
 export const button=(op,label,index=0,disabled=false,cls='')=>'<button class="'+cls+'" data-farm="'+op+'" data-index="'+index+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
 export const timer=(ready,label)=>'<span data-until="'+ready+'" data-done="'+label+'">'+time(ready-serverNow())+'</span>';
 

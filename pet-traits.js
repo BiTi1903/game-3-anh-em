@@ -1,4 +1,6 @@
-import {rareEffort,rareScore} from './farm-catalog.js?v=ee8235ebe19b';
+import {numbers,table,derive} from './numbers.js?v=fca3f420f878';
+import {friendship,work,perkMinutes} from './farm-numbers.js?v=fca3f420f878';
+import {petNames} from './pet-names.js?v=fca3f420f878';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
@@ -50,6 +52,10 @@ export const traits=[null,
  const [bud,bloom,legend,crop,start,peak,stat]=row;
  return {bud,bloom,legend,crop,start,peak,stat}
 });
+const petName=(_,id)=>petNames[id];
+table('pets.traits',{area:'pets',title:'Cấp tiến hóa của từng Pet',name:petName},traits,{
+ start:['Tiến hóa lần 1 ở cấp',{min:2,max:9}],peak:['Tiến hóa lần 2 ở cấp',{min:2,max:9}]
+});
 
 // The first crop is the favourite. A second choice helps species whose
 // favourite may only unlock after the player has hatched them.
@@ -61,38 +67,43 @@ const alternate=[null,
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
 export const eggs=[
- // species, harvests required, incubation cost and seconds, parents, parent level.
- // Plain numbers: the map below raises every egg from grade Hiếm up.
- [1,0,0,10],[2,2,0,20],[3,3,1,30],[4,5,2,40],[5,6,2,45],
- [6,6,2,60,[1,2]],[7,9,3,70,[3,4]],[8,12,4,90,[4,5]],[9,15,4,105,[1,3]],
- [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,24,4,120,[1,6],3],[13,30,5,150,[2,6],3],
- [14,48,8,300,[12,13],5],[15,60,10,420,[6,14],5],
- [16,22,7,180,[3,9],3],[17,30,9,240,[5,8],3],[18,72,12,300,[7,11],6],
- [19,90,15,390,[13,16],6],[20,110,18,480,[12,17],7],[21,180,25,600,[18,20],9],
- [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
- [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
- [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
- [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10],
- // The four guardians. One rests on each island.
- [33,270,72,1500,[20,30],10],[34,165,44,840,[11,21],8],[35,180,46,900,[24,29],9],[36,255,66,1350,[13,27],10],
- // Dragon, phoenix and dinosaurs, each in a light of its own.
- [37,265,70,1440,[14,19],10],[38,230,58,1140,[15,28],9],[39,245,62,1260,[10,11],9],
- [40,170,45,870,[16,24],8],[41,185,48,930,[9,22],9],[42,200,52,1020,[9,25],9]
-].map(([pet,need,stars,seconds,parents=[],level=2])=>{
- const grade=need>=150?4:need>=72?3:need>=24?2:need>=6?1:0,effort=grade?rareEffort:1;
- return {pet,grade,parents,need:grade?rareScore(need):need,stars:Math.ceil(Math.ceil(stars*1.2)*effort),seconds:Math.round(seconds*1.2*effort),
-  // One more level is close to half as many meals again. Level 2 is only two meals.
-  level:grade&&level>2?Math.min(10,level+1):level}
+ // Species, grade, garden points required, incubation cost in stars and time in
+ // seconds, parents, parent level. These are the numbers the game uses.
+ [1,0,0,0,48],[2,0,2,0,96],[3,0,3,2,144],[4,0,7,3,192],[5,1,25,5,324],[6,1,25,5,432,[1,2]],
+ [7,1,55,6,504,[3,4]],[8,1,80,8,648,[4,5]],[9,1,80,8,756,[1,3]],[10,1,140,9,864,[2,7]],
+ [11,1,320,12,1008,[7,10]],[12,2,680,8,864,[1,6],4],[13,2,1200,9,1080,[2,6],4],
+ [14,2,4200,15,2160,[12,13],6],[15,2,7500,18,3024,[6,14],6],[16,1,500,14,1296,[3,9],4],
+ [17,2,1200,17,1728,[5,8],4],[18,3,10000,23,2160,[7,11],7],[19,3,18000,27,2808,[13,16],7],
+ [20,3,26000,33,3456,[12,17],8],[21,4,56000,45,4320,[18,20],10],[22,1,45,6,360,[1,3]],
+ [23,2,860,14,1188,[4,22],4],[24,1,80,9,756,[5,8]],[25,2,5300,17,1620,[8,24],6],
+ [26,1,560,14,1008,[7,10],4],[27,3,15000,26,2304,[13,26],7],[28,3,31000,32,2700,[6,15],8],
+ [29,4,69000,44,3888,[20,28],10],[30,4,43000,69,5616,[16,23],9],[31,4,63000,87,6912,[20,25],10],
+ [32,4,82000,108,8640,[18,28],10],[33,4,95000,131,10800,[20,30],10],
+ [34,4,50000,80,6048,[11,21],9],[35,4,56000,84,6480,[24,29],10],
+ [36,4,89000,120,9720,[13,27],10],[37,4,93000,126,10368,[14,19],10],
+ [38,4,78000,105,8208,[15,28],10],[39,4,84000,113,9072,[10,11],10],
+ [40,4,52000,81,6264,[16,24],9],[41,4,58000,87,6696,[9,22],10],[42,4,65000,95,7344,[9,25],10]
+].map(([pet,grade,need,stars,seconds,parents=[],level=2])=>({pet,grade,parents,need,stars,seconds,level}));
+table('pets.eggs',{area:'pets',title:'Trứng Pet',name:e=>petNames[e.pet]},eggs,{
+ need:['Điểm vườn để ấp'],stars:['Giá ấp',{unit:'sao'}],seconds:['Thời gian ấp',{time:'s',min:1}],
+ level:['Cấp Pet bố mẹ cần có',{min:1,max:10}]
 });
-// The plain garden score is the single source of rarity for skills, icons and labels.
+// The grade of the egg is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+// Parents pass on their colour to every child, but only an egg from the red
+// grade up waits for them.
+export const hatching=numbers('pets.hatching',{area:'pets',title:'Luật ấp trứng'},{
+ parentGrade:[3,'Cần Pet bố mẹ từ phẩm',{max:5,choices:['Thường (xanh)','Hiếm (tím)','Sử thi (vàng)','Huyền thoại (đỏ)','Thần thoại (ngũ sắc)','Không phẩm nào']}]
+});
+export const parentsNeeded=egg=>egg.grade>=hatching.parentGrade?egg.parents:[];
 export const petGrade=id=>eggs[id-1]?.grade??0;
 
-const workScale={
- speed:[5,8,11,14,18],
- food:[1,1,2,2,3],
- stars:[1,1,2,3,5]
-};
+const byGrade={names:petGrades};
+const workScale=numbers('pets.talent',{area:'pets',title:'Năng khiếu làm việc theo phẩm',note:'Nhân với số lần tiến hóa: 1 sau lần đầu, 2 sau lần hai, 3 khi đã thức tỉnh.'},{
+ speed:[[5,8,11,14,18],'Làm nhanh hơn',{unit:'%',max:30,...byGrade}],
+ food:[[1,1,2,2,3],'Thêm phần ăn',{unit:'phần ăn',...byGrade}],
+ stars:[[1,1,2,3,5],'Thêm sao',{unit:'sao',...byGrade}]
+});
 
 export function talent(id,level,awakened=false){
  const t=traits[id];
@@ -148,6 +159,11 @@ const skillDefs=[null,
  ['order','Tử Tinh Chiêu Khách',[8,10,12,14]],
  ['lucky','Lưu Ly Đổi Sắc',[12,14,17,20]]
 ];
+const skillUnits={grow:'% thời gian trồng giảm',cook:'% thời gian nấu giảm',order:'sao mỗi đơn',lucky:'% cây đột biến',bounty:'phần ăn mỗi mốc cây lớn',water:'% thời gian chờ giảm',pearl:'% ngọc sò',expedition:'% thời gian đi giảm'};
+const skill=r=>({unit:skillUnits[r[0]],max:['order','bounty'].includes(r[0])?999:r[0]==='pearl'?1000:95});
+table('pets.skills',{area:'pets',title:'Kỹ năng Pet chăm vườn',name:petName},skillDefs,{
+ '2.0':['Sơ sinh',skill],'2.1':['Tiến hóa lần 1',skill],'2.2':['Tiến hóa lần 2',skill],'2.3':['Thức tỉnh',skill],3:['Sao thêm khi thám hiểm',{unit:'sao'}]
+});
 
 export function petSkill(id,level=1,awakened=false){
  const row=skillDefs[id],t=traits[id];
@@ -164,7 +180,7 @@ export function skillText(kind,value,extra=0){
  if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';
  if(kind==='order')return '+'+value+' sao mỗi đơn hàng / tàu / khách';
  if(kind==='lucky')return '+'+value+'% tỷ lệ cây đột biến hiếm';
- if(kind==='bounty')return '+'+value+' phần ăn mỗi 30 phút cây lớn';
+ if(kind==='bounty')return '+'+value+' phần ăn mỗi '+perkMinutes()+' phút cây lớn';
  if(kind==='water')return 'Tưới nước giảm '+value+'% thời gian chờ';
  if(kind==='pearl')return '+'+value+'% ngọc cá khi thu sò bể cá';
  if(kind==='expedition')return 'Thám hiểm nhanh '+value+'%'+(extra?' · +'+extra+' sao':'');
@@ -172,15 +188,17 @@ export function skillText(kind,value,extra=0){
 }
 
 // The badge colour is shared by the hatchery, portraits and the live model.
-export const inheritance={
- speed:{color:0x78dbff,bonus:'làm nhanh hơn 6%'},
- food:{color:0x7ed689,bonus:'+1 phần ăn'},
- stars:{color:0xffaf64,bonus:'+1 sao'}
-};
+export const inheritance={speed:{color:0x78dbff},food:{color:0x7ed689},stars:{color:0xffaf64}};
+derive(()=>{
+ inheritance.speed.bonus='làm nhanh hơn '+work.kinSpeed+'%';
+ inheritance.food.bonus='+'+work.kinFood+' phần ăn';
+ inheritance.stars.bonus='+'+work.kinStars+' sao'
+});
 export const inherited=id=>inheritance[traits[id]?.stat];
 
 export const accessories=['Không đeo','Nơ đào','Ngọc biển','Vương miện'];
-export const bonds=[0,0,10,20];
+export const bonds=[0,0];
+derive(()=>{bonds[2]=friendship.charms[0];bonds[3]=friendship.charms[1]});
 
 export function equippedCharm(farm,choices,id){
  const kind=choices?.[id];

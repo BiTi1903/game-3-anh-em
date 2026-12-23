@@ -1,7 +1,7 @@
-import {turnMs,showClock} from './turn-clock.js?v=ee8235ebe19b';
-import {tableExp} from './experience.js?v=ee8235ebe19b';
-import {present} from './frame-meter.js?v=ee8235ebe19b';
-import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=ee8235ebe19b';
+import {turnMs,showClock} from './turn-clock.js?v=fca3f420f878';
+import {tableExp} from './experience.js?v=fca3f420f878';
+import {present} from './frame-meter.js?v=fca3f420f878';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=fca3f420f878';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -11,7 +11,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida</strong>'+select+'</header>'+
   '<section class="cardMenu"><div class="poolLogo" aria-hidden="true"><i>1</i><i>8</i><i>9</i></div><h2>Bida hai người</h2>'+
   (offline?'':btn('create','Tạo bàn PvP · Tính hạng','blue')+'<div class="joinCards"><input aria-label="Mã bàn bida" placeholder="Mã bàn" autocapitalize="characters" maxlength="6">'+btn('join','Vào bàn')+'</div>')+
-  btn('local','Hai người chung máy','yellow')+'<small>20 giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
+  btn('local','Hai người chung máy','yellow')+'<small>'+turnMs/1000+' giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
  let cloth,clothKey,clock,deadline,turnLabel,placement;
  let board,c,pick,status,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
  let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
@@ -251,7 +251,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=ee8235ebe19b')).request;
+   request??=(await import('./duels.js?v=fca3f420f878')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}

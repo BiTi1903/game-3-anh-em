@@ -1,7 +1,8 @@
-import {symbol} from './symbols.js?v=ee8235ebe19b';
-import {places} from './places.js?v=ee8235ebe19b';
-import {isNear,isOpen,openLevel} from './journey.js?v=ee8235ebe19b';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=ee8235ebe19b';
+import {symbol} from './symbols.js?v=fca3f420f878';
+import {turnMs} from './turn-clock.js?v=fca3f420f878';
+import {places} from './places.js?v=fca3f420f878';
+import {isNear,isOpen,openLevel} from './journey.js?v=fca3f420f878';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=fca3f420f878';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  cards:'<rect x="4" y="3" width="14" height="20" rx="3" fill="#70b7ff" transform="rotate(-15 11 13)"/><g transform="rotate(12 17 15)"><rect x="10" y="4" width="15" height="21" rx="3" fill="white"/><path d="M17 20q-9-8-4-10 2-1 4 2 4-5 6 0 1 3-6 8" stroke="none" fill="#f74768"/></g>',
@@ -19,9 +20,9 @@ const guides={
  map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
  bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
  maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
- cards:'20 giây mỗi lượt. Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
- pool:'20 giây mỗi lượt. Kéo lùi để ngắm, thả để đánh. Được đặt bi trắng sau lỗi.',
- caro:'20 giây mỗi lượt. Chạm hai lần để đặt quân. Xếp năm quân liên tiếp để thắng.',
+ cards:'Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
+ pool:'Kéo lùi để ngắm, thả để đánh. Được đặt bi trắng sau lỗi.',
+ caro:'Chạm hai lần để đặt quân. Xếp năm quân liên tiếp để thắng.',
  kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
  colorFind:'Chạm ô có màu khác trước khi hết giờ.',
  farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
@@ -35,7 +36,7 @@ export function gameMenu(act,others,offline,user={}){
    if(!isNear(user,action)){hidden++;return ''}
    return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
   }
-  tips+='<p><b>'+label+'</b> '+guides[action]+'</p>';
+  tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+guides[action]+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')
  };
  const row=(title,html)=>{

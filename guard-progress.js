@@ -1,5 +1,7 @@
-import {plants,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=ee8235ebe19b';
-import {rating} from './guard-rules.js?v=ee8235ebe19b';
+import {plants,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=fca3f420f878';
+import {rating} from './guard-rules.js?v=fca3f420f878';
+import {numbers} from './numbers.js?v=fca3f420f878';
+import {guardPay as pay,seedsPerExp} from './guard-pay.js?v=fca3f420f878';
 // The saved part of Vườn Hộ Vệ. The page and the server read the same file,
 // so a reward and the check on it cannot drift apart.
 const whole=(v,max=1e6)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,max):0;
@@ -17,7 +19,9 @@ export function guardState(v={}){
 }
 export const has=(state,id)=>plants[id].after<state.wins.length;
 export const totalStars=state=>state.wins.reduce((a,b)=>a+b,0);
-export const slotGoals=[25,70];
+export const {goals:slotGoals}=numbers('games.guardSlots',{area:'games',title:'Vườn Hộ Vệ · Ô cây trong đội'},{
+ goals:[[25,70],'Tổng sao để mở',{unit:'sao',min:1,rising:true,names:['Ô thứ 7','Ô thứ 8']}]
+});
 export const slots=state=>6+slotGoals.filter(n=>totalStars(state)>=n).length;
 export const spent=ranks=>ranks.reduce((sum,n)=>sum+upgradeCost.slice(1,n).reduce((a,b)=>a+b,0),0);
 
@@ -38,7 +42,7 @@ export function dailyPlan(date){
  return {seed,mode:'daily',level:Math.floor(roll()*worlds.length)*perWorld,team}
 }
 // Pays for a finished match and returns what was paid. Every reward stays
-// under 9 gold and half a seed for each point of XP, the server's own limit.
+// under goldPerExp and seedsPerExp, the server's own limits.
 export function settle(user,g,date=''){
  const s=user.guard=guardState(user.guard),won=g.state==='won',stars=rating(g);
  const gift={xp:0,coins:0,seeds:0,plant:null,stars,first:false,best:false,slot:false};
@@ -46,20 +50,20 @@ export function settle(user,g,date=''){
  if(g.mode==='endless'){
   // The wave that broke through does not count.
   const waves=Math.max(0,g.wave-1),time=Math.max(1,Math.round(g.time*10)/10);
-  gift.waves=waves;gift.xp=waves*4;gift.coins=waves*25;gift.seeds=Math.floor(waves*.7);
+  gift.waves=waves;gift.xp=waves*pay.wave;gift.coins=waves*pay.waveGold;gift.seeds=Math.floor(waves*pay.waveSeeds);
   if(waves&&(waves>(user.guardBest||0)||waves===user.guardBest&&time<user.guardBestTime)){
    gift.best=true;user.guardBest=waves;user.guardBestTime=time
   }
  }else if(g.mode==='daily'){
-  if(won&&s.day!==date){s.day=date;gift.first=true;gift.xp=40;gift.coins=300;gift.seeds=10}
-  else if(won){gift.xp=8;gift.coins=40}
+  if(won&&s.day!==date){s.day=date;gift.first=true;gift.xp=pay.daily;gift.coins=pay.dailyGold;gift.seeds=pay.dailySeeds}
+  else if(won){gift.xp=pay.extra;gift.coins=pay.extraGold}
  }else if(won&&g.level<=s.wins.length){
   const old=s.wins[g.level]||0,more=Math.max(0,stars-old);
   gift.first=!old;
-  gift.xp=(old?12:30)+more*6;gift.coins=(old?70:200)+more*40;gift.seeds=(old?2:6)+more*2;
+  gift.xp=(old?pay.again:pay.first)+more*pay.star;gift.coins=(old?pay.againGold:pay.firstGold)+more*pay.starGold;gift.seeds=(old?pay.againSeeds:pay.firstSeeds)+more*pay.starSeeds;
   s.wins[g.level]=Math.max(old,stars);
   if(!old){const id=plants.findIndex(p=>p.after===g.level);if(id>=0)gift.plant=id}
- }else if(!won&&g.wave>2){gift.xp=4;gift.coins=20}
+ }else if(!won&&g.wave>2){gift.xp=pay.lose;gift.coins=pay.loseGold}
  gift.slot=slots(s)>room;
  user.xp=(user.xp||0)+gift.xp;user.coins=(user.coins||0)+gift.coins;s.seeds+=gift.seeds;
  return gift
@@ -70,7 +74,7 @@ export function validGuard(next,prev,gain){
  const now=next.guard,old=guardState(prev?.guard),clean=guardState(now);
  if(!now||typeof now!=='object'||JSON.stringify(now)!==JSON.stringify(clean))return false;
  if(old.wins.some((n,i)=>!(clean.wins[i]>=n))||old.ranks.some((n,i)=>clean.ranks[i]<n))return false;
- if((clean.wins.length-old.wins.length)*30>gain)return false;
+ if((clean.wins.length-old.wins.length)*pay.first>gain)return false;
  if(clean.ranks.some((n,i)=>n>1&&!has(clean,i)))return false;
- return clean.seeds+spent(clean.ranks)-old.seeds-spent(old.ranks)<=gain/2
+ return clean.seeds+spent(clean.ranks)-old.seeds-spent(old.ranks)<=gain*seedsPerExp()
 }
