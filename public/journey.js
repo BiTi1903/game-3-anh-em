@@ -1,0 +1,130 @@
+import {levelOf,levelProgress,exp} from './experience.js';
+import {places} from './places.js';
+
+// The order in which a new player meets the game. A profile made before this
+// list has no journey and keeps every door open.
+export const ladder=[
+ [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop','store']],[4,['orders','farmQuests']],
+ [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen']],[8,['trips','maze']],
+ [9,['map','guns']],[10,['ranks','caro']],[11,['dive','cards']],[12,['cargo','build']],
+ [13,['pool']],[14,['decor']],[15,['breed']],[16,['press','colorFind']]
+];
+export const featureNames={
+ farm:places.farm,dress:'Thời trang',bloom:'Bom Hoa',pets:places.pets,workshop:'Xưởng',store:'Cửa hàng',
+ orders:'Giao hàng',farmQuests:'Nhiệm vụ vườn',fish:places.fish,camera:'Máy ảnh',guard:'Vườn Hộ Vệ',visits:'Ghé thăm bạn',
+ kitchen:'Bếp',trips:'Pet thám hiểm',maze:'Mê cung',map:'Đấu súng',guns:'Kho súng',ranks:'Xếp hạng',caro:'Cờ caro',
+ dive:'Lặn biển',cards:'Tiến lên',cargo:'Tàu mây',build:'Xây đảo Pet',pool:'Bida',decor:'Trang trí bể cá',
+ breed:'Lai tạo cá',press:'Máy ép dâu',colorFind:'Tìm màu'
+};
+export const doorNotes={
+ pets:'Ấp trứng, đón Pet và cho bé ăn nông sản vừa hái.',workshop:'Xay nông sản lấy thức ăn, nấu món theo công thức.',
+ store:'Thử đồ miễn phí, mua bằng vàng.',orders:'Giao nông sản để nhận sao, vàng và EXP.',farmQuests:'Sao và thức ăn cho từng mốc của vườn.',
+ fish:'Nuôi đàn cá, cho ăn để kiếm ngọc.',camera:'Chụp riêng hoặc chụp nhóm.',guard:'Trồng cây chặn quái vào vườn.',visits:'Thăm đảo của bạn và tặng quà mỗi ngày.',
+ kitchen:'Pha trà sữa, nướng pizza và mở quán.',trips:'Pet từ cấp 2 đi thám hiểm mang về hạt hiếm.',maze:'Tìm cổng xanh, một mình hoặc đua cùng bạn.',
+ map:'Đấu súng Pixel trên 4 bản đồ.',guns:'Nâng súng và đổi skin.',ranks:'So điểm với mọi người.',caro:'Xếp năm quân liên tiếp để thắng.',
+ dive:'Cho cá đi lặn để tìm vỏ ốc và vùng biển mới.',cards:'Đấu với ba máy hoặc bạn bè.',cargo:'Gửi hàng hai công đoạn, nhận ngọc cá.',
+ build:'Dùng ngọc xây nhà, thác và đèn cho đảo.',pool:'Bida 8 bi, hai người.',decor:'Mua và sắp đặt đồ trang trí trong bể.',
+ breed:'Ghép hai cá cấp 2 để có loài mới.',press:'Ép dâu nấu mật, cá ăn mật cho thêm ngọc.',colorFind:'Tìm ô khác màu trước khi hết giờ.'
+};
+const needs=Object.fromEntries(ladder.flatMap(([level,keys])=>keys.map(k=>[k,level])));
+export const paced=user=>!!user.journey;
+export const openLevel=key=>needs[key]||1;
+export const isOpen=(user,key)=>!paced(user)||levelOf(user.xp)>=openLevel(key);
+export const lockText=key=>featureNames[key]+' mở ở cấp '+openLevel(key);
+export const opensBetween=(from,to)=>ladder.filter(([n])=>n>from&&n<=to).flatMap(([,keys])=>keys);
+
+// Goals read the profile itself, so an action counts wherever it was done and
+// a reload cannot lose it. Each one pays once.
+const some=list=>!!list?.some(Boolean);
+export const goals=[
+ ['plant','farm','Hái cây đầu tiên',20,u=>u.farm?.harvests>0],
+ ['hatch','pets','Đón Pet đầu tiên',15,u=>u.farm?.hatched?.length>0],
+ ['meal','pets','Cho Pet ăn một bữa',15,u=>some(Object.values(u.farm?.fed||{}))],
+ ['bloom','bloom','Chơi một trận Bom Hoa',15,u=>u.rounds>0],
+ ['cook','workshop','Nấu một món ở Xưởng',25,u=>u.farm?.cooked>0],
+ ['order','orders','Giao một đơn hàng',30,u=>u.farm?.delivered>0],
+ ['feed','fish','Cho cá ăn một bữa',25,u=>!!u.aquarium?.fish?.some(f=>f.meals>0)],
+ ['school','fish','Đón con cá thứ hai',30,u=>u.aquarium?.next>1],
+ ['kitchen','kitchen','Bán một món ở Bếp',35,u=>some(Object.values(u.sales||{}))],
+ ['family','pets','Đón Pet thứ ba',40,u=>u.farm?.hatched?.length>=3],
+ ['trip','trips','Đưa Pet đi thám hiểm một chuyến',40,u=>u.farm?.trips>0],
+ ['maze','maze','Thoát một mê cung',30,u=>u.exits>0],
+ ['aim','map','Hạ 3 đối thủ trong Đấu súng',40,u=>u.kills>=3],
+ ['tier','farm','Mở tầng mây thứ hai',40,u=>u.farm?.opened>=2],
+ ['dive','dive','Lặn biển một chuyến',50,u=>some(u.aquarium?.visits)],
+ ['cargo','cargo','Gửi một chuyến tàu mây',50,u=>u.farm?.cargoCount>0],
+ ['build','build','Xây một công trình trên '+places.pets,50,u=>!!u.farm?.builds?.some(list=>list.length)],
+ ['decor','decor','Đặt một món trang trí trong bể',50,u=>u.aquarium?.decor?.length>0],
+ ['breed','breed','Ghép đôi một cặp cá',60,u=>!!u.aquarium?.egg],
+ ['press','press','Xây máy ép dâu',60,u=>!!u.farm?.pressBuilt]
+].map(([id,feature,title,pay,done])=>({id,feature,title,pay,done}));
+// Two goals stay out of the first steps, where they would only distract.
+const later={family:5,tier:6};
+const ready=(user,goal)=>isOpen(user,goal.feature)&&levelOf(user.xp)>=(later[goal.id]||1);
+export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&ready(user,g)):[];
+export function settleGoals(user){
+ const paid=[];
+ for(let next;next=openGoals(user).find(g=>g.done(user));){
+  user.journey.done.push(next.id);user.xp=(user.xp||0)+next.pay;paid.push(next)
+ }
+ return paid
+}
+
+// Which screen a goal, a mission or a locked button belongs to.
+export const doors={
+ farm:'farm',workshop:'workshop',orders:'farm',farmQuests:'farm',cargo:'farm',press:'farm',
+ pets:'pets',trips:'pets',build:'pets',fish:'fish',dive:'fish',decor:'fish',breed:'fish',camera:'cameraMenu'
+};
+export const doorOf=key=>doors[key]||key;
+// The lobby and the game list open these actions.
+export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns'})[action]||(needs[action]?action:'');
+export const missionFeature=key=>({
+ harvest:'farm',mill:'workshop',petMeal:'pets',islandJob:'pets',fishMeal:'fish',upgrade:'guns',play:'bloom',kills:'map',garden:'maze',gardens:'maze'
+})[key]||'kitchen';
+
+// Everything that pays EXP, with the feature that has to be open first.
+export const sources=[
+ ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
+ ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(18)+' đến '+exp.harvest(1080)],
+ ['pets','Cho Pet ăn','+'+exp.meal],
+ ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
+ ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],
+ ['trips','Pet thám hiểm về','+'+exp.trip[0]+' đến '+exp.trip[2]],
+ ['workshop','Nhận một món nấu xong','+'+exp.dish],
+ ['orders','Giao đơn vườn, khách ghé, tàu mây','+'+exp.order+' đến '+exp.cargo],
+ ['farmQuests','Nhận quà nhiệm vụ vườn','+'+exp.garden],
+ ['fish','Cho một con cá ăn','+'+exp.fishMeal],
+ ['fish','Gặp loài cá mới, theo phẩm','+'+exp.fishFound(0)+' đến '+exp.fishFound(3)],
+ ['dive','Cá lặn biển về','+'+exp.dive(0)+' đến '+exp.dive(3)],
+ ['bloom','Một trận Bom Hoa','+12 đến 35'],
+ ['map','Một trận Đấu súng, thêm 5 mỗi lần hạ','+60, thắng +25'],
+ ['kitchen','Bán một món ở Bếp, theo số sao','+5 đến 30'],
+ ['maze','Thoát mê cung','+25, về sau +5'],
+ ['cards','Một ván Tiến lên, Bida hoặc Cờ caro online','+'+exp.table(false)+', thắng +'+exp.table(true)],
+ ['colorFind','Qua một màn Tìm màu','+8']
+];
+
+export function journeyPanel(user,act,icon){
+ const {level,have,need}=levelProgress(user.xp),on=paced(user),todo=openGoals(user);
+ const bar='<div class="expHead"><b>Cấp '+level+'</b><span>'+have+'/'+need+' EXP</span><progress aria-label="EXP tới cấp tiếp theo" value="'+have+'" max="'+need+'"></progress></div>';
+ const list=todo.slice(0,3).map((g,i)=>'<div class="row"><div>'+g.title+'<small>+'+g.pay+' EXP</small></div>'+
+  act('goalGo','Đi ›',i?'blue':'yellow',goals.indexOf(g))+'</div>').join('');
+ const next=on?ladder.filter(([n])=>n>level):[];
+ const steps=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
+ const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
+ const path=steps?'<section><h3>Sắp mở</h3><ol class="ladder">'+steps+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
+ const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
+ return '<div class="journeyPanel">'+bar+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+
+  '<details class="expList"'+(on&&(list||steps)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
+}
+// One line for the lobby: the goal at hand, or the next door.
+export function journeyHint(user){
+ if(!paced(user))return '';
+ const [goal]=openGoals(user);
+ if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP</b>';
+ const {level,have,need}=levelProgress(user.xp),next=ladder.find(([n])=>n>level);
+ return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
+}
+// Locked doors far ahead stay out of sight. The nearest ones show their level.
+export const nearLevels=3;
+export const isNear=(user,key)=>openLevel(key)<=levelOf(user.xp)+nearLevels;

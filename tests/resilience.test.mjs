@@ -61,7 +61,7 @@ test('Payment is atomic, replayable after seat expiry and never credits the same
  assert.equal(retry.result.coins,190);
  assert.equal((await kitchen('sync',{...op,nonce:'other'})).status,412);
  const u=JSON.parse(profile().data);
- assert.deepEqual([u.coins,u.xp,u.sales.tea,u.notebook.length,profile().rev],[190,25,1,1,2]);
+ assert.deepEqual([u.coins,u.xp,u.sales.tea,u.notebook.length,profile().rev],[190,65,1,1,2]);
  assert.equal(JSON.parse(row(code).frame).tables[0].rating,undefined)
 });
 
@@ -470,7 +470,7 @@ test('Profile saves preserve the garden, recipe timers and companion level indep
  assert.deepEqual(loaded.farm,data.farm);
  assert.equal((await write(data)).status,200);
  assert.equal((await write(data,2)).status,422);
- assert.equal(loaded.look[51],1);assert.equal(loaded.xp,0);assert.equal(loaded.coins,0)
+ assert.equal(loaded.look[51],1);assert.equal(loaded.xp,data.xp);assert.equal(loaded.xp,11);assert.equal(loaded.coins,0)
 });
 
 test('A late kitchen leave cannot evict a player who already rejoined',async()=>{

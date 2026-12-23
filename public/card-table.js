@@ -1,4 +1,5 @@
 import {turnMs,showClock} from './turn-clock.js';
+import {tableExp} from './experience.js';
 import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js';
 import {request} from './duels.js';
 
@@ -10,7 +11,7 @@ function fan(cards,hand=false){
   return '<button class="playingCard '+(n%4>1?'redCard':'')+'" '+(hand?'data-card="'+n+'" aria-pressed="false"':'disabled')+'><b>'+text.slice(0,-1)+'</b><span>'+text.slice(-1)+'</span><i>'+text.slice(-1)+'</i></button>'
  }).join('')+'</div>'
 }
-export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite}){
+export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite}){
  let g,local,hint=[],selected=[],timer,countdown,submitting=false,inflight=false,pending,closed=false,offset=0,closing=false;
  const draw=body=>{
   root.innerHTML='<div class="felt"><header>'+button('exit','‹ Trò chơi')+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
@@ -108,7 +109,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode
  function step(){
   g={...local,until:Date.now()+turnMs,me:0,hand:local.hands[0],playing:true,players:local.players.map((p,i)=>({...p,count:local.hands[i].length}))};
   selected=[];render(true);
-  if(g.winner!=null)return;
+  if(g.winner!=null){tableExp(user,save,g.winner===0,toast);return}
   if(g.turn)timer=setTimeout(()=>{
    playCards(local,g.turn,suggest(local,local.hands[g.turn]));step()
   },local.last?.skipped.length?1550:980)
@@ -134,6 +135,7 @@ export function openTable({root,name,offline,esc,tone,toast,copy,onBack,joinCode
     if(!previous||previous.players.length!==g.players.length||g.playing!==previous.playing)tableChanged();
     selected=previous?.playing&&previous.winner==null&&previous.turn!==g.me?selected.filter(c=>g.hand.includes(c)):[];
     if(g.me===g.turn&&previous?.turn!==g.me)tone(650,.1,890);
+    if(previous?.playing&&previous.winner==null&&g.winner!=null)tableExp(user,save,g.winner===g.me,toast);
     if(previous?.playing&&!g.playing)toast('Có người rời bàn. Hãy chia lại bài.');
     render(true)
    }

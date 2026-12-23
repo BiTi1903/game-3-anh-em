@@ -1,4 +1,5 @@
 import {gameDate} from './clock.js';
+import {exp,gainExp} from './experience.js';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
@@ -16,9 +17,9 @@ export const missions=[
  ['fishMeal','Cho cá ăn',1,100,2],
  ['islandJob','Nhận quà công việc hoặc thám hiểm',1,140,3]
 ];
-export function missionOrder(daily){
+export function missionOrder(daily,shown=()=>true){
  const priority=([key,,count])=>daily.claimed.includes(key)?2:daily[key]>=count?0:1;
- return missions.map((m,i)=>[m,i]).sort(([a],[b])=>priority(a)-priority(b))
+ return missions.map((m,i)=>[m,i]).filter(([m])=>shown(m[0])).sort(([a],[b])=>priority(a)-priority(b))
 }
 export const steps=[0,3,6,10];
 export const rank=user=>steps.filter(n=>(user.tasksDone||0)>=n).length;
@@ -37,7 +38,7 @@ export function advanceTasks(user,add={},date){
  for(const [key,,target] of missions){
   d[key]+=Math.max(0,Number(key==='upgrade'&&d.master?add.play:add[key])||0);
   if(d[key]>=target&&!d.done.includes(key)){
-   d.done.push(key);user.tasksDone++;fresh.push(key)
+   d.done.push(key);user.tasksDone++;gainExp(user,exp.mission);fresh.push(key)
   }
  }
  const level=rank(user);

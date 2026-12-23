@@ -8,6 +8,7 @@ import {companionPath} from './companion.js';
 import {away,masteryNames,tend,petLevel} from './farm.js';
 import {options} from './closet.js';
 import {petName} from './garden-guide.js';
+import {isOpen,lockText} from './journey.js';
 import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js';
 import {illustrations,portrait,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js';
 import {changeSeason,fishAction} from './world.js';
@@ -258,13 +259,19 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  });
  const display=$('.lagoon'),coach=playGuide(display),view=$('.reefView');
  const tools=[1,2,16,4,8,2];
- let access=-1;
+ let access=-1,held='';
+ // The character level opens three of the tools for a new player. The tank's own
+ // steps still come first in the list of reasons once that level is reached.
+ const levelLock=tab=>{
+  const key=[,,'breed','dive','decor'][tab];
+  return key&&!isOpen(user,key)?lockText(key):''
+ };
  function unlock(){
   const next=reefMilestones(tank,user.reefTools);
-  if(access===next)return;
-  access=user.reefTools=next;
+  if(access===next&&held===levelLock(4))return;
+  access=user.reefTools=next;held=levelLock(4);
   for(const [op,mask] of Object.entries(reefNeeds)){
-   lockTool($('[data-reef='+op+']'),access&mask?'':reefHints[mask])
+   lockTool($('[data-reef='+op+']'),op==='decor'&&held||(access&mask?'':reefHints[mask]))
   }
   $('[data-reef=library]').hidden=!(access&2);
   if(access&2)view.classList.remove('resetOnly');
@@ -518,7 +525,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   })
  }
  function panel(i=tab){
-  if(!(access&tools[i])&&!(i===1&&shelf===1&&access&8))return;
+  if(levelLock(i)||!(access&tools[i])&&!(i===1&&shelf===1&&access&8))return;
   const left=book.querySelector('.schoolJump')?.scrollLeft||0;
   const nav=book.querySelector('.reefTabs')?.scrollLeft||0;
   const oldScroll=book.open&&tab===i&&!book.querySelector('.speciesCard')?book.scrollTop:0;
@@ -561,10 +568,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    if(tend(user,+select.value,'helper')){save();tone('reward')}
    panel(0);book.querySelector('.reefPartner').open=true
   };
-  if(i===1&&!(access&8))lockTool(book.querySelector('[data-reef=shelf][data-id="1"]'),reefHints[8]);
+  if(i===1&&(levelLock(4)||!(access&8)))lockTool(book.querySelector('[data-reef=shelf][data-id="1"]'),levelLock(4)||reefHints[8]);
   for(const button of book.querySelectorAll('.reefTabs button')){
    const mask=tools[+button.dataset.id];
-   if(!(mask&access))lockTool(button,reefHints[mask])
+   const held=levelLock(+button.dataset.id);
+   if(held||!(mask&access))lockTool(button,held||reefHints[mask])
   }
   if(i===1&&!(access&4)&&!user.hideFishGuide){
    const offer=book.querySelector('[data-reef=buy][data-id="1"]:enabled')||book.querySelector('[data-reef=buy]:enabled');
@@ -665,6 +673,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    pantry(op==='fishTask');hud();return
   }
   if(op==='pair'){
+   if(levelLock(2)){book.close();say(levelLock(2));return}
    if(!(access&16)){
     book.innerHTML='<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Nuôi hai cá đến cấp 2 để mở Lai tạo. Mỗi cá cần 3 bữa.</p>'+btn('tab','Xem đàn cá');
     return
@@ -718,7 +727,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
     '<p>'+dishes.map(d=>d.name+' no '+d.hours+' giờ').join(', ')+'. Cá tạo ngọc suốt thời gian còn no nếu bể sạch từ 70%. Chạm sò dưới đáy bể để nhận. Cấp, phẩm, tiến hóa và ánh kim tăng thu nhập.</p>'+
     '<p>Hết no thì cá yếu dần. Sau thêm '+weakHours+' giờ cá đói lả. Cá không mất, cho ăn một bữa là khỏe lại. Bể phụ và lặn tạm dừng cả hai đồng hồ.</p>'+
     (!(access&4)?btn('coach',user.hideFishGuide?'Chỉ cho tôi':'Tắt chỉ dẫn'):'')+
-    goals.map(([mask,label,icon])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+(access&mask?'✓ Đã mở':reefHints[mask])+'</p>').join('')+
+    goals.map(([mask,label,icon])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+(levelLock({4:3,8:4,16:2}[mask])||(access&mask?'✓ Đã mở':reefHints[mask]))+'</p>').join('')+
     (user.islandArchive?'<p>Bản lưu cũ nằm trong Cài đặt ở sảnh.</p>':'');
    showBook();book.scrollTop=0;return
   }

@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Người mới mở dần tính năng theo cấp, thêm EXP nhân vật (PR SỐ)
+
+- **Mở theo cấp nhân vật, không theo ngày (`public/journey.js`).** Người chơi mới bắt đầu với Đảo Mây, Thời trang, Bom Hoa. Cấp 2 Đảo Pet. 3 Xưởng, Cửa hàng. 4 Giao hàng, Nhiệm vụ vườn. 5 Đảo San Hô, Máy ảnh. 6 Vườn Hộ Vệ, Ghé thăm. 7 Bếp. 8 Pet thám hiểm, Mê cung. 9 Đấu súng, Kho súng. 10 Xếp hạng, Cờ caro. 11 Lặn biển, Tiến lên. 12 Tàu mây, Xây đảo Pet. 13 Bida. 14 Trang trí bể. 15 Lai tạo cá. 16 Máy ép dâu, Tìm màu. Mốc điểm vườn và bậc bể cá có sẵn vẫn áp dụng bên trong từng tính năng.
+- **20 mục tiêu một lần**, mỗi mục tiêu trả 15 đến 60 EXP, đọc thẳng từ bản lưu nên không mất khi tải lại. Mục tiêu đang làm hiện ở sảnh, chạm để xem lộ trình.
+- **EXP mới (`public/experience.js`).** Hái cây theo thời gian trồng, cho Pet và cá ăn, đón Pet, gặp loài cá mới, ca làm, thám hiểm, lặn biển, nấu món, giao hàng, nhiệm vụ hằng ngày, Tiến lên, Bida, Cờ caro online. EXP của Bom Hoa, Đấu súng, Bếp, Mê cung, Tìm màu giữ nguyên. Người chơi cũ cũng nhận các nguồn này.
+- **Thang cấp.** 14 cấp đầu cần ít EXP hơn, từ cấp 15 vẫn 100 EXP mỗi cấp. Không ai bị tụt cấp, một số người chơi cũ dưới cấp 14 sẽ thấy cấp tăng.
+- **Người chơi cũ giữ nguyên mọi thứ đã mở.** Chỉ hồ sơ tạo sau bản này có trường `journey`. Khóa chỉ nằm ở giao diện, máy chủ không chặn, bạn mời vào phòng vẫn chơi được trò chưa mở.
+- Người mới xem hướng dẫn 5 bước thay cho Sổ khám phá. Đảo khóa có màu xám và ghi cấp mở, trò còn xa được ẩn, nhiệm vụ của tính năng chưa mở cũng ẩn.
+- Thêm tính năng mới: thêm dòng vào `ladder`, `featureNames`, `doorNotes`, và `sources` nếu có trả EXP.
+- Đã chạy lint, build, `npm test`, 6 kịch bản giao diện, các tệp test liên quan và bài mới `tests/journey.test.mjs`. Đổi số EXP mong đợi trong 4 bài test cũ. 3 bài trong các tệp đó và `scripts/check-ui.mjs` (thời gian cà rốt 12s) đã hỏng sẵn trên `main`, chưa sửa. Chưa kiểm tra: điện thoại thật, ứng dụng Android, phòng online thật. Tốc độ lên cấp tính từ bảng số, chưa đo trên người chơi thật. Không thay APK.
+
 ## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
 
 [PR 22](https://github.com/BiTi1903/game-3-anh-em/pull/22)

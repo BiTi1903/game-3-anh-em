@@ -1,4 +1,5 @@
 import {turnMs} from './turn-clock.js';
+import {tableExp} from './experience.js';
 import {portrait3d} from './doll.js';
 import {roomHeaders,offline} from './profile.js';
 import {side,winningLine} from './caro.js';
@@ -243,7 +244,9 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    if(prev!==round)return;
    shift=data.now-Date.now();
    if(!joined){close();lobby.hidden=true;joined=true;searching=op==='find'}
-   if(data.winner!=null&&prev?.winner!==data.winner)tone('caroWin');
+   if(data.winner!=null&&prev?.winner!==data.winner){
+    tone('caroWin');if(prev)tableExp(user,save,data.winner===data.me,toast)
+   }
    else if(data.seq!==prev?.seq)tone(data.seq?'stone':'tableReady',1-data.turn);
    round=data;redraw()
   }catch(err){

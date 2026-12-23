@@ -19,7 +19,7 @@ test('Delivery ID survives reload and the next guest can still order',()=>{
  assert.ok(!tend(fresh,1,'customer',first.turn,0,first.ready-1));
  assert.ok(tend(fresh,1,'customer',first.turn+1,0,first.ready));
  assert.equal(fresh.farm.delivered,2);
- assert.equal(fresh.xp,6)
+ assert.equal(fresh.xp,12)
 });
 test('Trip level is fixed at dispatch and a legacy trip can return once',()=>{
  let u=garden();
