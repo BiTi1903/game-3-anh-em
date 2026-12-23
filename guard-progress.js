@@ -1,5 +1,5 @@
-import {plants,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=62770e8a33e4';
-import {rating} from './guard-rules.js?v=62770e8a33e4';
+import {plants,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=046799bbb8cd';
+import {rating} from './guard-rules.js?v=046799bbb8cd';
 // The saved part of Vườn Hộ Vệ. The page and the server read the same file,
 // so a reward and the check on it cannot drift apart.
 const whole=(v,max=1e6)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,max):0;

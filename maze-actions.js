@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=62770e8a33e4';
-import {cleanPaint,vanishMs} from './garden.js?v=62770e8a33e4';
+import * as T from './three.module.min.js?v=046799bbb8cd';
+import {cleanPaint,vanishMs} from './garden.js?v=046799bbb8cd';
 
 const palette=['#fff483','#77ffe0','#ff92b8','#e5aaff','#fffef6'];
 const inkNames=['Vàng','Ngọc','Hồng','Tím','Trắng'];

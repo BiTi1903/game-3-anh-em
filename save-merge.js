@@ -1,6 +1,6 @@
 // Three-way reconciliation. Never copy a local snapshot over a newer server
 // revision. Interdependent balances, purchases and rewards travel together.
-const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime','giftClaims','guard','guardBest','guardBestTime'];
+const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime','giftClaims','journey','guard','guardBest','guardBestTime'];
 const world=['farm','aquarium','islandSeason','islandArchive','worldAt','worldSeq'];
 const derived=new Set(['looks','battleReceipt','_steps','worldStart','rebasedAt']);
 const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);

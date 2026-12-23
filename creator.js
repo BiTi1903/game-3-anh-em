@@ -1,10 +1,10 @@
-import {choose,items} from './wardrobe.js?v=62770e8a33e4';
-import {symbol} from './symbols.js?v=62770e8a33e4';
-import {genders,choices,initialLook,player} from './player.js?v=62770e8a33e4';
-import {options,starterChoices} from './closet.js?v=62770e8a33e4';
-import {preset} from './preferences.js?v=62770e8a33e4';
-import {warmPreviews} from './preview-queue.js?v=62770e8a33e4';
-import {stage,outfitPreviews} from './doll.js?v=62770e8a33e4';
+import {choose,items} from './wardrobe.js?v=046799bbb8cd';
+import {symbol} from './symbols.js?v=046799bbb8cd';
+import {genders,choices,initialLook,player} from './player.js?v=046799bbb8cd';
+import {options,starterChoices} from './closet.js?v=046799bbb8cd';
+import {preset} from './preferences.js?v=046799bbb8cd';
+import {warmPreviews} from './preview-queue.js?v=046799bbb8cd';
+import {stage,outfitPreviews} from './doll.js?v=046799bbb8cd';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
@@ -18,7 +18,7 @@ const paint=n=>'#'+n.toString(16).padStart(6,'0');
 const pressed=b=>' aria-pressed="'+b+'"';
 export function createPlayer(root,draft,back,next){
  document.body.dataset.graphics=preset(draft?.graphics);
- const u=draft||player({hero:1,name:'',followName:false});
+ const u=draft||player({hero:1,name:'',followName:false,journey:{done:[]}});
  const fitting=new Map([[u.hero,u.look]]);
  root.innerHTML=`<section id="firstFit">
   <div class="firstTitle"><button id="returnGate" type="button" aria-label="Quay lại">${symbol('prev')}</button>

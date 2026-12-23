@@ -1,10 +1,11 @@
-import {serverNow,actionTime} from './clock.js?v=62770e8a33e4';
-import {companionPath} from './companion.js?v=62770e8a33e4';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=62770e8a33e4';
-import {gardenState,petLevel} from './farm.js?v=62770e8a33e4';
-import {petSkill} from './pet-traits.js?v=62770e8a33e4';
-import {lifeTask} from './growth.js?v=62770e8a33e4';
-import {recordStep,drawFor} from './activity.js?v=62770e8a33e4';
+import {serverNow,actionTime} from './clock.js?v=046799bbb8cd';
+import {companionPath} from './companion.js?v=046799bbb8cd';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=046799bbb8cd';
+import {gardenState,petLevel} from './farm.js?v=046799bbb8cd';
+import {petSkill} from './pet-traits.js?v=046799bbb8cd';
+import {lifeTask} from './growth.js?v=046799bbb8cd';
+import {fishExp} from './experience.js?v=046799bbb8cd';
+import {recordStep,drawFor} from './activity.js?v=046799bbb8cd';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
  now=actionTime(user,now);
@@ -19,9 +20,11 @@ export function fishAction(user,op,id,args={},now=serverNow()){
  const path=helper&&args.helper===helper?companionPath(helper,user.farm.mastery[helper]):null;
  const sk=op==='income'&&helper&&args.helper===helper?petSkill(helper,petLevel(user,helper),!!user.farm.awakened?.includes(helper)):null;
  const pearlBonus=sk?.kind==='pearl'?sk.value:0;
+ const seen=[...tank.seen],area=tank.dive?.area;
  if(!care(tank,op,id,now,{...args,path,pearlBonus,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
+ fishExp(user,op,{id,tank,seen,area});
  recordStep(user,now,1,op,id,args);
  return true
 }

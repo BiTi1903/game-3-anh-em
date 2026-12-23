@@ -1,9 +1,9 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=62770e8a33e4';
-import {talent} from './pet-traits.js?v=62770e8a33e4';
-import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=62770e8a33e4';
-import {temper,stretch,flick} from './pet-motion.js?v=62770e8a33e4';
-import {fin} from './island-pets.js?v=62770e8a33e4';
-import {petAura,auraTime,five} from './pet-aura.js?v=62770e8a33e4';
+import {petGrowth,stardust} from './pet-evolution.js?v=046799bbb8cd';
+import {talent} from './pet-traits.js?v=046799bbb8cd';
+import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=046799bbb8cd';
+import {temper,stretch,flick} from './pet-motion.js?v=046799bbb8cd';
+import {fin} from './island-pets.js?v=046799bbb8cd';
+import {petAura,auraTime,five} from './pet-aura.js?v=046799bbb8cd';
 
 // The nine companions of the highest rank. They stand taller than the others,
 // shine like mother-of-pearl and wear the five colours. Each keeps a silhouette

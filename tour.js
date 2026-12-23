@@ -1,19 +1,22 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=62770e8a33e4';
-import {icon as symbol} from './game-menu.js?v=62770e8a33e4';
-import {places} from './places.js?v=62770e8a33e4';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=046799bbb8cd';
+import {icon as symbol} from './game-menu.js?v=046799bbb8cd';
+import {places} from './places.js?v=046799bbb8cd';
 
-const steps=[
+// Each step names the feature that has to be open before it is shown.
+const allSteps=[
+ ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm đảo và trò mới.'],
  ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
- ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.'],
+ ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.','store'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
- ['#menu [data-act=quests]','quest','Kiếm vàng','Chơi Bom Hoa, bắn súng hoặc phục vụ khách. Nhận thêm vàng ở <b>Nhiệm vụ</b>.'],
- ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.'],
- ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.'],
- ['#hobbies [data-act=fish]','fish',places.fish,'Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.'],
- ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.'],
- ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.']
+ ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
+ ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
+ ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
+ ['#hobbies [data-act=fish]','fish',places.fish,'Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
+ ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.','kitchen'],
+ ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.','maze']
 ];
-export function tour(tone){
+export function tour(tone,open=()=>true){
+ const steps=allSteps.filter(([target,,,,feature])=>(!feature||open(feature))&&!document.querySelector(target)?.hidden);
  return new Promise(resolve=>{
   const d=document.createElement('dialog');d.id='islandTour';d.setAttribute('aria-labelledby','tourTitle');
   d.innerHTML='<div class="beacon"></div><section><div class="tourTop"><b></b><button data-tour="skip">Bỏ qua</button></div><div class="tourStory" aria-live="polite"></div><div class="tourKeys"><button data-tour="prev" class="light" aria-label="Quay lại">'+symbol('prev')+'</button><div></div><button class="yellow" data-tour="next"></button></div></section>';

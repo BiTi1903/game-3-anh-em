@@ -1,11 +1,12 @@
-import {turnMs} from './turn-clock.js?v=62770e8a33e4';
-import {portrait3d} from './doll.js?v=62770e8a33e4';
-import {roomHeaders,offline} from './profile.js?v=62770e8a33e4';
-import {side,winningLine} from './caro.js?v=62770e8a33e4';
-import {mazeLevels} from './arena-config.js?v=62770e8a33e4';
-import {aquarium} from './aquarium.js?v=62770e8a33e4';
-import {petLevel} from './farm.js?v=62770e8a33e4';
-import {places} from './places.js?v=62770e8a33e4';
+import {turnMs} from './turn-clock.js?v=046799bbb8cd';
+import {tableExp} from './experience.js?v=046799bbb8cd';
+import {portrait3d} from './doll.js?v=046799bbb8cd';
+import {roomHeaders,offline} from './profile.js?v=046799bbb8cd';
+import {side,winningLine} from './caro.js?v=046799bbb8cd';
+import {mazeLevels} from './arena-config.js?v=046799bbb8cd';
+import {aquarium} from './aquarium.js?v=046799bbb8cd';
+import {petLevel} from './farm.js?v=046799bbb8cd';
+import {places} from './places.js?v=046799bbb8cd';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -243,7 +244,9 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    if(prev!==round)return;
    shift=data.now-Date.now();
    if(!joined){close();lobby.hidden=true;joined=true;searching=op==='find'}
-   if(data.winner!=null&&prev?.winner!==data.winner)tone('caroWin');
+   if(data.winner!=null&&prev?.winner!==data.winner){
+    tone('caroWin');if(prev)tableExp(user,save,data.winner===data.me,toast)
+   }
    else if(data.seq!==prev?.seq)tone(data.seq?'stone':'tableReady',1-data.turn);
    round=data;redraw()
   }catch(err){

@@ -1,14 +1,15 @@
-import {serverNow,actionTime} from './clock.js?v=62770e8a33e4';
-import {companionPath} from './companion.js?v=62770e8a33e4';
-import {trialProgress} from './pet-trials.js?v=62770e8a33e4';
-import {outing} from './island-games.js?v=62770e8a33e4';
-import {lifeTask} from './growth.js?v=62770e8a33e4';
-import {recordStep,drawFor} from './activity.js?v=62770e8a33e4';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=62770e8a33e4';
-import {dishes,foodRule} from './fish-food.js?v=62770e8a33e4';
+import {serverNow,actionTime} from './clock.js?v=046799bbb8cd';
+import {companionPath} from './companion.js?v=046799bbb8cd';
+import {trialProgress} from './pet-trials.js?v=046799bbb8cd';
+import {outing} from './island-games.js?v=046799bbb8cd';
+import {lifeTask} from './growth.js?v=046799bbb8cd';
+import {farmExp} from './experience.js?v=046799bbb8cd';
+import {recordStep,drawFor} from './activity.js?v=046799bbb8cd';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=046799bbb8cd';
+import {dishes,foodRule} from './fish-food.js?v=046799bbb8cd';
 
-import {aquarium} from './aquarium.js?v=62770e8a33e4';
-import {catalog,pointCost} from './farm-catalog.js?v=62770e8a33e4';
+import {aquarium} from './aquarium.js?v=046799bbb8cd';
+import {catalog,pointCost} from './farm-catalog.js?v=046799bbb8cd';
 export {eggs,pointCost};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
@@ -510,7 +511,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   for(const [i,n] of uses)farm.stock[i]-=n;
   return true
  }
- const picked=[];
+ const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index};
  if(action==='tutorial'){
   if(farm.tutorial)return false;
   farm.tutorial=true
@@ -610,14 +611,14 @@ function applyStep(user,farm,id,action,index,crop,now){
    tank.pearls+=order.pearls;user.aquarium=tank;
    const bonusStars=helperSkill?.kind==='order'?helperSkill.value:0;
    farm.seeds+=order.seeds;farm.stars+=order.stars+bonusStars;farm.cargo=null;farm.cargoCount++;
-   user.coins=(user.coins||0)+18;user.xp=(user.xp||0)+3;record('delivered')
+   user.coins=(user.coins||0)+18;record('delivered')
   }
  }else if(action==='customer'){
   const v=visitor(farm,now);
   if(index!==v.turn||v.done||farm.harvests<3||!spend(v.uses))return false;
   const bonusStars=helperSkill?.kind==='order'?helperSkill.value:0;
   farm.stars+=bonusStars;
-  farm.visitor=v.turn;record('delivered');user.coins=(user.coins||0)+v.gold;user.xp=(user.xp||0)+3
+  farm.visitor=v.turn;record('delivered');user.coins=(user.coins||0)+v.gold
  }else if(action==='brush'||action==='bath'||action==='ball'||action==='stroke'){
   if(!owns(id)||away(farm,id))return false;
   const play=['brush','bath','ball','stroke'].indexOf(action);
@@ -776,7 +777,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.harvests<3)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
-  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+6;user.xp=(user.xp||0)+1;record('delivered')
+  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+6;record('delivered')
  }else if(action==='upgrade'||action==='oven'){
   const barn=action==='upgrade',cost=barn?costOfBarn(farm):costOfOven(farm);
   if(farm.stars<cost||(barn?farm.barn>=6:farm.oven>=3))return false;
@@ -883,6 +884,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
  else if(action==='meal'||action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='gatherAll'||action==='return')lifeTask(user,'islandJob');
+ farmExp(user,action,{picked,before:earlier,farm});
  recordStep(user,now,0,id,action,index,crop);
  return true
 }

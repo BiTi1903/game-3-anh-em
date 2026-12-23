@@ -1,9 +1,10 @@
-import {turnMs,showClock} from './turn-clock.js?v=62770e8a33e4';
-import {present} from './frame-meter.js?v=62770e8a33e4';
-import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=62770e8a33e4';
+import {turnMs,showClock} from './turn-clock.js?v=046799bbb8cd';
+import {tableExp} from './experience.js?v=046799bbb8cd';
+import {present} from './frame-meter.js?v=046799bbb8cd';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=046799bbb8cd';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
-export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
+export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
  const select='<select aria-label="Số lỗ"><option value="8">8 lỗ</option><option value="6">6 lỗ</option></select>';
  const btn=(key,text,style='light')=>'<button data-pool="'+key+'" class="'+style+'">'+text+'</button>';
  const q=s=>root.querySelector(s);
@@ -208,6 +209,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
   if(room&&next.seq<=room.seq)return;
   const last=room;room=next;
   if(last?.players.length!==room.players.length)tableChanged();
+  if(last?.game&&last.game.winner==null&&next.game?.winner!=null)tableExp(user,save,next.game.winner===next.me,toast);
   const shot=next.shot;
   placement=null;
   deadline=Date.now()+((next.until||next.now+turnMs)-next.now);
@@ -249,7 +251,7 @@ export function openTable({root,onBack,tone,offline,copy,toast,joinCode,tableCha
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=62770e8a33e4')).request;
+   request??=(await import('./duels.js?v=046799bbb8cd')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}

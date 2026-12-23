@@ -178,7 +178,7 @@ export function voiceChat({currentRoom,session,toast}){
    if(call!==c||channel()!==c.key){stream.getTracks().forEach(t=>t.stop());if(call===c&&!speaker)leave();return}
    c.stream=stream;c.track=stream.getAudioTracks()[0];
    c.track.onended=()=>{if(call===c){c.micOn=false;c.track=null;if(!speaker)leave();else update()}};
-   await ctx.audioWorklet.addModule(new URL('./voice-processor.js?v=62770e8a33e4',import.meta.url));
+   await ctx.audioWorklet.addModule(new URL('./voice-processor.js?v=046799bbb8cd',import.meta.url));
    if(call!==c)return;
    c.node=new AudioWorkletNode(ctx,'room-audio',{channelCount:1,channelCountMode:'explicit'});
    c.sink=ctx.createGain();c.sink.gain.value=0;
