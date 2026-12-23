@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR #NN)
+## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR 27)
 
 - **Pet ngũ sắc (`public/pet-prism.js`, `public/pet-aura.js`).** Vẽ lại Sư Ưng Hoàng Kim, Cá Đuối Thiên Hà, Kỳ Lân Ngọc Diệp, Long Ngư San Hô, Linh Miêu Nhật Thực: to hơn 20%, lông vảy đổi màu theo góc nhìn, vòng hào quang và bụi sao. Thêm bộ Tứ Linh: Thần Long Ngũ Sắc (Đài Sao), Kỳ Lân Thất Bảo (Đồi Cỏ May), Linh Quy Lưu Ly (Đầm Vỏ Ốc), Phượng Hoàng Ngũ Sắc (Nhà Lá Thu), có trứng, thử thách, kỹ năng và lời thoại riêng.
 - **Cá ngũ sắc (`public/reef-prism.js`, `public/reef.js`).** Thêm phẩm hiển thị "Ngũ sắc" (`fishGrade`). Vẽ lại Long ngư cầu vồng, Phượng ngư thiên hà, Thiên long tinh tú, Cá ngũ sắc và cho to hơn 27%. Thêm Xiêm Vương Thất Bảo, Khổng Tước Lưu Ly, Hồ Điệp Tiên Ngư, Kình Ngư Cầu Vồng, Lý Ngư Hóa Long cùng 5 công thức lai. Giá và cấp bể của cá cũ giữ nguyên, Cá ngũ sắc vẫn rẻ như trước.
