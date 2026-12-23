@@ -47,7 +47,7 @@ export function discoveryPage(user,page=discoveryLevel(user)){
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
    {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+' ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
     goal:more>0?pointsText(f,seed.need)+' để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
-   {kind:'Đảo',name:island.name,src:'haven-'+zone,story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
+   {kind:'Đảo',name:island.name,src:'haven-'+zone+'-'+(f.lodges[zone]?.rank||1),story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
     goal:open?'Đã mở đảo · '+f.layout[zone].length+'/'+island.pets.length+' loài':'Đón một Pet của đảo để mở, ví dụ '+names[island.pets[0]]+'.',target:'pets'}
   ]
  }

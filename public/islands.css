@@ -19,6 +19,9 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .placeTitle,.lagoon .reefTitle{flex:1;min-width:0;display:flex;align-items:center;gap:4px 10px}
 :is(#modal .skyFarm,#tableGames .lagoon) header strong{min-width:0;padding-inline:3px;overflow:hidden;text-overflow:ellipsis;font:400 clamp(17px,4.4vmin,25px)/1.15 Titan,Nunito,sans-serif;color:#fff;-webkit-text-stroke:3px var(--shell);paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap}
 .skyFarm .farmMoney{display:flex;align-items:center;gap:3px;flex:none;padding:4px 10px 4px 6px;border-radius:999px;background:var(--shell);color:var(--shell-ink);font:900 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#modal.farmView .skyFarm header button.farmMoney{position:relative;min-height:0;min-width:0;height:auto;border:0;cursor:pointer;pointer-events:auto}
+/* The chip is small, the area that takes the tap is not. */
+.skyFarm .farmMoney:after{content:"";position:absolute;inset:-9px -6px}
 .skyFarm .farmMoney[hidden]{display:none}
 .skyFarm .farmMoney .illustration{width:20px;height:20px}
 .skyFarm .farmMoney .illustration+b{margin-right:4px}

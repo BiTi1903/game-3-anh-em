@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Bảng nâng cấp đảo dễ hiểu, đảo đẹp dần theo cấp, thêm Sổ giải thích (PR 34)
+
+- **Bảng nâng cấp đảo** viết lại (`islandSheet` trong `public/pet-glossary.js`): đảo đang cho gì, rồi muốn lên cấp sau cần những gì, còn thiếu bao nhiêu. Không còn xem trước cấp sau cho gì. Nâng xong hiện hình đảo mới và những gì vừa được thêm.
+- **Đảo đẹp hơn theo từng cấp** (`public/island-ranks.js`, tệp mới). Cấp 2 thêm bồn hoa và viền hoa quanh bờ, cấp 3 thêm hai nhà nhỏ, sân lát đá, dây đèn, cấp 4 thêm cầu tàu, đèn nước, cờ, cấp 5 thêm viền vàng, đèn trên cây và một cảnh riêng cho mỗi đảo. Nhà chính cũng to dần. Hình trên bản đồ đổi theo cấp: 40 ảnh `public/art/haven-*-<cấp>.webp` thay 8 ảnh cũ, vẽ lại bằng `scripts/island-atlas.mjs`.
+- **Sổ giải thích** (`glossary` trong `public/pet-glossary.js`): Sao, Hạt hiếm, Trứng ánh kim, Pet Ánh kim, Phần ăn, Ngọc cá, Thân thiết, Thức tỉnh, Bậc Pet. Mỗi mục ghi dùng làm gì, kiếm ở đâu, có nút tới đúng chỗ. Mở bằng ô sao ở đầu Đảo Pet, trong dấu ?, dấu ? cạnh trứng ánh kim và "Ánh kim là gì?" trong hồ sơ Pet.
+- **Chỉnh trong admin:** nhóm `pets.lodge` (giá, số Pet, số ca, sao, thời gian, ô xây, quà của từng cấp đảo) và `pets.gild` (số mảnh, tỉ lệ Ánh kim). Chữ trong game đọc từ các số này.
+- Admin giảm số ô xây thì công trình đã xây vẫn giữ.
+- Lựa chọn khi làm: "bỏ xem trước cấp sau nữa" hiểu là bỏ hẳn phần xem trước, chỉ còn điều kiện nâng.
+- Đã chạy lint, build, bài test liên quan (đảo, Pet, vườn, bảng số, mô hình 3D), 12 kịch bản giao diện: 11 đạt, 1 hỏng ở trang admin rộng 390px, hỏng sẵn trên nhánh admin. Trên máy yếu giả lập, mở đảo cấp 5 chậm hơn trước khoảng 20 phần nghìn giây.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, máy chủ thật. Không thay APK.
+
 ## 23/12/2026 · Điểm vườn tính theo từng loại cây, giúp bạn bè cũng được điểm, trồng và ấp lâu hơn (PR 33)
 
 - **Điểm vườn.** Trước đây điểm càng cao thì mỗi điểm càng cần nhiều cây. Nay mỗi chậu trả một số điểm cố định theo giống: cà rốt 1, lúa mì 2, dâu 4, bắp 6, táo 10, bí 12, nho 15, hướng dương 20, dâu tinh tú 20, thanh long 30, đào 35, việt quất 45, sen nguyệt 55, sen trắng 60, quả phượng 90 (cột `points` trong `public/farm-catalog.js`).
