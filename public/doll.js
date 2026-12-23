@@ -68,7 +68,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  // Some browsers never give a reclaimed drawing context back. Open the room
  // again with a new one rather than leave an empty mirror.
  let rescue;
- canvas.addEventListener('webglcontextlost',()=>{
+ const onLost=()=>{
   clearTimeout(rescue);
   rescue=setTimeout(function check(){
    if(disposed||!canvas.isConnected||!modal.open)return;
@@ -76,7 +76,8 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    if(v.alive())return;
    dispose();dressing({section,target,quests,user,refresh,panel,close,toast,tone})
   },2500)
- });
+ };
+ canvas.addEventListener('webglcontextlost',onLost);
  let drawn=false;
  function tryLook(look){
   fitting.cancel();
@@ -252,7 +253,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  });resize.observe(canvas);resize.observe($('#types10'));
  $('#swatch10').addEventListener('scroll',lookAhead,{passive:true});
  function dispose(){
-  if(disposed)return;disposed=true;clearTimeout(glance);fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
+  if(disposed)return;disposed=true;clearTimeout(rescue);canvas.removeEventListener('webglcontextlost',onLost);clearTimeout(glance);fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
  }
  const observer=new MutationObserver(()=>{if(!modal.open||!canvas.isConnected)dispose()});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});

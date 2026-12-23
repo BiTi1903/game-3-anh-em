@@ -1,6 +1,6 @@
 import {welcomeFilm,firstTrailer} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
-import {mergeProgress} from './save-merge.js';
+import {mergeProgress,mergePartial} from './save-merge.js';
 import {followServer} from './clock.js';
 import {site,loadSettings} from './site.js';
 export function mergeBattle(user,receipt,rev){
@@ -259,13 +259,14 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',payload));
- let autoRecover=false,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
+ let autoRecover=false,recoverTimer=0,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
  function onExpired(){
   if(expired&&kickedShown)return;
   expired=true;kickedShown=true;
-  clearTimeout(timer);
+  clearTimeout(timer);clearTimeout(recoverTimer);
   forget().catch(()=>{});
-  remove(cacheKey);
+  // Keep unsaved local edits so signing back in can resume and merge them.
+  if(dirty)cache();else remove(cacheKey);
   onKick();
   update('Tài khoản đã được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn.');
   panel('Phiên đăng nhập đã kết thúc','<div class="cardForm"><p>Tài khoản này vừa được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn. Đăng nhập lại để tiếp tục chơi và bảo vệ tiến độ.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>','account')
@@ -353,19 +354,22 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   if(expired)return;
   if(!canSync()){pendingPull=true;return}
   if(stale&&dirty&&!force){pendingPull=true;return}
+  clearTimeout(recoverTimer);
   pendingPull=false;lastPull=Date.now();
   const at=rev;
   const r=await api('latest',{rev:force||stale?0:at});
-  if(!r.data||r.rev<at||expired)return;
+  if(!r.data||r.rev<at||expired){if(force){autoRecover=false;if(dirty)timer=setTimeout(upload,300)}return}
   const {player}=await loadPlayer();
   if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
   const latest=progressData(player(r.data));
-  const merged=force||!dirty?{data:latest,steps:[]}:
-   mergeProgress(baseline&&JSON.parse(baseline),progressData(user),latest,user._steps)||{data:latest,steps:[]};
-  const fellBack=!force&&dirty&&merged.data===latest;
-  const recovered=autoRecover||fellBack;
-  if((force||fellBack)&&dirty){
+  const base=baseline&&JSON.parse(baseline),local=progressData(user);
+  const exact=!force&&dirty?mergeProgress(base,local,latest,user._steps):null;
+  const partial=!force&&dirty&&!exact?mergePartial(base,local,latest,user._steps):null;
+  const merged=force||!dirty?{data:latest,steps:[],dropped:force&&dirty}:
+   exact?{...exact,dropped:false}:partial||{data:latest,steps:[],dropped:true};
+  const dropped=!!merged.dropped;
+  if(dropped&&dirty){
    const pending=localStorage.getItem(cacheKey);
    if(pending)localStorage.setItem(cacheKey+'.previous',pending)
   }
@@ -377,15 +381,16 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   conflict=autoRecover=stale=false;retry=null;clearTimeout(timer);
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,300)}else remove(cacheKey);
-  update(dirty?'Đang tự động lưu…':'Đã tự động lưu trên máy chủ');
-  refreshed();toast(recovered?'Đã tự động đồng bộ theo máy chủ':'Đã cập nhật tiến độ mới nhất')
+  update(dirty?'Đang tự động lưu…':dropped?'Đã khôi phục theo bản chuẩn máy chủ':'Đã tự động lưu trên máy chủ');
+  refreshed();toast(dropped?'Bản lưu bị lệch máy chủ · đã khôi phục bản chuẩn':dirty?'Đã tự gộp thay đổi mới nhất':'Đã cập nhật tiến độ mới nhất')
  }
  function checkLatest(force=false){
   if(pulling)return force?pulling.then(()=>{if(autoRecover)return checkLatest(true)}):pulling;
   if(expired||inFlight||checking||retry)return;
   pulling=pull(force).catch(e=>{
    if(e.status===401){onExpired();return}
-   update(e.status?e.message:'Chưa kết nối được máy chủ. Sẽ tự thử lại khi có mạng.')
+   update(e.status?e.message:'Chưa kết nối được máy chủ. Sẽ tự thử lại khi có mạng.');
+   if(autoRecover){clearTimeout(recoverTimer);recoverTimer=setTimeout(()=>checkLatest(true),8000)}
   }).finally(()=>{pulling=null});
   return pulling
  }

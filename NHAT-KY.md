@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Sửa lỗi P0 đồng bộ dữ liệu (401/409/422), lỗi Admin cá + hoàn tác hồ sơ & rò rỉ WebGL Thời trang (đẩy thẳng main, không có PR)
+
+- **Chống mất dữ liệu khi đồng bộ 401/409/422 (`public/save-merge.js`, `public/profile.js`).**
+  - Hết phiên đăng nhập (401) khi còn thay đổi chưa gửi (`dirty`) vẫn giữ bản lưu tạm cục bộ để tự gộp khi đăng nhập lại thay vì xóa trắng.
+  - Xung đột 409 dùng `mergePartial` để giữ nguyên các nhóm thay đổi độc lập không đụng nhau (tên nhân vật, trang phục, tay bếp, giao dịch…) thay vì bỏ toàn bộ thay đổi cục bộ.
+  - Tự phục hồi 422 báo trạng thái trung thực (*"Đã khôi phục theo bản chuẩn máy chủ"*) thay vì báo nhầm đã lưu, đồng thời tự thử lại sau 8 giây nếu rớt mạng lúc đang phục hồi để không bị kẹt ở *"Đang lưu…"*.
+- **Sửa lỗi Admin cá, thêm Vườn Hộ Vệ & hoàn tác hồ sơ người chơi (`worker/admin.js`, `worker/settings.js`, `admin/app.js`).**
+  - Chừa sẵn 1 chỗ khi bể cá đang ấp trứng (`tank.egg`) để tránh tặng thành 20 cá + 1 trứng → nở ra con thứ 21 bị mất khi tải lại.
+  - Không cho xóa cá khiến bể không còn con nào đang hoạt động (luôn giữ tối thiểu 1 con không đi lặn); hiển thị trạng thái `(lặn)` và `★` hiếm trên từng thẻ cá.
+  - Chi tiết hóa nhật ký Admin (ghi rõ `#key`, bậc, hiếm của cá; `[key]` trang phục; `(#id)` Pet), tự lưu snapshot trước khi sửa hồ sơ và thêm nút **Hoàn tác** (`undoPlayer`) trong Lịch sử.
+  - Bổ sung `guard: 'Vườn Hộ Vệ'` vào danh sách tính năng quản lý trong Admin (`worker/settings.js`).
+- **Sửa rò rỉ bộ lắng nghe WebGL ở Thời trang (`public/doll.js`).** Gỡ `webglcontextlost` listener và `clearTimeout(rescue)` trong `dispose()` khi đóng phòng thử đồ để không tích lũy listener qua nhiều lần mở.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 22/12/2026 · Thêm xóa vật phẩm/Pet/Cá trong Admin & tăng +20% độ khó các map và Pet (đẩy thẳng main, không có PR)
 
 - **Xóa vật phẩm trong Admin (`worker/admin.js`, `admin/app.js`, `admin/style.css`).** Bổ sung nút đánh dấu xóa (`revoke`, `revokePets`, `revokeFish`) cho từng Trang phục đang sở hữu (tự gỡ khỏi `look`/`handStyle`), từng Pet (tự gỡ khỏi đảo/trợ thủ/chuyến đi) và từng con Cá trong bể (luôn giữ tối thiểu 1 con).

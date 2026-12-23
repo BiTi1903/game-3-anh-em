@@ -240,7 +240,7 @@ function editor(p){
  const petList=(model.petCatalog||[]).filter(pet=>!ownedPets.has(pet.id));
  const fishList=model.fishCatalog||[];
  const ownedFishList=p.ownedFishList||[];
- const fishRoom=Math.max(0,20-(p.fish||0));
+ const fishRoom=Math.max(0,20-(p.fish||0)-(p.hasEgg?1:0));
  $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><button id="playerHistory">${icon('history')} Lịch sử</button></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
@@ -251,11 +251,11 @@ function editor(p){
  <select name="petGift" aria-label="Tặng Pet"></select></div>
  <div id="petGifts"></div><small id="petGiftCount"></small>
  ${ownedPets.size?'<small>Đang có (bấm để đánh dấu xóa):</small><div id="ownedPets" class="ownedList"></div>':''}</section>
- <section><h2>Cá (${number(p.fish)}/20)</h2>
+ <section><h2>Cá (${number(p.fish)}/20${p.hasEgg?' · 1 trứng':''})</h2>
  <div class="filters"><input type="search" id="fishSearch" aria-label="Tìm Cá" placeholder="Tìm loài cá">
  <select name="fishGift" aria-label="Tặng Cá"></select></div>
  <div id="fishGifts"></div><small id="fishGiftCount"></small>
- ${ownedFishList.length>1?'<small>Đang có trong bể (bấm để đánh dấu xóa, luôn giữ ít nhất 1 con):</small><div id="ownedFish" class="ownedList"></div>':''}</section>
+ ${ownedFishList.length>1?'<small>Đang có trong bể (bấm để đánh dấu xóa, luôn giữ ít nhất 1 con đang ở bể):</small><div id="ownedFish" class="ownedList"></div>':''}</section>
  <section><h2>Trang phục (${p.items.length} món)</h2>
  <div class="filters"><input type="search" id="giftSearch" aria-label="Tìm quà" placeholder="Tìm món hoặc nhóm">
  <select name="gift" aria-label="Tặng trang phục"></select></div>
@@ -293,15 +293,15 @@ function editor(p){
   const available=fishList.filter(i=>fold(i.name).includes(q));
   const left=Math.max(0,fishRoom+revokeFish.size-fishGifts.length);
   fishSelect.disabled=!available.length||!left;
-  fishSelect.innerHTML=`<option value="">${!left?'Bể cá đã đủ 20 con':!available.length?'Không tìm thấy loài cá':'Chọn loài cá để tặng'}</option>`+
+  fishSelect.innerHTML=`<option value="">${!left?(p.hasEgg?'Bể đã đủ chỗ (đang ấp 1 trứng)':'Bể cá đã đủ 20 con'):!available.length?'Không tìm thấy loài cá':'Chọn loài cá để tặng'}</option>`+
    available.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('');
-  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn tặng '+fishGifts.length+' cá (còn '+left+' chỗ)':'Có thể tặng nhiều con cùng loài, tối đa 20 cá trong bể.'
+  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn tặng '+fishGifts.length+' cá (còn '+left+' chỗ)':p.hasEgg?'Bể đang ấp 1 trứng nên giữ 1 chỗ trống (tối đa 20 cá).':'Có thể tặng nhiều con cùng loài, tối đa 20 cá trong bể.'
  }
  function refreshOwned(){
   const op=$('#ownedPets');
   if(op)op.innerHTML=[...ownedPets].map(id=>`<button type="button" data-del-pet="${id}" class="${revokePets.has(id)?'marked':''}">${esc(petById.get(id)?.name||('Pet '+id))} ${revokePets.has(id)?'↩':'×'}</button>`).join('');
   const of=$('#ownedFish');
-  if(of)of.innerHTML=ownedFishList.map(f=>`<button type="button" data-del-fish="${f.key}" class="${revokeFish.has(f.key)?'marked':''}">${esc(f.name)} #${f.key} ${revokeFish.has(f.key)?'↩':'×'}</button>`).join('');
+  if(of)of.innerHTML=ownedFishList.map(f=>`<button type="button" data-del-fish="${f.key}" class="${revokeFish.has(f.key)?'marked':''}">${esc(f.name)} #${f.key}${f.diving?' (lặn)':''}${f.rare?' ★':''} ${revokeFish.has(f.key)?'↩':'×'}</button>`).join('');
   const oi=$('#ownedItems');
   if(oi)oi.innerHTML=p.items.map(k=>`<button type="button" data-del-item="${k}" class="${revokeItems.has(k)?'marked':''}">${esc(model.byKey.get(k)?.name||k)} ${revokeItems.has(k)?'↩':'×'}</button>`).join('');
   fishOptions();checkEdited()
@@ -335,7 +335,7 @@ function editor(p){
  $('#petGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removePet;if(k){petGifts.delete(Number(k));refreshPets()}};
  $('#fishGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removeFish;if(k!==undefined){fishGifts.splice(Number(k),1);refreshFish()}};
  $('#ownedPets')?.addEventListener('click',e=>{const id=Number(e.target.closest('button')?.dataset.delPet);if(!id)return;if(revokePets.has(id))revokePets.delete(id);else revokePets.add(id);refreshOwned()});
- $('#ownedFish')?.addEventListener('click',e=>{const fk=e.target.closest('button')?.dataset.delFish;if(fk===undefined)return;const n=Number(fk);if(revokeFish.has(n))revokeFish.delete(n);else if(ownedFishList.length-revokeFish.size>1)revokeFish.add(n);else toast('Cần giữ lại ít nhất 1 con cá.');refreshOwned()});
+ $('#ownedFish')?.addEventListener('click',e=>{const fk=e.target.closest('button')?.dataset.delFish;if(fk===undefined)return;const n=Number(fk);if(revokeFish.has(n))revokeFish.delete(n);else{const leftActive=ownedFishList.filter(f=>!f.diving&&!revokeFish.has(f.key)&&f.key!==n).length;if(ownedFishList.length-revokeFish.size>1&&leftActive>=1)revokeFish.add(n);else toast('Cần giữ lại ít nhất 1 con cá đang ở trong bể (không đi lặn).')}refreshOwned()});
  $('#ownedItems')?.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.delItem;if(!k)return;if(revokeItems.has(k))revokeItems.delete(k);else revokeItems.add(k);refreshOwned()});
  giftOptions();petOptions();refreshOwned();sync();
  form.onsubmit=e=>{
@@ -383,7 +383,12 @@ async function historyList(before=Number.MAX_SAFE_INTEGER){
    <div id="list" class="events"></div></section>`
  }
  $('#older')?.remove();
- $('#list').insertAdjacentHTML('beforeend',events.map(e=>`<div class="line"><span><small>${e.target==='site'?'Cấu hình':'Hồ sơ'} · Bản ${e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${e.target==='site'?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`:personal||site?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</div>`).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
+ $('#list').insertAdjacentHTML('beforeend',events.map(e=>{
+  const actions=e.target==='site'
+   ?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`
+   :`<span class="row">${e.canUndo?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${personal||site?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
+  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình':'Hồ sơ'} · Bản ${e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
+ }).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{
  const n=e.target,d=n.dataset;
@@ -491,6 +496,14 @@ root.addEventListener('click',e=>{
    if(await confirmChange('Dùng cấu hình bản '+d.restore+'?','Thay bản nháp hiện tại. Chỉ xuất bản sau khi bạn xác nhận lại.','Tạo bản nháp',rows)){
     draft=settings;tab='home';return shell()
    }
+  }
+  if(d.undo&&d.target){
+   const {player}=await api('player',{id:d.target});
+   if(!await confirmChange('Hoàn tác hồ sơ '+player.name+'?','Khôi phục hồ sơ về ngay trước thay đổi này (hiện tại đang ở bản '+player.rev+').','Hoàn tác'))return;
+   const result=await api('undoPlayer',{id:player.id,rev:player.rev,seq:+d.undo,reason:'Hoàn tác chỉnh sửa'});
+   if(player.blocked!==result.player.blocked)model.locked+=result.player.blocked?1:-1;
+   if(tab!=='people'){tab='people';shell(false)}
+   editor(result.player);toast('Đã hoàn tác hồ sơ.')
   }
  })
 });
