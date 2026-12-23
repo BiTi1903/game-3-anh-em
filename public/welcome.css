@@ -166,20 +166,26 @@
 #gate #watchFilm:focus-visible{outline:3px solid #174673;outline-offset:4px}
 #gate #watchFilm:active{transform:translateY(2px)}
 #welcomeFilm{
- margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
- border:0;border-radius:0;animation:none;color:white;font:clamp(16px,2.4vmin,21px)/1.15 Nunito,sans-serif;
- background:radial-gradient(ellipse at 50% 0%,#275b81,#0a2346 72%,#061a33)
+ position:fixed;margin:0;inset:0;padding:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+ overflow:hidden;border:0;border-radius:0;animation:none;background:#081d38;color:white;
+ font:clamp(16px,2.4vmin,21px)/1.15 Nunito,sans-serif
 }
 #welcomeFilm::backdrop{background:#081d38;backdrop-filter:none}
-#welcomeFilm video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#welcomeFilm .filmSkip{
- position:absolute;right:max(3vw,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
- color:white;min-height:46px;padding:0 .8em;text-shadow:0 2px 4px #06182b,0 0 7px #06182b;
- -webkit-text-stroke:3px #071d3cbd;paint-order:stroke fill
+#welcomeFilm .filmFrame{position:relative;width:100%;height:100%;overflow:hidden;background:#081d38;user-select:none}
+#welcomeFilm video{position:relative;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Keep the whole composition after rotation or on square and ultra-wide screens.
+   Do not fetch the other 4K file mid-playback. */
+@media(max-aspect-ratio:3/2),(min-aspect-ratio:39/20){
+ #welcomeFilm.landscape video{object-fit:contain}
+ #welcomeFilm.landscape .filmFrame::before{content:"";position:absolute;inset:-6%;background:var(--poster) center/cover;filter:blur(24px) brightness(.48)}
 }
-#welcomeFilm.buffering::after{
- content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;pointer-events:none;
- border:3px solid #15345673;border-top-color:#fff;border-radius:50%;opacity:0;
- animation:filmWait .9s linear .55s infinite
+@media(min-aspect-ratio:7/10),(max-aspect-ratio:9/20){
+ #welcomeFilm.portrait video{object-fit:contain}
+ #welcomeFilm.portrait .filmFrame::before{content:"";position:absolute;inset:-6%;background:var(--poster) center/cover;filter:blur(24px) brightness(.48)}
 }
-@keyframes filmWait{from{opacity:1;transform:rotate(0)}to{opacity:1;transform:rotate(360deg)}}
+#welcomeFilm .filmLoad{
+ position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(80%,320px);background:#081e40e6;padding:.8em 1.3em;text-align:center;
+ border-radius:1.2em;border:1px solid #ffe9ad8c;box-shadow:0 4px 16px #08235442
+}
+#welcomeFilm progress{display:block;width:100%;height:.5em;margin-top:.6em;accent-color:#ffcc52}

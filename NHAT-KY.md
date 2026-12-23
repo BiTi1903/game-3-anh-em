@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Trailer Đảo Bí Ẩn 4K dài 25 giây (đẩy thẳng main, không có PR)
+
+- Dựng riêng bản ngang 3840 × 2160 và dọc 2160 × 3840, 30 khung hình mỗi giây, nhạc và âm thanh theo cảnh. Mở đầu bằng Đảo Bí Ẩn. Hai giây cuối chỉ có tranh và dòng “Bạn đã sẵn sàng chưa?”.
+- Chúa Tể Tinh Không và màn múa của Thánh Nữ Pha Lê. Danh mục hiện tại chưa có tên “Vũ Khúc Pha Lê” nên dùng bộ nữ Hào Quang có cánh và tiara pha lê. Bốn đảo cấp 5, pet cấp 10, bể 20 cá, gieo Sen trắng và Quả phượng tại Vườn Trăng. Bốn cảnh chơi gồm Vườn Hộ Vệ, Mê Cung, Bắn Súng và Làm Bếp.
+- Phát lần đầu trước đăng nhập, xem lại bằng biểu tượng phim. Giữ các ngoại lệ cho lời mời, máy đã đăng nhập hoặc đã xem, giảm chuyển động và tiết kiệm dữ liệu. Chỉ tải một bản 4K theo chiều màn hình. Hiển thị tiến độ, chờ tải hết, kiểm tra kích thước và thời lượng rồi mới phát từ tệp cục bộ. Nếu lỗi, trả về đăng nhập. Trình duyệt chặn tiếng tự phát thì chạm vào phim để bật tiếng.
+- Phát kín khung nhìn, xin toàn màn hình khi có thao tác và trình duyệt hỗ trợ. Không còn nút bỏ qua, tua hay thanh điều khiển. Xoay máy giữ nguyên phim và thời điểm, bảo toàn chữ trên màn hình quá rộng hoặc gần vuông.
+- Đã kiểm tra bằng FFmpeg và ffprobe, mỗi phim có 750 khung hình, tiếng stereo dài 25 giây. Lint, build máy chủ và build GitHub Pages đều đạt. Đã chạy đạt 9 bài trình phát, 18 bài di động và phát hành, cùng bài quản trị và khôi phục. Đã xem giao diện trình phát trên Chromium ở 390 × 844 và 844 × 390.
+- Chưa thử trên iPhone, điện thoại Android thật hoặc WebView của APK. Không thay APK hay dữ liệu người chơi.
+
 ## 23/12/2026 · Vẽ lại bốn đảo Pet, mỗi cấp một dáng khác hẳn, hiệu ứng mới (PR 38)
 
 - **Vẽ lại nhà và nền đảo** (`public/island-realm.js`, tệp mới). Cấp 2 là ngôi làng nhỏ. Cấp 3 nhà xây lại to hơn trên ngọn đồi, có cầu thang, hai thác nước, hồ nhỏ. Cấp 4 là lâu đài trên đồi hai tầng, có tháp và cờ. Cấp 5 cả đảo bay lên trời, thác đổ xuống mây, bầu trời riêng cho từng đảo.
