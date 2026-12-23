@@ -1,6 +1,7 @@
 // Plays Vườn Hộ Vệ by touch on the built page. Run after build:github.
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
+import {lawn} from '../public/guard-scene.js';
 import {launchBrowser,home,localRoutes} from './local-pages.mjs';
 
 let browser;
@@ -27,7 +28,8 @@ const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.loc
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/'+name+'.png'});
 async function bed(page,row,col){
  const box=await page.locator('.gdStage').boundingBox();
- return [box.x+box.width*(.082+(col+.5)*.906/8),box.y+box.height*(.07+(row+.5)*.895/5)]
+ const {ox,oy,cw,ch}=lawn(box.width,box.height);
+ return [box.x+ox+(col+.5)*cw,box.y+oy+(row+.5)*ch]
 }
 // Names the parts that stick out of the screen or hide some of their own words.
 const outside=(page,q)=>page.locator(q).evaluateAll(list=>list.filter(el=>{
@@ -39,6 +41,7 @@ test('A new player wins the first level by touch and keeps the reward',async t=>
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('.gdNode:enabled').count(),1);
  await snap(p,'home-new');
+ assert.match(await p.textContent('.gdPlay'),/1-1/);
  await p.locator('.gdNode.next').tap({force:true});
  await p.locator('[data-do=start]').tap();
  await p.waitForFunction(()=>document.querySelector('.gdSun b').textContent==='150');
@@ -65,17 +68,22 @@ test('A new player wins the first level by touch and keeps the reward',async t=>
  assert.equal(await p.locator('.gdPick [aria-pressed=true]').count(),3)
 });
 
-const veteran={guard:{wins:Array(46).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''},guardBest:12,guardBestTime:300};
+const veteran={guard:{wins:Array(56).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''},guardBest:12,guardBestTime:300};
 for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},small:{width:320,height:568},landscape:{width:844,height:390},low:{width:568,height:320}}))
  test('Every screen fits and Back leaves one step at a time: '+name,async t=>{
   const p=await open(t,viewport,veteran);
   await snap(p,name+'-home');
-  assert.deepEqual(await outside(p,'.gdHead,.gdWorlds,.gdNode,.gdModes button'),[],'home');
-  await p.locator('.gdWorlds [data-world="4"]').tap();await p.locator('[data-level="46"]').tap({force:true});
+  assert.deepEqual(await outside(p,'.gdHead,.gdMap,.gdNode,.gdPlay,.gdHard button,.gdModes button'),[],'home');
+  assert.equal(await p.locator('.gdWorlds button').count(),8);
+  // The hard side of a garden opens once its boss is beaten.
+  await p.locator('.gdWorlds [data-world="5"]').tap();assert.ok(await p.locator('.gdHard [data-hard="1"]').isDisabled());
+  await p.locator('.gdWorlds [data-world="4"]').tap();assert.ok(await p.locator('.gdHard [data-hard="1"]').isEnabled());
+  await p.locator('.gdNode[data-level="46"]').tap({force:true});
+  await p.locator('[data-charm="0"]').tap();assert.deepEqual((await saved(p)).guard.kit,[0]);
   await snap(p,name+'-team');
   assert.deepEqual(await outside(p,'.gdHead,.gdGo'),[],'team');
   await p.locator('[data-do=start]').tap();
-  await p.waitForFunction(()=>document.querySelector('.gdSun b').textContent==='400');
+  await p.waitForFunction(()=>document.querySelector('.gdSun b').textContent==='475');
   assert.equal(await p.locator('[data-slot]').count(),8);
   assert.deepEqual(await outside(p,'.gdTop,.gdField,.gdHint,.gdTools button'),[],'play');
   // The match starts once its pictures are in, the pet's countdown shows it.
@@ -87,7 +95,7 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
    const card=document.querySelector('[data-slot="0"]'),send=(type,cx,cy)=>card.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,pointerType:'touch',button:0,clientX:cx,clientY:cy}));
    card.setPointerCapture=()=>{};send('pointerdown',x,y);send('pointermove',(x+tx)/2,(y+ty)/2);send('pointermove',tx,ty);send('pointerup',tx,ty)
   },[from.x+9,from.y+9,...to]);
-  await p.waitForFunction(()=>Number(document.querySelector('.gdSun b').textContent)<=350);
+  await p.waitForFunction(()=>Number(document.querySelector('.gdSun b').textContent)<=425);
   await snap(p,name+'-play');
   const back=()=>p.evaluate(()=>window.anh3Back());
   await back();await p.waitForSelector('.gdSheet');assert.deepEqual(await outside(p,'.gdSheet'),[],'pause');
@@ -96,7 +104,24 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
   await p.locator('[data-card="0"]').tap();await p.locator('[data-do=upgrade]').tap();
   assert.equal((await saved(p)).guard.ranks[0],3);
   await snap(p,name+'-album');
-  await p.locator('[data-tab=foes]').tap();await p.locator('[data-card="4"]').count();
+  for(const tab of ['pairs','charms','foes']){await p.locator('[data-tab='+tab+']').tap();await snap(p,name+'-'+tab);assert.deepEqual(await outside(p,'.gdTabs button'),[],tab)}
+  await back();await p.waitForSelector('.gdMap');
+  await p.locator('[data-do=goals]').tap();const {seeds}=(await saved(p)).guard;
+  await p.locator('[data-claim]:enabled').first().tap();assert.ok((await saved(p)).guard.seeds>seeds);await snap(p,name+'-goals');
   await back();await p.waitForSelector('.gdMap');
   await back();await p.waitForSelector('.guard',{state:'detached'})
  });
+
+test('Every way to play starts, takes a touch and stops without an error',async t=>{
+ const p=await open(t,{width:390,height:844},{guard:{...veteran.guard,wins:Array(80).fill(3)}});
+ const back=()=>p.evaluate(()=>window.anh3Back());
+ for(const [level,name] of [[12,'whack'],[22,'keep'],[54,'roll'],[57,'fog'],[60,'vents'],[70,'wind'],[59,'boss']]){
+  await p.locator('.gdWorlds [data-world="'+Math.floor(level/10)+'"]').tap();
+  if(level===70)await p.locator('.gdHard [data-hard="1"]').tap().then(()=>p.locator('.gdHard [data-hard=""]').tap()).then(()=>p.locator('.gdWorlds [data-world="7"]').tap());
+  await p.locator('.gdNode[data-level="'+level+'"]').tap({force:true});
+  await p.locator('[data-do=start]').tap();await p.waitForSelector('.gdStage');await p.waitForTimeout(2600);
+  await p.touchscreen.tap(...await bed(p,2,3));await snap(p,'mode-'+name);
+  assert.deepEqual(await outside(p,'.gdTop,.gdField,.gdHint'),[],name);
+  await back();await p.waitForSelector('.gdSheet');await back();await p.waitForSelector('.gdMap')
+ }
+});

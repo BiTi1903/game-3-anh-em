@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,hurt} from '../public/guard-rules.js';
-import {cols,rows,plants,foes,levelCount,levelMode,levelFoes,upgradeCost,worlds} from '../public/guard-data.js';
-import {guardState,settle,upgrade,validGuard,slots,has,dailyPlan} from '../public/guard-progress.js';
+import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,hurt,whack,hidden,wet} from '../public/guard-rules.js';
+import {cols,rows,plants,foes,foeKeys,field,combos,charms,modeKeys,perWorld,levels,levelCount,levelMode,levelFoes,upgradeCost,worlds} from '../public/guard-data.js';
+import {guardState,settle,upgrade,validGuard,slots,has,dailyPlan,hardOpen,charmRoom,worn,goals,claimGoal} from '../public/guard-progress.js';
 import {validEconomy} from '../worker/economy.js';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
-import {defend} from './fixtures/guard-bot.mjs';
+import {defend,attempt,usualRank} from './fixtures/guard-bot.mjs';
+import {withNumbers} from '../public/numbers.js';
 
 const step=(g,seconds)=>{for(let i=0;i<seconds*30;i++)tick(g,1/30)};
 // A quiet lawn: no wave arrives unless the test sends one.
@@ -132,4 +133,61 @@ test('Old saves open cleanly and progress travels with its rewards',()=>{
  const merged=mergeProgress(base,local,remote).data;
  assert.deepEqual([merged.name,merged.coins,merged.guard.wins],['Mây',200,[1]]);
  assert.equal(mergeProgress(base,local,{...remote,coins:50}),null)
+});
+test('The three newest gardens and the new ways to play can be won',()=>{
+ for(const level of [12,22,32,50,57,59,62,64,69,72,77,79]){
+  const r=attempt(level,{rank:usualRank(level)});
+  assert.ok(r.won,'level '+level+' '+levelMode(level)+' wave '+r.wave)
+ }
+ assert.deepEqual(new Set(levels.map((_,i)=>levelMode(i))),new Set(modeKeys))
+});
+test('Tide, vents, fog and flowers follow their garden',()=>{
+ let g=lawn({level:50,mode:'plain'});g.next=1e9;
+ step(g,field.tideDry+1);assert.ok(wet(g,cols-1)&&!wet(g,1));step(g,field.tideWet);assert.equal(wet(g,cols-1),false);
+ g=create({level:60,mode:'plain'});g.state='playing';g.next=1e9;
+ const cell=g.marks.indexOf(3),e=spawn(g,'pot',Math.floor(cell/cols),cell%cols+.5);e.sleep=99;const hp=e.hp+e.armor;
+ step(g,field.ventEvery+.2);assert.ok(e.hp+e.armor<hp);
+ g=lawn({level:32,team:[8]});g.sun=500;assert.ok(hidden(g,2,6.5));place(g,2*cols+5,0);assert.equal(hidden(g,2,6.5),false);
+ g=lawn({level:22});assert.equal(g.grid.filter(p=>p?.kind==='flower').length,3);assert.equal(dig(g,1),false);
+ spawn(g,'nibble',0,2.6);step(g,120);assert.equal(g.state,'lost');assert.ok(g.flowerLost)
+});
+test('The mole hunt counts carrots, spares the rabbit and ends on time',()=>{
+ const g=create({level:12});g.state='playing';step(g,3);
+ const mole=g.pops.find(o=>!o.friend);assert.ok(whack(g,mole.cell));
+ g.pops.push({id:99,cell:9,row:1,col:1,life:1,span:1,friend:true,hp:1,hit:0});const {lives}=g;assert.ok(whack(g,9));assert.equal(g.lives,lives-1);
+ step(g,40);assert.equal(g.state,'lost')
+});
+test('Neighbours, charms and elites change the numbers they name',()=>{
+ const {pair:[a,b],value}=combos[0],g=lawn({team:[a,b],kit:[0,1]});
+ assert.equal(g.stars,1);assert.equal(g.sun,field.sun+charms[0].value);g.sun=900;
+ place(g,0,0);place(g,1,1);assert.equal(g.grid[0].link.rate,value);assert.deepEqual(g.found,[0]);
+ dig(g,1);assert.equal(g.grid[0].link,null);
+ const plain=spawn(g,'nibble',4,7),tough=spawn(g,'nibble',4,7,{elite:'thick'});assert.ok(tough.hp>plain.hp*2);
+ hurt(g,tough,99999);tick(g,1/30);assert.equal(g.stars,2);
+ const calm=create({level:60}),hard=create({level:60,hard:true});calm.state=hard.state='playing';
+ assert.ok(spawn(hard,'pot',1).hp>spawn(calm,'pot',1).hp)
+});
+test('Hard levels, charms and achievements are saved, paid once and checked by the server',()=>{
+ const user=player({hero:0});user.guard=guardState({wins:Array(30).fill(3),seeds:0});
+ let prev=structuredClone(user);
+ const check=(ok=true)=>{assert.equal(validEconomy(user,prev,60000),ok);if(ok)prev=structuredClone(user)};
+ const won=(level,more={})=>({state:'won',mode:'plain',level,guards:[true],lostPlants:0,wave:4,kills:9,time:90,...more});
+ assert.ok(hardOpen(user.guard,0));assert.equal(hardOpen(user.guard,1),false);assert.equal(charmRoom(user.guard),2);
+ assert.ok(settle(user,won(0,{hard:true})).first);assert.equal(user.guard.hard.length,1);assert.equal(user.guard.wins.length,30);check();
+ user.guard.kit=[0,1,2,charms.length-1];assert.deepEqual(worn(user.guard),[0,1]);user.guard=guardState(user.guard);check();
+ assert.ok(claimGoal(user,0));assert.equal(claimGoal(user,0),null);assert.equal(claimGoal(user,goals.length-1),null);check();
+ for(const forge of [u=>{u.guard.goals.push(goals.length-1)},u=>{u.guard.hard=[]},u=>{u.guard.goals=[]},u=>{u.guard.hard=Array(40).fill(3)}]){
+  const saved=structuredClone(user);forge(user);check(false);Object.assign(user,saved)
+ }
+ // A page opened before this release does not know the new fields.
+ const old=player({hero:0}),before=structuredClone(old),{hard,kit,goals:none,...known}=guardState({wins:[2],seeds:8});
+ old.xp=(old.xp||0)+42;old.coins=(old.coins||0)+280;old.guard=known;assert.ok(validEconomy(old,before,60000))
+});
+test('The owner can rebuild any level from the admin page',()=>{
+ const id=k=>'games.guardLevels.3.'+k,bit=k=>2**foeKeys.indexOf(k);
+ withNumbers({[id('mode')]:modeKeys.indexOf('fog'),[id('waves')]:2,[id('foes')]:bit('kite')+bit('nibble'),[id('sun')]:777},()=>{
+  assert.equal(levelMode(3),'fog');assert.deepEqual(levelFoes(3),['nibble','kite']);
+  const g=create({level:3});assert.equal(g.waves,2);assert.equal(g.sun,777)
+ });
+ assert.equal(levelMode(3),'plain');assert.equal(perWorld*worlds.length,levels.length)
 });

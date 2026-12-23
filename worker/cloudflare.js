@@ -2,6 +2,7 @@ import {adminAsset} from './admin-shell.js';
 import html from '../admin/index.html';
 import css from '../admin/style.css';
 import js from '../admin/app.js';
+import guard from '../admin/guard.bundle.js';
 import administration from '../drizzle/0008_administration.sql';
 import {openVoice} from './voice.js';
 export {RoomVoice} from './voice.js';
@@ -27,7 +28,7 @@ export default {
   async fetch(request, env) {
     const url=new URL(request.url),path=url.pathname;
     if(path.startsWith('/admin')){
-      const page=adminAsset(path,{html,css,js});
+      const page=adminAsset(path,{html,css,js,guard});
       if(page)return page
     }
     const voice=/^\/api\/voice\/(arena|kitchen|caro|pool|tienlen)\/([A-Z0-9]{6})$/.exec(path);

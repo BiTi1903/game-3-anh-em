@@ -10,6 +10,7 @@ const encoder=new TextEncoder();
 const icons={
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  numbers:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ guard:'M12 21V10M12 12Q4 12 4 4q8 0 8 8Zm0 2q8 0 8-8-8 0-8 8ZM5 21h14',
  design:'M3 4h18v16H3z M3 9h18M10 9v11',
  play:'M6 4l14 8-14 8Z',
  shop:'M5 8h14l2 13H3L5 8Zm3 2V7a4 4 0 0 1 8 0v3',
@@ -19,6 +20,7 @@ const icons={
  copy:'M8 8h12v13H8z M16 5V3H4v13h1',arrow:'M5 19 19 5M6 5h13v13',
  check:'M4 12l5 5L20 6',search:'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5',back:'M21 12H4l7-7m-7 7 7 7'
 };
+const picture=(src,cls='')=>src?`<img src="${src}" alt="" class="pic ${cls}">`:'';
 const icon=id=>`<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
 const logo='<div class="brand"><b>?</b> Đảo Bí Ẩn</div>';
 // One small island for each area of numbers: grass, rock and its picture.
@@ -151,7 +153,7 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',numbers:'Con số',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
@@ -161,7 +163,7 @@ function shell(showPage=true){
  <main><header><div><small>Bản ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
  <div id="view"></div></main></div>`;
- const render={home,numbers,design,play,shop,people,history:historyList,key:devices}[tab];
+ const render={home,numbers,guard,design,play,shop,people,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
@@ -219,7 +221,7 @@ function duration(ms){
 }
 function showNumber(f,v){
  if(!Number.isFinite(v))return 'Chưa hợp lệ';
- const text=f.choices?f.choices[v]??v:f.time?duration(v*stored[f.time]):decimal(v)+(f.unit?(f.unit[0]==='%'?'':' ')+f.unit:'');
+ const text=f.flags?f.flags.filter((_,i)=>Math.floor(v/2**i)%2).join(', ')||f.none:f.choices?f.choices[v]??v:f.time?duration(v*stored[f.time]):decimal(v)+(f.unit?(f.unit[0]==='%'?'':' ')+f.unit:'');
  return text+(v===f.base?' (gốc)':'')
 }
 function numberProblem(f){
@@ -237,12 +239,13 @@ function fieldHtml(f,label){
  const v=valueOf(f),id='n-'+f.id,moved=f.id in draft.numbers,problem=moved||f.rising?numberProblem(f):'';
  let control;
  if(f.choices)control=`<select id="${id}" data-num="${f.id}">${f.choices.map((name,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
+ else if(f.flags)control=`<div class="flags" role="group" aria-label="${esc(label)}">${f.flags.map((name,i)=>`<label><input type="checkbox" data-flag="${f.id}" value="${i}" ${Math.floor(v/2**i)%2?'checked':''}>${picture(f.group.id==='games.guardLevels'&&garden.art?.foes[i])}<span>${esc(name)}</span></label>`).join('')}</div>`;
  else{
   const size=f.time?unitFor(f)/stored[f.time]:1;
   control=`<input type="number" inputmode="decimal" step="any" id="${id}" data-num="${f.id}" value="${Number.isFinite(v)?+(v/size).toFixed(4):''}" aria-invalid="${!!problem}">`+
    (f.time?`<select data-unit="${f.id}" aria-label="Đơn vị">${timeUnits.map(([name,ms])=>`<option value="${ms}" ${ms===unitFor(f)?'selected':''}>${name}</option>`).join('')}</select>`:'')
  }
- return `<div class="num${moved?' moved':''}${f.time?' timed':''}" data-field="${f.id}"><label for="${id}">${esc(label)}${f.unit&&!fold(label).includes(fold(f.unit))?` <span>(${esc(f.unit)})</span>`:''}</label><div class="cell">${control}</div>
+ return `<div class="num${moved?' moved':''}${f.time?' timed':''}${f.flags?' many':''}" data-field="${f.id}"><label ${f.flags?'':`for="${id}"`}>${esc(label)}${f.unit&&!fold(label).includes(fold(f.unit))?` <span>(${esc(f.unit)})</span>`:''}</label><div class="cell">${control}</div>
  <button type="button" class="backTo" data-back="${f.id}" ${moved?'':'hidden'}>${icon('back')}Gốc ${esc(showNumber(f,f.base).replace(' (gốc)',''))}</button><em ${problem?'':'hidden'}>${problem}</em>${f.note?`<small>${esc(f.note)}</small>`:''}</div>`
 }
 // The rows of a group: one line for each table row, list or single number.
@@ -260,7 +263,7 @@ const listItem=f=>f.set?f.label.slice(f.label.lastIndexOf(' · ')+3):f.label;
 function lineHtml(g,list){
  const [first]=list;
  if(!g.table&&!first.set)return `<div class="numLine single">${fieldHtml(first,first.label)}</div>`;
- return `<div class="numLine"><h3>${esc(g.table?first.row:listTitle(first))}</h3><div class="cells">${list.map(f=>fieldHtml(f,g.table?f.label:listItem(f))).join('')}</div></div>`
+ return `<div class="numLine"><h3>${rowArt(g,first)}${esc(g.table?first.row:listTitle(first))}</h3><div class="cells">${list.map(f=>fieldHtml(f,g.table?f.label:listItem(f))).join('')}</div></div>`
 }
 function groupHtml(g,rows,alone){
  const moved=changedIn([g]),columns=g.table?[...new Map(g.fields.map(f=>[f.column,f])).values()]:[];
@@ -315,14 +318,18 @@ function markNumber(f){
   if(!box)continue;
   const moved=o.id in draft.numbers,problem=moved||o.rising?numberProblem(o):'';
   box.classList.toggle('moved',moved);
-  box.querySelector('[data-num]').setAttribute('aria-invalid',String(!!problem));
+  box.querySelector('[data-num]')?.setAttribute('aria-invalid',String(!!problem));
   box.querySelector('.backTo').hidden=!moved;
   const note=box.querySelector('em');note.textContent=problem;note.hidden=!problem
  }
  if($('#movedCount'))$('#movedCount').textContent='('+changedIn(model.numbers)+')'
 }
 function numberInput(n){
- const f=model.fields.get(n.dataset.num||n.dataset.unit);
+ const f=model.fields.get(n.dataset.num||n.dataset.unit||n.dataset.flag);
+ if(n.dataset.flag){
+  const bit=2**n.value,v=valueOf(f);
+  setNumber(f,Math.floor(v/bit)%2===Number(n.checked)?v:v+(n.checked?bit:-bit));markNumber(f);return
+ }
  if(n.dataset.unit){
   // Only the unit on the page changes, the time stays the same.
   shownUnit.set(f.id,+n.value);
@@ -348,6 +355,91 @@ function bulkChange(form){
   shownUnit.delete(f.id)
  }
  numberView();sync();toast('Đã nhân '+list.length+' số trong bản nháp. Kiểm tra rồi bấm Xuất bản.')
+}
+// ---- Vườn Hộ Vệ. The same numbers as above, laid out the way the game shows
+// them. The pictures and the player that tries a level come from the game.
+const garden={part:'levels',level:0,rank:0,hard:false,kit:null,art:null,results:new Map()};
+const gardenParts={levels:'Màn chơi',plants:'Cây',foes:'Quái & trùm',rules:'Luật & thưởng'};
+const gardenGroups={plants:['guardPlants','guardCombos','guardSlots'],foes:['guardFoes','guardBosses'],levels:['guardLevels']};
+function rowArt(g,f){
+ const list=garden.art&&{'games.guardPlants':garden.art.plants,'games.guardFoes':garden.art.foes,'games.guardBosses':garden.art.bosses}[g.id];
+ if(!list)return '';
+ const rows=[...new Set(g.fields.map(o=>o.id.split('.')[2]))];
+ return picture(list[rows.indexOf(f.id.split('.')[2])],'big')
+}
+async function guard(){
+ if(!garden.kit){
+  $('#view').innerHTML='<p>Đang mở khu vườn…</p>';
+  try{
+   const kit=await import('/admin/guard.js');
+   if(!kit.missing){garden.art=await kit.pictures();garden.kit=kit}
+  }catch(e){console.error(e)}
+  if(tab!=='guard')return
+ }
+ gardenView()
+}
+const levelFields=i=>model.numbers.find(g=>g.id==='games.guardLevels').fields.filter(f=>f.id.startsWith('games.guardLevels.'+i+'.'));
+function gardenPlans(){
+ garden.kit?.use(draft.numbers);
+ return garden.kit?.plans()
+}
+function gardenView(){
+ const {part}=garden,own=id=>(gardenGroups[part]||[]).includes(id),used=Object.values(gardenGroups).flat();
+ const list=model.numbers.filter(g=>g.id.startsWith('games.guard')).filter(g=>part==='rules'?!used.includes(g.id.slice(6)):own(g.id.slice(6)));
+ $('#view').innerHTML=`<div class="segments" role="group" aria-label="Phần của Vườn Hộ Vệ">${Object.entries(gardenParts).map(([k,v])=>`<button data-part="${k}" aria-pressed="${k===part}">${v}</button>`).join('')}</div>`+
+  (part==='levels'?garden.kit?'<div id="garden"></div>':'<p class="empty">Chưa tải được hình và phần chơi thử. Vẫn sửa được từng màn ở mục Con số, khu vực Trò chơi.</p>':list.map(g=>groupHtml(g,lines(g),true)).join(''));
+ if(part==='levels'&&garden.kit)gardenLevels()
+}
+function levelCard(p,i){
+ const moved=levelFields(i).some(f=>f.id in draft.numbers),result=garden.results.get(i),faces=p.boss===null?p.foes.map(k=>garden.art.foes[k]):[garden.art.bosses[p.boss],...p.foes.map(k=>garden.art.foes[k])];
+ return `<button data-garden-level="${i}" aria-pressed="${i===garden.level}" class="${moved?'moved':''}"><span><b>${p.name}</b>${p.title}</span><span class="faces">${faces.slice(0,6).map(src=>picture(src)).join('')}</span>${result?`<small class="${result.won?'good':'bad'}">${result.won?'Máy thắng '+result.stars+' sao':'Máy thua'}</small>`:moved?'<small>Đã sửa</small>':''}</button>`
+}
+function gardenLevels(){
+ const plans=gardenPlans(),{perWorld,gardens,topLevel,usualRank}=garden.kit,land=Math.floor(garden.level/perWorld),i=garden.level,p=plans[i],rank=garden.rank||usualRank(i);
+ const auto=levelFields(i).find(f=>f.flags),result=garden.results.get(i);
+ $('#garden').innerHTML=`<div class="lands" role="group" aria-label="Khu vườn">${gardens.map((name,w)=>`<button data-garden="${w}" aria-pressed="${w===land}">${picture(garden.art.lands[w])}<span>${esc(name)}</span></button>`).join('')}</div>
+ <div class="levels">${plans.slice(land*perWorld,(land+1)*perWorld).map((p,n)=>levelCard(p,land*perWorld+n)).join('')}</div>
+ <div class="levelEdit"><section class="numGroup"><div class="row spread"><h2>Màn ${p.name}</h2><button data-plain="${i}" ${levelFields(i).some(f=>f.id in draft.numbers)?'':'hidden'}>${icon('back')}Về gốc cả màn</button></div>
+ <div class="cells">${levelFields(i).filter(f=>!f.flags).map(f=>fieldHtml(f,f.label)).join('')}</div>
+ <h3 class="mixTitle">Quái trong màn</h3><p id="autoFoes">${autoText(p,auto)}</p>${fieldHtml(auto,'Chọn quái')}</section>
+ <section class="trial"><h2>Cho máy chơi thử</h2><p>Máy chơi bằng con số trong bản nháp này, chưa cần xuất bản. Máy chơi đơn giản nên người chơi giỏi sẽ làm tốt hơn.</p>
+ <div class="row"><label>Cấp cây<select id="trialRank">${Array.from({length:topLevel},(_,n)=>`<option value="${n+1}" ${n+1===rank?'selected':''}>Cấp ${n+1}</option>`).join('')}</select></label>${check('id="trialHard"','Chế độ Khó',garden.hard)}</div>
+ <div class="row"><button class="primary" data-trial="one">Thử màn ${p.name}</button><button data-trial="land">Thử cả ${perWorld} màn</button></div>
+ <div id="trial" role="status">${result?trialText(p,result):''}</div></section></div>`;
+ $('#trialRank').onchange=e=>garden.rank=+e.target.value;$('#trialHard').onchange=e=>garden.hard=e.target.checked
+}
+const autoText=(p,f)=>valueOf(f)?'Màn này chỉ dùng những quái được đánh dấu.':'Chưa đánh dấu con nào nên game tự chọn: '+p.foes.map(k=>f.flags[k]).join(', ')+'.';
+const clock=t=>Math.floor(t/60)+' phút '+String(Math.round(t%60)).padStart(2,'0')+' giây';
+const trialText=(p,r)=>`<p><strong>Màn ${p.name}${r.hard?' Khó':''}, cây cấp ${r.rank}:</strong> ${r.won?`thắng ${r.stars} sao sau ${clock(r.time)}, mất ${r.lost} cây, còn ${r.guards}/5 Pet canh làn.`:r.boss?`thua, trùm còn ${Math.ceil(r.boss*100)}% máu.`:`thua ở đợt ${r.wave}/${r.waves}.`}</p>`;
+// Refresh what a changed number says elsewhere on the page, never the inputs.
+function gardenMark(){
+ if(garden.part!=='levels'||!garden.kit)return;
+ const plans=gardenPlans(),i=garden.level,f=levelFields(i).find(f=>f.flags);
+ garden.results.delete(i);
+ document.querySelector(`[data-garden-level="${i}"]`).outerHTML=levelCard(plans[i],i);
+ $('#autoFoes').textContent=autoText(plans[i],f);
+ $('[data-plain]').hidden=!levelFields(i).some(f=>f.id in draft.numbers)
+}
+async function gardenClick(d){
+ if(d.part){garden.part=d.part;gardenView();return}
+ if(d.garden||d.gardenLevel){
+  garden.level=d.garden?+d.garden*garden.kit.perWorld:+d.gardenLevel;garden.rank=0;gardenLevels();
+  if(d.gardenLevel&&matchMedia('(max-width:999px)').matches)$('.levelEdit').scrollIntoView({block:'start'});
+  return
+ }
+ if(d.plain){for(const f of levelFields(+d.plain)){delete draft.numbers[f.id];shownUnit.delete(f.id)}garden.results.delete(+d.plain);gardenLevels();sync();return}
+ const wrong=model.numbers.filter(g=>g.id.startsWith('games.guard')).flatMap(g=>g.fields).find(f=>(f.id in draft.numbers||f.rising)&&numberProblem(f));
+ if(wrong)return toast(numberTitle(wrong)+'. '+numberProblem(wrong));
+ const {perWorld,attempt,usualRank}=garden.kit,plans=gardenPlans(),first=Math.floor(garden.level/perWorld)*perWorld,box=$('#trial');
+ const todo=d.trial==='one'?[garden.level]:Array.from({length:perWorld},(_,n)=>first+n),done=[];
+ for(const i of todo){
+  box.innerHTML=done.join('')+`<p>Đang chơi màn ${plans[i].name}…</p>`;
+  await new Promise(r=>setTimeout(r,20));
+  const rank=d.trial==='one'?+$('#trialRank').value:garden.rank||usualRank(i),r={...attempt(i,{rank,hard:garden.hard}),rank,hard:garden.hard};
+  garden.results.set(i,r);done.push(trialText(plans[i],r));
+  document.querySelector(`[data-garden-level="${i}"]`).outerHTML=levelCard(plans[i],i)
+ }
+ box.innerHTML=done.join('')
 }
 async function devices(){
  $('#view').innerHTML=`<section><h2>Trình duyệt hiện tại</h2>${deviceBlock()}<p>Lưu mã công khai này để thu hồi quyền nếu mất thiết bị. Xóa dữ liệu trình duyệt sẽ tạo mã mới.</p>
@@ -579,7 +671,7 @@ root.addEventListener('input',e=>{
  if(!draft||n.closest('#player'))return;
  if(n.id==='registration')draft.registration=n.checked;
  if(n.id==='theme'){$('.sample').dataset.theme=n.value;draft.theme=n.value}
- if(d.num||d.unit)numberInput(n);
+ if(d.num||d.unit||d.flag){numberInput(n);if(tab==='guard')gardenMark()}
  if(d.mode)draft.closed=Object.keys(model.features).filter(k=>k===d.mode?!n.checked:draft.closed.includes(k));
  for(const [key,obj] of [['text',draft.text],['name',draft.labels],['price',draft.prices]]){
   if(!d[key])continue;
@@ -632,6 +724,11 @@ async function publish(){
   return toast('Giá phải từ 1 đến 1.000.000 vàng. Kiểm tra '+product.name)
  }
  const wrong=[...model.fields.values()].find(f=>(f.id in draft.numbers||f.rising)&&numberProblem(f));
+ if(wrong?.group.id==='games.guardLevels'){
+  garden.level=+wrong.id.split('.')[2];garden.part='levels';tab='guard';await shell();
+  document.getElementById('n-'+wrong.id)?.focus();
+  return toast(numberTitle(wrong)+'. '+numberProblem(wrong))
+ }
  if(wrong){
   numberQuery='';changedOnly=false;numberArea=wrong.group.area;numberGroup=wrong.group.id;tab='numbers';shell();
   document.getElementById('n-'+wrong.id)?.focus();
@@ -669,9 +766,10 @@ root.addEventListener('click',e=>{
   if('group' in d){numberGroup=d.group;numberView();window.scrollTo(0,0);return}
   if(d.back){
    const f=model.fields.get(d.back);delete draft.numbers[f.id];shownUnit.delete(f.id);
-   n.closest('.num').outerHTML=fieldHtml(f,f.group.table?f.label:listItem(f));markNumber(f);sync();return
+   n.closest('.num').outerHTML=fieldHtml(f,f.group.table?f.label:listItem(f));markNumber(f);if(tab==='guard')gardenMark();sync();return
   }
-  if(d.origin){for(const f of model.numbers.find(g=>g.id===d.origin).fields){delete draft.numbers[f.id];shownUnit.delete(f.id)}numberView();sync();return}
+  if(d.part||d.garden||d.gardenLevel||d.trial||d.plain){return gardenClick(d)}
+  if(d.origin){for(const f of model.numbers.find(g=>g.id===d.origin).fields){delete draft.numbers[f.id];shownUnit.delete(f.id)}if(tab==='guard')gardenView();else numberView();sync();return}
   if(d.reset){delete draft.prices[d.reset];goods(shopStart);sync();return}
   if(d.scope){historyScope=d.scope;return historyList()}
   if(profileDirty&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;

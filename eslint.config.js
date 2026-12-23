@@ -1,7 +1,7 @@
 import globals from 'globals';
 
 export default [
- {ignores:['public/**/three*.js','public/vendor/**','public/**/*.min.js']},
+ {ignores:['public/**/three*.js','public/vendor/**','public/**/*.min.js','admin/guard.bundle.js']},
  {files:['**/*.{js,mjs}'],rules:{
   'no-undef':'error','no-unused-vars':['error',{args:'none',caughtErrors:'none',ignoreRestSiblings:true}],
   'no-dupe-keys':'error','no-unreachable':'error','no-func-assign':'error'

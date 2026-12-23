@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
+import {packAdmin} from './pack-admin.mjs';
 import production from '../production.json' with {type:'json'};
 import config from '../wrangler.json' with {type:'json'};
 
@@ -81,6 +82,7 @@ async function deploy(){
  if(!previous?.fingerprint)throw Error('Thiếu dấu nhận diện D1. Dừng phát hành.');
  const {id,lock}=await provision(request,previous);
  mkdirSync('.wrangler',{recursive:true});
+ await packAdmin();
  const file='.wrangler/release.json';
  writeFileSync(file,JSON.stringify(settings(id,sha)),{mode:0o600});
  const run=(...args)=>execFileSync('node_modules/.bin/wrangler',[...args,'--config',file],{stdio:'inherit'});

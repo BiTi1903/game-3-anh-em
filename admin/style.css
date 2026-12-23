@@ -156,6 +156,30 @@ header h1{margin:0}
 .bulk form{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:end;padding-bottom:14px}
 .bulk label{margin:0;font-size:14px}
 
+/* Vườn Hộ Vệ: pick a garden, then a level, then change it and let the machine try. */
+.pic{display:block;width:34px;height:34px;object-fit:contain;flex:none}
+.numLine h3:has(.pic){display:flex;align-items:center;gap:10px}.pic.big{width:52px;height:52px}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;width:100%}
+.flags label{display:flex;align-items:center;gap:6px;min-height:48px;margin:0;padding:4px 8px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);cursor:pointer}
+.flags label:has(:checked){border-color:var(--ink);background:var(--sunny)}
+.flags input{width:19px;height:19px;min-height:0;margin:0;flex:none;accent-color:var(--leaf)}
+.num.many{grid-column:1/-1}
+.lands{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lands button{display:block;padding:0 0 6px;overflow:hidden;font-size:14px;line-height:1.25}
+.lands .pic{width:100%;height:auto;aspect-ratio:26/15;object-fit:cover;margin-bottom:5px}
+.lands [aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.levels button{display:grid;gap:5px;justify-content:start;align-content:start;justify-items:start;text-align:left;padding:10px 12px;font-size:14px;font-weight:600}
+.levels button b{display:block;font-size:18px;line-height:1.2}
+.levels button.moved{background:var(--sunny)}.levels [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.faces{display:flex;flex-wrap:wrap}.faces .pic{width:27px;height:27px}
+.levels .good{color:var(--leaf);font-weight:700}.levels .bad{color:var(--coral);font-weight:700}
+.levelEdit{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start;scroll-margin-top:100px}
+.mixTitle{margin:20px 0 6px}.levelEdit .many>label{display:none}
+.trial .row{flex-wrap:wrap;margin-bottom:12px;align-items:end}.trial label{margin:0}#trial p{margin:0 0 8px;color:var(--ink);font-size:15px}
+@media(max-width:999px){.lands{grid-template-columns:repeat(4,minmax(0,1fr))}.levelEdit{grid-template-columns:minmax(0,1fr);gap:0}.levels{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:600px){#view>.segments{display:grid;grid-template-columns:1fr 1fr}.lands button{font-size:12px}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.flags{grid-template-columns:repeat(2,minmax(0,1fr))}.flags label{font-size:13px;line-height:1.2}}
+
 /* Lobby text */
 .sample[data-theme]{text-align:center;padding:36px 26px;background:#d9f4f0;overflow-wrap:anywhere}
 .sample[data-theme=ocean]{background:#bfe4fb}
@@ -210,7 +234,7 @@ dialog::backdrop{background:#142d5680}
 }
 @media(max-width:800px){
  .layout{display:block}
- aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
  aside .brand,aside>a{display:none}
  aside nav{display:contents}
  nav button{flex-direction:column;justify-content:center;font-size:clamp(11px,3.3vw,14px);padding:5px 0;gap:2px;line-height:1.25;min-height:52px}
@@ -225,10 +249,11 @@ dialog::backdrop{background:#142d5680}
  header{padding:12px 0;flex-wrap:wrap;gap:8px}
  header #actions{margin-left:auto}
 }
-@media(min-width:560px) and (max-width:800px){
- aside{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(min-width:640px) and (max-width:800px){
+ aside{grid-template-columns:repeat(9,minmax(0,1fr))}
  nav button{font-size:11px}
 }
+@media(min-width:400px) and (max-width:639px){aside{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:600px){
  .device{flex-direction:column;align-items:stretch}
  .isles{grid-template-columns:repeat(2,1fr);margin-top:18px}
