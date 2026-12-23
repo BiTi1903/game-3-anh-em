@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Điểm vườn tính theo từng loại cây, giúp bạn bè cũng được điểm, trồng và ấp lâu hơn (PR @@)
+## 23/12/2026 · Điểm vườn tính theo từng loại cây, giúp bạn bè cũng được điểm, trồng và ấp lâu hơn (PR 33)
 
 - **Điểm vườn.** Trước đây điểm càng cao thì mỗi điểm càng cần nhiều cây. Nay mỗi chậu trả một số điểm cố định theo giống: cà rốt 1, lúa mì 2, dâu 4, bắp 6, táo 10, bí 12, nho 15, hướng dương 20, dâu tinh tú 20, thanh long 30, đào 35, việt quất 45, sen nguyệt 55, sen trắng 60, quả phượng 90 (cột `points` trong `public/farm-catalog.js`).
 - **Giúp bạn bè.** Tưới giúp hoặc tặng thức ăn ở Ghé thăm được 20 điểm mỗi bạn, tối đa 10 bạn mỗi ngày (`helpFriend` trong `public/farm.js`). Máy chủ chỉ cộng khi lượt giúp đã gửi thật (`readInbox` trong `worker/world.js`).
