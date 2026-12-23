@@ -4,6 +4,7 @@ import {changeSeason,fishAction} from '../public/world.js';
 import {recordStep} from '../public/activity.js';
 import {scoreRule} from '../public/farm-catalog.js';
 import {numbersNow,withNumbers} from '../public/numbers.js';
+import {feedRule} from '../public/fish-food.js';
 import {hashText,mac} from './access.js';
 
 // Fit a journal from a device with a wrong clock between the last accepted
@@ -84,7 +85,8 @@ function replay(inbox,previous,steps,now,updated,adapt=false){
 }
 
 // A page opened before the food or score rules changed drops the fields it does
-// not know. Copy only those it left out. The replay below still has to match.
+// not know, and starts the fish food again by its own rule. Copy back only what
+// the stored save already holds. The replay below still has to match.
 function keepFoodRule(previous,next){
  const farm=previous?.farm,bag=previous?.aquarium?.rations;
  if(farm?.foodRule&&next.farm&&next.farm.foodRule===undefined){
@@ -95,11 +97,12 @@ function keepFoodRule(previous,next){
   if(farm.helped)next.farm.helped=farm.helped
  }
  const sent=next.aquarium;
- if(!bag?.rule||!sent?.rations||sent.rations.rule!==undefined)return;
- for(const k of ['rule','before'])if(bag[k]!==undefined)sent.rations[k]=bag[k];
- for(const f of Array.isArray(sent.fish)?sent.fish:[]){
-  const old=previous.aquarium.fish?.find(o=>o.key===f?.key);
-  if(old?.diet&&f.diet===undefined)f.diet=old.diet
+ if(farm?.hunger&&next.farm&&next.farm.hunger===undefined)next.farm.hunger=farm.hunger;
+ if(bag?.rule!==feedRule||!sent?.rations||sent.rations.rule===feedRule)return;
+ sent.rations=structuredClone(bag);
+ for(const list of ['fish','reserve'])for(const f of Array.isArray(sent[list])?sent[list]:[]){
+  const old=previous.aquarium[list]?.find(o=>o.key===f?.key);
+  if(old?.full&&old.fed===f.fed)f.full=old.full
  }
 }
 

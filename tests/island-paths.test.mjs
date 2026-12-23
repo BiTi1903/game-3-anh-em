@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {aquarium,species,mealCount,diveDuration,diveReward,diveShells,fishBonus} from '../public/aquarium.js';
 import {fishPower} from '../public/fish-powers.js';
-import {foodStock,refillMs} from '../public/fish-food.js';
+import {feedRule,foodStock,refillMs} from '../public/fish-food.js';
 import {fishAction} from '../public/world.js';
 import {validWorld} from '../worker/world.js';
 import {gardenState,tend,gardenRank,tierRows,tierOf,rowOf,rowStart,potKey,expansionPlan,
@@ -14,23 +14,23 @@ const now=1800000010000;
 const start=base=>({...structuredClone(base),_steps:[]});
 const replay=(base,{_steps,...save},end=now)=>validWorld(null,'test',base,save,_steps,end,now);
 test('Food runs out, refills with elapsed time and preserves purchased and earned portions across reloads',async()=>{
- const base={farm:gardenState(),aquarium:aquarium({version:2,pearls:12,fish:Array.from({length:6},(_,key)=>({key,id:key}))},now)};
+ const base={farm:gardenState(),aquarium:aquarium({version:2,pearls:12,rations:{rule:feedRule,free:5},fish:Array.from({length:6},(_,key)=>({key,id:key}))},now)};
  const user=start(base),tank=user.aquarium;
  const act=(op,n=0,time=now)=>fishAction(user,op,n,{},time);
  assert.ok(act('school',5));assert.ok(act('clean'));
  assert.equal(mealCount(tank,now),0);
  const unchanged=structuredClone(user);
  assert.equal(act('feed',5),false);assert.deepEqual(user,unchanged);
- assert.equal(foodStock(aquarium(tank,now+refillMs),now+refillMs).total,1);
+ assert.equal(foodStock(aquarium(tank,now+refillMs()),now+refillMs()).total,1);
  const pearls=tank.pearls;
  assert.ok(act('pack'));assert.equal(tank.pearls,pearls-10);
  assert.ok(act('fishTask'));assert.equal(act('fishTask'),false);
- assert.equal(tank.rations.extra,8);
- assert.ok(act('feed',5));assert.equal(tank.rations.extra,7);
- assert.equal(foodStock(tank,now+10*refillMs).total,12);
+ assert.deepEqual(tank.rations.stock,[10,0,0,0]);
+ assert.ok(act('feed',5));assert.equal(tank.rations.stock[0],9);
+ assert.equal(foodStock(tank,now+10*refillMs()).total,19);
  assert.equal(act('fishTask',0,now+86400000),false);
  assert.ok(await replay(base,user));
- tank.rations.extra++;
+ tank.rations.stock[0]++;
  assert.equal(await replay(base,user),false)
 });
 test('All final fish forms retain distinct powers, timed dives and rewards',async()=>{

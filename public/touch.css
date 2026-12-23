@@ -625,7 +625,11 @@ body :is(#modal,#tableGames) .r-pearl>i{
 body :is(#modal,#tableGames) .r-shell>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21l1-3Q-3 12 3 8Q2 4 7 5Q9 1 12 3Q15 1 17 5Q22 4 21 8Q27 12 16 18l1 3Z' fill='%23ffb586' stroke='%23ad5260' stroke-width='1.5'/%3E%3Cpath stroke='%23fff7d8' stroke-width='1.8' stroke-linecap='round' d='M12 16V5M10 16L6 8m8 8 4-8'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) :is(.r-star,.r-food)>i{background-image:url(art/farm-icons.webp);background-size:300% 300%;background-position:0 100%}
 body :is(#modal,#tableGames) .r-food>i{background-position:50% 100%}
-body :is(#modal,#tableGames) .r-feed>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13c0 5 3.6 8 8 8s8-3 8-8H4z' fill='%232e7fa3' stroke='%2316435e' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cellipse cx='12' cy='13' rx='8' ry='3' fill='%2378d1e8' stroke='%2316435e' stroke-width='1.5'/%3E%3Ccircle cx='8.5' cy='11' r='2.3' fill='%23f7b948' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='12.3' cy='9.2' r='2.4' fill='%23ffcf60' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='15.6' cy='11.2' r='2.2' fill='%23eb9a36' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='11.6' cy='12.4' r='2.1' fill='%23f5ad42' stroke='%238c4614' stroke-width='1.2'/%3E%3C/svg%3E")}
+/* One bowl for each grade of fish food, turned to the colour of the grade. */
+body :is(#modal,#tableGames) :is(.r-feed1,.r-feed2,.r-feed3)>i{filter:hue-rotate(75deg)}
+body :is(#modal,#tableGames) .r-feed2>i{filter:hue-rotate(205deg) saturate(2.2) brightness(1.25)}
+body :is(#modal,#tableGames) .r-feed3>i{filter:hue-rotate(155deg) saturate(1.7)}
+body :is(#modal,#tableGames) :is(.r-feed,.r-feed1,.r-feed2,.r-feed3)>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13c0 5 3.6 8 8 8s8-3 8-8H4z' fill='%232e7fa3' stroke='%2316435e' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cellipse cx='12' cy='13' rx='8' ry='3' fill='%2378d1e8' stroke='%2316435e' stroke-width='1.5'/%3E%3Ccircle cx='8.5' cy='11' r='2.3' fill='%23f7b948' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='12.3' cy='9.2' r='2.4' fill='%23ffcf60' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='15.6' cy='11.2' r='2.2' fill='%23eb9a36' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='11.6' cy='12.4' r='2.1' fill='%23f5ad42' stroke='%238c4614' stroke-width='1.2'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) .r-water>i{background:radial-gradient(circle at 39% 65%,white 7%,transparent 12%),linear-gradient(140deg,#9deefe,#16a7eb 59%,#2164b5);clip-path:polygon(50% 0,87% 54%,86% 76%,70% 93%,50% 98%,30% 93%,14% 76%,13% 54%)}
 body :is(#modal,#tableGames) .r-seed>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='17' rx='7' ry='5' fill='%23e89839' stroke='%23924b27' stroke-width='1.5'/%3E%3Cpath d='M12 16V8Q12 2 22 2Q22 10 12 10Q3 12 2 5Q12 4 12 11' fill='%2381d848' stroke='%23279051' stroke-width='2'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradient(125deg,#fff6ac,#ffb812);box-shadow:inset 0 0 0 1px #be770a,inset 0 0 0 3px #ffe583,inset 0 0 0 4px #d88b14}
@@ -810,3 +814,20 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 @media(orientation:landscape) and (max-width:759px){
  #modal .skyFarm.atHome.caring .zoneWork:has(.petSummary .eggName[data-grade="4"]) .danceCall{bottom:58px}
 }
+
+/* Hunger wears the same tag on fish and pets: amber when hungry, red when worn out. */
+body .hungerTag{position:absolute;box-sizing:border-box;width:max-content;height:16px;left:50%;bottom:-3px;transform:translateX(-50%);z-index:1;padding:0 6px;border-radius:9px;background:#ffd36b;color:#5b3500;font:800 11px/16px Nunito,sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
+body .hungerTag[data-stage="2"]{background:#c5303a;color:#fff}
+.hungerSteps{list-style:none;display:grid;gap:5px;margin:8px 0;padding:0;text-align:left;font-size:13px;line-height:1.35}
+.hungerSteps li{display:grid;grid-template-columns:66px 1fr;align-items:baseline;gap:8px;padding:6px 10px;border-radius:10px;background:#dff5e4;color:#12502f}
+.hungerSteps li[data-stage="1"]{background:#fff0c9;color:#5b3500}
+.hungerSteps li[data-stage="2"]{background:#ffe0e0;color:#8d1f28}
+.skyFarm .petHunger{margin:0;padding:6px 10px;border-radius:11px;background:#dff5e4;color:#12502f;font-size:13px;line-height:1.25;text-align:left}
+/* Side by side with the dishes on a wide card, the line takes a row of its own. */
+.skyFarm .carePanel .petHunger{grid-column:1/-1}
+@media(orientation:landscape){.skyFarm .carePanel .petHunger{order:1}}
+.skyFarm .petHunger[data-stage="1"]{background:#fff0c9;color:#5b3500}
+.skyFarm .petHunger[data-stage="2"]{background:#ffe0e0;color:#8d1f28}
+/* A bowl over a hungry pet on the island. */
+#modal .skyFarm.atHome .wanderer[data-hunger]::before{content:"";position:absolute;bottom:76%;left:50%;width:22px;height:22px;margin-left:-15px;padding:4px;scale:var(--unscale,1);transform-origin:50% 100%;border-radius:50%;border:2px solid #e0a12c;background:#fffbf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13c0 5 3.6 8 8 8s8-3 8-8H4z' fill='%23d8842b' stroke='%23784312' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cellipse cx='12' cy='13' rx='8' ry='3' fill='%23fff3d8' stroke='%23784312' stroke-width='1.5'/%3E%3C/svg%3E") center/20px no-repeat;pointer-events:none}
+#modal .skyFarm.atHome .wanderer[data-hunger="2"]::before{border-color:#c5303a;background-color:#ffe3e3}

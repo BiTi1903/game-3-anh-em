@@ -646,7 +646,7 @@ export function habitatScene(user){
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active&&highlight,responding=now<a.reactUntil;
-   const walking=!preview&&!reduced&&!paused&&!a.busy&&!chosen;
+   const walking=!preview&&!reduced&&!paused&&!a.busy&&!a.weary&&!chosen;
    const called=(walking||!paused&&!a.busy&&chosen)&&now<a.until;
    if(walking&&!called&&now>=a.wander){
     const lodge=where.stops.find(b=>b.pet===a.id);
@@ -675,7 +675,8 @@ export function habitatScene(user){
    const play=walking&&!called&&a.chase;
    const visit=called?a.destination:walking&&a.visit;
    const settled=visit&&Math.hypot(a.x-visit.x,a.z-visit.z)<radius*.73;
-   const asleep=walking&&(!called||visit)&&!responding&&now<a.nap&&(!visit||settled);
+   // A worn-out pet lies down at home until it is fed.
+   const asleep=!responding&&(a.weary&&!called||walking&&(!called||visit)&&now<a.nap&&(!visit||settled));
    const mood=responding?({8:'≈',9:'💧',10:'Gừ!',11:'Gào!',12:'🔥',13:'❄',14:'✧',29:'✦'}[a.id]||'♥'):asleep?'Zzz':play?now-play.start<900?'♥':'♪':settled?['♥','≈','✦','☀'][visit.kind]:'';
    if(mood!==a.mood){button.dataset.mood=mood;a.mood=mood}
    let dx=called?a.goalX:chosen?a.x:homeX+(walking?a.dx:0);
@@ -1006,7 +1007,7 @@ export function habitatScene(user){
  function attach(button,index){
   const args=spec(button),id=args[0];
   const actor=actors.get(id)||make(...args);
-  actor.busy=button.hasAttribute('data-busy');changeCharm(actor,user,+button.dataset.charm);
+  actor.busy=button.hasAttribute('data-busy');actor.weary=button.dataset.hunger==='2';changeCharm(actor,user,+button.dataset.charm);
   if(!actors.has(id)){
    actor.visit=actor.chase=null;actor.wander=0;actor.mood=null
   }

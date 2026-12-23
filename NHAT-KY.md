@@ -2,6 +2,30 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Bốn phẩm cám no 1, 3, 6, 12 giờ, cá đói và Pet đói, đặt lại cám về 0 (PR 36)
+
+- **Bốn phẩm cám cho cá**, mỗi phẩm một kho riêng (`dishes` trong `public/fish-food.js`), thay bốn món cũ no 8 đến 24 giờ:
+
+| Phẩm | No | Cách kiếm | Mua bằng ngọc | Đổi phần ăn |
+| --- | --- | --- | --- | --- |
+| Cám viên | 1 giờ | Tự hồi 1 viên mỗi 10 phút, Cho cá ăn +5 | 5 viên 10 ngọc | không |
+| Cám rau | 3 giờ | Lau bể +2 | 3 viên 18 ngọc | 2 phần |
+| Cám tảo | 6 giờ | Lặn biển +1 | 2 viên 40 ngọc | 5 phần, bể cấp 2 |
+| Cám rồng | 12 giờ | Xong cả ba việc trong ngày +1 | 1 viên 60 ngọc | 15 phần, bể cấp 3 |
+
+- Mỗi chuyến lặn mang về thêm 1 viên theo nơi lặn: Rừng tảo cám viên, Rạn tím cám rau, Vực ánh trăng cám tảo, Đền sao cám rồng.
+- Phẩm cao cho cá lớn nhanh hơn (1, 2, 3, 5 điểm) và trả nhiều ngọc hơn mỗi bữa (50, 100, 150, 200%). Cá ăn tiếp được khi độ no còn lại bằng nửa viên cám mới, nên cho ăn phẩm cao ngay sau phẩm thấp vẫn được.
+- **Đặt lại cám.** Mọi người chơi cũ mở bản mới có 0 cám ở cả bốn kho (`feedRule` trong `public/fish-food.js`), số cũ ghi lại ở `rations.before`. Túi cám viên bắt đầu hồi khi mở bể. Phần ăn của Đảo Mây, ngọc, cá và độ no đang có giữ nguyên. Người chơi mới vẫn có túi cám đầy.
+- **Cá đói** (`hunger`, `hungerStage` trong `public/aquarium.js`): No tạo đủ ngọc. Đói chỉ còn 30% ngọc. Đói thêm 24 giờ thì đói lả: ngừng ngọc, không đi lặn, không ghép đôi.
+- **Pet đói** (`petHunger`, `petStage` trong `public/farm.js`): mỗi bữa no 8, 12, 18 hoặc 24 giờ tùy nông sản, nay tính cho mọi cấp. Đói thì làm việc, thám hiểm lâu hơn 50%. Đói thêm 24 giờ thì đói lả, nằm nghỉ, không đi làm, không thám hiểm. Trợ thủ vẫn giữ kỹ năng. Pet của người chơi cũ bắt đầu no sẵn 8 giờ từ lần đầu mở Đảo Pet.
+- **Không mất gì vì đói:** cá và Pet không mất, không tụt cấp, không giảm thân thiết. Một bữa bất kỳ là khỏe lại.
+- **Hiện trong game:** Kho cám ghi rõ no bao lâu và cách kiếm từng phẩm, nhiệm vụ mỗi ngày thành bốn việc, nhãn Đói và Đói lả trên cá, Pet và ở sảnh, bảng giải thích trong dấu ?.
+- **Chỉnh trong admin:** `reef.dishes`, `reef.bag`, `reef.tasks`, `reef.hunger`, `reef.pearls`, `pets.meals`, `pets.hunger`.
+- Trang đang mở từ bản cũ vẫn lưu được: máy chủ giữ kho cám mới và độ no của cá (`keepFoodRule` trong `worker/world.js`).
+- Tính thử bằng mô phỏng 4 ngày, ngọc ròng mỗi ngày so với luật cũ: người mới 752 còn 543, người chơi vừa 3.482 còn 3.353, người chơi nhiều 7.682 còn 7.377.
+- Đã chạy lint, build, bài test liên quan, 40 bài test chính, 12 kịch bản giao diện (đạt cả 12). Các bài còn hỏng đều đã hỏng sẵn trước phần này.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, máy chủ thật. Không thay APK.
+
 ## 23/12/2026 · Chỉnh mọi con số trong admin, làm lại giao diện admin (PR 35)
 
 - **Tab Con số.** Khoảng 1.950 số trong 80 nhóm sửa được ngay trên trang admin: thời gian trồng, ấp, làm việc và lặn, giá và giá nâng cấp, điểm vườn, mốc mở khóa theo cấp nhân vật, tầng, trứng và cá, số hạt giống, phần thưởng, EXP, nhiệm vụ, tỉ lệ hiếm, sức mạnh trong các trò chơi và vàng ban đầu.
