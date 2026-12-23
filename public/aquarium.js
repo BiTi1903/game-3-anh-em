@@ -95,7 +95,6 @@ const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):
 export const decorCost=polishCost;
 export const decorRefund=salvage;
 const valid=id=>Number.isInteger(id)&&!!species[id];
-export const temperaments=['Hiếu động','Điềm tĩnh','Hòa đồng'];
 export const markings=['Tự nhiên','Vân ngọc','Sao biển','Cực quang'];
 export const nature=f=>(f.id*5+f.key)%3;
 export const waters=dives.map(([name])=>name);

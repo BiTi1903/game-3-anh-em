@@ -4,6 +4,7 @@ import {advanceTasks} from '../public/growth.js';
 import {handIndices} from '../public/hand-fashion.js';
 import {startRoom,operate,carried} from '../public/pantry.js';
 import {sessionId} from './access.js';
+import {answer,error,reader} from './responses.js';
 import {lookFor} from '../public/closet.js';
 
 // A kitchen is persistent, even with no active seats. Never expose account IDs.
@@ -27,22 +28,20 @@ function snapshot(state,seats){
  return JSON.stringify(saved)
 }
 async function updateKitchen(req,db,d){
- const answer=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
- const fail=(error,status=400)=>answer({error},status);
  const uid=await sessionId(req,db);
- if(!uid)return fail('Đăng nhập lại để vào bếp.',401);
+ if(!uid)return error('Đăng nhập lại để vào bếp.',401);
  const now=Date.now(),cmd=d.cmd,action=d.action;
  const code=String(d.code||'').toUpperCase();
  const create=action==='create',join=action==='join',leave=action==='leave';
- const sql=(q,...values)=>db.prepare(q).bind(...values).first();
- if(!create&&!/^B[A-Z0-9]{5}$/.test(code))return fail('Mã bếp gồm 6 ký tự và bắt đầu bằng B.');
+ const sql=reader(db);
+ if(!create&&!/^B[A-Z0-9]{5}$/.test(code))return error('Mã bếp gồm 6 ký tự và bắt đầu bằng B.');
  const payment=action==='sync'&&cmd?.type==='collect'&&typeof db.batch==='function';
  if(payment&&(!Number.isSafeInteger(d.profileRev)||!d.nonce||typeof d.nonce!=='string'||d.nonce.length>48))
-  return fail('Cập nhật game rồi mở lại bếp để nhận vàng.',412);
+  return error('Cập nhật game rồi mở lại bếp để nhận vàng.',412);
  const account=payment?await sql('SELECT data,rev,receipt FROM player_saves WHERE id=?',uid):null;
  const receipt=account?.receipt?JSON.parse(account.receipt):null;
  const retry=payment&&receipt?.code===code&&receipt.nonce===d.nonce;
- if(payment&&!retry&&account?.rev!==d.profileRev)return fail('Hồ sơ đã thay đổi. Đăng nhập lại để đồng bộ vàng.',412);
+ if(payment&&!retry&&account?.rev!==d.profileRev)return error('Hồ sơ đã thay đổi. Đăng nhập lại để đồng bộ vàng.',412);
  const savedHero=account?JSON.parse(account.data):await sql("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?",uid);
  const hero=savedHero&&(savedHero.hero===0||savedHero.hero===1)?savedHero.hero:(d.hero===1?1:0);
  const number=(x,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):0;
@@ -65,7 +64,7 @@ async function updateKitchen(req,db,d){
    const row=await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES(?,'kitchen',?,?,0,?,?) ON CONFLICT(code) DO NOTHING RETURNING code",key,now,uid,JSON.stringify(seat),JSON.stringify(state));
    if(row)return packed(key,0,state,[seat],0)
   }
-  return fail('Không tạo được phòng, hãy thử lại.',503)
+  return error('Không tạo được phòng, hãy thử lại.',503)
  }
  if(join&&db.storage?.readKitchen&&!await sql('SELECT code FROM rooms WHERE code=?',code)){
   const saved=await db.storage.readKitchen(code);
@@ -73,7 +72,7 @@ async function updateKitchen(req,db,d){
  }
  for(let attempt=0;attempt<6;attempt++){
   const row=await sql("SELECT * FROM rooms WHERE code=? AND phase='kitchen'",code);
-  if(!row)return fail('Không tìm thấy phòng bếp này.',404);
+  if(!row)return error('Không tìm thấy phòng bếp này.',404);
   const seats=[0,1,2,3].map(i=>JSON.parse(row['p'+i]));
   const state=JSON.parse(row.frame);
   let rev=row.round;
@@ -88,12 +87,12 @@ async function updateKitchen(req,db,d){
    if(me<0)return answer({paidRev:receipt.rev,result:receipt.result,receiptOnly:true});
    return packed(code,me,state,seats,rev,receipt.result,receipt.rev)
   }
-  if(me<0&&!join)return fail('Hãy nhập lại mã để tiếp tục bếp đã lưu.',403);
+  if(me<0&&!join)return error('Hãy nhập lại mã để tiếp tục bếp đã lưu.',403);
   if(me<0)me=seats.indexOf(null);
-  if(me<0)return fail('Phòng đã đủ 4 người.');
+  if(me<0)return error('Phòng đã đủ 4 người.');
   const prev=seats[me];let result;
   if(!join&&prev){
-   if(d.visit&&d.visit!==prev.visit)return leave?answer({ok:true}):fail('Phòng đã mở ở phiên khác.',403);
+   if(d.visit&&d.visit!==prev.visit)return leave?answer({ok:true}):error('Phòng đã mở ở phiên khác.',403);
    seat.visit=prev.visit||seat.visit
   }
   seat.pose=pose||fresh(prev);
@@ -107,11 +106,11 @@ async function updateKitchen(req,db,d){
   else{
    seat.last=prev?.last;seat.reply=prev?.reply;
    if(cmd&&action==='sync'){
-    if(typeof d.nonce!=='string'||d.nonce.length>48)return fail('Thiếu số thao tác.');
+    if(typeof d.nonce!=='string'||d.nonce.length>48)return error('Thiếu số thao tác.');
     if(d.nonce===prev?.last)result=prev.reply;
     else{
      result=operate(state,me,cmd,now);
-     if(result.error)return fail(result.error);
+     if(result.error)return error(result.error);
      seat.last=d.nonce;seat.reply=result;rev++
     }
    }
@@ -120,7 +119,7 @@ async function updateKitchen(req,db,d){
   // A lost storage response can be retried with the same command nonce.
   if(db.storage?.saveKitchen&&(rev!==row.round||join)){
    const saved={host:row.host,round:rev,frame:snapshot(state,seats)};
-   if(!await db.storage.saveKitchen(code,saved,row.round))return fail('Quán đã thay đổi. Vui lòng mở lại bếp.',409)
+   if(!await db.storage.saveKitchen(code,saved,row.round))return error('Quán đã thay đổi. Vui lòng mở lại bếp.',409)
   }
   // Include the heartbeat sequence in the compare-and-swap. Two simultaneous
   // interactions cannot take the same cup or collect the same payment.
@@ -141,10 +140,10 @@ async function updateKitchen(req,db,d){
     db.prepare(update+' AND EXISTS(SELECT 1 FROM player_saves WHERE id=? AND receipt=?) RETURNING code').bind(...values(),uid,proof)
    ]);
    if(credit.results.length&&served.results.length)return packed(code,me,state,seats,rev,result,paidRev);
-   return fail('Bếp vừa thay đổi, đang kiểm tra lại hóa đơn.',409)
+   return error('Bếp vừa thay đổi, đang kiểm tra lại hóa đơn.',409)
   }
   const next=await sql(update+' RETURNING code',...values());
   if(next)return leave?answer({ok:true}):packed(code,me,state,seats,rev,result)
  }
- return fail('Bếp đang bận. Đang thử lại…',409)
+ return error('Bếp đang bận. Đang thử lại…',409)
 }

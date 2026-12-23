@@ -1,6 +1,6 @@
 import {turnMs} from '../public/turn-clock.js';
 import {rack,physics,strike,step,expireShot,placeCue} from '../public/pool-physics.js';
-import {answer,error} from './responses.js';
+import {answer,error,reader} from './responses.js';
 
 const day=86400000;
 function view(code,s,uid,now){
@@ -12,7 +12,7 @@ function reset(players,pockets,seq=0){
  return {players,pockets,seq,channel:crypto.randomUUID(),game:rack(pockets),shot:null,again:[]}
 }
 export async function poolRoom(db,uid,d,makeCode){
- const now=Date.now(),sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const now=Date.now(),sql=reader(db);
  let self;
  if(d.op==='create'||d.op==='join'){
   const row=db.storage?await db.storage.readPlayer(uid):await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);

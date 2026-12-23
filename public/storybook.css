@@ -14,7 +14,7 @@
 #gate .sheet .sea{background:var(--evergreen);color:#fff5dd}
 #gate .fitView{background:#eddbc1 url(art/atelier.webp) center/100% 100%}
 #gate .fitView:before{display:none}
-#gate #gender .set,#gate .firstTabs .set,#gate .cameraPad .set{background:var(--evergreen);color:var(--cream)}
+#gate #gender .set,#gate .firstTabs .set{background:var(--evergreen);color:var(--cream)}
 .illustration{display:inline-block;flex:none;aspect-ratio:1;width:1.6em;background-size:400% 400%;background-repeat:no-repeat;vertical-align:middle;pointer-events:none}
 .illustration.badgeArt{background-image:url(art/stickers.webp)}
 .illustration.produce{background-image:url(art/orchard.webp)}

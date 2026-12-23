@@ -147,7 +147,3 @@
 
 .isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e}
 .isle[aria-current=location] .isleName:after{content:"";position:absolute;left:50%;top:-10px;border-inline:6px solid transparent;border-top:7px solid #ffef94;transform:translateX(-50%)}
-@media(orientation:portrait){
- .skyFarm.atHome .rotateNote{top:auto;bottom:calc(var(--home) + 92px)}
- .skyFarm.atHome.caring .rotateNote{display:none}
-}

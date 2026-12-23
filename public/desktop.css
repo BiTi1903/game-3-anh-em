@@ -49,7 +49,7 @@
 
  /* Panels opened from the lobby */
  #modal:not(.farmView,.custom10,.panSheet) .body>.primary,
- #modal:not(.farmView,.custom10,.panSheet) .body :is(.cardForm,.kitchenStart)>.primary{display:flex;width:max-content;min-width:min(100%,250px);max-width:100%;margin-inline:auto;padding-inline:22px}
+ #modal:not(.farmView,.custom10,.panSheet) .body :is(.cardForm)>.primary{display:flex;width:max-content;min-width:min(100%,250px);max-width:100%;margin-inline:auto;padding-inline:22px}
  /* Long lists read in two columns instead of one tall, narrow strip. */
  #modal:has(.preferences,.gunPanel,.questPanel,.journeyPanel,.guide){width:min(94vw,860px)}
  #modal :is(.gunPanel,.questPanel){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}

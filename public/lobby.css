@@ -1,7 +1,4 @@
 #gate.closeUp .fitView:before{display:none}
-@media(max-aspect-ratio:1/1){
- #groupCamera{width:6.32em;white-space:nowrap;padding-inline:.25em}
-}
 #islandTour{background:none;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;animation:none;font-size:clamp(14px,min(4.2vw,2.2dvh),19px)}
 #islandTour::backdrop{background:transparent;backdrop-filter:none}
 #islandTour .beacon{position:absolute;box-shadow:0 0 0 3px #ffcf48,0 0 24px 3px #ffdf48,0 0 0 150vmax #07173caa;border-radius:1.2em;border:3px solid white}
@@ -30,8 +27,6 @@
 #categories10:empty{display:none}
 #categories10 .symbol,.posesView #types10 .symbol{width:1.5em;height:1.5em}
 .posesView #types10 button{flex:1}
-.petsView #types10{align-items:center;justify-content:center;color:var(--deep);background:var(--soft);border-radius:1em;font-size:.92em;padding:.5em}
-.petsView #types10 .symbol{height:1.8em;width:1.8em}
 #swatch10.illustrated button{height:7em;gap:0;padding:.17em .08em .36em;min-width:0}
 #swatch10.illustrated canvas,#swatch10 .noItem{width:5.3em;height:5.3em;flex-shrink:1;min-height:0;object-fit:contain}
 #swatch10 .noItem{font:2.25em Text;color:#9babc2;display:grid;place-items:center;width:1.1em}
@@ -54,7 +49,6 @@
 .seatPicker span{display:flex;align-items:center;gap:.25em}
 .seatPicker button{background:#edfaff;color:#195371;border:2px solid #abc7de;border-radius:.69em;min-width:2.6em;height:2.6em}
 .seatPicker button.picked{background:#116d68;color:white;border-color:#0a3833}
-#inviteSlots .slots.five{grid-template-columns:repeat(5,minmax(0,1fr));font-size:.78em}
 #prizes{width:min(92vw,430px);padding:0 1em 1em;overflow:hidden;background:#fff9eb;border:0}
 #prizes[open]{display:flex;flex-direction:column;gap:.78em}
 .prizeHeader{background:#534cb3;color:white;text-align:center;margin:0 -1em;padding:.84em .3em}
@@ -67,29 +61,22 @@
 .prizeList small{font:.79em Text;color:#755386}
 #prizes button{min-height:2.8em}
 @media(max-width:620px){.arenaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.seatPicker{font-size:min(3.9vw,16px)}}
-#gate .passBox input{font:16px Text;letter-spacing:normal;text-align:left;height:46px;padding:10px 52px 10px 14px}
-#gate .passBox input::placeholder{font-size:15px;letter-spacing:normal}
-.doublePin{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#gate .doublePin input{font-size:18px;letter-spacing:.18em;padding-inline:4px 34px;height:46px}
-.doublePin .keyField button{width:32px}
-#gate .doublePin .keyField input::placeholder{font-size:12px;letter-spacing:0}
 @media(orientation:portrait){
  #gate.entering .pair.triple{height:clamp(127px,23dvh,244px)}
  #gate.entering .pair.single{height:clamp(116px,19dvh,225px)}
  #gate.entering #brand{width:min(80%,34dvh)}
- #gate.shortHero .tag{display:none}
  #gate.shortHero .sheet{padding-top:19px}
  #gate .sheet .subtitle{margin:6px 0}
 }
 @media(max-height:770px) and (orientation:portrait){
- #gate.entering .tag,#gate.entering .subtitle{display:none}
+ #gate.entering .subtitle{display:none}
  #gate.entering .sheet{padding:18px 13px 12px}
  #gate.entering .pinLabel{margin:6px 0 2px}
  #gate.entering input{height:42px}
  #gate.entering .sun,#gate.entering .sea{margin-top:12px;min-height:43px}
 }
 @media(max-height:570px) and (orientation:landscape){
- #gate.entering .subtitle,#gate.entering .tag{display:none}
+ #gate.entering .subtitle{display:none}
  #gate.entering .sheet{padding:10px 14px}
  #gate.entering input{height:37px}
  #gate.entering .pinLabel{margin:5px 0 2px}

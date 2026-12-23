@@ -24,11 +24,6 @@ export function calm(slow=false){
  const now=clock();
  return !page?.hidden&&!fingers.size&&now-touched>=600&&now-opened>=1500&&(slow||now-late>=1000)
 }
-// The lobby or one of its windows, not a match, the kitchen, the maze or an island.
-export function atHome(){
- const lobby=page?.querySelector('#lobby');
- return !!lobby&&!lobby.hidden&&!page.querySelector('[data-opening],.farmPopup[open]')
-}
 // Run one job at the next quiet moment. A device that is late all the time
 // would never have one, so after 12 seconds only the player can hold it back.
 export function whenCalm(run){

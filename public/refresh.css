@@ -24,7 +24,6 @@ body #modal.custom10{
 #modal #types10 button{height:clamp(31px,5.5dvh,40px);font-size:clamp(10px,1.6vw,14px)}
 #modal #types10 strong{grid-column:span 2;align-self:center;padding-left:8px;color:#543787}
 #modal #types10 [data-room=pin]{grid-column:span 2;color:white;background:#cc4073}
-#modal .petsView #types10,#modal.petsView #types10{display:flex}
 #modal #swatch10{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 #modal #swatch10 button{height:clamp(54px,10dvh,84px);font-size:clamp(11px,1.55vw,14px)}
 #modal #swatch10.illustrated button{height:clamp(81px,21dvh,136px);overflow:hidden;padding:1px 1px 5px}
@@ -54,27 +53,17 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 #battle #touchAim{background:#eb475e83;border:3px solid #ffddd7}
 #battle #touchAim i{background:#e73f54}
 .offline3 :is(.seatPicker,[data-act=duel],[data-act=join],[data-act=invite],#groupCamera,[data-act=groupPhoto],[data-k=chat]){display:none!important}
-.offlineCard{text-align:center;color:#fff1b6}
 @media(max-height:355px) and (orientation:landscape){#modal .closet{grid-template-columns:32% minmax(0,1fr)}}
-#station #toolHead{align-items:center;gap:5px}
-#station .ownerPlate{font-size:clamp(11px,1.6vw,16px);white-space:nowrap;min-width:0;max-width:58%;overflow-x:auto;scrollbar-width:none;background:#97462b;color:#fff9d8;border:0;border-radius:11px;padding:6px 12px;margin:auto}
-#station:has(#quickCook:is([data-step=cup],[data-step=mix],[data-step=water],[data-step=steep],[data-step=shake],[data-step=finish],[data-step=pour],[data-step=decant])) .ownerPlate{background:#116860}
 .offline3 [data-k=group]{display:none}
 @media(max-height:540px){#battle .stick{display:grid}}
-@media(max-width:380px){#station #toolHead button{font-size:12px;padding:4px 5px}#station .ownerPlate{padding:5px}}
 #gate .gateLinks{gap:5px;flex-wrap:wrap}
 #gate .subtitle:empty{display:none}
-.offlineCard,.statTiles,.localScore{display:flex;justify-content:space-between;align-items:center;gap:5px}
-.offlineCard strong{color:#fff;font-size:1.1em}
-.offlineCard .offlineRank{color:#ffdc6a;min-height:30px}
-.statTiles span{display:grid;gap:3px;text-align:center;flex:1;padding:6px 1px;border-radius:11px;background:#ffffff16;color:white;font-size:.91em}
-.statTiles b{font:1.68em Titan;color:#ffeb87}
+.localScore{display:flex;justify-content:space-between;align-items:center;gap:5px}
 .duelMenu>.localScore{justify-content:space-between;background:#e8f3ff;border-radius:14px;padding:15px 10px}
 .duelMenu>.localScore b{width:30%;text-align:left}
 @media(prefers-reduced-motion:reduce){.mirror .glints:before{animation:none}}
 
 #gate input[hidden]{display:none}
-#gate #legacy{color:#174678;font:14px Text;min-height:32px;padding:4px}
 #gate .gateLinks{justify-content:center;margin:clamp(0px,10dvh - 58px,8px) auto 0}
 #gate .gateLinks button{width:100%;min-height:var(--tap,44px)!important}
 @media(max-height:510px) and (orientation:landscape){

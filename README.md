@@ -132,7 +132,7 @@ Bản 3.5.0 dùng gói `vn.biti1903.daobian`. Giữ khóa ký của gói này đ
 ANH3_VARIANT=island ANH3_HOST=biti1903.github.io ANH3_PATH=/dao-bi-an/ bash android/build.sh
 ```
 
-Bản 3.4.0 đã cài vẫn mở đường dẫn nội bộ cũ. WebView dùng tính năng chia sẻ của trình duyệt hoặc sao chép link công khai để tránh trình chia sẻ cũ tự ghép lại địa chỉ. Bản 3.5.0 mở bảng chia sẻ Android. Các gói cũ `vn.game3anhem.mic` và `vn.game3anhem.game` chỉ cập nhật trực tiếp bằng khóa riêng tương ứng. Các tệp APK cũ đã xác minh vẫn được giữ cho người đang sử dụng.
+Bản 3.4.0 đã cài vẫn mở đường dẫn nội bộ cũ. WebView dùng tính năng chia sẻ của trình duyệt hoặc sao chép link công khai để tránh trình chia sẻ cũ tự ghép lại địa chỉ. Bản 3.5.0 mở bảng chia sẻ Android. Các gói cũ `vn.game3anhem.mic` và `vn.game3anhem.game` chỉ cập nhật trực tiếp bằng khóa riêng tương ứng. Kho giữ các tệp `anh-3.apk`, `3 Anh Em.apk`, 3.4.0 và 3.5.0 đã xác minh. Các tệp 3.3, 3.3.1, 3.3.2 đã xóa khỏi kho ngày 23/12/2026, ứng dụng đã cài không bị ảnh hưởng.
 
 ## GitHub
 

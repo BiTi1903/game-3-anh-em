@@ -1,19 +1,7 @@
 // Regenerate after changing the clothing catalogue or model. All images come from the in-game rig.
-import {chromium} from 'playwright-core';
-import {readFile,writeFile} from 'node:fs/promises';
-import {resolve,sep} from 'node:path';
+import {atlasPage,savePicture} from './atlas-page.mjs';
 
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--disable-webgl',...(process.getuid?.()===0?['--no-sandbox']:[])]});
-try{
- const page=await browser.newPage();
- const origin='http://127.0.0.1:3118/',dir=resolve('public');
- await page.route('**/*',async r=>{
-  const url=r.request().url(),file=resolve(dir,url.slice(origin.length));
-  if(url===origin)return r.fulfill({contentType:'text/html',body:'<body></body>'});
-  if(!url.startsWith(origin)||!file.startsWith(dir+sep)||!file.endsWith('.js'))return r.abort();
-  return r.fulfill({contentType:'application/javascript',body:await readFile(file)})
- });
- await page.goto(origin);
+await atlasPage(async page=>{
  for(const hero of [0,1]){
   const urls=await page.evaluate(async hero=>{
    const {stage}=await import('./doll.js');
@@ -36,6 +24,6 @@ try{
    });
    thumb.dispose();return urls
   },hero);
-  for(const [i,url] of urls.entries())await writeFile('public/art/fitting-'+hero+'-'+i+'.webp',Buffer.from(url.split(',')[1],'base64'))
+  for(const [i,url] of urls.entries())await savePicture('fitting-'+hero+'-'+i,url)
  }
-}finally{await browser.close()}
+});

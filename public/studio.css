@@ -21,8 +21,6 @@
 #modal #swatch10 [data-room=outfits][data-state=sale] small:before{content:"";display:inline-block;width:7px;height:7px;background:#c27705;border-radius:2px;box-shadow:0 -3px 0 -1px #fff1c8,0 -4px 0 -1px #c27705;margin-right:3px}
 #modal.custom10 .mirror button[data-room=photo]{right:5px;bottom:5px;width:38px;height:38px;min-width:0;padding:6px;border-radius:50%}
 #modal.custom10 .mirror button[data-room=photo] svg{width:100%;height:100%}
-#modal.petsView #types10{gap:5px}
-#modal.petsView #types10 button{min-height:38px}
 .photoEdit>small:empty{display:none}
 #bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:0;border-radius:14px;padding:0;background:#113568;color:#fff;font:15px Nunito}
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
@@ -86,8 +84,6 @@
  #modal.custom10 .mirror [data-room=previewHero]{font-size:11px;padding:3px 6px;right:46px}
  #modal.custom10 .mirror:has([data-room=previewHero]) small{font-size:10px;padding:5px}
 }
-#modal.petsView #categories10{display:flex;align-items:center;gap:10px;font-size:14px;color:#215345}
-#modal.petsView #categories10 [data-room=farm]{background:#126853;color:white;padding:4px 14px;min-height:36px;height:auto;flex:none;font-size:14px}
 /* A lit cyclorama and low oval plinth behind the transparent avatar. */
 #modal.custom10 .mirror{
  --backdrop:#deacac;--floor:#fae1ce;--rim-light:#fff1c6;

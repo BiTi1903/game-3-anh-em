@@ -1,6 +1,6 @@
 import {turnMs} from '../public/turn-clock.js';
 import {deal,playCards,expireTurn} from '../public/tien-len.js';
-import {answer,error} from './responses.js';
+import {answer,error,reader} from './responses.js';
 
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
@@ -11,7 +11,7 @@ function view(code,s,uid,now){
   hand:s.hands?.[me]||[],playing:!!s.hands})
 }
 export async function cardRoom(db,uid,d,makeCode){
- const now=Date.now(),sql=(query,...args)=>db.prepare(query).bind(...args).first();
+ const now=Date.now(),sql=reader(db);
  let self;
  if(d.op==='create'||d.op==='join'){
   const row=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);

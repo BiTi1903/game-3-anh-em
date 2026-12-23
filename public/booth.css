@@ -1,7 +1,3 @@
-#groupCamera{position:absolute;bottom:5.4%;left:calc(var(--pad) + 13.5 * var(--u));background:#e24f8d;border-color:#432153;font-size:calc(1.24 * var(--u));padding:.7em 1.05em;border-radius:1em}
-#groupCamera svg{width:2.12em;height:2.12em;margin:-.48em 0 -.46em -.28em}
-#groupCamera i{position:absolute;top:-1.3em;right:-.6em;padding:.26em .65em;white-space:nowrap;border-radius:2em;background:#19596c;border:2px solid white;text-shadow:none;font:normal .84em Nunito}
-#tools10 [data-act=groupPhoto]{background:#9b3568;color:#fff}
 .bpWelcome{text-align:center;padding:.7em .3em .25em}.bpWelcome b{font-size:1.26em;color:#953e7c}.bpWelcome p{margin-top:.6em}
 .photo10 [data-act=groupPhoto]{grid-column:1/-1;margin:0}
 dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,97vw);max-height:96dvh;background:#fff8fc;color:#412653;border:0;overscroll-behavior:contain;font-size:clamp(15px,1.3vw,19px)}
@@ -68,10 +64,6 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
  #bpPeople{margin-top:.32em}.boothInfo{margin-bottom:.32em}
 }
 @media(max-aspect-ratio:1/1){
- #groupCamera{font-size:min(2.79vw,1.42dvh);right:var(--pad);top:19%;left:auto;bottom:auto;flex-direction:column;gap:.22em;padding:.52em .51em;min-width:5.66em;z-index:1}
- #groupCamera svg{margin:0;width:3.1em;height:2.7em}
- #groupCamera i{top:auto;bottom:-1.25em}
- #tools10{gap:.3em;max-width:96vw}#tools10 button{padding:.34em .64em;font-size:.95em}
  dialog.groupDialog{font-size:clamp(13px,min(3.85vw,1.94dvh),17px);max-height:98dvh;width:min(97vw,620px)}
  .groupDialog .modal-head{padding:.41em .88em}.groupDialog h2{font-size:1.38em}.groupDialog .exit{width:2.48em;height:2.48em}
  .groupDialog .body{padding:.58em .72em .67em}
@@ -95,7 +87,6 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
  #bpResult{gap:.45em}
 }
 @media(max-width:355px){
- #tools10 button{font-size:.85em}
  #bpTabs button{font-size:.81em}
 }
 #stamps button{position:relative}

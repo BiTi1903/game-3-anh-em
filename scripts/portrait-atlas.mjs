@@ -1,19 +1,7 @@
 // Regenerate after changing a companion. Every picture is the in-game rig at its first stage.
-import {chromium} from 'playwright-core';
-import {readFile,writeFile} from 'node:fs/promises';
-import {resolve,sep} from 'node:path';
+import {atlasPage,savePicture} from './atlas-page.mjs';
 
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader',...(process.getuid?.()===0?['--no-sandbox']:[])]});
-try{
- const page=await browser.newPage();
- const origin='http://127.0.0.1:3118/',dir=resolve('public');
- await page.route('**/*',async r=>{
-  const url=r.request().url(),file=resolve(dir,url.slice(origin.length));
-  if(url===origin)return r.fulfill({contentType:'text/html',body:'<body></body>'});
-  if(!url.startsWith(origin)||!file.startsWith(dir+sep)||!/\.(js|webp)$/.test(file))return r.abort();
-  return r.fulfill({contentType:file.endsWith('js')?'application/javascript':'image/webp',body:await readFile(file)})
- });
- await page.goto(origin);
+await atlasPage(async page=>{
  const url=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
   const {petBounds}=await import('./pets.js'),{traits}=await import('./pet-traits.js');
@@ -46,5 +34,5 @@ try{
   }
   return atlas.toDataURL('image/webp',.8)
  });
- await writeFile('public/art/portraits.webp',Buffer.from(url.split(',')[1],'base64'))
-}finally{await browser.close()}
+ await savePicture('portraits',url)
+},{webgl:true});

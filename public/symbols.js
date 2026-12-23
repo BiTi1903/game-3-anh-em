@@ -33,7 +33,6 @@ const paths={
  zoom:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 7 7M8 12h8m-4-4v8',
  shrink:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 7 7M8 12h8',
  top:'M4 18a10 5 0 1 0 20 0q0-3-5-4M9 14q-5 1-5 4m10-1V3m-5 5 5-5 5 5',
- lock:'M5 12h18v13H5zM8 12V8a6 6 0 0 1 12 0v4M14 17v3',
- rotate:'M5 16a9 9 0 1 0 1-7L3 12m0-7v7h7'
+ lock:'M5 12h18v13H5zM8 12V8a6 6 0 0 1 12 0v4M14 17v3'
 };
 export const symbol=k=>'<svg aria-hidden="true" class="symbol" viewBox="0 0 28 28" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="'+(art[k]?'#412b47':'currentColor')+'" stroke-width="'+(art[k]?1.7:2.4)+'">'+(art[k]||'<path d="'+paths[k]+'"/>')+'</svg>';

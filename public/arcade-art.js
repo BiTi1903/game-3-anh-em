@@ -41,7 +41,7 @@ export function oval(g,x,y,w,h,color){
 }
 
 // Panoramic tiles. The far ridge is periodic so turning through north has no seam.
-function shoreline(arena,{b,d,p,s},x,y,i,night){
+function shoreline(arena,{b,d,p,s},x,y,i){
  const roof=[gold,'#fc6353',ice][i%3],big=i%3===1;
  if(arena===3){
   if(big){
@@ -135,7 +135,7 @@ export function skyline(theme,arena){
    }
   }
   // Each arena has its own landmarks along the shore.
-  for(let i=0;i<7;i++)shoreline(arena,{b,d,p,s},65+i*134,187,i,night);
+  for(let i=0;i<7;i++)shoreline(arena,{b,d,p,s},65+i*134,187,i);
   const water=seas[arena];
   b(water,0,189,960,35);b(tint(water,34),0,189,960,2);
   if(arena===4)for(let x=20;x<960;x+=96){
