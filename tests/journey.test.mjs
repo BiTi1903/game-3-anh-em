@@ -41,7 +41,7 @@ test('Doors open by level and never by the day; older profiles keep everything',
 });
 test('Each goal pays once, survives a reload and waits for its door',()=>{
  let u=fresh();const now=1000;
- assert.ok(tend(u,0,'plot',0,0,now));assert.ok(tend(u,0,'plot',0,0,now+18000));
+ assert.ok(tend(u,0,'plot',0,0,now));assert.ok(tend(u,0,'plot',0,0,now+60000));
  assert.equal(u.farm.harvests,1);
  const before=u.xp;
  assert.deepEqual(settleGoals(u).map(g=>g.id),['plant']);

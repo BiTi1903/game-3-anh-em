@@ -1,4 +1,5 @@
-import {gardenRules} from './farm-catalog.js';
+import {numbers,table} from './numbers.js';
+import {options} from './closet.js';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
@@ -78,11 +79,19 @@ export const eggs=[
  [38,4,78000,105,8208,[15,28],10],[39,4,84000,113,9072,[10,11],10],
  [40,4,52000,81,6264,[16,24],9],[41,4,58000,87,6696,[9,22],10],[42,4,65000,95,7344,[9,25],10]
 ].map(([pet,grade,need,stars,seconds,parents=[],level=2])=>({pet,grade,parents,need,stars,seconds,level}));
-// Parents pass on their colour to every child, but only an egg from the red
-// grade up waits for them.
-export const parentsNeeded=egg=>egg.grade>=gardenRules.parentGrade?egg.parents:[];
+export const petNames=options.find(o=>o.slot===32).list;
+table('pets.eggs',{area:'pets',title:'Trứng Pet',name:e=>petNames[e.pet]},eggs,{
+ need:['Điểm vườn để ấp'],stars:['Giá ấp',{unit:'sao'}],seconds:['Thời gian ấp',{time:'s',min:1}],
+ level:['Cấp Pet bố mẹ cần có',{min:1,max:10}]
+});
 // The grade of the egg is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+// Parents pass on their colour to every child, but only an egg from the red
+// grade up waits for them.
+export const hatching=numbers('pets.hatching',{area:'pets',title:'Luật ấp trứng'},{
+ parentGrade:[3,'Cần Pet bố mẹ từ phẩm',{max:5,choices:['Thường (xanh)','Hiếm (tím)','Sử thi (vàng)','Huyền thoại (đỏ)','Thần thoại (ngũ sắc)','Không phẩm nào']}]
+});
+export const parentsNeeded=egg=>egg.grade>=hatching.parentGrade?egg.parents:[];
 export const petGrade=id=>eggs[id-1]?.grade??0;
 
 const workScale={

@@ -1,6 +1,7 @@
 import {handTabs,handCatalog} from '../public/hand-fashion.js';
 import {options,priceOf,fits} from '../public/closet.js';
 import {places} from '../public/places.js';
+import {cleanNumbers} from '../public/numbers.js';
 import {answer,error} from './responses.js';
 
 export const features={
@@ -47,14 +48,19 @@ export function cleanSettings(v){
   if(!goods.has(k)||!Number.isSafeInteger(n)||n<1||n>1000000)return;
   if(n!==goods.get(k))prices[k]=n
  }
- return {text,theme:v.theme,registration:v.registration,closed,labels,prices}
+ // A page opened before the numbers existed sends none.
+ const numbers=cleanNumbers(v.numbers??{});
+ if(!numbers)return;
+ return {text,theme:v.theme,registration:v.registration,closed,labels,prices,numbers}
 }
 export function defaults(){
- return {theme:'auto',registration:true,closed:[],text:{},labels:{},prices:{}}
+ return {theme:'auto',registration:true,closed:[],text:{},labels:{},prices:{},numbers:{}}
 }
 export async function settings(db){
  const row=await db.prepare('SELECT secret FROM game_settings WHERE key_name=?').bind(settingKey).first();
- return row?JSON.parse(row.secret):{rev:0,settings:defaults()}
+ if(!row)return {rev:0,settings:defaults()};
+ const {rev,settings:saved}=JSON.parse(row.secret);
+ return {rev,settings:{...defaults(),...saved}}
 }
 export async function publicSettings(req,db){
  if(req.method!=='POST')return error('Yêu cầu không hợp lệ.',405);

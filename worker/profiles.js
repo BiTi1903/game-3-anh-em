@@ -1,4 +1,6 @@
 import {settings} from './settings.js';
+import {numbersAt,numbersRev,useNumbers} from './numbers.js';
+import {numbersNow,withNumbers} from '../public/numbers.js';
 import {batchSize} from '../public/activity.js';
 import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './world.js';
 import {timedAnswer} from './responses.js';
@@ -6,7 +8,8 @@ import {validEconomy,xpAllowance} from './economy.js';
 import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
 
 // Phones with a wrong clock set their garden and fish timers from this.
-const answer=timedAnswer;
+// The revision of the published numbers tells an open page to fetch new ones.
+const answer=(body,status)=>timedAnswer({...body,config:numbersRev()},status);
 const error=(message,status=400)=>answer({error:message},status);
 // The XP allowance is the server's own note, not part of the player's save.
 function publicSave(raw){
@@ -108,6 +111,8 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    return answer({session:await issueSession(key,id,issuedAt),rev:row.rev,data:publicSave(row.data),updated:Number(row.updated)})
   }
  }
+ if(p.op==='save')await useNumbers(db,p.config);
+ const played=p.op==='save'?await numbersAt(db,p.config):numbersNow();
  let base;
  if(p.stage||p.checkpoint){
   if(p.op!=='save'||!Number.isSafeInteger(p.rev)||p.rev<1||!Array.isArray(p.steps)||p.steps.length>batchSize||!p.steps.length)
@@ -126,7 +131,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     if(row.rev!==p.rev)return answer({error:'Đã có bản lưu mới hơn.',rev:row.rev,receipt:saved.battleReceipt},409);
     base=saved;updated=row.updated
    }
-   const checkpoint=await checkpointWorld(db,key,id,p.rev,base,p.steps,Date.now(),updated);
+   const checkpoint=await checkpointWorld(db,key,id,p.rev,base,p.steps,Date.now(),updated,played);
    return checkpoint?answer({checkpoint}):invalid()
   }
  }
@@ -158,9 +163,12 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const allowance=xpAllowance(prev,row?now-(prev.earn?.at??row.updated):0);
   const fair=()=>validEconomy(u,prev,row?now-row.updated:0,prices,allowance);
   const honest=async()=>{
-   if(!fair())return false;
-   if(await validWorld(db,id,base||prev,u,p.steps,now,row?.updated))return true;
-   rebased=p.op==='save'&&await rebaseWorld(db,id,base||prev,u,p.steps,now,row?.updated)&&fair();
+   // First the numbers the player saw, then today's.
+   for(const numbers of new Set([played,numbersNow()])){
+    if(withNumbers(numbers,fair)&&await validWorld(db,id,base||prev,u,p.steps,now,row?.updated,numbers))return true
+   }
+   rebased=p.op==='save'&&(fair()||withNumbers(played,fair))&&
+    await rebaseWorld(db,id,base||prev,u,p.steps,now,row?.updated)&&(fair()||withNumbers(played,fair));
    return rebased
   };
   if((p.op==='new'||row?.rev===p.rev)&&!await honest())

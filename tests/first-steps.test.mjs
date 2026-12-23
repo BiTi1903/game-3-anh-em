@@ -18,7 +18,7 @@ test('Follow the actual pot across a reload, finish the harvest and feed the hat
  assert.equal(crop(now).phase,1);
  assert.ok(tend(user,0,'sprinkle',2,0,now+50));
  assert.equal(crop(now+100).phase,2);
- const t=now+16000;
+ const t=now+49000;
  assert.equal(crop(t).phase,3);
  assert.ok(tend(user,0,'plot',2,0,t));
  assert.ok(farmAccess(user.farm,'tab',1));

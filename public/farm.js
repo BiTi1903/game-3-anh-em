@@ -9,8 +9,8 @@ import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js
 import {dishes,foodRule} from './fish-food.js';
 
 import {aquarium} from './aquarium.js';
-import {catalog,gates,gardenRules,gardenScore,scoreRule} from './farm-catalog.js';
-export {eggs,parentsNeeded,gates,gardenRules};
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js';
+export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -263,7 +263,6 @@ export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
 // Extension IDs 0–4 are the original second rows. Each later set of
 // five adds another row without moving plants or renumbering pot upgrades.
 const stride=5;
-export const gardenLevels=gates.rows;
 export const gardenRank=f=>gardenLevels.filter(goal=>f.harvests>=goal).length;
 export const tierRows=(f,n)=>1+f.expanded.filter(id=>id%stride===n).length;
 export const potKey=(f,i)=>i<tiers(f)*3?i:3*(stride+f.expanded[Math.floor(i/3)-tiers(f)])+i%3;
@@ -329,7 +328,8 @@ export function gardenState(raw={}){
  raw=raw||{};
  const harvests=gardenScore(raw);
  const unlocked=tiers({harvests});
- const base=raw.opened?Math.min(unlocked,Math.max(1,count(raw.opened))):unlocked;
+ // A floor stays open when the owner raises its goal later.
+ const base=raw.opened?Math.min(floors.length,Math.max(1,count(raw.opened))):unlocked;
  const expanded=[];
  for(const id of Array.isArray(raw.expanded)?raw.expanded:[]){
   if(Number.isInteger(id)&&id>=0&&id<stride*(gardenLevels.length-1)&&id%stride<base&&
@@ -418,7 +418,7 @@ export function gardenState(raw={}){
  const barn=Math.min(6,count(raw.barn)),kept=raw.foodRule===foodRule;
  const foodBefore=count(kept?raw.foodBefore:raw.food),crumbs=Math.min(perkSeconds-1,count(raw.crumbs));
  const food=Math.min(kept?larder({barn}):restartFood,kept||!harvests?count(raw.food):restartFood);
- const log={day:count(raw.log?.day),swaps:Math.min(3,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
+ const log={day:count(raw.log?.day),swaps:Math.min(99,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
@@ -437,9 +437,9 @@ export function gardenState(raw={}){
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
 }
 // Explicit claims also let returning players collect gifts for previously opened floors.
-export const floorSeeds=(f,i)=>Number.isInteger(i)&&i>=2&&i<tiers(f)&&!f.seedGifts.includes(i)?i:0;
-export const seedTrades=(f,now)=>Math.max(0,tiers(f)-2-(f.log.day===farmDay(now)?f.log.swaps||0:0));
-export const seedPrice=[[0,3],[1,2],[2,1]];
+export const floorSeeds=(f,i)=>Number.isInteger(i)&&i>=2&&i<tiers(f)&&!f.seedGifts.includes(i)?seeding.gifts[i-2]:0;
+export const seedSwaps=f=>seeding.swaps[tiers(f)-3]||0;
+export const seedTrades=(f,now)=>Math.max(0,seedSwaps(f)-(f.log.day===farmDay(now)?f.log.swaps||0:0));
 export const seedCost=i=>crops[i].seeds;
 // Pots the player can sow with each crop now. Ordinary seeds never run out.
 export const seedPots=(f,i)=>seedCost(i)?Math.floor(f.seeds/seedCost(i)):Infinity;
@@ -496,7 +496,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.seeds-=seedCost(i);
   const duration=growTime(farm,i,plot);
   const lucky=helperSkill?.kind==='lucky'?helperSkill.value/100:0;
-  const rare=farm.harvests>=gates.terrace&&random()<((weather.rain?.09:.035)+lucky);
+  const rare=farm.harvests>=gates.terrace&&random()<(weather.rain?seeding.mutantRain:seeding.mutant)/100+lucky;
   const watered=farm.drops>0;
   if(watered)farm.drops--;
   return {crop:i,ready:now+duration,start:now,watered,...(rare?{rare:true}:{})}
@@ -872,7 +872,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.crumbs=(farm.crumbs||0)+perks*crops[p.crop].seconds;
   farm.food+=Math.floor(farm.crumbs/perkSeconds);farm.crumbs%=perkSeconds;
   if(floor===3&&p.watered)farm.stars++;
-  if(p.rare){farm.stars+=3;farm.seeds++}
+  if(p.rare){farm.stars+=seeding.mutantStars;farm.seeds+=seeding.mutantSeeds}
   farm.plots[i]=level>=10&&farm.replant&&canPlant(p.crop)?plant(p.crop,i):null;
   return true
  }
@@ -983,18 +983,18 @@ export function receiveGifts(user,messages,now=serverNow()){
 
 // Watering a friend's garden or sending a gift pays points, once for each
 // friend and day. The server checks the step against the delivered help.
-export const helpsLeft=(f,now)=>Math.max(0,gardenRules.helpFriends-(f.helped||[]).filter(k=>+k.slice(0,5)===farmDay(now)).length);
+export const helpsLeft=(f,now)=>Math.max(0,helping.friends-(f.helped||[]).filter(k=>+k.slice(0,5)===farmDay(now)).length);
 export function helpFriend(user,friend,day,now=serverNow()){
  now=actionTime(user,now);
  const farm=gardenState(user.farm),today=farmDay(now),key=day+'-'+friend;
  if(!helpKey.test(key)||day!==today&&day!==today-1)return 0;
  const list=(farm.helped||[]).filter(k=>+k.slice(0,5)>=today-1);
- if(list.includes(key)||list.filter(k=>+k.slice(0,5)===day).length>=gardenRules.helpFriends)return 0;
- farm.helped=[...list,key];farm.harvests+=gardenRules.helpPoints;
+ if(list.includes(key)||list.filter(k=>+k.slice(0,5)===day).length>=helping.friends)return 0;
+ farm.helped=[...list,key];farm.harvests+=helping.points;
  progress(farm);
  user.farm=gardenState(farm);
  recordStep(user,now,4,friend,day);
- return gardenRules.helpPoints
+ return helping.points
 }
 
 // The four lineages have their own garden, expedition or island specialty.

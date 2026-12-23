@@ -1,5 +1,6 @@
 import {levelOf,levelProgress,exp} from './experience.js';
 import {places} from './places.js';
+import {catalog} from './farm-catalog.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -84,9 +85,10 @@ export const missionFeature=key=>({
 })[key]||'kitchen';
 
 // Everything that pays EXP, with the feature that has to be open first.
+const growing=catalog.crops.map(c=>c.seconds);
 export const sources=[
  ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
- ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(18)+' đến '+exp.harvest(1080)],
+ ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(Math.min(...growing))+' đến '+exp.harvest(Math.max(...growing))],
  ['pets','Cho Pet ăn','+'+exp.meal],
  ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
  ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],
