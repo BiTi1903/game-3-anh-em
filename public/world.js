@@ -4,6 +4,7 @@ import {aquarium,care,reefMilestones} from './aquarium.js';
 import {gardenState,petLevel} from './farm.js';
 import {petSkill} from './pet-traits.js';
 import {lifeTask} from './growth.js';
+import {fishExp} from './experience.js';
 import {recordStep,drawFor} from './activity.js';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
@@ -19,9 +20,11 @@ export function fishAction(user,op,id,args={},now=serverNow()){
  const path=helper&&args.helper===helper?companionPath(helper,user.farm.mastery[helper]):null;
  const sk=op==='income'&&helper&&args.helper===helper?petSkill(helper,petLevel(user,helper),!!user.farm.awakened?.includes(helper)):null;
  const pearlBonus=sk?.kind==='pearl'?sk.value:0;
+ const seen=[...tank.seen],area=tank.dive?.area;
  if(!care(tank,op,id,now,{...args,path,pearlBonus,farm,random:drawFor(user)}))return false;
  if(op==='survey')user.farm=farm;
  if(op==='feed'||op==='school')lifeTask(user,'fishMeal');
+ fishExp(user,op,{id,tank,seen,area});
  recordStep(user,now,1,op,id,args);
  return true
 }

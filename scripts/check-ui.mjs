@@ -74,7 +74,25 @@ try{
  assert.equal(await page.locator('#firstFit input[type=file]').count(),0);
  assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
  await click('#choosePin');
+ // A new player gets a short guide and only the doors of level 1.
+ await click('#islandTour [data-tour=skip]');
+ await reachable('#goal, #map, #menu [data-act=dress], #menu [data-act=quests]');
+ assert.equal(await page.locator('#menu [data-act=guns]').isVisible(),false);
+ assert.match(await page.innerText('#hobbies [data-act=fish]'),/Cấp 5/);
+ await click('#hobbies [data-act=pets]');
+ await reachable('.journeyPanel [data-act=goalGo]');
+ await click('#modal .exit');await click('#map');
+ assert.equal(await page.locator('.gameShelf [data-act=map]').count(),0);
+ await click('#modal .exit');
+ // The rest of this walk visits every screen, as a player from before the levels.
+ await page.addInitScript(()=>{
+  const key='anh3.d1.local.v1',save=JSON.parse(localStorage.getItem(key)||'null');
+  if(save?.journey){delete save.journey;localStorage.setItem(key,JSON.stringify(save))}
+ });
+ await page.goto(home+'?may=1');
+ await page.waitForSelector('#islandLoad',{state:'detached'});
  const book='#discoveryBook[open]';
+ await click('#menu [data-act=quests]');await click('[data-act=discoveries]');
  await reachable(book+' [data-card],'+book+' [data-tour]');
  assert.equal(await page.locator(book+' canvas,'+book+' [data-card="0"] i').count(),0);
  assert.match(await page.innerText(book+' .eggName'),/Rồng sương/);
@@ -83,8 +101,6 @@ try{
  assert.match(await page.innerText('.bookDetails'),/Dâu tinh tú/);
  await click('[data-card="2"]');
  assert.match(await page.innerText('.bookDetails'),/Đài Sao/);
- await click('[data-tour=guide]');await click('#islandTour [data-tour=skip]');
- await click('#menu [data-act=quests]');await click('[data-act=discoveries]');
  await click(book+' [data-tour=skip]');await click('#modal .exit');
  await reachable('#map, #menu [data-act=dress], #menu [data-act=quests], #menu [data-act=guns], #menu [data-act=ranks]');
  await click('.plazaToggle');

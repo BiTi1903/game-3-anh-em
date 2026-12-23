@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {player} from '../public/player.js';
+import {tend} from '../public/farm.js';
+import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
+import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,doorOf,featureOf,sources,journeyPanel,journeyHint} from '../public/journey.js';
+import {validEconomy} from '../worker/economy.js';
+
+const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
+const reload=u=>player(JSON.parse(JSON.stringify(u)));
+
+test('No level costs more than the old 100 EXP and progress adds up',()=>{
+ for(let xp=0;xp<4000;xp++){
+  const level=levelOf(xp),{have,need}=levelProgress(xp);
+  assert.ok(level>=1+Math.floor(xp/100));
+  assert.ok(have>=0&&have<need);assert.equal(expFor(level)+have,xp)
+ }
+});
+test('Every feature has one door, a name, a note and a place to go',()=>{
+ const keys=ladder.flatMap(([,list])=>list);
+ assert.equal(new Set(keys).size,keys.length);
+ assert.deepEqual(new Set(keys),new Set(Object.keys(featureNames)));
+ for(const k of keys){assert.ok(doorOf(k));if(openLevel(k)>1)assert.ok(doorNotes[k],k)}
+ // Two or three doors a level at most, so a level never floods the player.
+ for(const [level,list] of ladder)assert.ok(list.length<=(level===1?3:2),'level '+level);
+ for(const g of goals)assert.ok(featureNames[g.feature]);
+ for(const [k] of sources)assert.ok(k==='mission'||featureNames[k]);
+ const handlers=readFileSync(new URL('../public/island.js',import.meta.url),'utf8');
+ for(const k of keys)assert.ok(new RegExp('[{,\\s]'+doorOf(k)+'[:(,}]').test(handlers),doorOf(k))
+});
+test('Doors open by level and never by the day; older profiles keep everything',()=>{
+ const u=fresh();
+ assert.deepEqual(['farm','bloom','pets','fish'].map(k=>isOpen(u,k)),[true,true,false,false]);
+ u.xp=expFor(5);assert.ok(isOpen(u,'fish')&&!isOpen(u,'dive'));
+ assert.deepEqual(opensBetween(1,3),['pets','workshop','store']);
+ const old=player({hero:1,name:'Cũ',xp:0});
+ for(const [,keys] of ladder)for(const k of keys)assert.ok(isOpen(old,k));
+ assert.equal(journeyHint(old),'');assert.deepEqual(openGoals(old),[]);
+ assert.equal(featureOf('soloPhoto'),'camera');assert.equal(featureOf('settings'),'')
+});
+test('Each goal pays once, survives a reload and waits for its door',()=>{
+ let u=fresh();const now=1000;
+ assert.ok(tend(u,0,'plot',0,0,now));assert.ok(tend(u,0,'plot',0,0,now+18000));
+ assert.equal(u.farm.harvests,1);
+ const before=u.xp;
+ assert.deepEqual(settleGoals(u).map(g=>g.id),['plant']);
+ assert.equal(u.xp,before+20);assert.equal(levelOf(u.xp),2);
+ u=reload(u);assert.deepEqual(u.journey.done,['plant']);assert.deepEqual(settleGoals(u),[]);
+ const early=fresh();early.kills=5;
+ assert.ok(!settleGoals(early).some(g=>g.id==='aim'));
+ early.xp=expFor(9);assert.ok(settleGoals(early).some(g=>g.id==='aim'))
+});
+test('Goals plus a little play always reach the next door',()=>{
+ // The goals already open must cover at least a third of every level.
+ let xp=0;const u=fresh();
+ for(const [level] of ladder.slice(1)){
+  u.xp=expFor(level-1);
+  xp=goals.filter(g=>isOpen(u,g.feature)).reduce((n,g)=>n+g.pay,0);
+  assert.ok(xp*3>=expFor(level),'level '+level+' '+xp+'/'+expFor(level))
+ }
+});
+test('The server replays steps without EXP and accepts what a session earns',()=>{
+ const actor={farm:fresh().farm};gainExp(actor,50);assert.equal(actor.xp,undefined);
+ const prev=fresh(),next=fresh({xp:exp.harvest(1080)*40+goals.reduce((n,g)=>n+g.pay,0)});
+ assert.ok(validEconomy(next,prev,60000))
+});
+test('The panel shows three goals, the next levels and only the EXP sources in reach',()=>{
+ const act=(a,label,c,id)=>'<button data-act="'+a+'" data-id="'+(id??'')+'">'+label+'</button>';
+ const u=fresh({xp:60}),html=journeyPanel(u,act,'');
+ assert.equal((html.match(/data-act="goalGo"/g)||[]).length,3);
+ assert.match(html,/Cấp 4/);assert.doesNotMatch(html,/Cá lặn biển về/);
+ assert.match(journeyPanel(player({hero:1,name:'Cũ'}),act,''),/Cá lặn biển về/)
+});

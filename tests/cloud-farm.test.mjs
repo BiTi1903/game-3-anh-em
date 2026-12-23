@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {player} from '../public/player.js';
 import {offer,options,retiredKey,priceOf} from '../public/closet.js';
-import {petDiet} from '../public/pet-traits.js';
+import {petDiet,petGrade} from '../public/pet-traits.js';
 import {habitats,homeYield,eggs,tasks,recipes,crops,perkSeconds,tend,petLevel,canBreed} from '../public/farm.js';
 import {foodRule} from '../public/fish-food.js';
+import {exp} from '../public/experience.js';
 import {validEconomy} from '../worker/economy.js';
 
 const reload=u=>player(JSON.parse(JSON.stringify(u)));
@@ -30,7 +31,7 @@ test('Old profiles keep farm inventory and kitchen timers but start with an empt
 });
 
 test('Every species can be hatched once, in dependency order, and trained to level ten',()=>{
- let u=player({farm:{harvests:390,stars:2300,food:3800,trips:30,jobs:42,delivered:39,stock:Array(15).fill(180)}}),now=1000;
+ let u=player({farm:{harvests:390,stars:2300,food:3800,trips:30,jobs:42,delivered:39,stock:Array(15).fill(180)}}),now=1000,meals=0;
  assert.equal(eggs.length,options.find(o=>o.slot===32).list.length-1);
  assert.equal(canBreed(u.farm,eggs.at(-1)),false);
  for(const [i,e] of eggs.entries()){
@@ -43,13 +44,14 @@ test('Every species can be hatched once, in dependency order, and trained to lev
   assert.ok(tend(u,0,'hatch',0,0,now));assert.equal(tend(u,0,'hatch',0,0,now),false);
   assert.equal(canBreed(u.farm,e),false);assert.ok(offer(u,32,e.pet).owned);
   for(let level=2;level<=10;level++){
-   while(petLevel(u,e.pet)<level)assert.ok(tend(u,e.pet,'meal',petDiet(e.pet)[0],0,now));
+   while(petLevel(u,e.pet)<level){assert.ok(tend(u,e.pet,'meal',petDiet(e.pet)[0],0,now));meals++}
    assert.equal(petLevel(u,e.pet),level)
   }
   assert.equal(tend(u,e.pet,'feed'),false);
   if(e.pet<=5)assert.ok(tend(u,e.pet,'awaken',0,0,now))
  }
- assert.deepEqual(u.farm.hatched,eggs.map(e=>e.pet));assert.equal(u.coins,0);assert.equal(u.xp,0)
+ assert.deepEqual(u.farm.hatched,eggs.map(e=>e.pet));assert.equal(u.coins,0);
+ assert.equal(u.xp,exp.mission+meals+eggs.reduce((n,e)=>n+exp.hatch(petGrade(e.pet)),0))
 });
 
 test('Story and Vietnamese daily rewards cannot be collected twice or carried past midnight',()=>{

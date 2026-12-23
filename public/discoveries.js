@@ -1,5 +1,6 @@
 import {options} from './closet.js';
 import {rank} from './growth.js';
+import {levelOf} from './experience.js';
 import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
 import {outings} from './island-games.js';
 import {trialProgress} from './pet-trials.js';
@@ -9,10 +10,12 @@ import {gradeName} from './grade-name.js';
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
 export const eggName=(k,name,lit)=>gradeName(petGrade(k),name,lit);
+// Character levels that turn a page, next to the garden and Chibi goals.
+const pageLevels=[1,4,5,6];
 const names=options.find(o=>o.slot===32).list;
 export function discoveryLevel(user){
  const garden=user.islandSeason&&user.farm?gardenRank(user.farm):1;
- return Math.min(pages.length,Math.max(rank(user),1+Math.floor((user.xp||0)/100),garden))
+ return Math.min(pages.length,Math.max(rank(user),pageLevels.filter(n=>levelOf(user.xp)>=n).length,garden))
 }
 export const portraitPosition=k=>(k-1)%7/.06+'% '+Math.floor((k-1)/7)/.06+'%';
 
@@ -39,7 +42,7 @@ export function discoveryPage(user,page=discoveryLevel(user)){
  const next=gardenLevels[page];
  return {
   page,total:pages.length,
-  next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · '+pointsText(f,next)+' hoặc lên cấp '+(page+1),
+  next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · '+pointsText(f,next)+' hoặc lên cấp '+pageLevels[page],
   cards:[
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
    {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+' ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',

@@ -2,6 +2,7 @@ import {sizes} from '../public/garden.js';
 import {priceOf,fits,retiredKey,offer} from '../public/closet.js';
 import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
+import {validGuard} from '../public/guard-progress.js';
 
 function cost(hero,key,prices){
  if(typeof key!=='string')return 0;
@@ -21,7 +22,7 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
- for(const [field,time,unit] of [['colorBest','colorBestTime',8],['mazeStages','mazeBestTime',25]]){
+ for(const [field,time,unit] of [['colorBest','colorBestTime',8],['mazeStages','mazeBestTime',25],['guardBest','guardBestTime',4]]){
   const legacyMaze=field==='mazeStages'&&prev&&!('mazeStages' in prev)?
    sizes.filter((_,i)=>prev.gardenTimes?.['solo'+(i+1)]>0).length:0;
   const score=next[field]??legacyMaze,old=prev?.[field]??legacyMaze;
@@ -55,9 +56,10 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
    for(let j=old+1;j<=level;j++)debit+=300*j
   }
  }
- if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30&&!(next.giftClaims??0);
+ if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30&&!(next.giftClaims??0)&&validGuard(next,null,0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>allowance)return false;
+ if(!validGuard(next,prev,gain))return false;
  const giftClaims=next.giftClaims??0,prevClaims=prev.giftClaims??0;
  const codeGain=giftClaims-prevClaims;
  if(!Number.isSafeInteger(giftClaims)||giftClaims<0||codeGain<0||codeGain>100)return false;
