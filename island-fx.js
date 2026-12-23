@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=0475e9fc674b';
-import {islandSpan,houseSize} from './pet-islands.js?v=0475e9fc674b';
-import {islets} from './island-grand.js?v=0475e9fc674b';
+import * as T from './three.module.min.js?v=41dd4d51fe40';
+import {islandSpan,houseSize} from './pet-islands.js?v=41dd4d51fe40';
+import {islets} from './island-grand.js?v=41dd4d51fe40';
 
 // Living effects of an upgraded island. They move on the graphics chip, in one
 // draw call for the sparks and one for the aurora, so they also run over the

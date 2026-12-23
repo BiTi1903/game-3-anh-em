@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=0475e9fc674b';
-import {grade,place,tilt} from './clay.js?v=0475e9fc674b';
+import * as T from './three.module.min.js?v=41dd4d51fe40';
+import {grade,place,tilt} from './clay.js?v=41dd4d51fe40';
 
 // What each upgrade adds to an island, on top of everything the lower ranks
 // already show. islandModel() calls this last, so rank 1 stays as it was.

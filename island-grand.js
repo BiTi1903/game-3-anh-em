@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=0475e9fc674b';
-import {grade,place,tilt} from './clay.js?v=0475e9fc674b';
+import * as T from './three.module.min.js?v=41dd4d51fe40';
+import {grade,place,tilt} from './clay.js?v=41dd4d51fe40';
 
 // The big pieces of an upgraded island. island-ranks.js dresses the clearing,
 // this file makes the island itself grow:

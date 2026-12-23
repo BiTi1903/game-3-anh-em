@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=0475e9fc674b';
-import {payRate} from './battle-rewards.js?v=0475e9fc674b';
+import {numbers} from './numbers.js?v=41dd4d51fe40';
+import {payRate} from './battle-rewards.js?v=41dd4d51fe40';
 // What a match of Vườn Hộ Vệ pays. The server checks a save with this table.
 const xp={unit:'EXP',min:1},gold={unit:'vàng'},seed={unit:'hạt'};
 export const guardPay=numbers('games.guardPay',{area:'games',title:'Vườn Hộ Vệ · Thưởng'},{
@@ -9,10 +9,11 @@ export const guardPay=numbers('games.guardPay',{area:'games',title:'Vườn Hộ
  wave:[4,'EXP mỗi đợt ở Vườn vô tận',xp],waveGold:[25,'Vàng mỗi đợt ở Vườn vô tận',gold],waveSeeds:[.7,'Hạt mỗi đợt ở Vườn vô tận',{unit:'hạt',step:.1}],
  daily:[40,'EXP Thử thách ngày',xp],dailyGold:[300,'Vàng Thử thách ngày',gold],dailySeeds:[10,'Hạt Thử thách ngày',seed],
  extra:[8,'EXP chơi lại Thử thách ngày',xp],extraGold:[40,'Vàng chơi lại Thử thách ngày',gold],
+ goal:[30,'EXP mỗi thành tựu',xp],goalGold:[200,'Vàng mỗi thành tựu',gold],goalSeeds:[14,'Hạt mỗi thành tựu',seed],
  lose:[4,'EXP khi thua sau đợt 2',xp],loseGold:[20,'Vàng khi thua sau đợt 2',gold]
 });
 const p=guardPay;
-const rate=(first,again,star,wave,daily,extra,lose)=>()=>Math.max(first()/p.first,again()/p.again,(first()+3*star())/(p.first+3*p.star),(again()+3*star())/(p.again+3*p.star),wave()/p.wave,daily()/p.daily,extra()/p.extra,lose()/p.lose);
-payRate(rate(()=>p.firstGold,()=>p.againGold,()=>p.starGold,()=>p.waveGold,()=>p.dailyGold,()=>p.extraGold,()=>p.loseGold));
+const rate=(first,again,star,wave,daily,extra,lose,goal)=>()=>Math.max(first()/p.first,again()/p.again,(first()+3*star())/(p.first+3*p.star),(again()+3*star())/(p.again+3*p.star),wave()/p.wave,daily()/p.daily,extra()/p.extra,lose()/p.lose,goal()/p.goal);
+payRate(rate(()=>p.firstGold,()=>p.againGold,()=>p.starGold,()=>p.waveGold,()=>p.dailyGold,()=>p.extraGold,()=>p.loseGold,()=>p.goalGold));
 // Seeds a save may gain for each point of EXP.
-export const seedsPerExp=()=>Math.max(.5,rate(()=>p.firstSeeds,()=>p.againSeeds,()=>p.starSeeds,()=>p.waveSeeds,()=>p.dailySeeds,()=>0,()=>0)());
+export const seedsPerExp=()=>Math.max(.5,rate(()=>p.firstSeeds,()=>p.againSeeds,()=>p.starSeeds,()=>p.waveSeeds,()=>p.dailySeeds,()=>0,()=>0,()=>p.goalSeeds)());
