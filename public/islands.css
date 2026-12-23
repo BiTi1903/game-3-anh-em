@@ -128,7 +128,8 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .seedStrip .produce{width:34px;height:34px;object-fit:contain}
 .seedStrip b{font:900 12px/1.1 Nunito,sans-serif;white-space:nowrap}
 .seedStrip small{font:700 11px/1.1 Nunito,sans-serif;white-space:normal}
-.seedStrip .seedQty{font-weight:900}
+.seedStrip .seedQty{position:absolute;top:4px;left:5px;padding:1px 6px;border-radius:999px;background:#fff;color:#13664c;font:900 12px/16px Nunito,sans-serif}
+.seedStrip .seedQty.none{color:#b32639}
 .seedStrip i{position:absolute;top:3px;right:3px;padding:1px 5px;border-radius:999px;background:#c2492c;color:#fff;font:800 10px/14px Nunito,sans-serif}
 #modal .gardening .cloudRow button.aimed>span{background:var(--amber);color:var(--sun-ink)}
 @media(orientation:portrait){#modal .gardenDock.sowing{min-height:150px}}
