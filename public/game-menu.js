@@ -1,4 +1,5 @@
 import {symbol} from './symbols.js';
+import {turnMs} from './turn-clock.js';
 import {places} from './places.js';
 import {isNear,isOpen,openLevel} from './journey.js';
 import {arenaMaps,bloomMapIds} from './arena-config.js';
@@ -19,9 +20,9 @@ const guides={
  map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
  bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
  maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
- cards:'20 giây mỗi lượt. Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
- pool:'20 giây mỗi lượt. Kéo lùi để ngắm, thả để đánh. Được đặt bi trắng sau lỗi.',
- caro:'20 giây mỗi lượt. Chạm hai lần để đặt quân. Xếp năm quân liên tiếp để thắng.',
+ cards:'Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
+ pool:'Kéo lùi để ngắm, thả để đánh. Được đặt bi trắng sau lỗi.',
+ caro:'Chạm hai lần để đặt quân. Xếp năm quân liên tiếp để thắng.',
  kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
  colorFind:'Chạm ô có màu khác trước khi hết giờ.',
  farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
@@ -35,7 +36,7 @@ export function gameMenu(act,others,offline,user={}){
    if(!isNear(user,action)){hidden++;return ''}
    return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
   }
-  tips+='<p><b>'+label+'</b> '+guides[action]+'</p>';
+  tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+guides[action]+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')
  };
  const row=(title,html)=>{

@@ -1,3 +1,4 @@
+import {mazeReward} from './battle-rewards.js';
 import {present} from './frame-meter.js';
 import {nightScore} from './score.js';
 import {spread,prepareGpu} from './steps.js';
@@ -388,8 +389,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  }
  function finish(result){
   won=true;score.hush();keys.clear();chime();
-  const win=!result||result.winner===me(),coins=win?(race?210:80+10*level):25;
-  user.coins+=coins;user.xp+=win?25:5;
+  const win=!result||result.winner===me(),{xp,coins}=mazeReward(win,race,level);
+  user.coins+=coins;user.xp+=xp;
   user.exits=(user.exits||0)+Number(win);if(win)earn({garden:1,gardens:1});
   user.gardenTimes??={};
   const scope=race?'duel'+level:'solo'+level;
@@ -399,7 +400,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   }
   save();$('#mGuide').hidden=true;$('#mTask').hidden=true;
   const screen=$('#mWin');screen.hidden=false;
-  screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+(win?25:5)+' XP</b>'+
+  screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+xp+' XP</b>'+
    (race?'':'<button data-m="next" class="yellow primary">'+(level===open().at(-1)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light primary">Về sảnh</button></div>';
   screen.querySelector('h3').textContent=result?(people().find(p=>p.id===result.winner)?.name||'Đối thủ')+' về đích sau '+(result.ms/1000).toFixed(2)+' giây':timeCode(elapsed)+' · Kỷ lục '+timeCode(user.gardenTimes[scope])
  }

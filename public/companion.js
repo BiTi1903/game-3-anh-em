@@ -1,3 +1,6 @@
+import {numbers,table} from './numbers.js';
+import {perks,perkMinutes} from './farm-numbers.js';
+import {petNames} from './pet-names.js';
 // The same permanent pet ID is used by the garden, island and aquarium.
 // Fish affinity, gift, favorite-crop bonus, final training challenge and goal.
 const paths=[null,
@@ -24,19 +27,26 @@ const paths=[null,
  [13,'pearl','stock','delivered',34],[32,'pearl','stars','trips',30]
 ];
 const goals={cooked:'Nấu món',delivered:'Giao hàng',jobs:'Việc trên đảo',trips:'Thám hiểm',harvests:'Điểm vườn'};
-const crops={food:'+5 phần ăn/30 phút',stock:'+1 nông sản',stars:'+1 sao',seeds:'+1 hạt hiếm',drops:'+1 giọt sương'};
+table('pets.finals',{area:'pets',title:'Thử thách bậc Thần thoại của từng Pet',name:(_,id)=>petNames[id]},paths,{
+ 4:[p=>goals[p[3]],p=>({min:1,unit:{cooked:'món',delivered:'đơn',jobs:'ca',trips:'chuyến',harvests:'điểm'}[p[3]]})]
+});
+const care=numbers('pets.fishCare',{area:'pets',title:'Pet chăm bể cá giúp',note:'Thưởng cho loài cá hợp với Pet, nhân với bậc của Pet.'},{
+ any:[1,'Thân thiết cho mọi loài cá mỗi bữa',{unit:'điểm',max:100}],bond:[2,'Thân thiết mỗi bậc',{unit:'điểm',max:100}],
+ pearl:[1,'Ngọc mỗi bậc',{unit:'ngọc'}],meal:[.5,'Điểm trưởng thành mỗi bậc (làm tròn lên)',{unit:'điểm',step:.1,max:20}]
+});
+const crops={stock:'+1 nông sản',stars:'+1 sao',seeds:'+1 hạt hiếm',drops:'+1 giọt sương'};
 export function companionPath(id,rank){
  if(!paths[id])return null;
  const [fish,kind,crop,task,goal]=paths[id];
- const amount=kind==='bond'?2*rank:kind==='meal'?Math.ceil(rank/2):rank;
+ const amount=Math.ceil(Math.round(rank*care[kind]*10)/10);
  const reward='+'+amount+' '+({bond:'thân thiết',pearl:'ngọc',meal:'điểm trưởng thành'})[kind];
- return {fish,kind,amount,reward,crop,harvest:crops[crop],task,goal,label:goals[task]}
+ return {fish,kind,amount,reward,crop,harvest:crop==='food'?'+'+perks.companion+' phần ăn/'+perkMinutes()+' phút':crops[crop],task,goal,label:goals[task]}
 }
 export function companionMeal(fish,tank,path){
  if(!path||!path.amount)return;
  // Every trained helper helps with bonding. Its matching species also
  // receives the named reward once per accepted meal (including a school).
- fish.bond=Math.min(100,fish.bond+1);
+ fish.bond=Math.min(100,fish.bond+care.any);
  if(fish.id!==path.fish)return;
  if(path.kind==='pearl')tank.pearls+=path.amount;
  if(path.kind==='bond')fish.bond=Math.min(100,fish.bond+path.amount);

@@ -1,20 +1,21 @@
 import {art,farmIcon} from './farm-art.js';
 import {button} from './farm-controls.js';
-import {habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js';
+import {work} from './farm-numbers.js';
+import {crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
 export const spell=minutes=>minutes%60?(minutes>60?Math.floor(minutes/60)+' giờ ':'')+minutes%60+' phút':minutes/60+' giờ';
 
-// These open a window of their own.
-const shortcuts={seeds:'seedGuide',boosts:'boostMenu'};
+// This one opens a window of its own.
+const shortcuts={seeds:'seedGuide'};
 
 // Every word of the pet islands that a new player has to guess at. The numbers
 // come from the rules, so they follow a change made on the admin page. A way
 // is [title, detail, destination]. Destinations are handled in pet-farm.js.
 export function glossary(f,open){
  const relicRoute=routes[2],firstRank=lodging.stars.findIndex(n=>n>0);
- const trade=kind=>foodTrades.filter(t=>t.kind===kind).map(t=>['Đổi phần ăn',t.food+' phần ăn đổi '+t.label.replace('+',''),'boosts']);
+ const trade=kind=>foodTrades.filter(t=>t.kind===kind).map(t=>['Đổi phần ăn',t.food+' phần ăn đổi '+t.label.replace('+',''),'mill']);
  const glint=Object.values(f.shards).reduce((a,b)=>a+b,0);
  return [
   {name:'Sao',icon:art('star'),have:f.stars,what:'Dùng để ấp trứng, nâng đảo, nâng xưởng và thức tỉnh Pet.',ways:[
@@ -26,7 +27,7 @@ export function glossary(f,open){
    ...trade('stars')]},
   {name:'Hạt hiếm',icon:chip('seed'),have:f.seeds,what:'Hạt để gieo các giống cây quý như Dâu tinh tú, Sen nguyệt, Quả phượng.',ways:[
    ['Pet đi thám hiểm','Chuyến càng xa càng nhiều hạt.','trips'],
-   ['Pet từ cấp 5 làm việc','Mỗi ca thêm 1 hạt.','islands'],
+   ...(work.seedLevel<=10?[['Pet từ cấp '+work.seedLevel+' làm việc','Mỗi ca thêm 1 hạt.','islands']]:[]),
    ['Các cách khác','Đổi nông sản, quà tầng mây, đơn tàu, cây đột biến.','seeds'],
    ...trade('seeds')]},
   {name:'Trứng ánh kim',icon:'<img class="illustration goldEgg" src="art/pet-egg.webp" alt="">',have:f.relics,
@@ -35,7 +36,7 @@ export function glossary(f,open){
    ['Cách dùng 1','Mở hồ sơ Pet, bấm ✦ Ánh kim để đổi 1 quả thay cho '+gilding.shards+' mảnh.'],
    ['Cách dùng 2','Để dành khi ấp trứng Pet có cha mẹ. Tỉ lệ nở ra Pet Ánh kim tăng từ '+gilding.chance+'% lên '+gilding.relicChance+'%. Chỉ mất trứng khi nở ra Ánh kim.']]},
   {name:'Pet Ánh kim',icon:'<i class="glintMark" aria-hidden="true">✦</i>',have:f.variants.length,
-   what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+gilding.stars+' sao. Chỉ Pet có cha mẹ mới hóa Ánh kim được.',ways:[
+   what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Chỉ Pet có cha mẹ mới hóa Ánh kim được.',ways:[
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
   {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, nấu món cho cá và đổi quà.',ways:[
@@ -46,7 +47,7 @@ export function glossary(f,open){
   {name:'Thân thiết',icon:'<i class="glintMark heart" aria-hidden="true">♥</i>',what:'Từ 0 đến 100. Cứ '+bondStep+' điểm, Pet mang về thêm 1 phần ăn mỗi ca.',ways:[
    ['Cách tăng','Vuốt ve, tắm, chải lông, ném bóng, mời tiệc.','islands']]},
   {name:'Thức tỉnh',icon:farmIcon(3),what:'Dành cho Pet cấp 10. Pet đổi diện mạo và làm việc giỏi hơn mãi mãi.',ways:[
-   ['Cần có',awakenCost+' sao, 2 thanh long và 1 hướng dương.']]},
+   ['Cần có',awakenCost+' sao, '+awakenCrops.map(([i,n])=>n+' '+crops[i].name.toLowerCase()).join(' và ')+'.']]},
   {name:'Bậc Pet',icon:farmIcon(4),what:'Tập sự, Đồng hành, Hộ vệ, Huyền thoại, Thần thoại. Bậc cao thì thưởng cao hơn.',ways:[
    ['Cách lên bậc','Mở hồ sơ Pet, vào Kỹ năng rồi bấm Nâng bậc để xem cần gì.','islands']]}
  ].map(({name,icon,have,what,ways},i)=>'<details name="petWords"'+(i===open?' open':'')+'><summary><span class="wordIcon">'+icon+'</span><span><b>'+name+'</b><small>'+what+'</small></span>'+

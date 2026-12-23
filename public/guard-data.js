@@ -1,3 +1,4 @@
+import {numbers,table,derive} from './numbers.js';
 // Vườn Hộ Vệ: everything that is a number or a name. The rules read this file,
 // the screens only show it. Distances are in beds, times in seconds.
 export const cols=8,rows=5;
@@ -36,11 +37,33 @@ export const plants=[
  {name:'Quả phượng',role:'Tia xuyên làn',kind:'beam',cost:325,cool:14,hp:360,dmg:95,every:2.8,after:36,
   text:'Tia lửa xuyên hết làn. Hồi sinh một lần khi bị ăn.',star:'Tia lửa quét ba làn.'}
 ];
+for(const p of plants)p.open=p.after+1;
+const levels={min:0,max:50,note:'Số màn đã thắng. Số 0 là có sẵn.'};
+table('games.guardPlants',{area:'games',title:'Vườn Hộ Vệ · Cây',name:p=>p.name},plants,{
+ open:['Mở khi thắng',{unit:'màn',...levels}],cost:['Giá nắng',{unit:'nắng'}],cool:['Hồi thẻ',{time:'s',step:.1}],hp:['Máu',{min:1}],
+ dmg:[p=>p.kind==='heal'?'Hồi máu':'Sát thương',{}],every:['Mỗi đòn cách nhau',{time:'s',min:.1,step:.05}],range:['Tầm',{unit:'ô',step:.1,max:8}],sun:['Nắng tạo ra',{unit:'nắng'}]
+});
+export const field=numbers('games.guardField',{area:'games',title:'Vườn Hộ Vệ · Luật chơi'},{
+ star:[[1,2.15,3.5],'Sức mạnh cây',{unit:'lần',step:.05,names:['1 sao','2 sao','3 sao']}],
+ health:[[1,1.9,2.9],'Máu cây',{unit:'lần',step:.05,min:.1,names:['1 sao','2 sao','3 sao']}],
+ price:[[6,12,22,36],'Giá nâng cây',{unit:'hạt',min:1,names:['Cấp 2','Cấp 3','Cấp 4','Cấp 5']}],power:[12,'Mỗi cấp nâng làm cây mạnh thêm',{unit:'%',max:1000}],
+ sun:[150,'Nắng lúc bắt đầu',{unit:'nắng'}],sunNight:[400,'Nắng lúc bắt đầu ở Vườn Trăng',{unit:'nắng'}],sunBoss:[400,'Nắng lúc đấu trùm',{unit:'nắng'}],sunEndless:[200,'Nắng lúc vào Vườn vô tận',{unit:'nắng'}],
+ sunStock:[1100,'Nắng ở màn Kho nắng',{unit:'nắng'}],sunStockLate:[1600,'Nắng ở màn Kho nắng về sau',{unit:'nắng'}],
+ drop:[25,'Mỗi giọt nắng rơi',{unit:'nắng'}],dropEvery:[7.5,'Nắng rơi mỗi',{time:'s',min:.5,step:.5}],dig:[50,'Giá dọn gốc cây',{unit:'nắng'}],
+ pet:[42,'Kỹ năng Pet hồi sau',{time:'s',min:1}],lost:[3,'Được 3 sao khi mất không quá',{unit:'cây',max:40}],
+ gift:[150,'Giọt sao cho Hướng dương',{unit:'nắng'}],
+ blossom:[35,'Ô hoa giúp cây ra đòn nhanh hơn',{unit:'%',max:500}],ice:[35,'Băng trơn làm quái đi nhanh hơn',{unit:'%',max:500}],
+ world:[10,'Quái mạnh thêm mỗi vườn',{unit:'%',max:500}]
+});
+export const magic=numbers('games.guardMagic',{area:'games',title:'Vườn Hộ Vệ · Phép ở Vườn vô tận'},{
+ dmg:[20,'Quả chín mọng · sát thương thêm',{unit:'%',max:1000}],hp:[25,'Vỏ dày · máu thêm',{unit:'%',max:1000}],sun:[25,'Trời trong · nắng thêm',{unit:'%',max:1000}],
+ cool:[18,'Tay nhanh · hồi thẻ nhanh hơn',{unit:'%',max:95}],pet:[25,'Pet hăng hái · hồi nhanh hơn',{unit:'%',max:95}],bag:[400,'Túi nắng lớn',{unit:'nắng'}]
+});
 // Replanting the same crop on a bed raises it to two, then three stars.
-export const starPower=[0,1,2.15,3.5],starHealth=[0,1,1.9,2.9];
+export const starPower=[0],starHealth=[0];
 // Permanent upgrades, bought with seeds.
-export const topLevel=5,upgradeCost=[0,6,12,22,36];
-export const levelPower=n=>1+.12*((n||1)-1);
+export const topLevel=5,upgradeCost=[0];
+export const levelPower=n=>1+field.power/100*((n||1)-1);
 
 // `cost` is what one of them takes from a wave's budget.
 export const foes={
@@ -67,6 +90,12 @@ export const bosses=[
  {name:'Chúa Tuyết',hp:13500,calls:['dash','crab','mud'],trick:'freeze',text:'Đóng băng cả một làn cây.'},
  {name:'Nguyệt Thực',hp:16000,calls:['pot','ghost','drum','crab','giant'],trick:'eclipse',text:'Mở cổng trăng giữa vườn và hút bớt nắng.'}
 ];
+for(const f of Object.values(foes))f.open=f.from+1;
+table('games.guardFoes',{area:'games',title:'Vườn Hộ Vệ · Quái',name:f=>f.name},foes,{
+ open:['Xuất hiện từ màn',f=>f.from===99?null:{unit:'màn',min:1,max:50}],hp:['Máu',{min:1}],armor:['Giáp',{}],shield:['Khiên',{}],
+ speed:['Tốc độ',{unit:'ô/giây',step:.005,min:.01,max:5}],bite:['Sức ăn',{}],cost:['Độ hiếm trong đợt',{step:.1,min:.1,max:100,note:'Số lớn thì mỗi đợt ra ít con hơn.'}]
+});
+table('games.guardBosses',{area:'games',title:'Vườn Hộ Vệ · Trùm',name:b=>b.name},bosses,{hp:['Máu',{min:1}]});
 
 // The five terraces of Đảo Mây, each with one rule of its own.
 export const worlds=[
@@ -121,7 +150,7 @@ export const petPowers={
  water:{name:'Sóng nước',text:'Đẩy lùi cả đàn và làm chậm.'},
  expedition:{name:'Gió lốc',text:'Quật quái đầu mỗi làn và thổi rơi quái bay.'}
 };
-export const petWait=42;
+export let petWait;
 
 export const perks=[
  {key:'dmg',name:'Quả chín mọng',text:'Cây gây thêm 20% sát thương.'},
@@ -133,3 +162,17 @@ export const perks=[
  {key:'gift',name:'Ba giọt sao',text:'Nhận đủ ba giọt sao.'},
  {key:'bag',name:'Túi nắng lớn',text:'Nhận ngay 400 nắng.'}
 ];
+derive(()=>{
+ for(const p of plants)p.after=p.open-1;
+ for(const f of Object.values(foes))f.from=f.open-1;
+ starPower.splice(1,3,...field.star);starHealth.splice(1,3,...field.health);upgradeCost.splice(1,4,...field.price);
+ petWait=field.pet;
+ const say=n=>String(n).replace('.',','),[,,,,,,,,sun]=plants;
+ sun.text='Tạo '+sun.sun+' nắng mỗi '+say(sun.every)+' giây.';sun.star='Cho ngay '+field.gift+' nắng.';
+ plants[13].text='Ru quái đầu làn ngủ 3,5 giây và cho '+plants[13].sun+' nắng.';
+ worlds[1].rule='Cây trồng trên ô hoa ra đòn nhanh hơn '+field.blossom+'%.';
+ worlds[2].rule='Gốc cây chiếm chỗ. Dùng xẻng dọn, tốn '+field.dig+' nắng.';
+ const text={dmg:'Cây gây thêm '+magic.dmg+'% sát thương.',hp:'Cây thêm '+magic.hp+'% máu, hồi đầy ngay.',sun:'Mọi nguồn nắng thêm '+magic.sun+'%.',
+  cool:'Thẻ cây hồi nhanh hơn '+magic.cool+'%.',pet:'Kỹ năng Pet hồi nhanh hơn '+magic.pet+'%.',bag:'Nhận ngay '+magic.bag+' nắng.'};
+ for(const p of perks)p.text=text[p.key]||p.text
+});
