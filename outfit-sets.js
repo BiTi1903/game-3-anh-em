@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=559273b3b526';
-import {lookFor,priceOf,retiredKey} from './closet.js?v=559273b3b526';
+import {atelier} from './atelier.js?v=e7094aa2b12d';
+import {lookFor,priceOf,retiredKey} from './closet.js?v=e7094aa2b12d';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
