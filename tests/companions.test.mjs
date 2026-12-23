@@ -67,7 +67,7 @@ test('Late trials use cumulative goals, preserve paid nests and never take stars
  const old=gardenState({nursery:2,harvests:12,nest:{index:11,ready:now},hatched:[1,6]});
  const user={farm:old};
  assert.ok(tend(user,1,'hatch',0,0,now));assert.ok(user.farm.hatched.includes(12));
- assert.equal(eggs.length,32);
+ assert.equal(eggs.length,36);
  for(const egg of eggs.filter(e=>trialProgress({},e.pet).length)){
   const farm=gardenState({nursery:2,harvests:egg.need,hatched:egg.parents,fed:Object.fromEntries(egg.parents.map(i=>[i,65])),stars:egg.stars});
   assert.equal(canBreed(farm,egg),false);
@@ -116,7 +116,7 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
  for(const {pet,parents} of eggs){
   if(trialProgress({},pet).some(t=>t.key==='jobs')||parents.some(p=>affected.has(p)))affected.add(pet)
  }
- assert.deepEqual([...affected],[13,14,15,18,19,21,25,27,28,29,30,31,32]);
+ assert.deepEqual([...affected],[13,14,15,18,19,21,25,27,28,29,30,31,32,33,34,35,36]);
  const base={islandSeason:1,farm:gardenState({nursery:2,harvests:75,cargoCount:1,opened:4,
   hatched:[1,2],stock:[3],plots:[{crop:0,ready:now}]})};
  const user={...copy(base),_steps:[]};
@@ -135,7 +135,7 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'test',base,next,_steps,at,now));
  const hatched=eggs.map(e=>e.pet).filter(k=>!affected.has(k));
- const tree={farm:gardenState({nursery:2,hatched,harvests:336,stars:900,jobs:38,trips:27,delivered:36,
+ const tree={farm:gardenState({nursery:2,hatched,harvests:390,stars:1900,jobs:42,trips:30,delivered:39,
   fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3,4,5]})};
  for(const k of affected){
   const egg=eggs[k-1];
@@ -144,7 +144,7 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
   assert.ok(tend(tree,0,'hatch',0,0,tree.farm.nest.ready));
   tree.farm.fed[k]=65
  }
- assert.equal(tree.farm.hatched.length,32)
+ assert.equal(tree.farm.hatched.length,36)
 });
 
 test('Retroactive floor gifts and daily seed exchanges survive replay without duplicate credit',async()=>{

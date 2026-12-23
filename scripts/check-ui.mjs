@@ -427,7 +427,7 @@ try{
  const tiers=async selector=>page.locator(selector).evaluateAll(cards=>cards.map(c=>+(c.dataset.grade??c.dataset.tier)));
  const ordered=values=>assert.deepEqual(values,[...values].sort((a,b)=>a-b));
  ordered(await tiers('.hatchCard'));
- assert.equal(await page.locator('.hatchCard .hatchEgg').count(),30);
+ assert.equal(await page.locator('.hatchCard .hatchEgg').count(),34);
  assert.equal(await page.locator('.hatchCard .petGrade').count(),0);
  await page.locator('.hatchCard .hatchPet').first().click();
  await page.waitForSelector('.farmPopup[open] .eggName');

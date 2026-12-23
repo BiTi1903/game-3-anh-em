@@ -4,6 +4,8 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 23/12/2026 · Vườn Hộ Vệ thành game lớn: 50 màn, 15 cây, 15 quái, 5 trùm
 
+[PR 28](https://github.com/BiTi1903/game-3-anh-em/pull/28)
+
 biti yêu cầu nâng Vườn Hộ Vệ từ game nhỏ thành một game lớn, chơi kiểu giữ vườn theo làn, dùng cây và Pet của chính game.
 
 - **Nội dung mới.** 5 khu vườn, mỗi khu 10 màn và một luật riêng (Đồng Cỏ, Đồi Hoa Đào, Rừng Lá Thu, Suối Băng, Vườn Trăng). Có thêm kiểu màn xe hàng, bí lăn, kho cây có sẵn và trùm cuối khu. "Vườn vô tận" mở sau 5 màn, "Thử thách ngày" mở sau 3 màn.
@@ -13,6 +15,17 @@ biti yêu cầu nâng Vườn Hộ Vệ từ game nhỏ thành một game lớn,
 - **Bản lưu.** Thêm `guard` (sao, hạt giống, cấp cây, đội hình) và `guardBest`, `guardBestTime` cho BXH Game. Máy chủ kiểm trong `worker/economy.js`, gộp hai máy trong `public/save-merge.js`. Tài khoản cũ bắt đầu từ màn 1-1.
 - **Kiểm tra.** `tests/guard.test.mjs` (12 bài), `npm run test:ui:guard` (5 bài chơi bằng chạm ở bốn cỡ màn hình), người chơi tự động `tests/fixtures/guard-bot.mjs` thắng cả 50 màn, vài màn cuối khu cần nâng cấp cây trước.
 - Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu, nghe âm thanh bằng tai, lưu tài khoản trên máy chủ thật. Độ khó mới cân bằng bằng máy chơi tự động, chưa có người chơi thử. Không thay APK.
+
+## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR 27)
+
+- **Pet ngũ sắc (`public/pet-prism.js`, `public/pet-aura.js`).** Vẽ lại Sư Ưng Hoàng Kim, Cá Đuối Thiên Hà, Kỳ Lân Ngọc Diệp, Long Ngư San Hô, Linh Miêu Nhật Thực: to hơn 20%, lông vảy đổi màu theo góc nhìn, vòng hào quang và bụi sao. Thêm bộ Tứ Linh: Thần Long Ngũ Sắc (Đài Sao), Kỳ Lân Thất Bảo (Đồi Cỏ May), Linh Quy Lưu Ly (Đầm Vỏ Ốc), Phượng Hoàng Ngũ Sắc (Nhà Lá Thu), có trứng, thử thách, kỹ năng và lời thoại riêng.
+- **Cá ngũ sắc (`public/reef-prism.js`, `public/reef.js`).** Thêm phẩm hiển thị "Ngũ sắc" (`fishGrade`). Vẽ lại Long ngư cầu vồng, Phượng ngư thiên hà, Thiên long tinh tú, Cá ngũ sắc và cho to hơn 27%. Thêm Xiêm Vương Thất Bảo, Khổng Tước Lưu Ly, Hồ Điệp Tiên Ngư, Kình Ngư Cầu Vồng, Lý Ngư Hóa Long cùng 5 công thức lai. Giá và cấp bể của cá cũ giữ nguyên, Cá ngũ sắc vẫn rẻ như trước.
+- **Tương tác.** Nút "Múa ngũ sắc" trên đảo và trong hồ sơ pet, pet thỉnh thoảng tự múa. Cá ngũ sắc bung sáng và lộn vòng khi được chạm hoặc cho ăn, bơi theo ngón tay khi kéo trên kính.
+- **Tên theo màu phẩm (`public/grade-name.js`).** Ấn vào pet hay cá thì tên hiện màu của phẩm: xanh lá, tím, vàng, đỏ, ngũ sắc. Áp dụng cho mọi phẩm, cả thông báo, hộp thoại, sổ pet, cửa hàng và thư viện cá.
+- **Pet ngũ sắc đi cùng ở sảnh (`public/models.js`)** đứng sát sau vai, chân chạm đất, để nhân vật không bị thu nhỏ.
+- **Dọn dẹp.** Bỏ `public/mythic-pets.js`, `public/mythic-data.js`, `scripts/mythic_pets.py` vì không còn dùng. Vẽ lại `portraits.webp` và `reef-book.webp`. Mô hình dựng sẵn tăng khoảng 4 MB.
+- Lỗi có sẵn trên nhánh chính, chưa sửa ở đây: bài "Sweeping either way" trong `tests/pet-islands.test.mjs`, dòng 363 và 449 của `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu. Không thay APK.
 
 ## 22/12/2026 · Cảnh sảnh mới, bấm ra ngoài thì cửa sổ đóng
 

@@ -13,6 +13,10 @@ import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defau
 import {buildIsland,islandFile,shoreArt} from './pet-islands.js';
 import {assemble} from './model-pack.js';
 import {loadModel,readyModel} from './model-store.js';
+import {petAura,auraTime} from './pet-aura.js';
+import {petGrowth} from './pets.js';
+import {petGrade} from './pet-traits.js';
+import {prismScale} from './pet-prism.js';
 import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
@@ -20,12 +24,15 @@ import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js';
 // Roaming cadence, hop height and favourite landmark by permanent species ID.
 // Houses are private. Springs, caves and lanterns are shared.
 const petBox=100;
+// How long a resident answers a hand, a ball or the call to dance.
+const answers={pet:1400,play:1400,dance:3000};
 const habits=[null,
  [1.9,.10,3],[2.4,.05,0],[1.4,.04,2],[2.6,.14,1],[1.1,.04,1],[1.8,.18,1],
  [1.3,.10,3],[2.2,.19,1],[.82,.04,2],[3.1,.09,2],[1.45,.05,3],[1.65,.22,3],
  [2.3,.21,3],[2.72,.14,2],[1.9,.18,1],[2.16,.1,3],[.86,.03,1],[2.62,.12,2],
  [1.8,.16,3],[1.23,.15,1],[2.33,.19,2],[.94,.06,0],[2.81,.13,3],[.74,.03,1],
- [1.82,.1,1],[2.48,.11,0],[1.55,.07,3],[1.7,.16,2],[1.21,.2,3],[1.65,.18,1],[2.18,.22,3],[2.72,.11,2]
+ [1.82,.1,1],[2.48,.11,0],[1.55,.07,3],[1.7,.16,2],[1.21,.2,3],[1.65,.18,1],[2.18,.22,3],[2.72,.11,2],
+ [1.86,.2,3],[1.72,.12,2],[.8,.05,1],[2.06,.2,3]
 ];
 let terrainArt;
 export function prepareIsland(){
@@ -363,8 +370,22 @@ export function habitatScene(user){
   renderer.compile?.(a.root,camera,scene);
   a.rig.removeFromParent();
   a.rigReady=performance.now()+(renderer.cpu?0:90);
+  shine(a);
   if(a.greeting&&a.reactUntil>performance.now())a.rig.react(a.greeting);
   a.greeting=null
+ }
+ // The light of the highest rank belongs to the resident, not to its joints, so
+ // a still model far away glitters as well. The lotus on the floor stays out,
+ // because a ring there means that a pet is selected.
+ function shine(a){
+  if(petGrade(a.id)!==4||renderer.cpu)return a;
+  if(!a.aura){
+   const size=group(a.body);
+   size.scale.setScalar((1.36+.128*petGrowth(a.grade))*prismScale);
+   a.aura=petAura(size,{grade:a.grade,mastery:a.mastery,lite:true,ground:false})
+  }
+  if(a.rig?.aura)a.rig.aura.visible=false;
+  return a
  }
  let idleParts;
  // Prepare the other residents while nothing else happens, so that a later
@@ -398,7 +419,7 @@ export function habitatScene(user){
    const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
    marker.visible=false;
    if(!shadows)maker.shade(root,0,.018,0,.88,.62);
-   return {root,body,rig:null,proxy,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414}
+   return shine({root,body,rig:null,proxy,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414})
   }
   const rig=maker.petModel(body,id,grade,mastery,kin);
   const {diameter,foot}=measure(rig);
@@ -407,7 +428,7 @@ export function habitatScene(user){
   // A resident is first drawn as one baked mesh. Start on the materials of its
   // live rig and marker now, so the first tap does not wait for the driver.
   renderer.compile?.(root,camera,scene);
-  return {root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414}
+  return shine({root,body,rig,marker,maker,id,grade,mastery,kin,habit:habits[id],diameter,foot,seed:id*2.414})
  }
  function frameIsland(){
   // Selection never changes the player's zoom, pan or framing.
@@ -532,7 +553,7 @@ export function habitatScene(user){
   if(a.x==null||paused||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
   // Normalization fits the model. Restore a visible size difference
   // between a hatchling, an adult and its awakened form.
-  a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0));
+  a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0))*(petGrade(a.id)===4?1.34:1);
   a.root.scale.setScalar(a.radius);a.body.scale.setScalar(1/a.diameter)
  }
  const observer=new ResizeObserver(resize);
@@ -601,6 +622,7 @@ export function habitatScene(user){
   dirty=false;
   const t=now/1000;
   const reduced=motion.matches;
+  if(!reduced)auraTime.value=t;
   if(!waiting){
    if(bakeLand&&rebuild&&reuseTerrain()){scene.background=target.texture;scenery(false);rebuild=false}
    if(!bakeLand||rebuild){terrain().animate(reduced?0:t);where.animate(reduced?0:t)}
@@ -743,6 +765,14 @@ export function habitatScene(user){
    if(!rigid&&!still&&(chosen||responding||now>=(a.nextPose||0))){
     rig.animate(reduced&&!responding?0:asleep?0:t);
     a.nextPose=now+(resting||far?(scale<.875?165:100):count>3?highlight&&!chosen?80:50:0)
+   }
+   if(a.aura){
+    a.aura.burst(responding&&!reduced?1-(a.reactUntil-now)/(a.reactFor||1400):0);
+    // Now and then one of them dances for itself.
+    if(lively&&!rigid&&!responding&&!asleep&&walking&&!called&&now>(a.nextDance??=now+9000+seed%7*2600)){
+     a.nextDance=now+26000+Math.random()*24000;
+     a.reactFor=answers.dance;a.reactUntil=now+a.reactFor;move(a,'dance')
+    }
    }
    if(a.pin){
     a.pin.position.set(a.charm===1?-.25:0,body.position.y+.51+(a.charm===3?.08:0),.16);
@@ -1118,7 +1148,8 @@ export function habitatScene(user){
   react(id,kind='pet'){
    const a=actors.get(id);
    if(!a)return;
-   a.reactUntil=performance.now()+1400;
+   a.reactFor=answers[kind]||1400;
+   a.reactUntil=performance.now()+a.reactFor;
    settle=a.reactUntil+500;dirty=true;wake();move(a,kind)
   },
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();

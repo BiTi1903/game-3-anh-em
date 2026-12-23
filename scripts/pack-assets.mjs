@@ -13,7 +13,7 @@ const rules=[
  ['hero',/^art\/portraits\./],
  ['hero',code('avatar-stage|creator|figure|garment-colors|models|sculpt-data|skin')],
  ['pets',/^art\/(model\/|coast\.|habitats\.|haven-|island-turf\.|pet-)/],
- ['pets',code('dragon|guardians|island-pets|mythic-[a-z]+|pets?|pet-[a-z-]+')],
+ ['pets',code('dragon|guardians|island-pets|pets?|pet-[a-z-]+')],
  ['reef',/^art\/(lagoon|pearls|reef-[a-z]+)\./],
  ['reef',code('aquarium|fish[a-z-]*|reef[a-z-]*')],
  ['garden',/^art\/(farm-icons|fruit-|grove-|orchard|planter|seedlings|star-fx|terraces?)/],

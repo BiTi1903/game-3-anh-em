@@ -7,7 +7,8 @@ import {rendererFor,constrained,softwareDriver} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {swimmer,reef,schoolModels,forgetShapes} from './reef-models.js';
 import {water} from './reef-water.js';
-import {level,wait,nature,filtration,weak,condition} from './aquarium.js';
+import {fishAura,auraTime} from './pet-aura.js';
+import {fishGrade,level,wait,nature,filtration,weak,condition} from './aquarium.js';
 import {wideScene} from './terrain-view.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -101,12 +102,32 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    return cached
   }
   const rig=cheap===2?distant(scene,f):swimmer(cheap?kit:fine,scene,f,!!cheap,renderer.cpu);
-  return {...rig,key,cheap,poseAt:0}
+  // Fish of the highest rank trail their own light. One draw call each.
+  if(fishGrade(f.id)!==4||renderer.cpu)return {...rig,key,cheap,poseAt:0};
+  const aura=fishAura(rig.root,{form:f.form,lite:!!cheap});
+  return {...rig,aura,key,cheap,poseAt:0,dispose(){aura.geometry.dispose();aura.material.dispose();aura.removeFromParent();rig.dispose()}}
  }
- function release({root,animate,dispose,key,cheap}){
+ // Light bursts from a five-hued fish while it rolls once around its length.
+ const showTime=1.7;
+ function celebrate(a){
+  if(!a||fishGrade(a.f.id)!==4||elapsed-(a.showAt??-9)<showTime)return;
+  a.showAt=elapsed;a.until=Math.min(a.until,elapsed)
+ }
+ // They also come to a finger that is drawn through the water.
+ function beckon(x,y){
+  const p=locate(x,y);let i=0;
+  for(const a of visibleFish){
+   if(fishGrade(a.f.id)!==4||meals.has(a.f.key)||a.fall!==undefined)continue;
+   const lane=i++?.62:0;
+   a.tx=clamp(p.x+lane*Math.cos(i*2.4),-range(),range());
+   a.ty=clamp(p.y+lane*Math.sin(i*2.4),-1.6,1.8);a.tz=1.2;
+   a.until=a.greetUntil=a.chaseUntil=elapsed+1.1
+  }
+ }
+ function release({root,animate,dispose,aura,key,cheap}){
   root.removeFromParent();
   spare.get(key)?.dispose();
-  spare.set(key,{root,animate,dispose,key,cheap,poseAt:0});
+  spare.set(key,{root,animate,dispose,aura,key,cheap,poseAt:0});
   if(spare.size>4){
    const [id,old]=spare.entries().next().value;
    spare.delete(id);old.dispose()
@@ -127,7 +148,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   pending=pending||1
  }
  function fit({f,root}){
-  root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9||f.id===28?.9:f.id===24?1.2:f.id===25?1.32:1)*schoolScale*(focusId===f.key?1.16:1))
+  root.scale.setScalar((.81+.073*level(f)+f.form*.054)*(f.id===9||f.id===28?.9:f.id===24?1.2:f.id===25?1.32:fishGrade(f.id)===4?1.27:1)*schoolScale*(focusId===f.key?1.16:1))
  }
  function syncBed(){
   const changed=region!==tank.region;
@@ -261,7 +282,8 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    if(d<Math.max(26,h*.32*a.root.scale.x*zoom/height)&&d<distance){distance=d;nearest=a}
   }
   if(nearest){
-   select(nearest.f.key,nearest.f.key!==focusId||!marked);
+   select(nearest.f.key,nearest.f.key!==focusId||!marked||fishGrade(nearest.f.id)===4);
+   celebrate(nearest);
    events.select(nearest.f,marked);return
   }
   // Guests can call a fish without changing the owner's tank.
@@ -308,7 +330,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    const span=1-1/zoom;
    panX=clamp(drag.cx-2*width*dx/(zoom*w),-width*span,width*span);
    panY=clamp(drag.cy+2*height*dy/(zoom*h),-height*span,height*span)
-  }
+  }else if(drag.moved&&!events.placing())beckon(e.clientX,e.clientY);
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
   if(!pointers.delete(e.pointerId))return;
@@ -467,16 +489,16 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   const distance=Math.hypot(dx,dy,dz);
   if(dot&&distance<.39&&(now-dot.started)/1000>.24){
-   a.until=0;removeMeal(a.f.key,dot)
+   a.until=0;removeMeal(a.f.key,dot);celebrate(a)
   }
   const sprint=5.2;
   const cruise=reduced.matches?.16:a.nature===0?1.04:a.nature===1?.58:.86;
   const mood=a.tired?.46:hungry?.7:1;
-  const speed=hunting?Math.min(sprint,distance*4.2):mood*Math.min(cruise,Math.max(cruise*.42,distance*.68));
+  const speed=hunting?Math.min(sprint,distance*4.2):a.chaseUntil>elapsed?Math.min(3.4,distance*2.6):mood*Math.min(cruise,Math.max(cruise*.42,distance*.68));
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
   if(!hunting){dx+=a.pushX*.65;dy+=a.pushY*.65;dz+=a.pushZ*.65}
-  const mix=Math.min(1,dt*(hunting?8.5:1.15));
+  const mix=Math.min(1,dt*(hunting?8.5:a.chaseUntil>elapsed?4.2:1.15));
   a.dx+=(dx-a.dx)*mix;a.dy+=(dy-a.dy)*mix;a.dz+=(dz-a.dz)*mix;
   if(!hunting){
    a.dz+=clamp(-a.z+clamp(a.z,-1.85,1.85),-1,1)*dt*7;
@@ -497,7 +519,15 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*(hunting?7:1.9));
   }
   const droop=!hunting&&a.tired?-.16+.05*Math.sin(elapsed*2.4+a.phase):!hunting&&hungry?.09*Math.sin(elapsed*2.1+a.phase):0;
-  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.35+droop,-.42,.42),'YXZ');
+  let roll=0;
+  if(a.aura){
+   // One of them shows off now and then without being asked.
+   if(!reduced.matches&&elapsed>(a.nextShow??=elapsed+6+a.f.key%5*4)){a.nextShow=elapsed+18+Math.random()*16;celebrate(a)}
+   const p=reduced.matches?1:clamp((elapsed-(a.showAt??-9))/showTime,0,1);
+   a.aura.burst(p);
+   roll=p<1?Math.PI*2*p*p*(3-2*p):0
+  }
+  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):roll,a.turn,clamp(a.dy*.35+droop,-.42,.42),'YXZ');
   a.phase+=dt*(.9+speed);
   const margin=1.8*a.root.scale.x;
   const screenY=(a.y-camera.position.y)*vertical-(a.z-camera.position.z)*depth;
@@ -610,6 +640,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   // Subtle moving sunlight uses the existing light, with no extra render pass.
   const lightTime=reduced.matches?0:elapsed;
+  auraTime.value=lightTime;
   sun.intensity=2+.085*Math.sin(lightTime*.93);
   sun.position.x=4+.65*Math.sin(lightTime*.51);
   sparkle();showHunger(cinema);bed?.animate(lightTime);surface?.update(lightTime,w/h,tank);

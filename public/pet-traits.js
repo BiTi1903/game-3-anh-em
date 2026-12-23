@@ -34,7 +34,11 @@ export const traits=[null,
  ['Dải tinh vân','Vây sao chổi','Bầu trời vô tận',11,4,9,'stars'],
  ['Mầm ngọc','Gạc lưu ly','Mưa hoa ngọc diệp',12,3,8,'food'],
  ['Râu vàng','Sóng san hô','Thủy triều long cung',13,4,8,'speed'],
- ['Đốm nắng','Vành trăng tím','Vũ khúc nhật thực',14,5,9,'stars']
+ ['Đốm nắng','Vành trăng tím','Vũ khúc nhật thực',14,5,9,'stars'],
+ ['Vảy ngũ sắc','Bờm mây lửa','Thần long hiển linh',14,4,9,'speed'],
+ ['Bờm thất bảo','Vó mây lành','Kỳ lân ban phúc',12,4,8,'stars'],
+ ['Mai lưu ly','Đỉnh pha lê','Vạn niên trường thọ',11,5,9,'food'],
+ ['Lông ngũ sắc','Đuôi mắt ngọc','Phượng hoàng triều nhật',13,4,9,'speed']
 ].map(row=>{
  if(!row)return null;
  const [bud,bloom,legend,crop,start,peak,stat]=row;
@@ -45,7 +49,8 @@ export const traits=[null,
 // favourite may only unlock after the player has hatched them.
 const alternate=[null,
  2,1,null,0, 1,3,1,3, 0,2,7,5, 1,4,5,4,
- 5,7,6,5, 8,6,1,6, 1,4,8,9, 10,4,5,9
+ 5,7,6,5, 8,6,1,6, 1,4,8,9, 10,4,5,9,
+ 11,9,7,8
 ];
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
@@ -61,7 +66,9 @@ export const eggs=[
  [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
  [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
  [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
- [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10]
+ [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10],
+ // The four guardians. One rests on each island.
+ [33,270,72,1500,[20,30],10],[34,165,44,840,[11,21],8],[35,180,46,900,[24,29],9],[36,255,66,1350,[13,27],10]
 ].map(([pet,need,stars,seconds,parents=[],level=2])=>{
  const grade=need>=150?4:need>=72?3:need>=24?2:need>=6?1:0,effort=grade?rareEffort:1;
  return {pet,grade,parents,need:grade?rareScore(need):need,stars:Math.ceil(Math.ceil(stars*1.2)*effort),seconds:Math.round(seconds*1.2*effort),
@@ -120,7 +127,11 @@ const skillDefs=[null,
  ['pearl','Biển Sao Vô Tận',[40,46,53,60]],
  ['grow','Mưa Ngọc Diệp',[28,33,38,42]],
  ['water','Thủy Triều Thần Thánh',[72,76,81,85]],
- ['order','Nhật Thực Thịnh Vượng',[8,10,12,14]]
+ ['order','Nhật Thực Thịnh Vượng',[8,10,12,14]],
+ ['expedition','Thần Long Cưỡi Mây',[34,40,46,52],7],
+ ['bounty','Kỳ Lân Thất Bảo Ban Lộc',[3,3,4,5]],
+ ['pearl','Linh Quy Tụ Ngọc',[42,48,55,62]],
+ ['cook','Lửa Phượng Ngũ Sắc',[24,28,32,36]]
 ];
 
 export function petSkill(id,level=1,awakened=false){
