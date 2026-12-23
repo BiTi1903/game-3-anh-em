@@ -306,7 +306,7 @@
  .lagoon .fishStock{margin:2px}
 }
 
-.reefPartner .reefHelper{display:inline-block;width:36px;height:36px;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;vertical-align:middle;margin-right:6px}
+.reefPartner .reefHelper{display:inline-block;width:36px;height:36px;background:url(art/portraits.webp) no-repeat;background-size:700% 700%;vertical-align:middle;margin-right:6px}
 .reefPartner select{max-width:100%;font:inherit;color:#134159;border:1px solid #9bb;min-height:40px;border-radius:12px;background:#fff}
 #tableGames .lagoon .powerNote{color:#733d88;font-size:13px;padding:5px 8px;background:#f7efff;border-radius:12px}
 
@@ -402,13 +402,6 @@
  .lagoon:has(.smudge[data-guided]) .tapHere svg{animation:wipeHint 1.6s ease-in-out infinite}
  @keyframes wipeHint{0%,100%{translate:-18px 2px}50%{translate:23px -4px}}
 }
-
-.lagoon .reefTwinkle{position:absolute;top:-8px;left:-8px;pointer-events:none;filter:drop-shadow(0 0 4px currentColor);transform-origin:0 0}
-.lagoon .reefTwinkle:before,.lagoon .reefTwinkle:after{
- content:"";position:absolute;width:16px;height:16px;scale:var(--pulse);background:radial-gradient(white 33%,currentColor 70%);
- clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)
-}
-.lagoon .reefTwinkle:after{width:9px;height:9px;left:-8px;top:13px}
 
 #tableGames .lagoon .feedSupply .pearlBank{background:#e1f8f6;border:1px solid #b7e5ea}
 #tableGames .pearlBank button:enabled{background:#ffdb72;color:#633c16}

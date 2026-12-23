@@ -38,7 +38,13 @@ export const traits=[null,
  ['Vảy ngũ sắc','Bờm mây lửa','Thần long hiển linh',14,4,9,'speed'],
  ['Bờm thất bảo','Vó mây lành','Kỳ lân ban phúc',12,4,8,'stars'],
  ['Mai lưu ly','Đỉnh pha lê','Vạn niên trường thọ',11,5,9,'food'],
- ['Lông ngũ sắc','Đuôi mắt ngọc','Phượng hoàng triều nhật',13,4,9,'speed']
+ ['Lông ngũ sắc','Đuôi mắt ngọc','Phượng hoàng triều nhật',13,4,9,'speed'],
+ ['Tim dung nham','Cánh hỏa ngục','Rồng lửa thức giấc',5,4,9,'stars'],
+ ['Lông tuyết tinh','Màn cực quang','Đêm phương Bắc',10,4,9,'speed'],
+ ['Gai hổ phách','Vương miện hổ phách','Tiếng gầm bạo chúa',7,5,9,'speed'],
+ ['Dây hoa cổ thụ','Hồ sen trên lưng','Cổ long nghìn tuổi',9,4,8,'food'],
+ ['Sừng ngà','Quạt tử tinh','Bức tường pha lê',4,4,8,'stars'],
+ ['Phiến kính màu','Đuôi kiếm vàng','Hoàng hôn lưu ly',8,5,9,'food']
 ].map(row=>{
  if(!row)return null;
  const [bud,bloom,legend,crop,start,peak,stat]=row;
@@ -50,7 +56,7 @@ export const traits=[null,
 const alternate=[null,
  2,1,null,0, 1,3,1,3, 0,2,7,5, 1,4,5,4,
  5,7,6,5, 8,6,1,6, 1,4,8,9, 10,4,5,9,
- 11,9,7,8
+ 11,9,7,8, 14,4,6,11, 12,10
 ];
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
@@ -68,7 +74,10 @@ export const eggs=[
  [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
  [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10],
  // The four guardians. One rests on each island.
- [33,270,72,1500,[20,30],10],[34,165,44,840,[11,21],8],[35,180,46,900,[24,29],9],[36,255,66,1350,[13,27],10]
+ [33,270,72,1500,[20,30],10],[34,165,44,840,[11,21],8],[35,180,46,900,[24,29],9],[36,255,66,1350,[13,27],10],
+ // Dragon, phoenix and dinosaurs, each in a light of its own.
+ [37,265,70,1440,[14,19],10],[38,230,58,1140,[15,28],9],[39,245,62,1260,[10,11],9],
+ [40,170,45,870,[16,24],8],[41,185,48,930,[9,22],9],[42,200,52,1020,[9,25],9]
 ].map(([pet,need,stars,seconds,parents=[],level=2])=>{
  const grade=need>=150?4:need>=72?3:need>=24?2:need>=6?1:0,effort=grade?rareEffort:1;
  return {pet,grade,parents,need:grade?rareScore(need):need,stars:Math.ceil(Math.ceil(stars*1.2)*effort),seconds:Math.round(seconds*1.2*effort),
@@ -131,7 +140,13 @@ const skillDefs=[null,
  ['expedition','Thần Long Cưỡi Mây',[34,40,46,52],7],
  ['bounty','Kỳ Lân Thất Bảo Ban Lộc',[3,3,4,5]],
  ['pearl','Linh Quy Tụ Ngọc',[42,48,55,62]],
- ['cook','Lửa Phượng Ngũ Sắc',[24,28,32,36]]
+ ['cook','Lửa Phượng Ngũ Sắc',[24,28,32,36]],
+ ['bounty','Lửa Rồng Ủ Chín',[3,3,4,5]],
+ ['grow','Cực Quang Gọi Mầm',[20,24,28,32]],
+ ['expedition','Bạo Chúa Mở Đường',[34,40,46,52],7],
+ ['pearl','Hồ Sen Ngọc Bích',[42,48,55,62]],
+ ['order','Tử Tinh Chiêu Khách',[8,10,12,14]],
+ ['lucky','Lưu Ly Đổi Sắc',[12,14,17,20]]
 ];
 
 export function petSkill(id,level=1,awakened=false){

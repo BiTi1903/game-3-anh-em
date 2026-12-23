@@ -1,5 +1,5 @@
-// Rebuild both sheets with node scripts/garden-atlas.mjs. Use the same
-// 3D assets and orthographic framing as the in-game gallery.
+// Rebuild the seedlings with node scripts/garden-atlas.mjs. The pictures of the
+// companions come from scripts/portrait-atlas.mjs.
 import {chromium} from 'playwright-core';
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
@@ -15,12 +15,10 @@ try{
   return r.fulfill({contentType:'application/javascript',body:await readFile(file)})
  });
  await page.goto(origin);
- const {seedlings,portraits}=await page.evaluate(async()=>{
+ const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js');
   const {studio}=await import('./models.js');
-  const {stage}=await import('./doll.js');
   const {software}=await import('./render.js');
-  const {eggs}=await import('./farm.js');
   const canvas=document.createElement('canvas'),kit=studio(),scene=new T.Scene();
   const renderer=software(canvas,true,192*192),cam=new T.OrthographicCamera(-1,1,1,-1,.01,20);
   renderer.setSize(192,192);
@@ -51,19 +49,9 @@ try{
   });
   kit.dispose(scene);renderer.dispose();
   const seedlings=sheet.toDataURL('image/webp',.97);
-  const scratch=document.createElement('canvas'),doll=stage(scratch,true,true);
-  sheet.width=600;sheet.height=600;
-  if(eggs.length>36)throw Error('Add more rows to the portrait sheet and update the CSS.');
-  for(const {pet} of eggs){
-   const look=[];
-   look[32]=pet;look[51]=0;
-   doll.dress(-1,look);
-   ctx.drawImage(scratch,(pet-1)%6*100,Math.floor((pet-1)/6)*100,100,100)
-  }
-  doll.dispose();
-  return {seedlings,portraits:sheet.toDataURL('image/webp',.96)}
+  return {seedlings}
  });
- for(const [name,url] of Object.entries({seedlings,portraits})){
+ for(const [name,url] of Object.entries(pictures)){
   await writeFile('public/art/'+name+'.webp',Buffer.from(url.split(',')[1],'base64'))
  }
 }finally{await browser.close()}

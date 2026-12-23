@@ -17,6 +17,7 @@ import {petAura,auraTime} from './pet-aura.js';
 import {petGrowth} from './pets.js';
 import {petGrade} from './pet-traits.js';
 import {prismScale} from './pet-prism.js';
+import {titanReach,titanTone} from './pet-titans.js';
 import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
@@ -32,7 +33,8 @@ const habits=[null,
  [2.3,.21,3],[2.72,.14,2],[1.9,.18,1],[2.16,.1,3],[.86,.03,1],[2.62,.12,2],
  [1.8,.16,3],[1.23,.15,1],[2.33,.19,2],[.94,.06,0],[2.81,.13,3],[.74,.03,1],
  [1.82,.1,1],[2.48,.11,0],[1.55,.07,3],[1.7,.16,2],[1.21,.2,3],[1.65,.18,1],[2.18,.22,3],[2.72,.11,2],
- [1.86,.2,3],[1.72,.12,2],[.8,.05,1],[2.06,.2,3]
+ [1.86,.2,3],[1.72,.12,2],[.8,.05,1],[2.06,.2,3],
+ [1.58,.18,2],[2.12,.2,3],[1.36,.09,0],[.7,.04,2],[1.02,.06,1],[.9,.05,0]
 ];
 let terrainArt;
 export function prepareIsland(){
@@ -382,7 +384,7 @@ export function habitatScene(user){
   if(!a.aura){
    const size=group(a.body);
    size.scale.setScalar((1.36+.128*petGrowth(a.grade))*prismScale);
-   a.aura=petAura(size,{grade:a.grade,mastery:a.mastery,lite:true,ground:false})
+   a.aura=petAura(size,{grade:a.grade,mastery:a.mastery,lite:true,ground:false,tone:titanTone[a.id]})
   }
   if(a.rig?.aura)a.rig.aura.visible=false;
   return a
@@ -553,7 +555,7 @@ export function habitatScene(user){
   if(a.x==null||paused||a.previousWidth!==width||a.busy){a.x=a.homeX;a.z=a.homeZ;a.previousWidth=width;a.until=a.wander=0}
   // Normalization fits the model. Restore a visible size difference
   // between a hatchling, an adult and its awakened form.
-  a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0))*(petGrade(a.id)===4?1.34:1);
+  a.radius=size*(.86+.013*a.grade+.024*a.mastery+(a.grade===10?.055:0))*(petGrade(a.id)===4?prismScale*(titanReach[a.id]||1):1);
   a.root.scale.setScalar(a.radius);a.body.scale.setScalar(1/a.diameter)
  }
  const observer=new ResizeObserver(resize);
@@ -698,7 +700,9 @@ export function habitatScene(user){
    const ease=reduced?1:Math.min(1,dt*(called?strideRate:play?6:a.gait||2));
    if(walking&&!called){
     const reach=Math.max(1,Math.hypot(dx/rx,dz/rz)/.84);
-    dx/=reach;dz/=reach
+    dx/=reach;dz/=reach;
+    // The large ones would cover the house from behind it.
+    if(petGrade(a.id)===4)dz=Math.max(dz,-.12)
    }
    const stepX=(dx-a.x)*ease,stepZ=(dz-a.z)*ease;
    a.x+=stepX;a.z+=stepZ;

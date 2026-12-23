@@ -480,7 +480,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const rank=farm.mastery[k],path=companionPath(k,rank||1);
   const sk=petSkill(k,petLevel(user,k),!!farm.awakened?.includes(k));
   const choices=farm.hatched.filter(i=>!away(farm,i));
-  const icon='<i class="reefHelper" style="background-position:'+(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%"></i>';
+  const icon='<i class="reefHelper" style="background-position:'+(k-1)%7/.06+'% '+Math.floor((k-1)/7)/.06+'%"></i>';
   return '<details class="reefPartner"><summary>'+icon+'Trợ thủ: '+name(k)+' · Cấp '+petLevel(user,k)+(sk?.kind==='pearl'?' (+'+sk.value+'% ngọc)':'')+'</summary>'+
    (sk?.kind==='pearl'?'<p><b>✨ '+sk.name+':</b> '+sk.summary+'.</p>':'')+
    '<p>Bậc '+masteryNames[rank]+' · '+(rank?'Mỗi bữa cho cá +1 thân thiết. ':'Nâng bậc Đồng hành trong Đảo Pet để mở thưởng. ')+species[path.fish][0]+' '+path.reward+'.</p>'+

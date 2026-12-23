@@ -17,7 +17,7 @@ try{
  const url=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
   const {petBounds}=await import('./pets.js'),{traits}=await import('./pet-traits.js');
-  const cell=200,columns=6,big=cell*3;
+  const cell=200,columns=7,big=cell*3;
   const atlas=document.createElement('canvas');atlas.width=atlas.height=cell*columns;
   const ctx=atlas.getContext('2d');ctx.imageSmoothingQuality='high';
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});

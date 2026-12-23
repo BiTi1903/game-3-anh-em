@@ -12,7 +12,9 @@ const designs=[
  ['ffe37c','d58129','eagle'],['f2ffeb','274a48','panda'],['da96ff','7861db','butterfly'],['83d6ad','148c83','turtle'],
  ['ffcada','fa6494','gill'],['ed8253','743b3f','panda'],['63d3b5','137799','peacock'],['bdd5ff','645493','owl'],
  ['5556a5','342965','ray'],['9eeebc','37956d','wing'],['ffab80','e45662','dragon'],['7762a7','382558','cat'],
- ['8fdcff','3f7fe0','dragon'],['ffd3d9','e4638a','mane'],['a9ecd6','2f9e98','turtle'],['ffc98a','f0607c','bird']
+ ['8fdcff','3f7fe0','dragon'],['ffd3d9','e4638a','mane'],['a9ecd6','2f9e98','turtle'],['ffc98a','f0607c','bird'],
+ ['ff7a4d','5a1a2a','dragon'],['e6faff','5a9cf5','bird'],['ffc05a','a8521c','spikes'],['bff2cf','2fa877','spikes'],
+ ['cdb8ff','7a4be0','horn'],['7aa2ff','ff9a76','spikes']
 ];
 const gems=['#32ad78','#9652d1','#ffab13','#ed3f5f','#4762ea'];
 const oval=(x,y,w,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';
@@ -28,6 +30,8 @@ function features(kind,c,d){
  case 'panda':case 'tiger':case 'trunk':return both(oval(33,36,kind==='trunk'?20:14,kind==='trunk'?25:14,d)+oval(32,36,9,9,'#ffa6a5'));
  case 'mane':return Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+' 60 55)">'+oval(60,21,15,13,d)+'</g>').join('');
  case 'berry':return both(path('M60 30Q35 23 46 9Q57 9 60 21Q61 8 70 6L67 25Z',d)+oval(25,53,15,8,'#a9f5ff')+oval(27,67,12,7,'#ffb5f0'));
+ // Plates along the back of a dinosaur, small arms at the sides.
+ case 'spikes':return both(path('M36 40L25 25L42 29Z',d)+path('M26 55L11 45L31 44Z',d)+path('M27 80L10 76L24 69Z',c,d,2))+path('M50 26L60 4L70 26Z',d);
  case 'puffer':return both(path('M52 28L35 13L35 35L13 30L25 51L10 56L29 71Z',d));
  case 'whale':return both(path('M60 32Q60 4 39 13M60 32Q60 10 55 7','none','#46c6ed',4)+oval(38,14,5,4,'#7bdeff')+oval(26,68,13,8,c));
  case 'fin':case 'ray':return both(path(kind==='ray'?'M43 83Q13 84 4 27Q39 35 53 50Z':'M38 53Q12 52 13 77L37 69Z',c,d,2))+path('M47 27Q50 8 72 9Q63 17 69 26Z',c);

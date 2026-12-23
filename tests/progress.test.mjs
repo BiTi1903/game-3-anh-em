@@ -290,7 +290,7 @@ test('Unlocking takes half as much work again from the second grade up and owned
   assert.ok(Math.abs(work(goal)-1.5*work(score))<=pointCost(goal)/2,'Score '+score+' → '+goal)
  }
  // Grades still come from the plain score, so no pet moves to another grade.
- assert.deepEqual([0,1,2,3,4].map(g=>eggs.filter(e=>e.grade===g).length),[4,11,7,5,9]);
+ assert.deepEqual([0,1,2,3,4].map(g=>eggs.filter(e=>e.grade===g).length),[4,11,7,5,15]);
  const row=({need,stars,seconds,level})=>[need,stars,seconds,level];
  assert.deepEqual(row(eggs[3]),[5,3,48,2]);
  assert.deepEqual(row(eggs[11]),[28,8,216,4]);
@@ -313,7 +313,7 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
   assert.equal(s.grade,petGrade(id));
   names.add(s.name)
  }
- assert.equal(names.size,36);
+ assert.equal(names.size,42);
  // Higher rarity scales skill power strongly within the same family
  assert.ok(petSkill(30,1).value>petSkill(19,1).value);
  assert.ok(petSkill(19,1).value>petSkill(17,1).value);

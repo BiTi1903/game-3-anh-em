@@ -677,7 +677,9 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
     // Wide wings go behind the arm and the feet stay on the ground, so the
     // camera does not have to step back from the hero.
     pet.scale.multiplyScalar(.8);
-    pet.position.set(.76+.05*level,-new T.Box3().setFromObject(pet).min.y,-.34)
+    // A long body stands further out, or its head would hide the hero's face.
+    const box=new T.Box3().setFromObject(pet);
+    pet.position.set(look[32]>=39?.98+.04*level:.76+.05*level,-box.min.y,look[32]>=39?-.5:-.34)
    }else pet.position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
   }
   if(name)label(a,0,2.128,0,1.28,.252,name,'#ffffff','#203d48');

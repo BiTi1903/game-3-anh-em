@@ -353,7 +353,7 @@ export function guardArt(){
  };
  function portrait(c,id,x,y,s,flip=1){
   const image=pic('art/portraits.webp');if(!image)return;
-  const p=get('pet'+id+Math.round(s),()=>{const q=sheet(s,s),k=q.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(image,(id-1)%6*200,Math.floor((id-1)/6)*200,200,200,0,0,s,s);return q});
+  const p=get('pet'+id+Math.round(s),()=>{const q=sheet(s,s),k=q.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(image,(id-1)%7*200,Math.floor((id-1)/7)*200,200,200,0,0,s,s);return q});
   c.save();c.translate(x,y);c.scale(flip,1);c.drawImage(p,-s/2,-s/2);c.restore()
  }
  function bar(c,x,y,width,part,color){c.fillStyle='#1b254399';c.beginPath();c.roundRect(x-width/2,y,width,4*dpr/1.6,3);c.fill();c.fillStyle=color;c.beginPath();c.roundRect(x-width/2,y,Math.max(2,width*Math.max(0,Math.min(1,part))),4*dpr/1.6,3);c.fill()}

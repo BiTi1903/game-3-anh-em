@@ -22,7 +22,7 @@
 .gdChip i{color:#ffd34d}
 .gdStars{display:inline-flex;gap:1px;color:#1d476b55}.gdStars i{font-size:11px}.gdStars .on{color:#ffc22e}
 .guard canvas[data-plant],.guard canvas[data-foe]{display:block;width:100%;aspect-ratio:1;pointer-events:none}
-.gdPet{display:block;width:100%;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;pointer-events:none}
+.gdPet{display:block;width:100%;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:700% 700%;pointer-events:none}
 
 /* Home: five gardens, one road, three modes */
 .guard:is([data-screen=home],[data-screen=team],[data-screen=album]){display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}

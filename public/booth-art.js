@@ -1,4 +1,5 @@
 import {animalStamp} from './sticker-art.js';
+import {petGrade} from './pet-traits.js';
 import {animals,firstAnimal} from './sticker-book.js';
 import * as T from './three.module.min.js';
 import {studio,group,pi} from './models.js';
@@ -170,7 +171,7 @@ export function boothArt({cpu=false}={}){
     a.rotation.y=-u*.115+(p.look[38]===17?-1.94:p.look[38]===15?.68:0);
     const pet=a.getObjectByName('pet');
     if(pet&&n>1){
-     pet.position.set(.36,.3,.51);pet.scale.multiplyScalar(p.look[32]>=8?.413:.75)
+     pet.position.set(.36,.3,.51);pet.scale.multiplyScalar(petGrade(p.look[32])===4?.29:p.look[32]>=8?.413:.75)
     }
     hold(model,s,unpackProp(p.dish),p.look);return {a,move:portraitMotion(model)}
    })

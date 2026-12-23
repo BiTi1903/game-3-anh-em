@@ -29,7 +29,7 @@ const icons={
  back:svg('<path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="m15 4-8 8 8 8"/>')
 };
 const starRow=(n,of=3)=>'<span class="gdStars" role="img" aria-label="'+n+' trên '+of+' sao">'+Array.from({length:of},(_,i)=>'<i class="'+(i<n?'on':'')+'">'+icons.star+'</i>').join('')+'</span>';
-const petIcon=id=>'<i class="gdPet" style="background-position:'+(id-1)%6*20+'% '+Math.floor((id-1)/6)*20+'%"></i>';
+const petIcon=id=>'<i class="gdPet" style="background-position:'+(id-1)%7/.06+'% '+Math.floor((id-1)/7)/.06+'%"></i>';
 // The road through a garden: across a wide screen, up and down a tall one.
 const wide=Array.from({length:perWorld},(_,i)=>[.065+i*.0967,.5+Math.sin(i*1.25+.4)*.24]);
 const tall=Array.from({length:perWorld},(_,i)=>{const row=Math.floor(i/3),x=i%3;return i===9?[.5,.12]:[(row%2?2-x:x)*.33+.17,.86-row*.245+Math.sin(i*2)*.02]});

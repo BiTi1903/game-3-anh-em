@@ -17,7 +17,7 @@ export function discoveryLevel(user){
  const garden=user.islandSeason&&user.farm?gardenRank(user.farm):1;
  return Math.min(pages.length,Math.max(rank(user),pageLevels.filter(n=>levelOf(user.xp)>=n).length,garden))
 }
-export const portraitPosition=k=>(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%';
+export const portraitPosition=k=>(k-1)%7/.06+'% '+Math.floor((k-1)/7)/.06+'%';
 
 function petGoal(f,id){
  if(f.hatched.includes(id))return 'Đã đón về đảo · Cấp '+petLevel({farm:f},id);
