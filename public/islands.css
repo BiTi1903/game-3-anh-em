@@ -19,6 +19,9 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .placeTitle,.lagoon .reefTitle{flex:1;min-width:0;display:flex;align-items:center;gap:4px 10px}
 :is(#modal .skyFarm,#tableGames .lagoon) header strong{min-width:0;padding-inline:3px;overflow:hidden;text-overflow:ellipsis;font:400 clamp(17px,4.4vmin,25px)/1.15 Titan,Nunito,sans-serif;color:#fff;-webkit-text-stroke:3px var(--shell);paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap}
 .skyFarm .farmMoney{display:flex;align-items:center;gap:3px;flex:none;padding:4px 10px 4px 6px;border-radius:999px;background:var(--shell);color:var(--shell-ink);font:900 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#modal.farmView .skyFarm header button.farmMoney{position:relative;min-height:0;min-width:0;height:auto;border:0;cursor:pointer;pointer-events:auto}
+/* The chip is small, the area that takes the tap is not. */
+.skyFarm .farmMoney:after{content:"";position:absolute;inset:-9px -6px}
 .skyFarm .farmMoney[hidden]{display:none}
 .skyFarm .farmMoney .illustration{width:20px;height:20px}
 .skyFarm .farmMoney .illustration+b{margin-right:4px}
@@ -128,6 +131,8 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .seedStrip .produce{width:34px;height:34px;object-fit:contain}
 .seedStrip b{font:900 12px/1.1 Nunito,sans-serif;white-space:nowrap}
 .seedStrip small{font:700 11px/1.1 Nunito,sans-serif;white-space:normal}
+.seedStrip .seedQty{position:absolute;top:4px;left:5px;padding:1px 6px;border-radius:999px;background:#fff;color:#13664c;font:900 12px/16px Nunito,sans-serif}
+.seedStrip .seedQty.none{color:#b32639}
 .seedStrip i{position:absolute;top:3px;right:3px;padding:1px 5px;border-radius:999px;background:#c2492c;color:#fff;font:800 10px/14px Nunito,sans-serif}
 #modal .gardening .cloudRow button.aimed>span{background:var(--amber);color:var(--sun-ink)}
 @media(orientation:portrait){#modal .gardenDock.sowing{min-height:150px}}

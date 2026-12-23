@@ -280,7 +280,9 @@ test('Island ranking scores each island, breaks ties and skips saves from before
  add('old','Cũ',999,99,{1:65,2:65,3:65},[0,1,2,3],4,{});
  const read=async kind=>(await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[0],body:JSON.stringify({op:'rank',kind,offset:0})}),db)).json();
  const list=async kind=>(await read(kind)).rows.map(r=>[r.rank,r.name,r.score,r.extra]);
- assert.deepEqual(await list('farm'),[[1,'Bình',30,9],[2,'An',30,4]]);
+ assert.deepEqual(await list('farm'),[[1,'Bình',802,9],[2,'An',802,4]]);
+ sql.prepare("UPDATE player_saves SET data=json_set(data,'$.farm.harvests',803,'$.farm.scoreRule',1) WHERE id='a'").run();
+ assert.deepEqual(await list('farm'),[[1,'An',803,4],[2,'Bình',802,9]]);
  const levelSum=fed=>Object.keys(fed).reduce((n,id)=>n+petLevel({farm:{fed}},id),0);
  assert.deepEqual(await list('pets'),[[1,'An',2,levelSum({1:0,2:65})],[2,'Bình',2,levelSum({1:1,2:2})],[3,'Chi',1,1]]);
  assert.deepEqual(await list('fish'),[[1,'Chi',4,1],[2,'Bình',2,3],[3,'An',2,2]]);

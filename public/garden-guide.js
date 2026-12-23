@@ -1,5 +1,5 @@
 import {serverNow} from './clock.js';
-import {orders,recipes,crops} from './farm.js';
+import {orders,recipes,crops,gates} from './farm.js';
 
 export function petName(value){
  const s=typeof value==='string'?value.normalize('NFC').trim().replace(/ +/g,' '):'';
@@ -21,7 +21,7 @@ export function pinned(f,pin,now=serverNow()){
  if(kind==='recipe'){
   item=recipes[index];
   if(!item||item.need>f.harvests)return
- }else if(kind==='order'&&pin.turn===f.delivered&&f.harvests>=3){
+ }else if(kind==='order'&&pin.turn===f.delivered&&f.harvests>=gates.deliver){
   const row=orders(f)[index];if(!row)return;
   item={name:row[0],uses:row[1]}
  }else return;

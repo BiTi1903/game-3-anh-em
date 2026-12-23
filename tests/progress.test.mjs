@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
-import {eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
+import {crops,canBreed,farmDay,floors,gardenLevels,helpFriend,helping,helpsLeft,parentsNeeded,seedPots,eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
 import {foodRule} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
+import {withNumbers} from '../public/numbers.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
  const base={hero:0,coins:140,look:[1],name:'Mây',worldSeq:4,farm:{food:10}};
@@ -224,26 +225,85 @@ test('A booster moves one chosen job, stops at the daily limit and cannot fund i
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
-test('Garden points follow growing time after six pots and keep every point from older saves',async()=>{
+test('Every crop pays its own garden points, however many the player has',async()=>{
  const now=Date.now(),ripe=crop=>({crop,ready:now-1});
- const score=(farm,pots)=>{
-  const base=player({islandSeason:1,farm:{opened:5,...farm,plots:pots.map(ripe)}}),u={...structuredClone(base),_steps:[]};
-  for(let i=0;i<pots.length;i++)assert.ok(tend(u,0,'plot',i,0,now));
-  return {base,u}
- };
- let {u}=score({harvests:4},[0,0,0]);
- assert.deepEqual([u.farm.harvests,u.farm.growth],[6,18]);
- ({u}=score({harvests:75},[0]));
- const carrot=u.farm.growth;
- const slow=score({harvests:75,growth:16300},[11]);
- assert.equal(carrot,18);
- assert.deepEqual([slow.u.farm.harvests,slow.u.farm.growth],[76,100]);
- assert.equal(slow.u.farm.log.harvests,1);
- const {_steps,...after}=slow.u;
- assert.ok(await validWorld(null,'test',slow.base,after,_steps,now,now));
- assert.equal(gardenState({harvests:240}).harvests,240);
- assert.equal(pointsText(gardenState({harvests:2}),6),'Hái thêm 4 chậu');
- assert.equal(pointsText(gardenState({harvests:39,growth:1800}),40),'Thêm 0,5 điểm vườn')
+ for(const harvests of [0,79,1400,99000]){
+  const base=player({islandSeason:1,farm:{opened:5,harvests,scoreRule:1,plots:[0,2,11].map(ripe)}}),u={...structuredClone(base),_steps:[]};
+  let score=harvests;
+  for(const [i,crop] of [0,2,11].entries()){
+   assert.ok(tend(u,0,'plot',i,0,now));
+   score+=crops[crop].points;assert.equal(u.farm.harvests,score)
+  }
+  assert.equal(u.farm.log.harvests,3);
+  const {_steps,...after}=u;
+  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
+ }
+ assert.equal(pointsText(gardenState({harvests:200,scoreRule:1}),1400),'Thêm 1.200 điểm vườn')
+});
+test('A save from before the new points keeps everything it had opened and converts once',async()=>{
+ const {gardenScore}=await import('../public/farm-catalog.js');
+ // Old goal, then the crop, floor or egg it opened.
+ const goals=[[3,crops[6].need],[6,crops[3].need],[9,crops[7].need],[12,crops[4].need],[18,crops[5].need],[25,crops[8].need],[40,crops[9].need],[55,crops[10].need],[75,crops[11].need],
+  ...[6,18,40,75].map((n,i)=>[n,floors[i+1]]),...[6,25,75].map((n,i)=>[n,gardenLevels[i+1]]),...[[5,3],[9,4],[28,11],[86,17],[336,31],[381,32]].map(([n,i])=>[n,eggs[i].need])];
+ for(const [old,need] of goals){
+  const now=gardenScore({harvests:old});
+  assert.ok(now>=need,old+' → '+now+' < '+need);
+  assert.ok(gardenScore({harvests:Math.floor(old*.95)})<need,old+' opens far too early '+need)
+ }
+ const farm=gardenState({harvests:39,growth:1800});
+ assert.equal(farm.harvests,82+21*60+30);assert.equal(farm.growth,undefined);
+ assert.deepEqual(gardenState(farm),farm);
+ for(let n=1;n<400;n++)assert.ok(gardenScore({harvests:n})>gardenScore({harvests:n-1}));
+ // A page from before the release drops the mark. Its save is not converted again.
+ const base=player({islandSeason:1,farm:{harvests:80}}),next=structuredClone(base);
+ delete next.farm.scoreRule;
+ assert.ok(await validWorld(null,'test',base,next,[],Date.now()));
+ assert.equal(next.farm.scoreRule,1);assert.equal(next.farm.harvests,base.farm.harvests)
+});
+test('Helping a friend pays points once a day, only for help the server delivered',async()=>{
+ const {hashText}=await import('../worker/access.js');
+ const now=Date.now(),day=farmDay(now),me=(await hashText('test')).slice(0,10),friend=n=>n.toString(16).padStart(10,'0');
+ const sent=new Set([1,2].map(n=>'garden:'+day+':'+friend(n)+':'+me));
+ const db={prepare:()=>({bind:(...codes)=>({first:async()=>({sent:JSON.stringify(codes.filter(c=>sent.has(c)))})})})};
+ const base=player({islandSeason:1,farm:{harvests:9,scoreRule:1}}),start=()=>({...structuredClone(base),_steps:[]});
+ let u=start();
+ assert.equal(helpFriend(u,friend(1),day,now),helping.points);
+ assert.equal(helpFriend(u,friend(1),day,now),0);
+ assert.equal(helpFriend(u,friend(2),day-2,now),0);
+ assert.equal(helpFriend(u,friend(2),day,now),helping.points);
+ assert.equal(u.farm.harvests,9+2*helping.points);assert.equal(u.farm.opened,2);
+ const check=async user=>{const {_steps,...after}=user;return validWorld(db,'test',base,after,_steps,now,now)};
+ assert.ok(await check(u));
+ u=start();assert.ok(helpFriend(u,friend(3),day,now));
+ assert.equal(await check(u),false);
+ u=start();
+ for(let n=1;n<=helping.friends+3;n++)helpFriend(u,friend(n),day,now);
+ assert.equal(u.farm.harvests,9+helping.friends*helping.points);assert.equal(helpsLeft(u.farm,now),0);
+ assert.equal(helpsLeft(u.farm,now+86400000),helping.friends)
+});
+test('Only eggs from the red grade up wait for their parent pets',()=>{
+ for(const egg of eggs){
+  const farm=gardenState({nursery:2,harvests:99000,scoreRule:1,stars:999,trips:99,jobs:99,delivered:99});
+  farm.awakened=[1,2,3,4,5];
+  assert.equal(canBreed(farm,egg),egg.grade<3||!egg.parents.length,'Pet '+egg.pet);
+  assert.equal(parentsNeeded(egg).length>0,egg.grade>=3&&egg.parents.length>0)
+ }
+ // A child that hatched alone inherits from nobody.
+ const u=player({farm:{nursery:2,harvests:99,scoreRule:1,stars:50,hatched:[2]}});
+ assert.ok(tend(u,0,'breed',5,0,100));assert.ok(tend(u,0,'hatch',0,0,100+eggs[5].seconds*1000));
+ assert.equal(u.farm.kin[6],2)
+});
+test('Numbers from the admin page change the rules, and an opened floor stays open',()=>{
+ const farm=gardenState({harvests:90,scoreRule:1});
+ assert.equal(farm.opened,3);
+ withNumbers({'garden.crops.0.points':7,'garden.gates.floors.1':500,'garden.crops.12.seeds':5,'pets.hatching.parentGrade':5,'garden.help.points':50},()=>{
+  assert.deepEqual([crops[0].points,floors[2],helping.points],[7,500,50]);
+  assert.equal(gardenState(farm).opened,3);
+  assert.equal(seedPots({seeds:11},12),2);
+  assert.deepEqual(parentsNeeded(eggs[32]),[])
+ });
+ assert.deepEqual([crops[0].points,floors[2],helping.points],[1,80,20]);
+ assert.equal(seedPots({seeds:0},0),Infinity)
 });
 test('A journal from the previous rules keeps its valid steps under the new limits',async()=>{
  const {rebaseWorld}=await import('../worker/world.js');
@@ -256,7 +316,7 @@ test('A journal from the previous rules keeps its valid steps under the new limi
  const next={...structuredClone(base),worldSeq:(base.worldSeq||0)+steps.length,worldAt:now};
  assert.equal(await validWorld(null,'test',base,next,steps,now,now),false);
  assert.ok(await rebaseWorld(null,'test',base,next,steps,now,now));
- assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,18,1]);
+ assert.deepEqual([next.farm.harvests,next.farm.stock[0]],[base.farm.harvests+1,1]);
  assert.deepEqual(next.farm.plots.slice(0,3).map(p=>p?.ready??null),[null,now+540000,now+300000]);
  assert.deepEqual(next.aquarium.fish.map(f=>[f.key,f.form,f.fed]),[[4,2,now]])
 });
@@ -279,22 +339,14 @@ test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet b
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
-test('Unlocking takes half as much work again from the second grade up and owned fish keep their value',async()=>{
- const {pointCost}=await import('../public/farm.js');
- const {rareScore}=await import('../public/farm-catalog.js');
+test('Eggs, trials and tanks keep their published goals and owned fish keep their value',async()=>{
  const {trialProgress}=await import('../public/pet-trials.js');
  const {species,neededRank,needShells,nextTank,sellPrice}=await import('../public/aquarium.js');
- const work=score=>Array.from({length:score},(_,n)=>Math.max(360,pointCost(n))).reduce((a,b)=>a+b,0);
- for(const score of [6,24,72,150,240]){
-  const goal=rareScore(score);
-  assert.ok(Math.abs(work(goal)-1.5*work(score))<=pointCost(goal)/2,'Score '+score+' → '+goal)
- }
- // Grades still come from the plain score, so no pet moves to another grade.
  assert.deepEqual([0,1,2,3,4].map(g=>eggs.filter(e=>e.grade===g).length),[4,11,7,5,15]);
  const row=({need,stars,seconds,level})=>[need,stars,seconds,level];
- assert.deepEqual(row(eggs[3]),[5,3,48,2]);
- assert.deepEqual(row(eggs[11]),[28,8,216,4]);
- assert.deepEqual(row(eggs[31]),[336,108,2160,10]);
+ assert.deepEqual(row(eggs[3]),[7,3,192,2]);
+ assert.deepEqual(row(eggs[11]),[680,8,864,4]);
+ assert.deepEqual(row(eggs[31]),[82000,108,8640,10]);
  assert.deepEqual(trialProgress({},12).map(t=>t.goal),[3]);
  const fish=id=>[neededRank(id),species[id][1],needShells(id)];
  assert.deepEqual([3,5,24,19].map(fish),[[0,54,0],[1,216,0],[2,711,3],[3,3420,14]]);

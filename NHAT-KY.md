@@ -2,6 +2,46 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Chỉnh mọi con số trong admin, làm lại giao diện admin (PR 35)
+
+- **Tab Con số.** Khoảng 1.950 số trong 80 nhóm sửa được ngay trên trang admin: thời gian trồng, ấp, làm việc và lặn, giá và giá nâng cấp, điểm vườn, mốc mở khóa theo cấp nhân vật, tầng, trứng và cá, số hạt giống, phần thưởng, EXP, nhiệm vụ, tỉ lệ hiếm, sức mạnh trong các trò chơi và vàng ban đầu.
+- **Có hiệu lực không cần phát hành.** Bấm Xuất bản là máy chủ dùng số mới. Người đang mở game nhận số mới sau lần lưu kế tiếp, người mở sau nhận ngay. Người đang chơi mất mạng lúc đổi số vẫn lưu được phần đã làm theo số cũ trong 7 ngày.
+- **Tìm và sửa nhanh.** Tìm có hoặc không dấu, lọc các số khác gốc, nhập thời gian bằng giây, phút, giờ hoặc ngày, nhân cả một cột, trả một số hay cả nhóm về gốc. Số sai khoảng hoặc sai thứ tự bị báo ngay tại ô và máy chủ cũng từ chối.
+- **Giao diện admin mới.** Trang đầu là ô "Bạn muốn chỉnh gì?" và sáu hòn đảo. Menu gồm Tổng quan, Con số, Quần áo, Mục chơi, Lời chào, Người chơi, Lịch sử, Thiết bị. Lịch sử ghi từng số cũ và mới kèm đơn vị, khôi phục được bản trước.
+- **Nơi đặt số.** Cách khai báo ở đầu `public/numbers.js`. Số của vườn và pet ở `public/farm-numbers.js`, `public/farm-catalog.js`, `public/pet-traits.js`; của hồ cá ở `public/reef-numbers.js`, `public/aquarium.js`; của cửa hàng ở `public/shop-numbers.js`; các trò chơi giữ số trong tệp của mình. Máy chủ đọc qua `worker/numbers.js`.
+- Số gốc không đổi so với trước. Pet đã thức tỉnh giữ cấp 10 dù admin nâng mốc EXP.
+- Chưa đưa vào admin: lượng gam nguyên liệu trong Tiệm Bếp (gắn với hình món), số ô tối đa của kho và lò (gắn với bố cục màn hình), và các số cám, đói, phần ăn của cá đang được làm lại ở phần việc khác. Mã quà giữ nguyên, chỉ số vàng của quà sửa được.
+- Đã chạy lint, build, 6 kịch bản giao diện, bài test máy chủ mới (`tests/numbers-server.test.mjs`) và toàn bộ bài test: 414 đạt, 7 bài hỏng đều đã hỏng sẵn trên `main`. Đã thử trên trình duyệt: đổi một số trong admin, trang game đang mở nhận số mới sau khoảng 20 giây.
+- Chưa kiểm tra: điện thoại thật, ứng dụng Android, đổi số trên máy chủ thật. Không thay APK.
+
+## 23/12/2026 · Bảng nâng cấp đảo dễ hiểu, đảo đẹp dần theo cấp, thêm Sổ giải thích (PR 34)
+
+- **Bảng nâng cấp đảo** viết lại (`islandSheet` trong `public/pet-glossary.js`): đảo đang cho gì, rồi muốn lên cấp sau cần những gì, còn thiếu bao nhiêu. Không còn xem trước cấp sau cho gì. Nâng xong hiện hình đảo mới và những gì vừa được thêm.
+- **Đảo đẹp hơn theo từng cấp** (`public/island-ranks.js`, tệp mới). Cấp 2 thêm bồn hoa và viền hoa quanh bờ, cấp 3 thêm hai nhà nhỏ, sân lát đá, dây đèn, cấp 4 thêm cầu tàu, đèn nước, cờ, cấp 5 thêm viền vàng, đèn trên cây và một cảnh riêng cho mỗi đảo. Nhà chính cũng to dần. Hình trên bản đồ đổi theo cấp: 40 ảnh `public/art/haven-*-<cấp>.webp` thay 8 ảnh cũ, vẽ lại bằng `scripts/island-atlas.mjs`.
+- **Sổ giải thích** (`glossary` trong `public/pet-glossary.js`): Sao, Hạt hiếm, Trứng ánh kim, Pet Ánh kim, Phần ăn, Ngọc cá, Thân thiết, Thức tỉnh, Bậc Pet. Mỗi mục ghi dùng làm gì, kiếm ở đâu, có nút tới đúng chỗ. Mở bằng ô sao ở đầu Đảo Pet, trong dấu ?, dấu ? cạnh trứng ánh kim và "Ánh kim là gì?" trong hồ sơ Pet.
+- **Chỉnh trong admin:** nhóm `pets.lodge` (giá, số Pet, số ca, sao, thời gian, ô xây, quà của từng cấp đảo) và `pets.gild` (số mảnh, tỉ lệ Ánh kim). Chữ trong game đọc từ các số này.
+- Admin giảm số ô xây thì công trình đã xây vẫn giữ.
+- Lựa chọn khi làm: "bỏ xem trước cấp sau nữa" hiểu là bỏ hẳn phần xem trước, chỉ còn điều kiện nâng.
+- Đã chạy lint, build, bài test liên quan (đảo, Pet, vườn, bảng số, mô hình 3D), 12 kịch bản giao diện: 11 đạt, 1 hỏng ở trang admin rộng 390px, hỏng sẵn trên nhánh admin. Trên máy yếu giả lập, mở đảo cấp 5 chậm hơn trước khoảng 20 phần nghìn giây.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, máy chủ thật. Không thay APK.
+
+## 23/12/2026 · Điểm vườn tính theo từng loại cây, giúp bạn bè cũng được điểm, trồng và ấp lâu hơn (PR 33)
+
+- **Điểm vườn.** Trước đây điểm càng cao thì mỗi điểm càng cần nhiều cây. Nay mỗi chậu trả một số điểm cố định theo giống: cà rốt 1, lúa mì 2, dâu 4, bắp 6, táo 10, bí 12, nho 15, hướng dương 20, dâu tinh tú 20, thanh long 30, đào 35, việt quất 45, sen nguyệt 55, sen trắng 60, quả phượng 90 (cột `points` trong `public/farm-catalog.js`).
+- **Giúp bạn bè.** Tưới giúp hoặc tặng thức ăn ở Ghé thăm được 20 điểm mỗi bạn, tối đa 10 bạn mỗi ngày (`helpFriend` trong `public/farm.js`). Máy chủ chỉ cộng khi lượt giúp đã gửi thật (`readInbox` trong `worker/world.js`).
+- **Mốc mở khóa đổi theo thang điểm mới**, công sức trồng tương đương: tầng 2 đến 5 từ 6, 18, 40, 75 thành 10, 80, 1.400, 7.500. Trứng cao nhất từ 381 thành 95.000. Mọi mốc nằm ở `gates` trong `public/farm-catalog.js` và cột `need`.
+- **Người chơi cũ** được đổi điểm một lần sang thang mới (`gardenScore`, dấu `scoreRule` trong bản lưu), không mất điểm, tầng, hàng chậu, pet hay thứ đã mở. BXH và trang admin đọc cùng cách đổi.
+- **Thời gian trồng lâu hơn khoảng 3,3 lần:** cà rốt 18 giây thành 1 phút, bắp 108 giây thành 6 phút, nho 4 phút 48 thành 15 phút, việt quất 12 thành 45 phút, sen trắng 18 phút thành 1 giờ.
+- **Ấp trứng lâu gấp 4 lần ở mọi phẩm:** từ 12 giây đến 45 phút thành 48 giây đến 3 giờ. Trứng đang ấp giữ giờ cũ.
+- **Pet bố mẹ** chỉ còn là điều kiện từ phẩm Huyền thoại (tên đỏ) trở lên (`parentsNeeded` trong `public/pet-traits.js`). Phẩm thấp hơn chỉ cần điểm vườn, sao và thử thách.
+- **Số hạt giống theo từng loại** hiện ở góc thẻ khi gieo và trong thư viện giống: `∞` là hạt không giới hạn, `×N` là số chậu còn đủ hạt.
+- Bảng "Cách kiếm điểm vườn" và "Hành trình lên mây" viết lại theo cách tính mới.
+- **Chỉnh trong admin:** các nhóm `garden.crops`, `garden.gates`, `garden.help`, `garden.seeds`, `garden.seedPrice`, `pets.eggs`, `pets.hatching`, `pets.trials`.
+- **Bước đóng gói** `scripts/build.mjs` ghép máy chủ bằng esbuild, vì cách ghép tự viết không hiểu các kiểu import và export mà bảng số dùng.
+- Lựa chọn khi làm: "pet đỏ" hiểu là Huyền thoại vì phẩm này có tên màu đỏ trong game. Phần ăn và sao từ mỗi chậu giữ nguyên, nên trồng lâu hơn thì kiếm chậm hơn. EXP nhân vật mỗi chậu tăng theo thời gian trồng.
+- Đã chạy lint, build, đóng gói thử Worker, 12 kịch bản giao diện, toàn bộ 418 bài test vì thay đổi chạm nhiều nơi: 411 đạt, 7 bài hỏng đều đã hỏng sẵn trên `main` (trước khi sửa là 16).
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, giúp bạn giữa hai tài khoản thật trên máy chủ. Nhịp chơi tính từ bảng số, chưa đo trên người chơi thật. Không thay APK.
+
 ## 23/12/2026 · Dọn code dư, code trùng và file rác (PR 32)
 
 Không đổi cách chơi, hình ảnh hay bản lưu.

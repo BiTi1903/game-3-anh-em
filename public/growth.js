@@ -1,5 +1,6 @@
 import {gameDate} from './clock.js';
 import {exp,gainExp} from './experience.js';
+import {derive,numbers,table} from './numbers.js';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
@@ -17,11 +18,24 @@ export const missions=[
  ['fishMeal','Cho cá ăn',1,100,2],
  ['islandJob','Nhận quà công việc hoặc thám hiểm',1,140,3]
 ];
+// The title names the count, so it follows a changed goal.
+const titles=missions.map(([,title,count])=>[title,count]);
+table('hero.missions',{area:'hero',title:'Nhiệm vụ hằng ngày',name:(m,i)=>titles[i][0]},missions,{
+ 2:['Số lần cần làm',{min:1,max:999}],3:['Thưởng vàng',{unit:'vàng'}],4:['Thưởng kim cương',{unit:'kim cương'}]
+});
+derive(()=>missions.forEach((m,i)=>{
+ const [title,count]=titles[i];
+ m[1]=m[2]===count?title:title.includes(' '+count+' ')?title.replace(' '+count+' ',' '+m[2]+' '):title+' · '+m[2]+' lần'
+}));
 export function missionOrder(daily,shown=()=>true){
  const priority=([key,,count])=>daily.claimed.includes(key)?2:daily[key]>=count?0:1;
  return missions.map((m,i)=>[m,i]).filter(([m])=>shown(m[0])).sort(([a],[b])=>priority(a)-priority(b))
 }
-export const steps=[0,3,6,10];
+const grown=numbers('hero.growth',{area:'hero',title:'Chibi lớn lên'},{
+ steps:[[3,6,10],'Số nhiệm vụ',{min:1,rising:true,names:['Cấp 2 · Vương miện','Cấp 3 · Cánh','Cấp 4 · Hào quang']}]
+});
+export const steps=[0];
+derive(()=>steps.splice(1,3,...grown.steps));
 export const rank=user=>steps.filter(n=>(user.tasksDone||0)>=n).length;
 export const milestones=['Nhỏ xíu','Lấp lánh','Tỏa sáng','Ngôi sao'];
 export function resetDaily(user,date=gameDate()){
@@ -53,7 +67,7 @@ export function lifeTask(user,key,count=1){
 export function progress(user){
  const level=rank(user),count=user.tasksDone||0;
  return '<div class="growthTrack"><div><b>★ Chibi cấp '+level+' · '+milestones[level-1]+'</b><small>'+count+' nhiệm vụ</small></div>'+
- '<progress aria-label="Tiến độ lớn lên" max="10" value="'+Math.min(10,count)+'"></progress>'+
+ '<progress aria-label="Tiến độ lớn lên" max="'+steps[3]+'" value="'+Math.min(steps[3],count)+'"></progress>'+
  '<div>'+steps.slice(1).map((v,i)=>'<span class="'+(v<=count?'reached':'')+'">'+(v<=count?'✓ ':'')+v+' · '+['Vương miện','Cánh','Hào quang'][i]+'</span>').join('')+'</div>'+
  '<small>'+(level===4?'Bạn đã đạt cỡ chibi lớn nhất!':'Thêm '+(steps[level]-count)+' nhiệm vụ để lớn hơn một chút. Tự mở đồ ngay khi hoàn thành.')+'</small></div>'
 }

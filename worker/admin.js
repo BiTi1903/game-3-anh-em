@@ -1,9 +1,12 @@
 import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
+import {useNumbers} from './numbers.js';
+import {areas,numberList,numberName,numberText} from '../public/numbers.js';
 import {options} from '../public/closet.js';
 import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
 import {gardenState} from '../public/farm.js';
+import {gardenScore,scoreLimit} from '../public/farm-catalog.js';
 import {species,aquarium,fishLimit} from '../public/aquarium.js';
 import {changeSeason} from '../public/world.js';
 
@@ -46,13 +49,18 @@ async function publish(db,device,p){
  const prev=current.settings,rev=p.rev+1;
  const changes=Object.keys(value).filter(k=>JSON.stringify(value[k])!==JSON.stringify(prev[k]));
  if(!changes.length)return answer(current);
- const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán'};
+ const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán',numbers:'số liệu'};
+ // Name the numbers that moved, so the history can be read on its own.
+ const moved=[...new Set([...Object.keys(prev.numbers),...Object.keys(value.numbers)])].filter(id=>prev.numbers[id]!==value.numbers[id]);
+ const what=k=>k!=='numbers'?label[k]:label[k]+' ('+moved.slice(0,4).map(id=>numberName(id)+' '+numberText(id,prev.numbers[id])+' → '+numberText(id,value.numbers[id])).join('; ')+(moved.length>4?'; và '+(moved.length-4)+' số khác':'')+')';
  const data=JSON.stringify({rev,settings:value});
  const statement=p.rev===0?
   db.prepare('INSERT OR IGNORE INTO game_settings(key_name,secret) SELECT ?,? WHERE '+known+' RETURNING key_name').bind(settingKey,data,device):
   db.prepare("UPDATE game_settings SET secret=? WHERE key_name=? AND json_extract(secret,'$.rev')=? AND "+known+' RETURNING key_name').bind(data,settingKey,p.rev,device);
- const [saved]=await db.batch([statement,event(db,device,'site',rev,'Cập nhật '+changes.map(k=>label[k]).join(', '),JSON.stringify(value))]);
- return saved.results.length?answer({rev,settings:value}):conflict()
+ const [saved]=await db.batch([statement,event(db,device,'site',rev,'Cập nhật '+changes.map(what).join(', '),JSON.stringify(value))]);
+ if(!saved.results.length)return conflict();
+ await useNumbers(db,rev);
+ return answer({rev,settings:value})
 }
 
 // SQLite lower() only handles ASCII. Expand Vietnamese characters into
@@ -76,7 +84,8 @@ function detail(row){
  const user=JSON.parse(row.data),values={};
  for(const k of Object.keys(resources)){
   const [obj,prop]=field(user,k);
-  if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0);
+  if(k==='farm.harvests')values[k]=gardenScore(obj);
+  else if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0);
   else if(k.startsWith('farm.')||k.startsWith('aquarium.'))values[k]=0
  }
  return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
@@ -87,7 +96,7 @@ function detail(row){
   ownedFishList:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.filter(f=>Number.isInteger(f?.id)&&!!species[f.id]&&Number.isSafeInteger(f?.key)).map(f=>({key:f.key,id:f.id,name:species[f.id][0],form:f.form||0,rare:!!f.rare,diving:user.aquarium?.dive?.key===f.key})):[],
   hasEgg:!!user.aquarium?.egg,
   hasArchive:!!user.islandArchive,
-  pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:user.farm?.harvests||0}
+  pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:gardenScore(user.farm)}
 }
 async function edit(db,device,p,row){
  if(row.rev!==p.rev)return conflict();
@@ -205,7 +214,7 @@ async function edit(db,device,p,row){
    }
    if(removed)user.aquarium=aquarium(tank,now)
   }else{
-   const max=key==='aquarium.rank'?4:key.includes('.')?999999:99999999;
+   const max=key==='aquarium.rank'?4:key==='farm.harvests'?scoreLimit:key.includes('.')?999999:99999999;
    if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>max)return invalid();
    if(value!==current.values[key]){
     if(key.startsWith('farm.'))user.farm=gardenState(user.farm);
@@ -285,13 +294,15 @@ async function history(db,p){
  return answer({events:results.slice(0,25),more:results.length>25})
 }
 
+// Large enough for every number of the game changed at once.
+const maxBody=400000;
 export async function admin(req,db,release){
  if(req.method!=='POST'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return invalid();
  const origin=req.headers.get('Origin');
  if(origin&&origin!==new URL(req.url).origin)return error('Sai nguồn truy cập.',403);
- if(+req.headers.get('content-length')>65536)return invalid();
+ if(+req.headers.get('content-length')>maxBody)return invalid();
  const body=await req.text();
- if(body.length>65536)return invalid();
+ if(body.length>maxBody)return invalid();
  const identity=await authenticate(db,body);
  if(!identity)return error('Thiết bị chưa được duyệt hoặc chữ ký hết hạn.',403);
  const {payload:p,device}=identity;
@@ -303,7 +314,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
+  return answer({...config,release,features,textLimits,resources,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){

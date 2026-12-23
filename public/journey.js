@@ -1,5 +1,9 @@
 import {levelOf,levelProgress,exp} from './experience.js';
+import {derive,numbers,table} from './numbers.js';
 import {places} from './places.js';
+import {catalog} from './farm-catalog.js';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
+import {guardPay} from './guard-pay.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -26,7 +30,13 @@ export const doorNotes={
  build:'Dùng ngọc xây nhà, thác và đèn cho đảo.',pool:'Bida 8 bi, hai người.',decor:'Mua và sắp đặt đồ trang trí trong bể.',
  breed:'Ghép hai cá cấp 2 để có loài mới.',press:'Ép dâu nấu mật, cá ăn mật cho thêm ngọc.',colorFind:'Tìm ô khác màu trước khi hết giờ.'
 };
-const needs=Object.fromEntries(ladder.flatMap(([level,keys])=>keys.map(k=>[k,level])));
+const needs=numbers('hero.unlock',{area:'hero',title:'Mở tính năng theo cấp',note:'Chỉ áp dụng cho người chơi mới. Người chơi cũ đã mở hết.'},
+ Object.fromEntries(ladder.flatMap(([level,keys])=>keys.map(k=>[k,[level,featureNames[k],{unit:'cấp',min:1,max:200}]]))));
+const order=Object.keys(needs);
+derive(()=>{
+ const levels=[...new Set(Object.values(needs))].sort((a,b)=>a-b);
+ ladder.splice(0,ladder.length,...levels.map(n=>[n,order.filter(k=>needs[k]===n)]))
+});
 export const paced=user=>!!user.journey;
 export const openLevel=key=>needs[key]||1;
 export const isOpen=(user,key)=>!paced(user)||levelOf(user.xp)>=openLevel(key);
@@ -59,8 +69,11 @@ export const goals=[
  ['breed','breed','Ghép đôi một cặp cá',60,u=>!!u.aquarium?.egg],
  ['press','press','Xây máy ép dâu',60,u=>!!u.farm?.pressBuilt]
 ].map(([id,feature,title,pay,done])=>({id,feature,title,pay,done}));
+table('hero.goals',{area:'hero',title:'Mục tiêu một lần',name:g=>g.title},goals,{pay:['Thưởng',{unit:'EXP'}]});
 // Two goals stay out of the first steps, where they would only distract.
-const later={family:5,tier:6};
+const later=numbers('hero.goalsLater',{area:'hero',title:'Mục tiêu hiện muộn'},{
+ family:[5,'Đón Pet thứ ba, hiện từ',{unit:'cấp',min:1}],tier:[6,'Mở tầng mây thứ hai, hiện từ',{unit:'cấp',min:1}]
+});
 const ready=(user,goal)=>isOpen(user,goal.feature)&&levelOf(user.xp)>=(later[goal.id]||1);
 export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&ready(user,g)):[];
 export function settleGoals(user){
@@ -84,9 +97,11 @@ export const missionFeature=key=>({
 })[key]||'kitchen';
 
 // Everything that pays EXP, with the feature that has to be open first.
-export const sources=[
+export const sources=[];
+const growing=()=>catalog.crops.map(c=>c.seconds);
+const listSources=()=>[
  ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
- ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(18)+' đến '+exp.harvest(1080)],
+ ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(Math.min(...growing()))+' đến '+exp.harvest(Math.max(...growing()))],
  ['pets','Cho Pet ăn','+'+exp.meal],
  ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
  ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],
@@ -97,14 +112,15 @@ export const sources=[
  ['fish','Cho một con cá ăn','+'+exp.fishMeal],
  ['fish','Gặp loài cá mới, theo phẩm','+'+exp.fishFound(0)+' đến '+exp.fishFound(3)],
  ['dive','Cá lặn biển về','+'+exp.dive(0)+' đến '+exp.dive(3)],
- ['bloom','Một trận Bom Hoa','+12 đến 35'],
- ['guard','Thắng một màn Vườn Hộ Vệ, lần đầu nhiều nhất','+12 đến 48'],
- ['map','Một trận Đấu súng, thêm 5 mỗi lần hạ','+60, thắng +25'],
- ['kitchen','Bán một món ở Bếp, theo số sao','+5 đến 30'],
- ['maze','Thoát mê cung','+25, về sau +5'],
+ ['bloom','Một trận Bom Hoa','+'+bloomXp.lose+' đến '+bloomXp.win],
+ ['guard','Thắng một màn Vườn Hộ Vệ, lần đầu nhiều nhất','+'+guardPay.again+' đến '+(guardPay.first+3*guardPay.star)],
+ ['map','Một trận Đấu súng, thêm '+arenaXp.xpKill+' mỗi lần hạ','+'+arenaXp.xp+', thắng +'+arenaXp.xpWin],
+ ['kitchen','Bán một món ở Bếp, theo số sao','+'+kitchenPay.xp+' đến '+(5*kitchenPay.xp+kitchenPay.streakXp)],
+ ['maze','Thoát mê cung','+'+mazePay.xp+', về sau +'+mazePay.xpLose],
  ['cards','Một ván Tiến lên, Bida hoặc Cờ caro online','+'+exp.table(false)+', thắng +'+exp.table(true)],
- ['colorFind','Qua một màn Tìm màu','+8']
+ ['colorFind','Qua một màn Tìm màu','+'+colorPay.xp]
 ];
+derive(()=>sources.splice(0,sources.length,...listSources()));
 
 export function journeyPanel(user,act,icon){
  const {level,have,need}=levelProgress(user.xp),on=paced(user),todo=openGoals(user);

@@ -2,6 +2,7 @@ import {lockedSticker} from './stickers.js';
 import {animals,firstAnimal} from '../public/sticker-book.js';
 import {admin} from './admin.js';
 import {publicSettings} from './settings.js';
+import {useNumbers} from './numbers.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
 import {roomChat,plazaRoom} from './social.js';
@@ -13,6 +14,7 @@ import {mapOpen} from '../public/arena-config.js';
 import {lookFor,options} from '../public/closet.js';
 import {hashText,sessionId} from './access.js';
 import {chatLifetime} from '../public/chat.js';
+import {arena as duel} from '../public/arena-config.js';
 import {garden,runner} from '../public/garden.js';
 const clamp=x=>Math.min(1,Math.max(-1,Number(x)||0));
 const clean=(a,n,max)=>Array.from({length:n},(_,i)=>limit(a?.[i],max));
@@ -322,13 +324,13 @@ export async function room(req,db){
      else await recordPoints(db,mid,kind,members,winner)
     };
     if(frame?.boom&&frame.boom<=18&&Number.isInteger(frame.winner)&&Array.isArray(players)&&players.length===members.length&&
-       members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.hp)&&p.hp>=0&&p.hp<=3))){
+       members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.hp)&&p.hp>=0&&p.hp<=9))){
      const alive=players.filter(p=>p.hp>0).sort((a,b)=>b.hp-a.hp);
      const winner=alive.length&&alive[0].hp!==alive[1]?.hp?alive[0].id:-1;
      if(winner===frame.winner&&(frame.time===0||alive.length<=1))
       await pay('bloom',winner)
     }
-    if(!frame?.boom&&frame?.time===0&&Array.isArray(players)&&players.length===members.length&&members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.k)&&p.k>=0&&p.k<=10&&Number.isInteger(p.d)&&p.d>=0))&&players.reduce((v,p)=>v+p.k-p.d,0)===0){
+    if(!frame?.boom&&frame?.time===0&&Array.isArray(players)&&players.length===members.length&&members.every(q=>players.some(p=>p?.id===q.id&&!p.bot&&Number.isInteger(p.k)&&p.k>=0&&p.k<=Math.max(10,duel.kills)&&Number.isInteger(p.d)&&p.d>=0))&&players.reduce((v,p)=>v+p.k-p.d,0)===0){
      const [a,b]=players.slice().sort((a,b)=>b.k-a.k||a.d-b.d);
      await pay('arena',a.k===b.k&&a.d===b.d?-1:a.id)
     }
@@ -345,6 +347,8 @@ export async function profile(req,db,ip,fresh){
 }
 async function serve(request,env){
   const url=new URL(request.url);
+  // Without them the game still runs on the numbers in the code.
+  if(request.method==='POST'&&env.DB)await useNumbers(env.DB).catch(()=>{});
   if(url.pathname==='/api/admin'){
    try{return await admin(request,env.DB,env.CHIBI_RELEASE||'local')}catch{return error('Không cập nhật được. Hãy tải lại và kiểm tra lịch sử.',503)}
   }

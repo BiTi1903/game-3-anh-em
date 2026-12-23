@@ -10,10 +10,10 @@ test('Opening the first preview does not initialize, migrate or pay rewards',()=
   const before=structuredClone(user);
   const {cards,next,page}=discoveryPage(user);
   assert.equal(page,1);
-  assert.match(next,/6 chậu/);
+  assert.match(next,/10 điểm vườn/);
   assert.deepEqual(cards.map(c=>c.name),['Rồng sương','Dâu tinh tú','Đài Sao']);
-  assert.match(cards[0].goal,/Mèo cam cấp 2/);
-  assert.match(cards[1].goal,/18 điểm vườn/);
+  assert.match(cards[0].goal,/25 điểm vườn/);
+  assert.match(cards[1].goal,/80 điểm vườn/);
   assert.match(cards[2].goal,/Rồng sương/);
   assert.deepEqual(user,before)
  }

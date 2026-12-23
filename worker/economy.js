@@ -3,6 +3,9 @@ import {priceOf,fits,retiredKey,offer} from '../public/closet.js';
 import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
 import {validGuard} from '../public/guard-progress.js';
+import {guardPay} from '../public/guard-pay.js';
+import {cheat,colorPay,goldPerExp,mazePay} from '../public/battle-rewards.js';
+import {guns,purse} from '../public/shop-numbers.js';
 
 function cost(hero,key,prices){
  if(typeof key!=='string')return 0;
@@ -17,12 +20,12 @@ function cost(hero,key,prices){
 // XP earned on the phone fits a budget: 3,000 at first, then 5 for each second
 // since the last save, up to 20,000. Every mini-game pays less than that, and
 // saving more often does not raise it.
-export const xpAllowance=(prev,rest=0)=>Math.min(20000,(prev?.earn?.left??3000)+Math.max(0,rest)/200);
+export const xpAllowance=(prev,rest=0)=>Math.min(cheat.max,(prev?.earn?.left??cheat.start)+Math.max(0,rest)*cheat.perSecond/1000);
 export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(prev,elapsed)){
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
- for(const [field,time,unit] of [['colorBest','colorBestTime',8],['mazeStages','mazeBestTime',25],['guardBest','guardBestTime',4]]){
+ for(const [field,time,unit] of [['colorBest','colorBestTime',colorPay.xp],['mazeStages','mazeBestTime',mazePay.xp],['guardBest','guardBestTime',guardPay.wave]]){
   const legacyMaze=field==='mazeStages'&&prev&&!('mazeStages' in prev)?
    sizes.filter((_,i)=>prev.gardenTimes?.['solo'+(i+1)]>0).length:0;
   const score=next[field]??legacyMaze,old=prev?.[field]??legacyMaze;
@@ -53,10 +56,10 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
   for(const [i,level] of gun.entries()){
    const old=prev?.gun?.[id]?.[i]||0;
    if(!Number.isInteger(level)||level<old||level>4)return false;
-   for(let j=old+1;j<=level;j++)debit+=300*j
+   for(let j=old+1;j<=level;j++)debit+=guns.cost[j-1]
   }
  }
- if(!prev)return !debit&&!next.xp&&!next.coins&&!next.tasksDone&&(next.gems??30)===30&&!(next.giftClaims??0)&&validGuard(next,null,0);
+ if(!prev)return !debit&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>allowance)return false;
  if(!validGuard(next,prev,gain))return false;
@@ -77,9 +80,9 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
   gold+=c;gems+=g
  }
  const exchanged=(prev.gems??30)+gems-(next.gems??30);
- if(exchanged<0||exchanged%10!==0)return false;
- const reward=next.coins+debit-prev.coins-gold-exchanged*30-codeGain*10000;
- // The color game grants 8 XP per level. Other modes grant at most 9 gold per XP.
- const rate=Math.max(9,Math.min(10000,next.colorBest||0)+2);
+ if(exchanged<0||exchanged%purse.trade!==0)return false;
+ const reward=next.coins+debit-prev.coins-gold-exchanged/purse.trade*purse.tradeGold-codeGain*purse.code;
+ // The colour game pays more gold per EXP the further it goes.
+ const rate=Math.max(goldPerExp(),(colorPay.gold+colorPay.goldLevel*Math.min(10000,next.colorBest||0))/colorPay.xp);
  return reward<=gain*rate
 }

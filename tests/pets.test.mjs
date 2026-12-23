@@ -84,7 +84,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills, p
  const {tend,petLevel}=await import('../public/farm.js');
  let u=player({farm:{nursery:2,hatched:[1]}}),t=1000;
  const plot=(i,c=0)=>tend(u,1,'plot',i,c,t);
- assert.ok(plot(0));assert.ok(!plot(0));t+=17999;assert.ok(!plot(0));
+ assert.ok(plot(0));assert.ok(!plot(0));t+=59999;assert.ok(!plot(0));
  u=player(JSON.parse(JSON.stringify(u)));t++;assert.ok(plot(0));
  assert.ok(offer(u,32,1).owned);assert.equal(u.farm.stock[0],1);
  assert.ok(tend(u,1,'meal',0));assert.equal(u.farm.food,0);
@@ -95,9 +95,9 @@ test('Saved crops mature once and individual pet levels unlock farming skills, p
   if(j===1){
    assert.ok(tend(u,1,'sprinkle',0,0,t));assert.ok(!tend(u,1,'sprinkle',0,0,t));
    assert.ok(!u.farm.plots[1].watered);
-   assert.equal(u.farm.plots[0].ready,t+108000)
+   assert.equal(u.farm.plots[0].ready,t+360000)
   }
-  t+=216000;
+  t+=720000;
   if(u.farm.plots.length<6)assert.ok(!tend(u,1,'collect',0,0,t));
   for(let i=0;i<3;i++)assert.ok(plot(i));
   while(petLevel(u,1)<10&&u.farm.stock[2])assert.ok(tend(u,1,'meal',2,0,t))
@@ -105,19 +105,19 @@ test('Saved crops mature once and individual pet levels unlock farming skills, p
  assert.equal(evolution(u,1),9);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
  assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(!offer(u,32,12).owned&&!offer(u,32,13).owned);
  assert.ok(tend(u,1,'replant',0,0,t));
- t+=216000;
+ t+=720000;
  assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
  assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
- assert.equal(u.coins,0);assert.equal(u.xp,107)
+ assert.equal(u.coins,0);assert.equal(u.xp,200)
 });
 
 test('Harvest preserves ripe crops at capacity, spends real stock on orders and upgrades the barn',async()=>{
  const {player}=await import('../public/player.js');
  const {tend,capacity,stored}=await import('../public/farm.js');
- const u=player({farm:{nursery:2,hatched:[1],harvests:5,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
+ const u=player({farm:{nursery:2,hatched:[1],harvests:9,scoreRule:1,stock:[23],fed:{1:14},plots:[{crop:0,ready:1},{crop:2,ready:2}]}});
  assert.ok(!tend(u,1,'collect'));
  assert.ok(tend(u,1,'plot',0));
- assert.equal(u.farm.harvests,6);
+ assert.equal(u.farm.harvests,10);
  assert.equal(u.farm.plots.length,6);
  assert.equal(stored(u.farm),capacity(u.farm));
  assert.ok(!tend(u,1,'plot',1));
@@ -154,24 +154,23 @@ test('The bakery finishes jobs in order across reloads and grants each portion o
  assert.ok(!act('take',56000))
 });
 
-test('Advanced eggs require two trained pets, trips keep their original pet, and both survive save and reload',async()=>{
+test('An egg below the red grade hatches without trained parents, trips keep their original pet, and both survive save and reload',async()=>{
  const {player}=await import('../public/player.js');
  const {tend}=await import('../public/farm.js');
  const {validEconomy}=await import('../worker/economy.js');
  const before=player({farm:{nursery:2,hatched:[1,2],harvests:9,fed:{1:2},stars:6,stock:[0,0,0,0,0,0,1]}});
  let u=structuredClone(before);
  const act=(op,t=0,id=1)=>tend(u,id,op,op==='breed'?5:0,0,t);
- assert.ok(!act('breed'));
  assert.ok(!act('helper',0,14));
  assert.ok(tend(u,2,'meal',6,0,0));
  assert.ok(act('breed'));assert.ok(!act('breed'));
  assert.equal(u.farm.stars,1);
  assert.ok(act('travel'));assert.ok(!act('travel',0,2));
  u=player(JSON.parse(JSON.stringify(u)));
- assert.ok(!act('hatch',107999));assert.ok(act('hatch',108000));
+ assert.ok(!act('hatch',431999));assert.ok(act('hatch',432000));
  assert.equal(u.farm.helper,2);assert.equal(u.farm.trip.id,1);
  for(const id of [1,2,6])assert.ok(offer(u,32,id).owned);
- assert.ok(!act('hatch',108001));assert.ok(!act('breed',108001));
+ assert.ok(!act('hatch',432001));assert.ok(!act('breed',432001));
  assert.ok(!act('return',143999,6));assert.ok(act('return',144000,6));
  assert.equal(u.farm.helper,1);
  assert.equal(u.farm.stars,3);assert.ok(!act('return',144001,6));

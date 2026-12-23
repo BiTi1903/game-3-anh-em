@@ -2,7 +2,7 @@ import {present} from './frame-meter.js';
 import {pickups,effects} from './bloom-items.js';
 export {guide} from './bloom-items.js';
 export {newSeed} from './bloom-rules.js';
-import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js';
+import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js';
 import {portrait3d} from './doll.js';
 import {offscreen} from './preview-queue.js';
 import {frameBudget} from './frame-budget.js';
@@ -115,13 +115,15 @@ export function drawPreviews(root,seed){
 }
 let drawing;
 export function bloomGame(){
- let game,stop,paused=false,sequence=0,dx=0,dy=0;
+ let game,opening,followed,stop,paused=false,sequence=0,dx=0,dy=0;
  // A portrait screen rotates the board clockwise, never the labels or controls.
  const localInput=()=>innerWidth<innerHeight?[dy,-dx,0,0,0,0,sequence]:[dx,dy,0,0,0,0,sequence];
  function startGame({members,me,owner,getPlayers,end,tone,map,seed}){
   const team=members.slice();
   if(team.length===1)for(let i=1;i<4;i++)team.push({id:i,name:names[i],hero:i%2,look:[],bot:true});
   game=bloomWorld(map,team,seed);
+  // The host's clock counts, also when it plays under newer numbers.
+  opening=game.time;followed=false;
   const root=document.getElementById('battle'),board=document.createElement('canvas'),ctx=board.getContext('2d');
   board.id='bloomBoard';board.setAttribute('aria-label',bloomMaps[map][0]);root.classList.add('bloom');root.append(board);
   const hp=root.querySelector('#health'),timer=root.querySelector('#time');
@@ -259,7 +261,7 @@ export function bloomGame(){
     for(let j=0;j<5;j++)circle(ctx,u+r*.29*Math.sin(j*1.257),v+r*.16+r*.29*Math.cos(j*1.257),r*.2,'#ff93bc');
     circle(ctx,u,v+r*.16,r*.2,'#ffed89');
     ctx.save();ctx.beginPath();ctx.lineWidth=Math.max(2,k*.074);ctx.strokeStyle=b.left<=1050?'#fff29a':'#9cfff4';
-    ctx.arc(u,v,r*1.15,-Math.PI/2,Math.PI*(b.left*2/2090-.5));ctx.stroke();
+    ctx.arc(u,v,r*1.15,-Math.PI/2,Math.PI*(b.left*2/Math.max(bloom.fuse,b.left)-.5));ctx.stroke();
     if(b.left<1050&&k>=20){
      circle(ctx,u,v,k*.304,'#69213e');
      ctx.fillStyle='#fff8da';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -297,11 +299,11 @@ export function bloomGame(){
     ctx.globalAlpha=p.cloak?.42:p.safe?.66+.26*Math.sin(now*.021):1;
     ctx.drawImage(portraits.get(p.id),u-r/2,v-r*.82-(p.move?Math.sin(now*.02)*k*.075:0),r,r);
     ctx.globalAlpha=1;
-    if(g.time<146000&&k<37){
+    if(g.time<opening-4000&&k<37){
      for(let j=0;j<p.hp;j++)circle(ctx,u+(j-(p.hp-1)/2)*5,v+k*.49,2.2,p.id===me?'#fffca6':'#ff8497');
      continue
     }
-    if(!reduce)ctx.globalAlpha=k<37?Math.max(0,Math.min(1,(g.time-146000)/700)):1;
+    if(!reduce)ctx.globalAlpha=k<37?Math.max(0,Math.min(1,(g.time-opening+4000)/700)):1;
     const label=team.find(q=>q.id===p.id)?.name||'';
     ctx.font='bold '+Math.max(12,Math.min(16,k*.44))+'px Nunito';ctx.textAlign='center';
     const len=Math.min(ctx.measureText(label).width+10,Math.max(65,k*3.5)),left=Math.max(3,Math.min(W-len-3,u-len/2));
@@ -310,7 +312,7 @@ export function bloomGame(){
     const labelY=above<Math.max(58,H*.02+46)?v+k*.56:above;
     tile(ctx,left,labelY,len,17,6,'#251c43db');ctx.fillStyle=p.id===me?'#ffed82':'white';ctx.fillText(label,left+len*.5,labelY+13,len-4);
     ctx.globalAlpha=1;
-    const lives=Math.max(2,p.hp);
+    const lives=Math.max(bloom.hp,p.hp);
     for(let j=0;j<lives;j++)tile(ctx,u+(j-lives/2)*k*.42+1,labelY+18,k*.42-2,4,2,j<p.hp?colors[p.id]:'#4b324c')
    }
    const self=g.p.find(p=>p.id===me),seconds=Math.ceil(g.time/1000);
@@ -360,7 +362,10 @@ export function bloomGame(){
  }
  return {startGame,stopGame:()=>stop?.(),pauseGame:v=>{paused=v},localInput,gameFrame:()=>game,
   receiveFrame(g){
-   if(!game||g?.boom!==game.boom||g.seed!==game.seed||g.w!==game.w||g.h!==game.h||g.time>game.time||!Array.isArray(g.tiles)||g.tiles.length!==game.w*game.h||!Array.isArray(g.p)||!Array.isArray(g.bombs)||!Array.isArray(g.flames))return;
-   if(g.p.every(p=>Number.isInteger(p?.id)&&game.p.some(q=>q.id===p.id)))game=g
+   if(!game||g?.boom!==game.boom||g.seed!==game.seed||g.w!==game.w||g.h!==game.h||followed&&g.time>game.time||!Array.isArray(g.tiles)||g.tiles.length!==game.w*game.h||!Array.isArray(g.p)||!Array.isArray(g.bombs)||!Array.isArray(g.flames))return;
+   if(g.p.every(p=>Number.isInteger(p?.id)&&game.p.some(q=>q.id===p.id))){
+    if(!followed)opening=Math.max(g.time,1);
+    followed=true;game=g
+   }
   }}
 }

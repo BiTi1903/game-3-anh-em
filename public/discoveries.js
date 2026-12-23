@@ -1,7 +1,7 @@
 import {options} from './closet.js';
 import {rank} from './growth.js';
 import {levelOf} from './experience.js';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,parentsNeeded,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
 import {outings} from './island-games.js';
 import {trialProgress} from './pet-trials.js';
 import {traits,petGrade} from './pet-traits.js';
@@ -26,7 +26,7 @@ function petGoal(f,id){
  if(canBreed(f,egg))return 'Đủ điều kiện · Vào tổ để ấp trứng';
  const goals=[];
  if(f.harvests<egg.need)goals.push(pointsText(f,egg.need));
- const parents=egg.parents.filter(k=>!f.hatched.includes(k)||petLevel({farm:f},k)<egg.level);
+ const parents=parentsNeeded(egg).filter(k=>!f.hatched.includes(k)||petLevel({farm:f},k)<egg.level);
  if(parents.length)goals.push(parents.map(k=>names[k]).join(' và ')+' cấp '+egg.level);
  for(const t of trialProgress(f,id))if(t.value<t.goal)goals.push(t.label+' '+t.value+'/'+t.goal);
  if(f.stars<egg.stars)goals.push('Thêm '+(egg.stars-f.stars)+' sao');
@@ -47,7 +47,7 @@ export function discoveryPage(user,page=discoveryLevel(user)){
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
    {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+' ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
     goal:more>0?pointsText(f,seed.need)+' để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
-   {kind:'Đảo',name:island.name,src:'haven-'+zone,story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
+   {kind:'Đảo',name:island.name,src:'haven-'+zone+'-'+(f.lodges[zone]?.rank||1),story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
     goal:open?'Đã mở đảo · '+f.layout[zone].length+'/'+island.pets.length+' loài':'Đón một Pet của đảo để mở, ví dụ '+names[island.pets[0]]+'.',target:'pets'}
   ]
  }

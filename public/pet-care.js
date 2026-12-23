@@ -6,7 +6,7 @@ import {eggName} from './discoveries.js';
 import {outings} from './island-games.js';
 import {traits,petDiet} from './pet-traits.js';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js';
+ crops,gates,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js';
 
 export function completedJobs(jobs,now){
  let count=0;
@@ -66,7 +66,7 @@ export function dishes(f,k,level,name,profile=false){
 export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face}){
   if(!level)return '';
   const {crop:seed}=habitats[zone];
-  const canAssign=!away(f,k)&&f.harvests>=2;
+  const canAssign=!away(f,k)&&f.harvests>=gates.cook;
   const activities=canAssign&&activityPet===k;
   const label=(f.discoveries[zone]===farmDay(serverNow())?'✓ ':'')+outings[zone];
   const switcher=canAssign?button('activities',activities?'Món ăn':'Hoạt động',k,false,'activityLink'):'';

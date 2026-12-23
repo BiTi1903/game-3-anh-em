@@ -2,7 +2,7 @@ import {welcomeFilm,firstTrailer} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress,mergePartial} from './save-merge.js';
 import {followServer} from './clock.js';
-import {site,loadSettings} from './site.js';
+import {site,loadSettings,configRev,followConfig} from './site.js';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
@@ -51,6 +51,8 @@ function progressData(user){
  return data
 }
 let baseline,session='',rev=0,dirty=false,status='',inFlight,timer,last='',cacheKey='',conflict=false,expired=false;
+// The settings revision behind actions kept from an earlier visit.
+let playedRev=null;
 export function roomHeaders(op){
  return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat')?{'X-Game-Session':session}:{}
 }
@@ -83,6 +85,7 @@ async function activate(r){
  const payment=data.battleReceipt;delete data.battleReceipt;
  baseline=JSON.stringify(progressData(player(data)));
  if(pending?.data&&pending.data.hero===data.hero){
+  if(Number.isSafeInteger(pending.config))playedRev=pending.config;
   if(payment?.rev===r.rev&&mergeBattle(pending.data,payment,pending.rev))pending.rev=r.rev;
   if(pending.rev===r.rev){data=pending.data;dirty=true;status='Đang tự động lưu tiếp tiến độ…'}
   else if(JSON.stringify(progressData(data))===JSON.stringify(progressData(pending.data)))remove(cacheKey);
@@ -260,7 +263,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
- const submit=progressSender(payload=>api('save',payload));
+ const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
+ const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
+ const newer=r=>followConfig(r.config,idle);
  let autoRecover=false,recoverTimer=0,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
  function onExpired(){
   if(expired&&kickedShown)return;
@@ -299,7 +304,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const el=document.querySelector('#syncNote');if(el)el.textContent=msg
  }
  function cache(){
-  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+'}')}
+  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}')}
   catch{toast('Không thể lưu tạm trên máy.')}
  }
  function save(){
@@ -322,7 +327,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   inFlight=submit(data,rev,steps,(i,n)=>update('Đang đồng bộ '+i+'/'+n+' thao tác…')).then(r=>{
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
-   if(dirty)cache();else remove(cacheKey);
+   if(dirty)cache();else{remove(cacheKey);playedRev=null}
+   newer(r);
    // The server replayed these actions under newer rules. Keep playing and
    // take its copy once this page is clean and back in the lobby.
    if(r.rebased)stale=pendingPull=true;
@@ -360,6 +366,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   pendingPull=false;lastPull=Date.now();
   const at=rev;
   const r=await api('latest',{rev:force||stale?0:at});
+  newer(r);
   if(!r.data||r.rev<at||expired){if(force){autoRecover=false;if(dirty)timer=setTimeout(upload,300)}return}
   const {player}=await loadPlayer();
   if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
