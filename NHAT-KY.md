@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Vườn Hộ Vệ thành game lớn: 50 màn, 15 cây, 15 quái, 5 trùm
+
+[PR 28](https://github.com/BiTi1903/game-3-anh-em/pull/28)
+
+biti yêu cầu nâng Vườn Hộ Vệ từ game nhỏ thành một game lớn, chơi kiểu giữ vườn theo làn, dùng cây và Pet của chính game.
+
+- **Nội dung mới.** 5 khu vườn, mỗi khu 10 màn và một luật riêng (Đồng Cỏ, Đồi Hoa Đào, Rừng Lá Thu, Suối Băng, Vườn Trăng). Có thêm kiểu màn xe hàng, bí lăn, kho cây có sẵn và trùm cuối khu. "Vườn vô tận" mở sau 5 màn, "Thử thách ngày" mở sau 3 màn.
+- **Cây và Pet.** 15 cây lấy từ 15 giống trồng ở Đảo Mây, trồng chồng cùng loại để lên 2 rồi 3 sao, dùng giọt sao để tung chiêu mạnh, nâng cấp lâu dài bằng hạt giống. Pet của người chơi canh từng làn, một Pet làm đội trưởng có chiêu riêng.
+- **Hình và nhân vật.** Toàn bộ quái, trùm, tên và bản đồ là vẽ mới bằng mã trong repo. Không chép mã, hình, âm thanh, tên hay nhân vật của game khác.
+- **Tệp.** `public/guard-data.js` (mọi con số và tên), `guard-rules.js` (luật chơi), `guard-progress.js` (sao, quà, kiểm bản lưu), `guard-art.js` (hình), `guard-pets.js` (Pet), `guard.js` và `guard.css` (màn hình).
+- **Bản lưu.** Thêm `guard` (sao, hạt giống, cấp cây, đội hình) và `guardBest`, `guardBestTime` cho BXH Game. Máy chủ kiểm trong `worker/economy.js`, gộp hai máy trong `public/save-merge.js`. Tài khoản cũ bắt đầu từ màn 1-1.
+- **Kiểm tra.** `tests/guard.test.mjs` (12 bài), `npm run test:ui:guard` (5 bài chơi bằng chạm ở bốn cỡ màn hình), người chơi tự động `tests/fixtures/guard-bot.mjs` thắng cả 50 màn, vài màn cuối khu cần nâng cấp cây trước.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu, nghe âm thanh bằng tai, lưu tài khoản trên máy chủ thật. Độ khó mới cân bằng bằng máy chơi tự động, chưa có người chơi thử. Không thay APK.
+
 ## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR 27)
 
 - **Pet ngũ sắc (`public/pet-prism.js`, `public/pet-aura.js`).** Vẽ lại Sư Ưng Hoàng Kim, Cá Đuối Thiên Hà, Kỳ Lân Ngọc Diệp, Long Ngư San Hô, Linh Miêu Nhật Thực: to hơn 20%, lông vảy đổi màu theo góc nhìn, vòng hào quang và bụi sao. Thêm bộ Tứ Linh: Thần Long Ngũ Sắc (Đài Sao), Kỳ Lân Thất Bảo (Đồi Cỏ May), Linh Quy Lưu Ly (Đầm Vỏ Ốc), Phượng Hoàng Ngũ Sắc (Nhà Lá Thu), có trứng, thử thách, kỹ năng và lời thoại riêng.
