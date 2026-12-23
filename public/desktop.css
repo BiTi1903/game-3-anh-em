@@ -1,0 +1,68 @@
+/* Computers and large tablets. On a wide screen a bar, a tab strip or a button is
+   only as wide as its words, a sheet ends where its content ends, and text and
+   cards stay in one centred column. Loaded last. Phones never read these rules:
+   one held sideways is wide enough but not tall enough. */
+@media(min-width:900px) and (min-height:470px){
+ /* Đảo Mây and Đảo Pet */
+ #modal .skyFarm:not(.atHome) nav{width:max-content;max-width:100%;justify-self:center;margin-inline:auto}
+ #modal .skyFarm nav button{flex:none;padding-inline:18px;font-size:15px}
+ #modal .skyFarm nav b:not([hidden]){right:2px}
+ #modal .skyFarm.deskMode .gardenPage:not(.field){align-self:start;justify-self:center;width:min(100%,1080px);max-height:100%;padding:16px 18px 18px}
+ #modal .skyFarm :is(.segments,.nurseryTabs){width:max-content;max-width:100%;margin-inline:auto}
+ #modal .skyFarm :is(.segments,.nurseryTabs) button{flex:none;min-width:120px;padding-inline:20px;font-size:14.5px}
+ #modal .skyFarm .gardenPage>button:not(.wanderer,.isle){display:flex;width:max-content;min-width:200px;min-height:44px;margin:4px auto 12px;padding-inline:22px;align-items:center;justify-content:center}
+ .skyFarm .orderList{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+ #modal .skyFarm .orderList article{padding:14px}
+ .skyFarm .pastGoals{margin-top:12px}
+ .skyFarm .pastGoals summary{width:max-content;padding-inline:18px;margin-inline:auto}
+ .skyFarm .pastGoals[open] summary{margin-bottom:10px}
+ .skyFarm .pastGoals[open]{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ .skyFarm .pastGoals[open]>summary{grid-column:1/-1}
+ .farmStock{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+ #modal .skyFarm .recipeGrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+ #modal .skyFarm .recipeGrid article{padding:12px}
+ .stockHead progress{max-width:320px}
+
+ /* Đảo San Hô */
+ #tableGames .lagoon .bar,#tableGames .lagoon.smallSchool .bar{width:max-content;max-width:100%}
+ #tableGames .lagoon .bar button{flex:none;padding-inline:18px;font-size:15px}
+ #tableGames .lagoon dialog:has(.reefNav){width:min(94vw,860px);max-width:none;padding:0 18px 18px}
+ /* The sheet keeps one height, so the tabs stay under the pointer. */
+ #tableGames .lagoon dialog:has(.reefTabs){height:min(580px,94dvh)}
+ .lagoon .reefTabs{width:max-content;max-width:100%;justify-self:center}
+ #tableGames .lagoon .reefTabs{grid-template-columns:repeat(var(--tabs,6),auto)}
+ #tableGames .lagoon .reefTabs button{padding-inline:11px}
+ #tableGames .lagoon .reefShelves{width:max-content;max-width:100%;grid-template-columns:repeat(4,auto)}
+ #tableGames .lagoon .reefShelves.lights{grid-template-columns:repeat(3,auto)}
+ #tableGames .lagoon .reefShelves button{padding-inline:20px}
+ .lagoon .schoolLayout{column-gap:18px}
+ .lagoon .reefShop,.lagoon .specimens{gap:12px}
+ #tableGames .lagoon .reefItem button{width:max-content;min-width:112px;justify-self:center;padding-inline:14px}
+ #tableGames .lagoon .pairCard{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:10px 14px 10px 10px}
+ .lagoon .pairCard .hybridTag{grid-column:1/-1}
+ #tableGames .lagoon .pairCard button[data-reef=breed]{width:auto;min-width:138px;padding-inline:14px}
+ .lagoon .diveRoutes{gap:12px}
+ .lagoon .diveRoutes .seabed{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:14px}
+ .lagoon .seabed :is(.diveTitle,.survey){grid-column:1/-1}
+ #tableGames .lagoon .seabed>button{padding-inline:16px}
+ #tableGames .lagoon :is(.speciesWays>button,.fishEvolveCard [data-reef=evolve],.fishEvolveCard [data-reef=tab]){width:max-content;min-width:200px;justify-self:center;align-self:center;padding-inline:18px}
+
+ /* Panels opened from the lobby */
+ #modal:not(.farmView,.custom10,.panSheet) .body>.primary,
+ #modal:not(.farmView,.custom10,.panSheet) .body :is(.cardForm,.kitchenStart)>.primary{display:flex;width:max-content;min-width:min(100%,250px);max-width:100%;margin-inline:auto;padding-inline:22px}
+ /* Long lists read in two columns instead of one tall, narrow strip. */
+ #modal:has(.preferences,.gunPanel,.questPanel,.journeyPanel,.guide){width:min(94vw,860px)}
+ #modal :is(.gunPanel,.questPanel){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ #modal .preferences,#modal .body>.guide{display:block;columns:2;column-gap:14px}
+ #modal .preferences>*{break-inside:avoid;margin:0 0 14px}
+ #modal .body>.guide{column-gap:32px}
+ #modal .guide p{break-inside:avoid}
+ .journeyPanel .expList ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+ #modal .gunPanel [data-act=toggleGun].primary{width:max-content;min-width:200px;margin-inline:auto;padding-inline:22px}
+ .questPanel>section:first-child{display:flex;flex-wrap:wrap;gap:8px}
+ .questPanel>section:first-child>:not(.primary){flex:1 0 100%}
+ #modal .questPanel>section:first-child>.primary{flex:1 1 auto;width:auto;margin:0;padding-inline:12px;font-size:14px}
+ .mapActions,.mazeMenu .raceBtns{justify-content:center}
+ .mapActions .primary,.mazeMenu .raceBtns button{flex:none;width:auto;min-width:180px;padding-inline:24px}
+ #lobby aside{justify-self:end;width:min(100%,280px)}
+}

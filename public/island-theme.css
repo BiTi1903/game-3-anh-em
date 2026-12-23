@@ -29,7 +29,9 @@ body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.y
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:#f6cb73;color:#462510}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
-body #colorGame,body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
+/* A plain, neutral ground, so nothing behind the tiles pulls the eye or shifts a hue. */
+body #colorGame{background:#26343a}
+body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
 body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
 body #modal:not(.farmView) .modal-head{outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}

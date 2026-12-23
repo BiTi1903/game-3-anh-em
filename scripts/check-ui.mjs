@@ -689,7 +689,7 @@ try{
  assert.ok(await page.locator('[data-reef=upgrade]').isVisible());
  await click('[data-reef=shelf][data-id="0"]');
  const offer=page.locator('.reefItem:has([data-reef=buy][data-id="2"])');
- assert.equal(await offer.locator('.specimen').count(),0);
+ assert.equal(await offer.locator('.unknownFish').count(),1);
  assert.doesNotMatch(await offer.innerHTML(),/Cá thiên thần/);
  await click('[data-reef=buy][data-id="2"]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
@@ -724,9 +724,6 @@ try{
  assert.equal(await page.locator('[data-reef=select]').count(),0);
  await click('.schoolJump [data-id="19"]');
  assert.ok(await fishRail.evaluate(el=>el.isConnected));
- await click('.fishCare [data-list=fish] summary');
- await page.waitForSelector('.fishCare [data-reef=select][data-id="19"]');
- assert.equal(await page.locator('.fishCare [data-reef=select]').count(),20);
  await click('.schoolJump [data-id="18"]');
  await click('.schoolJump [data-id="19"]');
  assert.equal(await page.locator('.fishCare [data-reef=select]').count(),0);

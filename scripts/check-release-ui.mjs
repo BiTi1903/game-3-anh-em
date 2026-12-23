@@ -249,7 +249,7 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'[data-reef=library]');
  const fish=p.locator('.specimens button');
  await ordered(fish,'tier');
- assert.ok(await p.locator('.specimens .unseen .unknownFish svg').count()>0);
+ assert.ok(await p.locator('.specimens .unseen .unknownFish').count()>0);
  assert.ok(await p.locator('.specimens .unseen[data-tier="3"]').count()>0);
  await tap(p,'[data-reef=tab][data-id="2"]');
  await p.waitForSelector('.pairCard .r-pearl');
@@ -284,11 +284,15 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'[data-reef=close]');
  await tap(p,'.bar [data-reef=shop]');
  const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
- assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích|specimen|baseFish/);
- assert.match(await unknown.innerText(),/Hiếm\s+Chưa gặp\s+216 ngọc/);
+ assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích/);
+ assert.match(await unknown.innerText(),/Bí ẩn\s+Chưa gặp\s+216 ngọc/);
  assert.ok(await unknown.locator('button').isEnabled());
- assert.equal(await p.locator('.reefItem.unseen .specimen').count(),0);
- assert.equal(await p.locator('.reefItem .specimen').count(),5);
+ assert.equal(await unknown.locator('.eggName[data-grade="1"],.unknownFish .specimen').count(),2);
+ const sold=p.locator('.reefItem');
+ assert.equal(await sold.locator('.unknownFish').count(),await p.locator('.reefItem.unseen').count());
+ // This tank holds every species, so nothing is left for a later level.
+ assert.equal(await sold.count(),35);
+ assert.equal(await p.locator('.shopLater').count(),0);
  assert.ok(await p.locator('.reefItem.unseen').filter({hasText:'vỏ ốc'}).count()>0);
  await tap(p,'[data-reef=shelf][data-id="1"]');
  const balance=(await save(p)).aquarium.pearls;

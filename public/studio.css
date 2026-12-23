@@ -28,7 +28,7 @@
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
 #colorGame .hueTitle{flex:0 1 auto;white-space:nowrap;min-width:0}
 #colorGame .hueBar [data-hue=pause]{min-width:39px;padding:5px}
-#colorGame:has(.colorStage) .hueOverlay:not([hidden]){background:#081f46}
+#colorGame:has(.colorStage) .hueOverlay:not([hidden]){background:#26343a}
 @media(max-width:375px){
  #colorGame .hueBar{padding:5px 3px;gap:2px}
  #colorGame .hueBar :is(.hueTime,.hueProg,.hueTitle b,button){font-size:12px;padding-inline:3px;white-space:nowrap}
