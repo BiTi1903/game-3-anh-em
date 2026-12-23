@@ -14,12 +14,12 @@ function replay(before,user,end=now){
 }
 
 test('Carrots alone stop at two terraces. Meeting objectives never shifts the extra pots',()=>{
- const user={farm:gardenState({harvests:17,growth:299,expanded:[0],plots:Array(6).fill(null).concat({crop:1,ready:now+80000})})};
+ const user={farm:gardenState({harvests:79,scoreRule:1,expanded:[0],plots:Array(6).fill(null).concat({crop:1,ready:now+80000})})};
  assert.ok(tend(user,0,'plot',0,0,now));
- assert.ok(tend(user,0,'plot',0,0,now+15000));
+ assert.ok(tend(user,0,'plot',0,0,now+60000));
  assert.equal(tiers(user.farm),2);
- assert.ok(tend(user,0,'breed',0,0,now+15000));
- assert.ok(tend(user,0,'hatch',0,0,now+26000));
+ assert.ok(tend(user,0,'breed',0,0,now+60000));
+ assert.ok(tend(user,0,'hatch',0,0,now+108000));
  assert.equal(tiers(user.farm),3);
  assert.equal(user.farm.plots[9].crop,1);
  assert.equal(tiers(gardenState({harvests:75})),5);
@@ -61,12 +61,12 @@ test('Gilding an existing pet keeps its levels, and repeated care has a per-game
 });
 
 test('Breeding carries the most bonded parent and can be replayed on the Worker',async()=>{
- const before={farm:gardenState({harvests:6,stars:2,nursery:2,hatched:[1,2],fed:{1:2,2:2},affection:{2:8}})};
+ const before={farm:gardenState({harvests:12,stars:5,nursery:2,hatched:[1,2],fed:{1:2,2:2},affection:{2:8}})};
  const user={...copy(before),_steps:[]};
  assert.ok(tend(user,1,'breed',5,0,now));
- assert.ok(tend(user,1,'hatch',0,0,now+60000));
+ assert.ok(tend(user,1,'hatch',0,0,now+432000));
  assert.equal(user.farm.kin[6],2);
- assert.ok(await replay(before,user,now+60000))
+ assert.ok(await replay(before,user,now+432000))
 });
 
 test('A full island can be rearranged without losing a purchased upgrade or charging twice',async()=>{
@@ -104,15 +104,15 @@ test('One filter cycle feeds the whole tank in four actions, preserving reserved
 test('Farm sweeps, gifts and timer guards can be validated without player database writes',async()=>{
  const user={_steps:[]};
  assert.ok(sweep(user,0,0,2,0,now));
- assert.ok(sweep(user,0,0,2,0,now+16000));
- assert.ok(await replay(null,user,now+16000));
+ assert.ok(sweep(user,0,0,2,0,now+60000));
+ assert.ok(await replay(null,user,now+60000));
  const item={id:'20000-0123456789',kind:'gift'};
- receiveGifts(user,[item],now+16000);
+ receiveGifts(user,[item],now+60000);
  const db={prepare:()=>({bind:()=>({first:async()=>({mail:JSON.stringify([JSON.stringify(item)])})})})};
  const {_steps:steps,...data}=copy(user);
- assert.ok(await validWorld(db,'1',null,data,steps,now+16000,now));
+ assert.ok(await validWorld(db,'1',null,data,steps,now+60000,now));
  steps[3][0]=now;
- assert.ok(!await validWorld(db,'1',null,data,steps,now+16000,now));
+ assert.ok(!await validWorld(db,'1',null,data,steps,now+60000,now));
  assert.ok(!await validWorld(null,'1',null,{farm:{stars:10},aquarium:{pearls:20}}))
 });
 
@@ -138,7 +138,7 @@ test('A small clock offset on a phone does not block a meal or the next cloud sa
 
 test('Sweeping an extra row across a terrace unlock matches individual harvests and replay order',()=>{
  const ripe={crop:0,start:now-17000,ready:now-2000};
- const batch={_steps:[],farm:gardenState({nursery:2,hatched:[1],harvests:17,growth:299,expanded:[0],
+ const batch={_steps:[],farm:gardenState({nursery:2,hatched:[1],harvests:79,scoreRule:1,expanded:[0],
   plots:[...Array(6).fill(null),ripe,ripe,ripe]})};
  const single=structuredClone(batch);
  assert.ok(sweep(batch,0,8,6,0,now));

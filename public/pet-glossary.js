@@ -1,7 +1,8 @@
 import {art,farmIcon} from './farm-art.js';
 import {button} from './farm-controls.js';
 import {work} from './farm-numbers.js';
-import {crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js';
+import {petNames} from './pet-names.js';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
@@ -16,6 +17,8 @@ const shortcuts={seeds:'seedGuide'};
 export function glossary(f,open){
  const relicRoute=routes[2],firstRank=lodging.stars.findIndex(n=>n>0);
  const trade=kind=>foodTrades.filter(t=>t.kind===kind).map(t=>['Đổi phần ăn',t.food+' phần ăn đổi '+t.label.replace('+',''),'mill']);
+ // Lower grades hatch without parents now, so name the pets that cannot turn.
+ const plain=eggs.filter(e=>!e.parents.length).map(e=>petNames[e.pet]);
  const glint=Object.values(f.shards).reduce((a,b)=>a+b,0);
  return [
   {name:'Sao',icon:art('star'),have:f.stars,what:'Dùng để ấp trứng, nâng đảo, nâng xưởng và thức tỉnh Pet.',ways:[
@@ -34,9 +37,9 @@ export function glossary(f,open){
    what:'Quả trứng báu, dùng để có Pet Ánh kim nhanh hơn. Trứng này không ấp được.',ways:[
    ['Cách kiếm','Mỗi chuyến thám hiểm '+relicRoute.name+' mang về 1 quả. Pet cần cấp '+relicRoute.level+'.','trips'],
    ['Cách dùng 1','Mở hồ sơ Pet, bấm ✦ Ánh kim để đổi 1 quả thay cho '+gilding.shards+' mảnh.'],
-   ['Cách dùng 2','Để dành khi ấp trứng Pet có cha mẹ. Tỉ lệ nở ra Pet Ánh kim tăng từ '+gilding.chance+'% lên '+gilding.relicChance+'%. Chỉ mất trứng khi nở ra Ánh kim.']]},
+   ['Cách dùng 2','Để dành khi ấp trứng. Tỉ lệ nở ra Pet Ánh kim tăng từ '+gilding.chance+'% lên '+gilding.relicChance+'%. Chỉ mất trứng khi nở ra Ánh kim.']]},
   {name:'Pet Ánh kim',icon:'<i class="glintMark" aria-hidden="true">✦</i>',have:f.variants.length,
-   what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Chỉ Pet có cha mẹ mới hóa Ánh kim được.',ways:[
+   what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Mọi Pet nở từ trứng đều hóa được'+(plain.length?', trừ '+plain.join(', '):'')+'.',ways:[
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
   {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, nấu món cho cá và đổi quà.',ways:[

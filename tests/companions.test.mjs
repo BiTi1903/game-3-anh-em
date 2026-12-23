@@ -26,7 +26,7 @@ test('Each species trains its own final skill, garden and meal, with one authori
   assert.ok(species[path.fish]);
   abilities.add([path.fish,path.kind,path.crop].join('/'));
   const raw={nursery:2,hatched:[k],fed:{[k]:65},awakened:[k],mastery:{[k]:3},affection:{[k]:75},stars:60,food:80,foodRule,
-   harvests:300,plots:[{crop:fav,ready:now}],replant:false,[path.task]:path.goal-1};
+   harvests:99000,scoreRule:1,plots:[{crop:fav,ready:now}],replant:false,[path.task]:path.goal-1};
   const farm=gardenState(raw);
   assert.equal(petUpgrade(farm,k).available,false);
   assert.equal(tend({farm},k,'mastery',4,0,now),false);

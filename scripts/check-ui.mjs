@@ -204,7 +204,7 @@ try{
  };
  assert.equal(await page.locator('nav [data-farm=tab][data-lock]:visible').count(),3);
  await locked('nav [data-farm=tab][data-index="1"]');
- assert.match(await page.locator('.farmNotice').innerText(),/1 chậu/);
+ assert.match(await page.locator('.farmNotice').innerText(),/1 điểm vườn/);
  await reachable('[data-farm=plot][data-guided]');
  await click('[data-farm=guide]');await click('[data-farm=coach][data-index="0"]');
  assert.equal(await page.locator('.playGuide').count(),0);
@@ -316,8 +316,8 @@ try{
   user.aquarium={version:2,rank:1,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('harvestNine')){
    user.islandSeason=1;user.tasksDone=0;delete user.daily;
-   // Eight carrots add 120 growing seconds, crossing the rank-3 gate at 25 points.
-   user.farm={nursery:2,harvests:24,growth:2895,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
+   // Eight carrots pay a point each, crossing the rank-3 gate at 500 points.
+   user.farm={nursery:2,harvests:492,scoreRule:1,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
   }
   if(sessionStorage.getItem('fullSchool')){
    user.aquarium.rank=3;user.aquarium.rations={rule:1,free:20,at:Date.now()};
@@ -771,8 +771,7 @@ try{
  await click(harvest);
  const cropState=await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).farm);
  assert.equal(cropState.log.harvests,8);
- assert.equal(cropState.harvests,25);
- assert.equal(cropState.growth,15);
+ assert.equal(cropState.harvests,500);
  assert.equal(cropState.stock[0],8);
  assert.equal(cropState.plots.filter(Boolean).length,1);
  assert.ok(cropState.plots[3]);

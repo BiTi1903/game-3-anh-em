@@ -138,7 +138,7 @@ async function gardenVisit(db,d,uid,me,now){
    FROM player_saves WHERE id=?`,target);
   const f=gardenState(JSON.parse(saved?.garden||'null'));
   const sent=await sql("SELECT 1 AS done FROM rooms WHERE code=?",code);
-  const {plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants}=f;
+  const {plots,harvests,scoreRule,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants}=f;
   // Only show accessories actually equipped. Keep bond scores, aliases,
   // private balances and unhatched preferences out of the guest snapshot.
   const choices=JSON.parse(saved?.charms||'{}'),charms={};
@@ -150,7 +150,7 @@ async function gardenVisit(db,d,uid,me,now){
   const fish=tank.fish.filter(f=>f.key!==tank.dive?.key).map(({id,form,mark,rare,meals},key)=>
    ({id,key,form,mark,rare,meals:Math.min(15,meals)}));
   const reef={fish,rank:tank.rank,decor:tank.decor,theme:tank.theme,region:tank.region};
-  return answer({reef,charms,farm:{nursery:2,plots,harvests,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants},sent:!!sent})
+  return answer({reef,charms,farm:{nursery:2,plots,harvests,scoreRule,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants},sent:!!sent})
  }
  if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
  const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
@@ -161,7 +161,7 @@ async function gardenVisit(db,d,uid,me,now){
   code,now,'garden:'+d.target,JSON.stringify(gift));
  if(!sent)return error('Bạn đã giúp vườn này hôm nay.',409);
  await db.prepare("DELETE FROM rooms WHERE phase='plaza' AND code GLOB 'garden:*' AND touched<?").bind(start).run();
- return answer({sent:true})
+ return answer({sent:true,day})
 }
 export async function plazaRoom(req,db,d){
  const uid=await sessionId(req,db);

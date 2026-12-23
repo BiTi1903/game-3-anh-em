@@ -69,7 +69,7 @@ test('Habitat order persists, excludes visitors and auto-fills newly hatched res
  assert.equal(tend(u,1,'swap',3),false);
  assert.ok(tend(u,1,'swap',2));
  assert.ok(tend(u,1,'breed',2,0,100));
- assert.ok(tend(u,1,'hatch',0,0,100000));
+ assert.ok(tend(u,1,'hatch',0,0,200000));
  u=reload(u);
  assert.deepEqual(u.farm.layout[0],[2,1,3])
 });
@@ -96,19 +96,19 @@ test('Island upgrades require residents and stars, with offline income capped at
  u=resident([1,2],{stars:7});assert.equal(tend(u,1,'buildIsland',0),false)
 });
 test('Sweeping either way uses one action on one row, respecting storage and existing crops',()=>{
- const u=player({farm:{harvests:6,nursery:2}});
+ const u=player({farm:{harvests:20,scoreRule:1,nursery:2}});
  assert.ok(sweep(u,0,2,0,0,100));
  assert.equal(sweep(u,0,1,3,0,100),false);
  assert.equal(sweep(u,0,0,2,0,101),false);
  u.farm.plots[1]=null;
- u.farm.plots[2].ready=24000;
- assert.ok(sweep(u,0,0,2,0,15100));
+ u.farm.plots[2].ready=90000;
+ assert.ok(sweep(u,0,0,2,0,60100));
  assert.deepEqual(u.farm.plots.slice(0,2),[null,null]);
- assert.equal(u.farm.harvests,6);assert.equal(u.farm.growth,15);
- assert.ok(sweep(u,0,0,2,1,15500));
+ assert.equal(u.farm.harvests,21);
+ assert.ok(sweep(u,0,0,2,1,60500));
  assert.equal(u.farm.plots[2].crop,0);
  u.farm.stock[0]=23;
- assert.ok(sweep(u,0,2,0,1,90000));
+ assert.ok(sweep(u,0,2,0,1,300500));
  assert.equal(u.farm.stock[0],24);
  assert.ok(u.farm.plots[0]&&u.farm.plots[1])
 });

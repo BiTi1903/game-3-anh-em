@@ -5,26 +5,28 @@ import {outing} from './island-games.js';
 import {lifeTask} from './growth.js';
 import {farmExp} from './experience.js';
 import {recordStep,drawFor} from './activity.js';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js';
 import {dishes,foodRule} from './fish-food.js';
 import {numbers} from './numbers.js';
 
 import {aquarium} from './aquarium.js';
-import {catalog,pointCost} from './farm-catalog.js';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js';
 import {derive} from './numbers.js';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
  growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js';
-export {eggs,pointCost,requests,freight,speedups,foodTrades,levels,routes,habitats};
+export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
 export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
-export const farmNeeds=[0,1,3,0,2];
-const unlockAt={mill:1,cook:2,claim:2,work:2,deliver:3,customer:3,upgrade:3,oven:3,build:3,millBuild:12};
+// The gate behind each tab and each action. The points are in the catalog.
+const tabGates=[null,'mill','deliver',null,'cook'];
+export const tabNeed=index=>gates[tabGates[index]]||0;
+const gateOf={mill:'mill',cook:'cook',claim:'cook',work:'cook',deliver:'deliver',customer:'deliver',upgrade:'deliver',oven:'deliver',build:'deliver',millBuild:'press'};
 export function farmAccess(farm,action,index=0){
- if(action==='tab')return farm.harvests>=farmNeeds[index];
+ if(action==='tab')return farm.harvests>=tabNeed(index);
  if(action==='cook'&&(!recipes[index]||farm.harvests<recipes[index].need))return false;
- return farm.harvests>=(unlockAt[action]??0)
+ return farm.harvests>=(gates[gateOf[action]]??0)
 }
 export const terraces=catalog.terraces;
 export const improveCost=i=>land.improve[i];
@@ -85,20 +87,11 @@ export function boostTargets(f,now){
  return list.filter(t=>t.ready>now).sort((a,b)=>b.ready-a.ready)
 }
 export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boosts||0:0);
-// farm.harvests is the garden score behind every gate. The first six pots
-// score one each. Later points cost growing time, so a slow crop is worth
-// more than a quick one. Saves keep every point earned under the old rule.
-function addGrowth(f,seconds){
- if(f.harvests<6){f.harvests++;return}
- f.growth=(f.growth||0)+seconds;
- while(f.growth>=pointCost(f.harvests)){f.growth-=pointCost(f.harvests);f.harvests++}
-}
-export function pointsLeft(f,goal){
- const part=f.harvests<goal&&f.growth?f.growth/pointCost(f.harvests):0;
- return Math.max(0,Math.ceil((goal-f.harvests-part)*10-1e-9)/10)
-}
-export const pointsText=(f,goal)=>goal<=6?'Hái thêm '+Math.max(0,goal-f.harvests)+' chậu':
- 'Thêm '+String(pointsLeft(f,goal)).replace('.',',')+' điểm vườn';
+// farm.harvests is the garden score behind every gate. Each crop pays its own
+// points from the catalog, and so does helping a friend.
+export const pointsLeft=(f,goal)=>Math.max(0,goal-f.harvests);
+export const points=n=>n.toLocaleString('vi-VN');
+export const pointsText=(f,goal)=>'Thêm '+points(pointsLeft(f,goal))+' điểm vườn';
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
  return 1+Number(floor===4)+Number(farm.research[p.crop]>=3)+Number(!!extra)
@@ -220,7 +213,7 @@ export function tasks(f,now=serverNow(),tank){
  const best=Math.max(0,...Object.values(f.fed));
  const steps=(...list)=>list.filter(Boolean).length;
  const welcome=steps(f.harvests,f.hatched.length,tank?.fish?.some(a=>a.meals>0)||tank?.reserve?.some(a=>a.meals>0));
- const keeper=steps(f.harvests>=6,f.hatched.length>=2,tank?.seen?.length>=3);
+ const keeper=steps(f.harvests>=gates.crate,f.hatched.length>=2,tank?.seen?.length>=3);
  const voyager=steps(f.cargoCount,f.jobs,tank?.visits?.some(Boolean));
  const total={...f,welcome,keeper,voyager,varieties:f.research.filter(Boolean).length,reef:tank?.seen?.length,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
  return [...story,...daily,...milestones].map(([name,key,goal,stars,food],i)=>{
@@ -252,7 +245,6 @@ export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
 // Extension IDs 0–4 are the original second rows. Each later set of
 // five adds another row without moving plants or renumbering pot upgrades.
 const stride=5;
-export const gardenLevels=[0,6,25,75];
 export const gardenRank=f=>gardenLevels.filter(goal=>f.harvests>=goal).length;
 export const tierRows=(f,n)=>1+f.expanded.filter(id=>id%stride===n).length;
 export const potKey=(f,i)=>i<tiers(f)*3?i:3*(stride+f.expanded[Math.floor(i/3)-tiers(f)])+i%3;
@@ -265,7 +257,7 @@ export function rowStart(f,n,row=0){
 export function expansionPlan(f,n){
  const row=tierRows(f,n);
  if(n>=tiers(f)||row>=gardenLevels.length)return null;
- const need=Math.max(floors[n]+6,gardenLevels[row]),cost=expansionCost(n)*row;
+ const need=Math.max(gates.widen[n],gardenLevels[row]),cost=expansionCost(n)*row;
  return {id:n+stride*(row-1),row,cost,need,available:f.harvests>=need&&f.stars>=cost}
 }
 // Never collect or spend resources automatically when following a shortcut.
@@ -313,11 +305,13 @@ export function visitor(f,now){
 const stamp=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const count=n=>Number.isSafeInteger(n)&&n>0?Math.min(999999,n):0;
 const flags=(list,max)=>Array.from({length:max},(_,i)=>i).filter(i=>Array.isArray(list)&&list.includes(i));
+const helpKey=/^\d{5}-[0-9a-f]{10}$/;
 export function gardenState(raw={}){
  raw=raw||{};
- const harvests=count(raw.harvests);
+ const harvests=gardenScore(raw);
  const unlocked=tiers({harvests});
- const base=raw.opened?Math.min(unlocked,Math.max(1,count(raw.opened))):unlocked;
+ // A floor stays open when the owner raises its goal later.
+ const base=raw.opened?Math.min(floors.length,Math.max(1,count(raw.opened))):unlocked;
  const expanded=[];
  for(const id of Array.isArray(raw.expanded)?raw.expanded:[]){
   if(Number.isInteger(id)&&id>=0&&id<stride*(gardenLevels.length-1)&&id%stride<base&&
@@ -404,10 +398,11 @@ export function gardenState(raw={}){
  const batch=raw.cargo;
  const cargo=job(batch,freight)&&[1,2].includes(batch.step)?{...copy(batch),step:batch.step}:null;
  const mail=Array.isArray(raw.mail)?raw.mail.filter(id=>typeof id==='string'&&id.length<=48).slice(-96):[];
+ const helped=(Array.isArray(raw.helped)?raw.helped:[]).filter(k=>typeof k==='string'&&helpKey.test(k)).slice(-64);
  const barn=Math.min(6,count(raw.barn)),kept=raw.foodRule===foodRule;
  const foodBefore=count(kept?raw.foodBefore:raw.food),crumbs=Math.min(perkSeconds-1,count(raw.crumbs));
  const food=Math.min(kept?larder({barn}):restartFood,kept||!harvests?count(raw.food):restartFood);
- const log={day:count(raw.log?.day),swaps:Math.min(3,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
+ const log={day:count(raw.log?.day),swaps:Math.min(99,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
@@ -419,17 +414,19 @@ export function gardenState(raw={}){
  return {adopted,discoveries,kin,seedGifts:flags(raw.seedGifts,base).filter(i=>i>=2),opened:base,jobs:count(raw.jobs),shards,vault,games,goods:recipes.map((_,i)=>count(raw.goods?.[i])),
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
-  replant:raw.replant!==false,food,foodRule,...(foodBefore?{foodBefore}:{}),...(crumbs?{crumbs}:{}),harvests,...(count(raw.growth)?{growth:Math.min(count(raw.growth),Math.max(0,pointCost(harvests)-1))}:{}),stock:crops.map((_,i)=>count(raw.stock?.[i])),
+  replant:raw.replant!==false,food,foodRule,...(foodBefore?{foodBefore}:{}),...(crumbs?{crumbs}:{}),harvests,scoreRule,...(helped.length?{helped}:{}),stock:crops.map((_,i)=>count(raw.stock?.[i])),
   boosts:speedups.map((_,i)=>count(raw.boosts?.[i])),
   barn,oven:ovenRank,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
 }
 // Explicit claims also let returning players collect gifts for previously opened floors.
-export const floorSeeds=(f,i)=>Number.isInteger(i)&&i>=2&&i<tiers(f)&&!f.seedGifts.includes(i)?i:0;
-export const seedTrades=(f,now)=>Math.max(0,tiers(f)-2-(f.log.day===farmDay(now)?f.log.swaps||0:0));
-export const seedPrice=[[0,3],[1,2],[2,1]];
-export const seedCost=i=>Math.max(0,i-11);
+export const floorSeeds=(f,i)=>Number.isInteger(i)&&i>=2&&i<tiers(f)&&!f.seedGifts.includes(i)?seeding.gifts[i-2]:0;
+export const seedSwaps=f=>seeding.swaps[tiers(f)-3]||0;
+export const seedTrades=(f,now)=>Math.max(0,seedSwaps(f)-(f.log.day===farmDay(now)?f.log.swaps||0:0));
+export const seedCost=i=>crops[i].seeds;
+// Pots the player can sow with each crop now. Ordinary seeds never run out.
+export const seedPots=(f,i)=>seedCost(i)?Math.floor(f.seeds/seedCost(i)):Infinity;
 export function growTime(f,i,plot){
  const upgrade=f.pots[potKey(f,plot)]?.rank||0;
  const mist=f.helper===6?1-mastery.mist/100*f.mastery[6]:1;
@@ -442,7 +439,7 @@ export function growTime(f,i,plot){
 export function enough(f,uses){return uses.every(([i,n])=>f.stock[i]>=n)}
 export function canBreed(f,egg){
  return !!egg&&!f.nest&&!f.hatched.includes(egg.pet)&&f.harvests>=egg.need&&f.stars>=egg.stars&&
-  egg.parents.every(id=>f.hatched.includes(id)&&petLevel({farm:f},id)>=egg.level)&&
+  parentsNeeded(egg).every(id=>f.hatched.includes(id)&&petLevel({farm:f},id)>=egg.level)&&
   trialProgress(f,egg.pet).every(m=>m.value===m.goal)
 }
 export function tend(user,id,action,index=0,crop=0,now=serverNow(),replaying=false){
@@ -473,7 +470,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.seeds-=seedCost(i);
   const duration=growTime(farm,i,plot);
   const lucky=helperSkill?.kind==='lucky'?helperSkill.value/100:0;
-  const lucked=farm.harvests>=18&&random()<((weather.rain?rare.rain:rare.chance)/100+lucky);
+  const lucked=farm.harvests>=gates.terrace&&random()<((weather.rain?rare.rain:rare.chance)/100+lucky);
   const watered=farm.drops>0;
   if(watered)farm.drops--;
   return {crop:i,ready:now+duration,start:now,watered,...(lucked?{rare:true}:{})}
@@ -486,6 +483,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   for(const [i,n] of uses)farm.stock[i]-=n;
   return true
  }
+ let earned=0;
  const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index};
  if(action==='tutorial'){
   if(farm.tutorial)return false;
@@ -559,7 +557,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   const plain=1-(level>=3?grow.waterPet:grow.water)/100,keep=helperSkill?.kind==='water'?Math.min(plain,1-helperSkill.value/100):plain;
   p.ready=now+Math.ceil((p.ready-now)*keep);p.watered=true
  }else if(action==='millBuild'){
-  if(farm.harvests<12||farm.pressBuilt||farm.stars<press.build)return false;
+  if(farm.harvests<gates.press||farm.pressBuilt||farm.stars<press.build)return false;
   farm.stars-=press.build;farm.pressBuilt=true
  }else if(action==='pressUpgrade'){
   const cost=pressCost(farm);
@@ -590,7 +588,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   }
  }else if(action==='customer'){
   const v=visitor(farm,now);
-  if(index!==v.turn||v.done||farm.harvests<3||!spend(v.uses))return false;
+  if(index!==v.turn||v.done||farm.harvests<gates.deliver||!spend(v.uses))return false;
   const bonusStars=helperSkill?.kind==='order'?helperSkill.value:0;
   farm.stars+=bonusStars;
   farm.visitor=v.turn;record('delivered');user.coins=(user.coins||0)+v.gold
@@ -602,7 +600,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.affection[id]=Math.min(100,farm.affection[id]+(action==='stroke'?friendship.stroke:friendship.play))
  }else if(action==='explore'){
   const day=farmDay(now);
-  if(!owns(id)||away(farm,id)||homeFor(id)!==index||farm.harvests<2||
+  if(!owns(id)||away(farm,id)||homeFor(id)!==index||farm.harvests<gates.cook||
      farm.discoveries[index]>=day||crop!==outing(index,day).path.join(''))return false;
   farm.discoveries[index]=day;
   farm.affection[id]=Math.min(100,farm.affection[id]+friendship.explore);
@@ -673,7 +671,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.log.swaps=(farm.log.swaps||0)+1;farm.seeds++
  }else if(action==='improve'){
   const cost=improveCost(index);
-  if(farm.harvests<18||index>=base||farm.stars<cost||farm.improved.includes(index))return false;
+  if(farm.harvests<gates.terrace||index>=base||farm.stars<cost||farm.improved.includes(index))return false;
   farm.stars-=cost;farm.improved.push(index)
  }else if(action==='rain'){
   if(base<5||farm.log.rain||!farm.plots.some(p=>p&&p.ready>now))return false;
@@ -735,7 +733,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.goods[index]--;farm.food+=recipes[index].food
  }else if(action==='crate'){
   const pair=shipments[index];
-  if(!pair||farm.harvests<6||pair.some(i=>!farm.goods[i]))return false;
+  if(!pair||farm.harvests<gates.crate||pair.some(i=>!farm.goods[i]))return false;
   for(const i of pair)farm.goods[i]--;
   const tank=aquarium(user.aquarium,now);
   tank.pearls+=trade.pearls[index];user.aquarium=tank;
@@ -749,7 +747,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(!farm.queue.length||farm.queue[0].ready>now)return false;
   while(farm.queue[0]?.ready<=now){const item=farm.queue.shift().index;if(item===0)farm.food+=recipes[item].food;else farm.goods[item]++;record('cooked')}
  }else if(action==='deliver'){
-  if(farm.harvests<3)return false;
+  if(farm.harvests<gates.deliver)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
   farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+trade.order;record('delivered')
@@ -764,7 +762,8 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else if(action==='hatch'){
   if(!farm.nest||farm.nest.ready>now)return false;
   const pet=eggs[farm.nest.index].pet;
-  const parents=eggs[farm.nest.index].parents;
+  // Lower grades hatch without their parents. Only those at home count.
+  const parents=eggs[farm.nest.index].parents.filter(owns);
   // The closer parent passes down colour and one work speciality.
   if(parents.length)farm.kin[pet]=parents.reduce((a,b)=>farm.affection[a]>=farm.affection[b]?a:b);
   if(parents.length&&random()<(farm.relics?gilding.relicChance:gilding.chance)/100){
@@ -832,7 +831,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  }else return false;
  function harvest({i,amount}){
   const p=farm.plots[i];
-  const floor=tierOf(farm,i);picked.push(crops[p.crop].seconds);
+  const floor=tierOf(farm,i);picked.push(crops[p.crop].seconds);earned+=crops[p.crop].points;
   const rank=farm.research[p.crop];
   let more=0;
   farm.stock[p.crop]+=amount;
@@ -841,7 +840,7 @@ function applyStep(user,farm,id,action,index,crop,now){
    if(crop==='food')more+=perks.companion;
    else if(crop!=='stock')farm[crop]++
   }
-  const favorite=farm.harvests>=18&&p.crop===weather.favorite;
+  const favorite=farm.harvests>=gates.terrace&&p.crop===weather.favorite;
   more+=(rank>=2?perks.research:0)+(level>=7?perks.pet:0)+(helperSkill?.kind==='bounty'?helperSkill.value:0)+
    (farm.awakened.includes(id)?perks.awake:0)+(farm.improved.includes(floor)?perks.improved:0)+(floor===2?perks.autumn:0)+(favorite?perks.season:0);
   farm.crumbs=(farm.crumbs||0)+more*crops[p.crop].seconds;
@@ -851,7 +850,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.plots[i]=level>=10&&farm.replant&&canPlant(p.crop)?plant(p.crop,i):null;
   return true
  }
- for(const seconds of picked)addGrowth(farm,seconds);
+ farm.harvests+=earned;
  if(picked.length)farm.log.harvests=(farm.log.harvests||0)+picked.length;
  farm.food=Math.min(farm.food,larder(farm));
  progress(farm);
@@ -927,7 +926,7 @@ export const feedIsland=(user,area,keep,now=serverNow())=>
 // Every free resident starts a shift. The garden helper keeps its place.
 export function shiftPlan(f,area,keep=new Map()){
  const {crop}=habitats[area];
- if(f.harvests<Math.max(unlockAt.work,crops[crop].need))return [];
+ if(f.harvests<Math.max(gates.cook,crops[crop].need))return [];
  return f.layout[area].filter(id=>f.hatched.includes(id)&&id!==f.helper&&!away(f,id))
   .slice(0,Math.max(0,spare(f,keep)[crop]))
 }
@@ -954,6 +953,22 @@ export function receiveGifts(user,messages,now=serverNow()){
   recordStep(user,now,2,received.map(m=>m.id))
  }
  return received
+}
+
+// Watering a friend's garden or sending a gift pays points, once for each
+// friend and day. The server checks the step against the delivered help.
+export const helpsLeft=(f,now)=>Math.max(0,helping.friends-(f.helped||[]).filter(k=>+k.slice(0,5)===farmDay(now)).length);
+export function helpFriend(user,friend,day,now=serverNow()){
+ now=actionTime(user,now);
+ const farm=gardenState(user.farm),today=farmDay(now),key=day+'-'+friend;
+ if(!helpKey.test(key)||day!==today&&day!==today-1)return 0;
+ const list=(farm.helped||[]).filter(k=>+k.slice(0,5)>=today-1);
+ if(list.includes(key)||list.filter(k=>+k.slice(0,5)===day).length>=helping.friends)return 0;
+ farm.helped=[...list,key];farm.harvests+=helping.points;
+ progress(farm);
+ user.farm=gardenState(farm);
+ recordStep(user,now,4,friend,day);
+ return helping.points
 }
 
 // The four lineages have their own garden, expedition or island specialty.

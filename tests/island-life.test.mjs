@@ -67,7 +67,7 @@ test('A watering swipe skips ripe and empty pots, does not double water and repl
  assert.ok(sweep(u,1,0,2,0,now,true));
  assert.equal(u.farm.plots[0].watered,true);
  assert.equal(u.farm.plots[1],null);
- assert.equal(u.farm.harvests,5);
+ assert.equal(u.farm.harvests,prev.farm.harvests);
  assert.equal(u._steps.length,1);
  assert.equal(sweep(u,1,0,2,0,now,true),false);
  await replay(prev,u)

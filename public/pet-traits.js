@@ -1,4 +1,3 @@
-import {rareEffort,rareScore} from './farm-catalog.js';
 import {numbers,table,derive} from './numbers.js';
 import {friendship,work,perkMinutes} from './farm-numbers.js';
 import {petNames} from './pet-names.js';
@@ -68,31 +67,35 @@ const alternate=[null,
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
 export const eggs=[
- // species, harvests required, incubation cost and seconds, parents, parent level.
- // Plain numbers: the map below raises every egg from grade Hiếm up.
- [1,0,0,10],[2,2,0,20],[3,3,1,30],[4,5,2,40],[5,6,2,45],
- [6,6,2,60,[1,2]],[7,9,3,70,[3,4]],[8,12,4,90,[4,5]],[9,15,4,105,[1,3]],
- [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,24,4,120,[1,6],3],[13,30,5,150,[2,6],3],
- [14,48,8,300,[12,13],5],[15,60,10,420,[6,14],5],
- [16,22,7,180,[3,9],3],[17,30,9,240,[5,8],3],[18,72,12,300,[7,11],6],
- [19,90,15,390,[13,16],6],[20,110,18,480,[12,17],7],[21,180,25,600,[18,20],9],
- [22,8,3,50,[1,3]],[23,26,7,165,[4,22],3],[24,15,5,105,[5,8]],
- [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
- [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
- [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10],
- // The four guardians. One rests on each island.
- [33,270,72,1500,[20,30],10],[34,165,44,840,[11,21],8],[35,180,46,900,[24,29],9],[36,255,66,1350,[13,27],10],
- // Dragon, phoenix and dinosaurs, each in a light of its own.
- [37,265,70,1440,[14,19],10],[38,230,58,1140,[15,28],9],[39,245,62,1260,[10,11],9],
- [40,170,45,870,[16,24],8],[41,185,48,930,[9,22],9],[42,200,52,1020,[9,25],9]
-].map(([pet,need,stars,seconds,parents=[],level=2])=>{
- const grade=need>=150?4:need>=72?3:need>=24?2:need>=6?1:0,effort=grade?rareEffort:1;
- return {pet,grade,parents,need:grade?rareScore(need):need,stars:Math.ceil(Math.ceil(stars*1.2)*effort),seconds:Math.round(seconds*1.2*effort),
-  // One more level is close to half as many meals again. Level 2 is only two meals.
-  level:grade&&level>2?Math.min(10,level+1):level}
+ // Species, grade, garden points required, incubation cost in stars and time in
+ // seconds, parents, parent level. These are the numbers the game uses.
+ [1,0,0,0,48],[2,0,2,0,96],[3,0,3,2,144],[4,0,7,3,192],[5,1,25,5,324],[6,1,25,5,432,[1,2]],
+ [7,1,55,6,504,[3,4]],[8,1,80,8,648,[4,5]],[9,1,80,8,756,[1,3]],[10,1,140,9,864,[2,7]],
+ [11,1,320,12,1008,[7,10]],[12,2,680,8,864,[1,6],4],[13,2,1200,9,1080,[2,6],4],
+ [14,2,4200,15,2160,[12,13],6],[15,2,7500,18,3024,[6,14],6],[16,1,500,14,1296,[3,9],4],
+ [17,2,1200,17,1728,[5,8],4],[18,3,10000,23,2160,[7,11],7],[19,3,18000,27,2808,[13,16],7],
+ [20,3,26000,33,3456,[12,17],8],[21,4,56000,45,4320,[18,20],10],[22,1,45,6,360,[1,3]],
+ [23,2,860,14,1188,[4,22],4],[24,1,80,9,756,[5,8]],[25,2,5300,17,1620,[8,24],6],
+ [26,1,560,14,1008,[7,10],4],[27,3,15000,26,2304,[13,26],7],[28,3,31000,32,2700,[6,15],8],
+ [29,4,69000,44,3888,[20,28],10],[30,4,43000,69,5616,[16,23],9],[31,4,63000,87,6912,[20,25],10],
+ [32,4,82000,108,8640,[18,28],10],[33,4,95000,131,10800,[20,30],10],
+ [34,4,50000,80,6048,[11,21],9],[35,4,56000,84,6480,[24,29],10],
+ [36,4,89000,120,9720,[13,27],10],[37,4,93000,126,10368,[14,19],10],
+ [38,4,78000,105,8208,[15,28],10],[39,4,84000,113,9072,[10,11],10],
+ [40,4,52000,81,6264,[16,24],9],[41,4,58000,87,6696,[9,22],10],[42,4,65000,95,7344,[9,25],10]
+].map(([pet,grade,need,stars,seconds,parents=[],level=2])=>({pet,grade,parents,need,stars,seconds,level}));
+table('pets.eggs',{area:'pets',title:'Trứng Pet',name:e=>petNames[e.pet]},eggs,{
+ need:['Điểm vườn để ấp'],stars:['Giá ấp',{unit:'sao'}],seconds:['Thời gian ấp',{time:'s',min:1}],
+ level:['Cấp Pet bố mẹ cần có',{min:1,max:10}]
 });
-// The plain garden score is the single source of rarity for skills, icons and labels.
+// The grade of the egg is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
+// Parents pass on their colour to every child, but only an egg from the red
+// grade up waits for them.
+export const hatching=numbers('pets.hatching',{area:'pets',title:'Luật ấp trứng'},{
+ parentGrade:[3,'Cần Pet bố mẹ từ phẩm',{max:5,choices:['Thường (xanh)','Hiếm (tím)','Sử thi (vàng)','Huyền thoại (đỏ)','Thần thoại (ngũ sắc)','Không phẩm nào']}]
+});
+export const parentsNeeded=egg=>egg.grade>=hatching.parentGrade?egg.parents:[];
 export const petGrade=id=>eggs[id-1]?.grade??0;
 
 const byGrade={names:petGrades};
