@@ -84,7 +84,10 @@ export function islandSheet(f,area,{rank,top,cost,jobs,residents,rate,most,slots
    need(f.stars,cost,'Sao','',['words',0],'Cách kiếm ›')+'</ul>')+'</section></div>'
 }
 // Shown once the level is paid for, so the change on the island gets a name.
-const wonders=['Cầu vồng, khinh khí cầu, hai đảo bay có thác nước','Vòm ngọc trai, đài phun nước, cá heo nhảy sóng','Cây vàng, đèn lồng và vòng lá bay','Vành đai sao, trăng khuyết, hành tinh và cực quang'];
+const homes=['Cối xay gió','Lâu đài vỏ ốc','Nhà dưới cây lớn','Đài thiên văn'];
+const wonders=['cầu vồng và khinh khí cầu','biển mây hồng','cây vàng và đèn giấy','vành đai sao và các hành tinh'];
 const wildlife=['đàn bướm','bong bóng nước','lá thu bay','đom đóm'];
-export const islandNews=(area,rank)=>[,,(area===1?'Vương miện ngọc trai':'Cổng hoa')+', vòng hoa quanh bờ, dù biển và '+wildlife[area],'Hai căn nhà nhỏ, sân đá, dây đèn và một đảo phụ có cầu',
- 'Hai tòa tháp, đảo phụ thứ hai, cầu cảng, lan can và đèn trời',wonders[area]+', mái vàng, đường lát vàng và pháo hoa'][rank];
+export const islandNews=(area,rank)=>[,,'Hai căn nhà nhỏ, sân đá, vòng hoa quanh bờ, dây đèn và '+wildlife[area],
+ homes[area]+' xây lại to hơn trên ngọn đồi, hai thác nước, hồ nhỏ, cầu cảng và một đảo phụ',
+ 'Lâu đài trên đồi hai tầng, vòng phép giữa sân, dải sáng bay quanh mái và đảo phụ thứ hai',
+ 'Cả đảo bay lên trời, cung điện mái mới, rồng lượn quanh, thác đổ xuống mây, '+wonders[area]][rank];

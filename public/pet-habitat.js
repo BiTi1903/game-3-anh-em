@@ -247,17 +247,21 @@ export function habitatScene(user){
   }
  }
  // The effects of an upgraded island move with the pets, over the baked ground.
- let effects,effectsKey;
+ let effects,effectsKey,entering=[];
  function liven(t,show){
   const rank=+host.dataset.rank,next=[area,rank,rx,rz].join('/');
   // They join once the island and its pets stand, never in the same frame.
   if(show&&!renderer.cpu&&next!==effectsKey&&!pending.length&&!host.hasAttribute('data-arriving')){
    effects?.dispose();effectsKey=next;effects=islandEffects(area,rank,rx,rz,small);
+   // One step a frame: prepare the shader of each part, then show each part.
+   const parts=[...effects?.root.children||[]];
+   for(const part of parts)part.visible=false;
+   entering=[...parts.map(part=>()=>renderer.compile(part,camera,scene)),...parts.map(part=>()=>{part.visible=true})];
    if(effects)scene.add(effects.root)
-  }
+  }else if(show)entering.shift()?.();
   if(!effects)return;
   effects.root.visible=show&&next===effectsKey;
-  effects.animate(t,canvas.height*camera.zoom/(camera.top-camera.bottom),motion.matches)
+  effects.animate(t,canvas.height*camera.zoom/(camera.top-camera.bottom))
  }
  let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  // While the player zooms, tilts or pans, the ground makes do with fewer pixels
@@ -588,11 +592,11 @@ export function habitatScene(user){
   const preview=!threaded&&(terrainStep===1||terrainStep===2&&!landSettled);
   if(terrainStep===1)terrainStep=threaded?3:2;
   if(!preview&&terrainStep===2){
-   if(!shorePainted){shorePainted=true;shoreArt(terrainKit,area,atlas.image||{});return}
+   if(!shorePainted){shorePainted=true;shoreArt(terrainKit,area,atlas.image||{},+host.dataset.rank>4);return}
    terrainStep=3;terrain();return
   }
   if(terrainStep===3){
-   where=park(scene,structures,rx,rz);
+   where=park(scene,structures,rx,rz,+host.dataset.rank);
    if(threaded)scenery(false);
    terrainStep=0;dirty=true;return
   }
