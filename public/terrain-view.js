@@ -39,8 +39,8 @@ export function islandFrame(width,height,rank=1,tools=true){
 // seen at the same tilt. `x` and
 // `y` are half the width and height they cover and `up` raises their centre.
 export const islandShots={
- tall:{name:'haven-',rx:2.81,rz:3.36,x:3.7,y:3.7,up:.6,width:480,height:480},
- wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.35,y:3.7,up:.6,width:960,height:560}
+ tall:{name:'haven-',rx:2.81,rz:3.36,x:3.925,y:3.925,up:.825,width:480,height:480},
+ wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.73,y:3.925,up:.825,width:960,height:560}
 };
 // The coast and everything on it is placed at a multiple of the radii, so a
 // picture stretched by the ratio of the radii lands on the same coast.
