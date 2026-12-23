@@ -303,7 +303,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(gift.plant!==null&&state.team.length<slots(state)){user.guard.team.push(gift.plant);state=guardState(user.guard)}
    save();refresh?.();
    tone(won||gift.best?'arenaWin':'arenaEnd');
-   const pay=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' XP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
+   const pay=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
    const more=won&&Number.isInteger(plan.level)&&!['daily','endless'].includes(g.mode)&&plan.level+1<levelCount;
    curtain('<h2>'+(g.mode==='endless'?gift.best?'Kỷ lục mới!':'Hết lượt':won?'Giữ vườn thành công!':'Quái đã vào nhà')+'</h2>'+
     (g.mode==='endless'?'<p>Trụ được <b>'+gift.waves+' đợt</b>, hạ '+g.kills+' quái. Kỷ lục: '+(user.guardBest||0)+' đợt.</p>':

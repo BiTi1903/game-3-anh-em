@@ -1,5 +1,6 @@
 import {symbol} from './symbols.js';
 import {places} from './places.js';
+import {isNear,isOpen,openLevel} from './journey.js';
 import {arenaMaps,bloomMapIds} from './arena-config.js';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
@@ -27,14 +28,19 @@ const guides={
  pets:'Chọn Pet để xem món bé ăn. Chạm đất trên đảo để gọi bé tới.',
  fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
 };
-export function gameMenu(act,others,offline){
- let tips='';
+export function gameMenu(act,others,offline,user={}){
+ let tips='',hidden=0;
  const card=(action,label,note,key=action)=>{
+  if(!isOpen(user,action)){
+   if(!isNear(user,action)){hidden++;return ''}
+   return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
+  }
   tips+='<p><b>'+label+'</b> '+guides[action]+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')
  };
  const row=(title,html)=>{
-  const guide='<details class="modeTips" name="modeTip"><summary>'+title+'<span aria-label="Cách chơi">?</span></summary>'+tips+'</details>';
+  if(!html){tips='';return ''}
+  const guide=!tips?'<h3>'+title+'</h3>':'<details class="modeTips" name="modeTip"><summary>'+title+'<span aria-label="Cách chơi">?</span></summary>'+tips+'</details>';
   tips='';
   return '<section>'+guide+'<div>'+html+'</div></section>'
  };
@@ -44,5 +50,6 @@ export function gameMenu(act,others,offline){
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('guard','Vườn Hộ Vệ','50 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
-  row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+'</div>'
+  row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
+  (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
 }

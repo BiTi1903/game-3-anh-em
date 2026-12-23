@@ -18,7 +18,7 @@ const paint=n=>'#'+n.toString(16).padStart(6,'0');
 const pressed=b=>' aria-pressed="'+b+'"';
 export function createPlayer(root,draft,back,next){
  document.body.dataset.graphics=preset(draft?.graphics);
- const u=draft||player({hero:1,name:'',followName:false});
+ const u=draft||player({hero:1,name:'',followName:false,journey:{done:[]}});
  const fitting=new Map([[u.hero,u.look]]);
  root.innerHTML=`<section id="firstFit">
   <div class="firstTitle"><button id="returnGate" type="button" aria-label="Quay lại">${symbol('prev')}</button>

@@ -79,7 +79,7 @@ test('Companion lines cycle without adjacent repeats, even across refills',()=>{
  }
 });
 
-test('Saved crops mature once and individual pet levels unlock farming skills without changing coins or XP',async()=>{
+test('Saved crops mature once and individual pet levels unlock farming skills, paying EXP but no coins',async()=>{
  const {player,evolution}=await import('../public/player.js');
  const {tend,petLevel}=await import('../public/farm.js');
  let u=player({farm:{nursery:2,hatched:[1]}}),t=1000;
@@ -108,7 +108,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
  t+=216000;
  assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
  assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
- assert.equal(u.coins,0);assert.equal(u.xp,0)
+ assert.equal(u.coins,0);assert.equal(u.xp,107)
 });
 
 test('Harvest preserves ripe crops at capacity, spends real stock on orders and upgrades the barn',async()=>{
