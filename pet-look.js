@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=5eec1d9e6569';
-import {raw} from './mesh-lod.js?v=5eec1d9e6569';
+import * as T from './three.module.min.js?v=6839b91792aa';
+import {raw} from './mesh-lod.js?v=6839b91792aa';
 
-// Shared face and coat of all 32 companions. Every species keeps its own
+// Shared face and coat of all companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.
 export const ink=0x2f2038;
 const white=0xfffcf8,sides=[-1,1];
@@ -14,14 +14,22 @@ function girth(radii,t){
 }
 // Tapered tube through a few control points. Used for tusks, antlers, whiskers
 // and tails, so that a curve never shows the joints between straight pieces.
-export function tube(kit,parent,points,radii,color,{from=0,to=1,grow=1,seg=10}={}){
- const steps=kit.compact?Math.max(5,points.length+1):16,around=kit.compact?Math.min(6,seg):seg;
+// A list of colours runs along the tube from its first point to its last.
+export function tube(kit,parent,points,radii,color,{from=0,to=1,grow=1,seg=10,fine=16}={}){
+ const steps=kit.compact?Math.max(5,points.length+1):fine,around=kit.compact?Math.min(6,seg):seg;
  const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
  const frames=curve.computeFrenetFrames(steps);
  const position=[],index=[],p=new T.Vector3();
+ const ramp=Array.isArray(color)?color.map(c=>new T.Color(c)):null,shades=[];
+ function shade(k,count){
+  if(!ramp)return;
+  const at=Math.min(ramp.length-1.0001,Math.max(0,k*(ramp.length-1))),i=Math.floor(at);
+  const c=ramp[i].clone().lerp(ramp[i+1],at-i);
+  while(count--)shades.push(c.r,c.g,c.b)
+ }
  for(let i=0;i<=steps;i++){
   const t=from+(to-from)*i/steps,r=girth(radii,t)*grow;
-  curve.getPoint(t,p);
+  curve.getPoint(t,p);shade(i/steps,around);
   const n=frames.normals[Math.round(t*steps)],b=frames.binormals[Math.round(t*steps)];
   for(let j=0;j<around;j++){
    const q=j*Math.PI*2/around,c=Math.cos(q)*r,s=Math.sin(q)*r;
@@ -40,6 +48,7 @@ export function tube(kit,parent,points,radii,color,{from=0,to=1,grow=1,seg=10}={
   const x=p.x,y=p.y,z=p.z,out=frames.tangents[at];
   for(const turn of kit.compact||r<.006?[]:[.5,1.05]){
    const w=r*Math.cos(turn),h=(end?1:-1)*r*.8*Math.sin(turn),next=position.length/3;
+   shade(end,around);
    for(let j=0;j<around;j++){
     const q=j*Math.PI*2/around,c=Math.cos(q)*w,s=Math.sin(q)*w;
     position.push(x+out.x*h+n.x*c+b.x*s,y+out.y*h+n.y*c+b.y*s,z+out.z*h+n.z*c+b.z*s);
@@ -50,7 +59,7 @@ export function tube(kit,parent,points,radii,color,{from=0,to=1,grow=1,seg=10}={
    ring=next
   }
   const tip=position.length/3,h=(end?1:-1)*r*.8;
-  position.push(x+out.x*h,y+out.y*h,z+out.z*h);
+  position.push(x+out.x*h,y+out.y*h,z+out.z*h);shade(end,1);
   for(let j=0;j<around;j++){
    const i=ring+j,k=ring+(j+1)%around;
    index.push(...(end?[i,k,tip]:[k,i,tip]))
@@ -59,7 +68,10 @@ export function tube(kit,parent,points,radii,color,{from=0,to=1,grow=1,seg=10}={
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(position,3));
  geo.setIndex(index);geo.computeVertexNormals();
- return kit.mesh(parent,geo,color,0,0,0)
+ if(!ramp)return kit.mesh(parent,geo,color,0,0,0);
+ geo.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+ const m=kit.mesh(parent,geo,kit.tinted,0,0,0);
+ m.userData.tinted=true;return m
 }
 
 // Half a ring. Upright it is a closed, happy eye. Turned over it is a smile.

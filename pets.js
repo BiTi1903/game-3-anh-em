@@ -1,24 +1,31 @@
-import {mythicPet} from './mythic-pets.js?v=5eec1d9e6569';
-import {dragonModel} from './dragon.js?v=5eec1d9e6569';
-import {taper} from './skin.js?v=5eec1d9e6569';
-import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=5eec1d9e6569';
-import {temper,stretch,flick} from './pet-motion.js?v=5eec1d9e6569';
-import {talent} from './pet-traits.js?v=5eec1d9e6569';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=5eec1d9e6569';
+import {prismPet} from './pet-prism.js?v=6839b91792aa';
+import {dragonModel} from './dragon.js?v=6839b91792aa';
+import {taper} from './skin.js?v=6839b91792aa';
+import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=6839b91792aa';
+import {temper,stretch,flick} from './pet-motion.js?v=6839b91792aa';
+import {talent,petGrade} from './pet-traits.js?v=6839b91792aa';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=6839b91792aa';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=5eec1d9e6569';
-import {guardian} from './guardians.js?v=5eec1d9e6569';
+import {islandPet,fin as swimFin} from './island-pets.js?v=6839b91792aa';
+import {guardian} from './guardians.js?v=6839b91792aa';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=5eec1d9e6569';
+import * as T from './three.module.min.js?v=6839b91792aa';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
 const irises=[0,0xa35a59,0x15837a,0x576cd4,0xb94273,0x2680a4,0x068790,0xbc5cc9,0x38bdda,0x71bfff,0xff511f,0x5da638,0x2740be,0xf49b18,0xffbf39,0x6c3bba];
 const sides=[-1,1];
 
+// Middle and half-height of the picture for the highest rank, and how both
+// grow. Tight, so these companions look larger than the others on their stage.
+const prismFrames={
+ 21:[.35,.045,.84,.13],29:[.15,.027,1.07,.207],30:[.34,.009,.74,.145],31:[.24,.015,.91,.088],32:[.36,.003,.75,.142],
+ 33:[.19,.036,1.01,.11],34:[.29,.014,.71,.145],35:[.28,.009,.62,.128],36:[.36,.039,.9,.185]
+};
 export function petFrame(id,grade=0,tile=false){
- const stage=petGrowth(grade);
+ const stage=petGrowth(grade),wide=prismFrames[id];
+ if(wide)return [wide[0]+wide[1]*stage,wide[2]+wide[3]*stage];
  // Half-width also encloses the caudal fin at full turn.
  if(id>=16)return [.071,.88+.094*stage];
  if(id>=12)return [.095,.755+.113*stage];
@@ -63,10 +70,10 @@ export function makePet(parent,id,kit,grade=0){
  const {group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk}=kit;
  const pet=group(parent);
  pet.name='pet';
+ if(petGrade(id)===4)return prismPet(pet,id,grade,kit);
  if([6,12,14,20].includes(id))return dragonModel(pet,id,grade,kit);
- if(id>=30&&id<=32)return mythicPet(pet,id,grade,kit);
- if(id>=22&&id<=29)return islandPet(pet,id,grade,kit);
- if(id>=16&&id<=21)return guardian(pet,id,grade,kit);
+ if(id>=22&&id<=28)return islandPet(pet,id,grade,kit);
+ if(id>=16&&id<=19)return guardian(pet,id,grade,kit);
  if(!coats[id])return pet;
  const mochi=id===1,cat=id===2,bunny=id===3,berry=id===4,fish=id===5,fox=id===7;
  const dolphin=id===8,mammoth=id===9,tiger=id===10,lion=id===11;
@@ -430,7 +437,11 @@ const chatter=[
  'Lên lưng tớ ngắm sao nhé!|Mình lướt giữa các vì sao.|Cậu có thấy sao chổi không?|Cùng ước một điều nào!',
  'Tớ nghe mầm cây thức giấc!|Mình đón sương đầu ngày nhé.|Cậu thấy sừng ngọc của tớ không?|Một lá mới mọc rồi!',
  'Có tiếng sóng trong vỏ ốc đấy.|Mình đua với cá nhé!|San hô đang nở hoa!|Tớ mang biển lên trời.',
- 'Nắng ngủ trên đuôi tớ.|Cậu đếm hộ tớ mấy chiếc bóng đi!|Đêm nay mình ngắm trăng nhé.|Meo! Mặt trời đâu mất rồi?'
+ 'Nắng ngủ trên đuôi tớ.|Cậu đếm hộ tớ mấy chiếc bóng đi!|Đêm nay mình ngắm trăng nhé.|Meo! Mặt trời đâu mất rồi?',
+ 'Rồng thiêng ban mưa lành đây!|Cậu ước gì với viên ngọc này?|Bay qua năm tầng mây nhé!|Râu vàng của tớ dài chưa kìa.',
+ 'Kỳ lân ghé nhà là may mắn cả năm!|Đếm bảy món báu trên vảy tớ nào.|Bước tới đâu mây nở tới đó.|Cho tớ dụi bờm một cái nhé!',
+ 'Từ từ thôi, đường còn dài mà.|Mai tớ sáng như cửa kính màu ấy!|Tớ nhớ biển của ngàn năm trước.|Ngồi lên đây, tớ chở cậu đi.',
+ 'Năm màu lông, năm điều ước!|Tớ múa thì mặt trời cũng dậy sớm.|Cẩn thận kẻo giẫm đuôi tớ nha.|Nghe tớ hót chào ngày mới nhé!'
 ]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=5eec1d9e6569';
-import {picture} from './picture.js?v=5eec1d9e6569';
+import * as T from './three.module.min.js?v=6839b91792aa';
+import {picture} from './picture.js?v=6839b91792aa';
 
 // Fixed KTX 1.1 subset written by scripts/pack-fabrics.py. No transcode,
 // WASM download or uncompressed bitmap on the compressed path.

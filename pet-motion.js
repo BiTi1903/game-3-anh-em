@@ -1,7 +1,7 @@
 // One temperament for every companion: when it blinks, where it looks, how it
 // gathers itself before a jump and settles after it. A species adds its own
 // wings, tail and ears on top of the returned beat.
-const length=1.35,lift=.17,land=.74;
+const length=1.35,danceLength=2.9,lift=.17,land=.74;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>x*x*(3-2*x);
 
@@ -17,11 +17,11 @@ export function temper(pet,id){
  let start=-9,action='';
  pet.animated=true;
  pet.react=kind=>{
-  if(kind!=='pet'&&kind!=='play')return false;
+  if(kind!=='pet'&&kind!=='play'&&!(kind==='dance'&&pet.dances))return false;
   start=performance.now()/1000;action=kind;return true
  };
  return t=>{
-  const p=clamp((t-start)/length),active=p<1,play=active&&action==='play',loved=active&&action==='pet';
+  const dance=action==='dance',p=clamp((t-start)/(dance?danceLength:length)),active=p<1,play=active&&action!=='pet',loved=active&&action==='pet';
   const flight=clamp((p-lift)/(land-lift)),landing=clamp((p-land)/(1-land));
   const love=loved?Math.sin(Math.PI*p):0,hop=play?Math.sin(Math.PI*flight):0;
   let squash=.015*Math.sin(t*2.4+id);
@@ -30,8 +30,8 @@ export function temper(pet,id){
    else if(p<land)squash=.11*Math.cos(Math.PI*flight)**2-.26*(1-clamp(flight*7));
    else squash=.11*(1-clamp(landing*5))-.2*Math.sin(Math.PI*landing)*(1-landing)
   }else if(loved)squash-=.05*love;
-  return {p,play,loved,love,hop,squash,
-   spin:play?Math.PI*2*smooth(flight):0,
+  return {p,play,loved,love,hop,squash,dance:active&&dance,burst:!active?0:loved?p*.999:p,
+   spin:play?Math.PI*(dance?6:2)*smooth(flight):0,
    // Leans into the hand, with a small nuzzle.
    nuzzle:love*Math.sin(p*17),
    look:.24*Math.sin(t*.62+id)**3,

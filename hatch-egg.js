@@ -1,4 +1,4 @@
-import {petGrade} from './pet-traits.js?v=5eec1d9e6569';
+import {petGrade} from './pet-traits.js?v=6839b91792aa';
 
 // Indexed by permanent species ID. The shell hints at the hatchling without
 // creating a 3D model or showing its unlocked portrait in the nursery.
@@ -11,7 +11,8 @@ const designs=[
  ['579ae3','306bb0','whale'],['ffefd8','ec5560','fox'],['fff5df','ef9cb4','wing'],['46ded1','166f98','dragon'],
  ['ffe37c','d58129','eagle'],['f2ffeb','274a48','panda'],['da96ff','7861db','butterfly'],['83d6ad','148c83','turtle'],
  ['ffcada','fa6494','gill'],['ed8253','743b3f','panda'],['63d3b5','137799','peacock'],['bdd5ff','645493','owl'],
- ['5556a5','342965','ray'],['9eeebc','37956d','wing'],['ffab80','e45662','dragon'],['7762a7','382558','cat']
+ ['5556a5','342965','ray'],['9eeebc','37956d','wing'],['ffab80','e45662','dragon'],['7762a7','382558','cat'],
+ ['8fdcff','3f7fe0','dragon'],['ffd3d9','e4638a','mane'],['a9ecd6','2f9e98','turtle'],['ffc98a','f0607c','bird']
 ];
 const gems=['#32ad78','#9652d1','#ffab13','#ed3f5f','#4762ea'];
 const oval=(x,y,w,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';

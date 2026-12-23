@@ -33,7 +33,11 @@ const voices=[
  [183,.64,[1,.35,.21,.15],[.67,1.24,1.38,.97,.72],9,.035,880],
  [624,.45,[1,.36,.15,.21],[.8,1.15,1.41,1.21,1.5],11,.04,1710],
  [285,.56,[.72,1,.36,.31,.08],[.89,1.32,.93,1.41,.67],15,.06,960],
- [437,.41,[1,.67,.28,.09,.12],[.62,1.31,1.12,.77,.62],8,.05,1250]
+ [437,.41,[1,.67,.28,.09,.12],[.62,1.31,1.12,.77,.62],8,.05,1250],
+ [164,.66,[.64,.88,.72,.3,.26,.21,.1],[.7,1.18,1.56,1.4,1.12,.84],13,.052,820], // five-colour dragon
+ [236,.5,[.9,.76,.4,.37,.18,.12],[.78,1.31,1.22,.95,.74],10,.048,1080], // treasure qilin
+ [201,.7,[1,.28,.33,.09,.06],[1.12,.94,1.21,1.06,.8],3,.018,560], // glass tortoise
+ [812,.52,[1,.38,.12,.2,.07],[.76,1.12,1.42,1.26,1.58,1.18],12,.037,3400] // five-colour phoenix
 ];
 
 export function petVoice({call,note,noise},id,action,level){
@@ -41,7 +45,7 @@ export function petVoice({call,note,noise},id,action,level){
  const [pitch,length,harmonics,path,speed,depth,breath]=voices[id];
  const base=pitch*(1-.012*Math.min(10,level-1));
  const wild=[6,9,10,11,12,14,20,21].includes(id);
- const bright=[3,4,8,13,15,23,25,27].includes(id);
+ const bright=[3,4,8,13,15,23,25,27,36].includes(id);
  function syllable(at,tune,duration,volume=1){
   const hz=base*tune,seconds=length*duration;
   const volumeScale=(bright?.037:wild?.083:.055)*volume;
@@ -58,6 +62,7 @@ export function petVoice({call,note,noise},id,action,level){
  }
  switch(action){
   case 'pet':syllable(0,.89,1.09,.88);break;
+  case 'dance':sparkle(0,[523,659,784,988,1175,1319,1568]);syllable(.1,1.12,.6);syllable(length*.6+.3,1.3,.7,.85);break;
   case 'play':syllable(0,1.12,.55);syllable(length*.48+.05,1.32,.8,.9);break;
   case 'feed':
    for(const at of [0,.094]){noise(at,2700,.091,.083,650);note(at,330,.055,.043,'triangle',175)}

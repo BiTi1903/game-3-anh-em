@@ -1,16 +1,14 @@
-import {options} from './closet.js?v=5eec1d9e6569';
-import {rank} from './growth.js?v=5eec1d9e6569';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=5eec1d9e6569';
-import {outings} from './island-games.js?v=5eec1d9e6569';
-import {trialProgress} from './pet-trials.js?v=5eec1d9e6569';
-import {traits,petGrade} from './pet-traits.js?v=5eec1d9e6569';
+import {options} from './closet.js?v=6839b91792aa';
+import {rank} from './growth.js?v=6839b91792aa';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=6839b91792aa';
+import {outings} from './island-games.js?v=6839b91792aa';
+import {trialProgress} from './pet-trials.js?v=6839b91792aa';
+import {traits,petGrade} from './pet-traits.js?v=6839b91792aa';
+import {gradeName} from './grade-name.js?v=6839b91792aa';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
-export function eggName(k,name){
- const rank=petGrade(k);
- return '<span class="eggName" data-grade="'+rank+'">'+name+'</span>'
-}
+export const eggName=(k,name,lit)=>gradeName(petGrade(k),name,lit);
 const names=options.find(o=>o.slot===32).list;
 export function discoveryLevel(user){
  const garden=user.islandSeason&&user.farm?gardenRank(user.farm):1;
