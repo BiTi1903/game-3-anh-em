@@ -1,5 +1,5 @@
-import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=442fd4bd5918';
-import {assetPlan,setAssets} from './asset-store.js?v=442fd4bd5918';
+import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=c6062cfe391f';
+import {assetPlan,setAssets} from './asset-store.js?v=c6062cfe391f';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstTrailer(invite,localKey){
@@ -32,6 +32,7 @@ export function welcomeFilm(warn,complete){
  </div>`;
  const frame=dialog.firstElementChild,video=frame.querySelector('video'),meter=frame.querySelector('progress');
  const panel=meter.parentElement,retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
+ const description=panel.querySelector('.filmInfo :first-child');
  const percent=panel.querySelector('b'),amount=panel.querySelector('.filmInfo :last-child');
  if(!dialog.showModal||!video.canPlayType('video/mp4')){warn('Máy này chưa hỗ trợ phát video.');complete?.();return}
  let url,timer,controller,fresh,cached=false,ready=false,done=false,position=0;
@@ -58,14 +59,25 @@ export function welcomeFilm(warn,complete){
   if(!complete||url)return failed();
   clearTimeout(timer);
   controller.abort();
+  description.textContent='Tải gián đoạn';
   retry.hidden=false
  }
  function waitForProgress(){
   clearTimeout(timer);
   if(!done&&retry.hidden&&!document.hidden)timer=setTimeout(interrupted,25000)
  }
- function progress(received){
+ let started=0,measured=0;
+ function progress(received,network=0){
   waitForProgress();
+  const now=performance.now();
+  if(!network){
+   started=now;measured=now;
+   description.textContent=received?'Đã lưu · 4K':'Video mở đầu · 4K'
+  }else if(now-measured>=450){
+   measured=now;
+   const rate=network*1000/(now-started);
+   description.textContent='4K · '+(rate>=1e5?mb(rate)+' MB/s':Math.round(rate/1000)+' KB/s')
+  }
   const value=Math.min(99,Math.floor(received*100/film.bytes));
   if(value===meter.value&&received)return;
   meter.value=value;percent.textContent=value+'%';
@@ -79,10 +91,11 @@ export function welcomeFilm(warn,complete){
   try{
    const saved=!again&&await savedFilm(film);
    if(signal.aborted)return;
-   const blob=saved||await downloadFilm(film,signal,n=>{if(!signal.aborted)progress(n)},again);
+   const blob=saved||await downloadFilm(film,signal,(n,net)=>{if(!signal.aborted)progress(n,net)},again);
    if(signal.aborted)return;
    cached=!!saved;
    if(!saved)fresh=blob;
+   description.textContent='Đang mở video 4K';
    waitForProgress();
    url=URL.createObjectURL(blob);
    video.src=url
