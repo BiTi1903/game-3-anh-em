@@ -12,6 +12,8 @@ import {hairLocks} from './runway.js';
 import {gait} from './locomotion.js';
 import {makePet,animatePet,petGrowth} from './pets.js';
 import {velvet,plush,satin} from './pet-look.js';
+import {opal} from './pet-aura.js';
+import {petGrade} from './pet-traits.js';
 import {sparkles} from './sparkle.js';
 import {adorn} from './finery.js';
 import {eyes,makeup,skinOf,lookFor} from './closet.js';
@@ -180,11 +182,17 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
   return g
  }
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
+ // Parts whose colour runs from one end to the other. A batch absorbs them.
+ const tinted=()=>cached(materials,'tinted',()=>new T.MeshPhongMaterial({vertexColors:true}));
+ function petCoat(prism){
+  if(!prism)return cached(materials,'plush',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec})));
+  return cached(materials,'opal',()=>opal(compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:52,specular:0x5a5568})))
+ }
  function petModel(parent,pet,stage=0,mastery=0,lineage=0){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
   const gene=inherited(lineage);
   const dye=c=>gene?new T.Color(c).lerp(new T.Color(gene.color),.31).getHex():c;
-  const rig=makePet(parent,pet,{geo,mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact},stage);
+  const rig=makePet(parent,pet,{geo,mastery,carve,dye,pelt:c=>silk(dye(c),'pet-weave',index),group,ball,bar,cyl,ring,glow,jewel,batch,mesh,silk,compact,tinted:tinted()},stage);
   if(mastery&&!rig.userData.wingRank){
    // Paired plumes, set outside the torso so they do not hide facial features.
    const badge=group(rig,0,-.12,-.137);
@@ -199,7 +207,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
    }
    batch(badge);batch(badge,true)
   }
-  velvet(rig,cached(materials,'plush',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec}))));
+  velvet(rig,petCoat(petGrade(pet)===4));
   return rig
  }
  // Panels carry their trim on +z. Repeat it on the reverse of each panel, so
@@ -869,5 +877,5 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
  }
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function icon(k){return tex('food-'+k,176,176,(g,w,h,c)=>thumb(c,k))}
- return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,clear,dispose,icon,petModel}
+ return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,tinted,clear,dispose,icon,petModel}
 }

@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Làm lộng lẫy pet và cá ngũ sắc, thêm 4 pet và 5 cá, tên hiện màu theo phẩm (PR #NN)
+
+- **Pet ngũ sắc (`public/pet-prism.js`, `public/pet-aura.js`).** Vẽ lại Sư Ưng Hoàng Kim, Cá Đuối Thiên Hà, Kỳ Lân Ngọc Diệp, Long Ngư San Hô, Linh Miêu Nhật Thực: to hơn 20%, lông vảy đổi màu theo góc nhìn, vòng hào quang và bụi sao. Thêm bộ Tứ Linh: Thần Long Ngũ Sắc (Đài Sao), Kỳ Lân Thất Bảo (Đồi Cỏ May), Linh Quy Lưu Ly (Đầm Vỏ Ốc), Phượng Hoàng Ngũ Sắc (Nhà Lá Thu), có trứng, thử thách, kỹ năng và lời thoại riêng.
+- **Cá ngũ sắc (`public/reef-prism.js`, `public/reef.js`).** Thêm phẩm hiển thị "Ngũ sắc" (`fishGrade`). Vẽ lại Long ngư cầu vồng, Phượng ngư thiên hà, Thiên long tinh tú, Cá ngũ sắc và cho to hơn 27%. Thêm Xiêm Vương Thất Bảo, Khổng Tước Lưu Ly, Hồ Điệp Tiên Ngư, Kình Ngư Cầu Vồng, Lý Ngư Hóa Long cùng 5 công thức lai. Giá và cấp bể của cá cũ giữ nguyên, Cá ngũ sắc vẫn rẻ như trước.
+- **Tương tác.** Nút "Múa ngũ sắc" trên đảo và trong hồ sơ pet, pet thỉnh thoảng tự múa. Cá ngũ sắc bung sáng và lộn vòng khi được chạm hoặc cho ăn, bơi theo ngón tay khi kéo trên kính.
+- **Tên theo màu phẩm (`public/grade-name.js`).** Ấn vào pet hay cá thì tên hiện màu của phẩm: xanh lá, tím, vàng, đỏ, ngũ sắc. Áp dụng cho mọi phẩm, cả thông báo, hộp thoại, sổ pet, cửa hàng và thư viện cá.
+- **Dọn dẹp.** Bỏ `public/mythic-pets.js`, `public/mythic-data.js`, `scripts/mythic_pets.py` vì không còn dùng. Vẽ lại `portraits.webp` và `reef-book.webp`. Mô hình dựng sẵn tăng khoảng 4 MB.
+- Lỗi có sẵn trên nhánh chính, chưa sửa ở đây: bài "Sweeping either way" trong `tests/pet-islands.test.mjs`, dòng 363 và 449 của `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu. Không thay APK.
+
 ## 23/12/2026 · Sửa lỗi P0 đồng bộ dữ liệu (401/409/422), lỗi Admin cá + hoàn tác hồ sơ & rò rỉ WebGL Thời trang (đẩy thẳng main, không có PR)
 
 - **Chống mất dữ liệu khi đồng bộ 401/409/422 (`public/save-merge.js`, `public/profile.js`).**

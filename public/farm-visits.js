@@ -5,6 +5,8 @@ import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tie
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
 import {places} from './places.js';
+import {petGrade} from './pet-traits.js';
+import {gradeName} from './grade-name.js';
 import {habitatScene,previewIsland} from './pet-habitat.js';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
@@ -85,7 +87,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     const el=e.target.closest('.wanderer');
     if(el){
      const id=+el.dataset.index;mark(id);scene.select(id,true);
-     popup.querySelector('.visitSpecies').textContent=names[id]+' · '+status(id)
+     popup.querySelector('.visitSpecies').innerHTML=gradeName(petGrade(id),names[id],true)+' · '+status(id)
     }
    }
   })
@@ -116,7 +118,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    reset();view=op;
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
-   const [{reefScene},{aquarium,species,level}]=await Promise.all([
+   const [{reefScene},{aquarium,species,level,fishGrade}]=await Promise.all([
     import('./reef.js'),import('./aquarium.js'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
@@ -124,7 +126,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    let focus;
    const select=f=>{
     focus=f.key;
-    popup.querySelector('.visitSpecies').textContent=species[f.id][0]+' · Cấp '+level(f)
+    popup.querySelector('.visitSpecies').innerHTML=gradeName(fishGrade(f.id),species[f.id][0],true)+' · Cấp '+level(f)
    };
    select(tank.fish[0]);
    viewer=reefScene(popup.querySelector('canvas'),tank,{readOnly:true,selected:()=>focus,select,hud(){},paused:()=>false,placing:()=>false});

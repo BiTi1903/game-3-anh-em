@@ -9,7 +9,9 @@ export const trials={
  25:{jobs:5,delivered:4},27:{jobs:12,delivered:10},
  28:{trips:10,jobs:14},29:{trips:15,delivered:20,awakened:3},
  30:{delivered:16,jobs:12,awakened:1},31:{trips:14,jobs:20,awakened:2},
- 32:{trips:18,delivered:24,jobs:25,awakened:3}
+ 32:{trips:18,delivered:24,jobs:25,awakened:3},
+ 33:{trips:20,delivered:26,jobs:28,awakened:3},34:{delivered:18,jobs:16,awakened:1},
+ 35:{trips:14,jobs:18,awakened:2},36:{trips:18,delivered:25,jobs:26,awakened:3}
 };
 export function trialProgress(farm,pet){
  return Object.entries(trials[pet]||{}).map(([key,goal])=>{

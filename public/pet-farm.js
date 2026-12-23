@@ -183,7 +183,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  popup.addEventListener('close',()=>{if(popup.open)return;rewardsGallery.reset();popupModel?.dispose();popupModel=null});
  function notice(message){
   const box=$('.farmNotice');clearTimeout(noticeTimer);
-  box.textContent=message;box.hidden=false;
+  box.innerHTML=message;box.hidden=false;
   noticeTimer=setTimeout(()=>{box.hidden=true},2400)
  }
  function dialog(title,body,icon='',actions=button('dismiss','Đã hiểu',0,false,'gold')){
@@ -292,7 +292,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    (challenge?' · '+challenge.label+' '+Math.min(challenge.goal,f[challenge.task])+'/'+challenge.goal:'')+
    (plan.rank>=3&&!f.awakened.includes(k)?' · Cần thức tỉnh':'')+'</p><p>'+f.stars+'/'+plan.cost+' sao · '+f.food+'/'+plan.food+' phần ăn</p>'+
    (away(f,k)?'<b>Đợi Pet trở về để nâng bậc.</b>':''):'<b>Đã đạt bậc Thần thoại</b>';
-  dialog(names[k]+' · '+traits[k].legend,'<p>Trợ thủ chung của vườn và bể cá. Từ bậc Đồng hành, mỗi bữa thêm 1 thân thiết và thưởng riêng cho loài cá hợp Pet.</p>'+steps.join('')+cost,'',button('dismiss','‹ Về')+(plan?button('mastery','Lên bậc '+masteryNames[plan.rank],k,!plan.available,'gold'):''))
+  dialog(eggName(k,names[k])+' · '+traits[k].legend,'<p>Trợ thủ chung của vườn và bể cá. Từ bậc Đồng hành, mỗi bữa thêm 1 thân thiết và thưởng riêng cho loài cá hợp Pet.</p>'+steps.join('')+cost,'',button('dismiss','‹ Về')+(plan?button('mastery','Lên bậc '+masteryNames[plan.rank],k,!plan.available,'gold'):''))
  }
  function seedBalance(source){
   const gift=floors.some((_,i)=>floorSeeds(f,i));
@@ -860,7 +860,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     icon(p)+badge+'</button>'
   }).join('');
   return header+'<div class="zoneLayout">'+view+
-   '<div class="zoneWork"><div class="carePanel">'+careContent(k)+'</div><div class="petDock"><div class="residentRail"><div class="residents" aria-label="Chọn Pet">'+strip+'</div></div></div></div></div>'
+   '<div class="zoneWork"><div class="carePanel">'+careContent(k)+'</div><div class="petDock"><div class="residentRail"><div class="residents" aria-label="Chọn Pet">'+strip+'</div></div></div>'+
+   // Only a five-colour resident shows it, see .danceCall.
+   '<button class="danceCall fiveHue" data-farm="dance">✦ Múa ngũ sắc</button></div></div>'
  }
  const visibleSpecies=()=>[...f.hatched].sort(byGrade);
  function collection(){
@@ -892,7 +894,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(i===2)loot.push('1 trứng ánh kim');
    return '<div class="trailLoot">'+loot.map(item=>'<span>'+item+'</span>').join('')+'</div>'
   }
-  const heading='<div class="trailHeading">'+icon(k)+'<div><b>'+eggName(k,names[k])+' · Cấp '+level+'</b><small>'+
+  const heading='<div class="trailHeading">'+icon(k)+'<div><b>'+eggName(k,names[k],true)+' · Cấp '+level+'</b><small>'+
    (trip?'<span data-return-at="'+trip.ready+'">Đang thám hiểm</span>':!idle(k)?'Đang làm việc':level<2?'Cho ăn đến cấp 2 để lên đường':k===id?'Tạm nghỉ chăm vườn khi đi xa':'Sẵn sàng lên đường')+'</small></div></div>';
   const tasks=routes.map((r,i)=>{
    if(trip&&trip.index!==i)return '';
@@ -1041,6 +1043,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    '<small>Mỗi '+bondStep+' điểm thêm 1 phần ăn khi làm việc</small>'+
    '<div class="farmTools">'+button('feast','🍲 Tiệc Pet · 5 phần (+5 thân)',k,locked||f.food<5||f.affection[k]>=100,'gold')+'</div>'+
    '<div class="farmTools">'+button('pet','Vuốt ve',k,locked)+button('play','Chơi đùa',k,locked)+'</div>'+
+   (petGrade(k)===4?'<div class="farmTools">'+button('dance','✦ Múa ngũ sắc',k,locked,'fiveHue')+'</div>':'')+
    '<div class="farmTools">'+button('ball','Ném bóng',k,locked)+button('bath','Tắm',k,locked)+button('brush','Chải lông',k,locked)+'</div></div>'+
    (canGild(f,k)||f.variants.includes(k)?'<div class="petCard">'+(f.variants.includes(k)?'<b>✦ Ánh kim · +1 sao khi làm việc</b>':
     button('gild','✦ Ánh kim · '+(f.relics&&f.shards[k]<5?'Dùng 1 trứng ánh kim':f.shards[k]+'/5 mảnh')+'<small>+1 mảnh mỗi lần làm việc</small>',k,locked||!f.relics&&f.shards[k]<5,'gold')+
@@ -1442,16 +1445,16 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const voice=(op,k)=>tone('pet:'+op,k,levelOf(k));
  function interact(op,k=detail){
   if(!owned(k))return;
-  if(!idle(k)){notice(names[k]+' đang bận. Nhận quà rồi quay lại nhé!');return}
-  const action=op==='pet'?'stroke':op==='play'?'ball':op;
+  if(!idle(k)){notice(eggName(k,names[k],true)+' đang bận. Nhận quà rồi quay lại nhé!');return}
+  const action=op==='pet'?'stroke':op==='play'||op==='dance'?'ball':op;
   if(f.affection[k]<100&&tend(user,k,action)){
    f=user.farm;refresh('farm');
    const bond=$('[data-bond]');if(bond)bond.textContent=f.affection[k]
   }
-  const kind=action==='ball'?'play':'pet';
+  const kind=op==='dance'?op:action==='ball'?'play':'pet';
   if(detail)model.interact(kind);else pasture?.react(k,kind);
   voice(kind,k);notice(petLine(k)+' · ♥ '+f.affection[k]+' · Đổi trò để thêm thân thiết');
-  if(!detail||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!detail||op==='dance'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const stage=$('.petStage');
   for(let i=0;i<(op==='bath'?9:1);i++){
    const toy=document.createElement('i');
@@ -1536,7 +1539,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
      f=user.farm;refresh('farm');updateMoney();rewardTap();
      if($('.carePanel'))$('.carePanel').innerHTML=careContent(n);
      voice('play',n);
-     dialog(names[n]+' tìm được quà!','<p>+2 sao · +3 thân thiết</p><p>'+characters[personality(n)][1]+'</p>',rewardCanvas);
+     dialog(eggName(n,names[n])+' tìm được quà!','<p>+2 sao · +3 thân thiết</p><p>'+characters[personality(n)][1]+'</p>',rewardCanvas);
      showRewardPet(n)
     }else{
      dialog('Hoàn thành!','<p>'+names[n]+' rất vui khi chơi cùng bạn. Quà mỗi đảo nhận một lần mỗi ngày.</p>',rewardCanvas);
@@ -1552,7 +1555,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(['exit','guide','dismiss','tab','homes','nursery','seeds','seed','back','preview','profileTab','next','prev','journey','floor','toQuests','confirmAwaken'].includes(op))tone(op,n);
   if(op==='charms'&&owned(n)){
    const active=user.petCharms?.[n]||0;
-   dialog('Phụ kiện · '+names[n],'<p>Đeo khi dạo đảo · ♥ '+f.affection[n]+'</p><div class="farmTools">'+
+   dialog('Phụ kiện · '+eggName(n,names[n]),'<p>Đeo khi dạo đảo · ♥ '+f.affection[n]+'</p><div class="farmTools">'+
     accessories.map((title,i)=>button('wearCharm',title+(active===i?' ✓':bonds[i]>f.affection[n]?' · ♥ '+bonds[i]:''),i,
      active===i||bonds[i]>f.affection[n],active===i?'gold':'')).join('')+'</div>');
    return
@@ -1560,7 +1563,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='wearCharm'&&owned(detail)&&bonds[n]<=f.affection[detail]){
    (user.petCharms??={})[detail]=n;refresh('farm');popup.close();
    selected=detail;zone=homeFor(detail);detail=0;section=3;go(3);
-   notice(names[selected]+' · '+accessories[n]);return
+   notice(eggName(selected,names[selected],true)+' · '+accessories[n]);return
   }
   if(op==='rename'&&owned(n)){
    dialog('Đặt tên · '+speciesNames[n],'<label>Tên gọi trong vườn<input id="petAlias" maxlength="14" placeholder="'+speciesNames[n]+'" value="'+(petName(user.petNames?.[n])||'')+'"></label><p role="status">Tối đa 14 ký tự. Xóa tên để trở lại tên gốc.</p>','',button('dismiss','Hủy')+button('alias','Lưu tên',n,false,'gold'));
@@ -1663,7 +1666,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(!ok){popup.close();notice('Chưa đủ điều kiện nâng cấp.');return}
    f=user.farm;id=f.helper;refresh(op==='mastery'&&user.look[32]===n?'avatar':'farm');preview=-1;render();tone('reward');
    if(op==='research')cultivar(n);
-   else if(op==='mastery'){popup.close();voice('greet',n);notice(names[n]+' · '+masteryNames[f.mastery[n]])}
+   else if(op==='mastery'){popup.close();voice('greet',n);notice(eggName(n,names[n],true)+' · '+masteryNames[f.mastery[n]])}
    else construction();
    return
   }
@@ -1764,7 +1767,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   }
   if(op==='toQuests'){popup.close();go(unlocked(4)?4:0);return}
   if(op==='confirmAwaken'){
-   dialog('Thức tỉnh '+names[n],'Dùng '+awakenCost+' sao, 2 thanh long và 1 hướng dương để thức tỉnh vĩnh viễn.',farmIcon(3),button('dismiss','Để sau')+button('awaken','Thức tỉnh',n,false,'gold'));return
+   dialog('Thức tỉnh '+eggName(n,names[n]),'Dùng '+awakenCost+' sao, 2 thanh long và 1 hướng dương để thức tỉnh vĩnh viễn.',farmIcon(3),button('dismiss','Để sau')+button('awaken','Thức tỉnh',n,false,'gold'));return
   }
   if(op==='guide'){guide();return}
   if(op==='dismiss'){if(tray&&!popup.open){closeTray();tick()}else popup.close();persistGuide();return}
@@ -1925,9 +1928,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    else notice('Ấp thêm trứng để xem Pet tiếp theo');
    return
   }
-  if(['pet','play','ball','brush','bath'].includes(op)){interact(op);return}
+  if(['pet','play','dance','ball','brush','bath'].includes(op)){interact(op,detail||selected);return}
   if(op==='equip'&&owned(n)){
-   user.look[32]=user.look[32]===n?0:n;voice(user.look[32]?'join':'away',n);refresh();render();notice(user.look[32]?names[n]+' sẽ đi cùng bạn!':'Pet đã về vườn.');return
+   user.look[32]=user.look[32]===n?0:n;voice(user.look[32]?'join':'away',n);refresh();render();notice(user.look[32]?eggName(n,names[n],true)+' sẽ đi cùng bạn!':'Pet đã về vườn.');return
   }
   if(op==='meal'){
    const pet=+b.dataset.pet;
@@ -1993,7 +1996,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    const newborn=eggs[before.nest.index].pet;
    voice('hatch',newborn);section=3;zone=homeFor(newborn);selected=newborn;caring=false;go(3);
    if(newborn===1&&newKeeper()){
-    notice('Đã đón '+names[1]);return
+    notice('Đã đón '+eggName(1,names[1],true));return
    }
    popup.addEventListener('close',()=>{
     if(!closed&&zone===homeFor(newborn)){
@@ -2002,7 +2005,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
      if(egg&&!matchMedia('(prefers-reduced-motion: reduce)').matches)egg.animate([{opacity:0},{opacity:1}],{duration:540})
     }
    },{once:true});
-   reward((before.layout[zone].length?'Đã đón ':'Mở '+habitats[zone].name+' · ')+names[newborn]+(f.variants.includes(newborn)?' · Ánh kim':''),'Chạm hình Pet trong danh sách để chăm sóc. Chạm lại để bỏ chọn.'+(firstHome()?' Hái thêm '+(2-f.harvests)+' ô để mở bản đồ.':''),art('egg'));return
+   reward((before.layout[zone].length?'Đã đón ':'Mở '+habitats[zone].name+' · ')+eggName(newborn,names[newborn])+(f.variants.includes(newborn)?' · Ánh kim':''),'Chạm hình Pet trong danh sách để chăm sóc. Chạm lại để bỏ chọn.'+(firstHome()?' Hái thêm '+(2-f.harvests)+' ô để mở bản đồ.':''),art('egg'));return
   }
   if(feeding||op==='awaken')preview=-1;
   if(op==='work'||op==='gather')activityPet=0;
@@ -2042,7 +2045,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='awaken'){
    const newGrade=evolution(user,k);
    const pair='<span class="evoPair">'+comparison(k,oldGrade,newGrade)+'</span>';
-   reward(names[k]+' đã thức tỉnh','Hào quang đôi và thêm 2 phần ăn mỗi 30 phút cây lớn khi chăm vườn.',pair);
+   reward(eggName(k,names[k])+' đã thức tỉnh','Hào quang đôi và thêm 2 phần ăn mỗi 30 phút cây lớn khi chăm vườn.',pair);
    rewardsGallery.update();return
   }
   if(op==='buildIsland'){reward('Đảo đã lên cấp '+f.lodges[n].rank,'Đèn dẫn đường đã sáng. Quay lại sau 30 phút để thu sao.');return}
@@ -2052,20 +2055,20 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(levelOf(k)>level){
     const grade=levelOf(k),newGrade=evolution(user,k),next=grade<levels.length?'Cấp '+(grade+1)+' · '+abilities[grade]:'Thức tỉnh · '+traits[k].legend;
     const icon=newGrade!==oldGrade?'<span class="evoPair">'+comparison(k,oldGrade,newGrade)+'</span>':'<span class="evoPair">'+portrait(k,newGrade)+'</span>';
-    reward(names[k]+' lên cấp '+grade,abilities[grade-1]+' · '+specialty(k,grade-1)+
+    reward(eggName(k,names[k])+' lên cấp '+grade,abilities[grade-1]+' · '+specialty(k,grade-1)+
      '<span class="petNext"><i style="background-position:'+portraitPosition(k)+'"></i>'+next+'</span>',icon);
     rewardsGallery.update()
    }
    else{
     if(page.querySelector('.clearing'))pasture?.react(k);else model?.interact('pet');
-    notice(names[k]+' ăn '+crops[n].name+(level<levels.length?' · +'+(f.fed[k]-before.fed[k])+' XP':f.affection[k]>before.affection[k]?' · No '+petMeal(n).hours+' giờ · +'+(f.affection[k]-before.affection[k])+' thân thiết':''))
+    notice(eggName(k,names[k],true)+' ăn '+crops[n].name+(level<levels.length?' · +'+(f.fed[k]-before.fed[k])+' XP':f.affection[k]>before.affection[k]?' · No '+petMeal(n).hours+' giờ · +'+(f.affection[k]-before.affection[k])+' thân thiết':''))
    }
   }else if(op==='claim')notice('Đã nhận '+(f.stars-before.stars)+' sao · '+(f.food-before.food)+' phần ăn');
-  else if(op==='pickup'||op==='return'||op==='take'||op==='gather'||op==='gatherAll')reward(op==='return'?'Thám hiểm thành công':op==='gather'?names[k]+' · '+petWork[k]:op==='gatherAll'?'Đã nhận tất cả ca xong':'Đã nhận thưởng',
+  else if(op==='pickup'||op==='return'||op==='take'||op==='gather'||op==='gatherAll')reward(op==='return'?'Thám hiểm thành công':op==='gather'?eggName(k,names[k])+' · '+petWork[k]:op==='gatherAll'?'Đã nhận tất cả ca xong':'Đã nhận thưởng',
    [...f.goods.map((v,i)=>v>before.goods[i]?'+'+(v-before.goods[i])+' '+recipes[i].name:''),op==='gather'||op==='gatherAll'?shardReward(before.shards,f.shards):'',f.stars>before.stars?'+'+(f.stars-before.stars)+' sao':'',f.food>before.food?'+'+(f.food-before.food)+' phần ăn':'',f.seeds>before.seeds?'+'+(f.seeds-before.seeds)+' hạt hiếm':'',f.relics>before.relics?'+1 trứng ánh kim':'',op==='return'&&before.trip.id===20&&f.mastery[20]?'+'+4*f.mastery[20]+' ngọc cá':''].filter(Boolean).join(' · '));
   else if(op==='breed')notice('Đang ấp '+names[eggs[n].pet]);
   else if(op==='work')rewardTap();
-  else if(op==='helper')notice(names[n]+' đang chăm vườn.');
+  else if(op==='helper')notice(eggName(n,names[n],true)+' đang chăm vườn.');
   else if(op==='deliver')notice('Đã giao hàng · +'+(f.stars-before.stars)+' sao · +6 vàng · +1 XP');
   else if(op==='oven'||op==='upgrade')reward('Nâng cấp thành công',op==='oven'?'Lò chứa được '+(3+f.oven)+' món.':'Kho chứa được '+capacity(f)+' nông sản và '+larder(f)+' phần ăn.');
   else if(op==='cook')notice('Đã thêm vào lò bánh.');

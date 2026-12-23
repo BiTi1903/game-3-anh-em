@@ -36,7 +36,8 @@ try{
    await wait;
    const {min,max}=petBounds(pet);
    const half=Math.max(max.x-min.x,max.y-min.y)*.565;
-   pet.getObjectByName('stardust').visible=false;pet.rotation.y=-.12;
+   for(const name of ['stardust','aura']){const light=pet.getObjectByName(name);if(light)light.visible=false}
+   pet.rotation.y=-.12;
    cam.left=cam.bottom=-half;cam.right=cam.top=half;cam.updateProjectionMatrix();
    cam.position.set((max.x+min.x)/2,(max.y+min.y)/2,4);
    renderer.render(scene,cam);

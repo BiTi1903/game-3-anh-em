@@ -4,6 +4,7 @@ import {Box3,Scene} from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
 import {animatePet,petAction,petFrame,petLine,petGrowth} from '../public/pets.js';
 import {offer,options} from '../public/closet.js';
+import {petGrade} from '../public/pet-traits.js';
 
 test('Each companion unlocks only by hatching, fits the viewer and reacts after scene batching',t=>{
  const now=2000;
@@ -57,7 +58,7 @@ test('Pet evolution follows feeding progress for every companion and does not al
   for(let id=1;id<options[32-7].list.length;id++){
    const pet=s.petModel(scene,id,grade);
    pet.animate(.53);
-   assert.equal(pet.scale.x,id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
+   assert.equal(pet.scale.x,petGrade(id)===4?(1.36+.128*stage)*1.2:id>=16?1.36+.128*stage:([2.26,1.82,1.68,1.53][id-8]||1)+.165*stage);
    const [y,span]=petFrame(id,grade);
    const bounds=new Box3().setFromObject(pet,true);
    if(id<8)assert.ok(bounds.max.y<.85);

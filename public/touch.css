@@ -338,7 +338,16 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
 :is(.hatchCard,.speciesCard,.eggName)[data-grade="4"]{--tint:linear-gradient(115deg,#ffe2ed,#fff3bc,#cefaeb,#d9ebff,#efdeff);--tone:#6c329e}
 .eggName{display:block;line-height:1.2;font-weight:900;text-wrap:balance;white-space:normal;overflow-wrap:anywhere;text-shadow:none;color:var(--tone)}
 @supports (background-clip:text){
- .eggName[data-grade="4"]{background:linear-gradient(100deg,#c31d4e 5%,#9e5800 28%,#007a57 50%,#214ebb 72%,#961d9b 92%);background-clip:text;color:transparent}
+ .eggName[data-grade="4"]:not(.lit){background:linear-gradient(100deg,#c31d4e 5%,#9e5800 28%,#007a57 50%,#214ebb 72%,#961d9b 92%);background-clip:text;color:transparent}
+}
+/* Inside a line of text, and on the dark panels of the tank and the islands. */
+:is(b,strong,small,h2,h3,output,.farmNotice,.visitSpecies,.parents span)>.eggName{display:inline}
+.eggName.lit{--tone:#8ff2ae;text-shadow:0 1px 2px #06233c99}
+.eggName.lit[data-grade="1"]{--tone:#dcb8ff}
+.eggName.lit[data-grade="2"]{--tone:#ffe066}
+.eggName.lit[data-grade="3"]{--tone:#ffa3a3}
+@supports (background-clip:text){
+ .eggName.lit[data-grade="4"]{background:linear-gradient(100deg,#ff9dbf 5%,#ffe07a 30%,#8ff5c1 52%,#93d4ff 74%,#dcb6ff 95%);background-clip:text;color:transparent;text-shadow:none}
 }
 #discoveryBook .eggName{align-self:center;margin:5px;font-size:clamp(12px,3vw,18px)}
 #modal .skyFarm [data-farm=stockAll],#modal .skyFarm .seedBalance{width:100%;margin:7px 0;min-height:44px}
@@ -564,7 +573,6 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .farmPopup .evoPair{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 4px}
 .skyFarm .farmPopup .evoPair canvas{width:92px;height:92px}
 .skyFarm .farmPopup .evoPair b{font-size:20px;color:#245a72}
-.skyFarm .trailHeading .eggName[data-grade]{color:#fff;background:none;-webkit-text-fill-color:currentColor;display:inline;text-shadow:none}
 .skyFarm :is(button,input),.lagoon :is(button,input){font-family:Nunito,sans-serif;line-height:1.35}
 .tripClock{font-variant-numeric:tabular-nums}
 #modal .atHome.caring header{opacity:0;pointer-events:none}
@@ -689,11 +697,11 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 .skyFarm .replantRow button{flex:none;min-height:34px;padding:4px 10px;font-size:12px}
 .skyFarm .petRoleHint{margin:0 0 6px;font-size:12px;color:#2b5d75;background:#eef8fb;padding:5px 9px;border-radius:10px;text-align:center}
 .skyFarm .petGradeTag{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:900;font-style:normal;letter-spacing:.01em;vertical-align:middle;line-height:1.35}
-.skyFarm .petGradeTag[data-grade="0"]{background:#e6f0f4;color:#3c5d6d;border:1px solid #bfd3dc}
-.skyFarm .petGradeTag[data-grade="1"]{background:#dff2ff;color:#115d9e;border:1px solid #96cef6}
-.skyFarm .petGradeTag[data-grade="2"]{background:#f2e4ff;color:#6b2ca3;border:1px solid #d2aff7}
-.skyFarm .petGradeTag[data-grade="3"]{background:#fff0d4;color:#a15206;border:1px solid #f0be64}
-.skyFarm .petGradeTag[data-grade="4"]{background:#ffeadb;color:#a61449;border:1px solid #ec7ea2}
+.skyFarm .petGradeTag[data-grade="0"]{background:#d9f7df;color:#13723e;border:1px solid #9edcae}
+.skyFarm .petGradeTag[data-grade="1"]{background:#ede2ff;color:#8132ac;border:1px solid #cfaef2}
+.skyFarm .petGradeTag[data-grade="2"]{background:#fff0be;color:#8a5200;border:1px solid #ecc85f}
+.skyFarm .petGradeTag[data-grade="3"]{background:#ffdedf;color:#bf2639;border:1px solid #f3a3a9}
+.skyFarm .petGradeTag[data-grade="4"]{background:linear-gradient(115deg,#ffd3e3,#fff0ae,#bff8e2,#cde4ff,#e8d2ff);color:#5a2a86;border:1px solid #cfa6ee}
 .skyFarm .petSkillCard{background:#fafdff;border:1.5px solid #b8dceb}
 .skyFarm .petSkillCard .skillHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
 .skyFarm .petSkillCard .skillHead b{font-size:14px;color:#12425e}
@@ -787,3 +795,23 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 
 /* Fixed-size choices retain their scroll positions while offscreen. */
 #modal.custom10 #swatch10.illustrated button[data-opt]{content-visibility:auto}
+
+/* The highest rank: a button that shimmers in the five colours. */
+#modal .skyFarm button.fiveHue{background:linear-gradient(110deg,#ff8fb4,#ffd166 28%,#7fe3b2 50%,#86c5ff 74%,#c3a1ff);background-size:220% 100%;color:#3d1b5e;border-color:#fff;text-shadow:0 1px 0 #ffffff8c;animation:fiveHue 5s linear infinite alternate}
+#modal .skyFarm button.fiveHue:disabled{animation:none;filter:saturate(.35)}
+.skyFarm .danceCall{display:none}
+#modal .skyFarm.atHome.caring .zoneWork:has(.petSummary .eggName[data-grade="4"]) .danceCall{
+ display:block;pointer-events:auto;position:absolute;z-index:5;left:50%;bottom:calc(max(8px,var(--home)) + 74px);translate:-50% 0;margin:0;width:auto;min-height:44px;padding:0 20px;border-radius:99px;font-size:14px;white-space:nowrap
+}
+@media(orientation:landscape){
+ #modal .skyFarm.atHome.caring .zoneWork:has(.petSummary .eggName[data-grade="4"]) .danceCall{left:auto;right:var(--rim);bottom:max(10px,var(--home));translate:none}
+}
+@keyframes fiveHue{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#modal .skyFarm button.fiveHue{animation:none}}
+
+/* The smallest phones drop the face, the rail below already shows it. */
+@media(orientation:portrait) and (max-width:345px){#modal .skyFarm.atHome .carePanel .careTop .careFace{display:none}}
+/* Pet lines are wide here, so the dance call moves above them. */
+@media(orientation:landscape) and (max-width:759px){
+ #modal .skyFarm.atHome.caring .zoneWork:has(.petSummary .eggName[data-grade="4"]) .danceCall{bottom:58px}
+}

@@ -10,7 +10,7 @@ const coats=[
  [0xfff9df,0x302c46,0x82d550],[0xf8b3fc,0x6942bd,0x74fcfc],
  [0x51dbb8,0x117e88,0xff8065],[0xffceda,0xf44e8d,0xff87a8],
  [0xe9713a,0x6c3440,0xffc06a],[0x22bbbf,0x075681,0x95ef8d],
- [0xe4e3ff,0x63589b,0xb2e5ff],[0x5850b9,0x282962,0x46ebff]
+ [0xe4e3ff,0x63589b,0xb2e5ff]
 ];
 
 // A swept paddle with a round leading edge and a softly scalloped trail. The
@@ -40,9 +40,9 @@ export function fin(parent,kit,side,length,width,color,edge){
 export function islandPet(pet,id,grade,kit){
  const {group,ball,bar,cyl,ring,glow,batch}=kit;
  const [coat,dark,accent]=coats[id-22],sides=[-1,1];
- const panda=id===22,butterfly=id===23,turtle=id===24,axolotl=id===25,red=id===26,peacock=id===27,owl=id===28,manta=id===29;
+ const panda=id===22,butterfly=id===23,turtle=id===24,axolotl=id===25,red=id===26,peacock=id===27,owl=id===28;
  const {tier}=talent(id,Math.min(grade+1,10),grade===10);
- const rig=group(pet),body=group(rig),head=group(rig,0,manta?0:turtle?.024:.065,.085),joints=[];
+ const rig=group(pet),body=group(rig),head=group(rig,0,turtle?.024:.065,.085),joints=[];
  const dot=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c,10);
  const leaf=(p,x,y,z,r,c,angle)=>{ball(p,x,y,z,r*.38,r,r*.25,c,10).rotation.z=angle};
  const jewel=tier===3?glow(0xfff3b3):gold;
@@ -53,7 +53,7 @@ export function islandPet(pet,id,grade,kit){
  pet.scale.setScalar(1.36+.128*petGrowth(grade));
  kit.carve(body,'petChest',kit.pelt(coat),0,-.044,-.05).scale.set(.148,.142,.167);
  ball(body,0,-.079,.05,.111,.099,.12,cream,26);
- kit.carve(head,'petFace',kit.pelt(coat)).scale.set(axolotl?.225:.191,manta?.111:.164,.159);
+ kit.carve(head,'petFace',kit.pelt(coat)).scale.set(axolotl?.225:.191,.164,.159);
  if(panda||red){
   ball(head,0,-.054,.132,red?.072:.08,.049,.05,0xfffaf0,24);
   ball(head,0,-.033,.181,.024,.016,.014,ink,16);dot(head,-.007,-.026,.193,.0045,0xffe9e4);
@@ -121,7 +121,7 @@ export function islandPet(pet,id,grade,kit){
    leaf(tuft,0,.079,0,.064,owl?dark:accent,0);dot(tuft,0,.139,0,.017,jewel)
   }
  }
- if(manta||axolotl){
+ if(axolotl){
   const tail=link(body,0,-.04,-.157,(m,t)=>{m.rotation.y=.57*Math.sin(3*t);m.rotation.x=.46+.12*Math.sin(t*3)});
   taper(body,Array.from({length:9},(_,i)=>{
    const r=.061-i*.005;
@@ -149,10 +149,9 @@ export function islandPet(pet,id,grade,kit){
     }
     for(let i=0;i<=tier;i++)dot(panel,s*(len*1.61-i*.027),.035-i*.022,.046,.016,i%2?cream:jewel)
    }
-  }else if(manta||turtle){
-   const wing=link(body,s*(turtle?.128:.107),turtle?-.085:0,turtle?.03:-.012,(m,t)=>{m.rotation.z=s*((turtle?-.32:.02)+(turtle?.22:.32)*Math.sin(t*(turtle?2.2:2.7)));m.rotation.x=turtle?.55:.5});
-   fin(wing,kit,s,(turtle?.176:.315)+.02*tier,turtle?.125:.235,coat,turtle?0x9cebc6:0x7f86ec);
-   if(manta)for(let j=0;j<4+tier;j++)dot(wing,s*(.09+j*.036),.025+.034*Math.sin(j*2.1),.021,.0065+.003*(j%3),j%3?0xdffcff:jewel)
+  }else if(turtle){
+   const wing=link(body,s*.128,-.085,.03,(m,t)=>{m.rotation.z=s*(-.32+.22*Math.sin(t*2.2));m.rotation.x=.55});
+   fin(wing,kit,s,.176+.02*tier,.125,coat,0x9cebc6);
   }else if(axolotl){
    const gill=link(head,s*.173,.03,0,(m,t)=>{m.rotation.z=s*.114*Math.sin(t*3.8)});
    for(let j=-1;j<=1;j++){
@@ -179,10 +178,9 @@ export function islandPet(pet,id,grade,kit){
   tube(kit,head,[[-.036,.1,.143],[-.02,.077,.156],[.012,.074,.158],[.034,.098,.145]],[.0015,.0085,.0085,.0015],0xffdc86,{seg:7});
   for(const [x,y] of [[-.04,-.07],[0,-.062],[.04,-.07],[-.021,-.103],[.021,-.103],[0,-.138]])ball(body,x,y,.05+.12*Math.sqrt(1-(x/.111)**2-((y+.079)/.099)**2),.0095,.0135,.005,0xcabff0,10)
  }
- if(!panda&&!red&&!owl&&!peacock)smile(kit,head,-.045,manta?.146:.157,.013,manta?0xc9ccff:0x3a2540);
- const wide=manta||turtle;
- const look=gaze(kit,head,{x:manta?.098:axolotl?.096:.08,y:manta?.016:.006,z:owl?.166:manta?.128:axolotl?.137:.147,yaw:wide?.5:.36,
-  size:owl?1.16:panda?.94:1.02,iris:[0x5b8f3a,0x2f9fc0,0xe4664c,0xe0508a,0xc9791c,0x1b9a86,0x5f74d8,0x18a9c9][id-22],light:[0xd9f7a0,0xb8fff6,0xffd3a8,0xffc9dc,0xffe39a,0xbdf7c4,0xcfe6ff,0xb5fbff][id-22]});
+ if(!panda&&!red&&!owl&&!peacock)smile(kit,head,-.045,.157,.013,0x3a2540);
+ const look=gaze(kit,head,{x:axolotl?.096:.08,y:.006,z:owl?.166:axolotl?.137:.147,yaw:turtle?.5:.36,
+  size:owl?1.16:panda?.94:1.02,iris:[0x5b8f3a,0x2f9fc0,0xe4664c,0xe0508a,0xc9791c,0x1b9a86,0x5f74d8][id-22],light:[0xd9f7a0,0xb8fff6,0xffd3a8,0xffc9dc,0xffe39a,0xbdf7c4,0xcfe6ff][id-22]});
  blush(kit,head,axolotl?.158:.13,-.034,axolotl?.108:.108,.72,axolotl?0xff7fa0:0xff94a2);
  if(tier)dot(head,0,owl?.128:.119,.121,.023,jewel);
  for(const [node] of joints){batch(node,true);batch(node)}
@@ -190,9 +188,9 @@ export function islandPet(pet,id,grade,kit){
  const gleam=stardust(pet,id,grade,kit),beat=temper(pet,id);
  pet.animate=t=>{
   const {p,love,hop,squash,spin,nuzzle,look:glance,closed}=beat(t);
-  rig.rotation.y=(wide?-.3:-.14)+.12*Math.sin(t*1.81)+spin;
-  rig.rotation.z=wide?.05*Math.sin(t*1.35):0;
-  rig.position.y=(butterfly||manta?.04:.004)*Math.sin(t*2.57)+hop*.125+stretch(rig,squash,.19);
+  rig.rotation.y=(turtle?-.3:-.14)+.12*Math.sin(t*1.81)+spin;
+  rig.rotation.z=turtle?.05*Math.sin(t*1.35):0;
+  rig.position.y=(butterfly?.04:.004)*Math.sin(t*2.57)+hop*.125+stretch(rig,squash,.19);
   head.rotation.z=.05*Math.sin(t*2.42)+.27*love+.07*nuzzle;
   head.rotation.y=glance*(owl?1.7:1);head.rotation.x=.12*love-.14*hop;
   look(closed);

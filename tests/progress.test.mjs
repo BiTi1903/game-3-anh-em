@@ -291,7 +291,7 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
   assert.equal(s.grade,petGrade(id));
   names.add(s.name)
  }
- assert.equal(names.size,32);
+ assert.equal(names.size,36);
  // Higher rarity scales skill power strongly within the same family
  assert.ok(petSkill(30,1).value>petSkill(19,1).value);
  assert.ok(petSkill(19,1).value>petSkill(17,1).value);
