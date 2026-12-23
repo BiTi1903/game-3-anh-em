@@ -267,6 +267,41 @@ test('Indexed solo ranking includes tied leaders and the viewer outside the firs
  assert.equal(rows.at(-1).rank,26);assert.equal(rows.at(-1).me,1)
 });
 
+test('Island ranking scores each island, breaks ties and skips saves from before the restart',async()=>{
+ const {sql,db,headers}=await sandbox();
+ const {petLevel}=await import('../public/farm.js');
+ const insert=sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)');
+ const add=(id,name,harvests,delivered,fed,seen,rank,extra={islandSeason:1})=>insert.run(id,JSON.stringify({name,
+  farm:{harvests,delivered,hatched:Object.keys(fed).map(Number),fed},aquarium:{seen,rank},...extra}),1);
+ add('a','An',30,4,{1:0,2:65},[0,1],1);
+ add('b','Bình',30,9,{1:1,2:2},[0,1],2);
+ add('c','Chi',0,0,{1:0},[0,1,2],0);
+ sql.prepare("UPDATE player_saves SET data=json_set(data,'$.aquarium.fish',json('[{\"id\":1},{\"id\":7}]')) WHERE id='c'").run();
+ add('old','Cũ',999,99,{1:65,2:65,3:65},[0,1,2,3],4,{});
+ const read=async kind=>(await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[0],body:JSON.stringify({op:'rank',kind,offset:0})}),db)).json();
+ const list=async kind=>(await read(kind)).rows.map(r=>[r.rank,r.name,r.score,r.extra]);
+ assert.deepEqual(await list('farm'),[[1,'Bình',30,9],[2,'An',30,4]]);
+ const levelSum=fed=>Object.keys(fed).reduce((n,id)=>n+petLevel({farm:{fed}},id),0);
+ assert.deepEqual(await list('pets'),[[1,'An',2,levelSum({1:0,2:65})],[2,'Bình',2,levelSum({1:1,2:2})],[3,'Chi',1,1]]);
+ assert.deepEqual(await list('fish'),[[1,'Chi',4,1],[2,'Bình',2,3],[3,'An',2,2]]);
+ assert.equal((await read('farm')).self,null);
+ for(let i=0;i<25;i++)add('x'+i,'P'+i,50,1,{1:0},[0],0);
+ const first=await read('farm');
+ assert.equal(first.rows.length,20);assert.equal(first.nextOffset,20)
+});
+
+test('Vườn Hộ Vệ ranks endless runs by waves, then by the shorter time',async()=>{
+ const {sql,db,headers}=await sandbox();
+ const insert=sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)');
+ for(const [name,guardBest,guardBestTime] of [['An',12,400],['Bình',12,350],['Chi',20,900],['Dừa',0,0]])
+  insert.run(name,JSON.stringify({name,guardBest,guardBestTime}),1);
+ insert.run('none',JSON.stringify({name:'Em'}),1);
+ const r=await duelApi(new Request('https://game.test/api/duel',{method:'POST',headers:headers[0],body:JSON.stringify({op:'rank',kind:'guard',offset:0})}),db);
+ const {rows,self}=await r.json();
+ assert.deepEqual(rows.map(p=>[p.rank,p.name,p.stages,p.time]),[[1,'Chi',20,900],[2,'Bình',12,350],[3,'An',12,400]]);
+ assert.equal(self,null)
+});
+
 test('Bom Hoa awards ranked points exactly once for an online finish',async()=>{
  const {sql,send}=await sandbox();
  const {code,token}=await send({op:'create'});
