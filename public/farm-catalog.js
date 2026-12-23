@@ -52,9 +52,7 @@ export const helping=numbers('garden.help',{area:'garden',title:'Giúp bạn bè
 });
 export const seeding=numbers('garden.seeds',{area:'garden',title:'Hạt hiếm'},{
  gifts:[[2,3,4],'Quà mở tầng',{unit:'hạt',names:['Tầng 3','Tầng 4','Tầng 5']}],
- swaps:[[1,2,3],'Lượt đổi mỗi ngày',{max:99,names:['Mở 3 tầng','Mở 4 tầng','Mở 5 tầng']}],
- mutant:[3.5,'Cơ hội cây đột biến',{unit:'%',max:100,step:.5}],mutantRain:[9,'Cơ hội cây đột biến khi mưa',{unit:'%',max:100,step:.5}],
- mutantStars:[3,'Sao từ cây đột biến'],mutantSeeds:[1,'Hạt từ cây đột biến']
+ swaps:[[1,2,3],'Lượt đổi mỗi ngày',{max:99,names:['Mở 3 tầng','Mở 4 tầng','Mở 5 tầng']}]
 });
 // Crop, then how many of it buy one rare seed.
 export const seedPrice=table('garden.seedPrice',{area:'garden',title:'Đổi nông sản lấy hạt hiếm',name:([i])=>crops[i].name},

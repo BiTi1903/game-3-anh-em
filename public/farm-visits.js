@@ -1,7 +1,7 @@
 import {serverNow} from './clock.js';
 import {farmIcon} from './farm-art.js';
 import {glyph} from './scene-ui.js';
-import {gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
+import {grow,gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
 import {places} from './places.js';
@@ -46,9 +46,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
  function frame(body,caption=''){
   const tabs=[['visitLand',places.pets,farmIcon(3)],['visitGarden',places.farm,farmIcon(0)],['visitReef',places.fish,glyph('book')]];
   const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
-  const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn 25% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
+  const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn '+grow.friend+'% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
   const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">?</button>';
-  const actions=sent?'<b>✓ Đã giúp hôm nay'+(earned?' · +'+points(earned)+' điểm vườn':'')+'</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng 2 phần',0,false,'gold');
+  const actions=sent?'<b>✓ Đã giúp hôm nay'+(earned?' · +'+points(earned)+' điểm vườn':'')+'</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng '+grow.gift+' phần',0,false,'gold');
   dialog(esc(friend.name),'<section class="visitStage">'+body+'</section>'+
    '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
    '<div class="visitActions">'+actions+'</div>'+
@@ -146,9 +146,9 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
     const gained=receiveGifts(user,data.gifts);
     if(gained.length)save();
     roster=data.friends;
-    const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng 2 phần ăn'));
+    const gifts=gained.map(m=>esc(m.name)+(m.kind==='water'?' tưới giúp 1 chậu':' tặng '+grow.gift+' phần ăn'));
     dialog('Ghé thăm',(gifts.length?'<p>'+gifts.join(' · ')+'</p>':'')+
-     '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm 25% thời gian chờ.</p><p><b>+'+points(helping.points)+' điểm vườn mỗi bạn · Hôm nay còn '+helpsLeft(gardenState(user.farm),serverNow())+' bạn</b></p>'+
+     '<p>Mỗi ngày giúp mỗi bạn một lần. Tưới giúp giảm '+grow.friend+'% thời gian chờ.</p><p><b>+'+points(helping.points)+' điểm vườn mỗi bạn · Hôm nay còn '+helpsLeft(gardenState(user.farm),serverNow())+' bạn</b></p>'+
      (roster.length?'<div class="visitList">'+roster.map((a,i)=>button('visit','<span class="friendInitial">'+esc([...a.name][0]||'?')+'</span><b>'+esc(a.name)+'</b><span>›</span>',i)).join('')+'</div>':'<p>Chưa có vườn nào để thăm.</p>'));
     popup.scrollTop=rosterScroll;return
    }

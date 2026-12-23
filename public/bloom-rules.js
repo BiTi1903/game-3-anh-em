@@ -1,3 +1,11 @@
+import {numbers} from './numbers.js';
+export const bloom=numbers('games.bloom',{area:'games',title:'Bom Hoa'},{
+ time:[150000,'Thời gian một trận',{time:'ms',min:20000,max:1800000}],hp:[2,'Số tim ban đầu',{unit:'tim',min:1,max:9}],most:[3,'Số tim tối đa',{unit:'tim',min:1,max:9}],
+ fuse:[2090,'Bom nổ sau',{time:'ms',min:500,max:20000}],flame:[440,'Lửa cháy trong',{time:'ms',min:100,max:5000}],safe:[1550,'Bất tử sau khi trúng bom',{time:'ms',max:20000}],
+ range:[2,'Tầm nổ ban đầu',{unit:'ô',min:1,max:20}],rangeMost:[7,'Tầm nổ tối đa',{unit:'ô',min:1,max:20}],bombs:[1,'Số bom ban đầu',{unit:'quả',min:1,max:20}],bombsMost:[4,'Số bom tối đa',{unit:'quả',min:1,max:20}],
+ step:[180,'Thời gian đi một ô',{time:'ms',min:65,max:2000}],bot:[230,'Máy đi một ô',{time:'ms',min:65,max:2000}],shoe:[30,'Mỗi đôi giày nhanh hơn',{time:'ms',max:60}],mud:[150,'Bùn làm chậm',{time:'ms',max:5000}],
+ rush:[6000,'Tăng tốc trong',{time:'ms',min:500,max:120000}],cloak:[7000,'Tàng hình trong',{time:'ms',min:500,max:120000}],magnet:[8000,'Nam châm trong',{time:'ms',min:500,max:120000}]
+});
 // Keyed by map number. The number also picks the layout, so it never changes.
 export const bloomMaps={
  0:['Đảo Dừa',15,13,'#167a7c','#ffdf9b','#f7ce85','#568373','#73d873','#ff9561'],
@@ -44,8 +52,8 @@ export function bloomWorld(map,members,seed=newSeed()){
   }
   return (n>>>24)%10<(map<6?1:2)?MUD:0
  });
- const p=members.map(({id,bot})=>({id,bot:!!bot,cell:[0,w*h-1,w-1,w*(h-1)][id],hp:2,range:2,cap:1,speed:0,move:0,safe:0,seq:0,full:0,shield:0,rush:0,cloak:0,magnet:0,pierce:0}));
- return {boom:map+1,seed,w,h,tiles,p,bombs:[],flames:[],time:150000,winner:null}
+ const p=members.map(({id,bot})=>({id,bot:!!bot,cell:[0,w*h-1,w-1,w*(h-1)][id],hp:bloom.hp,range:bloom.range,cap:bloom.bombs,speed:0,move:0,safe:0,seq:0,full:0,shield:0,rush:0,cloak:0,magnet:0,pierce:0}));
+ return {boom:map+1,seed,w,h,tiles,p,bombs:[],flames:[],time:bloom.time,winner:null}
 }
 function next(g,i,d){
  const j=i+d;
@@ -95,15 +103,15 @@ function take(g,p,i){
  if(!bonus(item))return;
  g.tiles[i]=0;
  switch(item){
-  case 3:p.range=Math.min(7,p.range+1);break;
-  case 4:p.cap=Math.min(4,p.cap+1);break;
+  case 3:p.range=Math.min(bloom.rangeMost,p.range+1);break;
+  case 4:p.cap=Math.min(bloom.bombsMost,p.cap+1);break;
   case 5:p.speed=Math.min(3,p.speed+1);break;
   case FULL:p.full=1;break;
   case SHIELD:p.shield=1;break;
-  case RUSH:p.rush=6000;break;
-  case CLOAK:p.cloak=7000;break;
-  case HEART:p.hp=Math.min(3,p.hp+1);break;
-  case MAGNET:p.magnet=8000;break;
+  case RUSH:p.rush=bloom.rush;break;
+  case CLOAK:p.cloak=bloom.cloak;break;
+  case HEART:p.hp=Math.max(p.hp,Math.min(bloom.most,p.hp+1));break;
+  case MAGNET:p.magnet=bloom.magnet;break;
   case PIERCE:p.pierce=1;break
  }
 }
@@ -129,13 +137,13 @@ export function bloomTick(g,inputs,ms){
   const step=p.bot?(p.move?0:robot(g,p)):Math.abs(x)>Math.abs(y)?Math.sign(x):Math.sign(y)*g.w;
   if(!p.bot&&seq>p.seq)p.seq=seq;
   if(before!==p.seq&&open(g,p.cell)&&g.bombs.filter(b=>b.id===p.id).length<p.cap){
-   g.bombs.push({cell:p.cell,id:p.id,range:p.full?Math.max(g.w,g.h):p.range,pierce:p.pierce,left:2090});
+   g.bombs.push({cell:p.cell,id:p.id,range:p.full?Math.max(g.w,g.h):p.range,pierce:p.pierce,left:bloom.fuse});
    p.full=p.pierce=0
   }
   if(!p.move&&step&&open(g,next(g,p.cell,step))){
    p.cell+=step;
-   const delay=(p.bot?230:180)-30*p.speed;
-   p.move=Math.max(65,delay*(p.rush?.55:1))+(g.tiles[p.cell]===MUD?150:0);
+   const delay=(p.bot?bloom.bot:bloom.step)-bloom.shoe*p.speed;
+   p.move=Math.max(65,delay*(p.rush?.55:1))+(g.tiles[p.cell]===MUD?bloom.mud:0);
    take(g,p,p.cell)
   }
   if(p.magnet)for(const d of directions(g))take(g,p,next(g,p.cell,d))
@@ -152,10 +160,10 @@ export function bloomTick(g,inputs,ms){
   g.bombs=g.bombs.filter(b=>!queue.includes(b));
   for(const i of hit){
    g.tiles[i]=debris(g,i);
-   burning.add(i);g.flames.push({cell:i,left:440})
+   burning.add(i);g.flames.push({cell:i,left:bloom.flame})
   }
  }
- for(const p of g.p)if(p.hp&&!p.safe&&burning.has(p.cell)){if(p.shield)p.shield=0;else p.hp--;p.safe=1550}
+ for(const p of g.p)if(p.hp&&!p.safe&&burning.has(p.cell)){if(p.shield)p.shield=0;else p.hp--;p.safe=bloom.safe}
  const alive=g.p.filter(p=>p.hp>0).sort((a,b)=>b.hp-a.hp);
  if(alive.length<=1||!g.time){
   g.winner=alive.length&&alive[0].hp!==alive[1]?.hp?alive[0].id:-1;

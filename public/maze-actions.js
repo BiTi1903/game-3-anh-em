@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {cleanPaint,vanishMs} from './garden.js';
+import {cleanPaint,vanishMs,maze} from './garden.js';
 
 const palette=['#fff483','#77ffe0','#ff92b8','#e5aaff','#fffef6'];
 const inkNames=['Vàng','Ngọc','Hồng','Tím','Trắng'];
@@ -44,7 +44,7 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   <div class="mHaze" hidden></div>
   <div id="mActions" role="group" aria-label="Tương tác khi đua" hidden>
    <button data-skill="paint" title="Viết lên tường · G">${icon(can)}<span>Xịt sơn</span></button>
-   <button data-skill="hide" aria-label="Tàng hình 5 giây" title="Tàng hình 5 giây · Q">${icon(ghost)}<span>Ẩn 5s</span></button>
+   <button data-skill="hide" aria-label="Tàng hình ${maze.hide} giây" title="Tàng hình ${maze.hide} giây · Q">${icon(ghost)}<span>Ẩn ${maze.hide}s</span></button>
    <button data-skill="punch" title="Đấm vui · F">${icon(fist)}<span>Đấm</span></button>
   </div>
   <dialog id="mPaint">
@@ -125,8 +125,8 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   now=time;
   buttons.toggleAttribute('hidden',!playing);
   if(!playing&&panel.open)panel.close();
-  const unseen=active(),left=vanish+(unseen?vanishMs:13000)-now;
-  const label=left<=0?'Ẩn 5s':(unseen?'Ẩn ':'Hồi ')+Math.ceil(left/1000)+'s';
+  const unseen=active(),left=vanish+(unseen?vanishMs:Math.max(maze.wait,maze.hide)*1000)-now;
+  const label=left<=0?'Ẩn '+maze.hide+'s':(unseen?'Ẩn ':'Hồi ')+Math.ceil(left/1000)+'s';
   if(hide.lastElementChild.textContent!==label)hide.lastElementChild.textContent=label;
   const tired=!!jab&&now<jab.at+1050;
   if(hide.disabled!==(left>0))hide.disabled=left>0;

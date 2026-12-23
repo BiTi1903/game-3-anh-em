@@ -3,6 +3,8 @@ import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food
 import {activePower,fishPower} from './fish-powers.js';
 import {companionMeal} from './companion.js';
 import {rareEffort} from './farm-catalog.js';
+import {table} from './numbers.js';
+import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js';
 import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
@@ -47,16 +49,28 @@ const plainSpecies=[
  ['Kình Ngư Cầu Vồng',2200,'#3f7ff0','#ffd98a','#9a68ff',3,12],
  ['Lý Ngư Hóa Long',2400,'#f0452f','#ffd15c','#c3221f',3,14]
 ].map(([name,price,...rest])=>[name,Math.round(price*1.2),...rest]);
-export const neededRank=id=>plainSpecies[id]?.[5]??(id>=12?3:id>=9||id===7?2:id>=4?1:0);
-export const needShells=id=>Math.round((plainSpecies[id]?.[6]??(id>=15?5+id-15:id>=12?3:id>=9?1:0))*rareEffort);
-const effortFor=id=>neededRank(id)?rareEffort:1;
-export const species=plainSpecies.map(([name,price,...rest],id)=>[name,Math.round(price*effortFor(id)),...rest]);
+// The number columns of the species. `worth` is the plain price a sale is based on.
+const needs=plainSpecies.map(([name,worth,,,,rank,shells],id)=>({name,worth,
+ rank:rank??(id>=12?3:id>=9||id===7?2:id>=4?1:0),
+ shells:Math.round((shells??(id>=15?5+id-15:id>=12?3:id>=9?1:0))*rareEffort)}));
+export const neededRank=id=>needs[id]?.rank??0;
+export const needShells=id=>needs[id]?.shells??0;
+export const species=plainSpecies.map(([name,price,...rest],id)=>[name,Math.round(price*(needs[id].rank?rareEffort:1)),...rest]);
+const fishRow=(_,id)=>needs[id].name;
+table('reef.species',{area:'reef',title:'Giá mua cá',name:fishRow},species,{1:['Giá mua',{unit:'ngọc'}]});
+table('reef.needs',{area:'reef',title:'Điều kiện mở & giá trị loài cá',name:fishRow},needs,{
+ rank:['Cấp bể cần có',{choices:['Cấp 1','Cấp 2','Cấp 3','Cấp 4'],max:3}],shells:['Vỏ cần có',{unit:'vỏ'}],
+ worth:['Giá trị khi bán',{unit:'ngọc',note:'Đặt thấp hơn giá mua, nếu không người chơi có thể mua đi bán lại để lấy ngọc.'}]
+});
 export const furniture=ornaments;
 export const dives=[['Rừng tảo',1,72,8],['Rạn tím',3,360,30],['Vực ánh trăng',5,1440,80],['Đền sao',6,2160,135]];
-export const tankLimits=[3,5,10,15,20];
+table('reef.dives',{area:'reef',title:'Lặn biển',name:d=>d[0]},dives,{
+ 1:['Cấp cá cần có',{min:1,max:6}],2:['Thời gian lặn',{time:'s',min:1}],3:['Thưởng ngọc',{unit:'ngọc'}]
+});
+export const tankLimits=tankPlan.room;
 export const fishLimit=t=>Math.max(tankLimits[t.rank]??20,t.cap||0);
 export const nextRoom=t=>t.rank<4?fishLimit({rank:t.rank+1,cap:t.cap})-fishLimit(t):0;
-export const filtration=t=>5*(1+t.rank);
+export const filtration=t=>tankPlan.filter[t.rank]??tankPlan.filter.at(-1);
 export const pollution=t=>5*t.dirt/filtration(t);
 // The dirt value is authoritative. IDs only describe which patches remain.
 export function glassPatches(t){
@@ -89,8 +103,7 @@ export function schoolMeal(t,now=serverNow(),stock=foodStock(t,now).total,filter
  return t.fish.filter(f=>f.key!==t.dive?.key&&!wait(f,now)).sort((a,b)=>a.fed-b.fed||a.key-b.key)
   .slice(0,mealLimit(t,stock,filtered))
 }
-// The first three upgrades open the rarer grades, so they carry the same rise.
-export const nextTank=t=>[105*rareEffort,265*rareEffort,625*rareEffort,1320].map(Math.round)[t.rank];
+export const nextTank=t=>tankPlan.cost[t.rank];
 const count=(n,max=999999)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
 export const decorCost=polishCost;
 export const decorRefund=salvage;
@@ -105,6 +118,9 @@ export const surveys=[
  {goal:2,pearls:35,drops:4,seeds:2},
  {goal:3,pearls:80,drops:6,seeds:4}
 ];
+table('reef.surveys',{area:'reef',title:'Khảo sát vùng biển',name:(_,i)=>waters[i]},surveys,{
+ goal:['Số lần lặn',{unit:'lần',min:1}],pearls:['Thưởng ngọc',{unit:'ngọc'}],drops:['Thưởng giọt sương'],seeds:['Thưởng hạt hiếm',{unit:'hạt'}]
+});
 const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,4),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare,
  ...(count(old?.diet,3)?{diet:count(old.diet,3)}:{}),
  ...(Number.isSafeInteger(old?.life)?{life:count(old.life,now)}:{}),
@@ -150,7 +166,7 @@ export function aquarium(raw={},now=serverNow()){
   dive:timed(dive)&&Number.isInteger(dive.area)&&dives[dive.area]&&fish.some(f=>f.key===dive.key)?{area:dive.area,key:dive.key,ready:dive.ready}:null,
   egg:validEgg?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
 }
-export const level=f=>Math.min(6,1+Math.floor(f.meals/3));
+export const level=f=>Math.min(6,1+Math.floor(f.meals/evolve.level));
 // The last dish decides how long a fish stays full. It can eat again after a
 // quarter of that time. A fry at level 1 digests in minutes so it grows up fast.
 export const fryGap=5*60000;
@@ -172,7 +188,7 @@ export function mealBonus(tank,f,now=serverNow()){
 }
 // A grown fish sells for up to half its plain price, below what an egg costs.
 // The rise for rarer grades is left out, so it adds no pearls to owned fish.
-export const sellPrice=f=>Math.floor(plainSpecies[f.id][1]*(.3+.04*(level(f)-1)))+level(f)+(f.rare?10:0)+[0,5,21,61,136][f.form||0];
+export const sellPrice=f=>Math.floor(needs[f.id].worth*(sale.base/100+sale.level/100*(level(f)-1)))+level(f)+(f.rare?sale.rare:0)+(sale.form[f.form-1]||0);
 export const canSell=(t,f)=>t.reserve.includes(f)||t.fish.includes(f)&&t.dive?.key!==f.key&&t.fish.length>(t.dive?2:1);
 // The colour of a species. Tank, prices and pearls still follow neededRank.
 const fiveHued=new Set([13,14,19,26,30,31,32,33,34]);
@@ -189,7 +205,9 @@ export function breedPlan(a,b){
  if(!a||!b||a.key===b.key||level(a)<2||level(b)<2)return null;
  const ids=[a.id,b.id].sort((x,y)=>x-y);
  const id=hybrids.find(([i,j])=>i===ids[0]&&j===ids[1])?.[2]??ids[1];
- return {id,cost:Math.max(12,Math.ceil(species[id][1]*.52)),seconds:Math.round((40+id*18)*1.2*effortFor(id)),chance:Math.min(55,5+Math.floor((a.bond+b.bond)/5)+(a.rare?5:0)+(b.rare?5:0))}
+ return {id,cost:Math.max(breeding.least,Math.ceil(species[id][1]*(breeding.cost/100))),
+  seconds:Math.round((breeding.seconds+id*breeding.species)*(neededRank(id)?1+breeding.rarer/100:1)),
+  chance:Math.min(breeding.most,breeding.rare+Math.floor((a.bond+b.bond)/breeding.bond)+(a.rare?breeding.parent:0)+(b.rare?breeding.parent:0))}
 }
 // Old saves opt in via one journal event on their first tank visit. Reading
 // a profile (including a friend's visit) must never start or reset a clock.
@@ -214,7 +232,7 @@ export function schoolStatus(tank,now=serverNow()){
  const remaining=minutes>=60?Math.floor(minutes/60)+'g'+(minutes%60?String(minutes%60).padStart(2,'0'):''):minutes+'p';
  return {danger,ready,hungry,remaining,expired:!!danger&&!minutes}
 }
-export const clearEnough=t=>pollution(t)<=1.5;
+export const clearEnough=t=>pollution(t)<=(100-tankPlan.clear)/20;
 const hasMeal=f=>f.fed>0&&f.fed>=f.life;
 // Tenths per hour. Keep the remainder across collections and never
 // apply the new rate retroactively to a level, water or roster change.
@@ -364,7 +382,7 @@ function changeTank(tank,action,id,now,args){
   tank.pearls-=plan.cost;
   // A new pattern occasionally emerges. Otherwise a parent passes on its markings.
   const random=args.random||Math.random;
-  const mark=random()<.25?1+Math.floor(random()*3):(random()<.5?fish:mate).mark;
+  const mark=random()<breeding.mark/100?1+Math.floor(random()*3):(random()<.5?fish:mate).mark;
   tank.egg={id:plan.id,mark,ready:now+plan.seconds*1000,rare:random()*100<plan.chance}
  }else if(action==='hatch'&&tank.egg&&room&&tank.egg.ready<=now){
   add(tank.egg.id,tank.egg.rare,tank.egg.mark);tank.egg=null
@@ -385,14 +403,15 @@ function changeTank(tank,action,id,now,args){
 export const forms=['Nguyên bản','Vây lụa','Vảy ngọc','Vương miện','Thức tỉnh'];
 export const formName=(id,form)=>form===4?fishPower(id).name:forms[form];
 export const rarity=['Phổ biến','Hiếm','Sử thi','Thần thoại','Ngũ sắc'];
-export const fishBonus=f=>[0,1,2,4,5][f.form||0]+(activePower(f)?.meal||0);
-export const diveReward=(f,i)=>dives[i][3]+[0,1,2,4,5][f.form||0]*(i+1)*2+(activePower(f)?.treasure||0);
+export const fishBonus=f=>(evolve.meal[f.form-1]||0)+(activePower(f)?.meal||0);
+export const diveReward=(f,i)=>dives[i][3]+(diving.form[f.form-1]||0)*(i+1)+(activePower(f)?.treasure||0);
 export const diveShells=(f,i)=>1+i+(activePower(f)?.shells||0);
-export const diveDuration=(f,i)=>Math.round(dives[i][2]*(1-.1*Math.min(3,f.form||0)-(activePower(f)?.speed||0)/100));
+export const diveDuration=(f,i)=>Math.round(dives[i][2]*(1-diving.faster/100*Math.min(3,f.form||0)-(activePower(f)?.speed||0)/100));
 export function fishUpgrade(tank,f){
  if(!f||f.form>=4)return null;
  const form=(f.form||0)+1;
- const [need,bond,cost,shells]=[[2,6,12,0],[4,18,42,1],[6,36,110,3],[6,65,270+f.id*11,5+neededRank(f.id)]][form-1];
+ const [need,bond,cost,shells]=['need','bond','cost','shells'].map(key=>evolve[key][form-1]+
+  (form<4?0:key==='cost'?f.id*evolve.species:key==='shells'?neededRank(f.id)*evolve.rank:0));
  const available=level(f)>=need&&f.bond>=bond&&tank.pearls>=cost&&tank.shells>=shells&&tank.dive?.key!==f.key;
  return {form,need,bond,cost,shells,available}
 }
