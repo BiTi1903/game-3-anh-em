@@ -55,7 +55,8 @@
 
 /* Before a match */
 .guard[data-screen=team]{grid-template-rows:auto minmax(0,1fr) auto}
-.gdPrep,.gdAlbum{overflow:auto;border-radius:20px;background:var(--sheet);color:#23405a;padding:14px;overscroll-behavior:contain}
+/* Not fully opaque: Chromium paints black corners on a rounded, opaque scroller. */
+.gdPrep,.gdAlbum{overflow:auto;border-radius:20px;background:color-mix(in srgb,var(--sheet) 99%,transparent);color:#23405a;padding:14px;overscroll-behavior:contain}
 .gdPrep{display:grid;gap:14px;align-content:start}
 .guard h3{font:900 16px/1.2 Nunito,sans-serif;color:#14443f;margin-bottom:8px}
 .gdSquad h3:not(:first-child){margin-top:14px}
