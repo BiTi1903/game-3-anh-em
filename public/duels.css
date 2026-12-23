@@ -7,11 +7,15 @@
 .caroRules button[aria-pressed=true]{background:#633fc1;color:white}
 #caroHelp{font-size:14px;line-height:1.35}
 #caroHint{grid-column:1/-1;font-size:13px;color:#fff;line-height:1.25}
+.rankScope{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:16px;background:#e2eef0}
+body #modal .rankScope button{min-height:44px;padding:6px 10px;border:0;border-radius:12px;background:transparent;color:#304761;font:900 15px/1.15 Nunito,sans-serif;text-shadow:none}
+body #modal .rankScope button[aria-pressed=true]{background:#f3c66e;color:#4c2c0f}
 .rankTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .rankTabs:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 .rankTabs button{min-width:0;min-height:40px;padding:6px 8px;border-radius:12px;font:800 13px/1.15 Nunito,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:520px){.rankTabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#rankSelf{padding:11px 12px;margin-bottom:8px;border:1.5px solid #8bbbc9;border-radius:14px;background:#533a95;color:#fff6c9;text-align:center;font:800 14.5px/1.3 Nunito,sans-serif}
+.rankTabs.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:520px){.rankTabs{grid-template-columns:repeat(4,minmax(0,1fr))}.rankTabs.many{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#rankSelf{text-wrap:balance;padding:11px 12px;margin-bottom:8px;border:1.5px solid #8bbbc9;border-radius:14px;background:#533a95;color:#fff6c9;text-align:center;font:800 14.5px/1.3 Nunito,sans-serif}
 #rankRows{display:grid;gap:7px;margin:12px 0}
 #rankMore{width:100%;margin-bottom:6px;min-height:42px;border-radius:14px;font-weight:800}
 #rankRows span{min-width:0;overflow-wrap:anywhere}

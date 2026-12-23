@@ -36,7 +36,7 @@ test('Preview reflects missing parents, trials, active egg, opened island and ac
  const page=n=>discoveryPage(user,n).cards;
  assert.equal(canBreed(user.farm,eggs[5]),true);
  assert.match(page(1)[0].goal,/Đủ điều kiện/);
- assert.match(page(4)[0].goal,/Thám hiểm 0\/18/);
+ assert.match(page(4)[0].goal,/Thám hiểm 0\/27/);
  assert.match(page(4)[1].goal,/3 hạt hiếm/);
  user.farm.nest={index:5,ready:1};
  assert.match(page(1)[0].goal,/Đang ấp/);

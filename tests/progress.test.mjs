@@ -279,13 +279,35 @@ test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet b
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
+test('Unlocking takes half as much work again from the second grade up and owned fish keep their value',async()=>{
+ const {pointCost}=await import('../public/farm.js');
+ const {rareScore}=await import('../public/farm-catalog.js');
+ const {trialProgress}=await import('../public/pet-trials.js');
+ const {species,neededRank,needShells,nextTank,sellPrice}=await import('../public/aquarium.js');
+ const work=score=>Array.from({length:score},(_,n)=>Math.max(360,pointCost(n))).reduce((a,b)=>a+b,0);
+ for(const score of [6,24,72,150,240]){
+  const goal=rareScore(score);
+  assert.ok(Math.abs(work(goal)-1.5*work(score))<=pointCost(goal)/2,'Score '+score+' → '+goal)
+ }
+ // Grades still come from the plain score, so no pet moves to another grade.
+ assert.deepEqual([0,1,2,3,4].map(g=>eggs.filter(e=>e.grade===g).length),[4,11,7,5,5]);
+ const row=({need,stars,seconds,level})=>[need,stars,seconds,level];
+ assert.deepEqual(row(eggs[3]),[5,3,48,2]);
+ assert.deepEqual(row(eggs[11]),[28,8,216,4]);
+ assert.deepEqual(row(eggs[31]),[336,108,2160,10]);
+ assert.deepEqual(trialProgress({},12).map(t=>t.goal),[3]);
+ const fish=id=>[neededRank(id),species[id][1],needShells(id)];
+ assert.deepEqual([3,5,24,19].map(fish),[[0,54,0],[1,216,0],[2,711,3],[3,3420,14]]);
+ assert.deepEqual([0,1,2,3].map(rank=>nextTank({rank})),[158,398,938,1320]);
+ assert.equal(sellPrice({id:19,meals:18}),1146)
+});
 test('Every pet has a unique rarity-scaled skill and gatherAll replays on server',async()=>{
  const {petSkill,petGrade}=await import('../public/pet-traits.js');
  const names=new Set();
  for(const [i,egg] of eggs.entries()){
   const id=egg.pet;
   assert.equal(id,i+1);
-  assert.equal(petGrade(id),[6,24,72,150].filter(min=>egg.need>=min).length);
+  assert.equal(petGrade(id),egg.grade);
   const s=petSkill(id,1,false);
   assert.ok(s&&s.name&&s.summary);
   assert.equal(s.grade,petGrade(id));

@@ -48,7 +48,7 @@ export function openStickers(user,send){
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.onclick=e=>{
   const b=e.target.closest('button');
-  if(!b&&e.target!==dialog)return;
+  if(!b)return;
   dialog.close();
   if(available.has(b?.dataset.animal))send(b.dataset.animal)
  };

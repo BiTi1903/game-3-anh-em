@@ -135,8 +135,8 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'test',base,next,_steps,at,now));
  const hatched=eggs.map(e=>e.pet).filter(k=>!affected.has(k));
- const tree={farm:gardenState({nursery:2,hatched,harvests:260,stars:900,jobs:25,trips:18,delivered:24,
-  fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3]})};
+ const tree={farm:gardenState({nursery:2,hatched,harvests:336,stars:900,jobs:38,trips:27,delivered:36,
+  fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3,4,5]})};
  for(const k of affected){
   const egg=eggs[k-1];
   assert.ok(canBreed(tree.farm,egg),'Unlock pet '+k);

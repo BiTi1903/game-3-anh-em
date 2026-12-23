@@ -24,4 +24,20 @@ const terraces=[
  ['Vườn Trăng','Hái được hai nông sản nếu kho còn chỗ.']
 ];
 
+// Growing seconds behind one more garden point. The first six pots score one
+// each whatever they grow.
+export const pointCost=score=>score<6?0:score<18?360:score<40?3600:score<75?10800:17280;
+// Pets and fish above the lowest grade take this much more work to unlock.
+// Their tables keep the plain numbers, so a new entry is raised the same way.
+export const rareEffort=1.5;
+// Later points cost more growing time, so a goal is raised by its time and
+// not by its number. The first six pots count like the points after them.
+export function rareScore(score){
+ const cost=n=>Math.max(360,pointCost(n));
+ let left=0,goal=0;
+ for(let n=0;n<score;n++)left+=cost(n)*rareEffort;
+ while(left>=cost(goal)/2)left-=cost(goal++);
+ return goal
+}
+
 export const catalog={crops,recipes,floors,terraces};

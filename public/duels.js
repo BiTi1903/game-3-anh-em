@@ -3,7 +3,19 @@ import {portrait3d} from './doll.js';
 import {roomHeaders,offline} from './profile.js';
 import {side,winningLine} from './caro.js';
 import {mazeLevels} from './arena-config.js';
-const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',all:'Tổng PvP'};
+import {aquarium} from './aquarium.js';
+import {petLevel} from './farm.js';
+import {places} from './places.js';
+const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
+// The ranking window has two boards. Each keeps its own row of tabs.
+const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
+// Solo games rank by stages cleared, then by time.
+const stageUnit={color:'ải',mazeSolo:'ải',guard:'đợt'};
+const islandBoards={
+ farm:{value:r=>r.score+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
+ pets:{value:r=>r.score+' Pet',stats:r=>'Tổng cấp '+r.extra,note:'Xếp theo số Pet đã có. Bằng nhau xét tổng cấp Pet.'},
+ fish:{value:r=>r.score+' loài',stats:r=>'Bể cấp '+r.extra,note:'Xếp theo số loài cá đã gặp. Bằng nhau xét cấp bể.'}
+};
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
 const fmtSec=s=>{const n=Math.max(0,Number(s)||0);if(!n)return '--';if(n>=60){const m=Math.floor(n/60),r=(n-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}return n.toFixed(1)+'s'};
@@ -29,8 +41,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   return blockBoth?'5+ quân thẳng hàng, không bị chặn cả hai đầu.':'5+ quân thẳng hàng là thắng.'
  }
  function selfStageRow(k){
-  if(k==='color'){
-   const st=user.colorBest||0,tm=user.colorBestTime||0;
+  if(k!=='mazeSolo'){
+   const st=user[k+'Best']||0,tm=user[k+'BestTime']||0;
    return st?[{rank:1,name:user.name||'Bạn',stages:st,time:tm,me:true}]:[]
   }
   const solos=Object.entries(user.gardenTimes||{}).filter(([k])=>/^solo\d+$/.test(k)).map(([,v])=>v).filter(v=>Number.isFinite(v)&&v>0);
@@ -38,25 +50,43 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const tm=user.mazeBestTime||(solos.length?Math.round((solos.reduce((a,b)=>a+b,0)/1000)*10)/10:0);
   return st?[{rank:1,name:user.name||'Bạn',stages:st,time:tm,me:true}]:[]
  }
+ // The same figures the server ranks, for a game kept on this device.
+ function selfIslandRow(k){
+  if(!user.islandSeason)return [];
+  const f=user.farm,t=aquarium(user.aquarium),pets=f?.hatched||[];
+  const [score,extra]=k==='farm'?[f?.harvests||0,f?.delivered||0]:
+   k==='pets'?[pets.length,pets.reduce((sum,id)=>sum+petLevel(user,id),0)]:
+   [t.seen.length,t.rank+1];
+  return score?[{rank:1,name:user.name||'Bạn',score,extra,me:true}]:[]
+ }
+ const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
+  [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
+   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+'</div>';
  async function rank(kind='all'){
-  const stageMode=['color','mazeSolo'].includes(kind);
+  const board=islandBoards[kind];
+  const unit=stageUnit[kind],stageMode=!!unit;
+  if(offline&&board){
+   const row=selfIslandRow(kind)[0];
+   panel('Xếp hạng · Cùng máy',scopeBar(true)+'<div class="rankTabs">'+islandTabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
+    '</div><section id="rankRows">'+(row?'<div class="myRow"><b>1</b><span>'+esc(row.name)+'</span><small>'+board.stats(row)+'</small><strong>'+board.value(row)+'</strong></div>':'Chưa có tiến độ trên đảo này.')+'</section><small>'+board.note+'</small>','ranks');return
+  }
   if(offline){
    const tab=stageMode?kind:'caro';
-   const tabs=['caro','color','mazeSolo'].map(k=>button('rank',title[k],k===tab?'blue':'light',k)).join('');
+   const tabs=['caro','color','mazeSolo','guard'].map(k=>button('rank',title[k],k===tab?'blue':'light',k)).join('');
    if(tab==='caro'){
     const [x,o,d]=user.localStats||[0,0,0];
-    panel('Xếp hạng · Cùng máy','<div class="rankTabs">'+tabs+'</div><div class="duelMenu"><div class="localScore"><b>Cờ caro</b><span>1P &nbsp; '+(3*x+d)+' đ</span><span>2P &nbsp; '+(3*o+d)+' đ</span></div><small>Thắng +3 &nbsp; · &nbsp; Hòa +1 &nbsp; · &nbsp; Thua +0</small></div>','ranks');return
+    panel('Xếp hạng · Cùng máy',scopeBar(false)+'<div class="rankTabs">'+tabs+'</div><div class="duelMenu"><div class="localScore"><b>Cờ caro</b><span>1P &nbsp; '+(3*x+d)+' đ</span><span>2P &nbsp; '+(3*o+d)+' đ</span></div><small>Thắng +3 &nbsp; · &nbsp; Hòa +1 &nbsp; · &nbsp; Thua +0</small></div>','ranks');return
    }
    const rows=selfStageRow(tab);
-   panel('Xếp hạng · '+title[tab],'<div class="rankTabs">'+tabs+'</div><section id="rankRows">'+(rows.map(r=>'<div class="myRow"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' ải</strong></div>').join('')||'Chưa có kỷ lục.')+'</section><small>Xếp theo số ải cao nhất · Bằng ải tính thời gian nhanh hơn</small>','ranks');return
+   panel('Xếp hạng · '+title[tab],scopeBar(false)+'<div class="rankTabs">'+tabs+'</div><section id="rankRows">'+(rows.map(r=>'<div class="myRow"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' '+unit+'</strong></div>').join('')||'Chưa có kỷ lục.')+'</section><small>Xếp theo số '+unit+' cao nhất · Bằng '+unit+' tính thời gian nhanh hơn</small>','ranks');return
   }
-  const tabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo'];
-  const note=stageMode?'Ưu tiên nhiều ải hơn, sau đó là thời gian ngắn hơn.':'Thắng +3 · Hòa +1 · Thua +0. Bằng điểm xét số trận thắng.';
-  panel('Bảng xếp hạng','<div class="rankTabs">'+tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
+  const tabs=board?islandTabs:gameTabs;
+  const note=board?board.note:stageMode?'Ưu tiên nhiều '+unit+' hơn, sau đó là thời gian ngắn hơn.':'Thắng +3 · Hòa +1 · Thua +0. Bằng điểm xét số trận thắng.';
+  panel('Bảng xếp hạng',scopeBar(!!board)+'<div class="rankTabs'+(board?'':' many')+'">'+tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
    '</div><div id="rankSelf" role="status">Đang tải…</div><small>'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');
   const el=$('#rankRows'),summary=$('#rankSelf'),more=$('#rankMore');
-  const stats=r=>stageMode?fmtSec(r.time):r.wins+'/'+r.games+' thắng';
-  const value=r=>stageMode?r.stages+' ải':r.pts+' đ';
+  const stats=r=>board?board.stats(r):stageMode?fmtSec(r.time):r.wins+'/'+r.games+' thắng';
+  const value=r=>board?board.value(r):stageMode?r.stages+' '+unit:r.pts+' đ';
   let offset=0;
   async function load(){
    more.disabled=true;more.textContent='Đang tải…';
@@ -66,7 +96,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
     const self=res.self||res.rows.find(r=>r.me);
     summary.textContent=self?'Hạng của bạn · #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng';
     el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
-    if(!el.children.length)el.textContent=stageMode?'Chưa có ai vượt ải.':'Chưa có trận đấu.';
+    if(!el.children.length)el.textContent=board?'Chưa có ai có tiến độ trên đảo này.':stageMode?'Chưa có ai vượt '+unit+'.':'Chưa có trận đấu.';
     offset=res.nextOffset;
     more.hidden=offset==null;more.textContent='Xem thêm'
    }catch{
