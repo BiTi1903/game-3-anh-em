@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Pet và cá ngũ sắc to gấp đôi, 9 cá mỗi loài một dáng, thêm rồng, phượng, khủng long (PR SO_PR)
+
+- **Pet ngũ sắc to gấp đôi pet thường** trên đảo, ở sảnh và trong hồ sơ (`prismScale` trong `public/pet-prism.js`, `titanReach` trong `public/pet-titans.js`). Trên đảo pet lớn không đứng ra sau nhà nữa (`public/pet-habitat.js`). Ở sảnh khủng long đứng xa hơn để không che mặt nhân vật (`public/models.js`).
+- **Sáu pet mới (`public/pet-titans.js`).** Hỏa Long Dung Nham và Bạo Chúa Hổ Phách (Nhà Lá Thu), Băng Phượng Cực Quang (Đài Sao), Cổ Long Ngọc Bích và Kiếm Long Lưu Ly (Đồi Cỏ May), Tam Giác Long Tử Tinh (Đầm Vỏ Ốc). Mỗi con một kiểu lung linh riêng: than hồng, cực quang, hổ phách, ngọc bích, thạch anh tím, kính màu. Có trứng, thử thách, kỹ năng, tiếng kêu và lời thoại riêng.
+- **Chín cá ngũ sắc vẽ lại, mỗi loài một dáng (`public/reef-prism.js`):** rồng dây, phượng cánh sao, hải long, cá vàng tròn, cá xiêm, cá đuối công, cá bướm, cá voi cõng vườn, cá chép hóa rồng. To khoảng gấp đôi cá thường.
+- **Cá không còn chớp sáng.** Bỏ vệt lóe, bụi sao và quầng sáng ở mọi loài cá. Chỉ pet ngũ sắc còn lấp lánh. Cá chỉ lộn vòng khi được chạm hoặc cho ăn.
+- **Toàn bộ cá bơi chậm còn một nửa**, rong, nắng, bong bóng cũng giảm một nửa (`public/reef.js`, `public/reef-models.js`).
+- **Cá Sử thi và Huyền thoại thêm chi tiết** (`finery` trong `public/reef-models.js`): viền mang vàng, hạt ngọc bên sườn, mào, tia đuôi.
+- **Ảnh pet `portraits.webp` chuyển từ lưới 6 × 6 sang 7 × 7**, đã sửa mọi nơi dùng ảnh này, kể cả Vườn Hộ Vệ. Vẽ lại `reef-book.webp`. `scripts/garden-atlas.mjs` chỉ còn vẽ mầm cây. Mô hình dựng sẵn từ 21,0 lên 24,2 MB.
+- Số khối hình của cá ngũ sắc ngang bản trước, nên phần nhẹ hơn đến từ việc bỏ hiệu ứng và giảm chuyển động.
+- Lỗi có sẵn trên nhánh chính, chưa sửa ở đây: 5 bài trong `tests/ecosystem.test.mjs`, bài "Sweeping either way" trong `tests/pet-islands.test.mjs`, dòng 363 và 449 của `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, tốc độ khung hình trên máy yếu. Không thay APK.
+
 ## 23/12/2026 · Người mới mở dần tính năng theo cấp, thêm EXP nhân vật (PR 29)
 
 - **Mở theo cấp nhân vật, không theo ngày (`public/journey.js`).** Người chơi mới bắt đầu với Đảo Mây, Thời trang, Bom Hoa. Cấp 2 Đảo Pet. 3 Xưởng, Cửa hàng. 4 Giao hàng, Nhiệm vụ vườn. 5 Đảo San Hô, Máy ảnh. 6 Vườn Hộ Vệ, Ghé thăm. 7 Bếp. 8 Pet thám hiểm, Mê cung. 9 Đấu súng, Kho súng. 10 Xếp hạng, Cờ caro. 11 Lặn biển, Tiến lên. 12 Tàu mây, Xây đảo Pet. 13 Bida. 14 Trang trí bể. 15 Lai tạo cá. 16 Máy ép dâu, Tìm màu. Mốc điểm vườn và bậc bể cá có sẵn vẫn áp dụng bên trong từng tính năng.

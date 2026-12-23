@@ -13,7 +13,7 @@ export const prismBuild={
  14:{fin:[.16,-.01,.16],tall:.24,wide:.19,size:1.9},
  19:{fin:[.2,.02,.09],tall:.16,wide:.13,size:2},
  26:{fin:[.1,-.08,.3],tall:.42,wide:.35,size:1.7},
- 30:{fin:[.2,-.03,.15],tall:.21,wide:.17,size:1.85},
+ 30:{fin:[.2,-.03,.15],tall:.21,wide:.17,size:1.55},
  31:{fin:[.02,.0,.1],tall:.12,wide:.2,size:1.8,ray:true},
  32:{fin:[.12,.05,.1],tall:.2,wide:.15,size:1.9},
  33:{fin:[.12,-.14,.29],tall:.37,wide:.36,size:2.2,whale:true},

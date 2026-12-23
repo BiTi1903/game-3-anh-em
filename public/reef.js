@@ -484,7 +484,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    const pad=prismBuild[a.f.id]?.26*a.root.scale.x:0;
    const bound=clamp(y,lower+pad*.6,upper-pad);
    if(bound!==y){a.y+=(bound-y)/vertical;a.dy*=.5}
-   a.x=clamp(a.x,-edge,edge)
+   a.x=clamp(a.x,pad-edge,edge-pad)
   }
   if(hunting||Math.hypot(a.dx,a.dz)>.08){
    const angle=Math.atan2(-a.dz*.48,a.dx);
