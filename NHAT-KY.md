@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Người mới mở dần tính năng theo cấp, thêm EXP nhân vật (PR SỐ)
+## 23/12/2026 · Người mới mở dần tính năng theo cấp, thêm EXP nhân vật (PR 29)
 
 - **Mở theo cấp nhân vật, không theo ngày (`public/journey.js`).** Người chơi mới bắt đầu với Đảo Mây, Thời trang, Bom Hoa. Cấp 2 Đảo Pet. 3 Xưởng, Cửa hàng. 4 Giao hàng, Nhiệm vụ vườn. 5 Đảo San Hô, Máy ảnh. 6 Vườn Hộ Vệ, Ghé thăm. 7 Bếp. 8 Pet thám hiểm, Mê cung. 9 Đấu súng, Kho súng. 10 Xếp hạng, Cờ caro. 11 Lặn biển, Tiến lên. 12 Tàu mây, Xây đảo Pet. 13 Bida. 14 Trang trí bể. 15 Lai tạo cá. 16 Máy ép dâu, Tìm màu. Mốc điểm vườn và bậc bể cá có sẵn vẫn áp dụng bên trong từng tính năng.
 - **20 mục tiêu một lần**, mỗi mục tiêu trả 15 đến 60 EXP, đọc thẳng từ bản lưu nên không mất khi tải lại. Mục tiêu đang làm hiện ở sảnh, chạm để xem lộ trình.
