@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Mở Pet và cá từ phẩm Hiếm trở lên khó hơn 50% (PR 26)
+
+- **Pet (`public/pet-traits.js`, `public/pet-trials.js`).** 28 trứng từ phẩm Hiếm: sao và thời gian ấp nhân 1,5. Thám hiểm, ca làm, giao hàng, Pet thức tỉnh nhân 1,5 rồi làm tròn. Bố mẹ cần thêm 1 cấp (yêu cầu cấp 2 giữ nguyên, tối đa cấp 10).
+- **Điểm vườn** tăng theo thời gian trồng, không theo con số, vì điểm về sau tốn nhiều giờ trồng hơn. Ví dụ 24 thành 28, 72 thành 86, 240 thành 336, mỗi mốc đều tốn khoảng 1,5 lần thời gian.
+- **Cá (`public/aquarium.js`).** 24 loài từ phẩm Hiếm: giá mua, phí ghép đôi, thời gian ấp nhân 1,5, vỏ ốc nhân 1,5 rồi làm tròn. Ba lần nâng bể đầu, vốn để mở phẩm, từ 105, 265, 625 thành 158, 398, 938 ngọc. Lần thứ tư giữ 1.320.
+- **Giữ nguyên:** phẩm thấp nhất, Pet và cá đã có, trứng đang ấp, phẩm của từng loài, giá bán cá, chi phí nâng bậc và tiến hóa.
+- Bảng số trong code vẫn ghi số gốc. Mức tăng nằm ở `rareEffort` trong `public/farm-catalog.js`, loài mới thêm vào bảng tự tăng theo.
+- Đã chạy lint, build, 6 kịch bản giao diện và các tệp test liên quan. 15 test khác trong 13 tệp đó đã hỏng sẵn trên `main` từ đợt tăng 20%, chưa sửa. Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR 25)
 
 - **Hai phần trong Xếp hạng (`public/duels.js`, `public/duels.css`).** BXH Game giữ nguyên các bảng cũ và thêm bảng Vườn Hộ Vệ. BXH Đảo có ba bảng: Đảo Mây, Đảo Pet, Đảo San Hô. Bản chơi trên máy cũng có hai phần này.

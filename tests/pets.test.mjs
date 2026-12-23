@@ -157,7 +157,7 @@ test('Advanced eggs require two trained pets, trips keep their original pet, and
  const {player}=await import('../public/player.js');
  const {tend}=await import('../public/farm.js');
  const {validEconomy}=await import('../worker/economy.js');
- const before=player({farm:{nursery:2,hatched:[1,2],harvests:6,fed:{1:2},stars:4,stock:[0,0,0,0,0,0,1]}});
+ const before=player({farm:{nursery:2,hatched:[1,2],harvests:9,fed:{1:2},stars:6,stock:[0,0,0,0,0,0,1]}});
  let u=structuredClone(before);
  const act=(op,t=0,id=1)=>tend(u,id,op,op==='breed'?5:0,0,t);
  assert.ok(!act('breed'));
@@ -167,10 +167,10 @@ test('Advanced eggs require two trained pets, trips keep their original pet, and
  assert.equal(u.farm.stars,1);
  assert.ok(act('travel'));assert.ok(!act('travel',0,2));
  u=player(JSON.parse(JSON.stringify(u)));
- assert.ok(!act('hatch',71999));assert.ok(act('hatch',72000));
+ assert.ok(!act('hatch',107999));assert.ok(act('hatch',108000));
  assert.equal(u.farm.helper,2);assert.equal(u.farm.trip.id,1);
  for(const id of [1,2,6])assert.ok(offer(u,32,id).owned);
- assert.ok(!act('hatch',72001));assert.ok(!act('breed',72001));
+ assert.ok(!act('hatch',108001));assert.ok(!act('breed',108001));
  assert.ok(!act('return',143999,6));assert.ok(act('return',144000,6));
  assert.equal(u.farm.helper,1);
  assert.equal(u.farm.stars,3);assert.ok(!act('return',144001,6));

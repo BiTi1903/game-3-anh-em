@@ -1,3 +1,5 @@
+import {rareEffort,rareScore} from './farm-catalog.js';
+
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
 export const traits=[null,
@@ -48,7 +50,8 @@ const alternate=[null,
 export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:[alternate[id]])]:[];
 
 export const eggs=[
- // species, harvests required, incubation cost and seconds, parents, parent level
+ // species, harvests required, incubation cost and seconds, parents, parent level.
+ // Plain numbers: the map below raises every egg from grade Hiếm up.
  [1,0,0,10],[2,2,0,20],[3,3,1,30],[4,5,2,40],[5,6,2,45],
  [6,6,2,60,[1,2]],[7,9,3,70,[3,4]],[8,12,4,90,[4,5]],[9,15,4,105,[1,3]],
  [10,18,5,120,[2,7]],[11,20,6,140,[7,10]],[12,24,4,120,[1,6],3],[13,30,5,150,[2,6],3],
@@ -59,11 +62,15 @@ export const eggs=[
  [25,52,9,225,[8,24],5],[26,23,7,140,[7,10],3],[27,84,14,320,[13,26],6],
  [28,120,17,375,[6,15],7],[29,210,24,540,[20,28],9],
  [30,150,38,780,[16,23],8],[31,195,48,960,[20,25],9],[32,240,60,1200,[18,28],10]
-].map(([pet,need,stars,seconds,parents=[],level=2])=>({pet,need,stars:stars?Math.ceil(stars*1.2):0,seconds:Math.round(seconds*1.2),parents,level}));
-// The hatch gate is the single source of rarity for skills, icons and labels.
+].map(([pet,need,stars,seconds,parents=[],level=2])=>{
+ const grade=need>=150?4:need>=72?3:need>=24?2:need>=6?1:0,effort=grade?rareEffort:1;
+ return {pet,grade,parents,need:grade?rareScore(need):need,stars:Math.ceil(Math.ceil(stars*1.2)*effort),seconds:Math.round(seconds*1.2*effort),
+  // One more level is close to half as many meals again. Level 2 is only two meals.
+  level:grade&&level>2?Math.min(10,level+1):level}
+});
+// The plain garden score is the single source of rarity for skills, icons and labels.
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
-const gradeTable=eggs.map(({need})=>need>=150?4:need>=72?3:need>=24?2:need>=6?1:0);
-export const petGrade=id=>gradeTable[id-1]??0;
+export const petGrade=id=>eggs[id-1]?.grade??0;
 
 const workScale={
  speed:[5,8,11,14,18],
