@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Pet và cá ngũ sắc to gấp đôi, 9 cá mỗi loài một dáng, thêm rồng, phượng, khủng long (PR SO_PR)
+## 23/12/2026 · Pet và cá ngũ sắc to gấp đôi, 9 cá mỗi loài một dáng, thêm rồng, phượng, khủng long (PR 30)
 
 - **Pet ngũ sắc to gấp đôi pet thường** trên đảo, ở sảnh và trong hồ sơ (`prismScale` trong `public/pet-prism.js`, `titanReach` trong `public/pet-titans.js`). Trên đảo pet lớn không đứng ra sau nhà nữa (`public/pet-habitat.js`). Ở sảnh khủng long đứng xa hơn để không che mặt nhân vật (`public/models.js`).
 - **Sáu pet mới (`public/pet-titans.js`).** Hỏa Long Dung Nham và Bạo Chúa Hổ Phách (Nhà Lá Thu), Băng Phượng Cực Quang (Đài Sao), Cổ Long Ngọc Bích và Kiếm Long Lưu Ly (Đồi Cỏ May), Tam Giác Long Tử Tinh (Đầm Vỏ Ốc). Mỗi con một kiểu lung linh riêng: than hồng, cực quang, hổ phách, ngọc bích, thạch anh tím, kính màu. Có trứng, thử thách, kỹ năng, tiếng kêu và lời thoại riêng.
