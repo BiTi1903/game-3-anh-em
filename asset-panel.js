@@ -1,4 +1,4 @@
-import {openAssets,assetPlan,assetStatus,watchAssets,hurryAssets,pauseAssets,keepAssets,skipAssets,setAssets,repairAssets,clearAssets,knowsWifi} from './asset-store.js?v=e59961bcd501';
+import {openAssets,assetPlan,assetStatus,watchAssets,hurryAssets,pauseAssets,keepAssets,skipAssets,setAssets,repairAssets,clearAssets,knowsWifi} from './asset-store.js?v=442fd4bd5918';
 
 const size=bytes=>(bytes/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB';
 // Never show 100% while something is still missing.
@@ -88,18 +88,18 @@ export async function bindAssets(modal){
   '<details><summary>Xem từng phần</summary>'+rows()+'</details>'+
   toggle('hd','Tải tài nguyên HD',plan.hd)+wifiRow()+
   '<div class="assetButtons"><button type="button" class="light" data-asset="repair">Kiểm tra và sửa</button><button type="button" class="light" data-asset="clear">Xóa tài nguyên</button></div>'+
-  '<small>Xóa chỉ bỏ hình và model trên máy này. Tài khoản và tiến độ vẫn giữ nguyên.'+(apple?' Safari có thể tự xóa các tệp này nếu 7 ngày liền không mở game, khi đó game sẽ tải lại.':'')+'</small>');
+  '<small>Xóa tệp game và video đã tải trên máy này. Tài khoản và tiến độ vẫn giữ nguyên.'+(apple?' Safari có thể tự xóa các tệp này nếu 7 ngày liền không mở game, khi đó game sẽ tải lại.':'')+'</small>');
  root.hidden=false;
  const button=name=>root.querySelector('[data-asset='+name+']');
  let sure=0,result='';
  follow(root,status=>{
   const left=status.total-status.have,busy=status.phase!=='idle';
-  root.querySelector('.assetUsed').innerHTML='Đã dùng <b>'+size(status.kept)+'</b> trên máy';
+  root.querySelector('.assetUsed').innerHTML='Đã dùng <b>'+size(status.kept)+'</b> trên máy'+(status.video?' · Video '+size(status.video):'');
   root.querySelector('.assetNote').textContent=!busy&&result||note(status);
   button('all').textContent=status.phase==='loading'?'Tạm dừng':left?'Tải toàn bộ ('+size(left)+')':'Đã tải đủ';
   button('all').disabled=status.phase==='checking'||!busy&&!left;
   button('repair').disabled=busy||!status.files;
-  button('clear').disabled=status.phase==='checking'||!status.files
+  button('clear').disabled=status.phase==='checking'||!status.files&&!status.video
  });
  hurryAssets(true);
  modal.addEventListener('close',()=>hurryAssets(false),{once:true});
@@ -115,7 +115,7 @@ export async function bindAssets(modal){
    result=assetStatus().problem?'':fixed?'Đã sửa '+fixed+' tệp bị lỗi':'Không có tệp nào bị lỗi'
   }
   if(name==='clear'){
-   if(performance.now()-sure>6000){sure=performance.now();pressed.textContent='Bấm lần nữa để xóa';return}
+   if(!sure||performance.now()-sure>6000){sure=performance.now();pressed.textContent='Bấm lần nữa để xóa';return}
    sure=0;pressed.textContent='Xóa tài nguyên';
    result=await clearAssets()?'Đã xóa tài nguyên trên máy':'Chưa xóa được. Thử lại nhé.'
   }

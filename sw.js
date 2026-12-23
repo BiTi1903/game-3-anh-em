@@ -22,8 +22,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 let current,updating,refused,cleaning;
 const address=(path,hash)=>base+path+'?h='+hash;
 function parse(text){
- const {revision,groups}=JSON.parse(text);
- return {revision,text,files:new Map(Object.values(groups).flat().map(([path,hash])=>[path,hash]))}
+ const {revision,groups,bundles=[]}=JSON.parse(text);
+ return {revision,text,bundles:bundles.map(([key,id,rows])=>({key,items:rows.map(i=>groups[id][i])})),files:new Map(Object.values(groups).flat().map(([path,hash])=>[path,hash]))}
 }
 const listed=()=>current??=caches.open(kept).then(store=>store.match(base+listName)).then(hit=>hit&&hit.text()).then(text=>text?parse(text):null).catch(()=>null);
 // Code is requested with the revision of its release. An unknown revision
@@ -127,7 +127,29 @@ const tasks={
  async saved({version}){
   const list=await listFor(version),store=await caches.open(kept);
   const have=new Set((await store.keys()).map(({url})=>{const u=new URL(url);return u.pathname+u.search}));
-  return {revision:list?.revision,paths:list?Array.from(list.files).filter(file=>have.has(address(...file))).map(([path])=>path):[]}
+  return {revision:list?.revision,bundles:true,paths:list?Array.from(list.files).filter(file=>have.has(address(...file))).map(([path])=>path):[]}
+ },
+ // Never trust paths or offsets from a client. Only the release manifest
+ // defines each bundle, and cached members retain their individual hashes.
+ async bundle({index,version}){
+  const list=await listFor(version),pack=list?.bundles[index];
+  if(!pack||list.revision!==version||!/^[0-9a-f]{12}$/.test(pack.key))return {ok:false};
+  const store=await caches.open(kept);
+  const response=await fetch(base+'bundles/'+pack.key+'.bin',{cache:'force-cache',priority:'low'});
+  if(response.status!==200)return {ok:false};
+  const data=await response.arrayBuffer();
+  if(data.byteLength!==pack.items.reduce((n,item)=>n+item[2],0)||await hashOf(data)!==pack.key)return {ok:false};
+  let offset=0;
+  for(let i=0;i<pack.items.length;i+=4){
+   const results=await Promise.all(pack.items.slice(i,i+4).map(([path,hash,length])=>{
+    const bytes=data.slice(offset,offset+length);
+    offset+=length;
+    const type=path.endsWith('.bin')?'application/octet-stream':path.endsWith('.png')?'image/png':'image/webp';
+    return keep(store,path,hash,new Response(bytes,{headers:{'Content-Type':type}}))
+   }));
+   if(results.includes(false))return {ok:false}
+  }
+  return {ok:true}
  },
  async keep({path,version}){
   const list=await listFor(version),hash=list?.files.get(path);
@@ -151,10 +173,15 @@ const tasks={
   await store.delete(address(path,hash));
   return {ok:false}
  },
- // The list stays, so files are kept again as they are used.
+ // Detach the old cache in one operation. In-flight bundle writes still
+ // point to the detached cache, so cannot undo the player's clear request.
  async clear(){
-  const store=await caches.open(kept);
-  await Promise.all((await store.keys()).filter(({url})=>new URL(url).search).map(request=>store.delete(request)));
+  const list=await listed();
+  await caches.delete(kept);
+  if(list){
+   const store=await caches.open(kept);
+   await store.put(base+listName,new Response(list.text,{headers:{'Content-Type':'application/json'}}))
+  }
   return {ok:true}
  }
 };

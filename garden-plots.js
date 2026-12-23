@@ -1,6 +1,6 @@
-import {crops} from './farm.js?v=e59961bcd501';
-import {time} from './farm-controls.js?v=e59961bcd501';
-import {sprout,produce} from './planters.js?v=e59961bcd501';
+import {crops} from './farm.js?v=442fd4bd5918';
+import {time} from './farm-controls.js?v=442fd4bd5918';
+import {sprout,produce} from './planters.js?v=442fd4bd5918';
 
 export const cropPicture=i=>'<img class="produce" src="'+produce(i)+'" alt="">';
 export function paintPlots(f,container,now){

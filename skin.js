@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=e59961bcd501';
+import * as T from './three.module.min.js?v=442fd4bd5918';
 
 // Closed elliptical sections along a centre line. No doubled vertices at the
 // circumference, so a bend has one normal on either side of the seam.

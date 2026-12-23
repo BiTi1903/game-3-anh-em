@@ -1,40 +1,20 @@
+import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=442fd4bd5918';
+import {assetPlan,setAssets} from './asset-store.js?v=442fd4bd5918';
+
+const seen='anh3.welcomeFilm.v1';
 export function firstTrailer(invite,localKey){
  try{
-  const store=localStorage,key='anh3.welcomeFilm.v1';
-  if(store.getItem(key))return;
-  store.setItem(key,'1');
-  if(invite||store.getItem(localKey)||store.getItem('anh3.lastName')||store.getItem('anh3.installSeen')||
+  const store=localStorage;
+  if(store.getItem(seen)||invite||store.getItem(localKey)||store.getItem('anh3.lastName')||
    matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return
  }catch{return}
  return new Promise(resolve=>welcomeFilm(()=>{},resolve))
 }
 
-// Download once, then play a local Blob. No streaming, range requests or
-// quality switches during a shot. Let the browser spool large files to disk.
-async function downloadFilm(path,signal,progress){
- const res=await fetch(path,{signal});
- if(res.status!==200||res.headers.has('Content-Range'))throw Error('Incomplete trailer');
- const bytes=res.headers.has('Content-Encoding')?0:Number(res.headers.get('Content-Length'));
- let blob;
- if(res.body&&typeof TransformStream==='function'){
-  let received=0;
-  const stream=res.body.pipeThrough(new TransformStream({
-   transform(chunk,controller){
-    received+=chunk.byteLength;
-    progress(received,bytes);
-    controller.enqueue(chunk)
-   }
-  }));
-  blob=await new Response(stream,{headers:{'Content-Type':'video/mp4'}}).blob()
- }else blob=await res.blob();
- if(!blob.size||bytes&&bytes!==blob.size)throw Error('Incomplete trailer');
- return blob
-}
-
+const mb=bytes=>(bytes/1e6).toFixed(1).replace('.',',');
 export function welcomeFilm(warn,complete){
  if(document.getElementById('welcomeFilm'))return complete?.();
- const portrait=matchMedia('(orientation: portrait)').matches;
- const path=portrait?'intro/doc':'intro/ngang';
+ const portrait=matchMedia('(orientation: portrait)').matches,film=filmAsset(portrait);
  const dialog=document.createElement('dialog');
  dialog.id='welcomeFilm';
  dialog.className=portrait?'portrait':'landscape';
@@ -42,17 +22,25 @@ export function welcomeFilm(warn,complete){
  dialog.innerHTML=`<div class="filmFrame">
   <video playsinline preload="auto" disablepictureinpicture disableremoteplayback
    aria-label="Thời trang, đảo Pet, bể cá, Vườn Trăng, Vườn Hộ Vệ, Mê Cung, Bắn Súng và Làm Bếp"></video>
-  <div class="filmLoad" role="status">Đang tải trailer 4K<progress aria-label="Đã tải" max="100"></progress></div>
+  <div class="filmLoad" tabindex="-1" autofocus>
+   <div class="filmTitle"><strong>${complete?'Tải tài nguyên':'Tải trailer 4K'}</strong><b>0%</b></div>
+   <progress aria-label="Đã tải trailer 4K" max="100" value="0"></progress>
+   <div class="filmInfo"><span>Video mở đầu · 4K</span><span></span></div>
+   ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải phần còn lại khi vào sảnh</label>':''}
+   <div class="filmRetry" role="alert" hidden>Mất kết nối hoặc tệp tải chưa đủ. <button type="button">Tải lại</button></div>
+  </div>
  </div>`;
  const frame=dialog.firstElementChild,video=frame.querySelector('video'),meter=frame.querySelector('progress');
+ const panel=meter.parentElement,retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
+ const percent=panel.querySelector('b'),amount=panel.querySelector('.filmInfo :last-child');
  if(!dialog.showModal||!video.canPlayType('video/mp4')){warn('Máy này chưa hỗ trợ phát video.');complete?.();return}
- const controller=new AbortController();
- let url,timer,ready=false,done=false,position=0;
+ let url,timer,controller,fresh,cached=false,ready=false,done=false,position=0;
  function finish(message){
   if(done)return;
   done=true;clearTimeout(timer);
-  controller.abort();
-  window.removeEventListener('pagehide',dismiss);
+  controller?.abort();
+  window.removeEventListener('pagehide',leave);
+  window.removeEventListener('online',reconnect);
   document.removeEventListener('visibilitychange',visibility);
   if(document.fullscreenElement===frame)document.exitFullscreen().catch(()=>{});
   dialog.close();dialog.remove();
@@ -62,18 +50,46 @@ export function welcomeFilm(warn,complete){
   complete?.()
  }
  const dismiss=()=>finish();
+ // A page restored by browser Back must still wait for the download.
+ const leave=event=>{if(!event.persisted)dismiss()};
  const failed=()=>finish('Không phát được trailer 4K. Kiểm tra kết nối hoặc thử lại trên thiết bị hỗ trợ 4K nhé.');
+ function interrupted(){
+  if(done)return;
+  if(!complete||url)return failed();
+  clearTimeout(timer);
+  controller.abort();
+  retry.hidden=false
+ }
  function waitForProgress(){
   clearTimeout(timer);
-  if(!done&&!document.hidden)timer=setTimeout(failed,25000)
+  if(!done&&retry.hidden&&!document.hidden)timer=setTimeout(interrupted,25000)
  }
- function progress(received,bytes){
+ function progress(received){
   waitForProgress();
-  if(bytes){
-   const percent=Math.min(100,Math.floor(received*100/bytes));
-   if(percent!==meter.value)meter.value=percent
-  }
+  const value=Math.min(99,Math.floor(received*100/film.bytes));
+  if(value===meter.value&&received)return;
+  meter.value=value;percent.textContent=value+'%';
+  amount.textContent=mb(received)+' / '+mb(film.bytes)+' MB'
  }
+ async function load(again=false){
+  retry.hidden=true;
+  controller=new AbortController();
+  const {signal}=controller;
+  progress(0);
+  try{
+   const saved=!again&&await savedFilm(film);
+   if(signal.aborted)return;
+   const blob=saved||await downloadFilm(film,signal,n=>{if(!signal.aborted)progress(n)},again);
+   if(signal.aborted)return;
+   cached=!!saved;
+   if(!saved)fresh=blob;
+   waitForProgress();
+   url=URL.createObjectURL(blob);
+   video.src=url
+  }catch{if(!signal.aborted)interrupted()}
+ }
+ function reconnect(){if(!done&&!retry.hidden)load(true)}
+ retry.querySelector('button').onclick=reconnect;
  function play(){
   if(!ready||done||document.hidden||video.ended)return;
   video.play().catch(error=>{
@@ -98,23 +114,41 @@ export function welcomeFilm(warn,complete){
  dialog.oncancel=e=>e.preventDefault();
  dialog.onclose=dismiss;
  dialog.onclick=()=>{
+  if(!ready)return;
   if(video.muted){video.muted=false;if(video.paused)play()}
   expand()
  };
  dialog.oncontextmenu=e=>e.preventDefault();
  video.onended=dismiss;
- video.onerror=failed;
+ function invalidVideo(){
+  if(done)return;
+  if(!cached||ready)return failed();
+  // Even a local file of the right size can be corrupt. Try the network once.
+  cached=false;
+  URL.revokeObjectURL(url);url=null;
+  load(true)
+ }
+ video.onerror=invalidVideo;
  video.onloadedmetadata=()=>{
   if(done)return;
   if(video.videoWidth!==(portrait?2160:3840)||video.videoHeight!==(portrait?3840:2160)||
-   !Number.isFinite(video.duration)||Math.abs(video.duration-25)>.1)return failed();
+   !Number.isFinite(video.duration)||Math.abs(video.duration-25)>.1)return invalidVideo();
+  if(fresh){saveFilm(film,fresh);fresh=null}
+  // Never mark a partial first download as complete. The optional queue is
+  // picked up by resumeAssets in the lobby, not while decoding this film.
+  if(complete){
+   if(extra)setAssets({asked:true,on:extra.checked});
+   try{localStorage.setItem(seen,'1')}catch{}
+  }
+  meter.value=100;percent.textContent='100%';amount.textContent=mb(film.bytes)+' MB';
+  retry.remove();
   ready=true;play()
  };
  video.onseeking=()=>{
   if(!done&&Math.abs(video.currentTime-position)>.05)video.currentTime=position
  };
  video.onplaying=()=>{
-  meter.parentElement.hidden=true;
+  panel.hidden=true;
   waitForProgress()
  };
  video.ontimeupdate=()=>{
@@ -125,17 +159,12 @@ export function welcomeFilm(warn,complete){
  try{
   warn('');
   document.body.append(dialog);dialog.showModal();
-  window.addEventListener('pagehide',dismiss);
+  window.addEventListener('pagehide',leave);
+  window.addEventListener('online',reconnect);
   document.addEventListener('visibilitychange',visibility);
   if(!complete)expand();
-  video.poster=path+'.webp?v=25s';
+  video.poster=film.poster;
   frame.style.setProperty('--poster','url("'+video.poster+'")');
-  waitForProgress();
-  downloadFilm(path+'-4k.mp4?v=25s',controller.signal,progress).then(blob=>{
-   if(done)return;
-   waitForProgress();
-   url=URL.createObjectURL(blob);
-   video.src=url
-  }).catch(failed)
+  load()
  }catch{failed()}
 }
