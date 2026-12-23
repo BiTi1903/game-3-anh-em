@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Đảo Pet xịn hơn hẳn theo từng cấp, thêm hiệu ứng chuyển động (PR 36)
+## 23/12/2026 · Đảo Pet xịn hơn hẳn theo từng cấp, thêm hiệu ứng chuyển động (PR 37)
 
 - **Công trình mới theo cấp** (`public/island-grand.js`, tệp mới). Cấp 2 có cổng hoa trước cửa (Đầm Vỏ Ốc là vương miện ngọc trai) và dù biển. Cấp 3 mở đảo phụ bên phải có cầu nối. Cấp 4 có đảo phụ bên trái, hai tòa tháp, lan can và đường lát quanh bờ. Cấp 5 đổi mái tháp, lan can và đường lát sang vàng, thêm cổng ở cầu cảng.
 - **Mỗi đảo một kiểu.** Đồi Cỏ May: hải đăng, nhà kính, đảo bay có thác. Đầm Vỏ Ốc: tháp san hô, quán lá, cá heo. Nhà Lá Thu: chùa ba tầng, nhà bí ngô, đèn lồng lớn. Đài Sao: tên lửa, cụm pha lê, hành tinh.
