@@ -102,7 +102,9 @@ test('A damaged file is found, dropped and replaced, and clearing keeps only the
  assert.equal((await sw.ask({task:'keep',path:'art/pet.webp',version:'r1'})).ok,true);
  assert.equal(await (await sw.get('art/pet.webp')).text(),'cat');
  await sw.ask({task:'clear'});
- assert.deepEqual([...kept.keys()],[origin+'/asset-list.json'])
+ // Clearing detaches the old cache. Check the new one and the worker's view.
+ assert.deepEqual([...stores.get('anh3-files').keys()],[origin+'/asset-list.json']);
+ assert.equal((await sw.ask({task:'saved',version:'r1'})).paths.length,0)
 });
 
 test('A stored clip answers byte ranges, and accounts, rooms and the entry page are left alone',async()=>{
@@ -131,4 +133,24 @@ test('The build lists art the game loads, sorts it into groups and leaves unused
  assert.equal(groups.pets[0][3],1);
  assert.equal(groups.kitchen[0][1],hash('cook.webp'));
  assert.equal(JSON.parse(await readFile(dir+'asset-list.json','utf8')).revision,'r1')
+});
+
+test('A cold install gets a group in one trip, checks its content and stores each file at its usual URL',async()=>{
+ const a='art/model/a.bin',b='art/model/b.bin',body='catdragon',key=hash(body),pack='bundles/'+key+'.bin';
+ const site=release('r1',{[a]:'cat',[b]:'dragon'});
+ const list=JSON.parse(site.files['asset-list.json']);
+ list.bundles=[[key,'basic',[0,1]]];
+ site.files['asset-list.json']=JSON.stringify(list);
+ const stores=new Map(),sw=worker(stores,site);
+ site.files[pack]='catbroken';
+ const ask=()=>sw.ask({task:'bundle',version:'r1',index:0});
+ assert.equal((await ask()).ok,false);
+ assert.equal((await sw.ask({task:'saved',version:'r1'})).paths.length,0);
+ site.files[pack]=body;
+ sw.asked.length=0;
+ assert.equal((await ask()).ok,true);
+ assert.equal(await (await sw.get(a)).text(),'cat');
+ assert.equal(await (await sw.get(b)).text(),'dragon');
+ assert.deepEqual(sw.asked,[pack]);
+ assert.equal((await sw.ask({task:'bundle',version:'r1',index:22})).ok,false)
 });

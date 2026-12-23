@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Tải video trước đăng nhập, gom gói hình và mô hình (đẩy thẳng main, không có PR)
+
+- Lần đầu mở game, màn Tải tài nguyên hiển thị phần trăm và dung lượng của đúng một trailer 4K theo chiều màn hình. Chờ tải đủ khoảng 48,3 MB và kiểm tra phim trước khi phát. Mạng bị ngắt thì hiện Tải lại, tự thử lại khi mạng trở về. Tải dở chưa đánh dấu hoàn tất. Vẫn giữ lối vào bằng liên kết mời, phiên đã đăng nhập, giảm chuyển động và tiết kiệm dữ liệu.
+- Người chơi có thể bỏ chọn “Tải phần còn lại khi vào sảnh”. Nếu bật, game dùng lúc rảnh ở sảnh, giữ lựa chọn Wi-Fi và dừng tải nền khi vào trận. Màn đăng nhập không chờ các gói phụ. Kho tài nguyên lưu video khi trình duyệt cho phép, dùng lại khi xem lần sau và tính dung lượng trong Cài đặt. Xóa tài nguyên cũng xóa bản phim đã lưu, giữ nguyên tiến độ.
+- Khi cần nhiều tệp, game tải theo gói tối đa 32 tệp và 512 KiB. Kiểm tra mã nội dung trước khi lưu từng tệp, tách riêng phần HD. Tệp cập nhật lẻ, máy chưa có luồng tải mới hoặc gói bị lỗi vẫn tải từng tệp. Các cảnh chơi giữ nguyên địa chỉ tệp.
+- Đo riêng “Tải tất cả” trên Chromium cục bộ, màn 390 × 844, độ trễ giả lập 70 ms mỗi yêu cầu. Từ 1.329 yêu cầu và 16,386 giây xuống 143 yêu cầu và 2,751 giây. Phép đo không gồm tải hoặc phát trailer, không đại diện tốc độ mạng thực tế trên điện thoại.
+- Sửa lỗi bấm Xóa tài nguyên trong 6 giây đầu có thể bỏ qua xác nhận. Kho mới chỉ giữ lại danh sách tệp, các lượt tải dở tiếp tục ghi vào kho cũ đã tách ra.
+- Đã chạy lint, build GitHub Pages và 37 bài kiểm thử liên quan trên máy cục bộ. Kiểm tra khung tải ngang, dọc, ngắt mạng, thử lại, mở lần sau, xóa và cập nhật từng tệp. Đối chiếu 1.285 tệp trong 76 gói với bản gốc.
+- Chưa thử iPhone và ứng dụng Android trên máy thật. APK dùng chung trang web và không đổi tệp cài đặt.
+
 ## 23/12/2026 · Trailer Đảo Bí Ẩn 4K dài 25 giây (đẩy thẳng main, không có PR)
 
 - Dựng riêng bản ngang 3840 × 2160 và dọc 2160 × 3840, 30 khung hình mỗi giây, nhạc và âm thanh theo cảnh. Mở đầu bằng Đảo Bí Ẩn. Hai giây cuối chỉ có tranh và dòng “Bạn đã sẵn sàng chưa?”.

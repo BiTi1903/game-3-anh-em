@@ -1,6 +1,7 @@
 // Which game files are on this device, and downloading the rest ahead of use.
 // sw.js stores and checks the files. This module decides what to ask it for and
 // when. Accounts and progress are elsewhere and are never touched here.
+import {filmBytes,clearFilms} from './film-asset.js';
 import {assetList} from './asset-list.js';
 import {revision} from './asset-release.js';
 import {calm} from './calm.js';
@@ -19,7 +20,7 @@ function remember(change){
 }
 export const assetPlan=()=>({...plan});
 
-let files=[],opening;
+let files=[],bundles=[],opening,video=0;
 const saved=new Set(),watchers=new Set();
 // phase: idle, loading or checking. problem: why the last download stopped.
 let phase='idle',problem='',hurry=false,checked=0,ticket=0;
@@ -59,9 +60,12 @@ export function openAssets(){
   if(!worker||!globalThis.caches||!globalThis.crypto?.subtle)return false;
   const list=await assetList();
   if(!list||!worker.controller&&!await worker.getRegistration())return false;
-  const state=await greet();
+  const [state,stored]=await Promise.all([greet(),filmBytes()]);
+  video=stored;
   if(state?.revision!==revision)return false;
   files=Object.entries(names).flatMap(([group])=>(list.groups[group]||[]).map(([path,,bytes,extra])=>({path,bytes,group,extra:!!extra})));
+  // Workers from an older release can still handle single-file requests.
+  bundles=state.bundles?(list.bundles||[]).map(([,group,rows])=>rows.map(i=>list.groups[group][i][0])):[];
   for(const path of state.paths)saved.add(path);
   return true
  })().catch(()=>false).then(open=>{if(!open)opening=null;return open})
@@ -70,16 +74,17 @@ export function openAssets(){
 const wanted=()=>files.filter(file=>plan.hd||!file.extra);
 export function assetStatus(){
  const groups=Object.entries(names).map(([id,name])=>({id,name,total:0,have:0}));
- let total=0,have=0,kept=0;
+ const byId=new Map(groups.map(g=>[g.id,g]));
+ let total=0,have=0,kept=video;
  for(const file of files){
   const here=saved.has(file.path);
   if(here)kept+=file.bytes;
   if(file.extra&&!plan.hd)continue;
-  const group=groups.find(g=>g.id===file.group);
+  const group=byId.get(file.group);
   group.total+=file.bytes;total+=file.bytes;
   if(here){group.have+=file.bytes;have+=file.bytes}
  }
- return {phase,problem,total,have,kept,groups:groups.filter(g=>g.total),waiting:phase==='loading'?hold():'',checked,files:saved.size}
+ return {phase,problem,total,have,kept,video,groups:groups.filter(g=>g.total),waiting:phase==='loading'?hold():'',checked,files:saved.size}
 }
 // Only Android and ChromeOS tell a page whether it is on Wi-Fi.
 export const knowsWifi=()=>!!navigator.connection?.type;
@@ -95,9 +100,21 @@ function hold(){
 // While the player watches the progress, eight files at a time. Behind the
 // game only two, each at a quiet moment, and none during a match.
 export function hurryAssets(on){hurry=on;tell()}
+function missing(){
+ const single=new Set(wanted().map(file=>file.path).filter(path=>!saved.has(path)));
+ const queue=[];
+ for(const [index,paths] of bundles.entries()){
+  // Never redownload a group for one changed or missing member.
+  if(!paths.every(path=>single.has(path)))continue;
+  for(const path of paths)single.delete(path);
+  queue.push({index,paths})
+ }
+ for(const path of single)queue.push({path});
+ return queue
+}
 export async function loadAssets(){
  if(phase!=='idle'||!await openAssets()||phase!=='idle')return;
- const mine=++ticket,queue=wanted().filter(file=>!saved.has(file.path));
+ const mine=++ticket,queue=missing();
  phase='loading';problem='';tell();
  let misses=0,lost=0;
  async function lane(index){
@@ -108,10 +125,12 @@ export async function loadAssets(){
    if(!hurry&&!calm(performance.now()-since>12000)){await pause(250);continue}
    since=performance.now();
    const file=queue.shift();
-   const result=await ask({task:'keep',path:file.path}).catch(()=>({ok:false}));
+   const task=file.paths?{task:'bundle',index:file.index}:{task:'keep',path:file.path};
+   const result=await ask(task).catch(()=>({ok:false}));
    if(mine!==ticket)return;
-   if(result.ok){saved.add(file.path);misses=0;tell()}
+   if(result.ok){for(const path of file.paths||[file.path])saved.add(path);misses=0;tell()}
    else if(result.full)stop('full');
+   else if(file.paths)queue.push(...file.paths.map(path=>({path})));
    else if(++misses>=8)stop('network');
    else lost++
   }
@@ -158,15 +177,16 @@ export async function repairAssets(){
 export async function clearAssets(){
  stop('');
  remember({on:false});
- const result=await ask({task:'clear'}).catch(()=>({ok:false}));
+ const [result,removed]=await Promise.all([ask({task:'clear'}).catch(()=>({ok:false})),clearFilms().then(()=>true,()=>false)]);
  if(result.ok)saved.clear();
+ if(removed)video=0;
  tell();
- return result.ok
+ return result.ok&&removed
 }
 // After an update or an interrupted download, finish in the background.
 export async function resumeAssets(){
  if(!plan.on)return;
- await pause(8000);
- loadAssets()
+ await pause(1800);
+ if(plan.on)loadAssets()
 }
 globalThis.addEventListener?.('online',()=>{if(plan.on&&problem==='network')loadAssets()});

@@ -187,3 +187,40 @@ test('First visit plays before the form, recovers blocked autoplay, and reloads 
  await page.waitForSelector('#watchFilm');
  assert.deepEqual(media,[])
 });
+
+test('A first install retries a partial download before login and reuses the 4K resource after relaunch',async t=>{
+ const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.0'},true);
+ await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
+ let broken=true;
+ await page.route(trailer,r=>broken?r.fulfill({status:206,body:'incomplete'}):r.fallback());
+ const waiting=async()=>{
+  await page.locator('.filmRetry button').waitFor();
+  assert.equal(await page.locator('#accountName').count(),0);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('anh3.welcomeFilm.v1')),null);
+  assert.ok(await page.locator('.filmTitle').getByText('Tải tài nguyên').isVisible());
+  assert.ok(await page.evaluate(()=>window.anh3Back()));
+  assert.equal(await page.locator('#welcomeFilm').count(),1)
+ };
+ await page.goto(home);
+ await waiting();
+ await page.reload();
+ await waiting();
+ await page.uncheck('.filmLoad input');
+ broken=false;
+ await page.tap('.filmRetry button');
+ await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+ assert.equal(await page.locator('#accountName').count(),0);
+ const plan=await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.assets')));
+ assert.ok(plan.asked&&!plan.on);
+ await page.locator('#welcomeFilm video').evaluate(v=>v.playbackRate=4);
+ await closed(page);
+ await page.waitForSelector('#accountName');
+ assert.deepEqual(films(media),Array(3).fill('ngang-4k.mp4'));
+ media.length=0;
+ await page.reload();
+ await page.waitForSelector('#accountName');
+ broken=true;
+ const movie=await start(page);
+ assert.equal(await movie.evaluate(v=>v.videoWidth),3840);
+ assert.deepEqual(films(media),[])
+});

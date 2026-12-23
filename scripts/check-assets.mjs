@@ -40,8 +40,15 @@ test('Files are downloaded once, reused on the next visit, and only a changed on
  const lobby=()=>page.waitForSelector('#islandLoad',{state:'detached'});
  const complete=()=>page.waitForFunction(()=>/Đã tải đủ/.test(document.querySelector('.assetNote')?.textContent));
  await visit();
+ await page.evaluate(async()=>{
+  const store=await caches.open('anh3-intro');
+  await store.put('/intro-test.mp4',new Response('example',{headers:{'Content-Length':'7'}}))
+ });
  await page.tap('.assetGate [data-asset=all]');
  await complete();
+ assert.ok(sent.some(path=>path.startsWith('bundles/')));
+ assert.ok(sent.filter(path=>path.startsWith('art/model/')).length<60);
+ assert.ok(!sent.some(path=>path.startsWith('intro/')));
  await page.tap('.assetGate [data-asset=play]');
  await lobby();
 
@@ -69,13 +76,18 @@ test('Files are downloaded once, reused on the next visit, and only a changed on
  await complete();
  const art=sent.filter(path=>/^(art|app|clips)\//.test(path));
  assert.deepEqual(art,['art/stickers.webp']);
+ assert.ok(!sent.some(path=>path.startsWith('bundles/')));
  assert.ok(!sent.includes('three.module.min.js'),'Unchanged code must be reused');
 
  // Clearing removes the files and nothing else.
- await page.tap('[data-asset=clear]');await page.tap('[data-asset=clear]');
+ await page.tap('[data-asset=clear]');
+ assert.equal(await page.locator('[data-asset=clear]').innerText(),'Bấm lần nữa để xóa');
+ assert.equal(await page.evaluate(()=>caches.has('anh3-intro')),true);
+ await page.tap('[data-asset=clear]');
  await page.waitForFunction(()=>/Đã xóa/.test(document.querySelector('.assetNote').textContent));
  const state=await page.evaluate(async()=>({files:(await (await caches.open('anh3-files')).keys()).length,name:JSON.parse(localStorage.getItem('anh3.d1.local.v1')).name}));
  assert.deepEqual(state,{files:1,name:'Bé Mây'});
+ assert.equal(await page.evaluate(()=>caches.has('anh3-intro')),false);
  assert.deepEqual(errors,[]);
  await context.close()
 });
