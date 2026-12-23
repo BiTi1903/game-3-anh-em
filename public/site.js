@@ -1,6 +1,7 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{}};
-let online=false,revision=0;
+import {applyNumbers} from './numbers.js';
+export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{},numbers:{}};
+let online=false,revision=0,loading;
 async function readSettings(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
  try{
@@ -16,16 +17,29 @@ export async function loadSettings(){
  try{
   const result=await readSettings();
   revision=result.rev;
-  Object.assign(site,result.settings)
+  Object.assign(site,result.settings);applyNumbers(site.numbers??={})
  }catch{/* A configuration outage must not prevent login. */}
+}
+// Which published revision this page plays by. Saves carry it.
+export const configRev=()=>revision;
+// The server answers every save with the revision in force. Fetch the newer one
+// and swap its numbers in once `idle` says that no action waits to be saved.
+// Names, prices and closed games still follow when the game opens again.
+export function followConfig(rev,idle){
+ if(!online||!Number.isSafeInteger(rev)||rev<=revision||loading)return;
+ loading=readSettings().then(result=>{
+  if(!idle())return;
+  revision=result.rev;site.numbers=result.settings.numbers||{};applyNumbers(site.numbers);
+  window.dispatchEvent(new Event('numbers'))
+ }).catch(()=>{}).finally(()=>{loading=null})
 }
 export async function purchaseWarning(){
  if(!online)return '';
  if(site.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
  try{
-  const {rev,settings}=await readSettings();
+  const {settings}=await readSettings();
   if(settings.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
-  if(rev!==revision&&JSON.stringify(settings.prices)!==JSON.stringify(site.prices))return 'Giá đã thay đổi. Mở lại game để xem giá mới.';
+  if(JSON.stringify(settings.prices)!==JSON.stringify(site.prices))return 'Giá đã thay đổi. Mở lại game để xem giá mới.';
   return ''
  }catch{return 'Chưa kiểm tra được giá. Vui lòng thử lại.'}
 }
