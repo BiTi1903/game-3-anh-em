@@ -1,7 +1,7 @@
-import {cols,rows,plants} from './guard-data.js?v=046799bbb8cd';
-import {icy} from './guard-rules.js?v=046799bbb8cd';
-import {picture} from './picture.js?v=046799bbb8cd';
-import {produce} from './planters.js?v=046799bbb8cd';
+import {cols,rows,plants} from './guard-data.js?v=088c3e386101';
+import {icy} from './guard-rules.js?v=088c3e386101';
+import {picture} from './picture.js?v=088c3e386101';
+import {produce} from './planters.js?v=088c3e386101';
 // Drawing for Vườn Hộ Vệ. Every figure is painted once into its own small
 // canvas and copied afterwards, so a crowded lawn costs little more than an
 // empty one. A foe's unit is half the width of its body, feet at y=1.
@@ -353,7 +353,7 @@ export function guardArt(){
  };
  function portrait(c,id,x,y,s,flip=1){
   const image=pic('art/portraits.webp');if(!image)return;
-  const p=get('pet'+id+Math.round(s),()=>{const q=sheet(s,s),k=q.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(image,(id-1)%6*200,Math.floor((id-1)/6)*200,200,200,0,0,s,s);return q});
+  const p=get('pet'+id+Math.round(s),()=>{const q=sheet(s,s),k=q.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(image,(id-1)%7*200,Math.floor((id-1)/7)*200,200,200,0,0,s,s);return q});
   c.save();c.translate(x,y);c.scale(flip,1);c.drawImage(p,-s/2,-s/2);c.restore()
  }
  function bar(c,x,y,width,part,color){c.fillStyle='#1b254399';c.beginPath();c.roundRect(x-width/2,y,width,4*dpr/1.6,3);c.fill();c.fillStyle=color;c.beginPath();c.roundRect(x-width/2,y,Math.max(2,width*Math.max(0,Math.min(1,part))),4*dpr/1.6,3);c.fill()}

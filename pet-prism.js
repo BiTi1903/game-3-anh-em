@@ -1,14 +1,16 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=046799bbb8cd';
-import {talent} from './pet-traits.js?v=046799bbb8cd';
-import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=046799bbb8cd';
-import {temper,stretch,flick} from './pet-motion.js?v=046799bbb8cd';
-import {fin} from './island-pets.js?v=046799bbb8cd';
-import {petAura,auraTime,five} from './pet-aura.js?v=046799bbb8cd';
+import {petGrowth,stardust} from './pet-evolution.js?v=088c3e386101';
+import {talent} from './pet-traits.js?v=088c3e386101';
+import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=088c3e386101';
+import {temper,stretch,flick} from './pet-motion.js?v=088c3e386101';
+import {fin} from './island-pets.js?v=088c3e386101';
+import {petAura,auraTime,five} from './pet-aura.js?v=088c3e386101';
+import {titan,titanLooks,titanTone} from './pet-titans.js?v=088c3e386101';
 
-// The nine companions of the highest rank. They stand taller than the others,
-// shine like mother-of-pearl and wear the five colours. Each keeps a silhouette
-// of its own: griffin, manta, jade deer, coral fish, lynx, and the four guardians.
-export const prismScale=1.2;
+// The companions of the highest rank. They are twice the size of the others,
+// shine like mother-of-pearl and keep a silhouette of their own: griffin, manta,
+// jade deer, coral fish, lynx and the four guardians wear the five colours. The
+// dragon, the phoenix and the dinosaurs in pet-titans.js have a light of their own.
+export const prismScale=2;
 const {PI,sin,cos,abs,max,min}=Math,sides=[-1,1],gold=0xffc64f,pearl=0xfff8ec;
 const soft=[0xffa9c6,0xffd88a,0x9df0c8,0x9bd6ff,0xcdb2ff];
 const deep=[0xd42c6d,0xe5861a,0x139a72,0x1c6fd1,0x6638d6];
@@ -23,7 +25,8 @@ const looks={
  33:[0x43c8ff,0xfff4d2,0xffc64f,0x245bd0,0x2a63e0,0xbdf3ff],
  34:[0xffc2cf,0xfff7ea,0xffb531,0xd23a68,0xc2336e,0xffd0a6],
  35:[0x74dcc0,0xfff3d6,0x3aa6ff,0x167a86,0x15807c,0xc6fff0],
- 36:[0xffa14e,0xfff1c9,0xff5c93,0xd8345c,0xcf3a2e,0xffe27f]
+ 36:[0xffa14e,0xfff1c9,0xff5c93,0xd8345c,0xcf3a2e,0xffe27f],
+ ...titanLooks
 };
 
 export function prismPet(pet,id,grade,kit){
@@ -31,7 +34,7 @@ export function prismPet(pet,id,grade,kit){
  const [base,belly,accent,dark,iris,shine]=looks[id],coat=kit.dye?kit.dye(base):base;
  const {tier}=talent(id,min(10,grade+1),grade===10),grown=1+.07*tier;
  const griffin=id===21,manta=id===29,jade=id===30,koi=id===31,lynx=id===32,dragon=id===33,lion=id===34,turtle=id===35,bird=id===36;
- const swims=manta||koi,flies=swims||dragon||bird||griffin;
+ const swims=manta||koi,flies=swims||dragon||bird||griffin||id===37||id===38;
  const rig=group(pet),body=group(rig),head=group(rig),joints=[];
  pet.scale.setScalar((1.36+.128*petGrowth(grade))*prismScale);
  pet.dances=true;
@@ -438,12 +441,15 @@ export function prismPet(pet,id,grade,kit){
   collar(body,.026,.134,.02)
  }
 
+ let crown=.02,yaw=null,turn=0;
+ if(titanLooks[id])({eyes,mouth,cheeks,crown=.02,yaw=-.16,turn=0}=titan(id,{kit,group,ball,cyl,ring,glow,compact,tube:(...a)=>tube(kit,...a),plume,link,orb,gem,rig,body,head,tier,grown,coat,belly,dark,torso,skull}));
+
  if(mouth)smile(kit,head,...mouth);
  const look=gaze(kit,head,{size:1.1,...eyes,iris,light:shine,rim:lynx?0x120d28:ink});
  blush(kit,head,...cheeks,.64,lynx||manta?0xff8fc6:0xff8fa2,1.1);
  // Children first: a batch swallows every mesh below it.
  for(const node of [...joints.map(([n])=>n).reverse(),head,body]){batch(node,true);batch(node)}
- const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,{grade,mastery,lite:compact,head:head.position.y+.02});
+ const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,{grade,mastery,lite:compact,head:head.position.y+crown,tone:titanTone[id]});
  pet.aura=aura;
  const beat=temper(pet,id);
  pet.animate=t=>{
@@ -451,12 +457,12 @@ export function prismPet(pet,id,grade,kit){
   auraTime.value=t;
   const phase=t*(jade?2.7:turtle?1.6:swims||dragon?2.1:2.4);
   now.phase=phase;
-  rig.rotation.y=(manta?-.2:koi||dragon?-.3:turtle?-.34:-.16)+.1*sin(phase*.7)+spin;
+  rig.rotation.y=(yaw??(manta?-.2:koi||dragon?-.3:turtle?-.34:-.16))+.1*sin(phase*.7)+spin;
   rig.rotation.z=(flies?.05:.015)*sin(phase*.8)+(dance?.16*sin(now.p*PI*6)*hop:0);
   rig.position.y=(flies?.034:.005)*sin(phase)+hop*(dance?.16:.13)+stretch(rig,squash,.18);
   head.rotation.z=.045*sin(phase+.41)+.24*love+.07*nuzzle;
   head.rotation.x=.045*cos(phase)-.2*hop+.12*love;
-  head.rotation.y=glance;
+  head.rotation.y=glance+turn;
   look(closed);
   for(const [node,move] of joints)move(node,t,now);
   aura.burst(burst);

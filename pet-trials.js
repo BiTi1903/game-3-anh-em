@@ -1,4 +1,4 @@
-import {rareEffort} from './farm-catalog.js?v=046799bbb8cd';
+import {rareEffort} from './farm-catalog.js?v=088c3e386101';
 
 // Permanent milestones. Do not spend completions or invalidate an egg that
 // was already paid for when the hatchery requirements changed.
@@ -14,7 +14,10 @@ const trials={
  30:{delivered:16,jobs:12,awakened:1},31:{trips:14,jobs:20,awakened:2},
  32:{trips:18,delivered:24,jobs:25,awakened:3},
  33:{trips:20,delivered:26,jobs:28,awakened:3},34:{delivered:18,jobs:16,awakened:1},
- 35:{trips:14,jobs:18,awakened:2},36:{trips:18,delivered:25,jobs:26,awakened:3}
+ 35:{trips:14,jobs:18,awakened:2},36:{trips:18,delivered:25,jobs:26,awakened:3},
+ 37:{trips:19,delivered:25,jobs:27,awakened:3},38:{trips:17,delivered:23,awakened:3},
+ 39:{trips:18,jobs:26,awakened:3},40:{delivered:18,jobs:17,awakened:1},
+ 41:{trips:14,delivered:20,awakened:2},42:{jobs:21,delivered:21,awakened:2}
 };
 export function trialProgress(farm,pet){
  return Object.entries(trials[pet]||{}).map(([key,plain])=>{

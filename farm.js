@@ -1,15 +1,15 @@
-import {serverNow,actionTime} from './clock.js?v=046799bbb8cd';
-import {companionPath} from './companion.js?v=046799bbb8cd';
-import {trialProgress} from './pet-trials.js?v=046799bbb8cd';
-import {outing} from './island-games.js?v=046799bbb8cd';
-import {lifeTask} from './growth.js?v=046799bbb8cd';
-import {farmExp} from './experience.js?v=046799bbb8cd';
-import {recordStep,drawFor} from './activity.js?v=046799bbb8cd';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=046799bbb8cd';
-import {dishes,foodRule} from './fish-food.js?v=046799bbb8cd';
+import {serverNow,actionTime} from './clock.js?v=088c3e386101';
+import {companionPath} from './companion.js?v=088c3e386101';
+import {trialProgress} from './pet-trials.js?v=088c3e386101';
+import {outing} from './island-games.js?v=088c3e386101';
+import {lifeTask} from './growth.js?v=088c3e386101';
+import {farmExp} from './experience.js?v=088c3e386101';
+import {recordStep,drawFor} from './activity.js?v=088c3e386101';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=088c3e386101';
+import {dishes,foodRule} from './fish-food.js?v=088c3e386101';
 
-import {aquarium} from './aquarium.js?v=046799bbb8cd';
-import {catalog,pointCost} from './farm-catalog.js?v=046799bbb8cd';
+import {aquarium} from './aquarium.js?v=088c3e386101';
+import {catalog,pointCost} from './farm-catalog.js?v=088c3e386101';
 export {eggs,pointCost};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
@@ -161,10 +161,10 @@ export const routes=[
 // and base rewards. The pet supplies its own level, bonuses and duration.
 // Food from one shift, with every bonus, never passes the habitat's cap.
 export const habitats=[
- {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30,34],crop:0,seconds:72,stars:1,food:1,cap:8},
- {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31,35],crop:3,seconds:216,stars:4,food:2,cap:10},
- {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32,36],crop:4,seconds:360,stars:8,food:3,cap:15},
- {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29,33],crop:5,seconds:576,stars:12,food:5,cap:24}
+ {name:'Đồi Cỏ May',pets:[1,2,3,4,9,22,23,30,34,40,42],crop:0,seconds:72,stars:1,food:1,cap:8},
+ {name:'Đầm Vỏ Ốc',pets:[5,8,17,20,24,25,31,35,41],crop:3,seconds:216,stars:4,food:2,cap:10},
+ {name:'Nhà Lá Thu',pets:[7,10,11,16,18,26,27,32,36,37,39],crop:4,seconds:360,stars:8,food:3,cap:15},
+ {name:'Đài Sao',pets:[6,12,13,14,15,19,21,28,29,33,38],crop:5,seconds:576,stars:12,food:5,cap:24}
 ];
 // Arrival of the first resident opens its habitat, including past saves.
 export const islandTiers=['Đồng cỏ','Thủy tinh','Hổ phách','Thiên hà'];
@@ -191,7 +191,8 @@ export const petWork=[null,
  'Chở gỗ','Tuần rừng','Gom nắng','Dệt mây','Hái lông vũ','Thắp đèn','Kết tinh băng','Ươm mầm',
  'Dẫn đàn cá','Nhặt lá đỏ','Đưa thư','Tìm san hô','Soi đường','Hái măng','Thụ phấn','Trồng rong',
  'Lọc nước','Nhặt hạt dẻ','Gom lá vàng','Đếm sao','Vẽ ngân hà','Tưới hoa','Tìm ngọc lam','Tìm nấm',
- 'Gọi mưa lành','Rắc phúc lộc','Giữ mạch nước','Thắp bình minh'
+ 'Gọi mưa lành','Rắc phúc lộc','Giữ mạch nước','Thắp bình minh',
+ 'Rèn sắt lò lửa','Giăng cực quang','Dọn đường rừng','Chăm hồ sen','Đào tinh thể','Mài kính màu'
 ];
 export const shiftFor=(f,id)=>f.homes[homeFor(id)]?.find(job=>job.id===id);
 export function homeYield(index,level,id=0,awakened=false){

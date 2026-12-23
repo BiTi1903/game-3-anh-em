@@ -1,12 +1,12 @@
-import {amount} from './resources.js?v=046799bbb8cd';
-import {fishPower} from './fish-powers.js?v=046799bbb8cd';
-import {previewQueue} from './preview-queue.js?v=046799bbb8cd';
-import * as T from './three.module.min.js?v=046799bbb8cd';
-import {studio} from './models.js?v=046799bbb8cd';
-import {software} from './render.js?v=046799bbb8cd';
-import {swimmer} from './reef-models.js?v=046799bbb8cd';
-import {gradeName} from './grade-name.js?v=046799bbb8cd';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=046799bbb8cd';
+import {amount} from './resources.js?v=088c3e386101';
+import {fishPower} from './fish-powers.js?v=088c3e386101';
+import {previewQueue} from './preview-queue.js?v=088c3e386101';
+import * as T from './three.module.min.js?v=088c3e386101';
+import {studio} from './models.js?v=088c3e386101';
+import {software} from './render.js?v=088c3e386101';
+import {swimmer,flat} from './reef-models.js?v=088c3e386101';
+import {gradeName} from './grade-name.js?v=088c3e386101';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=088c3e386101';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -30,7 +30,7 @@ export function specimenStudio(){
  function picture(key){
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
-  model.root.rotation.set(id===9||id===28?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
+  model.root.rotation.set(flat(id)?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
   model.animate(.47,0);
   // The CPU preview has already applied bone transforms to the vertex buffer.
   // Read these positions directly to avoid skinning a second time for bounds.

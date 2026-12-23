@@ -1,16 +1,16 @@
-import {prismPet} from './pet-prism.js?v=046799bbb8cd';
-import {dragonModel} from './dragon.js?v=046799bbb8cd';
-import {taper} from './skin.js?v=046799bbb8cd';
-import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=046799bbb8cd';
-import {temper,stretch,flick} from './pet-motion.js?v=046799bbb8cd';
-import {talent,petGrade} from './pet-traits.js?v=046799bbb8cd';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=046799bbb8cd';
+import {prismPet,prismScale} from './pet-prism.js?v=088c3e386101';
+import {dragonModel} from './dragon.js?v=088c3e386101';
+import {taper} from './skin.js?v=088c3e386101';
+import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=088c3e386101';
+import {temper,stretch,flick} from './pet-motion.js?v=088c3e386101';
+import {talent,petGrade} from './pet-traits.js?v=088c3e386101';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=088c3e386101';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=046799bbb8cd';
-import {guardian} from './guardians.js?v=046799bbb8cd';
+import {islandPet,fin as swimFin} from './island-pets.js?v=088c3e386101';
+import {guardian} from './guardians.js?v=088c3e386101';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=046799bbb8cd';
+import * as T from './three.module.min.js?v=088c3e386101';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -21,11 +21,12 @@ const sides=[-1,1];
 // grow. Tight, so these companions look larger than the others on their stage.
 const prismFrames={
  21:[.35,.045,.84,.13],29:[.15,.027,1.07,.207],30:[.34,.009,.74,.145],31:[.24,.015,.91,.088],32:[.36,.003,.75,.142],
- 33:[.19,.036,1.01,.11],34:[.29,.014,.71,.145],35:[.28,.009,.62,.128],36:[.36,.039,.9,.185]
+ 33:[.19,.036,1.01,.11],34:[.29,.014,.71,.145],35:[.28,.009,.62,.128],36:[.36,.039,.9,.185],
+ 37:[.420,.049,1.050,.165],38:[.600,.069,1.038,.209],39:[.246,-.002,.864,.080],40:[.378,.016,.936,.089],41:[.222,.013,.684,.115],42:[.204,.005,.978,.095]
 };
 export function petFrame(id,grade=0,tile=false){
  const stage=petGrowth(grade),wide=prismFrames[id];
- if(wide)return [wide[0]+wide[1]*stage,wide[2]+wide[3]*stage];
+ if(wide)return [wide[0]+wide[1]*stage,wide[2]+wide[3]*stage].map(v=>v*prismScale/1.2);
  // Half-width also encloses the caudal fin at full turn.
  if(id>=16)return [.071,.88+.094*stage];
  if(id>=12)return [.095,.755+.113*stage];
@@ -441,7 +442,13 @@ const chatter=[
  'Rồng thiêng ban mưa lành đây!|Cậu ước gì với viên ngọc này?|Bay qua năm tầng mây nhé!|Râu vàng của tớ dài chưa kìa.',
  'Kỳ lân ghé nhà là may mắn cả năm!|Đếm bảy món báu trên vảy tớ nào.|Bước tới đâu mây nở tới đó.|Cho tớ dụi bờm một cái nhé!',
  'Từ từ thôi, đường còn dài mà.|Mai tớ sáng như cửa kính màu ấy!|Tớ nhớ biển của ngàn năm trước.|Ngồi lên đây, tớ chở cậu đi.',
- 'Năm màu lông, năm điều ước!|Tớ múa thì mặt trời cũng dậy sớm.|Cẩn thận kẻo giẫm đuôi tớ nha.|Nghe tớ hót chào ngày mới nhé!'
+ 'Năm màu lông, năm điều ước!|Tớ múa thì mặt trời cũng dậy sớm.|Cẩn thận kẻo giẫm đuôi tớ nha.|Nghe tớ hót chào ngày mới nhé!',
+ 'Lửa của tớ nướng khoai ngon lắm!|Đứng xa đuôi tớ kẻo ấm quá nha.|Gầm một tiếng cho vui nhà nào!|Tim tớ đang cháy rực đây.',
+ 'Đêm nay tớ treo cực quang cho cậu.|Lông tớ mát lạnh, chạm thử đi!|Mỗi bông tuyết một điều ước nhé.|Tớ bay qua là trời đổi màu đó.',
+ 'Grừ! Tớ dọa ma thôi, đừng sợ nha.|Tay tớ ngắn, cậu gãi lưng hộ với!|Ai là chúa tể ở đây nào? Tớ!|Răng to nhưng tớ thích ăn bí cơ.',
+ 'Trên này nhìn thấy cả đảo luôn!|Sen trên lưng tớ mới nở đó.|Cho tớ xin chiếc lá trên cao kia.|Tớ cúi xuống cho cậu xoa đầu nhé.',
+ 'Ba sừng, ba lần may mắn!|Quạt của tớ xòe đẹp chưa?|Húc nhẹ một cái làm quen nào.|Tinh thể trên lưng tớ kêu leng keng đó.',
+ 'Nắng xuyên qua lưng tớ đẹp lắm!|Đuôi tớ vẫy từ xa thôi nhé.|Tớ đi chậm để khỏi vỡ kính.|Hoàng hôn ngủ trên lưng tớ đấy.'
 ]].map(lines=>lines.split('|'));
 const bags=new Map();
 export function petLine(id){

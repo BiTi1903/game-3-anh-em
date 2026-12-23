@@ -1,26 +1,26 @@
-import {inherited} from './pet-traits.js?v=046799bbb8cd';
-import {brilliantCut} from './gem-cut.js?v=046799bbb8cd';
-import {sculpted} from './sculpt.js?v=046799bbb8cd';
-import {armSkin,legSkin} from './figure.js?v=046799bbb8cd';
-import {hairOf,shirtOf} from './garment-colors.js?v=046799bbb8cd';
-import {tailoring} from './tailoring.js?v=046799bbb8cd';
-import {atelier} from './atelier.js?v=046799bbb8cd';
-import {meshBatch} from './mesh-batch.js?v=046799bbb8cd';
-import {avatarDetail} from './avatar-detail.js?v=046799bbb8cd';
-import {fabricStore} from './fabric.js?v=046799bbb8cd';
-import {hairLocks} from './runway.js?v=046799bbb8cd';
-import {gait} from './locomotion.js?v=046799bbb8cd';
-import {makePet,animatePet,petGrowth} from './pets.js?v=046799bbb8cd';
-import {velvet,plush,satin} from './pet-look.js?v=046799bbb8cd';
-import {opal} from './pet-aura.js?v=046799bbb8cd';
-import {petGrade} from './pet-traits.js?v=046799bbb8cd';
-import {sparkles} from './sparkle.js?v=046799bbb8cd';
-import {adorn} from './finery.js?v=046799bbb8cd';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=046799bbb8cd';
-import * as T from './three.module.min.js?v=046799bbb8cd';
-import {RoundedBoxGeometry} from './rounded.js?v=046799bbb8cd';
-import {thumb} from './food-art.js?v=046799bbb8cd';
-import {mealModel} from './meal-model.js?v=046799bbb8cd';
+import {inherited} from './pet-traits.js?v=088c3e386101';
+import {brilliantCut} from './gem-cut.js?v=088c3e386101';
+import {sculpted} from './sculpt.js?v=088c3e386101';
+import {armSkin,legSkin} from './figure.js?v=088c3e386101';
+import {hairOf,shirtOf} from './garment-colors.js?v=088c3e386101';
+import {tailoring} from './tailoring.js?v=088c3e386101';
+import {atelier} from './atelier.js?v=088c3e386101';
+import {meshBatch} from './mesh-batch.js?v=088c3e386101';
+import {avatarDetail} from './avatar-detail.js?v=088c3e386101';
+import {fabricStore} from './fabric.js?v=088c3e386101';
+import {hairLocks} from './runway.js?v=088c3e386101';
+import {gait} from './locomotion.js?v=088c3e386101';
+import {makePet,animatePet,petGrowth} from './pets.js?v=088c3e386101';
+import {velvet,plush,satin} from './pet-look.js?v=088c3e386101';
+import {opal} from './pet-aura.js?v=088c3e386101';
+import {petGrade} from './pet-traits.js?v=088c3e386101';
+import {sparkles} from './sparkle.js?v=088c3e386101';
+import {adorn} from './finery.js?v=088c3e386101';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=088c3e386101';
+import * as T from './three.module.min.js?v=088c3e386101';
+import {RoundedBoxGeometry} from './rounded.js?v=088c3e386101';
+import {thumb} from './food-art.js?v=088c3e386101';
+import {mealModel} from './meal-model.js?v=088c3e386101';
 export const pi=Math.PI;
 // Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
 const smoother=new Set(['cheeks','curl','cascade','flight']);
@@ -677,7 +677,9 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
     // Wide wings go behind the arm and the feet stay on the ground, so the
     // camera does not have to step back from the hero.
     pet.scale.multiplyScalar(.8);
-    pet.position.set(.76+.05*level,-new T.Box3().setFromObject(pet).min.y,-.34)
+    // A long body stands further out, or its head would hide the hero's face.
+    const box=new T.Box3().setFromObject(pet);
+    pet.position.set(look[32]>=39?.98+.04*level:.76+.05*level,-box.min.y,look[32]>=39?-.5:-.34)
    }else pet.position.set((look[32]>=8?.869:.69)+.065*level,(look[32]>=8?.563:.45)+.049*level,.064)
   }
   if(name)label(a,0,2.128,0,1.28,.252,name,'#ffffff','#203d48');

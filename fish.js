@@ -1,28 +1,28 @@
-export {warmSchool} from './school-cache.js?v=046799bbb8cd';
-import {serverNow} from './clock.js?v=046799bbb8cd';
-import {places} from './places.js?v=046799bbb8cd';
-import {amount} from './resources.js?v=046799bbb8cd';
-import {reefGlass} from './reef-care.js?v=046799bbb8cd';
-import {dishes,foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=046799bbb8cd';
-import {companionPath} from './companion.js?v=046799bbb8cd';
-import {away,masteryNames,tend,petLevel} from './farm.js?v=046799bbb8cd';
-import {options} from './closet.js?v=046799bbb8cd';
-import {petName} from './garden-guide.js?v=046799bbb8cd';
-import {isOpen,lockText} from './journey.js?v=046799bbb8cd';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=046799bbb8cd';
-import {gradeName} from './grade-name.js?v=046799bbb8cd';
-import {illustrations,portrait,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=046799bbb8cd';
-import {changeSeason,fishAction} from './world.js?v=046799bbb8cd';
+export {warmSchool} from './school-cache.js?v=088c3e386101';
+import {serverNow} from './clock.js?v=088c3e386101';
+import {places} from './places.js?v=088c3e386101';
+import {amount} from './resources.js?v=088c3e386101';
+import {reefGlass} from './reef-care.js?v=088c3e386101';
+import {dishes,foodStock,foodProgress,fishTasks,packSize,packPrice} from './fish-food.js?v=088c3e386101';
+import {companionPath} from './companion.js?v=088c3e386101';
+import {away,masteryNames,tend,petLevel} from './farm.js?v=088c3e386101';
+import {options} from './closet.js?v=088c3e386101';
+import {petName} from './garden-guide.js?v=088c3e386101';
+import {isOpen,lockText} from './journey.js?v=088c3e386101';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=088c3e386101';
+import {gradeName} from './grade-name.js?v=088c3e386101';
+import {illustrations,portrait,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=088c3e386101';
+import {changeSeason,fishAction} from './world.js?v=088c3e386101';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,weak,lifeLeft,weakHours,fullHours,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,nature,temperaments,markings,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextRoom,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=046799bbb8cd';
-import {petSkill} from './pet-traits.js?v=046799bbb8cd';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=046799bbb8cd';
-import {tankView} from './tank-view.js?v=046799bbb8cd';
-import {sceneSurface} from './scene-surface.js?v=046799bbb8cd';
+} from './aquarium.js?v=088c3e386101';
+import {petSkill} from './pet-traits.js?v=088c3e386101';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=088c3e386101';
+import {tankView} from './tank-view.js?v=088c3e386101';
+import {sceneSurface} from './scene-surface.js?v=088c3e386101';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const sealedOffer='<svg class="sealedOffer" viewBox="0 0 70 52" role="img" aria-label="Chưa gặp">'+
@@ -480,7 +480,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const rank=farm.mastery[k],path=companionPath(k,rank||1);
   const sk=petSkill(k,petLevel(user,k),!!farm.awakened?.includes(k));
   const choices=farm.hatched.filter(i=>!away(farm,i));
-  const icon='<i class="reefHelper" style="background-position:'+(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%"></i>';
+  const icon='<i class="reefHelper" style="background-position:'+(k-1)%7/.06+'% '+Math.floor((k-1)/7)/.06+'%"></i>';
   return '<details class="reefPartner"><summary>'+icon+'Trợ thủ: '+name(k)+' · Cấp '+petLevel(user,k)+(sk?.kind==='pearl'?' (+'+sk.value+'% ngọc)':'')+'</summary>'+
    (sk?.kind==='pearl'?'<p><b>✨ '+sk.name+':</b> '+sk.summary+'.</p>':'')+
    '<p>Bậc '+masteryNames[rank]+' · '+(rank?'Mỗi bữa cho cá +1 thân thiết. ':'Nâng bậc Đồng hành trong Đảo Pet để mở thưởng. ')+species[path.fish][0]+' '+path.reward+'.</p>'+

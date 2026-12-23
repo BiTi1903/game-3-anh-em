@@ -37,15 +37,21 @@ const voices=[
  [164,.66,[.64,.88,.72,.3,.26,.21,.1],[.7,1.18,1.56,1.4,1.12,.84],13,.052,820], // five-colour dragon
  [236,.5,[.9,.76,.4,.37,.18,.12],[.78,1.31,1.22,.95,.74],10,.048,1080], // treasure qilin
  [201,.7,[1,.28,.33,.09,.06],[1.12,.94,1.21,1.06,.8],3,.018,560], // glass tortoise
- [812,.52,[1,.38,.12,.2,.07],[.76,1.12,1.42,1.26,1.58,1.18],12,.037,3400] // five-colour phoenix
+ [812,.52,[1,.38,.12,.2,.07],[.76,1.12,1.42,1.26,1.58,1.18],12,.037,3400], // five-colour phoenix
+ [142,.72,[.8,1,.62,.41,.3,.18],[.68,1.22,1.38,1.05,.7],12,.068,700], // fire dragon
+ [968,.56,[1,.24,.3,.08],[.84,1.24,1.18,1.5,1.36],7,.03,3900], // ice phoenix
+ [112,.78,[.72,1,.8,.56,.33,.2,.12],[.8,1.32,1.24,.92,.6],17,.086,540], // tyrant
+ [178,.86,[1,.42,.16,.07],[.82,1.1,1.26,1.14,.9],3,.022,480], // long neck
+ [221,.48,[.9,.7,.34,.24,.1],[.74,1.18,.98,1.12,.7],9,.05,820], // three horns
+ [304,.54,[1,.5,.3,.12],[.9,1.2,1.08,1.34,.96],6,.034,1200] // glass plates
 ];
 
 export function petVoice({call,note,noise},id,action,level){
  if(!voices[id])return;
  const [pitch,length,harmonics,path,speed,depth,breath]=voices[id];
  const base=pitch*(1-.012*Math.min(10,level-1));
- const wild=[6,9,10,11,12,14,20,21].includes(id);
- const bright=[3,4,8,13,15,23,25,27,36].includes(id);
+ const wild=[6,9,10,11,12,14,20,21,37,39].includes(id);
+ const bright=[3,4,8,13,15,23,25,27,36,38].includes(id);
  function syllable(at,tune,duration,volume=1){
   const hz=base*tune,seconds=length*duration;
   const volumeScale=(bright?.037:wild?.083:.055)*volume;

@@ -1,11 +1,11 @@
-import {options} from './closet.js?v=046799bbb8cd';
-import {rank} from './growth.js?v=046799bbb8cd';
-import {levelOf} from './experience.js?v=046799bbb8cd';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=046799bbb8cd';
-import {outings} from './island-games.js?v=046799bbb8cd';
-import {trialProgress} from './pet-trials.js?v=046799bbb8cd';
-import {traits,petGrade} from './pet-traits.js?v=046799bbb8cd';
-import {gradeName} from './grade-name.js?v=046799bbb8cd';
+import {options} from './closet.js?v=088c3e386101';
+import {rank} from './growth.js?v=088c3e386101';
+import {levelOf} from './experience.js?v=088c3e386101';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=088c3e386101';
+import {outings} from './island-games.js?v=088c3e386101';
+import {trialProgress} from './pet-trials.js?v=088c3e386101';
+import {traits,petGrade} from './pet-traits.js?v=088c3e386101';
+import {gradeName} from './grade-name.js?v=088c3e386101';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
@@ -17,7 +17,7 @@ export function discoveryLevel(user){
  const garden=user.islandSeason&&user.farm?gardenRank(user.farm):1;
  return Math.min(pages.length,Math.max(rank(user),pageLevels.filter(n=>levelOf(user.xp)>=n).length,garden))
 }
-export const portraitPosition=k=>(k-1)%6*20+'% '+Math.floor((k-1)/6)*20+'%';
+export const portraitPosition=k=>(k-1)%7/.06+'% '+Math.floor((k-1)/7)/.06+'%';
 
 function petGoal(f,id){
  if(f.hatched.includes(id))return 'Đã đón về đảo · Cấp '+petLevel({farm:f},id);

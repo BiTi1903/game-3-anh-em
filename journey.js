@@ -1,5 +1,5 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=046799bbb8cd';
-import {places} from './places.js?v=046799bbb8cd';
+import {levelOf,levelProgress,exp} from './experience.js?v=088c3e386101';
+import {places} from './places.js?v=088c3e386101';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.

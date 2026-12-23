@@ -1,10 +1,11 @@
-import {animalStamp} from './sticker-art.js?v=046799bbb8cd';
-import {animals,firstAnimal} from './sticker-book.js?v=046799bbb8cd';
-import * as T from './three.module.min.js?v=046799bbb8cd';
-import {studio,group,pi} from './models.js?v=046799bbb8cd';
-import {rendererFor,software} from './render.js?v=046799bbb8cd';
-import {unpackProp} from './dish-reward.js?v=046799bbb8cd';
-import {hold,portraitMotion} from './photo-hold.js?v=046799bbb8cd';
+import {animalStamp} from './sticker-art.js?v=088c3e386101';
+import {petGrade} from './pet-traits.js?v=088c3e386101';
+import {animals,firstAnimal} from './sticker-book.js?v=088c3e386101';
+import * as T from './three.module.min.js?v=088c3e386101';
+import {studio,group,pi} from './models.js?v=088c3e386101';
+import {rendererFor,software} from './render.js?v=088c3e386101';
+import {unpackProp} from './dish-reward.js?v=088c3e386101';
+import {hold,portraitMotion} from './photo-hold.js?v=088c3e386101';
 
 export const themes=[
  ['Mây đào','#ffaecd','#ffe9dd','#fff3cf','#d4638d','#b13e75'],
@@ -170,7 +171,7 @@ export function boothArt({cpu=false}={}){
     a.rotation.y=-u*.115+(p.look[38]===17?-1.94:p.look[38]===15?.68:0);
     const pet=a.getObjectByName('pet');
     if(pet&&n>1){
-     pet.position.set(.36,.3,.51);pet.scale.multiplyScalar(p.look[32]>=8?.413:.75)
+     pet.position.set(.36,.3,.51);pet.scale.multiplyScalar(petGrade(p.look[32])===4?.29:p.look[32]>=8?.413:.75)
     }
     hold(model,s,unpackProp(p.dish),p.look);return {a,move:portraitMotion(model)}
    })
