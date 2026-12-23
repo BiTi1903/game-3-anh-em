@@ -1,4 +1,7 @@
 import {rareEffort,rareScore} from './farm-catalog.js';
+import {numbers,table,derive} from './numbers.js';
+import {friendship,work,perkMinutes} from './farm-numbers.js';
+import {petNames} from './pet-names.js';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
@@ -50,6 +53,10 @@ export const traits=[null,
  const [bud,bloom,legend,crop,start,peak,stat]=row;
  return {bud,bloom,legend,crop,start,peak,stat}
 });
+const petName=(_,id)=>petNames[id];
+table('pets.traits',{area:'pets',title:'Cấp tiến hóa của từng Pet',name:petName},traits,{
+ start:['Tiến hóa lần 1 ở cấp',{min:2,max:9}],peak:['Tiến hóa lần 2 ở cấp',{min:2,max:9}]
+});
 
 // The first crop is the favourite. A second choice helps species whose
 // favourite may only unlock after the player has hatched them.
@@ -88,11 +95,12 @@ export const eggs=[
 export const petGrades=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại'];
 export const petGrade=id=>eggs[id-1]?.grade??0;
 
-const workScale={
- speed:[5,8,11,14,18],
- food:[1,1,2,2,3],
- stars:[1,1,2,3,5]
-};
+const byGrade={names:petGrades};
+const workScale=numbers('pets.talent',{area:'pets',title:'Năng khiếu làm việc theo phẩm',note:'Nhân với số lần tiến hóa: 1 sau lần đầu, 2 sau lần hai, 3 khi đã thức tỉnh.'},{
+ speed:[[5,8,11,14,18],'Làm nhanh hơn',{unit:'%',max:30,...byGrade}],
+ food:[[1,1,2,2,3],'Thêm phần ăn',{unit:'phần ăn',...byGrade}],
+ stars:[[1,1,2,3,5],'Thêm sao',{unit:'sao',...byGrade}]
+});
 
 export function talent(id,level,awakened=false){
  const t=traits[id];
@@ -148,6 +156,11 @@ const skillDefs=[null,
  ['order','Tử Tinh Chiêu Khách',[8,10,12,14]],
  ['lucky','Lưu Ly Đổi Sắc',[12,14,17,20]]
 ];
+const skillUnits={grow:'% thời gian trồng giảm',cook:'% thời gian nấu giảm',order:'sao mỗi đơn',lucky:'% cây đột biến',bounty:'phần ăn mỗi mốc cây lớn',water:'% thời gian chờ giảm',pearl:'% ngọc sò',expedition:'% thời gian đi giảm'};
+const skill=r=>({unit:skillUnits[r[0]],max:['order','bounty'].includes(r[0])?999:r[0]==='pearl'?1000:95});
+table('pets.skills',{area:'pets',title:'Kỹ năng Pet chăm vườn',name:petName},skillDefs,{
+ '2.0':['Sơ sinh',skill],'2.1':['Tiến hóa lần 1',skill],'2.2':['Tiến hóa lần 2',skill],'2.3':['Thức tỉnh',skill],3:['Sao thêm khi thám hiểm',{unit:'sao'}]
+});
 
 export function petSkill(id,level=1,awakened=false){
  const row=skillDefs[id],t=traits[id];
@@ -164,7 +177,7 @@ export function skillText(kind,value,extra=0){
  if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';
  if(kind==='order')return '+'+value+' sao mỗi đơn hàng / tàu / khách';
  if(kind==='lucky')return '+'+value+'% tỷ lệ cây đột biến hiếm';
- if(kind==='bounty')return '+'+value+' phần ăn mỗi 30 phút cây lớn';
+ if(kind==='bounty')return '+'+value+' phần ăn mỗi '+perkMinutes()+' phút cây lớn';
  if(kind==='water')return 'Tưới nước giảm '+value+'% thời gian chờ';
  if(kind==='pearl')return '+'+value+'% ngọc cá khi thu sò bể cá';
  if(kind==='expedition')return 'Thám hiểm nhanh '+value+'%'+(extra?' · +'+extra+' sao':'');
@@ -172,15 +185,17 @@ export function skillText(kind,value,extra=0){
 }
 
 // The badge colour is shared by the hatchery, portraits and the live model.
-export const inheritance={
- speed:{color:0x78dbff,bonus:'làm nhanh hơn 6%'},
- food:{color:0x7ed689,bonus:'+1 phần ăn'},
- stars:{color:0xffaf64,bonus:'+1 sao'}
-};
+export const inheritance={speed:{color:0x78dbff},food:{color:0x7ed689},stars:{color:0xffaf64}};
+derive(()=>{
+ inheritance.speed.bonus='làm nhanh hơn '+work.kinSpeed+'%';
+ inheritance.food.bonus='+'+work.kinFood+' phần ăn';
+ inheritance.stars.bonus='+'+work.kinStars+' sao'
+});
 export const inherited=id=>inheritance[traits[id]?.stat];
 
 export const accessories=['Không đeo','Nơ đào','Ngọc biển','Vương miện'];
-export const bonds=[0,0,10,20];
+export const bonds=[0,0];
+derive(()=>{bonds[2]=friendship.charms[0];bonds[3]=friendship.charms[1]});
 
 export function equippedCharm(farm,choices,id){
  const kind=choices?.[id];

@@ -46,7 +46,8 @@ export function numbers(id,info,spec){
 }
 // The number columns of an existing table, changed in place. Rows are objects
 // or lists, in an array or keyed by id. A column is a key, or a path such as
-// 'steps.0.seconds'. Cells that hold no number are skipped.
+// 'steps.0.seconds'. Cells that hold no number are skipped. A label and its
+// options may be functions of the row, and null options skip the cell.
 //   table('garden.crops',{area:'garden',title:'Cây trồng',name:c=>c.name},crops,{
 //    seconds:['Thời gian trồng',{time:'s',min:1}],need:['Điểm vườn để mở']
 //   });
@@ -54,10 +55,12 @@ export function table(id,{name,...info},rows,columns){
  const group=open(id,{...info,table:true});
  for(const [row,item] of Object.entries(rows)){
   if(!item)continue;
-  for(const [path,[label,options]] of Object.entries(columns)){
+  for(const [path,[label,given]] of Object.entries(columns)){
+   const options=typeof given==='function'?given(item,row):given;
+   if(options===null)continue;
    const steps=path.split('.'),key=steps.pop(),holder=steps.reduce((at,step)=>at?.[step],item);
    if(typeof holder?.[key]!=='number')continue;
-   register(group,id+'.'+row+'.'+path,{label:typeof label==='function'?label(item):label,row:String(name?name(item,row):row),column:path,...options},holder,key)
+   register(group,id+'.'+row+'.'+path,{label:typeof label==='function'?label(item,row):label,row:String(name?name(item,row):row),column:path,...options},holder,key)
   }
  }
  return rows

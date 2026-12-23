@@ -1,3 +1,8 @@
+import {numbers} from './numbers.js';
+import {kitchenPay} from './battle-rewards.js';
+const kitchenTime=numbers('games.kitchenTime',{area:'games',title:'Bếp · Khách'},{
+ first:[3500,'Khách đầu tiên tới cách nhau',{time:'ms'}],eat:[6000,'Khách ăn trong',{time:'ms'}],next:[5500,'Khách mới tới sau',{time:'ms'}]
+});
 // Shared deterministic room actions. Recipe hints are never prerequisites.
 export const stock=[
  ['Trà & sữa',{blackTea:'Hồng trà',greenTea:'Trà nhài',oolong:'Ô long',milk:'Sữa tươi',oat:'Sữa yến mạch',cream:'Kem béo',coffee:'Cà phê',soda:'Soda',water:'Nước lọc'}],
@@ -63,7 +68,7 @@ export function facing(layout,i){
 }
 export function startRoom(mode,now=0){
  const layout=defaultLayout();
- return {mode:mode==='serve'?'serve':'free',layout,items:[],next:1,tables:layout.map((k,i)=>k==='table'?{i,order:[0,1,2,3][[19,25,46,52].indexOf(i)],arrive:now+[19,25,46,52].indexOf(i)*3500}:null).filter(Boolean)}
+ return {mode:mode==='serve'?'serve':'free',layout,items:[],next:1,tables:layout.map((k,i)=>k==='table'?{i,order:[0,1,2,3][[19,25,46,52].indexOf(i)],arrive:now+[19,25,46,52].indexOf(i)*kitchenTime.first}:null).filter(Boolean)}
 }
 export function pizzaStatus(baked){
  return baked>1.25?'burnt':baked>=.7?'ready':'raw'
@@ -85,7 +90,7 @@ export function judge(o,n){
  const stars=Math.max(1,Math.min(limit,Math.round(score)));
  const note=missing.length?'Thiếu '+ingredient[missing[0]]:status==='burnt'?'Bánh đã cháy!':status==='raw'?'Đế còn sống':
   wrong?'Khác vị đã gọi':size!==o.size?'Khác kích cỡ đã gọi':style!==o.style?'Khác kiểu đã gọi':stars===5?'Vừa miệng lắm!':'Chỉnh lại định lượng nhé!';
- return {stars,coins:stars>=3?stars*38:0,note}
+ return {stars,coins:stars>=kitchenPay.from?stars*kitchenPay.gold:0,note}
 }
 function validLayout(a){
  if(!Array.isArray(a)||a.length!==72||a.some(k=>k!=='.'&&!Object.hasOwn(furniture,k))||!a.includes('table')||a.filter(q=>q==='table').length>8||a[40]!=='.')return false;
@@ -211,13 +216,13 @@ export function operate(s,seat,c,now){
    if(!held||!vessels[held.kind]||!held.parts.length)return error('Cầm món đã làm để giao.');
    if(s.mode==='free'){erase(held);return {finished:held}}
    if(!table||table.rating)return error('Chọn bàn đang chờ món.');
-   table.rating=judge(held,table.order);table.meal=held;table.until=now+6000;erase(held);
+   table.rating=judge(held,table.order);table.meal=held;table.until=now+kitchenTime.eat;erase(held);
    return {note:'Khách bàn '+(s.tables.indexOf(table)+1)+' đang ăn…'}
   }
   case 'collect':{
    if(!table?.rating||table.until>now)return error('Khách chưa ăn xong.');
    const result={...table.rating,finished:table.meal};
-   table.arrive=now+5500;table.order=(table.order+5)%specials.length;
+   table.arrive=now+kitchenTime.next;table.order=(table.order+5)%specials.length;
    delete table.rating;delete table.meal;delete table.until;
    return result
   }

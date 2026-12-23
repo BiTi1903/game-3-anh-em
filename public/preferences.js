@@ -1,5 +1,6 @@
 import {assetSettings,bindAssets} from './asset-panel.js';
 import {enableMeter} from './frame-meter.js';
+import {purse} from './shop-numbers.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -65,12 +66,12 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
   const code=(input?.value||'').trim().toLowerCase();
   if(!code){toast?.('Hãy nhập mã quà.');return}
   if(code==='bitideptrai'){
-   user.coins=(user.coins||0)+10000;
+   user.coins=(user.coins||0)+purse.code;
    user.giftClaims=(user.giftClaims||0)+1;
    input.value='';
    tone('reward');
    (refresh||save)();
-   toast?.('Nhập mã thành công · +10.000 vàng!')
+   toast?.('Nhập mã thành công · +'+purse.code.toLocaleString('vi-VN')+' vàng!')
   }else{
    tone('error');
    toast?.('Mã quà chưa đúng.')

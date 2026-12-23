@@ -1,3 +1,4 @@
+import {table} from './numbers.js';
 // Final evolutions are personal. These values are also used in the guide,
 // in the shop previews and by the server when it replays a trip or meal.
 // Name, pearls per meal, extra dive pearls, trip time discount, extra shells.
@@ -16,6 +17,9 @@ const powers=[
  ['Lụa vương giả',5,25,10,1],['Mắt ngọc lưu ly',4,35,10,1],['Vũ điệu hồ điệp',3,20,25,1],
  ['Vòi rồng cầu vồng',4,40,5,2],['Vượt vũ môn',6,30,15,2]
 ];
+table('reef.powers',{area:'reef',title:'Sức mạnh thức tỉnh của cá',name:p=>p[0]},powers,{
+ 1:['Ngọc mỗi bữa',{unit:'ngọc'}],2:['Ngọc khi lặn',{unit:'ngọc'}],3:['Giảm thời gian lặn',{unit:'%',max:50}],4:['Vỏ khi lặn',{unit:'vỏ'}]
+});
 export function fishPower(id){
  const [name,meal,treasure,speed,shells]=powers[id];
  const label=[meal?'+'+meal+' ngọc/bữa':'',treasure?'+'+treasure+' ngọc/lặn':'',speed?'−'+speed+'% thời gian lặn':'',shells?'+'+shells+' vỏ/lặn':''].filter(Boolean).join(' · ');

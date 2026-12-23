@@ -1,3 +1,4 @@
+import {colorReward} from './battle-rewards.js';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=(s-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}
@@ -83,9 +84,9 @@ export function bootColor({user,save,toast,tone,onBack}){
     if(board<boards){tone(720,.08,860);startColor(level,board+1);return}
     colorCleared=level;
     colorTotalSec=Math.max(0.1,Math.round(((clock()-colorRunStart)/1000)*10)/10);
-    const coins=15+level*8;
+    const {xp,coins}=colorReward(level);
     user.coins=(user.coins||0)+coins;
-    user.xp=(user.xp||0)+8;
+    user.xp=(user.xp||0)+xp;
     if(level>(user.colorBest||0)||(level===user.colorBest&&(!user.colorBestTime||colorTotalSec<user.colorBestTime))){
      user.colorBest=level;
      user.colorBestTime=colorTotalSec;
