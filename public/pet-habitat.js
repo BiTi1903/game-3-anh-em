@@ -11,6 +11,7 @@ import {offscreen} from './preview-queue.js';
 import {picture} from './picture.js';
 import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js';
 import {buildIsland,islandFile,shoreArt} from './pet-islands.js';
+import {islandEffects} from './island-fx.js';
 import {assemble} from './model-pack.js';
 import {loadModel,readyModel} from './model-store.js';
 import {petAura,auraTime} from './pet-aura.js';
@@ -209,6 +210,7 @@ export function habitatScene(user){
  function landscape(){
   if(!bakeLand||!rebuild)return;
   scenery(true);
+  if(effects)effects.root.visible=false;
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
   try{
@@ -243,6 +245,19 @@ export function habitatScene(user){
    for(const {root} of visible)root.visible=true;
    scenery(false)
   }
+ }
+ // The effects of an upgraded island move with the pets, over the baked ground.
+ let effects,effectsKey;
+ function liven(t,show){
+  const rank=+host.dataset.rank,next=[area,rank,rx,rz].join('/');
+  // They join once the island and its pets stand, never in the same frame.
+  if(show&&!renderer.cpu&&next!==effectsKey&&!pending.length&&!host.hasAttribute('data-arriving')){
+   effects?.dispose();effectsKey=next;effects=islandEffects(area,rank,rx,rz,small);
+   if(effects)scene.add(effects.root)
+  }
+  if(!effects)return;
+  effects.root.visible=show&&next===effectsKey;
+  effects.animate(t,canvas.height*camera.zoom/(camera.top-camera.bottom),motion.matches)
  }
  let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  // While the player zooms, tilts or pans, the ground makes do with fewer pixels
@@ -804,6 +819,7 @@ export function habitatScene(user){
   }
   if(shadows)shadows.instanceMatrix.needsUpdate=true;
   if(quest)quest.paint(reduced?0:t,rx,rz,width,height);
+  liven(reduced?0:t,!waiting&&!quest);
   renderer.render(scene,camera);
   quest?.hide();
   gate.submitted();present(canvas,now);
@@ -1036,7 +1052,7 @@ export function habitatScene(user){
    top.position.y=18;top.up.set(0,0,-1);top.lookAt(0,0,0);
    const background=scene.background;scene.background=null;
    const visible=[];
-   for(const {root} of actors.values())if(root.visible){visible.push(root);root.visible=false}
+   for(const {root} of [...actors.values(),...effects?[effects]:[]])if(root.visible){visible.push(root);root.visible=false}
    try{
     scenery(true);if(shadows)shadows.visible=false;renderer.render(scene,top);
     sheet.getContext('2d').drawImage(canvas,0,0,sheet.width,sheet.height)
@@ -1157,7 +1173,7 @@ export function habitatScene(user){
    settle=a.reactUntil+500;dirty=true;wake();move(a,kind)
   },
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
-   clearLands();bitmap?.close();scenery(true);shadows?.dispose();
+   effects?.dispose();clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(a.rig&&!a.rig.parent)a.body.add(a.rig);
    scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);closeKit?.dispose(new T.Group());distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }

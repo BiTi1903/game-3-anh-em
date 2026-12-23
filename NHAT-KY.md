@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Đảo Pet xịn hơn hẳn theo từng cấp, thêm hiệu ứng chuyển động (PR 36)
+
+- **Công trình mới theo cấp** (`public/island-grand.js`, tệp mới). Cấp 2 có cổng hoa trước cửa (Đầm Vỏ Ốc là vương miện ngọc trai) và dù biển. Cấp 3 mở đảo phụ bên phải có cầu nối. Cấp 4 có đảo phụ bên trái, hai tòa tháp, lan can và đường lát quanh bờ. Cấp 5 đổi mái tháp, lan can và đường lát sang vàng, thêm cổng ở cầu cảng.
+- **Mỗi đảo một kiểu.** Đồi Cỏ May: hải đăng, nhà kính, đảo bay có thác. Đầm Vỏ Ốc: tháp san hô, quán lá, cá heo. Nhà Lá Thu: chùa ba tầng, nhà bí ngô, đèn lồng lớn. Đài Sao: tên lửa, cụm pha lê, hành tinh.
+- **Hiệu ứng chuyển động** (`public/island-fx.js`, tệp mới). Cấp 2: bướm, bong bóng, lá thu hoặc đom đóm. Cấp 3: đèn tỏa sáng, cánh hoa bay. Cấp 4: đèn trời, ánh lấp lánh trên biển. Cấp 5: pháo hoa, vòng sao quanh mái, thác nước, đài phun, cực quang. Chạy trên chip đồ họa, 1 đến 2 lượt vẽ. Máy yếu dùng khoảng một nửa số hạt. Máy bật giảm chuyển động thì hiệu ứng đứng yên. Máy không có chip đồ họa thì không có hiệu ứng.
+- Hình đảo trên bản đồ và câu báo khi nâng cấp đổi theo. Giá và số sao của đảo không đổi.
+- Đã chạy lint, build, 40 bài test liên quan, 12 kịch bản giao diện, đều đạt. Nới giới hạn số tam giác trong `tests/pet-islands.test.mjs` từ 42.000 lên 62.000, thêm 1 bài cho hiệu ứng. Trên máy yếu giả lập, mở đảo cấp 5 chậm hơn khoảng 20 phần nghìn giây, nhịp hình và độ giật như cũ. Gói tải nặng thêm khoảng 1 MB.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Chỉnh mọi con số trong admin, làm lại giao diện admin (PR 35)
 
 - **Tab Con số.** Khoảng 1.950 số trong 80 nhóm sửa được ngay trên trang admin: thời gian trồng, ấp, làm việc và lặn, giá và giá nâng cấp, điểm vườn, mốc mở khóa theo cấp nhân vật, tầng, trứng và cá, số hạt giống, phần thưởng, EXP, nhiệm vụ, tỉ lệ hiếm, sức mạnh trong các trò chơi và vàng ban đầu.

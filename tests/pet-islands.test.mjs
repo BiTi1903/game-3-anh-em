@@ -7,6 +7,7 @@ import {foodRule} from '../public/fish-food.js';
 import {studio} from '../public/models.js';
 import {Scene,Box3} from '../public/three.module.min.js';
 import {buildIsland,islandModel,islandSpan} from '../public/pet-islands.js';
+import {islandEffects} from '../public/island-fx.js';
 import {withNumbers} from '../public/numbers.js';
 import {glossary,islandSheet} from '../public/pet-glossary.js';
 
@@ -135,7 +136,7 @@ test('Each island level adds to the scene, and its numbers follow the admin page
    const island=islandModel(area,narrow,depth,rank,true,true);
    island.traverse(m=>{if(m.isMesh){size+=m.geometry.index.count/3;m.geometry.dispose();m.material.dispose()}});
    // Clearly richer than the level before, and never heavy for a phone.
-   assert.ok(size>last+(rank>1?1500:0)&&size<42000,area+' '+rank+' '+size);
+   assert.ok(size>last+(rank>1?1500:0)&&size<62000,area+' '+rank+' '+size);
    last=size
   }
  }
@@ -147,6 +148,21 @@ test('Each island level adds to the scene, and its numbers follow the admin page
   assert.equal(gardenState(user.farm).builds[0].length,1)
  });
  assert.equal(islandStatus(user.farm,0,3600000).cost,20)
+});
+test('The living effects grow with each level and stay light',()=>{
+ for(let area=0;area<4;area++){
+  assert.equal(islandEffects(area,1,2.81),null);
+  let last=0;
+  for(let rank=2;rank<=5;rank++){
+   const {narrow,depth}=islandSpan(rank),full=islandEffects(area,rank,narrow,depth),calm=islandEffects(area,rank,narrow,depth,true);
+   assert.ok(full.count>last&&full.count<460,area+' '+rank+' '+full.count);
+   assert.ok(calm.count<full.count*.75);
+   // One draw call for the sparks, and one more for the aurora.
+   assert.ok(full.root.children.length<=2);
+   for(const {geometry} of full.root.children)for(const a of Object.values(geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+   last=full.count;full.dispose();calm.dispose()
+  }
+ }
 });
 test('The word book and the upgrade sheet only speak of the present level',()=>{
  const farm=gardenState({nursery:2,hatched:[1,2,3],stars:9,harvests:20,lodges:[{rank:2,start:0}]});

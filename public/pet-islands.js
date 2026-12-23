@@ -3,6 +3,7 @@ import {group} from './models.js';
 import {clay,clayLook,grade,place,tilt} from './clay.js';
 import {assemble,decode} from './model-pack.js';
 import {flourish} from './island-ranks.js';
+import {grand} from './island-grand.js';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;
@@ -420,7 +421,13 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   }
   lamp(x,z)
  }
- if(rank>1)flourish({solid,light,index,rx,rz,lz,k,rank,lite:lightweight,rand,pick,shadow});
+ if(rank>1){
+  const site={solid,light,index,rx,rz,lz,k,rank,lite:lightweight,rand,pick,shadow};
+  flourish(site);
+  // A mesh of its own, since a packed one holds at most 65,535 points.
+  const annex=clay(q);
+  grand({...site,solid:annex});annex.mesh(island)
+ }
  // One mesh holds every contact shadow.
  if(!bare){
   const spots=[],uvs=[],ups=[],order=[];
