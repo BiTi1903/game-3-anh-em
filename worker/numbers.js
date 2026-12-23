@@ -2,6 +2,9 @@ import {applyNumbers,numbersNow} from '../public/numbers.js';
 import {settings} from './settings.js';
 // The admin page lists the numbers of every file loaded here. A new rule file
 // that declares numbers has to be added when nothing else in worker/ loads it.
+// The page shows the groups in the order they load.
+import '../public/farm-numbers.js';
+import '../public/reef-numbers.js';
 import '../public/arena-config.js';
 import '../public/aquarium.js';
 import '../public/battle-rewards.js';

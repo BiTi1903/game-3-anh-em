@@ -2,7 +2,7 @@ import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
 import {useNumbers} from './numbers.js';
-import {numberList,numberName} from '../public/numbers.js';
+import {areas,numberList,numberName} from '../public/numbers.js';
 import {options} from '../public/closet.js';
 import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
 import {gardenState} from '../public/farm.js';
@@ -312,7 +312,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
+  return answer({...config,release,features,textLimits,resources,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
