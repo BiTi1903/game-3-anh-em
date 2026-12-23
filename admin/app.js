@@ -9,6 +9,7 @@ const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).joi
 const encoder=new TextEncoder();
 const icons={
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ numbers:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
  design:'M3 4h18v16H3z M3 9h18M10 9v11',
  play:'M6 4l14 8-14 8Z',
  shop:'M5 8h14l2 13H3L5 8Zm3 2V7a4 4 0 0 1 8 0v3',
@@ -16,10 +17,23 @@ const icons={
  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
  key:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3M12 14v3',
  copy:'M8 8h12v13H8z M16 5V3H4v13h1',arrow:'M5 19 19 5M6 5h13v13',
- check:'M4 12l5 5L20 6',back:'M21 12H4l7-7m-7 7 7 7'
+ check:'M4 12l5 5L20 6',search:'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5',back:'M21 12H4l7-7m-7 7 7 7'
 };
 const icon=id=>`<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
 const logo='<div class="brand"><b>?</b> Đảo Bí Ẩn</div>';
+// One small island for each area of numbers: grass, rock and its picture.
+const islands={
+ garden:['#7fcb6a','#4f9a56','<path fill="#ff9a3d" d="M40 34 34 14q6-5 12 0z"/><path fill="none" stroke="#2f7a45" stroke-width="3" d="M40 13V5m0 7-6-6m6 6 6-6"/>'],
+ pets:['#ffc861','#c98a35','<g fill="#7a4a21"><ellipse cx="40" cy="28" rx="8" ry="7"/><circle cx="29" cy="20" r="4"/><circle cx="36" cy="13" r="4"/><circle cx="45" cy="13" r="4"/><circle cx="52" cy="20" r="4"/></g>'],
+ reef:['#7fd6e8','#3b93b8','<path fill="#ff7f63" d="M24 22q14-16 29 0q-15 16-29 0zm27 0 11-9v18z"/><circle cx="33" cy="20" r="2.4" fill="#142d56"/>'],
+ hero:['#c3b1f5','#7f69c9','<path fill="#ffe27a" stroke="#142d56" stroke-width="2" d="m40 4 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>'],
+ games:['#ff9f8e','#cf5b51','<rect x="21" y="11" width="38" height="22" rx="11" fill="#142d56"/><path stroke="#fff" stroke-width="3" d="M28 22h9m-4.500-4.500v9"/><circle cx="47" cy="25" r="2.600" fill="#ffd24a"/><circle cx="53" cy="19" r="2.600" fill="#7fd6e8"/>'],
+ shop:['#ffe08a','#d4a02c','<circle cx="40" cy="20" r="14" fill="#ffc21f" stroke="#a96f00" stroke-width="2"/><circle cx="40" cy="20" r="9" fill="none" stroke="#fff3c4" stroke-width="3"/>']
+};
+const islet=k=>{
+ const [land,rock,shape]=islands[k]||islands.games;
+ return `<svg viewBox="0 0 80 62" class="islet" aria-hidden="true"><path fill="${rock}" d="M8 38h64q-6 13-19 15l-8 7-9-6Q15 53 8 38z"/><ellipse cx="40" cy="37" rx="34" ry="8" fill="${land}"/>${shape}</svg>`
+};
 const art=`<svg aria-hidden="true" viewBox="0 0 440 306" class="land">
  <circle cx="279" cy="106" r="67" fill="#ffcc69"/>
  <path stroke="#fff9ce" stroke-width="3" stroke-linecap="round" d="M203 39l-4-5m55-11-2-9m99 39 7-5m-42-23 2-7M90 72v12m-6-6h12m285 33v10m-5-5h10"/>
@@ -54,10 +68,16 @@ function differences(base,next){
   const item=model.byKey.get(k);
   add('prices',k,item?item.name+' · '+item.group:k,base.prices[k],next.prices[k],v=>number(v??item?.price)+' vàng'+(v==null?' (gốc)':''))
  }
+ const mine=base.numbers||{},other=next.numbers||{};
+ for(const k of keys(mine,other)){
+  const f=model.fields.get(k);
+  if(f)add('numbers',k,numberTitle(f),mine[k]??f.base,other[k]??f.base,v=>showNumber(f,v))
+ }
  return rows
 }
 function setModel(info){
  model=info;
+ model.fields=new Map(model.numbers.flatMap(g=>g.fields.map(f=>[f.id,Object.assign(f,{group:g})])));
  model.byKey=new Map(model.catalog.map(item=>[item.key,item]))
 }
 function review(rows){
@@ -99,7 +119,7 @@ async function api(op,data={}){
  if(response.ok&&!Object.keys(info).length)throw Error('Phản hồi không hợp lệ. Hãy kiểm tra lịch sử trước khi thử lại.');
  if(response.status===403){
   model=draft=lastPlayer=null;profileDirty=false;
-  query=productQuery=category='';accountStatus=historyScope='all';customOnly=false;
+  query=productQuery=category=numberQuery='';numberGroup='';changedOnly=false;accountStatus=historyScope='all';customOnly=false;
   offset=shopStart=listTop=0;modal.replaceChildren();gate()
  }
  if(!response.ok)throw Object.assign(Error(info.error||'Không thể tải dữ liệu.'),{status:response.status});
@@ -128,20 +148,20 @@ function gate(){
 }
 async function start(){
  setModel(await api('home'));
- draft=structuredClone(model.settings);
+ draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',design:'Giao diện',play:'Trò chơi',shop:'Cửa hàng',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',numbers:'Con số',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
  profileDirty=false;
  root.innerHTML=`<div class="layout"><aside>${logo}<nav aria-label="Khu vực quản trị">${Object.entries(names).map(([k,v])=>button(k,v)).join('')}</nav>
  <a href="${game}" target="_blank" rel="noopener">${icon('arrow')} Mở game</a></aside>
- <main><header><div><small>BẢN ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
+ <main><header><div><small>Bản ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
  <div id="view"></div></main></div>`;
- const render={home,design,play,shop,people,history:historyList,key:devices}[tab];
+ const render={home,numbers,design,play,shop,people,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
@@ -149,21 +169,185 @@ function shell(showPage=true){
 function sync(){
  const changes=differences(model.settings,draft).length;
  $('#actions').hidden=!changes||!!$('#player');
- $('#dirty').textContent=changes?' · '+changes+' thay đổi chưa xuất bản':'';
+ $('#dirty').textContent=changes?', '+changes+' thay đổi chưa xuất bản':'';
  $('#actions').title='Áp dụng cấu hình chung cho web và app online';
  for(const n of document.querySelectorAll('[data-preview]'))n.textContent=draft.text[n.dataset.preview]||defaults[n.dataset.preview]
 }
 
+const changedIn=list=>list.reduce((n,g)=>n+g.fields.filter(f=>f.id in draft.numbers).length,0);
 function home(){
  const count=Object.keys(model.features).length;
- $('#view').innerHTML=`<div class="billboard"><div><span class="label">${icon('check')} THIẾT BỊ ĐÃ DUYỆT</span><h2>Đảo Bí Ẩn</h2><p>Web &amp; Android · Bản ${model.rev}<br>${model.published?'Xuất bản '+when(model.published):'Đang dùng cấu hình gốc'}</p></div>${art}</div>
- <div class="tiles">${[['people','Tổng hồ sơ',number(model.total)],['play','Đang mở',count-draft.closed.length+' / '+count],['shop','Giá đã đổi',Object.keys(draft.prices).length]].map(([k,title,n])=>`<button data-tab="${k}">${icon(k)} ${title}<strong>${n}</strong></button>`).join('')}</div>
- <section class="overview"><div class="row spread"><h2>Quản lý nhanh</h2><button id="reload">Làm mới</button></div>
- <button class="line" id="lockedList">${icon('people')} Tài khoản đã khóa <strong>${number(model.locked)}</strong></button>
- <button class="line" data-tab="key">${icon('key')} Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button>
- <button class="line" data-tab="history">${icon('history')} Lịch sử thay đổi ${icon('arrow')}</button></section>
- <section><h2>Đăng ký tài khoản</h2>${check('id="registration"','Cho phép tạo tài khoản mới',draft.registration)}<p>Người chơi hiện có vẫn đăng nhập được khi tắt đăng ký.</p></section>
- <small>Bản máy chủ · ${esc(model.release.slice(0,12))} ${dirty()?' · Đang hiển thị bản nháp':''}</small>`
+ $('#view').innerHTML=`<div class="sea"><form id="find" role="search"><label for="findNumber">Bạn muốn chỉnh gì?</label>
+ <div class="searchBox">${icon('search')}<input id="findNumber" type="search" placeholder="Ví dụ: giá nâng bể, thời gian ấp" autocomplete="off"><button class="primary">Tìm</button></div></form>
+ <div class="isles">${Object.entries(model.areas).map(([k,title])=>{
+  const list=model.numbers.filter(g=>g.area===k),moved=changedIn(list);
+  return `<button data-area="${k}">${islet(k)}<b>${title}</b><small>${moved?moved+' số đã đổi':number(list.reduce((n,g)=>n+g.fields.length,0))+' con số'}</small></button>`
+ }).join('')}</div></div>
+ <div class="columns"><section class="overview"><div class="row spread"><h2>Game đang chạy</h2><button id="reload">Làm mới</button></div>
+ <button class="line" data-tab="people">Người chơi <strong>${number(model.total)}</strong></button>
+ <button class="line" id="lockedList">Tài khoản đã khóa <strong>${number(model.locked)}</strong></button>
+ <button class="line" data-tab="play">Mục chơi đang mở <strong>${count-draft.closed.length} / ${count}</strong></button>
+ <button class="line" data-tab="shop">Quần áo đã đổi giá <strong>${Object.keys(draft.prices).length}</strong></button>
+ <button class="line" data-tab="key">Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button></section>
+ <section><h2>Đăng ký tài khoản</h2>${check('id="registration"','Cho phép tạo tài khoản mới',draft.registration)}<p>Người chơi hiện có vẫn đăng nhập được khi tắt đăng ký.</p>
+ <hr><p>${model.published?'Xuất bản lần cuối '+when(model.published)+'.':'Đang dùng cấu hình gốc.'} Bản máy chủ ${esc(model.release.slice(0,12))}.${dirty()?' Trang này đang hiện bản nháp của bạn.':''}</p></section></div>`;
+ $('#find').onsubmit=e=>{e.preventDefault();numberQuery=$('#findNumber').value.trim();changedOnly=false;tab='numbers';shell()}
+}
+// ---- Every number of the game. The server sends the groups, the limits and
+// the original values. The draft keeps only what differs from the original.
+let numberArea='garden',numberGroup='',numberQuery='',changedOnly=false;
+const stored={ms:1,s:1000,m:60000,h:3600000};
+const timeUnits=[['giây',1000],['phút',60000],['giờ',3600000],['ngày',86400000]];
+const shownUnit=new Map();
+const decimal=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:4});
+const valueOf=f=>Object.hasOwn(draft.numbers,f.id)?draft.numbers[f.id]:f.base;
+const numberTitle=f=>f.group.title+': '+(f.row?f.row+', ':'')+f.label.replace(' · ',' ').toLowerCase();
+function unitFor(f){
+ if(!shownUnit.has(f.id)){
+  const ms=valueOf(f)*stored[f.time];
+  shownUnit.set(f.id,ms?(timeUnits.findLast(([,size])=>ms>=size&&ms%size===0)||timeUnits[0])[1]:1000)
+ }
+ return shownUnit.get(f.id)
+}
+function duration(ms){
+ const parts=[];
+ for(const [name,size] of timeUnits.toReversed()){
+  const n=size===1000?Math.round(ms/10)/100:Math.floor(ms/size);
+  if(n){parts.push(decimal(n)+' '+name);ms-=n*size}
+ }
+ return parts.slice(0,3).join(' ')||'0 giây'
+}
+function showNumber(f,v){
+ if(!Number.isFinite(v))return 'Chưa hợp lệ';
+ const text=f.choices?f.choices[v]??v:f.time?duration(v*stored[f.time]):decimal(v)+(f.unit?(f.unit[0]==='%'?'':' ')+f.unit:'');
+ return text+(v===f.base?' (gốc)':'')
+}
+function numberProblem(f){
+ const v=valueOf(f),limit=n=>f.time?duration(n*stored[f.time]):decimal(n);
+ if(!Number.isFinite(v))return 'Nhập một con số.';
+ if(!f.step&&!Number.isSafeInteger(v))return 'Chỉ nhận số nguyên.';
+ if(v<f.min||v>f.max)return 'Từ '+limit(f.min)+' đến '+limit(f.max)+'.';
+ if(f.rising){
+  const list=f.group.fields.filter(o=>o.set===f.set&&o.rising),before=list[list.indexOf(f)-1];
+  if(before&&v<valueOf(before))return 'Không được nhỏ hơn mốc trước.'
+ }
+ return ''
+}
+function fieldHtml(f,label){
+ const v=valueOf(f),id='n-'+f.id,moved=f.id in draft.numbers,problem=moved||f.rising?numberProblem(f):'';
+ let control;
+ if(f.choices)control=`<select id="${id}" data-num="${f.id}">${f.choices.map((name,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
+ else{
+  const size=f.time?unitFor(f)/stored[f.time]:1;
+  control=`<input type="number" inputmode="decimal" step="any" id="${id}" data-num="${f.id}" value="${Number.isFinite(v)?+(v/size).toFixed(4):''}" aria-invalid="${!!problem}">`+
+   (f.time?`<select data-unit="${f.id}" aria-label="Đơn vị">${timeUnits.map(([name,ms])=>`<option value="${ms}" ${ms===unitFor(f)?'selected':''}>${name}</option>`).join('')}</select>`:'')
+ }
+ return `<div class="num${moved?' moved':''}${f.time?' timed':''}" data-field="${f.id}"><label for="${id}">${esc(label)}${f.unit&&!fold(label).includes(fold(f.unit))?` <span>(${esc(f.unit)})</span>`:''}</label><div class="cell">${control}</div>
+ <button type="button" class="backTo" data-back="${f.id}" ${moved?'':'hidden'}>${icon('back')}Gốc ${esc(showNumber(f,f.base).replace(' (gốc)',''))}</button><em ${problem?'':'hidden'}>${problem}</em>${f.note?`<small>${esc(f.note)}</small>`:''}</div>`
+}
+// The rows of a group: one line for each table row, list or single number.
+function lines(g){
+ const out=new Map();
+ for(const f of g.fields){
+  const key=g.table?f.id.split('.')[2]:f.set||f.id;
+  if(!out.has(key))out.set(key,[]);
+  out.get(key).push(f)
+ }
+ return [...out.values()]
+}
+const listTitle=f=>f.set?f.label.slice(0,f.label.lastIndexOf(' · ')):f.label;
+const listItem=f=>f.set?f.label.slice(f.label.lastIndexOf(' · ')+3):f.label;
+function lineHtml(g,list){
+ const [first]=list;
+ if(!g.table&&!first.set)return `<div class="numLine single">${fieldHtml(first,first.label)}</div>`;
+ return `<div class="numLine"><h3>${esc(g.table?first.row:listTitle(first))}</h3><div class="cells">${list.map(f=>fieldHtml(f,g.table?f.label:listItem(f))).join('')}</div></div>`
+}
+function groupHtml(g,rows,alone){
+ const moved=changedIn([g]),columns=g.table?[...new Map(g.fields.map(f=>[f.column,f])).values()]:[];
+ return `<section class="numGroup" data-kind="${g.area}"><div class="row spread"><h2>${esc(g.title)}</h2>${moved?`<button data-origin="${g.id}">${icon('back')}Về gốc cả nhóm</button>`:''}</div>${g.note?`<p>${esc(g.note)}</p>`:''}
+ ${alone&&rows.length>2&&g.table?`<details class="bulk"><summary>Đổi cả cột một lần</summary><form data-bulk="${g.id}"><label>Cột<select name="column">${columns.map(f=>`<option value="${esc(f.column)}">${esc(f.label)}</option>`).join('')}</select></label><label>Nhân với<input name="factor" type="number" step="any" min="0" value="2" inputmode="decimal" required></label><button class="primary">Nhân cả cột</button></form></details>`:''}
+ ${rows.map(list=>lineHtml(g,list)).join('')}</section>`
+}
+function numbers(){
+ $('#view').innerHTML=`<div class="searchBox">${icon('search')}<input id="numberSearch" type="search" aria-label="Tìm con số" placeholder="Tìm: giá, thời gian, tên Pet, tên cây" value="${esc(numberQuery)}" autocomplete="off"></div>
+ ${check('id="changedOnly"','Chỉ hiện số khác với gốc <b id="movedCount"></b>',changedOnly)}<div id="numbers"></div>`;
+ let wait;
+ $('#numberSearch').oninput=e=>{numberQuery=e.target.value;clearTimeout(wait);wait=setTimeout(numberView,140)};
+ $('#changedOnly').onchange=e=>{changedOnly=e.target.checked;numberView()};
+ numberView()
+}
+function numberView(){
+ const box=$('#numbers');
+ if(!box)return;
+ $('#movedCount').textContent='('+changedIn(model.numbers)+')';
+ const words=fold(numberQuery).split(/\s+/).filter(Boolean);
+ if(words.length||changedOnly){
+  let left=60;
+  const found=model.numbers.map(g=>[g,lines(g).filter(list=>(!changedOnly||list.some(f=>f.id in draft.numbers))&&
+   words.every(w=>fold([model.areas[g.area],g.title,list[0].row,...list.map(f=>f.label)].join(' ')).includes(w)))]).filter(([,rows])=>rows.length);
+  // A group named by the search comes before a group that only mentions it.
+  if(words.length)found.sort(([a],[b])=>words.filter(w=>fold(b.title).includes(w)).length-words.filter(w=>fold(a.title).includes(w)).length);
+  const total=found.reduce((n,[,rows])=>n+rows.length,0),html=[];
+  for(const [g,rows] of found){
+   if(left<=0)break;
+   html.push(groupHtml(g,rows.slice(0,left)));left-=rows.length
+  }
+  box.className='';
+  box.innerHTML=total?(total>60?`<p>Có ${number(total)} dòng, đang hiện 60 dòng đầu. Gõ thêm chữ để thu hẹp.</p>`:'')+html.join(''):
+   `<p class="empty">${words.length?'Không tìm thấy con số nào. Thử từ ngắn hơn, ví dụ “giá” hoặc “thời gian”.':'Mọi con số đang ở giá trị gốc.'}</p>`;
+  return
+ }
+ const list=model.numbers.filter(g=>g.area===numberArea),wideView=matchMedia('(min-width:1000px)').matches;
+ const open=list.find(g=>g.id===numberGroup)||(wideView?list[0]:null);
+ box.className='numberPage'+(open?' opened':'');
+ box.innerHTML=`<div class="areas" role="group" aria-label="Khu vực">${Object.entries(model.areas).map(([k,title])=>`<button data-area="${k}" aria-pressed="${k===numberArea}">${islet(k)}<span>${title}</span></button>`).join('')}</div>
+ <div class="groups">${list.map(g=>{const moved=changedIn([g]);return `<button data-group="${g.id}" ${g===open?'aria-current="true"':''}><span>${esc(g.title)}</span>${moved?`<b>${moved}</b>`:''}</button>`}).join('')}
+ ${numberArea==='shop'?'<button data-tab="shop"><span>Giá từng món quần áo</span></button>':''}</div>
+ <div class="pane">${open?`<button class="allGroups" data-group="">${icon('back')}Tất cả nhóm</button>`+groupHtml(open,lines(open),true):''}</div>`
+}
+function setNumber(f,value){
+ if(value===f.base)delete draft.numbers[f.id];else draft.numbers[f.id]=value
+}
+// Repaint the state of a field and of the list it belongs to, never the input.
+function markNumber(f){
+ for(const o of f.set?f.group.fields.filter(o=>o.set===f.set):[f]){
+  const box=document.querySelector(`[data-field="${o.id}"]`);
+  if(!box)continue;
+  const moved=o.id in draft.numbers,problem=moved||o.rising?numberProblem(o):'';
+  box.classList.toggle('moved',moved);
+  box.querySelector('[data-num]').setAttribute('aria-invalid',String(!!problem));
+  box.querySelector('.backTo').hidden=!moved;
+  const note=box.querySelector('em');note.textContent=problem;note.hidden=!problem
+ }
+ if($('#movedCount'))$('#movedCount').textContent='('+changedIn(model.numbers)+')'
+}
+function numberInput(n){
+ const f=model.fields.get(n.dataset.num||n.dataset.unit);
+ if(n.dataset.unit){
+  // Only the unit on the page changes, the time stays the same.
+  shownUnit.set(f.id,+n.value);
+  const v=valueOf(f);
+  if(Number.isFinite(v))document.getElementById('n-'+f.id).value=+(v*stored[f.time]/n.value).toFixed(4);
+  return
+ }
+ if(n.value===''&&!n.validity.badInput)setNumber(f,f.base);
+ else if(n.validity.badInput)draft.numbers[f.id]=null;
+ else{
+  const raw=Number(n.value)*(f.time?unitFor(f)/stored[f.time]:1);
+  setNumber(f,f.time&&!f.step?Math.round(raw):+raw.toFixed(6))
+ }
+ markNumber(f)
+}
+function bulkChange(form){
+ const g=model.numbers.find(g=>g.id===form.dataset.bulk),column=form.elements.column.value,factor=Number(form.elements.factor.value);
+ if(!Number.isFinite(factor)||factor<0)return;
+ const list=g.fields.filter(f=>f.column===column);
+ for(const f of list){
+  const raw=valueOf(f)*factor;
+  setNumber(f,Math.min(f.max,Math.max(f.min,f.step?+raw.toFixed(4):Math.round(raw))));
+  shownUnit.delete(f.id)
+ }
+ numberView();sync();toast('Đã nhân '+list.length+' số trong bản nháp. Kiểm tra rồi bấm Xuất bản.')
 }
 async function devices(){
  $('#view').innerHTML=`<section><h2>Trình duyệt hiện tại</h2>${deviceBlock()}<p>Lưu mã công khai này để thu hồi quyền nếu mất thiết bị. Xóa dữ liệu trình duyệt sẽ tạo mã mới.</p>
@@ -178,7 +362,7 @@ function design(){
  const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
  <label>Màu sảnh<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
- <section class="sample" data-theme="${draft.theme}"><small>XEM TRƯỚC NỘI DUNG</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>`;sync()
+ <section class="sample" data-theme="${draft.theme}"><small>Xem trước</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>`;sync()
 }
 function play(){
  $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div><label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets','store'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label></section>`).join('')}</div>`
@@ -189,7 +373,7 @@ function pager(start,more){
 }
 let shopStart=0,productQuery='',category='',customOnly=false;
 function shop(){
- $('#view').innerHTML=`<section><h2>Giá thời trang</h2>
+ $('#view').innerHTML=`<section>
  <div class="filters"><input id="filter" type="search" aria-label="Tên trang phục" placeholder="Tìm trang phục" value="${esc(productQuery)}"><select id="group" aria-label="Nhóm trang phục"><option value="">Tất cả nhóm</option>${Array.from(new Set(model.catalog.map(i=>i.group))).map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
  <div class="row spread">${check('id="customOnly"','Chỉ giá đã đổi',customOnly)}<small id="itemCount"></small></div>
  <div id="list"></div></section>`;
@@ -395,6 +579,7 @@ root.addEventListener('input',e=>{
  if(!draft||n.closest('#player'))return;
  if(n.id==='registration')draft.registration=n.checked;
  if(n.id==='theme'){$('.sample').dataset.theme=n.value;draft.theme=n.value}
+ if(d.num||d.unit)numberInput(n);
  if(d.mode)draft.closed=Object.keys(model.features).filter(k=>k===d.mode?!n.checked:draft.closed.includes(k));
  for(const [key,obj] of [['text',draft.text],['name',draft.labels],['price',draft.prices]]){
   if(!d[key])continue;
@@ -427,11 +612,14 @@ async function reconcile(){
    const closed=new Set(next.closed);
    if(after)closed.add(key);else closed.delete(key);
    next.closed=Object.keys(latest.features).filter(k=>closed.has(k))
+  }else if(section==='numbers'){
+   next.numbers??={};
+   if(after===latest.numbers.flatMap(g=>g.fields).find(f=>f.id===key)?.base)delete next.numbers[key];else next.numbers[key]=after
   }else if(after===undefined)delete next[section][key];
   else next[section][key]=after
  }
  if(conflicts.length&&!await confirmChange('Có thay đổi trùng nhau','So sánh bản '+latest.rev+' với phần bạn sửa. Tiếp tục để giữ phần sửa trong bản nháp.','Giữ trong nháp',conflicts))return;
- setModel(latest);draft=next;
+ setModel(latest);draft=next;draft.numbers??={};
  await shell();
  toast(dirty()?'Đã ghép với bản '+model.rev+'. Kiểm tra lại trước khi xuất bản.':'Đã tải bản '+model.rev+'.')
 }
@@ -443,14 +631,20 @@ async function publish(){
   document.getElementById('price-'+invalid[0])?.focus();
   return toast('Giá phải từ 1 đến 1.000.000 vàng. Kiểm tra '+product.name)
  }
+ const wrong=[...model.fields.values()].find(f=>(f.id in draft.numbers||f.rising)&&numberProblem(f));
+ if(wrong){
+  numberQuery='';changedOnly=false;numberArea=wrong.group.area;numberGroup=wrong.group.id;tab='numbers';shell();
+  document.getElementById('n-'+wrong.id)?.focus();
+  return toast(numberTitle(wrong)+'. '+numberProblem(wrong))
+ }
  const rows=differences(model.settings,draft);
  if(!rows.length)return;
  if(rows.some(r=>typeof r.after==='string'&&/[<>]/.test(r.after)))return toast('Bỏ dấu < và > trong nội dung hoặc tên mục.');
- if(!await confirmChange('Xuất bản '+rows.length+' thay đổi?','Người chơi sẽ nhận cấu hình khi mở lại game online.','Xuất bản',rows))return;
+ if(!await confirmChange('Xuất bản '+rows.length+' thay đổi?','Con số mới áp dụng cho mọi người chơi online trong vài giây, không cần cập nhật game. Lời chào và giá quần áo hiện khi mở lại game.','Xuất bản',rows))return;
  let result;
  try{result=await api('publish',{rev:model.rev,settings:draft})}
  catch(err){if(err.status===409)return reconcile();throw err}
- Object.assign(model,result);model.published=Date.now();draft=structuredClone(model.settings);
+ Object.assign(model,result);model.published=Date.now();draft=structuredClone(model.settings);draft.numbers??={};
  await shell();toast('Đã lưu cấu hình bản '+model.rev+'.')
 }
 root.addEventListener('click',e=>{
@@ -471,14 +665,22 @@ root.addEventListener('click',e=>{
   if(n.id==='retry')return start();
   if(n.id==='reload')return reconcile();
   if(n.id==='lockedList'){tab='people';accountStatus='blocked';offset=0;query='';return shell()}
+  if(d.area){numberArea=d.area;numberGroup='';numberQuery='';changedOnly=false;if(tab!=='numbers'){tab='numbers';return shell()}return numberView()}
+  if('group' in d){numberGroup=d.group;numberView();window.scrollTo(0,0);return}
+  if(d.back){
+   const f=model.fields.get(d.back);delete draft.numbers[f.id];shownUnit.delete(f.id);
+   n.closest('.num').outerHTML=fieldHtml(f,f.group.table?f.label:listItem(f));markNumber(f);sync();return
+  }
+  if(d.origin){for(const f of model.numbers.find(g=>g.id===d.origin).fields){delete draft.numbers[f.id];shownUnit.delete(f.id)}numberView();sync();return}
   if(d.reset){delete draft.prices[d.reset];goods(shopStart);sync();return}
   if(d.scope){historyScope=d.scope;return historyList()}
   if(profileDirty&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;
   if(n.id==='publish')return publish();
-  if(n.id==='discard'&&await confirmChange('Bỏ bản nháp?','Phục hồi cấu hình đã xuất bản.','Bỏ sửa')){draft=structuredClone(model.settings);return shell()}
+  if(n.id==='discard'&&await confirmChange('Bỏ bản nháp?','Phục hồi cấu hình đã xuất bản.','Bỏ sửa')){draft=structuredClone(model.settings);draft.numbers??={};return shell()}
   if(n.id==='playerHistory'){historyScope=lastPlayer.id;tab='history';return shell()}
   if(d.tab){
    if(d.tab==='history')historyScope='all';
+   if(d.tab==='numbers'){numberGroup=numberQuery='';changedOnly=false}
    if(d.tab==='people'&&tab!=='people'){accountStatus='all';offset=0;query=''}
    tab=d.tab;return shell()
   }
@@ -494,7 +696,7 @@ root.addEventListener('click',e=>{
    const rows=differences(draft,settings);
    if(!rows.length)return toast('Bản này trùng với cấu hình đang xem.');
    if(await confirmChange('Dùng cấu hình bản '+d.restore+'?','Thay bản nháp hiện tại. Chỉ xuất bản sau khi bạn xác nhận lại.','Tạo bản nháp',rows)){
-    draft=settings;tab='home';return shell()
+    draft=settings;draft.numbers??={};tab='home';return shell()
    }
   }
   if(d.undo&&d.target){
@@ -506,6 +708,10 @@ root.addEventListener('click',e=>{
    editor(result.player);toast('Đã hoàn tác hồ sơ.')
   }
  })
+});
+root.addEventListener('submit',e=>{
+ if(!e.target.dataset.bulk)return;
+ e.preventDefault();bulkChange(e.target)
 });
 window.addEventListener('beforeunload',e=>{if(dirty()||profileDirty){e.preventDefault();e.returnValue=true}});
 try{
