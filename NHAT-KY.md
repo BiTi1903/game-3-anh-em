@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR #PRNUM)
+## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR 25)
 
 - **Hai phần trong Xếp hạng (`public/duels.js`, `public/duels.css`).** BXH Game giữ nguyên các bảng cũ và thêm bảng Vườn Hộ Vệ. BXH Đảo có ba bảng: Đảo Mây, Đảo Pet, Đảo San Hô. Bản chơi trên máy cũng có hai phần này.
 - **Cách xếp BXH Đảo (`worker/ranked.js`).** Đảo Mây theo điểm vườn rồi số đơn đã giao. Đảo Pet theo số Pet rồi tổng cấp Pet. Đảo San Hô theo số loài cá đã gặp rồi cấp bể. Người chưa mở đảo nào kể từ khi các đảo bắt đầu lại thì chưa có hạng.
