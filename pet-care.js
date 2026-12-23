@@ -1,12 +1,12 @@
-import {serverNow} from './clock.js?v=e7094aa2b12d';
-import {amount as resource} from './resources.js?v=e7094aa2b12d';
-import {art,farmIcon} from './farm-art.js?v=e7094aa2b12d';
-import {time,timer,button} from './farm-controls.js?v=e7094aa2b12d';
-import {eggName} from './discoveries.js?v=e7094aa2b12d';
-import {outings} from './island-games.js?v=e7094aa2b12d';
-import {traits,petDiet} from './pet-traits.js?v=e7094aa2b12d';
+import {serverNow} from './clock.js?v=6766019c0347';
+import {amount as resource} from './resources.js?v=6766019c0347';
+import {art,farmIcon} from './farm-art.js?v=6766019c0347';
+import {time,timer,button} from './farm-controls.js?v=6766019c0347';
+import {eggName} from './discoveries.js?v=6766019c0347';
+import {outings} from './island-games.js?v=6766019c0347';
+import {traits,petDiet} from './pet-traits.js?v=6766019c0347';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,
- crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=e7094aa2b12d';
+ crops,pointsText,mealGain,petMeal,habitats,away,farmDay} from './farm.js?v=6766019c0347';
 
 export function completedJobs(jobs,now){
  let count=0;

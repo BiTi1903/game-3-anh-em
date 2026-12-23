@@ -1,15 +1,15 @@
-import {serverNow,actionTime} from './clock.js?v=e7094aa2b12d';
-import {companionPath} from './companion.js?v=e7094aa2b12d';
-import {trialProgress} from './pet-trials.js?v=e7094aa2b12d';
-import {outing} from './island-games.js?v=e7094aa2b12d';
-import {lifeTask} from './growth.js?v=e7094aa2b12d';
-import {recordStep,drawFor} from './activity.js?v=e7094aa2b12d';
-import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=e7094aa2b12d';
-import {dishes,foodRule} from './fish-food.js?v=e7094aa2b12d';
+import {serverNow,actionTime} from './clock.js?v=6766019c0347';
+import {companionPath} from './companion.js?v=6766019c0347';
+import {trialProgress} from './pet-trials.js?v=6766019c0347';
+import {outing} from './island-games.js?v=6766019c0347';
+import {lifeTask} from './growth.js?v=6766019c0347';
+import {recordStep,drawFor} from './activity.js?v=6766019c0347';
+import {eggs,traits,talent,petDiet,petSkill} from './pet-traits.js?v=6766019c0347';
+import {dishes,foodRule} from './fish-food.js?v=6766019c0347';
 
-import {aquarium} from './aquarium.js?v=e7094aa2b12d';
-import {catalog} from './farm-catalog.js?v=e7094aa2b12d';
-export {eggs};
+import {aquarium} from './aquarium.js?v=6766019c0347';
+import {catalog,pointCost} from './farm-catalog.js?v=6766019c0347';
+export {eggs,pointCost};
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -81,7 +81,6 @@ export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boos
 // farm.harvests is the garden score behind every gate. The first six pots
 // score one each. Later points cost growing time, so a slow crop is worth
 // more than a quick one. Saves keep every point earned under the old rule.
-export const pointCost=score=>score<6?0:score<18?360:score<40?3600:score<75?10800:17280;
 function addGrowth(f,seconds){
  if(f.harvests<6){f.harvests++;return}
  f.growth=(f.growth||0)+seconds;

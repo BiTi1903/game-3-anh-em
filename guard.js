@@ -1,4 +1,4 @@
-import {match,seeds,gardens,cols,rows,play,tick,burst} from './guard-rules.js?v=e7094aa2b12d';
+import {match,seeds,gardens,cols,rows,play,tick,burst} from './guard-rules.js?v=6766019c0347';
 
 function crop(i){
  return '<i style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>'
