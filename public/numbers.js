@@ -126,3 +126,13 @@ export const numberName=id=>{
  const f=fields.get(id);
  return f?(f.row?f.row+' · ':'')+f.label:id
 };
+// A value the way the history shows it, with its unit.
+export function numberText(id,value){
+ const f=fields.get(id);
+ if(value===undefined)value=f?.base;
+ if(f?.choices)return f.choices[value]??String(value);
+ if(!f?.time)return Number(value).toLocaleString('vi-VN',{maximumFractionDigits:4})+(f?.unit?' '+f.unit:'');
+ const ms=value*{ms:1,s:1000,m:60000,h:3600000}[f.time];
+ const [name,size]=[['ngày',86400000],['giờ',3600000],['phút',60000]].find(([,n])=>ms>=n&&ms%n===0)||['giây',1000];
+ return (ms/size).toLocaleString('vi-VN')+' '+name
+}

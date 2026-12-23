@@ -2,7 +2,7 @@ import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
 import {useNumbers} from './numbers.js';
-import {areas,numberList,numberName} from '../public/numbers.js';
+import {areas,numberList,numberName,numberText} from '../public/numbers.js';
 import {options} from '../public/closet.js';
 import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
 import {gardenState} from '../public/farm.js';
@@ -51,7 +51,7 @@ async function publish(db,device,p){
  const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán',numbers:'số liệu'};
  // Name the numbers that moved, so the history can be read on its own.
  const moved=[...new Set([...Object.keys(prev.numbers),...Object.keys(value.numbers)])].filter(id=>prev.numbers[id]!==value.numbers[id]);
- const what=k=>k!=='numbers'?label[k]:label[k]+' ('+moved.slice(0,4).map(id=>numberName(id)+' '+(prev.numbers[id]??'gốc')+' → '+(value.numbers[id]??'gốc')).join('; ')+(moved.length>4?'; và '+(moved.length-4)+' số khác':'')+')';
+ const what=k=>k!=='numbers'?label[k]:label[k]+' ('+moved.slice(0,4).map(id=>numberName(id)+' '+numberText(id,prev.numbers[id])+' → '+numberText(id,value.numbers[id])).join('; ')+(moved.length>4?'; và '+(moved.length-4)+' số khác':'')+')';
  const data=JSON.stringify({rev,settings:value});
  const statement=p.rev===0?
   db.prepare('INSERT OR IGNORE INTO game_settings(key_name,secret) SELECT ?,? WHERE '+known+' RETURNING key_name').bind(settingKey,data,device):

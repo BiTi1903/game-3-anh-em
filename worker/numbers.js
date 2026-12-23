@@ -23,7 +23,7 @@ import '../public/turn-clock.js';
 
 // The numbers published on the admin page, for this isolate. Read again after
 // a few seconds, or at once when a player already has a newer revision.
-const fresh=5000,grace=86400000;
+const fresh=5000,grace=7*86400000;
 let seen={rev:0,at:0,db:null};
 export const numbersRev=()=>seen.rev;
 export async function useNumbers(db,atLeast=0){
@@ -35,7 +35,7 @@ export async function useNumbers(db,atLeast=0){
  seen={rev,at,db}
 }
 // A player who was offline, or saved in the seconds after a change, still
-// played by the revision before it. That one stays good for a day.
+// played by the revision before it. That one stays good for a week.
 export async function numbersAt(db,rev){
  if(!Number.isSafeInteger(rev)||rev<0||rev>=seen.rev)return numbersNow();
  const next=await db.prepare("SELECT at FROM admin_events WHERE target='site' AND revision=?").bind(rev+1).first();
