@@ -39,10 +39,10 @@ test('Care, growth, water quality and adoption survive a reload without duplicat
  const before=JSON.stringify(tank);
  assert.equal(care(tank,'adopt',1),false);
  assert.equal(JSON.stringify(tank),before);
- // A fry eats every five minutes. From level 2 pellets last two hours.
+ // A fry eats every five minutes. From level 2 it waits half of a pellet's hour.
  let at=300000;
  for(let n=1;n<=5;n++){
-  const gap=n<3?300000:7200000;
+  const gap=n<3?300000:1800000;
   assert.equal(care(tank,'feed',0,at),true);
   assert.equal(care(tank,'feed',0,at+gap-1),false);
   at+=gap

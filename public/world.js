@@ -12,8 +12,8 @@ export function fishAction(user,op,id,args={},now=serverNow()){
  const tank=user.aquarium??=aquarium({},now);
  // Match the introductory market in both the client and server replay.
  if(user.islandSeason===1&&(op==='buy'||op==='adopt')&&id>=3&&!(reefMilestones(tank)&4))return false;
- const farm=op==='survey'?user.farm||gardenState():args.rich?user.farm:null;
- if(args.rich&&!farm)return false;
+ const farm=op==='survey'?user.farm||gardenState():args.rich||args.syrup||op==='mix'?user.farm:null;
+ if((args.rich||op==='mix')&&!farm)return false;
  // Recompute the perk from the shared save. Older queued meals did not
  // opt into pet help and must replay at their original value.
  const helper=user.farm?.helper;

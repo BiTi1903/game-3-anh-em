@@ -85,7 +85,7 @@ test('A full island can be rearranged without losing a purchased upgrade or char
 });
 
 test('One filter cycle feeds the whole tank in four actions, preserving reserved fish and syrup choices',async()=>{
- const before={farm:gardenState({food:5*dishes[1].cost,nectar:3}),aquarium:aquarium({version:2,rank:3,fish:Array.from({length:20},(_,key)=>({key,id:key%15,form:2,mark:1}))})};
+ const before={farm:gardenState({food:5*dishes[1].garden,nectar:3}),aquarium:aquarium({version:2,rank:3,fish:Array.from({length:20},(_,key)=>({key,id:key%15,form:2,mark:1}))})};
  const user={...copy(before),_steps:[]},tank=user.aquarium;
  assert.equal(filtration(tank),20);
  assert.equal(schoolMeal(tank,now,2).length,2);

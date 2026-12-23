@@ -20,7 +20,7 @@ async function game(t,viewport=portrait){
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
    tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[6,6,6,6,6,6]};
   const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
-   rank:3,pearls:218,shells:6,rations:{rule:1,free:5,at:Date.now(),
+   rank:3,pearls:218,shells:6,rations:{rule:2,free:5,at:Date.now(),
     day:Math.floor((Date.now()+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
    hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
@@ -273,11 +273,11 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'header [data-reef=pantry]');
  await tap(p,'dialog[open] [data-reef=prizes]');
  await p.waitForSelector('.feedSupply.prizes');
- assert.match(await p.innerText('.questTide'),/2\/3 hoàn thành/);
- assert.deepEqual(await p.locator('.feedQuests article').evaluateAll(rows=>rows.map(t=>t.dataset.task)),['1','2','0']);
+ assert.match(await p.innerText('.questTide'),/2\/4 hoàn thành/);
+ assert.deepEqual(await p.locator('.feedQuests article').evaluateAll(rows=>rows.map(t=>t.dataset.task)),['1','2','3','0']);
  await tap(p,'[data-reef=fishTask]');
  assert.equal(await p.locator('.feedQuests .claimed').count(),2);
- assert.equal((await save(p)).aquarium.rations.extra,2);
+ assert.equal((await save(p)).aquarium.rations.stock[1],2);
  assert.equal(await p.locator('[data-reef=fishTask]').count(),0);
  await tap(p,'[data-reef=close]');
  await p.waitForSelector('.feedSupply:not(.prizes)');

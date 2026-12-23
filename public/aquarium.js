@@ -1,9 +1,9 @@
 import {serverNow} from './clock.js';
-import {dishes,loadFood,spendMeal,foodStock,countTask,getFood} from './fish-food.js';
+import {numbers,table} from './numbers.js';
+import {dishes,bag,feedRule,loadFood,spendMeal,addFood,startBag,foodStock,countTask,getFood} from './fish-food.js';
 import {activePower,fishPower} from './fish-powers.js';
 import {companionMeal} from './companion.js';
 import {rareEffort} from './farm-catalog.js';
-import {table} from './numbers.js';
 import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js';
 import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js';
 // Species IDs 0–7 are the original collection. A separate permanent key
@@ -121,18 +121,23 @@ export const surveys=[
 table('reef.surveys',{area:'reef',title:'Khảo sát vùng biển',name:(_,i)=>waters[i]},surveys,{
  goal:['Số lần lặn',{unit:'lần',min:1}],pearls:['Thưởng ngọc',{unit:'ngọc'}],drops:['Thưởng giọt sương'],seeds:['Thưởng hạt hiếm',{unit:'hạt'}]
 });
-const fishData=(id,key,old,now)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,4),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare,
- ...(count(old?.diet,3)?{diet:count(old.diet,3)}:{}),
+// `full` is how long the last meal lasts, in minutes. Older saves named the
+// dish instead, and its hours still count for that meal.
+const oldDishes=[8,12,18,24];
+const fullOf=(old,legacy)=>!count(old?.fed)?0:legacy?60*oldDishes[count(old.diet,3)]:count(old.full,60*240);
+const fishData=(id,key,old,now,legacy)=>({id,key,mark:count(old?.mark,3),form:count(old?.form,4),meals:count(old?.meals,90),fed:count(old?.fed,now),bond:count(old?.bond,100),rare:!!old?.rare,
+ ...(fullOf(old,legacy)?{full:fullOf(old,legacy)}:{}),
  ...(Number.isSafeInteger(old?.life)?{life:count(old.life,now)}:{}),
  ...(Number.isSafeInteger(old?.rest)?{rest:count(old.rest,now)}:{})});
 export function aquarium(raw={},now=serverNow()){
  raw=raw||{};
  const fish=[],rank=count(raw.rank,4),list=Array.isArray(raw.fish)?raw.fish:[];
+ const legacy=raw.rations?.rule!==feedRule;
  const keys=new Set();
  function read(list,limit,out){
   for(const f of list.slice(0,limit)){
    if(!valid(f?.id)||!Number.isSafeInteger(f.key)||f.key<0||f.key>1e12||keys.has(f.key))continue;
-   keys.add(f.key);out.push(fishData(f.id,f.key,f,now))
+   keys.add(f.key);out.push(fishData(f.id,f.key,f,now,legacy))
   }
  }
  if(raw.version===2){
@@ -140,7 +145,7 @@ export function aquarium(raw={},now=serverNow()){
  }else{
   for(let id=0;id<species.length;id++){
    const old=list.find(f=>f?.id===id);
-   if(!id||old)fish.push(fishData(id,id,old,now))
+   if(!id||old)fish.push(fishData(id,id,old,now,legacy))
   }
  }
  if(!fish.length)fish.push(fishData(0,0,null,now));
@@ -159,7 +164,7 @@ export function aquarium(raw={},now=serverNow()){
  const region=Number.isInteger(raw.region)&&visits[raw.region-1]>0?raw.region:0;
  const decor=Array.isArray(raw.decor)?raw.decor.slice(0,12).filter(d=>Number.isInteger(d?.type)&&furniture[d.type]).map(d=>({type:d.type,rank:count(d.rank,3)||1,x:decorPoint(d.x),z:decorPoint(d.z)})):[];
  const dirt=count(raw.dirt,filtration({rank}));
- return {version:2,fish,reserve,seen,rank,...(cap>(tankLimits[rank]??20)?{cap}:{}),rations:loadFood(raw.rations,rank),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
+ return {version:2,fish,reserve,seen,rank,...(cap>(tankLimits[rank]??20)?{cap}:{}),rations:loadFood(raw.rations,rank,!fish.some(f=>f.meals||f.fed)),decor,visits,region,mapped,next:Math.max(count(raw.next,1e12),...[...keys].map(k=>k+1)),
   ...(raw.tide?{tide:{at:count(raw.tide.at,now),bank:count(raw.tide.bank,bankLimit(rank)),...(count(raw.tide.tip,99)?{tip:count(raw.tide.tip,99)}:{})}}:{}),
   ...(raw.wiped?{wiped:true}:{}),...(count(raw.silt,2)?{silt:count(raw.silt,2)}:{}),
   pearls:count(raw.pearls),dirt,...patchState({rank,dirt,patches:raw.patches}),theme:count(raw.theme,2),shells:count(raw.shells),
@@ -167,19 +172,30 @@ export function aquarium(raw={},now=serverNow()){
   egg:validEgg?{id:egg.id,ready:egg.ready,rare:!!egg.rare,mark:count(egg.mark,3)}:null}
 }
 export const level=f=>Math.min(6,1+Math.floor(f.meals/evolve.level));
-// The last dish decides how long a fish stays full. It can eat again after a
-// quarter of that time. A fry at level 1 digests in minutes so it grows up fast.
-export const fryGap=5*60000;
-export const fullHours=f=>dishes[f?.diet||0].hours;
-export const nextMeal=f=>f.fed+(level(f)===1?fryGap:fullHours(f)*hour/4);
-export const wait=(f,now=serverNow())=>!f.fed?0:Math.max(0,Math.ceil((nextMeal(f)-now)/1000));
-export const hungerOf=(f,now=serverNow())=>f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/(fullHours(f)*hour)))):
- Math.min(100,60+Math.floor(elapsed(f,now)/(15*60000)));
+// A fish is full, then hungry, then worn out. It is never lost: one meal of
+// any grade brings it back from either.
+export const hunger=numbers('reef.hunger',{area:'reef',title:'Cá đói'},{
+ weak:[24,'Đói bao lâu thì đói lả',{time:'h',min:1,max:999}],
+ pearls:[30,'Ngọc khi cá đói, so với lúc no',{unit:'%',max:100}],
+ again:[50,'Ăn tiếp được khi độ no còn lại bằng',{unit:'% của viên cám mới',min:1,max:100}],
+ fry:[5,'Cá cấp 1 ăn tiếp được sau',{time:'m',min:1}]
+});
+export const fullTime=f=>60000*(f?.full||60*dishes[0].hours);
+// A fish takes a meal once what is left of the last one is at most half of
+// what the new one brings. So a richer grade can follow a light one at once,
+// and no meal is ever wasted. A fry at level 1 digests in minutes.
+export function nextMeal(f,grade=0){
+ const ready=f.fed+fullTime(f)-dishes[grade].hours*hour*hunger.again/100;
+ return Math.max(f.fed,level(f)===1?Math.min(ready,f.fed+hunger.fry*60000):ready)
+}
+export const wait=(f,now=serverNow(),grade=0)=>!f.fed?0:Math.max(0,Math.ceil((nextMeal(f,grade)-now)/1000));
+export const hungerOf=(f,now=serverNow())=>f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/fullTime(f)))):
+ Math.min(100,60+Math.floor(elapsed(f,now)*40/fullTime(f)));
 export function condition(t,f,now=serverNow()){
- const hunger=hungerOf(f,now);
- const base=100-Math.ceil(pollution(t)*10)-Math.floor(hunger*.15);
- const health=Math.ceil(base*Math.min(1,lifeLeft(f,now)/(weakHours*hour)));
- return {hunger,health,joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(hunger/2)-Math.ceil(pollution(t)*6))}
+ const empty=hungerOf(f,now);
+ const base=100-Math.ceil(pollution(t)*10)-Math.floor(empty*.15);
+ const health=Math.ceil(base*Math.min(1,lifeLeft(f,now)/(hunger.weak*hour)));
+ return {hunger:empty,health,joy:Math.min(100,85+Math.floor(f.bond/3)-Math.floor(empty/2)-Math.ceil(pollution(t)*6))}
 }
 export function mealBonus(tank,f,now=serverNow()){
  const c=condition(tank,f,now);
@@ -212,40 +228,47 @@ export function breedPlan(a,b){
 // Old saves opt in via one journal event on their first tank visit. Reading
 // a profile (including a friend's visit) must never start or reset a clock.
 const hour=3600000,unit=10*hour;
-// The clam holds about a day of income for a tank of each rank.
-export const bankPearls=[720,1200,2400,4000,6000];
-const bankLimit=rank=>bankPearls[rank]*unit;
-// A fish earns while it is full, then weakens for this long until exhausted.
-export const weakHours=42;
+export const pearls=numbers('reef.pearls',{area:'reef',title:'Ngọc cá tạo theo thời gian',note:'Tính bằng phần mười ngọc mỗi giờ khi cá no.'},{
+ base:[30,'Mỗi cá'],level:[9,'Thêm mỗi cấp cá'],rank:[18,'Thêm mỗi bậc loài'],form:[15,'Thêm mỗi bậc nâng'],rare:[21,'Thêm cho cá ánh kim'],
+ // The clam holds about a day of income for a tank of each rank.
+ bank:[[720,1200,2400,4000,6000],'Con sò chứa tối đa',{unit:'ngọc',min:1,max:99999,names:['Bể cấp 1','Bể cấp 2','Bể cấp 3','Bể cấp 4','Bể cấp 5']}]
+});
+const bankLimit=rank=>pearls.bank[rank]*unit;
 const birth=f=>Math.max(f.life??0,f.fed||0);
 const elapsed=(f,now)=>f.life===undefined?0:Math.max(0,(f.rest??now)-birth(f));
-export const lifeLeft=(f,now=serverNow())=>Math.max(0,(fullHours(f)+weakHours)*hour-elapsed(f,now));
-export const weak=(f,now=serverNow())=>elapsed(f,now)>fullHours(f)*hour;
+export const lifeLeft=(f,now=serverNow())=>Math.max(0,fullTime(f)+hunger.weak*hour-elapsed(f,now));
+// 0 full, 1 hungry, 2 worn out.
+export const hungerStage=(f,now=serverNow())=>!lifeLeft(f,now)?2:Number(elapsed(f,now)>=fullTime(f));
+export const fullLeft=(f,now=serverNow())=>Math.max(0,fullTime(f)-elapsed(f,now));
 export function schoolStatus(tank,now=serverNow()){
- let danger=null,ready=0,hungry=0;
+ let danger=null,ready=0,hungry=0,tired=0;
  for(const fish of tank?.fish||[]){
   if(fish.key===tank.dive?.key||fish.rest!==undefined)continue;
-  if(weak(fish,now)&&(!danger||lifeLeft(fish,now)<lifeLeft(danger,now)))danger=fish;
-  if(!wait(fish,now)){ready++;if(hungerOf(fish,now)>=50)hungry++}
+  const stage=hungerStage(fish,now);
+  if(stage){
+   hungry++;if(stage===2)tired++;
+   if(!danger||lifeLeft(fish,now)<lifeLeft(danger,now))danger=fish
+  }
+  if(!wait(fish,now))ready++
  }
- const minutes=danger?Math.ceil(lifeLeft(danger,now)/60000):0;
- const remaining=minutes>=60?Math.floor(minutes/60)+'g'+(minutes%60?String(minutes%60).padStart(2,'0'):''):minutes+'p';
- return {danger,ready,hungry,remaining,expired:!!danger&&!minutes}
+ return {danger,ready,hungry,tired}
 }
 export const clearEnough=t=>pollution(t)<=(100-tankPlan.clear)/20;
 const hasMeal=f=>f.fed>0&&f.fed>=f.life;
 // Tenths per hour. Keep the remainder across collections and never
 // apply the new rate retroactively to a level, water or roster change.
-const rate=f=>3*(10+3*(level(f)-1)+6*neededRank(f.id)+5*f.form+(f.rare?7:0));
-export const pearlRate=f=>rate(f)/10;
+const rate=f=>pearls.base+pearls.level*(level(f)-1)+pearls.rank*neededRank(f.id)+pearls.form*f.form+(f.rare?pearls.rare:0);
+export const pearlRate=(f,stage=0)=>Math.floor(rate(f)*[100,hunger.pearls,0][stage]/100)/10;
 function accrued(t,now){
  const {at,bank}=t.tide;
  if(now<=at||!clearEnough(t))return bank;
  let total=bank;
  for(const f of t.fish)if(hasMeal(f)&&f.rest===undefined){
-  const end=Math.min(now,f.fed+fullHours(f)*hour);
-  const start=Math.max(at,f.fed);
-  if(end>start)total+=(end-start)*rate(f)
+  // A full fish pays in full, a hungry one pays a part of it.
+  const empty=f.fed+fullTime(f),full=Math.min(now,empty)-Math.max(at,f.fed);
+  const lean=Math.min(now,empty+hunger.weak*hour)-Math.max(at,empty);
+  if(full>0)total+=full*rate(f);
+  if(lean>0)total+=Math.floor(lean*rate(f)*hunger.pearls/100)
  }
  return Math.min(bankLimit(t.rank),total)
 }
@@ -253,12 +276,12 @@ export function dividends(t,now=serverNow()){
  const pending=t.tide?accrued(t,now):0;
  let speed=0;
  if(clearEnough(t))for(const f of t.fish){
-  if(f.rest===undefined&&hasMeal(f)&&now<f.fed+fullHours(f)*hour)speed+=rate(f)
+  if(f.rest===undefined&&hasMeal(f))speed+=10*pearlRate(f,hungerStage(f,now))
  }
  const amount=Math.min(999999-t.pearls,Math.floor(pending/unit));
  const limit=bankLimit(t.rank),fill=Math.min(1,pending/limit);
  const stage=!amount?0:pending>=limit?5:Math.min(4,1+Math.floor(fill*4));
- return {amount,speed:speed/10,fill,stage,full:pending>=limit,nearFull:pending>=.9*limit}
+ return {amount,speed:Math.round(speed)/10,fill,stage,full:pending>=limit,nearFull:pending>=.9*limit}
 }
 function resumeFish(f,now){
  if(f.rest===undefined)return;
@@ -276,12 +299,14 @@ export function care(t,action,id,now=serverNow(),args={}){
    f.life=now;
    if(t.reserve.includes(f)||t.dive?.key===f.key)f.rest=now
   }
+  startBag(t,now);
   return true
  }
  if(now<t.tide.at)return false;
- // Fish wait, exhausted, until their next meal. Older clients still report
- // starved fish with a watch step, which no longer removes anything.
- if(action==='watch')return t.fish.some(f=>!lifeLeft(f,now));
+ // The first visit after the food restart winds up the bag. Fish wait, worn
+ // out, until their next meal: older clients still report starved fish with
+ // this step, which no longer removes anything.
+ if(action==='watch')return startBag(t,now)||t.fish.some(f=>!lifeLeft(f,now));
  let bank=accrued(t,now),tip=t.tide.tip||0;
  if(action==='income'){
   const amount=Math.min(999999-t.pearls,Math.floor(bank/unit));
@@ -304,7 +329,8 @@ function changeTank(tank,action,id,now,args){
   if(!tank.seen.includes(type))tank.seen.push(type);
   tank.seen.sort((a,b)=>a-b)
  }
- if(action==='pack'||action==='fishTask')return getFood(tank,action,id,now);
+ if(action==='pack'||action==='mix'||action==='fishTask')return getFood(tank,action,id,now,args.farm);
+ const tired=f=>!!tank.tide&&hungerStage(f,now)===2;
  if(action==='region'){
   if(!Number.isInteger(id)||!biomes[id]||id&&!tank.visits[id-1]||tank.region===id)return false;
   tank.region=id
@@ -333,7 +359,7 @@ function changeTank(tank,action,id,now,args){
   resumeFish(tank.reserve[at],now);
   tank.fish.push(tank.reserve.splice(at,1)[0])
  }else if(action==='school'){
-  const list=schoolMeal(tank,now,args.farm?Math.floor(args.farm.food/dishes[1].cost):undefined,!!args.filtered);
+  const list=schoolMeal(tank,now,args.farm?Math.floor(args.farm.food/Math.max(1,dishes[1].garden)):undefined,!!args.filtered);
   if(!list.length||id!==list.length)return false;
   for(const f of list)changeTank(tank,'feed',f.key,now,args)
  }else if(action==='wipe'&&tank.dirt&&id===tank.dirt){
@@ -348,24 +374,28 @@ function changeTank(tank,action,id,now,args){
  }else if(action==='clean'&&tank.dirt){
   // Offline actions recorded before direct wiping cleared all spots at once.
   tank.dirt=0;delete tank.patches;countTask(tank,1,now)
- }else if(action==='feed'&&free(fish)&&tank.dirt<filtration(tank)&&!wait(fish,now)){
-  // Older journals name no dish: garden food then means the plain greens.
-  const farm=args.farm,diet=farm?args.dish??1:0,dish=dishes[diet],bonus=mealBonus(tank,fish,now);
-  if(!dish||!Number.isInteger(diet)||!!farm!==!!diet)return false;
-  if(farm?!(farm.food>=dish.cost):!spendMeal(tank,now))return false;
+ }else if(action==='feed'&&free(fish)&&tank.dirt<filtration(tank)){
+  // Older journals paid for a dish with garden food on the spot, and named no
+  // dish when it was the plain greens.
+  const farm=args.farm,direct=!!farm&&args.grade===undefined;
+  const grade=direct?args.dish??1:args.grade||0,dish=dishes[grade],bonus=mealBonus(tank,fish,now);
+  if(!dish||!Number.isInteger(grade)||direct&&!(grade&&dish.garden)||wait(fish,now,grade))return false;
+  if(direct?farm.food<dish.garden:!spendMeal(tank,grade,now))return false;
   countTask(tank,0,now);
-  const syrup=args.syrup!==false&&farm&&farm.nectar>0;
-  if(farm)farm.food-=dish.cost;
+  const syrup=farm?.nectar>0&&(direct?args.syrup!==false:args.syrup===true);
+  if(direct)farm.food-=dish.garden;
   if(syrup)farm.nectar--;
   // Old journals charged one unit per meal. New filters catch two out of
   // three portions after the single starter fish demonstrates the first spot.
   if(!args.filtered||(!tank.wiped&&!tank.dirt&&!fish.meals&&tank.fish.length===1))tank.dirt++;
   else if(tank.silt===2){delete tank.silt;tank.dirt++}
   else tank.silt=(tank.silt||0)+1;
-  fish.fed=now;fish.meals=Math.min(90,fish.meals+dish.growth);
-  if(diet)fish.diet=diet;else delete fish.diet;
+  // Only a fry can eat this early. A light meal never cuts short a richer one.
+  const rest=fish.fed?Math.ceil((fish.fed+fullTime(fish)-now)/60000):0;
+  fish.fed=now;fish.full=Math.max(60*dish.hours,rest);
+  fish.meals=Math.min(90,fish.meals+dish.growth);
   fish.bond=Math.min(100,fish.bond+dish.bond+Number(tank.region===neededRank(fish.id)+1));
-  tank.pearls+=2+bonus+level(fish)+(farm?2:0)+fishBonus(fish)+(fish.rare?1:0)+(syrup?3:0);
+  tank.pearls+=Math.round((2+bonus+level(fish)+fishBonus(fish)+(fish.rare?1:0))*dish.tip/100)+(syrup?3:0);
   companionMeal(fish,tank,args.path)
  }else if(action==='evolve'){
   const plan=fishUpgrade(tank,fish);
@@ -373,12 +403,12 @@ function changeTank(tank,action,id,now,args){
   tank.pearls-=plan.cost;tank.shells-=plan.shells;fish.form=plan.form
  }else if(action==='upgrade'&&tank.pearls>=nextTank(tank)){
   const {free,at}=foodStock(tank,now);
-  tank.rations.free=free+5;tank.rations.at=at;
+  tank.rations.free=free+bag.step;tank.rations.at=at;
   tank.pearls-=nextTank(tank);tank.rank++;
   if(tank.patches)tank.patches=glassPatches(tank)
  }else if(action==='breed'&&room&&!tank.egg&&free(fish)){
   const mate=tank.fish.find(f=>f.key===args.mate),plan=breedPlan(fish,mate);
-  if(!plan||!free(mate)||tank.pearls<plan.cost||tank.rank<neededRank(plan.id))return false;
+  if(!plan||!free(mate)||tired(fish)||tired(mate)||tank.pearls<plan.cost||tank.rank<neededRank(plan.id))return false;
   tank.pearls-=plan.cost;
   // A new pattern occasionally emerges. Otherwise a parent passes on its markings.
   const random=args.random||Math.random;
@@ -386,14 +416,16 @@ function changeTank(tank,action,id,now,args){
   tank.egg={id:plan.id,mark,ready:now+plan.seconds*1000,rare:random()*100<plan.chance}
  }else if(action==='hatch'&&tank.egg&&room&&tank.egg.ready<=now){
   add(tank.egg.id,tank.egg.rare,tank.egg.mark);tank.egg=null
- }else if(action==='dive'&&tank.fish.length>1&&fish&&!tank.dive&&Number.isInteger(args.area)&&dives[args.area]&&level(fish)>=dives[args.area][1]){
+ }else if(action==='dive'&&tank.fish.length>1&&fish&&!tired(fish)&&!tank.dive&&Number.isInteger(args.area)&&dives[args.area]&&level(fish)>=dives[args.area][1]){
   if(tank.tide)fish.rest=now;
   tank.dive={area:args.area,key:id,ready:now+diveDuration(fish,args.area)*1000}
  }else if(action==='return'&&tank.dive&&tank.dive.ready<=now){
   tank.visits[tank.dive.area]++;
   const diver=tank.fish.find(f=>f.key===tank.dive.key);
   resumeFish(diver,now);
-  tank.pearls+=diveReward(diver,tank.dive.area);tank.shells+=diveShells(diver,tank.dive.area);tank.dive=null;
+  tank.pearls+=diveReward(diver,tank.dive.area);tank.shells+=diveShells(diver,tank.dive.area);
+  // Deeper water brings home a better grade.
+  addFood(tank,tank.dive.area,bag.dive[tank.dive.area]);tank.dive=null;
   countTask(tank,2,now)
  }else return decorate(tank,action,id,args);
  return true

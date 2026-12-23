@@ -125,7 +125,7 @@ test('Survey unlocks scenery and transfers resources to the garden just once',()
  assert.ok(care(t,'buy',4,now));
  const newFish=t.fish.at(-1);
  assert.ok(care(t,'feed',newFish.key,now));
- assert.equal(newFish.bond,3);
+ assert.equal(newFish.bond,2);
  assert.ok(!care(t,'survey',area,now,{farm:u.farm}));
  assert.equal(u.farm.drops,goal.drops);
  assert.equal(u.farm.seeds,goal.seeds);

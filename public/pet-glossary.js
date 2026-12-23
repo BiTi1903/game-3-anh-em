@@ -42,10 +42,10 @@ export function glossary(f,open){
    what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Mọi Pet nở từ trứng đều hóa được'+(plain.length?', trừ '+plain.join(', '):'')+'.',ways:[
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
-  {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, nấu món cho cá và đổi quà.',ways:[
+  {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, đổi cám cho cá và đổi quà.',ways:[
    ['Xay nông sản','Vào Xưởng, chọn nông sản để xay.','mill'],
    ['Giao việc cho Pet','Mỗi đảo có mức phần ăn tối đa cho một ca, từ '+range(habitats.map(h=>h.cap))+'.','islands']]},
-  {name:'Ngọc cá',icon:chip('pearl'),what:'Dùng để xây công trình trên đảo và mua cá.',ways:[
+  {name:'Ngọc cá',icon:chip('pearl'),what:'Dùng để xây công trình trên đảo, mua cá và mua cám.',ways:[
    ['Cho cá ăn','Cá no và khỏe nhả ngọc ở Đảo San Hô.'],...trade('pearls')]},
   {name:'Thân thiết',icon:'<i class="glintMark heart" aria-hidden="true">♥</i>',what:'Từ 0 đến 100. Cứ '+bondStep+' điểm, Pet mang về thêm 1 phần ăn mỗi ca.',ways:[
    ['Cách tăng','Vuốt ve, tắm, chải lông, ném bóng, mời tiệc.','islands']]},

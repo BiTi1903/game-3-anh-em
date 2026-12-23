@@ -8,7 +8,7 @@ import {frameBudget} from './frame-budget.js';
 import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js';
 import {water} from './reef-water.js';
 import {reefTime,prismBuild} from './reef-prism.js';
-import {fishGrade,level,wait,nature,filtration,weak,condition} from './aquarium.js';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js';
 import {wideScene} from './terrain-view.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -230,19 +230,19 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  }
  function drop(v){
   if(events.readOnly||events.watching?.()||events.placing()||events.paused())return;
-  const now=serverNow();
+  const now=serverNow(),grade=events.grade?.()||0;
   const selected=marked?school.get(focusId):null;
-  const target=selected&&!wait(selected.f,now)?selected:null;
+  const target=selected&&!wait(selected.f,now,grade)?selected:null;
   let best=Infinity,pick;
   for(const a of visibleFish){
-   if(wait(a.f,now)||target&&a!==target)continue;
+   if(wait(a.f,now,grade)||target&&a!==target)continue;
    const d=Math.hypot(v.x-a.x,v.y-a.y,v.z-a.z);
    if(d<best){best=d;pick=a}
   }
   // An early tap may precede the hungry fish's first frame. Promote
   // just that fish instead of dropping the tap or creating every model.
   if(!pick&&!target&&pending&&tank.dirt<filtration(tank)){
-   const next=tank.fish.find(f=>f.key!==tank.dive?.key&&!wait(f,now));
+   const next=tank.fish.find(f=>f.key!==tank.dive?.key&&!wait(f,now,grade));
    if(next){updateModels(next.key,true);pick=school.get(next.key)}
   }
   if(!pick||tank.dirt>=filtration(tank)){events.blocked(target?.f);return}
@@ -369,8 +369,8 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  function showHunger(cinema){
   const hide=events.readOnly||meals.size||cinema||events.placing();
   const needy=hide?[]:visibleFish
-   .filter(a=>a.tired||a.hunger>=60)
-   .sort((a,b)=>(Number(b.tired)-Number(a.tired))||(b.hunger-a.hunger))
+   .filter(a=>a.hunger)
+   .sort((a,b)=>b.hunger-a.hunger||a.f.fed-b.f.fed)
    .slice(0,3);
   for(let i=0;i<needy.length;i++){
    const a=needy[i];
@@ -384,7 +384,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
     hungryMarks.push(el)
    }
    el.hidden=false;
-   el.classList.toggle('urgent',!!a.tired);
+   el.classList.toggle('urgent',a.hunger===2);
    local.copy(a.root.position);
    local.y+=.52*a.root.scale.x;
    projectMarker(el,local)
@@ -424,7 +424,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  function swim(a,dt,now,limit,lower,upper,edge){
   if(a.fall!==undefined&&!meals.has(a.f.key)){plunge(a,dt,upper);return}
   const dot=meals.get(a.f.key),hunting=!!dot,featured=a.f.key===focusId;
-  const hungry=a.tired||a.hunger>=60;
+  const hungry=a.hunger>0;
   if(elapsed>=a.until||!hunting&&(a.tx-a.x)**2+(a.ty-a.y)**2+(a.tz-a.z)**2<.48**2){
    // Hold waypoints >2x longer and keep cruising forward until near a wall,
    // cutting pointless mid-tank turns by well over 50%.
@@ -464,7 +464,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   // The whole tank moves at a calm pace: half of what it was at first.
   const sprint=2.6;
   const cruise=reduced.matches?.16:a.nature===0?.52:a.nature===1?.29:.43;
-  const mood=a.tired?.46:hungry?.7:1;
+  const mood=a.hunger===2?.46:hungry?.7:1;
   const speed=hunting?Math.min(sprint,Math.max(.9,distance*2.1)):a.chaseUntil>elapsed?Math.min(1.7,distance*1.3):mood*Math.min(cruise,Math.max(cruise*.42,distance*.34));
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
@@ -490,7 +490,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    const angle=Math.atan2(-a.dz*.48,a.dx);
    a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*(hunting?4:1));
   }
-  const droop=!hunting&&a.tired?-.16+.05*Math.sin(elapsed*1.2+a.phase):!hunting&&hungry?.09*Math.sin(elapsed+a.phase):0;
+  const droop=!hunting&&a.hunger===2?-.16+.05*Math.sin(elapsed*1.2+a.phase):!hunting&&hungry?.09*Math.sin(elapsed+a.phase):0;
   const p=reduced.matches?1:clamp((elapsed-(a.showAt??-9))/showTime,0,1),roll=p<1?Math.PI*2*p*p*(3-2*p):0;
   a.root.rotation.set(flat(a.f.id)?roll+.88+.14*Math.cos(a.phase):roll,a.turn,clamp(a.dy*.35+droop,-.42,.42),'YXZ');
   a.phase+=dt*(.45+speed);
@@ -498,7 +498,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   const screenY=(a.y-camera.position.y)*vertical-(a.z-camera.position.z)*depth;
   const near=Math.abs(a.x-camera.position.x)<width/zoom+margin&&Math.abs(screenY-(camera.top+camera.bottom)*.5)<height/zoom+margin;
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
-   a.animate(a.phase,Math.min(1,2*speed*(a.tired?.65:1)));
+   a.animate(a.phase,Math.min(1,2*speed*(a.hunger===2?.65:1)));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
    const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&!close;
    const delay=far?(renderer.cpu?.24:crowded||pacing.scale<.85?.16:.1):crowded&&(renderer.cpu||pacing.fps<=30)?.07:.034;
@@ -535,7 +535,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(document.hidden||!canvas.isConnected||!w||!h)return;
   if(now>nextHUD){
    nextHUD=now+500;events.hud();
-   const stamp=serverNow();for(const a of school.values()){a.tired=weak(a.f,stamp);a.hunger=condition(tank,a.f,stamp).hunger}
+   const stamp=serverNow();for(const a of school.values())a.hunger=a.f.key===tank.dive?.key?0:hungerStage(a.f,stamp)
   }
   // Use sustained pressure, not one slow touch, to switch the school.
   // Recover gradually and leave the selected or feeding fish articulated.
