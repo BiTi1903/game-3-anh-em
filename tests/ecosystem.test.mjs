@@ -77,7 +77,7 @@ test('The press, fish and home construction share resources without repeated cha
  u.aquarium=aquarium({pearls:10});
  const t=u.aquarium;
  assert.ok(care(t,'feed',0,now,{farm:u.farm}));
- assert.equal(t.pearls,18);
+ assert.equal(t.pearls,16);
  assert.equal(condition(t,t.fish[0],now).hunger,0);
  assert.ok(!care(t,'feed',0,now,{farm:u.farm}));
  assert.equal(u.farm.food,3);assert.equal(u.farm.nectar,0);
@@ -85,7 +85,7 @@ test('The press, fish and home construction share resources without repeated cha
  assert.ok(tend(u,1,'build',1,house));
  assert.ok(!tend(u,1,'build',1,house));
  assert.ok(tend(u,1,'moveBuild',3,{area:0,from:1}));
- assert.equal(u.aquarium.pearls,6);
+ assert.equal(u.aquarium.pearls,4);
  assert.equal(player(reload(u)).farm.builds[0][0].slot,3)
 });
 
@@ -132,11 +132,11 @@ test('Only the chosen fish evolves, keeps its bonuses on reload and earns more o
  assert.deepEqual(t.fish.map(f=>f.form),[3,0]);
  assert.deepEqual([t.pearls,t.shells],[36,0]);
  assert.ok(care(t,'feed',0,now));
- assert.equal(t.pearls,48);
+ assert.equal(t.pearls,42);
  assert.ok(care(t,'dive',0,now,{area:0}));
  assert.equal(t.dive.ready,now+42000);
  assert.ok(care(t,'return',0,t.dive.ready));
- assert.equal(t.pearls,64);
+ assert.equal(t.pearls,58);
  assert.ok(care(t,'place',0,now,{x:.2,z:-1}));
  assert.ok(care(t,'polish',0,now,{rank:2}));
  assert.ok(!care(t,'polish',0,now,{rank:2}));

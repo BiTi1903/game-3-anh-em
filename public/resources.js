@@ -1,5 +1,5 @@
 // Shared prices, balances and rewards. Keep the same pictogram in every map.
-const labels={pearl:'ngọc',shell:'vỏ ốc',star:'sao',food:'phần ăn',feed:'viên cám',seed:'hạt hiếm',water:'lượt tưới',coin:'vàng',honey:'mật'};
+const labels={pearl:'ngọc',shell:'vỏ ốc',star:'sao',food:'phần ăn',feed:'cám viên',feed1:'cám rau',feed2:'cám tảo',feed3:'cám rồng',seed:'hạt hiếm',water:'lượt tưới',coin:'vàng',honey:'mật'};
 export function amount(type,value,label=false){
  const unit=labels[type];
  return '<span class="resource r-'+type+'" title="'+unit+'" aria-label="'+value+' '+unit+'">'+

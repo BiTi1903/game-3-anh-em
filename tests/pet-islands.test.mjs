@@ -41,7 +41,7 @@ test('Favourite crops reward affection without adding communal feed or skipping 
   u.farm.stock[idx]=0;
   assert.equal(tend(u,pet,'meal',idx),false);
   u.farm.stock[idx]=2;u.farm.fed[pet]=levels.at(-1);
-  assert.ok(tend(u,pet,'meal',idx));
+  assert.ok(tend(u,pet,'meal',idx,0,Date.now()+25*3600000));
   assert.equal(u.farm.stock[idx],1)
  }
 });

@@ -43,7 +43,7 @@ test('Each species trains its own final skill, garden and meal, with one authori
   else assert.ok(user.farm[path.crop]>0);
   assert.ok(fishAction(user,'feed',0,{helper:k},now));
   assert.equal(user.aquarium.fish[0].meals,path.kind==='meal'?3:1);
-  assert.equal(user.aquarium.fish[0].bond,path.kind==='bond'?11:3);
+  assert.equal(user.aquarium.fish[0].bond,path.kind==='bond'?10:2);
   assert.equal(await replay(base,user),true,'Replay for pet '+k);
   assert.equal(gardenState(copy(user.farm)).mastery[k],4)
  }

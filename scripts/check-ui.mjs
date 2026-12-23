@@ -320,7 +320,7 @@ try{
    user.farm={nursery:2,harvests:492,scoreRule:1,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
   }
   if(sessionStorage.getItem('fullSchool')){
-   user.aquarium.rank=3;user.aquarium.rations={rule:1,free:20,at:Date.now()};
+   user.aquarium.rank=3;user.aquarium.rations={rule:2,free:20,at:Date.now()};
    user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key+10,meals:15,fed:sessionStorage.getItem('hungrySchool')&&key<10?0:Date.now(),bond:key===16?75:0}))
   }
   if(sessionStorage.getItem('timedSchool')){
