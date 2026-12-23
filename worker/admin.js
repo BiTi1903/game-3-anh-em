@@ -1,6 +1,15 @@
 import {hashText,siteKey,mac} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
+import {options} from '../public/closet.js';
+import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
+import {gardenState} from '../public/farm.js';
+import {species,aquarium,fishLimit} from '../public/aquarium.js';
+import {changeSeason} from '../public/world.js';
+
+const petNames=options.find(o=>o.group===6)?.list||[];
+const petCatalog=()=>eggs.map(({pet})=>({id:pet,name:petNames[pet]||'Pet '+pet,grade:petGrades[petGrade(pet)]||'Thường'}));
+const fishCatalog=()=>species.map((s,id)=>({id,name:s[0]}));
 
 const encoder=new TextEncoder();
 const bytes=hex=>Uint8Array.from(hex.match(/../g),b=>parseInt(b,16));
@@ -56,8 +65,8 @@ function namePattern(q){
  return '*'+Array.from(q,c=>accents.get(c)||('*?['.includes(c)?'['+c+']':c)).join('')+'*'
 }
 const resources={coins:'Vàng',gems:'Kim cương',xp:'XP',tasksDone:'Nhiệm vụ đã xong',
- 'farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
- 'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc'};
+ 'farm.harvests':'Điểm vườn','farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
+ 'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc','aquarium.rank':'Cấp bể cá (0–4)'};
 function field(user,k){
  const [section,sub]=k.split('.');
  return sub?[user[section],sub]:[user,k]
@@ -67,19 +76,32 @@ function detail(row){
  const user=JSON.parse(row.data),values={};
  for(const k of Object.keys(resources)){
   const [obj,prop]=field(user,k);
-  if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0)
+  if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0);
+  else if(k.startsWith('farm.')||k.startsWith('aquarium.'))values[k]=0
  }
  return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
   name:String(user.followName?user.heroNames?.[user.hero]||user.name:user.name||'').slice(0,14),
   values,items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
+  ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
+  ownedFish:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.map(f=>f?.id).filter(n=>Number.isInteger(n)&&!!species[n]):[],
+  ownedFishList:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.filter(f=>Number.isInteger(f?.id)&&!!species[f.id]&&Number.isSafeInteger(f?.key)).map(f=>({key:f.key,id:f.id,name:species[f.id][0],form:f.form||0,rare:!!f.rare,diving:user.aquarium?.dive?.key===f.key})):[],
+  hasEgg:!!user.aquarium?.egg,
+  hasArchive:!!user.islandArchive,
   pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:user.farm?.harvests||0}
 }
 async function edit(db,device,p,row){
  if(row.rev!==p.rev)return conflict();
  if(!record(p.patch)||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ const now=Date.now();
  const current=detail(row),user=JSON.parse(row.data),changes=[];
  let block;
+ if(p.patch.restoreArchive===true){
+  if(!user.islandArchive)return invalid();
+  if(changeSeason(user,true,now))changes.push('Khôi phục vườn, Pet & cá cũ');
+  else return invalid()
+ }
  for(const [key,value] of Object.entries(p.patch)){
+  if(key==='restoreArchive')continue;
   if(key==='name'){
    if(!plain(value,14)||!value.trim())return invalid();
    if(value.trim()!==current.name){
@@ -99,9 +121,95 @@ async function edit(db,device,p,row){
     user.purchases??=[];
     if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name+' ('+item.group+')')}
    }
+  }else if(key==='revoke'){
+   if(!Array.isArray(value)||value.length>50)return invalid();
+   const list=new Map(catalog().map(item=>[item.key,item]));
+   for(const k of value){
+    if(typeof k!=='string'||!Array.isArray(user.purchases))return invalid();
+    const at=user.purchases.indexOf(k);
+    if(at<0)continue;
+    user.purchases.splice(at,1);
+    if(k.startsWith('hand:')){
+     const parts=k.split(':'),slot=+parts[2],idx=+parts[3];
+     if(Array.isArray(user.handStyle)&&user.handStyle[slot]===idx)user.handStyle[slot]=0
+    }else{
+     const [slot,idx]=k.split(':').map(Number);
+     if(Array.isArray(user.look)&&user.look[slot]===idx)user.look[slot]=0
+    }
+    const item=list.get(k);
+    changes.push('Xóa '+(item?item.name:k)+' ['+k+']')
+   }
+  }else if(key==='grantPets'){
+   if(!Array.isArray(value)||value.length>32)return invalid();
+   const farm=gardenState(user.farm);
+   let added=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
+    if(!farm.hatched.includes(id)){
+     farm.hatched.push(id);
+     if(!farm.preferred)farm.preferred=id;
+     added++;
+     changes.push('Tặng Pet '+(petNames[id]||'#'+id)+' (#'+id+')')
+    }
+   }
+   if(added)user.farm=gardenState(farm)
+  }else if(key==='revokePets'){
+   if(!Array.isArray(value)||value.length>32)return invalid();
+   const farm=gardenState(user.farm);
+   let removed=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
+    const at=farm.hatched.indexOf(id);
+    if(at<0)continue;
+    farm.hatched.splice(at,1);
+    if(farm.helper===id)farm.helper=0;
+    if(farm.preferred===id)farm.preferred=farm.hatched[0]||0;
+    if(farm.trip?.id===id)farm.trip=null;
+    farm.homes=farm.homes.map(list=>list.filter(j=>j.id!==id));
+    farm.layout=farm.layout.map(list=>list.filter(p=>p!==id));
+    if(Array.isArray(user.look)&&user.look[32]===id){user.look[32]=0;user.look[51]=0}
+    removed++;
+    changes.push('Xóa Pet '+(petNames[id]||'#'+id)+' (#'+id+')')
+   }
+   if(removed)user.farm=gardenState(farm)
+  }else if(key==='grantFish'){
+   if(!Array.isArray(value)||value.length>20)return invalid();
+   const tank=aquarium(user.aquarium,now);
+   let added=0;
+   for(const id of value){
+    if(!Number.isInteger(id)||!species[id])return invalid();
+    const reserved=tank.egg?1:0;
+    if(tank.fish.length+reserved>=20)return error('Bể cá đã đầy tối đa 20 con (tính cả trứng đang ấp).');
+    const newKey=tank.next++;
+    tank.fish.push({id,key:newKey,mark:0,form:0,meals:0,fed:0,bond:0,rare:false});
+    if(!tank.seen.includes(id))tank.seen.push(id);
+    if(tank.fish.length>fishLimit(tank))tank.cap=Math.max(tank.cap||0,tank.fish.length);
+    added++;
+    changes.push('Tặng cá '+species[id][0]+' (#'+newKey+')')
+   }
+   if(added)user.aquarium=aquarium(tank,now)
+  }else if(key==='revokeFish'){
+   if(!Array.isArray(value)||value.length>20)return invalid();
+   const tank=aquarium(user.aquarium,now);
+   let removed=0;
+   for(const fk of value){
+    if(!Number.isSafeInteger(fk))return invalid();
+    const at=tank.fish.findIndex(f=>f.key===fk);
+    if(at<0)continue;
+    const minFish=tank.dive&&tank.dive.key!==fk?2:1;
+    if(tank.fish.length<=minFish)return error('Cần giữ lại ít nhất 1 con cá đang hoạt động trong bể.');
+    const [gone]=tank.fish.splice(at,1);
+    if(tank.dive?.key===fk)tank.dive=null;
+    removed++;
+    changes.push('Xóa cá '+(species[gone.id]?.[0]||('#'+gone.id))+' (#'+gone.key+', bậc '+(gone.form||0)+(gone.rare?', hiếm':'')+')')
+   }
+   if(removed)user.aquarium=aquarium(tank,now)
   }else{
-   if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>(key.includes('.')?999999:99999999))return invalid();
+   const max=key==='aquarium.rank'?4:key.includes('.')?999999:99999999;
+   if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>max)return invalid();
    if(value!==current.values[key]){
+    if(key.startsWith('farm.'))user.farm=gardenState(user.farm);
+    if(key.startsWith('aquarium.'))user.aquarium=aquarium(user.aquarium,now);
     const [obj,prop]=field(user,key);
     obj[prop]=value;
     changes.push(resources[key]+' '+current.values[key]+' → '+value)
@@ -109,17 +217,38 @@ async function edit(db,device,p,row){
   }
  }
  if(!changes.length)return invalid();
- const now=Date.now(),data=JSON.stringify(user);
+ const data=JSON.stringify(user);
  if(data.length>900000&&data.length>row.data.length)return error('Hồ sơ quá lớn để thêm vật phẩm.');
+ const prevSnap=row.data.length<=850000?JSON.stringify({data:row.data,blocked:!!row.blocked}):null;
  const statements=[
   db.prepare('UPDATE player_saves SET data=?,rev=rev+1,updated=? WHERE id=? AND rev=? AND '+known+' RETURNING rev')
    .bind(data,now,p.id,p.rev,device),
-  event(db,device,p.id,p.rev+1,changes.join(', ')+' · '+p.reason.trim())
+  event(db,device,p.id,p.rev+1,changes.join(', ')+' · '+p.reason.trim(),prevSnap)
  ];
  if(block!==undefined)statements.push(db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1')
   .bind('block:'+p.id,block?'locked':String(now)));
  const [result]=await db.batch(statements);
  return result.results.length?answer({player:detail({...row,data,rev:p.rev+1,updated:now,blocked:block??row.blocked})}):conflict()
+}
+async function undoPlayer(db,device,p,row){
+ if(!Number.isSafeInteger(p.seq)||p.seq<1||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ if(row.rev!==p.rev)return conflict();
+ const entry=await db.prepare('SELECT revision,snapshot FROM admin_events WHERE seq=? AND target=?').bind(p.seq,p.id).first();
+ if(!entry?.snapshot)return error('Không có bản sao lưu để hoàn tác thao tác này.',404);
+ const snap=JSON.parse(entry.snapshot);
+ if(typeof snap?.data!=='string')return invalid();
+ const now=Date.now(),prevSnap=row.data.length<=850000?JSON.stringify({data:row.data,blocked:!!row.blocked}):null;
+ const statements=[
+  db.prepare('UPDATE player_saves SET data=?,rev=rev+1,updated=? WHERE id=? AND rev=? AND '+known+' RETURNING rev')
+   .bind(snap.data,now,p.id,p.rev,device),
+  event(db,device,p.id,p.rev+1,'Hoàn tác trước bản '+entry.revision+' · '+p.reason.trim(),prevSnap)
+ ];
+ if(typeof snap.blocked==='boolean'&&snap.blocked!==!!row.blocked){
+  statements.push(db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1')
+   .bind('block:'+p.id,snap.blocked?'locked':String(now)))
+ }
+ const [result]=await db.batch(statements);
+ return result.results.length?answer({player:detail({...row,data:snap.data,rev:p.rev+1,updated:now,blocked:typeof snap.blocked==='boolean'?snap.blocked:!!row.blocked})}):conflict()
 }
 async function listPlayers(db,p){
  const status=p.status??'all';
@@ -151,7 +280,7 @@ async function history(db,p){
  const scope=p.scope??'all';
  if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players'].includes(scope)&&!identifier(scope))return invalid();
  const filter=scope==='all'?'':scope==='players'?" AND target!='site'":' AND target=?';
- const sql='SELECT seq,at,substr(device,1,10) AS device,target,revision,summary FROM admin_events WHERE seq<?'+filter+' ORDER BY seq DESC LIMIT 26';
+ const sql='SELECT seq,at,substr(device,1,10) AS device,target,revision,summary,snapshot IS NOT NULL AS canUndo FROM admin_events WHERE seq<?'+filter+' ORDER BY seq DESC LIMIT 26';
  const {results}=await db.prepare(sql).bind(p.before,...(scope==='site'||identifier(scope)?[scope]:[])).all();
  return answer({events:results.slice(0,25),more:results.length>25})
 }
@@ -174,7 +303,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,catalog:catalog(),...row})
+  return answer({...config,release,features,textLimits,resources,catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
@@ -182,11 +311,12 @@ export async function admin(req,db,release){
   return answer({devices:results})
  }
  if(p.op==='players')return listPlayers(db,p);
- if(p.op==='player'||p.op==='edit'){
+ if(p.op==='player'||p.op==='edit'||p.op==='undoPlayer'){
   if(!identifier(p.id))return invalid();
   const row=await db.prepare(playerQuery).bind(p.id).first();
   if(!row)return error('Không tìm thấy người chơi.',404);
-  return p.op==='player'?answer({player:detail(row)}):edit(db,device,p,row)
+  if(p.op==='player')return answer({player:detail(row)});
+  return p.op==='edit'?edit(db,device,p,row):undoPlayer(db,device,p,row)
  }
  if(p.op==='history')return history(db,p);
  if(p.op==='revision'&&Number.isSafeInteger(p.rev)&&p.rev>=0){

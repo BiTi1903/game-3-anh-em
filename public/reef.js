@@ -5,20 +5,22 @@ import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
 import {rendererFor,constrained,softwareDriver} from './render.js';
 import {frameBudget} from './frame-budget.js';
-import {swimmer,reef,schoolModels} from './reef-models.js';
+import {swimmer,reef,schoolModels,forgetShapes} from './reef-models.js';
 import {water} from './reef-water.js';
-import {level,wait,nature,filtration,weak} from './aquarium.js';
+import {level,wait,nature,filtration,weak,condition} from './aquarium.js';
+import {wideScene} from './terrain-view.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function reefScene(canvas,tank,events,surfaceLease){
+export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
  const gate=frameGate(renderer);
  const small=constrained()||renderer.cpu;
  if(!events.readOnly)canvas.classList.toggle('budgetCanvas',!!small);
- // Reserve high density meshes for close-ups. Device presets alone cannot
- // predict an expensive aquarium on a small device or a software GL driver.
- const detail=!small&&Math.min(canvas.clientWidth,canvas.clientHeight)>=640;
- const kit=studio({compact:true,distant:true}),fine=small?kit:studio({compact:!detail});
+ // Rounder scenery and more pixels need a large tank to show, or the player's
+ // own choice of high quality. The full fish model costs a capable phone no more
+ // than the compact one, so the chosen and the close-up fish always use it.
+ const detail=!small&&wideScene(events.graphics,canvas.clientWidth,canvas.clientHeight);
+ const kit=studio({compact:true,distant:true}),fine=small?kit:studio();
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,70);
  const seaLight=new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59);
  const sun=new T.DirectionalLight(0xfffade,2);
@@ -40,7 +42,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  const school=new Map(),meals=new Map(),ray=new T.Raycaster(),point=new T.Vector3();
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
- let w,h,width,height,zoom=1,targetZoom=1,elapsed=0,raf,nextHUD=0;
+ let w,h,width,height,zoom=1,targetZoom=1,close=false,elapsed=0,raf,nextHUD=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const pacing=habitatBudget(renderer);
  let scale=pacing.scale;
@@ -85,7 +87,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
  let crowded=small||softwareDriver()||tank.fish.length>10,calmSince=0;
  function quality(f){
   const background=f.key!==focusId&&!meals.has(f.key);
-  if(background&&crowded&&tank.fish.length>6&&zoom<1.42)return 2;
+  if(background&&crowded&&tank.fish.length>6&&!close)return 2;
   return small||background&&tank.fish.length>(detail?7:3)?1:0
  }
  // Retain a few recently viewed rigs when switching focus. Position,
@@ -178,6 +180,12 @@ export function reefScene(canvas,tank,events,surfaceLease){
     a={...model(f,cheap),f,form:f.form,x:i?range()*.94*radius*Math.cos(2.4*i):0,
      y:i?1.53*radius*Math.sin(2.4*i):.25,z:Math.sin(i)*1.2,
      nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
+    const bought=arrivals.indexOf(f.key);
+    if(bought>=0){
+     arrivals.splice(bought,1);
+     // Start just above the glass, facing down, and fall in from there.
+     if(!reduced.matches)Object.assign(a,{fall:0,x:(Math.random()-.5)*range()*.7,y:camera.top+1.3,z:.9,dx:.2,dy:-1.5,dz:0,turn:Math.random()<.5?0:Math.PI})
+    }
     a.root.position.set(a.x,a.y,a.z);school.set(f.key,a);regroup=true
    }
    a.root.visible=f.key!==tank.dive?.key;
@@ -267,9 +275,11 @@ export function reefScene(canvas,tank,events,surfaceLease){
  let drag,pinch;
  const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  function advanceZoom(value){
-  const close=zoom>=1.42;
   zoom=value;project();
-  if(close!==(zoom>=1.42))pending=1
+  // The school changes model on the way in at 1.42 and on the way out at 1.28.
+  // Fingers resting near one limit would rebuild it again and again.
+  const next=close?zoom>1.28:zoom>=1.42;
+  if(next!==close){close=next;pending=1}
  }
  function magnify(v,direct=false){
   const next=clamp(v,.76,1.95);
@@ -362,6 +372,33 @@ export function reefScene(canvas,tank,events,surfaceLease){
   projectMarker(shine,local);
   shine.style.setProperty('--pulse',Math.sin(Math.PI*life/.6))
  }
+ // Pooled thought-bubbles for the hungriest visible fish (up to 3 at once).
+ const hungryMarks=[];
+ function showHunger(cinema){
+  const hide=events.readOnly||meals.size||cinema||events.placing();
+  const needy=hide?[]:visibleFish
+   .filter(a=>a.tired||a.hunger>=60)
+   .sort((a,b)=>(Number(b.tired)-Number(a.tired))||(b.hunger-a.hunger))
+   .slice(0,3);
+  for(let i=0;i<needy.length;i++){
+   const a=needy[i];
+   let el=hungryMarks[i];
+   if(!el){
+    el=document.createElement('span');
+    el.className='reefHungry';
+    el.setAttribute('aria-hidden','true');
+    el.innerHTML='<span class="resource r-feed"><i></i></span><b>!</b>';
+    canvas.parentNode.append(el);
+    hungryMarks.push(el)
+   }
+   el.hidden=false;
+   el.classList.toggle('urgent',!!a.tired);
+   local.copy(a.root.position);
+   local.y+=.52*a.root.scale.x;
+   projectMarker(el,local)
+  }
+  for(let i=needy.length;i<hungryMarks.length;i++)hungryMarks[i].hidden=true
+ }
  function recycle(dot){
   dot.el.remove();
   if(pellets.length<8){dot.el.removeAttribute('style');pellets.push(dot.el)}
@@ -375,19 +412,48 @@ export function reefScene(canvas,tank,events,surfaceLease){
   recycle(dot);meals.delete(key);
   if(!meals.size){pending=1;events.eaten()}
  }
+ // Gravity until the fish breaks the surface, then the water brakes it.
+ // It joins the school once it has slowed down.
+ function plunge(a,dt,upper){
+  const surface=upper+.25;
+  if(!a.splashed&&a.y<=surface){
+   a.splashed=true;
+   const el=document.createElement('i');el.className='reefSplash';
+   canvas.parentNode.append(el);local.set(a.x,surface,a.z);projectMarker(el,local);
+   el.onanimationend=()=>el.remove()
+  }
+  a.fall+=dt;
+  a.dy+=a.splashed?(-.35-a.dy)*Math.min(1,dt*3.1):-15*dt;
+  a.y+=a.dy*dt;a.x+=a.dx*dt;a.phase+=dt*(a.splashed?7:11);
+  a.root.rotation.set(0,a.turn,clamp(a.dy*.16,-1.15,0),'YXZ');
+  a.animate(a.phase,1);
+  if(a.splashed&&a.dy>-.75||a.fall>3){a.fall=undefined;a.until=0}
+ }
  function swim(a,dt,now,limit,lower,upper,edge){
+  if(a.fall!==undefined&&!meals.has(a.f.key)){plunge(a,dt,upper);return}
   const dot=meals.get(a.f.key),hunting=!!dot,featured=a.f.key===focusId;
-  if(elapsed>=a.until||!hunting&&(a.tx-a.x)**2+(a.ty-a.y)**2+(a.tz-a.z)**2<.55**2){
-   a.until=elapsed+(a.nature===0?1.8:3.4)+Math.random()*3.4;
-   a.tx=(Math.random()*2-1)*limit;a.ty=Math.random()*Math.min(3.8,height*1.12)-Math.min(1.85,height*.55);a.tz=Math.random()*3.2-1.6;
-   if(a.nature===1){a.ty=a.ty*.55-.55;a.tz=-Math.abs(a.tz)}
-   if(a.nature===1&&tank.decor.length&&Math.random()<.28){
+  const hungry=a.tired||a.hunger>=60;
+  if(elapsed>=a.until||!hunting&&(a.tx-a.x)**2+(a.ty-a.y)**2+(a.tz-a.z)**2<.48**2){
+   // Hold waypoints >2x longer and keep cruising forward until near a wall,
+   // cutting pointless mid-tank turns by well over 50%.
+   a.until=elapsed+(a.nature===0?4.5:7.0)+Math.random()*5.2;
+   const heading=Math.abs(a.dx)>.05?Math.sign(a.dx):(Math.cos(a.turn)>=0?1:-1);
+   const atWall=heading*a.x>limit*.55;
+   const dir=atWall?-heading:(Math.random()<.14?-heading:heading);
+   const step=(.45+Math.random()*.72)*limit;
+   a.tx=clamp(a.x+dir*step,-limit,limit);
+   a.ty=hungry
+    ?clamp(.35+Math.random()*Math.min(1.15,height*.35),-1.2,Math.min(1.75,height*.5))
+    :Math.random()*Math.min(3.4,height*1.04)-Math.min(1.65,height*.5);
+   a.tz=Math.random()*2.8-1.4;
+   if(!hungry&&a.nature===1){a.ty=a.ty*.55-.55;a.tz=-Math.abs(a.tz)}
+   if(!hungry&&a.nature===1&&tank.decor.length&&Math.random()<.22){
     const shelter=tank.decor[a.f.key%tank.decor.length];
     a.tx=shelter.x*reach();a.ty=-1.35;a.tz=shelter.z
    }
   }
   const aim=dot?.position;
-  let dx=(hunting?aim.x:a.tx)-a.x,dy=(hunting?aim.y:a.ty+Math.sin(elapsed*.75+a.phase*.22)*.18)-a.y,dz=(hunting?aim.z:a.tz)-a.z;
+  let dx=(hunting?aim.x:a.tx)-a.x,dy=(hunting?aim.y:a.ty+Math.sin(elapsed*(hungry?1.35:.72)+a.phase*.22)*(hungry?.12:.16))-a.y,dz=(hunting?aim.z:a.tz)-a.z;
   if(!hunting&&!(a.greetUntil>elapsed)&&a.leader&&!meals.has(a.leader.f.key)){
    // Followers keep a staggered lane instead of converging on one point.
    const b=a.leader,pull=a.f.meals<3?.85:a.nature===2?.72:.46;
@@ -404,12 +470,13 @@ export function reefScene(canvas,tank,events,surfaceLease){
    a.until=0;removeMeal(a.f.key,dot)
   }
   const sprint=5.2;
-  const cruise=reduced.matches?.16:a.nature===0?1.08:a.nature===1?.58:.88;
-  const speed=hunting?Math.min(sprint,distance*4.2):(a.tired?.55:1)*Math.min(cruise,Math.max(cruise*.35,distance*.75));
+  const cruise=reduced.matches?.16:a.nature===0?1.04:a.nature===1?.58:.86;
+  const mood=a.tired?.46:hungry?.7:1;
+  const speed=hunting?Math.min(sprint,distance*4.2):mood*Math.min(cruise,Math.max(cruise*.42,distance*.68));
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
-  if(!hunting){dx+=a.pushX;dy+=a.pushY;dz+=a.pushZ}
-  const mix=Math.min(1,dt*(hunting?8.5:1.75));
+  if(!hunting){dx+=a.pushX*.65;dy+=a.pushY*.65;dz+=a.pushZ*.65}
+  const mix=Math.min(1,dt*(hunting?8.5:1.15));
   a.dx+=(dx-a.dx)*mix;a.dy+=(dy-a.dy)*mix;a.dz+=(dz-a.dz)*mix;
   if(!hunting){
    a.dz+=clamp(-a.z+clamp(a.z,-1.85,1.85),-1,1)*dt*7;
@@ -425,17 +492,20 @@ export function reefScene(canvas,tank,events,surfaceLease){
    if(bound!==y){a.y+=(bound-y)/vertical;a.dy*=.5}
    a.x=clamp(a.x,-edge,edge)
   }
-  const angle=Math.atan2(-a.dz*.57,a.dx);
-  a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*(hunting?7:3.4));
-  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.38,-.42,.42),'YXZ');
-  a.phase+=dt*(.95+speed);
+  if(hunting||Math.hypot(a.dx,a.dz)>.08){
+   const angle=Math.atan2(-a.dz*.48,a.dx);
+   a.turn+=Math.atan2(Math.sin(angle-a.turn),Math.cos(angle-a.turn))*Math.min(1,dt*(hunting?7:1.9));
+  }
+  const droop=!hunting&&a.tired?-.16+.05*Math.sin(elapsed*2.4+a.phase):!hunting&&hungry?.09*Math.sin(elapsed*2.1+a.phase):0;
+  a.root.rotation.set(a.f.id===9||a.f.id===28?.88+.14*Math.cos(a.phase):0,a.turn,clamp(a.dy*.35+droop,-.42,.42),'YXZ');
+  a.phase+=dt*(.9+speed);
   const margin=1.8*a.root.scale.x;
   const screenY=(a.y-camera.position.y)*vertical-(a.z-camera.position.z)*depth;
   const near=Math.abs(a.x-camera.position.x)<width/zoom+margin&&Math.abs(screenY-(camera.top+camera.bottom)*.5)<height/zoom+margin;
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
-   a.animate(a.phase,Math.min(1,speed));
+   a.animate(a.phase,Math.min(1,speed*(a.tired?.65:1)));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&zoom<1.42;
+   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&!close;
    const delay=far?(renderer.cpu?.20:crowded||pacing.scale<.85?.14:.075):crowded&&(renderer.cpu||pacing.fps<=30)?.055:0;
    a.poseAt=elapsed+(skip?delay:0)
   }
@@ -456,8 +526,8 @@ export function reefScene(canvas,tank,events,surfaceLease){
     if(d<.000001){x=.002;y=.001}
     const fraction=(min/Math.max(.002,Math.sqrt(d))-1)*strength;
     x*=fraction;y*=fraction/vertical;
-    if(!meals.has(a.f.key)){a.x+=x;a.y+=y}
-    if(!meals.has(b.f.key)){b.x-=x;b.y-=y}
+    if(!meals.has(a.f.key)&&a.fall===undefined){a.x+=x;a.y+=y}
+    if(!meals.has(b.f.key)&&b.fall===undefined){b.x-=x;b.y-=y}
    }
   }
  }
@@ -468,7 +538,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   if(document.hidden||!canvas.isConnected||!w||!h)return;
   if(now>nextHUD){
    nextHUD=now+500;events.hud();
-   const stamp=serverNow();for(const a of school.values())a.tired=weak(a.f,stamp)
+   const stamp=serverNow();for(const a of school.values()){a.tired=weak(a.f,stamp);a.hunger=condition(tank,a.f,stamp).hunger}
   }
   // Use sustained pressure, not one slow touch, to switch the school.
   // Recover gradually and leave the selected or feeding fish articulated.
@@ -483,7 +553,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
   const addingBed=submitted&&!bed;
-  if(addingBed){bed=reef(kit,scene,!detail);syncBed();
+  if(addingBed){bed=reef(kit,scene,!detail,renderer.cpu);syncBed();
    // Start on hidden materials too, such as the ring around a chosen fish.
    renderer.compile?.(scene,camera)
   }
@@ -542,7 +612,7 @@ export function reefScene(canvas,tank,events,surfaceLease){
   const lightTime=reduced.matches?0:elapsed;
   sun.intensity=2+.085*Math.sin(lightTime*.93);
   sun.position.x=4+.65*Math.sin(lightTime*.51);
-  sparkle();bed?.animate(lightTime);surface?.update(lightTime,w/h,tank);
+  sparkle();showHunger(cinema);bed?.animate(lightTime);surface?.update(lightTime,w/h,tank);
   renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
  raf=requestAnimationFrame(frame);
@@ -552,10 +622,13 @@ export function reefScene(canvas,tank,events,surfaceLease){
    cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();gate.reset();
    canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
-   shine?.remove();for(const dot of meals.values())dot.el.remove();meals.clear();
+   shine?.remove();for(const el of hungryMarks)el.remove();hungryMarks.length=0;
+   for(const el of canvas.parentNode?.querySelectorAll('.reefSplash')||[])el.remove();
+   for(const dot of meals.values())dot.el.remove();meals.clear();
    for(const a of school.values())a.dispose();
    for(const a of spare.values())a.dispose();
    spare.clear();school.clear();
+   forgetShapes(kit);forgetShapes(fine);
    kit.dispose(scene);if(fine!==kit)fine.dispose(new T.Group());
    if(surfaceLease)surfaceLease.release();else{renderer.dispose();renderer.forceContextLoss()}
   }}

@@ -18,9 +18,9 @@ async function game(t,viewport=portrait){
  await page.addInitScript(()=>{
   const ids=Array.from({length:16},(_,i)=>i+1);
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
-   tutorial:true,harvests:62,opened:3,stars:21,food:15,barn:5,stock:[6,6,6,6,6,6]};
+   tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[6,6,6,6,6,6]};
   const aquarium={version:2,fish:[0,1,2,3,4].map((id,key)=>({key,id,meals:15,fed:0})),
-   rank:3,pearls:146,shells:6,rations:{free:5,at:Date.now(),
+   rank:3,pearls:218,shells:6,rations:{rule:1,free:5,at:Date.now(),
     day:Math.floor((Date.now()+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
    hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
@@ -125,24 +125,31 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  }));
  assert.equal(tools.length,3);
  assert.ok(tools.every(b=>b.clear)&&tools[0].left>portrait.width/2&&tools[2].right<=portrait.width);
- // The zoom label updates before the next render reprojects every hit target.
- const beforeZoom=await p.locator('.wanderer').evaluateAll(list=>list.map(e=>parseFloat(e.style.width)));
- assert.ok(beforeZoom.length>1&&beforeZoom.every(w=>w>0));
+ // The zoom label updates before the next render reprojects every pet. The size
+ // travels in the transform alone, so a zoom never lays the page out again.
+ const beforeZoom=await p.locator('.wanderer').evaluateAll(list=>list.map(e=>+e.style.transform.match(/scale\(([\d.]+)\)/)?.[1]));
+ assert.ok(beforeZoom.length>1&&beforeZoom.every(size=>size>0));
  await tap(p,'[data-view=".16"]');
- await p.waitForFunction(widths=>{
+ await p.waitForFunction(sizes=>{
   const pets=[...document.querySelectorAll('.wanderer')];
-  return document.querySelector('[data-view=front]')?.textContent==='1.2×'&&pets.length===widths.length&&
-   pets.every((e,i)=>parseFloat(e.style.width)>widths[i])
+  return document.querySelector('[data-view=front]')?.textContent==='1.2×'&&pets.length===sizes.length&&
+   pets.every((e,i)=>+e.style.transform.match(/scale\(([\d.]+)\)/)[1]>sizes[i]&&!e.style.width)
  },beforeZoom);
  const positions=()=>p.evaluate(()=>[document.querySelector('[data-view=front]').textContent,
-  ...[...document.querySelectorAll('.wanderer')].map(e=>[e.dataset.index,e.style.transform,e.style.width])]);
+  ...[...document.querySelectorAll('.wanderer')].map(e=>[e.dataset.index,e.style.transform])]);
  const initial=await positions();
- for(const [selector,id] of [['.wanderer','2'],['.residents button','1']]){
-  await tap(p,selector+'[data-index="'+id+'"]');
+ for(const id of ['2','1']){
+  await tap(p,'.residents button[data-index="'+id+'"]');
   await p.waitForSelector('.wanderer.chosen[data-index="'+id+'"]');
   assert.equal(await p.locator('.wanderer.chosen').count(),1);
   assert.deepEqual(await positions(),initial)
  }
+ // Tapping a pet directly on the island selects it immediately.
+ const other=await p.locator('.wanderer[data-index="2"]').boundingBox();
+ await p.touchscreen.tap(other.x+other.width/2,other.y+other.height*.7);
+ assert.equal(await p.locator('.wanderer.chosen').getAttribute('data-index'),'2');
+ assert.equal(await p.locator('.residents .chosen').getAttribute('data-index'),'2');
+ await tap(p,'.residents button[data-index="1"]');
  const at=Date.now();
  await p.clock.setFixedTime(new Date(at));
  const start=(await save(p)).farm;
@@ -164,11 +171,11 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
  assert.equal(next.fed[1],start.fed[1]);
  await tap(p,'.farmPopup [data-farm=dismiss]');
  await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .wanderer.chosen[data-index="3"]');
- await p.waitForFunction(()=>document.querySelector('.wanderer.chosen').style.width!=='');
+ await p.waitForFunction(()=>document.querySelector('.wanderer.chosen').style.transform!=='');
  const beforeMove=await positions();
  // A moving pet can cross a fixed tap position. Pick exposed ground in the cove.
  const ground=await p.evaluate(()=>{
-  for(const y of [604,590,570,545])for(const x of [187,213,156,225]){
+  for(const y of [604,590,570,545,515,485,455])for(const x of [187,213,156,225,130,260,300]){
    if(document.elementFromPoint(x,y)?.matches('.livePets,.petWorld,.clearing'))return [x,y]
   }
  });
@@ -278,7 +285,7 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'.bar [data-reef=shop]');
  const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
  assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích|specimen|baseFish/);
- assert.match(await unknown.innerText(),/Hiếm\s+Chưa gặp\s+120 ngọc/);
+ assert.match(await unknown.innerText(),/Hiếm\s+Chưa gặp\s+216 ngọc/);
  assert.ok(await unknown.locator('button').isEnabled());
  assert.equal(await p.locator('.reefItem.unseen .specimen').count(),0);
  assert.equal(await p.locator('.reefItem .specimen').count(),5);

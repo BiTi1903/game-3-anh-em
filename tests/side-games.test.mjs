@@ -50,3 +50,29 @@ test('Completed missions keep their original action IDs. Offline text uses the l
  assert.match(offlineTime(t,t+7200000),/2 giờ/);assert.match(offlineTime(t,t+86400000),/1 ngày/);
  assert.equal(offlineTime(null,t),'Offline')
 });
+
+test('A passed seat can open the next trick when the leader finishes, and legal bombs never auto-pass',()=>{
+ const g={players:[0,1,2,3],hands:[[51],[4,6],[0,1,2,3,14],[31]],turn:0,passed:[],table:null};
+ assert.ok(playCards(g,0,[51]));
+ assert.equal(g.turn,2);assert.deepEqual(g.last.skipped,[1]);
+ assert.deepEqual(suggest(g,g.hands[2]),[0,1,2,3]);
+ assert.ok(playCards(g,2,[]));
+ assert.equal(g.turn,1);assert.equal(g.table,null);assert.deepEqual(g.passed,[]);
+ assert.deepEqual(g.order,[0]);
+ assert.ok(playCards(g,1,[4,6]));assert.equal(g.turn,2);
+ assert.ok(playCards(g,2,[0,1,2,3]));assert.equal(g.turn,2);
+ assert.ok(playCards(g,2,[14]));assert.deepEqual(g.order,[0,1,2,3])
+});
+
+test('Pool preview stops at the first ball, a soft touch without a rail is a foul',async()=>{
+ const {aimContact,placeCue}=await import('../public/pool-physics.js');
+ const g=rack();
+ const hit=aimContact(g,1,0);
+ assert.equal(hit.x,584);assert.equal(hit.target.id,1);assert.equal(hit.legal,true);
+ g.group=1;assert.equal(aimContact(g,1,0).legal,false);
+ g.group=0;g.balls[0].x=581;
+ strike(g,7,0);
+ while(g.rolling)physics(g);
+ assert.equal(g.first,1);assert.equal(g.turn,1);assert.ok(g.inHand);
+ assert.equal(placeCue(g,13,13),false);assert.equal(placeCue(g,200,200),true)
+});

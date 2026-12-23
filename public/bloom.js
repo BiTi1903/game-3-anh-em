@@ -6,6 +6,7 @@ import {blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-
 import {portrait3d} from './doll.js';
 import {offscreen} from './preview-queue.js';
 import {frameBudget} from './frame-budget.js';
+import {highRefreshCap} from './render.js';
 import {paintLand,boardEdge,tone} from './bloom-scenery.js';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
@@ -340,7 +341,7 @@ export function bloomGame(){
    if(oldTime!==seconds){timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');oldTime=seconds}
   }
   // Screens above 60 Hz get 60 pictures, which halves the work on them.
-  const pacing=frameBudget({floor:1,emergencyFloor:1});
+  const pacing=frameBudget({max:highRefreshCap(),floor:1,emergencyFloor:1});
   function loop(now){
    if(paused){last=now;frame=requestAnimationFrame(loop);return}
    if(!pacing.due(now)){frame=requestAnimationFrame(loop);return}

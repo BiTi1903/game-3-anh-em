@@ -83,7 +83,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
  const {tend,petLevel}=await import('../public/farm.js');
  let u=player({farm:{nursery:2,hatched:[1]}}),t=1000;
  const plot=(i,c=0)=>tend(u,1,'plot',i,c,t);
- assert.ok(plot(0));assert.ok(!plot(0));t+=14999;assert.ok(!plot(0));
+ assert.ok(plot(0));assert.ok(!plot(0));t+=17999;assert.ok(!plot(0));
  u=player(JSON.parse(JSON.stringify(u)));t++;assert.ok(plot(0));
  assert.ok(offer(u,32,1).owned);assert.equal(u.farm.stock[0],1);
  assert.ok(tend(u,1,'meal',0));assert.equal(u.farm.food,0);
@@ -94,9 +94,9 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
   if(j===1){
    assert.ok(tend(u,1,'sprinkle',0,0,t));assert.ok(!tend(u,1,'sprinkle',0,0,t));
    assert.ok(!u.farm.plots[1].watered);
-   assert.equal(u.farm.plots[0].ready,t+90000)
+   assert.equal(u.farm.plots[0].ready,t+108000)
   }
-  t+=180000;
+  t+=216000;
   if(u.farm.plots.length<6)assert.ok(!tend(u,1,'collect',0,0,t));
   for(let i=0;i<3;i++)assert.ok(plot(i));
   while(petLevel(u,1)<10&&u.farm.stock[2])assert.ok(tend(u,1,'meal',2,0,t))
@@ -104,7 +104,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills wi
  assert.equal(evolution(u,1),9);assert.equal(petLevel(u,1),10);assert.equal(petLevel(u,2),1);
  assert.equal(u.farm.plots.length,9);assert.ok(u.farm.plots.slice(0,3).every(p=>p.ready>t));assert.ok(!offer(u,32,12).owned&&!offer(u,32,13).owned);
  assert.ok(tend(u,1,'replant',0,0,t));
- t+=180000;
+ t+=216000;
  assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
  assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
  assert.equal(u.coins,0);assert.equal(u.xp,0)
@@ -130,7 +130,7 @@ test('Harvest preserves ripe crops at capacity, spends real stock on orders and 
  assert.equal(u.farm.stars,9);
  assert.ok(tend(u,1,'upgrade'));
  assert.equal(capacity(u.farm),36);
- assert.equal(u.farm.stars,3);
+ assert.equal(u.farm.stars,1);
  assert.ok(!tend(u,1,'upgrade'))
 });
 
@@ -142,38 +142,38 @@ test('The bakery finishes jobs in order across reloads and grants each portion o
  for(let j=0;j<3;j++)assert.ok(act('cook',1000));
  assert.ok(!act('cook',1000));
  assert.equal(u.farm.stock[0],2);
- assert.deepEqual(u.farm.queue.map(j=>j.ready),[16000,31000,46000]);
+ assert.deepEqual(u.farm.queue.map(j=>j.ready),[19000,37000,55000]);
  u=player(JSON.parse(JSON.stringify(u)));
- assert.ok(!act('take',15999));
- assert.ok(act('take',16000));
- assert.equal(u.farm.food,5);
- assert.ok(!act('take',16000));
- assert.ok(act('take',46000));
- assert.equal(u.farm.food,15);
- assert.ok(!act('take',47000))
+ assert.ok(!act('take',18999));
+ assert.ok(act('take',19000));
+ assert.equal(u.farm.food,2);
+ assert.ok(!act('take',19000));
+ assert.ok(act('take',55000));
+ assert.equal(u.farm.food,6);
+ assert.ok(!act('take',56000))
 });
 
 test('Advanced eggs require two trained pets, trips keep their original pet, and both survive save and reload',async()=>{
  const {player}=await import('../public/player.js');
  const {tend}=await import('../public/farm.js');
  const {validEconomy}=await import('../worker/economy.js');
- const before=player({farm:{nursery:2,hatched:[1,2],harvests:6,fed:{1:2},stars:4,stock:[0,0,0,0,0,0,1]}});
+ const before=player({farm:{nursery:2,hatched:[1,2],harvests:9,fed:{1:2},stars:6,stock:[0,0,0,0,0,0,1]}});
  let u=structuredClone(before);
  const act=(op,t=0,id=1)=>tend(u,id,op,op==='breed'?5:0,0,t);
  assert.ok(!act('breed'));
  assert.ok(!act('helper',0,14));
  assert.ok(tend(u,2,'meal',6,0,0));
  assert.ok(act('breed'));assert.ok(!act('breed'));
- assert.equal(u.farm.stars,2);
+ assert.equal(u.farm.stars,1);
  assert.ok(act('travel'));assert.ok(!act('travel',0,2));
  u=player(JSON.parse(JSON.stringify(u)));
- assert.ok(!act('hatch',59999));assert.ok(act('hatch',60000));
+ assert.ok(!act('hatch',107999));assert.ok(act('hatch',108000));
  assert.equal(u.farm.helper,2);assert.equal(u.farm.trip.id,1);
  for(const id of [1,2,6])assert.ok(offer(u,32,id).owned);
- assert.ok(!act('hatch',60001));assert.ok(!act('breed',60001));
- assert.ok(!act('return',119999,6));assert.ok(act('return',120000,6));
+ assert.ok(!act('hatch',108001));assert.ok(!act('breed',108001));
+ assert.ok(!act('return',143999,6));assert.ok(act('return',144000,6));
  assert.equal(u.farm.helper,1);
- assert.equal(u.farm.stars,4);assert.ok(!act('return',120001,6));
+ assert.equal(u.farm.stars,3);assert.ok(!act('return',144001,6));
  assert.ok(validEconomy(u,before))
 });
 
@@ -200,12 +200,13 @@ test('Pet diets and simultaneous island jobs remain independent across saves and
  const {gardenState,tend,crops,eggs,petWork,homeFor,shiftFor,jobTarget,habitats,islandPrize}=await import('../public/farm.js');
  const {petDiet}=await import('../public/pet-traits.js');
  const {validWorld}=await import('../worker/world.js');
- const now=Date.now();
+ const {foodRule}=await import('../public/fish-food.js');
+ const now=Date.now(),digest=8*3600000;
  for(const {pet,need} of eggs){
   const foods=petDiet(pet);
   assert.ok(foods.length>=1&&foods.length<=2&&new Set(foods).size===foods.length);
   assert.ok(foods.some(i=>crops[i].need<=need));
-  const base={islandSeason:1,farm:gardenState({nursery:2,hatched:[pet],harvests:240,food:9,stock:crops.map(()=>1)})};
+  const base={islandSeason:1,farm:gardenState({nursery:2,hatched:[pet],harvests:240,food:9,foodRule,stock:crops.map(()=>1)})};
   for(const index of foods){
    const u={...structuredClone(base),_steps:[]};
    assert.ok(tend(u,pet,'meal',index,0,now));
@@ -226,14 +227,14 @@ test('Pet diets and simultaneous island jobs remain independent across saves and
  assert.ok(tend(u,1,'work',0,0,now));
  assert.equal(tend(u,1,'meal',0,0,now),false);
  assert.ok(tend(u,3,'meal',0,0,now));
- assert.equal(tend(u,3,'meal',0,0,now+29999),false);
- assert.ok(tend(u,3,'meal',0,0,now+30000));
+ assert.equal(tend(u,3,'meal',0,0,now+digest-1),false);
+ assert.ok(tend(u,3,'meal',0,0,now+digest));
  assert.equal(u.farm.fed[3],65);
  assert.equal(shiftFor(u.farm,1).id,1);
  assert.equal(u.farm.stock[0],1);
  // A legacy shift can overlap a new, shorter shift. The player can claim
  // either one first, without the helper taking credit for a different pet.
- const previous={islandSeason:1,farm:{nursery:2,harvests:9,stock:[2],hatched:[1,2,3],fed:{3:65},
+ const previous={islandSeason:1,farm:{nursery:2,harvests:9,foodRule,stock:[2],hatched:[1,2,3],fed:{3:65},
   homes:[{id:1,level:1,ready:now+60000},null,null,null]}};
  const actor={...structuredClone(previous),_steps:[]};
  actor.farm=gardenState(actor.farm);

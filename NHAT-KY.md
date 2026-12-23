@@ -16,6 +16,202 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bài kiểm tra mới: `tests/dismiss.test.mjs`.
 - Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, Safari, ứng dụng Android. Không thay APK, không đổi bản lưu.
 
+## 23/12/2026 · Mở Pet và cá từ phẩm Hiếm trở lên khó hơn 50% (PR 26)
+
+- **Pet (`public/pet-traits.js`, `public/pet-trials.js`).** 28 trứng từ phẩm Hiếm: sao và thời gian ấp nhân 1,5. Thám hiểm, ca làm, giao hàng, Pet thức tỉnh nhân 1,5 rồi làm tròn. Bố mẹ cần thêm 1 cấp (yêu cầu cấp 2 giữ nguyên, tối đa cấp 10).
+- **Điểm vườn** tăng theo thời gian trồng, không theo con số, vì điểm về sau tốn nhiều giờ trồng hơn. Ví dụ 24 thành 28, 72 thành 86, 240 thành 336, mỗi mốc đều tốn khoảng 1,5 lần thời gian.
+- **Cá (`public/aquarium.js`).** 24 loài từ phẩm Hiếm: giá mua, phí ghép đôi, thời gian ấp nhân 1,5, vỏ ốc nhân 1,5 rồi làm tròn. Ba lần nâng bể đầu, vốn để mở phẩm, từ 105, 265, 625 thành 158, 398, 938 ngọc. Lần thứ tư giữ 1.320.
+- **Giữ nguyên:** phẩm thấp nhất, Pet và cá đã có, trứng đang ấp, phẩm của từng loài, giá bán cá, chi phí nâng bậc và tiến hóa.
+- Bảng số trong code vẫn ghi số gốc. Mức tăng nằm ở `rareEffort` trong `public/farm-catalog.js`, loài mới thêm vào bảng tự tăng theo.
+- Đã chạy lint, build, 6 kịch bản giao diện và các tệp test liên quan. 15 test khác trong 13 tệp đó đã hỏng sẵn trên `main` từ đợt tăng 20%, chưa sửa. Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 23/12/2026 · Chia Xếp hạng thành BXH Game và BXH Đảo (PR 25)
+
+- **Hai phần trong Xếp hạng (`public/duels.js`, `public/duels.css`).** BXH Game giữ nguyên các bảng cũ và thêm bảng Vườn Hộ Vệ. BXH Đảo có ba bảng: Đảo Mây, Đảo Pet, Đảo San Hô. Bản chơi trên máy cũng có hai phần này.
+- **Cách xếp BXH Đảo (`worker/ranked.js`).** Đảo Mây theo điểm vườn rồi số đơn đã giao. Đảo Pet theo số Pet rồi tổng cấp Pet. Đảo San Hô theo số loài cá đã gặp rồi cấp bể. Người chưa mở đảo nào kể từ khi các đảo bắt đầu lại thì chưa có hạng.
+- **Vườn Hộ Vệ** xếp theo `guardBest` (số đợt ở Vườn vô tận) rồi `guardBestTime` (giây). Bảng trống cho tới khi bản Vườn Hộ Vệ mới ghi hai số này.
+- Không đổi bản lưu hay cấu trúc cơ sở dữ liệu. Kiểm tra bằng test xếp hạng và Chromium với tài khoản giả, màn hình dọc và ngang. Chưa kiểm tra: dữ liệu thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 23/12/2026 · Sửa lỗi P0 đồng bộ dữ liệu (401/409/422), lỗi Admin cá + hoàn tác hồ sơ & rò rỉ WebGL Thời trang (đẩy thẳng main, không có PR)
+
+- **Chống mất dữ liệu khi đồng bộ 401/409/422 (`public/save-merge.js`, `public/profile.js`).**
+  - Hết phiên đăng nhập (401) khi còn thay đổi chưa gửi (`dirty`) vẫn giữ bản lưu tạm cục bộ để tự gộp khi đăng nhập lại thay vì xóa trắng.
+  - Xung đột 409 dùng `mergePartial` để giữ nguyên các nhóm thay đổi độc lập không đụng nhau (tên nhân vật, trang phục, tay bếp, giao dịch…) thay vì bỏ toàn bộ thay đổi cục bộ.
+  - Tự phục hồi 422 báo trạng thái trung thực (*"Đã khôi phục theo bản chuẩn máy chủ"*) thay vì báo nhầm đã lưu, đồng thời tự thử lại sau 8 giây nếu rớt mạng lúc đang phục hồi để không bị kẹt ở *"Đang lưu…"*.
+- **Sửa lỗi Admin cá, thêm Vườn Hộ Vệ & hoàn tác hồ sơ người chơi (`worker/admin.js`, `worker/settings.js`, `admin/app.js`).**
+  - Chừa sẵn 1 chỗ khi bể cá đang ấp trứng (`tank.egg`) để tránh tặng thành 20 cá + 1 trứng → nở ra con thứ 21 bị mất khi tải lại.
+  - Không cho xóa cá khiến bể không còn con nào đang hoạt động (luôn giữ tối thiểu 1 con không đi lặn); hiển thị trạng thái `(lặn)` và `★` hiếm trên từng thẻ cá.
+  - Chi tiết hóa nhật ký Admin (ghi rõ `#key`, bậc, hiếm của cá; `[key]` trang phục; `(#id)` Pet), tự lưu snapshot trước khi sửa hồ sơ và thêm nút **Hoàn tác** (`undoPlayer`) trong Lịch sử.
+  - Bổ sung `guard: 'Vườn Hộ Vệ'` vào danh sách tính năng quản lý trong Admin (`worker/settings.js`).
+- **Sửa rò rỉ bộ lắng nghe WebGL ở Thời trang (`public/doll.js`).** Gỡ `webglcontextlost` listener và `clearTimeout(rescue)` trong `dispose()` khi đóng phòng thử đồ để không tích lũy listener qua nhiều lần mở.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Thêm xóa vật phẩm/Pet/Cá trong Admin & tăng +20% độ khó các map và Pet (đẩy thẳng main, không có PR)
+
+- **Xóa vật phẩm trong Admin (`worker/admin.js`, `admin/app.js`, `admin/style.css`).** Bổ sung nút đánh dấu xóa (`revoke`, `revokePets`, `revokeFish`) cho từng Trang phục đang sở hữu (tự gỡ khỏi `look`/`handStyle`), từng Pet (tự gỡ khỏi đảo/trợ thủ/chuyến đi) và từng con Cá trong bể (luôn giữ tối thiểu 1 con).
+- **Tăng +20% độ khó các map & Pet (`public/farm-catalog.js`, `public/farm.js`, `public/pet-traits.js`, `public/aquarium.js`).** Tăng +20% thời gian trồng cây & nấu công thức, điểm vườn lên tầng sau 6 chậu đầu, chi phí nâng kho/lò/máy ép/tầng vườn, chi phí sao & thời gian ấp trứng Pet, chi phí thức tỉnh (`25 → 30`), thời gian làm việc trên đảo & thám hiểm, giá mua cá, giá nâng bể cá (`[105, 265, 625, 1320]`), thời gian lặn và lai tạo cá (vẫn giữ nguyên mốc cấp 10 của Pet để không hạ cấp Pet đã thức tỉnh của người chơi cũ).
+- Cập nhật kỳ vọng số liệu tương ứng ở `tests/cloud-farm.test.mjs`, `tests/pets.test.mjs`, `tests/progress.test.mjs`. Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Cơ chế game online (1 phiên/tài khoản, tự lưu 100%) & mở rộng trang Admin tặng Pet, Cá, khôi phục bản cũ (đẩy thẳng main, không có PR)
+
+- **1 tài khoản chỉ online 1 thiết bị (`worker/access.js`, `worker/profiles.js`, `public/profile.js`, `public/island.js`).** Khi thiết bị mới đăng nhập (`load`), máy chủ ghi mốc `login:<id>` để thu hồi ngay phiên cũ; thiết bị cũ tự ngắt phòng/chat/mic và hiện bảng thông báo *"Phiên đăng nhập đã kết thúc"* (nút *Đăng nhập lại*), tránh 2 máy ghi đè mất dữ liệu nhau.
+- **Tự lưu & đồng bộ 100%, bỏ hết nút lưu/đồng bộ tay (`public/profile.js`).** Tự gửi bản lưu sau 300 ms, tự đồng bộ máy chủ mỗi 15 giây / khi quay lại tab / khi về sảnh, tự gộp hoặc tự lấy bản chuẩn máy chủ khi lệch bản (409/422) mà không còn kẹt trạng thái bắt người chơi bấm chọn bản.
+- **Mở rộng trang Admin (`worker/admin.js`, `admin/app.js`, `admin/style.css`).** Bổ sung mục **Tặng Pet** (đủ 32 loài), **Tặng Cá** (đủ 30 loài, tối đa 20 con/bể), **Khôi phục vườn, Pet & cá cũ** (khi tài khoản có `islandArchive`), cùng ô chỉnh **Điểm vườn** và **Cấp bể cá (0–4)**.
+- Cập nhật kịch bản kiểm tra 2 thiết bị ở `scripts/check-devices.mjs`. Chưa kiểm tra: 2 điện thoại thật đăng nhập cùng lúc trên mạng thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Tự động đồng bộ máy chủ nhanh hơn & tự phục hồi khi lệch bản lưu 422 (đẩy thẳng main, không có PR)
+
+- **Tự động đồng bộ máy chủ (`public/profile.js`).** Rút chu kỳ tự kiểm tra bản mới từ máy chủ xuống 15 giây khi ở sảnh (thay vì 90 giây), tự đồng bộ khi quay lại cửa sổ game (`focus`) hoặc vừa thoát trận/đóng bảng về sảnh.
+- **Tự phục hồi lỗi 422 không cần bấm tay.** Khi bản lưu cục bộ bị lệch luật/bản cũ khiến máy chủ trả 422, game tự sao lưu tạm bản chưa đồng bộ (`.previous`) rồi tự kéo bản chuẩn từ máy chủ ngay khi về sảnh (không khóa cứng đồng bộ mãi mãi như trước), trong khi xung đột sửa cùng một mục trên 2 máy (409) vẫn giữ cơ chế hỏi để không ghi đè mất dữ liệu.
+- Chưa kiểm tra: dữ liệu thật trên D1 của tài khoản người chơi (máy AI không có quyền/token truy cập D1 thật), điện thoại thật, iPhone, APK Android. Không thay APK.
+
+## 22/12/2026 · Trả âm thanh về bản gốc (đẩy thẳng main, không có PR)
+
+- Khôi phục Web Audio của dcafd2a, bỏ hai đợt phối âm ngoài và nhạc nền từng khu. Giữ Vườn Hộ Vệ, không thay đổi dữ liệu người chơi.
+- Kiểm tra tổng hợp âm thanh bằng Chromium. Chưa nghe trên loa điện thoại thật.
+
+## 22/12/2026 · Làm dịu âm nút và thay giọng Pet (đẩy thẳng main, không có PR)
+
+- Cố định 9 tiếng nút theo chức năng, giảm âm cao và hạn chế chồng tiếng khi chạm nhanh. Thêm 11 bản thu động vật, dùng tiếng rừ rừ khi vuốt mèo và giữ giọng dự phòng khi mất mạng. Nguồn và giấy phép có trong Cài đặt.
+- Kiểm tra bằng Web Audio trên Chromium. Chưa nghe thử trên loa điện thoại và tai nghe thật.
+
+## 22/12/2026 · Vườn Hộ Vệ (đẩy thẳng main, không có PR)
+
+- Thêm trò chơi đơn trong Chọn trò → Thư giãn. Dùng hình nông sản và Mochi của game, 4 làn, 3 màn, 5 cây, nâng cấp và kỹ năng Pet. Nắng và tiến độ chỉ dùng trong lượt chơi.
+- Kiểm tra luật thắng thua, chi phí, tạm dừng và thao tác trên Chromium mô phỏng màn hình dọc, ngang. Chưa đo FPS trên điện thoại thật.
+
+## 22/12/2026 · Âm thanh tương tác, tiến hóa Pet và nhạc theo khu vực (đẩy thẳng main, không có PR)
+
+- Phối 56 mẫu CC0 với hiệu ứng Web Audio. Ghi nguồn và tên tệp gốc trong AUDIO.md. Game giải mã một gói âm thanh khoảng 220 KiB, có tiếng tổng hợp dự phòng khi mất mạng hoặc tải chậm.
+- 32 loài Pet thay đổi giọng theo cấp và mốc riêng. Tách tiếng vuốt, chải, tắm, ăn, chơi, nở trứng, lên cấp, tiến hóa và thức tỉnh. Xem lại từng giai đoạn trong hồ sơ có âm thanh theo đúng hình thái.
+- Thêm nhạc theo khu vực, giảm nhạc khi Pet lên tiếng. Bổ sung phản hồi khi chạm, thử đồ, mua bán, chăm vườn, nuôi cá, nấu ăn và chơi các trò. Dùng các thanh âm lượng sẵn có, giảm tiếng chồng khi chạm nhanh.
+- Kiểm tra 120 ca liên quan, Chromium ngang và dọc, tín hiệu đầu ra Web Audio, tắt tiếng từng kênh hiệu ứng và Pet, phát lại tiến hóa Mèo cam trên dữ liệu thử. Chưa đánh giá bằng loa và tai nghe trên điện thoại thật hoặc cuộc gọi nhiều người. Giữ nguyên APK.
+
+## 22/12/2026 · Trailer lần đầu, Tiến lên đủ hạng và lượt 20 giây (đẩy thẳng main, không có PR)
+
+- Khôi phục tự chiếu trước đăng nhập lần đầu theo trình duyệt. Nếu máy chặn tự phát có tiếng, chạm vào phim để bật tiếng. Giữ biểu tượng xem lại, mốc bỏ qua 10 giây và đường vào thẳng khi có lời mời, phiên đã lưu, tùy chọn giảm chuyển động hoặc tiết kiệm dữ liệu.
+- Tiến lên đánh tới khi chỉ còn một người giữ bài. Viền sáng trên bộ gợi ý, bấm Đánh để dùng hoặc chọn lại. Bàn tự bỏ khi không thể chặn, báo lý do, xử lý lượt kế sau khi người giữ cái hết bài và hiển thị thứ hạng. Người đã hết bài có thể rời mà không hủy ván của người còn lại.
+- Tiến lên, bida và caro cùng dùng lượt 20 giây. Bida tính giờ từ lúc bi dừng. Có đường ngắm, điểm tiếp xúc, màu báo đúng nhóm, luật chạm băng và quyền đặt bi trắng sau lỗi hoặc hết giờ. Máy chủ kiểm tra vị trí trước khi nhận cú đánh. Chuyển bảng điều khiển sang cạnh bàn ở màn ngang rộng.
+- Khi chơi, nút loa và mic nằm trong Chat, có dấu trạng thái trên nút mở Chat. Rút gọn nhắc nhập tin trên màn nhỏ.
+- Kiểm tra Chromium ngang và dọc, bàn PvP ba trình duyệt với SQLite riêng, mô phỏng 900 ván bài và kiểm tra lượt hết giờ. Chưa thử trên iPhone, WebView Android và cuộc gọi mic giữa điện thoại thật. Không thay APK.
+
+## 22/12/2026 · Mở trailer có tiếng từ màn đăng nhập (đẩy thẳng main, không có PR)
+
+- Bấm biểu tượng phim cạnh logo để tải và xem trailer dọc hoặc ngang. Không tự phát khi vào game. Ẩn điều khiển, chặn tua và chỉ hiện chữ “Bỏ qua” khi đã phát được 10 giây. Kết thúc phim giữ nguyên nội dung đang nhập.
+- Bỏ nút “Chơi trên máy” trên màn đăng nhập. Giữ đường dẫn trực tiếp và dữ liệu chơi cục bộ.
+- Khắc phục trường hợp đóng phim sau 3,2 giây chờ dữ liệu. Thêm bản 480p và 720p từ bản gốc 4K cho cả hai chiều. Chọn theo mạng và màn hình, hạ chất lượng tại vị trí đang xem khi bị khựng. Nếu không phát được thì trả lại biểu mẫu kèm thông báo.
+- Đã thử Chromium với 7 kích thước màn hình, mô phỏng chậm 4,5 giây trước khi nhận dữ liệu, mạng 0,85–10 Mbps và đổi tốc độ giữa phim. Chưa kiểm tra Safari trên iPhone hoặc WebView Android thật. Không thay APK.
+
+## 22/12/2026 · Phim mở đầu 4K và ảnh kết trên mây (đẩy thẳng main, không có PR)
+
+- Dựng lại phim bằng model, camera và bố cục riêng ở 3840 × 2160 và 2160 × 3840. Giữ 18,5 giây ở 30 hình/giây. Từ giây 16, chỉ còn tranh cối xay gió trên mây và câu “Bạn đã sẵn sàng chưa?”. Các tranh nền dùng độ chi tiết sẵn có trong game.
+- Tạo thêm hai bản Full HD từ khung hình 4K. Trình phát ưu tiên 4K khi phần hình hiển thị vượt Full HD và kết nối đủ nhanh. Trình duyệt có thể bỏ qua nguồn 4K không hỗ trợ hoặc không mở được để phát Full HD. Giữ cờ đã xem, nút bỏ qua và quy tắc không tải phim khi người chơi quay lại.
+- Bổ sung kiểm tra độ phân giải thực, số bản được tải, mạng chậm và dự phòng khi thiếu tệp 4K trong `scripts/check-welcome-film.mjs`. Chưa xác minh trên máy Android, iPhone và mạng di động thật. Giữ nguyên APK và dữ liệu người chơi.
+
+## 22/12/2026 · Thêm nút Đăng xuất ở Cài đặt/Hồ sơ & bật lại bấm trực tiếp vào Pet trên đảo (đẩy thẳng main, không có PR)
+
+- **Thêm nút Đăng xuất dễ tìm.** Bổ sung nút `Đăng xuất` (hoặc `Đăng nhập online` khi đang chơi trên máy) vào cuối bảng **Cài đặt** (`public/preferences.js`) và bảng **Hồ sơ người chơi** (`public/island.js`), song song với mục Tài khoản ở góc sảnh; sửa `signout` ở `public/profile.js` để vẫn đăng xuất mượt ngay cả khi phiên đã hết hạn.
+- **Bật lại bấm trực tiếp vào Pet trên Đảo Pet.** Đổi các `.wanderer` trên đảo từ `<span aria-hidden="true">` thành nút `<button data-farm="resident">` (`public/pet-farm.js`) và bật lại `pointer-events: auto; cursor: pointer` (`public/touch.css`) để bấm thẳng vào bất kỳ Pet nào đang đi dạo trên đảo là mở bảng thông tin/chăm sóc ngay, trong khi chạm đất trống vẫn gọi Pet lại như cũ. Cập nhật kiểm tra UI ở `scripts/check-release-ui.mjs` và `scripts/check-ui.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Phim Đảo Bí Ẩn trước lần đăng nhập đầu tiên (đẩy thẳng main, không có PR)
+
+- Dựng hai góc máy riêng cho màn dọc và ngang, mỗi phim 18,5 giây ở 30 hình/giây. Dùng bốn bộ Hào Quang, pet cấp 10 đã thức tỉnh ở bậc Thần thoại, bể 20 cá, thu hoạch, mê cung, bida và đấu súng. Nhạc và hiệu ứng âm thanh được tạo riêng cho phim.
+- `public/profile.js` và `public/welcome-film.js` phát một lần trên trình duyệt trước khi hiện biểu mẫu. Có bật/tắt tiếng, bỏ qua, thoát bằng Esc và nút xem khi máy chặn tự phát. Lỗi tải hoặc phát bị đứng sẽ trả về đăng nhập. Bỏ qua với link mời, chơi trên máy, phiên đã nhớ, chế độ tiết kiệm dữ liệu hoặc giảm chuyển động.
+- `public/intro/` nằm ngoài danh sách tải tài nguyên của game. Chỉ yêu cầu một bản theo chiều màn hình lúc bắt đầu. Xoay máy vẫn giữ toàn khung và vị trí phát. Trạng thái đã xem dùng khóa riêng, không thay đổi dữ liệu nhân vật.
+- Kiểm tra bằng Chromium với bản Pages cục bộ ở cả hai chiều, `node --test scripts/check-welcome-film.mjs` sau khi build, và kiểm tra chức năng đăng nhập bằng SQLite riêng. Chưa thử trên Safari iPhone, Android WebView thật hoặc mạng di động. Giữ nguyên APK.
+
+## 22/12/2026 · Đổi nút thành "Chat", sửa thiếu popup chat & tách loa nghe độc lập với mic (đẩy thẳng main, không có PR)
+
+- **Đổi nút thành "Chat".** Đổi nhãn và biểu tượng nút `.plazaToggle` (`public/plaza.js`) và `#gameChatToggle` (`public/game-chat.js`) thành biểu tượng bong bóng chat + chữ `Chat` ở cả sảnh lẫn trong phòng (vẫn giữ màu vàng nổi bật khi đang ở trong phòng).
+- **Sửa các trường hợp thiếu popup chat.** `public/game-chat.js` đưa `#gameChatPop` lên lớp trên cùng của hộp thoại đang mở (`dialog[open]`) nên không còn bị ẩn khi đang mở Trang phục, Cửa hàng, Phòng chờ hay Sổ cá; lọc bỏ lời mời/tin nhắn gửi riêng người khác ngay trong `findLast` để không nuốt mất tin chat thật; gọi `animation.play()` khi tin mới đến liên tiếp; luôn hiện popup khi gửi câu nhanh/sticker; truyền trạng thái `lobbyOpen` từ `public/plaza.js` để tránh đè lên khung chat sảnh đang mở.
+- **Tách Loa nghe và Mic nói độc lập.** `public/voice.js` và `public/game-chat.css` thêm nút **Loa** (mặc định bật khi vào phòng, lưu `anh3.voiceSpk`) tự động kết nối kênh nghe của phòng không cần xin quyền mic, giúp ai bật mic thì nói còn người kia chỉ cần bật loa là nghe được ngay; giữ nguyên kết nối nghe khi tắt mic hoặc từ chối quyền mic, tự mở khóa `AudioContext` khi chạm màn hình.
+- Chưa kiểm tra: 2 điện thoại thật nói chuyện trực tiếp trên mạng 4G/Wi-Fi, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Sửa đồng bộ chat nhanh, lời mời, mở mic ổn định hơn & phóng to popup chat (đẩy thẳng main, không có PR)
+
+- **Đồng bộ chat nhanh & lời mời.** Rút chu kỳ đồng bộ ở `public/plaza.js` (1,1 giây khi đang mở chat/chọn bạn, 1,5 giây trong phòng, 2,5 giây ở sảnh thay vì 5–12 giây), tự gọi đồng bộ ngay khi mở khung chat, quay lại tab/ứng dụng hoặc có mạng lại, theo dõi thêm `#tableGames` và `#modal`. Sửa `post()` không bỏ sót tin khi vừa đổi phòng. Sửa `public/room-invites.js` nhận lời mời gửi sát lúc vừa vào sảnh và không bị kẹt hàng đợi "Xin vào phòng" (`handledAsks`). Tăng số lần thử ghi đồng thời lên 8 và làm mới trạng thái online mỗi 12 giây ở `worker/social.js`.
+- **Sửa mở mic chập chờn & đồng bộ số người.** `worker/voice.js` loại bỏ socket đang đóng/bị thay thế khỏi số lượng phòng ngay lập tức, hạ chu kỳ kiểm tra ghế xuống 8 giây (khớp ping 9 giây từ client để người tắt mic/nghe không bị đá nhầm) và nới trần burst lên 26 gói/giây. `public/voice-processor.js` sao chép buffer trước khi gửi tránh ghi đè gói âm thanh và hạ ngưỡng nhận giọng (`0.0045`) giảm đứt chữ. `public/voice.js` thêm tự nối lại WebSocket khi mạng chập chờn (tối đa 4 lần), tự đánh thức `AudioContext`, bộ đệm chống giật 80–420 ms kèm làm mượt đầu gói, ngõ nối tắt tiếng tránh vọng cục bộ, giữ thoại 15 giây khi lỡ ẩn tab và đặt `#voiceBar` lên lớp trên cùng khi đang mở `#modal`.
+- **Popup chat to dài hơn.** Nới rộng và cao hơn khung `#gameChat` (`420×490`), `#plazaChat .plazaPanel` (`430×540`) và thông báo nổi `#gameChatPop` (tối đa `520px`, hiện 3 dòng trong 5,5 giây) kèm viền và chữ rõ hơn ở `public/game-chat.css`, `public/game-chat.js`.
+- Chưa kiểm tra: 2 điện thoại thật nói chuyện trực tiếp trên mạng 4G/Wi-Fi, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Bỏ video xem trước, mở khóa 90 FPS, đồng bộ giao diện & tối ưu Đảo San Hô (đẩy thẳng main, không có PR)
+
+- **Bỏ video xem trước.** Gỡ 6 clip xem trước 5 giây, `public/clips.js`, `public/clips.css`, `scripts/check-clips.mjs` và các lời gọi ở `public/index.html`, `public/island.js`, `public/pet-farm.js`, `public/preferences.js`.
+- **Mở khóa 90 FPS.** Thêm `highRefreshCap()` trong `public/render.js` và nối `max: highRefreshCap()` vào `frameBudget` ở `public/scene-surface.js`, `public/avatar-stage.js`, `public/play.js`, `public/maze.js`, `public/restaurant.js`, `public/hand-room.js`, `public/photo.js`, `public/booth.js`, `public/bloom.js` để thiết bị mạnh tự động nâng lên 90 FPS và hạ về 60 FPS nếu khựng.
+- **Đồng bộ giao diện & viền nút.** Bổ sung viền rõ (`1.5px`), căn đều chữ/kích thước nút cho Đơn vườn, Tàu mây (3 cột đều), Đạo cụ tăng tốc (lưới 3 cột + icon sao/phần ăn), Bảng xếp hạng (lưới 2×4 / 4×2 đối xứng) và hộp thoại Đảo San Hô (`public/islands.css`, `public/farm.css`, `public/touch.css`, `public/duels.css`, `public/island-theme.css`, `public/lagoon.css`, `public/pet-farm.js`).
+- **Icon cám ở Đảo San Hô.** Nâng cấp icon `.r-feed` và hiển thị icon cám kèm số lượng ở thanh trên cùng lẫn ví trong sổ cá (`public/fish.js`, `public/touch.css`, `public/islands.css`).
+- **Cá bơi êm hơn & biểu hiện khi đói.** Kéo dài hành trình bơi và ưu tiên bơi thẳng thay vì quay đầu giữa bể (giảm >50% lần xoay) ở `public/reef.js`; cá đói nhiều bơi chậm, nổi lên gần mặt nước và hiện bong bóng suy nghĩ hình cám (đỏ + `!` khi đói lả) ở `public/reef.js`, `public/lagoon.css`.
+- **Giao diện & logic Lai tạo cá.** Tự chọn cá bố/mẹ cấp 2 đủ điều kiện, bổ sung thanh chọn cá bố/mẹ trực tiếp ngay trong tab Lai tạo (`breedPick`), sắp xếp cặp sẵn sàng và công thức lai loài mới lên đầu kèm thẻ nhận diện (`public/fish.js`, `public/lagoon.css`).
+- **Đàn cá & Nâng bậc.** Bỏ 2 bộ lọc "Đến bữa" và "Hiếm" ở Đàn cá (giữ "Tất cả" và "Nâng bậc"), thiết kế lại thẻ Nâng bậc với tiến trình 5 bậc, quyền lợi bậc kế tiếp và danh sách điều kiện đạt/thiếu rõ ràng (`public/fish.js`, `public/fish-guide.js`, `public/touch.css`, `public/lagoon.css`, `scripts/check-ui.mjs`).
+- Chưa kiểm tra: điện thoại thật, màn hình 90/120Hz phần cứng thật, iPhone, ứng dụng Android, phòng trực tuyến. Không thay APK.
+
+## 22/12/2026 · Cân bằng cám, phần ăn, ngọc và thêm bán cá
+
+[PR 20](https://github.com/BiTi1903/game-3-anh-em/pull/20)
+
+- **Đặt lại cám và phần ăn của mọi người chơi.** Lần đầu bản lưu nạp vào bản này, phần ăn về 20 (người chưa hái cây nào giữ mức đang có, tối đa 20), cám về đầy phần tự hồi theo cấp bể (5–25 viên) và dự trữ về 0. Sao, ngọc, nông sản, món trong kho, cá và Pet giữ nguyên. Số cũ nằm lại trong bản lưu ở `farm.foodBefore` và `aquarium.rations.before`. Dấu đã đặt lại là `farm.foodRule` và `aquarium.rations.rule`, lấy từ `foodRule` trong `public/fish-food.js`, nên mỗi bản lưu chỉ bị đặt lại một lần.
+- **Nguồn cám.** Tự hồi 1 viên mỗi 20 phút thay vì 3 phút, tức 72 viên một ngày. Bể 20 cá ăn khoảng 60 viên.
+- **Nguồn phần ăn** (`public/farm-catalog.js`, `public/farm.js`). Xay trả ít hơn, cây ngắn ngày cần 2–3 cây một mẻ. Món nấu, ca làm trên đảo, thám hiểm, mật dâu và đổi hạt hiếm đều giảm. Thưởng phần ăn khi hái tính theo thời gian cây lớn, phần lẻ cộng dồn ở `farm.crumbs`. Mỗi ca nhận tối đa 8, 10, 15 hoặc 24 phần. Kho thức ăn chứa 100–250 phần theo cấp kho, thiếu chỗ thì chưa xay hay đổi món.
+- **Bốn món ăn** (`dishes` trong `public/fish-food.js`): Cám viên no 8 giờ, Rau vườn 12 giờ, Bánh tảo 18 giờ, Tiệc biển 24 giờ. Trước đây món nào cũng no 6 giờ. Chọn món ngay trên thanh dưới khi đang cho ăn hoặc trong bảng Thức ăn. Cá ăn lại sau một phần tư thời gian no, riêng cá cấp 1 sau 5 phút để lớn nhanh. Từ lúc hết no đến lúc đói lả vẫn là 42 giờ. Sảnh chỉ nhắc "Cho ăn" khi cá đói từ một nửa.
+- **Pet cấp 10** no 8–24 giờ theo nông sản, trước đây ăn lại sau 30 giây. Pet đang lớn ăn như cũ để không chậm lên cấp.
+- **Ngọc theo thời gian** gấp ba: 3–21 ngọc mỗi giờ một cá, trước là 1–7. Vỏ trai chứa 720–6.000 ngọc theo cấp bể, trước là 720 ở mọi cấp.
+- **Bán cá** ở Cửa hàng và trong bảng thông tin cá, có hỏi lại. Giá theo cấp, tối đa khoảng nửa giá mua, cộng thêm khi tiến hóa hoặc ánh kim. Bán được cá trong bể phụ. Không bán được con cuối cùng hoặc con đang lặn.
+- **Mua cá** thì cá rơi từ trên mặt nước xuống rồi mới bơi (`public/reef.js`, `public/tank-view.js`). Máy bật giảm chuyển động thì cá hiện ngay.
+- **Bỏ nút "Cho cả đàn ăn"** và `feedSchool` trong `public/world.js`. Bước `school` trong nhật ký cũ vẫn phát lại được. "Cho cả đảo ăn" ở Đảo Pet giữ nguyên.
+- `worker/world.js`: trang mở từ trước bản này không gửi các dấu mới, máy chủ tự bù từ bản đã lưu để không từ chối lần lưu hồ sơ của họ.
+- Tính thử bằng luật cũ và mới với cùng kịch bản: người chơi vừa (12 cá, 3 lần vào, 40 phút một ngày) từ dư khoảng 6.000 phần ăn mỗi ngày còn dừng ở mức đầy kho 175, ngọc từ khoảng 1.500 lên 3.000 một ngày. Người chơi rất nhiều (20 cá cấp cao, cho ăn mỗi 5 phút suốt 2 giờ) có tổng ngọc giảm khoảng 10% vì cá ăn ít bữa hơn, phần theo thời gian thì tăng 3,5 lần.
+- Bài kiểm tra: sửa kỳ vọng của 28 bài theo số mới, không xóa bài nào. Bài về nút "Cho cả đàn ăn" đổi thành cho từng con ăn. Thêm 4 bài ở `tests/batch-care.test.mjs` và 2 bài ở `scripts/check-islands.mjs`.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, bản lưu thật của người chơi, cân bằng khi nhiều người chơi thật trong vài ngày.
+
+## 22/12/2026 · Đảo Mây, Đảo Pet, Đảo San Hô: nhẹ hơn khi zoom, chọn pet bằng danh sách
+
+[PR 21](https://github.com/BiTi1903/game-3-anh-em/pull/21)
+
+- **Đảo Pet, zoom.** Khung của mỗi pet giữ cố định 100 px, vị trí và độ lớn chỉ đổi bằng `transform` (`public/pet-habitat.js`, `public/farm.css`). Trong lúc chụm hoặc kéo, nền dùng lại bản đã vẽ và pet không được chọn tạm đứng dáng. Cả hai nét lại 150 mili giây sau khi dừng tay.
+- **Đảo Pet, chọn pet.** Chỉ chọn được trong danh sách. Chạm vào pet trên đảo không đổi lựa chọn nữa. Khi có pet được chọn, các pet khác cập nhật dáng mỗi 80 mili giây.
+- **Độ chi tiết.** Bỏ ngưỡng cạnh màn hình 640. Pet đang chọn dùng model đầy đủ khi hiện từ 230 điểm ảnh trên máy đủ sức, trở lại bản gọn khi dưới 190. Cảnh rộng tính theo diện tích hiển thị hoặc mức đồ họa Cao (`wideScene` trong `public/terrain-view.js`).
+- **Ảnh chờ Đảo Pet.** `islandFrame` và `islandPicture` trong `public/terrain-view.js` đặt ảnh chờ đúng khung của camera 3D, nền chờ cùng màu biển. Có thêm bộ ảnh ngang `public/art/haven-wide-0..3.webp`. Dựng lại cả hai bộ bằng `scripts/island-atlas.mjs`.
+- **Đảo San Hô.** Bong bóng di chuyển trong vertex shader, máy không có GPU vẫn tính bằng CPU. Cá cùng loài, cùng dáng dùng chung hình học và xương riêng (`public/reef-models.js`). Model cá đổi ở mức zoom 1,42 khi vào và 1,28 khi ra, nên không đổi qua lại (`public/reef.js`).
+- **Màn ngang thấp.** Danh sách pet xếp hai cột, hiện đủ 8 con. Bảng công cụ của Đảo Mây gọn trong một màn, nút mùa chuyển xuống hàng liên kết (`public/islands.css`, `public/pet-farm.js`).
+- **Hướng dẫn.** Sửa lời nhắc cho cá ăn và chọn pet trong `public/tour.js`, `public/fish.js` và README.
+- Bài kiểm tra đọc độ lớn của pet từ `transform` thay cho chiều rộng, và kiểm tra rằng chạm pet trên đảo không đổi lựa chọn. Thêm bài cho ảnh chờ, bong bóng và hình cá dùng chung.
+- Đo bằng Chromium mô phỏng điện thoại, CPU chậm 4 lần, không có GPU: khi zoom Đảo Pet, thời gian tính bố cục mỗi khung từ khoảng 2,3 còn 1,3 mili giây. FPS gần như không đổi, 57 đến 59 ở cả hai bản. Bể cá không còn gửi lại dữ liệu bong bóng mỗi khung (trước là 12 đến 13 KB).
+- Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, FPS trên GPU thật, iPhone, ứng dụng Android. Không thay APK.
+
+## 22/12/2026 · Thay đồ không đứng hình, nhân vật nhẹ hơn
+
+[PR 24](https://github.com/BiTi1903/game-3-anh-em/pull/24)
+
+- **Thử đồ.** Bộ cũ vẫn cử động trong lúc bộ mới được dựng từng phần nhỏ ở bên cạnh, xong mới đổi. Bấm liên tục thì chỉ làm bộ cuối. Các bộ đang nhìn thấy trên kệ được chuẩn bị trước lúc máy rảnh. Bộ nhớ đệm giới hạn theo dung lượng hình khối: 20 MB, máy yếu 9 MB (`choose`, `scout`, `show` trong `public/avatar-stage.js`, `lookAhead` trong `public/doll.js`). Sảnh và màn tạo nhân vật đổi đồ theo cùng cách. `public/fitting-rig.js` bỏ đi vì mỗi bộ nay có khớp riêng.
+- **Dựng từng phần.** `chefSteps` trong `public/models.js` cùng `finery.js`, `runway.js`, `couture.js`, `voyage.js` là hàm tạo (generator), nghỉ giữa các phần. `chef` vẫn dựng một lần cho chỗ khác.
+- **Ít lần vẽ hơn.** Khoảng 30 ngôi sao lấp lánh của mỗi bộ gộp thành một lưới (`public/sparkle.js`), các mảnh cắt từ cùng một loại vải gộp với nhau (`public/mesh-batch.js`). 92 set: trung vị 39 còn 26 lưới, nhiều nhất 62 còn 48.
+- **Lụa và tóc.** Bỏ MeshPhysicalMaterial, thay bằng Phong có viền sáng (`satin` trong `public/pet-look.js`). Shader ngắn đi 43%. Hình gần như không đổi.
+- **Khớp tay chân.** Tính nhanh hơn khoảng 10 lần trên CPU (`public/skin.js`). Trong bếp, Mê cung và nhóm bạn ở sảnh, cả nhân vật thành một lưới do GPU xoay khớp (`joinRig` trong `public/mesh-batch.js`, bật bằng `studio({skinned:true})`). Trung vị 22 còn 4 lần vẽ mỗi người. Máy không có WebGL vẫn dùng cách cũ.
+- **Mất bộ nhớ đồ họa.** Khi điện thoại thu hồi rồi trả lại, nhân vật trong tủ đồ hiện lại. Nếu không trả lại sau 2,5 giây thì mở phòng thử mới.
+- **Khung nhân vật** trong Thời trang cao hơn khoảng 15% ở màn dọc, rộng hơn khoảng 7% ở màn ngang của điện thoại (`public/studio.css`).
+- **Đo** bằng Chromium giả lập, CPU chậm 4 lần, không tính thời gian GPU. Từ lúc bấm đến khi bộ mới hiện: khoảng 510 còn 155 mili giây. Lần khựng dài nhất: 91 còn 50. Mở Thời trang: không đổi, khoảng 80. Cảnh 8 người đi lại: 236 còn 54 lần vẽ, 4,1 còn 1,8 mili giây JavaScript mỗi khung hình.
+- **Đã đo và không làm.** Đóng gói sẵn từng bộ thành tệp: mở tệp mất 2,6 mili giây so với dựng tại chỗ 3,0, lại phải tải thêm khoảng 68 KB mỗi bộ. Tách ảnh nền tủ đồ ra lớp riêng: ảnh chỉ vẽ lại khi đổi cảnh, mỗi lần dưới 5 mili giây và không nằm trên luồng chính.
+- Bài kiểm tra về phòng thử đồ trong `tests/streaming.test.mjs` viết lại theo cách mới.
+- Không đổi giá, luật hay bản lưu. Chưa kiểm tra: điện thoại thật, GPU thật, iPhone, ứng dụng Android, phòng trực tuyến có bạn bè. Không thay APK.
+
+## 22/12/2026 · Tải sẵn tài nguyên về máy, cập nhật chỉ tải phần đã đổi
+
+[PR 23](https://github.com/BiTi1903/game-3-anh-em/pull/23)
+
+- **Mã nội dung cho từng tệp.** Trước đây 904 model 3D dùng chung một mã, đổi màu một Pet thì máy tải lại cả 17 MB dù chỉ 27 tệp khác. Nay mỗi tệp có mã riêng (`scripts/pack-models.mjs`). `scripts/pack-assets.mjs` ghi `asset-list.json` lúc build: mọi tệp game có thể gọi, kèm mã, dung lượng và nhóm.
+- **Kho trên máy** ở `public/sw.js`, viết lại. Tệp có trong danh sách được lưu một lần, lần sau đọc từ máy, không hỏi lại mạng cho đến khi bản mới ghi mã khác. Chỉ lưu khi nội dung khớp mã. Bản cũ còn mở không bị nhận nhầm code bản mới. Tài khoản, tiến độ và phòng vẫn chỉ ở máy chủ.
+- **APK Android** nay cũng dùng kho này (`public/mobile.js`), không cần cài lại APK. Khi mất mạng, ứng dụng vẫn hiện màn hình báo lỗi riêng của nó.
+- **Màn hình "Tải tài nguyên"** hiện một lần trên mỗi máy khi vào game: Tải tất cả, hoặc Vừa chơi vừa tải. Vào bằng link mời thì bỏ qua, lần sau mới hỏi. Tải nền dùng 2 luồng, chờ lúc người chơi không chạm và hình không khựng (`public/calm.js`), dừng hẳn khi đang trong trận, bếp hoặc mê cung.
+- **Cài đặt → Tài nguyên trên máy**: dung lượng đã dùng, tải toàn bộ, tải HD, chỉ tải khi có Wi-Fi, kiểm tra và sửa, xóa. Mục Wi-Fi chỉ hiện khi trình duyệt cho biết loại mạng, iPhone và đa số máy tính không cho biết. "HD" là bản chi tiết cao của 4 đảo Pet, thứ duy nhất game có hai mức.
+- **Không thêm KTX2/Basis.** Ảnh vải lớn đã nén sẵn dạng ETC2 (`public/art/fabric`), Pet, đảo và nhân vật tô màu theo đỉnh nên không có texture để nén.
+- Đo bằng Chromium với độ trễ 100 mili giây mỗi yêu cầu, mở lại game từ 1.128 còn 646 mili giây, số yêu cầu mạng từ 55 còn 9. Tải tất cả là khoảng 42 MB, gồm 7 MB video giới thiệu.
+- Sáu ảnh trong `public/art` không nơi nào gọi tới (crew, habitats, moon-palace, planter, sky-orchard, terraces, khoảng 1,6 MB) nên không nằm trong danh sách. Chưa xóa khỏi kho.
+- Bài kiểm tra mới: `tests/assets.test.mjs`, `scripts/check-assets.mjs` (`npm run test:ui:assets`).
+- Lần đầu mở bản này, máy tải lại ảnh đã lưu theo kiểu cũ một lần. Không đổi luật, giá, thưởng hay bản lưu.
+- Chưa kiểm tra: điện thoại thật, iPhone, APK trên máy Android thật (mới giả lập bằng Chromium), GitHub Pages thật.
+
 ## 22/12/2026 · Hiệu suất chung, sảnh sau khi thoát map, bếp và các map
 
 [PR 19](https://github.com/BiTi1903/game-3-anh-em/pull/19)

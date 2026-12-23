@@ -4,6 +4,7 @@ import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
 import {eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
+import {foodRule} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
 
 test('Different edits on two devices merge, dependent edits and missing journals do not',()=>{
@@ -45,8 +46,9 @@ test('Filtering same-species fish preserves individual IDs, dive state and upgra
 });
 
 test('A level ten pet can complete its daily meal, with cooldown persisted and replayed',async()=>{
- const now=Date.now();
- const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4,stock:[2]})});
+ // The second meal is eight hours later on the same local day.
+ const now=1800000000000,full=8*3600000;
+ const previous=player({islandSeason:1,farm:gardenState({nursery:2,harvests:6,hatched:[1],fed:{1:65},food:4,foodRule,stock:[2]})});
  const u={...structuredClone(previous),_steps:[]};
  assert.ok(tend(u,1,'meal',0,0,now));
  assert.equal(u.farm.stock[0],1);assert.equal(u.farm.fed[1],65);
@@ -55,8 +57,8 @@ test('A level ten pet can complete its daily meal, with cooldown persisted and r
  const {_steps,...next}=u;
  assert.ok(await validWorld(null,'test',previous,next,_steps,now,now));
  const restored=player(structuredClone(next));
- assert.equal(tend(restored,1,'meal',0,0,now+29999),false);
- assert.ok(tend(restored,1,'meal',0,0,now+30000));
+ assert.equal(tend(restored,1,'meal',0,0,now+full-1),false);
+ assert.ok(tend(restored,1,'meal',0,0,now+full));
  assert.equal(restored.tasksDone,count);
  assert.equal(restored.farm.stock[0],0);assert.equal(restored.farm.food,4)
 });
@@ -230,18 +232,18 @@ test('Garden points follow growing time after six pots and keep every point from
   return {base,u}
  };
  let {u}=score({harvests:4},[0,0,0]);
- assert.deepEqual([u.farm.harvests,u.farm.growth],[6,15]);
+ assert.deepEqual([u.farm.harvests,u.farm.growth],[6,18]);
  ({u}=score({harvests:75},[0]));
  const carrot=u.farm.growth;
- const slow=score({harvests:75,growth:13600},[11]);
- assert.equal(carrot,15);
+ const slow=score({harvests:75,growth:16300},[11]);
+ assert.equal(carrot,18);
  assert.deepEqual([slow.u.farm.harvests,slow.u.farm.growth],[76,100]);
  assert.equal(slow.u.farm.log.harvests,1);
  const {_steps,...after}=slow.u;
  assert.ok(await validWorld(null,'test',slow.base,after,_steps,now,now));
  assert.equal(gardenState({harvests:240}).harvests,240);
  assert.equal(pointsText(gardenState({harvests:2}),6),'Hái thêm 4 chậu');
- assert.equal(pointsText(gardenState({harvests:39,growth:1500}),40),'Thêm 0,5 điểm vườn')
+ assert.equal(pointsText(gardenState({harvests:39,growth:1800}),40),'Thêm 0,5 điểm vườn')
 });
 test('A journal from the previous rules keeps its valid steps under the new limits',async()=>{
  const {rebaseWorld}=await import('../worker/world.js');
@@ -254,13 +256,13 @@ test('A journal from the previous rules keeps its valid steps under the new limi
  const next={...structuredClone(base),worldSeq:(base.worldSeq||0)+steps.length,worldAt:now};
  assert.equal(await validWorld(null,'test',base,next,steps,now,now),false);
  assert.ok(await rebaseWorld(null,'test',base,next,steps,now,now));
- assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,15,1]);
+ assert.deepEqual([next.farm.harvests,next.farm.growth,next.farm.stock[0]],[17,18,1]);
  assert.deepEqual(next.farm.plots.slice(0,3).map(p=>p?.ready??null),[null,now+540000,now+300000]);
  assert.deepEqual(next.aquarium.fish.map(f=>[f.key,f.form,f.fed]),[[4,2,now]])
 });
 test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet bond, and replays on server',async()=>{
  const now=Date.now();
- const base=player({islandSeason:1,farm:{harvests:8,opened:2,nursery:2,hatched:[1],food:120,stars:0,seeds:0}});
+ const base=player({islandSeason:1,farm:{harvests:8,opened:2,nursery:2,hatched:[1],food:120,foodRule,barn:1,stars:0,seeds:0}});
  const u={...structuredClone(base),_steps:[]};
  assert.ok(tend(u,1,'buyBoostFood',0,0,now));
  assert.equal(u.farm.boosts[0],1);
@@ -277,13 +279,35 @@ test('Surplus food buys speedups, exchanges for stars/seeds/pearls, raises pet b
  const {_steps,...after}=u;
  assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
 });
+test('Unlocking takes half as much work again from the second grade up and owned fish keep their value',async()=>{
+ const {pointCost}=await import('../public/farm.js');
+ const {rareScore}=await import('../public/farm-catalog.js');
+ const {trialProgress}=await import('../public/pet-trials.js');
+ const {species,neededRank,needShells,nextTank,sellPrice}=await import('../public/aquarium.js');
+ const work=score=>Array.from({length:score},(_,n)=>Math.max(360,pointCost(n))).reduce((a,b)=>a+b,0);
+ for(const score of [6,24,72,150,240]){
+  const goal=rareScore(score);
+  assert.ok(Math.abs(work(goal)-1.5*work(score))<=pointCost(goal)/2,'Score '+score+' → '+goal)
+ }
+ // Grades still come from the plain score, so no pet moves to another grade.
+ assert.deepEqual([0,1,2,3,4].map(g=>eggs.filter(e=>e.grade===g).length),[4,11,7,5,5]);
+ const row=({need,stars,seconds,level})=>[need,stars,seconds,level];
+ assert.deepEqual(row(eggs[3]),[5,3,48,2]);
+ assert.deepEqual(row(eggs[11]),[28,8,216,4]);
+ assert.deepEqual(row(eggs[31]),[336,108,2160,10]);
+ assert.deepEqual(trialProgress({},12).map(t=>t.goal),[3]);
+ const fish=id=>[neededRank(id),species[id][1],needShells(id)];
+ assert.deepEqual([3,5,24,19].map(fish),[[0,54,0],[1,216,0],[2,711,3],[3,3420,14]]);
+ assert.deepEqual([0,1,2,3].map(rank=>nextTank({rank})),[158,398,938,1320]);
+ assert.equal(sellPrice({id:19,meals:18}),1146)
+});
 test('Every pet has a unique rarity-scaled skill and gatherAll replays on server',async()=>{
  const {petSkill,petGrade}=await import('../public/pet-traits.js');
  const names=new Set();
  for(const [i,egg] of eggs.entries()){
   const id=egg.pet;
   assert.equal(id,i+1);
-  assert.equal(petGrade(id),[6,24,72,150].filter(min=>egg.need>=min).length);
+  assert.equal(petGrade(id),egg.grade);
   const s=petSkill(id,1,false);
   assert.ok(s&&s.name&&s.summary);
   assert.equal(s.grade,petGrade(id));
@@ -318,7 +342,7 @@ test('Every pet has a unique rarity-scaled skill and gatherAll replays on server
  assert.equal(u.farm.homes[0].length,0);
  assert.equal(u.farm.jobs,2);
  const {_steps,...after}=u;
- assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,doneAt))
+ assert.ok(await validWorld(null,'test',base,after,_steps,doneAt,now))
 });
 test('Bonus pearls are the same for many small collections and one large one',async()=>{
  const {aquarium,care}=await import('../public/aquarium.js');

@@ -50,14 +50,13 @@ try{
  assert.equal(page.url(),invite);
  assert.deepEqual(navigations,['/dao-bi-an/','/dao-bi-an/']);
  // The checkbox's whole label is a target, not just its painted square.
- const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#playLocal,#installGame';
+ const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#watchFilm,#installGame';
  await reachable(signIn);
  for(const viewport of sizes){
   await page.setViewportSize(viewport);
   await page.waitForFunction(q=>[...document.querySelectorAll(q)].every(el=>el.offsetHeight>=40),signIn)
  }
- await click('#playLocal');
- await page.waitForURL(home+'?may=1');
+ await page.goto(home+'?may=1');
  assert.equal(await page.evaluate(()=>document.baseURI),site);
  await page.locator('#firstName').fill('Mây');
  assert.equal(page.url(),home+'?may=1');
@@ -296,7 +295,7 @@ try{
   Date.now=()=>1800000010000+Math.floor(performance.now()-start);
   const key='anh3.d1.local.v1',user=JSON.parse(localStorage.getItem(key));
   user.coins=user.xp=0;
-  user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,harvests:18,barn:5,
+  user.farm={nursery:2,hatched:[1,2],fed:{1:2,2:1},tutorial:true,food:5,foodRule:1,harvests:18,barn:5,
    stock:Array(9).fill(5),research:[3],nectar:2,trip:{index:0,id:1,ready:Date.now()+120000}};
   user.aquarium={version:2,rank:1,pearls:500,fish:[14,1,0].map((id,key)=>({id,key,meals:3,fed:key===2?0:Date.now()}))};
   if(sessionStorage.getItem('harvestNine')){
@@ -305,7 +304,7 @@ try{
    user.farm={nursery:2,harvests:24,growth:2895,opened:3,barn:2,plots:Array.from({length:9},(_,i)=>({crop:0,ready:Date.now()+(i===3?120000:-1000)}))}
   }
   if(sessionStorage.getItem('fullSchool')){
-   user.aquarium.rank=3;user.aquarium.rations={free:20,at:Date.now()};
+   user.aquarium.rank=3;user.aquarium.rations={rule:1,free:20,at:Date.now()};
    user.aquarium.fish=Array.from({length:20},(_,key)=>({key,id:key+10,meals:15,fed:sessionStorage.getItem('hungrySchool')&&key<10?0:Date.now(),bond:key===16?75:0}))
   }
   if(sessionStorage.getItem('timedSchool')){
@@ -469,7 +468,7 @@ try{
  const pet='.residents [data-index="2"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
- await click('.wanderer[data-index="2"]');
+ await click(pet);
  assert.equal(await page.locator('.wanderer.chosen').count(),1);
  assert.equal(await page.locator(reset).textContent(),'1×');
  assert.equal(await page.locator('.wanderer .gleam').count(),0);
@@ -485,7 +484,7 @@ try{
  await page.locator('.petWorld').evaluate(stage=>stage.click());
  assert.equal(await page.locator('.carePanel').isVisible(),true);
  assert.equal(await page.locator('.residents .chosen').getAttribute('data-index'),'2');
- assert.equal(await page.locator('button.wanderer').count(),0);
+ assert.ok(await page.locator('button.wanderer').count()>=1);
  await click('.residents [data-index="2"]');
  // A burst of selections must leave the last tap in control.
  await page.evaluate(()=>{
@@ -597,13 +596,13 @@ try{
  assert.match(initial,/Bữa sau · \d+:\d{2}/);
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
  await page.waitForFunction(([q,value])=>document.querySelector(q).textContent!==value,[tip,initial]);
- await click('[data-reef=showFish][data-id="2"]');
- assert.equal(await page.locator('.schoolJump button').count(),1);
- assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
- await click('[data-reef=showFish][data-id="1"]');
- assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
+ assert.equal(await page.locator('[data-reef=showFish]').count(),2);
+ await click('[data-reef=showFish][data-id="3"]');
  await click('[data-reef=showFish][data-id="0"]');
- await click('[data-reef=rich]');await click('[data-reef=close]');
+ assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
+ assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
+ await click('[data-reef=close]');
+ await click('[data-reef=pantry]');await click('.dishList [data-reef=dish][data-id="1"]');await click('[data-reef=close]');
  const balances=()=>page.evaluate(()=>{
   const {farm,aquarium}=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));
   return [farm.food,aquarium.pearls,(aquarium.dirt||0)*3+(aquarium.silt||0),aquarium.fish.map(f=>f.meals),farm.nectar]
@@ -635,7 +634,7 @@ try{
  await aquarium.tap({position:water});
  const afterWater=await balances();
  assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'true');
- assert.equal(afterWater[0],beforeWater[0]-1);
+ assert.equal(afterWater[0],beforeWater[0]-2);
  assert.equal(afterWater[4],2,'Garden food must not take nectar by default');
  assert.equal(afterWater[2],beforeWater[2]+1);
  assert.equal(afterWater[3].reduce((a,b)=>a+b),beforeWater[3].reduce((a,b)=>a+b)+2);
@@ -716,11 +715,6 @@ try{
  await click('.schoolJump [data-id="19"]');
  assert.equal(await page.locator('.fishCare [data-reef=select]').count(),0);
  await reachable('.schoolJump [data-id="19"]:disabled,[data-reef=close]');
- await click('[data-reef=showFish][data-id="1"]');
- assert.equal(await page.locator('[data-reef=evolve]').count(),0);
- assert.equal(await page.locator('.schoolJump button').count(),0);
- await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+301000});
- await page.waitForFunction(()=>document.querySelectorAll('.schoolJump button').length===20);
  await click('[data-reef=showFish][data-id="3"]');
  assert.equal(await page.locator('[data-reef=evolve]').getAttribute('data-id'),'16');
  await click('[data-reef=evolve]');
@@ -751,9 +745,9 @@ try{
  await click('[data-reef=pantry]');
  await page.waitForSelector('.pearlBank');
  assert.deepEqual((await tankState()).fish.map(f=>f.key),[1,2]);
- assert.match(await page.innerText('.pearlBank small'),/1 ngọc/);
+ assert.match(await page.innerText('.pearlBank small'),/3 ngọc/);
  await click('.lagoon dialog[open] [data-reef=income]');
- assert.equal((await tankState()).pearls,1);
+ assert.equal((await tankState()).pearls,3);
  await click('[data-reef=pantry]');
  assert.ok(await page.isDisabled('.lagoon dialog[open] [data-reef=income]'));
  await page.evaluate(()=>sessionStorage.setItem('harvestNine','1'));

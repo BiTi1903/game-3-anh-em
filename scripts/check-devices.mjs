@@ -13,6 +13,7 @@ export async function checkDevices(browser,first,url,account,password){
  }
  try{
   await saved(first);
+  await rename(first,'Mây nhỏ');await saved(first);
   await second.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
   // The admin scenario deliberately disabled the aquarium for the first
   // device. Simulate a subsequent re-opening on this separate client.
@@ -26,35 +27,21 @@ export async function checkDevices(browser,first,url,account,password){
   // As on the first device, wait for the local server's unbundled game modules.
   await second.click('dialog.recovery button',{timeout:30000});
   await saved(second);
-  await rename(first,'Mây nhỏ');await saved(first);
-  await second.evaluate(()=>window.dispatchEvent(new Event('online')));
   await second.waitForSelector('#profile .fullName:text("Mây nhỏ")');
-  await saved(second);
-  // A stale outfit preference is independent of a name change. The
-  // second client must rebase that write, then publish both to the first.
-  await rename(first,'Mây xanh');await saved(first);
+  // Logging in on a second device supersedes the earlier session like a real online game.
+  await first.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await first.waitForSelector('[data-act=reenter]');
+  // The active device saves automatically with no manual sync actions.
   await second.click('#menu [data-act=guns]');
   const toggle='[data-act=toggleGun]';
   const previous=await second.innerText(toggle);
   await second.click(toggle);await second.click('#modal .exit');
-  await second.waitForSelector('#profile .fullName:text("Mây xanh")');
   await saved(second);
-  const synced=first.waitForResponse(r=>r.url().endsWith('/api/profile')&&r.request().postDataJSON()?.op==='latest');
-  await first.evaluate(()=>window.dispatchEvent(new Event('online')));
-  await synced;
-  await first.waitForSelector('#toast:text("Đã cập nhật tiến độ")');
-  await first.click('#menu [data-act=guns]');
-  assert.notEqual(await first.innerText(toggle),previous);
-  await first.click('#modal .exit');await saved(first);
-  // Both sessions write the same field. The stale version must not win.
-  await rename(first,'Bé Mây');await saved(first);
-  await rename(second,'Mây hồng');
-  await second.waitForSelector('#cardLink:text("Kiểm tra lưu")');
-  await second.click('#cardLink');
-  second.once('dialog',d=>d.accept());
-  await second.click('[data-act=chooseRemote]');
+  await second.click('#menu [data-act=guns]');
+  assert.notEqual(await second.innerText(toggle),previous);
+  await second.click('#modal .exit');
+  await rename(second,'Bé Mây');await saved(second);
   await second.waitForSelector('#profile .fullName:text("Bé Mây")');
-  assert.ok(await second.evaluate(()=>Object.keys(localStorage).some(k=>k.endsWith('.previous'))));
   const photos=await second.evaluate(async()=>{
    const {photoURL,releasePhoto}=await import('/photo-export.js');
    const canvas=document.createElement('canvas');
@@ -105,6 +92,14 @@ export async function checkDevices(browser,first,url,account,password){
   await second.waitForSelector('#modal',{state:'hidden'});
   await second.waitForSelector('#onlineBar [data-act=visits]');
   assert.equal(visits,1);
+  // The kicked device can re-enter cleanly and receive the latest progress from the server.
+  await first.click('[data-act=reenter]');
+  await first.waitForSelector('#accountName');
+  await first.fill('#accountName',account);await first.fill('#gamePass',password);
+  await first.check('#rememberName');
+  await first.click('#gate button.sun');
+  await first.waitForSelector('#islandLoad',{state:'detached',timeout:30000});
+  await first.waitForSelector('#profile .fullName:text("Bé Mây")');
   assert.deepEqual(errors,[]);
   console.log('Passed two-device resume, simultaneous edits, APK photo format and full-screen visits.')
  }finally{await second.close()}

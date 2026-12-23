@@ -64,7 +64,7 @@ export async function roomChat(req,db,d){
  if(text||emote){
   await db.prepare("INSERT OR IGNORE INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES(?,'chat',?,'chat',0,'{}','[]')").bind(key,now).run()
  }
- for(let attempt=0;attempt<5;attempt++){
+ for(let attempt=0;attempt<8;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code=? AND phase='chat'",key);
   const chat=JSON.parse(row?.frame||'[]').filter(m=>m.at>=cut);
   if(!text&&!emote){
@@ -183,7 +183,7 @@ export async function plazaRoom(req,db,d){
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);
  const kind=['arena','maze','photo','kitchen','caro','tienlen','pool'].includes(d.roomKind)?d.roomKind:'arena';
  let activeUsers=[],chat=[],asks=[],seen={};
- for(let attempt=0;attempt<5;attempt++){
+ for(let attempt=0;attempt<8;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'");
   if(!row)return error('Chưa mở được sảnh chung.',503);
   const state=JSON.parse(row.frame||'{}');
@@ -216,7 +216,7 @@ export async function plazaRoom(req,db,d){
    emote:emote||(oldSelf&&oldSelf.emoteAt>now-9000?oldSelf.emote:''),
    emoteAt:emote?now:(oldSelf?.emoteAt||0)};
   activeUsers=[self,...prevUsers.filter(u=>u.id!==meId)].slice(0,24);
-  if(!text&&!emote&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<16000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
+  if(!text&&!emote&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<12000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
   if(text||emote){
    seq++;
    chat.push({id:seq,from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:'',at:now});
@@ -225,7 +225,7 @@ export async function plazaRoom(req,db,d){
   const nextFrame=JSON.stringify({users:activeUsers,chat,seq,asks,seen});
   const ok=await sql("UPDATE rooms SET touched=?,arena=arena+1,frame=? WHERE code='PLAZA0' AND phase='plaza' AND arena=? RETURNING arena",now,nextFrame,row.arena);
   if(ok)break;
-  if(attempt===4)return error('Sảnh đang đông, thử lại nhé.',409)
+  if(attempt===7)return error('Sảnh đang đông, thử lại nhé.',409)
  }
  // Auto-friends: list all registered accounts (up to 32 recent) merged with live online presence.
  const onlineMap=new Map(activeUsers.map(u=>[u.id,u]));

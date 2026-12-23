@@ -7,12 +7,13 @@ import {fishAction} from '../public/world.js';
 import {rank} from '../public/growth.js';
 import {lifeStatus} from '../public/life-status.js';
 import {outing} from '../public/island-games.js';
+import {foodRule} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
 import {missionTarget} from '../public/mission-panel.js';
 
 const now=Date.now();
 const profile=()=>player({islandSeason:1,farm:gardenState({nursery:2,hatched:[1,5,7,6],helper:1,
- food:3,harvests:5,plots:[0,1,2].map(()=>({crop:0,ready:now-1}))}),aquarium:aquarium({},now)});
+ food:3,foodRule,stock:[2],harvests:5,plots:[0,1,2].map(()=>({crop:0,ready:now-1}))}),aquarium:aquarium({},now)});
 async function replay(previous,{_steps,...next},at=now){
  assert.ok(await validWorld(null,'test',previous,next,_steps,at,now))
 }

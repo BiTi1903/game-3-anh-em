@@ -101,3 +101,82 @@
 @media(orientation:portrait) and (max-height:650px){
  .felt .seats:not(.ownSeat) .seatBadge{display:none}
 }
+
+/* Keep the play surface stable as the trick changes. */
+#tableGames .felt{grid-template-columns:minmax(0,1fr)}
+#tableGames .trick{min-height:0;position:relative}
+#tableGames .laid{width:100%;pointer-events:none}
+#tableGames .laid.cleared{opacity:.4;transform:scale(.87)}
+#tableGames .trick .passNote{font-size:clamp(11px,2vmin,15px);color:#fff3c4;line-height:1.16;text-wrap:balance}
+#tableGames .yourHand .suggested{
+ background:linear-gradient(145deg,#fff 30%,#a7ffec);border-color:#24dbb2;
+ box-shadow:0 -3px #51ffcf,0 -5px 10px #41e5b74d;transform:translateY(-7%)
+}
+#tableGames .suggested:after{content:"";position:absolute;left:5%;top:-4px;width:34%;height:4px;border-radius:5px;background:#226a63}
+#tableGames .placed{border-color:#e6c374;color:#ffe7a0}
+#tableGames .podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:6px;padding:0;font-size:clamp(13px,2.5vmin,18px);text-align:left}
+#tableGames .podium li{padding:6px 10px;background:#053949b3;border-radius:12px;overflow-wrap:anywhere}
+#tableGames .podium li:first-child{background:#ffe48d;color:#50320c}
+#tableGames .podium b{display:inline-block;margin-right:4px}
+#tableGames footer [data-table=move]{min-width:min(46vw,174px)}
+#tableGames .trick .fan{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #tableGames .fly{--from:0px;--rise:-7dvh}
+ #tableGames .fly.seat0{--rise:10dvh}
+ #tableGames .fly.seat1{--from:-12vw}
+ #tableGames .fly.seat3{--from:12vw}
+ #tableGames .fly .playingCard{animation:landCard .29s cubic-bezier(.18,.85,.3,1.18) both}
+ #tableGames .fly .playingCard:nth-child(even){animation-delay:35ms}
+}
+@keyframes landCard{from{opacity:0;transform:translate(var(--from),var(--rise)) rotate(-9deg) scale(.72)}}
+@media(orientation:landscape) and (max-height:550px){
+ #tableGames .felt{gap:3px;padding:4px 7px}
+ #tableGames .trick{display:grid;grid-template-columns:minmax(30%,auto) minmax(0,auto);grid-template-rows:auto auto auto;align-content:center;justify-items:center;gap:0 10px}
+ #tableGames .trick strong,#tableGames .trick>small{grid-column:1}
+ #tableGames .laid,#tableGames .podium{grid-column:2;grid-row:1/4;align-self:center}
+ #tableGames .trick .fan{--card:min(11dvh,5vw);--step:min(calc((52vw - var(--card)) / max(1,var(--size) - 1)),calc(var(--card)*1.04))}
+ #tableGames .trick .passNote{max-width:42vw}
+ #tableGames .yourHand{padding:7px 0 2px}
+ #tableGames .yourHand .fan{--card:min(15dvh,7vw)}
+ #tableGames .seats>div{padding:1px 4px}
+ #tableGames .podium li{padding:2px 6px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #tableGames .seats .seatBadge{display:none}
+ #tableGames .seats>div{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px}
+ #tableGames .seats small{flex:none}
+}
+#tableGames .poolScore{display:flex;gap:7px;justify-content:center;align-items:center;font-size:clamp(13px,2.5vmin,18px)}
+#tableGames .poolScore time{display:grid;place-items:center;min-width:44px;padding:2px 5px;border-radius:12px;color:#092b42;background:#86f1d4;font-variant-numeric:tabular-nums}
+#tableGames .poolScore time.urgent{background:#ffae87}
+#tableGames .pool footer{min-height:40px;line-height:1.2;color:#e0ffff}
+#tableGames .pool footer button{flex:none}
+#tableGames .pool canvas{max-height:100%;max-width:100%;aspect-ratio:960/510;object-fit:contain}
+@media(orientation:portrait){#tableGames .pool canvas{aspect-ratio:510/960}}
+
+#tableGames :is(.pool,.felt) header{background:transparent}
+#tableGames :is(.pool,.felt) button.yellow:not(:disabled){
+ background:linear-gradient(#fff39b,#ffc445);color:#5d3607;border:1px solid #fff4a6;
+ box-shadow:inset 0 -3px #ef9e32,0 2px 5px #061e3666
+}
+#tableGames .felt footer button:disabled{background:#0b3850;color:#b0ccd1;opacity:.85;border:1px solid #619097}
+#tableGames .felt footer button[data-table=move]{min-width:clamp(122px,40vw,174px)}
+#tableGames .poolScore time[hidden]{display:none}
+@media(orientation:landscape) and (min-aspect-ratio:3/2){
+ #tableGames .pool{
+  grid-template-columns:minmax(0,1fr) clamp(124px,18vw,186px);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:6px;background:radial-gradient(ellipse at 40% 50%,#15505d,transparent 73%)
+ }
+ #tableGames .pool canvas{
+  grid-column:1;grid-row:1/4;width:min(100%,calc((100dvh - max(6px,var(--notch)) - max(7px,var(--home)))*1.881));min-width:0
+ }
+ #tableGames .pool header{display:grid;grid-template-columns:1fr auto;gap:6px}
+ #tableGames .pool header b{display:none}
+ #tableGames .pool header button{padding-inline:4px}
+ #tableGames .pool header :is(select,[data-pool=copy]){grid-column:1/3;grid-row:2;text-align:center}
+ #tableGames .pool header #gameChatToggle{grid-row:1;grid-column:2}
+ #tableGames .poolScore,#tableGames .pool footer{flex-direction:column;gap:6px;text-wrap:balance}
+ #tableGames .poolScore time{min-width:64px;font-size:16px}
+ #tableGames .pool footer{padding:6px;background:#103953;border-radius:15px}
+ #tableGames .pool footer button{width:100%;padding-inline:4px}
+}

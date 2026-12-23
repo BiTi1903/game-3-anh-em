@@ -40,7 +40,8 @@ test('Online Caro validates turns, rejects strangers, scores once and switches s
  await call(-1,'rank',{},401);
  const {code,mid}=await call(0,'find',{kind:'caro'}),id={code,mid};
  assert.equal((await call(1,'find',{kind:'caro'})).code,code);
- await call(2,'poll',id,404);await call(0,'ready',id);await call(1,'ready',id);
+ await call(2,'poll',id,404);await call(0,'ready',id);const ready=await call(1,'ready',id);
+ assert.equal(ready.until-ready.now,20000);
  await call(1,'move',{...id,seq:0,i:44},409);
  let s;
  for(let seq=0;seq<9;seq++){
@@ -236,7 +237,8 @@ test('Caro matches only the selected rule, enforces it server-side and keeps it 
  const guest=await call(1,'find',{kind:'caro',blockBoth:true});
  assert.equal(guest.code,code);assert.equal(guest.blockBoth,true);
  await call(2,'leave',free);
- await call(0,'ready',id);await call(1,'ready',id);
+ await call(0,'ready',id);const ready=await call(1,'ready',id);
+ assert.equal(ready.until-ready.now,20000);
  const moves=[1,0,2,6,3,21,4,22,5,23,11,24,12,25,13,26];
  for(const [seq,i] of moves.entries()){
   const result=await call(seq%2,'move',{...id,seq,i,blockBoth:false});
@@ -380,4 +382,47 @@ test('Garden visits expose scenery only, and send one daily gift to the chosen r
  assert.equal(gifts.length,1);
  assert.equal(gifts[0].kind,'gift');
  assert.ok((await plaza(1,'visit',target)).sent)
+});
+
+test('Tiến lên auto-passes blocked seats and keeps the hand alive when the first finisher leaves',async()=>{
+ const {code}=await call(0,'create',{kind:'tienlen'});
+ const send=(who,op,data={},status)=>call(who,op,{kind:'tienlen',code,...data},status);
+ await send(1,'join');
+ const lobby=await send(2,'join');
+ const start=await send(0,'start',{seq:lobby.seq});
+ assert.equal(start.until-start.now,20000);
+ db.prepare("UPDATE duels SET state=json_set(state,'$.hands',json('[[0,1],[2,4],[8,9,12]]'),'$.turn',0,'$.first',0) WHERE code=?").run(code);
+ const first=await send(0,'move',{seq:start.seq,cards:[0,1]});
+ assert.deepEqual(first.order,[0]);assert.equal(first.turn,2);assert.equal(first.winner,null);
+ assert.deepEqual(first.last.skipped,[1]);assert.equal(first.hands,undefined);
+ await send(0,'leave');
+ await send(0,'poll',{},403);
+ const next=await send(2,'poll');
+ assert.equal(next.host,1);assert.equal(next.until,first.until);
+ const clean=await send(2,'move',{seq:next.seq,cards:[8,9]});
+ assert.equal(clean.table,null);assert.equal(clean.turn,2);
+ const end=await send(2,'move',{seq:clean.seq,cards:[12]});
+ assert.deepEqual(end.order,[0,2,1]);assert.equal(end.winner,0);
+ const again=await send(1,'start',{seq:end.seq});
+ assert.equal(again.players.length,2);assert.equal(again.me,0);assert.deepEqual(again.order,[])
+});
+
+test('Pool clock excludes motion, forfeits late strikes and validates ball in hand on the server',async()=>{
+ const {code}=await call(0,'create',{kind:'pool'});
+ const send=(who,op,data={},status)=>call(who,op,{kind:'pool',code,...data},status);
+ const start=await send(1,'join');
+ assert.equal(start.until-start.now,20000);
+ const shot={seq:start.seq,dx:80,dy:0,place:{x:222,y:220}};
+ await send(0,'strike',shot,400);
+ db.prepare("UPDATE duels SET state=json_set(state,'$.until',1) WHERE code=?").run(code);
+ const late=await send(0,'strike',shot);
+ assert.equal(late.shot,null);assert.equal(late.game.turn,1);assert.ok(late.game.inHand);
+ assert.equal(late.until-late.now,20000);
+ await send(1,'strike',{...shot,seq:late.seq,place:{x:610,y:225}},400);
+ const hit=await send(1,'strike',{...shot,seq:late.seq});
+ assert.equal(hit.until-hit.shot.until,20000);
+ assert.deepEqual(hit.shot.place,shot.place);
+ const mirror=await send(0,'poll');
+ assert.deepEqual(mirror.game,hit.game);
+ assert.equal(mirror.until,hit.until)
 });

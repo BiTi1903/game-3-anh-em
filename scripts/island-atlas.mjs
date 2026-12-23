@@ -18,9 +18,8 @@ try{
  const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
   const {buildIsland,wobble}=await import('./pet-islands.js');
-  const W=1024,H=896,canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
+  const canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
-  renderer.setSize(W,H);
   // Leave out the offshore islets and the boat.
   renderer.clippingPlanes=[new T.Plane(new T.Vector3(0,0,1),4.6),new T.Plane(new T.Vector3(0,0,-1),4.6)];
   const atlas=new Image();atlas.src='art/island-turf.webp';await atlas.decode();
@@ -30,16 +29,22 @@ try{
    key.position.set(4,7,5);rim.position.set(-4,3,-7);
    scene.add(key,rim,new T.HemisphereLight(0xfff9f2,0xd9c9e6,1.85))
   };
-  const kit=studio(),rx=3.2,rz=2.95,half=4.15,angle=.72,list=[],terraces=[];
-  for(let i=0;i<4;i++){
-   const scene=new T.Scene(),cam=new T.OrthographicCamera(-half,half,half*H/W+.62,.62-half*H/W,.1,60);
+  // The upright picture is the map thumbnail and also stands in for a loading
+  // island on phones. The wide one does the same on landscape screens. Both are
+  // framed by islandShots, which the game reads to lay them over the live view.
+  const {islandShots,defaultIslandPitch:angle}=await import('./terrain-view.js');
+  const kit=studio(),list=[],wide=[],terraces=[];
+  for(const shot of [islandShots.tall,islandShots.wide])for(let i=0;i<4;i++){
+   const {rx,rz,x:half,y:tall,up}=shot,W=shot.width*2,H=shot.height*2;
+   renderer.setSize(W,H);
+   const scene=new T.Scene(),cam=new T.OrthographicCamera(-half,half,tall+up,up-tall,.1,60);
    cam.position.set(0,20*Math.sin(angle),20*Math.cos(angle));cam.lookAt(0,0,0);
    sunlight(scene);
    const land=buildIsland(scene,kit,i,rx,rz,2,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
    renderer.render(scene,cam);
    sheet.width=W;sheet.height=H;
-   const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+.62*scale;
+   const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+up*scale;
    g.filter='blur(2px)';
    for(const [size,color] of [[1.24,i===3?'#9db6ff4d':'#a2fff14d'],[1.17,i===3?'#c4d2ffa0':'#d5fff5a6']]){
     g.beginPath();
@@ -50,9 +55,9 @@ try{
     g.fillStyle=color;g.fill()
    }
    g.filter='none';g.drawImage(canvas,0,0);
-   out.width=512;out.height=448;
-   const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(sheet,0,0,512,448);
-   list.push(out.toDataURL('image/webp',.88));kit.clear(scene)
+   out.width=shot.width;out.height=shot.height;
+   const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(sheet,0,0,out.width,out.height);
+   (shot===islandShots.tall?list:wide).push(out.toDataURL('image/webp',.88));kit.clear(scene)
   }
   // The garden terraces use the same trees, grass and light.
   const {clay,grade,place}=await import('./clay.js');
@@ -99,7 +104,7 @@ try{
    const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(canvas,0,0,768,316);
    terraces.push(out.toDataURL('image/webp',.88));kit.clear(scene)
   }
-  return {haven:list,grove:terraces}
+  return {haven:list,'haven-wide':wide,grove:terraces}
  });
  for(const [name,urls] of Object.entries(pictures))for(const [i,url] of urls.entries()){
   await writeFile('public/art/'+name+'-'+i+'.webp',Buffer.from(url.split(',')[1],'base64'))

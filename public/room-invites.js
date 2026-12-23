@@ -101,10 +101,12 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
   const [code,link]=picker.querySelectorAll('.friendCopy button');
   code.textContent='Chép mã '+room.code;code.onclick=()=>copy(room.code);
   link.onclick=()=>copy(roomLink(location.href,room));
-  picker.showModal();refresh()
+  if(!picker.open)picker.showModal();
+  refresh()
  }
  picker.querySelector('.exit').onclick=()=>picker.close();
  const queue=[];
+ const seenInvites=new Set(),handledAsks=new Set();
  let active=null;
  function finish(){
   clearTimeout(timer);
@@ -113,11 +115,13 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
  }
  function accept(msg){
   if(!msg?.roomCode||msg.target&&msg.target!==getState().me)return;
+  seenInvites.add(msg.id);
   if(active?.id===msg.id)finish();
   readInvite(msg.id);join(msg.roomCode,inviteKind(msg))
  }
  function respond(ask,approve){
   const room=currentRoom();
+  handledAsks.add(ask.id);
   if(active?.id===ask.id)finish();
   if(!room)return;
   if(approve)invite(ask.from,room,ask.id);
@@ -128,7 +132,7 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
   if(!m)return;
   if(!m.roomCode)return respond(m,yes);
   if(yes)accept(m);
-  else{readInvite(m.id);finish()}
+  else{seenInvites.add(m.id);readInvite(m.id);finish()}
  }
  function showNext(){
   if(active||document.hidden)return;
@@ -141,8 +145,9 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
    notice.querySelector('p').textContent=m.name+(m.roomCode?' mời bạn vào '+titles[inviteKind(m)]:' muốn vào phòng của bạn');
    notice.querySelector('b').textContent=m.roomCode||'';
    notice.querySelector('.yellow').textContent=m.roomCode?'Vào phòng':'Đồng ý';
-   notice.showModal();chime();
-   timer=setTimeout(finish,until-Date.now());
+   if(!notice.open)notice.showModal();
+   chime();
+   timer=setTimeout(finish,Math.max(1000,until-Date.now()));
    break
   }
  }
@@ -151,28 +156,27 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
  notice.oncancel=e=>{e.preventDefault();choose(false)};
  notice.onclose=showNext;
  document.addEventListener('visibilitychange',showNext);
- let shownAsk='';
  function receive(fresh,asks=[]){
   render();
   const {me}=getState();
   const pending=m=>m.id===active?.id||queue.some(item=>item.message.id===m.id);
   for(const message of fresh){
-   if(message.emote==='invite'&&message.target===me&&message.from!==me&&message.roomCode&&!pending(message)){
+   if(message.emote==='invite'&&message.target===me&&message.from!==me&&message.roomCode&&!seenInvites.has(message.id)&&!pending(message)){
+    seenInvites.add(message.id);
     queue.push({message,until:Date.now()+30000})
    }
   }
-  if(shownAsk&&!asks.some(a=>a.id===shownAsk)){
-   if(active?.id===shownAsk)finish();
-   const i=queue.findIndex(item=>item.message.id===shownAsk);
-   if(i>=0)queue.splice(i,1);
-   shownAsk=''
-  }
-  const ask=asks[0];
-  if(ask&&!shownAsk){
-   shownAsk=ask.id;
-   queue.push({message:{id:ask.id,name:ask.name,from:ask.from},until:Date.now()+15000})
+  const askIds=new Set(asks.map(a=>a.id));
+  if(active&&!active.roomCode&&!askIds.has(active.id))finish();
+  for(let i=queue.length-1;i>=0;i--)if(!queue[i].message.roomCode&&!askIds.has(queue[i].message.id))queue.splice(i,1);
+  for(const id of handledAsks)if(!askIds.has(id))handledAsks.delete(id);
+  for(const ask of asks){
+   if(!handledAsks.has(ask.id)&&!pending(ask)){
+    handledAsks.add(ask.id);
+    queue.push({message:{id:ask.id,name:ask.name,from:ask.from},until:Date.now()+20000})
+   }
   }
   showNext()
  }
- return {pick,invite,receive,refresh,accept,cooldown,respond}
+ return {pick,invite,receive,refresh,accept,cooldown,respond,picking:()=>picker.open}
 }

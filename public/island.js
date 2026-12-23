@@ -1,4 +1,5 @@
-import {previewClip} from './clips.js';
+import {offerAssets} from './asset-panel.js';
+import {resumeAssets} from './asset-store.js';
 import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
@@ -115,12 +116,12 @@ export async function enterIsland(user,sendRoom){
   return arena??=await import('./play.js')
  }
  let opening=0;
- async function openMode(load,show,clip){
+ async function openMode(load,show){
   const ticket=++opening,last=mode,host=modal.open?modal:$('#lobby');
   host.dataset.opening=ticket;
   try{
    // Import while the pressed frame is painted, even on a warm module cache.
-   const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve)),clip&&previewClip(clip,user)]);
+   const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve))]);
    if(ticket===opening&&!running&&last===mode&&!$('#lobby').hidden)await show(game)
   }catch(e){if(ticket===opening){console.error(e);toast('Chưa tải được trò chơi. Thử lại nhé.')}}
   finally{if(+host.dataset.opening===ticket)delete host.dataset.opening}
@@ -332,7 +333,7 @@ export async function enterIsland(user,sendRoom){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}),section==='closet'?'dress':null)
+  return openMode(()=>import('./doll.js'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  const gunModNames=[['scope','🎯 Ngắm Holo'],['muzzle','✨ Nòng sáng'],['laser','🔴 Tia laser'],['charm','💎 Móc pha lê']];
  function guns(){
@@ -384,10 +385,10 @@ export async function enterIsland(user,sendRoom){
  }
  function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('store',ic('bag')+' Cửa hàng trang phục','yellow primary')+act('exchange',ic('gem')+'10 đổi lấy 300 vàng','yellow primary','',user.gems<10)+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
  function profile(){
-  panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level()+' · '+(user.xp%100)+'/100 XP</div></div><label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary'),'profile')
+  panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level()+' · '+(user.xp%100)+'/100 XP</div></div><label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
  }
  function settings(){
-  preferences({user,act,panel,modal,save,refresh,tone,toast,mix})
+  preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix})
  }
  function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>'+places.farm+'</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>'+places.fish+'</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>'+places.pets+'</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
  function maps({miniMap,preparePixel}){
@@ -465,7 +466,7 @@ export async function enterIsland(user,sendRoom){
    if(packet)return packet
   }else if(['finish','leave','reset'].includes(op))live.close();
   const res=await sendRoom({method:'POST',headers:{'Content-Type':'application/json',...roomHeaders(op)},body,signal:AbortSignal.timeout(8500),keepalive:op==='leave'||op==='pantry'&&extra.action==='leave'});
-  const data=await res.json();if(!res.ok){const err=new Error(data.error);err.status=res.status;throw err}
+  const data=await res.json();if(!res.ok){if(res.status===401)cloud.onExpired?.();const err=new Error(data.error);err.status=res.status;throw err}
   // D1 has the last checkpoint, which can be several seconds older than the live stream.
   if(payload.inputsOnly&&live.checkpointing()&&data.phase==='playing'){
    if(payload.me)data.frame=null;
@@ -684,7 +685,7 @@ export async function enterIsland(user,sendRoom){
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({
    ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&openSide(loadTank,null,true,resumeView)
-  }),extra.resumeView||extra.workshop?null:extra.album?'pets':'farm')
+  }))
  }
  function openSide(load,joinCode,direct=false,resumeView){
   return openMode(load,lib=>{
@@ -694,7 +695,7 @@ export async function enterIsland(user,sendRoom){
    const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
-  },load===loadTank?'fish':null)
+  })
  }
  function modePicker(){
   panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline),'modes',true);updateMenu(modal)
@@ -702,6 +703,7 @@ export async function enterIsland(user,sendRoom){
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
+  guard:()=>openSide(()=>import("./guard.js")),
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
@@ -959,7 +961,9 @@ export async function enterIsland(user,sendRoom){
   return enterTable(kind,query.get(kind))
  }
  if(invitationDuel||linked||invitedKitchen?.length===6)history.replaceState(null,'',location.pathname);
- if(!invitationDuel&&!linked&&!invitedKitchen&&!linkedMaze&&!modal.open&&!document.querySelector('dialog[open]'))await previewClip('lobby',user);
+ const atLeisure=()=>!invitationDuel&&!linked&&!invitedKitchen&&!linkedMaze&&!modal.open&&!document.querySelector('dialog[open]');
+ if(atLeisure())await offerAssets({panel,modal,close,free:atLeisure});
+ resumeAssets();
  if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)openBook('intro');
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));

@@ -5,7 +5,7 @@ import {gardenState,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tie
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
 import {places} from './places.js';
-import {habitatScene} from './pet-habitat.js';
+import {habitatScene,previewIsland} from './pet-habitat.js';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -67,11 +67,12 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const grade=guest.awakened.includes(id)?10:petLevel({farm:guest},id)-1;
    return '<button class="wanderer" '+(shiftFor(guest,id)?'data-busy ':'')+'data-charm="'+(Number(charms?.[id])||0)+'" data-kin="'+(guest.kin[id]||0)+'" aria-label="'+names[id]+' · '+status(id)+'" data-index="'+id+'" data-grade="'+grade+'" data-mastery="'+guest.mastery[id]+'"><small data-name="'+names[id]+'">'+status(id)+'</small></button>'
   });
-  const island='<div class="clearing guestIsland" data-arriving style="--island-preview:url(art/haven-'+area+'.webp)" data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'">'+slots.join('')+
+  const island='<div class="clearing guestIsland" data-arriving data-land="'+area+'" data-rank="'+(guest.lodges[area]?.rank||1)+'"><div class="petWorld">'+slots.join('')+'</div>'+
    '<div class="orbit"><button data-view="-.16" aria-label="Thu nhỏ">−</button><button data-view="front" aria-label="Đặt lại">1×</button><button data-view=".16" aria-label="Phóng to">＋</button></div></div>';
   const steps='<div class="visitLands">'+habitats.map((h,i)=>button('visitLand',h.name,i,false,i===area?'gold':'')).join('')+'</div>';
   const away=residents.includes(trip?.id)?names[trip.id]+(trip.ready>serverNow()?' đi xa':' chờ về'):'';
   frame(island+steps,[pets.length?pets.length+' Pet':away?'':'Chưa có Pet',away].filter(Boolean).join(' · '));
+  previewIsland(popup.querySelector('.guestIsland'));
   const turn=request;
   mount.run(()=>{
    if(turn!==request||!popup.open||!popup.isConnected)return;

@@ -1,6 +1,7 @@
 import {photoURL,releasePhoto} from './photo-export.js';
 import {present} from './frame-meter.js';
 import {frameBudget} from './frame-budget.js';
+import {highRefreshCap} from './render.js';
 import {photoBook,packProp,dishName} from './dish-reward.js';
 import {cleanLook} from './closet.js';
 import {offer,options} from './closet.js';
@@ -64,7 +65,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  const active=()=>!closed&&root.isConnected&&modal.open;
  const send=()=>active()&&!locked?{...my,seen}:undefined;
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- const clock=frameBudget({software:art.cpu?160:0});
+ const clock=frameBudget({max:art.cpu?60:highRefreshCap(),software:art.cpu?160:0});
  let dirty=false;
  function tick(now){
   raf=0;if(!active()||locked)return;

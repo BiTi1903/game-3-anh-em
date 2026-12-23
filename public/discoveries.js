@@ -1,6 +1,6 @@
 import {options} from './closet.js';
 import {rank} from './growth.js';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js';
 import {outings} from './island-games.js';
 import {trialProgress} from './pet-trials.js';
 import {traits,petGrade} from './pet-traits.js';
@@ -44,7 +44,7 @@ export function discoveryPage(user,page=discoveryLevel(user)){
   next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · '+pointsText(f,next)+' hoặc lên cấp '+(page+1),
   cards:[
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
-   {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay được '+seed.food+' phần ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
+   {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+' ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
     goal:more>0?pointsText(f,seed.need)+' để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
    {kind:'Đảo',name:island.name,src:'haven-'+zone,story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
     goal:open?'Đã mở đảo · '+f.layout[zone].length+'/'+island.pets.length+' loài':'Đón một Pet của đảo để mở, ví dụ '+names[island.pets[0]]+'.',target:'pets'}

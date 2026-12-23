@@ -5,8 +5,8 @@ export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
  const nest=f?.nest?.ready<=now,job=f?.homes?.some(shifts=>(Array.isArray(shifts)?shifts[0]:shifts)?.ready<=now)||f?.trip?.ready<=now;
- const {danger,ready,remaining,expired}=schoolStatus(t,now);
- const fish=expired?'Đói lả':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':ready?'Cho ăn · '+ready:'';
+ const {danger,hungry,remaining,expired}=schoolStatus(t,now);
+ const fish=expired?'Đói lả':danger?'Yếu · '+remaining:t?.egg?.ready<=now?'Nở rồi':hungry?'Cho ăn · '+hungry:'';
  return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
   pets:nest?'Nở rồi':job?'Có quà':'',fish}
 }

@@ -1,15 +1,14 @@
-import {release} from './model-release.js';
+import {modelFile} from './asset-list.js';
 
-// Models prepared by scripts/pack-models.mjs. The file name carries the tag of
-// the release, so a cached copy can never mix with newer code. A missing file,
-// an old browser or a lost connection resolves to null: build the model here.
+// Models prepared by scripts/pack-models.mjs. A missing file, an old browser or
+// a lost connection resolves to null: build the model here.
 const files=new Map(),ready=new Map(),limit=48;
 export function loadModel(name){
- if(!release||!globalThis.DecompressionStream)return Promise.resolve(null);
+ if(!globalThis.DecompressionStream)return Promise.resolve(null);
  let request=files.get(name);
  if(!request){
-  request=fetch('art/model/'+name+'-'+release+'.bin').then(response=>{
-   if(!response.ok)return null;
+  request=modelFile(name).then(path=>path&&fetch(path)).then(response=>{
+   if(!response?.ok)return null;
    return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   }).catch(()=>null).then(buffer=>{
    if(files.get(name)!==request)return buffer;

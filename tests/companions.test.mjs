@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gardenState,tend,petUpgrade,canBreed,eggs,homeFor} from '../public/farm.js';
+import {gardenState,tend,petUpgrade,canBreed,eggs,homeFor,crops,perkSeconds} from '../public/farm.js';
 import {traits} from '../public/pet-traits.js';
 import {trialProgress} from '../public/pet-trials.js';
 import {companionPath} from '../public/companion.js';
 import {aquarium,species} from '../public/aquarium.js';
 import {fishAction} from '../public/world.js';
+import {foodRule} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
 import {colorRound} from '../public/color-game.js';
 import {frameGate} from '../public/scene-surface.js';
@@ -24,7 +25,7 @@ test('Each species trains its own final skill, garden and meal, with one authori
   const path=companionPath(k,4),fav=traits[k].crop;
   assert.ok(species[path.fish]);
   abilities.add([path.fish,path.kind,path.crop].join('/'));
-  const raw={nursery:2,hatched:[k],fed:{[k]:65},awakened:[k],mastery:{[k]:3},affection:{[k]:75},stars:60,food:80,
+  const raw={nursery:2,hatched:[k],fed:{[k]:65},awakened:[k],mastery:{[k]:3},affection:{[k]:75},stars:60,food:80,foodRule,
    harvests:300,plots:[{crop:fav,ready:now}],replant:false,[path.task]:path.goal-1};
   const farm=gardenState(raw);
   assert.equal(petUpgrade(farm,k).available,false);
@@ -38,6 +39,7 @@ test('Each species trains its own final skill, garden and meal, with one authori
   assert.equal(user.farm.stars,0);assert.equal(user.farm.food,0);
   assert.ok(tend(user,k,'plot',0,0,now));
   if(path.crop==='stock')assert.equal(user.farm.stock[fav],2);
+  else if(path.crop==='food')assert.ok(user.farm.food*perkSeconds+(user.farm.crumbs||0)>=5*crops[fav].seconds);
   else assert.ok(user.farm[path.crop]>0);
   assert.ok(fishAction(user,'feed',0,{helper:k},now));
   assert.equal(user.aquarium.fish[0].meals,path.kind==='meal'?3:1);
@@ -133,8 +135,8 @@ test('A finished shift is claimed once, opens the last terrace and counts throug
  const {_steps,...next}=user;
  assert.ok(await validWorld(null,'test',base,next,_steps,at,now));
  const hatched=eggs.map(e=>e.pet).filter(k=>!affected.has(k));
- const tree={farm:gardenState({nursery:2,hatched,harvests:260,stars:900,jobs:25,trips:18,delivered:24,
-  fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3]})};
+ const tree={farm:gardenState({nursery:2,hatched,harvests:336,stars:900,jobs:38,trips:27,delivered:36,
+  fed:Object.fromEntries(hatched.map(id=>[id,65])),awakened:[1,2,3,4,5]})};
  for(const k of affected){
   const egg=eggs[k-1];
   assert.ok(canBreed(tree.farm,egg),'Unlock pet '+k);

@@ -5,7 +5,7 @@ import {answer,error} from './responses.js';
 
 export const features={
  map:'Đấu súng',bloom:'Bom Hoa',maze:'Mê cung',cards:'Tiến lên',pool:'Bida',caro:'Cờ caro',
- kitchen:'Bếp',colorFind:'Tìm màu',...places,store:'Cửa hàng'
+ kitchen:'Bếp',colorFind:'Tìm màu',guard:'Vườn Hộ Vệ',...places,store:'Cửa hàng'
 };
 export const textLimits={welcome:32,enter:22,signup:22,notice:180};
 export const themes=['auto','ocean','peach'];

@@ -9,7 +9,7 @@ import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
 import {frameGate} from './scene-surface.js';
 import {frameBudget} from './frame-budget.js';
-import {gameSurface,followPose,lowPower,preferCPU} from './render.js';
+import {gameSurface,followPose,lowPower,preferCPU,highRefreshCap} from './render.js';
 import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js';
 import {center,facing,surface,cell,carried} from './pantry.js';
 import {initialLook} from './player.js';
@@ -19,7 +19,7 @@ const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
- const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
+ const canvas=root.querySelector('.panorama'),{renderer,size}=gameSurface(canvas,{cpu:preferCPU(),budget:document.body.dataset.graphics==='speed'?260000:600000,minScale:.6}),S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),cam=new T.PerspectiveCamera(64,1,.055,26);
  scene.background=new T.Color(0x98e9ef);scene.add(cam);
  const sun=new T.DirectionalLight(0xffe5bf,2.06);sun.position.set(-5,9,4);
  scene.add(sun,new T.HemisphereLight(0xf4faff,0xf5d4bf,1.91));
@@ -27,7 +27,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
  let room;
  let changed=true;
  const economy=lowPower();
- const activeClock=frameBudget({floor:.625});
+ const activeClock=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625});
  const idleClock=frameBudget({max:30});
  let clock,turnUntil=0;
  const tickets=root.querySelector('.panOrders');

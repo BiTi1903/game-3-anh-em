@@ -2,7 +2,7 @@ import {present} from './frame-meter.js';
 import {frameBudget} from './frame-budget.js';
 import {confirmPurchase} from './purchase.js';
 import * as T from './three.module.min.js';
-import {rendererFor,software} from './render.js';
+import {rendererFor,software,highRefreshCap} from './render.js';
 import {hand,animateHand,food} from './pantry-art.js';
 import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js';
 import {ic} from './art.js';
@@ -20,7 +20,7 @@ export function handStage(canvas,user,tile=false){
   {id:'pearl',amount:50},{id:'brown',amount:35},{id:'milk',amount:255},{id:'ice',amount:55}
  ]});
  if(cup){cup.visible=false;model.add(cup);cup.scale.setScalar(.53);cup.position.set(0,-.106,-.074)}
- const clock=frameBudget({software:renderer.cpu?100:0});
+ const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),software:renderer.cpu?100:0});
  let w,h,frame,resolution,slot=0,grip=0,holding=false,angle=0,disposed=false;
  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function draw(ms=performance.now()){

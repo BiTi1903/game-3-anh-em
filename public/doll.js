@@ -65,12 +65,48 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  const v=(poses?stage:fittingRoom)($('.mirror canvas'));
  const canvas=$('.mirror canvas');
  const fitting=afterPaint();
+ // Some browsers never give a reclaimed drawing context back. Open the room
+ // again with a new one rather than leave an empty mirror.
+ let rescue;
+ const onLost=()=>{
+  clearTimeout(rescue);
+  rescue=setTimeout(function check(){
+   if(disposed||!canvas.isConnected||!modal.open)return;
+   if(document.hidden){rescue=setTimeout(check,1000);return}
+   if(v.alive())return;
+   dispose();dressing({section,target,quests,user,refresh,panel,close,toast,tone})
+  },2500)
+ };
+ canvas.addEventListener('webglcontextlost',onLost);
  let drawn=false;
  function tryLook(look){
   fitting.cancel();
   const initial=!drawn;drawn=true;
   // Paint the modal, selection and price before rebuilding any garments.
   fitting.run(()=>{if(!disposed&&canvas.isConnected){v.dress(hero,look,focus);if(!initial&&!focus&&!look[38])v.react(.65)}})
+ }
+ // What a tap on this cell of the shelf would put on the character.
+ function lookOf(n){
+  if(ideas)return ideas[n].look;
+  if(setView)return outfitSet(user,n,saved).look;
+  return catalog?recover(user,saved,favorites[n]):choose(saved,slot,items(slot)[n])
+ }
+ // Let the mirror build the outfits on screen in idle time, so a tap finds
+ // them finished. Wait until the shelf has stopped moving.
+ let glance=0;
+ function lookAhead(){
+  clearTimeout(glance);
+  if(!poses)glance=setTimeout(()=>{
+   if(disposed||!modal.open)return;
+   const host=$('#swatch10'),clip=host.getBoundingClientRect(),seen=[];
+   for(const el of host.querySelectorAll('button[data-opt]:not([hidden])')){
+    const box=el.getBoundingClientRect();
+    if(box.bottom>clip.top&&box.top<clip.bottom&&box.right>clip.left&&box.left<clip.right)seen.push(el);
+    else if(seen.length)break
+   }
+   const at=Math.max(0,seen.findIndex(el=>el.classList.contains('set')));
+   v.ahead(hero,seen.map((el,i)=>[Math.abs(i-at),lookOf(+el.dataset.opt)]).sort((a,b)=>a[0]-b[0]).map(([,look])=>look))
+  },300)
  }
  const mini=document.createElement('canvas');let thumb;
  let x,disposed=false,job=0,visibility,dragFrame=0,turn=0;
@@ -162,6 +198,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
    if(!b.hidden)count++
   }
   const empty=!count&&filter.value&&!filter.hidden;
+  lookAhead();
   $('.wardBuy').hidden=!!empty;
   $('.mirror').classList.toggle('noMatch',!!empty);
   if(empty)host.insertAdjacentHTML('beforeend','<p class="emptyFilter">Không có món phù hợp. Chọn Tất cả để xem lại.</p>')
@@ -214,8 +251,9 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   const next=canvas.clientWidth+','+canvas.clientHeight;
   if(!disposed&&next!==size){size=next;v.resize()}
  });resize.observe(canvas);resize.observe($('#types10'));
+ $('#swatch10').addEventListener('scroll',lookAhead,{passive:true});
  function dispose(){
-  if(disposed)return;disposed=true;fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
+  if(disposed)return;disposed=true;clearTimeout(rescue);canvas.removeEventListener('webglcontextlost',onLost);clearTimeout(glance);fitting.cancel();cancelAnimationFrame(dragFrame);cancelAnimationFrame(scrollJob);visibility?.disconnect();cancelAnimationFrame(job);resize.disconnect();observer.disconnect();v.dispose();thumb?.dispose()
  }
  const observer=new MutationObserver(()=>{if(!modal.open||!canvas.isConnected)dispose()});
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});

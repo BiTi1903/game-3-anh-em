@@ -99,7 +99,13 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    }
    if(fresh&&await db.prepare("SELECT 1 AS blocked FROM game_settings WHERE key_name=? AND secret='locked'").bind('block:'+id).first())return error('Tài khoản đang bị khóa.',403);
    if(p.op==='load'&&!db.storage)await db.prepare('UPDATE game_attempts SET hits=hits-1 WHERE bucket IN (?,?) AND hits>0').bind(bucket,guesses).run();
-   return answer({session:await issueSession(key,id),rev:row.rev,data:publicSave(row.data),updated:Number(row.updated)})
+   let issuedAt=Date.now();
+   if(fresh&&p.op==='load'&&db.batch){
+    const prevLogin=await db.prepare('SELECT secret FROM game_settings WHERE key_name=?').bind('login:'+id).first();
+    issuedAt=Math.max(issuedAt,(Number(prevLogin?.secret)||0)+1);
+    await db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) VALUES(?,?)').bind('login:'+id,String(issuedAt)).run()
+   }
+   return answer({session:await issueSession(key,id,issuedAt),rev:row.rev,data:publicSave(row.data),updated:Number(row.updated)})
   }
  }
  let base;

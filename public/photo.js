@@ -7,7 +7,7 @@ import {photoBook,dishName} from './dish-reward.js';
 import {cleanLook} from './closet.js';
 import * as T from './three.module.min.js';
 import {group,studio,pi,ivory,brass,peach,green} from './models.js';
-import {rendererFor,lowPower} from './render.js';
+import {rendererFor,lowPower,highRefreshCap} from './render.js';
 import {names} from './art.js';
 import {options,offer} from './closet.js';
 const backgrounds=[
@@ -117,7 +117,7 @@ function portrait(canvas,hero,look){
   S.clear(subject);move=dress(subject,S,hero,look,item);
   bounds.setFromObject(subject,true).getCenter(center);project()
  }
- const clock=frameBudget({floor:.625,software:renderer.cpu?120:0});
+ const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?120:0});
  let resolution=1;
  function resize(){
   resolution=clock.scale;

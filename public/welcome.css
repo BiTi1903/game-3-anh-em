@@ -151,3 +151,39 @@
  #gate #firstFit .sheet{padding:10px 12px 14px}
  .firstTabs{margin-top:4px}
 }
+
+/* Keep a touch target beside the logo without covering the artwork. */
+#gate.entering:not(.shortHero) .intro{
+ --reel:clamp(44px,7vmin,58px);display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto
+}
+#gate.entering:not(.shortHero) #mark{
+ grid-area:1/1;align-self:center;padding-inline:calc(var(--reel) + 4px)
+}
+#gate #watchFilm{
+ grid-area:1/1;justify-self:end;align-self:center;z-index:3;
+ width:var(--reel);height:var(--reel);border-radius:50%;
+ background:linear-gradient(#fff3ad,#ffbd42);border:2px solid #fff9e4;
+ box-shadow:0 3px 0 #b16a26,0 5px 9px #13345654,inset 0 -3px 0 #fca635
+}
+#watchFilm svg{width:69%;height:69%;transform:rotate(-6deg) translateY(-1px)}
+#gate #watchFilm:focus-visible{outline:3px solid #174673;outline-offset:4px}
+#gate #watchFilm:active{transform:translateY(2px)}
+#welcomeFilm{
+ margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+ border:0;border-radius:0;animation:none;color:white;font:clamp(16px,2.4vmin,21px)/1.15 Nunito,sans-serif;
+ background:radial-gradient(ellipse at 50% 0%,#275b81,#0a2346 72%,#061a33)
+}
+#welcomeFilm::backdrop{background:#081d38;backdrop-filter:none}
+#welcomeFilm video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#welcomeFilm .filmSkip{
+ position:absolute;right:max(3vw,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+ color:white;min-height:46px;padding:0 .8em;text-shadow:0 2px 4px #06182b,0 0 7px #06182b;
+ -webkit-text-stroke:3px #071d3cbd;paint-order:stroke fill
+}
+#welcomeFilm.buffering::after{
+ content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;pointer-events:none;
+ border:3px solid #15345673;border-top-color:#fff;border-radius:50%;opacity:0;
+ animation:filmWait .9s linear .55s infinite
+}
+@keyframes filmWait{from{opacity:1;transform:rotate(0)}to{opacity:1;transform:rotate(360deg)}}

@@ -1,13 +1,13 @@
-import {deal,playCards} from '../public/tien-len.js';
+import {turnMs} from '../public/turn-clock.js';
+import {deal,playCards,expireTurn} from '../public/tien-len.js';
 import {answer,error} from './responses.js';
 
-const clock=30000;
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
  if(me<0)return error('Bạn không ở bàn này.',403);
- const {turn,leader,passed,table,winner,first,until,seq}=s;
- return answer({code,seq,me,now,until,turn,leader,passed,table,winner,first,
-  players:s.players.map(({name},i)=>({name,count:s.hands?.[i].length||0})),
+ const {turn,leader,passed,table,winner,order,last,first,until,seq}=s;
+ return answer({code,seq,me,host:s.players.findIndex(p=>p.uid),now,until,turn,leader,passed,table,winner,order,last,first,
+  players:s.players.map(({name,uid},i)=>({name,left:!uid,count:s.hands?.[i].length||0})),
   hand:s.hands?.[me]||[],playing:!!s.hands})
 }
 export async function cardRoom(db,uid,d,makeCode){
@@ -41,27 +41,29 @@ export async function cardRoom(db,uid,d,makeCode){
    if(d.op!=='join')return error('Bạn không ở bàn này.',403);
    if(s.hands||s.players.length>=4)return error('Bàn đã đủ người hoặc đang chơi.',409);
    s.players.push(self)
+  }else if(d.op==='leave'&&active&&s.order?.includes(me)){
+   // Keep seat indices until the hand ends, but revoke room access now.
+   s.players[me].uid=null
   }else if(d.op==='leave'){
-   // A departure ends the hand, never expose or reuse the departed hand.
-   const players=s.players.filter(p=>p.uid!==uid);
+   const players=s.players.filter(p=>p.uid&&p.uid!==uid);
    if(!players.length){
     if(await sql("DELETE FROM duels WHERE code=? AND state=? RETURNING code",code,row.state))return answer({left:true});
     continue
    }
    s={seq:s.seq,players,channel:crypto.randomUUID()}
   }else if(timedOut){
-   playCards(s,s.turn,s.table?[]:[s.hands[s.turn][0]])
+   expireTurn(s)
   }else if(d.op==='poll'&&d.delta&&d.seq===s.seq)return answer({seq:s.seq,now});
   else if(d.op==='poll'||d.op==='join')return view(code,s,uid,now);
   else if(d.seq!==s.seq)return error('Bàn vừa thay đổi. Chọn lại nhé.',409);
-  else if(d.op==='start'&&me===0&&!active&&s.players.length>=2){
+  else if(d.op==='start'&&me===s.players.findIndex(p=>p.uid)&&!active&&s.players.filter(p=>p.uid).length>=2){
    const bytes=crypto.getRandomValues(new Uint32Array(52));
    let n=0;
-   Object.assign(s,deal(s.players,()=>bytes[n++]/4294967296))
+   Object.assign(s,deal(s.players.filter(p=>p.uid),()=>bytes[n++]/4294967296))
   }else if(d.op!=='move'||!active||!playCards(s,me,d.cards))return error('Chưa đến lượt hoặc bộ bài không hợp lệ.',409);
   s.seq++;
-  if(s.hands)s.until=now+clock;
-  const ok=await sql("UPDATE duels SET state=?,a=?,touched=? WHERE code=? AND kind='tienlen' AND state=? RETURNING code",JSON.stringify(s),s.players[0].uid,now,code,row.state);
+  if(s.hands&&d.op!=='leave')s.until=s.winner==null?now+turnMs:0;
+  const ok=await sql("UPDATE duels SET state=?,a=?,touched=? WHERE code=? AND kind='tienlen' AND state=? RETURNING code",JSON.stringify(s),s.players.find(p=>p.uid).uid,now,code,row.state);
   if(ok)return d.op==='leave'?answer({left:true}):view(code,s,uid,now)
  }
  return error('Bàn đang cập nhật. Thử lại nhé.',409)

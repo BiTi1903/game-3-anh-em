@@ -31,8 +31,8 @@ body #modal.custom10 .mirror :is([data-room=photo],[data-room=like]){padding:3px
 #tableGames .lagoon dialog summary{display:flex;align-items:center;cursor:pointer;gap:6px}
 #tableGames .lagoon dialog summary::before{content:'▸'}
 #tableGames .lagoon dialog details[open]>summary::before{content:'▾'}
-#tableGames .lagoon .schoolFilters{display:grid;grid-template-columns:1fr .8fr .9fr 1.36fr;gap:3px}
-#tableGames .lagoon .schoolFilters button{min-height:42px;padding:2px;font-size:12px;line-height:1.12;white-space:normal}
+#tableGames .lagoon .schoolFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#tableGames .lagoon .schoolFilters button{min-height:40px;padding:4px 8px;font-size:13px;line-height:1.15;white-space:nowrap}
 #tableGames .lagoon .schoolFilters [aria-pressed=true]{background:#146378;color:white}
 #tableGames .lagoon .schoolJump:has(>:only-child){display:flex}
 #tableGames .lagoon .schoolPicker:not(:has(.schoolFilters)){display:none}
@@ -270,8 +270,9 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 .skyFarm .orderList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));gap:8px}
 #modal .skyFarm .orderList article{margin:0;border:1px solid #cce1de;gap:4px;padding:8px 10px}
 .skyFarm .rollover{text-align:center;font-size:12px}
-.skyFarm .pastGoals{width:100%;text-align:left}
-.skyFarm .pastGoals summary{padding:12px 5px;color:#246584;cursor:pointer}
+.skyFarm .pastGoals{width:100%;text-align:left;margin-top:8px}
+.skyFarm .pastGoals summary{padding:10px 14px;border:1.5px solid #b0cbd6;border-radius:14px;background:#f0f7fa;color:#1d4e6b;font:800 14px/1.2 Nunito,sans-serif;cursor:pointer}
+.skyFarm .pastGoals[open] summary{margin-bottom:8px;background:#e4f1f6;border-color:#8db6c7}
 .skyFarm .unlockLine{grid-template-columns:40px minmax(0,1fr);padding:6px;border-radius:12px;gap:10px}
 .skyFarm .unlockLine.upcoming{background:#fff2c7}
 .skyFarm .unlockLine.upcoming b{background:#ffcc63}
@@ -418,9 +419,9 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button[data-opt]{font-size:13px;height:clamp(122px,18dvh,162px)}
 }
 
-/* Portraits and scene targets select the same resident. */
+/* Both portraits and pets on the island choose a resident. Tapping empty ground calls the chosen pet over. */
 .skyFarm .petIcon{display:block;flex:none;width:46px;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:600% 600%;pointer-events:none}
-body #modal.farmView .atHome .clearing .wanderer{pointer-events:auto;cursor:pointer;touch-action:none}
+body #modal.farmView .atHome .clearing:not(.guestIsland) .wanderer{pointer-events:auto;cursor:pointer}
 body #modal.farmView .skyFarm.atHome .zoneWork{position:absolute;inset:0;translate:none;width:100%;height:100%;display:block;pointer-events:none}
 body #modal.farmView .atHome .petDock{
  position:absolute;left:var(--rim);top:calc(var(--ceiling) + 104px);bottom:max(9px,var(--home));width:80px;
@@ -621,13 +622,13 @@ body :is(#modal,#tableGames) .r-pearl>i{
 body :is(#modal,#tableGames) .r-shell>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21l1-3Q-3 12 3 8Q2 4 7 5Q9 1 12 3Q15 1 17 5Q22 4 21 8Q27 12 16 18l1 3Z' fill='%23ffb586' stroke='%23ad5260' stroke-width='1.5'/%3E%3Cpath stroke='%23fff7d8' stroke-width='1.8' stroke-linecap='round' d='M12 16V5M10 16L6 8m8 8 4-8'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) :is(.r-star,.r-food)>i{background-image:url(art/farm-icons.webp);background-size:300% 300%;background-position:0 100%}
 body :is(#modal,#tableGames) .r-food>i{background-position:50% 100%}
-body :is(#modal,#tableGames) .r-feed>i{background:radial-gradient(circle at 34% 64%,#ffca65 13%,#b85a1d 19%,transparent 24%),radial-gradient(circle at 64% 65%,#ffc267 14%,#b25234 20%,transparent 25%),radial-gradient(circle at 55% 30%,#ffe580 13%,#cb6927 20%,transparent 26%)}
+body :is(#modal,#tableGames) .r-feed>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13c0 5 3.6 8 8 8s8-3 8-8H4z' fill='%232e7fa3' stroke='%2316435e' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cellipse cx='12' cy='13' rx='8' ry='3' fill='%2378d1e8' stroke='%2316435e' stroke-width='1.5'/%3E%3Ccircle cx='8.5' cy='11' r='2.3' fill='%23f7b948' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='12.3' cy='9.2' r='2.4' fill='%23ffcf60' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='15.6' cy='11.2' r='2.2' fill='%23eb9a36' stroke='%238c4614' stroke-width='1.3'/%3E%3Ccircle cx='11.6' cy='12.4' r='2.1' fill='%23f5ad42' stroke='%238c4614' stroke-width='1.2'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) .r-water>i{background:radial-gradient(circle at 39% 65%,white 7%,transparent 12%),linear-gradient(140deg,#9deefe,#16a7eb 59%,#2164b5);clip-path:polygon(50% 0,87% 54%,86% 76%,70% 93%,50% 98%,30% 93%,14% 76%,13% 54%)}
 body :is(#modal,#tableGames) .r-seed>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='17' rx='7' ry='5' fill='%23e89839' stroke='%23924b27' stroke-width='1.5'/%3E%3Cpath d='M12 16V8Q12 2 22 2Q22 10 12 10Q3 12 2 5Q12 4 12 11' fill='%2381d848' stroke='%23279051' stroke-width='2'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradient(125deg,#fff6ac,#ffb812);box-shadow:inset 0 0 0 1px #be770a,inset 0 0 0 3px #ffe583,inset 0 0 0 4px #d88b14}
 #modal .skyFarm.atHome:not(.caring) .careGuide{display:none}
 #modal .skyFarm.atHome .careGuide{min-width:40px;border-radius:50%}
-#modal .skyFarm.atHome .wanderer[data-farm=resident]::after{display:none}
+#modal .skyFarm.atHome .clearing:not(.guestIsland) .wanderer::after{display:none}
 #modal .skyFarm .speciesCard .eggName{font-size:clamp(14px,2.3vmin,18px)}
 #modal .skyFarm .speciesCard small{font-size:12px}
 
@@ -667,14 +668,16 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
  #modal .skyFarm .careTop .petSummary small{font-size:10px}
  #modal .skyFarm .careTop .petSummary .eggName{font-size:13px}
 }
-.farmPopup .boostIntro{margin:0 0 8px;font-size:13px;color:#27586c}
-.farmPopup .boostList{display:grid;gap:7px}
-.farmPopup .boostRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:14px;background:#f2fbff;border:1px solid #b4d8e8;text-align:left}
-.farmPopup .boostRow b{display:block;font-size:14px;color:#124563}
-.farmPopup .boostRow small{display:block;font-size:12px;color:#396a7e}
-.farmPopup .boostActs{display:flex;gap:5px;flex:none}
-.farmPopup .boostActs button{min-height:36px;padding:4px 10px;font-size:12px}
-@media(max-width:420px){.farmPopup .boostRow{flex-direction:column;align-items:stretch}.farmPopup .boostActs{justify-content:flex-end}}
+.farmPopup .boostIntro{margin:0 0 8px;font-size:13px;line-height:1.45;color:#27586c;text-align:left}
+.farmPopup .boostList{display:grid;gap:8px;width:100%}
+.farmPopup .boostRow{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:#f3fbff;border:1.5px solid #a8cfe0;text-align:left}
+.farmPopup .boostRow b{display:block;font-size:14.5px;color:#124563}
+.farmPopup .boostRow small{display:block;margin-top:2px;font-size:12px;color:#396a7e}
+.farmPopup .boostActs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.farmPopup .boostActs button{min-height:38px;padding:5px 6px;border:1.5px solid #9dc0d1;border-radius:12px;background:#fff;color:#184a68;font:800 12.5px/1.1 Nunito,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.farmPopup .boostActs button.gold:enabled{background:var(--amber);border-color:#c6891d;color:var(--sun-ink)}
+.farmPopup .boostActs button:disabled{background:#e6eff4;border-color:#bed0da;color:#5e7687;opacity:1}
+.farmPopup .boostList>button[data-farm=boostTarget]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #a8cfe0;border-radius:14px;background:#f3fbff;color:#124563;text-align:left}
 @keyframes farmRewardPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 .skyFarm .petQuickStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .skyFarm .petQuickStats span{display:flex;flex-direction:column;align-items:center;padding:5px 4px;border-radius:12px;background:#eef8fc;border:1.5px solid #bfe0ec;text-align:center}

@@ -14,12 +14,13 @@ export function icon(key){
  return pictures[key]?'<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="#142d56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+pictures[key]+'</svg>':symbol(key)
 }
 const guides={
+ guard:'Trồng cây chặn quái từ bên phải. Chạm Mochi để đánh toàn vườn.',
  map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
  bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
  maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
- cards:'Đánh lá hoặc bộ lớn hơn cùng kiểu. Hết bài trước là thắng.',
- pool:'Ngắm bi, chỉnh lực rồi thả để đánh. Chú ý thứ tự bi cần đưa vào lỗ.',
- caro:'Chọn ô trống để đặt quân. Xếp năm quân liên tiếp để thắng.',
+ cards:'20 giây mỗi lượt. Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
+ pool:'20 giây mỗi lượt. Kéo lùi để ngắm, thả để đánh. Được đặt bi trắng sau lỗi.',
+ caro:'20 giây mỗi lượt. Chạm hai lần để đặt quân. Xếp năm quân liên tiếp để thắng.',
  kitchen:'Xem ảnh món khách gọi, chọn nguyên liệu và làm theo mẫu rồi giao món.',
  colorFind:'Chạm ô có màu khác trước khi hết giờ.',
  farm:'Gieo, tưới rồi hái. Vào Xưởng để xay thức ăn hoặc nấu món giao hàng.',
@@ -42,6 +43,6 @@ export function gameMenu(act,others,offline){
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
-  card('colorFind','Tìm màu','Chơi đơn'))+
+  card('guard','Vườn Hộ Vệ','Thủ vườn','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
   row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+'</div>'
 }
