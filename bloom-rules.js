@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=41dd4d51fe40';
+import {numbers} from './numbers.js?v=f5e881059a9f';
 export const bloom=numbers('games.bloom',{area:'games',title:'Bom Hoa'},{
  time:[150000,'Thời gian một trận',{time:'ms',min:20000,max:1800000}],hp:[2,'Số tim ban đầu',{unit:'tim',min:1,max:9}],most:[3,'Số tim tối đa',{unit:'tim',min:1,max:9}],
  fuse:[2090,'Bom nổ sau',{time:'ms',min:500,max:20000}],flame:[440,'Lửa cháy trong',{time:'ms',min:100,max:5000}],safe:[1550,'Bất tử sau khi trúng bom',{time:'ms',max:20000}],

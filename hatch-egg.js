@@ -1,4 +1,4 @@
-import {petGrade} from './pet-traits.js?v=41dd4d51fe40';
+import {petGrade} from './pet-traits.js?v=f5e881059a9f';
 
 // Indexed by permanent species ID. The shell hints at the hatchling without
 // creating a 3D model or showing its unlocked portrait in the nursery.

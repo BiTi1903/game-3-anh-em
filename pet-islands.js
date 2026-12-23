@@ -1,9 +1,10 @@
-import * as T from './three.module.min.js?v=41dd4d51fe40';
-import {group} from './models.js?v=41dd4d51fe40';
-import {clay,clayLook,grade,place,tilt} from './clay.js?v=41dd4d51fe40';
-import {assemble,decode} from './model-pack.js?v=41dd4d51fe40';
-import {flourish} from './island-ranks.js?v=41dd4d51fe40';
-import {grand} from './island-grand.js?v=41dd4d51fe40';
+import * as T from './three.module.min.js?v=f5e881059a9f';
+import {group} from './models.js?v=f5e881059a9f';
+import {clay,clayLook,grade,place,tilt} from './clay.js?v=f5e881059a9f';
+import {assemble,decode} from './model-pack.js?v=f5e881059a9f';
+import {flourish} from './island-ranks.js?v=f5e881059a9f';
+import {grand} from './island-grand.js?v=f5e881059a9f';
+import {realm,groundAt} from './island-realm.js?v=f5e881059a9f';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;
@@ -26,7 +27,7 @@ export const wobble=a=>1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1)+.006*Math.
 // geometry in world space when the camera rotates, even on the CPU path.
 // The kit keeps the finished pictures, so an island can paint them one frame
 // before it places the ground.
-export function shoreArt(kit,index,atlas){
+export function shoreArt(kit,index,atlas,afloat=false){
  const night=index===3,lagoon=index===1,land=lands[index];
  const width=atlas?.naturalWidth??atlas?.width,height=atlas?.naturalHeight??atlas?.height;
  const ready=width>0,key=index+'-'+ready;
@@ -46,6 +47,7 @@ export function shoreArt(kit,index,atlas){
   wash(320,390,300,night?'#cdbbff70':lagoon?'#d6fff06b':'#fff6a86b');
   for(const [x,y,r] of [[320,110,190],[120,170,130],[520,170,130]])wash(x,y,r,night?'#241a6066':lagoon?'#0a6f9c4a':'#1f5a2f4d')
  });
+ if(afloat)return {turf,...skyArt(kit,index)};
  const ocean=kit.tex('tide'+key,1024,1024,g=>{
   g.fillStyle=night?'#2b4a92':lagoon?'#1f9ddb':'#2fb4dc';g.fillRect(0,0,1024,1024);
   if(ready){
@@ -89,8 +91,41 @@ export function shoreArt(kit,index,atlas){
  });
  return {turf,ocean,deepWater}
 }
-function shore(parent,kit,index,rx,rz,atlas){
- const {turf,ocean,deepWater}=shoreArt(kit,index,atlas);
+// Rank 5 floats above the clouds. Each island has its own hour of the day.
+const skies=[
+ {air:['#2f86dc','#6cc0f4','#c9efff'],mist:'#ffffff',deep:['#8fd4f8','#d8f3ff']},
+ {air:['#4a7be0','#a08cf0','#ffc4e4'],mist:'#fff0fa',deep:['#e6b2ec','#ffe0f0']},
+ {air:['#d9567a','#ff9a62','#ffdf94'],mist:'#fff0cf',deep:['#ffbe78','#ffe6ae']},
+ {air:['#140c4a','#3a2a94','#8a58c8'],mist:'#cdb4ff',deep:['#55389e','#7a50b4']}
+];
+function skyArt(kit,index){
+ const {air,mist,deep}=skies[index];
+ const ocean=kit.tex('sky'+index,1024,1024,g=>{
+  const wash=g.createLinearGradient(0,250,0,790);
+  air.forEach((c,i)=>wash.addColorStop(i/2,c));g.fillStyle=wash;g.fillRect(0,0,1024,1024);
+  let seed=17+index;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  const puff=(x,y,r,a)=>{const s=g.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,mist+a);s.addColorStop(.55,mist+a);s.addColorStop(1,mist+'00');g.fillStyle=s;g.fillRect(x-r,y-r,2*r,2*r)};
+  if(index===3){
+   for(let i=0;i<420;i++){g.globalAlpha=.25+.75*rand();g.fillStyle=['#fff','#ffe9b0','#bfe4ff'][i%3];const r=.5+1.1*rand()**3;g.beginPath();g.arc(rand()*1024,200+rand()*600,r,0,tau);g.fill()}
+   g.globalAlpha=1;for(let i=0;i<14;i++){const x=rand()*1024,y=300+rand()*300,r=60+80*rand(),s=g.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,i%2?'#ff7fd83a':'#59b8ff3a');s.addColorStop(1,'#0000');g.fillStyle=s;g.fillRect(x-r,y-r,2*r,2*r)}
+  }
+  // Rows of cloud, small and pale far away, wide and dense below.
+  for(let i=0;i<64;i++){
+   const t=i/63,x=rand()*1100-38,y=330+430*t+rand()*24,r=9+24*t;
+   for(let k=0;k<7;k++)puff(x+(k-3)*r*.75,y-r*.5*Math.sin((k+.5)*.45)*(1+rand()*.5),r*(.7+.5*rand()),index===3?'2e':t<.4?'4a':'66')
+  }
+ });
+ const deepWater=kit.tex('skydeep'+index,16,256,g=>{const w=g.createLinearGradient(0,0,0,256);deep.forEach((c,i)=>w.addColorStop(i,c));g.fillStyle=w;g.fillRect(0,0,16,256)});
+ // Seen above the far edge when the player lowers the camera.
+ const high=kit.tex('skyhigh'+index,512,512,g=>{
+  g.fillStyle=air[0];g.fillRect(0,0,512,512);
+  if(index===3)for(let i=0;i<90;i++){const x=i*197.3%512,y=i*311.7%512;g.globalAlpha=.3+.6*(i%7)/7;g.fillStyle=i%3?'#fff':'#ffe9b0';g.beginPath();g.arc(x,y,.5+.4*(i%3),0,tau);g.fill()}
+  g.globalAlpha=1
+ });
+ return {ocean,deepWater,high}
+}
+function shore(parent,kit,index,rx,rz,atlas,afloat){
+ const {turf,ocean,deepWater,high}=shoreArt(kit,index,atlas,afloat);
  const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
  for(let i=1;i<spots.count;i++){
   const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
@@ -99,9 +134,12 @@ function shore(parent,kit,index,rx,rz,atlas){
  }
  const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
  ground.geometry=top;ground.scale.set(rx,rz,1);
- kit.flat(parent,0,-.554,0,rx*6,rz*9.3,ocean,true);
- const skirt=kit.flat(parent,0,-10.55,rz*4.64,rx*12,20,deepWater);
+ // The sky lies far below, moved back so that it stays behind the island.
+ const low=afloat?-4.2:-.554,far=afloat?-4.7:0;
+ kit.flat(parent,0,low,far,rx*6,rz*9.3,ocean,true);
+ const skirt=kit.flat(parent,0,low-10,far+rz*4.64,rx*12,20,deepWater);
  skirt.rotation.x=0;
+ if(high)kit.flat(parent,0,low+10,far-rz*4.64,rx*12,20,high).rotation.x=0;
 }
 // Two lines of foam that swell around the coast.
 function breakers(parent,index,rx,rz,quality){
@@ -131,7 +169,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const pick=list=>list[Math.floor(rand()*list.length)];
  const shadow=(x,z,w,d=w*.7)=>shadows.push([x-w*.1,z-d*.06,w,d]);
- if(!bare)breakers(island,index,rx,rz,q);
+ if(!bare&&rank<5)breakers(island,index,rx,rz,q);
 
  // The rolled grass edge hangs over a soft cliff, down to the beach.
  const coast=(outline,color,hem=0)=>solid.surface(96,outline.length-1,(u,v,p)=>{
@@ -140,8 +178,9 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  },color);
  if(bare)coast([[.96,.01],[.001,.01]],land.turf);
  coast([[.99,-.17,1],[1.018,-.13,1],[1.024,-.05],[1,.018],[.965,.034],[.94,.004]],grade(land.edge[0],land.edge[1],-.2,.03),.13);
- coast([[.93,-.56],[.955,-.37],[.965,-.26],[.985,-.1]],(p,u,v)=>grade(land.cliff[0],land.cliff[1],-.5,-.12)(p,u,v).offsetHSL(0,0,.018*Math.sin(p.y*50+u*30)));
- coast([[1.13,-.58],[1.1,-.51],[1.04,-.41],[.94,-.36]],grade(land.sand[0],land.sand[1],-.54,-.4));
+ const afloat=rank>4;
+ if(!afloat)coast([[.93,-.56],[.955,-.37],[.965,-.26],[.985,-.1]],(p,u,v)=>grade(land.cliff[0],land.cliff[1],-.5,-.12)(p,u,v).offsetHSL(0,0,.018*Math.sin(p.y*50+u*30)));
+ if(!afloat)coast([[1.13,-.58],[1.1,-.51],[1.04,-.41],[.94,-.36]],grade(land.sand[0],land.sand[1],-.54,-.4));
 
  const rock=(x,y,z,s,m)=>{
   const [low,high]=night?[0x4c4690,0xa79cf0]:aqua?[0xc99566,0xffe2ad]:autumn?[0x7b6a72,0xc9b9ae]:[0x6d7f86,0xc4d3cd];
@@ -161,9 +200,9 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   for(let k=0;k<5;k++)solid.ball(x+.062*s*Math.cos(k*1.256),.17*s,z+.062*s*Math.sin(k*1.256),.046*s,.024*s,.046*s,color,null,6);
   solid.ball(x,.185*s,z,.036*s,.03*s,.036*s,gold,null,6)
  };
- const tree=(x,z,s)=>{
-  const m=place(x,0,z,rand()*6,s),[low,high]=pick(leaves[index]);
-  shadow(x,z,1.75*s);
+ const tree=(x,z,s,y=0)=>{
+  const m=place(x,y,z,rand()*6,s),[low,high]=pick(leaves[index]);
+  if(!y)shadow(x,z,1.75*s);
   solid.tube([[0,0,0],[.03,.35,0],[-.02,.8,.02]],v=>.15-.07*v+.07*Math.exp(-v*9),grade(bark,barkLight,0,.7),m,8,5);
   solid.crown([[0,1.16,0,.5],[.4,.95,.1,.34],[-.4,.98,.06,.35],[.08,.9,.4,.35],[-.06,.96,-.38,.35],[.22,1.45,.04,.31],[-.2,1.4,.12,.3]],low,high,m,11);
   if(night)for(let i=0;i<7;i++){
@@ -173,9 +212,9 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    solid.ball(r*Math.cos(a),y,r*Math.sin(a),.062,.066,.062,grade(0xd92f33,0xff8a5c,y-.06,y+.06),m,7)
   }
  };
- const pine=(x,z,s)=>{
-  const m=place(x,0,z,rand()*6,s),[low,high]=needles[index];
-  shadow(x,z,1.5*s);
+ const pine=(x,z,s,y=0)=>{
+  const m=place(x,y,z,rand()*6,s),[low,high]=needles[index];
+  if(!y)shadow(x,z,1.5*s);
   solid.lathe([[.13,0],[.095,.12],[.09,.4]],grade(bark,barkLight,0,.4),m,8);
   for(let i=0;i<4;i++){
    const y=.26+i*.31,r=.56-i*.115;
@@ -215,7 +254,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
 
  // Offshore islets keep their parallax as the camera tilts. The play surface
  // stays clear.
- for(const [x,z,s] of [[-rx*.52,-6.5,.5],[rx*.6,-6.8,.56],[rx*.72,6.9,1]]){
+ if(!afloat)for(const [x,z,s] of [[-rx*.52,-6.5,.5],[rx*.6,-6.8,.56],[rx*.72,6.9,1]]){
   const m=place(x,-.56,z,z,s);
   solid.lathe([[1.16,0],[.98,.09],[.62,.17],[.001,.2]],grade(land.sand[0],land.sand[1],0,.14),m,18,u=>1+.07*Math.sin(u*tau*3)+.04*Math.sin(u*tau*5));
   solid.crown([[-.35,.24,-.1,.26],[.05,.28,-.24,.3],[.4,.22,-.02,.22]],land.tuft[0],land.tuft[1],m,9);
@@ -256,8 +295,32 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   solid.hoop(x,y,z,r,.035,0xa75c33,m);light.ball(x,y,z,r,r,.02,0xffe08a,m,10);
   solid.plank(x,y,z+.02,r*1.9,.025,.03,0xa75c33,m,.004);solid.plank(x,y,z+.02,.025,r*1.9,.03,0xa75c33,m,.004)
  };
- shadow(0,lz,(autumn?3.9:2.7)*k,1.9*k);
- if(index===0){
+ // The sails and the pearl move, so they are groups of their own.
+ const sailsOn=(rotor,size,golden)=>{
+  rotor.scale.setScalar(size);
+  const sails=clay(q);
+  for(let i=0;i<4;i++){
+   const m=tilt(0,0,0,0,0,i*Math.PI/2);
+   sails.plank(0,.62,0,.06,1.28,.06,golden?0xffc648:0xa8623a,m,.015);
+   sails.plank(.125,.8,-.005,.23,.86,.02,grade(0xffe0a6,0xfffdf2,.4,1.1),m,.008);
+   for(let j=0;j<4;j++)sails.plank(.125,.46+j*.226,.018,.25,.028,.02,0xd18a4e,m,.005);
+   sails.plank(.245,.8,.01,.028,.9,.03,golden?0xffd976:0xd18a4e,m,.006)
+  }
+  sails.ball(0,0,.05,.13,.13,.1,gold,null,10);sails.mesh(rotor)
+ };
+ const pearlAt=(y,z,size)=>{
+  const pearl=group(island,0,y,z);
+  pearl.name='pearl';pearl.scale.setScalar(size);
+  const gem=clay(1.3);gem.ball(0,0,0,.36,.36,.36,grade(0xe2b8e6,0xffffff,-.34,.16),null,16);gem.mesh(pearl);
+  const shine=clay(1);shine.ball(-.13,.16,.26,.065,.05,.03,0xffffff,tilt(0,0,0,-.35),8);shine.mesh(pearl,true);
+ };
+ const humble=rank<3;
+ if(humble)shadow(0,lz,(autumn?3.9:2.7)*k,1.9*k);
+ if(!humble){
+  const own=clay(q),shine=clay(q);
+  realm({island,solid:own,light:shine,index,rx,rz,rank,lite:lightweight,shadow,pearlOf:{sails:sailsOn,pearl:pearlAt}});
+  own.mesh(island);shine.mesh(island,true)
+ }else if(index===0){
   solid.lathe([[1.02,0],[1.03,.12],[.96,.24],[.9,.26]],grade(0x8d8f8c,0xd3cfbd,0,.25),home,22,u=>1+.018*Math.sin(u*tau*11));
   solid.lathe([[.9,.2],[.87,.5],[.8,.9],[.74,1.3],[.72,1.42]],grade(0xf1d6a0,0xfffbe9,.2,1.1),home,22);
   solid.hoop(0,1.4,0,.75,.055,0xc4763c,home,true);
@@ -271,16 +334,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    solid.crown([[s*1.06,.13,.42,.2],[s*1.24,.1,.24,.16],[s*.92,.1,.64,.15]],...leaves[0][1],home,9)
   }
   const rotor=group(island,0,1.42*k,lz+1.1*k);
-  rotor.name='rotor';rotor.scale.setScalar(k);
-  const sails=clay(q);
-  for(let i=0;i<4;i++){
-   const m=tilt(0,0,0,0,0,i*Math.PI/2);
-   sails.plank(0,.62,0,.06,1.28,.06,0xa8623a,m,.015);
-   sails.plank(.125,.8,-.005,.23,.86,.02,grade(0xffe0a6,0xfffdf2,.4,1.1),m,.008);
-   for(let j=0;j<4;j++)sails.plank(.125,.46+j*.226,.018,.25,.028,.02,0xd18a4e,m,.005);
-   sails.plank(.245,.8,.01,.028,.9,.03,0xd18a4e,m,.006)
-  }
-  sails.ball(0,0,.05,.13,.13,.1,gold,null,10);sails.mesh(rotor)
+  rotor.name='rotor';sailsOn(rotor,k)
  }else if(aqua){
   // Two halves of a scallop, with ribs that run out to a waved rim.
   const half=(m,sag,tall)=>{
@@ -294,10 +348,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   half(tilt(0,.1,-.28,-.12,0,0,home),.4,1.62);
   half(tilt(0,.14,.04,1.42,0,0,home),.24,1.2);
   solid.ball(0,.13,-.1,.42,.2,.24,grade(0xe86c8c,0xffb7bb,0,.3),home,12);
-  const pearl=group(island,0,.62*k,lz+.62*k);
-  pearl.name='pearl';pearl.scale.setScalar(k);
-  const gem=clay(1.3);gem.ball(0,0,0,.36,.36,.36,grade(0xe2b8e6,0xffffff,-.34,.16),null,16);gem.mesh(pearl);
-  const shine=clay(1);shine.ball(-.13,.16,.26,.065,.05,.03,0xffffff,tilt(0,0,0,-.35),8);shine.mesh(pearl,true);
+  pearlAt(.62*k,lz+.62*k,k);
   for(const s of sides)palm(rx*s*.59,-rz*.55,1.3,s)
  }else if(autumn){
   solid.tube([[0,-.05,0],[.09,.5,-.05],[-.04,1.2,-.1],[0,1.75,-.1]],v=>.36-.1*v+.3*Math.exp(-v*8),grade(0x6d3520,0xb06a3e,0,1.5),home,12,8);
@@ -340,8 +391,9 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  // Trees curve around the back. Gardens line both sides of the clearing.
  for(const s of sides){
   for(let j=0;j<3;j++){
-   const x=s*rx*(.34+.2*j),z=rz*(-.8+.18*j);
-   if(!aqua){if(autumn||j===1)tree(x,z,(night?.86:.94)+rand()*.22);else pine(x,z,.98+rand()*.28)}
+   const [far,deep]=humble?[.34+.2*j,-.8+.18*j]:[[.56,-.76],[.74,-.56],[.85,-.36]][j],x=s*rx*far,z=rz*deep,y=humble?0:groundAt(rank,far,deep);
+   if(!aqua){if(autumn||j===1)tree(x,z,(night?.86:.94)+rand()*.22,y);else pine(x,z,.98+rand()*.28,y)}
+   else if(y)palm(x,z,.95,s,y);
    else{rock(x,0,z,.24+rand()*.12);rock(x+.3*s,0,z+.16,.15+rand()*.08);
     if(j!==1)for(let k=0;k<5;k++){
      const a=k*1.26+j,c=[[0xe8506f,0xffa7a0],[0xf08a3c,0xffd37a],[0xa65fd0,0xe9b4ff]][(j+(s>0))%3];
@@ -349,7 +401,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
     }}
    if(!aqua)for(let k=0;k<2;k++)rock(x+rand()*.7-.35,0,z+.3+rand()*.24,.1+rand()*.09)
   }
-  if(!aqua&&!night){
+  if(!aqua&&!night&&rank<4){
    const fence=place(rx*.66*s,0,-.72,s*.78),white=grade(0xe6cfa0,0xfffdf2,0,.5);
    for(let j=-1;j<=1;j++){
     solid.plank(j*.42,.24,0,.12,.48,.07,white,fence,.03);
@@ -358,7 +410,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
    for(const h of [.17,.35])solid.plank(0,h,-.01,1.2,.07,.045,white,fence,.018)
   }
   if(night){
-   lamp(s*1.08,-1.42,0xfff0a8);
+   if(humble)lamp(s*1.08,-1.42,0xfff0a8);
    for(let j=0;j<3;j++){
     const x=s*rx*(.8+.04*j),z=-.35+j*.42,c=pick([[0x5a7fe8,0xb6f0ff],[0x9a5ae0,0xf0c0ff],[0x5b5fe0,0xc4c8ff]]);
     shadow(x,z,.5);crystal(x,0,z,.5+.18*(j%2),c,s*-.16);crystal(x+.14*s,0,z+.08,.3,c,s*-.42)
@@ -406,11 +458,12 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
   else if(autumn)solid.ball(x,.022,z,.075,.012,.045,pick([0xf2682a,0xffb03c,0xd8432a]),place(0,0,0),6);
   else tuft(x,z,.55)
  }
- if(!aqua)for(let j=0;j<8;j++){
+ // From rank 3 on, the great stair leads down instead.
+ if(humble&&!aqua)for(let j=0;j<8;j++){
   const x=.2*Math.sin(j*.9)+(j%2?.09:-.09),z=lz+(autumn?1.95:1.32)*k+j*.3;
   solid.ball(x,.012,z,.2+rand()*.06,.03,.125+rand()*.03,grade(land.path[0],land.path[1],-.01,.035),null,11)
  }
- else for(const r of [.8,1,1.22])light.surface(40,1,(u,v,p)=>p.set((r+.016*v)*k*Math.sin(u*tau),.021,lz+.45*k+(r+.016*v)*.8*k*Math.cos(u*tau)),0xbdf8ff,null,true,true);
+ else if(humble)for(const r of [.8,1,1.22])light.surface(40,1,(u,v,p)=>p.set((r+.016*v)*k*Math.sin(u*tau),.021,lz+.45*k+(r+.016*v)*.8*k*Math.cos(u*tau)),0xbdf8ff,null,true,true);
 
  for(let j=0;j<rank-1;j++)for(const s of sides){
   const x=rx*(.76-j*.08)*s,z=rz*(.07+j*.21);
@@ -458,9 +511,9 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   // The contact shadows share the kit's soft blot.
   const blot=kit.shade(new T.Group(),0,0,0,1).material;
   for(const m of island.children)if(m.material?.name==='shade'){m.material.dispose();m.material=blot}
-  shore(island,kit,index,rx,rz,atlas)
+  shore(island,kit,index,rx,rz,atlas,rank>4)
  }
- const [surf,boat,rotor,pearl]=['surf','boat','rotor','pearl'].map(name=>island.getObjectByName(name));
+ const [surf,boat,rotor,pearl]=['surf','boat','rotor','pearl'].map(name=>island.getObjectByName(name)),high=pearl?.position.y;
  return {island,animate(t){
   if(surf){
    const wave=1+.012*Math.sin(t*1.54);
@@ -469,6 +522,6 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   boat.rotation.z=.071*Math.sin(t*2.2);boat.rotation.y=.42+.154*Math.cos(t*.83);
   boat.position.y=-.46+.04*Math.cos(t*1.58);boat.position.x=rx*(-.56+.225*Math.sin(t*.306));
   if(rotor)rotor.rotation.z=t*.5+.48;
-  if(pearl)pearl.position.y=(.62+.06*Math.sin(t*2.1))*houseSize(rank);
+  if(pearl)pearl.position.y=high+.06*Math.sin(t*2.1)*pearl.scale.y;
  }}
 }

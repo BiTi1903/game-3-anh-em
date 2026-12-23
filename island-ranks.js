@@ -1,12 +1,14 @@
-import * as T from './three.module.min.js?v=41dd4d51fe40';
-import {grade,place,tilt} from './clay.js?v=41dd4d51fe40';
+import * as T from './three.module.min.js?v=f5e881059a9f';
+import {grade,place,tilt} from './clay.js?v=f5e881059a9f';
+
+// Where the paved yard lies from rank 3 on.
+export const yardZ=.42;
 
 // What each upgrade adds to an island, on top of everything the lower ranks
 // already show. islandModel() calls this last, so rank 1 stays as it was.
-//  2 flowers around the house and along the shore
-//  3 two small houses, a paved yard and strings of light
-//  4 a jetty, lanterns on the water and banners
-//  5 the wonder of the island: rainbow, pearl arch, golden leaves or star ring
+//  2 flowers along the shore, two small houses, a yard and strings of light
+//  3 a jetty and lanterns on the water
+//  5 a golden shore line, a rainbow over the first island
 // The pieces join the island's own two meshes, so they cost no extra draw call.
 // As in islandModel(), a position is a constant plus a multiple of rx.
 const tau=Math.PI*2,sides=[-1,1];
@@ -38,6 +40,7 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
   const a=(i/(rim-1)-.5)*4.5,r=.972*(1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1));
   blossom(rx*r*Math.sin(a),.03,rz*r*Math.cos(a),1.45+.45*(i%3===0),tint[i%4],i*2.4)
  }
+ if(rank===2){
  for(const s of sides){
   const bed=tilt(s*(autumn?1.45:1.3),0,autumn?1.15:.72,0,s*.75,0,home);
   solid.lathe([[.58,0],[.6,.07],[.52,.13],[.001,.15]],aqua?grade(0xd9a765,0xfff2cb,0,.12):night?grade(0x4a3a9c,0x9c86ea,0,.13):autumn?grade(0xa8501e,0xf0a845,0,.13):grade(0x2f8a34,0x8fd04a,0,.13),bed,16,u=>.8+.2*Math.abs(Math.cos(u*tau)));
@@ -50,9 +53,7 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
    else{for(let j=0;j<5;j++)solid.ball(x+.08*Math.cos(j*1.256),.12+h+.07*Math.sin(j*1.256),z+.02,.058,.058,.035,c,bed,6);solid.ball(x,.12+h,z+.055,.045,.045,.03,gold,bed,6)}
   }
  }
- if(rank<3)return;
-
- // Rank 3. A small house on each side, a paved yard, strings of light.
+ // A small house on each side and strings of light: the farm is a village.
  for(const s of sides){
   const x=s*(.42+rx*.4),z=-rz*.36,m=place(x,0,z,-s*.3,1+.05*(rank-3));
   shadow(x,z,1.5);
@@ -91,17 +92,18 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
    light.ball(from[0]+(px-from[0])*t,from[1]+(1.2-from[1])*t-.42*Math.sin(Math.PI*t),from[2]+(pz-from[2])*t,r,r*1.15,r,strings[index][i%3],null,6)
   }
  }
- const yard=lz+(autumn?2.45:1.95)*k;
- if(aqua)for(let i=0;i<16;i++){const a=i*tau/16;solid.ball(1.5*k*Math.sin(a),.04,lz+.45*k+1.2*k*Math.cos(a),.085,.075,.085,grade(0xe6c2ea,0xffffff,0,.1),null,8)}
+ }
+ const yard=rank===2?lz+(autumn?2.45:1.95)*k:yardZ;
+ if(aqua&&rank===2)for(let i=0;i<16;i++){const a=i*tau/16;solid.ball(1.5*k*Math.sin(a),.04,lz+.45*k+1.2*k*Math.cos(a),.085,.075,.085,grade(0xe6c2ea,0xffffff,0,.1),null,8)}
  else{
   const [floor,edge]=night?[0xb3a6ec,0xd9d0ff]:autumn?[0xe3b071,0xffe2a8]:[0xeed59c,0xfff2cf];
   solid.surface(lite?22:32,1,(u,v,p)=>p.set(.96*v*Math.sin(u*tau),.019,yard+.6*v*Math.cos(u*tau)),floor,null,true,true);
   for(let i=0;i<14;i++){const a=i*tau/14;solid.ball(1.02*Math.sin(a),.02,yard+.64*Math.cos(a),.19,.045,.12,edge,null,8)}
   solid.solid(starShape(.3),edge,tilt(0,.02,yard,-Math.PI/2))
  }
- if(rank<4)return;
+ if(rank<3)return;
 
- // Rank 4. A jetty into the bay, lanterns on the water, tall banners.
+ // Rank 3. A jetty into the bay and lanterns on the water.
  const wood=night?grade(0x4c3f96,0xa594ee,-.6,-.3):grade(0x8f5530,0xe0a566,-.6,-.3);
  for(let i=0;i<7;i++)solid.plank(0,-.34,rz*1.03+i*.2,1.16,.09,.17,wood,null,.02);
  for(const s of sides)for(const j of [0,1]){
@@ -110,20 +112,10 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
   light.ball(x,.1,z,.1,.11,.1,strings[index][0],null,8);
   solid.skirt(.17,.13,.14,.01,grade(0xd98a26,0xffd668,.17,.3),place(x,0,z),6,.1)
  }
- for(let i=0;i<10;i++){
+ if(rank<5)for(let i=0;i<10;i++){
   const a=(i<5?-1:1)*(.42+.27*(i%5)),r=1.2+.035*(i%2),x=rx*r*Math.sin(a),z=rz*r*Math.cos(a);
   solid.lathe([[.05,-.55],[.2,-.5],[.23,-.42]],grade(tint[i%2],0xffffff,-.55,-.4),place(x,0,z,i),lite?10:16,u=>1-.2*Math.abs(Math.sin(u*tau*3)));
   light.ball(x,-.4,z,.085,.11,.085,strings[index][i%3],null,7)
- }
- for(const s of sides){
-  const m=place(s*1.5,0,.55,0,1,home),cloth=new T.Shape();
-  solid.lathe([[.08,0],[.035,.07],[.028,2.05]],grade(0xd98d25,0xffe08a,0,2),m,7);
-  cloth.moveTo(0,0);cloth.lineTo(.46,0);cloth.lineTo(.46,-.86);cloth.lineTo(.23,-.7);cloth.lineTo(0,-.86);
-  const flag=new T.ExtrudeGeometry(cloth,{depth:.02,bevelEnabled:false});flag.translate(s<0?-.5:.04,1.95,0);
-  const [low,high]=[[0xd0432f,0xff9a6a],[0x2c8fb8,0x9df0ff],[0xb8281f,0xffa53a],[0x5a3f9e,0xd6a4ff]][index];
-  solid.solid(flag,grade(low,high,1.1,1.95),m);
-  star(s*.27,1.55,.03,.14,goldLight,m);
-  solid.ball(0,2.1,0,.07,.07,.07,gold,m,8)
  }
  if(rank<5)return;
 
@@ -132,10 +124,6 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
   const a=u*tau,b=v*Math.PI,q=1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1)+.006*Math.sin(11*a),r=q*(1.012+.016*Math.cos(b));
   p.set(rx*r*Math.sin(a),.035*Math.sin(b)+.006,rz*r*Math.cos(a))
  },(p,u)=>new T.Color(gold).lerp(new T.Color(goldLight),.5+.5*Math.sin(u*tau*18)),null,true);
- for(const s of sides)for(let i=0;i<14;i++){
-  const a=i*2.4,x=s*rx*(.34+.2*(i%3)),z=rz*(-.8+.18*(i%3));
-  light.ball(x+.62*Math.sin(a),1+.11*(i%7),z+.4+.25*Math.cos(a),.05,.05,.05,strings[index][i%3],null,5)
- }
  if(index===0){
   const bow=[0xff7f8f,0xffb35c,0xffe777,0x8fe08a,0x7cc8ff,0xc4a2ff].map(c=>new T.Color(c));
   for(const back of [false,true])light.surface(40,5,(u,v,p)=>{
@@ -149,35 +137,5 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
    solid.lathe([[.1,-.86],[.13,-.68]],grade(0x8f4c2c,0xd09356,-.86,-.68),m,8);
    for(const d of sides)solid.tube([[d*.11,-.68,0],[d*.13,-.48,0]],()=>.012,0x8f4c2c,m,5,1)
   }
- }else if(aqua){
-  const at=t=>[2.02*Math.sin(t),.15+2.2*Math.cos(t)];
-  for(const s of sides)solid.tube(Array.from({length:7},(_,i)=>{const [x,y]=at(s*i*.262);return [x,y,-.62]}),()=>.075,grade(0xe09a2c,0xffe9a3,.2,2.5),home,8,14);
-  for(let i=-5;i<=5;i++){const [x,y]=at(i*.29);solid.ball(x,y,-.56,.17-.012*Math.abs(i),.17-.012*Math.abs(i),.15,grade(0xe2b8e6,0xffffff,y-.15,y+.08),home,10)}
-  star(0,2.6,-.6,.3,goldLight,home);
-  for(const s of sides)for(let i=0;i<3;i++){
-   const d=.5+.3*i;
-   light.tube([[s*1.05,.1,.55],[s*(1.05+d*.45),1.15-.2*i,.62],[s*(1.05+d),.05,.8]],v=>.05-.022*v,i%2?0xa8f2ff:0xe6fdff,home,6,10)
-  }
- }else if(autumn){
-  const leaf=new T.Shape();leaf.moveTo(0,-.17);leaf.quadraticCurveTo(.15,0,0,.19);leaf.quadraticCurveTo(-.15,0,0,-.17);
-  for(let i=0;i<(lite?26:38);i++){
-   const t=i/(lite?25:37),a=t*tau*1.5-.6,r=1.75+.35*t;
-   light.solid(new T.ExtrudeGeometry(leaf,{depth:.02,bevelEnabled:false,curveSegments:4}),[0xffd75a,0xfff0a6,0xffa93f][i%3],tilt(r*Math.sin(a),.75+2.45*t,-.35+r*.62*Math.cos(a),.2,0,a*1.7,home))
-  }
-  solid.crown([[0,2.86,-.45,.4],[-.36,2.74,-.4,.32],[.38,2.72,-.4,.32]],0xf0a52c,0xfff3a8,home,12);
-  star(0,3.24,-.34,.27,goldLight,home);
-  for(let i=0;i<6;i++){
-   const x=(i-2.5)*.5,y=1.62-.09*Math.abs(i-2.5),z=.3+.1*(i%2);
-   solid.tube([[x,y+.5,z],[x,y+.1,z]],()=>.01,0x6d3520,home,5,1);
-   light.ball(x,y,z,.1,.12,.1,strings[2][i%3],home,8);solid.skirt(y+.07,.1,.12,.01,grade(0xb8281f,0xff8a4a,y+.07,y+.17),home,6,.1)
-  }
- }else{
-  const ring=tilt(0,1.42,0,-.2,0,-.16,home);
-  for(const flip of [false,true])light.surface(lite?56:80,4,(u,v,p)=>{const r=1.42+.5*v;p.set(r*Math.sin(u*tau),flip?-.012:.012,r*Math.cos(u*tau))},
-   (p,u,v)=>new T.Color(0xffd98a).lerp(new T.Color(v>.4&&v<.6?0xfff6d8:0xc79bff),v),ring,true,!flip);
-  // A crescent moon watches over the dome.
-  const moon=new T.Shape();moon.absarc(0,0,.44,.75,tau-.75,false);moon.absarc(.2,0,.325,tau-1.18,1.18,true);
-  light.solid(new T.ExtrudeGeometry(moon,{depth:.09,bevelEnabled:false,curveSegments:14}),grade(0xffc95a,0xfff6cf,-.4,.4),tilt(-1.55,2.35,-.7,0,0,.5,home));
-  for(let i=0;i<10;i++){const a=(i-4)*.21;star(2.3*Math.sin(a),.65+2*Math.cos(a),-.75,.1+.05*(i%2),strings[3][i%3],home)}
  }
 }
