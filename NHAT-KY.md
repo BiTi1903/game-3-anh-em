@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 23/12/2026 · Làm gọn Đảo San Hô, thêm cách kiếm điểm vườn, giao diện máy tính không còn kéo giãn (PR 31)
+
+- **Cách kiếm điểm vườn.** Bảng mới trong Đảo Mây (`scoreGuide` trong `public/pet-farm.js`), mở từ "Hành trình lên mây" hoặc dấu ?: điểm đang có, còn bao nhiêu tới điểm sau, 3 quy tắc, số chậu cần hái cho một điểm theo từng cây. Số lấy từ công thức thật, đổi công thức thì bảng đổi theo. Cách tính điểm không đổi.
+- **Giao diện máy tính (`public/desktop.css`, tệp mới, nạp sau cùng).** Chỉ áp dụng khi màn hình rộng từ 900px và cao từ 470px. Thanh dưới, thẻ và nút rộng vừa chữ. Bảng dừng ở chỗ nội dung hết, tối đa 1080px. Cài đặt, Kho súng, Nhiệm vụ, Cách chơi, EXP xếp hai cột. Áp dụng cho Đảo Mây, Đảo Pet, Đảo San Hô và các bảng ở sảnh.
+- **Đàn cá.** Bỏ mục Trợ thủ (vẫn chọn ở Đảo Pet), Đặc tính & thưởng, Quản lý. Thưởng của đặc tính vẫn được tính như cũ. Bể phụ chỉ hiện khi bể đầy hoặc đang có cá trong đó. Thẻ Nâng bậc vẽ lại, ghi rõ còn thiếu gì. Ba thanh No, Sức khỏe, Thân thiết dùng chung một thang màu: xanh từ 70%, vàng từ 35%, đỏ khi thấp hơn (`meterLevel` trong `public/fish.js`).
+- **Cửa hàng và Thư viện tách việc.** Cửa hàng chỉ bày loài bể hiện tại nuôi được và ghi cấp bể sau bán thêm mấy loài. Thư viện là bộ sưu tập đủ 35 loài, xếp theo phẩm. Cá chưa gặp ở cả hai nơi hiện bóng đen của đúng loài đó và chữ "Bí ẩn" theo màu phẩm (`mystery` trong `public/fish-guide.js`).
+- Nâng bể, Bố trí và hướng dẫn "Cách nuôi cá" vẽ lại, câu chữ ngắn hơn.
+- **Bỏ mã khôi phục.** Không còn nút "Lấy mã khôi phục" và "Khôi phục vườn, pet và cá cũ". Người đã lưu mã trước đây vẫn dùng được ở "Quên mật khẩu?". Máy chủ và dữ liệu cũ giữ nguyên. Người chưa có mã mà quên mật khẩu thì không tự vào lại được.
+- **Trò Tìm màu** dùng nền phẳng thay cho ảnh.
+- Đã chạy lint, build, 6 kịch bản giao diện, 80 bài liên quan (đảo, bể cá, trang tĩnh, phát hành, tài khoản, mở tính năng). Sửa `scripts/check-release-ui.mjs` và `scripts/check-ui.mjs` theo giao diện mới. `scripts/check-ui.mjs` vẫn hỏng sẵn trên `main` ở nhiều dòng, đã so hai bản và không thêm lỗi nào.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android, đăng nhập thật trên máy chủ. Không thay APK.
+
 ## 23/12/2026 · Pet và cá ngũ sắc to gấp đôi, 9 cá mỗi loài một dáng, thêm rồng, phượng, khủng long (PR 30)
 
 - **Pet ngũ sắc to gấp đôi pet thường** trên đảo, ở sảnh và trong hồ sơ (`prismScale` trong `public/pet-prism.js`, `titanReach` trong `public/pet-titans.js`). Trên đảo pet lớn không đứng ra sau nhà nữa (`public/pet-habitat.js`). Ở sảnh khủng long đứng xa hơn để không che mặt nhân vật (`public/models.js`).

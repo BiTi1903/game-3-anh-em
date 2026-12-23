@@ -56,7 +56,7 @@ export function roomHeaders(op){
 }
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
- const auth=op==='latest'||op==='receipt'||op==='save'||op==='backup'?{'X-Game-Session':session}:{};
+ const auth=op==='latest'||op==='receipt'||op==='save'?{'X-Game-Session':session}:{};
  const sent=performance.now();
  const response=await fetch('api/profile',{method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});
@@ -401,9 +401,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   save();await inFlight;if(dirty&&!expired)await upload()
  }
  function account(){
-  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p><p>Tiến độ được tự động lưu và đồng bộ liên tục với máy chủ. Mỗi tài khoản chỉ đăng nhập trên một thiết bị cùng lúc.</p>'+
+  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p><p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
-   act('backup','Lấy mã khôi phục','light primary')+act('signout','Đăng xuất','light primary')+'</div>','account');
+   act('signout','Đăng xuất','light primary')+'</div>','account');
   update(status)
  }
  const resumeSync=()=>{if(expired)return;if(autoRecover)checkLatest(true);else if(dirty)upload();else checkLatest()};
@@ -426,12 +426,12 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    return rev
   },
   confirmPayment(next){rev=Math.max(rev,next)},
-  actions:{account,backup:()=>recovery(api,loginName,true),reenter:async()=>{await forget();location.reload()},
+  actions:{account,reenter:async()=>{await forget();location.reload()},
   signout:async()=>{if(!expired)await flush();await forget();remove('anh3.lastName');location.reload()}
  }}
 }
 
-async function recovery(api,account,backup=false){
+async function recovery(api,account){
  const [{openRecovery}]=await Promise.all([import('./recovery.js'),loadStyles()]);
- openRecovery(api,account,backup)
+ openRecovery(api,account)
 }

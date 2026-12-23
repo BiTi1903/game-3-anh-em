@@ -212,7 +212,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 }
 
 /* Colour game */
-#colorGame{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:max(10px,var(--notch,10px)) max(12px,var(--safe-r,12px)) max(12px,var(--home,12px)) max(12px,var(--safe-l,12px));background:radial-gradient(circle at 20% 10%,#35a8ff,#11265e);color:#fff}
+#colorGame{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:max(10px,var(--notch,10px)) max(12px,var(--safe-r,12px)) max(12px,var(--home,12px)) max(12px,var(--safe-l,12px));color:#fff}
 #colorGame[hidden]{display:none}
 .hueBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0e2557d9;border:0;border-radius:18px;padding:6px 10px}
 .hueBar button{min-height:36px;padding:4px 11px;border-radius:12px;font:14px Nunito}
@@ -256,7 +256,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 @media(orientation:portrait) and (max-height:720px){
  #gate #firstFit .firstTabs button{font-size:12px;min-height:28px}
 }
-#colorGame{background:radial-gradient(ellipse at 30% 0%,#36b9f9,#1963ab 54%,#112957)}
 #colorGame .hueBar{background:#0d3168f5;border-color:#86d6ff}
 #colorGame .hueTime,#colorGame .hueProg{display:flex;align-items:center;justify-content:center}
 #colorGame .colorStage{container-type:size}

@@ -820,17 +820,6 @@ export async function enterIsland(user,sendRoom){
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},
   sound(){user.sound=!user.sound;mix();if(user.sound)tone('soundOn');drawHeader();save();if(mode==='settings')settings();if(mode==='pause')pause()},
-  oldIslands(){
-   if(!user.islandArchive)return;
-   panel('Khôi phục tiến độ cũ','<p>Vườn, Đảo Pet và bể cá hiện tại sẽ được thay bằng bản lưu trước khi bắt đầu lại. Chỉ khôi phục được một lần.</p>'+
-    act('settings','Giữ tiến độ hiện tại','blue primary')+act('restoreIslands','Khôi phục bản cũ','light primary'),'oldIslands')
-  },
-  restoreIslands(){
-   openMode(()=>import('./world.js'),lib=>{
-    if(mode!=='oldIslands'||!lib.changeSeason(user,true))return;
-    refresh();close();toast('Đã khôi phục vườn, pet và bể cá.')
-   })
-  },
   showFps(){user.showFps=!user.showFps;controlsLayout(user);save();settings()},
   graphics(i){user.graphics=['auto','speed','detail'][i]||'auto';applyQuality();save();settings()},
   leftHand(){user.leftHand=!user.leftHand;controlsLayout(user);save();settings()},
