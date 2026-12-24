@@ -18,8 +18,6 @@ export const titanLooks={
 // Wide wings and long tails take up much of the width an island allows, so these
 // get a little more room there and their bodies stay twice the usual size.
 export const titanReach={37:1.22,38:1.12,39:1.24,40:1.18,41:1,42:1.26};
-// The colour of the halo and its sparks.
-export const titanTone={37:0xff7426,38:0x6ff0e0,39:0xffbf3c,40:0x7dffae,41:0xcf8cff,42:0xffa287};
 
 export function titan(id,api){
  const {kit,group,ball,cyl,glow,compact,tube,plume,link,orb,rig,body,head,tier,grown,coat,belly,dark}=api;

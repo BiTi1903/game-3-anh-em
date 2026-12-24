@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Hiệu ứng riêng cho từng pet và cá ngũ sắc (PR 40)
+
+- **15 pet ngũ sắc, mỗi con một quyền năng** (`public/pet-aura.js`, bảng `spells`). Trước đây con nào cũng chung một vòng hào quang. Nay có bảy loại: lửa (Hỏa Long, Linh Miêu), băng và tinh thể (Băng Phượng, Kiếm Long), nước xoáy (Cá Đuối, Long Ngư, Linh Quy), sét (Bạo Chúa, Thần Long), hoa lá (Kỳ Lân Ngọc Diệp, Cổ Long), vòng chú (Kỳ Lân Thất Bảo, Tam Giác Long), lông vũ (Sư Ưng, Phượng Hoàng). Mỗi loại có vật bay riêng: tàn lửa, bông tuyết, bong bóng, cánh hoa, chữ chú, lông vũ.
+- Vuốt ve, chơi hoặc bấm Múa ngũ sắc thì quyền năng bung to, vòng phép hiện dưới chân, cột sáng phun lên. Trên đảo vòng phép chỉ hiện lúc này, vì vòng nằm yên dưới chân nghĩa là pet đang được chọn.
+- **9 cá ngũ sắc** (`public/reef-spells.js`, tệp mới): dải lụa, ngân hà, lửa hoặc nước uốn theo đường bơi, kèm bong bóng, cánh hoa, bướm, sao, lông vũ. Chạm cá thì có vòng nước xoáy quanh thân lúc cá lộn. Không nhấp nháy. Cả bể dùng một lượt vẽ.
+- Hàm nhiễu, chữ chú, ngôi sao, lông vũ và tia sét trong `public/spell-shapes.js` (tệp mới) phỏng theo bộ mã mở Eteru-ThreeJS-VFX của SunneV, giấy phép Apache 2.0, đã viết gọn lại cho game. Giấy phép ở `public/eteru-LICENSE.txt`. Không đưa thư viện đó vào game.
+- Máy không có chip đồ họa không có hiệu ứng này. Máy bật giảm chuyển động thì bể cá không có dải theo cá.
+- Đo bằng trình duyệt vẽ bằng CPU: hiệu ứng của bốn pet trên một đảo tốn 3,4 → 6,6 phần nghìn giây mỗi khung hình, bể có bốn cá ngũ sắc 6,3 → 7,5. Lint, build và 75 bài test liên quan đều đạt.
+- Chưa kiểm tra: điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 23/12/2026 · Tải nhanh trailer 4K và tài nguyên ở sảnh (đẩy thẳng main, không có PR)
 
 - Tải một trailer 4K theo hướng màn hình, chia 12 đoạn tối đa 4 MiB, tối đa 4 yêu cầu đồng thời. Kiểm tra từng đoạn bằng SHA-256 của bản phát hành, lưu đoạn đúng để tải tiếp sau khi mất mạng hoặc đổi mạng. Dùng lại bản nguyên tệp đã lưu trước đây. Nếu máy chủ trả cả video, dùng ngay phản hồi đó. Vẫn chờ đủ phim 25 giây ở độ phân giải 4K trước khi phát.

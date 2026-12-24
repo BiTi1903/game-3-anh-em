@@ -4,7 +4,7 @@ import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js';
 import {temper,stretch,flick} from './pet-motion.js';
 import {fin} from './island-pets.js';
 import {petAura,auraTime,five} from './pet-aura.js';
-import {titan,titanLooks,titanTone} from './pet-titans.js';
+import {titan,titanLooks} from './pet-titans.js';
 
 // The companions of the highest rank. They are twice the size of the others,
 // shine like mother-of-pearl and keep a silhouette of their own: griffin, manta,
@@ -449,7 +449,7 @@ export function prismPet(pet,id,grade,kit){
  blush(kit,head,...cheeks,.64,lynx||manta?0xff8fc6:0xff8fa2,1.1);
  // Children first: a batch swallows every mesh below it.
  for(const node of [...joints.map(([n])=>n).reverse(),head,body]){batch(node,true);batch(node)}
- const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,{grade,mastery,lite:compact,head:head.position.y+crown,tone:titanTone[id]});
+ const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,id,{grade,mastery,lite:compact,head:head.position.y+crown});
  pet.aura=aura;
  const beat=temper(pet,id);
  pet.animate=t=>{
