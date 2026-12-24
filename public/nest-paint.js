@@ -28,7 +28,12 @@ vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':'
 ${head}${surf?'varying vec3 vSurf;uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
-reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*material.diffuseColor;`);
+vec3 nestC=material.diffuseColor;
+#ifdef STANDARD
+ // Gold and silver catch lamp light too; without it they go black at night.
+ nestC+=diffuseColor.rgb*metalnessFactor*.55;reflectedLight.indirectDiffuse+=diffuseColor.rgb*metalnessFactor*.05;
+#endif
+reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;`);
   if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;')
  };
  material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0);
