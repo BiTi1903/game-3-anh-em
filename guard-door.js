@@ -1,4 +1,4 @@
-import {levels,levelMode,levelName,modes,plants,charms,bosses,perWorld,levelCount} from './guard-data.js?v=ccb977c7dec2';
+import {levels,levelMode,levelName,modes,plants,charms,bosses,perWorld,levelCount} from './guard-data.js?v=073d7c21d2a8';
 // What the greenhouse in the lobby says: the next level, what it asks for and
 // the next thing to win. `lit` is the last place on the island that shines again.
 const asks={plain:n=>'Giữ '+n+' đợt quái',cart:()=>'Trồng cây trên xe',roll:()=>'Lăn bí trúng quái',stock:()=>'Khéo dùng nắng',fog:()=>'Giữ vườn trong sương',keep:()=>'Cứu ba bông hoa',whack:()=>'Đuổi chuột chũi'};

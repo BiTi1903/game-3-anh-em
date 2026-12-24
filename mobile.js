@@ -1,4 +1,4 @@
-import {symbol} from './symbols.js?v=ccb977c7dec2';
+import {symbol} from './symbols.js?v=073d7c21d2a8';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -52,15 +52,14 @@ export function bindInstall(root){
   history.replaceState(null,'',url.pathname+url.search);showInstall()
  }
 }
-function autoPromptMobile(){
+// Sign-in calls this once the opening trailer is out of the way.
+export function offerInstall(){
  const query=new URLSearchParams(location.search);
  if(['pool','tienlen','phong','bep','dau'].some(key=>query.has(key)))return;
  if(isMobile && !homeScreen && !hasSeenInstall() && query.get('cai')!=='1'){
   showInstall();
  }
 }
-if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>setTimeout(autoPromptMobile,120),{once:true});
-else setTimeout(autoPromptMobile,120);
 
 export async function shareRoom(link,copy){
  // The 3.4 and earlier share bridge rebuilds links using its baked-in project path.
