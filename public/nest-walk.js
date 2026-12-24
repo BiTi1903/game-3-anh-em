@@ -1,0 +1,75 @@
+import {items} from './nest-data.js';
+import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js';
+// Where feet can go. Each metre is four steps wide; stairs join the floors.
+const Q=4,rim=1.4;
+export function walkways(home,level){
+ const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),D=Math.round((lot.d+rim*2)*Q),size=W*D,rows=lot.floors;
+ const shut=new Uint8Array(size*rows),links=new Map();
+ const id=(f,x,z)=>{const i=Math.floor((x-X)*Q),j=Math.floor((z-Z)*Q);return i<0||j<0||i>=W||j>=D||f<0||f>=rows?-1:f*size+j*W+i};
+ const spot=n=>({f:Math.floor(n/size),x:X+(n%size%W+.5)/Q,z:Z+(Math.floor(n%size/W)+.5)/Q});
+ const holes=[];
+ for(let f=0;f<rows;f++){
+  const at=home.floors[f],gone=holes[f]=holesOf(home,f);
+  if(f)for(let n=f*size;n<(f+1)*size;n++){const p=spot(n),k=cell(Math.floor(p.x),Math.floor(p.z));if(!at.tiles.has(k)||gone.has(k))shut[n]=1}
+  for(const w of at.walls.values())for(let t=0;t<Q;t++)for(const s of [-.125,.125]){
+   if(isDoor(w)&&(t===1||t===2))continue;
+   const u=(t+.5)/Q,n=id(f,w.d?w.x+s:w.x+u,w.d?w.z+u:w.z+s);if(n>=0)shut[n]=1
+  }
+ }
+ for(const it of home.items){
+  const q=items[it.id],tall=q.h*it.s/100;
+  if(q.kind!=='f'||it.f>=rows||tall<.12&&it.id!=='pool'||it.id==='stones')continue;
+  const p=footprint(it,.06);
+  for(let x=it.x-p.half;x<=it.x+p.half+.2;x+=.2)for(let z=it.z-p.deep;z<=it.z+p.deep+.2;z+=.2){
+   const n=id(it.f,x,z);if(n<0)continue;
+   const c=spot(n);if(covers(it,c.x,c.z,.04))shut[n]=1
+  }
+  if(it.id==='stairs'&&it.f+1<rows){
+   const [dx,dz]=stairStep(it),foot=id(it.f,it.x+dx*1.7,it.z+dz*1.7),top=id(it.f+1,it.x-dx*1.7,it.z-dz*1.7);
+   if(foot>=0&&top>=0&&!shut[foot]&&!shut[top]){const push=(a,b,way)=>{if(!links.has(a))links.set(a,[]);links.get(a).push({to:b,way})};
+    const low=[it.x+dx*1.45,it.z+dz*1.45],high=[it.x-dx*1.45,it.z-dz*1.45],y=it.f*storey;
+    push(foot,top,[{f:it.f,x:low[0],z:low[1],y},{f:it.f+1,x:high[0],z:high[1],y:y+storey}]);push(top,foot,[{f:it.f+1,x:high[0],z:high[1],y:y+storey},{f:it.f,x:low[0],z:low[1],y}])}
+  }
+ }
+ const free=n=>n>=0&&!shut[n];
+ // The free step closest to a point, looking outwards.
+ function near(f,x,z,most=14){
+  const n=id(f,x,z);if(free(n))return n;
+  let best=-1,far=1e9;
+  for(let a=-most;a<=most;a++)for(let b=-most;b<=most;b++){const d=a*a+b*b;if(d<far){const k=id(f,x+a/Q,z+b/Q);if(free(k)){far=d;best=k}}}
+  return best
+ }
+ const sees=(a,b)=>{const p=spot(a),q=spot(b),d=Math.hypot(q.x-p.x,q.z-p.z),n=Math.ceil(d*8);for(let i=1;i<n;i++)if(!free(id(p.f,p.x+(q.x-p.x)*i/n,p.z+(q.z-p.z)*i/n)))return false;return true};
+ function path(from,to){
+  const a=near(from.f,from.x,from.z),b=near(to.f,to.x,to.z,24);
+  if(a<0||b<0)return null;
+  const cost=new Float32Array(size*rows).fill(1e9),prev=new Int32Array(size*rows).fill(-1),heap=[[0,a]];cost[a]=0;
+  const goal=spot(b),guess=n=>{const p=spot(n);return p.f===goal.f?Math.hypot(p.x-goal.x,p.z-goal.z)*Q*.98:0};
+  const push=q=>{heap.push(q);let i=heap.length-1;while(i){const p=i-1>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){let s=i;for(const c of [i*2+1,i*2+2])if(c<heap.length&&heap[c][0]<heap[s][0])s=c;if(s===i)break;[heap[s],heap[i]]=[heap[i],heap[s]];i=s}}return top};
+  let best=a,nearest=1e9;
+  while(heap.length){
+   const [,n]=pop();if(n===b){best=b;break}
+   const g=guess(n);if(g&&g<nearest){nearest=g;best=n}
+   const at=n%size,i=at%W,j=Math.floor(at/W);
+   for(let dx=-1;dx<2;dx++)for(let dz=-1;dz<2;dz++){
+    if(!dx&&!dz||i+dx<0||j+dz<0||i+dx>=W||j+dz>=D)continue;
+    const m=n+dz*W+dx;if(shut[m]||dx&&dz&&(shut[n+dx]||shut[n+dz*W]))continue;
+    const c=cost[n]+(dx&&dz?1.414:1);if(c<cost[m]-1e-4){cost[m]=c;prev[m]=n;push([c+guess(m),m])}
+   }
+   for(const l of links.get(n)||[]){const c=cost[n]+12;if(c<cost[l.to]){cost[l.to]=c;prev[l.to]=n;push([c+guess(l.to),l.to])}}
+  }
+  const list=[];for(let n=best;n>=0;n=prev[n])list.unshift(n);
+  // Straighten the steps, floor by floor.
+  const out=[],lift=n=>{const p=spot(n);return {...p,y:groundAt(home,p.f,p.x,p.z)}};
+  for(let i=0;i<list.length;){
+   out.push(lift(list[i]));
+   const jump=i+1<list.length&&Math.floor(list[i]/size)!==Math.floor(list[i+1]/size);
+   if(jump){out.push(...links.get(list[i]).find(l=>l.to===list[i+1]).way);i++;continue}
+   let k=i+1;while(k+1<list.length&&k-i<60&&Math.floor(list[k+1]/size)===Math.floor(list[i]/size)&&sees(list[i],list[k+1]))k++;
+   i=k
+  }
+  return {points:out,arrived:best===b}
+ }
+ return {path,near,spot,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
+}
