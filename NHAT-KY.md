@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Đặt lại mật khẩu bằng mã do chủ game cấp (PR ?)
+## 24/12/2026 · Đặt lại mật khẩu bằng mã do chủ game cấp (PR 42)
 
 Từ PR 31, người chưa lưu mã khôi phục mà quên mật khẩu thì không vào lại được. Đã thử từng cách trên máy chủ cục bộ: đăng nhập, đăng ký lại tên cũ, khôi phục không có mã, đều bị từ chối, và trang admin không có mục đặt lại.
 
