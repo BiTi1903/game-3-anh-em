@@ -28,6 +28,17 @@ button,.stick,.mStick{-webkit-touch-callout:none}
 .apkGet{background:#f3c66e;color:#4c2c0f;margin:1em auto .64em}
 .playNow{background:var(--evergreen);color:var(--cream);margin-top:1em}
 .phoneNote{font:14px/1.45 Text;padding:.75em .94em;background:#e2eef0;color:#304761;border-radius:12px}
+/* The guide opens before sign-in, when only the sheets above kitchen.css are
+   loaded, so its whole layout has to live here. Only the steps scroll. */
+#installGuide[open]{display:flex;flex-direction:column;overflow:hidden}
+#installGuide .installBody{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#installGuide .playNow{width:calc(100% - 2em);margin:.5em auto 1em;flex:none}
+#installGuide .installTop{flex:none}
+@media(max-height:510px){
+ #installGuide .installTop{padding:6px 12px;font-size:13px}
+ #installGuide .installTop img{width:36px;height:auto}
+ #installGuide .playNow{margin:6px auto 10px;min-height:42px}
+}
 @media(max-width:360px){#gate .gateLinks #installGame{font-size:13px;padding-inline:4px}#mobileHow{font-size:15px}}
 @media(pointer:coarse),(max-width:820px),(max-height:540px){
  :root{--pad:max(3.8vw,calc(var(--safe-l) + 8px),calc(var(--safe-r) + 8px))}
