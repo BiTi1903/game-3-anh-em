@@ -769,7 +769,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  };
  box.oncontextmenu=e=>e.preventDefault();
  home();
- // The greenhouse in the lobby leads to the level that is still to win.
+ // The gate in the lobby leads to the level that is still to win.
  if(direct&&state.wins.length<levelCount)prepare(nextPlan(state.wins.length));
  return {back,stop(){alive=false;stopPlay?.();cancelAnimationFrame(frame);box.remove()}}
 }

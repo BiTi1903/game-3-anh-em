@@ -95,7 +95,7 @@ export async function enterIsland(user,sendRoom){
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
- // The greenhouse stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
+ // The gate of Vườn Hộ Vệ stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
  // the tables of that game, so it is filled in a moment later.
  async function drawGreenhouse(){
   const door=$('#greenhouse');

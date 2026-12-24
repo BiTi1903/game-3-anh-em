@@ -2,8 +2,8 @@
 
 Everything shares one sun, one camera angle and one set of helpers, so the
 pictures belong together. The sky is painted by lobby_sky.py. Run with Python and the bpy package, or Blender 5.3.1:
-  python3 scripts/lobby_isles.py [garden pets reef terrace house mark0 ... mark7]
-house is the greenhouse of Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
+  python3 scripts/lobby_isles.py [garden pets reef terrace gate mark0 ... mark7]
+gate is the way into Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
 SCALE multiplies the size in pixels, SAMPLES the quality, OUT is the folder.
 """
 import math as m
@@ -16,7 +16,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector, noise
 
-ALL = ('garden', 'pets', 'reef', 'terrace', 'house', *(f'mark{i}' for i in range(8)))
+ALL = ('garden', 'pets', 'reef', 'terrace', 'gate', *(f'mark{i}' for i in range(8)))
 names = [a for a in sys.argv[1:] if a in ALL] or ALL
 scale = float(os.getenv('SCALE', 1))
 samples = int(os.getenv('SAMPLES', 48))
@@ -663,56 +663,140 @@ def cone(at, radius, tall, low, top, seg=32):
     lathe(solid, at, [(0, 0, low), (radius, 0, low), (radius*.94, .03, low), (.02, tall, top), (0, tall, top)], seg=seg)
 
 
-def house():
-    """A glass house on a stone step, full of plants, with an empty sign beside it."""
-    ball(solid, (0, .1, -.06), (1.6, 1.15, .14), 'e8d6b2', low='b9a17a', square=.5, seg=48)
-    w, d, wall, top = 1.0, .72, 1.05, 1.86
-    box(solid, (0, .1, .16), (2*w+.14, 2*d+.14, .3), 'd98f6a', soft=.1)
-    for i in range(8):
-        box(solid, (-w-.01+i*.29, -.66+.0, .2), (.26, .06, .11), mix('c97a56', 'eaa984', rnd.random()), soft=.2)
-    # Plants inside, seen through the panes
-    for x, y, z, r in ((-.6, .2, .74, .34), (.6, .25, .78, .36), (-.12, .45, 1.1, .4), (.3, .5, .95, .3), (-.78, -.2, .5, .2), (.78, -.2, .5, .2)):
-        leaves(leaf, [((x, y, z), r), ((x+.1, y-.08, z-.2), r*.8)], 420, .12, GREEN)
-    for x, y, z, color in ((-.75, -.3, .82, 'ff5f8f'), (-.5, -.2, .98, 'ffc21f'), (.72, -.3, .86, 'ff5f8f'), (.84, -.4, .56, 'ffffff'), (.5, -.2, 1.02, 'ff8a2b'), (-.84, -.4, .56, 'ff8a2b'), (-.15, 0, 1.36, 'ff5f8f'), (.2, 0, 1.25, 'ffc21f')):
-        flower(petals, (x, y, z), color, .15)
-    # Frame
-    white = 'fffaf0'
-    def bar(a, b, r=.036):
-        tube(wood, [a, b], r, white, seg=8)
-    y0, y1 = .1-d, .1+d
-    # The gable looks at the player, so the house keeps its shape when it is small.
-    def slope(x):
-        return wall+(top-wall)*(1-abs(x)/w)
-    for y in (y0, y1):
-        for x in (-w, -.62, .62, w):
-            bar((x, y, .3), (x, y, slope(x)))
+def vortex(at, radius):
+    """The torn sky inside the ring: spiral arms around a bright heart."""
+    rows, seg = 56, 180
+    r, a = np.meshgrid(np.linspace(.001, 1, rows), np.arange(seg)*2*m.pi/seg, indexing='ij')
+    points = np.stack([at[0]+r*radius*np.cos(a), np.full(r.shape, at[1]), at[2]+r*radius*np.sin(a)], -1)
+    paint = mix('1a0b4d', '6d2ad8', smooth(1, .4, r))
+    for turns, twist, color, weight in ((3, 9, 'f25cd0', .9), (2, -5, '37c8ff', .55)):
+        arm = smooth(.5, 1, np.sin(turns*a+twist*r))*smooth(.1, .45, r)*weight
+        paint = paint*(1-arm[..., None])+rgb(color)*arm[..., None]
+    for low, high, color in ((.45, .04, 'bdf6ff'), (.84, 1, '57e6ff')):
+        near = smooth(low, high, r)[..., None]
+        paint = paint*(1-near)+rgb(color)*near
+    rift.add(points.reshape(-1, 3), grid(rows, seg), paint.reshape(-1, 3), np.broadcast_to((0., -1, 0), (rows*seg, 3)))
+
+
+def eyes(x, y, z, gap, size, iris='2b1c3d', lid=None, tilt=.45):
+    for s in (-1, 1):
+        ball(solid, (x+s*gap, y, z), (size, size*.55, size*1.12), 'fffdf5', seg=20)
+        ball(shiny, (x+s*gap-s*size*.12, y-size*.45, z-size*.08), (size*.6, size*.3, size*.72), iris, seg=16)
+        ball(glow, (x+s*gap-s*size*.12-size*.22, y-size*.74, z+size*.22), size*.19, 'ffffff', seg=8)
+        if lid:
+            # A brow that drops toward the nose: this one is up to no good.
+            ball(solid, (x+s*gap, y-size*.5, z+size*.92), (size*1.3, size*.55, size*.42), lid, (0, -s*tilt, 0), seg=16)
+
+
+def foe(at, r, light, mid, dark, fangs=True):
+    """A round monster of the garden game, leaning out of the gate."""
+    x, y, z = at
+    ball(fluff, (x, y, z-r*.14), (r*1.04, r*.86, r*.86), mid, low=dark, seg=40)
+    ball(fluff, (x, y+r*.04, z+r*.18), (r*.82, r*.74, r*.86), mid, seg=40)
+    ball(fluff, (x, y-r*.62, z-r*.46), (r*.6, r*.3, r*.42), light)
+    eyes(x, y-r*.74, z+r*.24, r*.34, r*.25, lid=dark)
+    ball(solid, (x, y-r*.86, z-r*.24), (r*.34, r*.13, r*.19), '4a1030', square=.8, seg=20)
+    if fangs:
         for s in (-1, 1):
-            bar((s*w*1.07, y, wall-.07), (0, y, top+.03), .055)
-        bar((-w, y, wall), (w, y, wall), .04)
-        bar((0, y, wall), (0, y, top))
+            lathe(solid, (x+s*r*.17, y-r*.99, z-r*.12), [(r*.07, 0, 'ffffff'), (r*.045, -r*.09, 'ffffff'), (.004, -r*.17, 'ffffff')], seg=10)
     for s in (-1, 1):
-        bar((s*.31, y0-.02, 0), (s*.31, y0-.02, wall), .05)
-        bar((s*w, y0, .66), (s*.31, y0, .66), .026)
-        box(glass, (s*.65, y0+.02, .66), (.66, .02, .7), 'cdf1fb', soft=.05)
-        for t in (0, .5, 1):
-            x, h = s*w*(1-t), wall+(top-wall)*t
-            bar((x, y0, h), (x, y1, h))
-        glass.add(((s*w, y0, wall), (s*w, y1, wall), (0, y1, top), (0, y0, top)), [[0, 1, 2, 3]], 'd8f6ff')
-    glass.add(((-w, y0, wall), (w, y0, wall), (0, y0, top)), [[0, 1, 2]], 'd8f6ff')
-    # Highlights that make the panes read as glass
-    for x, h, tall in ((-.86, .8, .16), (.72, .8, .16), (-.42, 1.1, .3), (.18, 1.12, .36)):
-        shine.add(((x, y0-.03, h), (x+.07, y0-.03, h), (x+.07+tall*.5, y0-.03, h+tall), (x+tall*.5, y0-.03, h+tall)), [[0, 1, 2, 3]], 'ffffff')
-    # Door, half open, with a warm light inside
-    box(wood, (0, y0-.02, .52), (.54, .05, 1.0), '4c9f8c', soft=.12)
-    box(glass, (0, y0-.06, .7), (.34, .04, .46), 'cdf1fb', soft=.12)
-    ball(shiny, (.2, y0-.09, .46), .035, 'ffd75c', seg=10)
-    ball(glow, (0, y0, top+.12), .1, 'ffd75c', seg=18)
+        ball(fluff, (x+s*r*1.0, y-r*.32, z-r*.34), (r*.2, r*.18, r*.34), mid, (0, -s*.6, 0), low=dark)
+
+
+def horns(at, r):
+    x, y, z = at
     for s in (-1, 1):
-        lathe(solid, (s*.52, y0-.28, 0), [(.12, 0, 'c96a42'), (.17, .22, 'e58a5c'), (.19, .22, 'f09a6c'), (.19, .28, 'f09a6c'), (.14, .28, '6b4226'), (0, .28, '6b4226')], seg=24)
-        leaves(leaf, [((s*.52, y0-.28, .42), .19)], 240, .1, GREEN)
-        flower(petals, (s*.52-.05, y0-.45, .5), 'ff7fa3' if s < 0 else 'ffd23f', .085)
-        flower(petals, (s*.52+.09, y0-.44, .4), 'ffffff', .07)
-        flowers((s*1.32, y0+.05, .02), 'ff8fae' if s < 0 else 'ffcf45', 6, .16, .2, .085)
+        tube(shiny, [(x+s*r*.42, y, z+r*.78), (x+s*r*.66, y-r*.05, z+r*1.14), (x+s*r*.64, y-r*.1, z+r*1.42)], [r*.17, r*.1, r*.015], 'e9c98a', 'fff6da')
+
+
+def dart(at, turn):
+    """A baby carrot on its way to the gate."""
+    x, y, z = at
+    way = np.array((m.cos(turn), .25, m.sin(turn)))
+    tip, tail = np.array(at)+way*.19, np.array(at)-way*.12
+    tube(shiny, [tail, np.array(at), tip], [.07, .055, .008], 'ff8a1f', 'ffb347')
+    for lift in (-.08, 0, .08):
+        tube(solid, [tail, tail-way*.13+np.array((0, 0, lift))], [.028, .006], '57a83a', seg=6)
+    for k in (1, 2, 3):
+        ball(glow, tuple(np.array(at)-way*(.2+.09*k)), .028-.006*k, 'ffe7a0', seg=8)
+
+
+def gate():
+    """A gate torn open in the sky: monsters lean out, the garden and a pet hold them off."""
+    # Stone dais on a tuft of lawn
+    ball(solid, (0, .05, -.1), (1.66, 1.1, .16), '8fc258', low='b9a17a', square=.62, seg=48)
+    lathe(solid, (0, .12, 0), [(1.08, -.02, '6f6794'), (1.08, .1, '9088bd'), (.98, .13, 'b4aee0'), (0, .13, 'a39cd0')], seg=14, squash=.62)
+    centre, radius = (0, .34, 1.17), .93
+    vortex((0, .42, 1.17), radius-.04)
+    # The ring: chiselled blocks with a crystal in every other seam
+    count = 16
+    for i in range(count):
+        a = (i+.5)*2*m.pi/count
+        x, z = centre[0]+radius*m.cos(a), centre[2]+radius*m.sin(a)
+        box(solid, (x, centre[1], z), (.37, .34, .25), mix('4a4478', '7a72ae', rnd.random()), (0, m.pi/2-a, 0), soft=.22)
+        box(solid, (x, centre[1]-.15, z), (.2, .08, .11), 'a9a2dc', (0, m.pi/2-a, 0), soft=.3)
+        if i % 2 == 0:
+            b = i*2*m.pi/count
+            cx, cz = centre[0]+(radius+.02)*m.cos(b), centre[2]+(radius+.02)*m.sin(b)
+            ball(glow, (cx, centre[1]-.21, cz), (.055, .05, .1), '6ff4ff', (0, m.pi/2-b, 0), square=.9, seg=8)
+    # Crown crystals
+    for dx, dz, high, color in ((0, 0, .26, 'ff7be0'), (-.2, -.05, .17, '6ff4ff'), (.2, -.05, .17, '6ff4ff')):
+        lathe(glow, (dx, centre[1]-.05, centre[2]+radius+.07+dz), [(.004, -.05, color), (.075, .05, color), (.05, high*.7, color), (.004, high, 'ffffff')], seg=6, turn=(0, dx*1.3, 0))
+    # Stars inside and pieces of stone drifting around
+    for _ in range(26):
+        a, r = rnd.uniform(0, 2*m.pi), rnd.uniform(.25, .8)*radius
+        ball(glow, (r*m.cos(a), .36, centre[2]+r*m.sin(a)), rnd.uniform(.008, .022), 'ffffff', seg=8)
+    for x, z, r in ((-1.42, 1.72, .12), (-1.2, 2.06, .07), (1.4, 1.62, .13), (1.22, 2.02, .07), (1.56, 1.16, .065), (-1.55, 1.25, .06)):
+        ball(rock, (x, .3, z), (r, r*.8, r*1.15), '7a72ae', (rnd.random(), rnd.random(), 0), seg=8)
+        ball(glow, (x, .3-r*.8, z), r*.28, '6ff4ff', seg=8)
+    # Monsters: the big one in the middle, two friends behind its shoulders
+    foe((.02, .1, .95), .46, 'efe0ff', 'a57be0', '6f48b0')
+    horns((.02, .1, .95), .46)
+    foe((-.47, .27, 1.55), .24, 'ecffc4', '86c94a', '478a2b', fangs=False)
+    foe((.5, .27, 1.5), .23, 'ffe0b8', 'ee6b32', '8f2c17')
+    for i in range(7):
+        a = -.5+i*.67
+        lathe(shiny, (.5+.19*m.cos(a), .3, 1.53+.19*m.sin(a)), [(.07, 0, 'ff8a2b'), (.035, .09, 'ffc23d'), (.004, .17, 'ffe98a')], seg=8, turn=(0, m.pi/2-a, 0))
+    # Defenders. A pumpkin wall and a sunflower on the left ...
+    for j in range(10):
+        a = j*2*m.pi/10
+        ball(shiny, (-1.0+.19*m.cos(a), -.55+.16*m.sin(a), .33), (.21, .2, .3), 'f7913a', low='c4551c')
+    tube(wood, [(-1.0, -.55, .57), (-.98, -.55, .7), (-.9, -.56, .76)], [.05, .035, .025], '5f8a35')
+    eyes(-1.0, -.9, .4, .12, .08)
+    tube(solid, [(-1.08, -.945, .26), (-1.0, -.955, .215), (-.92, -.945, .26)], .016, '5b2140', seg=6)
+    for s in (-1, 1):
+        ball(solid, (-1.0+s*.23, -.89, .28), (.05, .02, .03), 'ff8f8f', seg=10)
+    tube(wood, [(-1.38, -.1, 0), (-1.42, -.12, .45), (-1.36, -.16, .84)], .04, '4f9f35')
+    for s, h in ((-1, .34), (1, .5)):
+        ball(solid, (-1.4+s*.15, -.14, h), (.17, .06, .075), '5cae3c', (0, -s*.5, 0))
+    for i in range(12):
+        a = i*m.pi/6
+        ball(solid, (-1.36+.25*m.cos(a), -.19, .93+.25*m.sin(a)), (.12, .035, .058), 'ffc928', (0, -a, 0), low='f0991c')
+    ball(solid, (-1.36, -.22, .93), (.2, .09, .2), '8a5326', low='6a3a18')
+    eyes(-1.36, -.31, .96, .065, .045)
+    tube(solid, [(-1.41, -.325, .87), (-1.36, -.33, .845), (-1.31, -.325, .87)], .01, '3d1c0c', seg=6)
+    # ... a pet and a carrot on the right
+    pet((1.06, -.56, .03), .66, 'ffb45e', 'fff1d8', 'e07f3a')
+    # A red band round the head: this pet has come to fight.
+    band = [(1.06+.333*m.cos(a), -.56+.29*m.sin(a), .758) for a in np.linspace(m.pi*.92, m.pi*2.08, 9)]
+    tube(shiny, band, .034, 'e83a4f', seg=8)
+    for lift in (.06, -.05):
+        tube(shiny, [(1.39, -.55, .76), (1.5, -.56, .76+lift), (1.56, -.56, .72+lift*1.6)], [.03, .024, .008], 'e83a4f', seg=6)
+    lathe(shiny, (.62, -.92, 0), [(.004, 0, 'e8710f'), (.07, .1, 'f5821d'), (.14, .34, 'ff9a2e'), (.13, .43, 'ffab45'), (.004, .47, 'ffb456')], seg=20)
+    for dx, dz in ((-.12, .2), (0, .26), (.12, .2)):
+        tube(solid, [(.62, -.92, .44), (.62+dx*.5, -.92, .44+dz*.7), (.62+dx, -.92, .44+dz)], [.025, .03, .008], '4f9f35', '8fd14f', seg=8)
+    eyes(.62, -1.06, .31, .055, .042)
+    tube(solid, [(.585, -1.08, .22), (.62, -1.085, .2), (.655, -1.08, .22)], .009, '5b2140', seg=6)
+    dart((-.6, -.55, .86), .5)
+    dart((-.4, -.75, .46), .5)
+    flowers((-.42, -.92, .03), 'ff86ab', 5, .1, .13, .07)
+    flowers((1.45, -.3, .03), 'ffffff', 5, .1, .15, .07)
+    flowers((.12, -1.0, .03), 'ffd23f', 4, .12, .1, .06)
+    # The gate lights what stands around it.
+    for at, color, power in (((0, -.35, 1.2), (.55, .3, 1), 14), ((0, .1, 2.15), (1, .45, .85), 5)):
+        bpy.ops.object.light_add(type='POINT', location=at)
+        lamp = bpy.context.object
+        lamp.data.energy, lamp.data.color, lamp.data.shadow_soft_size = power, color, .3
 
 
 def base(low='d8c49a', top='f4e6c4'):
@@ -816,7 +900,7 @@ FRAMES = {
     'garden': (512, 512, 4.55, 23, (0, 0, .28)),
     'pets': (512, 512, 4.55, 23, (0, 0, .14)),
     'reef': (512, 512, 4.55, 23, (0, 0, .28)),
-    'house': (384, 300, 3.6, 20, (0, 0, .82)),
+    'gate': (480, 375, 3.6, 20, (0, 0, 1.0)),
     **{f'mark{i}': (200, 200, 2.75, 18, (0, 0, .98)) for i in range(8)},
     'terrace': (1920, 640, 16, 22, (0, 0, 0)),
 }
@@ -829,8 +913,9 @@ for name in names:
     pile_inner, rock, solid, wood = Pile(.95), Pile(.9, True), Pile(.6), Pile(.75)
     shiny, fluff, glow, paving = Pile(.3, gloss=.35), Pile(.8, soft=.15), Pile(.5, glow=1.4), Pile(.7)
     water, glass, shine = Pile(.12, gloss=.5), Pile(.1, gloss=.4, alpha=.3), Pile(.2, True, .5, alpha=.45)
+    rift = Pile(1, glow=.62)
     globals()[name]()
-    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine):
+    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine, rift):
         pile.build()
     wide, high, units, angle, target = FRAMES[name]
     scene = bpy.context.scene
@@ -854,5 +939,5 @@ for name in names:
     scene.render.image_settings.file_format = 'WEBP'
     scene.render.image_settings.color_mode = 'RGBA'
     scene.render.image_settings.quality = 52 if name == 'terrace' else 74
-    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('hous', 'mark') else f'isle-{name}.webp'))
+    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('gate', 'mark') else f'isle-{name}.webp'))
     bpy.ops.render.render(write_still=True)

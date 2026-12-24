@@ -99,12 +99,12 @@
 #hobbies .lifeFlag.aimed{background:#ffd762;color:#4a2b05}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
 
-/* The greenhouse of Vườn Hộ Vệ on the lawn, with the last place lit again behind it. */
+/* The gate into Vườn Hộ Vệ on the lawn (#greenhouse), with the last place lit again behind it. */
 #lobby #greenhouse{position:relative;grid-column:3;display:block;width:var(--house);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0;align-self:end;justify-self:end}
 #lobby #greenhouse[hidden]{display:none}
-#greenhouse img{display:block;width:100%;height:auto;pointer-events:none}
-#greenhouse .lit{position:absolute;left:-26%;bottom:34%;width:58%}#greenhouse .lit[hidden]{display:none}
-#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-9% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
+#greenhouse .lit{position:absolute;left:-28%;bottom:48%;width:52%}#greenhouse .lit[hidden]{display:none}
+#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
 #greenhouse span:empty{display:none}
 #greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#8d2450}
 
@@ -152,15 +152,17 @@
  #lobby #dock button{flex:none;letter-spacing:-.01em}
 }
 @media(orientation:landscape){
- #lobby{--house:clamp(84px,min(15vw,27dvh),230px)}
+ #lobby{--house:clamp(84px,min(16.5vw - 22px,31dvh),264px)}
  /* It ends where the play buttons begin, however tall they are. */
  #lobby #greenhouse{grid-row:2/4}
 }
 @media(orientation:portrait){
- #lobby{--house:min(29vw,15dvh,190px)}
+ #lobby{--house:min(31vw,15.5dvh,210px)}
  /* The sign is wider than the house, so the house stands a little in from the edge. */
  #lobby #greenhouse{grid-row:4;margin:0 calc(var(--house) * .09) 6px 0}
+ #greenhouse span{max-width:calc(var(--house) * 1.1)}
 }
+@media(orientation:portrait) and (max-width:359px){#lobby{--house:min(29vw,15dvh)}#greenhouse span{margin-top:-9%;max-width:calc(var(--house) * 1.16)}}
 @media(orientation:landscape) and (min-width:901px) and (min-height:470px){
  /* Computers: the greenhouse stands low beside the player and the reef hangs
     high on the outer edge, the way the two islands on the left do. */
@@ -204,7 +206,7 @@
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
  /* Screens with little height: the reef takes the top beside the chat and the
     greenhouse the lower outer corner, with only the level on its sign. */
- #lobby{--house:clamp(64px,min(13vw,20dvh),130px)}
+ #lobby{--house:clamp(64px,min(13.5vw,22dvh - 6px),150px)}
  #lobby #hobbies [data-act=fish]{margin:0;align-self:start;justify-self:start}
  #lobby #greenhouse{justify-self:end;margin-right:calc(var(--house) * .2)}
  #greenhouse small{display:none}
