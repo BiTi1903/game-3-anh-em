@@ -167,7 +167,7 @@
  #lobby{--house:min(31vw,15.5dvh,210px)}
  /* The sign is wider than the house, so the house stands a little in from the edge. */
  #lobby #greenhouse{grid-row:4;margin:0 calc(var(--house) * .09) 6px 0}
- #lobby #nest{grid-row:4;margin:0 0 6px calc(var(--house) * .09)}
+ #lobby #nest{grid-row:4;margin:0 0 6px}
  #greenhouse span{max-width:calc(var(--house) * 1.1)}
 }
 @media(orientation:portrait) and (max-width:359px){#lobby{--house:min(29vw,15dvh)}#greenhouse span{margin-top:-9%;max-width:calc(var(--house) * 1.16)}}
@@ -217,7 +217,9 @@
  #lobby{--house:clamp(64px,min(13.5vw,22dvh - 6px),150px)}
  #lobby #hobbies [data-act=fish]{margin:0;align-self:start;justify-self:start}
  #lobby #greenhouse{justify-self:end;margin-right:calc(var(--house) * .2)}
- #greenhouse small{display:none}
+ #greenhouse small,#nest small{display:none}
+ /* The house moves under the reef, above the sign of the gate. */
+ #lobby #nest{grid-column:3;margin:0 0 32px}
  /* The sign names the level and its goal in one line, so it ends at the outer edge and grows inwards. */
  #greenhouse span{max-width:none;white-space:nowrap;margin:-9% 0 0 calc(100% + var(--house) * .15);translate:-100% 0}
 }

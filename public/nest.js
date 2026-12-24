@@ -58,7 +58,9 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
    '<p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
   scene=nestScene(find('.nsView'),{onCamera:follow});
-  hands(find('.nsView'))
+  hands(find('.nsView'));
+  // scripts/check-nest.mjs asks the picture where a spot of the home is.
+  find('.nsView').pointOf=scene.screen
  }
  function bar(){
   const head=find('.nsHead');if(!head)return;

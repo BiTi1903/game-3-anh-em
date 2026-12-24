@@ -143,7 +143,7 @@ export function buildFloor(home,f,{low,paint}){
 
 // ---- Roof ------------------------------------------------------------------
 const roofMats=new Map();
-function shingles(form){
+function shingles(form,tint){
  const c=document.createElement('canvas'),N=256;c.width=c.height=N;const g=c.getContext('2d');
  g.fillStyle='#c9c9c9';g.fillRect(0,0,N,N);
  const rows=8,h=N/rows,w=32;
@@ -153,11 +153,13 @@ function shingles(form){
   if(form==='mansard'||form==='steep')g.rect(x+1,y,w-2,h+3);else{g.moveTo(x+1,y);g.lineTo(x+w-1,y);g.lineTo(x+w-1,y+h*.5);g.arc(x+w/2,y+h*.52,w/2-1,0,Math.PI);g.closePath()}
   g.fill();g.strokeStyle='rgba(60,50,60,.28)';g.lineWidth=1.6;g.stroke()
  }
+ // The renderer without a GPU shows a texture as it is, so its colour is painted in.
+ if(tint){g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,N,N)}
  return c
 }
 function roofMaterial(style,color,low){
  const id=style+':'+color+low;if(roofMats.has(id))return roofMats.get(id);
- const o={map:texture(shingles(roofs[style].form)),color:roofColors[color][1],side:T.DoubleSide};
+ const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}));roofMats.set(id,m);return m
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}

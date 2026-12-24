@@ -69,6 +69,7 @@ await page.evaluate(async()=>{
   const cam=new T.PerspectiveCamera(20,w/high,.1,200);cover(cam,o.box,o.yaw,o.pitch);r.render(s,cam);
   const out=document.createElement('canvas');out.width=w;out.height=high;const g=out.getContext('2d');g.imageSmoothingQuality='high';
   if(o.sky){const q=g.createLinearGradient(0,0,0,high);q.addColorStop(0,'#9bd6f8');q.addColorStop(1,'#e3f4fd');g.fillStyle=q;g.fillRect(0,0,w,high)}
+  if(o.vivid)g.filter='saturate(1.45) contrast(1.08)';
   g.drawImage(r.domElement,0,0,w,high);r.dispose();return out.toDataURL('image/webp',.88)
  };
  window.start=i=>whole(R.decode(R.packs[i].plan,{level:1}),840,600,{lawn:true,sky:true,reach:11,yaw:.62,pitch:.66,box:new T.Box3(new T.Vector3(-6.2,0,-4.6),new T.Vector3(6.2,1.6,5))});
@@ -77,7 +78,7 @@ await page.evaluate(async()=>{
   room(-3,-2,2,2,0,0,5);open(-1,2,0,3);open(-3,2,0,8);open(1,2,0,8);open(2,-1,1,11);
   put('sakura',-3.7,1.2,0,{s:120});put('flowerbed',-2.1,2.45);put('flowerbed',1.4,2.45);put('postlamp',.35,2.9);put('mailbox',-1.6,3.5);put('stones',-.5,2.7);put('stones',-.45,3.5,90);
   put('topiary',2.6,2.3);for(const x of [-3.6,-2.6])put('fence',x,3.8);for(const x of [.9,1.9,2.9])put('fence',x,3.8);home.roof=[0,0]
- }),480,400,{roof:true,reach:7,yaw:.5,pitch:.3,box:new T.Box3(new T.Vector3(-4,0,-2.2),new T.Vector3(3.2,4,3.9))})
+ }),480,400,{roof:true,vivid:true,reach:7,yaw:.5,pitch:.3,box:new T.Box3(new T.Vector3(-4,0,-2.2),new T.Vector3(3.2,4,3.9))})
 });
 const save=async(name,url)=>{await savePicture(name,url);console.log(name,Math.round((await readFile('public/art/'+name+'.webp')).length/1024)+' KB')};
 const shelves=await page.evaluate(async()=>Object.keys((await import('/nest-view.js')).shelves)),want=process.argv.slice(2),all=!want.length;

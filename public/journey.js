@@ -9,8 +9,8 @@ import {nestPay} from './nest-pay.js';
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
 export const ladder=[
- [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop','store']],[4,['orders','farmQuests','nest']],
- [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen']],[8,['trips','maze']],
+ [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop','store']],[4,['orders','farmQuests']],
+ [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen','nest']],[8,['trips','maze']],
  [9,['map','guns']],[10,['ranks','caro']],[11,['dive','cards']],[12,['cargo','build']],
  [13,['pool']],[14,['decor']],[15,['breed']],[16,['press','colorFind']]
 ];

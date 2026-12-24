@@ -152,7 +152,7 @@ export function nestState(raw){
  const table=(from,test,top)=>Object.fromEntries(Object.entries(from&&typeof from==='object'?from:{}).filter(([k,v])=>test(k)&&int(v,1,top,0)));
  const level=int(raw.level,1,levels.length,1);
  return {
-  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&!!skins[k[0]]?.[k.slice(1)]),
+  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',

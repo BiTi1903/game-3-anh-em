@@ -171,7 +171,7 @@ export function nestScene(canvas,{onCamera}={}){
   });p.needsUpdate=true
  }
  function setHour(name){
-  hour=hours[name]?name:'sang';const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
+  hour=Object.hasOwn(hours,name)?name:'sang';const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
   paintSky.addColorStop(0,css(h.sky));paintSky.addColorStop(.75,css(h.low));paintSky.addColorStop(1,css(h.low));g.fillStyle=paintSky;g.fillRect(0,0,8,256);
   if(cpu)scene.background=new T.Color(h.low).lerp(new T.Color(h.sky),.4);
   else{skyTexture?.dispose();skyTexture=texture(backdrop);skyTexture.wrapS=skyTexture.wrapT=T.ClampToEdgeWrapping;scene.background=skyTexture}
