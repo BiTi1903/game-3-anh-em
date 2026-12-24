@@ -1,6 +1,7 @@
 import {turnMs} from '../public/turn-clock.js';
 import {rack,physics,strike,step,expireShot,placeCue} from '../public/pool-physics.js';
 import {answer,error,reader} from './responses.js';
+import {nameOf} from './names.js';
 
 const day=86400000;
 function view(code,s,uid,now){
@@ -15,10 +16,9 @@ export async function poolRoom(db,uid,d,makeCode){
  const now=Date.now(),sql=reader(db);
  let self;
  if(d.op==='create'||d.op==='join'){
-  const row=db.storage?await db.storage.readPlayer(uid):await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
-  if(!row)return error('Đăng nhập để chơi PvP.',401);
-  const name=db.storage?JSON.parse(row.data).name:row.name;
-  self={uid,name:String(name||'Bạn chơi').replace(/[<>]/g,'').slice(0,14)}
+  const name=await nameOf(db,uid);
+  if(!name)return error('Đăng nhập để chơi PvP.',401);
+  self={uid,name}
  }
  if(d.op==='create'){
   await db.prepare("DELETE FROM duels WHERE kind='pool' AND touched<?").bind(now-day).run();

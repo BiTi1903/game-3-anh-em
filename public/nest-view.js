@@ -307,5 +307,6 @@ export const help=()=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>');
-export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">Chưa có ai xây nhà. Rủ bạn cùng chơi nhé!</p>');
+export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">'+(q?'Chưa có nhà nào của người tên này.':'Chưa có ai xây nhà. Rủ bạn mở Tổ Ấm rồi quay lại nhé.')+'</p>';
+export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>');
 export const photo=url=>sheet('Ảnh nhà bạn','<img class="nsShot" alt="Ảnh ngôi nhà vừa chụp" src="'+url+'">','<button data-do="shut">Đóng</button><a class="go" download="to-am.png" href="'+url+'">Lưu ảnh</a>');

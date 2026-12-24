@@ -6,14 +6,44 @@ import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {hashText,sessionId} from './access.js';
 import {answer,error,limit,slots,reader} from './responses.js';
+import {cleanName,nameOf,nameSql,namePattern} from './names.js';
 
 const publicIds=new Map();
 async function publicId(id){
  if(publicIds.has(id))return publicIds.get(id);
  const fid=(await hashText(id)).slice(0,10);
- if(publicIds.size>=256)publicIds.delete(publicIds.keys().next().value);
+ if(publicIds.size>=4096)publicIds.delete(publicIds.keys().next().value);
  publicIds.set(id,fid);
  return fid
+}
+// The accounts behind public ids. Ids alone sit in an index, so this never reads a save.
+async function accountsOf(db,wanted){
+ const left=new Set(wanted.filter(id=>typeof id==='string'&&/^[0-9a-f]{10}$/.test(id)).slice(0,24)),found=[];
+ if(!left.size)return found;
+ const {results}=await db.prepare('SELECT id FROM player_saves LIMIT 4096').bind().all();
+ for(const {id} of results){
+  if(left.delete(await publicId(id)))found.push(id);
+  if(!left.size)break
+ }
+ return found
+}
+// Who a player can meet: the 32 who played last, the friends this page already
+// knows, or the names that match a search. With `homes`, only those with a house.
+const rosterSize=32;
+async function people(db,{uid,known,q,homes}){
+ const base="SELECT id,updated,json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE '+(homes?"json_type(data,'$.nest')='object'":'1=1');
+ const query=typeof q==='string'?q.normalize('NFC').trim().slice(0,14):'';
+ const {results}=query?await db.prepare('SELECT * FROM ('+base+') WHERE name GLOB ? ORDER BY updated DESC LIMIT '+rosterSize).bind(namePattern(query)).all():
+  await db.prepare(base+' ORDER BY updated DESC LIMIT '+rosterSize).bind().all();
+ const list=[];
+ for(const row of results)list.push({...row,uid:row.id,id:await publicId(row.id),name:cleanName(row.name,'Tân binh')});
+ const missing=query||!Array.isArray(known)?[]:known.filter(id=>!list.some(p=>p.id===id));
+ const ids=missing.length?await accountsOf(db,missing):[];
+ if(ids.length){
+  const more=await db.prepare(base+' AND id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();
+  for(const row of more.results)list.push({...row,uid:row.id,id:await publicId(row.id),name:cleanName(row.name,'Tân binh')})
+ }
+ return list.filter(p=>p.uid!==uid)
 }
 // Membership is checked on every read and write. Internal channel keys are
 // outside the six-character space used by join, sync and public invitations.
@@ -111,47 +141,29 @@ async function requestHost(sql,friend,now){
 }
 // The homes of Tổ Ấm. A guest sees the layout, the hour and the score, and
 // nothing else of the owner's save.
-async function homeVisit(sql,d,uid){
- const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
-  FROM (SELECT id,data FROM player_saves WHERE json_type(data,'$.nest')='object' ORDER BY updated DESC LIMIT 32)`);
- const name=v=>String(v||'Tân binh').replace(/[<>&]/g,'').slice(0,14),homes=[];
- let owner;
- for(const row of JSON.parse(result.rows)){
-  if(row.key===uid)continue;
-  const id=await publicId(row.key);homes.push({id,name:name(row.name)});
-  if(id===d.target)owner=row
- }
- if(d.garden==='homes')return answer({homes});
- const saved=owner&&await sql("SELECT json_extract(data,'$.nest') AS nest FROM player_saves WHERE id=?",owner.key);
+async function homeVisit(db,d,uid){
+ if(d.garden==='homes')return answer({homes:(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name})=>({id,name}))});
+ const [owner]=await accountsOf(db,[d.target]);
+ const saved=owner&&owner!==uid&&await db.prepare("SELECT json_extract(data,'$.nest') AS nest,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(owner).first();
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
- return answer({name:name(owner.name),nest:{level:state.level,plan:encode(home),hour:state.look.hour,score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
 async function gardenVisit(db,d,uid,me,now){
  const sql=reader(db);
- if(d.garden==='homes'||d.garden==='home')return homeVisit(sql,d,uid);
+ if(d.garden==='homes'||d.garden==='home')return homeVisit(db,d,uid);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
- const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
-  FROM (SELECT id,data FROM player_saves ORDER BY updated DESC LIMIT 32)`);
- const accounts=JSON.parse(result.rows);
- const name=v=>String(v||'Tân binh').replace(/[<>&]/g,'').slice(0,14);
- const friends=[];
- let target;
- for(const row of accounts){
-  if(row.key===uid)continue;
-  const id=await publicId(row.key);
-  friends.push({id,name:name(row.name)});
-  if(id===d.target)target=row.key
- }
  if(d.garden==='list'){
   const messages=await sql(`SELECT json_group_array(frame) AS rows FROM
    (SELECT frame FROM rooms WHERE host=? AND phase='plaza' AND touched>=? ORDER BY touched DESC LIMIT 48)`,'garden:'+me,start);
+  const friends=(await people(db,{uid,known:d.known,q:d.q})).map(({id,name})=>({id,name}));
   return answer({friends,gifts:JSON.parse(messages.rows).map(v=>JSON.parse(v))})
  }
- if(!target)return error('Vườn này tạm vắng. Mở lại danh sách bạn nhé.',404);
+ const [target]=await accountsOf(db,[d.target]);
+ if(!target||target===uid)return error('Vườn này tạm vắng. Mở lại danh sách bạn nhé.',404);
  const code='garden:'+day+':'+d.target+':'+me;
  if(d.garden==='visit'){
   const saved=await sql(`SELECT json_extract(data,'$.farm') AS garden,json_extract(data,'$.aquarium') AS reef,
@@ -174,9 +186,9 @@ async function gardenVisit(db,d,uid,me,now){
   return answer({reef,charms,farm:{nursery:2,plots,harvests,scoreRule,opened,expanded,pots,layout,hatched,fed,awakened,mastery,builds,lodges,trip,homes,kin,variants},sent:!!sent})
  }
  if(!['water','gift'].includes(d.garden))return error('Thao tác chưa hợp lệ.');
- const own=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
+ const own=await nameOf(db,uid);
  if(!own)return error('Đăng nhập lại để gửi quà.',401);
- const gift={id:day+'-'+me,name:name(own.name),kind:d.garden};
+ const gift={id:day+'-'+me,name:own,kind:d.garden};
  const sent=await sql(`INSERT INTO rooms(code,phase,touched,host,arena,p0,frame)
   VALUES(?,'plaza',?,?,0,'{}',?) ON CONFLICT(code) DO NOTHING RETURNING code`,
   code,now,'garden:'+d.target,JSON.stringify(gift));
@@ -189,9 +201,9 @@ export async function plazaRoom(req,db,d){
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
  const now=Date.now(),cut=now-35000,meId=await publicId(uid);
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
- const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?").bind(uid).first();
+ const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
- const name=String(d.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh';
+ const name=cleanName(saved?.name,'Tân binh');
  const roomCode=typeof d.roomCode==='string'&&/^[A-Z0-9]{6}$/.test(d.roomCode.toUpperCase())?d.roomCode.toUpperCase():'';
  const text=chatText(d.text);
  const emote=typeof d.emote==='string'&&Object.hasOwn(EMOTES,d.emote)?d.emote:'';
@@ -248,19 +260,15 @@ export async function plazaRoom(req,db,d){
   if(ok)break;
   if(attempt===7)return error('Sảnh đang đông, thử lại nhé.',409)
  }
- // Auto-friends: list all registered accounts (up to 32 recent) merged with live online presence.
+ // Auto-friends: list all registered accounts (the 32 most recent and the friends the page knows) merged with live online presence.
  const onlineMap=new Map(activeUsers.map(u=>[u.id,u]));
  const friends=[];
  if(d.directory!==false)try{
-  const listRow=await sql(`SELECT json_group_array(json_object('id',id,'name',coalesce(json_extract(data,'$.name'),'Tân binh'),'hero',coalesce(json_extract(data,'$.hero'),0),'updated',updated)) AS rows FROM (SELECT id,data,updated FROM player_saves ORDER BY updated DESC LIMIT 32)`);
-  const accounts=JSON.parse(listRow?.rows||'[]');
-  const ids=await Promise.all(accounts.map(acc=>publicId(acc.id)));
-  for(const [i,acc] of accounts.entries()){
-   const fid=ids[i];
-   const live=onlineMap.get(fid);
+  for(const acc of await people(db,{known:d.known})){
+   const fid=acc.id,live=onlineMap.get(fid);
    friends.push({
     id:fid,
-    name:live?.name||String(acc.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh',
+    name:acc.name,
     hero:live?live.hero:(acc.hero===1?1:0),
     online:!!live,
     roomCode:live?.roomCode||'',

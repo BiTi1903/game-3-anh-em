@@ -8,7 +8,7 @@ import {levels} from '../public/farm.js';
 import {oldScores,scoreRule} from '../public/farm-catalog.js';
 import {sessionId} from './access.js';
 import {answer,error} from './responses.js';
-const viewName=v=>String(v||'Bạn chơi').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14);
+import {cleanName,nameSql,shownName} from './names.js';
 const single=(db,q,...v)=>db.prepare(q).bind(...v).first();
 const update=(db,q,...v)=>db.prepare(q).bind(...v).run();
 // One row per participant per game. Repeated polls and concurrent finishes are idempotent.
@@ -24,7 +24,7 @@ export async function recordPoints(db,mid,kind,players,winner){
 }
 const pageSize=20;
 function rankPage(result,mode,offset){
- const data=JSON.parse(result.rows).map(r=>({...r,name:viewName(r.name)}));
+ const data=JSON.parse(result.rows).map(r=>({...r,name:cleanName(r.name)}));
  const self=data.find(r=>r.me)||null;
  const page=data.filter(r=>r.inPage).map(({inPage,...row})=>row);
  const rows=page.slice(0,pageSize);
@@ -78,7 +78,7 @@ async function ranking(db,id,kind,offset){
     FROM (SELECT id,${stageExpr} stages,${timeExpr} sec,CASE WHEN ${timeExpr}>0 THEN ${timeExpr} ELSE 999999 END duration
       FROM player_saves WHERE id=? AND ${cleared}>0) me WHERE me.id NOT IN (SELECT player FROM leaders)
    )
-   SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?,'inPage',seq>?)) AS rows
+   SELECT json_group_array(json_object('rank',pos,'name',${nameSql},'hero',json_extract(data,'$.hero'),'stages',stages,'time',sec,'me',player=?,'inPage',seq>?)) AS rows
    FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE seq>? OR player=? ORDER BY pos,player)`;
   return rankPage(await single(db,query,end,id,id,start,start,id),'stage',offset)
  }
@@ -92,7 +92,7 @@ async function ranking(db,id,kind,offset){
    SELECT player,score,extra,rank() OVER (ORDER BY score DESC,extra DESC) pos,
     row_number() OVER (ORDER BY score DESC,extra DESC,player) seq FROM scores
   )
-  SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'score',score,'extra',extra,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
+  SELECT json_group_array(json_object('rank',pos,'name',${nameSql},'hero',json_extract(data,'$.hero'),'score',score,'extra',extra,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
   FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE (seq>? AND seq<=?) OR player=? ORDER BY seq)`;
   return rankPage(await single(db,query,id,start,end,start,end,id),'island',offset)
  }
@@ -103,7 +103,7 @@ async function ranking(db,id,kind,offset){
  ), ranked AS (
  SELECT player,pts,games,wins,rank() OVER (ORDER BY pts DESC,wins DESC) pos,
  row_number() OVER (ORDER BY pts DESC,wins DESC,player) seq FROM scores WHERE EXISTS(SELECT 1 FROM player_saves WHERE id=player))
- SELECT json_group_array(json_object('rank',pos,'name',coalesce(json_extract(data,'$.name'),'Bạn chơi'),'hero',json_extract(data,'$.hero'),'pts',pts,'games',games,'wins',wins,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
+ SELECT json_group_array(json_object('rank',pos,'name',${nameSql},'hero',json_extract(data,'$.hero'),'pts',pts,'games',games,'wins',wins,'me',player=?,'inPage',seq>? AND seq<=?)) AS rows
  FROM (SELECT ranked.*,p.data FROM ranked JOIN player_saves p ON p.id=player WHERE (seq>? AND seq<=?) OR player=? ORDER BY seq)`;
  const params=cat==='all'?[]:[cat];
  return rankPage(await single(db,query,...params,id,start,end,start,end,id),'pvp',offset)
@@ -135,7 +135,7 @@ export async function duelApi(req,db){
   const saved=db.storage?await db.storage.readPlayer(id):await single(db,'SELECT data FROM player_saves WHERE id=?',id);
   if(!saved)return error('Cần đăng nhập.',401);
   const who=JSON.parse(saved.data),hero=who.hero===1?1:0;
-  const self={name:viewName(who.name),hero,look:lookFor(hero,who.look)};
+  const self={name:cleanName(shownName(who)),hero,look:lookFor(hero,who.look)};
   if(d.op!=='join'&&kind!=='caro')return error('Chọn trò chơi.');
   if(d.op==='join'&&!/^[A-Z0-9]{6}$/.test(code))return error('Mã phòng gồm 6 ký tự.');
   const blockBoth=d.blockBoth===true;

@@ -1,3 +1,4 @@
+import {knownFriends} from './known-friends.js';
 import {chatFeed,fitChat} from './chat-panel.js';
 import {sticker,openStickers,stickerButton,messageLine} from './stickers.js';
 import {voiceChat} from './voice.js';
@@ -293,7 +294,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   try{
    const listAccounts=Date.now()-directoryAt>90000;
    const room=currentRoom();
-   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,...payload});
+   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];
    const nextChat=visibleChat(raw,data.me||meId);
    const fresh=accept(nextChat,id);

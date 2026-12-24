@@ -1,6 +1,7 @@
 import {turnMs} from '../public/turn-clock.js';
 import {deal,playCards,expireTurn} from '../public/tien-len.js';
 import {answer,error,reader} from './responses.js';
+import {nameOf} from './names.js';
 
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
@@ -14,9 +15,9 @@ export async function cardRoom(db,uid,d,makeCode){
  const now=Date.now(),sql=reader(db);
  let self;
  if(d.op==='create'||d.op==='join'){
-  const row=await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
-  if(!row)return error('Đăng nhập để chơi PvP.',401);
-  self={uid,name:String(row.name||'Bạn chơi').replace(/[<>]/g,'').slice(0,14)}
+  const name=await nameOf(db,uid);
+  if(!name)return error('Đăng nhập để chơi PvP.',401);
+  self={uid,name}
  }
  if(d.op==='create'){
   await db.prepare("DELETE FROM duels WHERE kind='tienlen' AND touched<?").bind(now-86400000).run();

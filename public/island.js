@@ -525,6 +525,10 @@ export async function enterIsland(user,sendRoom){
   paying=false;clearTimeout(receiptTimer);refresh();
   if(!stats)toast('Đã nhận thưởng · +'+detail.coins+' vàng · +'+detail.xp+' EXP')
  });
+ window.addEventListener('giftpaid',({detail})=>{
+  refresh();
+  toast('Bạn được tặng '+[detail.coins&&fmt(detail.coins)+' vàng',detail.gems&&fmt(detail.gems)+' kim cương',detail.xp&&fmt(detail.xp)+' EXP'].filter(Boolean).join(', '))
+ });
  let pollTimer,inflight,serial=0,lastRound=-1,badSince=0,completed=false;
  async function call(op,extra={}){
   const seat={code:connection?.code,me:me(),token:connection?.token};

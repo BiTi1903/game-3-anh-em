@@ -111,6 +111,13 @@ header h1{margin:0}
 @media(hover:hover){.isles button:hover .islet,.isles button:focus-visible .islet{transform:translateY(-6px)}}
 .overview .row h2{margin:0}
 .overview .line{font-weight:600}
+.figures{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.figures :is(th,td){padding:9px 4px;border-bottom:1.5px solid var(--line);text-align:right}
+.figures th:first-child{text-align:left}
+.figures tbody tr:last-child>*{border-bottom:0}
+#giftAll summary{min-height:44px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer}
+#gift{display:grid;gap:14px;padding-top:8px}
+#gift p{margin:0}
 .overview .line strong{font-weight:800;font-variant-numeric:tabular-nums}
 
 /* Numbers */
@@ -208,8 +215,8 @@ dialog .wrong:empty{display:none}
 dialog form .end{margin-top:16px}
 #resetCode{font-size:20px;font-weight:800;white-space:nowrap}
 #player .toggle{align-self:end}
-#gifts,#petGifts,#fishGifts,.ownedList{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-#gifts button,#petGifts button,#fishGifts button{background:var(--sunny);border-color:var(--ink)}
+#gifts,#petGifts,#fishGifts,#nestGifts,.ownedList{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#gifts button,#petGifts button,#fishGifts button,#nestGifts button{background:var(--sunny);border-color:var(--ink)}
 .ownedList button{font-size:14px;padding:4px 10px}
 .ownedList button.marked{background:#fff1ee;color:var(--coral);border-color:var(--coral);text-decoration:line-through}
 
@@ -238,10 +245,10 @@ dialog::backdrop{background:#142d5680}
 }
 @media(max-width:800px){
  .layout{display:block}
- aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
  aside .brand,aside>a{display:none}
  aside nav{display:contents}
- nav button{flex-direction:column;justify-content:center;font-size:clamp(11px,3.3vw,14px);padding:5px 0;gap:2px;line-height:1.25;min-height:52px}
+ nav button{flex-direction:column;justify-content:center;font-size:clamp(11px,3vw,14px);padding:5px 2px;gap:2px;line-height:1.2;min-height:58px;white-space:normal;text-align:center}
  .auth{display:block;width:min(520px,94%);margin:14px auto;border-radius:20px}
  .poster{height:112px;overflow:hidden;position:relative}
  .poster .brand{margin:32px 22px}
@@ -254,10 +261,9 @@ dialog::backdrop{background:#142d5680}
  header #actions{margin-left:auto}
 }
 @media(min-width:640px) and (max-width:800px){
- aside{grid-template-columns:repeat(9,minmax(0,1fr))}
+ aside{grid-template-columns:repeat(10,minmax(0,1fr))}
  nav button{font-size:11px}
 }
-@media(min-width:400px) and (max-width:639px){aside{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:600px){
  .device{flex-direction:column;align-items:stretch}
  .isles{grid-template-columns:repeat(2,1fr);margin-top:18px}

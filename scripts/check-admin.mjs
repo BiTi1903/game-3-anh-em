@@ -81,6 +81,20 @@ export async function checkAdmin(browser){
   await page.waitForSelector('#player h2+ p:text("Bản 2")');
   assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).coins,1234);
   assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).purchases.length,1);
+  // Take back that one change. Gold earned since then stays.
+  db.prepare("UPDATE player_saves SET data=json_set(data,'$.coins',1300),rev=rev+1 WHERE id=?").run(id);
+  await click('#playerHistory');await page.waitForSelector('.events .line');
+  await click('[data-undo]:not([data-whole])');await click('#yes');await page.waitForSelector('#player h2+ p:text("Bản 4")');
+  const back=JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
+  assert.equal(back.coins,66+player({}).coins);assert.equal(back.purchases.length,0);
+  db.prepare("DELETE FROM admin_events WHERE summary LIKE 'Hoàn tác%'").run();
+  // One gift for everyone, counted before it goes out.
+  await click('nav [data-tab=people]');await click('#giftAll summary');await page.fill('#gift [name=coins]','500');await page.fill('#gift [name=reason]','Mừng lễ');await check();
+  await click('#gift .primary');await page.waitForSelector('#confirmTitle:text("Tặng 1 người?")');await click('#yes');
+  await page.waitForSelector('#status:text("Đã tặng 500 vàng cho 1 người.")');
+  assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).coins,back.coins+500);
+  await click('nav [data-tab=stats]');await page.waitForSelector('.figures');assert.equal(await page.locator('.figures').first().locator('tbody tr').count(),14);await check();
+  await click('nav [data-tab=people]');await page.waitForSelector('#list .profile');await click('[data-id]');
   await click('#playerHistory');await page.waitForSelector('.events .line');
   assert.equal(await page.locator('.events .line').count(),1);
   assert.equal(await page.locator('[data-restore]').count(),0);

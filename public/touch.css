@@ -240,6 +240,9 @@ body :is(#modal .preferences,#tableGames .cardMenu,#kitchen .panTop) button:disa
  #modal .farmPopup .visitStage .visitLands{bottom:var(--vbottom);right:calc(var(--vside) + 52px);left:calc(var(--vside) + 192px);translate:none;width:auto}
  #modal .skyFarm .farmPopup:has(.visitStage) .visitLands button:not(.wanderer){font-size:clamp(12px,2vw,13px)}
 }
+#modal .skyFarm .friendFind{display:flex;gap:8px;width:100%;margin:0 0 10px}
+#modal .skyFarm .friendFind input{flex:1;min-width:0;min-height:var(--tap);margin:0;padding:0 12px;border:1px solid #9ecaca;border-radius:12px;background:#fff;color:#173f44;font-size:16px;user-select:text;-webkit-user-select:text}
+#modal .skyFarm .friendFind button{flex:none;min-width:64px;padding:0 14px}
 #modal .skyFarm .visitList{gap:9px}
 #modal .skyFarm .visitList button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:58px;padding:7px 10px;background:#edf9f7;border:1px solid #bfdfdf}
 #modal .visitList b{flex:1;text-align:left;overflow-wrap:anywhere}

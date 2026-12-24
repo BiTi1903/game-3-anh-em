@@ -42,3 +42,19 @@ export function mergeProgress(base,local,remote,steps){
  const merged=mergePartial(base,local,remote,steps);
  return !merged||merged.dropped?null:{data:merged.data,steps:merged.steps}
 }
+// Copies to offer the server, best first, from a save it once turned down or
+// that lost to a newer one. A group that has moved on since then stays as it is
+// on the server, so nothing is ever counted twice.
+export function rescueCopies(backup,remote){
+ const {base,data,steps}=backup||{};
+ if(!base||!data)return [];
+ const copies=[];
+ for(const left of [[],ledger,world,[...ledger,...world]]){
+  const local={...data};
+  for(const k of left)if(Object.hasOwn(base,k))local[k]=base[k];else delete local[k];
+  const merged=mergePartial(base,local,remote,left.includes('worldSeq')?[]:steps||[]);
+  if(!merged||!changed(remote,merged.data,Object.keys(merged.data).filter(k=>!derived.has(k))))continue;
+  if(!copies.some(c=>same(c.data,merged.data)))copies.push({data:merged.data,steps:merged.steps})
+ }
+ return copies
+}

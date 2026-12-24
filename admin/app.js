@@ -16,6 +16,7 @@ const icons={
  shop:'M5 8h14l2 13H3L5 8Zm3 2V7a4 4 0 0 1 8 0v3',
  people:'M15 21v-2a6 6 0 0 0-12 0v2M5 7a4 4 0 1 1 8 0 4 4 0 1 1-8 0M17 4q6 3 0 7M18 14q4 1 3 7',
  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
+ stats:'M4 20h16M6 20v-7h3v7m2 0V5h3v15m2 0v-9h3v9',
  key:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3M12 14v3',
  copy:'M8 8h12v13H8z M16 5V3H4v13h1',arrow:'M5 19 19 5M6 5h13v13',
  check:'M4 12l5 5L20 6',search:'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5',back:'M21 12H4l7-7m-7 7 7 7'
@@ -30,6 +31,7 @@ const islands={
  reef:['#7fd6e8','#3b93b8','<path fill="#ff7f63" d="M24 22q14-16 29 0q-15 16-29 0zm27 0 11-9v18z"/><circle cx="33" cy="20" r="2.4" fill="#142d56"/>'],
  hero:['#c3b1f5','#7f69c9','<path fill="#ffe27a" stroke="#142d56" stroke-width="2" d="m40 4 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>'],
  games:['#ff9f8e','#cf5b51','<rect x="21" y="11" width="38" height="22" rx="11" fill="#142d56"/><path stroke="#fff" stroke-width="3" d="M28 22h9m-4.500-4.500v9"/><circle cx="47" cy="25" r="2.600" fill="#ffd24a"/><circle cx="53" cy="19" r="2.600" fill="#7fd6e8"/>'],
+ nest:['#f6c89f','#b9784a','<path fill="#e2694f" d="M20 21 40 5l20 16z"/><path fill="#fff3dc" d="M25 20h30v15H25z"/><path fill="#7a4a21" d="M36 25h8v10h-8z"/>'],
  shop:['#ffe08a','#d4a02c','<circle cx="40" cy="20" r="14" fill="#ffc21f" stroke="#a96f00" stroke-width="2"/><circle cx="40" cy="20" r="9" fill="none" stroke="#fff3c4" stroke-width="3"/>']
 };
 const islet=k=>{
@@ -153,7 +155,7 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
@@ -163,7 +165,7 @@ function shell(showPage=true){
  <main><header><div><small>Bản ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
  <div id="view"></div></main></div>`;
- const render={home,numbers,guard,design,play,shop,people,history:historyList,key:devices}[tab];
+ const render={home,numbers,guard,design,play,shop,people,stats,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
@@ -492,17 +494,50 @@ function people(){
  <input type="search" maxlength="30" aria-label="Tìm người chơi" value="${esc(query)}" placeholder="Tên hoặc đúng tài khoản">
  <select id="accountStatus" aria-label="Trạng thái tài khoản"><option value="all">Tất cả</option><option value="active">Đang mở</option><option value="blocked">Đã khóa</option></select>
  <button class="primary">Tìm</button></form>
- <div id="list">Đang tải…</div></section>`;
+ <div id="list">Đang tải…</div></section>
+ <section><details id="giftAll"><summary>Tặng quà nhiều người</summary><form id="gift"><div class="grid">
+ <label>Gửi cho<select name="days"><option value="0">Mọi tài khoản đang mở</option><option value="1">Người chơi trong 24 giờ qua</option><option value="7">Người chơi trong 7 ngày qua</option><option value="30">Người chơi trong 30 ngày qua</option></select></label>
+ <label>Vàng mỗi người<input name="coins" type="number" inputmode="numeric" min="0" max="${model.giftMost.coins}" value="0" required></label>
+ <label>Kim cương mỗi người<input name="gems" type="number" inputmode="numeric" min="0" max="${model.giftMost.gems}" value="0" required></label>
+ <label>Lý do<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử"></label></div>
+ <p>Tối đa ${number(model.giftMost.coins)} vàng và ${number(model.giftMost.gems)} kim cương mỗi lần. Tài khoản đang khóa không nhận. Quà đã gửi không hoàn tác hàng loạt được.</p>
+ <button class="primary">Xem số người nhận</button></form></details></section>`;
  $('#accountStatus').value=accountStatus;
  $('#search').onsubmit=e=>{e.preventDefault();query=$('#search input').value;accountStatus=$('#accountStatus').value;run(()=>players(0))};
  $('#accountStatus').onchange=()=>$('#search').requestSubmit();
+ $('#gift').onsubmit=e=>{e.preventDefault();run(()=>giveAll(e.target))};
  sync();return players(offset)
+}
+// Count first, so the owner sees how many players a gift reaches before it goes out.
+async function giveAll(form){
+ const {days,coins,gems,reason}=form.elements,gift={days:+days.value,coins:+coins.value,gems:+gems.value,reason:reason.value.trim()};
+ if(!gift.coins&&!gift.gems)return toast('Nhập số vàng hoặc kim cương muốn tặng.');
+ if(!gift.reason||/[<>]/.test(gift.reason))return toast('Điền lý do, không dùng dấu < và >.');
+ const {total}=await api('gift',{days:gift.days,count:true});
+ if(!total)return toast('Không có người chơi nào khớp.');
+ const each=[gift.coins&&number(gift.coins)+' vàng',gift.gems&&number(gift.gems)+' kim cương'].filter(Boolean).join(' và ');
+ if(!await confirmChange('Tặng '+number(total)+' người?','Mỗi người nhận '+each+'. Quà vào tài khoản ngay và không hoàn tác hàng loạt được.','Gửi quà'))return;
+ const done=await api('gift',gift);
+ form.reset();toast('Đã tặng '+each+' cho '+number(done.total)+' người.');
+ return players(offset)
+}
+async function stats(){
+ const s=await api('stats'),share=n=>s.total?Math.round(n/s.total*100)+'%':'0%';
+ const games=Object.entries(s.games).sort(([,a],[,b])=>b.players-a.players);
+ $('#view').innerHTML=`<div class="columns"><section class="overview"><h2>Người chơi</h2>
+ ${[['Tất cả tài khoản',s.total],['Chơi trong 7 ngày qua',s.week],['Chơi trong 30 ngày qua',s.month],['Vàng đang có',s.coins],['Người nhiều vàng nhất',s.richest],['Kim cương đang có',s.gems]].map(([k,v])=>`<div class="line">${k} <strong>${number(v)}</strong></div>`).join('')}</section>
+ <section><h2>14 ngày gần đây</h2><table class="figures"><thead><tr><th>Ngày</th><th>Người chơi</th><th>Tài khoản mới</th></tr></thead><tbody>
+ ${s.days.map(d=>`<tr><th>${d.day.slice(8)}/${d.day.slice(5,7)}</th><td>${number(d.active)}</td><td>${number(d.joined)}</td></tr>`).join('')}</tbody></table>
+ <p>Bắt đầu đếm từ bản này, nên những ngày trước đó là 0. Ngày tính theo giờ Việt Nam.</p></section>
+ <section><h2>Đã chơi từng mục</h2><table class="figures"><thead><tr><th>Mục</th><th>Số người</th><th>Tỉ lệ</th><th>Số ván</th></tr></thead><tbody>
+ ${games.map(([k,g])=>`<tr><th>${esc(model.features[k])}</th><td>${number(g.players)}</td><td>${share(g.players)}</td><td>${g.matches==null?'':number(g.matches)}</td></tr>`).join('')}</tbody></table>
+ <p>Số ván chỉ có ở các trò tính điểm xếp hạng.</p></section></div>`
 }
 async function players(start){
  const data=await api('players',{query,status:accountStatus,offset:start});
  if(start&&!data.players.length)return players(0);
  offset=start;
- $('#list').innerHTML=(data.players.map(p=>`<button class="line profile" data-id="${esc(p.id)}"><span class="badge">${esc(Array.from(p.name||'?')[0])}</span><span>${esc(p.name)} ${p.blocked?'<em>Đã khóa</em>':''}<small>${esc(p.id.slice(0,8))} · ${when(p.updated)}</small></span><span>${number(p.coins)} vàng<small>${number(p.xp)} XP</small></span></button>`).join('')||'<p class="empty">Không có kết quả.</p>')+pager(start,data.more)
+ $('#list').innerHTML=(data.players.map(p=>`<button class="line profile" data-id="${esc(p.id)}"><span class="badge">${esc(Array.from(p.name||'?')[0])}</span><span>${esc(p.name)} ${p.blocked?'<em>Đã khóa</em>':''}<small>${esc(p.id.slice(0,8))} · ${when(p.updated)}</small></span><span>${number(p.coins)} vàng<small>${number(p.xp)} EXP</small></span></button>`).join('')||'<p class="empty">Không có kết quả.</p>')+pager(start,data.more)
 }
 async function openProfile(id){
  const {player}=await api('player',{id});
@@ -514,21 +549,21 @@ function editor(p){
  const items=model.catalog.filter(item=>item.heroes.includes(p.hero)&&!p.items.includes(item.key));
  const ownedPets=new Set(p.ownedPets||[]);
  const petList=(model.petCatalog||[]).filter(pet=>!ownedPets.has(pet.id));
- const fishList=model.fishCatalog||[];
+ const petCount=model.petCatalog.length,fishList=model.fishCatalog||[];
  const ownedFishList=p.ownedFishList||[];
- const fishRoom=Math.max(0,20-(p.fish||0)-(p.hasEgg?1:0));
+ const fishRoom=Math.max(0,model.tankSize-(p.fish||0)-(p.hasEgg?1:0));
  $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><span class="row"><button id="forgotten">${icon('key')} Quên mật khẩu</button><button id="playerHistory">${icon('history')} Lịch sử</button></span></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
  ${p.codeUntil?`<p>Mã đặt lại mật khẩu đang chờ dùng, hết hạn ${when(p.codeUntil)}.</p>`:p.resetAt?`<p>Đã đặt lại mật khẩu ${when(p.resetAt)}.</p>`:''}
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
  ${check('name="blocked"','Khóa tài khoản online',p.blocked)}
  ${p.hasArchive?check('name="restoreArchive"','Khôi phục vườn, Pet & cá cũ',false):''}</div></section>
- <section><h2>Pet (${number(p.pets)}/32)</h2>
+ <section><h2>Pet (${number(p.pets)}/${petCount})</h2>
  <div class="filters"><input type="search" id="petSearch" aria-label="Tìm Pet" placeholder="Tìm tên hoặc phẩm Pet">
  <select name="petGift" aria-label="Tặng Pet"></select></div>
  <div id="petGifts"></div><small id="petGiftCount"></small>
  ${ownedPets.size?'<small>Đang có (bấm để đánh dấu xóa):</small><div id="ownedPets" class="ownedList"></div>':''}</section>
- <section><h2>Cá (${number(p.fish)}/20${p.hasEgg?' · 1 trứng':''})</h2>
+ <section><h2>Cá (${number(p.fish)}/${model.tankSize}${p.hasEgg?' · 1 trứng':''})</h2>
  <div class="filters"><input type="search" id="fishSearch" aria-label="Tìm Cá" placeholder="Tìm loài cá">
  <select name="fishGift" aria-label="Tặng Cá"></select></div>
  <div id="fishGifts"></div><small id="fishGiftCount"></small>
@@ -538,7 +573,11 @@ function editor(p){
  <select name="gift" aria-label="Tặng trang phục"></select></div>
  <div id="gifts"></div><small id="giftCount"></small>
  ${p.items.length?'<small>Đang sở hữu (bấm để đánh dấu xóa):</small><div id="ownedItems" class="ownedList"></div>':''}</section>
- <section><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="0" max="${k==='aquarium.rank'?4:k.includes('.')?999999:99999999}" required value="${esc(v)}"></label>`).join('')}</div></section>
+ ${p.hasNest?`<section><h2>Đồ Tổ Ấm (${number(p.nestThings)} món)</h2>
+ <div class="filters"><input type="search" id="nestSearch" aria-label="Tìm đồ Tổ Ấm" placeholder="Tìm tên đồ">
+ <select name="nestGift" aria-label="Tặng đồ Tổ Ấm"></select></div>
+ <div id="nestGifts"></div><small id="nestGiftCount"></small></section>`:''}
+ <section><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="${k==='nest.level'?1:0}" max="${model.limits[k]}" required value="${esc(v)}"></label>`).join('')}</div></section>
  <section><label>Lý do cập nhật<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
  <p>Chỉnh sửa hồ sơ có hiệu lực ngay. Người chơi sẽ tự động đồng bộ về máy khi ở sảnh.</p>
  <button class="primary">Lưu hồ sơ</button></section></form>`;
@@ -546,6 +585,7 @@ function editor(p){
  const gifts=new Set(),select=form.elements.gift;
  const petGifts=new Set(),petSelect=form.elements.petGift;
  const fishGifts=[],fishSelect=form.elements.fishGift;
+ const nestGifts=new Map(),nestSelect=form.elements.nestGift,nestById=new Map(model.nestCatalog.map(x=>[x.id,x]));
  const revokeItems=new Set(),revokePets=new Set(),revokeFish=new Set();
  const petById=new Map((model.petCatalog||[]).map(x=>[x.id,x]));
  const fishById=new Map(fishList.map(x=>[x.id,x]));
@@ -570,9 +610,18 @@ function editor(p){
   const available=fishList.filter(i=>fold(i.name).includes(q));
   const left=Math.max(0,fishRoom+revokeFish.size-fishGifts.length);
   fishSelect.disabled=!available.length||!left;
-  fishSelect.innerHTML=`<option value="">${!left?(p.hasEgg?'Bể đã đủ chỗ (đang ấp 1 trứng)':'Bể cá đã đủ 20 con'):!available.length?'Không tìm thấy loài cá':'Chọn loài cá để tặng'}</option>`+
+  fishSelect.innerHTML=`<option value="">${!left?(p.hasEgg?'Bể đã đủ chỗ (đang ấp 1 trứng)':'Bể cá đã đủ '+model.tankSize+' con'):!available.length?'Không tìm thấy loài cá':'Chọn loài cá để tặng'}</option>`+
    available.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('');
-  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn tặng '+fishGifts.length+' cá (còn '+left+' chỗ)':p.hasEgg?'Bể đang ấp 1 trứng nên giữ 1 chỗ trống (tối đa 20 cá).':'Có thể tặng nhiều con cùng loài, tối đa 20 cá trong bể.'
+  $('#fishGiftCount').textContent=fishGifts.length?'Đã chọn tặng '+fishGifts.length+' cá (còn '+left+' chỗ)':p.hasEgg?'Bể đang ấp 1 trứng nên giữ 1 chỗ trống (tối đa '+model.tankSize+' cá).':'Có thể tặng nhiều con cùng loài, tối đa '+model.tankSize+' cá trong bể.'
+ }
+ function refreshNest(){
+  if(!nestSelect)return;
+  const q=fold($('#nestSearch').value),available=model.nestCatalog.filter(i=>fold(i.name).includes(q)),full=nestGifts.size>=30;
+  nestSelect.disabled=!available.length||full;
+  nestSelect.innerHTML=`<option value="">${full?'Đã chọn 30 món':available.length?'Chọn món để tặng':'Không tìm thấy món'}</option>`+available.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+  $('#nestGifts').innerHTML=Array.from(nestGifts,([id,n])=>`<button type="button" data-remove-nest="${esc(id)}" title="Bớt một món">+ ${esc(nestById.get(id).name)}${n>1?' × '+n:''} ×</button>`).join('');
+  $('#nestGiftCount').textContent=nestGifts.size?'Chọn lại cùng món để tặng thêm, bấm vào món để bớt.':'Đồ tặng vào kho của ngôi nhà.';
+  checkEdited()
  }
  function refreshOwned(){
   const op=$('#ownedPets');
@@ -599,7 +648,7 @@ function editor(p){
   checkEdited()
  }
  function checkEdited(){
-  profileDirty=!!gifts.size||!!petGifts.size||!!fishGifts.length||!!revokeItems.size||!!revokePets.size||!!revokeFish.size||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
+  profileDirty=!!gifts.size||!!petGifts.size||!!fishGifts.length||!!nestGifts.size||!!revokeItems.size||!!revokePets.size||!!revokeFish.size||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift','nestGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
  }
  form.oninput=checkEdited;
  $('#giftSearch').oninput=giftOptions;
@@ -611,10 +660,15 @@ function editor(p){
  $('#gifts').onclick=e=>{const k=e.target.closest('button')?.dataset.remove;if(k){gifts.delete(k);refreshGifts()}};
  $('#petGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removePet;if(k){petGifts.delete(Number(k));refreshPets()}};
  $('#fishGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removeFish;if(k!==undefined){fishGifts.splice(Number(k),1);refreshFish()}};
+ if(nestSelect){
+  $('#nestSearch').oninput=refreshNest;
+  nestSelect.onchange=()=>{const id=nestSelect.value;if(id){nestGifts.set(id,Math.min(20,(nestGifts.get(id)||0)+1));refreshNest()}};
+  $('#nestGifts').onclick=e=>{const id=e.target.closest('button')?.dataset.removeNest;if(id){const n=nestGifts.get(id)-1;if(n)nestGifts.set(id,n);else nestGifts.delete(id);refreshNest()}}
+ }
  $('#ownedPets')?.addEventListener('click',e=>{const id=Number(e.target.closest('button')?.dataset.delPet);if(!id)return;if(revokePets.has(id))revokePets.delete(id);else revokePets.add(id);refreshOwned()});
  $('#ownedFish')?.addEventListener('click',e=>{const fk=e.target.closest('button')?.dataset.delFish;if(fk===undefined)return;const n=Number(fk);if(revokeFish.has(n))revokeFish.delete(n);else{const leftActive=ownedFishList.filter(f=>!f.diving&&!revokeFish.has(f.key)&&f.key!==n).length;if(ownedFishList.length-revokeFish.size>1&&leftActive>=1)revokeFish.add(n);else toast('Cần giữ lại ít nhất 1 con cá đang ở trong bể (không đi lặn).')}refreshOwned()});
  $('#ownedItems')?.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.delItem;if(!k)return;if(revokeItems.has(k))revokeItems.delete(k);else revokeItems.add(k);refreshOwned()});
- giftOptions();petOptions();refreshOwned();sync();
+ giftOptions();petOptions();refreshNest();refreshOwned();sync();
  form.onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(form),patch={},details=[];
@@ -630,6 +684,7 @@ function editor(p){
   if(fishGifts.length){patch.grantFish=[...fishGifts];details.push('Tặng cá '+patch.grantFish.map(id=>fishById.get(id)?.name||id).join(', '))}
   if(revokeItems.size){patch.revoke=[...revokeItems];details.push('Xóa '+patch.revoke.map(k=>model.byKey.get(k)?.name||k).join(', '))}
   if(gifts.size){patch.grant=[...gifts];details.push('Tặng '+patch.grant.map(k=>model.byKey.get(k).name).join(', '))}
+  if(nestGifts.size){patch.grantNest=[...nestGifts];details.push('Tặng đồ Tổ Ấm '+patch.grantNest.map(([id,n])=>nestById.get(id).name+(n>1?' × '+n:'')).join(', '))}
   for(const [k,v] of Object.entries(p.values)){
    const n=Number(data.get(k));
    if(n!==v){patch[k]=n;details.push(model.resources[k]+' '+number(v)+' → '+number(n))}
@@ -702,8 +757,8 @@ async function historyList(before=Number.MAX_SAFE_INTEGER){
  $('#list').insertAdjacentHTML('beforeend',events.map(e=>{
   const actions=e.target==='site'
    ?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`
-   :`<span class="row">${e.canUndo?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${personal||site?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
-  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình':'Hồ sơ'} · Bản ${e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
+   :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="${e.revision}" data-target="${esc(e.target)}" data-at="${e.at}">Về trước lần này</button>`:''}${personal||site||e.target==='gift'?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
+  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:e.target==='gift'?'Quà chung':'Hồ sơ · Bản '+e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
  }).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{
@@ -844,11 +899,14 @@ root.addEventListener('click',e=>{
   }
   if(d.undo&&d.target){
    const {player}=await api('player',{id:d.target});
-   if(!await confirmChange('Hoàn tác hồ sơ '+player.name+'?','Khôi phục hồ sơ về ngay trước thay đổi này (hiện tại đang ở bản '+player.rev+').','Hoàn tác'))return;
-   const result=await api('undoPlayer',{id:player.id,rev:player.rev,seq:+d.undo,reason:'Hoàn tác chỉnh sửa'});
+   const whole=!!d.whole;
+   if(!await (whole?
+    confirmChange('Đưa cả hồ sơ '+player.name+' về trước '+when(+d.at)+'?','Mọi thứ người chơi kiếm được từ lúc đó đến nay sẽ mất, gồm cả vàng, Pet và cá mới. Chỉ dùng khi hồ sơ bị hỏng.','Đưa về bản cũ'):
+    confirmChange('Hoàn tác thay đổi này của '+player.name+'?','Chỉ lấy lại đúng phần bạn đã sửa lần đó. Những gì người chơi kiếm được sau đó giữ nguyên.','Hoàn tác')))return;
+   const result=await api('undoPlayer',{id:player.id,rev:player.rev,seq:+d.undo,reason:whole?'Đưa cả hồ sơ về bản cũ':'Hoàn tác chỉnh sửa',...(whole?{whole}:{})});
    if(player.blocked!==result.player.blocked)model.locked+=result.player.blocked?1:-1;
    if(tab!=='people'){tab='people';shell(false)}
-   editor(result.player);toast('Đã hoàn tác hồ sơ.')
+   editor(result.player);toast(whole?'Đã đưa hồ sơ về bản cũ.':'Đã hoàn tác thay đổi.')
   }
  })
 });

@@ -15,7 +15,7 @@ import {begin,route,progress} from './fixtures/legacy/shop.js';
 import {racks} from './fixtures/legacy/touch.js';
 const db=new DatabaseSync(':memory:');
 for(const name of readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+name,'utf8'));
-const DB={prepare(q){const s=db.prepare(q);return {bind(...v){return {first:()=>s.get(...v),run:()=>s.run(...v)}}}}};
+const DB={prepare(q){const s=db.prepare(q);return {bind(...v){return {first:()=>s.get(...v),run:()=>s.run(...v),all:()=>({results:s.all(...v)})}}}}};
 const tokens=[];
 for(const [i,name] of ['Thiện','Mây','Ngọc'].entries()){
  const id=String(i+1).repeat(64);
@@ -143,7 +143,7 @@ test('Room chat requires a live seat, stays out of the lobby and isolates differ
  await api(2,'roomChat',{...channel,text:'stranger'},403);
  await api(0,'roomChat',{...channel,kind:'kitchen'},403);
  const a=await api(0,'roomChat',{...channel,text:'Xin chào',name:'Other'});
- assert.equal(a.chat[0].from,a.me);assert.equal(a.chat[0].name,'Mai');
+ assert.equal(a.chat[0].from,a.me);assert.equal(a.chat[0].name,'Thiện','the account names the speaker, not the page');
  const read={...channel,last:a.chat[0].id,count:1};
  assert.equal((await api(1,'roomChat',read)).unchanged,true);
  const b=await api(1,'roomChat',{...channel,emote:'heart'});
@@ -199,7 +199,7 @@ test('Input-only battle sync preserves the seat and returns full players again o
  const frame={time:83,compact:true,p:[{id:0,x:1},{id:1,x:2}]};
  await api(0,'sync',{...host,inputsOnly:true,frame});
  const received=await api(1,'sync',{...guest,inputsOnly:true,ctrl});
- assert.equal(received.frame.p[1].name,'Mai');
+ assert.equal(received.frame.p[1].name,'Mây');
  assert.equal(received.frame.p[1].x,2);
  assert.deepEqual(received.frame.p[1].look,start.players[1].look);
  assert.equal(received.frame.p[1].uid,undefined);
@@ -209,7 +209,7 @@ test('Input-only battle sync preserves the seat and returns full players again o
  await api(0,'reset',host);
  const full=await api(1,'sync',{...guest,inputsOnly:true});
  assert.ok(!full.inputsOnly);
- assert.equal(full.players[1].name,'Mai');
+ assert.equal(full.players[1].name,'Mây');
  assert.deepEqual(full.players[1].look,start.players[1].look)
 });
 
@@ -382,6 +382,22 @@ test('Garden visits expose scenery only, and send one daily gift to the chosen r
  assert.equal(gifts.length,1);
  assert.equal(gifts[0].kind,'gift');
  assert.ok((await plaza(1,'visit',target)).sent)
+});
+
+test('Friends stay on the list past the 32 latest saves and can be found by name',async()=>{
+ const list=(i,extra)=>call(i,'plaza',{garden:'list',...extra},200,room);
+ const before=(await list(1)).friends,old=before.find(f=>f.name==='Ngọc');
+ const add=db.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)'),later=Date.now()+1000;
+ for(let i=0;i<40;i++)add.run('crowd'+i,JSON.stringify({hero:0,name:'Khách '+i}),later+i);
+ try{
+  const {friends}=await list(1);
+  assert.equal(friends.length,32);assert.ok(!friends.some(f=>f.id===old.id));
+  const kept=(await list(1,{known:[old.id,'zzz',7]})).friends;
+  assert.equal(kept.length,33);assert.deepEqual(kept.at(-1),old);
+  for(const q of ['ngoc','NGỌ',' ngọc '])assert.deepEqual((await list(1,{q})).friends,[old],q);
+  assert.deepEqual((await list(1,{q:'*'})).friends,[]);
+  assert.ok((await call(1,'plaza',{garden:'visit',target:old.id},200,room)).farm)
+ }finally{db.exec("DELETE FROM player_saves WHERE id GLOB 'crowd*'")}
 });
 
 test('Tiến lên auto-passes blocked seats and keeps the hand alive when the first finisher leaves',async()=>{
