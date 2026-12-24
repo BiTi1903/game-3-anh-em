@@ -1,4 +1,4 @@
-import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic,sceneOf} from './guard-data.js?v=dc23552b4c5a';
+import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic,sceneOf} from './guard-data.js?v=ea415ef08a57';
 // The whole match without a picture or a sound. guard.js draws `g` and reads
 // g.events after every step. The caller keeps a step at 1/30 s or less.
 const edge=cols+.55;

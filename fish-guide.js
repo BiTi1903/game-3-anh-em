@@ -1,13 +1,13 @@
-import {amount} from './resources.js?v=dc23552b4c5a';
-import {glyph} from './scene-ui.js?v=dc23552b4c5a';
-import {fishPower} from './fish-powers.js?v=dc23552b4c5a';
-import {previewQueue} from './preview-queue.js?v=dc23552b4c5a';
-import * as T from './three.module.min.js?v=dc23552b4c5a';
-import {studio} from './models.js?v=dc23552b4c5a';
-import {software} from './render.js?v=dc23552b4c5a';
-import {swimmer,flat} from './reef-models.js?v=dc23552b4c5a';
-import {gradeName} from './grade-name.js?v=dc23552b4c5a';
-import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=dc23552b4c5a';
+import {amount} from './resources.js?v=ea415ef08a57';
+import {glyph} from './scene-ui.js?v=ea415ef08a57';
+import {fishPower} from './fish-powers.js?v=ea415ef08a57';
+import {previewQueue} from './preview-queue.js?v=ea415ef08a57';
+import * as T from './three.module.min.js?v=ea415ef08a57';
+import {studio} from './models.js?v=ea415ef08a57';
+import {software} from './render.js?v=ea415ef08a57';
+import {swimmer,flat} from './reef-models.js?v=ea415ef08a57';
+import {gradeName} from './grade-name.js?v=ea415ef08a57';
+import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js?v=ea415ef08a57';
 
 export function portrait(id,form=0,rare=false,mark=0){
  const position=' style="background-position:'+id%5*25+'% '+Math.floor(id/5)*100/(Math.ceil(species.length/5)-1)+'%"';
@@ -90,7 +90,8 @@ export function speciesPage(tank,id,btn){
   tank.reserve.filter(f=>f.id===id).map(f=>'<small>#'+(f.key+1)+' · Bể phụ</small>').join('')+
   owned.map(f=>btn('select','#'+(f.key+1)+' · '+formName(id,f.form),f.key)).join('')+'</div></section>'
 }
-export function progression(tank,f,btn,preview,free,library,dive){
+// `fold` tucks the upgrade away while the fish is hungry, so care comes first.
+export function progression(tank,f,btn,preview,free,library,dive,fold){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  const steps='<div class="evoSteps" role="img" aria-label="Bậc '+(f.form+1)+' trên 5">'+
@@ -119,5 +120,6 @@ export function progression(tank,f,btn,preview,free,library,dive){
  return '<div class="portraitBay" data-tier="'+fishGrade(f.id)+'"><strong>'+gradeName(fishGrade(f.id),(f.rare?'✦ ':'')+species[f.id][0],true)+' · #'+(f.key+1)+'</strong>'+
   '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc/bữa':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
-  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+card
+  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
+  (fold?'<details class="evoFold"><summary>'+(plan?'Nâng bậc · Bậc '+(f.form+1)+'/5'+(plan.available?' · Đủ điều kiện':''):'Bậc cao nhất')+'</summary>'+card+'</details>':card)
 }

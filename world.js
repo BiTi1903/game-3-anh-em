@@ -1,11 +1,11 @@
-import {serverNow,actionTime} from './clock.js?v=dc23552b4c5a';
-import {companionPath} from './companion.js?v=dc23552b4c5a';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=dc23552b4c5a';
-import {gardenState,petLevel} from './farm.js?v=dc23552b4c5a';
-import {petSkill} from './pet-traits.js?v=dc23552b4c5a';
-import {lifeTask} from './growth.js?v=dc23552b4c5a';
-import {fishExp} from './experience.js?v=dc23552b4c5a';
-import {recordStep,drawFor} from './activity.js?v=dc23552b4c5a';
+import {serverNow,actionTime} from './clock.js?v=ea415ef08a57';
+import {companionPath} from './companion.js?v=ea415ef08a57';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=ea415ef08a57';
+import {gardenState,petLevel} from './farm.js?v=ea415ef08a57';
+import {petSkill} from './pet-traits.js?v=ea415ef08a57';
+import {lifeTask} from './growth.js?v=ea415ef08a57';
+import {fishExp} from './experience.js?v=ea415ef08a57';
+import {recordStep,drawFor} from './activity.js?v=ea415ef08a57';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
  now=actionTime(user,now);
@@ -63,7 +63,7 @@ export function changeSeason(user,restore=false,at=serverNow()){
    delete user.petNames;delete user.farmPin;delete user.reefFocus;
    user.look[32]=0
   }
-  delete user.reefTools;
+  delete user.reefTools;delete user.homeGoal;
   user.look[51]=0
  }
  recordStep(user,at,3,restore?1:0);

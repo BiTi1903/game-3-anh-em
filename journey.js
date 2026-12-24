@@ -1,9 +1,9 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=dc23552b4c5a';
-import {derive,numbers,table} from './numbers.js?v=dc23552b4c5a';
-import {places} from './places.js?v=dc23552b4c5a';
-import {catalog} from './farm-catalog.js?v=dc23552b4c5a';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=dc23552b4c5a';
-import {guardPay} from './guard-pay.js?v=dc23552b4c5a';
+import {levelOf,levelProgress,exp} from './experience.js?v=ea415ef08a57';
+import {derive,numbers,table} from './numbers.js?v=ea415ef08a57';
+import {places} from './places.js?v=ea415ef08a57';
+import {catalog} from './farm-catalog.js?v=ea415ef08a57';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=ea415ef08a57';
+import {guardPay} from './guard-pay.js?v=ea415ef08a57';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.

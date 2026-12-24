@@ -1,14 +1,14 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf} from './guard-data.js?v=dc23552b4c5a';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack} from './guard-rules.js?v=dc23552b4c5a';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js?v=dc23552b4c5a';
-import {guardPay as pay} from './guard-pay.js?v=dc23552b4c5a';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=dc23552b4c5a';
-import {petGrades,petSkill} from './pet-traits.js?v=dc23552b4c5a';
-import {petData} from './guard-pets.js?v=dc23552b4c5a';
-import {advanceTasks} from './growth.js?v=dc23552b4c5a';
-import {gameDate} from './clock.js?v=dc23552b4c5a';
-import {produce} from './planters.js?v=dc23552b4c5a';
-import {preset} from './preferences.js?v=dc23552b4c5a';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf} from './guard-data.js?v=ea415ef08a57';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack} from './guard-rules.js?v=ea415ef08a57';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js?v=ea415ef08a57';
+import {guardPay as pay} from './guard-pay.js?v=ea415ef08a57';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=ea415ef08a57';
+import {petGrades,petSkill} from './pet-traits.js?v=ea415ef08a57';
+import {petData} from './guard-pets.js?v=ea415ef08a57';
+import {advanceTasks} from './growth.js?v=ea415ef08a57';
+import {gameDate} from './clock.js?v=ea415ef08a57';
+import {produce} from './planters.js?v=ea415ef08a57';
+import {preset} from './preferences.js?v=ea415ef08a57';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
