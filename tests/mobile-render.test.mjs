@@ -13,13 +13,13 @@ test('a live island gains, updates and removes one batch claim without restartin
  let button,added=0;
  const header={dataset:{zone:'2'},querySelector:()=>button,insertAdjacentHTML(where,html){
   assert.equal(where,'beforeend');
-  assert.match(html,/data-index="2"/);assert.match(html,/Nhận tất cả \(2\)/);
+  assert.match(html,/data-index="2"/);assert.match(html,/Nhận 2 quà/);
   added++;button={remove(){button=null}}
  }};
  const jobs=[{ready:12},{ready:18},{ready:21}];
  updateClaim(header,jobs,17);assert.ok(!button);
  updateClaim(header,jobs,18);updateClaim(header,jobs,21);
- assert.equal(added,1);assert.equal(button.textContent,'Nhận tất cả (3)');
+ assert.equal(added,1);assert.equal(button.textContent,'Nhận 3 quà');
  updateClaim(header,jobs.slice(2),21);assert.ok(!button);
  assert.equal(shardReward({1:3,2:1},{1:4,2:1,9:1}),'+2 mảnh Ánh kim');
  assert.equal(shardReward({1:1},{1:1}),'')

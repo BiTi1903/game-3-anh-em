@@ -575,10 +575,10 @@ export function guardArt(){
    const y=oy+r*ch,red=c.createLinearGradient(X(0),0,X(3.4),0);red.addColorStop(0,'#ff3b2f');red.addColorStop(1,'#ff3b2f00');
    c.globalAlpha=view.still?.4:.38+.16*Math.sin(t*7);c.fillStyle=red;c.fillRect(X(0),y,cw*3.4,ch);c.globalAlpha=1
   }
-  if(g.wind&&!g.wind.way&&g.wind.left<field.windWarn)for(let r=0;r<rows;r++){
-   const d=g.wind.next>0?-1:1,x=X(cols-.55)+(view.still?0:Math.sin(t*5)*cw*.06*d),y=Y(r),col=d<0?'#e2574c':'#2f8fd8';
-   line(c,'#fff',s*.2,`M${x-d*s*.3} ${y}h${d*s*.6}m${-d*s*.24} ${-s*.22}l${d*s*.24} ${s*.22} ${-d*s*.24} ${s*.22}`);
-   line(c,col,s*.11,`M${x-d*s*.3} ${y}h${d*s*.6}m${-d*s*.24} ${-s*.22}l${d*s*.24} ${s*.22} ${-d*s*.24} ${s*.22}`)
+  // An arrow at the end of every lane, as long as the wind is coming or blowing.
+  if(g.wind&&(g.wind.way||g.wind.left<field.windWarn))for(const r of g.lanes){
+   const d=(g.wind.way||g.wind.next)>0?-1:1,x=X(cols-.55)+(view.still?0:Math.sin(t*5)*cw*.06*d),y=Y(r),path=`M${x-d*s*.3} ${y}h${d*s*.6}m${-d*s*.24} ${-s*.22}l${d*s*.24} ${s*.22} ${-d*s*.24} ${s*.22}`;
+   line(c,'#fff',s*.2,path);line(c,d<0?'#e2574c':'#2f8fd8',s*.11,path)
   }
   for(const e of g.foes)if(e.hp>0){
    if(e.key==='kite'&&e.fly&&e.x<cols){const x=X(dropAt),y=Y(e.row)+ch*.2;c.globalAlpha=.6+.25*Math.sin(t*5);c.strokeStyle='#ff5a4a';c.lineWidth=s*.07;c.setLineDash([s*.16,s*.11]);c.beginPath();c.ellipse(x,y,cw*.46,ch*.24,0,0,TAU);c.stroke();c.setLineDash([]);shape(c,'#ff5a4a',`M${x-s*.13} ${y-s*.1}h${s*.26}l${-s*.13} ${s*.2}z`);c.globalAlpha=1}

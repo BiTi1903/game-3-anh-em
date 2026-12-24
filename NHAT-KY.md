@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Sửa theo review sau cập nhật: ba đảo, sảnh, Vườn Hộ Vệ (PR 49)
+
+Làm hết mục ưu tiên 1 và 2 của bản review. Mục 3 là đo cân bằng và thử với người thật nên chưa làm, không đổi chỉ số quái hay phần thưởng nào.
+
+- **Đảo Pet**: bộ lọc đang bật được kéo vào giữa hàng và có dòng "Sắp lên cấp · 1 bé, Bỏ lọc". Bảng cho ăn luôn hiện "Dùng 3 món · Sẽ hết 3 loại" ngay trên nút, chỉ danh sách bé cuộn. Hồ sơ có dòng cấp, XP và độ no, hàng "Xem ngoại hình cấp", món giúp lên cấp ghi "Ăn để lên cấp 7". Thẻ trên đảo không còn cắt XP. Chuyến đi có nhãn "Đi nhanh · Nhiều sao mỗi giờ" hoặc "Đi lâu · Có trứng ánh kim", tính từ số trong admin. Khung nhìn lùi 6% ở màn ngang thấp để nút không che chân Pet (`islandFrame` trong `public/terrain-view.js`).
+- **Đảo Mây**: thanh trợ thủ hiện đủ tên và tác dụng. Nút xay ghi "Xay 6 cây → 12 phần". Đơn hàng ghi "Có 6 · Cần 2", thiếu thì có nút "Tìm nguyên liệu" dẫn tới chậu đang lớn hoặc khay gieo. Thưởng ghi rõ "Nhân vật +4 EXP". Hành trình ghi "Chọn 1 việc để lên tầng 4".
+- **Đảo San Hô**: gợi ý trong bể theo đúng bước đang làm và không bị bàn tay che. Bỏ huy hiệu số cá đói trên nút Cho ăn. Cám hết ghi "Hết". Lần mua đầu có nhãn "Đủ mua" và cách kiếm ngọc còn thiếu. Màn ngang thấp gập hàng mục chính vào nút "Cửa hàng ▾" để thấy giá.
+- **Vườn Hộ Vệ**: chạm một thẻ trong đội là danh sách tự cuộn tới cây thay, cây chưa mang đứng trước. Đội 7 đến 8 cây xếp hai hàng trên điện thoại dọc. Biển nhà kính và bản đồ báo cả dạng cây, ví dụ "Thắng 8-10 · Mở 2 dạng Quả phượng" (`prizesAt` trong `public/guard-data.js`). Gió có mũi tên ở cuối mỗi làn và chữ "Gió xuôi · Quái nhanh hơn". Nút Vào vườn của Thử thách ngày và Viễn chinh ghi mục tiêu riêng.
+- **Sảnh**: nhãn đảo ghi "1 cây chín", "20 cá đói", việc đã ghim đứng trước với dấu ⚑. Nhà kính không còn che nhãn Đảo San Hô ở màn 568 × 320.
+- **Chung**: nút của sảnh, ba đảo và Vườn Hộ Vệ cao ít nhất 44 px ở máy nhỏ (`--tap` trong `public/touch.css`), chữ 8,8 đến 10 px tăng lên 11 đến 12 px, chỗ hẹp thì rút câu. Bếp và các bảng khác giữ mốc 40 px ở máy nhỏ nhất vì đủ một hàng nút.
+- Giữ theo ý chủ game: không thêm lại nút cho cả đàn cá ăn, ảnh xem trước cấp đảo sau và chuyến đi tự lặp.
+- Kiểm thử: chụp chín cỡ màn từ 320 × 568 đến 1440 × 900. Đạt 7 tệp test liên quan, `check-islands`, `check-guard`, `check-release-ui`, `check-ui`. Thêm bảy bài mới cho các lỗi trong bản review.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, người chơi thật. Không thay APK.
+
 ## 24/12/2026 · Nút "Chơi ngay trên web" luôn hiện đủ (PR 48)
 
 - Trước khi đăng nhập, nút "Chơi ngay trên web" bị khuất ở đáy cửa sổ "Tải và cài đặt" trên màn hình cỡ iPhone 13. Kiểu dáng giữ nút ở đáy nằm trong `public/polish.css`, tệp chỉ tải sau khi đăng nhập. Nay phần đó chuyển sang `public/mobile.css`, có sẵn từ màn đăng nhập. Chỉ phần hướng dẫn cuộn, tiêu đề và nút đứng yên.

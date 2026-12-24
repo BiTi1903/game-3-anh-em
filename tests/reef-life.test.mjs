@@ -107,12 +107,12 @@ test('A lobby meal reminder never hides the shortest rescue deadline behind an e
  for(const fish of t.fish)assert.ok(care(t,'feed',fish.key,now));
  assert.equal(status(now),'');
  assert.equal(status(now+hour-1),'');
- assert.equal(status(now+hour),'Đói · 2');
+ assert.equal(status(now+hour),'2 cá đói');
  t.fish[0].fed+=hour;t.egg={ready:now+hour};
  assert.equal(status(now+hour),'Nở rồi');
  assert.equal(schoolStatus(t,now+24*hour).danger.key,2);
  assert.equal(status(now+25*hour-60000),'Nở rồi');
- assert.equal(status(now+25*hour),'Đói lả · 1');
+ assert.equal(status(now+25*hour),'1 cá đói lả');
  t.dive={key:2};
  assert.equal(status(now+25*hour),'Nở rồi');
  t.fish[0].rest=now;

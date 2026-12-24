@@ -1,4 +1,4 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,free as offRoad,trek,chapters,chest} from './guard-data.js';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js';
 import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js';
 import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js';
 import {guardPay as pay} from './guard-pay.js';
@@ -104,8 +104,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  const claimable=()=>goals.filter((_,i)=>!state.goals.includes(i)&&goalDone(state,user,i)).length;
  // What winning a level gives for the first time.
  const giftAt=level=>{
-  const id=plants.findIndex(p=>p.after===level),charm=charms.findIndex(c=>c.open===level+1);
-  return id>=0?{name:plants[id].name,art:plantArt(id)}:charm>=0?{name:'bùa '+charms[charm].name,art:charmIcons[charms[charm].key]}:null
+  const all=prizesAt(level),first=all[0];
+  return first?{name:all.map(p=>(p.charm===undefined?'':'bùa ')+p.name).join(', '),art:first.charm===undefined?plantArt(first.plant):charmIcons[charms[first.charm].key]}:null
  };
  function home(){
   plan=null;state=guardState(user.guard);
@@ -133,8 +133,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    Array.from({length:perWorld},(_,i)=>node(i)).join('')+'<button data-do="story" class="gdPlace'+(cleared?' on':'')+'" aria-label="Truyện: '+chapters[world].place+(cleared?', đã sáng lại':', đang tắt đèn')+'">'+landmark(world)+'<span>'+chapters[world].place+'</span></button></section>'+
    '<button class="gdGo gdPlay" data-'+(go&&!again?'level="'+goal+'"':'do="endless"')+(go||again?'':' disabled')+'>'+(again?'Vào Vườn vô tận':go?'Chơi màn '+levelName(goal)+(hard?' Khó':''):goal<levelCount?'Hạ trùm vườn '+(Math.floor(goal/perWorld)+1)+' để mở tiếp':'Đã qua mọi màn Khó')+prize+'</button>'+
    '<div class="gdModes"><button data-do="endless"'+(reach>=5?'':' disabled')+'>'+icons.endless+'<span>Vô tận<small>'+(reach<5?'Qua màn 1-5':user.guardBest?'Kỷ lục '+user.guardBest:'Trụ thật lâu')+'</small></span></button>'+
-   '<button data-do="daily"'+(reach>=3?'':' disabled')+'>'+icons.daily+'<span>Thử thách<small>'+(reach<3?'Qua màn 1-3':today?'Đã nhận quà':'Có quà mới')+'</small></span></button>'+
-   '<button data-do="trek"'+(reach>=trek.open?'':' disabled')+'>'+icons.trek+'<span>Viễn chinh<small>'+(reach<trek.open?'Qua màn '+levelName(trek.open-1):trip?'Đang ở chặng '+(trip.leg+1):state.trek?'Xa nhất '+state.trek+'/'+trek.legs:trek.legs+' chặng liền')+'</small></span></button>'+
+   '<button data-do="daily"'+(reach>=3?'':' disabled')+'>'+icons.daily+'<span>Thử thách<small>'+(reach<3?'Qua màn 1-3':today?'Đã nhận quà':'Quà hôm nay')+'</small></span></button>'+
+   '<button data-do="trek"'+(reach>=trek.open?'':' disabled')+'>'+icons.trek+'<span>Viễn chinh<small>'+(reach<trek.open?'Qua màn '+levelName(trek.open-1):trip?'Đang ở chặng '+(trip.leg+1):state.trek?'Xa nhất '+state.trek+'/'+trek.legs:trek.legs+' vườn liền')+'</small></span></button>'+
    '<button data-do="album">'+icons.book+'<span>Sổ tay<small>Nâng cấp cây</small></span></button>'+
    '<button data-do="goals">'+icons.cup+'<span>Thành tựu<small>'+(ready?ready+' quà':state.goals.length+'/'+goals.length)+'</small></span>'+(ready?'<em>'+ready+'</em>':'')+'</button></div>');
   find('.gdWorlds [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
@@ -222,6 +222,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   const seen=mode==='whack'?['mole']:mode==='endless'?Object.keys(foes).filter(k=>k!=='mini'):ready().pool;
   const title=mode==='trek'?'Chặng '+(plan.leg+1)+'/'+trek.legs:free?modes[mode].name:'Màn '+levelName(plan.level)+(plan.hard?' Khó':'');
   const note=boss||mode==='plain'?where.rule:modes[mode].text,kit=wearing(),places=charmRoom(state),options=['roll','daily','whack'].includes(mode)?[]:forms.map((f,i)=>i).filter(i=>i%2===0&&formOpen(state,i)&&has(state,forms[i].plant));
+  // Why one would pick this mode today, next to the button that starts it.
+  const why=mode==='daily'?state.day===gameDate()?'Đã nhận quà hôm nay, chơi lại để luyện':'Ai cũng cùng đội cây · Thắng nhận '+pay.dailySeeds+' hạt giống':mode==='trek'?'Đi hết '+trek.legs+' vườn nhận thêm '+pay.trekEndSeeds+' hạt giống':'';
   const parts=[['plants','Cây'],...(options.length?[['shapes','Dạng']]:[]),...(mode==='daily'?[]:[['charms','Bùa <span id="gdKitCount">'+kit.length+'/'+places+'</span>']]),['pets','Pet']];
   if(!parts.some(p=>p[0]===part))part='plants';
   const fresh=k=>foes[k]?.from===plan.level&&!free&&plan.level>0;
@@ -241,7 +243,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+'</div>'+
    '<div data-panel="pets"><div class="gdPets">'+plan.pets.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+(p.lent?'<em>Mượn</em>':'')+'</button>').join('')+'</div>'+
    '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+'</div>'+
-   (plan.fixed?'':'<div class="gdTray"><p id="gdSay" role="status"></p><div role="group" class="gdDeck" aria-label="Đội đang mang" style="--m:'+room+'"></div></div>')+'<button data-do="start" class="gdGo">Vào vườn</button>');
+   (plan.fixed?'':'<div class="gdTray"><p id="gdSay" role="status"></p><div role="group" class="gdDeck" aria-label="Đội đang mang" style="--m:'+room+'"></div></div>')+'<button data-do="start" class="gdGo"><span>Vào vườn'+(why?'<small>'+why+'</small>':'')+'</span></button>');
   foeNote();find('.gdFoes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
   if(options.length)shapeList();
   if(mode!=='whack'){petNote();squadNote();turn()}
@@ -284,7 +286,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    const id=plan.team[i];
    return id===undefined?'<i></i>':'<button data-deck="'+i+'" data-role="'+roles[plants[id].kind]+'" aria-pressed="'+(held===i)+'" aria-label="'+(wanted===null?'':'Thay ')+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+(shapeOf(id)?mark(id):'')+'<b>'+plants[id].cost+'</b></button>'
   }).join('');
-  find('.gdDeck').classList.toggle('ask',wanted!==null);paintPictures()
+  find('.gdDeck').classList.toggle('ask',wanted!==null);find('.gdPick').classList.toggle('swap',held!==null);paintPictures()
  }
  const mark=i=>'<i class="gdMark'+(forms.indexOf(shapeOf(i))%2?' b':'')+'"></i>';
  function choosePlant(id){
@@ -299,7 +301,17 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   if(wanted!==null){plan.team=plan.team.with(i,wanted);const id=wanted;held=wanted=null;return squadNote(plantLine(id))}
   held=held===i?null:i;
   if(held!==null&&part!=='plants'){part='plants';turn()}
-  squadNote(held===null?'':'<strong>Chọn cây để thay.</strong> '+plantLine(plan.team[i]))
+  squadNote(held===null?'':'<strong>Chọn cây để thay.</strong> '+plantLine(plan.team[i]));
+  if(held!==null)showPicks()
+ }
+ // Bring the plants to swap in into view, with the tabs above them when they fit.
+ function showPicks(){
+  const prep=find('.gdPrep'),tabs=find('.gdTabs'),card=find('.gdPick [data-pick]:not(:disabled,[aria-pressed=true])');
+  find('.gdDeck [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+  if(!card)return;
+  const at=prep.getBoundingClientRect(),row=card.getBoundingClientRect(),top=tabs.getBoundingClientRect().top;
+  const from=row.bottom-top<=at.height-16?top:row.top;
+  prep.scrollBy({top:from-at.top-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
  }
  function petNote(){
   const p=plan.pet;
@@ -426,7 +438,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    const now=progress(g).toFixed(2);
    if(shown!==now){shown=now;fill.style.transform='scaleX('+now+')'}
    set(label,'textContent',g.mode==='whack'?'Còn '+Math.max(0,Math.ceil(rule.whackTime-g.time))+' giây':g.mode==='boss'?bosses[g.world].name+(g.boss&&progress(g)<rule.rage/100?' nổi giận':''):g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);
-   const sky=air();airBox.hidden=!sky;if(sky)set(airBox,'textContent',sky);
+   const sky=air();airBox.hidden=!sky;if(sky){set(airBox,'textContent',sky);set(airBox.dataset,'gust',g.wind?(g.wind.way||g.wind.next)>0?'left':'right':'')}
    if(g.time>=hintUntil)set(hint,'textContent',guide())
   }
   // What the garden is about to do, in a few words.
@@ -434,7 +446,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    if(g.tide)return g.tide.wet?'Nước dâng, rút sau '+Math.ceil(g.tide.left)+' giây':g.tide.left<8?'Nước dâng sau '+Math.ceil(g.tide.left)+' giây':'';
    if(g.vent)return g.vent<5?'Lửa phun sau '+Math.ceil(g.vent)+' giây':'';
    if(g.wind&&!g.wind.way)return g.wind.left<rule.windWarn?(g.wind.next>0?'Gió xuôi sau ':'Gió ngược sau ')+Math.ceil(g.wind.left)+' giây':'';
-   if(g.wind?.way)return g.wind.way>0?'Gió xuôi, quái đi nhanh':'Gió ngược, quái đi chậm';
+   if(g.wind?.way)return g.wind.way>0?'Gió xuôi · Quái nhanh hơn':'Gió ngược · Quái chậm hơn';
    return ''
   }
   const notes={plant:'sow',star:'improve',dig:'replant',guard:'harvest',pet:'pet',drop:'pickup'};
