@@ -151,13 +151,21 @@ export const modeKeys=['plain','cart','roll','stock','boss','fog','keep','whack'
 export const foeKeys=Object.keys(foes);
 const special={4:'cart',12:'whack',14:'roll',17:'stock',22:'keep',24:'cart',32:'fog',34:'roll',37:'stock',42:'keep',44:'cart',47:'fog',52:'keep',54:'roll',57:'fog',62:'whack',64:'cart',67:'stock',72:'fog',74:'roll',77:'keep'};
 export const levelName=i=>(1+Math.floor(i/perWorld))+'-'+(1+i%perWorld);
+// Levels that leave the common plan, so that none is much harder or easier than
+// its neighbours. scripts/measure-guard.mjs measures them.
+const tuned={
+ 17:{sun:1500,hard:40},22:{sun:550},28:{hard:50},31:{crowd:95},32:{crowd:90},34:{crowd:110},35:{hard:60},36:{crowd:80},37:{sun:1800,hard:70},39:{health:125},
+ 44:{health:130},49:{sun:900,health:90},50:{crowd:80},52:{crowd:120},54:{crowd:115,hard:80},57:{crowd:90},59:{hard:140},
+ 61:{hard:120},62:{crowd:110,hard:80},64:{crowd:120,health:130},67:{hard:40},69:{health:130},70:{hard:85},72:{hard:80},73:{crowd:90},74:{crowd:110,hard:70},75:{crowd:95},77:{crowd:110}
+};
 export const levels=Array.from({length:levelCount},(_,i)=>{
  const w=Math.floor(i/perWorld),mode=i%perWorld===perWorld-1?'boss':special[i]||'plain';
- return {mode:modeKeys.indexOf(mode),waves:mode==='roll'?7+Math.max(0,w-1):mode==='boss'||mode==='whack'?1:Math.min(w>4?12:11,4+Math.floor(i%perWorld*.6)+w),crowd:mode==='keep'?85:i===73?90:100,health:100,sun:mode==='keep'?w===4?600:350:0,rest:19,foes:0}
+ return {mode:modeKeys.indexOf(mode),waves:mode==='roll'?7+Math.max(0,w-1):mode==='boss'||mode==='whack'?1:Math.min(w>4?12:11,4+Math.floor(i%perWorld*.6)+w),crowd:mode==='keep'?85:100,health:100,sun:mode==='keep'?w===4?600:350:0,rest:19,foes:0,hard:100,...tuned[i]}
 });
 table('games.guardLevels',{area:'games',title:'Vườn Hộ Vệ · Từng màn',note:'Sửa bằng hình ở mục Vườn Hộ Vệ trên menu.',name:(_,i)=>'Màn '+levelName(+i)},levels,{
  mode:['Kiểu màn',{choices:modeKeys.map(k=>modes[k].name)}],waves:['Số đợt',{unit:'đợt',min:1,max:30}],crowd:['Độ đông',{unit:'%',min:10,max:500}],health:['Máu quái',{unit:'%',min:10,max:1000}],
  sun:['Nắng lúc đầu',{unit:'nắng',max:9000,note:'Số 0 là theo luật chung.'}],rest:['Nghỉ giữa hai đợt',{time:'s',min:4,max:90}],
+ hard:['Phần thêm ở chế độ Khó',{unit:'%',max:300,note:'Số 100 là thêm đủ máu và độ đông theo Luật chơi. Số 0 là chỉ thêm quái tinh anh.'}],
  foes:['Quái trong màn',{max:2**foeKeys.length-1,flags:foeKeys.map(k=>foes[k].name),none:'Tự chọn theo mốc xuất hiện'}]
 });
 export const levelMode=i=>modeKeys[levels[i]?.mode]||'plain';

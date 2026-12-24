@@ -2,14 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Sửa lỗi chụm phóng to trên Đảo Pet, cập nhật các bài test cũ (PR 44)
+## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR 45)
 
-- **Đảo Pet và đảo của bạn** (`public/pet-habitat.js`): chụm hai ngón, kéo hoặc lăn chuột bắt đầu ngay trên một pet nay có tác dụng. Từ 22/12, khi pet trên đảo thành nút bấm, game bỏ qua mọi cử chỉ bắt đầu trên nút. Trên màn dọc pet nằm giữa đảo nên chụm thường không phóng to. Sau một lần chụm, lần chạm pet kế tiếp cũng bị bỏ qua. Chạm vào pet vẫn chọn pet như cũ.
-- **7 bài test hỏng sẵn** đều do bài test cũ, không phải lỗi game. `tests/camera.test.mjs` thiếu `document.addEventListener` mà `public/calm.js` cần. Sáu bài còn lại giữ số trước đợt tăng 20% độ khó (22/12), hai bài trong đó còn giữ số trước bốn phẩm cám (PR 36).
-- **`scripts/check-ui.mjs`** chạy lại được đến hết. Các bước cũ đổi theo số và màn hình hiện tại: ngọc mỗi bữa, thời gian cà rốt, EXP, Kho cám, giá ghép đôi.
-- Thêm một bài trong `scripts/check-islands.mjs` cho cử chỉ bắt đầu trên pet. Bài này hỏng trên bản cũ và đạt trên bản sửa.
-- Không đổi giá, thời gian, thưởng hay bản lưu. Đã chạy lint, build, đóng gói thử Worker, đủ 448 bài test và các kịch bản giao diện, đều đạt.
-- Chưa kiểm tra: chụm trên đảo của bạn (dùng chung mã với Đảo Pet), điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+- **Đo bằng nhiều người chơi giả lập** (`scripts/measure-guard.mjs`, tệp mới): mỗi màn cho 200 người máy khác nhau chơi, khác tốc độ, đội cây, Pet, bùa, cấp cây và số lần đặt nhầm. Chạy `node scripts/measure-guard.mjs`, thêm `--levels 0-9` để đo vài màn hoặc `--numbers tệp.json` để thử số trước khi ghi vào game.
+- **Sửa 27 màn** (bảng `tuned` trong `public/guard-data.js`), 53 màn còn lại giữ nguyên. Giảm khó 15 màn bị vọt, nặng nhất là 5-10 (Thường 46% → 87% người máy thắng), 2-8 (59% → 94%) và 7-8 Khó (11% → 60%). Tăng khó 12 màn quá dễ, chủ yếu là Lăn bí, Xe hàng, Giữ hoa quý và trùm 4-10, 7-10.
+- **Số mới trong admin**: mỗi màn có thêm ô "Phần thêm ở chế độ Khó". Số 100 là như cũ. Nhờ vậy sửa được riêng màn Khó mà không đổi màn Thường.
+- Máy chơi thử cũ vẫn thắng đủ 80 màn Thường, thắng 56 màn Khó (trước là 54).
+- **Còn là phỏng đoán, cần người chơi thật xác nhận**: 12 màn tăng khó, các màn Sương mù (máy nhìn xuyên sương), Đuổi chuột (tốc độ chạm là giả định) và mức tỉ lệ thắng nên có của từng vườn. Màn Xe hàng 5-5 và 7-5 máy vẫn thắng gần như 100%.
+- Chưa kiểm tra: người chơi thật, điện thoại thật. Màn nào đã sửa số trong trang admin thì số đó vẫn được dùng thay cho số mới. Không thay APK.
 
 ## 24/12/2026 · Sửa Đảo Mây, Đảo Pet và Đảo San Hô theo bản review (PR 46)
 
@@ -29,6 +29,15 @@ Làm hết ưu tiên 1 và 2 của bản review, thêm mục tiêu nhà riêng c
 - Không làm theo ba gợi ý. Nút cho cả đàn cá ăn một lần và ảnh xem trước cấp đảo kế tiếp đã được chủ dự án cho bỏ. Pet thám hiểm lặp lại tới khi quay về thì bản review đề nghị thử trước.
 - Kiểm thử: thêm `tests/pet-care.test.mjs` và ba bài trong `scripts/check-islands.mjs`. Bốn tệp test cũ sửa giống hệt PR 44. `scripts/check-ui.mjs` đạt khi chạy cùng bản sửa của PR 44.
 - Chưa kiểm tra: người chơi thật, điện thoại thật, iPhone, ứng dụng Android. Ở 568 × 320 hàng nút vẫn che chân các bé đứng trước. Không thay APK.
+
+## 24/12/2026 · Sửa lỗi chụm phóng to trên Đảo Pet, cập nhật các bài test cũ (PR 44)
+
+- **Đảo Pet và đảo của bạn** (`public/pet-habitat.js`): chụm hai ngón, kéo hoặc lăn chuột bắt đầu ngay trên một pet nay có tác dụng. Từ 22/12, khi pet trên đảo thành nút bấm, game bỏ qua mọi cử chỉ bắt đầu trên nút. Trên màn dọc pet nằm giữa đảo nên chụm thường không phóng to. Sau một lần chụm, lần chạm pet kế tiếp cũng bị bỏ qua. Chạm vào pet vẫn chọn pet như cũ.
+- **7 bài test hỏng sẵn** đều do bài test cũ, không phải lỗi game. `tests/camera.test.mjs` thiếu `document.addEventListener` mà `public/calm.js` cần. Sáu bài còn lại giữ số trước đợt tăng 20% độ khó (22/12), hai bài trong đó còn giữ số trước bốn phẩm cám (PR 36).
+- **`scripts/check-ui.mjs`** chạy lại được đến hết. Các bước cũ đổi theo số và màn hình hiện tại: ngọc mỗi bữa, thời gian cà rốt, EXP, Kho cám, giá ghép đôi.
+- Thêm một bài trong `scripts/check-islands.mjs` cho cử chỉ bắt đầu trên pet. Bài này hỏng trên bản cũ và đạt trên bản sửa.
+- Không đổi giá, thời gian, thưởng hay bản lưu. Đã chạy lint, build, đóng gói thử Worker, đủ 448 bài test và các kịch bản giao diện, đều đạt.
+- Chưa kiểm tra: chụm trên đảo của bạn (dùng chung mã với Đảo Pet), điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
 
 ## 24/12/2026 · Sửa Vườn Hộ Vệ theo bản tổng hợp review (PR 41)
 
