@@ -1,17 +1,13 @@
 /* Keep the primary action in reach when only the content needs to scroll. */
-#installGuide[open],#modal[open]:has(.arenaGrid){display:flex;flex-direction:column;overflow:hidden}
-#installGuide .installBody,.arenaGrid{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#installGuide .playNow{width:calc(100% - 2em);margin:.5em auto 1em;flex:none}
-#installGuide .installTop,#modal:has(.arenaGrid) .modal-head{flex:none}
+#modal[open]:has(.arenaGrid){display:flex;flex-direction:column;overflow:hidden}
+.arenaGrid{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#modal:has(.arenaGrid) .modal-head{flex:none}
 #modal:has(.arenaGrid) .body{display:flex;flex-direction:column;min-height:0;padding:10px}
 .arenaGrid{padding:6px 6px 10px}
 .mapActions{display:flex;gap:8px;margin:8px 4px 5px;flex:none}
 .mapActions .primary{margin:0;min-height:44px;padding:.45em;font-size:1em}
 .mapActions [data-act=practice]{width:42%}
 @media(max-height:510px){
- #installGuide .installTop{padding:6px 12px;font-size:13px}
- #installGuide .installTop img{width:36px;height:auto}
- #installGuide .playNow{margin:6px auto 10px;min-height:42px}
  .arenaGrid button>svg:first-child{max-height:54px}
  .arenaGrid{gap:7px}
  .arenaGrid span{padding:0}

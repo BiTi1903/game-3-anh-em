@@ -216,6 +216,35 @@ for(const name of ['iPhone 13','Pixel 7']){
  })
 }
 
+test('The install guide keeps its play button in reach before sign-in on every phone size',async t=>{
+ for(const [width,height] of [[390,664],[375,553],[320,568],[568,320],[844,390]]){
+  for(const name of ['iPhone 13','Pixel 7']){
+   const {page}=await visitor(t,width,height,{...devices[name],viewport:{width,height}});
+   await page.goto(home);
+   await page.locator('#installGuide').waitFor();
+   const hidden=await page.evaluate(async()=>{
+    const guide=document.querySelector('#installGuide');
+    await Promise.all(guide.getAnimations().map(a=>a.finished));
+    const frame=guide.getBoundingClientRect();
+    return ['.exit','.playNow'].filter(q=>{
+     const b=guide.querySelector(q),{left,right,top,bottom}=b.getBoundingClientRect();
+     return top<frame.top||bottom>frame.bottom||frame.top<0||frame.bottom>innerHeight||bottom-top<40||
+      ![[left+8,top+8],[right-8,bottom-8]].every(([x,y])=>b.contains(document.elementFromPoint(x,y)))
+    })
+   });
+   assert.deepEqual(hidden,[],name+' '+width+' × '+height);
+   // The steps still scroll to their end above the button.
+   assert.ok(await page.evaluate(()=>{
+    const body=document.querySelector('#installGuide .installBody');
+    body.scrollTop=body.scrollHeight;
+    const last=body.lastElementChild.getBoundingClientRect(),play=document.querySelector('#installGuide .playNow').getBoundingClientRect();
+    return body.clientHeight>=90&&last.bottom<=play.top
+   }),name+' '+width+' × '+height);
+   await page.close()
+  }
+ }
+});
+
 test('A first install retries a partial download before login and reuses the 4K resource after relaunch',async t=>{
  const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.0'},true);
  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));

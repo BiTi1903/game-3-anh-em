@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Nút "Chơi ngay trên web" luôn hiện đủ (PR 48)
+
+- Trước khi đăng nhập, nút "Chơi ngay trên web" bị khuất ở đáy cửa sổ "Tải và cài đặt" trên màn hình cỡ iPhone 13. Kiểu dáng giữ nút ở đáy nằm trong `public/polish.css`, tệp chỉ tải sau khi đăng nhập. Nay phần đó chuyển sang `public/mobile.css`, có sẵn từ màn đăng nhập. Chỉ phần hướng dẫn cuộn, tiêu đề và nút đứng yên.
+- Kiểm thử: thêm một bài trong `scripts/check-welcome-film.mjs`, giả lập iPhone 13 và Pixel 7 ở 390 × 664, 375 × 553, 320 × 568, 568 × 320 và 844 × 390. Bài này trượt ở bản cũ.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone. Không thay APK.
+
 ## 24/12/2026 · Cửa sổ "Tải và cài đặt" không còn che trailer (PR 47)
 
 - Lần đầu mở game bằng trình duyệt điện thoại, cửa sổ "Tải và cài đặt" tự hiện sau 120 phần nghìn giây nên đè lên trailer đang chạy. Nay cửa sổ chỉ hiện khi trailer đã kết thúc và màn đăng nhập đã mở. `public/mobile.js` bỏ hẹn giờ, `public/profile.js` gọi `offerInstall()` đúng lúc.
