@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,hurt,whack,hidden,wet} from '../public/guard-rules.js';
+import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,shelter,partners,progress,flags,hurt,whack,hidden,wet} from '../public/guard-rules.js';
 import {cols,rows,plants,foes,foeKeys,field,combos,charms,modeKeys,perWorld,levels,levelCount,levelMode,levelFoes,upgradeCost,worlds} from '../public/guard-data.js';
 import {guardState,settle,upgrade,validGuard,slots,has,dailyPlan,hardOpen,charmRoom,worn,goals,claimGoal} from '../public/guard-progress.js';
 import {validEconomy} from '../worker/economy.js';
@@ -190,4 +190,46 @@ test('The owner can rebuild any level from the admin page',()=>{
   const g=create({level:3});assert.equal(g.waves,2);assert.equal(g.sun,777)
  });
  assert.equal(levelMode(3),'plain');assert.equal(perWorld*worlds.length,levels.length)
+});
+test('A rare flower is a bed of its own: no planting, no digging, no starlight',()=>{
+ for(const level of [22,42,52,77]){
+  const g=create({level,team:[11]});g.state='playing';g.sun=2000;g.stars=1;
+  const cell=2*cols+1,before=JSON.stringify([g.sun,g.stars,g.grid[cell],g.cards]);
+  assert.equal(g.grid[cell].max,field.flower);assert.equal(refuse(g,cell,0),'flower');
+  assert.equal(place(g,cell,0),false);assert.equal(dig(g,cell),false);assert.equal(boost(g,cell),false);
+  assert.equal(JSON.stringify([g.sun,g.stars,g.grid[cell],g.cards]),before)
+ }
+});
+test('A stock level never pays new sun, but a thief gives back what it took',()=>{
+ for(const level of [17,37,67]){
+  const g=lawn({level,team:[8,13,0],pet:{id:1,kind:'order',power:1}});
+  assert.deepEqual(g.cards.map(c=>c.id),[13,0]);
+  place(g,0,0);const sun=g.sun;spawn(g,'nibble',4,7.9).sleep=99;step(g,20);
+  g.charge=0;g.cards[0].cool=9;assert.ok(callPet(g));assert.equal(g.cards[0].cool,0);
+  assert.equal(g.sun,sun);assert.equal(g.suns.length,0);
+  const thief=spawn(g,'thief',0,5);thief.bag=30;hurt(g,thief,9999);step(g,6);assert.equal(g.sun,sun+30)
+ }
+});
+test('A lane pet that ran out costs its star even when the whistle brings it back',()=>{
+ const whistle=charms.findIndex(c=>c.key==='guard'),g=lawn({kit:[whistle]});
+ g.state='won';assert.equal(rating(g),3);g.state='playing';
+ spawn(g,'nibble',2,.2);step(g,charms[whistle].value+5);
+ assert.ok(g.guards.every(Boolean));assert.equal(g.rescues,1);g.state='won';assert.equal(rating(g),2)
+});
+test('A boss shows the beds it aims at, and a sheltered pair is not hurt',()=>{
+ const g=create({level:79,team:[0,1,12],levels:Array(15).fill(8)});g.state='playing';g.sun=9000;g.next=0;
+ const [a,b]=combos[0].pair;for(const [cell,id] of [[17,a],[18,b],[35,12]]){const slot=g.cards.findIndex(c=>c.id===id);g.cards[slot].cool=0;assert.ok(place(g,cell,slot))}
+ assert.equal(partners(g,17,a).length,1);step(g,1);assert.ok(g.boss);assert.equal(progress(g),1);assert.deepEqual(flags(g),[field.rage/100]);
+ g.queue=[];g.boss.call=1e9;g.boss.trick=0;tick(g,1/30);
+ assert.deepEqual(g.omens[0].cells.toSorted((x,y)=>x-y),[17,18,35]);
+ const health=g.grid.map(p=>p?.hp);g.charge=0;assert.equal(shelter(g,35),false);assert.ok(shelter(g,17));assert.ok(g.charge>0);
+ step(g,field.warn-.2);assert.equal(g.grid[35].hp,health[35]);
+ step(g,.4);assert.ok(g.grid[35].hp<health[35]);assert.equal(g.grid[17].hp,health[17]);assert.equal(g.grid[18].hp,health[18])
+});
+test('The cloud castle announces its wind and stages its two scenes',()=>{
+ const g=create({level:70});g.state='playing';g.next=1e9;g.wave=1;assert.equal(g.wind.next,1);
+ step(g,field.windEvery*.7+1.5);assert.equal(g.wind.way,1);assert.equal(g.foes.filter(e=>e.key==='dash').length,field.runners);
+ step(g,field.windLast);assert.equal(g.wind.way,0);assert.equal(g.wind.next,-1);
+ const s=create({level:73});s.state='playing';s.wave=6;s.next=0;tick(s,1/30);
+ const kite=s.current.units.findLast(u=>u.key==='kite'),witch=s.current.units.findLast(u=>u.key==='witch');assert.ok(Math.abs(kite.row-witch.row)>1)
 });

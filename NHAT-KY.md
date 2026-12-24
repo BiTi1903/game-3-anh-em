@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Sửa Vườn Hộ Vệ theo bản tổng hợp review (PR 41)
+
+Làm giai đoạn 1, 2 và 3 của bản review. Giai đoạn 4 (hai nhánh tiến hóa cây, cốt truyện, nhà kính trên đảo) và 5 (Viễn chinh, Thử thách ngày cùng cấp cây) chưa làm.
+
+- **Luật chơi** (`public/guard-rules.js`): hoa quý có ô riêng, không trồng chồng, nhổ hay dùng giọt sao lên được. Trước đây Sen trắng đặt lên hoa làm máu hoa từ 2.000 còn 798. Màn Kho nắng (2-8, 4-8, 7-8) giữ đúng ngân sách: Hướng dương nghỉ, Sen nguyệt chỉ ru ngủ, Pet Mưa nắng đổi thành hồi mọi thẻ. Khỉ bị hạ vẫn trả lại nắng đã trộm. Sao canh làn tính theo việc Pet đã từng lao ra, Còi cứu hộ không lấy lại được sao.
+- **Bản đồ**: ổ khóa thay bằng số màn, kiểu màn và bóng trùm. Cây hoặc bùa sắp mở hiện ngay trên ổ, phần thưởng gần nhất nằm trong nút Chơi.
+- **Chọn đội**: khay đội luôn hiện ở dưới, chạm một thẻ rồi chọn cây để thay. Cây, Bùa, Pet thành ba thẻ. Chạm quái để xem cách đối phó trước khi vào trận. Cây đã mở đứng trước. Màn 1-1 vào thẳng vườn.
+- **Trong trận** (`public/guard-art.js`): sân cao hơn ở màn dọc, màn 1-1 chỉ vẽ ba làn. Làn sắp thủng hiện đỏ, kéo thẻ thì thấy tầm đánh và đường nối cặp hợp sức, nồi và khiên nứt dần, phong cảnh nhạt bớt. Khi thua, game nêu tên quái, gợi ý cây và có nút Đổi đội rồi thử lại.
+- **Trùm**: thanh máu giảm dần, có vạch nổi giận. Mọi trùm nhắm ô trước 2 giây, riêng Nguyệt Thực mở cổng như cũ. Đang chơi nhanh thì game về tốc độ thường trong lúc trùm nhắm. Vua Giông chỉ gọi gió xuôi khi nổi giận.
+- **Pet**: khi có cặp cây hợp sức, chạm Pet một lần để chọn cặp cần che chở 8 giây, chạm lần nữa để tung kỹ năng. Hai cách dùng chung thời gian hồi.
+- **Lâu Đài Mây**: báo hướng gió trước 5 giây. Màn 8-1 có nhóm Chạy Bộ theo gió xuôi. Màn 8-4 có Diều Thả Lính và Phù Thủy Mây cùng tới ở hai làn, độ đông còn 90%, cho mượn Pet Gió lốc nếu chưa có.
+- Năm số mới sửa được trong admin, mục Vườn Hộ Vệ · Luật chơi: thời gian trùm nhắm, mốc nổi giận, thời gian báo gió, thời gian che chở, số Chạy Bộ ở 8-1.
+- Máy chơi thử thắng đủ 80 màn Thường ở cấp cây thường có.
+- Chưa kiểm tra: người chơi thật, điện thoại thật, iPhone, ứng dụng Android, màn Khó sau khi đổi. Không thay APK.
+
 ## 24/12/2026 · Hiệu ứng riêng cho từng pet và cá ngũ sắc (PR 40)
 
 - **15 pet ngũ sắc, mỗi con một quyền năng** (`public/pet-aura.js`, bảng `spells`). Trước đây con nào cũng chung một vòng hào quang. Nay có bảy loại: lửa (Hỏa Long, Linh Miêu), băng và tinh thể (Băng Phượng, Kiếm Long), nước xoáy (Cá Đuối, Long Ngư, Linh Quy), sét (Bạo Chúa, Thần Long), hoa lá (Kỳ Lân Ngọc Diệp, Cổ Long), vòng chú (Kỳ Lân Thất Bảo, Tam Giác Long), lông vũ (Sư Ưng, Phượng Hoàng). Mỗi loại có vật bay riêng: tàn lửa, bông tuyết, bong bóng, cánh hoa, chữ chú, lông vũ.

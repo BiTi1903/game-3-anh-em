@@ -1,9 +1,9 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites} from './guard-data.js';
-import {create,tick,place,refuse,dig,boost,collect,callPet,choose,progress,flags,rating,whack} from './guard-rules.js';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf} from './guard-data.js';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack} from './guard-rules.js';
 import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js';
 import {guardPay as pay} from './guard-pay.js';
 import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js';
-import {petGrades} from './pet-traits.js';
+import {petGrades,petSkill} from './pet-traits.js';
 import {petData} from './guard-pets.js';
 import {advanceTasks} from './growth.js';
 import {gameDate} from './clock.js';
@@ -99,20 +99,27 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
  }
 
  const claimable=()=>goals.filter((_,i)=>!state.goals.includes(i)&&goalDone(state,user,i)).length;
+ // What winning a level gives for the first time.
+ const giftAt=level=>{
+  const id=plants.findIndex(p=>p.after===level),charm=charms.findIndex(c=>c.open===level+1);
+  return id>=0?{name:plants[id].name,art:plantArt(id)}:charm>=0?{name:'bùa '+charms[charm].name,art:charmIcons[charms[charm].key]}:null
+ };
  function home(){
   plan=null;state=guardState(user.guard);
   const cleared=state.wins.length>=(world+1)*perWorld;
   if(!cleared)hard=false;
   const list=hard?state.hard:state.wins,offset=world*perWorld,can=i=>hard?hardOpen(state,i):i<=state.wins.length;
   const node=i=>{
-   const level=offset+i,n=list[level]||0,open=can(level),mode=levelMode(level);
+   const level=offset+i,n=list[level]||0,open=can(level),mode=levelMode(level),gift=!hard&&level>=state.wins.length?giftAt(level):null;
    const at=(p,k)=>k+'x:'+p[i][0]*100+'%;'+k+'y:'+p[i][1]*100+'%';
    return '<button data-level="'+level+'" class="gdNode'+(mode==='boss'?' boss':'')+(n?' won':'')+(level===list.length&&open?' next':'')+'" style="'+at(wide,'--w')+';'+at(tall,'--t')+'"'+(open?'':' disabled')+
-    ' aria-label="Màn '+levelName(level)+(hard?' Khó':'')+(mode!=='plain'?', '+modes[mode].name:'')+(open?n?', '+n+' sao':', chưa qua':', chưa mở')+'"><b>'+(open?mode==='boss'?icons.crown:icons[mode]||i+1:icons.lock)+'</b>'+(n?starRow(n):'')+'</button>'
+    ' aria-label="Màn '+levelName(level)+(hard?' Khó':'')+(mode!=='plain'?', '+modes[mode].name:'')+(open?n?', '+n+' sao':', chưa qua':', chưa mở')+(gift?', tặng '+gift.name:'')+'"><b>'+(mode==='boss'?open?icons.crown:foeArt(world):icons[mode]||i+1)+'</b>'+(gift?'<em>'+gift.art+'</em>':'')+(n?starRow(n):'')+'</button>'
   };
   const today=state.day===gameDate(),reach=state.wins.length,ready=claimable();
   // The big button always leads to the first level that is still to win.
   const goal=hard?state.hard.length:Math.min(reach,levelCount-1),go=can(goal)&&goal<levelCount,again=!hard&&reach>=levelCount;
+  let prize='';
+  for(let i=reach;!hard&&i<levelCount&&!prize;i++){const gift=giftAt(i);if(gift)prize='<small>'+gift.art+'Qua '+levelName(i)+' nhận '+gift.name+'</small>'}
   show('home',head('Vườn Hộ Vệ',wallet())+
    '<div role="group" class="gdWorlds" aria-label="Khu vườn">'+worlds.map((w,i)=>{
     const open=reach>=i*perWorld,sum=l=>l.slice(i*perWorld,(i+1)*perWorld).reduce((a,b)=>a+b,0),n=sum(state.wins)+sum(state.hard);
@@ -121,7 +128,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    '<section class="gdMap'+(hard?' hard':'')+'"><canvas aria-hidden="true"></canvas><p class="gdRule">'+worlds[world].rule+'</p>'+
    '<div role="group" class="gdHard" aria-label="Độ khó"><button data-hard="" aria-pressed="'+!hard+'">Thường</button><button data-hard="1" aria-pressed="'+hard+'"'+(cleared?'':' disabled')+'>'+(cleared?icons.crown:icons.lock)+'Khó</button></div>'+
    Array.from({length:perWorld},(_,i)=>node(i)).join('')+'</section>'+
-   '<button class="gdGo gdPlay" data-'+(go&&!again?'level="'+goal+'"':'do="endless"')+(go||again?'':' disabled')+'>'+(again?'Vào Vườn vô tận':go?'Chơi màn '+levelName(goal)+(hard?' Khó':''):goal<levelCount?'Hạ trùm vườn '+(Math.floor(goal/perWorld)+1)+' để mở tiếp':'Đã qua mọi màn Khó')+'</button>'+
+   '<button class="gdGo gdPlay" data-'+(go&&!again?'level="'+goal+'"':'do="endless"')+(go||again?'':' disabled')+'>'+(again?'Vào Vườn vô tận':go?'Chơi màn '+levelName(goal)+(hard?' Khó':''):goal<levelCount?'Hạ trùm vườn '+(Math.floor(goal/perWorld)+1)+' để mở tiếp':'Đã qua mọi màn Khó')+prize+'</button>'+
    '<div class="gdModes"><button data-do="endless"'+(reach>=5?'':' disabled')+'>'+icons.endless+'<span>Vô tận<small>'+(reach<5?'Qua màn 1-5':user.guardBest?'Kỷ lục '+user.guardBest:'Trụ thật lâu')+'</small></span></button>'+
    '<button data-do="daily"'+(reach>=3?'':' disabled')+'>'+icons.daily+'<span>Thử thách<small>'+(reach<3?'Qua màn 1-3':today?'Đã nhận quà':'Có quà mới')+'</small></span></button>'+
    '<button data-do="album">'+icons.book+'<span>Sổ tay<small>Nâng cấp cây</small></span></button>'+
@@ -150,11 +157,19 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
  }
 
  // Before a match: who comes, who plants, which pet helps.
+ const usable=i=>has(state,i)&&!(plan.mode==='stock'&&plants[i].kind==='sun');
  function defaultTeam(){
-  const open=plants.map((_,i)=>i).filter(i=>has(state,i)),room=slots(state);
+  const open=plants.map((_,i)=>i).filter(usable),room=slots(state);
   const team=state.team.filter(i=>open.includes(i)).slice(0,room);
   for(const i of [8,0,2,7,1,10,3,4,12,5,6,9,11,13,14])if(team.length<room&&open.includes(i)&&!team.includes(i))team.push(i);
   return team
+ }
+ // Some levels lend a pet with the right skill to a player who has none.
+ function lent(){
+  const kind=['endless','daily'].includes(plan.mode)?null:sceneOf(plan.level).lend;
+  if(!kind||owned.some(p=>p.kind===kind))return null;
+  for(let id=1;id<=49;id++){const skill=petSkill(id,1,false);if(skill?.kind===kind)return {id,name:'Pet cho mượn',kind,grade:skill.grade,power:1,lent:true}}
+  return null
  }
  function prepare(next){
   plan=next;state=guardState(user.guard);
@@ -162,38 +177,85 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   if(plan.mode==='cart')plan.team=plants.map((_,i)=>i).filter(i=>has(state,i)&&i!==8&&i!==13);
   if(plan.mode==='roll')plan.team=[2];
   if(!plan.fixed)plan.team=defaultTeam();
+  plan.pets=[...owned,lent()].filter(Boolean);
   plan.pet=owned.find(p=>p.id===state.pet)||owned[0];
-  team()
+  spy=null;part='plants';
+  // Nothing to choose yet, so the very first level starts at once.
+  if(plan.level===0&&plan.mode==='plain'&&!plan.hard&&!state.wins.length)start();else team()
  }
  const starGoals=(lines,met)=>'<ul class="gdAims">'+lines.map((text,i)=>'<li'+(met?.[i]?' class="on"':'')+'>'+icons.star+text+'</li>').join('')+'</ul>';
  const aims=mode=>mode==='whack'?['Hết giờ mà vẫn còn củ',"Mất ít hơn "+Math.ceil(rule.whackLives*.75)+' củ','Mất không quá '+rule.lost+' củ']:['Giữ được vườn','Không Pet canh làn nào phải lao ra','Mất không quá '+rule.lost+' cây'];
  function pairs(){
   return combos.filter(c=>c.pair.every(i=>plan.team.includes(i)))
  }
+ let part='plants',held=null,wanted=null,spy=null;
  function team(){
+  state=guardState(user.guard);held=wanted=null;
   const mode=plan.mode,land=Math.floor(plan.level/perWorld),boss=mode==='boss'?bosses[land]:null,room=slots(state),where=worlds[land],free=mode==='endless'||mode==='daily';
   const seen=mode==='whack'?['mole']:mode==='endless'?Object.keys(foes).filter(k=>k!=='mini'):create({...plan,levels:state.ranks}).pool;
   const title=free?modes[mode].name:'Màn '+levelName(plan.level)+(plan.hard?' Khó':'');
-  const note=boss?boss.text:mode==='plain'?where.rule:modes[mode].text,wearing=worn(state),places=charmRoom(state);
-  show('team',head(title,wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+'</p>'+
-   (free?'':starGoals(aims(mode)))+
-   '<h3>'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'</h3><div class="gdFoes">'+(boss?'<figure>'+foeArt(land)+'<figcaption>'+boss.name+'</figcaption></figure>':'')+seen.map(k=>'<figure>'+foeArt(k)+(foes[k].from===plan.level&&!free&&plan.level?'<em>Mới</em>':'')+'<figcaption>'+foes[k].name+'</figcaption></figure>').join('')+'</div></section>'+
-   (mode==='whack'?'':'<section class="gdSquad"><h3>'+(plan.fixed?'Cây trong màn này':'Chọn cây <span id="gdCount"></span>')+'</h3><div class="gdPick">'+
-   (plan.fixed?plan.team:plants.map((_,i)=>i)).map(i=>{
-    const open=plan.fixed||has(state,i),on=plan.team.includes(i);
-    return '<button data-pick="'+i+'" data-role="'+roles[plants[i].kind]+'" aria-pressed="'+on+'"'+(open&&!plan.fixed?'':' disabled')+(plan.fixed?' class="fixed"':'')+' aria-label="'+(open?plants[i].name+', '+plants[i].role:'Mở ở màn '+levelName(plants[i].after))+'">'+
-     (open?plantArt(i)+'<b>'+plants[i].name+'</b><small>'+plants[i].role+'</small>':icons.lock+'<small>Màn '+levelName(plants[i].after)+'</small>')+'</button>'
-   }).join('')+'</div><p class="gdNote" id="gdPairs"></p>'+(plan.fixed||room>7?'':'<p class="gdNote">Đủ '+slotGoals[room-6]+' sao để mở thêm một ô cây.</p>')+
-   '<h3>Bùa <span id="gdKitCount">'+wearing.length+'/'+places+'</span></h3>'+(places?'<div class="gdCharms">'+charms.map((c,i)=>hasCharm(state,i)?'<button data-charm="'+i+'" aria-pressed="'+wearing.includes(i)+'">'+charmIcons[c.key]+'<span><b>'+c.name+'</b><small>'+c.text(c.value)+'</small></span></button>':'').join('')+'</div>':'')+
-   (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+
-   '<h3>Pet trợ chiến</h3><div class="gdPets">'+owned.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+'</button>').join('')+'</div>'+
-   '<p class="gdNote" id="gdPetNote"></p></section>')+'</div><button data-do="start" class="gdGo">Vào vườn</button>');
-  if(mode!=='whack'){petNote();squadNote()}
+  const note=boss||mode==='plain'?where.rule:modes[mode].text,wearing=worn(state),places=charmRoom(state);
+  const fresh=k=>foes[k]?.from===plan.level&&!free&&plan.level>0;
+  spy??=boss?land:seen.find(fresh)??seen.at(-1);
+  const look=(k,name)=>'<button data-spy="'+k+'" aria-pressed="'+(k===spy)+'" aria-label="'+name+(fresh(k)?', mới':'')+'">'+foeArt(k)+(fresh(k)?'<em>Mới</em>':'')+'</button>';
+  show('team',head(title,wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+' <b id="gdBudget"></b></p>'+
+   '<div role="group" class="gdFoes" aria-label="'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'">'+(boss?look(land,boss.name):'')+seen.map(k=>look(k,foes[k].name)).join('')+'</div><div class="gdTip" id="gdTip" aria-live="polite"></div>'+
+   (free?'':starGoals(aims(mode)))+'</section>'+
+   (mode==='whack'?'':'<section class="gdSquad"><div role="group" class="gdTabs" aria-label="Chuẩn bị">'+[['plants','Cây'],['charms','Bùa <span id="gdKitCount">'+wearing.length+'/'+places+'</span>'],['pets','Pet']].map(([k,name])=>'<button data-part="'+k+'" aria-pressed="'+(part===k)+'">'+name+'</button>').join('')+'</div>'+
+   '<div data-panel="plants"><div class="gdPick">'+
+   (plan.fixed?plan.team:plants.map((_,i)=>i).sort((a,b)=>has(state,b)-has(state,a)||(plants[a].kind!=='sun')-(plants[b].kind!=='sun')||plants[a].after-plants[b].after)).map(i=>{
+    const open=plan.fixed||has(state,i),can=plan.fixed||usable(i),p=plants[i];
+    return '<button data-pick="'+i+'" data-role="'+roles[p.kind]+'" aria-pressed="'+plan.team.includes(i)+'"'+(can&&!plan.fixed?'':' disabled')+(plan.fixed?' class="fixed"':'')+' aria-label="'+(open?p.name+', '+p.role+(can?', '+p.cost+' nắng':', nghỉ ở màn này'):'Mở khi qua màn '+levelName(p.after))+'">'+
+     (open?plantArt(i)+'<b>'+p.name+'</b><small>'+(can?p.role:'Nghỉ màn này')+'</small>'+(['cart','roll'].includes(mode)?'':'<i class="gdCost">'+icons.sun+p.cost+'</i>'):icons.lock+'<small>Màn '+levelName(p.after)+'</small>')+'</button>'
+   }).join('')+'</div><p class="gdNote" id="gdPairs"></p>'+(plan.fixed||room>7?'':'<p class="gdNote">Đủ '+slotGoals[room-6]+' sao để mở thêm một ô cây.</p>')+'</div>'+
+   '<div data-panel="charms">'+(places?'<div class="gdCharms">'+charms.map((c,i)=>hasCharm(state,i)?'<button data-charm="'+i+'" aria-pressed="'+wearing.includes(i)+'">'+charmIcons[c.key]+'<span><b>'+c.name+'</b><small>'+c.text(c.value)+'</small></span></button>':'').join('')+'</div>':'')+
+   (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+'</div>'+
+   '<div data-panel="pets"><div class="gdPets">'+plan.pets.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+(p.lent?'<em>Mượn</em>':'')+'</button>').join('')+'</div>'+
+   '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+'</div>'+
+   (plan.fixed?'':'<div class="gdTray"><p id="gdSay" role="status"></p><div role="group" class="gdDeck" aria-label="Đội đang mang" style="--m:'+room+'"></div></div>')+'<button data-do="start" class="gdGo">Vào vườn</button>');
+  foeNote();find('.gdFoes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+  if(mode!=='whack'){petNote();squadNote();turn()}
  }
- function squadNote(){
-  if(!plan.fixed)find('#gdCount').textContent=plan.team.length+'/'+slots(state);
+ function turn(){
+  for(const el of box.querySelectorAll('[data-panel]'))el.hidden=el.dataset.panel!==part;
+  for(const el of box.querySelectorAll('[data-part]'))el.setAttribute('aria-pressed',el.dataset.part===part);
+  paintPictures()
+ }
+ // Who a foe is and two plants that answer it. The player decides what to swap.
+ function foeNote(){
+  const f=foes[spy]||bosses[spy],known=plan.mode==='whack'||plan.mode==='roll'?[]:f.beat.filter(i=>plan.fixed?plan.team.includes(i):usable(i)).slice(0,2);
+  find('#gdTip').innerHTML='<p><b>'+f.name+'.</b> '+f.text+'</p>'+(known.length?'<div><small>Hợp để đối phó</small>'+known.map(i=>'<span data-role="'+roles[plants[i].kind]+'">'+plantArt(i)+plants[i].name+'</span>').join('')+'</div>':'');
+  for(const el of box.querySelectorAll('[data-spy]'))el.setAttribute('aria-pressed',el.dataset.spy===String(spy));
+  paintPictures()
+ }
+ const plantLine=i=>{const p=plants[i];return '<b>'+p.name+'</b> · '+p.cost+' nắng · hồi '+String(p.cool).replace('.',',')+' giây. '+p.text};
+ function squadNote(line){
   const list=pairs();
-  find('#gdPairs').innerHTML=list.length?list.map(c=>'<b>'+c.name+':</b> '+plants[c.pair[0]].name+' cạnh '+plants[c.pair[1]].name+' '+comboWords[c.key]+' '+c.value+'%.').join('<br>'):'Trồng hai cây hợp nhau cạnh nhau sẽ mạnh hơn. Xem mục Hợp sức trong Sổ tay.'
+  find('#gdPairs').innerHTML=list.length?list.map(c=>'<b>'+c.name+':</b> '+plants[c.pair[0]].name+' cạnh '+plants[c.pair[1]].name+' '+comboWords[c.key]+' '+c.value+'%.').join('<br>'):'Trồng hai cây hợp nhau cạnh nhau sẽ mạnh hơn. Xem mục Hợp sức trong Sổ tay.';
+  if(!['cart','roll'].includes(plan.mode))find('#gdBudget').textContent=(plan.mode==='stock'?'Tổng cộng ':'Nắng lúc đầu: ')+create({...plan,levels:state.ranks,kit:worn(state)}).sun+(plan.mode==='stock'?' nắng.':'.');
+  if(plan.fixed)return;
+  for(const el of box.querySelectorAll('[data-pick]'))el.setAttribute('aria-pressed',plan.team.includes(Number(el.dataset.pick)));
+  const room=slots(state);
+  find('#gdSay').innerHTML=line||'Đội '+plan.team.length+'/'+room+'. Chạm một thẻ ở đây rồi chọn cây khác để thay.';
+  find('.gdDeck').innerHTML=Array.from({length:room},(_,i)=>{
+   const id=plan.team[i];
+   return id===undefined?'<i></i>':'<button data-deck="'+i+'" data-role="'+roles[plants[id].kind]+'" aria-pressed="'+(held===i)+'" aria-label="'+(wanted===null?'':'Thay ')+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+'<b>'+plants[id].cost+'</b></button>'
+  }).join('');
+  find('.gdDeck').classList.toggle('ask',wanted!==null);paintPictures()
+ }
+ function choosePlant(id){
+  const at=plan.team.indexOf(id);
+  if(at>=0){plan.team=plan.team.filter(i=>i!==id);held=wanted=null;return squadNote('Đã bỏ <b>'+plants[id].name+'</b> ra khỏi đội.')}
+  if(held!==null)plan.team=plan.team.with(held,id);
+  else if(plan.team.length<slots(state))plan.team=[...plan.team,id];
+  else{wanted=id;return squadNote('<strong>Đội đã đủ. Chạm thẻ muốn thay.</strong> '+plantLine(id))}
+  held=wanted=null;squadNote(plantLine(id))
+ }
+ function chooseSlot(i){
+  if(wanted!==null){plan.team=plan.team.with(i,wanted);const id=wanted;held=wanted=null;return squadNote(plantLine(id))}
+  held=held===i?null:i;
+  if(held!==null&&part!=='plants'){part='plants';turn()}
+  squadNote(held===null?'':'<strong>Chọn cây để thay.</strong> '+plantLine(plan.team[i]))
  }
  function petNote(){
   const p=plan.pet;
@@ -239,7 +301,9 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   const settings={level:plan.level,mode:plan.mode,seed:plan.seed,team:plan.team,levels:state.ranks,pet:plan.pet,hard:!!plan.hard,kit:worn(state)};
   if(plan.mode==='endless')settings.seed=Math.floor(Math.random()*2**31);
   g=create(settings);
-  user.guard={...guardState(user.guard),...(plan.fixed?{}:{team:plan.team}),pet:plan.pet.id};
+  // A stock level leaves the sunflower at home, the saved team keeps it.
+  const kept=plan.mode==='stock'?state.team.filter(i=>!usable(i)):[];
+  user.guard={...guardState(user.guard),...(plan.fixed?{}:{team:[...kept,...plan.team].slice(0,slots(state))}),...(plan.pet.lent?{}:{pet:plan.pet.id})};
   const others=owned.filter(p=>p!==plan.pet),watch=Array.from({length:5},(_,i)=>(others.length?others[i%others.length]:plan.pet).id);
   show('play','<div class="gdTop"><button data-do="pause" aria-label="Tạm dừng">'+icons.pause+'</button><output class="gdSun" aria-label="Nắng">'+icons.sun+'<b></b></output>'+
    '<div class="gdBar"><i></i>'+flags(g).map(x=>'<u style="left:'+x*100+'%"></u>').join('')+'<span></span></div><button data-do="speed" aria-pressed="'+double+'" aria-label="Chơi nhanh gấp đôi">'+icons.fast+'</button></div>'+
@@ -249,12 +313,22 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   const sunText=find('.gdSun b'),fill=find('.gdBar i'),label=find('.gdBar span'),hint=find('.gdHint'),cry=find('.gdCry'),cardBox=find('.gdCards'),cover=find('.gdCover'),airBox=find('.gdAir');
   const digTool=find('[data-tool=dig]'),starTool=find('[data-tool=star]'),petTool=find('[data-do=pet]');
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const view={time:0,dt:0,still,guards:watch,cells:null,cursor:null,ghost:null};
+  const view={time:0,dt:0,still,guards:watch,cells:null,cursor:null,ghost:null,lead:null};
   let tool=null,last=0,due=0,hintUntil=0,marks='',cardKey='',quiet=0,drag=null,shown='';
   const set=(el,key,v)=>{if(el[key]!==v)el[key]=v};
   function say(text,time=2.6){hint.textContent=text;hintUntil=g.time+time}
   function shout(text){cry.textContent=text;cry.classList.remove('go');void cry.offsetWidth;cry.classList.add('go')}
-  const why={sun:()=>'Cần thêm '+Math.ceil(plants[g.cards[tool].id].cost-g.sun)+' nắng',cool:()=>'Thẻ đang hồi',taken:()=>'Ô này đã có cây khác',top:()=>'Cây đã đủ ba sao',stump:()=>'Dùng xẻng dọn gốc cây trước',lane:()=>'Làn này chưa mở',left:()=>'Đặt bí ở hai cột bên trái',none:()=>'Chọn một thẻ cây trước'};
+  const why={sun:()=>'Cần thêm '+Math.ceil(plants[g.cards[tool].id].cost-g.sun)+' nắng',cool:()=>'Thẻ đang hồi',taken:()=>'Ô này đã có cây khác',flower:()=>'Đây là hoa quý, không trồng chồng lên được',top:()=>'Cây đã đủ ba sao',stump:()=>'Dùng xẻng dọn gốc cây trước',lane:()=>'Làn này chưa mở',left:()=>'Đặt bí ở hai cột bên trái',none:()=>'Chọn một thẻ cây trước'};
+  // The bed and the card that the first level asks for.
+  function lead(){
+   if(g.level||g.mode!=='plain'||plan.hard)return null;
+   const count=k=>g.grid.filter(p=>p?.kind===k).length,slot=k=>g.cards.findIndex(c=>plants[c.id].kind===k);
+   if(!count('sun'))return {slot:slot('sun'),cell:2*cols};
+   if(count('shot')||g.sun<100)return null;
+   const row=g.foes[0]?.row??2,cell=[1,2,3].map(c=>row*cols+c).find(c=>!g.grid[c]);
+   return cell===undefined?null:{slot:slot('shot'),cell}
+  }
+  const paired=()=>g.grid.some(p=>p?.link);
   function guide(){
    if(g.mode==='whack')return 'Còn '+g.lives+' củ. Chạm chuột khi nó trồi lên, đừng chạm Thỏ Con';
    if(g.mode==='roll')return 'Đặt bí vào làn có quái ở hai cột bên trái';
@@ -266,6 +340,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
     return 'Trồng thêm Hướng dương để có nhiều nắng, thêm Cà rốt ở mỗi làn'
    }
    if(g.level===1&&!g.grid.some(p=>p?.star>1))return 'Trồng cùng loại lên một cây để cây lên sao';
+   if(tool==='pet')return 'Chạm một cặp cây sáng để che chở, hoặc chạm Pet lần nữa: '+petPowers[plan.pet.kind].name;
    if(tool==='dig')return 'Chạm cây để nhổ và lấy lại nửa số nắng';
    if(tool==='star')return 'Chạm một cây để tung đòn mạnh nhất';
    if(tool!==null&&g.cards[tool])return plants[g.cards[tool].id].name+': '+plants[g.cards[tool].id].text;
@@ -276,9 +351,10 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(tool===null)return null;
    const out=[];
    for(let i=0;i<g.grid.length;i++){
-    if(tool==='dig'){if(g.grid[i]||g.marks[i]===2)out.push([i,true])}
-    else if(tool==='star'){if(g.grid[i]&&g.grid[i].kind!=='bomb')out.push([i,'star'])}
-    else{const no=refuse(g,i,tool);if(!no||no==='sun'||no==='cool')out.push([i,g.grid[i]?'star':true])}
+    if(tool==='pet'){if(g.grid[i]?.link)out.push([i,'pair'])}
+    else if(tool==='dig'){if(g.grid[i]&&g.grid[i].kind!=='flower'||g.marks[i]===2)out.push([i,true])}
+    else if(tool==='star'){if(g.grid[i]&&!['bomb','flower'].includes(g.grid[i].kind))out.push([i,'star'])}
+    else{const no=refuse(g,i,tool);if(!no||no==='sun'||no==='cool')out.push([i,g.grid[i]?'star':partners(g,i,g.cards[tool].id).length?'pair':true])}
    }
    return out
   }
@@ -297,14 +373,16 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
     if(el.poor!==poor){el.poor=poor;el.classList.toggle('poor',poor)}
     if(force)el.setAttribute('aria-pressed',tool===i)
    });
-   if(force){digTool.setAttribute('aria-pressed',tool==='dig');starTool.setAttribute('aria-pressed',tool==='star')}
+   if(force){digTool.setAttribute('aria-pressed',tool==='dig');starTool.setAttribute('aria-pressed',tool==='star');petTool.setAttribute('aria-pressed',tool==='pet')}
+   const next=lead();view.lead=next&&tool===next.slot?next.cell:null;
+   [...cardBox.children].forEach((el,i)=>{const on=tool===null&&next?.slot===i;if(el.lead!==on){el.lead=on;el.classList.toggle('lead',on)}});
    set(sunText,'textContent',g.mode==='whack'?g.lives+' củ':g.cart?'Miễn phí':String(Math.floor(g.sun)));
    set(starTool.querySelector('small'),'textContent',g.stars+'/3');starTool.classList.toggle('ready',g.stars>0);
    const wait=Math.ceil(g.charge);
    set(petTool.querySelector('small'),'textContent',wait?wait+'s':'Gọi!');petTool.classList.toggle('ready',!wait);
    const now=progress(g).toFixed(2);
    if(shown!==now){shown=now;fill.style.transform='scaleX('+now+')'}
-   set(label,'textContent',g.mode==='whack'?'Còn '+Math.max(0,Math.ceil(rule.whackTime-g.time))+' giây':g.mode==='boss'?bosses[g.world].name:g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);
+   set(label,'textContent',g.mode==='whack'?'Còn '+Math.max(0,Math.ceil(rule.whackTime-g.time))+' giây':g.mode==='boss'?bosses[g.world].name+(g.boss&&progress(g)<rule.rage/100?' nổi giận':''):g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);
    const sky=air();airBox.hidden=!sky;if(sky)set(airBox,'textContent',sky);
    if(g.time>=hintUntil)set(hint,'textContent',guide())
   }
@@ -312,6 +390,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   function air(){
    if(g.tide)return g.tide.wet?'Nước dâng, rút sau '+Math.ceil(g.tide.left)+' giây':g.tide.left<8?'Nước dâng sau '+Math.ceil(g.tide.left)+' giây':'';
    if(g.vent)return g.vent<5?'Lửa phun sau '+Math.ceil(g.vent)+' giây':'';
+   if(g.wind&&!g.wind.way)return g.wind.left<rule.windWarn?(g.wind.next>0?'Gió xuôi sau ':'Gió ngược sau ')+Math.ceil(g.wind.left)+' giây':'';
    if(g.wind?.way)return g.wind.way>0?'Gió xuôi, quái đi nhanh':'Gió ngược, quái đi chậm';
    return ''
   }
@@ -327,6 +406,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    else if(e.type==='big'){tone('arenaEnd');shout(g.mode==='boss'?bosses[g.world].name+' đã tới!':'Đợt lớn đang tới!')}
    else if(e.type==='guard'){tone(notes.guard);say('Pet canh làn đã lao ra. Làn này không còn ai canh.')}
    else if(e.type==='drop'){tone(notes.drop);say('Nhận một giọt sao. Dùng cho cây bạn cần nhất.')}
+   else if(e.type==='omen'){tone(392,.16,784,.04);say(bosses[g.world].name+' đang nhắm các ô đỏ!'+(paired()&&!g.charge?' Dùng Pet che chở cặp cây.':''),rule.warn)}
+   else if(e.type==='shelter'){if(g.time-quiet>.05){quiet=g.time;tone('pet:play',plan.pet.id,5)}}
    else if(e.type==='portal')tone(392,.3,196,.035);
    else if(e.type==='combo'){const c=combos[e.combo];tone('unlock');say(c.name+': '+comboWords[c.key]+' '+c.value+'%',4)}
    else if(e.type==='steal'){if(!g.told){g.told=true;say('Khỉ đang trộm nắng! Hạ nó để lấy lại.')}}
@@ -355,7 +436,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(now<due-2)return;
    due=Math.max(due+1000/60,now);
    const dt=Math.min(.1,(now-last)/1000);last=now;
-   for(let left=dt*(double?2:1);left>0&&g.state==='playing';left-=1/30)tick(g,Math.min(left,1/30));
+   // A boss that takes aim is always shown at normal speed.
+   for(let left=dt*(double&&!g.omens.length?2:1);left>0&&g.state==='playing';left-=1/30)tick(g,Math.min(left,1/30));
    for(const e of g.events){art.notice(e,g,still);hear(e)}
    g.events.length=0;
    panel();paint(dt);
@@ -376,14 +458,13 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    g.state='paused';
    curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button><button data-do="again">Chơi lại từ đầu</button><button data-do="quit">Rời vườn</button>')
   }
-  // Something new gets a word before the match: a garden, a way to play, a foe.
+  // Something new gets a word before the match: a garden or a way to
+  // play. New foes are shown earlier, while the team is chosen.
   function intro(){
    if(plan.hard||!plan.level||plan.mode==='endless'||plan.mode==='daily'||state.wins[plan.level])return false;
    const parts=[],land=worlds[g.world];
    if(plan.level%perWorld===0)parts.push(['<canvas data-land="'+g.world+'" aria-hidden="true"></canvas>','Vườn mới: '+land.name,land.rule]);
    if(!['plain','boss'].includes(g.mode)&&Array.from({length:plan.level},(_,i)=>i).every(i=>levelMode(i)!==g.mode))parts.push(['<i>'+icons[g.mode]+'</i>',modes[g.mode].name,modes[g.mode].text]);
-   if(g.mode==='boss')parts.push([foeArt(g.world),bosses[g.world].name,bosses[g.world].text]);
-   if(!['whack','roll'].includes(g.mode))for(const k of g.pool)if(foes[k].from===plan.level)parts.push([foeArt(k),'Quái mới: '+foes[k].name,foes[k].text]);
    if(plan.level+1===rule.eliteFrom)parts.push([foeArt('nibble'),'Quái tinh anh','Đội vương miện, dẫn đầu đợt lớn: '+Object.values(elites).join(', ').toLowerCase()+'. Hạ được sẽ rơi giọt sao.']);
    if(!parts.length)return false;
    curtain('<h2>Màn '+levelName(plan.level)+'</h2>'+parts.map(([art,name,text])=>'<div class="gdNew">'+art+'<p><b>'+name+'</b><br>'+text+'</p></div>').join('')+'<button data-do="resume" class="gdGo">Sẵn sàng</button>');
@@ -392,6 +473,11 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   function offer(){
    curtain('<h2>Qua '+g.wave+' đợt</h2><p>Chọn một phép cho cả lượt chơi.</p><div class="gdPerks">'+g.picks.map((k,i)=>{const p=perks.find(p=>p.key===k);return '<button data-perk="'+i+'"><b>'+p.name+'</b><small>'+p.text+'</small></button>'}).join('')+'</div>');
    tone('reward')
+  }
+  // Names the foe that broke through and what answers it.
+  function blame(){
+   const f=foes[g.culprit],best=f?.beat.filter(usable).slice(0,2).map(i=>plants[i].name).join(' hoặc ');
+   return (f?'<b>'+f.name+'</b>':'Quái')+(g.flowerLost?' đã phá bông hoa ở làn ':' lọt qua làn ')+((g.breach??0)+1)+'.'+(f?' '+f.text:'')+(best&&!plan.fixed?' Thử '+best+'.':'')
   }
   function finish(){
    const gift=settle(user,g,gameDate()),won=g.state==='won';
@@ -403,21 +489,23 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    tone(won||gift.best?'arenaWin':'arenaEnd');
    const paid=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
    const more=won&&Number.isInteger(plan.level)&&!['daily','endless'].includes(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
+   const swap=!won&&!plan.fixed&&g.mode!=='endless'&&state.wins.length>0;
    curtain('<h2>'+(g.mode==='endless'?gift.best?'Kỷ lục mới!':'Hết lượt':won?'Giữ vườn thành công!':g.mode==='whack'?'Chuột lấy hết củ rồi':g.flowerLost?'Mất một bông hoa quý':'Quái đã vào nhà')+'</h2>'+
     (g.mode==='endless'?'<p>Trụ được <b>'+gift.waves+' đợt</b>, hạ '+g.kills+' quái. Kỷ lục: '+(user.guardBest||0)+' đợt.</p>':
-     won?(g.mode==='daily'?'<p>'+(gift.first?'Đã nhận quà hôm nay.':'Quà hôm nay đã nhận trước đó.')+'</p>':starRow(rating(g))+starGoals(aims(g.mode),[true,g.guards.every(Boolean),g.lostPlants<=rule.lost])):
-     '<p>'+(g.mode==='whack'?'Chuột đội nồi cần gõ hai lần. Nhìn thanh màu cam để biết con nào sắp chạy.':g.flowerLost?'Bông hoa ở làn '+(g.breach+1)+' bị ăn mất. Đặt Bí vàng che phía trước hoa.':'Quái lọt qua làn '+((g.breach??0)+1)+'. Thử thêm Bí vàng chắn trước, hoặc nâng cấp cây trong Sổ tay.')+'</p>')+
+     won?(g.mode==='daily'?'<p>'+(gift.first?'Đã nhận quà hôm nay.':'Quà hôm nay đã nhận trước đó.')+'</p>':starRow(rating(g))+starGoals(aims(g.mode),[true,calm(g),g.lostPlants<=rule.lost])):
+     '<p>'+(g.mode==='whack'?'Chuột đội nồi cần gõ hai lần. Nhìn thanh màu cam để biết con nào sắp chạy.':blame())+'</p>')+
     (gift.plant!==null?'<div class="gdNew">'+plantArt(gift.plant)+'<p><b>Cây mới: '+plants[gift.plant].name+'</b><br>'+plants[gift.plant].text+'</p></div>':'')+
     (gift.charm!==null?'<div class="gdNew"><i>'+charmIcons[charms[gift.charm].key]+'</i><p><b>Bùa mới: '+charms[gift.charm].name+'</b><br>'+charms[gift.charm].text(charms[gift.charm].value)+'</p></div>':'')+
     (gift.slot?'<p><b>Mở thêm một ô cây!</b></p>':'')+(paid?'<div class="gdPay">'+paid+'</div>':'')+
-    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+'<button data-do="again"'+(more?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>')+'<button data-do="quit">Bản đồ</button>')
+    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+(swap?'<button data-do="retry" class="gdGo">Đổi đội rồi thử lại</button>':'')+'<button data-do="again"'+(more||swap?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>')+'<button data-do="quit">Bản đồ</button>')
   }
   function use(cell){
    if(g.state!=='playing'||cell<0)return;
    if(g.mode==='whack'){whack(g,cell);return}
    const p=g.grid[cell];
-   if(tool===null){if(p)say(plants[p.type].name+' '+p.star+' sao, máu '+Math.ceil(p.hp)+'/'+Math.round(p.max));return}
+   if(tool===null){if(p?.kind==='flower')say('Hoa quý, máu '+Math.ceil(p.hp)+'/'+Math.round(p.max));else if(p)say(plants[p.type].name+' '+p.star+' sao, máu '+Math.ceil(p.hp)+'/'+Math.round(p.max));return}
    if(tool==='dig'){if(dig(g,cell)){tool=null;panel(true)}else say(g.marks[cell]===2?'Cần '+rule.dig+' nắng để dọn gốc cây':'Ô này chưa có cây')}
+   else if(tool==='pet'){if(shelter(g,cell)){tool=null;panel(true)}else say(g.charge?'Pet đang nghỉ':'Chạm một cặp cây hợp sức đang sáng')}
    else if(tool==='star'){if(boost(g,cell)){tool=null;panel(true)}else say(!g.stars?'Hạ quái phát sáng để nhận giọt sao':'Chạm vào một cây')}
    else{
     const no=refuse(g,cell,tool);
@@ -444,9 +532,9 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   stage.onpointerleave=()=>{if(!drag)view.cursor=view.ghost=null};
   const tools=find('.gdTools');
   tools.onpointerdown=e=>{
-   const b=e.target.closest('button[data-slot],button[data-tool]');
-   if(!b||e.button||g.state!=='playing')return;
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,what:b.dataset.slot===undefined?b.dataset.tool:Number(b.dataset.slot),moved:false};
+   const b=e.target.closest('button[data-slot],button[data-tool],button[data-do=pet]');
+   if(!b||e.button||g.state!=='playing'||b===petTool&&(g.charge||!paired()))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,what:b===petTool?'pet':b.dataset.slot===undefined?b.dataset.tool:Number(b.dataset.slot),moved:false};
    b.setPointerCapture(e.pointerId)
   };
   tools.onpointermove=e=>{
@@ -483,13 +571,20 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    const scale=Math.min(devicePixelRatio||1,preset(document.body.dataset.graphics)==='speed'?1.5:2),width=field.clientWidth,height=field.clientHeight;
    if(!width||!height)return;
    for(const c of [ground,stage]){c.width=Math.round(width*scale);c.height=Math.round(height*scale)}
-   art.size(stage.width,stage.height,scale);marks='';paint(0)
+   art.size(stage.width,stage.height,scale,g.lanes.length);marks='';paint(0)
   }
   const watchSize=new ResizeObserver(fit);watchSize.observe(field);
   stopPlay=()=>{
    cancelAnimationFrame(frame);watchSize.disconnect();removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden)
   };
-  play={pause,run,pick,panel,use,finish,tools,redraw:()=>paint(0)};
+  // With a working pair on the lawn the first tap asks what the pet should do,
+  // a second tap is the usual skill.
+  function pet(){
+   if(!g.charge&&tool!=='pet'&&paired()){pick('pet');return true}
+   if(tool==='pet')pick(null);
+   return callPet(g)
+  }
+  play={pause,run,pick,pet,panel,use,finish,tools,redraw:()=>paint(0)};
   panel(true);
   art.load(['art/portraits.webp',...new Set([...g.team,2].map(produce))]).then(()=>{
    if(screen!=='play'||!stage.isConnected)return;
@@ -519,6 +614,9 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   if(d.world!==undefined){world=Number(d.world);tone('journey');home();return}
   if(d.hard!==undefined){hard=!!d.hard;if(hard&&hardOpen(state,state.hard.length))world=Math.min(worlds.length-1,Math.floor(state.hard.length/perWorld));tone('tab',hard?4:0);home();return}
   if(d.claim!==undefined){if(claimGoal(user,Number(d.claim))){tone('reward');save();refresh?.();goalList()}return}
+  if(d.part){part=d.part;tone('tab',1);turn();return}
+  if(d.spy!==undefined){spy=/^\d$/.test(d.spy)?Number(d.spy):d.spy;tone('seed',1);foeNote();return}
+  if(d.deck!==undefined){tone('seed',2);chooseSlot(Number(d.deck));return}
   if(d.tab){tab=d.tab;picked=tab==='plants'?8:tab==='charms'?0:'nibble';tone('tab',1);album();return}
   if(d.card!==undefined){
    picked=tab!=='foes'||/^\d$/.test(d.card)?Number(d.card):d.card;
@@ -526,20 +624,17 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    tone('seed',1);detail();return
   }
   if(d.pick!==undefined){
-   const id=Number(d.pick),room=slots(state),on=plan.team.includes(id);
-   if(on)plan.team=plan.team.filter(i=>i!==id);
-   else if(plan.team.length<room)plan.team=[...plan.team,id];
-   else{toast('Bỏ một cây ra trước nhé.');return}
-   tone('seed',on?0:3);b.setAttribute('aria-pressed',!on);squadNote();return
+   const id=Number(d.pick);
+   tone('seed',plan.team.includes(id)?0:3);choosePlant(id);return
   }
   if(d.charm!==undefined){
    const id=Number(d.charm),kit=worn(state),on=kit.includes(id);
    if(!on&&kit.length>=charmRoom(state)){toast('Tháo một bùa ra trước nhé.');return}
    user.guard={...guardState(user.guard),kit:on?kit.filter(i=>i!==id):[...kit,id]};state=guardState(user.guard);save();
-   tone('seed',on?0:3);b.setAttribute('aria-pressed',!on);find('#gdKitCount').textContent=worn(state).length+'/'+charmRoom(state);return
+   tone('seed',on?0:3);b.setAttribute('aria-pressed',!on);find('#gdKitCount').textContent=worn(state).length+'/'+charmRoom(state);squadNote();return
   }
   if(d.pet){
-   plan.pet=owned.find(p=>p.id===Number(d.pet));user.guard={...guardState(user.guard),pet:plan.pet.id};
+   plan.pet=plan.pets.find(p=>p.id===Number(d.pet));if(!plan.pet.lent)user.guard={...guardState(user.guard),pet:plan.pet.id};
    for(const el of box.querySelectorAll('[data-pet]'))el.setAttribute('aria-pressed',el===b);
    tone('pet:play',plan.pet.id,5);petNote();return
   }
@@ -563,11 +658,13 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    case 'pause':play.pause();break;
    case 'resume':tone('resume');play.run();break;
    case 'again':tone('ready');start();break;
+   case 'retry':tone('modes');spy=foes[g.culprit]?g.culprit:null;part='plants';g=null;team();break;
    case 'next':tone('nextMaze');world=Math.floor((plan.level+1)/perWorld);prepare(nextPlan(plan.level+1));break;
    case 'quit':tone('leave');leave();break;
    case 'speed':double=!double;b.setAttribute('aria-pressed',double);tone('tab',double?4:0);break;
    case 'pet':
-    if(callPet(g))play.panel();
+    if(performance.now()-(play.tools.dragged||0)<350)break;
+    if(play.pet())play.panel();
     else tone('error')
   }
  };

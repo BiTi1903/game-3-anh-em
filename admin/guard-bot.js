@@ -17,7 +17,7 @@ const order=[8,2,0,7,12,10,5,1,4,3,14,6,11,9,13],early=[8,0,2,7,10,1,12,5,4,3,14
 // The team a player has by then, with plants improved as far as `rank`.
 export function attempt(level,{rank=1,hard=false,kit=[]}={}){
  const open=(level>26?order:early).filter(id=>plants[id].after<level),mode=levelMode(level);
- const team=mode==='cart'?open.filter(id=>id!==8&&id!==13):open.slice(0,level<9?6:level<25?7:8);
+ const team=mode==='cart'?open.filter(id=>id!==8&&id!==13):open.filter(id=>mode!=='stock'||plants[id].kind!=='sun').slice(0,level<9?6:level<25?7:8);
  const g=defend(create({level,team,hard,kit,levels:Array(plants.length).fill(rank),pet:{id:1,kind:'cook',power:1+level/100}}));
  return {won:g.state==='won',stars:rating(g),time:g.time,wave:g.wave,waves:g.waves,lost:g.lostPlants,guards:g.guards.filter(Boolean).length,boss:g.boss?g.boss.hp/g.boss.max:0}
 }
@@ -27,7 +27,7 @@ function think(g){
  if(g.mode==='whack'){const o=g.pops.filter(o=>!o.friend&&!o.hit&&o.span-o.life>.35).sort((a,b)=>a.life-b.life)[0];if(o)whack(g,o.cell);return}
  if(!g.charge)callPet(g);
  const threat=Array.from({length:5},(_,r)=>g.foes.filter(e=>(e.boss?Math.abs(e.row-r)<2:e.row===r)).reduce((n,e)=>n+(e.boss?150:(e.hp+e.armor+e.shield)*(9-e.x)/6),0));
- const pow=Array.from({length:5},(_,r)=>g.grid.filter(p=>p&&p.row===r&&plants[p.type].dmg&&p.kind!=='heal').reduce((n,p)=>n+plants[p.type].cost*starPower[p.star],0));
+ const pow=Array.from({length:5},(_,r)=>g.grid.filter(p=>p&&p.row===r&&plants[p.type]?.dmg&&p.kind!=='heal').reduce((n,p)=>n+plants[p.type].cost*starPower[p.star],0));
  const has=k=>g.cards.findIndex(c=>plants[c.id].kind===k&&c.cool<=0&&(g.cart||g.sun>=plants[c.id].cost));
  const lanes=g.lanes.toSorted((a,b)=>(threat[b]+200)/(pow[b]+50)-(threat[a]+200)/(pow[a]+50));
  if(g.mode==='roll'){const r=lanes.find(r=>g.foes.some(e=>e.row===r))??lanes[0];if(g.foes.length)place(g,r*8,0);return}
