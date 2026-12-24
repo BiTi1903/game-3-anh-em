@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Sảnh: nhà kính không còn bị nút che
+## 24/12/2026 · Sảnh: nhà kính không còn bị nút che (PR 51)
 
 Trên màn ngang (máy tính và điện thoại xoay ngang), nút "Chơi chung", "Chọn trò", "Tạo phòng" đè lên biển nhà kính và mái nhà chồng lên nhãn Đảo San Hô. Sửa trong `public/lobby-home.css`.
 
