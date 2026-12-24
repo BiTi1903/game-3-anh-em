@@ -1,7 +1,7 @@
-import {plants,charms,charmGoals,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=c6062cfe391f';
-import {rating} from './guard-rules.js?v=c6062cfe391f';
-import {numbers} from './numbers.js?v=c6062cfe391f';
-import {guardPay as pay,seedsPerExp} from './guard-pay.js?v=c6062cfe391f';
+import {plants,charms,charmGoals,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js?v=95d112bd134e';
+import {rating} from './guard-rules.js?v=95d112bd134e';
+import {numbers} from './numbers.js?v=95d112bd134e';
+import {guardPay as pay,seedsPerExp} from './guard-pay.js?v=95d112bd134e';
 // The saved part of Vườn Hộ Vệ. The page and the server read the same file,
 // so a reward and the check on it cannot drift apart.
 const whole=(v,max=1e6)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,max):0;

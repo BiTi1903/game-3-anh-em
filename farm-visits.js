@@ -1,13 +1,13 @@
-import {serverNow} from './clock.js?v=c6062cfe391f';
-import {farmIcon} from './farm-art.js?v=c6062cfe391f';
-import {glyph} from './scene-ui.js?v=c6062cfe391f';
-import {grow,gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=c6062cfe391f';
-import {potStyle,sprout,produce} from './planters.js?v=c6062cfe391f';
-import {afterPaint} from './after-paint.js?v=c6062cfe391f';
-import {places} from './places.js?v=c6062cfe391f';
-import {petGrade} from './pet-traits.js?v=c6062cfe391f';
-import {gradeName} from './grade-name.js?v=c6062cfe391f';
-import {habitatScene,previewIsland} from './pet-habitat.js?v=c6062cfe391f';
+import {serverNow} from './clock.js?v=95d112bd134e';
+import {farmIcon} from './farm-art.js?v=95d112bd134e';
+import {glyph} from './scene-ui.js?v=95d112bd134e';
+import {grow,gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=95d112bd134e';
+import {potStyle,sprout,produce} from './planters.js?v=95d112bd134e';
+import {afterPaint} from './after-paint.js?v=95d112bd134e';
+import {places} from './places.js?v=95d112bd134e';
+import {petGrade} from './pet-traits.js?v=95d112bd134e';
+import {gradeName} from './grade-name.js?v=95d112bd134e';
+import {habitatScene,previewIsland} from './pet-habitat.js?v=95d112bd134e';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening their friends list.
@@ -120,7 +120,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level,fishGrade}]=await Promise.all([
-    import('./reef.js?v=c6062cfe391f'),import('./aquarium.js?v=c6062cfe391f'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=95d112bd134e'),import('./aquarium.js?v=95d112bd134e'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});

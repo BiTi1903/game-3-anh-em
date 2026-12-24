@@ -1,10 +1,10 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=c6062cfe391f';
-import {talent} from './pet-traits.js?v=c6062cfe391f';
-import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=c6062cfe391f';
-import {temper,stretch,flick} from './pet-motion.js?v=c6062cfe391f';
-import {fin} from './island-pets.js?v=c6062cfe391f';
-import {petAura,auraTime,five} from './pet-aura.js?v=c6062cfe391f';
-import {titan,titanLooks,titanTone} from './pet-titans.js?v=c6062cfe391f';
+import {petGrowth,stardust} from './pet-evolution.js?v=95d112bd134e';
+import {talent} from './pet-traits.js?v=95d112bd134e';
+import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=95d112bd134e';
+import {temper,stretch,flick} from './pet-motion.js?v=95d112bd134e';
+import {fin} from './island-pets.js?v=95d112bd134e';
+import {petAura,auraTime,five} from './pet-aura.js?v=95d112bd134e';
+import {titan,titanLooks} from './pet-titans.js?v=95d112bd134e';
 
 // The companions of the highest rank. They are twice the size of the others,
 // shine like mother-of-pearl and keep a silhouette of their own: griffin, manta,
@@ -449,7 +449,7 @@ export function prismPet(pet,id,grade,kit){
  blush(kit,head,...cheeks,.64,lynx||manta?0xff8fc6:0xff8fa2,1.1);
  // Children first: a batch swallows every mesh below it.
  for(const node of [...joints.map(([n])=>n).reverse(),head,body]){batch(node,true);batch(node)}
- const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,{grade,mastery,lite:compact,head:head.position.y+crown,tone:titanTone[id]});
+ const sparks=stardust(pet,id,grade,kit),aura=petAura(pet,id,{grade,mastery,lite:compact,head:head.position.y+crown});
  pet.aura=aura;
  const beat=temper(pet,id);
  pet.animate=t=>{

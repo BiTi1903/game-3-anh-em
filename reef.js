@@ -1,20 +1,22 @@
-import {serverNow} from './clock.js?v=c6062cfe391f';
-import {frameGate,habitatBudget} from './scene-surface.js?v=c6062cfe391f';
-import {present} from './frame-meter.js?v=c6062cfe391f';
-import * as T from './three.module.min.js?v=c6062cfe391f';
-import {studio,group} from './models.js?v=c6062cfe391f';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=c6062cfe391f';
-import {frameBudget} from './frame-budget.js?v=c6062cfe391f';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=c6062cfe391f';
-import {water} from './reef-water.js?v=c6062cfe391f';
-import {reefTime,prismBuild} from './reef-prism.js?v=c6062cfe391f';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=c6062cfe391f';
-import {wideScene} from './terrain-view.js?v=c6062cfe391f';
+import {serverNow} from './clock.js?v=95d112bd134e';
+import {frameGate,habitatBudget} from './scene-surface.js?v=95d112bd134e';
+import {present} from './frame-meter.js?v=95d112bd134e';
+import * as T from './three.module.min.js?v=95d112bd134e';
+import {studio,group} from './models.js?v=95d112bd134e';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=95d112bd134e';
+import {frameBudget} from './frame-budget.js?v=95d112bd134e';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=95d112bd134e';
+import {water} from './reef-water.js?v=95d112bd134e';
+import {reefTime,prismBuild} from './reef-prism.js?v=95d112bd134e';
+import {reefSpells} from './reef-spells.js?v=95d112bd134e';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=95d112bd134e';
+import {wideScene} from './terrain-view.js?v=95d112bd134e';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
  const gate=frameGate(renderer);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const small=constrained()||renderer.cpu;
  if(!events.readOnly)canvas.classList.toggle('budgetCanvas',!!small);
  // Rounder scenery and more pixels need a large tank to show, or the player's
@@ -29,6 +31,10 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  // Small screens use the existing painted, biome-tinted background.
  // Avoid a second full-screen texture upload and refraction pass there.
  const surface=small?null:water(scene,!detail);
+ // Ribbons and wreaths of the highest fish. A crowded phone gets fewer pieces,
+ // the renderer without WebGL and a player who wants no motion get none.
+ const spells=renderer.cpu||reduced.matches?null:reefSpells(scene,{small});
+ const rolling=a=>clamp((elapsed-(a.showAt??-9))/showTime,0,1)%1;
  // Submit the focal fish first. Build the stationary reef in a later frame.
  let bed,submitted=false;
  const focus=group(scene);
@@ -44,7 +50,6 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const vertical=Math.cos(.11),depth=Math.sin(.11);
  const reach=()=>Math.min(4.8,width*.78);
  let w,h,width,height,zoom=1,targetZoom=1,close=false,elapsed=0,raf,nextHUD=0;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const pacing=habitatBudget(renderer);
  let scale=pacing.scale;
  const quiet=frameBudget({software:80});
@@ -610,6 +615,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   reefTime.value=lightTime;
   sun.intensity=2+.085*Math.sin(lightTime*.46);
   sun.position.x=4+.65*Math.sin(lightTime*.25);
+  spells?.update(visibleFish,lightTime,dt,rolling);
   showHunger(cinema);bed?.animate(lightTime*.5);surface?.update(lightTime,w/h,tank);
   renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
@@ -617,7 +623,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  return {sync,select,focusOn,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
-   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();gate.reset();
+   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();spells?.dispose();gate.reset();
    canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
    for(const el of hungryMarks)el.remove();hungryMarks.length=0;
