@@ -12,6 +12,7 @@ import {shareMeals} from './meal-plan.js';
 import {aquarium} from './aquarium.js';
 import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js';
 import {numbers,table,derive} from './numbers.js';
+import {money} from './format.js';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
  growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
@@ -123,7 +124,7 @@ export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boos
 // farm.harvests is the garden score behind every gate. Each crop pays its own
 // points from the catalog, and so does helping a friend.
 export const pointsLeft=(f,goal)=>Math.max(0,goal-f.harvests);
-export const points=n=>n.toLocaleString('vi-VN');
+export const points=money;
 export const pointsText=(f,goal)=>'Thêm '+points(pointsLeft(f,goal))+' điểm vườn';
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
@@ -950,8 +951,8 @@ function repeat(user,now,run){
 export const dryPots=(f,now)=>f.plots.filter(p=>p&&!p.watered&&p.ready>now).length;
 export const waterAll=(user,id,now=serverNow())=>
  repeat(user,now,(farm,step)=>farm.plots.forEach((_,i)=>step(id,'sprinkle',i)));
-export const millAll=(user,id,crop,keep=0,now=serverNow())=>
- repeat(user,now,(farm,step)=>{while(farm.stock[crop]-crops[crop].mill>=keep&&step(id,'mill',crop));});
+export const millAll=(user,id,crop,keep=0,now=serverNow(),most=Infinity)=>
+ repeat(user,now,(farm,step)=>{for(let n=0;n<most&&farm.stock[crop]-crops[crop].mill>=keep&&step(id,'mill',crop);)n++});
 export const claimAll=(user,id,now=serverNow())=>
  repeat(user,now,(farm,step,at)=>tasks(farm,at,aquarium(user.aquarium,at))
   .forEach((t,i)=>{if(!t.claimed&&t.value>=t.goal)step(id,'claim',i)}));

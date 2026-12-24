@@ -156,14 +156,14 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .stockHead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .stockHead h3{margin:0;flex:none}
 .stockHead progress{flex:1;height:8px;min-width:0;accent-color:#1f9f75}
-.farmStock{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:7px;margin:0 0 10px}
-#modal .skyFarm .farmStock article{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 8px;align-items:center;margin:0;padding:8px;border:1.5px solid #c5dce2;border-radius:16px;background:#fff}
+.farmStock{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,318px),1fr));gap:7px;margin:0 0 10px}
+#modal .skyFarm .farmStock article{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:0;padding:8px;border:1.5px solid #c5dce2;border-radius:16px;background:#fff}
 #modal .skyFarm .farmStock article.forOrder{background:#fff4d8;border-color:#e2b75b}
 .farmStock .illustration{width:34px;height:34px}
 .stockItem b{display:block;font-size:14px;line-height:1.15}
 .stockItem small{color:#4b6472;font-size:12px}
-.stockActs{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
-#modal .skyFarm .farmStock button{min-height:40px;padding:4px 10px;border:1.5px solid #9fc0ce;border-radius:12px;font:850 13px/1.1 Nunito,sans-serif;white-space:nowrap}
+.stockActs{display:flex;gap:4px}
+#modal .skyFarm .farmStock button{min-height:44px;padding:4px 10px;border:1.5px solid #9fc0ce;border-radius:12px;font:850 13px/1.1 Nunito,sans-serif;white-space:nowrap}
 #modal .skyFarm .farmStock article button:enabled{padding-inline:7px}
 #modal .skyFarm .farmStock>button{flex-direction:column;gap:3px;min-height:52px;background:#fff}
 #modal .skyFarm .farmStock button:disabled{background:var(--sky);border-color:#bed0da;color:#5b7487;opacity:1}
@@ -391,8 +391,9 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 
 /* Growing something for one pet: who it is for, and the way back. */
 #modal .gardenDock .forecast .petBack{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--shell);color:var(--shell-ink)}
-.stockActs{display:flex;flex-wrap:wrap}
-.stockActs button{flex:1 1 auto}
+#modal .skyFarm .farmStock .stockActs :is([data-farm=millLess],[data-farm=millMore]){flex:none;width:44px;padding:0;font-size:22px}
+.stockActs button small{display:block;font:700 12px/1.1 Nunito,sans-serif}
+.stockActs [data-farm=millAll]{flex-direction:column;gap:2px;min-width:92px}
 
 /* Fish that wait for food: how many, what it costs, and care before upgrades. */
 .lagoon .pearlClam small[hidden]{display:none}

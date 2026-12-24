@@ -2,9 +2,9 @@
 .duelMenu button,.duelMenu input{min-height:44px;border-radius:14px;padding:6px 12px}
 .duelMenu>div:not(.versus){display:flex;gap:6px}
 .duelMenu input{min-width:0;width:1px;flex:1;border:2px solid #ccc1f7;text-transform:uppercase}
-.caroRules{padding:4px;background:#ebe7fb;border-radius:17px}
-.caroRules button{flex:1;background:transparent;color:#50397e;font-size:15px}
-.caroRules button[aria-pressed=true]{background:#633fc1;color:white}
+.caroRules{padding:4px;background:#dcebf0;border-radius:17px}
+.caroRules button{flex:1;background:transparent;color:#24546b;font-size:15px}
+.caroRules button[aria-pressed=true]{background:var(--evergreen);color:white}
 #caroHelp{font-size:14px;line-height:1.35}
 #caroHint{grid-column:1/-1;font-size:13px;color:#fff;line-height:1.25}
 .rankScope{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:16px;background:#e2eef0}

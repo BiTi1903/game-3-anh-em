@@ -18,7 +18,7 @@
  .skyFarm .pastGoals[open] summary{margin-bottom:10px}
  .skyFarm .pastGoals[open]{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
  .skyFarm .pastGoals[open]>summary{grid-column:1/-1}
- .farmStock{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+ .farmStock{grid-template-columns:repeat(auto-fill,minmax(318px,1fr));gap:10px}
  #modal .skyFarm .recipeGrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
  #modal .skyFarm .recipeGrid article{padding:12px}
  .stockHead progress{max-width:320px}

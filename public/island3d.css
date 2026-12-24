@@ -205,7 +205,8 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 .plazaFloat{position:absolute;left:50%;top:22%;font-size:34px;pointer-events:none;z-index:18;animation:plazaRise 1.45s ease-out forwards;filter:drop-shadow(0 4px 8px #0a1f4a66)}
 @keyframes plazaRise{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.18)}100%{opacity:0;transform:translate(-50%,-62px) scale(.92)}}
 .gunMods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
-.gunMods button{min-height:38px;border-radius:12px;font:850 13px Nunito;padding:5px 8px}
+.gunMods button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font:850 13px Nunito;padding:5px 8px}
+.gunMods .symbol{width:22px;height:22px;flex:none}
 @media(orientation:portrait){
  #onlineBar .friendsDrawer,#onlineBar .plazaCard{left:0;transform:none}
 }

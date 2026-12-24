@@ -33,6 +33,7 @@ import {levelOf,levelProgress} from './experience.js';
 import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
 import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js';
+import {money,brief,decimal} from './format.js';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
@@ -103,7 +104,7 @@ export async function enterIsland(user,sendRoom){
   door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
   if(door.hidden)return;
   const {doorSign}=await import('./guard-door.js'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
-  door.lastElementChild.innerHTML='<b>'+title+' · '+goal+'</b>'+(gift?'<small class="gift">'+gift+'</small>':'');
+  door.lastElementChild.innerHTML='<b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
@@ -162,7 +163,7 @@ export async function enterIsland(user,sendRoom){
   if(shownXp!==undefined&&user.xp!==shownXp&&!$('#lobby').hidden)drawHeader();
   user.look[51]=evolution(user);return cloud.save(wait)
  }
- const fmt=x=>x.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const fmt=money,esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
  function toast(s,compact=false){const el=$('#toast');el.textContent=s;el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
@@ -292,7 +293,7 @@ export async function enterIsland(user,sendRoom){
   observeNames();
   for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
    const button=$('[data-act='+action+']');
-   button.innerHTML=ic(icon)+(value<10000?fmt(value):value<1000000?Math.floor(value/1000)+'K':Math.floor(value/1000000)+'M');
+   button.innerHTML=ic(icon)+brief(value);
    button.title='Tạp hóa · '+fmt(value)+' '+label;
    button.setAttribute('aria-label',button.title)
   }
@@ -415,12 +416,12 @@ export async function enterIsland(user,sendRoom){
  function openEditor(section='closet'){
   return openMode(()=>import('./doll.js'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
- const gunModNames=[['scope','🎯 Ngắm Holo'],['muzzle','✨ Nòng sáng'],['laser','🔴 Tia laser'],['charm','💎 Móc pha lê']];
+ const gunModNames=[['scope','aim','Ngắm Holo'],['muzzle','muzzle','Nòng sáng'],['laser','laser','Tia laser'],['charm','charm','Móc pha lê']];
  function guns(){
-  const h=user.hero,u=user.gun[h],g=gunStats(u),values=[g.reload.toFixed(2)+' s', (1/g.delay).toFixed(1)+' viên/s',g.mag+' viên'];
+  const h=user.hero,u=user.gun[h],g=gunStats(u),values=[decimal(g.reload,2)+' s', decimal(1/g.delay)+' viên/s',g.mag+' viên'];
   const mods=user.gunMods||{scope:true,muzzle:true,laser:true,charm:true};
   const skin=mods.skin||0;
-  panel('Kho súng','<section class="gunPanel"><div><div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,label],idx)=>act('gunMod',label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
+  panel('Kho súng','<section class="gunPanel"><div><div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,picture,label],idx)=>act('gunMod',symbol(picture)+label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
   const target=modal.querySelector('.skinLink');
   import('./arcade-art.js').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;

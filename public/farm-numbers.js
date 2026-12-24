@@ -1,5 +1,6 @@
 import {numbers,table,derive} from './numbers.js';
 import {catalog} from './farm-catalog.js';
+import {decimal} from './format.js';
 // Costs, times and rewards of Đảo Mây and Đảo Pet. farm.js holds the rules
 // that use them. The gates, points and seeds are declared beside their rules.
 const star={unit:'sao'},food={unit:'phần ăn'},percent={unit:'%',max:100},bond={unit:'thân thiết',max:100};
@@ -97,7 +98,7 @@ table('garden.speedups',{area:'garden',title:'Bùa tăng tốc',name:(_,i)=>'Bù
 derive(()=>{
  for(const s of speedups){
   const minutes=s.seconds/60;
-  s.short=(Number.isInteger(minutes)?minutes:minutes.toFixed(1).replace('.',','))+'p';
+  s.short=(Number.isInteger(minutes)?minutes:decimal(minutes))+'p';
   s.name='Tăng tốc '+s.short.replace('p',' phút')
  }
 });

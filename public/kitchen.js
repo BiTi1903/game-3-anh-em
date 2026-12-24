@@ -4,6 +4,7 @@ import {reservation,kitchenLink} from './kitchen-link.js';
 import {ic} from './art.js';
 import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js';
 import {applyDish} from './dish-reward.js';
+import {money} from './format.js';
 
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active?'on':'')+'">'+name+'</button>';
 const isLiquid=k=>drinks.includes(k);
@@ -51,10 +52,10 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  function menu(invite=''){
   const recent=offline?stored(recentKey):user.lastKitchen;
   show('Bếp Đảo Bí Ẩn','<div class="chooseShop">'+btn('mode','<b>Làm tự do</b><small>Thử công thức</small>','free',mode==='free')+btn('mode','<b>Mở quán</b><small>Đón khách, thu vàng</small>','serve',mode==='serve')+'</div>'+
-   btn('create','Tạo phòng','','on')+
+   btn('create','Vào bếp','','on')+
    '<div class="joinPan"><input aria-label="Mã bếp" placeholder="Nhập mã bếp" maxlength="6" id="panCode" value="'+esc(invite)+'">'+btn('join','Vào phòng')+'</div>'+
    (/^B[A-Z0-9]{5}$/.test(recent)?btn('resume','Mở lại bếp '+recent,recent):'')+
-   '<p class="panNote">'+(offline?'Chỉ lưu trên máy':'Tối đa 4 người')+'</p>',false);
+   '<p class="panNote">'+(offline?'Chỉ lưu trên máy':'Vào bếp rồi gửi mã cho bạn để nấu chung, tối đa 4 người')+'</p>',false);
   m('#panCode').onkeydown=e=>{if(e.key==='Enter')m('[data-pan=join]').click()}
  }
  function schedule(ms){clearTimeout(timer);if(visible&&!offline)timer=setTimeout(sync,ms)}
@@ -85,7 +86,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
     '<div class="panTop">'+btn('back',ic('door')+'<span>Sảnh</span>')+btn('camera',user.thirdKitchen?'Góc 3':'Góc 1')+btn('book','Sổ món')+btn('poses','😄')+btn('help','?')+btn('more','Thêm')+'</div>'+
     '<button class="snapKitchen" data-pan="snap" aria-label="Chụp ảnh" title="Chụp ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>'+
     '<div class="panOrders"></div><div class="panTip" hidden></div><div class="pad3d"><i></i></div><div class="panDot"></div><span class="aimName" hidden></span><output class="info3" hidden></output>'+
-    '<div class="carry3"></div><div class="panKeys"></div><div class="panBar">'+btn('base','Ly & bánh')+btn('stock','Nguyên liệu')+btn('tools','Dụng cụ')+'</div>';
+    '<output class="purse3" aria-label="Vàng"></output><div class="carry3"></div><div class="panKeys"></div><div class="panBar">'+btn('base','Ly & bánh')+btn('stock','Nguyên liệu')+btn('tools','Dụng cụ')+'</div>';
    for(const [key,label] of Object.entries({back:'Về sảnh',poses:'Động tác',help:'Hướng dẫn bếp',camera:'Đổi góc nhìn'})){
     $('.panTop [data-pan='+key+']').setAttribute('aria-label',label)
    }
@@ -231,7 +232,8 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   const o=p?.obj,key=[h?.id,h?.parts[0]?.amount,h?.parts.length,o?.id,o?.parts.length,p?.k,p?.i,h?.baked,queue.length,user.coins].join();
   if(aimTag===key)return;aimTag=key;
   const liquid=h?.kind==='part'&&isLiquid(h.parts[0].id);
-  $('.carry3').textContent=[queue.length?'Đang lưu':'',h?title(h):o?title(o):'',mode==='serve'?user.coins+' vàng':''].filter(Boolean).join(' · ');
+  $('.carry3').textContent=[queue.length?'Đang lưu':'',h?title(h):o?title(o):''].filter(Boolean).join(' · ');
+  if(mode==='serve')$('.purse3').innerHTML=ic('coin')+money(user.coins);
   $('.panBar [data-pan=tools]').hidden=!(h||o)||!vessels[(h||o).kind];
   $('.panBar [data-pan=base]').hidden=!!h;
   const service=p?.k==='table'&&mode==='serve'&&!o&&(!h||vessels[h.kind]);

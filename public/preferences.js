@@ -1,6 +1,7 @@
 import {assetSettings,bindAssets} from './asset-panel.js';
 import {enableMeter} from './frame-meter.js';
 import {purse} from './shop-numbers.js';
+import {money} from './format.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -71,7 +72,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
    input.value='';
    tone('reward');
    (refresh||save)();
-   toast?.('Nhập mã thành công · +'+purse.code.toLocaleString('vi-VN')+' vàng!')
+   toast?.('Nhập mã thành công · +'+money(purse.code)+' vàng!')
   }else{
    tone('error');
    toast?.('Mã quà chưa đúng.')

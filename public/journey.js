@@ -5,6 +5,7 @@ import {requests} from './farm-numbers.js';
 import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
 import {guardPay} from './guard-pay.js';
 import {nestPay} from './nest-pay.js';
+import {money} from './format.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -120,12 +121,12 @@ export const missionFeature=key=>({
 
 // Everything that pays EXP, with the feature that has to be open first.
 export const sources=[];
-const list=n=>n.toLocaleString('vi-VN'),span=(from,to)=>'+'+list(from)+(from===to?'':' đến '+list(to));
+const span=(from,to)=>'+'+from+(from===to?'':' đến '+to);
 const listSources=()=>{
  const stars=requests.map(r=>r[2]);
  return [
  ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
- ['farm','Hái nông sản, theo thời gian trồng','+1 mỗi '+list(exp.harvestTime/60)+' phút trồng'],
+ ['farm','Hái nông sản, theo thời gian trồng','+1 mỗi '+(exp.harvestTime/60).toLocaleString('vi-VN',{maximumFractionDigits:1})+' phút trồng'],
  ['pets','Cho Pet ăn','+'+exp.meal],
  ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
  ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],
@@ -159,7 +160,7 @@ export function journeyPanel(user,act,icon){
  const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
  const path=steps?'<section><h3>Sắp mở</h3><ol class="ladder">'+steps+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
  const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
- const sum=list=>list.reduce((n,g)=>n+g.coins,0).toLocaleString('vi-VN')+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
+ const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
  const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>Quà cấp '+waiting.map(g=>g.level).join(', ')+'<small>+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
   ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':'';
  const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');

@@ -5,10 +5,8 @@
 #tableGames button{font-size:clamp(13px,2vmin,17px);min-height:38px;padding:5px 14px}
 #tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:none;border-radius:22px}
 .cardMenu{grid-row:2/6;align-self:center;justify-self:center;display:grid;gap:12px;text-align:center;width:min(100%,390px);max-height:100%;overflow:auto;padding:6px}
-.cardMenu .showDeck{font-size:36px;color:#fbfffd}
-.showDeck em{color:#ff7487;font-style:normal}
 .cardMenu p{font:650 15px/1.5 Nunito;text-align:left;padding-top:8px}
-.cardMenu summary{cursor:pointer;color:#fff0ab}
+.cardMenu summary{cursor:pointer}
 .joinCards input{border-radius:14px;padding:8px;width:56%;min-width:0;text-align:center;text-transform:uppercase}
 .seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:#08364e;color:#effbff;border:2px solid #518d9b;text-align:center}
 .seats b,.seats small{display:block;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:clamp(12px,2vmin,16px)}
@@ -48,7 +46,7 @@
 }
 .poolLobby .cardMenu{max-width:360px}
 .poolLobby select{border:1px solid #ffffff8a;border-radius:12px;padding:7px 10px;font:750 15px Nunito;color:#123252;background:#f0fbff}
-.poolLobby small{color:#d7fff5;line-height:1.45}
+.poolLobby small{line-height:1.45}
 .poolLobby input{font:700 16px Nunito}
 #tableGames .poolLobby button.poolCode{font-size:clamp(21px,5vmin,32px);letter-spacing:.16em;min-height:54px}
 .poolLogo{display:flex;justify-content:center;align-items:end;height:83px}

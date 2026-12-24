@@ -14,7 +14,7 @@
 #tableGames .guard button:disabled{opacity:1;cursor:default}
 .gdStage:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #tableGames .guard .gdGo{background:var(--amber,#ffc94a);color:var(--sun-ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:17px;min-height:50px;padding-inline:22px}
-#tableGames .guard .gdGo:disabled{background:#cfd6d9;color:#5b6a73}
+#tableGames .guard .gdGo:disabled{background:#cfd6d9;color:#46545d}
 .gdGo span{display:grid;justify-items:center}.gdGo span small{font:700 13px/1.2 Nunito,sans-serif}
 .guard h2,.guard h3,.guard p{margin:0;text-shadow:none}
 
@@ -55,7 +55,7 @@
 #tableGames .guard .gdNode.next{background:var(--amber,#ffc94a);color:var(--sun-ink);animation:gdNext 1.6s ease-in-out infinite}
 #tableGames .guard .gdNode.boss{width:64px;height:64px;font-size:25px}
 #tableGames .guard .gdNode.boss.won{background:#8a3fc2}
-#tableGames .guard .gdNode:disabled{background:#eef1ebe0;color:#6f8383;font-size:15px}
+#tableGames .guard .gdNode:disabled{background:#eef1ebe0;color:#526464;font-size:15px}
 .gdNode b{grid-area:1/1}
 .gdNode .gdStars{position:absolute;top:calc(100% - 8px);left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:99px;background:#fffcf3}
 /* What a level gives sits on its corner, a boss still to come is a shadow. */
@@ -71,7 +71,7 @@
 #tableGames .guard .gdModes [data-do=endless]{background:#7a3fb5}
 #tableGames .guard .gdModes [data-do=daily]{background:#bb4a35}
 #tableGames .guard .gdModes [data-do=goals]{background:#1f7a68}
-#tableGames .guard .gdModes button:disabled{background:#5d7387;color:#dce5ea}
+#tableGames .guard .gdModes button:disabled{background:#4b6074;color:#eef4f7}
 .gdModes svg{flex:none}
 .gdModes small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.92}
 .gdModes em{position:absolute;right:6px;top:6px;min-width:22px;padding:2px 5px;border-radius:99px;background:var(--amber,#ffc94a);color:var(--sun-ink);font:750 13px/1.35 Nunito,sans-serif;text-align:center}
@@ -130,7 +130,7 @@
 #tableGames .guard .gdPick button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:102px;padding:5px 3px 7px;background:var(--sky);color:#23405a;font-size:13px}
 #tableGames .guard .gdPick canvas{width:56px}
 .gdPick small{font-size:12px;line-height:1.1;color:#3d6079;font-weight:700;text-align:center}
-#tableGames .guard .gdPick button:disabled:not(.fixed){background:#edf0ee;color:#76888f}.gdPick button:disabled:not(.fixed) small{color:#5f7178}
+#tableGames .guard .gdPick button:disabled:not(.fixed){background:#edf0ee;color:#54656c}.gdPick button:disabled:not(.fixed) small{color:#54656c}
 .guard .gdNote{margin-top:8px;font-size:13px;color:#3d6079}
 .gdPets{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 #tableGames .guard .gdPets button{position:relative;flex:none;width:62px;height:62px;padding:3px;background:var(--sky)}
@@ -294,7 +294,7 @@
 .gdTrail li{position:relative;flex:1;height:44px;border-radius:11px;overflow:hidden;opacity:.62}.gdTrail li.now{opacity:1;box-shadow:0 0 0 3px #e08a1e}
 .guard .gdTrail canvas{width:100%;height:100%}.gdTrail b{position:absolute;left:3px;bottom:3px;min-width:18px;border-radius:7px;background:#173a59e6;color:#fff;font:850 12px/18px Nunito,sans-serif;text-align:center}
 .gdTrail li.done b{background:#1f7a4d}
-#tableGames .guard .gdModes [data-do=trek]{background:#2468a8}#tableGames .guard .gdModes button:disabled{background:#5d7387}
+#tableGames .guard .gdModes [data-do=trek]{background:#2468a8}#tableGames .guard .gdModes button:disabled{background:#4b6074}
 .guard .gdModes{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px) and (orientation:portrait){.gdShape{grid-template-columns:repeat(3,minmax(0,1fr))}.gdShape>canvas{display:none!important}#tableGames .guard .gdModes button{font-size:12px;letter-spacing:-.01em}.gdModes small{font-size:12px}}
 @media(max-height:640px) and (orientation:portrait){#tableGames .guard .tall .gdPlace{width:52px;top:33%}.tall .gdPlace span{display:none}.gdTrail li{height:32px}}

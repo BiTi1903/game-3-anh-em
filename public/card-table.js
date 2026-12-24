@@ -17,7 +17,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
   root.innerHTML='<div class="felt"><header>'+button('exit','‹ Trò chơi')+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
  };
  function menu(){
-  draw('<section class="cardMenu"><div class="showDeck">♠ <em>♥ ♦</em> ♣</div><h2>Tiến lên miền Nam</h2>'+
+  draw('<section class="cardMenu"><div class="showDeck" aria-hidden="true">'+fan([28,33,38,43,51])+'</div><h2>Tiến lên miền Nam</h2>'+
    button('solo','Chơi với 3 máy','yellow')+(offline?'':button('create','Tạo bàn PvP · 2–4 người','blue')+
    '<div class="joinCards"><input aria-label="Mã bàn" placeholder="Mã bàn" maxlength="6">'+button('join','Vào bàn')+'</div>')+
    '<details><summary>Luật bàn</summary><p>13 lá mỗi người. Lá nhỏ nhất đã chia đi trước. Thứ tự 3 đến 2, bích ♠, chuồn ♣, rô ♦, cơ ♥. Đánh lẻ, đôi, sám, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông. Sảnh và đôi thông không chứa 2.</p><p>Chặn bằng bộ cùng loại, cùng độ dài, lớn hơn. Ba đôi thông chặt một heo. Tứ quý chặt một hoặc đôi heo và ba đôi thông. Từ bốn đôi thông chặt được cả tứ quý. Chỉ chặt đúng lượt. Bỏ lượt thì đợi vòng mới. Chơi tới khi xếp hạng đủ cả bàn. Nếu người vừa hết bài giữ cái, người kế tiếp còn bài mở vòng.</p><p>Viền xanh là bộ đề xuất, bấm Đánh để dùng hoặc tự chọn lá. Không có bộ chặn sẽ tự bỏ. Mỗi lượt 20 giây, hết giờ tự bỏ hoặc đánh lá nhỏ nhất khi mở vòng. Rời khi còn bài sẽ kết thúc ván.</p></details></section>')

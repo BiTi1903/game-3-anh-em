@@ -135,13 +135,25 @@ body #modal.custom10 .mirror [data-room=like]{top:calc(4% + var(--tap) + 51px)}
 /* Controls only. Playing cards, drag handles and aiming surfaces keep their geometry. */
 body :is(#kitchen .panTop button,#kitchen .snapKitchen,#modal .panTabs .savePhoto,
  #modal .preferences button,#modal .photoEdit button,#modal .photoPrint a,#bpResult a,
- #tableGames [data-table],#tableGames [data-pool],#tableGames header select,#tableGames .joinCards input){
+ #tableGames [data-table],#tableGames [data-pool],#tableGames header select,#tableGames .joinCards input,
+ #tableGames .cardMenu summary,#kitchen .panOrders button,#colorGame .hueBar button,#modal .skins button,
+ #modal .gunPanel .gunMods button,#gameChat :is(.gcHead,.gcPhrases,form) button){
  min-height:var(--tap);min-width:var(--tap);touch-action:manipulation;
  font-family:Nunito,sans-serif;line-height:1.12;border-radius:13px;box-sizing:border-box
 }
 body :is(#modal .photoPrint a,#modal .panTabs .savePhoto,#bpResult a){
  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 16px
 }
+body #tableGames .cardMenu summary{display:flex;align-items:center;gap:6px}
+body #tableGames .cardMenu summary::before{content:'▸';transition:rotate .15s}
+body #tableGames .cardMenu details[open] summary::before{rotate:90deg}
+/* The order tickets and the camera sit right below the kitchen's top bar. */
+body #kitchen :is(.panOrders,.snapKitchen,.panTip){top:calc(var(--top) + var(--tap) + 13px)}
+#kitchen .purse3{position:absolute;right:calc(var(--edge) + var(--tap) + 8px);top:calc(var(--top) + var(--tap) + 13px);display:flex;align-items:center;gap:4px;min-height:41px;padding:0 12px;border-radius:14px;background:#123844d9;color:white;font:800 14px Nunito;pointer-events:none}
+#kitchen .purse3 svg{width:20px;height:20px}
+#kitchen .purse3:empty,#kitchen:has(.panTip:not([hidden])) .purse3{display:none}
+body #kitchen .panOrders{max-width:calc(100% - 200px)}
+body #modal .gameShelf .modeTips summary{min-height:var(--tap)}
 body #modal .preferences .row button{min-width:68px}
 body #modal .preferences input[type=range]{min-height:var(--tap)}
 body #modal .preferences [aria-pressed=true]{background:#1c6279;color:#fff}

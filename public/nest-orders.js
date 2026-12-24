@@ -2,6 +2,7 @@ import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,ne
 import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js';
 import {everyday,ranks,orderOpen,reach} from './nest-vip.js';
 import {placeOf} from './nest-ladder.js';
+import {money} from './format.js';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
@@ -17,7 +18,7 @@ export function jobRoom(job){
 }
 
 // ---- The special wishes of a hard order ---------------------------------------
-const low=t=>t[0].toLowerCase()+t.slice(1),money=n=>Math.round(n).toLocaleString('vi-VN');
+const low=t=>t[0].toLowerCase()+t.slice(1);
 const has=(it,kind)=>items[it.id].tags.includes(kind);
 const names=(list,ids)=>[...new Set(ids.map(i=>low(list[i].name)))].join(' hoặc ');
 const share=(n,of)=>of?Math.floor(n/of*100):0;

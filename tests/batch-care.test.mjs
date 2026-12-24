@@ -243,6 +243,8 @@ test('The larder takes whole batches only and grows with the barn',()=>{
  assert.equal(larder(u.farm),100);
  assert.equal(tend(u,0,'mill',11,0,now),false);
  assert.equal(u.farm.stock[11],1);
+ const one=structuredClone(u);
+ assert.equal(millAll(one,0,0,0,now,1),1,'only the batches asked for');
  assert.equal(millAll(u,0,0,0,now),2);
  assert.deepEqual([u.farm.food,u.farm.stock[0]],[100,3]);
  u.farm.barn=1;

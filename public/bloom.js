@@ -8,6 +8,7 @@ import {offscreen} from './preview-queue.js';
 import {frameBudget} from './frame-budget.js';
 import {highRefreshCap} from './render.js';
 import {paintLand,boardEdge,tone} from './bloom-scenery.js';
+import {decimal} from './format.js';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -265,7 +266,7 @@ export function bloomGame(){
     if(b.left<1050&&k>=20){
      circle(ctx,u,v,k*.304,'#69213e');
      ctx.fillStyle='#fff8da';ctx.textAlign='center';ctx.textBaseline='middle';
-     ctx.font='900 '+Math.max(10,k*.35)+'px Nunito';ctx.fillText((b.left/1000).toFixed(1),u,v)
+     ctx.font='900 '+Math.max(10,k*.35)+'px Nunito';ctx.fillText(decimal(b.left/1000),u,v)
     }
     ctx.restore()
    }
