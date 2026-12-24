@@ -64,7 +64,7 @@ body #modal .rankScope button[aria-pressed=true]{background:#f3c66e;color:#4c2c0
 }
 
 /* Keep the candidate visible between taps, including after pointer capture ends. */
-#caroBoard.turn .chosenCell{background:#ffdf85;box-shadow:inset 0 0 0 2px #ce8119}
+#caroBoard.turn .chosenCell{box-shadow:inset 0 0 0 2px #ce8119}
 #caroBoard .chosenCell:not(.preview)::after{content:attr(data-mark);opacity:.68}
 #caroBoard .chosenCell[data-mark="○"]{color:#066ebd}
 @media(orientation:landscape) and (max-height:360px){

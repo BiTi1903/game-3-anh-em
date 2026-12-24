@@ -359,7 +359,7 @@ export const levels=[
  {name:'Nhà vườn',w:16,d:14,floors:2,room:165,cost:2200,need:1250},{name:'Biệt thự nhỏ',w:16,d:16,floors:2,room:200,cost:3600,need:1600},{name:'Nhà ba tầng',w:18,d:16,floors:3,room:240,cost:5500,need:2050},
  {name:'Biệt thự',w:18,d:18,floors:3,room:280,cost:8000,need:2600},{name:'Dinh thự',w:20,d:18,floors:3,room:320,cost:11500,need:3200},{name:'Lâu đài',w:22,d:20,floors:3,room:370,cost:16000,need:3900},{name:'Cung điện mây',w:24,d:20,floors:3,room:430,cost:22000,need:4700}
 ];
-export const maxFloors=3,wide=24,deep=20,roomMost=430;
+export const maxFloors=3,roomMost=430;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{

@@ -2,6 +2,54 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Sửa toàn bộ báo cáo review, trừ mã quà và mật khẩu (PR 56)
+
+Chủ game nhắn "Sửa hết trừ mã quà và mật khẩu". Mã quà và mật khẩu 6 số giữ nguyên.
+
+Cơ chế chơi:
+
+- **Ngày của quà và nhiệm vụ** lấy theo giờ máy chủ. Máy chủ từ chối ngày tương lai và ngày lùi, nên chỉnh giờ điện thoại không làm mới nhiệm vụ, Thử thách ngày hay đơn ngày của Tổ Ấm.
+- **Tìm màu** trả đủ khi qua màn mới. Chơi lại màn cũ được 8 vàng và 3 EXP.
+- **Giao hàng vườn** trả vàng và EXP theo số sao của đơn, Tàu mây trả 60 vàng thay vì 18. **EXP của cây** tính theo phút trồng, nên cây lâu không còn thua cà rốt.
+- **Quà theo cấp** từ cấp 20 đến 500, mỗi quà nhận một lần. Người đã qua cấp đó nhận được ngay.
+- Mọi con số mới đều chỉnh được trong trang admin.
+
+Người mới:
+
+- **Phim mở đầu** dùng bản 720p khoảng 4 MB và có nút **Vào game** ngay từ đầu. Nút này từng được bỏ theo ý chủ game ngày 23/12, bản review đề nghị thêm lại. Đã xóa bốn bản phim không dùng tới.
+
+Hình ảnh:
+
+- Bộ đồ cũ rẻ hơn bộ Hào Quang. Dạ Hội có cánh riêng, thêm dáng váy và quần. Mắt và miệng ôm theo mặt, vòng hào quang tròn và không hở phía sau, Hồng Trà Hoàng Cung có voan liền.
+- Làm lại ba cá heo, cá mập và hai cá voi. Bốn con rồng khác dáng nhau. Cá Đuối Thiên Hà sáng hơn.
+
+Giao diện:
+
+- Một cách viết số có dấu chấm ở mọi nơi. Nút bấm cao ít nhất 44 px.
+- Sảnh ngang nhỏ không còn che nhau. Bếp không còn đè chữ, nút chính ghi **Vào bếp**.
+- Xưởng còn một nút Xay với nút cộng trừ. Nút khóa ở Vườn Hộ Vệ đọc rõ. Kho súng dùng bộ icon chung. Làm lại màn mở đầu của Bida, Tiến lên và nền Tìm màu.
+
+Tài khoản và admin:
+
+- **Hoàn tác** chỉ lấy lại phần đã sửa lần đó. **Về trước lần này** đưa cả hồ sơ về bản cũ, có cảnh báo.
+- **Tặng quà nhiều người**, sửa Tổ Ấm và Vườn Hộ Vệ, trang **Thống kê**. Số người theo ngày và tổng vàng đếm từ bản này.
+- Tên trong phòng, chat và xếp hạng lấy từ tài khoản. Đổi tên lúc đang trong phòng thì vào lại phòng mới thấy.
+- Danh sách bạn có ô tìm theo tên và nhớ 24 bạn đã ghé từ máy này.
+- Máy chủ từ chối bản lưu thì **Tài khoản → Thử lấy lại** khôi phục phần còn dùng được.
+
+Hiệu suất và code:
+
+- Hình Tự động hạ mức khi sảnh chạy dưới khoảng 25 khung hình một giây, trước là 13.
+- Gộp các đoạn trùng, bỏ hàm và lớp CSS không dùng, bỏ 237 khai báo CSS luôn bị ghi đè. So kiểu hiển thị của 23 màn ở hai chiều màn hình trước và sau khi dọn, chỉ khác màu ngẫu nhiên của Tìm màu.
+- Bỏ `wrangler.pages.json` và `scripts/check-pages.mjs`. Giữ `functions/api` và các APK cũ vì bài test của bản phát hành còn dùng.
+
+Chưa làm được:
+
+- Lịch sử git vẫn khoảng 212 MB. Muốn giảm phải viết lại lịch sử của nhánh chính.
+- Kết quả đấu online vẫn do máy chủ phòng quyết định.
+
+Đã kiểm tra: lint, build:github, các bài test liên quan, bài trình duyệt của bản phát hành, phim mở đầu, Vườn Hộ Vệ, Tổ Ấm, ba đảo và admin. Chưa kiểm tra: điện thoại thật, âm thanh trên máy thật, dữ liệu và trang đang chạy thật.
+
 ## 24/12/2026 · Tổ Ấm: sửa theo bản đánh giá To-Am-Review.html (PR 55)
 
 Chủ game gửi bản đánh giá Tổ Ấm và nhắn "sửa cho tôi". Đã sửa các lỗi ưu tiên 1 và 2 cùng những đề xuất về giao diện, độ mượt, cơ chế mà bản đánh giá nêu rõ cách sửa. Giá, thưởng và mốc giữ nguyên.

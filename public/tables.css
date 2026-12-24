@@ -3,7 +3,7 @@
 #tableGames header{justify-content:space-between;height:auto}
 #tableGames :is(.felt,.pool) header{position:static}
 #tableGames button{font-size:clamp(13px,2vmin,17px);min-height:38px;padding:5px 14px}
-#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;background:radial-gradient(ellipse at center,#14806c,#07494e 68%,#053041);box-shadow:none;border-radius:22px}
+#tableGames .felt{height:100%;min-height:285px;padding:clamp(6px,2vmin,20px);display:grid;grid-template-rows:auto auto 1fr auto auto;gap:1dvh;box-shadow:none;border-radius:22px}
 .cardMenu{grid-row:2/6;align-self:center;justify-self:center;display:grid;gap:12px;text-align:center;width:min(100%,390px);max-height:100%;overflow:auto;padding:6px}
 .cardMenu p{font:650 15px/1.5 Nunito;text-align:left;padding-top:8px}
 .cardMenu summary{cursor:pointer}
@@ -74,7 +74,7 @@
 .felt .cardClock.urgent{color:#ffab9d}
 .felt .trick strong{display:flex;align-items:center}
 #tableGames .yourHand [aria-pressed=true]{transform:translateY(-15%);box-shadow:0 0 0 2px #fff6a6}
-#tableGames #gameChatToggle{padding:3px;flex:none;min-height:36px}
+#tableGames #gameChatToggle{padding:3px;flex:none}
 #tableGames header strong{font-size:clamp(13px,3vmin,21px)}
 @media(max-width:490px){
  #tableGames header{gap:3px}

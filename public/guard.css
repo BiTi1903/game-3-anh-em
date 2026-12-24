@@ -66,12 +66,12 @@
 @keyframes gdNext{50%{transform:translate(-50%,-50%) scale(1.1)}}
 #tableGames .guard .gdPlay{font:400 21px/1.2 Titan,Nunito,sans-serif;min-height:56px;border-radius:18px;flex-wrap:wrap;gap:2px 12px;padding-block:4px}
 .gdPlay small{display:inline-flex;align-items:center;gap:4px;font:750 14px/1.15 Nunito,sans-serif}.guard .gdPlay small canvas{flex:none;width:28px}.gdPlay small svg{flex:none;width:22px;height:22px}
-.guard .gdModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.guard .gdModes{display:grid;gap:6px;width:100%}
 #tableGames .guard .gdModes button{position:relative;display:flex;align-items:center;gap:9px;min-height:56px;padding:6px 11px;text-align:left;font-size:15px}
 #tableGames .guard .gdModes [data-do=endless]{background:#7a3fb5}
 #tableGames .guard .gdModes [data-do=daily]{background:#bb4a35}
 #tableGames .guard .gdModes [data-do=goals]{background:#1f7a68}
-#tableGames .guard .gdModes button:disabled{background:#4b6074;color:#eef4f7}
+#tableGames .guard .gdModes button:disabled{color:#eef4f7}
 .gdModes svg{flex:none}
 .gdModes small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.92}
 .gdModes em{position:absolute;right:6px;top:6px;min-width:22px;padding:2px 5px;border-radius:99px;background:var(--amber,#ffc94a);color:var(--sun-ink);font:750 13px/1.35 Nunito,sans-serif;text-align:center}
@@ -105,7 +105,6 @@
 .gdSheet .gdAims{display:grid;margin:0}
 .gdFoes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
 #tableGames .guard .gdFoes button{position:relative;flex:none;width:58px;height:58px;padding:2px;background:var(--sky)}
-#tableGames .guard .gdFoes button[aria-pressed=true]{background:#ffd9d2;box-shadow:inset 0 0 0 3px #d43b4d}
 .gdFoes em,.gdPets em{position:absolute;left:3px;top:3px;padding:0 6px;border-radius:7px;background:#d43b4d;color:#fff;font:750 12px/1.45 Nunito,sans-serif}
 .gdTip{margin-top:7px;padding:8px 11px;border-radius:13px;background:#ffece8;color:#5b1f22;font-size:14px;line-height:1.25}
 .gdTip div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:6px}.gdTip small{font-size:12.5px}
@@ -124,14 +123,14 @@
 #tableGames .guard .gdDeck.ask button{box-shadow:inset 0 0 0 2px var(--chosen-line)}
 @media(max-width:560px) and (orientation:portrait){.gdDeck:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape){.gdDeck{grid-template-columns:repeat(var(--wide,6),minmax(0,1fr))}}
-.gdSquad .gdTabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px}
+.gdSquad .gdTabs{margin-bottom:9px}
 .gdPick .gdCost{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:1px;padding:0 4px;border-radius:7px;background:#fffffff0;color:#5a3a05;font:850 12px/1.5 Nunito,sans-serif}.gdCost svg{width:12px;height:12px}
 .gdPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
 #tableGames .guard .gdPick button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:102px;padding:5px 3px 7px;background:var(--sky);color:#23405a;font-size:13px}
 #tableGames .guard .gdPick canvas{width:56px}
 .gdPick small{font-size:12px;line-height:1.1;color:#3d6079;font-weight:700;text-align:center}
 #tableGames .guard .gdPick button:disabled:not(.fixed){background:#edf0ee;color:#54656c}.gdPick button:disabled:not(.fixed) small{color:#54656c}
-.guard .gdNote{margin-top:8px;font-size:13px;color:#3d6079}
+.guard .gdNote{margin-top:8px;font-size:13px}
 .gdPets{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 #tableGames .guard .gdPets button{position:relative;flex:none;width:62px;height:62px;padding:3px;background:var(--sky)}
 
@@ -144,7 +143,7 @@
 /* Album */
 .guard[data-screen=album]{grid-template-rows:auto auto minmax(0,1fr)}
 .gdTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:var(--shell)}
-#tableGames .guard .gdTabs button{background:none;padding-inline:3px}
+#tableGames .guard .gdTabs button{padding-inline:3px}
 .gdAlbum{display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .gdAlbum .gdPick{overflow:auto;align-content:start;overscroll-behavior:contain}
 .gdDetail{display:grid;grid-template-columns:minmax(76px,120px) 1fr;gap:12px;align-items:center}
@@ -239,10 +238,9 @@
 }
 @media(max-height:480px) and (orientation:landscape){
  .guard:is([data-screen=home],[data-screen=team],[data-screen=album],[data-screen=goals]){gap:5px}
- .guard[data-screen=home]{grid-template:"head head head" auto "worlds map play" minmax(44px,1fr) "worlds map modes" auto/118px minmax(0,1fr) 132px}
- .guard .gdModes{grid-template-columns:1fr}#tableGames .guard .gdPlay{padding-inline:8px;text-wrap:balance}
+ .guard[data-screen=home]{grid-template:"head head head" auto "worlds map play" minmax(44px,1fr) "worlds map modes" auto/118px minmax(0,1fr) 132px}#tableGames .guard .gdPlay{padding-inline:8px;text-wrap:balance}
  #tableGames .guard .gdWorlds button{height:66px}.gdWorlds b{font-size:12.5px}
- .guard .gdModes{gap:4px}#tableGames .guard .gdModes button{flex-direction:row;justify-content:start;text-align:left;gap:7px;min-height:44px;padding:3px 8px;font-size:13.5px}
+ .guard .gdModes{gap:4px}#tableGames .guard .gdModes button{min-height:44px}
  #tableGames .guard .gdPlay{min-height:44px;font-size:18px}
  #tableGames .guard .gdNode{width:42px;height:42px;font-size:17px}#tableGames .guard .gdNode.boss{width:50px;height:50px}
  @media(max-width:700px){.gdRule{display:none}}.gdModes button:has(em) small{display:none}.gdNode .gdStars i{font-size:12px}

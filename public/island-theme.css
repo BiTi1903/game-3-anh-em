@@ -3,7 +3,7 @@
 body #lobby button:active{filter:brightness(.93)}
 body #modal:not(.farmView),body #modal.custom10,body #prizes{
  background:var(--paper);color:var(--ink);border:0}
-body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
+body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{color:var(--cream)}
 body #modal .modal-head h2{color:#fff6dc}
 body #modal .modal-head .exit{background:#c55462;color:white;border:0}
 body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
@@ -16,7 +16,6 @@ body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:la
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
-body #modal .gameShelf button[data-act]{background:#fffaeb}
 body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:#e2eef0;color:#304761}
 body #modal.custom10 #swatch10 button:not(.set,.worn,[data-state=owned]){background:#fff9ed;border-color:#d6d9cc;color:#493721}
 body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0b8}

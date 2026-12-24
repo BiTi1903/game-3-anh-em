@@ -228,6 +228,6 @@ test('Figures count each player once a day and read play from the saves',async()
  sql.prepare("INSERT INTO match_points(match_id,player,kind,points) VALUES('m1',?,'caro',3),('m1','x','caro',0),('m2',?,'caro',1)").run(id,id);
  const info=await call('stats');
  assert.equal(info.status,200);assert.equal(info.total,1);assert.equal(info.week,1);
- assert.equal(info.days.length,14);assert.deepEqual([info.days[0].active,info.days[0].joined],[2,1],'the day of joining and one later save');
+ assert.equal(info.days.length,14);assert.deepEqual([info.days[0].active,info.days[0].joined],[2,1],'the day of joining and one later save');assert.equal(info.days[0].gold,0);assert.equal(info.days[1].gold,null);
  assert.deepEqual(info.games.caro,{players:2,matches:2});assert.equal(info.games.nest.players,0)
 });

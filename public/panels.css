@@ -232,7 +232,7 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
 #modal .gardening .skills button.gold:enabled{background:var(--go);color:var(--go-ink)}
 #modal .gardening .skills .replantOn{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 1.5px var(--chosen-line)}
 @media(orientation:landscape) and (max-height:480px){
- #modal .gardening .skills button{font-size:12px;letter-spacing:-.01em}
+ #modal .gardening .skills button{font-size:12px}
  #modal .gardenDock .forecast .nextStep{font-size:13px;line-height:16px}
 }
 /* The narrowest header keeps its money in sight: the arrow alone means back. */

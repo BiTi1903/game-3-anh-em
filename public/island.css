@@ -43,7 +43,6 @@ dialog.custom10{width:min(940px,96vw);max-height:95dvh;background:#fff8ef;border
  .drawers{gap:.36em}
 }
 
-
 .chooseShop{display:grid;gap:1em;margin:.55em 0 1em}
 .chooseShop button{position:relative;isolation:isolate;overflow:hidden;background:#e5613a;color:white;border-radius:1.34em;border:0;align-items:start;text-align:left;flex-direction:column;padding:1.16em .84em 1.16em 33%;gap:.46em;min-height:8.7em}
 .chooseShop button:before{content:"";position:absolute;left:-1%;top:50%;translate:0 -50%;width:34%;aspect-ratio:1;background:url(art/cook.webp) 0 0/200% 200% no-repeat;rotate:-9deg;filter:drop-shadow(.2em .35em .24em #6a040c40)}
@@ -51,13 +50,13 @@ dialog.custom10{width:min(940px,96vw);max-height:95dvh;background:#fff8ef;border
 .mirror button[data-room=photo]{top:auto;bottom:3%;background:#14796c}
 .photo10{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1em;align-items:center}
 .photo10 img{width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;max-height:60dvh;object-fit:contain;border-radius:1.4em;touch-action:auto;user-select:auto}
-.photo10>div{display:grid;gap:.57em}.photo10 small{font: 650 max(12px,.91em) Nunito;grid-column:1/-1;text-align:center}
-.photo10 select{display:block;margin:.25em 0;width:100%;color:#294261;background:white;border-radius:.71em;border:2px solid #bad3ef;font:750 1em Nunito;padding:.51em}
-.photo10 label{min-width:0;display:block;margin:0}
+.photo10>div{display:grid}.photo10 small{font: 650 max(12px,.91em) Nunito;text-align:center}
+.photo10 select{display:block;width:100%;color:#294261;background:white;border-radius:.71em;border:2px solid #bad3ef;font:750 1em Nunito}
+.photo10 label{min-width:0;margin:0}
 .photo10 a{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:2.7em;border-radius:.85em}
 @media(max-aspect-ratio:1/1){
  .photo10{grid-template-columns:100%;gap:.7em}.photo10 img{max-height:44dvh}
- .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));font-size:max(12px,.9em)}.photo10 a{grid-column:1/-1}
+ .photo10>div{font-size:max(12px,.9em)}
  .gardenGrid{margin:.5em 0;font-size:min(.9em,1.65dvh)}.raceBtns{position:static;font-size:max(12px,.89em)}
  .mirror button[data-room=photo]{font-size:max(12px,.74em)}
 }

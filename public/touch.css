@@ -24,14 +24,13 @@ body #modal.farmView .skyFarm .wanderer.chosen small{
 body #modal.farmView .skyFarm .wanderer.chosen:not([data-busy]) small{font-size:0}
 body #modal.farmView .skyFarm .wanderer.chosen:not([data-busy]) small::after{font:700 12px/1 Nunito;content:attr(data-name)}
 body #modal.custom10 .mirror [data-room=compare]{top:calc(4% + 43px)}
-body #modal.custom10 .mirror [data-room=like]{top:calc(4% + var(--tap) + 49px)}
 body #modal.custom10 .mirror [data-room=photo]{top:calc(4% + var(--tap) + 6px)}
 body #modal.custom10 .mirror :is([data-room=photo],[data-room=like]){padding:3px}
 #tableGames .lagoon .schoolPicker{min-width:0}
 #tableGames .lagoon dialog summary{display:flex;align-items:center;cursor:pointer;gap:6px}
 #tableGames .lagoon dialog summary::before{content:'▸'}
 #tableGames .lagoon dialog details[open]>summary::before{content:'▾'}
-#tableGames .lagoon .schoolFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#tableGames .lagoon .schoolFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #tableGames .lagoon .schoolFilters button{min-height:40px;padding:4px 8px;font-size:13px;line-height:1.15;white-space:nowrap}
 #tableGames .lagoon .schoolFilters [aria-pressed=true]{background:#146378;color:white}
 #tableGames .lagoon .schoolJump:has(>:only-child){display:flex}
@@ -278,11 +277,10 @@ body :is(#modal .preferences,#tableGames .cardMenu,#kitchen .panTop) button:disa
 
 /* The arrows change one tier. The middle button opens the complete list. */
 body #modal.farmView .skyFarm .lift .stop:not([aria-current=true]){display:none}
-body #modal.farmView .skyFarm .lift button.stepTier{width:var(--tap);padding:0;font-size:21px;box-shadow:none;background:#e8f9ff;color:#123d5b;border:none;border-radius:50%}
+body #modal.farmView .skyFarm .lift button.stepTier{width:var(--tap);padding:0;font-size:21px;box-shadow:none;border:none;border-radius:50%}
 body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 #modal .skyFarm .farmPopup [data-farm=toTier]{width:100%}
-.skyFarm .orderList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));gap:8px}
-#modal .skyFarm .orderList article{margin:0;border:1px solid #cce1de;gap:4px;padding:8px 10px}
+#modal .skyFarm .orderList article{gap:4px}
 .skyFarm .rollover{text-align:center;font-size:12px}
 .skyFarm .pastGoals{width:100%;text-align:left;margin-top:8px}
 .skyFarm .pastGoals summary{padding:14px;border:1.5px solid #b0cbd6;border-radius:14px;background:#f0f7fa;color:#1d4e6b;font:850 14px/1.2 Nunito,sans-serif;cursor:pointer}
@@ -291,10 +289,6 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 .skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
 .skyChart .isle.unopened .islePreview{filter:grayscale(.95);opacity:.67}
 .skyChart .isle.unopened .isleName{background:#415b70}
-.skyChart .landBadge{display:grid;place-items:center;font-style:normal;line-height:1;min-width:1.55em;height:1.55em;margin-block:-2px;border-radius:50%;background:#fffdf4;color:#1f5a47;font-size:max(12px,.84em)}
-.skyChart [data-land="1"] .landBadge{color:#0c5a74}
-.skyChart [data-land="2"] .landBadge{color:#8a321c}
-.skyChart [data-land="3"] .landBadge{color:#4c2985}
 .skyChart .isle[data-land="3"]:not(.unopened) .isleName{background:#452476;border-color:#ffd972}
 .skyChart .isle:is([data-rank="4"],[data-rank="5"]) .isleName{outline:2px solid #ffbb44}
 .skyChart .isle[data-rank="5"] .isleName:before{content:"✦";color:#ffe36c}
@@ -426,7 +420,6 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
  .skyFarm .seedGifts{margin-bottom:8px}
 }
 
-
 #modal .skyFarm .seedOptions small{white-space:normal;line-height:1.3}
 #modal .skyFarm:not(.petDetail) [data-farm=enlarge]{display:none}
 #modal .skyFarm.petDetail [data-farm=enlarge]{position:absolute;top:3px;right:3px;z-index:3;width:44px;height:44px;min-width:44px;padding:0;font-size:24px;background:#123e5dcc;color:white}
@@ -449,8 +442,7 @@ body #modal.farmView .atHome .petDock{
  padding:0;display:flex;align-items:center;background:none;box-shadow:none;border:0;pointer-events:none
 }
 body #modal.farmView .atHome .residentRail{
- position:relative;min-height:0;max-height:100%;width:100%;display:flex;pointer-events:auto;overflow:hidden;
- border:0;background:#143856dc;border-radius:23px}
+ position:relative;min-height:0;max-height:100%;width:100%;display:flex;pointer-events:auto;overflow:hidden;border-radius:23px}
 body #modal.farmView .atHome .residents{
  display:flex;flex-direction:column;align-items:center;min-height:0;overflow-x:hidden;overflow-y:auto;
  padding:9px 4px;scroll-padding-block:9px;gap:7px;width:100%;touch-action:pan-y;scroll-snap-type:y proximity
@@ -459,7 +451,7 @@ body #modal.farmView .atHome .residents button[data-farm=resident]{
  position:relative;width:52px;min-width:44px;height:52px;min-height:44px;aspect-ratio:1;flex:none;scroll-snap-align:center;overflow:visible
 }
 body #modal.farmView .atHome .residents button:is(.traveling,.working){margin-bottom:10px;background:#c8f2ff;border-color:#85d7fd}
-.tripClock{font-variant-numeric:tabular-nums;text-align:center;position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);background:#075575;color:white;white-space:nowrap;font-size:12px;line-height:16px;min-width:46px;padding:0 4px;border:1px solid #b1edff;border-radius:12px;pointer-events:none}
+.tripClock{text-align:center;position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);background:#075575;color:white;white-space:nowrap;font-size:12px;line-height:16px;min-width:46px;padding:0 4px;border:1px solid #b1edff;border-radius:12px;pointer-events:none}
 body #modal.farmView .residentRail.earlier:before,body #modal.farmView .residentRail.later:after{
  position:absolute;left:0;right:0;top:0;bottom:auto;width:100%;height:12px;transform:none;
  background:linear-gradient(#092c47b0,transparent);pointer-events:none
@@ -514,8 +506,7 @@ body #modal.farmView .skyFarm.atHome.caring header{display:none}
  #modal .skyFarm.atHome .carePanel :is(.petDishes,.careActivities) button,#modal .skyFarm.atHome .careJob{min-height:46px;padding-block:3px}
 }
 @media(orientation:landscape) and (min-width:760px){
- body #modal.farmView .skyFarm.atHome.caring .carePanel{
-  width:min(684px,calc(100% - 146px));padding:7px 56px 7px 8px;grid-template-columns:minmax(0, .83fr) minmax(0,1.17fr);gap:9px
+ body #modal.farmView .skyFarm.atHome.caring .carePanel{padding:7px 56px 7px 8px;gap:9px
  }
  #modal .skyFarm .careTop [data-farm=hideCare]{position:absolute;right:6px}
  #modal .skyFarm.atHome .carePanel :is(.petDishes,.careActivities) button,#modal .skyFarm.atHome .careJob{min-height:54px}
@@ -539,7 +530,7 @@ body #modal.farmView .skyFarm.atHome.caring header{display:none}
  display:flex;justify-content:flex-start;gap:7px;align-items:center;text-align:left;padding:5px;min-height:54px;
  border:2px solid #b5d2df;border-radius:16px;white-space:normal;line-height:1.14;color:#2d506a;background:#f5fcff
 }
-#modal .skyFarm .trailRoster button[aria-pressed=true]{border-color:#e79839;background:#fff0bd;color:#693505;opacity:1;filter:none}
+#modal .skyFarm .trailRoster button[aria-pressed=true]{background:#fff0bd;color:#693505;opacity:1;filter:none}
 .skyFarm .trailMissions{min-width:0;text-align:left}
 .skyFarm .trailHeading{display:flex;align-items:center;padding:7px;gap:10px;color:#fff;background:#206a76;border-radius:18px;margin-bottom:8px}
 .skyFarm .trailHeading .petIcon{width:58px;background-color:#fff8d9;border:2px solid #ffe599;border-radius:50%}
@@ -564,7 +555,7 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .trialList>div{display:flex;align-items:center;gap:12px;background:#e8f1ef;border-radius:14px;text-align:left;margin:6px 0;padding:7px 10px}
 .skyFarm .trialList>div>span{flex:1;min-width:0}
 .skyFarm .trialList progress{display:block;width:100%;height:8px;margin:4px 0}
-#modal.farmView .skyFarm .profileHeader button{font-size:clamp(12px,2vmin,14px);padding:4px 8px;line-height:1.15;min-height:36px;min-width:0}
+#modal.farmView .skyFarm .profileHeader button{font-size:clamp(12px,2vmin,14px);line-height:1.15;min-width:0}
 .skyFarm .mysteryEgg{display:inline-flex;align-items:center;justify-content:center;position:relative}
 .skyFarm .mysteryEgg .hatchEgg{filter:brightness(.16) saturate(.15) contrast(1.25) drop-shadow(0 3px 6px #0006)}
 .skyFarm .mysteryEgg:after{content:"?";position:absolute;font:800 22px Titan,Nunito;color:#fff8d6;text-shadow:0 2px 6px #000b;pointer-events:none}
@@ -749,7 +740,6 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 @media(orientation:landscape) and (min-width:760px) and (max-width:960px){
  #modal .skyFarm.atHome .carePanel .petDishes button{gap:4px;padding-inline:5px;font-size:13px}
  #modal .skyFarm.atHome .carePanel .petDishes .illustration{width:27px;height:27px}
- #modal .skyFarm.atHome .carePanel .petDishes small{white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){#modal .skyFarm.atHome .petSummary .petIcon{transition:none}}
 /* A fixed top strip leaves both rows of residents available for direct taps. */

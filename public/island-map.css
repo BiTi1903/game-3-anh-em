@@ -28,12 +28,11 @@
 @media(orientation:landscape){
  .skyChart svg:first-of-type{display:none}
  .skyChart svg+svg{display:block}
- .isle[data-land="0"]{left:13%;top:60%}
- .isle[data-land="1"]{left:36%;top:34%}
- .isle[data-land="2"]{left:64%;top:62%}
- .isle[data-land="3"]{left:87%;top:34%}
- #modal .skyFarm .isle{width:min(24cqw,54cqh)}
- #modal .skyFarm .skyNest{width:min(10cqw,23cqh);top:46%}
+ .isle[data-land="0"]{left:13%}
+ .isle[data-land="1"]{left:36%}
+ .isle[data-land="2"]{left:64%}
+ .isle[data-land="3"]{left:87%}
+ #modal .skyFarm .skyNest{width:min(10cqw,23cqh)}
 }
 @media(max-height:525px),(max-width:355px){
  .isleName{font-size:12px;padding:3px 5px;gap:3px;border-width:1px}

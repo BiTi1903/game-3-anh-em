@@ -526,9 +526,9 @@ async function stats(){
  const games=Object.entries(s.games).sort(([,a],[,b])=>b.players-a.players);
  $('#view').innerHTML=`<div class="columns"><section class="overview"><h2>Người chơi</h2>
  ${[['Tất cả tài khoản',s.total],['Chơi trong 7 ngày qua',s.week],['Chơi trong 30 ngày qua',s.month],['Vàng đang có',s.coins],['Người nhiều vàng nhất',s.richest],['Kim cương đang có',s.gems]].map(([k,v])=>`<div class="line">${k} <strong>${number(v)}</strong></div>`).join('')}</section>
- <section><h2>14 ngày gần đây</h2><table class="figures"><thead><tr><th>Ngày</th><th>Người chơi</th><th>Tài khoản mới</th></tr></thead><tbody>
- ${s.days.map(d=>`<tr><th>${d.day.slice(8)}/${d.day.slice(5,7)}</th><td>${number(d.active)}</td><td>${number(d.joined)}</td></tr>`).join('')}</tbody></table>
- <p>Bắt đầu đếm từ bản này, nên những ngày trước đó là 0. Ngày tính theo giờ Việt Nam.</p></section>
+ <section><h2>14 ngày gần đây</h2><table class="figures"><thead><tr><th>Ngày</th><th>Người chơi</th><th>Tài khoản mới</th><th>Tổng vàng đầu ngày</th></tr></thead><tbody>
+ ${s.days.map(d=>`<tr><th>${d.day.slice(8)}/${d.day.slice(5,7)}</th><td>${number(d.active)}</td><td>${number(d.joined)}</td><td>${d.gold==null?'':number(d.gold)}</td></tr>`).join('')}</tbody></table>
+ <p>Bắt đầu đếm từ bản này, nên những ngày trước đó là 0. Ngày tính theo giờ Việt Nam. Tổng vàng ghi lại khi người đầu tiên chơi trong ngày.</p></section>
  <section><h2>Đã chơi từng mục</h2><table class="figures"><thead><tr><th>Mục</th><th>Số người</th><th>Tỉ lệ</th><th>Số ván</th></tr></thead><tbody>
  ${games.map(([k,g])=>`<tr><th>${esc(model.features[k])}</th><td>${number(g.players)}</td><td>${share(g.players)}</td><td>${g.matches==null?'':number(g.matches)}</td></tr>`).join('')}</tbody></table>
  <p>Số ván chỉ có ở các trò tính điểm xếp hạng.</p></section></div>`

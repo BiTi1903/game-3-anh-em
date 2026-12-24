@@ -33,15 +33,10 @@
 #gameChat :is(.gcHead,.gcPhrases,form){display:flex;align-items:center;gap:5px}
 #gameChat button{border-radius:12px;min-height:38px;background:#ffffff16;color:white;font:inherit}
 #gameChat button:active{transform:scale(.94);background:#357b9f}
-#gameChat .gcHead b{flex:1;padding-left:4px;color:#d9ffff;font-size:17px}
+#gameChat .gcHead b{flex:1;color:#d9ffff;font-size:17px}
 #gameChat .gcHead button{width:38px;border-radius:50%}
 #gameChat .gcMute[aria-pressed=false] .quietLine{display:none}
 #gameChat .gcMute[aria-pressed=true]{color:#ffdf73;background:#764937}
-#gameChat .gcFeed{
- display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
- gap:7px;padding:9px;background:#071c3f8f;border-radius:14px;color:#c0e6ff;
- font:650 15px/1.38 Nunito,sans-serif;overflow-wrap:anywhere
-}
 #gameChat .gcFeed div{
  flex:none;align-self:flex-start;display:flex;align-items:baseline;gap:6px;max-width:96%;
  padding:7px 11px;border-radius:13px 13px 13px 4px;background:#284977;color:white
@@ -50,7 +45,7 @@
 #gameChat .gcFeed .mine{align-self:flex-end;background:#076874;border-radius:13px 13px 4px 13px}
 #gameChat .mine b{color:#a8fff5}
 #gameChat .gcFeed span{min-width:0;white-space:pre-wrap}
-#gameChat .gcPhrases button{flex:1;min-height:38px;padding:3px 4px;background:#205078;color:#c0faff;font-size:13.5px}
+#gameChat .gcPhrases button{flex:1;min-height:38px;background:#205078;color:#c0faff;font-size:13.5px}
 #gameChat form input{
  flex:1;min-width:0;min-height:42px;background:#f3fbff;color:#13345b;
  padding:6px 10px;border-radius:13px;font:650 16px Nunito,sans-serif;user-select:text
@@ -77,8 +72,7 @@
 @media(max-width:650px){
  #duels .duelSide header button:first-child{padding-inline:5px;white-space:nowrap}
  #duels .duelSide header b{font-size:13px}
- #colorGame .hueBar{gap:4px;padding:4px 6px}
- #colorGame .hueTitle{min-width:0;flex-basis:46%}
+ #colorGame .hueTitle{flex-basis:46%}
  #colorGame .hueTitle b{font-size:13px}
 
  #colorGame .colorGrid{width:min(88vw,67dvh,500px)}
@@ -143,8 +137,8 @@
 /* Let both local and connected players reach every kitchen action. */
 #kitchen .panTop button{touch-action:manipulation}
 @media(max-width:530px){
- #kitchen .panTop{gap:3px;justify-content:space-between}
- #kitchen .panTop button{min-height:37px;min-width:32px;padding-inline:5px}
+ #kitchen .panTop{justify-content:space-between}
+ #kitchen .panTop button{padding-inline:5px}
  #kitchen #gameChatToggle{margin:0;flex-basis:37px}
 }
 @media(max-width:359px){

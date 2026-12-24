@@ -4,7 +4,7 @@ body{overscroll-behavior:none;-webkit-user-select:none;-webkit-text-size-adjust:
 input,textarea,.photo10 img,#bpResult img{-webkit-user-select:text;user-select:text}
 button,.stick,.mStick{-webkit-touch-callout:none}
 .gateLinks{display:flex;align-items:center;justify-content:space-evenly;gap:3px;margin:13px -6px -6px}
-#gate .gateLinks #installGame{margin:0;padding:0 7px;font:650 14px Nunito;color:#20557f;min-height:44px;white-space:nowrap;width:auto;gap:5px}
+#gate .gateLinks #installGame{margin:0;padding:0 7px;font:650 14px Nunito;min-height:44px;white-space:nowrap;width:auto;gap:5px}
 #gate .gateLinks #installGame{font-family:Nunito;color:#085ca0}
 #installGame svg{width:18px}
 #installGuide{width:min(92vw,396px);background:var(--paper);border:0;max-height:89dvh}
@@ -47,12 +47,12 @@ button,.stick,.mStick{-webkit-touch-callout:none}
  #hud{left:max(2%,calc(var(--safe-l) + 6px));right:max(2%,calc(var(--safe-r) + 6px));top:max(1.9%,calc(var(--notch) + 5px))}
  #battle{--ctl:clamp(80px,min(26vw,22dvh),125px);--ctl-y:max(4dvh,calc(var(--home) + 12px),var(--host-space,0px));--off-l:max(4vw,calc(var(--safe-l) + 10px));--off-r:max(4vw,calc(var(--safe-r) + 10px))}
  .largeTouch #battle{--ctl:clamp(96px,min(32vw,27dvh),151px)}
- #battle .stick{width:var(--ctl);bottom:var(--ctl-y);touch-action:none;background:#102f5866;border:3px solid #ffffffcf}
+ #battle .stick{width:var(--ctl);bottom:var(--ctl-y);background:#102f5866;border:3px solid #ffffffcf}
  #battle #touchMove{left:var(--off-l)}
  #battle #touchAim{right:var(--off-r)}
  #battle .stick:active{border-color:white;background:#0f255391}
  #battle .stick i{width:49%;pointer-events:none}
- #battle #touchAim i{background:#ffc037;font-size:19px}
+ #battle #touchAim i{font-size:19px}
  #battle #touchMove i{background:#2e97eb}
  #battle #touchMove i:after{content:"";width:38%;aspect-ratio:1;border-radius:50%;border:2px solid #fff9}
  #battle #ammo{bottom:var(--ctl-y);font-size:14px;white-space:nowrap;padding:.55em .76em}

@@ -52,7 +52,7 @@ body #modal.custom10{
 body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,22vmin,148px)}
 #battle #touchAim{background:#eb475e83;border:3px solid #ffddd7}
 #battle #touchAim i{background:#e73f54}
-.offline3 :is(.seatPicker,[data-act=duel],[data-act=join],[data-act=invite],#groupCamera,[data-act=groupPhoto],[data-k=chat]){display:none!important}
+.offline3 :is(.seatPicker,[data-act=duel],[data-act=join],[data-act=invite],[data-act=groupPhoto],[data-k=chat]){display:none!important}
 @media(max-height:355px) and (orientation:landscape){#modal .closet{grid-template-columns:32% minmax(0,1fr)}}
 .offline3 [data-k=group]{display:none}
 @media(max-height:540px){#battle .stick{display:grid}}

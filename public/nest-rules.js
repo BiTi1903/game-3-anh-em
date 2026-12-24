@@ -139,7 +139,6 @@ export function placed(home){const out={};for(const it of home.items)out[it.id]=
 // ---- What a profile holds --------------------------------------------------
 export const freeSkin=key=>!skins[key[0]]?.[key.slice(1)]?.price;
 // A finish that only a guest gives. Its price is there for the cosy points.
-export const onlyGift=key=>!!skins[key[0]]?.[key.slice(1)]?.only;
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);

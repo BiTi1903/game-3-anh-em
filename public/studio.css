@@ -6,17 +6,16 @@
 #kitchen{--toolbar:calc(var(--top,10px) + 46px);background:#284d51}
 #kitchen .panorama{top:var(--toolbar);height:calc(100% - var(--toolbar))}
 #kitchen .panDot,#kitchen .aimName{top:calc(50% + var(--toolbar) / 2)}
-#kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:76%;text-align:center;text-wrap:balance;font:850 clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
+#kitchen .aimName{position:absolute;left:50%;max-width:76%;text-align:center;text-wrap:balance;font:850 clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
 #modal.panSheet .board3.zoomGrid{width:max(408px,100%)}
 #modal.panSheet .boardHint{flex-wrap:wrap;gap:5px}
 #modal.panSheet .boardHint span{flex:1 0 95px}
 #modal.panSheet .boardHint button{min-height:36px;padding-inline:6px}
 #kitchen .aimName{translate:-50% calc(-100% - 12px)}
-#kitchen .panTop button{min-width:36px;min-height:36px}
 #modal.closetView #categories10{grid-template-columns:.76fr 1.25fr .8fr .8fr 1.22fr;gap:4px}
-#modal.closetView #categories10 button{min-width:0;white-space:nowrap;font-size:clamp(12px,2.8vw,15px);min-height:44px;padding:3px 0}
+#modal.closetView #categories10 button{min-width:0;white-space:nowrap;min-height:44px;padding:3px 0}
 #modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
-#modal.closetView #types10 button{flex:1 0 auto;white-space:nowrap;min-width:62px;height:39px;padding-inline:10px;scroll-snap-align:center}
+#modal.closetView #types10 button{white-space:nowrap;height:39px;scroll-snap-align:center}
 #modal.custom10 #swatch10 button.set{outline:2px solid #ed9a15;outline-offset:-2px}
 #modal #swatch10 [data-room=outfits][data-state=sale] small:before{content:"";display:inline-block;width:7px;height:7px;background:#c27705;border-radius:2px;box-shadow:0 -3px 0 -1px #fff1c8,0 -4px 0 -1px #c27705;margin-right:3px}
 #modal.custom10 .mirror button[data-room=photo]{right:5px;bottom:5px;width:38px;height:38px;min-width:0;padding:6px;border-radius:50%}
@@ -68,20 +67,19 @@
 #modal.custom10 #swatch10.looks small{margin-top:2px;padding:2px 4px}
 #modal.custom10 #types10 strong{align-self:center;color:#574178;font-size:14px;flex:1;white-space:nowrap;text-align:center}
 #modal.custom10 #types10 [data-room=return]{flex:0 0 auto}
-#modal.custom10 .mirror small{left:6px;translate:0;pointer-events:none}
+#modal.custom10 .mirror small{translate:0;pointer-events:none}
 #modal.custom10 .mirror b{max-width:52%;font-size:12px}
 @media(orientation:landscape) and (max-height:420px){
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{height:clamp(92px,29dvh,115px)}
  #modal.custom10 .mirror b{max-width:45%;font-size:12px;padding:5px}
 }
-#modal.custom10 .mirror [data-room=previewHero]{top:auto;bottom:5px;right:51px;padding:5px 10px;background:#42296b;color:white;min-height:35px}
+#modal.custom10 .mirror [data-room=previewHero]{top:auto;color:white;min-height:35px}
 #modal.custom10 .mirror button[hidden],#modal.custom10 .chooseHands[hidden]{display:none}
 #modal.custom10 .wardBuy strong{align-self:center;font-size:13px;color:#4b336b}
 #modal.custom10 #swatch10.looks button[data-state=owned]:not(.set){background:#e7f9f5}
 #modal.custom10 #swatch10.looks button.set:not([hidden]){background:#fff2d1}
 #modal.custom10 #swatch10.looks button>span{min-height:30px}
 @media(max-width:360px),(orientation:landscape) and (max-height:420px){
- #modal.custom10 .mirror [data-room=previewHero]{font-size:12px;padding:3px 6px;right:46px}
  #modal.custom10 .mirror:has([data-room=previewHero]) small{font-size:12px;padding:5px}
 }
 /* A lit cyclorama and low oval plinth behind the transparent avatar. */
