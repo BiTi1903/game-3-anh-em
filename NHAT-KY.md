@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Vườn Hộ Vệ: hai dạng cây, cốt truyện, nhà kính ở sảnh, Viễn chinh (PR 42)
+## 24/12/2026 · Vườn Hộ Vệ: hai dạng cây, cốt truyện, nhà kính ở sảnh, Viễn chinh (PR 43)
 
 Làm giai đoạn 4 và 5 của bản review.
 
