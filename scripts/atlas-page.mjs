@@ -16,7 +16,7 @@ export async function atlasPage(draw,{webgl=false}={}){
   await page.route('**/*',async r=>{
    const url=r.request().url(),file=resolve(dir,url.slice(origin.length));
    if(url===origin)return r.fulfill({contentType:'text/html',body:'<body></body>'});
-   if(!url.startsWith(origin)||!file.startsWith(dir+sep)||!(webgl?/\.(js|webp)$/:/\.js$/).test(file))return r.abort();
+   if(!url.startsWith(origin)||!file.startsWith(dir+sep)||!(webgl?/\.(js|webp|bin)$/:/\.js$/).test(file))return r.abort();
    return r.fulfill({contentType:file.endsWith('.js')?'application/javascript':'image/webp',body:await readFile(file)})
   });
   await page.goto(origin);

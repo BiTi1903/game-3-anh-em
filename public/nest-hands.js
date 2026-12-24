@@ -1,0 +1,168 @@
+import {items} from './nest-data.js';
+import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
+// The hands of the builder: where a piece settles when it is let go, and what a
+// drag over the ground builds or takes away. No drawing here.
+export const step=.25;
+const snap=(v,s=step)=>Math.round(v/s)*s,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+export const headOf=it=>items[it.id].h*it.s/100;
+// Small things that stand on a piece travel with it.
+export function ridersOf(home,it){
+ const top=it.y+items[it.id].top*it.s/100;
+ return items[it.id].top?home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='t'&&Math.abs(o.y-top)<.08&&covers(it,o.x,o.z,.05)):[]
+}
+const place=it=>({x:it.x,z:it.z,y:it.y,r:it.r,s:it.s});
+export const spotOf=place;
+// Move the riders from where the piece was to where it is now.
+export function carry(riders,was,it){
+ const turn=(it.r-was.r)*Math.PI/180,c=Math.cos(turn),n=Math.sin(turn),k=it.s/was.s,top=items[it.id].top;
+ for(const o of riders){
+  const dx=(o.x-was.x)*k,dz=(o.z-was.z)*k;
+  o.x=it.x+dx*c+dz*n;o.z=it.z-dx*n+dz*c;o.r=(o.r+it.r-was.r+720)%360;o.y=it.y+top*it.s/100
+ }
+}
+// A piece on the floor: a quarter-metre grid, flush with a wall or with the
+// piece beside it. `free` turns the help off.
+export function settle(home,it,x,z,{free=false,lot}={}){
+ const q=items[it.id];
+ if(it.id==='stairs'){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
+ else{
+  it.x=snap(x,free?.05:step);it.z=snap(z,free?.05:step);
+  if(!free&&(q.kind==='f'||q.kind==='r')&&it.r%90===0){
+   const p=footprint(it);let bx=.32,bz=.32,nx=it.x,nz=it.z;
+   for(const w of home.floors[it.f].walls.values())for(const side of [-1,1]){
+    if(w.d){
+     if(z+p.deep<=w.z+.05||z-p.deep>=w.z+.95)continue;
+     const to=w.x+side*(thick/2+p.half),off=Math.abs(to-x);if(off<bx){bx=off;nx=to}
+    }else{
+     if(x+p.half<=w.x+.05||x-p.half>=w.x+.95)continue;
+     const to=w.z+side*(thick/2+p.deep),off=Math.abs(to-z);if(off<bz){bz=off;nz=to}
+    }
+   }
+   if(q.kind==='f')for(const o of home.items){
+    if(o===it||o.f!==it.f||items[o.id].kind!=='f'||o.r%90)continue;
+    const n=footprint(o),dx=Math.abs(o.x-x),dz=Math.abs(o.z-z);
+    if(dz<Math.max(n.deep,p.deep)*.8)for(const side of [-1,1]){const to=o.x+side*(n.half+p.half),off=Math.abs(to-x);if(off<Math.min(bx,.16)){bx=off;nx=to}}
+    if(dx<Math.max(n.half,p.half)*.8)for(const side of [-1,1]){const to=o.z+side*(n.deep+p.deep),off=Math.abs(to-z);if(off<Math.min(bz,.16)){bz=off;nz=to}}
+   }
+   it.x=nx;it.z=nz
+  }
+ }
+ if(lot){const edgeX=lot.w/2-.1,edgeZ=lot.d/2-.1;it.x=clamp(it.x,-edgeX,edgeX);it.z=clamp(it.z,-edgeZ,edgeZ)}
+ return it
+}
+// A piece on a wall. `hit` names the wall, its side, a point along it and a height.
+export function hang(it,{w,side,at,y},free=false){
+ const q=items[it.id],tall=headOf(it),out=(side==='b'?1:-1)*thick/2;
+ it.r=w.d?side==='b'?90:270:side==='b'?0:180;
+ const along=snap(at,free?.05:step);
+ if(w.d){it.x=w.x+out;it.z=along}else{it.z=w.z+out;it.x=along}
+ let high=y-tall/2;if(!free&&q.up&&Math.abs(high-q.up)<.14)high=q.up;
+ it.y=clamp(snap(high,.05),0,Math.max(0,wallHigh-tall));return it
+}
+export const onCeiling=it=>{it.y=Math.max(0,wallHigh-headOf(it));return it};
+// The wall square that holds a piece.
+export function wallBehind(home,it){
+ const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;
+ return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
+}
+// Why a piece can't stand here, or '' when it can.
+export function trouble(home,it,level){
+ const lot=lotOf(level),q=items[it.id],x=Math.floor(it.x),z=Math.floor(it.z);
+ if(!inLot(lot,x,z)&&q.kind!=='w')return 'Chỗ này nằm ngoài khu đất.';
+ if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
+ if(q.kind==='w')return wallBehind(home,it)?'':'Món này cần một bức tường.';
+ if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
+ return ''
+}
+const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.abs(a.x-b.x)<p.half+q.half&&Math.abs(a.z-b.z)<p.deep+q.deep};
+// The nearest open spot around a point, so that a new piece never lands in
+// another. It looks in the room of that point first, then in any room, then in
+// the garden. Only a full home puts a piece through a wall.
+// `front` points at the camera, so that a piece for the garden lands in sight.
+export function openSpot(home,it,x,z,level,front){
+ const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
+ const turns=it.id==='stairs'?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
+ // What is taller than a storey belongs under the sky.
+ const garden=c=>c.every(q=>q&&!q.inside),yard={x,z};if(front)for(let n=0;n<24&&rooms.at(yard.x,yard.z)?.inside;n++){yard.x+=front.x*.5;yard.z+=front.z*.5}
+ const passes=[...items[it.id].h*it.s/100>storey+.1?[garden]:[],c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),garden,()=>true],from={x,z};
+ for(const fits of passes)for(let ring=0;ring<30;ring++){
+  if(!ring)({x,z}=fits===garden?yard:from);
+  let best=null,far=1e9;
+  for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++)for(const r of turns){
+   if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;
+   settle(home,Object.assign(tried,{r}),x+a*.5,z+b*.5,{lot});
+   const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
+   if(trouble(home,tried,level)||corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))||!fits(corners.map(c=>rooms.at(...c)))||items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))continue;
+   const d=Math.hypot(tried.x-x,tried.z-z);if(d<far){far=d;best={x:tried.x,z:tried.z,r:tried.r}}
+  }
+  if(best)return Object.assign(it,best)
+ }
+ return settle(home,it,x,z,{lot})
+}
+// A free place on the nearest table or shelf.
+export function openTop(home,it,x,z){
+ const small=footprint(it),list=[];
+ for(const o of home.items){
+  const q=items[o.id];if(!q.top||o.f!==it.f||o===it)continue;
+  const y=o.y+q.top*o.s/100,p=footprint(o),on=home.items.filter(t=>t!==it&&items[t.id].kind==='t'&&t.f===o.f&&Math.abs(t.y-y)<.08&&covers(o,t.x,t.z,.05));
+  for(let a=-3;a<=3;a++)for(let b=-1;b<=1;b++){
+   const u=a/3*Math.max(0,p.w-small.w),v=b*Math.max(0,p.d-small.d),c=Math.cos(p.a),s=Math.sin(p.a),px=o.x+u*c+v*s,pz=o.z-u*s+v*c;
+   if(on.some(t=>{const n=footprint(t,-.01);return Math.abs(t.x-px)<n.half+small.half&&Math.abs(t.z-pz)<n.deep+small.deep}))continue;
+   list.push({x:px,z:pz,y,far:Math.hypot(px-x,pz-z)+Math.abs(a)*.02})
+  }
+ }
+ const best=list.sort((a,b)=>a.far-b.far)[0];
+ if(best&&best.far<7){it.x=best.x;it.z=best.z;it.y=best.y;return true}
+ return false
+}
+// A free stretch of wall. `tall` says which walls stand in full view.
+export function openWall(home,it,x,z,tall){
+ const p=footprint(it),hung=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='w'),list=[];
+ for(const w of home.floors[it.f].walls.values()){
+  if(!tall(w))continue;
+  for(const side of ['a','b']){
+   const trial=hang({...it},{w,side,at:(w.d?w.z:w.x)+.5,y:items[it.id].up+headOf(it)/2});
+   // It must face the point the player looks at.
+   if((w.d?x-w.x:z-w.z)*(side==='b'?1:-1)<=0)continue;
+   const hits=hung.some(o=>o.r===trial.r&&Math.abs((w.d?o.x-trial.x:o.z-trial.z))<.1&&Math.abs(w.d?o.z-trial.z:o.x-trial.x)<p.w+footprint(o).w&&o.y<trial.y+headOf(trial)&&trial.y<o.y+headOf(o));
+   list.push({trial,far:Math.hypot(trial.x-x,trial.z-z)+(hits?20:0)+(w.o?6:0)})
+  }
+ }
+ const best=list.sort((a,b)=>a.far-b.far)[0]?.trial;
+ if(best){for(const k of ['x','y','z','r'])it[k]=best[k];return true}
+ return false
+}
+
+// ---- Building ---------------------------------------------------------------
+export const span=(a,b)=>({x1:Math.min(a.x,b.x),z1:Math.min(a.z,b.z),x2:Math.max(a.x,b.x)+1,z2:Math.max(a.z,b.z)+1});
+export const canCarry=(home,f,{x1,z1,x2,z2})=>{for(let x=x1;x<x2;x++)for(let z=z1;z<z2;z++)if(!carried(home,f,x,z))return false;return true};
+export function layFloor(home,f,{x1,z1,x2,z2},tile){for(let x=x1;x<x2;x++)for(let z=z1;z<z2;z++)setTile(home,f,x,z,tile)}
+// Walls right round a rectangle and a floor inside. Walls that are there stay.
+export function layRoom(home,f,box,{tile=0,paper=0,face=0}={}){
+ const {x1,z1,x2,z2}=box,at=home.floors[f].walls;layFloor(home,f,box,tile);
+ const side=(x,z,d,key)=>{const old=at.get(edge(x,z,d));old?old[key]=paper:setWall(home,f,x,z,d,{a:face,b:face,[key]:paper})};
+ for(let x=x1;x<x2;x++){side(x,z1,0,'b');side(x,z2,0,'a')}
+ for(let z=z1;z<z2;z++){side(x1,z,1,'b');side(x2,z,1,'a')}
+}
+// The straight run of wall between two corners of the grid.
+export function wallRun(a,b){
+ const flat=Math.abs(b.x-a.x)>=Math.abs(b.z-a.z),out=[];
+ if(flat)for(let x=Math.min(a.x,b.x);x<Math.max(a.x,b.x);x++)out.push([x,a.z,0]);
+ else for(let z=Math.min(a.z,b.z);z<Math.max(a.z,b.z);z++)out.push([a.x,z,1]);
+ return out
+}
+export function layWall(home,f,run,paper=0){let n=0;for(const [x,z,d] of run)if(!home.floors[f].walls.has(edge(x,z,d))){setWall(home,f,x,z,d,{a:paper,b:paper});n++}return n}
+export function wipe(home,f,{x1,z1,x2,z2},{tiles=true}={}){
+ const at=home.floors[f];let n=0;
+ for(const [k,w] of at.walls)if(w.d?w.x>=x1&&w.x<=x2&&w.z>=z1&&w.z<z2:w.z>=z1&&w.z<=z2&&w.x>=x1&&w.x<x2)at.walls.delete(k)&&n++;
+ if(tiles)for(let x=x1;x<x2;x++)for(let z=z1;z<z2;z++)if(at.tiles.delete(cell(x,z)))n++;
+ return n
+}
+export const upstairsFalls=(home,level)=>home.floors.slice(1,lotOf(level).floors).some((q,i)=>[...q.tiles.values()].some(t=>!carried(home,i+1,t.x,t.z)));
+// Pieces whose wall or floor is gone go back to the store room.
+export function sweep(home,level){
+ const lost=home.items.filter(it=>trouble(home,it,level));
+ if(lost.length)home.items=home.items.filter(it=>!lost.includes(it));
+ return lost
+}
+export {addItem,between,groundAt};

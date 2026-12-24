@@ -1,0 +1,187 @@
+// Builds, furnishes and walks through a home of Tổ Ấm by touch on the built
+// page, with the renderer that needs no GPU. Run after build:github.
+import {after,before,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {launchBrowser,home,localRoutes} from './local-pages.mjs';
+import {items,levels,nestPay} from '../public/nest-data.js';
+import {packs} from '../public/nest-rules.js';
+import {sets} from '../public/nest-treasure.js';
+
+let browser;
+before(async()=>{browser=await launchBrowser()});
+after(async()=>{await browser?.close()});
+const shots=process.env.SHOTS;
+async function open(t,viewport,save={}){
+ const page=await browser.newPage({viewport,isMobile:viewport.width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
+ page.on('pageerror',e=>errors.push(e.stack));
+ t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
+ page.setDefaultTimeout(9000);
+ await localRoutes(page);
+ await page.addInitScript(save=>{
+  if(!localStorage.getItem('anh3.d1.local.v1'))localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Bé Mây',graphics:'speed',xp:900,coins:4000,gems:30,...save}))
+ },save);
+ await page.goto(home+'?may=1');
+ await page.waitForSelector('#islandLoad',{state:'detached'});
+ await page.locator('#nest').tap();
+ await page.waitForSelector(save.nest?'.nsDock button':'.nsStart');
+ return page
+}
+const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
+const snap=(page,name)=>shots&&page.screenshot({path:shots+'/nest-'+name+'.png'});
+const at=(page,x,y,z)=>page.evaluate(p=>{const q=document.querySelector('.nsView').pointOf(...p);return [q.x,q.y]},[x,y,z]);
+const still=page=>page.waitForTimeout(900);
+const drag=async(page,a,b)=>{await page.mouse.move(...a);await page.mouse.down();for(let i=1;i<=6;i++)await page.mouse.move(a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6);await page.mouse.up()};
+// A list that has just scrolled gets one drawn frame before the finger lands.
+const press=async(page,q)=>{const el=page.locator(q).first();await el.scrollIntoViewIfNeeded();await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));await el.tap()};
+// Parts that leave the screen, are hard to hit, have small words or cut them off.
+const faults=page=>page.evaluate(()=>{
+ const bad=[],W=innerWidth,H=innerHeight;
+ for(const el of document.querySelectorAll('.nest button,.nest a.go,.nest .nsHint,.nest .nsHome')){
+  if(!el.checkVisibility())continue;
+  const r=el.getBoundingClientRect(),row=el.closest('.nsTabs,.nsNeeds,.nsDots,.nsList,.nsBody,.nsStart'),name=(el.getAttribute('aria-label')||el.textContent).slice(0,30);
+  if(!row&&(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1))bad.push('off '+name);
+  if(el.matches('button,a')&&(r.width<43.5||r.height<43.5)&&!el.matches('.nsBrush'))bad.push('small '+name+' '+Math.round(r.width)+'x'+Math.round(r.height));
+  if(el.scrollWidth>el.clientWidth+1&&!el.querySelector('b'))bad.push('cut '+name)
+ }
+ for(const el of document.querySelectorAll('.nest *'))if(el.checkVisibility()&&[...el.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&parseFloat(getComputedStyle(el).fontSize)<12)bad.push('tiny '+el.textContent.slice(0,20));
+ return bad
+});
+
+test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
+ const p=await open(t,{width:390,height:844});
+ assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
+ await press(p,'[data-pack="0"]');await press(p,'.nsSheet [data-do=shut]');await still(p);await snap(p,'walk');
+ // The guest of the day leaves gold once.
+ const gift=await p.locator('.nsVisitor').innerText();assert.match(gift,/ghé chơi/);await press(p,'.nsVisitor');
+ assert.ok(await p.locator('.nsVisitor').isHidden());let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
+ assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành[\s\S]*Mua/);await snap(p,'ghost');
+ await press(p,'[data-tool=color]');await press(p,'[data-tint="5"]');await press(p,'[data-do=buy]');
+ s=await saved(p);assert.equal(s.coins,start-items.armchair.price);assert.equal(s.nest.own.armchair,1);
+ await press(p,'[data-tool=done]');await p.waitForTimeout(1100);
+ s=await saved(p);const chair=s.nest.plan.i.find(r=>r[0]==='armchair');assert.ok(chair&&chair[6]===5);
+ // Pick it up again, drag it, then undo.
+ await still(p);await p.touchscreen.tap(...await at(p,chair[2]/100,.45,chair[3]/100));assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành/);
+ await still(p);await drag(p,await at(p,chair[2]/100,.4,chair[3]/100),await at(p,chair[2]/100-1,.4,chair[3]/100+.5));await p.waitForTimeout(1100);
+ const moved=(await saved(p)).nest.plan.i.find(r=>r[0]==='armchair');assert.notDeepEqual(moved.slice(2,4),chair.slice(2,4));
+ await press(p,'[data-do=undo]');await p.waitForTimeout(1100);assert.deepEqual((await saved(p)).nest.plan.i.find(r=>r[0]==='armchair'),chair);
+ // Put away: it waits in the store room at no cost.
+ await still(p);await p.touchscreen.tap(...await at(p,chair[2]/100,.45,chair[3]/100));await press(p,'[data-tool=store]');await press(p,'[data-tab=kho]');
+ assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/);await p.waitForTimeout(1000);
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=deco]');
+ assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/)
+});
+
+test('Rooms, doors, paper and floors are drawn by finger and can be undone',async t=>{
+ const p=await open(t,{width:844,height:390},{nest:{start:0,day:'x'}});
+ await press(p,'[data-mode=build]');await still(p);
+ const walls=async()=>{await p.waitForTimeout(1100);const s=await saved(p);return s.nest.plan.f[0].w.length/6},first=(await saved(p)).nest.plan?.f[0].w.length/6||0;
+ await drag(p,await at(p,-4.5,0,1.5),await at(p,-2.5,0,2.5));const room=await walls();assert.ok(room>first+4,'a room adds walls');await snap(p,'room');
+ await press(p,'[data-tab=door]');await press(p,'[data-skin=o1]');await p.touchscreen.tap(...await at(p,-3.5,.2,3));await p.waitForTimeout(1100);
+ let w=(await saved(p)).nest.plan.f[0].w,i=0;for(;i<w.length;i+=6)if(w[i]===-4&&w[i+1]===3&&w[i+2]===0)break;assert.equal(w[i+5],1);
+ await press(p,'[data-tab=erase]');await p.touchscreen.tap(...await at(p,-4.5,.2,3));assert.equal(await walls(),room-1);
+ await press(p,'[data-do=undo]');assert.equal(await walls(),room);
+ // A paper is bought once, then covers the whole room.
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');assert.ok(await p.locator('[data-do=buySkin]').isVisible());await snap(p,'paint');await press(p,'[data-do=buySkin]');
+ await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);
+ const s=await saved(p);assert.ok(s.nest.skins.includes('w12'));w=s.nest.plan.f[0].w;let n=0;for(let i=0;i<w.length;i+=6)if(w[i+3]===12||w[i+4]===12)n++;assert.ok(n>10,'the room has the paper');
+ await press(p,'[data-tab=f]');await press(p,'[data-skin=f3]');await p.touchscreen.tap(...await at(p,-1.5,0,-.2));await p.waitForTimeout(1100);
+ assert.ok((await saved(p)).nest.plan.f[0].t.filter((v,i)=>i%3===2&&v===3).length>20);
+ // The roof covers the new outline.
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-skin=r1]');await press(p,'[data-roof="3"]');await still(p);await snap(p,'roof');await p.waitForTimeout(400);
+ assert.deepEqual((await saved(p)).nest.plan.r,[1,3])
+});
+
+test('A guest gets a room, pays with gold and leaves a gift',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:{start:1,day:'x'}});const before=await saved(p);
+ await press(p,'[data-mode=jobs]');await snap(p,'orders');await press(p,'[data-job="0"]');await press(p,'.nsSheet footer .go');await still(p);
+ assert.ok(await p.locator('[data-do=deliver]').isDisabled());
+ for(const id of ['bed1','lampfloor','rugr']){await press(p,'[data-item='+id+']');await press(p,'[data-tool=done]')}
+ assert.ok(await p.locator('[data-do=deliver]').isEnabled());await still(p);await snap(p,'job');
+ await press(p,'[data-do=deliver]');assert.match(await p.locator('.nsThanks').innerText(),/Gấu bông/);await snap(p,'thanks');
+ const s=await saved(p);assert.equal(s.nest.jobs[1],1);assert.equal(s.xp-before.xp>=nestPay.job+nestPay.star,true);assert.ok(s.coins>=before.coins+nestPay.jobGold+nestPay.starGold);
+ await press(p,'[data-do=leaveJob]');await p.waitForSelector('[data-mode=walk]');await press(p,'[data-mode=deco]');assert.match(await p.locator('[data-item=bear]').textContent(),/Có/)
+});
+
+test('A cosy home grows, gets a second floor and stairs',async t=>{
+ const p=await open(t,{width:1280,height:720},{coins:30000,nest:{start:0,level:2,day:'x',own:{fountain:1,gazebo:1},plan:{...packs[0].plan,i:[...packs[0].plan.i,['fountain',0,550,430,0,0,0,100,0],['gazebo',0,-520,430,0,0,0,100,0]]},shine:Object.fromEntries(Object.keys(packs[0].own).map(k=>[k,2]))}});
+ await press(p,'.nsHome');const text=await p.locator('.nsSheet').innerText();assert.match(text,/Nhà hai tầng/);await snap(p,'grow');
+ assert.equal(await p.locator('[data-do=levelUp]').count(),1,text);await press(p,'[data-do=levelUp]');await p.waitForTimeout(300);
+ let s=await saved(p);assert.equal(s.nest.level,3);assert.equal(s.coins,30000-levels[2].cost);await snap(p,'grown');if(await p.locator('.nsVeil').isVisible())await press(p,'.nsSheet [data-do=shut]');
+ await press(p,'[data-mode=build]');await press(p,'[data-do=floor]');await still(p);await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
+ await press(p,'[data-mode=deco]');await press(p,'[data-do=floor]');await press(p,'[data-tab=khach]');await p.locator('[data-item=stairs]').scrollIntoViewIfNeeded();await press(p,'[data-item=stairs]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await still(p);await snap(p,'stairs');
+ s=await saved(p);assert.ok(s.nest.plan.f[1].t.length>=100&&s.nest.plan.i.some(r=>r[0]==='stairs'));
+ await press(p,'[data-mode=walk]');await press(p,'[data-do=floor]');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T2');await still(p);await snap(p,'upstairs')
+});
+
+test('Kho báu opens one rare piece after another and gives the last one',async t=>{
+ const [candy,fair]=sets,ordinary=Object.keys(items).filter(id=>items[id].level===1),own={...packs[0].own};
+ for(const id of ordinary)if(Object.keys(own).length<candy.steps[0].need-1&&id!=='armchair')own[id]??=1;
+ const p=await open(t,{width:390,height:844},{coins:60000,nest:{start:0,level:candy.level,day:'x',own}}),[first,second]=candy.ids;
+ // One kind of furniture short: the first piece shows how far it is.
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=bau]');await p.waitForTimeout(400);await snap(p,'treasury');
+ assert.equal(await p.locator('.nsSet').count(),sets.length);assert.match(await p.locator('[data-set='+fair.id+']').innerText(),new RegExp('cấp '+fair.level));
+ await press(p,'[data-set='+candy.id+']');assert.equal(await p.locator('.nsLadder li').count(),8);assert.equal(await p.locator('.nsLadder [data-take]').count(),0);
+ assert.match(await p.locator('.nsLadder .next').innerText(),new RegExp(candy.steps[0].need-1+'/'+candy.steps[0].need));await press(p,'.nsSheet [data-do=shut]');
+ // Buying one more kind opens it, and says so.
+ await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await p.waitForTimeout(1100);
+ assert.ok(await p.locator('[data-tab=bau] em').count()&&await p.locator('[data-mode=deco] em').count());
+ const before=await saved(p);await press(p,'[data-tab=bau]');await press(p,'[data-set='+candy.id+']');await press(p,'[data-take='+first+']');await p.waitForTimeout(600);await snap(p,'found');
+ let s=await saved(p);assert.equal(s.coins,before.coins-items[first].price);assert.equal(s.nest.own[first],1);
+ await press(p,'.nsSheet [data-place='+first+']');await press(p,'[data-tool=done]');await p.waitForTimeout(1100);s=await saved(p);assert.ok(s.nest.plan.i.some(r=>r[0]===first));
+ await press(p,'[data-set='+candy.id+']');assert.equal(await p.locator('[data-take='+second+']').count(),0);assert.equal(await p.locator('.nsLadder .next').count(),1);
+ // The eighth piece is a gift for whoever has the other seven, once.
+ await p.evaluate(ids=>{const s=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));for(const id of ids)s.nest.own[id]=1;sessionStorage.whole=JSON.stringify(s)},candy.ids.slice(0,7));
+ const whole=JSON.parse(await p.evaluate(()=>sessionStorage.whole)),q=await open(t,{width:844,height:390},whole),prize=candy.ids[7];
+ await press(q,'[data-mode=deco]');await press(q,'[data-tab=bau]');await press(q,'[data-set='+candy.id+']');await press(q,'[data-take='+prize+']');await q.waitForTimeout(600);await snap(q,'prize');
+ s=await saved(q);assert.deepEqual([s.coins,s.nest.own[prize]],[whole.coins,1]);assert.match(await q.locator('.nsSheet h2').innerText(),/Đủ bộ/);
+ await press(q,'.nsSheet [data-place='+prize+']');assert.ok(await q.locator('[data-tool=copy]').isDisabled())
+});
+
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('Every panel fits a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{coins:20000,nest:{start:2,level:3,own:{...packs[2].own,...Object.fromEntries(sets[0].ids.slice(0,7).map(id=>[id,1]))}}}),name=width+'x'+height,seen=[];
+ const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
+ await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=color]');await look('color');await press(p,'[data-tool=size]');await look('size');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=star]');await look('star');await press(p,'[data-tool=done]');
+ await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
+ await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
+ await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
+ await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
+ await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
+});
+
+// A hard guest: the ranks, the letter with every wish, building in their house,
+// and a room that is still there after a visit home and a reload.
+const stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
+ const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
+ // A finish that no shop sells names its guest.
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w33]');await look('gift');assert.match(await p.locator('.nsBuy').innerText(),/Phòng ngủ đáy biển/);assert.equal(await p.locator('[data-do=buySkin]').count(),0);
+ await press(p,'[data-do=vip]');await look('ranks');
+ assert.equal(await p.locator('.nsRank').count(),6);assert.equal(await p.locator('.nsRank.shut').count(),2);assert.equal(await p.locator('.nsRank [data-job]').count(),6);
+ await p.locator('.nsRank').nth(3).scrollIntoViewIfNeeded();await look('later');await p.locator('.nsRank').nth(5).scrollIntoViewIfNeeded();await look('last');
+ await press(p,'[data-guests=""]');await look('everyday');await press(p,'[data-guests=vip]');
+ await press(p,'[data-job="36"]');await look('brief');assert.equal(await p.locator('.nsWishes').first().locator('li').count(),3);await press(p,'.nsSheet footer .go');await look('room');
+ // Draw a bedroom, leave, and find it again after a reload.
+ await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
+ await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await p.waitForTimeout(1100);await look('deco');
+ const walls=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1'))?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
+ await press(p,'[data-do=back]');await p.waitForSelector('[data-mode=jobs]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');
+ assert.match(await p.locator('[data-job="36"]').innerText(),/Làm tiếp/);await press(p,'[data-job="36"]');await look('again');assert.equal(await walls(),n);
+ await press(p,'[data-do=restart]');await press(p,'[data-do=restart]');await p.waitForTimeout(200);assert.equal(await p.locator('[data-do=restart]').count(),0);
+ assert.deepEqual(seen,[])
+});
+
+test('A finished hard room pays, gives its finish and brings the next guest',async t=>{
+ const {jobs}=await import('../public/nest-data.js'),{encode}=await import('../public/nest-rules.js'),{furnish}=await import('../tests/nest-builder.mjs');
+ let made;for(let seed=1;made?.mark.stars!==3;seed++)made=furnish(jobs[24],{seed,tries:500});
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)}}),before=await saved(p);
+ await p.evaluate(plan=>localStorage.setItem('anh3.nest.orders.v1',JSON.stringify([{who:'Bé Mây',i:24,plan}])),encode(made.home));
+ await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="24"]');await press(p,'.nsSheet footer .go');await still(p);await snap(p,'vip-done');
+ await press(p,'[data-do=deliver]');const text=await p.locator('.nsThanks').innerText();assert.match(text,/Giấy dán cành anh đào/);assert.match(text,/Gánh phở khuya/);await snap(p,'vip-thanks');
+ const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
+ await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('.nsBuy').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
+ assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1')).length),0)
+});

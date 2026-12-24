@@ -2,6 +2,51 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Tổ Ấm: Khách quý, 24 đơn khó và 42 mẫu hoàn thiện hiếm (PR 54)
+
+Chủ game muốn thêm đồ xịn mở khóa khó hơn, mở dần dần, đồ đẹp nằm ở mốc khó, và chạy thêm một luồng song song với Kho báu. PR này nối vào nhánh của PR 53, chưa lên game thật.
+
+- **Khách quý** là tab mới trong Đơn khách, có sáu hạng, mỗi hạng bốn đơn: Khách phương xa (nhà cấp 4, 20 sao), sành điệu (cấp 5, 34 sao), kỳ lạ (cấp 6, 48 sao), quyền quý (cấp 7, 62 sao), hoàng gia (cấp 8, 78 sao), thần tiên (cấp 9, 95 sao). Trong một hạng, xong đơn này mới mở đơn sau. Hạng chưa mở cho xem trước quà và điều kiện.
+- **Yêu cầu riêng**: 20 kiểu, ví dụ chia đủ phòng có cửa riêng, đèn chiếu 85% sàn, chừa lối đi, ghế sát lò sưởi, đèn hai bên giường, cây ngoài sân, giường trên gác, giới hạn vàng hoặc số món, không lặp đồ, đủ màu, đủ điểm ấm cúng. Hàng chữ trên phòng báo ngay còn thiếu gì. Từ hạng quyền quý, khách cho đập tường và xây thêm.
+- **42 mẫu hoàn thiện mới**: 15 giấy dán, 13 sàn, 5 mái (phủ tuyết, nhà kính, cung đình có rồng chầu, vòm vàng, bánh kem), 5 cửa (kính màu, tàu ngầm, nguyệt môn, trái tim, son đinh đồng), 4 mặt đất. 24 mẫu chỉ khách quý tặng, 18 mẫu bán từ nhà cấp 5 tới cấp 10. Dải ngân hà, đáy biển, dung nham, vòng phép sáng lên buổi tối. Tranh vẽ bằng mã trong `public/nest-patterns.js`.
+- **Phòng làm dở** của khách quý giữ trên máy đang chơi, mỗi người chơi tối đa sáu phòng trên một máy. Đơn chưa đủ 3 sao thì căn phòng vẫn còn để làm tiếp.
+- **Bảng chọn mẫu** dùng một ảnh vẽ sẵn (`public/art/nest-skins.webp`), trước đây máy phải vẽ từng mẫu lúc mở bảng. Thêm mẫu mới thì chạy `node scripts/build-nest-art.mjs build skins`.
+- **Khách quen hôm nay** chỉ chọn trong 24 đơn thường.
+- **Máy chủ** kiểm thứ tự mở đơn, cấp nhà, số sao, và không cho mua mẫu chỉ để tặng (`vipAllowed` trong `public/nest-vip.js`, `validNest`). Bản lưu không đổi cấu trúc, không có migration D1.
+- **Admin**: nhóm Tổ Ấm có thêm bậc và thưởng của khách quý, cách đo yêu cầu, và mọi con số của từng đơn.
+- Kiểm thử: `lint`, 40 bài phát hành, `check-release-ui` (6/6), 22 bài trong `tests/nest.test.mjs` và `tests/nest-orders.test.mjs`, 16 bài thao tác thật trong `scripts/check-nest.mjs` ở năm cỡ màn hình. Một người xây tự động (`tests/nest-builder.mjs`) đạt 3 sao ở cả 24 đơn, bằng đồ khách cho mượn và trong giới hạn của đơn.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, và độ khó có vừa sức người chơi thật không. Phòng làm dở chưa đồng bộ giữa hai máy. Không thay APK.
+
+## 24/12/2026 · Tổ Ấm: Kho báu, 80 món hiếm mở dần theo mốc (PR 53)
+
+Chủ game muốn thêm nhiều đồ xịn, khó mở hơn, mở từng món một chứ không mở hết cùng lúc, đồ đẹp nằm ở mốc khó.
+
+- **Kho báu** là tab mới trong Trang trí, có 10 bộ, mỗi bộ 8 món: Xứ sở kẹo (nhà cấp 2), Hội chợ mây (3), Thủy cung san hô (4), Rừng tiên (5), Cung trăng và Tháp phép thuật (6), Lâu đài băng (7), Điện rồng vàng (8), Trạm vũ trụ (9), Thiên cung (10).
+- **Mở lần lượt**: mỗi món cần có món đứng trước và đạt mốc riêng, ví dụ số loại đồ, sao từ đơn khách, đơn 3 sao, đồ 3 sao, mẫu giấy dán, cấp nhân vật, số Pet, số loài cá, điểm vườn, màn Vườn Hộ Vệ. Món thứ tám đẹp nhất bộ, không bán, tặng khi đủ bảy món, mỗi nhà một cái.
+- **Bảng của từng bộ** cho thấy món đã có, món tiếp theo kèm thanh tiến độ, món về sau chỉ hiện bóng. Khi một món vừa mở có lời báo và chấm đỏ.
+- **Mô hình** làm riêng: `public/nest-wonders.js` (80 món), chín con vật nặn trong Blender (`scripts/nest_sculpt.py`), nhiều món phát sáng và chuyển động như vòng quay ngựa gỗ, đu quay, đoàn tàu, rồng vàng. Máy yếu dùng bản ít chi tiết.
+- **Đèn**: nhiều đèn gần nhau không còn trắng xóa, vàng bạc bắt sáng buổi tối, đồ cao hơn một tầng được chiếu tới đỉnh. Sửa mặt bị lộn của khung cửa và cửa sổ, vẽ lại ảnh nhỏ.
+- **Đặt món mới** ngoài vườn thì đồ nằm phía trước nhà, góc nhìn dời theo.
+- **Máy chủ** kiểm thứ tự, mốc, giá và quà của từng món trong `fairLadder` (`public/nest-ladder.js`). Bản lưu không đổi cấu trúc, không có migration D1.
+- **Admin**: nhóm Tổ Ấm có thêm bảng món hiếm (giá, điểm) và bảng bộ sưu tập (cấp nhà mở, mốc của từng món).
+- Kiểm thử: `lint`, 40 bài phát hành, `check-release-ui` (6/6), 15 bài trong `tests/nest.test.mjs`, 10 bài thao tác thật trong `scripts/check-nest.mjs` ở năm cỡ màn hình. Nhà có 18 đến 20 món hiếm vẽ bằng CPU mất khoảng 26 đến 40 ms một khung trên máy thử.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, và nhịp mở khóa có hợp với người chơi lâu ngày không. Không thay APK.
+
+## 24/12/2026 · Tổ Ấm: khu xây và trang trí nhà (PR 53)
+
+Chủ game muốn một trò xây nhà lớn riêng: tự do chỉnh, thiết kế, nâng cấp, nhiều đồ đẹp như Play Together. Làm thành khu mới trong game, mở từ ngôi nhà ngoài sảnh ở cấp 7. Người chơi có hồ sơ từ trước vào được ngay.
+
+- **Đồ trang trí**: 246 món 3D ở 14 nhóm, có góc Việt (chõng tre, xích lô, mâm cơm), Tết, Noel, sân vườn, hồ bơi. Mỗi món xoay, đổi 15 màu, đổi màu gỗ, phóng từ 50% đến 180%, chỉnh độ cao. Đồ nhỏ đứng trên bàn và đi theo bàn. Đèn bật tắt, ghế ngồi được, giường nằm được.
+- **Xây nhà**: kéo để vẽ phòng, tường và nền trên lưới 1 mét, 13 kiểu cửa và cửa sổ, 7 kiểu mái tự ôm theo tường, 3 tầng có cầu thang. Sửa tường không tốn vàng, hoàn tác được. Giấy dán và sàn mua một lần, dùng mãi.
+- **Nâng cấp**: 10 cấp từ Nhà nhỏ tới Cung điện mây. Điểm ấm cúng tính từ đồ, phòng đủ đồ, phòng cùng phong cách và giấy dán. Đồ nâng được tới 3 sao.
+- **Đơn khách**: 24 đơn, đồ cho mượn, trả vàng, EXP và một món quà. Mỗi ngày có một đơn làm lại được và một khách ghé tặng vàng.
+- **Thêm**: bốn thời điểm trong ngày, chụp ảnh, ba bản thiết kế đã lưu, thăm nhà bạn. Máy chủ chỉ gửi ngôi nhà, không gửi bản lưu.
+- **Máy chủ** kiểm giá đồ, giấy dán, sao, cấp nhà và quà của đơn trong `validNest`. Bản lưu có thêm mục `nest`, bản lưu cũ không phải đổi. Không có migration D1.
+- **Admin**: nhóm Tổ Ấm có giá, điểm, cấp mở của từng món, từng cấp nhà, phần thưởng, và công tắc bật tắt khu này.
+- **Máy yếu**: mức Thấp vẽ bằng CPU vẫn chơi được. Cung điện 428 món vẽ một khung khoảng 15 ms trên máy thử, lúc xoay sang góc mới có khung tới 90 ms. Đồ khuất dưới mái không vẽ.
+- Kiểm thử: `lint`, 40 bài phát hành, 13 bài mới trong `tests/nest.test.mjs`, 9 bài thao tác thật trong `scripts/check-nest.mjs` (`npm run test:ui:nest`) ở 320 × 568, 390 × 844, 667 × 375, 844 × 390, 1024 × 768, 1280 × 720. Vẫn đạt `check-release-ui`, `check-guard`, `check-islands`.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, thăm nhà giữa hai tài khoản thật trên máy chủ thật, và mức giá có hợp với người chơi lâu ngày không. Không thay APK.
+
 ## 24/12/2026 · Sảnh: cửa vào Vườn Hộ Vệ là cổng không gian (PR 52)
 
 Chủ game thấy nhà kính xấu, muốn vẽ lại kiểu quái vật đấu cây và pet, làm thành cổng không gian.

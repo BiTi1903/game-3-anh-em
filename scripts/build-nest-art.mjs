@@ -1,0 +1,129 @@
+// Draw the pictures of Tổ Ấm from its own 3D models: one sheet of thumbnails for
+// each shelf of the shop, one for doors and roofs, one for papers and floors,
+// the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
+// again after a model or a table row changes:
+//   node scripts/build-nest-art.mjs [shelf … | build | skins | set-<collection> …]
+import {readFile} from 'node:fs/promises';
+import {atlasPage,savePicture} from './atlas-page.mjs';
+
+await atlasPage(async page=>{
+await page.evaluate(async()=>{
+ document.body.dataset.graphics='detail';
+ const T=await import('/three.module.min.js'),{model}=await import('/nest-models.js'),{items,openings,roofs}=await import('/nest-data.js'),{paints,surroundings,hours}=await import('/nest-paint.js');
+ const {bodyOf,boundsOf,stir,glare}=await import('/nest-motion.js'),{loadClay}=await import('/nest-sculpt.js'),{sets}=await import('/nest-treasure.js');await loadClay();
+ const R=await import('/nest-rules.js'),B=await import('/nest-build.js'),V=await import('/nest-view.js');
+ const cell=176,h=hours.sang,paint=paints(false),wide=cat=>sets.some(q=>q.id===cat)?[V.rareAcross,232]:[V.across,cell];
+ const body=(id,colour=0,t=1.3)=>{const b=bodyOf(model(id,colour),k=>paint[k]);stir(b,t);return b};
+ const make=(w,h)=>{const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h);r.setClearColor(0,0);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;return r};
+ const small=make(464,464),env=surroundings(small,'sang');
+ // A high sun keeps the shadow of a thumbnail inside its own cell.
+ const stage=(R0,c,ground,at=[.35,1.7,.6])=>{
+  const s=new T.Scene();s.environment=env.texture;
+  const sun=new T.DirectionalLight(h.sun,h.power);sun.position.set(...at).normalize().multiplyScalar(R0*4).add(c);sun.target.position.copy(c);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  const o=sun.shadow.camera;o.left=o.bottom=-R0*1.5;o.right=o.top=R0*1.5;o.near=.01;o.far=R0*10;sun.shadow.bias=-.0005;sun.shadow.normalBias=.01;s.add(sun,sun.target,new T.HemisphereLight(h.over,h.under,h.fill));
+  if(ground!==undefined){const m=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.13}));m.position.y=ground;m.receiveShadow=true;s.add(m)}
+  return s
+ };
+ const cover=(cam,box,yaw,pitch)=>{
+  // Fit the eight corners of the box, not its ball, so that flat things fill the cell.
+  const c=box.getCenter(new T.Vector3());let d=1;
+  const dir=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));cam.position.copy(c).add(dir);cam.lookAt(c);cam.updateMatrixWorld();
+  const inv=cam.matrixWorldInverse.clone(),t=Math.tan(cam.fov*Math.PI/360)*.94;
+  for(let i=0;i<8;i++){const p=new T.Vector3(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z).applyMatrix4(inv);d=Math.max(d,1+Math.max(Math.abs(p.x)/cam.aspect,Math.abs(p.y))/t+p.z)}
+  cam.position.copy(c).addScaledVector(dir,d);cam.lookAt(c);cam.updateMatrixWorld()
+ };
+ const sheet=(n,draw,[across,cell]=wide(''))=>{
+  const out=document.createElement('canvas');out.width=across*cell;out.height=Math.ceil(n/across)*cell;const g=out.getContext('2d');g.imageSmoothingQuality='high';
+  for(let i=0;i<n;i++){draw(i);g.drawImage(small.domElement,i%across*cell,Math.floor(i/across)*cell,cell,cell)}
+  return out.toDataURL('image/webp',.86)
+ };
+ const built=(home,{roof=true,f=1}={})=>{
+  const g=new T.Group(),lot=R.lotOf(1);
+  for(let i=0;i<f;i++){const rooms=R.roomsOf(home,i,lot);g.add(B.buildWalls(home,i,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,i,{paint,low:false}));if(roof)g.add(B.buildRoof(home,i,rooms,{paint,low:false}))}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g
+ };
+ window.shelf=cat=>{
+  const ids=V.shelves[cat];
+  return sheet(ids.length,i=>{
+   const it=items[ids[i]],box=boundsOf(model(ids[i],0)),c=box.getCenter(new T.Vector3()),r=Math.max(.2,box.getSize(new T.Vector3()).length()/2),s=stage(r,c,it.kind==='w'||it.kind==='c'?undefined:0),cam=new T.PerspectiveCamera(22,1,.02,90);
+   glare(.35);s.add(body(ids[i]));cover(cam,box,it.kind==='w'?.4:.6,it.kind==='r'?.85:it.kind==='w'?.2:.42);small.render(s,cam)
+  },wide(cat))
+ };
+ window.build=()=>sheet(V.buildCells.length,i=>{
+  const key=V.buildCells[i],n=Number(key.slice(1)),cam=new T.PerspectiveCamera(22,1,.02,90),door=key[0]==='o',form=door&&openings[n];
+  const home=R.draft(({room,open,line,home})=>{if(door)line(-1,0,2,0,8,8);else{room(-3,-2,3,2,0,0,0);open(0,2,0,1);open(-2,2,0,7);open(3,-1,1,7);home.roof=[n,[0,3,8,2,1,6,5,3,0,0,6,2][n]??0]}});
+  if(door)R.setWall(home,0,0,0,0,{o:n});
+  const g=built(home,{roof:!door}),box=door?new T.Box3(new T.Vector3(-.35,form.door?-.05:.55,-.2),new T.Vector3(1.35,form.door?2.45:2.35,.25)):new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),s=stage(door?2.2:7,c,0);
+  s.add(g);cover(cam,box,door?.3:.62,door?.08:.4);small.render(s,cam)
+ });
+ // Papers, floors and grounds, flat. A tall paper shows its busy lower half.
+ window.finishes=async()=>{
+  const S=await import('/nest-skins.js'),wide=V.skinAcross,w=144,high=88,out=document.createElement('canvas');out.width=wide*w;out.height=Math.ceil(V.skinCells.length/wide)*high;const g=out.getContext('2d');g.imageSmoothingQuality='high';
+  V.skinCells.forEach((key,i)=>{const c=S.skinCanvas(key),N=c.width,tallOne=S.tallPaper(key),part=tallOne?N:key[0]==='f'?N*.72:N*.56,x=i%wide*w,y=Math.floor(i/wide)*high;g.drawImage(c,0,tallOne?N*.34:0,part,part*high/w,x,y,w,high)});
+  return out.toDataURL('image/webp',.86)
+ };
+ // A whole home: its roof on for the lobby, or open from above for the first choice.
+ const whole=(home,w,high,o)=>{
+  const r=make(w*2,high*2),env2=surroundings(r,'sang'),s=stage(o.reach,new T.Vector3(0,1,0),o.lawn?undefined:-.05,o.lawn?h.at:undefined);s.environment=env2.texture;
+  if(o.lawn)s.add(B.buildIsland(home,1,{paint,low:false}));
+  const lot=R.lotOf(1),rooms=R.roomsOf(home,0,lot);
+  const walls=B.buildWalls(home,0,rooms,{tall:w=>o.roof||!(w.d?rooms.where.get(R.cell(w.x-1,w.z))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside:rooms.where.get(R.cell(w.x,w.z-1))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside),paint,low:false});
+  s.add(walls,B.buildFloor(home,0,{paint,low:false}));if(o.roof)s.add(B.buildRoof(home,0,rooms,{paint,low:false}));
+  for(const it of home.items){
+   const b=body(it.id,it.c);
+   b.position.set(it.x,it.y+R.groundAt(home,0,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);s.add(b)
+  }
+  const cam=new T.PerspectiveCamera(20,w/high,.1,200);cover(cam,o.box,o.yaw,o.pitch);r.render(s,cam);
+  const out=document.createElement('canvas');out.width=w;out.height=high;const g=out.getContext('2d');g.imageSmoothingQuality='high';
+  if(o.sky){const q=g.createLinearGradient(0,0,0,high);q.addColorStop(0,'#9bd6f8');q.addColorStop(1,'#e3f4fd');g.fillStyle=q;g.fillRect(0,0,w,high)}
+  if(o.vivid)g.filter='saturate(1.45) contrast(1.08)';
+  g.drawImage(r.domElement,0,0,w,high);r.dispose();return out.toDataURL('image/webp',.88)
+ };
+ // The banner of a collection: its best pieces on one stage, in its own light.
+ // [piece, x, z, turn, size, height]
+ const casts={
+  ngot:[['khouse',-2.7,-.9,28],['ktrain',.9,.1],['klolli',-1.1,-1.7,10,1.35],['kgum',3.3,-1.2,-20,1.1],['kdonut',-3.5,1.2,35],['kfount',3.4,.9,0,1.1],['kstool',-1.9,1.5],['kstool',2,2,0,1]],
+  hoi:[['hwheel',.2,-2.1],['hcarousel',-2.7,-.2],['hship',2.9,-.7,-14],['hpop',.9,1.2,-18],['hballoon',-.75,.9],['hclaw',3.7,1.1,-32],['hbumper',-1.5,2,48]],
+  bien:[['barch',-2.5,-1,16],['bdolphin',.6,.3],['bbed',3.5,-.7,-32],['bseahorse',-.2,-1.9,0,1.35],['bshell',-3.6,1.1,34],['bchest',2.6,1.5,-26],['bjelly',1.7,-1.2,0,1.2,2.3],['bjelly',-1,.2,0,.9,2.5],['bjelly',3.5,.8,0,1,2.4],['bcoral',-1.7,1.6,0,1.1]],
+  tien:[['ttree',0,-1.5],['thouse',-2.8,-.4,26],['tuni',1.9,.9,-52],['tgate',3.4,-1,-24],['tmush',-1.3,1.5],['tbutter',2.6,1.3,0,1,2.7],['tjar',.1,1.9,0,2],['tswing',-3.7,1.4,46,.8]],
+  trang:[['gmoon',0,-1.2],['gtree',-3,-.7],['gbed',3,.1,-52],['grabbit',-1.4,1.5,22],['gtable',1.2,1.7,0,.8],['gkeoquan',1.2,1.7,0,1,.42],['glan',2.6,-1.3,-10,1.1,2.5],['gcloud',-3.4,1.6]],
+  phep:[['pdragon',0,-1],['pshelf',-2.9,-.9,22],['pclock',3.3,-.9,-22],['pmirror',1.9,-.2,-16],['pcauld',-1.5,1],['pbook',1.2,1.5,-12,1.7],['pcrystal',2.7,1.3,0,1.8]],
+  bang:[['icastle',0,-1.1],['ithrone',-3.1,-.5,26],['ipiano',3.2,-.3,-38],['ibear',-1.7,1.2,20],['iswan',1.5,1.5,-48],['ilamp',2,-1.6],['ilamp',-1.9,-1.8,0,1.2],['ichair',-3.6,1.5,40]],
+  rong:[['rdragon',0,-.6],['rthrone',-2.8,-.4,24],['rscreen',3,-1.1,-18],['rpillar',-1.7,-1.9,0,1.1],['rpillar',1.7,-1.9,0,1.1],['rdrum',2.4,.9],['rvase',-1.4,1.3],['rlan',-3.1,-.9,0,.9,2.6],['rlan',3.2,.2,0,.9,2.6],['rurn',2.4,.9,0,1,.76],['rvase',3.7,1.1,0,1]],
+  sao:[['sgate',0,-1.5],['srocket',-2.8,-.9],['sufo',3,-.6],['srobot',-1.2,1.3,18,1.1],['sdesk',1.4,1.1,-16],['spod',-3.4,1.2,38],['splanet',2.4,-1.6,0,1,2.8]],
+  thien:[['hpalace',0,-1.5],['hphoenix',-3,-.2,22],['hpeacock',3.1,-.1,-24],['hharp',-1.4,1.6,16],['hbath',1.5,1.7,-22],['hchand',-2.6,-1.9,0,.9,2.9]]
+ };
+ const heights={hoi:4.7,tien:4,phep:4,sao:4.1,thien:4.1};
+ window.banner=id=>{
+  const set=sets.find(q=>q.id===id),W=900,H=500,r=make(W*2,H*2),env2=surroundings(r,'sang'),s=stage(6.4,new T.Vector3(0,1,0),undefined,[-.5,1.25,.9]);s.environment=env2.texture;r.toneMappingExposure=.9;
+  const pale=new T.Color(set.ink[0]),deep=new T.Color(set.ink[1]),floor=(y,k,c)=>{const m=new T.Mesh(new T.CylinderGeometry(5.3*k,5.4*k,.22,96),new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.05}));m.scale.z=.6;m.position.y=y;m.receiveShadow=true;s.add(m)};
+  floor(-.11,1,pale.clone().lerp(deep,.2));floor(-.33,1.05,deep.clone().lerp(pale,.45));floor(-.55,1.1,deep);
+  glare(.75);
+  for(const [q,x,z,turn=0,size=1,y=0] of casts[id]){const b=body(q,0,2.1);b.position.set(x,y,z);b.rotation.y=turn*Math.PI/180;b.scale.setScalar(size);s.add(b)}
+  const cam=new T.PerspectiveCamera(19,W/H,.1,200);cover(cam,new T.Box3(new T.Vector3(-4.3,-.2,-1.6),new T.Vector3(4.3,heights[id]||3.7,2)),0,.24);r.render(s,cam);
+  const out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d'),back=g.createRadialGradient(W/2,H*.42,20,W/2,H*.5,W*.62);g.imageSmoothingQuality='high';
+  back.addColorStop(0,'#ffffff');back.addColorStop(.3,set.ink[0]);back.addColorStop(1,set.ink[1]);g.fillStyle=back;g.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){const x=(i*271)%W,y=(i*137)%Math.round(H*.8),k=8+(i*53)%34;g.globalAlpha=.1+.1*(i%3);g.fillStyle='#fff';g.beginPath();g.arc(x,y,k,0,7);g.fill()}
+  g.globalAlpha=1;g.filter='saturate(1.22) contrast(1.05)';g.drawImage(r.domElement,0,0,W,H);
+  // Light spills over from the bright spots.
+  const copy=document.createElement('canvas');copy.width=W/4;copy.height=H/4;copy.getContext('2d').drawImage(out,0,0,W/4,H/4);g.filter='blur(14px)';g.globalCompositeOperation='soft-light';g.globalAlpha=.5;g.drawImage(copy,0,0,W,H);
+  r.dispose();r.forceContextLoss();return out.toDataURL('image/webp',.84)
+ };
+ window.start=i=>whole(R.decode(R.packs[i].plan,{level:1}),840,600,{lawn:true,sky:true,reach:11,yaw:.62,pitch:.66,box:new T.Box3(new T.Vector3(-6.2,0,-4.6),new T.Vector3(6.2,1.6,5))});
+ // The cottage of the lobby is a small home of its own.
+ window.house=()=>whole(R.draft(({room,open,put,home})=>{
+  room(-3,-2,2,2,0,0,5);open(-1,2,0,3);open(-3,2,0,8);open(1,2,0,8);open(2,-1,1,11);
+  put('sakura',-3.7,1.2,0,{s:120});put('flowerbed',-2.1,2.45);put('flowerbed',1.4,2.45);put('postlamp',.35,2.9);put('mailbox',-1.6,3.5);put('stones',-.5,2.7);put('stones',-.45,3.5,90);
+  put('topiary',2.6,2.3);for(const x of [-3.6,-2.6])put('fence',x,3.8);for(const x of [.9,1.9,2.9])put('fence',x,3.8);home.roof=[0,0]
+ }),480,400,{roof:true,vivid:true,reach:7,yaw:.5,pitch:.3,box:new T.Box3(new T.Vector3(-4,0,-2.2),new T.Vector3(3.2,4,3.9))})
+});
+const save=async(name,url)=>{await savePicture(name,url);console.log(name,Math.round((await readFile('public/art/'+name+'.webp')).length/1024)+' KB')};
+const shelves=await page.evaluate(async()=>Object.keys((await import('/nest-view.js')).shelves)),want=process.argv.slice(2),all=!want.length;
+const collections=await page.evaluate(async()=>(await import('/nest-treasure.js')).setIds);
+for(const cat of shelves)if(all||want.includes(cat))await save('nest-'+cat,await page.evaluate(c=>window.shelf(c),cat));
+for(const id of collections)if(all||want.includes('set-'+id))await save('nest-set-'+id,await page.evaluate(k=>window.banner(k),id));
+if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>window.finishes()));
+if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
+for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
+if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
+},{webgl:true});

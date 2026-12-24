@@ -20,6 +20,7 @@
     "test:ui:assets": "node --test scripts/check-assets.mjs",
     "test:ui:islands": "node --test scripts/check-islands.mjs",
     "test:ui:guard": "node --test scripts/check-guard.mjs",
+    "test:ui:nest": "node --test scripts/check-nest.mjs",
     "test:ui:all": "node scripts/check-ui.mjs"
   },
   "devDependencies": {

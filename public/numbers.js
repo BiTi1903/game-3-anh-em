@@ -3,7 +3,7 @@
 // reaches the page and the Worker without a release. Only the values that
 // differ from this code are stored, under permanent ids: never rename a group
 // or a key, and never reorder the rows of a table.
-export const areas={garden:'Đảo Mây',pets:'Đảo Pet',reef:'Đảo San Hô',hero:'Nhân vật & nhiệm vụ',games:'Trò chơi',shop:'Vàng & cửa hàng'};
+export const areas={garden:'Đảo Mây',pets:'Đảo Pet',reef:'Đảo San Hô',hero:'Nhân vật & nhiệm vụ',games:'Trò chơi',nest:'Tổ Ấm',shop:'Vàng & cửa hàng'};
 export const groups=[];
 const fields=new Map(),hooks=[],known=new Map();
 let current={};

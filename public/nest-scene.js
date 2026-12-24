@@ -1,0 +1,404 @@
+import * as T from './three.module.min.js';
+import {gameSurface,highRefreshCap,lowPower} from './render.js';
+import {frameBudget} from './frame-budget.js';
+import {animatePet,petAction,petBounds} from './pets.js';
+import {studio} from './models.js';
+import {gait} from './locomotion.js';
+import {kit} from './nest-kit.js';
+import {items,openings,roofs} from './nest-data.js';
+import {model,forget} from './nest-models.js';
+import {paints,lamps,hours,surroundings} from './nest-paint.js';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js';
+import {loadClay} from './nest-sculpt.js';
+import {forgetSkins,texture} from './nest-skins.js';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js';
+import {walkways} from './nest-walk.js';
+// Draws a home and answers where a finger points. It never changes the plan:
+// nest.js does, and then says which parts to draw again with refresh().
+const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
+export function nestScene(canvas,{onCamera}={}){
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
+ if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
+ const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
+ sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
+ scene.add(sun,sun.target,sky,world,extras);
+ let home,level=1,view={f:0,walls:'cut',out:false},hour='sang',alive=true,frame=0,dirty=3,shade=true,env=null,lampMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
+ const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,walk=null;
+ const S={kit:null};
+
+ // ---- Camera ---------------------------------------------------------------
+ const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye};
+ function place(k){
+  for(const key of ['x','y','z','pitch','dist'])eye[key]+=(goal[key]-eye[key])*k;
+  eye.yaw+=turn(goal.yaw-eye.yaw)*k;
+  const c=Math.cos(eye.pitch);
+  camera.position.set(eye.x+Math.sin(eye.yaw)*c*eye.dist,eye.y+Math.sin(eye.pitch)*eye.dist,eye.z+Math.cos(eye.yaw)*c*eye.dist);
+  camera.lookAt(eye.x,eye.y,eye.z)
+ }
+ const moving=()=>Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(goal.pitch-eye.pitch)*4>.004;
+ function limit(){
+  const lot=lotOf(level);
+  goal.x=clamp(goal.x,-lot.w/2-1,lot.w/2+1);goal.z=clamp(goal.z,-lot.d/2-1,lot.d/2+2);goal.pitch=clamp(goal.pitch,view.out?.12:.24,1.5);goal.dist=clamp(goal.dist,4,lot.w*2.6+8)
+ }
+ const shift={x:0,y:0};let shifted='';
+ // The view slides over when a panel opens. k is how much of the way to go now.
+ function lean(k){
+  const x=(inset.right-inset.left)/2,y=(inset.bottom-inset.top)/2;
+  if(Math.abs(x-shift.x)+Math.abs(y-shift.y)<.6)k=1;
+  shift.x+=(x-shift.x)*k;shift.y+=(y-shift.y)*k;if(k<1)dirty=Math.max(dirty,2)
+ }
+ function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,key=shift.x+','+shift.y;if(!w||!h)return;
+  if(w!==W||h!==H||shifted!==key){
+   W=w;H=h;shifted=key;camera.aspect=w/h;camera.fov=w<h?40:32;
+   // Panels cover an edge of the screen: aim the middle of the rest at the home.
+   const ox=shift.x,oy=shift.y;
+   ox||oy?camera.setViewOffset(w,h,ox,oy,w,h):camera.clearViewOffset();camera.updateProjectionMatrix();dirty=2
+  }
+ }
+ // How far back the whole land fits on this screen.
+ function overview(k=1){
+  const lot=lotOf(level),w=Math.max(120,W-inset.left-inset.right),h=Math.max(120,H-inset.top-inset.bottom),t=Math.tan(camera.fov*Math.PI/360)*2/H;
+  return Math.max((lot.w+1)/(t*w),(lot.d*.85+5)/(t*h))*k
+ }
+
+ // ---- Which walls are cut away ---------------------------------------------
+ const flat={floors:[]};
+ function facing(){const c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);return [Math.abs(s)<.3?0:Math.sign(s),Math.abs(c)<.3?0:Math.sign(c)]}
+ function tallFor(f){
+  if(view.out||view.walls==='full'||f<view.f)return ()=>true;
+  if(view.walls==='low')return ()=>false;
+  const [sx,sz]=facing(),area=rooms[f],here=area?.at(goal.x,goal.z);
+  return w=>{
+   const s=w.d?sx:sz;if(!s)return true;
+   const b=area.where.get(cell(w.x,w.z)),a=area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),near=s>0?b:a,far=s>0?a:b;
+   return !far?.inside||here?.inside&&near===here&&far!==here
+  }
+ }
+ const cutKey=()=>view.out+view.walls+view.f+(view.walls==='cut'&&!view.out?facing().join()+(rooms[view.f]?.at(goal.x,goal.z)?.inside?rooms[view.f].at(goal.x,goal.z).id:'-'):'');
+ function wallOf(it){
+  const q=Math.round(it.r/90)%4,d=q%2,at=home.floors[it.f].walls;
+  return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
+ }
+
+ // ---- Drawing the plan -----------------------------------------------------
+ function rebuild(){
+  const all=stale.has('all'),lot=lotOf(level),options={low,paint};
+  if(all||stale.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
+  if(all||stale.has('ground')){if(parts.island)freeGroup(parts.island);world.add(parts.island=buildIsland(home,level,options))}
+  for(let f=0;f<home.floors.length;f++){
+   const at=parts.floors[f]??={walls:null,floor:null,shown:null};
+   if(all||stale.has('walls')||stale.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,options))}
+   if(all||stale.has('walls')||stale.has('cut')&&f===view.f||stale.has('view')){
+    if(at.walls)freeGroup(at.walls);at.walls=null;
+    if(f<lot.floors&&(view.out||f<=view.f)){flat.floors[f]=tallFor(f);world.add(at.walls=buildWalls(home,f,rooms[f],{tall:flat.floors[f],...options}))}
+   }
+   if(all||stale.has('walls')||stale.has('floors')||stale.has('roof')||stale.has('view')&&view.out&&!parts.roofs[f]){
+    if(parts.roofs[f])freeGroup(parts.roofs[f]);parts.roofs[f]=null;
+    if(f<lot.floors&&view.out)world.add(parts.roofs[f]=buildRoof(home,f,rooms[f],options))
+   }
+   if(at.floor)at.floor.visible=view.out||f<=view.f;
+   if(parts.roofs[f])parts.roofs[f].visible=view.out
+  }
+  syncItems();
+  if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}
+  shape=cutKey();stale.clear();shade=true;
+  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();sunPlace(r)
+ }
+ function sunPlace(r=14){const v=new T.Vector3(...hours[hour].at).normalize().multiplyScalar(r+16);sun.position.copy(v);sun.target.position.set(0,0,0)}
+ function light(lot){
+  if(cpu)return;
+  const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
+  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,heldId);
+  lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
+ }
+ const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:paint.solid;
+ function dress(it){
+  let b=bodies.get(it.n);
+  const look=it.id+':'+it.c;
+  if(b&&b.userData.look!==look){b.removeFromParent();b=null}
+  if(!b){
+   const g=model(it.id,it.c,low?.75:1);b=bodyOf(g,key=>matOf(it,key),{plain:cpu});
+   Object.assign(b.userData,{look:g.wait?'':look,it,lively:b.userData.moves.length+b.userData.stars.length>0});if(b.userData.lively)stir(b,clock);
+   bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
+  }
+  b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.004+(it.n%7)*.0022:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);
+  eachMesh(b,(m,key)=>{m.material=matOf(it,key)});for(const s of b.userData.lights)s.visible=!it.off;
+  return b
+ }
+ // The animals come in a file of their own. Draw their owners again after it.
+ let asked=false;
+ function sculptures(){if(asked)return;asked=true;loadClay(low).then(()=>{if(alive){stale.add('items');dirty=3}},()=>{asked=false})}
+ const lively=()=>{for(const b of bodies.values())if(b.visible&&b.userData.lively)return true;return false};
+ function syncItems(){
+  const seen=new Set(),lot=lotOf(level);
+  for(const it of home.items){
+   seen.add(it.n);const b=dress(it),q=items[it.id];
+   let show=it.f<lot.floors&&(view.out||it.f<=view.f);
+   if(show&&!view.out&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&it.id!=='stairs')show=false;
+   if(show&&q.kind==='w'&&it.n!==heldId&&it.f===view.f&&!view.out){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
+   // Under a roof only the big pieces can be seen through a window.
+   if(show&&view.out&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
+   b.visible=show
+  }
+  for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}
+ }
+
+ // ---- Sky, clouds and weather ----------------------------------------------
+ const backdrop=document.createElement('canvas');backdrop.width=8;backdrop.height=256;let skyTexture=null;
+ const clouds=new T.Group();extras.add(clouds);
+ {
+  const k=kit(9),puff=[];for(let i=0;i<3;i++){const g=kit(20+i);g.crown(0,0,0,[[0,0,0,1.1],[1.1,-.12,.1,.8],[-1.15,-.15,0,.85],[.45,.35,-.2,.75],[-.5,.3,.2,.7],[1.9,-.3,0,.45]],0xffffff,10);puff.push(g.finish(false).solid)}
+  const soft=low?new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}):new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9,envMapIntensity:1.1});
+  for(let i=0;i<13;i++){const m=new T.Mesh(puff[i%3],soft);clouds.add(m)}
+  k.finish()
+ }
+ function layClouds(){const r=lotOf(level).w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);m.userData={a,d};m.position.set(Math.sin(a)*d,-7.5+((i*53)%9)*.95-(i%4===0?-1:0),Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})}
+ let bits=null;
+ function weather(){
+  if(bits){bits.removeFromParent();bits.geometry.dispose();bits.material.dispose();bits=null}
+  if(cpu)return;
+  const kind=hour==='mua'?'rain':hour==='toi'?'fly':home?.items.some(i=>['sakura','dao','mai'].includes(i.id))?'petal':null;if(!kind)return;
+  const lot=lotOf(level),n=kind==='rain'?(low?260:520):kind==='fly'?46:60,pos=new Float32Array(n*(kind==='rain'?6:3)),g=new T.BufferGeometry();
+  const seeds=Array.from({length:n},()=>[(Math.random()-.5)*(lot.w+8),Math.random()*12,(Math.random()-.5)*(lot.d+8),Math.random()*tau]);
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  bits=kind==='rain'?new T.LineSegments(g,new T.LineBasicMaterial({color:0xdbeaf5,transparent:true,opacity:.42})):new T.Points(g,new T.PointsMaterial({color:kind==='fly'?0xffe27a:0xffc2d4,size:kind==='fly'?.13:.11,transparent:true,opacity:.95,sizeAttenuation:true}));
+  bits.frustumCulled=false;bits.userData={kind,seeds};extras.add(bits)
+ }
+ function drift(t){
+  for(const m of clouds.children){const u=m.userData;m.position.x=Math.sin(u.a+t*.008)*u.d;m.position.z=Math.cos(u.a+t*.008)*u.d}
+  if(!bits)return;
+  const {kind,seeds}=bits.userData,p=bits.geometry.attributes.position,a=p.array;
+  seeds.forEach(([x,y,z,r],i)=>{
+   if(kind==='rain'){const h=((y-t*13)%12+12)%12-1;a.set([x+h*.06,h,z,x+h*.06+.02,h+.42,z],i*6)}
+   else if(kind==='fly')a.set([x+Math.sin(t*.5+r)*.9,.5+y*.16+Math.sin(t*.9+r*3)*.3,z+Math.cos(t*.43+r)*.9],i*3);
+   else a.set([x+Math.sin(t*.7+r)*.8+((t*.3+r)%3),((y-t*.42)%6+6)%6,z+Math.cos(t*.6+r)*.6],i*3)
+  });p.needsUpdate=true
+ }
+ function setHour(name){
+  hour=Object.hasOwn(hours,name)?name:'sang';const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
+  paintSky.addColorStop(0,css(h.sky));paintSky.addColorStop(.75,css(h.low));paintSky.addColorStop(1,css(h.low));g.fillStyle=paintSky;g.fillRect(0,0,8,256);
+  if(cpu)scene.background=new T.Color(h.low).lerp(new T.Color(h.sky),.4);
+  else{skyTexture?.dispose();skyTexture=texture(backdrop);skyTexture.wrapS=skyTexture.wrapT=T.ClampToEdgeWrapping;scene.background=skyTexture}
+  sun.color.setHex(h.sun);sun.intensity=h.power;sky.color.setHex(h.over);sky.groundColor.setHex(h.under);sky.intensity=h.fill*(low?1.7:1);
+  lamps.power.value=h.lamp*2.1;lamps.glow.value=h.glow;glare(h.glow);
+  if(!low){env?.dispose();env=surroundings(renderer,hour);scene.environment=env.texture;const k=hour==='toi'?.5:.72;for(const key of ['solid','glass','off','held','bad'])paint[key].envMapIntensity=k}
+  sunPlace(Math.hypot(lotOf(level).w,lotOf(level).d)/2+2.2);if(home)weather();shade=true;dirty=3
+ }
+
+ // ---- Pointing -------------------------------------------------------------
+ const caster=new T.Raycaster(),ndc=new T.Vector2(),flatPlane=new T.Plane(new T.Vector3(0,1,0),0),spot=new T.Vector3();
+ function aim(px,py){const r=canvas.getBoundingClientRect();ndc.set((px-r.left)/r.width*2-1,1-(py-r.top)/r.height*2);place(0);camera.updateMatrixWorld();caster.setFromCamera(ndc,camera);return caster.ray}
+ // Where the ray meets a level height above floor f.
+ function onFloor(px,py,f=view.f,y=0){const ray=aim(px,py);flatPlane.constant=-(f*storey+y);return ray.intersectPlane(flatPlane,spot)?{x:spot.x,z:spot.z,far:ray.origin.distanceTo(spot)}:null}
+ function wallAt(px,py,f=view.f){
+  const ray=aim(px,py);let best=null;
+  for(const w of home.floors[f].walls.values()){
+   const axis=w.d?'x':'z',other=w.d?'z':'x',line=w.d?w.x:w.z,start=w.d?w.z:w.x,dir=ray.direction[axis];if(Math.abs(dir)<1e-4)continue;
+   const t=(line-ray.origin[axis])/dir,u=ray.origin[other]+ray.direction[other]*t-start,y=ray.origin.y+ray.direction.y*t-f*storey,high=flat.floors[f]?.(w)?wallHigh:.45;
+   if(t>0&&u>=0&&u<=1&&y>=0&&y<=high&&(!best||t<best.far))best={w,far:t,u,y,side:dir<0?'b':'a',at:start+u}
+  }
+  return best
+ }
+ const ball=new T.Sphere(),boxOf=new T.Box3(),inv=new T.Matrix4(),local=new T.Ray(),hitPoint=new T.Vector3();
+ function itemsAt(px,py,filter=()=>true){
+  const ray=aim(px,py),list=[];
+  for(const [,b] of bodies){
+   const it=b.userData.it;if(!b.visible||!filter(it))continue;
+   const q=items[it.id];b.updateMatrixWorld();ball.center.setFromMatrixPosition(b.matrixWorld);
+   inv.copy(b.matrixWorld).invert();local.copy(ray).applyMatrix4(inv);
+   // Small things get a wider target, so that a thumb can take them.
+   const g=Math.max(0,.13-Math.min(q.w,q.d,q.h)/2);boxOf.min.set(-q.w/2-g,-.02,q.kind==='w'?-.02:-q.d/2-g);boxOf.max.set(q.w/2+g,q.h+g,q.kind==='w'?q.d+g:q.d/2+g);
+   if(!local.intersectBox(boxOf,hitPoint))continue;
+   const far=hitPoint.applyMatrix4(b.matrixWorld).distanceTo(ray.origin);
+   const exact=caster.intersectObject(b,true)[0];
+   list.push({it,far:exact?exact.distance:far+.35+(q.kind==='r'?.2:0),exact:!!exact})
+  }
+  return list.sort((a,b)=>a.far-b.far)
+ }
+ function itemAt(px,py,filter){
+  const list=itemsAt(px,py,filter),best=list.find(q=>q.exact)||list[0];if(!best)return null;
+  const wall=wallAt(px,py);
+  return wall&&wall.far<best.far-.3&&flat.floors[view.f]?.(wall.w)&&items[best.it.id].kind!=='w'?null:best.it
+ }
+ // The top of a table or a shelf under the finger.
+ function topAt(px,py,skip){
+  const ray=aim(px,py);let best=null;
+  for(const it of home.items){
+   const q=items[it.id];if(!q.top||it.f!==view.f||skip?.has(it.n))continue;
+   const y=it.y+q.top*it.s/100,base=groundAt(home,it.f,it.x,it.z)+y;flatPlane.constant=-base;
+   if(ray.intersectPlane(flatPlane,spot)&&covers(it,spot.x,spot.z,.02)){const far=ray.origin.distanceTo(spot);if(!best||far<best.far)best={it,x:spot.x,z:spot.z,y,far}}
+  }
+  return best
+ }
+ function screen(x,y,z){place(0);camera.updateMatrixWorld();const v=new T.Vector3(x,y,z).project(camera),r=canvas.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height,front:v.z<1}}
+
+ // ---- Helpers drawn over the home -------------------------------------------
+ const guide=new T.Group();extras.add(guide);
+ const grid=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3;g.strokeRect(0,0,64,64);g.strokeStyle='rgba(40,90,110,.4)';g.lineWidth=1;g.strokeRect(2,2,60,60);
+  const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:texture(c),transparent:true,opacity:.62,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;extras.add(m);return m
+ })();
+ function showGrid(on){
+  const lot=lotOf(level);grid.visible=on;grid.scale.set(lot.w,lot.d,1);grid.material.map.repeat.set(lot.w,lot.d);grid.position.y=view.f*storey+.014;
+  if(cpu)grid.material.map.repeat.set(lot.w,lot.d);dirty=2
+ }
+ const mint=new T.MeshBasicMaterial({color:0x35c79a,transparent:true,opacity:.42,depthWrite:false,toneMapped:false,side:T.DoubleSide}),rose=new T.MeshBasicMaterial({color:0xe5533f,transparent:true,opacity:.45,depthWrite:false,toneMapped:false,side:T.DoubleSide});
+ const unit=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),box=new T.BoxGeometry(1,1,1),cone=new T.ConeGeometry(.09,.2,4).rotateX(Math.PI/2);
+ function clearGuide(){for(const m of [...guide.children])m.removeFromParent();dirty=2}
+ function patch(x1,z1,x2,z2,y,bad){const m=new T.Mesh(unit,bad?rose:mint);m.position.set((x1+x2)/2,y,(z1+z2)/2);m.scale.set(Math.max(.02,Math.abs(x2-x1)),1,Math.max(.02,Math.abs(z2-z1)));m.renderOrder=3;guide.add(m);return m}
+ function slab(x,y,z,w,h,d,bad){const m=new T.Mesh(box,bad?rose:mint);m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=3;guide.add(m)}
+ // A soft plate and an arrow show where a piece stands and which way it looks.
+ function plate(it){
+  const q=items[it.id],p=footprint(it,.05);clearGuide();
+  if(q.kind!=='w'){
+   const y=groundAt(home,it.f,it.x,it.z)+(q.kind==='c'?0:it.y)+.022,g=new T.Group(),m=new T.Mesh(unit,heldBad?rose:mint);m.scale.set(p.w*2,1,p.d*2);m.renderOrder=3;
+   const a=new T.Mesh(cone,heldBad?rose:mint);a.position.set(0,.02,p.d+.16);a.renderOrder=3;g.add(m,a);g.position.set(it.x,y,it.z);g.rotation.y=p.a;guide.add(g)
+  }
+  dirty=2
+ }
+
+ // ---- People and pets -------------------------------------------------------
+ let hero=null;const herd=[];
+ function hold(){return S.kit??=studio({compact:low,skinned:!cpu})}
+ function enter(who,pets=[],guest){
+  leave();const kitS=hold(),actor=kitS.chef(world,who.hero,who.look,'',true,false,null,'kitchen'),stride=gait();
+  actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
+  hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
+  for(const [i,p] of pets.slice(0,3).entries()){
+   const rig=kitS.petModel(world,p.id,p.grade||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
+   rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,f:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[],wait:i*1.4+.6,hop:0})
+  }
+  shade=true;dirty=3
+ }
+ function leave(){
+  if(!S.kit)return;
+  if(hero){S.kit.clear(hero.actor.a);hero.actor.a.removeFromParent();hero=null}
+  for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0
+ }
+ const ways=()=>walk??=walkways(home,level);
+ function go(f,x,z,then){
+  if(!hero)return false;
+  const from=hero.rest?ways().reach(hero.f,hero.x,hero.z)||hero:hero,p=ways().path(from,{f,x,z});if(!p)return false;
+  if(hero.rest)stand(from);
+  hero.path=p.points;hero.then=then||null;return true
+ }
+ function stand(at){const q=hero.rest;hero.rest=null;if(at){hero.x=at.x;hero.z=at.z}hero.y=groundAt(home,hero.f,hero.x,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);return q}
+ // Sit on or lie in a piece of furniture.
+ function rest(it){
+  const q=items[it.id],s=it.s/100,a=it.r*Math.PI/180,lie=!!q.lie,wide=q.w*s;
+  hero.path=[];hero.rest={it,lie};hero.f=it.f;hero.yaw=a;
+  // Take the nearest place on a long seat.
+  const dx=hero.x-it.x,dz=hero.z-it.z,along=clamp(dx*Math.cos(a)-dz*Math.sin(a),-wide/2+.45,wide/2-.45),off=wide>1.1?along:0,ahead=lie?0:q.d*s*.06;
+  hero.x=it.x+Math.cos(a)*off+Math.sin(a)*ahead;hero.z=it.z-Math.sin(a)*off+Math.cos(a)*ahead;hero.y=groundAt(home,it.f,it.x,it.z)+it.y+(lie?q.lie*s+.2:q.seat*s-.26);
+  if(lie){hero.x=it.x+Math.cos(a)*(wide>1.3?clamp(along,-.4,.4):0)+Math.sin(a)*.62*s;hero.z=it.z-Math.sin(a)*(wide>1.3?clamp(along,-.4,.4):0)+Math.cos(a)*.62*s}
+  dirty=2
+ }
+ function step(p,speed,dt){
+  if(!p.path.length)return false;
+  let left=speed*dt;
+  while(left>0&&p.path.length){
+   const n=p.path[0],dx=n.x-p.x,dz=n.z-p.z,dy=n.y-p.y,d=Math.hypot(dx,dz,Math.abs(dy)>.5?dy:0);
+   if(d<=left){p.x=n.x;p.z=n.z;p.y=n.y;p.f=n.f;left-=d;p.path.shift()}
+   else{const k=left/d;p.x+=dx*k;p.z+=dz*k;p.y=Math.abs(dy)>.5?p.y+dy*k:groundAt(home,p.f,p.x,p.z);const yaw=Math.atan2(dx,dz);p.yaw+=turn(yaw-p.yaw)*Math.min(1,dt*11);left=0}
+  }
+  return true
+ }
+ const shown=f=>view.out||f<=view.f;
+ function people(dt,t){
+  if(hero){
+   const {actor}=hero,a=actor.a,going=step(hero,2.6,dt);
+   if(going&&!hero.path.length&&hero.then){const fn=hero.then;hero.then=null;fn()}
+   if(!hero.rest){
+    a.position.set(hero.x,hero.y,hero.z);a.rotation.set(0,hero.yaw,0);
+    if(actor.ride)actor.ride(hero.x,hero.z,hero.yaw,dt,0);else actor.move(going?Math.sin(t*9)*.5:null,false,t);
+    if(actor.ride&&!going)actor.animated&&actor.animate(t)
+   }else{
+    const {lie}=hero.rest,k=1-Math.exp(-dt*9);a.position.x+=(hero.x-a.position.x)*k;a.position.y+=(hero.y-a.position.y)*k;a.position.z+=(hero.z-a.position.z)*k;
+    a.rotation.set(lie?-Math.PI/2:0,hero.yaw,0,'YXZ');
+    if(actor.joints){const {spine,knees}=actor.joints;spine.rotation.set(0,0,0);spine.position.y=.5+(lie?0:Math.sin(t*1.7)*.008);for(let i=0;i<2;i++){actor.limbs[i*2].rotation.set(lie?0:-1.45,0,(i?1:-1)*.09);knees[i].rotation.x=lie?0:1.35;actor.limbs[i*2+1].rotation.set(lie?0:-.5,0,(i?1:-1)*.12)}actor.top.rotation.set(0,lie?0:Math.sin(t*.6)*.16,0)}
+    else actor.limbs.forEach((m,i)=>m.rotation.set(i%2||lie?0:-1.4,0,0));
+    actor.animated&&actor.animate(t)
+   }
+   a.visible=shown(hero.f)
+  }
+  for(const p of herd){
+   if(!step(p,1.35,dt)){
+    p.wait-=dt;
+    if(p.wait<0){
+     p.wait=2+Math.random()*5;
+     if(hero&&Math.random()<.45||!hero){const c=hero||p;const q=ways().path(p,{f:c.f,x:c.x+(Math.random()-.5)*2.4,z:c.z+(Math.random()-.5)*2.4});p.path=q?.points||[]}
+     else{const lot=lotOf(level),q=ways().path(p,{f:0,x:(Math.random()-.5)*lot.w,z:(Math.random()-.5)*lot.d});p.path=q?.points||[]}
+    }
+   }
+   p.y=p.path.length||p.y?p.y||groundAt(home,p.f,p.x,p.z):groundAt(home,p.f,p.x,p.z);
+   const hop=p.path.length?Math.abs(Math.sin(t*9+p.foot))*.07:0;p.rig.position.set(p.x,p.y-p.foot+hop,p.z);p.rig.rotation.y=p.yaw;animatePet(p.rig,t*1000);p.rig.visible=shown(p.f)
+  }
+  // Doors swing out of the way.
+  for(const at of parts.floors)for(const d of at.walls?.userData.doors||[]){
+   const w=d.userData.wall,x=w.d?w.x:w.x+.5,z=w.d?w.z+.5:w.z,near=[hero,...herd].some(p=>p&&Math.abs(p.y-d.parent.position.y)<1&&Math.hypot(p.x-x,p.z-z)<1.15),want=near?1.5:0;
+   if(Math.abs(want-d.userData.swing)>.01){d.userData.swing+=(want-d.userData.swing)*Math.min(1,dt*8);d.rotation.y=d.userData.rest-d.userData.swing}
+  }
+ }
+
+ // ---- Loop ------------------------------------------------------------------
+ let live=false,follow=false,clock=0,cutAt=0;
+ function draw(now){
+  frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
+  const gliding=moving(),show=live||!low&&lively(),busy=show||gliding||!!bits||dirty>0;
+  if(!busy){pacing.reset();return}
+  const dt=pacing.due(now);if(!dt)return;
+  clock+=dt;
+  if(live)people(dt,clock);
+  if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
+  if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((hero.f*storey+.5)-goal.y)*k}
+  place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
+  if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
+  if(stale.size)rebuild();
+  if(live||bits||dirty>0||gliding)drift(clock);
+  paintNow(dt);if(dirty>0)dirty--;
+  onCamera?.()
+ }
+ function paintNow(dt=0){
+  resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
+  if(!cpu&&shade){renderer.shadowMap.needsUpdate=true;shade=false}
+  renderer.render(scene,camera)
+ }
+ const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
+ canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');setHour(hour)});
+ frame=requestAnimationFrame(draw);
+ const api={
+  cpu,low,camera,goal,eye,view,
+  load(next,lv){home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');layClouds();limit();weather();dirty=3},
+  refresh(...what){for(const w of what)stale.add(w);if(what.includes('items'))weather.old!==home.items.length&&(weather.old=home.items.length,hour==='sang'&&weather());dirty=Math.max(dirty,2)},
+  // Move one piece without rebuilding anything else.
+  touch(it){dress(it);if(it.n===heldId)plate(it);shade=!cpu;dirty=Math.max(dirty,2)},
+  hold(it,bad=false){const old=heldId;heldId=it?.n||0;heldBad=bad;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
+  set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
+  setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
+  frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??overview(o.k);limit();if(o.now)Object.assign(eye,goal);dirty=2},
+  orbit(dx,dy){goal.yaw-=dx*.0062;goal.pitch+=dy*.0052;limit();dirty=2},
+  pan(dx,dy){const k=goal.dist*Math.tan(camera.fov*Math.PI/360)*2/H,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),v=dy*k/Math.max(.35,Math.sin(goal.pitch));goal.x-=dx*k*c+v*s;goal.z-=-dx*k*s+v*c;limit();dirty=2},
+  zoom(k){goal.dist*=k;limit();dirty=2},
+  onFloor,wallAt,itemAt,itemsAt,topAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
+  grid:showGrid,clearGuide,patch,slab,
+  enter,leave,go,rest,stand,ways,get hero(){return hero},herd,pet(p){petAction(p.rig);p.hop=1},
+  live(on,track=on){live=on;follow=track;dirty=3},
+  petAt(px,py){const ray=aim(px,py);for(const p of herd){const v=new T.Vector3(p.x,p.y+.3,p.z);if(p.rig.visible&&ray.distanceToPoint(v)<.42)return p}return null},
+  // One still picture, without helpers, at the size of the screen or larger.
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();place(1);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)}guide.visible=g;return canvas},
+  afterPhoto(){fit(2,2);W=0;dirty=3},
+  tall:w=>!!flat.floors[view.f]?.(w),
+  flush(){if(stale.size)rebuild();place(1);lean(1);paintNow()},
+  stop(){
+   alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();S.kit?.dispose(scene);
+   for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
+   forget();forgetSkins();forgetRoofs();lampMap?.dispose();env?.dispose();skyTexture?.dispose();sun.shadow.map?.dispose();for(const key of ['solid','glass','off','held','bad'])paint[key].dispose();
+   renderer.dispose();renderer.forceContextLoss()
+  }
+ };
+ setHour('sang');api.isDoor=isDoor;api.openings=openings;return api
+}

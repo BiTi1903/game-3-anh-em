@@ -4,6 +4,7 @@ import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
 import {validGuard} from '../public/guard-progress.js';
 import {guardPay} from '../public/guard-pay.js';
+import {validNest} from '../public/nest-rules.js';
 import {cheat,colorPay,goldPerExp,mazePay} from '../public/battle-rewards.js';
 import {guns,purse} from '../public/shop-numbers.js';
 
@@ -59,6 +60,10 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
    for(let j=old+1;j<=level;j++)debit+=guns.cost[j-1]
   }
  }
+ // What the home cost: furniture, finishes, stars and land.
+ const nestDebit=validNest(next,prev);
+ if(nestDebit===false)return false;
+ debit+=nestDebit;
  if(!prev)return !debit&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>allowance)return false;

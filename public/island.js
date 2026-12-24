@@ -28,6 +28,7 @@ import {unlocked,newItems,showPrizes} from './unlocks.js';
 import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js';
 import {matchReward} from './recipes.js';
 import {places} from './places.js';
+import {gameDate} from './clock.js';
 import {levelOf,levelProgress} from './experience.js';
 import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
@@ -91,7 +92,7 @@ export async function enterIsland(user,sendRoom){
    if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(b.dataset.act)+'</span>');
    else if(!sealed)tag?.remove()
   }
-  drawGreenhouse();
+  drawGreenhouse();drawNest();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
@@ -105,6 +106,15 @@ export async function enterIsland(user,sendRoom){
   door.lastElementChild.innerHTML='<b>'+title+' · '+goal+'</b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
+ }
+ // The house on the lawn: a guest may be waiting there.
+ function drawNest(){
+  const door=$('#nest'),home=user.nest;
+  door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
+  if(door.hidden)return;
+  const gift=!home?'Nhận nhà mới':home.day!==gameDate()?'Có khách ghé chơi':'';
+  door.lastElementChild.innerHTML='<b>Tổ Ấm</b>'+(gift?'<small class="gift">'+gift+'</small>':'<small>Nhà cấp '+home.level+'</small>');
+  door.setAttribute('aria-label','Tổ Ấm. '+(gift||'Nhà cấp '+home.level))
  }
  const locked=key=>{
   if(isOpen(user,key))return false;
@@ -763,7 +773,7 @@ export async function enterIsland(user,sendRoom){
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
    const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends()})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
    catch(e){onBack();throw e}
   })
  }
@@ -774,6 +784,7 @@ export async function enterIsland(user,sendRoom){
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
   guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
+  nest:()=>openSide(()=>import('./nest.js'),undefined,true),
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
