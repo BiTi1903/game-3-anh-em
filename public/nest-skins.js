@@ -1,10 +1,9 @@
 import * as T from './three.module.min.js';
 import {walls,floors,grounds} from './nest-data.js';
 import {dress} from './nest-paint.js';
+import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js';
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
-const N=512,M=N/2,tau=Math.PI*2;
-const tone=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=s=>{const c=n>>s&255;return Math.round(k>0?c+(255-c)*k:c*(1+k))};return 'rgb('+f(16)+','+f(8)+','+f(0)+')'};
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 function brush(c,size,seed){
  const rnd=dice(seed*7919+13);
@@ -40,8 +39,6 @@ function bricks(q,a,b,across,rows,gap){
  q.fill(b);const w=N/across,h=N/rows;
  for(let j=0;j<rows;j++)for(let i=-1;i<across;i++){const k=(q.rnd()-.5)*.2;for(const s of [0,N])if(!s||i<0)q.rect((i+(j%2)/2)*w+gap/2+s*(i<0),j*h+gap/2,w-gap,h-gap,tone(a,k),4)}
 }
-const petals=(c,r,n,color,heart)=>{c.fillStyle=color;for(let i=0;i<n;i++){const a=i/n*tau;c.beginPath();c.ellipse(Math.sin(a)*r*.55,Math.cos(a)*r*.55,r*.36,r*.48,-a,0,tau);c.fill()}c.fillStyle=heart;c.beginPath();c.arc(0,0,r*.26,0,tau);c.fill()};
-const starAt=(c,r)=>{c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,k=i%2?r*.45:r;c.lineTo(Math.sin(a)*k,-Math.cos(a)*k)}c.closePath();c.fill()};
 const patterns={
  plain(q,a){q.fill(a);q.specks(500,'#fff',3,14,.05);q.specks(400,'#6b5a48',2,10,.025)},
  rough(q,a,b){q.fill(a);q.specks(700,b,8,40,.14);q.specks(420,'#fff',4,26,.09);q.specks(200,'#7a5524',2,7,.07)},
@@ -68,36 +65,37 @@ const patterns={
  sand(q,a,b){q.fill(a);q.specks(2600,b,1,3,.5);const {c}=q;c.strokeStyle=b;c.globalAlpha=.35;c.lineWidth=4;for(let i=0;i<8;i++){c.beginPath();for(let x=0;x<=N;x+=16)c.lineTo(x,i*64+32+9*Math.sin(x/N*tau*2+i*1.7));c.stroke()}c.globalAlpha=1},
  bamboo(q,a,b){q.fill(b);for(let i=0;i<16;i++){q.rect(i*32+1,0,30,N,tone(a,(i*5%4-1.5)*.05));q.rect(i*32+5,0,6,N,'rgba(255,255,255,.25)');for(let j=0;j<3;j++)q.rect(i*32+1,(j*171+i*61)%N,30,5,tone(b,-.12))}},
  damask(q,a,b){q.fill(a);const {c}=q;for(let i=0;i<4;i++)for(let j=0;j<3;j++)q.wrap(i*128+64,j*171+(i%2?85:0)+40,90,()=>{c.fillStyle=b;c.globalAlpha=.78;c.beginPath();c.moveTo(0,-62);c.bezierCurveTo(34,-34,44,10,0,56);c.bezierCurveTo(-44,10,-34,-34,0,-62);c.fill();c.fillStyle=a;c.beginPath();c.moveTo(0,-44);c.bezierCurveTo(20,-22,26,8,0,38);c.bezierCurveTo(-26,8,-20,-22,0,-44);c.fill();c.fillStyle=b;petals(c,20,6,b,a);for(const s of [-1,1]){c.beginPath();c.ellipse(s*40,34,8,22,s*.7,0,tau);c.fill();c.beginPath();c.ellipse(s*36,-40,6,17,-s*.6,0,tau);c.fill()}c.globalAlpha=1})},
- // The only paper drawn for the full height of a wall.
+ // Drawn for the full height of a wall, like the others in `tall`.
  panel(q,a,b){q.fill(a);const {c}=q,line=(x,y,w,h)=>{c.lineWidth=5;c.strokeStyle=tone(b,-.12);c.strokeRect(x+2,y+2,w,h);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(x,y,w,h)};for(let i=0;i<2;i++){line(i*M+26,52,M-52,250);line(i*M+26,352,M-52,116)}q.rect(0,322,N,12,tone(b,.1));q.rect(0,322,N,3,'#fff')},
- grass(q,a,b){q.fill(a);const {c,rnd}=q;q.specks(240,b,16,58,.34);for(let i=0;i<1100;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;c.strokeStyle=rnd()>.45?b:tone(a,.24);c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+t,y-h);c.stroke()}c.globalAlpha=1}
+ grass(q,a,b){q.fill(a);const {c,rnd}=q;q.specks(240,b,16,58,.34);for(let i=0;i<1100;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;c.strokeStyle=rnd()>.45?b:tone(a,.24);c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+t,y-h);c.stroke()}c.globalAlpha=1},
+ ...rare
 };
-const canvases=new Map(),mats=new Map(),swatches=new Map();
-const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='g'?{...grounds[key.slice(1)],pattern:'grass'}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
+const canvases=new Map(),mats=new Map();
+const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='g'?{pattern:'grass',...grounds[key.slice(1)]}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
 export function skinCanvas(key){
  if(canvases.has(key))return canvases.get(key);
  const {pattern,a,b}=look(key),el=document.createElement('canvas');el.width=el.height=N;
  patterns[pattern](brush(el.getContext('2d'),N,Number(key.slice(1))+(key.charCodeAt(0)%50)),a,b);
  canvases.set(key,el);return el
 }
-export const tallPaper=key=>look(key).pattern==='panel';
-const shiny={tile:.24,marble:.14,checker:.22,moroc:.3,planks:.5,herring:.46,deck:.72,brick:.9,stars:.35};
+export const tallPaper=key=>tall.has(look(key).pattern);
+const shiny={...gloss,tile:.24,marble:.14,checker:.22,moroc:.3,planks:.5,herring:.46,deck:.72,brick:.9,stars:.35};
 export function texture(canvas){
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t
+}
+// The bright parts of a picture on black, for finishes that shine after dark.
+function lights(key,cut){
+ const el=document.createElement('canvas'),n=el.width=el.height=M,g=el.getContext('2d',{willReadFrequently:true});g.drawImage(skinCanvas(key),0,0,n,n);
+ const img=g.getImageData(0,0,n,n),d=img.data;
+ for(let i=0;i<d.length;i+=4){const k=Math.min(1,Math.max(0,(Math.max(d[i],d[i+1],d[i+2])/255-cut)/(1-cut)));d[i]*=k;d[i+1]*=k;d[i+2]*=k}
+ g.putImageData(img,0,0);return el
 }
 export function skinMaterial(key,low){
  const id=key+(low?'l':'');
  if(mats.has(id))return mats.get(id);
- const map=texture(skinCanvas(key)),rough=key[0]==='f'?shiny[look(key).pattern]??.95:.94;
- const m=dress(low?new T.MeshLambertMaterial({map}):new T.MeshStandardMaterial({map,roughness:rough,metalness:0,envMapIntensity:key[0]==='f'?.85:.55}),{floor:key[0]!=='w'});
+ const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map};
+ if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine});
  mats.set(id,m);return m
 }
-// A small picture for a button. The canvas is freed with the scene.
-export function swatch(key){
- if(!swatches.has(key)){
-  const c=document.createElement('canvas');c.width=c.height=96;
-  const g=c.getContext('2d'),part=key[0]==='w'&&tallPaper(key)?N:key[0]==='f'?M*1.4:M;g.drawImage(skinCanvas(key),0,0,part,part,0,0,96,96);swatches.set(key,c.toDataURL('image/webp',.85))
- }
- return swatches.get(key)
-}
-export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.dispose()}mats.clear();canvases.clear()}
+export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

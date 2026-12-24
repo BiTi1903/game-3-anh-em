@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
-import {roofs,roofColors,openings,items} from './nest-data.js';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js';
 import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js';
 import {skinMaterial,tallPaper,texture} from './nest-skins.js';
 import {dress} from './nest-paint.js';
@@ -23,15 +23,17 @@ export function freeGroup(g){g.traverse(o=>{if(o.isMesh&&!o.userData.shared)o.ge
 const arc=(cx,cy,r,from,to,n=12)=>Array.from({length:n+1},(_,i)=>{const a=from+(to-from)*i/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 const doorway=[[.93,0],[.93,2.15],[.07,2.15],[.07,0]],vault=[[.93,0],...arc(.5,1.72,.43,0,Math.PI),[.07,0]];
-const outlines={door:doorway,glassdoor:doorway,arch:vault,archdoor:vault,window:rect(.12,.92,.88,2.12),shutter:rect(.24,.92,.76,2.12),wide:rect(.03,.62,.97,2.22),round:arc(.5,1.55,.38,0,tau*23/24,23),archwin:[[.16,.72],[.84,.72],...arc(.5,1.76,.34,0,Math.PI)]};
-const opened=form=>form==='arch'||form==='door'||form==='archdoor'||form==='glassdoor';
+const outlines={door:doorway,glassdoor:doorway,arch:vault,archdoor:vault,redgate:doorway,moongate:[[.8,0],[.8,.99],...arc(.5,1.42,.44,-.72,Math.PI+.72,20),[.2,.99],[.2,0]],window:rect(.12,.92,.88,2.12),shutter:rect(.24,.92,.76,2.12),wide:rect(.03,.62,.97,2.22),round:arc(.5,1.55,.38,0,tau*23/24,23),archwin:[[.16,.72],[.84,.72],...arc(.5,1.76,.34,0,Math.PI)],
+ stained:[[.12,.5],[.88,.5],...arc(.5,1.82,.38,0,Math.PI,16)],porthole:arc(.5,1.5,.36,0,tau*23/24,23),
+ heartwin:Array.from({length:30},(_,i)=>{const t=-i/30*tau;return [.5+.42*Math.sin(t)**3,1.5+(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.0255]})};
+const opened=form=>['arch','door','archdoor','glassdoor','moongate','redgate'].includes(form),bare=form=>form==='arch'||form==='moongate';
 const cuts=new Map();
 // The face of a wall that is one metre long, with its opening cut out.
 function face(form,from,to,high){
  const key=[form,from,to,high].join();if(cuts.has(key))return cuts.get(key);
  const hole=form?outlines[form]:null;let ring=rect(from,0,to,high).map(p=>new T.Vector2(...p)),holes=[];
  if(hole&&high>1){
-  if(opened(form))ring=[[from,0],[.07,0],...hole.slice(1,-1).reverse(),[.93,0],[to,0],[to,high],[from,high]].map(p=>new T.Vector2(...p));
+  if(opened(form))ring=[[from,0],...[...hole].reverse(),[to,0],[to,high],[from,high]].map(p=>new T.Vector2(...p));
   else holes=[hole.map(p=>new T.Vector2(...p)).reverse()]
  }else if(opened(form)){
   const out={points:[...rect(from,0,.07,high),...rect(.93,0,to,high)],idx:[0,1,2,0,2,3,4,5,6,4,6,7]};cuts.set(key,out);return out
@@ -41,7 +43,18 @@ function face(form,from,to,high){
  for(let i=0;i<idx.length;i+=3){const [a,b,c]=[points[idx[i]],points[idx[i+1]],points[idx[i+2]]];if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}}
  const out={points,idx};cuts.set(key,out);return out
 }
-const pane=[0xcdeaf5,'glass'];
+const pane=[0xcdeaf5,'glass'],brass=[0xf0b94a,'metal'];
+// A flat piece that is seen from both sides of the wall.
+const both=(k,points,c,z=.012)=>{k.poly(points,z,c);k.at(1,0,0,{ry:Math.PI},()=>k.poly(points.map(([x,y])=>[1-x,y]).reverse(),z,c))};
+// Coloured glass: a rose of petals in the arch, a lattice of lozenges below.
+function stained(k){
+ const inks=[0xe2536b,0xf2a93b,0x3f8fd0,0x3fae86,0x8a63c9],glass=i=>[inks[(i%5+5)%5],'soft'],lead=[0x3b3440,'metal'],cx=.5,cy=1.82,bar=(x1,y1,x2,y2)=>{for(const z of [-.018,.018])k.rod(x1,y1,z,x2,y2,z,.009,lead,{s:5})};
+ for(let i=0;i<7;i++){const a=i/7*Math.PI,b=(i+1)/7*Math.PI,at=(t,r)=>[cx+Math.cos(t)*r,cy+Math.sin(t)*r];both(k,[at(a,.13),at(a,.37),at((a+b)/2,.375),at(b,.37),at(b,.13)],glass(i));bar(...at(a,.12),...at(a,.37))}
+ both(k,[[cx+.13,cy],...arc(cx,cy,.13,.3,Math.PI,8)],[0xffe08a,'soft']);k.ribbon(arc(cx,cy,.13,0,Math.PI,10),.01,.01,.05,lead);
+ const X=.13,Y=.52,w=.74/3,h=(1.8-Y)/4;
+ for(let j=0;j<4;j++)for(let i=0;i<3;i++){const x=X+i*w,y=Y+j*h,m=[[x+w/2,y],[x+w,y+h/2],[x+w/2,y+h],[x,y+h/2]];both(k,m,glass(i*2+j));for(const [p,q,r] of [[[x,y],m[0],m[3]],[[x+w,y],m[1],m[0]],[[x+w,y+h],m[2],m[1]],[[x,y+h],m[3],m[2]]])both(k,[p,q,r],glass(i+j*3+1));for(let t=0;t<4;t++)bar(...m[t],...m[(t+1)%4])}
+ bar(.12,cy,.88,cy)
+}
 function frame(k,o,high){
  const {form,color}=openings[o],line=outlines[form],wood=[color,'wood'],d=thick+.07;
  if(high<1){if(opened(form))for(const u of [.07,.93])k.box(u,0,0,.07,high,d,wood,.012);return}
@@ -51,8 +64,23 @@ function frame(k,o,high){
   k.box((a+c)/2,b,0,c-a,.05,d+.05,wood,.012);k.box(.5,b,0,.035,top-b,.05,wood,.008);k.box((a+c)/2,b+(top-b)*.56,0,c-a,.035,.05,wood,.008);
   k.box((a+c)/2,b-.05,0,c-a+.14,.05,d+.14,wood,.014)
  }
+ if(form==='stained'){stained(k);k.box(.5,.46,0,.9,.06,d+.12,wood,.014)}
+ if(form==='porthole'){
+  k.ribbon(line,.025,.075,d+.05,brass,true);k.ribbon(arc(.5,1.5,.27,0,tau*23/24,23),.02,.012,.05,brass,true);
+  for(let i=0;i<8;i++){const a=(i+.5)/8*tau;for(const z of [-1,1])k.ball(.5+Math.cos(a)*.4,1.5+Math.sin(a)*.4,z*(d/2+.026),.026,.026,.018,[0xb5782c,'metal'],8)}
+  both(k,line,[0x8fdcf2,'glass'],.006)
+ }
+ if(form==='heartwin'){k.ribbon(line,.03,.05,d+.03,[color,'gloss'],true);both(k,line,[0xffc2d6,'glass'],.006);k.box(.5,1.12,0,.03,.76,.045,[color,'gloss'],.008);k.box(.5,1.6,0,.76,.03,.045,[color,'gloss'],.008)}
+ if(form==='moongate'){
+  k.ribbon(line,.012,.022,d+.05,brass);for(const s of [-1,1])k.box(.5+s*.375,0,0,.2,.2,d+.12,0xcfc8ba,.016);
+  for(const z of [-1,1]){for(let i=0;i<12;i++){const a=-.6+i/11*(Math.PI+1.2);k.ball(.5+Math.cos(a)*.475,1.42+Math.sin(a)*.475,z*(d/2+.004),.022,.022,.016,brass,7)}k.box(.5,1.93,z*(half+.03),.34,.16,.03,[0x5c1f1a,'gloss'],.01);k.box(.5,1.955,z*(half+.048),.27,.11,.012,brass,.004)}
+ }
+ if(form==='redgate')for(const z of [-1,1]){
+  k.box(.5,2.18,z*(half+.05),1.02,.2,.1,[color,'gloss'],.012);k.box(.5,2.4,z*(half+.09),1.1,.07,.22,[0x2f6f5c,'gloss'],.012);k.box(.5,2.21,z*(half+.104),.42,.15,.014,brass,.004);k.box(.5,2.225,z*(half+.112),.38,.12,.014,[0x26406e,'gloss'],.004);
+  for(const s of [-1,1]){k.cyl(.5+s*.47,0,z*(half+.05),.05,2.2,[color,'gloss'],{s:10});k.cyl(.5+s*.47,0,z*(half+.05),.07,.09,0xb9b4a8,{s:10});k.box(.5+s*.32,2.24,z*(half+.106),.12,.09,.012,brass,.004)}
+ }
  if(form==='round'){k.box(.5,1.17,0,.035,.76,.05,wood,.008);k.box(.5,1.533,0,.76,.035,.05,wood,.008)}
- if(!opened(form))k.at(0,0,0,()=>k.poly(line,0,pane));
+ if(!opened(form)&&!['stained','porthole','heartwin'].includes(form))k.at(0,0,0,()=>k.poly(line,0,pane));
  if(form==='shutter')for(const s of [-1,1])for(const z of [-1,1])k.at(.5+s*.39,.92,z*(half+.025),()=>{k.box(0,0,0,.2,1.2,.035,wood,.01);for(let i=0;i<8;i++)k.box(0,.08+i*.135,z*.018,.15,.09,.014,[shade(color,-.14),'wood'],.004)})
 }
 // Leaves hang on their left side, so that they can swing open for a visitor.
@@ -60,10 +88,13 @@ const leaves=new Map();
 export function doorLeaf(o){
  if(leaves.has(o))return leaves.get(o);
  const {form,color}=openings[o],k=kit(5);
- if(form==='arch')return null;
- const c=[color,'wood'],dark=[shade(color,-.16),'wood'],light=[shade(color,.14),'wood'],brass=[0xf0b94a,'metal'];
+ if(bare(form))return null;
+ const c=[color,'wood'],dark=[shade(color,-.16),'wood'],light=[shade(color,.14),'wood'];
  if(form==='glassdoor'){
   for(const x of [.035,.725])k.box(x,.02,0,.07,2.05,.045,c,.01);for(const [y,h] of [[.02,.2],[1.98,.09],[.95,.06]])k.box(.38,y,0,.72,h,.045,c,.01);k.box(.38,.2,0,.68,1.8,.012,pane,.002)
+ }else if(form==='redgate'){
+  const red=[color,'gloss'],edge=[shade(color,-.3),'gloss'];k.box(.38,.02,0,.76,2.1,.05,red,.01);k.box(.38,.02,0,.012,2.1,.056,edge,.001);
+  for(const z of [-1,1]){for(let i=0;i<6;i++)for(let j=0;j<7;j++)if(j!==3||i!==2&&i!==3)k.ball(.07+i*.124,.2+j*.28,z*.027,.026,.026,.02,brass,7);for(const s of [-1,1]){k.ball(.38+s*.07,1.06,z*.03,.045,.045,.022,brass,10);k.hoop(.38+s*.07,1.0,z*.05,.042,.008,brass,{s:14})}}
  }else if(form==='archdoor'){
   k.at(.38,0,-.022,()=>k.slab(0,0,0,[[-.375,.02],[.375,.02],...arc(0,1.7,.375,0,Math.PI)],1,1,.044,c,.008));
   for(const z of [-1,1]){for(let i=-1;i<2;i++)k.box(.38+i*.2,.15,z*.022,.012,1.5,.006,dark,.001);k.at(.38,1.5,z*.026,()=>k.dot(0,0,0,.14,z>0?pane:pane,20))}
@@ -112,7 +143,7 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
    }
    if(form)frame(k,o,high)
   });
-  if(isDoor(w)&&up&&openings[o].form!=='arch'){
+  if(isDoor(w)&&up&&!bare(openings[o].form)){
    const hinge=new T.Group(),parts=doorLeaf(o);hinge.position.set(...spot(.12,0,0));hinge.rotation.y=ry;
    for(const key in parts){const m=new T.Mesh(parts[key],paint[key]);m.userData.shared=true;m.castShadow=key==='solid';m.receiveShadow=true;hinge.add(m)}
    hinge.userData={wall:w,rest:ry,swing:0};out.add(hinge);doors.push(hinge)
@@ -157,8 +188,35 @@ function shingles(form,tint){
  if(tint){g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,N,N)}
  return c
 }
+// The rare roofs paint their own colours: gold ribs, glass panes, round court
+// tiles or icing with sprinkles.
+const rareTiles={
+ palace(g,N,tone){
+  g.fillStyle=shadeCss(tone,-.34);g.fillRect(0,0,N,N);const w=32,h=32;
+  for(let j=-1;j<=8;j++)for(let i=0;i<8;i++){const x=i*w,y=j*h,q=g.createLinearGradient(x,0,x+w,0);q.addColorStop(0,shadeCss(tone,-.3));q.addColorStop(.4,shadeCss(tone,.42));q.addColorStop(1,shadeCss(tone,-.22));g.fillStyle=q;g.beginPath();g.moveTo(x+3,y);g.lineTo(x+w-3,y);g.lineTo(x+w-3,y+h-8);g.arc(x+w/2,y+h-9,w/2-3,0,Math.PI);g.closePath();g.fill();g.strokeStyle=j%2?'rgba(255,214,120,.9)':'rgba(40,20,10,.35)';g.lineWidth=j%2?2.4:1.4;g.beginPath();g.arc(x+w/2,y+h-9,w/2-3,0,Math.PI);g.stroke()}
+ },
+ gold(g,N,tone){
+  g.fillStyle='#a86d16';g.fillRect(0,0,N,N);const w=32,h=16;
+  for(let j=16;j>=-1;j--)for(let i=-1;i<9;i++){const row=(j+16)%16,x=i*w+(j%2?w/2:0),y=j*h,own=row%8===3||row%8===4&&(i+9)%2,q=g.createRadialGradient(x+w*.38,y+6,1,x+w/2,y+6,w*.62);q.addColorStop(0,own?shadeCss(tone,.45):'#fff0b4');q.addColorStop(.45,own?tone:'#f3c14b');q.addColorStop(1,own?shadeCss(tone,-.35):'#b87a1d');g.fillStyle=q;g.beginPath();g.moveTo(x+1,y-8);g.lineTo(x+w-1,y-8);g.lineTo(x+w-1,y+8);g.arc(x+w/2,y+8,w/2-1,0,Math.PI);g.closePath();g.fill();g.strokeStyle='rgba(110,64,10,.65)';g.lineWidth=1.3;g.stroke()}
+ },
+ cream(g,N,tone){
+  g.fillStyle=shadeCss(tone,.34);g.fillRect(0,0,N,N);const inks=['#ffffff','#ff7fa8','#ffd45e','#7fd3c4','#8fb4f0'];let roll=23;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
+  for(let i=0;i<20;i++){g.save();g.translate(20+(i*97)%(N-40)+rnd()*9,20+(i*61+i*i*17)%(N-40));g.rotate(rnd()*3);g.fillStyle=inks[i%5];g.beginPath();g.roundRect(-15,-5,30,10,5);g.fill();g.restore()}
+ },
+ glass(g,N,tone){
+  g.clearRect(0,0,N,N);const q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,'rgba(214,242,250,.34)');q.addColorStop(.5,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(180,226,240,.3)');g.fillStyle=q;g.fillRect(0,0,N,N);
+  g.fillStyle=shadeCss(tone,.2);for(const t of [0,N/2]){g.fillRect(t,0,13,N);g.fillRect(0,t,N,t?6:13)}
+ }
+};
+const shadeCss=(hex,k)=>'#'+shade(Number.parseInt(hex.slice(1),16),k).toString(16).padStart(6,'0');
 function roofMaterial(style,color,low){
  const id=style+':'+color+low;if(roofMats.has(id))return roofMats.get(id);
+ const {look}=roofs[style];
+ if(rareTiles[look]){
+  const c=document.createElement('canvas');c.width=c.height=256;rareTiles[look](c.getContext('2d'),256,roofColors[color][1]);
+  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'?{transparent:true,depthWrite:false}:{})},[roughness,metalness]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1]}[look];
+  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:.9}));roofMats.set(id,m);return m
+ }
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}));roofMats.set(id,m);return m
 }
@@ -170,7 +228,72 @@ export function roofCells(home,f,rooms){
  return out
 }
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
-const rise={hip:d=>d*.66,steep:d=>Math.min(5,d*1.45),mansard:d=>d<.85?d*1.75:1.4875+(d-.85)*.34,curve:d=>d*.4+Math.min(d,3.4)**2*.12};
+const rise={hip:d=>d*.66,steep:d=>Math.min(5,d*1.45),mansard:d=>d<.85?d*1.75:1.4875+(d-.85)*.34,curve:d=>d*.4+Math.min(d,3.4)**2*.12,onion:d=>1.05*(1-Math.exp(-d*.95))};
+// What makes a rare roof rare: snow and icicles, gold dragons, icing and a cherry.
+function trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells}){
+ const n=(i,j)=>Math.sin(i*.62+j*.21)*.5+Math.sin(j*.53-i*.94)*.5,at=(i,j)=>[X+i/Q,H(i,j),Z+j/Q];
+ let top=-9,peak=[0,0];const low0=Math.min(...rim.map(r=>r[1]));
+ for(let j=0;j<=D;j++)for(let i=0;i<=W;i++)if((sq[j*W+i]||sq[j*W+i-1])&&H(i,j)>top+1e-4){top=H(i,j);peak=[i,j]}
+ // The middle of the ridge, when several points are as high.
+ const crest=[];for(let j=0;j<=D;j++)for(let i=0;i<=W;i++)if(sq[Math.min(D-1,j)*W+Math.min(W-1,i)]&&H(i,j)>top-.02)crest.push([i,j]);
+ const mid=crest.length?crest[Math.floor(crest.length/2)]:peak,[mx,my,mz]=at(...mid);
+ if(look==='snow'){
+  const white=[0xf6faff,'cloth'],cover=(i,j)=>i>=0&&j>=0&&i<W&&j<D&&sq[j*W+i]&&(H(i,j)+H(i+1,j+1))/2>low0+(top-low0)*(.3+.13*n(i,j)),sheet=new Sheet(),up=.075;
+  for(let j=0;j<D;j++)for(let i=0;i<W;i++){
+   if(!cover(i,j))continue;
+   const p=(a,b)=>{const [x,y,z]=at(i+a,j+b);return [x,y+up+.035*n(i*1.6+a*1.6,j*1.6+b*1.6),z]},A=p(0,0),B=p(1,0),C=p(1,1),E=p(0,1),u=[B[0]-A[0],(B[1]-A[1]+C[1]-E[1])/2,0],v=[0,(E[1]-A[1]+C[1]-B[1])/2,E[2]-A[2]],nx=-u[1]*v[2],ny=u[0]*v[2],nz=-u[0]*v[1],l=Math.hypot(nx,ny,nz);
+   sheet.quad(E,C,B,A,[nx/l,ny/l,nz/l],[0,0,1,0,1,1,0,1]);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!cover(i+dx,j+dz)&&(!low||(i+j)%2)){const x=X+(i+.5+dx*.5)/Q,z=Z+(j+.5+dz*.5)/Q,y=(H(i+(dx>0),j+(dz>0))+H(i+(dx>=0),j+(dz>=0)))/2;k.ball(x,y+.03,z,.17+.03*n(j,i),.075,.17+.03*n(i,j),white,8)}
+  }
+  out.add(sheet.mesh(snowMat(low)));
+  rim.forEach(([x,y,z,dx,dz],i)=>{if(i%2)return;const l=.12+.16*Math.abs(n(i,3));k.cyl(x+dx*.02,y-.1-l,z+dz*.02,.003,l,[0xcfeaf8,'ice'],{top:.03,s:6});if(i%4===0)k.ball(x,y+.01,z,.17,.06,.17,white,8)})
+ }
+ if(look==='cream'){
+  const icing=[shade(tint,.62),'gloss'];rim.forEach(([x,y,z,dx,dz],i)=>{const l=.1+.12*Math.abs(n(i*2,1));k.ball(x+dx*.02,y-.03,z+dz*.02,.15,.1,.15,icing,9);if(i%2)k.ball(x+dx*.05,y-.06-l,z+dz*.05,.062,l,.062,icing,8)});
+  for(let i=0;i<8;i++){const a=i/8*tau;k.ball(mx+Math.sin(a)*.34,my+.03,mz+Math.cos(a)*.34,.17,.13,.17,icing,10)}
+  k.ball(mx,my+.3,mz,.27,.25,.27,[0xd8263f,'gloss'],18);k.tube([[mx,my+.5,mz],[mx+.06,my+.72,mz],[mx+.2,my+.88,mz]],.018,[0x4c7a3a,'matte'],{steps:8})
+ }
+ if(look==='palace'){
+  const gold=[0xf2bd48,'metal'],red=[0x9c2a24,'gloss'];
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.05:.26,.05,dz?.05:.26,gold,.008);if(i%2)k.cyl(x+dx*.03,y-.21,z+dz*.03,.03,.09,red,{s:7})});
+  for(const [i,j] of tips){const [x,y,z]=at(i,j),cx=X+W/Q/2,cz=Z+D/Q/2,a=Math.atan2(x-cx,z-cz),s=Math.sin(a),c=Math.cos(a);k.tube([[x-s*.35,y-.03,z-c*.35],[x,y+.08,z],[x+s*.16,y+.3,z+c*.16],[x+s*.06,y+.5,z+c*.06]],.055,gold,{steps:10,end:.012})}
+  // Two dragons bow to the moon on the highest ridge.
+  const xs=crest.map(c=>c[0]),zs=crest.map(c=>c[1]),alongX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs);
+  const long=((alongX?Math.max(...xs)-Math.min(...xs):Math.max(...zs)-Math.min(...zs))/Q),size=Math.min(1.3,Math.max(.45,(long+.7)/3.3));
+  k.at(mx,my,mz,{ry:alongX?0:Math.PI/2,s:size},()=>{
+   k.box(0,-.45,0,3.5,.47,.2,red,.02);k.box(0,-.02,0,3.62,.07,.28,gold,.014);for(let i=-6;i<=6;i++)for(const z of [-1,1])k.ball(i*.26,-.2,z*.1,.075,.075,.03,gold,8);
+   k.cyl(0,-.05,0,.16,.12,red);k.at(0,.42,-.03,()=>{k.cyl(0,-.32,.03,.03,.2,gold);k.dot(0,0,.055,.2,[0xffe08a,'glow'],24);k.ball(0,0,.03,.21,.21,.035,[0xffd76a,'glow'],18)});
+   for(let i=0;i<7;i++){const a=(i-3)*.42;k.at(Math.sin(a)*.26,.42+Math.cos(a)*.26,0,{rz:-a},()=>k.cyl(0,-.02,0,.035,.15,gold,{top:.004,s:6}))}
+   for(const s of [-1,1]){
+    k.tube([[s*1.5,.05,0],[s*1.36,.36,0],[s*1.08,.16,0],[s*.86,.4,0],[s*.62,.16,0],[s*.46,.36,0]],.07,gold,{steps:30,s:8,end:.06});k.tube([[s*1.5,.05,0],[s*1.66,.2,0],[s*1.6,.42,0]],.05,gold,{steps:8,end:.008});
+    for(let i=0;i<9;i++){const u=1.42-i*.115,y=.27+.11*Math.sin(i*1.5+1);k.at(s*u,y+.05,0,()=>k.cyl(0,0,0,.028,.09,[0xd4572e,'gloss'],{top:.003,s:5}))}
+    k.ball(s*.4,.42,0,.12,.085,.08,gold,12);k.ball(s*.3,.4,0,.07,.05,.055,gold,10);for(const z of [-1,1]){k.ball(s*.37,.47,z*.055,.02,.02,.016,[0x2a1512,'gloss'],6);k.tube([[s*.44,.48,z*.03],[s*.54,.6,z*.05],[s*.62,.62,z*.06]],.014,gold,{steps:6,end:.004})}
+   }
+  })
+ }
+ if(look==='gold'){
+  const gold=[0xf2bd48,'metal'],ink=[tint,'gloss'],cream=[0xfff3dc,'satin'],curve=[[.86,0],[.97,.12],[1,.28],[.96,.46],[.84,.66],[.66,.85],[.46,1.02],[.28,1.19],[.14,1.37],[.05,1.56],[.02,1.66]];
+  // A round dome with the scales of the roof, on a drum of little arches.
+  const dome=(x,y,z,r)=>{
+   k.cyl(x,y-.5,z,r*.84,.86,cream,{s:36});k.cyl(x,y+.3,z,r*.92,.08,gold,{s:36});
+   for(let i=0;i<14;i++){const a=i/14*tau;k.at(x+Math.sin(a)*r*.84,y,z+Math.cos(a)*r*.84,{ry:a},()=>{k.box(0,-.12,.012,r*.2,.26,.03,ink,.01);k.dot(0,.14,.03,r*.1,ink,12)})}
+   const n=low?20:36,rows=curve.length-1;
+   for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
+    const p=(u,v)=>{const a=u/n*tau,[q,h]=curve[v];return [x+Math.sin(a)*q*r,y+.36+h*r,z+Math.cos(a)*q*r]},t=(u,v)=>{const a=u/n*tau,b=curve[Math.max(0,v-1)],c=curve[Math.min(rows,v+1)],dr=c[0]-b[0],dh=c[1]-b[1],l=Math.hypot(dr,dh);return [Math.sin(a)*dh/l,-dr/l,Math.cos(a)*dh/l]};
+    const base=skin.pos.length/3;for(const [u,v] of [[i,j],[i+1,j],[i+1,j+1],[i,j+1]]){skin.pos.push(...p(u,v));skin.nor.push(...t(u,v));skin.uv.push(u/n*Math.max(3,Math.round(r*4)),curve[v][1]*r*1.4)}skin.idx.push(base,base+1,base+2,base,base+2,base+3)
+   }
+   k.lathe(x,y+.3+1.6*r,z,[[.1,0],[.05,.1],[.13,.22],[.13,.3],[.04,.42],[.07,.5],[.02,.6],[0,.95]].map(([a,b])=>[a*(.5+r*.4),b*(.5+r*.4)]),gold,14)
+  };
+  const turret=(x,y,z,r)=>{k.cyl(x,y-.35,z,r*.8,.75,cream,{s:14});k.cyl(x,y+.36,z,r,.06,gold,{s:16});k.lathe(x,y+.4,z,curve.map(([a,b])=>[a*r,b*r]),ink,18);for(let i=0;i<8;i++){const a=i/8*tau;k.tube(curve.slice(0,9).map(([q,h])=>[x+Math.sin(a)*q*r*1.01,y+.4+h*r,z+Math.cos(a)*q*r*1.01]),.02,gold,{steps:10,s:5})}k.lathe(x,y+.38+1.6*r,z,[[.05,0],[.07,.08],[.03,.16],[0,.36]],gold,10)};
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.09:.26,.12,dz?.09:.26,cream,.01);k.box(x,y+.01,z,dx?.11:.26,.035,dz?.11:.26,gold,.008);if(i%2)k.ball(x+dx*.03,y-.13,z+dz*.03,.045,.06,.045,ink,8)});
+  for(const [i,j] of tips.slice(0,10)){const [x,,z]=at(i,j),[,a]=at(i+2,j+2),[,b]=at(i-2,j-2),[,c]=at(i+2,j-2),[,d]=at(i-2,j+2),top=Math.max(a,b,c,d),[u,v]=top===a?[2,2]:top===b?[-2,-2]:top===c?[2,-2]:[-2,2];turret(x+u/Q,top-.05,z+v/Q,.36)}
+  const list=bestRects(cells).filter((r,i)=>!i||Math.min(r.w,r.d)>=3).slice(0,3);
+  list.forEach((r,i)=>{const x=r.x+r.w/2,z=r.z+r.d/2,y=H(Math.round((x-X)*Q),Math.round((z-Z)*Q)),R=Math.min(2.1,Math.min(r.w,r.d)*.36)*(i?.7:1);dome(x,y,z,R);const long=Math.max(r.w,r.d)/2-1.5,ax=r.w>=r.d;if(!i&&long>R+.75)for(const s of [-1,1])turret(x+(ax?s*long*.92:0),y,z+(ax?0:s*long*.92),.5)})
+ }
+ if(look==='glass'){const white=[shade(tint,.3),'satin'];rim.forEach(([x,y,z,dx,dz])=>k.box(x,y-.08,z,dx?.07:.27,.1,dz?.07:.27,white,.01));for(let i=0;i<crest.length;i++){const [x,y,z]=at(...crest[i]);k.box(x,y-.03,z,.28,.08,.28,white,.02)}}
+}
+const snows={};
+const snowMat=low=>snows[low?1:0]??=dress(low?new T.MeshLambertMaterial({color:0xf4f9ff}):new T.MeshStandardMaterial({color:0xf4f9ff,roughness:.85,metalness:0,envMapIntensity:.7}));
 function bestRects(cells){
  const has=new Set(cells.map(([x,z])=>cell(x,z))),left=new Set(has),out=[];
  while(left.size&&out.length<14){
@@ -192,7 +315,7 @@ function bestRects(cells){
 export function buildRoof(home,f,rooms,{low,paint}){
  const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length)return out;
  out.position.y=f*storey+wallHigh;
- const [style,color]=home.roof,form=roofs[style].form,k=kit(4),has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
+ const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
  const outside=[];
  for(const [x,z] of cells)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!has.has(cell(x+dx,z+dz)))outside.push([x,z,dx,dz]);
  const all=sheets();
@@ -224,16 +347,15 @@ export function buildRoof(home,f,rooms,{low,paint}){
    for(let j=D;j>=0;j--)for(let i=W;i>=0;i--)pass(i,j,[[1,0],[0,1],[1,1],[-1,1]]);
    const top=Math.max(...far)/Q,bend=form==='dome'?d=>Math.min(top,3)*1.02*Math.sqrt(1-(1-Math.min(1,d/top))**2)**.92:rise[form];
    for(let i=0;i<h.length;i++)h[i]=bend(far[i]/Q);
+   if(form==='curve'||form==='onion')for(let j=0;j<=D;j++)for(let i=0;i<=W;i++)if(full(i,j)+full(i-1,j)+full(i,j-1)+full(i-1,j-1)===1)tips.push([i,j]);
    if(form==='curve'){
     // The corners of a temple roof turn up.
-    const tips=[];
-    for(let j=0;j<=D;j++)for(let i=0;i<=W;i++)if(full(i,j)+full(i-1,j)+full(i,j-1)+full(i-1,j-1)===1)tips.push([i,j]);
     for(let j=0;j<=D;j++)for(let i=0;i<=W;i++){let up=0;for(const [a,b] of tips)up=Math.max(up,1-Math.hypot(a-i,b-j)/7);if(up>0)h[j*V+i]+=up*up*.62}
    }
   }
   const drop=(form==='gable'?(over-.12)*slope:form==='dome'?.1:rise[form](over-.12))-.04;
   for(let i=0;i<h.length;i++)h[i]-=drop;
-  const H=(i,j)=>h[Math.min(D,Math.max(0,j))*V+Math.min(W,Math.max(0,i))],round=form==='dome'||form==='curve';
+  const H=(i,j)=>h[Math.min(D,Math.max(0,j))*V+Math.min(W,Math.max(0,i))],round=form==='dome'||form==='curve'||form==='onion';
   const skin=new Sheet(),face3=(p,smooth)=>{
    const [a,b,c]=p,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,base=skin.pos.length/3;
    n.forEach((q,i)=>n[i]=q/l);
@@ -252,10 +374,11 @@ export function buildRoof(home,f,rooms,{low,paint}){
    // A board closes the edge of the eaves.
    for(const [dx,dz,a,b] of [[1,0,C,B],[-1,0,A,E],[0,1,E,C],[0,-1,B,A]]){
     const u=i+dx,v=j+dz;if(u>=0&&v>=0&&u<W&&v<D&&sq[v*W+u])continue;
-    all.of('w1').quad([a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,a,[dx,0,dz],[0,0,.1,0,.1,.06,0,.06])
+    all.of('w1').quad([a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,a,[dx,0,dz],[0,0,.1,0,.1,.06,0,.06]);rim.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,dx,dz])
    }
   }
-  const m=skin.mesh(roofMaterial(style,color,low));out.add(m);
+  if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
+  const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass')m.castShadow=false;out.add(m);
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);
@@ -270,7 +393,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
   for(const it of home.items)if(items[it.id].tags.includes('fire')&&it.f===f&&has.has(cell(Math.floor(it.x),Math.floor(it.z)))){
    const y=H(Math.round((it.x-X)*Q),Math.round((it.z-Z)*Q));k.box(it.x,y-.5,it.z,.42,1.25,.42,0xb8634a,.02);k.box(it.x,y+.72,it.z,.52,.1,.52,trim,.02);k.cyl(it.x,y+.8,it.z,.09,.16,0x8a5a3b)
   }
-  if(form==='steep'||form==='dome'||form==='curve'){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}
+  if((form==='steep'||form==='dome'||form==='curve')&&!look){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}
  }
  all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
  for(const [key,g] of Object.entries(k.finish(false))){const m=new T.Mesh(g,paint[key]);m.castShadow=m.receiveShadow=true;out.add(m)}
@@ -286,7 +409,7 @@ export function buildIsland(home,level,{low,paint}){
  for(let i=0;i<flat.length;i+=3){const [a,b,c]=[ring[flat[i]],ring[flat[i+1]],ring[flat[i+2]]],up=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;top.idx.push(flat[i],flat[i+(up?1:2)],flat[i+(up?2:1)])}
  const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;out.add(lawn);
  // Layers of soil and rock that taper into nothing.
- const grass=[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
+ const grass=grounds[home.ground]?.edge??[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
  const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x9aa0a4],[.74,-2.35,0x858c93],[.5,-3.5,0x747c85],[.2,-4.6,0x666e78],[0,-5.2,0x5c646e]];
  const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z])=>[x*s*(j>4?.94+rnd()*.12:1),y+(j>4?(rnd()-.5)*.5:0),z*s*(j>4?.94+rnd()*.12:1),col]));
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<ring.length;i++){
@@ -297,7 +420,7 @@ export function buildIsland(home,level,{low,paint}){
  const rock=new T.Mesh(g,rockMat(low));out.add(rock);
  for(let i=0;i<26;i++){
   const p=ring[Math.floor(i/26*ring.length)],s=.93+.05*rnd();if(Math.abs(p[0])<1.6&&p[1]>0)continue;
-  if(i%3)k.crown(p[0]*s,-.05,p[1]*s,[[0,.12,0,.24],[.2,.08,.1,.17],[-.18,.07,.08,.16]],home.ground===2?0xeef4fa:home.ground===1?0xd8a848:0x6fb457,8);else k.ball(p[0]*s,.02,p[1]*s,.2,.15,.18,0xb4b1a8,8)
+  if(i%3)k.crown(p[0]*s,-.05,p[1]*s,[[0,.12,0,.24],[.2,.08,.1,.17],[-.18,.07,.08,.16]],grounds[home.ground]?.edge??(home.ground===2?0xeef4fa:home.ground===1?0xd8a848:0x6fb457),8);else k.ball(p[0]*s,.02,p[1]*s,.2,.15,.18,0xb4b1a8,8)
  }
  // The jetty where guests step off a cloud.
  for(let i=0;i<4;i++)k.box(0,-.09,Z-.2+i*.32,1.7,.07,.28,[0xc08d58,'wood'],.014);

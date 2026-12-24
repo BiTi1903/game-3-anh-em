@@ -150,3 +150,38 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
  await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
 });
+
+// A hard guest: the ranks, the letter with every wish, building in their house,
+// and a room that is still there after a visit home and a reload.
+const stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
+ const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
+ // A finish that no shop sells names its guest.
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w33]');await look('gift');assert.match(await p.locator('.nsBuy').innerText(),/Phòng ngủ đáy biển/);assert.equal(await p.locator('[data-do=buySkin]').count(),0);
+ await press(p,'[data-do=vip]');await look('ranks');
+ assert.equal(await p.locator('.nsRank').count(),6);assert.equal(await p.locator('.nsRank.shut').count(),2);assert.equal(await p.locator('.nsRank [data-job]').count(),6);
+ await p.locator('.nsRank').nth(3).scrollIntoViewIfNeeded();await look('later');await p.locator('.nsRank').nth(5).scrollIntoViewIfNeeded();await look('last');
+ await press(p,'[data-guests=""]');await look('everyday');await press(p,'[data-guests=vip]');
+ await press(p,'[data-job="36"]');await look('brief');assert.equal(await p.locator('.nsWishes').first().locator('li').count(),3);await press(p,'.nsSheet footer .go');await look('room');
+ // Draw a bedroom, leave, and find it again after a reload.
+ await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
+ await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await p.waitForTimeout(1100);await look('deco');
+ const walls=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1'))?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
+ await press(p,'[data-do=back]');await p.waitForSelector('[data-mode=jobs]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');
+ assert.match(await p.locator('[data-job="36"]').innerText(),/Làm tiếp/);await press(p,'[data-job="36"]');await look('again');assert.equal(await walls(),n);
+ await press(p,'[data-do=restart]');await press(p,'[data-do=restart]');await p.waitForTimeout(200);assert.equal(await p.locator('[data-do=restart]').count(),0);
+ assert.deepEqual(seen,[])
+});
+
+test('A finished hard room pays, gives its finish and brings the next guest',async t=>{
+ const {jobs}=await import('../public/nest-data.js'),{encode}=await import('../public/nest-rules.js'),{furnish}=await import('../tests/nest-builder.mjs');
+ let made;for(let seed=1;made?.mark.stars!==3;seed++)made=furnish(jobs[24],{seed,tries:500});
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)}}),before=await saved(p);
+ await p.evaluate(plan=>localStorage.setItem('anh3.nest.orders.v1',JSON.stringify([{who:'Bé Mây',i:24,plan}])),encode(made.home));
+ await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="24"]');await press(p,'.nsSheet footer .go');await still(p);await snap(p,'vip-done');
+ await press(p,'[data-do=deliver]');const text=await p.locator('.nsThanks').innerText();assert.match(text,/Giấy dán cành anh đào/);assert.match(text,/Gánh phở khuya/);await snap(p,'vip-thanks');
+ const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
+ await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('.nsBuy').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
+ assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1')).length),0)
+});

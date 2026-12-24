@@ -1,8 +1,8 @@
 // Draw the pictures of Tổ Ấm from its own 3D models: one sheet of thumbnails for
-// each shelf of the shop, one for doors and roofs, the three starter homes and
-// the house in the lobby. A collection of Kho báu also gets a banner. Run it
+// each shelf of the shop, one for doors and roofs, one for papers and floors,
+// the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
 // again after a model or a table row changes:
-//   node scripts/build-nest-art.mjs [shelf … | set-<collection> …]
+//   node scripts/build-nest-art.mjs [shelf … | build | skins | set-<collection> …]
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -51,11 +51,17 @@ await page.evaluate(async()=>{
  };
  window.build=()=>sheet(V.buildCells.length,i=>{
   const key=V.buildCells[i],n=Number(key.slice(1)),cam=new T.PerspectiveCamera(22,1,.02,90),door=key[0]==='o',form=door&&openings[n];
-  const home=R.draft(({room,open,line,home})=>{if(door)line(-1,0,2,0,8,8);else{room(-3,-2,3,2,0,0,0);open(0,2,0,1);open(-2,2,0,7);open(3,-1,1,7);home.roof=[n,[0,3,8,2,1,6,5][n]??0]}});
+  const home=R.draft(({room,open,line,home})=>{if(door)line(-1,0,2,0,8,8);else{room(-3,-2,3,2,0,0,0);open(0,2,0,1);open(-2,2,0,7);open(3,-1,1,7);home.roof=[n,[0,3,8,2,1,6,5,3,0,0,6,2][n]??0]}});
   if(door)R.setWall(home,0,0,0,0,{o:n});
   const g=built(home,{roof:!door}),box=door?new T.Box3(new T.Vector3(-.35,form.door?-.05:.55,-.2),new T.Vector3(1.35,form.door?2.45:2.35,.25)):new T.Box3().setFromObject(g),c=box.getCenter(new T.Vector3()),s=stage(door?2.2:7,c,0);
   s.add(g);cover(cam,box,door?.3:.62,door?.08:.4);small.render(s,cam)
  });
+ // Papers, floors and grounds, flat. A tall paper shows its busy lower half.
+ window.finishes=async()=>{
+  const S=await import('/nest-skins.js'),wide=V.skinAcross,w=144,high=88,out=document.createElement('canvas');out.width=wide*w;out.height=Math.ceil(V.skinCells.length/wide)*high;const g=out.getContext('2d');g.imageSmoothingQuality='high';
+  V.skinCells.forEach((key,i)=>{const c=S.skinCanvas(key),N=c.width,tallOne=S.tallPaper(key),part=tallOne?N:key[0]==='f'?N*.72:N*.56,x=i%wide*w,y=Math.floor(i/wide)*high;g.drawImage(c,0,tallOne?N*.34:0,part,part*high/w,x,y,w,high)});
+  return out.toDataURL('image/webp',.86)
+ };
  // A whole home: its roof on for the lobby, or open from above for the first choice.
  const whole=(home,w,high,o)=>{
   const r=make(w*2,high*2),env2=surroundings(r,'sang'),s=stage(o.reach,new T.Vector3(0,1,0),o.lawn?undefined:-.05,o.lawn?h.at:undefined);s.environment=env2.texture;
@@ -116,6 +122,7 @@ const shelves=await page.evaluate(async()=>Object.keys((await import('/nest-view
 const collections=await page.evaluate(async()=>(await import('/nest-treasure.js')).setIds);
 for(const cat of shelves)if(all||want.includes(cat))await save('nest-'+cat,await page.evaluate(c=>window.shelf(c),cat));
 for(const id of collections)if(all||want.includes('set-'+id))await save('nest-set-'+id,await page.evaluate(k=>window.banner(k),id));
+if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>window.finishes()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
