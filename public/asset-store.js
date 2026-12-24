@@ -97,8 +97,8 @@ function hold(){
  if(navigator.connection?.saveData)return 'saver';
  return playing()?'play':''
 }
-// While the player watches the progress, eight files at a time. Behind the
-// game only two, each at a quiet moment, and none during a match.
+// Eight lanes for a foreground download, four in an idle lobby. A slow
+// renderer still gets one lane while the user is idle, never during a match.
 export function hurryAssets(on){hurry=on;tell()}
 function missing(){
  const single=new Set(wanted().map(file=>file.path).filter(path=>!saved.has(path)));
@@ -118,15 +118,15 @@ export async function loadAssets(){
  phase='loading';problem='';tell();
  let misses=0,lost=0;
  async function lane(index){
-  let since=performance.now();
+  let lastWait='';
   while(queue.length&&mine===ticket){
-   if(hold()||index>1&&!hurry){await pause(600);tell();since=performance.now();continue}
-   // A device that is late all the time still gets its turn after 12 seconds.
-   if(!hurry&&!calm(performance.now()-since>12000)){await pause(250);continue}
-   since=performance.now();
+   const waiting=hold();
+   if(!index&&waiting!==lastWait){lastWait=waiting;tell()}
+   if(waiting||!hurry&&index>=4){await pause(350);continue}
+   if(!hurry&&!calm(index===0)){await pause(200);continue}
    const file=queue.shift();
    const task=file.paths?{task:'bundle',index:file.index}:{task:'keep',path:file.path};
-   const result=await ask(task).catch(()=>({ok:false}));
+   const result=await ask({...task,foreground:hurry}).catch(()=>({ok:false}));
    if(mine!==ticket)return;
    if(result.ok){for(const path of file.paths||[file.path])saved.add(path);misses=0;tell()}
    else if(result.full)stop('full');
