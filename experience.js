@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=d24e2abe64f2';
-import {petGrade} from './pet-traits.js?v=d24e2abe64f2';
-import {neededRank} from './aquarium.js?v=d24e2abe64f2';
+import {numbers} from './numbers.js?v=37ac375bc9e8';
+import {petGrade} from './pet-traits.js?v=37ac375bc9e8';
+import {neededRank} from './aquarium.js?v=37ac375bc9e8';
 
 // One character level for the whole game. The first levels come quickly. From
 // level 15 on, each level takes 100 EXP. No level needs more EXP than under the
@@ -50,7 +50,7 @@ export function gainExp(user,amount){
 // One finished round at a table against other seats.
 export function tableExp(user,save,won,toast){
  const amount=exp.table(won);
- gainExp(user,amount);save();toast('+'+amount+' EXP')
+ gainExp(user,amount);save();toast('Nhân vật +'+amount+' EXP')
 }
 export function farmExp(user,action,{picked,before,farm}){
  let total=picked.reduce((n,seconds)=>n+exp.harvest(seconds),0);

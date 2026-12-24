@@ -1,6 +1,6 @@
-import {crops} from './farm.js?v=d24e2abe64f2';
-import {time} from './farm-controls.js?v=d24e2abe64f2';
-import {sprout,produce} from './planters.js?v=d24e2abe64f2';
+import {crops} from './farm.js?v=37ac375bc9e8';
+import {time} from './farm-controls.js?v=37ac375bc9e8';
+import {sprout,produce} from './planters.js?v=37ac375bc9e8';
 
 export const cropPicture=i=>'<img class="produce" src="'+produce(i)+'" alt="">';
 export function paintPlots(f,container,now){
@@ -23,7 +23,8 @@ export function paintPlots(f,container,now){
     el.dataset.caption=phase+imageKey;
     el.setAttribute('aria-label','Chậu '+(i+1)+(p?' · '+crops[p.crop].name:'')+' · '+(phase==='ripe'?'Thu hoạch':!p?'Gieo hạt':watered?'Đã tưới':'Đang lớn · Tưới'))
    }
-   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'Tưới · ')+time(ms);
+   // A drop drawn by the style sheet stands for "water me", see .thirsty.
+   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'')+time(ms);
    if(ms>0){
     const fill=Math.max(0,Math.floor(age*100))+'%';
     if(el.style.getPropertyValue('--grown')!==fill)el.style.setProperty('--grown',fill)

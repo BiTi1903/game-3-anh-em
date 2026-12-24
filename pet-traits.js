@@ -1,6 +1,6 @@
-import {numbers,table,derive} from './numbers.js?v=d24e2abe64f2';
-import {friendship,work,perkMinutes} from './farm-numbers.js?v=d24e2abe64f2';
-import {petNames} from './pet-names.js?v=d24e2abe64f2';
+import {numbers,table,derive} from './numbers.js?v=37ac375bc9e8';
+import {friendship,work,perkMinutes} from './farm-numbers.js?v=37ac375bc9e8';
+import {petNames} from './pet-names.js?v=37ac375bc9e8';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.
@@ -180,7 +180,7 @@ export function petSkill(id,level=1,awakened=false){
 export const skillRoles={grow:'Trồng nhanh',cook:'Nấu nhanh',order:'Thêm sao đơn hàng',lucky:'Cây đột biến',bounty:'Thêm phần ăn',water:'Tưới mau lớn',pearl:'Thêm ngọc cá',expedition:'Thám hiểm'};
 export function skillText(kind,value,extra=0){
  if(kind==='grow')return 'Giảm '+value+'% thời gian trồng cây';
- if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';
+ if(kind==='cook')return 'Nấu và ép nhanh hơn '+value+'%';
  if(kind==='order')return '+'+value+' sao mỗi đơn hàng / tàu / khách';
  if(kind==='lucky')return '+'+value+'% tỷ lệ cây đột biến hiếm';
  if(kind==='bounty')return '+'+value+' phần ăn mỗi '+perkMinutes()+' phút cây lớn';

@@ -1,9 +1,9 @@
-import {art,farmIcon} from './farm-art.js?v=d24e2abe64f2';
-import {button} from './farm-controls.js?v=d24e2abe64f2';
-import {work} from './farm-numbers.js?v=d24e2abe64f2';
-import {petNames} from './pet-names.js?v=d24e2abe64f2';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js?v=d24e2abe64f2';
-import {trialProgress} from './pet-trials.js?v=d24e2abe64f2';
+import {art,farmIcon} from './farm-art.js?v=37ac375bc9e8';
+import {button} from './farm-controls.js?v=37ac375bc9e8';
+import {work} from './farm-numbers.js?v=37ac375bc9e8';
+import {petNames} from './pet-names.js?v=37ac375bc9e8';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js?v=37ac375bc9e8';
+import {trialProgress} from './pet-trials.js?v=37ac375bc9e8';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
@@ -44,7 +44,7 @@ export function glossary(f,open){
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
   {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, đổi cám cho cá và đổi quà.',ways:[
-   ['Kho đầy thì sao','Kho chứa '+larder(f)+' phần. Quà dư được giữ lại, có chỗ là tự vào kho.'+(heldFood(f)?' Đang chờ '+heldFood(f)+' phần.':''),'mill'],
+   ['Kho đầy thì sao','Kho chứa '+larder(f)+' phần. Quà dư được giữ lại, có chỗ là tự vào kho. Riêng phần ăn tặng thêm khi hái cây thì không giữ lại được.'+(heldFood(f)?' Đang chờ '+heldFood(f)+' phần.':''),'mill'],
    ['Xay nông sản','Vào Xưởng, chọn nông sản để xay.','mill'],
    ['Giao việc cho Pet','Mỗi đảo có mức phần ăn tối đa cho một ca, từ '+range(habitats.map(h=>h.cap))+'.','islands']]},
   {name:'Ngọc cá',icon:chip('pearl'),what:'Dùng để xây công trình trên đảo, mua cá và mua cám.',ways:[

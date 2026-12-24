@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=d24e2abe64f2';
+import {numbers} from './numbers.js?v=37ac375bc9e8';
 // Prices, times and rewards of Đảo San Hô that are not a column of a table.
 const pearl={unit:'ngọc'},percent={unit:'%',max:100},shell={unit:'vỏ'};
 const tanks=['Cấp 1','Cấp 2','Cấp 3','Cấp 4','Cấp 5'];

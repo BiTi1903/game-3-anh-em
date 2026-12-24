@@ -1,4 +1,4 @@
-import {numbers,table,derive} from './numbers.js?v=d24e2abe64f2';
+import {numbers,table,derive} from './numbers.js?v=37ac375bc9e8';
 // Vườn Hộ Vệ: everything that is a number or a name. The rules read this file,
 // the screens only show it. Distances are in beds, times in seconds.
 export const cols=8,rows=5;
@@ -96,6 +96,12 @@ table('games.guardForms',{area:'games',title:'Vườn Hộ Vệ · Dạng của 
 export const {goals:formGoals}=numbers('games.guardFormGoals',{area:'games',title:'Vườn Hộ Vệ · Mở dạng của cây'},{
  goals:[[50,60,70,80],'Số màn thắng để mở',{unit:'màn',max:80,names:['Sen trắng','Cà rốt','Bí vàng','Quả phượng']}]
 });
+// What winning a level gives for the first time: a plant, a charm or two shapes.
+export const prizesAt=level=>[
+ ...plants.flatMap((p,plant)=>p.after===level?[{plant,name:p.name}]:[]),
+ ...charms.flatMap((c,charm)=>c.open===level+1?[{charm,name:c.name}]:[]),
+ ...formGoals.flatMap((n,i)=>n===level+1?[{plant:forms[i*2].plant,shapes:true,name:'2 dạng '+plants[forms[i*2].plant].name}]:[])
+];
 
 // `cost` is what one of them takes from a wave's budget.
 export const foes={
