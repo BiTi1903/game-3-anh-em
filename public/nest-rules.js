@@ -1,5 +1,6 @@
 import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
+import {fairLadder,isPrize} from './nest-ladder.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -243,7 +244,8 @@ export function validNest(next,prev){
  if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
-  debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  // The last piece of a collection is a gift.
+  if(!isPrize(id))debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);
@@ -264,5 +266,6 @@ export function validNest(next,prev){
  for(const id in was.shine)if(!now.shine[id])return false;
  if(!Number.isInteger(now.level)||now.level<was.level||now.level>levels.length)return false;
  for(let i=was.level;i<now.level;i++)debit+=levels[i].cost;
+ if(!fairLadder(now,was,next,prev))return false;
  return debit
 }

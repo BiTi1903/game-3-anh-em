@@ -1,11 +1,14 @@
 import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js';
 import {draft,encode,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js';
 import {everyday,ranks,orderOpen,reach} from './nest-vip.js';
+import {placeOf} from './nest-ladder.js';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
 export const levelOf=job=>job.level||1;
 export const limitOf=job=>job.limit||(job.plan?80:60);
+// Guests lend everything from the shop, and the rare pieces of the style they love.
+export const lent=(job,id)=>!placeOf(id)||items[id].style===job.like;
 // The home a guest hands over, before any furniture.
 export function jobRoom(job){
  if(job.plan)return draft(q=>{job.plan(q);q.home.ground=job.ground;q.home.roof=[...job.roof]});

@@ -2,7 +2,9 @@ import {gameDate} from './clock.js';
 import {photoURL,releasePhoto} from './photo-export.js';
 import {petNames} from './pet-names.js';
 import {items,levels,jobs,nestPay} from './nest-data.js';
-import {nestState,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,openJobs,jobOfDay,jobRoom,judge,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js';
+import {nestState,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js';
+import {openJobs,jobOfDay,jobRoom,judge,lent} from './nest-orders.js';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js';
 import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js';
 import * as view from './nest-view.js';
 import {nestScene} from './nest-scene.js';
@@ -21,6 +23,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
  let held=null,ghost=false,wasAt=null,panel='',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},brush='room',score=null,hush=0,timer=0,want='';
+ let known=null;
  let past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false;
  const drafts={};
  const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?60:lotOf(level).room;
@@ -45,7 +48,13 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   drop();to.push(last);last=from.pop();adopt(JSON.parse(last));keep();tone('undo');count();bar();drawer()
  }
  function adopt(plan){home=decode(plan,{level,own:mine()?state.own:undefined});scene.load(home,level)}
- function count(){score=mine()?tally(home,level,state):null}
+ function count(){score=mine()?tally(home,level,state):null;if(mine())news()}
+ // Say it once when a goal is met and a rare piece can be had.
+ function news(){
+  const open=openNow(state,user),fresh=known&&open.find(id=>!known.includes(id));known=open;
+  if(fresh)setTimeout(()=>{if(!alive||!mine())return;tone('unlock');toast('Kho báu vừa mở: '+items[fresh].name+'!');dock();if(tab==='bau')drawer()},900)
+ }
+ const rareNow=()=>mine()&&known?.some(id=>isPrize(id)||items[id].price<=user.coins);
  function spend(price){
   if(user.coins<price){tone('error');toast('Còn thiếu '+money(price-user.coins)+' vàng. Đơn của khách trả nhiều vàng lắm!');return false}
   user.coins-=price;return true
@@ -86,7 +95,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  }
  function dock(){
   const list=ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'):modes,fresh=mine()&&[...Array(openJobs(state)).keys()].some(i=>!state.jobs[i+1]);
-  find('.nsDock').innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh?'<em></em>':'')+'</button>').join('');
+  find('.nsDock').innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join('');
   find('.nsDock').hidden=!list.length
  }
  function hint(key){
@@ -111,7 +120,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   else if(mode==='deco'&&held){kind='held';html=view.inspector(held,{...s,ghost,coins:user.coins,part:panel,room:room()-home.items.length+1})}
   else if(mode==='deco'){
    kind='deco:'+tab;const list=view.listOf(tab,{...s,job:ctx.job});
-   html=view.tabRow(view.tabsOf(ctx.kind),tab,'Loại đồ')+'<div class="nsList">'+(list.length?'<div class="nsCards">'+list.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')+'</div>'
+   html=view.tabRow(view.tabsOf(ctx.kind,ctx.job),tab,'Loại đồ',rareNow()?'bau':'')+'<div class="nsList">'+(tab==='bau'?view.treasury(ladders(state,user)):list.length?'<div class="nsCards">'+list.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')+'</div>'
   }else if(mode==='build'){
    kind='build:'+tool;const key={door:skin.o,roof:'r'+home.roof[0],ground:'g'+home.ground,room:skin.f,tile:skin.f}[tool]||'',ask=want||key;
    html=view.tabRow((free()?tools.slice(0,5):tools).map(([k,t])=>[k,t,k]),tool,'Dụng cụ')+'<div class="nsList">'+
@@ -204,19 +213,19 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');wasAt=spotOf(it);if(!ghost)done();else count()
  }
  function pick(id){
-  const q=items[id],stock=(state.own[id]||0)-(placed(home)[id]||0),lent=free();
-  if(!lent&&stock<1&&q.level>state.level){tone('error');toast(q.name+' mở ở nhà cấp '+q.level+'.');return}
-  if(home.items.length>=room()){tone('error');toast(lent?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
+  const q=items[id],stock=(state.own[id]||0)-(placed(home)[id]||0),borrow=free();
+  if(borrow?!lent(ctx.job,id):stock<1&&!mayBuy(id,state,user)){tone('error');toast(isPrize(id)&&state.own[id]?'Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.':placeOf(id)?q.name+' mở trong Kho báu.':q.name+' mở ở nhà cấp '+q.level+'.');return}
+  if(home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
   const f=scene.view.f,{x,z}=scene.goal;
   if(id==='stairs'&&f+1>=lotOf(level).floors){tone('error');toast('Cầu thang cần có tầng trên. Lên nhà cấp 3 để xây hai tầng.');return}
   drop();
   const it=addItem(home,id,{f,x,z}),lost=()=>{home.items=home.items.filter(o=>o!==it);tone('error')};
   if(q.kind==='w'){if(!openWall(home,it,x,z,scene.tall)&&!openWall(home,it,x,z,()=>true)){lost();toast('Tầng này chưa có tường để treo.');return}}
   else if(q.kind==='c'){openSpot(home,it,x,z,level);const at=scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(home,it,it.x,it.z)}onCeiling(it)}
-  else if(q.kind!=='t'||!openTop(home,it,x,z))openSpot(home,it,x,z,level);
+  else if(q.kind!=='t'||!openTop(home,it,x,z))openSpot(home,it,x,z,level,{x:Math.sin(scene.goal.yaw),z:Math.cos(scene.goal.yaw)});
   if(trouble(home,it,level)){lost();toast(trouble(home,it,level)||'Chưa có chỗ trống ở tầng này.');return}
-  tone('pan:take');scene.refresh('items');
-  hold(it,!lent&&stock<1);if(!ghost)after(it)
+  tone('pan:take');scene.refresh('items');if(Math.hypot(it.x-x,it.z-z)>3)Object.assign(scene.goal,{x:it.x,z:it.z});
+  hold(it,!borrow&&stock<1);if(!ghost)after(it)
  }
  function buyHeld(){
   const q=items[held.id];
@@ -443,6 +452,16 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.')
  }
 
+ // ---- Kho báu ------------------------------------------------------------------------------
+ const showSet=id=>openSheet('set',view.collection(ladders(state,user).find(l=>l.set.id===id),{...seen(),coins:user.coins}));
+ function takeRare(id){
+  const {set}=placeOf(id),prize=isPrize(id);
+  if(!mayBuy(id,state,user)&&!(prize&&ladder(set,state,user).now?.state==='gift')||!prize&&!spend(items[id].price))return;
+  const again=state.own[id]>0;state.own[id]=(state.own[id]||0)+1;keep(true);tone(prize?'bloomWin':'unlock');count();bar();dock();drawer();
+  if(again){toast('Đã mua thêm '+items[id].name.toLowerCase()+'.');showSet(set.id)}else openSheet('found',view.found(id,ladder(set,state,user)))
+ }
+ function placeRare(id){shut();if(mode!=='deco')setMode('deco');pick(id)}
+
  // ---- Guests and their rooms ---------------------------------------------------------------
  function takeJob(i){
   shut();drop();if(mine()&&timer)keep(true);
@@ -538,6 +557,9 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
    tone('tab',1);drawer();return
   }
   if(d.item){pick(d.item);return}
+  if(d.set){tone('tab',2);showSet(d.set);return}
+  if(d.take){takeRare(d.take);return}
+  if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
   if(d.tint!==undefined){change(it=>{it.c=(it.c>>4)*16+Number(d.tint)});tone('mix');drawer();return}
   if(d.wood!==undefined){change(it=>{it.c=it.c%16+Number(d.wood)*16});tone('mix');drawer();return}

@@ -140,6 +140,35 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:#2c7a8c}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
 .nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:14px;background:#dcecf3}
 
+/* Kho báu */
+.nsTabs em{position:absolute;top:8px;right:3px;width:9px;height:9px;border-radius:50%;background:#ff6b57}
+.nsSets{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:9px}
+#tableGames .nest .nsSet{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 5px 9px;border-radius:16px;background:#eef4f1;text-align:left}
+.nsBanner{display:block;width:100%;height:auto;aspect-ratio:9/5;object-fit:cover;border-radius:12px;background:#dcecf3}
+.nsSet span{display:flex;align-items:baseline;gap:6px;padding:2px 5px 0}.nsSet b{flex:1;font-size:15px;font-weight:850}.nsSet i{font-style:normal;font-size:13px;font-weight:850;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.nsSet small{display:flex;align-items:flex-start;gap:4px;padding:0 5px;font-size:13px;line-height:1.3;color:var(--ink-soft);text-wrap:pretty}.nsSet small .nsIcon{width:15px;height:15px}
+.nsSet.shut .nsBanner{opacity:.55;filter:saturate(.5)}
+#tableGames .nest .nsSet.news{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}.nsSet.news small{color:var(--chosen-line)}
+.nsBody .nsBanner{border-radius:16px}
+.nsLadder{display:grid;margin:0;padding:0;list-style:none}
+.nsLadder li{display:flex;align-items:center;gap:11px;min-height:76px;padding:6px 0;border-bottom:1px solid var(--rule)}.nsLadder li:last-child{border:0}
+.nsLadder .nsThumb{flex:none;width:66px;border-radius:13px;background-color:#eef4f1}
+.nsLadder .prize .nsThumb{width:84px;background-color:#fff0c9}
+.nsLadder .shut:not(.prize) .nsThumb{background-color:transparent;filter:brightness(0) opacity(.22)}
+.nsLadder .next .nsThumb{filter:saturate(.7) opacity(.75)}
+.nsLadder div{flex:1;display:grid;gap:2px}.nsLadder b{font-size:15px;font-weight:850}.nsLadder .shut b{color:var(--ink-soft)}
+.nsLadder small{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.3;color:var(--ink-soft)}.nsLadder small .nsIcon{width:15px;height:15px}.nsLadder .have{color:#14614f}
+.nsStep{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}.nsStep .nsBar{flex:1}.nsStep .nsBar i{background:#d98a00}
+#tableGames .nest .nsLadder button{flex:none;min-width:70px;font-variant-numeric:tabular-nums}
+.nsFound{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 12px 18px;border-radius:20px;background:radial-gradient(circle at 50% 42%,#fff,var(--pale) 78%);overflow:hidden;text-align:center}
+.nsFound>:not(.nsRays){position:relative}
+.nsRays{position:absolute;left:50%;top:44%;width:720px;height:720px;margin:-360px;border-radius:50%;background:repeating-conic-gradient(var(--ink) 0 9deg,#0000 9deg 24deg);opacity:.17;mask:radial-gradient(circle,#000 12%,#0000 66%);animation:nsTurn 46s linear infinite}
+@keyframes nsTurn{to{rotate:1turn}}
+.nsFound .nsThumb{width:min(230px,60%);animation:nsPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes nsPop{from{scale:.6;opacity:0}}
+.nsFound b{font-size:21px;font-weight:850;line-height:1.25}.nsFound p{display:flex;align-items:center;gap:5px;font-size:14px;color:#3d5668}.nsFound p .nsIcon{width:16px;height:16px;color:#d2556a;fill:#f2909f}
+@media (prefers-reduced-motion:reduce){.nsRays,.nsFound .nsThumb{animation:none}}
+
 /* First visit */
 .nsStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;padding:calc(max(8px,var(--notch)) + 58px) 14px max(16px,var(--home));background:linear-gradient(#8fd0f6,#e6f5fe 60%)}
 .nsStart h2{font:850 22px/1.25 Nunito,sans-serif;color:var(--text);text-align:center}.nsStart>p{max-width:46ch;text-align:center;font-size:15px;color:#2c546f;text-wrap:balance}
@@ -174,6 +203,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @container (orientation:landscape) and (max-height:430px){
  .nsSide{gap:4px}.nsDrawer{width:min(38%,310px)}.nest:has(.nsDrawer:not([hidden])) .nsBack{right:calc(min(38%,310px) + 8px)}
  .nsPlans{grid-template-columns:repeat(3,minmax(0,1fr))}.nsPlans img{max-height:32vh}.nsStart{justify-content:flex-start}
+ .nsBody .nsBanner{height:min(44vh,190px);aspect-ratio:auto;object-position:50% 75%}.nsFound{grid-template-columns:auto minmax(0,1fr);justify-items:start;column-gap:18px;text-align:left}.nsFound .nsThumb{grid-row:1/3;width:150px}.nsFound>b{align-self:end}.nsRays{left:92px;top:50%}
  .nsList{padding:7px}.nsHeld{padding:8px}.nsSheet>header{padding-top:4px;padding-bottom:0}
 }
 /* A narrow phone, then a short one held upright */
