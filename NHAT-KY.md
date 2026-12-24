@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Sửa Đảo Mây, Đảo Pet và Đảo San Hô theo bản review (PR 45)
+## 24/12/2026 · Sửa Đảo Mây, Đảo Pet và Đảo San Hô theo bản review (PR 46)
 
 Làm hết ưu tiên 1 và 2 của bản review, thêm mục tiêu nhà riêng cho Pet ở ưu tiên 3.
 
