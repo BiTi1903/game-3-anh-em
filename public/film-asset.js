@@ -3,10 +3,14 @@
 const cacheName='anh3-intro';
 export const partSize=4*1024*1024;
 const release=null;
-export function filmAsset(portrait){
+export function filmAsset(portrait,light){
  const name=portrait?'doc':'ngang',path='intro/'+name;
+ // A first visit gets the 4 MB copy, sharp enough for a phone. It is streamed
+ // once and not kept.
+ if(light)return {poster:path+'.webp?v=25s',url:new URL(path+'-720.mp4?v=25s',document.baseURI).href,
+  bytes:portrait?4024327:4043225,label:'HD',size:portrait?[720,1280]:[1280,720]};
  return {poster:path+'.webp?v=25s',url:new URL(path+'-4k.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?48258457:48273334,hashes:release?.[name]}
+  bytes:portrait?48258457:48273334,hashes:release?.[name],label:'4K',size:portrait?[2160,3840]:[3840,2160]}
 }
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
 
