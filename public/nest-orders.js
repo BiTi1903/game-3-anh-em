@@ -1,5 +1,5 @@
 import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js';
-import {draft,encode,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js';
 import {everyday,ranks,orderOpen,reach} from './nest-vip.js';
 import {placeOf} from './nest-ladder.js';
 // How a guest judges a room, and which guests are waiting. The list of orders is
@@ -105,8 +105,9 @@ export const isVip=i=>i>=everyday;
 export const openJobs=state=>Math.min(everyday,Object.keys(state.jobs).filter(k=>k<=everyday).length+3);
 export const jobReady=(state,i)=>isVip(i)?orderOpen(i+1,state.level,state.jobs):i<openJobs(state);
 export const newJobs=state=>jobs.map((_,i)=>i).filter(i=>!state.jobs[i+1]&&jobReady(state,i));
+// One everyday guest a day comes back and pays again.
 export const jobOfDay=(state,date)=>{
- const done=jobs.map((_,i)=>i).filter(i=>state.jobs[i+1]);
+ const done=jobs.map((_,i)=>i).filter(i=>i<everyday&&state.jobs[i+1]);
  if(!done.length)return -1;
  return done[[...date].reduce((n,c)=>(n*31+c.charCodeAt(0))%99991,7)%done.length]
 };
@@ -121,6 +122,6 @@ const shelf='anh3.nest.orders.v1',most=6;
 const read=()=>{try{const v=JSON.parse(localStorage.getItem(shelf));return Array.isArray(v)?v:[]}catch{return []}};
 const write=list=>{try{localStorage.setItem(shelf,JSON.stringify(list))}catch{/* a full or closed store only costs the draft */}};
 export const forgetDraft=(who,i)=>write(read().filter(d=>d?.who!==who||d.i!==i));
-export const keepDraft=(who,i,home)=>write([{who,i,plan:encode(home)},...read().filter(d=>d&&(d.who!==who||d.i!==i))].slice(0,most));
+export const keepDraft=(who,i,plan)=>write([{who,i,plan},...read().filter(d=>d&&(d.who!==who||d.i!==i))].slice(0,most));
 export function findDraft(who,i,job){const d=read().find(d=>d?.who===who&&d.i===i);return d?decode(d.plan,{level:levelOf(job)}):null}
 export const hasDraft=(who,i)=>read().some(d=>d?.who===who&&d.i===i);

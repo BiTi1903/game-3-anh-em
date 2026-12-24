@@ -70,7 +70,7 @@ const patterns={
  grass(q,a,b){q.fill(a);const {c,rnd}=q;q.specks(240,b,16,58,.34);for(let i=0;i<1100;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;c.strokeStyle=rnd()>.45?b:tone(a,.24);c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+t,y-h);c.stroke()}c.globalAlpha=1},
  ...rare
 };
-const canvases=new Map(),mats=new Map(),swatches=new Map();
+const canvases=new Map(),mats=new Map();
 const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='g'?{pattern:'grass',...grounds[key.slice(1)]}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
 export function skinCanvas(key){
  if(canvases.has(key))return canvases.get(key);
@@ -97,13 +97,5 @@ export function skinMaterial(key,low){
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine});
  mats.set(id,m);return m
-}
-// A small picture for a button. The canvas is freed with the scene.
-export function swatch(key){
- if(!swatches.has(key)){
-  const c=document.createElement('canvas');c.width=c.height=96;
-  const g=c.getContext('2d'),part=key[0]==='w'&&tallPaper(key)?N:key[0]==='f'?M*1.4:M;g.drawImage(skinCanvas(key),0,0,part,part,0,0,96,96);swatches.set(key,c.toDataURL('image/webp',.85))
- }
- return swatches.get(key)
 }
 export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

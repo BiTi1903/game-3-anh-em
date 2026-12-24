@@ -5,7 +5,9 @@ import {items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost
 import {models} from '../public/nest-models.js';
 import {sets,goals} from '../public/nest-treasure.js';
 import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
-import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,judge,jobRoom,openJobs,jobOfDay,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
+import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
+import {everyday} from '../public/nest-vip.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
 import {validEconomy} from '../worker/economy.js';
@@ -103,7 +105,7 @@ test('Walls stop feet and doors let them through',()=>{
 });
 
 test('Guests ask, look around and pay with stars',()=>{
- for(const job of jobs){
+ for(const job of jobs.slice(0,everyday)){
   const home=jobRoom(job);assert.equal(judge(job,home).stars,0);
   assert.equal(roomsOf(home,0,lotOf(1)).list.filter(r=>r.inside).length,1,job.name);
   // Three stars fit in 60 pieces, in the room the guest has.

@@ -314,7 +314,7 @@ export const floors=[
  only(paper('Mặt nước trong','water','#49b9d6','#e8fdff',1200,5)),only(paper('Sàn vũ hội','ballroom','#f4ecdf','#8f3a4a',1500,6)),only(paper('Dung nham','lava','#2b2024','#ff7a1f',2600,8)),
  only(paper('Vòng tròn phép','sigil','#2a2350','#9fe3ff',2600,8)),only(paper('Kính ép hoa','pressed','#eef8f1','#f08fb0',3400,9)),
  paper('Thảm cỏ hoa','meadow','#8ccf6c','#74b853',800,5),paper('Băng xanh','frost','#a8daf2','#f4fcff',1700,7),paper('Cẩm thạch ngọc','jade','#7cc4a0','#e6fff1',2400,8),
- paper('Gạch dát vàng','goldtile','#eebd55','#a86f1c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10)
+ paper('Gạch dát vàng','goldtile','#d2911f','#7c4a0c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10)
 ];
 // How the roof rises from its edge. The outline follows the walls.
 export const roofs=[

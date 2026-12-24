@@ -258,7 +258,7 @@ export const rare={
   q.specks(120,'#fff',1,4,.7)
  },
  goldtile(q,a,b){
-  const {c}=q,s=128;q.fill(b);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*s,y=j*s,k=((i*3+j*7)%5-2)*.05;c.fillStyle=fade(c,x,y,x+s,y+s,[[0,tone(a,.55+k)],[.45,tone(a,k)],[.6,tone(a,.3+k)],[1,tone(a,-.2+k)]]);c.beginPath();c.roundRect(x+3,y+3,s-6,s-6,5);c.fill();
+  const {c}=q,s=128;q.fill(b);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*s,y=j*s,k=((i*3+j*7)%5-2)*.05;c.fillStyle=fade(c,x,y,x+s,y+s,[[0,tone(a,.34+k)],[.45,tone(a,k)],[.6,tone(a,.18+k)],[1,tone(a,-.2+k)]]);c.beginPath();c.roundRect(x+3,y+3,s-6,s-6,5);c.fill();
    for(const [dx,dy,color] of [[1.5,1.5,'rgba(255,248,214,.85)'],[0,0,b]]){c.save();c.translate(x+s/2+dx,y+s/2+dy);line(c,color,2.6,()=>{c.rect(-50,-50,100,100)});for(let t=0;t<4;t++){c.save();c.rotate(t*Math.PI/2);c.strokeStyle=color;c.lineWidth=2.6;c.beginPath();c.moveTo(0,-8);c.bezierCurveTo(-24,-18,-18,-44,0,-46);c.bezierCurveTo(18,-44,24,-18,0,-8);c.stroke();c.save();c.translate(-34,-34);curl(c,12,1.2,1);c.restore();c.restore()}c.restore()}}
  },
  cloudbed(q,a,b){

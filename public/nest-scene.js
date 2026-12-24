@@ -5,7 +5,7 @@ import {animatePet,petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {gait} from './locomotion.js';
 import {kit} from './nest-kit.js';
-import {items,openings} from './nest-data.js';
+import {items,openings,roofs} from './nest-data.js';
 import {model,forget} from './nest-models.js';
 import {paints,lamps,hours,surroundings} from './nest-paint.js';
 import {bodyOf,stir,eachMesh,glare} from './nest-motion.js';
@@ -140,7 +140,7 @@ export function nestScene(canvas,{onCamera}={}){
    if(show&&!view.out&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&it.id!=='stairs')show=false;
    if(show&&q.kind==='w'&&it.n!==heldId&&it.f===view.f&&!view.out){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
    // Under a roof only the big pieces can be seen through a window.
-   if(show&&view.out&&(cpu||'trc'.includes(q.kind))&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
+   if(show&&view.out&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
    b.visible=show
   }
   for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}
