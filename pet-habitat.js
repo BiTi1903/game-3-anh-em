@@ -1,25 +1,25 @@
-import {whenIdle} from './render-idle.js?v=073d7c21d2a8';
-import {outingScene} from './outing-scene.js?v=073d7c21d2a8';
-import {changeCharm} from './island-companion.js?v=073d7c21d2a8';
-import {present} from './frame-meter.js?v=073d7c21d2a8';
-import {park} from './park.js?v=073d7c21d2a8';
-import * as T from './three.module.min.js?v=073d7c21d2a8';
-import {studio,group} from './models.js?v=073d7c21d2a8';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=073d7c21d2a8';
-import {constrained} from './render.js?v=073d7c21d2a8';
-import {offscreen} from './preview-queue.js?v=073d7c21d2a8';
-import {picture} from './picture.js?v=073d7c21d2a8';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=073d7c21d2a8';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=073d7c21d2a8';
-import {islandEffects} from './island-fx.js?v=073d7c21d2a8';
-import {assemble} from './model-pack.js?v=073d7c21d2a8';
-import {loadModel,readyModel} from './model-store.js?v=073d7c21d2a8';
-import {petAura,auraTime} from './pet-aura.js?v=073d7c21d2a8';
-import {petGrowth} from './pets.js?v=073d7c21d2a8';
-import {petGrade} from './pet-traits.js?v=073d7c21d2a8';
-import {prismScale} from './pet-prism.js?v=073d7c21d2a8';
-import {titanReach} from './pet-titans.js?v=073d7c21d2a8';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=073d7c21d2a8';
+import {whenIdle} from './render-idle.js?v=6e4f8afa26ff';
+import {outingScene} from './outing-scene.js?v=6e4f8afa26ff';
+import {changeCharm} from './island-companion.js?v=6e4f8afa26ff';
+import {present} from './frame-meter.js?v=6e4f8afa26ff';
+import {park} from './park.js?v=6e4f8afa26ff';
+import * as T from './three.module.min.js?v=6e4f8afa26ff';
+import {studio,group} from './models.js?v=6e4f8afa26ff';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=6e4f8afa26ff';
+import {constrained} from './render.js?v=6e4f8afa26ff';
+import {offscreen} from './preview-queue.js?v=6e4f8afa26ff';
+import {picture} from './picture.js?v=6e4f8afa26ff';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=6e4f8afa26ff';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=6e4f8afa26ff';
+import {islandEffects} from './island-fx.js?v=6e4f8afa26ff';
+import {assemble} from './model-pack.js?v=6e4f8afa26ff';
+import {loadModel,readyModel} from './model-store.js?v=6e4f8afa26ff';
+import {petAura,auraTime} from './pet-aura.js?v=6e4f8afa26ff';
+import {petGrowth} from './pets.js?v=6e4f8afa26ff';
+import {petGrade} from './pet-traits.js?v=6e4f8afa26ff';
+import {prismScale} from './pet-prism.js?v=6e4f8afa26ff';
+import {titanReach} from './pet-titans.js?v=6e4f8afa26ff';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=6e4f8afa26ff';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -946,7 +946,7 @@ export function habitatScene(user){
    frameIsland()
   }
   host.onwheel=e=>{
-   if(quest||paused||e.target.closest('button')||!e.deltaY)return;
+   if(quest||paused||e.target.closest('button:not(.wanderer)')||!e.deltaY)return;
    e.preventDefault();
    if(e.shiftKey)wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
    else wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
@@ -955,7 +955,8 @@ export function habitatScene(user){
   host.onpointerdown=e=>{
    led=false;
    if(quest)return;
-   if(e.button!==0||e.target.closest('button'))return;
+   // Residents are buttons too. A pinch or a drag may begin on one of them.
+   if(e.button!==0||e.target.closest('button:not(.wanderer)'))return;
    expand(false);
    if(!paused&&e.pointerType==='touch'&&touches.size<2){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
