@@ -1,5 +1,6 @@
 import {kit,shade} from './nest-kit.js';
 import {items,tints,woods} from './nest-data.js';
+import {wonders} from './nest-wonders.js';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
@@ -346,6 +347,7 @@ function blossom(k,c,pot2,light){
  for(let i=0;i<5;i++){const [x,y,z]=tips[i*7+2];k.rod(x,y,z,x,y-.13,z,.003,sun,{s:4});k.box(x,y-.24,z,.055,.1,.01,red,.004);k.box(x,y-.2,z+.004,.02,.02,.008,sun,.002)}
  for(let i=0;i<10;i++)k.ball(Math.sin(i*2.4)*.42,.008,Math.cos(i*2.4)*.42,.025,.005,.02,c,5)
 }
+Object.assign(models,wonders({pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel}));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 export function model(id,colour=0,quality=1){
@@ -357,4 +359,6 @@ export function model(id,colour=0,quality=1){
  const made=k.finish(items[id].kind!=='w'&&items[id].kind!=='c');cache.set(key,made);return made
 }
 export const hasWood=id=>!!models[id][1],hasTint=id=>!!models[id][0];
-export function forget(){for(const parts of cache.values())for(const g of Object.values(parts))g.dispose();cache.clear()}
+export function forget(){for(const g of cache.values())for(const set of [g,...g.parts||[]]){set.solid?.dispose();set.glass?.dispose()}cache.clear()}
+// Pieces drawn before the animals arrived are drawn again.
+export const withClay=new Set(['ktrain'])

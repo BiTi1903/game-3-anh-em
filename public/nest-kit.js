@@ -1,8 +1,9 @@
 import * as T from './three.module.min.js';
+import {clay} from './nest-sculpt.js';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.
-const tau=Math.PI*2,looks={matte:[.86,0,0],wood:[.58,0,0],cloth:[1,0,0],gloss:[.2,0,0],metal:[.3,.9,0],glow:[.7,0,1],glass:[.05,0,0]};
+const tau=Math.PI*2,looks={matte:[.86,0,0],wood:[.58,0,0],cloth:[1,0,0],gloss:[.2,0,0],metal:[.3,.9,0],glow:[.7,0,1],glass:[.05,0,0],pearl:[.22,.35,.04],ice:[.06,.12,.2],soft:[.6,0,.45],satin:[.42,.12,0]};
 const tone=new T.Color(),v=new T.Vector3(),q=new T.Vector3(),n3=new T.Matrix3();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // A lighter (up to 1) or a darker (down to -1) neighbour of a colour.
@@ -19,8 +20,9 @@ const outlines={
  moon(s){s.absarc(0,0,.5,-.9,Math.PI+.9,false);s.absarc(0,.22,.42,Math.PI+.55,-.55,true)},
  half(s){s.absarc(0,0,.5,0,Math.PI);s.lineTo(.5,0)}
 };
+const layer=()=>({solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[],rgb:[],srf:[],idx:[]},lights:[]});
 export function kit(seed=7,quality=1){
- const sets={solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[],rgb:[],srf:[],idx:[]}};
+ const still=layer(),parts=[];let sets=still;
  let m=new T.Matrix4(),now,dye=[1,1,1],feel=looks.matte,roll=seed;
  const seg=n=>n<8?n:Math.max(6,Math.round(n*quality));
  const rnd=()=>(roll=(roll*16807)%2147483647)/2147483647;
@@ -131,6 +133,20 @@ export function kit(seed=7,quality=1){
   }
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const k=base+i*(M+1)+j;now.idx.push(k,k+M+1,k+1,k+1,k+M+1,k+M+2)}
  }
+ // One flat face between points in space. `both` also shows its back.
+ function face(points,c,both=false){
+  const [a,b,d]=points.map(p=>new T.Vector3(...p)),n=b.sub(a).cross(d.sub(a)).normalize();
+  for(const side of both?[1,-1]:[1]){
+   const base=ink(c);for(const p of points)put(...p,n.x*side,n.y*side,n.z*side);
+   for(let i=1;i<points.length-1;i++)side>0?now.idx.push(base,base+i,base+i+1):now.idx.push(base,base+i+1,base+i)
+  }
+ }
+ // A curved sheet: f(u,v) gives a point for u and v from 0 to 1.
+ function weave(f,nu,nv,c,back=false){
+  const base=ink(c),U=seg(nu),V=Math.max(3,Math.round(nv*quality)),e=.002,side=back?-1:1,p=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),step=(u,v,du,dv,to)=>{const s=u+du>1||v+dv>1?-1:1;return to.set(...f(u+du*s,v+dv*s)).sub(p).multiplyScalar(s)};
+  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U,v2=Math.min(.998,Math.max(.002,j/V));p.set(...f(u,v2));step(u,v2,e,0,a);step(u,v2,0,e,b);a.cross(b).multiplyScalar(side);const [x,y,z]=f(u,j/V);put(x,y,z,a.x,a.y,a.z)}
+  for(let j=0;j<V;j++)for(let i=0;i<U;i++){const k=base+j*(U+1)+i;back?now.idx.push(k,k+U+2,k+1,k,k+U+1,k+U+2):now.idx.push(k,k+1,k+U+2,k,k+U+2,k+U+1)}
+ }
  // A leaf with a fold, seen from both sides.
  function leaf(x,y,z,len,wide,ry,lift,c,bend=.5){
   const pts=5,rows=[];
@@ -148,7 +164,7 @@ export function kit(seed=7,quality=1){
   return rows
  }
  // Leaves in one crown: puffs that are light on top and dark in the folds.
- function crown(x,y,z,puffs,c,s=11){for(const [a,b,d,r,k=0] of puffs)ball(x+a,y+b,z+d,r,r*.88,r,k?shade(c,k):c,s)}
+ function crown(x,y,z,puffs,c,s=11){for(const [a,b,d,r,k=0] of puffs)ball(x+a,y+b,z+d,r,r*.88,r,!k?c:Array.isArray(c)?[shade(c[0],k),c[1]]:shade(c,k),s)}
  function bloom(x,y,z,r,c,heart=0xffd45e,petals=5,o={}){
   at(x,y,z,o,()=>{for(let i=0;i<petals;i++){const a=i/petals*tau;ball(Math.sin(a)*r*.62,0,Math.cos(a)*r*.62,r*.46,r*.2,r*.46,c,7)}ball(0,r*.12,0,r*.34,r*.24,r*.34,heart,7)})
  }
@@ -165,12 +181,32 @@ export function kit(seed=7,quality=1){
    const [x,y]=ring(i,w),[X,Y]=ring(i,-out),[a,b]=nor[i];
    put(x,y,Z,a,b,0);put(x,y,-Z,a,b,0);put(X,Y,Z,-a,-b,0);put(X,Y,-Z,-a,-b,0);put(x,y,Z,0,0,1);put(X,Y,Z,0,0,1);put(x,y,-Z,0,0,-1);put(X,Y,-Z,0,0,-1)
   }
-  const quad=(a,b,e,f)=>now.idx.push(a,b,e,a,e,f);
+  const quad=(a,b,e,f)=>now.idx.push(a,e,b,a,f,e);
   for(let i=0;i<(closed?n:n-1);i++){const a=base+i*8,b=base+(i+1)%n*8;quad(a+1,b+1,b,a);quad(a+2,b+2,b+3,a+3);quad(a+4,b+4,b+5,a+5);quad(a+7,b+7,b+6,a+6)}
  }
- function finish(low=true){
+ // A part that moves by itself around x,y,z. nest-motion.js knows the moves.
+ function move(x,y,z,how,fn){
+  const old=m,into=sets;sets=layer();parts.push({sets,base:old.clone().multiply(new T.Matrix4().makeTranslation(x,y,z)),move:how});
+  m=new T.Matrix4();fn();m=old;sets=into
+ }
+ // Light in the air: a soft glow, or a star that comes and goes.
+ function halo(x,y,z,r,c,star=false){v.set(x,y,z).applyMatrix4(m);sets.lights.push({x:v.x,y:v.y,z:v.z,r,c,star})}
+ const stars=(n,w,h,d,c,r=.09)=>{for(let i=0;i<n;i++)halo((rnd()-.5)*w,rnd()*h,(rnd()-.5)*d,r*(.6+rnd()*.7),c,true)};
+ // An animal from nest-sculpt.js. Every part of it takes the colour with its number.
+ function sculpt(name,colours){
+  const g=clay(name,quality<1);if(!g)return;
+  const base=ink(colours[0]),dyes=colours.map(c=>{ink(c);return [dye,feel]}),k=g.top/32767;ink(colours[0]);
+  for(let i=0;i<g.count;i++){
+   const at=i*12;[dye,feel]=dyes[g.raw[at+9]]||dyes[0];
+   put(g.pos[i*6]*k,g.pos[i*6+1]*k,g.pos[i*6+2]*k,g.dir[at+6]/127,g.dir[at+7]/127,g.dir[at+8]/127);
+   const f=.35+.65*g.raw[at+10]/255,n=now.rgb.length;for(let j=1;j<4;j++)now.rgb[n-j]*=f
+  }
+  for(const i of g.idx)now.idx.push(base+i)
+ }
+ function close(from,low){
   const out={};
-  for(const [name,g] of Object.entries(sets)){
+  for(const name of ['solid','glass']){
+   const g=from[name];
    if(!g.idx.length)continue;
    // Painted light: a little darker towards the floor and on undersides.
    let top=.01;for(let i=1;i<g.pos.length;i+=3)top=Math.max(top,g.pos[i]);
@@ -183,7 +219,13 @@ export function kit(seed=7,quality=1){
    b.setIndex(g.pos.length>196605?new T.Uint32BufferAttribute(g.idx,1):new T.Uint16BufferAttribute(g.idx,1));
    b.computeBoundingBox();b.computeBoundingSphere();out[name]=b
   }
+  if(from.lights.length)out.lights=from.lights;
   return out
  }
- return {at,box,cyl,lathe,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
+ function finish(low=true){
+  const out=close(still,low);
+  if(parts.length)out.parts=parts.map(p=>({...close(p.sets,false),base:p.base,move:p.move}));
+  return out
+ }
+ return {move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
 }
