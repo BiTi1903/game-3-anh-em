@@ -30,7 +30,7 @@ import {matchReward} from './recipes.js';
 import {places} from './places.js';
 import {gameDate} from './clock.js';
 import {levelOf,levelProgress} from './experience.js';
-import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
+import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
 import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js';
 
@@ -78,7 +78,7 @@ export async function enterIsland(user,sendRoom){
   if(level>shownLevel){
    const doors=paced(user)?opensBetween(shownLevel,level):[];
    newDoors.push(...doors);shownLevel=level;tone('unlock');
-   news='★ Lên cấp '+level+(doors.length?' · Mở '+doors.map(k=>featureNames[k]).join(', '):'')
+   news='★ Lên cấp '+level+(doors.length?' · Mở '+doors.map(k=>featureNames[k]).join(', '):waitingGifts(user).length?' · Có quà chờ nhận':'')
   }
   drawJourney();
   return news
@@ -846,6 +846,10 @@ export async function enterIsland(user,sendRoom){
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
   goalGo(i){close();goDoor(goals[i].feature)},
+  levelGift(){
+   const {count,coins,gems}=claimGifts(user);if(!count)return;
+   refresh();handlers.journey();tone('reward');toast('Đã nhận '+fmt(coins)+' vàng, '+gems+' kim cương')
+  },
   questGo(i){handlers[missionTarget(missions[i][0],user.daily,user)]()},
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},

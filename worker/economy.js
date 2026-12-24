@@ -6,6 +6,9 @@ import {validGuard} from '../public/guard-progress.js';
 import {guardPay} from '../public/guard-pay.js';
 import {validNest} from '../public/nest-rules.js';
 import {cheat,colorPay,goldPerExp,mazePay} from '../public/battle-rewards.js';
+import {gameDate} from '../public/clock.js';
+import {levelOf} from '../public/experience.js';
+import {levelGifts} from '../public/journey.js';
 import {guns,purse} from '../public/shop-numbers.js';
 
 function cost(hero,key,prices){
@@ -22,7 +25,21 @@ function cost(hero,key,prices){
 // since the last save, up to 20,000. Every mini-game pays less than that, and
 // saving more often does not raise it.
 export const xpAllowance=(prev,rest=0)=>Math.min(cheat.max,(prev?.earn?.left??cheat.start)+Math.max(0,rest)*cheat.perSecond/1000);
-export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(prev,elapsed)){
+// The best run anyone can be paid for. A forged record used to raise the gold
+// limit without end.
+const colorTop=60;
+// Daily gifts follow the server's day. A save may keep the day it had, or move
+// on to a later one, never ahead of today: setting the phone's clock forward
+// and back again used to start a new day each time. A few minutes are left for
+// a save that is under way at midnight. A save that already holds a future day
+// from before this rule may return to today once.
+const slack=5*60000;
+export function validDay(next,prev,now=Date.now()){
+ if(!next||next===prev)return true;
+ const today=gameDate(now+slack);
+ return typeof next==='string'&&/^\d{4}-\d\d-\d\d$/.test(next)&&next<=today&&(!prev||next>prev||prev>today)
+}
+export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(prev,elapsed),now=Date.now()){
  if(!['coins','xp','gems','tasksDone'].every(k=>Number.isSafeInteger(next[k]??0)&&(next[k]??0)>=0))return false;
  // A new record must be reachable with the XP earned in this save.
  // Prior records stay valid when opening an older account.
@@ -64,14 +81,20 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  const nestDebit=validNest(next,prev);
  if(nestDebit===false)return false;
  debit+=nestDebit;
- if(!prev)return !debit&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
+ if([['daily','date'],['guard','day'],['nest','day'],['nest','order']].some(([part,key])=>!validDay(next[part]?.[key],prev?.[part]?.[key],now)))return false;
+ // Gifts for reaching a level are taken in order, each one once.
+ const gifts=next.levelGift??0,taken=prev?.levelGift??0;
+ if(!Number.isSafeInteger(gifts)||gifts<taken||gifts>Math.max(taken,levelGifts.length))return false;
+ const fresh=levelGifts.slice(taken,gifts);
+ if(fresh.some(g=>levelOf(next.xp)<g.level))return false;
+ if(!prev)return !gifts&&!debit&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>allowance)return false;
  if(!validGuard(next,prev,gain))return false;
  const giftClaims=next.giftClaims??0,prevClaims=prev.giftClaims??0;
  const codeGain=giftClaims-prevClaims;
  if(!Number.isSafeInteger(giftClaims)||giftClaims<0||codeGain<0||codeGain>100)return false;
- let gold=0,gems=0;
+ let gold=fresh.reduce((n,g)=>n+g.coins,0),gems=fresh.reduce((n,g)=>n+g.gems,0);
  const claimed=next.daily?.claimed||[];
  if(!Array.isArray(claimed)||new Set(claimed).size!==claimed.length||
    claimed.some(key=>!missions.some(([name])=>name===key)))return false;
@@ -88,6 +111,6 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  if(exchanged<0||exchanged%purse.trade!==0)return false;
  const reward=next.coins+debit-prev.coins-gold-exchanged/purse.trade*purse.tradeGold-codeGain*purse.code;
  // The colour game pays more gold per EXP the further it goes.
- const rate=Math.max(goldPerExp(),(colorPay.gold+colorPay.goldLevel*Math.min(10000,next.colorBest||0))/colorPay.xp);
+ const rate=Math.max(goldPerExp(),(colorPay.gold+colorPay.goldLevel*Math.min(colorTop,next.colorBest||0))/colorPay.xp);
  return reward<=gain*rate
 }

@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {player} from '../public/player.js';
-import {tend} from '../public/farm.js';
+import {tend,orderGold,requests} from '../public/farm.js';
+import {goldPerExp,colorPay,colorReward} from '../public/battle-rewards.js';
+import {mergeProgress} from '../public/save-merge.js';
 import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
-import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,doorOf,featureOf,sources,journeyPanel,journeyHint} from '../public/journey.js';
+import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,journeyPanel,journeyHint} from '../public/journey.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -62,8 +64,29 @@ test('Goals plus a little play always reach the next door',()=>{
 });
 test('The server replays steps without EXP and accepts what a session earns',()=>{
  const actor={farm:fresh().farm};gainExp(actor,50);assert.equal(actor.xp,undefined);
- const prev=fresh(),next=fresh({xp:exp.harvest(1080)*40+goals.reduce((n,g)=>n+g.pay,0)});
+ const prev=fresh(),next=fresh({xp:exp.harvest(18*40,18*40,40)+goals.reduce((n,g)=>n+g.pay,0)});
  assert.ok(validEconomy(next,prev,60000))
+});
+test('An hour of growing pays the same EXP for a short and a long crop, big orders pay more',()=>{
+ let total=0,points=7;
+ for(let i=0;i<60;i++){points++;total+=exp.harvest(points,1,1)}
+ assert.equal(total,30);assert.equal(exp.harvest(67,60,1),30);
+ assert.ok(exp.order(30)>exp.order(3));assert.ok(orderGold(30)>orderGold(3));
+ const most=Math.max(...requests.map(([,,stars])=>orderGold(stars)/exp.order(stars)));
+ assert.ok(most<=goldPerExp(),'an order pays '+most)
+});
+test('A gift waits from level 20 on, once each, for old players too',()=>{
+ const old=player({hero:1,name:'Cũ',xp:expFor(41)});
+ assert.deepEqual(waitingGifts(old).map(g=>g.level),[20,30,40]);
+ assert.match(journeyHint(old),/Quà cấp 40/);
+ const next=structuredClone(old),{count,coins,gems}=claimGifts(next);
+ assert.equal(count,3);assert.equal(next.coins,old.coins+coins);assert.equal(next.gems,old.gems+gems);
+ assert.ok(validEconomy(next,old,1000));assert.equal(claimGifts(next).count,0);assert.equal(journeyHint(next),'');
+ assert.ok(!validEconomy({...next,coins:next.coins+1},old,1000));
+ assert.ok(!validEconomy({...next,levelGift:4},old,1000));
+ assert.ok(!validEconomy({...next,levelGift:2},next,1000));
+ // Two devices that take the same gift do not add it up.
+ assert.equal(mergeProgress(old,next,{...structuredClone(next),rounds:1},[]),null)
 });
 test('The panel shows three goals, the next levels and only the EXP sources in reach',()=>{
  const act=(a,label,c,id)=>'<button data-act="'+a+'" data-id="'+(id??'')+'">'+label+'</button>';
@@ -71,4 +94,14 @@ test('The panel shows three goals, the next levels and only the EXP sources in r
  assert.equal((html.match(/data-act="goalGo"/g)||[]).length,3);
  assert.match(html,/Cấp 4/);assert.doesNotMatch(html,/Cá lặn biển về/);
  assert.match(journeyPanel(player({hero:1,name:'Cũ'}),act,''),/Cá lặn biển về/)
+});
+test('Tìm màu pays in full only beyond the record',()=>{
+ assert.deepEqual(colorReward(6,5),{xp:colorPay.xp,coins:colorPay.gold+6*colorPay.goldLevel});
+ assert.deepEqual(colorReward(5,5),{xp:colorPay.xpAgain,coins:colorPay.goldAgain});
+ // Twenty known levels take under three minutes. They must not beat a battle.
+ const run=Array.from({length:20},(_,i)=>colorReward(i+1,20)).reduce((n,r)=>n+r.coins,0);
+ assert.ok(run<=200,'a repeated run pays '+run);
+ // A forged record no longer lifts the gold limit without end.
+ const old=player({hero:1,name:'Cũ',colorBest:9000,colorBestTime:5});
+ assert.ok(!validEconomy({...structuredClone(old),xp:8,coins:old.coins+8000},old,60000))
 });

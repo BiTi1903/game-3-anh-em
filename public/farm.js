@@ -168,6 +168,8 @@ export function routeSeconds(seconds,skill){
  const pct=skill?.kind==='expedition'?skill.value:0;
  return Math.max(20,Math.ceil(seconds*(100-pct)/100))
 }
+// A bigger order takes longer to grow, so its gold follows its stars.
+export const orderGold=stars=>trade.order+trade.orderStar*stars;
 export const orderStars=(base,skill)=>base+(skill?.kind==='order'?skill.value:0);
 export const routeStars=(route,level,skill)=>route.stars+Math.floor(level/2)+(skill?.kind==='expedition'?skill.extra:0);
 export const pressSeconds=f=>{
@@ -516,7 +518,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   for(const [i,n] of uses)farm.stock[i]-=n;
   return true
  }
- let earned=0;
+ let earned=0,orderSize=0;
  const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index};
  if(action==='tutorial'){
   if(farm.tutorial)return false;
@@ -793,7 +795,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.harvests<gates.deliver)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
-  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+trade.order;record('delivered')
+  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+orderGold(order[2]);orderSize=order[2];record('delivered')
  }else if(action==='upgrade'||action==='oven'){
   const barn=action==='upgrade',cost=barn?costOfBarn(farm):costOfOven(farm);
   if(farm.stars<cost||(barn?farm.barn>=6:farm.oven>=3))return false;
@@ -902,7 +904,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
  else if(action==='meal'||action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='gatherAll'||action==='return')lifeTask(user,'islandJob');
- farmExp(user,action,{picked,before:earlier,farm});
+ farmExp(user,action,{picked,earned,stars:orderSize,before:earlier,farm});
  recordStep(user,now,0,id,action,index,crop);
  return true
 }

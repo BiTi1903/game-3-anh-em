@@ -14,7 +14,8 @@ export const mazePay=numbers('games.mazePay',{area:'games',title:'Mê cung · Th
  goldRace:[210,'Vàng khi thắng cuộc đua',gold],goldLose:[25,'Vàng khi về sau',gold]
 });
 export const colorPay=numbers('games.colorPay',{area:'games',title:'Tìm màu · Thưởng mỗi màn'},{
- xp:[8,'EXP',xp],gold:[15,'Vàng',gold],goldLevel:[8,'Vàng thêm mỗi màn',gold]
+ xp:[8,'EXP màn mới vượt qua lần đầu',xp],gold:[15,'Vàng màn mới',gold],goldLevel:[8,'Vàng thêm mỗi màn, màn mới',gold],
+ xpAgain:[3,'EXP màn đã từng qua',xp],goldAgain:[8,'Vàng màn đã từng qua',gold]
 });
 export const kitchenPay=numbers('games.kitchenPay',{area:'games',title:'Bếp · Thưởng một món'},{
  gold:[38,'Vàng mỗi sao',gold],from:[3,'Trả vàng từ',{unit:'sao',min:1,max:5}],xp:[5,'EXP mỗi sao',xp],
@@ -31,7 +32,9 @@ export function battleReward(kind,player,winner){
  return {xp:arena.xp+arena.xpKill*kills+arena.xpWin*win,coins:arena.gold+arena.goldKill*kills+arena.goldWin*win,rounds:1,kills,wins:win,duelWins:win}
 }
 export const mazeReward=(win,race,level)=>win?{xp:mazePay.xp,coins:race?mazePay.goldRace:mazePay.gold+mazePay.goldLevel*level}:{xp:mazePay.xpLose,coins:mazePay.goldLose};
-export const colorReward=level=>({xp:colorPay.xp,coins:colorPay.gold+colorPay.goldLevel*level});
+// Only a level beyond the player's record pays in full. The first levels take a
+// few seconds each, so paying them again made this game worth three others.
+export const colorReward=(level,best=0)=>level>best?{xp:colorPay.xp,coins:colorPay.gold+colorPay.goldLevel*level}:{xp:colorPay.xpAgain,coins:colorPay.goldAgain};
 
 // The server checks a save by the gold it may hold for the EXP it gained. The
 // limit follows the rewards above, so a raise here is not taken for cheating.
@@ -43,6 +46,7 @@ const rates=[
  ()=>bloom.gold,()=>arena.gold/arena.xp,()=>arena.goldKill/Math.max(1,arena.xpKill),()=>(arena.gold+arena.goldWin)/(arena.xp+arena.xpWin),
  ()=>(arena.gold+3*arena.goldKill+arena.goldWin)/(arena.xp+3*arena.xpKill+arena.xpWin),
  ()=>(mazePay.gold+10*mazePay.goldLevel)/mazePay.xp,()=>mazePay.goldRace/mazePay.xp,()=>mazePay.goldLose/mazePay.xpLose,
+ ()=>colorPay.goldAgain/colorPay.xpAgain,
  ()=>(kitchenPay.gold*kitchenPay.from+kitchenPay.streakMax)/(kitchenPay.xp*kitchenPay.from),()=>kitchenPay.gold/kitchenPay.xp
 ];
 export const payRate=fn=>rates.push(fn);

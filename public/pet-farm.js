@@ -8,7 +8,7 @@ import {hatchEgg} from './hatch-egg.js';
 import {eggName,portraitPosition} from './discoveries.js';
 import {
  islandTiers,islandPerk,lodging,gilding,unlockedIsland,shiftFor,petWork,
- boostTargets,boostsLeft,boostLimit,gates,gardenLevels,helping,helpsLeft,points,pointsLeft,pointsText,seedPots,seedSwaps,seeding,parentsNeeded,farmAccess,seedFoodYield,larder,fitsLarder,larderRoom,heldFood,millRate,syrupFood,bondStep,petMeal,petStage,petPace,petHunger,hungryPets,tabNeed,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,routeStars,
+ boostTargets,boostsLeft,boostLimit,gates,gardenLevels,helping,helpsLeft,points,pointsLeft,pointsText,seedPots,seedSwaps,seeding,parentsNeeded,farmAccess,seedFoodYield,larder,fitsLarder,larderRoom,heldFood,millRate,syrupFood,bondStep,petMeal,petStage,petPace,petHunger,hungryPets,tabNeed,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,orderGold,routeStars,
  floorSeeds,seedTrades,seedPrice,shipments,canGild,pendingTasks,needsBoth,jobTarget,
  pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding,
  siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost,
@@ -721,7 +721,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     (lack&&!done?'<button class="findGoods" '+search(lack[0])+'>Tìm nguyên liệu</button>':button(guest?'customer':'deliver',done?'Đã giao':'Giao',i,done,main?'gold':''))+'</article>'
   }
   return bar+'<div class="orderList">'+card(v.name,v.uses,(guestBonus?resource('star',guestBonus)+' · ':'')+v.gold+' vàng · '+heroExp(exp.guest),v.turn,true)+
-   orders(f).map(([name,uses,stars],i)=>card(name,uses,resource('star',orderStars(stars,helperSkill))+' · '+resource('coin',trade.order)+' · '+heroExp(exp.order),i)).join('')+'</div>'+
+   orders(f).map(([name,uses,stars],i)=>card(name,uses,resource('star',orderStars(stars,helperSkill))+' · '+resource('coin',orderGold(stars))+' · '+heroExp(exp.order(stars)),i)).join('')+'</div>'+
    '<details class="pastGoals"><summary>Nâng kho và lò</summary>'+stationUpgrade(0)+stationUpgrade(1)+'</details>'
  }
  function eggInfo(e){
@@ -2188,7 +2188,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   }
   const feeding=op==='meal'||op==='evolveFeed';
   const k=['helper','meal','evolveFeed','work','gather','awaken'].includes(op)?n:op==='travel'?explorer:id;
-  const level=levelOf(k),oldGrade=k?evolution(user,k):0,before=f;
+  const level=levelOf(k),oldGrade=k?evolution(user,k):0,before=f,{coins=0,xp=0}=user;
   // Only a gesture across pots can span indices. Work targets a pet and its island.
   const sweeping=(op==='plot'||op==='sprinkle')&&to!==n;
   if(op==='work'||op==='gather')n=homeFor(k);
@@ -2201,6 +2201,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    else notice('Chưa đủ điều kiện');
    return
   }
+  // Goals reached by this step pay on refresh, so note its own reward first.
+  const paid={coins:(user.coins||0)-coins,xp:(user.xp||0)-xp};
   f=user.farm;id=f.helper;refresh('farm');updateTabs();
   if(feeding){calm=performance.now()+400;asking=false}
   if((op==='hatch'||op==='breed')&&popup.open)popup.close();
@@ -2281,7 +2283,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   else if(op==='breed')notice('Đang ấp '+names[eggs[n].pet]);
   else if(op==='work')rewardTap();
   else if(op==='helper')notice(eggName(n,names[n],true)+' đang chăm vườn.');
-  else if(op==='deliver')notice('Đã giao hàng · +'+(f.stars-before.stars)+' sao · +'+trade.order+' vàng · '+heroExp(exp.order));
+  else if(op==='deliver')notice('Đã giao hàng · +'+(f.stars-before.stars)+' sao · +'+paid.coins+' vàng · '+heroExp(paid.xp));
   else if(op==='oven'||op==='upgrade')reward('Nâng cấp thành công',op==='oven'?'Lò chứa được '+(oven.slots+f.oven)+' món.':'Kho chứa được '+capacity(f)+' nông sản và '+larder(f)+' phần ăn.');
   else if(op==='cook')notice('Đã thêm vào lò bánh.');
   else if(op==='mill'||op==='seedFood')notice('+'+(f.food-before.food)+' phần ăn');
