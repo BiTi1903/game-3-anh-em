@@ -1,16 +1,16 @@
-import {serverNow} from './clock.js?v=8c39f1afaf41';
-import {frameGate,habitatBudget} from './scene-surface.js?v=8c39f1afaf41';
-import {present} from './frame-meter.js?v=8c39f1afaf41';
-import * as T from './three.module.min.js?v=8c39f1afaf41';
-import {studio,group} from './models.js?v=8c39f1afaf41';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=8c39f1afaf41';
-import {frameBudget} from './frame-budget.js?v=8c39f1afaf41';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=8c39f1afaf41';
-import {water} from './reef-water.js?v=8c39f1afaf41';
-import {reefTime,prismBuild} from './reef-prism.js?v=8c39f1afaf41';
-import {reefSpells} from './reef-spells.js?v=8c39f1afaf41';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=8c39f1afaf41';
-import {wideScene} from './terrain-view.js?v=8c39f1afaf41';
+import {serverNow} from './clock.js?v=248ac8540195';
+import {frameGate,habitatBudget} from './scene-surface.js?v=248ac8540195';
+import {present} from './frame-meter.js?v=248ac8540195';
+import * as T from './three.module.min.js?v=248ac8540195';
+import {studio,group} from './models.js?v=248ac8540195';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=248ac8540195';
+import {frameBudget} from './frame-budget.js?v=248ac8540195';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=248ac8540195';
+import {water} from './reef-water.js?v=248ac8540195';
+import {reefTime,prismBuild} from './reef-prism.js?v=248ac8540195';
+import {reefSpells} from './reef-spells.js?v=248ac8540195';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=248ac8540195';
+import {wideScene} from './terrain-view.js?v=248ac8540195';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){

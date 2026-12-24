@@ -1,21 +1,21 @@
-import {serverNow,actionTime} from './clock.js?v=8c39f1afaf41';
-import {companionPath} from './companion.js?v=8c39f1afaf41';
-import {trialProgress} from './pet-trials.js?v=8c39f1afaf41';
-import {outing} from './island-games.js?v=8c39f1afaf41';
-import {lifeTask} from './growth.js?v=8c39f1afaf41';
-import {farmExp} from './experience.js?v=8c39f1afaf41';
-import {recordStep,drawFor} from './activity.js?v=8c39f1afaf41';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=8c39f1afaf41';
-import {foodRule} from './fish-food.js?v=8c39f1afaf41';
-import {shareMeals} from './meal-plan.js?v=8c39f1afaf41';
+import {serverNow,actionTime} from './clock.js?v=248ac8540195';
+import {companionPath} from './companion.js?v=248ac8540195';
+import {trialProgress} from './pet-trials.js?v=248ac8540195';
+import {outing} from './island-games.js?v=248ac8540195';
+import {lifeTask} from './growth.js?v=248ac8540195';
+import {farmExp} from './experience.js?v=248ac8540195';
+import {recordStep,drawFor} from './activity.js?v=248ac8540195';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=248ac8540195';
+import {foodRule} from './fish-food.js?v=248ac8540195';
+import {shareMeals} from './meal-plan.js?v=248ac8540195';
 
-import {aquarium} from './aquarium.js?v=8c39f1afaf41';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=8c39f1afaf41';
-import {numbers,table,derive} from './numbers.js?v=8c39f1afaf41';
+import {aquarium} from './aquarium.js?v=248ac8540195';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=248ac8540195';
+import {numbers,table,derive} from './numbers.js?v=248ac8540195';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=8c39f1afaf41';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=248ac8540195';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=8c39f1afaf41';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=248ac8540195';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -91,7 +91,7 @@ function fillPet(f,id,hours,now){
 // mill or the pantry waits until all of it fits, so nothing is lost by a tap.
 // The part of a prize that does not fit waits in heldFood and moves in as soon
 // as there is room. Only the small bonus of a harvest stops at the limit.
-export const millRate=({mill,food})=>mill+' cây → '+food+' phần';
+export const millRate=({mill,food,unit})=>mill+' '+unit+' → '+food+' phần ăn';
 export const larder=f=>store.larder+store.larderBarn*f.barn;
 export const fitsLarder=(f,portions)=>f.food+portions<=larder(f);
 export const larderRoom=f=>Math.max(0,larder(f)-f.food);

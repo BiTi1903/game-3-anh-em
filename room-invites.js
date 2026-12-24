@@ -1,3 +1,4 @@
+import {glyph} from './scene-ui.js?v=248ac8540195';
 // Room codes can overlap across game types. Carry the destination in
 // the readable invitation text, with a fallback for older, textless invites.
 const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};
@@ -26,7 +27,7 @@ export function visibleChat(messages,me){
 export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toast,chime,esc,readInvite,changed}){
  const picker=document.createElement('dialog');
  picker.id='friendPicker';picker.setAttribute('aria-label','Mời bạn online');
- picker.innerHTML='<div class="modal-head"><h2>Mời bạn</h2><button type="button" class="exit" aria-label="Đóng">×</button></div>'+
+ picker.innerHTML='<div class="modal-head"><h2>Mời bạn</h2><button type="button" class="exit" aria-label="Đóng">'+glyph('close')+'</button></div>'+
   '<div class="body"><div data-invite-list></div><div class="friendCopy"><button type="button" class="light"></button>'+
   '<button type="button" class="blue">Chép liên kết</button></div></div>';
  const notice=document.createElement('dialog');

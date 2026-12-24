@@ -1,15 +1,15 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=8c39f1afaf41';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=8c39f1afaf41';
-import {present} from './frame-meter.js?v=8c39f1afaf41';
-import {frameBudget} from './frame-budget.js?v=8c39f1afaf41';
-import {hold,portraitMotion} from './photo-hold.js?v=8c39f1afaf41';
-import {photoBook,dishName} from './dish-reward.js?v=8c39f1afaf41';
-import {cleanLook} from './closet.js?v=8c39f1afaf41';
-import * as T from './three.module.min.js?v=8c39f1afaf41';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=8c39f1afaf41';
-import {rendererFor,lowPower,highRefreshCap} from './render.js?v=8c39f1afaf41';
-import {names} from './art.js?v=8c39f1afaf41';
-import {options,offer} from './closet.js?v=8c39f1afaf41';
+import {photoURL,releasePhoto} from './photo-export.js?v=248ac8540195';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=248ac8540195';
+import {present} from './frame-meter.js?v=248ac8540195';
+import {frameBudget} from './frame-budget.js?v=248ac8540195';
+import {hold,portraitMotion} from './photo-hold.js?v=248ac8540195';
+import {photoBook,dishName} from './dish-reward.js?v=248ac8540195';
+import {cleanLook} from './closet.js?v=248ac8540195';
+import * as T from './three.module.min.js?v=248ac8540195';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=248ac8540195';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=248ac8540195';
+import {names} from './art.js?v=248ac8540195';
+import {options,offer} from './closet.js?v=248ac8540195';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -43,8 +43,8 @@ function backdrop(canvas,bg,label,displayName,image){
   shade.addColorStop(.78,'#18113900');shade.addColorStop(1,'#181139de');
   c.fillStyle=shade;c.fillRect(0,0,900,1125)
  }else plainBackdrop(c,bg);
- c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
- c.font='34px Nunito, sans-serif';c.fillText('✦   ĐẢO BÍ ẨN   ✦',450,77);
+ c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='850 44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
+ c.font='850 34px Nunito, sans-serif';c.fillText('✦   ĐẢO BÍ ẨN   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
 }
 function dress(scene,S,hero,look,item){

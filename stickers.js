@@ -1,6 +1,7 @@
-import {animals,animalFor,stickerProgress} from './sticker-book.js?v=8c39f1afaf41';
-import {animalSvg} from './sticker-art.js?v=8c39f1afaf41';
-import {EMOTES,reactions} from './chat.js?v=8c39f1afaf41';
+import {animals,animalFor,stickerProgress} from './sticker-book.js?v=248ac8540195';
+import {animalSvg} from './sticker-art.js?v=248ac8540195';
+import {EMOTES,reactions} from './chat.js?v=248ac8540195';
+import {glyph} from './scene-ui.js?v=248ac8540195';
 const faces={
  cry:['#ffe37e','#f9a02d',
   '<path d="m16 25 8 4-8 2m32-6-8 4 8 2"/><path fill="#582844" d="M22 43q10-22 20 0c0 9-20 9-20 0Z"/><path fill="#ff7985" stroke="none" d="M25 45q7-8 14 0-7 7-14 0"/>'+
@@ -43,7 +44,7 @@ export function openStickers(user,send){
   if(open)available.add(a.key);
   return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small></button>'
  });
- dialog.innerHTML='<header><b id="stickerHeading">Sticker · '+(available.size-reactions.length)+'/'+animals.length+' thú</b><button type="button" aria-label="Đóng sticker">×</button></header>'+
+ dialog.innerHTML='<header><b id="stickerHeading">Sticker · '+(available.size-reactions.length)+'/'+animals.length+' thú</b><button type="button" aria-label="Đóng sticker">'+glyph('close')+'</button></header>'+
   '<section><div>'+reactions.map(k=>'<button type="button" data-animal="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div><div>'+cards.join('')+'</div></section>';
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.onclick=e=>{

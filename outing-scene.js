@@ -1,5 +1,6 @@
-import {outing,outings} from './island-games.js?v=8c39f1afaf41';
-import {group} from './models.js?v=8c39f1afaf41';
+import {outing,outings} from './island-games.js?v=248ac8540195';
+import {group} from './models.js?v=248ac8540195';
+import {glyph} from './scene-ui.js?v=248ac8540195';
 
 // Collectibles and hit areas use the same world coordinates and camera.
 // Only the active clue is animated. Shared geometry belongs to the island.
@@ -36,7 +37,7 @@ export function outingScene({host,kit,scene,camera,area,day,finished,cancel,foll
  const pieces=group(scene);pieces.visible=false;
  const layer=document.createElement('section');
  layer.className='fieldQuest';
- layer.innerHTML='<div class="trailTitle"><b></b><button type="button" aria-label="Về đảo">×</button></div><div role="status"></div>';
+ layer.innerHTML='<div class="trailTitle"><b></b><button type="button" aria-label="Về đảo">'+glyph('close')+'</button></div><div role="status"></div>';
  host.append(layer);
  const title=layer.querySelector('b'),message=layer.querySelector('[role=status]');
  const markers=[],targets=area===1?Array.from({length:9},(_,i)=>i):area===0?[path[0]]:path;

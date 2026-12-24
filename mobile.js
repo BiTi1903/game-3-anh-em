@@ -1,4 +1,5 @@
-import {symbol} from './symbols.js?v=8c39f1afaf41';
+import {symbol} from './symbols.js?v=248ac8540195';
+import {glyph} from './scene-ui.js?v=248ac8540195';
 export const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -17,7 +18,7 @@ function showInstall(){
  if(document.querySelector('#installGuide'))return;
  markInstallSeen();
  const d=document.createElement('dialog');d.id='installGuide';d.setAttribute('aria-labelledby','installHeading');
- d.innerHTML='<div class="installTop">'+logo+'<div><small>ĐẢO BÍ ẨN</small><h2 id="installHeading">Tải và cài đặt</h2></div><button aria-label="Đóng" class="exit">×</button></div>'+
+ d.innerHTML='<div class="installTop">'+logo+'<div><small>ĐẢO BÍ ẨN</small><h2 id="installHeading">Tải và cài đặt</h2></div><button aria-label="Đóng" class="exit">'+glyph('close')+'</button></div>'+
  '<div class="installBody"><div class="devices"><button data-device="android">Android (APK)</button><button data-device="ios">iPhone / iPad</button></div>'+
  '<div id="mobileHow"></div><p class="phoneNote">Bản web và ứng dụng Android hỗ trợ chơi online cùng bạn bè. Nhấn nút bên dưới để chơi ngay trên trình duyệt.</p></div><button class="playNow">Chơi ngay trên web '+symbol('next')+'</button>';
  document.body.append(d);

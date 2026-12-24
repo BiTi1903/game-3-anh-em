@@ -1,9 +1,10 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=8c39f1afaf41';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=8c39f1afaf41';
-import {voiceChat} from './voice.js?v=8c39f1afaf41';
-import {roomInvites,visibleChat} from './room-invites.js?v=8c39f1afaf41';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=8c39f1afaf41';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=8c39f1afaf41';
+import {chatFeed,fitChat} from './chat-panel.js?v=248ac8540195';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=248ac8540195';
+import {voiceChat} from './voice.js?v=248ac8540195';
+import {roomInvites,visibleChat} from './room-invites.js?v=248ac8540195';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=248ac8540195';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=248ac8540195';
+import {glyph} from './scene-ui.js?v=248ac8540195';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -148,7 +149,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
     '<div class="fMeta"><b>'+esc(u.name)+'</b><small>'+status+'</small></div>'+
     action+'</div>'
   }).join(''):'<p class="plazaHint">Chưa có bạn online.</p>';
-  return '<div class="friendsDrawer"><div class="fHead"><strong>Người chơi</strong><button type="button" data-plaza-list aria-label="Đóng">×</button></div><div class="fList">'+rows+'</div></div>'
+  return '<div class="friendsDrawer"><div class="fHead"><strong>Người chơi</strong><button type="button" data-plaza-list aria-label="Đóng">'+glyph('close')+'</button></div><div class="fList">'+rows+'</div></div>'
  }
 
  function renderActionCard(){
@@ -156,7 +157,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const u=users.find(x=>x.id===selected&&x.id!==meId&&x.online);
   if(!u||listOpen){card?.remove();if(!u)selected=null;return}
   if(!card){card=document.createElement('div');card.className='plazaCard';onlineBar.append(card)}
-  card.innerHTML='<div class="pCardHead"><strong>'+esc(u.name)+'</strong><button type="button" data-plaza-close aria-label="Đóng">×</button></div>'+
+  card.innerHTML='<div class="pCardHead"><strong>'+esc(u.name)+'</strong><button type="button" data-plaza-close aria-label="Đóng">'+glyph('close')+'</button></div>'+
    '<div class="pCardBtns">'+
    reactions.map(k=>'<button type="button" data-plaza-act="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+
    stickerButton+roomButtons(u)+
@@ -192,7 +193,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  function mountChat(){
   chatBox.innerHTML='<button type="button" data-chat="lobby" class="plazaToggle glass" aria-label="Mở chat sảnh">'+
    channelArt.lobby+'<span>Chat</span><i hidden></i></button>'+
-   '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">×</button></div>'+
+   '<div class="plazaPanel"><div class="plazaPanelHead"><b>Chat sảnh</b><button type="button" class="plazaMin" aria-label="Đóng chat">'+glyph('close')+'</button></div>'+
    '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
   const feed=chatBox.querySelector('.plazaFeed');

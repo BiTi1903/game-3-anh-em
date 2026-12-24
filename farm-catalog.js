@@ -1,4 +1,4 @@
-import {derive,numbers,table} from './numbers.js?v=8c39f1afaf41';
+import {derive,numbers,table} from './numbers.js?v=248ac8540195';
 
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 // Name, growing seconds, growth points for a pet, garden points needed, then the
@@ -10,7 +10,9 @@ const crops=[
  ['Nho tím',900,10,45,1,3,15],['Thanh long',1800,18,80,1,5,30],['Lúa mì',120,2,3,3,1,2],['Táo đỏ',600,8,25,1,2,10],
  ['Hướng dương',1200,14,500,1,4,20],['Đào tiên',2100,24,1400,1,6,35],['Việt quất',2700,32,4000,1,8,45],['Sen trắng',3600,50,7500,1,12,60],
  ['Dâu tinh tú',720,32,80,1,8,20,1],['Sen nguyệt',1800,85,1400,1,18,55,2],['Quả phượng',3000,160,7500,1,32,90,3]
-].map(([name,seconds,grow,need,mill,food,points,seeds=0])=>({name,seconds,grow,need,mill,food,points,seeds}));
+].map(([name,seconds,grow,need,mill,food,points,seeds=0],i)=>({name,seconds,grow,need,mill,food,points,seeds,
+ // How one of them is counted: '3 củ', '1 bông'.
+ unit:i===0?'củ':i===4?'chùm':[6,8,11,13].includes(i)?'bông':'quả'}));
 table('garden.crops',{area:'garden',title:'Cây trồng',name:c=>c.name,
  note:'Điểm vườn trả cho mỗi chậu đã hái, không phụ thuộc người chơi đang có bao nhiêu điểm.'},crops,{
  seconds:['Thời gian trồng',{time:'s',min:1}],points:['Điểm vườn mỗi chậu'],need:['Điểm vườn để mở'],seeds:['Hạt hiếm mỗi chậu',{max:99}],

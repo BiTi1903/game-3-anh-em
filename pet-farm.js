@@ -1,11 +1,11 @@
-import {time,longTime,timer,button,updateTimers,span} from './farm-controls.js?v=8c39f1afaf41';
-import {paintPlots,cropPicture} from './garden-plots.js?v=8c39f1afaf41';
-import {careCard,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,hungerLine,bondGoal,mealSheet} from './pet-care.js?v=8c39f1afaf41';
-import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=8c39f1afaf41';
-import {serverNow} from './clock.js?v=8c39f1afaf41';
-import {amount as resource} from './resources.js?v=8c39f1afaf41';
-import {hatchEgg} from './hatch-egg.js?v=8c39f1afaf41';
-import {eggName,portraitPosition} from './discoveries.js?v=8c39f1afaf41';
+import {time,timer,brief,button,updateTimers,span} from './farm-controls.js?v=248ac8540195';
+import {paintPlots,cropPicture} from './garden-plots.js?v=248ac8540195';
+import {careCard,careTab,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js?v=248ac8540195';
+import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=248ac8540195';
+import {serverNow} from './clock.js?v=248ac8540195';
+import {amount as resource} from './resources.js?v=248ac8540195';
+import {hatchEgg} from './hatch-egg.js?v=248ac8540195';
+import {eggName,portraitPosition} from './discoveries.js?v=248ac8540195';
 import {
  islandTiers,islandPerk,lodging,gilding,unlockedIsland,shiftFor,petWork,
  boostTargets,boostsLeft,boostLimit,gates,gardenLevels,helping,helpsLeft,points,pointsLeft,pointsText,seedPots,seedSwaps,seeding,parentsNeeded,farmAccess,seedFoodYield,larder,fitsLarder,larderRoom,heldFood,millRate,syrupFood,bondStep,petMeal,petStage,petPace,petHunger,hungryPets,tabNeed,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,routeStars,
@@ -13,40 +13,40 @@ import {
  pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding,
  siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost,
  terraces,improveCost,awakenCost,awakenCrops,store,oven,press,trade,grow,rare,perks,perkMinutes,friendship,work,mastery,builds,crops,levels,abilities,petLevel,gardenState,tend,sweep,dryPots,waterAll,millAll,claimAll,mealPlan,mealGain,feedPets,shiftPlan,workIsland,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor
-} from './farm.js?v=8c39f1afaf41';
-import {companionPath} from './companion.js?v=8c39f1afaf41';
-import {species} from './aquarium.js?v=8c39f1afaf41';
-import {lifeStatus} from './life-status.js?v=8c39f1afaf41';
-import {trialProgress} from './pet-trials.js?v=8c39f1afaf41';
-import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=8c39f1afaf41';
-import {glossary,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=8c39f1afaf41';
-import {photoLink} from './photo-export.js?v=8c39f1afaf41';
-import {site} from './site.js?v=8c39f1afaf41';
-import {places} from './places.js?v=8c39f1afaf41';
-import {playGuide,firstCrop,lockTool} from './play-guide.js?v=8c39f1afaf41';
-import {exp} from './experience.js?v=8c39f1afaf41';
-import {isNear,isOpen,lockText,paced} from './journey.js?v=8c39f1afaf41';
-import {afterPaint} from './after-paint.js?v=8c39f1afaf41';
-import {changeSeason} from './world.js?v=8c39f1afaf41';
-import {petName,pinned} from './garden-guide.js?v=8c39f1afaf41';
-import {mapScreen} from './farm-screen.js?v=8c39f1afaf41';
-import {gardenGestures} from './garden-view.js?v=8c39f1afaf41';
-import {personality,characters,outings} from './island-games.js?v=8c39f1afaf41';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=8c39f1afaf41';
-import {landmark} from './orchard.js?v=8c39f1afaf41';
-import {visits} from './farm-visits.js?v=8c39f1afaf41';
-import {potStyle} from './planters.js?v=8c39f1afaf41';
-import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=8c39f1afaf41';
-import {options} from './closet.js?v=8c39f1afaf41';
-import {evolution} from './player.js?v=8c39f1afaf41';
-import {traits,petDiet,talent,petSkill,petGrade,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=8c39f1afaf41';
-import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=8c39f1afaf41';
-import {mountMap,skyRoute} from './cloud-map.js?v=8c39f1afaf41';
-import {lowPower} from './render.js?v=8c39f1afaf41';
-import {gallery} from './pet-gallery.js?v=8c39f1afaf41';
-import {warmPreviews} from './preview-queue.js?v=8c39f1afaf41';
-import {petFrame,petLine} from './pets.js?v=8c39f1afaf41';
-import {stage} from './doll.js?v=8c39f1afaf41';
+} from './farm.js?v=248ac8540195';
+import {companionPath} from './companion.js?v=248ac8540195';
+import {species} from './aquarium.js?v=248ac8540195';
+import {lifeStatus} from './life-status.js?v=248ac8540195';
+import {trialProgress} from './pet-trials.js?v=248ac8540195';
+import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=248ac8540195';
+import {glossary,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=248ac8540195';
+import {photoLink} from './photo-export.js?v=248ac8540195';
+import {site} from './site.js?v=248ac8540195';
+import {places} from './places.js?v=248ac8540195';
+import {playGuide,firstCrop,lockTool} from './play-guide.js?v=248ac8540195';
+import {exp} from './experience.js?v=248ac8540195';
+import {isNear,isOpen,lockText,paced} from './journey.js?v=248ac8540195';
+import {afterPaint} from './after-paint.js?v=248ac8540195';
+import {changeSeason} from './world.js?v=248ac8540195';
+import {petName,pinned} from './garden-guide.js?v=248ac8540195';
+import {mapScreen} from './farm-screen.js?v=248ac8540195';
+import {gardenGestures} from './garden-view.js?v=248ac8540195';
+import {personality,characters,outings} from './island-games.js?v=248ac8540195';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=248ac8540195';
+import {landmark} from './orchard.js?v=248ac8540195';
+import {visits} from './farm-visits.js?v=248ac8540195';
+import {potStyle} from './planters.js?v=248ac8540195';
+import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=248ac8540195';
+import {options} from './closet.js?v=248ac8540195';
+import {evolution} from './player.js?v=248ac8540195';
+import {traits,petDiet,talent,petSkill,petGrade,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=248ac8540195';
+import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=248ac8540195';
+import {mountMap,skyRoute} from './cloud-map.js?v=248ac8540195';
+import {lowPower} from './render.js?v=248ac8540195';
+import {gallery} from './pet-gallery.js?v=248ac8540195';
+import {warmPreviews} from './preview-queue.js?v=248ac8540195';
+import {petFrame,petLine} from './pets.js?v=248ac8540195';
+import {stage} from './doll.js?v=248ac8540195';
 
 const comma=n=>String(n).replace('.',',');
 // Pets have XP of their own, so EXP for the character names who gets it.
@@ -89,8 +89,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  panel(places.farm,'<section class="skyFarm"></section>','farm',true);
  const root=document.querySelector('.skyFarm'),modal=root.closest('dialog');
  modal.classList.add('farmView');
- root.innerHTML='<header>'+button('exit','‹ Về')+'<div class="placeTitle"><strong>'+places.farm+'</strong><button class="farmMoney" data-farm="words" data-index="0">'+art('star')+'<b></b>'+art('food')+'<b></b></button></div><button data-farm="library" data-index="0" aria-label="Thư viện">'+glyph('library')+'<span>Thư viện</span></button><button data-farm="fullscreen" aria-label="Toàn màn hình" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path/></svg></button><button data-farm="guide" aria-label="Cách chơi">?</button>'+'</header>'+
-  '<div class="farmLayout"><div class="petHome"><div class="petStage"><canvas tabindex="0" role="button" aria-label="Xem pet"></canvas><div class="eggHome"></div><button data-farm="enlarge" aria-label="Phóng to Pet" aria-pressed="false">⛶</button></div><div class="petInfo"></div></div>'+
+ root.innerHTML='<header>'+button('exit',glyph('back')+'Về')+'<div class="placeTitle"><strong>'+places.farm+'</strong><button class="farmMoney" data-farm="words" data-index="0">'+art('star')+'<b></b>'+art('food')+'<b></b></button></div><button data-farm="library" data-index="0" aria-label="Thư viện">'+glyph('library')+'<span>Thư viện</span></button><button data-farm="fullscreen" aria-label="Toàn màn hình" aria-pressed="false">'+glyph('expand')+'</button><button data-farm="guide" aria-label="Cách chơi">'+glyph('help')+'</button>'+'</header>'+
+  '<div class="farmLayout"><div class="petHome"><div class="petStage"><canvas tabindex="0" role="button" aria-label="Xem pet"></canvas><div class="eggHome"></div><button data-farm="enlarge" aria-label="Phóng to Pet" aria-pressed="false">'+glyph('expand')+'</button></div><div class="petInfo"></div></div>'+
   '<div class="gardenPage"></div></div><nav>'+tabs.map((label,i)=>button('tab',farmIcon(i)+'<span>'+label.replace('Đảo ','<span class="roomy">Đảo </span>')+'</span><b hidden></b>',i)).join('')+
    // The third island is one tap away. Its Back button returns to this tab.
    button('reef','<img class="illustration" alt="" src="art/isle-reef.webp"><span>San Hô</span><b hidden></b>',0)+'</nav>'+
@@ -102,6 +102,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // The filter of the pet book, the pet whose crop the player went to grow, and
  // the meals on the sheet that is open.
  let petFilter=0,homeward=0,feast=[];
+ // Whether the profile asks before portions buy a level, and until when the
+ // second tap of one press is ignored after something was eaten.
+ let asking=false,calm=0;
  const currentRow=n=>rowStart(f,n,rowsShown[n]);
  const idle=k=>!away(f,k);
  function selectRow(i){
@@ -174,7 +177,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const beginner=()=>!f.hatched.length&&(!f.nest||f.nest.index===0);
  const firstHome=()=>f.harvests<gates.cook&&f.hatched.length===1&&!f.nest&&!f.trip;
  const firstRun=()=>!f.harvests&&!f.food;
- const updatePlots=(container,now=serverNow())=>paintPlots(f,container,now);
+ // The pot that was tapped last, the one that shows its clock.
+ let heldPot=-1;
+ const updatePlots=(container,now=serverNow())=>paintPlots(f,container,now,heldPot);
  const view=gardenGestures(root,()=>f,execute,tone,simple,updatePlots);
  const {fly,mountGarden}=view;
  const resize=new ResizeObserver(entries=>{
@@ -269,7 +274,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   return {oven:'Lò nấu',nest:'Trứng đang ấp',trip:'Chuyến thám hiểm',cargo:'Tàu mây',press:'Máy ép'}[kind]
  }
  function works(){
-  const stations=[['Kho',f.barn+1,capacity(f)+' chỗ'],['Lò bánh',f.oven+1,(oven.slots+f.oven)+' món'],['Máy ép',f.pressBuilt?f.pressRank+1:0,f.pressBuilt?pressSeconds(f)+'s mỗi mẻ':!open('press')?lockText('press'):f.harvests>=gates.press?'Xây · '+press.build+' ★':'Mở ở '+points(gates.press)+' điểm vườn']];
+  const stations=[['Kho',f.barn+1,capacity(f)+' chỗ'],['Lò bánh',f.oven+1,(oven.slots+f.oven)+' món'],['Máy ép',f.pressBuilt?f.pressRank+1:0,f.pressBuilt?span(pressSeconds(f)*1000)+' mỗi mẻ':!open('press')?lockText('press'):f.harvests>=gates.press?'Xây · '+press.build+' ★':'Mở ở '+points(gates.press)+' điểm vườn']];
   const tools=stations.map(([name,rank,info],i)=>button('station','<b>'+name+(rank?' · C'+rank:'')+'</b><small>'+info+'</small>',i,
    !unlocked(1)||i===1&&f.harvests<gates.cook||i===2&&(f.harvests<gates.press||!open('press'))&&!f.pressBuilt)).join('');
   const rows=terraces.map(([name],i)=>button('floor',name+'<small>'+(tiers(f)>i?(3*tierRows(f,i)+' chậu'+(f.improved.includes(i)?' · Đã nâng':'')):floorHint(i))+'</small>',i)).join('');
@@ -296,7 +301,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const more=plan?'<div class="nextRank"><b>'+cropRanks[plan.rank]+' · '+harvestBonus(plan.rank)+'</b><p>Cần '+plan.quantity+' '+name.toLowerCase()+' và '+plan.cost+' sao. Có '+f.stock[i]+' trong kho và '+f.stars+' sao.</p></div>':'<b>Đã nâng tối đa</b>';
   dialog(name+' · '+cropRanks[rank],'<p>'+(rare?'Giống quý':'Giống thường')+' · '+span(growTime(f,i,nextPlot()))+' · '+plotLabel(nextPlot())+' · Xay '+millRate(crops[i])+'.</p><p><b>Mỗi chậu +'+points(crops[i].points)+' điểm vườn</b> · '+(rare?'Còn đủ hạt cho '+seedPots(f,i)+' chậu':'Hạt không giới hạn')+'</p>'+
    '<p>'+gate+'</p><p>Chế biến thành '+uses.join(', ')+'.</p>'+(rank?'<b>Hiện tại · '+harvestBonus(rank)+'</b>':'')+more,cropPicture(i),
-   button('library','‹ Về')+button('grow','Chọn gieo',i,locked||f.seeds<rare)+(plan?button('research','Nâng giống',i,!plan.available,'gold'):'')+button('dismiss','Đóng'))
+   button('library','Quay lại')+button('grow','Chọn gieo',i,locked||f.seeds<rare)+(plan?button('research','Nâng giống',i,!plan.available,'gold'):'')+button('dismiss','Đóng'))
  }
  function training(k){
   const rank=f.mastery[k],plan=petUpgrade(f,k);
@@ -311,7 +316,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    (challenge?' · '+challenge.label+' '+Math.min(challenge.goal,f[challenge.task])+'/'+challenge.goal:'')+
    (plan.rank>=3&&!f.awakened.includes(k)?' · Cần thức tỉnh':'')+'</p><p>'+f.stars+'/'+plan.cost+' sao · '+f.food+'/'+plan.food+' phần ăn</p>'+
    (away(f,k)?'<b>Đợi Pet trở về để nâng bậc.</b>':''):'<b>Đã đạt bậc Thần thoại</b>';
-  dialog(eggName(k,names[k])+' · '+traits[k].legend,'<p>Trợ thủ chung của vườn và bể cá. Từ bậc Đồng hành, mỗi bữa thêm 1 thân thiết và thưởng riêng cho loài cá hợp Pet.</p>'+steps.join('')+cost,'',button('dismiss','‹ Về')+(plan?button('mastery','Lên bậc '+masteryNames[plan.rank],k,!plan.available,'gold'):''))
+  dialog(eggName(k,names[k])+' · '+traits[k].legend,'<p>Trợ thủ chung của vườn và bể cá. Từ bậc Đồng hành, mỗi bữa thêm 1 thân thiết và thưởng riêng cho loài cá hợp Pet.</p>'+steps.join('')+cost,'',button('dismiss','Quay lại')+(plan?button('mastery','Lên bậc '+masteryNames[plan.rank],k,!plan.available,'gold'):''))
  }
  function seedBalance(source){
   const gift=floors.some((_,i)=>floorSeeds(f,i));
@@ -360,7 +365,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    '<div class="seedGuide"><div class="seedTabs" role="group" aria-label="Hạt giống">'+
    ['Đổi &amp; nhận','Nơi kiếm','Cách dùng'].map((name,i)=>button('seedPage',name,i)).join('')+'</div>'+
    pages.map(page=>'<section hidden>'+page+'</section>').join('')+'</div>',
-   '',button('seedBack',source?'‹ Về':'Chọn giống',source,false,'gold'));
+   '',button('seedBack',source?'Quay lại':'Chọn giống',source,false,'gold'));
   seedPage(limit?0:1)
  }
  function seedPage(index){
@@ -379,10 +384,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // The tray lies over the dock, so opening it never moves the pots. The seed
  // picked last stays in hand: the next empty pots need one tap or one swipe.
  let tray=null;
- // Every sort shows the pots its seeds still cover.
+ // Only a sort that can run out says how many pots its seeds still cover.
  const seedStock=i=>{
-  const pots=seedPots(f,i),free=pots===Infinity;
-  return '<em class="seedQty'+(pots?'':' none')+'" aria-label="'+(free?'Hạt không giới hạn':'Còn hạt cho '+pots+' chậu')+'">'+(free?'∞':'×'+pots)+'</em>'
+  const pots=seedPots(f,i);
+  return pots===Infinity?'':'<em class="seedQty'+(pots?'':' none')+'">'+(pots?'Còn hạt cho '+pots+' chậu':'Hết hạt')+'</em>'
  };
  // Said on a seed while the player is growing it for one pet.
  function petNeed(i){
@@ -393,16 +398,18 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  function seedTray(){
   const {from,to,seed}=tray,aimed=from>=0,plot=aimed?from:nextPlot(),wanted=wantedCrops();
   const empty=f.plots.filter(p=>!p).length;
-  const title=aimed?from===to?plotLabel(from):'Tầng '+(tierOf(f,from)+1)+' · '+emptyPots(from,to)+' chậu trống':'Chạm chậu trống để gieo tiếp · Còn '+empty;
+  const place=aimed?from===to?plotLabel(from):'Tầng '+(tierOf(f,from)+1)+' · '+emptyPots(from,to)+' chậu':'Còn '+empty+' chậu trống';
+  const hand=seed<0?crop:seed,held=crops[hand];
   const cards=openSeeds().map(i=>{
    const {name,need}=crops[i],cost=seedCost(i),locked=need>f.harvests;
-   const hint=locked?pointsText(f,need):span(growTime(f,i,plot))+' · +'+points(crops[i].points)+' điểm<br>'+millRate(crops[i]);
-   return '<button data-farm="seed" data-index="'+i+'" aria-pressed="'+(i===(seed<0?crop:seed))+'"'+(locked||f.seeds<cost?' disabled':'')+'>'+
+   const hint=locked?pointsText(f,need):span(growTime(f,i,plot))+'<br>+'+points(crops[i].points)+' điểm';
+   return '<button data-farm="seed" data-index="'+i+'" aria-pressed="'+(i===hand)+'"'+(locked||f.seeds<cost?' disabled':'')+'>'+
     cropPicture(i)+'<b>'+name+'</b><small>'+hint+'</small>'+(locked?'':seedStock(i))+(locked?'':wanted.has(i)?'<i>Đơn cần</i>':petNeed(i))+'</button>'
   }).join('');
-  return '<section class="seedTray" aria-label="Chọn giống để gieo"><div class="trayHead"><b role="status">'+title+'</b>'+
+  const about=seed>=0?'<b>Đang cầm '+held.name.toLowerCase()+'.</b> Chạm chậu trống để gieo tiếp.':'<b>'+held.name+':</b> +'+points(held.points)+' điểm vườn khi hái. '+millRate(held).replace('→','xay được')+'.';
+  return '<section class="seedTray" aria-label="Chọn giống để gieo"><div class="trayHead"><b role="status">'+(seed<0?'Chọn hạt giống':'Gieo tiếp')+'<small>'+place+'</small></b>'+
    (f.harvests>=gates.cook?'<button data-farm="seedGuide" data-index="0" aria-label="Hạt hiếm · '+f.seeds+'">'+resource('seed',f.seeds)+'</button>':'')+
-   button('dismiss',seed<0?'Hủy':'Xong')+'</div><div class="seedStrip">'+cards+'</div></section>'
+   button('dismiss',seed<0?'Hủy':'Xong')+'</div><div class="seedStrip">'+cards+'</div><p class="seedAbout">'+about+'</p></section>'
  }
  function closeTray(){
   if(!tray)return;
@@ -480,7 +487,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return '<section class="cloudRow'+(locked?' sleeping':'')+(cold?' outOfView':'')+'" data-floor="'+n+'">'+
     button('floor',title+(locked?' · '+(limit>f.harvests?pointsText(f,limit):'Xem nhiệm vụ'):' ›'),n,false,'floorName')+more+cells+'</section>'
   }).reverse();
-  const arrow=(n,title)=>'<button class="stepTier" data-farm="stepTier" data-index="'+n+'" aria-label="'+title+'">'+(n>0?'↑':'↓')+'</button>';
+  const arrow=(n,title)=>'<button class="stepTier" data-farm="stepTier" data-index="'+n+'" aria-label="'+title+'">'+glyph(n>0?'up':'down')+'</button>';
   const stops=count>1?'<div class="lift" aria-label="Chọn tầng">'+arrow(1,'Lên tầng')+
    floors.slice(0,count).map((_,n)=>button('lift',n+1,n,false,'stop')).reverse().join('')+arrow(-1,'Xuống tầng')+'</div>':'';
   const boostTotal=(f.boosts||[]).reduce((a,b)=>a+b,0),fast=f.plots.length>=quickHarvestMin;
@@ -521,7 +528,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(f.harvests>=floors[1]){
    if(f.queue.some(j=>j.ready<=now))return 'Xưởng · Nhận món ›';
    const next=f.plots.filter(Boolean).sort((a,b)=>a.ready-b.ready)[0];
-   if(next)return crops[next.crop].name+' · Còn '+longTime(next.ready-now);
+   if(next)return crops[next.crop].name+' · Còn '+time(next.ready-now);
    return 'Nâng chậu ›'
   }
   if(!f.plots.some(Boolean))return 'Chạm chậu để gieo';
@@ -588,7 +595,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   dialog('Hành trình lên mây','<div class="journeyBody">'+(next||'<div class="journeyNow"><h3>Đã mở tất cả các mốc!</h3></div>')+
    '<div class="journeyHistory"><div class="journeyStats"><b>Hạng vườn '+gardenRank(f)+'</b><span>'+points(f.harvests)+' điểm vườn</span></div>'+button('score','Cách kiếm điểm vườn ›',0,false,'scoreLink')+
    list('Mốc tiếp theo · '+later.length,later)+list('Đã mở '+done.length+'/'+goals.length,done)+'</div></div>','',
-   button('dismiss','‹ Về')+(unlocked(4)?button('toQuests','Nhiệm vụ',0,false,'gold'):''))
+   button('dismiss','Quay lại')+(unlocked(4)?button('toQuests','Nhiệm vụ',0,false,'gold'):''))
  }
  // How garden points are earned. The numbers come from the same tables that
  // pay them, so this page cannot drift from the rule in farm.js.
@@ -622,7 +629,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const pin=pinned(f,user.farmPin);
   const marked=pin?.kind===kind&&pin.index===i;
   const label=(marked?'Bỏ ghim':'Ghim')+(kind==='recipe'?' '+recipes[i].name:' đơn');
-  return '<button data-farm="'+(kind==='recipe'?'pinRecipe':'pinOrder')+'" data-index="'+i+'" class="farmPin" aria-pressed="'+marked+'" aria-label="'+label+'" title="'+label+'">⚑<span>'+(marked?'Bỏ ghim':'Ghim')+'</span></button>'
+  return '<button data-farm="'+(kind==='recipe'?'pinRecipe':'pinOrder')+'" data-index="'+i+'" class="farmPin" aria-pressed="'+marked+'" aria-label="'+label+'" title="'+label+'">'+glyph('flag')+'<span>'+(marked?'Bỏ ghim':'Ghim')+'</span></button>'
  }
  function workshop(){
   if(f.harvests&&f.harvests<gates.cook&&newKeeper()&&stored(f)===f.stock[0]&&!f.queue.length&&!f.goods.some(Boolean)){
@@ -637,18 +644,18 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const queue=f.queue.length?'<div class="jobLine">'+f.queue.map(q=>'<span>'+recipes[q.index].name+' '+timer(q.ready,'Xong')+'</span>').join('')+button('take','Nhận món',0,false,'gold')+'</div>':'';
   if(bench===2)return bar+'<h3>Xưởng mật dâu</h3><p>Dâu + cà rốt → '+syrupFood+' phần ăn và 1 mật dâu.</p>'+
    (!f.pressBuilt?button('millBuild',f.harvests<gates.press?'Xây ở '+points(gates.press)+' điểm vườn':'Xây máy ép '+resource('star',press.build),0,f.harvests<gates.press||f.stars<press.build,'gold'):
-   '<article><div><b>Máy ép · Cấp '+(f.pressRank+1)+'</b><p>'+pressSeconds(f)+'s · '+press.juice[f.pressRank]+' nước cốt mỗi mẻ</p></div>'+
+   '<article><div><b>Máy ép · Cấp '+(f.pressRank+1)+'</b><p>'+span(pressSeconds(f)*1000)+' · '+press.juice[f.pressRank]+' nước cốt mỗi mẻ</p></div>'+
     (pressCost(f)?button('pressUpgrade','Nâng · '+resource('star',pressCost(f)),f.pressRank+1,!!f.press||f.stars<pressCost(f)):'Tối đa')+'</article>'+
-   '<article>'+ingredient(1,press.berries)+(f.press?button('bottle',timer(f.press,'Nhận nước cốt'),0,false,'gold'):button('press','Ép · '+pressSeconds(f)+'s',0,f.stock[1]<press.berries))+'</article>'+
+   '<article>'+ingredient(1,press.berries)+(f.press?button('bottle',timer(f.press,'Nhận nước cốt'),0,false,'gold'):button('press','Ép · '+span(pressSeconds(f)*1000),0,f.stock[1]<press.berries))+'</article>'+
    '<article><div>Nước cốt '+f.pulp+'/1 · '+ingredient(0,press.carrots)+'</div>'+button('syrup','Nấu mật',0,!f.pulp||f.stock[0]<press.carrots)+'</article><p>Còn '+f.nectar+' mật dâu · Cá ăn mật nhận thêm 3 ngọc.</p>');
   if(!bench){
    const pin=pinned(f,user.farmPin),reserved=new Map(pin?.uses);
    const stock=sortedSeeds.filter(i=>f.stock[i]).sort((a,b)=>Number(reserved.has(a))-Number(reserved.has(b)));
    const shown=stockAll?stock:stock.slice(0,6),room=larder(f)-f.food;
    const mills=shown.map(i=>{
-    const keep=reserved.get(i)||0,{name,food,mill}=crops[i],most=Math.floor((f.stock[i]-keep)/mill),loads=Math.min(most,Math.floor(room/food));
-    return '<article class="stockItem'+(keep?' forOrder':'')+'">'+art(i)+'<div><b>'+name+' × '+f.stock[i]+'</b><small>'+(keep?'Đơn cần '+keep+' · ':'')+(room<food?'Kho phần ăn hết chỗ':most?'Đủ xay '+most+' mẻ':'Cần '+mill+' cây một mẻ')+'</small></div>'+
-     '<div class="stockActs">'+button('mill',millRate(crops[i]),i,room<food||f.stock[i]<mill)+button('millAll',loads>1?'Xay '+loads*mill+' cây → '+loads*food+' phần':'Xay hết',i,loads<2,'gold')+'</div></article>'
+    const keep=reserved.get(i)||0,{name,food,mill,unit}=crops[i],most=Math.floor((f.stock[i]-keep)/mill),loads=Math.min(most,Math.floor(room/food));
+    return '<article class="stockItem'+(keep?' forOrder':'')+'">'+art(i)+'<div><b>'+name+' × '+f.stock[i]+'</b><small>'+(keep?'Đơn cần '+keep+' · ':'')+(room<food?'Kho phần ăn hết chỗ':most?'Đủ xay '+most+' mẻ':'Cần '+mill+' '+unit+' một mẻ')+'</small></div>'+
+     '<div class="stockActs">'+button('mill',millRate(crops[i]),i,room<food||f.stock[i]<mill)+button('millAll',loads>1?'Xay '+loads*mill+' '+unit+' → '+loads*food+' phần':'Xay hết',i,loads<2)+'</div></article>'
    }).join('');
    const trades='<section class="foodExchange"><h3>Kho thức ăn '+f.food+'/'+larder(f)+(room?'':' · Đầy')+'</h3>'+(room?'':'<p class="heldFood">Phần ăn tặng thêm khi hái cây không vào được kho đầy. Các quà khác được giữ lại.</p>')+(heldFood(f)?'<p class="heldFood">'+heldFood(f)+' phần đang chờ. Kho có chỗ là tự vào.</p>':'')+'<div class="farmTools">'+
     foodTrades.map((d,i)=>button('tradeFood','<b>'+d.label+'</b><small>'+d.food+' phần</small>',i,f.food<d.food)).join('')+
@@ -662,7 +669,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const helperSkill=activePetSkill(f);
   return '<div class="ovenRail">'+bar+(f.harvests>=gates.deliver?stationUpgrade(1):'')+'</div>'+queue+'<div class="recipeGrid">'+recipes.map((recipe,i)=>({...recipe,i})).filter(r=>r.need<=f.harvests)
    .sort((a,b)=>Number(enough(f,b.uses))-Number(enough(f,a.uses)))
-   .map((recipe)=>'<article><b>'+recipe.name+' · '+cookSeconds(recipe,levelOf(id),helperSkill)+'s</b><div class="uses">'+needs(recipe.uses)+'</div>'+pinButton('recipe',recipe.i)+button('cook',recipe.i?'Làm · Cất kho':'Nấu +'+recipe.food+' phần',recipe.i,!enough(f,recipe.uses)||f.queue.length>=max)+'</article>').join('')+'</div>'
+   .map((recipe)=>'<article><b>'+recipe.name+' · '+span(cookSeconds(recipe,levelOf(id),helperSkill)*1000)+'</b><div class="uses">'+needs(recipe.uses)+'</div>'+pinButton('recipe',recipe.i)+button('cook',recipe.i?'Làm · Cất kho':'Nấu +'+recipe.food+' phần',recipe.i,!enough(f,recipe.uses)||f.queue.length>=max)+'</article>').join('')+'</div>'
  }
  function dock(){
   if(!open('cargo')&&!f.cargo)return '<p>'+lockText('cargo')+'.</p>';
@@ -693,14 +700,16 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const v=visitor(f,serverNow());
   if(f.harvests<gates.deliver)return '<div class="lockedPort">'+farmIcon(2)+'<h3>Chuyến hàng đầu tiên</h3><p>'+pointsText(f,gates.deliver)+' để mở bến giao hàng và nâng cấp kho, lò.</p>'+progress(f.harvests,gates.deliver)+button('tab','Về gieo hạt',0,false,'gold')+'</div>';
   const bar=f.harvests<gates.crate||!open('cargo')&&!f.cargo?'':'<div class="farmTools segments">'+button('port','Đơn vườn',0,false,!shipping?'gold':'')+
-   button('port','Tàu mây'+(f.cargo?' · '+timer(f.cargo.ready,'Sẵn sàng'):''),1,false,shipping?'gold':'')+'</div>';
+   button('port','Tàu mây'+(f.cargo?' · '+timer(f.cargo.ready,'Sẵn sàng',true):''),1,false,shipping?'gold':'')+'</div>';
   if(shipping&&(open('cargo')||f.cargo))return bar+dock();
   const helperSkill=activePetSkill(f);
   const guestBonus=orderStars(0,helperSkill);
   // Leads to the pot that already grows this crop, or to an empty one.
   const search=k=>'data-farm="'+(missing(k)?'cultivar':'grow')+'" data-find data-index="'+k+'"';
+  let first=true;
   function card(name,uses,price,i,guest=false){
-   const ok=enough(f,uses),done=guest&&v.done;
+   const ok=enough(f,uses),done=guest&&v.done,main=ok&&!done&&first;
+   if(main)first=false;
    const goods=uses.map(([k,n])=>{
     const have=f.stock[k],short=have<n,label=crops[k].name+' '+have+'/'+n;
     const content=art(k)+'<span>Có '+have+' · Cần '+n+'</span>';
@@ -709,7 +718,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    const lack=uses.find(([k,n])=>f.stock[k]<n);
    return '<article class="orderCard'+(ok&&!done?' payable':'')+'"'+(guest?' data-turn="'+i+'"':'')+'><b>'+name+(guest?'<small>Còn '+timer(v.ready,'Hết giờ')+'</small>':'')+'</b>'+
     (!guest?pinButton('order',i):'')+'<div class="orderGoods">'+goods+'</div><small>'+price+'</small>'+
-    (lack&&!done?'<button class="findGoods" '+search(lack[0])+'>Tìm nguyên liệu</button>':button(guest?'customer':'deliver',done?'Đã giao':'Giao',i,done,done?'':'gold'))+'</article>'
+    (lack&&!done?'<button class="findGoods" '+search(lack[0])+'>Tìm nguyên liệu</button>':button(guest?'customer':'deliver',done?'Đã giao':'Giao',i,done,main?'gold':''))+'</article>'
   }
   return bar+'<div class="orderList">'+card(v.name,v.uses,(guestBonus?resource('star',guestBonus)+' · ':'')+v.gold+' vàng · '+heroExp(exp.guest),v.turn,true)+
    orders(f).map(([name,uses,stars],i)=>card(name,uses,resource('star',orderStars(stars,helperSkill))+' · '+resource('coin',trade.order)+' · '+heroExp(exp.order),i)).join('')+'</div>'+
@@ -739,7 +748,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const placeStyle=i=>' style="--left:'+(i%2*100)+'%;--top:'+(i>1?100:0)+'%" data-land="'+i+'"';
  const petState=k=>owned(k)?(f.awakened.includes(k)?'✦ Thức tỉnh':'Cấp '+levelOf(k)):
   f.nest?.index===k-1?timer(f.nest.ready,'Đón pet'):canBreed(f,eggs[k-1])?'Có thể ấp':'Chưa nở';
- const incubate=(e,i)=>button('breed',f.nest?'Đang ấp':e.stars?'Ấp · '+resource('star',e.stars):'Ấp miễn phí',i,!canBreed(f,e),'gold');
+ const incubate=(e,i,main=true)=>button('breed',f.nest?'Đang ấp':e.stars?'Ấp · '+resource('star',e.stars):'Ấp miễn phí',i,!canBreed(f,e),main?'gold':'');
  function upgradeIsland(){
   const status=islandStatus(f,zone),{rank,top,cost,canUpgrade,stars}=status;
   // The next look is ready by the time the button is pressed.
@@ -896,7 +905,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const income=!stars?'':stars>=most?'Sao đầy':stars+' sao';
   if(ready)return income?ready+' quà · '+income:'Nhận '+ready+' quà';
   if(!jobs.length)return income&&(stars>=most?'':'+')+income;
-  const wait=time(jobs[0].ready-now);
+  const wait=brief(jobs[0].ready-now);
   return income?income+(stars>=most?'':' · '+wait):(jobs.length>1?jobs.length+' Pet · ':'')+wait
  }
  // The day's outing of an island is still open and a resident can go.
@@ -919,10 +928,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     (label?'<span class="postStatus" data-shifts="'+i+'">'+label+'</span>':'')+'</button>'
   }).join('');
   return '<div class="mapWindow" tabindex="0" aria-label="Bản đồ Đảo Pet"><div class="skyChart'+(zoomed?' zoomed':'')+'">'+skyRoute()+chart+
-   button('nursery',cloudEgg(f.nest?.index)+'<b>'+(f.nest?timer(f.nest.ready,'Đón Pet'):'Ấp trứng')+'</b>',0,false,'skyNest')+'</div></div>'+
+   button('nursery',cloudEgg(f.nest?.index)+'<b>'+(f.nest?timer(f.nest.ready,'Đón Pet',true):'Ấp trứng')+'</b>',0,false,'skyNest')+'</div></div>'+
    '<div class="mapHud"><b>'+f.hatched.length+' / '+eggs.length+' loài</b><div class="alerts" role="group" aria-label="Việc cần làm">'+alerts()+'</div>'+button('zoom',zoomed?'− <span>Thu nhỏ</span>':'＋ <span>Phóng to</span>')+'</div>'
  }
- function petDishes(k){return dishes(f,k,levelOf(k),names[k],!!detail)}
  function careContent(k){
   return careCard(f,k,{name:names[k],level:levelOf(k),zone,helper:id,activityPet,watching:pasture?.watchingPet(),face:icon(k)})
  }
@@ -931,8 +939,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  function zonePage(){
   const {name}=habitats[zone];
   const residents=f.layout[zone],k=selected,l=levelOf(k);
-  const title='<strong>'+name+'</strong><button class="careGuide" data-farm="careGuide" aria-label="Cách chăm Pet">?</button>';
-  const header='<div class="zoneHeading" data-zone="'+zone+'">'+button('back','‹ Về')+title+'</div>';
+  const rank=islandStatus(f,zone).rank,title='<strong>'+name+'<small>Cấp '+rank+'</small></strong><button class="careGuide" data-farm="careGuide" aria-label="Cách chăm Pet">'+glyph('help')+'</button>';
+  const header='<div class="zoneHeading" data-zone="'+zone+'">'+button('back',glyph('back')+'Về')+title+'</div>';
   const slots=residents.filter(p=>p!==f.trip?.id),highlight=caring;
   const resident=p=>'<button aria-pressed="'+(highlight&&p===k)+'" data-farm="resident"';
   const roaming=slots.map(p=>resident(p)+' type="button" aria-label="'+names[p]+'" data-index="'+p+'" data-grade="'+evolution(user,p)+'" data-mastery="'+(f.mastery[p]||0)+'" data-kin="'+(f.kin[p]||0)+'" '+(away(f,p)?'data-busy ':petStage(f,p)?'data-hunger="'+petStage(f,p)+'" ':'')+'class="wanderer'+(highlight&&k===p?' chosen':'')+'"></button>').join('');
@@ -942,9 +950,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const keep=reserved(),meals=mealPlan(f,zone,keep).length,hungry=mealPlan(f,zone,keep,serverNow(),true).length,shifts=shiftPlan(f,zone,keep).length;
   const goal=homeGoal(user);
   // Batch care starts at two pets. One pet is quicker from its own card.
-  const actions='<div class="isleActions">'+(residents.length?act('island','collect',income.stars?'Thu '+income.stars+' sao':income.cost?'Nâng đảo <small>Cấp '+income.rank+'</small>':'Đảo cấp '+income.rank,'income'+(income.stars&&income.stars>=income.most?' full':'')):'')+
+  const actions='<div class="isleActions">'+(residents.length?act('island','collect',income.stars?'Thu '+income.stars+' sao':income.cost?'Nâng đảo':'Xem đảo','income'+(income.stars?' gold':'')+(income.stars&&income.stars>=income.most?' full':'')):'')+
    (l&&(open('build')&&f.harvests>=gates.deliver||f.builds[zone].length)?act('construct','build','Xây đảo','construct'):'')+
-   (meals<2?'':hungry?act('feedAll','feed','Cho ăn','',hungry,'Cho '+hungry+' bé đang đói ăn'):act('feedAll','feed','Ăn thêm','',meals,'Cho '+meals+' bé ăn thêm để lên cấp, xem trước món sẽ dùng'))+
+   (meals<2?'':hungry?act('feedAll','feed','Cho ăn',income.stars?'':'gold',hungry,'Cho '+hungry+' bé đang đói ăn'):act('feedAll','feed','Ăn thêm','',meals,'Cho '+meals+' bé ăn thêm để lên cấp, xem trước món sẽ dùng'))+
    (shifts>1?act('workAll','work','Giao việc','',shifts,'Giao việc cho '+shifts+' bé đang rảnh'):'')+'</div>'+
    (goal?.area===zone?button('openHome',icon(goal.pet)+'<span>'+(goal.ready?'Đủ ngọc · Xây nhà cho '+names[goal.pet]:'Nhà của '+names[goal.pet])+'</span><b>'+goal.pearls+'/'+goal.price+' ngọc</b>',goal.pet,false,'goalChip'+(goal.ready?' ready':'')):'');
   const view='<div class="clearing" data-rank="'+income.rank+'"'+placeStyle(zone)+'>'+'<div class="islandSky" aria-hidden="true"></div>'+roaming+actions+
@@ -952,7 +960,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const strip=residents.filter(owned).sort(byGrade).map(p=>{
    const abroad=f.trip?.id===p,job=abroad?f.trip:shiftFor(f,p);
    const name=names[p]+(abroad?' · Thám hiểm tại '+routes[f.trip.index].name:job?' · '+petWork[p]:'');
-   const badge=job?'<strong class="tripClock">'+timer(job.ready,'Nhận')+'</strong>':hungerTag(f,p);
+   const badge=job?'<strong class="tripClock">'+timer(job.ready,'Nhận',true)+'</strong>':hungerTag(f,p);
    const cls=(abroad?'traveling ':job?'working ':'')+(highlight&&k===p?'chosen':'');
    return resident(p)+' aria-label="'+name+'" title="'+name+'" data-grade="'+petGrade(p)+'" data-index="'+p+'" class="'+cls+'">'+
     icon(p)+badge+'</button>'
@@ -980,7 +988,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return '<button data-farm="petFilter" data-index="'+i+'" aria-pressed="'+(petFilter===i)+'"'+(count||petFilter===i?'':' disabled')+'>'+name+' <b>'+count+'</b></button>'
   }).join('')+'</div>';
   // A filter names itself and its result under the bar, with the way out of it.
-  const found=petFilter?'<p class="filterNote" role="status"><b>'+petFilters[petFilter][0]+' · '+list.length+' bé</b>'+button('petFilter','Bỏ lọc ×')+'</p>':'';
+  const found=petFilter?'<p class="filterNote" role="status"><b>'+petFilters[petFilter][0]+' · '+list.length+' bé</b>'+button('petFilter','Bỏ lọc '+glyph('close'))+'</p>':'';
   const groups=habitats.map(({name,pets},i)=>[name,list.filter(k=>homeFor(k)===i),pets.filter(owned).length,pets.length])
    .filter(([,here])=>here.length).map(([name,here,got,all])=>'<h3 class="petLand">'+name+'<small>'+(petFilter?here.length+' kết quả':got+'/'+all+' bé')+'</small></h3><div class="speciesGrid">'+here.map(card).join('')+'</div>').join('');
   return '<div class="filterHead">'+bar+found+'</div>'+(groups||'<p>'+['','Không có bé nào đang đói.','Các bé đều đang bận.','Chưa có quà nào chờ nhận.','Chưa có bé nào sắp lên cấp.'][petFilter]+'</p>')
@@ -1017,9 +1025,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(trip&&trip.index!==i)return '';
    const weary=!trip&&petStage(f,k)===2,locked=level<r.level||!idle(k)||weary;
    const action=trip?trip.pending?button('gather',timer(shiftFor(f,k).ready,'Nhận quà đảo trước'),k):button('return',timer(trip.ready,'Nhận quà'),0,false,'gold'):
-    button('travel',level<r.level?'Cần cấp '+r.level:weary?'Đói lả':locked?'Đang bận':'Lên đường',i,locked,locked?'':'gold');
+    button('travel',level<r.level?'Cần cấp '+r.level:weary?'Đói lả':locked?'Đang bận':'Lên đường',i,locked);
    return '<article class="trailTask" data-route="'+i+'"><div class="trailArt" aria-hidden="true">'+landmark([0,2,4][i])+'</div>'+
-    '<div><b>'+r.name+'</b> <small>'+longTime(routeSeconds(r.seconds,tripSkill)*1000*(trip?1:petPace(f,k)))+'</small>'+(routeTag(i)?'<em class="routeTag">'+routeTag(i)+'</em>':'')+rewards(i)+(trip&&holdNote(f,r.food)?'<small class="holdNote">'+holdNote(f,r.food)+'</small>':'')+'</div>'+action+'</article>'
+    '<div><b>'+r.name+'</b> <small>'+span(routeSeconds(r.seconds,tripSkill)*1000*(trip?1:petPace(f,k)))+'</small>'+(routeTag(i)?'<em class="routeTag">'+routeTag(i)+'</em>':'')+rewards(i)+(trip&&holdNote(f,r.food)?'<small class="holdNote">'+holdNote(f,r.food)+'</small>':'')+'</div>'+action+'</article>'
   }).join('');
   return '<div class="expedition'+(trip?' onTrip':'')+'">'+(trip?'':'<div class="trailRoster" aria-label="Pet thám hiểm">'+roster+'</div>')+
    '<div class="trailMissions">'+heading+tasks+(trip?button('homes','Xem đảo của '+names[k],homeFor(k)):
@@ -1038,7 +1046,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const menu=[3,1,0,2].map(i=>{
    const label=['Ấp trứng','Sổ Pet','Thám hiểm','Bản đồ'][i];
    const job=i===0?f.nest:i===2?f.trip:null;
-   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón pet':'Nhận quà')+'</small>':''),i,false,i===section?'gold':'')
+   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón pet':'Nhận quà',true)+'</small>':''),i,false,i===section?'gold':'')
   });
   const header='<div class="farmTools nurseryTabs">'+menu.join('')+'</div>';
   if(section===3)return header+(zone<0?habitatList():zonePage());
@@ -1054,7 +1062,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
      const hint=f.harvests<e.need?pointsText(f,e.need):needs?names[needs]+' · Cấp '+e.level:
       goal?goal.label+' '+goal.value+'/'+goal.goal:e.stars>f.stars?'Thiếu '+resource('star',(e.stars-f.stars)):active?'Chờ ổ trống':'Sẵn sàng';
      const card='<span class="mysteryEgg">'+hatchEgg(k)+'</span><span class="hatchTime">'+span(e.seconds*1000)+'</span>'+eggName(k,'Bí ẩn')+'<span class="eggTags"><i>'+habitats[homeFor(k)].name+'</i><i>'+skillRoles[petSkill(k,1).kind]+'</i></span><small>'+hint+'</small>';
-     const foot=ready?incubate(e,k-1):button('inspect','Điều kiện ›',k);
+     const foot=ready?incubate(e,k-1,false):button('inspect','Điều kiện ›',k);
      return '<section class="hatchCard'+(ready?' canHatch':'')+'" data-grade="'+petGrade(k)+'">'+
       button('inspect',card,k,false,'hatchPet')+foot+'</section>'
     }).join('')+'</div>')
@@ -1070,18 +1078,17 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    welcome:!f.harvests?0:!f.hatched.length?8:5,keeper:f.harvests<gates.crate?0:f.hatched.length<2?8:5,
    voyager:!f.cargoCount?9:!f.jobs?3:5};
   const routes=['Vườn','Xưởng','Giao hàng',places.pets,'',places.fish,'Giống cây','Thám hiểm','Ấp trứng','Tàu mây'];
-  const cards=[],paid=[];
+  const cards=[],paid=[],total=counts[0]+counts[1];
   const ordered=list.map((m,i)=>({m,i})).filter(({m})=>m.today===daily)
    .sort((a,b)=>priority(a.m)-priority(b.m)||b.m.value/b.m.goal-a.m.value/a.m.goal);
   for(const {m,i} of ordered){
    if(m.claimed){paid.push('<div class="unlockLine"><b>✓</b><div>'+m.name+'</div></div>');continue}
    const ready=!priority(m),dest=targets[m.key];
-   const action=ready?button('claim','Nhận',i,false,'gold'):
+   const action=ready?button('claim','Nhận',i,false,total>1?'':'gold'):
     dest===undefined?button('tab','Xưởng',1):button('taskGo',routes[dest],dest);
    cards.push('<article class="taskCard'+(ready?' payable':'')+'"><div><b>'+m.name+'</b>'+
     progress(m.value,m.goal)+'<small><strong>'+m.value+'/'+m.goal+'</strong> '+resource('star',m.stars)+' '+resource('food',m.food)+'</small></div>'+action+'</article>')
   }
-  const total=counts[0]+counts[1];
   return '<div class="farmTools questTabs segments">'+label(true,'Hôm nay')+label(false,'Thành tựu')+'</div>'+
    (list.some(m=>!priority(m)&&holdNote(f,m.food))?'<p class="holdNote">Kho phần ăn '+f.food+'/'+larder(f)+'. Phần dư được giữ lại, có chỗ là tự vào kho.</p>':'')+
    (total>1?button('claimAll','Nhận tất cả · '+total+' quà',0,false,'gold claimAll'):'')+
@@ -1099,7 +1106,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   root.classList.toggle('bigPet',open);
   const b=$('[data-farm=enlarge]');
   b.setAttribute('aria-pressed',String(open));b.setAttribute('aria-label',open?'Thu nhỏ Pet':'Phóng to Pet');
-  b.textContent=open?'×':'⛶'
+  b.innerHTML=glyph(open?'shrink':'expand')
  }
  function showPet(){
   const k=detail,level=levelOf(k),real=evolution(user,k),e=eggs[k-1],fed=f.fed[k]||0;
@@ -1108,7 +1115,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const land=homeFor(k);
   $('.petStage').style.setProperty('--left',land%2*100+'%');
   $('.petStage').style.setProperty('--top',land>1?'100%':'0%');
-  const condRow=(text,done,action='')=>'<div class="condRow'+(done?' done':'')+'"><span>'+(done?'✓ ':'• ')+text+'</span>'+(done?'<b>Đạt</b>':action)+'</div>';
+  const condRow=(text,done,action='')=>'<div class="condRow'+(done?' done':'')+'"><span>'+text+'</span>'+(done?'<b>'+glyph('check')+'Đạt</b>':action)+'</div>';
   const awakenReady=enough(f,awakenCrops);
   const awakenConds=awakened?'':'<div class="condList">'+
    condRow('Đạt Cấp 10 ('+level+'/10)',level===10,button('profileTab','Cho ăn ›',0))+
@@ -1122,10 +1129,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const sample=shown!==real||!level;
   const rank=shown===10?'✦ Thức tỉnh':'Cấp '+(shown+1);
   const skShown=petSkill(k,Math.min(shown+1,10),shown===10);
-  const look=g=>'<button class="'+(shown===g?'gold':'')+'" data-farm="preview" data-index="'+g+'" aria-pressed="'+(shown===g)+'" aria-label="Xem ngoại hình '+(g===10?'thức tỉnh':'cấp '+(g+1))+'">'+(g===10?'✦':g+1)+'</button>';
-  $('.petInfo').innerHTML='<div class="choosePet">'+button('prev','‹')+'<b>'+eggName(k,names[k])+'</b>'+button('next','›')+'</div>'+
-   '<div class="farmTools stages"><span>Xem <span class="roomy">ngoại hình </span>cấp</span>'+[...new Set([0,start-1,peak-1,9,10])].map(look).join('')+'</div>'+
-   '<div class="evoCaption"><span class="petGradeTag" data-grade="'+skShown.grade+'">'+skShown.gradeName+'</span> '+(sample?'Xem thử · ':'')+rank+' · '+gift(k,shown).name+'</div>';
+  const look=g=>'<button data-farm="preview" data-index="'+g+'" aria-pressed="'+(shown===g)+'" aria-label="Xem ngoại hình '+(g===10?'thức tỉnh':'cấp '+(g+1))+'">'+(g===10?'✦':g+1)+'</button>';
+  // The stage only turns pages. The words live on the sheet below it.
+  $('.petInfo').innerHTML='<button data-farm="prev" data-index="0" aria-label="Pet trước">'+glyph('back')+'</button><div class="evoCaption">'+(level&&shown!==real?'Xem thử · '+rank+' · '+gift(k,shown).name:'')+'</div>'+
+   '<button data-farm="next" data-index="0" aria-label="Pet tiếp theo">'+glyph('next')+'</button>';
   const eggConds=!level?('<div class="condList">'+
    (e.need?condRow('Điểm vườn '+points(Math.min(f.harvests,e.need))+'/'+points(e.need),f.harvests>=e.need,button('tab','Vườn ›',0)):'')+
    (e.stars?condRow('Đủ '+Math.min(f.stars,e.stars)+'/'+e.stars+' sao',f.stars>=e.stars,button('trialOrders','Giao hàng ›')):'')+
@@ -1136,62 +1143,67 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    }).join('')+
    parentsNeeded(e).map(p=>condRow(names[p]+' đạt Cấp '+e.level+' ('+levelOf(p)+'/'+e.level+')',owned(p)&&levelOf(p)>=e.level,button('openParent','Xem '+names[p]+' ›',p))).join('')+
   '</div>'):'';
-  const roleNote=id===k?'Đang chăm vườn · Kích hoạt kỹ năng Vườn & Bể cá':away(f,k)?away(f,k):'Đang rảnh · Có thể chọn làm trợ thủ hoặc làm việc trên đảo';
-  // Friendship lives under Gắn bó and the rank under Kỹ năng, so the dishes and
-  // the price of the next level start higher up.
-  const quickStats=level?'<div class="petQuickStats"><b>Cấp '+level+(awakened?' ✦':'')+' · '+(level===10?'Tối đa':fed+'/'+levels[level]+' XP')+'</b>'+hungerLine(f,k)+'</div>':'';
-  const access=level?'<div class="petCard">'+quickStats+progress(fed,levels[level]||65)+petDishes(k)+
-   (level===10&&k===id?'<div class="replantRow"><div><b>🌱 Tự gieo lại (Cấp 10)</b><small>Tự trồng lại đúng giống sau khi hái</small></div>'+button('replant',f.replant?'Đang bật':'Đang tắt',0,false,f.replant?'gold':'')+'</div>':'')+'</div>'+
-   '<div class="petCard"><p class="petRoleHint">'+roleNote+'</p><div class="farmTools">'+button('helper',away(f,k)||(id===k?'✓ Đang chăm vườn':'Chọn chăm vườn'),k,id===k||!idle(k))+button('equip',user.look[32]===k?'✓ Đang đi cùng':'Đi cùng ở sảnh',k)+'</div>'+
-   '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div></div>':
-   '<div class="petCard"><h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(f.nest?.index===k-1?button('hatch',timer(f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))+'</div>';
+  const roleNote=id===k?'Bé là Trợ thủ, kỹ năng đang giúp vườn và bể cá.':away(f,k)?away(f,k):'Bé đang rảnh. Chọn bé chăm vườn hoặc giao việc trên đảo.';
+  const parts=list=>list.filter(Boolean).map(part=>'<section class="petPart">'+part+'</section>').join('');
+  const access=level?parts([
+   careTab(f,k,{level,name:names[k],asking}),
+   level===10&&k===id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',f.replant?'Đang bật':'Đang tắt',0,false,f.replant?'on':'')+'</div>',
+   '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools">'+button('helper',away(f,k)||(id===k?'Đang chăm vườn':'Chọn chăm vườn'),k,id===k||!idle(k))+'<button data-farm="equip" data-index="'+k+'" aria-pressed="'+(user.look[32]===k)+'">'+(user.look[32]===k?'Đang đi cùng':'Đi cùng ở sảnh')+'</button></div>'+
+   '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div>']):
+   parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(f.nest?.index===k-1?button('hatch',timer(f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))]);
   const nextMilestone=level<start?start:level<peak?peak:10;
   const childEgg=eggs.find(item=>!owned(item.pet)&&parentsNeeded(item).includes(k));
-  const goalsCard=level?'<div class="petCard petGoals"><h4>Điều kiện &amp; Mục tiêu</h4><div class="condList">'+
-   (level<10?condRow('Tiến hóa mốc Cấp '+nextMilestone+' ('+level+'/'+nextMilestone+')',false,button('tab','Trồng món ›',0)):
-    !awakened?condRow('Thức tỉnh Cấp 10 · '+awakenCost+' sao &amp; món Xưởng',false,button('profileTab','Xem điều kiện ›',2)):
-    condRow('Đã Thức tỉnh tối đa ✦',true))+
-   (f.mastery[k]<4?condRow('Bậc '+masteryNames[f.mastery[k]]+' → '+masteryNames[f.mastery[k]+1],false,button('training','Nâng bậc ›',k)):
-    condRow('Bậc tối đa · '+masteryNames[4],true))+
-   condRow(habitats[land].name+' · '+specialty(k,real),false,button('homes','Tới đảo ›',land))+
-   (canGild(f,k)?condRow('Ánh kim · '+f.shards[k]+'/'+gilding.shards+' mảnh',f.shards[k]>=gilding.shards||!!f.relics,button('homes','Làm việc ›',land)):'')+
-   (childEgg?condRow('Mở khóa '+eggName(childEgg.pet,names[childEgg.pet])+' (Cấp '+childEgg.level+')',level>=childEgg.level,button('openParent','Xem trứng ›',childEgg.pet)):'')+
-  '</div></div>':'';
-  const locked=!!away(f,k);
-  const play=level?'<div class="petCard bond">'+(f.kin[k]?'<b>Thừa hưởng từ '+names[f.kin[k]]+' · '+inherited(f.kin[k]).bonus+'</b><br>':'')+
-   '<b>'+characters[personality(k)][0]+'</b> · '+characters[personality(k)][1]+
-   (f.adopted[k]?'<p>Ngày về nhà · '+new Date(f.adopted[k]).toLocaleDateString('vi-VN')+'</p>':'')+
-   '<div class="atlasHeading"><b>Thân thiết</b><span><b data-bond>'+f.affection[k]+'</b> / 100</span></div>'+progress(f.affection[k],100)+
-   '<small>Mỗi '+bondStep+' điểm thêm 1 phần ăn khi làm việc</small>'+
-   '<div class="farmTools">'+button('feast','🍲 Tiệc Pet · '+friendship.feastFood+' phần (+'+friendship.feast+' thân)',k,locked||f.food<friendship.feastFood||f.affection[k]>=100,'gold')+'</div>'+
-   '<div class="farmTools">'+button('pet','Vuốt ve',k,locked)+button('play','Chơi đùa',k,locked)+'</div>'+
-   (petGrade(k)===4?'<div class="farmTools">'+button('dance','✦ Múa ngũ sắc',k,locked,'fiveHue')+'</div>':'')+
-   '<div class="farmTools">'+button('ball','Ném bóng',k,locked)+button('bath','Tắm',k,locked)+button('brush','Chải lông',k,locked)+'</div></div>'+
-   (canGild(f,k)||f.variants.includes(k)?'<div class="petCard">'+(f.variants.includes(k)?'<b>✦ Ánh kim · +'+work.gilded+' sao khi làm việc</b>':
-    button('gild','✦ Ánh kim · '+(f.relics&&f.shards[k]<gilding.shards?'Dùng 1 trứng ánh kim':f.shards[k]+'/'+gilding.shards+' mảnh')+'<small>+1 mảnh mỗi lần làm việc</small>',k,locked||!f.relics&&f.shards[k]<gilding.shards,'gold')+
-    '<div class="condList">'+condRow('Cần '+gilding.shards+' mảnh từ ca làm việc trên đảo',f.shards[k]>=gilding.shards||!!f.relics,button('homes','Tới đảo ›',land))+'</div>'+button('words','Ánh kim là gì?',3))+'</div>':''):'';
-  const skillTiers=[[1,false,'Gốc'],[start,false,'Cấp '+start],[peak,false,'Cấp '+peak],[10,true,'✦']].map(([lv,aw,lbl],ti)=>{
+  const goalsCard=level?parts(['<h3>Mục tiêu của '+names[k]+'</h3><div class="condList">'+
+   (level<10?condRow('Tiến hóa ở cấp '+nextMilestone+' ('+level+'/'+nextMilestone+')',false,button('tab','Trồng món ›',0)):
+    !awakened?condRow('Thức tỉnh cần '+awakenCost+' sao và món Xưởng',false,button('profileTab','Xem điều kiện ›',2)):
+    condRow('Đã thức tỉnh',true))+
+   (f.mastery[k]<4?condRow('Từ bậc '+masteryNames[f.mastery[k]]+' lên '+masteryNames[f.mastery[k]+1],false,button('training','Nâng bậc ›',k)):
+    condRow('Bậc tối đa, '+masteryNames[4],true))+
+   condRow(specialty(k,real),false,button('homes','Tới đảo ›',land))+
+   (canGild(f,k)?condRow('Ánh kim ('+f.shards[k]+'/'+gilding.shards+' mảnh)',f.shards[k]>=gilding.shards||!!f.relics,button('homes','Làm việc ›',land)):'')+
+   (childEgg?condRow('Mở khóa '+eggName(childEgg.pet,names[childEgg.pet])+' ở cấp '+childEgg.level,level>=childEgg.level,button('openParent','Xem trứng ›',childEgg.pet)):'')+
+  '</div>']):'';
+  const locked=!!away(f,k),bond=f.affection[k],extra=Math.floor(bond/bondStep);
+  const play=level?'<div class="bond">'+parts([
+   '<h3>Thân thiết <span><b data-bond>'+bond+'</b>/100</span></h3>'+progress(bond,100)+
+    '<p>'+(bond>=100?'Thân thiết đã đầy.':'Chơi cùng '+names[k]+' để thân hơn. '+bondGoal(f,k)+'.')+(extra?' Mỗi ca làm việc đang thêm '+extra+' phần ăn.':'')+'</p>'+
+    button('feast','Tiệc Pet · '+friendship.feastFood+' phần ăn, +'+friendship.feast+' thân thiết',k,locked||f.food<friendship.feastFood||bond>=100,'gold')+
+    '<div class="farmTools">'+button('pet','Vuốt ve',k,locked)+button('play','Chơi đùa',k,locked)+'</div>'+
+    '<div class="farmTools">'+button('ball','Ném bóng',k,locked)+button('bath','Tắm',k,locked)+button('brush','Chải lông',k,locked)+'</div>'+
+    (petGrade(k)===4?button('dance','✦ Múa ngũ sắc',k,locked,'fiveHue'):''),
+   '<p><b>'+characters[personality(k)][0]+'</b> · '+characters[personality(k)][1]+'</p>'+
+    (f.kin[k]?'<p>Thừa hưởng từ '+names[f.kin[k]]+' · '+inherited(f.kin[k]).bonus+'</p>':'')+
+    (f.adopted[k]?'<p>Ngày về nhà · '+new Date(f.adopted[k]).toLocaleDateString('vi-VN')+'</p>':''),
+   (canGild(f,k)||f.variants.includes(k))&&(f.variants.includes(k)?'<b>✦ Ánh kim · +'+work.gilded+' sao khi làm việc</b>':
+    button('gild','✦ Ánh kim · '+(f.relics&&f.shards[k]<gilding.shards?'Dùng 1 trứng ánh kim':f.shards[k]+'/'+gilding.shards+' mảnh')+'<small>+1 mảnh mỗi lần làm việc</small>',k,locked||!f.relics&&f.shards[k]<gilding.shards)+
+    '<div class="condList">'+condRow('Cần '+gilding.shards+' mảnh từ ca làm việc trên đảo',f.shards[k]>=gilding.shards||!!f.relics,button('homes','Tới đảo ›',land))+'</div>'+button('words','Ánh kim là gì?',3))
+  ])+'</div>':'';
+  const skillTiers=[[1,false,'Gốc'],[start,false,'Cấp '+start],[peak,false,'Cấp '+peak],[10,true,'Thức tỉnh']].map(([lv,aw,lbl],ti)=>{
    const s=petSkill(k,lv,aw);
-   const unit=s.kind==='order'?'+'+s.value+'⭐':s.kind==='bounty'?'+'+s.value+' ăn':(s.kind==='pearl'||s.kind==='lucky'?'+':'-')+s.value+'%';
+   const unit=s.kind==='order'?'+'+s.value+' sao':s.kind==='bounty'?'+'+s.value+' ăn':(s.kind==='pearl'||s.kind==='lucky'?'+':'-')+s.value+'%';
    return '<span class="'+(skShown.tier===ti?'active':'')+'"><b>'+lbl+'</b><small>'+unit+'</small></span>'
   }).join('');
-  const skillWhere=skShown.kind==='expedition'?'Kích hoạt khi Pet này đi thám hiểm':'Kích hoạt khi chọn làm Trợ thủ';
-  const skillCard='<div class="petCard petSkillCard"><div class="skillHead"><b>✨ '+skShown.name+'</b><span class="petGradeTag" data-grade="'+skShown.grade+'">'+skShown.gradeName+'</span></div>'+
-   '<p>'+skShown.summary+'</p><small>'+skillWhere+(sample?' (xem thử)':'')+'</small><div class="skillTiers">'+skillTiers+'</div></div>';
-  const talentLink='<div class="homeLink">'+button('homes',habitats[homeFor(k)].name+' ›<small>'+specialty(k,shown)+(sample?' (xem thử)':'')+'</small>',homeFor(k))+'</div>';
+  const skillWhere=skShown.kind==='expedition'?'Có tác dụng khi bé đi thám hiểm.':'Có tác dụng khi bé làm Trợ thủ.';
+  const skillCard='<div class="petSkillCard"><h3>'+skShown.name+'<span class="petGradeTag" data-grade="'+skShown.grade+'">'+skShown.gradeName+'</span></h3>'+
+   '<p>'+skShown.summary+'. '+skillWhere+(sample?' Đang xem thử '+rank.toLowerCase()+'.':'')+'</p><div class="skillTiers">'+skillTiers+'</div></div>';
+  const looks='<h3 id="petLooks">Xem ngoại hình cấp</h3><div class="farmTools stages" role="group" aria-labelledby="petLooks">'+[...new Set([0,start-1,peak-1,9,10])].map(look).join('')+'</div>';
+  const talentLink='<div class="homeLink">'+button('homes',habitats[homeFor(k)].name+' ›<small>'+specialty(k,shown)+'</small>',homeFor(k))+'</div>';
   const skills=abilities.map((skill,i)=>{
    const milestone=[start,peak].includes(i+1);
    return button('preview','<b>'+(i<level?'✓ ':'')+'Cấp '+(i+1)+'</b><span>'+skill+(milestone?'<small>'+specialty(k,i)+'</small>':'')+'</span>',i,false,'skillRow'+(i<level?' earned':'')+(shown===i?' current':''))
   });
-  const training=(level?'<div class="farmTools">'+button('training',(f.mastery[k]<4?'Nâng bậc':'Đã tối đa')+' · '+masteryNames[f.mastery[k]]+'<small>'+specialtyBonus(k,f.mastery[k]||1)+(f.mastery[k]?'':' khi nâng')+'</small>',k,false,'training')+'</div>':'<p>'+specialtyBonus(k,1)+' khi lên bậc Đồng hành</p>');
+  const training=level?button('training',(f.mastery[k]<4?'Nâng bậc':'Đã tối đa')+' · '+masteryNames[f.mastery[k]]+'<small>'+specialtyBonus(k,f.mastery[k]||1)+(f.mastery[k]?'':' khi nâng')+'</small>',k,false,'training'):'<p>'+specialtyBonus(k,1)+' khi lên bậc Đồng hành</p>';
   const nav=['Chăm sóc','Gắn bó','Kỹ năng'].map((name,i)=>
    '<button data-farm="profileTab" data-index="'+i+'" aria-pressed="'+(profileTab===i)+'">'+name+'</button>').join('');
   const sections=[
    access+goalsCard,
    play,
-   skillCard+'<div class="petCard">'+training+talentLink+'</div>'+(level>=8?ascend:'')+'<div class="petCard"><h3>Chạm cấp để xem thử</h3>'+skills.join('')+'</div>'
+   parts([looks,skillCard,training+talentLink,level>=8&&ascend,'<h3>Các cấp</h3>'+skills.join('')])
   ];
-  page.innerHTML='<div class="profileHeader"><div class="profileNav">'+nav+'</div></div><section class="profileBody">'+sections[profileTab]+'</section>'
+  const max=level===10,role=level?id===k?'Trợ thủ':away(f,k):'';
+  const head='<div class="petHead"><h2>'+eggName(k,names[k])+'</h2><b>'+(level?'Cấp '+level+(awakened?' ✦':''):'Chưa ấp')+'</b>'+
+   '<small>'+habitats[land].name+(role?' · '+role:'')+'</small>'+(level?'<small>'+(max?'Tối đa':fed+'/'+levels[level]+' XP')+'</small>'+progress(max?1:fed,max?1:levels[level]):'')+'</div>';
+  page.innerHTML=head+'<div class="profileHeader"><div class="profileNav">'+nav+'</div></div><section class="profileBody">'+sections[profileTab]+'</section>'
  }
  function refreshPlots(before){
   if(f.stars!==before.stars||f.food!==before.food){
@@ -1385,10 +1397,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const starving=hungryPets(f,now).length;
   if(starving!==hungryCount){
    hungryCount=starving;
-   if(tab===3&&section===3&&zone>=0&&!detail&&!popup.open){render();return}
+   if((detail||tab===3&&section===3&&zone>=0)&&!popup.open){render();return}
   }
   const waiting=$('.mealWait');
-  if(waiting&&+waiting.dataset.until<=now)waiting.closest('.careJob').outerHTML=petDishes(detail||selected);
+  if(waiting&&+waiting.dataset.until<=now){if(detail){showPet();return}waiting.closest('.careJob').outerHTML=dishes(f,selected,levelOf(selected),names[selected])}
   const weather=climate(now);
   root.classList.toggle('nightfall',weather.night);root.classList.toggle('drizzle',weather.rain);
   const season=$('[data-farm=season]');
@@ -1531,7 +1543,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     (waiting?'':'<div class="trialList">'+trials+'</div>'+(parents?'<p>Pet bố mẹ cần nâng</p><div class="farmTools">'+parents+'</div>':'')),'<span class="mysteryEgg">'+hatchEgg(k)+'</span>',button('dismiss','Đóng')+action);
    return
   }
-  profileTab=0;preview=-1;detail=k;render(true)
+  profileTab=0;preview=-1;asking=false;detail=k;render(true)
  }
  function focusResident(next,open){
   const changed=next!==selected;
@@ -1647,6 +1659,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   $('.farmNotice').hidden=true;
   pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
+  if(e.timeStamp<calm&&['meal','feedAll','feedPlan','evolveFeed','askLevel'].includes(op))return;
   if(op==='exit'||op==='back'){back();return}
   if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}
   if(switching){tabJob.cancel();switching=false;if(op!=='tab')updateTabs()}
@@ -1748,7 +1761,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(hungry.length&&![...spent].some(([crop,used])=>f.stock[crop]-(keep.get(crop)||0)<=used)){runBatch('feedPlan',0);return}
    const all=feast[1],some=hungry.length&&hungry.length<all.length;
    tone('guide');
-   dialog(habitats[n].name,mealSheet(f,n,{plan:all,keep,names,icon}),'',button('dismiss','Để sau')+
+   dialog((hungry.length?'Bữa ăn cho ':'Bữa phụ cho ')+all.length+' bé',mealSheet(f,n,{plan:all,keep,names,icon}),'<span class="mealSeal">'+art('food')+'</span><p class="eyebrow">'+habitats[n].name+'</p>',button('dismiss','Để sau')+
     (some?button('feedPlan','Chỉ '+hungry.length+' bé đói',0):'')+button('feedPlan','Cho '+all.length+' bé ăn'+(hungry.length?'':' thêm'),1,!all.length,'gold'));
    return
   }
@@ -1784,7 +1797,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     if(!f.boosts[n]||!left||!targets.length)return;
     boosting={item:n,targets};
     dialog(speedups[n].name,'<p class="boostIntro">Chọn một việc để tăng tốc.</p><div class="boostList">'+targets.map((t,i)=>
-     button('boostTarget','<b>'+targetName(t)+'</b><small>Còn '+time(t.ready-now)+'</small>',i)).join('')+'</div>','',button('boostMenu','‹ Về'));
+     button('boostTarget','<b>'+targetName(t)+'</b><small>Còn '+time(t.ready-now)+'</small>',i)).join('')+'</div>','',button('boostMenu','Quay lại'));
     return
    }
    const statusLine=(targets.length?'Đang chờ '+targets.length+' việc.':'Chưa có việc nào đang chờ.')+' Còn '+left+'/'+boostLimit+' lượt hôm nay.';
@@ -1925,8 +1938,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='row'){rowsShown[n]=(rowsShown[n]+1)%tierRows(f,n);render();fly(n,false);return}
   if(op==='potInfo'){potInfo(n);return}
   if(op==='plot'&&f.plots[n]?.ready>serverNow()){
+   heldPot=n;
    if(!f.plots[n].watered)execute('sprinkle',n);
-   else notice('Đã tưới · Còn '+time(f.plots[n].ready-serverNow()));
+   else{updatePlots(page);notice('Đã tưới · Còn '+time(f.plots[n].ready-serverNow()))}
    return
   }
   if(op==='score'){if(popup.open)persistGuide();scoreGuide();return}
@@ -2113,7 +2127,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='trialOrders'){popup.close();shipping=false;go(2);return}
   if(op==='openParent'){if(owned(n))popup.close();focus(n);return}
   if(op==='inspect'){if(owned(n))voice('greet',n);else tone('inspect');focus(n);return}
-  if(op==='profileTab'&&detail){profileTab=n;showPet();page.scrollTop=0;tick();return}
+  if(op==='profileTab'&&detail){profileTab=n;preview=-1;asking=false;showPet();page.scrollTop=0;tick();return}
+  if(op==='askLevel'&&detail){asking=!!n;calm=performance.now()+400;showPet();tick();page.querySelector(asking?'.askLevel .gold':'[data-farm=askLevel]')?.focus({preventScroll:true});return}
   if(op==='preview'){preview=n;render();return}
   if(op==='next'||op==='prev'){
    const group=tab===3&&section===3&&zone>=0?habitats[zone].pets.filter(owned).sort(byGrade):
@@ -2149,7 +2164,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const {run,sound,done,none}=batches[op],before=f,count=run(n);
   if(!count){tone('error');notice(none);return}
   f=user.farm;refresh('farm');tone(sound,n);rewardTap();
-  if(op==='feedPlan'&&popup.open)popup.close();
+  if(op==='feedPlan'){calm=performance.now()+400;if(popup.open)popup.close()}
   if(op==='waterAll')refreshPlots(before);
   else render();
   if(op==='feedPlan')for(const k of f.layout[zone])if(f.fed[k]>before.fed[k])pasture?.react(k);
@@ -2187,6 +2202,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    return
   }
   f=user.farm;id=f.helper;refresh('farm');updateTabs();
+  if(feeding){calm=performance.now()+400;asking=false}
   if((op==='hatch'||op==='breed')&&popup.open)popup.close();
   if(op==='hatch'){
    const newborn=eggs[before.nest.index].pet;
@@ -2236,7 +2252,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='pot'||op==='style'){potInfo(n);return}
   if(op==='expand'){fly(n);notice(f.plots.length===quickHarvestMin?'Đã mở Thu nhanh. Dùng khi có cây chín.':'Đã mở chậu '+(3*rowsShown[n]+1)+'–'+(3*rowsShown[n]+3));return}
   if(op==='customer'){notice('Đã giao · '+(f.stars>before.stars?'+'+(f.stars-before.stars)+' sao · ':'')+'+'+visitor(before,serverNow()).gold+' vàng · '+heroExp(exp.guest));return}
-  if(op==='pressUpgrade'){notice('Máy ép cấp '+(1+f.pressRank)+' · '+pressSeconds(f)+'s mỗi mẻ');return}
+  if(op==='pressUpgrade'){notice('Máy ép cấp '+(1+f.pressRank)+' · '+span(pressSeconds(f)*1000)+' mỗi mẻ');return}
   if(op==='syrup'){notice(foodGain(before,f)+' · +1 mật dâu');return}
   if(op==='awaken'){
    const newGrade=evolution(user,k);
