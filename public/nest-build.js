@@ -309,8 +309,11 @@ const rocks={};
 const rockMat=low=>rocks[low?1:0]??=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,flatShading:true,envMapIntensity:.6});
 
 // ---- Lamp light and contact shadows, seen from above -----------------------
-const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,1],fishtank:[.42,.82,1],longden:[1,.46,.28],longdenday:[1,.6,.34],lampmush:[1,.55,.5],fairy:[1,.78,.6],tv:[.5,.72,1],retrotv:[.6,.78,1],deskgame:[.66,.5,1],arcade:[.8,.5,1],xmastree:[1,.78,.5],shower:[1,1,1],vending:[.75,.88,1]};
-const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6,postlamp:6,gardenlamp:3.6,campfire:5.5,fireplace:5.5};
+const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,1],fishtank:[.42,.82,1],longden:[1,.46,.28],longdenday:[1,.6,.34],lampmush:[1,.55,.5],fairy:[1,.78,.6],tv:[.5,.72,1],retrotv:[.6,.78,1],deskgame:[.66,.5,1],arcade:[.8,.5,1],xmastree:[1,.78,.5],shower:[1,1,1],vending:[.75,.88,1],
+ bjelly:[1,.55,.85],bcoral:[1,.6,.62],bseahorse:[.7,.92,1],barch:[.42,.82,1],bdolphin:[.5,.88,1],tbutter:[.62,.86,1],ttree:[1,.62,.9],tgate:[1,.72,.88],glan:[1,.42,.34],pbook:[.8,.62,1],pcrystal:[.76,.5,1],pcauld:[.55,1,.42],pshelf:[.86,.7,1],pmirror:[.5,.86,1],
+ ilamp:[.62,.88,1],iswan:[.62,.88,1],ichand:[.72,.9,1],ithrone:[.62,.86,1],icastle:[.7,.88,1],rlan:[1,.52,.34],spod:[.5,.88,1],sbed:[.5,.88,1],sdesk:[.5,.82,1],sufo:[.6,1,.76],sgate:[.62,.52,1],hbed:[1,.74,.84],hphoenix:[1,.56,.26]};
+const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6,postlamp:6,gardenlamp:3.6,campfire:5.5,fireplace:5.5,
+ tjar:2.8,pcrystal:2.8,pbook:3,ktrain:5.5,hgate:5.5,hcarousel:6.5,hwheel:7,barch:5.6,bdolphin:5.6,tbutter:6,ttree:7,gtree:6.4,gmoon:6.8,pdragon:5.6,ichand:6.8,icastle:6.4,rlan:6.6,rdragon:6.2,splanet:6.4,sgate:6.4,hchand:7,hphoenix:6,hpalace:7};
 const dense=6;
 export function lampPicture(home,rows,box,skip){
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);

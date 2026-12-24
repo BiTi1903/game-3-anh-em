@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
+import {sets,goals} from '../public/nest-treasure.js';
+import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
 import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,judge,jobRoom,openJobs,jobOfDay,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
@@ -18,10 +20,11 @@ test('Every piece has a model, a picture, a price and words the player knows',()
  assert.deepEqual(Object.keys(models).sort(),Object.keys(items).sort());
  assert.ok(Object.keys(items).length>=240);
  for(const q of Object.values(items)){
-  assert.ok(cats.some(([k])=>k===q.cat)&&styles[q.style]&&q.tags.every(t=>kinds[t]),q.id);
-  assert.ok(q.price>0&&q.comfort>0&&q.level>=1&&q.level<=levels.length&&'frwtc'.includes(q.kind),q.id);
+  const rare=sets.find(s=>s.id===q.cat);
+  assert.ok((rare||cats.some(([k])=>k===q.cat))&&styles[q.style]&&q.tags.every(t=>kinds[t]),q.id);
+  assert.ok(q.price>0&&q.comfort>0&&(rare?q.level===0:q.level>=1&&q.level<=levels.length)&&'frwtc'.includes(q.kind),q.id);
  }
- for(const [k] of cats)assert.ok(existsSync(new URL('../public/art/nest-'+k+'.webp',import.meta.url)),k);
+ for(const k of [...cats.map(([k])=>k),...sets.flatMap(s=>[s.id,'set-'+s.id])])assert.ok(existsSync(new URL('../public/art/nest-'+k+'.webp',import.meta.url)),k);
  // Each style has enough pieces for a set, and each kind a guest asks for exists.
  for(const s in styles)assert.ok(Object.values(items).filter(q=>q.style===s).length>=8,s);
  for(const j of jobs){
@@ -111,6 +114,44 @@ test('Guests ask, look around and pay with stars',()=>{
  }
  const state=own();assert.equal(openJobs(state),3);assert.equal(jobOfDay(state,'2026-12-24'),-1);
  state.jobs={1:2,2:3};assert.equal(openJobs(state),5);assert.ok([0,1].includes(jobOfDay(state,'2026-12-24')))
+});
+
+test('Rare collections open one piece at a time, each at a harder goal',()=>{
+ assert.equal(sets.length,10);
+ for(const [i,s] of sets.entries()){
+  assert.ok(s.ids.length===8&&s.steps.length===7&&s.steps.every(q=>goals[q.goal]&&q.need>0)&&s.ids.every(id=>items[id].style===s.style),s.name);
+  assert.ok(!i||s.level>=sets[i-1].level,s.name);
+  // The same goal always asks for more later on, inside a collection and after it.
+  const past={};for(const q of s.steps){assert.ok(q.need>(past[q.goal]||0),s.name+' '+q.goal);past[q.goal]=q.need}
+  assert.ok(items[s.ids[7]].comfort>=Math.max(...s.ids.map(id=>items[id].comfort)),s.name)
+ }
+ const [first,,,,,,,,,last]=sets,state={...own(),level:1},user=profile();state.own={...state.own};
+ assert.deepEqual(openNow(state,user),[]);
+ state.level=first.level;let l=ladder(first,state,user);
+ assert.deepEqual(l.list.map(q=>q.state),['next',...Array(7).fill('shut')]);assert.ok(l.now.at>0&&l.now.at<l.now.need);
+ for(const id of Object.keys(items).filter(id=>items[id].level).slice(0,first.steps[0].need))state.own[id]??=1;
+ assert.deepEqual(openNow(state,user),[first.ids[0]]);assert.ok(mayBuy(first.ids[0],state,user)&&!mayBuy(first.ids[1],state,user)&&ladder(last,state,user).closed);
+ for(const id of first.ids.slice(0,7))state.own[id]=1;
+ l=ladder(first,state,user);assert.equal(l.now.state,'gift');assert.ok(isPrize(l.now.id)&&!mayBuy(l.now.id,state,user)&&mayBuy(first.ids[0],state,user));
+ state.own[first.ids[7]]=1;assert.equal(ladder(first,state,user).now,null);assert.equal(mayBuy(first.ids[7],state,user),false)
+});
+
+test('The server refuses rare pieces out of turn, before their goal or twice for free',()=>{
+ const [set]=sets,base=own(),filler=Object.keys(items).filter(id=>items[id].level===1&&!base.own[id]);
+ const full={...base,level:set.level,own:{...base.own}};for(const id of filler)if(Object.keys(full.own).length<set.steps[0].need)full.own[id]=1;
+ const poor={...full,own:{...base.own}},was=profile(full,{coins:90000}),buy=(from,ids,o={})=>{const next=copy(from);for(const id of ids){next.nest.own[id]=(next.nest.own[id]||0)+1;if(!isPrize(id))next.coins-=items[id].price}return Object.assign(next,o)};
+ const [a,b]=set.ids,prize=set.ids[7];
+ assert.equal(validEconomy(buy(was,[a]),was),true);
+ assert.equal(validEconomy(buy(was,[a],{coins:was.coins}),was),false);
+ assert.equal(validEconomy(buy(was,[b]),was),false);
+ assert.equal(validEconomy(buy(was,[a,b]),was),false);
+ assert.equal(validEconomy(buy(was,[prize]),was),false);
+ const early=profile(poor,{coins:90000});assert.equal(validEconomy(buy(early,[a]),early),false);
+ const low=profile({...full,level:1},{coins:90000});assert.equal(validEconomy(buy(low,[a]),low),false);
+ const nearly=copy(was);for(const id of set.ids.slice(0,7))nearly.nest.own[id]=1;
+ assert.equal(validEconomy(buy(nearly,[prize]),nearly),true);
+ assert.equal(validEconomy(buy(nearly,[prize,prize]),nearly),false);
+ const whole=buy(nearly,[prize]);assert.equal(validEconomy(buy(whole,[prize]),whole),false);assert.equal(validEconomy(buy(whole,[a]),whole),true)
 });
 
 test('The server charges for furniture, finishes, stars and land',()=>{

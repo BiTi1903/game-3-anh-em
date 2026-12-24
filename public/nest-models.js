@@ -356,9 +356,7 @@ export function model(id,colour=0,quality=1){
  const [main,timber,draw]=models[id],a=tints[colour%16]??main??0xffffff,w=woods[Math.floor(colour/16)]??timber??0xc08a55;
  const p={a,al:shade(a,.32),ad:shade(a,-.22),w,wl:shade(w,.22),wd:shade(w,-.2)},k=kit([...id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7)&0x7ffffff||7,quality);
  draw(k,p);
- const made=k.finish(items[id].kind!=='w'&&items[id].kind!=='c');cache.set(key,made);return made
+ const made=k.finish(items[id].kind!=='w'&&items[id].kind!=='c');if(!made.wait)cache.set(key,made);return made
 }
 export const hasWood=id=>!!models[id][1],hasTint=id=>!!models[id][0];
 export function forget(){for(const g of cache.values())for(const set of [g,...g.parts||[]]){set.solid?.dispose();set.glass?.dispose()}cache.clear()}
-// Pieces drawn before the animals arrived are drawn again.
-export const withClay=new Set(['ktrain'])

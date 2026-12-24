@@ -18,9 +18,9 @@ export function pose(out,{base,move},t){
  return out
 }
 // ---- Light around a lamp ------------------------------------------------------
-let glare=null,spark=null;
+let haze=null,spark=null;
 const blob=(n,draw)=>{const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
-const soft=()=>glare??=blob(64,(g,n)=>{const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'rgba(255,255,255,.62)');q.addColorStop(.25,'rgba(255,255,255,.26)');q.addColorStop(.6,'rgba(255,255,255,.07)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
+const soft=()=>haze??=blob(64,(g,n)=>{const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'rgba(255,255,255,.62)');q.addColorStop(.25,'rgba(255,255,255,.26)');q.addColorStop(.6,'rgba(255,255,255,.07)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
 const twinkle=()=>spark??=blob(64,(g,n)=>{const m=n/2;for(const [w,h] of [[m*.94,2.6],[2.6,m*.94]]){g.beginPath();g.moveTo(m-w,m);g.quadraticCurveTo(m,m-(h>w?0:0),m,m-h);g.quadraticCurveTo(m,m,m+w,m);g.quadraticCurveTo(m,m,m,m+h);g.quadraticCurveTo(m,m,m-w,m);g.fillStyle='#fff';g.fill()}const q=g.createRadialGradient(m,m,0,m,m,m*.4);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
 const paints=new Map();let strength=.3;
 const paint=(c,star)=>{
@@ -28,7 +28,8 @@ const paint=(c,star)=>{
  if(!m){m=new T.SpriteMaterial({map:star?twinkle():soft(),color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});m.userData.star=star;paints.set(key,m)}
  m.opacity=star?1:strength;return m
 };
-export function glare2(power){strength=Math.min(1,.03+power*.5);for(const m of paints.values())if(!m.userData.star)m.opacity=strength}
+// Lamps shine further into the dark: `power` is the glow of the hour.
+export function glare(power){strength=Math.min(1,.03+power*.5);for(const m of paints.values())if(!m.userData.star)m.opacity=strength}
 function lights(group,list){
  for(const {x,y,z,r,c,star} of list){
   const s=new T.Sprite(paint(c,star));s.position.set(x,y,z);s.scale.setScalar(r*2);s.raycast=()=>{};s.userData={light:true,star,r,phase:(x*7.3+y*3.1+z*5.7)%6.28};s.renderOrder=3;group.add(s)
@@ -36,8 +37,8 @@ function lights(group,list){
 }
 // One body for a model. `matOf` picks the material of its solid or glass part.
 export function bodyOf(g,matOf,{plain=false}={}){
- const b=new T.Group();b.userData.moves=[];b.userData.stars=[];
- const add=(to,set)=>{for(const key of ['solid','glass'])if(set[key]){const m=new T.Mesh(set[key],matOf(key));m.userData.key=key;m.castShadow=key==='solid';m.receiveShadow=true;to.add(m)}if(!plain&&set.lights){lights(to,set.lights);for(const s of to.children)if(s.userData.star)b.userData.stars.push(s)}};
+ const b=new T.Group();b.userData.moves=[];b.userData.stars=[];b.userData.lights=[];
+ const add=(to,set)=>{for(const key of ['solid','glass'])if(set[key]){const m=new T.Mesh(set[key],matOf(key));m.userData.key=key;m.castShadow=key==='solid';m.receiveShadow=true;to.add(m)}if(!plain&&set.lights){lights(to,set.lights);for(const s of to.children)if(s.userData.light){b.userData.lights.push(s);if(s.userData.star)b.userData.stars.push(s)}}};
  add(b,g);
  for(const part of g.parts||[]){const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part=part;pose(o.matrix,part,0);add(o,part);b.add(o);b.userData.moves.push(o)}
  return b

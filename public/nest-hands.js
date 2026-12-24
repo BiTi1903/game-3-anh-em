@@ -1,5 +1,5 @@
 import {items} from './nest-data.js';
-import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh} from './nest-rules.js';
+import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -78,11 +78,15 @@ const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.ab
 // The nearest open spot around a point, so that a new piece never lands in
 // another. It looks in the room of that point first, then in any room, then in
 // the garden. Only a full home puts a piece through a wall.
-export function openSpot(home,it,x,z,level){
+// `front` points at the camera, so that a piece for the garden lands in sight.
+export function openSpot(home,it,x,z,level,front){
  const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
  const turns=it.id==='stairs'?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
- const passes=[c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),c=>c[0]&&c.every(q=>q===c[0]),()=>true];
- for(const fits of passes)for(let ring=0;ring<26;ring++){
+ // What is taller than a storey belongs under the sky.
+ const garden=c=>c.every(q=>q&&!q.inside),yard={x,z};if(front)for(let n=0;n<24&&rooms.at(yard.x,yard.z)?.inside;n++){yard.x+=front.x*.5;yard.z+=front.z*.5}
+ const passes=[...items[it.id].h*it.s/100>storey+.1?[garden]:[],c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),garden,()=>true],from={x,z};
+ for(const fits of passes)for(let ring=0;ring<30;ring++){
+  if(!ring)({x,z}=fits===garden?yard:from);
   let best=null,far=1e9;
   for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++)for(const r of turns){
    if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;

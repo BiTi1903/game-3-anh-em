@@ -22,7 +22,7 @@ const outlines={
 };
 const layer=()=>({solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[],rgb:[],srf:[],idx:[]},lights:[]});
 export function kit(seed=7,quality=1){
- const still=layer(),parts=[];let sets=still;
+ const still=layer(),parts=[];let sets=still,wait=false;
  let m=new T.Matrix4(),now,dye=[1,1,1],feel=looks.matte,roll=seed;
  const seg=n=>n<8?n:Math.max(6,Math.round(n*quality));
  const rnd=()=>(roll=(roll*16807)%2147483647)/2147483647;
@@ -77,6 +77,11 @@ export function kit(seed=7,quality=1){
    return [r,h,(e-b)/l,-(d-a)/l]
   });
   rings(x,y,z,list,c,s,flat)
+ }
+ // The same with a round outline: a few points bend into one smooth line.
+ function turned(x,y,z,outline,c,s=18,flat=1,n=3){
+  const line=new T.CatmullRomCurve3(outline.map(([r,h])=>new T.Vector3(r,h,0)),false,'centripetal'),p=new T.Vector3(),m2=(outline.length-1)*Math.max(2,Math.round(n*quality));
+  lathe(x,y,z,Array.from({length:m2+1},(_,i)=>{line.getPoint(i/m2,p);return [Math.max(0,p.x),p.y]}),c,s,flat)
  }
  function ball(x,y,z,a,b,d,c,s=14){
   const base=ink(c),N=seg(s),M=Math.max(4,Math.round(N*.6));
@@ -194,7 +199,7 @@ export function kit(seed=7,quality=1){
  const stars=(n,w,h,d,c,r=.09)=>{for(let i=0;i<n;i++)halo((rnd()-.5)*w,rnd()*h,(rnd()-.5)*d,r*(.6+rnd()*.7),c,true)};
  // An animal from nest-sculpt.js. Every part of it takes the colour with its number.
  function sculpt(name,colours){
-  const g=clay(name,quality<1);if(!g)return;
+  const g=clay(name,quality<1);if(!g){wait=true;return}
   const base=ink(colours[0]),dyes=colours.map(c=>{ink(c);return [dye,feel]}),k=g.top/32767;ink(colours[0]);
   for(let i=0;i<g.count;i++){
    const at=i*12;[dye,feel]=dyes[g.raw[at+9]]||dyes[0];
@@ -225,7 +230,9 @@ export function kit(seed=7,quality=1){
  function finish(low=true){
   const out=close(still,low);
   if(parts.length)out.parts=parts.map(p=>({...close(p.sets,false),base:p.base,move:p.move}));
+  // The animals are still on their way: draw this piece again when they are here.
+  if(wait)out.wait=true;
   return out
  }
- return {move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
+ return {move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,turned,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
 }

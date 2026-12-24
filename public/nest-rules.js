@@ -1,4 +1,5 @@
 import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {fairLadder,isPrize,placeOf} from './nest-ladder.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns, how cosy a home is, and how a guest judges a room. The server uses
 // validNest, so nothing here may touch the page.
@@ -188,6 +189,8 @@ export function jobRoom(job){
  const [w,d]=job.size,x=-Math.floor(w/2),z=-Math.floor(d/2);
  return draft(q=>{q.room(x,z,x+w,z+d,2,0,0);q.open(x+Math.floor(w/2),z+d,0,1);q.open(x+Math.floor(w/3),z,0,7);if(w>5)q.open(x+w-2,z,0,7);q.open(x,z+Math.floor(d/2),1,7)})
 }
+// Guests lend everything from the shop, and the rare pieces of the style they love.
+export const lent=(job,id)=>!placeOf(id)||items[id].style===job.like;
 export function judge(job,home){
  const kinds={},ids=new Set(),area=job.size[0]*job.size[1];let like=0;
  for(const it of home.items){const q=items[it.id];ids.add(it.id);if(q.style===job.like)like++;for(const t of q.tags)kinds[t]=(kinds[t]||0)+1}
@@ -258,7 +261,8 @@ export function validNest(next,prev){
  for(const k in was.jobs)if(!now.jobs[k])return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
-  debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  // The last piece of a collection is a gift.
+  if(!isPrize(id))debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);
@@ -277,5 +281,6 @@ export function validNest(next,prev){
  for(const id in was.shine)if(!now.shine[id])return false;
  if(!Number.isInteger(now.level)||now.level<was.level||now.level>levels.length)return false;
  for(let i=was.level;i<now.level;i++)debit+=levels[i].cost;
+ if(!fairLadder(now,was,next,prev))return false;
  return debit
 }
