@@ -14,8 +14,20 @@ Làm giai đoạn 4 và 5 của bản review.
 - **Viễn chinh**: mở khi thắng 20 màn. Năm chặng liền nhau ở năm khu vườn, Pet canh làn, giọt sao và phép giữ qua các chặng. Sau mỗi chặng chọn một trong ba món: hai món giúp sức hoặc Rương hạt giống, rương chỉ nhận được nếu thắng chặng sau. Quái mạnh dần theo số vườn đã thắng. Rời giữa trận là hết chuyến, nghỉ ở màn chọn đội thì đi tiếp được khi chưa tải lại trang.
 - Chín hình mới (nhà kính và tám công trình) dựng bằng `scripts/lobby_isles.py`.
 - Số mới sửa được trong admin: Dạng của cây, Mở dạng của cây, Thử thách ngày, Viễn chinh, và thưởng Viễn chinh. Bản lưu có thêm `guard.forms` và `guard.trek`. Trang cũ chưa tải lại vẫn lưu được.
-- Máy chơi thử: đủ 80 màn Thường. 34 lượt màn khó dần ở ba vườn cuối, mỗi dạng thắng 28 đến 33 lượt, dạng gốc 30 đến 33. Thử thách ngày thắng 28 trên 30 ngày. Viễn chinh: cây cấp 1 qua khoảng 2 chặng, cây cấp 8 thường đi hết 5 chặng.
+- Máy chơi thử: đủ 80 màn Thường. 34 lượt màn khó dần ở ba vườn cuối, mỗi dạng thắng 29 đến 33 lượt, dạng gốc 29 đến 33 (đo lại sau PR 45). Thử thách ngày thắng 28 trên 30 ngày. Viễn chinh: cây cấp 1 qua khoảng 2 chặng, cây cấp 8 thường đi hết 5 chặng.
 - Chưa kiểm tra: người chơi thật, điện thoại thật, iPhone, ứng dụng Android, sảnh khi đang trong phòng nhiều người. Không thay APK.
+
+## 24/12/2026 · Đặt lại mật khẩu bằng mã do chủ game cấp (PR 42)
+
+Từ PR 31, người chưa lưu mã khôi phục mà quên mật khẩu thì không vào lại được. Đã thử từng cách trên máy chủ cục bộ: đăng nhập, đăng ký lại tên cũ, khôi phục không có mã, đều bị từ chối, và trang admin không có mục đặt lại.
+
+- **Trang admin**: hồ sơ người chơi có nút **Quên mật khẩu**. Chủ game nhập tên đăng nhập người chơi báo và cách đã xác minh, máy chủ cấp mã 12 ký tự. Tên đăng nhập phải khớp hồ sơ, vì tên hiển thị có thể trùng nhau. Lần cấp mã được ghi vào Lịch sử, không ghi mã.
+- **Màn hình đăng nhập**: **Quên mật khẩu?** nhận cả mã mới lẫn mã khôi phục đã lưu trước đây. Người chơi tự đặt mật khẩu, chủ game không biết mật khẩu.
+- **An toàn**: mã dùng một lần trong 24 giờ. Máy chủ chỉ lưu bản băm có khóa, gắn với mật khẩu hiện tại, nên đổi mật khẩu hoặc cấp mã mới là mã cũ hỏng. Đổi xong thì các phiên đăng nhập cũ hết hiệu lực, tiến độ giữ nguyên.
+- **Lời chào** có ô mới **Cách liên hệ khi quên mật khẩu**, hiện trong hộp Quên mật khẩu. Đang để trống, chủ game cần điền.
+- Không đổi cấu trúc D1. Mã nằm trong bảng `game_settings` sẵn có.
+- Bài thử mới `tests/password-reset.test.mjs`, và `scripts/check-admin.mjs` đi hết luồng cấp mã rồi đổi mật khẩu bằng trình duyệt thật.
+- Chưa kiểm tra: máy chủ thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
 
 ## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR 45)
 
