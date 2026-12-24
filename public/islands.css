@@ -291,3 +291,146 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
  #modal .skyFarm.atHome .isleActions .sceneIcon{display:none}
  #modal .gardening .skills button{gap:4px;font-size:11px}
 }
+
+/* The meal sheet: who eats what, then what is left in the barn. */
+#modal .skyFarm .farmPopup[open]:has(.mealPlan){width:min(94vw,520px);overflow:hidden}
+.mealPlan{display:grid;gap:9px;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;text-align:left}
+.mealPlan ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,212px),1fr));gap:6px}
+.mealPlan li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 9px 5px 6px;border-radius:14px;background:#e1f5ef;color:#154b48}
+.mealPlan li.unfed{background:#eef1f3;color:#4b5f6c}
+.mealPlan li .petIcon{width:38px;border-radius:50%;background-color:#fff}
+.mealPlan li .eggName{font:800 14px/1.2 Nunito,sans-serif}
+#modal .mealPlan li small{display:block;margin:1px 0 0;font:700 13px/1.25 Nunito,sans-serif;color:#3f5f69}
+#modal .mealPlan .hungerTag{position:static;transform:none}
+.mealStock{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:8px 11px;border-radius:14px;background:#fff2d6;color:#6b4300;font:800 13.5px/1.2 Nunito,sans-serif}
+.mealStock b{flex:1 0 100%}
+.mealStock span{display:inline-flex;align-items:center;gap:3px}
+.mealStock .none{color:#a3210f}
+.mealStock .illustration{width:24px;height:24px}
+.skyFarm .farmPopup:has(.mealPlan) footer{flex:none}
+#modal .skyFarm .farmPopup:has(.mealPlan) footer button{line-height:1.15;text-wrap:balance}
+@media(max-width:480px){
+ .skyFarm .farmPopup:has(.mealPlan) footer:has(button:nth-child(3)){flex-wrap:wrap}
+ #modal .skyFarm .farmPopup:has(.mealPlan) footer button:nth-child(3){flex:1 0 100%;order:-1}
+}
+
+/* Food that waits for room is always said in the same amber. */
+#modal .skyFarm :is(.careJob,.trailTask) .holdNote,.skyFarm p.holdNote,.skyFarm .heldFood{color:#8a3b06;font-weight:800}
+.skyFarm p.holdNote,.skyFarm .foodExchange .heldFood{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:#ffefc9;font:800 13px/1.3 Nunito,sans-serif}
+
+/* A private house the player saves for: on the island, in the tank and in the
+   building sheet. */
+#modal .skyFarm .goalChip{position:absolute;z-index:5;left:50%;translate:-50% 0;display:flex;align-items:center;gap:7px;min-height:44px;max-width:calc(100% - 2*var(--rim));padding:3px 13px 3px 5px;border:0;border-radius:999px;background:var(--shell);color:var(--shell-ink);font:800 13px/1.15 Nunito,sans-serif;white-space:nowrap}
+.goalChip .petIcon{flex:none;width:36px;border-radius:50%;background-color:#d8f4f4}
+.goalChip span:not(.petIcon){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.goalChip b{color:#ffe08a;font-variant-numeric:tabular-nums}
+#modal .skyFarm .goalChip.ready{background:var(--amber);color:var(--sun-ink)}
+.goalChip.ready b{display:none}
+.atHome.caring .goalChip,.exploring .goalChip,.focusMap .goalChip{display:none!important}
+/* Below the title where the screen is short, or the chip would cover a pet. */
+#modal .skyFarm .goalChip{left:var(--rim);translate:none;top:calc(var(--ceiling) + 50px)}
+@media(orientation:portrait){#modal .skyFarm .goalChip{top:calc(var(--ceiling) + 94px);max-width:calc(100% - 2*var(--rim) - 54px)}}
+@media(orientation:portrait) and (min-height:701px){#modal .skyFarm .goalChip{left:50%;translate:-50% 0;top:auto;bottom:calc(max(8px,var(--home)) + 138px);max-width:calc(100% - 2*var(--rim))}}
+.houseGoal{display:grid;gap:6px;margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff0c4;color:#5b3706}
+.houseGoal>b{display:flex;align-items:center;gap:7px;font:900 15px/1.2 Nunito,sans-serif}
+.houseGoal .petIcon{flex:none;width:34px;border-radius:50%;background-color:#fff}
+.houseGoal progress{width:100%;height:9px;accent-color:#d18a12}
+#modal .houseGoal small{margin:0;font:700 13px/1.3 Nunito,sans-serif;color:#6b4a14}
+#modal .skyFarm .houseGoal button{min-height:44px;margin:0;border:1.5px solid #c6891d;border-radius:13px;background:#fff;color:#5b3706;font:900 14px/1.15 Nunito,sans-serif}
+#modal .skyFarm .houseGoal button.gold:enabled{background:var(--amber);color:var(--sun-ink)}
+.houseGoal .acts{display:flex;gap:6px}
+.houseGoal .acts button:first-child{flex:1}
+#tableGames .lagoon .reefGoal{position:absolute;right:var(--edge);top:calc(var(--top) + 54px);z-index:3;min-height:44px;max-width:calc(100% - 2*var(--edge));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 13px;border:0;border-radius:14px;background:var(--shell);color:var(--shell-ink);font:800 13px/1.15 Nunito,sans-serif}
+@media(orientation:portrait){#tableGames .lagoon .reefPrizes:not([hidden])+.reefGoal{top:calc(var(--top) + 104px)}}
+@media(orientation:landscape){#tableGames .lagoon .reefPrizes:not([hidden])+.reefGoal{right:calc(var(--edge) + 104px)}}
+#tableGames .lagoon .reefGoal.ready{background:var(--amber);color:var(--sun-ink);font-weight:900}
+#tableGames .lagoon .reefGoal[hidden]{display:none}
+
+/* The map: what still waits today, and shortcuts to whoever needs care. */
+.skyChart .outingMark{position:absolute;right:2%;top:22%;z-index:1;display:grid;place-items:center;width:clamp(26px,7cqw,38px);aspect-ratio:1;border-radius:50%;background:#fffdf4;border:2px solid #ffd762}
+.skyChart .outingMark svg{position:static;display:block;width:70%;height:70%;z-index:auto}
+.skyChart .outingMark svg+svg{display:none}
+.mapHud .alerts{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+#modal .skyFarm .mapHud .alert{flex:none;min-height:44px;padding:6px 11px;border:0;border-radius:14px;background:#ffd9c7;color:#7a2408;font:900 13px/1.1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm .mapHud .alert.gift{background:var(--amber);color:var(--sun-ink)}
+#modal .skyFarm .mapHud .alert.store{background:#ffefc9;color:#6b4300}
+
+/* Sổ Pet: filters stay in one swipeable line, pets are grouped by island. */
+.petFilters{display:flex;gap:6px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#modal .skyFarm .petFilters button{flex:none;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 13px;border:1.5px solid #b3ced9;border-radius:999px;background:#fff;color:#355c74;font:800 13.5px/1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm .petFilters button[aria-pressed=true]{background:#0f5f5a;border-color:#0f5f5a;color:#fff}
+#modal .skyFarm .petFilters button:disabled{background:var(--sky);color:#5b7487;opacity:1}
+.petFilters b{font-variant-numeric:tabular-nums}
+.skyFarm .petLand{display:flex;align-items:baseline;gap:8px;margin:8px 2px 6px;color:#1d4a60;font:900 16px/1.2 Nunito,sans-serif}
+#modal .skyFarm .petLand small{margin:0;font:700 13px/1.2 Nunito,sans-serif;color:#46636b}
+#modal .skyFarm .speciesCard .hungerTag{position:static;transform:none}
+.eggTags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.eggTags i{padding:2px 7px;border-radius:999px;background:#ffffffc9;color:#2c4d62;font:800 11.5px/1.25 Nunito,sans-serif}
+
+/* Growing something for one pet: who it is for, and the way back. */
+#modal .gardenDock .forecast .petBack{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--shell);color:var(--shell-ink)}
+.seedStrip i.forPet{display:flex;align-items:center;gap:3px;padding:1px 6px 1px 1px;white-space:nowrap;font-size:11px;background:#0f7a5c}
+.seedStrip .forPet .petIcon{flex:none;width:18px;border-radius:50%;background-color:#e2f7f1}
+.stockActs{display:flex;flex-wrap:wrap}
+.stockActs button{flex:1 1 auto}
+
+/* Fish that wait for food: how many, what it costs, and care before upgrades. */
+#tableGames .lagoon .bar .hungryCount{position:absolute;top:-7px;right:2px;padding:2px 6px;border-radius:999px;background:#c2352b;color:#fff;font:900 11px/14px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.lagoon .bar .hungryCount[hidden],.lagoon .pearlClam small[hidden]{display:none}
+#tableGames .lagoon .pearlClam small{margin-top:3px;padding:2px 7px;border-radius:10px;background:#7a2408;color:#fff;font:800 11px/14px Nunito,sans-serif;white-space:nowrap}
+.lagoon .schoolPicker{order:-2}
+.lagoon .fishCare.first{order:-1}
+#tableGames .lagoon .fishCare [data-reef=feedThis]{min-height:46px;background:var(--amber);border-color:#c6891d;color:var(--sun-ink);font:900 15px/1 Nunito,sans-serif}
+.lagoon .evoFold>summary{min-height:44px;display:flex;align-items:center;padding:0 13px;border:1.5px solid #c5dde6;border-radius:13px;background:#fff;color:#164863;font:800 14px/1.2 Nunito,sans-serif;cursor:pointer}
+.lagoon .evoFold[open]>summary{margin-bottom:6px}
+@media(max-width:360px) and (orientation:portrait){
+ #tableGames .lagoon .reefTabs{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+ #tableGames .lagoon .reefTabs button{flex:0 0 76px;font-size:12px}
+}
+
+/* Fits: small phones upright and on their side. */
+@media(orientation:portrait) and (max-width:480px){
+ .mapHud:has(.alert) b,.mapHud:has(.alert) [data-farm=zoom] span{display:none}
+ #modal .skyFarm .mapHud:has(.alert) [data-farm=zoom]{min-width:44px;font-size:20px}
+}
+.skyFarm .evoFeed{flex-wrap:wrap}
+.skyFarm .evoFeed>div{flex:1 1 128px;min-width:0}
+#modal .skyFarm .evoFeed button{flex:1 1 118px;margin-left:0}
+#modal .skyFarm .evoFeed button small{color:inherit}
+#modal .skyFarm.atHome .carePanel .petDishes small{white-space:normal}
+#tableGames .lagoon .shopTop .reefShelves{width:100%}
+@media(orientation:landscape) and (max-height:430px){
+ #tableGames .lagoon .shopTop{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:5px}
+ #tableGames .lagoon .shopTop .reefShelves{margin:0;padding:3px;flex:1 1 auto}
+ #tableGames .lagoon .shopTop .fishStock{flex:0 1 118px;margin:0;line-height:1.2;text-wrap:balance}
+ #tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){max-width:84px}
+ #tableGames .lagoon .reefItem button{margin-top:2px;min-height:44px}
+ /* The picture of a dialog gives way to its words and buttons. */
+ .skyFarm .farmPopup:has(.eggAbout) .hatchEgg{width:56px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .skyFarm .hatchPet .hatchEgg{width:58px}
+ #modal .skyFarm .hatchPet{position:relative;gap:2px}
+ #modal .skyFarm .canHatch .hatchPet small{display:none}
+}
+@media(orientation:landscape) and (max-height:360px){
+ .skyFarm .hatchPet .hatchEgg{width:42px}
+ #modal .skyFarm .hatchPet{gap:0;font-size:13px}
+ .skyFarm .hatchPet .hatchTime{position:absolute;top:0;right:0}
+ .skyFarm .eggTags{gap:1px}
+ .skyFarm .eggTags i{padding-block:0;font-size:11px}
+}
+@media(orientation:portrait){#modal .skyFarm .seedStrip button{flex-basis:100px}}
+.skyFarm .buildPanel .lots button small{white-space:nowrap}
+#modal .skyFarm .buildPanel .lots:not(.types) button{overflow-wrap:normal;padding-inline:4px}
+.petDish small span,.petDish b{white-space:nowrap}
+@media(orientation:portrait) and (max-width:480px){
+ #modal .skyFarm.atHome .petDishes button{gap:5px;padding-inline:6px}
+ #modal .skyFarm.atHome .petDishes .illustration{width:27px;height:27px}
+ #modal .skyFarm.atHome .petDishes button strong{padding-inline:7px}
+}
+/* The buttons that act keep a full finger on the smallest screens too. */
+.skyFarm :is(.isleActions,.farmPopup footer,.houseGoal,.hatchCard,.carePanel,.petFilters),.mapHud,.lagoon .reefItem,.lagoon .bar{--tap:44px}
+#modal .skyFarm .goalChip{min-height:44px;height:44px}
+.seedStrip button:has(.forPet) .produce{width:29px;height:29px;margin-top:11px}
+.skyFarm .buildPanel{--tap:44px}

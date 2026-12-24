@@ -190,6 +190,10 @@ test('The owner can rebuild any level from the admin page',()=>{
   assert.equal(levelMode(3),'fog');assert.deepEqual(levelFoes(3),['nibble','kite']);
   const g=create({level:3});assert.equal(g.waves,2);assert.equal(g.sun,777)
  });
+ // How much hard mode adds is set level by level.
+ const health=(hard,share)=>withNumbers({[id('hard')]:share},()=>{const g=create({level:3,hard});g.state='playing';return spawn(g,'pot',1).hp});
+ assert.equal(health(true,0),health(false,100));
+ assert.ok(Math.abs(health(true,50)/health(false,100)-1-field.hardHealth/200)<1e-9);assert.ok(health(true,100)>health(true,50));
  assert.equal(levelMode(3),'plain');assert.equal(perWorld*worlds.length,levels.length)
 });
 test('A rare flower is a bed of its own: no planting, no digging, no starlight',()=>{

@@ -5,7 +5,7 @@ import {fishAction} from '../public/world.js';
 import {aquarium,canSell,sellPrice,schoolMeal,hunger,hungerStage,fullLeft,breedPlan,dividends,pearlRate} from '../public/aquarium.js';
 import {bag,bagIdle,dishes,feedRule,fishTasks,foodRule,foodStock,stockOf,whyNot} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
-import {tend,tasks,dryPots,waterAll,millAll,claimAll,mealPlan,feedIsland,shiftPlan,workIsland,larder,crops,
+import {tend,tasks,dryPots,waterAll,millAll,claimAll,mealPlan,feedPets,shiftPlan,workIsland,larder,crops,
  petHunger,petMeal,petStage,hungryPets,petPace,petFullUntil} from '../public/farm.js';
 
 const now=1800000000000,hour=3600000;
@@ -54,9 +54,9 @@ test('Claim all collects each finished quest once',async()=>{
 
 test('Feeding and sending out an island skips busy, full-grown and unfed pets',async()=>{
  const base=start({hatched:[1,2,3],helper:1,fed:{3:99},stock:[2,2,2,2,2,2]});
- const meals=mealPlan(base.farm,0);
+ const meals=mealPlan(base.farm,0,undefined,now);
  assert.ok(meals.length&&!meals.some(([id])=>id===3));
- await sameAsTaps(base,u=>feedIsland(u,0,undefined,now),u=>meals.filter(([id,crop])=>tend(u,id,'meal',crop,0,now)).length);
+ await sameAsTaps(base,u=>feedPets(u,meals,now),u=>meals.filter(([id,crop])=>tend(u,id,'meal',crop,0,now)).length);
  // The helper stays in the garden. A pinned order keeps its carrot.
  assert.deepEqual(shiftPlan(base.farm,0),[2,3]);
  assert.deepEqual(shiftPlan(base.farm,0,new Map([[0,1]])),[2]);
