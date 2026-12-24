@@ -74,14 +74,14 @@ export function playGuide(root){
   hint.style.setProperty('--spot-x',at+'px');
   hint.style.setProperty('--spot-y',anchor+'px');
   hint.classList.toggle('fromRight',at>area.width-44);
-  hint.classList.toggle('fromAbove',bottom);
+  hint.classList.toggle('fromAbove',bottom);root.classList.toggle('handBelow',bottom);
   hint.style.visibility='visible'
  }
  function clear(){
   if(!target)return;
   target.removeAttribute('data-guided');target=null;
   watch.disconnect();cancelAnimationFrame(frame);frame=0;
-  hint.hidden=true;hint.remove()
+  hint.hidden=true;hint.remove();root.classList.remove('handBelow')
  }
  function show(node,label){
   if(!node||node.hidden||node.disabled||node.dataset.lock){if(target)clear();return}

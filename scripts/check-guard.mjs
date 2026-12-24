@@ -69,6 +69,27 @@ test('A new player wins the first level by touch and keeps the reward',async t=>
  assert.equal(await p.locator('.gdPick [aria-pressed=true]').count(),3)
 });
 
+test('A tap on a card of the team brings the plants to swap in into view',async t=>{
+ const p=await open(t,{width:320,height:568},{guard:{wins:Array(79).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''}});
+ await p.locator('.gdNode[data-level="79"]').tap({force:true});
+ assert.equal(await p.locator('.gdDeck button').count(),8);
+ // Every card of the team is wide enough for a thumb.
+ assert.ok(await p.locator('.gdDeck button').evaluateAll(l=>l.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44)));
+ const deck=()=>p.locator('.gdDeck button').evaluateAll(l=>l.map(b=>b.getAttribute('aria-label')));
+ const was=await deck();
+ await p.locator('[data-deck="1"]').tap();
+ // A whole row of plants that are not in the team, inside the list and on top.
+ await p.waitForFunction(()=>{
+  const box=document.querySelector('.gdPrep').getBoundingClientRect();
+  return [...document.querySelectorAll('.gdPick [data-pick][aria-pressed=false]:enabled')].filter(b=>{const r=b.getBoundingClientRect();return r.top>=box.top&&r.bottom<=box.bottom}).length>=3
+ });
+ assert.equal(await p.locator('[data-deck="1"]').getAttribute('aria-pressed'),'true');
+ const spare=p.locator('.gdPick [data-pick][aria-pressed=false]:enabled').first(),plant=(await spare.getAttribute('aria-label')).split(',')[0];
+ await spare.tap();
+ const now=await deck();
+ assert.match(now[1],new RegExp('^'+plant));assert.deepEqual(now.toSpliced(1,1),was.toSpliced(1,1))
+});
+
 const veteran={guard:{wins:Array(56).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''},guardBest:12,guardBestTime:300};
 for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},small:{width:320,height:568},landscape:{width:844,height:390},low:{width:568,height:320}}))
  test('Every screen fits and Back leaves one step at a time: '+name,async t=>{

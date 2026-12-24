@@ -50,7 +50,7 @@ export function gainExp(user,amount){
 // One finished round at a table against other seats.
 export function tableExp(user,save,won,toast){
  const amount=exp.table(won);
- gainExp(user,amount);save();toast('+'+amount+' EXP')
+ gainExp(user,amount);save();toast('Nhân vật +'+amount+' EXP')
 }
 export function farmExp(user,action,{picked,before,farm}){
  let total=picked.reduce((n,seconds)=>n+exp.harvest(seconds),0);

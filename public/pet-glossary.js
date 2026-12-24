@@ -44,7 +44,7 @@ export function glossary(f,open){
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
   {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, đổi cám cho cá và đổi quà.',ways:[
-   ['Kho đầy thì sao','Kho chứa '+larder(f)+' phần. Quà dư được giữ lại, có chỗ là tự vào kho.'+(heldFood(f)?' Đang chờ '+heldFood(f)+' phần.':''),'mill'],
+   ['Kho đầy thì sao','Kho chứa '+larder(f)+' phần. Quà dư được giữ lại, có chỗ là tự vào kho. Riêng phần ăn tặng thêm khi hái cây thì không giữ lại được.'+(heldFood(f)?' Đang chờ '+heldFood(f)+' phần.':''),'mill'],
    ['Xay nông sản','Vào Xưởng, chọn nông sản để xay.','mill'],
    ['Giao việc cho Pet','Mỗi đảo có mức phần ăn tối đa cho một ca, từ '+range(habitats.map(h=>h.cap))+'.','islands']]},
   {name:'Ngọc cá',icon:chip('pearl'),what:'Dùng để xây công trình trên đảo, mua cá và mua cám.',ways:[

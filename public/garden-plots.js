@@ -23,7 +23,8 @@ export function paintPlots(f,container,now){
     el.dataset.caption=phase+imageKey;
     el.setAttribute('aria-label','Chậu '+(i+1)+(p?' · '+crops[p.crop].name:'')+' · '+(phase==='ripe'?'Thu hoạch':!p?'Gieo hạt':watered?'Đã tưới':'Đang lớn · Tưới'))
    }
-   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'Tưới · ')+time(ms);
+   // A drop drawn by the style sheet stands for "water me", see .thirsty.
+   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'')+time(ms);
    if(ms>0){
     const fill=Math.max(0,Math.floor(age*100))+'%';
     if(el.style.getPropertyValue('--grown')!==fill)el.style.setProperty('--grown',fill)

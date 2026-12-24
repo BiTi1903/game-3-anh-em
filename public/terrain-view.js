@@ -32,10 +32,13 @@ export function panDelta(x,y,yaw,pitch=defaultIslandPitch){
 export function islandFrame(width,height,rank=1,tools=true){
  const aspect=width/height,expansion=1+.06*(rank-1),reach=Math.max(3.42,3.23/aspect)*expansion;
  // The palaces of the last two ranks need a little more sky.
- const half=reach*(aspect>1&&rank>3?1.03+.04*(rank-4):1);
+ const half=reach*(aspect>1&&rank>3?1.03+.04*(rank-4):1)*(tools&&aspect>1&&height<430?1.06:1);
+ // Leave room above the island for the fixed care card, even when closed. The
+ // buttons under it take the bottom of a small screen: the front row of pets
+ // stands with its feet above them.
+ const bar=aspect>1?62:142,feet=2.49*Math.sin(defaultIslandPitch);
  return {half,rx:Math.min(6.15*expansion,reach*aspect*.87),rz:3.36*expansion,
-  // Leave room above the island for the fixed care card, even when closed.
-  lift:.29+(tools?half*Math.min(.24,120/height):0)}
+  lift:tools?Math.min(.29+half*Math.min(.24,120/height),half*(1-2*bar/height)-feet):.29}
 }
 // The baked pictures of scripts/island-atlas.mjs, one for each island and rank,
 // seen at the same tilt. `x` and
