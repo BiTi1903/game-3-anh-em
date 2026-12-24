@@ -134,7 +134,7 @@ test('Only the chosen fish evolves, keeps its bonuses on reload and earns more o
  assert.ok(care(t,'feed',0,now));
  assert.equal(t.pearls,42);
  assert.ok(care(t,'dive',0,now,{area:0}));
- assert.equal(t.dive.ready,now+42000);
+ assert.equal(t.dive.ready,now+50000);
  assert.ok(care(t,'return',0,t.dive.ready));
  assert.equal(t.pearls,58);
  assert.ok(care(t,'place',0,now,{x:.2,z:-1}));
@@ -195,11 +195,14 @@ test('Legendary dragon requires awakening, building ranks survive moves and trip
  assert.ok(tend(u,14,'gather',3,0,u.farm.homes[3][0].ready));
  assert.equal(u.farm.stars,stars+homeYield(3,10,14,true).stars+6+2);
  const seeds=u.farm.seeds;
- for(const k of [12,20]){
+ // The meadow trip takes 144 s. Pet 12 has the faster expedition skill.
+ for(const [k,seconds] of [[12,110],[20,144]]){
+  const back=now+seconds*1000;
   assert.ok(tend(u,k,'travel',0,0,now));
   assert.ok(!tend(u,k,'mastery',2));
-  assert.ok(tend(u,k,'return',0,0,now+120000));
-  assert.ok(!tend(u,k,'return',0,0,now+120000))
+  assert.ok(!tend(u,k,'return',0,0,back-1));
+  assert.ok(tend(u,k,'return',0,0,back));
+  assert.ok(!tend(u,k,'return',0,0,back))
  }
  assert.equal(u.farm.seeds,seeds+3);
  assert.equal(u.aquarium.pearls,50)

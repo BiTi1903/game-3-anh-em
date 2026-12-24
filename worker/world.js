@@ -116,6 +116,9 @@ function matches(inbox,previous,next,steps,now,updated){
  const actor=replay(inbox,previous,steps,now,updated);
  if(!actor)return false;
  keepFoodRule(previous,next);
+ // The same page does not know the food that waits for room. Nothing was played
+ // in this save, so it still waits.
+ if(!steps.length&&previous?.farm?.heldFood&&next.farm&&next.farm.heldFood===undefined)next.farm.heldFood=previous.farm.heldFood;
  try{
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(actor.islandSeason!==next.islandSeason||!equal(actor.islandArchive,next.islandArchive))return false;

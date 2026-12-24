@@ -11,6 +11,25 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Còn là phỏng đoán, cần người chơi thật xác nhận**: 12 màn tăng khó, các màn Sương mù (máy nhìn xuyên sương), Đuổi chuột (tốc độ chạm là giả định) và mức tỉ lệ thắng nên có của từng vườn. Màn Xe hàng 5-5 và 7-5 máy vẫn thắng gần như 100%.
 - Chưa kiểm tra: người chơi thật, điện thoại thật. Màn nào đã sửa số trong trang admin thì số đó vẫn được dùng thay cho số mới. Không thay APK.
 
+## 24/12/2026 · Sửa Đảo Mây, Đảo Pet và Đảo San Hô theo bản review (PR 46)
+
+Làm hết ưu tiên 1 và 2 của bản review, thêm mục tiêu nhà riêng cho Pet ở ưu tiên 3.
+
+- **Chia món cho Pet** (`public/meal-plan.js`, tệp mới): cả đảo ăn thì cho nhiều bé ăn nhất có thể, bé đói lả trước, sau đó mới tới món ruột. Trước đây tùy chỗ đứng trên đảo mà ba món nuôi được hai hoặc ba bé. Nút trên đảo là "Cho ăn" khi có bé đói và "Nuôi lớn" khi các bé đang no. Nuôi lớn, hoặc bữa dùng tới món cuối cùng, mở bảng ghi ai ăn món gì, được bao nhiêu XP và kho còn lại bao nhiêu.
+- **Quà không mất khi kho phần ăn đầy**: phần dư nằm trong `heldFood` của vườn, kho có chỗ là tự vào. Áp dụng cho ca làm, thám hiểm, nhiệm vụ, bánh mì, mật dâu và quà bạn gửi. Thẻ quà báo trước số phần sẽ giữ lại.
+- **Trứng đầu tiên nở sau 10 giây**, trước là 48 giây trong khi nút ghi 10 giây. Chữ, đồng hồ và lúc nở cùng đọc một số trong admin.
+- **Bản đồ và đảo**: một nhãn cho mỗi đảo gồm quà, sao và kho đầy. Dấu nhỏ báo đảo còn lượt dạo chơi hôm nay. Hàng dưới bản đồ báo bé đói, quà chờ, kho gần đầy, chạm là tới nơi. Bỏ số thứ tự của đảo.
+- **Mục tiêu nhà cho Pet** (`public/home-goal.js`, tệp mới): thiếu ngọc thì chạm ô trống để ghim nhà ở đó. Tiến độ hiện trên đảo và trong bể cá, đủ ngọc thì bấm về đúng ô đã chọn.
+- **Trứng và ca làm**: thẻ trứng ghi đảo sẽ ở và vai trò, bảng ấp nói trước ca làm mở ở bao nhiêu điểm. Ca chưa mở ghi điểm còn thiếu thay vì mời gieo cây chưa mở.
+- **Khay gieo** ghi xay được mấy phần và cây nào dành cho Pet vừa mở, có nút quay lại Pet. "Vườn cấp" đổi thành "Hạng vườn" cho khỏi nhầm với tầng.
+- **Sổ Pet** có lọc Đói, Rảnh, Có quà, Sắp lên cấp và chia theo đảo.
+- **Đảo San Hô**: cửa hàng ghi "Mua thêm" hoặc "Loài mới" và còn thiếu mấy ngọc. Lúc cho ăn vẫn thấy số cá còn đói. Hồ sơ cá đang đói đưa nút cho ăn lên trước, nâng bậc gập lại. Con sò ghi lý do ngọc chậm.
+- **Chữ và số**: số ô xây, thưởng giao hàng, tiệc Pet, hạt và ngọc thám hiểm đọc từ luật chơi thay vì viết sẵn. Thông báo xong nhiệm vụ không còn đè lên kết quả vừa bấm.
+- **Màn hình nhỏ**: đã xem 320 × 568, 390 × 844, 568 × 320 và 844 × 390 với 11 bé trên đảo và 20 cá. Nút chính cao ít nhất 44 điểm. Cửa hàng cá ở màn ngang nhỏ hiện trọn giá và nút mua.
+- Không làm theo ba gợi ý. Nút cho cả đàn cá ăn một lần và ảnh xem trước cấp đảo kế tiếp đã được chủ dự án cho bỏ. Pet thám hiểm lặp lại tới khi quay về thì bản review đề nghị thử trước.
+- Kiểm thử: thêm `tests/pet-care.test.mjs` và ba bài trong `scripts/check-islands.mjs`. Bốn tệp test cũ sửa giống hệt PR 44. `scripts/check-ui.mjs` đạt khi chạy cùng bản sửa của PR 44.
+- Chưa kiểm tra: người chơi thật, điện thoại thật, iPhone, ứng dụng Android. Ở 568 × 320 hàng nút vẫn che chân các bé đứng trước. Không thay APK.
+
 ## 24/12/2026 · Sửa Vườn Hộ Vệ theo bản tổng hợp review (PR 41)
 
 Làm giai đoạn 1, 2 và 3 của bản review. Giai đoạn 4 (hai nhánh tiến hóa cây, cốt truyện, nhà kính trên đảo) và 5 (Viễn chinh, Thử thách ngày cùng cấp cây) chưa làm.
