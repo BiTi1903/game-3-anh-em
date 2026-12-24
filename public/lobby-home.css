@@ -6,7 +6,7 @@
  --out:cubic-bezier(.23,1,.32,1);
  display:grid;column-gap:var(--gap);
  padding:max(var(--gap),var(--notch)) var(--side) max(var(--gap),var(--home));
- background:#d9f0fb url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat;overflow:hidden;isolation:isolate
+ background:#d9f0fb url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat;overflow:hidden;overflow:clip;isolation:isolate
 }
 #lobby[data-scenery]{
  background:linear-gradient(#10163966,transparent 24%,transparent 64%,#10163970),
@@ -154,13 +154,20 @@
 }
 @media(orientation:landscape){
  #lobby{--house:clamp(84px,min(15vw,27dvh),230px)}
- #lobby #greenhouse{grid-row:2/-1;justify-self:center;margin-bottom:calc(var(--cta) + 46px + var(--gap))}
+ /* It ends where the play buttons begin, however tall they are. */
+ #lobby #greenhouse{grid-row:2/4}
 }
-@media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
-@media(orientation:landscape) and (max-width:700px){#lobby #greenhouse{margin:0 14px calc(var(--cta) + 60px) 0;justify-self:end}#greenhouse small.gift{display:none}#greenhouse .lit{left:-34%}}
+@media(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
 @media(orientation:portrait){
  #lobby{--house:min(29vw,15dvh,190px)}
- #lobby #greenhouse{grid-row:4;margin:0 2px 6px 0}
+ /* The sign is wider than the house, so the house stands a little in from the edge. */
+ #lobby #greenhouse{grid-row:4;margin:0 calc(var(--house) * .09) 6px 0}
+}
+@media(orientation:landscape) and (min-width:901px) and (min-height:470px){
+ /* Computers: the greenhouse stands low beside the player and the reef hangs
+    high on the outer edge, the way the two islands on the left do. */
+ #lobby #greenhouse{justify-self:start}
+ #lobby #hobbies [data-act=fish]{align-self:start;justify-self:end;margin:calc(var(--tap) + var(--gap) + 4px) 0 0}
 }
 @media(orientation:landscape) and (min-width:901px){
  /* A long name never runs under the dock. */
@@ -177,7 +184,6 @@
  #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}
  #dock .illustration{width:calc(var(--row) * .58)}
  #lobby #hobbies :is([data-act=farm],[data-act=pets]){align-self:start;margin:calc(var(--tap) + 2px) 0 0}
- #lobby #hobbies [data-act=fish]{margin:0;align-self:start}
  #lobby #party.solo{padding:3px}
  #lobby #party.solo .party-title{display:none}
  #lobby #party.solo :is(.actions,.joinCode){flex:1}
@@ -196,6 +202,15 @@
  #lobby #heroName.lineup .nameSlot{padding:.2em .1em;max-width:4.6em}
  #party .party-title b,#party .code svg{display:none}
  #lobby #party .party-title .code{font-size:13px}
+}
+@media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
+ /* Screens with little height: the reef takes the top beside the chat and the
+    greenhouse the lower outer corner, with only the level on its sign. */
+ #lobby{--house:clamp(64px,min(13vw,20dvh),130px)}
+ #lobby #hobbies [data-act=fish]{margin:0;align-self:start;justify-self:start}
+ #lobby #greenhouse{justify-self:end;margin-right:calc(var(--house) * .2)}
+ #greenhouse small{display:none}
+ #greenhouse span{max-width:none;white-space:nowrap}
 }
 @media(orientation:portrait){
  #lobby{
