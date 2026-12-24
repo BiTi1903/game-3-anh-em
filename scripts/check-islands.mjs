@@ -76,6 +76,46 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  await saved(p,'user.farm.homes.flat().length>1')
 });
 
+// A pet is a large button in the middle of the island, so fingers often land on one.
+test('Đảo Pet zooms and pans when a gesture starts on a pet, and a tap still selects it',async t=>{
+ const p=await game(t,portrait),input=await p.context().newCDPSession(p);
+ const touch=(type,points=[])=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .petWorld canvas');
+ const zoom=()=>p.locator('.clearing [data-view=front]').textContent();
+ // The middle of a pet that nothing else covers, with room for both fingers.
+ const grip=()=>p.evaluate(()=>{
+  for(const el of document.querySelectorAll('.wanderer')){
+   const {left,top,width,height}=el.getBoundingClientRect(),x=left+width/2,y=top+height/2;
+   if([-15,0,15].every(dx=>document.elementFromPoint(x+dx,y)===el))return {x,y,id:el.dataset.index}
+  }
+ });
+ const pinch=await grip();
+ assert.ok(pinch);
+ await touch('touchStart',[[pinch.x-15,pinch.y],[pinch.x+15,pinch.y]]);
+ await touch('touchMove',[[pinch.x-24,pinch.y],[pinch.x+24,pinch.y]]);
+ await touch('touchEnd');
+ assert.equal(await zoom(),'1.6×');
+ assert.equal(await p.locator('.wanderer.chosen').count(),0);
+ // A finished pinch must not swallow the next tap.
+ const pet=await grip();
+ assert.ok(pet);
+ await p.touchscreen.tap(pet.x,pet.y);
+ await p.waitForSelector('.wanderer.chosen[data-index="'+pet.id+'"]');
+ const drag=await grip();
+ assert.ok(drag);
+ const from=await p.locator('.wanderer[data-index="'+drag.id+'"]').evaluate(el=>el.getBoundingClientRect().x);
+ await touch('touchStart',[[drag.x,drag.y]]);
+ for(const dx of [12,40])await touch('touchMove',[[drag.x-dx,drag.y]]);
+ await touch('touchEnd');
+ await p.waitForFunction(([id,x])=>document.querySelector('.wanderer[data-index="'+id+'"]').getBoundingClientRect().x<x-20,[drag.id,from]);
+ assert.equal(await p.locator('.wanderer.chosen').getAttribute('data-index'),pet.id);
+ assert.equal(await zoom(),'1.6×');
+ await p.locator('.wanderer.chosen').dispatchEvent('wheel',{deltaY:-200});
+ await p.waitForFunction(()=>document.querySelector('.clearing [data-view=front]').textContent!=='1.6×')
+});
+
 test('Đảo San Hô offers four grades of food while feeding and drops a bought fish in from above',async t=>{
  const p=await game(t,portrait);
  await tap(p,'#hobbies [data-act=fish]');

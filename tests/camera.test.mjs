@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // Blank image data replaces only canvas texture painting.
 const stub=new Proxy({},{get:(_,key)=>key==='getImageData'?()=>({width:1,height:1,data:new Uint8Array(4)}):()=>stub});
 const el={getContext:()=>stub,firstElementChild:{style:{}}};
-globalThis.document={querySelector:()=>el,createElement:()=>el};
+globalThis.document={addEventListener(){},querySelector:()=>el,createElement:()=>el};
 globalThis.window={addEventListener(){}};
 globalThis.Image=class{async decode(){}};
 globalThis.Path2D=class{constructor(){return stub}};

@@ -946,7 +946,7 @@ export function habitatScene(user){
    frameIsland()
   }
   host.onwheel=e=>{
-   if(quest||paused||e.target.closest('button')||!e.deltaY)return;
+   if(quest||paused||e.target.closest('button:not(.wanderer)')||!e.deltaY)return;
    e.preventDefault();
    if(e.shiftKey)wheelPitch=limitPitch((wheelPitch??pitch)+Math.sign(e.deltaY)*.06);
    else wheelZoom=limit((wheelZoom??zoom)*Math.exp(-Math.sign(e.deltaY)*Math.min(.22,Math.abs(e.deltaY)*(e.deltaMode?.05:.002))));
@@ -955,7 +955,8 @@ export function habitatScene(user){
   host.onpointerdown=e=>{
    led=false;
    if(quest)return;
-   if(e.button!==0||e.target.closest('button'))return;
+   // Residents are buttons too. A pinch or a drag may begin on one of them.
+   if(e.button!==0||e.target.closest('button:not(.wanderer)'))return;
    expand(false);
    if(!paused&&e.pointerType==='touch'&&touches.size<2){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
