@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR SO_PR)
+## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR 45)
 
 - **Đo bằng nhiều người chơi giả lập** (`scripts/measure-guard.mjs`, tệp mới): mỗi màn cho 200 người máy khác nhau chơi, khác tốc độ, đội cây, Pet, bùa, cấp cây và số lần đặt nhầm. Chạy `node scripts/measure-guard.mjs`, thêm `--levels 0-9` để đo vài màn hoặc `--numbers tệp.json` để thử số trước khi ghi vào game.
 - **Sửa 27 màn** (bảng `tuned` trong `public/guard-data.js`), 53 màn còn lại giữ nguyên. Giảm khó 15 màn bị vọt, nặng nhất là 5-10 (Thường 46% → 87% người máy thắng), 2-8 (59% → 94%) và 7-8 Khó (11% → 60%). Tăng khó 12 màn quá dễ, chủ yếu là Lăn bí, Xe hàng, Giữ hoa quý và trùm 4-10, 7-10.
