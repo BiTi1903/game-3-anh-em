@@ -129,7 +129,9 @@ export async function enterIsland(user,sendRoom){
    if(additions.length){
     user.lastRewards=additions;tone('unlock')
    }
-   if(grew||additions.length||mode==='farm'||sideGame){
+   // In a garden or a tank the result of the tap stays readable. The lobby
+   // marks the prize when the player comes home.
+   if(grew||additions.length){
     toast(grew?'★ Chibi lên cấp '+rank(user)+' · Xem quà trong Nhiệm vụ':'✓ Xong nhiệm vụ · Quà ở sảnh',mode==='farm'||!!sideGame)
    }
   }
@@ -748,7 +750,7 @@ export async function enterIsland(user,sendRoom){
    close();closeSideGame();
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
-   const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
+   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
