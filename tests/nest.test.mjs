@@ -4,6 +4,9 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
 import {sets,goals} from '../public/nest-treasure.js';
+import {eggs} from '../public/pet-traits.js';
+import {species} from '../public/aquarium.js';
+import {levels as guardLevels} from '../public/guard-data.js';
 import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
 import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
@@ -120,6 +123,9 @@ test('Guests ask, look around and pay with stars',()=>{
 
 test('Rare collections open one piece at a time, each at a harder goal',()=>{
  assert.equal(sets.length,10);
+ // No goal asks for more than the game holds.
+ const common=Object.values(items).filter(q=>q.level).length,most={kinds:common,stars:jobs.length*3,full:jobs.length,gleam:common,skins:walls.length+floors.length+openings.length,hero:50,pets:eggs.length,fish:species.length,garden:Infinity,guard:guardLevels.length};
+ for(const s of sets)for(const q of s.steps)assert.ok(q.need<=most[q.goal],s.name+' '+q.goal);
  for(const [i,s] of sets.entries()){
   assert.ok(s.ids.length===8&&s.steps.length===7&&s.steps.every(q=>goals[q.goal]&&q.need>0)&&s.ids.every(id=>items[id].style===s.style),s.name);
   assert.ok(!i||s.level>=sets[i-1].level,s.name);
