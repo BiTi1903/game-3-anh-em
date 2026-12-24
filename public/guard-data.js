@@ -59,7 +59,9 @@ export const field=numbers('games.guardField',{area:'games',title:'Vườn Hộ 
  windEvery:[15,'Lâu Đài Mây · gió nổi mỗi',{time:'s',min:3}],windLast:[6,'Lâu Đài Mây · mỗi cơn gió kéo dài',{time:'s',min:1}],windPower:[40,'Lâu Đài Mây · gió đổi tốc độ quái',{unit:'%',max:95}],
  eliteHealth:[80,'Quái tinh anh có thêm máu',{unit:'%',max:1000}],eliteSpeed:[45,'Quái tinh anh nhanh nhẹn đi nhanh hơn',{unit:'%',max:500}],eliteFrom:[11,'Quái tinh anh xuất hiện từ màn',{unit:'màn',min:1,max:80}],
  hardHealth:[45,'Chế độ Khó · quái thêm máu',{unit:'%',max:1000}],hardCrowd:[25,'Chế độ Khó · quái đông hơn',{unit:'%',max:500}],
- flower:[2000,'Giữ hoa · máu mỗi bông hoa quý',{unit:'máu',min:1}],whackTime:[50,'Đuổi chuột · thời gian một màn',{time:'s',min:10,max:300}],whackLives:[8,'Đuổi chuột · số củ được mất',{unit:'củ',min:1,max:20}],fog:[4,'Sương mù · số cột bị che',{unit:'cột',max:7}]
+ flower:[2000,'Giữ hoa · máu mỗi bông hoa quý',{unit:'máu',min:1}],whackTime:[50,'Đuổi chuột · thời gian một màn',{time:'s',min:10,max:300}],whackLives:[8,'Đuổi chuột · số củ được mất',{unit:'củ',min:1,max:20}],fog:[4,'Sương mù · số cột bị che',{unit:'cột',max:7}],
+ warn:[2,'Trùm nhắm ô trước khi ra đòn',{time:'s',step:.25,max:10}],rage:[45,'Trùm nổi giận khi máu còn dưới',{unit:'%',max:100}],windWarn:[5,'Lâu Đài Mây · báo trước hướng gió',{time:'s',max:60}],
+ shelter:[8,'Pet che chở cặp cây trong',{time:'s',step:.5}],runners:[3,'Màn 8-1 · số Chạy Bộ theo gió xuôi',{unit:'con',max:10}]
 });
 export const magic=numbers('games.guardMagic',{area:'games',title:'Vườn Hộ Vệ · Phép ở Vườn vô tận'},{
  dmg:[20,'Quả chín mọng · sát thương thêm',{unit:'%',max:1000}],hp:[25,'Vỏ dày · máu thêm',{unit:'%',max:1000}],sun:[25,'Trời trong · nắng thêm',{unit:'%',max:1000}],
@@ -104,9 +106,14 @@ export const bosses=[
  {name:'Nguyệt Thực',hp:16000,calls:['pot','ghost','drum','crab','giant'],trick:'eclipse',text:'Mở cổng trăng giữa vườn và hút bớt nắng.'},
  {name:'Bạch Tuộc Mực',hp:19000,calls:['pot','puffer','thief','snail'],trick:'ink',text:'Phun mực làm cây mờ mắt và gọi thủy triều dâng.'},
  {name:'Rồng Nham Thạch',hp:22500,calls:['shield','ember','drum','bear'],trick:'lava',text:'Phun lửa dọc một làn và đánh thức mọi miệng lửa.'},
- {name:'Vua Giông',hp:26000,calls:['dash','kite','witch','ghost','giant'],trick:'storm',text:'Gọi sét đánh ba cây mạnh nhất và nổi gió đẩy quái.'}
+ {name:'Vua Giông',hp:26000,calls:['dash','kite','witch','ghost','giant'],trick:'storm',text:'Nhắm ba cây mạnh nhất rồi gọi sét đánh. Nổi giận thì gọi thêm gió xuôi.'}
 ];
 for(const f of Object.values(foes))f.open=f.from+1;
+// Plants that answer a foe, shown while the team is chosen. Advice only.
+const answers={nibble:[0,2],pot:[5,10,7],dash:[2,1,6],shield:[10,5,6],frog:[2,1,12],balloon:[11,12,0],slime:[5,10,4],mini:[5,6,4],medic:[12,10,14],mole:[12,2,7],drum:[10,12,14],giant:[7,13,14],mud:[12,10,14],crab:[5,10,14],ghost:[10,12,5],puffer:[0,12,10],snail:[5,10,14],thief:[12,1,3],ember:[1,10,2],bear:[7,13,14],witch:[12,10,14],kite:[12,11,3]};
+const bossAnswers=[[2,0,7],[0,3,9],[10,5,3],[5,0,9],[3,14,5],[12,14,9],[1,14,9],[14,12,9]];
+for(const [k,f] of Object.entries(foes))f.beat=answers[k];
+bosses.forEach((b,i)=>b.beat=bossAnswers[i]);
 table('games.guardFoes',{area:'games',title:'Vườn Hộ Vệ · Quái',name:f=>f.name},foes,{
  open:['Xuất hiện từ màn',f=>f.from===99?null:{unit:'màn',min:1,max:80}],hp:['Máu',{min:1}],armor:['Giáp',{}],shield:['Khiên',{}],
  speed:['Tốc độ',{unit:'ô/giây',step:.005,min:.01,max:5}],bite:['Sức ăn',{}],cost:['Độ hiếm trong đợt',{step:.1,min:.1,max:100,note:'Số lớn thì mỗi đợt ra ít con hơn.'}]
@@ -130,7 +137,7 @@ export const modes={
  plain:{name:'Giữ vườn',goal:'Chặn hết các đợt quái'},
  cart:{name:'Xe hàng',goal:'Trồng cây xe chở tới',text:'Xe chở cây tới tận tay. Không cần nắng.'},
  roll:{name:'Lăn bí',goal:'Lăn bí trúng quái',text:'Đặt bí ở hai cột đầu cho lăn vào quái. Bí nảy sang làn khác sau mỗi cú trúng.'},
- stock:{name:'Kho nắng',goal:'Dùng khéo số nắng có sẵn',text:'Có sẵn một kho nắng lớn và không có thêm. Trồng thật khéo.'},
+ stock:{name:'Kho nắng',goal:'Dùng khéo số nắng có sẵn',text:'Chỉ có số nắng này, không có thêm. Hướng dương nghỉ, Sen nguyệt chỉ ru ngủ. Nhổ cây lấy lại một phần nắng.'},
  boss:{name:'Đấu trùm',goal:'Hạ trùm của khu vườn'},
  fog:{name:'Sương mù',goal:'Giữ vườn trong sương',text:'Sương che các cột ngoài. Hướng dương, Thanh long và Quả phượng soi sáng quanh mình.'},
  keep:{name:'Giữ hoa quý',goal:'Không để mất bông hoa nào',text:'Ba bông hoa quý nằm sát nhà. Mất một bông là thua.'},
@@ -146,7 +153,7 @@ const special={4:'cart',12:'whack',14:'roll',17:'stock',22:'keep',24:'cart',32:'
 export const levelName=i=>(1+Math.floor(i/perWorld))+'-'+(1+i%perWorld);
 export const levels=Array.from({length:levelCount},(_,i)=>{
  const w=Math.floor(i/perWorld),mode=i%perWorld===perWorld-1?'boss':special[i]||'plain';
- return {mode:modeKeys.indexOf(mode),waves:mode==='roll'?7+Math.max(0,w-1):mode==='boss'||mode==='whack'?1:Math.min(w>4?12:11,4+Math.floor(i%perWorld*.6)+w),crowd:mode==='keep'?85:100,health:100,sun:mode==='keep'?w===4?600:350:0,rest:19,foes:0}
+ return {mode:modeKeys.indexOf(mode),waves:mode==='roll'?7+Math.max(0,w-1):mode==='boss'||mode==='whack'?1:Math.min(w>4?12:11,4+Math.floor(i%perWorld*.6)+w),crowd:mode==='keep'?85:i===73?90:100,health:100,sun:mode==='keep'?w===4?600:350:0,rest:19,foes:0}
 });
 table('games.guardLevels',{area:'games',title:'Vườn Hộ Vệ · Từng màn',note:'Sửa bằng hình ở mục Vườn Hộ Vệ trên menu.',name:(_,i)=>'Màn '+levelName(+i)},levels,{
  mode:['Kiểu màn',{choices:modeKeys.map(k=>modes[k].name)}],waves:['Số đợt',{unit:'đợt',min:1,max:30}],crowd:['Độ đông',{unit:'%',min:10,max:500}],health:['Máu quái',{unit:'%',min:10,max:1000}],
@@ -154,6 +161,12 @@ table('games.guardLevels',{area:'games',title:'Vườn Hộ Vệ · Từng màn'
  foes:['Quái trong màn',{max:2**foeKeys.length-1,flags:foeKeys.map(k=>foes[k].name),none:'Tự chọn theo mốc xuất hiện'}]
 });
 export const levelMode=i=>modeKeys[levels[i]?.mode]||'plain';
+
+// Two levels carry a small scene of their own while they are plain ones.
+// gale: runners come with the first fair wind. split: a kite in one lane and a
+// witch in another at the same time. lend: a pet skill for who has none like it.
+const scenes={70:{gale:true},73:{split:true,lend:'expedition'}};
+export const sceneOf=i=>levelMode(i)==='plain'&&scenes[i]||{};
 
 // Two crops side by side make each other stronger.
 export const combos=[
@@ -180,7 +193,7 @@ export const charms=[
  {name:'Cỏ bốn lá',key:'dig',open:30,value:100,unit:'%',text:v=>'Nhổ cây lấy lại '+v+'% nắng.'},
  {name:'Vỏ gỗ sồi',key:'hp',open:35,value:20,unit:'%',text:v=>'Cây thêm '+v+'% máu.'},
  {name:'Phân bón vàng',key:'dmg',open:40,value:10,unit:'%',text:v=>'Cây gây thêm '+v+'% sát thương.'},
- {name:'Còi cứu hộ',key:'guard',open:50,value:35,unit:'giây',text:v=>'Pet canh làn đầu tiên lao ra sẽ quay lại sau '+v+' giây.'},
+ {name:'Còi cứu hộ',key:'guard',open:50,value:35,unit:'giây',text:v=>'Pet canh làn đầu tiên lao ra sẽ quay lại sau '+v+' giây. Sao canh làn vẫn mất.'},
  {name:'Mây hồng',key:'sky',open:55,value:40,unit:'%',text:v=>'Nắng rơi từ trời thêm '+v+'%.'},
  {name:'Dải ruy băng',key:'combo',open:60,value:60,unit:'%',text:v=>'Cây hợp sức mạnh thêm '+v+'%.'},
  {name:'Kính ngắm',key:'boss',open:70,value:20,unit:'%',text:v=>'Trùm và quái tinh anh chịu thêm '+v+'% sát thương.'}
@@ -217,7 +230,7 @@ export const elites={swift:'Nhanh nhẹn',thick:'Dày vỏ',mend:'Tự hồi má
 // A pet's farm skill decides what it does here. Rarity and growth add strength.
 export const petPowers={
  cook:{name:'Bếp lửa',text:'Đốt làn đông quái nhất.'},
- order:{name:'Mưa nắng',text:'Tặng ngay một túi nắng.'},
+ order:{name:'Mưa nắng',text:'Tặng ngay một túi nắng. Ở màn Kho nắng thì hồi ngay mọi thẻ cây.'},
  grow:{name:'Thúc cây',text:'Mọi cây ra đòn nhanh gấp đôi trong ít giây.'},
  bounty:{name:'Bữa tiệc',text:'Hồi máu cho cả vườn.'},
  pearl:{name:'Bong bóng',text:'Nhốt mọi quái trong bong bóng ít giây.'},

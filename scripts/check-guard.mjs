@@ -26,9 +26,9 @@ async function open(t,viewport,save={}){
 }
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/'+name+'.png'});
-async function bed(page,row,col){
+async function bed(page,row,col,open){
  const box=await page.locator('.gdStage').boundingBox();
- const {ox,oy,cw,ch}=lawn(box.width,box.height);
+ const {ox,oy,cw,ch}=lawn(box.width,box.height,open);
  return [box.x+ox+(col+.5)*cw,box.y+oy+(row+.5)*ch]
 }
 // Names the parts that stick out of the screen or hide some of their own words.
@@ -43,18 +43,19 @@ test('A new player wins the first level by touch and keeps the reward',async t=>
  await snap(p,'home-new');
  assert.match(await p.textContent('.gdPlay'),/1-1/);
  await p.locator('.gdNode.next').tap({force:true});
- await p.locator('[data-do=start]').tap();
- await p.waitForFunction(()=>document.querySelector('.gdSun b').textContent==='150');
+ // The first level has nothing to choose, it opens straight on the lawn.
+ await p.waitForFunction(()=>document.querySelector('.gdSun b')?.textContent==='150');
+ assert.equal(await p.locator('.gdCards .lead').getAttribute('data-slot'),'0');
  await p.locator('[data-do=speed]').tap();
  // Tap a card then a bed, and tap the sun as it falls.
  await p.locator('[data-slot="0"]').tap();
- await p.touchscreen.tap(...await bed(p,2,0));
+ await p.touchscreen.tap(...await bed(p,2,0,3));
  await p.waitForFunction(()=>Number(document.querySelector('.gdSun b').textContent)<=100);
  const wants=[[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3]];let done=0;
  for(let i=0;i<260&&await p.locator('.gdCover').isHidden();i++){
   const {sun,ready}=await p.evaluate(()=>({sun:Number(document.querySelector('.gdSun b').textContent),ready:/none|scaleY\(0\)|^$/.test(document.querySelector('[data-slot="1"] em').style.transform)}));
   if(sun>=100&&ready&&wants[done]){
-   await p.locator('[data-slot="1"]').tap();await p.touchscreen.tap(...await bed(p,...wants[done]));done++
+   await p.locator('[data-slot="1"]').tap();await p.touchscreen.tap(...await bed(p,...wants[done],3));done++
   }
   if(i===60)await snap(p,'play-first');
   await p.waitForTimeout(220)
@@ -79,8 +80,14 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
   await p.locator('.gdWorlds [data-world="5"]').tap();assert.ok(await p.locator('.gdHard [data-hard="1"]').isDisabled());
   await p.locator('.gdWorlds [data-world="4"]').tap();assert.ok(await p.locator('.gdHard [data-hard="1"]').isEnabled());
   await p.locator('.gdNode[data-level="46"]').tap({force:true});
-  await p.locator('[data-charm="0"]').tap();assert.deepEqual((await saved(p)).guard.kit,[0]);
-  await snap(p,name+'-team');
+  // The team stays pinned: a card is swapped in place, without scrolling back.
+  assert.deepEqual(await outside(p,'.gdTray,.gdDeck button'),[],'tray');assert.equal(await p.locator('.gdDeck button').count(),8);
+  const deck=()=>p.locator('.gdDeck button').evaluateAll(l=>l.map(b=>b.getAttribute('aria-label')));
+  const was=await deck(),spare=p.locator('[data-pick][aria-pressed=false]:enabled').first(),plant=(await spare.getAttribute('aria-label')).split(',')[0];
+  await spare.tap();assert.deepEqual((await deck()).map(l=>l.replace('Thay ','')),was);
+  await p.locator('[data-deck="7"]').tap();assert.match((await deck())[7],new RegExp('^'+plant));assert.deepEqual((await deck()).slice(0,7),was.slice(0,7));
+  await p.locator('[data-part=charms]').tap();await p.locator('[data-charm="0"]').tap();assert.deepEqual((await saved(p)).guard.kit,[0]);
+  await p.locator('[data-part=plants]').tap();await snap(p,name+'-team');
   assert.deepEqual(await outside(p,'.gdHead,.gdGo'),[],'team');
   await p.locator('[data-do=start]').tap();
   await p.waitForFunction(()=>document.querySelector('.gdSun b').textContent==='475');
