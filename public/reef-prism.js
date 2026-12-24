@@ -37,7 +37,7 @@ const ramp=(...colors)=>{const list=colors.map(tone);return k=>flow(list,k)};
 
 // Every piece lands in one set of arrays: no scene, no materials to merge.
 // `small`: 0 close up, 1 on a phone, 2 for a swimmer of a crowded school.
-function clay(small){
+export function clay(small){
  const tiny=small>1;
  const P=[],N=[],C=[],I=[];
  function surface(nu,nv,at,color,{round:closed=false,both=false,flip=false}={}){
