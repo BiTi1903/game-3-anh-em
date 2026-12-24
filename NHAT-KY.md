@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Sảnh: nhà kính không còn bị nút che
+
+Trên màn ngang (máy tính và điện thoại xoay ngang), nút "Chơi chung", "Chọn trò", "Tạo phòng" đè lên biển nhà kính và mái nhà chồng lên nhãn Đảo San Hô. Sửa trong `public/lobby-home.css`.
+
+- Nhà kính đứng ngay trên cụm nút, dù cụm cao bao nhiêu (trước đây chừa một khoảng cố định).
+- Máy tính: nhà kính đứng thấp gần nhân vật, Đảo San Hô treo cao phía ngoài, đối xứng với hai đảo bên trái.
+- Màn thấp (điện thoại xoay ngang): nhà kính nhỏ hơn và biển chỉ còn màn chơi, ví dụ "Tiếp tục 1-5". Mục tiêu và quà xem trong Vườn Hộ Vệ.
+- Điện thoại dọc và máy tính bảng dọc: biển không còn chạm mép phải.
+- Sửa lỗi có sẵn: sau khi thoát Vườn Hộ Vệ, cả sảnh đôi lúc bị trôi lên và mất thanh trên cùng (`overflow:clip`).
+- Kiểm thử: thêm một bài vào `scripts/check-guard.mjs`. Đạt `check-guard` và `check-islands`.
+- Chưa kiểm tra: điện thoại thật, Safari, app Android, phòng đông người. Người mới còn dòng mục tiêu trên màn rất thấp thì mái nhà kính vẫn chạm nút Chat một chút.
+
 ## 24/12/2026 · Sửa theo review sau cập nhật: ba đảo, sảnh, Vườn Hộ Vệ (PR 49)
 
 Làm hết mục ưu tiên 1 và 2 của bản review. Mục 3 là đo cân bằng và thử với người thật nên chưa làm, không đổi chỉ số quái hay phần thưởng nào.
