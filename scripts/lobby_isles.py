@@ -2,7 +2,8 @@
 
 Everything shares one sun, one camera angle and one set of helpers, so the
 pictures belong together. The sky is painted by lobby_sky.py. Run with Python and the bpy package, or Blender 5.3.1:
-  python3 scripts/lobby_isles.py [garden pets reef terrace]
+  python3 scripts/lobby_isles.py [garden pets reef terrace house mark0 ... mark7]
+house is the greenhouse of Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
 SCALE multiplies the size in pixels, SAMPLES the quality, OUT is the folder.
 """
 import math as m
@@ -15,7 +16,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector, noise
 
-ALL = ('garden', 'pets', 'reef', 'terrace')
+ALL = ('garden', 'pets', 'reef', 'terrace', 'house', *(f'mark{i}' for i in range(8)))
 names = [a for a in sys.argv[1:] if a in ALL] or ALL
 scale = float(os.getenv('SCALE', 1))
 samples = int(os.getenv('SAMPLES', 48))
@@ -46,8 +47,8 @@ def smooth(a, b, x):
 class Pile:
     """Collects shapes and hands them to Blender as one mesh per material."""
 
-    def __init__(self, rough=.75, flat=False, glow=0, soft=0, gloss=0):
-        self.settings = rough, flat, glow, soft, gloss
+    def __init__(self, rough=.75, flat=False, glow=0, soft=0, gloss=0, alpha=1):
+        self.settings = rough, flat, glow, soft, gloss, alpha
         self.v, self.f, self.c, self.n, self.size = [], [], [], [], 0
 
     def add(self, verts, faces, colors, normals=None):
@@ -63,7 +64,7 @@ class Pile:
     def build(self):
         if not self.v:
             return
-        rough, flat, glow, soft, gloss = self.settings
+        rough, flat, glow, soft, gloss, alpha = self.settings
         data = bpy.data.meshes.new('Pile')
         data.from_pydata(np.concatenate(self.v).tolist(), [], [list(map(int, f)) for f in self.f])
         layer = data.color_attributes.new('Paint', 'FLOAT_COLOR', 'POINT')
@@ -82,6 +83,8 @@ class Pile:
         shader.inputs['Roughness'].default_value = rough
         shader.inputs['Specular IOR Level'].default_value = .5 if gloss else .15
         shader.inputs['Coat Weight'].default_value = gloss
+        if alpha < 1:
+            shader.inputs['Alpha'].default_value = alpha
         if soft:
             shader.inputs['Subsurface Weight'].default_value = soft
             shader.inputs['Subsurface Radius'].default_value = (.3, .3, .3)
@@ -656,6 +659,151 @@ def terrace():
         flowers((x, 3.55+rnd.uniform(-.2, .1), 0), color, 7, .3, .25, .085)
 
 
+def cone(at, radius, tall, low, top, seg=32):
+    lathe(solid, at, [(0, 0, low), (radius, 0, low), (radius*.94, .03, low), (.02, tall, top), (0, tall, top)], seg=seg)
+
+
+def house():
+    """A glass house on a stone step, full of plants, with an empty sign beside it."""
+    ball(solid, (0, .1, -.06), (1.6, 1.15, .14), 'e8d6b2', low='b9a17a', square=.5, seg=48)
+    w, d, wall, top = 1.0, .72, 1.05, 1.86
+    box(solid, (0, .1, .16), (2*w+.14, 2*d+.14, .3), 'd98f6a', soft=.1)
+    for i in range(8):
+        box(solid, (-w-.01+i*.29, -.66+.0, .2), (.26, .06, .11), mix('c97a56', 'eaa984', rnd.random()), soft=.2)
+    # Plants inside, seen through the panes
+    for x, y, z, r in ((-.6, .2, .74, .34), (.6, .25, .78, .36), (-.12, .45, 1.1, .4), (.3, .5, .95, .3), (-.78, -.2, .5, .2), (.78, -.2, .5, .2)):
+        leaves(leaf, [((x, y, z), r), ((x+.1, y-.08, z-.2), r*.8)], 420, .12, GREEN)
+    for x, y, z, color in ((-.75, -.3, .82, 'ff5f8f'), (-.5, -.2, .98, 'ffc21f'), (.72, -.3, .86, 'ff5f8f'), (.84, -.4, .56, 'ffffff'), (.5, -.2, 1.02, 'ff8a2b'), (-.84, -.4, .56, 'ff8a2b'), (-.15, 0, 1.36, 'ff5f8f'), (.2, 0, 1.25, 'ffc21f')):
+        flower(petals, (x, y, z), color, .15)
+    # Frame
+    white = 'fffaf0'
+    def bar(a, b, r=.036):
+        tube(wood, [a, b], r, white, seg=8)
+    y0, y1 = .1-d, .1+d
+    # The gable looks at the player, so the house keeps its shape when it is small.
+    def slope(x):
+        return wall+(top-wall)*(1-abs(x)/w)
+    for y in (y0, y1):
+        for x in (-w, -.62, .62, w):
+            bar((x, y, .3), (x, y, slope(x)))
+        for s in (-1, 1):
+            bar((s*w*1.07, y, wall-.07), (0, y, top+.03), .055)
+        bar((-w, y, wall), (w, y, wall), .04)
+        bar((0, y, wall), (0, y, top))
+    for s in (-1, 1):
+        bar((s*.31, y0-.02, 0), (s*.31, y0-.02, wall), .05)
+        bar((s*w, y0, .66), (s*.31, y0, .66), .026)
+        box(glass, (s*.65, y0+.02, .66), (.66, .02, .7), 'cdf1fb', soft=.05)
+        for t in (0, .5, 1):
+            x, h = s*w*(1-t), wall+(top-wall)*t
+            bar((x, y0, h), (x, y1, h))
+        glass.add(((s*w, y0, wall), (s*w, y1, wall), (0, y1, top), (0, y0, top)), [[0, 1, 2, 3]], 'd8f6ff')
+    glass.add(((-w, y0, wall), (w, y0, wall), (0, y0, top)), [[0, 1, 2]], 'd8f6ff')
+    # Highlights that make the panes read as glass
+    for x, h, tall in ((-.86, .8, .16), (.72, .8, .16), (-.42, 1.1, .3), (.18, 1.12, .36)):
+        shine.add(((x, y0-.03, h), (x+.07, y0-.03, h), (x+.07+tall*.5, y0-.03, h+tall), (x+tall*.5, y0-.03, h+tall)), [[0, 1, 2, 3]], 'ffffff')
+    # Door, half open, with a warm light inside
+    box(wood, (0, y0-.02, .52), (.54, .05, 1.0), '4c9f8c', soft=.12)
+    box(glass, (0, y0-.06, .7), (.34, .04, .46), 'cdf1fb', soft=.12)
+    ball(shiny, (.2, y0-.09, .46), .035, 'ffd75c', seg=10)
+    ball(glow, (0, y0, top+.12), .1, 'ffd75c', seg=18)
+    for s in (-1, 1):
+        lathe(solid, (s*.52, y0-.28, 0), [(.12, 0, 'c96a42'), (.17, .22, 'e58a5c'), (.19, .22, 'f09a6c'), (.19, .28, 'f09a6c'), (.14, .28, '6b4226'), (0, .28, '6b4226')], seg=24)
+        leaves(leaf, [((s*.52, y0-.28, .42), .19)], 240, .1, GREEN)
+        flower(petals, (s*.52-.05, y0-.45, .5), 'ff7fa3' if s < 0 else 'ffd23f', .085)
+        flower(petals, (s*.52+.09, y0-.44, .4), 'ffffff', .07)
+        flowers((s*1.32, y0+.05, .02), 'ff8fae' if s < 0 else 'ffcf45', 6, .16, .2, .085)
+
+
+def base(low='d8c49a', top='f4e6c4'):
+    ball(solid, (0, 0, -.06), (1.0, .72, .13), top, low=low, square=.7, seg=40)
+    blades(grass, np.column_stack([rng.normal(0, .55, 700), rng.normal(0, .34, 700)-.08, np.full(700, .02)]), .1, ('5a9c34', 'a9d24c'), .7, .2)
+
+
+def mark0():
+    base()
+    windmill(0, .05, .88)
+
+
+def mark1():
+    base()
+    for i in range(3):
+        r, z = .62-.13*i, .06+.62*i
+        box(solid, (0, 0, z+.2), (r*1.25, r*1.0, .42), 'fff3ec', soft=.08)
+        for x in (-1, -.34, .34, 1):
+            tube(wood, [(x*r*.6, -r*.52, z), (x*r*.6, -r*.52, z+.42)], .035, 'd4668f')
+        lathe(solid, (0, 0, z+.4), [(r*1.25, .06, '8f2f58'), (r*1.3, .02, 'b0456f'), (r*.75, .16, 'c9588a'), (r*.45, .3, 'e07aa6'), (0, .3, 'e07aa6')], seg=4, turn=(0, 0, m.pi/4))
+    ball(shiny, (0, 0, 2.12), (.06, .06, .16), 'ffd34d')
+    tree((.72, -.1, 0), .5, PINK, count=900)
+
+
+def mark2():
+    base()
+    for j in range(10):
+        a = j*2*m.pi/10
+        ball(shiny, (.34*m.cos(a), .3*m.sin(a), .62), (.42, .4, .6), 'f7913a', low='c4551c')
+    tube(wood, [(0, 0, 1.15), (.03, 0, 1.36), (.18, 0, 1.52)], [.1, .07, .05], '5f8a35')
+    ball(wood, (0, -.62, .34), (.2, .12, .34), '7a3d1a', square=.6)
+    for s in (-1, 1):
+        ball(glow, (s*.42, -.52, .72), (.12, .08, .14), 'ffd97a')
+        ball(shiny, (s*.8, -.35, .16), (.2, .18, .17), 'f7a03a', low='c4551c')
+
+
+def mark3():
+    base('8db4cc', 'e6f5fc')
+    for x, y, r, tall in ((-.1, .1, .82, 1.75), (.5, -.05, .5, 1.0), (-.62, -.1, .42, .78)):
+        lathe(rock, (x, y, 0), [(r, 0, '7fa6c4'), (r*.72, tall*.35, '8fb6d2'), (r*.42, tall*.62, 'a9cbe2'), (r*.44, tall*.62, 'ffffff'), (r*.2, tall*.84, 'ffffff'), (.01, tall, 'ffffff')], seg=9, wave=lambda a, z: .1*np.sin(a*3+z*4))
+    ball(solid, (.1, -.55, .2), .22, 'ffffff', low='cfe6f3')
+    ball(solid, (.1, -.57, .5), .15, 'ffffff', low='cfe6f3')
+    tube(solid, [(.1, -.7, .5), (.1, -.82, .48)], [.03, .008], 'ff8a2b')
+
+
+def mark4():
+    base('6a5aa8', 'c9bcf0')
+    lathe(solid, (0, 0, 0), [(.42, 0, '4b3f94'), (.33, .3, '6a5bc0'), (.3, 1.25, '7a6bd0'), (.42, 1.32, '8f7be0'), (.42, 1.42, '8f7be0'), (.3, 1.42, '5a4bb0')])
+    cone((0, 0, 1.42), .5, .72, '3b2f8c', '6d5fd0')
+    for x, z in ((0, .45), (-.12, .95), (.14, .95)):
+        ball(glow, (x, -.31, z), (.07, .05, .11), 'ffe28a')
+    ball(glow, (0, 0, 2.2), .12, 'ffe27a')
+    ball(glow, (.62, -.1, 1.72), .2, 'fff1c0')
+
+
+def mark5():
+    base('d8b878', 'f7e6b4')
+    for x, y, r in ((-.6, -.2, .22), (.58, -.3, .2), (.35, -.5, .13), (-.3, -.5, .15)):
+        ball(rock, (x, y, .1), (r*1.2, r, r*.8), 'b8a48c', seg=9)
+    lathe(solid, (0, 0, 0), [(.44-.045*i-.02*k, .28*i+.28*k, ('ffffff', 'f0604c')[i % 2]) for i in range(5) for k in (0, 1)])
+    lathe(solid, (0, 0, 1.4), [(.34, 0, '3f6f8c'), (.34, .07, '3f6f8c'), (.2, .07, '3f6f8c')])
+    ball(glow, (0, 0, 1.6), (.17, .17, .2), 'ffe08a')
+    for i in range(6):
+        a = i*m.pi/3
+        tube(wood, [(.2*m.cos(a), .2*m.sin(a), 1.45), (.2*m.cos(a), .2*m.sin(a), 1.82)], .018, '3f6f8c')
+    cone((0, 0, 1.8), .32, .32, 'c23c2c', 'f0604c')
+    leaves(leaf, [((.75, .1, .2), .22)], 260, .1, GREEN)
+
+
+def mark6():
+    base('5a3a36', 'a8867a')
+    lathe(rock, (0, .05, 0), [(.95, 0, '5e3438'), (.66, .45, '6f4144'), (.42, .95, '83504c'), (.31, 1.3, '9a6257'), (.24, 1.3, 'ffb03d'), (0, 1.2, 'ffd34d')], seg=13, wave=lambda a, z: .07*np.sin(a*5+z*3))
+    ball(glow, (0, .05, 1.27), (.25, .24, .07), 'ffa02e')
+    for a, long in ((-1.75, .95), (-1.2, .6), (-2.3, .5)):
+        tube(glow, [((.27+t*.62*long)*m.cos(a), .05+(.27+t*.62*long)*m.sin(a), 1.28-t*1.1*long) for t in (0, .35, .7, 1)], [.08, .07, .08, .1], 'ff8a2b')
+    for x, z, r in ((0, 1.6, .16), (.14, 1.85, .22), (-.04, 2.12, .26)):
+        ball(fluff, (x, .1, z), r, 'f3dcd8', low='c79a98')
+
+
+def mark7():
+    for x, y, z, r in ((-.7, 0, .02, .36), (-.25, -.25, 0, .42), (.3, -.22, .0, .44), (.75, 0, .02, .34), (0, .2, .05, .5)):
+        ball(fluff, (x, y, z), (r, r*.8, r*.62), 'ffffff', low='bcc8f4')
+    box(solid, (0, .1, .55), (1.0, .5, .7), 'f7efff', soft=.08)
+    for x, tall, r in ((-.52, 1.15, .19), (.52, 1.15, .19), (0, 1.55, .24)):
+        lathe(solid, (x, .1, .15), [(r, 0, 'e6daf7'), (r, tall, 'fffaff'), (r*1.15, tall, 'fffaff'), (r*1.15, tall+.06, 'fffaff')])
+        cone((x, .1, .2+tall), r*1.35, .5, 'e76fae', 'ffa9d4')
+        ball(shiny, (x, .1, .74+tall), .05, 'ffd34d', seg=12)
+        ball(solid, (x, .1-r, tall-.1), (.06, .04, .1), '8a78d0')
+    ball(wood, (0, -.14, .42), (.15, .06, .25), 'a06a9c', square=.6)
+
+
 def sun(strength, color, soft):
     bpy.ops.object.light_add(type='SUN')
     lamp = bpy.context.object
@@ -668,6 +816,8 @@ FRAMES = {
     'garden': (512, 512, 4.55, 23, (0, 0, .28)),
     'pets': (512, 512, 4.55, 23, (0, 0, .14)),
     'reef': (512, 512, 4.55, 23, (0, 0, .28)),
+    'house': (384, 300, 3.6, 20, (0, 0, .82)),
+    **{f'mark{i}': (200, 200, 2.75, 18, (0, 0, .98)) for i in range(8)},
     'terrace': (1920, 640, 16, 22, (0, 0, 0)),
 }
 
@@ -678,9 +828,9 @@ for name in names:
     lawn, grass, leaf, petals = Pile(.9), Pile(.85), Pile(.8), Pile(.6)
     pile_inner, rock, solid, wood = Pile(.95), Pile(.9, True), Pile(.6), Pile(.75)
     shiny, fluff, glow, paving = Pile(.3, gloss=.35), Pile(.8, soft=.15), Pile(.5, glow=1.4), Pile(.7)
-    water = Pile(.12, gloss=.5)
+    water, glass, shine = Pile(.12, gloss=.5), Pile(.1, gloss=.4, alpha=.3), Pile(.2, True, .5, alpha=.45)
     globals()[name]()
-    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water):
+    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine):
         pile.build()
     wide, high, units, angle, target = FRAMES[name]
     scene = bpy.context.scene
@@ -704,5 +854,5 @@ for name in names:
     scene.render.image_settings.file_format = 'WEBP'
     scene.render.image_settings.color_mode = 'RGBA'
     scene.render.image_settings.quality = 52 if name == 'terrace' else 74
-    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'isle-{name}.webp'))
+    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('hous', 'mark') else f'isle-{name}.webp'))
     bpy.ops.render.render(write_still=True)

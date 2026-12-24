@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Vườn Hộ Vệ: hai dạng cây, cốt truyện, nhà kính ở sảnh, Viễn chinh (PR 43)
+
+Làm giai đoạn 4 và 5 của bản review.
+
+- **Hai dạng của cây** (`forms` trong `public/guard-data.js`, luật trong `public/guard-rules.js`): thắng trùm vườn 5, 6, 7, 8 lần lượt mở hai dạng của Sen trắng, Cà rốt, Bí vàng, Quả phượng. Dạng nào cũng có mặt yếu. Sen Bão đẩy xa ở một làn, Sen Sương đẩy yếu ở ba làn và làm chậm. Cà Rốt Xiên trúng hai quái, Cà Rốt Liên Thanh bắn nhanh nhưng gần. Bí Gai làm quái cắn bị đau, Bí Đá nhiều máu nhưng hồi thẻ lâu. Phượng Xòe quét ba làn, Phượng Rực dồn một làn. Đổi miễn phí ở mục Dạng khi chọn đội.
+- **Mượn cây mới**: màn ngay sau khi mở một cây, cây đó được nâng tạm lên cấp trung bình của đội.
+- **Cốt truyện** (`chapters`): Pet của người chơi kể tám chương. Mỗi trùm giữ ánh sáng của một nơi trên đảo, hạ trùm thì nơi đó sáng lại. Chạm công trình trên bản đồ để đọc lại.
+- **Nhà kính ở sảnh** (`#greenhouse`, `public/guard-door.js` là tệp mới): biển ghi màn đang chơi, mục tiêu và phần thưởng kế tiếp, phía sau là công trình vừa sáng lại. Chạm là tới thẳng màn đó, nút Quay lại về sảnh. Chỉ hiện khi tính năng đã mở. Lối vào trong Chọn trò giữ nguyên.
+- **Thử thách ngày**: mọi người cùng vườn, cùng sáu cây cấp 3, cùng Pet, không bùa, không dạng riêng. Kết quả ghi thời gian, số cây mất và lần tốt nhất trong ngày trên máy đó. Chưa có bảng xếp hạng chung.
+- **Viễn chinh**: mở khi thắng 20 màn. Năm chặng liền nhau ở năm khu vườn, Pet canh làn, giọt sao và phép giữ qua các chặng. Sau mỗi chặng chọn một trong ba món: hai món giúp sức hoặc Rương hạt giống, rương chỉ nhận được nếu thắng chặng sau. Quái mạnh dần theo số vườn đã thắng. Rời giữa trận là hết chuyến, nghỉ ở màn chọn đội thì đi tiếp được khi chưa tải lại trang.
+- Chín hình mới (nhà kính và tám công trình) dựng bằng `scripts/lobby_isles.py`.
+- Số mới sửa được trong admin: Dạng của cây, Mở dạng của cây, Thử thách ngày, Viễn chinh, và thưởng Viễn chinh. Bản lưu có thêm `guard.forms` và `guard.trek`. Trang cũ chưa tải lại vẫn lưu được.
+- Máy chơi thử: đủ 80 màn Thường. 34 lượt màn khó dần ở ba vườn cuối, mỗi dạng thắng 29 đến 33 lượt, dạng gốc 29 đến 33 (đo lại sau PR 45). Thử thách ngày thắng 28 trên 30 ngày. Viễn chinh: cây cấp 1 qua khoảng 2 chặng, cây cấp 8 thường đi hết 5 chặng.
+- Chưa kiểm tra: người chơi thật, điện thoại thật, iPhone, ứng dụng Android, sảnh khi đang trong phòng nhiều người. Không thay APK.
+
 ## 24/12/2026 · Đặt lại mật khẩu bằng mã do chủ game cấp (PR 42)
 
 Từ PR 31, người chưa lưu mã khôi phục mà quên mật khẩu thì không vào lại được. Đã thử từng cách trên máy chủ cục bộ: đăng nhập, đăng ký lại tên cũ, khôi phục không có mã, đều bị từ chối, và trang admin không có mục đặt lại.
