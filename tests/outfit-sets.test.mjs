@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buySet,wearingSet,setCount,outfitSet} from '../public/outfit-sets.js';
+import {buySet,wearingSet,setCount,outfitSet,tierOfSet,hasCoreLook} from '../public/outfit-sets.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
 import {priceOf,lookFor} from '../public/closet.js';
@@ -103,5 +103,19 @@ test('Every outfit builds in both render modes with finite animation transforms'
    s.clear(model.a);model.a.removeFromParent()
   }
   s.dispose(scene)
+ }
+});
+test('An old set never costs more than a Hào Quang set, and Dạ Hội keeps its first wings',()=>{
+ for(const hero of [0,1]){
+  const price=i=>outfitSet(player({hero}),i).price,tier=i=>tierOfSet(i,hero);
+  const top=Array.from({length:setCount},(_,i)=>i).filter(i=>tier(i)===5).map(price);
+  for(let i=0;i<setCount;i++)if(tier(i)<5)assert.ok(price(i)<Math.min(...top),i+' '+price(i));
+  // Bought while the wings were shared with Ngọc Lan: still complete.
+  const user=player({hero}),first=outfitSet(user,1),wings='28:'+(13+hero);
+  assert.equal(first.missing.length,6);assert.ok(!first.missing.includes(wings));
+  user.purchases=first.missing.map(k=>k.startsWith('28:')?wings:k);
+  const pack=outfitSet(user,1);
+  assert.deepEqual(pack.missing,[]);assert.equal(pack.look[28],13+hero);
+  assert.ok(wearingSet(pack.look)&&hasCoreLook(pack.look));assert.ok(wearingSet(first.look))
  }
 });
