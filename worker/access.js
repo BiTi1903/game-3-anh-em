@@ -53,6 +53,13 @@ export async function allowAttempt(db,key,ip,limit=15,window=300000){
  return row.hits<=limit?bucket:null
 }
 
+// A code the owner gives to a player who forgot the password. Only a keyed hash
+// is stored. It includes the current verifier, so any password change voids it.
+export const resetLife=24*3600000;
+const resetLetters='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const newResetCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>resetLetters[n&31]).join('');
+export const resetHash=(key,id,verifier,code)=>mac(key,'reset-code:'+id+':'+verifier+':'+code);
+
 // Store only a salted password verifier in its own column, never in saved game data.
 export async function passwordDigest(password,salt=asHex(crypto.getRandomValues(new Uint8Array(16))),iterations=600000){
  const source=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
