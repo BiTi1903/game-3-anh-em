@@ -215,7 +215,7 @@ export function renderFood(el,d,cooked=false){
   g.globalAlpha=1
  }
  if(d.sticker){oval(0,405,82,82,'#fff9d7','#da7347',7);oval(0,405,72,72,null,'#ffbb74',3);piece(d.sticker,0,405,1.6)}
- if(d.label){box(-125,488,250,56,24,'#fff7d6','#d85c3a',4);g.fillStyle='#722e37';g.textAlign='center';g.font='32px Nunito';g.fillText(d.label,0,527,224)}
+ if(d.label){box(-125,488,250,56,24,'#fff7d6','#d85c3a',4);g.fillStyle='#722e37';g.textAlign='center';g.font='850 32px Nunito';g.fillText(d.label,0,527,224)}
  for(const sticker of d.stickers)piece(sticker.k,sticker.x,sticker.y,sticker.size,sticker.a)
  box(-167,240,25,234,17,'#fff7');box(-145,492,16,65,9,'#fffc');box(142,294,10,115,6,'#fffb');
  g.restore();

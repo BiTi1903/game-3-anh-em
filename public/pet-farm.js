@@ -1,4 +1,4 @@
-import {time,timer,button,updateTimers,span} from './farm-controls.js';
+import {time,timer,brief,button,updateTimers,span} from './farm-controls.js';
 import {paintPlots,cropPicture} from './garden-plots.js';
 import {careCard,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js';
 import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js';
@@ -892,7 +892,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const income=!stars?'':stars+' sao'+(stars>=most?' · Đầy':'');
   if(ready)return income?ready+' quà · '+income:'Nhận '+ready+' quà';
   if(!jobs.length)return income&&'+'+income;
-  const wait=time(jobs[0].ready-now);
+  const wait=brief(jobs[0].ready-now);
   return income?income+(stars>=most?'':' · '+wait):(jobs.length>1?jobs.length+' Pet · ':'')+wait
  }
  // The day's outing of an island is still open and a resident can go.

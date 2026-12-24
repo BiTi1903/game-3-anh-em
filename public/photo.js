@@ -43,8 +43,8 @@ function backdrop(canvas,bg,label,displayName,image){
   shade.addColorStop(.78,'#18113900');shade.addColorStop(1,'#181139de');
   c.fillStyle=shade;c.fillRect(0,0,900,1125)
  }else plainBackdrop(c,bg);
- c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
- c.font='34px Nunito, sans-serif';c.fillText('✦   ĐẢO BÍ ẨN   ✦',450,77);
+ c.fillStyle=image||bg===2?'white':backgrounds[bg][3];c.textAlign='center';c.font='850 44px Nunito, sans-serif';c.fillText([displayName,label].filter(Boolean).join('  ×  '),450,1047,780);
+ c.font='850 34px Nunito, sans-serif';c.fillText('✦   ĐẢO BÍ ẨN   ✦',450,77);
  c.strokeStyle='#fffaf1';c.lineWidth=16;c.beginPath();c.roundRect(14,14,872,1097,52);c.stroke();c.restore();
 }
 function dress(scene,S,hero,look,item){

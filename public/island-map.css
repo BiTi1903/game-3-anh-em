@@ -20,11 +20,11 @@
 .isle[data-land="2"]{left:26%;top:76%}
 .isle[data-land="3"]{left:74%;top:67%}
 .isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4}
-.isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:.8em}
+.isleName b{background:#ffffff30;padding:2px 4px;border-radius:10px;font-size:max(12px,.8em)}
 .postStatus{top:5%;background:#ffd762;color:#643817;font-size:12px}
 #modal .skyFarm .skyNest{min-width:42px;width:min(18cqw,13cqh);left:50%;top:48%}
 #modal .skyNest .illustration{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #3f5b9285)}
-.skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:.9em;padding:3px 7px}
+.skyNest b{top:86%;background:#fff2bf;color:#773a18;font-size:max(12px,.9em);padding:3px 7px}
 @media(orientation:landscape){
  .skyChart svg:first-of-type{display:none}
  .skyChart svg+svg{display:block}
@@ -36,9 +36,9 @@
  #modal .skyFarm .skyNest{width:min(10cqw,23cqh);top:46%}
 }
 @media(max-height:525px),(max-width:355px){
- .isleName{font-size:11px;padding:3px 5px;gap:3px;border-width:1px}
+ .isleName{font-size:12px;padding:3px 5px;gap:3px;border-width:1px}
  .isleName b{padding:2px}
- .postStatus{font-size:10px;padding:3px 6px}
+ .postStatus{font-size:12px;padding:3px 6px}
 }
 @media(orientation:landscape) and (max-height:525px){
  .isle[data-land="1"],.isle[data-land="3"]{top:28%}
@@ -51,7 +51,7 @@
 .mapHud b{color:white;background:#134b6de8;border-radius:18px;padding:7px 11px}
 #modal .skyFarm .mapHud button{padding:6px 12px;min-height:42px}
 #modal .mapView .nurseryTabs{margin:0;padding:6px;gap:4px}
-#modal .skyFarm.mapView .nurseryTabs button{min-height:44px;font-size:clamp(11px,2.7vw,15px)}
+#modal .skyFarm.mapView .nurseryTabs button{min-height:44px;font-size:clamp(12px,2.7vw,15px)}
 #modal .skyFarm.mapView .islePreview{width:100%;height:100%;object-fit:contain}
 #modal .skyFarm .skyChart button:active{scale:.96;translate:0}
 #modal .skyFarm .mapWindow:focus-visible{outline:3px solid #ffee7d;outline-offset:-3px}
@@ -91,7 +91,7 @@
 #modal .atHome .carePanel button{min-height:42px}
 .atHome.caring .clearing :is(.income,.construct,.orbit),.atHome.caring header{display:none}
 .atHome.caring .wanderer:not(.chosen)::after,.atHome .wanderer:not(.chosen) i.gleam{display:none}
-.atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:11px}
+.atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:12px}
 .atHome .wanderer.chosen i.gleam{opacity:.7}
 #modal .atHome.caring .clearing button.arrange{left:var(--rim);right:auto}
 @media(orientation:portrait){

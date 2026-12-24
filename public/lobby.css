@@ -4,12 +4,12 @@
 #islandTour .beacon{position:absolute;box-shadow:0 0 0 3px #ffcf48,0 0 24px 3px #ffdf48,0 0 0 150vmax #07173caa;border-radius:1.2em;border:3px solid white}
 #islandTour section{position:absolute;left:50%;translate:-50% 0;width:min(91vw,24em);border-radius:1.55em;padding:.85em 1.13em 1.1em;background:#fff9ee;border:0;max-height:93dvh;overflow:auto}
 .tourTop,.tourKeys,.tourStory>div,.tourKeys>div{display:flex;align-items:center;justify-content:space-between;gap:.6em}
-.tourTop b{background:var(--deep);font-size:.69em;letter-spacing:.085em;color:white;border-radius:1.4em;padding:.45em .94em}
-.tourTop button{font: .85em Text;color:#415570;padding:.72em .2em;text-decoration:underline}
+.tourTop b{background:var(--deep);font-size:max(12px,.69em);letter-spacing:.085em;color:white;border-radius:1.4em;padding:.45em .94em}
+.tourTop button{font: 650 max(12px,.85em) Nunito;color:#415570;padding:.72em .2em;text-decoration:underline}
 .tourStory>div{justify-content:start;margin:.48em 0}
 .tourStory svg{width:3.2em;height:3.2em}
 .tourStory h2{font-size:1.38em;line-height:1.09;color:#103364}
-.tourStory p{font:1em/1.48 Text;color:#344f6b;min-height:5.92em}
+.tourStory p{font:650 1em/1.48 Nunito;color:#344f6b;min-height:5.92em}
 .tourStory b{font-family:Nunito;color:var(--deep)}
 .tourKeys{margin-top:1em}
 .tourKeys button{height:2.7em;border-radius:.85em;padding:0 .63em}
@@ -29,18 +29,18 @@
 .posesView #types10 button{flex:1}
 #swatch10.illustrated button{height:7em;gap:0;padding:.17em .08em .36em;min-width:0}
 #swatch10.illustrated canvas,#swatch10 .noItem{width:5.3em;height:5.3em;flex-shrink:1;min-height:0;object-fit:contain}
-#swatch10 .noItem{font:2.25em Text;color:#9babc2;display:grid;place-items:center;width:1.1em}
+#swatch10 .noItem{font:650 2.25em Nunito;color:#9babc2;display:grid;place-items:center;width:1.1em}
 #swatch10 button>span{line-height:1.12}
 #swatch10 button>svg{color:#855200;background:#ffe7a5;border-radius:.4em;padding:.16em;width:1.55em;height:1.55em}
 #swatch10{grid-template-columns:repeat(3,minmax(0,1fr))}
 .custom10 .mirror.faceView{background:radial-gradient(circle,#fff,var(--soft))}
 @media(min-aspect-ratio:1/1) and (max-height:510px){
  .custom10 .body{padding:.38em}
- .closet{font-size:clamp(11px,3.28dvh,15px);height:73dvh}
+ .closet{font-size:clamp(12px,3.28dvh,15px);height:73dvh}
  .drawers{gap:.23em}
 }
 .arenaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72em}
-.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:.95em;background:#1b4276;border:2px solid #0e2853}
+.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:max(12px,.95em);background:#1b4276;border:2px solid #0e2853}
 .arenaGrid .chosen{background:#0d786f;outline:3px solid #ffbd11}
 .arenaGrid span{display:flex;align-items:center;padding:0 0 .26em}
 .arenaGrid span svg{width:1.1em;height:1.1em}
@@ -53,12 +53,12 @@
 #prizes[open]{display:flex;flex-direction:column;gap:.78em}
 .prizeHeader{background:#534cb3;color:white;text-align:center;margin:0 -1em;padding:.84em .3em}
 .prizeHeader svg{width:3em;height:3em;margin:auto}
-.prizeHeader p{font:.93em Text;color:#ffed9e;margin-top:.17em}
+.prizeHeader p{font:650 max(12px,.93em) Nunito;color:#ffed9e;margin-top:.17em}
 .prizeList{display:grid;gap:.6em;min-height:0;overflow-y:auto;touch-action:pan-y;padding-right:.25em}
 .prizeList>div{display:flex;align-items:center;gap:.8em;background:white;border:2px solid #f9db9c;border-radius:.76em;padding:.56em}
 .prizeList svg{width:2em;height:2em}
 .prizeList b,.prizeList small{display:block}
-.prizeList small{font:.79em Text;color:#755386}
+.prizeList small{font:650 max(12px,.79em) Nunito;color:#755386}
 #prizes button{min-height:2.8em}
 @media(max-width:620px){.arenaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.seatPicker{font-size:min(3.9vw,16px)}}
 @media(orientation:portrait){
@@ -85,6 +85,6 @@
 .gardenGrid .hedge10{background:radial-gradient(circle at 63% 17%,#fff2b3 6%,transparent 7%),radial-gradient(circle at 21% 15%,white 1%,transparent 2%),linear-gradient(#121834,#37315f 67%,#595384 67%);height:5em}
 .gardenGrid .hedge10:before,.gardenGrid .hedge10:after{top:31%}
 .gardenGrid .hedge10 i{top:40%}
-#countIn b{font-size:.86em}
+#countIn b{font-size:max(12px,.86em)}
 #countIn span{max-width:21em}
 

@@ -2,7 +2,7 @@
 .playGuide{position:absolute;inset:0;pointer-events:none;z-index:28;overflow:hidden;user-select:none}
 .playGuide .guideTag{
  position:absolute;display:block;padding:7px 13px;border-radius:20px;background:#103954;color:white;
- border:2px solid #fff8c0;white-space:nowrap;font:14px/1.2 Nunito;
+ border:2px solid #fff8c0;white-space:nowrap;font:750 14px/1.2 Nunito;
 }
 .tapHere{position:absolute;left:var(--spot-x);top:var(--spot-y)}
 .tapHere svg{position:absolute;left:-14px;top:-4px;width:39px;height:43px;transform:rotate(-20deg);transform-origin:40% 12%;filter:drop-shadow(0 2px 2px #1337525c)}

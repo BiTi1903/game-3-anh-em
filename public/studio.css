@@ -6,7 +6,7 @@
 #kitchen{--toolbar:calc(var(--top,10px) + 46px);background:#284d51}
 #kitchen .panorama{top:var(--toolbar);height:calc(100% - var(--toolbar))}
 #kitchen .panDot,#kitchen .aimName{top:calc(50% + var(--toolbar) / 2)}
-#kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:76%;text-align:center;text-wrap:balance;font:clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
+#kitchen .aimName{position:absolute;left:50%;translate:-50% 17px;max-width:76%;text-align:center;text-wrap:balance;font:850 clamp(12px,3.1vmin,15px) Nunito;color:#fff;background:#14383ede;border:1px solid #fff8;border-radius:14px;padding:3px 10px;pointer-events:none}
 #modal.panSheet .board3.zoomGrid{width:max(408px,100%)}
 #modal.panSheet .boardHint{flex-wrap:wrap;gap:5px}
 #modal.panSheet .boardHint span{flex:1 0 95px}
@@ -14,7 +14,7 @@
 #kitchen .aimName{translate:-50% calc(-100% - 12px)}
 #kitchen .panTop button{min-width:36px;min-height:36px}
 #modal.closetView #categories10{grid-template-columns:.76fr 1.25fr .8fr .8fr 1.22fr;gap:4px}
-#modal.closetView #categories10 button{min-width:0;white-space:nowrap;font-size:clamp(11px,2.8vw,15px);min-height:44px;padding:3px 0}
+#modal.closetView #categories10 button{min-width:0;white-space:nowrap;font-size:clamp(12px,2.8vw,15px);min-height:44px;padding:3px 0}
 #modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
 #modal.closetView #types10 button{flex:1 0 auto;white-space:nowrap;min-width:62px;height:39px;padding-inline:10px;scroll-snap-align:center}
 #modal.custom10 #swatch10 button.set{outline:2px solid #ed9a15;outline-offset:-2px}
@@ -22,7 +22,7 @@
 #modal.custom10 .mirror button[data-room=photo]{right:5px;bottom:5px;width:38px;height:38px;min-width:0;padding:6px;border-radius:50%}
 #modal.custom10 .mirror button[data-room=photo] svg{width:100%;height:100%}
 .photoEdit>small:empty{display:none}
-#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:0;border-radius:14px;padding:0;background:#113568;color:#fff;font:15px Nunito}
+#bloomZoom{position:absolute;bottom:calc(max(6%,var(--home)) + 10px);left:50%;transform:translateX(-50%);z-index:2;width:48px;height:44px;border:0;border-radius:14px;padding:0;background:#113568;color:#fff;font:750 15px Nunito}
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
 #colorGame .hueTitle{flex:0 1 auto;white-space:nowrap;min-width:0}
 #colorGame .hueBar [data-hue=pause]{min-width:39px;padding:5px}
@@ -72,7 +72,7 @@
 #modal.custom10 .mirror b{max-width:52%;font-size:12px}
 @media(orientation:landscape) and (max-height:420px){
  #modal.custom10 #swatch10.illustrated.looks:not(.catalog) button{height:clamp(92px,29dvh,115px)}
- #modal.custom10 .mirror b{max-width:45%;font-size:11px;padding:5px}
+ #modal.custom10 .mirror b{max-width:45%;font-size:12px;padding:5px}
 }
 #modal.custom10 .mirror [data-room=previewHero]{top:auto;bottom:5px;right:51px;padding:5px 10px;background:#42296b;color:white;min-height:35px}
 #modal.custom10 .mirror button[hidden],#modal.custom10 .chooseHands[hidden]{display:none}
@@ -81,8 +81,8 @@
 #modal.custom10 #swatch10.looks button.set:not([hidden]){background:#fff2d1}
 #modal.custom10 #swatch10.looks button>span{min-height:30px}
 @media(max-width:360px),(orientation:landscape) and (max-height:420px){
- #modal.custom10 .mirror [data-room=previewHero]{font-size:11px;padding:3px 6px;right:46px}
- #modal.custom10 .mirror:has([data-room=previewHero]) small{font-size:10px;padding:5px}
+ #modal.custom10 .mirror [data-room=previewHero]{font-size:12px;padding:3px 6px;right:46px}
+ #modal.custom10 .mirror:has([data-room=previewHero]) small{font-size:12px;padding:5px}
 }
 /* A lit cyclorama and low oval plinth behind the transparent avatar. */
 #modal.custom10 .mirror{
@@ -102,12 +102,12 @@
 #modal.custom10 .mirror canvas{height:93%}
 #modal.custom10 .mirror button,#modal.custom10 .mirror [data-room=previewHero]{background:#473849ed}
 #modal.custom10 .mirror:has([data-room=previewHero]) [data-room=photo]{top:calc(4% + 38px);bottom:auto;right:3%;width:34px;height:34px}
-#modal.custom10 .mirror [data-room=previewHero]{right:3%;bottom:3%;font-size:11px;padding:4px 7px}
-#modal.custom10 .mirror small{left:3%;bottom:3%;font-size:11px}
+#modal.custom10 .mirror [data-room=previewHero]{right:3%;bottom:3%;font-size:12px;padding:4px 7px}
+#modal.custom10 .mirror small{left:3%;bottom:3%;font-size:12px}
 @media(max-width:360px),(orientation:landscape) and (max-height:425px){
- #modal.custom10 .mirror small{padding:4px;font-size:10px}
+ #modal.custom10 .mirror small{padding:4px;font-size:12px}
  #modal.custom10 .mirror small span{display:none}
- #modal.custom10 .mirror [data-room=previewHero]{font-size:10px;min-height:31px}
+ #modal.custom10 .mirror [data-room=previewHero]{font-size:12px;min-height:31px}
 }
 
 /* The scene and edge light follow the garment currently in the mirror. */
@@ -121,7 +121,7 @@
 #modal.custom10 .mirror button:is([data-room=like],[data-room=compare]){
  position:absolute;left:3%;right:auto;bottom:auto;top:calc(4% + 39px);
  color:white;background:#473849ec;min-width:34px;min-height:34px;
- font:12px Nunito;border-radius:16px;padding:4px 8px;z-index:2
+ font:850 12px Nunito;border-radius:16px;padding:4px 8px;z-index:2
 }
 #modal.custom10 .mirror button[data-room=like]{top:calc(4% + 79px);font:24px/1 sans-serif;padding:2px}
 #modal.custom10 .mirror button:is([data-room=compare],[data-room=like])[aria-pressed=true]{background:#ab2353;color:white;border:2px solid #ffe7cf}
@@ -129,12 +129,12 @@
 #swatch10 button.likedPiece:before{content:'♥';position:absolute;left:3px;top:3px;color:#b91951;background:#fff9e8;border-radius:50%;font:16px/20px sans-serif;width:20px;z-index:3;pointer-events:none}
 @media (max-width:355px){
  #modal.custom10 .modal-head h2{white-space:nowrap;font-size:13px}
- #modal.custom10 .modal-head .filterToggle{width:74px;font-size:11px}
+ #modal.custom10 .modal-head .filterToggle{width:74px;font-size:12px}
 }
 @media (orientation:landscape) and (max-height:420px){
  #modal.custom10 .mirror button[data-room=compare]{font-size:0;width:34px;padding:0}
  #modal.custom10 .mirror button[data-room=compare]:before{content:'⇄';font:22px/1 sans-serif}
- #modal.custom10 .mirror button[data-room=zoom]{padding:4px 6px;min-height:32px;font-size:11px}
+ #modal.custom10 .mirror button[data-room=zoom]{padding:4px 6px;min-height:32px;font-size:12px}
 }
 @media (orientation:landscape) and (max-height:390px){
  #modal:has(.photo10){max-height:98dvh;width:min(98vw,820px)}
@@ -185,11 +185,11 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 
 /* Long categories scroll below the main tabs. */
 #modal.closetView #types10:empty{display:none}
-#modal.closetView #categories10 button{font-size:clamp(11px,2.8vw,13px);padding-inline:1px}
+#modal.closetView #categories10 button{font-size:clamp(12px,2.8vw,13px);padding-inline:1px}
 #modal.closetView #types10 button{min-width:0;flex:1 1 auto;font-size:12px;padding-inline:3px}
 #modal.closetView #types10:has(.slotRail){align-items:center;gap:3px;overflow:visible;padding:0;min-width:0}
 #modal.closetView #types10 .railStep{
- flex:0 0 var(--tap);font:26px/1 Nunito;color:#1e6283;border:1px solid #bfddea;
+ flex:0 0 var(--tap);font:750 26px/1 Nunito;color:#1e6283;border:1px solid #bfddea;
  background:#eff8fc;box-shadow:none;border-radius:13px;padding:0
 }
 #modal.closetView #types10 .railStep:disabled{opacity:.46}
@@ -200,7 +200,7 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 #modal.closetView #types10 .slotRail button{
  display:flex;flex:0 0 calc((100% + 5px)/var(--cols,3) - 5px);flex-direction:column;align-items:center;justify-content:center;gap:2px;
  height:57px;min-width:0;padding:2px 0;background:#eef7fa;border:1px solid #c9e2ec;
- color:#255472;border-radius:14px;box-shadow:none;font:12px/1.15 Nunito;scroll-snap-align:start
+ color:#255472;border-radius:14px;box-shadow:none;font:850 12px/1.15 Nunito;scroll-snap-align:start
 }
 @container slotList (width < 215px){.slotRail button{--cols:2}}
 @container slotList (width >= 300px){.slotRail button{--cols:4}}
@@ -211,14 +211,14 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 #modal.closetView #types10 .slotRail button.set{background:#135778;border-color:#135778;color:white}
 #modal.closetView #types10 .slotRail button:focus-visible{outline:3px solid #e88414;outline-offset:-3px}
 @media(max-height:475px),(max-width:360px){
- #modal.closetView #types10 .slotRail button{font-size:11px;height:48px}
+ #modal.closetView #types10 .slotRail button{font-size:12px;height:48px}
  #modal.closetView #types10 .slotRail svg{width:23px;height:23px}
 }
 #modal.closetView .wardBuy strong{background:#e2eff6;color:#235175;padding:7px;border-radius:12px;font-size:12px}
 #modal.custom10 .mirror[data-scenery]{background-image:radial-gradient(ellipse at 50% 46%,#29264165,#35214b32 60%,transparent 84%),linear-gradient(#1b274538,transparent 40%,#22113144),var(--scene-art)}
 @media(orientation:landscape) and (max-height:475px){
  #modal.custom10 .drawers{gap:4px}
- #modal.closetView #categories10 button{font-size:clamp(11px,1.58vw,13px);height:38px;min-height:38px;flex-direction:row;gap:3px}
+ #modal.closetView #categories10 button{font-size:clamp(12px,1.58vw,13px);height:38px;min-height:38px;flex-direction:row;gap:3px}
  #modal.closetView #categories10 svg{height:17px}
  #modal.closetView #types10{gap:4px;padding-bottom:2px}
  #modal.closetView #types10 :is(button,select){height:36px;min-height:36px}
@@ -252,12 +252,12 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
  }
 }
 
-#modal.custom10 .modal-head button.filterToggle{width:auto;max-width:26vw;min-height:35px;padding:4px 10px;font:13px Nunito;white-space:nowrap;color:#164968;border:1px solid #b9eff5;background:#e1f6fb;border-radius:14px;box-shadow:none}
+#modal.custom10 .modal-head button.filterToggle{width:auto;max-width:26vw;min-height:35px;padding:4px 10px;font:850 13px Nunito;white-space:nowrap;color:#164968;border:1px solid #b9eff5;background:#e1f6fb;border-radius:14px;box-shadow:none}
 #modal.custom10 .wardOptions{position:fixed;inset:0;margin:auto;width:min(355px,94vw);max-height:90dvh;padding:0 14px 14px;border:0;background:#f5fbff;border-radius:23px;color:#114665;overflow:auto;overscroll-behavior:contain}
 .wardOptions::backdrop{background:#061a3696}
 #modal.custom10 .wardOptions header{position:sticky;top:0;min-height:55px;padding:8px 0;display:flex;justify-content:space-between;align-items:center;background:#f5fbff;font-size:17px}
 #modal .wardOptions div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-#modal.custom10 .wardOptions button{min-width:0;min-height:42px;border:1px solid #cbe2ed;border-radius:14px;background:#e9f5fb;color:#1d536d;box-shadow:none;padding:4px;font:14px Nunito}
+#modal.custom10 .wardOptions button{min-width:0;min-height:42px;border:1px solid #cbe2ed;border-radius:14px;background:#e9f5fb;color:#1d536d;box-shadow:none;padding:4px;font:850 14px Nunito}
 #modal.custom10 .wardOptions header button{font-size:23px;line-height:1;min-height:36px;width:36px;border-radius:50%}
 #modal.custom10 .wardOptions button[aria-pressed=true]{background:#136784;color:white;border-color:#206486}
 #modal.custom10 .wardOptions button[aria-pressed=true]:before{content:'✓';margin-right:6px;color:#a3ffdd}
@@ -266,5 +266,5 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
  #modal .wardOptions div{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:450px){
- #modal.custom10 .modal-head button.filterToggle{font-size:11px;padding:4px 5px}
+ #modal.custom10 .modal-head button.filterToggle{font-size:12px;padding:4px 5px}
 }

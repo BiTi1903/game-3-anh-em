@@ -7,10 +7,10 @@
 #tableGames:has(.guard[data-world="5"]){background:linear-gradient(#4fc4ee,#bdeefa 45%,#ead095)}
 #tableGames:has(.guard[data-world="6"]){background:linear-gradient(#4d2348,#c8705a 45%,#80574f)}
 #tableGames:has(.guard[data-world="7"]){background:linear-gradient(#7d9bff,#e3d9f8 45%,#d5dffc)}
-.guard{position:relative;width:min(100%,1080px);height:100%;min-height:270px;margin:auto;color:var(--shell-ink);font:800 14px/1.3 Nunito,sans-serif;-webkit-touch-callout:none}
+.guard{position:relative;width:min(100%,1080px);height:100%;min-height:270px;margin:auto;color:var(--shell-ink);font:750 14px/1.3 Nunito,sans-serif;-webkit-touch-callout:none}
 .guard *{min-width:0}
 .guard svg{display:block;width:1.35em;height:1.35em;flex:none}
-#tableGames .guard button{min-width:44px;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:14px;box-shadow:none;background:var(--shell);color:var(--shell-ink);font:900 14px/1.15 Nunito,sans-serif;text-shadow:none;touch-action:manipulation;cursor:pointer}
+#tableGames .guard button{min-width:44px;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:14px;box-shadow:none;background:var(--shell);color:var(--shell-ink);font:850 14px/1.15 Nunito,sans-serif;text-shadow:none;touch-action:manipulation;cursor:pointer}
 #tableGames .guard button:disabled{opacity:1;cursor:default}
 #tableGames .guard button:focus-visible,.gdStage:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #tableGames .guard .gdGo{background:var(--amber,#ffc94a);color:var(--sun-ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:17px;min-height:50px;padding-inline:22px}
@@ -21,9 +21,9 @@
 .guard .gdHead{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-start;padding:0}
 .gdHead h2{flex:1;font:400 clamp(17px,5.4vmin,28px)/1.15 Titan,Nunito,sans-serif;color:#fff;-webkit-text-stroke:4px var(--shell);paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px}
 #tableGames .guard .gdHead button{padding:0;display:grid;place-items:center}
-.gdChip{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px 0 8px;border-radius:999px;background:var(--shell);font-weight:900;font-variant-numeric:tabular-nums}
+.gdChip{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px 0 8px;border-radius:999px;background:var(--shell);font-weight:850;font-variant-numeric:tabular-nums}
 .gdChip i{color:#ffd34d}
-.gdStars{display:inline-flex;gap:1px;color:#1d476b55}.gdStars i{font-size:11px}.gdStars .on{color:#ffc22e}
+.gdStars{display:inline-flex;gap:1px;color:#1d476b55}.gdStars i{font-size:12px}.gdStars .on{color:#ffc22e}
 .guard canvas[data-plant],.guard canvas[data-foe]{display:block;width:100%;aspect-ratio:1;pointer-events:none}
 .gdPet{display:block;width:100%;aspect-ratio:1;background:url(art/portraits.webp) no-repeat;background-size:700% 700%;pointer-events:none}
 
@@ -36,7 +36,7 @@
 .gdWorlds canvas{position:absolute;inset:0;width:100%;height:100%}
 .gdWorlds span{position:absolute;inset:auto 0 0;padding:3px 6px 4px;background:#173a59d9;color:#fff;text-align:left;line-height:1.15}
 .gdWorlds b{display:block;font-size:13px;white-space:nowrap}
-.gdWorlds small{display:flex;align-items:center;gap:3px;font-size:11.5px;font-variant-numeric:tabular-nums;color:#dfeaf2}.gdWorlds small svg{width:12px;height:12px;color:#ffd34d}
+.gdWorlds small{display:flex;align-items:center;gap:3px;font-size:12px;font-variant-numeric:tabular-nums;color:#dfeaf2}.gdWorlds small svg{width:12px;height:12px;color:#ffd34d}
 #tableGames .gdWorlds button[aria-pressed=true] span{background:var(--amber,#ffc94a);color:var(--sun-ink)}.gdWorlds [aria-pressed=true] small{color:#5a3a05}.gdWorlds [aria-pressed=true] small svg{color:#a4580a}
 .gdWorlds button:disabled canvas{filter:grayscale(.85) brightness(.8)}
 .gdMap{position:relative;border-radius:22px;overflow:hidden;min-height:0}
@@ -64,7 +64,7 @@
 .guard .gdNode b canvas{width:52px;filter:brightness(0) opacity(.62)}
 @keyframes gdNext{50%{transform:translate(-50%,-50%) scale(1.1)}}
 #tableGames .guard .gdPlay{font:400 21px/1.2 Titan,Nunito,sans-serif;min-height:56px;border-radius:18px;flex-wrap:wrap;gap:2px 12px;padding-block:4px}
-.gdPlay small{display:inline-flex;align-items:center;gap:4px;font:900 14px/1.15 Nunito,sans-serif}.guard .gdPlay small canvas{width:28px}.gdPlay small svg{width:22px;height:22px}
+.gdPlay small{display:inline-flex;align-items:center;gap:4px;font:750 14px/1.15 Nunito,sans-serif}.guard .gdPlay small canvas{width:28px}.gdPlay small svg{width:22px;height:22px}
 .guard .gdModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
 #tableGames .guard .gdModes button{position:relative;display:flex;align-items:center;gap:9px;min-height:56px;padding:6px 11px;text-align:left;font-size:15px}
 #tableGames .guard .gdModes [data-do=endless]{background:#7a3fb5}
@@ -72,8 +72,8 @@
 #tableGames .guard .gdModes [data-do=goals]{background:#1f7a68}
 #tableGames .guard .gdModes button:disabled{background:#5d7387;color:#dce5ea}
 .gdModes svg{flex:none}
-.gdModes small{display:block;margin-top:2px;font-size:12px;font-weight:800;opacity:.92}
-.gdModes em{position:absolute;right:6px;top:6px;min-width:22px;padding:2px 5px;border-radius:99px;background:var(--amber,#ffc94a);color:var(--sun-ink);font:900 13px/1.35 Nunito,sans-serif;text-align:center}
+.gdModes small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.92}
+.gdModes em{position:absolute;right:6px;top:6px;min-width:22px;padding:2px 5px;border-radius:99px;background:var(--amber,#ffc94a);color:var(--sun-ink);font:750 13px/1.35 Nunito,sans-serif;text-align:center}
 
 /* Achievements */
 .guard[data-screen=goals]{grid-template-rows:auto minmax(0,1fr)}
@@ -81,7 +81,7 @@
 .gdGoals ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
 .gdGoals li{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px;align-items:center;padding:9px 10px 9px 13px;border-radius:14px;background:var(--sky);color:#23405a}
 .gdGoals li b{font-size:15px}.gdGoals li>:last-child{grid-area:1/2/3/3}
-.gdMeter{position:relative;height:20px;border-radius:10px;background:#fff;overflow:hidden}.gdMeter i{position:absolute;inset:0 auto 0 0;background:#8fd39a}.gdMeter small{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.gdMeter{position:relative;height:20px;border-radius:10px;background:#fff;overflow:hidden}.gdMeter i{position:absolute;inset:0 auto 0 0;background:#8fd39a}.gdMeter small{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
 #tableGames .guard .gdGoals button{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--amber,#ffc94a);color:var(--sun-ink)}
 #tableGames .guard .gdGoals button:disabled{background:#fff;color:#4b6274}
 .gdGoals li.got{background:var(--mint);color:var(--mint-ink)}.gdGoals em{justify-self:center;font-size:20px}
@@ -92,7 +92,7 @@
 /* Not fully opaque: Chromium paints black corners on a rounded, opaque scroller. */
 .gdPrep,.gdAlbum{overflow:auto;border-radius:20px;background:color-mix(in srgb,var(--sheet) 99%,transparent);color:#23405a;padding:14px;overscroll-behavior:contain}
 .gdPrep{display:grid;gap:14px;align-content:start}
-.guard h3{font:900 16px/1.2 Nunito,sans-serif;color:#14443f;margin-bottom:8px}
+.guard h3{font:850 16px/1.2 Nunito,sans-serif;color:#14443f;margin-bottom:8px}
 .gdRank{display:inline-block;padding:2px 9px;border-radius:9px;background:var(--mint);color:var(--mint-ink);font-size:13px;font-variant-numeric:tabular-nums}
 .gdBrief>p{margin-bottom:10px;font-size:15px}
 .gdBanner{position:relative;height:clamp(64px,11vh,150px);margin-bottom:10px;border-radius:16px;overflow:hidden}
@@ -105,7 +105,7 @@
 .gdFoes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
 #tableGames .guard .gdFoes button{position:relative;flex:none;width:58px;height:58px;padding:2px;background:var(--sky)}
 #tableGames .guard .gdFoes button[aria-pressed=true]{background:#ffd9d2;box-shadow:inset 0 0 0 3px #d43b4d}
-.gdFoes em,.gdPets em{position:absolute;left:3px;top:3px;padding:0 6px;border-radius:7px;background:#d43b4d;color:#fff;font:900 11px/1.45 Nunito,sans-serif}
+.gdFoes em,.gdPets em{position:absolute;left:3px;top:3px;padding:0 6px;border-radius:7px;background:#d43b4d;color:#fff;font:750 12px/1.45 Nunito,sans-serif}
 .gdTip{margin-top:7px;padding:8px 11px;border-radius:13px;background:#ffece8;color:#5b1f22;font-size:14px;line-height:1.25}
 .gdTip div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:6px}.gdTip small{font-size:12.5px}
 .gdTip span{display:inline-flex;align-items:center;gap:3px;padding:1px 9px 1px 4px;border-radius:9px;background:var(--tint);color:#23405a;font-size:13px}.guard .gdTip canvas{width:28px}
@@ -119,11 +119,11 @@
 #tableGames .guard .gdDeck button[aria-pressed=true]{background:var(--amber,#ffc94a);box-shadow:0 0 0 3px #fff}
 #tableGames .guard .gdDeck.ask button{box-shadow:0 0 0 2.5px #ffc94a}
 .gdSquad .gdTabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px}
-.gdPick .gdCost{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:1px;padding:0 4px;border-radius:7px;background:#fffffff0;color:#5a3a05;font:900 12px/1.5 Nunito,sans-serif}.gdCost svg{width:12px;height:12px}
+.gdPick .gdCost{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:1px;padding:0 4px;border-radius:7px;background:#fffffff0;color:#5a3a05;font:850 12px/1.5 Nunito,sans-serif}.gdCost svg{width:12px;height:12px}
 .gdPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
 #tableGames .guard .gdPick button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:102px;padding:5px 3px 7px;background:var(--sky);color:#23405a;font-size:13px}
 #tableGames .guard .gdPick canvas{width:56px}
-.gdPick small{font-size:11.5px;line-height:1.1;color:#3d6079;font-weight:800;text-align:center}
+.gdPick small{font-size:12px;line-height:1.1;color:#3d6079;font-weight:700;text-align:center}
 #tableGames .guard .gdPick button[aria-pressed=true]:not(.fixed){background:var(--amber,#ffc94a);color:var(--sun-ink)}.gdPick [aria-pressed=true]:not(.fixed) small{color:#6b4414}
 #tableGames .guard .gdPick button:disabled:not(.fixed){background:#edf0ee;color:#76888f}.gdPick button:disabled:not(.fixed) small{color:#5f7178}
 .guard .gdNote{margin-top:8px;font-size:13px;color:#3d6079}
@@ -136,7 +136,7 @@
 .gdCharms{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px}
 #tableGames .guard .gdCharms button{display:flex;align-items:center;gap:9px;padding:7px 9px;justify-content:flex-start;background:var(--sky);color:#23405a;text-align:left}
 #tableGames .guard .gdCharms button[aria-pressed=true]{background:var(--amber,#ffc94a);color:var(--sun-ink)}
-.gdCharms svg{width:32px;height:32px}.gdCharms small{display:block;margin-top:2px;font-size:12px;font-weight:800;line-height:1.2}
+.gdCharms svg{width:32px;height:32px}.gdCharms small{display:block;margin-top:2px;font-size:12px;font-weight:700;line-height:1.2}
 
 /* Album */
 .guard[data-screen=album]{grid-template-rows:auto auto minmax(0,1fr)}
@@ -145,10 +145,10 @@
 .gdAlbum{display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .gdAlbum .gdPick{overflow:auto;align-content:start;overscroll-behavior:contain}
 .gdDetail{display:grid;grid-template-columns:minmax(76px,120px) 1fr;gap:12px;align-items:center}
-.gdDetail p{font-size:14px;font-weight:700}
-.gdDetail dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}.gdDetail dt{color:#3d6079}.gdDetail dd{margin:0;font-weight:900;white-space:nowrap}
+.gdDetail p{font-size:14px;font-weight:650}
+.gdDetail dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}.gdDetail dt{color:#3d6079}.gdDetail dd{margin:0;font-weight:750;white-space:nowrap}
 .gdDetail dd small{color:#17775a}
-.gdDetail small{font-weight:800}
+.gdDetail small{font-weight:700}
 #tableGames .guard .gdPick button>svg:not(:only-child){width:44px;height:44px}#tableGames .guard .gdPick button:disabled>svg{width:22px;height:22px}
 .gdCharm{display:grid;place-items:center;aspect-ratio:1;border-radius:18px;background:var(--sky)}.gdCharm svg{width:62%;height:62%}
 .gdAlbum[data-tab=pairs],.gdAlbum[data-tab=charms]:not(:has(.gdDetail)){grid-template:minmax(0,1fr)/minmax(0,1fr)}
@@ -161,14 +161,14 @@
 .gdTop{display:flex;align-items:center;gap:6px}
 #tableGames .guard .gdTop button{padding:0;display:grid;place-items:center;font-size:16px}
 #tableGames .guard .gdTop [aria-pressed=true]{background:var(--amber,#ffc94a);color:var(--sun-ink)}
-.gdSun{display:flex;align-items:center;gap:6px;min-width:88px;height:44px;padding:0 12px 0 8px;border-radius:14px;background:#fff4cd;color:#5a3a05;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.gdSun{display:flex;align-items:center;gap:6px;min-width:88px;height:44px;padding:0 12px 0 8px;border-radius:14px;background:#fff4cd;color:#5a3a05;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
 .gdBar{position:relative;flex:1;height:26px;border-radius:13px;background:var(--shell);overflow:hidden}
 .gdBar i{position:absolute;inset:0;background:#58b368;transform-origin:left;transform:scaleX(0);transition:transform .4s}
 .gdBar u{position:absolute;bottom:0;width:0;height:0;margin-left:-11px;border:5px solid transparent;border-bottom:9px solid #ff7a5c}
-.gdBar span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;white-space:nowrap}
+.gdBar span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:850;color:#fff;white-space:nowrap}
 .gdField{position:relative;min-height:0;display:grid;place-items:center;border-radius:18px;overflow:hidden}
 .gdField canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none}
-.gdAir:not([hidden]){position:absolute;right:8px;top:8px;padding:5px 11px;border-radius:11px;background:#173a59e0;color:#fff;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none}
+.gdAir:not([hidden]){position:absolute;right:8px;top:8px;padding:5px 11px;border-radius:11px;background:#173a59e0;color:#fff;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums;pointer-events:none}
 .gdStage{outline:0;cursor:pointer}
 .gdCry{grid-area:1/1;z-index:1;opacity:0;pointer-events:none;padding:9px 20px;border-radius:16px;background:#8a2f55;color:#fff;font:400 clamp(19px,5vmin,30px)/1.2 Titan,Nunito,sans-serif;text-align:center}
 .gdCry.go{animation:gdCry 2.2s both}
@@ -189,7 +189,7 @@
 .gdCards .big canvas{filter:hue-rotate(-22deg) saturate(1.5)}
 #tableGames .gdTools button[aria-pressed=true]{background:var(--amber,#ffc94a);color:var(--sun-ink)}
 #tableGames .gdKit button{min-height:54px;background:var(--shell);color:#fff}
-.gdKit svg{width:28px;height:28px}.gdKit small{font-size:14px;font-weight:900}
+.gdKit svg{width:28px;height:28px}.gdKit small{font-size:14px;font-weight:750}
 .gdKit .gdPet{width:46px;flex:none}.gdKit em{display:none}
 #tableGames .gdKit .ready{background:#1f7a68}
 #tableGames .gdKit [data-do=pet]:not(.ready) i{opacity:.55}
@@ -200,19 +200,19 @@
 .gdSheet h2{font:400 26px/1.15 Titan,Nunito,sans-serif;color:#14544c}
 .gdSheet .gdStars i{font-size:32px}
 #tableGames .guard .gdSheet>button{width:min(100%,280px)}
-.gdPay{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gdPay span{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:10px;background:var(--mint);color:var(--mint-ink);font-weight:900}
+.gdPay{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gdPay span{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:10px;background:var(--mint);color:var(--mint-ink);font-weight:850}
 .gdNew>i{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:#fff}.gdNew>i svg{width:60%;height:60%}.guard .gdNew canvas[data-land]{width:84px;height:84px;border-radius:14px}
-.gdNew{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 12px;border-radius:16px;background:#fff0c4;color:#4a2f08;font-weight:700}.gdNew b{font-size:16px;font-weight:900}
+.gdNew{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 12px;border-radius:16px;background:#fff0c4;color:#4a2f08;font-weight:650}.gdNew b{font-size:16px;font-weight:850}
 .gdPerks{display:grid;gap:7px;width:100%}
 #tableGames .guard .gdPerks button{display:grid;gap:3px;min-height:60px;background:var(--sky);color:#23405a;font-size:16px;text-align:center}
-.gdPerks small{font-size:13px;font-weight:800}
+.gdPerks small{font-size:13px;font-weight:700}
 
 @media(max-width:560px){
  #tableGames .guard .gdModes button{flex-direction:column;justify-content:center;gap:4px;padding:7px 2px;text-align:center;font-size:13px}
- .gdModes small{font-size:11px;line-height:1.1}
+ .gdModes small{font-size:12px;line-height:1.1}
  #tableGames .gdCards button{flex-direction:column;gap:0;padding:2px}#tableGames .gdCards canvas{width:46px}.gdCards b{font-size:15px;line-height:17px}
 }
-@media(max-height:640px) and (orientation:portrait){#tableGames .guard .gdWorlds button{height:62px;width:112px}#tableGames .guard .gdNode{width:44px;height:44px}#tableGames .guard .gdNode.boss{width:54px;height:54px}#tableGames .guard .gdPlay{min-height:48px}.gdNode .gdStars{top:calc(100% - 14px);padding:1px 4px}.gdNode .gdStars i{font-size:9.5px}#tableGames .guard .gdPlay{font-size:18px;gap:0 10px}.gdRule{display:none}.gdBanner{display:none}.gdPrep{padding:10px;gap:10px}.gdBrief>p{font-size:13.5px;margin-bottom:7px}.gdAims{gap:2px 10px}.gdAims li{font-size:12.5px;gap:4px}.gdAims svg{width:14px;height:14px}.gdTray p{font-size:12.5px}.gdPlay small{font-size:12.5px}.guard .gdPlay small canvas{width:22px}}
+@media(max-height:640px) and (orientation:portrait){#tableGames .guard .gdWorlds button{height:62px;width:112px}#tableGames .guard .gdNode{width:44px;height:44px}#tableGames .guard .gdNode.boss{width:54px;height:54px}#tableGames .guard .gdPlay{min-height:48px}.gdNode .gdStars{top:calc(100% - 14px);padding:1px 4px}.gdNode .gdStars i{font-size:12px}#tableGames .guard .gdPlay{font-size:18px;gap:0 10px}.gdRule{display:none}.gdBanner{display:none}.gdPrep{padding:10px;gap:10px}.gdBrief>p{font-size:13.5px;margin-bottom:7px}.gdAims{gap:2px 10px}.gdAims li{font-size:12.5px;gap:4px}.gdAims svg{width:14px;height:14px}.gdTray p{font-size:12.5px}.gdPlay small{font-size:12.5px}.guard .gdPlay small canvas{width:22px}}
 @media(min-width:700px),(orientation:landscape){.gdPrep{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 @media(min-width:700px){
  .gdAlbum{grid-template-columns:minmax(240px,2fr) 3fr;grid-template-rows:minmax(0,1fr)}
@@ -241,8 +241,8 @@
  .guard .gdModes{gap:4px}#tableGames .guard .gdModes button{flex-direction:row;justify-content:start;text-align:left;gap:7px;min-height:44px;padding:3px 8px;font-size:13.5px}
  #tableGames .guard .gdPlay{min-height:44px;font-size:18px}
  #tableGames .guard .gdNode{width:42px;height:42px;font-size:17px}#tableGames .guard .gdNode.boss{width:50px;height:50px}
- @media(max-width:700px){.gdRule{display:none}}.gdModes button:has(em) small{display:none}.gdNode .gdStars i{font-size:9px}
- @media(max-width:700px){.guard .gdPlay small{display:none}#tableGames .guard .gdDeck button{flex-direction:column;gap:0;font-size:11px;line-height:1}#tableGames .guard .gdDeck canvas{width:28px}}
+ @media(max-width:700px){.gdRule{display:none}}.gdModes button:has(em) small{display:none}.gdNode .gdStars i{font-size:12px}
+ @media(max-width:700px){.guard .gdPlay small{display:none}#tableGames .guard .gdDeck button{flex-direction:column;gap:0;font-size:12px;line-height:1}#tableGames .guard .gdDeck canvas{width:28px}}
  .gdSheet{padding:12px;gap:7px;width:min(100%,560px)}.gdSheet .gdAims{gap:1px}
  .guard[data-screen=play]{grid-template:44px minmax(0,1fr) 28px/142px minmax(0,1fr);gap:4px 6px}
  .guard .gdHint{padding:2px 8px;font-size:13px}
@@ -260,7 +260,7 @@
 
 /* The smallest phones lying down: the chosen card already shows the picture. */
 @media(max-width:640px) and (max-height:480px) and (orientation:landscape){.gdDetail{grid-template-columns:1fr}.gdDetail>canvas,.gdDetail>:first-child:not(:only-child){display:none}#tableGames .gdDetail dl{grid-template-columns:repeat(4,auto);justify-content:start;gap:3px 9px;font-size:13px}}
-@media(max-width:360px){.gdBar span{font-size:11.5px;letter-spacing:-.02em}.gdDetail{grid-template-columns:64px 1fr}}
+@media(max-width:360px){.gdBar span{font-size:12px;letter-spacing:-.02em}.gdDetail{grid-template-columns:64px 1fr}}
 
 /* The place of this garden on the island: dark until its boss is beaten. */
 #tableGames .guard .gdPlace{position:absolute;left:69%;top:36%;width:92px;min-height:0;padding:0;transform:translate(-50%,-50%);background:none;box-shadow:none;color:#fff;display:grid;justify-items:center}
@@ -268,12 +268,12 @@
 .guard .gdNew>.gdPet{background:#fff url(art/portraits.webp) no-repeat;background-size:700% 700%}
 .gdPlace img,.gdStory img{display:block;width:100%;height:auto;filter:grayscale(.75) brightness(.62)}
 .gdPlace.on img,.gdStory .on img{filter:none}
-.gdPlace span{margin-top:-9px;padding:2px 9px;border-radius:99px;background:#173a59e6;font:900 12.5px/1.35 Nunito,sans-serif;white-space:nowrap}
+.gdPlace span{margin-top:-9px;padding:2px 9px;border-radius:99px;background:#173a59e6;font:850 12.5px/1.35 Nunito,sans-serif;white-space:nowrap}
 .gdPlace.on span{background:#fff4cd;color:#4a2f08}
 .guard[data-screen=story]{display:grid;gap:8px;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
 .gdStory{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:9px;align-content:start;overflow:auto;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--sheet) 99%,transparent);overscroll-behavior:contain}
 .gdStory article{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;padding:8px 12px 8px 8px;border-radius:16px;background:#dfe7ea;color:#23405a;font-size:14px;line-height:1.35}
-.gdStory .on{background:#fff0c4;color:#4a2f08}.gdStory b{font-size:16px;font-weight:900}
+.gdStory .on{background:#fff0c4;color:#4a2f08}.gdStory b{font-size:16px;font-weight:850}
 .gdSheet .gdNew{width:100%}.gdLit{display:grid;justify-items:center}.gdLit img{width:150px;height:auto;margin-bottom:-8px;animation:gdLit .7s ease-out}
 @keyframes gdLit{0%{filter:brightness(.3);transform:scale(.86)}60%{filter:brightness(1.5)}}
 /* Shapes of a plant */
@@ -282,22 +282,22 @@
 .guard .gdShape>canvas{align-self:center}
 #tableGames .guard .gdShape button{display:grid;align-content:start;gap:2px;min-height:60px;padding:7px 6px;background:var(--sky);color:#23405a;font-size:14px;line-height:1.15;text-align:center}
 #tableGames .guard .gdShape button[aria-pressed=true]{background:var(--amber,#ffc94a);color:var(--sun-ink)}
-.gdShape small{font-size:12px;font-weight:800;line-height:1.2}
+.gdShape small{font-size:12px;font-weight:700;line-height:1.2}
 .gdMark{position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#ff9a2e;box-shadow:0 0 0 2px #fff}.gdMark.b{background:#39b6ea}
 #tableGames .guard .gdDeck button,#tableGames .guard .gdCards button{position:relative}
 /* An expedition: the gardens in order */
 .gdTrail{display:flex;gap:5px;margin:0 0 8px;padding:0;list-style:none}
 .gdTrail li{position:relative;flex:1;height:44px;border-radius:11px;overflow:hidden;opacity:.62}.gdTrail li.now{opacity:1;box-shadow:0 0 0 3px #e08a1e}
-.guard .gdTrail canvas{width:100%;height:100%}.gdTrail b{position:absolute;left:3px;bottom:3px;min-width:18px;border-radius:7px;background:#173a59e6;color:#fff;font:900 12px/18px Nunito,sans-serif;text-align:center}
+.guard .gdTrail canvas{width:100%;height:100%}.gdTrail b{position:absolute;left:3px;bottom:3px;min-width:18px;border-radius:7px;background:#173a59e6;color:#fff;font:850 12px/18px Nunito,sans-serif;text-align:center}
 .gdTrail li.done b{background:#1f7a4d}
 #tableGames .guard .gdModes [data-do=trek]{background:#2468a8}#tableGames .guard .gdModes button:disabled{background:#5d7387}
 .guard .gdModes{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:560px) and (orientation:portrait){.gdShape{grid-template-columns:repeat(3,minmax(0,1fr))}.gdShape>canvas{display:none!important}#tableGames .guard .gdModes button{font-size:12px;letter-spacing:-.01em}.gdModes small{font-size:10.5px}}
+@media(max-width:560px) and (orientation:portrait){.gdShape{grid-template-columns:repeat(3,minmax(0,1fr))}.gdShape>canvas{display:none!important}#tableGames .guard .gdModes button{font-size:12px;letter-spacing:-.01em}.gdModes small{font-size:12px}}
 @media(max-height:640px) and (orientation:portrait){#tableGames .guard .tall .gdPlace{width:52px;top:33%}.tall .gdPlace span{display:none}.gdTrail li{height:32px}}
 @media(max-height:480px) and (orientation:landscape){
  .guard[data-screen=story]{gap:5px}
  #tableGames .guard .gdPlace{width:66px}#tableGames .guard .tall .gdPlace{width:46px;top:32%}.tall .gdPlace span{display:none}.gdNew{grid-template-columns:58px 1fr;padding:6px 10px;font-size:14px}.guard .gdNew canvas[data-land]{width:58px;height:58px}.gdLit img{width:92px}
- .guard .gdModes{grid-template-columns:1fr 1fr}#tableGames .guard .gdModes button{flex-direction:column;justify-content:center;text-align:center;gap:1px;padding:2px;font-size:11.5px}.gdModes small{font-size:10px}.guard .gdModes button:last-child{grid-column:1/3;flex-direction:row}
+ .guard .gdModes{grid-template-columns:1fr 1fr}#tableGames .guard .gdModes button{flex-direction:column;justify-content:center;text-align:center;gap:1px;padding:2px;font-size:12px}.gdModes small{font-size:12px}.guard .gdModes button:last-child{grid-column:1/3;flex-direction:row}
  .gdTrail li{height:30px}
 }
 @media(prefers-reduced-motion:reduce){.gdLit img{animation:none}}

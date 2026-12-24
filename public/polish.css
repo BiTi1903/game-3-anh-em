@@ -23,8 +23,8 @@
 }
 .recovery{padding:1.2em}
 .recovery :is(input,button){width:100%;min-height:44px;margin:.4em 0}
-.recovery input{padding:.45em;border-radius:10px;border:2px solid #6394af;font:16px Text}
-.recovery p{margin:.6em 0;font:16px/1.4 Text}
+.recovery input{padding:.45em;border-radius:10px;border:2px solid #6394af;font:650 16px Nunito}
+.recovery p{margin:.6em 0;font:650 16px/1.4 Nunito}
 .recovery [role=alert]{color:#ad1842}
 #battle:not(.bloom) #touchAim{transform:scale(var(--aim-scale,1));transform-origin:center}
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
@@ -33,7 +33,7 @@
 #modal.custom10 #swatch10{scrollbar-width:thin;scrollbar-color:#168caf #fff9}
 #modal.custom10 #swatch10::-webkit-scrollbar{display:block;width:5px}
 #modal.custom10 #swatch10::-webkit-scrollbar-thumb{background:#168caf;border-radius:10px}
-#swatch10 .emptyFilter{grid-column:1/-1;text-align:center;align-self:center;font:15px Text;padding:10px}
+#swatch10 .emptyFilter{grid-column:1/-1;text-align:center;align-self:center;font:650 15px Nunito;padding:10px}
 #modal.custom10 #swatch10 button[hidden]{display:none}
 @media (max-width:385px){
  #modal.custom10 .modal-head{gap:4px;padding:0 6px}
@@ -44,13 +44,13 @@
 
 .preferences section{margin-top:12px;background:#f8fcff;padding:8px 12px;border:1px solid #aecde3;border-radius:15px}
 .preferences h3{font-size:15px;color:#11599e;margin-bottom:4px}
-.preferences .row{display:flex;align-items:center;gap:4px;border:0;background:none;min-height:44px;padding:3px 0;border-radius:0;font:15px Nunito}
+.preferences .row{display:flex;align-items:center;gap:4px;border:0;background:none;min-height:44px;padding:3px 0;border-radius:0;font:750 15px Nunito}
 .preferences .row+.row{border-top:1px solid #d2e3ef}
 .preferences [type=range]{width:44%;min-width:80px;margin-left:auto;height:40px;padding:0;accent-color:#1771c1}
 .preferences output{min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
 .preferences button{min-height:38px}
 .preferences .giftForm{display:flex;gap:6px;align-items:center;margin-top:4px}
-.preferences .giftForm input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1.5px solid #96bdd9;background:#fff;font:14px Nunito;color:#143b57}
+.preferences .giftForm input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border-radius:12px;border:1.5px solid #96bdd9;background:#fff;font:700 14px Nunito;color:#143b57}
 .preferences .giftForm button{flex:none;min-width:74px;padding-inline:14px}
 @media(max-width:420px){
  #modal:has(.arenaGrid) .modal-head{padding:8px}
@@ -66,7 +66,7 @@
 #modal .preferences .quality>div{display:flex;gap:6px}
 #modal .preferences .quality>div button{flex:1}
 #modal.custom10 .wardBuy[hidden],.mirror.noMatch button,.mirror.noMatch canvas,.mirror.noMatch .glints,.mirror.noMatch small{display:none}
-#modal.custom10 .mirror.noMatch:after{content:'Chọn bộ lọc khác để thử đồ';position:absolute;left:0;right:0;top:52%;text-align:center;font:15px Nunito;color:#192e53}
+#modal.custom10 .mirror.noMatch:after{content:'Chọn bộ lọc khác để thử đồ';position:absolute;left:0;right:0;top:52%;text-align:center;font:750 15px Nunito;color:#192e53}
 #modal.custom10 .wardBuy [data-room=earn]{background:#e0f6ff;border:0;color:#123966;text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
 #modal #swatch10 [data-state=sale] small{color:#975508;background:#fff1c8;border-radius:5px;padding:1px}
 #modal #swatch10 [data-state=owned] small{color:#076747}
@@ -90,7 +90,7 @@
 #modal.panSheet .panTabs.panFooter{background:#fff9ec;margin:0;padding:7px 0 10px;display:flex;flex-wrap:nowrap;gap:4px}
 #modal.panSheet .panTabs.panFooter button{min-width:0;flex:1;min-height:42px;padding:5px;font-size:14px}
 #modal.panSheet [data-pan=make]{bottom:7px;margin-bottom:10px}
-#modal.panSheet .customDish output{display:inline-block;border-radius:8px;background:#14675d;color:white;padding:3px 8px;font:16px Nunito}
+#modal.panSheet .customDish output{display:inline-block;border-radius:8px;background:#14675d;color:white;padding:3px 8px;font:750 16px Nunito}
 #modal.panSheet .boardWindow{overflow:auto;min-width:0;max-height:53dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #modal.panSheet .board3{width:100%;margin:auto}
 #modal.panSheet .board3.zoomGrid{width:max(450px,142%)}
@@ -98,7 +98,7 @@
 #modal.panSheet .board3 button i{pointer-events:none;position:absolute;right:0;bottom:0;font:900 10px/1 sans-serif;background:#143c49;color:#fff;border-radius:3px}
 #modal.panSheet .zoomGrid button{font-size:26px}
 #modal.panSheet .board3 .on{outline-offset:-3px;background:#ffdc76}
-.boardHint{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:14px Text}
+.boardHint{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:650 14px Nunito}
 .boardHint button{flex:none}
 #modal.panSheet:has(.boardWindow) .pan3{touch-action:auto}
 #modal .design3 .panTabs button{font-size:14px;min-height:38px;padding:4px 6px}
@@ -124,7 +124,7 @@
 }
 #maze #mActions button:not(:disabled){opacity:.92}
 #maze #mActions button:disabled{color:white;background:#1f3654;opacity:.87}
-#maze #mActions span{font:13px Nunito}
+#maze #mActions span{font:750 13px Nunito}
 #modal .mazeMenu .gardenGrid{scrollbar-width:thin;scrollbar-color:#86a3c8 #e3f3ff}
 #modal .mazeMenu .gardenChoice.selected{outline:2px solid #128878;outline-offset:-3px}
 #modal .mazeMenu .gardenChoice .hedge10{background-image:linear-gradient(130deg,var(--top),var(--base))}
@@ -141,8 +141,8 @@
 #modal .mazeMenu .gardenChoice .hedge10:has(svg) i{inset:0;transform:none;display:block;width:100%;height:100%;background:none;border:none;box-shadow:none}
 #modal .mazeMenu .gardenChoice .hedge10:has(svg):before,#modal .mazeMenu .gardenChoice .hedge10:has(svg):after{display:none}
 #modal .mazeMenu .gardenChoice .hedge10 svg{width:100%;height:100%;display:block}
-#maze #mGuide{font:clamp(14px,2vmin,18px)/1.35 Nunito;background:#102c46e8;color:white}
-#duels #caroHint{font:14px Nunito;color:#ffe794}
+#maze #mGuide{font:750 clamp(14px,2vmin,18px)/1.35 Nunito;background:#102c46e8;color:white}
+#duels #caroHint{font:700 14px Nunito;color:#ffe794}
 #caroBoard.turn .chosenCell{outline:2px solid #0c5d97;outline-offset:-2px;background:#fff6a6}
 #caroBoard.turn .chosenCell:not(.preview):after{opacity:1}
 #kitchen .panTip>div{line-height:1.25}
@@ -161,11 +161,11 @@
  #modal.panSheet .design3>div+div{padding:1px 2px 6px}
  #modal.panSheet .board3{gap:1px;padding:2px}
  #modal.panSheet .boardHint{position:sticky;top:0;z-index:2;background:#fff9ec;padding-bottom:4px;font-size:13px}
- #modal .mazeMenu .gardenChoice .hedge10:has(svg) em{inset:0 auto auto 0;translate:none;min-width:15px;font-size:10px;padding:1px}
+ #modal .mazeMenu .gardenChoice .hedge10:has(svg) em{inset:0 auto auto 0;translate:none;min-width:15px;font-size:12px;padding:1px}
 }
 @media(max-height:340px) and (orientation:landscape){
  #modal.panSheet .board3:not(.zoomGrid) button{font-size:12px}
- #modal.panSheet .board3:not(.zoomGrid) button i{font-size:8px}
+ #modal.panSheet .board3:not(.zoomGrid) button i{font-size:12px}
 }
 
 /* Pixel armoury */
@@ -179,10 +179,10 @@
 #modal .skins [aria-pressed=true]{background:#ffe476;border-color:#c7810c}
 .skins [aria-pressed=true]:after{content:'✓';position:absolute;top:5px;right:5px;padding:4px 8px;border-radius:50%;background:#fff391;color:#163562}
 .gameShelf{display:grid;gap:14px;text-align:left}
-.gameShelf h3{margin:0 0 6px;font:16px Nunito;color:#315887}
+.gameShelf h3{margin:0 0 6px;font:850 16px Nunito;color:#315887}
 .gameShelf section>div{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
 .gameShelf section:last-child>div{grid-template-columns:repeat(4,1fr)}
-#modal .gameShelf button{display:flex;gap:7px;padding:9px 6px;min-width:0;font:16px/1.2 Nunito;justify-content:start;border-radius:15px}
+#modal .gameShelf button{display:flex;gap:7px;padding:9px 6px;min-width:0;font:850 16px/1.2 Nunito;justify-content:start;border-radius:15px}
 .gameShelf small{display:block;color:#42608a;font-size:12px;margin-top:3px}
 .gameShelf i{display:grid;place-items:center;font:30px sans-serif;flex:none;width:39px;height:39px}
 .gameShelf i svg{width:100%;height:100%}
@@ -192,7 +192,7 @@
 @media(max-width:720px){
  #modal .gameShelf button{font-size:14px;flex-direction:column;gap:3px;padding:6px 1px}
  .gameShelf section:last-child>div{grid-template-columns:repeat(2,1fr)}
- .gameShelf small{font-size:11px}
+ .gameShelf small{font-size:12px}
  .gameShelf i{width:30px;height:30px;font-size:25px}
 }
 .photo10 label.printName{display:flex;align-items:center;gap:8px;cursor:pointer;grid-column:1/-1}
@@ -202,7 +202,7 @@
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
 #kitchen .panTop [data-pan=camera]{margin-left:auto}
 #kitchen .panTop [data-pan=book]{margin-left:0}
-#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
+#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:750 clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
 #petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:0;transform:rotate(45deg)}
 .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(13px,1.9dvh,17px)}
 .photo10 a,.photo10 small{grid-column:1/-1}
@@ -219,7 +219,7 @@
  .photo10{grid-template-columns:36% minmax(0,1fr)}
  .photo10>div{gap:3px}
  .photo10 .primary,.photo10 a{margin:0;padding:5px;min-height:32px}
- .photo10 small{font-size:11px}
+ .photo10 small{font-size:12px}
 }
 @media (orientation:landscape) and (max-height:480px),(orientation:portrait) and (max-height:660px){
  #modal:has(.gameShelf) .body{padding:6px 10px 10px}
@@ -228,7 +228,7 @@
  .gameShelf section>div{gap:6px}
  #modal .gameShelf button{padding:4px 2px;font-size:13px;gap:2px;min-height:44px;align-items:center;justify-content:center}
  .gameShelf i{width:24px;height:24px;font-size:21px}
- .gameShelf small{font-size:11px;margin-top:2px}
+ .gameShelf small{font-size:12px;margin-top:2px}
 }
 @media (orientation:landscape) and (max-height:480px){
  #modal .gameShelf button{flex-direction:row}
@@ -243,7 +243,7 @@
 .photo10 .camera3{cursor:grab;touch-action:none}
 .photo10 .camera3:active{cursor:grabbing}
 .photo10 .camTools{display:flex;align-items:center;gap:5px;grid-column:1/-1}
-.photo10 .camTools button{padding:5px 8px;min-height:32px;font-size:.96em;white-space:nowrap}
+.photo10 .camTools button{padding:5px 8px;min-height:32px;font-size:max(12px,.96em);white-space:nowrap}
 .photo10 .camTools input{min-width:42px;flex:1;accent-color:#ad498c;margin:0}
 .photo10 .primary{grid-column:1/-1;margin:0}
 @media(orientation:portrait){
@@ -281,7 +281,7 @@
  #modal.panSheet .customDish:has(#sizePan) h3{display:none}
  #modal.panSheet .pan3:has(#sizePan) .panTabs button{min-height:34px;padding:3px;font-size:14px}
  #modal.panSheet .pan3:has(#sizePan) .dyes3 button{max-width:34px}
- #modal.panSheet .pan3:has(#sizePan) label{display:flex;align-items:center;gap:4px;white-space:nowrap;font:14px Nunito}
+ #modal.panSheet .pan3:has(#sizePan) label{display:flex;align-items:center;gap:4px;white-space:nowrap;font:700 14px Nunito}
  #modal.panSheet #sizePan{flex:1;min-width:40px;margin:0}
  #modal.panSheet .pan3:has(#sizePan) p{font-size:13px;line-height:1.18}
  #modal.panSheet [data-pan=make]{min-height:39px;bottom:5px;margin-bottom:6px}
