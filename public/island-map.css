@@ -92,7 +92,7 @@
 #modal .atHome .carePanel button{min-height:42px}
 .atHome.caring .clearing :is(.income,.construct,.orbit),.atHome.caring header{display:none}
 .atHome.caring .wanderer:not(.chosen)::after,.atHome .wanderer:not(.chosen) i.gleam{display:none}
-.atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:11px}
+.atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:12px}
 .atHome .wanderer.chosen i.gleam{opacity:.7}
 #modal .atHome.caring .clearing button.arrange{left:var(--rim);right:auto}
 @media(orientation:portrait){
@@ -143,8 +143,6 @@
 .residentRail.earlier:before{left:-4px}
 .residentRail.later:after{right:-4px;transform:scaleX(-1)}
 #modal .atHome .clearing .orbit button:disabled{opacity:.54}
-#modal .atHome .clearing .orbit button:focus-visible,
-#modal .atHome .residents button:focus-visible{outline:3px solid #ffe384;outline-offset:-3px}
 
 .isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e}
 .isle[aria-current=location] .isleName:after{content:"";position:absolute;left:50%;top:-10px;border-inline:6px solid transparent;border-top:7px solid #ffef94;transform:translateX(-50%)}

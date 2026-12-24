@@ -9,7 +9,7 @@ export function doorSign(user){
  let gift='';
  for(let i=won;i<levelCount&&!gift;i++){
   const all=prizesAt(i);
-  if(all.length)gift='Thắng '+levelName(i)+' · '+(all[0].shapes?'Mở ':'Nhận ')+all.map(p=>p.name).join(', ')
+  if(all.length)gift=(i>won?'Thắng '+levelName(i)+' · ':'')+(all[0].shapes?'Mở ':'Nhận ')+all.map(p=>p.name).join(', ')
  }
- return {title:(won?'Tiếp tục ':'Chơi màn ')+levelName(won),goal,gift,lit}
+ return {title:(won?'':'Màn ')+levelName(won),goal,gift,lit}
 }

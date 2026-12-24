@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
 import {places} from '../public/places.js';
 import {photoBook,packProp,unpackProp} from '../public/dish-reward.js';
 import {skyline,fighterIcon,blasterIcon,flashSprite} from '../public/arcade-art.js';
 import {themes} from '../public/arena-config.js';
+import {brief,span,time} from '../public/farm-controls.js';
 
 test('Both photo rooms work before the first kitchen visit and accept old and new recipes',()=>{
  assert.deepEqual(photoBook({}),[]);
@@ -50,4 +51,27 @@ test('The lobby page shows the same three island names as places.js',()=>{
  const lobby=page.match(/<nav id="hobbies"[\s\S]*?<\/nav>/)[0];
  const shown=[...lobby.matchAll(/<button data-act="(\w+)">.*?class="placeName">([^<]+)</g)].map(m=>[m[1],m[2]]);
  assert.deepEqual(Object.fromEntries(shown),places);
+});
+
+// The two Nunito files hold every weight, so a rule that names none falls back
+// to a thin or a synthetic one. Below 12 px Vietnamese marks run together.
+test('Every text rule names its weight and keeps at least 12 px',()=>{
+ const folder=new URL('../public/',import.meta.url),wrong=[];
+ for(const file of readdirSync(folder).filter(f=>f.endsWith('.css'))){
+  const css=readFileSync(new URL(file,folder),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/@font-face\{[^}]*\}/g,'');
+  for(const [,value] of css.matchAll(/[{;\s]font:([^;}]*)/g)){
+   if(/Nunito/.test(value)&&!/Titan/.test(value)&&!/\b[5-9]\d\d\b/.test(value))wrong.push(file+' '+value);
+   const size=value.match(/(?:^|\s)([\d.]+)px/);
+   if(size&&+size[1]<12&&+size[1]>0)wrong.push(file+' '+value)
+  }
+  for(const [,size] of css.matchAll(/font-size:([\d.]+)px/g))if(+size<12&&+size>0)wrong.push(file+' font-size '+size);
+  // A comma with nothing after it swallows the next rule.
+  if(/,\s*(\n\s*\n|\})/.test(css.replace(/\([^)]*\)/g,'')))wrong.push(file+' has an open list of selectors')
+ }
+ assert.deepEqual(wrong,[])
+});
+
+test('A clock is spoken in words and only shortened where the words do not fit',()=>{
+ assert.equal(time(398e3),'6 phút 38 giây');assert.equal(time(28740e3),'7 giờ 59 phút');assert.equal(time(9e3),'9 giây');
+ assert.equal(brief(398e3),'6p 38s');assert.equal(span(1440e3),'24 phút');assert.equal(span(144e3),'2 phút 24 giây')
 });

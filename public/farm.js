@@ -91,7 +91,7 @@ function fillPet(f,id,hours,now){
 // mill or the pantry waits until all of it fits, so nothing is lost by a tap.
 // The part of a prize that does not fit waits in heldFood and moves in as soon
 // as there is room. Only the small bonus of a harvest stops at the limit.
-export const millRate=({mill,food})=>mill+' cây → '+food+' phần';
+export const millRate=({mill,food,unit})=>mill+' '+unit+' → '+food+' phần ăn';
 export const larder=f=>store.larder+store.larderBarn*f.barn;
 export const fitsLarder=(f,portions)=>f.food+portions<=larder(f);
 export const larderRoom=f=>Math.max(0,larder(f)-f.food);

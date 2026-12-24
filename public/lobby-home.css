@@ -13,7 +13,6 @@
   radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art) center 53%/cover #302452
 }
 #lobby button{transition:transform .16s var(--out),filter .16s ease}
-#lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #14517a}
 
 /* Status bar */
 #lobby header{position:static;grid-area:top;height:auto;display:flex;align-items:center;gap:var(--gap);z-index:3;min-width:0}
@@ -21,13 +20,13 @@
  background:var(--plate);border:0;color:#fff;text-shadow:none;backdrop-filter:none}
 #lobby #profile{
  flex:0 1 auto;height:var(--bar);width:clamp(140px,19vw,250px);min-width:0;padding:0 .7em 0 0;gap:.6em;
- border-radius:16px;font:clamp(14px,2.2vmin,19px)/1.15 Nunito;text-align:left
+ border-radius:16px;font:750 clamp(14px,2.2vmin,19px)/1.15 Nunito;text-align:left
 }
 #lobby #profile .face{width:calc(var(--bar) + 2px);height:calc(var(--bar) + 2px);margin:-1px 0 -1px -3px;flex:none;border:3px solid #fff;border-radius:16px;outline:2px solid var(--rim);box-shadow:none}
 #lobby .profile-data{flex:1;min-width:0}
 #lobby .profile-data>span{display:flex;align-items:center;gap:5px}
 #lobby .profile-data>span svg{width:.95em;height:.95em;flex:none;color:#d3edff}
-#lobby .profile-data small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:.82em;color:#ffe27a;white-space:nowrap;font-variant-numeric:tabular-nums}
+#lobby .profile-data small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:max(12px,.82em);color:#ffe27a;white-space:nowrap;font-variant-numeric:tabular-nums}
 #lobby .profile-data progress{flex:1;min-width:0;width:0;height:8px;border:0;background:#12304a}
 #lobby .profile-data progress::-webkit-progress-bar{background:#12304a}
 #lobby .profile-data progress::-webkit-progress-value{background:#ffd34d;border-radius:8px}
@@ -36,27 +35,27 @@
 #lobby .profile-data .nameSlot{flex:1;justify-content:start}
 #lobby .fullName{display:block;flex:none;width:max-content;font:inherit;white-space:nowrap}
 #lobby .profile-data .fullName{transform-origin:left center}
-#lobby #cardLink{min-height:var(--tap);padding:0 .9em;border-radius:14px;font:clamp(12px,1.9vmin,15px)/1.1 Nunito;white-space:nowrap}
+#lobby #cardLink{min-height:var(--tap);padding:0 .9em;border-radius:14px;font:750 clamp(12px,1.9vmin,15px)/1.1 Nunito;white-space:nowrap}
 #lobby #brand{position:absolute;inset:max(4px,var(--notch)) auto auto 50%;width:clamp(150px,21vw,330px);translate:-50% 0;pointer-events:none;filter:drop-shadow(0 4px #0f448243)}
-#lobby #tools{display:flex;gap:var(--gap);margin-left:auto;flex:none;font:clamp(14px,2.2vmin,19px) Nunito}
+#lobby #tools{display:flex;gap:var(--gap);margin-left:auto;flex:none;font:750 clamp(14px,2.2vmin,19px) Nunito}
 #lobby #tools button{height:max(var(--tap),calc(var(--bar) - 8px));min-width:max(var(--tap),calc(var(--bar) - 8px));padding:0;border-radius:14px}
 #lobby #tools .currency{padding:0 .7em 0 .5em;gap:.35em;font-variant-numeric:tabular-nums}
 #lobby #tools svg{width:1.6em;height:1.6em;margin:0}
 #lobby #tools .illustration{width:1.75em}
 
 /* Friends and chat */
-#onlineBar{grid-area:social;position:relative;display:flex;align-self:start;justify-self:start;padding:0;z-index:12;border-radius:16px;font:14px Nunito;margin-top:var(--gap)}
-#onlineBar .onlineHead,#onlineBar .visitLobby{min-height:var(--tap);padding:0 11px;gap:6px;font:14px Nunito;white-space:nowrap;border-radius:13px}
+#onlineBar{grid-area:social;position:relative;display:flex;align-self:start;justify-self:start;padding:0;z-index:12;border-radius:16px;font:750 14px Nunito;margin-top:var(--gap)}
+#onlineBar .onlineHead,#onlineBar .visitLobby{min-height:var(--tap);padding:0 11px;gap:6px;font:750 14px Nunito;white-space:nowrap;border-radius:13px}
 #onlineBar .onlineHead{color:#fff;font-variant-numeric:tabular-nums}
 #onlineBar .onlineHead i{font-style:normal;opacity:.8}
 #onlineBar .visitLobby{background:#fffbea;color:#174a68}
 #lobby #onlineBar :is(.friendsDrawer,.plazaCard){left:0;transform:none}
 #plazaChat{grid-area:chat;position:relative;align-self:start;justify-self:end;display:flex;gap:6px;z-index:11;margin-top:var(--gap)}
 #plazaChat.open{z-index:70}
-#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:0;background:#fffbea;color:#174a68;font:14px Nunito;text-shadow:none;backdrop-filter:none}
+#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:0;background:#fffbea;color:#174a68;font:750 14px Nunito;text-shadow:none;backdrop-filter:none}
 #lobby #plazaChat .plazaToggle[data-chat=room]{background:#ffdf83;color:#5b310b}
 #lobby #plazaChat .plazaToggle svg{width:21px;height:21px}
-#lobby #plazaChat .plazaToggle i{position:absolute;top:-8px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;color:#fff;font:12px/17px Nunito}
+#lobby #plazaChat .plazaToggle i{position:absolute;top:-8px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;color:#fff;font:700 12px/17px Nunito}
 #lobby #plazaChat.open .plazaToggle{display:none}
 
 /* Character */
@@ -85,7 +84,7 @@
 #lobby #heroName:not(.lineup) .nameSlot{padding:.2em .3em;max-width:min(58vw,440px)}
 #lobby #heroName.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;font-size:clamp(14px,2.6vmin,21px)}
 #lobby #heroName.lineup .nameSlot{padding:.2em .3em;max-width:9em}
-#lobby #switcher #myOutfit{min-height:30px;padding:0 13px;gap:5px;border-radius:15px;background:#fffbea;color:#8d2450;font:clamp(12px,1.9vmin,15px) Nunito;position:relative}
+#lobby #switcher #myOutfit{min-height:30px;padding:0 13px;gap:5px;border-radius:15px;background:#fffbea;color:#8d2450;font:750 clamp(12px,1.9vmin,15px) Nunito;position:relative}
 #myOutfit::after{content:"";position:absolute;inset:-7px -4px -9px}
 #lobby #petTalk{bottom:52%}
 
@@ -94,8 +93,8 @@
 #hobbies{display:contents}
 #lobby #hobbies button{position:relative;display:block;width:var(--isle);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0}
 #hobbies img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
-#hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
-#hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
+#hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:850 clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
+#hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:750 clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
 #hobbies .lifeFlag.mealReady{background:#0b6f68}
 #hobbies .lifeFlag.aimed{background:#ffd762;color:#4a2b05}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
@@ -105,29 +104,29 @@
 #lobby #greenhouse[hidden]{display:none}
 #greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
 #greenhouse .lit{position:absolute;left:-28%;bottom:48%;width:52%}#greenhouse .lit[hidden]{display:none}
-#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
 #greenhouse span:empty{display:none}
-#greenhouse small{font-size:.88em}#greenhouse .gift{color:#8d2450}
+#greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#8d2450}
 
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
 #menu{display:contents}
-#lobby #dock button{position:relative;flex:1 1 0;width:var(--slot);min-width:0;min-height:calc(var(--slot) * .86);flex-direction:column;gap:1px;padding:2px 0 5px;border:0;border-radius:15px;background:none;box-shadow:none;color:#fff;text-shadow:none;font:clamp(12px,calc(var(--slot) * .165),15px)/1.15 Nunito}
+#lobby #dock button{position:relative;flex:1 1 0;width:var(--slot);min-width:0;min-height:calc(var(--slot) * .86);flex-direction:column;gap:1px;padding:2px 0 5px;border:0;border-radius:15px;background:none;box-shadow:none;color:#fff;text-shadow:none;font:850 clamp(12px,calc(var(--slot) * .165),15px)/1.15 Nunito}
 #dock .illustration{width:calc(var(--slot) * .56);transition:translate .2s var(--out)}
 #dock .dockName{white-space:nowrap}
-#dock .badge{position:absolute;top:0;right:14%;width:auto;height:auto;min-width:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;box-shadow:none;color:#fff;font:12px/17px Nunito}
+#dock .badge{position:absolute;top:0;right:14%;width:auto;height:auto;min-width:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;box-shadow:none;color:#fff;font:750 12px/17px Nunito}
 
 /* Play */
 #lobby aside{grid-area:play;position:static;width:auto;height:auto;align-self:end;max-height:none;font-size:inherit;display:grid;grid-template:none/minmax(0,1fr);gap:var(--gap);z-index:3;min-width:0}
-#lobby #party{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:16px;font:clamp(13px,2vmin,17px) Nunito}
+#lobby #party{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:16px;font:750 clamp(13px,2vmin,17px) Nunito}
 #party .party-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap;font:inherit}
 #party .party-title b{font-variant-numeric:tabular-nums;color:#ffe27a}
-#party .party-title .code{min-height:36px;padding:0 .3em;background:none;border:0;box-shadow:none;color:#fff;font:1.15em Nunito;letter-spacing:.05em}
+#party .party-title .code{min-height:36px;padding:0 .3em;background:none;border:0;box-shadow:none;color:#fff;font:750 1.15em Nunito;letter-spacing:.05em}
 #party .actions{display:flex;gap:6px;flex:none}
 #lobby #party .actions button{min-height:36px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
 #lobby #party .actions .blue{background:#fffbea;color:#174a68}
-#lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:clamp(18px,3.4vmin,28px)/1.1 Nunito}
+#lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:750 clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:#174a68;font-size:clamp(16px,2.6vmin,22px)}
 
@@ -157,13 +156,13 @@
  /* It ends where the play buttons begin, however tall they are. */
  #lobby #greenhouse{grid-row:2/4}
 }
-@media(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
 @media(orientation:portrait){
  #lobby{--house:min(31vw,15.5dvh,210px)}
  /* The sign is wider than the house, so the house stands a little in from the edge. */
  #lobby #greenhouse{grid-row:4;margin:0 calc(var(--house) * .09) 6px 0}
  #greenhouse span{max-width:calc(var(--house) * 1.1)}
 }
+@media(orientation:portrait) and (max-width:359px){#lobby{--house:min(29vw,15dvh)}#greenhouse span{margin-top:-9%;max-width:calc(var(--house) * 1.16)}}
 @media(orientation:landscape) and (min-width:901px) and (min-height:470px){
  /* Computers: the greenhouse stands low beside the player and the reef hangs
     high on the outer edge, the way the two islands on the left do. */
@@ -195,7 +194,7 @@
 }
 @media(orientation:landscape) and (max-width:700px){
  #lobby{--gap:6px}
- #lobby #dock button{font-size:11px;letter-spacing:-.03em}
+ #lobby #dock button{font-size:12px;letter-spacing:-.03em}
  #lobby #brand{top:54px}
  #lobby #brand>svg{display:none}
  #lobby #stage.groupStage{margin-inline:0}
@@ -207,11 +206,12 @@
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
  /* Screens with little height: the reef takes the top beside the chat and the
     greenhouse the lower outer corner, with only the level on its sign. */
- #lobby{--house:clamp(68px,min(13.5vw,22dvh),150px)}
+ #lobby{--house:clamp(64px,min(13.5vw,22dvh - 6px),150px)}
  #lobby #hobbies [data-act=fish]{margin:0;align-self:start;justify-self:start}
  #lobby #greenhouse{justify-self:end;margin-right:calc(var(--house) * .2)}
  #greenhouse small{display:none}
- #greenhouse span{max-width:none;white-space:nowrap;margin-top:-9%}
+ /* The sign names the level and its goal in one line, so it ends at the outer edge and grows inwards. */
+ #greenhouse span{max-width:none;white-space:nowrap;margin:-9% 0 0 calc(100% + var(--house) * .15);translate:-100% 0}
 }
 @media(orientation:portrait){
  #lobby{
@@ -251,7 +251,7 @@
  #lobby #profile .profile-data>span svg{display:none}
  #lobby #brand{width:33vw}
  #lobby #plazaChat .plazaToggle{padding:0 9px;gap:4px;font-size:13px}
- #lobby #dock button{font-size:10.5px;letter-spacing:-.04em}
+ #lobby #dock button{font-size:12px;letter-spacing:-.04em}
 }
-@media(orientation:portrait) and (min-width:341px) and (max-width:389px){#lobby #dock button{font-size:11px;letter-spacing:-.03em}}
+@media(orientation:portrait) and (min-width:341px) and (max-width:389px){#lobby #dock button{font-size:12px;letter-spacing:-.03em}}
 body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}

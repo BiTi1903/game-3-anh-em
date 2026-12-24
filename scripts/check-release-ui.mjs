@@ -283,10 +283,14 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await p.waitForSelector('.feedSupply:not(.prizes)');
  await tap(p,'[data-reef=close]');
  await tap(p,'.bar [data-reef=shop]');
- const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
+ const unknown=p.locator('.reefItem[data-reef=pick][data-id="5"]');
  assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích/);
- assert.match(await unknown.innerText(),/Bí ẩn\s+Loài mới(?! · thiếu)[\s\S]*216 ngọc/);
- assert.ok(await unknown.locator('button').isEnabled());
+ assert.match(await unknown.innerText(),/Bí ẩn\s+216 ngọc/);
+ // Looking closer still keeps the secret. Only the price and the rest are told.
+ await unknown.tap();
+ assert.match(await p.innerText('.shopBuy'),/Loài mới\s+Sau khi mua còn \d+ ngọc[\s\S]*Mua loài bí ẩn · 216 ngọc/);
+ assert.doesNotMatch(await p.locator('.shopWrap').innerHTML(),/Cá ngọc bích/);
+ assert.ok(await p.locator('.shopBuy [data-reef=buy]').isEnabled());
  assert.equal(await unknown.locator('.eggName[data-grade="1"],.unknownFish .specimen').count(),2);
  const sold=p.locator('.reefItem');
  assert.equal(await sold.locator('.unknownFish').count(),await p.locator('.reefItem.unseen').count());
@@ -296,9 +300,10 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  assert.ok(await p.locator('.reefItem.unseen').filter({hasText:'vỏ ốc'}).count()>0);
  await tap(p,'[data-reef=shelf][data-id="1"]');
  const balance=(await save(p)).aquarium.pearls;
- await tap(p,'[data-reef=place][data-id="0"]');
+ await tap(p,'[data-reef=pick][data-id="0"]');
+ await tap(p,'.shopBuy [data-reef=place]');
  await p.evaluate(()=>window.anh3Back());
- await p.waitForSelector('[data-reef=place][data-id="0"]');
+ await p.waitForSelector('.shopBuy [data-reef=place][data-id="0"]');
  assert.equal((await save(p)).aquarium.pearls,balance)
 });
 

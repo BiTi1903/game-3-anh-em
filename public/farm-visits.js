@@ -47,14 +47,14 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const tabs=[['visitLand',places.pets,farmIcon(3)],['visitGarden',places.farm,farmIcon(0)],['visitReef',places.fish,glyph('book')]];
   const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
   const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn '+grow.friend+'% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
-  const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">?</button>';
+  const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">'+glyph('help')+'</button>';
   const actions=sent?'<b>✓ Đã giúp hôm nay'+(earned?' · +'+points(earned)+' điểm vườn':'')+'</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng '+grow.gift+' phần',0,false,'gold');
   dialog(esc(friend.name),'<section class="visitStage">'+body+'</section>'+
    '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
    '<div class="visitActions">'+actions+'</div>'+
-   '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">⛶</button>','',
-   button('friends','‹ Về')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
-   '<button data-farm="dismiss" aria-label="Đóng">×</button>');
+   '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">'+glyph('expand')+'</button>','',
+   button('friends',glyph('back')+'Về')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
+   '<button data-farm="dismiss" aria-label="Đóng">'+glyph('close')+'</button>');
   popup.querySelector('.visitWho').prepend(popup.querySelector('#visitTitle'));
   for(const tab of popup.querySelectorAll('.visitNav button,.visitLands button'))tab.setAttribute('aria-pressed',String(tab.classList.contains('gold')))
  }
@@ -102,7 +102,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   if(op==='visitFull'){
    const full=popup.querySelector('.visitStage').classList.toggle('full');
    const toggle=popup.querySelector('[data-farm=visitFull]');
-   toggle.setAttribute('aria-pressed',String(full));toggle.setAttribute('aria-label',full?'Hiện điều khiển':'Ẩn điều khiển');
+   toggle.setAttribute('aria-pressed',String(full));toggle.setAttribute('aria-label',full?'Hiện điều khiển':'Ẩn điều khiển');toggle.innerHTML=glyph(full?'shrink':'expand');
    return
   }
   if(op==='visitGarden'){

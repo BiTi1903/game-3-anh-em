@@ -35,6 +35,14 @@ async function game(t,viewport,change={}){
 }
 const portrait={width:390,height:844},landscape={width:568,height:320};
 const tap=(page,q)=>page.locator(q+':visible').first().tap();
+// Two quick touches on the same spot, whatever the first one changed there.
+const twice=async(page,q)=>{
+ const el=page.locator(q+':visible').first();
+ await el.scrollIntoViewIfNeeded();
+ const {x,y,width,height}=await el.boundingBox();
+ await page.touchscreen.tap(x+width/2,y+height/2);
+ await page.touchscreen.tap(x+width/2,y+height/2)
+};
 const save=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
 const saved=(page,check,arg)=>page.waitForFunction(({check,arg})=>
  Function('user','arg','return '+check)(JSON.parse(localStorage.getItem('anh3.d1.local.v1')),arg),{check,arg});
@@ -66,14 +74,34 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  const meals=(await save(p)).farm.fed;
  // Nobody is hungry, so the window first shows which dishes the tap would use.
  await tap(p,'.isleActions [data-farm=feedAll]');
- const rows=await p.locator('.mealPlan li:not(.unfed)').allInnerTexts();
- assert.ok(rows.length>1&&rows.every(row=>/1 [^·]+ · \+\d+ XP/.test(row)));
- assert.match(await p.innerText('.mealStock'),/^Dùng \d+ món/);
+ const rows=await p.locator('.mealPlan>ul li:not(.unfed)').allInnerTexts();
+ assert.ok(rows.length>1&&rows.every(row=>/1 [^\d]+\+\d+ XP/.test(row)));
+ assert.match(await p.innerText('.mealStock'),/Dùng \d+, còn \d+/);
  assert.deepEqual((await save(p)).farm.fed,meals);
- await tap(p,'.farmPopup [data-farm=feedPlan][data-index="1"]');
+ // A double tap serves one meal, and what lies under the window stays shut.
+ await twice(p,'.farmPopup [data-farm=feedPlan][data-index="1"]');
  await saved(p,'Object.keys(arg.meals).filter(k=>user.farm.fed[k]>arg.meals[k]).length===arg.rows',{meals,rows:rows.length});
+ assert.equal((await save(p)).farm.stock.reduce((a,b)=>a+b,0),36-rows.length);
+ assert.equal(await p.locator('.farmPopup[open]').count(),0);
  await tap(p,'.isleActions [data-farm=workAll]');
  await saved(p,'user.farm.homes.flat().length>1')
+});
+
+test('A level is bought with food only after its price and the rest are shown',async t=>{
+ const p=await game(t,portrait);
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.nurseryTabs [data-index="1"]');
+ await tap(p,'.speciesCard[data-index="2"]');
+ // A double tap on the offer only opens the question.
+ await twice(p,'[data-farm=askLevel][data-index="1"]');
+ const say=await p.innerText('.askLevel p'),[,cost,food,left]=say.match(/Dùng (\d+) trong (\d+) phần ăn.*còn (\d+) phần/).map(Number);
+ assert.equal(food,15);assert.equal(food-cost,left);assert.equal((await save(p)).farm.food,15);
+ await p.waitForTimeout(450);
+ // A double tap on the answer pays once.
+ await twice(p,'.askLevel [data-farm=evolveFeed]');
+ await saved(p,'user.farm.food===arg',left);
+ await p.waitForTimeout(450);
+ assert.equal((await save(p)).farm.food,left)
 });
 
 // Whether something is whole: inside the screen, on top, with no letters cut off.
@@ -96,7 +124,7 @@ for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},portr
   };
   await check();
   await tap(p,'.speciesCard');
-  await p.waitForSelector('.petQuickStats');
+  await p.waitForSelector('.petHead');
   await p.evaluate(()=>window.anh3Back());
   await check();
   await tap(p,'.filterNote button');
@@ -108,7 +136,7 @@ test('A meal that empties the barn says so before anyone scrolls',async t=>{
  await tap(p,'#hobbies [data-act=pets]');
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  await tap(p,'.isleActions [data-farm=feedAll]');
- assert.match(await p.innerText('.mealStock'),/Dùng 3 món[\s\S]*Sẽ hết 3 loại/);
+ assert.match(await p.innerText('.mealStock'),/Bữa này sẽ dùng hết bí vàng, dâu tây và cà rốt trong kho/);
  assert.ok(await whole(p,'.mealStock'));
  assert.ok(await whole(p,'.farmPopup footer [data-farm=feedPlan]'))
 });
@@ -184,8 +212,16 @@ test('Đảo San Hô offers four grades of food while feeding and drops a bought
  await tap(p,'[data-reef=watch]');
  await p.waitForSelector('.dishPick',{state:'hidden'});
  await tap(p,'.bar [data-reef=shop]');
- await tap(p,'[data-reef=buy][data-id="1"]');
- await saved(p,'user.aquarium.fish.length===6')
+ // A card only picks the fish. The one button tells the price and what is left.
+ await tap(p,'[data-reef=pick][data-id="1"]');
+ assert.equal((await save(p)).aquarium.fish.length,5);
+ assert.equal(await p.locator('.reefItem[aria-pressed=true]').count(),1);
+ assert.match(await p.innerText('.shopBuy'),/còn \d+ ngọc[\s\S]*Mua cá bướm · \d+ ngọc/);
+ const pearls=(await save(p)).aquarium.pearls;
+ await twice(p,'.shopBuy [data-reef=buy]');
+ await saved(p,'user.aquarium.fish.length===6&&user.aquarium.pearls<arg',pearls);
+ await p.waitForTimeout(450);
+ assert.equal((await save(p)).aquarium.fish.length,6)
 });
 
 for(const [name,viewport] of Object.entries({portrait,landscape}))
@@ -246,5 +282,5 @@ for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},lands
   await tap(p,'#modal .skyFarm header [data-farm=exit]');
   await tap(p,'#hobbies [data-act=fish]');
   await tap(p,'.bar [data-reef=shop]');
-  await reachable('.reefItem:first-child [data-reef=buy]')
+  await reachable('.shopBuy [data-reef=buy]')
  });

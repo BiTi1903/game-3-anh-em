@@ -1,9 +1,11 @@
 import {crops} from './farm.js';
-import {time} from './farm-controls.js';
+import {brief} from './farm-controls.js';
 import {sprout,produce} from './planters.js';
 
 export const cropPicture=i=>'<img class="produce" src="'+produce(i)+'" alt="">';
-export function paintPlots(f,container,now){
+// Only the pot that was touched last spells out its clock. The bar under each
+// label still shows how far the others are.
+export function paintPlots(f,container,now,held=-1){
   for(const el of container.querySelectorAll('.cloudRow:not(.outOfView) [data-farm=plot]')){
    const i=+el.dataset.index,p=f.plots[i],ms=p?p.ready-now:0;
    const phase=!p?'empty':ms<=0?'ripe':'growing';
@@ -23,8 +25,8 @@ export function paintPlots(f,container,now){
     el.dataset.caption=phase+imageKey;
     el.setAttribute('aria-label','Chậu '+(i+1)+(p?' · '+crops[p.crop].name:'')+' · '+(phase==='ripe'?'Thu hoạch':!p?'Gieo hạt':watered?'Đã tưới':'Đang lớn · Tưới'))
    }
-   // A drop drawn by the style sheet stands for "water me", see .thirsty.
-   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):(p.watered?'✓ ':'')+time(ms);
+   // The style sheet draws a drop before the label of a pot that can be watered.
+   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):p.watered?'✓ '+(i===held?brief(ms):'Đã tưới'):i===held?brief(ms):'Tưới';
    if(ms>0){
     const fill=Math.max(0,Math.floor(age*100))+'%';
     if(el.style.getPropertyValue('--grown')!==fill)el.style.setProperty('--grown',fill)
