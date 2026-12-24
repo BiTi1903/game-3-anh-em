@@ -2,6 +2,7 @@
 import {after,before,test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {devices} from 'playwright-core';
 import {home,launchBrowser,localRoutes} from './local-pages.mjs';
 
 let browser;
@@ -188,6 +189,32 @@ test('First visit plays before the form, recovers blocked autoplay, and reloads 
  await page.waitForSelector('#watchFilm');
  assert.deepEqual(media,[])
 });
+
+for(const name of ['iPhone 13','Pixel 7']){
+ test('A first visit on '+name+' keeps the install guide closed until the trailer ends',async t=>{
+  const {page}=await visitor(t,390,664,{...devices[name]},true);
+  await page.goto(home);
+  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>.5);
+  assert.equal(await page.locator('#installGuide').count(),0);
+  assert.ok(await page.evaluate(()=>!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#welcomeFilm')));
+  await page.evaluate(()=>{
+   window.overlap=false;
+   new MutationObserver(()=>{window.overlap||=!!document.querySelector('#welcomeFilm')&&!!document.querySelector('#installGuide')}).observe(document.body,{childList:true})
+  });
+  await page.locator('#welcomeFilm video').evaluate(v=>{v.playbackRate=4});
+  await closed(page);
+  await page.locator('#installGuide').waitFor();
+  assert.equal(await page.evaluate(()=>window.overlap),false);
+  assert.equal(await page.locator('#accountName').count(),1);
+  await page.tap('#installGuide .playNow');
+  await page.locator('#installGuide').waitFor({state:'detached'});
+  await page.fill('#accountName','May');
+  await page.reload();
+  await page.waitForSelector('#accountName');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#installGuide').count(),0)
+ })
+}
 
 test('A first install retries a partial download before login and reuses the 4K resource after relaunch',async t=>{
  const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.0'},true);
