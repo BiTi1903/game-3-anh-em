@@ -452,11 +452,12 @@ export function lampPicture(home,rows,box,skip){
    }
   }
   if(!q.lamp||it.off)continue;
-  const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,at=home.floors[it.f].walls,a=it.r*Math.PI/180,ahead=q.kind==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
-  for(let j=Math.max(0,Math.floor((lz-R-box.z)*dense));j<Math.min(D,(lz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((lx-R-box.x)*dense));i<Math.min(W,(lx+R-box.x)*dense);i++){
+  const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,a=it.r*Math.PI/180,ahead=q.kind==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
+  // What stands taller than a storey also lights the air above it.
+  for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=home.floors[it.f+up].walls);up++)for(let j=Math.max(0,Math.floor((lz-R-box.z)*dense));j<Math.min(D,(lz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((lx-R-box.x)*dense));i<Math.min(W,(lx+R-box.x)*dense);i++){
    const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz);if(far>=R)continue;
    const pass=through(at,lx,lz,x,z);if(!pass)continue;
-   const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*1.15*pass,k=((row+j)*W+i)*3;
+   const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass,k=((row+up*D+j)*W+i)*3;
    light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall
   }
  }
@@ -465,7 +466,8 @@ export function lampPicture(home,rows,box,skip){
   const u=(w.d?w.z:w.x)*dense+n,v=(w.d?w.x:w.z)*dense+(s<0?-m-1:m),i=Math.round((w.d?v:u)-box.x*dense),j=Math.round((w.d?u:v)-box.z*dense);
   if(i>=0&&j>=0&&i<W&&j<D){const k=(f*D+j)*W+i;ao[k]=Math.min(ao[k],isDoor(w)?1:[.74,.86,.95][m])}
  }
- for(let k=0;k<ao.length;k++){for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(Math.min(1,light[k*3+c]*.62));data[k*4+3]=255*ao[k]}
+ // Many lamps together stop short of white, and keep their colour.
+ for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,soft=m>.42?(.42+.3*(1-Math.exp((.42-m)/.3)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
  const t=new T.DataTexture(data,W,D*rows);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
 // How much light gets from one spot to another past the walls between them.
