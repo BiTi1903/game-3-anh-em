@@ -1,4 +1,5 @@
 import {lockedSticker} from './stickers.js';
+import {nestState,decode,encode,tally} from '../public/nest-rules.js';
 import {aquarium} from '../public/aquarium.js';
 import {equippedCharm} from '../public/pet-traits.js';
 import {farmDay,gardenState} from '../public/farm.js';
@@ -108,10 +109,30 @@ async function requestHost(sql,friend,now){
  const ids=await Promise.all(members.map(p=>publicId(p.uid)));
  if(ids.includes(friend.id))return publicId(host)
 }
+// The homes of Tổ Ấm. A guest sees the layout, the hour and the score, and
+// nothing else of the owner's save.
+async function homeVisit(sql,d,uid){
+ const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
+  FROM (SELECT id,data FROM player_saves WHERE json_type(data,'$.nest')='object' ORDER BY updated DESC LIMIT 32)`);
+ const name=v=>String(v||'Tân binh').replace(/[<>&]/g,'').slice(0,14),homes=[];
+ let owner;
+ for(const row of JSON.parse(result.rows)){
+  if(row.key===uid)continue;
+  const id=await publicId(row.key);homes.push({id,name:name(row.name)});
+  if(id===d.target)owner=row
+ }
+ if(d.garden==='homes')return answer({homes});
+ const saved=owner&&await sql("SELECT json_extract(data,'$.nest') AS nest FROM player_saves WHERE id=?",owner.key);
+ const state=nestState(JSON.parse(saved?.nest||'null'));
+ if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
+ const home=decode(state.plan,{level:state.level,own:state.own});
+ return answer({name:name(owner.name),nest:{level:state.level,plan:encode(home),hour:state.look.hour,score:tally(home,state.level,state).total}})
+}
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
 async function gardenVisit(db,d,uid,me,now){
  const sql=reader(db);
+ if(d.garden==='homes'||d.garden==='home')return homeVisit(sql,d,uid);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
  const result=await sql(`SELECT json_group_array(json_object('key',id,'name',json_extract(data,'$.name'))) AS rows
   FROM (SELECT id,data FROM player_saves ORDER BY updated DESC LIMIT 32)`);

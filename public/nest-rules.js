@@ -11,7 +11,6 @@ export const cell=(x,z)=>(x+40)*100+z+40;
 export const edge=(x,z,d)=>cell(x,z)*2+d;
 const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 const num=(v,a,b,other=0)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):other;
-const round=v=>Math.round(v*100)/100;
 export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
 

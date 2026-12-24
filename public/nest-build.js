@@ -285,8 +285,8 @@ export function buildIsland(home,level,{low,paint}){
  const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;out.add(lawn);
  // Layers of soil and rock that taper into nothing.
  const grass=[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
- const layers=[[1.004,-.05,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x9aa0a4],[.74,-2.35,0x858c93],[.5,-3.5,0x747c85],[.2,-4.6,0x666e78],[0,-5.2,0x5c646e]];
- const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z])=>[x*s*(j>3?.94+rnd()*.12:1),y+(j>3?(rnd()-.5)*.5:0),z*s*(j>3?.94+rnd()*.12:1),col]));
+ const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x9aa0a4],[.74,-2.35,0x858c93],[.5,-3.5,0x747c85],[.2,-4.6,0x666e78],[0,-5.2,0x5c646e]];
+ const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z])=>[x*s*(j>4?.94+rnd()*.12:1),y+(j>4?(rnd()-.5)*.5:0),z*s*(j>4?.94+rnd()*.12:1),col]));
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<ring.length;i++){
   const n=(i+1)%ring.length,a=rows[j][i],b=rows[j][n],d=rows[j+1][i],e=rows[j+1][n];
   for(const [p,q,r] of [[a,d,b],[b,d,e]])for(const v of [p,q,r]){pos.push(v[0],v[1],v[2]);c.setHex(rows[j+1][i][3]).multiplyScalar(.94+.1*((i*7+j)%5)/5);rgb.push(c.r,c.g,c.b)}

@@ -14,7 +14,7 @@ import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor
 import {walkways} from './nest-walk.js';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
-const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.8;
+const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 export function nestScene(canvas,{onCamera}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
@@ -40,12 +40,19 @@ export function nestScene(canvas,{onCamera}={}){
   const lot=lotOf(level);
   goal.x=clamp(goal.x,-lot.w/2-1,lot.w/2+1);goal.z=clamp(goal.z,-lot.d/2-1,lot.d/2+2);goal.pitch=clamp(goal.pitch,view.out?.12:.24,1.5);goal.dist=clamp(goal.dist,4,lot.w*2.6+8)
  }
+ const shift={x:0,y:0};let shifted='';
+ // The view slides over when a panel opens. k is how much of the way to go now.
+ function lean(k){
+  const x=(inset.right-inset.left)/2,y=(inset.bottom-inset.top)/2;
+  if(Math.abs(x-shift.x)+Math.abs(y-shift.y)<.6)k=1;
+  shift.x+=(x-shift.x)*k;shift.y+=(y-shift.y)*k;if(k<1)dirty=Math.max(dirty,2)
+ }
  function resize(){
-  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  if(w!==W||h!==H||resize.key!==JSON.stringify(inset)){
-   W=w;H=h;resize.key=JSON.stringify(inset);camera.aspect=w/h;camera.fov=w<h?40:32;
+  const w=canvas.clientWidth,h=canvas.clientHeight,key=shift.x+','+shift.y;if(!w||!h)return;
+  if(w!==W||h!==H||shifted!==key){
+   W=w;H=h;shifted=key;camera.aspect=w/h;camera.fov=w<h?40:32;
    // Panels cover an edge of the screen: aim the middle of the rest at the home.
-   const ox=(inset.right-inset.left)/2,oy=(inset.bottom-inset.top)/2;
+   const ox=shift.x,oy=shift.y;
    ox||oy?camera.setViewOffset(w,h,ox,oy,w,h):camera.clearViewOffset();camera.updateProjectionMatrix();dirty=2
   }
  }
@@ -339,7 +346,7 @@ export function nestScene(canvas,{onCamera}={}){
   clock+=dt;
   if(live)people(dt,clock);
   if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((hero.f*storey+.5)-goal.y)*k}
-  place(1-Math.exp(-dt*10));
+  place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   if(stale.size)rebuild();
   if(live||bits||dirty>0||gliding)drift(clock);
@@ -363,8 +370,8 @@ export function nestScene(canvas,{onCamera}={}){
   hold(it,bad=false){const old=heldId;heldId=it?.n||0;heldBad=bad;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
   setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
-  inset(o){inset={...inset,...o};dirty=2},
-  frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;resize();goal.dist=o.dist??overview(o.k);limit();if(o.now){Object.assign(eye,goal)}dirty=2},
+  inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
+  frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??overview(o.k);limit();if(o.now)Object.assign(eye,goal);dirty=2},
   orbit(dx,dy){goal.yaw-=dx*.0062;goal.pitch+=dy*.0052;limit();dirty=2},
   pan(dx,dy){const k=goal.dist*Math.tan(camera.fov*Math.PI/360)*2/H,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),v=dy*k/Math.max(.35,Math.sin(goal.pitch));goal.x-=dx*k*c+v*s;goal.z-=-dx*k*s+v*c;limit();dirty=2},
   zoom(k){goal.dist*=k;limit();dirty=2},
@@ -376,7 +383,8 @@ export function nestScene(canvas,{onCamera}={}){
   // One still picture, without helpers, at the size of the screen or larger.
   photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();place(1);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
-  flush(){if(stale.size)rebuild();place(1);paintNow()},
+  tall:w=>!!flat.floors[view.f]?.(w),
+  flush(){if(stale.size)rebuild();place(1);lean(1);paintNow()},
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);

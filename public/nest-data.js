@@ -1,5 +1,5 @@
 import {numbers,table} from './numbers.js';
-import {payRate} from './battle-rewards.js';
+export {nestPay} from './nest-pay.js';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -333,12 +333,6 @@ export const levels=[
 export const maxFloors=3,wide=24,deep=20,roomMost=430;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 
-export const nestPay=numbers('nest.pay',{area:'nest',title:'Tổ Ấm · Thưởng'},{
- job:[35,'EXP hoàn thành đơn thiết kế',{unit:'EXP',min:1}],jobGold:[280,'Vàng hoàn thành đơn',gold],star:[10,'EXP mỗi sao',{unit:'EXP',min:1}],starGold:[80,'Vàng mỗi sao',gold],
- guest:[15,'EXP khách ghé mỗi ngày',{unit:'EXP',min:1}],guestPer:[60,'Điểm ấm cúng cho thêm 1 EXP',{unit:'điểm',min:1}],guestMost:[60,'EXP khách ghé nhiều nhất',{unit:'EXP',min:1}],guestGold:[8,'Vàng mỗi EXP khách ghé',gold],
- up:[60,'EXP mỗi lần nâng cấp nhà',{unit:'EXP',min:1}]
-});
-payRate(()=>Math.max(nestPay.jobGold/nestPay.job,nestPay.starGold/nestPay.star,nestPay.guestGold));
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{
  cost:[[1.5,3],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]
 });
