@@ -529,7 +529,7 @@
  .gardening .cloudRow button[data-farm=plot]>span{bottom:4%}
 }
 
-#modal .skyFarm [data-farm=guide]{min-width:40px;min-height:40px}
+#modal .skyFarm [data-farm=guide]{min-width:44px;min-height:44px}
 #modal .gardening [data-farm=journey]{white-space:normal;line-height:1.13}
 
 #modal .skyFarm .siteMap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%}
@@ -638,7 +638,7 @@
  display:flex;align-items:center;justify-content:center;gap:10px;
  text-align:left;color:#184462;padding:clamp(10px,2.6vmin,22px)
 }
-.firstMill h2,.firstHatch h2{color:#16415a;font:clamp(20px,4vmin,30px)/1.2 Titan,Nunito;margin:5px 0}
+.firstMill h2,.firstHatch h2{color:#16415a;font:400 clamp(20px,4vmin,30px)/1.2 Titan,Nunito;margin:5px 0}
 .firstHatch small{color:#196f67;font-size:12px;letter-spacing:.08em}
 .workHint{line-height:1.35;font-size:clamp(14px,2.2vmin,17px);max-width:32ch}
 #modal .firstEgg .gardenPage{padding:0;background:radial-gradient(ellipse at 32% 48%,#fffef6 0%,#fffff7ca 55%,#d4f1eeec)}
@@ -797,7 +797,7 @@
 #modal .goalWays small,.journeyHistory li small{display:block;margin-top:2px;font-size:12px;color:#48677d}
 .goalWays b{background:#ffdf80;color:#70420a;width:30px;text-align:center;font-size:22px;line-height:30px;border-radius:50%}
 .journeyHistory details{border-top:1px solid #d3e8e9;font-size:14px}
-.journeyHistory summary{cursor:pointer;padding:12px 6px;color:#245575}
+.journeyHistory summary{cursor:pointer;padding:14px 6px;color:#245575}
 .journeyHistory ul{margin:0;padding:0 3px}
 .journeyHistory li{display:flex;gap:10px;align-items:center;line-height:1.16;margin-bottom:9px}
 .journeyHistory li b{flex:none;width:32px;text-align:center;color:#136853;background:#e1f4ed;border-radius:10px;padding:6px 0}

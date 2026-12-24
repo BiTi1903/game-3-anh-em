@@ -1,7 +1,7 @@
 import {serverNow} from './clock.js';
 import {amount as resource} from './resources.js';
 import {art,farmIcon} from './farm-art.js';
-import {time,timer,button} from './farm-controls.js';
+import {time,timer,span,button} from './farm-controls.js';
 import {eggName} from './discoveries.js';
 import {outings} from './island-games.js';
 import {traits,petDiet,accessories,bonds} from './pet-traits.js';
@@ -19,7 +19,7 @@ export function updateClaim(header,jobs,now){
  const count=completedJobs(jobs,now);
  const claim=header.querySelector('[data-farm=gatherAll]');
  if(count<2){claim?.remove();return}
- const label='Nhận tất cả ('+count+')';
+ const label='Nhận '+count+' quà';
  if(!claim)header.insertAdjacentHTML('beforeend',button('gatherAll',label,+header.dataset.zone,false,'gold'));
  else if(claim.textContent!==label)claim.textContent=label
 }
@@ -29,10 +29,11 @@ export function shardReward(before,after){
  return count?'+'+count+' mảnh Ánh kim':''
 }
 
-// Food won by a step. What the larder could not take is named apart.
+// Food won by a step. When the larder could not take it all, the total comes
+// first, so the player can check it against the prize that was shown.
 export function foodGain(before,after){
  const got=after.food-before.food,held=heldFood(after)-heldFood(before);
- return [got>0?'+'+got+' phần ăn':'',held>0?held+' phần chờ kho có chỗ':''].filter(Boolean).join(' · ')
+ return held>0?'Nhận '+(got+held)+' phần ăn · '+(got>0?got+' vào kho, '+held+' giữ lại':'giữ lại hết')+', có chỗ là tự vào kho':got>0?'+'+got+' phần ăn':''
 }
 // Said before a prize is taken, so a full larder is never a surprise.
 export function holdNote(f,portions){
@@ -58,7 +59,7 @@ export function hungerLine(f,k,now=serverNow()){
  const until=petFullUntil(f,k),stage=petStage(f,k,now);
  if(!until||away(f,k))return '';
  return '<p class="petHunger" data-stage="'+stage+'">'+(stage===2?'<b>Đói lả</b> · Cho ăn một bữa là đi làm lại được':
-  stage?'<b>Đang đói</b> · Làm việc lâu hơn '+petHunger.slow+'%':'<b>No</b> · Còn '+time(until-now))+'</p>'
+  stage?'<b>Đang đói</b> · Làm việc lâu hơn '+petHunger.slow+'%':'<b>No</b><span> thêm</span> '+span(until-now))+'</p>'
 }
 
 // The island has only immediate actions. Evolution and skill details live in the profile.
@@ -75,9 +76,9 @@ export function dishes(f,k,level,name,profile=false){
   if(f.trip?.id===k)return '<div class="careJob">'+farmIcon(2)+'<div><b>'+routes[f.trip.index].name+'</b><small>Thám hiểm</small></div>'+
    button('nursery','Xem chuyến ›',2)+'</div>';
   const ready=level===levels.length&&f.games[k][4],stage=petStage(f,k);
-  if(level===levels.length&&f.affection[k]>=100&&!stage)return '<div class="careJob">'+art(traits[k].crop)+'<b>Đã tối đa cấp &amp; thân thiết</b></div>'+(profile?hungerLine(f,k):'');
-  if(ready>serverNow())return '<div class="careJob">'+art(traits[k].crop)+'<b>Đang no</b>'+
-   '<span class="mealWait" data-until="'+ready+'" data-done="Sẵn sàng"></span></div>';
+  if(level===levels.length&&f.affection[k]>=100&&!stage)return '<div class="careJob">'+art(traits[k].crop)+'<b>Đã tối đa cấp &amp; thân thiết</b></div>';
+  if(ready>serverNow())return '<div class="careJob">'+art(traits[k].crop)+'<b>No thêm</b>'+
+   '<span class="mealWait" data-until="'+ready+'" data-done="Sẵn sàng">'+time(ready-serverNow())+'</span></div>';
   const evoCost=profile&&evolutionFoodCost(k,level+1);
   const evoBanner=evoCost?(()=>{
    const enoughFood=f.food>=evoCost;
@@ -86,12 +87,14 @@ export function dishes(f,k,level,name,profile=false){
    return '<div class="careJob evoFeed">'+art('food')+'<div><b>Diện mạo cấp\u00a0'+(level+1)+'</b><small>Có '+f.food+' phần ăn · Ăn món bên dưới cũng lên cấp</small></div>'+
     button('evolveFeed','Lên cấp ngay<small>'+evoCost+' phần ăn</small>',k,!enoughFood,'gold')+makeFood+'</div>'
   })():'';
-  return (stage||profile?hungerLine(f,k):'')+evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
+  // The profile says it once, beside the level.
+  return (stage&&!profile?hungerLine(f,k):'')+evoBanner+'<div class="petDishes">'+petDiet(k).map(i=>{
    const qty=f.stock[i],left=crops[i].need-f.harvests,gain=mealGain(f,k,i);
-   const dish=petMeal(i);
-   const hint=qty?['+'+(gain?gain+' XP':dish.bond+' ♥'),'No '+dish.hours+'h'].map(part=>'<span>'+part+'</span>').join(' · '):left>0?pointsText(f,crops[i].need):'Hết món';
+   const dish=petMeal(i),lifts=gain>0&&f.fed[k]+gain>=levels[level];
+   const hint=!qty?left>0?pointsText(f,crops[i].need):'Hết món':lifts?'<span class="lifts">Ăn để lên cấp '+(level+1)+'</span>':
+    ['+'+(gain?gain+' XP':dish.bond+' ♥'),'No '+dish.hours+'h'].map(part=>'<span>'+part+'</span>').join(' · ');
    const action=qty?'Ăn':left>0?'Khóa':'Gieo';
-   const reward=gain?'+'+gain+' XP, no '+dish.hours+' giờ':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết';
+   const reward=(gain?'+'+gain+' XP, no '+dish.hours+' giờ':dish.name+', no '+dish.hours+' giờ, +'+dish.bond+' thân thiết')+(lifts?', lên cấp '+(level+1):'');
    return '<button class="petDish" data-farm="'+(qty?'meal':'grow')+'" data-index="'+i+'" data-pet="'+k+'" '+
     (qty?'title="'+reward+'" aria-label="Cho '+name+' ăn '+crops[i].name+', còn '+qty+', '+reward+'"':left>0?'disabled':'')+'>'+
     art(i)+'<span><b>'+crops[i].name+(qty?' ×'+qty:'')+'</b><small>'+hint+'</small></span><strong>'+action+'</strong></button>'
@@ -113,10 +116,13 @@ export function mealSheet(f,area,{plan,keep,names,icon}){
  const waiting=hungry+f.layout[area].filter(k=>f.hatched.includes(k)&&!away(f,k)&&!meals.has(k)&&petStage(f,k,now)).length;
  const used=[...new Set(plan.map(([,crop])=>crop))];
  const kept=used.filter(i=>keep.get(i)).map(i=>keep.get(i)+' '+crops[i].name.toLowerCase());
+ const spent=used.filter(i=>!left[i]).length;
+ // Only the list scrolls. The cost and the warning stay right above the buttons.
  return '<div class="mealPlan"><p>'+(waiting?waiting+' bé đang đói'+(waiting>hungry?', đủ món cho '+hungry+' bé.':'.')+(plan.length>hungry?' Các bé còn lại đang no, ăn thêm để lên cấp.':''):'Các bé đang no. Ăn thêm để lên cấp.')+'</p>'+
-  '<ul>'+fed.concat(missed).join('')+'</ul>'+
-  '<div class="mealStock"><b>Sau bữa này</b>'+used.map(i=>'<span class="'+(left[i]?'':'none')+'">'+art(i)+(left[i]?'còn '+left[i]:'hết')+'</span>').join('')+'</div>'+
-  (kept.length?'<p>Đã chừa '+kept.join(', ')+' cho mục đang ghim.</p>':'')+'</div>'
+  '<ul tabindex="0" aria-label="Bữa ăn của từng bé">'+fed.concat(missed).join('')+'</ul>'+
+  '<div class="mealStock"><b>Dùng '+plan.length+' món'+(spent?' · <em>Sẽ hết '+spent+' loại</em>':'')+'</b><div>'+
+  used.map(i=>'<span class="'+(left[i]?'':'none')+'">'+art(i)+(left[i]?'còn '+left[i]:'hết')+'</span>').join('')+
+  (kept.length?'<small>Đã chừa '+kept.join(', ')+' cho mục đang ghim.</small>':'')+'</div></div></div>'
 }
 export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face}){
   if(!level)return '';
@@ -127,10 +133,10 @@ export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face})
   const switcher=canAssign?button('activities',activities?'Món ăn':'Hoạt động',k,false,'activityLink'):'';
   const goal=levels[level],xp=goal?f.fed[k]+'/'+goal+' XP':'Tối đa';
   const filled=goal?Math.min(1,Math.max(0,(f.fed[k]-levels[level-1])/(goal-levels[level-1]))):1;
-  const roleTag=away(f,k)?' · Đang bận':k===helper?' · Trợ thủ':'';
+  const roleTag=away(f,k)?'Đang bận':k===helper?'Trợ thủ':'';
   const summary='<button class="petSummary" data-farm="inspect" data-index="'+k+'" aria-label="Hồ sơ '+name+'">'+
    '<span class="careFace">'+face+'</span>'+
-   '<span class="careFacts">'+eggName(k,name+' ›')+'<small><span>Cấp '+level+'</span><span>♥ '+f.affection[k]+roleTag+'</span><span>'+xp+'</span></small>'+
+   '<span class="careFacts">'+eggName(k,name+' ›')+'<small><span>Cấp '+level+' · '+xp+'</span>'+(roleTag?'<span>'+roleTag+'</span>':'')+'</small>'+
    '<span class="careBar" style="--fill:'+filled.toFixed(3)+'"></span></span></button>';
   const top='<div class="careTop">'+summary+button('watchPet',watching?'1×':'Ngắm')+switcher+'<button data-farm="hideCare" aria-label="Đóng thông tin Pet">×</button></div>';
   if(!activities)return top+dishes(f,k,level,name);

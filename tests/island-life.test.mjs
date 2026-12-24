@@ -19,7 +19,7 @@ async function replay(previous,{_steps,...next},at=now){
 }
 test('Harvest, mill, feed and work can grow a character without combat or cooking',async()=>{
  const prev=profile(),u={...structuredClone(prev),_steps:[]};
- assert.equal(lifeStatus(u,now).farm,'3 chín');
+ assert.equal(lifeStatus(u,now).farm,'3 cây chín');
  assert.ok(sweep(u,1,0,2,0,now));
  assert.equal(u.tasksDone,1);
  assert.ok(tend(u,1,'mill',0,0,now));

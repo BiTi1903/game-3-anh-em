@@ -300,7 +300,9 @@ test('An expedition carries pets, stars and gifts along and pays what the server
 });
 test('The greenhouse names the next level, its aim and the next prize',()=>{
  const at=n=>doorSign({guard:{wins:Array(n).fill(1)}});
- assert.deepEqual(at(42),{title:'Tiếp tục 5-3',goal:'Cứu ba bông hoa',gift:'Qua 5-10: Còi cứu hộ',lit:3});
+ assert.deepEqual(at(42),{title:'Tiếp tục 5-3',goal:'Cứu ba bông hoa',gift:'Thắng 5-10 · Nhận Còi cứu hộ, 2 dạng Sen trắng',lit:3});
+ // The last levels give no new plant, but the last boss still opens two shapes.
+ for(let i=70;i<80;i++)assert.equal(at(i).gift,'Thắng 8-10 · Mở 2 dạng Quả phượng');
  assert.equal(doorSign({}).title,'Chơi màn 1-1');assert.equal(at(80).gift,'');assert.equal(chapters.length,worlds.length);
  for(let i=0;i<80;i++)assert.ok(at(i).goal)
 });

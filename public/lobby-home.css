@@ -46,7 +46,7 @@
 
 /* Friends and chat */
 #onlineBar{grid-area:social;position:relative;display:flex;align-self:start;justify-self:start;padding:0;z-index:12;border-radius:16px;font:750 14px Nunito;margin-top:var(--gap)}
-#onlineBar .onlineHead,#onlineBar .visitLobby{min-height:calc(var(--tap) - 4px);padding:0 11px;gap:6px;font:750 14px Nunito;white-space:nowrap;border-radius:13px}
+#onlineBar .onlineHead,#onlineBar .visitLobby{min-height:var(--tap);padding:0 11px;gap:6px;font:750 14px Nunito;white-space:nowrap;border-radius:13px}
 #onlineBar .onlineHead{color:#fff;font-variant-numeric:tabular-nums}
 #onlineBar .onlineHead i{font-style:normal;opacity:.8}
 #onlineBar .visitLobby{background:#fffbea;color:#174a68}
@@ -86,7 +86,7 @@
 #lobby #heroName.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;font-size:clamp(14px,2.6vmin,21px)}
 #lobby #heroName.lineup .nameSlot{padding:.2em .3em;max-width:9em}
 #lobby #switcher #myOutfit{min-height:30px;padding:0 13px;gap:5px;border-radius:15px;background:#fffbea;color:#8d2450;font:750 clamp(12px,1.9vmin,15px) Nunito;position:relative}
-#myOutfit::after{content:"";position:absolute;inset:-6px -4px -8px}
+#myOutfit::after{content:"";position:absolute;inset:-7px -4px -9px}
 #lobby #petTalk{bottom:52%}
 
 /* Floating islands: the three places people come back to every day. They stand
@@ -97,6 +97,7 @@
 #hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:850 clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
 #hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:750 clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
 #hobbies .lifeFlag.mealReady{background:#0b6f68}
+#hobbies .lifeFlag.aimed{background:#ffd762;color:#4a2b05}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
 
 /* The greenhouse of Vườn Hộ Vệ on the lawn, with the last place lit again behind it. */
@@ -156,7 +157,7 @@
  #lobby #greenhouse{grid-row:2/-1;justify-self:center;margin-bottom:calc(var(--cta) + 46px + var(--gap))}
 }
 @media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
-@media(orientation:landscape) and (max-width:700px){#lobby #greenhouse{margin-bottom:calc(var(--cta) + 60px)}#greenhouse small.gift{display:none}#greenhouse .lit{left:-34%}}
+@media(orientation:landscape) and (max-width:700px){#lobby #greenhouse{margin:0 14px calc(var(--cta) + 60px) 0;justify-self:end}#greenhouse small.gift{display:none}#greenhouse .lit{left:-34%}}
 @media(orientation:portrait){
  #lobby{--house:min(29vw,15dvh,190px)}
  #lobby #greenhouse{grid-row:4;margin:0 2px 6px 0}
@@ -169,7 +170,7 @@
 @media(orientation:landscape) and (max-width:900px){
  /* Phones held sideways: the dock folds into two rows. */
  #lobby{
-  --slot:clamp(54px,8vw,72px);--row:clamp(40px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--cta:clamp(42px,12.5dvh,52px);
+  --slot:clamp(54px,8vw,72px);--row:clamp(44px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--cta:clamp(44px,12.5dvh,52px);
   --isle:min(calc((100vw - 2 * var(--side)) / 6 - 6px),30dvh,136px)
  }
  #dock{display:grid;grid-template-columns:repeat(3,var(--slot))}
@@ -187,6 +188,7 @@
 }
 @media(orientation:landscape) and (max-width:700px){
  #lobby{--gap:6px}
+ #lobby #dock button{font-size:12px;letter-spacing:-.03em}
  #lobby #brand{top:54px}
  #lobby #brand>svg{display:none}
  #lobby #stage.groupStage{margin-inline:0}
@@ -207,7 +209,7 @@
  #lobby header{display:contents}
  #lobby #profile{grid-area:top;justify-self:start;width:min(100vw - 2 * var(--side) - 224px,300px);z-index:3}
  #lobby #tools{grid-area:top;justify-self:end;align-self:center;z-index:3;gap:5px;font-size:14px}
- #lobby #tools button{height:var(--tap);min-width:40px}
+ #lobby #tools button{height:var(--tap);min-width:44px}
  #lobby #tools .currency{padding:0 7px 0 5px;gap:3px}
  #lobby #brand{position:relative;inset:auto;translate:none;grid-column:1/-1;grid-row:2;justify-self:center;align-self:start;width:min(38vw,24dvh,280px);z-index:2}
  #lobby #cardLink{grid-area:chat;grid-row:2/5;align-self:start;justify-self:end;margin-top:calc(var(--tap) + var(--gap));padding:0 10px;z-index:3}
@@ -233,6 +235,7 @@
  #lobby #profile .profile-data>span svg{display:none}
  #lobby #brand{width:33vw}
  #lobby #plazaChat .plazaToggle{padding:0 9px;gap:4px;font-size:13px}
- #lobby #dock button{font-size:12px;letter-spacing:-.02em}
+ #lobby #dock button{font-size:12px;letter-spacing:-.04em}
 }
+@media(orientation:portrait) and (min-width:341px) and (max-width:389px){#lobby #dock button{font-size:12px;letter-spacing:-.03em}}
 body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}

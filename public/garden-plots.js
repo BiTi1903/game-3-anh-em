@@ -25,7 +25,8 @@ export function paintPlots(f,container,now,held=-1){
     el.dataset.caption=phase+imageKey;
     el.setAttribute('aria-label','Chậu '+(i+1)+(p?' · '+crops[p.crop].name:'')+' · '+(phase==='ripe'?'Thu hoạch':!p?'Gieo hạt':watered?'Đã tưới':'Đang lớn · Tưới'))
    }
-   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):p.watered?(i===held?'✓ '+brief(ms):'✓ Đã tưới'):i===held?'Tưới · '+brief(ms):'Tưới';
+   // The style sheet draws a drop before the label of a pot that can be watered.
+   const label=!p?'Gieo':ms<=0?(p.rare?'✦ Hái':'Hái'):p.watered?'✓ '+(i===held?brief(ms):'Đã tưới'):i===held?brief(ms):'Tưới';
    if(ms>0){
     const fill=Math.max(0,Math.floor(age*100))+'%';
     if(el.style.getPropertyValue('--grown')!==fill)el.style.setProperty('--grown',fill)

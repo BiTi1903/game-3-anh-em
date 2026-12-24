@@ -1,6 +1,6 @@
-/* Shared minimum targets. Short screens keep the map in its own column. */
+/* Shared minimum targets. Rooms with a full row of tools keep 40 on the smallest phones. */
 :root{--tap:44px}
-@media(max-width:360px),(max-height:370px){:root{--tap:40px}}
+@media(max-width:360px),(max-height:370px){#kitchen,#modal:not(.farmView),#tableGames:not(:has(.lagoon)){--tap:40px}}
 body #modal.farmView .skyFarm :is(header,nav,.petInfo,.gardenPage,.farmPopup) button:not(.wanderer,.isle,[data-farm=plot]),
 body #modal.custom10 :is(.mirror button,.chooseHands,.filterToggle,#categories10 button,#types10 button),
 body #modal .exit,
@@ -271,7 +271,7 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 #modal .skyFarm .orderList article{margin:0;border:1px solid #cce1de;gap:4px;padding:8px 10px}
 .skyFarm .rollover{text-align:center;font-size:12px}
 .skyFarm .pastGoals{width:100%;text-align:left;margin-top:8px}
-.skyFarm .pastGoals summary{padding:10px 14px;border:1.5px solid #b0cbd6;border-radius:14px;background:#f0f7fa;color:#1d4e6b;font:850 14px/1.2 Nunito,sans-serif;cursor:pointer}
+.skyFarm .pastGoals summary{padding:14px;border:1.5px solid #b0cbd6;border-radius:14px;background:#f0f7fa;color:#1d4e6b;font:850 14px/1.2 Nunito,sans-serif;cursor:pointer}
 .skyFarm .pastGoals[open] summary{margin-bottom:8px;background:#e4f1f6;border-color:#8db6c7}
 .skyFarm .unlockLine{grid-template-columns:40px minmax(0,1fr);padding:6px;border-radius:12px;gap:10px}
 .skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
@@ -686,10 +686,10 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 .farmPopup .boostActs button:disabled{background:#e6eff4;border-color:#bed0da;color:#5e7687;opacity:1}
 .farmPopup .boostList>button[data-farm=boostTarget]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #a8cfe0;border-radius:14px;background:#f3fbff;color:#124563;text-align:left}
 @keyframes farmRewardPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-.skyFarm .petQuickStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
-.skyFarm .petQuickStats span{display:flex;flex-direction:column;align-items:center;padding:5px 4px;border-radius:12px;background:#eef8fc;border:1.5px solid #bfe0ec;text-align:center}
-.skyFarm .petQuickStats b{font-size:13px;color:#124563;line-height:1.2}
-.skyFarm .petQuickStats small{font-size:12px;color:#3d6f85;line-height:1.15;margin-top:2px}
+.skyFarm .petQuickStats{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.skyFarm .petQuickStats b{font-size:14px;color:#124563;line-height:1.2}
+#modal .skyFarm .petQuickStats .petHunger{padding:3px 10px}
+#modal .skyFarm .petQuickStats .petHunger b{color:inherit;font-size:inherit}
 .skyFarm .replantRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 9px;border-radius:12px;background:#f4fbf1;border:1.5px solid #b5deb0;text-align:left}
 .skyFarm .replantRow b{display:block;font-size:13px;color:#1b5c34}
 .skyFarm .replantRow small{display:block;font-size:12px;color:#3a7350}
@@ -756,7 +756,7 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
  #modal .skyFarm.atHome.caring .careTop .petSummary .eggName{font-size:14px}
 }
 @media(orientation:landscape) and (min-width:760px){
- body #modal.farmView .skyFarm.atHome.caring .carePanel{width:min(708px,calc(100% - 160px));grid-template-columns:minmax(266px,1fr) minmax(0,1.16fr);padding-block:5px}
+ body #modal.farmView .skyFarm.atHome.caring .carePanel{width:min(724px,calc(100% - 128px));grid-template-columns:minmax(312px,1.1fr) minmax(0,1fr);padding-block:5px}
 }
 @media(orientation:landscape) and (min-width:760px) and (max-width:960px){
  #modal .skyFarm.atHome .carePanel .petDishes button{gap:4px;padding-inline:5px;font-size:13px}

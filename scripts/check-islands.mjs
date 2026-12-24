@@ -68,13 +68,67 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  await tap(p,'.isleActions [data-farm=feedAll]');
  const rows=await p.locator('.mealPlan li:not(.unfed)').allInnerTexts();
  assert.ok(rows.length>1&&rows.every(row=>/1 [^·]+ · \+\d+ XP/.test(row)));
- assert.match(await p.innerText('.mealStock'),/Sau bữa này/);
+ assert.match(await p.innerText('.mealStock'),/^Dùng \d+ món/);
  assert.deepEqual((await save(p)).farm.fed,meals);
  await tap(p,'.farmPopup [data-farm=feedPlan][data-index="1"]');
  await saved(p,'Object.keys(arg.meals).filter(k=>user.farm.fed[k]>arg.meals[k]).length===arg.rows',{meals,rows:rows.length});
  await tap(p,'.isleActions [data-farm=workAll]');
  await saved(p,'user.farm.homes.flat().length>1')
 });
+
+// Whether something is whole: inside the screen, on top, with no letters cut off.
+const whole=(p,q)=>p.locator(q+':visible').first().evaluate(el=>{
+ const r=el.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+ return r.x>=0&&r.y>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5&&!!top&&(el.contains(top)||top.contains(el))&&el.scrollWidth<=el.clientWidth+1
+});
+for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},portrait}))
+ test('The chosen filter of the pet book stays in sight after a visit to a pet, '+name,async t=>{
+  const fed=Object.fromEntries(Array.from({length:16},(_,i)=>[i+1,i===2?26:28])),p=await game(t,viewport,{farm:{fed}});
+  await tap(p,'#hobbies [data-act=pets]');
+  await tap(p,'.nurseryTabs [data-index="1"]');
+  await tap(p,'.petFilters button:last-child');
+  const check=async()=>{
+   await p.waitForSelector('.filterNote');
+   assert.ok(await whole(p,'.petFilters [aria-pressed=true]'));
+   assert.match(await p.innerText('.petFilters [aria-pressed=true]'),/Sắp lên cấp/);
+   assert.equal(await p.locator('.speciesCard').count(),1);
+   assert.ok(await whole(p,'.speciesCard'))
+  };
+  await check();
+  await tap(p,'.speciesCard');
+  await p.waitForSelector('.petQuickStats');
+  await p.evaluate(()=>window.anh3Back());
+  await check();
+  await tap(p,'.filterNote button');
+  await p.waitForFunction(()=>document.querySelectorAll('.speciesCard').length>1)
+ });
+
+test('A meal that empties the barn says so before anyone scrolls',async t=>{
+ const p=await game(t,landscape,{farm:{hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}});
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ await tap(p,'.isleActions [data-farm=feedAll]');
+ assert.match(await p.innerText('.mealStock'),/Dùng 3 món[\s\S]*Sẽ hết 3 loại/);
+ assert.ok(await whole(p,'.mealStock'));
+ assert.ok(await whole(p,'.farmPopup footer [data-farm=feedPlan]'))
+});
+
+for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},low:landscape,wide:{width:844,height:390}}))
+ test('Level, helper and water are never cut off, '+name,async t=>{
+  const p=await game(t,viewport);
+  await tap(p,'#hobbies [data-act=farm]');
+  assert.ok(await whole(p,'.helperSkillBar small'));
+  await tap(p,'nav [data-farm=tab][data-index="3"]');
+  await tap(p,'.isle[data-farm=homes][data-index="0"]');
+  await tap(p,'.residents [data-index="1"]');
+  assert.match(await p.innerText('.careFacts small'),/^Cấp \d+ · \d+\/\d+ XP/);
+  assert.ok(await whole(p,'.careFacts small'));
+  await p.evaluate(()=>{for(let i=0;i<4&&document.querySelector('#modal[open]');i++)window.anh3Back()});
+  await tap(p,'#hobbies [data-act=fish]');
+  assert.match(await p.innerText('.lagoon .water'),/Sạch \d+%/);
+  // The water line lets touches through, so only its box is checked.
+  assert.ok(await p.locator('.lagoon .water').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth))
+ });
 
 // A pet is a large button in the middle of the island, so fingers often land on one.
 test('Đảo Pet zooms and pans when a gesture starts on a pet, and a tap still selects it',async t=>{

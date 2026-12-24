@@ -1,4 +1,4 @@
-import {levels,levelMode,levelName,modes,plants,charms,bosses,perWorld,levelCount} from './guard-data.js';
+import {levels,levelMode,levelName,modes,prizesAt,bosses,perWorld,levelCount} from './guard-data.js';
 // What the greenhouse in the lobby says: the next level, what it asks for and
 // the next thing to win. `lit` is the last place on the island that shines again.
 const asks={plain:n=>'Giữ '+n+' đợt quái',cart:()=>'Trồng cây trên xe',roll:()=>'Lăn bí trúng quái',stock:()=>'Khéo dùng nắng',fog:()=>'Giữ vườn trong sương',keep:()=>'Cứu ba bông hoa',whack:()=>'Đuổi chuột chũi'};
@@ -8,8 +8,8 @@ export function doorSign(user){
  const mode=levelMode(won),goal=mode==='boss'?'Hạ '+bosses[Math.floor(won/perWorld)].name:asks[mode](levels[won].waves);
  let gift='';
  for(let i=won;i<levelCount&&!gift;i++){
-  const plant=plants.find(p=>p.after===i),charm=charms.find(c=>c.open===i+1);
-  if(plant||charm)gift='Qua '+levelName(i)+': '+(plant?.name||charm.name)
+  const all=prizesAt(i);
+  if(all.length)gift='Thắng '+levelName(i)+' · '+(all[0].shapes?'Mở ':'Nhận ')+all.map(p=>p.name).join(', ')
  }
  return {title:(won?'Tiếp tục ':'Chơi màn ')+levelName(won),goal,gift,lit}
 }

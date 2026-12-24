@@ -1,15 +1,21 @@
 import {serverNow} from './clock.js';
-import {schoolStatus} from './aquarium.js';
-import {hungryPets} from './farm.js';
+import {schoolStatus,dividends} from './aquarium.js';
+import {crops,hungryPets} from './farm.js';
+import {homeGoal} from './home-goal.js';
+import {pinned} from './garden-guide.js';
 
+// One word of news for each island. What the player has pinned comes first and
+// carries the flag of the pin.
 export function lifeStatus(user,now){
  const f=user.farm,t=user.aquarium;
  const ripe=f?.plots?.filter(p=>p&&p.ready<=now).length;
  const nest=f?.nest?.ready<=now,job=f?.homes?.some(shifts=>(Array.isArray(shifts)?shifts[0]:shifts)?.ready<=now)||f?.trip?.ready<=now;
  const {hungry,tired}=schoolStatus(t,now),starving=hungryPets(f,now).length;
- const fish=tired?'Đói lả · '+tired:t?.egg?.ready<=now?'Nở rồi':hungry?'Đói · '+hungry:'';
- return {farm:ripe?ripe+' chín':f?.queue?.[0]?.ready<=now?'Xong':'',
-  pets:nest?'Nở rồi':job?'Có quà':starving?'Đói · '+starving:'',fish}
+ const fish=tired?tired+' cá đói lả':t?.egg?.ready<=now?'Nở rồi':hungry?hungry+' cá đói':'';
+ const house=homeGoal(user),pin=f?.plots&&f.stock?pinned(f,user.farmPin,now):null;
+ return {farm:pin?.ready>=0?'⚑ Hái '+crops[f.plots[pin.ready].crop].name:pin&&pin.grow==null?'⚑ Đủ món đã ghim':ripe?ripe+' cây chín':f?.queue?.[0]?.ready<=now?'Món đã xong':'',
+  pets:house?.ready?'⚑ Đủ ngọc xây nhà':nest?'Nở rồi':job?'Có quà':starving?starving+' bé đói':'',
+  fish:!tired&&house&&!house.ready&&dividends(t,now).amount?'⚑ Có ngọc để nhận':fish}
 }
 
 // One timer while the lobby is visible, no layout reads or profile writes.
@@ -25,7 +31,8 @@ export function watchLife(lobby,user,modal,onIdle){
    if(old?.textContent===title)continue;
    const flag=old||document.createElement('span');
    flag.className='lifeFlag';flag.textContent=title;
-   flag.classList.toggle('mealReady',title.startsWith('Đói'));
+   flag.classList.toggle('mealReady',title.includes('đói'));
+   flag.classList.toggle('aimed',title.startsWith('⚑'));
    if(!old)b.append(flag)
   }
   onIdle();
