@@ -1,4 +1,4 @@
-import {Vector3} from './three.module.min.js?v=37ac375bc9e8';
+import {Vector3} from './three.module.min.js?v=8c39f1afaf41';
 
 export const minIslandZoom=.78;
 export const minIslandPitch=.088,maxIslandPitch=.66,defaultIslandPitch=.66;

@@ -1,7 +1,7 @@
-import {turnMs,showClock} from './turn-clock.js?v=37ac375bc9e8';
-import {tableExp} from './experience.js?v=37ac375bc9e8';
-import {present} from './frame-meter.js?v=37ac375bc9e8';
-import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=37ac375bc9e8';
+import {turnMs,showClock} from './turn-clock.js?v=8c39f1afaf41';
+import {tableExp} from './experience.js?v=8c39f1afaf41';
+import {present} from './frame-meter.js?v=8c39f1afaf41';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=8c39f1afaf41';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
@@ -251,7 +251,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=37ac375bc9e8')).request;
+   request??=(await import('./duels.js?v=8c39f1afaf41')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}

@@ -1,27 +1,27 @@
-export {warmSchool} from './school-cache.js?v=37ac375bc9e8';
-import {tankPlan} from './reef-numbers.js?v=37ac375bc9e8';
-import {serverNow} from './clock.js?v=37ac375bc9e8';
-import {places} from './places.js?v=37ac375bc9e8';
-import {amount} from './resources.js?v=37ac375bc9e8';
-import {reefGlass} from './reef-care.js?v=37ac375bc9e8';
-import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=37ac375bc9e8';
-import {isOpen,lockText} from './journey.js?v=37ac375bc9e8';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=37ac375bc9e8';
-import {gradeName} from './grade-name.js?v=37ac375bc9e8';
-import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=37ac375bc9e8';
-import {changeSeason,fishAction} from './world.js?v=37ac375bc9e8';
+export {warmSchool} from './school-cache.js?v=8c39f1afaf41';
+import {tankPlan} from './reef-numbers.js?v=8c39f1afaf41';
+import {serverNow} from './clock.js?v=8c39f1afaf41';
+import {places} from './places.js?v=8c39f1afaf41';
+import {amount} from './resources.js?v=8c39f1afaf41';
+import {reefGlass} from './reef-care.js?v=8c39f1afaf41';
+import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=8c39f1afaf41';
+import {isOpen,lockText} from './journey.js?v=8c39f1afaf41';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=8c39f1afaf41';
+import {gradeName} from './grade-name.js?v=8c39f1afaf41';
+import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=8c39f1afaf41';
+import {changeSeason,fishAction} from './world.js?v=8c39f1afaf41';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,hunger,hungerStage,fullLeft,lifeLeft,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=37ac375bc9e8';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=37ac375bc9e8';
-import {tankView} from './tank-view.js?v=37ac375bc9e8';
-import {homeGoal} from './home-goal.js?v=37ac375bc9e8';
-import {petName} from './garden-guide.js?v=37ac375bc9e8';
-import {petNames} from './pet-names.js?v=37ac375bc9e8';
-import {sceneSurface} from './scene-surface.js?v=37ac375bc9e8';
+} from './aquarium.js?v=8c39f1afaf41';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=8c39f1afaf41';
+import {tankView} from './tank-view.js?v=8c39f1afaf41';
+import {homeGoal} from './home-goal.js?v=8c39f1afaf41';
+import {petName} from './garden-guide.js?v=8c39f1afaf41';
+import {petNames} from './pet-names.js?v=8c39f1afaf41';
+import {sceneSurface} from './scene-surface.js?v=8c39f1afaf41';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">‹ Về</button>';
