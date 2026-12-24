@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Sảnh: cửa vào Vườn Hộ Vệ là cổng không gian
+
+Chủ game thấy nhà kính xấu, muốn vẽ lại kiểu quái vật đấu cây và pet, làm thành cổng không gian.
+
+- Ảnh mới `public/art/guard-gate.webp` thay `guard-house.webp`: vòng đá có tinh thể, bên trong là trời xoáy, ba con quái của Vườn Hộ Vệ chui ra, bí, hướng dương, cà rốt và một bé pet đeo băng đỏ chặn phía trước. Dựng bằng `gate()` trong `scripts/lobby_isles.py` (`python3 scripts/lobby_isles.py gate`).
+- Cổng to hơn nhà kính khoảng 15% trên máy tính, biển tên đặt thấp hơn để không che cây và pet, hình nơi vừa sáng lại nằm phía sau cổng.
+- Đã đo chồng lấn ở 22 cỡ màn, đạt `check-guard` (8/8). Chưa kiểm tra: điện thoại thật, Safari, app Android, phòng đông người.
+
 ## 24/12/2026 · Sảnh: nhà kính không còn bị nút che (PR 51)
 
 Trên màn ngang (máy tính và điện thoại xoay ngang), nút "Chơi chung", "Chọn trò", "Tạo phòng" đè lên biển nhà kính và mái nhà chồng lên nhãn Đảo San Hô. Sửa trong `public/lobby-home.css`.
