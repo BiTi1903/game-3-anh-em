@@ -13,8 +13,9 @@ vec4 lampAt(vec3 n){
  return texture2D(lampMap,vec2(q.x,(f+q.y)/lampRows));
 }
 vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
-// `floor` also takes the soft contact shadows kept in the map's alpha.
-export function dress(material,{surf=false,floor=false,glow=lamps.glow}={}){
+// `floor` also takes the soft contact shadows kept in the map's alpha. `night`
+// lets the glowing parts of a picture grow stronger after dark.
+export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow}={}){
  material.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,glowPower:glow});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
@@ -25,13 +26,14 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #endif
 vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-${head}${surf?'varying vec3 vSurf;uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+${head}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
 reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*material.diffuseColor;`);
-  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;')
+  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;');
+  if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };
- material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0);
+ material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0);
  return material
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.

@@ -1,5 +1,6 @@
 import {numbers,table} from './numbers.js';
 import {sets} from './nest-treasure.js';
+import {vipJobs,ruleNames} from './nest-vip.js';
 export {nestPay} from './nest-pay.js';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
@@ -284,6 +285,9 @@ table('nest.rare',{area:'nest',title:'Kho báu · Từng món',name:i=>i.name,no
 // the id that a wall or a tile stores. 0 is always free.
 // [name, pattern, colour, second colour, gold, home level]
 const paper=(name,pattern,a,b,price=0,level=1)=>({name,pattern,a,b,price,level});
+// `only` marks a finish that no shop sells: a hard guest of nest-vip.js gives it.
+// Its price still counts as a paid finish for the cosy points.
+const only=p=>({...p,only:true});
 export const walls=[
  paper('Vôi kem','plain','#fff3df','#fff3df'),paper('Vôi trắng','plain','#fbfaf6','#fbfaf6'),paper('Hồng phấn','plain','#fbd3d6','#fbd3d6'),paper('Xanh bạc hà','plain','#cfeadd','#cfeadd'),
  paper('Xanh trời','plain','#cfe6f7','#cfe6f7'),paper('Vàng bơ','plain','#ffe6a3','#ffe6a3'),paper('Tím khói','plain','#ddd0ef','#ddd0ef'),paper('Cam đất','plain','#e8a27c','#e8a27c',40),
@@ -292,7 +296,12 @@ export const walls=[
  paper('Chấm bi','dots','#fff0f3','#f48fa6',110,2),paper('Hoa nhí','floral','#fff6ea','#ef8fa0',150,2),paper('Lá nhiệt đới','leaves','#e9f4e4','#5f9e6e',180,3),paper('Mây trời','clouds','#bfe0f7','#ffffff',180,3),
  paper('Sao đêm','stars','#33426b','#ffe28a',220,4),paper('Gạch đỏ','brick','#c8694c','#e8c9b2',160,2),paper('Gạch trắng','brick','#f3efe8','#d8d0c4',160,2),paper('Ốp gỗ','planks','#d6a068','#b27c47',200,3),
  paper('Ốp gỗ trắng','planks','#f4efe6','#d9d0c2',200,3),paper('Gạch men','tile','#f7fcfc','#b9dcdc',140),paper('Gạch men hồng','tile','#fff3f4','#f4bcc6',140,2),paper('Phào chỉ','panel','#f3e9dc','#d9c5a8',360,5),
- paper('Hoa văn hoàng gia','damask','#7d2f45','#d9a95b',620,7),paper('Lục bảo hoàng gia','damask','#1f5a52','#d8b768',620,7),paper('Tường vàng Hội An','rough','#f2b84a','#e0a035',120),paper('Liếp tre','bamboo','#dcbf7a','#b39350',150,2)
+ paper('Hoa văn hoàng gia','damask','#7d2f45','#d9a95b',620,7),paper('Lục bảo hoàng gia','damask','#1f5a52','#d8b768',620,7),paper('Tường vàng Hội An','rough','#f2b84a','#e0a035',120),paper('Liếp tre','bamboo','#dcbf7a','#b39350',150,2),
+ only(paper('Cành anh đào','sakura','#fdeef0','#f39ab2',900,4)),only(paper('Đáy đại dương','reef','#8fdcec','#1c5f94',1000,4)),only(paper('Thỏ ngọc ngắm trăng','moon','#2c3768','#ffe2a0',1500,6)),
+ only(paper('Cổ ngữ phép thuật','runes','#35255a','#c6a0ff',1500,6)),only(paper('Mai đào ngày Tết','tet','#c4363a','#ffd45e',1500,6)),only(paper('Rạp xiếc','circus','#fff2d8','#d9443f',1900,7)),
+ only(paper('Vân mây hoàng cung','palace','#8c1d2a','#eebb55',2600,8)),only(paper('Dải ngân hà','galaxy','#150f3a','#8a6bff',3400,9)),only(paper('Cổng trời','heaven','#cfe8fb','#e6b653',5000,9)),
+ paper('Kẹo que','candy','#fff4f6','#ff86ac',900,5),paper('Rừng đom đóm','forest','#17363f','#ffe88a',1400,6),paper('Băng pha lê','ice','#bfe3f8','#ffffff',1900,7),
+ paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10)
 ];
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
@@ -300,12 +309,20 @@ export const floors=[
  paper('Gạch bông hoa','moroc','#f7f1e3','#3f7f8f',260,2),paper('Gạch bông đỏ','moroc','#fbf0dc','#b5493c',260,2),paper('Gạch bát tràng','brick','#c56b45','#a5532f',140),paper('Cẩm thạch trắng','marble','#f7f5f1','#c9c6c4',480,5),
  paper('Cẩm thạch đen','marble','#3b3f49','#c9a35b',700,7),paper('Thảm hồng','carpet','#f5bccb','#eaa3b6',130,2),paper('Thảm xanh','carpet','#a9cde8','#90bbdc',130,2),paper('Thảm xám','carpet','#c4c8ce','#b0b5bd',130),
  paper('Chiếu tatami','tatami','#dcd59a','#8aa05e',240,3),paper('Gạch bạc hà','tile','#dff3ea','#a9d6c4',110),paper('Gạch xanh hồ','tile','#cfeaf2','#8cc7da',110),paper('Kính sao','stars','#2b3358','#9fd4ff',900,8),
- paper('Sân lát đá','stone','#c9c5bb','#a29d92',90),paper('Sân gỗ','deck','#c79a68','#a67b4c',110),paper('Sỏi trắng','gravel','#e8e3d8','#cfc8b8',80),paper('Cát biển','sand','#f3dcab','#e8cb90',90,2)
+ paper('Sân lát đá','stone','#c9c5bb','#a29d92',90),paper('Sân gỗ','deck','#c79a68','#a67b4c',110),paper('Sỏi trắng','gravel','#e8e3d8','#cfc8b8',80),paper('Cát biển','sand','#f3dcab','#e8cb90',90,2),
+ only(paper('Kẹo dẻo cầu vồng','jelly','#ffd3e0','#fff7fa',900,4)),only(paper('Gạch bông xưa','antique','#f6ecd6','#2f6f78',900,4)),only(paper('Gỗ khảm hoa','parquet','#c98f57','#7a4a2c',1200,5)),
+ only(paper('Mặt nước trong','water','#49b9d6','#e8fdff',1200,5)),only(paper('Sàn vũ hội','ballroom','#f4ecdf','#8f3a4a',1500,6)),only(paper('Dung nham','lava','#2b2024','#ff7a1f',2600,8)),
+ only(paper('Vòng tròn phép','sigil','#2a2350','#9fe3ff',2600,8)),only(paper('Kính ép hoa','pressed','#eef8f1','#f08fb0',3400,9)),
+ paper('Thảm cỏ hoa','meadow','#8ccf6c','#74b853',800,5),paper('Băng xanh','frost','#a8daf2','#f4fcff',1700,7),paper('Cẩm thạch ngọc','jade','#7cc4a0','#e6fff1',2400,8),
+ paper('Gạch dát vàng','goldtile','#eebd55','#a86f1c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10)
 ];
 // How the roof rises from its edge. The outline follows the walls.
 export const roofs=[
  {name:'Mái hiên đầu hồi',form:'gable',price:0,level:1},{name:'Mái bốn dốc',form:'hip',price:0,level:1},{name:'Sân thượng',form:'flat',price:0,level:1},{name:'Mái nấm',form:'dome',price:420,level:3},
- {name:'Mái đình cong',form:'curve',price:560,level:4},{name:'Mái tháp nhọn',form:'steep',price:700,level:5},{name:'Mái Paris',form:'mansard',price:900,level:6}
+ {name:'Mái đình cong',form:'curve',price:560,level:4},{name:'Mái tháp nhọn',form:'steep',price:700,level:5},{name:'Mái Paris',form:'mansard',price:900,level:6},
+ // `look` changes the skin of a form and what stands on it.
+ only({name:'Mái phủ tuyết',form:'gable',look:'snow',price:1900,level:7}),{name:'Mái nhà kính',form:'hip',look:'glass',price:2400,level:8},only({name:'Mái cung đình',form:'curve',look:'palace',price:2600,level:8}),
+ only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6}
 ];
 export const roofColors=[['Ngói đỏ','#d9634a'],['Ngói cam','#e98d4c'],['Hồng dâu','#ee8fa3'],['Xanh biển','#4f8fc4'],['Xanh ngọc','#3f9c93'],['Xanh rêu','#6a8f5a'],['Tím oải hương','#9a83cc'],['Nâu socola','#8a5a44'],['Xám đá','#6d7683'],['Rơm vàng','#dcb35c'],['Trắng tuyết','#f1f4f6']];
 // What fills an opening. `door` lets people through.
@@ -313,9 +330,14 @@ export const openings=[null,
  {name:'Cửa gỗ',door:true,form:'door',color:0xa8683c,price:0,level:1},{name:'Cửa kính',door:true,form:'glassdoor',color:0xf4efe6,price:60,level:1},{name:'Cửa vòm',door:true,form:'archdoor',color:0x4f8f86,price:140,level:3},
  {name:'Lối đi',door:true,form:'arch',color:0xf4efe6,price:0,level:1},{name:'Cửa hồng',door:true,form:'door',color:0xf08ba0,price:60,level:1},{name:'Cửa xanh',door:true,form:'door',color:0x3f7fb0,price:60,level:1},
  {name:'Cửa sổ',form:'window',color:0xfaf6ee,price:0,level:1},{name:'Cửa sổ gỗ',form:'window',color:0x9c6238,price:40,level:1},{name:'Cửa sổ lớn',form:'wide',color:0xfaf6ee,price:90,level:2},
- {name:'Cửa sổ tròn',form:'round',color:0xfaf6ee,price:120,level:2},{name:'Cửa sổ vòm',form:'archwin',color:0xe9dcc4,price:160,level:4},{name:'Cửa chớp xanh',form:'shutter',color:0x4f9d8d,price:110,level:2}
+ {name:'Cửa sổ tròn',form:'round',color:0xfaf6ee,price:120,level:2},{name:'Cửa sổ vòm',form:'archwin',color:0xe9dcc4,price:160,level:4},{name:'Cửa chớp xanh',form:'shutter',color:0x4f9d8d,price:110,level:2},
+ only({name:'Cửa sổ kính màu',form:'stained',color:0x7a4a2c,price:1200,level:5}),only({name:'Cửa sổ tàu ngầm',form:'porthole',color:0xd99a3c,price:1900,level:7}),only({name:'Cửa nguyệt môn',door:true,form:'moongate',color:0x8a3b2c,price:1900,level:7}),
+ {name:'Cửa sổ trái tim',form:'heartwin',color:0xf5a3b8,price:700,level:5},{name:'Cửa son đinh đồng',door:true,form:'redgate',color:0xb3262b,price:2200,level:8}
 ];
-export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5}];
+export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
+ // `edge` is the colour of the soil and the tufts at the rim.
+ only({name:'Vườn nấm tiên',pattern:'fairy',a:'#6cc48e',b:'#4da878',edge:0x5cb583,price:1200,level:5}),{name:'Biển mây',pattern:'cloudbed',a:'#cfe2fb',b:'#ffffff',edge:0xf1f6ff,price:5200,level:10},
+ {name:'Rừng lá phong',pattern:'maple',a:'#c98a4a',b:'#a56a34',edge:0xd9713a,price:1300,level:6},{name:'Cát trăng',pattern:'lunar',a:'#b9bdd0',b:'#8f94ad',edge:0xa6abc2,price:3400,level:9}];
 const skinRow={price:['Giá',gold],level:['Mở ở cấp nhà',step]};
 table('nest.walls',{area:'nest',title:'Giấy dán tường và sơn',name:p=>p.name},walls,skinRow);
 table('nest.floors',{area:'nest',title:'Sàn nhà',name:p=>p.name},floors,skinRow);
@@ -355,7 +377,8 @@ export const rooms=[
 
 // Guests who ask for a room. `who` is a pet of Đảo Pet, `like` the style they
 // love, `size` the room they own and `gift` what they leave behind.
-const job=(who,name,size,needs,like,gift,say)=>({who,name,size,needs,like,gift,say});
+// `loved` pieces of that style earn the second star, `variety` different pieces the third.
+const job=(who,name,size,needs,like,gift,say)=>({who,name,size,needs,like,gift,say,loved:4+Math.floor(size[0]*size[1]/10),variety:7+Math.floor(size[0]*size[1]/7)});
 export const jobs=[
  job(1,'Góc ngủ đầu tiên',[4,4],{bed:1,light:1,rug:1},'moc','bear','Em mới dọn tới. Cho em một chỗ ngủ ấm nhé!'),
  job(2,'Phòng khách đón bạn',[5,4],{sofa:1,table:1,plant:1},'moc','fruit','Chiều nay bạn em tới chơi. Có chỗ ngồi là vui rồi!'),
@@ -380,5 +403,12 @@ export const jobs=[
  job(21,'Nhà hàng gia đình',[8,6],{table:4,seat:8,food:4,light:3,plant:2},'moc','teaset','Cuối tuần khách đông kín chỗ.'),
  job(22,'Suối nước thư giãn',[7,6],{bath:2,water:1,plant:4,light:3},'xanh','bonsai','Yên tĩnh, hơi nước và cây xanh.'),
  job(23,'Sảnh tiệc hoàng gia',[8,7],{table:2,seat:8,light:4,music:1,rug:2,art:3},'sang','candles','Tối nay có vũ hội.'),
- job(24,'Ngôi nhà mơ ước',[8,7],{bed:1,sofa:1,cook:1,bath:1,plant:3,light:4,art:3},'sang','lampmoon','Tất cả trong một. Bạn làm được mà!')
+ job(24,'Ngôi nhà mơ ước',[8,7],{bed:1,sofa:1,cook:1,bath:1,plant:3,light:4,art:3},'sang','lampmoon','Tất cả trong một. Bạn làm được mà!'),
+ // Orders 25 and up come from the hard guests of nest-vip.js.
+ ...vipJobs
 ];
+table('nest.jobs',{area:'nest',title:'Đơn khách · Yêu cầu',name:(j,i)=>(Number(i)+1)+'. '+j.name},jobs,{
+ ...Object.fromEntries(Object.entries(kinds).map(([k,t])=>['needs.'+k,['Cần '+t,{unit:'món',min:1,max:40}]])),
+ ...Object.fromEntries([0,1,2,3,4].map(i=>['rules.'+i+'.n',[j=>'Yêu cầu riêng · '+ruleNames[j.rules[i].is]]])),
+ loved:['Món đúng phong cách cho thêm sao',{unit:'món',min:1,max:80}],variety:['Món khác nhau cho thêm sao',{unit:'món',min:1,max:120}],limit:['Sức chứa của phòng',{unit:'món',min:20,max:200}]
+});

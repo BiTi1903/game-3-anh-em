@@ -1,7 +1,8 @@
 import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {vipAllowed} from './nest-vip.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
-// owns, how cosy a home is, and how a guest judges a room. The server uses
-// validNest, so nothing here may touch the page.
+// owns and how cosy a home is. The server uses validNest, so nothing here may
+// touch the page. How a guest judges a room is in nest-orders.js.
 //
 // A plan is measured in metres from the middle of the land, so buying more land
 // never moves what already stands there. A wall fills one side of a square:
@@ -135,15 +136,11 @@ export function placed(home){const out={};for(const it of home.items)out[it.id]=
 
 // ---- What a profile holds --------------------------------------------------
 export const freeSkin=key=>!skins[key[0]]?.[key.slice(1)]?.price;
+// A finish that only a guest gives. Its price is there for the cosy points.
+export const onlyGift=key=>!!skins[key[0]]?.[key.slice(1)]?.only;
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
-export const openJobs=state=>Math.min(jobs.length,Object.keys(state.jobs).length+3);
-export const jobOfDay=(state,date)=>{
- const done=jobs.map((_,i)=>i).filter(i=>state.jobs[i+1]);
- if(!done.length)return -1;
- return done[[...date].reduce((n,c)=>(n*31+c.charCodeAt(0))%99991,7)%done.length]
-};
 const count=v=>Number.isInteger(v)&&v>0&&v<1000?v:0;
 export function nestState(raw){
  if(!raw||typeof raw!=='object'||!packs[raw.start])return null;
@@ -152,7 +149,7 @@ export function nestState(raw){
  const table=(from,test,top)=>Object.fromEntries(Object.entries(from&&typeof from==='object'?from:{}).filter(([k,v])=>test(k)&&int(v,1,top,0)));
  const level=int(raw.level,1,levels.length,1);
  return {
-  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
+  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
@@ -181,21 +178,6 @@ export function tally(home,level,state){
  parts.goods=Math.round(parts.goods);
  parts.total=parts.goods+parts.sets.length*cosy.set+parts.rooms.length*cosy.room+parts.skins;
  return parts
-}
-
-// ---- A guest's room --------------------------------------------------------
-export function jobRoom(job){
- const [w,d]=job.size,x=-Math.floor(w/2),z=-Math.floor(d/2);
- return draft(q=>{q.room(x,z,x+w,z+d,2,0,0);q.open(x+Math.floor(w/2),z+d,0,1);q.open(x+Math.floor(w/3),z,0,7);if(w>5)q.open(x+w-2,z,0,7);q.open(x,z+Math.floor(d/2),1,7)})
-}
-export function judge(job,home){
- const kinds={},ids=new Set(),area=job.size[0]*job.size[1];let like=0;
- for(const it of home.items){const q=items[it.id];ids.add(it.id);if(q.style===job.like)like++;for(const t of q.tags)kinds[t]=(kinds[t]||0)+1}
- const needs=Object.entries(job.needs).map(([kind,want])=>({kind,want,have:Math.min(want,kinds[kind]||0)}));
- const out={needs,like:{have:like,want:4+Math.floor(area/10)},many:{have:ids.size,want:7+Math.floor(area/7)}};
- out.done=needs.every(n=>n.have>=n.want);
- out.stars=out.done?1+Number(out.like.have>=out.like.want)+Number(out.many.have>=out.many.want):0;
- return out
 }
 
 // ---- Homes to start from ---------------------------------------------------
@@ -250,12 +232,15 @@ export function validNest(next,prev){
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;
  let debit=0;
- const gifts={};
+ const gifts={},given=new Set();
  for(const [k,v] of Object.entries(now.jobs)){
   if(!jobs[k-1]||String(Number(k))!==k||!Number.isInteger(v)||v<1||v>3||v<(was.jobs?.[k]||0))return false;
-  if(!was.jobs?.[k]){const id=jobs[k-1].gift;gifts[id]=(gifts[id]||0)+1}
+  const {gift,skin}=jobs[k-1];
+  if(!was.jobs?.[k])gifts[gift]=(gifts[gift]||0)+1;
+  if(skin)given.add(skin)
  }
  for(const k in was.jobs)if(!now.jobs[k])return false;
+ if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
   debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
@@ -266,7 +251,9 @@ export function validNest(next,prev){
  for(const k of now.skins){
   const q=typeof k==='string'&&skins[k[0]]?.[k.slice(1)];
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
-  if(!had.has(k))debit+=q.price
+  if(had.has(k)||given.has(k))continue;
+  if(q.only)return false;
+  debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
  for(const [id,n] of Object.entries(now.shine)){
