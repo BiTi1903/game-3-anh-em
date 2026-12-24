@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Tổ Ấm: Kho báu, 80 món hiếm mở dần theo mốc (PR 53)
+
+Chủ game muốn thêm nhiều đồ xịn, khó mở hơn, mở từng món một chứ không mở hết cùng lúc, đồ đẹp nằm ở mốc khó.
+
+- **Kho báu** là tab mới trong Trang trí, có 10 bộ, mỗi bộ 8 món: Xứ sở kẹo (nhà cấp 2), Hội chợ mây (3), Thủy cung san hô (4), Rừng tiên (5), Cung trăng và Tháp phép thuật (6), Lâu đài băng (7), Điện rồng vàng (8), Trạm vũ trụ (9), Thiên cung (10).
+- **Mở lần lượt**: mỗi món cần có món đứng trước và đạt mốc riêng, ví dụ số loại đồ, sao từ đơn khách, đơn 3 sao, đồ 3 sao, mẫu giấy dán, cấp nhân vật, số Pet, số loài cá, điểm vườn, màn Vườn Hộ Vệ. Món thứ tám đẹp nhất bộ, không bán, tặng khi đủ bảy món, mỗi nhà một cái.
+- **Bảng của từng bộ** cho thấy món đã có, món tiếp theo kèm thanh tiến độ, món về sau chỉ hiện bóng. Khi một món vừa mở có lời báo và chấm đỏ.
+- **Mô hình** làm riêng: `public/nest-wonders.js` (80 món), chín con vật nặn trong Blender (`scripts/nest_sculpt.py`), nhiều món phát sáng và chuyển động như vòng quay ngựa gỗ, đu quay, đoàn tàu, rồng vàng. Máy yếu dùng bản ít chi tiết.
+- **Đèn**: nhiều đèn gần nhau không còn trắng xóa, vàng bạc bắt sáng buổi tối, đồ cao hơn một tầng được chiếu tới đỉnh. Sửa mặt bị lộn của khung cửa và cửa sổ, vẽ lại ảnh nhỏ.
+- **Đặt món mới** ngoài vườn thì đồ nằm phía trước nhà, góc nhìn dời theo.
+- **Máy chủ** kiểm thứ tự, mốc, giá và quà của từng món trong `fairLadder` (`public/nest-ladder.js`). Bản lưu không đổi cấu trúc, không có migration D1.
+- **Admin**: nhóm Tổ Ấm có thêm bảng món hiếm (giá, điểm) và bảng bộ sưu tập (cấp nhà mở, mốc của từng món).
+- Kiểm thử: `lint`, 40 bài phát hành, `check-release-ui` (6/6), 15 bài trong `tests/nest.test.mjs`, 10 bài thao tác thật trong `scripts/check-nest.mjs` ở năm cỡ màn hình. Nhà có 18 đến 20 món hiếm vẽ bằng CPU mất khoảng 26 đến 40 ms một khung trên máy thử.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, và nhịp mở khóa có hợp với người chơi lâu ngày không. Không thay APK.
+
 ## 24/12/2026 · Tổ Ấm: khu xây và trang trí nhà (PR 53)
 
 Chủ game muốn một trò xây nhà lớn riêng: tự do chỉnh, thiết kế, nâng cấp, nhiều đồ đẹp như Play Together. Làm thành khu mới trong game, mở từ ngôi nhà ngoài sảnh ở cấp 7. Người chơi có hồ sơ từ trước vào được ngay.
