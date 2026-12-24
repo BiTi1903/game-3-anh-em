@@ -1,0 +1,626 @@
+import {gameDate} from './clock.js?v=3c9b80d98ee7';
+import {photoURL,releasePhoto} from './photo-export.js?v=3c9b80d98ee7';
+import {petNames} from './pet-names.js?v=3c9b80d98ee7';
+import {items,levels,jobs,nestPay} from './nest-data.js?v=3c9b80d98ee7';
+import {nestState,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=3c9b80d98ee7';
+import {jobOfDay,jobRoom,judge,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=3c9b80d98ee7';
+import {ranks,rankOpen} from './nest-vip.js?v=3c9b80d98ee7';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=3c9b80d98ee7';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=3c9b80d98ee7';
+import * as view from './nest-view.js?v=3c9b80d98ee7';
+import {nestScene} from './nest-scene.js?v=3c9b80d98ee7';
+// Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
+// the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
+const {icon,money}=view;
+const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
+const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['erase','Xoá'],['roof','Mái'],['ground','Đất']];
+const hints={
+ room:'Kéo trên sàn để vẽ một căn phòng. Hai ngón để xoay góc nhìn.',wall:'Kéo dọc theo ô để dựng tường.',door:'Chạm vào tường để gắn. Chạm lần nữa để bỏ.',tile:'Kéo để lát nền, sân hoặc lối đi.',
+ erase:'Chạm một bức tường để bỏ, hoặc kéo để dọn cả vùng.',roof:'Chọn kiểu và màu mái. Mái tự ôm theo tường nhà.',ground:'Chọn mặt đất quanh nhà.',
+ deco:'Chạm món đồ trong nhà để sửa, hoặc chọn món mới.',held:'Kéo món đồ để dời. Chạm chỗ trống để xong.',ghost:'Kéo món đồ tới chỗ ưng ý.',w:'Chạm vào tường để dán.',f:'Chạm vào sàn để lát.',walk:'Chạm sàn để đi, chạm đồ vật để dùng.'
+};
+export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,visit}){
+ const box=document.createElement('div');box.className='nest';root.replaceChildren(box);
+ const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
+ let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
+ let held=null,ghost=false,wasAt=null,panel='',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},brush='room',score=null,hush=0,timer=0,want='';
+ let known=null;
+ let past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
+ const drafts={};
+ const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?limitOf(ctx.job):lotOf(level).room,vip=()=>free()&&isVip(ctx.i);
+ const seen=()=>({state,placed:placed(home),free:free()});
+
+ // ---- Saving, undo and score ----------------------------------------------
+ function keep(now){
+  if(!state||!mine()&&!vip())return;
+  clearTimeout(timer);timer=0;
+  // The half-done room of a hard guest stays on this device.
+  const go=()=>{timer=0;if(vip()){keepDraft(name,ctx.i,JSON.parse(last));return}state.plan=JSON.parse(last);user.nest=state;save()};
+  if(now)go();else timer=setTimeout(go,900)
+ }
+ const picture=()=>JSON.stringify(encode(home));
+ // Call this once a change is complete.
+ function done(){
+  const now=picture();
+  if(now!==last){past.push(last);if(past.length>80)past.shift();ahead=[];last=now;keep()}
+  count();bar()
+ }
+ function jump(from,to){
+  if(!from.length)return;
+  drop();to.push(last);last=from.pop();adopt(JSON.parse(last));keep();tone('undo');count();bar();drawer()
+ }
+ function adopt(plan){home=decode(plan,{level,own:mine()?state.own:undefined});scene.load(home,level)}
+ function count(){score=mine()?tally(home,level,state):null;if(mine())news()}
+ // Say it once when a goal is met and a rare piece can be had.
+ function news(){
+  const open=openNow(state,user),fresh=known&&open.find(id=>!known.includes(id));known=open;
+  if(fresh)setTimeout(()=>{if(!alive||!mine())return;tone('unlock');toast('Kho báu vừa mở: '+items[fresh].name+'!');dock();if(tab==='bau')drawer()},900)
+ }
+ const rareNow=()=>mine()&&known?.some(id=>isPrize(id)||items[id].price<=user.coins);
+ function spend(price){
+  if(user.coins<price){tone('error');toast('Còn thiếu '+money(price-user.coins)+' vàng. Đơn của khách trả nhiều vàng lắm!');return false}
+  user.coins-=price;return true
+ }
+
+ // ---- Frame ------------------------------------------------------------------
+ function frame(){
+  box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
+   '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div>'+
+   '<p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
+   '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
+  scene=nestScene(find('.nsView'),{onCamera:follow});
+  hands(find('.nsView'));
+  // scripts/check-nest.mjs asks the picture where a spot of the home is.
+  find('.nsView').pointOf=scene.screen
+ }
+ function bar(){
+  const head=find('.nsHead');if(!head)return;
+  const back='<button data-do="back" aria-label="Quay lại">'+icon('back')+'</button>',purse='<span class="nsChip" aria-label="'+user.coins+' vàng">'+view.gold(user.coins)+'</span>',more='<button data-do="extras" aria-label="Thêm">'+icon('more')+'</button>';
+  if(free()){
+   const mark=judge(ctx.job,home);
+   head.innerHTML=back+'<button class="nsHome" data-do="brief"><b>'+ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars):'Xem lời khách')+'</small></button><button class="go" data-do="deliver"'+(mark.done?'':' disabled')+'>Giao phòng</button>'+view.needRow(ctx.job,mark)
+  }else if(ctx.kind==='guest')head.innerHTML=back+'<div class="nsHome"><b>Nhà '+esc(ctx.name)+'</b><small>'+levels[level-1].name+' · '+icon('heart')+money(ctx.score)+'</small></div>'+more;
+  else{
+   const next=levels[level],ready=next&&score.total>=next.need&&user.coins>=next.cost;
+   head.innerHTML=back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+level+', '+score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[level-1].name+'</b><small>'+icon('heart')+money(score.total)+(next?'/'+money(next.need):'')+(ready?' · Lên cấp!':'')+'</small></button>'+purse+more
+  }
+  const edit=mode!=='walk'&&ctx.kind!=='guest';
+  find('.nsBack').innerHTML=edit?'<button data-do="undo" aria-label="Hoàn tác"'+(past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại"'+(ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':'';
+  side()
+ }
+ function side(){
+  const lot=lotOf(level),v=scene.view,edit=mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']};
+  find('.nsSide').innerHTML=(lot.floors>1&&(!free()||ctx.job.build)?'<button data-do="floor" aria-label="Đang ở tầng '+(v.f+1)+'. Đổi tầng"><b>T'+(v.f+1)+'</b></button>':'')+
+   '<button data-do="walls" aria-label="'+names[v.walls][1]+'. Đổi cách xem tường">'+icon(names[v.walls][0])+'</button>'+
+   (free()&&!vip()?'':'<button data-do="out" aria-pressed="'+v.out+'" aria-label="Xem mái nhà">'+icon('roof')+'</button>')+
+   (edit?'<button data-do="swing" aria-label="Xoay góc nhìn">'+icon('swing')+'</button><button data-do="top" aria-pressed="'+(scene.goal.pitch>1.4)+'" aria-label="Nhìn từ trên xuống">'+icon('top')+'</button>':'')
+ }
+ function dock(){
+  const list=ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ctx.job.build):modes,fresh=mine()&&newJobs(state).length>0;
+  find('.nsDock').innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join('');
+  find('.nsDock').hidden=!list.length
+ }
+ function hint(key){
+  const el=find('.nsHint'),text=hints[key]||'';clearTimeout(hush);
+  el.hidden=!text;el.textContent=text;if(text)hush=setTimeout(()=>{el.hidden=true},mode==='build'?9000:5200)
+ }
+ // Panels leave the middle of the home in the middle of what is left.
+ function layout(){
+  if(!alive||!scene)return;
+  const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
+  scene.inset(shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top,right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px')
+ }
+
+ // ---- Drawer -------------------------------------------------------------------
+ function drawer(){
+  const el=find('.nsDrawer');if(!el||!home)return;
+  const top=find('.nsList')?.scrollTop||0,row=find('.nsDrawer .nsTabs')?.scrollLeft||0,kept=el.dataset.kind;
+  let html='',kind='';
+  const s=seen();
+  if(ctx.kind==='guest'||mode==='walk')html='';
+  else if(mode==='deco'&&held){kind='held';html=view.inspector(held,{...s,ghost,coins:user.coins,part:panel,room:room()-home.items.length+1})}
+  else if(mode==='deco'){
+   kind='deco:'+tab;const list=view.listOf(tab,{...s,job:ctx.job});
+   html=view.tabRow(view.tabsOf(ctx.kind,ctx.job),tab,'Loại đồ',rareNow()?'bau':'')+'<div class="nsList">'+(tab==='bau'?view.treasury(ladders(state,user)):list.length?'<div class="nsCards">'+list.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')+'</div>'
+  }else if(mode==='build'){
+   kind='build:'+tool;const key={door:skin.o,roof:'r'+home.roof[0],ground:'g'+home.ground,room:skin.f,tile:skin.f}[tool]||'',ask=want||key;
+   html=view.tabRow((free()?tools.slice(0,5):tools).map(([k,t])=>[k,t,k]),tool,'Dụng cụ')+'<div class="nsList">'+
+    (tool==='door'?view.parts('o',{...s,chosen:skin.o}):tool==='roof'?view.roofRow(home.roof[1])+view.parts('r',{...s,chosen:want||key}):tool==='ground'?view.swatches('g',{...s,chosen:want||key}):
+     tool==='room'||tool==='tile'?'<p class="nsNote">'+(tool==='room'?'Phòng mới dùng loại sàn':'Lát bằng loại sàn')+'</p>'+view.swatches('f',{...s,chosen:skin.f,owned:true}):'<p class="nsNote">'+hints[tool]+'</p>')+'</div>'+
+    (['door','roof','ground'].includes(tool)?view.buyBar(state,ask,user.coins,free()):'')
+  }else if(mode==='paint'){
+   const k=tab==='f'?'f':'w';kind='paint:'+k;
+   html='<div class="nsTabs" role="group" aria-label="Sơn"><button data-tab="w" aria-pressed="'+(k==='w')+'">'+icon('wall')+'Tường</button><button data-tab="f" aria-pressed="'+(k==='f')+'">'+icon('tile')+'Sàn</button><button class="nsBrush" data-do="brush" aria-pressed="'+(brush==='room')+'">'+(brush==='room'?'Cả phòng':'Từng mảng')+'</button></div><div class="nsList">'+view.swatches(k,{...s,chosen:skin[k]})+'</div>'+view.buyBar(state,skin[k],user.coins,free())
+  }
+  el.innerHTML=html;el.hidden=!html;el.dataset.kind=kind;box.dataset.open=kind.split(':')[0];
+  if(kept===kind&&find('.nsList'))find('.nsList').scrollTop=top;
+  const tabs=find('.nsDrawer .nsTabs');
+  if(tabs){tabs.scrollLeft=row;const on=tabs.querySelector('[aria-pressed=true]');if(on&&kept!==kind){const a=on.getBoundingClientRect(),b=tabs.getBoundingClientRect();if(a.left<b.left||a.right>b.right)tabs.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}
+  layout()
+ }
+
+ // ---- Moving between parts ---------------------------------------------------------
+ function setMode(next,key){
+  if(next==='jobs'){openSheet('orders');return}
+  drop();const from=mode;mode=next;want='';box.dataset.mode=mode;
+  const live=mode==='walk';
+  if(live){
+   scene.set({out:false});scene.grid(false);
+   if(!scene.hero)arrive();
+   Object.assign(scene.goal,{dist:wide()?9.5:11,pitch:.62});scene.live(true,true)
+  }else{
+   if(from==='walk'||key==='new'){scene.leave();scene.live(false,false);scene.frameAll({pitch:mode==='build'?1.05:.86,k:.86})}
+   if(mode==='paint'&&tab!=='f')tab='w';
+   if(mode==='deco'&&(key!=='same'))tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
+   if(mode==='build')scene.set({out:['roof','ground'].includes(tool)});else scene.set({out:false});
+   scene.grid(mode==='build'&&!scene.view.out)
+  }
+  hint(live?'walk':mode==='deco'?'deco':mode==='build'?tool:tab==='f'?'f':'w');
+  dock();bar();drawer();visitor()
+ }
+ function arrive(){
+  const pets=(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)}));
+  scene.enter({hero:user.hero,look:user.look||[]},ctx.kind==='guest'?[]:pets);
+  // Step in through the front door.
+  const rooms=scene.rooms(0);let at=null;
+  for(const w of home.floors[0].walls.values()){
+   if(!isDoor(w))continue;
+   const [bx,bz,ax,az]=[w.x+.5,w.z+.5,w.d?w.x-.5:w.x+.5,w.d?w.z+.5:w.z-.5],b=rooms.at(bx,bz)?.inside,a=rooms.at(ax,az)?.inside;
+   if(a!==b&&(!at||w.z>at.w.z))at={w,x:(w.d?w.x:w.x+.5)+(w.d?(b?1:-1)*1.1:0),z:(w.d?w.z+.5:w.z)+(w.d?0:(b?1:-1)*1.1)}
+  }
+  const spot=scene.ways().reach(0,at?.x??0,at?.z??lotOf(level).d/2);if(spot)put(spot)
+ }
+ function put(spot){
+  const h=scene.hero;if(!h)return;if(h.rest)scene.stand();
+  h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(home,spot.f,spot.x,spot.z)});
+  scene.herd.forEach((p,i)=>{const q=scene.ways().reach(spot.f,spot.x+(i-1)*.7,spot.z+.5)||spot;Object.assign(p,{f:spot.f,x:q.x,z:q.z,y:h.y,path:[]})})
+ }
+ let onFloor=0;
+ // The view climbs the stairs with the player.
+ function follow(){
+  if(mode==='walk'&&scene.hero&&scene.hero.f!==onFloor){onFloor=scene.hero.f;scene.set({f:onFloor});side()}
+ }
+ function setFloor(f){
+  const lot=lotOf(level);f=(f+lot.floors)%lot.floors;
+  if(mode==='walk'&&scene.hero){
+   const spot=scene.ways().reach(f,scene.hero.x,scene.hero.z);
+   if(!spot||f&&!home.floors[f].tiles.size){toast('Tầng '+(f+1)+' chưa có sàn. Vào Xây nhà để làm nhé.');tone('error');return}
+   put(spot);return
+  }
+  drop();scene.set({f});scene.goal.y=f*storey;tone('floor',f);bar();drawer()
+ }
+ function enterMine(){
+  ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own});last=picture();
+  scene.view.f=0;onFloor=0;scene.set({walls:['cut','full','low'].includes(state.look.walls)?state.look.walls:'cut'});scene.load(home,level);scene.setHour(state.look.hour);
+  scene.leave();count();scene.frameAll({yaw:.62,now:true});setMode('walk')
+ }
+
+ // ---- The piece in hand ----------------------------------------------------------
+ function hold(it,isNew=false){
+  if(held===it)return;
+  if(held)drop();held=it;ghost=isNew;panel='';wasAt=spotOf(it);scene.hold(it,!!trouble(home,it,level));hint(isNew?'ghost':'held');drawer()
+ }
+ // Let go. A piece that was never paid for goes back to the shop.
+ function drop(){
+  if(!held)return;
+  const it=held;held=null;scene.hold(null);
+  if(ghost||trouble(home,it,level)){
+   if(!ghost&&wasAt&&!trouble(home,Object.assign(it,wasAt),level))scene.touch(it);
+   else{home.items=home.items.filter(o=>o!==it);scene.refresh('items')}
+  }
+  ghost=false;scene.refresh('items');if(mode==='deco')drawer()
+ }
+ function after(it){
+  it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');wasAt=spotOf(it);if(!ghost)done();else count()
+ }
+ function pick(id){
+  const q=items[id],stock=(state.own[id]||0)-(placed(home)[id]||0),borrow=free();
+  if(borrow?!lent(ctx.job,id):stock<1&&!mayBuy(id,state,user)){tone('error');toast(isPrize(id)&&state.own[id]?'Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.':placeOf(id)?q.name+' mở trong Kho báu.':q.name+' mở ở nhà cấp '+q.level+'.');return}
+  if(home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
+  const f=scene.view.f,{x,z}=scene.goal;
+  if(id==='stairs'&&f+1>=lotOf(level).floors){tone('error');toast('Cầu thang cần có tầng trên. Lên nhà cấp 3 để xây hai tầng.');return}
+  drop();
+  const it=addItem(home,id,{f,x,z}),lost=()=>{home.items=home.items.filter(o=>o!==it);tone('error')};
+  if(q.kind==='w'){if(!openWall(home,it,x,z,scene.tall)&&!openWall(home,it,x,z,()=>true)){lost();toast('Tầng này chưa có tường để treo.');return}}
+  else if(q.kind==='c'){openSpot(home,it,x,z,level);const at=scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(home,it,it.x,it.z)}onCeiling(it)}
+  else if(q.kind!=='t'||!openTop(home,it,x,z))openSpot(home,it,x,z,level,{x:Math.sin(scene.goal.yaw),z:Math.cos(scene.goal.yaw)});
+  if(trouble(home,it,level)){lost();toast(trouble(home,it,level)||'Chưa có chỗ trống ở tầng này.');return}
+  tone('pan:take');scene.refresh('items');if(Math.hypot(it.x-x,it.z-z)>3)Object.assign(scene.goal,{x:it.x,z:it.z});
+  hold(it,!borrow&&stock<1);if(!ghost)after(it)
+ }
+ function buyHeld(){
+  const q=items[held.id];
+  if(home.items.length>room()){toast('Nhà đã đầy. Nâng cấp nhà để đặt thêm.');return}
+  const why=trouble(home,held,level);if(why){tone('error');toast(why);return}
+  if(!spend(q.price))return;
+  state.own[held.id]=(state.own[held.id]||0)+1;ghost=false;tone('buy');after(held);keep(true);scene.hold(held,false);bar();drawer();hint('held')
+ }
+ function stow(it){
+  const riders=ridersOf(home,it);held=null;ghost=false;scene.hold(null);
+  home.items=home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');done();drawer()
+ }
+ function change(fn,quiet){
+  const it=held,riders=ridersOf(home,it),was=spotOf(it);fn(it);
+  const q=items[it.id];
+  if(q.kind==='c')onCeiling(it);
+  if(q.kind==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
+  carry(riders,was,it);for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,!!trouble(home,it,level));
+  if(!quiet)after(it)
+ }
+ function handTool(k){
+  const it=held;if(!it)return;
+  if(k==='done'){drop();tone('pan:place');return}
+  if(k==='drop'){drop();tone('back');return}
+  if(k==='store'){stow(it);return}
+  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(home,o,o.x,o.z,{lot:lotOf(level)})});tone('adjust',it.r/12);drawer();return}
+  if(k==='copy'){const {c,s,r}=it,id=it.id;pick(id);if(held&&held!==it&&held.id===id){change(o=>{o.c=c;o.s=s;if(items[id].kind!=='w')o.r=r});drawer()}return}
+  panel=panel===k?'':k;tone('tab',1);drawer()
+ }
+
+ // ---- Fingers ----------------------------------------------------------------------
+ function hands(canvas){
+  const fingers=new Map();let act=null,start=null,long=0;
+  const spread=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
+  const at=(e,f=scene.view.f)=>{const p=scene.onFloor(e.x,e.y,f);return p&&{x:Math.floor(p.x),z:Math.floor(p.z),px:p.x,pz:p.z}};
+  function dragHeld(e){
+   const it=held,q=items[it.id],riders=ridersOf(home,it),was=spotOf(it),grab={dx:0,dz:0},p=scene.onFloor(e.x,e.y,it.f,it.y);
+   if(p&&['f','r','c'].includes(q.kind)&&Math.hypot(p.x-it.x,p.z-it.z)<3)Object.assign(grab,{dx:it.x-p.x,dz:it.z-p.z});
+   const skip=new Set([it.n,...riders.map(r=>r.n)]);let moved=false;
+   return {
+    move(e){
+     const old=spotOf(it);
+     if(q.kind==='w'){const hit=scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit)}
+     else if(q.kind==='t'){
+      const top=scene.topAt(e.x,e.y,skip);
+      if(top){it.x=Math.round(top.x*20)/20;it.z=Math.round(top.z*20)/20;it.y=top.y}else{const g=scene.onFloor(e.x,e.y,it.f);if(!g)return;settle(home,it,g.x,g.z,{lot:lotOf(level)});it.y=0}
+     }else{const g=scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(home,it,g.x+grab.dx,g.z+grab.dz,{lot:lotOf(level)})}
+     if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)scene.touch(o);scene.hold(it,!!trouble(home,it,level));scene.touch(it)}
+    },
+    end(){
+     const why=trouble(home,it,level);
+     if(why&&!ghost){carry(riders,spotOf(it),Object.assign(it,was));for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,false);tone('error');toast(why);return}
+     if(moved){tone('pan:place');after(it)}
+    }
+   }
+  }
+  // Drawing on the ground.
+  function draft(e){
+   const f=scene.view.f,y=f*storey+.03,first=at(e);if(!first)return null;
+   const corner=p=>({x:Math.round(p.px),z:Math.round(p.pz)}),lot=lotOf(level),hold=p=>({x:Math.min(lot.w/2-1,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2-1,Math.max(-lot.d/2,p.z))}),knot=p=>({x:Math.min(lot.w/2,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2,Math.max(-lot.d/2,p.z))});
+   let area=null,run=[],bad=false;
+   const show=now=>{
+    scene.clearGuide();
+    if(tool==='wall'){
+     run=wallRun(knot(corner(first)),knot(corner(now)));bad=f>0&&run.some(([x,z,d])=>!canCarry(home,f,{x1:x-(d?1:0),z1:z-(d?0:1),x2:x+1,z2:z+1})&&!canCarry(home,f,{x1:x,z1:z,x2:x+1,z2:z+1}));
+     for(const [x,z,d] of run)scene.slab(d?x:x+.5,y+.45,d?z+.5:z,d?.16:1,.9,d?1:.16,bad)
+    }else{
+     area=span(hold(first),hold(now));bad=tool==='erase'||!canCarry(home,f,area);
+     scene.patch(area.x1,area.z1,area.x2,area.z2,y,bad);
+     if(tool==='room')for(const [x1,z1,x2,z2] of [[area.x1,area.z1,area.x2,area.z1],[area.x1,area.z2,area.x2,area.z2],[area.x1,area.z1,area.x1,area.z2],[area.x2,area.z1,area.x2,area.z2]])scene.slab((x1+x2)/2,y+.45,(z1+z2)/2,Math.max(.12,x2-x1),.9,Math.max(.12,z2-z1),bad);
+     sizeNote((area.x2-area.x1)+' × '+(area.z2-area.z1)+' m')
+    }
+   };
+   show(first);
+   return {move(e){const now=at(e);if(now)show(now)},
+    cancel(){scene.clearGuide();sizeNote('')},
+    end(moved){
+     scene.clearGuide();sizeNote('');
+     if(tool==='erase'){
+      if(!moved){const hit=scene.wallAt(e.x,e.y);if(hit){home.floors[f].walls.delete(edge(hit.w.x,hit.w.z,hit.w.d));built('pan:cut')}else{const p=hold(first);wipe(home,f,span(p,p),{tiles:true})&&built('pan:cut')}return}
+      if(wipe(home,f,area))built('pan:trash');return
+     }
+     if(!moved&&tool!=='tile')return;
+     if(bad){tone('error');toast('Tầng trên chỉ được nhô ra 1 ô so với tầng dưới.');return}
+     if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(skin.f.slice(1)),paper:0,face:outside()})}
+     else if(tool==='tile')layFloor(home,f,area,Number(skin.f.slice(1)));
+     else if(!layWall(home,f,run,0))return;
+     built('homes')
+    }}
+  }
+  // The colour most outer walls have now, so that an extension matches.
+  function outside(){
+   const n={},f=Math.min(scene.view.f,home.floors.length-1);
+   for(const g of [f,0]){const rooms=scene.rooms(g);for(const w of home.floors[g].walls.values())for(const [s,r] of [['a',rooms.where.get(w.d?(w.x-1+40)*100+w.z+40:(w.x+40)*100+w.z-1+40)],['b',rooms.where.get((w.x+40)*100+w.z+40)]])if(!r?.inside)n[w[s]]=(n[w[s]]||0)+1;if(Object.keys(n).length)break}
+   return Number(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||0)
+  }
+  function built(sound){
+   if(upstairsFalls(home,level)){tone('error');toast('Tầng trên đang đứng trên chỗ này. Dọn tầng trên trước nhé.');adopt(JSON.parse(last));return}
+   const lost=sweep(home,level);if(lost.length)toast(lost.length+(mine()?' món đồ đã được cất vào kho.':' món đồ mượn đã trả lại khách.'));
+   scene.refresh('walls','floors','items');tone(sound);done()
+  }
+  function paintAt(e,single){
+   const f=scene.view.f,k=tab==='f'?'f':'w',id=Number(skin[k].slice(1));
+   if(!free()&&!hasSkin(state,skin[k])){tone('error');toast('Mua mẫu này trước rồi dán nhé.');return false}
+   if(k==='w'){
+    const hit=scene.wallAt(e.x,e.y);if(!hit)return false;
+    if(single){if(hit.w[hit.side]===id)return false;hit.w[hit.side]=id}
+    else{
+     const rooms=scene.rooms(f),{x,z,d}=hit.w,cellIn=hit.side==='b'?[x,z]:d?[x-1,z]:[x,z-1],target=rooms.at(cellIn[0]+.5,cellIn[1]+.5);let n=0;
+     for(const w of home.floors[f].walls.values())for(const [s,cx,cz] of [['a',w.d?w.x-1:w.x,w.d?w.z:w.z-1],['b',w.x,w.z]]){const r=rooms.at(cx+.5,cz+.5);if((r===target||!target?.inside&&!r?.inside)&&w[s]!==id){w[s]=id;n++}}
+     if(!n)return false
+    }
+    scene.refresh('walls');return true
+   }
+   const p=at(e);if(!p)return false;const tiles=home.floors[f].tiles,here=tiles.get((p.x+40)*100+p.z+40);if(!here)return false;
+   if(single){if(here.id===id)return false;here.id=id}
+   else{const rooms=scene.rooms(f),target=rooms.at(p.px,p.pz);let n=0;for(const t of tiles.values())if(rooms.at(t.x+.5,t.z+.5)===target&&t.id!==id){t.id=id;n++}if(!n)return false}
+   scene.refresh('floors');return true
+  }
+  function door(e){
+   const hit=scene.wallAt(e.x,e.y);if(!hit){hint('door');return}
+   if(!free()&&!hasSkin(state,skin.o)){tone('error');toast('Mua mẫu cửa này trước rồi gắn nhé.');return}
+   const id=Number(skin.o.slice(1));hit.w.o=hit.w.o===id?0:id;scene.refresh('walls','items');tone(hit.w.o?'pan:lid':'pan:cut');done()
+  }
+  function walkTo(e){
+   const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pets');return}
+   const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
+   if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress')})){tone('error')}return}
+   if(it?.id==='stairs'){const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
+   if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();return}
+   if(q?.live||q?.tags.includes('music')){tone({piano:'gardenUnlock',grand:'bloomWin',guitar:'join',drums:'rack',recorder:'musicOn',radio:'musicOn',arcade:'nextMaze',swing:'zoom',fountain:'water'}[it.id]||'soundOn')}
+   const p=q?{x:it.x,z:it.z}:scene.onFloor(e.x,e.y);if(p)scene.go(scene.view.f,p.x,p.z)
+  }
+  function press(e){
+   if(e.button===1||e.button===2)return {free:true,move:(e,dx,dy)=>scene.pan(dx,dy)};
+   const turn={free:true,move:(e,dx,dy)=>scene.orbit(dx,dy)};
+   if(shooting)return turn;
+   if(mode==='walk')return {...turn,tap:()=>walkTo(e)};
+   if(mode==='deco'){
+    if(held){
+     const over=scene.itemsAt(e.x,e.y),mineHit=over.find(q=>q.it===held);
+     if(mineHit&&(mineHit.exact||over[0].it===held))return dragHeld(e);
+     return {...turn,tap(){const other=over.length&&scene.itemAt(e.x,e.y);if(ghost){const drag=dragHeld(e);drag.move(e);drag.end();return}if(other&&other!==held){drop();hold(other);tone('pan:take')}else{drop();tone('pan:place')}}}
+    }
+    const it=scene.itemAt(e.x,e.y);
+    if(it)long=setTimeout(()=>{if(act?.wait===it){hold(it);tone('pan:take');act=dragHeld(e);navigator.vibrate?.(12)}},330);
+    return {...turn,wait:it,tap(){if(it){hold(it);tone('pan:take')}}}
+   }
+   if(mode==='paint'){
+    if(brush==='room')return {...turn,tap(){if(paintAt(e)){tone('apply');done()}}};
+    let n=0;const one=e=>{if(paintAt(e,true)){n++;tone('pan:apply')}};one(e);return {move:one,end(){if(n)done()},cancel(){if(n)done()}}
+   }
+   if(tool==='door')return {...turn,tap:()=>door(e)};
+   if(tool==='roof'||tool==='ground')return turn;
+   return draft(e)||turn
+  }
+  const point=e=>({x:e.clientX,y:e.clientY,button:e.button});
+  canvas.addEventListener('pointerdown',e=>{
+   if(fingers.size>1)return;
+   canvas.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,point(e));clearTimeout(long);
+   if(fingers.size===2){act?.cancel?.();if(!act?.free&&act?.end&&!act.cancel)act.end(true);act=null;start=spread();return}
+   start={x:e.clientX,y:e.clientY,moved:false};act=press(point(e))
+  });
+  canvas.addEventListener('pointermove',e=>{
+   const p=fingers.get(e.pointerId);if(!p)return;
+   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(fingers.size===2){
+    const now=spread();scene.pan(now.x-start.x,now.y-start.y);scene.zoom(start.d/now.d);scene.goal.yaw+=Math.atan2(Math.sin(now.a-start.a),Math.cos(now.a-start.a));
+    if(mode==='walk')scene.live(true,false);start=now;return
+   }
+   if(!act||!start)return;
+   if(!start.moved){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<(e.pointerType==='touch'?9:5))return;start.moved=true;clearTimeout(long)}
+   act.move?.(point(e),dx,dy)
+  });
+  const up=e=>{
+   if(!fingers.delete(e.pointerId))return;clearTimeout(long);
+   if(fingers.size){act=null;start=null;return}
+   const now=act,moved=start?.moved;act=null;start=null;if(!now)return;
+   if(e.type==='pointercancel'){now.cancel?now.cancel():now.end?.(moved);return}
+   if(!moved)now.tap?.();now.end?.(moved)
+  };
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('wheel',e=>{e.preventDefault();scene.zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022))},{passive:false});
+  canvas.addEventListener('keydown',keys)
+ }
+ const sizeNote=t=>{const el=find('.nsHint');if(t){clearTimeout(hush);el.hidden=false;el.textContent=t}else el.hidden=true};
+ function keys(e){
+  const k=e.key.toLowerCase(),move={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];
+  if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y')){e.preventDefault();if(mode!=='walk'){k==='y'||e.shiftKey?jump(ahead,past):jump(past,ahead)}return}
+  if(held){
+   if(k==='r'){handTool('turn');return}
+   if(k==='delete'||k==='backspace'){e.preventDefault();ghost?drop():stow(held);return}
+   if(k==='enter'){e.preventDefault();ghost?buyHeld():handTool('done');return}
+  }
+  if(!move)return;
+  e.preventDefault();
+  // Arrows follow the screen, whichever way the camera looks.
+  const c=Math.cos(scene.goal.yaw),s=Math.sin(scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
+  if(mode==='walk'&&scene.hero){scene.go(scene.hero.f,scene.hero.x+dx*1.1,scene.hero.z+dz*1.1);return}
+  if(held&&items[held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(home,o,o.x+X*.25,o.z+Z*.25,{free:true,lot:lotOf(level)})});return}
+  scene.pan(-move[0]*40,-move[1]*40)
+ }
+
+ // ---- Sheets --------------------------------------------------------------------------
+ let opener=null;
+ function openSheet(key,html){
+  const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
+  sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
+  el.innerHTML=html??{
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),who:name}),extras:()=>view.extras(state,scene.view.walls,scene.hour,ctx.kind!=='mine'),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+  }[key]();
+  el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
+  (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true})
+ }
+ function shut(){
+  const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
+  veil.hidden=true;sheetName='';find('.nsSheet').innerHTML='';if(photoUrl){releasePhoto(photoUrl);photoUrl=''}
+  if(opener?.isConnected)opener.focus({preventScroll:true});return true
+ }
+ function levelUp(){
+  const next=levels[state.level];if(!next||score.total<next.need||!spend(next.cost))return;
+  state.level++;user.xp+=nestPay.up;level=state.level;adopt(JSON.parse(last));keep(true);tone('upgrade');shut();count();scene.frameAll({k:1});bar();drawer();
+  const came=ranks.filter((r,n)=>r.level===level&&rankOpen(n,level,state.jobs)).map(r=>r.name);
+  toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.'+(came.length?' '+came[0]+' vừa gửi đơn cho bạn.':''))
+ }
+
+ // ---- Kho báu ------------------------------------------------------------------------------
+ const showSet=id=>openSheet('set',view.collection(ladders(state,user).find(l=>l.set.id===id),{...seen(),coins:user.coins}));
+ function takeRare(id){
+  const {set}=placeOf(id),prize=isPrize(id);
+  if(!mayBuy(id,state,user)&&!(prize&&ladder(set,state,user).now?.state==='gift')||!prize&&!spend(items[id].price))return;
+  const again=state.own[id]>0;state.own[id]=(state.own[id]||0)+1;keep(true);tone(prize?'bloomWin':'unlock');count();bar();dock();drawer();
+  if(again){toast('Đã mua thêm '+items[id].name.toLowerCase()+'.');showSet(set.id)}else openSheet('found',view.found(id,ladder(set,state,user)))
+ }
+ function placeRare(id){shut();if(mode!=='deco')setMode('deco');pick(id)}
+
+ // ---- Guests and their rooms ---------------------------------------------------------------
+ function takeJob(i,fresh){
+  if(!jobReady(state,i))return;
+  shut();drop();if(timer)keep(true);
+  const job=jobs[i],hard=isVip(i);ctx={kind:'job',job,i};level=levelOf(job);
+  if(fresh)forgetDraft(name,i);
+  home=hard?findDraft(name,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
+  scene.leave();scene.live(false,false);onFloor=0;scene.set({f:0,out:false});scene.load(home,level);scene.setHour(job.hour||'sang');mode='deco';
+  const k=Math.max(job.size[0]/lotOf(level).w,job.size[1]/lotOf(level).d)*1.25;setMode('deco','new');scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom')
+ }
+ function deliver(){
+  const mark=judge(ctx.job,home);if(!mark.done)return;
+  drop();clearTimeout(timer);timer=0;
+  const key=ctx.i+1,rate=payOf(ctx.job),old=state.jobs[key]||0,today=gameDate(),daily=!old?false:state.order!==today&&jobOfDay(state,today)===ctx.i,stars=mark.stars,more=Math.max(0,stars-old),pay={xp:0,gold:0};
+  if(!old||daily){pay.xp+=rate.xp;pay.gold+=rate.gold}
+  const paid=daily?stars:more;pay.xp+=paid*rate.starXp;pay.gold+=paid*rate.starGold;
+  const {gift,skin}=ctx.job,before=ranks.map((_,n)=>rankOpen(n,state.level,state.jobs)),waiting=newJobs(state);
+  if(!old){state.own[gift]=(state.own[gift]||0)+1;if(skin&&!hasSkin(state,skin))state.skins.push(skin)}
+  state.jobs[key]=Math.max(old,stars);if(daily)state.order=today;
+  user.coins+=pay.gold;user.xp+=pay.xp;user.nest=state;save();tone(stars>2?'bloomWin':'reward');ctx.over=true;
+  // A hard room that can still win a star waits for its builder.
+  const kept=vip()&&stars<3;if(kept)keepDraft(name,ctx.i,JSON.parse(last));else{forgetDraft(name,ctx.i);delete drafts[ctx.i]}
+  openSheet('thanks',view.thanks(ctx.job,stars,pay,old?'':gift,{skin,kept,opened:ranks.map((_,n)=>n).filter(n=>!before[n]&&rankOpen(n,state.level,state.jobs)),next:vip()?newJobs(state).find(i=>!waiting.includes(i)):undefined}))
+ }
+ function goHome(){
+  if(timer)keep(true);
+  if(free()&&!vip()&&!ctx.over)drafts[ctx.i]=encode(home);
+  held=null;ghost=false;shut();enterMine()
+ }
+ // Once a day a pet from the island drops in and leaves something for a cosy home.
+ const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
+ function visitor(){
+  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&mode==='walk'&&state.day!==day&&!shooting;el.hidden=!here;if(!here)return;
+  const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
+  el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'
+ }
+ function takeGift(){
+  const day=gameDate();if(state.day===day)return;
+  const pay=visitorPay();state.day=day;user.coins+=pay.gold;user.xp+=pay.xp;keep(true);tone('reward');toast('Khách khen nhà ấm cúng! Bạn nhận '+money(pay.gold)+' vàng và '+pay.xp+' EXP.');visitor();bar()
+ }
+
+ // ---- Visits --------------------------------------------------------------------------------
+ async function findFriends(){
+  if(offline||!visit){toast('Vào mạng để thăm nhà bạn nhé.');return}
+  openSheet('friends',view.neighbours(null));
+  try{const {homes}=await visit({garden:'homes'});if(alive&&sheetName==='friends')openSheet('friends',view.neighbours(homes.map(h=>({id:h.id,name:esc(h.name)}))))}
+  catch(e){if(alive){shut();toast(e.message||'Chưa tìm được hàng xóm. Thử lại nhé.')}}
+ }
+ async function callOn(id){
+  try{
+   const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
+   shut();if(timer)keep(true);level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
+   scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setHour(nest.hour);scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
+  }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
+ }
+
+ // ---- Photos ---------------------------------------------------------------------------------
+ function shoot(on){
+  shut();drop();shooting=on;const el=find('.nsShoot');el.hidden=!on;box.classList.toggle('shooting',on);scene.grid(!on&&mode==='build'&&!scene.view.out);
+  if(on)el.innerHTML='<button data-do="unshoot">'+icon('back')+'Xong</button><button data-do="walls" aria-label="Đổi cách xem tường">'+icon('wallcut')+'</button><button data-do="out" aria-label="Xem mái nhà">'+icon('roof')+'</button><button class="go" data-do="snapNow">'+icon('camera')+'Chụp</button>';
+  layout();visitor()
+ }
+ async function snapNow(){
+  tone('shutter');const canvas=scene.photo(2);
+  try{photoUrl=await photoURL(canvas)}catch(e){toast(e.message||'Không thể lưu ảnh.');return}finally{scene?.afterPhoto()}
+  if(alive)openSheet('photo',view.photo(photoUrl))
+ }
+
+ // ---- Buttons --------------------------------------------------------------------------------
+ const actions={
+  back,shut(){shut();tone('close')},undo:()=>jump(past,ahead),redo:()=>jump(ahead,past),
+  grow(){drop();openSheet('grow');tone('homes')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();guests='vip';openSheet('orders');tone('mail')},
+  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xoá phòng này?';return}takeJob(ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
+  more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(scene.view.f+1),
+  walls(){const list=['cut','full','low'],next=list[(list.indexOf(scene.view.walls)+1)%3];scene.set({walls:next});if(mine()){state.look.walls=next;keep()}tone('tab',2);side()},
+  out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
+  swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
+  brush(){brush=brush==='room'?'one':'room';tone('tab',1);drawer()},
+  buy:buyHeld,buySkin(){
+   const key=want||skin[mode==='paint'?tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(state,key)||q.only||q.level>state.level||!spend(q.price))return;
+   state.skins.push(key);tone('buy');if(want)wear(key);want='';keep(true);count();bar();drawer()
+  },
+  shine(){
+   const id=held.id,to=(state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
+   state.shine[id]=to;tone('improve');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
+  },
+  levelUp,deliver,leaveJob:goHome,gift:takeGift,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+ };
+ // Roofs and ground change the whole home as soon as they are owned.
+ function wear(key){if(key[0]==='r'){home.roof=[Number(key.slice(1)),home.roof[1]];scene.refresh('roof')}else{home.ground=Number(key.slice(1));scene.refresh('ground')}done()}
+ box.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){if(e.target.classList.contains('nsVeil')&&sheetName!=='thanks')shut();return}
+  if(b.disabled)return;
+  const d=b.dataset;
+  if(d.pack!==undefined){state=nestState({start:Number(d.pack)});user.nest=state;save();tone('unlock');frame();enterMine();openSheet('help');return}
+  if(d.do){actions[d.do]?.(b);return}
+  if(d.mode){if(d.mode!==mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
+  if(d.guests!==undefined){guests=d.guests;tone('tab',guests?1:0);openSheet('orders');return}
+  if(d.tab){
+   if(mode==='build'){tool=d.tab;want='';scene.set({out:['roof','ground'].includes(tool)});scene.grid(!scene.view.out);if(scene.view.out)scene.frameAll({pitch:.52,k:.95});hint(tool);side()}
+   else{tab=d.tab;if(mode==='paint')hint(tab)}
+   tone('tab',1);drawer();return
+  }
+  if(d.item){pick(d.item);return}
+  if(d.set){tone('tab',2);showSet(d.set);return}
+  if(d.take){takeRare(d.take);return}
+  if(d.place){placeRare(d.place);return}
+  if(d.tool){handTool(d.tool);return}
+  if(d.tint!==undefined){change(it=>{it.c=(it.c>>4)*16+Number(d.tint)});tone('mix');drawer();return}
+  if(d.wood!==undefined){change(it=>{it.c=it.c%16+Number(d.wood)*16});tone('mix');drawer();return}
+  if(d.roof!==undefined){home.roof=[home.roof[0],Number(d.roof)];scene.refresh('roof');tone('mix');done();drawer();return}
+  if(d.skin){
+   const k=d.skin[0];tone('tab',1);
+   if(k==='r'||k==='g'){if(free()||hasSkin(state,d.skin)){want='';wear(d.skin)}else want=d.skin}
+   else{skin[k]=d.skin;if(k==='o')hint('door')}
+   drawer();return
+  }
+  if(d.hour){scene.setHour(d.hour);if(mine()){state.look.hour=d.hour;keep()}tone(d.hour==='mua'?'rain':'preview');openSheet('extras');return}
+  if(d.keep!==undefined){
+   const i=Number(d.keep),old=state.saves[i];if(old&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chắc chưa?';return}
+   state.saves[i]={name:levels[level-1].name+' · '+score.total+' điểm',plan:JSON.parse(last)};keep(true);tone('handSave');openSheet('extras');toast('Đã lưu bản thiết kế '+(i+1)+'.');return
+  }
+  if(d.load!==undefined){drop();adopt(state.saves[d.load].plan);done();shut();tone('homes');toast('Đã đổi sang bản thiết kế '+(Number(d.load)+1)+'. Bấm hoàn tác nếu muốn quay lại.');if(mode==='walk'){scene.leave();arrive()}return}
+  if(d.job){takeJob(Number(d.job));return}
+  if(d.friend)callOn(d.friend)
+ });
+ box.addEventListener('input',e=>{
+  const d=e.target.dataset.slide;if(!d||!held)return;const v=Number(e.target.value);
+  change(it=>{it[d]=d==='y'?v/100:v},true);e.target.nextElementSibling.textContent=d==='s'?v+'%':d==='r'?v+'°':(v/100).toFixed(2).replace('.',',')+' m'
+ });
+ box.addEventListener('change',e=>{if(e.target.dataset.slide&&held)after(held)});
+ // Tab stays inside an open sheet.
+ box.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||!sheetName)return;
+  const list=[...find('.nsSheet').querySelectorAll('button:enabled,a[href],input')],first=list[0],end=list.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus()}else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus()}
+ });
+ const watch=new ResizeObserver(()=>{if(scene)layout()});watch.observe(box);
+
+ function back(){
+  if(shut()){if(ctx.over)goHome();return true}
+  if(shooting){shoot(false);return true}
+  if(held){drop();tone('back');return true}
+  if(!state){onBack();return}
+  if(ctx.kind!=='mine'){goHome();tone('back');return true}
+  if(mode!=='walk'){setMode('walk');tone('back');return true}
+  onBack()
+ }
+ if(state){frame();enterMine()}
+ else box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start();
+ return {
+  back,
+  stop(){
+   if(!alive)return;
+   drop();if(timer)keep(true);alive=false;clearTimeout(hush);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+  }
+ }
+}

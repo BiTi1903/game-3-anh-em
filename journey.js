@@ -1,15 +1,16 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=0487890ad15c';
-import {derive,numbers,table} from './numbers.js?v=0487890ad15c';
-import {places} from './places.js?v=0487890ad15c';
-import {catalog} from './farm-catalog.js?v=0487890ad15c';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=0487890ad15c';
-import {guardPay} from './guard-pay.js?v=0487890ad15c';
+import {levelOf,levelProgress,exp} from './experience.js?v=3c9b80d98ee7';
+import {derive,numbers,table} from './numbers.js?v=3c9b80d98ee7';
+import {places} from './places.js?v=3c9b80d98ee7';
+import {catalog} from './farm-catalog.js?v=3c9b80d98ee7';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=3c9b80d98ee7';
+import {guardPay} from './guard-pay.js?v=3c9b80d98ee7';
+import {nestPay} from './nest-pay.js?v=3c9b80d98ee7';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
 export const ladder=[
  [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop','store']],[4,['orders','farmQuests']],
- [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen']],[8,['trips','maze']],
+ [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen','nest']],[8,['trips','maze']],
  [9,['map','guns']],[10,['ranks','caro']],[11,['dive','cards']],[12,['cargo','build']],
  [13,['pool']],[14,['decor']],[15,['breed']],[16,['press','colorFind']]
 ];
@@ -18,7 +19,7 @@ export const featureNames={
  orders:'Giao hàng',farmQuests:'Nhiệm vụ vườn',fish:places.fish,camera:'Máy ảnh',guard:'Vườn Hộ Vệ',visits:'Ghé thăm bạn',
  kitchen:'Bếp',trips:'Pet thám hiểm',maze:'Mê cung',map:'Đấu súng',guns:'Kho súng',ranks:'Xếp hạng',caro:'Cờ caro',
  dive:'Lặn biển',cards:'Tiến lên',cargo:'Tàu mây',build:'Xây đảo Pet',pool:'Bida',decor:'Trang trí bể cá',
- breed:'Lai tạo cá',press:'Máy ép dâu',colorFind:'Tìm màu'
+ breed:'Lai tạo cá',press:'Máy ép dâu',colorFind:'Tìm màu',nest:'Tổ Ấm'
 };
 export const doorNotes={
  pets:'Ấp trứng, đón Pet và cho bé ăn nông sản vừa hái.',workshop:'Xay nông sản lấy thức ăn, nấu món theo công thức.',
@@ -28,7 +29,8 @@ export const doorNotes={
  map:'Đấu súng Pixel trên 4 bản đồ.',guns:'Nâng súng và đổi skin.',ranks:'So điểm với mọi người.',caro:'Xếp năm quân liên tiếp để thắng.',
  dive:'Cho cá đi lặn để tìm vỏ ốc và vùng biển mới.',cards:'Đấu với ba máy hoặc bạn bè.',cargo:'Gửi hàng hai công đoạn, nhận ngọc cá.',
  build:'Dùng ngọc xây nhà, thác và đèn cho đảo.',pool:'Bida 8 bi, hai người.',decor:'Mua và sắp đặt đồ trang trí trong bể.',
- breed:'Ghép hai cá cấp 2 để có loài mới.',press:'Ép dâu nấu mật, cá ăn mật cho thêm ngọc.',colorFind:'Tìm ô khác màu trước khi hết giờ.'
+ breed:'Ghép hai cá cấp 2 để có loài mới.',press:'Ép dâu nấu mật, cá ăn mật cho thêm ngọc.',colorFind:'Tìm ô khác màu trước khi hết giờ.',
+ nest:'Xây nhà, trang trí từng phòng và nhận đơn của khách.'
 };
 const needs=numbers('hero.unlock',{area:'hero',title:'Mở tính năng theo cấp',note:'Chỉ áp dụng cho người chơi mới. Người chơi cũ đã mở hết.'},
  Object.fromEntries(ladder.flatMap(([level,keys])=>keys.map(k=>[k,[level,featureNames[k],{unit:'cấp',min:1,max:200}]]))));
@@ -67,7 +69,9 @@ export const goals=[
  ['build','build','Xây một công trình trên '+places.pets,50,u=>!!u.farm?.builds?.some(list=>list.length)],
  ['decor','decor','Đặt một món trang trí trong bể',50,u=>u.aquarium?.decor?.length>0],
  ['breed','breed','Ghép đôi một cặp cá',60,u=>!!u.aquarium?.egg],
- ['press','press','Xây máy ép dâu',60,u=>!!u.farm?.pressBuilt]
+ ['press','press','Xây máy ép dâu',60,u=>!!u.farm?.pressBuilt],
+ ['nest','nest','Nhận ngôi nhà đầu tiên ở Tổ Ấm',25,u=>!!u.nest],
+ ['nestJob','nest','Trang trí xong phòng của một vị khách',35,u=>some(Object.values(u.nest?.jobs||{}))]
 ].map(([id,feature,title,pay,done])=>({id,feature,title,pay,done}));
 table('hero.goals',{area:'hero',title:'Mục tiêu một lần',name:g=>g.title},goals,{pay:['Thưởng',{unit:'EXP'}]});
 // Two goals stay out of the first steps, where they would only distract.
@@ -114,6 +118,8 @@ const listSources=()=>[
  ['dive','Cá lặn biển về','+'+exp.dive(0)+' đến '+exp.dive(3)],
  ['bloom','Một trận Bom Hoa','+'+bloomXp.lose+' đến '+bloomXp.win],
  ['guard','Thắng một màn Vườn Hộ Vệ, lần đầu nhiều nhất','+'+guardPay.again+' đến '+(guardPay.first+3*guardPay.star)],
+ ['nest','Xong đơn thiết kế ở Tổ Ấm, theo số sao','+'+(nestPay.job+nestPay.star)+' đến '+(nestPay.job+3*nestPay.star)],
+ ['nest','Khách ghé nhà mỗi ngày, theo điểm ấm cúng','+'+nestPay.guest+' đến '+nestPay.guestMost],
  ['map','Một trận Đấu súng, thêm '+arenaXp.xpKill+' mỗi lần hạ','+'+arenaXp.xp+', thắng +'+arenaXp.xpWin],
  ['kitchen','Bán một món ở Bếp, theo số sao','+'+kitchenPay.xp+' đến '+(5*kitchenPay.xp+kitchenPay.streakXp)],
  ['maze','Thoát mê cung','+'+mazePay.xp+', về sau +'+mazePay.xpLose],

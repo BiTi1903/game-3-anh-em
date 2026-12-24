@@ -1,0 +1,56 @@
+import * as T from './three.module.min.js?v=3c9b80d98ee7';
+// Pieces that move and shine. A model lists its moving parts and its lights;
+// here they become meshes that turn, float or swing around their own point.
+const turn=new T.Matrix4(),shift=new T.Matrix4(),axes={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)},spot=new T.Vector3();
+const wrap=v=>v-Math.floor(v);
+// spin: turns a second · sway: how far it swings · bob: how high it floats
+// pulse: how much it swells · rise: how high it climbs before it starts again
+// ride: a point that goes round while the part stays upright, as in a big wheel
+export function pose(out,{base,move},t){
+ const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0}=move,a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0);
+ let x=0,y=bob?Math.sin(t*(move.beat||rate)+phase)*bob:0,z=0,s=pulse?1+Math.sin(t*rate+phase)*pulse:1;
+ if(rise){const u=wrap(t*rate+phase);y+=u*rise;s*=Math.sin(Math.PI*Math.min(1,u*1.05+.02))}
+ out.copy(base);
+ if(ride){spot.set(...ride).applyAxisAngle(axes[axis],a);x+=spot.x;y+=spot.y;z+=spot.z}
+ out.multiply(shift.makeTranslation(x,y,z));
+ if(!ride&&a)out.multiply(turn.makeRotationAxis(axes[axis],a));
+ if(s!==1)out.multiply(shift.makeScale(Math.max(.001,s),Math.max(.001,s),Math.max(.001,s)));
+ return out
+}
+// ---- Light around a lamp ------------------------------------------------------
+let haze=null,spark=null;
+const blob=(n,draw)=>{const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+const soft=()=>haze??=blob(64,(g,n)=>{const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'rgba(255,255,255,.62)');q.addColorStop(.25,'rgba(255,255,255,.26)');q.addColorStop(.6,'rgba(255,255,255,.07)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
+const twinkle=()=>spark??=blob(64,(g,n)=>{const m=n/2;for(const [w,h] of [[m*.94,2.6],[2.6,m*.94]]){g.beginPath();g.moveTo(m-w,m);g.quadraticCurveTo(m,m-(h>w?0:0),m,m-h);g.quadraticCurveTo(m,m,m+w,m);g.quadraticCurveTo(m,m,m,m+h);g.quadraticCurveTo(m,m,m-w,m);g.fillStyle='#fff';g.fill()}const q=g.createRadialGradient(m,m,0,m,m,m*.4);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
+const paints=new Map();let strength=.3;
+const paint=(c,star)=>{
+ const key=c+(star?'*':'');let m=paints.get(key);
+ if(!m){m=new T.SpriteMaterial({map:star?twinkle():soft(),color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});m.userData.star=star;paints.set(key,m)}
+ m.opacity=star?1:strength;return m
+};
+// Lamps shine further into the dark: `power` is the glow of the hour.
+export function glare(power){strength=Math.min(1,.03+power*.5);for(const m of paints.values())if(!m.userData.star)m.opacity=strength}
+function lights(group,list){
+ for(const {x,y,z,r,c,star} of list){
+  const s=new T.Sprite(paint(c,star));s.position.set(x,y,z);s.scale.setScalar(r*2);s.raycast=()=>{};s.userData={light:true,star,r,phase:(x*7.3+y*3.1+z*5.7)%6.28};s.renderOrder=3;group.add(s)
+ }
+}
+// One body for a model. `matOf` picks the material of its solid or glass part.
+export function bodyOf(g,matOf,{plain=false}={}){
+ const b=new T.Group();b.userData.moves=[];b.userData.stars=[];b.userData.lights=[];
+ const add=(to,set)=>{for(const key of ['solid','glass'])if(set[key]){const m=new T.Mesh(set[key],matOf(key));m.userData.key=key;m.castShadow=key==='solid';m.receiveShadow=true;to.add(m)}if(!plain&&set.lights){lights(to,set.lights);for(const s of to.children)if(s.userData.light){b.userData.lights.push(s);if(s.userData.star)b.userData.stars.push(s)}}};
+ add(b,g);
+ for(const part of g.parts||[]){const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part=part;pose(o.matrix,part,0);add(o,part);b.add(o);b.userData.moves.push(o)}
+ return b
+}
+export function stir(body,t){
+ for(const o of body.userData.moves){pose(o.matrix,o.userData.part,t);o.matrixWorldNeedsUpdate=true}
+ for(const s of body.userData.stars){const {r,phase}=s.userData,k=Math.max(0,Math.sin(t*1.7+phase*3));s.scale.setScalar(r*2*k*k+.0001)}
+}
+export const eachMesh=(body,fn)=>body.traverse(m=>{if(m.isMesh)fn(m,m.userData.key)});
+export function boundsOf(g,box=new T.Box3()){
+ const one=new T.Box3(),m=new T.Matrix4();
+ for(const key of ['solid','glass'])if(g[key])box.union(g[key].boundingBox);
+ for(const part of g.parts||[])for(const key of ['solid','glass'])if(part[key])box.union(one.copy(part[key].boundingBox).applyMatrix4(pose(m,part,0)));
+ return box
+}
