@@ -14,6 +14,15 @@ Từ PR 31, người chưa lưu mã khôi phục mà quên mật khẩu thì kh�
 - Bài thử mới `tests/password-reset.test.mjs`, và `scripts/check-admin.mjs` đi hết luồng cấp mã rồi đổi mật khẩu bằng trình duyệt thật.
 - Chưa kiểm tra: máy chủ thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
 
+## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR 45)
+
+- **Đo bằng nhiều người chơi giả lập** (`scripts/measure-guard.mjs`, tệp mới): mỗi màn cho 200 người máy khác nhau chơi, khác tốc độ, đội cây, Pet, bùa, cấp cây và số lần đặt nhầm. Chạy `node scripts/measure-guard.mjs`, thêm `--levels 0-9` để đo vài màn hoặc `--numbers tệp.json` để thử số trước khi ghi vào game.
+- **Sửa 27 màn** (bảng `tuned` trong `public/guard-data.js`), 53 màn còn lại giữ nguyên. Giảm khó 15 màn bị vọt, nặng nhất là 5-10 (Thường 46% → 87% người máy thắng), 2-8 (59% → 94%) và 7-8 Khó (11% → 60%). Tăng khó 12 màn quá dễ, chủ yếu là Lăn bí, Xe hàng, Giữ hoa quý và trùm 4-10, 7-10.
+- **Số mới trong admin**: mỗi màn có thêm ô "Phần thêm ở chế độ Khó". Số 100 là như cũ. Nhờ vậy sửa được riêng màn Khó mà không đổi màn Thường.
+- Máy chơi thử cũ vẫn thắng đủ 80 màn Thường, thắng 56 màn Khó (trước là 54).
+- **Còn là phỏng đoán, cần người chơi thật xác nhận**: 12 màn tăng khó, các màn Sương mù (máy nhìn xuyên sương), Đuổi chuột (tốc độ chạm là giả định) và mức tỉ lệ thắng nên có của từng vườn. Màn Xe hàng 5-5 và 7-5 máy vẫn thắng gần như 100%.
+- Chưa kiểm tra: người chơi thật, điện thoại thật. Màn nào đã sửa số trong trang admin thì số đó vẫn được dùng thay cho số mới. Không thay APK.
+
 ## 24/12/2026 · Sửa Đảo Mây, Đảo Pet và Đảo San Hô theo bản review (PR 46)
 
 Làm hết ưu tiên 1 và 2 của bản review, thêm mục tiêu nhà riêng cho Pet ở ưu tiên 3.

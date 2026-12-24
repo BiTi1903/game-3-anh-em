@@ -5,8 +5,10 @@ const edge=cols+.55;
 const ev=(g,type,row,x,more)=>{if(g.events.length<160)g.events.push({type,row,x,...more})};
 const at=(g,row,col)=>row>=0&&row<rows&&col>=0&&col<cols?g.grid[row*cols+col]:null;
 
+// What hard mode adds on this level: all of it at 100, less where a level says so.
+const harder=(g,extra)=>g.hard?1+extra/100*(g.plan?.hard??100)/100:1;
 function budget(g,k){
- return crowd(g,k)*(g.plan?.crowd??100)/100*(g.hard?1+field.hardCrowd/100:1)
+ return crowd(g,k)*(g.plan?.crowd??100)/100*harder(g,field.hardCrowd)
 }
 function crowd(g,k){
  if(g.mode==='endless')return 1.3+k*1.15+k*k*.045;
@@ -90,7 +92,7 @@ const lights=['sun','fire','beam'];
 // Fog hides a foe from the player, never from the plants.
 export const hidden=(g,row,x)=>g.mode==='fog'&&x>=fogFrom(g)&&!g.grid.some(p=>p&&lights.includes(p.kind)&&Math.abs(p.row-row)<=1&&Math.abs(p.col+.5-x)<2.3);
 export const icy=(g,row)=>g.world===3&&(row===1||row===3);
-const scale=g=>(g.plan?.health??100)/100*(g.hard?1+field.hardHealth/100:1)*strain(g);
+const scale=g=>(g.plan?.health??100)/100*harder(g,field.hardHealth)*strain(g);
 const strain=g=>g.mode==='endless'?(1+Math.max(0,g.wave-6)*.045)*1.055**Math.max(0,g.wave-14):g.mode==='daily'?1.15:1+field.world/100*g.world+.006*(g.level%perWorld);
 
 export function spawn(g,key,row,x=edge,more={}){
@@ -710,7 +712,7 @@ function hunt(g,dt){
  if(g.state==='lost')return;
  if(part>=1){if(!g.pops.length){g.guards.fill(g.lostPlants<field.whackLives*.75);g.state='won'}return}
  if((g.next-=dt)>0)return;
- g.next=(1.15-.6*part)*(.8+g.roll()*.4)*100/g.plan.crowd/(g.hard?1+field.hardCrowd/100:1);
+ g.next=(1.15-.6*part)*(.8+g.roll()*.4)*100/g.plan.crowd/harder(g,field.hardCrowd);
  const free=g.grid.flatMap((_,c)=>c%cols>0&&!g.pops.some(o=>o.cell===c)?[c]:[]),cell=free[Math.floor(g.roll()*free.length)];
  const tough=part>.35&&g.roll()<.25,life=2.1-.85*part;
  g.pops.push({id:++g.id,cell,row:Math.floor(cell/cols),col:cell%cols,life,span:life,friend:g.roll()<.14,hp:tough?2:1,tough,hit:0})
