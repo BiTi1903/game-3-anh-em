@@ -3,14 +3,14 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes} from './local-pages.mjs';
-import {items,levels,nestPay} from '../public/nest-data.js';
+import {items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
-const shots=process.env.SHOTS;
+const shots=process.env.SHOTS,stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
 async function open(t,viewport,save={}){
  const page=await browser.newPage({viewport,isMobile:viewport.width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
  page.on('pageerror',e=>errors.push(e.stack));
@@ -38,11 +38,14 @@ const faults=page=>page.evaluate(()=>{
  const bad=[],W=innerWidth,H=innerHeight;
  for(const el of document.querySelectorAll('.nest button,.nest a.go,.nest .nsHint,.nest .nsHome')){
   if(!el.checkVisibility())continue;
-  const r=el.getBoundingClientRect(),row=el.closest('.nsTabs,.nsNeeds,.nsDots,.nsList,.nsBody,.nsStart'),name=(el.getAttribute('aria-label')||el.textContent).slice(0,30);
+  const r=el.getBoundingClientRect(),row=el.closest('.nsTabs:not(.nsPaint),.nsNeeds,.nsDots,.nsList,.nsBody,.nsStart,.nsMid'),d=!row&&el.closest('.nsDrawer')?.getBoundingClientRect(),name=(el.getAttribute('aria-label')||el.textContent).slice(0,30);
   if(!row&&(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1))bad.push('off '+name);
-  if(el.matches('button,a')&&(r.width<43.5||r.height<43.5)&&!el.matches('.nsBrush'))bad.push('small '+name+' '+Math.round(r.width)+'x'+Math.round(r.height));
+  if(d&&(r.right>d.right+1||r.bottom>d.bottom+1))bad.push('under the edge of its panel '+name);
+  if(el.matches('button,a')&&(r.width<43.5||r.height<43.5))bad.push('small '+name+' '+Math.round(r.width)+'x'+Math.round(r.height));
   if(el.scrollWidth>el.clientWidth+1&&!el.querySelector('b'))bad.push('cut '+name)
  }
+ const say=document.querySelector('.nsHint');
+ if(say?.checkVisibility()){const a=say.getBoundingClientRect();for(const el of document.querySelectorAll('.nsSide button,.nsBack button,.nsDrawer')){const b=el.getBoundingClientRect();if(el.checkVisibility()&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)bad.push('words over '+(el.getAttribute('aria-label')||el.className))}}
  for(const el of document.querySelectorAll('.nest *'))if(el.checkVisibility()&&[...el.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&parseFloat(getComputedStyle(el).fontSize)<12)bad.push('tiny '+el.textContent.slice(0,20));
  return bad
 });
@@ -50,7 +53,8 @@ const faults=page=>page.evaluate(()=>{
 test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
- await press(p,'[data-pack="0"]');await press(p,'.nsSheet [data-do=shut]');await still(p);await snap(p,'walk');
+ assert.ok(await p.locator('[data-do=choose]').isDisabled());await press(p,'[data-pack="1"]');await press(p,'[data-pack="0"]');assert.equal((await saved(p)).nest,undefined);await press(p,'[data-do=choose]');
+ assert.match(await p.locator('.nsHint').innerText(),/^1\/3/);assert.ok(await p.locator('.nsVeil').isHidden());await still(p);await snap(p,'walk');
  // The guest of the day leaves gold once.
  const gift=await p.locator('.nsVisitor').innerText();assert.match(gift,/ghé chơi/);await press(p,'.nsVisitor');
  assert.ok(await p.locator('.nsVisitor').isHidden());let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
@@ -58,16 +62,16 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành[\s\S]*Mua/);await snap(p,'ghost');
  await press(p,'[data-tool=color]');await press(p,'[data-tint="5"]');await press(p,'[data-do=buy]');
  s=await saved(p);assert.equal(s.coins,start-items.armchair.price);assert.equal(s.nest.own.armchair,1);
- await press(p,'[data-tool=done]');await p.waitForTimeout(1100);
+ await press(p,'[data-tool=done]');
  s=await saved(p);const chair=s.nest.plan.i.find(r=>r[0]==='armchair');assert.ok(chair&&chair[6]===5);
  // Pick it up again, drag it, then undo.
  await still(p);await p.touchscreen.tap(...await at(p,chair[2]/100,.45,chair[3]/100));assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành/);
- await still(p);await drag(p,await at(p,chair[2]/100,.4,chair[3]/100),await at(p,chair[2]/100-1,.4,chair[3]/100+.5));await p.waitForTimeout(1100);
+ await still(p);await drag(p,await at(p,chair[2]/100,.4,chair[3]/100),await at(p,chair[2]/100-1,.4,chair[3]/100+.5));
  const moved=(await saved(p)).nest.plan.i.find(r=>r[0]==='armchair');assert.notDeepEqual(moved.slice(2,4),chair.slice(2,4));
- await press(p,'[data-do=undo]');await p.waitForTimeout(1100);assert.deepEqual((await saved(p)).nest.plan.i.find(r=>r[0]==='armchair'),chair);
+ await press(p,'[data-do=undo]');assert.deepEqual((await saved(p)).nest.plan.i.find(r=>r[0]==='armchair'),chair);
  // Put away: it waits in the store room at no cost.
  await still(p);await p.touchscreen.tap(...await at(p,chair[2]/100,.45,chair[3]/100));await press(p,'[data-tool=store]');await press(p,'[data-tab=kho]');
- assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/);await p.waitForTimeout(1000);
+ assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/);
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=deco]');
  assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/)
 });
@@ -75,7 +79,7 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
 test('Rooms, doors, paper and floors are drawn by finger and can be undone',async t=>{
  const p=await open(t,{width:844,height:390},{nest:{start:0,day:'x'}});
  await press(p,'[data-mode=build]');await still(p);
- const walls=async()=>{await p.waitForTimeout(1100);const s=await saved(p);return s.nest.plan.f[0].w.length/6},first=(await saved(p)).nest.plan?.f[0].w.length/6||0;
+ const walls=async()=>{const s=await saved(p);return s.nest.plan.f[0].w.length/6},first=(await saved(p)).nest.plan?.f[0].w.length/6||0;
  await drag(p,await at(p,-4.5,0,1.5),await at(p,-2.5,0,2.5));const room=await walls();assert.ok(room>first+4,'a room adds walls');await snap(p,'room');
  await press(p,'[data-tab=door]');await press(p,'[data-skin=o1]');await p.touchscreen.tap(...await at(p,-3.5,.2,3));await p.waitForTimeout(1100);
  let w=(await saved(p)).nest.plan.f[0].w,i=0;for(;i<w.length;i+=6)if(w[i]===-4&&w[i+1]===3&&w[i+2]===0)break;assert.equal(w[i+5],1);
@@ -95,7 +99,7 @@ test('Rooms, doors, paper and floors are drawn by finger and can be undone',asyn
 test('A guest gets a room, pays with gold and leaves a gift',async t=>{
  const p=await open(t,{width:390,height:844},{nest:{start:1,day:'x'}});const before=await saved(p);
  await press(p,'[data-mode=jobs]');await snap(p,'orders');await press(p,'[data-job="0"]');await press(p,'.nsSheet footer .go');await still(p);
- assert.ok(await p.locator('[data-do=deliver]').isDisabled());
+ assert.equal(await p.locator('[data-do=deliver]').count(),0);assert.match(await p.locator('.nsLack').innerText(),/Còn thiếu/);await press(p,'[data-tab=ngu]');await press(p,'[data-do=lack]');assert.equal(await p.locator('[data-tab=can]').getAttribute('aria-pressed'),'true');
  for(const id of ['bed1','lampfloor','rugr']){await press(p,'[data-item='+id+']');await press(p,'[data-tool=done]')}
  assert.ok(await p.locator('[data-do=deliver]').isEnabled());await still(p);await snap(p,'job');
  await press(p,'[data-do=deliver]');assert.match(await p.locator('.nsThanks').innerText(),/Gấu bông/);await snap(p,'thanks');
@@ -135,25 +139,57 @@ test('Kho báu opens one rare piece after another and gives the last one',async 
  const whole=JSON.parse(await p.evaluate(()=>sessionStorage.whole)),q=await open(t,{width:844,height:390},whole),prize=candy.ids[7];
  await press(q,'[data-mode=deco]');await press(q,'[data-tab=bau]');await press(q,'[data-set='+candy.id+']');await press(q,'[data-take='+prize+']');await q.waitForTimeout(600);await snap(q,'prize');
  s=await saved(q);assert.deepEqual([s.coins,s.nest.own[prize]],[whole.coins,1]);assert.match(await q.locator('.nsSheet h2').innerText(),/Đủ bộ/);
- await press(q,'.nsSheet [data-place='+prize+']');assert.ok(await q.locator('[data-tool=copy]').isDisabled())
+ await press(q,'.nsSheet [data-place='+prize+']');await press(q,'[data-tool=more]');assert.ok(await q.locator('[data-tool=copy]').isDisabled())
 });
 
-for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('Every panel fits a screen of '+width+' by '+height,async t=>{
+for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[1024,768]])test('Every panel fits a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:2,level:3,own:{...packs[2].own,...Object.fromEntries(sets[0].ids.slice(0,7).map(id=>[id,1]))}}}),name=width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
- await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=color]');await look('color');await press(p,'[data-tool=size]');await look('size');
- await press(p,'[data-do=buy]');await press(p,'[data-tool=star]');await look('star');await press(p,'[data-tool=done]');
+ await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-do=shelves]');await look('shelves');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=color]');await look('color');await press(p,'[data-tool=size]');await look('size');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=more]');await look('more');await press(p,'[data-tool=done]');
  await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
- await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');
+ await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');await press(p,'[data-tab=erase]');await look('erase');
  await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
  await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
 });
 
+test('Every change is kept at once, and a full phone says so',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),plan=async()=>(await saved(p)).nest.plan,home=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button')};
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-roof="4"]');assert.equal((await plan()).r[1],4);await home();assert.equal((await plan()).r[1],4);
+ await press(p,'[data-mode=deco]');await still(p);const r=(await plan()).i.find(r=>items[r[0]].tags.includes('sofa'));
+ await p.touchscreen.tap(...await at(p,r[2]/100,.4,r[3]/100));await press(p,'[data-tool=color]');await press(p,'[data-tint="6"]');const painted=(await plan()).i.find(q=>q[0]===r[0]);assert.equal(painted[6],6);
+ await press(p,'[data-do=undo]');assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);assert.match(await p.locator('.nsSaved').innerText(),/Đã lưu/);await home();assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}});await press(p,'[data-roof="2"]');assert.match(await p.locator('.nsSaved.bad').innerText(),/Chưa lưu được/)
+});
+
+test('A piece on trial never counts, and a floor on trial is never laid',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),cosy=()=>p.locator('.nsHome small').innerText(),now=await cosy(),dear='f'+floors.findIndex((q,i)=>q.price>0&&q.level===1&&!packs[0].skins?.includes('f'+i));
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');assert.match(await p.locator('.nsHeld').innerText(),/\+\d+ điểm/);assert.equal(await cosy(),now);
+ await press(p,'[data-tool=drop]');assert.equal(await cosy(),now);assert.ok(!(await saved(p)).nest.plan?.i.some(r=>r[0]==='armchair'));
+ await press(p,'[data-mode=paint]');await press(p,'[data-tab=f]');await press(p,'[data-skin='+dear+']');assert.ok(await p.locator('[data-do=buySkin]').isVisible());
+ await press(p,'[data-mode=build]');await still(p);assert.equal(await p.locator('[data-skin='+dear+']').count(),0);await drag(p,await at(p,-4.5,0,1.5),await at(p,-2.5,0,2.5));
+ const t0=(await saved(p)).nest.plan.f[0].t;assert.ok(t0.length&&!t0.filter((v,i)=>i%3===2).includes(Number(dear.slice(1))))
+});
+
+test('Tools, colours and keys stay where the hand left them',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),inside=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect(),d=document.querySelector('.nsDrawer').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1&&r.top>=d.top-1&&r.bottom<=d.bottom+1},q);
+ // Taking down stays in sight when the phone turns.
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=erase]');for(const [width,height] of [[844,390],[390,844],[568,320],[390,844]]){await p.setViewportSize({width,height});await p.waitForTimeout(250);assert.ok(await inside('[data-tab=erase]'),width+' wide')}
+ // The roof is no tool of a guest's room.
+ await press(p,'[data-tab=roof]');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="36"]');await press(p,'.nsSheet footer .go');await press(p,'[data-mode=build]');assert.equal(await p.locator('.nsKit [aria-pressed=true]').getAttribute('data-tab'),'room');await press(p,'[data-do=back]');if(!await p.locator('[data-mode=jobs]').count())await press(p,'[data-do=back]');
+ // The last colour of a row neither scrolls away nor loses the keyboard.
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await press(p,'[data-tool=color]');
+ for(const [width,height] of [[320,568],[568,320],[640,360],[667,375]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(300);const last=p.locator('[data-tint]').last(),row=()=>p.evaluate(()=>[...document.querySelectorAll('[data-tint]')].at(-1).closest('.nsDots').scrollLeft);await last.scrollIntoViewIfNeeded();const was=await row();await last.focus();await p.keyboard.press('Enter');
+  assert.ok(Math.abs(await row()-was)<40,'the row stays at '+width);assert.ok(await p.evaluate(()=>document.activeElement===[...document.querySelectorAll('[data-tint]')].at(-1)),'the keyboard stays at '+width);
+  for(const k of ['size','color']){if(await p.locator('[data-tool='+k+']').getAttribute('aria-pressed')!=='true')await press(p,'[data-tool='+k+']');await p.waitForTimeout(120);assert.deepEqual(await faults(p),[],k+' at '+width)}
+ }
+});
+
 // A hard guest: the ranks, the letter with every wish, building in their house,
 // and a room that is still there after a visit home and a reload.
-const stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
@@ -166,7 +202,7 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
  await press(p,'[data-job="36"]');await look('brief');assert.equal(await p.locator('.nsWishes').first().locator('li').count(),3);await press(p,'.nsSheet footer .go');await look('room');
  // Draw a bedroom, leave, and find it again after a reload.
  await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
- await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await p.waitForTimeout(1100);await look('deco');
+ await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await look('deco');
  const walls=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1'))?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
  await press(p,'[data-do=back]');await p.waitForSelector('[data-mode=jobs]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');
  assert.match(await p.locator('[data-job="36"]').innerText(),/Làm tiếp/);await press(p,'[data-job="36"]');await look('again');assert.equal(await walls(),n);

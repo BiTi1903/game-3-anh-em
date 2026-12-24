@@ -378,7 +378,8 @@ export const rooms=[
 // Guests who ask for a room. `who` is a pet of Đảo Pet, `like` the style they
 // love, `size` the room they own and `gift` what they leave behind.
 // `loved` pieces of that style earn the second star, `variety` different pieces the third.
-const job=(who,name,size,needs,like,gift,say)=>({who,name,size,needs,like,gift,say,loved:4+Math.floor(size[0]*size[1]/10),variety:7+Math.floor(size[0]*size[1]/7)});
+// Only what stands in the room counts, unless the guest wants a `yard`.
+const job=(who,name,size,needs,like,gift,say,o)=>({...o,who,name,size,needs,like,gift,say,loved:4+Math.floor(size[0]*size[1]/10),variety:7+Math.floor(size[0]*size[1]/7)});
 export const jobs=[
  job(1,'Góc ngủ đầu tiên',[4,4],{bed:1,light:1,rug:1},'moc','bear','Em mới dọn tới. Cho em một chỗ ngủ ấm nhé!'),
  job(2,'Phòng khách đón bạn',[5,4],{sofa:1,table:1,plant:1},'moc','fruit','Chiều nay bạn em tới chơi. Có chỗ ngồi là vui rồi!'),
@@ -386,7 +387,7 @@ export const jobs=[
  job(4,'Phòng tắm bong bóng',[4,3],{bath:1,toilet:1,sink:1,mirror:1},'hien','duck','Tắm xong là thơm phức!'),
  job(5,'Tiệm kẹo hồng',[5,5],{table:2,seat:3,food:2,light:1},'keo','cake','Mở tiệm thôi! Càng ngọt ngào càng tốt.'),
  job(6,'Góc đọc sách',[4,4],{book:2,seat:1,light:2,rug:1},'moc','globe','Một cuốn sách, một cốc trà, thế là đủ.'),
- job(7,'Quán trà sân nhà',[6,5],{table:2,seat:4,plant:2,light:1},'viet','phich','Mời bà con vào uống chén trà!'),
+ job(7,'Quán trà sân nhà',[6,5],{table:2,seat:4,plant:2,light:1},'viet','phich','Mời bà con vào uống chén trà!',{yard:true}),
  job(8,'Phòng của bé',[5,4],{bed:1,play:3,rug:1,art:1},'keo','bunny','Em bé nhà mình thích chơi lắm.'),
  job(9,'Vườn trong nhà',[5,5],{plant:6,seat:1,water:1},'xanh','succulent','Em muốn thức dậy giữa rừng cây.'),
  job(10,'Phòng game đêm',[5,5],{screen:2,seat:2,light:2,play:1},'hien','lava','Tối nay cả nhóm thi đấu!'),

@@ -2,6 +2,40 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Tổ Ấm: sửa theo bản đánh giá To-Am-Review.html (PR 55)
+
+Chủ game gửi bản đánh giá Tổ Ấm và nhắn "sửa cho tôi". Đã sửa các lỗi ưu tiên 1 và 2 cùng những đề xuất về giao diện, độ mượt, cơ chế mà bản đánh giá nêu rõ cách sửa. Giá, thưởng và mốc giữ nguyên.
+
+Lỗi chơi:
+
+- **Lưu ngay**: mỗi thay đổi ghi vào máy trong cùng lần chạm, trước đây chờ gần một giây nên thoát nhanh là mất. Máy chủ vẫn nhận gộp sau 0,9 giây. Có nhãn "Đã lưu trên máy", và "Chưa lưu được" khi bộ nhớ đầy.
+- **Phòng làm dở của khách quý** lưu theo mã người chơi, không theo tên. Hai người trùng tên không ghi đè nhau. Bản cũ theo tên vẫn mở được.
+- **Đồ xem thử** không còn cộng điểm ấm cúng, nên không nâng cấp nhà được bằng món chưa mua.
+- **Sàn chưa mua** không lát được bằng công cụ Phòng và Nền. Sàn lát kiểu đó từ trước trở về sàn gỗ miễn phí, cả khi bạn bè ghé thăm.
+- **Nhận đơn khách quý lúc đang chọn Mái** không còn kẹt ở công cụ khách không cho dùng.
+- **Đồ khách cần phải nằm trong phòng kín**. Đơn "Quán trà sân nhà" vẫn tính đồ ngoài sân. Món đang ở ngoài sân được báo riêng, và phòng cần đặt sáng lên khi kéo.
+
+Giao diện:
+
+- Bảy công cụ xây nhà hiện hết cùng lúc. Lúc xóa có nút đỏ "Đang xóa", Hoàn tác và Thoát xóa.
+- Bảng món đồ: chỉnh một thứ mỗi lần bằng thanh kéo và nút cộng trừ. Hủy xem thử, Mua, Cất vào kho, Xong luôn nằm trong màn hình, kể cả 568 × 320. Nhân bản và Nâng sao nằm trong Thêm.
+- **Tất cả** trong Trang trí mở danh sách loại đồ, tìm theo tên không cần dấu, lọc đang có, mua được, chưa sở hữu. Hai loại vừa xem đứng đầu hàng.
+- Chọn nhà đầu tiên thấy cả ba căn, điểm và số chỗ còn trống, bấm chọn rồi mới xác nhận. Ba việc nhỏ hướng dẫn người mới thay cho bảng chữ dài.
+- Kho báu nói đủ câu mốc cần đạt và có nút tới đúng chỗ làm mốc đó. Từ hòn đảo khác quay lại Tổ Ấm thì mở lại đúng bộ sưu tập.
+- Mẫu đang chọn có dấu tích. Hàng màu và danh sách giữ nguyên chỗ cuộn, bàn phím không mất vị trí. Lời nhắc không che nút.
+- Nút giao phòng thay bằng lời báo còn thiếu gì, chạm vào là tới đồ cần mượn.
+
+Độ mượt, đo trên trình duyệt vẽ bằng CPU, 390 × 844:
+
+- Kéo ghế trong nhà 54 món: mỗi khung hình tính 0,9 ms, trước là 21,8 ms. Nhà 400 món: 1,4 ms, trước là 37,7 ms. Phần nhà đứng yên được giữ lại, chỉ vẽ món đang cầm.
+- Vẽ phòng: 95% lần đổi ô hiện ra trong 38 ms, trước là 76 ms. Nhà 400 món: 41 ms, trước là 94 ms.
+- Mở bảng che kín nhà thì ngừng vẽ cảnh phía sau.
+
+Mã nằm ở `public/nest.js` (thao tác), `nest-view.js` (bảng chữ), `nest.css`, `nest-scene.js` (vẽ), `nest-orders.js` (đơn khách, phòng làm dở), `profile.js` (lưu). `worker/social.js` bỏ sàn chưa mua khi gửi nhà cho bạn bè xem. Bản lưu không đổi cấu trúc, không có migration D1.
+
+- Kiểm thử: `lint`, 48 bài gồm `nest`, `nest-orders`, `pages`, `release`, `archipelago`, `check-release-ui` (6/6), và 20 bài thao tác thật trong `scripts/check-nest.mjs`, có bốn bài mới cho các lỗi trên.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, tốc độ khung hình khi có GPU, hai máy cùng một tài khoản, và thời gian lên cấp với người chơi thật. Phòng làm dở của khách quý vẫn chỉ nằm trên một máy. Không thay APK.
+
 ## 24/12/2026 · Tổ Ấm: Khách quý, 24 đơn khó và 42 mẫu hoàn thiện hiếm (PR 54)
 
 Chủ game muốn thêm đồ xịn mở khóa khó hơn, mở dần dần, đồ đẹp nằm ở mốc khó, và chạy thêm một luồng song song với Kho báu. PR này nối vào nhánh của PR 53, chưa lên game thật.

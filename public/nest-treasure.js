@@ -6,7 +6,7 @@ import {table} from './numbers.js';
 
 // What a goal counts, in words. {n} is the number a player must reach.
 export const goals={
- kinds:'Có {n} loại đồ khác nhau trong nhà',stars:'Được {n} sao từ đơn khách',full:'Làm {n} đơn khách đạt 3 sao',gleam:'Nâng {n} loại đồ lên 3 sao',skins:'Mua {n} mẫu giấy dán, sàn, cửa, mái',
+ kinds:'Sở hữu {n} loại đồ, kể cả đồ trong kho',stars:'Được {n} sao từ đơn khách',full:'Làm {n} đơn khách đạt 3 sao',gleam:'Nâng {n} loại đồ lên 3 sao',skins:'Sở hữu {n} mẫu giấy dán, sàn, cửa, mái',
  hero:'Nhân vật lên cấp {n}',pets:'Đón {n} loại Pet về đảo',fish:'Nuôi {n} loài cá khác nhau',garden:'Đạt {n} điểm vườn',guard:'Thắng {n} màn Vườn Hộ Vệ'
 };
 // id, name, style, home level, colours of the banner, words, goals of the first

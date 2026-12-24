@@ -2,8 +2,8 @@ import {gameDate} from './clock.js';
 import {photoURL,releasePhoto} from './photo-export.js';
 import {petNames} from './pet-names.js';
 import {items,levels,jobs,nestPay} from './nest-data.js';
-import {nestState,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js';
-import {jobOfDay,jobRoom,judge,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js';
 import {ranks,rankOpen} from './nest-vip.js';
 import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js';
 import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js';
@@ -13,44 +13,60 @@ import {nestScene} from './nest-scene.js';
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
 const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
-const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['erase','Xoá'],['roof','Mái'],['ground','Đất']];
-const hints={
- room:'Kéo trên sàn để vẽ một căn phòng. Hai ngón để xoay góc nhìn.',wall:'Kéo dọc theo ô để dựng tường.',door:'Chạm vào tường để gắn. Chạm lần nữa để bỏ.',tile:'Kéo để lát nền, sân hoặc lối đi.',
- erase:'Chạm một bức tường để bỏ, hoặc kéo để dọn cả vùng.',roof:'Chọn kiểu và màu mái. Mái tự ôm theo tường nhà.',ground:'Chọn mặt đất quanh nhà.',
- deco:'Chạm món đồ trong nhà để sửa, hoặc chọn món mới.',held:'Kéo món đồ để dời. Chạm chỗ trống để xong.',ghost:'Kéo món đồ tới chỗ ưng ý.',w:'Chạm vào tường để dán.',f:'Chạm vào sàn để lát.',walk:'Chạm sàn để đi, chạm đồ vật để dùng.'
-};
-export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,visit}){
+const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['erase','Xóa'],['roof','Mái'],['ground','Đất']];
+// The collection a player was looking at when they left for another island.
+let comeBack='';
+export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit}){
  const box=document.createElement('div');box.className='nest';root.replaceChildren(box);
  const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
- let held=null,ghost=false,wasAt=null,panel='',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},brush='room',score=null,hush=0,timer=0,want='';
- let known=null;
+ let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',brush='room',score=null,hush=0,want='';
+ let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],lesson=-1,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
  let past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
- const drafts={};
+ const drafts={},who={id:profile??name,name};
  const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?limitOf(ctx.job):lotOf(level).room,vip=()=>free()&&isVip(ctx.i);
- const seen=()=>({state,placed:placed(home),free:free()});
+ const seen=()=>({state,placed:placed(home),free:free(),coins:user.coins,user});
+ const usable=key=>free()||hasSkin(state,key),kit=()=>free()?tools.slice(0,5):tools;
+ // What a new room is laid with. A floor that is only being looked at never counts.
+ const floorKey=()=>usable(laid)?laid:'f0';
 
  // ---- Saving, undo and score ----------------------------------------------
  function keep(now){
   if(!state||!mine()&&!vip())return;
-  clearTimeout(timer);timer=0;
-  // The half-done room of a hard guest stays on this device.
-  const go=()=>{timer=0;if(vip()){keepDraft(name,ctx.i,JSON.parse(last));return}state.plan=JSON.parse(last);user.nest=state;save()};
-  if(now)go();else timer=setTimeout(go,900)
+  // Every finished change is on this device before the next one. Only the server
+  // waits, until the hands rest. The half-done room of a hard guest stays here.
+  let ok;
+  if(vip())ok=keepDraft(who,ctx.i,JSON.parse(last));
+  else{state.plan=JSON.parse(last);user.nest=state;ok=save(now?undefined:900)!==false}
+  if(!ok&&!unsaved&&vip())toast('Chưa lưu được phòng này trên máy. Bộ nhớ của máy đã đầy.');
+  unsaved=!ok;stamp()
+ }
+ let stamped=0;
+ function stamp(){
+  const el=find('.nsSaved');if(!el)return;
+  clearTimeout(stamped);el.classList.toggle('bad',unsaved);el.innerHTML=unsaved?'Chưa lưu được':icon('check')+'Đã lưu trên máy';el.hidden=mode==='walk'&&!unsaved;
+  if(!unsaved)stamped=setTimeout(()=>{el.hidden=true},1600)
  }
  const picture=()=>JSON.stringify(encode(home));
  // Call this once a change is complete.
  function done(){
   const now=picture();
   if(now!==last){past.push(last);if(past.length>80)past.shift();ahead=[];last=now;keep()}
-  count();bar()
+  count();bar();if(mode==='build')drawer()
  }
  function jump(from,to){
   if(!from.length)return;
-  drop();to.push(last);last=from.pop();adopt(JSON.parse(last));keep();tone('undo');count();bar();drawer()
+  drop();const was=mine()&&placed(home);to.push(last);last=from.pop();adopt(JSON.parse(last));keep();tone('undo');count();bar();drawer();
+  // Taking back a purchase moves the piece, not the gold.
+  if(!was)return;
+  const now=placed(home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
  }
- function adopt(plan){home=decode(plan,{level,own:mine()?state.own:undefined});scene.load(home,level)}
- function count(){score=mine()?tally(home,level,state):null;if(mine())news()}
+ function adopt(plan){home=decode(plan,mine()?{level,own:state.own,paid:state.skins}:{level});scene.load(home,level)}
+ // A piece that is only being tried on adds nothing: every score on the page and
+ // the price of the next level come from here.
+ const settled=()=>ghost&&held?{...home,items:home.items.filter(it=>it!==held)}:home;
+ function count(){score=mine()?tally(settled(),level,state):null;if(mine())news()}
+ const gain=()=>ghost&&score?tally(home,level,state).total-score.total:0;
  // Say it once when a goal is met and a rare piece can be had.
  function news(){
   const open=openNow(state,user),fresh=known&&open.find(id=>!known.includes(id));known=open;
@@ -66,84 +82,113 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  function frame(){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div>'+
-   '<p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
+   '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
   scene=nestScene(find('.nsView'),{onCamera:follow});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
   find('.nsView').pointOf=scene.screen
  }
+ // Fill a part of the page and keep the player's place in it: what the keyboard
+ // was on, and how far every row had been moved. `spots` remembers the rows of
+ // panels that are closed, too.
+ const spots=new Map(),nameOf=el=>{const q=Object.entries(el.dataset)[0];return q?'[data-'+q[0]+'="'+q[1]+'"]':''};
+ function fill(el,html){
+  if(el.said===html)return;
+  const at=document.activeElement,inside=el!==at&&el.contains(at),key=inside&&nameOf(at);
+  for(const r of el.querySelectorAll('[data-row]'))spots.set(r.dataset.row,[r.scrollLeft,r.scrollTop]);
+  el.innerHTML=html;el.said=html;
+  for(const r of el.querySelectorAll('[data-row]')){const p=spots.get(r.dataset.row);if(p){r.scrollLeft=p[0];r.scrollTop=p[1]}}
+  if(!inside)return;
+  for(const q of [key,'[data-tool=done]','[aria-pressed=true]','button:enabled']){const to=q&&el.querySelector(q);to?.focus({preventScroll:true});if(to&&document.activeElement===to)return}
+  find('.nsDock [aria-pressed=true]')?.focus({preventScroll:true})
+ }
+ // Move each row just far enough to show what is chosen.
+ function reveal(){
+  // A choice just made in a list stays in sight when the price opens below it.
+  const card=find('.nsList [data-skin][aria-pressed=true]'),mark=card?mode+card.dataset.skin:'';
+  if(mark&&mark!==marked){const l=card.closest('.nsList'),a=card.getBoundingClientRect(),b=l.getBoundingClientRect();if(a.bottom>b.bottom-6)l.scrollTop+=Math.min(a.bottom-b.bottom+6,a.top-b.top-6);else if(a.top<b.top)l.scrollTop-=b.top-a.top+6}
+  marked=mark;
+  for(const r of box.querySelectorAll('.nsDrawer :is(.nsTabs,.nsDots)')){
+   const on=r.querySelector('[aria-pressed=true]');if(!on||r.scrollWidth<=r.clientWidth)continue;
+   const a=on.getBoundingClientRect(),b=r.getBoundingClientRect(),edge=Math.min(24,b.width/6);
+   if(a.left<b.left+edge)r.scrollLeft-=b.left+edge-a.left;else if(a.right>b.right-edge)r.scrollLeft+=a.right-b.right+edge
+  }
+ }
  function bar(){
   const head=find('.nsHead');if(!head)return;
-  const back='<button data-do="back" aria-label="Quay lại">'+icon('back')+'</button>',purse='<span class="nsChip" aria-label="'+user.coins+' vàng">'+view.gold(user.coins)+'</span>',more='<button data-do="extras" aria-label="Thêm">'+icon('more')+'</button>';
+  const back='<button data-do="back" aria-label="Quay lại">'+icon('back')+'</button>',purse='<span class="nsChip" aria-label="'+user.coins+' vàng">'+view.purse(user.coins)+'</span>',more='<button data-do="extras" aria-label="Thêm">'+icon('more')+'</button>';
   if(free()){
-   const mark=judge(ctx.job,home);
-   head.innerHTML=back+'<button class="nsHome" data-do="brief"><b>'+ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars):'Xem lời khách')+'</small></button><button class="go" data-do="deliver"'+(mark.done?'':' disabled')+'>Giao phòng</button>'+view.needRow(ctx.job,mark)
-  }else if(ctx.kind==='guest')head.innerHTML=back+'<div class="nsHome"><b>Nhà '+esc(ctx.name)+'</b><small>'+levels[level-1].name+' · '+icon('heart')+money(ctx.score)+'</small></div>'+more;
+   const mark=judge(ctx.job,home),lack=!mark.done&&view.lackOf(mark);
+   fill(head,back+'<button class="nsHome" data-do="brief"><b>'+ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ctx.job,mark))
+  }else if(ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ctx.name)+'</b><small>'+levels[level-1].name+' · '+icon('heart')+money(ctx.score)+'</small></div>'+more);
   else{
    const next=levels[level],ready=next&&score.total>=next.need&&user.coins>=next.cost;
-   head.innerHTML=back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+level+', '+score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[level-1].name+'</b><small>'+icon('heart')+money(score.total)+(next?'/'+money(next.need):'')+(ready?' · Lên cấp!':'')+'</small></button>'+purse+more
+   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+level+', '+score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[level-1].name+'</b><small>'+icon('heart')+money(score.total)+(next?'/'+money(next.need):'')+(ready?' · Lên cấp!':'')+'</small></button>'+purse+more)
   }
   const edit=mode!=='walk'&&ctx.kind!=='guest';
-  find('.nsBack').innerHTML=edit?'<button data-do="undo" aria-label="Hoàn tác"'+(past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại"'+(ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':'';
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':'');
   side()
  }
  function side(){
-  const lot=lotOf(level),v=scene.view,edit=mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']};
-  find('.nsSide').innerHTML=(lot.floors>1&&(!free()||ctx.job.build)?'<button data-do="floor" aria-label="Đang ở tầng '+(v.f+1)+'. Đổi tầng"><b>T'+(v.f+1)+'</b></button>':'')+
-   '<button data-do="walls" aria-label="'+names[v.walls][1]+'. Đổi cách xem tường">'+icon(names[v.walls][0])+'</button>'+
-   (free()&&!vip()?'':'<button data-do="out" aria-pressed="'+v.out+'" aria-label="Xem mái nhà">'+icon('roof')+'</button>')+
-   (edit?'<button data-do="swing" aria-label="Xoay góc nhìn">'+icon('swing')+'</button><button data-do="top" aria-pressed="'+(scene.goal.pitch>1.4)+'" aria-label="Nhìn từ trên xuống">'+icon('top')+'</button>':'')
+  const lot=lotOf(level),v=scene.view,edit=mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
+  // With a piece in hand only two ways to look stay out. The rest folds away.
+  const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(scene.goal.pitch>1.4)+'"'):'',
+   rest=(lot.floors>1&&(!free()||ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'));
+  fill(find('.nsSide'),held?turns+b('views',open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+open+'"')+(open?rest:''):rest+turns)
  }
  function dock(){
   const list=ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ctx.job.build):modes,fresh=mine()&&newJobs(state).length>0;
-  find('.nsDock').innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join('');
+  fill(find('.nsDock'),list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join(''));
   find('.nsDock').hidden=!list.length
  }
  function hint(key){
-  const el=find('.nsHint'),text=hints[key]||'';clearTimeout(hush);
-  el.hidden=!text;el.textContent=text;if(text)hush=setTimeout(()=>{el.hidden=true},mode==='build'?9000:5200)
+  // The panel of the builder explains its own tools, so nothing is said twice.
+  const el=find('.nsHint'),learn=lesson>=0&&mine()&&(key==='walk'||key==='deco'),text=learn?(lesson+1)+'/3 · '+view.lessons(state.start)[lesson]:mode==='build'?'':key==='inside'?'Kéo '+items[held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key,mouse);clearTimeout(hush);
+  el.hidden=!text;el.textContent=text;el.dataset.stay=learn||key==='inside'?'1':'';if(text)hush=setTimeout(()=>{el.hidden=true},learn?30000:5200)
  }
+ // One small thing after another for a new owner.
+ function learnt(step){if(lesson!==step)return;lesson=step<2?step+1:-1;tone('apply');if(lesson>0)hint(mode==='walk'?'walk':'deco');else find('.nsHint').hidden=true}
  // Panels leave the middle of the home in the middle of what is left.
  function layout(){
   if(!alive||!scene)return;
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
   scene.inset(shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top,right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
-  box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px')
+  box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()
  }
 
  // ---- Drawer -------------------------------------------------------------------
  function drawer(){
   const el=find('.nsDrawer');if(!el||!home)return;
-  const top=find('.nsList')?.scrollTop||0,row=find('.nsDrawer .nsTabs')?.scrollLeft||0,kept=el.dataset.kind;
-  let html='',kind='';
+  let html='',kind='';const list=(key,inner)=>'<div class="nsList" data-row="'+key+'">'+inner+'</div>';
   const s=seen();
   if(ctx.kind==='guest'||mode==='walk')html='';
-  else if(mode==='deco'&&held){kind='held';html=view.inspector(held,{...s,ghost,coins:user.coins,part:panel,room:room()-home.items.length+1})}
+  else if(mode==='deco'&&held){kind='held';const plus=gain(),next=mine()&&levels[level];html=view.inspector(held,{...s,ghost,part:panel,knob,room:room()-home.items.length+1,gain:plus,short:next?Math.max(0,next.need-score.total-plus):-1,stock:(state.own[held.id]||0)-(s.placed[held.id]||0),told:told===held.n?icon('check')+'Đã mua · còn '+money(user.coins)+' vàng':''})}
   else if(mode==='deco'){
-   kind='deco:'+tab;const list=view.listOf(tab,{...s,job:ctx.job});
-   html=view.tabRow(view.tabsOf(ctx.kind,ctx.job),tab,'Loại đồ',rareNow()?'bau':'')+'<div class="nsList">'+(tab==='bau'?view.treasury(ladders(state,user)):list.length?'<div class="nsCards">'+list.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')+'</div>'
+   kind='deco:'+tab;const all=view.listOf(tab,{...s,job:ctx.job,ask});
+   html=view.tabRow(tabs,tab,'Loại đồ',rareNow()?'bau':'')+list(kind,tab==='bau'?view.treasury(ladders(state,user)):all.length?'<div class="nsCards">'+all.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
   }else if(mode==='build'){
-   kind='build:'+tool;const key={door:skin.o,roof:'r'+home.roof[0],ground:'g'+home.ground,room:skin.f,tile:skin.f}[tool]||'',ask=want||key;
-   html=view.tabRow((free()?tools.slice(0,5):tools).map(([k,t])=>[k,t,k]),tool,'Dụng cụ')+'<div class="nsList">'+
-    (tool==='door'?view.parts('o',{...s,chosen:skin.o}):tool==='roof'?view.roofRow(home.roof[1])+view.parts('r',{...s,chosen:want||key}):tool==='ground'?view.swatches('g',{...s,chosen:want||key}):
-     tool==='room'||tool==='tile'?'<p class="nsNote">'+(tool==='room'?'Phòng mới dùng loại sàn':'Lát bằng loại sàn')+'</p>'+view.swatches('f',{...s,chosen:skin.f,owned:true}):'<p class="nsNote">'+hints[tool]+'</p>')+'</div>'+
-    (['door','roof','ground'].includes(tool)?view.buyBar(state,ask,user.coins,free()):'')
+   kind='build:'+tool;const key={door:skin.o,roof:'r'+home.roof[0],ground:'g'+home.ground,}[tool]||'',chosen=want||key,say='<p class="nsNote">'+view.hintOf(tool,mouse)+'</p>';
+   html=view.toolGrid(kit(),tool)+(tool==='erase'?view.eraser(view.hintOf(tool,mouse),past.length):list(kind,say+
+    (tool==='door'?view.parts('o',{...s,chosen}):tool==='roof'?view.roofRow(home.roof[1])+view.parts('r',{...s,chosen}):tool==='ground'?view.swatches('g',{...s,chosen}):
+     tool==='wall'?'':view.swatches('f',{...s,chosen:floorKey(),owned:true}))))+
+    (['door','roof','ground'].includes(tool)?view.buyBar(state,chosen,user.coins,free()):'')
   }else if(mode==='paint'){
    const k=tab==='f'?'f':'w';kind='paint:'+k;
-   html='<div class="nsTabs" role="group" aria-label="Sơn"><button data-tab="w" aria-pressed="'+(k==='w')+'">'+icon('wall')+'Tường</button><button data-tab="f" aria-pressed="'+(k==='f')+'">'+icon('tile')+'Sàn</button><button class="nsBrush" data-do="brush" aria-pressed="'+(brush==='room')+'">'+(brush==='room'?'Cả phòng':'Từng mảng')+'</button></div><div class="nsList">'+view.swatches(k,{...s,chosen:skin[k]})+'</div>'+view.buyBar(state,skin[k],user.coins,free())
+   html=view.paintTabs(k,brush==='room')+list(kind,view.swatches(k,{...s,chosen:skin[k]}))+view.buyBar(state,skin[k],user.coins,free())
   }
-  el.innerHTML=html;el.hidden=!html;el.dataset.kind=kind;box.dataset.open=kind.split(':')[0];
-  if(kept===kind&&find('.nsList'))find('.nsList').scrollTop=top;
-  const tabs=find('.nsDrawer .nsTabs');
-  if(tabs){tabs.scrollLeft=row;const on=tabs.querySelector('[aria-pressed=true]');if(on&&kept!==kind){const a=on.getBoundingClientRect(),b=tabs.getBoundingClientRect();if(a.left<b.left||a.right>b.right)tabs.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}
-  layout()
+  el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
  }
+ // The shelves of the shop, with the last two used right behind Kho báu.
+ const shelve=()=>{tabs=view.tabsOf(ctx.kind,ctx.job,recent)};
+ function openTab(k){tab=k;ask='';if(!['kho','bau','can'].includes(k))recent=[k,...recent.filter(q=>q!==k)].slice(0,2)}
 
  // ---- Moving between parts ---------------------------------------------------------
  function setMode(next,key){
   if(next==='jobs'){openSheet('orders');return}
   drop();const from=mode;mode=next;want='';box.dataset.mode=mode;
+  // The tool of another home may not exist in this one.
+  if(!kit().some(t=>t[0]===tool))tool='room';
   const live=mode==='walk';
   if(live){
    scene.set({out:false});scene.grid(false);
@@ -153,6 +198,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
    if(from==='walk'||key==='new'){scene.leave();scene.live(false,false);scene.frameAll({pitch:mode==='build'?1.05:.86,k:.86})}
    if(mode==='paint'&&tab!=='f')tab='w';
    if(mode==='deco'&&(key!=='same'))tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
+   if(mode==='deco')shelve();
    if(mode==='build')scene.set({out:['roof','ground'].includes(tool)});else scene.set({out:false});
    scene.grid(mode==='build'&&!scene.view.out)
   }
@@ -191,7 +237,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   drop();scene.set({f});scene.goal.y=f*storey;tone('floor',f);bar();drawer()
  }
  function enterMine(){
-  ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own});last=picture();
+  ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own,paid:state.skins});last=picture();unsaved=false;
   scene.view.f=0;onFloor=0;scene.set({walls:['cut','full','low'].includes(state.look.walls)?state.look.walls:'cut'});scene.load(home,level);scene.setHour(state.look.hour);
   scene.leave();count();scene.frameAll({yaw:.62,now:true});setMode('walk')
  }
@@ -199,24 +245,36 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  // ---- The piece in hand ----------------------------------------------------------
  function hold(it,isNew=false){
   if(held===it)return;
-  if(held)drop();held=it;ghost=isNew;panel='';wasAt=spotOf(it);scene.hold(it,!!trouble(home,it,level));hint(isNew?'ghost':'held');drawer()
+  if(held)drop();held=it;ghost=isNew;panel='';told=0;open=false;wasAt=spotOf(it);scene.hold(it,!!trouble(home,it,level),ridersOf(home,it));hint(isNew?'ghost':'held');glow();drawer();side()
+ }
+ // Words about the piece in hand leave with it, and so does the close view.
+ function quiet(){
+  if(lesson<0)find('.nsHint').hidden=true;
+  const g=scene.goal;if(closeUp&&['x','z','y','dist'].every(k=>g[k]===closeUp.to[k]))Object.assign(g,closeUp.from);
+  closeUp=null
  }
  // Let go. A piece that was never paid for goes back to the shop.
  function drop(){
-  if(!held)return;
-  const it=held;held=null;scene.hold(null);
-  if(ghost||trouble(home,it,level)){
-   if(!ghost&&wasAt&&!trouble(home,Object.assign(it,wasAt),level))scene.touch(it);
-   else{home.items=home.items.filter(o=>o!==it);scene.refresh('items')}
+  if(!held)return;quiet();
+  const it=held,paid=!ghost;let lost=false;held=null;ghost=false;scene.hold(null);scene.zone([]);
+  if(!paid||trouble(home,it,level)){
+   if(paid&&wasAt&&!trouble(home,Object.assign(it,wasAt),level))scene.touch(it);
+   else{home.items=home.items.filter(o=>o!==it);lost=paid}
   }
-  ghost=false;scene.refresh('items');if(mode==='deco')drawer()
+  scene.refresh('items');if(lost)done();if(mode==='deco')drawer();side()
+ }
+ // A guest's bed that stands in the garden: light up the room it belongs in.
+ function glow(){
+  const out=free()&&held&&items[held.id].tags.some(t=>ctx.job.needs[t]&&inRoom(ctx.job,t))&&!scene.rooms(held.f).at(held.x,held.z)?.inside;
+  scene.zone(out?scene.rooms(held.f).list.filter(r=>r.inside).flatMap(r=>r.cells):[],held?.f);
+  if(out)hint('inside');else if(free()&&find('.nsHint').dataset.stay)find('.nsHint').hidden=true
  }
  function after(it){
-  it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');wasAt=spotOf(it);if(!ghost)done();else count()
+  it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');wasAt=spotOf(it);if(!ghost)done();glow();if(held===it)drawer()
  }
  function pick(id){
   const q=items[id],stock=(state.own[id]||0)-(placed(home)[id]||0),borrow=free();
-  if(borrow?!lent(ctx.job,id):stock<1&&!mayBuy(id,state,user)){tone('error');toast(isPrize(id)&&state.own[id]?'Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.':placeOf(id)?q.name+' mở trong Kho báu.':q.name+' mở ở nhà cấp '+q.level+'.');return}
+  if(borrow?!lent(ctx.job,id):stock<1&&!mayBuy(id,state,user)){tone('error');toast(isPrize(id)&&state.own[id]?'Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.':placeOf(id)?q.name+' mở trong Kho báu.':q.name+' mở ở cấp nhà '+q.level+'.');return}
   if(home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
   const f=scene.view.f,{x,z}=scene.goal;
   if(id==='stairs'&&f+1>=lotOf(level).floors){tone('error');toast('Cầu thang cần có tầng trên. Lên nhà cấp 3 để xây hai tầng.');return}
@@ -234,28 +292,30 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   if(home.items.length>room()){toast('Nhà đã đầy. Nâng cấp nhà để đặt thêm.');return}
   const why=trouble(home,held,level);if(why){tone('error');toast(why);return}
   if(!spend(q.price))return;
-  state.own[held.id]=(state.own[held.id]||0)+1;ghost=false;tone('buy');after(held);keep(true);scene.hold(held,false);bar();drawer();hint('held')
+  state.own[held.id]=(state.own[held.id]||0)+1;ghost=false;tone('buy');after(held);keep(true);told=held.n;scene.hold(held,false,ridersOf(home,held));bar();drawer();hint('held')
  }
  function stow(it){
-  const riders=ridersOf(home,it);held=null;ghost=false;scene.hold(null);
-  home.items=home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');done();drawer()
+  const riders=ridersOf(home,it);quiet();held=null;ghost=false;scene.hold(null);scene.zone([]);
+  home.items=home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');done();drawer();side()
  }
+ // Bring the piece to the middle of what the panel leaves free.
+ const near=()=>{const {x,z,y,dist}=scene.goal;closeUp={from:closeUp?.from||{x,z,y,dist},to:{x:held.x,z:held.z,y:held.f*storey+held.y,dist:Math.min(dist,wide()?10:12)}};Object.assign(scene.goal,closeUp.to)};
  function change(fn,quiet){
-  const it=held,riders=ridersOf(home,it),was=spotOf(it);fn(it);
+  const it=held,riders=ridersOf(home,it),was=spotOf(it);told=0;fn(it);
   const q=items[it.id];
   if(q.kind==='c')onCeiling(it);
   if(q.kind==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
-  carry(riders,was,it);for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,!!trouble(home,it,level));
+  carry(riders,was,it);for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,!!trouble(home,it,level),riders);
   if(!quiet)after(it)
  }
  function handTool(k){
-  const it=held;if(!it)return;
+  const it=held;if(!it)return;told=0;
   if(k==='done'){drop();tone('pan:place');return}
   if(k==='drop'){drop();tone('back');return}
   if(k==='store'){stow(it);return}
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(home,o,o.x,o.z,{lot:lotOf(level)})});tone('adjust',it.r/12);drawer();return}
   if(k==='copy'){const {c,s,r}=it,id=it.id;pick(id);if(held&&held!==it&&held.id===id){change(o=>{o.c=c;o.s=s;if(items[id].kind!=='w')o.r=r});drawer()}return}
-  panel=panel===k?'':k;tone('tab',1);drawer()
+  panel=panel===k?'':k;tone('tab',1);if(panel==='size'||panel==='color')near();drawer()
  }
 
  // ---- Fingers ----------------------------------------------------------------------
@@ -275,12 +335,12 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
       const top=scene.topAt(e.x,e.y,skip);
       if(top){it.x=Math.round(top.x*20)/20;it.z=Math.round(top.z*20)/20;it.y=top.y}else{const g=scene.onFloor(e.x,e.y,it.f);if(!g)return;settle(home,it,g.x,g.z,{lot:lotOf(level)});it.y=0}
      }else{const g=scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(home,it,g.x+grab.dx,g.z+grab.dz,{lot:lotOf(level)})}
-     if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)scene.touch(o);scene.hold(it,!!trouble(home,it,level));scene.touch(it)}
+     if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)scene.touch(o);scene.hold(it,!!trouble(home,it,level),riders);scene.touch(it);if(free())glow()}
     },
     end(){
      const why=trouble(home,it,level);
-     if(why&&!ghost){carry(riders,spotOf(it),Object.assign(it,was));for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,false);tone('error');toast(why);return}
-     if(moved){tone('pan:place');after(it)}
+     if(why&&!ghost){carry(riders,spotOf(it),Object.assign(it,was));for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,false,riders);tone('error');toast(why);return}
+     if(moved){tone('pan:place');told=0;after(it);learnt(1)}
     }
    }
   }
@@ -288,8 +348,10 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   function draft(e){
    const f=scene.view.f,y=f*storey+.03,first=at(e);if(!first)return null;
    const corner=p=>({x:Math.round(p.px),z:Math.round(p.pz)}),lot=lotOf(level),hold=p=>({x:Math.min(lot.w/2-1,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2-1,Math.max(-lot.d/2,p.z))}),knot=p=>({x:Math.min(lot.w/2,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2,Math.max(-lot.d/2,p.z))});
-   let area=null,run=[],bad=false;
+   let area=null,run=[],bad=false,shown='';
    const show=now=>{
+    // The outline changes when the finger reaches another square, not before.
+    const at=tool==='wall'?knot(corner(now)):hold(now),key=at.x+','+at.z;if(key===shown)return;shown=key;
     scene.clearGuide();
     if(tool==='wall'){
      run=wallRun(knot(corner(first)),knot(corner(now)));bad=f>0&&run.some(([x,z,d])=>!canCarry(home,f,{x1:x-(d?1:0),z1:z-(d?0:1),x2:x+1,z2:z+1})&&!canCarry(home,f,{x1:x,z1:z,x2:x+1,z2:z+1}));
@@ -312,8 +374,8 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
      }
      if(!moved&&tool!=='tile')return;
      if(bad){tone('error');toast('Tầng trên chỉ được nhô ra 1 ô so với tầng dưới.');return}
-     if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(skin.f.slice(1)),paper:0,face:outside()})}
-     else if(tool==='tile')layFloor(home,f,area,Number(skin.f.slice(1)));
+     if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(floorKey().slice(1)),paper:0,face:outside()})}
+     else if(tool==='tile')layFloor(home,f,area,Number(floorKey().slice(1)));
      else if(!layWall(home,f,run,0))return;
      built('homes')
     }}
@@ -331,7 +393,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   }
   function paintAt(e,single){
    const f=scene.view.f,k=tab==='f'?'f':'w',id=Number(skin[k].slice(1));
-   if(!free()&&!hasSkin(state,skin[k])){tone('error');toast('Mua mẫu này trước rồi dán nhé.');return false}
+   if(!usable(skin[k])){tone('error');toast('Mua mẫu này trước rồi dán nhé.');return false}
    if(k==='w'){
     const hit=scene.wallAt(e.x,e.y);if(!hit)return false;
     if(single){if(hit.w[hit.side]===id)return false;hit.w[hit.side]=id}
@@ -348,16 +410,16 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
    scene.refresh('floors');return true
   }
   function door(e){
-   const hit=scene.wallAt(e.x,e.y);if(!hit){hint('door');return}
-   if(!free()&&!hasSkin(state,skin.o)){tone('error');toast('Mua mẫu cửa này trước rồi gắn nhé.');return}
+   const hit=scene.wallAt(e.x,e.y);if(!hit){toast('Chạm đúng vào một bức tường để gắn cửa.');return}
+   if(!usable(skin.o)){tone('error');toast('Mua mẫu cửa này trước rồi gắn nhé.');return}
    const id=Number(skin.o.slice(1));hit.w.o=hit.w.o===id?0:id;scene.refresh('walls','items');tone(hit.w.o?'pan:lid':'pan:cut');done()
   }
   function walkTo(e){
    const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pets');return}
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
-   if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress')})){tone('error')}return}
+   if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress');learnt(0)})){tone('error')}return}
    if(it?.id==='stairs'){const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
-   if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();return}
+   if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();learnt(0);return}
    if(q?.live||q?.tags.includes('music')){tone({piano:'gardenUnlock',grand:'bloomWin',guitar:'join',drums:'rack',recorder:'musicOn',radio:'musicOn',arcade:'nextMaze',swing:'zoom',fountain:'water'}[it.id]||'soundOn')}
    const p=q?{x:it.x,z:it.z}:scene.onFloor(e.x,e.y);if(p)scene.go(scene.view.f,p.x,p.z)
   }
@@ -387,6 +449,8 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   const point=e=>({x:e.clientX,y:e.clientY,button:e.button});
   canvas.addEventListener('pointerdown',e=>{
    if(fingers.size>1)return;
+   // Words over the home step aside for the first touch.
+   mouse=e.pointerType==='mouse';if(!find('.nsHint').dataset.stay)find('.nsHint').hidden=true;
    canvas.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,point(e));clearTimeout(long);
    if(fingers.size===2){act?.cancel?.();if(!act?.free&&act?.end&&!act.cancel)act.end(true);act=null;start=spread();return}
    start={x:e.clientX,y:e.clientY,moved:false};act=press(point(e))
@@ -414,7 +478,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   canvas.addEventListener('wheel',e=>{e.preventDefault();scene.zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022))},{passive:false});
   canvas.addEventListener('keydown',keys)
  }
- const sizeNote=t=>{const el=find('.nsHint');if(t){clearTimeout(hush);el.hidden=false;el.textContent=t}else el.hidden=true};
+ const sizeNote=t=>{const el=find('.nsHint');el.dataset.stay='';if(t){clearTimeout(hush);el.hidden=false;el.textContent=t}else el.hidden=true};
  function keys(e){
   const k=e.key.toLowerCase(),move={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];
   if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y')){e.preventDefault();if(mode!=='walk'){k==='y'||e.shiftKey?jump(ahead,past):jump(past,ahead)}return}
@@ -438,46 +502,58 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),who:name}),extras:()=>view.extras(state,scene.view.walls,scene.hour,ctx.kind!=='mine'),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),who,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,scene.hour,ctx.kind!=='mine'),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
-  (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true})
+  (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
+  // Nothing moves behind a sheet once it is up.
+  scene.hush(true);if(key==='orders')learnt(2)
  }
+ const finding=()=>({...seen(),kind:ctx.kind,job:ctx.job,query,sieve});
  function shut(){
   const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
-  veil.hidden=true;sheetName='';find('.nsSheet').innerHTML='';if(photoUrl){releasePhoto(photoUrl);photoUrl=''}
+  veil.hidden=true;sheetName='';find('.nsSheet').innerHTML='';scene.hush(false);if(photoUrl){releasePhoto(photoUrl);photoUrl=''}
   if(opener?.isConnected)opener.focus({preventScroll:true});return true
  }
  function levelUp(){
-  const next=levels[state.level];if(!next||score.total<next.need||!spend(next.cost))return;
+  // Ask the home itself once more before any gold is spent.
+  count();const next=levels[state.level];if(!next||score.total<next.need||!spend(next.cost))return;
   state.level++;user.xp+=nestPay.up;level=state.level;adopt(JSON.parse(last));keep(true);tone('upgrade');shut();count();scene.frameAll({k:1});bar();drawer();
   const came=ranks.filter((r,n)=>r.level===level&&rankOpen(n,level,state.jobs)).map(r=>r.name);
   toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.'+(came.length?' '+came[0]+' vừa gửi đơn cho bạn.':''))
  }
 
  // ---- Kho báu ------------------------------------------------------------------------------
- const showSet=id=>openSheet('set',view.collection(ladders(state,user).find(l=>l.set.id===id),{...seen(),coins:user.coins}));
+ const showSet=id=>{openSheet('set',view.collection(ladders(state,user).find(l=>l.set.id===id),seen()));find('.nsSheet').dataset.set=id};
  function takeRare(id){
   const {set}=placeOf(id),prize=isPrize(id);
   if(!mayBuy(id,state,user)&&!(prize&&ladder(set,state,user).now?.state==='gift')||!prize&&!spend(items[id].price))return;
   const again=state.own[id]>0;state.own[id]=(state.own[id]||0)+1;keep(true);tone(prize?'bloomWin':'unlock');count();bar();dock();drawer();
   if(again){toast('Đã mua thêm '+items[id].name.toLowerCase()+'.');showSet(set.id)}else openSheet('found',view.found(id,ladder(set,state,user)))
  }
+ // Where the next piece of a collection is earned.
+ function pursue(goal,id){
+  if(goal==='kinds'){query='';sieve='moi';openSheet('catalogue');return}
+  if(goal==='stars'||goal==='full'){guests=null;openSheet('orders');return}
+  if(goal==='skins'){shut();setMode('paint');return}
+  if(goal==='gleam'){shut();if(mode!=='deco')setMode('deco');query='';sieve='co';openSheet('catalogue');toast('Chọn một món, vào Thêm rồi bấm Nâng sao.');return}
+  comeBack=id;onBack({door:{pets:'pets',fish:'fish',garden:'farm',guard:'greenhouse'}[goal]})
+ }
  function placeRare(id){shut();if(mode!=='deco')setMode('deco');pick(id)}
 
  // ---- Guests and their rooms ---------------------------------------------------------------
  function takeJob(i,fresh){
   if(!jobReady(state,i))return;
-  shut();drop();if(timer)keep(true);
+  shut();drop();
   const job=jobs[i],hard=isVip(i);ctx={kind:'job',job,i};level=levelOf(job);
-  if(fresh)forgetDraft(name,i);
-  home=hard?findDraft(name,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
+  if(fresh)forgetDraft(who,i);unsaved=false;ask='';
+  home=hard?findDraft(who,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
   scene.leave();scene.live(false,false);onFloor=0;scene.set({f:0,out:false});scene.load(home,level);scene.setHour(job.hour||'sang');mode='deco';
   const k=Math.max(job.size[0]/lotOf(level).w,job.size[1]/lotOf(level).d)*1.25;setMode('deco','new');scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom')
  }
  function deliver(){
   const mark=judge(ctx.job,home);if(!mark.done)return;
-  drop();clearTimeout(timer);timer=0;
+  drop();
   const key=ctx.i+1,rate=payOf(ctx.job),old=state.jobs[key]||0,today=gameDate(),daily=!old?false:state.order!==today&&jobOfDay(state,today)===ctx.i,stars=mark.stars,more=Math.max(0,stars-old),pay={xp:0,gold:0};
   if(!old||daily){pay.xp+=rate.xp;pay.gold+=rate.gold}
   const paid=daily?stars:more;pay.xp+=paid*rate.starXp;pay.gold+=paid*rate.starGold;
@@ -486,11 +562,12 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   state.jobs[key]=Math.max(old,stars);if(daily)state.order=today;
   user.coins+=pay.gold;user.xp+=pay.xp;user.nest=state;save();tone(stars>2?'bloomWin':'reward');ctx.over=true;
   // A hard room that can still win a star waits for its builder.
-  const kept=vip()&&stars<3;if(kept)keepDraft(name,ctx.i,JSON.parse(last));else{forgetDraft(name,ctx.i);delete drafts[ctx.i]}
+  const kept=vip()&&stars<3;if(kept)keepDraft(who,ctx.i,JSON.parse(last));else{forgetDraft(who,ctx.i);delete drafts[ctx.i]}
   openSheet('thanks',view.thanks(ctx.job,stars,pay,old?'':gift,{skin,kept,opened:ranks.map((_,n)=>n).filter(n=>!before[n]&&rankOpen(n,state.level,state.jobs)),next:vip()?newJobs(state).find(i=>!waiting.includes(i)):undefined}))
  }
  function goHome(){
-  if(timer)keep(true);
+  // A room that could not be kept asks once more before it is left.
+  if(vip()&&unsaved&&!ctx.over&&!ctx.sure){ctx.sure=true;tone('error');toast('Phòng này chưa lưu được trên máy. Bấm quay lại lần nữa để rời đi và bỏ phần chưa lưu.');return}
   if(free()&&!vip()&&!ctx.over)drafts[ctx.i]=encode(home);
   held=null;ghost=false;shut();enterMine()
  }
@@ -516,7 +593,7 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  async function callOn(id){
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
-   shut();if(timer)keep(true);level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
+   shut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
    scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setHour(nest.hour);scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
   }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
@@ -537,19 +614,28 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
  const actions={
   back,shut(){shut();tone('close')},undo:()=>jump(past,ahead),redo:()=>jump(ahead,past),
   grow(){drop();openSheet('grow');tone('homes')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();guests='vip';openSheet('orders');tone('mail')},
-  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xoá phòng này?';return}takeJob(ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
+  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(scene.view.f+1),
   walls(){const list=['cut','full','low'],next=list[(list.indexOf(scene.view.walls)+1)%3];scene.set({walls:next});if(mine()){state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
+  views(){open=!open;tone('more');side()},endErase(){tool='room';tone('back');drawer()},shelves(){query=sieve='';openSheet('catalogue');tone('more')},
+  lack(){
+   const lack=view.lackOf(judge(ctx.job,home));if(!lack.kind){openSheet('brief');return}
+   drop();if(mode!=='deco')setMode('deco');
+   // A piece that stands in the wrong place is picked up, one that is missing is shown.
+   const it=lack.away&&home.items.find(o=>items[o.id].tags.includes(lack.kind)&&!scene.rooms(o.f).at(o.x,o.z)?.inside);
+   if(it){if(scene.view.f!==it.f)scene.set({f:it.f});hold(it);tone('pan:take');return}
+   tab='can';ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
+  },
   brush(){brush=brush==='room'?'one':'room';tone('tab',1);drawer()},
   buy:buyHeld,buySkin(){
    const key=want||skin[mode==='paint'?tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(state,key)||q.only||q.level>state.level||!spend(q.price))return;
-   state.skins.push(key);tone('buy');if(want)wear(key);want='';keep(true);count();bar();drawer()
+   state.skins.push(key);if(key[0]==='f')laid=key;tone('buy');if(want)wear(key);want='';keep(true);count();bar();drawer()
   },
   shine(){
    const id=held.id,to=(state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
-   state.shine[id]=to;tone('improve');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
+   state.shine[id]=to;told=0;tone('improve');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
   levelUp,deliver,leaveJob:goHome,gift:takeGift,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
  };
@@ -560,16 +646,26 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   if(!b){if(e.target.classList.contains('nsVeil')&&sheetName!=='thanks')shut();return}
   if(b.disabled)return;
   const d=b.dataset;
-  if(d.pack!==undefined){state=nestState({start:Number(d.pack)});user.nest=state;save();tone('unlock');frame();enterMine();openSheet('help');return}
+  if(d.pack!==undefined){
+   chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);
+   const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[chosen].name;tone('tab',chosen);return
+  }
+  if(d.do==='choose'){state=nestState({start:chosen});user.nest=state;save();tone('unlock');lesson=0;frame();enterMine();return}
   if(d.do){actions[d.do]?.(b);return}
   if(d.mode){if(d.mode!==mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){guests=d.guests;tone('tab',guests?1:0);openSheet('orders');return}
+  if(d.sieve!==undefined){sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+sieve+'"]')?.focus({preventScroll:true});return}
+  if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
+   if(sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');return}
    if(mode==='build'){tool=d.tab;want='';scene.set({out:['roof','ground'].includes(tool)});scene.grid(!scene.view.out);if(scene.view.out)scene.frameAll({pitch:.52,k:.95});hint(tool);side()}
-   else{tab=d.tab;if(mode==='paint')hint(tab)}
+   else if(mode==='paint'){tab=d.tab;hint(tab)}
+   else openTab(d.tab);
    tone('tab',1);drawer();return
   }
-  if(d.item){pick(d.item);return}
+  if(d.item){if(sheetName){shut();if(mode!=='deco')setMode('deco')}pick(d.item);return}
+  if(d.knob){knob=d.knob;tone('tab',1);drawer();return}
+  if(d.step){const k=view.knobs(held)[knob]?knob:'s';turnKnob(k,Number(d.step));tone('adjust',view.knobs(held)[k].at/6);return}
   if(d.set){tone('tab',2);showSet(d.set);return}
   if(d.take){takeRare(d.take);return}
   if(d.place){placeRare(d.place);return}
@@ -580,7 +676,8 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   if(d.skin){
    const k=d.skin[0];tone('tab',1);
    if(k==='r'||k==='g'){if(free()||hasSkin(state,d.skin)){want='';wear(d.skin)}else want=d.skin}
-   else{skin[k]=d.skin;if(k==='o')hint('door')}
+   else if(k==='f'&&mode==='build')laid=d.skin;
+   else{skin[k]=d.skin;if(k==='f'&&usable(d.skin))laid=d.skin}
    drawer();return
   }
   if(d.hour){scene.setHour(d.hour);if(mine()){state.look.hour=d.hour;keep()}tone(d.hour==='mua'?'rain':'preview');openSheet('extras');return}
@@ -592,9 +689,21 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   if(d.job){takeJob(Number(d.job));return}
   if(d.friend)callOn(d.friend)
  });
+ // One step of what the slider turns. A turn goes round, the others end.
+ function turnKnob(k,by){
+  const {min,max,at}=view.knobs(held)[k],v=k==='r'?(Math.round(at/5)*5+by*5+360)%360:Math.min(max,Math.max(min,at+by*5));
+  change(it=>{it[k]=k==='y'?v/100:v})
+ }
+ // A finger that slides past a right angle is caught by it. Keys and the two
+ // buttons still reach every step.
+ let sliding=false;
+ box.addEventListener('pointerdown',e=>{sliding=!!e.target.dataset?.slide},true);
+ box.addEventListener('keydown',()=>{sliding=false},true);
  box.addEventListener('input',e=>{
-  const d=e.target.dataset.slide;if(!d||!held)return;const v=Number(e.target.value);
-  change(it=>{it[d]=d==='y'?v/100:v},true);e.target.nextElementSibling.textContent=d==='s'?v+'%':d==='r'?v+'°':(v/100).toFixed(2).replace('.',',')+' m'
+  if(e.target.dataset.find){query=e.target.value;find('.nsFinds').innerHTML=view.finds(finding());return}
+  const d=e.target.dataset.slide;if(!d||!held)return;let v=Number(e.target.value);
+  if(sliding&&d==='r'&&Math.abs(v-Math.round(v/90)*90)<=5&&v<355){v=Math.round(v/90)*90;e.target.value=v}
+  change(it=>{it[d]=d==='y'?v/100:v},true);const text=view.knobText(d,v);e.target.setAttribute('aria-valuetext',text);find('.nsKnobs [aria-pressed=true] b').textContent=text
  });
  box.addEventListener('change',e=>{if(e.target.dataset.slide&&held)after(held)});
  // Tab stays inside an open sheet.
@@ -614,13 +723,17 @@ export function openTable({root,user,save,name,tone,toast,esc,onBack,offline,vis
   if(mode!=='walk'){setMode('walk');tone('back');return true}
   onBack()
  }
- if(state){frame();enterMine()}
- else box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start();
+ let chosen=-1;
+ if(state){
+  frame();enterMine();
+  // Back from another island: open the collection the player came from.
+  const id=comeBack;comeBack='';if(id&&ladders(state,user).some(l=>l.set.id===id)){setMode('deco');tab='bau';drawer();showSet(id)}
+ }else box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
  return {
   back,
   stop(){
    if(!alive)return;
-   drop();if(timer)keep(true);alive=false;clearTimeout(hush);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   drop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }

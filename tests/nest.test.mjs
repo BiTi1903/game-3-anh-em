@@ -41,7 +41,7 @@ test('Every piece has a model, a picture, a price and words the player knows',()
 
 test('A plan survives storage, and damaged or unpaid things are left out',()=>{
  for(const [i,p] of packs.entries()){
-  const state=own(i),home=decode(state.plan,{level:1,own:state.own});
+  const state=own(i),home=decode(state.plan,{level:1,own:state.own,paid:state.skins});
   assert.equal(home.items.length,p.plan.i.length,p.name);
   assert.deepEqual(encode(home),JSON.parse(JSON.stringify(p.plan)));
   assert.ok(roomsOf(home,0,lotOf(1)).list.some(r=>r.inside)&&[...home.floors[0].walls.values()].some(isDoor),p.name);
@@ -53,6 +53,9 @@ test('A plan survives storage, and damaged or unpaid things are left out',()=>{
  for(const junk of [undefined,null,7,'x',[],{f:3,i:{}}])assert.equal(decode(junk).items.length,0);
  assert.equal(decode({i:Array(900).fill(['mug',0,0,0,0,0,0,100,0])}).items.length,roomMost);
  assert.equal(decode({i:[['mug',0,0,0,0,0,0,100,0],['mug',0,0,0,0,0,0,100,0]]},{own:{mug:1}}).items.length,1);
+ // A floor that nobody paid for turns back into the plain one.
+ const dear=floors.findIndex(q=>q.price>0),laid={f:[{w:[],t:[0,0,dear,1,0,0]}]},ids=o=>[...decode(laid,{level:1,...o}).floors[0].tiles.values()].map(t=>t.id);
+ assert.deepEqual([ids({}),ids({paid:[]}),ids({paid:['f'+dear]})],[[dear,0],[0,0],[dear,0]]);
  assert.equal(nestState({start:9}),null);assert.equal(nestState(null),null)
 });
 

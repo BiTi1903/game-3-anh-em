@@ -25,7 +25,7 @@ import {genders,evolution} from './player.js';
 import {purse,guns as gunPrices} from './shop-numbers.js';
 import {symbol} from './symbols.js';
 import {unlocked,newItems,showPrizes} from './unlocks.js';
-import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js';
+import {offline,playerCloud,roomHeaders,firstVisit,profileKey} from './profile.js';
 import {matchReward} from './recipes.js';
 import {places} from './places.js';
 import {gameDate} from './clock.js';
@@ -139,7 +139,8 @@ export async function enterIsland(user,sendRoom){
   const action=doorOf(key);
   if(!closed(action))handlers[action]()
  }
- function save(){
+ // `wait`: how long the server may wait for this change. See playerCloud.
+ function save(wait){
   const news=trackJourney();
   if(shownTasks!==user.tasksDone){
    const grew=rank({tasksDone:shownTasks})<rank(user);
@@ -159,7 +160,7 @@ export async function enterIsland(user,sendRoom){
   }
   if(news)toast(news,mode==='farm'||!!sideGame);
   if(shownXp!==undefined&&user.xp!==shownXp&&!$('#lobby').hidden)drawHeader();
-  user.look[51]=evolution(user);cloud.save()
+  user.look[51]=evolution(user);return cloud.save(wait)
  }
  const fmt=x=>x.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
@@ -772,8 +773,11 @@ export async function enterIsland(user,sendRoom){
    close();closeSideGame();
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
-   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
+   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}
+    // A goal of Tổ Ấm that is reached on another island.
+    if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))handlers[key]();return}
+    if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
    catch(e){onBack();throw e}
   })
  }
