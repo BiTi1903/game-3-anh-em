@@ -1,4 +1,4 @@
-// Shared action symbols for the garden and aquarium.
+// One set of line icons for the whole game: 24 grid, 2 px stroke, round ends.
 const paths={
  feed:'M5 8h14l-1 13H6L5 8ZM4 4h16v4H4zM9 14q3-4 6 0-3 4-6 0Zm0 0-1-1v2z',
  clean:'M3 10Q6 7 9 10T15 10T21 10M3 16Q6 13 9 16T15 16T21 16M16 2v5M13.5 4.5h5',
@@ -15,9 +15,20 @@ const paths={
  map:'M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15M15 6v15',
  water:'M12 2S5 10 5 14a7 7 0 1 0 14 0c0-4-7-12-7-12ZM9 14q0 3 3 3',
  plantAll:'M12 22V11Q1 12 2 3q10 0 10 8ZM12 15q0-9 10-9 0 9-10 9ZM6 22h12',
- collect:'M2 10h20l-3 11H5zM6 10l4-7m8 7-4-7M9 14v3m6-3v3'
+ collect:'M2 10h20l-3 11H5zM6 10l4-7m8 7-4-7M9 14v3m6-3v3',
+ back:'M15 4 7 12l8 8',
+ next:'M9 4l8 8-8 8',
+ up:'M12 20V5M5 12l7-7 7 7',
+ down:'M12 4v15M5 12l7 7 7-7',
+ close:'M5 5l14 14M19 5 5 19',
+ help:'M8 8.6a4 4 0 1 1 6.2 3.3Q12 13.3 12 15.4M12 20v.1',
+ expand:'M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5',
+ shrink:'M3 8h5V3M16 3v5h5M3 16h5v5M16 21v-5h5',
+ check:'M5 12.6 10 17.5 19.5 7',
+ warn:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.6v5.2M12 16.4v.1',
+ flag:'M6 22V3M6 4q6-3 12 1l-3 4 3 4q-6-4-12-1'
 };
-export const glyph=k=>'<svg class="sceneIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.95"><path d="'+paths[k]+'"/></svg>';
+export const glyph=k=>'<svg class="sceneIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+paths[k]+'"/></svg>';
 
 // Reserve the heading for a downward dismissal. Scrolls over the contents
 // and presses on the close/return controls keep their native behaviour.

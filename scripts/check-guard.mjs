@@ -140,7 +140,7 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
   await back();await p.waitForSelector('.guard',{state:'detached'});
   // The greenhouse in the lobby opens the level still to win, and Back returns to it.
   await p.waitForSelector('#modal[open]');await back();await p.waitForFunction(()=>!document.querySelector('#modal').open);
-  await p.waitForFunction(()=>/Tiếp tục 6-7/.test(document.querySelector('#greenhouse').textContent));
+  await p.waitForFunction(()=>/6-7 · /.test(document.querySelector('#greenhouse').textContent));
   assert.deepEqual(await outside(p,'#greenhouse span'),[],'greenhouse');await snap(p,name+'-lobby');
   await p.locator('#greenhouse').tap();await p.waitForSelector('.gdPrep');assert.match(await p.locator('.gdHead').innerText(),/6-7/);
   // Two shapes of the lotus, chosen for free.

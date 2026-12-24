@@ -144,7 +144,6 @@
 .residentRail.later:after{right:-4px;transform:scaleX(-1)}
 #modal .atHome .clearing .orbit button:disabled{opacity:.54}
 #modal .atHome .clearing .orbit button:focus-visible,
-#modal .atHome .residents button:focus-visible{outline:3px solid #ffe384;outline-offset:-3px}
 
 .isle[aria-current=location] .isleName{border-color:#ffef94;box-shadow:0 0 0 2px #cf791e}
 .isle[aria-current=location] .isleName:after{content:"";position:absolute;left:50%;top:-10px;border-inline:6px solid transparent;border-top:7px solid #ffef94;transform:translateX(-50%)}

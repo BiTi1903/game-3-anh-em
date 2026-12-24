@@ -9,8 +9,8 @@ export function mapScreen(root,modal){
   button.setAttribute('aria-pressed',String(on));
   button.setAttribute('aria-label',on?'Thoát toàn màn hình':'Toàn màn hình');
   button.querySelector('path').setAttribute('d',on?
-   'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5':
-   'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5')
+   'M3 8h5V3M16 3v5h5M3 16h5v5M16 21v-5h5':
+   'M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5')
   if(!on&&native&&document.fullscreenElement===document.documentElement){
    native=false;document.exitFullscreen().catch(()=>{})
   }

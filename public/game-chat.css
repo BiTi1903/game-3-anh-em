@@ -33,7 +33,6 @@
 #gameChat :is(.gcHead,.gcPhrases,form){display:flex;align-items:center;gap:5px}
 #gameChat button{border-radius:12px;min-height:38px;background:#ffffff16;color:white;font:inherit}
 #gameChat button:active{transform:scale(.94);background:#357b9f}
-#gameChat :focus-visible,#gameChatToggle:focus-visible{outline:3px solid #ffd84e;outline-offset:-2px}
 #gameChat .gcHead b{flex:1;padding-left:4px;color:#d9ffff;font-size:17px}
 #gameChat .gcHead button{width:38px;border-radius:50%}
 #gameChat .gcMute[aria-pressed=false] .quietLine{display:none}

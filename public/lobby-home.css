@@ -13,7 +13,6 @@
   radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art) center 53%/cover #302452
 }
 #lobby button{transition:transform .16s var(--out),filter .16s ease}
-#lobby button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #14517a}
 
 /* Status bar */
 #lobby header{position:static;grid-area:top;height:auto;display:flex;align-items:center;gap:var(--gap);z-index:3;min-width:0}
@@ -156,7 +155,6 @@
  #lobby{--house:clamp(84px,min(15vw,27dvh),230px)}
  #lobby #greenhouse{grid-row:2/-1;justify-self:center;margin-bottom:calc(var(--cta) + 46px + var(--gap))}
 }
-@media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
 @media(orientation:landscape) and (max-width:700px){#lobby #greenhouse{margin:0 14px calc(var(--cta) + 60px) 0;justify-self:end}#greenhouse small.gift{display:none}#greenhouse .lit{left:-34%}}
 @media(orientation:portrait){
  #lobby{--house:min(29vw,15dvh,190px)}

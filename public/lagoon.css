@@ -16,7 +16,6 @@
 .lagoon article i{width:19px;height:19px;border:2px solid white;border-radius:50%}
 .lagoon dialog p{font-size:14px;margin:8px 3px}
 #tableGames .lagoon button:disabled{opacity:.6}
-#tableGames .reefTabs [aria-pressed=true]{background:#ffd47b;color:#563719}
 .lagoon .vitals{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .lagoon article{font-size:14px;padding:9px 1px}
 .lagoon article small{display:block;margin-top:4px}
@@ -151,7 +150,6 @@
 #tableGames .lagoon dialog button{border-radius:13px;box-shadow:none;border:0;background:#e0f0f6;color:#105070;font-weight:850}
 #tableGames .lagoon dialog button:active{background:#b6e9ed}
 #tableGames .lagoon [data-reef=pair],
-#tableGames .lagoon [data-reef=buy]:enabled{background:#0d6b7f;color:#fff}
 #tableGames .lagoon .schoolJump:has(>:only-child){display:none}
 #tableGames .lagoon .schoolJump button:disabled{background:#146378;color:#fff;box-shadow:none;opacity:1}
 .lagoon .portraitBay{
@@ -235,9 +233,6 @@
  border-radius:18px;background:#d8f1f6;border:1px solid #cae7ed
 }
 .lagoon .reefItem b{font-size:14px}
-.lagoon .reefItem.unseen{background:color-mix(in srgb,var(--shallow) 22%,#f8fcff)}
-.lagoon .reefItem.unseen b{color:var(--deep)}
-.lagoon .reefItem.fromLibrary{outline:3px solid #df9222;outline-offset:-2px}
 .lagoon .reefItem small{font-size:12px;color:#31667b}
 .lagoon .reefItem .reefOrnament{background:url(art/reef-decor.webp) no-repeat;background-size:400% 200%;aspect-ratio:1.5}
 #tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){width:100%;max-width:145px;margin:0;filter:drop-shadow(0 3px 3px #0c517845)}
@@ -438,7 +433,6 @@
  background:#ffffff;border-color:#268077;color:#0e4a69
 }
 #tableGames .lagoon [data-reef=pair],
-#tableGames .lagoon [data-reef=buy]:enabled,
 #tableGames .lagoon .fishPrice button:enabled{
  background:var(--amber);border:1.5px solid #c6891d;color:var(--sun-ink)}
 .lagoon .fishCare{display:grid;gap:7px}

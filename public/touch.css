@@ -145,7 +145,6 @@ body :is(#modal .photoPrint a,#modal .panTabs .savePhoto,#bpResult a){
 body #modal .preferences .row button{min-width:68px}
 body #modal .preferences input[type=range]{min-height:var(--tap)}
 body #modal .preferences [aria-pressed=true]{background:#1c6279;color:#fff}
-body :is(#tableGames,#kitchen,#modal) :is(button,a,input):focus-visible{outline:3px solid #12c2cc;outline-offset:-3px}
 body :is(#modal .preferences,#tableGames .cardMenu,#kitchen .panTop) button:disabled{opacity:.6;cursor:default}
 @media(max-height:370px),(max-width:420px){
  body #tableGames :is([data-pool],[data-table]){padding-inline:7px}
@@ -550,18 +549,7 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .trialList>div{display:flex;align-items:center;gap:12px;background:#e8f1ef;border-radius:14px;text-align:left;margin:6px 0;padding:7px 10px}
 .skyFarm .trialList>div>span{flex:1;min-width:0}
 .skyFarm .trialList progress{display:block;width:100%;height:8px;margin:4px 0}
-.skyFarm .profileHeader{position:sticky;top:0;z-index:2;display:grid;gap:6px;background:#fffdf3;padding:4px 0 8px}
-.skyFarm .profileNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #modal.farmView .skyFarm .profileHeader button{font-size:clamp(12px,2vmin,14px);padding:4px 8px;line-height:1.15;min-height:36px;min-width:0}
-#modal .skyFarm .profileNav [aria-pressed=true]{background:#245a72;color:white;border-color:#246882}
-.skyFarm .profileBody{display:grid;gap:9px;text-align:left;min-width:0;align-content:start}
-.skyFarm .profileBody .petCard{display:grid;gap:8px;padding:10px 11px;border-radius:15px;background:#f7fbf8;border:1px solid #d7e7df}
-.skyFarm .profileBody .petCard h4,.skyFarm .profileBody .petCard h3{margin:0;font-size:13.5px;color:#1d4e66}
-.skyFarm .profileBody .condList{display:grid;gap:6px}
-.skyFarm .profileBody .condRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:11px;background:#fff;border:1px solid #d9e6e2;font-size:12.5px;color:#274455}
-.skyFarm .profileBody .condRow.done{background:#eaf8ef;border-color:#b4dfc3;color:#1f5d38}
-.skyFarm .profileBody .condRow b{font-size:12px;color:#1f6f43}
-#modal.farmView .skyFarm .profileBody .condRow button{min-height:30px;padding:3px 9px;font-size:12px;background:#fff3cf;border-color:#e0b44c;color:#5a3b08;white-space:nowrap}
 .skyFarm .mysteryEgg{display:inline-flex;align-items:center;justify-content:center;position:relative}
 .skyFarm .mysteryEgg .hatchEgg{filter:brightness(.16) saturate(.15) contrast(1.25) drop-shadow(0 3px 6px #0006)}
 .skyFarm .mysteryEgg:after{content:"?";position:absolute;font:800 22px Titan,Nunito;color:#fff8d6;text-shadow:0 2px 6px #000b;pointer-events:none}
@@ -686,26 +674,12 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 .farmPopup .boostActs button:disabled{background:#e6eff4;border-color:#bed0da;color:#5e7687;opacity:1}
 .farmPopup .boostList>button[data-farm=boostTarget]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid #a8cfe0;border-radius:14px;background:#f3fbff;color:#124563;text-align:left}
 @keyframes farmRewardPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-.skyFarm .petQuickStats{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
-.skyFarm .petQuickStats b{font-size:14px;color:#124563;line-height:1.2}
-#modal .skyFarm .petQuickStats .petHunger{padding:3px 10px}
-#modal .skyFarm .petQuickStats .petHunger b{color:inherit;font-size:inherit}
-.skyFarm .replantRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 9px;border-radius:12px;background:#f4fbf1;border:1.5px solid #b5deb0;text-align:left}
-.skyFarm .replantRow b{display:block;font-size:13px;color:#1b5c34}
-.skyFarm .replantRow small{display:block;font-size:12px;color:#3a7350}
-.skyFarm .replantRow button{flex:none;min-height:34px;padding:4px 10px;font-size:12px}
-.skyFarm .petRoleHint{margin:0 0 6px;font-size:12px;color:#2b5d75;background:#eef8fb;padding:5px 9px;border-radius:10px;text-align:center}
 .skyFarm .petGradeTag{display:inline-block;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:850;font-style:normal;letter-spacing:.01em;vertical-align:middle;line-height:1.35}
 .skyFarm .petGradeTag[data-grade="0"]{background:#d9f7df;color:#13723e;border:1px solid #9edcae}
 .skyFarm .petGradeTag[data-grade="1"]{background:#ede2ff;color:#8132ac;border:1px solid #cfaef2}
 .skyFarm .petGradeTag[data-grade="2"]{background:#fff0be;color:#8a5200;border:1px solid #ecc85f}
 .skyFarm .petGradeTag[data-grade="3"]{background:#ffdedf;color:#bf2639;border:1px solid #f3a3a9}
 .skyFarm .petGradeTag[data-grade="4"]{background:linear-gradient(115deg,#ffd3e3,#fff0ae,#bff8e2,#cde4ff,#e8d2ff);color:#5a2a86;border:1px solid #cfa6ee}
-.skyFarm .petSkillCard{background:#fafdff;border:1.5px solid #b8dceb}
-.skyFarm .petSkillCard .skillHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
-.skyFarm .petSkillCard .skillHead b{font-size:14px;color:#12425e}
-.skyFarm .petSkillCard p{margin:0 0 3px;font-size:13px;font-weight:700;color:#186240}
-.skyFarm .petSkillCard>small{display:block;font-size:12px;color:#4a7489;margin-bottom:6px}
 .skyFarm .skillTiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .skyFarm .skillTiers span{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:10px;background:#eef6fa;border:1px solid #cadfe9;text-align:center}
 .skyFarm .skillTiers span.active{background:#fff8df;border-color:#e5b243}
@@ -743,7 +717,6 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 #modal .skyFarm.atHome .careTop .careFacts small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;height:1.2em;overflow:hidden;margin:0;font-size:12px;line-height:1.2;white-space:nowrap;color:#41647a;font-variant-numeric:tabular-nums}
 .skyFarm .careBar{display:block;height:7px;border-radius:9px;background:#d5e6e7;overflow:hidden}
 .skyFarm .careBar:before{content:"";display:block;height:100%;border-radius:inherit;background:#5dba77;transform:scaleX(var(--fill));transform-origin:0 50%}
-#modal .skyFarm .careJob.evoFeed button{white-space:nowrap;flex:none}
 @media(orientation:portrait){
  body #modal.farmView .skyFarm.atHome.caring .carePanel{max-height:min(40dvh,248px);padding:9px}
 }
