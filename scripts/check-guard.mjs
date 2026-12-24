@@ -175,3 +175,26 @@ test('Every way to play starts, takes a touch and stops without an error',async 
   await back();await p.waitForSelector('.gdSheet');await back();await p.waitForSelector('.gdMap')
  }
 });
+
+test('The greenhouse stays clear of the play buttons and the reef on wide screens',async t=>{
+ for(const [width,height] of [[1536,746],[1100,700],[844,390],[568,320],[390,844]]){
+  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});t.after(()=>page.close());
+  await localRoutes(page);
+  await page.addInitScript(save=>localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Bé Mây',graphics:'speed',xp:60000,...save})),veteran);
+  await page.goto(home+'?may=1');
+  await page.waitForSelector('#islandLoad',{state:'detached'});
+  await page.waitForFunction(()=>document.querySelector('#greenhouse span')?.textContent);
+  assert.deepEqual(await outside(page,'#greenhouse span'),[],'sign '+width+'x'+height);
+  // Playing online adds the room bar and a second button, the tallest the corner gets.
+  assert.deepEqual(await page.evaluate(()=>{
+   const party=document.querySelector('#party'),play=document.querySelector('#play');
+   for(const e of document.querySelectorAll('.offline3'))e.classList.remove('offline3');
+   party.hidden=play.hidden=false;party.className='glass solo';play.dataset.act='create';play.textContent='Tạo phòng';
+   party.innerHTML='<div class="party-title">Chơi chung</div><div class="actions"><button class="blue joinCode">Nhập mã phòng</button></div>';
+   const boxes=q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+   const house=boxes('#greenhouse img:not(.lit),#greenhouse span');
+   const others=boxes('#lobby aside>:not([hidden]),#hobbies [data-act=fish] img,#hobbies [data-act=fish] .placeName');
+   return house.flatMap(a=>others.filter(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1).map(b=>[Math.round(b.x),Math.round(b.y)]))
+  }),[],width+'x'+height)
+ }
+});
