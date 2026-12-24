@@ -16,7 +16,8 @@ export const placeOf=id=>where.get(id)||null;
 export const isPrize=id=>{const at=where.get(id);return !!at&&at.i===at.set.ids.length-1};
 // One collection as the player sees it now. A piece is `own`, `open` (can be
 // bought), `gift` (the last one, ready to take), `next` (its goal is not met)
-// or `shut` (the piece before it comes first).
+// or `shut` (the piece before it comes first). `goal` is what the first missing
+// piece asks for, also while the collection itself is still closed.
 export function ladder(set,nest,user){
  const closed=nest.level<set.level;let turn=true,have=0;
  const list=set.ids.map((id,i)=>{
@@ -26,7 +27,8 @@ export function ladder(set,nest,user){
   const at=now?reached(step.goal,nest,user):0;
   return {id,...step,at,state:!now?'shut':at>=step.need?'open':'next'}
  });
- return {set,closed,list,have,now:list.find(q=>q.state!=='own')||null}
+ const now=list.find(q=>q.state!=='own')||null,step=set.steps[list.indexOf(now)];
+ return {set,closed,list,have,now,goal:step?{...step,at:reached(step.goal,nest,user)}:null}
 }
 export const ladders=(nest,user)=>sets.map(set=>ladder(set,nest,user));
 // A second copy may be bought at any time, but the gift is one of a kind.

@@ -99,14 +99,34 @@ test('The server only accepts a hard order that was open, and its finish only wi
 });
 
 test('A half-done room waits on this device, one for each guest and player',()=>{
- const box=new Map(),real=globalThis.localStorage;
- Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>box.get(k)??null,setItem:(k,v)=>box.set(k,v)}});
+ const box=new Map(),real=globalThis.localStorage,mây={id:'a1',name:'Mây'},bin={id:'b2',name:'Bin'},shelf='anh3.nest.orders.v1',list=()=>JSON.parse(box.get(shelf));let full=false;
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>box.get(k)??null,setItem:(k,v)=>{if(full)throw Error('quota');box.set(k,v)}}});
  try{
-  const i=24,home=jobRoom(jobs[i]);addItem(home,'bonsai',{x:1,z:1});keepDraft('Mây',i,encode(home));
-  assert.ok(hasDraft('Mây',i)&&!hasDraft('Bin',i)&&!hasDraft('Mây',i+1));assert.deepEqual(encode(findDraft('Mây',i,jobs[i])),encode(home));
-  for(let k=0;k<9;k++)keepDraft('Bin',i+k,encode(home));assert.ok(JSON.parse([...box.values()][0]).length<=6);
-  forgetDraft('Bin',i+8);assert.ok(!hasDraft('Bin',i+8));box.set([...box.keys()][0],'{broken');assert.equal(findDraft('Bin',i,jobs[i]),null)
+  const i=24,home=jobRoom(jobs[i]);addItem(home,'bonsai',{x:1,z:1});assert.equal(keepDraft(mây,i,encode(home)),true);
+  assert.ok(hasDraft(mây,i)&&!hasDraft(bin,i)&&!hasDraft(mây,i+1));assert.deepEqual(encode(findDraft(mây,i,jobs[i])),encode(home));
+  // A new name keeps the room, and a namesake does not see it.
+  assert.ok(hasDraft({id:'a1',name:'Mây Mới'},i)&&!hasDraft({id:'c3',name:'Mây'},i));
+  // Six rooms each: another player never pushes one out.
+  for(let k=0;k<9;k++)keepDraft(bin,i+k,encode(home));assert.equal(list().filter(d=>d.id==='b2').length,6);assert.ok(hasDraft(mây,i));
+  forgetDraft(bin,i+8);assert.ok(!hasDraft(bin,i+8)&&hasDraft(mây,i));
+  // A room of the first version knows a name only. Its player takes it over.
+  box.set(shelf,JSON.stringify([{who:'Bin',i:30,plan:encode(home)},{who:'Mây',i:31,plan:encode(home)}]));
+  assert.ok(hasDraft(bin,30)&&!hasDraft(bin,31));keepDraft(bin,32,encode(home));assert.ok(hasDraft({id:'b2',name:'Khác'},30)&&hasDraft(mây,31));
+  // A full store says so and keeps what was there.
+  full=true;assert.equal(keepDraft(bin,33,encode(home)),false);assert.ok(hasDraft(bin,30));full=false;
+  box.set(shelf,'{broken');assert.equal(findDraft(bin,i,jobs[i]),null)
  }finally{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:real})}
+});
+
+test('What a guest asks for counts in the room, and in the garden only where they say so',()=>{
+ const put=(job,z)=>{const home=jobRoom(job);for(const [id,x] of [['bed1',-1],['lampfloor',.5],['rugr',1]])addItem(home,id,{x,z});return judge(job,home)};
+ const out=put(jobs[0],4),inside=put(jobs[0],0);
+ assert.equal(out.done,false);assert.ok(out.needs.every(n=>n.have===0&&n.away===1));assert.equal(out.many.have,0);
+ assert.equal(inside.done,true);assert.ok(inside.needs.every(n=>!n.away));
+ const yard=jobs.find(j=>j.yard),tea=jobRoom(yard);for(const [id,n] of [['table2',2],['chair',4],['bush',2],['lampfloor',1]])for(let k=0;k<n;k++)addItem(tea,id,{x:k-2,z:4});assert.equal(judge(yard,tea).done,true);
+ // In a hard order the bed belongs in the house, the plants may stand outside.
+ const vip=jobs.find(j=>j.plan&&j.needs.bed),home=jobRoom(vip);addItem(home,'bed1',{x:0,z:-4});const bed=judge(vip,home).needs.find(n=>n.kind==='bed');assert.deepEqual([bed.have,bed.away],[0,1]);
+ const garden=jobs.find(j=>j.rules?.some(r=>r.is==='out')),g=jobRoom(garden);addItem(g,'bush',{x:0,z:5});assert.equal(judge(garden,g).needs.find(n=>n.kind==='plant').have,1)
 });
 
 test('Each finish has its picture, and the sheets say every wish',()=>{
@@ -116,6 +136,6 @@ test('Each finish has its picture, and the sheets say every wish',()=>{
   const mark=judge(j,jobRoom(j)),text=brief(j,mark,{vip:true})+needRow(j,mark);assert.doesNotMatch(text,/undefined|NaN/,j.name);
   for(const r of j.rules)assert.ok(text.includes(wishes[r.is].say(r)),j.name+' '+r.is)
  }
- for(const level of [1,4,6,10]){const page=orders(own({level,jobs:done(level*3)}),{tab:'vip',daily:-1,done:true,who:'Mây'});assert.doesNotMatch(page,/undefined|NaN/);for(const r of ranks)assert.ok(page.includes(r.name))}
+ for(const level of [1,4,6,10]){const page=orders(own({level,jobs:done(level*3)}),{tab:'vip',daily:-1,done:true,who:{id:'m',name:'Mây'}});assert.doesNotMatch(page,/undefined|NaN/);for(const r of ranks)assert.ok(page.includes(r.name))}
  assert.ok(levels.length>=ranks.at(-1).level)
 });

@@ -125,7 +125,7 @@ async function homeVisit(sql,d,uid){
  const saved=owner&&await sql("SELECT json_extract(data,'$.nest') AS nest FROM player_saves WHERE id=?",owner.key);
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
- const home=decode(state.plan,{level:state.level,own:state.own});
+ const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
  return answer({name:name(owner.name),nest:{level:state.level,plan:encode(home),hour:state.look.hour,score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
