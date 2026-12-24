@@ -63,7 +63,7 @@ export function changeSeason(user,restore=false,at=serverNow()){
    delete user.petNames;delete user.farmPin;delete user.reefFocus;
    user.look[32]=0
   }
-  delete user.reefTools;
+  delete user.reefTools;delete user.homeGoal;
   user.look[51]=0
  }
  recordStep(user,at,3,restore?1:0);
