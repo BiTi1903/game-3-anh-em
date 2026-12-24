@@ -1,9 +1,9 @@
-import {art,farmIcon} from './farm-art.js?v=6e4f8afa26ff';
-import {button} from './farm-controls.js?v=6e4f8afa26ff';
-import {work} from './farm-numbers.js?v=6e4f8afa26ff';
-import {petNames} from './pet-names.js?v=6e4f8afa26ff';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js?v=6e4f8afa26ff';
-import {trialProgress} from './pet-trials.js?v=6e4f8afa26ff';
+import {art,farmIcon} from './farm-art.js?v=d24e2abe64f2';
+import {button} from './farm-controls.js?v=d24e2abe64f2';
+import {work} from './farm-numbers.js?v=d24e2abe64f2';
+import {petNames} from './pet-names.js?v=d24e2abe64f2';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js?v=d24e2abe64f2';
+import {trialProgress} from './pet-trials.js?v=d24e2abe64f2';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};

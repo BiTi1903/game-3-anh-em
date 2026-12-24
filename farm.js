@@ -1,21 +1,21 @@
-import {serverNow,actionTime} from './clock.js?v=6e4f8afa26ff';
-import {companionPath} from './companion.js?v=6e4f8afa26ff';
-import {trialProgress} from './pet-trials.js?v=6e4f8afa26ff';
-import {outing} from './island-games.js?v=6e4f8afa26ff';
-import {lifeTask} from './growth.js?v=6e4f8afa26ff';
-import {farmExp} from './experience.js?v=6e4f8afa26ff';
-import {recordStep,drawFor} from './activity.js?v=6e4f8afa26ff';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=6e4f8afa26ff';
-import {foodRule} from './fish-food.js?v=6e4f8afa26ff';
-import {shareMeals} from './meal-plan.js?v=6e4f8afa26ff';
+import {serverNow,actionTime} from './clock.js?v=d24e2abe64f2';
+import {companionPath} from './companion.js?v=d24e2abe64f2';
+import {trialProgress} from './pet-trials.js?v=d24e2abe64f2';
+import {outing} from './island-games.js?v=d24e2abe64f2';
+import {lifeTask} from './growth.js?v=d24e2abe64f2';
+import {farmExp} from './experience.js?v=d24e2abe64f2';
+import {recordStep,drawFor} from './activity.js?v=d24e2abe64f2';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=d24e2abe64f2';
+import {foodRule} from './fish-food.js?v=d24e2abe64f2';
+import {shareMeals} from './meal-plan.js?v=d24e2abe64f2';
 
-import {aquarium} from './aquarium.js?v=6e4f8afa26ff';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=6e4f8afa26ff';
-import {numbers,table,derive} from './numbers.js?v=6e4f8afa26ff';
+import {aquarium} from './aquarium.js?v=d24e2abe64f2';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=d24e2abe64f2';
+import {numbers,table,derive} from './numbers.js?v=d24e2abe64f2';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=6e4f8afa26ff';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=d24e2abe64f2';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=6e4f8afa26ff';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=d24e2abe64f2';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;

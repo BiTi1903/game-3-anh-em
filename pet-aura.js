@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=6e4f8afa26ff';
-import {noise,signs,bits,kinds} from './spell-shapes.js?v=6e4f8afa26ff';
+import * as T from './three.module.min.js?v=d24e2abe64f2';
+import {noise,signs,bits,kinds} from './spell-shapes.js?v=d24e2abe64f2';
 
 // Light around the companions of the highest rank. Everything here
 // moves in the shader. A frame costs one uniform and one draw call per animal.
