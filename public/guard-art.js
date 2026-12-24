@@ -1,4 +1,4 @@
-import {cols,rows,plants,field} from './guard-data.js';
+import {cols,rows,plants,field,forms} from './guard-data.js';
 import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js';
 import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js';
 import {picture} from './picture.js';
@@ -366,7 +366,7 @@ export function guardArt(){
    case 'flame':add('flame',x+cw*.35,y,{life:.34,size:1});break;
    case 'blaze':add('blaze',0,y,{life:.65});break;
    case 'beam':add('beam',x+cw*.3,y,{life:.34});break;
-   case 'wind':case 'claw':add('wind',e.type==='wind'?x:x-cw,y,{life:.5,size:e.type==='wind'?1:.6});break;
+   case 'wind':case 'claw':add('wind',e.type==='wind'?x:x-cw,y,{life:.5,size:e.type==='wind'&&!e.one?1:.6});break;
    case 'spikes':for(let i=0;i<cols;i++)add('spike',X(i+.5),y+ch*.2,{life:.55,age:-i*.03});break;
    case 'sleep':add('float',x,y-ch*.4,{life:1,vy:-ch*.4,kind:'z'});break;
    case 'meteor':add('meteor',x,y,{life:.34});break;
@@ -441,6 +441,19 @@ export function guardArt(){
   c.save();c.translate(x,y);c.scale(flip,1);c.drawImage(p,-s/2,-s/2);c.restore()
  }
  function bar(c,x,y,width,part,color){c.fillStyle='#1b254399';c.beginPath();c.roundRect(x-width/2,y,width,4*dpr/1.6,3);c.fill();c.fillStyle=color;c.beginPath();c.roundRect(x-width/2,y,Math.max(2,width*Math.max(0,Math.min(1,part))),4*dpr/1.6,3);c.fill()}
+ // What tells a plant in one of its two shapes from the plain one: thorns or a
+ // stone rim for the pumpkin, a warm or a cool crown for the others.
+ function crest(c,s,f,front){
+  const first=forms.findIndex(o=>o.plant===f.plant)===forms.indexOf(f),wall=f.plant===2;
+  if(wall&&!front)for(let i=0;i<11;i++){
+   const a=Math.PI*(1.04+i*.092)-.05,x=Math.cos(a)*s*.43,y=-s*.4+Math.sin(a)*s*.4,nx=Math.cos(a)*s,ny=Math.sin(a)*s;
+   if(first)shape(c,'#7a4a1c',`M${x-ny*.06} ${y+nx*.06}L${x+nx*.17} ${y+ny*.17}L${x+ny*.06} ${y-nx*.06}Z`);else oval(c,x+nx*.02,y+ny*.02,s*.085,s*.08,i%2?'#8d9aa8':'#a9b5c0')
+  }
+  if(wall||!front)return;
+  const y=-s*.9;
+  if(first){shape(c,'#a34a10',`M${-s*.19} ${y+s*.08}L${-s*.25} ${y-s*.13}L${-s*.1} ${y-s*.02}L0 ${y-s*.2}L${s*.1} ${y-s*.02}L${s*.25} ${y-s*.13}L${s*.19} ${y+s*.08}Z`);shape(c,'#ffc22e',`M${-s*.15} ${y+s*.05}L${-s*.2} ${y-s*.06}L${-s*.08} ${y+s*.01}L0 ${y-s*.13}L${s*.08} ${y+s*.01}L${s*.2} ${y-s*.06}L${s*.15} ${y+s*.05}Z`)}
+  else for(const [x,r] of [[-.17,.065],[0,.095],[.17,.065]]){oval(c,x*s,y-s*r*.5,s*(r+.025),s*(r+.025),'#1c5b86');oval(c,x*s,y-s*r*.5,s*r,s*r,'#7fe3ff');oval(c,x*s-s*r*.3,y-s*r*.85,s*r*.3,s*r*.3,'#fff')}
+ }
  function drawPlant(c,g,p,t){
   if(p.kind==='flower'){
    const s=plantSize()*1.05,x=X(p.col+.5),y=Y(p.row)+ch*.42;
@@ -460,7 +473,9 @@ export function guardArt(){
   c.scale(sx*grow,sy*grow);c.rotate(sway*.7);
   if(p.shell){c.globalAlpha=.55;oval(c,0,-s*.42,s*.52,s*.5,'#9ff5ff');c.globalAlpha=1}
   if(p.rapid>0||g.frenzy>0){c.globalAlpha=.4+.2*Math.sin(t*12);oval(c,0,-s*.44,s*.5,s*.5,p.rapid>0?'#9ff5ff':'#ffe27a');c.globalAlpha=1}
+  if(g.shapes[p.type])crest(c,s,g.shapes[p.type],false);
   c.drawImage(image,-s/2,-s*.95);
+  if(g.shapes[p.type])crest(c,s,g.shapes[p.type],true);
   if(p.kind==='wall'&&p.hp<p.max*.66){line(c,'#7a3d10b0',s*.025,`M${-s*.22} ${-s*.6}l${s*.08} ${s*.12} ${-s*.05} ${s*.1}`);if(p.hp<p.max*.33)line(c,'#7a3d10b0',s*.03,`M${s*.2} ${-s*.66}l${-s*.09} ${s*.14} ${s*.07} ${s*.1} ${-s*.05} ${s*.1}`)}
   c.restore();
   if(p.safe>0){
@@ -572,12 +587,12 @@ export function guardArt(){
   if(view.lead!==null&&view.lead!==undefined){const x=X(view.lead%cols+.5),y=Y(Math.floor(view.lead/cols)),q=view.still?1:1+.08*Math.sin(t*6);c.strokeStyle='#c96a00';c.lineWidth=s*.13;c.beginPath();c.ellipse(x,y,cw*.4*q,Math.min(ch*.42,cw*.6)*q,0,0,TAU);c.stroke();c.strokeStyle='#ffe14d';c.lineWidth=s*.07;c.stroke()}
   const id=view.ghost?.id,cell=view.cursor;
   if(id===undefined||cell===null||cell===undefined)return;
-  const p=plants[id],col=cell%cols,row=Math.floor(cell/cols),x=X(col+.5),lanes=(from,to,a,b,color)=>{c.fillStyle=color;for(let r=Math.max(g.lanes[0],from);r<=Math.min(g.lanes.at(-1),to);r++){c.beginPath();c.roundRect(X(Math.max(0,a)),oy+r*ch+ch*.05,cw*(Math.min(cols,b)-Math.max(0,a)),ch*.9,s*.14);c.fill()}};
+  const p=plants[id],form=g.shapes[id]||{},wide=form.lanes>1?1:0,col=cell%cols,row=Math.floor(cell/cols),x=X(col+.5),lanes=(from,to,a,b,color)=>{c.fillStyle=color;for(let r=Math.max(g.lanes[0],from);r<=Math.min(g.lanes.at(-1),to);r++){c.beginPath();c.roundRect(X(Math.max(0,a)),oy+r*ch+ch*.05,cw*(Math.min(cols,b)-Math.max(0,a)),ch*.9,s*.14);c.fill()}};
   const reach='#ffb84d59';
-  if(['shot','frost','corn','lob','beam','bounce'].includes(p.kind))lanes(row,row,col+.5,cols,reach);
+  if(['shot','frost','corn','lob','beam','bounce'].includes(p.kind))lanes(row-wide,row+wide,col+.5,form.range?col+.5+form.range:cols,reach);
   else if(p.kind==='homing')lanes(0,rows-1,0,cols,'#ffb84d33');
   else if(['fire','sleep'].includes(p.kind))lanes(row,row,col+.5,col+.5+p.range,reach);
-  else if(p.kind==='gust')lanes(row-1,row+1,col+.2,col+.5+p.range,'#9fe0ff66');
+  else if(p.kind==='gust')lanes(row-(form.lanes!==1),row+(form.lanes!==1),col+.2,col+.5+p.range,'#9fe0ff66');
   else if(p.kind==='heal')lanes(row-1,row+1,col-1,col+2,'#8ff0b866');
   else if(p.kind==='bomb')lanes(row-1,row+1,col-1.25,col+2.25,'#ff6b4a59');
   if(g.grid[cell])return;

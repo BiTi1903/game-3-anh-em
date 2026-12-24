@@ -52,7 +52,7 @@ let pair,key,code,model,draft,tab='home',timer,busy=false,profileDirty=false;
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim();
 const dirty=()=>model&&differences(model.settings,draft).length>0;
 const themeNames={auto:'Theo nhân vật',peach:'Đào',ocean:'Đại dương'};
-const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo sảnh'};
+const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo sảnh',help:'Cách liên hệ khi quên mật khẩu'};
 const keys=(a,b)=>new Set([...Object.keys(a),...Object.keys(b)]);
 function differences(base,next){
  const rows=[];
@@ -360,7 +360,7 @@ function bulkChange(form){
 // them. The pictures and the player that tries a level come from the game.
 const garden={part:'levels',level:0,rank:0,hard:false,kit:null,art:null,results:new Map()};
 const gardenParts={levels:'Màn chơi',plants:'Cây',foes:'Quái & trùm',rules:'Luật & thưởng'};
-const gardenGroups={plants:['guardPlants','guardCombos','guardSlots'],foes:['guardFoes','guardBosses'],levels:['guardLevels']};
+const gardenGroups={plants:['guardPlants','guardForms','guardFormGoals','guardCombos','guardSlots'],foes:['guardFoes','guardBosses'],levels:['guardLevels']};
 function rowArt(g,f){
  const list=garden.art&&{'games.guardPlants':garden.art.plants,'games.guardFoes':garden.art.foes,'games.guardBosses':garden.art.bosses}[g.id];
  if(!list)return '';
@@ -449,7 +449,7 @@ async function devices(){
   $('#devices').insertAdjacentHTML('beforeend',`<div class="line"><span>${when(item.approved)} ${item.fingerprint===code?' · Máy này':''}<code>${esc(item.fingerprint)}</code></span><button data-code="${esc(item.fingerprint)}" aria-label="Sao chép mã">${icon('copy')}</button></div>`)
  }
 }
-const defaults={welcome:'Chào bạn!',enter:'Vào chơi',signup:'Tạo tài khoản',notice:''};
+const defaults={welcome:'Chào bạn!',enter:'Vào chơi',signup:'Tạo tài khoản',notice:'',help:''};
 function design(){
  const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
@@ -517,8 +517,9 @@ function editor(p){
  const fishList=model.fishCatalog||[];
  const ownedFishList=p.ownedFishList||[];
  const fishRoom=Math.max(0,20-(p.fish||0)-(p.hasEgg?1:0));
- $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><button id="playerHistory">${icon('history')} Lịch sử</button></div><form id="player"><section>
+ $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><span class="row"><button id="forgotten">${icon('key')} Quên mật khẩu</button><button id="playerHistory">${icon('history')} Lịch sử</button></span></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
+ ${p.codeUntil?`<p>Mã đặt lại mật khẩu đang chờ dùng, hết hạn ${when(p.codeUntil)}.</p>`:p.resetAt?`<p>Đã đặt lại mật khẩu ${when(p.resetAt)}.</p>`:''}
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
  ${check('name="blocked"','Khóa tài khoản online',p.blocked)}
  ${p.hasArchive?check('name="restoreArchive"','Khôi phục vườn, Pet & cá cũ',false):''}</div></section>
@@ -649,6 +650,45 @@ function editor(p){
   })
  }
 }
+// The code is shown once. Its keyed hash is all the server keeps.
+function resetPassword(p){
+ modal.innerHTML=`<form><h2 id="confirmTitle">Đặt lại mật khẩu cho ${esc(p.name)}</h2>
+ <p>Tên hiển thị có thể trùng nhau. Chỉ cấp mã khi chắc người nhắn là chủ tài khoản. Hỏi tên đăng nhập và thứ chỉ họ thấy, như số vàng và kim cương. Bạn bè xem được Pet, cá và vườn nên đừng dựa vào đó.</p>
+ <label>Tên đăng nhập người chơi báo<input name="account" required minlength="3" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ <label>Bạn đã xác minh bằng cách nào<input name="reason" required maxlength="100" autocomplete="off" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
+ ${p.codeUntil?'<p>Mã đang chờ dùng sẽ bị hủy.</p>':''}<p role="alert" class="wrong"></p>
+ <div class="row end"><button type="button" id="cancel">Hủy</button><button class="primary">Cấp mã</button></div></form>`;
+ const form=modal.querySelector('form'),note=$('.wrong'),submit=form.querySelector('.primary');
+ let result;
+ form.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled)return;
+  const {account,reason}=Object.fromEntries(new FormData(form));
+  if(/[<>]/.test(reason)||!reason.trim()){note.textContent='Điền cách xác minh, không dùng dấu < và >.';return}
+  submit.disabled=true;note.textContent='';
+  try{
+   result=await api('resetCode',{id:p.id,rev:p.rev,account,reason});
+   const code=result.code.match(/.{4}/g).join('-'),until=when(result.player.codeUntil);
+   modal.innerHTML=`<h2 id="confirmTitle">Mã cho ${esc(p.name)}</h2><div class="device"><code id="resetCode">${code}</code><button id="copyReset">${icon('copy')} Sao chép tin nhắn</button></div>
+   <p id="resetMessage">Mã đặt lại mật khẩu Đảo Bí Ẩn: ${code}. Mở game, bấm Quên mật khẩu?, nhập tên đăng nhập, mã này và mật khẩu mới. Mã dùng một lần, trước ${until}.</p>
+   <p>Gửi tin này cho đúng người chơi. Đóng cửa sổ là không xem lại được mã, khi đó hãy cấp mã mới.</p><p role="status"></p><div class="row end"><button id="yes" class="primary">Xong</button></div>`;
+   $('#yes').onclick=()=>modal.close();
+   $('#copyReset').onclick=async()=>{
+    const said=modal.querySelector('[role=status]');
+    try{await navigator.clipboard.writeText($('#resetMessage').textContent);said.textContent='Đã sao chép.'}
+    catch{getSelection().selectAllChildren($('#resetMessage'));said.textContent='Nhấn giữ tin nhắn và chọn Sao chép.'}
+   }
+  }catch(err){
+   if(err.status===403){modal.close();return}
+   note.textContent=err.status===409?'Người chơi vừa lưu bản mới. Đóng, mở lại hồ sơ rồi thử lại.':err.status?err.message:'Chưa nhận được phản hồi. Đóng, mở lại hồ sơ rồi thử lại.';
+   submit.disabled=false
+  }
+ };
+ return new Promise(resolve=>{
+  modal.onclose=()=>{modal.replaceChildren();resolve(result?.player)};
+  $('#cancel').onclick=()=>modal.close();
+  modal.showModal();modal.scrollTop=0
+ })
+}
 async function historyList(before=Number.MAX_SAFE_INTEGER){
  const {events,more}=await api('history',{before,scope:historyScope});
  const site=historyScope==='site',personal=historyScope.length===64;
@@ -775,6 +815,11 @@ root.addEventListener('click',e=>{
   if(profileDirty&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;
   if(n.id==='publish')return publish();
   if(n.id==='discard'&&await confirmChange('Bỏ bản nháp?','Phục hồi cấu hình đã xuất bản.','Bỏ sửa')){draft=structuredClone(model.settings);draft.numbers??={};return shell()}
+  if(n.id==='forgotten'){
+   const player=await resetPassword(lastPlayer);
+   if(player)editor(player);
+   return
+  }
   if(n.id==='playerHistory'){historyScope=lastPlayer.id;tab='history';return shell()}
   if(d.tab){
    if(d.tab==='history')historyScope='all';

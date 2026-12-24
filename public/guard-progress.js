@@ -1,4 +1,4 @@
-import {plants,charms,charmGoals,levelCount,topLevel,upgradeCost,worlds,perWorld,dice} from './guard-data.js';
+import {plants,charms,charmGoals,levelCount,topLevel,upgradeCost,worlds,perWorld,dice,forms,formGoals,trek,dailyRule,petKinds} from './guard-data.js';
 import {rating} from './guard-rules.js';
 import {numbers} from './numbers.js';
 import {guardPay as pay,seedsPerExp} from './guard-pay.js';
@@ -14,16 +14,34 @@ function stars(list){
  }
  return out
 }
+// One shape at most for each plant.
+const shapes=list=>ids(list,forms,forms.length).filter((id,i,a)=>a.findIndex(o=>forms[o].plant===forms[id].plant)===i).sort((a,b)=>a-b);
 const ids=(list,all,max)=>(Array.isArray(list)?list:[]).filter((id,i,a)=>Number.isInteger(id)&&all[id]&&a.indexOf(id)===i).slice(0,max);
 export function guardState(v={}){
  v=v&&typeof v==='object'?v:{};
  return {wins:stars(v.wins),seeds:whole(v.seeds),ranks:plants.map((_,i)=>Math.max(1,whole(v.ranks?.[i],topLevel))),
   team:ids(v.team,plants,8),pet:whole(v.pet,99),day:typeof v.day==='string'?v.day.slice(0,10):'',
-  hard:stars(v.hard),kit:ids(v.kit,charms,3),goals:ids(v.goals,goals,goals.length).sort((a,b)=>a-b)}
+  hard:stars(v.hard),kit:ids(v.kit,charms,3),goals:ids(v.goals,goals,goals.length).sort((a,b)=>a-b),forms:shapes(v.forms),trek:whole(v.trek,99)}
 }
 export const has=(state,id)=>plants[id].after<state.wins.length;
 const sum=list=>list.reduce((a,b)=>a+b,0);
 export const totalStars=state=>sum(state.wins)+sum(state.hard);
+// Rows 0 and 1 of the shapes open at the first goal, 2 and 3 at the second…
+export const formOpen=(state,id)=>state.wins.length>=formGoals[id>>1];
+export const shaped=state=>state.forms.filter(id=>formOpen(state,id));
+export function shape(user,plant,id){
+ const s=user.guard=guardState(user.guard),rest=s.forms.filter(i=>forms[i].plant!==plant);
+ if(id!==null&&(forms[id]?.plant!==plant||!formOpen(s,id)))return false;
+ s.forms=id===null?rest:[...rest,id].sort((a,b)=>a-b);return true
+}
+// A plant that was just unlocked is lent at the team's usual rank, for the one
+// level that introduces it. Returns the plant and that rank.
+export function loan(state,level,team){
+ const id=plants.findIndex(p=>p.after===level-1&&level>0),others=team.filter(i=>i!==id);
+ if(id<0||!has(state,id)||state.wins[level]||!others.length)return null;
+ const rank=Math.round(sum(others.map(i=>state.ranks[i]))/others.length);
+ return rank>state.ranks[id]?{id,rank}:null
+}
 // The hard version of a garden opens once its boss has been beaten.
 export const hardOpen=(state,level)=>level<=state.hard.length&&state.wins.length>=(Math.floor(level/perWorld)+1)*perWorld;
 export const hasCharm=(state,id)=>state.wins.length>=charms[id].open;
@@ -67,7 +85,20 @@ export function dailyPlan(date){
   const free=list.filter(i=>!team.includes(i));
   team.push(free[Math.floor(roll()*free.length)])
  }
- return {seed,mode:'daily',level:Math.floor(roll()*worlds.length)*perWorld,team}
+ return {seed,mode:'daily',level:Math.floor(roll()*worlds.length)*perWorld,team,kind:petKinds[Math.floor(roll()*petKinds.length)],ranks:plants.map(()=>dailyRule.rank)}
+}
+// The gardens of one expedition, the gentle ones first. `grade` is how many
+// gardens the player has cleared: the foes keep up with the plants.
+export function trekPlan(seed,leg=0,grade=0){
+ const roll=dice(seed),mix=list=>list.map(w=>[roll(),w]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+ const road=[...mix([0,1,2,3]),...mix([4,5,6,7])],step=trek.legs>1?(road.length-1)/(trek.legs-1):0;
+ return {seed:seed+leg*101,trip:seed,mode:'trek',leg,grade,level:road[Math.round(leg*step)]*perWorld}
+}
+// Three things to choose from after a leg: two that help and the seeds.
+export function trekGifts(g){
+ const roll=dice(g.leg*31+Math.round(g.time*30)),bag=['dmg','hp','sun','cool','pet','bag',...(g.guards.every(Boolean)?[]:['guard']),...(g.stars>1?[]:['gift'])];
+ const two=[0,1].map(()=>bag.splice(Math.floor(roll()*bag.length),1)[0]);
+ return [...two,'chest']
 }
 // Pays for a finished match and returns what was paid. Every reward stays
 // under goldPerExp and seedsPerExp, the server's own limits.
@@ -85,6 +116,10 @@ export function settle(user,g,date=''){
  }else if(g.mode==='daily'){
   if(won&&s.day!==date){s.day=date;gift.first=true;gift.xp=pay.daily;gift.coins=pay.dailyGold;gift.seeds=pay.dailySeeds}
   else if(won){gift.xp=pay.extra;gift.coins=pay.extraGold}
+ }else if(g.mode==='trek'&&won){
+  const end=g.leg+1>=trek.legs;
+  gift.leg=g.leg+1;gift.end=end;gift.xp=pay.trek+(end?pay.trekEnd:0);gift.coins=pay.trekGold+(end?pay.trekEndGold:0);gift.seeds=pay.trekSeeds+(end?pay.trekEndSeeds:0)+(g.chest?pay.trekChest:0);
+  if(gift.leg>s.trek){gift.best=true;s.trek=gift.leg}
  }else if(won&&(g.hard?hardOpen(s,g.level):g.level<=s.wins.length)){
   const old=list[g.level]||0,more=Math.max(0,stars-old);
   gift.first=!old;
@@ -105,8 +140,10 @@ export function validGuard(next,prev,gain){
  if(next.guard===undefined)return prev?.guard===undefined;
  const now=next.guard,old=guardState(prev?.guard),clean=guardState(now);
  if(!now||typeof now!=='object'||Array.isArray(now)||Object.keys(now).some(k=>!Object.hasOwn(clean,k)))return false;
+ // A page from before the shapes and expeditions leaves those two out, and only
+ // a choice and a record are lost then.
  // A page from before hard levels, charms and achievements sends none of them.
- if(Object.keys(clean).some(k=>now[k]===undefined?!['hard','kit','goals'].includes(k)||clean[k].length!==old[k].length:JSON.stringify(now[k])!==JSON.stringify(clean[k])))return false;
+ if(Object.keys(clean).some(k=>now[k]===undefined?!['forms','trek'].includes(k)&&(!['hard','kit','goals'].includes(k)||clean[k].length!==old[k].length):JSON.stringify(now[k])!==JSON.stringify(clean[k])))return false;
  if(['wins','hard'].some(k=>old[k].some((n,i)=>!(clean[k][i]>=n)))||old.goals.some(id=>!clean.goals.includes(id))||old.ranks.some((n,i)=>clean.ranks[i]<n))return false;
  if((clean.wins.length-old.wins.length+clean.hard.length-old.hard.length)*pay.first+(clean.goals.length-old.goals.length)*pay.goal>gain)return false;
  if(clean.hard.length>Math.floor(clean.wins.length/perWorld)*perWorld||clean.goals.some(id=>!old.goals.includes(id)&&!goalDone(clean,next,id)))return false;

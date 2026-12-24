@@ -202,7 +202,11 @@ header h1{margin:0}
 .profile:nth-child(3n+3) .badge{background:#e0d7fb}
 .line.profile>span:nth-child(2){flex:1;text-align:left}
 .line.profile>span:last-child{font-variant-numeric:tabular-nums}
-#return{margin-bottom:16px}
+#view>.spread:has(#return){flex-wrap:wrap;margin-bottom:16px}
+dialog .wrong{color:var(--coral);margin:12px 0 0}
+dialog .wrong:empty{display:none}
+dialog form .end{margin-top:16px}
+#resetCode{font-size:20px;font-weight:800;white-space:nowrap}
 #player .toggle{align-self:end}
 #gifts,#petGifts,#fishGifts,.ownedList{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #gifts button,#petGifts button,#fishGifts button{background:var(--sunny);border-color:var(--ink)}

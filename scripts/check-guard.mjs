@@ -116,7 +116,20 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
   await p.locator('[data-do=goals]').tap();const {seeds}=(await saved(p)).guard;
   await p.locator('[data-claim]:enabled').first().tap();assert.ok((await saved(p)).guard.seeds>seeds);await snap(p,name+'-goals');
   await back();await p.waitForSelector('.gdMap');
-  await back();await p.waitForSelector('.guard',{state:'detached'})
+  await back();await p.waitForSelector('.guard',{state:'detached'});
+  // The greenhouse in the lobby opens the level still to win, and Back returns to it.
+  await p.waitForSelector('#modal[open]');await back();await p.waitForFunction(()=>!document.querySelector('#modal').open);
+  await p.waitForFunction(()=>/Tiếp tục 6-7/.test(document.querySelector('#greenhouse').textContent));
+  assert.deepEqual(await outside(p,'#greenhouse span'),[],'greenhouse');await snap(p,name+'-lobby');
+  await p.locator('#greenhouse').tap();await p.waitForSelector('.gdPrep');assert.match(await p.locator('.gdHead').innerText(),/6-7/);
+  // Two shapes of the lotus, chosen for free.
+  await p.locator('[data-part=shapes]').tap();await p.locator('[data-form="1"]').tap();assert.deepEqual((await saved(p)).guard.forms,[1]);
+  assert.deepEqual(await outside(p,'.gdTabs button,.gdShape button'),[],'shapes');await snap(p,name+'-shapes');
+  await back();await p.waitForSelector('.gdMap');
+  await p.locator('[data-do=story]').tap();assert.equal(await p.locator('.gdStory .on').count(),5);await back();
+  await p.locator('[data-do=trek]').tap();assert.equal(await p.locator('.gdTrail li').count(),5);assert.deepEqual(await outside(p,'.gdTrail,.gdGo'),[],'trek');await snap(p,name+'-trek');await back();
+  await p.locator('[data-do=daily]').tap();assert.equal(await p.locator('[data-part=charms]').count(),0);assert.equal(await p.locator('[data-pet]').count(),1);await back();
+  await p.waitForSelector('.gdMap');await back();await p.waitForSelector('.guard',{state:'detached'});assert.ok(await p.locator('#greenhouse').isVisible())
  });
 
 test('Every way to play starts, takes a touch and stops without an error',async t=>{

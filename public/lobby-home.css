@@ -99,6 +99,15 @@
 #hobbies .lifeFlag.mealReady{background:#0b6f68}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
 
+/* The greenhouse of Vườn Hộ Vệ on the lawn, with the last place lit again behind it. */
+#lobby #greenhouse{position:relative;grid-column:3;display:block;width:var(--house);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0;align-self:end;justify-self:end}
+#lobby #greenhouse[hidden]{display:none}
+#greenhouse img{display:block;width:100%;height:auto;pointer-events:none}
+#greenhouse .lit{position:absolute;left:-26%;bottom:34%;width:58%}#greenhouse .lit[hidden]{display:none}
+#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-9% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse span:empty{display:none}
+#greenhouse small{font-size:.88em}#greenhouse .gift{color:#8d2450}
+
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
 #menu{display:contents}
@@ -141,6 +150,16 @@
  #lobby #hobbies [data-act=fish]{grid-column:3;grid-row:2/4;align-self:center;justify-self:start;margin:0 0 7dvh 14%}
  #dock{width:max-content;max-width:none}
  #lobby #dock button{flex:none;letter-spacing:-.01em}
+}
+@media(orientation:landscape){
+ #lobby{--house:clamp(84px,min(15vw,27dvh),230px)}
+ #lobby #greenhouse{grid-row:2/-1;justify-self:center;margin-bottom:calc(var(--cta) + 46px + var(--gap))}
+}
+@media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-width:359px){#greenhouse small:not(.gift){display:none}}
+@media(orientation:landscape) and (max-width:700px){#lobby #greenhouse{margin-bottom:calc(var(--cta) + 60px)}#greenhouse small.gift{display:none}#greenhouse .lit{left:-34%}}
+@media(orientation:portrait){
+ #lobby{--house:min(29vw,15dvh,190px)}
+ #lobby #greenhouse{grid-row:4;margin:0 2px 6px 0}
 }
 @media(orientation:landscape) and (min-width:901px){
  /* A long name never runs under the dock. */
