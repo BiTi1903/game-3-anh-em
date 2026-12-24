@@ -4,30 +4,30 @@ body{overscroll-behavior:none;-webkit-user-select:none;-webkit-text-size-adjust:
 input,textarea,.photo10 img,#bpResult img{-webkit-user-select:text;user-select:text}
 button,.stick,.mStick{-webkit-touch-callout:none}
 .gateLinks{display:flex;align-items:center;justify-content:space-evenly;gap:3px;margin:13px -6px -6px}
-#gate .gateLinks #installGame{margin:0;padding:0 7px;font:14px Text;color:#20557f;min-height:44px;white-space:nowrap;width:auto;gap:5px}
+#gate .gateLinks #installGame{margin:0;padding:0 7px;font:650 14px Nunito;color:#20557f;min-height:44px;white-space:nowrap;width:auto;gap:5px}
 #gate .gateLinks #installGame{font-family:Nunito;color:#085ca0}
 #installGame svg{width:18px}
 #installGuide{width:min(92vw,396px);background:var(--paper);border:0;max-height:89dvh}
 .installTop{display:flex;gap:.85em;align-items:center;padding:1.15em;background:#266276;color:var(--cream)}
 .installTop img{border-radius:22%}
 .installTop h2{font-size:1.55em}
-.installTop small{font-size:.72em;letter-spacing:.1em;color:#d5ebee}
+.installTop small{font-size:max(12px,.72em);letter-spacing:.1em;color:#d5ebee}
 .installTop .exit{margin-left:auto;background:#c55462;min-width:40px;min-height:40px;font-size:24px}
 .installBody{padding:1em 1.1em 1.2em}
 .devices{display:grid;grid-template-columns:1fr 1fr;gap:.28em;padding:.27em;background:#e2eef0;border-radius:16px}
 .devices button{color:#304761;min-height:44px;border-radius:13px;font-size:15px}
 .devices button[aria-pressed=true]{background:var(--evergreen);color:var(--cream)}
-#mobileHow{font:16px/1.45 Text;color:#254463}
+#mobileHow{font:650 16px/1.45 Nunito;color:#254463}
 #mobileHow ol{list-style:none;counter-reset:how;padding:0;margin:1em 0}
 #mobileHow li{position:relative;margin:.75em 0;padding-left:2.38em;counter-increment:how}
-#mobileHow li:before{content:counter(how);position:absolute;left:0;top:-1px;width:1.7em;height:1.7em;background:#f3c66e;color:#4c2c0f;display:grid;place-content:center;border-radius:50%;font: .94em Nunito}
+#mobileHow li:before{content:counter(how);position:absolute;left:0;top:-1px;width:1.7em;height:1.7em;background:#f3c66e;color:#4c2c0f;display:grid;place-content:center;border-radius:50%;font: 700 max(12px,.94em) Nunito}
 #mobileHow b{font-family:Nunito;color:#103661}
 #mobileHow li svg{display:inline-block;vertical-align:middle;color:#1672ce;margin:0 1px}
 #mobileHow small{display:block;text-align:center;color:#45607d;font-size:13px}
-.apkGet,.playNow{display:flex;align-items:center;justify-content:center;text-align:center;gap:.45em;width:100%;min-height:48px;font:17px Nunito;border-radius:14px;border:0;text-decoration:none}
+.apkGet,.playNow{display:flex;align-items:center;justify-content:center;text-align:center;gap:.45em;width:100%;min-height:48px;font:750 17px Nunito;border-radius:14px;border:0;text-decoration:none}
 .apkGet{background:#f3c66e;color:#4c2c0f;margin:1em auto .64em}
 .playNow{background:var(--evergreen);color:var(--cream);margin-top:1em}
-.phoneNote{font:14px/1.45 Text;padding:.75em .94em;background:#e2eef0;color:#304761;border-radius:12px}
+.phoneNote{font:650 14px/1.45 Nunito;padding:.75em .94em;background:#e2eef0;color:#304761;border-radius:12px}
 /* The guide opens before sign-in, when only the sheets above kitchen.css are
    loaded, so its whole layout has to live here. Only the steps scroll. */
 #installGuide[open]{display:flex;flex-direction:column;overflow:hidden}
@@ -72,7 +72,7 @@ button,.stick,.mStick{-webkit-touch-callout:none}
 @media(orientation:landscape) and (pointer:coarse){
  #battle {--ctl-y:max(4dvh,calc(var(--home) + 7px),var(--host-space,0px))}
  #battle #ammo{bottom:max(4dvh,calc(var(--home) + 6px))}
- #maze #mFriends{font-size:.86em;gap:.2em}
+ #maze #mFriends{font-size:max(12px,.86em);gap:.2em}
  #maze #mFriends span{padding:.31em .58em}
  #maze #mGuide{bottom:max(6%,calc(var(--home) + 6px))}
 }

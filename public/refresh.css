@@ -15,17 +15,17 @@ body #modal.custom10{
 #modal .mirror button{background:#301759b8;color:white;min-height:35px;border:0;font-size:12px;padding:6px 11px}
 #modal .mirror b{font-size:12px}
 #modal .drawers{gap:5px}
-#modal .drawers button{min-height:0;padding:3px;border-radius:11px;font:clamp(11px,1.65vw,15px)/1.14 Nunito}
+#modal .drawers button{min-height:0;padding:3px;border-radius:11px;font:850 clamp(12px,1.65vw,15px)/1.14 Nunito}
 #modal #categories10{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:0}
-#modal #categories10 button{display:flex;flex-direction:column;gap:1px;min-width:0;border:0;font-size:clamp(10px,1.55vw,14px);height:clamp(42px,8.6dvh,62px)}
+#modal #categories10 button{display:flex;flex-direction:column;gap:1px;min-width:0;border:0;font-size:clamp(12px,1.55vw,14px);height:clamp(42px,8.6dvh,62px)}
 #modal #categories10 svg{height:55%;width:auto;flex-shrink:1}
 #modal #categories10 button.set{background:#7041b8}
 #modal #types10{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:0}
-#modal #types10 button{height:clamp(31px,5.5dvh,40px);font-size:clamp(10px,1.6vw,14px)}
+#modal #types10 button{height:clamp(31px,5.5dvh,40px);font-size:clamp(12px,1.6vw,14px)}
 #modal #types10 strong{grid-column:span 2;align-self:center;padding-left:8px;color:#543787}
 #modal #types10 [data-room=pin]{grid-column:span 2;color:white;background:#cc4073}
 #modal #swatch10{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#modal #swatch10 button{height:clamp(54px,10dvh,84px);font-size:clamp(11px,1.55vw,14px)}
+#modal #swatch10 button{height:clamp(54px,10dvh,84px);font-size:clamp(12px,1.55vw,14px)}
 #modal #swatch10.illustrated button{height:clamp(81px,21dvh,136px);overflow:hidden;padding:1px 1px 5px}
 #modal #swatch10 canvas{width:100%;height:calc(100% - 16px);object-fit:contain}
 #modal #swatch10.catalog button{background:#f7e9fe;color:#513580;border-color:#cfb5ef;height:clamp(103px,32dvh,184px)}
@@ -70,14 +70,14 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
  #gate .welcome{grid-template-columns:minmax(0,1fr) min(55%,385px)}
  #gate .intro{min-width:0}
 }
-#gate .gateLinks details{grid-column:1/-1;color:var(--deep,#174678);font:13px Nunito;text-align:center}
+#gate .gateLinks details{grid-column:1/-1;color:var(--deep,#174678);font:750 13px Nunito;text-align:center}
 #gate .gateLinks summary{cursor:pointer;line-height:30px}
 #gate .gateLinks details>div{display:grid;grid-template-columns:1fr 1fr;align-items:center}
-#gate .loginOptions,#gate .loginOptions label{display:flex;align-items:center;gap:6px;justify-content:space-between;font:14px Nunito;min-height:38px;margin:0}
-#gate .loginOptions label{font-size:clamp(11px,3.3vw,14px);gap:4px}
-#gate .loginOptions #forgot{font-size:clamp(11px,3.3vw,14px);white-space:nowrap}
+#gate .loginOptions,#gate .loginOptions label{display:flex;align-items:center;gap:6px;justify-content:space-between;font:700 14px Nunito;min-height:38px;margin:0}
+#gate .loginOptions label{font-size:clamp(12px,3.3vw,14px);gap:4px}
+#gate .loginOptions #forgot{font-size:clamp(12px,3.3vw,14px);white-space:nowrap}
 #gate #rememberName{width:19px;height:19px;accent-color:#0c729d}
-#gate #forgot{background:none;color:#095a91;font:14px Nunito;padding:3px;min-height:38px;width:auto;margin:0}
+#gate #forgot{background:none;color:#095a91;font:750 14px Nunito;padding:3px;min-height:38px;width:auto;margin:0}
 @media(orientation:landscape) and (max-height:410px){
  #gate.entering{padding-block:5px 10px}
  #gate.entering .sheet{padding:8px 13px}
@@ -115,6 +115,6 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 #gate.entering .sheet .loginOptions label{color:#24516c;cursor:pointer;white-space:nowrap;min-height:var(--tap,44px)}
 @media(orientation:landscape) and (max-height:410px){
  #gate.entering:not(.shortHero) .sheet{padding-inline:14px}
- #gate.entering .sheet .loginOptions :is(label,#forgot){font-size:clamp(11px,2.1vw,14px)}
+ #gate.entering .sheet .loginOptions :is(label,#forgot){font-size:clamp(12px,2.1vw,14px)}
 }
 #gate.entering .sheet .loginOptions #forgot{text-decoration:none}

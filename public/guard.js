@@ -12,6 +12,7 @@ import {preset} from './preferences.js';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
+ plus:svg('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>'),
  sun:svg('<path fill="#ffb21f" d="m12 0 2.6 4 4.6-1.6-.3 4.8 4.8.8-3 3.9 3 3.9-4.7.9.2 4.8-4.6-1.5L12 24l-2.6-4-4.6 1.5.2-4.8-4.7-.9 3-3.9-3-3.9L5 7.2 4.8 2.4 9.4 4z"/><circle cx="12" cy="12" r="6.6" fill="#ffe16b"/>'),
  star:svg('<path fill="currentColor" d="m12 1.5 3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L12 18.3 5.4 22l1.4-7.5L1.3 9.3l7.5-.9z"/>'),
  seed:svg('<path fill="#9a6232" d="M12 23C4 23 2.5 14 7 8l5-6 5 6c4.5 6 3 15-5 15Z"/><path fill="#d49a5c" d="M11 20C6.5 19 6 13.5 8.5 10L11 7z"/>'),
@@ -33,7 +34,7 @@ const icons={
  trek:svg('<path fill="currentColor" d="M3 21V2h3l13 2-4 5 4 5-13 1v6zM17 16h4v5h-9l2-3z"/>'),
  cup:svg('<path fill="currentColor" d="M6 2h12v2h4v4q0 4-5 5-1 3-4 3v3h4v3H7v-3h4v-3q-3 0-4-3-5-1-5-5V4h4zm0 4H4v2q0 2 2 3zm12 0v5q2-1 2-3V6z"/>'),
  check:svg('<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m4 13 5 5L20 6"/>'),
- back:svg('<path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="m15 4-8 8 8 8"/>')
+ back:svg('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4 7 12l8 8"/>')
 };
 // One small picture for each charm, by what the charm changes.
 const charmIcons={
@@ -211,11 +212,11 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  }
  const shapeOf=i=>forms[shapes().find(id=>forms[id].plant===i)];
  const starGoals=(lines,met)=>'<ul class="gdAims">'+lines.map((text,i)=>'<li'+(met?.[i]?' class="on"':'')+'>'+icons.star+text+'</li>').join('')+'</ul>';
- const aims=mode=>mode==='whack'?['Hết giờ mà vẫn còn củ',"Mất ít hơn "+Math.ceil(rule.whackLives*.75)+' củ','Mất không quá '+rule.lost+' củ']:['Giữ được vườn','Không Pet canh làn nào phải lao ra','Mất không quá '+rule.lost+' cây'];
+ const aims=mode=>mode==='whack'?['Hết giờ mà vẫn còn củ',"Mất ít hơn "+Math.ceil(rule.whackLives*.75)+' củ','Mất không quá '+rule.lost+' củ']:['Giữ được vườn','Không dùng lượt cứu làn','Mất không quá '+rule.lost+' cây'];
  function pairs(){
   return combos.filter(c=>c.pair.every(i=>plan.team.includes(i)))
  }
- let part='plants',held=null,wanted=null,spy=null,trip=null;
+ let part='plants',held=null,wanted=null,flipped=0,spy=null,trip=null;
  function team(){
   state=guardState(user.guard);held=wanted=null;
   const mode=plan.mode,land=Math.floor(plan.level/perWorld),boss=mode==='boss'?bosses[land]:null,room=slots(state),where=worlds[land],free=offRoad(mode);
@@ -230,8 +231,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   spy??=boss?land:seen.find(fresh)??seen.at(-1);
   const look=(k,name)=>'<button data-spy="'+k+'" aria-pressed="'+(k===spy)+'" aria-label="'+name+(fresh(k)?', mới':'')+'">'+foeArt(k)+(fresh(k)?'<em>Mới</em>':'')+'</button>';
   show('team',head(title,mode==='daily'?'':wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+' <b id="gdBudget"></b></p>'+(mode==='trek'?trail():'')+
-   '<div role="group" class="gdFoes" aria-label="'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'">'+(boss?look(land,boss.name):'')+seen.map(k=>look(k,foes[k].name)).join('')+'</div><div class="gdTip" id="gdTip" aria-live="polite"></div>'+
-   (free?'':starGoals(aims(mode)))+'</section>'+
+   '<h3>'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'</h3><div role="group" class="gdFoes" aria-label="Chọn quái để xem">'+(boss?look(land,boss.name):'')+seen.map(k=>look(k,foes[k].name)).join('')+'</div><div class="gdTip" id="gdTip" aria-live="polite"></div>'+
+   (free?'':'<h3>Mục tiêu ba sao</h3>'+starGoals(aims(mode))+(mode==='whack'?'':'<p class="gdNote" id="gdRescue"></p>'))+'</section>'+
    (mode==='whack'?'':'<section class="gdSquad"><div role="group" class="gdTabs" aria-label="Chuẩn bị" style="--k:'+parts.length+'">'+parts.map(([k,name])=>'<button data-part="'+k+'" aria-pressed="'+(part===k)+'">'+name+'</button>').join('')+'</div>'+
    '<div data-panel="plants"><div class="gdPick">'+
    (plan.fixed?plan.team:plants.map((_,i)=>i).sort((a,b)=>has(state,b)-has(state,a)||(plants[a].kind!=='sun')-(plants[b].kind!=='sun')||plants[a].after-plants[b].after)).map(i=>{
@@ -243,8 +244,10 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+'</div>'+
    '<div data-panel="pets"><div class="gdPets">'+plan.pets.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+(p.lent?'<em>Mượn</em>':'')+'</button>').join('')+'</div>'+
    '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+'</div>'+
-   (plan.fixed?'':'<div class="gdTray"><p id="gdSay" role="status"></p><div role="group" class="gdDeck" aria-label="Đội đang mang" style="--m:'+room+'"></div></div>')+'<button data-do="start" class="gdGo"><span>Vào vườn'+(why?'<small>'+why+'</small>':'')+'</span></button>');
-  foeNote();find('.gdFoes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+   (plan.fixed?'':'<div class="gdTray"><div class="gdSay"><p id="gdSay" role="status"></p><button data-do="keep" hidden>Hủy đổi</button></div><div role="group" class="gdDeck"></div></div>')+'<button data-do="start" class="gdGo"><span>Vào vườn'+(why?'<small>'+why+'</small>':'')+'</span></button>');
+  foeNote();
+  const row=find('.gdFoes'),at=find('.gdFoes [aria-pressed=true]').getBoundingClientRect();
+  row.scrollLeft+=at.left-row.getBoundingClientRect().left-(row.clientWidth-at.width)/2;
   if(options.length)shapeList();
   if(mode!=='whack'){petNote();squadNote();turn()}
  }
@@ -266,6 +269,12 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   for(const el of box.querySelectorAll('[data-part]'))el.setAttribute('aria-pressed',el.dataset.part===part);
   paintPictures()
  }
+ // On a tall phone the part that was asked for starts below the fold.
+ function showPart(){
+  const prep=find('.gdPrep'),at=prep.getBoundingClientRect(),panel=find('[data-panel]:not([hidden])').getBoundingClientRect();
+  if(panel.bottom<=at.bottom)return;
+  prep.scrollBy({top:find('.gdTabs').getBoundingClientRect().top-at.top-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ }
  // Who a foe is and two plants that answer it. The player decides what to swap.
  function foeNote(){
   const f=foes[spy]||bosses[spy],known=plan.mode==='whack'||plan.mode==='roll'?[]:f.beat.filter(i=>plan.fixed?plan.team.includes(i):usable(i)).slice(0,2);
@@ -278,40 +287,47 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   const list=pairs();
   find('#gdPairs').innerHTML=list.length?list.map(c=>'<b>'+c.name+':</b> '+plants[c.pair[0]].name+' cạnh '+plants[c.pair[1]].name+' '+comboWords[c.key]+' '+c.value+'%.').join('<br>'):'Trồng hai cây hợp nhau cạnh nhau sẽ mạnh hơn. Xem mục Hợp sức trong Sổ tay.';
   if(!['cart','roll'].includes(plan.mode))find('#gdBudget').textContent=(plan.mode==='stock'?'Tổng cộng ':'Nắng lúc đầu: ')+ready().sun+(plan.mode==='stock'?' nắng.':'.');
+  // A rescue costs a star. New players and wearers of the whistle are told so.
+  const whistle=wearing().some(i=>charms[i].key==='guard'),rescue=find('#gdRescue');
+  if(rescue){
+   rescue.hidden=state.wins.length>2&&!whistle;
+   rescue.textContent='Mỗi làn có một Pet cứu làn đúng một lần. Dùng lượt cứu là mất sao này'+(whistle?', kể cả khi Còi cứu hộ gọi Pet trở về.':'.')
+  }
   if(plan.fixed)return;
   for(const el of box.querySelectorAll('[data-pick]'))el.setAttribute('aria-pressed',plan.team.includes(Number(el.dataset.pick)));
-  const room=slots(state);
-  find('#gdSay').innerHTML=line||(plan.loan?'Cây mới <b>'+plants[plan.loan.id].name+'</b> được mượn cấp '+plan.loan.rank+' ở màn này để bạn thử. ':'')+'Đội '+plan.team.length+'/'+room+'. Chạm một thẻ ở đây rồi chọn cây khác để thay.';
-  find('.gdDeck').innerHTML=Array.from({length:room},(_,i)=>{
-   const id=plan.team[i];
-   return id===undefined?'<i></i>':'<button data-deck="'+i+'" data-role="'+roles[plants[id].kind]+'" aria-pressed="'+(held===i)+'" aria-label="'+(wanted===null?'':'Thay ')+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+(shapeOf(id)?mark(id):'')+'<b>'+plants[id].cost+'</b></button>'
-  }).join('');
-  find('.gdDeck').classList.toggle('ask',wanted!==null);find('.gdPick').classList.toggle('swap',held!==null);paintPictures()
+  const room=slots(state),swapping=held!==null,card=(id,name,more)=>'<button '+name+' data-role="'+roles[plants[id].kind]+'" aria-label="'+more+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+(shapeOf(id)?mark(id):'')+'<b>'+plants[id].cost+'</b></button>';
+  const cards=swapping?spares():Array.from({length:room},(_,i)=>i),deck=find('.gdDeck');
+  find('#gdSay').innerHTML=swapping?'<b>'+(held<plan.team.length?'Thay '+plants[plan.team[held]].name+' · '+plants[plan.team[held]].cost+' nắng':'Thêm một cây')+'</b><span>Chạm cây bạn muốn mang.</span>':
+   '<b>'+(wanted===null?'Đội hình · '+plan.team.length+'/'+room:'Đội đã đủ, chạm cây muốn thay')+'</b><span>'+(line||(plan.loan?'Cây mới '+plants[plan.loan.id].name+' được mượn cấp '+plan.loan.rank+' ở màn này để bạn thử.':'Chạm một cây để đổi.'))+'</span>';
+  // The team and what can take a place in it share one tray, so nothing moves.
+  deck.style.setProperty('--m',room);deck.style.setProperty('--wide',Math.max(room,cards.length));
+  deck.classList.toggle('ask',wanted!==null);deck.setAttribute('aria-label',swapping?'Cây có thể thay':'Đội đang mang');
+  deck.innerHTML=swapping?cards.map(id=>card(id,'data-swap="'+id+'"','')).join(''):
+   cards.map(i=>i<plan.team.length?card(plan.team[i],'data-deck="'+i+'"',wanted===null?'':'Thay '):spares().length?'<button data-deck="'+i+'" class="empty" aria-label="Thêm cây">'+icons.plus+'</button>':'<i></i>').join('');
+  find('[data-do=keep]').hidden=!swapping&&wanted===null;paintPictures()
  }
+ const spares=()=>plants.map((_,i)=>i).filter(i=>usable(i)&&!plan.team.includes(i)).sort((a,b)=>plants[b].after-plants[a].after);
  const mark=i=>'<i class="gdMark'+(forms.indexOf(shapeOf(i))%2?' b':'')+'"></i>';
+ const bring=(at,id)=>{plan.team=at<plan.team.length?plan.team.with(at,id):[...plan.team,id]};
  function choosePlant(id){
-  const at=plan.team.indexOf(id);
-  if(at>=0){plan.team=plan.team.filter(i=>i!==id);held=wanted=null;return squadNote('Đã bỏ <b>'+plants[id].name+'</b> ra khỏi đội.')}
-  if(held!==null)plan.team=plan.team.with(held,id);
-  else if(plan.team.length<slots(state))plan.team=[...plan.team,id];
-  else{wanted=id;return squadNote('<strong>Đội đã đủ. Chạm thẻ muốn thay.</strong> '+plantLine(id))}
-  held=wanted=null;squadNote(plantLine(id))
+  if(plan.team.includes(id)){plan.team=plan.team.filter(i=>i!==id);held=wanted=null;return squadNote('Đã bỏ '+plants[id].name+' ra khỏi đội.')}
+  if(held===null&&plan.team.length>=slots(state)){wanted=id;return squadNote(plantLine(id))}
+  bring(held??plan.team.length,id);held=wanted=null;squadNote(plantLine(id))
  }
+ // A card of the team opens the plants that can take its place, in the same
+ // tray. The second tap of a double tap must not already pick one of them.
  function chooseSlot(i){
-  if(wanted!==null){plan.team=plan.team.with(i,wanted);const id=wanted;held=wanted=null;return squadNote(plantLine(id))}
-  held=held===i?null:i;
-  if(held!==null&&part!=='plants'){part='plants';turn()}
-  squadNote(held===null?'':'<strong>Chọn cây để thay.</strong> '+plantLine(plan.team[i]));
-  if(held!==null)showPicks()
+  if(performance.now()-flipped<300)return;
+  if(wanted!==null){const id=wanted;bring(i,id);wanted=null;return squadNote(plantLine(id))}
+  if(!spares().length)return squadNote('Bạn chưa có cây khác để thay. '+plantLine(plan.team[i]));
+  held=i;flipped=performance.now();squadNote();find('.gdDeck button').focus({preventScroll:true})
  }
- // Bring the plants to swap in into view, with the tabs above them when they fit.
- function showPicks(){
-  const prep=find('.gdPrep'),tabs=find('.gdTabs'),card=find('.gdPick [data-pick]:not(:disabled,[aria-pressed=true])');
-  find('.gdDeck [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
-  if(!card)return;
-  const at=prep.getBoundingClientRect(),row=card.getBoundingClientRect(),top=tabs.getBoundingClientRect().top;
-  const from=row.bottom-top<=at.height-16?top:row.top;
-  prep.scrollBy({top:from-at.top-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ function swapIn(id){
+  if(performance.now()-flipped<300)return;
+  const at=held;bring(at,id);keepTeam(plantLine(id),at)
+ }
+ function keepTeam(line,at=held){
+  held=wanted=null;flipped=performance.now();squadNote(line);find('[data-deck="'+(at??0)+'"]')?.focus({preventScroll:true})
  }
  function petNote(){
   const p=plan.pet;
@@ -459,7 +475,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    else if(e.type==='pet')tone('pet:play',plan.pet.id,5);
    else if(e.type==='boost')tone('unlock');
    else if(e.type==='big'){tone('arenaEnd');shout(g.mode==='boss'?bosses[g.world].name+' đã tới!':'Đợt lớn đang tới!')}
-   else if(e.type==='guard'){tone(notes.guard);say('Pet canh làn đã lao ra. Làn này không còn ai canh.')}
+   else if(e.type==='guard'){tone(notes.guard);say('Pet đã lao ra cứu làn. Làn này không còn ai canh'+(offRoad(g.mode)?'.':', màn này mất một sao.'),4)}
    else if(e.type==='drop'){tone(notes.drop);say('Nhận một giọt sao. Dùng cho cây bạn cần nhất.')}
    else if(e.type==='omen'){tone(392,.16,784,.04);say(bosses[g.world].name+' đang nhắm các ô đỏ!'+(paired()&&!g.charge?' Dùng Pet che chở cặp cây.':''),rule.warn)}
    else if(e.type==='shelter'){if(g.time-quiet>.05){quiet=g.time;tone('pet:play',plan.pet.id,5)}}
@@ -678,6 +694,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    else leave()
   }else if(screen==='home')onBack();
   else if(screen==='album'&&plan)team();
+  else if(screen==='team'&&(held??wanted)!==null)keepTeam();
   else home()
  }
  box.onclick=e=>{
@@ -687,9 +704,10 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   if(d.world!==undefined){world=Number(d.world);tone('journey');home();return}
   if(d.hard!==undefined){hard=!!d.hard;if(hard&&hardOpen(state,state.hard.length))world=Math.min(worlds.length-1,Math.floor(state.hard.length/perWorld));tone('tab',hard?4:0);home();return}
   if(d.claim!==undefined){if(claimGoal(user,Number(d.claim))){tone('reward');save();refresh?.();goalList()}return}
-  if(d.part){part=d.part;tone('tab',1);turn();return}
+  if(d.part){part=d.part;tone('tab',1);turn();showPart();return}
   if(d.spy!==undefined){spy=/^\d$/.test(d.spy)?Number(d.spy):d.spy;tone('seed',1);foeNote();return}
   if(d.deck!==undefined){tone('seed',2);chooseSlot(Number(d.deck));return}
+  if(d.swap!==undefined){tone('seed',3);swapIn(Number(d.swap));return}
   if(d.tab){tab=d.tab;picked=tab==='plants'?8:tab==='charms'?0:'nibble';tone('tab',1);album();return}
   if(d.card!==undefined){
    picked=tab!=='foes'||/^\d$/.test(d.card)?Number(d.card):d.card;
@@ -723,6 +741,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   }
   switch(d.do){
    case 'back':tone('back');back();break;
+   case 'keep':tone('back');keepTeam();break;
    case 'endless':tone('modes');prepare({level:0,mode:'endless'});break;
    case 'daily':tone('modes');prepare(dailyPlan(gameDate()));break;
    case 'trek':tone('modes');g=null;prepare(trip||trekPlan(Math.floor(Math.random()*2**30),0,Math.floor(state.wins.length/perWorld)));break;

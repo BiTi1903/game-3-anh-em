@@ -6,7 +6,7 @@ const detail={
  gem:'<path d="M1 9l5-6h12l5 6-11 13Z" stroke="#142f79" stroke-width="2" fill="#079aff"/><path d="M1 9l5-6h12l5 6z" fill="#88ffff"/><path d="M7 9l5-6 5 6-5 13Z" fill="#22e1ff"/><path d="M7 9h10l-5-6zm-6 0h6L6 3z" fill="#edffff"/><path d="M17 9h6L12 22z" fill="#1764ec"/>',
  crown:'<path d="M2 6l5 4 5-7 5 7 5-4-3 13H5Z" fill="#ffe337" stroke="#ffa308" stroke-width="1.7"/><path d="M5 16h14" stroke="#f99700" stroke-width="2"/><path d="M10 11l2-3 2 3-2 3z" fill="#ff6924"/>'
 };
-export const ic=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+(detail[k]||'<path d="'+icons[k]+'" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(['next','prev','check','pause','plus'].includes(k)?3.6:2.35)+'"/>')+'</svg>';
+export const ic=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+(detail[k]||'<path d="'+icons[k]+'" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>')+'</svg>';
 export const item=i=>'<span class="item" style="--pos:'+(i%2*100)+'% '+(i>1?100:0)+'%"></span>';
 export function face(i){return '<span class="face" style="--color:'+colors[i]+'"><canvas data-face="'+i+'" width="190" height="190"></canvas></span>'}
 const cache=new Map();

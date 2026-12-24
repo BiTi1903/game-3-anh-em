@@ -2,6 +2,24 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Áp dụng bản review thiết kế: chữ, nút, khung và lời trong game (PR 50)
+
+Làm hết sáu phần của bản review, trên nền PR 49. Không đổi giá, thời gian, phần thưởng, chỉ số quái hay cấu trúc bản lưu. Mọi con số trong lời mới đều đọc từ luật hiện hành nên vẫn sửa được trong admin.
+
+- **Phông chữ**: hai tệp Nunito tĩnh thay bằng `nunito-variable.woff2` (thêm `nunito-ext.woff2` cho ký tự hiếm, chỉ tải khi cần). Tên cũ `Text` đã bỏ. Titan chỉ còn ở tên đảo, tên trùm và lúc đặc biệt. Cỡ chữ theo vai trò: 18 px cho tên, 16 px cho nút chính, 15 px cho lời dẫn, 13 px cho số và thời gian. Không còn chữ dưới 12 px ở 20 màn đã đo, trước đó là 28% đến 42% trên các cỡ điện thoại.
+- **Một ngôn ngữ cho mọi bảng** (`public/panels.css` là tệp mới, nạp sau cùng): màu vàng chỉ dành cho việc chính trong nhóm, danh sách ngang hàng dùng nút nhạt, thẻ đã chọn có nền bạc hà và dấu tích, tab gạch chân xanh, mục đang mở ở thanh dưới có nền sáng, cảnh báo dùng chữ màu gạch kèm biểu tượng, đỏ đậm chỉ cho bán cá. Lệnh chung dùng một bộ biểu tượng nét 2 px, một kiểu viền bàn phím.
+- **Bảng chia món**: tên bé, món ăn, XP nhận được, món dùng và số còn lại, cảnh báo hết món. Chỉ danh sách cuộn, cảnh báo và nút luôn trong tầm nhìn ở 568 × 320.
+- **Hồ sơ Pet**: tên, cấp, XP và thanh tiến độ ở đầu, ba tab Chăm sóc, Gắn bó, Kỹ năng.
+- **Khay gieo hạt**: hạt là thẻ có thời gian và điểm, hạt đang gieo có dấu tích. Vẫn một chạm là gieo.
+- **Cửa hàng cá**: chọn cá trước, nút "Mua cá hề · 5 ngọc" và "Sau khi mua còn 141 ngọc" ở dưới.
+- **Chuẩn bị trận**: chỉ "Vào vườn" màu vàng. Chạm một ô trong đội thì cây thay hiện ngay trong khung đó. Mục tiêu "Không dùng lượt cứu làn" được giải thích ở lần đầu.
+- **Đảo Mây, Đảo Pet, San Hô, sảnh**: trợ thủ có hàng riêng, đồng hồ chi tiết chỉ ở chậu đang chọn, "Sạch 100%" được ưu tiên khi thiếu chỗ, cấp đảo nằm dưới tên đảo.
+- **Lời trong game**: sửa theo bảng gợi ý, ví dụ "Nâng đảo", "Cho 8 bé ăn thêm", "3 củ → 1 phần ăn", "Còn 20 cá đói", "7 giờ 59 phút".
+- **Chạm hai lần**: bữa ăn, lên cấp bằng món ăn, mua cá và đổi cây chỉ trừ một lần.
+- Kiểm thử: `lint`, 223 bài luật, `check-islands`, `check-guard`, `check-release-ui`, `check-welcome-film`, `check-ui`. Thêm bài giữ mốc 12 px, bài đọc thời gian thành lời, bài chạm hai lần và bài đổi cây tại chỗ. Vài bài cũ sửa theo nhãn và thao tác mới. So trước sau 20 màn ở năm cỡ 320 × 568, 390 × 844, 568 × 320, 844 × 390, 1440 × 900.
+- Gộp với PR 51: giữ vị trí nhà kính mới. Biển ở màn thấp ghi cả mục tiêu, ví dụ "8-10 · Hạ Vua Giông", và canh theo mép phải để không tràn màn 568 × 320.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, cỡ chữ lớn của máy, mạng tải phông chậm, và bài thử 3 giây với 5 người mới mà bản review đề nghị. Không thay APK.
+
 ## 24/12/2026 · Sảnh: nhà kính không còn bị nút che (PR 51)
 
 Trên màn ngang (máy tính và điện thoại xoay ngang), nút "Chơi chung", "Chọn trò", "Tạo phòng" đè lên biển nhà kính và mái nhà chồng lên nhãn Đảo San Hô. Sửa trong `public/lobby-home.css`.

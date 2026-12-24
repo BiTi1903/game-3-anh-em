@@ -11,6 +11,7 @@ import {suggestions,recover} from './collection.js';
 import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js';
 import {symbol} from './symbols.js';
 import {items,selected,choose,access} from './wardrobe.js';
+import {glyph} from './scene-ui.js';
 import {ic,names} from './art.js';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
@@ -154,7 +155,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  function chooseOption(title,options,current,apply){
   const menu=document.createElement('dialog');
   menu.className='wardOptions';menu.setAttribute('aria-label',title);
-  menu.innerHTML='<header><b>'+title+'</b><button aria-label="Đóng">×</button></header><div></div>';
+  menu.innerHTML='<header><b>'+title+'</b><button aria-label="Đóng">'+glyph('close')+'</button></header><div></div>';
   const grid=menu.lastElementChild;
   for(const [value,name] of options){
    const option=document.createElement('button');
@@ -213,7 +214,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
  function syncAction(){
   const buy=$('.wardBuy');
   if(viewOnly){
-   buy.innerHTML='<strong>Xem mẫu '+(hero?'nam':'nữ')+'</strong>'+btn('previewHero',0,'‹ Về nhân vật');
+   buy.innerHTML='<strong>Xem mẫu '+(hero?'nam':'nữ')+'</strong>'+btn('previewHero',0,glyph('back')+'Về nhân vật');
    return
   }
   const active=$('#swatch10 button.set:not([hidden])');
