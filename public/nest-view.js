@@ -164,7 +164,7 @@ const skinWord={w:'Giấy dán',f:'Sàn',r:'',o:'',g:'Mặt đất'};
 const skinName=key=>(skinWord[key[0]]?skinWord[key[0]]+' ':'')+skinOf(key).name.replace(/^./,c=>skinWord[key[0]]?c.toLowerCase():c);
 function nobles(state,who){
  const stars=starsOf(state.jobs);
- return '<p class="nsNote">Khách quý khó tính và cho bạn tự sửa nhà. Bù lại, mỗi đơn tặng một mẫu đẹp <b>không cửa hàng nào bán</b>. Bạn đang có <b>'+stars+' sao</b> từ mọi đơn.</p>'+ranks.map((r,n)=>{
+ return '<p class="nsNote">Khách quý khó tính và có yêu cầu riêng. Bù lại, mỗi đơn tặng một mẫu đẹp <b>không cửa hàng nào bán</b>. Bạn đang có <b>'+stars+' sao</b> từ mọi đơn.</p>'+ranks.map((r,n)=>{
   const list=ordersOf(n),done=list.filter(k=>state.jobs[k]).length,open=rankOpen(n,state.level,state.jobs),pay=payOf(vipJobs[list[0]-everyday-1]);
   const head='<header><span><b>'+r.name+'</b><small>'+(open?money(pay.gold)+' vàng, '+pay.xp+' EXP mỗi đơn, thêm '+money(pay.starGold)+' vàng mỗi sao':list.length+' đơn khó')+'</small></span><i>'+(open?done+'/'+list.length:icon('lock'))+'</i></header>';
   if(!open&&!done)return '<section class="nsRank shut" style="--ink:'+r.ink[1]+';--pale:'+r.ink[0]+'">'+head+'<div class="nsAsk">'+
@@ -173,7 +173,7 @@ function nobles(state,who){
   return '<section class="nsRank" style="--ink:'+r.ink[1]+';--pale:'+r.ink[0]+'">'+head+'<ul class="nsJobs">'+list.map((k,at)=>{
    const j=jobs[k-1],got=state.jobs[k]||0,ready=orderOpen(k,state.level,state.jobs),half=ready&&hasDraft(who,k-1);
    return '<li class="'+(got?'did':ready?'now':'wait')+'">'+petFace(j.who)+'<div><b>'+j.name+'</b>'+(ready&&!got?'<p>'+j.say+'</p>':'')+'<small>'+(got?starRow(got):ready?icon('gift')+skinName(j.skin):icon('lock')+(open?'Sau đơn “'+jobs[list[at-1]-1].name+'”':'Chưa đủ điều kiện'))+'</small></div>'+skinArt(j.skin)+
-    (ready?'<button data-job="'+(k-1)+'"'+(got?'':' class="go"')+'>'+(half?'Làm tiếp':got>2?'Xem lại':got?'Thêm sao':'Nhận')+'</button>':'')+'</li>'}).join('')+'</ul></section>'
+    (ready?'<button data-job="'+(k-1)+'"'+(got?'':' class="go"')+'>'+(half?'Làm tiếp':got>2?'Làm lại':got?'Thêm sao':'Nhận')+'</button>':'')+'</li>'}).join('')+'</ul></section>'
  }).join('')
 }
 const amount=(n,unit)=>money(n)+(unit==='%'?'%':'');

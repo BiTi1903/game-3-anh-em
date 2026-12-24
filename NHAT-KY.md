@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Tổ Ấm: Khách quý, 24 đơn khó và 42 mẫu hoàn thiện hiếm (PR 54)
+
+Chủ game muốn thêm đồ xịn mở khóa khó hơn, mở dần dần, đồ đẹp nằm ở mốc khó, và chạy thêm một luồng song song với Kho báu. PR này nối vào nhánh của PR 53, chưa lên game thật.
+
+- **Khách quý** là tab mới trong Đơn khách, có sáu hạng, mỗi hạng bốn đơn: Khách phương xa (nhà cấp 4, 20 sao), sành điệu (cấp 5, 34 sao), kỳ lạ (cấp 6, 48 sao), quyền quý (cấp 7, 62 sao), hoàng gia (cấp 8, 78 sao), thần tiên (cấp 9, 95 sao). Trong một hạng, xong đơn này mới mở đơn sau. Hạng chưa mở cho xem trước quà và điều kiện.
+- **Yêu cầu riêng**: 20 kiểu, ví dụ chia đủ phòng có cửa riêng, đèn chiếu 85% sàn, chừa lối đi, ghế sát lò sưởi, đèn hai bên giường, cây ngoài sân, giường trên gác, giới hạn vàng hoặc số món, không lặp đồ, đủ màu, đủ điểm ấm cúng. Hàng chữ trên phòng báo ngay còn thiếu gì. Từ hạng quyền quý, khách cho đập tường và xây thêm.
+- **42 mẫu hoàn thiện mới**: 15 giấy dán, 13 sàn, 5 mái (phủ tuyết, nhà kính, cung đình có rồng chầu, vòm vàng, bánh kem), 5 cửa (kính màu, tàu ngầm, nguyệt môn, trái tim, son đinh đồng), 4 mặt đất. 24 mẫu chỉ khách quý tặng, 18 mẫu bán từ nhà cấp 5 tới cấp 10. Dải ngân hà, đáy biển, dung nham, vòng phép sáng lên buổi tối. Tranh vẽ bằng mã trong `public/nest-patterns.js`.
+- **Phòng làm dở** của khách quý giữ trên máy đang chơi, mỗi người chơi tối đa sáu phòng trên một máy. Đơn chưa đủ 3 sao thì căn phòng vẫn còn để làm tiếp.
+- **Bảng chọn mẫu** dùng một ảnh vẽ sẵn (`public/art/nest-skins.webp`), trước đây máy phải vẽ từng mẫu lúc mở bảng. Thêm mẫu mới thì chạy `node scripts/build-nest-art.mjs build skins`.
+- **Khách quen hôm nay** chỉ chọn trong 24 đơn thường.
+- **Máy chủ** kiểm thứ tự mở đơn, cấp nhà, số sao, và không cho mua mẫu chỉ để tặng (`vipAllowed` trong `public/nest-vip.js`, `validNest`). Bản lưu không đổi cấu trúc, không có migration D1.
+- **Admin**: nhóm Tổ Ấm có thêm bậc và thưởng của khách quý, cách đo yêu cầu, và mọi con số của từng đơn.
+- Kiểm thử: `lint`, 40 bài phát hành, `check-release-ui` (6/6), 22 bài trong `tests/nest.test.mjs` và `tests/nest-orders.test.mjs`, 16 bài thao tác thật trong `scripts/check-nest.mjs` ở năm cỡ màn hình. Một người xây tự động (`tests/nest-builder.mjs`) đạt 3 sao ở cả 24 đơn, bằng đồ khách cho mượn và trong giới hạn của đơn.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, và độ khó có vừa sức người chơi thật không. Phòng làm dở chưa đồng bộ giữa hai máy. Không thay APK.
+
 ## 24/12/2026 · Tổ Ấm: Kho báu, 80 món hiếm mở dần theo mốc (PR 53)
 
 Chủ game muốn thêm nhiều đồ xịn, khó mở hơn, mở từng món một chứ không mở hết cùng lúc, đồ đẹp nằm ở mốc khó.
