@@ -31,7 +31,8 @@ test('A pantry holds bread and jam across saves, then a shipment spends both exa
  const before={farm:gardenState({stock:[0,2,0,0,0,0,2],harvests:6})};
  let user={...copy(before),_steps:[]};
  for(const i of [1,4])assert.ok(tend(user,0,'cook',i,0,now));
- const at=now+50000;
+ // Jam takes 30 s, then bread takes 24 s in the same oven.
+ const at=now+54000;
  assert.ok(tend(user,0,'take',0,0,at));
  user=copy(user);
  assert.equal(user.farm.goods[1],1);
@@ -185,9 +186,14 @@ test('Starting from an empty save has no archive, and milestones do not disappea
  assert.equal(reefMilestones(t),1);
  assert.ok(fishAction(user,'feed',0,{},now+300000));
  assert.equal(reefMilestones(t),3);
- assert.ok(fishAction(user,'buy',1,{},now+300000));
+ // Plain pellets pay 2 pearls a meal, so the third one affords a clownfish.
+ assert.ok(!fishAction(user,'buy',0,{},now+300000));
+ assert.ok(fishAction(user,'feed',0,{},now+600000));
+ assert.equal(reefMilestones(t),3);
+ assert.ok(fishAction(user,'buy',0,{},now+600000));
+ assert.equal(t.pearls,1);
  assert.equal(reefMilestones(t),7);
- assert.ok(await replay(null,user,now+300000));
+ assert.ok(await replay(null,user,now+600000));
  assert.equal(reefMilestones(aquarium({pearls:12})),11);
  assert.equal(reefMilestones(t,11),15);
  assert.equal(reefMilestones(aquarium({version:2,fish:[{id:1,key:0,meals:3},{id:0,key:1,meals:3}]})),31)

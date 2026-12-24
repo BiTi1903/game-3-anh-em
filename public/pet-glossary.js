@@ -2,7 +2,8 @@ import {art,farmIcon} from './farm-art.js';
 import {button} from './farm-controls.js';
 import {work} from './farm-numbers.js';
 import {petNames} from './pet-names.js';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost} from './farm.js';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js';
+import {trialProgress} from './pet-trials.js';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
@@ -43,6 +44,7 @@ export function glossary(f,open){
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
    ['Dùng trứng ánh kim','Hóa Ánh kim ngay, không cần mảnh.']]},
   {name:'Phần ăn',icon:art('food'),have:f.food,what:'Dùng để tiến hóa, nâng bậc Pet, đổi cám cho cá và đổi quà.',ways:[
+   ['Kho đầy thì sao','Kho chứa '+larder(f)+' phần. Quà dư được giữ lại, có chỗ là tự vào kho.'+(heldFood(f)?' Đang chờ '+heldFood(f)+' phần.':''),'mill'],
    ['Xay nông sản','Vào Xưởng, chọn nông sản để xay.','mill'],
    ['Giao việc cho Pet','Mỗi đảo có mức phần ăn tối đa cho một ca, từ '+range(habitats.map(h=>h.cap))+'.','islands']]},
   {name:'Ngọc cá',icon:chip('pearl'),what:'Dùng để xây công trình trên đảo, mua cá và mua cám.',ways:[
@@ -59,13 +61,23 @@ export function glossary(f,open){
 }
 export const wordPlaces=['islands','trips','orders','quests','mill'];
 
+// The resident that can join an island soonest, and how far the player is. The
+// species stays a secret until its egg hatches.
+function nextResident(f,area){
+ const egg=eggs.filter(e=>homeFor(e.pet)===area&&!f.hatched.includes(e.pet)).sort((a,b)=>a.need-b.need)[0];
+ if(!egg)return 'Ấp thêm trứng của đảo này';
+ if(f.nest&&eggs[f.nest.index]===egg)return 'Bé kế tiếp đang ấp';
+ const steps=[...(egg.need?[points(Math.min(f.harvests,egg.need))+'/'+points(egg.need)+' điểm vườn']:[]),
+  ...trialProgress(f,egg.pet).map(t=>t.value+'/'+t.goal+' '+t.label.toLowerCase())];
+ return 'Bé kế tiếp: '+(steps.join(' · ')||'ấp được ngay')
+}
 // The upgrade sheet of one island: what it gives now, then what the next level
 // asks for. It says nothing about what later levels hold.
 export function islandSheet(f,area,{rank,top,cost,jobs,residents,rate,most,slots},perk){
  const {cap}=habitats[area],faster=lodging.faster[rank-1];
  const row=(icon,label,value,note='')=>'<li><span class="wordIcon">'+icon+'</span><span><b>'+label+'</b>'+(note?'<small>'+note+'</small>':'')+'</span><strong>'+value+'</strong></li>';
  const now=[
-  rate?row(art('star'),'Đảo sinh sao',rate+' sao / '+spell(lodging.minutes),'Chứa tối đa '+most+' sao'):
+  rate?row(art('star'),'Đảo sinh sao',rate+' sao / '+spell(lodging.minutes),'Đầy sau '+spell(lodging.minutes*lodging.cycles)+' · Tối đa '+most+' sao'):
    row(art('star'),'Đảo sinh sao','Chưa có','Nâng đảo để có thêm nguồn sao này'),
   row(farmIcon(1),'Chỗ xây công trình',slots+' ô'),
   row(art('food'),'Phần ăn mỗi ca làm','Tối đa '+cap,'Cho mỗi Pet đi làm'),
@@ -79,7 +91,7 @@ export function islandSheet(f,area,{rank,top,cost,jobs,residents,rate,most,slots
  };
  return '<div class="islandPlan"><section><h3>Đảo đang có</h3><ul>'+now+'</ul></section><section>'+
   (top?'<p class="planTop">✦ Đảo đã ở cấp cao nhất</p>':'<h3>Cần có để lên cấp '+(rank+1)+'</h3><ul class="planNeeds">'+
-   need(f.layout[area].length,residents,'Pet sống trên đảo','Ấp thêm trứng của đảo này',['planEggs',area],'Ấp trứng ›')+
+   need(f.layout[area].length,residents,'Pet sống trên đảo',nextResident(f,area),['planEggs',area],'Ấp trứng ›')+
    (jobs?need(f.jobs,jobs,'Ca làm đã xong','Tính chung cả bốn đảo'):'')+
    need(f.stars,cost,'Sao','',['words',0],'Cách kiếm ›')+'</ul>')+'</section></div>'
 }

@@ -68,8 +68,9 @@ export const petDiet=id=>traits[id]?[traits[id].crop,...(alternate[id]==null?[]:
 
 export const eggs=[
  // Species, grade, garden points required, incubation cost in stars and time in
- // seconds, parents, parent level. These are the numbers the game uses.
- [1,0,0,0,48],[2,0,2,0,96],[3,0,3,2,144],[4,0,7,3,192],[5,1,25,5,324],[6,1,25,5,432,[1,2]],
+ // seconds, parents, parent level. These are the numbers the game uses. The
+ // first egg hatches within the first visit, so a new player meets the pet at once.
+ [1,0,0,0,10],[2,0,2,0,96],[3,0,3,2,144],[4,0,7,3,192],[5,1,25,5,324],[6,1,25,5,432,[1,2]],
  [7,1,55,6,504,[3,4]],[8,1,80,8,648,[4,5]],[9,1,80,8,756,[1,3]],[10,1,140,9,864,[2,7]],
  [11,1,320,12,1008,[7,10]],[12,2,680,8,864,[1,6],4],[13,2,1200,9,1080,[2,6],4],
  [14,2,4200,15,2160,[12,13],6],[15,2,7500,18,3024,[6,14],6],[16,1,500,14,1296,[3,9],4],
@@ -175,6 +176,8 @@ export function petSkill(id,level=1,awakened=false){
  return {kind,name,value,extra,tier,grade,gradeName:petGrades[grade],summary:skillText(kind,value,extra)}
 }
 
+// The same skill in two or three words, for an egg that is still a secret.
+export const skillRoles={grow:'Trồng nhanh',cook:'Nấu nhanh',order:'Thêm sao đơn hàng',lucky:'Cây đột biến',bounty:'Thêm phần ăn',water:'Tưới mau lớn',pearl:'Thêm ngọc cá',expedition:'Thám hiểm'};
 export function skillText(kind,value,extra=0){
  if(kind==='grow')return 'Giảm '+value+'% thời gian trồng cây';
  if(kind==='cook')return 'Nấu Xưởng & Ép nhanh hơn '+value+'%';

@@ -285,7 +285,7 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'.bar [data-reef=shop]');
  const unknown=p.locator('.reefItem:has([data-reef=buy][data-id="5"])');
  assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích/);
- assert.match(await unknown.innerText(),/Bí ẩn\s+Chưa gặp\s+216 ngọc/);
+ assert.match(await unknown.innerText(),/Bí ẩn\s+Loài mới(?! · thiếu)[\s\S]*216 ngọc/);
  assert.ok(await unknown.locator('button').isEnabled());
  assert.equal(await unknown.locator('.eggName[data-grade="1"],.unknownFish .specimen').count(),2);
  const sold=p.locator('.reefItem');

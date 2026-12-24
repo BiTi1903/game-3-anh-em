@@ -90,7 +90,8 @@ export function speciesPage(tank,id,btn){
   tank.reserve.filter(f=>f.id===id).map(f=>'<small>#'+(f.key+1)+' · Bể phụ</small>').join('')+
   owned.map(f=>btn('select','#'+(f.key+1)+' · '+formName(id,f.form),f.key)).join('')+'</div></section>'
 }
-export function progression(tank,f,btn,preview,free,library,dive){
+// `fold` tucks the upgrade away while the fish is hungry, so care comes first.
+export function progression(tank,f,btn,preview,free,library,dive,fold){
  const plan=fishUpgrade(tank,f);
  const shown=preview&&plan?plan.form:f.form;
  const steps='<div class="evoSteps" role="img" aria-label="Bậc '+(f.form+1)+' trên 5">'+
@@ -119,5 +120,6 @@ export function progression(tank,f,btn,preview,free,library,dive){
  return '<div class="portraitBay" data-tier="'+fishGrade(f.id)+'"><strong>'+gradeName(fishGrade(f.id),(f.rare?'✦ ':'')+species[f.id][0],true)+' · #'+(f.key+1)+'</strong>'+
   '<small>Cấp '+level(f)+' · '+(preview?'Thử ':'')+formName(f.id,shown)+(shown?' · +'+fishBonus({id:f.id,form:shown})+' ngọc/bữa':'')+'</small>'+
   portrait(f.id,shown,f.rare,f.mark)+(library?btn('species','Tra loài',f.id):'')+
-  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+card
+  (plan?btn('preview',preview?'‹ Hiện tại':'Xem thử ›'):'')+'</div>'+
+  (fold?'<details class="evoFold"><summary>'+(plan?'Nâng bậc · Bậc '+(f.form+1)+'/5'+(plan.available?' · Đủ điều kiện':''):'Bậc cao nhất')+'</summary>'+card+'</details>':card)
 }
