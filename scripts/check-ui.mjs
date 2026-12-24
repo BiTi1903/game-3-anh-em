@@ -258,7 +258,7 @@ try{
  await click('[data-reef=exit]');
  assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
  await click('[data-reef=exit]');
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===3);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===2);
  await click('#hobbies [data-act=fish]');
  await reachable('[data-reef=book]');
  await page.waitForSelector('.smudge[data-guided]');
@@ -376,7 +376,7 @@ try{
  const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
  await farm('plot',0);
  assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='empty'));
- assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/12s/);
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/46s/);
  await farm('seedGuide');
  await farm('seedPage',1);
  assert.equal(await page.locator('.seedGuide details:visible').count(),4);
@@ -566,7 +566,7 @@ try{
  await page.setViewportSize(gardenSize);
  // The swipe filled tier one. The next free pot is on the faster second tier.
  await farm('stepTier',1);await farm('plot',3);
- assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/10s/);
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/37s/);
  await farm('dismiss');
  await farm('tab',2);await farm('customer');
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
@@ -602,15 +602,16 @@ try{
  await page.evaluate(()=>window.anh3Back());
  await page.waitForSelector('#modal .skyFarm',{state:'hidden'});
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
- assert.equal(await page.locator('#profile progress').getAttribute('value'),'3');
+ // One EXP for the pet's meal, ten for that daily mission, six for the guest.
+ assert.equal(await page.locator('#profile progress').getAttribute('value'),'17');
  await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
  // The current meal timer lives in the status panel, separately from the three vitals.
  const vitals=page.locator('.fishCare [data-vital]');
  assert.equal(await vitals.count(),3);
  assert.ok((await vitals.allTextContents()).every(value=>/^\d+%$/.test(value)));
  const tip='.fishCare .careTip',initial=await page.innerText(tip);
- assert.match(initial,/Bữa sau · \d+:\d{2}/);
- await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+45000});
+ assert.match(initial,/Ăn Cám viên được sau \d+ giờ \d+ phút/);
+ await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60000});
  await page.waitForFunction(([q,value])=>document.querySelector(q).textContent!==value,[tip,initial]);
  assert.equal(await page.locator('[data-reef=showFish]').count(),2);
  await click('[data-reef=showFish][data-id="3"]');
@@ -618,14 +619,18 @@ try{
  assert.ok(await page.locator('.schoolJump button[data-id="0"]').isVisible());
  assert.ok(await page.locator('.schoolJump button[data-id="2"]').isVisible());
  await click('[data-reef=close]');
- await click('[data-reef=pantry]');await click('.dishList [data-reef=dish][data-id="1"]');await click('[data-reef=close]');
  const balances=()=>page.evaluate(()=>{
   const {farm,aquarium}=JSON.parse(localStorage.getItem('anh3.d1.local.v1'));
-  return [farm.food,aquarium.pearls,(aquarium.dirt||0)*3+(aquarium.silt||0),aquarium.fish.map(f=>f.meals),farm.nectar]
+  return [farm.food,aquarium.pearls,(aquarium.dirt||0)*3+(aquarium.silt||0),aquarium.fish.map(f=>f.meals),farm.nectar,aquarium.rations.stock[1]]
  });
+ // Each green pellet costs two portions from the garden.
+ const beforeTrade=await balances();
+ await click('[data-reef=pantry]');
+ for(let i=0;i<2;i++)await click('[data-reef=mix][data-id="1"]');
+ await click('[data-reef=close]');
  const beforeWater=await balances();
- assert.ok(beforeWater[0]>0);
- // Only a deliberate, stationary tap may use the enabled garden ration.
+ assert.deepEqual([beforeWater[0],beforeWater[5]],[beforeTrade[0]-4,2]);
+ // Only a deliberate, stationary tap may serve the chosen pellet.
  // Only one fish is hungry. Extra taps do not spend its food twice.
  const water=await aquarium.evaluate(el=>{
   const {left,top,width,height}=el.getBoundingClientRect();
@@ -641,6 +646,7 @@ try{
  await aquarium.press('Enter');
  assert.deepEqual(await balances(),beforeWater);
  await click('[data-reef=watch]');
+ await click('.dishPick [data-reef=dish][data-id="1"]');
  const glass=await aquarium.boundingBox();
  await touch('touchStart',[[glass.x+water.x,glass.y+water.y]]);
  await touch('touchMove',[[glass.x+water.x+50,glass.y+water.y]]);
@@ -650,8 +656,8 @@ try{
  await aquarium.tap({position:water});
  const afterWater=await balances();
  assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'true');
- assert.equal(afterWater[0],beforeWater[0]-2);
- assert.equal(afterWater[4],2,'Garden food must not take nectar by default');
+ assert.deepEqual([afterWater[0],afterWater[5]],[beforeWater[0],1]);
+ assert.equal(afterWater[4],2,'Feeding must not take nectar by default');
  assert.equal(afterWater[2],beforeWater[2]+1);
  assert.equal(afterWater[3].reduce((a,b)=>a+b),beforeWater[3].reduce((a,b)=>a+b)+2);
  // The transaction already committed. Navigation must work even if the
@@ -668,7 +674,7 @@ try{
  assert.equal(await page.locator('.specimens :not(.unseen)[data-tier] .unknownFish').count(),0);
  assert.equal(await page.locator('.specimens [data-tier]:not(.unseen)').count(),3);
  await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
- assert.match(await page.locator('[data-reef=breed]').innerText(),/24 ngọc/);
+ assert.match(await page.locator('[data-reef=breed]').innerText(),/29 ngọc/);
  await click('[data-reef=tip]');
  assert.match(await page.innerText('#reefTip'),/cấp 2/);
  await click('[data-reef=tip]');
@@ -710,7 +716,7 @@ try{
  const prePack=await balances();
  await click('[data-reef=pantry]');await click('[data-reef=pack]');
  assert.equal((await balances())[1],prePack[1]-10);
- assert.match(await page.locator('.feedSupply strong').innerText(),/15 viên cám/);
+ assert.match(await page.locator('.feedCard[data-grade="0"] .feedHead').innerText(),/^20\s+Cám viên/);
  await click('[data-reef=close]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');

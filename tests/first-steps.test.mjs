@@ -64,7 +64,7 @@ test('Reef hints respect cooldowns, point at a purchase and stop after a second 
   assert.ok(fishAction(user,'feed',0,{},later))
  }
  assert.equal(step(later),'shop');
- t.pearls=60;
+ t.pearls=61;
  assert.equal(fishAction(user,'buy',3,{},later),false);
  assert.ok(fishAction(user,'buy',1,{},later));
  assert.equal(step(later),undefined);

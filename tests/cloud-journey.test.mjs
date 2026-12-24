@@ -89,7 +89,7 @@ test('Recipe browsing picks only eligible parents, preserves markings and feedin
  let t=aquarium({version:2,pearls:600,rank:3,fish:[14,1,0,0].map((id,key)=>({id,key,meals:3,bond:key*20,mark:1}))},now);
  const parents=pairing(t,3);
  assert.deepEqual(parents.map(f=>f.key),[3,1]);
- assert.equal(breedPlan(...parents).cost,24);
+ assert.equal(breedPlan(...parents).cost,29);
  assert.ok(care(t,'breed',3,now,{mate:1}));
  const mark=t.egg.mark;
  t=aquarium(copy(t),now);
@@ -99,13 +99,16 @@ test('Recipe browsing picks only eligible parents, preserves markings and feedin
  assert.equal(pairing(t,3)[1],undefined);
  const f=t.fish[3];
  assert.ok(care(t,'feed',3,now));
- assert.equal(wait(f,now+12000),7188);
- assert.equal(condition(t,f,now+720000).hunger,2);
- assert.equal(condition(t,f,now+7200000).hunger,25);
+ // Plain pellets last an hour and the next one goes down after half of it.
+ const next=now+1800000;
+ assert.equal(wait(f,now+12000),1788);
+ assert.equal(wait(f,next),0);
+ assert.equal(condition(t,f,now+720000).hunger,20);
+ assert.equal(condition(t,f,next).hunger,50);
  assert.equal(mealBonus(t,f,now+300000),0);
- assert.ok(mealBonus(t,f,now+7200000)>=2);
- t.dirt=4;assert.ok(mealBonus(t,f,now+7200000)>=2);
- t.dirt=16;assert.equal(mealBonus(t,f,now+7200000),0)
+ assert.ok(mealBonus(t,f,next)>=2);
+ t.dirt=4;assert.ok(mealBonus(t,f,next)>=2);
+ t.dirt=16;assert.equal(mealBonus(t,f,next),0)
 });
 test('Survey unlocks scenery and transfers resources to the garden just once',()=>{
  const u=garden();
