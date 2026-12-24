@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,shelter,partners,progress,flags,hurt,whack,hidden,wet} from '../public/guard-rules.js';
-import {cols,rows,plants,foes,foeKeys,field,combos,charms,modeKeys,perWorld,levels,levelCount,levelMode,levelFoes,upgradeCost,worlds} from '../public/guard-data.js';
-import {guardState,settle,upgrade,validGuard,slots,has,dailyPlan,hardOpen,charmRoom,worn,goals,claimGoal} from '../public/guard-progress.js';
+import {create,place,dig,boost,callPet,collect,refuse,spawn,tick,choose,rating,shelter,partners,progress,flags,hurt,whack,hidden,wet,pack} from '../public/guard-rules.js';
+import {cols,rows,plants,foes,foeKeys,field,combos,charms,modeKeys,perWorld,levels,levelCount,levelMode,levelFoes,upgradeCost,worlds,forms,chapters,trek,petPowers} from '../public/guard-data.js';
+import {guardState,settle,upgrade,validGuard,slots,has,dailyPlan,hardOpen,charmRoom,worn,goals,claimGoal,shape,shaped,loan,trekPlan,trekGifts} from '../public/guard-progress.js';
 import {validEconomy} from '../worker/economy.js';
 import {mergeProgress} from '../public/save-merge.js';
 import {player} from '../public/player.js';
-import {defend,attempt,usualRank} from './fixtures/guard-bot.mjs';
+import {doorSign} from '../public/guard-door.js';
+import {defend,attempt,usualRank,journey,today} from './fixtures/guard-bot.mjs';
 import {withNumbers} from '../public/numbers.js';
 
 const step=(g,seconds)=>{for(let i=0;i<seconds*30;i++)tick(g,1/30)};
@@ -232,4 +233,70 @@ test('The cloud castle announces its wind and stages its two scenes',()=>{
  step(g,field.windLast);assert.equal(g.wind.way,0);assert.equal(g.wind.next,-1);
  const s=create({level:73});s.state='playing';s.wave=6;s.next=0;tick(s,1/30);
  const kite=s.current.units.findLast(u=>u.key==='kite'),witch=s.current.units.findLast(u=>u.key==='witch');assert.ok(Math.abs(kite.row-witch.row)>1)
+});
+test('Each shape of a plant has a match it is good at and a price for it',()=>{
+ const field=(type,shapes,foes,seconds,{col=1,rowsUsed=[2]}={})=>{
+  const g=lawn({level:51,team:[type],shapes,mode:'plain'});g.tide=null;
+  for(const r of rowsUsed){g.sun=9999;g.cards[0].cool=0;assert.ok(place(g,r*cols+col,0))}
+  const sent=foes.map(([key,row,x])=>spawn(g,key,row,x));step(g,seconds);
+  return {g,sent,left:sent.reduce((n,e)=>n+Math.max(0,e.hp)+e.armor+e.shield,0)}
+ };
+ const best=(type,foes,seconds,more)=>{
+  const all=[[],...forms.flatMap((f,i)=>f.plant===type?[[i]]:[])].map(s=>field(type,s,foes,seconds,more).left);
+  return all.indexOf(Math.min(...all))
+ };
+ // Carrot: two in a file, one close by, one far away.
+ assert.equal(best(0,[['bear',2,7.4],['bear',2,7.9]],8),1);assert.equal(best(0,[['bear',2,5]],8),2);assert.equal(field(0,[3],[['bear',2,8]],4).left,field(0,[],[],0).left+field(8,[],[['bear',2,8]],0).left);
+ // Phoenix: a wide beam for three lanes, a strong one for a giant.
+ assert.equal(best(14,[1,2,3].map(r=>['bear',r,7]),9),1);assert.equal(best(14,[['giant',2,8]],6),2);
+ // Lotus: one lane is pushed much further, the other shape reaches three and slows.
+ const x=(shapes,row)=>field(11,shapes,[['bear',2,3],['bear',row===2?0:row,3]],1.6).sent;
+ assert.ok(x([0],2)[0].x>x([],2)[0].x+.4);assert.ok(x([0],1)[1].x<3);assert.ok(x([1],1)[1].x>3);assert.ok(x([1],1)[1].slow>0);assert.equal(x([],1)[1].slow,0);
+ // Pumpkin: thorns hurt what bites, stone lasts longer and comes back later.
+ const wall=s=>field(2,s,[['nibble',2,2.2]],3);
+ assert.ok(wall([4]).left<wall([]).left);assert.ok(wall([4]).g.grid[2*cols+1].max<wall([]).g.grid[2*cols+1].max);
+ assert.ok(wall([5]).g.grid[2*cols+1].max>wall([]).g.grid[2*cols+1].max);assert.ok(wall([5]).g.cards[0].max>wall([]).g.cards[0].max)
+});
+test('Shapes are free to change once a boss is beaten, and saves from older pages pass',()=>{
+ const user=player({hero:0});user.guard=guardState({wins:Array(49).fill(1)});
+ assert.equal(shape(user,11,0),false);user.guard.wins.push(1);
+ assert.ok(shape(user,11,0));assert.ok(shape(user,11,1));assert.deepEqual(user.guard.forms,[1]);assert.equal(shape(user,0,2),false);assert.equal(shape(user,11,4),false);
+ assert.deepEqual(shaped(user.guard),[1]);assert.deepEqual(guardState({forms:[3,0,2,1,77]}).forms,[0,3]);
+ const prev=structuredClone(user),old=structuredClone(user);
+ assert.ok(validGuard(user,prev,0));delete old.guard.forms;delete old.guard.trek;assert.ok(validGuard(old,prev,0));
+ old.guard.forms=[1,0];assert.equal(validGuard(old,prev,0),false);
+ assert.ok(shape(user,11,null));assert.deepEqual(user.guard.forms,[])
+});
+test('A new plant is lent at the usual rank of the team, for its first level only',()=>{
+ const s=guardState({wins:[1,1,1],ranks:[4,1,3,1,1,1,1,3,4]});
+ assert.deepEqual(loan(s,3,[8,0,2,1]),{id:1,rank:4});assert.equal(loan(s,2,[8,0,2]),null);
+ s.wins.push(1);assert.equal(loan(s,3,[8,0,2,1]),null);
+ assert.equal(loan(guardState({wins:[1,1,1]}),3,[8,0,2]),null)
+});
+test('The challenge of the day is the same for everyone and the plain player can win most of them',()=>{
+ const plan=dailyPlan('2026-12-24');assert.equal(new Set(plan.ranks).size,1);assert.ok(petPowers[plan.kind]);
+ let won=0;for(let d=10;d<20;d++)won+=today('2027-02-'+d).state==='won';
+ assert.ok(won>=7,won+' of 10')
+});
+test('An expedition carries pets, stars and gifts along and pays what the server accepts',()=>{
+ const user=player({hero:0});user.guard=guardState({wins:Array(20).fill(1)});let prev=structuredClone(user);
+ for(let leg=0;leg<trek.legs;leg++){
+  const plan=trekPlan(7,leg,2),g=create({...plan,team:[0,8]});assert.equal(g.waves,trek.waves);
+  g.state='won';g.chest=leg>0;
+  const gift=settle(user,g);assert.equal(gift.leg,leg+1);assert.equal(!!gift.end,leg===trek.legs-1);
+  assert.ok(validEconomy(user,prev,60000),'leg '+leg);prev=structuredClone(user)
+ }
+ assert.equal(user.guard.trek,trek.legs);assert.equal(new Set(Array.from({length:trek.legs},(_,i)=>trekPlan(7,i).level)).size,trek.legs);
+ const g=create({...trekPlan(7),team:[0]});g.guards[1]=false;g.stars=2;g.picks=['dmg'];choose(g,0);
+ const next=create({...trekPlan(7,1),team:[0],carry:pack(g)});assert.equal(next.guards[1],false);assert.equal(next.stars,2);assert.equal(next.mods.dmg,g.mods.dmg);
+ const gifts=trekGifts(g);assert.equal(new Set(gifts).size,3);assert.equal(gifts[2],'chest');
+ // Better plants get further.
+ const far=(rank,wins)=>[3,1000,1997,2994].reduce((n,s)=>n+journey(s,{rank,wins}),0);
+ assert.ok(far(1,20)>=4);assert.ok(far(8,80)>far(1,80))
+});
+test('The greenhouse names the next level, its aim and the next prize',()=>{
+ const at=n=>doorSign({guard:{wins:Array(n).fill(1)}});
+ assert.deepEqual(at(42),{title:'Tiếp tục 5-3',goal:'Cứu ba bông hoa',gift:'Qua 5-10: Còi cứu hộ',lit:3});
+ assert.equal(doorSign({}).title,'Chơi màn 1-1');assert.equal(at(80).gift,'');assert.equal(chapters.length,worlds.length);
+ for(let i=0;i<80;i++)assert.ok(at(i).goal)
 });

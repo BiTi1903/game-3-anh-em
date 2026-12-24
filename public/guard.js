@@ -1,6 +1,6 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf} from './guard-data.js';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack} from './guard-rules.js';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal} from './guard-progress.js';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,free as offRoad,trek,chapters,chest} from './guard-data.js';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js';
 import {guardPay as pay} from './guard-pay.js';
 import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js';
 import {petGrades,petSkill} from './pet-traits.js';
@@ -30,6 +30,7 @@ const icons={
  fog:svg('<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 7q4-3 8 0t10 0M3 13q4-3 8 0t10 0M3 19q4-3 8 0t10 0"/>'),
  keep:svg('<path fill="currentColor" d="M12 2q3 3 2 6 4-1 6 2-2 4-6 3-1 4-2 9-1-5-2-9-4 1-6-3 2-3 6-2-1-3 2-6"/>'),
  whack:svg('<path fill="currentColor" d="M3 3h13v8H3zM8 11h4v10H8z" transform="rotate(20 12 12)"/>'),
+ trek:svg('<path fill="currentColor" d="M3 21V2h3l13 2-4 5 4 5-13 1v6zM17 16h4v5h-9l2-3z"/>'),
  cup:svg('<path fill="currentColor" d="M6 2h12v2h4v4q0 4-5 5-1 3-4 3v3h4v3H7v-3h4v-3q-3 0-4-3-5-1-5-5V4h4zm0 4H4v2q0 2 2 3zm12 0v5q2-1 2-3V6z"/>'),
  check:svg('<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m4 13 5 5L20 6"/>'),
  back:svg('<path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="m15 4-8 8 8 8"/>')
@@ -54,9 +55,11 @@ const petIcon=id=>'<i class="gdPet" style="background-position:'+(id-1)%7/.06+'%
 // The road through a garden: across a wide screen, up and down a tall one.
 const wide=Array.from({length:perWorld},(_,i)=>[.065+i*.0967,.67+Math.sin(i*1.25+.4)*.16]);
 const tall=Array.from({length:perWorld},(_,i)=>{const row=Math.floor(i/3),x=i%3;return i===9?[.5,.31]:[(row%2?2-x:x)*.33+.17,.89-row*.19+Math.sin(i*2)*.02]});
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const landmark=i=>'<img src="art/guard-mark'+i+'.webp" alt="" width="100" height="100">';
 let double=false,pictures;
 
-export function openTable({root,user,save,refresh,tone,toast,onBack}){
+export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  const box=document.createElement('div');
  box.className='guard';root.replaceChildren(box);
  let state=user.guard=guardState(user.guard);
@@ -127,10 +130,11 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    }).join('')+'</div>'+
    '<section class="gdMap'+(hard?' hard':'')+'"><canvas aria-hidden="true"></canvas><p class="gdRule">'+worlds[world].rule+'</p>'+
    '<div role="group" class="gdHard" aria-label="Độ khó"><button data-hard="" aria-pressed="'+!hard+'">Thường</button><button data-hard="1" aria-pressed="'+hard+'"'+(cleared?'':' disabled')+'>'+(cleared?icons.crown:icons.lock)+'Khó</button></div>'+
-   Array.from({length:perWorld},(_,i)=>node(i)).join('')+'</section>'+
+   Array.from({length:perWorld},(_,i)=>node(i)).join('')+'<button data-do="story" class="gdPlace'+(cleared?' on':'')+'" aria-label="Truyện: '+chapters[world].place+(cleared?', đã sáng lại':', đang tắt đèn')+'">'+landmark(world)+'<span>'+chapters[world].place+'</span></button></section>'+
    '<button class="gdGo gdPlay" data-'+(go&&!again?'level="'+goal+'"':'do="endless"')+(go||again?'':' disabled')+'>'+(again?'Vào Vườn vô tận':go?'Chơi màn '+levelName(goal)+(hard?' Khó':''):goal<levelCount?'Hạ trùm vườn '+(Math.floor(goal/perWorld)+1)+' để mở tiếp':'Đã qua mọi màn Khó')+prize+'</button>'+
    '<div class="gdModes"><button data-do="endless"'+(reach>=5?'':' disabled')+'>'+icons.endless+'<span>Vô tận<small>'+(reach<5?'Qua màn 1-5':user.guardBest?'Kỷ lục '+user.guardBest:'Trụ thật lâu')+'</small></span></button>'+
    '<button data-do="daily"'+(reach>=3?'':' disabled')+'>'+icons.daily+'<span>Thử thách<small>'+(reach<3?'Qua màn 1-3':today?'Đã nhận quà':'Có quà mới')+'</small></span></button>'+
+   '<button data-do="trek"'+(reach>=trek.open?'':' disabled')+'>'+icons.trek+'<span>Viễn chinh<small>'+(reach<trek.open?'Qua màn '+levelName(trek.open-1):trip?'Đang ở chặng '+(trip.leg+1):state.trek?'Xa nhất '+state.trek+'/'+trek.legs:trek.legs+' chặng liền')+'</small></span></button>'+
    '<button data-do="album">'+icons.book+'<span>Sổ tay<small>Nâng cấp cây</small></span></button>'+
    '<button data-do="goals">'+icons.cup+'<span>Thành tựu<small>'+(ready?ready+' quà':state.goals.length+'/'+goals.length)+'</small></span>'+(ready?'<em>'+ready+'</em>':'')+'</button></div>');
   find('.gdWorlds [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
@@ -156,6 +160,16 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   show('goals',head('Thành tựu',wallet())+'<div class="gdGoals"><p>Mỗi thành tựu tặng '+pay.goalSeeds+' hạt giống, '+pay.goalGold+' vàng và '+pay.goal+' EXP.</p><ul>'+rows.map(r=>r.html).join('')+'</ul></div>')
  }
 
+ // Eight places on the island, lit again one by one.
+ function story(){
+  const lit=Math.floor(state.wins.length/perWorld);
+  show('story',head('Chuyện trên đảo','<span class="gdChip">'+lit+'/'+chapters.length+' sáng đèn</span>')+'<div class="gdStory">'+chapters.map((c,i)=>{
+   const open=state.wins.length>=i*perWorld;
+   return '<article class="'+(i<lit?'on':'')+'">'+landmark(i)+'<p><b>'+(open?c.place:'Chưa tới')+'</b><br>'+(i<lit?c.after:open?c.before:'Đi hết '+worlds[i-1].name+' để nghe tiếp.')+'</p></article>'
+  }).join('')+'</div>');
+  find('.gdStory article:not(.on)')?.scrollIntoView({block:'nearest'})
+ }
+
  // Before a match: who comes, who plants, which pet helps.
  const usable=i=>has(state,i)&&!(plan.mode==='stock'&&plants[i].kind==='sun');
  function defaultTeam(){
@@ -166,8 +180,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
  }
  // Some levels lend a pet with the right skill to a player who has none.
  function lent(){
-  const kind=['endless','daily'].includes(plan.mode)?null:sceneOf(plan.level).lend;
-  if(!kind||owned.some(p=>p.kind===kind))return null;
+  const kind=plan.kind||(offRoad(plan.mode)?null:sceneOf(plan.level).lend);
+  if(!kind||!plan.kind&&owned.some(p=>p.kind===kind))return null;
   for(let id=1;id<=49;id++){const skill=petSkill(id,1,false);if(skill?.kind===kind)return {id,name:'Pet cho mượn',kind,grade:skill.grade,power:1,lent:true}}
   return null
  }
@@ -177,44 +191,73 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   if(plan.mode==='cart')plan.team=plants.map((_,i)=>i).filter(i=>has(state,i)&&i!==8&&i!==13);
   if(plan.mode==='roll')plan.team=[2];
   if(!plan.fixed)plan.team=defaultTeam();
-  plan.pets=[...owned,lent()].filter(Boolean);
-  plan.pet=owned.find(p=>p.id===state.pet)||owned[0];
+  plan.loan=plan.fixed||offRoad(plan.mode)||plan.hard?null:loan(state,plan.level,plan.team);
+  const extra=lent();
+  plan.pets=plan.kind?[extra]:[...owned,extra].filter(Boolean);
+  plan.pet=plan.kind?extra:owned.find(p=>p.id===state.pet)||owned[0];
   spy=null;part='plants';
   // Nothing to choose yet, so the very first level starts at once.
   if(plan.level===0&&plan.mode==='plain'&&!plan.hard&&!state.wins.length)start();else team()
  }
+ // Everything the rules need for the planned match. The challenge of the day is
+ // the same for all: no upgrades, charms or shapes of one's own.
+ const levels=()=>plan.ranks||state.ranks.map((n,i)=>plan.loan?.id===i?Math.max(n,plan.loan.rank):n);
+ const wearing=()=>plan.mode==='daily'?[]:worn(state);
+ const shapes=()=>plan.mode==='daily'?[]:shaped(state);
+ function ready(){
+  const {level,mode,seed,team,pet,leg,grade,carry}=plan,g=create({level,mode,seed,team,pet,leg,grade,carry,levels:levels(),hard:!!plan.hard,kit:wearing(),shapes:shapes()});
+  if(plan.gift){g.picks=[plan.gift];choose(g,0);g.state='ready'}
+  return g
+ }
+ const shapeOf=i=>forms[shapes().find(id=>forms[id].plant===i)];
  const starGoals=(lines,met)=>'<ul class="gdAims">'+lines.map((text,i)=>'<li'+(met?.[i]?' class="on"':'')+'>'+icons.star+text+'</li>').join('')+'</ul>';
  const aims=mode=>mode==='whack'?['Hết giờ mà vẫn còn củ',"Mất ít hơn "+Math.ceil(rule.whackLives*.75)+' củ','Mất không quá '+rule.lost+' củ']:['Giữ được vườn','Không Pet canh làn nào phải lao ra','Mất không quá '+rule.lost+' cây'];
  function pairs(){
   return combos.filter(c=>c.pair.every(i=>plan.team.includes(i)))
  }
- let part='plants',held=null,wanted=null,spy=null;
+ let part='plants',held=null,wanted=null,spy=null,trip=null;
  function team(){
   state=guardState(user.guard);held=wanted=null;
-  const mode=plan.mode,land=Math.floor(plan.level/perWorld),boss=mode==='boss'?bosses[land]:null,room=slots(state),where=worlds[land],free=mode==='endless'||mode==='daily';
-  const seen=mode==='whack'?['mole']:mode==='endless'?Object.keys(foes).filter(k=>k!=='mini'):create({...plan,levels:state.ranks}).pool;
-  const title=free?modes[mode].name:'Màn '+levelName(plan.level)+(plan.hard?' Khó':'');
-  const note=boss||mode==='plain'?where.rule:modes[mode].text,wearing=worn(state),places=charmRoom(state);
+  const mode=plan.mode,land=Math.floor(plan.level/perWorld),boss=mode==='boss'?bosses[land]:null,room=slots(state),where=worlds[land],free=offRoad(mode);
+  const seen=mode==='whack'?['mole']:mode==='endless'?Object.keys(foes).filter(k=>k!=='mini'):ready().pool;
+  const title=mode==='trek'?'Chặng '+(plan.leg+1)+'/'+trek.legs:free?modes[mode].name:'Màn '+levelName(plan.level)+(plan.hard?' Khó':'');
+  const note=boss||mode==='plain'?where.rule:modes[mode].text,kit=wearing(),places=charmRoom(state),options=['roll','daily','whack'].includes(mode)?[]:forms.map((f,i)=>i).filter(i=>i%2===0&&formOpen(state,i)&&has(state,forms[i].plant));
+  const parts=[['plants','Cây'],...(options.length?[['shapes','Dạng']]:[]),...(mode==='daily'?[]:[['charms','Bùa <span id="gdKitCount">'+kit.length+'/'+places+'</span>']]),['pets','Pet']];
+  if(!parts.some(p=>p[0]===part))part='plants';
   const fresh=k=>foes[k]?.from===plan.level&&!free&&plan.level>0;
   spy??=boss?land:seen.find(fresh)??seen.at(-1);
   const look=(k,name)=>'<button data-spy="'+k+'" aria-pressed="'+(k===spy)+'" aria-label="'+name+(fresh(k)?', mới':'')+'">'+foeArt(k)+(fresh(k)?'<em>Mới</em>':'')+'</button>';
-  show('team',head(title,wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+' <b id="gdBudget"></b></p>'+
+  show('team',head(title,mode==='daily'?'':wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+' <b id="gdBudget"></b></p>'+(mode==='trek'?trail():'')+
    '<div role="group" class="gdFoes" aria-label="'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'">'+(boss?look(land,boss.name):'')+seen.map(k=>look(k,foes[k].name)).join('')+'</div><div class="gdTip" id="gdTip" aria-live="polite"></div>'+
    (free?'':starGoals(aims(mode)))+'</section>'+
-   (mode==='whack'?'':'<section class="gdSquad"><div role="group" class="gdTabs" aria-label="Chuẩn bị">'+[['plants','Cây'],['charms','Bùa <span id="gdKitCount">'+wearing.length+'/'+places+'</span>'],['pets','Pet']].map(([k,name])=>'<button data-part="'+k+'" aria-pressed="'+(part===k)+'">'+name+'</button>').join('')+'</div>'+
+   (mode==='whack'?'':'<section class="gdSquad"><div role="group" class="gdTabs" aria-label="Chuẩn bị" style="--k:'+parts.length+'">'+parts.map(([k,name])=>'<button data-part="'+k+'" aria-pressed="'+(part===k)+'">'+name+'</button>').join('')+'</div>'+
    '<div data-panel="plants"><div class="gdPick">'+
    (plan.fixed?plan.team:plants.map((_,i)=>i).sort((a,b)=>has(state,b)-has(state,a)||(plants[a].kind!=='sun')-(plants[b].kind!=='sun')||plants[a].after-plants[b].after)).map(i=>{
     const open=plan.fixed||has(state,i),can=plan.fixed||usable(i),p=plants[i];
     return '<button data-pick="'+i+'" data-role="'+roles[p.kind]+'" aria-pressed="'+plan.team.includes(i)+'"'+(can&&!plan.fixed?'':' disabled')+(plan.fixed?' class="fixed"':'')+' aria-label="'+(open?p.name+', '+p.role+(can?', '+p.cost+' nắng':', nghỉ ở màn này'):'Mở khi qua màn '+levelName(p.after))+'">'+
-     (open?plantArt(i)+'<b>'+p.name+'</b><small>'+(can?p.role:'Nghỉ màn này')+'</small>'+(['cart','roll'].includes(mode)?'':'<i class="gdCost">'+icons.sun+p.cost+'</i>'):icons.lock+'<small>Màn '+levelName(p.after)+'</small>')+'</button>'
+     (open?plantArt(i)+'<b>'+p.name+'</b><small>'+(can?plan.loan?.id===i?'Mượn cấp '+plan.loan.rank:p.role:'Nghỉ màn này')+'</small>'+(['cart','roll'].includes(mode)?'':'<i class="gdCost">'+icons.sun+p.cost+'</i>'):icons.lock+'<small>Màn '+levelName(p.after)+'</small>')+'</button>'
    }).join('')+'</div><p class="gdNote" id="gdPairs"></p>'+(plan.fixed||room>7?'':'<p class="gdNote">Đủ '+slotGoals[room-6]+' sao để mở thêm một ô cây.</p>')+'</div>'+
-   '<div data-panel="charms">'+(places?'<div class="gdCharms">'+charms.map((c,i)=>hasCharm(state,i)?'<button data-charm="'+i+'" aria-pressed="'+wearing.includes(i)+'">'+charmIcons[c.key]+'<span><b>'+c.name+'</b><small>'+c.text(c.value)+'</small></span></button>':'').join('')+'</div>':'')+
+   (options.length?'<div data-panel="shapes"></div>':'')+'<div data-panel="charms">'+(places?'<div class="gdCharms">'+charms.map((c,i)=>hasCharm(state,i)?'<button data-charm="'+i+'" aria-pressed="'+kit.includes(i)+'">'+charmIcons[c.key]+'<span><b>'+c.name+'</b><small>'+c.text(c.value)+'</small></span></button>':'').join('')+'</div>':'')+
    (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+'</div>'+
    '<div data-panel="pets"><div class="gdPets">'+plan.pets.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+(p.lent?'<em>Mượn</em>':'')+'</button>').join('')+'</div>'+
    '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+'</div>'+
    (plan.fixed?'':'<div class="gdTray"><p id="gdSay" role="status"></p><div role="group" class="gdDeck" aria-label="Đội đang mang" style="--m:'+room+'"></div></div>')+'<button data-do="start" class="gdGo">Vào vườn</button>');
   foeNote();find('.gdFoes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+  if(options.length)shapeList();
   if(mode!=='whack'){petNote();squadNote();turn()}
+ }
+ // Two shapes and the plain plant side by side, free to change.
+ function shapeList(){
+  const on=shapes(),pick=(plant,id,name,text,now)=>'<button data-form="'+id+'" data-of="'+plant+'" aria-pressed="'+now+'"><b>'+name+'</b><small>'+text+'</small></button>';
+  find('[data-panel=shapes]').innerHTML='<p class="gdNote">Đổi miễn phí trước mỗi trận.</p>'+forms.map((f,i)=>i%2||!formOpen(state,i)||!has(state,f.plant)?'':
+   '<div role="group" class="gdShape" aria-label="Dạng của '+plants[f.plant].name+'">'+plantArt(f.plant)+pick(f.plant,'',plants[f.plant].name,'Dạng gốc. '+plants[f.plant].text,!on.includes(i)&&!on.includes(i+1))+[i,i+1].map(id=>pick(f.plant,id,forms[id].name,forms[id].text,on.includes(id))).join('')+'</div>').join('');
+  paintPictures()
+ }
+ // The gardens of the trip and what is carried along.
+ function trail(){
+  const c=plan.carry,name=k=>perks.find(p=>p.key===k)?.name;
+  return '<ol class="gdTrail" aria-label="Đường đi">'+Array.from({length:trek.legs},(_,i)=>{const w=trekPlan(plan.trip,i,plan.grade).level/perWorld;return '<li class="'+(i<plan.leg?'done':i===plan.leg?'now':'')+'"'+(i===plan.leg?' aria-current="step"':'')+' aria-label="Chặng '+(i+1)+': '+worlds[w].name+'">'+landArt(w)+'<b>'+(i+1)+'</b></li>'}).join('')+'</ol>'+
+   (c?'<p class="gdNote">Mang theo: '+c.guards.filter(Boolean).length+'/5 Pet canh làn, '+c.stars+' giọt sao'+[...c.taken,plan.gift].filter(k=>name(k)&&!['bag','gift','guard'].includes(k)).map(k=>', '+name(k)).join('')+'.'+(plan.gift==='chest'?' Thắng chặng này nhận thêm '+pay.trekChest+' hạt giống.':'')+'</p>':'')
  }
  function turn(){
   for(const el of box.querySelectorAll('[data-panel]'))el.hidden=el.dataset.panel!==part;
@@ -228,21 +271,22 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   for(const el of box.querySelectorAll('[data-spy]'))el.setAttribute('aria-pressed',el.dataset.spy===String(spy));
   paintPictures()
  }
- const plantLine=i=>{const p=plants[i];return '<b>'+p.name+'</b> · '+p.cost+' nắng · hồi '+String(p.cool).replace('.',',')+' giây. '+p.text};
+ const plantLine=i=>{const p=plants[i];return '<b>'+p.name+'</b> · '+p.cost+' nắng · hồi '+String(p.cool).replace('.',',')+' giây. '+(shapeOf(i)?'<b>'+shapeOf(i).name+':</b> '+shapeOf(i).text:p.text)+(plan.loan?.id===i?' <b>Cho mượn cấp '+plan.loan.rank+' ở màn này.</b>':'')};
  function squadNote(line){
   const list=pairs();
   find('#gdPairs').innerHTML=list.length?list.map(c=>'<b>'+c.name+':</b> '+plants[c.pair[0]].name+' cạnh '+plants[c.pair[1]].name+' '+comboWords[c.key]+' '+c.value+'%.').join('<br>'):'Trồng hai cây hợp nhau cạnh nhau sẽ mạnh hơn. Xem mục Hợp sức trong Sổ tay.';
-  if(!['cart','roll'].includes(plan.mode))find('#gdBudget').textContent=(plan.mode==='stock'?'Tổng cộng ':'Nắng lúc đầu: ')+create({...plan,levels:state.ranks,kit:worn(state)}).sun+(plan.mode==='stock'?' nắng.':'.');
+  if(!['cart','roll'].includes(plan.mode))find('#gdBudget').textContent=(plan.mode==='stock'?'Tổng cộng ':'Nắng lúc đầu: ')+ready().sun+(plan.mode==='stock'?' nắng.':'.');
   if(plan.fixed)return;
   for(const el of box.querySelectorAll('[data-pick]'))el.setAttribute('aria-pressed',plan.team.includes(Number(el.dataset.pick)));
   const room=slots(state);
-  find('#gdSay').innerHTML=line||'Đội '+plan.team.length+'/'+room+'. Chạm một thẻ ở đây rồi chọn cây khác để thay.';
+  find('#gdSay').innerHTML=line||(plan.loan?'Cây mới <b>'+plants[plan.loan.id].name+'</b> được mượn cấp '+plan.loan.rank+' ở màn này để bạn thử. ':'')+'Đội '+plan.team.length+'/'+room+'. Chạm một thẻ ở đây rồi chọn cây khác để thay.';
   find('.gdDeck').innerHTML=Array.from({length:room},(_,i)=>{
    const id=plan.team[i];
-   return id===undefined?'<i></i>':'<button data-deck="'+i+'" data-role="'+roles[plants[id].kind]+'" aria-pressed="'+(held===i)+'" aria-label="'+(wanted===null?'':'Thay ')+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+'<b>'+plants[id].cost+'</b></button>'
+   return id===undefined?'<i></i>':'<button data-deck="'+i+'" data-role="'+roles[plants[id].kind]+'" aria-pressed="'+(held===i)+'" aria-label="'+(wanted===null?'':'Thay ')+plants[id].name+', '+plants[id].cost+' nắng">'+plantArt(id)+(shapeOf(id)?mark(id):'')+'<b>'+plants[id].cost+'</b></button>'
   }).join('');
   find('.gdDeck').classList.toggle('ask',wanted!==null);paintPictures()
  }
+ const mark=i=>'<i class="gdMark'+(forms.indexOf(shapeOf(i))%2?' b':'')+'"></i>';
  function choosePlant(id){
   const at=plan.team.indexOf(id);
   if(at>=0){plan.team=plan.team.filter(i=>i!==id);held=wanted=null;return squadNote('Đã bỏ <b>'+plants[id].name+'</b> ra khỏi đội.')}
@@ -287,20 +331,19 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    const f=foes[k]||bosses[k];
    el.innerHTML=foeArt(k)+'<div><h3>'+f.name+'</h3><p>'+f.text+'</p><dl><dt>Máu</dt><dd>'+f.hp+'</dd>'+(f.armor?'<dt>Giáp</dt><dd>'+f.armor+'</dd>':'')+(f.shield?'<dt>Khiên</dt><dd>'+f.shield+'</dd>':'')+(f.speed?'<dt>Tốc độ</dt><dd>'+(f.speed>.4?'Nhanh':f.speed>.24?'Vừa':f.speed>.15?'Chậm':'Rất chậm')+'</dd>':'')+'</dl></div>'
   }else{
-   const p=plants[k],n=state.ranks[k],price=upgradeCost[n],power=levelPower(n);
+   const both=forms.filter(f=>f.plant===k),p=plants[k],n=state.ranks[k],price=upgradeCost[n],power=levelPower(n);
    const stat=(label,v,next)=>'<dt>'+label+'</dt><dd>'+Math.round(v*power)+(n<topLevel?'<small> → '+Math.round(v*levelPower(n+1))+'</small>':'')+(next||'')+'</dd>';
    el.innerHTML=plantArt(k)+'<div><h3>'+p.name+' <span class="gdRank">Cấp '+n+'</span></h3><p>'+p.text+(p.star?' <b>Giọt sao:</b> '+p.star:'')+'</p><dl><dt>Giá</dt><dd>'+p.cost+' nắng</dd><dt>Hồi thẻ</dt><dd>'+p.cool+' giây</dd>'+
     (p.dmg?stat(p.kind==='heal'?'Hồi máu':'Sát thương',p.dmg):'')+(p.sun&&p.kind==='sun'?stat('Nắng',p.sun):'')+(p.kind==='bomb'?'':stat('Máu',p.hp))+'</dl>'+
-    (n<topLevel?'<button data-do="upgrade" class="gdGo"'+(state.seeds>=price?'':' disabled')+'>Nâng cấp '+icons.seed+price+'</button>'+(state.seeds<price?'<small>Còn thiếu '+(price-state.seeds)+' hạt giống. Qua màn để nhận thêm.</small>':''):'<small>Đã đạt cấp cao nhất.</small>')+'</div>'
+    (n<topLevel?'<button data-do="upgrade" class="gdGo"'+(state.seeds>=price?'':' disabled')+'>Nâng cấp '+icons.seed+price+'</button>'+(state.seeds<price?'<small>Còn thiếu '+(price-state.seeds)+' hạt giống. Qua màn để nhận thêm.</small>':''):'<small>Đã đạt cấp cao nhất.</small>')+(both.length?'<small>Hai dạng: '+both.map(f=>f.name).join(', ')+'. '+(formOpen(state,forms.indexOf(both[0]))?'Đổi miễn phí ở mục Dạng khi chọn đội.':'Thắng '+formGoals[forms.indexOf(both[0])>>1]+' màn để mở.')+'</small>':'')+'</div>'
   }
   paintPictures()
  }
 
  // One match on screen.
  function start(){
-  const settings={level:plan.level,mode:plan.mode,seed:plan.seed,team:plan.team,levels:state.ranks,pet:plan.pet,hard:!!plan.hard,kit:worn(state)};
-  if(plan.mode==='endless')settings.seed=Math.floor(Math.random()*2**31);
-  g=create(settings);
+  if(plan.mode==='endless')plan.seed=Math.floor(Math.random()*2**31);
+  trip=null;g=ready();
   // A stock level leaves the sunflower at home, the saved team keeps it.
   const kept=plan.mode==='stock'?state.team.filter(i=>!usable(i)):[];
   user.guard={...guardState(user.guard),...(plan.fixed?{}:{team:[...kept,...plan.team].slice(0,slots(state))}),...(plan.pet.lent?{}:{pet:plan.pet.id})};
@@ -343,7 +386,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(tool==='pet')return 'Chạm một cặp cây sáng để che chở, hoặc chạm Pet lần nữa: '+petPowers[plan.pet.kind].name;
    if(tool==='dig')return 'Chạm cây để nhổ và lấy lại nửa số nắng';
    if(tool==='star')return 'Chạm một cây để tung đòn mạnh nhất';
-   if(tool!==null&&g.cards[tool])return plants[g.cards[tool].id].name+': '+plants[g.cards[tool].id].text;
+   if(tool!==null&&g.cards[tool])return (shapeOf(g.cards[tool].id)||plants[g.cards[tool].id]).name+': '+(shapeOf(g.cards[tool].id)||plants[g.cards[tool].id]).text;
    return g.stars?'Bạn có giọt sao. Chạm nút sao rồi chạm một cây':'Kéo thẻ cây vào vườn, hoặc chạm thẻ rồi chạm ô'
   }
   function pick(next){tool=tool===next?null:next;hintUntil=0;panel(true)}
@@ -363,7 +406,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    if(key!==cardKey){
     cardKey=key;if(typeof tool==='number'&&!g.cards[tool])tool=null;
     cardBox.style.setProperty('--n',g.cart||g.cards.length>6?4:3);cardBox.style.setProperty('--m',Math.max(6,g.cards.length));
-    cardBox.innerHTML=g.cards.map((c,i)=>'<button data-slot="'+i+'" data-role="'+roles[plants[c.id].kind]+'" class="'+(c.big?'big':'')+'" aria-label="'+(c.big?'Bí nổ':plants[c.id].name)+(g.cart?'':', '+plants[c.id].cost+' nắng')+'">'+plantArt(c.id)+(g.cart?'':'<b>'+icons.sun+plants[c.id].cost+'</b>')+'<em></em></button>').join('');
+    cardBox.innerHTML=g.cards.map((c,i)=>'<button data-slot="'+i+'" data-role="'+roles[plants[c.id].kind]+'" class="'+(c.big?'big':'')+'" aria-label="'+(c.big?'Bí nổ':plants[c.id].name)+(g.cart?'':', '+plants[c.id].cost+' nắng')+'">'+plantArt(c.id)+(shapeOf(c.id)?mark(c.id):'')+(g.cart?'':'<b>'+icons.sun+plants[c.id].cost+'</b>')+'<em></em></button>').join('');
     paintPictures();force=true
    }
    [...cardBox.children].forEach((el,i)=>{
@@ -456,13 +499,15 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
   function pause(){
    if(g.state!=='playing')return;
    g.state='paused';
-   curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button><button data-do="again">Chơi lại từ đầu</button><button data-do="quit">Rời vườn</button>')
+   curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
   }
   // Something new gets a word before the match: a garden or a way to
   // play. New foes are shown earlier, while the team is chosen.
   function intro(){
-   if(plan.hard||!plan.level||plan.mode==='endless'||plan.mode==='daily'||state.wins[plan.level])return false;
-   const parts=[],land=worlds[g.world];
+   if(plan.hard||!plan.level||offRoad(plan.mode)||state.wins[plan.level])return false;
+   const parts=[],land=worlds[g.world],tale=plan.level===1?0:plan.level%perWorld===0?g.world:-1;
+   // Level 1-1 starts at once, so the first chapter waits for 1-2.
+   if(tale>=0)parts.push([petIcon(plan.pet.id),chapters[tale].place,chapters[tale].before]);
    if(plan.level%perWorld===0)parts.push(['<canvas data-land="'+g.world+'" aria-hidden="true"></canvas>','Vườn mới: '+land.name,land.rule]);
    if(!['plain','boss'].includes(g.mode)&&Array.from({length:plan.level},(_,i)=>i).every(i=>levelMode(i)!==g.mode))parts.push(['<i>'+icons[g.mode]+'</i>',modes[g.mode].name,modes[g.mode].text]);
    if(plan.level+1===rule.eliteFrom)parts.push([foeArt('nibble'),'Quái tinh anh','Đội vương miện, dẫn đầu đợt lớn: '+Object.values(elites).join(', ').toLowerCase()+'. Hạ được sẽ rơi giọt sao.']);
@@ -479,6 +524,15 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    const f=foes[g.culprit],best=f?.beat.filter(usable).slice(0,2).map(i=>plants[i].name).join(' hoặc ');
    return (f?'<b>'+f.name+'</b>':'Quái')+(g.flowerLost?' đã phá bông hoa ở làn ':' lọt qua làn ')+((g.breach??0)+1)+'.'+(f?' '+f.text:'')+(best&&!plan.fixed?' Thử '+best+'.':'')
   }
+  // The day's own best stays on this device: fewer plants lost, then faster.
+  function dayBest(){
+   const now={day:gameDate(),lost:g.lostPlants,time:Math.round(g.time)};let old;
+   try{old=JSON.parse(localStorage.getItem('guardDay'))}catch{}
+   if(old?.day!==now.day)old=null;
+   const better=!old||now.lost<old.lost||now.lost===old.lost&&now.time<old.time,best=better?now:old;
+   if(better)try{localStorage.setItem('guardDay',JSON.stringify(now))}catch{}
+   return '<p class="gdNote">'+(better&&old?'Tốt hơn lần trước. ':'')+'Tốt nhất hôm nay: '+clock(best.time)+', mất '+best.lost+' cây. Cả nhà cùng vườn, cùng cây và cùng Pet nên so được với nhau.</p>'
+  }
   function finish(){
    const gift=settle(user,g,gameDate()),won=g.state==='won';
    if(won||gift.waves>4)advanceTasks(user,{play:1});
@@ -488,16 +542,23 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    save();refresh?.();
    tone(won||gift.best?'arenaWin':'arenaEnd');
    const paid=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
-   const more=won&&Number.isInteger(plan.level)&&!['daily','endless'].includes(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
+   const more=won&&Number.isInteger(plan.level)&&!offRoad(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
    const swap=!won&&!plan.fixed&&g.mode!=='endless'&&state.wins.length>0;
-   curtain('<h2>'+(g.mode==='endless'?gift.best?'Kỷ lục mới!':'Hết lượt':won?'Giữ vườn thành công!':g.mode==='whack'?'Chuột lấy hết củ rồi':g.flowerLost?'Mất một bông hoa quý':'Quái đã vào nhà')+'</h2>'+
-    (g.mode==='endless'?'<p>Trụ được <b>'+gift.waves+' đợt</b>, hạ '+g.kills+' quái. Kỷ lục: '+(user.guardBest||0)+' đợt.</p>':
-     won?(g.mode==='daily'?'<p>'+(gift.first?'Đã nhận quà hôm nay.':'Quà hôm nay đã nhận trước đó.')+'</p>':starRow(rating(g))+starGoals(aims(g.mode),[true,calm(g),g.lostPlants<=rule.lost])):
+   const boss=gift.first&&g.mode==='boss'&&!plan.hard?g.world:-1,learnt=boss<0?-1:formGoals.indexOf(state.wins.length),trekking=g.mode==='trek',going=trekking&&won&&!gift.end;
+   if(going)trip={...trekPlan(plan.trip,plan.leg+1,plan.grade),carry:pack(g),gifts:trekGifts(g)};
+   const title=trekking?gift.end?'Hết chuyến Viễn chinh!':won?'Qua chặng '+gift.leg+'/'+trek.legs:'Dừng ở chặng '+(plan.leg+1):boss>=0?chapters[boss].place+' sáng lại rồi!':'';
+   const told=trekking?won?'<p>'+(going?'Chọn một món mang sang '+worlds[trip.level/perWorld].name+'.':'Bạn đã đi qua cả '+trek.legs+' khu vườn trong một chuyến.')+'</p>':'<p>'+blame()+'</p>':
+    boss>=0?'<div class="gdLit">'+landmark(boss)+starRow(rating(g))+'</div><div class="gdNew">'+petIcon(plan.pet.id)+'<p>'+chapters[boss].after+'</p></div>'+
+     (learnt>=0?'<div class="gdNew">'+plantArt(forms[learnt*2].plant)+'<p><b>Dạng mới: '+forms[learnt*2].name+' và '+forms[learnt*2+1].name+'</b><br>Đổi miễn phí ở mục Dạng khi chọn đội.</p></div>':''):'';
+   curtain('<h2>'+(title?title:g.mode==='endless'?gift.best?'Kỷ lục mới!':'Hết lượt':won?'Giữ vườn thành công!':g.mode==='whack'?'Chuột lấy hết củ rồi':g.flowerLost?'Mất một bông hoa quý':'Quái đã vào nhà')+'</h2>'+
+    (told?told:g.mode==='endless'?'<p>Trụ được <b>'+gift.waves+' đợt</b>, hạ '+g.kills+' quái. Kỷ lục: '+(user.guardBest||0)+' đợt.</p>':
+     won?(g.mode==='daily'?'<p>'+'Giữ vườn trong <b>'+clock(g.time)+'</b>, mất <b>'+g.lostPlants+' cây</b>. '+(gift.first?'Đã nhận quà hôm nay.':'Quà hôm nay đã nhận trước đó.')+'</p>'+dayBest():starRow(rating(g))+starGoals(aims(g.mode),[true,calm(g),g.lostPlants<=rule.lost])):
      '<p>'+(g.mode==='whack'?'Chuột đội nồi cần gõ hai lần. Nhìn thanh màu cam để biết con nào sắp chạy.':blame())+'</p>')+
     (gift.plant!==null?'<div class="gdNew">'+plantArt(gift.plant)+'<p><b>Cây mới: '+plants[gift.plant].name+'</b><br>'+plants[gift.plant].text+'</p></div>':'')+
     (gift.charm!==null?'<div class="gdNew"><i>'+charmIcons[charms[gift.charm].key]+'</i><p><b>Bùa mới: '+charms[gift.charm].name+'</b><br>'+charms[gift.charm].text(charms[gift.charm].value)+'</p></div>':'')+
     (gift.slot?'<p><b>Mở thêm một ô cây!</b></p>':'')+(paid?'<div class="gdPay">'+paid+'</div>':'')+
-    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+(swap?'<button data-do="retry" class="gdGo">Đổi đội rồi thử lại</button>':'')+'<button data-do="again"'+(more||swap?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>')+'<button data-do="quit">Bản đồ</button>')
+    (going?'<div class="gdPerks">'+trip.gifts.map((k,i)=>{const p=k==='chest'?{name:chest.name,text:'Thắng chặng tới nhận thêm '+pay.trekChest+' hạt giống.'}:perks.find(p=>p.key===k);return '<button data-perk="'+i+'"><b>'+p.name+'</b><small>'+p.text+'</small></button>'}).join('')+'</div>':trekking?'<button data-do="trek" class="gdGo">Đi chuyến mới</button>'+(won?'':'<button data-do="album">Nâng cấp cây</button>'):
+    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+(swap?'<button data-do="retry" class="gdGo">Đổi đội rồi thử lại</button>':'')+'<button data-do="again"'+(more||swap?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>'))+'<button data-do="quit">Bản đồ</button>')
   }
   function use(cell){
    if(g.state!=='playing'||cell<0)return;
@@ -627,6 +688,10 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    const id=Number(d.pick);
    tone('seed',plan.team.includes(id)?0:3);choosePlant(id);return
   }
+  if(d.form!==undefined){
+   if(!shape(user,Number(d.of),d.form===''?null:Number(d.form)))return;
+   state=guardState(user.guard);save();tone('improve');shapeList();squadNote();return
+  }
   if(d.charm!==undefined){
    const id=Number(d.charm),kit=worn(state),on=kit.includes(id);
    if(!on&&kit.length>=charmRoom(state)){toast('Tháo một bùa ra trước nhé.');return}
@@ -638,6 +703,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    for(const el of box.querySelectorAll('[data-pet]'))el.setAttribute('aria-pressed',el===b);
    tone('pet:play',plan.pet.id,5);petNote();return
   }
+  if(d.perk!==undefined&&g.mode==='trek'){tone('unlock');trip.gift=trip.gifts[d.perk];g=null;prepare(trip);return}
   if(d.perk!==undefined){tone('unlock');choose(g,Number(d.perk));play.run();return}
   if(d.slot!==undefined||d.tool){
    if(performance.now()-(play.tools.dragged||0)<350)return;
@@ -647,6 +713,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
    case 'back':tone('back');back();break;
    case 'endless':tone('modes');prepare({level:0,mode:'endless'});break;
    case 'daily':tone('modes');prepare(dailyPlan(gameDate()));break;
+   case 'trek':tone('modes');g=null;prepare(trip||trekPlan(Math.floor(Math.random()*2**30),0,Math.floor(state.wins.length/perWorld)));break;
+   case 'story':tone('guide');story();break;
    case 'album':tone('guide');picked=8;tab='plants';if(screen!=='team')plan=null;album();break;
    case 'goals':tone('guide');goalList();break;
    case 'upgrade':
@@ -670,5 +738,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack}){
  };
  box.oncontextmenu=e=>e.preventDefault();
  home();
+ // The greenhouse in the lobby leads to the level that is still to win.
+ if(direct&&state.wins.length<levelCount)prepare(nextPlan(state.wins.length));
  return {back,stop(){alive=false;stopPlay?.();cancelAnimationFrame(frame);box.remove()}}
 }

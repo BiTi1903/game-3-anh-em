@@ -91,8 +91,20 @@ export async function enterIsland(user,sendRoom){
    if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(b.dataset.act)+'</span>');
    else if(!sealed)tag?.remove()
   }
+  drawGreenhouse();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
+ }
+ // The greenhouse stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
+ // the tables of that game, so it is filled in a moment later.
+ async function drawGreenhouse(){
+  const door=$('#greenhouse');
+  door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
+  if(door.hidden)return;
+  const {doorSign}=await import('./guard-door.js'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  door.lastElementChild.innerHTML='<b>'+title+'</b><small>'+goal+'</small>'+(gift?'<small class="gift">'+gift+'</small>':'');
+  door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
+  mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
  const locked=key=>{
   if(isOpen(user,key))return false;
@@ -749,7 +761,7 @@ export async function enterIsland(user,sendRoom){
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
    const onBack=()=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
  }
@@ -759,7 +771,7 @@ export async function enterIsland(user,sendRoom){
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
-  guard:()=>openSide(()=>import("./guard.js")),
+  guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
@@ -842,7 +854,7 @@ export async function enterIsland(user,sendRoom){
   const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
   if(offline&&['invite','create','join','groupPhoto','duel','joinBooth','makeBooth'].includes(b.dataset.act)){toast('Tính năng này cần bản online.');return}
   const a=b.dataset.act;
-  if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze'})[a]||a))return;
+  if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
   if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||mode==='modes')handlers.journey();return}

@@ -360,7 +360,7 @@ function bulkChange(form){
 // them. The pictures and the player that tries a level come from the game.
 const garden={part:'levels',level:0,rank:0,hard:false,kit:null,art:null,results:new Map()};
 const gardenParts={levels:'Màn chơi',plants:'Cây',foes:'Quái & trùm',rules:'Luật & thưởng'};
-const gardenGroups={plants:['guardPlants','guardCombos','guardSlots'],foes:['guardFoes','guardBosses'],levels:['guardLevels']};
+const gardenGroups={plants:['guardPlants','guardForms','guardFormGoals','guardCombos','guardSlots'],foes:['guardFoes','guardBosses'],levels:['guardLevels']};
 function rowArt(g,f){
  const list=garden.art&&{'games.guardPlants':garden.art.plants,'games.guardFoes':garden.art.foes,'games.guardBosses':garden.art.bosses}[g.id];
  if(!list)return '';

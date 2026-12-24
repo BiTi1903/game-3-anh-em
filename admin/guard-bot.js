@@ -1,5 +1,6 @@
-import {create,tick,place,boost,callPet,refuse,choose,whack,rating} from '../public/guard-rules.js';
-import {plants,starPower,perWorld,levelMode} from '../public/guard-data.js';
+import {create,pack,tick,place,boost,callPet,refuse,choose,whack,rating} from '../public/guard-rules.js';
+import {plants,starPower,perWorld,levelMode,trek} from '../public/guard-data.js';
+import {dailyPlan,trekPlan,trekGifts} from '../public/guard-progress.js';
 // A plain player: sunflowers first, then shooters where the danger is, walls in
 // front and an apple for a crowd. It proves that a level can be won, was used to
 // balance all of them, and answers "Cho máy chơi thử" on the admin page. It is
@@ -15,11 +16,28 @@ export function defend(g,{reflex=.7,until=()=>false}={}){
 }
 const order=[8,2,0,7,12,10,5,1,4,3,14,6,11,9,13],early=[8,0,2,7,10,1,12,5,4,3,14,6,11,9,13];
 // The team a player has by then, with plants improved as far as `rank`.
-export function attempt(level,{rank=1,hard=false,kit=[]}={}){
+// `own` is a team to use in place of the usual one.
+export function attempt(level,{rank=1,hard=false,kit=[],shapes=[],own=[]}={}){
  const open=(level>26?order:early).filter(id=>plants[id].after<level),mode=levelMode(level);
- const team=mode==='cart'?open.filter(id=>id!==8&&id!==13):open.filter(id=>mode!=='stock'||plants[id].kind!=='sun').slice(0,level<9?6:level<25?7:8);
- const g=defend(create({level,team,hard,kit,levels:Array(plants.length).fill(rank),pet:{id:1,kind:'cook',power:1+level/100}}));
+ const team=own.length?own:mode==='cart'?open.filter(id=>id!==8&&id!==13):open.filter(id=>mode!=='stock'||plants[id].kind!=='sun').slice(0,level<9?6:level<25?7:8);
+ const g=defend(create({level,team,hard,kit,shapes,levels:Array(plants.length).fill(rank),pet:{id:1,kind:'cook',power:1+level/100}}));
  return {won:g.state==='won',stars:rating(g),time:g.time,wave:g.wave,waves:g.waves,lost:g.lostPlants,guards:g.guards.filter(Boolean).length,boss:g.boss?g.boss.hp/g.boss.max:0}
+}
+// A whole expedition. Returns how many legs were won.
+export function journey(seed,{rank=1,wins=80}={}){
+ const team=order.filter(id=>plants[id].after<wins).slice(0,7),levels=Array(plants.length).fill(rank);let carry,gift;
+ for(let leg=0;leg<trek.legs;leg++){
+  const g=create({...trekPlan(seed,leg,Math.floor(wins/perWorld)),team,levels,pet:{id:1,kind:'cook',power:1.3},carry});
+  if(gift){g.picks=[gift];choose(g,0)}
+  defend(g);
+  if(g.state!=='won')return leg;
+  carry=pack(g);[gift]=trekGifts(g)
+ }
+ return trek.legs
+}
+export function today(date){
+ const {ranks,kind,...plan}=dailyPlan(date);
+ return defend(create({...plan,levels:ranks,pet:{id:1,kind,power:1}}))
 }
 // Ranks a player has usually bought when they reach a level.
 export const usualRank=level=>1+Math.floor(level/perWorld*.75);
