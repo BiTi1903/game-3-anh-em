@@ -133,7 +133,8 @@ export function nestScene(canvas,{onCamera}={}){
    let show=it.f<lot.floors&&(view.out||it.f<=view.f);
    if(show&&!view.out&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&it.id!=='stairs')show=false;
    if(show&&q.kind==='w'&&it.n!==heldId&&it.f===view.f&&!view.out){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
-   if(show&&view.out&&q.kind==='c'&&!rooms[it.f]?.at(it.x,it.z)?.inside)show=true;
+   // Under a roof only the big pieces can be seen through a window.
+   if(show&&view.out&&(cpu||'trc'.includes(q.kind))&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
    b.visible=show
   }
   for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}

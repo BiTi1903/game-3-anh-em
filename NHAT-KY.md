@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Tổ Ấm: khu xây và trang trí nhà (PR 53)
+
+Chủ game muốn một trò xây nhà lớn riêng: tự do chỉnh, thiết kế, nâng cấp, nhiều đồ đẹp như Play Together. Làm thành khu mới trong game, mở từ ngôi nhà ngoài sảnh ở cấp 7. Người chơi có hồ sơ từ trước vào được ngay.
+
+- **Đồ trang trí**: 246 món 3D ở 14 nhóm, có góc Việt (chõng tre, xích lô, mâm cơm), Tết, Noel, sân vườn, hồ bơi. Mỗi món xoay, đổi 15 màu, đổi màu gỗ, phóng từ 50% đến 180%, chỉnh độ cao. Đồ nhỏ đứng trên bàn và đi theo bàn. Đèn bật tắt, ghế ngồi được, giường nằm được.
+- **Xây nhà**: kéo để vẽ phòng, tường và nền trên lưới 1 mét, 13 kiểu cửa và cửa sổ, 7 kiểu mái tự ôm theo tường, 3 tầng có cầu thang. Sửa tường không tốn vàng, hoàn tác được. Giấy dán và sàn mua một lần, dùng mãi.
+- **Nâng cấp**: 10 cấp từ Nhà nhỏ tới Cung điện mây. Điểm ấm cúng tính từ đồ, phòng đủ đồ, phòng cùng phong cách và giấy dán. Đồ nâng được tới 3 sao.
+- **Đơn khách**: 24 đơn, đồ cho mượn, trả vàng, EXP và một món quà. Mỗi ngày có một đơn làm lại được và một khách ghé tặng vàng.
+- **Thêm**: bốn thời điểm trong ngày, chụp ảnh, ba bản thiết kế đã lưu, thăm nhà bạn. Máy chủ chỉ gửi ngôi nhà, không gửi bản lưu.
+- **Máy chủ** kiểm giá đồ, giấy dán, sao, cấp nhà và quà của đơn trong `validNest`. Bản lưu có thêm mục `nest`, bản lưu cũ không phải đổi. Không có migration D1.
+- **Admin**: nhóm Tổ Ấm có giá, điểm, cấp mở của từng món, từng cấp nhà, phần thưởng, và công tắc bật tắt khu này.
+- **Máy yếu**: mức Thấp vẽ bằng CPU vẫn chơi được. Cung điện 428 món vẽ một khung khoảng 15 ms trên máy thử, lúc xoay sang góc mới có khung tới 90 ms. Đồ khuất dưới mái không vẽ.
+- Kiểm thử: `lint`, 40 bài phát hành, 13 bài mới trong `tests/nest.test.mjs`, 9 bài thao tác thật trong `scripts/check-nest.mjs` (`npm run test:ui:nest`) ở 320 × 568, 390 × 844, 667 × 375, 844 × 390, 1024 × 768, 1280 × 720. Vẫn đạt `check-release-ui`, `check-guard`, `check-islands`.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone, app Android, thăm nhà giữa hai tài khoản thật trên máy chủ thật, và mức giá có hợp với người chơi lâu ngày không. Không thay APK.
+
 ## 24/12/2026 · Sảnh: cửa vào Vườn Hộ Vệ là cổng không gian (PR 52)
 
 Chủ game thấy nhà kính xấu, muốn vẽ lại kiểu quái vật đấu cây và pet, làm thành cổng không gian.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
-import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,judge,jobRoom,openJobs,jobOfDay,shineCost,isDoor,stairStep} from '../public/nest-rules.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,judge,jobRoom,openJobs,jobOfDay,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
 import {validEconomy} from '../worker/economy.js';
@@ -153,6 +153,14 @@ test('The page loads the house and its styles in the right order',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.match(html,/<button id="nest" data-act="nest"/);
  assert.ok(html.indexOf('href="nest.css"')<html.indexOf('href="panels.css"'))
+});
+
+test('New stairs stand clear of walls in every starter home',()=>{
+ for(const p of packs){
+  const home=decode(p.plan,{level:3,own:p.own}),it=addItem(home,'stairs');openSpot(home,it,0,0,3);
+  const f=footprint(it,-.02),rooms=roomsOf(home,0,lotOf(3)),over=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>rooms.at(it.x+f.half*a,it.z+f.deep*b));
+  assert.ok(over[0]&&over.every(r=>r===over[0]),p.name)
+ }
 });
 
 test('A friend can walk through a home without seeing the rest of the save',async()=>{

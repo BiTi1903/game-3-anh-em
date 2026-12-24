@@ -75,17 +75,21 @@ export function trouble(home,it,level){
  return ''
 }
 const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.abs(a.x-b.x)<p.half+q.half&&Math.abs(a.z-b.z)<p.deep+q.deep};
-// The nearest open spot around a point, so that a new piece never lands in another.
+// The nearest open spot around a point, so that a new piece never lands in
+// another. It looks in the room of that point first, then in any room, then in
+// the garden. Only a full home puts a piece through a wall.
 export function openSpot(home,it,x,z,level){
  const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
- for(const same of [true,false])for(let ring=0;ring<26;ring++){
+ const turns=it.id==='stairs'?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
+ const passes=[c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),c=>c[0]&&c.every(q=>q===c[0]),()=>true];
+ for(const fits of passes)for(let ring=0;ring<26;ring++){
   let best=null,far=1e9;
-  for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++){
+  for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++)for(const r of turns){
    if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;
-   settle(home,Object.assign(tried,{r:it.r}),x+a*.5,z+b*.5,{lot});
+   settle(home,Object.assign(tried,{r}),x+a*.5,z+b*.5,{lot});
    const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
-   if(trouble(home,tried,level)||same&&corners.some(c=>rooms.at(...c)!==here)||corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))||items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))continue;
-   const d=Math.hypot(tried.x-x,tried.z-z);if(d<far){far=d;best={x:tried.x,z:tried.z}}
+   if(trouble(home,tried,level)||corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))||!fits(corners.map(c=>rooms.at(...c)))||items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))continue;
+   const d=Math.hypot(tried.x-x,tried.z-z);if(d<far){far=d;best={x:tried.x,z:tried.z,r:tried.r}}
   }
   if(best)return Object.assign(it,best)
  }
