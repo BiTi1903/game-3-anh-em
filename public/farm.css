@@ -96,9 +96,9 @@
  .cloudRow{width:92%}
 }
 .skyFarm .illustration{width:1.7em}
-#modal .skyFarm button.gold:enabled,#modal .skyFarm article button:enabled:not([data-farm=inspect],[data-farm=mill],.farmPin){
- color:#442807;background:var(--amber);border:0;border-radius:14px;outline-offset:-4px;padding-inline:12px
-}
+#modal .skyFarm button.gold:enabled,#modal .skyFarm article button:enabled:not([data-farm=inspect],.farmPin){border:0;border-radius:12px;outline-offset:-4px;padding-inline:12px}
+#modal .skyFarm article button:enabled:not([data-farm=inspect],.farmPin){color:#1d476b;background:#e6eff4}
+#modal .skyFarm button.gold:enabled,#modal .skyFarm article button.gold:enabled:not([data-farm=inspect],.farmPin){color:#442807;background:var(--amber)}
 #modal .skyFarm article button:enabled{min-height:39px}
 .petStage{position:relative;min-height:0;min-width:0}
 .petStage canvas{touch-action:none}
@@ -623,7 +623,6 @@
  #modal .skyFarm .recipeGrid article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 5px;padding:7px 9px;text-align:left;font-size:13px;background:#e9f4f1}
  #modal .skyFarm .recipeGrid .uses{grid-column:1/-1;justify-content:flex-start}
  #modal .skyFarm .recipeGrid [data-farm=cook]{grid-column:1/-1;min-height:37px;padding:3px}
- #modal .skyFarm .recipeGrid [data-farm=cook]:enabled{background:#ffd57b;color:#653309;border-color:#e3a43a}
  #modal .petDetail .petInfo .stages button{min-height:34px;font-size:12px}
  #modal .petDetail .petInfo .choosePet button{min-width:34px;min-height:34px}
  #modal .petDetail .gardenPage>.farmTools button{padding:4px 3px;min-height:35px}

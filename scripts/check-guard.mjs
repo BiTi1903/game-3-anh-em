@@ -69,7 +69,7 @@ test('A new player wins the first level by touch and keeps the reward',async t=>
  assert.equal(await p.locator('.gdPick [aria-pressed=true]').count(),3)
 });
 
-test('A tap on a card of the team brings the plants to swap in into view',async t=>{
+test('A tap on a card of the team turns its tray into the plants that can take the place',async t=>{
  const p=await open(t,{width:320,height:568},{guard:{wins:Array(79).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''}});
  await p.locator('.gdNode[data-level="79"]').tap({force:true});
  assert.equal(await p.locator('.gdDeck button').count(),8);
@@ -77,17 +77,26 @@ test('A tap on a card of the team brings the plants to swap in into view',async 
  assert.ok(await p.locator('.gdDeck button').evaluateAll(l=>l.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44)));
  const deck=()=>p.locator('.gdDeck button').evaluateAll(l=>l.map(b=>b.getAttribute('aria-label')));
  const was=await deck();
- await p.locator('[data-deck="1"]').tap();
- // A whole row of plants that are not in the team, inside the list and on top.
- await p.waitForFunction(()=>{
-  const box=document.querySelector('.gdPrep').getBoundingClientRect();
-  return [...document.querySelectorAll('.gdPick [data-pick][aria-pressed=false]:enabled')].filter(b=>{const r=b.getBoundingClientRect();return r.top>=box.top&&r.bottom<=box.bottom}).length>=3
- });
- assert.equal(await p.locator('[data-deck="1"]').getAttribute('aria-pressed'),'true');
- const spare=p.locator('.gdPick [data-pick][aria-pressed=false]:enabled').first(),plant=(await spare.getAttribute('aria-label')).split(',')[0];
- await spare.tap();
+ const box=()=>p.locator('.gdTray').evaluate(el=>JSON.stringify(el.getBoundingClientRect())),frame=await box();
+ // A double tap opens the choice and must not already take the plant below it.
+ const {x,y,width,height}=await p.locator('[data-deck="1"]').boundingBox();
+ for(let i=0;i<2;i++)await p.touchscreen.tap(x+width/2,y+height/2);
+ const spare=p.locator('.gdDeck [data-swap]');
+ assert.ok(await spare.count()>=3);assert.equal(await box(),frame);
+ assert.match(await p.innerText('#gdSay'),/^Thay .+ · \d+ nắng/);
+ assert.ok(await spare.evaluateAll(l=>l.every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.bottom<=innerHeight})));
+ // Changing one's mind keeps the team. Back does the same as the button.
+ await p.locator('[data-do=keep]').tap();assert.deepEqual(await deck(),was);
+ await p.waitForTimeout(350);await p.locator('[data-deck="1"]').tap();
+ await p.evaluate(()=>window.anh3Back());assert.deepEqual(await deck(),was);
+ await p.waitForTimeout(350);await p.locator('[data-deck="1"]').tap();await p.waitForTimeout(350);
+ const plant=(await spare.first().getAttribute('aria-label')).split(',')[0];
+ await spare.first().tap();
  const now=await deck();
- assert.match(now[1],new RegExp('^'+plant));assert.deepEqual(now.toSpliced(1,1),was.toSpliced(1,1))
+ assert.match(now[1],new RegExp('^'+plant));assert.deepEqual(now.toSpliced(1,1),was.toSpliced(1,1));
+ // Gold is left for the one button that starts the match.
+ const gold=await p.locator('.guard button').evaluateAll(l=>l.filter(b=>{const [r,g,u]=getComputedStyle(b).backgroundColor.match(/\d+/g).map(Number);return b.offsetWidth&&r>240&&g>180&&g<215&&u<120}).map(b=>b.className));
+ assert.deepEqual(gold,['gdGo'])
 });
 
 const veteran={guard:{wins:Array(56).fill(2),seeds:40,ranks:Array(15).fill(2),team:[],pet:0,day:''},guardBest:12,guardBestTime:300};

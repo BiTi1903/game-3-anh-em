@@ -376,7 +376,7 @@ try{
  const firstPlot=await page.locator('[data-farm=plot][data-index="0"]').elementHandle();
  await farm('plot',0);
  assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='empty'));
- assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/46s/);
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/46 giây/);
  await farm('seedGuide');
  await farm('seedPage',1);
  assert.equal(await page.locator('.seedGuide details:visible').count(),4);
@@ -480,7 +480,7 @@ try{
  assert.equal(await page.locator('.residents .wild').count(),0);
  assert.equal(await page.locator('.wanderer').count(),1);
  assert.equal(await page.locator('.wanderer[data-index="1"]').count(),0);
- assert.match(await page.locator('.residents [data-index="1"] .tripClock').innerText(),/\d+:\d{2}|Nhận/);
+ assert.match(await page.locator('.residents [data-index="1"] .tripClock').innerText(),/\d+p \d{2}s|Nhận/);
  const pet='.residents [data-index="2"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
@@ -542,7 +542,7 @@ try{
  assert.equal(afterJob.homes[0][0].id,2);
  assert.equal(afterJob.stock[0],beforeJob.stock[0]-1);
  assert.deepEqual(afterJob.plots,beforeJob.plots);
- assert.match(await page.innerText('.residents .working .tripClock'),/\d+:\d{2}|Nhận/);
+ assert.match(await page.innerText('.residents .working .tripClock'),/\d+p \d{2}s|Nhận/);
  assert.ok(await page.locator('.carePanel [data-farm=gather]').isDisabled());
  await click('.residents .traveling');
  await click('.carePanel [data-farm=nursery]');
@@ -566,7 +566,7 @@ try{
  await page.setViewportSize(gardenSize);
  // The swipe filled tier one. The next free pot is on the faster second tier.
  await farm('stepTier',1);await farm('plot',3);
- assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/37s/);
+ assert.match(await page.locator('[data-farm=seed][data-index="0"]').innerText(),/37 giây/);
  await farm('dismiss');
  await farm('tab',2);await farm('customer');
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
@@ -594,7 +594,7 @@ try{
  await farm('rename',1);
  await page.locator('#petAlias').fill('Bông');
  await farm('alias',1);
- assert.match(await page.locator('.choosePet').innerText(),/Bông/);
+ assert.match(await page.locator('.petHead').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
  // Back returns from the pet profile to its book, then to the lobby.
  await page.evaluate(()=>window.anh3Back());
@@ -682,8 +682,8 @@ try{
  await click('[data-reef=tab][data-id="1"]');
  assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
  await click('[data-reef=shelf][data-id="1"]');
- assert.equal(await page.locator('.reefOrnament').count(),8);
- await click('[data-reef=place][data-id="0"]');
+ assert.equal(await page.locator('.reefShop .reefOrnament').count(),8);
+ await click('[data-reef=pick][data-id="0"]');await click('.shopBuy [data-reef=place]');
  await aquarium.tap({position:water});
  assert.equal((await balances())[1],afterWater[1]-12);
  await click('.bar [data-reef=decor]');await click('[data-reef=move]');
@@ -694,10 +694,12 @@ try{
  await click('[data-reef=shelf][data-id="2"]');
  assert.ok(await page.locator('[data-reef=upgrade]').isVisible());
  await click('[data-reef=shelf][data-id="0"]');
- const offer=page.locator('.reefItem:has([data-reef=buy][data-id="2"])');
+ const offer=page.locator('.reefItem[data-reef=pick][data-id="2"]');
  assert.equal(await offer.locator('.unknownFish').count(),1);
  assert.doesNotMatch(await offer.innerHTML(),/Cá thiên thần/);
- await click('[data-reef=buy][data-id="2"]');
+ await click('[data-reef=pick][data-id="2"]');
+ assert.doesNotMatch(await page.locator('.shopWrap').innerHTML(),/Cá thiên thần/);
+ await click('.shopBuy [data-reef=buy]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  await click('.bar [data-reef=shop]');
  assert.equal(await offer.locator('.specimen').count(),1);

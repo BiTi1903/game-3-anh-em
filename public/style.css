@@ -83,4 +83,4 @@ input{width:100%;display:block;padding:.75em;border-radius:.8em;background:#fff;
 #inviteURL{margin-top:.9em;font-size:max(12px,.88em);padding:.6em .75em}
 
 /* Optional performance readout. Keep touch targets underneath operable. */
-#fpsMeter{position:fixed;inset:max(2px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);margin:0;padding:2px 7px;border:none;border-radius:7px;color:#c5ffe1;background:#10273ad9;font:700 11px/14px monospace;white-space:nowrap;pointer-events:none;z-index:2147483646}
+#fpsMeter{position:fixed;inset:max(2px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);margin:0;padding:2px 7px;border:none;border-radius:7px;color:#c5ffe1;background:#10273ad9;font:700 12px/14px monospace;white-space:nowrap;pointer-events:none;z-index:2147483646}

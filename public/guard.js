@@ -269,6 +269,12 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   for(const el of box.querySelectorAll('[data-part]'))el.setAttribute('aria-pressed',el.dataset.part===part);
   paintPictures()
  }
+ // On a tall phone the part that was asked for starts below the fold.
+ function showPart(){
+  const prep=find('.gdPrep'),at=prep.getBoundingClientRect(),panel=find('[data-panel]:not([hidden])').getBoundingClientRect();
+  if(panel.bottom<=at.bottom)return;
+  prep.scrollBy({top:find('.gdTabs').getBoundingClientRect().top-at.top-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+ }
  // Who a foe is and two plants that answer it. The player decides what to swap.
  function foeNote(){
   const f=foes[spy]||bosses[spy],known=plan.mode==='whack'||plan.mode==='roll'?[]:f.beat.filter(i=>plan.fixed?plan.team.includes(i):usable(i)).slice(0,2);
@@ -698,7 +704,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   if(d.world!==undefined){world=Number(d.world);tone('journey');home();return}
   if(d.hard!==undefined){hard=!!d.hard;if(hard&&hardOpen(state,state.hard.length))world=Math.min(worlds.length-1,Math.floor(state.hard.length/perWorld));tone('tab',hard?4:0);home();return}
   if(d.claim!==undefined){if(claimGoal(user,Number(d.claim))){tone('reward');save();refresh?.();goalList()}return}
-  if(d.part){part=d.part;tone('tab',1);turn();return}
+  if(d.part){part=d.part;tone('tab',1);turn();showPart();return}
   if(d.spy!==undefined){spy=/^\d$/.test(d.spy)?Number(d.spy):d.spy;tone('seed',1);foeNote();return}
   if(d.deck!==undefined){tone('seed',2);chooseSlot(Number(d.deck));return}
   if(d.swap!==undefined){tone('seed',3);swapIn(Number(d.swap));return}

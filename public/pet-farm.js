@@ -669,7 +669,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const helperSkill=activePetSkill(f);
   return '<div class="ovenRail">'+bar+(f.harvests>=gates.deliver?stationUpgrade(1):'')+'</div>'+queue+'<div class="recipeGrid">'+recipes.map((recipe,i)=>({...recipe,i})).filter(r=>r.need<=f.harvests)
    .sort((a,b)=>Number(enough(f,b.uses))-Number(enough(f,a.uses)))
-   .map((recipe)=>'<article><b>'+recipe.name+' · '+cookSeconds(recipe,levelOf(id),helperSkill)+'s</b><div class="uses">'+needs(recipe.uses)+'</div>'+pinButton('recipe',recipe.i)+button('cook',recipe.i?'Làm · Cất kho':'Nấu +'+recipe.food+' phần',recipe.i,!enough(f,recipe.uses)||f.queue.length>=max)+'</article>').join('')+'</div>'
+   .map((recipe)=>'<article><b>'+recipe.name+' · '+span(cookSeconds(recipe,levelOf(id),helperSkill)*1000)+'</b><div class="uses">'+needs(recipe.uses)+'</div>'+pinButton('recipe',recipe.i)+button('cook',recipe.i?'Làm · Cất kho':'Nấu +'+recipe.food+' phần',recipe.i,!enough(f,recipe.uses)||f.queue.length>=max)+'</article>').join('')+'</div>'
  }
  function dock(){
   if(!open('cargo')&&!f.cargo)return '<p>'+lockText('cargo')+'.</p>';
@@ -1078,18 +1078,17 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    welcome:!f.harvests?0:!f.hatched.length?8:5,keeper:f.harvests<gates.crate?0:f.hatched.length<2?8:5,
    voyager:!f.cargoCount?9:!f.jobs?3:5};
   const routes=['Vườn','Xưởng','Giao hàng',places.pets,'',places.fish,'Giống cây','Thám hiểm','Ấp trứng','Tàu mây'];
-  const cards=[],paid=[];
+  const cards=[],paid=[],total=counts[0]+counts[1];
   const ordered=list.map((m,i)=>({m,i})).filter(({m})=>m.today===daily)
    .sort((a,b)=>priority(a.m)-priority(b.m)||b.m.value/b.m.goal-a.m.value/a.m.goal);
   for(const {m,i} of ordered){
    if(m.claimed){paid.push('<div class="unlockLine"><b>✓</b><div>'+m.name+'</div></div>');continue}
    const ready=!priority(m),dest=targets[m.key];
-   const action=ready?button('claim','Nhận',i,false,'gold'):
+   const action=ready?button('claim','Nhận',i,false,total>1?'':'gold'):
     dest===undefined?button('tab','Xưởng',1):button('taskGo',routes[dest],dest);
    cards.push('<article class="taskCard'+(ready?' payable':'')+'"><div><b>'+m.name+'</b>'+
     progress(m.value,m.goal)+'<small><strong>'+m.value+'/'+m.goal+'</strong> '+resource('star',m.stars)+' '+resource('food',m.food)+'</small></div>'+action+'</article>')
   }
-  const total=counts[0]+counts[1];
   return '<div class="farmTools questTabs segments">'+label(true,'Hôm nay')+label(false,'Thành tựu')+'</div>'+
    (list.some(m=>!priority(m)&&holdNote(f,m.food))?'<p class="holdNote">Kho phần ăn '+f.food+'/'+larder(f)+'. Phần dư được giữ lại, có chỗ là tự vào kho.</p>':'')+
    (total>1?button('claimAll','Nhận tất cả · '+total+' quà',0,false,'gold claimAll'):'')+
@@ -2129,7 +2128,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='openParent'){if(owned(n))popup.close();focus(n);return}
   if(op==='inspect'){if(owned(n))voice('greet',n);else tone('inspect');focus(n);return}
   if(op==='profileTab'&&detail){profileTab=n;preview=-1;asking=false;showPet();page.scrollTop=0;tick();return}
-  if(op==='askLevel'&&detail){asking=!!n;showPet();tick();page.querySelector(asking?'.askLevel .gold':'[data-farm=askLevel]')?.focus({preventScroll:true});return}
+  if(op==='askLevel'&&detail){asking=!!n;calm=performance.now()+400;showPet();tick();page.querySelector(asking?'.askLevel .gold':'[data-farm=askLevel]')?.focus({preventScroll:true});return}
   if(op==='preview'){preview=n;render();return}
   if(op==='next'||op==='prev'){
    const group=tab===3&&section===3&&zone>=0?habitats[zone].pets.filter(owned).sort(byGrade):
