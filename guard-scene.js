@@ -146,11 +146,13 @@ export function scenery(c,w,h,world,ground,{mark=.72,size=1}={}){
  landmark(c,w*mark,ground*1.02,s*.62,world);
  c.fillStyle=k.land;c.fillRect(0,ground,w,h-ground)
 }
-// Where the beds lie on a picture of this size: 8 columns, 5 rows.
-export function lawn(w,h){
+// Where the beds lie on a picture of this size: 8 columns, 5 rows. The first
+// level opens only the middle lanes, so those get the whole height. oy stays the
+// top of row 0, which then lies above the lawn.
+export function lawn(w,h,open=5){
  const band=h*.17,low=h*.045;
  let ox=w*.1,cw=(w-ox-w*.015)/8;
- const ch=Math.min((h-band-low)/5,cw*1.5),spare=h-ch*5;
+ const ch=Math.min((h-band-low)/open,cw*(open<5?2.4:1.85)),spare=h-ch*open;
  if(cw>ch*1.62){cw=ch*1.62;ox=(w-cw*8)*.62}
- return {ox,oy:spare-Math.max(low,Math.min(ch*.55,(spare-band)*.35)),cw,ch}
+ return {ox,oy:spare-Math.max(low,Math.min(ch*.55,(spare-band)*.35))-(5-open)/2*ch,cw,ch}
 }

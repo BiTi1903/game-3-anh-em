@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=95d112bd134e';
-import {petGrade} from './pet-traits.js?v=95d112bd134e';
-import {neededRank} from './aquarium.js?v=95d112bd134e';
+import {numbers} from './numbers.js?v=dc23552b4c5a';
+import {petGrade} from './pet-traits.js?v=dc23552b4c5a';
+import {neededRank} from './aquarium.js?v=dc23552b4c5a';
 
 // One character level for the whole game. The first levels come quickly. From
 // level 15 on, each level takes 100 EXP. No level needs more EXP than under the

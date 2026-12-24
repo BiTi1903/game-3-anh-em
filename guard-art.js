@@ -1,8 +1,8 @@
-import {cols,rows,plants,field} from './guard-data.js?v=95d112bd134e';
-import {icy,fogFrom,hidden} from './guard-rules.js?v=95d112bd134e';
-import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=95d112bd134e';
-import {picture} from './picture.js?v=95d112bd134e';
-import {produce} from './planters.js?v=95d112bd134e';
+import {cols,rows,plants,field} from './guard-data.js?v=dc23552b4c5a';
+import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=dc23552b4c5a';
+import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=dc23552b4c5a';
+import {picture} from './picture.js?v=dc23552b4c5a';
+import {produce} from './planters.js?v=dc23552b4c5a';
 // Drawing for Vườn Hộ Vệ. Every figure is painted once into its own small
 // canvas and copied afterwards, so a crowded lawn costs little more than an
 // empty one. A foe's unit is half the width of its body, feet at y=1.
@@ -237,16 +237,16 @@ function rabbit(c){
 
 export function guardArt(){
  const pics=new Map(),sprites=new Map(),bits=[];
- let w=0,h=0,dpr=1,cw=1,ch=1,ox=0,oy=0,u=1,scene=null,sceneKey='',mist=null,wanted=Promise.resolve();
+ let w=0,h=0,dpr=1,cw=1,ch=1,ox=0,oy=0,top=0,u=1,scene=null,sceneKey='',mist=null,wanted=Promise.resolve();
  const pic=url=>{
   if(!pics.has(url)){pics.set(url,null);wanted=Promise.all([wanted,picture(url).then(p=>{pics.set(url,p);sprites.clear()})])}
   return pics.get(url)
  };
  const get=(key,make)=>{let s=sprites.get(key);if(!s)sprites.set(key,s=make());return s};
  // The lawn takes the width. What is left above it shows the land around.
- function size(width,height,ratio){
+ function size(width,height,ratio,open=rows){
   dpr=ratio;w=width;h=height;
-  ({ox,oy,cw,ch}=lawn(w,h));
+  ({ox,oy,cw,ch}=lawn(w,h,open));top=oy+(rows-open)/2*ch;
   u=Math.min(ch*.36,cw*.47);sceneKey='';
   sprites.clear()
  }
@@ -268,32 +268,34 @@ export function guardArt(){
   const key=g.world+'/'+g.mode;
   if(sceneKey===key&&scene)return scene;
   sceneKey=key;scene=sheet(w,h);
-  const c=scene.getContext('2d'),k=lands[g.world],top=oy-ch*.16,roll=dots(g.level*31+5),s=Math.min(cw,ch),home=Math.min(top*.86,ch*1.75,w*.2);
-  scenery(c,w,h,g.world,top-ch*.12,{mark:.7});
-  for(let i=0;i<7;i++){const x=w*(.26+i*.12+roll()*.05);if(Math.abs(x/w-.7)>.07)tree(c,x,top-ch*(.02+roll()*.08),Math.min(top*.3,ch*.62)*(.8+roll()*.4),g.world,roll())}
+  const c=scene.getContext('2d'),k=lands[g.world],edge=top-ch*.16,roll=dots(g.level*31+5),s=Math.min(cw,ch),home=Math.min(edge*.86,ch*1.75,w*.2);
+  scenery(c,w,h,g.world,edge-ch*.12,{mark:.7});
+  // A light haze pushes the view back, the lawn keeps the strong colours.
+  c.fillStyle=k.sky[1];c.globalAlpha=.34;c.fillRect(0,0,w,edge);c.globalAlpha=1;
+  for(let i=0;i<7;i++){const x=w*(.26+i*.12+roll()*.05);if(Math.abs(x/w-.7)>.07)tree(c,x,edge-ch*(.02+roll()*.08),Math.min(edge*.3,ch*.62)*(.8+roll()*.4),g.world,roll())}
   // The way from the door along the lanes, where the pets stand guard.
   const path=c.createLinearGradient(ox-porch(),0,ox,0);path.addColorStop(0,k.path[0]);path.addColorStop(1,k.path[1]);
-  c.fillStyle=k.land;c.fillRect(0,top-2,w,h);
-  if(ox>porch()*1.3)for(let i=0;i<9;i++){const x=roll()*(ox-porch()*1.2),y=top+(h-top)*(i+.8)/9;tree(c,x,y,ch*.5,g.world,roll())}
-  c.fillStyle=path;c.beginPath();c.roundRect(ox-porch(),top-ch*.1,porch(),h,[porch()*.3,0,0,0]);c.fill();
-  for(let i=0;i<14;i++)oval(c,ox-porch()*(.12+roll()*.76),top+roll()*(h-top),s*.1,s*.05,k.path[1]+'99');
-  cottage(c,Math.max(home*.62,post()),top+ch*.1,home,g.world);
+  c.fillStyle=k.land;c.fillRect(0,edge-2,w,h);
+  if(ox>porch()*1.3)for(let i=0;i<9;i++){const x=roll()*(ox-porch()*1.2),y=edge+(h-edge)*(i+.8)/9;tree(c,x,y,ch*.5,g.world,roll())}
+  c.fillStyle=path;c.beginPath();c.roundRect(ox-porch(),edge-ch*.1,porch(),h,[porch()*.3,0,0,0]);c.fill();
+  for(let i=0;i<14;i++)oval(c,ox-porch()*(.12+roll()*.76),edge+roll()*(h-edge),s*.1,s*.05,k.path[1]+'99');
+  cottage(c,Math.max(home*.62,post()),edge+ch*.1,home,g.world);
   return scene
  }
  // The lawn changes when a bed does, so it lives on its own canvas.
  function ground(c,g){
   const k=lands[g.world],s=Math.min(cw,ch),r=s*.2,roll=dots(g.level*13+7),x0=ox-cw*.03,right=X(cols)+Math.max(cw*.02,0),wideOut=w-right>cw*.4;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.drawImage(backdrop(g),0,0);
-  const end=wideOut?right+cw*.06:w+r,bottom=Y(rows-.5);
+  const end=wideOut?right+cw*.06:w+r,bottom=Y(g.lanes.at(-1)+.5);
   // The bed of soil under the lawn, then the hedge behind it
-  c.fillStyle=k.dark;c.beginPath();c.roundRect(x0-cw*.03,oy-ch*.12,end-x0+cw*.03,bottom-oy+ch*.44,r*1.5);c.fill();
-  c.fillStyle=k.edge;c.beginPath();c.roundRect(x0-cw*.03,oy-ch*.12,end-x0+cw*.03,bottom-oy+ch*.34,r*1.5);c.fill();
+  c.fillStyle=k.dark;c.beginPath();c.roundRect(x0-cw*.03,top-ch*.12,end-x0+cw*.03,bottom-top+ch*.44,r*1.5);c.fill();
+  c.fillStyle=k.edge;c.beginPath();c.roundRect(x0-cw*.03,top-ch*.12,end-x0+cw*.03,bottom-top+ch*.34,r*1.5);c.fill();
   for(let i=0;i<16;i++)oval(c,x0+(end-x0)*(i+roll())/16,bottom+ch*(.12+roll()*.08),s*.05,s*.03,k.dark+'88');
-  for(let x=x0+cw*.1;x<end;x+=cw*.42)ball(c,x,oy-ch*.1,cw*.32,ch*.19,...k.rim);
-  c.save();c.beginPath();c.roundRect(x0,oy-ch*.04,end-x0,bottom-oy+ch*.1,r*1.2);c.clip();
+  for(let x=x0+cw*.1;x<end;x+=cw*.42)ball(c,x,top-ch*.1,cw*.32,ch*.19,...k.rim);
+  c.save();c.beginPath();c.roundRect(x0,top-ch*.04,end-x0,bottom-top+ch*.1,r*1.2);c.clip();
   c.fillStyle=k.b;c.fillRect(0,0,w,h);
-  for(let row=0;row<rows;row++){
-   const y=oy+row*ch,open=g.lanes.includes(row);
+  for(const row of g.lanes){
+   const y=oy+row*ch;
    for(let col=0;col<cols+2;col++){
     c.fillStyle=(row+col)%2?k.a:k.b;c.fillRect(X(col),y,cw+1,ch+1);
     c.fillStyle='#ffffff1f';c.fillRect(X(col),y,cw+1,ch*.06);c.fillStyle='#00000010';c.fillRect(X(col),y+ch*.94,cw+1,ch*.06)
@@ -311,10 +313,6 @@ export function guardArt(){
     if(g.world===7){if(pick<.35)for(let q=0;q<3;q++)oval(c,x+q*z*1.1,yy+(q%2)*z*.3,z,z*.7,'#ffffffb0');else if(pick<.45)star(c,x,yy,z*1.1,k.deco[Math.floor(roll()*3)]);continue}
     if(pick<.62)line(c,g.world===3?'#ffffffa0':g.world===4?'#8d80d88c':'#5e9a3a66',z*.5,`M${x-z} ${yy}q${z*.3} ${-z*1.4} 0 ${-z*2.2}M${x+z*.3} ${yy}q${z*.2} ${-z*1.2} ${z*.7} ${-z*1.9}`);
     else if(pick<.8){const f=k.deco[Math.floor(roll()*3)];for(let p=0;p<5;p++)oval(c,x+Math.cos(p*1.256)*z*.8,yy+Math.sin(p*1.256)*z*.8,z*.55,z*.55,f);oval(c,x,yy,z*.45,z*.45,'#ffcf4a')}
-   }
-   if(!open){
-    c.globalAlpha=.82;c.fillStyle=k.edge;c.beginPath();c.roundRect(X(0),y+ch*.06,cw*cols-w*.004,ch*.88,r);c.fill();c.globalAlpha=1;
-    for(let i=0;i<cols*2;i++)ball(c,X(.25+i*.5),y+ch*(.35+roll()*.35),cw*.3,ch*.26,...k.rim)
    }
   }
   // The far side is in shade, foes step out of it.
@@ -338,7 +336,7 @@ export function guardArt(){
   });
   c.restore();
   // Fence between the path and the first bed
-  for(let row=0;row<rows*2;row++){c.fillStyle=row%2?'#fffaf0':'#f3e6d2';c.beginPath();c.roundRect(ox-porch()*.17,oy+row*ch/2+ch*.06,porch()*.1,ch*.38,porch()*.04);c.fill()}
+  for(let row=g.lanes[0]*2;row<=g.lanes.at(-1)*2+1;row++){c.fillStyle=row%2?'#fffaf0':'#f3e6d2';c.beginPath();c.roundRect(ox-porch()*.17,oy+row*ch/2+ch*.06,porch()*.1,ch*.38,porch()*.04);c.fill()}
   // Flowers in front, where there is room
   const room=h-bottom-ch*.34;
   if(room>ch*.12)for(let x=ox;x<w;x+=cw*(.5+roll()*.5)){const y=bottom+ch*.36+roll()*room*.7,z=s*.07,f=k.deco[Math.floor(roll()*3)];line(c,'#4f8a3a',z*.4,`M${x} ${y+z*2}v${-z*2}`);for(let p=0;p<5;p++)oval(c,x+Math.cos(p*1.256)*z,y+Math.sin(p*1.256)*z,z*.7,z*.7,f);oval(c,x,y,z*.55,z*.55,'#ffcf4a')}
@@ -348,7 +346,7 @@ export function guardArt(){
  const burst=(x,y,n,colors,speed=1,more={})=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(.4+Math.random()*.8)*speed;add('dot',x,y,{vx:Math.cos(a)*v*cw,vy:Math.sin(a)*v*ch-ch*.3,life:.35+Math.random()*.35,size:.6+Math.random()*.7,color:colors[i%colors.length],fall:2.2,...more})}};
  // Turns what the rules report into sparks, rings and floating numbers.
  function notice(e,g,calmMotion){
-  const x=X(e.x),y=Y(e.row),few=calmMotion?.4:1;
+  const x=X(e.x),y=Y(e.row),few=calmMotion?.4:g.foes.length>14?.5:1;
   switch(e.type){
    case 'hit':burst(x,y,Math.ceil(3*few),{frost:['#c8f3ff','#fff'],corn:['#fff3b8','#ffd34d'],homing:['#e3b6ff','#fff'],bounce:['#b98bff','#fff'],roll:['#ffb35a','#fff']}[e.shot]||['#ffb05a','#fff'],.8);break;
    case 'boom':add('ring',x,y,{life:.4,size:e.small?.9:1.9,color:e.small?'#8fb4ff':'#ffb347'});burst(x,y,Math.ceil((e.small?6:22)*few),e.small?['#5f86ff','#cfe0ff']:['#ff6b4a','#ffd34d','#fff'],e.small?1.3:2.6);if(!e.small)add('flash',x,y,{life:.22,size:1.7});break;
@@ -391,6 +389,7 @@ export function guardArt(){
    case 'snatch':add('float',x,y-ch*.2,{life:.9,vy:-ch*.6,kind:'!'});burst(x,y,6,['#ff8a3a','#6fae3f'],1.2);break;
    case 'oops':add('float',x,y-ch*.3,{life:.9,vy:-ch*.5,kind:'heart',color:'#ff5d7d'});break;
    case 'return':burst(x,y,8,['#ffe27a','#fff'],1.3,{shape:'star'});break;
+   case 'shelter':add('ring',x,y,{life:.7,size:1.4,color:'#ffe27a'});burst(x,y,Math.ceil(9*few),['#ffe27a','#fff'],1.2,{shape:'star'});break;
    case 'trick':add('ring',x,y,{life:.6,size:2.2,color:'#ffd6d0'})
   }
  }
@@ -464,6 +463,10 @@ export function guardArt(){
   c.drawImage(image,-s/2,-s*.95);
   if(p.kind==='wall'&&p.hp<p.max*.66){line(c,'#7a3d10b0',s*.025,`M${-s*.22} ${-s*.6}l${s*.08} ${s*.12} ${-s*.05} ${s*.1}`);if(p.hp<p.max*.33)line(c,'#7a3d10b0',s*.03,`M${s*.2} ${-s*.66}l${-s*.09} ${s*.14} ${s*.07} ${s*.1} ${-s*.05} ${s*.1}`)}
   c.restore();
+  if(p.safe>0){
+   const r=cw*.5,my=y+ch*.06;c.globalAlpha=p.safe<1.5?.45+.35*Math.sin(t*14):.8;
+   oval(c,x,my,r,Math.min(ch*.48,r*1.15),'#fff2a840');c.strokeStyle='#ffd34d';c.lineWidth=ch*.045;c.beginPath();c.ellipse(x,my,r,Math.min(ch*.48,r*1.15),0,0,TAU);c.stroke();c.globalAlpha=1
+  }
   if(p.kind==='bomb')return;
   if(p.star>1)for(let i=0;i<p.star;i++)star(c,x+(i-(p.star-1)/2)*cw*.2,y+ch*.4,Math.min(cw,ch)*.12,'#ffd34d');
   if(p.hp<p.max*.98)bar(c,x,y+ch*.46,cw*.6,p.hp/p.max,p.hp<p.max*.35?'#ff6b5e':'#7fe06a')
@@ -487,13 +490,20 @@ export function guardArt(){
   if(e.star){c.globalAlpha=.42+.2*Math.sin(t*6);oval(c,0,0,size*1.35,size*1.35,{swift:'#ffe27a',thick:'#ffb08a',mend:'#8ff0b8',shell:'#d3deea'}[e.elite]||'#9ff5ff');c.globalAlpha=1}
   if(e.elite==='swift'||e.angry)for(let i=0;i<3;i++)line(c,'#ffffffb0',size*.08,`M${size*(1.1+(t*3+i*.3)%.5)} ${size*(i*.5-.5)}h${size*.5}`);
   c.drawImage(image,-wide/2*size,-midY*size);
+  // Pots and shields crack before they break.
+  const guard=e.armorMax>0?e.armor/e.armorMax:e.shieldMax>0?e.shield/e.shieldMax:1;
+  if(guard>0&&guard<.66){
+   const sx=e.shieldMax>0?-size*.75:0,sy=e.shieldMax>0?0:-size*.85;
+   line(c,'#2b1b12d0',size*.09,`M${sx-size*.3} ${sy-size*.35}l${size*.22} ${size*.2} ${-size*.1} ${size*.2} ${size*.2} ${size*.2}`);
+   if(guard<.33)line(c,'#2b1b12d0',size*.09,`M${sx+size*.35} ${sy-size*.4}l${-size*.18} ${size*.25} ${size*.14} ${size*.2} ${-size*.16} ${size*.25}`)
+  }
   if(e.elite){const top=-size*(e.key==='pot'&&whole?1.62:1.16);shape(c,'#e39a1d',`M${-size*.4} ${top}L${-size*.46} ${top-size*.5}L${-size*.18} ${top-size*.26}L0 ${top-size*.62}L${size*.18} ${top-size*.26}L${size*.46} ${top-size*.5}L${size*.4} ${top}Z`);shape(c,'#ffd95a',`M${-size*.32} ${top-size*.06}L${-size*.36} ${top-size*.36}L${-size*.12} ${top-size*.16}L0 ${top-size*.46}L${size*.05} ${top-size*.06}Z`)}
   if(e.bag)sunDisc(c,size*.85,-size*.9,size*.3,t);
   c.restore();
   if(e.sleep>0&&!boss){c.fillStyle='#fff';c.font='900 '+ch*.24+'px Nunito,sans-serif';c.fillText('z',x+size*.6,y-size*2+Math.sin(t*3)*3)}
   if(!boss&&(e.hp<e.max||e.armor<e.armorMax||e.shield<e.shieldMax)){
    const part=(e.hp+e.armor+e.shield)/(e.max+e.armorMax+e.shieldMax);
-   bar(c,x,y-size*(e.key==='pot'&&whole?2.7:e.key==='balloon'&&fly?4.6:e.key==='kite'?4.4:e.key==='witch'||e.elite?2.95:2.35),size*1.5,part,'#ff9d5c')
+   bar(c,x,y-size*(e.key==='pot'&&whole?2.7:e.key==='balloon'&&fly?4.6:e.key==='kite'?4.4:e.key==='witch'||e.elite?2.95:2.35),size*1.5,part,part<.3?'#ff4d3a':'#ff9d5c')
   }
  }
  // Small things in the air that belong to the season. Their place follows
@@ -542,13 +552,56 @@ export function guardArt(){
   }
   c.globalAlpha=1
  }
+ // What the player should see on the lawn itself: the lane that is about to
+ // break, the wind that is coming, where a card reaches and whom it helps.
+ function signs(c,g,view,t){
+  const s=Math.min(cw,ch);
+  if(g.mode!=='whack')for(const r of g.lanes)if(g.foes.some(e=>!e.boss&&e.row===r&&e.x<2.6&&e.hp>0)){
+   const y=oy+r*ch,red=c.createLinearGradient(X(0),0,X(3.4),0);red.addColorStop(0,'#ff3b2f');red.addColorStop(1,'#ff3b2f00');
+   c.globalAlpha=view.still?.4:.38+.16*Math.sin(t*7);c.fillStyle=red;c.fillRect(X(0),y,cw*3.4,ch);c.globalAlpha=1
+  }
+  if(g.wind&&!g.wind.way&&g.wind.left<field.windWarn)for(let r=0;r<rows;r++){
+   const d=g.wind.next>0?-1:1,x=X(cols-.55)+(view.still?0:Math.sin(t*5)*cw*.06*d),y=Y(r),col=d<0?'#e2574c':'#2f8fd8';
+   line(c,'#fff',s*.2,`M${x-d*s*.3} ${y}h${d*s*.6}m${-d*s*.24} ${-s*.22}l${d*s*.24} ${s*.22} ${-d*s*.24} ${s*.22}`);
+   line(c,col,s*.11,`M${x-d*s*.3} ${y}h${d*s*.6}m${-d*s*.24} ${-s*.22}l${d*s*.24} ${s*.22} ${-d*s*.24} ${s*.22}`)
+  }
+  for(const e of g.foes)if(e.hp>0){
+   if(e.key==='kite'&&e.fly&&e.x<cols){const x=X(dropAt),y=Y(e.row)+ch*.2;c.globalAlpha=.6+.25*Math.sin(t*5);c.strokeStyle='#ff5a4a';c.lineWidth=s*.07;c.setLineDash([s*.16,s*.11]);c.beginPath();c.ellipse(x,y,cw*.46,ch*.24,0,0,TAU);c.stroke();c.setLineDash([]);shape(c,'#ff5a4a',`M${x-s*.13} ${y-s*.1}h${s*.26}l${-s*.13} ${s*.2}z`);c.globalAlpha=1}
+   if(e.key==='witch'&&e.x<cols&&e.wait<2){const p=hexed(g,e);if(p){c.globalAlpha=.75;c.strokeStyle='#a35cf0';c.lineWidth=s*.08;c.beginPath();c.ellipse(X(p.col+.5),Y(p.row)+ch*.1,cw*.46*(1+e.wait*.2),ch*.42*(1+e.wait*.2),0,0,TAU);c.stroke();c.globalAlpha=1}}
+  }
+  if(view.lead!==null&&view.lead!==undefined){const x=X(view.lead%cols+.5),y=Y(Math.floor(view.lead/cols)),q=view.still?1:1+.08*Math.sin(t*6);c.strokeStyle='#c96a00';c.lineWidth=s*.13;c.beginPath();c.ellipse(x,y,cw*.4*q,Math.min(ch*.42,cw*.6)*q,0,0,TAU);c.stroke();c.strokeStyle='#ffe14d';c.lineWidth=s*.07;c.stroke()}
+  const id=view.ghost?.id,cell=view.cursor;
+  if(id===undefined||cell===null||cell===undefined)return;
+  const p=plants[id],col=cell%cols,row=Math.floor(cell/cols),x=X(col+.5),lanes=(from,to,a,b,color)=>{c.fillStyle=color;for(let r=Math.max(g.lanes[0],from);r<=Math.min(g.lanes.at(-1),to);r++){c.beginPath();c.roundRect(X(Math.max(0,a)),oy+r*ch+ch*.05,cw*(Math.min(cols,b)-Math.max(0,a)),ch*.9,s*.14);c.fill()}};
+  const reach='#ffb84d59';
+  if(['shot','frost','corn','lob','beam','bounce'].includes(p.kind))lanes(row,row,col+.5,cols,reach);
+  else if(p.kind==='homing')lanes(0,rows-1,0,cols,'#ffb84d33');
+  else if(['fire','sleep'].includes(p.kind))lanes(row,row,col+.5,col+.5+p.range,reach);
+  else if(p.kind==='gust')lanes(row-1,row+1,col+.2,col+.5+p.range,'#9fe0ff66');
+  else if(p.kind==='heal')lanes(row-1,row+1,col-1,col+2,'#8ff0b866');
+  else if(p.kind==='bomb')lanes(row-1,row+1,col-1.25,col+2.25,'#ff6b4a59');
+  if(g.grid[cell])return;
+  for(const q of partners(g,cell,id)){const path=`M${x} ${Y(row)}L${X(q.col+.5)} ${Y(q.row)}`;line(c,'#fff',s*.16,path);line(c,'#3fbf6d',s*.09,path)}
+ }
+ // Beds a boss has picked, with a ring that runs out.
+ function aims(c,g,t){
+  const s=Math.min(cw,ch);
+  for(const o of g.omens)for(const cell of o.cells){
+   const x=X(cell%cols+.5),y=Y(Math.floor(cell/cols)),part=o.span?o.left/o.span:0;
+   c.globalAlpha=.3+.12*Math.sin(t*10);c.fillStyle='#ff3b2f';c.beginPath();c.roundRect(x-cw*.47,y-ch*.47,cw*.94,ch*.94,s*.14);c.fill();c.globalAlpha=1;
+   c.lineCap='round';c.strokeStyle='#5a1020aa';c.lineWidth=s*.13;c.beginPath();c.arc(x,y,s*.4,0,TAU);c.stroke();
+   c.strokeStyle='#ffe14d';c.lineWidth=s*.08;c.beginPath();c.arc(x,y,s*.4,-Math.PI/2,-Math.PI/2+TAU*part);c.stroke();
+   if(o.trick==='storm'){const z=s*.2,bx=x+cw*.26,by=y-ch*.26,path=`M${bx+z*.3} ${by-z}L${bx-z*.6} ${by+z*.15}H${bx}L${bx-z*.3} ${by+z}L${bx+z*.6} ${by-z*.2}H${bx+z*.05}Z`;line(c,'#5a1020',s*.07,path);shape(c,'#ffe14d',path)}
+  }
+ }
  function draw(c,g,view){
   const t=view.time,dt=view.dt;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
   if(g.shake>0&&!view.still)c.translate(Math.sin(t*70)*g.shake*cw*.12,Math.cos(t*61)*g.shake*ch*.1);
   // Beds that answer the picked card
-  if(view.cells)for(const [i,ok] of view.cells){c.fillStyle=ok==='star'?'#ffe27a77':'#ffffff66';c.beginPath();c.roundRect(X(i%cols)+cw*.06,oy+Math.floor(i/cols)*ch+ch*.06,cw*.88,ch*.88,cw*.14);c.fill()}
+  if(view.cells)for(const [i,ok] of view.cells){c.fillStyle=ok==='star'?'#ffe27a77':ok==='pair'?'#8ff0b8a0':'#ffffff66';c.beginPath();c.roundRect(X(i%cols)+cw*.06,oy+Math.floor(i/cols)*ch+ch*.06,cw*.88,ch*.88,cw*.14);c.fill()}
   if(view.cursor!==null&&view.cursor!==undefined){c.strokeStyle='#fff';c.lineWidth=3*dpr;c.beginPath();c.roundRect(X(view.cursor%cols)+cw*.04,oy+Math.floor(view.cursor/cols)*ch+ch*.04,cw*.92,ch*.92,cw*.14);c.stroke()}
+  signs(c,g,view,t);
   if(g.vent&&g.vent<3)g.marks.forEach((m,i)=>{if(m===3){const x=X(i%cols+.5),y=Y(Math.floor(i/cols)),q=1-g.vent/3;c.globalAlpha=.35+.3*Math.sin(t*(8+q*14));oval(c,x,y+ch*.1,cw*(.3+.2*q),ch*(.22+.2*q),'#ff5a2a');c.globalAlpha=1}});
   if(g.tide)water(c,g,t);
   for(const o of g.portals){
@@ -574,6 +627,7 @@ export function guardArt(){
    c.save();c.translate(X(b.x),y);if(['homing','frost','mud','corn'].includes(b.kind))c.rotate(t*9);c.drawImage(q,-q.width/2,-q.height/2);c.restore()
   }
   for(const d of g.dashes){const x=X(d.x),y=Y(d.row);for(let i=1;i<4;i++){c.globalAlpha=.3/i;portrait(c,view.guards[d.row],x-cw*.4*i,y,ch)}c.globalAlpha=1;portrait(c,view.guards[d.row],x,y-Math.abs(Math.sin(d.x*4))*ch*.2,ch*1.05)}
+  aims(c,g,t);
   for(let i=bits.length-1;i>=0;i--)if(!drawBit(c,bits[i],dt))bits.splice(i,1);
   if(g.wind?.way&&!view.still)for(let i=0;i<9;i++){const p=(t*(.5+i%3*.12)+i*.37)%1,x=g.wind.way>0?w*(1.1-p*1.2):w*(p*1.2-.1),y=oy+ch*rows*((i*.618)%1),d=g.wind.way>0?-1:1;c.globalAlpha=Math.sin(p*Math.PI)*.75;line(c,'#fff',ch*.05,`M${x} ${y}q${d*cw*.5} ${-ch*.2} ${d*cw} 0t${d*cw*.5} ${-ch*.1}`);c.globalAlpha=1}
   if(!view.still)air(c,g.world,t);

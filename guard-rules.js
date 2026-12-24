@@ -1,4 +1,4 @@
-import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic} from './guard-data.js?v=95d112bd134e';
+import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic,sceneOf} from './guard-data.js?v=dc23552b4c5a';
 // The whole match without a picture or a sound. guard.js draws `g` and reads
 // g.events after every step. The caller keeps a step at 1/30 s or less.
 const edge=cols+.55;
@@ -50,8 +50,8 @@ export function create({level=0,mode=levelMode(level),team=[0,8],levels=[],pet={
   sun:mode==='stock'?(world>2?field.sunStockLate:field.sunStock):mode==='boss'?field.sunBoss+(world===4?200:0):world===4?field.sunNight:mode==='endless'?field.sunEndless:field.sun,sky:6,suns:[],stars:worn.star||0,charge:petWait*.5*(1-(worn.pet||0)/100),frenzy:0,tide:null,wind:null,vent:0,pops:[],lives:0,found:[],recall:null,
   lanes:level===0&&mode==='plain'?[1,2,3]:[0,1,2,3,4],
   grid:Array(rows*cols).fill(null),marks:Array(rows*cols).fill(0),
-  foes:[],shots:[],dashes:[],rolls:[],portals:[],
-  guards:Array(rows).fill(true),lostPlants:0,kills:0,
+  foes:[],shots:[],dashes:[],rolls:[],portals:[],omens:[],scene:['endless','daily'].includes(mode)?{}:sceneOf(level),
+  guards:Array(rows).fill(true),rescues:0,lostPlants:0,kills:0,
   mods:{dmg:1+(worn.dmg||0)/100,hp:1+(worn.hp||0)/100,sun:1,cool:1-(worn.cool||0)/100,pet:1-(worn.pet||0)/100},picks:null,taken:[],id:0,
   waves:0,wave:0,next:mode==='roll'?7:mode==='boss'?(world===4?28:20):cart?10:world===4?22:17,queue:[],current:null,boss:null,flash:0,shake:0};
  g.pool=mode==='endless'?['nibble','pot','dash']:mode==='daily'?dailyFoes(roll,world):levelFoes(level);
@@ -59,9 +59,9 @@ export function create({level=0,mode=levelMode(level),team=[0,8],levels=[],pet={
  if(plan?.sun)g.sun=plan.sun;
  if(!cart&&mode!=='whack')g.sun+=worn.sun||0;
  if(world===5)g.tide={wet:false,left:field.tideDry};
- if(world===7)g.wind={way:0,left:field.windEvery*.7};
+ if(world===7)g.wind={way:0,left:field.windEvery*.7,next:g.scene.gale||roll()<.5?1:-1};
  if(mode==='whack'){g.lives=field.whackLives;g.next=2.5}
- g.cards=cart||mode==='whack'?[]:team.map(id=>({id,cool:0,max:plants[id].cool}));
+ g.cards=cart||mode==='whack'?[]:team.filter(id=>mode!=='stock'||plants[id].kind!=='sun').map(id=>({id,cool:0,max:plants[id].cool}));
  g.cart=cart;g.belt=1;g.dealt=0;
  const spots=[];
  for(let r=0;r<rows;r++)for(let c=1;c<cols-1;c++)spots.push(r*cols+c);
@@ -69,7 +69,7 @@ export function create({level=0,mode=levelMode(level),team=[0,8],levels=[],pet={
  if(mode==='keep')for(const row of [0,2,4]){
   const cell=row*cols+1,hp=field.flower;
   spots.splice(spots.indexOf(cell),1);
-  g.grid[cell]={type:11,kind:'flower',row,col:1,star:1,hp,max:hp,wait:0,pulse:0,stun:0,rapid:0,grow:0,hurt:0}
+  g.grid[cell]={type:-1,kind:'flower',row,col:1,star:1,hp,max:hp,wait:0,pulse:0,stun:0,rapid:0,grow:0,hurt:0}
  }
  if(mode!=='roll'&&mode!=='whack'){
   if(world===1)for(let i=0;i<7;i++)g.marks[pick()]=1;
@@ -134,14 +134,17 @@ function pushBack(g,e,d){
  e.push=Math.max(e.push,foes[e.key].big?d*.3:d);
  if(e.fly){e.fly=false;ev(g,'pop',e.row,e.x)}
 }
-function wound(g,p,amount){
+const stun=(p,t)=>{if(!(p.safe>0)&&p.kind!=='flower')p.stun=Math.max(p.stun,t)};
+// `by` is the foe that did it, so a lost match can name it.
+function wound(g,p,amount,by){
  if(p.kind==='thorn')return;
+ if(p.safe>0){ev(g,'clink',p.row,p.col+.5);return}
  p.hp-=amount/(1+(p.link?.hp||0)/100);p.hurt=.2;
  if(p.hp>0)return;
  const cell=p.row*cols+p.col;
  if(p.kind==='beam'&&!p.reborn){p.reborn=true;p.hp=p.max*.5;ev(g,'reborn',p.row,p.col+.5);return}
  if(g.grid[cell]===p){g.grid[cell]=null;g.lostPlants++;ev(g,'eaten',p.row,p.col+.5,{plant:p.type})}
- if(p.kind==='flower'){g.state='lost';g.breach=p.row;g.flowerLost=true}
+ if(p.kind==='flower'){g.state='lost';g.breach=p.row;g.flowerLost=true;g.culprit=by}
 }
 // Which neighbours help each other. Worked out again as the beds change.
 export function link(g){
@@ -159,6 +162,8 @@ export function link(g){
   }
  }
 }
+// Neighbours that a plant of kind `id` on this bed works with.
+export const partners=(g,cell,id)=>[[0,1],[0,-1],[1,0],[-1,0]].map(([r,c])=>at(g,Math.floor(cell/cols)+r,cell%cols+c)).filter(q=>q&&combos.some(({pair:[a,b]})=>a===id&&b===q.type||b===id&&a===q.type));
 const strength=(g,p)=>plants[p.type].dmg*starPower[p.star]*levelPower(g.levels[p.type])*g.mods.dmg*(1+(p.link?.dmg||0)/100);
 const fullHealth=(g,type,star)=>plants[type].hp*starHealth[star]*levelPower(g.levels[type])*g.mods.hp;
 
@@ -170,6 +175,7 @@ export function refuse(g,cell,slot){
  if(!g.lanes.includes(row))return 'lane';
  if(g.marks[cell]===2)return 'stump';
  if(g.mode==='roll')return cell%cols>1?'left':'';
+ if(p?.kind==='flower')return 'flower';
  if(p&&p.type!==card.id)return 'taken';
  if(p&&(p.star===3||s.kind==='bomb'))return 'top';
  if(card.cool>0)return 'cool';
@@ -235,7 +241,9 @@ export function boost(g,cell){
  ev(g,'boost',p.row,p.col+.5);
  return true
 }
-function gain(g,row,x,value){
+// A stock level pays no new sun. What a thief drops was the player's own.
+function gain(g,row,x,value,own=false){
+ if(g.mode==='stock'&&!own)return;
  g.suns.push({id:++g.id,row,x:x+.27,value:Math.round(value*g.mods.sun),life:5,drop:0});
  if(g.suns.length>30)collect(g,g.suns[0].id)
 }
@@ -257,7 +265,8 @@ export function callPet(g){
   case 'order':
    // The cart needs no sun, so the bag becomes fresh plants instead.
    if(g.cart)g.belt=0;
-   g.sun+=Math.round(130*power*g.mods.sun);break;
+   if(g.mode==='stock')for(const c of g.cards)c.cool=0;
+   else g.sun+=Math.round(130*power*g.mods.sun);break;
   case 'grow':g.frenzy=8*power;break;
   case 'bounty':for(const p of g.grid)if(p){p.hp=Math.min(p.max,p.hp+p.max*.65*power);p.stun=0}break;
   case 'pearl':for(const e of targets)if(!e.under)doze(e,3.6*power);break;
@@ -281,10 +290,19 @@ export function callPet(g){
  return true
 }
 
+// The other use of the pet's turn: keep one working pair from any harm.
+export function shelter(g,cell){
+ const p=g.grid[cell],near=p?partners(g,cell,p.type):[];
+ if(g.state!=='playing'||g.charge>0||!near.length)return false;
+ g.charge=petWait*g.mods.pet;
+ for(const q of [p,...near]){q.safe=field.shelter;q.stun=0;ev(g,'shelter',q.row,q.col+.5)}
+ return true
+}
+
 function fire(g,p,kind,dmg,more={}){g.shots.push({id:++g.id,row:p.row,x:p.col+.75,from:p.col+.5,kind,type:p.type,dmg,speed:5.4,...more})}
 function act(g,p,dt){
  const s=plants[p.type];
- p.pulse=Math.max(0,p.pulse-dt);p.grow=Math.max(0,p.grow-dt);p.hurt=Math.max(0,p.hurt-dt);
+ p.pulse=Math.max(0,p.pulse-dt);p.grow=Math.max(0,p.grow-dt);p.hurt=Math.max(0,p.hurt-dt);p.safe=Math.max(0,(p.safe||0)-dt);
  if(p.stun>0){p.stun-=dt;return}
  p.rapid=Math.max(0,p.rapid-dt);
  if(p.queue){
@@ -366,7 +384,7 @@ function fly(g,b,dt){
  if(b.kind==='mud'){
   b.x-=dt*4.2;
   const p=at(g,b.row,Math.floor(b.x));
-  if(p&&p.kind!=='thorn'){wound(g,p,b.dmg);ev(g,'mud',b.row,b.x);return}
+  if(p&&p.kind!=='thorn'){wound(g,p,b.dmg,'mud');ev(g,'mud',b.row,b.x);return}
   return b.x>-.4?b:null
  }
  if(b.kind==='lob'){
@@ -392,6 +410,9 @@ function fly(g,b,dt){
  if(hit)return land(g,b,hit);
  return b.x<cols+.4?b:null
 }
+// Where a kite lets its three soldiers go, and the plant a witch is after.
+export const dropAt=3.4;
+export const hexed=(g,e)=>g.grid.filter(p=>p&&p.row===e.row&&p.col<e.x&&p.kind!=='thorn'&&p.kind!=='flower').sort((a,b)=>b.col-a.col)[0];
 function walk(g,e,dt){
  const t=foes[e.key];
  e.hit=Math.max(0,e.hit-dt);
@@ -407,10 +428,10 @@ function walk(g,e,dt){
   if(take>0){g.sun-=take;e.bag=(e.bag||0)+take;ev(g,'steal',e.row,e.x,{value:take})}
  }
  if(e.key==='witch'&&e.x<cols&&(e.wait-=dt)<=0){
-  e.wait=7;const p=g.grid.filter(p=>p&&p.row===e.row&&p.col<e.x&&p.kind!=='thorn'&&p.kind!=='flower').sort((a,b)=>b.col-a.col)[0];
-  if(p){p.stun=Math.max(p.stun,4);ev(g,'hex',p.row,p.col+.5)}
+  e.wait=7;const p=hexed(g,e);
+  if(p){stun(p,4);ev(g,'hex',p.row,p.col+.5)}
  }
- if(e.key==='kite'&&e.fly&&e.x<3.4){
+ if(e.key==='kite'&&e.fly&&e.x<dropAt){
   for(const x of [-.4,.1,.6])spawn(g,'mini',e.row,e.x+x);
   e.gone=true;ev(g,'dropoff',e.row,e.x);return
  }
@@ -430,11 +451,11 @@ function walk(g,e,dt){
   e.eat=1;
   if(t.big){
    e.wait-=dt*pace;
-   if(e.wait<=0){e.wait=1.9;wound(g,p,p.kind==='flower'?400:1500);g.shake=.22;ev(g,'smash',e.row,col+.5)}
+   if(e.wait<=0){e.wait=1.9;wound(g,p,p.kind==='flower'?400:1500,e.key);g.shake=.22;ev(g,'smash',e.row,col+.5)}
    return
   }
   e.bite=(e.bite||0)+dt*pace;
-  if(e.bite>.4){e.bite=0;wound(g,p,t.bite*.4*(1+.08*g.world)*(e.angry?1.5:1));ev(g,'bite',e.row,col+.6)}
+  if(e.bite>.4){e.bite=0;wound(g,p,t.bite*.4*(1+.08*g.world)*(e.angry?1.5:1),e.key);ev(g,'bite',e.row,col+.6)}
   return
  }else if(t.big&&p?.kind==='thorn'&&front<col+.5){
   g.grid[e.row*cols+col]=null;g.lostPlants++;ev(g,'eaten',e.row,col+.5,{plant:p.type})
@@ -456,12 +477,12 @@ function walk(g,e,dt){
  e.x-=v*dt;e.step+=v*dt;
  if(e.x>-.1)return;
  if(g.guards[e.row]){
-  g.guards[e.row]=false;if(g.worn.guard&&!g.recall)g.recall={row:e.row,left:g.worn.guard};
+  g.guards[e.row]=false;g.rescues++;if(g.worn.guard&&!g.recall)g.recall={row:e.row,left:g.worn.guard};
   g.dashes.push({row:e.row,x:-.6});ev(g,'guard',e.row,0)
- }else if(e.x<-.45&&!g.dashes.some(d=>d.row===e.row)){g.state='lost';g.breach=e.row}
+ }else if(e.x<-.45&&!g.dashes.some(d=>d.row===e.row)){g.state='lost';g.breach=e.row;g.culprit=e.key}
 }
 function bossTurn(g,b,dt){
- const t=bosses[b.level],hot=b.hp<b.max*.45;
+ const t=bosses[b.level],hot=b.hp<b.max*field.rage/100;
  b.hit=Math.max(0,b.hit-dt);b.step+=dt*.2;
  if(b.sleep>0){b.sleep-=dt;return}
  b.slow=Math.max(0,b.slow-dt);
@@ -479,33 +500,40 @@ function bossTurn(g,b,dt){
  }
  if(b.trick>0)return;
  b.trick=t.cast;b.cast=.8;
- const living=g.grid.filter(p=>p&&p.kind!=='flower'),row=Math.floor(g.roll()*rows);
+ const living=g.grid.filter(p=>p&&p.kind!=='flower'),row=Math.floor(g.roll()*rows),cell=p=>p.row*cols+p.col;
+ const some=(list,n)=>Array.from({length:Math.min(n,list.length)},()=>list.splice(Math.floor(g.roll()*list.length),1)[0]);
  ev(g,'trick',b.row,b.x,{trick:t.trick});
+ if(t.trick==='eclipse'){g.sun=Math.max(0,g.sun-50);openPortal(g,row);if(hot)openPortal(g,(row+2)%rows);return}
+ let cells=[];
  switch(t.trick){
-  case 'stomp':g.shake=.4;for(let r=0;r<rows;r++){
+  case 'stomp':for(let r=0;r<rows;r++){
    const p=living.filter(p=>p.row===r&&p.kind!=='thorn').sort((a,b)=>b.col-a.col)[0];
-   if(p){wound(g,p,130);ev(g,'smash',r,p.col+.5)}
+   if(p)cells.push(cell(p))
   }break;
-  case 'honey':for(let i=0;i<3&&living.length;i++){
-   const [p]=living.splice(Math.floor(g.roll()*living.length),1);
-   p.stun=5;ev(g,'honey',p.row,p.col+.5)
-  }break;
-  case 'stump':for(let i=0;i<2&&g.marks.filter(m=>m===2).length<8;i++){
-   const free=g.grid.flatMap((p,c)=>!p&&!g.marks[c]&&c%cols>1&&c%cols<cols-1?[c]:[]);
-   if(!free.length)break;
-   const c=free[Math.floor(g.roll()*free.length)];g.marks[c]=2;ev(g,'dig',Math.floor(c/cols),c%cols+.5)
-  }break;
-  case 'ink':for(let i=0;i<4&&living.length;i++){
-   const [p]=living.splice(Math.floor(g.roll()*living.length),1);
-   p.stun=4;ev(g,'ink',p.row,p.col+.5)
-  }
-  if(g.tide&&!g.tide.wet&&hot)g.tide.left=Math.min(g.tide.left,1.5);break;
-  case 'lava':for(const p of living)if(p.row===row)wound(g,p,150);
-   ev(g,'blaze',row,0);if(g.vent>2.5)g.vent=2.5;break;
-  case 'storm':living.sort((a,b)=>plants[b.type].cost*b.star-plants[a.type].cost*a.star).slice(0,3).forEach(p=>{wound(g,p,230);ev(g,'bolt',p.row,p.col+.5)});
-   if(g.wind)Object.assign(g.wind,{way:1,left:field.windLast});break;
-  case 'freeze':for(const p of living)if(p.row===row)p.stun=4.5;ev(g,'frost',row,4);break;
-  default:g.sun=Math.max(0,g.sun-50);openPortal(g,row);if(hot)openPortal(g,(row+2)%rows)
+  case 'honey':cells=some(living,3).map(cell);break;
+  case 'ink':cells=some(living,4).map(cell);
+   if(g.tide&&!g.tide.wet&&hot)g.tide.left=Math.min(g.tide.left,1.5);break;
+  case 'stump':cells=some(g.grid.flatMap((p,c)=>!p&&!g.marks[c]&&c%cols>1&&c%cols<cols-1?[c]:[]),Math.min(2,8-g.marks.filter(m=>m===2).length));break;
+  case 'storm':cells=living.sort((a,b)=>plants[b.type].cost*b.star-plants[a.type].cost*a.star).slice(0,3).map(cell);
+   // Angry, he sends a fair wind right behind the lightning.
+   if(g.wind&&hot&&!g.wind.way)Object.assign(g.wind,{next:1,left:field.warn});break;
+  default:cells=Array.from({length:cols},(_,c)=>row*cols+c);
+   if(t.trick==='lava'&&g.vent>field.warn+2.5)g.vent=field.warn+2.5
+ }
+ if(!cells.length)return;
+ g.omens.push({trick:t.trick,row,cells,left:field.warn,span:field.warn});ev(g,'omen',b.row,b.x)
+}
+// What a boss has aimed at lands here, on whatever still stands in those beds.
+function strike(g,o){
+ const hits=o.cells.map(c=>g.grid[c]).filter(p=>p&&p.kind!=='flower'),x=p=>p.col+.5;
+ switch(o.trick){
+  case 'stomp':g.shake=.4;for(const p of hits){wound(g,p,130);ev(g,'smash',p.row,x(p))}break;
+  case 'honey':for(const p of hits){stun(p,5);ev(g,'honey',p.row,x(p))}break;
+  case 'ink':for(const p of hits){stun(p,4);ev(g,'ink',p.row,x(p))}break;
+  case 'stump':for(const c of o.cells)if(!g.grid[c]&&!g.marks[c]){g.marks[c]=2;ev(g,'dig',Math.floor(c/cols),c%cols+.5)}break;
+  case 'lava':for(const p of hits)wound(g,p,150);ev(g,'blaze',o.row,0);break;
+  case 'freeze':for(const p of hits)stun(p,4.5);ev(g,'frost',o.row,4);break;
+  case 'storm':for(const c of o.cells){const p=g.grid[c];if(p&&p.kind!=='flower')wound(g,p,230);ev(g,'bolt',Math.floor(c/cols),c%cols+.5)}
  }
 }
 function openPortal(g,row){
@@ -515,6 +543,10 @@ function openPortal(g,row){
 const newcomers=['shield','frog','balloon','slime','medic','mole','drum','mud','giant','ghost','crab','snail','thief','puffer','ember','bear','kite','witch'];
 function send(g){
  const w=wave(g,g.wave);
+ if(g.scene.split&&(g.wave===Math.floor(g.waves/2)||g.wave===g.waves-2)){
+  const row=Math.floor(g.roll()*rows);
+  w.units.splice(1,2,{key:'kite',row,wait:1},{key:'witch',row:(row+2+Math.floor(g.roll()*2))%rows,wait:1})
+ }
  g.current=w;g.wave++;
  if(g.mode==='endless'&&g.wave%2===0){
   const more=newcomers.find(k=>!g.pool.includes(k));
@@ -542,7 +574,7 @@ export function choose(g,i){
 function fall(g,e){
  if(e.gone)return;
  g.kills++;
- if(e.bag)gain(g,e.row,Math.min(e.x,cols-1),e.bag/g.mods.sun);
+ if(e.bag)gain(g,e.row,Math.min(e.x,cols-1),e.bag/g.mods.sun,true);
  if(e.key==='puffer'){
   ev(g,'boom',e.row,e.x,{small:true});
   for(const p of g.grid)if(p&&Math.abs(p.row-e.row)<=1&&Math.abs(p.col+.5-e.x)<1.4)wound(g,p,220)
@@ -551,7 +583,7 @@ function fall(g,e){
  if(e.star&&g.stars<3){g.stars++;ev(g,'drop',e.row,e.x)}
  if(e.key==='slime')for(const [r,x] of [[e.row,.35],[e.row-1,0],[e.row+1,0]])
   if(g.lanes.includes(r))spawn(g,'mini',r,Math.min(edge,e.x+x));
- if(e.key==='crab')for(const p of g.grid)if(p&&Math.abs(p.row-e.row)<=1&&Math.abs(p.col+.5-e.x)<1.4){p.stun=Math.max(p.stun,3);ev(g,'honey',p.row,p.col+.5,{ice:true})}
+ if(e.key==='crab')for(const p of g.grid)if(p&&Math.abs(p.row-e.row)<=1&&Math.abs(p.col+.5-e.x)<1.4){stun(p,3);ev(g,'honey',p.row,p.col+.5,{ice:true})}
 }
 function deal(g,dt){
  if((g.belt-=dt)>0)return;
@@ -600,6 +632,10 @@ export function tick(g,dt){
   if((u.wait-=dt)>0)return true;
   spawn(g,u.key,u.row,edge,{star:u.star,elite:u.elite});return false
  });
+ g.omens=g.omens.filter(o=>{
+  if((o.left-=dt)>0)return true;
+  strike(g,o);return false
+ });
  g.portals=g.portals.filter(o=>{
   o.life-=dt;o.wait-=dt;
   if(o.wait<=0&&o.left>0){
@@ -640,9 +676,15 @@ function weather(g,dt){
   ev(g,g.tide.wet?'tide':'ebb',2,tideCol+1.5)
  }
  if(g.wind&&(g.wind.left-=dt)<=0){
-  g.wind.way=g.wind.way?0:g.roll()<.5?-1:1;
-  g.wind.left=g.wind.way?field.windLast:field.windEvery;
-  if(g.wind.way)ev(g,'gale',2,4,{way:g.wind.way})
+  const w=g.wind;
+  if(w.way){w.next=g.scene.gale?-w.way:g.roll()<.5?-1:1;w.way=0;w.left=field.windEvery}
+  else{
+   w.way=w.next;w.left=field.windLast;ev(g,'gale',2,4,{way:w.way});
+   if(g.scene.gale&&w.way>0&&g.wave&&g.wave<g.waves){
+    const from=Math.floor(g.roll()*rows);
+    for(let i=0;i<field.runners;i++)g.queue.push({key:'dash',row:(from+i*2)%rows,wait:i*.25})
+   }
+  }
  }
  if(g.vent&&(g.vent-=dt)<=0){
   g.vent=field.ventEvery;
@@ -704,13 +746,16 @@ function roll(g,b,dt){
 }
 // 0 to 1 for the bar at the top.
 export function progress(g){
- if(g.boss)return 1-g.boss.hp/g.boss.max;
+ if(g.boss)return Math.max(0,g.boss.hp/g.boss.max);
  if(g.mode==='whack')return Math.min(1,g.time/field.whackTime);
- if(g.mode==='boss')return 0;
+ if(g.mode==='boss')return g.state==='won'?0:1;
  if(g.mode==='endless')return g.wave%5/5;
  const n=g.current?.units.length;
  return Math.max(0,(g.wave-(n?Math.min(1,(g.queue.length+g.foes.length)/n):0))/g.waves)
 }
-export const flags=g=>Number.isFinite(g.waves)&&!['boss','whack'].includes(g.mode)?[...(g.waves>6?[Math.floor(g.waves/2)/g.waves]:[]),1]:[];
-// Three stars: win, keep every lane's pet at home, lose three plants or fewer.
-export const rating=g=>g.state==='won'?1+(g.guards.every(Boolean)?1:0)+(g.lostPlants<=field.lost?1:0):0;
+// Marks on that bar: the big waves, or the point where a boss gets angry.
+export const flags=g=>g.mode==='boss'?[field.rage/100]:Number.isFinite(g.waves)&&g.mode!=='whack'?[...(g.waves>6?[Math.floor(g.waves/2)/g.waves]:[]),1]:[];
+// Three stars: win, no lane's pet ever had to run out, few plants lost. A pet
+// that a charm brought back still counts as one that ran.
+export const calm=g=>!g.rescues&&g.guards.every(Boolean);
+export const rating=g=>g.state==='won'?1+(calm(g)?1:0)+(g.lostPlants<=field.lost?1:0):0;

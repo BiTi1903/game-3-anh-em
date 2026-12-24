@@ -1,4 +1,4 @@
-import {whenIdle} from './render-idle.js?v=95d112bd134e';
+import {whenIdle} from './render-idle.js?v=dc23552b4c5a';
 // Work the player did not ask for yet, such as the fitting room, the next
 // outfit or a download, waits here. It must never compete with a finger, a
 // scene that has just opened or a frame that is already late.
