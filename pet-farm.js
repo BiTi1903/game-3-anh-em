@@ -1,11 +1,11 @@
-import {time,timer,brief,button,updateTimers,span} from './farm-controls.js?v=3c9b80d98ee7';
-import {paintPlots,cropPicture} from './garden-plots.js?v=3c9b80d98ee7';
-import {careCard,careTab,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js?v=3c9b80d98ee7';
-import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=3c9b80d98ee7';
-import {serverNow} from './clock.js?v=3c9b80d98ee7';
-import {amount as resource} from './resources.js?v=3c9b80d98ee7';
-import {hatchEgg} from './hatch-egg.js?v=3c9b80d98ee7';
-import {eggName,portraitPosition} from './discoveries.js?v=3c9b80d98ee7';
+import {time,timer,brief,button,updateTimers,span} from './farm-controls.js?v=ce7ca418d6b0';
+import {paintPlots,cropPicture} from './garden-plots.js?v=ce7ca418d6b0';
+import {careCard,careTab,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js?v=ce7ca418d6b0';
+import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=ce7ca418d6b0';
+import {serverNow} from './clock.js?v=ce7ca418d6b0';
+import {amount as resource} from './resources.js?v=ce7ca418d6b0';
+import {hatchEgg} from './hatch-egg.js?v=ce7ca418d6b0';
+import {eggName,portraitPosition} from './discoveries.js?v=ce7ca418d6b0';
 import {
  islandTiers,islandPerk,lodging,gilding,unlockedIsland,shiftFor,petWork,
  boostTargets,boostsLeft,boostLimit,gates,gardenLevels,helping,helpsLeft,points,pointsLeft,pointsText,seedPots,seedSwaps,seeding,parentsNeeded,farmAccess,seedFoodYield,larder,fitsLarder,larderRoom,heldFood,millRate,syrupFood,bondStep,petMeal,petStage,petPace,petHunger,hungryPets,tabNeed,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,routeStars,
@@ -13,40 +13,40 @@ import {
  pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding,
  siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost,
  terraces,improveCost,awakenCost,awakenCrops,store,oven,press,trade,grow,rare,perks,perkMinutes,friendship,work,mastery,builds,crops,levels,abilities,petLevel,gardenState,tend,sweep,dryPots,waterAll,millAll,claimAll,mealPlan,mealGain,feedPets,shiftPlan,workIsland,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor
-} from './farm.js?v=3c9b80d98ee7';
-import {companionPath} from './companion.js?v=3c9b80d98ee7';
-import {species} from './aquarium.js?v=3c9b80d98ee7';
-import {lifeStatus} from './life-status.js?v=3c9b80d98ee7';
-import {trialProgress} from './pet-trials.js?v=3c9b80d98ee7';
-import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=3c9b80d98ee7';
-import {glossary,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=3c9b80d98ee7';
-import {photoLink} from './photo-export.js?v=3c9b80d98ee7';
-import {site} from './site.js?v=3c9b80d98ee7';
-import {places} from './places.js?v=3c9b80d98ee7';
-import {playGuide,firstCrop,lockTool} from './play-guide.js?v=3c9b80d98ee7';
-import {exp} from './experience.js?v=3c9b80d98ee7';
-import {isNear,isOpen,lockText,paced} from './journey.js?v=3c9b80d98ee7';
-import {afterPaint} from './after-paint.js?v=3c9b80d98ee7';
-import {changeSeason} from './world.js?v=3c9b80d98ee7';
-import {petName,pinned} from './garden-guide.js?v=3c9b80d98ee7';
-import {mapScreen} from './farm-screen.js?v=3c9b80d98ee7';
-import {gardenGestures} from './garden-view.js?v=3c9b80d98ee7';
-import {personality,characters,outings} from './island-games.js?v=3c9b80d98ee7';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=3c9b80d98ee7';
-import {landmark} from './orchard.js?v=3c9b80d98ee7';
-import {visits} from './farm-visits.js?v=3c9b80d98ee7';
-import {potStyle} from './planters.js?v=3c9b80d98ee7';
-import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=3c9b80d98ee7';
-import {options} from './closet.js?v=3c9b80d98ee7';
-import {evolution} from './player.js?v=3c9b80d98ee7';
-import {traits,petDiet,talent,petSkill,petGrade,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=3c9b80d98ee7';
-import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=3c9b80d98ee7';
-import {mountMap,skyRoute} from './cloud-map.js?v=3c9b80d98ee7';
-import {lowPower} from './render.js?v=3c9b80d98ee7';
-import {gallery} from './pet-gallery.js?v=3c9b80d98ee7';
-import {warmPreviews} from './preview-queue.js?v=3c9b80d98ee7';
-import {petFrame,petLine} from './pets.js?v=3c9b80d98ee7';
-import {stage} from './doll.js?v=3c9b80d98ee7';
+} from './farm.js?v=ce7ca418d6b0';
+import {companionPath} from './companion.js?v=ce7ca418d6b0';
+import {species} from './aquarium.js?v=ce7ca418d6b0';
+import {lifeStatus} from './life-status.js?v=ce7ca418d6b0';
+import {trialProgress} from './pet-trials.js?v=ce7ca418d6b0';
+import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=ce7ca418d6b0';
+import {glossary,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=ce7ca418d6b0';
+import {photoLink} from './photo-export.js?v=ce7ca418d6b0';
+import {site} from './site.js?v=ce7ca418d6b0';
+import {places} from './places.js?v=ce7ca418d6b0';
+import {playGuide,firstCrop,lockTool} from './play-guide.js?v=ce7ca418d6b0';
+import {exp} from './experience.js?v=ce7ca418d6b0';
+import {isNear,isOpen,lockText,paced} from './journey.js?v=ce7ca418d6b0';
+import {afterPaint} from './after-paint.js?v=ce7ca418d6b0';
+import {changeSeason} from './world.js?v=ce7ca418d6b0';
+import {petName,pinned} from './garden-guide.js?v=ce7ca418d6b0';
+import {mapScreen} from './farm-screen.js?v=ce7ca418d6b0';
+import {gardenGestures} from './garden-view.js?v=ce7ca418d6b0';
+import {personality,characters,outings} from './island-games.js?v=ce7ca418d6b0';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=ce7ca418d6b0';
+import {landmark} from './orchard.js?v=ce7ca418d6b0';
+import {visits} from './farm-visits.js?v=ce7ca418d6b0';
+import {potStyle} from './planters.js?v=ce7ca418d6b0';
+import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=ce7ca418d6b0';
+import {options} from './closet.js?v=ce7ca418d6b0';
+import {evolution} from './player.js?v=ce7ca418d6b0';
+import {traits,petDiet,talent,petSkill,petGrade,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=ce7ca418d6b0';
+import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=ce7ca418d6b0';
+import {mountMap,skyRoute} from './cloud-map.js?v=ce7ca418d6b0';
+import {lowPower} from './render.js?v=ce7ca418d6b0';
+import {gallery} from './pet-gallery.js?v=ce7ca418d6b0';
+import {warmPreviews} from './preview-queue.js?v=ce7ca418d6b0';
+import {petFrame,petLine} from './pets.js?v=ce7ca418d6b0';
+import {stage} from './doll.js?v=ce7ca418d6b0';
 
 const comma=n=>String(n).replace('.',',');
 // Pets have XP of their own, so EXP for the character names who gets it.

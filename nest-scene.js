@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=3c9b80d98ee7';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=3c9b80d98ee7';
-import {frameBudget} from './frame-budget.js?v=3c9b80d98ee7';
-import {animatePet,petAction,petBounds} from './pets.js?v=3c9b80d98ee7';
-import {studio} from './models.js?v=3c9b80d98ee7';
-import {gait} from './locomotion.js?v=3c9b80d98ee7';
-import {kit} from './nest-kit.js?v=3c9b80d98ee7';
-import {items,openings,roofs} from './nest-data.js?v=3c9b80d98ee7';
-import {model,forget} from './nest-models.js?v=3c9b80d98ee7';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=3c9b80d98ee7';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=3c9b80d98ee7';
-import {loadClay} from './nest-sculpt.js?v=3c9b80d98ee7';
-import {forgetSkins,texture} from './nest-skins.js?v=3c9b80d98ee7';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=3c9b80d98ee7';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=3c9b80d98ee7';
-import {walkways} from './nest-walk.js?v=3c9b80d98ee7';
+import * as T from './three.module.min.js?v=ce7ca418d6b0';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=ce7ca418d6b0';
+import {frameBudget} from './frame-budget.js?v=ce7ca418d6b0';
+import {animatePet,petAction,petBounds} from './pets.js?v=ce7ca418d6b0';
+import {studio} from './models.js?v=ce7ca418d6b0';
+import {gait} from './locomotion.js?v=ce7ca418d6b0';
+import {kit} from './nest-kit.js?v=ce7ca418d6b0';
+import {items,openings,roofs} from './nest-data.js?v=ce7ca418d6b0';
+import {model,forget} from './nest-models.js?v=ce7ca418d6b0';
+import {paints,lamps,hours,surroundings} from './nest-paint.js?v=ce7ca418d6b0';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=ce7ca418d6b0';
+import {loadClay} from './nest-sculpt.js?v=ce7ca418d6b0';
+import {forgetSkins,texture} from './nest-skins.js?v=ce7ca418d6b0';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=ce7ca418d6b0';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=ce7ca418d6b0';
+import {walkways} from './nest-walk.js?v=ce7ca418d6b0';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -25,12 +25,14 @@ export function nestScene(canvas,{onCamera}={}){
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
  let home,level=1,view={f:0,walls:'cut',out:false},hour='sang',alive=true,frame=0,dirty=3,shade=true,env=null,lampMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
- const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,walk=null;
+ const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
  // ---- Camera ---------------------------------------------------------------
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye};
  function place(k){
+  // Arrive for good, or the picture kept for a still view would never match.
+  if(!moving())k=1;
   for(const key of ['x','y','z','pitch','dist'])eye[key]+=(goal[key]-eye[key])*k;
   eye.yaw+=turn(goal.yaw-eye.yaw)*k;
   const c=Math.cos(eye.pitch);
@@ -104,7 +106,7 @@ export function nestScene(canvas,{onCamera}={}){
   }
   syncItems();
   if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}
-  shape=cutKey();stale.clear();shade=true;
+  shape=cutKey();stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();sunPlace(r)
  }
  function sunPlace(r=14){const v=new T.Vector3(...hours[hour].at).normalize().multiplyScalar(r+16);sun.position.copy(v);sun.target.position.set(0,0,0)}
@@ -113,6 +115,15 @@ export function nestScene(canvas,{onCamera}={}){
   const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
   lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,heldId);
   lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
+ }
+ // The renderer without a GPU keeps what stands still, with its depth, and draws
+ // only what moves on top: the piece in hand, people, pets and doors. Anything
+ // that changes the rest sets `fixed` to false, and it is gathered again.
+ function gather(){
+  if(!cpu||fixed)return;fixed=true;
+  const still=[],moving=new Set([hero?.actor.a,...herd.map(p=>p.rig),...parts.floors.flatMap(p=>p.walls?.userData.doors||[]),...[...loose].map(n=>bodies.get(n)),...(live?[...bodies.values()].flatMap(b=>b.userData.lively?b.userData.moves:[]):[])]);
+  const take=o=>{if(moving.has(o)||!o.visible)return;if(o.isMesh)still.push(o);else o.children.forEach(take)};take(world);
+  renderer.setStatic(...still)
  }
  const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:paint.solid;
  function dress(it){
@@ -250,6 +261,17 @@ export function nestScene(canvas,{onCamera}={}){
  function clearGuide(){for(const m of [...guide.children])m.removeFromParent();dirty=2}
  function patch(x1,z1,x2,z2,y,bad){const m=new T.Mesh(unit,bad?rose:mint);m.position.set((x1+x2)/2,y,(z1+z2)/2);m.scale.set(Math.max(.02,Math.abs(x2-x1)),1,Math.max(.02,Math.abs(z2-z1)));m.renderOrder=3;guide.add(m);return m}
  function slab(x,y,z,w,h,d,bad){const m=new T.Mesh(box,bad?rose:mint);m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=3;guide.add(m)}
+ // Light up squares of a floor, joined into as few strips as they need.
+ const zoned=new T.Group();let zoneKey='';extras.add(zoned);
+ function zone(cells=[],f=0){
+  const key=cells.length?f+':'+cells.join(';'):'';if(key===zoneKey)return;zoneKey=key;
+  for(const m of [...zoned.children])m.removeFromParent();dirty=Math.max(dirty,2);
+  const rows=new Map();for(const [x,z] of cells)(rows.get(z)||rows.set(z,[]).get(z)).push(x);
+  for(const [z,list] of rows){
+   list.sort((a,b)=>a-b);
+   for(let i=0;i<list.length;){let n=i;while(list[n+1]===list[n]+1)n++;const m=new T.Mesh(unit,mint);m.position.set((list[i]+list[n]+1)/2,f*storey+.024,z+.5);m.scale.set(list[n]-list[i]+1,1,1);m.renderOrder=2;zoned.add(m);i=n+1}
+  }
+ }
  // A soft plate and an arrow show where a piece stands and which way it looks.
  function plate(it){
   const q=items[it.id],p=footprint(it,.05);clearGuide();
@@ -266,7 +288,7 @@ export function nestScene(canvas,{onCamera}={}){
  function enter(who,pets=[],guest){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,who.look,'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
-  hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
+  fixed=false;hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
   for(const [i,p] of pets.slice(0,3).entries()){
    const rig=kitS.petModel(world,p.id,p.grade||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
    rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,f:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[],wait:i*1.4+.6,hop:0})
@@ -274,7 +296,7 @@ export function nestScene(canvas,{onCamera}={}){
   shade=true;dirty=3
  }
  function leave(){
-  if(!S.kit)return;
+  if(!S.kit)return;fixed=false;
   if(hero){S.kit.clear(hero.actor.a);hero.actor.a.removeFromParent();hero=null}
   for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0
  }
@@ -344,14 +366,16 @@ export function nestScene(canvas,{onCamera}={}){
  }
 
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,clock=0,cutAt=0;
+ let live=false,follow=false,clock=0,cutAt=0,drawn=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
-  const gliding=moving(),show=live||!low&&lively(),busy=show||gliding||!!bits||dirty>0;
+  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!low&&lively()),busy=show||gliding||!calm&&!!bits||dirty>0;
   if(!busy){pacing.reset();return}
-  const dt=pacing.due(now);if(!dt)return;
-  clock+=dt;
-  if(live)people(dt,clock);
+  // Over a kept picture a frame costs next to nothing, so the piece in hand need
+  // not wait for the slow pace of a whole one.
+  const dt=pacing.due(now,cpu&&fixed&&!live&&!gliding&&now-drawn>30);if(!dt)return;
+  clock+=dt;drawn=now;
+  if(live&&!calm)people(dt,clock);
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
   if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((hero.f*storey+.5)-goal.y)*k}
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
@@ -364,6 +388,7 @@ export function nestScene(canvas,{onCamera}={}){
  function paintNow(dt=0){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
   if(!cpu&&shade){renderer.shadowMap.needsUpdate=true;shade=false}
+  gather();
   renderer.render(scene,camera)
  }
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
@@ -374,8 +399,9 @@ export function nestScene(canvas,{onCamera}={}){
   load(next,lv){home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');layClouds();limit();weather();dirty=3},
   refresh(...what){for(const w of what)stale.add(w);if(what.includes('items'))weather.old!==home.items.length&&(weather.old=home.items.length,hour==='sang'&&weather());dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
-  touch(it){dress(it);if(it.n===heldId)plate(it);shade=!cpu;dirty=Math.max(dirty,2)},
-  hold(it,bad=false){const old=heldId;heldId=it?.n||0;heldBad=bad;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
+  touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId)plate(it);shade=!cpu;dirty=Math.max(dirty,2)},
+  // `riders` stand on the piece and move with it.
+  hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
   setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
@@ -384,9 +410,11 @@ export function nestScene(canvas,{onCamera}={}){
   pan(dx,dy){const k=goal.dist*Math.tan(camera.fov*Math.PI/360)*2/H,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),v=dy*k/Math.max(.35,Math.sin(goal.pitch));goal.x-=dx*k*c+v*s;goal.z-=-dx*k*s+v*c;limit();dirty=2},
   zoom(k){goal.dist*=k;limit();dirty=2},
   onFloor,wallAt,itemAt,itemsAt,topAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
-  grid:showGrid,clearGuide,patch,slab,
+  grid:showGrid,clearGuide,patch,slab,zone,
+  // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
+  hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
   enter,leave,go,rest,stand,ways,get hero(){return hero},herd,pet(p){petAction(p.rig);p.hop=1},
-  live(on,track=on){live=on;follow=track;dirty=3},
+  live(on,track=on){if(live!==on)fixed=false;live=on;follow=track;dirty=3},
   petAt(px,py){const ray=aim(px,py);for(const p of herd){const v=new T.Vector3(p.x,p.y+.3,p.z);if(p.rig.visible&&ray.distanceToPoint(v)<.42)return p}return null},
   // One still picture, without helpers, at the size of the screen or larger.
   photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();place(1);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)}guide.visible=g;return canvas},

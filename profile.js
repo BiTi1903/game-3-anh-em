@@ -1,20 +1,20 @@
-import {welcomeFilm,firstTrailer} from './welcome-film.js?v=3c9b80d98ee7';
-import {remember,remembered,forget,recalled} from './remember.js?v=3c9b80d98ee7';
-import {mergeProgress,mergePartial} from './save-merge.js?v=3c9b80d98ee7';
-import {followServer} from './clock.js?v=3c9b80d98ee7';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=3c9b80d98ee7';
+import {welcomeFilm,firstTrailer} from './welcome-film.js?v=ce7ca418d6b0';
+import {remember,remembered,forget,recalled} from './remember.js?v=ce7ca418d6b0';
+import {mergeProgress,mergePartial} from './save-merge.js?v=ce7ca418d6b0';
+import {followServer} from './clock.js?v=ce7ca418d6b0';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=ce7ca418d6b0';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=3c9b80d98ee7';
-import {deviceFields} from './preferences.js?v=3c9b80d98ee7';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=3c9b80d98ee7';
-import {symbol} from './symbols.js?v=3c9b80d98ee7';
+import {progressSender} from './activity.js?v=ce7ca418d6b0';
+import {deviceFields} from './preferences.js?v=ce7ca418d6b0';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=ce7ca418d6b0';
+import {symbol} from './symbols.js?v=ce7ca418d6b0';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=3c9b80d98ee7';
-const loadPlayer=()=>import('./player.js?v=3c9b80d98ee7');
+export {dismissOutside} from './dismiss.js?v=ce7ca418d6b0';
+const loadPlayer=()=>import('./player.js?v=ce7ca418d6b0');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -28,7 +28,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=3c9b80d98ee7'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=ce7ca418d6b0'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -79,7 +79,7 @@ const pinBox=(id,label)=>`<label class="pinLabel" for="${id}">${label}</label><d
 async function activate(r){
  const {player}=await loadPlayer();
  session=r.session;rev=r.rev;status='Đã tự động lưu trên máy chủ';
- cacheKey='anh3.d1.pending.'+session.split('.')[0].slice(0,24);
+ cacheKey='anh3.d1.pending.'+profileKey();
  const pending=read(cacheKey);
  let data=r.data;
  const payment=data.battleReceipt;delete data.battleReceipt;
@@ -107,6 +107,8 @@ async function activate(r){
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
 }
+// The same for one profile on this device, whatever name it shows.
+export const profileKey=()=>offline?'may':session.split('.')[0].slice(0,24);
 export const offline=location.hostname==='appassets.androidplatform.net'||new URL(location.href).searchParams.has('may');
 if(offline)document.body.classList.add('offline3');
 const localKey='anh3.d1.local.v1';
@@ -177,7 +179,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=3c9b80d98ee7'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=ce7ca418d6b0'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -262,13 +264,13 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const badge=document.querySelector('#cardLink');
  if(rememberFailed)toast('Máy này chưa lưu được đăng nhập. Lần sau bạn cần nhập lại mật khẩu.');
  if(offline){
-  const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy'}catch{toast('Không đủ chỗ lưu trên máy.')}};
+  const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy';return true}catch{toast('Không đủ chỗ lưu trên máy.');return false}};
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
  function onExpired(){
   if(expired&&kickedShown)return;
   expired=true;kickedShown=true;
@@ -306,16 +308,19 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const el=document.querySelector('#syncNote');if(el)el.textContent=msg
  }
  function cache(){
-  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}')}
-  catch{toast('Không thể lưu tạm trên máy.')}
+  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');return true}
+  catch{toast('Không thể lưu tạm trên máy.');return false}
  }
- function save(){
-  if(expired)return;
+ // Every save is on this device before it returns. `wait` is how long the server
+ // may wait for it, so that a run of small changes goes up once. The answer says
+ // whether this device kept it.
+ function save(wait=300){
+  if(expired)return false;
   const prefs=JSON.stringify(Object.fromEntries(deviceFields.map(k=>[k,user[k]])));
   try{if(prefs!==storedPrefs){localStorage.setItem(preferencesKey,prefs);storedPrefs=prefs}}catch{toast('Không lưu được cài đặt máy này.')}
-  const data=JSON.stringify(progressData(user));if(data===last)return;
-  last=data;dirty=true;
-  cache();update('Đang tự động lưu…');clearTimeout(timer);timer=setTimeout(upload,300)
+  const data=JSON.stringify(progressData(user));if(data===last)return true;
+  last=data;dirty=true;pause=wait;
+  const kept=cache();update('Đang tự động lưu…');clearTimeout(timer);timer=setTimeout(upload,pause);return kept
  }
  async function upload(){
   clearTimeout(timer);
@@ -355,7 +360,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    if(!e.status||e.status>=500||e.status===429){
     retry={snap,rev};timer=setTimeout(upload,8000)
    }
-  }).finally(()=>{inFlight=null;if(!retry&&!autoRecover&&!expired&&last!==snap)timer=setTimeout(upload,300)});
+  }).finally(()=>{inFlight=null;if(!retry&&!autoRecover&&!expired&&last!==snap){clearTimeout(timer);timer=setTimeout(upload,pause)}});
   return inFlight
  }
  // Re-read on resume, conflict or explicit sync. Only swap live objects in
@@ -441,6 +446,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=3c9b80d98ee7'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=ce7ca418d6b0'),loadStyles()]);
  openRecovery(api,account)
 }

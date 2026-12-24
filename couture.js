@@ -1,5 +1,5 @@
-import {voyage} from './voyage.js?v=3c9b80d98ee7';
-import {atelier} from './atelier.js?v=3c9b80d98ee7';
+import {voyage} from './voyage.js?v=ce7ca418d6b0';
+import {atelier} from './atelier.js?v=ce7ca418d6b0';
 
 // Each piece can be worn independently, including with older collections.
 const sides=[-1,1],pearl=0xfffaed;

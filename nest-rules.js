@@ -1,6 +1,6 @@
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=3c9b80d98ee7';
-import {vipAllowed} from './nest-vip.js?v=3c9b80d98ee7';
-import {fairLadder,isPrize} from './nest-ladder.js?v=3c9b80d98ee7';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=ce7ca418d6b0';
+import {vipAllowed} from './nest-vip.js?v=ce7ca418d6b0';
+import {fairLadder,isPrize} from './nest-ladder.js?v=ce7ca418d6b0';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -35,9 +35,10 @@ export function encode(home){
  }
 }
 // Read any stored plan, however old or damaged. Things outside the land, on a
-// floor that is not there yet, or that nobody owns are left out.
-export function decode(plan,{level=levels.length,own}={}){
- const home=emptyHome(),lot=lotOf(level),left=own&&{...own};
+// floor that is not there yet, or that nobody owns are left out. With `paid`, the
+// finishes a player owns, a floor that was never bought becomes plain wood.
+export function decode(plan,{level=levels.length,own,paid}={}){
+ const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?id:0;
  for(const [f,q] of (Array.isArray(plan?.f)?plan.f:[]).entries()){
   if(f>=lot.floors)break;
   const w=Array.isArray(q?.w)?q.w:[],t=Array.isArray(q?.t)?q.t:[];
@@ -46,7 +47,7 @@ export function decode(plan,{level=levels.length,own}={}){
    if(![x,z].every(Number.isInteger)||d!==0&&d!==1||Math.abs(x)>lot.w/2||Math.abs(z)>lot.d/2||(d?z>=lot.d/2:x>=lot.w/2))continue;
    setWall(home,f,x,z,d,{a:int(a,0,walls.length-1),b:int(b,0,walls.length-1),o:int(o,0,openings.length-1)})
   }
-  for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,int(id,0,floors.length-1))}
+  for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
  for(const row of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room)){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;

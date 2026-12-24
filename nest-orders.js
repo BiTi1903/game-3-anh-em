@@ -1,7 +1,7 @@
-import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js?v=3c9b80d98ee7';
-import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js?v=3c9b80d98ee7';
-import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=3c9b80d98ee7';
-import {placeOf} from './nest-ladder.js?v=3c9b80d98ee7';
+import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js?v=ce7ca418d6b0';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js?v=ce7ca418d6b0';
+import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=ce7ca418d6b0';
+import {placeOf} from './nest-ladder.js?v=ce7ca418d6b0';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
@@ -87,12 +87,23 @@ export const wishes={
  mix:{say:r=>'Có '+r.n+' phong cách, mỗi phong cách từ '+r.each+' món',chip:()=>'Phong cách',have:(r,s)=>{const n={};for(const it of s.home.items){const k=items[it.id].style;n[k]=(n[k]||0)+1}return Object.keys(styles).filter(k=>n[k]>=r.each).length}}
 };
 
+// Where a needed piece counts. An everyday guest has one room: only what stands
+// in it counts, unless they ask for a yard. A hard guest has a whole home: what
+// belongs in a house counts indoors, while plants, lamps and seats may stand in
+// the garden.
+export const indoor=new Set(['bed','sofa','cook','sink','fridge','bath','toilet','mirror','screen','store','book','music']);
+export const inRoom=(job,kind)=>job.plan?indoor.has(kind):!job.yard;
 // What the guest sees: everything they need, their wishes, and two more stars.
+// `away` counts pieces that would do if they stood in a room.
 export function judge(job,home){
- const count={},ids=new Set(),{loved,variety}=job;let like=0;
- for(const it of home.items){const q=items[it.id];ids.add(it.id);if(q.style===job.like)like++;for(const t of q.tags)count[t]=(count[t]||0)+1}
- const needs=Object.entries(job.needs).map(([kind,n])=>({kind,want:n,have:Math.min(n,count[kind]||0)}));
- const s=job.rules&&survey(job,home),rules=(job.rules||[]).map(r=>{const q=wishes[r.is],have=q.have(r,s);return {rule:r,under:!!q.under,want:r.n,have,ok:q.under?have<=r.n:have>=r.n}});
+ const count={},away={},ids=new Set(),{loved,variety}=job,s=survey(job,home);let like=0;
+ for(const it of home.items){
+  const q=items[it.id],inside=!!s.roomAt(it);
+  if(inside||job.plan||job.yard){ids.add(it.id);if(q.style===job.like)like++}
+  for(const t of q.tags){const at=inside||!inRoom(job,t)?count:away;at[t]=(at[t]||0)+1}
+ }
+ const needs=Object.entries(job.needs).map(([kind,n])=>{const have=Math.min(n,count[kind]||0);return {kind,want:n,have,away:Math.min(n-have,away[kind]||0)}});
+ const rules=(job.rules||[]).map(r=>{const q=wishes[r.is],have=q.have(r,s);return {rule:r,under:!!q.under,want:r.n,have,ok:q.under?have<=r.n:have>=r.n}});
  const out={needs,rules,like:{have:like,want:loved},many:{have:ids.size,want:variety}};
  out.done=needs.every(n=>n.have>=n.want)&&rules.every(r=>r.ok);
  out.stars=out.done?1+Number(out.like.have>=out.like.want)+Number(out.many.have>=out.many.want):0;
@@ -117,11 +128,20 @@ export function payOf(job){
 }
 
 // ---- Rooms left half done --------------------------------------------------------
-// A hard order can take days, so its room waits on this device.
+// A hard order can take days, so its room waits on this device. `who` is
+// {id,name}: a room belongs to the id of a profile, which stays when the player
+// takes another name. Every player has six places of their own.
 const shelf='anh3.nest.orders.v1',most=6;
-const read=()=>{try{const v=JSON.parse(localStorage.getItem(shelf));return Array.isArray(v)?v:[]}catch{return []}};
-const write=list=>{try{localStorage.setItem(shelf,JSON.stringify(list))}catch{/* a full or closed store only costs the draft */}};
-export const forgetDraft=(who,i)=>write(read().filter(d=>d?.who!==who||d.i!==i));
-export const keepDraft=(who,i,plan)=>write([{who,i,plan},...read().filter(d=>d&&(d.who!==who||d.i!==i))].slice(0,most));
-export function findDraft(who,i,job){const d=read().find(d=>d?.who===who&&d.i===i);return d?decode(d.plan,{level:levelOf(job)}):null}
-export const hasDraft=(who,i)=>read().some(d=>d?.who===who&&d.i===i);
+const read=()=>{try{const v=JSON.parse(localStorage.getItem(shelf));return Array.isArray(v)?v.filter(d=>d&&typeof d==='object'):[]}catch{return []}};
+// False when the store of this device is full or closed.
+const write=list=>{try{localStorage.setItem(shelf,JSON.stringify(list));return true}catch{return false}};
+// Rooms from before 24 December 2026 know only the name their player had then.
+const ownedBy=who=>d=>d.id===undefined?d.who===who.name:d.id===who.id;
+const drafts=who=>{const mine=ownedBy(who),all=read();return {mine:all.filter(mine),rest:all.filter(d=>!mine(d))}};
+export function keepDraft(who,i,plan){
+ const {mine,rest}=drafts(who);
+ return write([{id:who.id,i,plan},...mine.filter(d=>d.i!==i).map(d=>({id:who.id,i:d.i,plan:d.plan})).slice(0,most-1),...rest])
+}
+export function forgetDraft(who,i){const {mine,rest}=drafts(who);return !mine.some(d=>d.i===i)||write([...mine.filter(d=>d.i!==i),...rest])}
+export function findDraft(who,i,job){const d=drafts(who).mine.find(d=>d.i===i);return d?decode(d.plan,{level:levelOf(job)}):null}
+export const hasDraft=(who,i)=>drafts(who).mine.some(d=>d.i===i);

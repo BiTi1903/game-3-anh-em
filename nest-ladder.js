@@ -1,6 +1,6 @@
-import {levelOf} from './experience.js?v=3c9b80d98ee7';
-import {items} from './nest-data.js?v=3c9b80d98ee7';
-import {sets} from './nest-treasure.js?v=3c9b80d98ee7';
+import {levelOf} from './experience.js?v=ce7ca418d6b0';
+import {items} from './nest-data.js?v=ce7ca418d6b0';
+import {sets} from './nest-treasure.js?v=ce7ca418d6b0';
 // How the collections of Kho báu open. The page and the server ask the same
 // questions, so a piece that looks closed cannot be bought by a changed page.
 const many=v=>Array.isArray(v)?new Set(v).size:0,stars=nest=>Object.values(nest.jobs||{});
@@ -16,7 +16,8 @@ export const placeOf=id=>where.get(id)||null;
 export const isPrize=id=>{const at=where.get(id);return !!at&&at.i===at.set.ids.length-1};
 // One collection as the player sees it now. A piece is `own`, `open` (can be
 // bought), `gift` (the last one, ready to take), `next` (its goal is not met)
-// or `shut` (the piece before it comes first).
+// or `shut` (the piece before it comes first). `goal` is what the first missing
+// piece asks for, also while the collection itself is still closed.
 export function ladder(set,nest,user){
  const closed=nest.level<set.level;let turn=true,have=0;
  const list=set.ids.map((id,i)=>{
@@ -26,7 +27,8 @@ export function ladder(set,nest,user){
   const at=now?reached(step.goal,nest,user):0;
   return {id,...step,at,state:!now?'shut':at>=step.need?'open':'next'}
  });
- return {set,closed,list,have,now:list.find(q=>q.state!=='own')||null}
+ const now=list.find(q=>q.state!=='own')||null,step=set.steps[list.indexOf(now)];
+ return {set,closed,list,have,now,goal:step?{...step,at:reached(step.goal,nest,user)}:null}
 }
 export const ladders=(nest,user)=>sets.map(set=>ladder(set,nest,user));
 // A second copy may be bought at any time, but the gift is one of a kind.
