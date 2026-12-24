@@ -7,14 +7,14 @@ let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
 
-async function game(t,viewport){
+async function game(t,viewport,change={}){
  const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
  page.setDefaultTimeout(20000);
  await localRoutes(page);
- await page.addInitScript(()=>{
+ await page.addInitScript(change=>{
   const now=Date.now(),ids=Array.from({length:16},(_,i)=>i+1);
   const growing=crop=>({crop,ready:now+400000,start:now-60000});
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
@@ -24,9 +24,10 @@ async function game(t,viewport){
    rank:3,pearls:146,shells:6,rations:{rule:2,free:5,stock:[0,0,3,0],at:now,
     day:Math.floor((now+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
-   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
+   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,
+   farm:{...farm,...change.farm},aquarium:{...aquarium,...change.aquarium}
   }))
- });
+ },change);
  await page.goto(home+'?may=1');
  await page.waitForSelector('#map');
  await page.waitForSelector('#islandLoad',{state:'detached'});
@@ -63,8 +64,14 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  await tap(p,'#hobbies [data-act=pets]');
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  const meals=(await save(p)).farm.fed;
+ // Nobody is hungry, so the window first shows which dishes the tap would use.
  await tap(p,'.isleActions [data-farm=feedAll]');
- await saved(p,'Object.keys(arg).filter(k=>user.farm.fed[k]>arg[k]).length>1',meals);
+ const rows=await p.locator('.mealPlan li:not(.unfed)').allInnerTexts();
+ assert.ok(rows.length>1&&rows.every(row=>/1 [^·]+ · \+\d+ XP/.test(row)));
+ assert.match(await p.innerText('.mealStock'),/Sau bữa này/);
+ assert.deepEqual((await save(p)).farm.fed,meals);
+ await tap(p,'.farmPopup [data-farm=feedPlan][data-index="1"]');
+ await saved(p,'Object.keys(arg.meals).filter(k=>user.farm.fed[k]>arg.meals[k]).length===arg.rows',{meals,rows:rows.length});
  await tap(p,'.isleActions [data-farm=workAll]');
  await saved(p,'user.farm.homes.flat().length>1')
 });
@@ -99,4 +106,51 @@ for(const [name,viewport] of Object.entries({portrait,landscape}))
   assert.equal((await save(p)).aquarium.fish.length,5);
   await tap(p,'.sellFish [data-reef=confirm]');
   await saved(p,'user.aquarium.fish.length===4&&!user.aquarium.fish.some(f=>f.key===4)&&user.aquarium.pearls>arg',before.pearls)
+ });
+
+test('A pinned house leads from the island to the reef and back to its place',async t=>{
+ const p=await game(t,portrait,{aquarium:{pearls:9}});
+ await tap(p,'#hobbies [data-act=pets]');
+ await tap(p,'.isle[data-farm=homes][data-index="0"]');
+ await tap(p,'.isleActions [data-farm=construct]');
+ await tap(p,'.buildPanel [data-farm=lot][data-index="1"]');
+ await saved(p,'user.homeGoal?.slot===1');
+ const {pet}=(await save(p)).homeGoal;
+ await tap(p,'.houseGoal [data-farm=reefHome]');
+ await p.waitForSelector('.reefGoal:text("9/12 ngọc")');
+ // Selling a fish earns the rest. The reef then points back to the island.
+ await tap(p,'.bar [data-reef=shop]');
+ await tap(p,'[data-reef=shelf][data-id="3"]');
+ await tap(p,'[data-reef=sell]');
+ await tap(p,'.sellFish [data-reef=confirm]');
+ await saved(p,'user.aquarium.pearls>=12');
+ await tap(p,'[data-reef=close]');
+ await tap(p,'.reefGoal.ready');
+ await tap(p,'.houseGoal [data-farm=lot][data-index="1"]');
+ await saved(p,'user.farm.builds[0].some(b=>b.pet===arg&&b.slot===1)&&!user.homeGoal',pet)
+});
+
+for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},landscape}))
+ test('Island and reef buttons stay whole and finger sized on the smallest phones, '+name,async t=>{
+  const p=await game(t,viewport,{farm:{hatched:Array.from({length:42},(_,i)=>i+1)}});
+  // Each button must be 44 px high, lie inside the screen and be on top there.
+  const reachable=async q=>{
+   await p.locator(q+':visible').first().waitFor();
+   const lost=await p.locator(q+':visible').evaluateAll(list=>list.filter(b=>{
+    const r=b.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return r.height<43.5||r.x<0||r.y<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5||!b.contains(top)
+   }).map(b=>b.textContent+' '+JSON.stringify(b.getBoundingClientRect())));
+   assert.deepEqual(lost,[],q)
+  };
+  await tap(p,'#hobbies [data-act=pets]');
+  await tap(p,'.isle[data-farm=homes][data-index="0"]');
+  await reachable('.isleActions button');
+  await tap(p,'.isleActions [data-farm=feedAll]');
+  await reachable('.farmPopup:has(.mealPlan) footer button');
+  await tap(p,'.farmPopup [data-farm=dismiss]');
+  await tap(p,'.zoneHeading [data-farm=back]');
+  await tap(p,'#modal .skyFarm header [data-farm=exit]');
+  await tap(p,'#hobbies [data-act=fish]');
+  await tap(p,'.bar [data-reef=shop]');
+  await reachable('.reefItem:first-child [data-reef=buy]')
  });
