@@ -1,14 +1,14 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=248ac8540195';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=248ac8540195';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=248ac8540195';
-import {guardPay as pay} from './guard-pay.js?v=248ac8540195';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=248ac8540195';
-import {petGrades,petSkill} from './pet-traits.js?v=248ac8540195';
-import {petData} from './guard-pets.js?v=248ac8540195';
-import {advanceTasks} from './growth.js?v=248ac8540195';
-import {gameDate} from './clock.js?v=248ac8540195';
-import {produce} from './planters.js?v=248ac8540195';
-import {preset} from './preferences.js?v=248ac8540195';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=0487890ad15c';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=0487890ad15c';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=0487890ad15c';
+import {guardPay as pay} from './guard-pay.js?v=0487890ad15c';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=0487890ad15c';
+import {petGrades,petSkill} from './pet-traits.js?v=0487890ad15c';
+import {petData} from './guard-pets.js?v=0487890ad15c';
+import {advanceTasks} from './growth.js?v=0487890ad15c';
+import {gameDate} from './clock.js?v=0487890ad15c';
+import {produce} from './planters.js?v=0487890ad15c';
+import {preset} from './preferences.js?v=0487890ad15c';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -769,7 +769,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  };
  box.oncontextmenu=e=>e.preventDefault();
  home();
- // The greenhouse in the lobby leads to the level that is still to win.
+ // The gate in the lobby leads to the level that is still to win.
  if(direct&&state.wins.length<levelCount)prepare(nextPlan(state.wins.length));
  return {back,stop(){alive=false;stopPlay?.();cancelAnimationFrame(frame);box.remove()}}
 }
