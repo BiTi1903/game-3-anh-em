@@ -1,6 +1,6 @@
-import {numbers,table} from './numbers.js?v=353382c3a9c0';
-import {perks,perkMinutes} from './farm-numbers.js?v=353382c3a9c0';
-import {petNames} from './pet-names.js?v=353382c3a9c0';
+import {numbers,table} from './numbers.js?v=17969d751d55';
+import {perks,perkMinutes} from './farm-numbers.js?v=17969d751d55';
+import {petNames} from './pet-names.js?v=17969d751d55';
 // The same permanent pet ID is used by the garden, island and aquarium.
 // Fish affinity, gift, favorite-crop bonus, final training challenge and goal.
 const paths=[null,
