@@ -1,4 +1,4 @@
-import {purchaseWarning} from './site.js?v=17969d751d55';
+import {purchaseWarning} from './site.js?v=ccb977c7dec2';
 export function confirmPurchase(name,price,balance){
  const dialog=document.createElement('dialog');
  dialog.className='recovery';

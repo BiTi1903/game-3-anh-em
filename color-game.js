@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=17969d751d55';
-import {colorReward} from './battle-rewards.js?v=17969d751d55';
+import {numbers} from './numbers.js?v=ccb977c7dec2';
+import {colorReward} from './battle-rewards.js?v=ccb977c7dec2';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=(s-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}

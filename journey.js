@@ -1,9 +1,9 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=17969d751d55';
-import {derive,numbers,table} from './numbers.js?v=17969d751d55';
-import {places} from './places.js?v=17969d751d55';
-import {catalog} from './farm-catalog.js?v=17969d751d55';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=17969d751d55';
-import {guardPay} from './guard-pay.js?v=17969d751d55';
+import {levelOf,levelProgress,exp} from './experience.js?v=ccb977c7dec2';
+import {derive,numbers,table} from './numbers.js?v=ccb977c7dec2';
+import {places} from './places.js?v=ccb977c7dec2';
+import {catalog} from './farm-catalog.js?v=ccb977c7dec2';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=ccb977c7dec2';
+import {guardPay} from './guard-pay.js?v=ccb977c7dec2';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -91,7 +91,7 @@ export const doors={
 };
 export const doorOf=key=>doors[key]||key;
 // The lobby and the game list open these actions.
-export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns'})[action]||(needs[action]?action:'');
+export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard'})[action]||(needs[action]?action:'');
 export const missionFeature=key=>({
  harvest:'farm',mill:'workshop',petMeal:'pets',islandJob:'pets',fishMeal:'fish',upgrade:'guns',play:'bloom',kills:'map',garden:'maze',gardens:'maze'
 })[key]||'kitchen';

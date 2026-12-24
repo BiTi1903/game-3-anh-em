@@ -1,4 +1,4 @@
-import {numbers,table,derive} from './numbers.js?v=17969d751d55';
+import {numbers,table,derive} from './numbers.js?v=ccb977c7dec2';
 // Vườn Hộ Vệ: everything that is a number or a name. The rules read this file,
 // the screens only show it. Distances are in beds, times in seconds.
 export const cols=8,rows=5;
@@ -73,6 +73,30 @@ export const starPower=[0],starHealth=[0];
 export const topLevel=8,upgradeCost=[0];
 export const levelPower=n=>1+field.power/100*((n||1)-1);
 
+// Four plants learn two other shapes, one plant after each of the bosses of
+// gardens 5 to 8. The player picks a shape for free before a match, and each one
+// gives something up. Percentages are of the plant's own number. Two rows per
+// plant: a row's place is its permanent code, so new ones go at the end.
+export const forms=[
+ {plant:11,name:'Sen Bão',dmg:100,every:100,hp:100,cool:100,push:180,lanes:1},
+ {plant:11,name:'Sen Sương',dmg:60,every:100,hp:100,cool:100,push:50,lanes:3,slow:2.5},
+ {plant:0,name:'Cà Rốt Xiên',dmg:100,every:115,hp:100,cool:100,pierce:75},
+ {plant:0,name:'Cà Rốt Liên Thanh',dmg:90,every:60,hp:100,cool:100,range:4.5},
+ {plant:2,name:'Bí Gai',dmg:100,every:100,hp:70,cool:100,spike:45},
+ {plant:2,name:'Bí Đá',dmg:100,every:100,hp:160,cool:150},
+ {plant:14,name:'Phượng Xòe',dmg:45,every:100,hp:100,cool:100,lanes:3},
+ {plant:14,name:'Phượng Rực',dmg:190,every:160,hp:100,cool:100,lanes:1}
+];
+const part={unit:'%',min:1,max:1000};
+table('games.guardForms',{area:'games',title:'Vườn Hộ Vệ · Dạng của cây',name:f=>f.name},forms,{
+ dmg:[f=>f.plant===2?null:'Sát thương so với dạng gốc',f=>f.plant===2?null:part],every:['Thời gian giữa hai đòn so với dạng gốc',f=>f.plant===2?null:part],
+ hp:['Máu so với dạng gốc',part],cool:['Thời gian hồi thẻ so với dạng gốc',part],push:['Sức đẩy so với dạng gốc',part],slow:['Làm chậm trong',{time:'s',step:.5,max:30}],
+ pierce:['Sát thương lên quái thứ hai',{unit:'%',max:100}],range:['Chỉ bắn khi quái cách không quá',{unit:'ô',min:1,max:8,step:.5}],spike:['Quái cắn bị đau mỗi cú',{unit:'máu',max:5000}]
+});
+export const {goals:formGoals}=numbers('games.guardFormGoals',{area:'games',title:'Vườn Hộ Vệ · Mở dạng của cây'},{
+ goals:[[50,60,70,80],'Số màn thắng để mở',{unit:'màn',max:80,names:['Sen trắng','Cà rốt','Bí vàng','Quả phượng']}]
+});
+
 // `cost` is what one of them takes from a wave's budget.
 export const foes={
  nibble:{name:'Bụng Đói',hp:190,speed:.235,bite:75,cost:1,from:0,text:'Lững thững đi tìm rau quả để ăn.'},
@@ -143,8 +167,19 @@ export const modes={
  keep:{name:'Giữ hoa quý',goal:'Không để mất bông hoa nào',text:'Ba bông hoa quý nằm sát nhà. Mất một bông là thua.'},
  whack:{name:'Đuổi chuột',goal:'Gõ chuột trước khi chúng lấy củ',text:'Chuột trồi lên thì chạm thật nhanh. Đừng chạm nhầm Thỏ Con.'},
  endless:{name:'Vườn vô tận',goal:'Trụ càng lâu càng tốt',text:'Quái mạnh dần theo từng đợt. Cứ năm đợt được chọn một phép.'},
- daily:{name:'Thử thách ngày',goal:'Thắng với đội cây chọn sẵn',text:'Mỗi ngày một khu vườn và sáu cây chọn sẵn.'}
+ daily:{name:'Thử thách ngày',goal:'Mọi người cùng một điều kiện'},
+ trek:{name:'Viễn chinh',goal:'Qua nhiều vườn liền một chuyến'}
 };
+// Modes that are played outside the road of levels.
+export const free=mode=>['endless','daily','trek'].includes(mode);
+export const dailyRule=numbers('games.guardDaily',{area:'games',title:'Vườn Hộ Vệ · Thử thách ngày'},{
+ rank:[3,'Cấp của mọi cây',{unit:'cấp',min:1,max:8}],waves:[9,'Số đợt',{unit:'đợt',min:1,max:30}]
+});
+export const trek=numbers('games.guardTrek',{area:'games',title:'Vườn Hộ Vệ · Viễn chinh'},{
+ open:[20,'Mở khi thắng',{unit:'màn',max:80}],legs:[5,'Số chặng',{unit:'chặng',min:2,max:8}],waves:[6,'Số đợt mỗi chặng',{unit:'đợt',min:2,max:20}],
+ health:[22,'Quái mạnh thêm mỗi chặng',{unit:'%',max:500}],crowd:[14,'Quái đông thêm mỗi chặng',{unit:'%',max:500}],
+ grow:[14,'Quái mạnh thêm theo mỗi khu vườn đã thắng',{unit:'%',max:500}],fuller:[6,'Quái đông thêm theo mỗi khu vườn đã thắng',{unit:'%',max:500}]
+});
 // Every level is one row the owner can edit. `foes` is a set, one bit for each
 // kind in foeKeys, so a new kind goes at the end of `foes`. Zero lets the level choose by the kinds that are open.
 export const modeKeys=['plain','cart','roll','stock','boss','fog','keep','whack'];
@@ -211,6 +246,19 @@ export const {goals:charmGoals}=numbers('games.guardCharmSlots',{area:'games',ti
  goals:[[5,30,60],'Số màn thắng để mở',{unit:'màn',max:80,rising:true,names:['Ô thứ 1','Ô thứ 2','Ô thứ 3']}]
 });
 
+// The story: every garden's boss keeps the light of one place on the island.
+// The player's own pet tells it, `before` on the way in and `after` at the end.
+export const chapters=[
+ {place:'Cối Xay Gió',before:'Sau trận giông lớn, tám nơi trên đảo tắt đèn và quái đói kéo về. Vua Bụng Đói đang ôm hạt sáng của cối xay. Mình lấy lại nhé!',after:'Cối xay quay lại rồi, gió đưa cả cánh hoa đào về đây. Lên đồi xem ai gọi mình nào.'},
+ {place:'Tháp Chuông',before:'Chuông trên tháp im tiếng vì Ong Chúa bịt mật kín cả. Nghe thấy chuông là bạn bè biết đường về.',after:'Boong! Cả đảo nghe thấy rồi. Lá thu trong rừng bên kia đang rung theo.'},
+ {place:'Nhà Bí Ngô',before:'Cụ Gốc Cây ngủ quên trước cửa Nhà Bí Ngô, rễ mọc chắn hết lối. Mình mang theo xẻng nhé.',after:'Bếp Nhà Bí Ngô lại đỏ lửa. Uống cốc sữa ấm rồi mình lên núi tuyết.'},
+ {place:'Đỉnh Tuyết',before:'Chúa Tuyết làm đóng băng cả con suối. Lên tới đỉnh, mình cắm lại cây đèn dẫn đường.',after:'Đèn trên Đỉnh Tuyết sáng rồi. Từ đây nhìn thấy tháp trăng đang tối om.'},
+ {place:'Tháp Trăng',before:'Nguyệt Thực nuốt mất ánh trăng, đêm nay không có nắng rơi. Hãy giữ nắng thật khéo.',after:'Trăng lên lại rồi! Sen trắng tắm trăng và học được hai dạng mới.'},
+ {place:'Hải Đăng',before:'Hải đăng tắt nên thuyền không vào bờ được. Bạch Tuộc Mực còn gọi cả thủy triều.',after:'Hải đăng quét sáng mặt biển. Thuyền chở về bí quyết hai dạng mới của Cà rốt.'},
+ {place:'Núi Lửa Ấm',before:'Rồng Nham Thạch làm ngọn núi nổi giận. Dỗ được núi thì cả đảo có suối nước nóng.',after:'Núi chỉ còn thở khói ấm thôi. Bí vàng nung trong tro mọc ra hai dạng mới.'},
+ {place:'Lâu Đài Mây',before:'Vua Giông gây ra tất cả chuyện này. Hạt sáng cuối cùng ở trên lâu đài kia.',after:'Tám nơi cùng sáng đèn, cơn giông tan hẳn. Quả phượng bay về với hai dạng mới. Cảm ơn bạn!'}
+];
+
 // Small seeded generator. A level always sends the same foes.
 export function dice(seed){
  let s=seed>>>0;
@@ -247,6 +295,8 @@ export const petPowers={
  expedition:{name:'Gió lốc',text:'Quật quái đầu mỗi làn và thổi rơi quái bay.'}
 };
 export let petWait;
+// The pet everyone gets in the challenge of the day.
+export const petKinds=Object.keys(petPowers);
 
 export const perks=[
  {key:'dmg',name:'Quả chín mọng',text:'Cây gây thêm 20% sát thương.'},
@@ -258,6 +308,8 @@ export const perks=[
  {key:'gift',name:'Ba giọt sao',text:'Nhận đủ ba giọt sao.'},
  {key:'bag',name:'Túi nắng lớn',text:'Nhận ngay 400 nắng.'}
 ];
+// Offered on an expedition only: a prize for the next leg in place of help.
+export const chest={key:'chest',name:'Rương hạt giống'};
 derive(()=>{
  for(const p of plants)p.after=p.open-1;
  for(const f of Object.values(foes))f.from=f.open-1;
@@ -269,7 +321,27 @@ derive(()=>{
  worlds[1].rule='Cây trồng trên ô hoa ra đòn nhanh hơn '+field.blossom+'%.';
  worlds[5].rule='Thủy triều phủ ba cột ngoài. Cây ngập nước ra đòn chậm hơn '+field.tideSlow+'%.';
  worlds[2].rule='Gốc cây chiếm chỗ. Dùng xẻng dọn, tốn '+field.dig+' nắng.';
+ modes.daily.text='Hôm nay ai cũng có cùng vườn, sáu cây cấp '+dailyRule.rank+', cùng Pet và không đeo bùa.';
+ modes.trek.text=trek.legs+' chặng liền nhau, chặng sau khó hơn. Pet canh làn và phép giữ nguyên tới hết chuyến. Sau mỗi chặng được chọn một món.';
+ for(const f of forms)f.text=formText(f);
  const text={dmg:'Cây gây thêm '+magic.dmg+'% sát thương.',hp:'Cây thêm '+magic.hp+'% máu, hồi đầy ngay.',sun:'Mọi nguồn nắng thêm '+magic.sun+'%.',
   cool:'Thẻ cây hồi nhanh hơn '+magic.cool+'%.',pet:'Kỹ năng Pet hồi nhanh hơn '+magic.pet+'%.',bag:'Nhận ngay '+magic.bag+' nắng.'};
  for(const p of perks)p.text=text[p.key]||p.text
 });
+
+// What a shape gives and what it gives up, in one line.
+function formText(f){
+ const say=n=>String(Math.round(n*10)/10).replace('.',','),base=plants[f.plant],bits=[];
+ const more=(v,up,down)=>v>100?bits.push(up+' '+say(v-100)+'%'):v<100&&bits.push(down+' '+say(100-v)+'%');
+ if(f.lanes)bits.push(base.kind==='beam'?f.lanes>1?'tia quét ba làn':'dồn vào một làn':f.lanes>1?'thổi ba làn':'chỉ thổi một làn');
+ if(f.pierce)bits.push('xuyên tới quái thứ hai với '+say(f.pierce)+'% lực');
+ if(f.range)bits.push('chỉ bắn khi quái còn cách '+say(f.range)+' ô');
+ if(f.push)more(f.push,'đẩy xa hơn','đẩy yếu hơn');
+ if(f.slow)bits.push('làm chậm '+say(f.slow)+' giây');
+ if(f.spike)bits.push('quái cắn bị đau '+say(f.spike)+' máu mỗi cú');
+ if(base.dmg)more(f.dmg,'mạnh hơn','yếu hơn');
+ if(base.every)more(f.every,'ra đòn chậm hơn','ra đòn nhanh hơn');
+ more(f.hp,'nhiều máu hơn','ít máu hơn');more(f.cool,'hồi thẻ lâu hơn','hồi thẻ nhanh hơn');
+ const line=bits.join(', ');
+ return line[0].toUpperCase()+line.slice(1)+'.'
+}

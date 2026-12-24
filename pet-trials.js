@@ -1,5 +1,5 @@
-import {table} from './numbers.js?v=17969d751d55';
-import {petNames} from './pet-names.js?v=17969d751d55';
+import {table} from './numbers.js?v=ccb977c7dec2';
+import {petNames} from './pet-names.js?v=ccb977c7dec2';
 
 // Permanent milestones. Do not spend completions or invalidate an egg that
 // was already paid for when the hatchery requirements changed.

@@ -1,37 +1,37 @@
-import {offerAssets} from './asset-panel.js?v=17969d751d55';
-import {resumeAssets} from './asset-store.js?v=17969d751d55';
-import {discoveryLevel} from './discoveries.js?v=17969d751d55';
-import {warmWardrobe} from './wardrobe-thumbs.js?v=17969d751d55';
-import {afterPaint} from './after-paint.js?v=17969d751d55';
-import {idleSlot,whenIdle} from './render-idle.js?v=17969d751d55';
-import {watchLife} from './life-status.js?v=17969d751d55';
-import {site,updateMenu,showNotice} from './site.js?v=17969d751d55';
-import {setShopPrices} from './closet.js?v=17969d751d55';
-import {showScenery} from './fashion-scenes.js?v=17969d751d55';
-import {missionPanel,missionTarget} from './mission-panel.js?v=17969d751d55';
-import {emblem} from './farm-art.js?v=17969d751d55';
-import {gameMenu} from './game-menu.js?v=17969d751d55';
-import {preferences,controlsLayout,automaticQuality} from './preferences.js?v=17969d751d55';
-import {roomCadence} from './room-sync.js?v=17969d751d55';
-import {battleReward} from './battle-rewards.js?v=17969d751d55';
-import {arenaLink} from './live.js?v=17969d751d55';
-import {wornHands,setHandPrices} from './hand-fashion.js?v=17969d751d55';
-import {bootPlaza} from './plaza.js?v=17969d751d55';
-import {soundscape} from './sound.js?v=17969d751d55';
-import {shareRoom} from './mobile.js?v=17969d751d55';
-import {roomLink} from './room-invites.js?v=17969d751d55';
-import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js?v=17969d751d55';
-import {genders,evolution} from './player.js?v=17969d751d55';
-import {purse,guns as gunPrices} from './shop-numbers.js?v=17969d751d55';
-import {symbol} from './symbols.js?v=17969d751d55';
-import {unlocked,newItems,showPrizes} from './unlocks.js?v=17969d751d55';
-import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=17969d751d55';
-import {matchReward} from './recipes.js?v=17969d751d55';
-import {places} from './places.js?v=17969d751d55';
-import {levelOf,levelProgress} from './experience.js?v=17969d751d55';
-import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js?v=17969d751d55';
-import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js?v=17969d751d55';
-import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js?v=17969d751d55';
+import {offerAssets} from './asset-panel.js?v=ccb977c7dec2';
+import {resumeAssets} from './asset-store.js?v=ccb977c7dec2';
+import {discoveryLevel} from './discoveries.js?v=ccb977c7dec2';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=ccb977c7dec2';
+import {afterPaint} from './after-paint.js?v=ccb977c7dec2';
+import {idleSlot,whenIdle} from './render-idle.js?v=ccb977c7dec2';
+import {watchLife} from './life-status.js?v=ccb977c7dec2';
+import {site,updateMenu,showNotice} from './site.js?v=ccb977c7dec2';
+import {setShopPrices} from './closet.js?v=ccb977c7dec2';
+import {showScenery} from './fashion-scenes.js?v=ccb977c7dec2';
+import {missionPanel,missionTarget} from './mission-panel.js?v=ccb977c7dec2';
+import {emblem} from './farm-art.js?v=ccb977c7dec2';
+import {gameMenu} from './game-menu.js?v=ccb977c7dec2';
+import {preferences,controlsLayout,automaticQuality} from './preferences.js?v=ccb977c7dec2';
+import {roomCadence} from './room-sync.js?v=ccb977c7dec2';
+import {battleReward} from './battle-rewards.js?v=ccb977c7dec2';
+import {arenaLink} from './live.js?v=ccb977c7dec2';
+import {wornHands,setHandPrices} from './hand-fashion.js?v=ccb977c7dec2';
+import {bootPlaza} from './plaza.js?v=ccb977c7dec2';
+import {soundscape} from './sound.js?v=ccb977c7dec2';
+import {shareRoom} from './mobile.js?v=ccb977c7dec2';
+import {roomLink} from './room-invites.js?v=ccb977c7dec2';
+import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js?v=ccb977c7dec2';
+import {genders,evolution} from './player.js?v=ccb977c7dec2';
+import {purse,guns as gunPrices} from './shop-numbers.js?v=ccb977c7dec2';
+import {symbol} from './symbols.js?v=ccb977c7dec2';
+import {unlocked,newItems,showPrizes} from './unlocks.js?v=ccb977c7dec2';
+import {offline,playerCloud,roomHeaders,firstVisit} from './profile.js?v=ccb977c7dec2';
+import {matchReward} from './recipes.js?v=ccb977c7dec2';
+import {places} from './places.js?v=ccb977c7dec2';
+import {levelOf,levelProgress} from './experience.js?v=ccb977c7dec2';
+import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js?v=ccb977c7dec2';
+import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js?v=ccb977c7dec2';
+import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js?v=ccb977c7dec2';
 
 export async function enterIsland(user,sendRoom){
  const $=s=>document.querySelector(s),modal=$('#modal');
@@ -91,8 +91,20 @@ export async function enterIsland(user,sendRoom){
    if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(b.dataset.act)+'</span>');
    else if(!sealed)tag?.remove()
   }
+  drawGreenhouse();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
+ }
+ // The greenhouse stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
+ // the tables of that game, so it is filled in a moment later.
+ async function drawGreenhouse(){
+  const door=$('#greenhouse');
+  door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
+  if(door.hidden)return;
+  const {doorSign}=await import('./guard-door.js?v=ccb977c7dec2'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  door.lastElementChild.innerHTML='<b>'+title+'</b><small>'+goal+'</small>'+(gift?'<small class="gift">'+gift+'</small>':'');
+  door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
+  mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
  const locked=key=>{
   if(isOpen(user,key))return false;
@@ -159,17 +171,17 @@ export async function enterIsland(user,sendRoom){
  });
  user.sales??={pizza:0,tea:0};
  let kitchen,duels,arena,bloom,match;
- async function loadBloom(){return bloom??=await import('./bloom.js?v=17969d751d55')}
+ async function loadBloom(){return bloom??=await import('./bloom.js?v=ccb977c7dec2')}
  async function loadKitchen(){
-  const {bootKitchen}=await import('./kitchen.js?v=17969d751d55');
+  const {bootKitchen}=await import('./kitchen.js?v=ccb977c7dec2');
   return kitchen??=bootKitchen({cloud,offline,copy,inviteOnline:()=>plaza.pickFriends(),request:extra=>call('pantry',extra),groupPhoto,earn,me,people,playerName,roomCode:()=>connection?.code,user,save,panel,close,toast,chime:()=>tone('sold'),tone,esc,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
  }
  async function loadDuels(){
-  const {bootDuels}=await import('./duels.js?v=17969d751d55');
+  const {bootDuels}=await import('./duels.js?v=ccb977c7dec2');
   return duels??=bootDuels({user,save:()=>{save();if(offline)party()},panel,close,tone,toast,esc,inviteOnline:()=>plaza.pickFriends(),busy:()=>busy||running||!!connection&&!owner()});
  }
  async function loadArena(){
-  return arena??=await import('./play.js?v=17969d751d55')
+  return arena??=await import('./play.js?v=ccb977c7dec2')
  }
  let opening=0;
  async function openMode(load,show){
@@ -189,7 +201,7 @@ export async function enterIsland(user,sendRoom){
   if(running||busy)return;
   close();busy=true;
   try{
-   const {bootColor}=await import('./color-game.js?v=17969d751d55');
+   const {bootColor}=await import('./color-game.js?v=ccb977c7dec2');
    puzzles??=bootColor({user,save,toast,tone,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
    if(!running&&!$('#lobby').hidden)puzzles.openColor()
   }catch{toast('Chưa tải được trò chơi. Thử lại nhé.')}
@@ -205,7 +217,7 @@ export async function enterIsland(user,sendRoom){
  let selectedGarden=1,seats=2;
  async function mapsGarden(pvp=false){
   try{
-   const {gardens,previewGardens}=await import('./maze.js?v=17969d751d55');
+   const {gardens,previewGardens}=await import('./maze.js?v=ccb977c7dec2');
    const needed=Math.max(2,...people().map(p=>p.id+1));seats=Math.max(needed,seats);
    const palette=n=>'#'+n.toString(16).padStart(6,'0');
    const maps=connection?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
@@ -229,7 +241,7 @@ export async function enterIsland(user,sendRoom){
   const root=$('#maze'),session=++mazeSession;
   $('#lobby').hidden=true;root.hidden=false;root.textContent='Đang mở mê cung…';
   try{
-   const {startMaze}=await import('./maze.js?v=17969d751d55');
+   const {startMaze}=await import('./maze.js?v=ccb977c7dec2');
    if(session!==mazeSession)return;
    maze=startMaze({root,audio,earn,me,people,user,save,toast,chime:()=>tone('mazeClear'),tone,initial,live:()=>connection?.race,submit:()=>{if(!inflight)schedule()},code:()=>connection?.code,onLeave:()=>{if(connection?.race){perform('leave');return}closeMaze();$('#lobby').hidden=false;refresh()}})
   }catch(e){
@@ -390,7 +402,7 @@ export async function enterIsland(user,sendRoom){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js?v=17969d751d55'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js?v=ccb977c7dec2'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  const gunModNames=[['scope','🎯 Ngắm Holo'],['muzzle','✨ Nòng sáng'],['laser','🔴 Tia laser'],['charm','💎 Móc pha lê']];
  function guns(){
@@ -399,14 +411,14 @@ export async function enterIsland(user,sendRoom){
   const skin=mods.skin||0;
   panel('Kho súng','<section class="gunPanel"><div><div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,label],idx)=>act('gunMod',label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
   const target=modal.querySelector('.skinLink');
-  import('./arcade-art.js?v=17969d751d55').then(({blasterIcon,finishes})=>{
+  import('./arcade-art.js?v=ccb977c7dec2').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;
    target.querySelector('small').textContent=finishes[skin]?.[0]||finishes[0][0];
    target.querySelector('canvas').getContext('2d').drawImage(blasterIcon(user,mods),0,0)
   })
  }
  async function skins(){
-  const {blasterIcon,finishes}=await import('./arcade-art.js?v=17969d751d55');
+  const {blasterIcon,finishes}=await import('./arcade-art.js?v=ccb977c7dec2');
   if(mode!=='guns'||!modal.open)return;
   panel('Skin súng Pixel','<div class="skinTools">'+act('guns','‹ Kho súng','light')+'<span>Chạm để trang bị</span></div><div class="skins">'+finishes.map(([name],i)=>
    act('applySkin','<canvas width="162" height="134"></canvas><span>'+name+'</span>','light',i)).join('')+'</div>','skins',true);
@@ -479,7 +491,7 @@ export async function enterIsland(user,sendRoom){
   }
   const code=connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=17969d751d55');
+   const {enterBooth}=await import('./booth.js?v=ccb977c7dec2');
    if(connection?.code!==code||running||inMaze())return;
    booth?.dispose();
    booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime:()=>tone('shutter'),tone,
@@ -710,9 +722,9 @@ export async function enterIsland(user,sendRoom){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=17969d751d55'):()=>import('./card-table.js?v=17969d751d55'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=ccb977c7dec2'):()=>import('./card-table.js?v=ccb977c7dec2'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=17969d751d55'),loadTank=()=>import('./fish.js?v=17969d751d55');
+ const loadFarm=()=>import('./pet-farm.js?v=ccb977c7dec2'),loadTank=()=>import('./fish.js?v=ccb977c7dec2');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
@@ -751,7 +763,7 @@ export async function enterIsland(user,sendRoom){
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
    const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite:()=>plaza.pickFriends()})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends()})}
    catch(e){onBack();throw e}
   })
  }
@@ -760,9 +772,9 @@ export async function enterIsland(user,sendRoom){
  }
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
-  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=17969d751d55')),
-  guard:()=>openSide(()=>import("./guard.js?v=17969d751d55")),
-  pool:()=>openSide(()=>import('./pool.js?v=17969d751d55')),fish:()=>openSide(loadTank,null,true),
+  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js?v=ccb977c7dec2')),
+  guard:()=>openSide(()=>import("./guard.js?v=ccb977c7dec2")),greenhouse:()=>openSide(()=>import('./guard.js?v=ccb977c7dec2'),undefined,true),
+  pool:()=>openSide(()=>import('./pool.js?v=ccb977c7dec2')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -812,7 +824,7 @@ export async function enterIsland(user,sendRoom){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp riêng','yellow')+(offline?'':act('groupPhoto','Ảnh nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=17969d751d55'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=ccb977c7dec2'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(){if(user.gems<purse.trade)return;user.gems-=purse.trade;user.coins+=purse.tradeGold;refresh();wallet();tone('exchange')},
@@ -844,7 +856,7 @@ export async function enterIsland(user,sendRoom){
   const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
   if(offline&&['invite','create','join','groupPhoto','duel','joinBooth','makeBooth'].includes(b.dataset.act)){toast('Tính năng này cần bản online.');return}
   const a=b.dataset.act;
-  if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze'})[a]||a))return;
+  if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
   if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||mode==='modes')handlers.journey();return}
@@ -871,7 +883,7 @@ export async function enterIsland(user,sendRoom){
  });
  window.addEventListener('pagehide',()=>{if(connection)call('leave').catch(()=>{})});
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=ic(el.dataset.icon));
- const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=17969d751d55'),import('./pets.js?v=17969d751d55')]);
+ const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=ccb977c7dec2'),import('./pets.js?v=ccb977c7dec2')]);
  const bubble=document.createElement('div');
  bubble.id='petTalk';bubble.hidden=true;bubble.setAttribute('role','status');
  $('#stage').append(bubble);
@@ -935,7 +947,7 @@ export async function enterIsland(user,sendRoom){
  $('#soloCamera').insertAdjacentHTML('afterbegin',emblem(6));
  let shownPage=discoveryLevel(user);
  function openBook(source){
-  openMode(()=>import('./tour.js?v=17969d751d55'),m=>{
+  openMode(()=>import('./tour.js?v=ccb977c7dec2'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{
@@ -1018,7 +1030,7 @@ export async function enterIsland(user,sendRoom){
  if(atLeisure())await offerAssets({panel,modal,close,free:atLeisure});
  resumeAssets();
  if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)
-  openMode(()=>import('./tour.js?v=17969d751d55'),m=>m.tour(tone,key=>isOpen(user,key)));
+  openMode(()=>import('./tour.js?v=ccb977c7dec2'),m=>m.tour(tone,key=>isOpen(user,key)));
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)openKitchen(invitedKitchen);
