@@ -10,7 +10,7 @@ export function mergeBattle(user,receipt,rev){
 }
 import {progressSender} from './activity.js';
 import {deviceFields} from './preferences.js';
-import {installButton,bindInstall} from './mobile.js';
+import {installButton,bindInstall,offerInstall} from './mobile.js';
 import {symbol} from './symbols.js';
 // Rides along with the sign-in code, so the first screen loads no extra file.
 export {dismissOutside} from './dismiss.js';
@@ -118,6 +118,7 @@ export function resume(showForm=()=>{}){
    root.hidden=false;showForm()
   }
   if(offline){
+   offerInstall();
    const old=read(localKey);
    if(old){loadPlayer().then(({player})=>{root.remove();resolve(player(old))}).catch(reject);return}
    const create=async()=>{
@@ -235,7 +236,8 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   if(!remembered()){await firstTrailer(invite,localKey);screen();return}
+   if(!remembered()){await firstTrailer(invite,localKey);screen();offerInstall();return}
+   offerInstall();
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.

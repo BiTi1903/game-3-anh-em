@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Cửa sổ "Tải và cài đặt" không còn che trailer (PR 47)
+
+- Lần đầu mở game bằng trình duyệt điện thoại, cửa sổ "Tải và cài đặt" tự hiện sau 120 phần nghìn giây nên đè lên trailer đang chạy. Nay cửa sổ chỉ hiện khi trailer đã kết thúc và màn đăng nhập đã mở. `public/mobile.js` bỏ hẹn giờ, `public/profile.js` gọi `offerInstall()` đúng lúc.
+- Các trường hợp không có trailer (đã xem, giảm chuyển động, tiết kiệm dữ liệu, đã đăng nhập, chơi trên máy) vẫn hiện cửa sổ một lần như cũ. Liên kết mời, máy tính và ứng dụng đã cài vẫn không tự hiện.
+- Kiểm thử: thêm hai bài giả lập iPhone 13 và Pixel 7 trong `scripts/check-welcome-film.mjs`. Hai bài này trượt ở bản cũ và đạt ở bản mới.
+- Chưa kiểm tra: điện thoại thật, Safari trên iPhone. Không thay APK.
+
 ## 24/12/2026 · Vườn Hộ Vệ: hai dạng cây, cốt truyện, nhà kính ở sảnh, Viễn chinh (PR 43)
 
 Làm giai đoạn 4 và 5 của bản review.
