@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 24/12/2026 · Sảnh: cửa vào Vườn Hộ Vệ là cổng không gian
+## 24/12/2026 · Sảnh: cửa vào Vườn Hộ Vệ là cổng không gian (PR 52)
 
 Chủ game thấy nhà kính xấu, muốn vẽ lại kiểu quái vật đấu cây và pet, làm thành cổng không gian.
 
