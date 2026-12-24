@@ -8,7 +8,7 @@ export const features={
  map:'Đấu súng',bloom:'Bom Hoa',maze:'Mê cung',cards:'Tiến lên',pool:'Bida',caro:'Cờ caro',
  kitchen:'Bếp',colorFind:'Tìm màu',guard:'Vườn Hộ Vệ',...places,store:'Cửa hàng'
 };
-export const textLimits={welcome:32,enter:22,signup:22,notice:180};
+export const textLimits={welcome:32,enter:22,signup:22,notice:180,help:120};
 export const themes=['auto','ocean','peach'];
 export const settingKey='public-settings-v1';
 export const plain=(s,n)=>typeof s==='string'&&s.length<=n&&!/[<>\u0000-\u001f\u007f]/.test(s);

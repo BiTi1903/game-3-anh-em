@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 24/12/2026 · Đặt lại mật khẩu bằng mã do chủ game cấp (PR 42)
+
+Từ PR 31, người chưa lưu mã khôi phục mà quên mật khẩu thì không vào lại được. Đã thử từng cách trên máy chủ cục bộ: đăng nhập, đăng ký lại tên cũ, khôi phục không có mã, đều bị từ chối, và trang admin không có mục đặt lại.
+
+- **Trang admin**: hồ sơ người chơi có nút **Quên mật khẩu**. Chủ game nhập tên đăng nhập người chơi báo và cách đã xác minh, máy chủ cấp mã 12 ký tự. Tên đăng nhập phải khớp hồ sơ, vì tên hiển thị có thể trùng nhau. Lần cấp mã được ghi vào Lịch sử, không ghi mã.
+- **Màn hình đăng nhập**: **Quên mật khẩu?** nhận cả mã mới lẫn mã khôi phục đã lưu trước đây. Người chơi tự đặt mật khẩu, chủ game không biết mật khẩu.
+- **An toàn**: mã dùng một lần trong 24 giờ. Máy chủ chỉ lưu bản băm có khóa, gắn với mật khẩu hiện tại, nên đổi mật khẩu hoặc cấp mã mới là mã cũ hỏng. Đổi xong thì các phiên đăng nhập cũ hết hiệu lực, tiến độ giữ nguyên.
+- **Lời chào** có ô mới **Cách liên hệ khi quên mật khẩu**, hiện trong hộp Quên mật khẩu. Đang để trống, chủ game cần điền.
+- Không đổi cấu trúc D1. Mã nằm trong bảng `game_settings` sẵn có.
+- Bài thử mới `tests/password-reset.test.mjs`, và `scripts/check-admin.mjs` đi hết luồng cấp mã rồi đổi mật khẩu bằng trình duyệt thật.
+- Chưa kiểm tra: máy chủ thật, điện thoại thật, iPhone, ứng dụng Android. Không thay APK.
+
 ## 24/12/2026 · Cân lại độ khó Vườn Hộ Vệ (PR 45)
 
 - **Đo bằng nhiều người chơi giả lập** (`scripts/measure-guard.mjs`, tệp mới): mỗi màn cho 200 người máy khác nhau chơi, khác tốc độ, đội cây, Pet, bùa, cấp cây và số lần đặt nhầm. Chạy `node scripts/measure-guard.mjs`, thêm `--levels 0-9` để đo vài màn hoặc `--numbers tệp.json` để thử số trước khi ghi vào game.

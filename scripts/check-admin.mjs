@@ -89,10 +89,34 @@ export async function checkAdmin(browser){
   await click('#cancel');
   await click('nav [data-tab=key]');await page.waitForSelector('[data-code]');await check();
   await click('nav [data-tab=history]');await page.waitForSelector('[data-restore="2"]');await check();
+  // The owner finds a player by login name and issues a one-time code.
+  const lost={account:'quen'+Date.now(),password:'135790'};
+  assert.equal((await page.request.post(url+'/api/profile',{data:{op:'new',...lost,data:player({name:'Mây'})}})).status(),200);
+  await click('nav [data-tab=people]');await page.waitForSelector('#list .profile');
+  await page.fill('#search input',lost.account);await click('#search button');
+  await page.waitForFunction(()=>document.querySelectorAll('#list .profile').length===1);
+  await click('[data-id]');await page.waitForSelector('#forgotten');await check();
+  await click('#forgotten');
+  await page.fill('#confirm [name=account]','sai ten');await page.fill('#confirm [name=reason]','Nhắn từ số quen');
+  await click('#confirm .primary');await page.waitForSelector('#confirm .wrong:text("không khớp")');
+  await page.fill('#confirm [name=account]',lost.account);await click('#confirm .primary');
+  const resetCode=await page.textContent('#resetCode');
+  assert.match(resetCode,/^([A-HJ-NP-Z2-9]{4}-){2}[A-HJ-NP-Z2-9]{4}$/);await check();
+  await click('#yes');await page.waitForSelector('#player h2+ p+ p:text("đang chờ dùng")');
+  assert.equal((await page.content()).includes(resetCode),false);
   await page.reload();await page.waitForSelector('#registration');
   db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
   await click('nav [data-tab=people]');await page.waitForSelector('#retry');
   await page.goto(url+'/');await page.waitForSelector('#gate h1:text("Xin chào!")');
+  await page.fill('#accountName',lost.account);await click('#forgot');
+  assert.equal(await page.inputValue('dialog.recovery [name=account]'),lost.account);
+  await page.fill('dialog.recovery [name=code]',resetCode);
+  for(const field of ['password','repeat'])await page.fill(`dialog.recovery [name=${field}]`,'246801');
+  await click('dialog.recovery .primary');
+  await page.waitForSelector('dialog.recovery form:text("Đã đổi mật khẩu")');
+  await click('dialog.recovery>button');
+  for(const [password,status] of [[lost.password,401],['246801',200]])
+   assert.equal((await page.request.post(url+'/api/profile',{data:{op:'load',account:lost.account,password}})).status(),status);
   // A regular game profile sees published values, not the admin's private draft.
   const account='user'+Date.now(),password=String(Date.now()).slice(-6);
   const created=await page.request.post(url+'/api/profile',{data:{op:'new',account,password,data:player({name:'Thử'})}});

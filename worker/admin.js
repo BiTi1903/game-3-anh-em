@@ -1,4 +1,4 @@
-import {hashText,siteKey,mac} from './access.js';
+import {hashText,siteKey,mac,newResetCode,resetHash,resetLife} from './access.js';
 import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
 import {useNumbers} from './numbers.js';
@@ -20,6 +20,7 @@ const identifier=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const conflict=()=>error('Dữ liệu đã thay đổi. Tải lại trước khi sửa tiếp.',409);
 const invalid=()=>error('Dữ liệu không hợp lệ.');
 const known='EXISTS(SELECT 1 FROM admin_devices WHERE fingerprint=?)';
+const loginId=async(db,name)=>mac(await siteKey(db),'account:'+name.normalize('NFC').trim().toLowerCase());
 const approved=async(db,device)=>db.prepare('SELECT 1 AS ok FROM admin_devices WHERE fingerprint=?').bind(device).first();
 
 // Private keys stay in their enrolling browser. Signatures bind the full body,
@@ -79,7 +80,9 @@ function field(user,k){
  const [section,sub]=k.split('.');
  return sub?[user[section],sub]:[user,k]
 }
-const playerQuery="SELECT id,rev,updated,data,EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked FROM player_saves WHERE id=?";
+const playerQuery="SELECT id,rev,updated,data,EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked,"+
+ "(SELECT CAST(secret AS INTEGER) FROM game_settings WHERE key_name='code:'||player_saves.id) AS codeUntil,"+
+ "(SELECT CAST(secret AS INTEGER) FROM game_settings WHERE key_name='reset:'||player_saves.id) AS resetAt FROM player_saves WHERE id=?";
 function detail(row){
  const user=JSON.parse(row.data),values={};
  for(const k of Object.keys(resources)){
@@ -89,6 +92,7 @@ function detail(row){
   else if(k.startsWith('farm.')||k.startsWith('aquarium.'))values[k]=0
  }
  return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
+  codeUntil:row.codeUntil>Date.now()?row.codeUntil:0,resetAt:row.resetAt||0,
   name:String(user.followName?user.heroNames?.[user.hero]||user.name:user.name||'').slice(0,14),
   values,items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
   ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
@@ -239,6 +243,24 @@ async function edit(db,device,p,row){
  const [result]=await db.batch(statements);
  return result.results.length?answer({player:detail({...row,data,rev:p.rev+1,updated:now,blocked:block??row.blocked})}):conflict()
 }
+// The owner never sees or picks the password. The code is returned once, and the
+// login name must match, because many players can share a display name.
+async function issueReset(db,device,p,row){
+ if(row.rev!==p.rev)return conflict();
+ if(typeof p.account!=='string'||p.account.length>40||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ if(await loginId(db,p.account)!==p.id)return error('Tên đăng nhập không khớp với hồ sơ này.');
+ const saved=await db.prepare('SELECT verifier FROM player_saves WHERE id=?').bind(p.id).first();
+ if(!saved?.verifier)return error('Hồ sơ này chưa có mật khẩu.');
+ const code=newResetCode(),until=Date.now()+resetLife;
+ const hash=await resetHash(await siteKey(db),p.id,saved.verifier,code);
+ const [result]=await db.batch([
+  db.prepare('UPDATE player_saves SET rev=rev+1 WHERE id=? AND rev=? AND verifier=? AND '+known+' RETURNING rev')
+   .bind(p.id,p.rev,saved.verifier,device),
+  event(db,device,p.id,p.rev+1,'Cấp mã đặt lại mật khẩu · '+p.reason.trim()),
+  db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1').bind('code:'+p.id,until+'.'+hash)
+ ]);
+ return result.results.length?answer({code,player:detail({...row,rev:p.rev+1,codeUntil:until})}):conflict()
+}
 async function undoPlayer(db,device,p,row){
  if(!Number.isSafeInteger(p.seq)||p.seq<1||!plain(p.reason,100)||!p.reason.trim())return invalid();
  if(row.rev!==p.rev)return conflict();
@@ -264,7 +286,7 @@ async function listPlayers(db,p){
  if(!plain(p.query??'',30)||!Number.isInteger(p.offset)||p.offset<0||p.offset>1000000||
     !['all','active','blocked'].includes(status))return invalid();
  const q=(p.query||'').normalize('NFC').trim().toLowerCase();
- const id=q?await mac(await siteKey(db),'account:'+q):'';
+ const id=q?await loginId(db,q):'';
  const filters=[],args=[];
  if(q){
   filters.push('(id=? OR lower(name) GLOB ?)');
@@ -322,11 +344,12 @@ export async function admin(req,db,release){
   return answer({devices:results})
  }
  if(p.op==='players')return listPlayers(db,p);
- if(p.op==='player'||p.op==='edit'||p.op==='undoPlayer'){
+ if(p.op==='player'||p.op==='edit'||p.op==='resetCode'||p.op==='undoPlayer'){
   if(!identifier(p.id))return invalid();
   const row=await db.prepare(playerQuery).bind(p.id).first();
   if(!row)return error('Không tìm thấy người chơi.',404);
   if(p.op==='player')return answer({player:detail(row)});
+  if(p.op==='resetCode')return issueReset(db,device,p,row);
   return p.op==='edit'?edit(db,device,p,row):undoPlayer(db,device,p,row)
  }
  if(p.op==='history')return history(db,p);

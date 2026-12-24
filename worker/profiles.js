@@ -5,7 +5,7 @@ import {batchSize} from '../public/activity.js';
 import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './world.js';
 import {timedAnswer} from './responses.js';
 import {validEconomy,xpAllowance} from './economy.js';
-import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches} from './access.js';
+import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches,resetHash} from './access.js';
 
 // Phones with a wrong clock set their garden and fish timers from this.
 // The revision of the published numbers tells an open page to fetch new ones.
@@ -76,11 +76,19 @@ export async function handleProfile(req,db,ip='local',fresh=false){
     if(await sessionId(req,db)!==id||!await passwordMatches(p.password,existing.verifier))return error('Mật khẩu chưa đúng.',401);
     return answer({code})
    }
-   if(typeof p.code!=='string'||p.code!==code)return error('Tên hoặc mã khôi phục chưa đúng.',401);
+   // Either a card saved before the game stopped giving them out, or a code from the owner.
+   const typed=typeof p.code==='string'?p.code.replace(/[\s-]/g,''):'';
+   if(typed.toLowerCase()!==code){
+    const issued=/^[a-z2-9]{12}$/i.test(typed)&&await db.prepare('SELECT secret FROM game_settings WHERE key_name=?').bind('code:'+id).first();
+    const [until,hash]=issued?issued.secret.split('.'):[];
+    if(!hash||hash!==await resetHash(key,id,existing.verifier,typed.toUpperCase()))return error('Tên hoặc mã khôi phục chưa đúng.',401);
+    if(+until<=Date.now())return error('Mã đã hết hạn. Hãy xin chủ game mã mới.',410)
+   }
    const next=await passwordDigest(p.password);
    const [result]=await db.batch([
     db.prepare('UPDATE player_saves SET verifier=?,rev=rev+1 WHERE id=? AND verifier=? RETURNING rev').bind(next,id,existing.verifier),
-    db.prepare("INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE EXISTS(SELECT 1 FROM player_saves WHERE id=? AND verifier=?)").bind('reset:'+id,String(Date.now()),id,next)
+    db.prepare("INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE EXISTS(SELECT 1 FROM player_saves WHERE id=? AND verifier=?)").bind('reset:'+id,String(Date.now()),id,next),
+    db.prepare('DELETE FROM game_settings WHERE key_name=? AND EXISTS(SELECT 1 FROM player_saves WHERE id=? AND verifier=?)').bind('code:'+id,id,next)
    ]);
    if(!result.results.length)return error('Mã đã sử dụng.',409);
    return answer({ok:true})
