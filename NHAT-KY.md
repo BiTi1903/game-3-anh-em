@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Âm thanh toàn game làm lại từ bản thu thật
+## 26/12/2026 · Âm thanh toàn game làm lại từ bản thu thật (PR #67)
 
 Chủ game nhắn "âm thanh ấn, âm thanh pet, âm thanh này kia, bạn có thể thêm, chỉnh lại cho chính xác, nghe hay thực tế, đặc biệt các pet mỗi pet âm thanh riêng, nút bấm thì chung, tiếng tương tác,..game vườn hộ vệ...tất cả âm thanh của game".
 
