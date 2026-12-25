@@ -91,7 +91,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
-  scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played});
+  scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onHour(hour){box.dataset.sky=hour}});
   outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor()});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
@@ -234,8 +234,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  let onFloor=0;
  // ---- Out in the yard ---------------------------------------------------------------
- const sounds={score:'reward',bounce:'nest:bounce',slide:'zoom',swim:'water',bump:'rail',cook:'pan:bake',pour:'water',drum:'rack',toss:'gems',pull:'cue',dig:'pan:add'};
- const played=what=>{if(sounds[what]&&!sheetName)tone(sounds[what])};
+ const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
+ const played=what=>{const sound=what==='bump'?sounds.bump:sounds[scene.playing?.it.id]||sounds[what];if(sound&&!sheetName)tone(sound)};
  // A vehicle stays where its owner parks it, as long as that is on their land.
  function parked({kind,it,was,moved}){
   visitor();if(kind!=='ride'||!moved)return;
@@ -470,7 +470,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
      if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(floorKey().slice(1)),paper:0,face:outside()})}
      else if(tool==='tile')layFloor(home,f,area,Number(floorKey().slice(1)));
      else if(!layWall(home,f,run,0))return;
-     built('homes')
+     built('barn')
     }}
   }
   // The colour most outer walls have now, so that an extension matches.
@@ -504,7 +504,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    untry();const id=Number(skin.o.slice(1));hit.w.o=hit.w.o===id?0:id;scene.refresh('walls','items');tone(hit.w.o?'pan:lid':'pan:cut');done()
   }
   function walkTo(e){
-   const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pets');return}
+   const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pet:pet',pet.id);return}
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
    if(outing.riding()){const p=scene.onFloor(e.x,e.y,0);if(p)scene.driveTo(p.x,p.z);return}
    // A fire goes on and off with a tap. The button beside it is for warming up.

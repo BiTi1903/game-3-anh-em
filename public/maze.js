@@ -444,7 +444,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    if(dist>.08){
     const speed=dt*1.916/Math.max(.55,dist);
     world.walk(p,(side*Math.cos(p.yaw)-forward*Math.sin(p.yaw))*speed,-(forward*Math.cos(p.yaw)+side*Math.sin(p.yaw))*speed);
-    bob+=dt*11
+    const paces=Math.floor(bob/pi);bob+=dt*11;
+    if(Math.floor(bob/pi)!==paces)tone('fx:step')
    }
    if(!race)elapsed=start?t-start:0;
    if(world.escaped(p)){

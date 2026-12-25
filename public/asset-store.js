@@ -7,7 +7,7 @@ import {revision} from './asset-release.js';
 import {calm} from './calm.js';
 import {places} from './places.js';
 
-const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',clips:'Video giới thiệu'};
+const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',sound:'Âm thanh',clips:'Video giới thiệu'};
 const key='anh3.assets';
 // asked: the first download screen was answered. on: keep this device complete,
 // also after an update. hd: include the detail that only large screens load.

@@ -46,7 +46,7 @@ export function mixer(ctx,user){
   const limiter=ctx.createDynamicsCompressor();
   limiter.threshold.value=-10;limiter.knee.value=8;limiter.ratio.value=9;
   limiter.attack.value=.004;limiter.release.value=.16;limiter.connect(ctx.destination);
-  mix={fx:ctx.createGain(),music:ctx.createGain(),pet:ctx.createGain()};
+  mix={fx:ctx.createGain(),music:ctx.createGain(),pet:ctx.createGain(),air:ctx.createGain()};
   for(const channel of Object.values(mix)){
    channel.gain.value=0;
    channel.connect(limiter)
@@ -54,8 +54,10 @@ export function mixer(ctx,user){
   buses.set(ctx,mix)
  }
  if(user){
-  mix.pet.gain.setTargetAtTime(user.sound?(user.petVolume??75)*.029:0,ctx.currentTime,.012);
-  mix.fx.gain.setTargetAtTime(user.sound?(user.fxVolume??85)*.029:0,ctx.currentTime,.016);
+  // Recordings are already balanced: the default sliders play them as they are.
+  mix.pet.gain.setTargetAtTime(user.sound?(user.petVolume??75)/75:0,ctx.currentTime,.012);
+  mix.fx.gain.setTargetAtTime(user.sound?(user.fxVolume??85)/85:0,ctx.currentTime,.016);
+  mix.air.gain.setTargetAtTime(user.sound?(user.musicVolume??70)/70:0,ctx.currentTime,.2);
   mix.music.gain.setTargetAtTime(user.sound?(user.musicVolume??70)*.022:0,ctx.currentTime,.025)
  }
  return mix

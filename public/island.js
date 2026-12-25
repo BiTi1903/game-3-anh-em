@@ -938,16 +938,8 @@ export async function enterIsland(user,sendRoom){
   if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
-  if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||['modes','isles'].includes(mode))handlers.journey();return}
-  if(!['sound','upgrade','reward','exchange'].includes(a)){
-   const id=Number(b.dataset.id);
-   // On Chromium a cold audio device can stall the first tap for >100 ms.
-   // Let the pressed state paint first. WebKit needs a synchronous gesture.
-   if(!audio()&&user.sound&&navigator.userActivation?.isActive&&window.chrome){
-    const at=performance.now();
-    requestAnimationFrame(()=>setTimeout(()=>{if(!audio()&&performance.now()-at<500)tone(a,id)},0))
-   }else tone(a,id)
-  }
+   if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||['modes','isles'].includes(mode))handlers.journey();return}
+   // sound.js gives every button its press sound.
   handlers[a]?.(Number(b.dataset.id))
  });
  modal.addEventListener('cancel',e=>{e.preventDefault();if(mode!=='result')close()});

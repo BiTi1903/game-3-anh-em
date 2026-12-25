@@ -362,7 +362,7 @@ export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinR
  async function send(payload={}){
   if(payload.text)tone('chatSend');
   if(payload.emote){
-   tone(payload.emote==='sparkle'?780:620,.09,1080);
+   tone(payload.emote==='sparkle'?'fx:gem':'fx:pop');
    if(!gameChat.active()&&!chatOpen)spawnFloat(heroStage,payload.emote)
   }
   if(offline){

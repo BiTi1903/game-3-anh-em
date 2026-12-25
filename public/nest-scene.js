@@ -18,7 +18,7 @@ import {playground} from './nest-play.js';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
-export function nestScene(canvas,{onCamera,onPlay}={}){
+export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
@@ -191,7 +191,7 @@ export function nestScene(canvas,{onCamera,onPlay}={}){
   });p.needsUpdate=true
  }
  function setHour(name){
-  hour=Object.hasOwn(hours,name)?name:'sang';const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
+  hour=Object.hasOwn(hours,name)?name:'sang';onHour?.(hour);const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
   paintSky.addColorStop(0,css(h.sky));paintSky.addColorStop(.75,css(h.low));paintSky.addColorStop(1,css(h.low));g.fillStyle=paintSky;g.fillRect(0,0,8,256);
   if(cpu)scene.background=new T.Color(h.low).lerp(new T.Color(h.sky),.4);
   else{skyTexture?.dispose();skyTexture=texture(backdrop);skyTexture.wrapS=skyTexture.wrapT=T.ClampToEdgeWrapping;scene.background=skyTexture}
