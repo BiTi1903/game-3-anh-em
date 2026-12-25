@@ -42,8 +42,12 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* Ways to look, on the left edge */
 .nsSide,.nsBack{position:absolute;z-index:3;display:flex;gap:6px}
 .nsSide{left:max(8px,var(--safe-l));top:calc(max(8px,var(--notch)) + 54px);flex-direction:column}
-.nsBack{right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 54px)}
-.nest:has(.nsNeeds) :is(.nsSide,.nsBack){top:calc(max(8px,var(--notch)) + 92px)}
+.nsBack{right:calc(max(8px,var(--safe-r)) + 50px);top:calc(max(8px,var(--notch)) + 54px)}
+/* The shared chat mounts its button here, in the corner next to undo. */
+.nsTalk{position:absolute;z-index:3;right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 54px)}
+#tableGames .nest .nsTalk button{width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:12px;background:#fffcf3e8;color:var(--text)}
+#tableGames .nest .nsTalk button[aria-expanded=true]{background:#ffdd65}
+.nest:has(.nsNeeds) :is(.nsSide,.nsBack,.nsTalk){top:calc(max(8px,var(--notch)) + 92px)}
 #tableGames .nest :is(.nsSide,.nsBack) button{padding:0;width:44px;background:#fffcf3e8;color:var(--text)}
 #tableGames .nest .nsBack button:disabled{background:#fffcf399;color:#6d7f8a}
 #tableGames .nest .nsSide [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line);color:var(--chosen-line)}
@@ -207,7 +211,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsPlans img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}.nsPlans b{margin-top:4px;font-size:17px;font-weight:850}.nsPlans span{font-size:14px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
 
 /* Taking a photo hides every panel */
-.nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor){display:none}
+.nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsTalk,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor){display:none}
 .nsShoot{position:absolute;z-index:6;left:50%;bottom:max(14px,var(--home));translate:-50% 0;display:flex;gap:7px;padding:7px;border-radius:20px;background:#fffcf3ee;white-space:nowrap}
 #tableGames .nest .nsShoot button{min-height:48px}
 
@@ -221,9 +225,10 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nsDrawer{left:auto;right:0;top:calc(max(8px,var(--notch)) + 52px);bottom:0;width:var(--side);max-height:none;border-radius:20px 0 0;padding-right:var(--safe-r)}
  .nest[data-open=deco] .nsDrawer{height:auto}
  .nest[data-open=held] .nsDrawer{top:auto;max-height:calc(100% - 60px - var(--notch,0px))}
- .nest:has(.nsDrawer:not([hidden])) :is(.nsBack,.nsSaved){right:calc(var(--side) + 8px)}
+ .nest:has(.nsDrawer:not([hidden])) :is(.nsTalk,.nsSaved){right:calc(var(--side) + 8px)}
+ .nest:has(.nsDrawer:not([hidden])) .nsBack{right:calc(var(--side) + 58px)}
  .nsKit,.nsKit[data-count="5"]{grid-template-columns:repeat(4,minmax(0,1fr))}.nsKit[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}.nsKit:has([data-tab=erase][aria-pressed=true]){grid-template-columns:minmax(0,1.36fr) repeat(3,minmax(0,1fr))}.nsKit[data-count="5"]:has([data-tab=erase][aria-pressed=true]){grid-template-columns:minmax(0,1fr) minmax(0,1.36fr) minmax(0,1fr)}
- .nest:has(.nsNeeds) :is(.nsSide,.nsBack){top:calc(max(8px,var(--notch)) + 54px)}.nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 104px)}
+ .nest:has(.nsNeeds) :is(.nsSide,.nsBack,.nsTalk){top:calc(max(8px,var(--notch)) + 54px)}.nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 104px)}
  .nest .nsHint,#tableGames .nest .nsVisitor{bottom:14px}.nest .nsHint{left:calc(136px + var(--safe-l))}.nest:has(.nsVisitor:not([hidden])) .nsHint{bottom:86px}
  .nest:has(.nsDrawer:not([hidden])) .nsHint{right:calc(var(--side) + 8px)}
  .nsVeil{align-items:center}.nsSheet{border-radius:22px;max-height:92%}.nsSheet>footer{padding-bottom:14px}

@@ -5,7 +5,7 @@ export async function checkDevices(browser,first,url,account,password){
  second.setDefaultTimeout(11000);
  const errors=[];
  second.on('pageerror',e=>errors.push(e.message));
- const saved=async p=>p.waitForFunction(()=>document.querySelector('#cardLink')?.textContent.includes('Đã lưu'));
+ const saved=async p=>p.waitForFunction(()=>document.querySelector('#cardLink')?.dataset.sync==='saved');
  async function rename(p,value){
   await p.click('#profile');
   await p.fill('#nickname',value);

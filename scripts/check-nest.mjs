@@ -203,7 +203,7 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
  // Draw a bedroom, leave, and find it again after a reload.
  await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
  await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await look('deco');
- const walls=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1'))?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
+ const walls=()=>saved(p).then(s=>s.nestDrafts?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
  await press(p,'[data-do=back]');await p.waitForSelector('[data-mode=jobs]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');
  assert.match(await p.locator('[data-job="36"]').innerText(),/Làm tiếp/);await press(p,'[data-job="36"]');await look('again');assert.equal(await walls(),n);
  await press(p,'[data-do=restart]');await press(p,'[data-do=restart]');await p.waitForTimeout(200);assert.equal(await p.locator('[data-do=restart]').count(),0);
@@ -213,11 +213,10 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
 test('A finished hard room pays, gives its finish and brings the next guest',async t=>{
  const {jobs}=await import('../public/nest-data.js'),{encode}=await import('../public/nest-rules.js'),{furnish}=await import('../tests/nest-builder.mjs');
  let made;for(let seed=1;made?.mark.stars!==3;seed++)made=furnish(jobs[24],{seed,tries:500});
- const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)}}),before=await saved(p);
- await p.evaluate(plan=>localStorage.setItem('anh3.nest.orders.v1',JSON.stringify([{who:'Bé Mây',i:24,plan}])),encode(made.home));
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)},nestDrafts:[{i:24,plan:encode(made.home)}]}),before=await saved(p);
  await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="24"]');await press(p,'.nsSheet footer .go');await still(p);await snap(p,'vip-done');
  await press(p,'[data-do=deliver]');const text=await p.locator('.nsThanks').innerText();assert.match(text,/Giấy dán cành anh đào/);assert.match(text,/Gánh phở khuya/);await snap(p,'vip-thanks');
  const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
  await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('.nsBuy').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
- assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1')).length),0)
+ assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.deepEqual((await saved(p)).nestDrafts,[])
 });

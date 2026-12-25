@@ -35,7 +35,7 @@ test('Same six-character code opens the correct game, including older lobby invi
 test('Two authenticated players exchange game phrases, reactions and a targeted invitation via the live room API contract',async()=>{
  const db=new DatabaseSync(':memory:');
  for(const name of readdirSync('drizzle').filter(p=>p.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+name,'utf8'));
- const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a)}}}}};
+ const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a),all:async()=>({results:s.all(...a)})}}}}};
  const key=await siteKey(DB);
  const [a,b]=await Promise.all(['a','b'].map(v=>issueSession(key,v.repeat(64))));
  const call=(session,data={})=>room(new Request('https://example.invalid/api/room',{method:'POST',
@@ -46,7 +46,7 @@ test('Two authenticated players exchange game phrases, reactions and a targeted 
  const guest=await (await call(b)).json();
  assert.notEqual(me,guest.me);
  assert.ok(guest.users.some(u=>u.id===me&&u.online));
- assert.deepEqual(Object.keys(phrases).sort(),['battle','color','duels','farm','kitchen','maze','reef','tableGames']);
+ assert.deepEqual(Object.keys(phrases).sort(),['battle','color','duels','farm','kitchen','maze','nest','reef','tableGames']);
  for(const options of Object.values(phrases)){
   for(const text of options)assert.equal((await (await call(a,{text})).json()).chat.at(-1).text,text)
  }

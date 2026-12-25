@@ -8,6 +8,8 @@ import {levels} from '../public/farm.js';
 import {oldScores,scoreRule} from '../public/farm-catalog.js';
 import {sessionId} from './access.js';
 import {answer,error} from './responses.js';
+import {addKicked,isKicked,kickGone,kickLater,kickedOut,publicId} from './kick.js';
+import {closeChat} from './social.js';
 import {cleanName,nameSql,shownName} from './names.js';
 const single=(db,q,...v)=>db.prepare(q).bind(...v).first();
 const update=(db,q,...v)=>db.prepare(q).bind(...v).run();
@@ -128,26 +130,30 @@ export async function duelApi(req,db){
  if(d.op==='rank')return ranking(db,id,d.kind,d.offset);
  if(d.kind==='pool')return poolRoom(db,id,d,makeCode);
  if(d.kind==='tienlen')return cardRoom(db,id,d,makeCode);
- if(!['create','join','find','ready','poll','again','move','leave'].includes(d.op))return error('Thao tác không hợp lệ.');
+ if(!['create','join','find','ready','poll','again','move','leave','kick'].includes(d.op))return error('Thao tác không hợp lệ.');
  const t=Date.now(),kind=d.kind,code=String(d.code||'').toUpperCase();
- const send=(r,s=JSON.parse(r.state))=>answer({code:r.code,me:playerAt(r,id),now:t,...s});
+ const send=(r,{kicked,channel,...s}=JSON.parse(r.state))=>answer({code:r.code,me:playerAt(r,id),now:t,...s});
  if(d.op==='join'||d.op==='find'||d.op==='create'){
   const saved=db.storage?await db.storage.readPlayer(id):await single(db,'SELECT data FROM player_saves WHERE id=?',id);
   if(!saved)return error('Cần đăng nhập.',401);
   const who=JSON.parse(saved.data),hero=who.hero===1?1:0;
-  const self={name:cleanName(shownName(who)),hero,look:lookFor(hero,who.look)};
+  const self={name:cleanName(shownName(who)),hero,look:lookFor(hero,who.look),in:t};
   if(d.op!=='join'&&kind!=='caro')return error('Chọn trò chơi.');
   if(d.op==='join'&&!/^[A-Z0-9]{6}$/.test(code))return error('Mã phòng gồm 6 ký tự.');
-  const blockBoth=d.blockBoth===true;
+  const blockBoth=d.blockBoth===true,fid=await publicId(id);
+  if(d.op==='join'){
+   const room=await single(db,"SELECT json_extract(state,'$.kicked') AS kicked FROM duels WHERE code=? AND kind='caro'",code);
+   if(room?.kicked&&JSON.parse(room.kicked).includes(fid))return error(kickedOut,403)
+  }
   if(d.op!=='create'){
    const r=await single(db,`UPDATE duels SET b=?,open=0,touched=?,state=json_set(state,'$.players[1]',json(?))
-    WHERE code=(SELECT code FROM duels WHERE kind='caro' AND b IS NULL AND a<>? AND touched>? AND (CASE WHEN ?='join' THEN code=? ELSE open=1 AND kind=? AND coalesce(json_extract(state,'$.blockBoth'),0)=? END)
-    ORDER BY touched LIMIT 1) AND b IS NULL RETURNING *`,id,t,JSON.stringify(self),id,t-45000,d.op,code,kind||'',+blockBoth);
+    WHERE code=(SELECT code FROM duels WHERE kind='caro' AND b IS NULL AND a<>? AND touched>? AND (CASE WHEN ?='join' THEN code=? ELSE open=1 AND kind=? AND NOT EXISTS(SELECT 1 FROM json_each(state,'$.kicked') WHERE value=?) AND coalesce(json_extract(state,'$.blockBoth'),0)=? END)
+    ORDER BY touched LIMIT 1) AND b IS NULL RETURNING *`,id,t,JSON.stringify(self),id,t-45000,d.op,code,kind||'',fid,+blockBoth);
    if(r)return send(r);
    if(d.op==='join')return error('Phòng đã đủ người, đã đóng hoặc là phòng của bạn.',404)
   }
   await update(db,'DELETE FROM duels WHERE touched<? OR (a=? AND b IS NULL)',t-86400000,id);
-  const state=JSON.stringify({...freshRound(kind,0,blockBoth),players:[self]});
+  const state=JSON.stringify({...freshRound(kind,0,blockBoth),channel:crypto.randomUUID(),players:[self]});
   for(let i=0;i<5;i++){
    const k=makeCode();if(/^\d+$/.test(k))continue;
    const r=await single(db,'INSERT OR IGNORE INTO duels(code,kind,a,state,touched,open) VALUES(?,?,?,?,?,?) RETURNING *',k,kind,id,state,t,+(d.op==='find'));
@@ -156,7 +162,10 @@ export async function duelApi(req,db){
   return error('Thử lại nhé.',503)
  }
  const r=await single(db,'SELECT * FROM duels WHERE code=? AND (a=? OR b=?)',code,id,id);
- if(!r)return error('Phòng đã đóng.',404);
+ if(!r){
+  const room=await single(db,"SELECT json_extract(state,'$.kicked') AS kicked FROM duels WHERE code=? AND kind='caro'",code);
+  return error(await isKicked(JSON.parse(room?.kicked||'null'),id)?kickedOut:'Phòng đã đóng.',404)
+ }
  if(r.kind!=='caro')return error('Phòng đã đóng.',404);
  const s=JSON.parse(r.state),me=playerAt(r,id);
  if(d.mid!==s.mid&&d.op!=='poll')return send(r);
@@ -165,7 +174,17 @@ export async function duelApi(req,db){
  }
  if(d.op==='leave'&&!r.b){
   const gone=await single(db,'DELETE FROM duels WHERE code=? AND b IS NULL RETURNING code',code);
+  if(gone)await closeChat(db,'chat:caro:'+code+':'+(s.channel||s.mid));
   return gone?answer({left:true}):error('Đã có người vào phòng.',409)
+ }
+ if(d.op==='kick'){
+  if(me)return error('Chỉ chủ phòng mới kick được.',403);
+  if(!r.b||s.left||s.players[1]?.name!==d.who)return error(kickGone,409);
+  if(s.start&&s.winner===null)return error(kickLater,409);
+  await results(db,r,s);
+  const next=JSON.stringify({...freshRound(s.kind,0,s.blockBoth),channel:s.channel,players:[s.players[0]],kicked:addKicked(s.kicked,await publicId(r.b))});
+  const alone=await single(db,'UPDATE duels SET b=NULL,open=0,state=?,touched=? WHERE code=? AND state=? RETURNING *',next,t,code,r.state);
+  return alone?send(alone):error('Phòng vừa cập nhật.',409)
  }
  if(s.winner!==null&&d.op==='again')await results(db,r,s);
  if(d.op==='again'&&s.winner!==null&&!s.left){

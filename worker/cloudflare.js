@@ -4,6 +4,7 @@ import css from '../admin/style.css';
 import js from '../admin/app.js';
 import guard from '../admin/guard.bundle.js';
 import administration from '../drizzle/0008_administration.sql';
+import lobbyChat from '../drizzle/0010_lobby_chat.sql';
 import {openVoice} from './voice.js';
 export {RoomVoice} from './voice.js';
 export {ArenaLive} from './live.js';
@@ -21,7 +22,8 @@ import scores from '../drizzle/0007_scores.sql';
 const schema = [
   ['0000_rooms.sql', rooms], ['0001_profiles.sql', profiles],
   ['0002_game_codes.sql', codes], ['0003_maze.sql', maze],
-  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores], ['0008_administration.sql', administration]
+  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores], ['0008_administration.sql', administration],
+  ['0010_lobby_chat.sql', lobbyChat]
 ];
 const routes = new Set(['/api/config', '/api/admin', '/api/profile', '/api/duel', '/api/room']);
 export default {

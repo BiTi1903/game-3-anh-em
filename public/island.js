@@ -5,6 +5,8 @@ import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
 import {idleSlot,whenIdle} from './render-idle.js';
 import {watchLife} from './life-status.js';
+import {kickButton,sure} from './kick.js';
+import {bindFriends} from './known-friends.js';
 import {site,updateMenu,showNotice} from './site.js';
 import {setShopPrices} from './closet.js';
 import {showScenery} from './fashion-scenes.js';
@@ -181,6 +183,7 @@ export async function enterIsland(user,sendRoom){
   refreshed(){
    for(const i of names.keys())names[i]=cleanName(user.heroNames?.[i]||'')||defaults[i];
    user.heroNames=names;advanceTasks(user);shownTasks=user.tasksDone;catalog=unlocked(user);shownLevel=levelOf(user.xp);
+   controlsLayout(user);mix();
    refresh()
   }
  });
@@ -320,7 +323,7 @@ export async function enterIsland(user,sendRoom){
  function playerRows(){
   const list=people();
   if(!connection)return '';
-  return '<div class="slots" style="--seats:'+list.length+'">'+list.map(p=>'<div class="player">'+face(p.hero)+'<span>'+esc(p.name)+'</span>'+(p.id===me()?'<small>(Bạn)</small>':'')+(p.id===0?ic('crown'):ic('check'))+'</div>').join('')+'</div>'
+  return '<div class="slots" style="--seats:'+list.length+'">'+list.map(p=>'<div class="player">'+face(p.hero)+'<span>'+esc(p.name)+'</span>'+(p.id===me()?'<small>(Bạn)</small>':'')+(p.id===0?ic('crown'):owner()?kickButton('data-act="kick" data-id="'+p.id+'"',esc(p.name)):ic('check'))+'</div>').join('')+'</div>'
  }
  function groupFaces(root,members){
   root.querySelectorAll('.player').forEach((row,i)=>{
@@ -356,7 +359,7 @@ export async function enterIsland(user,sendRoom){
    const maxSeats=connection?.race?.seats||4;
    const label=connection?'<button data-act="invite" class="code">'+connection.code+' '+ic('copy')+'</button>':'Chơi chung';
    const body='<div class="party-title">'+label+'<b>'+members.length+'/'+maxSeats+'</b></div><div class="actions">'+(connection?
-   act('invite',ic('copy')+' Mời bạn','blue')+act('leave',ic('door')+' Rời phòng'):
+   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Kick'):'')+act('leave',ic('door')+' Rời phòng'):
    act('join',ic('door')+' Nhập mã phòng','blue joinCode'))+'</div>';
    const looks=members.map(p=>p.id+':'+p.hero+':'+p.look).join('|')+'@'+me();
    if(room.dataset.looks!==looks){
@@ -595,7 +598,8 @@ export async function enterIsland(user,sendRoom){
   if(wasPlaying&&r.phase!=='playing'&&paying)checkPayment();
   if(!owner()&&r.frame&&running){match.receiveFrame(r.frame)}
   if(r.phase==='lobby'&&running){match?.stopGame();goHome();toast('Chủ phòng đã trở về sảnh.')}
-  if(mode==='invite')updateInvite();
+  if(mode==='members'&&r.players.length<2)close();
+  if(mode==='invite'||mode==='members')updateInvite();
   if(booth?.active())booth.refresh(r.players,r.shot);
  }
  let lastInputSync=0;
@@ -624,6 +628,7 @@ export async function enterIsland(user,sendRoom){
   }catch(e){
    if(serial!==id)return;
    badSince||=Date.now();
+   if(e.status===410){dropRoom();toast(e.message);return}
    if(e.status===404||e.status===403||Date.now()-badSince>20000){dropRoom();toast('Đã mất kết nối với phòng.');return}
    toast('Đang kết nối lại…')
   }finally{inflight=null;if(!busy&&serial===id)schedule(syncDelay({playing:running,socket:live.connected(),hidden:document.hidden,unsynced:badSince,payload,remote:connection?.frame,photo:booth?.active(),maze:inMaze(),race:connection?.race,kitchen:kitchen?.active(),table:sideGame?.roomInfo?.(),elapsed:performance.now()-stamp}))}
@@ -673,6 +678,19 @@ export async function enterIsland(user,sendRoom){
  function invite(){
   if(!connection){perform('create');return}
   panel('Mời bạn chơi Đảo Bí Ẩn',(connection.race?'<p>Phòng đua có '+connection.race.seats+' chỗ. Mời đủ bạn rồi cùng bấm Sẵn sàng.</p>':'<p>Gửi mã hoặc liên kết đến tối đa 3 người bạn.</p>')+act('copycode',connection.code+ic('copy'),'bigcode')+'<div data-invite-list></div><div id="inviteSlots"></div><input readonly aria-label="Liên kết mời" id="inviteURL" value="'+esc(invitation())+'">'+act('shareRoom',ic('users')+' Chia sẻ lời mời','blue primary')+act('copylink',ic('copy')+' Sao chép liên kết','light primary')+(!inMaze()&&!running?act('groupPhoto','Chụp ảnh nhóm','yellow primary'):'')+act('close',kitchen?.active()?'Về bếp':inMaze()?'Về mê cung':'Về sảnh','light primary'),'invite');updateInvite();plaza.showFriends();$('#inviteURL').onclick=e=>e.target.select()
+ }
+ function showMembers(){
+  panel('Người trong phòng','<p>Người bị kick chỉ vào lại được khi bạn mời.</p><div id="inviteSlots"></div>'+act('close','Xong','blue primary'),'members');updateInvite()
+ }
+ async function kick(id){
+  const guest=people().find(p=>p.id===id),button=modal.querySelector('[data-act=kick][data-id="'+id+'"]');
+  if(!guest||!button||!sure(button)||busy)return;
+  busy=true;clearTimeout(pollTimer);
+  try{
+   if(inflight)await inflight.catch(()=>{});
+   setRoom(await call('kick',{seat:id,who:guest.name}));toast('Đã kick '+guest.name)
+  }catch(e){toast(e.status?e.message:'Kết nối chưa ổn định. Hãy thử lại.')}
+  finally{busy=false;party();schedule()}
  }
  function updateInvite(){
   const el=$('#inviteSlots');if(!el)return;
@@ -880,7 +898,7 @@ export async function enterIsland(user,sendRoom){
   create:()=>perform('create'),join:()=>join(),enter:()=>perform('join',{code:$('#roomcode').value.trim().toUpperCase()},mode==='joinPhoto'),
   shareRoom:()=>shareRoom(invitation(),copy),copycode:()=>copy(connection.code),copylink:()=>copy(invitation()),
   practice(){if(!connection&&!running&&!busy){launch(people(),0,null,true)}},
-  confirmLeave:()=>perform('leave'),shoot:()=>openMode(loadArena,()=>{
+  members:showMembers,kick,confirmLeave:()=>perform('leave'),shoot:()=>openMode(loadArena,()=>{
    if(!owner()||running||busy)return;
    if(connection)perform('start');else launch(people())
   }),
@@ -1043,8 +1061,9 @@ export async function enterIsland(user,sendRoom){
    '<button type="button" class="yellow primary" id="confirmSwitch">Chuyển phòng</button>'+act('close','Ở lại','light primary'),'switchRoom');
   $('#confirmSwitch').onclick=switchRoom
  }
+ bindFriends(user,save);
  const plaza=bootPlaza({
-  user,offline,call,info,currentRoom,copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
+  user,save,offline,call,info,currentRoom,copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:joinInvitation,inviteRoom:()=>perform('create',{silent:true}),
   toast,tone,chime:()=>tone('request'),esc
  });
@@ -1067,5 +1086,5 @@ export async function enterIsland(user,sendRoom){
  if(invitationDuel&&!offline)openCaro(invitationDuel.slice(0,6));
  if(linked)join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)openKitchen(invitedKitchen);
- if(!firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)showNotice();
+ if(!firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)showNotice(user,save);
 }

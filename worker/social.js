@@ -4,18 +4,12 @@ import {aquarium} from '../public/aquarium.js';
 import {equippedCharm} from '../public/pet-traits.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
-import {hashText,sessionId} from './access.js';
+import {sessionId} from './access.js';
+import {forgive,publicId} from './kick.js';
+import {invitedLately,lobbyChat,olderChat,sayInLobby} from './lobby-chat.js';
 import {answer,error,limit,slots,reader} from './responses.js';
 import {cleanName,nameOf,nameSql,namePattern} from './names.js';
 
-const publicIds=new Map();
-async function publicId(id){
- if(publicIds.has(id))return publicIds.get(id);
- const fid=(await hashText(id)).slice(0,10);
- if(publicIds.size>=4096)publicIds.delete(publicIds.keys().next().value);
- publicIds.set(id,fid);
- return fid
-}
 // The accounts behind public ids. Ids alone sit in an index, so this never reads a save.
 async function accountsOf(db,wanted){
  const left=new Set(wanted.filter(id=>typeof id==='string'&&/^[0-9a-f]{10}$/.test(id)).slice(0,24)),found=[];
@@ -57,14 +51,19 @@ export async function roomMember(db,uid,code,kind){
   if(row){
    const table=JSON.parse(row.state);
    member=table.players.find(p=>p.uid===uid);
-   if(member)key='chat:'+kind+':'+code+':'+(table.channel||await publicId(table.players[0].uid))
+   if(member){
+    // A departure moves the call at once. The conversation stays with those who stay.
+    const call=table.channel||await publicId(table.players[0].uid);
+    key='chat:'+kind+':'+code+':'+(table.chat||call);voiceKey='chat:'+kind+':'+code+':'+call
+   }
   }
  }else if(kind==='caro'){
   const row=await sql("SELECT a,state FROM duels WHERE kind='caro' AND code=? AND (a=? OR b=?)",code,uid,uid);
   if(row){
    const s=JSON.parse(row.state);
    if(!s.left)member=s.players[row.a===uid?0:1];
-   key='chat:'+code+':'+s.mid;
+   // One channel for the whole room, so a rematch keeps the conversation.
+   key='chat:caro:'+code+':'+(s.channel||s.mid);
    if(member)voiceKey='caro:'+code+':'+row.a
   }
  }else if(kind==='kitchen'||kind==='arena'){
@@ -77,6 +76,8 @@ export async function roomMember(db,uid,code,kind){
  }
  return member?{member,key,voiceKey:voiceKey||key}:null
 }
+// A room that closes takes its messages along.
+export const closeChat=(db,key)=>db.prepare("DELETE FROM rooms WHERE code=? AND phase='chat'").bind(key).run();
 export async function roomChat(req,db,d){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để trò chuyện.',401);
@@ -84,6 +85,8 @@ export async function roomChat(req,db,d){
  if(!membership)return error('Bạn đã rời phòng.',403);
  const {member,key}=membership;
  const sql=reader(db);
+ // Nobody reads what was said before they sat down, or what they left behind.
+ const since=member.in||0;
  const now=Date.now(),cut=now-chatLifetime;
  const me=await publicId(uid);
  const text=chatText(d.text);
@@ -98,17 +101,22 @@ export async function roomChat(req,db,d){
  for(let attempt=0;attempt<8;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code=? AND phase='chat'",key);
   const chat=JSON.parse(row?.frame||'[]').filter(m=>m.at>=cut);
+  const mine=()=>{
+   const seen=chat.filter(m=>m.at>=since);
+   return answer({me,since,chat:Number.isSafeInteger(d.after)?seen.filter(m=>m.id>d.after):seen})
+  };
   if(!text&&!emote){
-   // A matching tail and count also account for ten-minute expiry.
-   if(d.last!==undefined&&d.last===chat.at(-1)?.id&&d.count===chat.length)return answer({me,unchanged:true});
-   return answer({me,chat})
+   // Pages from before the lobby kept its own messages compare the whole list.
+   const seen=chat.filter(m=>m.at>=since);
+   if(d.last!==undefined&&d.last===seen.at(-1)?.id&&d.count===seen.length)return answer({me,unchanged:true});
+   return mine()
   }
   if(!row)break;
   const id=Math.max(now,row.arena+1);
   chat.push({id,from:me,name:member.name,hero:member.hero,text,emote,at:now});
   if(chat.length>chatLimit)chat.shift();
   const changed=await sql("UPDATE rooms SET frame=?,touched=?,arena=? WHERE code=? AND phase='chat' AND arena=? RETURNING arena",JSON.stringify(chat),now,id,key,row.arena);
-  if(changed)return answer({me,chat})
+  if(changed)return mine()
  }
  return error('Thử gửi lại nhé.',503)
 }
@@ -201,6 +209,7 @@ export async function plazaRoom(req,db,d){
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
  const now=Date.now(),cut=now-35000,meId=await publicId(uid);
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
+ if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before));
  const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
  const name=cleanName(saved?.name,'Tân binh');
@@ -213,9 +222,11 @@ export async function plazaRoom(req,db,d){
  }
  const target=typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
  const sql=reader(db);
- await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[],\"chat\":[],\"seq\":0}') ON CONFLICT(code) DO NOTHING",now);
+ await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[]}') ON CONFLICT(code) DO NOTHING",now);
  const kind=['arena','maze','photo','kitchen','caro','tienlen','pool'].includes(d.roomKind)?d.roomKind:'arena';
- let activeUsers=[],chat=[],asks=[],seen={};
+ let activeUsers=[],asks=[],seen={},targetUser=null;
+ if(emote==='invite'&&target&&await invitedLately(db,now,{from:meId,target,roomCode}))
+  return error('Vui lòng chờ 5 giây giữa hai lời mời.',429);
  for(let attempt=0;attempt<8;attempt++){
   const row=await sql("SELECT arena,frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'");
   if(!row)return error('Chưa mở được sảnh chung.',503);
@@ -224,10 +235,8 @@ export async function plazaRoom(req,db,d){
   // Fold these into the existing plaza update to avoid another D1 write per poll.
   seen=Object.fromEntries([[meId,now],...Object.entries(state.seen||{}).filter(([id])=>id!==meId)].slice(0,128));
   const prevUsers=Array.isArray(state.users)?state.users.filter(u=>u&&u.t>=cut):[];
-  chat=Array.isArray(state.chat)?state.chat.filter(m=>m&&m.at>=now-chatLifetime).slice(-chatLimit):[];
-  let seq=Number.isInteger(state.seq)?state.seq:0;
   const oldSelf=prevUsers.find(u=>u.id===meId);
-  const targetUser=target?prevUsers.find(u=>u.id===target):null;
+  targetUser=target?prevUsers.find(u=>u.id===target):null;
   asks=(state.asks||[]).filter(a=>now-a.at<45000);
   if(d.ask){
    const friend=prevUsers.find(u=>u.id===d.ask&&u.id!==meId);
@@ -243,23 +252,19 @@ export async function plazaRoom(req,db,d){
    if(emote==='invite'&&(ask.from!==target||!targetUser))return error('Bạn vừa rời sảnh.',409);
    asks=asks.filter(a=>a!==ask)
   }
-  if(emote==='invite'&&target&&chat.some(m=>m.from===meId&&m.emote==='invite'&&m.target===target&&m.roomCode===roomCode&&now-m.at<5000))
-   return error('Vui lòng chờ 5 giây giữa hai lời mời.',429);
   const self={id:meId,name,hero,t:now,roomCode,kind,
    emote:emote||(oldSelf&&oldSelf.emoteAt>now-9000?oldSelf.emote:''),
    emoteAt:emote?now:(oldSelf?.emoteAt||0)};
   activeUsers=[self,...prevUsers.filter(u=>u.id!==meId)].slice(0,24);
-  if(!text&&!emote&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<12000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
-  if(text||emote){
-   seq++;
-   chat.push({id:seq,from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:'',at:now});
-   if(chat.length>chatLimit)chat.splice(0,chat.length-chatLimit)
-  }
-  const nextFrame=JSON.stringify({users:activeUsers,chat,seq,asks,seen});
+  if(!emote&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<12000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
+  const nextFrame=JSON.stringify({users:activeUsers,asks,seen});
   const ok=await sql("UPDATE rooms SET touched=?,arena=arena+1,frame=? WHERE code='PLAZA0' AND phase='plaza' AND arena=? RETURNING arena",now,nextFrame,row.arena);
   if(ok)break;
   if(attempt===7)return error('Sảnh đang đông, thử lại nhé.',409)
  }
+ // An invitation from the host also lets someone back in who was removed.
+ if(emote==='invite'&&target&&roomCode)await forgive(db,kind,roomCode,uid,target);
+ if(text||emote)await sayInLobby(db,now,{from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:''});
  // Auto-friends: list all registered accounts (the 32 most recent and the friends the page knows) merged with live online presence.
  const onlineMap=new Map(activeUsers.map(u=>[u.id,u]));
  const friends=[];
@@ -290,5 +295,5 @@ export async function plazaRoom(req,db,d){
  }
  return answer({me:meId,now,users:friends,
   asks:asks.filter(a=>a.to===meId&&a.code===roomCode&&a.kind===kind).map(({id,name,from})=>({id,name,from})),
-  chat:chat.filter(m=>m.emote!=='invite'||!m.target||m.target===meId||m.from===meId)})
+  ...await lobbyChat(db,meId,now,d.after)})
 }
