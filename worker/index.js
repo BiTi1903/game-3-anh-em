@@ -13,6 +13,7 @@ import {duelApi,recordPoints} from './ranked.js';
 import {mapOpen} from '../public/arena-config.js';
 import {lookFor,options} from '../public/closet.js';
 import {hashText,sessionId} from './access.js';
+import {cleanName,nameSql,shownName} from './names.js';
 import {chatLifetime} from '../public/chat.js';
 import {arena as duel} from '../public/arena-config.js';
 import {garden,runner} from '../public/garden.js';
@@ -135,9 +136,11 @@ export async function room(req,db){
  if(d.op==='create'||d.op==='join'){
   const id=await sessionId(req,db);
   if(!id)return error('Hãy nhập mã chơi trước khi vào phòng.',401);
-  const saved=db.storage?await db.storage.readPlayer(id):await db.prepare("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?").bind(id).first();
+  const saved=db.storage?await db.storage.readPlayer(id):await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(id).first();
   if(!saved)return error('Mã chơi không còn hiệu lực.',401);
-  d.hero=db.storage?JSON.parse(saved.data).hero:saved.hero;d.uid=id
+  // The seat shows the name of the account, whatever name the page sends.
+  const who=db.storage?JSON.parse(saved.data):saved;
+  d.hero=who.hero;d.name=cleanName(db.storage?shownName(who):who.name,'Tân binh');d.uid=id
  }
  else delete d.uid;
  const t=Date.now(),cut=t-50000,code=String(d.code||'').toUpperCase();
@@ -223,7 +226,7 @@ export async function room(req,db){
   const original=await sql("SELECT * FROM rooms"+where,code,cut,key);
   if(original&&original.phase==='lobby'&&!original.frame&&(me||original.arena===arena)){
    const seat=JSON.parse(original['p'+me]);
-   if(t-seat.t<12000&&player({...d,uid:seat.uid,hero:seat.hero},seat.t,key)===original['p'+me])
+   if(t-seat.t<12000&&player({...d,uid:seat.uid,hero:seat.hero,name:seat.name},seat.t,key)===original['p'+me])
     return packet(original,me,key)
   }
  }
@@ -245,7 +248,7 @@ export async function room(req,db){
   args.push(t,JSON.stringify(controls(d)))
  }else{
   const next=player(d,t,key);
-  const updatedSeat="json_set(?,'$.hero',json_extract("+seat+",'$.hero'),'$.uid',json_extract("+seat+",'$.uid'))";
+  const updatedSeat="json_set(?,'$.hero',json_extract("+seat+",'$.hero'),'$.uid',json_extract("+seat+",'$.uid'),'$.name',json_extract("+seat+",'$.name'))";
   args.push(next);
   if(!me&&d.op==='start'){
    // Guests may leave before the final frame or a retry arrives. Pin only the

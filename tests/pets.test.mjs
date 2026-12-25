@@ -108,7 +108,7 @@ test('Saved crops mature once and individual pet levels unlock farming skills, p
  t+=720000;
  assert.ok(plot(1));assert.equal(u.farm.plots[1],null);
  assert.ok(plot(1,5));assert.equal(u.farm.plots[1].crop,5);
- assert.equal(u.coins,0);assert.equal(u.xp,200)
+ assert.equal(u.coins,0);assert.equal(u.xp,230)
 });
 
 test('Harvest preserves ripe crops at capacity, spends real stock on orders and upgrades the barn',async()=>{

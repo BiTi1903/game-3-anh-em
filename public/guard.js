@@ -9,6 +9,7 @@ import {advanceTasks} from './growth.js';
 import {gameDate} from './clock.js';
 import {produce} from './planters.js';
 import {preset} from './preferences.js';
+import {money} from './format.js';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -569,7 +570,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    if(gift.plant!==null&&state.team.length<slots(state)){user.guard.team.push(gift.plant);state=guardState(user.guard)}
    save();refresh?.();
    tone(won||gift.best?'arenaWin':'arenaEnd');
-   const paid=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
+   const paid=[gift.coins?'<span>+'+money(gift.coins)+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
    const more=won&&Number.isInteger(plan.level)&&!offRoad(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
    const swap=!won&&!plan.fixed&&g.mode!=='endless'&&state.wins.length>0;
    const boss=gift.first&&g.mode==='boss'&&!plan.hard?g.world:-1,learnt=boss<0?-1:formGoals.indexOf(state.wins.length),trekking=g.mode==='trek',going=trekking&&won&&!gift.end;

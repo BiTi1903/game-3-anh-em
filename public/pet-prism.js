@@ -18,7 +18,7 @@ const tube=(kit,parent,points,radii,color,o)=>pipe(kit,parent,points,radii,color
 // coat, belly, accent, dark, iris, light in the eye
 const looks={
  21:[0xffc65c,0xfff6e2,0xffb02e,0xa8571d,0xb0610d,0xffe08a],
- 29:[0x5a4fd8,0xf3ecff,0x49e4ff,0x2b2378,0x18a9c9,0xb5fbff],
+ 29:[0x8d86ff,0xf6f1ff,0x49e4ff,0x4a3fb8,0x18a9c9,0xb5fbff],
  30:[0xd9fff0,0xffffff,0x35cf97,0x0f7f70,0x0f8f74,0xb4ffe0],
  31:[0x5fe0e6,0xfff3e4,0xff7f8e,0x1f5fb4,0x7a3aa8,0xffc6ee],
  32:[0x3a3170,0xf1e6ff,0xb48cff,0x1e1a40,0xf2a02c,0xffecab],
@@ -135,8 +135,10 @@ export function prismPet(pet,id,grade,kit){
  }
 
  if(manta){
-  torso(.14,.1,.2);skull(.2,.118,.166);
-  eyes={x:.1,y:.018,z:.132,yaw:.5};mouth=[-.046,.151,.0135,0xc9ccff];cheeks=[.142,-.03,.1];
+  torso(.14,.1,.2);skull(.2,.128,.166);
+  // A pale mask carries the eyes, or a night-blue face has none from afar.
+  ball(head,0,-.004,.058,.166,.096,.119,0xdcd8ff,24);
+  eyes={x:.094,y:.018,z:.153,yaw:.42,size:1.22};mouth=[-.04,.181,.0175,0x3a2f8f];cheeks=[.142,-.03,.1];
   wings(.09,.004,-.01,(wing,s)=>{
    fin(wing,kit,s,.44*grown,.33*grown,coat,0x7f8bff).rotation.x=.42;
    // A veil in five colours trails from the rear edge of each wing.
@@ -155,7 +157,7 @@ export function prismPet(pet,id,grade,kit){
    const tail=link(body,j*.05,-.02,-.2,(m,t,{hop})=>{m.rotation.y=(.34+.3*hop)*sin(2.4*t+j);m.rotation.x=.25+.14*sin(t*2.4+j)});
    plume(tail,[[0,0,.04],[j*.05+.02,.07,-.12],[j*.12+.03,.2,-.2],[j*.2+.03,.36+.02*tier-.05*abs(j),-.2]],.036,[coat,five[j+3],soft[j+3]],{eye:tier||!j?j+3:-1,flat:.8})
   }
-  circlet(head,.085,.15,.12,.056);collar(body,-.03,.115,.09,.02)
+  circlet(head,.108,.142,.108,.05)
  }
 
  if(jade){

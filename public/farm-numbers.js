@@ -1,5 +1,6 @@
 import {numbers,table,derive} from './numbers.js';
 import {catalog} from './farm-catalog.js';
+import {decimal} from './format.js';
 // Costs, times and rewards of Đảo Mây and Đảo Pet. farm.js holds the rules
 // that use them. The gates, points and seeds are declared beside their rules.
 const star={unit:'sao'},food={unit:'phần ăn'},percent={unit:'%',max:100},bond={unit:'thân thiết',max:100};
@@ -40,7 +41,7 @@ table('garden.requests',{area:'garden',title:'Đơn hàng',name:r=>r[0]},request
  '1.1.1':['Số cây thứ hai',r=>({unit:'cây',min:1,note:crops[r[1][1]?.[0]]?.name})],2:['Thưởng',star]
 });
 export const trade=numbers('garden.trade',{area:'garden',title:'Thưởng giao hàng & khách ghé'},{
- order:[6,'Vàng mỗi đơn hàng',{unit:'vàng'}],boat:[18,'Vàng mỗi chuyến Tàu mây',{unit:'vàng'}],
+ order:[6,'Vàng mỗi đơn hàng',{unit:'vàng'}],orderStar:[3,'Vàng thêm cho mỗi sao của đơn',{unit:'vàng'}],boat:[60,'Vàng mỗi chuyến Tàu mây',{unit:'vàng'}],
  visitor:[[18,21,24],'Vàng khách trả',{unit:'vàng',names:['Bà Mây','Thợ bánh An','Thuyền trưởng Lam']}],
  wants:[2,'Số cây khách cần',{unit:'cây',min:1}],stay:[600,'Khách đổi sau',{time:'s',min:60}],
  crate:[[5,6,7,8,9,10],'Sao mỗi thùng hàng',star],pearls:[[8,12,16,20,24,28],'Ngọc mỗi thùng hàng',{unit:'ngọc'}]
@@ -97,7 +98,7 @@ table('garden.speedups',{area:'garden',title:'Bùa tăng tốc',name:(_,i)=>'Bù
 derive(()=>{
  for(const s of speedups){
   const minutes=s.seconds/60;
-  s.short=(Number.isInteger(minutes)?minutes:minutes.toFixed(1).replace('.',','))+'p';
+  s.short=(Number.isInteger(minutes)?minutes:decimal(minutes))+'p';
   s.name='Tăng tốc '+s.short.replace('p',' phút')
  }
 });

@@ -1,6 +1,7 @@
 import {assetSettings,bindAssets} from './asset-panel.js';
 import {enableMeter} from './frame-meter.js';
 import {purse} from './shop-numbers.js';
+import {money} from './format.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
@@ -15,7 +16,8 @@ export function preset(mode,device=globalThis.navigator){
  const slow=cores<=(memory===undefined?2:4)||memory<=4||device?.connection?.saveData;
  return slow?'speed':'detail'
 }
-// Only observe active lobby frames. Auto can downshift once per visit, never
+// Only observe active lobby frames. Under about 25 frames a second for a while
+// is too slow to enjoy. Auto can downshift once per visit, never
 // while the user is in another scene or after choosing a manual preset.
 export function automaticQuality(){
  let slow=0,limited=false;
@@ -25,7 +27,7 @@ export function automaticQuality(){
    if(mode==='speed'||mode==='detail'||limited){slow=0;return false}
    if(!software){
     if(ms<=0||ms>=1200){slow=0;return false}
-    slow=ms>76?slow+1:Math.max(0,slow-2);
+    slow=ms>40?slow+1:Math.max(0,slow-2);
     if(slow<14)return false
    }
    limited=true;
@@ -71,7 +73,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
    input.value='';
    tone('reward');
    (refresh||save)();
-   toast?.('Nhập mã thành công · +'+purse.code.toLocaleString('vi-VN')+' vàng!')
+   toast?.('Nhập mã thành công · +'+money(purse.code)+' vàng!')
   }else{
    tone('error');
    toast?.('Mã quà chưa đúng.')

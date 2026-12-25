@@ -5,6 +5,7 @@ import {handIndices} from '../public/hand-fashion.js';
 import {startRoom,operate,carried} from '../public/pantry.js';
 import {sessionId} from './access.js';
 import {answer,error,reader} from './responses.js';
+import {cleanName,nameSql,shownName} from './names.js';
 import {lookFor} from '../public/closet.js';
 
 // A kitchen is persistent, even with no active seats. Never expose account IDs.
@@ -42,10 +43,10 @@ async function updateKitchen(req,db,d){
  const receipt=account?.receipt?JSON.parse(account.receipt):null;
  const retry=payment&&receipt?.code===code&&receipt.nonce===d.nonce;
  if(payment&&!retry&&account?.rev!==d.profileRev)return error('Hồ sơ đã thay đổi. Đăng nhập lại để đồng bộ vàng.',412);
- const savedHero=account?JSON.parse(account.data):await sql("SELECT json_extract(data,'$.hero') AS hero FROM player_saves WHERE id=?",uid);
+ const savedHero=account?JSON.parse(account.data):await sql("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?',uid);
  const hero=savedHero&&(savedHero.hero===0||savedHero.hero===1)?savedHero.hero:(d.hero===1?1:0);
  const number=(x,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):0;
- const seat={uid,visit:crypto.randomUUID(),t:now,name:String(d.name||'Bạn').replace(/[<>]/g,'').slice(0,14),hero,
+ const seat={uid,visit:crypto.randomUUID(),t:now,name:cleanName(savedHero&&(account?shownName(savedHero):savedHero.name),'Bạn'),hero,
   x:number(d.at?.x,-5.5,5.5),z:number(d.at?.z,-4.9,4.9),yaw:number(d.at?.yaw,-7,7)};
  seat.handStyle=handIndices(d.handStyle);
  seat.look=lookFor(seat.hero,d.look);

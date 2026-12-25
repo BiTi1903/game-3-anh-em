@@ -1,10 +1,11 @@
 import {levelOf,levelProgress,exp} from './experience.js';
 import {derive,numbers,table} from './numbers.js';
 import {places} from './places.js';
-import {catalog} from './farm-catalog.js';
+import {requests} from './farm-numbers.js';
 import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
 import {guardPay} from './guard-pay.js';
 import {nestPay} from './nest-pay.js';
+import {money} from './format.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -88,6 +89,24 @@ export function settleGoals(user){
  return paid
 }
 
+// The doors end at level 16. From level 20 on a gift waits at every step below,
+// for old players too. The profile counts the gifts taken, so their order is fixed.
+const giftSteps=[20,30,40,50,60,80,100,120,150,200,250,300,400,500];
+const giftNames=giftSteps.map((_,i)=>'Quà '+(i+1));
+const gift=numbers('hero.levelGift',{area:'hero',title:'Quà theo cấp nhân vật',note:'Mỗi quà nhận một lần. Người chơi đã qua cấp đó nhận được ngay.'},{
+ level:[giftSteps,'Cấp nhận quà',{unit:'cấp',min:2,rising:true,names:giftNames}],
+ coins:[[300,400,500,600,700,900,1200,1400,1800,2400,3000,3600,4500,6000],'Vàng',{unit:'vàng',names:giftNames}],
+ gems:[[5,5,8,8,10,12,15,15,20,25,30,35,40,50],'Kim cương',{unit:'kim cương',names:giftNames}]
+});
+export const levelGifts=[];
+derive(()=>levelGifts.splice(0,levelGifts.length,...gift.level.map((level,i)=>({level,coins:gift.coins[i],gems:gift.gems[i]}))));
+export const waitingGifts=user=>levelGifts.slice(user.levelGift||0).filter(g=>g.level<=levelOf(user.xp));
+export function claimGifts(user){
+ const list=waitingGifts(user),coins=list.reduce((n,g)=>n+g.coins,0),gems=list.reduce((n,g)=>n+g.gems,0);
+ user.levelGift=(user.levelGift||0)+list.length;user.coins+=coins;user.gems+=gems;
+ return {count:list.length,coins,gems}
+}
+
 // Which screen a goal, a mission or a locked button belongs to.
 export const doors={
  farm:'farm',workshop:'workshop',orders:'farm',farmQuests:'farm',cargo:'farm',press:'farm',
@@ -102,16 +121,19 @@ export const missionFeature=key=>({
 
 // Everything that pays EXP, with the feature that has to be open first.
 export const sources=[];
-const growing=()=>catalog.crops.map(c=>c.seconds);
-const listSources=()=>[
+const span=(from,to)=>'+'+from+(from===to?'':' đến '+to);
+const listSources=()=>{
+ const stars=requests.map(r=>r[2]);
+ return [
  ['mission','Xong một nhiệm vụ hôm nay','+'+exp.mission],
- ['farm','Hái một chậu, cây trồng càng lâu càng nhiều','+'+exp.harvest(Math.min(...growing()))+' đến '+exp.harvest(Math.max(...growing()))],
+ ['farm','Hái nông sản, theo thời gian trồng','+1 mỗi '+(exp.harvestTime/60).toLocaleString('vi-VN',{maximumFractionDigits:1})+' phút trồng'],
  ['pets','Cho Pet ăn','+'+exp.meal],
  ['pets','Đón Pet mới, theo phẩm','+'+exp.hatch(0)+' đến '+exp.hatch(4)],
  ['pets','Nhận quà một ca làm của Pet','+'+exp.shift],
  ['trips','Pet thám hiểm về','+'+exp.trip[0]+' đến '+exp.trip[2]],
  ['workshop','Nhận một món nấu xong','+'+exp.dish],
- ['orders','Giao đơn vườn, khách ghé, tàu mây','+'+exp.order+' đến '+exp.cargo],
+ ['orders','Giao đơn vườn, theo số sao',span(exp.order(Math.min(...stars)),exp.order(Math.max(...stars)))],
+ ['orders','Phục vụ khách ghé, gửi tàu mây',span(exp.guest,exp.cargo)],
  ['farmQuests','Nhận quà nhiệm vụ vườn','+'+exp.garden],
  ['fish','Cho một con cá ăn','+'+exp.fishMeal],
  ['fish','Gặp loài cá mới, theo phẩm','+'+exp.fishFound(0)+' đến '+exp.fishFound(3)],
@@ -124,8 +146,8 @@ const listSources=()=>[
  ['kitchen','Bán một món ở Bếp, theo số sao','+'+kitchenPay.xp+' đến '+(5*kitchenPay.xp+kitchenPay.streakXp)],
  ['maze','Thoát mê cung','+'+mazePay.xp+', về sau +'+mazePay.xpLose],
  ['cards','Một ván Tiến lên, Bida hoặc Cờ caro online','+'+exp.table(false)+', thắng +'+exp.table(true)],
- ['colorFind','Qua một màn Tìm màu','+'+colorPay.xp]
-];
+ ['colorFind','Qua một màn Tìm màu','+'+colorPay.xpAgain+', màn mới +'+colorPay.xp]
+]};
 derive(()=>sources.splice(0,sources.length,...listSources()));
 
 export function journeyPanel(user,act,icon){
@@ -137,12 +159,18 @@ export function journeyPanel(user,act,icon){
  const steps=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
  const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
  const path=steps?'<section><h3>Sắp mở</h3><ol class="ladder">'+steps+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
+ const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
+ const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
+ const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>Quà cấp '+waiting.map(g=>g.level).join(', ')+'<small>+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
+  ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':'';
  const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
- return '<div class="journeyPanel">'+bar+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+
+ return '<div class="journeyPanel">'+bar+(waiting.length?gifts:'')+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+(waiting.length?'':gifts)+
   '<details class="expList"'+(on&&(list||steps)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
 }
-// One line for the lobby: the goal at hand, or the next door.
+// One line for the lobby: a gift to take, the goal at hand, or the next door.
 export function journeyHint(user){
+ const waiting=waitingGifts(user);
+ if(waiting.length)return '<span>Quà cấp '+waiting.at(-1).level+'</span><b>Nhận</b>';
  if(!paced(user))return '';
  const [goal]=openGoals(user);
  if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP</b>';

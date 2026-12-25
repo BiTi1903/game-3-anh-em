@@ -4,6 +4,7 @@ import {numbersNow,withNumbers} from '../public/numbers.js';
 import {batchSize} from '../public/activity.js';
 import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './world.js';
 import {timedAnswer} from './responses.js';
+import {countDay,dayKey} from './stats.js';
 import {validEconomy,xpAllowance} from './economy.js';
 import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches,resetHash} from './access.js';
 
@@ -158,8 +159,10 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  delete u.battleReceipt;delete u.rebasedAt;
  if(u.looks)u.looks={[u.hero]:u.look};
  const now=Date.now();
+ let firstToday=false;
  if(fresh){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
+  firstToday=!!row&&dayKey(row.updated)!==dayKey(now);
   const prev=row?JSON.parse(row.data):null;
   // Before the first island action, preserve the server's original time
   // across profile-only writes. Never trust a clock supplied by a client.
@@ -189,6 +192,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   const verifier=await passwordDigest(p.password);
   const row=db.storage?await db.storage.writePlayer({id,data,updated:now,verifier,rev:1})
    :await db.prepare('INSERT INTO player_saves(id,data,updated,verifier,rev) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING rev').bind(id,data,now,verifier,1).first();
+  if(row&&fresh)await Promise.all([countDay(db,'joined',now),countDay(db,'active',now)]);
   if(!row)return error(p.account!=null?'Tên tài khoản đã được dùng. Hãy chọn tên khác.':'Mã này đã có người dùng.',409);
   return answer({session:await issueSession(key,id),data:publicSave(data),rev:Number(row.rev),updated:now})
  }
@@ -209,6 +213,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:latest?.rev},409)
  }
  const row=await db.prepare("UPDATE player_saves SET data=?,updated=?,rev=rev+1 WHERE id=? AND rev=? AND json_extract(data,'$.hero')=? RETURNING rev").bind(data,now,id,Number(p.rev)||0,u.hero).first();
+ if(row&&firstToday)await countDay(db,'active',now);
  if(row)return answer({rev:row.rev,updated:now,...(rebased?{rebased}:{})});
  const current=await db.prepare("SELECT rev,json_extract(data,'$.hero') AS hero,data,updated FROM player_saves WHERE id=?").bind(id).first();
  if(fresh&&current&&current.rev===Number(p.rev)+1){

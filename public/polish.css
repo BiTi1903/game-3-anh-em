@@ -36,7 +36,7 @@
 #swatch10 .emptyFilter{grid-column:1/-1;text-align:center;align-self:center;font:650 15px Nunito;padding:10px}
 #modal.custom10 #swatch10 button[hidden]{display:none}
 @media (max-width:385px){
- #modal.custom10 .modal-head{gap:4px;padding:0 6px}
+ #modal.custom10 .modal-head{padding:0 6px}
 }
 #modal.custom10 .modal-head{gap:7px}
 #modal.custom10 .modal-head :is(.exit,.chooseHands){min-height:34px;min-width:34px}
@@ -93,7 +93,6 @@
 #modal.panSheet .customDish output{display:inline-block;border-radius:8px;background:#14675d;color:white;padding:3px 8px;font:750 16px Nunito}
 #modal.panSheet .boardWindow{overflow:auto;min-width:0;max-height:53dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #modal.panSheet .board3{width:100%;margin:auto}
-#modal.panSheet .board3.zoomGrid{width:max(450px,142%)}
 #modal.panSheet .board3 button{position:relative;display:grid;place-items:center;overflow:hidden;min-width:0;min-height:0;width:100%;height:auto;aspect-ratio:1;line-height:1;box-shadow:none;font-size:clamp(14px,2.3vw,26px);padding:0;white-space:nowrap;touch-action:pan-x pan-y}
 #modal.panSheet .board3 button i{pointer-events:none;position:absolute;right:0;bottom:0;font:850 12px/1 Nunito,sans-serif;background:#143c49;color:#fff;border-radius:3px}
 #modal.panSheet .zoomGrid button{font-size:26px}
@@ -103,7 +102,7 @@
 #modal.panSheet:has(.boardWindow) .pan3{touch-action:auto}
 #modal .design3 .panTabs button{font-size:14px;min-height:38px;padding:4px 6px}
 #kitchen .carry3:empty,#kitchen .panBar button[hidden]{display:none}
-#kitchen .panBar button{min-height:41px;padding-inline:12px;font-size:14px}
+#kitchen .panBar button{padding-inline:12px;font-size:14px}
 #kitchen .panOrders button{min-height:38px}
 #kitchen .panTip{max-width:min(46vw,244px);padding:6px 8px}
 #kitchen .panTip [data-pan=recipe]{display:block;white-space:normal;line-height:1.1;padding:0 22px 4px 0;text-align:left;max-width:100%}
@@ -130,7 +129,6 @@
 #modal .mazeMenu .gardenChoice .hedge10{background-image:linear-gradient(130deg,var(--top),var(--base))}
 #colorGame .colorTile:focus-visible{outline:3px solid white;outline-offset:-6px}
 @media(orientation:landscape) and (max-height:480px){
- #colorGame .hueBar{padding:4px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
  #lobby *,#modal *,#gate *,#islandTour *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
@@ -212,7 +210,7 @@
 @media (orientation:portrait){
  .photo10 img{max-height:clamp(138px,calc(83dvh - 339px),43dvh)}
  .photo10>div{gap:5px}
- .photo10 .primary{margin:0;font-size:14px;min-height:36px;padding:5px}
+ .photo10 .primary{font-size:14px;min-height:36px;padding:5px}
 }
 @media (orientation:landscape) and (max-height:480px){
  #modal:has(.photo10) .body{padding:4px 10px 6px}

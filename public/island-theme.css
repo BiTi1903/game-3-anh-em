@@ -3,7 +3,7 @@
 body #lobby button:active{filter:brightness(.93)}
 body #modal:not(.farmView),body #modal.custom10,body #prizes{
  background:var(--paper);color:var(--ink);border:0}
-body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{background:var(--evergreen);color:var(--cream);border-bottom:2px solid #a8d5dc}
+body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{color:var(--cream)}
 body #modal .modal-head h2{color:#fff6dc}
 body #modal .modal-head .exit{background:#c55462;color:white;border:0}
 body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
@@ -16,7 +16,6 @@ body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:la
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
-body #modal .gameShelf button[data-act]{background:#fffaeb}
 body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:#e2eef0;color:#304761}
 body #modal.custom10 #swatch10 button:not(.set,.worn,[data-state=owned]){background:#fff9ed;border-color:#d6d9cc;color:#493721}
 body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0b8}
@@ -29,9 +28,23 @@ body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.y
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:#f6cb73;color:#462510}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
-/* A plain, neutral ground, so nothing behind the tiles pulls the eye or shifts a hue. */
-body #colorGame{background:#26343a}
-body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3da6,#213632ba),url(art/harbor.webp) center/cover}
+/* The harbour shows in grey only and fades out behind the tiles, so nothing there pulls the eye or shifts a hue. */
+body #colorGame{background:radial-gradient(circle at 50% 54%,#26343a 34%,#26343ab8 100%),url(art/harbor.webp) center/cover #26343a;background-blend-mode:normal,luminosity}
+body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3d38,#21363270),url(art/harbor.webp) center/cover}
+/* The start screen of Bida and Tiến lên is a paper card over the harbour, like the other game menus. */
+.felt:has(.cardMenu)::before{display:none}
+body #tableGames .cardMenu{padding:18px;background:var(--paper);color:#17405c;border-radius:22px;box-shadow:0 14px 34px #0b2b3a59}
+body #tableGames .cardMenu :is(h2,small,p){color:inherit}
+body #tableGames .cardMenu summary{color:#17607a}
+body #tableGames .cardMenu button.light{border:1.5px solid #a9c5d2}
+body #tableGames .cardMenu input{border:1.5px solid #a9c5d2}
+.cardMenu .showDeck{display:flex;justify-content:center;padding:4px 0 10px;pointer-events:none}
+#tableGames .cardMenu .showDeck .fan{--card:54px;--step:34px}
+#tableGames .cardMenu .showDeck .playingCard{transform-origin:50% 130%;opacity:1}
+#tableGames .showDeck .playingCard:nth-child(1){rotate:-14deg}
+#tableGames .showDeck .playingCard:nth-child(2){rotate:-7deg}
+#tableGames .showDeck .playingCard:nth-child(4){rotate:7deg}
+#tableGames .showDeck .playingCard:nth-child(5){rotate:14deg}
 body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
 body #modal:not(.farmView) .modal-head{outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}

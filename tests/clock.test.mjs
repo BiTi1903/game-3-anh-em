@@ -6,7 +6,7 @@ import {tend,sweep} from '../public/farm.js';
 import {fishAction} from '../public/world.js';
 import {resetDaily} from '../public/growth.js';
 import {validWorld} from '../worker/world.js';
-import {validEconomy,xpAllowance} from '../worker/economy.js';
+import {validDay,validEconomy,xpAllowance} from '../worker/economy.js';
 import {roomCadence,quickPolls} from '../public/room-sync.js';
 
 function device(t){
@@ -49,6 +49,30 @@ test('Daily missions change at midnight in Vietnam on every device',()=>{
  assert.equal(gameDate(midnight-1),'2026-12-21');assert.equal(gameDate(midnight),'2026-12-22');
  const user=player();
  assert.equal(resetDaily(user).date,gameDate())
+});
+test('A phone clock set to tomorrow and back opens no new day',t=>{
+ const time=device(t),day=86400000,today=gameDate(time.date);
+ followServer(time.date,time.mono);
+ const user=player();
+ assert.equal(resetDaily(user).date,today);user.daily.claimed.push('cook');
+ time.date+=day;assert.equal(gameDate(),today);
+ assert.deepEqual(resetDaily(user).claimed,['cook']);
+ // After a night asleep the next answer of the server brings the new day.
+ followServer(time.date,time.mono);assert.equal(gameDate(),gameDate(time.date));
+ assert.deepEqual(resetDaily(user).claimed,[]);
+ // The server keeps the same rule for a page that was changed or is older.
+ const now=Date.UTC(2026,11,24,3),at=(next,prev)=>validDay(next,prev,now);
+ assert.ok(at('2026-12-24','2026-12-23'));assert.ok(at('2026-12-24','2026-12-24'));assert.ok(at('2026-12-22','2026-12-20'));
+ assert.ok(!at('2026-12-25','2026-12-24'));assert.ok(!at('2026-12-23','2026-12-24'));assert.ok(!at('9999-99-99','2026-12-24'));
+ assert.ok(at('2026-12-26','2026-12-26'));assert.ok(at('2026-12-24','2026-12-26'));
+ assert.ok(at(undefined,undefined));assert.ok(at('2026-12-24',undefined));
+ assert.ok(validDay('2026-12-25','2026-12-24',Date.UTC(2026,11,24,16,57)));
+ const prev=player({hero:1}),next=structuredClone(prev);
+ resetDaily(prev,'2026-12-24');resetDaily(next,'2026-12-25');
+ assert.ok(!validEconomy(next,prev,60000,undefined,undefined,now));
+ assert.ok(validEconomy(next,prev,60000,undefined,undefined,now+day));
+ next.daily=prev.daily;next.guard={day:'2026-12-25'};
+ assert.ok(!validEconomy(next,prev,60000,undefined,undefined,now))
 });
 test('Saving often does not raise the XP limit, a long offline session keeps its XP',()=>{
  const base=player({hero:0});base.xp=0;

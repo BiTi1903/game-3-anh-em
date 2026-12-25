@@ -18,7 +18,7 @@
 #mTime:before{content:'';width:.91em;height:.91em;box-sizing:border-box;border:.11em solid currentColor;border-radius:50%;
  background:linear-gradient(currentColor 0 0) center 22%/11% 38% no-repeat,linear-gradient(currentColor 0 0) 73% 55%/32% 10% no-repeat}
 #maze #mTask{left:max(2%,var(--safe-l));top:max(12%,calc(var(--notch) + 58px));padding:.48em .85em;pointer-events:none;border:none;color:#b2ffee}
-#maze #mGuide{background:#091c36cf;border:1px solid #abffea54;color:#dffff8;box-shadow:none}
+#maze #mGuide{border:1px solid #abffea54;box-shadow:none}
 #maze .mStick{background:#07234379;border:2px solid #efffff78;box-shadow:inset 0 0 23px #3c9dba3b}
 #maze .mStick i{background:#dffaf7;border:2px solid #dffffb}
 @media(max-width:640px){

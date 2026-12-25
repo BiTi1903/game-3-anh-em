@@ -3,16 +3,9 @@ import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
 import {useNumbers} from './numbers.js';
 import {areas,numberList,numberName,numberText} from '../public/numbers.js';
-import {options} from '../public/closet.js';
-import {eggs,petGrade,petGrades} from '../public/pet-traits.js';
-import {gardenState} from '../public/farm.js';
-import {gardenScore,scoreLimit} from '../public/farm-catalog.js';
-import {species,aquarium,fishLimit} from '../public/aquarium.js';
-import {changeSeason} from '../public/world.js';
-
-const petNames=options.find(o=>o.group===6)?.list||[];
-const petCatalog=()=>eggs.map(({pet})=>({id:pet,name:petNames[pet]||'Pet '+pet,grade:petGrades[petGrade(pet)]||'Thường'}));
-const fishCatalog=()=>species.map((s,id)=>({id,name:s[0]}));
+import {applyPatch,detail,fishCatalog,limits,nestCatalog,petCatalog,resources,revert,tankSize} from './player-edit.js';
+import {nameSql,namePattern} from './names.js';
+import {stats} from './stats.js';
 
 const encoder=new TextEncoder();
 const bytes=hex=>Uint8Array.from(hex.match(/../g),b=>parseInt(b,16));
@@ -64,184 +57,40 @@ async function publish(db,device,p){
  return answer({rev,settings:value})
 }
 
-// SQLite lower() only handles ASCII. Expand Vietnamese characters into
-// literal GLOB sets and bind the pattern like any other query value.
-const accents=new Map();
-for(const family of ['aàáảãạăằắẳẵặâầấẩẫậ','eèéẻẽẹêềếểễệ','iìíỉĩị','oòóỏõọôồốổỗộơờớởỡợ','uùúủũụưừứửữự','yỳýỷỹỵ','dđ']){
- for(const c of family)accents.set(c,'['+family+family.toUpperCase()+']')
-}
-function namePattern(q){
- return '*'+Array.from(q,c=>accents.get(c)||('*?['.includes(c)?'['+c+']':c)).join('')+'*'
-}
-const resources={coins:'Vàng',gems:'Kim cương',xp:'XP',tasksDone:'Nhiệm vụ đã xong',
- 'farm.harvests':'Điểm vườn','farm.stars':'Sao','farm.food':'Thức ăn','farm.seeds':'Hạt hiếm','farm.drops':'Giọt nước','farm.nectar':'Mật dâu',
- 'aquarium.pearls':'Ngọc cá','aquarium.shells':'Vỏ ốc','aquarium.rank':'Cấp bể cá (0–4)'};
-function field(user,k){
- const [section,sub]=k.split('.');
- return sub?[user[section],sub]:[user,k]
-}
 const playerQuery="SELECT id,rev,updated,data,EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked,"+
  "(SELECT CAST(secret AS INTEGER) FROM game_settings WHERE key_name='code:'||player_saves.id) AS codeUntil,"+
  "(SELECT CAST(secret AS INTEGER) FROM game_settings WHERE key_name='reset:'||player_saves.id) AS resetAt FROM player_saves WHERE id=?";
-function detail(row){
- const user=JSON.parse(row.data),values={};
- for(const k of Object.keys(resources)){
-  const [obj,prop]=field(user,k);
-  if(k==='farm.harvests')values[k]=gardenScore(obj);
-  else if(record(obj))values[k]=obj[prop]??(k==='gems'?30:0);
-  else if(k.startsWith('farm.')||k.startsWith('aquarium.'))values[k]=0
- }
- return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
-  codeUntil:row.codeUntil>Date.now()?row.codeUntil:0,resetAt:row.resetAt||0,
-  name:String(user.followName?user.heroNames?.[user.hero]||user.name:user.name||'').slice(0,14),
-  values,items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
-  ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
-  ownedFish:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.map(f=>f?.id).filter(n=>Number.isInteger(n)&&!!species[n]):[],
-  ownedFishList:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.filter(f=>Number.isInteger(f?.id)&&!!species[f.id]&&Number.isSafeInteger(f?.key)).map(f=>({key:f.key,id:f.id,name:species[f.id][0],form:f.form||0,rare:!!f.rare,diving:user.aquarium?.dive?.key===f.key})):[],
-  hasEgg:!!user.aquarium?.egg,
-  hasArchive:!!user.islandArchive,
-  pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:gardenScore(user.farm)}
-}
-async function edit(db,device,p,row){
- if(row.rev!==p.rev)return conflict();
- if(!record(p.patch)||!plain(p.reason,100)||!p.reason.trim())return invalid();
- const now=Date.now();
- const current=detail(row),user=JSON.parse(row.data),changes=[];
- let block;
- if(p.patch.restoreArchive===true){
-  if(!user.islandArchive)return invalid();
-  if(changeSeason(user,true,now))changes.push('Khôi phục vườn, Pet & cá cũ');
-  else return invalid()
- }
- for(const [key,value] of Object.entries(p.patch)){
-  if(key==='restoreArchive')continue;
-  if(key==='name'){
-   if(!plain(value,14)||!value.trim())return invalid();
-   if(value.trim()!==current.name){
-    user.name=value.trim();user.followName=false;
-    if(user.heroNames&&typeof user.heroNames==='object')user.heroNames[user.hero]=user.name;
-    changes.push('Tên hiển thị '+current.name+' → '+user.name)
-   }
-  }else if(key==='blocked'){
-   if(typeof value!=='boolean')return invalid();
-   if(value!==current.blocked){block=value;changes.push(block?'Khóa tài khoản':'Mở khóa tài khoản')}
-  }else if(key==='grant'){
-   if(!Array.isArray(value)||value.length>30)return invalid();
-   const list=new Map(catalog().filter(item=>item.heroes.includes(user.hero)).map(item=>[item.key,item]));
-   for(const k of value){
-    const item=list.get(k);
-    if(!item)return invalid();
-    user.purchases??=[];
-    if(!user.purchases.includes(k)){user.purchases.push(k);changes.push('Tặng '+item.name+' ('+item.group+')')}
-   }
-  }else if(key==='revoke'){
-   if(!Array.isArray(value)||value.length>50)return invalid();
-   const list=new Map(catalog().map(item=>[item.key,item]));
-   for(const k of value){
-    if(typeof k!=='string'||!Array.isArray(user.purchases))return invalid();
-    const at=user.purchases.indexOf(k);
-    if(at<0)continue;
-    user.purchases.splice(at,1);
-    if(k.startsWith('hand:')){
-     const parts=k.split(':'),slot=+parts[2],idx=+parts[3];
-     if(Array.isArray(user.handStyle)&&user.handStyle[slot]===idx)user.handStyle[slot]=0
-    }else{
-     const [slot,idx]=k.split(':').map(Number);
-     if(Array.isArray(user.look)&&user.look[slot]===idx)user.look[slot]=0
-    }
-    const item=list.get(k);
-    changes.push('Xóa '+(item?item.name:k)+' ['+k+']')
-   }
-  }else if(key==='grantPets'){
-   if(!Array.isArray(value)||value.length>eggs.length)return invalid();
-   const farm=gardenState(user.farm);
-   let added=0;
-   for(const id of value){
-    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
-    if(!farm.hatched.includes(id)){
-     farm.hatched.push(id);
-     if(!farm.preferred)farm.preferred=id;
-     added++;
-     changes.push('Tặng Pet '+(petNames[id]||'#'+id)+' (#'+id+')')
-    }
-   }
-   if(added)user.farm=gardenState(farm)
-  }else if(key==='revokePets'){
-   if(!Array.isArray(value)||value.length>eggs.length)return invalid();
-   const farm=gardenState(user.farm);
-   let removed=0;
-   for(const id of value){
-    if(!Number.isInteger(id)||id<1||id>eggs.length)return invalid();
-    const at=farm.hatched.indexOf(id);
-    if(at<0)continue;
-    farm.hatched.splice(at,1);
-    if(farm.helper===id)farm.helper=0;
-    if(farm.preferred===id)farm.preferred=farm.hatched[0]||0;
-    if(farm.trip?.id===id)farm.trip=null;
-    farm.homes=farm.homes.map(list=>list.filter(j=>j.id!==id));
-    farm.layout=farm.layout.map(list=>list.filter(p=>p!==id));
-    if(Array.isArray(user.look)&&user.look[32]===id){user.look[32]=0;user.look[51]=0}
-    removed++;
-    changes.push('Xóa Pet '+(petNames[id]||'#'+id)+' (#'+id+')')
-   }
-   if(removed)user.farm=gardenState(farm)
-  }else if(key==='grantFish'){
-   if(!Array.isArray(value)||value.length>20)return invalid();
-   const tank=aquarium(user.aquarium,now);
-   let added=0;
-   for(const id of value){
-    if(!Number.isInteger(id)||!species[id])return invalid();
-    const reserved=tank.egg?1:0;
-    if(tank.fish.length+reserved>=20)return error('Bể cá đã đầy tối đa 20 con (tính cả trứng đang ấp).');
-    const newKey=tank.next++;
-    tank.fish.push({id,key:newKey,mark:0,form:0,meals:0,fed:0,bond:0,rare:false});
-    if(!tank.seen.includes(id))tank.seen.push(id);
-    if(tank.fish.length>fishLimit(tank))tank.cap=Math.max(tank.cap||0,tank.fish.length);
-    added++;
-    changes.push('Tặng cá '+species[id][0]+' (#'+newKey+')')
-   }
-   if(added)user.aquarium=aquarium(tank,now)
-  }else if(key==='revokeFish'){
-   if(!Array.isArray(value)||value.length>20)return invalid();
-   const tank=aquarium(user.aquarium,now);
-   let removed=0;
-   for(const fk of value){
-    if(!Number.isSafeInteger(fk))return invalid();
-    const at=tank.fish.findIndex(f=>f.key===fk);
-    if(at<0)continue;
-    const minFish=tank.dive&&tank.dive.key!==fk?2:1;
-    if(tank.fish.length<=minFish)return error('Cần giữ lại ít nhất 1 con cá đang hoạt động trong bể.');
-    const [gone]=tank.fish.splice(at,1);
-    if(tank.dive?.key===fk)tank.dive=null;
-    removed++;
-    changes.push('Xóa cá '+(species[gone.id]?.[0]||('#'+gone.id))+' (#'+gone.key+', bậc '+(gone.form||0)+(gone.rare?', hiếm':'')+')')
-   }
-   if(removed)user.aquarium=aquarium(tank,now)
-  }else{
-   const max=key==='aquarium.rank'?4:key==='farm.harvests'?scoreLimit:key.includes('.')?999999:99999999;
-   if(!Object.hasOwn(current.values,key)||!Number.isSafeInteger(value)||value<0||value>max)return invalid();
-   if(value!==current.values[key]){
-    if(key.startsWith('farm.'))user.farm=gardenState(user.farm);
-    if(key.startsWith('aquarium.'))user.aquarium=aquarium(user.aquarium,now);
-    const [obj,prop]=field(user,key);
-    obj[prop]=value;
-    changes.push(resources[key]+' '+current.values[key]+' → '+value)
-   }
-  }
- }
- if(!changes.length)return invalid();
+// Before every change to a player the old save goes into the history, with a note
+// of what the change did. Undo can then take back only that, or everything.
+const largest=850000;
+const keep=(row,undo)=>row.data.length<=largest?JSON.stringify({data:row.data,blocked:!!row.blocked,undo}):JSON.stringify({undo});
+async function write(db,device,p,row,user,{summary,undo,block,now}){
  const data=JSON.stringify(user);
  if(data.length>900000&&data.length>row.data.length)return error('Hồ sơ quá lớn để thêm vật phẩm.');
- const prevSnap=row.data.length<=850000?JSON.stringify({data:row.data,blocked:!!row.blocked}):null;
  const statements=[
   db.prepare('UPDATE player_saves SET data=?,rev=rev+1,updated=? WHERE id=? AND rev=? AND '+known+' RETURNING rev')
    .bind(data,now,p.id,p.rev,device),
-  event(db,device,p.id,p.rev+1,changes.join(', ')+' · '+p.reason.trim(),prevSnap)
+  event(db,device,p.id,p.rev+1,summary+' · '+p.reason.trim(),keep(row,undo))
  ];
  if(block!==undefined)statements.push(db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1')
   .bind('block:'+p.id,block?'locked':String(now)));
  const [result]=await db.batch(statements);
  return result.results.length?answer({player:detail({...row,data,rev:p.rev+1,updated:now,blocked:block??row.blocked})}):conflict()
+}
+// Gold, gems and EXP handed out reach a page in the middle of a game the way the
+// pay of a match does, so nothing the player earned meanwhile is dropped.
+const receipt=(rev,delta)=>({base:rev,rev:rev+1,match:'admin:'+rev,delta});
+const wallet=['coins','gems','xp'];
+async function edit(db,device,p,row){
+ if(row.rev!==p.rev)return conflict();
+ if(!record(p.patch)||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ const now=Date.now(),user=JSON.parse(row.data);
+ const {changes,undo,block,problem}=applyPatch(user,detail(row),p.patch,now);
+ if(problem!==undefined)return problem?error(problem):invalid();
+ if(!changes.length)return invalid();
+ const added=Object.entries(undo.add||{});
+ if(Object.keys(undo).length===1&&added.length&&added.every(([k,n])=>wallet.includes(k)&&n>0))user.battleReceipt=receipt(row.rev,undo.add);
+ return write(db,device,p,row,user,{summary:changes.join(', '),undo,block,now})
 }
 // The owner never sees or picks the password. The code is returned once, and the
 // login name must match, because many players can share a display name.
@@ -261,25 +110,54 @@ async function issueReset(db,device,p,row){
  ]);
  return result.results.length?answer({code,player:detail({...row,rev:p.rev+1,codeUntil:until})}):conflict()
 }
+// `whole` puts the save back as it was before the change and loses everything the
+// player did since. The usual undo only takes the change itself back.
 async function undoPlayer(db,device,p,row){
  if(!Number.isSafeInteger(p.seq)||p.seq<1||!plain(p.reason,100)||!p.reason.trim())return invalid();
  if(row.rev!==p.rev)return conflict();
  const entry=await db.prepare('SELECT revision,snapshot FROM admin_events WHERE seq=? AND target=?').bind(p.seq,p.id).first();
  if(!entry?.snapshot)return error('Không có bản sao lưu để hoàn tác thao tác này.',404);
- const snap=JSON.parse(entry.snapshot);
- if(typeof snap?.data!=='string')return invalid();
- const now=Date.now(),prevSnap=row.data.length<=850000?JSON.stringify({data:row.data,blocked:!!row.blocked}):null;
- const statements=[
-  db.prepare('UPDATE player_saves SET data=?,rev=rev+1,updated=? WHERE id=? AND rev=? AND '+known+' RETURNING rev')
-   .bind(snap.data,now,p.id,p.rev,device),
-  event(db,device,p.id,p.rev+1,'Hoàn tác trước bản '+entry.revision+' · '+p.reason.trim(),prevSnap)
- ];
- if(typeof snap.blocked==='boolean'&&snap.blocked!==!!row.blocked){
-  statements.push(db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1')
-   .bind('block:'+p.id,snap.blocked?'locked':String(now)))
+ const snap=JSON.parse(entry.snapshot),now=Date.now(),before=JSON.parse(row.data);
+ if(p.whole===true){
+  if(typeof snap.data!=='string')return error('Lần sửa này không có bản sao cả hồ sơ.',404);
+  const block=typeof snap.blocked==='boolean'&&snap.blocked!==!!row.blocked?snap.blocked:undefined;
+  return write(db,device,p,row,JSON.parse(snap.data),{summary:'Khôi phục cả hồ sơ về trước bản '+entry.revision,undo:{full:true},block,now})
  }
- const [result]=await db.batch(statements);
- return result.results.length?answer({player:detail({...row,data:snap.data,rev:p.rev+1,updated:now,blocked:typeof snap.blocked==='boolean'?snap.blocked:!!row.blocked})}):conflict()
+ if(!snap.undo||snap.undo.full)return error('Lần sửa này chỉ khôi phục được cả hồ sơ.',409);
+ const {changes,block}=revert(before,snap.undo,!!row.blocked,now);
+ if(!changes.length)return error('Không còn gì để hoàn tác. Người chơi đã dùng hoặc đổi phần này rồi.',409);
+ return write(db,device,p,row,before,{summary:'Hoàn tác bản '+entry.revision+': '+changes.join(', '),undo:{full:true},block,now})
+}
+// One gift for many players in a single statement. The event goes in first under
+// the time of the request, so the same request can never pay twice.
+const giftMost={coins:100000,gems:1000};
+const present="EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked')";
+async function gift(db,device,p){
+ const days=p.days,delta={};
+ if(!Number.isInteger(days)||days<0||days>365)return invalid();
+ for(const [k,most] of Object.entries(giftMost)){
+  const n=p[k]??0;
+  if(!Number.isSafeInteger(n)||n<0||n>most)return invalid();
+  if(n)delta[k]=n
+ }
+ const since=days?Date.now()-days*86400000:0,where='updated>=? AND NOT '+present;
+ const {total}=await db.prepare('SELECT count(*) AS total FROM player_saves WHERE '+where).bind(since).first();
+ if(p.count===true)return answer({total});
+ if(!Object.keys(delta).length||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ if(!total)return error('Không có người chơi nào khớp.');
+ const what=[delta.coins&&'+'+delta.coins+' vàng',delta.gems&&'+'+delta.gems+' kim cương'].filter(Boolean).join(', ');
+ // Every page says when it asked, and a request older than two minutes is refused.
+ const again=await db.prepare("SELECT 1 AS seen FROM admin_events WHERE target='gift' AND revision=?").bind(p.at).first();
+ if(again)return conflict();
+ const add=(k,start)=>`'$.${k}',min(${limits[k]},coalesce(json_extract(data,'$.${k}'),${start})+${delta[k]||0})`;
+ const [entry,paid]=await db.batch([
+  db.prepare('INSERT INTO admin_events(at,device,target,revision,summary,snapshot) SELECT ?,?,?,?,?,NULL WHERE '+known+' RETURNING seq')
+   .bind(Date.now(),device,'gift',p.at,'Tặng '+what+' cho '+total+' người'+(days?' chơi trong '+days+' ngày qua':'')+' · '+p.reason.trim(),device),
+  db.prepare('UPDATE player_saves SET data=json_set(data,'+[delta.coins&&add('coins',0),delta.gems&&add('gems',30)].filter(Boolean).join(',')+
+   ",'$.battleReceipt',json_object('base',rev,'rev',rev+1,'match',?,'delta',json(?))),rev=rev+1 WHERE "+where+' AND '+known+' RETURNING rev')
+   .bind('gift:'+p.at,JSON.stringify(delta),since,device)
+ ]);
+ return entry.results.length?answer({total:paid.results.length}):conflict()
 }
 async function listPlayers(db,p){
  const status=p.status??'all';
@@ -294,10 +172,7 @@ async function listPlayers(db,p){
  }
  if(status!=='all')filters.push(status==='blocked'?'blocked=1':'blocked=0');
  const sql=`WITH profiles AS (
-  SELECT id,updated,rev,json_extract(data,'$.hero') AS hero,
-   coalesce(CASE WHEN json_extract(data,'$.followName') AND json_extract(data,'$.hero') IN (0,1) THEN
-    nullif(json_extract(data,CASE json_type(data,'$.heroNames') WHEN 'array' THEN '$.heroNames['||json_extract(data,'$.hero')||']'
-     ELSE '$.heroNames.'||json_extract(data,'$.hero') END),'') END,json_extract(data,'$.name'),'') AS name,
+  SELECT id,updated,rev,json_extract(data,'$.hero') AS hero,${nameSql} AS name,
    json_extract(data,'$.xp') AS xp,json_extract(data,'$.coins') AS coins,
    EXISTS(SELECT 1 FROM game_settings WHERE key_name='block:'||player_saves.id AND secret='locked') AS blocked
   FROM player_saves
@@ -311,7 +186,10 @@ async function history(db,p){
  const scope=p.scope??'all';
  if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players'].includes(scope)&&!identifier(scope))return invalid();
  const filter=scope==='all'?'':scope==='players'?" AND target!='site'":' AND target=?';
- const sql='SELECT seq,at,substr(device,1,10) AS device,target,revision,summary,snapshot IS NOT NULL AS canUndo FROM admin_events WHERE seq<?'+filter+' ORDER BY seq DESC LIMIT 26';
+ const sql=`SELECT seq,at,substr(device,1,10) AS device,target,revision,summary,snapshot IS NOT NULL AS canUndo,
+  target!='site' AND json_type(snapshot,'$.undo')='object' AND json_type(snapshot,'$.undo.full') IS NULL AS single,
+  target!='site' AND json_type(snapshot,'$.data')='text' AS whole
+  FROM admin_events WHERE seq<?${filter} ORDER BY seq DESC LIMIT 26`;
  const {results}=await db.prepare(sql).bind(p.before,...(scope==='site'||identifier(scope)?[scope]:[])).all();
  return answer({events:results.slice(0,25),more:results.length>25})
 }
@@ -336,7 +214,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),...row})
+  return answer({...config,release,features,textLimits,resources,limits,tankSize,giftMost,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),nestCatalog:nestCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){
@@ -344,6 +222,8 @@ export async function admin(req,db,release){
   return answer({devices:results})
  }
  if(p.op==='players')return listPlayers(db,p);
+ if(p.op==='stats')return answer(await stats(db));
+ if(p.op==='gift')return gift(db,device,p);
  if(p.op==='player'||p.op==='edit'||p.op==='resetCode'||p.op==='undoPlayer'){
   if(!identifier(p.id))return invalid();
   const row=await db.prepare(playerQuery).bind(p.id).first();

@@ -8,6 +8,7 @@ import {placeOf,isPrize,mayBuy} from './nest-ladder.js';
 import {hasTint,hasWood} from './nest-models.js';
 import {petNames} from './pet-names.js';
 import {places} from './places.js';
+import {money,brief as short,decimal} from './format.js';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -38,10 +39,10 @@ const paths={
  erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5'
 };
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
-export const money=n=>Math.round(n).toLocaleString('vi-VN');
+export {money};
 export const gold=n=>'<span class="nsGold">'+ic('coin')+money(n)+'</span>';
 // A long sum gets a short form for narrow screens.
-export const purse=n=>n<1e6?gold(n):'<span class="nsGold">'+ic('coin')+'<span class="long">'+money(n)+'</span><span class="brief">'+(Math.floor(n/1e4)/100).toLocaleString('vi-VN')+' tr</span></span>';
+export const purse=n=>n<1e6?gold(n):'<span class="nsGold">'+ic('coin')+'<span class="long">'+money(n)+'</span><span class="brief">'+short(n)+'</span></span>';
 const starRow=(n,of=3)=>'<span class="nsStars" role="img" aria-label="'+n+' trên '+of+' sao">'+Array.from({length:of},(_,i)=>'<i class="'+(i<n?'on':'')+'">'+icon('star')+'</i>').join('')+'</span>';
 export {starRow};
 export const petFace=id=>'<i class="nsPet" style="background-position:'+(id-1)%7/.06+'% '+Math.floor((id-1)/7)/.06+'%"></i>';
@@ -160,7 +161,7 @@ export const knobs=it=>{
  const q=items[it.id],high=270-Math.round(q.h*it.s);
  return {s:{name:'Cỡ',min:50,max:180,at:it.s},...(q.kind==='w'?{}:{r:{name:'Hướng',min:0,max:355,at:it.r}}),...(q.kind==='r'||high<5?{}:{y:{name:'Độ cao',min:0,max:high,at:Math.round(it.y*100)}})}
 };
-export const knobText=(k,v)=>k==='s'?v+'%':k==='r'?v+'°':(v/100).toFixed(2).replace('.',',')+' m';
+export const knobText=(k,v)=>k==='s'?v+'%':k==='r'?v+'°':decimal(v/100,2)+' m';
 const pale=c=>((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150;
 const dots=(row,title,list,names,on,cls='')=>'<div class="nsHue"><p>'+title+' · <b>'+names[on]+'</b></p><div class="nsDots" data-row="'+row+'" role="group" aria-label="'+title+'">'+list.map((c,i)=>
  '<button data-'+row+'="'+i+'" aria-pressed="'+(on===i)+'" aria-label="'+names[i]+'"><i class="'+cls+(c===null?' plain':'')+(c===null||pale(c)?'':' deep')+'"'+(c===null?'':' style="background-color:#'+c.toString(16).padStart(6,'0')+'"')+'>'+(on===i?icon('check'):'')+'</i></button>').join('')+'</div></div>';
@@ -306,5 +307,6 @@ export const help=()=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>');
-export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">Chưa có ai xây nhà. Rủ bạn cùng chơi nhé!</p>');
+export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">'+(q?'Chưa có nhà nào của người tên này.':'Chưa có ai xây nhà. Rủ bạn mở Tổ Ấm rồi quay lại nhé.')+'</p>';
+export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>');
 export const photo=url=>sheet('Ảnh nhà bạn','<img class="nsShot" alt="Ảnh ngôi nhà vừa chụp" src="'+url+'">','<button data-do="shut">Đóng</button><a class="go" download="to-am.png" href="'+url+'">Lưu ảnh</a>');

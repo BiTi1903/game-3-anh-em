@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergeProgress} from '../public/save-merge.js';
+import {mergeProgress,rescueCopies} from '../public/save-merge.js';
 import {player} from '../public/player.js';
 import {aquarium,care,schoolMatches} from '../public/aquarium.js';
 import {crops,canBreed,farmDay,floors,gardenLevels,helpFriend,helping,helpsLeft,parentsNeeded,seedPots,eggs,boostLimit,boostTargets,boostsLeft,pointsText,gardenState,tasks,tend,harvestPlan,sweep,jobTarget,pendingTasks} from '../public/farm.js';
@@ -21,6 +21,20 @@ test('Different edits on two devices merge, dependent edits and missing journals
  assert.deepEqual(mergeProgress(base,changed,remote,journal).steps,journal);
  assert.deepEqual(mergeProgress(base,changed,changed,journal).steps,[]);
  assert.equal(mergeProgress(base,changed,{...changed,farm:{food:2}},journal),null)
+});
+
+test('A refused save is offered again whole, then without gold or without the islands',()=>{
+ const base={hero:0,coins:140,look:[1],name:'Mây',worldSeq:4,farm:{food:10}},steps=[[123,0,1,'feed']];
+ const data={...base,coins:900,look:[2],worldSeq:5,farm:{food:9}},backup={base,data,steps};
+ const [all,noGold,noIslands,looks,...more]=rescueCopies(backup,base);
+ assert.deepEqual(all,{data,steps});
+ assert.deepEqual(noGold,{data:{...data,coins:140},steps});
+ assert.deepEqual(noIslands,{data:{...data,worldSeq:4,farm:{food:10}},steps:[]});
+ assert.deepEqual(looks,{data:{...base,look:[2]},steps:[]});assert.equal(more.length,0);
+ // Gold that has moved on since then is never replaced or added up.
+ for(const copy of rescueCopies(backup,{...base,coins:300}))assert.equal(copy.data.coins,300);
+ assert.deepEqual(rescueCopies(backup,data),[]);
+ assert.deepEqual(rescueCopies(null,base),[]);assert.deepEqual(rescueCopies({data},base),[])
 });
 
 test('Filtering same-species fish preserves individual IDs, dive state and upgrade cost',()=>{

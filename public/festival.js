@@ -384,8 +384,8 @@ export function festival(index,slot,body,head,limbs,kit,motion,complete){
  if(slot===23){
   if(boy){
    for(const s of sides){
-    const leg=limbs[s>0?2:0],greave=group(leg),r=cut<2?.137:.111;
-    sew(leg,cloth,[[-.3,.105],[-.22,r],[-.121,.134],[.026,.136]]);
+    const leg=limbs[s>0?2:0],greave=group(leg),r=[.155,.137,.168][cut]??.111;
+    sew(leg,cloth,cut===2?[[-.3,.13],[-.288,.176],[-.17,.174],[-.07,.156],[.026,.136]]:cut===0?[[-.3,.12],[-.285,.152],[-.121,.156],[.026,.136]]:[[-.3,.105],[-.22,r],[-.121,.134],[.026,.136]]);
     bar(greave,[s*.101,-.232,.079],[s*.1,-.028,.094],.015,edge);
     ring(greave,0,-.22,0,r+.008,.016,edge,true);
     ball(greave,0,-.14,.122,.028,.028,.02,light,8);
@@ -399,10 +399,10 @@ export function festival(index,slot,body,head,limbs,kit,motion,complete){
     }
    }
   }else{
-   const length=[.29,.32,.153,.174,.097,.13,.24,.198][cut],r=[.393,.37,.383,.46,.527,.493,.428,.447][cut];
+   const length=[.29,.32,.153,.092,.097,.13,.24,.198][cut],r=[.393,.37,.352,.458,.527,.493,.428,.427][cut];
    const skirt=group(body);
-   tailor.skirt(skirt,satin,edge,.539,length,r,10);
-   if(cut>2)tailor.skirt(skirt,cut===7?gem:snow,cloth,.55,length+.124,r-.021,8);
+   tailor.skirt(skirt,satin,edge,.539,length,r,10,{2:'column',3:'mermaid',7:'bubble'}[cut]);
+   if(cut>3&&cut<7)tailor.skirt(skirt,cut===7?gem:snow,cloth,.55,length+.124,r-.021,8);
    if(cut===2||cut===7)for(const s of sides)
     ball(skirt,.19*s,.45,.242,.155,.067,.048,gem,12).rotation.z=.32*s;
    for(let i=0;i<8;i++){

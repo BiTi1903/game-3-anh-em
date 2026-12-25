@@ -83,10 +83,12 @@ export function kit(seed=7,quality=1){
   const line=new T.CatmullRomCurve3(outline.map(([r,h])=>new T.Vector3(r,h,0)),false,'centripetal'),p=new T.Vector3(),m2=(outline.length-1)*Math.max(2,Math.round(n*quality));
   lathe(x,y,z,Array.from({length:m2+1},(_,i)=>{line.getPoint(i/m2,p);return [Math.max(0,p.x),p.y]}),c,s,flat)
  }
+ // The triangles between rows of points laid out M by N.
+ function facets(base,M,N){for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=base+j*(N+1)+i;now.idx.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}}
  function ball(x,y,z,a,b,d,c,s=14){
   const base=ink(c),N=seg(s),M=Math.max(4,Math.round(N*.6));
   for(let j=0;j<=M;j++){const t=j/M*Math.PI,r=Math.sin(t),h=-Math.cos(t);for(let i=0;i<=N;i++){const p=i/N*tau,sx=Math.sin(p)*r,sz=Math.cos(p)*r;put(x+sx*a,y+h*b,z+sz*d,sx/a,h/b,sz/d)}}
-  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=base+j*(N+1)+i;now.idx.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}
+  facets(base,M,N)
  }
  // A stuffed cushion: a box that swells. y is its underside.
  function pad(x,y,z,w,h,d,c,e=.32,s=16){
@@ -98,7 +100,7 @@ export function kit(seed=7,quality=1){
     put(x+w/2*k*pw(sp,e),y+h/2+h/2*pw(st,e*1.5),z+d/2*k*pw(cp,e),pw(Math.max(0,ct),2-e*1.5)*pw(sp,2-e)/w,pw(st,2-e*1.5)/h,pw(Math.max(0,ct),2-e*1.5)*pw(cp,2-e)/d)
    }
   }
-  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=base+j*(N+1)+i;now.idx.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}
+  facets(base,M,N)
  }
  function rod(x1,y1,z1,x2,y2,z2,r,c,{top=r,s=9}={}){
   const a=new T.Vector3(x1,y1,z1),dir=new T.Vector3(x2,y2,z2).sub(a),l=dir.length(),old=m;

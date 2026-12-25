@@ -20,7 +20,7 @@
 #gate #gender button{gap:4px;font-size:13px;padding:2px 7px}
 #gender svg{width:24px;height:24px}
 #gate .firstTabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:8px 0 2px;gap:1px;padding:3px}
-#gate .firstTabs button{flex-direction:column;min-width:0;gap:1px;font-size:12px;padding:3px 0}
+#gate .firstTabs button{min-width:0;font-size:12px;padding:3px 0}
 .firstTabs .symbol{width:26px;height:26px}
 #gate #firstFit [aria-pressed=true]:not(.inks button,.skinGrid button,.angles button,.cuts button){background:var(--accent);color:white}
 #gate #firstFit .angles button[aria-pressed=true]{background:#ffe269;color:#613d1b}
@@ -51,5 +51,5 @@
 .custom10 #swatch10 button.set{border-color:var(--accent);background:var(--soft);box-shadow:none}
 .wardBuy button:disabled{background:#ece5f0;opacity:1;filter:none;color:#564062;border-color:#89759b;box-shadow:none}
 @media(max-width:370px){#gate #gender button{padding-inline:5px;gap:2px}#gender svg{width:21px}#firstFit .firstTitle h1{font-size:21px}#gate #choosePin{font-size:15px}}
-@media(max-height:720px){#gate .firstTabs button span{display:none}#gate .firstTabs{margin-top:5px}#gate #firstFit .cuts button{height:48px}#firstFit .fitView small{font-size:12px;padding:3px 9px}}
-@media(orientation:landscape) and (max-height:410px){#firstFit .angles button{width:37px}#gate .firstTabs button{min-height:33px}#gate #firstName{height:38px}#gate #gender button{min-height:32px}}
+@media(max-height:720px){#gate .firstTabs{margin-top:5px}#gate #firstFit .cuts button{height:48px}#firstFit .fitView small{font-size:12px;padding:3px 9px}}
+@media(orientation:landscape) and (max-height:410px){#firstFit .angles button{width:37px}#gate #firstName{height:38px}#gate #gender button{min-height:32px}}

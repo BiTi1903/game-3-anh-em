@@ -219,7 +219,7 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  const {DatabaseSync}=await import('node:sqlite'),{profile:account,room}=await import('../worker/index.js');
  const db=new DatabaseSync(':memory:');
  for(const name of readdirSync('drizzle').filter(p=>p.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+name,'utf8'));
- const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a)}}}}};
+ const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a),all:async()=>({results:s.all(...a)})}}}}};
  const req=(data,session='')=>new Request('https://example.org/api/room',{method:'POST',headers:{'Content-Type':'application/json','X-Game-Session':session},body:JSON.stringify(data)});
  const join=async name=>(await (await account(req({op:'new',account:name,password:'120934',data:{...player(),name}}),DB)).json()).session;
  const [host,guest]=[await join('Chủ Nhà'),await join('Khách')],ask=(d,s)=>room(req({op:'plaza',...d},s),DB);

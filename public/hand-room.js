@@ -6,6 +6,7 @@ import {rendererFor,software,highRefreshCap} from './render.js';
 import {hand,animateHand,food} from './pantry-art.js';
 import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js';
 import {ic} from './art.js';
+import {money} from './format.js';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
@@ -96,7 +97,7 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
   const grid=q('.handTiles');
   grid.innerHTML=catalog[slot].map((item,n)=>{
    const {owned}=handAccess(user,item);
-   const note=owned?'Đã có':item.price?item.price+' vàng':item.need+' nhiệm vụ';
+   const note=owned?'Đã có':item.price?money(item.price)+' vàng':item.need+' nhiệm vụ';
    return '<button data-sample="'+n+'"><canvas width="140" height="110"></canvas><b>'+item.name+'</b><small>'+
     (owned?ic('check'):item.price?ic('coin'):ic('lock'))+note+'</small></button>'
   }).join('');

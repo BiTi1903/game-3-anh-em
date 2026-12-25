@@ -19,11 +19,10 @@
 @media(max-height:510px) and (orientation:landscape){
  #gate #firstFit{min-height:283px}
  #gate #firstFit .sheet{padding:7px 9px 12px}
- #gate #firstFit .firstTabs button{padding:2px;font-size:12px}
+ #gate #firstFit .firstTabs button{padding:2px}
  #gender svg{display:none}
- #gate #firstFit #choosePin{min-height:36px;padding:4px;font-size:15px;margin-top:5px}
+ #gate #firstFit #choosePin{padding:4px;font-size:15px;margin-top:5px}
 }
-
 
 /* Bếp */
 #kitchen{--edge:max(9px,env(safe-area-inset-left));--top:max(10px,env(safe-area-inset-top));--low:max(12px,env(safe-area-inset-bottom));font:750 clamp(14px,1.4vw,17px) Nunito;color:#173745}
@@ -125,7 +124,6 @@
  .board3 button{font-size:12px}
 }
 
-
 #gate #firstFit .sheet{overflow:auto;overscroll-behavior:contain}
 #firstFit .fitView{min-height:0;min-width:0}
 #modal .pan3 .chooseShop button{justify-content:center}
@@ -178,7 +176,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 }
 @media(max-width:390px){
  #modal .chooseHands{font-size:13px;padding:4px 8px;margin-right:5px}
- #modal.custom10 .modal-head h2{font-size:16px}
  .panBar button{font-size:12px;padding:4px 5px}
  .handGold{font-size:13px}
 }
@@ -205,7 +202,8 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 .plazaFloat{position:absolute;left:50%;top:22%;font-size:34px;pointer-events:none;z-index:18;animation:plazaRise 1.45s ease-out forwards;filter:drop-shadow(0 4px 8px #0a1f4a66)}
 @keyframes plazaRise{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.18)}100%{opacity:0;transform:translate(-50%,-62px) scale(.92)}}
 .gunMods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
-.gunMods button{min-height:38px;border-radius:12px;font:850 13px Nunito;padding:5px 8px}
+.gunMods button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font:850 13px Nunito;padding:5px 8px}
+.gunMods .symbol{width:22px;height:22px;flex:none}
 @media(orientation:portrait){
  #onlineBar .friendsDrawer,#onlineBar .plazaCard{left:0;transform:none}
 }
@@ -245,14 +243,9 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #modal.storeView .modal-head{background:#bc5d91}
 #modal.storeView #swatch10 button.set{outline:3px solid #ffbe26}
 
-
-
-
-
 /* Keep the social controls beside the character and the play controls below. */
 #lobby #onlineBar .friendsDrawer,#lobby #onlineBar .plazaCard{left:0;transform:none}
 @media(orientation:portrait) and (max-height:720px){
- #gate #firstFit .firstTabs button{font-size:12px;min-height:28px}
 }
 #colorGame .hueBar{background:#0d3168f5;border-color:#86d6ff}
 #colorGame .hueTime,#colorGame .hueProg{display:flex;align-items:center;justify-content:center}
@@ -266,10 +259,10 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #modal .modal-head .exit{position:relative;min-width:32px;min-height:32px}
 #modal .modal-head .exit::before{content:"";position:absolute;inset:-5px}
 @media(prefers-reduced-motion:reduce){
- #lobby *,#gate *,#modal *{animation:none!important;transition:none!important}
+ #lobby *,#gate *,#modal *{animation:none!important}
 }
 
-#kitchen .snapKitchen{position:absolute;right:var(--edge);top:calc(var(--top) + 46px);width:41px;height:41px;border-radius:50%;background:#fff7e9;color:#1d5861;border:0;padding:7px}
+#kitchen .snapKitchen{position:absolute;right:var(--edge);width:41px;height:41px;border-radius:50%;background:#fff7e9;color:#1d5861;border:0;padding:7px}
 .snapKitchen svg{width:100%;height:100%}
 #kitchen:has(.panTip:not([hidden])) .snapKitchen{right:calc(min(42vw,244px) + 2 * var(--edge))}
 .kitchenPhoto{display:block;max-height:55dvh;max-width:100%;margin:auto;border-radius:14px}
@@ -338,7 +331,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  #gate #firstFit .firstTabs button svg{height:18px}
  #gate #firstFit #gender svg{display:none}
 }
-#kitchen .panTop button{min-height:44px;min-width:44px;flex-shrink:0}
+#kitchen .panTop button{flex-shrink:0}
 
 /* Keep the camera controls outside the face, even on a short screen. */
 #gate #firstFit .fitView{

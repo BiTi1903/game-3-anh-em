@@ -1,11 +1,11 @@
 import {welcomeFilm,firstTrailer} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
-import {mergeProgress,mergePartial} from './save-merge.js';
-import {followServer} from './clock.js';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js';
+import {followServer,serverNow} from './clock.js';
 import {site,loadSettings,configRev,followConfig} from './site.js';
 export function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
- for(const k of ['xp','coins','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
+ for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
 import {progressSender} from './activity.js';
@@ -289,7 +289,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   }
   rev=version;
   save();update('Đã tự động nhận thưởng trên máy chủ');
-  window.dispatchEvent(new CustomEvent('battlepaid',{detail:payment.delta}));
+  // A gift from the owner arrives the same way as the pay of a match.
+  const gift=/^(admin|gift):/.test(payment.match||'');
+  window.dispatchEvent(new CustomEvent(gift?'giftpaid':'battlepaid',{detail:payment.delta}));
   return true
  }
  function reconcile(){
@@ -387,7 +389,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const dropped=!!merged.dropped;
   if(dropped&&dirty){
    const pending=localStorage.getItem(cacheKey);
-   if(pending)localStorage.setItem(cacheKey+'.previous',pending)
+   try{if(pending)localStorage.setItem(cacheKey+'.previous',pending.slice(0,-1)+',"at":'+serverNow()+'}')}catch{}
   }
   const next=player(merged.data);
   for(const k of deviceFields)if(k in user)next[k]=user[k];
@@ -398,7 +400,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,300)}else remove(cacheKey);
   update(dirty?'Đang tự động lưu…':dropped?'Đã khôi phục theo bản chuẩn máy chủ':'Đã tự động lưu trên máy chủ');
-  refreshed();toast(dropped?'Bản lưu bị lệch máy chủ · đã khôi phục bản chuẩn':dirty?'Đã tự gộp thay đổi mới nhất':'Đã cập nhật tiến độ mới nhất')
+  refreshed();toast(dropped?'Bản lưu lệch với máy chủ nên đã lấy bản trên máy chủ. Mở Tài khoản nếu muốn thử lấy lại phần thiếu.':dirty?'Đã tự gộp thay đổi mới nhất':'Đã cập nhật tiến độ mới nhất')
  }
  function checkLatest(force=false){
   if(pulling)return force?pulling.then(()=>{if(autoRecover)return checkLatest(true)}):pulling;
@@ -414,8 +416,38 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   if(expired)return;
   save();await inFlight;if(dirty&&!expired)await upload()
  }
+ // Offer the copy the server did not take, whole at first and then without the
+ // part that may have been refused. The server still checks every one of them.
+ async function rescue(){
+  const key=cacheKey+'.previous',backup=read(key);
+  if(!backup||expired)return;
+  await flush();
+  if(!idle()||autoRecover||pulling||!canSync()){toast('Đang lưu tiến độ mới. Đợi một chút rồi thử lại nhé.');return}
+  const button=document.querySelector('[data-act=rescue]');if(button)button.disabled=true;
+  try{
+   const {player}=await loadPlayer(),r=await api('latest',{rev:0});
+   if(!r.data||r.rev!==rev||!idle()){toast('Tiến độ vừa thay đổi. Bấm thử lại nhé.');return}
+   delete r.data.battleReceipt;
+   const send=progressSender(payload=>api('save',{...payload,config:backup.config??configRev()}));
+   const copies=rescueCopies(backup,progressData(player(r.data)));
+   let taken=false;
+   for(const copy of copies){
+    try{await send(copy.data,rev,copy.steps,()=>{});taken=true;break}
+    catch(e){if(e.status!==422)throw e}
+   }
+   if(taken||!copies.length)remove(key);
+   if(taken){await checkLatest(true);toast('Đã lấy lại phần tiến độ còn dùng được.')}
+   else toast(copies.length?'Máy chủ vẫn không nhận bản này. Tiến độ hiện tại giữ nguyên.':'Bản cũ không còn gì khác với tiến độ hiện tại.');
+   account()
+  }catch(e){
+   if(e.status===401)onExpired();
+   else{toast(e.status?e.message:'Chưa kết nối được máy chủ. Thử lại sau nhé.');checkLatest(true)}
+  }finally{if(button?.isConnected)button.disabled=false}
+ }
  function account(){
-  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p><p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
+  const kept=!expired&&read(cacheKey+'.previous');
+  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p>'+
+   (kept?.data?'<p>Máy này còn giữ một bản tiến độ chưa lưu được'+(kept.at?' lúc '+new Date(kept.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+new Date(kept.at).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}).replace('-','/'):'')+'.</p>'+act('rescue','Thử lấy lại','light primary'):'')+'<p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
    act('signout','Đăng xuất','light primary')+'</div>','account');
   update(status)
@@ -440,7 +472,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    return rev
   },
   confirmPayment(next){rev=Math.max(rev,next)},
-  actions:{account,reenter:async()=>{await forget();location.reload()},
+  actions:{account,rescue,reenter:async()=>{await forget();location.reload()},
   signout:async()=>{if(!expired)await flush();await forget();remove('anh3.lastName');location.reload()}
  }}
 }

@@ -1,8 +1,8 @@
 import {turnMs} from '../public/turn-clock.js';
 import {rack,physics,strike,step,expireShot,placeCue} from '../public/pool-physics.js';
 import {answer,error,reader} from './responses.js';
+import {openTable,seat,tableCode,tableLife} from './tables.js';
 
-const day=86400000;
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
  return answer({code,me,now,until:s.until,seq:s.seq,pockets:s.pockets,players:s.players.map(p=>p.name),
@@ -13,27 +13,13 @@ function reset(players,pockets,seq=0){
 }
 export async function poolRoom(db,uid,d,makeCode){
  const now=Date.now(),sql=reader(db);
- let self;
- if(d.op==='create'||d.op==='join'){
-  const row=db.storage?await db.storage.readPlayer(uid):await sql("SELECT json_extract(data,'$.name') AS name FROM player_saves WHERE id=?",uid);
-  if(!row)return error('Đăng nhập để chơi PvP.',401);
-  const name=db.storage?JSON.parse(row.data).name:row.name;
-  self={uid,name:String(name||'Bạn chơi').replace(/[<>]/g,'').slice(0,14)}
- }
- if(d.op==='create'){
-  await db.prepare("DELETE FROM duels WHERE kind='pool' AND touched<?").bind(now-day).run();
-  const s=reset([self],d.pockets===6?6:8);
-  for(let i=0;i<5;i++){
-   const code=makeCode();
-   const ok=await sql("INSERT OR IGNORE INTO duels(code,kind,a,b,state,touched) VALUES(?,'pool',?,'',?,?) RETURNING code",code,uid,JSON.stringify(s),now);
-   if(ok)return view(code,s,uid,now)
-  }
-  return error('Thử tạo bàn lại nhé.',503)
- }
- const code=String(d.code||'').trim().toUpperCase();
- if(!/^[A-Z0-9]{6}$/.test(code))return error('Mã bàn gồm 6 ký tự.');
+ const {self,refused}=await seat(db,uid,d.op);
+ if(refused)return refused;
+ if(d.op==='create')return openTable(db,sql,{kind:'pool',uid,state:reset([self],d.pockets===6?6:8),now,makeCode,view});
+ const code=tableCode(d.code);
+ if(!code)return error('Mã bàn gồm 6 ký tự.');
  for(let attempt=0;attempt<3;attempt++){
-  const row=await sql("SELECT state FROM duels WHERE code=? AND kind='pool' AND touched>?",code,now-day);
+  const row=await sql("SELECT state FROM duels WHERE code=? AND kind='pool' AND touched>?",code,now-tableLife);
   if(!row)return error('Bàn đã đóng hoặc mã sai.',404);
   let s=JSON.parse(row.state);
   const me=s.players.findIndex(p=>p.uid===uid);

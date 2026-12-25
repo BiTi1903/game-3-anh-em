@@ -6,7 +6,7 @@ import {room,profile} from '../worker/index.js';
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync('drizzle/0000_rooms.sql','utf8'));
 db.exec(readFileSync('drizzle/0003_maze.sql','utf8'));
-const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a)}}}}};
+const DB={prepare(query){const s=db.prepare(query);return {bind(...a){return {first:async()=>s.get(...a),run:async()=>s.run(...a),all:async()=>({results:s.all(...a)})}}}}};
 db.exec(readFileSync('drizzle/0001_profiles.sql','utf8'));
 db.exec(readFileSync('drizzle/0002_game_codes.sql','utf8'));
 db.exec(readFileSync('drizzle/0004_password.sql','utf8'));
@@ -234,7 +234,7 @@ test('Four seats can join a photo, and get the exact same frozen dish, pose and 
  assert.ok((await send('snap',a,{style,stamps})).error);
  for(let i=0;i<4;i++){
   const peer=shot.group[i];
-  assert.equal(peer.name,photos[i].name);assert.equal(peer.look[37],photos[i].photo.face);assert.equal(peer.look[38],i+1);
+  assert.equal(peer.name,'Tân binh','the name comes from the account');assert.equal(peer.look[37],photos[i].photo.face);assert.equal(peer.look[38],i+1);
   assert.equal(peer.dish,photos[i].photo.dish);
   const state=await send('sync',seats[i],photos[i]);
   assert.equal(state.shot.id,shot.id);assert.deepEqual(state.shot.group,shot.group);assert.deepEqual(state.shot.style,style)
