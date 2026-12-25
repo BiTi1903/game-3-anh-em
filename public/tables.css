@@ -8,10 +8,10 @@
 .cardMenu p{font:650 15px/1.5 Nunito;text-align:left;padding-top:8px}
 .cardMenu summary{cursor:pointer}
 .joinCards input{border-radius:14px;padding:8px;width:56%;min-width:0;text-align:center;text-transform:uppercase}
-.seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:#08364e;color:#effbff;border:2px solid #518d9b;text-align:center}
+.seats>div{min-width:0;flex:1;max-width:172px;border-radius:12px;padding:4px;background:var(--ui-bar);color:#effbff;border:2px solid var(--ui-soft-edge);text-align:center}
 .seats b,.seats small{display:block;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:clamp(12px,2vmin,16px)}
 .seats small{font-size:clamp(12px,1.75vmin,13px)}
-.seats .acting{color:#153451;background:#ffdc68;border-color:#fff2b3;box-shadow:0 0 12px #ffcb4255}
+.seats .acting{color:var(--ui-text);background:#ffdc68;border-color:#fff2b3;box-shadow:0 0 12px #ffcb4255}
 .trick{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(16px,3vmin,27px);gap:3px;text-align:center}
 .trick small{font-size:clamp(12px,1.8vmin,16px);color:#b4fff7}
 .trick strong,.cardClock{color:#ffe67c}
@@ -107,13 +107,13 @@
 #tableGames .laid.cleared{opacity:.4;transform:scale(.87)}
 #tableGames .trick .passNote{font-size:clamp(12px,2vmin,15px);color:#fff3c4;line-height:1.16;text-wrap:balance}
 #tableGames .yourHand .suggested{
- background:linear-gradient(145deg,#fff 30%,#a7ffec);border-color:#24dbb2;
+ background:linear-gradient(145deg,#fff 30%,#a7ffec);border-color:var(--ui-soft-edge);
  box-shadow:0 -3px #51ffcf,0 -5px 10px #41e5b74d;transform:translateY(-7%)
 }
-#tableGames .suggested:after{content:"";position:absolute;left:5%;top:-4px;width:34%;height:4px;border-radius:5px;background:#226a63}
+#tableGames .suggested:after{content:"";position:absolute;left:5%;top:-4px;width:34%;height:4px;border-radius:5px;background:var(--ui-fill)}
 #tableGames .placed{border-color:#e6c374;color:#ffe7a0}
 #tableGames .podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:6px;padding:0;font-size:clamp(13px,2.5vmin,18px);text-align:left}
-#tableGames .podium li{padding:6px 10px;background:#053949b3;border-radius:12px;overflow-wrap:anywhere}
+#tableGames .podium li{padding:6px 10px;background:color-mix(in srgb,var(--ui-bar) 70%,transparent);border-radius:12px;overflow-wrap:anywhere}
 #tableGames .podium li:first-child{background:#ffe48d;color:#50320c}
 #tableGames .podium b{display:inline-block;margin-right:4px}
 #tableGames footer [data-table=move]{min-width:min(46vw,174px)}

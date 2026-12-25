@@ -10,6 +10,7 @@ import {setShopPrices} from './closet.js';
 import {showScenery} from './fashion-scenes.js';
 import {missionPanel,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
+import {giftIcon} from './resources.js';
 import {farmDay,tend} from './farm.js';
 import {giftReady,reachesEggs} from './mystery-egg.js';
 import {gameMenu} from './game-menu.js';
@@ -168,7 +169,7 @@ export async function enterIsland(user,sendRoom){
  const fmt=money,esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
- function toast(s,compact=false){const el=$('#toast');el.textContent=s;el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
+ function toast(s,compact=false,icon=''){const el=$('#toast');el.textContent=s;if(icon)el.insertAdjacentHTML('afterbegin',icon);el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.classList.remove("show");el.hidePopover?.()},3000)}
  const {tone,mix,prime,audio}=soundscape(user);
  let map=0,connection=null,running=false,mode='',paused=false,stats=null,busy=false;
  const me=()=>connection?.me??0, owner=()=>me()===0;
@@ -268,7 +269,7 @@ export async function enterIsland(user,sendRoom){
   const gift=reachesEggs(user.farm)&&isOpen(user,'pets')&&giftReady(user,farmDay(serverNow()));
   const readyCount=missions.filter(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k)).length+Number(gift);
   if(lastReadyQuests!==null&&readyCount>lastReadyQuests){
-   tone('reward');toast('🎁 Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
+   tone('reward');toast('Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.',false,giftIcon())
   }
   lastReadyQuests=readyCount;
   const item=(key,i,name,extra='')=>act(key,emblem(i)+'<span class="dockName">'+name+'</span>'+extra,'');
@@ -397,12 +398,14 @@ export async function enterIsland(user,sendRoom){
   modal.replaceChildren()
  }));
  function panel(title,body,kind='',wide=false,defer=false){
+  // The same panel drawn again after a tap keeps its place on the page.
+  const top=modal.open&&mode===kind&&modal.querySelector('.modal-head h2')?.innerHTML===title?modal.scrollTop:0;
   mode=kind;modal.className=wide?'wide':'';unshown=defer;
   modal.innerHTML='<div class="modal-head"><h2>'+title+'</h2>'+([ 'result' ].includes(kind)?'':act('close',ic('close'),'exit').replace('<button','<button aria-label="Đóng"'))+'</div><div class="body">'+body+'</div>';
   function reveal(){
    unshown=false;
    if(!modal.open)modal.showModal();
-   modal.scrollTop=0;
+   modal.scrollTop=top;
    drawFaces(modal,{[user.hero]:user.look})
   }
   // The clothes drawer has many cells. Mount the finished grid before

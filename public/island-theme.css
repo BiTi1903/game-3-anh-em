@@ -7,22 +7,22 @@ body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{color:var(--cre
 body #modal .modal-head h2{color:#fff6dc}
 body #modal .modal-head .exit{background:#c55462;color:white;border:0}
 body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.yellow,.blue),.gameShelf button),body #modal .gameShelf button[data-act]{
- background:var(--paper);color:#2a4661;border:1.5px solid #9cb9c3;text-shadow:none
+ background:var(--paper);color:var(--ui-text);border:1.5px solid var(--ui-soft-edge);text-shadow:none
 }
 body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
-body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);border:1.5px solid #144b45}
+body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);border:1.5px solid var(--ui-bar)}
 body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:last-child:not(:disabled),body #prizes .yellow{
  background:#f3c66e;color:#4c2c0f;border:1.5px solid #c68a1e;text-shadow:none
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
-body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:#e2eef0;color:#304761}
+body #modal.custom10 :is(#categories10,#types10) button:not(.set){background:var(--ui-soft);color:var(--ui-text)}
 body #modal.custom10 #swatch10 button:not(.set,.worn,[data-state=owned]){background:#fff9ed;border-color:#d6d9cc;color:#493721}
 body #modal.custom10 #swatch10 button.set{outline-color:#ad701d;background:#fff0b8}
-body #modal.custom10 .mirror button{background:#2b566fe8}
+body #modal.custom10 .mirror button{background:color-mix(in srgb,var(--ui-bar) 91%,transparent)}
 body #modal #rankRows>div{color:#283d31;background:#fff9ec;border:1.5px solid #dec89c}
 body #modal #rankRows>div.myRow{background:#ffecb7;border-color:#c28524}
-body #toast{border:0;background:#143f39f7;color:#fffbe8}
+body #toast{border:0;background:color-mix(in srgb,var(--ui-bar) 97%,transparent);color:#fffbe8}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
  border:0;background:var(--paper);color:#3a342d;text-shadow:none}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
@@ -33,11 +33,11 @@ body #colorGame{background:radial-gradient(circle at 50% 54%,#26343a 34%,#26343a
 body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3d38,#21363270),url(art/harbor.webp) center/cover}
 /* The start screen of Bida and Tiến lên is a paper card over the harbour, like the other game menus. */
 .felt:has(.cardMenu)::before{display:none}
-body #tableGames .cardMenu{padding:18px;background:var(--paper);color:#17405c;border-radius:22px;box-shadow:0 14px 34px #0b2b3a59}
+body #tableGames .cardMenu{padding:18px;background:var(--paper);color:var(--ui-text);border-radius:22px;box-shadow:0 14px 34px #0b2b3a59}
 body #tableGames .cardMenu :is(h2,small,p){color:inherit}
-body #tableGames .cardMenu summary{color:#17607a}
-body #tableGames .cardMenu button.light{border:1.5px solid #a9c5d2}
-body #tableGames .cardMenu input{border:1.5px solid #a9c5d2}
+body #tableGames .cardMenu summary{color:var(--ui-text)}
+body #tableGames .cardMenu button.light{border:1.5px solid var(--ui-soft-edge)}
+body #tableGames .cardMenu input{border:1.5px solid var(--ui-soft-edge)}
 .cardMenu .showDeck{display:flex;justify-content:center;padding:4px 0 10px;pointer-events:none}
 #tableGames .cardMenu .showDeck .fan{--card:54px;--step:34px}
 #tableGames .cardMenu .showDeck .playingCard{transform-origin:50% 130%;opacity:1}
@@ -63,8 +63,8 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 #kitchen .panDot{box-shadow:0 0 0 2px #142932aa,0 0 0 4px #fff9}
 @media(max-width:414px){#kitchen .panTop{gap:2px;padding:3px}#kitchen .panTop button{padding:3px 5px;font-size:12px;min-width:33px}}
 @media(max-height:400px){#kitchen .panTop{width:max-content;max-width:94%;padding:2px}#kitchen .panTop button{min-height:32px}}
-#modal .quality small{display:block;margin-top:9px;color:#275876;font-size:13px}
-#modal .preferences h3{color:#145577}
+#modal .quality small{display:block;margin-top:9px;color:var(--ui-text);font-size:13px}
+#modal .preferences h3{color:var(--ui-text)}
 
 #gate .sheet .gateLinks summary{min-height:38px;line-height:38px;text-decoration:underline;text-underline-offset:3px}
 #gate .sheet #forgot{min-height:var(--tap,40px);font-size:14px;text-decoration:underline;text-underline-offset:3px}

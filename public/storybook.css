@@ -1,9 +1,9 @@
 :root{
- --pine:#235369;--ink:#2b425d;--cream:#fffdf3;
+ --pine:var(--ui-text);--ink:var(--ui-text);--cream:#fffdf3;
  --paper:#fcf9ef;
- --evergreen:#2d657e;
- --amber:#fcca68;
- --cloud-border:#4b7689
+ --evergreen:var(--ui-fill);
+ --amber:var(--ui-go);
+ --cloud-border:var(--ui-soft-edge)
 }
 #gate{background:#9cbfc7 url(art/cloud-port.webp) 35% center/cover}
 #gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:0}

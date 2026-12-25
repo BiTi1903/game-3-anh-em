@@ -3,6 +3,7 @@ import {answer,error} from './responses.js';
 import {defaults,settings,settingKey,cleanSettings,features,textLimits,catalog,plain,record} from './settings.js';
 import {useNumbers} from './numbers.js';
 import {areas,numberList,numberName,numberText} from '../public/numbers.js';
+import {looks,parts as lookParts} from '../public/look.js';
 import {applyPatch,detail,fishCatalog,limits,nestCatalog,petCatalog,resources,revert,tankSize} from './player-edit.js';
 import {nameSql,namePattern} from './names.js';
 import {stats} from './stats.js';
@@ -43,7 +44,7 @@ async function publish(db,device,p){
  const prev=current.settings,rev=p.rev+1;
  const changes=Object.keys(value).filter(k=>JSON.stringify(value[k])!==JSON.stringify(prev[k]));
  if(!changes.length)return answer(current);
- const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'giao diện',prices:'giá bán',numbers:'số liệu'};
+ const label={text:'nội dung',labels:'tên mục',registration:'đăng ký',closed:'chế độ chơi',theme:'màu màn hình chào',colors:'màu giao diện chung',prices:'giá bán',numbers:'số liệu'};
  // Name the numbers that moved, so the history can be read on its own.
  const moved=[...new Set([...Object.keys(prev.numbers),...Object.keys(value.numbers)])].filter(id=>prev.numbers[id]!==value.numbers[id]);
  const what=k=>k!=='numbers'?label[k]:label[k]+' ('+moved.slice(0,4).map(id=>numberName(id)+' '+numberText(id,prev.numbers[id])+' → '+numberText(id,value.numbers[id])).join('; ')+(moved.length>4?'; và '+(moved.length-4)+' số khác':'')+')';
@@ -214,7 +215,7 @@ export async function admin(req,db,release){
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
-  return answer({...config,release,features,textLimits,resources,limits,tankSize,giftMost,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),nestCatalog:nestCatalog(),...row})
+  return answer({...config,release,features,textLimits,looks,lookParts,resources,limits,tankSize,giftMost,areas,numbers:numberList(),catalog:catalog(),petCatalog:petCatalog(),fishCatalog:fishCatalog(),nestCatalog:nestCatalog(),...row})
  }
  if(p.op==='publish')return publish(db,device,p);
  if(p.op==='devices'){

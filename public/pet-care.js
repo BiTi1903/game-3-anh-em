@@ -1,5 +1,6 @@
 import {serverNow} from './clock.js';
 import {amount as resource} from './resources.js';
+import {cropTag,unseen} from './legend.js';
 import {art,farmIcon} from './farm-art.js';
 import {time,timer,span,button} from './farm-controls.js';
 import {eggName} from './discoveries.js';
@@ -98,7 +99,7 @@ export function dishes(f,k,level,name){
    const {qty,left,gain,dish,lifts,attrs}=dishFacts(f,k,i,level,name);
    const hint=!qty?left>0?pointsText(f,crops[i].need):'Hết món':lifts?'<span class="lifts">Lên cấp '+(level+1)+'</span>':
     ['+'+(gain?gain+' XP':dish.bond+' ♥'),'No '+dish.hours+' giờ'].map(part=>'<span>'+part+'</span>').join(' · ');
-   return '<button class="petDish" '+attrs+'>'+art(i)+'<span><b>'+crops[i].name+(qty?' ×'+qty:'')+'</b><small>'+hint+'</small></span><strong>'+(qty?'Ăn':left>0?'Khóa':'Gieo')+'</strong></button>'
+   return '<button class="petDish" '+attrs+'>'+art(i)+'<span><b>'+unseen(crops[i].name+' ')+(qty?'×'+qty:'×0')+'</b><small>'+hint+'</small></span><strong>'+(qty?'Ăn':left>0?'Khóa':'Gieo')+'</strong></button>'
   }).join('')+'</div>'
  }
 
@@ -116,12 +117,12 @@ export function careTab(f,k,{level,name,asking}){
  const full=level===levels.length&&f.affection[k]>=100&&!stage;
  const say=(stage===2?name+' đói lả. Cho ăn một bữa là đi làm lại được.':stage?name+' đang đói, làm việc lâu hơn '+petHunger.slow+'%.':
   until>now?name+' còn no <span'+(wait?' class="mealWait"':'')+' data-until="'+until+'" data-done="một chút">'+time(until-now)+'</span>.':'')+
-  (full?' Bé đã tối đa cấp và thân thiết.':lift?' Ăn thêm 1 '+crops[lift.i].unit+' '+crops[lift.i].name.toLowerCase()+' là đủ lên '+next+'.':'');
+  (full?' Bé đã tối đa cấp và thân thiết.':lift?' Ăn thêm 1 '+cropTag(lift.i)+' là đủ lên '+next+'.':'');
  let gold=!full&&!wait;
  const rows=full||wait?'':facts.map(({i,qty,left,gain,dish,lifts,attrs})=>{
   const first=gold&&qty>0;if(first)gold=false;
-  return '<button class="sheetRow" '+attrs+'>'+art(i)+'<span><b>'+crops[i].name+'</b><small>'+
-   (qty?'Còn '+qty+' · '+(gain?'+'+gain+' XP':'+'+dish.bond+' thân thiết')+' · No '+dish.hours+' giờ':left>0?pointsText(f,crops[i].need):'Hết món')+'</small></span>'+
+  return '<button class="sheetRow" '+attrs+'>'+art(i)+'<span><b>'+unseen(crops[i].name+' ')+'×'+qty+'</b><small>'+
+   (qty?(gain?'+'+gain+' XP':'+'+dish.bond+' thân thiết')+' · No '+dish.hours+' giờ':left>0?pointsText(f,crops[i].need):'Hết món')+'</small></span>'+
    '<strong'+(first?' class="gold"':'')+'>'+(qty?'Cho ăn':left>0?'Khóa':'Gieo')+'</strong></button>'
  }).join('');
  const quick=!cost?'':'<div class="sheetRow">'+art('food')+'<span><b>Lên '+next+' ngay</b><small>'+'Có '+f.food+' phần ăn'+(f.food>=cost?'':', cần '+cost)+'</small></span>'+
@@ -133,24 +134,23 @@ export function careTab(f,k,{level,name,asking}){
 export function mealSheet(f,area,{plan,keep,names,icon}){
  const now=serverNow(),meals=new Map(plan),left=f.stock.slice();
  for(const [,crop] of plan)left[crop]--;
- const low=i=>crops[i].name.toLowerCase();
  const row=(k,text,gain='',tone='')=>'<li'+tone+'>'+icon(k)+'<span><b>'+eggName(k,names[k])+hungerTag(f,k,now)+'</b><small>'+text+'</small></span>'+gain+'</li>';
  const fed=plan.map(([k,crop])=>{
   const gain=mealGain(f,k,crop);
-  return row(k,'1 '+low(crop),art(crop)+'<strong>'+(gain?'+'+gain+' XP':'No '+petMeal(crop).hours+' giờ')+'</strong>')
+  return row(k,'Ăn '+cropTag(crop,'×1'),'<strong>'+(gain?'+'+gain+' XP':'No '+petMeal(crop).hours+' giờ')+'</strong>')
  });
  const missed=f.layout[area].filter(k=>f.hatched.includes(k)&&!away(f,k)&&!meals.has(k)&&(f.fed[k]<levels.at(-1)||petStage(f,k,now)))
-  .map(k=>row(k,(petDiet(k).some(i=>left[i])?'Món đang giữ. Thích ':'Hết món. Thích ')+petDiet(k).map(low).join(', '),'',' class="unfed"'));
+  .map(k=>row(k,(petDiet(k).some(i=>left[i])?'Món đang giữ. Thích ':'Hết món. Thích ')+petDiet(k).map(i=>cropTag(i)).join(' '),'',' class="unfed"'));
  const hungry=plan.filter(([k])=>petStage(f,k,now)).length;
  const waiting=hungry+f.layout[area].filter(k=>f.hatched.includes(k)&&!away(f,k)&&!meals.has(k)&&petStage(f,k,now)).length;
  const used=[...new Set(plan.map(([,crop])=>crop))],spent=used.filter(i=>!left[i]);
- const kept=used.filter(i=>keep.get(i)).map(i=>keep.get(i)+' '+low(i));
+ const kept=used.filter(i=>keep.get(i)).map(i=>cropTag(i,'×'+keep.get(i)));
  const count=i=>plan.filter(([,crop])=>crop===i).length,list=all=>all.length<2?all.join(''):all.slice(0,-1).join(', ')+' và '+all.at(-1);
  // Only the list scrolls. What runs out stays right above the buttons.
  return '<div class="mealPlan"><p>'+(waiting?waiting+' bé đang đói'+(waiting>hungry?', đủ món cho '+hungry+' bé.':'.')+(plan.length>hungry?' Các bé khác đang no, ăn thêm để lên cấp.':''):'Các bé đang no. Ăn thêm để lên cấp.')+'</p>'+
   '<ul tabindex="0" aria-label="Bữa ăn của từng bé">'+fed.concat(missed).join('')+'</ul>'+
   '<div class="mealStock">'+(used.length>spent.length?'<ul aria-label="Món còn lại trong kho">'+used.filter(i=>left[i]).map(i=>'<li>'+art(i)+'Dùng '+count(i)+', còn '+left[i]+'</li>').join('')+'</ul>':'')+
-  (spent.length?'<p class="warnNote">'+glyph('warn')+'<span>Bữa này sẽ dùng hết '+list(spent.map(low))+' trong kho.</span></p>':'')+
+  (spent.length?'<p class="warnNote">'+glyph('warn')+'<span>Bữa này sẽ dùng hết '+list(spent.map(i=>cropTag(i)))+' trong kho.</span></p>':'')+
   (kept.length?'<p>Đã chừa '+list(kept)+' cho mục đang ghim.</p>':'')+'</div></div>'
 }
 export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face}){
@@ -172,7 +172,7 @@ export function careCard(f,k,{level,name,zone,helper,activityPet,watching,face})
   const plan=islandPrize(f,zone,k,level,f.awakened.includes(k));
   // A shift whose crop is still locked names the goal and leads to the garden.
   const {need,name:goods}=crops[seed],shut=need>f.harvests,stock=f.stock[seed]&&!shut;
-  const tired=petStage(f,k)===2,cost=shut?points(f.harvests)+'/'+points(need)+' điểm vườn ›':tired?'Đói lả, cho ăn trước':stock?goods+' ×1 · '+time(plan.seconds*1000*petPace(f,k)):'Gieo '+goods+' ›';
+  const tired=petStage(f,k)===2,cost=shut?points(f.harvests)+'/'+points(need)+' điểm vườn ›':tired?'Đói lả, cho ăn trước':stock?unseen(goods+' ')+'×1 · '+time(plan.seconds*1000*petPace(f,k)):'Gieo '+unseen(goods)+' ›';
   return top+'<div class="careActivities">'+(shut?button('petGarden',art(seed)+'<span><b>'+petWork[k]+'</b><small>'+cost+'</small></span>',k):
    button(stock?'work':'grow',art(seed)+'<span><b>'+petWork[k]+'</b><small>'+cost+'</small></span>',stock?k:seed,tired))+
    button('explore',farmIcon(4)+'<span><b>'+label+'</b><small>'+(shut?'Chơi được ngay':'Chơi cùng Pet')+'</small></span>',k)+'</div>'

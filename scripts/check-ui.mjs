@@ -186,7 +186,7 @@ try{
  // Reduced motion starts the photo preview paused. Only moving scenes report FPS.
  assert.equal(await page.locator('#pause10').innerText(),'Tiếp tục');
  await click('#pause10');
- await page.waitForFunction(()=>/^[1-9]\d* FPS( ·|$)/.test(document.querySelector('#fpsMeter')?.textContent));
+ await page.waitForFunction(()=>/^[1-9]\d*\sFPS(\s·|$)/.test(document.querySelector('#fpsMeter')?.textContent));
  assert.equal(await page.locator('#fpsMeter').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
  await click('#modal .exit');
  await click('[data-act=settings]');await click('[data-act=showFps]');
@@ -384,7 +384,7 @@ try{
  assert.match(await page.innerText('.seedGuide'),/Đồng cỏ · Cấp 2/);
  await farm('seedPage',2);
  assert.match(await page.innerText('.seedGuide'),/Miễn phí|miễn phí/);
- assert.match(await page.innerText('.seedGuide'),/Quả phượng × 3/);
+ assert.match(await page.innerText('.seedGuide'),/Quả phượng ·\s+3\s+hạt/);
  await farm('seedBack');
  await farm('seed',1);
  assert.ok(await firstPlot.evaluate(el=>el.isConnected&&el.dataset.phase==='growing'&&['1','1*'].includes(el.dataset.crop)));
@@ -407,7 +407,9 @@ try{
  await touch('touchStart',[c]);await touch('touchMove',[a]);await touch('touchEnd');
  assert.equal(await page.locator('[data-floor="0"] [data-phase=growing].watered').count(),3);
  await farm('floor',0);await farm('potInfo',0);
- const pot=page.locator('.potPreview');
+ // The pot in use comes first, the next rank stands beside it.
+ assert.equal(await page.locator('.versus .potPreview').count(),2);
+ const pot=page.locator('.potPreview').first();
  const style=()=>pot.evaluate(el=>getComputedStyle(el).backgroundPosition);
  const atlasSizes=await page.evaluate(async()=>{
   const {potStyle}=await import('./planters.js');
@@ -572,7 +574,7 @@ try{
  assert.ok(await page.locator('[data-farm=customer]').isDisabled());
  await farm('tab',1);await farm('bench',1);
  await reachable('.recipeGrid article:first-child [data-farm=cook]');
- assert.match(await page.locator('[data-farm=cultivar][data-index="12"]').first().innerText(),/Thiếu 1 hạt hiếm/);
+ assert.match(await page.locator('[data-farm=cultivar][data-index="12"]').first().innerText(),/Thiếu\s+1\s+hạt hiếm/);
  await farm('pinRecipe',0);
  await page.waitForFunction(()=>document.querySelector('.nextStep')?.textContent.includes('Bánh cà rốt'));
  await farm('jump');await farm('pinBack');await farm('pinRecipe',0);
@@ -588,9 +590,6 @@ try{
  await farm('profileTab',1);await page.waitForSelector('.profileBody .bond');
  await farm('profileTab',2);await page.waitForSelector('.profileBody [data-farm=training]');
  await farm('profileTab',0);
- await farm('enlarge');
- await page.waitForSelector('.bigPet .petStage canvas');
- await farm('enlarge');
  await farm('rename',1);
  await page.locator('#petAlias').fill('Bông');
  await farm('alias',1);
@@ -610,7 +609,7 @@ try{
  assert.equal(await vitals.count(),3);
  assert.ok((await vitals.allTextContents()).every(value=>/^\d+%$/.test(value)));
  const tip='.fishCare .careTip',initial=await page.innerText(tip);
- assert.match(initial,/Ăn Cám viên được sau \d+ giờ \d+ phút/);
+ assert.match(initial,/Ăn được sau \d+ giờ \d+ phút/);
  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60000});
  await page.waitForFunction(([q,value])=>document.querySelector(q).textContent!==value,[tip,initial]);
  assert.equal(await page.locator('[data-reef=showFish]').count(),2);
@@ -674,10 +673,10 @@ try{
  assert.equal(await page.locator('.specimens :not(.unseen)[data-tier] .unknownFish').count(),0);
  assert.equal(await page.locator('.specimens [data-tier]:not(.unseen)').count(),3);
  await click('[data-reef=species][data-id="3"]');await click('[data-reef=pair]');
- assert.match(await page.locator('[data-reef=breed]').innerText(),/29 ngọc/);
+ assert.match(await page.locator('[data-reef=breed]').innerText(),/29\s+ngọc/);
  await click('[data-reef=tip]');
  assert.match(await page.innerText('#reefTip'),/cấp 2/);
- await click('[data-reef=tip]');
+ await click('[data-reef=tipClose]');
  await reachable('[data-reef=close]');
  await click('[data-reef=tab][data-id="1"]');
  assert.ok(await page.locator('.lagoon .baseFish').first().isVisible());
@@ -718,7 +717,7 @@ try{
  const prePack=await balances();
  await click('[data-reef=pantry]');await click('[data-reef=pack]');
  assert.equal((await balances())[1],prePack[1]-10);
- assert.match(await page.locator('.feedCard[data-grade="0"] .feedHead').innerText(),/^20\s+Cám viên/);
+ assert.match(await page.locator('.feedCard[data-grade="0"] .feedHead').innerText(),/^20\s+cám viên\s+Cám viên/);
  await click('[data-reef=close]');await click('[data-reef=exit]');
  await click('#hobbies [data-act=fish]');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
@@ -766,7 +765,7 @@ try{
  await click('[data-reef=pantry]');
  await page.waitForSelector('.pearlBank');
  assert.deepEqual((await tankState()).fish.map(f=>f.key),[1,2]);
- assert.match(await page.innerText('.pearlBank small'),/3 ngọc/);
+ assert.match(await page.innerText('.pearlBank small'),/3\s+ngọc/);
  await click('.lagoon dialog[open] [data-reef=income]');
  assert.equal((await tankState()).pearls,3);
  await click('[data-reef=pantry]');

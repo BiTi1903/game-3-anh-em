@@ -1,6 +1,6 @@
 /* Avatar creation and character progress */
-#gate[data-theme=ocean],body[data-theme=ocean]{--accent:#087eae;--deep:#104576;--soft:#d3f2ff;--warm:#b6f5e8;--base:#effcff}
-#gate[data-theme=peach],body[data-theme=peach]{--accent:#c43b72;--deep:#792651;--soft:#ffe2ee;--warm:#ffdac1;--base:#fff3fa}
+#gate[data-theme=ocean],body[data-theme=ocean]{--accent:var(--ui-line);--deep:var(--ui-bar-deep);--soft:var(--ui-soft);--warm:#b6f5e8;--base:#effcff}
+#gate[data-theme=peach],body[data-theme=peach]{--accent:var(--ui-line);--deep:var(--ui-bar-deep);--soft:var(--ui-soft);--warm:#ffdac1;--base:#fff3fa}
 #gate:not(.editing) .symbol{width:23px;height:23px}
 #gate:not(.editing) #goBack .symbol{width:17px}
 #gate.editing{isolation:isolate}
@@ -46,7 +46,7 @@
 .growthTrack .reached{background:var(--accent);color:#fff}
 .growthTrack progress{width:100%;height:10px;flex:none;border-color:var(--deep)}
 .growthTrack progress::-webkit-progress-value{background:#ffc844}
-.custom10.oceanWard .modal-head,.oceanWard #categories10 .set,.oceanWard .mirror button,.custom10.peachWard .modal-head,.peachWard #categories10 .set,.peachWard .mirror button{background:color-mix(in srgb,var(--accent),var(--deep))}
+.custom10.oceanWard .modal-head,.oceanWard #categories10 .set,.oceanWard .mirror button,.custom10.peachWard .modal-head,.peachWard #categories10 .set,.peachWard .mirror button{background:var(--ui-fill)}
 .custom10 .mirror{background:radial-gradient(ellipse 38% 7% at 50% 89%,#ffc45c 76%,#ef8945 80%,#ef8945 90%,transparent 93%),radial-gradient(circle,#fff 0,var(--soft) 65%,var(--warm))}
 .custom10 #swatch10 button.set{border-color:var(--accent);background:var(--soft);box-shadow:none}
 .wardBuy button:disabled{background:#ece5f0;opacity:1;filter:none;color:#564062;border-color:#89759b;box-shadow:none}

@@ -1,13 +1,13 @@
 /* Tổ Ấm. The home fills the screen; cream panels sit at its edge. */
 #tableGames:has(.nest){background:#cfeaf8;overflow:hidden;padding:0}
-.nest{--dock:calc(58px + max(6px,var(--home)));--side:min(38%,348px);--sheet:#fffcf3;--shell:#1d476b;--shell-ink:#fff8e6;position:relative;width:100%;height:100%;overflow:hidden;color:var(--text);font:700 14px/1.35 Nunito,sans-serif;text-shadow:none;-webkit-touch-callout:none;user-select:none;container-type:size}
+.nest{--dock:calc(58px + max(6px,var(--home)));--side:min(38%,348px);--sheet:#fffcf3;--shell:var(--ui-bar);--shell-ink:var(--ui-on);position:relative;width:100%;height:100%;overflow:hidden;color:var(--text);font:700 14px/1.35 Nunito,sans-serif;text-shadow:none;-webkit-touch-callout:none;user-select:none;container-type:size}
 .nest *{min-width:0}
 .nsView{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.nsView:active{cursor:grabbing}
 /* The picture ends where the dock begins, so nothing is drawn under it. */
 .nest:not(.shooting):has(.nsDock:not([hidden])) .nsView{height:calc(100% - var(--dock))}
 .nsView:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .nsIcon{display:block;width:22px;height:22px;flex:none}
-#tableGames .nest button,#tableGames .nest a.go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:12px;box-shadow:none;background:#dcecf3;color:var(--text);font:800 14px/1.2 Nunito,sans-serif;text-shadow:none;text-decoration:none;cursor:pointer;transition:transform .12s,background-color .15s}
+#tableGames .nest button,#tableGames .nest a.go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:12px;box-shadow:none;background:var(--ui-soft);color:var(--text);font:800 14px/1.2 Nunito,sans-serif;text-shadow:none;text-decoration:none;cursor:pointer;transition:transform .12s,background-color .15s}
 #tableGames .nest :is(button,a.go):active:not(:disabled){transform:scale(.96)}
 #tableGames .nest .go{background:var(--go);color:var(--go-ink)}
 #tableGames .nest button:disabled{background:var(--off);color:var(--off-ink);opacity:1;filter:none;cursor:default}
@@ -37,7 +37,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHead .nsHome+[data-do=extras]{margin-left:auto}
 .nsNeeds{order:5;flex:1 0 100%;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border-radius:12px}
 .nsNeeds li{display:flex;align-items:center;gap:4px;flex:none;padding:5px 10px;border-radius:12px;background:#fffcf3;color:var(--text);font-size:13px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nsNeeds .nsIcon{width:15px;height:15px}.nsNeeds .ok{background:var(--chosen);color:var(--chosen-line)}.nsNeeds .lead{background:var(--shell);color:var(--shell-ink)}.nsNeeds .bonus .nsIcon{color:#d98a00}.nsNeeds .bonus.ok .nsIcon{fill:#ffc53a}
+.nsNeeds .nsIcon{width:15px;height:15px}.nsNeeds .ok{background:var(--chosen);color:var(--chosen-line)}.nsNeeds .lead{background:var(--ui-fill);color:var(--shell-ink)}.nsNeeds .bonus .nsIcon{color:#d98a00}.nsNeeds .bonus.ok .nsIcon{fill:#ffc53a}
 
 /* Ways to look, on the left edge */
 .nsSide,.nsBack{position:absolute;z-index:3;display:flex;gap:6px}
@@ -48,15 +48,15 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsBack button:disabled{background:#fffcf399;color:#6d7f8a}
 #tableGames .nest .nsSide [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line);color:var(--chosen-line)}
 .nsSide b{font-size:16px;font-weight:850}
-.nsSaved{position:absolute;z-index:3;right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:12px;background:#fffcf3e8;color:#14614f;font-size:13px;line-height:1.3;pointer-events:none}.nsSaved .nsIcon{width:15px;height:15px}.nsSaved.bad{padding-left:10px;background:var(--drop);color:#fff}
+.nsSaved{position:absolute;z-index:3;right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:12px;background:#fffcf3e8;color:var(--ui-text);font-size:13px;line-height:1.3;pointer-events:none}.nsSaved .nsIcon{width:15px;height:15px}.nsSaved.bad{padding-left:10px;background:var(--drop);color:#fff}
 .nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 142px)}
-.nest .nsHint{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:calc(max(8px,var(--safe-r)) + 4px);bottom:calc(var(--drawer,0px) + 12px);margin-inline:auto;width:fit-content;max-width:440px;padding:8px 14px;border-radius:12px;background:#1d476be8;color:#fff8e6;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;pointer-events:none}
+.nest .nsHint{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:calc(max(8px,var(--safe-r)) + 4px);bottom:calc(var(--drawer,0px) + 12px);margin-inline:auto;width:fit-content;max-width:440px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--ui-bar) 91%,transparent);color:#fff8e6;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;pointer-events:none}
 #tableGames .nest .nsVisitor{position:absolute;z-index:3;left:50%;bottom:calc(var(--drawer,0px) + 14px);translate:-50% 0;gap:10px;padding:6px 16px 6px 7px;border-radius:32px;background:var(--sheet);text-align:left;width:max-content;max-width:calc(100% - 24px)}
 .nsVisitor span{display:grid}.nsVisitor b{font-size:15px}.nsVisitor small{font-size:13px;color:var(--ink-soft)}
 .nest:has(.nsVisitor:not([hidden])) .nsHint{bottom:calc(var(--drawer,0px) + 90px)}
 
 /* Dock */
-.nsDock{position:absolute;z-index:5;left:0;right:0;bottom:0;height:var(--dock);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px max(8px,var(--safe-r)) max(6px,var(--home)) max(8px,var(--safe-l));background:var(--shell);color:var(--shell-ink)}
+.nsDock{position:absolute;z-index:5;left:0;right:0;bottom:0;height:var(--dock);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px max(8px,var(--safe-r)) max(6px,var(--home)) max(8px,var(--safe-l));background:var(--ui-fill);color:var(--shell-ink)}
 #tableGames .nest .nsDock button{position:relative;flex-direction:column;gap:2px;min-width:0;min-height:52px;padding:4px 2px;border-radius:12px;background:none;color:var(--shell-ink);font-size:12.5px;line-height:1.15;white-space:nowrap}
 #tableGames .nest .nsDock button[aria-pressed=true]{background:var(--shell-ink);color:var(--text)}
 .nsDock em{position:absolute;top:5px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:#ff6b57;border:2px solid var(--shell)}
@@ -70,21 +70,21 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsTabs button{position:relative;flex:none;min-height:46px;padding:4px 11px;border-radius:0;background:none;color:var(--ink-soft);white-space:nowrap}
 #tableGames .nest .nsTabs button .nsIcon{width:19px;height:19px}
 #tableGames .nest .nsTabs button[data-tab][aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--chosen-line)}
-#tableGames .nest .nsTabs .nsBrush{margin:4px 2px 4px auto;min-height:44px;border-radius:12px;background:#dcecf3;color:var(--text)}
+#tableGames .nest .nsTabs .nsBrush{margin:4px 2px 4px auto;min-height:44px;border-radius:12px;background:var(--ui-soft);color:var(--text)}
 .nsPaint{overflow:hidden}
 .nsList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:9px}
 .nsCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
-#tableGames .nest .nsCard{flex-direction:column;gap:1px;padding:5px 5px 7px;border-radius:12px;background:#eef4f1;font-size:14px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:104px 132px}
+#tableGames .nest .nsCard{flex-direction:column;gap:1px;padding:5px 5px 7px;border-radius:12px;background:var(--ui-chosen);font-size:14px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:104px 132px}
 #tableGames .nest :is(.nsCard,.nsSwatches button){position:relative}.nsTick{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chosen-line);color:#fff}.nsTick .nsIcon{width:14px;height:14px;stroke-width:3.4}
 #tableGames .nest .nsCard[aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsThumb{display:block;width:min(74px,90%);aspect-ratio:1;background-repeat:no-repeat}
 .nsCard b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-content:center;min-height:2.4em;font-weight:800;text-wrap:balance;text-align:center}
 .nsCard small,.nsSwatches small{display:flex;align-items:center;gap:3px;font-size:13px;line-height:1.2;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:800}
 .nsCard .cost,.nsSwatches .cost{font-size:14px;font-weight:850;color:var(--text)}.nsCard .lock,.nsSwatches .lock{display:block;font-weight:650;text-align:center;text-wrap:balance}.lock svg{display:inline-block;margin-right:3px;vertical-align:-2px}
-.nsCard small svg,.nsSwatches small svg{width:15px;height:15px}.nsCard .have{color:#14614f}
+.nsCard small svg,.nsSwatches small svg{width:15px;height:15px}.nsCard .have{color:var(--ui-text)}
 .nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}
 .nsSwatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
-#tableGames .nest .nsSwatches button{flex-direction:column;justify-content:flex-start;gap:3px;padding:4px 4px 7px;border-radius:12px;background:#eef4f1;font-size:13px;line-height:1.2}
+#tableGames .nest .nsSwatches button{flex-direction:column;justify-content:flex-start;gap:3px;padding:4px 4px 7px;border-radius:12px;background:var(--ui-chosen);font-size:13px;line-height:1.2}
 .nsSwatch{display:block;width:100%;aspect-ratio:18/11;border-radius:10px;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px #1d476b26}
 .nsSwatches b{font-weight:800;text-align:center;text-wrap:balance}
 #tableGames .nest .nsSwatches [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
@@ -92,7 +92,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsList>.nsNote{margin-bottom:7px}
 .nsDots{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 #tableGames .nest .nsDots button{flex:none;padding:0;width:44px;background:none;border-radius:50%}
-.nsDots i{display:grid;place-items:center;color:#1d476b;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #1d476b40}
+.nsDots i{display:grid;place-items:center;color:var(--ui-text);width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #1d476b40}
 .nsDots .plain{background:linear-gradient(135deg,#fff 46%,#d2556a 46% 54%,#fff 54%)}.nsDots .wood{border-radius:10px;background-image:repeating-linear-gradient(96deg,#0000 0 6px,#3a200f26 6px 7px)}.nsDots .wood.plain{background:linear-gradient(135deg,#fff 46%,#d2556a 46% 54%,#fff 54%)}
 .nsDots .deep{color:#fff}.nsDots i .nsIcon{width:17px;height:17px;stroke-width:3.4}.nsDots .plain .nsIcon{display:none}
 .nsHue p{padding:0 4px;font-size:14px;font-weight:650;line-height:1.35;color:var(--ink-soft)}.nsHue b{font-weight:850;color:var(--text)}
@@ -114,13 +114,13 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHeld{display:flex;flex-direction:column;gap:7px;min-height:0;padding:10px 10px 9px}.nsHeld>*{flex:none}
 .nsHeld header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;padding:0 4px}
 .nsHeld header b{font-size:17px;font-weight:850;line-height:1.2}.nsHeld header small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:750;line-height:1.35;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.nsHeld header .nsIcon{width:14px;height:14px;flex:none;color:#d2556a;fill:#f2909f}.nsHeld header .told{color:#14614f}.nsHeld .told .nsIcon{color:inherit;fill:none;stroke-width:3.4}
+.nsHeld header .nsIcon{width:14px;height:14px;flex:none;color:#d2556a;fill:#f2909f}.nsHeld header .told{color:var(--ui-text)}.nsHeld .told .nsIcon{color:inherit;fill:none;stroke-width:3.4}
 .nsHeld>.nsMid{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .nsTools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 #tableGames .nest .nsTools button{flex-direction:column;gap:1px;min-width:0;min-height:50px;padding:4px 0;font-size:13px;white-space:nowrap}
 #tableGames .nest .nsTools [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsActs{display:flex;gap:6px}
-#tableGames .nest .nsActs button{flex:1 1 0;min-width:max-content;min-height:48px;padding:4px 6px;font-size:15px;font-weight:850}#tableGames .nest .nsActs [data-tool=done]{background:var(--shell);color:var(--shell-ink)}
+#tableGames .nest .nsActs button{flex:1 1 0;min-width:max-content;min-height:48px;padding:4px 6px;font-size:15px;font-weight:850}#tableGames .nest .nsActs [data-tool=done]{background:var(--ui-fill);color:var(--shell-ink)}
 .nsHeld .nsBuy{flex-wrap:wrap;gap:4px 10px;padding:5px 4px;border:0}.nsHeld .nsBuy+.nsBuy{border-top:1px solid var(--rule)}.nsHeld .nsBuy p{flex:1 1 90px}#tableGames .nest .nsHeld .nsBuy button{padding-inline:12px}.nsHeld .nsBuy p .nsIcon{display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;color:#d98a00;fill:#ffc53a}.nsHeld .nsBuy small{font-size:13px;color:var(--ink-soft)}
 .nsKnobs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 #tableGames .nest .nsKnobs button{flex-direction:column;gap:0;min-width:0;padding:3px 2px;background:none;font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}.nsKnobs b{font-size:14px;font-weight:850;color:var(--text)}
@@ -143,28 +143,28 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsGrow{display:flex;align-items:center;justify-content:center;gap:16px}.nsGrow p{display:grid;text-align:center}.nsGrow b{font-size:18px;font-weight:850}.nsGrow small{font-size:13px;color:var(--ink-soft)}.nsGrow>.nsIcon{rotate:90deg;color:var(--ink-soft)}
 .nsBig{font-size:20px;font-weight:850;text-align:center}
 .nsFacts{display:grid}.nsFacts li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:8px;padding:7px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}.nsFacts li:last-child{border:0}
-.nsFacts span{color:var(--ink-soft)}.nsFacts b{font-weight:800}.nsFacts em{grid-column:3;font-style:normal;font-weight:850;color:#14614f;text-align:right}
+.nsFacts span{color:var(--ink-soft)}.nsFacts b{font-weight:800}.nsFacts em{grid-column:3;font-style:normal;font-weight:850;color:var(--ui-text);text-align:right}
 .nsNeed{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.nsNeed>.nsIcon{width:28px;height:28px;color:#d2556a;fill:#f2909f}.nsNeed span{flex:1;display:grid;gap:4px;font-weight:850}
-.nsBar{display:block;height:10px;border-radius:9px;background:#dbe5e4;overflow:hidden}.nsBar i{display:block;height:100%;border-radius:9px;background:#e4758a}.nsNeed.ok .nsBar i{background:#3f9a72}
+.nsBar{display:block;height:10px;border-radius:9px;background:var(--ui-chosen);overflow:hidden}.nsBar i{display:block;height:100%;border-radius:9px;background:#e4758a}.nsNeed.ok .nsBar i{background:#3f9a72}
 .nsJobs{display:grid}.nsJobs li{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--rule)}.nsJobs li:last-child{border:0}
 .nsJobs div{flex:1}.nsJobs b{font-size:15px;font-weight:850}.nsJobs p{font-size:14px;line-height:1.35;color:var(--ink-soft)}.nsJobs small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:13px;color:var(--text)}
 #tableGames .nest .nsJobs button{flex:none;min-width:74px}
-.nsSay{display:flex;gap:12px;align-items:center}.nsSay .nsPet{width:76px;height:76px}.nsSay p{padding:11px 14px;border-radius:15px;background:#eef4f1;font-size:15px}.nsSay b{display:block;font-size:13px;color:var(--ink-soft)}
+.nsSay{display:flex;gap:12px;align-items:center}.nsSay .nsPet{width:76px;height:76px}.nsSay p{padding:11px 14px;border-radius:15px;background:var(--ui-chosen);font-size:15px}.nsSay b{display:block;font-size:13px;color:var(--ink-soft)}
 .nsThanks{display:grid;justify-items:center;gap:9px;text-align:center}.nsThanks .nsPet{width:104px;height:104px}.nsThanks .nsStars .nsIcon{width:36px;height:36px}.nsThanks p{font-size:16px}.nsPay{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-weight:800}
-.nsGiftRow{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:15px;background:#eef4f1;text-align:left}.nsGiftRow .nsThumb{width:58px}.nsGiftRow b{display:block}
+.nsGiftRow{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:15px;background:var(--ui-chosen);text-align:left}.nsGiftRow .nsThumb{width:58px}.nsGiftRow b{display:block}
 .nsPick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #tableGames .nest .nsPick button{flex-direction:column;gap:3px;min-height:60px;padding:6px 2px;font-size:13px}#tableGames .nest .nsPick [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsSaves li,.nsFriends li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}.nsSaves li:last-child,.nsFriends li:last-child{border:0}.nsSaves span,.nsFriends b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:#e4ece9;font-size:13px}
+.nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
 .nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
-.nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:#2c7a8c}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
-.nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#dcecf3}
+.nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:var(--ui-text-soft)}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
+.nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:var(--ui-chosen)}
 
 /* Kho báu */
 .nsTabs em{position:absolute;top:8px;right:3px;width:9px;height:9px;border-radius:50%;background:#ff6b57}
 .nsSets{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:9px}
-#tableGames .nest .nsSet{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 5px 9px;border-radius:16px;background:#eef4f1;text-align:left}
-.nsBanner{display:block;width:100%;height:auto;aspect-ratio:9/5;object-fit:cover;border-radius:12px;background:#dcecf3}
+#tableGames .nest .nsSet{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 5px 9px;border-radius:16px;background:var(--ui-chosen);text-align:left}
+.nsBanner{display:block;width:100%;height:auto;aspect-ratio:9/5;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}
 .nsSet span{display:flex;align-items:baseline;gap:6px;padding:2px 5px 0}.nsSet b{flex:1;font-size:15px;font-weight:850}.nsSet i{font-style:normal;font-size:13px;font-weight:850;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .nsSet small{display:flex;align-items:flex-start;gap:4px;padding:0 5px;font-size:13px;line-height:1.3;color:var(--ink-soft);text-wrap:pretty}.nsSet small .nsIcon{width:15px;height:15px}
 .nsSet.shut .nsBanner{opacity:.72;filter:saturate(.7)}#tableGames .nest .nsSet.soon{box-shadow:inset 0 0 0 2px var(--ink)}.nsSet small span{padding:0}.nsSet small span .nsIcon{display:inline-block;margin-right:3px;vertical-align:-3px}
@@ -177,7 +177,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsLadder .shut:not(.prize) .nsThumb{background-color:transparent;filter:brightness(0) opacity(.22)}
 .nsLadder .next .nsThumb{filter:saturate(.7) opacity(.75)}
 .nsLadder div{flex:1;display:grid;gap:2px}.nsLadder b{font-size:15px;font-weight:850}.nsLadder .shut b{color:var(--ink-soft)}
-.nsLadder small{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.3;color:var(--ink-soft)}.nsLadder small .nsIcon{width:15px;height:15px}.nsLadder .have{color:#14614f}
+.nsLadder small{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.3;color:var(--ink-soft)}.nsLadder small .nsIcon{width:15px;height:15px}.nsLadder .have{color:var(--ui-text)}
 .nsStep{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}.nsStep .nsBar{flex:1}.nsStep .nsBar i{background:#d98a00}
 #tableGames .nest .nsLadder button{flex:none;min-width:70px;font-variant-numeric:tabular-nums}
 .nsFound{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 12px 18px;border-radius:20px;background:radial-gradient(circle at 50% 42%,#fff,var(--pale) 78%);overflow:hidden;text-align:center}
@@ -186,25 +186,25 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @keyframes nsTurn{to{rotate:1turn}}
 .nsFound .nsThumb{width:min(230px,60%);animation:nsPop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes nsPop{from{scale:.6;opacity:0}}
-.nsFound b{font-size:21px;font-weight:850;line-height:1.25}.nsFound p{display:flex;align-items:center;gap:5px;font-size:14px;color:#3d5668}.nsFound p .nsIcon{width:16px;height:16px;color:#d2556a;fill:#f2909f}
+.nsFound b{font-size:21px;font-weight:850;line-height:1.25}.nsFound p{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--ui-text)}.nsFound p .nsIcon{width:16px;height:16px;color:#d2556a;fill:#f2909f}
 @media (prefers-reduced-motion:reduce){.nsRays,.nsFound .nsThumb{animation:none}}
 
 /* Every shelf, or what answers to a word */
-.nsFind{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#eef4f1}.nsFind .nsIcon{color:var(--ink-soft)}
+.nsFind{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--ui-chosen)}.nsFind .nsIcon{color:var(--ink-soft)}
 #tableGames .nest .nsFind input{flex:1;height:46px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);font:700 16px Nunito,sans-serif;user-select:text;-webkit-user-select:text;outline:0}.nsFind:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
 .nsSieves{display:grid;grid-auto-flow:column;gap:5px}#tableGames .nest .nsSieves button{min-width:0;padding:4px 3px;font-size:13px;line-height:1.15}#tableGames .nest .nsSieves [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
-.nsAlls{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}#tableGames .nest .nsAlls button{flex-direction:column;gap:2px;padding:5px 3px 8px;background:#eef4f1;font-size:13px;line-height:1.2}.nsAlls .nsThumb{width:58px}.nsAlls b{font-weight:800;text-align:center;text-wrap:balance}
+.nsAlls{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}#tableGames .nest .nsAlls button{flex-direction:column;gap:2px;padding:5px 3px 8px;background:var(--ui-chosen);font-size:13px;line-height:1.2}.nsAlls .nsThumb{width:58px}.nsAlls b{font-weight:800;text-align:center;text-wrap:balance}
 .nsFinds .nsNote{margin-bottom:7px}
 
 /* First visit: three homes side by side in words, one button to move in */
 .nsChoose{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 14px max(12px,var(--home));background:linear-gradient(#e6f5fe00,#e6f5fe 34%)}
 #tableGames .nest .nsChoose button{width:min(100%,420px);min-height:52px;font-size:17px}
 .nsStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:auto;padding:calc(max(8px,var(--notch)) + 58px) 14px calc(78px + var(--home));background:linear-gradient(#8fd0f6,#e6f5fe 60%)}
-.nsStart h2{font:850 22px/1.25 Nunito,sans-serif;color:var(--text);text-align:center}.nsStart>p{max-width:46ch;text-align:center;font-size:15px;color:#2c546f;text-wrap:balance}
+.nsStart h2{font:850 22px/1.25 Nunito,sans-serif;color:var(--text);text-align:center}.nsStart>p{max-width:46ch;text-align:center;font-size:15px;color:var(--ui-text);text-wrap:balance}
 .nsPlans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;width:min(100%,960px);margin:auto}
 #tableGames .nest .nsPlans button{flex-direction:column;gap:3px;padding:8px 10px 12px;border-radius:18px;background:var(--sheet)}#tableGames .nest .nsPlans [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 3px var(--chosen-line)}
-.nsPlans button>span{display:grid;justify-items:center;gap:2px}.nsPlans small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}.nsPlans small .nsIcon{width:15px;height:15px;color:#2c7a8c}.nsPlans small:nth-of-type(1) .nsIcon{color:#d2556a;fill:#f2909f}
-.nsPlans img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover;border-radius:12px;background:#cfeaf8}.nsPlans b{margin-top:4px;font-size:17px;font-weight:850}.nsPlans span{font-size:14px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
+.nsPlans button>span{display:grid;justify-items:center;gap:2px}.nsPlans small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}.nsPlans small .nsIcon{width:15px;height:15px;color:var(--ui-text-soft)}.nsPlans small:nth-of-type(1) .nsIcon{color:#d2556a;fill:#f2909f}
+.nsPlans img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}.nsPlans b{margin-top:4px;font-size:17px;font-weight:850}.nsPlans span{font-size:14px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
 
 /* Taking a photo hides every panel */
 .nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor){display:none}
@@ -268,7 +268,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @media (prefers-reduced-motion:reduce){.nsSheet{animation:none}#tableGames .nest button{transition:none}}
 
 /* Khách quý: ranks of hard guests, their wishes and the finishes they give. */
-.nsNeeds .wish{background:#fff0c9}.nsNeeds .bad{background:#ffe0d6;color:#a2321c}.nsNeeds.full{order:0;flex:none;flex-wrap:wrap;overflow:visible}.nsNeeds.full li:not(.ok){background:#eef4f1}
+.nsNeeds .wish{background:#fff0c9}.nsNeeds .bad{background:#ffe0d6;color:#a2321c}.nsNeeds.full{order:0;flex:none;flex-wrap:wrap;overflow:visible}.nsNeeds.full li:not(.ok){background:var(--ui-chosen)}
 .nsTabs.nsWho{padding:0;margin:0 -2px}
 #tableGames .nest .nsWho button{flex:1;font-size:15px}#tableGames .nest .nsWho [aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--chosen-line)}
 .nsWho em{right:auto;left:calc(50% + 52px)}
@@ -284,6 +284,6 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsAsk{display:flex;flex-wrap:wrap;gap:6px;padding:11px 14px 0}.nsAsk span{display:flex;align-items:center;gap:5px;padding:5px 11px 5px 8px;border-radius:12px;background:#fffcf3;font-size:14px;font-variant-numeric:tabular-nums}.nsAsk .nsIcon{width:16px;height:16px}.nsAsk .ok{background:var(--chosen);color:var(--chosen-line)}
 .nsPeek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:11px 14px 13px;align-items:start}.nsPeek span{display:grid;justify-items:center;gap:4px}.nsPeek .nsThumb{width:auto;height:46px}.nsPeek small{font-size:12.5px;line-height:1.2;text-align:center;color:var(--ink-soft);text-wrap:balance}
 .nsWishes{display:grid}.nsWishes li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.35}.nsWishes li:last-child{border:0}.nsWishes span{flex:1;text-wrap:pretty}
-.nsWishes b{flex:none;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}.nsWishes .nsIcon{width:20px;height:20px;color:#8a9aa3}.nsWishes .ok :is(.nsIcon,b){color:#14614f}.nsWishes .bad :is(.nsIcon,b){color:#a2321c}.nsWishes .bonus .nsIcon{color:#d98a00}.nsWishes .bonus.ok .nsIcon{color:#14614f}
+.nsWishes b{flex:none;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}.nsWishes .nsIcon{width:20px;height:20px;color:#8a9aa3}.nsWishes .ok :is(.nsIcon,b){color:var(--ui-text)}.nsWishes .bad :is(.nsIcon,b){color:#a2321c}.nsWishes .bonus .nsIcon{color:#d98a00}.nsWishes .bonus.ok .nsIcon{color:var(--ui-text)}
 .nsBody>.nsGiftRow .nsSwatch,.nsGiftRow.big .nsSwatch{flex:none;width:108px}.nsGiftRow.big .nsThumb{width:84px}
 @container (max-width:370px){.nsRank .did :is(.nsSwatch,.nsThumb){display:none}.nsRank .nsJobs{padding:0 11px}}

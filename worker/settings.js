@@ -2,6 +2,7 @@ import {handTabs,handCatalog} from '../public/hand-fashion.js';
 import {options,priceOf,fits} from '../public/closet.js';
 import {places} from '../public/places.js';
 import {cleanNumbers} from '../public/numbers.js';
+import {cleanLook,defaultLook} from '../public/look.js';
 import {answer,error} from './responses.js';
 
 export const features={
@@ -48,13 +49,13 @@ export function cleanSettings(v){
   if(!goods.has(k)||!Number.isSafeInteger(n)||n<1||n>1000000)return;
   if(n!==goods.get(k))prices[k]=n
  }
- // A page opened before the numbers existed sends none.
- const numbers=cleanNumbers(v.numbers??{});
- if(!numbers)return;
- return {text,theme:v.theme,registration:v.registration,closed,labels,prices,numbers}
+ // A page opened before the numbers or the colours existed sends none.
+ const numbers=cleanNumbers(v.numbers??{}),colors=cleanLook(v.colors);
+ if(!numbers||!colors)return;
+ return {text,theme:v.theme,colors,registration:v.registration,closed,labels,prices,numbers}
 }
 export function defaults(){
- return {theme:'auto',registration:true,closed:[],text:{},labels:{},prices:{},numbers:{}}
+ return {theme:'auto',colors:defaultLook(),registration:true,closed:[],text:{},labels:{},prices:{},numbers:{}}
 }
 export async function settings(db){
  const row=await db.prepare('SELECT secret FROM game_settings WHERE key_name=?').bind(settingKey).first();

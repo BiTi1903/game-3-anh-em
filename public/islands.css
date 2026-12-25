@@ -2,15 +2,15 @@
    bar, one set of tools. Flat colours only, no bevels, outlines or shadows.
    Loaded last of the island sheets, so change these parts here first. */
 :root{
- --shell:#1d476b;--shell-soft:#2d5d83;--shell-ink:#fff8e6;
- --sheet:#fffcf3;--mint:#dff1e9;--mint-ink:#14544c;--sky:#e6eff4;--sky-ink:#23506c;--sun-ink:#442807
+ --shell:var(--ui-bar);--shell-soft:var(--ui-bar-soft);--shell-ink:var(--ui-on);
+ --sheet:#fffcf3;--mint:var(--ui-chosen);--mint-ink:var(--ui-line);--sky:var(--ui-soft);--sky-ink:var(--ui-soft-ink);--sun-ink:var(--ui-go-ink)
 }
 
 /* Header: back, place name with money, then tools that never change places. */
 :is(#modal .skyFarm,#tableGames .lagoon) header{display:flex;align-items:center;justify-content:flex-start;gap:6px;height:auto;padding:0;border:0;background:none;color:#fff;max-width:none}
 #modal .skyFarm:not(.atHome,.focusMap) header{position:static}
 .lagoon header{position:absolute;inset:var(--top) var(--edge) auto;pointer-events:none}
-:is(#modal .skyFarm,#tableGames .lagoon) header>button{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;min-height:44px;padding:0 10px;border:0;border-radius:14px;background:var(--shell);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;white-space:nowrap;pointer-events:auto}
+:is(#modal .skyFarm,#tableGames .lagoon) header>button{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;min-height:44px;padding:0 10px;border:0;border-radius:14px;background:var(--ui-fill);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;white-space:nowrap;pointer-events:auto}
 :is(#modal .skyFarm,#tableGames .lagoon) header>button[hidden]{display:none}
 :is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=guide],[data-reef=help],[data-farm=fullscreen]){width:44px;padding:0;font-size:19px}
 :is(#modal .skyFarm,#tableGames .lagoon) header .sceneIcon{width:22px;height:22px}
@@ -20,7 +20,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle{width:44px;
 body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-expanded=true],.inRoom){background:var(--amber)}
 .placeTitle,.lagoon .reefTitle{flex:1;min-width:0;display:flex;align-items:center;gap:4px 10px}
 :is(#modal .skyFarm,#tableGames .lagoon) header strong{min-width:0;padding-inline:3px;overflow:hidden;text-overflow:ellipsis;font:400 clamp(17px,4.4vmin,25px)/1.15 Titan,Nunito,sans-serif;color:#fff;-webkit-text-stroke:3px var(--shell);paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap}
-.skyFarm .farmMoney{display:flex;align-items:center;gap:3px;flex:none;padding:4px 10px 4px 6px;border-radius:999px;background:var(--shell);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skyFarm .farmMoney{display:flex;align-items:center;gap:3px;flex:none;padding:4px 10px 4px 6px;border-radius:999px;background:var(--ui-fill);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 #modal.farmView .skyFarm header button.farmMoney{position:relative;min-height:0;min-width:0;height:auto;border:0;cursor:pointer;pointer-events:auto}
 /* The chip is small, the area that takes the tap is not. */
 .skyFarm .farmMoney:after{content:"";position:absolute;inset:-9px -6px}
@@ -29,7 +29,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .skyFarm .farmMoney .illustration+b{margin-right:4px}
 .skyFarm .farmMoney b:last-child{margin-right:0}
 .lagoon .reefTitle{pointer-events:none}
-.lagoon .water{position:relative;overflow:hidden;flex:none;max-width:100%;padding:4px 10px 7px;border-radius:12px;background:var(--shell);color:#d5fff4;font:750 12px/1.1 Nunito,sans-serif;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.lagoon .water{position:relative;overflow:hidden;flex:none;max-width:100%;padding:4px 10px 7px;border-radius:12px;background:var(--ui-fill);color:#d5fff4;font:750 12px/1.1 Nunito,sans-serif;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .lagoon .water :is(b,i){font:inherit}
 .lagoon .water i:before{content:" · "}
 /* The name of the water gives way first. The tank sheet of the shop has it too. */
@@ -60,7 +60,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 }
 
 /* Bottom bar. The badge alone says that something waits. */
-#modal .skyFarm nav,#tableGames .lagoon .bar{display:flex;gap:4px;padding:5px;border:0;border-radius:20px;background:var(--shell)}
+#modal .skyFarm nav,#tableGames .lagoon .bar{display:flex;gap:4px;padding:5px;border:0;border-radius:20px;background:var(--ui-fill)}
 #modal .skyFarm.atHome nav{display:none}
 #modal .skyFarm nav button,#tableGames .lagoon .bar button{position:relative;flex:1 1 0;min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:0;border-radius:15px;background:none;color:#d9e8f2;font:850 clamp(12px,2.9vw,13px)/1.1 Nunito,sans-serif;white-space:nowrap;transition:none}
 #modal .skyFarm nav button[hidden]{display:none}
@@ -87,7 +87,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 #modal .gardening .skills button.gold:enabled,#modal .skyFarm .isleActions .income:has(+*),#modal .gardening .skills .replantOn{background:var(--amber);color:var(--sun-ink)}
 #modal .gardening .skills button:disabled{opacity:1;filter:none}
 #modal .skyFarm :is(.skills,.isleActions) .sceneIcon{display:block;width:21px;height:21px}
-#modal .skyFarm :is(.skills,.isleActions) button b{position:absolute;top:3px;right:4px;min-width:18px;padding:1px 4px;border-radius:999px;background:var(--shell);color:#fff;font:850 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+#modal .skyFarm :is(.skills,.isleActions) button b{position:absolute;top:3px;right:4px;min-width:18px;padding:1px 4px;border-radius:999px;background:var(--ui-fill);color:#fff;font:850 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums}
 #modal .skyFarm .skills button b{top:-6px;right:-2px;box-shadow:0 0 0 2px var(--sheet)}
 #modal .skyFarm :is(.skills,.isleActions) button b[hidden]{display:none}
 
@@ -148,47 +148,47 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 }
 
 /* Segmented tabs inside a page look alike on every island. */
-#modal .skyFarm :is(.segments,.nurseryTabs){display:flex;gap:4px;margin:0 0 10px;padding:4px;border:1.5px solid #b3ced9;border-radius:16px;background:#dce9ee}
-#modal .skyFarm :is(.segments,.nurseryTabs) button{flex:1 1 0;min-width:0;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 6px;border:1.5px solid transparent;border-radius:12px;background:none;color:#355c74;font:850 clamp(12px,3.2vw,14.5px)/1.1 Nunito,sans-serif;white-space:nowrap}
-#modal .skyFarm :is(.segments,.nurseryTabs) button.gold:enabled{border-color:#268077}
+#modal .skyFarm :is(.segments,.nurseryTabs){display:flex;gap:4px;margin:0 0 10px;padding:4px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:var(--ui-soft)}
+#modal .skyFarm :is(.segments,.nurseryTabs) button{flex:1 1 0;min-width:0;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 6px;border:1.5px solid transparent;border-radius:12px;background:none;color:var(--ui-text);font:850 clamp(12px,3.2vw,14.5px)/1.1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm :is(.segments,.nurseryTabs) button.gold:enabled{border-color:var(--ui-bar)}
 
 /* Workshop stock, orders and quests. */
 .stockHead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .stockHead h3{margin:0;flex:none}
 .stockHead progress{flex:1;height:8px;min-width:0;accent-color:#1f9f75}
 .farmStock{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,318px),1fr));gap:7px;margin:0 0 10px}
-#modal .skyFarm .farmStock article{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:0;padding:8px;border:1.5px solid #c5dce2;border-radius:16px;background:#fff}
+#modal .skyFarm .farmStock article{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:0;padding:8px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:#fff}
 #modal .skyFarm .farmStock article.forOrder{background:#fff4d8;border-color:#e2b75b}
 .farmStock .illustration{width:34px;height:34px}
 .stockItem b{display:block;font-size:14px;line-height:1.15}
-.stockItem small{color:#4b6472;font-size:12px}
+.stockItem small{color:var(--ui-text-soft);font-size:12px}
 .stockActs{display:flex;gap:4px}
-#modal .skyFarm .farmStock button{min-height:44px;padding:4px 10px;border:1.5px solid #9fc0ce;border-radius:12px;font:850 13px/1.1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm .farmStock button{min-height:44px;padding:4px 10px;border:1.5px solid var(--ui-soft-edge);border-radius:12px;font:850 13px/1.1 Nunito,sans-serif;white-space:nowrap}
 #modal .skyFarm .farmStock article button:enabled{padding-inline:7px}
 #modal .skyFarm .farmStock>button{flex-direction:column;gap:3px;min-height:52px;background:#fff}
-#modal .skyFarm .farmStock button:disabled{background:var(--sky);border-color:#bed0da;color:#5b7487;opacity:1}
-.foodExchange{margin:4px 0 10px;padding:10px;border:1.5px solid #bdd4de;border-radius:16px;background:var(--sky)}
+#modal .skyFarm .farmStock button:disabled{background:var(--sky);border-color:var(--ui-soft-edge);color:#5b7487;opacity:1}
+.foodExchange{margin:4px 0 10px;padding:10px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:var(--sky)}
 .foodExchange h3{margin:0 0 7px;font-size:14px}
 #modal .skyFarm .foodExchange .farmTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
-#modal .skyFarm .foodExchange button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:4px 3px;border:1.5px solid #a9c7d5;border-radius:12px;background:#fff;color:var(--sky-ink)}
+#modal .skyFarm .foodExchange button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:4px 3px;border:1.5px solid var(--ui-soft-edge);border-radius:12px;background:#fff;color:var(--sky-ink)}
 .foodExchange button :is(b,small){display:block;font-size:12.5px;line-height:1.2}
 .foodExchange button small{font-size:12px}
 .skyFarm .orderList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));gap:9px}
-#modal .skyFarm .orderList article{margin:0;padding:11px 12px;border:1.5px solid #c3d9e0;border-radius:16px;background:#fff}
+#modal .skyFarm .orderList article{margin:0;padding:11px 12px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:#fff}
 #modal .skyFarm .orderList article.payable{background:#fff4d8;border-color:#e0b251}
 #modal .skyFarm .orderCard{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name pin" "goods send" "price send";gap:6px 10px;align-items:center}
-.orderCard>b{grid-area:name;text-align:left;font-size:15px;color:#17425e}
+.orderCard>b{grid-area:name;text-align:left;font-size:15px;color:var(--ui-text)}
 .orderCard>b small{display:block;margin-top:2px;font-size:12.5px;font-weight:650;color:#8a4b12}
-.orderCard>small{grid-area:price;text-align:left;color:#2c5b58;font-weight:650}
-#modal .skyFarm .orderCard>:is([data-farm=deliver],[data-farm=customer]){grid-area:send;min-width:86px;min-height:44px;padding:6px 12px;border:1.5px solid #b4cad6;border-radius:14px;background:#eaf2f7;color:#526d7f;font:850 14px/1 Nunito,sans-serif;white-space:nowrap}
+.orderCard>small{grid-area:price;text-align:left;color:var(--ui-text);font-weight:650}
+#modal .skyFarm .orderCard>:is([data-farm=deliver],[data-farm=customer]){grid-area:send;min-width:86px;min-height:44px;padding:6px 12px;border:1.5px solid var(--ui-soft-edge);border-radius:14px;background:var(--ui-chosen);color:var(--ui-text-soft);font:850 14px/1 Nunito,sans-serif;white-space:nowrap}
 #modal .skyFarm .orderCard>.findGoods{grid-area:send;width:104px;min-height:44px;padding:5px 8px;border-radius:14px;font:850 13px/1.15 Nunito,sans-serif;text-wrap:balance}
 #modal .skyFarm .orderCard>:is([data-farm=deliver],[data-farm=customer]).gold:enabled{background:var(--amber);border-color:#c6891d;color:var(--sun-ink)}
-#modal .skyFarm .farmPin{min-width:86px;min-height:34px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #a9c5d3;border-radius:999px;background:var(--sky);color:var(--sky-ink);font:750 12.5px/1 Nunito,sans-serif;white-space:nowrap}
-#modal .skyFarm .farmPin[aria-pressed=true]{background:var(--shell);border-color:#13334e;color:#ffe9b0}
+#modal .skyFarm .farmPin{min-width:86px;min-height:34px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ui-soft-edge);border-radius:999px;background:var(--sky);color:var(--sky-ink);font:750 12.5px/1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm .farmPin[aria-pressed=true]{background:var(--ui-fill);border-color:var(--ui-bar);color:#ffe9b0}
 #modal .skyFarm .farmPin span{margin-left:4px}
 #modal .skyFarm .orderCard .farmPin{grid-area:pin;justify-self:end}
 .orderGoods{grid-area:goods;display:flex;flex-wrap:wrap;gap:6px}
-#modal .skyFarm .orderGoods :is(button,span[title]){display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:3px 10px 3px 6px;border:1.5px solid #90c9ad;border-radius:12px;background:#daf3e6;color:#0f5a43;font:850 13px/1 Nunito,sans-serif;white-space:nowrap}
+#modal .skyFarm .orderGoods :is(button,span[title]){display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:3px 10px 3px 6px;border:1.5px solid #90c9ad;border-radius:12px;background:var(--ui-soft);color:#0f5a43;font:850 13px/1 Nunito,sans-serif;white-space:nowrap}
 #modal .skyFarm .orderGoods button{background:#ffe6cc;border-color:#e0a15c;color:#7c3a0c}
 .orderGoods .illustration{width:24px;height:24px}
 .taskCard>div{flex:1;min-width:0;text-align:left}
@@ -196,25 +196,25 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 .taskCard small{display:flex;align-items:center;gap:5px;font-size:13px;color:#5d4520}
 .taskCard small .illustration{width:20px;height:20px}
 .taskCard strong{margin-right:auto;font-size:13px;color:#126b55}
-#modal .skyFarm .taskCard button{flex:none;min-width:82px;max-width:38%;min-height:44px;padding:5px 10px;border:1.5px solid #a8c6d4;border-radius:14px;font:850 13px/1.1 Nunito,sans-serif;text-wrap:balance}
+#modal .skyFarm .taskCard button{flex:none;min-width:82px;max-width:38%;min-height:44px;padding:5px 10px;border:1.5px solid var(--ui-soft-edge);border-radius:14px;font:850 13px/1.1 Nunito,sans-serif;text-wrap:balance}
 #modal .skyFarm .taskCard button.gold:enabled{border-color:#c6891d}
 #modal .skyFarm .taskCard button:not(.gold){background:var(--sky);color:var(--sky-ink)}
 #modal .skyFarm button.claimAll{width:100%;min-height:46px;margin:0 0 9px;border:1.5px solid #c6891d;border-radius:14px;font-weight:850}
 
 /* One pet island: its name on the left, tools on the right, actions below. */
 #modal .atHome .gardenPage>.zoneHeading{position:absolute;z-index:5;inset:var(--ceiling) var(--rim) auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;pointer-events:none}
-#modal .atHome .gardenPage>.zoneHeading button{flex:none;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:14px;background:var(--shell);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;pointer-events:auto}
+#modal .atHome .gardenPage>.zoneHeading button{flex:none;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:14px;background:var(--ui-fill);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;pointer-events:auto}
 #modal .atHome .gardenPage>.zoneHeading strong{flex:1;min-width:0;padding-inline:3px;text-overflow:ellipsis;font:400 clamp(17px,4.4vmin,24px)/1.15 Titan,Nunito,sans-serif;text-align:left;color:#fff;-webkit-text-stroke:3px var(--shell);paint-order:stroke fill;white-space:nowrap}
 #modal .skyFarm.atHome header{position:absolute;z-index:5;top:calc(var(--ceiling) + 50px);left:var(--rim);right:var(--rim);width:auto;pointer-events:none}
 #modal .atHome header>[data-farm=exit]{display:none}
 #modal .atHome:not(.caring) .careGuide{display:none}
-#modal .atHome .orbit button,#modal .atHome .clearing button.arrange{border:0;background:var(--shell);color:var(--shell-ink)}
+#modal .atHome .orbit button,#modal .atHome .clearing button.arrange{border:0;background:var(--ui-fill);color:var(--shell-ink)}
 #modal .skyFarm .isleActions{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:max(10px,var(--home));width:max-content;grid-auto-columns:max-content}
 #modal .skyFarm .isleActions button{padding-inline:9px}
 .atHome.caring .isleActions,.exploring .isleActions,.focusMap .isleActions{display:none}
 #modal .skyFarm .isleActions small{display:block;margin:1px 0 0;font:700 12px/1.1 Nunito,sans-serif;color:inherit}
 #modal .skyFarm .isleActions .gold{background:var(--amber);color:var(--sun-ink);border-radius:14px}
-body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
+body #modal.farmView .atHome .residentRail{border:0;background:var(--ui-fill)}
 /* One column fits three portraits beside a phone held sideways. Two fit all
    eight residents an island can have. */
 @media(orientation:landscape) and (max-height:480px){
@@ -251,8 +251,8 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 #tableGames .lagoon footer{position:absolute;inset:auto var(--edge) max(9px,var(--home));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
 #tableGames .lagoon .bar{width:min(100%,560px)}
 #tableGames .lagoon.smallSchool .bar{width:min(100%,460px)}
-.lagoon output{max-width:100%;padding:6px 13px;border-radius:999px;background:var(--shell);color:#fff;font:750 clamp(12px,3.4vmin,14px)/1.2 Nunito,sans-serif;text-align:center;text-wrap:pretty}
-.lagoon .reefView{position:absolute;top:calc(var(--top) + 54px);left:var(--edge);display:grid;padding:3px;border:0;border-radius:16px;background:var(--shell)}
+.lagoon output{max-width:100%;padding:6px 13px;border-radius:999px;background:var(--ui-fill);color:#fff;font:750 clamp(12px,3.4vmin,14px)/1.2 Nunito,sans-serif;text-align:center;text-wrap:pretty}
+.lagoon .reefView{position:absolute;top:calc(var(--top) + 54px);left:var(--edge);display:grid;padding:3px;border:0;border-radius:16px;background:var(--ui-fill)}
 #tableGames .lagoon .reefView button{min-width:44px;min-height:44px;padding:0;border-radius:13px;background:none;color:var(--shell-ink);font-size:17px}
 #tableGames .lagoon .reefView button[data-id="0"]{font-size:13px;font-variant-numeric:tabular-nums}
 #tableGames .lagoon .reefView button:disabled{opacity:.4}
@@ -265,14 +265,14 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 .lagoon .reefHead{display:flex;align-items:center;gap:6px;min-height:44px;margin:0}
 .lagoon .reefHead h3{margin:0 auto 0 0;font-size:18px}
 #tableGames .lagoon .reefHead button{min-height:44px;padding:0 12px;border-radius:13px;font:850 14px/1 Nunito,sans-serif;white-space:nowrap}
-#tableGames .lagoon .reefHead [data-reef=close]{order:-1;margin-right:auto;background:var(--shell);color:var(--shell-ink)}
+#tableGames .lagoon .reefHead [data-reef=close]{order:-1;margin-right:auto;background:var(--ui-fill);color:var(--shell-ink)}
 #tableGames .lagoon .reefHead:has(h3) [data-reef=close]{margin-right:4px}
 #tableGames .lagoon .reefHead [data-reef=tip]{flex:none;width:44px;min-width:44px;padding:0;font-size:17px;background:var(--sky);color:var(--sky-ink)}
-#tableGames .lagoon .reefHead [data-reef=tip][aria-expanded=true]{background:var(--shell);color:var(--shell-ink)}
+#tableGames .lagoon .reefHead [data-reef=tip][aria-expanded=true]{background:var(--ui-fill);color:var(--shell-ink)}
 .lagoon .reefWallet{display:flex;align-items:center;gap:4px 10px;padding:6px 12px;border:1.5px solid #ddb35c;border-radius:999px;background:#ffeab8;color:#5a2d0c;font:850 13px/1.1 Nunito,sans-serif;white-space:nowrap}
-#tableGames .lagoon .reefTabs{display:grid;grid-template-columns:repeat(var(--tabs,6),minmax(0,1fr));gap:3px;padding:4px;border:1.5px solid #b4ceda;border-radius:16px;background:#dce9ee}
-#tableGames .lagoon .reefTabs button{border:1.5px solid transparent;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;border-radius:12px;background:none;color:#355c74;font:850 clamp(12px,2.85vw,13px)/1.05 Nunito,sans-serif;white-space:nowrap}
-#tableGames .lagoon .reefTabs button[aria-pressed=true]{background:#fff;border-color:#268077;color:#0d5a57}
+#tableGames .lagoon .reefTabs{display:grid;grid-template-columns:repeat(var(--tabs,6),minmax(0,1fr));gap:3px;padding:4px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:var(--ui-soft)}
+#tableGames .lagoon .reefTabs button{border:1.5px solid transparent;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;border-radius:12px;background:none;color:var(--ui-text);font:850 clamp(12px,2.85vw,13px)/1.05 Nunito,sans-serif;white-space:nowrap}
+#tableGames .lagoon .reefTabs button[aria-pressed=true]{background:#fff;border-color:var(--ui-bar);color:var(--ui-text)}
 #tableGames .lagoon .reefTabs .sceneIcon{width:19px;height:19px}
 #tableGames .lagoon .reefTabs button[data-lock] .toolLock{width:15px}
 .reefNav .reefTabs{margin-top:8px}
@@ -280,7 +280,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 .lagoon .canBuy{display:inline-block;padding:1px 7px;border-radius:999px;background:#cdeedd;color:#0f5a43;font-style:normal;font-weight:850}
 .lagoon .reefShop .shopTip{grid-column:1/-1;margin:2px 0;padding:9px 12px;border-radius:13px;background:#fff2d6;color:#6b4300;font:750 13.5px/1.35 Nunito,sans-serif;text-align:center}
 .lagoon .shopRow{display:flex;align-items:center;gap:7px;min-width:0}
-#tableGames .lagoon .shopRow>button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:13px;background:var(--shell);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;white-space:nowrap}
+#tableGames .lagoon .shopRow>button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:13px;background:var(--ui-fill);color:var(--shell-ink);font:850 14px/1 Nunito,sans-serif;white-space:nowrap}
 #tableGames .lagoon .shopRow .reefShelves{flex:1;width:auto;max-width:none;margin:0;padding:3px}
 @media(orientation:landscape) and (min-width:520px){
  #tableGames .lagoon .reefNav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
@@ -336,7 +336,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 @media(max-width:380px){
 }
 /* The journey asks for one decision, so that line leads the page. */
-#modal .journeyNow .goalWays h3{font:850 16px/1.2 Nunito,sans-serif;color:#17425e}
+#modal .journeyNow .goalWays h3{font:850 16px/1.2 Nunito,sans-serif;color:var(--ui-text)}
 
 /* Food that waits for room is always said in the same amber. */
 #modal .skyFarm :is(.careJob,.trailTask) .holdNote,.skyFarm p.holdNote,.skyFarm .heldFood{color:#8a3b06;font-weight:700}
@@ -344,8 +344,8 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 
 /* A private house the player saves for: on the island, in the tank and in the
    building sheet. */
-#modal .skyFarm .goalChip{position:absolute;z-index:5;display:flex;align-items:center;gap:7px;max-width:calc(100% - 2*var(--rim));padding:3px 13px 3px 5px;border:0;border-radius:999px;background:var(--shell);color:var(--shell-ink);font:750 13px/1.15 Nunito,sans-serif;white-space:nowrap}
-.goalChip .petIcon{flex:none;width:36px;border-radius:50%;background-color:#d8f4f4}
+#modal .skyFarm .goalChip{position:absolute;z-index:5;display:flex;align-items:center;gap:7px;max-width:calc(100% - 2*var(--rim));padding:3px 13px 3px 5px;border:0;border-radius:999px;background:var(--ui-fill);color:var(--shell-ink);font:750 13px/1.15 Nunito,sans-serif;white-space:nowrap}
+.goalChip .petIcon{flex:none;width:36px;border-radius:50%;background-color:var(--ui-chosen)}
 .goalChip span:not(.petIcon){min-width:0;overflow:hidden;text-overflow:ellipsis}
 .goalChip b{color:#ffe08a;font-variant-numeric:tabular-nums}
 #modal .skyFarm .goalChip.ready{background:var(--amber);color:var(--sun-ink)}
@@ -364,7 +364,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 #modal .skyFarm .houseGoal button.gold:enabled{background:var(--amber);color:var(--sun-ink)}
 .houseGoal .acts{display:flex;gap:6px}
 .houseGoal .acts button:first-child{flex:1}
-#tableGames .lagoon .reefGoal{position:absolute;right:var(--edge);top:calc(var(--top) + 54px);z-index:3;min-height:44px;max-width:calc(100% - 2*var(--edge));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 13px;border:0;border-radius:14px;background:var(--shell);color:var(--shell-ink);font:750 13px/1.15 Nunito,sans-serif}
+#tableGames .lagoon .reefGoal{position:absolute;right:var(--edge);top:calc(var(--top) + 54px);z-index:3;min-height:44px;max-width:calc(100% - 2*var(--edge));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 13px;border:0;border-radius:14px;background:var(--ui-fill);color:var(--shell-ink);font:750 13px/1.15 Nunito,sans-serif}
 @media(orientation:portrait){#tableGames .lagoon .reefPrizes:not([hidden])+.reefGoal{top:calc(var(--top) + 104px)}}
 @media(orientation:landscape){#tableGames .lagoon .reefPrizes:not([hidden])+.reefGoal{right:calc(var(--edge) + 104px)}}
 #tableGames .lagoon .reefGoal.ready{background:var(--amber);color:var(--sun-ink);font-weight:850}
@@ -387,14 +387,14 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 .skyFarm .filterNote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;border-radius:14px}
 .skyFarm .filterNote b{font:850 14.5px/1.2 Nunito,sans-serif}
 #modal .skyFarm .filterNote button{flex:none;min-height:44px;padding:4px 13px;border:0;border-radius:12px;background:none;font:850 13.5px/1 Nunito,sans-serif}
-.skyFarm .petLand{display:flex;align-items:baseline;gap:8px;margin:8px 2px 6px;color:#1d4a60;font:850 16px/1.2 Nunito,sans-serif}
-#modal .skyFarm .petLand small{margin:0;font:650 13px/1.2 Nunito,sans-serif;color:#46636b}
+.skyFarm .petLand{display:flex;align-items:baseline;gap:8px;margin:8px 2px 6px;color:var(--ui-text);font:850 16px/1.2 Nunito,sans-serif}
+#modal .skyFarm .petLand small{margin:0;font:650 13px/1.2 Nunito,sans-serif;color:var(--ui-text)}
 #modal .skyFarm .speciesCard .hungerTag{position:static;transform:none}
 .eggTags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
-.eggTags i{padding:2px 7px;border-radius:999px;background:#ffffffc9;color:#2c4d62;font:700 12px/1.25 Nunito,sans-serif}
+.eggTags i{padding:2px 7px;border-radius:999px;background:#ffffffc9;color:var(--ui-text);font:700 12px/1.25 Nunito,sans-serif}
 
 /* Growing something for one pet: who it is for, and the way back. */
-#modal .gardenDock .forecast .petBack{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--shell);color:var(--shell-ink)}
+#modal .gardenDock .forecast .petBack{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--ui-fill);color:var(--shell-ink)}
 #modal .skyFarm .farmStock .stockActs :is([data-farm=millLess],[data-farm=millMore]){flex:none;width:44px;padding:0;font-size:22px}
 .stockActs button small{display:block;font:700 12px/1.1 Nunito,sans-serif}
 .stockActs [data-farm=millAll]{flex-direction:column;gap:2px;min-width:92px}
@@ -405,7 +405,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 .lagoon .schoolPicker{order:-2}
 .lagoon .fishCare.first{order:-1}
 #tableGames .lagoon .fishCare [data-reef=feedThis]{min-height:46px;background:var(--amber);border-color:#c6891d;color:var(--sun-ink);font:850 15px/1 Nunito,sans-serif}
-.lagoon .evoFold>summary{min-height:44px;display:flex;align-items:center;padding:0 13px;border:1.5px solid #c5dde6;border-radius:13px;background:#fff;color:#164863;font:850 14px/1.2 Nunito,sans-serif;cursor:pointer}
+.lagoon .evoFold>summary{min-height:44px;display:flex;align-items:center;padding:0 13px;border:1.5px solid var(--ui-soft-edge);border-radius:13px;background:#fff;color:var(--ui-text);font:850 14px/1.2 Nunito,sans-serif;cursor:pointer}
 .lagoon .evoFold[open]>summary{margin-bottom:6px}
 @media(max-width:360px) and (orientation:portrait){
  #tableGames .lagoon .reefTabs{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -441,7 +441,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 #modal .skyFarm .buildPanel .lots:not(.types) button{overflow-wrap:normal;padding-inline:4px}
 .petDish small span,.petDish b{white-space:nowrap}
 #modal .petDish small .lifts{font-weight:850}
-.skyFarm .trailTask .routeTag{display:block;width:max-content;margin:3px 0 0;padding:2px 9px;border-radius:999px;background:#dff1e9;color:#0f4f4a;font:750 12px/1.35 Nunito,sans-serif}
+.skyFarm .trailTask .routeTag{display:block;width:max-content;margin:3px 0 0;padding:2px 9px;border-radius:999px;background:var(--ui-chosen);color:var(--ui-text);font:750 12px/1.35 Nunito,sans-serif}
 @media(orientation:portrait) and (max-width:480px){
  #modal .skyFarm.atHome .petDishes button{gap:5px;padding-inline:6px}
  #modal .skyFarm.atHome .petDishes .illustration{width:27px;height:27px}

@@ -10,32 +10,32 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
 
 .mysteryCard{
  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art head" "odds odds" "acts acts" "gift gift";gap:9px 12px;align-items:center;
- margin:2px 2px 12px;padding:12px;border-radius:21px;color:#fff6df;font:700 14px/1.3 Nunito,sans-serif;text-align:left;
+ margin:2px 2px 12px;padding:12px;border-radius:21px;color:var(--ui-on);font:700 14px/1.3 Nunito,sans-serif;text-align:left;
  background:radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 46% 9%,#ffe9a8 0 1.5px,transparent 2.5px),radial-gradient(circle at 71% 30%,#fff 0 1px,transparent 2px),
-  radial-gradient(circle at 93% 62%,#ffe9a8 0 1.5px,transparent 2.5px),radial-gradient(circle at 30% 88%,#fff 0 1px,transparent 2px),radial-gradient(ellipse 60% 90% at 14% 34%,#a563ff8c,transparent),linear-gradient(118deg,#35257f,#5b37a8 52%,#8d418f)
+  radial-gradient(circle at 93% 62%,#ffe9a8 0 1.5px,transparent 2.5px),radial-gradient(circle at 30% 88%,#fff 0 1px,transparent 2px),radial-gradient(ellipse 60% 90% at 14% 34%,#a563ff8c,transparent),var(--ui-fill)
 }
 .mysteryArt{grid-area:art;width:clamp(84px,25vw,124px);filter:drop-shadow(0 8px 9px #160a3b8c)}
 .mysteryArt img{display:block;width:100%;height:auto;transform-origin:50% 92%;animation:eggSway 3.6s ease-in-out infinite}
 .mysteryHead{grid-area:head;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;gap:5px 8px;min-width:0}
-.mysteryHead p{grid-column:1/-1;margin:0;font:700 14px/1.3 Nunito,sans-serif;color:#ece2ff}
+.mysteryHead p{grid-column:1/-1;margin:0;font:700 14px/1.3 Nunito,sans-serif;color:var(--ui-on)}
 .mysteryCard h3{min-width:0;margin:0;font:400 clamp(17px,4.7vw,22px)/1.15 Titan,Nunito,sans-serif;color:#fff3c9}
-.mysteryHead .resource{padding:5px 9px;border-radius:999px;background:#1d124e8f;font:850 14px/1.2 Nunito,sans-serif}
+.mysteryHead .resource{padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--ui-bar-deep) 56%,transparent);font:850 14px/1.2 Nunito,sans-serif}
 #modal .skyFarm .mysteryHead button{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#ffffff26;color:#fff6df;box-shadow:none}
 .mysteryHead .sceneIcon{width:24px;height:24px}
 .mysteryOdds{grid-area:odds;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}
-.mysteryOdds li{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 4px;padding:6px 2px;border-radius:13px;background:#1d124e73;text-align:center;font:700 12px/1.15 Nunito,sans-serif}
+.mysteryOdds li{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 4px;padding:6px 2px;border-radius:13px;background:color-mix(in srgb,var(--ui-bar-deep) 45%,transparent);text-align:center;font:700 12px/1.15 Nunito,sans-serif}
 .mysteryOdds b{font-size:15px;font-weight:900}
 .mysteryOdds span{flex:1 0 100%;min-height:2.3em;display:grid;place-items:center}
 .mysteryActions{grid-area:acts;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
 #modal .skyFarm .mysteryCard :is(.mysteryActions,.mysteryGift) button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 10px;border:0;border-radius:14px;
- background:#e9e2ff;color:#33206f;box-shadow:none;font:850 16px/1.2 Nunito,sans-serif
+ background:var(--ui-soft);color:var(--ui-soft-ink);box-shadow:none;font:850 16px/1.2 Nunito,sans-serif
 }
-#modal .skyFarm .mysteryCard :is(.mysteryActions,.mysteryGift) button.gold:enabled{background:var(--go);color:var(--go-ink)}
+#modal .skyFarm .mysteryCard :is(.mysteryActions,.mysteryGift) button.gold:enabled{background:var(--ui-go);color:var(--ui-go-ink)}
 #modal .skyFarm .mysteryCard :is(.mysteryActions,.mysteryGift) button:disabled{background:#ffffff2e;color:#efe7ff;opacity:1}
 .mysteryActions b{font-weight:900}
 #modal .mysteryActions small{font:750 12.5px/1.2 Nunito,sans-serif;color:inherit;opacity:1}
-.mysteryGift{grid-area:gift;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 12px;border-radius:16px;background:#1d124e73}
+.mysteryGift{grid-area:gift;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 12px;border-radius:16px;background:color-mix(in srgb,var(--ui-bar-deep) 45%,transparent)}
 .mysteryGift>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
 #modal .skyFarm .mysteryCard .mysteryGift button{flex:none;min-width:88px;min-height:44px}
 .mysteryGift progress{flex:1 0 100%;height:8px;border:0;border-radius:9px;overflow:hidden;appearance:none;background:#ffffff33;accent-color:#ffcf5b}
@@ -138,7 +138,7 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
 }
 
 /* The gift among the daily missions. */
-#modal .questList .eggRow{background:linear-gradient(100deg,#efe6ff,#fff4d8)}
+#modal .questList .eggRow{background:var(--ui-soft)}
 #modal .questList .eggRow small{display:flex;align-items:center;gap:4px}
 
 /* A coin stands for the word on prices and balances. It keeps the size of the text. */

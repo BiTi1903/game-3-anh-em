@@ -2,6 +2,30 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 25/12/2026 · Đồng bộ giao diện, màu galaxy, đủ hoạt ảnh (PR 60)
+
+Chủ game gửi 17 ảnh kèm nhận xét: "ko được giảm đồ họa", "thay hết = icon", "các nút cần ngang bằng nhau", "khi nâng cấp cái gì đó thì phải cho xem bản hiện tại", "đổi lại màu galaxy, màu hồng nhẹ". Phần Trứng bí ẩn và cửa hàng nằm ở PR 59.
+
+Đồ họa:
+
+- **Cá, Pet, trang trí luôn cử động đủ**, kể cả khi chưa chạm vào. Trước đây bể cá chỉ cho con đang chọn cử động đủ. Đảo Pet, đảo bạn bè và đồ Tổ Ấm ở mức tiết kiệm cũng bị như vậy, đã sửa luôn. Pet đói không còn nằm nghiêng. Máy không có card đồ họa, hoặc người chơi tự chọn mức Tiết kiệm, vẫn vẽ ít hơn.
+- **Đảo San Hô** bỏ rong và san hô 3D dựng sẵn của từng vùng, chỉ còn nền. Đồ trang trí người chơi mua vẫn giữ.
+- **Hộp quà** vẽ lại, dùng chung cho mọi thông báo và bảng thưởng (`giftIcon` trong `resources.js`, hình trong `layout.css`). Mật dâu có icon riêng.
+
+Giao diện:
+
+- **Màu chung** nằm ở `look.js` và `theme.css`: thanh galaxy có sao, nút hồng nhẹ, nút chính vàng. Trang admin, mục **Giao diện**, có 5 bộ màu sẵn và bộ Tự chọn. Màu chữ tự đổi theo nền để đọc được.
+- **Icon thay chữ**: ngọc, vỏ ốc, sao, phần ăn, cám, hạt, tên cây trồng. Chữ vẫn còn cho máy đọc màn hình.
+- **Dấu ?** ở Đảo Mây, Đảo Pet, đảo bạn bè và Đảo San Hô mở popup có icon, tên, tác dụng, cách kiếm (`legend.js`).
+- **Nâng cấp** đặt bản hiện tại cạnh bản sau khi nâng (`versus.js`): đảo, giống cây, chậu, tầng, kho, lò, máy ép, công trình, bậc Pet, bậc cá, đồ trang trí bể cá. Vườn Hộ Vệ và Tổ Ấm vốn đã có.
+- **Nút** trong cùng bảng rộng và cao bằng nhau, hàng nút dưới bảng dài luôn thấy khi cuộn. `layout.css` là tệp CSS nạp cuối cùng, giữ các quy tắc chung này.
+- **Máy tính**: bảng rộng hơn, bản đồ Đảo Pet có một thanh đầu, Tổ Ấm không đè Đảo Mây, Tổ Ấm và Vườn Hộ Vệ có hiệu ứng rê chuột, số FPS nằm cạnh tên game. Kéo nhân vật ở sảnh để xoay.
+- **Bảng xếp hạng** đổi bộ lọc không chớp, giữ nguyên chiều cao, chữ nút không bị cắt.
+- **Trứng bí ẩn** (PR 59) dùng màu chung, có trong popup ? của Đảo Pet. Nút "Ánh kim là gì?" mở lại đúng mục.
+- Bỏ vạch màu "tai thỏ" trên thẻ cám, nút phóng to trong Xem Pet, dòng "Sau khi mua còn...".
+
+Đã kiểm tra: lint, build, các bài test liên quan, bộ kiểm tra trên trình duyệt cho ba đảo, Tổ Ấm, Vườn Hộ Vệ, trang admin, ảnh chụp ở bốn cỡ màn. `check-ui.mjs` dừng ở nút Thêm của bếp trên màn rộng 320 px, `main` trước đó cũng dừng đúng chỗ này, các bước sau đều đạt khi bỏ qua bước đó. Chưa kiểm tra: điện thoại thật và tốc độ khung hình trên máy yếu khi mọi con vật cùng cử động.
+
 ## 25/12/2026 · Trứng bí ẩn, mua đồ ngay trong Thời trang (PR 59)
 
 Chủ game nhắn "thêm mua trứng pet, trứng bí ẩn này nở ngẫu nhiên theo phẩm..., giá bạn cho tạm, tôi sửa admin. 1 ngày mua bnh đó, làm nv bnh đó thì có..." và "bỏ cửa hàng đi, thời trang mua trực tiếp".
@@ -20,6 +44,7 @@ Thời trang:
 - Trong admin, công tắc Cửa hàng đổi tên thành **Mua bằng vàng**: tắt thì chưa mua được trang phục và Trứng bí ẩn. Tab Cửa hàng của Đảo San Hô giữ nguyên vì đó là chỗ mua cá.
 
 Đã kiểm tra: lint, toàn bộ test (thêm `mystery-egg.test.mjs`), test:ui, bài ba đảo, mua và mở trứng khi chơi trực tuyến trên máy chủ cục bộ, đổi giá trong admin rồi mua theo giá mới, ảnh chụp dọc, ngang và web. Chưa kiểm tra: điện thoại thật.
+
 ## 25/12/2026 · Sửa theo báo cáo review lần 2 (PR 58)
 
 Chủ game gửi báo cáo review và nhắn "chỗ nào hợp lý thì sửa hết". Mã quà và mật khẩu 6 số giữ nguyên như đã chốt ngày 24/12.

@@ -48,7 +48,7 @@
 /* Keep names and the incubator inside the map. The status row owns its space. */
 #modal .skyFarm.mapView .gardenPage{grid-template-rows:auto minmax(0,1fr) auto}
 .mapHud{margin:0 8px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.mapHud b{color:white;background:#134b6de8;border-radius:18px;padding:7px 11px}
+.mapHud b{color:white;background:color-mix(in srgb,var(--ui-bar) 91%,transparent);border-radius:18px;padding:7px 11px}
 #modal .skyFarm .mapHud button{padding:6px 12px;min-height:42px}
 #modal .mapView .nurseryTabs{margin:0;padding:6px;gap:4px}
 #modal .skyFarm.mapView .nurseryTabs button{min-height:44px;font-size:clamp(12px,2.7vw,15px)}

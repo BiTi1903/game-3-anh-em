@@ -5,18 +5,18 @@
 #islandTour section{position:absolute;left:50%;translate:-50% 0;width:min(91vw,24em);border-radius:1.55em;padding:.85em 1.13em 1.1em;background:#fff9ee;border:0;max-height:93dvh;overflow:auto}
 .tourTop,.tourKeys,.tourStory>div,.tourKeys>div{display:flex;align-items:center;justify-content:space-between;gap:.6em}
 .tourTop b{background:var(--deep);font-size:max(12px,.69em);letter-spacing:.085em;color:white;border-radius:1.4em;padding:.45em .94em}
-.tourTop button{font: 650 max(12px,.85em) Nunito;color:#415570;padding:.72em .2em;text-decoration:underline}
+.tourTop button{font: 650 max(12px,.85em) Nunito;color:var(--ui-text);padding:.72em .2em;text-decoration:underline}
 .tourStory>div{justify-content:start;margin:.48em 0}
 .tourStory svg{width:3.2em;height:3.2em}
-.tourStory h2{font-size:1.38em;line-height:1.09;color:#103364}
-.tourStory p{font:650 1em/1.48 Nunito;color:#344f6b;min-height:5.92em}
+.tourStory h2{font-size:1.38em;line-height:1.09;color:var(--ui-text)}
+.tourStory p{font:650 1em/1.48 Nunito;color:var(--ui-text);min-height:5.92em}
 .tourStory b{font-family:Nunito;color:var(--deep)}
 .tourKeys{margin-top:1em}
 .tourKeys button{height:2.7em;border-radius:.85em;padding:0 .63em}
 .tourKeys button:disabled{visibility:hidden}
 .tourKeys button.yellow{min-width:6.4em}
 .tourKeys>div{gap:.34em}
-.tourKeys i{border-radius:.4em;background:#c7d4e4;width:.51em;height:.51em}
+.tourKeys i{border-radius:.4em;background:var(--ui-chosen);width:.51em;height:.51em}
 .tourKeys .on{background:var(--accent);width:1.25em}
 @media(orientation:landscape) and (max-height:540px){
  #islandTour section{width:min(54vw,30em);padding:.6em 1em .94em}
@@ -40,18 +40,18 @@
  .drawers{gap:.23em}
 }
 .arenaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72em}
-.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:max(12px,.95em);background:#1b4276;border:2px solid #0e2853}
-.arenaGrid .chosen{background:#0d786f;outline:3px solid #ffbd11}
+.arenaGrid button{border-radius:1em;padding:.31em;flex-direction:column;color:white;font-size:max(12px,.95em);background:var(--ui-bar-soft);border:2px solid #0e2853}
+.arenaGrid .chosen{background:var(--ui-fill);outline:3px solid #ffbd11}
 .arenaGrid span{display:flex;align-items:center;padding:0 0 .26em}
 .arenaGrid span svg{width:1.1em;height:1.1em}
 .arenaGrid button>svg:first-child{width:100%;height:auto;border-radius:.64em}
 .seatPicker{display:flex;gap:.4em;align-items:center;justify-content:center;margin:.65em 0}
 .seatPicker span{display:flex;align-items:center;gap:.25em}
-.seatPicker button{background:#edfaff;color:#195371;border:2px solid #abc7de;border-radius:.69em;min-width:2.6em;height:2.6em}
-.seatPicker button.picked{background:#116d68;color:white;border-color:#0a3833}
+.seatPicker button{background:var(--ui-soft);color:var(--ui-text);border:2px solid var(--ui-soft-edge);border-radius:.69em;min-width:2.6em;height:2.6em}
+.seatPicker button.picked{background:var(--ui-fill);color:white;border-color:var(--ui-bar)}
 #prizes{width:min(92vw,430px);padding:0 1em 1em;overflow:hidden;background:#fff9eb;border:0}
 #prizes[open]{display:flex;flex-direction:column;gap:.78em}
-.prizeHeader{background:#534cb3;color:white;text-align:center;margin:0 -1em;padding:.84em .3em}
+.prizeHeader{background:var(--ui-fill);color:white;text-align:center;margin:0 -1em;padding:.84em .3em}
 .prizeHeader svg{width:3em;height:3em;margin:auto}
 .prizeHeader p{font:650 max(12px,.93em) Nunito;color:#ffed9e;margin-top:.17em}
 .prizeList{display:grid;gap:.6em;min-height:0;overflow-y:auto;touch-action:pan-y;padding-right:.25em}

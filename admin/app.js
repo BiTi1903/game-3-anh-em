@@ -54,6 +54,10 @@ let pair,key,code,model,draft,tab='home',timer,busy=false,profileDirty=false;
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim();
 const dirty=()=>model&&differences(model.settings,draft).length>0;
 const themeNames={auto:'Theo nhân vật',peach:'Đào',ocean:'Đại dương'};
+// The shared colours: a ready-made set by name, or four colours of the owner.
+const lookOf=v=>v?.id==='custom'?v:model.looks[v?.id]||model.looks.galaxy;
+const lookKey=v=>v?.id==='custom'?JSON.stringify([v.bar,v.end,v.soft,v.go,v.stars]):v?.id||'galaxy';
+const lookTitle=v=>v?.id==='custom'?'Tự chọn ('+[v.bar,v.end,v.soft,v.go].join(' ')+(v.stars?', có sao':'')+')':lookOf(v).name;
 const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo sảnh',help:'Cách liên hệ khi quên mật khẩu'};
 const keys=(a,b)=>new Set([...Object.keys(a),...Object.keys(b)]);
 function differences(base,next){
@@ -61,7 +65,8 @@ function differences(base,next){
  function add(section,key,title,before,after,display=v=>v||'Mặc định'){
   if(before!==after)rows.push({section,key,title,before,after,old:display(before),value:display(after)})
  }
- add('theme',null,'Màu sảnh',base.theme,next.theme,v=>themeNames[v]);
+ add('theme',null,'Màu màn hình chào',base.theme,next.theme,v=>themeNames[v]);
+ if(lookKey(base.colors)!==lookKey(next.colors))rows.push({section:'colors',key:null,title:'Màu giao diện chung',before:base.colors,after:next.colors,old:lookTitle(base.colors),value:lookTitle(next.colors)});
  add('registration',null,'Đăng ký',base.registration,next.registration,v=>v?'Cho phép':'Tạm dừng');
  for(const [k,title] of Object.entries(model.features)){
   add('closed',k,title,base.closed.includes(k),next.closed.includes(k),v=>v?'Đóng':'Mở');
@@ -155,7 +160,7 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Lời chào',people:'Người chơi',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Giao diện',people:'Người chơi',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
@@ -455,9 +460,31 @@ const defaults={welcome:'Chào bạn!',enter:'Vào chơi',signup:'Tạo tài kho
 function design(){
  const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
- <label>Màu sảnh<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
- <section class="sample" data-theme="${draft.theme}"><small>Xem trước</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>`;sync()
+ <label>Màu màn hình chào<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
+ <section class="sample" data-theme="${draft.theme}"><small>Xem trước</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>
+ <section class="looks"><h2>Màu giao diện chung</h2><p>Áp dụng cho thanh, bảng, thẻ và nút ở mọi nơi trong game. Màu chữ tự đổi theo nền để luôn dễ đọc.</p>
+ <div class="lookSets" role="group" aria-label="Bộ màu có sẵn">${Object.entries(model.looks).map(([id,v])=>`<button data-look="${id}"><i data-swatch="${id}"></i>${v.name}</button>`).join('')}<button data-look="custom"><i data-swatch="custom"></i>Tự chọn</button></div>
+ <div class="columns"><div id="lookInputs">${Object.entries(model.lookParts).map(([k,v])=>`<label class="lookInput">${v}<input type="color" data-colour="${k}"></label>`).join('')}${check('id="lookStars"','Rắc sao lên nền thanh',false)}</div>
+ <div class="lookDemo" aria-hidden="true"><div class="demoBar"><b>Đảo Mây</b><span>321</span></div><div class="demoSheet"><h3>Tên bảng</h3><p>Chữ trong bảng và phần mô tả.</p><div class="demoCard">Thẻ đang chọn</div><div class="row"><b class="demoSoft">Nút thường</b><b class="demoGo">Nút chính</b></div></div></div></div></section>`;paintLooks();sync()
 }
+const shineOf=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+// The page's rules allow no style written in the markup, so colours are set here.
+function dress(node,v){
+ const set=(k,x)=>node.style.setProperty(k,x);
+ for(const k of ['bar','end','go'])set('--'+k,v[k]);
+ set('--calm',v.soft);
+ set('--on',(shineOf(v.bar)+shineOf(v.end))/2>.32?'#1c1430':'#fff8f2');set('--goInk',shineOf(v.go)>.24?'#442807':'#fffdf6');
+ set('--words',shineOf(v.bar)>.16?'#2c2440':v.bar);set('--calmInk',shineOf(v.soft)>.2?'var(--words)':'#fffdf6');node.classList.toggle('starry',!!v.stars)
+}
+function paintLooks(){
+ const now=lookOf(draft.colors),custom=draft.colors?.id==='custom';
+ for(const b of document.querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',String(b.dataset.look===(draft.colors?.id||'galaxy')));
+ for(const i of document.querySelectorAll('[data-swatch]'))dress(i,i.dataset.swatch==='custom'?now:model.looks[i.dataset.swatch]);
+ for(const n of document.querySelectorAll('[data-colour]'))n.value=now[n.dataset.colour];
+ $('#lookStars').checked=!!now.stars;$('#lookInputs').classList.toggle('chosen',custom);dress($('.lookDemo'),now)
+}
+// Touching any colour starts a set of the owner's own from the one on screen.
+function ownLook(change){const {bar,end,soft,go,stars}=lookOf(draft.colors);draft.colors={id:'custom',bar,end,soft,go,stars:!!stars,...change};paintLooks()}
 function play(){
  $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div>${k==='store'?'<p>Tắt thì người chơi chưa mua được trang phục và Trứng bí ẩn. Vẫn thử đồ được.</p>':`<label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label>`}</section>`).join('')}</div>`
 }
@@ -765,6 +792,8 @@ root.addEventListener('input',e=>{
  const n=e.target,d=n.dataset;
  if(!draft||n.closest('#player'))return;
  if(n.id==='registration')draft.registration=n.checked;
+ if(d.colour)ownLook({[d.colour]:n.value});
+ if(n.id==='lookStars')ownLook({stars:n.checked});
  if(n.id==='theme'){$('.sample').dataset.theme=n.value;draft.theme=n.value}
  if(d.num||d.unit||d.flag){numberInput(n);if(tab==='guard')gardenMark()}
  if(d.mode)draft.closed=Object.keys(model.features).filter(k=>k===d.mode?!n.checked:draft.closed.includes(k));
@@ -832,7 +861,7 @@ async function publish(){
  const rows=differences(model.settings,draft);
  if(!rows.length)return;
  if(rows.some(r=>typeof r.after==='string'&&/[<>]/.test(r.after)))return toast('Bỏ dấu < và > trong nội dung hoặc tên mục.');
- if(!await confirmChange('Xuất bản '+rows.length+' thay đổi?','Con số mới áp dụng cho mọi người chơi online trong vài giây, không cần cập nhật game. Lời chào và giá quần áo hiện khi mở lại game.','Xuất bản',rows))return;
+ if(!await confirmChange('Xuất bản '+rows.length+' thay đổi?','Con số mới áp dụng cho mọi người chơi online trong vài giây, không cần cập nhật game. Lời chào, màu và giá quần áo hiện khi mở lại game.','Xuất bản',rows))return;
  let result;
  try{result=await api('publish',{rev:model.rev,settings:draft})}
  catch(err){if(err.status===409)return reconcile();throw err}
@@ -876,6 +905,7 @@ root.addEventListener('click',e=>{
    return
   }
   if(n.id==='playerHistory'){historyScope=lastPlayer.id;tab='history';return shell()}
+  if(d.look){if(d.look==='custom')ownLook({});else{draft.colors={id:d.look};paintLooks()}sync();return}
   if(d.tab){
    if(d.tab==='history')historyScope='all';
    if(d.tab==='numbers'){numberGroup=numberQuery='';changedOnly=false}

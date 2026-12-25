@@ -1,16 +1,13 @@
 /* A light enamel finish for the home controls, game picker and wardrobe. */
-body[data-palette=peach] #lobby{--bar-top:#aa5063;--bar-base:#722f50}
-body[data-palette=ocean] #lobby{--bar-top:#087a9e;--bar-base:#104576}
 body #modal:not(.farmView) .modal-head,body #prizes .prizeHeader{
- background:#266276;border-bottom:2px solid #f3cc8e
+ background:var(--ui-fill);border-bottom:2px solid #f3cc8e
 }
 body #modal .gameShelf button[data-act]{
  background:#fff8e8;
- border-color:#d4ac73;color:#284561
-}
-body #modal .gameShelf button[data-act=fish]{background:#d7f7f4;border-color:#5d9cae}
+ border-color:#d4ac73;color:var(--ui-text)}
+body #modal .gameShelf button[data-act=fish]{background:var(--ui-soft);border-color:var(--ui-soft-edge)}
 body #modal.custom10 .wardBuy button:enabled{}
-body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:0}
+body #modal .mirror button[data-room]{background:color-mix(in srgb,var(--ui-bar) 91%,transparent);color:#fffae9;border:0}
 
 /* Names retain the same alignment as the characters when the phone rotates. */
 
@@ -19,9 +16,9 @@ body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:
 /* Give the avatar a clear silhouette. Reserve the online party column. */
 #modal:has(.myCharacter){width:min(96vw,640px)}
 .myCharacter{grid-template-columns:32% minmax(0,1fr);text-align:left}
-.myCharacter h3{margin:0;color:#153f60}
-.myCharacter h3 small{color:#3f7281;font-size:13px}
-.myCharacter .growthTrack{margin:.5em 0 0;background:#e3f4f3;color:#134956;--accent:#186e70}
+.myCharacter h3{margin:0;color:var(--ui-text)}
+.myCharacter h3 small{color:var(--ui-text-soft);font-size:13px}
+.myCharacter .growthTrack{margin:.5em 0 0;background:var(--ui-chosen);color:var(--ui-text);--accent:#186e70}
 .characterActions{display:flex;gap:10px}
 #modal .characterActions button{flex:1;padding:7px;min-height:44px;margin:10px 0 0;font-size:15px}
 @media(orientation:landscape) and (max-height:400px){
@@ -42,7 +39,7 @@ body #modal .mirror button[data-room]{background:#2c5263e7;color:#fffae9;border:
  #modal:has(.preferences,.gunPanel,.questPanel) .modal-head{min-height:40px;padding-block:4px}
  #modal:has(.preferences,.gunPanel,.questPanel) .body{padding:7px 12px 12px}
  #modal :is(.preferences,.gunPanel,.questPanel){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
- #modal .preferences :is(section,.quality){border:1px solid #abcbdc;border-radius:15px;background:#f4fbff;padding:8px;margin:0;min-width:0}
+ #modal .preferences :is(section,.quality){border:1px solid var(--ui-soft-edge);border-radius:15px;background:var(--ui-chosen);padding:8px;margin:0;min-width:0}
  #modal .preferences .row{min-height:39px;font-size:13px;padding:1px 0;line-height:1.15}
  #modal .preferences input[type=range]{width:40%;height:35px}
  #modal .preferences h3,#modal .preferences .quality b{font-size:15px;margin:2px 0 6px}

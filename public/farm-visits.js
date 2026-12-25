@@ -1,6 +1,7 @@
 import {serverNow} from './clock.js';
 import {farmIcon} from './farm-art.js';
 import {glyph} from './scene-ui.js';
+import {legend} from './legend.js';
 import {grow,gardenState,helpFriend,helping,helpsLeft,points,receiveGifts,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js';
 import {potStyle,sprout,produce} from './planters.js';
 import {afterPaint} from './after-paint.js';
@@ -51,10 +52,13 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   const tabs=[['visitLand',places.pets,farmIcon(3)],['visitGarden',places.farm,farmIcon(0)],['visitReef',places.fish,glyph('book')]];
   const nav=tabs.map(([op,label,icon])=>button(op,icon+label,area,op==='visitReef'&&!guestTank?.fish?.length,op===view?'gold':'')).join('');
   const tips={visitLand:'Chạm một Pet để xem tên và cấp. Dùng nút − và + để thu phóng.',visitGarden:'Xem các tầng từ trên xuống. Tưới giúp rút ngắn '+grow.friend+'% thời gian chờ của một chậu.',visitReef:'Chạm một cá để xem tên và cấp. Chạm nước để gọi cá lại gần.'};
-  const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-controls="visitTip" aria-expanded="false">'+glyph('help')+'</button>';
+  const help='<button data-farm="visitHelp" aria-label="Cách ghé thăm" aria-haspopup="dialog">'+glyph('help')+'</button>';
   const actions=sent?'<b>✓ Đã giúp hôm nay'+(earned?' · +'+points(earned)+' điểm vườn':'')+'</b>':button('visitWater',glyph('water')+'Tưới giúp')+button('visitGift',farmIcon(7)+'Tặng '+grow.gift+' phần',0,false,'gold');
   dialog(esc(friend.name),'<section class="visitStage">'+body+'</section>'+
-   '<p id="visitTip" hidden>'+tips[view]+' Mỗi ngày được tưới hoặc tặng thức ăn một lần cho mỗi bạn.</p>'+
+   '<div id="visitTip" role="dialog" aria-label="Cách ghé thăm" hidden><div><h3>Cách ghé thăm</h3><p>'+tips[view]+'</p>'+
+   legend([{icon:glyph('water'),name:'Tưới giúp',what:'Một chậu đang lớn của bạn bè chín sớm hơn '+grow.friend+'%.',how:'Bạn nhận +'+points(helping.points)+' điểm vườn.'},
+    {icon:farmIcon(7),name:'Tặng thức ăn',what:'Bạn bè nhận '+grow.gift+' phần ăn.',how:'Bạn nhận +'+points(helping.points)+' điểm vườn. Mỗi bạn giúp được một lần mỗi ngày.'}]).replaceAll('Cách kiếm','Quà của bạn')+
+   button('visitHelp','Đã hiểu',0,false,'gold')+'</div></div>'+
    '<div class="visitActions">'+actions+'</div>'+
    '<button data-farm="visitFull" aria-label="Ẩn điều khiển" aria-pressed="false">'+glyph('expand')+'</button>','',
    button('friends',glyph('back')+'Về')+'<div class="visitWho"><b class="visitSpecies">'+caption+'</b></div><div class="visitNav">'+nav+'</div>'+help+
@@ -101,7 +105,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
   if(op==='visitHelp'){
    const tip=popup.querySelector('#visitTip');
    tip.hidden=!tip.hidden;
-   popup.querySelector('[data-farm=visitHelp]').setAttribute('aria-expanded',String(!tip.hidden));return
+   popup.querySelector(tip.hidden?'.visitNav~[data-farm=visitHelp],[data-farm=visitHelp]':'#visitTip button').focus();return
   }
   if(op==='visitFull'){
    const full=popup.querySelector('.visitStage').classList.toggle('full');
