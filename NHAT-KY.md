@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 25/12/2026 · Gói nạp kim cương và thanh toán trong game (PR 63)
+
+Chủ game nhắn "nghiên cứu và thêm các gói nạp cho tôi, thanh toán ingame, lên sẵn hết cho tôi".
+
+- **Cửa hàng nạp** (`topup-shop.js`): bấm số kim cương ở sảnh để mở. Có Gói tân thủ 20.000 đ, Thẻ tháng 49.000 đ và 6 gói từ 10.000 đ đến 500.000 đ, lần đầu mua mỗi gói được gấp đôi. Đổi kim cương ra vàng ngay trong đó.
+- **Thanh toán** bằng mã VietQR vẽ ngay trong game (`vietqr.js`), quét bằng app ngân hàng hoặc MoMo. SePay báo tiền vào, máy chủ (`worker/topup.js`) tìm mã đơn rồi cộng quà. Thoát game sau khi chuyển vẫn nhận được. SePay gửi lại nhiều lần cũng chỉ cộng một lần.
+- **Trang admin** có mục **Nạp tiền**: tài khoản nhận tiền, khóa SePay, mở và ngừng bán, doanh thu, đơn hàng, khoản chuyển cần xem. Giá và quà từng gói sửa ở **Con số**.
+- **Đang tắt.** Người chơi chưa thấy nút nạp cho tới khi chủ game nhập tài khoản nhận tiền, nối SePay và bấm **Mở bán**. Cách làm ở README.
+- Kho dữ liệu thêm ba bảng mới (`0009_topup.sql`), không đụng bảng cũ.
+
+Đã kiểm tra: mua, nhận quà, nhận thẻ tháng, đổi vàng và xác nhận tay trên máy cục bộ với cuộc gọi SePay giả lập, ở 320, 390, 844 và 1366 px. Mã QR đọc lại đúng bằng jsQR. `topup.test.mjs`, lint, build:github, test:ui. Chưa kiểm tra: tiền thật, app ngân hàng thật và SePay thật.
 ## 26/12/2026 · Vườn Hộ Vệ: quái phản ứng thật khi trúng đòn, cắn cây và gục ngã (PR 62)
 
 Chủ game nhắn "làm thêm hiệu ứng tương tác khi bắn trúng quái,... quái ăn... làm hiệu ứng tương tác thật hơn". Chỉ hình ảnh thay đổi, sát thương, tốc độ và độ khó giữ nguyên.

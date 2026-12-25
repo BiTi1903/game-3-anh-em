@@ -236,6 +236,24 @@ dialog form .end{margin-top:16px}
 .ownedList button{font-size:14px;padding:4px 10px}
 .ownedList button.marked{background:#fff1ee;color:var(--coral);border-color:var(--coral);text-decoration:line-through}
 
+/* Money from players */
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tillState .row h2,.tillState .row p{margin:0}
+.tillState .row>button{flex:none;min-width:120px}
+.tillSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.tillSteps li{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border-radius:12px;background:var(--sky);font-size:14px;font-weight:700;line-height:1.3;color:var(--soft)}
+.tillSteps li:before{position:static;flex:none;background:#fff;color:var(--ink)}
+.tillSteps .ok{background:#dcf3e6;color:#0f573b}
+.tillSteps .ok:before{display:none}
+.tillSteps li .icon{width:20px}
+#till .row{margin-top:16px}
+#bankNote{margin-top:6px}
+.tillKey{flex-wrap:wrap;margin:8px 0 0}
+.tillKey small{flex:1 1 160px}
+#topupPacks{margin-top:14px}
+.tillOrders .pager{margin-bottom:0}
+@media(max-width:600px){.tillSteps{grid-template-columns:repeat(2,minmax(0,1fr))}.tillState .row{flex-wrap:wrap}.tillState .row>button{width:100%}}
+
 /* History and the review before publishing */
 .segments{display:flex;gap:4px;padding:4px;background:var(--sky);margin:16px 0 6px;border-radius:14px}
 .segments button{flex:1;white-space:nowrap;padding:6px;border-color:transparent;background:transparent}
@@ -261,7 +279,7 @@ dialog::backdrop{background:#142d5680}
 }
 @media(max-width:800px){
  .layout{display:block}
- aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ aside{height:auto;position:static;padding:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
  aside .brand,aside>a{display:none}
  aside nav{display:contents}
  nav button{flex-direction:column;justify-content:center;font-size:clamp(11px,3vw,14px);padding:5px 2px;gap:2px;line-height:1.2;min-height:58px;white-space:normal;text-align:center}
@@ -277,7 +295,7 @@ dialog::backdrop{background:#142d5680}
  header #actions{margin-left:auto}
 }
 @media(min-width:640px) and (max-width:800px){
- aside{grid-template-columns:repeat(10,minmax(0,1fr))}
+ aside{grid-template-columns:repeat(11,minmax(0,1fr))}
  nav button{font-size:11px}
 }
 @media(max-width:600px){

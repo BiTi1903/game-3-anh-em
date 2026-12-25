@@ -54,7 +54,7 @@ let baseline,session='',rev=0,dirty=false,status='',inFlight,timer,last='',cache
 // The settings revision behind actions kept from an earlier visit.
 let playedRev=null;
 export function roomHeaders(op){
- return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat')?{'X-Game-Session':session}:{}
+ return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat'||op==='topup')?{'X-Game-Session':session}:{}
 }
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
@@ -290,8 +290,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   rev=version;
   save();update('Đã tự động nhận thưởng trên máy chủ');
   // A gift from the owner arrives the same way as the pay of a match.
-  const gift=/^(admin|gift):/.test(payment.match||'');
-  window.dispatchEvent(new CustomEvent(gift?'giftpaid':'battlepaid',{detail:payment.delta}));
+  const [from]=(payment.match||'').split(':');
+  window.dispatchEvent(new CustomEvent({admin:'giftpaid',gift:'giftpaid',topup:'topuppaid'}[from]||'battlepaid',{detail:payment.delta}));
   return true
  }
  function reconcile(){
@@ -465,6 +465,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();upload()}else resumeSync()});
  update(status);if(conflict){autoRecover=true;setTimeout(()=>checkLatest(true),50)}else if(dirty)timer=setTimeout(upload,400);
  return {save,reconcile,onExpired,resume:lobbySync,
+  // What was just bought: from its receipt, or with the whole save once home.
+  received:async()=>await reconcile()||checkLatest(),
   async beforePayment(){
    await flush();
    if(expired)throw Object.assign(Error('Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.'),{status:401});

@@ -7,6 +7,7 @@ import {looks,parts as lookParts} from '../public/look.js';
 import {applyPatch,detail,fishCatalog,limits,nestCatalog,petCatalog,resources,revert,tankSize} from './player-edit.js';
 import {nameSql,namePattern} from './names.js';
 import {stats} from './stats.js';
+import {topupAdmin} from './topup.js';
 
 const encoder=new TextEncoder();
 const bytes=hex=>Uint8Array.from(hex.match(/../g),b=>parseInt(b,16));
@@ -225,6 +226,7 @@ export async function admin(req,db,release){
  if(p.op==='players')return listPlayers(db,p);
  if(p.op==='stats')return answer(await stats(db));
  if(p.op==='gift')return gift(db,device,p);
+ if(typeof p.op==='string'&&p.op.startsWith('topup'))return topupAdmin(db,device,p);
  if(p.op==='player'||p.op==='edit'||p.op==='resetCode'||p.op==='undoPlayer'){
   if(!identifier(p.id))return invalid();
   const row=await db.prepare(playerQuery).bind(p.id).first();
