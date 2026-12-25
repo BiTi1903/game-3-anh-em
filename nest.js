@@ -1,21 +1,21 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=8c9e1f82ed54';
-import {gameDate} from './clock.js?v=8c9e1f82ed54';
-import {photoURL,releasePhoto} from './photo-export.js?v=8c9e1f82ed54';
-import {petNames} from './pet-names.js?v=8c9e1f82ed54';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=8c9e1f82ed54';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=8c9e1f82ed54';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=8c9e1f82ed54';
-import {ranks,rankOpen} from './nest-vip.js?v=8c9e1f82ed54';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=8c9e1f82ed54';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=8c9e1f82ed54';
-import * as view from './nest-view.js?v=8c9e1f82ed54';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=8c9e1f82ed54';
-import {nestScene} from './nest-scene.js?v=8c9e1f82ed54';
-import {outings,outingHTML} from './nest-outing.js?v=8c9e1f82ed54';
-import {canRide,canAct} from './nest-play.js?v=8c9e1f82ed54';
-import {airWords,partOf,skyOf} from './nest-weather.js?v=8c9e1f82ed54';
-import {neighbourhood} from './nest-neighbours.js?v=8c9e1f82ed54';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=8c9e1f82ed54';
+import {knownFriends,rememberFriend} from './known-friends.js?v=41085aa81d43';
+import {gameDate} from './clock.js?v=41085aa81d43';
+import {photoURL,releasePhoto} from './photo-export.js?v=41085aa81d43';
+import {petNames} from './pet-names.js?v=41085aa81d43';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=41085aa81d43';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=41085aa81d43';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=41085aa81d43';
+import {ranks,rankOpen} from './nest-vip.js?v=41085aa81d43';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=41085aa81d43';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=41085aa81d43';
+import * as view from './nest-view.js?v=41085aa81d43';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=41085aa81d43';
+import {nestScene} from './nest-scene.js?v=41085aa81d43';
+import {outings,outingHTML} from './nest-outing.js?v=41085aa81d43';
+import {canRide,canAct} from './nest-play.js?v=41085aa81d43';
+import {airWords,partOf,skyOf} from './nest-weather.js?v=41085aa81d43';
+import {neighbourhood} from './nest-neighbours.js?v=41085aa81d43';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=41085aa81d43';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -191,9 +191,11 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   }
   return mark&&scene.screen(mark.x,mark.y,mark.z)
  }
- const teach=chapter=>{if(!state.guide.includes(chapter))guide.start(chapter)};
+ // Work and lessons get a clear day, unless the player has chosen the sky.
+ const easy=()=>{scene.calm(mode!=='walk'||guide.on==='home');skyline()};
+ const teach=chapter=>{if(!state.guide.includes(chapter)){guide.start(chapter);easy();side()}};
  function taught(chapter){
-  tone('bloomWin');if(!state.guide.includes(chapter)){state.guide.push(chapter);user.nest=state;save()}
+  easy();side();tone('bloomWin');if(!state.guide.includes(chapter)){state.guide.push(chapter);user.nest=state;save()}
   if(chapter==='home')nextDoor()
  }
  // Panels leave the middle of the home in the middle of what is left.
@@ -236,7 +238,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   drop();outing.cut();const from=mode;mode=next;want='';box.dataset.mode=mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===tool))tool='room';
-  const live=mode==='walk';scene.calm(!live);scene.sideBy(live);skyline();
+  const live=mode==='walk';easy();scene.sideBy(live);
   if(live){
    scene.set({out:false});scene.grid(false);
    if(!scene.hero)arrive();
@@ -799,7 +801,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   views(){open=!open;tone('more');side()},endErase(){tool='room';tone('back');drawer()},shelves(){query=sieve='';openSheet('catalogue');tone('more')},
-  replay(){shut();guide.start(free()?'job':'home',true)},
+  replay(){shut();guide.start(free()?'job':'home',true);easy()},
   lack(){
    asked++;
    const lack=view.lackOf(judge(ctx.job,home));if(!lack.kind){openSheet('brief');return}
@@ -912,7 +914,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   // Lessons go on where they were left the next time. Seen again, they just end.
   if(guide?.on){
    const {on}=guide,again=state.guide.includes(on);guide.stop();shut();tone('back');
-   if(again)return true;
+   if(again){easy();side();return true}
    if(on==='job'){goHome();return true}
    onBack();return
   }
