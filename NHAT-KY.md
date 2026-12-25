@@ -25,6 +25,25 @@ Giao diện:
 
 Đã kiểm tra: lint, build, các bài test liên quan, bộ kiểm tra trên trình duyệt cho ba đảo, Tổ Ấm, Vườn Hộ Vệ, trang admin, ảnh chụp ở bốn cỡ màn. `check-ui.mjs` dừng ở nút Thêm của bếp trên màn rộng 320 px, `main` trước đó cũng dừng đúng chỗ này, các bước sau đều đạt khi bỏ qua bước đó. Chưa kiểm tra: điện thoại thật và tốc độ khung hình trên máy yếu khi mọi con vật cùng cử động.
 
+## 25/12/2026 · Trứng bí ẩn, mua đồ ngay trong Thời trang (PR 59)
+
+Chủ game nhắn "thêm mua trứng pet, trứng bí ẩn này nở ngẫu nhiên theo phẩm..., giá bạn cho tạm, tôi sửa admin. 1 ngày mua bnh đó, làm nv bnh đó thì có..." và "bỏ cửa hàng đi, thời trang mua trực tiếp".
+
+Trứng bí ẩn:
+
+- Thẻ nằm ở đầu tab **Ấp trứng** của Đảo Pet, hiện khi đã có Pet đầu tiên. Mở ra là có ngay một Pet mới, không cần Pet bố mẹ, điểm vườn hay chờ ấp, và không trùng bé đã có. Phẩm nào đủ bé rồi thì trứng đổi thành sao.
+- Số tạm: 1.000 vàng một quả, mỗi ngày mua 3 quả, xong 5 nhiệm vụ trong ngày được tặng 1 quả. Tỉ lệ Thường 35%, Hiếm 38%, Sử thi 18%, Huyền thoại 7%, Thần thoại 2%. Đủ bé thì nhận 10, 15, 25, 50, 120 sao. Tất cả sửa trong admin, **Con số → Đảo Pet → Trứng bí ẩn**.
+- Nút **?** mở bảng nói tác dụng, tỉ lệ, số bé còn thiếu của từng phẩm và cách kiếm. Quà trứng cũng có một dòng trong **Nhiệm vụ hôm nay**. Sổ giải thích có thêm mục Trứng bí ẩn.
+- Trứng được trừ, Pet được lưu trước khi hoạt ảnh nở chạy, nên thoát giữa chừng không mất gì. Máy chủ tự rút lại phẩm, kiểm tra vàng, giới hạn ngày và số nhiệm vụ.
+
+Thời trang:
+
+- Bỏ màn Cửa hàng trang phục, nút Cửa hàng ở sảnh và số vàng riêng của nó. Mua từng món hoặc cả bộ ngay trong **Thời trang**. Số vàng đang có hiện ở góc gương. Giá dùng hình đồng vàng thay cho chữ.
+- Bảng xác nhận mua bỏ dòng "Sau khi mua còn...".
+- Trong admin, công tắc Cửa hàng đổi tên thành **Mua bằng vàng**: tắt thì chưa mua được trang phục và Trứng bí ẩn. Tab Cửa hàng của Đảo San Hô giữ nguyên vì đó là chỗ mua cá.
+
+Đã kiểm tra: lint, toàn bộ test (thêm `mystery-egg.test.mjs`), test:ui, bài ba đảo, mua và mở trứng khi chơi trực tuyến trên máy chủ cục bộ, đổi giá trong admin rồi mua theo giá mới, ảnh chụp dọc, ngang và web. Chưa kiểm tra: điện thoại thật.
+
 ## 25/12/2026 · Sửa theo báo cáo review lần 2 (PR 58)
 
 Chủ game gửi báo cáo review và nhắn "chỗ nào hợp lý thì sửa hết". Mã quà và mật khẩu 6 số giữ nguyên như đã chốt ngày 24/12.

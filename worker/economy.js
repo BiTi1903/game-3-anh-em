@@ -10,6 +10,7 @@ import {gameDate} from '../public/clock.js';
 import {levelOf} from '../public/experience.js';
 import {levelGifts} from '../public/journey.js';
 import {guns,purse} from '../public/shop-numbers.js';
+import {eggBill} from '../public/mystery-egg.js';
 
 function cost(hero,key,prices){
  if(typeof key!=='string')return 0;
@@ -81,6 +82,9 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  const nestDebit=validNest(next,prev);
  if(nestDebit===false)return false;
  debit+=nestDebit;
+ const eggDebit=eggBill(next,prev);
+ if(eggDebit===null)return false;
+ debit+=eggDebit;
  if([['daily','date'],['guard','day'],['nest','day'],['nest','order']].some(([part,key])=>!validDay(next[part]?.[key],prev?.[part]?.[key],now)))return false;
  // Gifts for reaching a level are taken in order, each one once.
  const gifts=next.levelGift??0,taken=prev?.levelGift??0;

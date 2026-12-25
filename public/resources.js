@@ -1,6 +1,6 @@
 // Shared prices, balances and rewards. Keep the same pictogram in every map: an
 // amount is a picture and a number, and only the help pages spell the word out.
-const labels={pearl:'ngọc',shell:'vỏ ốc',star:'sao',food:'phần ăn',feed:'cám viên',feed1:'cám rau',feed2:'cám tảo',feed3:'cám rồng',seed:'hạt hiếm',water:'lượt tưới',coin:'vàng',honey:'mật'};
+const labels={pearl:'ngọc',shell:'vỏ ốc',star:'sao',food:'phần ăn',feed:'cám viên',feed1:'cám rau',feed2:'cám tảo',feed3:'cám rồng',seed:'hạt hiếm',water:'lượt tưới',coin:'vàng',honey:'mật',egg:'trứng bí ẩn'};
 const chip=(type,value,unit)=>'<span class="resource r-'+type+'" title="'+unit+'" aria-label="'+(value===''?unit:value+' '+unit)+'">'+
  '<i aria-hidden="true"></i>'+value+unseen((value===''?'':' ')+unit)+'</span>';
 // Words that a screen reader, a search or a copy still finds, never on screen.

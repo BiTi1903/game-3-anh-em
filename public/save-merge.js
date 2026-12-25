@@ -1,3 +1,4 @@
+import {eggSpend,eggsMoved} from './mystery-egg.js';
 // Three-way reconciliation. Never copy a local snapshot over a newer server
 // revision. Interdependent balances, purchases and rewards travel together.
 const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime','giftClaims','journey','levelGift','guard','guardBest','guardBestTime','nest'];
@@ -10,7 +11,10 @@ const changed=(a,b,keys)=>keys.some(k=>!same(a[k],b[k]));
 export function mergePartial(base,local,remote,steps=[]){
  if(!base||local.hero!==remote.hero||base.hero!==remote.hero)return null;
  const merged={...remote};
- const groups=[ledger,world,['name','heroNames','followName'],['look','handStyle']];
+ // Mystery eggs are paid from the purse and kept in the garden, so a copy that
+ // bought or earned one moves both together.
+ const joined=eggsMoved(local,base);
+ const groups=[...(joined?[[...ledger,...world]]:[ledger,world]),['name','heroNames','followName'],['look','handStyle']];
  const fields=new Set(Object.keys(base).concat(Object.keys(local),Object.keys(remote)));
  for(const group of groups)for(const k of group)fields.delete(k);
  for(const k of fields)if(!derived.has(k))groups.push([k]);
@@ -52,6 +56,10 @@ export function rescueCopies(backup,remote){
  for(const left of [[],ledger,world,[...ledger,...world]]){
   const local={...data};
   for(const k of left)if(Object.hasOwn(base,k))local[k]=base[k];else delete local[k];
+  // The gold of an egg goes back with it, and an egg that stays is still paid.
+  const spent=eggSpend(data,base),paid=left.includes('coins'),kept=!left.includes('farm');
+  if(spent&&paid===kept)local.coins+=kept?-spent:spent;
+  if(local.coins<0)continue;
   const merged=mergePartial(base,local,remote,left.includes('worldSeq')?[]:steps||[]);
   if(!merged||!changed(remote,merged.data,Object.keys(merged.data).filter(k=>!derived.has(k))))continue;
   if(!copies.some(c=>same(c.data,merged.data)))copies.push({data:merged.data,steps:merged.steps})

@@ -9,10 +9,6 @@
 #gate #firstFit .sheet{min-width:0}
 #gate .nameRow{flex-shrink:0}
 #modal #swatch10 .emptyFit{grid-column:1/-1;font:650 16px Nunito;padding:10px}
-#modal.storeView #categories10{display:none}
-#modal.storeView #types10{grid-template-columns:repeat(3,minmax(0,1fr))}
-#modal.storeView #swatch10{grid-template-columns:repeat(2,minmax(0,1fr))}
-#modal.storeView #swatch10 button{background:#f8ecf0;height:clamp(104px,26dvh,212px)}
 #modal .mirror canvas{object-fit:contain}
 #modal .mirror [data-room=play]{top:auto;bottom:4%}
 #modal .wardBuy svg{width:1.3em;height:1.3em}
@@ -136,7 +132,8 @@
 #modal.handWindow{border:0;background:#fff8ee;max-height:96dvh;width:min(96vw,954px);overflow:auto}
 #modal.handWindow .modal-head{background:var(--ui-fill);padding:6px 12px;gap:7px}
 #modal.handWindow h2{font-size:clamp(16px,3.8vw,23px)}
-.handGold{font:750 15px Nunito;color:#ffe49a;margin-left:auto;white-space:nowrap}
+.handGold{display:flex;align-items:center;gap:4px;font:750 15px Nunito;color:#ffe49a;margin-left:auto;white-space:nowrap}
+.handGold svg{width:1.35em;height:1.35em}
 #modal.handWindow .body{padding:8px;max-height:none}
 .handStudio{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.14fr);height:clamp(248px,calc(94dvh - 73px),520px);gap:10px;color:var(--ui-text)}
 .handStudio button{color:var(--ui-text);background:#fff;border-radius:13px;border:1px solid #d5c6ba;font:850 15px Nunito;line-height:1.1;min-height:34px;padding:5px}
@@ -240,8 +237,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #lobby button:active,#modal button:active{transform:scale(.96)}
 #lobby .yellow,#modal .yellow{background:#fcca41}
 #modal .modal-head{background:var(--ui-fill)}
-#modal.storeView .modal-head{background:#bc5d91}
-#modal.storeView #swatch10 button.set{outline:3px solid #ffbe26}
 
 /* Keep the social controls beside the character and the play controls below. */
 #lobby #onlineBar .friendsDrawer,#lobby #onlineBar .plazaCard{left:0;transform:none}

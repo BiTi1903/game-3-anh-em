@@ -17,7 +17,6 @@
 #modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
 #modal.closetView #types10 button{white-space:nowrap;height:39px;scroll-snap-align:center}
 #modal.custom10 #swatch10 button.set{outline:2px solid #ed9a15;outline-offset:-2px}
-#modal #swatch10 [data-room=outfits][data-state=sale] small:before{content:"";display:inline-block;width:7px;height:7px;background:#c27705;border-radius:2px;box-shadow:0 -3px 0 -1px #fff1c8,0 -4px 0 -1px #c27705;margin-right:3px}
 #modal.custom10 .mirror button[data-room=photo]{right:5px;bottom:5px;width:38px;height:38px;min-width:0;padding:6px;border-radius:50%}
 #modal.custom10 .mirror button[data-room=photo] svg{width:100%;height:100%}
 .photoEdit>small:empty{display:none}

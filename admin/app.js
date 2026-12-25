@@ -486,7 +486,7 @@ function paintLooks(){
 // Touching any colour starts a set of the owner's own from the one on screen.
 function ownLook(change){const {bar,end,soft,go,stars}=lookOf(draft.colors);draft.colors={id:'custom',bar,end,soft,go,stars:!!stars,...change};paintLooks()}
 function play(){
- $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div><label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets','store'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label></section>`).join('')}</div>`
+ $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div>${k==='store'?'<p>Tắt thì người chơi chưa mua được trang phục và Trứng bí ẩn. Vẫn thử đồ được.</p>':`<label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label>`}</section>`).join('')}</div>`
 }
 const pageSize=20;
 function pager(start,more){

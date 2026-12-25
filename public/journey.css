@@ -1,7 +1,6 @@
 /* Doors that open with the character level: lobby chip, locks and the panel. */
 #lobby[data-hold~=guns] #menu [data-act=guns],
 #lobby[data-hold~=ranks] #menu [data-act=ranks],
-#lobby[data-hold~=store] #shopGold,
 #lobby[data-hold~=cameraMenu] #soloCamera,
 #lobby[data-hold~=visits] .visitLobby{display:none}
 #hobbies .sealed img{filter:grayscale(.85) brightness(.92);opacity:.7}
@@ -39,7 +38,6 @@
 .gameShelf .lockedGame{background:var(--ui-chosen);color:var(--ui-text-soft)}
 .gameShelf .lockedGame i{opacity:.75}
 .gameShelf .moreGames{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:4px 0 0}
-@media(orientation:landscape) and (max-width:900px){#lobby[data-hold~=store] #dock{grid-template-columns:repeat(2,var(--slot))}}
 @media(orientation:landscape) and (max-height:480px){
  #prizes.newDoors[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
  .newDoors :is(.prizeHeader,.prizeList){grid-column:1/-1}

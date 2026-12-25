@@ -127,7 +127,7 @@ body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
 #modal .skyFarm .farmPopup .farmTools:not(.potTools)>button{width:100%;min-height:48px;margin:0;padding:6px 8px;border-radius:12px;font:850 14.5px/1.2 Nunito,sans-serif}
 #modal .skyFarm .farmPopup:has(.potExpansion)>button,#modal .skyFarm .farmPopup .potExpansion>button{flex:1 1 100%;box-sizing:border-box;width:100%;min-height:46px;margin:0;border-radius:12px}
 /* The answer of a long sheet stays in reach while the page scrolls. */
-#modal .skyFarm .farmPopup:has(>footer):not(:has(.buildPanel,.mealPlan,.seedGuide,.visitStage,.journeyBody,.petWords))>footer{position:sticky;bottom:-18px;z-index:3;box-sizing:border-box;width:calc(100% + 36px);margin:0 -18px -18px;padding:10px 18px 18px;background:var(--sheet)}
+#modal .skyFarm .farmPopup:has(>footer):not(:has(.buildPanel,.mealPlan,.seedGuide,.visitStage,.journeyBody,.petWords,.mysteryGuide,.eggStage))>footer{position:sticky;bottom:-18px;z-index:3;box-sizing:border-box;width:calc(100% + 36px);margin:0 -18px -18px;padding:10px 18px 18px;background:var(--sheet)}
 #modal .skyFarm .farmPopup:not(:has(.seedGuide)) #farmTitle::before{position:absolute;top:7px;left:calc(50% - 16px);margin:0}
 @media(orientation:portrait) and (max-width:560px){#modal .skyFarm .farmPopup footer:has(>button:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}
  #modal .skyFarm .farmPopup:has(.legend) footer:has(>button:nth-child(3):last-child){display:grid;grid-template-columns:1fr 1fr}
@@ -154,6 +154,7 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
 /* Computers and large tablets: sheets use the width of the screen, and one row
    of controls has one height. */
 @media(min-width:900px) and (min-height:470px){
+ #modal .skyFarm .farmPopup[open]:has(.mysteryGuide){width:min(94vw,640px)}
  #tableGames .lagoon dialog.reefBook:has(.reefNav){width:min(94vw,980px)}
  #tableGames .lagoon dialog.reefHelp{width:min(94vw,860px)}
  .lagoon .reefHelp .legend,#modal .skyFarm .farmPopup .legend{grid-template-columns:repeat(2,minmax(0,1fr))}
