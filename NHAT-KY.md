@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: xem trước mọi món trong nhà trước khi mua, ảnh mới
+
+Chủ game nhắn "khi chỉnh sửa giao diện nhà, trang trí... khi ấn vào, cái nào đang có thì hiển thị xem trước để người dùng biết hiệu ứng đồ sắp mua" và "sửa lại ảnh của tổ ấm, lấy tổ ấm xịn nhất".
+
+- **Đồ trang trí**: chạm món nào cũng thấy ngay trong nhà, kể cả món chưa đủ cấp, món trong Kho báu và lúc nhà đã đầy. Bảng ghi tác dụng: điểm cộng thật, phòng vừa đủ đồ, ngồi, nằm, phát nhạc, sáng khi trời tối. Đèn tự chuyển sang buổi tối để thấy ánh sáng. Ghế và giường có nút **Ngồi thử**, **Nằm thử**, nhạc cụ có **Nghe thử**.
+- **Giấy dán, sàn, cửa, mái, mặt đất**: chạm một mẫu là căn nhà khoác lên ngay, có nhãn **Đang xem thử** và số điểm cộng. Chạm tường hay phòng khác thì thử ở chỗ đó. Mua xong mẫu ở lại đúng chỗ vừa thử. Mẫu đã có thì bấm **Dán phòng này**. Bản thiết kế, điểm và bản lưu không đổi khi mới xem thử.
+- **Kho báu**: chạm hình có dấu con mắt để xem thử món hiếm trong nhà. Món chưa mở hiện rõ hình thay cho bóng đen.
+- **Ảnh Tổ Ấm** (`art/nest-house.webp`) là cung điện mái vòm vàng trên mây, dựng từ đồ cấp cao nhất trong game.
+
+Đã kiểm tra: lint, build:github, bài trình duyệt của Tổ Ấm ở sáu cỡ màn, ảnh chụp trên máy tính và điện thoại. Chưa kiểm tra: điện thoại thật.
+
 ## 25/12/2026 · Sửa lỗi kết nối khi mở game trên iPhone, iPad (PR 61)
 
 Chủ game nhắn "Ios bị lỗi kết nối", ở màn hình đầu tiên khi mở link bằng Safari. Mạng và máy chủ không lỗi, có hai chỗ Safari không chạy được:
