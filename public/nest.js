@@ -457,7 +457,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
      if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(floorKey().slice(1)),paper:0,face:outside()})}
      else if(tool==='tile')layFloor(home,f,area,Number(floorKey().slice(1)));
      else if(!layWall(home,f,run,0))return;
-     built('homes')
+     built('barn')
     }}
   }
   // The colour most outer walls have now, so that an extension matches.

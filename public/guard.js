@@ -387,7 +387,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   const digTool=find('[data-tool=dig]'),starTool=find('[data-tool=star]'),petTool=find('[data-do=pet]');
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const view={time:0,dt:0,still,guards:watch,cells:null,cursor:null,ghost:null,lead:null};
-  let tool=null,last=0,due=0,hintUntil=0,marks='',cardKey='',quiet=0,drag=null,shown='';
+  let tool=null,last=0,due=0,hintUntil=0,marks='',cardKey='',drag=null,shown='';
   const set=(el,key,v)=>{if(el[key]!==v)el[key]=v};
   function say(text,time=2.6){hint.textContent=text;hintUntil=g.time+time}
   function shout(text){cry.textContent=text;cry.classList.remove('go');void cry.offsetWidth;cry.classList.add('go')}
@@ -467,33 +467,40 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    if(g.wind?.way)return g.wind.way>0?'Gió xuôi · Quái nhanh hơn':'Gió ngược · Quái chậm hơn';
    return ''
   }
-  const notes={plant:'sow',star:'improve',dig:'replant',guard:'harvest',pet:'pet',drop:'pickup'};
+  // Most events sound the same every time. The rest are answered in hear().
+  const notes={
+   plant:'g.plant',dig:'fx:dig',star:'g.star',sun:'g.sun',boost:'g.boost',drop:'g.drop',card:'g.card',reborn:'g.reborn',shelter:'g.shield',
+   flame:'g.fire',blaze:'g.blaze',spikes:'g.thorn',thorns:'g.thorn',wind:'g.wind',beam:'g.beam',meteor:'g.boom',claw:'g.wind',heal:'g.heal',sleep:'g.sleep',roll:'g.roll',
+   clink:'g.clink',break:'g.break',hide:'g.shell',pop:'g.balloon',bite:'g.bite',eaten:'g.eaten',jump:'g.jump',smash:'g.stomp',mud:'g.mud',hex:'g.hex',medic:'g.medic',cure:'g.medic',dropoff:'g.kite',steal:'g.monkey',angry:'g.bear',
+   wave:'g.wave',portal:'g.portal',tide:'g.tide',ebb:'g.ebb',gale:'g.gale',erupt:'g.erupt',bolt:'g.bolt',honey:'g.honey',ink:'g.ink',frost:'g.freeze',snatch:'g.snatch',oops:'g.oops',guard:'g.dash',return:'g.back',combo:'g.combo'
+  };
+  const struck={frost:'g.cold',corn:'g.corn',bounce:'g.grape',homing:'g.starhit',roll:'g.whack'};
+  let thrown=0;
   function hear(e){
-   if(e.type==='down'&&g.mode==='whack')tone(660,.06,990,.03);
-   else if(e.type==='sun')tone(988,.07,1319,.026);
-   else if(e.type==='boom'||e.type==='smash'){tone('bomb')}
-   else if(e.type==='hit'){if(g.time-quiet>.13){quiet=g.time;tone(330,.045,230,.016,'triangle')}}
-   else if(e.type==='eaten')tone(240,.16,120,.04,'triangle');
+   if(e.type==='hit')tone(struck[e.shot]||'g.hit');
+   else if(e.type==='boom')tone(e.small?'g.burst':'g.boom');
+   else if(e.type==='down')tone(e.boss?'bossdown:'+g.world:g.mode==='whack'?'g.whack':foes[e.key]?.big?'g.bigdown':['slime','mini'].includes(e.key)?'g.slime':'g.down');
    else if(e.type==='pet')tone('pet:play',plan.pet.id,5);
-   else if(e.type==='boost')tone('unlock');
-   else if(e.type==='big'){tone('arenaEnd');shout(g.mode==='boss'?bosses[g.world].name+' đã tới!':'Đợt lớn đang tới!')}
-   else if(e.type==='guard'){tone(notes.guard);say('Pet đã lao ra cứu làn. Làn này không còn ai canh'+(offRoad(g.mode)?'.':', màn này mất một sao.'),4)}
-   else if(e.type==='drop'){tone(notes.drop);say('Nhận một giọt sao. Dùng cho cây bạn cần nhất.')}
-   else if(e.type==='omen'){tone(392,.16,784,.04);say(bosses[g.world].name+' đang nhắm các ô đỏ!'+(paired()&&!g.charge?' Dùng Pet che chở cặp cây.':''),rule.warn)}
-   else if(e.type==='shelter'){if(g.time-quiet>.05){quiet=g.time;tone('pet:play',plan.pet.id,5)}}
-   else if(e.type==='portal')tone(392,.3,196,.035);
-   else if(e.type==='combo'){const c=combos[e.combo];tone('unlock');say(c.name+': '+comboWords[c.key]+' '+c.value+'%',4)}
+   else if(e.type==='big')tone(g.mode==='boss'?'boss:'+g.world:'g.big');
+   else if(e.type==='omen')tone('omen:'+g.world);
+   else if(e.type==='honey'&&e.ice)tone('g.cold');
+   else if(notes[e.type])tone(notes[e.type]);
+   if(e.type==='big')shout(g.mode==='boss'?bosses[g.world].name+' đã tới!':'Đợt lớn đang tới!');
+   else if(e.type==='guard')say('Pet đã lao ra cứu làn. Làn này không còn ai canh'+(offRoad(g.mode)?'.':', màn này mất một sao.'),4);
+   else if(e.type==='drop')say('Nhận một giọt sao. Dùng cho cây bạn cần nhất.');
+   else if(e.type==='omen')say(bosses[g.world].name+' đang nhắm các ô đỏ!'+(paired()&&!g.charge?' Dùng Pet che chở cặp cây.':''),rule.warn);
+   else if(e.type==='combo'){const c=combos[e.combo];say(c.name+': '+comboWords[c.key]+' '+c.value+'%',4)}
    else if(e.type==='steal'){if(!g.told){g.told=true;say('Khỉ đang trộm nắng! Hạ nó để lấy lại.')}}
    else if(e.type==='angry')say('Gấu tỉnh giấc và lao tới!');
-   else if(e.type==='erupt'){if(g.time-quiet>.05){quiet=g.time;tone('bomb')}}
-   else if(e.type==='bolt')tone(120,.2,60,.05,'sawtooth');
-   else if(e.type==='tide')tone(300,.5,150,.03);
-   else if(e.type==='gale')tone(520,.5,300,.02);
-   else if(e.type==='snatch'){tone(240,.16,120,.04,'triangle');hintUntil=0}
-   else if(e.type==='oops'){tone('error');say('Ôi, đó là Thỏ Con! Mất một củ.')}
-   else if(e.type==='return'){tone(notes.guard);say('Pet canh làn đã quay lại.')}
-   else if(e.type==='reborn')say('Quả phượng đã hồi sinh');
-   else if(notes[e.type])tone(notes[e.type])
+   else if(e.type==='snatch')hintUntil=0;
+   else if(e.type==='oops')say('Ôi, đó là Thỏ Con! Mất một củ.');
+   else if(e.type==='return')say('Pet canh làn đã quay lại.');
+   else if(e.type==='reborn')say('Quả phượng đã hồi sinh')
+  }
+  // Seeds that just left a plant. The rules give shots rising numbers.
+  function hearShots(){
+   let newest=thrown;for(const b of g.shots)newest=Math.max(newest,b.id);
+   if(newest>thrown){thrown=newest;tone('g.throw')}
   }
   function redraw(){
    const key=g.marks.join('');
@@ -512,7 +519,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    // A boss that takes aim is always shown at normal speed.
    for(let left=dt*(double&&!g.omens.length?2:1);left>0&&g.state==='playing';left-=1/30)tick(g,Math.min(left,1/30));
    for(const e of g.events){art.notice(e,g,still);hear(e)}
-   g.events.length=0;
+   g.events.length=0;hearShots();
    panel();paint(dt);
    if(g.state==='choosing'){cancelAnimationFrame(frame);offer()}
    else if(g.state!=='playing'){cancelAnimationFrame(frame);finish()}
@@ -581,7 +588,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    // A new plant joins the team by itself while there is room.
    if(gift.plant!==null&&state.team.length<slots(state)){user.guard.team.push(gift.plant);state=guardState(user.guard)}
    save();refresh?.();
-   tone(won||gift.best?'arenaWin':'arenaEnd');
+   tone(won||gift.best?'g.win':'g.lose');
    const paid=[gift.coins?'<span>+'+money(gift.coins)+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
    const more=won&&Number.isInteger(plan.level)&&!offRoad(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
    const swap=!won&&!plan.fixed&&g.mode!=='endless'&&state.wins.length>0;

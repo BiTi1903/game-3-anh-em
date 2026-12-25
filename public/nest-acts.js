@@ -2,7 +2,7 @@ import {items,styles,rooms,cosy} from './nest-data.js';
 import {money} from './format.js';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
-const sounds={piano:'gardenUnlock',grand:'bloomWin',guitar:'join',drums:'rack',recorder:'musicOn',radio:'musicOn',arcade:'nextMaze',swing:'zoom',fountain:'water'};
+const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
 // The one thing worth trying before paying: light, a seat, a bed or a tune.
 export function demoOf(id){

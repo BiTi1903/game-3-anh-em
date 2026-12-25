@@ -8,6 +8,7 @@ import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
 const code=names=>new RegExp('^(pack-)?('+names+')\\.js$');
 const rules=[
  ['clips',/^clips\//],
+ ['sound',/^art\/sound\//],
  ['outfit',/^art\/(fabric\/|fitting-|runway-|(atelier|brocade|gala|island-silk|legends|pet-weave|roses|wisteria)\.)/],
  ['outfit',code('atelier|closet|couture|doll|fabric|fashion-scenes|festival|finery|gala|legends|moon-fashion|outfit-sets|runway|voyage|wardrobe[a-z-]*|wedding')],
  ['hero',/^art\/portraits\./],
@@ -72,7 +73,7 @@ export async function packAssets(dir,revision){
   const [,stem,ext]=/([\w-]+)\.(\w+)$/.exec(name),start=stem.split('-')[0]+'-';
   return text.includes(stem+'.'+ext)||["'","\"","`"].some(q=>text.includes(q+stem+q))||text.includes('art/'+start)
  }
- const art=names.filter(name=>/^art\/(model|fabric)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
+ const art=names.filter(name=>/^art\/(model|fabric|sound)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
   /^(art|app)\/[\w-]+\.(webp|svg|png|woff2|mp3)$/.test(name)&&used(name));
  const groups={basic:[]};
  let files=0,bytes=0;
