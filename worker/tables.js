@@ -6,7 +6,7 @@ export const tableLife=86400000;
 export async function seat(db,uid,op){
  if(op!=='create'&&op!=='join')return {};
  const name=await nameOf(db,uid);
- return name?{self:{uid,name}}:{refused:error('Đăng nhập để chơi PvP.',401)}
+ return name?{self:{uid,name,in:Date.now()}}:{refused:error('Đăng nhập để chơi PvP.',401)}
 }
 export async function openTable(db,sql,{kind,uid,state,now,makeCode,view}){
  await db.prepare('DELETE FROM duels WHERE kind=? AND touched<?').bind(kind,now-tableLife).run();

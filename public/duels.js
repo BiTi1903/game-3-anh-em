@@ -8,6 +8,7 @@ import {aquarium} from './aquarium.js';
 import {petLevel} from './farm.js';
 import {places} from './places.js';
 import {money,decimal} from './format.js';
+import {kickButton,sure} from './kick.js';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -214,7 +215,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    (s.local?'':'<canvas class="duelAvatar" data-seat="'+i+'" aria-hidden="true" width="144" height="144"></canvas>')+
    '<b>'+(i?'○':'✕')+'</b><span>'+esc(q.name)+'</span><small>'+
    (s.ready[i]&&!s.start?'✓':!s.local&&i===s.me?'Bạn':'')+'</small></div>'
-  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s));
+  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s)+
+   (!s.local&&!s.me&&s.players[1]&&!playing&&!s.left?kickButton('data-pvp="kick"',esc(s.players[1].name)):''));
   if(!s.local)showPlayers(s.players);
   board.classList.toggle('turn',!!playing&&(s.local||s.turn===s.me));
   s.board.forEach((v,i)=>{
@@ -336,6 +338,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const op=b.dataset.pvp,v=b.dataset.val;
   if(op==='move'&&e.detail)return;
   if(op!=='move')tone(op);
+  if(op==='kick')return sure(b)&&send('kick',{who:b.dataset.name});
   if(op==='rule'){
    blockBoth=v==='1';
    for(const el of document.querySelectorAll('.caroRules button'))el.setAttribute('aria-pressed',String(el===b));

@@ -5,6 +5,7 @@ export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
  reef:['Ngắm cá nào!','Đến giờ ăn!','Cá đẹp quá!'],
+ nest:['Ghé nhà mình nhé!','Nhà đẹp quá!','Đang trang trí nè'],
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
  battle:['Theo mình!','Yểm trợ!','Bắn hay!'],
  maze:['Lối này!','Chờ mình!','Thấy cửa rồi!'],
@@ -25,7 +26,7 @@ export function chatCursor(){
  }
 }
 
-const slots={tableGames:'.felt header,.pool header',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
+const slots={tableGames:'.felt header,.pool header,.nsTalk',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" fill="none">'+path+'</svg>';
 export const channelArt={
  lobby:icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>'),
@@ -48,7 +49,7 @@ export function switchDraft(input,drafts,{key,hint,room}){
  input.placeholder=hint;
  return prev!==key
 }
-export function bootGameChat({user,offline,send,markRead,enter,tone,accept,currentRoom,displayName,lobbyOpen}){
+export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,older,currentRoom,displayName,lobbyOpen}){
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
@@ -70,8 +71,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  document.body.append(panel,pop);
  const $=s=>panel.querySelector(s),feed=$('.gcFeed'),input=$('input'),mute=$('.gcMute');
  const drafts=new Map();
- let game='',quiet=false,hideTimer,history=[],me='',pending=false;
- try{quiet=localStorage.getItem('anh3.quietChat')==='1'}catch{}
+ let game='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false;
  function muteState(){
   mute.setAttribute('aria-pressed',String(quiet));
   mute.title=quiet?'Hiện thông báo chat':'Ẩn thông báo chat';
@@ -79,8 +79,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  }
  muteState();
  mute.onclick=()=>{
-  quiet=!quiet;muteState();
-  try{localStorage.setItem('anh3.quietChat',quiet?'1':'0')}catch{}
+  quiet=user.quietChat=!quiet;muteState();save()
  };
  function popHost(){
   const openDialogs=[...document.querySelectorAll('dialog[open]')];
@@ -100,7 +99,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,5500)
  }
  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
- const render=chatFeed(feed,currentRoom,m=>{close();accept(m)});
+ const render=chatFeed(feed,currentRoom,m=>{close();accept(m)},older);
  const draw=force=>render(history,me,input.dataset.channel,force);
  const fit=fitChat(panel,()=>!panel.hidden,feed);
  function close(){
@@ -110,7 +109,7 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
  toggle.onclick=()=>{
   if(toggle.getAttribute('aria-expanded')==='true'){tone('chatClose');close();return}
   tone('chatOpen');panel.hidden=false;pop.hidden=true;
-  markRead(toggle.dataset.chat);fit();draw(true);
+  markRead();fit();draw(true);
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  };
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
@@ -159,7 +158,10 @@ export function bootGameChat({user,offline,send,markRead,enter,tone,accept,curre
   const root=farm||roots.find(el=>!el.hidden);
   const reef=root?.querySelector('.lagoon');
   const bar=farm?root.querySelector('header'):reef?reef.querySelector('header'):root?.querySelector(slots[root.id]);
-  const next=bar?(farm?'farm':reef?'reef':root.querySelector('.colorStage')?'color':root.id):'';
+  const nest=root?.querySelector(':scope>.nest');
+  // The home swaps its first page for the rooms inside its own frame.
+  if(nest)observer.observe(nest,{childList:true});
+  const next=bar?(farm?'farm':reef?'reef':nest?'nest':root.querySelector('.colorStage')?'color':root.id):'';
   // A modal dialog makes all siblings inert. Keep one feed and input,
   // moving them into its top layer while this map is active.
   const host=farm?modal:document.body;

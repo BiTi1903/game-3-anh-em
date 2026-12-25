@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR #65)
+
+Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên máy chủ hết", "thêm nút kick cho trưởng phòng", "xem lại chat phòng và chat sảnh khác nhau, đang trong phòng ko xem được chat sảnh. chat sảnh lưu luôn trong 12 tiếng", "out phòng là mn đều mất hết tn phòng đó" và "tổ ấm cũng chưa có chat".
+
+- **Chat sảnh** giữ tin 12 giờ trong bảng mới `lobby_chat` (`0010_lobby_chat.sql`), kéo lên để tải tin cũ. Trong phòng có hai thẻ **Phòng** và **Sảnh**, thẻ kia hiện số tin chưa đọc. Mỗi tin có giờ gửi.
+- **Chat phòng** không lưu lại. Máy chủ chỉ giữ tạm tối đa 10 phút để chuyển tin, người mới vào không thấy tin trước lúc vào, rời phòng là mất, đóng phòng là xóa. Hiểu câu "mn đều mất hết" là người rời phòng mất tin, người còn trong phòng vẫn thấy.
+- **Tổ Ấm** có nút chat ở góc phải, cạnh hoàn tác.
+- **Kick**: chủ phòng bấm hai lần để đưa một người ra khỏi phòng chơi, bếp, Tiến lên, Bida hoặc Caro. Không kick được giữa trận, vì rời trận bị tính điểm. Người bị kick chỉ vào lại được khi chủ phòng mời.
+- **Theo tài khoản**: cài đặt (âm thanh, nút bấm, góc nhìn, tắt thông báo chat, tắt loa), nhà bạn hay ghé, kỷ lục Vườn Hộ Vệ trong ngày và phòng khách quý Tổ Ấm đang làm dở. Lần đầu vào game sau bản này, máy đang dùng tự chuyển những thứ đó lên. Chỉ mức hình ảnh Thấp hoặc Cao ở lại từng máy.
+- Bỏ các dòng báo tự động lưu. Nút **Tài khoản** chỉ báo khi mất kết nối hoặc phải đăng nhập lại.
+- Thanh phòng của chủ phòng: bấm mã phòng để mời bạn, nhường chỗ cho nút Kick trên màn hình hẹp. Ba chỗ chữ dưới 12 px (`layout.css`, `topup.css`) lên 12 px.
+
+Đã kiểm tra: `social.test.mjs`, `account-settings.test.mjs` và toàn bộ test, lint, build:github, test:ui, bài trình duyệt của Tổ Ấm. Chơi thử hai tài khoản trên máy cục bộ ở khung dọc và ngang: chat hai thẻ, kick ở cả năm trò, đổi máy, mất mạng rồi có lại. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
 
 Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".

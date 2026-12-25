@@ -1,15 +1,17 @@
 import {turnMs} from '../public/turn-clock.js';
 import {rack,physics,strike,step,expireShot,placeCue} from '../public/pool-physics.js';
 import {answer,error,reader} from './responses.js';
+import {addKicked,isKicked,kickGone,kickLater,kickedOut,publicId} from './kick.js';
+import {closeChat} from './social.js';
 import {openTable,seat,tableCode,tableLife} from './tables.js';
 
 function view(code,s,uid,now){
  const me=s.players.findIndex(p=>p.uid===uid);
  return answer({code,me,now,until:s.until,seq:s.seq,pockets:s.pockets,players:s.players.map(p=>p.name),
-  game:s.game,shot:s.shot,again:s.again})
+  game:s.game,shot:s.shot,again:s.again,calm:!s.struck&&!s.shot||s.game.winner!=null})
 }
-function reset(players,pockets,seq=0){
- return {players,pockets,seq,channel:crypto.randomUUID(),game:rack(pockets),shot:null,again:[]}
+function reset(players,pockets,{seq=0,chat,channel,kicked}={}){
+ return {players,pockets,seq,chat:chat||channel||crypto.randomUUID(),channel:crypto.randomUUID(),kicked,game:rack(pockets),shot:null,again:[]}
 }
 export async function poolRoom(db,uid,d,makeCode){
  const now=Date.now(),sql=reader(db);
@@ -24,15 +26,25 @@ export async function poolRoom(db,uid,d,makeCode){
   let s=JSON.parse(row.state);
   const me=s.players.findIndex(p=>p.uid===uid);
   if(me<0){
+   if(await isKicked(s.kicked,uid))return error(kickedOut,403);
    if(d.op!=='join')return error('Bạn không ở bàn này.',403);
    if(s.players.length===2)return error('Bàn đã có hai người.',409);
    s.players.push(self)
   }else if(d.op==='leave'){
    if(s.players.length===1){
-    if(await sql("DELETE FROM duels WHERE code=? AND kind='pool' AND state=? RETURNING code",code,row.state))return answer({left:true});
+    if(await sql("DELETE FROM duels WHERE code=? AND kind='pool' AND state=? RETURNING code",code,row.state)){
+     await closeChat(db,'chat:pool:'+code+':'+(s.chat||s.channel));
+     return answer({left:true})
+    }
     continue
    }
-   s=reset([s.players[1-me]],s.pockets,s.seq)
+   s=reset([s.players[1-me]],s.pockets,s)
+  }else if(d.op==='kick'&&s.players.length===2&&!me){
+   const guest=s.players[1];
+   if(guest.name!==d.who)return error(kickGone,409);
+   // Once a ball is struck the frame counts, so it is played to its end.
+   if(s.struck&&s.game.winner==null)return error(kickLater,409);
+   s=reset([s.players[0]],s.pockets,{...s,kicked:addKicked(s.kicked,await publicId(guest.uid))})
   }else if(s.players.length===2&&s.game.winner==null&&s.until<=now&&now>=(s.shot?.until||0)){
    expireShot(s.game);s.shot=null
   }else if(d.op==='join'||d.op==='poll'){
@@ -45,7 +57,7 @@ export async function poolRoom(db,uid,d,makeCode){
     if(s.again.includes(me))return view(code,s,uid,now);
     s.again.push(me);
     if(s.again.length===2){
-     s={...reset(s.players,s.pockets,s.seq),channel:s.channel};
+     s={...reset(s.players,s.pockets,s),channel:s.channel};
      s.game.turn=1-g.winner
     }
    }else if(d.op==='strike'&&g.winner==null&&me===g.turn){
@@ -55,6 +67,7 @@ export async function poolRoom(db,uid,d,makeCode){
     // per shot, never per animation frame. Clients replay from the previous one.
     if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.hypot(dx,dy)>200||!strike(g,dx,dy))
      return error('Hướng hoặc lực đánh không hợp lệ.');
+    s.struck=true;
     let ticks=0;
     while(g.rolling&&ticks<960){physics(g);ticks++}
     if(g.rolling)return error('Thử đánh lại nhé.',409);

@@ -6,7 +6,8 @@ import {receiveTransfer,topup,topupOpen} from './topup.js';
 import {useNumbers} from './numbers.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
-import {roomChat,plazaRoom} from './social.js';
+import {roomChat,plazaRoom,closeChat} from './social.js';
+import {addKicked,kickGone,kickLater,kickedOut,publicId} from './kick.js';
 import {answer,error,limit,slots,reader} from './responses.js';
 import {handleProfile} from './profiles.js';
 import {kitchenRoom} from './pantry.js';
@@ -54,7 +55,7 @@ const controls=data=>[clamp(data.ctrl?.[0]),clamp(data.ctrl?.[1]),clamp(data.ctr
  // One release per sequence, duration in ms, yaw divided by pi, pitch in radians.
  ...(data.ctrl?.length>=12?[limit(data.ctrl[8],99999),limit(data.ctrl[9],2000),clamp(data.ctrl[10]),clamp(data.ctrl[11])]:[])];
 const player=(data,t,token)=>JSON.stringify({
- token,t,uid:data.uid,payout:data.payout===true||undefined,
+ token,t,uid:data.uid,in:data.in,kicked:data.kicked,payout:data.payout===true||undefined,
  activity:['caro','kitchen','pool','tienlen'].includes(data.activity?.kind)&&typeof data.activity.code==='string'&&/^[A-Z0-9]{6}$/.test(data.activity.code)?{kind:data.activity.kind,code:data.activity.code}:undefined,
  photo:photoState(data.photo),cafe:kitchen(data.cafe),maze:runner(data.maze),name:String(data.name||'Tân binh').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,14)||'Tân binh',
  hero:limit(data.hero,1),look:lookFor(limit(data.hero,1),data.look),gun:clean(data.gun,3,4),
@@ -111,7 +112,7 @@ function roomState(row,me,token,inputsOnly,knownRoster){
    players.push({id:i,ctrl:stale?[0,0,0,0,0,0]:seat.ctrl});
    return
   }
-  const {token:key,t,uid,roster,payout,...info}=seat;
+  const {token:key,t,uid,roster,payout,in:since,kicked,...info}=seat;
   delete info.island; // Older lobby seats may still contain avatar gestures.
   if(row.phase!=='lobby')delete info.cafe;
   else if(info.cafe&&(!inCafe||i===me))info.cafe=info.cafe.free?{active:true,free:true}:{active:true};
@@ -143,10 +144,13 @@ export async function room(req,db){
   const who=db.storage?JSON.parse(saved.data):saved;
   d.hero=who.hero;d.name=cleanName(db.storage?shownName(who):who.name,'Tân binh');d.uid=id
  }
- else delete d.uid;
+ // The seat fills these places from its own row, in the order it stores them.
+ else d.uid='';
+ delete d.kicked;
  const t=Date.now(),cut=t-50000,code=String(d.code||'').toUpperCase();
  const sql=reader(db);
  d.payout=d.payout===true&&!!db.batch&&!db.storage;
+ d.in=t;
  const token=d.uid?crypto.randomUUID():null;
  const profile=token?player(d,t,token):null;
  if(d.op==='create'){
@@ -161,6 +165,8 @@ export async function room(req,db){
  }
  if(!/^[A-Z0-9]{6}$/.test(code))return error('Mã phòng gồm 6 ký tự.');
  if(d.op==='join'){
+  const banned=await sql("SELECT 1 AS yes FROM rooms,json_each(rooms.p0,'$.kicked') WHERE rooms.code=? AND phase NOT IN ('kitchen','plaza','chat') AND json_extract(value,'$.id')=?",code,await publicId(d.uid));
+  if(banned)return error(kickedOut,403);
   // Guard the UPDATE itself so simultaneous joins cannot both claim a seat.
   const unique=slots.map(i=>" AND (json_extract(p"+i+",'$.uid') IS NOT ? OR json_extract(p"+i+",'$.t')<?)").join('');
   const checks=slots.flatMap(()=>[d.uid,cut]);
@@ -176,9 +182,25 @@ export async function room(req,db){
  const me=limit(d.me,4),key=String(d.token||'');
  if(!key||key.length!==36)return error(expired,403);
  const where=" WHERE phase!='kitchen' AND code=? AND touched>? AND json_extract(p"+me+",'$.token')=?";
+ // Tell someone who was removed why the room no longer answers.
+ const gone=async()=>me&&await sql("SELECT 1 AS yes FROM rooms,json_each(rooms.p0,'$.kicked') WHERE rooms.code=? AND json_extract(value,'$.token')=?",code,key)?
+  error(kickedOut,410):error(expired,404);
  if(d.op==='leave'){
+  const closed=!me&&await sql('SELECT host FROM rooms'+where,code,cut,key);
   await db.prepare((me?'UPDATE rooms SET p'+me+'=NULL':'DELETE FROM rooms')+where).bind(code,cut,key).run();
+  if(closed)await closeChat(db,'chat:arena:'+code+':'+await publicId(closed.host));
   return answer({ok:true})
+ }
+ if(d.op==='kick'){
+  if(me)return error('Chỉ chủ phòng mới kick được.',403);
+  const seat=limit(d.seat,4),row=await sql('SELECT * FROM rooms'+where,code,cut,key);
+  if(!row)return error(expired,404);
+  const guest=seat?JSON.parse(row['p'+seat]):null;
+  if(!guest||guest.name!==d.who)return error(kickGone,409);
+  const list=addKicked(JSON.parse(row.p0).kicked,{id:await publicId(guest.uid),token:guest.token});
+  // Never in the middle of a match or a race, where leaving costs points.
+  const kicked=await sql("UPDATE rooms SET p"+seat+"=NULL,p0=json_set(p0,'$.kicked',json(?))"+where+" AND phase='lobby' AND coalesce(json_extract(frame,'$.start'),0)=0 AND json_extract(p"+seat+",'$.token')=? RETURNING *",JSON.stringify(list),code,cut,key,guest.token);
+  return kicked?packet(kicked,0,key):error(kickLater,409)
  }
  if(d.op==='snap'){
   // While in the lobby frame holds either a race or the latest group portrait.
@@ -227,7 +249,7 @@ export async function room(req,db){
   const original=await sql("SELECT * FROM rooms"+where,code,cut,key);
   if(original&&original.phase==='lobby'&&!original.frame&&(me||original.arena===arena)){
    const seat=JSON.parse(original['p'+me]);
-   if(t-seat.t<12000&&player({...d,uid:seat.uid,hero:seat.hero,name:seat.name},seat.t,key)===original['p'+me])
+   if(t-seat.t<12000&&player({...d,uid:seat.uid,in:seat.in,kicked:seat.kicked,hero:seat.hero,name:seat.name},seat.t,key)===original['p'+me])
     return packet(original,me,key)
   }
  }
@@ -248,8 +270,9 @@ export async function room(req,db){
   fields.push(seat+"=json_set("+seat+",'$.t',?,'$.ctrl',json(?))");
   args.push(t,JSON.stringify(controls(d)))
  }else{
+  if(!me)d.kicked=0;
   const next=player(d,t,key);
-  const updatedSeat="json_set(?,'$.hero',json_extract("+seat+",'$.hero'),'$.uid',json_extract("+seat+",'$.uid'),'$.name',json_extract("+seat+",'$.name'))";
+  const updatedSeat="json_set(?,"+['hero','uid','name','in',...(me?[]:['kicked'])].map(k=>"'$."+k+"',json_extract("+seat+",'$."+k+"')").join(',')+")";
   args.push(next);
   if(!me&&d.op==='start'){
    // Guests may leave before the final frame or a retry arrives. Pin only the
@@ -286,7 +309,7 @@ export async function room(req,db){
  if(!row&&!me&&d.op==='finish'){
   row=await sql("SELECT * FROM rooms"+where+" AND phase='finished' AND round=?",code,cut,key,d.round??-1);
  }
- if(!row)return error(expired,404);
+ if(!row)return gone();
  if(row.phase==='lobby'&&row.frame&&d.op==='sync'){
   const duel=JSON.parse(row.frame);
   if(duel.duel&&duel.winner===null){

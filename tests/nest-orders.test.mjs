@@ -5,7 +5,7 @@ import {items,jobs,kinds,styles,skins,levels,walls,nestPay} from '../public/nest
 import {nestState,roomsOf,lotOf,validNest,encode,decode,hasSkin,addItem,setWall} from '../public/nest-rules.js';
 import {trouble} from '../public/nest-hands.js';
 import {everyday,ranks,vipJobs,ruleNames,rankOpen,ordersOf,orderOpen,starsOf} from '../public/nest-vip.js';
-import {judge,jobRoom,wishes,lent,levelOf,limitOf,newJobs,jobReady,jobOfDay,payOf,isVip,keepDraft,findDraft,forgetDraft,hasDraft} from '../public/nest-orders.js';
+import {judge,jobRoom,wishes,lent,levelOf,limitOf,newJobs,jobReady,jobOfDay,payOf,isVip,keepDraft,findDraft,forgetDraft,hasDraft,adoptDrafts} from '../public/nest-orders.js';
 import {skinCells,skinAcross,buildCells,across,needRow,brief,orders} from '../public/nest-view.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
@@ -98,23 +98,26 @@ test('The server only accepts a hard order that was open, and its finish only wi
  assert.equal(validNest(make(ready,nest=>nest.skins.push('w12')),ready),walls[12].price)
 });
 
-test('A half-done room waits on this device, one for each guest and player',()=>{
- const box=new Map(),real=globalThis.localStorage,mây={id:'a1',name:'Mây'},bin={id:'b2',name:'Bin'},shelf='anh3.nest.orders.v1',list=()=>JSON.parse(box.get(shelf));let full=false;
- Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>box.get(k)??null,setItem:(k,v)=>{if(full)throw Error('quota');box.set(k,v)}}});
+test('A half-done room waits in the save, one for each guest, and takes over what a device kept',()=>{
+ const i=24,home=jobRoom(jobs[i]),mây={},bin={};addItem(home,'bonsai',{x:1,z:1});const plan=encode(home);
+ keepDraft(mây,i,plan);
+ assert.ok(hasDraft(mây,i)&&!hasDraft(bin,i)&&!hasDraft(mây,i+1));assert.deepEqual(encode(findDraft(mây,i,jobs[i])),plan);
+ // Six rooms, the latest first.
+ for(let k=0;k<9;k++)keepDraft(bin,i+k,plan);assert.deepEqual(bin.nestDrafts.map(d=>d.i),[32,31,30,29,28,27]);
+ forgetDraft(bin,32);assert.ok(!hasDraft(bin,32)&&hasDraft(bin,31));
+ assert.equal(findDraft({nestDrafts:'{broken'},i,jobs[i]),null);
+ // Rooms from before the save kept them stay on the device until it did. A room
+ // of the first version knows a name only, and a namesake does not get it.
+ const box=new Map(),real=globalThis.localStorage,shelf='anh3.nest.orders.v1',left=()=>JSON.parse(box.get(shelf)).map(d=>d.i);
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>box.get(k)??null,setItem:(k,v)=>box.set(k,v)}});
  try{
-  const i=24,home=jobRoom(jobs[i]);addItem(home,'bonsai',{x:1,z:1});assert.equal(keepDraft(mây,i,encode(home)),true);
-  assert.ok(hasDraft(mây,i)&&!hasDraft(bin,i)&&!hasDraft(mây,i+1));assert.deepEqual(encode(findDraft(mây,i,jobs[i])),encode(home));
-  // A new name keeps the room, and a namesake does not see it.
-  assert.ok(hasDraft({id:'a1',name:'Mây Mới'},i)&&!hasDraft({id:'c3',name:'Mây'},i));
-  // Six rooms each: another player never pushes one out.
-  for(let k=0;k<9;k++)keepDraft(bin,i+k,encode(home));assert.equal(list().filter(d=>d.id==='b2').length,6);assert.ok(hasDraft(mây,i));
-  forgetDraft(bin,i+8);assert.ok(!hasDraft(bin,i+8)&&hasDraft(mây,i));
-  // A room of the first version knows a name only. Its player takes it over.
-  box.set(shelf,JSON.stringify([{who:'Bin',i:30,plan:encode(home)},{who:'Mây',i:31,plan:encode(home)}]));
-  assert.ok(hasDraft(bin,30)&&!hasDraft(bin,31));keepDraft(bin,32,encode(home));assert.ok(hasDraft({id:'b2',name:'Khác'},30)&&hasDraft(mây,31));
-  // A full store says so and keeps what was there.
-  full=true;assert.equal(keepDraft(bin,33,encode(home)),false);assert.ok(hasDraft(bin,30));full=false;
-  box.set(shelf,'{broken');assert.equal(findDraft(bin,i,jobs[i]),null)
+  box.set(shelf,JSON.stringify([{who:'Mây',i:30,plan},{id:'a1',i,plan:{}},{id:'a1',i:31,plan},{id:'b2',i:33,plan}]));
+  const who={id:'a1',name:'Mây'};
+  adoptDrafts(mây,who,()=>false);assert.deepEqual(left(),[30,24,31,33]);
+  adoptDrafts(mây,who,()=>true);assert.deepEqual(left(),[33]);
+  assert.deepEqual(mây.nestDrafts.map(d=>d.i),[24,30,31]);assert.deepEqual(mây.nestDrafts[0].plan,plan,'the room in the save is the newer one');
+  adoptDrafts(bin,{id:'c3',name:'Mây'},()=>true);assert.ok(!hasDraft(bin,33));
+  box.set(shelf,'{broken');adoptDrafts(bin,who,()=>true)
  }finally{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:real})}
 });
 
@@ -136,6 +139,6 @@ test('Each finish has its picture, and the sheets say every wish',()=>{
   const mark=judge(j,jobRoom(j)),text=brief(j,mark,{vip:true})+needRow(j,mark);assert.doesNotMatch(text,/undefined|NaN/,j.name);
   for(const r of j.rules)assert.ok(text.includes(wishes[r.is].say(r)),j.name+' '+r.is)
  }
- for(const level of [1,4,6,10]){const page=orders(own({level,jobs:done(level*3)}),{tab:'vip',daily:-1,done:true,who:{id:'m',name:'Mây'}});assert.doesNotMatch(page,/undefined|NaN/);for(const r of ranks)assert.ok(page.includes(r.name))}
+ for(const level of [1,4,6,10]){const page=orders(own({level,jobs:done(level*3)}),{tab:'vip',daily:-1,done:true,user:{}});assert.doesNotMatch(page,/undefined|NaN/);for(const r of ranks)assert.ok(page.includes(r.name))}
  assert.ok(levels.length>=ranks.at(-1).level)
 });
