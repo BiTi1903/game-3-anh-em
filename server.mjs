@@ -51,6 +51,7 @@ if(!sqlite.prepare("PRAGMA table_info(player_saves)").all().some(c=>c.name==='re
 sqlite.exec(readFileSync('drizzle/0007_scores.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0008_administration.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0009_topup.sql','utf8'));
+sqlite.exec(readFileSync('drizzle/0010_lobby_chat.sql','utf8'));
 const adminFiles={html:readFileSync('admin/index.html'),css:readFileSync('admin/style.css'),js:readFileSync('admin/app.js')};
 // The garden tab needs a packed script. Without esbuild it shows plain numbers.
 try{

@@ -4,10 +4,13 @@ import {shotY,unit,arenaMaps,themes,seas} from '../public/arena-config.js';
 globalThis.Image=class {};
 const {arcadeCamera}=await import('../public/arcade.js');
 const {deviceFields}=await import('../public/preferences.js');
+const {settingFields}=await import('../public/account-settings.js');
 
 test('Obsolete 3D and aim assist settings are not restored on this device',()=>{
- assert.ok(!deviceFields.includes('gunView'));
- assert.ok(!deviceFields.includes('assist'));
+ for(const fields of [deviceFields,settingFields]){
+  assert.ok(!fields.includes('gunView'));
+  assert.ok(!fields.includes('assist'))
+ }
  for(const table of [themes,seas])assert.deepEqual(Object.keys(table).map(Number),arenaMaps)
 });
 

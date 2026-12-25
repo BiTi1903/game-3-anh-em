@@ -10,6 +10,7 @@ function mergeBattle(user,receipt,rev){
 }
 import {progressSender} from './activity.js';
 import {deviceFields} from './preferences.js';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js';
 import {installButton,bindInstall,offerInstall} from './mobile.js';
 import {symbol} from './symbols.js';
 // Rides along with the sign-in code, so the first screen loads no extra file.
@@ -43,14 +44,14 @@ const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
 let loginName='',preferencesKey='',rememberFailed=false;
 function progressData(user){
- const data={...user};delete data._steps;
+ const data=packSave(user);delete data._steps;
  // The server reattaches this clock. Its property order must not cause a
  // new local write immediately after a clean pull from another device.
  delete data.worldStart;
  for(const key of deviceFields)delete data[key];
  return data
 }
-let baseline,session='',rev=0,dirty=false,status='',inFlight,timer,last='',cacheKey='',conflict=false,expired=false;
+let baseline,session='',rev=0,dirty=false,inFlight,timer,last='',cacheKey='',conflict=false,expired=false;
 // The settings revision behind actions kept from an earlier visit.
 let playedRev=null;
 export function roomHeaders(op){
@@ -78,31 +79,33 @@ const pinBox=(id,label)=>`<label class="pinLabel" for="${id}">${label}</label><d
  <button type="button" data-show="${id}" aria-label="Hiện mã" title="Hiện mã">${symbol("show")}</button></div>`;
 async function activate(r){
  const {player}=await loadPlayer();
- session=r.session;rev=r.rev;status='Đã tự động lưu trên máy chủ';
+ session=r.session;rev=r.rev;
  cacheKey='anh3.d1.pending.'+profileKey();
  const pending=read(cacheKey);
  let data=r.data;
  const payment=data.battleReceipt;delete data.battleReceipt;
- baseline=JSON.stringify(progressData(player(data)));
+ baseline=JSON.stringify(progressData(player(openSave(data))));
  if(pending?.data&&pending.data.hero===data.hero){
   if(Number.isSafeInteger(pending.config))playedRev=pending.config;
   if(payment?.rev===r.rev&&mergeBattle(pending.data,payment,pending.rev))pending.rev=r.rev;
-  if(pending.rev===r.rev){data=pending.data;dirty=true;status='Đang tự động lưu tiếp tiến độ…'}
-  else if(JSON.stringify(progressData(data))===JSON.stringify(progressData(pending.data)))remove(cacheKey);
+  if(pending.rev===r.rev){data=pending.data;dirty=true}
+  else if(JSON.stringify(progressData(openSave(data)))===JSON.stringify(progressData(openSave(pending.data))))remove(cacheKey);
   else{
    const merged=mergeProgress(pending.base,pending.data,JSON.parse(baseline),pending.steps);
    if(merged){
-    data=pending.data=merged.data;pending.steps=merged.steps;dirty=true;status='Đang tự động đồng bộ…'
+    data=pending.data=merged.data;pending.steps=merged.steps;dirty=true
    }else{
     baseline=pending.base?JSON.stringify(pending.base):null;
-    conflict=true;rev=pending.rev;data=pending.data;dirty=true;status='Đang tự động đồng bộ theo máy chủ…'
+    conflict=true;rev=pending.rev;data=pending.data;dirty=true
    }
   }
  }
  preferencesKey=cacheKey+'.device';
- last=JSON.stringify(progressData(data));
- const prefs=read(preferencesKey,{});
- const u=player(data);
+ const prefs=read(preferencesKey,{}),opened=openSave(data);
+ last=JSON.stringify(progressData(opened));
+ const u=player(opened);
+ // The first visit since settings belong to the account hands over those of this device.
+ if(!data.settings)Object.assign(u,formerSettings(prefs));
  u._steps=data===pending?.data?pending.steps||[]:[];
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
@@ -279,7 +282,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   // Keep unsaved local edits so signing back in can resume and merge them.
   if(dirty)cache();else remove(cacheKey);
   onKick();
-  update('Tài khoản đã được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn.');
+  update();
   panel('Phiên đăng nhập đã kết thúc','<div class="cardForm"><p>Tài khoản này vừa được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn. Đăng nhập lại để tiếp tục chơi và bảo vệ tiến độ.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>','account')
  }
  function receive(payment,version){
@@ -288,7 +291,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    const old=JSON.parse(baseline);mergeBattle(old,payment,rev);baseline=JSON.stringify(old)
   }
   rev=version;
-  save();update('Đã tự động nhận thưởng trên máy chủ');
+  save();update();
   // A gift from the owner arrives the same way as the pay of a match.
   const [from]=(payment.match||'').split(':');
   window.dispatchEvent(new CustomEvent({admin:'giftpaid',gift:'giftpaid',topup:'topuppaid'}[from]||'battlepaid',{detail:payment.delta}));
@@ -303,11 +306,15 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   })().finally(()=>{checking=null});
   return checking
  }
- function update(msg){
-  status=msg;
-  badge.textContent=expired?'! Đăng nhập lại':dirty?'● Đang lưu…':'✓ Đã lưu';
-  badge.title='Tài khoản & tự động lưu';
-  const el=document.querySelector('#syncNote');if(el)el.textContent=msg
+ // Saving happens on its own, so nobody is told about it. The account button and
+ // its window only speak up when this device cannot reach the server.
+ let trouble='';
+ function update(problem=''){
+  trouble=problem;
+  badge.textContent=expired?'! Đăng nhập lại':problem?dirty?'! Chưa lưu được':'! Mất kết nối':'Tài khoản';
+  badge.dataset.sync=expired?'expired':problem?'waiting':dirty?'saving':'saved';
+  const el=document.querySelector('#syncNote');
+  if(el){el.textContent=problem;el.hidden=!problem}
  }
  function cache(){
   try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');return true}
@@ -322,7 +329,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   try{if(prefs!==storedPrefs){localStorage.setItem(preferencesKey,prefs);storedPrefs=prefs}}catch{toast('Không lưu được cài đặt máy này.')}
   const data=JSON.stringify(progressData(user));if(data===last)return true;
   last=data;dirty=true;pause=wait;
-  const kept=cache();update('Đang tự động lưu…');clearTimeout(timer);timer=setTimeout(upload,pause);return kept
+  const kept=cache();update(trouble);clearTimeout(timer);timer=setTimeout(upload,pause);return kept
  }
  async function upload(){
   clearTimeout(timer);
@@ -333,7 +340,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const snap=retry?.rev===rev?retry.snap:last,data=JSON.parse(snap),count=data.worldSeq||0;
   retry=null;
   const steps=user._steps?.slice(0,Math.max(0,user._steps.length-((user.worldSeq||0)-count)))||[];
-  inFlight=submit(data,rev,steps,(i,n)=>update('Đang đồng bộ '+i+'/'+n+' thao tác…')).then(r=>{
+  inFlight=submit(data,rev,steps,()=>{}).then(r=>{
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
    if(dirty)cache();else{remove(cacheKey);playedRev=null}
@@ -341,24 +348,22 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    // The server replayed these actions under newer rules. Keep playing and
    // take its copy once this page is clean and back in the lobby.
    if(r.rebased)stale=pendingPull=true;
-   update(dirty?'Đang tự động lưu…':'Đã tự động lưu trên máy chủ');
+   update();
    if(stale&&!dirty)setTimeout(()=>checkLatest(),0)
   }).catch(e=>{
    if(e.status===401){onExpired();return}
    if(e.status===409&&receive(e.receipt,e.rev))return;
    if(e.status===409){
     pendingPull=true;
-    update('Đang tự động đồng bộ máy chủ…');
     setTimeout(()=>checkLatest(),0);
     return
    }
    if(e.status===422){
     autoRecover=true;pendingPull=true;
-    update('Đang tự động đồng bộ lại theo máy chủ…');
     setTimeout(()=>checkLatest(true),0);
     return
    }
-   update(e.status?e.message:'Mạng chậm · đang chờ tự lưu lại.');
+   update(e.status?e.message:'Mạng chậm. Game đang tự kết nối lại, bạn cứ chơi tiếp.');
    if(!e.status||e.status>=500||e.status===429){
     retry={snap,rev};timer=setTimeout(upload,8000)
    }
@@ -375,12 +380,12 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   pendingPull=false;lastPull=Date.now();
   const at=rev;
   const r=await api('latest',{rev:force||stale?0:at});
-  newer(r);
+  newer(r);update();
   if(!r.data||r.rev<at||expired){if(force){autoRecover=false;if(dirty)timer=setTimeout(upload,300)}return}
   const {player}=await loadPlayer();
   if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
-  const latest=progressData(player(r.data));
+  const latest=progressData(player(openSave(r.data)));
   const base=baseline&&JSON.parse(baseline),local=progressData(user);
   const exact=!force&&dirty?mergeProgress(base,local,latest,user._steps):null;
   const partial=!force&&dirty&&!exact?mergePartial(base,local,latest,user._steps):null;
@@ -391,16 +396,16 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    const pending=localStorage.getItem(cacheKey);
    try{if(pending)localStorage.setItem(cacheKey+'.previous',pending.slice(0,-1)+',"at":'+serverNow()+'}')}catch{}
   }
-  const next=player(merged.data);
-  for(const k of deviceFields)if(k in user)next[k]=user[k];
+  const next=player(openSave(merged.data));
+  for(const k of [...deviceFields,...(merged.data.settings?[]:settingFields)])if(k in user)next[k]=user[k];
   for(const k of Object.keys(user))if(!Object.hasOwn(next,k))delete user[k];
   Object.assign(user,next,{_steps:merged.steps});
   rev=r.rev;baseline=JSON.stringify(latest);last=JSON.stringify(progressData(user));
   conflict=autoRecover=stale=false;retry=null;clearTimeout(timer);
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,300)}else remove(cacheKey);
-  update(dirty?'Đang tự động lưu…':dropped?'Đã khôi phục theo bản chuẩn máy chủ':'Đã tự động lưu trên máy chủ');
-  refreshed();toast(dropped?'Bản lưu lệch với máy chủ nên đã lấy bản trên máy chủ. Mở Tài khoản nếu muốn thử lấy lại phần thiếu.':dirty?'Đã tự gộp thay đổi mới nhất':'Đã cập nhật tiến độ mới nhất')
+  update();
+  refreshed();if(dropped)toast('Bản lưu lệch với máy chủ nên đã lấy bản trên máy chủ. Mở Tài khoản nếu muốn thử lấy lại phần thiếu.')
  }
  function checkLatest(force=false){
   if(pulling)return force?pulling.then(()=>{if(autoRecover)return checkLatest(true)}):pulling;
@@ -429,7 +434,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    if(!r.data||r.rev!==rev||!idle()){toast('Tiến độ vừa thay đổi. Bấm thử lại nhé.');return}
    delete r.data.battleReceipt;
    const send=progressSender(payload=>api('save',{...payload,config:backup.config??configRev()}));
-   const copies=rescueCopies(backup,progressData(player(r.data)));
+   const copies=rescueCopies(backup,progressData(player(openSave(r.data))));
    let taken=false;
    for(const copy of copies){
     try{await send(copy.data,rev,copy.steps,()=>{});taken=true;break}
@@ -446,11 +451,11 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  }
  function account(){
   const kept=!expired&&read(cacheKey+'.previous');
-  panel('Tài khoản','<div class="cardForm"><p id="syncNote"></p>'+
+  panel('Tài khoản','<div class="cardForm"><p id="syncNote" role="status" hidden></p>'+
    (kept?.data?'<p>Máy này còn giữ một bản tiến độ chưa lưu được'+(kept.at?' lúc '+new Date(kept.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+new Date(kept.at).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}).replace('-','/'):'')+'.</p>'+act('rescue','Thử lấy lại','light primary'):'')+'<p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
    act('signout','Đăng xuất','light primary')+'</div>','account');
-  update(status)
+  update(trouble)
  }
  const resumeSync=()=>{if(expired)return;if(autoRecover)checkLatest(true);else if(dirty)upload();else checkLatest()};
  const lobbySync=()=>{if(expired)return;if(pendingPull||autoRecover)setTimeout(()=>checkLatest(autoRecover),0);else if(!dirty&&Date.now()-lastPull>=15000)setTimeout(()=>checkLatest(),0)};
@@ -463,7 +468,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  window.addEventListener('pagehide',()=>{save();upload()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();upload()}else resumeSync()});
- update(status);if(conflict){autoRecover=true;setTimeout(()=>checkLatest(true),50)}else if(dirty)timer=setTimeout(upload,400);
+ update();if(conflict){autoRecover=true;setTimeout(()=>checkLatest(true),50)}else if(dirty)timer=setTimeout(upload,400);else save();
  return {save,reconcile,onExpired,resume:lobbySync,
   // What was just bought: from its receipt, or with the whole save once home.
   received:async()=>await reconcile()||checkLatest(),

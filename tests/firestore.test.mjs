@@ -42,7 +42,7 @@ function instance(api){
  const sql=new DatabaseSync(':memory:');
  for(const f of readdirSync('drizzle').filter(s=>s.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+f,'utf8'));
  const storage=firestore(sql,{project:'mock',database:'mock',fetcher:api.fetcher,wait:async()=>{}});
- const DB={storage,prepare(q){const s=sql.prepare(q);return {bind(...v){return {first:()=>s.get(...v),run:()=>s.run(...v)}}}}};
+ const DB={storage,prepare(q){const s=sql.prepare(q);return {bind(...v){return {first:()=>s.get(...v),run:()=>s.run(...v),all:()=>({results:s.all(...v)})}}}}};
  async function post(op,data={},session=''){
   const request=new Request('https://example.invalid/api/profile',{method:'POST',
    headers:{'Content-Type':'application/json','X-Game-Session':session},body:JSON.stringify({op,...data})});
