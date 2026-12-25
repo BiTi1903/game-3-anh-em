@@ -97,7 +97,7 @@
 [data-invite-list]>b{display:flex;align-items:center;gap:7px;margin-left:4px;font-size:15px}
 [data-invite-list]>b:before{content:"";width:10px;height:10px;border-radius:50%;background:#14bb89;box-shadow:0 0 0 2px white}
 [data-invite-list] p{font-size:14px;margin:6px 4px 0}
-.friendRows{max-height:min(31dvh,210px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.friendRows{max-height:min(31dvh,210px);overflow-y:auto;overscroll-behavior:contain}
 .friendRows>div,.friendCopy{display:flex;align-items:center;gap:7px}
 .friendRows>div{margin-top:6px;border-radius:12px;background:var(--ui-chosen);padding:4px 5px 4px 12px}
 .friendRows span{flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
@@ -225,7 +225,7 @@
 #onlineBar .pCardBtns [data-album]{padding:1px}
 #lobby #plazaChat .plazaFeed,#gameChat .gcFeed{
  display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
- scrollbar-width:thin;color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:anywhere;
+color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:anywhere;
  font:650 15px/1.38 Nunito,sans-serif
 }
 #plazaChat .plazaFeed:empty:before,#gameChat .gcFeed:empty:before{content:attr(data-empty);margin:auto;font-size:14.5px}
@@ -246,7 +246,7 @@
 #stickerBook[open]{display:flex;flex-direction:column;gap:7px}
 #stickerBook header{position:static;height:auto;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:6px;font:750 18px Nunito}
 #stickerBook header button{border-radius:50%;background:var(--ui-soft);width:38px;height:38px;font-size:24px}
-#stickerBook section{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#stickerBook section{min-height:0;overflow:auto;overscroll-behavior:contain}
 #stickerBook section div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #stickerBook section div:first-child{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:7px}
 #stickerBook section button{display:flex;flex-direction:column;gap:1px;padding:4px 1px;border:1px solid var(--ui-soft-edge);border-radius:15px;background:var(--ui-soft);color:var(--ui-text);font:850 13px/1.25 Nunito;position:relative}

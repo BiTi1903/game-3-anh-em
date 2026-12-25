@@ -6,6 +6,8 @@ import {roomInvites,visibleChat} from './room-invites.js';
 import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js';
 import {chatLimit,chatText,EMOTES,reactions} from './chat.js';
 import {glyph} from './scene-ui.js';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js';
+import {serverNow} from './clock.js';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -13,7 +15,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc}){
+export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -24,7 +26,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  let meId=offline?'local':'',users=[],chat=[],request=0,chatOpen=false,listOpen=false,selected=null,timer=0,stopped=false,inflight=0,gameChat;
 
  let serverDelta=0;
- let asks=[],directory=[],directoryAt=0,voice;
+ let asks=[],directory=[],directoryAt=0,voice,search='',found=[],searching=0;
  const unreadIds=new Set();
  const invites=offline?null:roomInvites({currentRoom,createRoom:inviteRoom,join:joinRoom,copy,send,toast,chime,esc,changed:renderOnline,getState:()=>({me:meId,users}),readInvite(id){unreadIds.delete(id);renderChat()}});
 
@@ -120,15 +122,15 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const onlineCount=users.filter(u=>u.online).length||1;
   const totalCount=Math.max(1,users.length);
   onlineBar.classList.toggle('expanded',listOpen);
-  const bar='<button type="button" class="onlineHead" data-plaza-list aria-expanded="'+listOpen+'"><span class="dot"></span><b aria-label="Người chơi online">'+onlineCount+'/'+totalCount+'</b><i>'+(listOpen?'▾':'▸')+'</i></button>'+
-   '<button class="visitLobby" data-act="visits">Ghé thăm</button>'+
-   (listOpen?renderFriendsDrawer(others):'');
-  if(onlineBar.dataset.content!==bar){
-   const y=onlineBar.querySelector('.fList')?.scrollTop||0;
-   onlineBar.innerHTML=bar;onlineBar.dataset.content=bar;
-   if(y&&listOpen)onlineBar.querySelector('.fList').scrollTop=y
-  }
+  if(!onlineBar.firstChild)onlineBar.innerHTML='<button type="button" class="onlineHead" data-plaza-list></button>';
+  const head=onlineBar.firstChild;
+  head.setAttribute('aria-expanded',String(listOpen));
+  fill(head,'<span class="dot"></span><b aria-label="Bạn bè đang online">'+onlineCount+'/'+totalCount+'</b><i>'+(listOpen?'▾':'▸')+'</i>');
+  renderFriendsDrawer(others);
   renderActionCard()
+ }
+ function fill(el,html){
+  if(el.dataset.content!==html){el.innerHTML=html;el.dataset.content=html}
  }
 
  function roomButtons(u){
@@ -141,16 +143,58 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const invite=room?.locked||room?.full?'':'<button type="button" class="blue" data-plaza-invite="'+esc(u.id)+'" '+(wait?'disabled':'')+'>'+(wait||'Mời vào')+'</button>';
   return (u.inRoom?'<button type="button" class="yellow" data-plaza-ask="'+esc(u.id)+'">Xin vào</button>':'')+invite
  }
+ const plain=name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase();
+ // The names on this page answer at once. The server adds the players it lists no more.
+ function searchFriends(text){
+  search=text;found=[];clearTimeout(searching);renderOnline();
+  if(text)searching=setTimeout(async()=>{
+   const list=await gardens(text);
+   if(text===search){found=list;renderOnline()}
+  },450)
+ }
+ // Water and food from friends arrive with the list of gardens.
+ async function gardens(q=''){
+  if(!canVisit())return [];
+  try{
+   const data=await call('plaza',{garden:'list',known:knownFriends(),q}),gained=receiveGifts(user,data.gifts);
+   if(gained.length){
+    saved();tone('reward');renderOnline();
+    toast(gained.map(m=>m.name+(m.kind==='water'?' tưới giúp 1 chậu':' tặng '+grow.gift+' phần ăn')).join(' · '))
+   }
+   return data.friends
+  }catch{return []}
+ }
+ function openList(){
+  if(offline)return;
+  listOpen=true;chatOpen=false;selected=null;search='';found=[];
+  renderChat();renderOnline();send();gardens();schedule()
+ }
  function renderFriendsDrawer(others){
+  let drawer=onlineBar.querySelector('.friendsDrawer');
+  if(!listOpen){drawer?.remove();return}
+  if(!drawer){
+   drawer=document.createElement('div');drawer.className='friendsDrawer';
+   drawer.innerHTML='<div class="fHead"><strong>Bạn bè</strong><button type="button" data-plaza-list aria-label="Đóng">'+glyph('close')+'</button></div>'+
+    '<input type="search" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"><div class="fList"></div><p class="fNote"></p>';
+   drawer.querySelector('input').oninput=e=>searchFriends(e.target.value.trim());
+   onlineBar.append(drawer)
+  }
+  const visits=canVisit(),wanted=plain(search);
+  drawer.querySelector('.fNote').textContent=visits?'Ghé thăm để tưới giúp hoặc tặng quà: +'+points(helping.points)+' điểm vườn mỗi bạn. Hôm nay còn '+helpsLeft(gardenState(user.farm),serverNow())+' bạn.':'';
+  if(wanted){
+   others=others.filter(u=>plain(u.name).includes(wanted));
+   others.push(...found.filter(u=>u.id!==meId&&!others.some(o=>o.id===u.id)))
+  }
   const rows=others.length?others.map(u=>{
    const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?({pool:'Bida',caro:'Cờ caro',kitchen:'Đang làm bếp',maze:'Mê cung',photo:'Chụp nhóm',tienlen:'Tiến lên',arena:'Phòng chơi'})[u.activity]||'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
    const action=roomButtons(u);
    return '<div class="fRow'+(u.online?' on':' off')+'" data-plaza-user="'+esc(u.id)+'">'+
     '<span class="dot'+(u.online?'':' off')+'"></span>'+
     '<div class="fMeta"><b>'+esc(u.name)+'</b><small>'+status+'</small></div>'+
-    action+'</div>'
-  }).join(''):'<p class="plazaHint">Chưa có bạn online.</p>';
-  return '<div class="friendsDrawer"><div class="fHead"><strong>Người chơi</strong><button type="button" data-plaza-list aria-label="Đóng">'+glyph('close')+'</button></div><div class="fList">'+rows+'</div></div>'
+    (visits?'<button type="button" class="fVisit" data-plaza-visit="'+esc(u.id)+'" aria-label="Ghé thăm '+esc(u.name)+'">Ghé thăm</button>':'')+
+    (action?'<div class="fActs">'+action+'</div>':'')+'</div>'
+  }).join(''):'<p class="plazaHint">'+(wanted?'Không có ai tên “'+esc(search)+'”.':'Chưa có bạn nào.')+'</p>';
+  fill(drawer.querySelector('.fList'),rows)
  }
 
  function renderActionCard(){
@@ -241,8 +285,13 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   if(e.key==='Escape'){chatOpen=false;renderChat();chatBox.querySelector('.plazaToggle')?.focus()}
  });
  onlineBar.onclick=e=>{
-  if(e.target.closest('[data-act=visits]')){listOpen=false;selected=null;renderOnline();return}
-  if(e.target.closest('[data-plaza-list]')){listOpen=!listOpen;selected=null;if(listOpen){chatOpen=false;renderChat();send();schedule()}tone(listOpen?'friends':'close');renderOnline();return}
+  if(e.target.closest('[data-plaza-list]')){
+   tone(listOpen?'close':'friends');
+   if(listOpen){listOpen=false;selected=null;renderOnline()}else openList();
+   return
+  }
+  const guest=e.target.closest('[data-plaza-visit]')?.dataset.plazaVisit;
+  if(guest){tone('visits');visit([...users,...found].find(u=>u.id===guest));return}
   if(e.target.closest('[data-plaza-close]')){selected=null;renderOnline();return}
   const answer=e.target.closest('[data-answer]');
   if(answer){
@@ -385,6 +434,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  return {
   pickFriends:()=>invites?.pick(),
   showFriends:()=>invites?.refresh(),
+  openList,
   refresh(){syncChannel();renderOnline();renderChat();schedule();if(!offline){if(channel)sendRoom();lastPlaza=Date.now();send()}},
   stop(){
    stopped=true;clearTimeout(timer);changes?.disconnect();

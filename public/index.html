@@ -29,6 +29,8 @@
 <meta name="twitter:image:alt" content="Đảo Bí Ẩn · Hai bạn nữ và một bạn nam chibi trên mây">
 <link rel="icon" type="image/png" sizes="192x192" href="/app/anh3-192.png">
 <link rel="preload" as="image" href="art/loading-island.webp" fetchpriority="high">
+<link rel="preload" as="image" href="art/mystic-sky.webp" media="(orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="art/mystic-sky-tall.webp" media="(orientation:portrait)" fetchpriority="high">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="welcome.css">
@@ -63,10 +65,11 @@
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="desktop.css">
 <link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="isles.css">
 <link rel="stylesheet" href="mystery.css">
 <link rel="stylesheet" href="layout.css"></head><body>
 <div id="islandLoad" role="status" aria-live="polite">
- <div class="islandMark"><img alt="" src="art/loading-island.webp" width="768" height="768" fetchpriority="high"></div>
+ <div class="islandMark"><img alt="" src="art/loading-island.webp" width="960" height="960" fetchpriority="high"></div>
  <strong>Đang vào đảo…</strong>
  <div class="sailTrack" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i></i></div>
 </div>
@@ -96,11 +99,10 @@
 <div id="tools"><button data-act="wallet" class="currency" aria-label="Tạp hóa Đảo Bí Ẩn · Vàng" title="Tạp hóa Đảo Bí Ẩn"></button><button data-act="gems" class="currency" aria-label="Tạp hóa Đảo Bí Ẩn · Kim cương" title="Tạp hóa Đảo Bí Ẩn"></button><button class="sq" data-act="sound" aria-label="Âm thanh"></button><button class="sq" data-act="settings" aria-label="Cài đặt" data-icon="gear"></button></div></header>
 <div id="stage">
 <div id="base"></div><button id="hero" data-act="dress" aria-label="Mở thời trang"><canvas width="720" height="740"></canvas></button>
-<div id="switcher"><h1><button data-act="characters" id="heroName" title="Nhân vật của bạn"></button></h1><button id="myOutfit" data-act="dress"></button></div>
+<div id="switcher"><h1><button data-act="characters" id="heroName" title="Nhân vật của bạn"></button></h1></div>
 </div>
-<nav id="hobbies" aria-label="Các hòn đảo"><button data-act="farm"><img alt="" loading="lazy" src="art/isle-garden.webp" width="512" height="512"><span class="placeName">Đảo Mây</span></button><button data-act="pets"><img alt="" loading="lazy" src="art/isle-pets.webp" width="512" height="512"><span class="placeName">Đảo Pet</span></button><button data-act="fish"><img alt="" loading="lazy" src="art/isle-reef.webp" width="512" height="512"><span class="placeName">Đảo San Hô</span></button></nav>
+<button id="isles" data-act="isles"><img alt="" src="art/isle-mystery.webp" width="720" height="720"><span class="placeName">Đảo Kỳ Bí</span></button>
 <button id="greenhouse" data-act="greenhouse" aria-label="Vườn Hộ Vệ" hidden><img class="lit" alt="" width="200" height="200" hidden><img alt="" loading="lazy" src="art/guard-gate.webp" width="480" height="375"><span></span></button>
-<button id="nest" data-act="nest" aria-label="Tổ Ấm" hidden><img alt="" loading="lazy" src="art/nest-house.webp" width="480" height="400"><span></span></button>
 <aside>
 <button id="goal" data-act="journey" hidden></button>
 <section id="party" class="glass"></section>

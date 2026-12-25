@@ -3,6 +3,7 @@ import {schoolStatus,dividends} from './aquarium.js';
 import {crops,hungryPets} from './farm.js';
 import {homeGoal} from './home-goal.js';
 import {pinned} from './garden-guide.js';
+import {drawIsles,drawGateway} from './isles.js';
 
 // One word of news for each island. What the player has pinned comes first and
 // carries the flag of the pin.
@@ -18,24 +19,16 @@ export function lifeStatus(user,now){
   fish:!tired&&house&&!house.ready&&dividends(t,now).amount?'⚑ Có ngọc để nhận':fish}
 }
 
-// One timer while the lobby is visible, no layout reads or profile writes.
+// One timer while the lobby or Đảo Kỳ Bí is visible, no layout reads or profile writes.
 export function watchLife(lobby,user,modal,onIdle){
  let timer;
  function sync(){
   clearTimeout(timer);
-  if(document.hidden||lobby.hidden||modal.open)return;
-  for(const [action,title] of Object.entries(lifeStatus(user,serverNow()))){
-   const b=lobby.querySelector('#hobbies [data-act="'+action+'"]');
-   const old=b.querySelector('.lifeFlag');
-   if(!title){old?.remove();continue}
-   if(old?.textContent===title)continue;
-   const flag=old||document.createElement('span');
-   flag.className='lifeFlag';flag.textContent=title;
-   flag.classList.toggle('mealReady',title.includes('đói'));
-   flag.classList.toggle('aimed',title.startsWith('⚑'));
-   if(!old)b.append(flag)
-  }
-  onIdle();
+  const isles=modal.open&&modal.classList.contains('islesView');
+  if(document.hidden||lobby.hidden||modal.open&&!isles)return;
+  const news=lifeStatus(user,serverNow());
+  if(isles)drawIsles(modal,user,news);
+  else{drawGateway(lobby.querySelector('#isles'),user,news);onIdle()}
   timer=setTimeout(sync,4000)
  }
  const observer=new MutationObserver(sync);

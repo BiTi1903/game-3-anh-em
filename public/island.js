@@ -4,7 +4,9 @@ import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
 import {idleSlot,whenIdle} from './render-idle.js';
-import {watchLife} from './life-status.js';
+import {watchLife,lifeStatus} from './life-status.js';
+import {islesPage,drawIsles} from './isles.js';
+import {glyph} from './scene-ui.js';
 import {site,updateMenu,showNotice} from './site.js';
 import {setShopPrices} from './closet.js';
 import {showScenery} from './fashion-scenes.js';
@@ -33,7 +35,7 @@ import {matchReward} from './recipes.js';
 import {places} from './places.js';
 import {gameDate,serverNow} from './clock.js';
 import {levelOf,levelProgress} from './experience.js';
-import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
+import {paced,isOpen,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
 import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js';
 import {money,brief,decimal} from './format.js';
@@ -89,13 +91,7 @@ export async function enterIsland(user,sendRoom){
  }
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
-  lobby.dataset.hold=['guns','ranks','cameraMenu','visits'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
-  for(const b of lobby.querySelectorAll('#hobbies [data-act]')){
-   const sealed=!isOpen(user,b.dataset.act),tag=b.querySelector('.sealTag');
-   b.classList.toggle('sealed',sealed);
-   if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(b.dataset.act)+'</span>');
-   else if(!sealed)tag?.remove()
-  }
+  lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
   drawGreenhouse();drawNest();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
@@ -111,14 +107,14 @@ export async function enterIsland(user,sendRoom){
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
- // The house on the lawn: a guest may be waiting there.
+ // Tổ Ấm in the dock: its badge says that a guest or a new house waits there.
  function drawNest(){
   const door=$('#nest'),home=user.nest;
+  if(!door)return;
   door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
-  if(door.hidden)return;
   const gift=!home?'Nhận nhà mới':home.day!==gameDate()?'Có khách ghé chơi':'';
-  door.lastElementChild.innerHTML='<b>Tổ Ấm</b>'+(gift?'<small class="gift">'+gift+'</small>':'<small>Nhà cấp '+home.level+'</small>');
-  door.setAttribute('aria-label','Tổ Ấm. '+(gift||'Nhà cấp '+home.level))
+  door.querySelector('.badge').hidden=!gift;
+  door.title=door.ariaLabel='Tổ Ấm. '+(gift||'Nhà cấp '+home.level)
  }
  const locked=key=>{
   if(isOpen(user,key))return false;
@@ -177,7 +173,7 @@ export async function enterIsland(user,sendRoom){
  const people=()=>connection?.players||[{id:0,...info()}];
  const gunNames=['Kẹo Nổ','Sấm Xanh','Tia Tím','Rồng Con'];
  const cloud=playerCloud({user,toast,panel,act,close,
-  canSync:()=>!running&&!busy&&!connection&&!sideGame&&!$('#lobby').hidden&&(!modal.open||mode==='account')&&!document.querySelector('dialog[open]:not(#modal)'),
+  canSync:()=>!running&&!busy&&!connection&&!sideGame&&!$('#lobby').hidden&&(!modal.open||mode==='account'||mode==='isles')&&!document.querySelector('dialog[open]:not(#modal)'),
   refreshed(){
    for(const i of names.keys())names[i]=cleanName(user.heroNames?.[i]||'')||defaults[i];
    user.heroNames=names;advanceTasks(user);shownTasks=user.tasksDone;catalog=unlocked(user);shownLevel=levelOf(user.xp);
@@ -273,8 +269,10 @@ export async function enterIsland(user,sendRoom){
   }
   lastReadyQuests=readyCount;
   const item=(key,i,name,extra='')=>act(key,emblem(i)+'<span class="dockName">'+name+'</span>'+extra,'');
-  $('#menu').innerHTML=item('dress',0,'Thời trang')+item('guns',1,'Kho súng')+
-   item('quests',2,'Nhiệm vụ',readyCount?'<i class="badge questPulse">'+readyCount+'</i>':'')+item('ranks',3,'Xếp hạng')
+  $('#menu').innerHTML=item('dress',0,'Thời trang')+
+   '<button id="nest" data-act="nest" hidden><img class="illustration" alt="" src="art/nest-house.webp"><span class="dockName">Tổ Ấm</span><i class="badge" hidden>1</i></button>'+
+   item('quests',2,'Nhiệm vụ',readyCount?'<i class="badge questPulse">'+readyCount+'</i>':'')+item('ranks',3,'Xếp hạng');
+  drawNest()
  }
  // Measure only when a visible name plate changes size, never on room ticks.
  const labels=new ResizeObserver(entries=>{
@@ -315,7 +313,6 @@ export async function enterIsland(user,sendRoom){
    showScenery($('#lobby'),lobbyLooks());
    avatar.dress(user.hero,user.look,false,user.armed===true,mastery);stageLook=look
   }
-  $('#myOutfit').innerHTML='★ '+rank(user)+' <span>Phối đồ</span>';
  }
  function playerRows(){
   const list=people();
@@ -427,7 +424,7 @@ export async function enterIsland(user,sendRoom){
   const h=user.hero,u=user.gun[h],g=gunStats(u),values=[decimal(g.reload,2)+' s', decimal(1/g.delay)+' viên/s',g.mag+' viên'];
   const mods=user.gunMods||{scope:true,muzzle:true,laser:true,charm:true};
   const skin=mods.skin||0;
-  panel('Kho súng','<section class="gunPanel"><div><div class="money">'+ic('coin')+fmt(user.coins)+'</div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,picture,label],idx)=>act('gunMod',symbol(picture)+label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
+  panel('Kho súng','<div class="skinTools">'+act('map','‹ Đấu súng','light')+'<div class="money">'+ic('coin')+fmt(user.coins)+'</div></div><section class="gunPanel"><div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Skin súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,picture,label],idx)=>act('gunMod',symbol(picture)+label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
   const target=modal.querySelector('.skinLink');
   import('./arcade-art.js').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;
@@ -492,7 +489,7 @@ export async function enterIsland(user,sendRoom){
    const start=modal.querySelector('button[data-act=shoot]');
    if(start)start.textContent='Bắt đầu · '+arenaNames[selected]
   }else{
-   panel('Chọn bản đồ','<div class="arenaGrid">'+arenaMaps.map(i=>act('arena',miniMap(i)+'<span>'+arenaNames[i]+(map===i?ic('check'):'')+'</span>',map===i?'chosen':'',i,!owner())).join('')+'</div>'+(!owner()?'<p class="note">Chủ phòng chọn bản đồ.</p>':'<div class="mapActions">'+(!connection?act('practice','Luyện tập','blue primary'):'')+act('shoot','Bắt đầu · '+arenaNames[map],'yellow primary')+'</div>'),'map',true);
+   panel('Đấu súng','<div class="arenaGrid">'+arenaMaps.map(i=>act('arena',miniMap(i)+'<span>'+arenaNames[i]+(map===i?ic('check'):'')+'</span>',map===i?'chosen':'',i,!owner())).join('')+'</div>'+'<div class="mapActions">'+act('guns',emblem(1)+'Kho súng','light primary')+(!owner()?'<p class="note">Chủ phòng chọn bản đồ.</p>':(!connection?act('practice','Luyện tập','blue primary'):'')+act('shoot','Bắt đầu · '+arenaNames[map],'yellow primary'))+'</div>','map',true);
    for(const b of modal.querySelectorAll('.arenaGrid button[data-act=arena]'))b.setAttribute('aria-pressed',String(+b.dataset.id===selected))
   }
   requestAnimationFrame(()=>{
@@ -768,26 +765,34 @@ export async function enterIsland(user,sendRoom){
  if(window.requestIdleCallback&&window.chrome)idleSlot().schedule(prime);
  // Start fetching on touch, but don't allocate a scene or change modes
  // until click confirms it wasn't a cancelled gesture.
- $('#hobbies').addEventListener('pointerdown',e=>{
-  const action=e.target.closest('button[data-act]:enabled')?.dataset.act;
+ modal.addEventListener('pointerdown',e=>{
+  const action=e.target.closest('#hobbies button[data-act]:enabled')?.dataset.act;
   if(e.button!==0||!e.isPrimary)return;
   if(action==='farm'||action==='pets')loadFarm().catch(()=>{});
   if(action==='fish')(allowPreload?warmTank:loadTank)().catch(()=>{})
  },{passive:true});
- function visitFarm(extra={}){
+ // Đảo Kỳ Bí. An island that was entered from here leads back to it.
+ function isles(){
+  panel('Đảo Kỳ Bí',islesPage(),'isles');
+  modal.classList.add('islesView');
+  modal.querySelector('.exit').innerHTML=glyph('back')+'Về';
+  updateMenu(modal);drawIsles(modal,user,lifeStatus(user,serverNow()))
+ }
+ function visitFarm(extra={},fromIsles=mode==='isles'){
   return openMode(loadFarm,lib=>lib.openFarm({
-   ...extra,openMissions:quests,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView)
+   ...extra,openMissions:quests,user,refresh,tone,panel,toast,esc,exit(){close();if(fromIsles)isles()},
+   openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView,fromIsles)
   }))
  }
- function openSide(load,joinCode,direct=false,resumeView){
+ function openSide(load,joinCode,direct=false,resumeView,fromIsles=mode==='isles'){
   return openMode(load,lib=>{
    close();closeSideGame();
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
-   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true});return}
+   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true},fromIsles);return}
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))handlers[key]();return}
-    if(resumeView){visitFarm({resumeView});return}cloud.resume?.();if(!direct)modePicker()};
+    if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
    try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
    catch(e){onBack();throw e}
   })
@@ -797,7 +802,7 @@ export async function enterIsland(user,sendRoom){
  }
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
-  modes:modePicker,cards:()=>openSide(()=>import('./card-table.js')),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js')),
   guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
   nest:()=>openSide(()=>import('./nest.js'),undefined,true),
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
@@ -834,7 +839,7 @@ export async function enterIsland(user,sendRoom){
    if(connection&&!owner()){toast('Chủ phòng chọn màn đua nhé.');return}
    perform(connection?'duel':'create',{duel:3,seats})
   },
-  visits:()=>!offline&&openMode(loadFarm,lib=>lib.openVisits({user,refresh,panel,esc,visit:args=>call('plaza',args),exit:close})),
+  visits:()=>plaza.openList(),
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
   profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
   lastPrizes(){showPrizes(user.lastRewards)},
@@ -893,7 +898,7 @@ export async function enterIsland(user,sendRoom){
   if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
-  if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||mode==='modes')handlers.journey();return}
+  if(feature&&!(connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||['modes','isles'].includes(mode))handlers.journey();return}
   if(!['sound','upgrade','reward','exchange'].includes(a)){
    const id=Number(b.dataset.id);
    // On Chromium a cold audio device can stall the first tap for >100 ms.
@@ -1046,7 +1051,8 @@ export async function enterIsland(user,sendRoom){
  const plaza=bootPlaza({
   user,offline,call,info,currentRoom,copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:joinInvitation,inviteRoom:()=>perform('create',{silent:true}),
-  toast,tone,chime:()=>tone('request'),esc
+  toast,tone,chime:()=>tone('request'),esc,canVisit:()=>isOpen(user,'visits')&&!site.closed.includes('visits'),saved:()=>refresh('farm'),
+  visit:friend=>openMode(loadFarm,lib=>lib.openVisits({user,refresh,panel,esc,friend,visit:args=>call('plaza',args),exit:close}))
  });
  const query=new URL(location.href).searchParams;
  const invitationDuel=query.get('dau');

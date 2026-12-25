@@ -193,7 +193,7 @@ test('The greenhouse stays clear of the play buttons and the reef on wide screen
    party.innerHTML='<div class="party-title">Chơi chung</div><div class="actions"><button class="blue joinCode">Nhập mã phòng</button></div>';
    const boxes=q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
    const house=boxes('#greenhouse img:not(.lit),#greenhouse span');
-   const others=boxes('#lobby aside>:not([hidden]),#hobbies [data-act=fish] img,#hobbies [data-act=fish] .placeName');
+   const others=boxes('#lobby aside>:not([hidden]),#isles img,#isles .placeName');
    return house.flatMap(a=>others.filter(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1).map(b=>[Math.round(b.x),Math.round(b.y)]))
   }),[],width+'x'+height)
  }

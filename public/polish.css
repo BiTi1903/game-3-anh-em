@@ -5,8 +5,16 @@
 #modal:has(.arenaGrid) .body{display:flex;flex-direction:column;min-height:0;padding:10px}
 .arenaGrid{padding:6px 6px 10px}
 .mapActions{display:flex;gap:8px;margin:8px 4px 5px;flex:none}
+.mapActions .note{align-self:center;flex:1;margin:0}
+.mapActions [data-act=guns]{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;width:auto}
+.mapActions [data-act=guns] .illustration{width:32px;height:32px}
 .mapActions .primary{margin:0;min-height:44px;padding:.45em;font-size:1em}
 .mapActions [data-act=practice]{width:42%}
+@media(max-width:519px){
+ .mapActions{flex-wrap:wrap}
+ .mapActions :is([data-act=guns],[data-act=practice]){flex:1 1 40%;width:auto}
+ .mapActions [data-act=shoot]{flex:1 1 100%}
+}
 @media(max-height:510px){
  .arenaGrid button>svg:first-child{max-height:54px}
  .arenaGrid{gap:7px}
@@ -30,9 +38,6 @@
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
 .leftHand #battle:not(.bloom) #touchMove{right:var(--off-r,4vw);left:auto}
 #modal.custom10 .modal-head h2{white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;font-size:clamp(15px,4.2vmin,23px)}
-#modal.custom10 #swatch10{scrollbar-width:thin;scrollbar-color:#168caf #fff9}
-#modal.custom10 #swatch10::-webkit-scrollbar{display:block;width:5px}
-#modal.custom10 #swatch10::-webkit-scrollbar-thumb{background:#168caf;border-radius:10px}
 #swatch10 .emptyFilter{grid-column:1/-1;text-align:center;align-self:center;font:650 15px Nunito;padding:10px}
 #modal.custom10 #swatch10 button[hidden]{display:none}
 @media (max-width:385px){
@@ -109,7 +114,7 @@
 #kitchen .panTip [data-pan=unpin]{position:absolute;top:0;right:0;width:31px;height:31px;font-size:19px}
 #kitchen .panTip [data-pan=hint]{width:36px;min-height:32px;background:#f4dabc}
 #kitchen:has(.panTip:not([hidden])) .snapKitchen{display:none}
-#kitchen:has(.panTip:not([hidden])) .panOrders{max-width:calc(100% - min(46vw,244px) - 3 * var(--edge));scrollbar-width:thin}
+#kitchen:has(.panTip:not([hidden])) .panOrders{max-width:calc(100% - min(46vw,244px) - 3 * var(--edge))}
 @media(orientation:landscape) and (max-height:460px){
  #modal.panSheet .pan3{gap:9px}
  #modal.panSheet .customDish{grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}
@@ -124,7 +129,6 @@
 #maze #mActions button:not(:disabled){opacity:.92}
 #maze #mActions button:disabled{color:white;background:#1f3654;opacity:.87}
 #maze #mActions span{font:750 13px Nunito}
-#modal .mazeMenu .gardenGrid{scrollbar-width:thin;scrollbar-color:#86a3c8 #e3f3ff}
 #modal .mazeMenu .gardenChoice.selected{outline:2px solid var(--ui-bar);outline-offset:-3px}
 #modal .mazeMenu .gardenChoice .hedge10{background-image:linear-gradient(130deg,var(--top),var(--base))}
 #colorGame .colorTile:focus-visible{outline:3px solid white;outline-offset:-6px}
@@ -155,7 +159,7 @@
  #modal.panSheet:has(.boardWindow) .body{padding:6px 9px 0}
  #modal.panSheet:has(.boardWindow) .pan3{gap:4px}
  #modal.panSheet .design3{--fit:min(46vw,calc(95dvh - 118px));grid-template-columns:var(--fit) minmax(0,1fr);gap:7px}
- #modal.panSheet .boardWindow,#modal.panSheet .design3>div+div{max-height:var(--fit);overflow:auto;scrollbar-width:thin}
+ #modal.panSheet .boardWindow,#modal.panSheet .design3>div+div{max-height:var(--fit);overflow:auto}
  #modal.panSheet .design3>div+div{padding:1px 2px 6px}
  #modal.panSheet .board3{gap:1px;padding:2px}
  #modal.panSheet .boardHint{position:sticky;top:0;z-index:2;background:#fff9ec;padding-bottom:4px;font-size:13px}
@@ -170,6 +174,7 @@
 #modal .skinLink{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;line-height:1.2;padding:4px 18px}
 .skinLink small{display:block;color:var(--ui-text-soft)}
 #modal .skinLink canvas{width:80px;image-rendering:pixelated}
+.skinTools .money{margin:0 0 0 auto}
 .skinTools{display:flex;align-items:center;gap:16px;margin-bottom:10px;font-size:14px}
 .skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(124px,45%),1fr));gap:8px}
 #modal .skins button{position:relative;display:grid;justify-items:center;align-items:center;gap:3px;padding:5px;min-width:0;font-size:14px}
@@ -267,7 +272,7 @@
 }
 
 /* Keep the serving size, colour and action button together on short screens. */
-#modal.panSheet .body{scroll-padding-bottom:64px;scrollbar-width:thin}
+#modal.panSheet .body{scroll-padding-bottom:64px}
 #modal .pan3 .bins3{grid-template-columns:repeat(auto-fit,minmax(99px,1fr));gap:6px}
 @media(max-width:420px),(max-height:460px){
  #modal .pan3 .bins3{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px}
