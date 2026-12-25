@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=777867e9d46d';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=777867e9d46d';
-import {frameBudget} from './frame-budget.js?v=777867e9d46d';
-import {animatePet,petAction,petBounds} from './pets.js?v=777867e9d46d';
-import {studio} from './models.js?v=777867e9d46d';
-import {gait} from './locomotion.js?v=777867e9d46d';
-import {kit} from './nest-kit.js?v=777867e9d46d';
-import {items,openings,roofs} from './nest-data.js?v=777867e9d46d';
-import {model,forget} from './nest-models.js?v=777867e9d46d';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=777867e9d46d';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=777867e9d46d';
-import {loadClay} from './nest-sculpt.js?v=777867e9d46d';
-import {forgetSkins,texture} from './nest-skins.js?v=777867e9d46d';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=777867e9d46d';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=777867e9d46d';
-import {walkways} from './nest-walk.js?v=777867e9d46d';
+import * as T from './three.module.min.js?v=b056a73bb135';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=b056a73bb135';
+import {frameBudget} from './frame-budget.js?v=b056a73bb135';
+import {animatePet,petAction,petBounds} from './pets.js?v=b056a73bb135';
+import {studio} from './models.js?v=b056a73bb135';
+import {gait} from './locomotion.js?v=b056a73bb135';
+import {kit} from './nest-kit.js?v=b056a73bb135';
+import {items,openings,roofs} from './nest-data.js?v=b056a73bb135';
+import {model,forget} from './nest-models.js?v=b056a73bb135';
+import {paints,lamps,hours,surroundings} from './nest-paint.js?v=b056a73bb135';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=b056a73bb135';
+import {loadClay} from './nest-sculpt.js?v=b056a73bb135';
+import {forgetSkins,texture} from './nest-skins.js?v=b056a73bb135';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=b056a73bb135';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=b056a73bb135';
+import {walkways} from './nest-walk.js?v=b056a73bb135';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -25,7 +25,7 @@ export function nestScene(canvas,{onCamera}={}){
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
  let home,level=1,view={f:0,walls:'cut',out:false},hour='sang',alive=true,frame=0,dirty=3,shade=true,env=null,lampMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
- const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,walk=null,loose=new Set(),fixed=false,hushed=0;
+ const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,glow=false,relit=0,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
  // ---- Camera ---------------------------------------------------------------
@@ -113,7 +113,7 @@ export function nestScene(canvas,{onCamera}={}){
  function light(lot){
   if(cpu)return;
   const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
-  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,heldId);
+  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,glow?0:heldId);
   lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
  }
  // The renderer without a GPU keeps what stands still, with its depth, and draws
@@ -375,7 +375,7 @@ export function nestScene(canvas,{onCamera}={}){
  let live=false,follow=false,clock=0,cutAt=0,drawn=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
-  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||gliding||!calm&&!!bits||dirty>0;
+  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||!!relit||gliding||!calm&&!!bits||dirty>0;
   if(!busy){pacing.reset();return}
   // Over a kept picture a frame costs next to nothing, so the piece in hand need
   // not wait for the slow pace of a whole one.
@@ -386,6 +386,8 @@ export function nestScene(canvas,{onCamera}={}){
   if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((hero.f*storey+.5)-goal.y)*k}
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
+  // The light of a lamp in hand follows it, a few times a second.
+  if(relit&&now>relit){relit=0;stale.add('lamps')}
   if(stale.size)rebuild();
   if(live||bits||dirty>0||gliding)drift(clock);
   paintNow(dt);if(dirty>0)dirty--;
@@ -405,9 +407,11 @@ export function nestScene(canvas,{onCamera}={}){
   load(next,lv){home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');layClouds();limit();weather();dirty=3},
   refresh(...what){for(const w of what)stale.add(w);if(what.includes('items'))weather.old!==home.items.length&&(weather.old=home.items.length,hour==='sang'&&weather());dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
-  touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId)plate(it);shade=!cpu;dirty=Math.max(dirty,2)},
+  touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it);if(glow)relit||=performance.now()+110}shade=!cpu;dirty=Math.max(dirty,2)},
   // `riders` stand on the piece and move with it.
   hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
+  // `lit` lets the lamp in hand shine, so that a buyer sees its light.
+  lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.moves.length,
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
   setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},

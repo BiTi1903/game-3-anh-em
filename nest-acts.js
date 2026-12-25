@@ -1,0 +1,24 @@
+import {items,styles,rooms,cosy} from './nest-data.js?v=b056a73bb135';
+import {money} from './format.js?v=b056a73bb135';
+// What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
+// player who is still thinking about buying it.
+const sounds={piano:'gardenUnlock',grand:'bloomWin',guitar:'join',drums:'rack',recorder:'musicOn',radio:'musicOn',arcade:'nextMaze',swing:'zoom',fountain:'water'};
+export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
+// The one thing worth trying before paying: light, a seat, a bed or a tune.
+export function demoOf(id){
+ const q=items[id];
+ return q.lamp?'lamp':q.lie?'lie':q.seat?'sit':sounds[id]||q.tags.includes('music')?'sound':''
+}
+// [icon, words] for each effect. `now` and `then` are the score of the home
+// without and with the piece.
+export function effectsOf(it,{now,then,moves}){
+ const q=items[it.id],out=[];
+ for(const i of then.rooms)if(!now.rooms.includes(i))out.push(['gift','Đủ đồ '+rooms[i].name.toLowerCase()+' <b>+'+money(cosy.room)+'</b>',true]);
+ const left=[...now.sets];for(const k of then.sets){const at=left.indexOf(k);if(at<0)out.push(['star','Đủ 5 món '+styles[k]+' <b>+'+money(cosy.set)+'</b>',true]);else left.splice(at,1)}
+ if(q.lamp)out.push(['sang','Sáng khi trời tối']);
+ if(q.lie)out.push(['sofa','Nằm nghỉ được']);else if(q.seat)out.push(['sofa','Ngồi được']);
+ if(q.tags.includes('music'))out.push(['music','Phát nhạc']);
+ if(moves)out.push(['swing','Tự chuyển động']);
+ if(q.top)out.push(['layers','Đặt đồ nhỏ lên trên']);
+ return out
+}

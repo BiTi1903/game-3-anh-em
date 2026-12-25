@@ -1,6 +1,6 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=777867e9d46d';
-import {applyLook,recallLook} from './look.js?v=777867e9d46d';
+import {applyNumbers} from './numbers.js?v=b056a73bb135';
+import {applyLook,recallLook} from './look.js?v=b056a73bb135';
 export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{}};
 let online=false,revision=0,loading;
 if(globalThis.document)recallLook();
