@@ -21,6 +21,7 @@ Giao diện:
 - **Nút** trong cùng bảng rộng và cao bằng nhau, hàng nút dưới bảng dài luôn thấy khi cuộn. `layout.css` là tệp CSS nạp cuối cùng, giữ các quy tắc chung này.
 - **Máy tính**: bảng rộng hơn, bản đồ Đảo Pet có một thanh đầu, Tổ Ấm không đè Đảo Mây, Tổ Ấm và Vườn Hộ Vệ có hiệu ứng rê chuột, số FPS nằm cạnh tên game. Kéo nhân vật ở sảnh để xoay.
 - **Bảng xếp hạng** đổi bộ lọc không chớp, giữ nguyên chiều cao, chữ nút không bị cắt.
+- **Trứng bí ẩn** (PR 59) dùng màu chung, có trong popup ? của Đảo Pet. Nút "Ánh kim là gì?" mở lại đúng mục.
 - Bỏ vạch màu "tai thỏ" trên thẻ cám, nút phóng to trong Xem Pet, dòng "Sau khi mua còn...".
 
 Đã kiểm tra: lint, build, các bài test liên quan, bộ kiểm tra trên trình duyệt cho ba đảo, Tổ Ấm, Vườn Hộ Vệ, trang admin, ảnh chụp ở bốn cỡ màn. `check-ui.mjs` dừng ở nút Thêm của bếp trên màn rộng 320 px, `main` trước đó cũng dừng đúng chỗ này, các bước sau đều đạt khi bỏ qua bước đó. Chưa kiểm tra: điện thoại thật và tốc độ khung hình trên máy yếu khi mọi con vật cùng cử động.
