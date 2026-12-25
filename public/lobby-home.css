@@ -75,7 +75,7 @@
 #stage::before{content:"";position:absolute;left:50%;bottom:calc(var(--plate-h) + .6cqh);width:min(76cqw,32cqh);height:5cqh;translate:-50% 0;z-index:1;border-radius:50%;background:radial-gradient(closest-side,#3a2a1880,#3a2a1855 55%,#3a2a1800)}
 #stage.groupStage::before{width:min(100cqw,74cqh);opacity:.8}
 #lobby[data-scenery] #stage::before{content:none}
-#stage.groupStage #base{--ground:max(100vw,3.3 * (100cqh - var(--plate-h)))}
+#stage.groupStage #base{--ground:max(110vw,3.3 * (100cqh - var(--plate-h)))}
 #stage #base::after{content:"";position:absolute;inset:82% 0 auto;height:100vh;background:linear-gradient(#77b33d00,#77b33d calc(var(--ground) * .058))}
 #lobby[data-scenery] #base{bottom:calc(var(--plate-h) - 2px);width:min(100cqw,64cqh);aspect-ratio:5;border-radius:50%;background:radial-gradient(#0b1230a6,#0b123055 45%,transparent 70%)}
 #lobby[data-scenery] #base::after{content:none}
@@ -84,8 +84,10 @@
 #lobby #switcher button{pointer-events:auto;background:none;border:0;box-shadow:none}
 #lobby #heroName{min-height:var(--tap);margin-block:-5px;padding:.1em .3em;max-width:100%;color:#fff;font:clamp(23px,4.4vmin,40px)/1.15 Titan,Nunito;-webkit-text-stroke:.24em var(--stroke);paint-order:stroke fill}
 #lobby #heroName:not(.lineup) .nameSlot{padding:.2em .3em;max-width:min(58vw,440px)}
-#lobby #heroName.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;font-size:clamp(14px,2.6vmin,21px)}
-#lobby #heroName.lineup .nameSlot{padding:.2em .3em;max-width:9em}
+/* Every name stands under its player. */
+.groupStage #switcher,.groupStage #switcher h1{width:100%}
+#lobby #heroName.lineup{position:relative;display:block;width:100%;padding:0;font-size:clamp(14px,2.6vmin,21px)}
+#lobby #heroName.lineup .nameSlot{position:absolute;top:50%;translate:-50% -50%;padding:.2em .15em;max-width:calc(var(--step,25%) - 2px)}
 #lobby #petTalk{bottom:52%}
 
 /* Đảo Kỳ Bí. It stands still: a moving island makes a phone redraw the whole
@@ -123,6 +125,11 @@
 #lobby #party .actions button{flex:1 1 auto;min-height:40px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
 #lobby #party .actions .blue{background:#fffbea;color:var(--ui-text)}
+/* With Kick on the bar the code opens the invitation, so each button keeps its room. */
+#party:has([data-act=members]) .actions [data-act=invite]{display:none}
+#lobby #party:has([data-act=members]){padding-left:6px}
+#lobby #party:has([data-act=members]) .code{padding:0 10px;border-radius:12px;background:#fffbea;color:var(--ui-text)}
+@media(orientation:landscape){#party:has([data-act=members]) :is(.party-title b,[data-act=leave] span){display:none}}
 #lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:750 clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:var(--ui-text);font-size:clamp(16px,2.6vmin,22px)}
@@ -139,31 +146,32 @@
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
   --isle:min(27vw,51dvh,460px);--house:min(19vw,33dvh,290px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
+  --dock-w:calc(5 * var(--slot) + 8px);--aside:calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
   grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
  }
  #lobby #stage{grid-row:1/-1;padding-top:calc(var(--bar) + 6px)}
- #lobby #stage.groupStage{margin-inline:-11vw}
+ /* A group has all the lawn between the dock and the play buttons. */
+ #lobby #stage.groupStage{grid-column:1/-1;margin-inline:calc(var(--dock-w) + 6px) calc(var(--aside) + 6px)}
  #lobby #isles{grid-row:2/-1;align-self:center;margin:var(--tap) 0 var(--dock-h)}
  /* It ends where the play buttons begin, however tall they are. */
  #lobby #greenhouse{grid-row:2/4;margin-bottom:max(4px,1dvh)}
  #dock{width:max-content;max-width:none}
  #lobby #dock button{flex:none;letter-spacing:-.01em}
 }
+@media(orientation:landscape) and (min-width:900px) and (min-height:470px){#lobby{--aside:280px}}
 @media(orientation:landscape) and (min-width:901px){
  /* A long name never runs under the dock. */
  #lobby #heroName:not(.lineup) .nameSlot{max-width:min(440px,calc(100vw - 2 * (var(--side) + 5 * var(--slot) + 24px)))}
- #lobby #heroName.lineup{max-width:min(520px,calc(100vw - 2 * (var(--side) + 5 * var(--slot) + 24px)))}
 }
 @media(orientation:landscape) and (max-width:900px){
  /* Phones held sideways: the dock folds into two rows. */
- #lobby{--slot:clamp(54px,8vw,72px);--row:clamp(44px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--cta:clamp(44px,12.5dvh,52px)}
+ #lobby{--slot:clamp(54px,8vw,72px);--row:clamp(44px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--dock-w:calc(3 * var(--slot) + 8px);--cta:clamp(44px,12.5dvh,52px)}
  #dock{flex-wrap:wrap;justify-content:center;max-width:calc(3 * var(--slot) + 8px)}
  /* The name stays between the dock and the play buttons. */
  #lobby #heroName:not(.lineup) .nameSlot{max-width:calc(100vw - 2 * (var(--side) + 3 * var(--slot) + 18px))}
  #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}
  #dock .illustration{width:calc(var(--row) * .58)}
  #nest .illustration{height:calc(var(--row) * .58)}
- #lobby #stage.groupStage{margin-inline:-4vw}
  #lobby #party.solo{padding:3px}
  #lobby #party.solo .party-title{display:none}
  #lobby #party.solo :is(.actions,.joinCode){flex:1}
@@ -177,11 +185,12 @@
  #lobby #dock button{font-size:12px;letter-spacing:-.03em}
  #lobby #brand{top:54px}
  #lobby #brand>svg{display:none}
- #lobby #stage.groupStage{margin-inline:0}
- #lobby #heroName.lineup{font-size:12px;gap:0 2px}
- #lobby #heroName.lineup .nameSlot{padding:.2em .1em;max-width:4.6em}
- #party .party-title b,#party .code svg{display:none}
+ #lobby #profile .profile-data>span svg{display:none}
+ #lobby #cardLink{padding:0 7px;letter-spacing:-.02em}
+ #lobby #heroName.lineup{font-size:12px}
+ #party :is(.party-title b,.code svg,[data-act=leave] span){display:none}
  #lobby #party .party-title .code{font-size:13px}
+ #lobby #party:has([data-act=members]) button{padding:0 .55em}
 }
 /* A small dot stands for the line about a prize where only the name fits. */
 @media(orientation:portrait),(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){

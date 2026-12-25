@@ -4,7 +4,7 @@ import {sticker,openStickers,stickerButton,messageLine} from './stickers.js';
 import {voiceChat} from './voice.js';
 import {roomInvites,visibleChat} from './room-invites.js';
 import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js';
 import {glyph} from './scene-ui.js';
 import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js';
 import {serverNow} from './clock.js';
@@ -15,7 +15,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
+export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -31,11 +31,16 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
  const invites=offline?null:roomInvites({currentRoom,createRoom:inviteRoom,join:joinRoom,copy,send,toast,chime,esc,changed:renderOnline,getState:()=>({me:meId,users}),readInvite(id){unreadIds.delete(id);renderChat()}});
 
  const roomUnread=new Set();
- let channel=null,scope='lobby',roomMessages=[],roomAccept=chatCursor(),roomBusy=0;
+ // `scope` is the tab in front. It is the room on entering one, and the lobby
+ // stays one tap away. Room messages live only here: leaving drops them.
+ const roomCursor=()=>{const next=chatCursor();next([],0);return next};
+ let channel=null,scope='lobby',roomMessages=[],roomAccept=roomCursor(),roomBusy=0,home=null;
+ let more=false,fetching=false;
  const selectedUnread=(source=scope)=>source==='room'?roomUnread:unreadIds;
+ const reading=source=>scope===source&&(chatOpen||gameChat?.open());
  function updateUnread(source,messages,fresh){
   const ids=selectedUnread(source);
-  if(scope!==source||!chatOpen&&!gameChat.open()){
+  if(!reading(source)){
    for(const m of fresh)if(m.from!==meId)ids.add(m.id)
   }
   for(const id of ids)if(!messages.some(m=>m.id===id))ids.delete(id)
@@ -46,26 +51,55 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   const key=r?.code?kind+':'+r.code:'';
   if(key===(channel?.key||''))return false;
   voice?.sync();
-  channel=key?{kind,code:r.code,key}:null;
+  // A game table opened from the lobby room is a visit. The room keeps its chat.
+  if(!key)home=null;
+  else if(channel?.kind==='arena')home={...channel,messages:roomMessages,accept:roomAccept};
+  const back=key&&home?.key===key?home:null;
+  channel=key?{kind,code:r.code,key,since:back?.since}:null;
   scope=channel?'room':'lobby';
-  roomUnread.clear();roomMessages=[];roomAccept=chatCursor();
+  roomUnread.clear();roomMessages=back?.messages||[];roomAccept=back?.accept||roomCursor();
   if(channel)sendRoom();
   return true
  }
  function tabs(){
   const input=chatBox.querySelector('input');
-  scope=channel?'room':'lobby';
   const key=scope==='room'?channel.key:'lobby';
   const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':'Nhắn ở sảnh…';
   const address={key,hint,room:channel?.key};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];
-  const label=channel?'<span class="chatScope">'+channelArt.room+'Chat phòng · '+channel.code+'</span>':offline?'Chat trên máy':'Chat sảnh';
+  const tab=(name,text)=>{
+   const n=scope===name?0:selectedUnread(name).size;
+   return '<button type="button" data-channel="'+name+'" aria-pressed="'+(scope===name)+'">'+text+(n?'<i>'+(n>9?'9+':n)+'</i>':'')+'</button>'
+  };
+  const label=channel?tab('room','Phòng')+tab('lobby','Sảnh'):offline?'Chat trên máy':'Chat sảnh';
   for(const el of headers){
    if(!el||el.dataset.tabs===label)continue;
-   el.dataset.tabs=label;el.innerHTML=label;el.onclick=null
+   el.dataset.tabs=label;el.innerHTML=label;
+   el.onclick=e=>{const b=e.target.closest('[data-channel]');if(b)showTab(b.dataset.channel)}
   }
   return address
+ }
+ function showTab(name){
+  if(scope===name||name==='room'&&!channel)return;
+  scope=name;selectedUnread().clear();tone('chatOpen');renderChat();
+  if(name==='room')sendRoom();else send();
+  schedule()
+ }
+ // A closed chat opens on the room again.
+ function settle(){
+  if(!channel)scope='lobby';
+  else if(!reading('lobby'))scope='room'
+ }
+ // The page of lobby messages before the oldest one here, up to twelve hours back.
+ async function loadOlder(){
+  if(offline||fetching||!more||scope!=='lobby'||!chat.length)return;
+  fetching=true;
+  try{
+   const page=await call('plaza',{before:chat[0].id});
+   more=!!page.more;chat=mergeChat(chat,page.chat||[]);renderChat()
+  }catch{/* The next scroll asks again. */}
+  finally{fetching=false}
  }
  async function sendRoom(payload={}){
   const target=channel,id=++request;
@@ -77,14 +111,17 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   }
   roomBusy++;
   try{
-   const last=roomMessages.at(-1)?.id;
-   const data=await call('roomChat',{kind:target.kind,code:target.code,last,count:roomMessages.length,...payload});
+   const data=await call('roomChat',{kind:target.kind,code:target.code,after:roomMessages.at(-1)?.id??0,...payload});
    if(target!==channel)return false;
    if(target.unsupported){target.unsupported=false;renderChat()}
-   if(data.unchanged)return true;
+   // Sitting down again starts a new conversation.
+   if(target.since!==undefined&&target.since!==data.since){roomMessages=[];roomAccept=roomCursor()}
+   target.since=data.since;
    const fresh=roomAccept(data.chat,id);
    if(!fresh)return true;
-   meId=data.me;roomMessages=data.chat;
+   meId=data.me;
+   if(!data.chat.length)return true;
+   roomMessages=mergeChat(roomMessages,data.chat).slice(-roomKeep);
    updateUnread('room',roomMessages,fresh);
    renderChat(fresh,'room');return true
   }catch(e){
@@ -211,10 +248,9 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
 
  let drawFeed,fit;
  function renderChat(fresh=[],source='lobby'){
-  syncChannel();
+  syncChannel();settle();
   const inRoom=!!channel,key=inRoom?'room':'lobby';
-  scope=key;
-  const messages=inRoom?roomMessages:chat;
+  const messages=scope==='room'?roomMessages:chat;
   const unread={lobby:unreadIds.size,room:roomUnread.size};
   gameChat?.update(messages,meId,unread,scope===source?fresh:[],tabs());
   const toggle=chatBox.querySelector('.plazaToggle');
@@ -232,7 +268,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   chatBox.classList.toggle('open',chatOpen);
   if(!chatOpen)return;
   if(opening)fit();
-  drawFeed(messages,meId,inRoom?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
+  drawFeed(messages,meId,scope==='room'?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
  }
 
  function mountChat(){
@@ -243,13 +279,13 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
   const feed=chatBox.querySelector('.plazaFeed');
   feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
-  drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)});
+  drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)},loadOlder);
   fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
   chatBox.querySelector('.plazaToggle').onclick=()=>{
-   syncChannel();scope=channel?'room':'lobby';
+   syncChannel();
    chatOpen=true;selectedUnread().clear();listOpen=false;selected=null;renderOnline();
    tone('chatOpen');renderChat();
-   if(!offline){if(channel)sendRoom();else send();schedule()}
+   if(!offline){if(scope==='room')sendRoom();else send();schedule()}
    if(matchMedia('(pointer:fine)').matches)chatBox.querySelector('input')?.focus({preventScroll:true})
   };
   chatBox.querySelector('.plazaMin').onclick=()=>{chatOpen=false;tone('chatClose');renderChat()};
@@ -332,7 +368,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   if(offline){
    if(payload.text||payload.emote){
     chat.push({id:++request,from:meId,name:info().name,hero:info().hero,text:payload.text||'',emote:payload.emote||'',at:Date.now()});
-    if(chat.length>chatLimit)chat.shift();
+    if(chat.length>roomKeep)chat.shift();
     renderChat([chat.at(-1)])
    }
    return true
@@ -343,15 +379,18 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   try{
    const listAccounts=Date.now()-directoryAt>90000;
    const room=currentRoom();
-   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,...payload});
+   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,after:chat.at(-1)?.id??0,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];
-   const nextChat=visibleChat(raw,data.me||meId);
-   const fresh=accept(nextChat,id);
+   const serverNow=data.now||Date.now();
+   const news=visibleChat(raw,data.me||meId);
+   const fresh=accept(news,id);
    if(!fresh)return true;
+   // More was said than fits a page: start from it, so that nothing is skipped.
+   if(data.reset){more=!!data.more;if(more)chat=[]}
+   const nextChat=mergeChat(chat,news).filter(m=>m.at>=serverNow-(m.emote==='invite'?inviteLife:lobbyChatLife));
    meId=data.me||meId;
    asks=data.asks||[];
    users=data.users||[];
-   const serverNow=data.now||Date.now();
    serverDelta=serverNow-Date.now();
    if(listAccounts){
     directory=users.map(({id,name,hero,lastSeen})=>({id,name,hero,lastSeen,online:false}));
@@ -373,7 +412,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
     spawnFloat(heroStage,m.emote);
     toast(m.name+' · '+(EMOTES[m.emote]?.[1]||'Biểu cảm'))
    }
-   const inviteFeed=!booted?nextChat.filter(m=>m.emote==='invite'&&m.target===meId&&m.from!==meId&&serverNow-m.at<25000):fresh;
+   const inviteFeed=!booted?news.filter(m=>m.emote==='invite'&&m.target===meId&&m.from!==meId&&serverNow-m.at<25000):fresh;
    booted=true;
    invites.receive(inviteFeed,asks);
    if(!gameChat.active())renderOnline();
@@ -390,12 +429,12 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   clearTimeout(timer);
   if(stopped||offline)return;
   const open=chatOpen||gameChat?.open()||invites?.picking();
-  const delay=open?1100:channel||listOpen?1500:2500;
+  const delay=open?1100:channel||listOpen?1500:2500,lobbyTab=open&&scope==='lobby';
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();
     if(channel)sendRoom();
-    if(!channel||listOpen||invites?.picking()||Date.now()-lastPlaza>3000){lastPlaza=Date.now();await send()}
+    if(!channel||lobbyTab||listOpen||invites?.picking()||Date.now()-lastPlaza>3000){lastPlaza=Date.now();await send()}
    }
    schedule()
   },delay)
@@ -403,10 +442,11 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
 
  mountChat();
  gameChat=bootGameChat({
-  user,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),lobbyOpen:()=>chatOpen,
-  markRead(key){
-   syncChannel();scope=key==='room'&&channel?'room':'lobby';selectedUnread().clear();renderChat();
-   if(!offline){if(channel)sendRoom();else send()}
+  user,save,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),lobbyOpen:()=>chatOpen,
+  older:loadOlder,
+  markRead(){
+   syncChannel();selectedUnread().clear();renderChat();
+   if(!offline){if(scope==='room')sendRoom();else send()}
    schedule()
   },
   enter(){chatOpen=false;listOpen=false;selected=null;renderChat();schedule()}
@@ -419,7 +459,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   lastPlaza=Date.now();send();schedule()
  };
  if(!offline){
-  voice=voiceChat({currentRoom,session,toast});
+  voice=voiceChat({user,save,currentRoom,session,toast});
   changes=new MutationObserver(()=>{if(syncChannel()){renderChat();schedule();send()}else voice?.sync()});
   for(const root of document.querySelectorAll('#kitchen,#duels,#lobby,#battle,#maze,#tableGames,#modal')){
    changes.observe(root,{attributes:true,attributeFilter:['hidden','open']})

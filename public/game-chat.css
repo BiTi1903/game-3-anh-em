@@ -174,7 +174,8 @@
 #brand:has(#voiceBar:not([hidden]))>svg{visibility:hidden}
 #brand #voiceBar{position:absolute;pointer-events:auto;top:50%;left:50%;right:auto;translate:-50% -50%;width:max-content;white-space:nowrap}
 @media(orientation:landscape) and (max-width:700px){
- #lobby header #brand:has(#voiceBar:not([hidden])){position:relative;inset:auto}
+ /* Below the status bar, which has no room left for it. */
+ #brand #voiceBar{top:0;translate:-50% 0}
  #brand #voiceBar button{padding:2px 6px;min-width:28px;font-size:12px}
 }
 
@@ -237,10 +238,19 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 #plazaChat .pMsg b,#gameChat .gcFeed .pMsg b{color:#ffe391;font:850 13.5px Nunito;max-width:100%}
 #plazaChat .pMsg span,#gameChat .gcFeed .pMsg span{max-width:100%;white-space:pre-wrap}
 .pMsg .sticker{width:48px;height:48px}
+:is(#plazaChat,#gameChat) .pMsg time{align-self:flex-end;margin-top:-1px;font:650 12px/1.2 Nunito;color:#c3dfee}
+/* The feed keeps its own reading place when older messages load above. */
+:is(.plazaFeed,.gcFeed){overflow-anchor:none}
 #gameChat:not(.compact) .gcPhrases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #gameChat .gcPhrases button{padding:2px;line-height:1.15;text-wrap:balance}
-#gameChat .gcHead b{display:flex;min-width:0;flex-wrap:wrap;gap:2px;padding-left:0}
-#gameChat .gcHead [data-channel]{padding-inline:6px;margin:0;font-size:13px}
+#gameChat .gcHead b,#lobby #plazaChat .plazaPanelHead b{display:flex;min-width:0;gap:4px;padding-left:0}
+#lobby #plazaChat .plazaPanelHead b:not(:has(button)){padding-left:4px}
+#gameChat .gcHead [data-channel],#lobby #plazaChat .plazaPanelHead [data-channel]{
+ position:relative;width:auto;min-width:56px;min-height:38px;padding:4px 10px;margin:0;border-radius:12px;font-size:14px}
+#gameChat .gcHead [data-channel] i,#plazaChat .plazaPanelHead [data-channel] i{
+ position:absolute;top:-4px;right:-3px;min-width:19px;padding:1px 3px;border-radius:12px;
+ background:#e41c54;border:1.5px solid white;color:white;font:700 12px/1.15 Nunito
+}
 #gameChat .gcHead button{flex-shrink:0}
 #stickerBook{width:min(434px,95vw);overflow:hidden;max-height:94dvh;padding:8px 10px 12px;background:#fffbef;color:var(--ui-text);border:0}
 #stickerBook[open]{display:flex;flex-direction:column;gap:7px}
@@ -272,8 +282,6 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 
 /* The same colours and symbols stay with the channel inside the composer. */
 #gameChatToggle span{display:none}
-:is(#plazaChat,#gameChat) .chatScope svg{height:17px;width:17px;flex:none}
-#lobby #plazaChat .plazaPanelHead .chatScope,#gameChat .gcHead .chatScope{display:inline-flex;align-items:center;gap:5px}
 body :is(#modal,#tableGames,#hud,#maze,#kitchen,#duels) #gameChatToggle.inRoom{
  color:#64380c;background:#ffdd7c;text-shadow:none
 }

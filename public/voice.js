@@ -4,9 +4,8 @@ const spkOffIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" st
 const micIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>';
 const micOffIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v3a3 3 0 0 0 5.1 2.1M5 10v2a7 7 0 0 0 12 4.9M12 19v3"/></svg>';
 
-export function voiceChat({currentRoom,session,toast}){
- let speaker=true;
- try{speaker=localStorage.getItem('anh3.voiceSpk')!=='0'}catch{}
+export function voiceChat({user,save,currentRoom,session,toast}){
+ let speaker=!user.quietVoice;
  const bar=document.createElement('div');
  bar.id='voiceBar';bar.hidden=true;
  bar.innerHTML='<button type="button" class="vbSpk" aria-pressed="true"></button><button type="button" class="vbMic" aria-pressed="false"></button>';
@@ -200,7 +199,7 @@ export function voiceChat({currentRoom,session,toast}){
  }
  function toggleSpeaker(){
   speaker=!speaker;
-  try{localStorage.setItem('anh3.voiceSpk',speaker?'1':'0')}catch{}
+  user.quietVoice=!speaker;save();
   const key=channel();
   if(speaker){
    if(key){

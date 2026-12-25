@@ -221,10 +221,10 @@ export function growth(state,score,coins,count){
   cosyOk?goldOk?'<button class="go" data-do="levelUp">Nâng cấp '+gold(next.cost)+'</button>':'<button disabled>Thiếu '+money(next.cost-coins)+' vàng</button>':'<button data-do="more" data-to="deco">Trang trí thêm '+money(next.need-score.total)+' điểm</button>')
 }
 // Two lists: the everyday guests, and the hard ones that open rank by rank.
-export function orders(state,{tab,daily,done,who,coins=0,score=0}){
+export function orders(state,{tab,daily,done,user,coins=0,score=0}){
  const vip=tab==='vip',fresh=newJobs(state),dot=k=>fresh.some(i=>isVip(i)===(k==='vip'));
  const tabs='<div class="nsTabs nsWho" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
- return sheet('Đơn của khách',tabs+(vip?nobles(state,{who,coins,score}):regulars(state,daily,done)))
+ return sheet('Đơn của khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
 }
 function regulars(state,daily,done){
  const open=openJobs(state),list=[...Array(open).keys()],row=i=>{
@@ -244,7 +244,7 @@ function wayTo(r,state,stars,coins,score){
  if(cost>coins)out.push('Kiếm vàng: đơn khách quen trả tới '+money(nestPay.jobGold+3*nestPay.starGold)+' vàng mỗi đơn, thêm khách ghé nhà và khách quen hôm nay mỗi ngày.');
  return out.length?'<p class="nsNote">'+out.join(' ')+'</p>':''
 }
-function nobles(state,{who,coins,score}){
+function nobles(state,{user,coins,score}){
  const stars=starsOf(state.jobs),ahead=ranks.findIndex((_,n)=>!rankOpen(n,state.level,state.jobs));
  return '<p class="nsNote">Khách quý khó tính và có yêu cầu riêng. Bù lại, mỗi đơn tặng một mẫu đẹp <b>không cửa hàng nào bán</b>. Bạn đang có <b>'+stars+' sao</b> từ mọi đơn.</p>'+ranks.map((r,n)=>{
   const list=ordersOf(n),done=list.filter(k=>state.jobs[k]).length,open=rankOpen(n,state.level,state.jobs),pay=payOf(vipJobs[list[0]-everyday-1]);
@@ -253,7 +253,7 @@ function nobles(state,{who,coins,score}){
    '<span class="'+(state.level>=r.level?'ok':'')+'">'+icon(state.level>=r.level?'check':'up')+'Nhà cấp '+r.level+'</span><span class="'+(stars>=r.stars?'ok':'')+'">'+icon(stars>=r.stars?'check':'star')+Math.min(stars,r.stars)+'/'+r.stars+' sao</span></div>'+
    (n===ahead?wayTo(r,state,stars,coins,score):'')+'<div class="nsPeek">'+list.map(k=>{const key=jobs[k-1].skin;return '<span>'+skinArt(key)+'<small>'+skinOf(key).name+'</small></span>'}).join('')+'</div></section>';
   return '<section class="nsRank" style="--ink:'+r.ink[1]+';--pale:'+r.ink[0]+'">'+head+'<ul class="nsJobs">'+list.map((k,at)=>{
-   const j=jobs[k-1],got=state.jobs[k]||0,ready=orderOpen(k,state.level,state.jobs),half=ready&&hasDraft(who,k-1);
+   const j=jobs[k-1],got=state.jobs[k]||0,ready=orderOpen(k,state.level,state.jobs),half=ready&&hasDraft(user,k-1);
    return '<li class="'+(got?'did':ready?'now':'wait')+'">'+petFace(j.who)+'<div><b>'+j.name+'</b>'+(ready&&!got?'<p>'+j.say+'</p>':'')+'<small>'+(got?starRow(got):ready?icon('gift')+skinName(j.skin):icon('lock')+(open?'Sau đơn “'+jobs[list[at-1]-1].name+'”':'Chưa đủ điều kiện'))+'</small></div>'+skinArt(j.skin)+
     (ready?'<button data-job="'+(k-1)+'"'+(got?'':' class="go"')+'>'+(half?'Làm tiếp':got>2?'Làm lại':got?'Thêm sao':'Nhận')+'</button>':'')+'</li>'}).join('')+'</ul></section>'
  }).join('')

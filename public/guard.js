@@ -565,13 +565,13 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    const f=foes[g.culprit],best=f?.beat.filter(usable).slice(0,2).map(i=>plants[i].name).join(' hoặc ');
    return (f?'<b>'+f.name+'</b>':'Quái')+(g.flowerLost?' đã phá bông hoa ở làn ':' lọt qua làn ')+((g.breach??0)+1)+'.'+(f?' '+f.text:'')+(best&&!plan.fixed?' Thử '+best+'.':'')
   }
-  // The day's own best stays on this device: fewer plants lost, then faster.
+  // The day's own best: fewer plants lost, then faster. It used to stay on the device.
   function dayBest(){
-   const now={day:gameDate(),lost:g.lostPlants,time:Math.round(g.time)};let old;
-   try{old=JSON.parse(localStorage.getItem('guardDay'))}catch{}
+   const now={day:gameDate(),lost:g.lostPlants,time:Math.round(g.time)};let old=user.guardDay;
+   if(!old)try{old=JSON.parse(localStorage.getItem('guardDay'))}catch{}
    if(old?.day!==now.day)old=null;
    const better=!old||now.lost<old.lost||now.lost===old.lost&&now.time<old.time,best=better?now:old;
-   if(better)try{localStorage.setItem('guardDay',JSON.stringify(now))}catch{}
+   if(better){user.guardDay=now;save()}
    return '<p class="gdNote">'+(better&&old?'Tốt hơn lần trước. ':'')+'Tốt nhất hôm nay: '+clock(best.time)+', mất '+best.lost+' cây. Cả nhà cùng vườn, cùng cây và cùng Pet nên so được với nhau.</p>'
   }
   function finish(){

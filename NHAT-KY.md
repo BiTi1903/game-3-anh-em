@@ -2,6 +2,36 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sảnh mới, Đảo Kỳ Bí (PR #66)
+
+Chủ game nhắn "cho 3 hòn đảo đó vào 1 giao diện riêng, 1 hòn đảo tên là Đảo Kỳ Bí, ấn vào sẽ show ra 3 đảo", "sửa lại ảnh nền giao diện này" (màn hình chờ), "giao diện pc lỗi hiển thị", "bỏ nút ghé thăm đi, thêm nó vào chỗ list bạn bè", "tổ ấm cho xuống thanh dưới, lấy kho súng bỏ giao diện hiển thị trò chơi đấu súng", "bỏ chữ * phối đồ này đi", "đứng gần nhau nếu có pet sẽ bị che, lúc thử đồ thì không hiển thị pet đang mang" và "thanh cuộn bạn bè đang để mặc định, và 1 số chỗ cũng vậy".
+
+- **Đảo Kỳ Bí** (`isles.js`, `isles.css`): sảnh còn một hòn đảo mang cả ba đảo nhỏ. Chạm vào mở trang riêng dưới trời hoàng hôn với ba đảo lớn, mỗi đảo có dòng tiến độ, việc cần làm và khóa theo cấp. Rời một đảo thì về lại trang này. Ảnh ba đảo vẽ lại nét hơn.
+- **Màn hình chờ** dùng Đảo Kỳ Bí dưới trời hoàng hôn tím. Trang `/dao-bi-an/` ở kho `BiTi1903.github.io` nhận ảnh đảo mới ngay, còn màu trời mới thì phải chép `dist/github/dao-bi-an/index.html` sang.
+- **Bạn bè**: nút **Ghé thăm** cạnh từng người, ô tìm theo tên, mở danh sách là nhận quà tưới và quà tặng. Bỏ nút Ghé thăm ngoài sảnh.
+- **Thanh dưới** có Thời trang, Tổ Ấm, Nhiệm vụ, Xếp hạng, Máy ảnh. **Kho súng** chuyển vào **Chọn trò → Đấu súng**. Bỏ dòng phối đồ.
+- **Đứng cạnh nhau**: mỗi Pet có chỗ riêng giữa hai người, không che ai. Tên nằm đúng dưới chân từng người. Nhóm đứng gọn giữa thanh dưới và các nút chơi.
+- **Thử đồ** mặc định ẩn Pet để thấy rõ bộ đồ, nút bàn chân hiện lại Pet.
+- **PC**: thanh phòng không còn chữ đè nhau. Màn ghé thăm phủ kín khung hình, trước đây chỉ rộng 880 px.
+- **Thanh cuộn** tím bo tròn ở mọi bảng, đặt một chỗ trong `theme.css`.
+- Điện thoại rất nhỏ cầm ngang: thanh thoại xuống dưới thanh tài khoản, tên người chơi không bị ép dẹt.
+
+Đã kiểm tra: lint, build:github, 531 bài trong `tests`, bài trình duyệt của bản phát hành, ba đảo, Vườn Hộ Vệ, Tổ Ấm, trang admin và hai thiết bị. Chụp sảnh ở 1536 × 760, 844 × 390, 568 × 320, 390 × 844 và 360 × 640. Bốn tài khoản cùng một phòng trên máy cục bộ. Chưa kiểm tra: điện thoại thật. Biết trước: `check-ui.mjs` dừng ở nút **Thêm** của Bếp trên khung 320 px, bản chính trước đó cũng vậy.
+
+## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR #65)
+
+Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên máy chủ hết", "thêm nút kick cho trưởng phòng", "xem lại chat phòng và chat sảnh khác nhau, đang trong phòng ko xem được chat sảnh. chat sảnh lưu luôn trong 12 tiếng", "out phòng là mn đều mất hết tn phòng đó" và "tổ ấm cũng chưa có chat".
+
+- **Chat sảnh** giữ tin 12 giờ trong bảng mới `lobby_chat` (`0010_lobby_chat.sql`), kéo lên để tải tin cũ. Trong phòng có hai thẻ **Phòng** và **Sảnh**, thẻ kia hiện số tin chưa đọc. Mỗi tin có giờ gửi.
+- **Chat phòng** không lưu lại. Máy chủ chỉ giữ tạm tối đa 10 phút để chuyển tin, người mới vào không thấy tin trước lúc vào, rời phòng là mất, đóng phòng là xóa. Hiểu câu "mn đều mất hết" là người rời phòng mất tin, người còn trong phòng vẫn thấy.
+- **Tổ Ấm** có nút chat ở góc phải, cạnh hoàn tác.
+- **Kick**: chủ phòng bấm hai lần để đưa một người ra khỏi phòng chơi, bếp, Tiến lên, Bida hoặc Caro. Không kick được giữa trận, vì rời trận bị tính điểm. Người bị kick chỉ vào lại được khi chủ phòng mời.
+- **Theo tài khoản**: cài đặt (âm thanh, nút bấm, góc nhìn, tắt thông báo chat, tắt loa), nhà bạn hay ghé, kỷ lục Vườn Hộ Vệ trong ngày và phòng khách quý Tổ Ấm đang làm dở. Lần đầu vào game sau bản này, máy đang dùng tự chuyển những thứ đó lên. Chỉ mức hình ảnh Thấp hoặc Cao ở lại từng máy.
+- Bỏ các dòng báo tự động lưu. Nút **Tài khoản** chỉ báo khi mất kết nối hoặc phải đăng nhập lại.
+- Thanh phòng của chủ phòng: bấm mã phòng để mời bạn, nhường chỗ cho nút Kick trên màn hình hẹp. Ba chỗ chữ dưới 12 px (`layout.css`, `topup.css`) lên 12 px.
+
+Đã kiểm tra: `social.test.mjs`, `account-settings.test.mjs` và toàn bộ test, lint, build:github, test:ui, bài trình duyệt của Tổ Ấm. Chơi thử hai tài khoản trên máy cục bộ ở khung dọc và ngang: chat hai thẻ, kick ở cả năm trò, đổi máy, mất mạng rồi có lại. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
 
 Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".

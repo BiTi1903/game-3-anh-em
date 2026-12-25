@@ -91,7 +91,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const staged=!thumb&&!!(lobby||fitting||mirror&&!canvas.closest('.posesView'));
  const others=new Map();
  let guests,guestFrame=0;
- let lineup=[],self=0;
+ let lineup=[],self=0,spots='';
  // Friends stand side by side. A pet gets its own place between two players, on
  // its owner's side and no wider than a player. Wings and tails may pass behind a
  // neighbour, the animal itself never does. `crowd`: 0 alone, 1 a pair, 2 more.
@@ -300,7 +300,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
      rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
     }
    }
-   if(!others.size)model.a.position.x=model.a.position.z=0
+   if(!others.size)model.a.position.x=model.a.position.z=0;
+   // Where each player stands across the picture, so that the names stand under them.
+   const at=hasGroup?places.map(x=>+((x-camX)/cam.right/2+.5).toFixed(3)):[];
+   if(at.join()!==spots){spots=at.join();canvas.dispatchEvent(new CustomEvent('lineup',{bubbles:true,detail:at}))}
   }
   // Preserve thin features on small previews. Once motion stops, spend
   // the available pixel budget on a single crisp still.

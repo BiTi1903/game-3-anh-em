@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS lobby_chat (
+  id INTEGER PRIMARY KEY,
+  sender TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  emote TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL
+);

@@ -2,6 +2,7 @@ import {photoLink} from './photo-export.js';
 import {kitchenActions,actionDuration} from './kitchen-actions.js';
 import {reservation,kitchenLink} from './kitchen-link.js';
 import {ic} from './art.js';
+import {kickButton,sure} from './kick.js';
 import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js';
 import {applyDish} from './dish-reward.js';
 import {money} from './format.js';
@@ -21,7 +22,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  const root=document.querySelector('#kitchen'),modal=document.querySelector('#modal');
  const $=q=>root.querySelector(q),m=q=>modal.querySelector(q);
  user.served??=[0,0,0,0];
- let mode='free',view=null,state,code='',me=0,players=[],rev,delta=0,visible=false,timer,busy=false,loading=false,epoch=0;
+ let mode='free',view=null,state,code='',me=0,host=-1,players=[],rev,delta=0,visible=false,timer,busy=false,loading=false,epoch=0;
  let rackOnly=false,pin=-1,step=0,tab=0,kind='cup',style=0,color=palette[0],size=500,draft,selected,tool='',latest,aimed,aimTag='',paint,art,heldStart=0;
  const icons={tea:'🥛',sweet:'🍓',cold:'🧊',dairy:'🧀',savory:'🥬',oven:'🔥',cake:'🍰',bench:'🗄️',bar:'🧋',bakery:'🧁',dough:'🍕',serve:'🛎️',table:'🍽️',plant:'🪴',seat:'🪑','.':'✕'};
  let zoomGrid=false;
@@ -60,8 +61,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  }
  function schedule(ms){clearTimeout(timer);if(visible&&!offline)timer=setTimeout(sync,ms)}
  function receive(r){
-  if(r.state)state=r.state;code=r.code;rev=r.rev;me=r.me;players=r.players;delta=r.now-Date.now();
-  if(m('.code3'))m('.code3').textContent=code+' · '+players.length+'/4'
+  if(r.state)state=r.state;code=r.code;rev=r.rev;me=r.me;host=r.host;players=r.players;delta=r.now-Date.now();
+  if(m('.code3'))m('.code3').textContent=code+' · '+players.length+'/4';
+  drawGuests()
  }
  async function enter(key,reserved){
   if(loading)return;
@@ -110,6 +112,22 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    msg('Đang mở bếp…');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
   finally{loading=false}
+ }
+ // The host sees who else is in the kitchen, and the list follows who comes and goes.
+ function drawGuests(){
+  const list=m('.roomGuests');if(!list)return;
+  const rows=host!==me?'':players.filter(p=>p.id!==me).map(p=>
+   '<div><span>'+esc(p.name)+'</span>'+kickButton('data-pan="kick" data-value="'+p.id+'"',esc(p.name))+'</div>').join('');
+  if(rows!==list.dataset.rows)list.innerHTML=list.dataset.rows=rows
+ }
+ async function kick(b){
+  const guest=players.find(p=>p.id===+b.dataset.value),id=epoch;
+  if(!guest||!sure(b))return;
+  try{
+   const r=await request({action:'kick',code,visit,rev,at:view.at,seat:guest.id,who:guest.name});
+   if(id!==epoch)return;
+   receive(r);link.changed();toast('Đã kick '+guest.name)
+  }catch(e){if(id===epoch)toast(e.status?e.message:'Kết nối chưa ổn định. Hãy thử lại.')}
  }
  function hide(){
   if(!visible)return;
@@ -368,8 +386,9 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='retrySave'){close();schedule(0);return}
   if(k==='discard'){close();queue.length=0;back();return}
   if(k==='ok'){close();return}
+  if(k==='kick'){kick(b);return}
   if(k==='more'){
-   show('Bếp của bạn','<h3 class="code3">'+code+' · '+players.length+'/4</h3><div class="panTabs">'+(offline?'':btn('copy','Mời bạn'))+btn('copyCode','Sao chép mã')+btn('snap','Chụp ảnh')+btn('hands','Tay bếp')+btn('map','Xếp quán')+(user.thirdKitchen?btn('distance','Góc 3 · '+(user.cameraDistance===2.18?'Gần':user.cameraDistance===3.3?'Xa':'Vừa')):'')+btn('help','Cách chơi')+'</div>',false);return
+   show('Bếp của bạn','<h3 class="code3">'+code+' · '+players.length+'/4</h3><div class="roomGuests"></div><div class="panTabs">'+(offline?'':btn('copy','Mời bạn'))+btn('copyCode','Sao chép mã')+btn('snap','Chụp ảnh')+btn('hands','Tay bếp')+btn('map','Xếp quán')+(user.thirdKitchen?btn('distance','Góc 3 · '+(user.cameraDistance===2.18?'Gần':user.cameraDistance===3.3?'Xa':'Vừa')):'')+btn('help','Cách chơi')+'</div>',false);drawGuests();return
   }
   if(k==='poses'){
    const icons={kiss:'😘',jump:'🤸',dance:'💃',laugh:'😂',lie:'😴',cry:'😭'};
