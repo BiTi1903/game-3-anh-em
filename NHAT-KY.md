@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR @@)
+## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR #65)
 
 Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên máy chủ hết", "thêm nút kick cho trưởng phòng", "xem lại chat phòng và chat sảnh khác nhau, đang trong phòng ko xem được chat sảnh. chat sảnh lưu luôn trong 12 tiếng", "out phòng là mn đều mất hết tn phòng đó" và "tổ ấm cũng chưa có chat".
 
