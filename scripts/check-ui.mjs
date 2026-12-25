@@ -2,7 +2,7 @@ import {checkAdmin} from './check-admin.mjs';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {launchBrowser,origin,site,home,dir,localRoutes} from './local-pages.mjs';
+import {launchBrowser,origin,site,home,dir,localRoutes,openIsle} from './local-pages.mjs';
 
 const browser=await launchBrowser();
 const sizes=[{width:320,height:568},{width:568,height:320}];
@@ -77,9 +77,9 @@ try{
  // A new player gets a short guide and only the doors of level 1.
  await click('#islandTour [data-tour=skip]');
  await reachable('#goal, #map, #menu [data-act=dress], #menu [data-act=quests]');
- assert.equal(await page.locator('#menu [data-act=guns]').isVisible(),false);
+ await click('#isles');
  assert.match(await page.innerText('#hobbies [data-act=fish]'),/Cấp 5/);
- await click('#hobbies [data-act=pets]');
+ await openIsle(page,'pets');
  await reachable('.journeyPanel [data-act=goalGo]');
  await click('#modal .exit');await click('#map');
  assert.equal(await page.locator('.gameShelf [data-act=map]').count(),0);
@@ -102,7 +102,7 @@ try{
  await click('[data-card="2"]');
  assert.match(await page.innerText('.bookDetails'),/Đài Sao/);
  await click(book+' [data-tour=skip]');await click('#modal .exit');
- await reachable('#map, #menu [data-act=dress], #menu [data-act=quests], #menu [data-act=guns], #menu [data-act=ranks]');
+ await reachable('#map, #isles, #menu [data-act=dress], #nest, #menu [data-act=quests], #menu [data-act=ranks], #menu [data-act=cameraMenu]');
  await click('.plazaToggle');
  await reachable('.plazaForm input,.plazaForm button,.plazaMin');
  await page.fill('.plazaForm input','Tin đang soạn');
@@ -192,7 +192,7 @@ try{
  await click('[data-act=settings]');await click('[data-act=showFps]');
  assert.equal(await page.locator('#fpsMeter').count(),0);
  await click('#modal .exit');
- await click('[data-act=farm]');
+ await openIsle(page,'farm');
  await reachable('[data-farm=plot],[data-farm=exit]');
  const locked=async(q)=>{
   const el=page.locator(q);
@@ -219,7 +219,7 @@ try{
  await click('nav [data-farm=tab][data-index="0"]');
  await page.waitForSelector('.gardening');
  await click('[data-farm=exit]');
- await click('#hobbies [data-act=fish]');
+ await openIsle(page,'fish');
  const aquarium=page.locator('.lagoon>canvas');
  const box=await aquarium.boundingBox();
  for(const marked of ['true','false']){
@@ -259,7 +259,7 @@ try{
  assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
  await click('[data-reef=exit]');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1'))?.aquarium?.pearls===2);
- await click('#hobbies [data-act=fish]');
+ await openIsle(page,'fish');
  await reachable('[data-reef=book]');
  await page.waitForSelector('.smudge[data-guided]');
  assert.equal(await page.locator('[data-reef=clean]').count(),0);
@@ -283,7 +283,7 @@ try{
  await page.waitForSelector('.smudge',{state:'detached'});
  assert.equal((await tankState()).dirt,0);
  assert.equal((await tankState()).rations.done[1],1);
- await click('[data-reef=exit]');
+ await click('[data-reef=exit]');await click('#modal.islesView .exit');
  await click('#map');
  for(const [mode,attr,start] of [['cards','table','solo'],['pool','pool','local']]){
   await click('#modal [data-act='+mode+']');
@@ -338,7 +338,7 @@ try{
  await page.waitForSelector('.plazaFeed .mine .st-animal');
  await click('.plazaMin');
  const farm=(action,index)=>click('[data-farm='+action+']'+(index==null?'':'[data-index="'+index+'"]'));
- await click('[data-act=farm]');
+ await openIsle(page,'farm');
  assert.equal(await page.locator('.gardenDock [data-farm=seeds],[data-farm=water],[data-stock],[data-farm=friends]').count(),0);
  await click('#gameChatToggle');
  await click('#gameChat [data-phrase="Ghé vườn nhé!"]');
@@ -595,15 +595,15 @@ try{
  await farm('alias',1);
  assert.match(await page.locator('.petHead').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
- // Back returns from the pet profile to its book, then to the lobby.
+ // Back returns from the pet profile to its book, then to Đảo Kỳ Bí.
  await page.evaluate(()=>window.anh3Back());
  await page.waitForSelector('.speciesCard[data-index="1"]');
  await page.evaluate(()=>window.anh3Back());
- await page.waitForSelector('#modal .skyFarm',{state:'hidden'});
+ await page.waitForSelector('#modal .skyFarm',{state:'hidden'});await click('#modal.islesView .exit');
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
  // One EXP for the pet's meal, ten for that daily mission, six for the guest.
  assert.equal(await page.locator('#profile progress').getAttribute('value'),'17');
- await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
+ await openIsle(page,'fish');await click('[data-reef=book]');
  // The current meal timer lives in the status panel, separately from the three vitals.
  const vitals=page.locator('.fishCare [data-vital]');
  assert.equal(await vitals.count(),3);
@@ -719,14 +719,14 @@ try{
  assert.equal((await balances())[1],prePack[1]-10);
  assert.match(await page.locator('.feedCard[data-grade="0"] .feedHead').innerText(),/^20\s+cám viên\s+Cám viên/);
  await click('[data-reef=close]');await click('[data-reef=exit]');
- await click('#hobbies [data-act=fish]');
+ await openIsle(page,'fish');
  assert.equal(await page.locator('.lagoon>canvas').getAttribute('data-focus'),'3');
  await click('#gameChatToggle');
  await page.waitForSelector('#gameChat [data-phrase="Ngắm cá nào!"]');
  await click('#gameChat .gcClose');
  await page.evaluate(()=>sessionStorage.setItem('fullSchool','1'));
  await page.reload();
- await click('#hobbies [data-act=fish]');await click('[data-reef=book]');
+ await openIsle(page,'fish');await click('[data-reef=book]');
  const fishRail=await page.locator('.schoolJump').elementHandle();
  assert.equal(await page.locator('[data-reef=select]').count(),0);
  await click('.schoolJump [data-id="19"]');
@@ -742,7 +742,7 @@ try{
  assert.ok((await page.textContent('.fishFocus')).includes('Vây lụa'));
  await page.evaluate(()=>sessionStorage.setItem('hungrySchool','1'));
  await page.reload();
- await click('#hobbies [data-act=fish]');
+ await openIsle(page,'fish');
  const schoolBefore=await tankState();
  await click('[data-reef=watch]');
  // Feeding by hand and the one-tap meal never compete for the same screen.
@@ -761,7 +761,7 @@ try{
  await click('[data-reef=watch]');
  assert.equal(await page.getAttribute('[data-reef=watch]','aria-pressed'),'false');
  await page.evaluate(()=>sessionStorage.setItem('timedSchool','1'));
- await page.reload();await click('#hobbies [data-act=fish]');
+ await page.reload();await openIsle(page,'fish');
  await click('[data-reef=pantry]');
  await page.waitForSelector('.pearlBank');
  assert.deepEqual((await tankState()).fish.map(f=>f.key),[1,2]);
@@ -771,7 +771,7 @@ try{
  await click('[data-reef=pantry]');
  assert.ok(await page.isDisabled('.lagoon dialog[open] [data-reef=income]'));
  await page.evaluate(()=>sessionStorage.setItem('harvestNine','1'));
- await page.reload();await click('#hobbies [data-act=farm]');
+ await page.reload();await openIsle(page,'farm');
  const harvest='[data-farm=collect]';
  await reachable(harvest);
  assert.equal(await page.locator(harvest+' b').innerText(),'8');
@@ -793,7 +793,7 @@ try{
  assert.equal(traded.stock[0],5);
  await farm('seedBack');await farm('dismiss');
  assert.equal(await page.locator(book).count(),0);
- await farm('exit');
+ await farm('exit');await click('#modal.islesView .exit');
  await page.waitForSelector(book);
  assert.match(await page.innerText('.bookPages'),/3 \/ 4/);
  await click('[data-turn="-1"]');

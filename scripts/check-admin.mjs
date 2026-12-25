@@ -152,8 +152,10 @@ export async function checkAdmin(browser){
   await page.waitForSelector('dialog.recovery p:text("Thông báo thử")',{timeout:30000});
   await click('dialog.recovery button');
   assert.equal(await page.locator('body').getAttribute('data-palette'),'ocean');
+  await click('#isles');
   assert.equal(await page.locator('#hobbies [data-act=fish]').isDisabled(),true);
   assert.ok((await page.textContent('#hobbies [data-act=farm]')).includes('Khu vườn'));
+  await click('#modal .exit');
   const price=await page.evaluate(async()=>{const {priceOf}=await import('/closet.js');return priceOf(7,9)});
   assert.equal(price,2345);
   await page.evaluate(()=>{import('/purchase.js').then(m=>m.confirmPurchase('Thử',2345,3000)).then(ok=>window.purchase=ok)});

@@ -5,6 +5,7 @@ export async function checkDevices(browser,first,url,account,password){
  second.setDefaultTimeout(11000);
  const errors=[];
  second.on('pageerror',e=>errors.push(e.message));
+ const openGuns=async p=>{for(const q of ['#map','.gameShelf [data-act=map]','.mapActions [data-act=guns]'])await p.click(q)};
  const saved=async p=>p.waitForFunction(()=>document.querySelector('#cardLink')?.dataset.sync==='saved');
  async function rename(p,value){
   await p.click('#profile');
@@ -35,12 +36,12 @@ export async function checkDevices(browser,first,url,account,password){
   await first.evaluate(()=>window.dispatchEvent(new Event('online')));
   await first.waitForSelector('[data-act=reenter]');
   // The active device saves automatically with no manual sync actions.
-  await second.click('#menu [data-act=guns]');
+  await openGuns(second);
   const toggle='[data-act=toggleGun]';
   const previous=await second.innerText(toggle);
   await second.click(toggle);await second.click('#modal .exit');
   await saved(second);
-  await second.click('#menu [data-act=guns]');
+  await openGuns(second);
   assert.notEqual(await second.innerText(toggle),previous);
   await second.click('#modal .exit');
   await rename(second,'Bé Mây');await saved(second);
@@ -64,8 +65,10 @@ export async function checkDevices(browser,first,url,account,password){
     trip:{id:2,index:0,level:2,ready:Date.now()+30000},homes:[{id:1,level:1,ready:Date.now()+30000}]},reef:{fish:[{key:0,id:0}]},sent:false}})
   });
   if(await second.isVisible('#modal[open] .exit'))await second.click('#modal .exit');
-  await second.click('#onlineBar [data-act=visits]');
-  await second.click('[data-farm=visit]');
+  // A friend who is not on the page is found by name.
+  await second.click('#onlineBar .onlineHead');
+  await second.fill('.friendsDrawer input','ban');
+  await second.click('.fRow:has(b:text-is("Bạn")) [data-plaza-visit]');
   await second.click('.visitNav [data-farm=visitReef]');
   await second.waitForSelector('.visitReef');
   await second.click('[data-farm=visitFull]');
@@ -93,7 +96,7 @@ export async function checkDevices(browser,first,url,account,password){
   await second.waitForSelector('.guestIsland[data-land="1"] .livePets');
   await second.click('.farmPopup footer [data-farm=dismiss]');
   await second.waitForSelector('#modal',{state:'hidden'});
-  await second.waitForSelector('#onlineBar [data-act=visits]');
+  await second.waitForSelector('.friendsDrawer .fVisit');
   assert.equal(visits,1);
   // The kicked device can re-enter cleanly and receive the latest progress from the server.
   await first.click('[data-act=reenter]');

@@ -2,6 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sảnh mới, Đảo Kỳ Bí (PR #66)
+
+Chủ game nhắn "cho 3 hòn đảo đó vào 1 giao diện riêng, 1 hòn đảo tên là Đảo Kỳ Bí, ấn vào sẽ show ra 3 đảo", "sửa lại ảnh nền giao diện này" (màn hình chờ), "giao diện pc lỗi hiển thị", "bỏ nút ghé thăm đi, thêm nó vào chỗ list bạn bè", "tổ ấm cho xuống thanh dưới, lấy kho súng bỏ giao diện hiển thị trò chơi đấu súng", "bỏ chữ * phối đồ này đi", "đứng gần nhau nếu có pet sẽ bị che, lúc thử đồ thì không hiển thị pet đang mang" và "thanh cuộn bạn bè đang để mặc định, và 1 số chỗ cũng vậy".
+
+- **Đảo Kỳ Bí** (`isles.js`, `isles.css`): sảnh còn một hòn đảo mang cả ba đảo nhỏ. Chạm vào mở trang riêng dưới trời hoàng hôn với ba đảo lớn, mỗi đảo có dòng tiến độ, việc cần làm và khóa theo cấp. Rời một đảo thì về lại trang này. Ảnh ba đảo vẽ lại nét hơn.
+- **Màn hình chờ** dùng Đảo Kỳ Bí dưới trời hoàng hôn tím. Trang `/dao-bi-an/` ở kho `BiTi1903.github.io` nhận ảnh đảo mới ngay, còn màu trời mới thì phải chép `dist/github/dao-bi-an/index.html` sang.
+- **Bạn bè**: nút **Ghé thăm** cạnh từng người, ô tìm theo tên, mở danh sách là nhận quà tưới và quà tặng. Bỏ nút Ghé thăm ngoài sảnh.
+- **Thanh dưới** có Thời trang, Tổ Ấm, Nhiệm vụ, Xếp hạng, Máy ảnh. **Kho súng** chuyển vào **Chọn trò → Đấu súng**. Bỏ dòng phối đồ.
+- **Đứng cạnh nhau**: mỗi Pet có chỗ riêng giữa hai người, không che ai. Tên nằm đúng dưới chân từng người. Nhóm đứng gọn giữa thanh dưới và các nút chơi.
+- **Thử đồ** mặc định ẩn Pet để thấy rõ bộ đồ, nút bàn chân hiện lại Pet.
+- **PC**: thanh phòng không còn chữ đè nhau. Màn ghé thăm phủ kín khung hình, trước đây chỉ rộng 880 px.
+- **Thanh cuộn** tím bo tròn ở mọi bảng, đặt một chỗ trong `theme.css`.
+- Điện thoại rất nhỏ cầm ngang: thanh thoại xuống dưới thanh tài khoản, tên người chơi không bị ép dẹt.
+
+Đã kiểm tra: lint, build:github, 531 bài trong `tests`, bài trình duyệt của bản phát hành, ba đảo, Vườn Hộ Vệ, Tổ Ấm, trang admin và hai thiết bị. Chụp sảnh ở 1536 × 760, 844 × 390, 568 × 320, 390 × 844 và 360 × 640. Bốn tài khoản cùng một phòng trên máy cục bộ. Chưa kiểm tra: điện thoại thật. Biết trước: `check-ui.mjs` dừng ở nút **Thêm** của Bếp trên khung 320 px, bản chính trước đó cũng vậy.
+
 ## 26/12/2026 · Tổ Ấm: đất rộng hơn tới cấp 15, 28 loại xe, lái xe và chơi ngoài sân
 
 Chủ game nhắn "thêm cơ chế level nhà ở tổ ấm,...cho mở rộng đất hơn. và thêm tương tác với các vật ở ngoài như ghế, xe máy,...bạn thêm các vật ở ngoài như xe cộ,..nhiều loại...".

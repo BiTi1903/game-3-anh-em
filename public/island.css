@@ -26,7 +26,7 @@ dialog.custom10{width:min(940px,96vw);max-height:95dvh;background:#fff8ef;border
 .mirror button,.mirror b,.mirror small{position:absolute;left:3%;top:4%;color:#532b4b;padding:.48em .78em;background:#fff7e0d9;border-radius:1em;display:flex;align-items:center;font-size:max(12px,.82em);gap:.25em}
 .mirror button{left:auto;right:3%;color:#fff;background:#703983;padding:.66em 1em}.mirror small{top:auto;bottom:2%;left:50%;translate:-50% 0;white-space:nowrap;font: 650 max(12px,.77em) Nunito}
 .drawers{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6em}
-#categories10,#types10{display:flex;gap:.35em;overflow:auto;touch-action:pan-x;scrollbar-width:thin;padding-bottom:.28em;flex-shrink:0}
+#categories10,#types10{display:flex;gap:.35em;overflow:auto;touch-action:pan-x;padding-bottom:.28em;flex-shrink:0}
 .drawers button{border:2px solid #dccce2;min-height:2.85em;border-radius:.8em;padding:.45em .74em;background:white;color:#4a3259;font: 850 max(12px,.93em) Nunito;flex-shrink:0}
 #categories10 .set{background:#692c8e;color:white;border-color:#461969}
 #types10 button{background:#f1e4f4;border:none;min-height:2.53em}

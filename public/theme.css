@@ -18,3 +18,18 @@
  --ui-text:#33246b;
  --ui-text-soft:#5a4d7e
 }
+/* Every list scrolls with the same small violet pill. Phones draw a bar of their
+   own and only take its colour. */
+:root{scrollbar-color:#a586d8 transparent}
+@media(hover:hover) and (pointer:fine){
+ @supports selector(::-webkit-scrollbar){
+  /* The two standard properties would switch the pill off. */
+  :root{scrollbar-color:auto}
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:none}
+  dialog::-webkit-scrollbar-track{margin-block:14px}
+  ::-webkit-scrollbar-thumb{min-height:44px;min-width:44px;border:3px solid transparent;border-radius:99px;background:linear-gradient(135deg,#c79bff,#8a5fd0) padding-box}
+  ::-webkit-scrollbar-thumb:hover{border-width:2px;background:linear-gradient(135deg,#d7b4ff,#7446bd) padding-box}
+ }
+ @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin}}
+}

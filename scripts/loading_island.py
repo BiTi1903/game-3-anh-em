@@ -1,4 +1,6 @@
-"""Blender 5.3.1. Run with blender -b -t 4 -P scripts/loading_island.py.
+"""The loading picture before Đảo Kỳ Bí, kept for reference. The game now uses
+lobby_isles.py loading, so this one writes to art-source.
+Blender 5.3.1. Run with blender -b -t 4 -P scripts/loading_island.py.
 Set BLEND_OUT to save the editable scene in addition to the game artwork.
 """
 import math as m
@@ -169,5 +171,5 @@ scene.render.image_settings.quality = 95
 if os.getenv('BLEND_OUT'):
     scene.render.filepath = '//loading-island.webp'
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(os.environ['BLEND_OUT']).resolve()), compress=True)
-scene.render.filepath = str(Path(__file__).resolve().parents[1] / 'public/art/loading-island.webp')
+scene.render.filepath = str(Path(__file__).resolve().parents[1] / 'art-source/loading-island-old.webp')
 bpy.ops.render.render(write_still=True)

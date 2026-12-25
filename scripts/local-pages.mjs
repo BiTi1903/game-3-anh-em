@@ -24,3 +24,9 @@ export async function localRoutes(page,navigations=[],scripts=[]){
  });
  await page.routeWebSocket('**/*',ws=>ws.close());
 }
+// The three islands share one page behind Đảo Kỳ Bí. Leaving an island returns there.
+export async function openIsle(page,key){
+ const isle=page.locator('#hobbies [data-act='+key+']');
+ if(!await isle.isVisible())await page.locator('#isles').click();
+ await isle.click()
+}
