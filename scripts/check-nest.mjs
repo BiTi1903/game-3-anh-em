@@ -280,7 +280,7 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.tap();await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:20000});
  // A guest sees the evening of that home and no tools, and the way back is at hand.
  assert.equal(await p.locator('.nest').getAttribute('data-sky'),'toi');assert.ok(await p.locator('.nsDock').isHidden());
- assert.match(await near.innerText(),/Về nhà mình/);await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
+ await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });

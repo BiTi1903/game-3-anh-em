@@ -20,7 +20,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross}){
    const d=gap(it,h);if(d<far){far=d;best=it}
   }
   // Nothing to play with here, but perhaps a bridge.
-  if(!best&&h&&!on()&&free()&&!scene.crossing)best=scene.bridgeNear();
+  if(!best&&h&&!on()&&free())best=scene.bridgeNear();
   if(best===offer&&near.hidden===!best)return;offer=best;near.hidden=!best;
   if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
   else if(best)near.innerHTML=icon(canRide(best.id)?'wheel':'play')+'<span><b>'+verbOf(best.id)+'</b><small>'+items[best.id].name+'</small></span>'
@@ -32,7 +32,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross}){
    '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':'Thôi chơi')+'</span></button></div>'
  }
  function use(it){
-  if(it.side){cross(it);return}
+  if(it.side){near.hidden=true;offer=null;cross(it);return}
   if(!scene.use(it,()=>{
    near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out};

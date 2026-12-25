@@ -315,6 +315,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
  function cross(side,then){
   const n=lane.list.find(q=>q.side===side);if(!hero||!n)return false;
   const ok=go(0,n.from-n.side*.5,n.z,()=>then(n));if(!ok)return false;
+  hero.over=hero.then;
   hero.path.push({f:0,x:n.from,z:n.z,y:0},{f:0,x:(n.from+n.to)/2,z:n.z,y:0},{f:0,x:n.to+n.side*.9,z:n.z,y:0});
   for(const [i,p] of herd.entries()){const q=ways().path(p,{f:0,x:n.from-n.side*.5,z:n.z});if(!q)continue;p.wait=30;p.path=[...q.points,...[n.from,n.to].map(x=>({f:0,x,z:n.z+(i-1)*.4,y:0}))]}
   return true
@@ -434,7 +435,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   // Get off. `then` gets the vehicle once it stands on the ground.
   park(then){out.park(()=>{const old=out.stop();if(!hero)return;hero.f=0;then?.(old);walk=null;const at=ways().beside(0,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(0,hero.x,hero.z);if(at)stand(at)})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
-  neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!hero.rest?lane.near(hero.x,hero.z):null,
+  neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!hero.rest&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z):null,
   get crossing(){return !!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   cut:()=>out.stop(),get playing(){return out.now},
   live(on,track=on){if(live!==on)fixed=false;live=on;follow=track;dirty=3},
