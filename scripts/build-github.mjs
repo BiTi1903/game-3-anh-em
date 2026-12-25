@@ -33,7 +33,7 @@ for(const name of ['doc','ngang']){
  }
 }
 await edit('film-asset.js',s=>s.replace('const release=null;', 'const release='+JSON.stringify(films)+';'));
-for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config'],['main.js','/api/room'],['duels.js','/api/duel']]){
+for(const [file,path] of [['profile.js','api/profile'],['site.js','/api/config'],['main.js','/api/room'],['duels.js','/api/duel'],['topup-shop.js','/api/topup']]){
  await edit(file,src=>{
   const endpoint=new URL(path,api).href;
   const call="fetch('"+path+"',{";

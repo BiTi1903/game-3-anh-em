@@ -2,6 +2,7 @@ import {lockedSticker} from './stickers.js';
 import {animals,firstAnimal} from '../public/sticker-book.js';
 import {admin} from './admin.js';
 import {publicSettings} from './settings.js';
+import {receiveTransfer,topup,topupOpen} from './topup.js';
 import {useNumbers} from './numbers.js';
 /* global asset */
 import {settleBattle} from './battle-payout.js';
@@ -356,8 +357,11 @@ async function serve(request,env){
    try{return await admin(request,env.DB,env.CHIBI_RELEASE||'local')}catch{return error('Không cập nhật được. Hãy tải lại và kiểm tra lịch sử.',503)}
   }
   if(url.pathname==='/api/config'){
-   try{return await publicSettings(request,env.DB)}catch{return error('Chưa tải được cấu hình.',503)}
+   try{return await publicSettings(request,env.DB,await topupOpen(env.DB).catch(()=>false))}catch{return error('Chưa tải được cấu hình.',503)}
   }
+  if(url.pathname==='/api/topup'){try{return await topup(request,env.DB)}catch{return error('Chưa kết nối được cửa hàng nạp. Thử lại nhé.',503)}}
+  // SePay calls this one and tries again later after anything but a success.
+  if(url.pathname==='/api/topup/sepay'){try{return await receiveTransfer(request,env.DB)}catch(e){console.error(e);return error('Chưa ghi được giao dịch.',503)}}
   if(url.pathname==='/api/duel'){try{return await duelApi(request,env.DB)}catch{return error('Chưa kết nối được bảng đấu.',503)}}
   if(url.pathname==='/api/profile'){try{return await profile(request,env.DB,request.headers.get('cf-connecting-ip')||'local',env.D1_FRESH===true)}catch{return error('Chưa kết nối được kho lưu game.',503)}}
   if(url.pathname==='/api/room'){
@@ -368,7 +372,7 @@ async function serve(request,env){
 // Only our published game may access the API from a different origin.
 // The client uses game-specific headers, never another site's cookies.
 const gameOrigin='https://biti1903.github.io';
-const endpoints=new Set(['/api/room','/api/duel','/api/profile','/api/config']);
+const endpoints=new Set(['/api/room','/api/duel','/api/profile','/api/config','/api/topup']);
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
