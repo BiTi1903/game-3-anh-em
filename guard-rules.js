@@ -1,4 +1,4 @@
-import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic,sceneOf,forms,free,dailyRule,trek} from './guard-data.js?v=b056a73bb135';
+import {cols,rows,plants,foes,bosses,levels as plans,combos,charms,elites,starPower,starHealth,levelPower,levelFoes,levelMode,perWorld,petWait,perks,dice,field,magic,sceneOf,forms,free,dailyRule,trek} from './guard-data.js?v=9313741af5cf';
 // The whole match without a picture or a sound. guard.js draws `g` and reads
 // g.events after every step. The caller keeps a step at 1/30 s or less.
 const edge=cols+.55;
@@ -117,18 +117,19 @@ const straight=e=>seen(e)&&e.air<=0&&!(e.key==='ghost'&&e.x>4.6&&!e.sleep);
 
 export function hurt(g,e,amount,how=''){
  if(e.hp<=0)return;
+ e.how=how;
  const icyShot=how==='cold';if(icyShot)how='shot';
  e.hit=.13;
  if(e.shell>0&&how==='shot'){ev(g,'clink',e.row,e.x);return}
  if(e.shell>0&&how!=='pure')amount*=.5;
  if(e.boss||e.elite)amount*=1+(g.worn.boss||0)/100;
- if(e.shield>0&&how==='shot'){e.shield-=amount;if(e.shield<=0)ev(g,'break',e.row,e.x);return}
+ if(e.shield>0&&how==='shot'){e.shield-=amount;if(e.shield<=0)ev(g,'break',e.row,e.x,{id:e.id});return}
  if(how==='fire'&&foes[e.key]?.cold)amount*=1.6;
  if(foes[e.key]?.hot){if(how==='fire')return;if(icyShot)amount*=1.8}
  if(e.armor>0&&how!=='pure'){
   const taken=Math.min(e.armor,amount);
   e.armor-=taken;amount-=taken;
-  if(e.armor<=0)ev(g,'break',e.row,e.x)
+  if(e.armor<=0)ev(g,'break',e.row,e.x,{id:e.id})
  }
  e.hp-=amount;
  if(e.key==='snail'&&!e.hid&&e.hp>0&&e.hp<e.max*.5){e.hid=true;e.shell=5;ev(g,'hide',e.row,e.x)}
@@ -150,7 +151,7 @@ function wound(g,p,amount,by){
  if(p.hp>0)return;
  const cell=p.row*cols+p.col;
  if(p.kind==='beam'&&!p.reborn){p.reborn=true;p.hp=p.max*.5;ev(g,'reborn',p.row,p.col+.5);return}
- if(g.grid[cell]===p){g.grid[cell]=null;g.lostPlants++;ev(g,'eaten',p.row,p.col+.5,{plant:p.type})}
+ if(g.grid[cell]===p){g.grid[cell]=null;g.lostPlants++;ev(g,'eaten',p.row,p.col+.5,{plant:p.type,by})}
  if(p.kind==='flower'){g.state='lost';g.breach=p.row;g.flowerLost=true;g.culprit=by}
 }
 // Which neighbours help each other. Worked out again as the beds change.
@@ -384,7 +385,7 @@ function act(g,p,dt){
 function land(g,b,e){
  hurt(g,e,b.dmg,b.kind==='homing'?'arc':b.kind==='frost'?'cold':'shot');
  if(b.kind==='frost')chill(e,2.5);
- ev(g,'hit',e.row,b.x,{shot:b.kind});
+ ev(g,'hit',e.row,b.x,{shot:b.kind,id:e.id});
  if(b.pierce)return {...b,id:++g.id,x:e.x+.05,past:e.id,pierce:0,dmg:b.dmg*b.pierce};
  if(b.kind==='bounce'&&b.left>0){
   const next=g.foes.filter(q=>q!==e&&straight(q)&&!q.boss&&Math.abs(q.row-e.row)===1&&Math.abs(q.x-e.x)<2.6).sort((p,q)=>Math.abs(p.x-e.x)-Math.abs(q.x-e.x))[0];
@@ -464,14 +465,14 @@ function walk(g,e,dt){
   const thorns=()=>{if(g.shapes[p.type]?.spike)hurt(g,e,g.shapes[p.type].spike*starPower[p.star]*levelPower(g.levels[p.type])*g.mods.dmg,'thorn')};
   if(t.big){
    e.wait-=dt*pace;
-   if(e.wait<=0){e.wait=1.9;wound(g,p,p.kind==='flower'?400:1500,e.key);thorns();g.shake=.22;ev(g,'smash',e.row,col+.5)}
+   if(e.wait<=0){e.wait=1.9;wound(g,p,p.kind==='flower'?400:1500,e.key);thorns();g.shake=.22;ev(g,'smash',e.row,col+.5,{id:e.id})}
    return
   }
   e.bite=(e.bite||0)+dt*pace;
   if(e.bite>.4){e.bite=0;wound(g,p,t.bite*.4*(1+.08*g.world)*(e.angry?1.5:1),e.key);thorns();ev(g,'bite',e.row,col+.6)}
   return
  }else if(t.big&&p?.kind==='thorn'&&front<col+.5){
-  g.grid[e.row*cols+col]=null;g.lostPlants++;ev(g,'eaten',e.row,col+.5,{plant:p.type})
+  g.grid[e.row*cols+col]=null;g.lostPlants++;ev(g,'eaten',e.row,col+.5,{plant:p.type,by:e.key})
  }
  if(e.key==='mud'){
   let c=Math.min(col,cols-1);
@@ -590,10 +591,10 @@ function fall(g,e){
  g.kills++;
  if(e.bag)gain(g,e.row,Math.min(e.x,cols-1),e.bag/g.mods.sun,true);
  if(e.key==='puffer'){
-  ev(g,'boom',e.row,e.x,{small:true});
+  ev(g,'boom',e.row,e.x,{small:true,spines:true});
   for(const p of g.grid)if(p&&Math.abs(p.row-e.row)<=1&&Math.abs(p.col+.5-e.x)<1.4)wound(g,p,220)
  }
- ev(g,'down',e.row,e.x,{key:e.key,boss:e.boss});
+ ev(g,'down',e.row,e.x,{key:e.key,boss:e.boss,id:e.id});
  if(e.star&&g.stars<3){g.stars++;ev(g,'drop',e.row,e.x)}
  if(e.key==='slime')for(const [r,x] of [[e.row,.35],[e.row-1,0],[e.row+1,0]])
   if(g.lanes.includes(r))spawn(g,'mini',r,Math.min(edge,e.x+x));
@@ -679,7 +680,7 @@ export function tick(g,dt){
  if(g.state==='lost')return;
  if(g.boss?.hp<=0){
   g.boss=null;g.queue=[];g.portals=[];
-  for(const e of g.foes)ev(g,'down',e.row,e.x,{key:e.key});
+  for(const e of g.foes)ev(g,'down',e.row,e.x,{key:e.key,id:e.id});
   g.foes=[];g.state='won'
  }else if(g.mode!=='boss'&&g.wave>=g.waves&&!g.queue.length&&!g.foes.length&&!g.portals.some(o=>o.left))g.state='won'
 }
@@ -751,7 +752,7 @@ function roll(g,b,dt){
    for(const q of g.foes)if(Math.abs(q.row-e.row)<=1&&Math.abs(q.x-e.x)<1.6)hurt(g,q,900,'pure');
    g.shake=.3;ev(g,'boom',e.row,e.x);return false
   }
-  hurt(g,e,420+b.hits*60,'roll');ev(g,'hit',e.row,e.x,{shot:'roll'});
+  hurt(g,e,420+b.hits*60,'roll');ev(g,'hit',e.row,e.x,{shot:'roll',id:e.id});
   const row=Math.round(b.row);
   b.way=row===0?1:row===rows-1?-1:b.way?-b.way:g.roll()<.5?1:-1;
   b.to=row+b.way

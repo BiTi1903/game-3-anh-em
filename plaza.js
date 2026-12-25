@@ -1,11 +1,11 @@
-import {knownFriends} from './known-friends.js?v=b056a73bb135';
-import {chatFeed,fitChat} from './chat-panel.js?v=b056a73bb135';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=b056a73bb135';
-import {voiceChat} from './voice.js?v=b056a73bb135';
-import {roomInvites,visibleChat} from './room-invites.js?v=b056a73bb135';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=b056a73bb135';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=b056a73bb135';
-import {glyph} from './scene-ui.js?v=b056a73bb135';
+import {knownFriends} from './known-friends.js?v=9313741af5cf';
+import {chatFeed,fitChat} from './chat-panel.js?v=9313741af5cf';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=9313741af5cf';
+import {voiceChat} from './voice.js?v=9313741af5cf';
+import {roomInvites,visibleChat} from './room-invites.js?v=9313741af5cf';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=9313741af5cf';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=9313741af5cf';
+import {glyph} from './scene-ui.js?v=9313741af5cf';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';

@@ -1,15 +1,15 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=b056a73bb135';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=b056a73bb135';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=b056a73bb135';
-import {guardPay as pay} from './guard-pay.js?v=b056a73bb135';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=b056a73bb135';
-import {petGrades,petSkill} from './pet-traits.js?v=b056a73bb135';
-import {petData} from './guard-pets.js?v=b056a73bb135';
-import {advanceTasks} from './growth.js?v=b056a73bb135';
-import {gameDate} from './clock.js?v=b056a73bb135';
-import {produce} from './planters.js?v=b056a73bb135';
-import {preset} from './preferences.js?v=b056a73bb135';
-import {money} from './format.js?v=b056a73bb135';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=9313741af5cf';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=9313741af5cf';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=9313741af5cf';
+import {guardPay as pay} from './guard-pay.js?v=9313741af5cf';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=9313741af5cf';
+import {petGrades,petSkill} from './pet-traits.js?v=9313741af5cf';
+import {petData} from './guard-pets.js?v=9313741af5cf';
+import {advanceTasks} from './growth.js?v=9313741af5cf';
+import {gameDate} from './clock.js?v=9313741af5cf';
+import {produce} from './planters.js?v=9313741af5cf';
+import {preset} from './preferences.js?v=9313741af5cf';
+import {money} from './format.js?v=9313741af5cf';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -521,10 +521,21 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    cover.hidden=true;for(const el of box.children)el.inert=false;
    g.state='playing';last=due=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
   }
-  function curtain(html){
+  // `wait` seconds are left to see what is still falling. Everything is already
+  // saved by then, so leaving early loses nothing.
+  function curtain(html,wait=0){
    cancelAnimationFrame(frame);drag=null;view.ghost=null;
    for(const el of box.children)if(el!==cover)el.inert=true;
-   cover.hidden=false;cover.innerHTML='<div class="gdSheet">'+html+'</div>';paintPictures();cover.querySelector('button')?.focus({preventScroll:true})
+   cover.hidden=false;cover.innerHTML='<div class="gdSheet">'+html+'</div>';paintPictures();
+   cover.classList.toggle('late',wait>0);cover.style.setProperty('--wait',wait+'s');
+   const ready=()=>cover.querySelector('button')?.focus({preventScroll:true});
+   if(!wait){ready();return}
+   let left=wait+.4;last=performance.now();tool=view.cursor=null;
+   const outro=now=>{
+    const dt=Math.min(.1,(now-last)/1000);last=now;left-=dt;paint(dt);
+    if(left>0)frame=requestAnimationFrame(outro);else ready()
+   };
+   frame=requestAnimationFrame(outro)
   }
   function pause(){
    if(g.state!=='playing')return;
@@ -588,7 +599,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
     (gift.charm!==null?'<div class="gdNew"><i>'+charmIcons[charms[gift.charm].key]+'</i><p><b>Bùa mới: '+charms[gift.charm].name+'</b><br>'+charms[gift.charm].text(charms[gift.charm].value)+'</p></div>':'')+
     (gift.slot?'<p><b>Mở thêm một ô cây!</b></p>':'')+(paid?'<div class="gdPay">'+paid+'</div>':'')+
     (going?'<div class="gdPerks">'+trip.gifts.map((k,i)=>{const p=k==='chest'?{name:chest.name,text:'Thắng chặng tới nhận thêm '+pay.trekChest+' hạt giống.'}:perks.find(p=>p.key===k);return '<button data-perk="'+i+'"><b>'+p.name+'</b><small>'+p.text+'</small></button>'}).join('')+'</div>':trekking?'<button data-do="trek" class="gdGo">Đi chuyến mới</button>'+(won?'':'<button data-do="album">Nâng cấp cây</button>'):
-    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+(swap?'<button data-do="retry" class="gdGo">Đổi đội rồi thử lại</button>':'')+'<button data-do="again"'+(more||swap?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>'))+'<button data-do="quit">Bản đồ</button>')
+    (more?'<button data-do="next" class="gdGo">Màn '+levelName(plan.level+1)+(plan.hard?' Khó':'')+'</button>':'')+(swap?'<button data-do="retry" class="gdGo">Đổi đội rồi thử lại</button>':'')+'<button data-do="again"'+(more||swap?'':' class="gdGo"')+'>Chơi lại</button>'+(won||g.mode==='whack'?'':'<button data-do="album">Nâng cấp cây</button>'))+'<button data-do="quit">Bản đồ</button>',won&&!still?art.ending():0)
   }
   function use(cell){
    if(g.state!=='playing'||cell<0)return;
