@@ -1,6 +1,6 @@
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=a98a814193db';
-import {vipAllowed} from './nest-vip.js?v=a98a814193db';
-import {fairLadder,isPrize} from './nest-ladder.js?v=a98a814193db';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=3a567017b215';
+import {vipAllowed} from './nest-vip.js?v=3a567017b215';
+import {fairLadder,isPrize} from './nest-ladder.js?v=3a567017b215';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -229,7 +229,7 @@ export function validNest(next,prev){
  if(!now||typeof now!=='object'||Array.isArray(now)||Object.keys(now).some(k=>!keys.includes(k)))return false;
  const pack=packs[old?old.start:now.start];
  if(!pack||old&&now.start!==old.start||!Number.isInteger(now.start))return false;
- if(JSON.stringify([now.plan,now.saves,now.look]).length>240000)return false;
+ if(JSON.stringify([now.plan,now.saves,now.look]).length>320000)return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;
  let debit=0;

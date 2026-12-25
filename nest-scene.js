@@ -1,23 +1,24 @@
-import * as T from './three.module.min.js?v=a98a814193db';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=a98a814193db';
-import {frameBudget} from './frame-budget.js?v=a98a814193db';
-import {animatePet,petAction,petBounds} from './pets.js?v=a98a814193db';
-import {studio} from './models.js?v=a98a814193db';
-import {gait} from './locomotion.js?v=a98a814193db';
-import {kit} from './nest-kit.js?v=a98a814193db';
-import {items,openings,roofs} from './nest-data.js?v=a98a814193db';
-import {model,forget} from './nest-models.js?v=a98a814193db';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=a98a814193db';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=a98a814193db';
-import {loadClay} from './nest-sculpt.js?v=a98a814193db';
-import {forgetSkins,texture} from './nest-skins.js?v=a98a814193db';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=a98a814193db';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=a98a814193db';
-import {walkways} from './nest-walk.js?v=a98a814193db';
+import * as T from './three.module.min.js?v=3a567017b215';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=3a567017b215';
+import {frameBudget} from './frame-budget.js?v=3a567017b215';
+import {animatePet,petAction,petBounds} from './pets.js?v=3a567017b215';
+import {studio} from './models.js?v=3a567017b215';
+import {gait} from './locomotion.js?v=3a567017b215';
+import {kit} from './nest-kit.js?v=3a567017b215';
+import {items,openings,roofs} from './nest-data.js?v=3a567017b215';
+import {model,forget} from './nest-models.js?v=3a567017b215';
+import {paints,lamps,hours,surroundings} from './nest-paint.js?v=3a567017b215';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=3a567017b215';
+import {loadClay} from './nest-sculpt.js?v=3a567017b215';
+import {forgetSkins,texture} from './nest-skins.js?v=3a567017b215';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=3a567017b215';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=3a567017b215';
+import {walkways} from './nest-walk.js?v=3a567017b215';
+import {playground} from './nest-play.js?v=3a567017b215';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
-export function nestScene(canvas,{onCamera}={}){
+export function nestScene(canvas,{onCamera,onPlay}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
@@ -113,7 +114,7 @@ export function nestScene(canvas,{onCamera}={}){
  function light(lot){
   if(cpu)return;
   const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
-  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,glow?0:heldId);
+  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,out.now?.kind==='ride'?out.now.it.n:glow?0:heldId);
   lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
  }
  // The renderer without a GPU keeps what stands still, with its depth, and draws
@@ -121,7 +122,7 @@ export function nestScene(canvas,{onCamera}={}){
  // that changes the rest sets `fixed` to false, and it is gathered again.
  function gather(){
   if(!cpu||fixed)return;fixed=true;
-  const still=[],moving=new Set([hero?.actor.a,...herd.map(p=>p.rig),...parts.floors.flatMap(p=>p.walls?.userData.doors||[]),...[...loose].map(n=>bodies.get(n)),...(live?[...bodies.values()].flatMap(b=>b.userData.lively?b.userData.moves:[]):[])]);
+  const still=[],moving=new Set([hero?.actor.a,...out.loose(),...herd.map(p=>p.rig),...parts.floors.flatMap(p=>p.walls?.userData.doors||[]),...[...loose].map(n=>bodies.get(n)),...(live?[...bodies.values()].flatMap(b=>b.userData.lively?b.userData.moves:[]):[])]);
   const take=o=>{if(moving.has(o)||!o.visible)return;if(o.isMesh)still.push(o);else o.children.forEach(take)};take(world);
   renderer.setStatic(...still)
  }
@@ -132,9 +133,10 @@ export function nestScene(canvas,{onCamera}={}){
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
    const g=model(it.id,it.c,low?.75:1);b=bodyOf(g,key=>matOf(it,key),{plain:cpu});
-   Object.assign(b.userData,{look:g.wait?'':look,it,lively:b.userData.moves.length+b.userData.stars.length>0});if(b.userData.lively)stir(b,clock);
+   Object.assign(b.userData,{look:g.wait?'':look,it});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
+  if(out.now?.kind==='ride'&&out.now.b===b)return b;
   b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.004+(it.n%7)*.0022:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);
   eachMesh(b,(m,key)=>{m.material=matOf(it,key)});for(const s of b.userData.lights)s.visible=!it.off;
   return b
@@ -296,18 +298,25 @@ export function nestScene(canvas,{onCamera}={}){
   shade=true;dirty=3
  }
  function leave(){
-  if(!S.kit)return;fixed=false;
+  if(!S.kit)return;fixed=false;out.end();
   if(hero){S.kit.clear(hero.actor.a);hero.actor.a.removeFromParent();hero=null}
   for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0
  }
  const ways=()=>walk??=walkways(home,level);
+ // The same ground without the vehicle that is driven over it.
+ let open=null;const waysPast=it=>{if(open?.n!==it.n||open.walk!==walk)open={n:it.n,walk:ways(),free:walkways({...home,items:home.items.filter(o=>o!==it)},level)};return open.free};
+ const out=playground({world,bodies,herd,ground:(f,x,z)=>groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
+  // The top of the house, where flying begins.
+  tall:()=>storey*Math.max(1,home.floors.filter(q=>q.tiles.size).length)+.6,
+  say:what=>onPlay?.(what),shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
+  get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
   if(!hero)return false;
   const from=hero.rest?ways().reach(hero.f,hero.x,hero.z)||hero:hero,p=ways().path(from,{f,x,z});if(!p)return false;
   if(hero.rest)stand(from);
   hero.path=p.points;hero.then=then||null;return true
  }
- function stand(at){const q=hero.rest;hero.rest=null;if(at){hero.x=at.x;hero.z=at.z}hero.y=groundAt(home,hero.f,hero.x,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);return q}
+ function stand(at){if(out.now)out.stop();const q=hero.rest;hero.rest=null;if(at){hero.x=at.x;hero.z=at.z}hero.y=groundAt(home,hero.f,hero.x,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);return q}
  // Sit on or lie in a piece of furniture.
  function rest(it){
   const q=items[it.id],s=it.s/100,a=it.r*Math.PI/180,lie=!!q.lie,wide=q.w*s;
@@ -333,7 +342,8 @@ export function nestScene(canvas,{onCamera}={}){
   if(hero){
    const {actor}=hero,a=actor.a,going=step(hero,2.6,dt);
    if(going&&!hero.path.length&&hero.then){const fn=hero.then;hero.then=null;fn()}
-   if(!hero.rest){
+   if(out.frame(dt,t));
+   else if(!hero.rest){
     a.position.set(hero.x,hero.y,hero.z);a.rotation.set(0,hero.yaw,0);
     if(actor.ride)actor.ride(hero.x,hero.z,hero.yaw,dt,0);else actor.move(going?Math.sin(t*9)*.5:null,false,t);
     if(actor.ride&&!going)actor.animated&&actor.animate(t)
@@ -347,6 +357,7 @@ export function nestScene(canvas,{onCamera}={}){
    a.visible=shown(hero.f)
   }
   for(const p of herd){
+   if(p.seat){animatePet(p.rig,t*1000);continue}
    if(!step(p,1.35,dt)){
     // Nobody stands inside somebody else for long.
     if(t>(p.check||0)){
@@ -372,7 +383,7 @@ export function nestScene(canvas,{onCamera}={}){
  }
 
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,clock=0,cutAt=0,drawn=0;
+ let live=false,follow=false,clock=0,cutAt=0,drawn=0,turnover=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
   const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||!!relit||gliding||!calm&&!!bits||dirty>0;
@@ -381,9 +392,9 @@ export function nestScene(canvas,{onCamera}={}){
   // not wait for the slow pace of a whole one.
   const dt=pacing.due(now,cpu&&fixed&&!live&&!gliding&&now-drawn>30);if(!dt)return;
   clock+=dt;drawn=now;
-  if(live&&!calm)people(dt,clock);
+  if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%6===0))shade=true}
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
-  if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((hero.f*storey+.5)-goal.y)*k}
+  if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((out.now?.r?.fly?hero.y*.8:hero.f*storey)+.5-goal.y)*k}
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
@@ -411,7 +422,7 @@ export function nestScene(canvas,{onCamera}={}){
   // `riders` stand on the piece and move with it.
   hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
-  lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.moves.length,
+  lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
   setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
@@ -424,6 +435,12 @@ export function nestScene(canvas,{onCamera}={}){
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
   enter,leave,go,rest,stand,ways,get hero(){return hero},herd,pet(p){petAction(p.rig);p.hop=1},
+  // Walk to a vehicle, a swing or a pool and use it.
+  use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
+  try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
+  // Get off. `then` gets the vehicle once it stands on the ground.
+  park(then){out.park(()=>{const old=out.stop();if(!hero)return;hero.f=0;then?.(old);walk=null;const at=ways().beside(0,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(0,hero.x,hero.z);if(at)stand(at)})},
+  cut:()=>out.stop(),get playing(){return out.now},
   live(on,track=on){if(live!==on)fixed=false;live=on;follow=track;dirty=3},
   petAt(px,py){const ray=aim(px,py);for(const p of herd){const v=new T.Vector3(p.x,p.y+.3,p.z);if(p.rig.visible&&ray.distanceToPoint(v)<.42)return p}return null},
   // One still picture, without helpers, at the size of the screen or larger.

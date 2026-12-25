@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=a98a814193db';
+import * as T from './three.module.min.js?v=3a567017b215';
 // Pieces that move and shine. A model lists its moving parts and its lights;
 // here they become meshes that turn, float or swing around their own point.
 const turn=new T.Matrix4(),shift=new T.Matrix4(),axes={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)},spot=new T.Vector3();
@@ -6,8 +6,15 @@ const wrap=v=>v-Math.floor(v);
 // spin: turns a second · sway: how far it swings · bob: how high it floats
 // pulse: how much it swells · rise: how high it climbs before it starts again
 // ride: a point that goes round while the part stays upright, as in a big wheel
-export function pose(out,{base,move},t){
- const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0}=move,a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0);
+// The next four stand still until somebody drives: `trip` holds the metres
+// driven, the turns of the engine and how hard the legs of an animal swing.
+// roll: turns with the road · engine: turns with the engine · stride: a leg or
+// a tail · swing: how far the arm of a digger moves · play: a seat that swings
+// while somebody sits in it
+const parked={run:0,rev:0,gait:0},driven=m=>!!(m.roll||m.engine||m.stride||m.swing||m.play);
+export function pose(out,{base,move},t,trip=parked){
+ const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0,roll=0,engine=0,stride=0,swing=0,play=0}=move,
+  a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0)+trip.run*roll+trip.rev*engine+Math.sin(trip.run*3.4)*stride*.55*trip.gait+Math.sin(trip.rev*.5)*swing+Math.sin(trip.rev*rate)*play*trip.gait;
  let x=0,y=bob?Math.sin(t*(move.beat||rate)+phase)*bob:0,z=0,s=pulse?1+Math.sin(t*rate+phase)*pulse:1;
  if(rise){const u=wrap(t*rate+phase);y+=u*rise;s*=Math.sin(Math.PI*Math.min(1,u*1.05+.02))}
  out.copy(base);
@@ -41,10 +48,12 @@ export function bodyOf(g,matOf,{plain=false}={}){
  const add=(to,set)=>{for(const key of ['solid','glass'])if(set[key]){const m=new T.Mesh(set[key],matOf(key));m.userData.key=key;m.castShadow=key==='solid';m.receiveShadow=true;to.add(m)}if(!plain&&set.lights){lights(to,set.lights);for(const s of to.children)if(s.userData.light){b.userData.lights.push(s);if(s.userData.star)b.userData.stars.push(s)}}};
  add(b,g);
  for(const part of g.parts||[]){const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part=part;pose(o.matrix,part,0);add(o,part);b.add(o);b.userData.moves.push(o)}
+ // Does anything move here without a driver?
+ b.userData.lively=b.userData.stars.length>0||b.userData.moves.some(o=>!driven(o.userData.part.move));
  return b
 }
 export function stir(body,t){
- for(const o of body.userData.moves){pose(o.matrix,o.userData.part,t);o.matrixWorldNeedsUpdate=true}
+ for(const o of body.userData.moves){pose(o.matrix,o.userData.part,t,body.userData.trip);o.matrixWorldNeedsUpdate=true}
  for(const s of body.userData.stars){const {r,phase}=s.userData,k=Math.max(0,Math.sin(t*1.7+phase*3));s.scale.setScalar(r*2*k*k+.0001)}
 }
 export const eachMesh=(body,fn)=>body.traverse(m=>{if(m.isMesh)fn(m,m.userData.key)});
