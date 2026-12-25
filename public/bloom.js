@@ -206,7 +206,7 @@ export function bloomGame(){
    }
   }
   const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let oldPower='';
+  let oldPower='',burning=0,hearts=null;
   const confetti=[];
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
@@ -317,12 +317,17 @@ export function bloomGame(){
     for(let j=0;j<lives;j++)tile(ctx,u+(j-lives/2)*k*.42+1,labelY+18,k*.42-2,4,2,j<p.hp?colors[p.id]:'#4b324c')
    }
    const self=g.p.find(p=>p.id===me),seconds=Math.ceil(g.time/1000);
+   if(g.flames.length>burning)tone('fx:blast');
+   burning=g.flames.length;
+   if(hearts!==null&&self&&self.hp<hearts)tone('fx:hurt');
+   hearts=self?.hp??null;
    if(self?.hp){
     const active=Object.keys(effects).filter(key=>self[key]);
     const power=[self.range,self.cap,...active].join();
     if(!reduce&&oldPower&&power!==oldPower){
      for(let i=0;i<12;i++)confetti.push({at:now,x:x(self.cell),y:y(self.cell),a:i*.524})
     }
+    if(oldPower&&power!==oldPower)tone('fx:power');
     oldPower=power;
     while(confetti.length&&now-confetti[0].at>540)confetti.shift();
     for(const q of confetti){

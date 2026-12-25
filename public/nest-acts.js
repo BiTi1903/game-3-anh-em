@@ -3,8 +3,14 @@ import {money} from './format.js';
 import {canRide,canAct,rides,verbOf} from './nest-play.js';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
-const sounds={piano:'gardenUnlock',grand:'bloomWin',guitar:'join',drums:'rack',recorder:'musicOn',radio:'musicOn',arcade:'nextMaze',swing:'zoom',fountain:'water'};
+const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
+// How a vehicle sounds when it sets off and when its horn is pressed.
+const setsOff={helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
+const calls={police:'o.siren',firetruck:'o.siren',icecream:'o.icecream',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',foodcart:'fx:serve',ebike:'o.bike'};
+const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
+export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';
+export const hornOf=id=>calls[id]||(rides[id].sit==='saddle'?'o.whinny':['bike','kick'].includes(rides[id].sit)?'o.bike':'o.horn');
 // The one thing worth trying before paying: light, a seat, a bed or a tune.
 export function demoOf(id){
  const q=items[id];

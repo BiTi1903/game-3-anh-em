@@ -177,22 +177,19 @@ test('An egg below the red grade hatches without trained parents, trips keep the
  assert.ok(validEconomy(u,before))
 });
 
-test('Each species has its own timbre and responds differently to petting, feeding and play',async()=>{
- const {petVoice}=await import('../public/pet-voices.js');
+test('Each species has its own recordings and responds differently to petting, feeding and play',async()=>{
+ const {cue}=await import('../public/sound-cues.js');
+ const {openPack}=await import('../public/sound-bank.js');
+ const {readFile}=await import('node:fs/promises');
  const voices=new Set();
  for(let id=1;id<options.find(o=>o.slot===32).list.length;id++){
-  const responses=new Set();
-  for(const action of ['pet','feed','play']){
-   const calls=[];
-   petVoice({call:(...args)=>calls.push(args),noise(){},note(){}},id,action,1);
-   assert.ok(calls.length);
-   if(action==='pet'){
-    const timbre=JSON.stringify(calls[0][1]);
-    assert.ok(!voices.has(timbre));voices.add(timbre)
-   }
-   responses.add(JSON.stringify(calls))
+  const file=await readFile(new URL('../public/art/sound/pet-'+id+'.bin',import.meta.url));
+  const read=openPack(file.buffer.slice(file.byteOffset,file.byteOffset+file.length));
+  for(const clip of ['call','soft','play']){
+   const bytes=Buffer.from(read(clip)).toString('base64');
+   assert.ok(bytes.length>1500,id+' '+clip);assert.ok(!voices.has(bytes));voices.add(bytes)
   }
-  assert.equal(responses.size,3)
+  assert.equal(new Set(['pet','feed','play'].map(action=>JSON.stringify(cue('pet:'+action,id,1).parts))).size,3)
  }
 });
 

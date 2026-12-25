@@ -16,6 +16,21 @@ Chủ game nhắn "thêm thời tiết, ngày đêm, mùa nắng mưa, bão tuy�
 
 Đã kiểm tra: lint, build:github, các bài Tổ Ấm trong Node và trình duyệt, ảnh chụp từng kiểu trời, có và không có WebGL. Chưa kiểm tra: độ mượt khi mưa, tuyết trên điện thoại thật.
 
+## 26/12/2026 · Âm thanh toàn game làm lại từ bản thu thật (PR #67)
+
+Chủ game nhắn "âm thanh ấn, âm thanh pet, âm thanh này kia, bạn có thể thêm, chỉnh lại cho chính xác, nghe hay thực tế, đặc biệt các pet mỗi pet âm thanh riêng, nút bấm thì chung, tiếng tương tác,..game vườn hộ vệ...tất cả âm thanh của game".
+
+- **42 pet, 42 giọng**: mỗi pet ba tiếng (gọi, vuốt ve, chơi) phần lớn cắt từ tiếng con vật thật như mèo, sư tử, cáo, nai, cú, công, cá voi, hải cẩu, bò rừng. Con nào không có bản thu thì dùng họ hàng gần, ví dụ hổ lấy từ mèo hạ giọng. Rồng, phượng, kỳ lân ghép từ nhiều con. Pet nhỏ giọng cao, pet lớn giọng trầm, pet thức tỉnh có thêm tiếng chuông.
+- **Nút bấm** chung một tiếng gõ nhẹ. Nút mới sau này tự có tiếng, không cần gắn. Bấm vào việc có tiếng riêng thì chỉ nghe tiếng đó.
+- **Tương tác** có tiếng đúng việc: gieo hạt, tưới, hái, xúc đất, nấu ăn, rót nước, thái, chiên, mặc đồ, đồng xu, bài, bida, cờ, xịt màu, bước chân.
+- **Vườn Hộ Vệ**: đạn trúng khác nhau theo loại (cà rốt, băng, bắp, nho, lửa), quái nhai, vỡ giáp, nổ, sét, gió, thủy triều. Tám trùm tám giọng, mỗi trùm kêu lúc đến, lúc ra chiêu và lúc gục.
+- **Tổ Ấm**: đàn, trống, sáo, ghi-ta chơi câu nhạc thật. 32 xe có tiếng nổ máy và còi riêng: xe máy, trực thăng, máy bay, còi cảnh sát, nhạc xe kem, ngựa hí, trâu kêu. Bạt nhún, cầu trượt, bơi, bóng rổ có tiếng.
+- **Tiếng nền nhẹ** của từng nơi: sóng ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. Chỉnh bằng thanh **Nhạc nền**.
+- Bản thu là CC0 hoặc phạm vi công cộng, danh sách ở `scripts/sound/sources.json`, cách làm lại ở `AUDIO.md`. Tổng 3,7 MB, mở game chỉ tải khoảng 0,4 MB, phần khác tải khi tới.
+- Bỏ `effects.js` và `pet-voices.js`.
+
+Đã kiểm tra: đo 383 tiếng trong Chromium (không câm, không vỡ tiếng, vang trong 60 ms), thử trong game (một lần bấm một tiếng, tắt tiếng thì im), thu một ván Vườn Hộ Vệ, `sound`, `pets`, `guard`, `nest` và các bài liên quan, lint, build:github. Chưa kiểm tra: chưa ai nghe bằng tai, chưa thử loa điện thoại thật và iPhone.
+
 ## 26/12/2026 · Sảnh mới, Đảo Kỳ Bí (PR #66)
 
 Chủ game nhắn "cho 3 hòn đảo đó vào 1 giao diện riêng, 1 hòn đảo tên là Đảo Kỳ Bí, ấn vào sẽ show ra 3 đảo", "sửa lại ảnh nền giao diện này" (màn hình chờ), "giao diện pc lỗi hiển thị", "bỏ nút ghé thăm đi, thêm nó vào chỗ list bạn bè", "tổ ấm cho xuống thanh dưới, lấy kho súng bỏ giao diện hiển thị trò chơi đấu súng", "bỏ chữ * phối đồ này đi", "đứng gần nhau nếu có pet sẽ bị che, lúc thử đồ thì không hiển thị pet đang mang" và "thanh cuộn bạn bè đang để mặc định, và 1 số chỗ cũng vậy".

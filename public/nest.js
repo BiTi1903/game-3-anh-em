@@ -13,7 +13,7 @@ import {effectsOf,demoOf,soundOf} from './nest-acts.js';
 import {nestScene} from './nest-scene.js';
 import {outings,outingHTML} from './nest-outing.js';
 import {canRide,canAct} from './nest-play.js';
-import {airWords,skyOf} from './nest-weather.js';
+import {airWords,partOf,skyOf} from './nest-weather.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -198,7 +198,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   drop();outing.cut();const from=mode;mode=next;want='';box.dataset.mode=mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===tool))tool='room';
-  const live=mode==='walk';scene.calm(!live);
+  const live=mode==='walk';scene.calm(!live);skyline();
   if(live){
    scene.set({out:false});scene.grid(false);
    if(!scene.hero)arrive();
@@ -235,15 +235,15 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  let onFloor=0;
  // ---- Out in the yard ---------------------------------------------------------------
- const sounds={score:'reward',bounce:'nest:bounce',slide:'zoom',swim:'water',bump:'rail',cook:'pan:bake',pour:'water',drum:'rack',toss:'gems',pull:'cue',dig:'pan:add'};
- const played=what=>{if(sounds[what]&&!sheetName)tone(sounds[what])};
+ const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
+ const played=what=>{const sound=what==='bump'?sounds.bump:sounds[scene.playing?.it.id]||sounds[what];if(sound&&!sheetName)tone(sound)};
  // The sky has changed by itself, or thunder follows its light.
- let above='';
  function skied(at){
   if(at==='thunder'){if(!sheetName)setTimeout(()=>{if(alive&&!document.hidden)tone('nest:thunder')},500+Math.random()*1000);return}
-  if(!alive||!home)return;side();if(above===at.sky)return;above=at.sky;
-  if(mode==='walk')({mua:'rain',giong:'rain',bao:'nest:wind'})[at.sky]&&tone(at.sky==='bao'?'nest:wind':'rain')
+  if(alive&&home){skyline();side()}
  }
+ // Rain, wind and crickets come from sound-scene.js, which reads this mark.
+ const skyline=()=>{const {sky,t}=scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
  // A vehicle stays where its owner parks it, as long as that is on their land.
  function parked({kind,it,was,moved}){
   visitor();if(kind!=='ride'||!moved)return;
@@ -478,7 +478,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
      if(tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(home,f,area,{tile:Number(floorKey().slice(1)),paper:0,face:outside()})}
      else if(tool==='tile')layFloor(home,f,area,Number(floorKey().slice(1)));
      else if(!layWall(home,f,run,0))return;
-     built('homes')
+     built('barn')
     }}
   }
   // The colour most outer walls have now, so that an extension matches.
@@ -512,7 +512,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    untry();const id=Number(skin.o.slice(1));hit.w.o=hit.w.o===id?0:id;scene.refresh('walls','items');tone(hit.w.o?'pan:lid':'pan:cut');done()
   }
   function walkTo(e){
-   const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pets');return}
+   const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pet:pet',pet.id);return}
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
    if(outing.riding()){const p=scene.onFloor(e.x,e.y,0);if(p)scene.driveTo(p.x,p.z);return}
    // A fire goes on and off with a tap. The button beside it is for warming up.
@@ -803,7 +803,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   }
   for(const key of ['hour','sky','season'])if(d[key]){
    const look={...(demo?.air||scene.air),[key]:d[key]},rain=['mua','giong'].includes(scene.sky.sky);if(demo?.air)demo.air=look;scene.setAir(look);if(mine()){Object.assign(state.look,{hour:look.hour,sky:look.sky,season:look.season});keep()}
-   if(rain&&scene.sky.sky==='nang')scene.rainbow();tone('preview');side();openSheet('sky');return
+   if(rain&&scene.sky.sky==='nang')scene.rainbow();tone('preview');skyline();side();openSheet('sky');return
   }
   if(d.keep!==undefined){
    const i=Number(d.keep),old=state.saves[i];if(old&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chắc chưa?';return}

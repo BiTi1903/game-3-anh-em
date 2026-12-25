@@ -230,7 +230,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
   function countdown(){
    const seconds=clamp(Math.ceil((until-performance.now())/1000),0,3);
    if(seconds){
-    if(count.textContent!==String(seconds)){count.textContent=seconds;tone(600,.08,800)}
+    if(count.textContent!==String(seconds)){count.textContent=seconds;tone('fx:count')}
     return
    }
    clearInterval(timer);count.textContent='♥';chime();

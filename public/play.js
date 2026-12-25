@@ -143,7 +143,7 @@ function controls(dt=0){
 }
 export function localInput(){return controls()}
 function emit(p,c,num=10){for(let i=0;i<num;i++){const a=Math.random()*6.28,s=40+Math.random()*135;fx.push({x:p.x,y:p.y,height:p.height,dx:s*Math.cos(a),dy:s*Math.sin(a),life:.3+Math.random()*.25,color:c})}}
-function shotSound(){if(performance.now()-(sounds.last||0)>70){opts.tone(340,.088,60,.06,'triangle');sounds.last=performance.now()}}
+function shotSound(){if(performance.now()-(sounds.last||0)>70){opts.tone('fx:shot');sounds.last=performance.now()}}
 // Travel in short steps so wall collisions work at low frame rates too.
 export function advanceShot(b,dt,walls,players){
  const pad=3+9*(b.power||0);
@@ -208,7 +208,7 @@ function explode(b,direct){
  const burst={x:b.x,y:b.y,height:b.height,at:game.time,power,from:b.from};
  game.bursts.push(burst);
  emit(b,power?'#ff8e31':'#ffdc70',power?12:4);
- if(power&&distance(local,b)<480)opts.tone(166,.14+power*.15,38,.06,'triangle');
+ if(power&&distance(local,b)<480)opts.tone('fx:cannon',power);
  for(const q of game.p){
   if(q===from||q.dead||q.inv)continue;
   const d=Math.hypot(q.x-b.x,q.y-b.y,Math.max(0,b.height-2.52)/unit);
@@ -217,11 +217,11 @@ function explode(b,direct){
   q.health=Math.max(0,q.health-hit);q.hurt=.13;
   q.hitAt=game.time;
   q.hitAngle=q===direct?Math.atan2(-b.dy,-b.dx):Math.atan2(b.y-q.y,b.x-q.x);
-  if(from===local)opts.tone(1050,.06,600,.06);
-  if(q===local)opts.tone(158,.12,45,.07,'square');
+  if(from===local)opts.tone('fx:hit');
+  if(q===local)opts.tone('fx:hurt');
   if(q.health===0){
    q.dead=2.5;q.d++;from.k++;emit(q,colors[q.hero],23);report.push({s:from.name+'  ✦  '+q.name,t:performance.now()});
-   if(from===local)opts.tone(520,.2,1240);
+   if(from===local)opts.tone('fx:kill');
    if(from.k>=arena.kills)game.time=0
   }
  }
@@ -246,7 +246,7 @@ function step(dt){
   p.sprint=Math.max(0,p.sprint-dt);
   if(request>p.used){
    p.used=request;
-   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=arena.dash;emit(p,'#fff66b',12);if(p===local)opts.tone(440,.21,1170)}
+   if(!p.sprint&&p.boosts>0){p.boosts--;p.sprint=arena.dash;emit(p,'#fff66b',12);if(p===local)opts.tone('fx:dash')}
   }
   move(p,x,y,dt);if(Math.abs(ax)>.02)p.dir=Math.sign(ax);
   if(ax||ay){[p.aimX,p.aimY]=norm(ax,ay);p.pitch=clamp(elevation,-1,1)}
@@ -257,7 +257,7 @@ function step(dt){
  for(const m of game.med){
   if(m.cd>0){m.cd-=dt;continue}
   const p=game.p.find(p=>!p.dead&&p.health<maxHealth&&distance(p,m)<39);
-  if(p){p.health=Math.min(maxHealth,p.health+arena.medkit);m.cd=arena.medkitWait;emit(p,'#68ffb1');if(p===local)opts.tone(680,.22,1190)}
+  if(p){p.health=Math.min(maxHealth,p.health+arena.medkit);m.cd=arena.medkitWait;emit(p,'#68ffb1');if(p===local)opts.tone('fx:heal')}
  }
  game.bursts=game.bursts.filter(e=>e.at-game.time<.36);
  for(const b of game.b){
@@ -414,6 +414,10 @@ function paint(dt,now){
  beat?.pulse(!paused&&opts.user.sound&&game.time>0,2,Math.min(local.health,secs/3));
  const txt=game.time>arena.seconds?Math.ceil(game.time-arena.seconds):local.dead?'Hồi sinh sau '+Math.ceil(local.dead):'';
  hud('#count',txt);
+ if(sounds.count!==txt&&game.time>arena.seconds)opts.tone('fx:count');
+ sounds.count=txt;
+ if(!sounds.loading&&local.reload>0)opts.tone('fx:reload');
+ sounds.loading=local.reload>0;
  hud('#time',Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' · '+local.k+'/'+arena.kills);
  hud('#ammo',local.reload>0?'Đang nạp…':local.ammo+' / '+gunStats(local.gun).mag);
  report=report.filter(r=>now-r.t<3000);hud('#feed',report.slice(-3).map(r=>r.s).join('\n'))
