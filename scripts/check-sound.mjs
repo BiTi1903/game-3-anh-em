@@ -74,4 +74,25 @@ try{
  assert.equal(await presses(),muted);
  assert.deepEqual(errors,[]);
  console.log('Game: one shared press sound, waves at the lobby, silent when switched off')
+ // A new player hears the buttons from the very first screen, and the lobby
+ // takes over from there without a second press sound.
+ const fresh=await (await browser.newContext({viewport:{width:844,height:390},serviceWorkers:'block'})).newPage();
+ fresh.on('pageerror',e=>errors.push(e.message));await localRoutes(fresh);
+ await fresh.addInitScript(()=>{
+  window.heard=[];const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){if(!this.loop)window.heard.push(this.buffer.duration);return start.apply(this,args)}
+ });
+ const count=()=>fresh.evaluate(()=>window.heard.length);
+ await fresh.goto(home+'?may=1');await fresh.locator('.firstTabs [data-t="1"]').click();
+ await fresh.waitForFunction(()=>window.heard.length===1,undefined,{timeout:8000});
+ await fresh.locator('#firstOptions [data-slot="7"][aria-pressed=false]').first().click();
+ await fresh.waitForFunction(()=>window.heard.length>1,undefined,{timeout:8000});
+ await fresh.locator('#firstName').fill('Bé Mây');await fresh.locator('#choosePin').click();
+ await fresh.waitForSelector('#islandLoad',{state:'detached'});
+ // The opening film may cover the lobby first.
+ await fresh.waitForTimeout(1500);await fresh.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});
+ await fresh.waitForTimeout(400);const calm=await count();
+ await fresh.locator('#map').click();await fresh.waitForTimeout(400);
+ assert.equal(await count(),calm+1);assert.deepEqual(errors,[]);
+ console.log('First visit: sounds from the first screen, one press sound after the lobby takes over')
 }finally{await browser.close()}

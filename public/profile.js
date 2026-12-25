@@ -119,8 +119,12 @@ export function resume(showForm=()=>{}){
  return new Promise((resolve,reject)=>{
   const root=document.querySelector('#gate'),brand=document.querySelector('#brand');
   const $=s=>root.querySelector(s);
+  let sounds=false;
+  // The sign-in form does not wait for its sounds.
+  let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
-   root.hidden=false;showForm()
+   root.hidden=false;showForm();
+   if(!sounds){sounds=true;import('./sound.js').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -130,7 +134,7 @@ export function resume(showForm=()=>{}){
     const [{createPlayer},{player}]=await Promise.all([creator(),loadPlayer()]);
     createPlayer(root,null,()=>{root.querySelector('#firstName')?.focus()},u=>{
      firstVisit=true;u.heroNames={[u.hero]:u.name};root.remove();resolve(player(u))
-    });
+    },say);
     reveal();$('#choosePin').textContent='Vào chơi';
     $('#returnGate').hidden=true;
     $('.firstTitle span').textContent='Đảo Bí Ẩn'
@@ -188,7 +192,7 @@ export function resume(showForm=()=>{}){
     busy=true;
     try{
      const {createPlayer}=await creator();
-     createPlayer(root,draft,()=>screen(),u=>screen('new',u))
+     createPlayer(root,draft,()=>screen(),u=>screen('new',u),say)
     }catch{warn('Không tải được phòng tạo nhân vật. Hãy thử lại.')}
     finally{busy=false}
    }

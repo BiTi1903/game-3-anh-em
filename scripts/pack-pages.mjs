@@ -34,7 +34,7 @@ export async function packPages(dir){
      for(const dep of getModuleInfo(file).importedIds)visit(dep,phase)
     }
     if(!groups.size)trace(resolve(dir,'preview-worker.js'));
-    if(!groups.size)for(const phase of ['profile','player','island'])visit(resolve(dir,phase+'.js'),phase);
+    if(!groups.size)for(const phase of ['profile','player','sound','island'])visit(resolve(dir,phase+'.js'),phase);
     return groups.get(id)
    }
   });

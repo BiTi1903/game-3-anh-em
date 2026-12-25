@@ -25,6 +25,7 @@ Chủ game nhắn "âm thanh ấn, âm thanh pet, âm thanh này kia, bạn có 
 - **Tương tác** có tiếng đúng việc: gieo hạt, tưới, hái, xúc đất, nấu ăn, rót nước, thái, chiên, mặc đồ, đồng xu, bài, bida, cờ, xịt màu, bước chân.
 - **Vườn Hộ Vệ**: đạn trúng khác nhau theo loại (cà rốt, băng, bắp, nho, lửa), quái nhai, vỡ giáp, nổ, sét, gió, thủy triều. Tám trùm tám giọng, mỗi trùm kêu lúc đến, lúc ra chiêu và lúc gục.
 - **Tổ Ấm**: đàn, trống, sáo, ghi-ta chơi câu nhạc thật. 32 xe có tiếng nổ máy và còi riêng: xe máy, trực thăng, máy bay, còi cảnh sát, nhạc xe kem, ngựa hí, trâu kêu. Bạt nhún, cầu trượt, bơi, bóng rổ có tiếng.
+- **Màn đăng nhập và tạo nhân vật** trước giờ im lặng, nay nút bấm và thử đồ cũng có tiếng (PR #68).
 - **Tiếng nền nhẹ** của từng nơi: sóng ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. Chỉnh bằng thanh **Nhạc nền**.
 - Bản thu là CC0 hoặc phạm vi công cộng, danh sách ở `scripts/sound/sources.json`, cách làm lại ở `AUDIO.md`. Tổng 3,7 MB, mở game chỉ tải khoảng 0,4 MB, phần khác tải khi tới.
 - Bỏ `effects.js` và `pet-voices.js`.
