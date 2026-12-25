@@ -1,9 +1,9 @@
-import {symbol} from './symbols.js?v=f676e5d9223a';
-import {places} from './places.js?v=f676e5d9223a';
-import {isOpen,openLevel} from './journey.js?v=f676e5d9223a';
-import {tiers,crops} from './farm.js?v=f676e5d9223a';
-import {options} from './closet.js?v=f676e5d9223a';
-import {site} from './site.js?v=f676e5d9223a';
+import {symbol} from './symbols.js?v=424564547abd';
+import {places} from './places.js?v=424564547abd';
+import {isOpen,openLevel} from './journey.js?v=424564547abd';
+import {tiers,crops} from './farm.js?v=424564547abd';
+import {options} from './closet.js?v=424564547abd';
+import {site} from './site.js?v=424564547abd';
 
 // Đảo Kỳ Bí: one island in the lobby, and the page behind it with the three
 // islands the player comes back to every day.

@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=f676e5d9223a';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=f676e5d9223a';
-import {glare} from './nest-motion.js?v=f676e5d9223a';
-import {kit} from './nest-kit.js?v=f676e5d9223a';
-import {items} from './nest-data.js?v=f676e5d9223a';
-import {cell,storey} from './nest-rules.js?v=f676e5d9223a';
-import {airNow,partOf} from './nest-weather.js?v=f676e5d9223a';
+import * as T from './three.module.min.js?v=424564547abd';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=424564547abd';
+import {glare} from './nest-motion.js?v=424564547abd';
+import {kit} from './nest-kit.js?v=424564547abd';
+import {items} from './nest-data.js?v=424564547abd';
+import {cell,storey} from './nest-rules.js?v=424564547abd';
+import {airNow,partOf} from './nest-weather.js?v=424564547abd';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -87,7 +87,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  if(!cpu)scene.fog=new T.Fog(0xffffff,900,1000);
  const group=new T.Group();extras.add(group);
  // ---- Clouds ------------------------------------------------------------------
- const clouds=new T.Group();group.add(clouds);const puffMat=low?new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}):new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9,envMapIntensity:1.1});
+ let isles=[];const clouds=new T.Group();group.add(clouds);const puffMat=low?new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}):new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9,envMapIntensity:1.1});
  {
   const puff=[];for(let i=0;i<3;i++){const g=kit(20+i);g.crown(0,0,0,[[0,0,0,1.1],[1.1,-.12,.1,.8],[-1.15,-.15,0,.85],[.45,.35,-.2,.75],[-.5,.3,.2,.7],[1.9,-.3,0,.45]],0xffffff,10);puff.push(g.finish(false).solid)}
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
@@ -180,7 +180,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   set(next,o={}){look={hour:'sang',sky:'nang',...next};if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
   calm(on){if(calm!==on){calm=on;aim()}},
   after(){if(!cpu&&!quiet?.matches)rainbowUntil=performance.now()+30000},
-  layClouds(){const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);m.userData={a,d};m.position.set(Math.sin(a)*d,-7.5+((i*53)%9)*.95-(i%4===0?-1:0),Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})},
+  // The homes next door: a cloud that drifts there sinks below them.
+  beside(list){isles=list},
+  layClouds(){const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})},
   sunPlace,
   // Does anything here need new pictures? A still sky lets the game rest.
   get busy(){return easing||flash>0||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.night*(now.grey<.5?1:0)>.02||blossom)},
@@ -196,7 +198,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   },
   // Once a drawn frame.
   drift(t,dt,camera,tall){
-   for(const m of clouds.children){const u=m.userData;m.position.x=Math.sin(u.a+t*.008)*u.d;m.position.z=Math.cos(u.a+t*.008)*u.d}
+   for(const m of clouds.children){const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)))}
    if(cpu||!now)return;
    const rain=now.rain>.02,mist=now.fog,far=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
    fall.set(now.wind*7,-13,now.wind*3);const speed=rain?1:0;

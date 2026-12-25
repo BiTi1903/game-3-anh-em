@@ -1,11 +1,11 @@
-import * as T from './three.module.min.js?v=f676e5d9223a';
-import {group} from './models.js?v=f676e5d9223a';
-import {clay,clayLook,grade,place,tilt} from './clay.js?v=f676e5d9223a';
-import {soilLook} from './clay-looks.js?v=f676e5d9223a';
-import {assemble,decode} from './model-pack.js?v=f676e5d9223a';
-import {flourish} from './island-ranks.js?v=f676e5d9223a';
-import {grand} from './island-grand.js?v=f676e5d9223a';
-import {realm,groundAt} from './island-realm.js?v=f676e5d9223a';
+import * as T from './three.module.min.js?v=424564547abd';
+import {group} from './models.js?v=424564547abd';
+import {clay,clayLook,grade,place,tilt} from './clay.js?v=424564547abd';
+import {soilLook} from './clay-looks.js?v=424564547abd';
+import {assemble,decode} from './model-pack.js?v=424564547abd';
+import {flourish} from './island-ranks.js?v=424564547abd';
+import {grand} from './island-grand.js?v=424564547abd';
+import {realm,groundAt} from './island-realm.js?v=424564547abd';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;

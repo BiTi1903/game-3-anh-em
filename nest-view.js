@@ -1,15 +1,15 @@
-import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=f676e5d9223a';
-import {ic} from './art.js?v=f676e5d9223a';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=f676e5d9223a';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=f676e5d9223a';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=f676e5d9223a';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=f676e5d9223a';
-import {sets,goals} from './nest-treasure.js?v=f676e5d9223a';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=f676e5d9223a';
-import {hasTint,hasWood} from './nest-models.js?v=f676e5d9223a';
-import {petNames} from './pet-names.js?v=f676e5d9223a';
-import {places} from './places.js?v=f676e5d9223a';
-import {money,brief as short,decimal} from './format.js?v=f676e5d9223a';
+import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=424564547abd';
+import {ic} from './art.js?v=424564547abd';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=424564547abd';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=424564547abd';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=424564547abd';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=424564547abd';
+import {sets,goals} from './nest-treasure.js?v=424564547abd';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=424564547abd';
+import {hasTint,hasWood} from './nest-models.js?v=424564547abd';
+import {petNames} from './pet-names.js?v=424564547abd';
+import {places} from './places.js?v=424564547abd';
+import {money,brief as short,decimal} from './format.js?v=424564547abd';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -30,7 +30,7 @@ const paths={
  camera:'M3 8h4l2-3h6l2 3h4v12H3zM8.500 13.500a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0',
  sang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  chieu:'M4 16a8 8 0 0 1 16 0M2 16h20M6 20h12M12 3v2M4.500 7.500 6 9M19.500 7.500 18 9',toi:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z',
- may:'M7 18a4.500 4.500 0 0 1-.500-9A6.500 6.500 0 0 1 19 10.500 3.800 3.800 0 0 1 18 18Z',giong:'M7 14a4 4 0 0 1-.500-8A6 6 0 0 1 18 7.500 3.300 3.300 0 0 1 17.500 14M13 11l-3 5h4l-3 5',suong:'M6 11a4 4 0 0 1 .500-5A6 6 0 0 1 18 7.500c1.500.500 2 2 1.500 3.500M3 14.500h18M5 18h14M8 21.500h8',tuyet:'M12 2v20M3.400 7l17.200 10M20.600 7 3.400 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',
+ bridge:'M2 17c5-7 15-7 20 0M2 17v3M22 17v3M7 13V8M12 11.700V6.500M17 13V8M2 11c2 0 4-1 5-3 2 2.500 8 2.500 10 0 1 2 3 3 5 3',may:'M7 18a4.500 4.500 0 0 1-.500-9A6.500 6.500 0 0 1 19 10.500 3.800 3.800 0 0 1 18 18Z',giong:'M7 14a4 4 0 0 1-.500-8A6 6 0 0 1 18 7.500 3.300 3.300 0 0 1 17.500 14M13 11l-3 5h4l-3 5',suong:'M6 11a4 4 0 0 1 .500-5A6 6 0 0 1 18 7.500c1.500.500 2 2 1.500 3.500M3 14.500h18M5 18h14M8 21.500h8',tuyet:'M12 2v20M3.400 7l17.200 10M20.600 7 3.400 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',
  bao:'M3 8h10a2.700 2.700 0 1 0-2.700-2.700M3 12h15a2.800 2.800 0 1 1-2.800 2.800M3 16h7a2.500 2.500 0 1 1-2.500 2.500M18 5v.1M21 8v.1M15 21v.1M20 21v.1',nang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  xuan:'M12 12c-3-2-3-6 0-8 3 2 3 6 0 8ZM12 12c0-3.600 3.500-5.500 6.500-4 .500 3.500-2.500 5.500-6.500 4ZM12 12c3 2 3 6 0 8-3-2-3-6 0-8ZM12 12c-4 1.500-7-.500-6.500-4 3-1.500 6.500.400 6.500 4Z',ha:'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v7a2.500 2.500 0 0 0 5 0',thu:'M5 19C4 10 9 4 20 4c0 11-6 16-15 15ZM5 19 14 10M10 14v-4M10 14h4',dong:'M12 4a3 3 0 0 1 2.300 5A4.500 4.500 0 0 1 12 19a4.500 4.500 0 0 1-2.300-10A3 3 0 0 1 12 4ZM12 13v.1M12 16v.1M10.900 6.500v.1M13.100 6.500v.1M4 8l4 4M20 8l-4 4',auto:'M20 12a8 8 0 1 1-2.400-5.700M20 3v4.500h-4.500M12 8v4l3 2',
  mua:'M7 15a4 4 0 0 1-.500-8A6 6 0 0 1 18 8.500 3.300 3.300 0 0 1 17.500 15M8 18l-1 3M12.500 18l-1 3M17 18l-1 3',
