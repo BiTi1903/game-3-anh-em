@@ -189,7 +189,7 @@
   --slot:clamp(54px,8vw,72px);--row:clamp(44px,12dvh,50px);--dock-h:calc(2 * var(--row) + 14px);--cta:clamp(44px,12.5dvh,52px);
   --isle:min(calc((100vw - 2 * var(--side)) / 6 - 6px),30dvh,136px)
  }
- #dock{display:grid;grid-template-columns:repeat(3,var(--slot))}
+ #dock{flex-wrap:wrap;justify-content:center;max-width:calc(3 * var(--slot) + 8px)}
  /* The name stays between the dock and the play buttons. */
  #lobby #heroName:not(.lineup) .nameSlot{max-width:calc(100vw - 2 * (var(--side) + 3 * var(--slot) + 18px))}
  #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}

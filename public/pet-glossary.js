@@ -4,6 +4,7 @@ import {work} from './farm-numbers.js';
 import {petNames} from './pet-names.js';
 import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js';
 import {trialProgress} from './pet-trials.js';
+import {mystery} from './mystery-egg.js';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
@@ -39,6 +40,10 @@ export function glossary(f,open){
    ['Cách kiếm','Mỗi chuyến thám hiểm '+relicRoute.name+' mang về 1 quả. Pet cần cấp '+relicRoute.level+'.','trips'],
    ['Cách dùng 1','Mở hồ sơ Pet, bấm ✦ Ánh kim để đổi 1 quả thay cho '+gilding.shards+' mảnh.'],
    ['Cách dùng 2','Để dành khi ấp trứng. Tỉ lệ nở ra Pet Ánh kim tăng từ '+gilding.chance+'% lên '+gilding.relicChance+'%. Chỉ mất trứng khi nở ra Ánh kim.']]},
+  {name:'Trứng bí ẩn',icon:'<img class="illustration goldEgg" src="art/mystery-egg.webp" alt="">',have:f.mystery?.eggs||0,
+   what:'Mở ra là có ngay một Pet ngẫu nhiên, không cần Pet bố mẹ hay chờ ấp.',ways:[
+   ...(mystery.daily?[['Mua bằng vàng','Mỗi ngày mua được '+mystery.daily+' quả.','eggs']]:[]),
+   ...(mystery.gift?[['Làm nhiệm vụ','Xong '+mystery.missions+' nhiệm vụ trong ngày được tặng '+mystery.gift+' quả.','eggs']]:[])]},
   {name:'Pet Ánh kim',icon:'<i class="glintMark" aria-hidden="true">✦</i>',have:f.variants.length,
    what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Mọi Pet nở từ trứng đều hóa được'+(plain.length?', trừ '+plain.join(', '):'')+'.',ways:[
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
@@ -59,7 +64,7 @@ export function glossary(f,open){
   (have==null?'':'<strong aria-label="Đang có '+have+'">'+have+'</strong>')+'</summary><ul>'+
   ways.map(([title,detail,to])=>'<li><span><b>'+title+'</b>'+detail+'</span>'+(to?shortcuts[to]?button(shortcuts[to],'Xem ›',1):button('wordGo','Tới ›',wordPlaces.indexOf(to)):'')+'</li>').join('')+'</ul></details>').join('')
 }
-export const wordPlaces=['islands','trips','orders','quests','mill'];
+export const wordPlaces=['islands','trips','orders','quests','mill','eggs'];
 
 // The resident that can join an island soonest, and how far the player is. The
 // species stays a secret until its egg hatches.

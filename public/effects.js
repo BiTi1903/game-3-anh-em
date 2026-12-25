@@ -75,7 +75,6 @@ export function effect({note,noise},key,value=0){
   case 'prev':case 'next':swish(0,key==='prev'?2300:550,key==='prev'?550:2300);break;
   case 'error':note(0,277,.13,.052,'triangle',236);note(.094,185,.16,.042,'triangle',166);break;
   case 'dress':cloth();pluck(.087,554);break;
-  case 'store':tap(0,230);note(.04,988,.36,.043);note(.093,1244,.41,.029);break;
   case 'previewHero':swish(0,840,3150,.26);pluck(.084,698);pluck(.13,523);break;
   case 'outfits':case 'setPreview':cloth();tap(.1,693);pluck(.105,933);break;
   case 'tryClothes':cloth();break;

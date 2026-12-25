@@ -459,7 +459,7 @@ function design(){
  <section class="sample" data-theme="${draft.theme}"><small>Xem trước</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>`;sync()
 }
 function play(){
- $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div><label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets','store'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label></section>`).join('')}</div>`
+ $('#view').innerHTML=`<p>Đổi tên trên menu hoặc tạm khóa lối vào. Trận đang chơi vẫn tiếp tục.</p><div class="grid">${Object.entries(model.features).map(([k,v])=>`<section><div class="row spread"><b>${v}</b>${check('data-mode="'+k+'"','Mở',!draft.closed.includes(k))}</div>${k==='store'?'<p>Tắt thì người chơi chưa mua được trang phục và Trứng bí ẩn. Vẫn thử đồ được.</p>':`<label>Tên trên menu<input data-name="${k}" maxlength="${['fish','farm','pets'].includes(k)?12:22}" placeholder="${v}" value="${esc(draft.labels[k])}"></label>`}</section>`).join('')}</div>`
 }
 const pageSize=20;
 function pager(start,more){
