@@ -23,6 +23,7 @@ import '../public/nest-vip.js';
 import '../public/nest-data.js';
 import '../public/pantry.js';
 import '../public/shop-numbers.js';
+import '../public/topup-packs.js';
 import '../public/turn-clock.js';
 
 // The numbers published on the admin page, for this isolate. Read again after
