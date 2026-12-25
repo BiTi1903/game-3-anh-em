@@ -10,7 +10,7 @@ export const mystery=numbers('pets.mystery',{area:'pets',title:'Trứng bí ẩn
  daily:[3,'Số quả mua được mỗi ngày (0 là ngừng bán)',{unit:'quả',max:99}],
  missions:[5,'Xong bao nhiêu nhiệm vụ hôm nay thì được tặng trứng',{unit:'nhiệm vụ',min:1,max:15}],
  gift:[1,'Số quả tặng mỗi ngày khi đủ nhiệm vụ (0 là không tặng)',{unit:'quả',max:20}],
- odds:[[35,38,18,7,2],'Tỉ lệ nở ra phẩm',{unit:'%',max:100,step:.1,...byGrade}],
+ odds:[[45,28,18,7,2],'Tỉ lệ nở ra phẩm',{unit:'%',max:100,step:.1,...byGrade}],
  again:[[10,15,25,50,120],'Đã đủ Pet của phẩm vừa nở thì nhận',{unit:'sao',...byGrade}]
 });
 const total=()=>mystery.odds.reduce((a,b)=>a+b,0);

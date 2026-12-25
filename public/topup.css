@@ -1,0 +1,119 @@
+/* The top-up shop: the shelf, the page with the QR code and the thank-you. */
+#modal:has(.topup){width:min(94vw,520px)}
+.topup{display:grid;gap:14px;color:var(--ui-text);font:700 15px/1.35 Nunito,sans-serif}
+#modal .topup :is(h3,p,dl,dd,dt,ul,figure){margin:0;padding:0}
+#modal .topup button{font-family:Nunito,sans-serif}
+.topupArt{display:block;aspect-ratio:1;background:url(art/topup.webp) calc(var(--x)*100%/3) calc(var(--y)*100%)/400% 200% no-repeat}
+.topup svg{flex:none;width:1.25em;height:1.25em}
+.topupPurse{display:flex;justify-content:center;gap:22px;font-size:20px}
+.topupPurse span{display:flex;align-items:center;gap:6px}
+.topupPurse b{font-weight:900;font-variant-numeric:tabular-nums}
+.topupPurse svg{width:26px;height:26px}
+
+/* The gold bar with the price is the one thing to press on every card. */
+.topupPrice,#modal .topup .topupGo,#modal .topup .topupSave{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;background:var(--ui-go);color:var(--ui-go-ink);font:900 16px/1.2 Nunito,sans-serif;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}
+.topupPrice{min-height:36px;padding:4px 10px}
+#modal .topup :is(.topupGo,.topupSave){min-height:46px;padding:8px 16px}
+#modal .topup :is(.topupSpecial,.topupPack){position:relative;border:0;color:inherit;text-align:left;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+#modal .topup button:active:not(:disabled){transform:scale(.97)}
+#modal .topup [aria-busy=true]{opacity:.6}
+
+.topupTop{display:grid;gap:10px}
+#modal .topup .topupSpecial{display:grid;grid-template-columns:104px minmax(0,1fr);align-content:center;align-items:center;gap:8px 10px;padding:12px 12px 12px 6px;border-radius:20px;background:var(--ui-fill);color:var(--ui-on)}
+#modal .topup .topupSpecial .topupArt{grid-row:span 2}
+.topupSpecial .topupWords{align-self:end}
+.topupSpecial .topupPrice{align-self:start;justify-self:start;padding-inline:16px}
+.topupWords{display:grid;gap:1px;min-width:0}
+.topupWords strong{margin-bottom:2px;color:#fff3c9;font:400 19px/1.15 Titan,Nunito,sans-serif}
+.topupWords b{font-weight:900}
+.topupWords small{margin-top:2px;color:#ffe08f;font:800 13px/1.3 Nunito,sans-serif}
+
+.topupGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:10px}
+#modal .topup .topupPack{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;gap:3px;padding:12px 9px 9px;border-radius:20px;background:radial-gradient(circle at 50% 34%,#fff 0,#fff0 62%),var(--ui-soft)}
+.topupPack .topupArt{width:min(100%,118px)}
+.topupPack em{position:absolute;top:8px;left:8px;z-index:1;padding:4px 9px;border-radius:99px;background:#c92f63;color:#fff;font:850 12.5px/1.2 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.topupAmount{display:flex;align-items:center;gap:5px;font-size:21px;line-height:1.2;color:var(--ui-soft-ink)}
+.topupAmount b{font-weight:900;font-variant-numeric:tabular-nums}
+.topupPack .topupPrice{width:100%;margin-top:4px}
+
+.topupCard{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:18px;background:var(--ui-chosen)}
+.topupCard b{display:block;font-weight:900}
+.topupCard small{font:700 13px/1.3 Nunito,sans-serif;color:var(--ui-text-soft)}
+.topupDone{display:flex;align-items:center;gap:4px;color:var(--ui-text-soft);font-size:14px}
+
+.topupTrade{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--rule)}
+.topupTrade h3{font:850 16px/1.3 Nunito,sans-serif}
+.topupTrade>div{display:flex;flex-wrap:wrap;gap:8px}
+#modal .topupTrade button,#modal .topupActions button:not(.topupGo){display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 12px;border:0;border-radius:12px;background:var(--ui-soft);color:var(--ui-soft-ink);font:850 15px/1.2 Nunito,sans-serif}
+#modal .topupTrade button{flex:1 1 auto;font-variant-numeric:tabular-nums}
+.topupTrade button span{display:flex;align-items:center;gap:4px}
+#modal .topupTrade button:disabled{background:var(--off);color:var(--off-ink);opacity:1}
+.topupHistory summary{min-height:44px;display:flex;align-items:center;font-weight:850;cursor:pointer}
+.topupHistory summary::after{content:"";width:8px;height:8px;margin:-4px 0 0 8px;border:solid;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .16s}
+.topupHistory[open] summary::after{rotate:225deg;margin-top:4px}
+.topupHistory ul{list-style:none}
+.topupHistory li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--rule)}
+.topupHistory li span+span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.topupHistory small{display:block;font:700 13px/1.35 Nunito,sans-serif;color:var(--ui-text-soft)}
+.topupHistory small.paid{color:#176b48}
+#modal .topup .topupFine{font:650 13.5px/1.5 Nunito,sans-serif;color:var(--ui-text-soft)}
+
+/* Paying */
+.topupPay{display:grid;gap:14px}
+.topupPay figure{display:grid;justify-items:center;gap:10px}
+.topupPay figure img{width:min(100%,236px);aspect-ratio:.886;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--ui-soft-edge)}
+.topupInfo{display:grid;gap:10px;min-width:0}
+#modal .topup .topupGet{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;font:700 14px/1.3 Nunito,sans-serif}
+.topupGet b{display:block;font-size:18px;font-weight:900}
+.topupGet small{display:block;font:700 13px/1.35 Nunito,sans-serif;color:var(--ui-text-soft)}
+.topupInfo dl{display:grid}
+.topupInfo dl>div{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;border-top:1px dashed var(--rule)}
+.topupInfo dt{color:var(--ui-text-soft);font-size:14px}
+.topupInfo dd{overflow-wrap:anywhere;font-weight:850;user-select:text;-webkit-user-select:text}
+#modal .topupInfo dl button{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:none;color:var(--ui-line);font:850 14px/1 Nunito,sans-serif}
+.topupInfo .topupMemo{margin-inline:-10px;padding:2px 0 2px 10px;border:0;border-radius:12px;background:var(--warn);color:var(--warn-ink)}
+.topupMemo dt{color:inherit}
+.topupMemo dd{font-size:17px;letter-spacing:.03em}
+#modal .topupInfo .topupMemo button{color:inherit}
+#modal .topup :is(.topupHint,.topupHelp){font:650 14px/1.5 Nunito,sans-serif;color:var(--ui-text-soft)}
+#modal .topup .topupHelp{padding:10px 12px;border-radius:12px;background:var(--ui-chosen);color:var(--ui-text);overflow-wrap:anywhere}
+#modal .topup .topupWait{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:10px;font:700 14px/1.45 Nunito,sans-serif}
+.topupWait i{width:20px;height:20px;border:3px solid var(--ui-soft-edge);border-top-color:var(--ui-line);border-radius:50%;animation:topupTurn .9s linear infinite}
+@keyframes topupTurn{to{rotate:360deg}}
+.topupActions{display:flex;flex-wrap:wrap;gap:8px}
+#modal .topupActions button{flex:1 1 auto}
+.topupWin{display:grid;justify-items:center;gap:8px;text-align:center}
+.topupWin .topupArt{width:min(62vw,30dvh,220px);animation:topupPop .42s cubic-bezier(.23,1,.32,1)}
+@keyframes topupPop{from{opacity:0;transform:scale(.9)}}
+#modal .topupWin h3{font:400 24px/1.25 Titan,Nunito,sans-serif;text-wrap:balance}
+#modal .topupWin p{font:650 15px/1.5 Nunito,sans-serif}
+.topupWin .topupActions{width:100%;margin-top:6px}
+
+/* The way in from the lobby: a plus on the gem chip. */
+#tools .currency.canTopup{position:relative}
+#tools .currency.canTopup::after{content:"";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(var(--ui-go-ink),var(--ui-go-ink)) center/9px 2.5px no-repeat,linear-gradient(var(--ui-go-ink),var(--ui-go-ink)) center/2.5px 9px no-repeat,var(--ui-go);box-shadow:0 0 0 2px var(--ui-bar)}
+
+@media(min-width:700px){
+ #modal:has(.topup){width:min(94vw,780px)}
+ .topupTop{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ .topupGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .topupPay{grid-template-columns:236px minmax(0,1fr);gap:22px;align-items:start}
+ .topupActions{justify-content:flex-end}
+ #modal .topupActions button{flex:none}
+ .topupWin .topupActions{justify-content:center}
+}
+@media(min-width:900px) and (min-height:470px){.topupPack .topupArt{width:136px}}
+@media(orientation:landscape) and (max-height:480px){
+ .topupGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+ #modal .topup .topupPack{padding:10px 6px 6px}
+ .topupPack .topupArt{width:min(100%,76px)}
+ .topupAmount{font-size:17px}
+ .topupPack em{top:4px;left:4px;padding:3px 7px;font-size:11.5px}
+ #modal .topup .topupPack .topupPrice{padding-inline:4px;font-size:14px}
+ #modal .topup .topupSpecial{grid-template-columns:78px minmax(0,1fr) auto;padding-block:8px}
+ #modal .topup .topupSpecial .topupArt{grid-row:auto}
+ .topupSpecial :is(.topupWords,.topupPrice){align-self:center}
+ .topupPay figure img{width:190px}
+ .topupPay{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.topupWait i{border-top-color:var(--ui-soft-edge)}}

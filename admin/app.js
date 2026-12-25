@@ -14,6 +14,7 @@ const icons={
  design:'M3 4h18v16H3z M3 9h18M10 9v11',
  play:'M6 4l14 8-14 8Z',
  shop:'M5 8h14l2 13H3L5 8Zm3 2V7a4 4 0 0 1 8 0v3',
+ topup:'M3 6h18v13H3z M3 10h18 M7 15h4',
  people:'M15 21v-2a6 6 0 0 0-12 0v2M5 7a4 4 0 1 1 8 0 4 4 0 1 1-8 0M17 4q6 3 0 7M18 14q4 1 3 7',
  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
  stats:'M4 20h16M6 20v-7h3v7m2 0V5h3v15m2 0v-9h3v9',
@@ -160,7 +161,7 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Giao diện',people:'Người chơi',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Giao diện',people:'Người chơi',topup:'Nạp tiền',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
@@ -170,7 +171,7 @@ function shell(showPage=true){
  <main><header><div><small>Bản ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
  <div id="view"></div></main></div>`;
- const render={home,numbers,guard,design,play,shop,people,stats,history:historyList,key:devices}[tab];
+ const render={home,numbers,guard,design,play,shop,people,topup,stats,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
@@ -548,6 +549,122 @@ async function giveAll(form){
  form.reset();toast('Đã tặng '+each+' cho '+number(done.total)+' người.');
  return players(offset)
 }
+// ---- Money from players: where it goes, how the game hears about it, the
+// orders. The server keeps only the fingerprint of the SePay key.
+let orderStart=0,orderStatus='';
+const dong=n=>number(n)+' đ';
+const bankNotes=['',
+ 'Nhập đúng số tài khoản in trong app ngân hàng.',
+ 'Ngân hàng này chỉ báo tiền qua tài khoản ảo. Mở tài khoản ảo (VA) trong SePay rồi nhập số VA đó vào ô số tài khoản.',
+ 'Ngân hàng này chỉ dùng được với tài khoản hộ kinh doanh hoặc công ty, và phải nhập số tài khoản ảo (VA) của SePay. Tài khoản cá nhân nên chọn ngân hàng khác.'];
+async function topup(){return topupView(await api('topup',{offset:orderStart,status:orderStatus}))}
+function topupView(s){
+ const hook=location.origin+'/api/topup/sepay',open=s.on&&s.ready;
+ const steps=[
+  ['Tài khoản nhận tiền',!!s.account],['Khóa SePay',!!s.key],['SePay gọi được tới game',!!s.seen],['Mở bán',open]
+ ];
+ $('#view').innerHTML=`<section class="tillState"><div class="row spread"><div><h2>${open?'Đang bán gói nạp':'Chưa bán gói nạp'}</h2>
+ <p>${open?'Người chơi thấy nút nạp trong game. Tiền vào tài khoản là kim cương tự cộng.':'Người chơi chưa thấy nút nạp. Làm lần lượt các bước dưới đây để mở.'}</p></div>
+ <button id="topupOpen" ${open?'':'class="primary"'} ${open||s.ready?'':'disabled'}>${open?'Ngừng bán':'Mở bán'}</button></div>
+ <ol class="tillSteps">${steps.map(([name,ok])=>`<li${ok?' class="ok"':''}>${ok?icon('check'):''}${name}<span class="unseen">${ok?', xong':', chưa xong'}</span></li>`).join('')}</ol></section>
+ <div class="columns"><section><h2>1. Tài khoản nhận tiền</h2><form id="till">
+ <label>Ngân hàng<select name="bank" required><option value="">Chọn ngân hàng</option>${Object.entries(s.banks).map(([bin,[name]])=>`<option value="${bin}" ${bin===s.bank?'selected':''}>${esc(name)}</option>`).join('')}</select></label>
+ <small id="bankNote"></small>
+ <label>Số tài khoản<input name="account" required minlength="4" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(s.account)}"></label>
+ <label>Tên chủ tài khoản<input name="name" required maxlength="50" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Viết không dấu, như trong app ngân hàng" value="${esc(s.name)}"></label>
+ <div class="row end"><button class="primary">Lưu tài khoản</button></div></form></section>
+ <section><h2>2. Nối SePay</h2><p>SePay báo cho game mỗi khi tiền vào tài khoản. Gói miễn phí nhận 50 giao dịch mỗi tháng.</p>
+ <ol><li>Tạo tài khoản tại <a href="https://my.sepay.vn" target="_blank" rel="noopener noreferrer">my.sepay.vn ${icon('arrow')}</a> và liên kết tài khoản ngân hàng ở bước 1.</li>
+ <li>Trong SePay, mở <b>Webhooks</b>, bấm <b>Thêm webhook</b>. Loại sự kiện chọn <b>Tiền vào</b>, dán địa chỉ này vào ô <b>URL</b>:<div class="device"><code>${esc(hook)}</code><button data-copy="${esc(hook)}" aria-label="Sao chép địa chỉ">${icon('copy')} Sao chép</button></div></li>
+ <li>Ở bước Tài khoản, chọn tài khoản của bước 1 và để tắt <b>Bỏ qua giao dịch không có mã</b>.</li>
+ <li>Ở bước Bảo mật, chọn <b>API Key</b> rồi dán khóa tạo ở đây.
+ <div class="row tillKey"><button id="topupKey">${icon('key')} ${s.key?'Đổi khóa':'Tạo khóa'}</button>${s.key?`<small>Đang dùng khóa có đuôi ${esc(s.key)}, tạo ${when(s.issued)}.</small>`:''}</div></li>
+ <li>Lưu webhook, mở menu ⋮ của nó và bấm <b>Gửi thử</b>, hoặc tự chuyển 2.000 đồng vào tài khoản. Sau đó bấm kiểm tra.
+ <div class="row tillKey"><button id="topupCheck">Kiểm tra</button><small>${s.seen?'SePay gọi lần cuối '+when(s.seen)+'.':'Chưa thấy SePay gọi.'}</small></div></li></ol></section></div>
+ ${s.odd.length?`<section class="events"><h2>Khoản chuyển cần xem</h2><p>Tiền đã vào nhưng game chưa cộng quà. Tìm đơn đúng bên dưới và xác nhận, hoặc hoàn tiền, rồi đánh dấu đã xử lý.</p>
+ ${s.odd.map(t=>`<div class="line"><span>${dong(t.amount)}, ${t.state==='short'?'chuyển thiếu cho đơn '+esc(t.code):t.code?'không tìm thấy đơn '+esc(t.code):'không có mã đơn'}<small>${when(t.at)} · ${esc(t.content)}</small></span><button data-seen="${esc(t.id)}">Đã xử lý</button></div>`).join('')}</section>`:''}
+ <div class="columns"><section class="overview"><h2>Doanh thu</h2>
+ ${[['Hôm nay',dong(s.sums.today)],['30 ngày qua',dong(s.sums.month)],['Từ trước đến nay',dong(s.sums.total)],['Số đơn đã trả',number(s.sums.n)],['Số người đã nạp',number(s.sums.buyers)]].map(([k,v])=>`<div class="line">${k} <strong>${v}</strong></div>`).join('')}
+ <button id="topupPacks">Sửa giá và quà của từng gói</button></section>
+ <section class="tillOrders"><h2>Đơn nạp</h2><div class="segments">${Object.entries({'':'Tất cả',paid:'Đã nhận tiền',wait:'Đang chờ'}).map(([k,v])=>`<button data-orders="${k}" aria-pressed="${orderStatus===k}">${v}</button>`).join('')}</div>
+ <div class="events">${s.orders.map(o=>`<div class="line"><span>${esc(o.name)}, ${dong(o.amount)}<small>${esc(o.by)} · ${esc(o.code)} · ${when(o.at)}${o.manual?' · xác nhận tay':''}</small></span><span class="row">${o.status==='paid'?'<small>Đã cộng</small>':`<button data-paid="${esc(o.code)}">Đã nhận tiền</button>`}<button data-id="${esc(o.player)}">Hồ sơ</button></span></div>`).join('')||'<p class="empty">Chưa có đơn nào.</p>'}</div>
+ ${orderStart||s.more?pager(orderStart,s.more):''}</section></div>`;
+ topupView.now=s;
+ const form=$('#till'),bank=form.elements.bank,note=()=>$('#bankNote').textContent=bankNotes[s.banks[bank.value]?.[1]||0];
+ bank.onchange=note;note();
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const next=Object.fromEntries(new FormData(form));
+  run(async()=>{
+   if(s.account&&['bank','account','name'].some(k=>next[k].trim()!==s[k])&&
+    !await confirmChange('Đổi tài khoản nhận tiền?','Mọi mã QR tạo từ bây giờ sẽ trỏ về '+s.banks[next.bank][0]+' '+next.account.trim()+', '+next.name.trim()+'.','Đổi tài khoản'))return;
+   topupView(await api('topupSave',{...next,on:s.on}));toast('Đã lưu tài khoản nhận tiền.')
+  })
+ }
+}
+// One line of text that goes into the history.
+function askReason(title,body,label,yes){
+ modal.innerHTML=`<form><h2 id="confirmTitle">${esc(title)}</h2><p>${esc(body)}</p><label>${esc(label)}<input name="reason" required maxlength="100" autocomplete="off" placeholder="Ghi vào lịch sử"></label>
+ <p role="alert" class="wrong"></p><div class="row end"><button type="button" id="cancel">Hủy</button><button class="primary">${esc(yes)}</button></div></form>`;
+ let reason='';
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const text=e.target.elements.reason.value.trim();
+  if(!text||/[<>]/.test(text)){$('.wrong').textContent='Điền lý do, không dùng dấu < và >.';return}
+  reason=text;modal.close()
+ };
+ return new Promise(resolve=>{
+  modal.onclose=()=>{modal.replaceChildren();resolve(reason)};
+  $('#cancel').onclick=()=>modal.close();
+  modal.showModal();modal.scrollTop=0
+ })
+}
+function showKey(secret){
+ modal.innerHTML=`<h2 id="confirmTitle">Khóa cho SePay</h2><div class="device"><code id="sepayKey">${esc(secret)}</code><button id="copyKey">${icon('copy')} Sao chép</button></div>
+ <p>Dán vào ô API Key của webhook trong SePay ngay bây giờ. Đóng cửa sổ là không xem lại được, khi đó hãy tạo khóa mới. Đừng gửi khóa này cho ai, vì người có khóa có thể tự cộng kim cương.</p><p role="status"></p>
+ <div class="row end"><button id="yes" class="primary">Đã dán xong</button></div>`;
+ $('#yes').onclick=()=>modal.close();
+ $('#copyKey').onclick=async()=>{
+  const said=modal.querySelector('[role=status]');
+  try{await navigator.clipboard.writeText(secret);said.textContent='Đã sao chép.'}
+  catch{getSelection().selectAllChildren($('#sepayKey'));said.textContent='Nhấn giữ khóa và chọn Sao chép.'}
+ };
+ return new Promise(resolve=>{
+  modal.onclose=()=>{modal.replaceChildren();resolve()};
+  modal.showModal();modal.scrollTop=0
+ })
+}
+async function topupClick(n,d){
+ const s=topupView.now;
+ if(d.copy){
+  try{await navigator.clipboard.writeText(d.copy);toast('Đã sao chép.')}
+  catch{getSelection().selectAllChildren(n.previousElementSibling);toast('Nhấn giữ địa chỉ và chọn Sao chép.')}
+  return
+ }
+ if('orders' in d){orderStatus=d.orders;orderStart=0;return topup()}
+ if(n.id==='topupCheck'){await topup();return toast(topupView.now.seen?'SePay đã gọi tới game.':'Chưa thấy SePay gọi. Kiểm tra địa chỉ và khóa trong SePay rồi thử lại.')}
+ if(n.id==='topupPacks'){numberArea='shop';numberGroup='shop.topup';numberQuery='';changedOnly=false;tab='numbers';return shell()}
+ if(n.id==='topupKey'){
+  if(s.key&&!await confirmChange('Đổi khóa SePay?','Khóa cũ ngừng dùng ngay và cửa hàng nạp tạm ẩn cho tới khi SePay gọi được bằng khóa mới. Tiền vào trong lúc đó chỉ được cộng khi SePay gửi lại.','Tạo khóa mới'))return;
+  const {secret}=await api('topupKey');
+  await showKey(secret);return topup()
+ }
+ if(n.id==='topupOpen'){
+  const on=!(s.on&&s.ready);
+  if(!await (on?confirmChange('Mở bán gói nạp?','Người chơi sẽ thấy nút nạp và chuyển tiền thật vào '+s.banks[s.bank][0]+' '+s.account+', '+s.name+'.','Mở bán'):
+   confirmChange('Ngừng bán gói nạp?','Nút nạp biến mất khỏi game. Đơn đã chuyển tiền vẫn được cộng quà.','Ngừng bán')))return;
+  topupView(await api('topupSave',{on,bank:s.bank,account:s.account,name:s.name}));
+  return toast(on?'Đã mở bán. Người chơi đang mở game sẽ thấy nút nạp khi tải lại.':'Đã ngừng bán.')
+ }
+ if(d.paid){
+  const o=s.orders.find(o=>o.code===d.paid);
+  const reason=await askReason('Cộng quà cho '+o.by+'?','Chỉ xác nhận khi bạn đã thấy '+dong(o.amount)+' trong tài khoản ngân hàng. Quà cộng ngay và không tự lấy lại được.','Bạn đã kiểm tra bằng cách nào','Cộng quà');
+  if(!reason)return;
+  topupView(await api('topupConfirm',{code:o.code,reason,offset:orderStart,status:orderStatus}));return toast('Đã cộng quà cho '+o.by+'.')
+ }
+ const reason=await askReason('Đánh dấu đã xử lý?','Khoản chuyển này sẽ rời khỏi danh sách cần xem.','Bạn đã xử lý thế nào','Đã xử lý');
+ if(reason)topupView(await api('topupSeen',{id:d.seen,reason,offset:orderStart,status:orderStatus}))
+}
 async function stats(){
  const s=await api('stats'),share=n=>s.total?Math.round(n/s.total*100)+'%':'0%';
  const games=Object.entries(s.games).sort(([,a],[,b])=>b.players-a.players);
@@ -771,6 +888,8 @@ function resetPassword(p){
   modal.showModal();modal.scrollTop=0
  })
 }
+// Lines in the history that belong to no single player.
+const shared={gift:'Quà chung',topup:'Nạp tiền'};
 async function historyList(before=Number.MAX_SAFE_INTEGER){
  const {events,more}=await api('history',{before,scope:historyScope});
  const site=historyScope==='site',personal=historyScope.length===64;
@@ -784,8 +903,8 @@ async function historyList(before=Number.MAX_SAFE_INTEGER){
  $('#list').insertAdjacentHTML('beforeend',events.map(e=>{
   const actions=e.target==='site'
    ?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`
-   :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="${e.revision}" data-target="${esc(e.target)}" data-at="${e.at}">Về trước lần này</button>`:''}${personal||site||e.target==='gift'?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
-  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:e.target==='gift'?'Quà chung':'Hồ sơ · Bản '+e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
+   :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="${e.revision}" data-target="${esc(e.target)}" data-at="${e.at}">Về trước lần này</button>`:''}${personal||site||Object.hasOwn(shared,e.target)?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
+  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:shared[e.target]||'Hồ sơ · Bản '+e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
  }).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{
@@ -892,6 +1011,7 @@ root.addEventListener('click',e=>{
    const f=model.fields.get(d.back);delete draft.numbers[f.id];shownUnit.delete(f.id);
    n.closest('.num').outerHTML=fieldHtml(f,f.group.table?f.label:listItem(f));markNumber(f);if(tab==='guard')gardenMark();sync();return
   }
+  if(d.copy||d.paid||d.seen||'orders' in d||n.id.startsWith('topup'))return topupClick(n,d);
   if(d.part||d.garden||d.gardenLevel||d.trial||d.plain){return gardenClick(d)}
   if(d.origin){for(const f of model.numbers.find(g=>g.id===d.origin).fields){delete draft.numbers[f.id];shownUnit.delete(f.id)}if(tab==='guard')gardenView();else numberView();sync();return}
   if(d.reset){delete draft.prices[d.reset];goods(shopStart);sync();return}
@@ -909,11 +1029,14 @@ root.addEventListener('click',e=>{
   if(d.tab){
    if(d.tab==='history')historyScope='all';
    if(d.tab==='numbers'){numberGroup=numberQuery='';changedOnly=false}
+   if(d.tab==='topup'){orderStart=0;orderStatus=''}
    if(d.tab==='people'&&tab!=='people'){accountStatus='all';offset=0;query=''}
    tab=d.tab;return shell()
   }
   if(d.start){
-   if(tab==='shop')goods(+d.start);else await players(+d.start);
+   if(tab==='shop')goods(+d.start);
+   else if(tab==='topup'){orderStart=+d.start;return topup()}
+   else await players(+d.start);
    window.scrollTo(0,0);return
   }
   if(n.id==='return'){await people();window.scrollTo(0,listTop);return}

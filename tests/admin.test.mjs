@@ -37,7 +37,7 @@ test('Published settings are validated, audited and versioned separately from pr
  assert.equal(published.rev,1);assert.equal((await publish(patch)).status,409);
  const config=await post({},'config','https://biti1903.github.io');
  assert.equal(config.cors,'https://biti1903.github.io');assert.deepEqual(config.settings,published.settings);
- assert.deepEqual(Object.keys(config).sort(),['cors','rev','settings','status']);
+ assert.deepEqual(Object.keys(config).sort(),['cors','rev','settings','status','topup']);
  assert.equal((await post({op:'new',account:'test'},'profile')).status,403);
  const before=player({hero:item.heroes[0],coins:2000}),after={...before,purchases:[item.key],coins:1550};
  assert.equal(validEconomy(after,before,0,patch.prices),true);
