@@ -63,7 +63,7 @@ dialog::backdrop,.farmPopup::backdrop{background:#1a1033a6}
 .lagoon dialog::backdrop{background:#140b2ea0}
 
 /* Đảo San Hô */
-#tableGames .lagoon dialog.reefHelp{box-sizing:border-box;width:min(94vw,520px);max-height:min(88dvh,640px);margin:auto;padding:0 16px 16px;border:0;border-radius:22px;background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tableGames .lagoon dialog.reefHelp{box-sizing:border-box;width:min(94vw,520px);max-height:min(88dvh,640px);margin:auto;padding:0 16px 16px;border:0;border-radius:22px;background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain}
 .lagoon .reefHelp .reefHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;background:var(--sheet)}
 .lagoon .reefHelp h3{margin:0;font:850 19px/1.2 Nunito,sans-serif}
 .lagoon .reefHelp>p{margin:0;font:650 14px/1.45 Nunito,sans-serif}
@@ -161,7 +161,7 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
  #tableGames .lagoon dialog.reefBook:has(.reefNav){width:min(94vw,980px)}
  #tableGames .lagoon dialog.reefHelp{width:min(94vw,860px)}
  .lagoon .reefHelp .legend,#modal .skyFarm .farmPopup .legend{grid-template-columns:repeat(2,minmax(0,1fr))}
- #modal .skyFarm .farmPopup[open]:has(.legend,.islandPlan,.seedBook,.workIndex){width:min(94vw,880px);max-width:none}
+ #modal .skyFarm .farmPopup[open]:has(.legend,.islandPlan,.seedBook,.workIndex):not(:has(.visitStage)){width:min(94vw,880px);max-width:none}
  #modal .skyFarm .farmPopup[open]:has(>.versus,>.potExpansion){width:min(94vw,620px)}
  #modal .skyFarm .farmPopup .islandPlan:not(.maxed){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
  #modal .skyFarm .farmPopup .islandPlan h3{margin-top:0}

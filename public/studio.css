@@ -14,7 +14,7 @@
 #kitchen .aimName{translate:-50% calc(-100% - 12px)}
 #modal.closetView #categories10{grid-template-columns:.76fr 1.25fr .8fr .8fr 1.22fr;gap:4px}
 #modal.closetView #categories10 button{min-width:0;white-space:nowrap;min-height:44px;padding:3px 0}
-#modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
+#modal.closetView #types10{display:flex;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
 #modal.closetView #types10 button{white-space:nowrap;height:39px;scroll-snap-align:center}
 #modal.custom10 #swatch10 button.set{outline:2px solid #ed9a15;outline-offset:-2px}
 #modal.custom10 .mirror button[data-room=photo]{right:5px;bottom:5px;width:38px;height:38px;min-width:0;padding:6px;border-radius:50%}
