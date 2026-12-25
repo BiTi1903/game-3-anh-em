@@ -4,6 +4,7 @@ import {islets} from './island-grand.js';
 import {terraces,palaceZ,falls} from './island-realm.js';
 import {travellers,travelVertex,travelFragment,shield,airborne,leapSpeed} from './island-travel.js';
 import {yardZ} from './island-ranks.js';
+import {dragonSkin,dragonVertex,dragonFragment} from './island-dragon.js';
 
 // Living effects of an upgraded island. They move on the graphics chip, in at
 // most six draw calls, so they also run over the still picture of the ground
@@ -20,13 +21,13 @@ const GLOW=0,SPARK=1,PETAL=2,WINGS=3,BUBBLE=4,DROP=5;
 const FLOW=0,CIRCLE=1,BEAM=2,CLOUD=3,SURF=4,METEOR=5,RIPPLE=6;
 const looks=[
  {drift:[0xffffff,0xffa9cf,0xffe07a],air:[0xffef9a,0xffffff,0xffb7dc],magic:0xfff07a,trail:[0xffe66b,0x7dffb0,0xff9ad0],water:0xe9fbff,cloud:0xffffff,
-  dragon:[0x12b886,0xa8ffd0,0xffd34d,0xfff6c8]},
+  dragon:[0x0fa56a,0xffeaa8,0xff9d1c,0xfff0c4]},
  {drift:[0xffffff,0xc9fbff,0xffd6ea],air:[0xffffff,0xbdfcff,0xffd1ea],magic:0xfff3ff,trail:[0x8ff6ff,0xffa9dc,0xffffff],water:0xeafdff,cloud:0xfff2fb,
-  dragon:[0x1f8fe0,0xb8f4ff,0xff9fd0,0xffffff]},
+  dragon:[0x1674e4,0xd4f4ff,0xff7fbf,0xfff4fb]},
  {drift:[0xff8a2b,0xffd24a,0xe8472c],air:[0xffe07a,0xffb04a,0xfff3c4],magic:0xffc24a,trail:[0xffb52e,0xff5f3a,0xfff0a0],water:0xf4fbff,cloud:0xfff0dc,
-  dragon:[0xd8281c,0xff9a4a,0xffd23f,0xfff0b8]},
+  dragon:[0xd3200c,0xffcf74,0xffb20f,0xfff0c0]},
  {drift:[0xfff3a8,0xd9c2ff,0xa8f4ff],air:[0xfff3a8,0xffffff,0xb5f3ff],magic:0xb79bff,trail:[0x8df0ff,0xc99bff,0xfff0a0],water:0xdfe8ff,cloud:0xd9c8ff,
-  dragon:[0x5a35d8,0xc9a6ff,0x7df0ff,0xfff2b0]}
+  dragon:[0x5a2fe0,0xd3b4ff,0x46dcff,0xffe9a8]}
 ];
 const vertex=`
 attribute vec3 reach,tint;attribute vec4 path;attribute vec2 look;
@@ -140,22 +141,6 @@ void main(){
  vec3 ink=mix(vTint,vec3(1.),.75*smoothstep(.55,1.,(1.-x)*(1.-at.x*1.4)));
  gl_FragColor=vec4(ink*a,a*.55);
 }`;
-// The dragon is one skin that follows a curve. `along` runs from the head (0)
-// to the tail (1), and `position` is the offset to the side, up and forward.
-const dragonVertex=`
-attribute vec3 color;attribute float along;uniform float time;uniform vec3 heart,orbit;varying vec3 vTint;varying float glint;
-vec3 way(float u){return heart+vec3(orbit.x*cos(u),orbit.y*sin(u*2.+.7)+.16*sin(u*5.),orbit.z*sin(u));}
-void main(){
- float u=time*.42-along*2.5;
- vec3 c=way(u),t=normalize(way(u+.02)-c),s=normalize(cross(t,vec3(0.,1.,0.))),v=cross(s,t);
- c+=v*.1*sin(along*17.-time*3.4)*smoothstep(0.,.12,along);
- vec3 n=normalize(s*normal.x+v*normal.y+t*normal.z);
- float day=.62+.38*dot(n,normalize(vec3(.35,.85,.45)));
- glint=pow(max(0.,sin(along*46.-time*5.)),12.)*.45;
- vTint=color*day*1.12+.16*pow(1.-abs(n.z),3.);
- gl_Position=projectionMatrix*modelViewMatrix*vec4(c+s*position.x+v*position.y+t*position.z,1.);
-}`;
-const dragonFragment=`varying vec3 vTint;varying float glint;void main(){gl_FragColor=vec4(vTint+glint,1.);}`;
 const blend={transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor};
 const plain=hex=>new T.Color().setHex(hex,T.LinearSRGBColorSpace);
 function geometry(parts,index){
@@ -163,40 +148,6 @@ function geometry(parts,index){
  for(const [name,data,n] of parts)g.setAttribute(name,new T.Float32BufferAttribute(data,n));
  if(index)g.setIndex(index);
  return g
-}
-
-function dragonSkin([body,belly,mane,horn]){
- const pos=[],nor=[],rgb=[],along=[],idx=[],tones=[body,belly,mane,horn].map(plain);
- const put=(x,y,z,nx,ny,nz,c,s)=>{if(!s){x*=1.35;y*=1.35;z*=1.35}const l=Math.hypot(nx,ny,nz)||1;pos.push(x,y,z);nor.push(nx/l,ny/l,nz/l);rgb.push(c.r,c.g,c.b);along.push(s);return along.length-1};
- // A loft of rings: each is [along, forward, centre up, half width, half height].
- const loft=(rings,color,shift=0,n=9)=>{
-  const base=along.length;
-  rings.forEach(([s,z,y,a,b],i)=>{for(let k=0;k<n;k++){const q=k*tau/n,sx=Math.sin(q),sy=Math.cos(q);put(shift+a*sx,y+b*sy,z,sx*b,sy*a,i?0:.4,color(sy,i),s)}});
-  for(let i=0;i<rings.length-1;i++)for(let k=0;k<n;k++){const a=base+i*n+k,b=base+i*n+(k+1)%n;idx.push(a,b,a+n,b,b+n,a+n,a,a+n,b,b,a+n,b+n)}
- };
- const fin=(points,c)=>{const base=along.length;points.forEach(([x,y,z,s])=>put(x,y,z,.6,.6,.2,c,s));for(let i=1;i<points.length-1;i++)idx.push(base,base+i,base+i+1,base,base+i+1,base+i)};
- // Scales in rows that shift like tiles, darker on the back.
- const deep=tones[0].clone().multiplyScalar(.68),shine=tones[0].clone().lerp(tones[1],.42);
- const skin=(up,i)=>up<-.35?(i%2?tones[1]:tones[3]):up>.8?deep:[tones[0],shine][(i+(up>.2?1:0))%2];
- const N=72;
- loft(Array.from({length:N},(_,i)=>{const s=i/(N-1),r=(.17+.05*Math.sin(Math.min(1,s*3)*Math.PI))*(1-s**2.2)+.006;return [s,0,0,r,r]}),skin);
- // Head: skull, snout, jaw, eyes, horns, whiskers and a mane.
- loft([[0,-.1,.02,.17,.17],[0,.05,.07,.24,.22],[0,.2,.08,.23,.2],[0,.34,.03,.17,.13],[0,.52,.01,.16,.1],[0,.62,.01,.1,.07],[0,.66,0,.01,.01]],skin);
- loft([[0,.1,-.1,.15,.06],[0,.32,-.13,.13,.05],[0,.5,-.13,.09,.035],[0,.56,-.13,.01,.01]],()=>tones[1]);
- const white=plain(0xffffff),dark=plain(0x20152e);
- for(const d of sides){
-  loft([[0,.17,.2,.01,.01],[0,.21,.2,.065,.07],[0,.27,.2,.065,.07],[0,.31,.2,.01,.01]],()=>white,d*.15);
-  loft([[0,.235,.205,.01,.01],[0,.27,.205,.045,.05],[0,.318,.2,.03,.035],[0,.325,.2,.01,.01]],()=>dark,d*.17);
-  fin([[d*.09,.22,.06,0],[d*.15,.24,0,0],[d*.3,.52,-.3,0],[d*.2,.42,-.16,0]],tones[3]);
-  fin([[d*.2,.4,-.14,0],[d*.17,.36,-.12,0],[d*.38,.44,-.12,0]],tones[3]);
-  fin([[d*.12,-.02,.55,0],[d*.14,.03,.52,0],[d*.42,-.1,.25,0],[d*.62,.06,-.1,0]],tones[3]);
-  for(let i=0;i<4;i++)fin([[d*(.12+.04*i),.2-.11*i,.02,0],[d*(.18+.03*i),.12-.1*i,.02,0],[d*(.44-.02*i),.24-.17*i,-.36-.05*i,0]],i%2?tones[3]:tones[2]);
-  // Four short legs with a fan of claws.
-  for(const s of [.2,.56]){fin([[d*.12,-.1,.05,s],[d*.14,-.12,-.09,s],[d*.36,-.32,.02,s],[d*.32,-.3,.1,s]],tones[0]);for(let i=-1;i<2;i++)fin([[d*.33,-.3,.02+.03*i,s],[d*.35,-.27,.07+.03*i,s],[d*(.42+.02*i),-.42,.1+.09*i,s]],tones[3])}
- }
- for(let i=0;i<30;i++){const s=.03+.92*i/30,h=.15*(1-s*.75);fin([[0,.13*(1-s*s),0,s],[0,.13*(1-s*s),0,s+.026],[0,.16*(1-s*s)+h,0,s+.034]],tones[2])}
- for(const d of [-1,0,1])fin([[0,.02,0,.95],[0,-.02,0,.95],[d*.16,.02,0,1.06],[d*.26,.1*(1-Math.abs(d)),0,1.02+.08*(1-Math.abs(d))]],tones[2]);
- return geometry([['position',pos,3],['normal',nor,3],['color',rgb,3],['along',along,1]],idx)
 }
 
 // `calm` halves the amount of sparks on weak phones. `outer` is off for the
@@ -291,7 +242,10 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
   }
   mesh(T.Mesh,geometry([['position',p,3],['uv',q,2],['color',c,3],['info',o,3]],ix),trailVertex,trailFragment,6,{...blend,side:T.DoubleSide})
  }
- if(top)mesh(T.Mesh,dragonSkin(look.dragon),dragonVertex,dragonFragment,2,{},{heart:{value:new T.Vector3(0,base+1.75,pz+.1)},orbit:{value:new T.Vector3(2.55,.62,1.75)}});
+ if(top){
+  const [,belly,mane]=look.dragon;
+  mesh(T.Mesh,dragonSkin(look.dragon,calm),dragonVertex,dragonFragment,2,{},{heart:{value:new T.Vector3(0,base+1.55,pz+.1)},orbit:{value:new T.Vector3(2.62,.62,1.9)},gilt:{value:plain(mane)},sheen:{value:plain(belly)}})
+ }
  mesh(T.Points,geometry([['position',spots,3],['reach',reach,3],['tint',tint,3],['path',path,4],['look',kind,2]]),vertex,fragment,7);
  return {root,count:spots.length/3,
   // `unit` is the number of drawn pixels in one step of the world.

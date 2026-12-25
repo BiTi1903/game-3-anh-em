@@ -49,6 +49,6 @@ export function park(parent,list,rx,rz,level=1){
    light.ball(0,1.37,0,.045,.065,.045,0xffffcb,m,7)
   }
  }
- still.mesh(land);light.mesh(land,true);flow.mesh(stream,true);
+ still.mesh(land,'land');light.mesh(land,true);flow.mesh(stream,true);
  return {land,stops,animate(t){if(stream.children.length)stream.position.y=Math.sin(t*7)*.054}}
 }

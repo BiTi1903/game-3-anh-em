@@ -1,12 +1,12 @@
 // Rebuild the map thumbnails of the four islands at their five ranks and the five garden terraces with
 // node scripts/island-atlas.mjs after changing public/pet-islands.js, island-*.js or
-// public/clay.js. The map then shows the island you land on.
+// public/clay*.js. The map then shows the island you land on.
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
 await atlasPage(async page=>{
  const pictures=await page.evaluate(async()=>{
   const T=await import('./three.module.min.js'),{studio}=await import('./models.js');
-  const {buildIsland,islandSpan,wobble}=await import('./pet-islands.js'),{islandEffects}=await import('./island-fx.js');
+  const {buildIsland,islandSpan,wobble}=await import('./pet-islands.js'),{islandEffects}=await import('./island-fx.js'),{castLight}=await import('./clay-looks.js');
   const canvas=document.createElement('canvas'),sheet=document.createElement('canvas'),out=document.createElement('canvas');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   // Leave out the offshore islets and the boat.
@@ -34,8 +34,9 @@ await atlasPage(async page=>{
    const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
    const effects=islandEffects(i,rank,rx,rz,false,false);
-   if(effects){scene.add(effects.root);effects.animate(3.4+i*.6,H/(2*tall))}
-   renderer.render(scene,cam);effects?.dispose();
+   if(effects){scene.add(effects.root);effects.animate(rank>4?[5.2,5.35,9.1,5.1][i]:3.4+i*.6,H/(2*tall))}
+   const cast=castLight(renderer,[land.island],rx,rz);
+   renderer.render(scene,cam);effects?.dispose();cast?.dispose();
    sheet.width=W;sheet.height=H;
    const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+up*scale;
    g.filter='blur(2px)';
@@ -51,6 +52,13 @@ await atlasPage(async page=>{
    g.filter='none';g.drawImage(canvas,0,0);
    out.width=shot.width;out.height=shot.height;
    const small=out.getContext('2d');small.imageSmoothingQuality='high';small.drawImage(sheet,0,0,out.width,out.height);
+   // The clouds and falls under a floating island run out of the frame, so
+   // they fade there instead of ending in a straight line.
+   if(rank>4)for(const [x,y] of [[.06,0],[-.06,0],[0,-.1]]){
+    const w=out.width,h=out.height,wash=x?small.createLinearGradient(x>0?0:w,0,x>0?w*x:w+w*x,0):small.createLinearGradient(0,h,0,h+h*y);
+    wash.addColorStop(0,'#0000');wash.addColorStop(1,'#000');small.globalCompositeOperation='destination-in';small.fillStyle=wash;small.fillRect(0,0,w,h)
+   }
+   small.globalCompositeOperation='source-over';
    pictures[shot.name+i+'-'+rank]=out.toDataURL('image/webp',.82);kit.clear(scene)
   }
   // The garden terraces use the same trees, grass and light.
