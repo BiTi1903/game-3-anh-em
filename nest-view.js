@@ -1,15 +1,15 @@
-import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=424564547abd';
-import {ic} from './art.js?v=424564547abd';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=424564547abd';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=424564547abd';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=424564547abd';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=424564547abd';
-import {sets,goals} from './nest-treasure.js?v=424564547abd';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=424564547abd';
-import {hasTint,hasWood} from './nest-models.js?v=424564547abd';
-import {petNames} from './pet-names.js?v=424564547abd';
-import {places} from './places.js?v=424564547abd';
-import {money,brief as short,decimal} from './format.js?v=424564547abd';
+import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=8c9e1f82ed54';
+import {ic} from './art.js?v=8c9e1f82ed54';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=8c9e1f82ed54';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=8c9e1f82ed54';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=8c9e1f82ed54';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=8c9e1f82ed54';
+import {sets,goals} from './nest-treasure.js?v=8c9e1f82ed54';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=8c9e1f82ed54';
+import {hasTint,hasWood} from './nest-models.js?v=8c9e1f82ed54';
+import {petNames} from './pet-names.js?v=8c9e1f82ed54';
+import {places} from './places.js?v=8c9e1f82ed54';
+import {money,brief as short,decimal} from './format.js?v=8c9e1f82ed54';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -111,10 +111,6 @@ const words={
  w:['Chạm vào tường để dán.','Bấm vào tường để dán.'],f:['Chạm vào sàn để lát.','Bấm vào sàn để lát.'],walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
 };
 export const hintOf=(key,mouse)=>words[key]?.[mouse?1:0]||words[key]?.[0]||'';
-// The first minutes: one thing to try in the home they chose, one chair to move, one letter to open.
-const firstTry=['Chạm cây đèn cạnh sofa để bật tắt.','Chạm chiếc ghế lười để ngồi thử.','Chạm chiếc chõng tre để ngồi nghỉ.'];
-export const lessons=start=>[firstTry[start],'Vào Trang trí, chạm một chiếc ghế rồi kéo sang chỗ mới.','Mở Đơn khách xem ai đang chờ bạn.'];
-
 // ---- Kho báu ------------------------------------------------------------------
 const banner=set=>'<img class="nsBanner" alt="" width="900" height="500" loading="lazy" src="art/nest-set-'+set.id+'.webp">';
 const goalText=q=>goals[q.goal].replace('{n}',money(q.need));
@@ -320,7 +316,7 @@ export const heaven=(look,at)=>sheet('Trời và mùa','<p class="nsNow">'+icon(
 export const extras=(state,look,guest)=>sheet('Thêm',
  (guest?'':'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
  '<div class="nsLinks"><button data-do="sky">'+icon('nang')+'Trời và mùa</button><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
-export const help=()=>sheet('Cách chơi','<ul class="nsHelp">'+[
+export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay, đổi màu, phóng to thu nhỏ, đặt đồ nhỏ lên bàn, treo tranh lên tường.'],
  ['gem','Kho báu','Mười bộ sưu tập hiếm. Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
@@ -328,8 +324,11 @@ export const help=()=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['brush','Sơn sửa','Chọn giấy dán hoặc sàn rồi chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
+ ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
+ ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
+ ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự đổi. Bấm nút trời để chọn theo ý mình.'],
  ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
-].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>');
+].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại hướng dẫn từng bước</button>':'');
 export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">'+(q?'Chưa có nhà nào của người tên này.':'Chưa có ai xây nhà. Rủ bạn mở Tổ Ấm rồi quay lại nhé.')+'</p>';
 export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>');
 export const photo=url=>sheet('Ảnh nhà bạn','<img class="nsShot" alt="Ảnh ngôi nhà vừa chụp" src="'+url+'">','<button data-do="shut">Đóng</button><a class="go" download="to-am.png" href="'+url+'">Lưu ảnh</a>');

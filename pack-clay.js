@@ -1,4 +1,4 @@
-import*as a from"./three.module.min.js?v=424564547abd";const W=["land","cliff","stone","tile","leaf","gold","rail","puff","lamp","fall"],G=`
+import*as a from"./three.module.min.js?v=8c9e1f82ed54";const W=["land","cliff","stone","tile","leaf","gold","rail","puff","lamp","fall"],G=`
 float hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float puffs(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),

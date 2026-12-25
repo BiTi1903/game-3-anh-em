@@ -1,20 +1,21 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=424564547abd';
-import {gameDate} from './clock.js?v=424564547abd';
-import {photoURL,releasePhoto} from './photo-export.js?v=424564547abd';
-import {petNames} from './pet-names.js?v=424564547abd';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=424564547abd';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=424564547abd';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=424564547abd';
-import {ranks,rankOpen} from './nest-vip.js?v=424564547abd';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=424564547abd';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=424564547abd';
-import * as view from './nest-view.js?v=424564547abd';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=424564547abd';
-import {nestScene} from './nest-scene.js?v=424564547abd';
-import {outings,outingHTML} from './nest-outing.js?v=424564547abd';
-import {canRide,canAct} from './nest-play.js?v=424564547abd';
-import {airWords,partOf,skyOf} from './nest-weather.js?v=424564547abd';
-import {neighbourhood} from './nest-neighbours.js?v=424564547abd';
+import {knownFriends,rememberFriend} from './known-friends.js?v=8c9e1f82ed54';
+import {gameDate} from './clock.js?v=8c9e1f82ed54';
+import {photoURL,releasePhoto} from './photo-export.js?v=8c9e1f82ed54';
+import {petNames} from './pet-names.js?v=8c9e1f82ed54';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=8c9e1f82ed54';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=8c9e1f82ed54';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=8c9e1f82ed54';
+import {ranks,rankOpen} from './nest-vip.js?v=8c9e1f82ed54';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=8c9e1f82ed54';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=8c9e1f82ed54';
+import * as view from './nest-view.js?v=8c9e1f82ed54';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=8c9e1f82ed54';
+import {nestScene} from './nest-scene.js?v=8c9e1f82ed54';
+import {outings,outingHTML} from './nest-outing.js?v=8c9e1f82ed54';
+import {canRide,canAct} from './nest-play.js?v=8c9e1f82ed54';
+import {airWords,partOf,skyOf} from './nest-weather.js?v=8c9e1f82ed54';
+import {neighbourhood} from './nest-neighbours.js?v=8c9e1f82ed54';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=8c9e1f82ed54';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -27,8 +28,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
  let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',brush='room',score=null,hush=0,want='';
- let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],lesson=-1,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
- let outing=null,trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
+ let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],drags=0,asked=0,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ let outing=null,guide=null,trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
  const drafts={};
  adoptDrafts(user,{id:profile??name,name},save);
  const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?limitOf(ctx.job):lotOf(level).room,vip=()=>free()&&isVip(ctx.i);
@@ -92,9 +93,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
-   '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
+   '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onSky:skied});
   outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor(),cross:crossTo});
+  guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:doing,open:goTo,spot:pointAt,finish:taught,tone});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
   find('.nsView').pointOf=scene.screen
@@ -154,11 +156,46 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  function hint(key){
   // The panel of the builder explains its own tools, so nothing is said twice.
-  const el=find('.nsHint'),learn=lesson>=0&&mine()&&(key==='walk'||key==='deco'),text=learn?(lesson+1)+'/3 · '+view.lessons(state.start)[lesson]:mode==='build'?'':key==='inside'?'Kéo '+items[held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key,mouse);clearTimeout(hush);
-  el.hidden=!text;el.textContent=text;el.dataset.stay=learn||key==='inside'?'1':'';if(text)hush=setTimeout(()=>{el.hidden=true},learn?30000:5200)
+  const el=find('.nsHint'),text=mode==='build'?'':key==='inside'?'Kéo '+items[held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key,mouse);clearTimeout(hush);
+  el.hidden=!text;el.textContent=text;el.dataset.stay=key==='inside'?'1':'';if(text)hush=setTimeout(()=>{el.hidden=true},5200)
  }
- // One small thing after another for a new owner.
- function learnt(step){if(lesson!==step)return;lesson=step<2?step+1:-1;tone('apply');if(lesson>0)hint(mode==='walk'?'walk':'deco');else find('.nsHint').hidden=true}
+ // ---- Lessons --------------------------------------------------------------------
+ // nest-guide.js leads the player by the hand. It asks what they are doing and
+ // has the right part of the home opened.
+ const doing=()=>({mode,sheet:sheetName,held:!!held,ghost,drags,asked,mouse,changes:past.length,using:!!scene.hero?.rest||!!outing.on(),lack:free()&&!judge(ctx.job,home).done,talk:!!find('.nsTalk button'),
+  // The cheapest thing in the open list that stands on the floor: it is easy to move and to keep.
+  card:mode==='deco'&&!held&&[...box.querySelectorAll('.nsCards [data-item]')].filter(e=>items[e.dataset.item].kind==='f'&&items[e.dataset.item].level<=level&&!stockOf(e.dataset.item)).map(e=>e.dataset.item).sort((a,b)=>items[a].price-items[b].price).map(id=>'[data-item="'+id+'"]')[0]||'.nsDrawer',
+  x:scene.hero?.x||0,z:scene.hero?.z||0,yaw:scene.goal.yaw,pitch:scene.goal.pitch,dist:scene.goal.dist});
+ const stockOf=id=>(state.own[id]||0)-(placed(home)[id]||0);
+ function goTo(place){
+  if(!place)return;
+  if(place!=='orders'||sheetName!=='orders')shut();
+  if(place==='room')return;
+  if(place==='orders'){drop();if(!sheetName)openSheet('orders');return}
+  const to=['shelf','shop'].includes(place)?'deco':place;if(place!=='deco')drop();
+  if(mode!==to)setMode(to);
+  if(place==='shop'||place==='shelf'&&tab==='bau'){openTab('khach');spots.delete('deco:khach');drawer()}
+ }
+ // Where the hand of a lesson points: a free spot to walk to, something to sit
+ // on or to light, or the piece in hand. `anew` looks for another one.
+ let mark=null;
+ function pointAt(what,anew){
+  if(held)return scene.screen(held.x,held.f*storey+held.y+.3,held.z);
+  const h=scene.hero,f=scene.view.f;if(!h||what==='drag')return null;
+  const view3=find('.nsView').getBoundingClientRect(),clear=(x,y,z,it)=>{const p=scene.screen(x,y,z),q=scene.itemAt(p.x,p.y,o=>items[o.id].kind!=='r');return p.front&&p.x>view3.left+60&&p.x<view3.right-60&&p.y>view3.top+110&&p.y<view3.bottom-190&&(it?q===it:!q)};
+  if(anew){
+   mark=null;const near=[];
+   if(what==='walk')for(const far of [2,1.4,3])for(let k=0;k<8;k++){const a=scene.goal.yaw+k*2.4,q=scene.ways().reach(f,h.x+Math.sin(a)*far,h.z+Math.cos(a)*far);if(q&&Math.hypot(q.x-h.x,q.z-h.z)>1.1)near.push({x:q.x,y:f*storey,z:q.z})}
+   else for(const it of home.items.filter(o=>o.f===f&&(items[o.id].seat||items[o.id].lie||items[o.id].lamp)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z)))near.push({it,x:it.x,y:f*storey+it.y+(items[it.id].seat||items[it.id].h*.8)*it.s/100,z:it.z});
+   mark=near.find(q=>clear(q.x,q.y,q.z,q.it))||null
+  }
+  return mark&&scene.screen(mark.x,mark.y,mark.z)
+ }
+ const teach=chapter=>{if(!state.guide.includes(chapter))guide.start(chapter)};
+ function taught(chapter){
+  tone('bloomWin');if(!state.guide.includes(chapter)){state.guide.push(chapter);user.nest=state;save()}
+  if(chapter==='home')nextDoor()
+ }
  // Panels leave the middle of the home in the middle of what is left.
  function layout(){
   if(!alive||!scene)return;
@@ -334,7 +371,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  // Words about the piece in hand leave with it, and so does the close view.
  function quiet(){
-  if(lesson<0)find('.nsHint').hidden=true;
+  find('.nsHint').hidden=true;
   const g=scene.goal;if(closeUp&&['x','z','y','dist'].every(k=>g[k]===closeUp.to[k]))Object.assign(g,closeUp.from);
   closeUp=null
  }
@@ -442,7 +479,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
     end(){
      const why=trouble(home,it,level);
      if(why&&!ghost){carry(riders,spotOf(it),Object.assign(it,was));for(const o of riders)scene.touch(o);scene.touch(it);scene.hold(it,false,riders);tone('error');toast(why);return}
-     if(moved){tone('pan:place');told=0;after(it);learnt(1)}
+     if(moved){tone('pan:place');told=0;after(it);drags++}
     }
    }
   }
@@ -518,11 +555,11 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
    if(outing.riding()){const p=scene.onFloor(e.x,e.y,0);if(p)scene.driveTo(p.x,p.z);return}
    // A fire goes on and off with a tap. The button beside it is for warming up.
-   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&scene.playing?.it!==it){outing.cut();outing.use(it);learnt(0);return}
+   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&scene.playing?.it!==it){outing.cut();outing.use(it);return}
    if(outing.on()){outing.off();if(!q)return}
-   if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress');learnt(0)})){tone('error')}return}
+   if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress')})){tone('error')}return}
    if(it?.id==='stairs'){const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
-   if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();learnt(0);return}
+   if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();return}
    if(q&&soundOf(it.id))tone(soundOf(it.id));
    const p=q?{x:it.x,z:it.z}:scene.onFloor(e.x,e.y),next=p&&!q&&!scene.view.f&&scene.bridgeAt(p.x,p.z);if(next){crossTo(next);return}
    if(p)scene.go(scene.view.f,p.x,p.z)
@@ -606,12 +643,12 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,ctx.kind!=='mine'),sky:()=>view.heaven(demo?.air||scene.air,scene.sky),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,ctx.kind!=='mine'),sky:()=>view.heaven(demo?.air||scene.air,scene.sky),help:()=>view.help(ctx.kind!=='guest'),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
   // Nothing moves behind a sheet once it is up.
-  scene.hush(true);if(key==='orders')learnt(2)
+  scene.hush(true)
  }
  const finding=()=>({...seen(),kind:ctx.kind,job:ctx.job,query,sieve});
  function shut(){
@@ -653,7 +690,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(fresh){forgetDraft(user,i);save(900)}unsaved=false;ask='';
   home=hard?findDraft(user,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
   scene.leave();scene.live(false,false);onFloor=0;scene.set({f:0,out:false});scene.load(home,level);scene.setAir({hour:job.hour==='mua'?'sang':job.hour||'sang',sky:job.hour==='mua'?'mua':'nang',season:null},{now:true,calm:false});mode='deco';
-  const k=Math.max(job.size[0]/lotOf(level).w,job.size[1]/lotOf(level).d)*1.25;setMode('deco','new');scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom')
+  const k=Math.max(job.size[0]/lotOf(level).w,job.size[1]/lotOf(level).d)*1.25;setMode('deco','new');scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom');teach('job')
  }
  function deliver(){
   drop();const mark=judge(ctx.job,home);if(!mark.done)return;
@@ -724,7 +761,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    const list=await lane.beside(at);if(!alive||turn!==calls||mode!=='walk'||free()||(ctx.id||'')!==at)return;
    scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level}:
     {side,id,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(state.plan,{level:state.level,own:state.own,paid:state.skins}),level:state.level}));
-   if(!pointed&&list.some(q=>q.id)&&mine()&&lesson<0){pointed=true;toast('Có cầu sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+' ở hai bên sân.')}
+   if(!pointed&&list.some(q=>q.id)&&mine()&&!guide.on){pointed=true;toast('Có cầu sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+' ở hai bên sân.')}
   }catch{/* Without neighbours the home stands alone. */}
  }
  function crossTo(n){
@@ -762,7 +799,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   views(){open=!open;tone('more');side()},endErase(){tool='room';tone('back');drawer()},shelves(){query=sieve='';openSheet('catalogue');tone('more')},
+  replay(){shut();guide.start(free()?'job':'home',true)},
   lack(){
+   asked++;
    const lack=view.lackOf(judge(ctx.job,home));if(!lack.kind){openSheet('brief');return}
    drop();if(mode!=='deco')setMode('deco');
    // A piece that stands in the wrong place is picked up, one that is missing is shown.
@@ -794,7 +833,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);
    const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[chosen].name;tone('tab',chosen);return
   }
-  if(d.do==='choose'){state=nestState({start:chosen});user.nest=state;save();tone('unlock');lesson=0;frame();enterMine();return}
+  if(d.do==='choose'){state=nestState({start:chosen});user.nest=state;save();tone('unlock');frame();enterMine();teach('home');return}
   if(d.do){actions[d.do]?.(b);return}
   if(d.mode){if(d.mode!==mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){guests=d.guests;tone('tab',guests?1:0);openSheet('orders');return}
@@ -870,6 +909,13 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const watch=new ResizeObserver(()=>{if(scene)layout()});watch.observe(box);
 
  function back(){
+  // Lessons go on where they were left the next time. Seen again, they just end.
+  if(guide?.on){
+   const {on}=guide,again=state.guide.includes(on);guide.stop();shut();tone('back');
+   if(again)return true;
+   if(on==='job'){goHome();return true}
+   onBack();return
+  }
   if(shut()){if(ctx.over)goHome();return true}
   if(shooting){shoot(false);return true}
   if(held){drop();tone('back');return true}
@@ -880,15 +926,15 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  let chosen=-1;
  if(state){
-  frame();enterMine();
+  frame();enterMine();teach('home');
   // Back from another island: open the collection the player came from.
-  const id=comeBack;comeBack='';if(id&&ladders(state,user).some(l=>l.set.id===id)){setMode('deco');tab='bau';drawer();showSet(id)}
+  const id=comeBack;comeBack='';if(id&&!guide.on&&ladders(state,user).some(l=>l.set.id===id)){setMode('deco');tab='bau';drawer();showSet(id)}
  }else box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
  return {
   back,
   stop(){
    if(!alive)return;
-   drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   guide?.stop();drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }
