@@ -200,6 +200,8 @@
 #tableGames .gdKit button[aria-pressed=true]{background:var(--amber,#ffc94a);color:var(--sun-ink)}
 
 .gdCover:not([hidden]){position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:auto;background:color-mix(in srgb,var(--ui-bar) 60%,transparent);border-radius:20px;padding:10px}
+.gdCover.late{animation:gdLate .35s ease-out var(--wait) backwards}.gdCover.late .gdSheet{animation:gdRise .35s cubic-bezier(.2,.8,.3,1) var(--wait) backwards}
+@keyframes gdLate{0%{opacity:0;visibility:hidden}1%{visibility:visible}}@keyframes gdRise{0%{transform:translateY(18px) scale(.97)}}
 .gdSheet{display:grid;gap:10px;justify-items:center;width:min(100%,420px);padding:20px;border-radius:22px;background:var(--sheet);color:var(--ui-text);text-align:center;font-size:15px}
 .gdSheet h2{font:400 26px/1.15 Titan,Nunito,sans-serif;color:var(--ui-text)}
 .gdSheet .gdStars i{font-size:32px}
