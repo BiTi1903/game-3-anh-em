@@ -2,11 +2,16 @@ import {showScenery} from './fashion-scenes.js';
 import {present} from './frame-meter.js';
 import * as T from './three.module.min.js';
 import {petAction,petBounds} from './pets.js';
+import {petGrade} from './pet-traits.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
 import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js';
 import {idleSlot} from './render-idle.js';
 import {arrive,interacting,whenCalm} from './calm.js';
+
+// Clothes are tried on without the pet: it stands in front of them and makes
+// the player small. Slot 32 holds the pet.
+export const withoutPet=look=>look.map((v,slot)=>slot===32?0:v);
 
 // One fitting room is kept ready while the lobby is on screen: a GL context,
 // linked shaders, fabrics and the worn outfit. It is built in idle time, and
@@ -86,7 +91,48 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const staged=!thumb&&!!(lobby||fitting||mirror&&!canvas.closest('.posesView'));
  const others=new Map();
  let guests,guestFrame=0;
- let lineup=[],self=0;
+ let lineup=[],self=0,spots='';
+ // Friends stand side by side. A pet gets its own place between two players, on
+ // its owner's side and no wider than a player. Wings and tails may pass behind a
+ // neighbour, the animal itself never does. `crowd`: 0 alone, 1 a pair, 2 more.
+ const shoulder=[.6,.6,.52];
+ function seat(rig,id,crowd){
+  const pet=rig.a.getObjectByName('pet');
+  if((rig.crowd||0)===crowd)return false;
+  rig.crowd=crowd;rig.reach=shoulder[crowd];
+  if(!pet)return false;
+  const home=rig.petHome??={at:pet.position.clone(),size:pet.scale.clone(),box:null};
+  pet.position.copy(home.at);pet.scale.copy(home.size);
+  if(crowd){
+   const legend=petGrade(id)===4,box=home.box??=upright(rig.a,()=>petBounds(pet));
+   // The measured width of a legend is mostly feathers and light.
+   const wide=(box.max.x-box.min.x)/2,half=legend?Math.min(wide,id>=39?.72:.5):wide;
+   const size=Math.min(1,(crowd>1?.42:.5)/half);
+   pet.scale.multiplyScalar(size);
+   pet.position.set(rig.reach-.06+half*size,box.min.y+(home.at.y-box.min.y)*size,legend?-.12:.1);
+   rig.reach=pet.position.x+half*size
+  }
+  return true
+ }
+ // Measure a player who faces the camera, wherever they stand and look now.
+ function upright(root,run){
+  const turn=root.rotation.y,at=root.position.clone();
+  root.rotation.y=0;root.position.set(0,0,0);root.updateMatrixWorld(true);
+  const result=run();
+  root.rotation.y=turn;root.position.copy(at);root.updateMatrixWorld(true);
+  return result
+ }
+ function seats(){
+  const crowd=others.size?lineup.length>2?2:1:0,rigs=lineup.map(p=>p.id===self?model:others.get(p.id));
+  for(const [i,rig] of rigs.entries()){
+   if(!rig)continue;
+   if(seat(rig,lineup[i].look?.[32],crowd))rig.bounds=upright(rig.a,()=>new T.Box3().setFromObject(rig.a));
+   if(rig===model&&rig.bounds)bounds=rig.bounds
+  }
+  const near=crowd>1?1.34:1.48,at=[0];
+  for(let i=1;i<rigs.length;i++)at.push(at[i-1]+Math.max(near,(rigs[i-1]?.reach||shoulder[crowd])+shoulder[crowd]));
+  return at.map(x=>x-at.at(-1)/2)
+ }
  // Reuse each rig across heartbeats, changing it only when the seat's outfit changes.
  function group(members,me){
   lineup=members;self=me;
@@ -215,13 +261,13 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const parlour=petView&&!tile&&!!crop;
   const target=crop&&!parlour?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
   const width=Math.max(Math.abs(bounds.max.x),Math.abs(bounds.min.x),Math.abs(bounds.min.z),Math.abs(bounds.max.z));
-  const spacing=lineup.length>2?1.34:1.48;
+  const places=lobby&&lineup.length?seats():[0];
   let groupMinX=Infinity,groupMaxX=-Infinity,groupMinY=bounds.min.y,groupMaxY=bounds.max.y;
   if(others.size){
    for(const [i,p] of lineup.entries()){
     const b=p.id===self?bounds:others.get(p.id)?.bounds??bounds;
     if(!b)continue;
-    const x=(i-(lineup.length-1)/2)*spacing;
+    const x=places[i];
     const pad=Math.max(Math.abs(b.min.z),Math.abs(b.max.z))*.18;
     groupMinX=Math.min(groupMinX,x+b.min.x-pad);
     groupMaxX=Math.max(groupMaxX,x+b.max.x+pad);
@@ -233,26 +279,31 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const half=((hasGroup?groupMaxY:bounds.max.y)-(hasGroup?groupMinY:bounds.min.y))/2;
   const span=portrait?half*1.05:parlour?Math.min(half*1.5,crop[1]):crop?crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
   const margin=fitting?Math.min(w*.22,54):0;
-  const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,(lineup.length-1)*.74+.92)*1.1:0;
+  const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,places.at(-1)+.92)*1.06:0;
   const need=portrait?(bounds.max.x-bounds.min.x)*.53:parlour?Math.min(width*1.16,crop[1]):hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
   const a=Math.max(span,need*h/(w-2*margin),tilt&&!crop?Math.hypot(half,width)*1.08:0);
   cam.left=-a*w/h;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
   const camX=hasGroup?(groupMinX+groupMaxX)/2:portrait?(bounds.max.x+bounds.min.x)/2:0;
-  cam.position.set(camX,(lobby?(hasGroup?groupMinY:bounds.min.y)+a*.92:target)+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
+  // The feet stay on the platform of the mirror, however wide the look is.
+  const eye=lobby?(hasGroup?groupMinY:bounds.min.y)+a*.92:mirror&&!crop&&!focus&&!tilt?bounds.min.y+a/1.13:target;
+  cam.position.set(camX,eye+4*Math.sin(tilt),4*Math.cos(tilt));cam.rotation.x=-tilt;
   cam.updateProjectionMatrix();model.a.rotation.y=angle+poseAngle(displayPose)+(idle?Math.sin(stamp*.00085)*.14:0);
   if(lobby){
    for(const [i,p] of lineup.entries()){
     const rig=p.id===self?model:others.get(p.id);
     if(!rig)continue;
     const offset=i-(lineup.length-1)/2;
-    rig.a.position.x=offset*spacing;
+    rig.a.position.x=places[i];
     rig.a.position.z=-Math.abs(offset)*.25;
     rig.a.rotation.y=angle+poseAngle(p.look?.[38])-offset*.15+(idle?Math.sin(stamp*.00085+i)*.09:0);
     if(p.id!==self&&idle&&!limited){
      rig.top.position.y=rig.headY+.008*Math.sin(stamp*.00245+i)
     }
    }
-   if(!others.size)model.a.position.x=model.a.position.z=0
+   if(!others.size)model.a.position.x=model.a.position.z=0;
+   // Where each player stands across the picture, so that the names stand under them.
+   const at=hasGroup?places.map(x=>+((x-camX)/cam.right/2+.5).toFixed(3)):[];
+   if(at.join()!==spots){spots=at.join();canvas.dispatchEvent(new CustomEvent('lineup',{bubbles:true,detail:at}))}
   }
   // Preserve thin features on small previews. Once motion stops, spend
   // the available pixel budget on a single crisp still.
@@ -444,7 +495,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(moving())frame=requestAnimationFrame(animate);
   if(touch!==null)react(touch);
   if(mirror&&!warmed&&!renderer.cpu)warmJob.schedule(warm);
-  if(lobby)watchRoom(hero,look);
+  if(lobby)watchRoom(hero,withoutPet(look));
   scout()
  }
  function choose(hero,look,face,armed,mastery,lineage){

@@ -71,8 +71,8 @@ const hints=[
  ['Bản đồ Đảo Pet','Chạm đảo để thăm cư dân. Chọn đảo khóa để xem Pet cần ấp. Chạm tổ trứng để đón bạn mới.',farmIcon(3)],
  ['Nhận quà','Nhiệm vụ hoàn thành được đưa lên đầu. Bấm Nhận quà để lấy sao và thức ăn. Nhiệm vụ hằng ngày đổi lúc 0 giờ Việt Nam.',farmIcon(4)]
 ];
-// Open a visit from the lobby without starting the player's farm or tank.
-export function openVisits({user,refresh,panel,exit,visit,esc}){
+// Open the garden of a friend from the lobby without starting the player's own.
+export function openVisits({user,refresh,panel,exit,visit,esc,friend}){
  panel('Ghé thăm','<section class="skyFarm"><dialog class="farmPopup" aria-labelledby="visitTitle"></dialog></section>','visits');
  const modal=document.querySelector('#modal'),popup=modal.querySelector('.farmPopup');
  modal.classList.add('visiting');
@@ -89,7 +89,7 @@ export function openVisits({user,refresh,panel,exit,visit,esc}){
  };
  popup.addEventListener('close',()=>{if(popup.isConnected&&modal.open)exit()},{once:true});
  modal.addEventListener('close',()=>{if(popup.open)popup.close()},{once:true});
- friends.open('friends')
+ friends.open('visit',friend)
 }
 export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,workshop:showWorkshop=false}){
  if(!user.islandSeason&&changeSeason(user))refresh();
@@ -654,7 +654,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   dialog('Cách kiếm điểm vườn','<div class="scoreGuide">'+
    '<div class="scoreNow"><b>'+points(f.harvests)+' điểm vườn</b></div>'+
    '<ol><li><b>Hái cây chín.</b> Mỗi giống có số điểm riêng. Có bao nhiêu điểm thì một chậu vẫn cho từng đó điểm.</li>'+
-   '<li><b>Giúp bạn bè.</b> Tưới giúp hoặc tặng thức ăn ở Ghé thăm: +'+points(helping.points)+' điểm mỗi bạn, tối đa '+helping.friends+' bạn mỗi ngày. Hôm nay còn '+helpsLeft(f,serverNow())+'.</li></ol>'+
+   '<li><b>Giúp bạn bè.</b> Tưới giúp hoặc tặng thức ăn khi ghé thăm: +'+points(helping.points)+' điểm mỗi bạn, tối đa '+helping.friends+' bạn mỗi ngày. Hôm nay còn '+helpsLeft(f,serverNow())+'.</li></ol>'+
    '<h3>Điểm cho mỗi chậu</h3><div class="scoreCrops">'+sortedSeeds.map(pay).join('')+'</div>'+
    '<p>Tưới nước và nâng chậu giúp cây chín sớm hơn, điểm giữ nguyên. Điểm mở tầng mây, giống cây, công thức, đơn tàu và trứng Pet, không bị trừ khi dùng.</p></div>','',
    button('journey','Mốc mở khóa')+button('dismiss','Đóng',0,false,'gold'))

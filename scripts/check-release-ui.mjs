@@ -1,7 +1,7 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
-import {launchBrowser,home,localRoutes} from './local-pages.mjs';
+import {launchBrowser,home,localRoutes,openIsle} from './local-pages.mjs';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -64,7 +64,7 @@ test('Pages opens the offline lobby, map instructions and arenas, and Back close
  assert.equal(await p.locator('.arenaGrid [aria-pressed=true]').getAttribute('data-id'),'3');
  await p.goBack();
  await p.waitForSelector('#modal',{state:'hidden'});
- await tap(p,'#hobbies [data-act=farm]');
+ await openIsle(p,'farm');
  await tap(p,'[data-farm=plantAll]');
  const footer=await p.locator('.farmPopup footer').boundingBox();
  assert.ok(footer.y+footer.height<=landscape.height);
@@ -73,12 +73,15 @@ test('Pages opens the offline lobby, map instructions and arenas, and Back close
  assert.ok(await p.isVisible('.grove'));
  await p.goBack();
  await p.waitForSelector('.grove',{state:'hidden'});
+ assert.ok(await p.isVisible('#modal.islesView #hobbies'));
+ await p.goBack();
+ await p.waitForSelector('#modal',{state:'hidden'});
  assert.ok(await p.isVisible('#lobby'))
 });
 
 test('Owned pets and hatchable species occupy separate graded lists',async t=>{
  const p=await game(t);
- await tap(p,'#hobbies [data-act=pets]');
+ await openIsle(p,'pets');
  await p.waitForSelector('.mapWindow');
  await tap(p,'[data-farm=nursery][data-index="0"]');
  await p.waitForSelector('.hatchCard .hatchEgg');
@@ -115,7 +118,7 @@ test('Owned pets and hatchable species occupy separate graded lists',async t=>{
 
 test('Island selection preserves the camera and concurrent jobs pay their own pet',async t=>{
  const p=await game(t);
- await tap(p,'#hobbies [data-act=pets]');
+ await openIsle(p,'pets');
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  await p.waitForSelector('.clearing:not([data-arriving],[aria-busy]) .petWorld canvas');
  await tap(p,'[data-view=tools]');
@@ -225,7 +228,7 @@ test('Island selection preserves the camera and concurrent jobs pay their own pe
 
 test('Feeding stays active across three independent portions',async t=>{
  const p=await game(t);
- await tap(p,'#hobbies [data-act=fish]');
+ await openIsle(p,'fish');
  await tap(p,'[data-reef=watch]');
  assert.equal(await p.locator('[data-reef=school]:visible,[data-reef=portions]').count(),0);
  const start=(await save(p)).aquarium.rations.free;
@@ -245,7 +248,7 @@ test('Feeding stays active across three independent portions',async t=>{
 
 test('Fish catalogue masks unknowns and explains breeding and dive rewards',async t=>{
  const p=await game(t,landscape);
- await tap(p,'#hobbies [data-act=fish]');
+ await openIsle(p,'fish');
  await tap(p,'[data-reef=library]');
  const fish=p.locator('.specimens button');
  await ordered(fish,'tier');

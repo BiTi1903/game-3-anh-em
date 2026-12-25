@@ -44,7 +44,7 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
 .mealPlan{display:flex;flex-direction:column;gap:12px;width:100%;min-height:0;flex:0 1 auto;margin-bottom:16px}
 .skyFarm .farmPopup .mealPlan p{font:650 15px/21px Nunito,sans-serif;text-align:center;color:var(--ui-text)}
 .mealPlan ul{margin:0;padding:0;list-style:none}
-.mealPlan>ul{min-height:52px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mealPlan>ul{min-height:52px;overflow:auto;overscroll-behavior:contain}
 .mealPlan>ul li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 2px;color:var(--text);text-align:left}
 .mealPlan>ul li+li{border-top:1px dashed var(--rule)}
 .mealPlan>ul li .petIcon{width:40px}

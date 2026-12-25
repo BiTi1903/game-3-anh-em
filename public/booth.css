@@ -25,7 +25,7 @@ dialog.groupDialog{--plum:#4c255e;--hot:#c2246b;--ice:#ecddf5;width:min(1100px,9
 #bpTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:.22em;background:#efe3f5;border-radius:1.1em}
 #bpTabs button{font-size:max(12px,.85em);min-height:3.16em;white-space:nowrap;border-radius:1em}
 #bpTabs [aria-pressed=true]{background:#723883;color:white}
-#bpPanels{height:15.9em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#bpPanels{height:15.9em;overflow:auto;overscroll-behavior:contain}
 .bpPanel{display:grid;gap:.64em;align-content:start}
 .bpPanel small,#bpStatus,#bpResult span{font:650 max(12px,.93em)/1.37 Nunito;color:#764e7a}
 .bpFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}

@@ -93,13 +93,13 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
  },process.argv.includes('--full'));
  const home=async()=>{await p.goto(url+'/?may=1');await p.waitForSelector('#menu [data-act=dress]');await wait(600)};
  await home();await size(844,390);
- await click('#hobbies [data-act=farm]');await p.waitForSelector('.gardening');await stats('garden');
+ await click('#isles');await click('#hobbies [data-act=farm]');await p.waitForSelector('.gardening');await stats('garden');
  for(const n of [1,0,4,0,3]){await click('nav [data-farm=tab][data-index="'+n+'"]');await wait(220)}
  await p.waitForSelector('.mapWindow');await stats('tabs');await size(360,740);
  await click('.isle[data-index="0"]');await p.waitForSelector('.clearing:not([data-arriving]) .petWorld canvas');await stats('island');
  for(const id of [2,1,3,4,1]){await click('.residents [data-index="'+id+'"]');await wait(280)}
  await stats('care');
- await home();await size(568,320);await click('#hobbies [data-act=fish]');await p.waitForSelector('.lagoon canvas');await stats('tank');
+ await home();await size(568,320);await click('#isles');await click('#hobbies [data-act=fish]');await p.waitForSelector('.lagoon canvas');await stats('tank');
  await click('[data-reef=book]');
  for(const key of [19,0,16,4,1]){await click('.schoolJump [data-id="'+key+'"]');await wait(230)}
  for(const id of [1,4,0,1,0]){await click('.reefTabs [data-id="'+id+'"]');await wait(230)}

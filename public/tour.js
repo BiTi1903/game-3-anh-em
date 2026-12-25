@@ -8,9 +8,9 @@ const allSteps=[
  ['#menu [data-act=dress]','shirt','Thời trang','Thử đồ miễn phí, mua ngay tại chỗ bằng vàng hoặc làm nhiệm vụ để mở. Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
- ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
- ['#hobbies [data-act=pets]','pet',places.pets,'Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
- ['#hobbies [data-act=fish]','fish',places.fish,'Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
+ ['#isles','sprout',places.farm,'Vào Đảo Kỳ Bí → '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
+ ['#isles','pet',places.pets,'Vào Đảo Kỳ Bí → '+places.pets+'. Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
+ ['#isles','fish',places.fish,'Vào Đảo Kỳ Bí → '+places.fish+'. Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
  ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.','kitchen'],
  ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.','maze']
 ];

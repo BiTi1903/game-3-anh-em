@@ -416,8 +416,7 @@
 .petStage .petToy.bath{border:2px solid #fff;background:radial-gradient(circle at 33% 22%,white,transparent 38%,#75d6ff9e)}
 .petStage .petToy.brush{width:18%;aspect-ratio:2;border-bottom:9px dashed #ad6b34;background:#f3b355;rotate:-28deg}
 .skyFarm .farmNotice{top:calc(var(--notch,0px) + 48px);pointer-events:none;z-index:9}
-.skyFarm .visitNav,.skyFarm .visitList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
-.skyFarm .visitList button{overflow-wrap:anywhere}
+.skyFarm .visitNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
 .skyFarm .guestIsland .wanderer small{font-size:12px}
 
 /* Field guides and permanent upgrades */
@@ -750,7 +749,7 @@
 #modal .skyFarm .farmPopup[open]:has(.journeyBody){
  animation:none;display:grid;align-items:stretch;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);width:min(94vw,438px);
  max-height:92dvh;overflow:hidden;gap:12px;padding:15px;background:#fffef7;border:0;color:var(--ui-text)}
-#modal .journeyBody{display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;text-align:left;scrollbar-width:thin}
+#modal .journeyBody{display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;text-align:left}
 .journeyBody :is(.journeyNow,.journeyHistory){flex:none;min-width:0}
 .journeyStats,.goalCount,.goalHero{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .journeyStats{font-size:13px;padding:6px 5px 9px;color:var(--ui-text)}
@@ -851,7 +850,7 @@
 .glintMark{font:850 21px/1 Nunito,sans-serif;color:#c98500}
 .glintMark.heart{color:#d8436c}
 .skyFarm .farmPopup>.islandAfter{width:min(62vw,40dvh,270px);height:auto}
-.petWords{display:grid;gap:7px;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.petWords{display:grid;gap:7px;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain}
 #modal .skyFarm .farmPopup:has(.islandPlan) footer button{white-space:nowrap}
 @media(max-width:480px){
  .skyFarm .farmPopup:has(.islandPlan) footer:has([data-farm=pickup]){flex-wrap:wrap}

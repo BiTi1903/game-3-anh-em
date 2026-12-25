@@ -118,10 +118,16 @@ document.body.innerHTML=${JSON.stringify(body)};
 await import('./main.js?v=${revision}');
 `);
 const shell=page.split('</head>')[0].replace(link,'<link rel="modulepreload" href="launch.js">').trimEnd()+`
+<style>
+#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#4a2a80 url(art/mystic-sky.webp) center/cover;color:#fff8f2;font:bold 20px system-ui}
+@media(orientation:portrait){#boot{background-image:url(art/mystic-sky-tall.webp)}}
+#boot img{width:min(94vw,66dvh,560px);height:auto}
+#boot p{margin:10px;text-shadow:0 2px 4px #2a1e5a}
+</style>
 </head><body>
-<div id="boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 44%,#72f5ff,#0968ce 75%);color:white;font:bold 18px system-ui">
- <img alt="" width="768" height="768" src="art/loading-island.webp" style="width:min(94vw,63dvh,420px);height:auto;margin:auto">
- <p style="text-shadow:0 2px 3px #064882">Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
+<div id="boot" role="status">
+ <img alt="" width="960" height="960" src="art/loading-island.webp">
+ <p>Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
 </div>
 <script type="module">
 const screen=document.getElementById('boot');

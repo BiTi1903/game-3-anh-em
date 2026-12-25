@@ -1,9 +1,10 @@
-"""The lobby scenery: three floating islands and the terrace you stand on.
+"""The lobby scenery: the floating islands and the terrace you stand on.
 
 Everything shares one sun, one camera angle and one set of helpers, so the
 pictures belong together. The sky is painted by lobby_sky.py. Run with Python and the bpy package, or Blender 5.3.1:
-  python3 scripts/lobby_isles.py [garden pets reef terrace gate mark0 ... mark7]
-gate is the way into Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
+  python3 scripts/lobby_isles.py [garden pets reef mystery loading terrace gate mark0 ... mark7]
+mystery is Đảo Kỳ Bí, the three islands in one. loading is the island of the
+loading screen. gate is the way into Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
 SCALE multiplies the size in pixels, SAMPLES the quality, OUT is the folder.
 """
 import math as m
@@ -16,7 +17,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector, noise
 
-ALL = ('garden', 'pets', 'reef', 'terrace', 'gate', *(f'mark{i}' for i in range(8)))
+ALL = ('garden', 'pets', 'reef', 'mystery', 'loading', 'terrace', 'gate', *(f'mark{i}' for i in range(8)))
 names = [a for a in sys.argv[1:] if a in ALL] or ALL
 scale = float(os.getenv('SCALE', 1))
 samples = int(os.getenv('SAMPLES', 48))
@@ -896,10 +897,226 @@ def sun(strength, color, soft):
 
 
 # name: width, height, picture width in units, camera height angle, point in the middle
+def placed(draw, at, size):
+    """Draws a whole island smaller and somewhere else in the same picture."""
+    before = [len(pile.v) for pile in PILES]
+    draw()
+    for pile, n in zip(PILES, before):
+        pile.v[n:] = [v*size+np.array(at) for v in pile.v[n:]]
+
+
+def crystal(at, tall, r, colors, turn=(0, 0, 0), sides=6):
+    """A cut stone. Every face has its own tone, so it sparkles at any size."""
+    low, high = colors
+    rings = []
+    for k, z in ((.62, 0), (1, .22), (.86, .72), (.02, 1)):
+        a = (np.arange(sides)+.5)*2*m.pi/sides
+        rings.append(np.stack([r*k*np.cos(a), r*k*np.sin(a), np.full(sides, z*tall)], -1))
+    points = turned(np.concatenate(rings), turn)+np.array(at)
+    corners = points[grid(4, sides)]
+    paint = []
+    for i in range(3):
+        for j in range(sides):
+            tone = np.clip(i/2*.55+rnd.uniform(-.1, .5), 0, 1)
+            paint.append(mix(low, high, tone))
+    gem.add(corners.reshape(-1, 3), np.arange(len(corners)*4).reshape(-1, 4), np.repeat(np.array(paint), 4, 0))
+
+
+def crystals(x, y, z, size, colors, count=6):
+    crystal((x, y, z-.05), size, size*.2, colors, (0, rnd.uniform(-.08, .08), 0))
+    for i in range(count):
+        a = i*2*m.pi/count+rnd.uniform(-.2, .2)
+        k = rnd.uniform(.38, .68)
+        crystal((x+m.cos(a)*size*.22, y+m.sin(a)*size*.17, z-.05), size*k, size*.12, colors, (-m.sin(a)*.42, m.cos(a)*.42, a))
+
+
+def cloud(x, y, z, wide, tall, count=26):
+    """A soft heap of puffs with a flat foot."""
+    for i in range(count):
+        u = rnd.gauss(0, .42)
+        u = max(-1, min(1, u))
+        heap = 1-abs(u)**1.6
+        level = rnd.uniform(0, 1)*heap
+        r = tall*(.2+.26*heap)*rnd.uniform(.8, 1.15)
+        ball(fluff, (x+u*wide*.5, y+rnd.uniform(-.16, .16)*wide*.4, z+level*tall*.62), (r*1.12, r, r*.92), 'ffffff', low='c9b8ee', seg=20)
+
+
+def sparkle(at, size, color='ffe38a'):
+    """A four-pointed star that faces the camera."""
+    at = np.array(at, float)
+    right, over = np.array((1., 0, 0)), np.array((0, .38, .92))
+    ring = []
+    for j in range(8):
+        a = j*m.pi/4
+        ring.append(at+(right*m.cos(a)*.8+over*m.sin(a))*size*(1 if j % 2 == 0 else .3))
+    points = [*ring, at+np.array((0, -.3, .1))*size, at+np.array((0, .3, -.1))*size]
+    glow.add(points, [[8, i, (i+1) % 8] for i in range(8)]+[[9, (i+1) % 8, i] for i in range(8)], color)
+
+
+AMETHYST = '6d35d8', 'f0b8ff'
+AQUA = '1c86e0', 'b6fbff'
+
+
+def mystery():
+    """Đảo Kỳ Bí: Đảo Mây, Đảo Pet and Đảo San Hô float around one great crystal."""
+    placed(pets, (0, 1.55, .98), .56)
+    placed(garden, (-1.17, -.35, -.36), .56)
+    placed(reef, (1.17, -.35, -.36), .56)
+    # The crystal hangs in the middle, in front of the island behind it
+    crystal((0, -.62, -.66), 1.3, .36, AMETHYST)
+    crystal((0, -.62, -.6), -.78, .33, AMETHYST)
+    for dx, dz, k, tone in ((-.36, -.84, .56, AQUA), (.38, -.8, .62, AQUA), (-.2, -1.36, .3, AMETHYST), (.24, -1.42, .26, AQUA)):
+        crystal((dx, -.7, dz), k, k*.27, tone, (0, dx*1.1, 0))
+    # A trail of lights winds behind the islands
+    for b in np.linspace(.12, 2*m.pi-.12, 44):
+        r = .017+.012*m.sin(b*5)**2
+        ball(glow, (1.98*m.cos(b), 2.6, .5+1.12*m.sin(b)+.2*m.cos(b*2)), r, mix('ffd98a', 'ffc6f1', .5+.5*m.sin(b*2)), seg=8)
+    for x, z, r, tone in ((-1.96, 1.5, .16, 'ffe38a'), (1.86, 1.7, .19, 'ffe38a'), (-1.16, 1.98, .1, 'ffc6f1'), (1.24, 1.2, .1, 'b6fbff'), (-.42, .42, .1, 'ffe38a'), (.4, .56, .08, 'b6fbff'), (0, -1.62, .11, 'ffc6f1'), (-2.12, .1, .08, 'b6fbff'), (2.12, .5, .08, 'ffc6f1')):
+        sparkle((x, -1.6, z), r, tone)
+    for x, z, w, t in ((-1.3, -1.46, 1.5, .44), (1.32, -1.46, 1.5, .44), (0, -1.86, 1.4, .38)):
+        cloud(x, -.35, z, w, t, 24)
+
+
+def peak(x, y, tall, r, colors, snow=.62):
+    """A chiselled mountain with a pale top."""
+    seg, rows, phase = 16, 9, rnd.uniform(0, 6)
+    points = np.zeros((rows+1, seg, 3))
+    for i in range(rows+1):
+        t = i/rows
+        for j in range(seg):
+            a = (j+.5*(i % 2))*2*m.pi/seg
+            k = r*((1-t)**.82*(1+.2*m.sin(a*3+phase)*(1-t))+.012)*rnd.uniform(.9, 1.1)
+            points[i, j] = x+k*m.cos(a), y+k*m.sin(a)*.8, tall*t*(1+.06*m.sin(a*2+phase)*(t < 1))+rnd.uniform(-.03, .03)
+    corners = points.reshape(-1, 3)[grid(rows+1, seg)]
+    dark, mid, light = colors
+    tint = []
+    for i in range(rows):
+        for j in range(seg):
+            h = (i+.5)/rows+.09*m.sin(j*2.1+phase)
+            tint.append(mix('f3e6ff', 'ffffff', rnd.random()) if h > snow else mix(mix(dark, mid, i/rows*1.3), light, rnd.uniform(0, .35)))
+    rock.add(corners.reshape(-1, 3), np.arange(len(corners)*4).reshape(-1, 4), np.repeat(np.array(tint).reshape(-1, 3), 4, 0))
+
+
+def falls(path, wide, seed=0):
+    """Running water along the path, with foam in long streaks."""
+    path = np.array(path, float)
+    steps = np.linspace(0, len(path)-1, 90)
+    i = np.minimum(steps.astype(int), len(path)-2)
+    t = (steps-i)[:, None]
+    p0, p1, p2, p3 = (path[np.clip(i+k, 0, len(path)-1)] for k in (-1, 0, 1, 2))
+    line = .5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3)
+    wide = np.interp(steps, np.arange(len(path)), np.broadcast_to(np.asarray(wide, float), (len(path),)))
+    across = 25
+    u = np.linspace(-1, 1, across)
+    sheet, paint = [], []
+    for k, (c, w) in enumerate(zip(line, wide)):
+        ripple = .02*np.sin(u*9+k*.3+seed)+.012*np.sin(u*17-k*.5)
+        bulge = .05*(1-u*u)
+        sheet.append(np.stack([c[0]+u*w/2, np.full(across, c[1])-ripple-bulge, np.full(across, c[2])+ripple*.6+bulge*.6], -1))
+        streak = np.array([noise.noise((x*w*7+seed, k*.02, seed))+.5*noise.noise((x*w*16, k*.03, seed+3)) for x in u])
+        foam = np.clip(smooth(.0, .5, streak)*.8+smooth(.78, 1, np.abs(u))*.9+smooth(70, 90, k)*.35, 0, 1)
+        paint.append(mix(mix('1494d6', '4fd3ee', .5+.5*np.sin(u*3+seed)), 'f4ffff', foam))
+    water.add(np.concatenate(sheet), grid(len(line), across, False), np.concatenate(paint))
+
+
+def chest(x, y, size, turn=.0):
+    def at(dx, dy, dz):
+        c, s = m.cos(turn), m.sin(turn)
+        return x+(dx*c-dy*s)*size, y+(dx*s+dy*c)*size, dz*size
+    spin = (0, 0, turn)
+    box(solid, at(0, 0, .2), (.86*size, .52*size, .4*size), '9a5a2e', spin, .16)
+    for dx in (-.34, 0, .34):
+        box(shiny, at(dx, 0, .2), (.09*size, .56*size, .43*size), 'ffc93f', spin, .16)
+    box(shiny, at(0, 0, .4), (.9*size, .56*size, .07*size), 'ffc93f', spin, .16)
+    # The lid is open and the gold shines out
+    ball(solid, at(0, .28, .66), (.45*size, .13*size, .29*size), 'a8642f', (-.32, 0, turn), square=.5)
+    for dx in (-.34, 0, .34):
+        ball(shiny, at(dx, .27, .66), (.05*size, .15*size, .31*size), 'ffc93f', (-.32, 0, turn), square=.55)
+    ball(glow, at(0, .02, .43), (.38*size, .21*size, .12*size), 'ffd65c')
+    for _ in range(26):
+        dx, dy = rnd.uniform(-.34, .34), rnd.uniform(-.17, .17)
+        ball(shiny, at(dx, dy, .5+.08*(1-abs(dx)/.34)+rnd.uniform(-.02, .05)), (.075*size, .075*size, .02*size), mix('ffb52e', 'ffe98a', rnd.random()), (rnd.uniform(-.7, .7), rnd.uniform(-.7, .7), 0), seg=14)
+    ball(shiny, at(0, -.28, .33), (.075*size, .04*size, .09*size), 'fff0b0', seg=16)
+
+
+def loading():
+    """The island of the loading screen: a snowy peak, a cave of light and a waterfall."""
+    def bare(x, y):
+        return (np.hypot(x-.12, (y-.55)) < .95) | (np.abs(x+.1+.12*np.sin(y*3)) < .34) & (y < .4)
+    island(('3a8a4a', '6cc05a', 'c6ea68'), ('8a6fae', '4b3a7c', 'c79ad6'), 2.15, 1.55, 2.05, 6200, bare=bare)
+    stone = '5d4a94', '8f79c4', 'c9b3ea'
+    peak(.12, .72, 2.55, .98, stone)
+    peak(-.72, .95, 1.55, .66, stone, .74)
+    peak(.95, .92, 1.75, .68, stone, .7)
+    peak(1.5, 1.0, .95, .42, stone, 2)
+    # A ledge holds the spring of the waterfall
+    for x, z, k in ((-.52, 1.4, .2), (-.1, 1.44, .19), (-.3, 1.5, .17), (-.56, .82, .15), (-.03, .8, .16), (-.55, .38, .17), (-.04, .36, .15)):
+        ball(rock, (x, .1, z), (k, k*.9, k*.85), mix('7d69b2', 'cbb8ea', rnd.random()), (0, 0, rnd.random()*3), seg=8)
+    # The cave: a stone arch with a sky of stars behind it
+    seg = 40
+    a = np.arange(seg)*2*m.pi/seg
+    rings, paint = [], []
+    for t in np.linspace(0, 1, 14):
+        rings.append(np.stack([.86+.33*t*np.cos(a), np.full(seg, .02), .43+.43*t*np.sin(a)], -1))
+        swirl = .5+.5*np.sin(a*2+t*7)
+        paint.append(mix(mix('fff3ff', 'c46bff', t*1.5), mix('4a23b8', 'ff8fe0', swirl), smooth(.25, 1, np.full(seg, t))))
+    rift.add(np.concatenate(rings), grid(14, seg)[:, ::-1], np.concatenate(paint))
+    for i in range(13):
+        b = -.32+i*(m.pi+.64)/12
+        ball(rock, (.86+.41*m.cos(b), -.02, .43+.5*m.sin(b)), (.13, .14, .12), mix('a894d4', 'e6daf8', rnd.random()), (0, -b, 0), square=.7, seg=10)
+    # From the peak to the pool, over the lawn and off the edge
+    falls([(-.3, .2, 1.46), (-.3, -.02, 1.38), (-.3, -.1, 1.1), (-.3, -.14, .7), (-.3, -.16, .14)], (.2, .24, .28, .33, .42), 1)
+    seg = 60
+    a = np.arange(seg)*2*m.pi/seg
+    pool, paint = [], []
+    for t in np.linspace(0, 1, 16):
+        pool.append(np.stack([-.24+.62*t*np.cos(a), -.42+.36*t*np.sin(a), np.full(seg, .1)+.01*np.sin(t*20+a*3)], -1))
+        paint.append(mix(mix('1a9fd8', '55dbe8', np.full(seg, t)), 'f2ffff', smooth(.86, 1, np.full(seg, t))*.9))
+    water.add(np.concatenate(pool), grid(16, seg), np.concatenate(paint))
+    falls([(-.2, -.7, .13), (-.12, -1.1, .11), (-.12, -1.56, .07), (-.12, -1.72, -.3), (-.12, -1.76, -1.0), (-.12, -1.78, -1.75)], (.5, .5, .56, .6, .64, .74), 4)
+    for _ in range(46):
+        b = rnd.gauss(0, .3)
+        ball(fluff, (-.12+b, -1.82+rnd.uniform(-.1, .1), -1.78+rnd.uniform(-.12, .2)*(1-abs(b))), rnd.uniform(.07, .17), 'ffffff', low='cfe6ff', seg=14)
+    for _ in range(16):
+        ball(fluff, (-.3+rnd.gauss(0, .13), -.2+rnd.uniform(-.08, .05), .13+rnd.uniform(0, .1)), rnd.uniform(.03, .075), 'ffffff', seg=12)
+    for b in np.linspace(.25, 5.9, 15):
+        s = rnd.uniform(.055, .115)
+        ball(rock, (-.24+.68*m.cos(b), -.42+.41*m.sin(b), .08), (s*1.25, s, s*.8), mix('9d8bc6', 'ded2f2', rnd.random()), seg=8)
+    # Life around it
+    tree((-1.42, .35, 0), 1.0, PINK, '7c4e54', 3200, .1)
+    tree((1.78, .5, 0), .5, PINK, '7c4e54', 1200)
+    for (x, y, wide) in ((-1.75, -.55, .16), (1.62, -.45, .2)):
+        blades(grass, np.column_stack([rng.normal(x, wide, 60), rng.normal(y, wide*.4, 60), np.zeros(60)]), .34, ('2f8a4a', 'b4e45a'), .5, .14)
+    crystals(-1.72, -.28, 0, .62, AMETHYST, 5)
+    crystals(1.72, .02, 0, .7, AQUA, 6)
+    crystals(-.98, .22, 0, .4, AQUA, 4)
+    chest(-1.16, -.74, .72, .2)
+    for i in range(4):
+        ball(solid, (.84+.05*m.sin(i*2), -.14-.16*i, .035), (.16, .09, .035), 'efe4fb', low='a593c8', seg=16)
+    for x, y in ((.36, -.06), (1.36, -.08)):
+        lathe(solid, (x, y, 0), [(.075, 0, '8d7bb8'), (.075, .06, 'cdbfe8'), (.03, .09, '6b4a86'), (.026, .5, '6b4a86')], seg=16)
+        ball(glow, (x, y, .58), (.06, .06, .08), 'ffd98a', seg=16)
+        lathe(solid, (x, y, .64), [(.1, 0, '5a3b9a'), (.02, .11, '8a63d0'), (.005, .14, '8a63d0')], seg=16)
+    flowers((.55, -1.2, .02), 'ff86c8', 8, .2)
+    flowers((-1.72, -.52, .02), 'ffffff', 5, .1)
+    flowers((1.15, -.98, .02), 'ffd23f', 6, .15)
+    flowers((1.6, -.55, .02), 'c79bff', 7, .16)
+    flowers((-.62, -1.28, .02), 'c79bff', 5, .12)
+    for x, z, w, t, y in ((-1.62, -1.32, 1.6, .56, .3), (1.68, -1.2, 1.55, .54, .3), (-1.0, -1.95, 1.2, .34, -.3), (1.05, -1.9, 1.25, .36, -.3)):
+        cloud(x, y, z, w, t, 30)
+    # Two small islets keep it company
+    for x, y, z, k in ((-2.12, .6, 1.52, .2), (2.14, .6, 1.42, .22)):
+        placed(lambda: (island(('3a8a4a', '6cc05a', 'c6ea68'), ('8a6fae', '4b3a7c', 'c79ad6'), deep=2.1, tufts=1500, vines=False), crystals(0, 0, 0, 2.2, AMETHYST if x < 0 else AQUA, 6)), (x, y, z), k)
+    for x, y, z, r, tone in ((-1.2, -1, 2.3, .13, 'ffe38a'), (1.35, -1, 2.46, .17, 'ffe38a'), (-2.2, -1, .75, .1, 'ffc6f1'), (2.28, -1, .5, .1, 'b6fbff'), (-.62, -1, 2.62, .09, 'b6fbff'), (-.98, -1.3, .62, .1, 'fff3b8'), (-1.36, -1.3, .5, .08, 'fff3b8')):
+        sparkle((x, y, z), r, tone)
+
+
 FRAMES = {
     'garden': (512, 512, 4.55, 23, (0, 0, .28)),
     'pets': (512, 512, 4.55, 23, (0, 0, .14)),
     'reef': (512, 512, 4.55, 23, (0, 0, .28)),
+    'mystery': (720, 720, 4.9, 17, (0, 0, .28)),
+    'loading': (960, 960, 5.5, 19, (0, 0, .13)),
     'gate': (480, 375, 3.6, 20, (0, 0, 1.0)),
     **{f'mark{i}': (200, 200, 2.75, 18, (0, 0, .98)) for i in range(8)},
     'terrace': (1920, 640, 16, 22, (0, 0, 0)),
@@ -914,8 +1131,10 @@ for name in names:
     shiny, fluff, glow, paving = Pile(.3, gloss=.35), Pile(.8, soft=.15), Pile(.5, glow=1.4), Pile(.7)
     water, glass, shine = Pile(.12, gloss=.5), Pile(.1, gloss=.4, alpha=.3), Pile(.2, True, .5, alpha=.45)
     rift = Pile(1, glow=.62)
+    gem = Pile(.16, True, .28, gloss=.6)
+    PILES = lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine, rift, gem
     globals()[name]()
-    for pile in (lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine, rift):
+    for pile in PILES:
         pile.build()
     wide, high, units, angle, target = FRAMES[name]
     scene = bpy.context.scene
@@ -939,5 +1158,5 @@ for name in names:
     scene.render.image_settings.file_format = 'WEBP'
     scene.render.image_settings.color_mode = 'RGBA'
     scene.render.image_settings.quality = 52 if name == 'terrace' else 74
-    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('gate', 'mark') else f'isle-{name}.webp'))
+    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('gate', 'mark') else 'loading-island.webp' if name == 'loading' else f'isle-{name}.webp'))
     bpy.ops.render.render(write_still=True)
