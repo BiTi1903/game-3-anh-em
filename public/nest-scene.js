@@ -375,7 +375,7 @@ export function nestScene(canvas,{onCamera}={}){
  let live=false,follow=false,clock=0,cutAt=0,drawn=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
-  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!low&&lively()),busy=show||gliding||!calm&&!!bits||dirty>0;
+  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||gliding||!calm&&!!bits||dirty>0;
   if(!busy){pacing.reset();return}
   // Over a kept picture a frame costs next to nothing, so the piece in hand need
   // not wait for the slow pace of a whole one.

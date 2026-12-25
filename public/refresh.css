@@ -59,7 +59,7 @@ body.largeTouch #battle .stick{width:clamp(86px,22vmin,148px);height:clamp(86px,
 #gate .gateLinks{gap:5px;flex-wrap:wrap}
 #gate .subtitle:empty{display:none}
 .localScore{display:flex;justify-content:space-between;align-items:center;gap:5px}
-.duelMenu>.localScore{justify-content:space-between;background:#e8f3ff;border-radius:14px;padding:15px 10px}
+.duelMenu>.localScore{justify-content:space-between;background:var(--ui-chosen);border-radius:14px;padding:15px 10px}
 .duelMenu>.localScore b{width:30%;text-align:left}
 @media(prefers-reduced-motion:reduce){.mirror .glints:before{animation:none}}
 

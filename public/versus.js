@@ -1,0 +1,7 @@
+// Every upgrade shows the version in use beside the one it leads to, so the
+// player sees what changes before paying. `rows` is [label, now, next].
+const side=({picture='',name},title,cls)=>'<figure class="'+cls+'"><figcaption>'+title+'</figcaption>'+picture+'<b>'+name+'</b></figure>';
+const arrow='<svg class="versusArrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>';
+export const versusRows=rows=>'<ul class="versusRows"><li class="versusTop"><span></span><b>Hiện tại</b><em>Sau khi nâng</em></li>'+
+ rows.map(([label,now,next])=>'<li'+(String(now)===String(next)?' class="same"':'')+'><span>'+label+'</span><b>'+now+'</b><em>'+next+'</em></li>').join('')+'</ul>';
+export const versus=(now,next,rows=[])=>'<div class="versus">'+side(now,'Hiện tại','now')+arrow+side(next,'Sau khi nâng','next')+'</div>'+(rows.length?versusRows(rows):'');

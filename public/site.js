@@ -1,7 +1,9 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
 import {applyNumbers} from './numbers.js';
-export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{},numbers:{}};
+import {applyLook,recallLook} from './look.js';
+export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{}};
 let online=false,revision=0,loading;
+if(globalThis.document)recallLook();
 async function readSettings(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
  try{
@@ -17,7 +19,7 @@ export async function loadSettings(){
  try{
   const result=await readSettings();
   revision=result.rev;
-  Object.assign(site,result.settings);applyNumbers(site.numbers??={})
+  Object.assign(site,result.settings);applyNumbers(site.numbers??={});applyLook(site.colors)
  }catch{/* A configuration outage must not prevent login. */}
 }
 // Which published revision this page plays by. Saves carry it.

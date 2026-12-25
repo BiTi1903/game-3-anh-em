@@ -1,8 +1,8 @@
 /* The lobby. All of its layout lives here: a grid of
    status bar, stage with three floating islands, dock and play buttons. */
 #lobby{
- --plate:color-mix(in srgb,var(--bar-top,#397892),var(--bar-base,#214766));
- --rim:#173d59;--gap:clamp(6px,1.5vmin,14px);--side:max(12px,2vw,var(--safe-l),var(--safe-r));
+ --plate:var(--ui-fill);
+ --rim:var(--ui-bar-deep);--gap:clamp(6px,1.5vmin,14px);--side:max(12px,2vw,var(--safe-l),var(--safe-r));
  --out:cubic-bezier(.23,1,.32,1);
  display:grid;column-gap:var(--gap);
  padding:max(var(--gap),var(--notch)) var(--side) max(var(--gap),var(--home));
@@ -27,8 +27,8 @@
 #lobby .profile-data>span{display:flex;align-items:center;gap:5px}
 #lobby .profile-data>span svg{width:.95em;height:.95em;flex:none;color:#d3edff}
 #lobby .profile-data small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:max(12px,.82em);color:#ffe27a;white-space:nowrap;font-variant-numeric:tabular-nums}
-#lobby .profile-data progress{flex:1;min-width:0;width:0;height:8px;border:0;background:#12304a}
-#lobby .profile-data progress::-webkit-progress-bar{background:#12304a}
+#lobby .profile-data progress{flex:1;min-width:0;width:0;height:8px;border:0;background:var(--ui-bar-deep)}
+#lobby .profile-data progress::-webkit-progress-bar{background:var(--ui-bar-deep)}
 #lobby .profile-data progress::-webkit-progress-value{background:#ffd34d;border-radius:8px}
 #lobby .profile-data progress::-moz-progress-bar{background:#ffd34d;border-radius:8px}
 #lobby .nameSlot{display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;overflow:hidden}
@@ -48,11 +48,11 @@
 #onlineBar .onlineHead,#onlineBar .visitLobby{min-height:var(--tap);padding:0 11px;gap:6px;font:750 14px Nunito;white-space:nowrap;border-radius:13px}
 #onlineBar .onlineHead{color:#fff;font-variant-numeric:tabular-nums}
 #onlineBar .onlineHead i{font-style:normal;opacity:.8}
-#onlineBar .visitLobby{background:#fffbea;color:#174a68}
+#onlineBar .visitLobby{background:#fffbea;color:var(--ui-text)}
 #lobby #onlineBar :is(.friendsDrawer,.plazaCard){left:0;transform:none}
 #plazaChat{grid-area:chat;position:relative;align-self:start;justify-self:end;display:flex;gap:6px;z-index:11;margin-top:var(--gap)}
 #plazaChat.open{z-index:70}
-#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:0;background:#fffbea;color:#174a68;font:750 14px Nunito;text-shadow:none;backdrop-filter:none}
+#lobby #plazaChat .plazaToggle{position:relative;min-height:var(--tap);padding:0 13px;gap:6px;border-radius:16px;border:0;background:#fffbea;color:var(--ui-text);font:750 14px Nunito;text-shadow:none;backdrop-filter:none}
 #lobby #plazaChat .plazaToggle[data-chat=room]{background:#ffdf83;color:#5b310b}
 #lobby #plazaChat .plazaToggle svg{width:21px;height:21px}
 #lobby #plazaChat .plazaToggle i{position:absolute;top:-8px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;color:#fff;font:700 12px/17px Nunito}
@@ -61,6 +61,9 @@
 /* Character */
 #stage{container-type:size;position:relative;left:auto;transform:none;width:auto;height:auto;min-width:0;min-height:0;grid-area:stage;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
 #stage #hero{position:relative;bottom:auto;flex:1;min-height:0;width:100%;height:auto;display:block;z-index:1}
+/* The stage lets taps through to the lawn. The character itself is turned by
+   dragging, so it takes them back. */
+#stage #hero{pointer-events:auto}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* The terrace fills the lower part of the screen. Its plaza, 54% down the
    picture, stays under the feet whatever the height of the buttons below. */
@@ -92,26 +95,26 @@
 #hobbies{display:contents}
 #lobby #hobbies button{position:relative;display:block;width:var(--isle);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0}
 #hobbies img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
-#hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:#17405c;font:850 clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
+#hobbies .placeName{position:absolute;left:50%;bottom:-3%;translate:-50% 0;padding:.22em .8em .28em;border-radius:12px;border:0;background:#fffbea;color:var(--ui-text);font:850 clamp(13px,calc(var(--isle) * .105),21px)/1.2 Nunito;white-space:nowrap}
 #hobbies .lifeFlag{position:absolute;top:6%;right:0;max-width:100%;padding:.2em .65em;border-radius:12px 12px 12px 3px;border:2px solid #fff;background:#b72f56;color:#fff;font:750 clamp(12px,calc(var(--isle) * .08),16px)/1.25 Nunito;white-space:nowrap;pointer-events:none}
-#hobbies .lifeFlag.mealReady{background:#0b6f68}
+#hobbies .lifeFlag.mealReady{background:var(--ui-bar)}
 #hobbies .lifeFlag.aimed{background:#ffd762;color:#4a2b05}
 #lobby #hobbies button:disabled{filter:grayscale(.75) opacity(.75)}
 
 /* The gate into Vườn Hộ Vệ on the lawn (#greenhouse), with the last place lit again behind it. */
 #lobby #greenhouse{position:relative;grid-column:3;display:block;width:var(--house);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0;align-self:end;justify-self:end}
 #lobby #greenhouse[hidden]{display:none}
-#greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
+#greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
 #greenhouse .lit{position:absolute;left:-28%;bottom:48%;width:52%}#greenhouse .lit[hidden]{display:none}
-#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
 #greenhouse span:empty,#greenhouse em{display:none}#greenhouse :is(i,em){font-style:normal}
 #greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#8d2450}
 
 /* The house of Tổ Ấm on the lawn (#nest), across from the gate. */
 #lobby #nest{position:relative;grid-column:1;display:block;width:var(--house);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0;align-self:end;justify-self:start}
 #lobby #nest[hidden]{display:none}
-#nest img{display:block;width:100%;height:auto;pointer-events:none}
-#nest span{position:relative;display:grid;justify-items:center;width:max-content;margin:-4% 50% 0;translate:-50% 0;padding:4px 10px 5px;border-radius:12px;background:#fffbea;color:#17405c;font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center;white-space:nowrap}
+#nest img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
+#nest span{position:relative;display:grid;justify-items:center;width:max-content;margin:-4% 50% 0;translate:-50% 0;padding:4px 10px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center;white-space:nowrap}
 #nest span:empty{display:none}#nest small{font-size:max(12px,.88em)}#nest .gift{color:#8d2450}
 
 /* Dock */
@@ -131,13 +134,15 @@
 #party .actions{display:flex;gap:6px;flex:none}
 #lobby #party .actions button{min-height:36px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
-#lobby #party .actions .blue{background:#fffbea;color:#174a68}
+#lobby #party .actions .blue{background:#fffbea;color:var(--ui-text)}
 #lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:750 clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
-#lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:#174a68;font-size:clamp(16px,2.6vmin,22px)}
+#lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:var(--ui-text);font-size:clamp(16px,2.6vmin,22px)}
 
 @media(hover:hover) and (pointer:fine){
- #lobby #hobbies button:not(:disabled):hover img{translate:0 -7px}
+ #lobby :is(#hobbies button:not(:disabled),#nest,#greenhouse):hover img{translate:0 -7px}
+ #lobby :is(#hobbies .placeName,#nest span,#greenhouse span){transition:background .2s ease}
+ #lobby :is(#hobbies button:not(:disabled):hover .placeName,#nest:hover span,#greenhouse:hover span){background:var(--ui-soft)}
  #lobby #dock button:hover .illustration{translate:0 -3px}
  #lobby #dock button:hover{background:#ffffff1f}
  #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
@@ -175,7 +180,10 @@
 @media(orientation:landscape) and (min-width:901px) and (min-height:470px){
  /* Computers: the greenhouse stands low beside the player and the reef hangs
     high on the outer edge, the way the two islands on the left do. */
- #lobby #greenhouse{justify-self:start}
+ #lobby #greenhouse{justify-self:start;margin-bottom:var(--gap)}
+ /* Only the dock is on the left, so the house stands right above it, clear of
+    Đảo Mây even when the play buttons on the right grow tall. */
+ #lobby #nest{grid-row:2/-1;margin-bottom:calc(var(--dock-h) + var(--gap))}
  #lobby #hobbies [data-act=fish]{align-self:start;justify-self:end;margin:calc(var(--tap) + var(--gap) + 4px) 0 0}
 }
 @media(orientation:landscape) and (min-width:901px){
@@ -201,7 +209,7 @@
  #lobby #party{font-size:13px;padding:4px}
  /* The code itself opens the invitation, one button is enough here. */
  #party:not(.solo) .actions [data-act=invite]{display:none}
- #lobby #party .party-title .code{padding:0 10px;border-radius:12px;background:#fffbea;color:#174a68}
+ #lobby #party .party-title .code{padding:0 10px;border-radius:12px;background:#fffbea;color:var(--ui-text)}
 }
 @media(orientation:landscape) and (max-width:700px){
  #lobby{--gap:6px;--slot:64px}

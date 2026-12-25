@@ -58,13 +58,13 @@
 #gate .warn:empty{display:none}
 #gate .sun,#gate .sea{width:100%;color:#4c2d1d;font-size:18px;display:flex;justify-content:center;align-items:center;gap:.5em;min-height:50px;margin:16px 0 0;padding:8px;border:2px solid #58331f;background:#ffd242;border-radius:16px}
 #gate .sun span,#gate .sea span{font:22px/1 system-ui}
-#gate .sea{background:#2ca6e9;color:white;border-color:#153862}
+#gate .sea{background:var(--ui-fill);color:white;border-color:var(--ui-bar)}
 #gate #goBack{display:flex;width:100%;margin:15px auto -5px;color:#34618a;text-decoration:underline;text-underline-offset:3px;font:650 14px Nunito;min-height:40px}
 #gate form small{display:block;margin-top:4px;font:650 12px/1.4 Nunito}
 #firstFit{width:min(100%,480px);height:min(100%,904px);min-height:545px;display:grid;grid-template-rows:auto minmax(165px,1fr) minmax(335px,55%);position:relative}
 .firstTitle{display:flex;align-items:center;justify-content:space-between;color:white;text-shadow:1px 1px 7px #104685}
 #gate .firstTitle h1{font-size:24px}
-.firstTitle button,.firstTitle span,.fitView small{background:#143e71ee;border:2px solid #0a2c52;border-radius:16px;text-align:center}
+.firstTitle button,.firstTitle span,.fitView small{background:color-mix(in srgb,var(--ui-bar) 93%,transparent);border:2px solid #0a2c52;border-radius:16px;text-align:center}
 .firstTitle span{padding:6px 10px;font-size:14px}
 .firstTitle button{width:42px;height:42px;font:850 34px/1 Nunito;padding-bottom:5px}
 .fitView{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -78,14 +78,14 @@
 #gender button,.firstTabs button,.cuts button{min-height:38px;border-radius:11px;white-space:nowrap;font:650 14px Nunito;padding:0 10px}
 .firstTabs{margin:11px 0 3px;gap:1px;flex-shrink:0}
 .firstTabs button{flex:1;padding:0 5px}
-#gate [aria-pressed=true]:not(.inks button){background:#157bc1;color:white}
+#gate [aria-pressed=true]:not(.inks button){background:var(--ui-fill);color:white}
 #firstOptions{container-type:size;overflow:auto;flex:1;min-height:0;scrollbar-width:thin;touch-action:pan-y;overscroll-behavior:contain}
 .part{padding:9px 2px 3px}
 .part p{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:14px}
 .skinGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .skinGrid button{display:flex;flex-direction:column;gap:3px;font:650 12px/1.15 Nunito;padding:4px;background:#fff8ec;border:1px solid #e4d4bd;border-radius:12px;min-width:0}
 .skinGrid i{display:block;width:100%;height:clamp(17px,2.35dvh,29px);background:var(--paint);border-radius:8px}
-#gate .skinGrid button[aria-pressed=true]{background:#176ab4;border-color:#103958}
+#gate .skinGrid button[aria-pressed=true]{background:var(--ui-fill);border-color:var(--ui-bar)}
 @media(max-height:770px){.skinGrid{gap:4px}}
 @container (max-height:230px){
  .skinGrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 2px}
@@ -184,8 +184,8 @@
 }
 #welcomeFilm .filmSkip{
  position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));
- min-height:46px;padding:0 20px;border:2px solid #fff3bc;border-radius:24px;background:#0f2f52e6;color:white;
- font:850 16px/1 Nunito,sans-serif;box-shadow:0 3px 0 #0822437a
+ min-height:46px;padding:0 20px;border:2px solid #fff3bc;border-radius:24px;background:var(--ui-fill);color:var(--ui-on);
+ font:850 16px/1 Nunito,sans-serif;box-shadow:0 3px 0 #140b2e7a
 }
 #welcomeFilm .filmSkip:active{transform:translateY(2px)}
 #welcomeFilm .filmSkip:focus-visible{outline:3px solid #ffd056;outline-offset:3px}

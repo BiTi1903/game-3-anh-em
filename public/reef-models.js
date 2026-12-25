@@ -438,9 +438,11 @@ export function schoolModels(kit,cpu=false){
  }
 }
 
+// The painted picture is the whole seabed. Only the ornaments that the player
+// bought stand in front of it, next to the bubbles.
 export function reef(kit,scene,small,cpu=false){
  const shape=shapes(kit,small);
- const {ball,batch}=kit,rock=group(scene),plants=[],ornaments=group(scene);
+ const {ball,batch}=kit,ornaments=group(scene);
  const tide=group(scene);
  function coral(p,s){
   for(let j=-2;j<=2;j++){
@@ -480,7 +482,6 @@ export function reef(kit,scene,small,cpu=false){
    gem.scale.setScalar(1.2-.24*Math.abs(i));gem.rotation.z=-i*.36
   }
  }
- batch(rock);
  // Detail adapts to radius. Preserve the actual vertex ranges in batch order.
  const ends=[0];
  for(let i=0;i<(small?7:16);i++){
@@ -534,25 +535,6 @@ export function reef(kit,scene,small,cpu=false){
   ball(p,0,.32,0,.14,.17,.14,0xffb52f,9);
   for(let j=0;j<5;j++)ball(p,.114*Math.cos(j*1.257),.39,.114*Math.sin(j*1.257),.047,.063,.047,0xfff2af,7)
  }
- const habitat=group(scene);
- let current=-1;
- function region(index){
-  if(index===current)return;
-  current=index;kit.clear(habitat);
-  if(!index)return;
-  const plant=[null,leaves,spires,lily,ruins][index];
-  for(const side of [-1,1]){
-   for(let j=0;j<(small?2:4);j++){
-    const p=group(habitat,side*(1.12+1.08*j),-2.35,-1.46-j*.07);
-    const size=[0,2.17,1.43,2.1,1.91][index];
-    p.scale.setScalar(size*(j===0?.86:1.17)+.26*Math.sin(j*4+side));
-    plant(p)
-   }
-   if(index===2)anemone(group(habitat,side*.63,-2.32,.28));
-   if(index===4)spires(group(habitat,side*1.61,-2.25,.52))
-  }
-  batch(habitat)
- }
  function furnish(list,reach){
   kit.clear(ornaments);
   for(const {x,z,type,rank=1} of list){
@@ -577,8 +559,7 @@ export function reef(kit,scene,small,cpu=false){
   }
   batch(ornaments);return ornaments
  }
- return {stable:[rock,habitat,ornaments],furnish,region,animate(t){
-  plants.forEach((p,i)=>{p.rotation.z=.14*Math.sin(t*1.6+i)+.045*Math.cos(t*.71+p.position.x);p.rotation.y=.09*Math.sin(t+i)});
+ return {stable:[ornaments],furnish,animate(t){
   if(drift){drift.value=t;return}
   for(let j=0;j<ends.length-1;j++){
    const x=.14*Math.sin(t*1.7+j),y=((t*(.38+.03*(j%7))+j*1.41)%6)-2.38;

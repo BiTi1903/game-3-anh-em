@@ -30,12 +30,14 @@ export function temper(pet,id){
    else if(p<land)squash=.11*Math.cos(Math.PI*flight)**2-.26*(1-clamp(flight*7));
    else squash=.11*(1-clamp(landing*5))-.2*Math.sin(Math.PI*landing)*(1-landing)
   }else if(loved)squash-=.05*love;
+  // A sleeping pet breathes with its eyes shut and looks nowhere.
+  const nap=pet.sleeping&&!active;
   return {p,play,loved,love,hop,squash,dance:active&&dance,burst:!active?0:loved?p*.999:p,
    spin:play?Math.PI*(dance?6:2)*smooth(flight):0,
    // Leans into the hand, with a small nuzzle.
    nuzzle:love*Math.sin(p*17),
-   look:.24*Math.sin(t*.62+id)**3,
-   closed:love>.22||!play&&blinking(t,id)}
+   look:nap?0:.24*Math.sin(t*.62+id)**3,
+   closed:nap||love>.22||!play&&blinking(t,id)}
  }
 }
 // Keep the soles on the ground while the body stretches around its centre.

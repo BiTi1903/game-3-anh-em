@@ -254,7 +254,9 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'[data-reef=tab][data-id="2"]');
  await p.waitForSelector('.pairCard .r-pearl');
  await tap(p,'[data-reef=tip]');
- await p.waitForSelector('#reefTip');
+ await p.waitForSelector('#reefTip[open]');
+ assert.ok(await p.locator('#reefTip .legend li').count()>0);
+ await tap(p,'[data-reef=tipClose]');
  await tap(p,'[data-reef=tab][data-id="3"]');
  await p.waitForSelector('.seabed .r-shell');
  assert.equal(await p.locator('.diveRoutes .seabed').count(),4);
@@ -285,10 +287,10 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await tap(p,'.bar [data-reef=shop]');
  const unknown=p.locator('.reefItem[data-reef=pick][data-id="5"]');
  assert.doesNotMatch(await unknown.innerHTML(),/Cá ngọc bích/);
- assert.match(await unknown.innerText(),/Bí ẩn\s+216 ngọc/);
+ assert.match(await unknown.innerText(),/Bí ẩn\s+216\s+ngọc/);
  // Looking closer still keeps the secret. Only the price and the rest are told.
  await unknown.tap();
- assert.match(await p.innerText('.shopBuy'),/Loài mới\s+Sau khi mua còn \d+ ngọc[\s\S]*Mua loài bí ẩn · 216 ngọc/);
+ assert.match(await p.innerText('.shopBuy'),/Loài mới[\s\S]*Mua loài bí ẩn ·\s+216\s+ngọc/);
  assert.doesNotMatch(await p.locator('.shopWrap').innerHTML(),/Cá ngọc bích/);
  assert.ok(await p.locator('.shopBuy [data-reef=buy]').isEnabled());
  assert.equal(await unknown.locator('.eggName[data-grade="1"],.unknownFish .specimen').count(),2);

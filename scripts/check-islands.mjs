@@ -75,7 +75,7 @@ test('Đảo Pet feeds everyone on the island and hands out jobs in one tap each
  // Nobody is hungry, so the window first shows which dishes the tap would use.
  await tap(p,'.isleActions [data-farm=feedAll]');
  const rows=await p.locator('.mealPlan>ul li:not(.unfed)').allInnerTexts();
- assert.ok(rows.length>1&&rows.every(row=>/1 [^\d]+\+\d+ XP/.test(row)));
+ assert.ok(rows.length>1&&rows.every(row=>/1\s[^\d]*\+\d+ XP/.test(row)));
  assert.match(await p.innerText('.mealStock'),/Dùng \d+, còn \d+/);
  assert.deepEqual((await save(p)).farm.fed,meals);
  // A double tap serves one meal, and what lies under the window stays shut.
@@ -94,7 +94,7 @@ test('A level is bought with food only after its price and the rest are shown',a
  await tap(p,'.speciesCard[data-index="2"]');
  // A double tap on the offer only opens the question.
  await twice(p,'[data-farm=askLevel][data-index="1"]');
- const say=await p.innerText('.askLevel p'),[,cost,food,left]=say.match(/Dùng (\d+) trong (\d+) phần ăn.*còn (\d+) phần/).map(Number);
+ const say=await p.textContent('.askLevel p'),[,cost,food,left]=say.match(/Dùng (\d+) trong (\d+) phần ăn.*còn (\d+) phần/).map(Number);
  assert.equal(food,15);assert.equal(food-cost,left);assert.equal((await save(p)).farm.food,15);
  await p.waitForTimeout(450);
  // A double tap on the answer pays once.
@@ -136,7 +136,7 @@ test('A meal that empties the barn says so before anyone scrolls',async t=>{
  await tap(p,'#hobbies [data-act=pets]');
  await tap(p,'.isle[data-farm=homes][data-index="0"]');
  await tap(p,'.isleActions [data-farm=feedAll]');
- assert.match(await p.innerText('.mealStock'),/Bữa này sẽ dùng hết bí vàng, dâu tây và cà rốt trong kho/);
+ assert.match(await p.innerText('.mealStock'),/Bữa này sẽ dùng hết\s+Bí vàng\s*,\s*Dâu tây\s+và\s+Cà rốt\s+trong kho/);
  assert.ok(await whole(p,'.mealStock'));
  assert.ok(await whole(p,'.farmPopup footer [data-farm=feedPlan]'))
 });
@@ -212,11 +212,11 @@ test('Đảo San Hô offers four grades of food while feeding and drops a bought
  await tap(p,'[data-reef=watch]');
  await p.waitForSelector('.dishPick',{state:'hidden'});
  await tap(p,'.bar [data-reef=shop]');
- // A card only picks the fish. The one button tells the price and what is left.
+ // A card only picks the fish. The one button tells the price.
  await tap(p,'[data-reef=pick][data-id="1"]');
  assert.equal((await save(p)).aquarium.fish.length,5);
  assert.equal(await p.locator('.reefItem[aria-pressed=true]').count(),1);
- assert.match(await p.innerText('.shopBuy'),/còn \d+ ngọc[\s\S]*Mua cá bướm · \d+ ngọc/);
+ assert.match(await p.innerText('.shopBuy'),/Mua cá bướm ·\s+\d+\s+ngọc/);
  const pearls=(await save(p)).aquarium.pearls;
  await twice(p,'.shopBuy [data-reef=buy]');
  await saved(p,'user.aquarium.fish.length===6&&user.aquarium.pearls<arg',pearls);
@@ -247,7 +247,7 @@ test('A pinned house leads from the island to the reef and back to its place',as
  await saved(p,'user.homeGoal?.slot===1');
  const {pet}=(await save(p)).homeGoal;
  await tap(p,'.houseGoal [data-farm=reefHome]');
- await p.waitForSelector('.reefGoal:text("9/12 ngọc")');
+ await p.waitForSelector('.reefGoal:has-text("9/12 ngọc")');
  // Selling a fish earns the rest. The reef then points back to the island.
  await tap(p,'.bar [data-reef=shop]');
  await tap(p,'[data-reef=shelf][data-id="3"]');

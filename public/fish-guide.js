@@ -1,11 +1,12 @@
-import {amount} from './resources.js';
+import {amount,unseen} from './resources.js';
 import {glyph} from './scene-ui.js';
 import {fishPower} from './fish-powers.js';
 import {previewQueue} from './preview-queue.js';
 import * as T from './three.module.min.js';
 import {studio} from './models.js';
 import {software} from './render.js';
-import {swimmer,flat} from './reef-models.js';
+import {swimmer,flat,reef} from './reef-models.js';
+import {versus} from './versus.js';
 import {gradeName} from './grade-name.js';
 import {species,neededRank,needShells,rarity,waters,fieldNotes,hybrids,fishGrade,formName,level,fishBonus,fishUpgrade} from './aquarium.js';
 
@@ -28,7 +29,25 @@ export function specimenStudio(){
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,12);
  camera.position.z=5;
  renderer.setSize(280,176);
+ let bed;
+ // `d-type-rank` is an ornament. All its ranks share one frame, so the picture
+ // of the next rank also shows how much it grows.
+ function ornament(type,rank){
+  bed??=reef(kit,new T.Scene(),false,true);
+  const root=bed.furnish([{x:0,z:0,type,rank}],1);
+  root.position.set(0,1.53,.48);root.rotation.y=-.35;scene.add(root);
+  camera.position.x=camera.position.y=0;
+  camera.top=.92;camera.bottom=-.92;camera.right=.92*280/176;camera.left=-camera.right;
+  camera.updateProjectionMatrix();renderer.render(scene,camera);scene.remove(root);
+  return copy()
+ }
+ function copy(){
+  const tile=canvas();
+  tile.width=280;tile.height=176;tile.getContext('2d').drawImage(scratch,0,0,tile.width,tile.height);
+  return tile
+ }
  function picture(key){
+  if(key[0]==='d')return ornament(...key.split('-').slice(1).map(Number));
   const [id,form,rare,mark]=key.split('-').map(Number);
   const model=swimmer(kit,scene,{id,form,rare,mark,key:0},false,true);
   model.root.rotation.set(flat(id)?1.1:id>=20&&id<=25&&id!==23?.38:.12,-.39,.09);
@@ -46,10 +65,8 @@ export function specimenStudio(){
   camera.position.x=(box.min.x+box.max.x)/2;camera.position.y=(box.min.y+box.max.y)/2;
   camera.top=h;camera.bottom=-h;camera.left=-h*280/176;camera.right=-camera.left;
   camera.updateProjectionMatrix();renderer.render(scene,camera);
-  const tile=canvas();
-  tile.width=280;tile.height=176;tile.getContext('2d').drawImage(scratch,0,0,tile.width,tile.height);
   model.dispose();
-  return tile
+  return copy()
  }
  return {picture,dispose(){kit.dispose(scene);renderer.dispose()}}
 }
@@ -96,22 +113,24 @@ export function progression(tank,f,btn,preview,free,library,dive,fold){
  const shown=preview&&plan?plan.form:f.form;
  const steps='<div class="evoSteps" role="img" aria-label="Bậc '+(f.form+1)+' trên 5">'+
   [0,1,2,3,4].map(stage=>'<i'+(stage<=f.form?' class="done"':'')+'></i>').join('')+'</div>';
- const gain=plan?fishBonus({id:f.id,form:plan.form})-fishBonus(f):0;
+ const now=fishBonus({id:f.id,form:f.form}),gain=plan?fishBonus({id:f.id,form:plan.form})-fishBonus(f):0;
  const needs=plan?[
   [glyph('book'),'Cấp',level(f),plan.need,''],
   [glyph('breed'),'Thân thiết',f.bond,plan.bond,'%'],
   [amount('pearl','',false),'Ngọc',tank.pearls,plan.cost,''],
   ...(plan.shells?[[amount('shell','',false),'Vỏ ốc',tank.shells,plan.shells,'']]:[])
  ]:[];
+ const coins={'Ngọc':'pearl','Vỏ ốc':'shell'};
  const missing=needs.filter(([,,have,goal])=>have<goal);
- const reqs=needs.map(([icon,label,have,goal,unit])=>'<li class="'+(have>=goal?'ok':'short')+'">'+icon+'<span>'+label+
+ const reqs=needs.map(([icon,label,have,goal,unit])=>'<li class="'+(have>=goal?'ok':'short')+'" title="'+label+'">'+icon+'<span>'+(coins[label]?unseen(label):label)+
   '</span><b>'+Math.min(have,goal)+'/'+goal+unit+(have>=goal?' ✓':'')+'</b></li>').join('');
  // Name what is missing on the button itself. Shells come from one place only.
- const lack=missing.map(([,label,have,goal,unit])=>label==='Cấp'?'cấp '+goal:goal-have+unit+' '+label.toLowerCase()).join(', ');
+ const lack=missing.map(([,label,have,goal,unit])=>label==='Cấp'?'cấp '+goal:coins[label]?amount(coins[label],goal-have):goal-have+unit+' '+label.toLowerCase()).join(', ');
  const power=fishPower(f.id);
  const card=plan
   ?'<div class="fishEvolveCard"><div class="evoHead"><b>Nâng bậc</b><small>Bậc '+(f.form+1)+'/5</small></div>'+steps+
-   '<div class="evoGain"><b>'+formName(f.id,f.form)+' → '+formName(f.id,plan.form)+'</b><span>Thêm '+gain+' ngọc mỗi bữa'+(plan.form===4?' · Mở ✦ '+power.name+' ('+power.label+')':'')+'</span></div>'+
+   versus({picture:portrait(f.id,f.form,f.rare,f.mark),name:formName(f.id,f.form)},{picture:portrait(f.id,plan.form,f.rare,f.mark),name:formName(f.id,plan.form)},[
+    ['Thêm mỗi bữa',amount('pearl','+'+now),amount('pearl','+'+(now+gain))],...(plan.form===4?[['Tuyệt kỹ','Chưa có','✦ '+power.name]]:[])])+
    '<ul class="evoReqs" aria-label="Điều kiện nâng bậc">'+reqs+'</ul>'+
    btn('evolve',plan.available&&free?'Nâng lên '+formName(f.id,plan.form):lack?'Còn thiếu '+lack:'Đợi cá lặn về',f.key,!plan.available||!free,plan.form)+
    (plan.shells>tank.shells&&dive?btn('tab','Lặn biển kiếm vỏ ốc ›',3):'')+'</div>'

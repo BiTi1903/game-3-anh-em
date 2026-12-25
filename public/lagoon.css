@@ -6,13 +6,13 @@
 .lagoon[data-scene="1"]:before{filter:hue-rotate(52deg) saturate(.95) brightness(.75)}
 .lagoon[data-scene="2"]:before{filter:hue-rotate(-22deg) brightness(.65)}
 .lagoon canvas{touch-action:none}
-#tableGames .lagoon button{padding:6px clamp(8px,1.7vw,18px);border:0;border-radius:14px;color:#0b405c;background:#dcedf5;pointer-events:auto;font-weight:850}
+#tableGames .lagoon button{padding:6px clamp(8px,1.7vw,18px);border:0;border-radius:14px;color:var(--ui-text);background:var(--ui-soft);pointer-events:auto;font-weight:850}
 #tableGames .lagoon button:is(:active,.feed){background:#ffd680;color:#583510}
-.lagoon dialog{background:#f7fcff;color:#154462;width:min(92%,440px);border:0;border-radius:22px;padding:13px;max-height:88%;overflow:auto}
+.lagoon dialog{background:var(--ui-chosen);color:var(--ui-text);width:min(92%,440px);border:0;border-radius:22px;padding:13px;max-height:88%;overflow:auto}
 .lagoon dialog::backdrop{background:#03193285}
-.lagoon article{display:flex;gap:8px;align-items:center;border-bottom:1px solid #d4e6ef}
+.lagoon article{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ui-soft-edge)}
 .lagoon article b{flex:1}
-.lagoon article small{color:#32647a}
+.lagoon article small{color:var(--ui-text)}
 .lagoon article i{border:2px solid white}
 .lagoon dialog p{font-size:14px;margin:8px 3px}
 #tableGames .lagoon button:disabled{opacity:.6}
@@ -54,16 +54,16 @@
 .lagoon[data-region="2"]:before{background-color:#985dcc70;background-blend-mode:multiply}
 .lagoon[data-region="3"]:before{background-color:#202b95aa;background-blend-mode:multiply}
 .lagoon[data-region="4"]:before{background-color:#db935959;background-blend-mode:multiply}
-.lagoon .careTip{color:#216564;font-size:14px;font-weight:750;margin:8px 0}
-.lagoon details{padding:7px 10px;border-radius:12px;background:#e8eff5}
+.lagoon .careTip{color:var(--ui-text);font-size:14px;font-weight:750;margin:8px 0}
+.lagoon details{padding:7px 10px;border-radius:12px;background:var(--ui-chosen)}
 .lagoon summary{cursor:pointer;font-weight:850}
-.lagoon .seabed{--tide:#26817d;background:#f6fcfc;border:0;border-radius:16px;margin:10px 0;padding:0 10px}
+.lagoon .seabed{--tide:#26817d;background:var(--ui-chosen);border:0;border-radius:16px;margin:10px 0;padding:0 10px}
 .lagoon .seabed[data-zone="1"]{--tide:#8458a5}
 .lagoon .seabed[data-zone="2"]{--tide:#4363a3}
 .lagoon .seabed[data-zone="3"]{--tide:#b06028}
 #tableGames .lagoon button[data-reef=survey],#tableGames .lagoon button[data-reef=return]:enabled,#tableGames .lagoon button[data-reef=hatch]:enabled{background:#f7d47a;color:#583510}
-.lagoon .refuge{padding:10px 13px;margin:9px auto;border:1px solid #abd8e1;border-radius:15px;background:#e0f6f4}
-.lagoon .refuge summary{cursor:pointer;font-weight:850;color:#12626f}
+.lagoon .refuge{padding:10px 13px;margin:9px auto;border:1px solid var(--ui-soft-edge);border-radius:15px;background:var(--ui-chosen)}
+.lagoon .refuge summary{cursor:pointer;font-weight:850;color:var(--ui-text)}
 
 .lagoon .baseFish,.lagoon canvas.specimen:not(.painted){background:url(art/reef-book.webp) no-repeat;background-size:500% 700%}
 
@@ -128,7 +128,7 @@
 @media(orientation:landscape) and (min-width:776px){
  #tableGames .lagoon .schoolJump{--visible:8}
 }
-#tableGames .lagoon .fishGoal{display:grid;grid-template-columns:100px 1fr;align-items:center;text-align:left;gap:8px;background:#e9f5f1;padding:10px;border-radius:12px}
+#tableGames .lagoon .fishGoal{display:grid;grid-template-columns:100px 1fr;align-items:center;text-align:left;gap:8px;background:var(--ui-soft);padding:10px;border-radius:12px}
 @media(max-width:460px){
  #tableGames .lagoon:not(.smallSchool) .bar{width:100%}
 }
@@ -143,7 +143,7 @@
  background:var(--sheet);padding:0 12px 12px;max-height:94dvh
 }
 #tableGames .lagoon dialog button{border-radius:13px;box-shadow:none;font-weight:850}
-#tableGames .lagoon dialog button:active{background:#b6e9ed}
+#tableGames .lagoon dialog button:active{background:var(--ui-soft)}
 #tableGames .lagoon .schoolJump:has(>:only-child){display:none}
 #tableGames .lagoon .schoolJump button:disabled{opacity:1}
 .lagoon .portraitBay{
@@ -166,21 +166,21 @@
 .lagoon .portraitBay strong{font-size:clamp(17px,2.6vmin,23px);line-height:1.2}
 .lagoon .portraitBay small{color:#ceffff;margin-top:3px;font-size:12px}
 #tableGames .lagoon .portraitBay .specimen{width:min(76%,31dvh);margin:0 auto;filter:drop-shadow(0 8px 8px #00103966)}
-#tableGames .lagoon .portraitBay button{position:absolute;bottom:8px;min-height:38px;font-size:12px;color:white;background:#09264ba8;padding:4px 11px;border:1px solid #f2ffff40;border-radius:32px}
+#tableGames .lagoon .portraitBay button{position:absolute;bottom:8px;min-height:38px;font-size:12px;color:white;background:color-mix(in srgb,var(--ui-bar) 66%,transparent);padding:4px 11px;border:1px solid var(--ui-soft-edge);border-radius:32px}
 .lagoon .portraitBay [data-reef=species]{left:8px}
 .lagoon .portraitBay [data-reef=preview]{right:8px}
 .lagoon .fishFocus .portraitBay{padding-bottom:31px}
 .lagoon .fishPrice{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 3px;font-size:15px}
-.lagoon .fishPrice small{display:block;color:#48697b;font-size:12px}
+.lagoon .fishPrice small{display:block;color:var(--ui-text-soft);font-size:12px}
 #tableGames .lagoon .fishPrice button{min-width:94px;min-height:40px;font-size:14px;white-space:nowrap}
 .lagoon .fishCare .vitals{margin:0}
-.lagoon .fishCare .careTip{font-size:13px;text-align:center;color:#137477;padding:7px;margin:7px 0}
+.lagoon .fishCare .careTip{font-size:13px;text-align:center;color:var(--ui-text);padding:7px;margin:7px 0}
 .lagoon .fishCare details{font-size:13px}
-.lagoon .fishCare summary{cursor:pointer;color:#255870}
+.lagoon .fishCare summary{cursor:pointer;color:var(--ui-text)}
 .lagoon .speciesWays{padding:3px;display:flex;flex-direction:column;justify-content:center;gap:7px}
-.lagoon .speciesWays p{color:#426077;text-align:center;margin:6px;font-size:13px}
+.lagoon .speciesWays p{color:var(--ui-text-soft);text-align:center;margin:6px;font-size:13px}
 .lagoon .speciesWays .fishPrice{padding:5px 3px}
-.lagoon .parents{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;text-align:center;background:#e7f3fa;padding:6px;border-radius:16px;font-size:12px}
+.lagoon .parents{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;text-align:center;background:var(--ui-chosen);padding:6px;border-radius:16px;font-size:12px}
 .lagoon .parents i{font-style:normal;font-size:20px;color:#6791a8}
 #tableGames .lagoon .parents .specimen{max-width:74px;margin:auto}
 #tableGames .lagoon .speciesWays>button{min-height:40px}
@@ -201,7 +201,7 @@
  #tableGames .lagoon .fishFocus .portraitBay .specimen{width:42dvh}
  .lagoon .fishPrice{padding:4px 0}
 }
-#tableGames .lagoon .portraitBay small{background:#06254880;padding:4px 11px;color:#f1ffff;border-radius:20px}
+#tableGames .lagoon .portraitBay small{background:color-mix(in srgb,var(--ui-bar) 50%,transparent);padding:4px 11px;color:#f1ffff;border-radius:20px}
 
 /* Keep water quality visible even when a feeding message is showing. */
 .lagoon.needsCleaning .water{--meter:#ffcc67;color:#ffe49c}
@@ -216,19 +216,19 @@
 /* The shop uses two static atlases, even with the entire catalog open. */
 .lagoon .reefShelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px auto;max-width:454px}
 #tableGames .lagoon .reefShelves button{padding:4px;font-size:13px}
-#tableGames .lagoon .reefShelves [aria-pressed=true]{background:#126781;color:white}
+#tableGames .lagoon .reefShelves [aria-pressed=true]{background:var(--ui-fill);color:white}
 .lagoon .fishStock{text-align:center}
 .lagoon .reefShop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(125px,45%),1fr));gap:8px}
 .lagoon .reefItem{
  min-width:0;display:grid;align-content:end;text-align:center;justify-items:center;gap:3px;padding:8px;
- border-radius:18px;background:#d8f1f6;border:1px solid #cae7ed
+ border-radius:18px;background:var(--ui-chosen);border:1px solid var(--ui-soft-edge)
 }
 .lagoon .reefItem b{font-size:14px}
 .lagoon .reefItem small{font-size:12px}
 .lagoon .reefItem .reefOrnament{background:url(art/reef-decor.webp) no-repeat;background-size:400% 200%;aspect-ratio:1.5}
 #tableGames .lagoon .reefItem :is(.specimen,.reefOrnament){margin:0;filter:drop-shadow(0 3px 3px #0c517845)}
 #tableGames .lagoon .reefItem button{width:100%;font-size:13px;padding:5px;margin-top:3px}
-#tableGames .lagoon .reefItem button:disabled{color:#486476;background:#dfebef;opacity:1}
+#tableGames .lagoon .reefItem button:disabled{color:var(--ui-text-soft);background:var(--ui-soft);opacity:1}
 @media(max-height:380px) and (orientation:landscape){
  .lagoon .reefShop{grid-template-columns:repeat(4,minmax(0,1fr))}
  .lagoon .reefItem{padding:4px;gap:1px}
@@ -245,17 +245,17 @@
  box-shadow:0 2px 5px #56322191,0 0 10px #ffdd56b0
 }
 #tableGames .lagoon dialog:has(.feedSupply){
- background:#f3fbf8;max-height:94dvh;width:min(94vw,410px);padding:0 12px 12px;
+ background:var(--ui-soft);max-height:94dvh;width:min(94vw,410px);padding:0 12px 12px;
  border:0}
 #tableGames .lagoon dialog:has(.feedSupply) .reefHead{position:sticky;top:0;margin:0;padding:6px 0;background:#fffef6;z-index:1}
 .lagoon .feedSupply,.lagoon .feedBag,.lagoon .feedQuests{display:grid;align-content:start;gap:5px;text-align:left;min-width:0}
 #tableGames .lagoon .feedSupply article{
- display:flex;gap:6px;align-items:center;margin:0;padding:7px;background:#ffffffed;border:1px solid #d1eaed;border-radius:15px;
+ display:flex;gap:6px;align-items:center;margin:0;padding:7px;background:#ffffffed;border:1px solid var(--ui-soft-edge);border-radius:15px;
  font-size:14px;line-height:1.2
 }
-.lagoon .feedSupply article .sceneIcon{box-sizing:border-box;flex:0 0 34px;height:34px;padding:6px;color:#167474;background:#d7f6ed;border-radius:11px}
+.lagoon .feedSupply article .sceneIcon{box-sizing:border-box;flex:0 0 34px;height:34px;padding:6px;color:var(--ui-text);background:var(--ui-chosen);border-radius:11px}
 .lagoon .feedSupply article b{flex:1}
-#tableGames .lagoon .feedSupply article small{margin-top:3px;font-size:12px;line-height:1.1;color:#457183}
+#tableGames .lagoon .feedSupply article small{margin-top:3px;font-size:12px;line-height:1.1;color:var(--ui-text-soft)}
 #tableGames .lagoon .feedSupply button{padding:5px 9px;font-size:13px;line-height:1.1}
 @media(orientation:landscape) and (min-width:530px){
  #tableGames .lagoon dialog:has(.feedSupply){padding:0 9px 7px}
@@ -272,17 +272,17 @@
 .lagoon .questTide b{font-size:18px}
 .lagoon .questTide span{font-size:13px;color:#fff2b4}
 .lagoon .questTide div{display:flex;grid-column:1/-1;gap:5px;width:min(70%,200px)}
-.lagoon .questTide i{flex:1;height:6px;background:#082e52a3;border-radius:5px}
+.lagoon .questTide i{flex:1;height:6px;background:color-mix(in srgb,var(--ui-bar) 64%,transparent);border-radius:5px}
 .lagoon .questTide .filled{background:#ffdb77}
 #tableGames .lagoon .feedQuests article{
- gap:11px;padding:11px;border:1px solid #cbe7ec;border-radius:17px;background:#fff;
- color:#164366;font-size:16px}
+ gap:11px;padding:11px;border:1px solid var(--ui-soft-edge);border-radius:17px;background:#fff;
+ color:var(--ui-text);font-size:16px}
 #tableGames .lagoon .feedQuests article.ready{background:#fff9e5;border-color:#f8cd71}
-#tableGames .lagoon .feedQuests .sceneIcon{flex:0 0 44px;height:44px;padding:9px;border-radius:50%;background:#dbeeff;color:#1466a2}
+#tableGames .lagoon .feedQuests .sceneIcon{flex:0 0 44px;height:44px;padding:9px;border-radius:50%;background:var(--ui-soft);color:var(--ui-text)}
 #tableGames .lagoon .feedQuests [data-task="0"] .sceneIcon{background:#ffebcf;color:#a95419}
-#tableGames .lagoon .feedQuests [data-task="2"] .sceneIcon{background:#e8e4ff;color:#6351ad}
+#tableGames .lagoon .feedQuests [data-task="2"] .sceneIcon{background:var(--ui-soft);color:var(--ui-text-soft)}
 .lagoon .questInfo{flex:1;min-width:0}
-#tableGames .lagoon .questInfo small{margin-top:4px;color:#366681;font-size:13px}
+#tableGames .lagoon .questInfo small{margin-top:4px;color:var(--ui-text);font-size:13px}
 #tableGames .lagoon .feedQuests [data-reef=fishTask]{
  min-width:76px;background:#ffd472;border:1px solid #ecaf3f;
  color:#633c05;border-radius:14px;font-size:15px
@@ -292,7 +292,7 @@
 .lagoon .feedQuests progress::-webkit-progress-value{background:#15b8a9;border-radius:6px}
 .lagoon .feedQuests progress::-moz-progress-bar{background:#15b8a9}
 .lagoon .questCount,.lagoon .claimed{padding:6px 9px;border-radius:15px;font-size:13px;white-space:nowrap}
-.lagoon .questCount{background:#e6f4fe;color:#215885}
+.lagoon .questCount{background:var(--ui-chosen);color:var(--ui-text)}
 .lagoon .claimed{background:#def7eb;color:#146849}
 #tableGames .lagoon .feedQuests .noSpace{color:#844819}
 @media(max-height:400px),(max-width:360px){
@@ -326,33 +326,32 @@
 #tableGames .weakSchool .bar [data-reef=book]{background:#ffe4ae;color:#812c0d}
 
 /* One help control for the active page, beside its balance. */
-.lagoon #reefTip{background:#d9f5f1;color:#135463;border-radius:14px;padding:12px;line-height:1.4;font-size:14px;margin:4px 0 10px}
-#tableGames .lagoon .portraitBay.unseen{background:#23405f;color:#dbe5f4}
+#tableGames .lagoon .portraitBay.unseen{background:var(--ui-fill);color:#dbe5f4}
 .lagoon .unknownFish{position:relative;width:100%;display:grid;place-items:center}
 #tableGames .lagoon .unknownFish .specimen{filter:brightness(0) opacity(.82);width:95%;margin:0}
 .lagoon .unknownFish:after{content:"?";position:absolute;font:800 24px Titan,Nunito,sans-serif;color:#fff8d6;text-shadow:0 2px 6px #000b;pointer-events:none}
 .lagoon .portraitBay.unseen em{color:#c3d8f4}
 .lagoon .chosenFish,.lagoon .pairCard,.lagoon .pairParent,.lagoon .pairChild{display:flex;align-items:center;gap:8px;min-width:0}
-.lagoon .chosenFish{background:#ddf6f7;padding:6px 10px;border-radius:16px;margin-bottom:10px}
+.lagoon .chosenFish{background:var(--ui-chosen);padding:6px 10px;border-radius:16px;margin-bottom:10px}
 .lagoon .chosenFish>div,.lagoon .pairCard>div{flex:1}
 #tableGames .lagoon :is(.pairCard,.chosenFish) .specimen{margin:0;width:clamp(52px,10vw,84px);flex:none;filter:drop-shadow(0 3px 3px #13476630)}
 #tableGames .lagoon :is(.pairCard,.chosenFish) :is(b,small){display:block;line-height:1.25;margin:0;white-space:normal;overflow-wrap:anywhere}
 #tableGames .lagoon :is(.pairCard,.chosenFish) b{font-size:14px}
-#tableGames .lagoon :is(.pairCard,.chosenFish) small{font-size:12px;color:#48657d}
+#tableGames .lagoon :is(.pairCard,.chosenFish) small{font-size:12px;color:var(--ui-text-soft)}
 .lagoon .reefPairs,.lagoon .diveRoutes{display:grid;gap:9px}
-.lagoon .pairCard{border:1px solid #c9dfeb;border-radius:17px;background:white;padding:8px}
-.lagoon .pairChild{background:#f1f6fe;padding:6px;border-radius:13px}
+.lagoon .pairCard{border:1px solid var(--ui-soft-edge);border-radius:17px;background:white;padding:8px}
+.lagoon .pairChild{background:var(--ui-chosen);padding:6px;border-radius:13px}
 #tableGames .lagoon :is(.pairCard,.seabed,.chosenFish) button{flex:none;min-height:44px;font-size:13px;white-space:normal}
-#tableGames .lagoon :is(.pairCard,.seabed) button:disabled{background:#e8eff2;color:#486378;opacity:1}
+#tableGames .lagoon :is(.pairCard,.seabed) button:disabled{background:var(--ui-soft);color:var(--ui-text-soft);opacity:1}
 .lagoon .diveRoutes{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .lagoon .diveRoutes .seabed{display:grid;gap:7px;align-content:start;border-radius:17px;margin:0;padding:11px;border:0;background:white}
 .lagoon .diveTitle,.lagoon .diveLoot,.lagoon .survey small{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .lagoon .diveTitle{color:var(--tide);font-size:17px;justify-content:space-between}
-#tableGames .lagoon .diveTitle small{background:#edf5fa;color:#35586c;border-radius:10px;padding:3px 8px;font-size:12px;margin:0}
+#tableGames .lagoon .diveTitle small{background:var(--ui-soft);color:var(--ui-text);border-radius:10px;padding:3px 8px;font-size:12px;margin:0}
 .lagoon .diveLoot{font-size:14px;gap:12px}
-.lagoon .survey{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;background:#eef6fa;padding:8px 10px;border-radius:13px;font-size:13px}
+.lagoon .survey{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;background:var(--ui-chosen);padding:8px 10px;border-radius:13px;font-size:13px}
 .lagoon .survey progress{width:100%;height:7px;accent-color:var(--tide);grid-area:2/1}
-#tableGames .lagoon .survey small{grid-column:1/-1;margin:0;line-height:1.25;font-size:12px;color:#325a6c}
+#tableGames .lagoon .survey small{grid-column:1/-1;margin:0;line-height:1.25;font-size:12px;color:var(--ui-text)}
 .lagoon .survey button{grid-area:1/2/3/3}
 @media(max-width:710px){
  .lagoon .pairCard{display:grid;grid-template-columns:1fr 1.14fr;align-items:stretch}
@@ -385,7 +384,7 @@
 #tableGames .lagoon button.pearlClam[data-stage]{display:grid;place-items:center;gap:0;background:none;color:white;border:none;box-shadow:none;padding:0;min-width:62px;bottom:calc(max(var(--home),10px) + 88px)}
 #tableGames .lagoon button.pearlClam[hidden][data-stage],#tableGames .lagoon.reefCinema .pearlClam[data-stage]{display:none}
 #tableGames .lagoon button.pearlClam svg{width:62px;height:52px;display:block;filter:drop-shadow(0 3px 4px #06235066)}
-.pearlClam b:not(:empty){min-width:42px;background:#083d61dc;padding:2px 6px;border-radius:12px;margin-top:-4px;z-index:1}
+.pearlClam b:not(:empty){min-width:42px;background:color-mix(in srgb,var(--ui-bar) 88%,transparent);padding:2px 6px;border-radius:12px;margin-top:-4px;z-index:1}
 .pearlClam svg circle,.clamLid{transform-origin:36px 46px}
 /* No pearl yet: the shell stays shut, with no hollow or loose lid in view. */
 .pearlClam[data-stage="0"] :is(circle,ellipse){display:none}
@@ -407,24 +406,23 @@
  #tableGames .lagoon button.pearlClam svg{width:48px;height:40px}
 }
 /* Sheet colours shared with the other islands: flat fills, one tier colour in the library */
-#tableGames .lagoon dialog:has(.reefNav){--sheet:#f7faf6;background:var(--sheet);border:2px solid #9ec2d0}
-#tableGames .lagoon dialog button{background:#e6f2f6;border:1.5px solid #a8c7d4;color:#184560}
+#tableGames .lagoon dialog:has(.reefNav){--sheet:#f7faf6;background:var(--sheet);border:2px solid var(--ui-soft-edge)}
+#tableGames .lagoon dialog button{background:var(--ui-soft);border:1.5px solid var(--ui-soft-edge);color:var(--ui-text)}
 
 #tableGames .lagoon .reefShelves,#tableGames .lagoon .schoolFilters{
- background:#dce9ee;border-radius:14px;padding:4px;gap:4px;border:1.5px solid #b4ceda;margin-bottom:8px
+ background:var(--ui-soft);border-radius:14px;padding:4px;gap:4px;border:1.5px solid var(--ui-soft-edge);margin-bottom:8px
 }
 #tableGames .lagoon .reefShelves button,#tableGames .lagoon .schoolFilters button{
- border:1.5px solid transparent;box-shadow:none;background:transparent;color:#356178;border-radius:11px;min-height:36px;font:850 13px/1.15 Nunito,sans-serif
+ border:1.5px solid transparent;box-shadow:none;background:transparent;color:var(--ui-text);border-radius:11px;min-height:36px;font:850 13px/1.15 Nunito,sans-serif
 }
 #tableGames .lagoon .reefShelves button[aria-pressed=true],
 #tableGames .lagoon .schoolFilters button[aria-pressed=true]{
- background:#ffffff;border-color:#268077;color:#0e4a69
-}
+ background:#ffffff;border-color:var(--ui-bar);color:var(--ui-text)}
 #tableGames .lagoon .fishPrice button:enabled{background:var(--amber);border:0;color:var(--sun-ink)}
 .lagoon .fishCare{display:grid;gap:7px}
 .lagoon .fishCare .vitals{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:8px 10px;border-radius:14px;background:#ffffff;border:1.5px solid #c5dde6}
-.lagoon .fishCare details{background:#ffffff;border:1.5px solid #c5dde6;border-radius:13px;padding:8px 11px;margin:0}
-.lagoon .fishCare details summary{font-weight:850;color:#164863}
+.lagoon .fishCare details{background:#ffffff;border:1.5px solid var(--ui-soft-edge);border-radius:13px;padding:8px 11px;margin:0}
+.lagoon .fishCare details summary{font-weight:850;color:var(--ui-text)}
 /* Library cards share the five colours of the pet ranks: green, purple, yellow, red, five colours. */
 #tableGames .lagoon .specimens button[data-tier="0"]{background:#e2f9e7;border:2px solid #67c184;color:#13723e}
 #tableGames .lagoon .specimens button[data-tier="1"]{background:#f0e5ff;border:2px solid #a673dc;color:#7a2ca5}
@@ -432,8 +430,8 @@
 #tableGames .lagoon .specimens button[data-tier="3"]{background:#ffe4e4;border:2px solid #e5717c;color:#b3202f}
 #tableGames .lagoon .specimens button[data-tier="4"]{background:linear-gradient(115deg,#ffe0ec,#fff4c4 28%,#d3fbe8 50%,#d8ebff 74%,#efe0ff);border:2px solid #c48af0;color:#5a2a86}
 #tableGames .lagoon .specimens button[data-tier].unseen{background:#dce7ed}
-#tableGames .lagoon .specimens small{color:#fff;background:#23506c}
-.lagoon .fishNow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 11px;border-radius:12px;background:#fff;border:1.5px solid #c5dde6;font-size:13px;color:#124a66}
+#tableGames .lagoon .specimens small{color:#fff;background:var(--ui-bar)}
+.lagoon .fishNow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 11px;border-radius:12px;background:#fff;border:1.5px solid var(--ui-soft-edge);font-size:13px;color:var(--ui-text)}
 .lagoon .fishNow .careTip{margin:0;padding:0;color:inherit}
 .lagoon .fishNow .pearlPace{font-weight:650;color:#0c6b74}
 .lagoon .sellFish{display:grid;justify-items:center;gap:8px;padding:10px 4px 6px;text-align:center}
@@ -448,7 +446,7 @@
 @media(max-width:700px){#tableGames .lagoon.reefFeeding button.pearlClam[data-stage]{translate:0 -66px}}
 #tableGames .lagoon .dishPick button{display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;min-height:58px;padding:5px 3px;border-radius:13px;font:850 12px/1.15 Nunito,sans-serif;text-align:center}
 #tableGames .lagoon .dishPick button[aria-pressed=true]{border-color:#c6891d}
-#tableGames .lagoon .dishPick button.short:not([aria-pressed=true]){border-color:#b8cbd4}
+#tableGames .lagoon .dishPick button.short:not([aria-pressed=true]){border-color:var(--ui-soft-edge)}
 .lagoon .dishPick :is(b,small){display:block;font-size:12px}
 .lagoon .dishPick small{font-weight:650}
 @media(max-height:445px){#tableGames .lagoon .dishPick button{min-height:44px;grid-template-columns:auto auto;column-gap:6px}#tableGames .lagoon .dishPick button b{grid-column:1/-1}}
@@ -473,39 +471,39 @@
 
 /* Redesigned Fish Breeding tab: inline Parent 1 picker + structured mate equation cards. */
 .lagoon .breedStep{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 6px}
-.lagoon .breedStep b{font-size:14px;color:#144963}
-.lagoon .breedStep small{font-size:12px;color:#467185;font-weight:650}
+.lagoon .breedStep b{font-size:14px;color:var(--ui-text)}
+.lagoon .breedStep small{font-size:12px;color:var(--ui-text-soft);font-weight:650}
 .lagoon .breedPicker{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;margin-bottom:8px;scrollbar-width:none}
-#tableGames .lagoon .breedPicker button{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border:1.5px solid #b8d3df;border-radius:14px;background:#fff;color:#194b66}
-#tableGames .lagoon .breedPicker button.wait{opacity:.62;background:#eef4f7}
+#tableGames .lagoon .breedPicker button{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border:1.5px solid var(--ui-soft-edge);border-radius:14px;background:#fff;color:var(--ui-text)}
+#tableGames .lagoon .breedPicker button.wait{opacity:.62;background:var(--ui-soft)}
 #tableGames .lagoon .breedPicker .specimen{width:54px;height:34px;margin:0}
 .lagoon .breedPicker b{font-size:12px;line-height:1.1}
-.lagoon .breedPicker small{font-size:12px;color:#497184;font-weight:650}
-.lagoon .breedNotice{display:grid;gap:5px;padding:10px 12px;margin-bottom:10px;border-radius:15px;background:#eef8fc;border:1.5px solid #add0df}
+.lagoon .breedPicker small{font-size:12px;color:var(--ui-text-soft);font-weight:650}
+.lagoon .breedNotice{display:grid;gap:5px;padding:10px 12px;margin-bottom:10px;border-radius:15px;background:var(--ui-chosen);border:1.5px solid var(--ui-soft-edge)}
 .lagoon .breedNotice.warn{background:#fff4df;border-color:#e2ad52}
-.lagoon .breedNotice b{font-size:13.5px;color:#144862}
-.lagoon .breedNotice small{font-size:12px;color:#3d6a7e}
+.lagoon .breedNotice b{font-size:13.5px;color:var(--ui-text)}
+.lagoon .breedNotice small{font-size:12px;color:var(--ui-text-soft)}
 .lagoon .breedNoticeActs{display:flex;gap:6px;margin-top:2px}
-#tableGames .lagoon .pairCard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1.5px solid #bfd8e4;border-radius:16px;background:#fff}
-#tableGames .lagoon .pairCard.hybrid{background:#f5fcfa;border-color:#6bc0a8}
-#tableGames .lagoon .pairCard.locked{background:#f5f9fb;border-color:#cad9e0}
-.lagoon .hybridTag{justify-self:start;padding:2px 9px;border-radius:999px;background:#dff5ee;border:1px solid #75c6ae;color:#0f634c;font:750 12px/1.3 Nunito,sans-serif}
+#tableGames .lagoon .pairCard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:#fff}
+#tableGames .lagoon .pairCard.hybrid{background:var(--ui-soft);border-color:var(--ui-soft-edge)}
+#tableGames .lagoon .pairCard.locked{background:var(--ui-soft);border-color:var(--ui-soft-edge)}
+.lagoon .hybridTag{justify-self:start;padding:2px 9px;border-radius:999px;background:var(--ui-chosen);border:1px solid var(--ui-soft-edge);color:#0f634c;font:750 12px/1.3 Nunito,sans-serif}
 .lagoon .hybridTag.fresh{background:#ffebb3;border-color:#dc9627;color:#683705}
 .lagoon .pairBody{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
-.lagoon .pairArrow{font:850 16px/1 Nunito,sans-serif;color:#52849b;text-align:center}
-#tableGames .lagoon .pairCard .pairParent,#tableGames .lagoon .pairCard .pairChild{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:12px;background:#f3f9fc;border:1px solid #d5e6ef;text-align:left;flex-direction:row}
-#tableGames .lagoon .pairCard .pairChild{background:#eef5ff;border-color:#cbdcf5}
+.lagoon .pairArrow{font:850 16px/1 Nunito,sans-serif;color:var(--ui-text-soft);text-align:center}
+#tableGames .lagoon .pairCard .pairParent,#tableGames .lagoon .pairCard .pairChild{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:12px;background:var(--ui-soft);border:1px solid var(--ui-soft-edge);text-align:left;flex-direction:row}
+#tableGames .lagoon .pairCard .pairChild{background:var(--ui-soft);border-color:var(--ui-soft-edge)}
 #tableGames .lagoon .pairCard button[data-reef=breed]{width:100%;min-height:42px;border-radius:13px;font:850 13.5px/1.1 Nunito,sans-serif;border:1.5px solid #c6891d}
-#tableGames .lagoon .pairCard button[data-reef=breed]:disabled{border-color:#bdd0da;background:#e6eff4;color:#526d7f}
+#tableGames .lagoon .pairCard button[data-reef=breed]:disabled{border-color:var(--ui-soft-edge);background:var(--ui-soft);color:var(--ui-text-soft)}
 @media(max-width:460px){
  #tableGames .lagoon .pairCard .pairParent,#tableGames .lagoon .pairCard .pairChild{flex-direction:column;text-align:center;padding:6px 4px;gap:3px}
  #tableGames .lagoon .pairCard .specimen{width:56px}
 }
 
 /* Redesigned Fish Evolution / Nâng bậc card in Đàn cá. */
-.lagoon .fishEvolveCard{display:grid;gap:8px;margin-top:8px;padding:10px 11px;border-radius:16px;background:#ffffff;border:1.5px solid #bdd8e4}
+.lagoon .fishEvolveCard{display:grid;gap:8px;margin-top:8px;padding:10px 11px;border-radius:16px;background:#ffffff;border:1.5px solid var(--ui-soft-edge)}
 .lagoon .fishEvolveCard.maxed{background:#fff9e6;border-color:#e2b250}
-#tableGames .lagoon .fishEvolveCard [data-reef=evolve]{width:100%;min-height:42px;border-radius:13px;font:850 13.5px/1.1 Nunito,sans-serif;border:1.5px solid #b4cad6;background:#e8f1f6;color:#526d7f;opacity:1}
+#tableGames .lagoon .fishEvolveCard [data-reef=evolve]{width:100%;min-height:42px;border-radius:13px;font:850 13.5px/1.1 Nunito,sans-serif;border:1.5px solid var(--ui-soft-edge);background:var(--ui-soft);color:var(--ui-text-soft);opacity:1}
 #tableGames .lagoon .fishEvolveCard [data-reef=evolve]:enabled{background:var(--amber);border-color:#c6891d;color:var(--sun-ink)}
 
 /* One colour rule for every percentage: 70 and up is good, 35 and up is fair, the rest is low. */
@@ -522,13 +520,13 @@
 .lagoon .vitals small{grid-column:1/-1;grid-row:3;font-size:12px;font-weight:650;line-height:1.2;color:#48697b}
 /* Rank card: where the fish stands, what the next rank gives, what is still needed. */
 .lagoon .evoHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.lagoon .evoHead b{font-size:15px;color:#144963}
+.lagoon .evoHead b{font-size:15px;color:var(--ui-text)}
 .lagoon .evoHead small{flex:none;font:700 12.5px/1.2 Nunito,sans-serif;color:#14694a}
 .lagoon .evoSteps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.lagoon .evoSteps i{height:8px;border-radius:8px;background:#e3eff3}
+.lagoon .evoSteps i{height:8px;border-radius:8px;background:var(--ui-chosen)}
 .lagoon .evoSteps i.done{background:#22a06b}
 .lagoon .evoGain{display:grid;gap:2px;font-size:13px;line-height:1.3;color:#14694a;font-weight:650}
-.lagoon .evoGain b{font-size:14px;color:#184560}
+.lagoon .evoGain b{font-size:14px;color:var(--ui-text)}
 .lagoon .evoReqs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lagoon .evoReqs li{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 9px;border-radius:11px;font-size:12.5px;font-weight:650;background:#fdeceb;color:#a82a26}
 .lagoon .evoReqs li:last-child:nth-child(odd){grid-column:1/-1}
@@ -539,12 +537,12 @@
 #tableGames .lagoon .fishEvolveCard [data-reef=tab]{width:100%;min-height:40px}
 /* Library album and shop. */
 .lagoon .albumRank{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 7px;font-size:15px}
-.lagoon .albumRank small{font-weight:700;font-size:13px;color:#35607a}
-.lagoon .shopLater{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:14px;background:#e6f2f6;color:#184560;font-size:14px}
+.lagoon .albumRank small{font-weight:700;font-size:13px;color:var(--ui-text)}
+.lagoon .shopLater{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:14px;background:var(--ui-chosen);color:var(--ui-text);font-size:14px}
 #tableGames .lagoon .shopLater button{flex:none;min-height:40px;padding-inline:14px;background:#fff}
 /* How to keep fish: one picture, one title and one short text for each job. */
 .lagoon .reefSteps{display:grid;gap:7px;margin:6px 0 4px}
-.lagoon .reefStep{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#e8f5f0;color:#184560}
+.lagoon .reefStep{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--ui-chosen);color:var(--ui-text)}
 .lagoon .reefStep>.sceneIcon{flex:none;width:30px;height:30px;color:#14694a}
 .lagoon .reefStep>div{min-width:0;flex:1}
 .lagoon .reefStep h4{margin:0;font-size:15px;line-height:1.25}
@@ -552,14 +550,14 @@
 .lagoon .dishHours{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px;margin-top:7px}
 .lagoon .dishHours span{padding:4px 9px;border-radius:9px;background:#fff;font-size:12.5px;font-weight:650}
 .lagoon .dishHours b{margin-left:5px;color:#14694a}
-.lagoon .lockTitle{margin:12px 3px 4px;font-size:15px;color:#184560}
+.lagoon .lockTitle{margin:12px 3px 4px;font-size:15px;color:var(--ui-text)}
 @media(min-width:700px){.lagoon .reefSteps{grid-template-columns:1fr 1fr}.lagoon .reefStep:first-child{grid-column:1/-1}}
 /* Tank upgrade. */
-.lagoon .tankUp{grid-column:1/-1;justify-self:center;width:min(100%,520px);display:grid;gap:12px;padding:16px;border-radius:18px;background:#e8f5f0;color:#184560}
+.lagoon .tankUp{grid-column:1/-1;justify-self:center;width:min(100%,520px);display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--ui-chosen);color:var(--ui-text)}
 .lagoon .tankHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .lagoon .tankHead h4{margin:0;font-size:19px;line-height:1.2}
-.lagoon .tankHead span{font-size:13px;font-weight:650;color:#35607a}
-.lagoon .tankPlaces{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:10px;border-radius:14px;background:#12506e}
+.lagoon .tankHead span{font-size:13px;font-weight:650;color:var(--ui-text)}
+.lagoon .tankPlaces{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:10px;border-radius:14px;background:var(--ui-bar)}
 .lagoon .tankPlaces i{display:grid;place-items:center;color:#ffffff2e}
 .lagoon .tankPlaces .sceneIcon{width:100%;max-width:30px;height:auto}
 .lagoon .tankPlaces .taken{color:#ffc766}
@@ -568,7 +566,7 @@
 .lagoon .tankPlaces .added{color:#7ff0c4}
 .lagoon .tankUp ul{list-style:none;margin:0;padding:0;display:grid}
 .lagoon .tankUp li{display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:14px;font-weight:650}
-.lagoon .tankUp li+li{border-top:1px solid #c9e2d9}
+.lagoon .tankUp li+li{border-top:1px solid var(--ui-soft-edge)}
 .lagoon .tankUp li .sceneIcon{flex:none;width:21px;height:21px;color:#14694a}
 .lagoon .tankUp li span{flex:1}
 .lagoon .tankUp li b{display:flex;align-items:center;gap:8px;font-weight:850}
@@ -581,13 +579,13 @@
 .lagoon .tankPay progress::-moz-progress-bar{background:#22a06b}
 #tableGames .lagoon .tankPay button{flex:none;min-height:46px;padding:0 16px;font-size:14px}
 #tableGames .lagoon .tankPay button:enabled{background:var(--amber);border-color:#c6891d;color:var(--sun-ink)}
-#tableGames .lagoon .tankPay button:disabled{background:#fff;color:#526d7f;opacity:1}
+#tableGames .lagoon .tankPay button:disabled{background:#fff;color:var(--ui-text-soft);opacity:1}
 /* Regions look like the water they lead to. */
-.lagoon .reefPart{margin:12px 2px 7px;font-size:16px;line-height:1.25;color:#184560}
+.lagoon .reefPart{margin:12px 2px 7px;font-size:16px;line-height:1.25;color:var(--ui-text)}
 .lagoon .withAction{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lagoon .withAction h3{margin:0;font-size:inherit}
 #tableGames .lagoon .withAction button{min-height:40px;padding:0 14px}
-.lagoon p.reefNote{margin:7px 2px;font-size:13px;font-weight:650;color:#426077}
+.lagoon p.reefNote{margin:7px 2px;font-size:13px;font-weight:650;color:var(--ui-text-soft)}
 .lagoon .regionTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:8px}
 #tableGames .lagoon .regionTiles button{--tint:#0000;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1px;min-height:84px;padding:9px 11px;border:0;border-radius:14px;color:#fff;text-align:left;text-shadow:0 1px 3px #062a45;opacity:1;
  background:linear-gradient(transparent 25%,#062a45c4),linear-gradient(var(--tint),var(--tint)),url(art/lagoon.webp) center/cover}
@@ -607,20 +605,20 @@
 }
 
 /* The store of fish food: one card a grade, with its stock and every way to earn it. */
-.lagoon .feedPurse{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:2px 4px;font-size:13px;font-weight:650;color:#366681}
+.lagoon .feedPurse{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:2px 4px;font-size:13px;font-weight:650;color:var(--ui-text)}
 .lagoon .feedNews{margin:0;padding:9px 12px;border-radius:13px;background:#fff0c9;color:#5b3500;font-size:13px;line-height:1.4;font-weight:650}
 .lagoon .feedNews b{display:block;font-size:14px}
 .lagoon .feedCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:7px}
-#tableGames .lagoon .feedSupply .feedCard{display:grid;gap:5px;align-content:start;padding:9px 11px;border:1.5px solid #c5dde6;border-radius:14px;background:#fff}
+#tableGames .lagoon .feedSupply .feedCard{display:grid;gap:5px;align-content:start;padding:9px 11px;border:1.5px solid var(--ui-soft-edge);border-radius:14px;background:#fff}
 .lagoon .feedHead{display:flex;align-items:center;gap:10px}
-.lagoon .feedHead>.resource{flex:none;min-width:62px;font-size:19px;font-weight:850;color:#124a66}
+.lagoon .feedHead>.resource{flex:none;min-width:62px;font-size:19px;font-weight:850;color:var(--ui-text)}
 body #tableGames .lagoon .feedHead>.resource>i{width:28px;height:28px}
 .lagoon .feedHead b{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;font-size:15px}
 #tableGames .lagoon .feedSupply .feedHead small{margin:0;font-size:13px;font-weight:700;color:#14694a}
-.lagoon .feedCard p{margin:0;font-size:12.5px;line-height:1.35;font-weight:650;color:#3d5f70}
+.lagoon .feedCard p{margin:0;font-size:12.5px;line-height:1.35;font-weight:650;color:var(--ui-text)}
 .lagoon .feedBuy{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #tableGames .lagoon .feedBuy button{flex:1;min-width:0;border:1.5px solid #c6891d;border-radius:12px;background:var(--amber);color:var(--sun-ink)}
-#tableGames .lagoon .feedBuy button:disabled{border-color:#b8cbd4;background:#e3eef2;color:#4d6875;opacity:1}
+#tableGames .lagoon .feedBuy button:disabled{border-color:var(--ui-soft-edge);background:var(--ui-soft);color:var(--ui-text-soft);opacity:1}
 .lagoon .feedLock{padding:6px 0;font-size:12.5px;font-weight:650;color:#6a5a2e}
 @media(min-width:700px){#tableGames .lagoon dialog:has(.feedCards){width:min(94%,640px)}}
 #tableGames .lagoon .schoolJump button{position:relative}

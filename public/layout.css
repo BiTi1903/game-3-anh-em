@@ -1,0 +1,186 @@
+/* Last sheet of the game: shared pieces and the final word on spacing, so the
+   same button, chip and card look the same on a phone and on a wide screen. */
+
+/* Amounts: the picture and the number show, the unit is for screen readers. */
+.unit{position:absolute!important;display:block!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;border:0!important;font-size:12px!important;white-space:nowrap!important}
+.resource,.cropTag{position:relative}
+.cropTag{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;font-weight:850;white-space:nowrap}
+body .cropTag>.illustration{display:inline-block;flex:none;width:26px;height:26px;min-width:0;margin:0}
+
+body :is(#modal,#tableGames) .r-honey>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 8.500h12c1.500 1 2 2.600 2 4.500v5a3.500 3.500 0 0 1-3.500 3.500h-9A3.500 3.500 0 0 1 4 18v-5c0-1.900.5-3.500 2-4.500z' fill='%23ff5f7e' stroke='%238c1f45' stroke-width='1.500'/%3E%3Cpath d='M4.800 13.500c2-1.400 3.600 1 5.500 0s3.400-1.200 5 0 2.800.6 3.900 0V18a2.700 2.700 0 0 1-2.700 2.700h-9A2.700 2.700 0 0 1 4.800 18z' fill='%23e2305c'/%3E%3Cpath d='M7.200 11v6' stroke='%23ffd3dc' stroke-width='1.600' stroke-linecap='round'/%3E%3Crect x='5' y='3.500' width='14' height='5' rx='2' fill='%23ffd257' stroke='%23a8650c' stroke-width='1.500'/%3E%3C/svg%3E")}
+
+/* One present for every prize. */
+.giftIcon{display:inline-block;flex:none;width:1.7em;height:1.7em;margin:-.3em .3em -.3em 0;vertical-align:-.24em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='.25' y2='1'%3E%3Cstop stop-color='%23c08bff'/%3E%3Cstop offset='.55' stop-color='%238a4bea'/%3E%3Cstop offset='1' stop-color='%235a26b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='.1' y2='1'%3E%3Cstop stop-color='%23ffc2e6'/%3E%3Cstop offset='.5' stop-color='%23ff86c4'/%3E%3Cstop offset='1' stop-color='%23e2539f'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23fff6c4'/%3E%3Cstop offset='.45' stop-color='%23ffd257'/%3E%3Cstop offset='1' stop-color='%23ee9a1c'/%3E%3C/linearGradient%3E%3CradialGradient id='k' cx='.35' cy='.3'%3E%3Cstop stop-color='%23fffbe0'/%3E%3Cstop offset='.6' stop-color='%23ffc93f'/%3E%3Cstop offset='1' stop-color='%23e08a12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='48' cy='88' rx='34' ry='5' fill='%232b1159' opacity='.28'/%3E%3Cpath d='M16 44h64v35a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z' fill='url(%23b)'/%3E%3Cpath d='M16 46h64v6H16z' fill='%2334127a' opacity='.35'/%3E%3Cpath d='M21 56v22a5 5 0 0 0 4 5' fill='none' stroke='%23e9d4ff' stroke-width='2.600' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='m29 60 1.700 3.700 4 .5-3 2.700.8 4-3.500-2-3.500 2 .8-4-3-2.700 4-.5zM67 66l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.700-3.100 1.700.7-3.500-2.600-2.400 3.500-.4z' fill='%23ffe9ff' opacity='.85'/%3E%3Cpath d='M41 44h14v43H41z' fill='url(%23g)'/%3E%3Cpath d='M41 46h14v5H41z' fill='%23a85a06' opacity='.35'/%3E%3Crect x='10' y='30' width='76' height='17' rx='7' fill='url(%23l)'/%3E%3Cpath d='M17 34.500h20' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M39 30h18v17H39z' fill='url(%23g)'/%3E%3Cpath d='M47 29C39 30 20 32 17 22 14 11 27 7 35 13c6 4 10 10 12 16z' fill='url(%23g)' stroke='%23d98613' stroke-width='1.500'/%3E%3Cpath d='M42 26c-6 0-16 0-18-5-1-5 5-6 9-3 4 2 7 5 9 8z' fill='%23c96f0c' opacity='.55'/%3E%3Cpath d='M49 29c8 1 27 3 30-7 3-11-10-15-18-9-6 4-10 10-12 16z' fill='url(%23g)' stroke='%23d98613' stroke-width='1.500'/%3E%3Cpath d='M54 26c6 0 16 0 18-5 1-5-5-6-9-3-4 2-7 5-9 8z' fill='%23c96f0c' opacity='.55'/%3E%3Crect x='41' y='20' width='14' height='13' rx='6' fill='url(%23k)' stroke='%23d98613' stroke-width='1.500'/%3E%3Cpath d='M10 8l1.800 5.200L17 15l-5.200 1.800L10 22l-1.800-5.200L3 15l5.200-1.800zM88 4l1.500 4.500L94 10l-4.500 1.500L88 16l-1.500-4.500L82 10l4.500-1.500zM90 52l1.300 3.700L95 57l-3.700 1.300L90 62l-1.300-3.700L85 57l3.700-1.300z' fill='%23fff3a8' stroke='%23ffbe3d' stroke-width='.7'/%3E%3C/svg%3E") center/contain no-repeat}
+.giftIcon.big{display:block;width:clamp(76px,17dvh,116px);height:clamp(76px,17dvh,116px);margin:0 auto;animation:giftSway 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes giftSway{0%,60%,100%{transform:none}68%{transform:rotate(-5deg)}76%{transform:rotate(5deg)}84%{transform:rotate(-3deg) scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.giftIcon.big{animation:none}}
+
+/* The page behind every "?": picture, name, use, source. */
+.legend{display:grid;gap:7px;margin:10px 0 0;padding:0;list-style:none;text-align:left}
+.legend>li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:11px;padding:10px 12px;border-radius:14px;background:var(--ui-chosen);color:var(--ui-text)}
+.legend .wordIcon{width:40px;height:40px;border-radius:12px;background:#fff}
+body .legend .wordIcon :is(.illustration,.resource>i,img){width:30px;height:30px;margin:0;object-fit:contain}
+body .legend .wordIcon .resource{padding:0;gap:0;background:none;min-width:0}
+.legend .glintMark{font:850 12px/1 Nunito,sans-serif;color:var(--ui-soft-ink)}
+.legend b{display:block;font:850 15px/1.3 Nunito,sans-serif;color:var(--ui-text)}
+body .legend p{margin:1px 0 0;padding:0;font:650 13.5px/1.42 Nunito,sans-serif;color:var(--ui-text);text-align:left;background:none}
+body .legend .how{margin-top:4px;color:var(--ui-text-soft)}
+.legend .how i{margin-right:6px;padding:1px 7px;border-radius:99px;background:var(--ui-soft);color:var(--ui-soft-ink);font:800 11.5px/1.5 Nunito,sans-serif}
+.legend>li>strong{position:absolute;top:13px;right:14px;font:850 15px/1 Nunito,sans-serif;color:var(--ui-text);font-variant-numeric:tabular-nums}
+.legendTitle{margin:14px 0 0;font:850 16px/1.3 Nunito,sans-serif;color:var(--ui-text);text-align:left}
+
+/* An upgrade: the version in use beside the next one. */
+.versus{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;width:100%;margin:4px 0 8px}
+.versus.solo{grid-template-columns:minmax(0,260px);justify-content:center}
+.versus figure{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:4px;align-self:stretch;margin:0;padding:8px;border-radius:16px;background:var(--ui-chosen);color:var(--ui-text);text-align:center}
+.versus figure.next{background:var(--ui-soft);box-shadow:inset 0 0 0 2px var(--ui-soft-edge);color:var(--ui-soft-ink)}
+.versus figcaption{font:800 12.5px/1.3 Nunito,sans-serif;opacity:.86}
+.versus figure>b{font:850 14.5px/1.25 Nunito,sans-serif}
+.versus figure>:is(img,canvas,i,span):not(.eggName){display:block;align-self:center;margin:0 auto;max-width:100%}
+.versus figure>img{width:100%;height:clamp(84px,19dvh,150px);object-fit:contain}
+#modal .versus figure>img.produce{width:clamp(64px,15dvh,112px);height:clamp(84px,19dvh,150px);object-fit:contain}
+.versus figure>.illustration{width:clamp(64px,15dvh,112px);height:auto;aspect-ratio:1}
+.versusArrow{width:26px;fill:none;stroke:var(--ui-fill);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+body .versusRows{display:grid;gap:4px;width:100%;margin:0 0 8px;padding:0;list-style:none}
+body .versusRows>li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:36px;margin:0;padding:5px 10px;border-radius:11px;background:var(--ui-chosen);color:var(--ui-text);font:650 13.5px/1.3 Nunito,sans-serif;text-align:left}
+body .versusRows>li>span{display:flex;align-items:center;gap:6px}
+.versusRows .wordIcon{flex:none}
+body .versusRows>li>:is(b,em){font:800 13.5px/1.25 Nunito,sans-serif;text-align:center}
+body .versusRows>li>em{padding:4px 6px;border-radius:9px;background:var(--ui-go);color:var(--ui-go-ink)}
+body .versusRows>li.same>em{background:none;color:inherit;opacity:.7}
+body .versusRows>.versusTop{min-height:0;padding-block:0;background:none;font-size:12px}
+body .versusRows>.versusTop>:is(b,em){padding:0;background:none;color:var(--ui-text-soft);font:800 12px/1.4 Nunito,sans-serif}
+.versus+.versusRows>.versusTop{display:none}
+.versusRows .wordIcon{display:inline-grid;width:26px;height:26px}
+body .versusRows .wordIcon .illustration{width:26px;height:26px;margin:0}
+
+/* == places == */
+/* The dark behind a sheet has the violet of the bars. */
+dialog::backdrop,.farmPopup::backdrop{background:#1a1033a6}
+.lagoon dialog::backdrop{background:#140b2ea0}
+
+/* Đảo San Hô */
+#tableGames .lagoon dialog.reefHelp{box-sizing:border-box;width:min(94vw,520px);max-height:min(88dvh,640px);margin:auto;padding:0 16px 16px;border:0;border-radius:22px;background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.lagoon .reefHelp .reefHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;background:var(--sheet)}
+.lagoon .reefHelp h3{margin:0;font:850 19px/1.2 Nunito,sans-serif}
+.lagoon .reefHelp>p{margin:0;font:650 14px/1.45 Nunito,sans-serif}
+#tableGames .lagoon dialog .regionTiles button:is(:enabled,:disabled){background:linear-gradient(#0a123000 35%,#0a1230b8),linear-gradient(var(--tint),var(--tint)),url(art/lagoon.webp) center/cover;color:#fff}
+#tableGames .lagoon dialog .regionTiles button:disabled:not([aria-pressed=true]){filter:saturate(.5) brightness(.86)}
+#tableGames .lagoon dialog .regionTiles button[aria-pressed=true]{outline-color:var(--ui-go)}
+#tableGames .lagoon .reefNav .reefWallet{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:14px;font-size:14px;line-height:1}
+.lagoon .reefWallet .resource{display:inline-flex;align-items:center;gap:4px;margin:0}
+body #tableGames .lagoon .reefWallet .resource>i{width:22px;height:22px;margin:0}
+.lagoon .dishHours span:not(.resource,.eggName,.unit){display:flex;align-items:center;gap:4px}
+.lagoon .dishHours span>b{margin-left:auto;white-space:nowrap}
+@media(max-width:480px){.lagoon .dishHours{grid-template-columns:1fr}}
+body #tableGames .lagoon .dishHours .resource{padding:0;background:none}
+#tableGames .lagoon .dishPick button{min-height:62px;grid-template-columns:none}
+#tableGames .lagoon .dishPick .resource{font:850 16px/1 Nunito,sans-serif;gap:5px}
+body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
+.lagoon .dishPick small:not(.unit){font:700 13px/1.2 Nunito,sans-serif}
+#tableGames .lagoon dialog [data-reef=polishNow]:enabled{background:var(--ui-go);color:var(--ui-go-ink)}
+.lagoon .farewell{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tableGames .lagoon dialog .ornamentTools{flex-wrap:nowrap;gap:6px;max-width:none}
+#tableGames .lagoon dialog .ornamentTools button{flex:0 0 clamp(74px,8vw,92px);margin:0;padding-inline:4px;justify-content:center}
+.lagoon .versus .specimen{width:min(100%,210px);height:auto;aspect-ratio:280/176}
+.lagoon .fishEvolveCard .versus .specimen{width:min(100%,130px)}
+
+@media(orientation:landscape) and (max-height:469px){
+ #tableGames .lagoon .reefNav .reefWallet{gap:7px;padding:0 9px;font-size:13px}
+ body #tableGames .lagoon .reefWallet .resource>i{width:18px;height:18px}
+ #tableGames .lagoon .reefNav .reefTabs button{padding-inline:6px;gap:3px;font-size:12.5px}
+ #modal .skyFarm .farmPopup:has(.journeyBody){padding-top:17px}
+}
+
+/* Đảo Mây and Đảo Pet */
+.skyFarm .placeTitle strong{margin-right:4px}
+#modal .skyFarm.atHome .carePanel .petDish>strong{min-width:46px;text-align:center}
+#modal .skyFarm .careTop button:is([data-farm=watchPet],.activityLink){min-width:64px;background:var(--ui-soft);color:var(--ui-soft-ink)}
+#modal .skyFarm .farmPopup .petWords li button{min-width:78px;justify-content:center;text-align:center}
+.skyFarm .farmPopup .priceLine{margin:0 0 6px;text-align:center}
+.skyFarm .recipeLine{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#modal .skyFarm .stationRank{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px}
+#modal .skyFarm .stationRank .versusRows{margin:6px 0 0}
+#modal .skyFarm .stationRank>button{min-width:104px}
+#modal .skyFarm .recipeGrid article>button{width:100%;border:0;min-height:42px;margin:0;border-radius:12px;font:850 13.5px/1.2 Nunito,sans-serif;justify-content:center}
+/* On a phone held sideways the station keeps the one line beside the tabs. */
+@media(orientation:landscape) and (max-height:469px){
+ #modal .skyFarm .ovenRail{grid-template-columns:auto minmax(0,1fr)}
+ #modal .skyFarm .ovenRail .segments button{padding-inline:12px}
+ #modal .skyFarm .stationRank{gap:4px 8px}
+ #modal .skyFarm .stationRank>div>b{font-size:12.5px;line-height:1.2}
+ #modal .skyFarm .stationRank>button{min-width:84px;padding-inline:8px}
+ #modal .skyFarm .stationRank .versusRows{margin:2px 0 0;gap:0}
+ #modal .skyFarm .stationRank .versusRows>.versusTop{display:none}
+ #modal .skyFarm .stationRank .versusRows>li{display:flex;flex-wrap:wrap;gap:0 6px;min-height:0;padding:0;background:none;font-size:12px;line-height:1.25}
+ #modal .skyFarm .stationRank .versusRows>li>:is(b,em){font-size:12px;line-height:1.25}
+ #modal .skyFarm .stationRank .versusRows>li>em{padding:0 6px}
+ #modal .skyFarm .stationRank .versusRows>li>em::before{content:"→ "}
+ #modal .skyFarm .recipeGrid article{grid-template-columns:1fr 1fr}
+ #modal .skyFarm .recipeGrid article>:not(button){grid-column:1/-1}
+ #modal .skyFarm .recipeGrid article>button{grid-column:auto!important;min-height:42px}
+}
+.skyFarm .seedBook button>.unit+small{margin-top:2px}
+#modal .skyFarm .farmPopup .houseGoal button{width:100%}
+/* Buttons that share a sheet share a width and a height. */
+#modal .skyFarm .farmPopup .farmTools:not(.potTools){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}
+#modal .skyFarm .farmPopup .farmTools:not(.potTools)>button{width:100%;min-height:48px;margin:0;padding:6px 8px;border-radius:12px;font:850 14.5px/1.2 Nunito,sans-serif}
+#modal .skyFarm .farmPopup:has(.potExpansion)>button,#modal .skyFarm .farmPopup .potExpansion>button{flex:1 1 100%;box-sizing:border-box;width:100%;min-height:46px;margin:0;border-radius:12px}
+/* The answer of a long sheet stays in reach while the page scrolls. */
+#modal .skyFarm .farmPopup:has(>footer):not(:has(.buildPanel,.mealPlan,.seedGuide,.visitStage,.journeyBody,.petWords))>footer{position:sticky;bottom:-18px;z-index:3;box-sizing:border-box;width:calc(100% + 36px);margin:0 -18px -18px;padding:10px 18px 18px;background:var(--sheet)}
+#modal .skyFarm .farmPopup:not(:has(.seedGuide)) #farmTitle::before{position:absolute;top:7px;left:calc(50% - 16px);margin:0}
+@media(orientation:portrait) and (max-width:560px){#modal .skyFarm .farmPopup footer:has(>button:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}
+ #modal .skyFarm .farmPopup:has(.legend) footer:has(>button:nth-child(3):last-child){display:grid;grid-template-columns:1fr 1fr}
+ #modal .skyFarm .farmPopup:has(.legend) footer:has(>button:nth-child(3):last-child)>button:first-child{grid-area:2/1/3/3}}
+#modal .skyFarm .farmPopup:has(.legend) footer button{font-size:14.5px}
+#modal .skyFarm .gardenPage>.recipeLine~button{display:block;width:min(100%,320px);min-height:46px;margin:10px auto}
+#modal .farmPopup:has(.visitStage) #visitTip:not([hidden]){inset:0;top:0;left:0;translate:none;display:grid;place-items:center;width:auto;max-width:none;padding:16px;border-radius:0;background:#1a1033a6;z-index:9}
+#visitTip>div{box-sizing:border-box;width:min(94vw,460px);max-height:84dvh;padding:16px;border-radius:20px;background:#fffcf3;color:var(--ui-text);overflow:auto;text-align:left}
+#visitTip h3{margin:0 0 4px;font:850 18px/1.25 Nunito,sans-serif}
+#visitTip>div>p{margin:0;font:650 14px/1.45 Nunito,sans-serif}
+#modal .skyFarm .farmPopup:has(.visitStage) #visitTip button{display:flex;width:100%;margin-top:12px}
+
+/* Bảng xếp hạng: every filter shows its whole name, and the sheet keeps one
+   height while the next board is on its way. */
+#modal .rankTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal .rankTabs:is(.many,:has(>button:nth-child(3):last-child)){grid-template-columns:repeat(3,minmax(0,1fr))}
+body #modal .body .rankTabs button{min-height:44px;padding:5px 4px;font:850 13px/1.15 Nunito,sans-serif;white-space:normal;overflow:visible;text-wrap:balance}
+#modal:has(#rankRows){height:min(660px,92dvh)}
+#rankRows{transition:opacity .15s}#rankRows[aria-busy]{opacity:.55}
+
+/* The frame meter reads beside the name of the game, not on top of it. */
+body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden]))) #fpsMeter{box-sizing:border-box;inset:max(6px,env(safe-area-inset-top)) auto auto calc(50% + clamp(75px,10.5vw,165px) + 6px);transform:none;width:min-content;min-width:86px;font-size:11px;line-height:13px;white-space:normal;text-align:left}
+
+/* Computers and large tablets: sheets use the width of the screen, and one row
+   of controls has one height. */
+@media(min-width:900px) and (min-height:470px){
+ #tableGames .lagoon dialog.reefBook:has(.reefNav){width:min(94vw,980px)}
+ #tableGames .lagoon dialog.reefHelp{width:min(94vw,860px)}
+ .lagoon .reefHelp .legend,#modal .skyFarm .farmPopup .legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal .skyFarm .farmPopup[open]:has(.legend,.islandPlan,.seedBook,.workIndex){width:min(94vw,880px);max-width:none}
+ #modal .skyFarm .farmPopup[open]:has(>.versus,>.potExpansion){width:min(94vw,620px)}
+ #modal .skyFarm .farmPopup .islandPlan:not(.maxed){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+ #modal .skyFarm .farmPopup .islandPlan h3{margin-top:0}
+ #modal .skyFarm .farmPopup .seedBook{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #modal .skyFarm .farmPopup footer{display:flex;justify-content:center;gap:10px}
+ #modal .skyFarm .farmPopup footer button{flex:0 1 240px;min-height:46px}
+ body #modal.farmView .skyFarm.atHome.caring .carePanel{width:min(920px,calc(100% - 128px));grid-template-columns:minmax(312px,1fr) minmax(0,1.35fr)}
+ #modal .skyFarm.atHome .carePanel .petDish small{white-space:nowrap}
+ /* Bản đồ Đảo Pet: one bar over the sea. */
+ #modal .skyFarm.mapView .gardenPage::before{content:"";grid-area:1/1/2/-1;border-radius:16px 16px 0 0;background:var(--sheet)}
+ #modal .skyFarm.mapView .nurseryTabs{grid-area:1/1;justify-self:start;z-index:1;border-radius:0;background:none}
+ #modal .skyFarm.mapView .mapHud{gap:8px;z-index:1;margin-right:10px}
+ #modal .skyFarm.mapView .mapHud :is(b:not(.alert b),button){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:14px;font:850 14px/1 Nunito,sans-serif}
+ #modal .skyFarm.mapView .mapHud .alerts{flex:0 1 auto}
+ /* Nhiệm vụ */
+ #modal .skyFarm .gardenPage>:is(.pastGoals:not([open]),.pastGoals[open]>summary,button[data-farm=journey]),
+ #modal .skyFarm .gardenPage>.pastGoals>summary{box-sizing:border-box;width:260px}
+}
+.skyFarm .petPart .replantRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#modal .skyFarm .petPart .replantRow button{flex:none;min-width:104px}
+#modal .skyFarm .gardenPage>:is(.pastGoals>summary,button[data-farm=journey]){min-height:46px;margin-block:4px;border:0;border-radius:14px;background:var(--ui-soft);color:var(--ui-soft-ink);font:850 15px/1.2 Nunito,sans-serif;text-align:center}
+#modal .skyFarm .gardenPage>.pastGoals{margin:8px auto 0;border:0;background:none;padding:0}
+#modal .skyFarm .gardenPage>.pastGoals>summary{display:flex;align-items:center;justify-content:center;gap:8px;list-style:none}
+#modal .skyFarm .gardenPage>.pastGoals>summary::after{content:"›";transition:rotate .16s}
+#modal .skyFarm .gardenPage>.pastGoals[open]>summary::after{rotate:90deg}
+#modal .skyFarm .gardenPage>.pastGoals>summary::-webkit-details-marker{display:none}

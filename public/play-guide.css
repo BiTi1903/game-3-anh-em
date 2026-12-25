@@ -1,7 +1,7 @@
 .skyFarm{position:relative}
 .playGuide{position:absolute;inset:0;pointer-events:none;z-index:28;overflow:hidden;user-select:none}
 .playGuide .guideTag{
- position:absolute;display:block;padding:7px 13px;border-radius:20px;background:#103954;color:white;
+ position:absolute;display:block;padding:7px 13px;border-radius:20px;background:var(--ui-bar);color:white;
  border:2px solid #fff8c0;white-space:nowrap;font:750 14px/1.2 Nunito;
 }
 .tapHere{position:absolute;left:var(--spot-x);top:var(--spot-y)}
@@ -26,7 +26,7 @@
  color:#c0d2e2;background:#09283c42;box-shadow:none;outline:none
 }
 #modal .skyFarm :is(.nurseryTabs,.bench) button[data-lock]{
- display:flex;flex-flow:row;align-items:center;justify-content:center;gap:3px;color:#556979;background:#dde7e7;box-shadow:none
+ display:flex;flex-flow:row;align-items:center;justify-content:center;gap:3px;color:#556979;background:var(--ui-soft);box-shadow:none
 }
 .skyFarm :is(.bench,.nurseryTabs) .toolLock{width:13px;color:#678598}
 #modal .skyFarm nav button[data-lock] :is(.illustration,b),#tableGames .lagoon button[data-lock] .sceneIcon{display:none}
@@ -36,7 +36,7 @@
 }
 #tableGames .lagoon .bar button[data-guided] .sceneIcon{color:#85562b}
 #modal .skyFarm .farmStock button[data-guided]{box-shadow:inset 0 0 0 3px #f3b93f;background:#fff2b9}
-#tableGames .lagoon dialog button[data-lock]{background:#e2eaf1;color:#536b80}
+#tableGames .lagoon dialog button[data-lock]{background:var(--ui-soft);color:var(--ui-text-soft)}
 #tableGames .lagoon dialog .toolLock{width:13px;height:13px;color:#84a0b4}
 @media(max-height:375px),(max-width:350px){
  .playGuide .guideTag{font-size:12px;padding:5px 10px}
@@ -44,8 +44,8 @@
 }
 #modal .learning .firstPlant{flex-direction:column;gap:5px;padding:8px}
 .cropSteps,.lessonPath{display:flex;align-items:center;justify-content:center;gap:6px}
-.cropSteps div{display:grid;gap:2px;place-items:center;padding:6px 0;width:clamp(48px,9vmax,76px);border-radius:16px;font-size:13px;color:#496578}
-#modal .cropSteps :is(.illustration,.sceneIcon){width:clamp(29px,8vmin,44px);height:clamp(29px,8vmin,44px);color:#269cc4}
+.cropSteps div{display:grid;gap:2px;place-items:center;padding:6px 0;width:clamp(48px,9vmax,76px);border-radius:16px;font-size:13px;color:var(--ui-text-soft)}
+#modal .cropSteps :is(.illustration,.sceneIcon){width:clamp(29px,8vmin,44px);height:clamp(29px,8vmin,44px);color:var(--ui-text-soft)}
 .cropSteps .current{background:#ffdb83;box-shadow:inset 0 0 0 2px #fffbce;color:#633611}
 .cropSteps .done{background:#d8f6dc;color:#0f644b}
 .cropSteps .done span::before{content:"✓ "}
@@ -57,7 +57,7 @@
 @media(prefers-reduced-motion:no-preference){
  .readyToHatch .eggCradle{animation:eggReady 2s infinite}
 }
-#tableGames .lagoon .reefTabs button[data-lock]{color:#577387;display:flex;gap:4px;align-items:center;justify-content:center}
+#tableGames .lagoon .reefTabs button[data-lock]{color:var(--ui-text-soft);display:flex;gap:4px;align-items:center;justify-content:center}
 .reefLockReason{grid-column:1/-1;text-align:center;font-size:13px;color:#705120;padding:5px;background:#fff2cf;border-radius:12px}
 #tableGames .lagoon .fishGoal b{display:flex;gap:4px;align-items:center}
 #tableGames .lagoon .fishGoal svg{width:20px}

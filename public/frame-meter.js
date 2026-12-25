@@ -60,7 +60,7 @@ export function present(canvas,now){
  const span=now-start;
  if(span<750)return;
  const gpu=gauge?.take();
- const text=[Math.round(1000*count/span)+' FPS','CPU '+ms(script/count)+' ms',gpu!=null&&'GPU '+ms(gpu)+' ms',now-frozen<3000&&'khựng '+Math.round(freeze)+' ms'].filter(Boolean).join(' · ');
+ const text=[Math.round(1000*count/span)+' FPS','CPU '+ms(script/count)+' ms',gpu!=null&&'GPU '+ms(gpu)+' ms',now-frozen<3000&&'khựng '+Math.round(freeze)+' ms'].filter(Boolean).map(part=>part.replaceAll(' ','\u00a0')).join('\u00a0· ');
  start=now;count=script=0;
  if(!badge?.isConnected){
   badge=document.createElement('span');

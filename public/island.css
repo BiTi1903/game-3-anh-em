@@ -1,16 +1,16 @@
-.cardForm{display:grid;gap:1em}.cardForm input{letter-spacing:.05em}.cardForm p{font:650 1em/1.48 Nunito}.cardForm small,#syncNote{color:#386583}
+.cardForm{display:grid;gap:1em}.cardForm input{letter-spacing:.05em}.cardForm p{font:650 1em/1.48 Nunito}.cardForm small,#syncNote{color:var(--ui-text-soft)}
 .cardForm .primary{margin:0}
 .gardenGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.54em;margin:1em 0}
-.gardenChoice{display:flex;flex-direction:column;gap:.2em;padding:.52em .25em .7em;border:2px solid #d1e2f1;border-radius:1em;background:white;color:#24436a;min-width:0}
-.gardenChoice.selected{border-color:#068778;box-shadow:inset 0 0 0 .12em #10c2a0;background:#dffded;color:#063632}
+.gardenChoice{display:flex;flex-direction:column;gap:.2em;padding:.52em .25em .7em;border:2px solid var(--ui-soft-edge);border-radius:1em;background:white;color:var(--ui-text);min-width:0}
+.gardenChoice.selected{border-color:var(--ui-bar);box-shadow:inset 0 0 0 .12em #10c2a0;background:#dffded;color:var(--ui-text)}
 .hedge10{position:relative;background:linear-gradient(#84ddfa,#e3fbff 60%,#ffe497 61%);width:95%;height:3.72em;overflow:hidden;border-radius:.74em}
 .hedge10:before,.hedge10:after{content:"";position:absolute;background:var(--base);box-shadow:inset 0 .72em var(--top),inset 0 -.36em #16342147;top:20%;bottom:0;border-radius:.6em;width:47%;left:-6%;transform:skewY(17deg)}
 .hedge10:after{left:59%;transform:skewY(-17deg)}
 .hedge10 i{display:block;position:absolute;left:50%;top:26%;width:2em;height:2.35em;transform:translateX(-50%);background:radial-gradient(#fffdc9,#1af4ac);border:.26em solid #ffc41a;box-shadow:0 0 .39em white;border-radius:55%}
 .gardenChoice b{font-size:max(12px,.92em)}.gardenChoice small{font: 650 max(12px,.88em) Nunito}
 .raceBtns{display:flex;gap:.55em;position:sticky;bottom:0;z-index:1}.raceBtns button{font-size:1em;margin:0}
-.gardenJoin{margin-top:.86em;width:100%;color:#125892;text-decoration:underline}
-#countIn{position:absolute;top:48%;left:50%;translate:-50% -50%;font-size:2em;text-align:center;display:grid;justify-items:center;gap:.35em;background:#102d38eb;color:#fff5ba;border-radius:1em;padding:.81em .91em;width:max-content;max-width:90%}
+.gardenJoin{margin-top:.86em;width:100%;color:var(--ui-text);text-decoration:underline}
+#countIn{position:absolute;top:48%;left:50%;translate:-50% -50%;font-size:2em;text-align:center;display:grid;justify-items:center;gap:.35em;background:color-mix(in srgb,var(--ui-bar) 92%,transparent);color:#fff5ba;border-radius:1em;padding:.81em .91em;width:max-content;max-width:90%}
 #countIn span{font: 650 max(12px,.59em) Nunito;color:white}#countIn button{font-size:max(12px,.61em);padding:.61em .88em}
 @media(max-aspect-ratio:1/1){
  .gardenGrid{grid-template-columns:repeat(3,1fr);font-size:max(12px,.94em)}
@@ -47,11 +47,11 @@ dialog.custom10{width:min(940px,96vw);max-height:95dvh;background:#fff8ef;border
 .chooseShop button{position:relative;isolation:isolate;overflow:hidden;background:#e5613a;color:white;border-radius:1.34em;border:0;align-items:start;text-align:left;flex-direction:column;padding:1.16em .84em 1.16em 33%;gap:.46em;min-height:8.7em}
 .chooseShop button:before{content:"";position:absolute;left:-1%;top:50%;translate:0 -50%;width:34%;aspect-ratio:1;background:url(art/cook.webp) 0 0/200% 200% no-repeat;rotate:-9deg;filter:drop-shadow(.2em .35em .24em #6a040c40)}
 .chooseShop b{font-size:1.42em}.chooseShop small{font:650 1em/1.35 Nunito}
-.mirror button[data-room=photo]{top:auto;bottom:3%;background:#14796c}
+.mirror button[data-room=photo]{top:auto;bottom:3%;background:var(--ui-fill)}
 .photo10{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1em;align-items:center}
 .photo10 img{width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;max-height:60dvh;object-fit:contain;border-radius:1.4em;touch-action:auto;user-select:auto}
 .photo10>div{display:grid}.photo10 small{font: 650 max(12px,.91em) Nunito;text-align:center}
-.photo10 select{display:block;width:100%;color:#294261;background:white;border-radius:.71em;border:2px solid #bad3ef;font:750 1em Nunito}
+.photo10 select{display:block;width:100%;color:var(--ui-text);background:white;border-radius:.71em;border:2px solid var(--ui-soft-edge);font:750 1em Nunito}
 .photo10 label{min-width:0;margin:0}
 .photo10 a{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:2.7em;border-radius:.85em}
 @media(max-aspect-ratio:1/1){

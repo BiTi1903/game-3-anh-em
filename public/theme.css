@@ -1,0 +1,20 @@
+/* The shared colours of the game, the set called "Dải ngân hà". look.js writes the
+   set that the owner chose over these values, and tests/look.test.mjs keeps both
+   equal. Loaded first, so the sign-in page has them too. */
+:root{
+ --ui-bar:#33246b;
+ --ui-bar-soft:#5c357f;
+ --ui-bar-deep:#2a1e5a;
+ --ui-fill:radial-gradient(1.2px 1.2px at 9% 28%,#fffc,#fff0),radial-gradient(1px 1px at 23% 74%,#fff9,#fff0),radial-gradient(1.5px 1.5px at 41% 18%,#ffe9b8,#fff0),radial-gradient(1px 1px at 58% 62%,#fffb,#fff0),radial-gradient(1.3px 1.3px at 74% 24%,#fffd,#fff0),radial-gradient(1px 1px at 88% 78%,#ffd6f3,#fff0),linear-gradient(118deg,#2a1e5a,#33246b 42%,#8f4a97);
+ --ui-on:#fff8f2;
+ --ui-on-soft:#d2c9d4;
+ --ui-soft:#fbe8f3;
+ --ui-soft-edge:#d3c1d8;
+ --ui-soft-ink:#33246b;
+ --ui-go:#fcca68;
+ --ui-go-ink:#442807;
+ --ui-chosen:#ece7f0;
+ --ui-line:#33246b;
+ --ui-text:#33246b;
+ --ui-text-soft:#5a4d7e
+}

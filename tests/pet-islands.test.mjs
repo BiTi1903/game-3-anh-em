@@ -175,11 +175,12 @@ test('A building on a terrace stands on its top, and its pet stops in front of t
   assert.equal(footOf(rank,.4,.5),.5)
  }
 });
-test('The word book and the upgrade sheet only speak of the present level',()=>{
+test('The word book has no gaps, and the upgrade sheet compares this level with the next one only',()=>{
  const farm=gardenState({nursery:2,hatched:[1,2,3],stars:9,harvests:20,lodges:[{rank:2,start:0}]});
  const sheet=islandSheet(farm,0,islandStatus(farm,0,0),'');
  assert.match(sheet,/1 sao \/ 30 phút/);assert.match(sheet,/Cần có để lên cấp 3/);assert.match(sheet,/9\/20/);
- assert.doesNotMatch(sheet,/2 sao \/ 30|cấp 4|cấp 5/);
+ assert.match(sheet,/haven-0-2\.webp/);assert.match(sheet,/haven-0-3\.webp/);assert.match(sheet,/2 sao \/ 30 phút/);
+ assert.doesNotMatch(sheet,/haven-0-4|cấp 4|cấp 5/);
  const words=glossary(farm,2);
  for(const name of ['Sao','Hạt hiếm','Trứng ánh kim','Pet Ánh kim'])assert.ok(words.includes('<b>'+name+'</b>'));
  assert.doesNotMatch(words,/undefined|NaN/)
