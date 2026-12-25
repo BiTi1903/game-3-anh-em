@@ -1,5 +1,5 @@
-import {items} from './nest-data.js?v=87f95fef1d42';
-import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=87f95fef1d42';
+import {items} from './nest-data.js?v=22e51d991d90';
+import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=22e51d991d90';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -61,7 +61,7 @@ export function hang(it,{w,side,at,y},free=false){
 }
 export const onCeiling=it=>{it.y=Math.max(0,wallHigh-headOf(it));return it};
 // The wall square that holds a piece.
-export function wallBehind(home,it){
+function wallBehind(home,it){
  const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;
  return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
 }

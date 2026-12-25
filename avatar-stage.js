@@ -1,12 +1,12 @@
-import {showScenery} from './fashion-scenes.js?v=87f95fef1d42';
-import {present} from './frame-meter.js?v=87f95fef1d42';
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {petAction,petBounds} from './pets.js?v=87f95fef1d42';
-import {studio} from './models.js?v=87f95fef1d42';
-import {frameBudget} from './frame-budget.js?v=87f95fef1d42';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js?v=87f95fef1d42';
-import {idleSlot} from './render-idle.js?v=87f95fef1d42';
-import {arrive,interacting,whenCalm} from './calm.js?v=87f95fef1d42';
+import {showScenery} from './fashion-scenes.js?v=22e51d991d90';
+import {present} from './frame-meter.js?v=22e51d991d90';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {petAction,petBounds} from './pets.js?v=22e51d991d90';
+import {studio} from './models.js?v=22e51d991d90';
+import {frameBudget} from './frame-budget.js?v=22e51d991d90';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js?v=22e51d991d90';
+import {idleSlot} from './render-idle.js?v=22e51d991d90';
+import {arrive,interacting,whenCalm} from './calm.js?v=22e51d991d90';
 
 // One fitting room is kept ready while the lobby is on screen: a GL context,
 // linked shaders, fabrics and the worn outfit. It is built in idle time, and
@@ -66,7 +66,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
- const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,redraw:compact?undefined:render});
+ const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
  const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
  const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);

@@ -1,4 +1,4 @@
-import {hasCoreLook} from './outfit-sets.js?v=87f95fef1d42';
+import {hasCoreLook} from './outfit-sets.js?v=22e51d991d90';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([
@@ -34,7 +34,7 @@ export function fashionScene(look){
  const scene=locations.get(look?.[21]);
  if(scene&&hasCoreLook(look))return scene
 }
-export function bestFashionScene(looks){
+function bestFashionScene(looks){
  let best;
  for(const look of looks){
   const scene=fashionScene(look);

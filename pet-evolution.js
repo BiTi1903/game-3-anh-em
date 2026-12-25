@@ -1,5 +1,5 @@
-import {talent} from './pet-traits.js?v=87f95fef1d42';
-import * as T from './three.module.min.js?v=87f95fef1d42';
+import {talent} from './pet-traits.js?v=22e51d991d90';
+import * as T from './three.module.min.js?v=22e51d991d90';
 
 // Appearance grade is level minus one. Grade 10 is a permanent awakening.
 // Keep the original proportions at levels 1, 2, 6 and 9.
@@ -141,7 +141,7 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow,master
  let seal;
  if(high){
   seal=group(pet,0,id>=16?-.213:-.184,0);
-  pet.evolutionSeal=seal;
+  pet.evolutionSeal=seal;seal.userData.loose=true;
   seal.rotation.x=.13;
   ring(seal,0,0,0,.29,.005,glow(accents[id]),true,40);
   if(awakened)ring(seal,0,0,0,.358,.005,glow(gold),true,44);
@@ -156,7 +156,7 @@ export function stardust(pet,id,grade,{compact,group,ring,ball,batch,glow,master
   const heart=group(pet);
   for(const d of sides)ball(heart,.009*d,0,0,.0125,.0215,.012,0xff5480,10).rotation.z=-d*.62;
   ball(heart,-.012,.009,.011,.004,.004,.003,0xffffff,8);
-  batch(heart);heart.visible=false;return {heart,side:s}
+  batch(heart);heart.visible=false;heart.userData.loose=true;return {heart,side:s}
  });
  return (t,hop,love,p=0)=>{
   for(const {heart,side} of hearts){

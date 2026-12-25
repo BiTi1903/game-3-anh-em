@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=87f95fef1d42';
-import {frameBudget} from './frame-budget.js?v=87f95fef1d42';
-import {animatePet,petAction,petBounds} from './pets.js?v=87f95fef1d42';
-import {studio} from './models.js?v=87f95fef1d42';
-import {gait} from './locomotion.js?v=87f95fef1d42';
-import {kit} from './nest-kit.js?v=87f95fef1d42';
-import {items,openings,roofs} from './nest-data.js?v=87f95fef1d42';
-import {model,forget} from './nest-models.js?v=87f95fef1d42';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=87f95fef1d42';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=87f95fef1d42';
-import {loadClay} from './nest-sculpt.js?v=87f95fef1d42';
-import {forgetSkins,texture} from './nest-skins.js?v=87f95fef1d42';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=87f95fef1d42';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=87f95fef1d42';
-import {walkways} from './nest-walk.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=22e51d991d90';
+import {frameBudget} from './frame-budget.js?v=22e51d991d90';
+import {animatePet,petAction,petBounds} from './pets.js?v=22e51d991d90';
+import {studio} from './models.js?v=22e51d991d90';
+import {gait} from './locomotion.js?v=22e51d991d90';
+import {kit} from './nest-kit.js?v=22e51d991d90';
+import {items,openings,roofs} from './nest-data.js?v=22e51d991d90';
+import {model,forget} from './nest-models.js?v=22e51d991d90';
+import {paints,lamps,hours,surroundings} from './nest-paint.js?v=22e51d991d90';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=22e51d991d90';
+import {loadClay} from './nest-sculpt.js?v=22e51d991d90';
+import {forgetSkins,texture} from './nest-skins.js?v=22e51d991d90';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=22e51d991d90';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=22e51d991d90';
+import {walkways} from './nest-walk.js?v=22e51d991d90';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -348,6 +348,12 @@ export function nestScene(canvas,{onCamera}={}){
   }
   for(const p of herd){
    if(!step(p,1.35,dt)){
+    // Nobody stands inside somebody else for long.
+    if(t>(p.check||0)){
+     p.check=t+.8;
+     const crowd=[hero,...herd].filter(o=>o&&o!==p&&o.f===p.f);
+     if(crowd.some(o=>!o.path.length&&Math.hypot(o.x-p.x,o.z-p.z)<.6)){const q=ways().beside(p.f,p.x,p.z,crowd);p.path=q&&ways().path(p,q)?.points||[];p.wait=1+Math.random()*3}
+    }
     p.wait-=dt;
     if(p.wait<0){
      p.wait=2+Math.random()*5;

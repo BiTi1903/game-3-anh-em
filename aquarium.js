@@ -1,11 +1,11 @@
-import {serverNow} from './clock.js?v=87f95fef1d42';
-import {numbers,table} from './numbers.js?v=87f95fef1d42';
-import {dishes,bag,feedRule,loadFood,spendMeal,addFood,startBag,foodStock,countTask,getFood} from './fish-food.js?v=87f95fef1d42';
-import {activePower,fishPower} from './fish-powers.js?v=87f95fef1d42';
-import {companionMeal} from './companion.js?v=87f95fef1d42';
-import {rareEffort} from './farm-catalog.js?v=87f95fef1d42';
-import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js?v=87f95fef1d42';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=87f95fef1d42';
+import {serverNow} from './clock.js?v=22e51d991d90';
+import {numbers,table} from './numbers.js?v=22e51d991d90';
+import {dishes,bag,feedRule,loadFood,spendMeal,addFood,startBag,foodStock,countTask,getFood} from './fish-food.js?v=22e51d991d90';
+import {activePower,fishPower} from './fish-powers.js?v=22e51d991d90';
+import {companionMeal} from './companion.js?v=22e51d991d90';
+import {rareEffort} from './farm-catalog.js?v=22e51d991d90';
+import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js?v=22e51d991d90';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=22e51d991d90';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 // The table keeps plain prices and shell costs. Grades above the lowest are
@@ -180,7 +180,7 @@ export const hunger=numbers('reef.hunger',{area:'reef',title:'Cá đói'},{
  again:[50,'Ăn tiếp được khi độ no còn lại bằng',{unit:'% của viên cám mới',min:1,max:100}],
  fry:[5,'Cá cấp 1 ăn tiếp được sau',{time:'m',min:1}]
 });
-export const fullTime=f=>60000*(f?.full||60*dishes[0].hours);
+const fullTime=f=>60000*(f?.full||60*dishes[0].hours);
 // A fish takes a meal once what is left of the last one is at most half of
 // what the new one brings. So a richer grade can follow a light one at once,
 // and no meal is ever wasted. A fry at level 1 digests in minutes.
@@ -189,7 +189,7 @@ export function nextMeal(f,grade=0){
  return Math.max(f.fed,level(f)===1?Math.min(ready,f.fed+hunger.fry*60000):ready)
 }
 export const wait=(f,now=serverNow(),grade=0)=>!f.fed?0:Math.max(0,Math.ceil((nextMeal(f,grade)-now)/1000));
-export const hungerOf=(f,now=serverNow())=>f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/fullTime(f)))):
+const hungerOf=(f,now=serverNow())=>f.fed?Math.min(100,Math.max(0,Math.floor(((f.rest??now)-f.fed)*100/fullTime(f)))):
  Math.min(100,60+Math.floor(elapsed(f,now)*40/fullTime(f)));
 export function condition(t,f,now=serverNow()){
  const empty=hungerOf(f,now);

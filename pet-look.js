@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {raw} from './mesh-lod.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {raw} from './mesh-lod.js?v=22e51d991d90';
 
 // Shared face and coat of all companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.
@@ -115,6 +115,7 @@ export function gaze(kit,parent,{x=.075,y=.005,z=.15,yaw=.34,size=1,iris,light,r
   arc(kit,lid,0,0,0,.029*size,.0072*size,ink)
  }
  batch(open,true);batch(open);batch(shut);
+ open.userData.loose=shut.userData.loose=true;
  shut.visible=false;
  return closed=>{open.visible=!closed;shut.visible=closed}
 }

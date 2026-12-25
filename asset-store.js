@@ -1,11 +1,11 @@
 // Which game files are on this device, and downloading the rest ahead of use.
 // sw.js stores and checks the files. This module decides what to ask it for and
 // when. Accounts and progress are elsewhere and are never touched here.
-import {filmBytes,clearFilms} from './film-asset.js?v=87f95fef1d42';
-import {assetList} from './asset-list.js?v=87f95fef1d42';
-import {revision} from './asset-release.js?v=87f95fef1d42';
-import {calm} from './calm.js?v=87f95fef1d42';
-import {places} from './places.js?v=87f95fef1d42';
+import {filmBytes,clearFilms} from './film-asset.js?v=22e51d991d90';
+import {assetList} from './asset-list.js?v=22e51d991d90';
+import {revision} from './asset-release.js?v=22e51d991d90';
+import {calm} from './calm.js?v=22e51d991d90';
+import {places} from './places.js?v=22e51d991d90';
 
 const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',clips:'Video giới thiệu'};
 const key='anh3.assets';
@@ -112,7 +112,7 @@ function missing(){
  for(const path of single)queue.push({path});
  return queue
 }
-export async function loadAssets(){
+async function loadAssets(){
  if(phase!=='idle'||!await openAssets()||phase!=='idle')return;
  const mine=++ticket,queue=missing();
  phase='loading';problem='';tell();

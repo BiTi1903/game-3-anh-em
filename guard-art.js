@@ -1,8 +1,8 @@
-import {cols,rows,plants,field,forms} from './guard-data.js?v=87f95fef1d42';
-import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=87f95fef1d42';
-import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=87f95fef1d42';
-import {picture} from './picture.js?v=87f95fef1d42';
-import {produce} from './planters.js?v=87f95fef1d42';
+import {cols,rows,plants,field,forms} from './guard-data.js?v=22e51d991d90';
+import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=22e51d991d90';
+import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=22e51d991d90';
+import {picture} from './picture.js?v=22e51d991d90';
+import {produce} from './planters.js?v=22e51d991d90';
 // Drawing for Vườn Hộ Vệ. Every figure is painted once into its own small
 // canvas and copied afterwards, so a crowded lawn costs little more than an
 // empty one. A foe's unit is half the width of its body, feet at y=1.
@@ -197,7 +197,7 @@ const bossPaint=[
   for(const s of [-1,1])shape(c,'#ffe14d',`M${s*1.16}-.9l${s*.3} .02-${.12} .34 .3 0-.5 .66 .1-.46-.26 0Z`)}
 ];
 const wide=2*1.95,tall=4.9,midY=3.7;
-export function foeSprite(key,u,whole=true,tint=''){
+function foeSprite(key,u,whole=true,tint=''){
  const c=sheet(wide*u,tall*u),x=c.getContext('2d');
  x.scale(u,u);x.translate(wide/2,midY);
  if(typeof key==='number')bossPaint[key](x);else paint[key](x,coats[key],whole);

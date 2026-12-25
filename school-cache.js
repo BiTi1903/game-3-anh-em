@@ -1,12 +1,12 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {offscreen} from './preview-queue.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {offscreen} from './preview-queue.js?v=22e51d991d90';
 
 // Only immutable shape data crosses the worker boundary. Each renderer owns
 // its BufferGeometry, skeleton, uniforms and lifetime. No save or player IDs.
 export function schoolKey({id,form=0,mark=0,rare}){
  return [id,form,mark,rare?1:0].join('/')
 }
-export function schoolGeometry({vertices,indices}){
+function schoolGeometry({vertices,indices}){
  const data=new T.InterleavedBuffer(vertices,9),g=new T.BufferGeometry();
  for(const [i,name] of ['position','normal','color'].entries())
   g.setAttribute(name,new T.InterleavedBufferAttribute(data,3,i*3));

@@ -1,27 +1,28 @@
-export {warmSchool} from './school-cache.js?v=87f95fef1d42';
-import {tankPlan} from './reef-numbers.js?v=87f95fef1d42';
-import {serverNow} from './clock.js?v=87f95fef1d42';
-import {places} from './places.js?v=87f95fef1d42';
-import {amount} from './resources.js?v=87f95fef1d42';
-import {reefGlass} from './reef-care.js?v=87f95fef1d42';
-import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=87f95fef1d42';
-import {isOpen,lockText} from './journey.js?v=87f95fef1d42';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=87f95fef1d42';
-import {gradeName} from './grade-name.js?v=87f95fef1d42';
-import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=87f95fef1d42';
-import {changeSeason,fishAction} from './world.js?v=87f95fef1d42';
+export {warmSchool} from './school-cache.js?v=22e51d991d90';
+import {tankPlan} from './reef-numbers.js?v=22e51d991d90';
+import {serverNow} from './clock.js?v=22e51d991d90';
+import {places} from './places.js?v=22e51d991d90';
+import {amount} from './resources.js?v=22e51d991d90';
+import {money} from './format.js?v=22e51d991d90';
+import {reefGlass} from './reef-care.js?v=22e51d991d90';
+import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=22e51d991d90';
+import {isOpen,lockText} from './journey.js?v=22e51d991d90';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=22e51d991d90';
+import {gradeName} from './grade-name.js?v=22e51d991d90';
+import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=22e51d991d90';
+import {changeSeason,fishAction} from './world.js?v=22e51d991d90';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,hunger,hungerStage,fullLeft,lifeLeft,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=87f95fef1d42';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=87f95fef1d42';
-import {tankView} from './tank-view.js?v=87f95fef1d42';
-import {homeGoal} from './home-goal.js?v=87f95fef1d42';
-import {petName} from './garden-guide.js?v=87f95fef1d42';
-import {petNames} from './pet-names.js?v=87f95fef1d42';
-import {sceneSurface} from './scene-surface.js?v=87f95fef1d42';
+} from './aquarium.js?v=22e51d991d90';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=22e51d991d90';
+import {tankView} from './tank-view.js?v=22e51d991d90';
+import {homeGoal} from './home-goal.js?v=22e51d991d90';
+import {petName} from './garden-guide.js?v=22e51d991d90';
+import {petNames} from './pet-names.js?v=22e51d991d90';
+import {sceneSurface} from './scene-surface.js?v=22e51d991d90';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">'+glyph('back')+'Về</button>';
@@ -118,7 +119,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(+display.dataset.region!==tank.region)display.dataset.region=tank.region;
   const r=foodProgress(tank);
   const income=dividends(tank);
-  writeAmount('header [data-reef=pantry]>span','pearl',tank.pearls+(income.amount?' ＋':''));
+  writeAmount('header [data-reef=pantry]>span','pearl',money(tank.pearls)+(income.amount?' ＋':''));
   const clam=$('.pearlClam'),showClam=!!tank.tide&&!placing&&!display.classList.contains('reefCinema');
   if(clam.hidden===showClam)clam.hidden=!showClam;
   if(showClam){
@@ -141,7 +142,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(chip.hidden===!!goal)chip.hidden=!goal;
   if(goal){
    const owner=petName(user.petNames?.[goal.pet])||petNames[goal.pet];
-   write('.reefGoal',goal.ready?'Đủ ngọc · Về xây nhà ›':'Nhà của '+owner+' · '+goal.pearls+'/'+goal.price+' ngọc');
+   write('.reefGoal',goal.ready?'Đủ ngọc · Về xây nhà ›':'Nhà của '+owner+' · '+money(goal.pearls)+'/'+money(goal.price)+' ngọc');
    chip.classList.toggle('ready',goal.ready)
   }
   const menu=$('.dishPick'),hideMenu=observing()||!!placing;
@@ -495,7 +496,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    '<ul>'+change('book','Số cá nuôi được',limit,room)+change('clean','Số bữa trước khi bể đục',filtration(tank),filtration(next))+
    change('feed','Cám tự hồi tối đa',rationCapacity(tank.rank),rationCapacity(tank.rank+1))+
    (later?change('shop','Loài mới ở cửa hàng',0,later):'')+'</ul>'+
-   (top?'':'<div class="tankPay"><span>'+(tank.pearls<cost?'Có '+tank.pearls+', còn thiếu '+(cost-tank.pearls)+' ngọc':'Đã đủ ngọc')+
+   (top?'':'<div class="tankPay"><span>'+(tank.pearls<cost?'Có '+money(tank.pearls)+', còn thiếu '+money(cost-tank.pearls)+' ngọc':'Đã đủ ngọc')+
     '<progress value="'+Math.min(tank.pearls,cost)+'" max="'+cost+'" aria-label="Ngọc để nâng bể"></progress></span>'+
     btn('upgrade','Nâng bể '+amount('pearl',cost),0,tank.pearls<cost)+'</div>')+'</section>'
  }
@@ -539,8 +540,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const block=shelf?tank.decor.length>=12?'Bể đã đủ 12 món':'':full?'Bể đã đầy':tank.shells<shells?'Còn thiếu '+(shells-tank.shells)+' vỏ ốc':'';
   return {seen,price,name:shelf?furniture[id][0]:seen?species[id][0]:'Bí ẩn',
    picture:shelf?'<span class="reefOrnament" style="background-position:'+id%4*100/3+'% '+Math.floor(id/4)*100+'%"></span>':seen?portrait(id):mystery(id),
-   block:block||(tank.pearls<cost?'Còn thiếu '+(cost-tank.pearls)+' ngọc':''),
-   after:'Sau khi mua còn '+(tank.pearls-cost)+' ngọc'+(shells?' và '+(tank.shells-shells)+' vỏ ốc':'')}
+   block:block||(tank.pearls<cost?'Còn thiếu '+money(cost-tank.pearls)+' ngọc':''),
+   after:'Sau khi mua còn '+money(tank.pearls-cost)+' ngọc'+(shells?' và '+money(tank.shells-shells)+' vỏ ốc':'')}
  }
  // The choice is looked at first, large. Pearls leave the purse only through
  // the one button under the list, which names the fish and its price.
@@ -761,7 +762,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const before=tank.pearls;
    const helper=user.farm?.helper;
    if(fishAction(user,'income',0,helper?{helper}:{})){
-    save();tone('reward');rewardTap();if(book.open)book.close();say('+'+(tank.pearls-before)+' ngọc từ đàn cá')
+    save();tone('reward');rewardTap();if(book.open)book.close();say('+'+money(tank.pearls-before)+' ngọc từ đàn cá')
    }else tickBook();
    return
   }

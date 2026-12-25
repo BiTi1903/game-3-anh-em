@@ -1,14 +1,14 @@
-import {ic} from './art.js?v=87f95fef1d42';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=87f95fef1d42';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=87f95fef1d42';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=87f95fef1d42';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=87f95fef1d42';
-import {sets,goals} from './nest-treasure.js?v=87f95fef1d42';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=87f95fef1d42';
-import {hasTint,hasWood} from './nest-models.js?v=87f95fef1d42';
-import {petNames} from './pet-names.js?v=87f95fef1d42';
-import {places} from './places.js?v=87f95fef1d42';
-import {money,brief as short,decimal} from './format.js?v=87f95fef1d42';
+import {ic} from './art.js?v=22e51d991d90';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=22e51d991d90';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=22e51d991d90';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=22e51d991d90';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=22e51d991d90';
+import {sets,goals} from './nest-treasure.js?v=22e51d991d90';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=22e51d991d90';
+import {hasTint,hasWood} from './nest-models.js?v=22e51d991d90';
+import {petNames} from './pet-names.js?v=22e51d991d90';
+import {places} from './places.js?v=22e51d991d90';
+import {money,brief as short,decimal} from './format.js?v=22e51d991d90';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -60,7 +60,7 @@ const part=key=>'<i class="nsThumb" style="background-image:url(art/nest-build.w
 // Papers, floors and grounds share one sheet. Drawing them in the browser takes
 // a phone several seconds.
 export const skinCells=[...walls.map((_,i)=>'w'+i),...floors.map((_,i)=>'f'+i),...grounds.map((_,i)=>'g'+i)],skinAcross=12;
-export const skinArt=key=>skinCells.includes(key)?'<i class="nsSwatch" style="background-image:url(art/nest-skins.webp);'+cellAt(skinCells.indexOf(key),skinCells.length,skinAcross)+'"></i>':part(key);
+const skinArt=key=>skinCells.includes(key)?'<i class="nsSwatch" style="background-image:url(art/nest-skins.webp);'+cellAt(skinCells.indexOf(key),skinCells.length,skinAcross)+'"></i>':part(key);
 const plan=i=>'<img alt="" width="420" height="300" src="art/nest-start'+i+'.webp">';
 
 // ---- Drawer -----------------------------------------------------------------
@@ -83,7 +83,7 @@ export function card(id,{state,placed,free,chosen}){
 }
 // ---- All shelves in one sheet --------------------------------------------------
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
-export const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
+const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 export function finds({query='',sieve='',kind,job,...seen}){
  const {state,placed,coins,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
@@ -110,7 +110,7 @@ export const lessons=start=>[firstTry[start],'Vào Trang trí, chạm một chi�
 
 // ---- Kho báu ------------------------------------------------------------------
 const banner=set=>'<img class="nsBanner" alt="" width="900" height="500" loading="lazy" src="art/nest-set-'+set.id+'.webp">';
-export const goalText=q=>goals[q.goal].replace('{n}',money(q.need));
+const goalText=q=>goals[q.goal].replace('{n}',money(q.need));
 // What stands between the player and the next piece of a collection.
 const steps={kinds:'loại đồ',stars:'sao',full:'đơn 3 sao',gleam:'đồ 3 sao',skins:'mẫu',hero:'cấp nhân vật',pets:'loại Pet',fish:'loài cá',garden:'điểm vườn',guard:'màn'};
 const soon=l=>l.closed?'<span>'+icon('lock')+items[l.now.id].name+' · Nhà cấp '+l.set.level+(l.goal?' · '+money(Math.min(l.goal.at,l.goal.need))+'/'+money(l.goal.need)+' '+steps[l.goal.goal]:'')+' · '+money(items[l.now.id].price)+' vàng</span>':!l.now?icon('check')+'Đã đủ bộ':l.now.state==='gift'?icon('gift')+'Nhận quà đủ bộ':l.now.state==='open'?'Mua được: '+items[l.now.id].name:goalText(l.now)+' · '+money(l.now.at)+'/'+money(l.now.need);
@@ -119,7 +119,7 @@ export const treasury=list=>'<div class="nsSets">'+list.map(l=>'<button class="n
 // The ladder of one collection: what is owned, what can be bought now, what the
 // next piece asks for, and the shapes of those that come later.
 // Where a goal is reached. The other islands and Vườn Hộ Vệ lie outside the home.
-export const goalDoors={kinds:'Xem đồ chưa có',stars:'Mở đơn khách',full:'Mở đơn khách',gleam:'Chọn đồ để nâng',skins:'Chọn mẫu mới',pets:'Đến '+places.pets,fish:'Đến '+places.fish,garden:'Đến '+places.farm,guard:'Đến Vườn Hộ Vệ'};
+const goalDoors={kinds:'Xem đồ chưa có',stars:'Mở đơn khách',full:'Mở đơn khách',gleam:'Chọn đồ để nâng',skins:'Chọn mẫu mới',pets:'Đến '+places.pets,fish:'Đến '+places.fish,garden:'Đến '+places.farm,guard:'Đến Vườn Hộ Vệ'};
 export function collection(l,{state,placed,coins}){
  const row=(q,i)=>{
   const it=items[q.id],stock=(state.own[q.id]||0)-(placed[q.id]||0),last=i===l.list.length-1;

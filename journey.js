@@ -1,11 +1,11 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=87f95fef1d42';
-import {derive,numbers,table} from './numbers.js?v=87f95fef1d42';
-import {places} from './places.js?v=87f95fef1d42';
-import {requests} from './farm-numbers.js?v=87f95fef1d42';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=87f95fef1d42';
-import {guardPay} from './guard-pay.js?v=87f95fef1d42';
-import {nestPay} from './nest-pay.js?v=87f95fef1d42';
-import {money} from './format.js?v=87f95fef1d42';
+import {levelOf,levelProgress,exp} from './experience.js?v=22e51d991d90';
+import {derive,numbers,table} from './numbers.js?v=22e51d991d90';
+import {places} from './places.js?v=22e51d991d90';
+import {requests} from './farm-numbers.js?v=22e51d991d90';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=22e51d991d90';
+import {guardPay} from './guard-pay.js?v=22e51d991d90';
+import {nestPay} from './nest-pay.js?v=22e51d991d90';
+import {money} from './format.js?v=22e51d991d90';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -178,5 +178,5 @@ export function journeyHint(user){
  return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
 }
 // Locked doors far ahead stay out of sight. The nearest ones show their level.
-export const nearLevels=3;
+const nearLevels=3;
 export const isNear=(user,key)=>openLevel(key)<=levelOf(user.xp)+nearLevels;

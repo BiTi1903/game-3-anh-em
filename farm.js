@@ -1,22 +1,22 @@
-import {serverNow,actionTime} from './clock.js?v=87f95fef1d42';
-import {companionPath} from './companion.js?v=87f95fef1d42';
-import {trialProgress} from './pet-trials.js?v=87f95fef1d42';
-import {outing} from './island-games.js?v=87f95fef1d42';
-import {lifeTask} from './growth.js?v=87f95fef1d42';
-import {farmExp} from './experience.js?v=87f95fef1d42';
-import {recordStep,drawFor} from './activity.js?v=87f95fef1d42';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=87f95fef1d42';
-import {foodRule} from './fish-food.js?v=87f95fef1d42';
-import {shareMeals} from './meal-plan.js?v=87f95fef1d42';
+import {serverNow,actionTime} from './clock.js?v=22e51d991d90';
+import {companionPath} from './companion.js?v=22e51d991d90';
+import {trialProgress} from './pet-trials.js?v=22e51d991d90';
+import {outing} from './island-games.js?v=22e51d991d90';
+import {lifeTask} from './growth.js?v=22e51d991d90';
+import {farmExp} from './experience.js?v=22e51d991d90';
+import {recordStep,drawFor} from './activity.js?v=22e51d991d90';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=22e51d991d90';
+import {foodRule} from './fish-food.js?v=22e51d991d90';
+import {shareMeals} from './meal-plan.js?v=22e51d991d90';
 
-import {aquarium} from './aquarium.js?v=87f95fef1d42';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=87f95fef1d42';
-import {numbers,table,derive} from './numbers.js?v=87f95fef1d42';
-import {money} from './format.js?v=87f95fef1d42';
+import {aquarium} from './aquarium.js?v=22e51d991d90';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=22e51d991d90';
+import {numbers,table,derive} from './numbers.js?v=22e51d991d90';
+import {money} from './format.js?v=22e51d991d90';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=87f95fef1d42';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=22e51d991d90';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=87f95fef1d42';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=22e51d991d90';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -63,7 +63,7 @@ export function mealGain(f,id,crop){
 }
 // A meal keeps a pet full. Richer crops count as a better dish. A pet that
 // still grows may eat on while full, a grown one waits until it is hungry.
-export const petMeals=[['Ăn nhẹ',8,2],['Bữa thường',12,3],['Bữa no',18,5],['Đại tiệc',24,8]].map(([name,hours,bond])=>({name,hours,bond}));
+const petMeals=[['Ăn nhẹ',8,2],['Bữa thường',12,3],['Bữa no',18,5],['Đại tiệc',24,8]].map(([name,hours,bond])=>({name,hours,bond}));
 table('pets.meals',{area:'pets',title:'Bữa ăn của Pet',name:m=>m.name},petMeals,{hours:['No trong',{time:'h',min:1,max:240}],bond:['Thân thiết của Pet cấp 10',{max:100}]});
 export const petMeal=crop=>{
  const {grow}=crops[crop],tier=grow<5?0:grow<12?1:grow<30?2:3;
@@ -107,7 +107,7 @@ function unpackFood(f){
  if(moved){f.food+=moved;f.heldFood-=moved}
  return moved
 }
-export const restartFood=20;
+const restartFood=20;
 // Perks that add food to a harvest are paid by growing time, so a quick crop
 // cannot farm them. The remainder is kept for the next pot.
 export const quickHarvestMin=6;
@@ -308,7 +308,7 @@ export function jobTarget(f,now){
  return stocked||jobs[0]?.id||free[0]||f.hatched[0]||0
 }
 export const away=(f,k)=>f.trip?.id===k?'Thám hiểm':shiftFor(f,k)?'Làm việc':'';
-export const expansionCost=n=>land.row[n];
+const expansionCost=n=>land.row[n];
 // Store normalized island coordinates so placement survives rotation of
 // the device and island expansion. Old slots keep their perimeter positions.
 export function locationOf(b){

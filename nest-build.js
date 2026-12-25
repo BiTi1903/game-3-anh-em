@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {kit,shade} from './nest-kit.js?v=87f95fef1d42';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=87f95fef1d42';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=87f95fef1d42';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=87f95fef1d42';
-import {dress} from './nest-paint.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {kit,shade} from './nest-kit.js?v=22e51d991d90';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=22e51d991d90';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=22e51d991d90';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=22e51d991d90';
+import {dress} from './nest-paint.js?v=22e51d991d90';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -85,7 +85,7 @@ function frame(k,o,high){
 }
 // Leaves hang on their left side, so that they can swing open for a visitor.
 const leaves=new Map();
-export function doorLeaf(o){
+function doorLeaf(o){
  if(leaves.has(o))return leaves.get(o);
  const {form,color}=openings[o],k=kit(5);
  if(bare(form))return null;
@@ -232,7 +232,7 @@ function roofMaterial(style,color,low){
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 // Squares that need a roof: indoors, with no floor above them.
-export function roofCells(home,f,rooms){
+function roofCells(home,f,rooms){
  const above=home.floors[f+1]?.tiles,out=[];
  for(const r of rooms.list)if(r.inside)for(const [x,z] of r.cells)if(home.floors[f].tiles.has(cell(x,z))&&!above?.has(cell(x,z)))out.push([x,z]);
  return out

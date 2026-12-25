@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {compactSurface,raw} from './mesh-lod.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {compactSurface,raw} from './mesh-lod.js?v=22e51d991d90';
 
 // A batch shares only the owning studio's material pool. No renderer or scene globals.
 export function meshBatch({compact,materials,mesh,cached,satinSpec}){
@@ -20,27 +20,30 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
  // and the glowing ones another. The node that carried a part is now the bone
  // moving its vertices, so walking and gestures turn the same joints as before.
  // The renderer without WebGL cannot do this and keeps the separate parts.
- function joinRig(root,skip,extent){
+ // `looks` names the materials to join and what each one becomes. Without it
+ // every plain part is joined. Nodes marked `loose` come and go, so they stay.
+ function joinRig(root,skip,extent,looks){
   root.updateWorldMatrix(true,true);
-  const bones=[],order=new Map(),lit=new Map(),glowing=new Map();
+  const bones=[],order=new Map(),bodies=new Map();
   const bone=node=>{
    if(!order.has(node)){order.set(node,bones.length);bones.push(node)}
    return order.get(node)
   };
   (function visit(node){
-   if(node===skip||node.name==='pet'||node.name==='sparkles')return;
+   if(node===skip||node!==root&&node.name==='pet'||node.name==='sparkles'||node.userData.loose||!node.visible)return;
    const m=node.material;
-   if(node.isMesh&&!node.children.length&&!m.map&&!m.transparent&&m.side===T.FrontSide&&!m.flatShading){
+   if(node.isMesh&&!node.children.length&&(!looks||looks.has(m))&&node.name!=='stardust'&&!m.map&&!m.transparent&&m.side===T.FrontSide&&!m.flatShading){
     const rings=node.userData.rings;
     if(rings)bendWeights(node,rings,bone);
-    (m.isMeshBasicMaterial?glowing:lit).set(node,rings?-1:bone(node.parent))
+    const look=looks?.get(m)||(m.isMeshBasicMaterial?rigGlow():rigLook());
+    if(!bodies.has(look))bodies.set(look,new Map());
+    bodies.get(look).set(node,rings?-1:bone(node.parent))
    }
    for(const child of node.children)visit(child)
   })(root);
   if(!bones.length)return;
   const inverse=root.matrixWorld.clone().invert(),skeleton=new T.Skeleton(bones);
-  for(const [bindings,look] of [[lit,rigLook()],[glowing,rigGlow()]]){
-   if(!bindings.size)continue;
+  for(const [look,bindings] of bodies){
    const body=new T.SkinnedMesh(packParts(root,inverse,[...bindings.keys()],{bindings}),look);
    root.add(body);body.bind(skeleton,root.matrixWorld);
    // Arms reach further than in the pose they were packed in.
@@ -189,5 +192,5 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
   if(unlit===true)return mesh(p,b,unlitLook(),0,0,0);
   mesh(proxy||p,b,batchLook(),0,0,0)
  }
- return {batch,snapshot,bindParts,joinRig,rigProbe,batchLook,unlitLook}
+ return {batch,snapshot,bindParts,joinRig,rigProbe,rigLook,rigGlow,batchLook,unlitLook}
 }

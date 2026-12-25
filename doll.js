@@ -1,23 +1,23 @@
-import {stage,fittingRoom,closeRoom} from './avatar-stage.js?v=87f95fef1d42';
+import {stage,fittingRoom,closeRoom} from './avatar-stage.js?v=22e51d991d90';
 export {stage};
-import {site} from './site.js?v=87f95fef1d42';
-import {afterPaint} from './after-paint.js?v=87f95fef1d42';
-import {slotRail,railEdges} from './slot-rail.js?v=87f95fef1d42';
-import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=87f95fef1d42';
-import {confirmPurchase} from './purchase.js?v=87f95fef1d42';
-import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=87f95fef1d42';
-import {initialLook} from './player.js?v=87f95fef1d42';
-import {suggestions,recover} from './collection.js?v=87f95fef1d42';
-import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=87f95fef1d42';
-import {symbol} from './symbols.js?v=87f95fef1d42';
-import {items,selected,choose,access} from './wardrobe.js?v=87f95fef1d42';
-import {glyph} from './scene-ui.js?v=87f95fef1d42';
-import {ic,names} from './art.js?v=87f95fef1d42';
+import {site} from './site.js?v=22e51d991d90';
+import {afterPaint} from './after-paint.js?v=22e51d991d90';
+import {slotRail,railEdges} from './slot-rail.js?v=22e51d991d90';
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=22e51d991d90';
+import {confirmPurchase} from './purchase.js?v=22e51d991d90';
+import {tiers,tierOfSet,setCount,outfitSet,buySet,matchingSet} from './outfit-sets.js?v=22e51d991d90';
+import {initialLook} from './player.js?v=22e51d991d90';
+import {suggestions,recover} from './collection.js?v=22e51d991d90';
+import {options,fits,radiant,lookFor,outfitOrder,priceOf} from './closet.js?v=22e51d991d90';
+import {symbol} from './symbols.js?v=22e51d991d90';
+import {items,selected,choose,access} from './wardrobe.js?v=22e51d991d90';
+import {glyph} from './scene-ui.js?v=22e51d991d90';
+import {ic,names} from './art.js?v=22e51d991d90';
 
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
-import {offscreen,previewQueue} from './preview-queue.js?v=87f95fef1d42';
-import {money} from './format.js?v=87f95fef1d42';
+import {offscreen,previewQueue} from './preview-queue.js?v=22e51d991d90';
+import {money} from './format.js?v=22e51d991d90';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -56,7 +56,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=87f95fef1d42');
+   const {handRoom}=await import('./hand-room.js?v=22e51d991d90');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,store,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -593,7 +593,7 @@ export function dressing({section='closet',target,quests,user,refresh,panel,clos
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=87f95fef1d42').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=22e51d991d90').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='category'||k==='slot'){

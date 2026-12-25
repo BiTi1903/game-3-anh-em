@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=87f95fef1d42';
-import {clay} from './nest-sculpt.js?v=87f95fef1d42';
+import * as T from './three.module.min.js?v=22e51d991d90';
+import {clay} from './nest-sculpt.js?v=22e51d991d90';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.
@@ -24,7 +24,10 @@ const layer=()=>({solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[
 export function kit(seed=7,quality=1){
  const still=layer(),parts=[];let sets=still,wait=false;
  let m=new T.Matrix4(),now,dye=[1,1,1],feel=looks.matte,roll=seed;
- const seg=n=>n<8?n:Math.max(6,Math.round(n*quality));
+ // A weak phone also gets simpler small parts: petals, stems and leaves are
+ // most of a flower bed.
+ const lite=quality<1,few=(n,least)=>lite?Math.max(least,Math.round(n*quality)):n;
+ const seg=n=>n<6?n:few(n,5);
  const rnd=()=>(roll=(roll*16807)%2147483647)/2147483647;
  function ink(c){
   const [hex,look='matte']=Array.isArray(c)?c:[c];
@@ -65,7 +68,8 @@ export function kit(seed=7,quality=1){
  function rings(x,y,z,list,c,s=18,flat=1){
   const base=ink(c),N=seg(s);
   for(const [r,h,o,u] of list)for(let i=0;i<=N;i++){const a=i/N*tau,sx=Math.sin(a),sz=Math.cos(a);put(x+sx*r,y+h,z+sz*r*flat,sx*o,u,sz*o/flat)}
-  for(let j=0;j<list.length-1;j++)for(let i=0;i<N;i++){const a=base+j*(N+1)+i;now.idx.push(a,a+1,a+N+2,a,a+N+2,a+N+1)}
+  // A ring without a radius is one point: half of its triangles would be empty.
+  for(let j=0;j<list.length-1;j++)for(let i=0;i<N;i++){const a=base+j*(N+1)+i;if(list[j][0])now.idx.push(a,a+1,a+N+2);if(list[j+1][0])now.idx.push(a,a+N+2,a+N+1)}
  }
  function cyl(x,y,z,r,h,c,{top=r,s=16,b=.012,flat=1}={}){
   const lean=Math.atan2(r-top,h),o=Math.cos(lean),u=Math.sin(lean),e=Math.min(b,h*.4,r*.5,Math.max(.002,top*.5));
@@ -83,10 +87,11 @@ export function kit(seed=7,quality=1){
   const line=new T.CatmullRomCurve3(outline.map(([r,h])=>new T.Vector3(r,h,0)),false,'centripetal'),p=new T.Vector3(),m2=(outline.length-1)*Math.max(2,Math.round(n*quality));
   lathe(x,y,z,Array.from({length:m2+1},(_,i)=>{line.getPoint(i/m2,p);return [Math.max(0,p.x),p.y]}),c,s,flat)
  }
- // The triangles between rows of points laid out M by N.
- function facets(base,M,N){for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=base+j*(N+1)+i;now.idx.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}}
+ // The triangles between rows of points laid out M by N. The first and the last
+ // row are one point each.
+ function facets(base,M,N){for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=base+j*(N+1)+i;if(j)now.idx.push(k,k+1,k+N+2);if(j<M-1)now.idx.push(k,k+N+2,k+N+1)}}
  function ball(x,y,z,a,b,d,c,s=14){
-  const base=ink(c),N=seg(s),M=Math.max(4,Math.round(N*.6));
+  const base=ink(c),N=seg(s),M=Math.max(lite?3:4,Math.round(N*.6));
   for(let j=0;j<=M;j++){const t=j/M*Math.PI,r=Math.sin(t),h=-Math.cos(t);for(let i=0;i<=N;i++){const p=i/N*tau,sx=Math.sin(p)*r,sz=Math.cos(p)*r;put(x+sx*a,y+h*b,z+sz*d,sx/a,h/b,sz/d)}}
   facets(base,M,N)
  }
@@ -108,7 +113,7 @@ export function kit(seed=7,quality=1){
   cyl(0,0,0,r,l,c,{top,s,b:.004});m=old
  }
  function tube(points,r,c,{steps=14,s=8,end=r}={}){
-  const base=ink(c),line=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),N=seg(s),M=steps,f=line.computeFrenetFrames(M,false),p=new T.Vector3();
+  const base=ink(c),line=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),N=seg(s),M=few(steps,3),f=line.computeFrenetFrames(M,false),p=new T.Vector3();
   for(let j=0;j<=M;j++){
    line.getPointAt(j/M,p);const {x,y,z}=p,a=f.normals[j],b=f.binormals[j],k=r+(end-r)*j/M;
    for(let i=0;i<=N;i++){const t=i/N*tau,sn=Math.sin(t),cs=-Math.cos(t),nx=cs*a.x+sn*b.x,ny=cs*a.y+sn*b.y,nz=cs*a.z+sn*b.z;put(x+nx*k,y+ny*k,z+nz*k,nx,ny,nz)}
@@ -133,7 +138,7 @@ export function kit(seed=7,quality=1){
  function poly(points,z,c){const base=ink(c);for(const [x,y] of points)put(x,y,z,0,0,1);for(let i=1;i<points.length-1;i++)now.idx.push(base,base+i,base+i+1)}
  function dot(x,y,z,r,c,s=16,ry=r){poly(Array.from({length:seg(s)},(_,i)=>[x-Math.sin(i/seg(s)*tau)*r,y+Math.cos(i/seg(s)*tau)*ry]),z,c)}
  function hoop(x,y,z,r,t,c,{s=22,lie=false,arc=tau,from=0}={}){
-  const base=ink(c),N=seg(s),M=7;
+  const base=ink(c),N=seg(s),M=lite?5:7;
   for(let i=0;i<=N;i++){
    const a=from+i/N*arc,sa=Math.sin(a),ca=Math.cos(a);
    for(let j=0;j<=M;j++){const b=j/M*tau,o=Math.cos(b),u=Math.sin(b),k=r+t*o;lie?put(x+k*sa,y+t*u,z+k*ca,o*sa,u,o*ca):put(x+k*sa,y+k*ca,z-t*u,o*sa,o*ca,-u)}
@@ -156,7 +161,7 @@ export function kit(seed=7,quality=1){
  }
  // A leaf with a fold, seen from both sides.
  function leaf(x,y,z,len,wide,ry,lift,c,bend=.5){
-  const pts=5,rows=[];
+  const pts=lite?3:5,rows=[];
   at(x,y,z,{ry},()=>{
    for(const side of [1,-1]){
     const base=ink(c);

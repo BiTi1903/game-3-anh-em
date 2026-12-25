@@ -1,15 +1,15 @@
-import {serverNow} from './clock.js?v=87f95fef1d42';
-import {amount as resource} from './resources.js?v=87f95fef1d42';
-import {art,farmIcon} from './farm-art.js?v=87f95fef1d42';
-import {time,timer,span,button} from './farm-controls.js?v=87f95fef1d42';
-import {eggName} from './discoveries.js?v=87f95fef1d42';
-import {glyph} from './scene-ui.js?v=87f95fef1d42';
-import {outings} from './island-games.js?v=87f95fef1d42';
-import {traits,petDiet,accessories,bonds} from './pet-traits.js?v=87f95fef1d42';
+import {serverNow} from './clock.js?v=22e51d991d90';
+import {amount as resource} from './resources.js?v=22e51d991d90';
+import {art,farmIcon} from './farm-art.js?v=22e51d991d90';
+import {time,timer,span,button} from './farm-controls.js?v=22e51d991d90';
+import {eggName} from './discoveries.js?v=22e51d991d90';
+import {glyph} from './scene-ui.js?v=22e51d991d90';
+import {outings} from './island-games.js?v=22e51d991d90';
+import {traits,petDiet,accessories,bonds} from './pet-traits.js?v=22e51d991d90';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,bondStep,
- crops,gates,points,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay,heldFood,larderRoom} from './farm.js?v=87f95fef1d42';
+ crops,gates,points,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay,heldFood,larderRoom} from './farm.js?v=22e51d991d90';
 
-export function completedJobs(jobs,now){
+function completedJobs(jobs,now){
  let count=0;
  for(const job of jobs)if(job.ready<=now)count++;
  return count
@@ -56,7 +56,7 @@ export function hungerTag(f,k,now=serverNow()){
  return stage?'<i class="hungerTag" data-stage="'+stage+'">'+(stage===2?'Đói lả':'Đói')+'</i>':''
 }
 // What being hungry means right now, or how long the last meal lasts.
-export function hungerLine(f,k,now=serverNow()){
+function hungerLine(f,k,now=serverNow()){
  const until=petFullUntil(f,k),stage=petStage(f,k,now);
  if(!until||away(f,k))return '';
  return '<p class="petHunger" data-stage="'+stage+'">'+(stage===2?'<b>Đói lả</b> · Cho ăn một bữa là đi làm lại được':

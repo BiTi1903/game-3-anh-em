@@ -1,11 +1,11 @@
-import {numbers,derive} from './numbers.js?v=87f95fef1d42';
-import {mazeLevels} from './arena-config.js?v=87f95fef1d42';
+import {numbers,derive} from './numbers.js?v=22e51d991d90';
+import {mazeLevels} from './arena-config.js?v=22e51d991d90';
 // A room code and level uniquely determine the paths and the opening in the boundary.
 // Levels no longer in the picker stay in this table: saves count them, and races
 // derive their layout from its length, which every client in a race must share.
 export const sizes=[11,15,19,21,21,23,23,25,25,27,29,31];
-export const hardRaceLevel=3;
-export function variant(code){
+const hardRaceLevel=3;
+function variant(code){
  let hash=0;
  for(const c of String(code))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
  return 4+hash%(sizes.length-3)

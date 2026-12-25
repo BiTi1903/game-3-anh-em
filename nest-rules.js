@@ -1,6 +1,6 @@
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=87f95fef1d42';
-import {vipAllowed} from './nest-vip.js?v=87f95fef1d42';
-import {fairLadder,isPrize} from './nest-ladder.js?v=87f95fef1d42';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=22e51d991d90';
+import {vipAllowed} from './nest-vip.js?v=22e51d991d90';
+import {fairLadder,isPrize} from './nest-ladder.js?v=22e51d991d90';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -115,7 +115,7 @@ export function covers(it,x,z,grow=0){
  return Math.abs(dx*c-dz*s)<=w&&Math.abs(dx*s+dz*c)<=d
 }
 // The three squares above a staircase stay open.
-export function stairCells(it){
+function stairCells(it){
  const a=Math.round(it.r/90)%4,out=[],[dx,dz]=[[0,1],[1,0],[0,-1],[-1,0]][a];
  for(const t of [-1,0,1])out.push([Math.floor(it.x+dx*t),Math.floor(it.z+dz*t)]);
  return out

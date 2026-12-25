@@ -1,15 +1,15 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=87f95fef1d42';
-import {gameDate} from './clock.js?v=87f95fef1d42';
-import {photoURL,releasePhoto} from './photo-export.js?v=87f95fef1d42';
-import {petNames} from './pet-names.js?v=87f95fef1d42';
-import {items,levels,jobs,nestPay} from './nest-data.js?v=87f95fef1d42';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=87f95fef1d42';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=87f95fef1d42';
-import {ranks,rankOpen} from './nest-vip.js?v=87f95fef1d42';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=87f95fef1d42';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=87f95fef1d42';
-import * as view from './nest-view.js?v=87f95fef1d42';
-import {nestScene} from './nest-scene.js?v=87f95fef1d42';
+import {knownFriends,rememberFriend} from './known-friends.js?v=22e51d991d90';
+import {gameDate} from './clock.js?v=22e51d991d90';
+import {photoURL,releasePhoto} from './photo-export.js?v=22e51d991d90';
+import {petNames} from './pet-names.js?v=22e51d991d90';
+import {items,levels,jobs,nestPay} from './nest-data.js?v=22e51d991d90';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=22e51d991d90';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=22e51d991d90';
+import {ranks,rankOpen} from './nest-vip.js?v=22e51d991d90';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=22e51d991d90';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=22e51d991d90';
+import * as view from './nest-view.js?v=22e51d991d90';
+import {nestScene} from './nest-scene.js?v=22e51d991d90';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -214,14 +214,16 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   for(const w of home.floors[0].walls.values()){
    if(!isDoor(w))continue;
    const [bx,bz,ax,az]=[w.x+.5,w.z+.5,w.d?w.x-.5:w.x+.5,w.d?w.z+.5:w.z-.5],b=rooms.at(bx,bz)?.inside,a=rooms.at(ax,az)?.inside;
-   if(a!==b&&(!at||w.z>at.w.z))at={w,x:(w.d?w.x:w.x+.5)+(w.d?(b?1:-1)*1.1:0),z:(w.d?w.z+.5:w.z)+(w.d?0:(b?1:-1)*1.1)}
+   if(a!==b&&(!at||w.z>at.w.z))at={w,x:(w.d?w.x:w.x+.5)+(w.d?(b?1:-1)*1.8:0),z:(w.d?w.z+.5:w.z)+(w.d?0:(b?1:-1)*1.8)}
   }
   const spot=scene.ways().reach(0,at?.x??0,at?.z??lotOf(level).d/2);if(spot)put(spot)
  }
  function put(spot){
   const h=scene.hero;if(!h)return;if(h.rest)scene.stand();
   h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(home,spot.f,spot.x,spot.z)});
-  scene.herd.forEach((p,i)=>{const q=scene.ways().reach(spot.f,spot.x+(i-1)*.7,spot.z+.5)||spot;Object.assign(p,{f:spot.f,x:q.x,z:q.z,y:h.y,path:[]})})
+  // Each pet gets a place of its own beside the player, not one heap in the doorway.
+  const taken=[spot];
+  for(const p of scene.herd){const q=scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y:h.y,path:[]})}
  }
  let onFloor=0;
  // The view climbs the stairs with the player.

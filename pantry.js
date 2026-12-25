@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=87f95fef1d42';
-import {kitchenPay} from './battle-rewards.js?v=87f95fef1d42';
+import {numbers} from './numbers.js?v=22e51d991d90';
+import {kitchenPay} from './battle-rewards.js?v=22e51d991d90';
 const kitchenTime=numbers('games.kitchenTime',{area:'games',title:'Bếp · Khách'},{
  first:[3500,'Khách đầu tiên tới cách nhau',{time:'ms'}],eat:[6000,'Khách ăn trong',{time:'ms'}],next:[5500,'Khách mới tới sau',{time:'ms'}]
 });
@@ -98,7 +98,7 @@ function validLayout(a){
  for(const i of reached)for(const j of [i-9,i+9,i-1,i+1])if(a[j]==='.'&&Math.abs(j%9-i%9)<=1)reached.add(j);
  return a.every((k,i)=>k==='.'?reached.has(i):k==='plant'||[i-9,i+9,i-1,i+1].some(j=>reached.has(j)&&Math.abs(j%9-i%9)<=1))
 }
-export function dishRadius(o){
+function dishRadius(o){
  if(o.kind==='cup')return [.115,.126,.104][o.style]||.115;
  if(o.kind==='pizza'||o.kind==='cake')return (o.size||30)/100;
  return .072

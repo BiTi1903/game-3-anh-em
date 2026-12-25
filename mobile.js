@@ -1,6 +1,6 @@
-import {symbol} from './symbols.js?v=87f95fef1d42';
-import {glyph} from './scene-ui.js?v=87f95fef1d42';
-export const androidApp=/Anh3Android\//.test(navigator.userAgent);
+import {symbol} from './symbols.js?v=22e51d991d90';
+import {glyph} from './scene-ui.js?v=22e51d991d90';
+const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isMobile=apple||/Android|Mobile|Mobi/i.test(navigator.userAgent);
