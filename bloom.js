@@ -1,14 +1,14 @@
-import {present} from './frame-meter.js?v=2c911f3165f5';
-import {pickups,effects} from './bloom-items.js?v=2c911f3165f5';
-export {guide} from './bloom-items.js?v=2c911f3165f5';
-export {newSeed} from './bloom-rules.js?v=2c911f3165f5';
-import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=2c911f3165f5';
-import {portrait3d} from './doll.js?v=2c911f3165f5';
-import {offscreen} from './preview-queue.js?v=2c911f3165f5';
-import {frameBudget} from './frame-budget.js?v=2c911f3165f5';
-import {highRefreshCap} from './render.js?v=2c911f3165f5';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=2c911f3165f5';
-import {decimal} from './format.js?v=2c911f3165f5';
+import {present} from './frame-meter.js?v=3e38f317e5d8';
+import {pickups,effects} from './bloom-items.js?v=3e38f317e5d8';
+export {guide} from './bloom-items.js?v=3e38f317e5d8';
+export {newSeed} from './bloom-rules.js?v=3e38f317e5d8';
+import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=3e38f317e5d8';
+import {portrait3d} from './doll.js?v=3e38f317e5d8';
+import {offscreen} from './preview-queue.js?v=3e38f317e5d8';
+import {frameBudget} from './frame-budget.js?v=3e38f317e5d8';
+import {highRefreshCap} from './render.js?v=3e38f317e5d8';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=3e38f317e5d8';
+import {decimal} from './format.js?v=3e38f317e5d8';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -206,7 +206,7 @@ export function bloomGame(){
    }
   }
   const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let oldPower='';
+  let oldPower='',burning=0,hearts=null;
   const confetti=[];
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
@@ -317,12 +317,17 @@ export function bloomGame(){
     for(let j=0;j<lives;j++)tile(ctx,u+(j-lives/2)*k*.42+1,labelY+18,k*.42-2,4,2,j<p.hp?colors[p.id]:'#4b324c')
    }
    const self=g.p.find(p=>p.id===me),seconds=Math.ceil(g.time/1000);
+   if(g.flames.length>burning)tone('fx:blast');
+   burning=g.flames.length;
+   if(hearts!==null&&self&&self.hp<hearts)tone('fx:hurt');
+   hearts=self?.hp??null;
    if(self?.hp){
     const active=Object.keys(effects).filter(key=>self[key]);
     const power=[self.range,self.cap,...active].join();
     if(!reduce&&oldPower&&power!==oldPower){
      for(let i=0;i<12;i++)confetti.push({at:now,x:x(self.cell),y:y(self.cell),a:i*.524})
     }
+    if(oldPower&&power!==oldPower)tone('fx:power');
     oldPower=power;
     while(confetti.length&&now-confetti[0].at>540)confetti.shift();
     for(const q of confetti){

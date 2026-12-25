@@ -1,24 +1,24 @@
-import * as T from './three.module.min.js?v=2c911f3165f5';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=2c911f3165f5';
-import {frameBudget} from './frame-budget.js?v=2c911f3165f5';
-import {animatePet,petAction,petBounds} from './pets.js?v=2c911f3165f5';
-import {studio} from './models.js?v=2c911f3165f5';
-import {gait} from './locomotion.js?v=2c911f3165f5';
-import {kit} from './nest-kit.js?v=2c911f3165f5';
-import {items,openings,roofs} from './nest-data.js?v=2c911f3165f5';
-import {model,forget} from './nest-models.js?v=2c911f3165f5';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=2c911f3165f5';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=2c911f3165f5';
-import {loadClay} from './nest-sculpt.js?v=2c911f3165f5';
-import {forgetSkins,texture} from './nest-skins.js?v=2c911f3165f5';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=2c911f3165f5';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=2c911f3165f5';
-import {walkways} from './nest-walk.js?v=2c911f3165f5';
-import {playground} from './nest-play.js?v=2c911f3165f5';
+import * as T from './three.module.min.js?v=3e38f317e5d8';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=3e38f317e5d8';
+import {frameBudget} from './frame-budget.js?v=3e38f317e5d8';
+import {animatePet,petAction,petBounds} from './pets.js?v=3e38f317e5d8';
+import {studio} from './models.js?v=3e38f317e5d8';
+import {gait} from './locomotion.js?v=3e38f317e5d8';
+import {kit} from './nest-kit.js?v=3e38f317e5d8';
+import {items,openings,roofs} from './nest-data.js?v=3e38f317e5d8';
+import {model,forget} from './nest-models.js?v=3e38f317e5d8';
+import {paints,lamps,hours,surroundings} from './nest-paint.js?v=3e38f317e5d8';
+import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=3e38f317e5d8';
+import {loadClay} from './nest-sculpt.js?v=3e38f317e5d8';
+import {forgetSkins,texture} from './nest-skins.js?v=3e38f317e5d8';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=3e38f317e5d8';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=3e38f317e5d8';
+import {walkways} from './nest-walk.js?v=3e38f317e5d8';
+import {playground} from './nest-play.js?v=3e38f317e5d8';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
-export function nestScene(canvas,{onCamera,onPlay}={}){
+export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
@@ -191,7 +191,7 @@ export function nestScene(canvas,{onCamera,onPlay}={}){
   });p.needsUpdate=true
  }
  function setHour(name){
-  hour=Object.hasOwn(hours,name)?name:'sang';const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
+  hour=Object.hasOwn(hours,name)?name:'sang';onHour?.(hour);const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
   paintSky.addColorStop(0,css(h.sky));paintSky.addColorStop(.75,css(h.low));paintSky.addColorStop(1,css(h.low));g.fillStyle=paintSky;g.fillRect(0,0,8,256);
   if(cpu)scene.background=new T.Color(h.low).lerp(new T.Color(h.sky),.4);
   else{skyTexture?.dispose();skyTexture=texture(backdrop);skyTexture.wrapS=skyTexture.wrapT=T.ClampToEdgeWrapping;scene.background=skyTexture}

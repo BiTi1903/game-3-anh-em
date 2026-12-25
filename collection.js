@@ -1,6 +1,6 @@
-import {matchingSet,outfitSet} from './outfit-sets.js?v=2c911f3165f5';
-import {access,items,choose,selected} from './wardrobe.js?v=2c911f3165f5';
-import {lookFor,options} from './closet.js?v=2c911f3165f5';
+import {matchingSet,outfitSet} from './outfit-sets.js?v=3e38f317e5d8';
+import {access,items,choose,selected} from './wardrobe.js?v=3e38f317e5d8';
+import {lookFor,options} from './closet.js?v=3e38f317e5d8';
 
 export function recover(user,base,raw){
  const previous=lookFor(user.hero,raw);

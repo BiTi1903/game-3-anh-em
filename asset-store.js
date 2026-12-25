@@ -1,13 +1,13 @@
 // Which game files are on this device, and downloading the rest ahead of use.
 // sw.js stores and checks the files. This module decides what to ask it for and
 // when. Accounts and progress are elsewhere and are never touched here.
-import {filmBytes,clearFilms} from './film-asset.js?v=2c911f3165f5';
-import {assetList} from './asset-list.js?v=2c911f3165f5';
-import {revision} from './asset-release.js?v=2c911f3165f5';
-import {calm} from './calm.js?v=2c911f3165f5';
-import {places} from './places.js?v=2c911f3165f5';
+import {filmBytes,clearFilms} from './film-asset.js?v=3e38f317e5d8';
+import {assetList} from './asset-list.js?v=3e38f317e5d8';
+import {revision} from './asset-release.js?v=3e38f317e5d8';
+import {calm} from './calm.js?v=3e38f317e5d8';
+import {places} from './places.js?v=3e38f317e5d8';
 
-const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',clips:'Video giới thiệu'};
+const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',sound:'Âm thanh',clips:'Video giới thiệu'};
 const key='anh3.assets';
 // asked: the first download screen was answered. on: keep this device complete,
 // also after an update. hd: include the detail that only large screens load.

@@ -1,19 +1,19 @@
-import {mazeReward} from './battle-rewards.js?v=2c911f3165f5';
-import {present} from './frame-meter.js?v=2c911f3165f5';
-import {nightScore} from './score.js?v=2c911f3165f5';
-import {spread,prepareGpu} from './steps.js?v=2c911f3165f5';
-import {frameBudget} from './frame-budget.js?v=2c911f3165f5';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=2c911f3165f5';
-import * as T from './three.module.min.js?v=2c911f3165f5';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=2c911f3165f5';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=2c911f3165f5';
-import {mazeActions} from './maze-actions.js?v=2c911f3165f5';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=2c911f3165f5';
-import {hands} from './hands.js?v=2c911f3165f5';
-import {ic} from './art.js?v=2c911f3165f5';
-import {clay,grade,place} from './clay.js?v=2c911f3165f5';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=2c911f3165f5';
-import {decimal} from './format.js?v=2c911f3165f5';
+import {mazeReward} from './battle-rewards.js?v=3e38f317e5d8';
+import {present} from './frame-meter.js?v=3e38f317e5d8';
+import {nightScore} from './score.js?v=3e38f317e5d8';
+import {spread,prepareGpu} from './steps.js?v=3e38f317e5d8';
+import {frameBudget} from './frame-budget.js?v=3e38f317e5d8';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=3e38f317e5d8';
+import * as T from './three.module.min.js?v=3e38f317e5d8';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=3e38f317e5d8';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=3e38f317e5d8';
+import {mazeActions} from './maze-actions.js?v=3e38f317e5d8';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=3e38f317e5d8';
+import {hands} from './hands.js?v=3e38f317e5d8';
+import {ic} from './art.js?v=3e38f317e5d8';
+import {clay,grade,place} from './clay.js?v=3e38f317e5d8';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=3e38f317e5d8';
+import {decimal} from './format.js?v=3e38f317e5d8';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -444,7 +444,8 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    if(dist>.08){
     const speed=dt*1.916/Math.max(.55,dist);
     world.walk(p,(side*Math.cos(p.yaw)-forward*Math.sin(p.yaw))*speed,-(forward*Math.cos(p.yaw)+side*Math.sin(p.yaw))*speed);
-    bob+=dt*11
+    const paces=Math.floor(bob/pi);bob+=dt*11;
+    if(Math.floor(bob/pi)!==paces)tone('fx:step')
    }
    if(!race)elapsed=start?t-start:0;
    if(world.escaped(p)){

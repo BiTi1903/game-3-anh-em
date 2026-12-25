@@ -1,8 +1,8 @@
-import {turnMs,showClock} from './turn-clock.js?v=2c911f3165f5';
-import {tableExp} from './experience.js?v=2c911f3165f5';
-import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=2c911f3165f5';
-import {request} from './duels.js?v=2c911f3165f5';
-import {kickButton,sure} from './kick.js?v=2c911f3165f5';
+import {turnMs,showClock} from './turn-clock.js?v=3e38f317e5d8';
+import {tableExp} from './experience.js?v=3e38f317e5d8';
+import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=3e38f317e5d8';
+import {request} from './duels.js?v=3e38f317e5d8';
+import {kickButton,sure} from './kick.js?v=3e38f317e5d8';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';
@@ -136,7 +136,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
     g=state;
     if(!previous||previous.players.length!==g.players.length||g.playing!==previous.playing)tableChanged();
     selected=previous?.playing&&previous.winner==null&&previous.turn!==g.me?selected.filter(c=>g.hand.includes(c)):[];
-    if(g.me===g.turn&&previous?.turn!==g.me)tone(650,.1,890);
+    if(g.me===g.turn&&previous?.turn!==g.me)tone('fx:ready');
     if(previous?.playing&&previous.winner==null&&g.winner!=null)tableExp(user,save,g.winner===g.me,toast);
     if(previous?.playing&&!g.playing)toast('Có người rời bàn. Hãy chia lại bài.');
     render(true)

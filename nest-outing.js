@@ -1,7 +1,8 @@
-import {items} from './nest-data.js?v=2c911f3165f5';
-import {footprint} from './nest-rules.js?v=2c911f3165f5';
-import {canRide,canAct,verbOf,rides} from './nest-play.js?v=2c911f3165f5';
-import {icon} from './nest-view.js?v=2c911f3165f5';
+import {items} from './nest-data.js?v=3e38f317e5d8';
+import {footprint} from './nest-rules.js?v=3e38f317e5d8';
+import {canRide,canAct,verbOf,rides} from './nest-play.js?v=3e38f317e5d8';
+import {icon} from './nest-view.js?v=3e38f317e5d8';
+import {startOf,hornOf} from './nest-acts.js?v=3e38f317e5d8';
 // The buttons of a stroll through the yard: one that offers the vehicle or the
 // swing beside the player, and a stick, a horn and a way to get off again.
 export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';
@@ -29,7 +30,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started}){
  }
  function use(it){
   if(!scene.use(it,()=>{
-   near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?'nest:start':'dress');
+   near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out};
    if(r){scene.goal.dist=Math.max(dist,r.fly?24:13);if(r.fly){scene.set({out:true});scene.goal.pitch=.5}}
    started(it)
@@ -47,7 +48,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started}){
   if(old.was&&!old.show){Object.assign(old.it,old.was);scene.touch(old.it)}
   back();show();near.hidden=true
  }
- function horn(){const id=scene.playing?.it.id,r=rides[id];if(r)tone(r.sit==='saddle'?'pets':r.sit==='bike'||r.sit==='kick'?'nest:bell':items[id].tags.includes('music')?'musicOn':'nest:horn')}
+ function horn(){const id=scene.playing?.it.id;if(rides[id])tone(hornOf(id))}
  const stickAt=e=>{const el=panel.querySelector('.nsStick'),r=el.getBoundingClientRect(),R=r.width/2,x=(e.clientX-r.left-R)/R,y=(e.clientY-r.top-R)/R,l=Math.hypot(x,y),k=l>1?1/l:1;pull=l<.16?[0,0]:[x*k,y*k];el.firstChild.style.translate=pull[0]*R*.62+'px '+pull[1]*R*.62+'px'};
  const drop=()=>{pull=null;const i=panel.querySelector('.nsStick i');if(i)i.style.translate=''};
  let finger=null;

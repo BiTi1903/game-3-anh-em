@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=2c911f3165f5';
-import {colorReward} from './battle-rewards.js?v=2c911f3165f5';
-import {money,decimal} from './format.js?v=2c911f3165f5';
+import {numbers} from './numbers.js?v=3e38f317e5d8';
+import {colorReward} from './battle-rewards.js?v=3e38f317e5d8';
+import {money,decimal} from './format.js?v=3e38f317e5d8';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}
@@ -88,7 +88,7 @@ export function bootColor({user,save,toast,tone,onBack}){
    const idx=+tile.dataset.tile;
    if(idx===odd){
     clearInterval(timer);
-    if(board<boards){tone(720,.08,860);startColor(level,board+1);return}
+    if(board<boards){tone('fx:right');startColor(level,board+1);return}
     colorCleared=level;
     colorTotalSec=Math.max(0.1,Math.round(((clock()-colorRunStart)/1000)*10)/10);
     const {xp,coins}=colorReward(level,user.colorBest);
@@ -99,12 +99,12 @@ export function bootColor({user,save,toast,tone,onBack}){
      user.colorBestTime=colorTotalSec;
     }
     save();
-    tone(520+Math.min(500,level*35),.09,920+Math.min(400,level*25));
+    tone('hue:right',level%11);
     startColor(level+1)
    }else{
     colorMistakes++;
     const lost=level>=10?rule.missLate:rule.miss;deadline-=lost;
-    tone(210,.08,130,.05,'square');
+    tone('fx:wrong');
     tile.classList.remove('missShake');void tile.offsetWidth;tile.classList.add('missShake');
     const prog=root.querySelector('.hueProg');
     if(prog)prog.textContent=livesLabel();
@@ -121,7 +121,7 @@ export function bootColor({user,save,toast,tone,onBack}){
  }
 
  function loseColor(odd,reason='time'){
-  ended=true;clearInterval(timer);tone(240,.22,120,.06,'sawtooth');
+  ended=true;clearInterval(timer);tone('fx:timeup');
   root.querySelector('[data-tile="'+odd+'"]')?.classList.add('revealOdd');
   const ov=root.querySelector('.hueOverlay');
   ov.hidden=false;
