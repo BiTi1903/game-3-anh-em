@@ -26,17 +26,20 @@ float puffs(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 // give soft shadows and the dark of every corner. castLight() draws them.
 const light=`
 #ifndef TAPS
-#define TAPS 12
+#define TAPS 10
 #endif
-uniform float lit;uniform sampler2D sunMap,skyMap;uniform mat4 sunView,skyView;uniform vec2 sunSpan;
+uniform float lit,film;uniform sampler2D sunMap,skyMap;uniform mat4 sunView,skyView;uniform vec2 sunSpan;
 float heightOf(sampler2D map,vec2 at){return dot(texture2D(map,at),vec4(1./(256.*256.*256.),1./(256.*256.),1./256.,1.)*(255./256.));}
 vec2 spot(int i,float turn){float r=sqrt((float(i)+.5)/float(TAPS)),a=float(i)*2.39996+turn;return r*vec2(cos(a),sin(a));}
 float sunAt(vec3 p,vec3 n){
  vec3 q=(sunView*vec4(p+n*.035,1.)).xyz*.5+.5;
  if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return 1.;
- float open=0.,turn=hash3(floor(p*140.))*6.283;
+ // Most points lie fully in the sun or in the shade: four looks around tell.
+ float open=0.,turn=hash3(floor(p*140.))*6.283;vec2 far=vec2(cos(turn),sin(turn))*sunSpan.x;
+ open=step(q.z-.0022,heightOf(sunMap,q.xy+far))+step(q.z-.0022,heightOf(sunMap,q.xy-far))+step(q.z-.0022,heightOf(sunMap,q.xy+far.yx*vec2(1.,-1.)))+step(q.z-.0022,heightOf(sunMap,q.xy+far.yx*vec2(-1.,1.)));
+ if(open<.5||open>3.5)return open*.25;
  for(int i=0;i<TAPS;i++)open+=step(q.z-.0022,heightOf(sunMap,q.xy+spot(i,turn)*sunSpan.x));
- return open/float(TAPS);
+ return open/float(TAPS+4);
 }
 float skyAt(vec3 p,vec3 n){
  vec3 q=(skyView*vec4(p+n*.06,1.)).xyz*.5+.5;
@@ -89,9 +92,11 @@ const detail={
  float curve=clamp(x/belly,-1.,1.);diffuseColor.rgb*=.62+.5*sqrt(1.-curve*curve);
  normal=normalize(normal+vec3(curve*1.1,0.,0.));`,
  puff:`
- float wisp=puffs(vAt*3.1)*.55+puffs(vAt*7.3)*.3+puffs(vAt*16.)*.15;
- float thick=normal.z*1.25-(1.-wisp)*.62;diffuseColor.a*=smoothstep(.0,.42,thick);
- bump=.1*wisp;diffuseColor.rgb*=.95+.09*wisp;`
+ vec2 off=(-vViewPosition.xy-vHeart.xy)/(vHeart.w*.82);
+ float wisp=puffs(vAt*3.1)*.5+puffs(vAt*7.3)*.32+puffs(vAt*17.)*.18,far=dot(off,off)+(.5-wisp)*.62;
+ if(far>1.)discard;
+ normal=normalize(vec3(off,sqrt(max(.02,1.-min(1.,dot(off,off))))));
+ diffuseColor.a*=smoothstep(1.,.42,far);bump=.07*wisp;diffuseColor.rgb*=.95+.09*wisp;`
 };
 // Bends the normal along the slope of a height, in the space of the screen.
 const relief=`
@@ -99,9 +104,12 @@ vec3 carved(vec3 n,float h){
  vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
  vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(det)*n-g);
 }`;
-const shared=()=>({lit:{value:0},sunMap:{value:null},skyMap:{value:null},sunView:{value:new T.Matrix4()},skyView:{value:new T.Matrix4()},sunSpan:{value:new T.Vector2()}});
-const seat=shader=>{
- shader.vertexShader='varying vec3 vAt,vFace;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAt=(modelMatrix*vec4(position,1.)).xyz;vFace=mat3(modelMatrix)*normal;')
+const shared=()=>({lit:{value:0},film:{value:0},sunMap:{value:null},skyMap:{value:null},sunView:{value:new T.Matrix4()},skyView:{value:new T.Matrix4()},sunSpan:{value:new T.Vector2()}});
+// The film curve of the live view pales bright colours, so it gets richer ones.
+const rich='if(film>.5)outgoingLight=max(vec3(0.),mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,1.3))*1.1;\n #include <opaque_fragment>';
+const seat=(shader,round)=>{
+ shader.vertexShader='varying vec3 vAt,vFace;varying vec4 vHeart;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAt=(modelMatrix*vec4(position,1.)).xyz;vFace=mat3(modelMatrix)*normal;'+
+  (round?'vHeart=vec4((modelViewMatrix*vec4(position-normal*uv.x,1.)).xyz,uv.x);':''))
 };
 const bright={
  lamp:' vec3 rim=normalize(vLean);outgoingLight=mix(outgoingLight*outgoingLight*.92,outgoingLight*1.06,smoothstep(.0,.8,rim.z));',
@@ -120,14 +128,14 @@ function brightLook(name){
 }
 export function stuffLook(name){
  if(bright[name])return brightLook(name);
- const mapped=['stone','tile','rail'].includes(name),look=new T.MeshLambertMaterial({vertexColors:true,side:name==='rail'?T.DoubleSide:T.FrontSide});
+ const mapped=['stone','tile','rail','puff'].includes(name),look=new T.MeshLambertMaterial({vertexColors:true,side:name==='rail'?T.DoubleSide:T.FrontSide});
  look.name=name;look.userData.light=shared();
  if(name==='puff'){look.transparent=true;look.depthWrite=false}
  if(mapped)look.defines={USE_UV:''};
  look.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,look.userData.light);seat(shader);
+  Object.assign(shader.uniforms,look.userData.light);seat(shader,name==='puff');
   const code=detail[name].replaceAll('vMapUv','vUv');
-  shader.fragmentShader='varying vec3 vAt,vFace;\n'+shader.fragmentShader
+  shader.fragmentShader='varying vec3 vAt,vFace;varying vec4 vHeart;\n'+shader.fragmentShader
    .replace('void main() {',noise+light+relief+'\nvoid main() {\n float bump=0.;')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+code+(name==='leaf'||name==='rail'?'':'\n normal=carved(normal,bump);'))
    .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n if(lit>.5){\n  vec3 face=normalize(vFace);float open=sunAt(vAt,face),air=skyAt(vAt,face);\n'+
@@ -135,7 +143,7 @@ export function stuffLook(name){
    .replace('#include <opaque_fragment>',name==='gold'?`
  vec3 mirror=reflect(vec3(0.,0.,-1.),normal);float line=(mirror.y-.3)*3.2,shine=pow(max(0.,dot(mirror,normalize(vec3(.42,.6,.66)))),18.);
  outgoingLight=outgoingLight*vec3(1.,.88,.62)*(.5+.62*exp(-line*line)+.2*smoothstep(.45,1.,mirror.y))+vec3(1.,.86,.5)*(.55*shine);
- #include <opaque_fragment>`:'#include <opaque_fragment>')
+ `+rich:rich)
  };
  look.customProgramCacheKey=()=>'island-'+name;
  return look
@@ -150,7 +158,7 @@ export function soilLook(map){
    .replace('#include <opaque_fragment>',`
  float blade=puffs(vec3(vAt.x*30.,1.,vAt.z*13.))*.6+puffs(vec3(vAt.x*71.,4.,vAt.z*29.))*.4;outgoingLight*=.9+.2*blade;
  if(lit>.5){float open=sunAt(vAt,vec3(0.,1.,0.)),air=skyAt(vAt,vec3(0.,1.,0.));outgoingLight*=mix(vec3(.42,.46,.62),vec3(1.06,1.04,.98),open)*mix(vec3(.55,.56,.68),vec3(1.),air);}
- #include <opaque_fragment>`)
+ `+rich)
  };
  look.customProgramCacheKey=()=>'island-soil';
  return look
@@ -160,7 +168,9 @@ export function soilLook(map){
 // Once is enough: nothing that casts a shadow moves. `roots` may hold the
 // buildings of the player as well. The soft blots under trees then go away.
 const sun=new T.Vector3(5.2,7.2,3.6).normalize();
-export function castLight(renderer,roots,rx,rz,size=2048){
+// Small screens measure the light at fewer points.
+export const taps=size=>({TAPS:size<2048?6:10});
+export function castLight(renderer,roots,rx,rz,size=2048,film=0){
  const looks=[];
  for(const root of roots)root.traverse(m=>{if(m.isMesh&&m.material.userData?.light)looks.push(m.material)});
  if(renderer.cpu||!looks.length)return null;
@@ -186,8 +196,9 @@ export function castLight(renderer,roots,rx,rz,size=2048){
  for(const [root,parent] of homes)parent?.add(root);
  for(const m of hidden)m.visible=!m.userData.blot;
  scene.overrideMaterial=null;depth.dispose();
- for(const {userData:{light:u}} of looks){
-  u.lit.value=1;u.sunMap.value=targets[0].texture;u.skyMap.value=targets[1].texture;u.sunView.value.copy(views[0]);u.skyView.value.copy(views[1]);
+ for(const look of looks){
+  const u=look.userData.light;look.defines={...look.defines,...taps(size)};
+  u.lit.value=1;u.film.value=film;u.sunMap.value=targets[0].texture;u.skyMap.value=targets[1].texture;u.sunView.value.copy(views[0]);u.skyView.value.copy(views[1]);
   u.sunSpan.value.set(.022/(wide+1.4)*2.2,.36/wide*.5)
  }
  return {dispose(){for(const t of targets)t.dispose()}}

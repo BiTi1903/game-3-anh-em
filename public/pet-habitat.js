@@ -11,7 +11,7 @@ import {offscreen} from './preview-queue.js';
 import {picture} from './picture.js';
 import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js';
 import {buildIsland,islandFile,shoreArt} from './pet-islands.js';
-import {castLight,stuffs,stuffLook} from './clay-looks.js';
+import {castLight,stuffs,stuffLook,taps} from './clay-looks.js';
 import {islandEffects} from './island-fx.js';
 import {assemble} from './model-pack.js';
 import {loadModel,readyModel} from './model-store.js';
@@ -143,7 +143,7 @@ export function habitatScene(user){
   distant.flat(sample,0,0,0,1,1,tile,true);
   // Stone, tiles and leaves are the longest shaders of an island. These
   // materials stay, because a program leaves with the last one that uses it.
-  pantry??=stuffs.map(name=>Object.assign(stuffLook(name),{shared:true}));
+  pantry??=stuffs.map(name=>{const look=stuffLook(name);look.shared=true;look.defines={...look.defines,...taps(sharpness)};return look});
   for(const look of pantry)distant.ball(sample,0,0,0,1,1,1,0xffffff).material=look;
   renderer.compile(sample,camera,scene);
   if(!detail){
@@ -186,9 +186,10 @@ export function habitatScene(user){
   return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas.image||{},!detail,readyModel(landFile))
  }
  // Sunlight and shaded corners are measured once for each island.
+ const sharpness=small?1024:2048;
  function sunlight(){
   if(cast||renderer.cpu||!where)return;
-  cast=castLight(renderer,[terrain().island,where.land],rx,rz,small?1024:2048)
+  cast=castLight(renderer,[terrain().island,where.land],rx,rz,sharpness,1)
  }
  function showBitmap(){
   if(!bitmap)return false;

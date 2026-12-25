@@ -167,7 +167,7 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const q=lightweight?.7:1.15,land=lands[index],aqua=index===1,autumn=index===2,night=index===3;
  const island=new T.Group(),solid=clay(q),light=clay(q),shadows=[];
  // One lump for each stuff of clay-looks.js, so every kind is one draw call.
- const leaf=clay(q),stone=clay(q,true),tile=clay(q,true),gild=clay(q),rail=clay(q,true),puff=clay(q),cliff=clay(q),fall=clay(q,true),stuff={leaf,stone,tile,gild,rail,puff,cliff,fall};
+ const leaf=clay(q),stone=clay(q,true),tile=clay(q,true),gild=clay(q),rail=clay(q,true),puff=clay(q,false,true),cliff=clay(q),fall=clay(q,true),stuff={leaf,stone,tile,gild,rail,puff,cliff,fall};
  let seed=47+index;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const pick=list=>list[Math.floor(rand()*list.length)];

@@ -8,6 +8,7 @@ import {studio} from '../public/models.js';
 import {Scene,Box3} from '../public/three.module.min.js';
 import {buildIsland,islandModel,islandSpan} from '../public/pet-islands.js';
 import {islandEffects} from '../public/island-fx.js';
+import {castLight,stuffs} from '../public/clay-looks.js';
 import {groundAt,footOf} from '../public/island-realm.js';
 import {withNumbers} from '../public/numbers.js';
 import {glossary,islandSheet} from '../public/pet-glossary.js';
@@ -160,8 +161,10 @@ test('The living effects grow with each level and stay light',()=>{
   for(let rank=2;rank<=5;rank++){
    const {narrow,depth}=islandSpan(rank),full=islandEffects(area,rank,narrow,depth),calm=islandEffects(area,rank,narrow,depth,true);
    const size=full.count+full.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
-   assert.ok(size>last&&size<8000&&full.count<460,area+' '+rank+' '+size+' '+full.count);
-   assert.ok(calm.count<full.count*.75);
+   assert.ok(size>last&&size<(rank<5?8000:20000)&&full.count<460,area+' '+rank+' '+size+' '+full.count);
+   // The dragon of the last level has half the scales on a phone.
+   const weight=e=>e.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
+   assert.ok(calm.count<full.count*.75&&weight(calm)<10000);
    assert.ok(full.root.children.length<=rank+1);
    for(const {geometry} of full.root.children)for(const a of Object.values(geometry.attributes))assert.ok(a.array.every(Number.isFinite));
    last=size;full.dispose();calm.dispose()
@@ -184,4 +187,21 @@ test('The word book has no gaps, and the upgrade sheet compares this level with 
  const words=glossary(farm,2);
  for(const name of ['Sao','Hạt hiếm','Trứng ánh kim','Pet Ánh kim'])assert.ok(words.includes('<b>'+name+'</b>'));
  assert.doesNotMatch(words,/undefined|NaN/)
+});
+test('Stone, tiles, leaves and cloud of an island carry what their looks need',()=>{
+ for(let area=0;area<4;area++)for(const rank of [1,3,5]){
+  const {narrow,depth}=islandSpan(rank),island=islandModel(area,narrow,depth,rank),seen=new Set();
+  island.traverse(m=>{
+   if(!m.isMesh)return;
+   const {name}=m.material,{uv,position}=m.geometry.attributes;
+   seen.add(name);
+   assert.ok(name==='shade'||name==='glow'||stuffs.includes(name),name);
+   if(['stone','tile','rail','fall','puff'].includes(name))assert.ok(uv&&uv.count===position.count&&uv.array.every(Number.isFinite),name);
+   // A puff of cloud knows its own radius.
+   if(name==='puff')for(let i=0;i<uv.count;i++)assert.ok(uv.getX(i)>0)
+  });
+  for(const name of ['land','leaf',...rank>2?['stone','tile','gold','cliff','fall']:[],...rank>4?['rail','puff']:[]])assert.ok(seen.has(name),area+' '+rank+' '+name);
+  // The renderer without WebGL keeps the painted colours and takes no light.
+  assert.equal(castLight({cpu:true},[island],narrow,depth),null)
+ }
 });

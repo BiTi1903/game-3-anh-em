@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
+
+Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".
+
+- **Rồng** (`island-dragon.js`): vảy xếp lớp, bụng khoang, đầu có hàm răng, lưỡi, mắt hổ phách, sừng, râu, bờm, vây lưng, bốn chân có vuốt, đuôi lửa, ngậm ngọc. Bốn đảo bốn màu. Điện thoại dùng bản nhẹ bằng một nửa.
+- **Đảo cấp 3 đến 5** (`island-realm.js`, `island-grand.js`): tường xếp đá, mái ngói cong từng lớp, cửa sổ khung vàng sáng đèn, lan can con tiện, bậc thang trải thảm, chậu cây tỉa, cờ đuôi nheo, thác nước, vách đá nứt, mây xốp. Cây và đèn của mọi cấp cũng đổi. `clay-looks.js` giữ các chất liệu, `castLight()` đổ bóng nắng và làm tối các góc, tính một lần cho mỗi đảo.
+- **Ảnh đảo** trên bản đồ và trong bảng nâng cấp (`art/haven-*.webp`) chụp lại từ đảo mới bằng `scripts/island-atlas.mjs`.
+- **Đàn cá** (`reef-swim.js`): mỗi con tự chọn lối bơi: dạo, lượn vòng, lao nhanh, trồi lặn, nghỉ, rỉa san hô, thỉnh thoảng đi theo bạn một đoạn. Mỗi con một nhịp vẫy đuôi.
+- **Trứng giữa bốn đảo** dùng đúng hình Trứng bí ẩn. Khi đang ấp vẫn hiện trứng của bé đó.
+- **Bảng so sánh nâng cấp** có mũi tên giữa giá trị hiện tại và sau khi nâng. Mũi tên cũ giữa hai ảnh có sẵn nhưng tàng hình, vì `--ui-fill` giờ là một dải màu nên không dùng làm nét vẽ được.
+- **Tỉ lệ Trứng bí ẩn**: Thường 35% lên 45%, Hiếm 38% xuống 28%. Sử thi 18%, Huyền thoại 7%, Thần thoại 2% giữ nguyên. Bảng hiện và lúc quay đọc cùng một số. Nếu trang quản trị đã lưu tỉ lệ riêng thì số đó vẫn được dùng.
+- **Nút Nâng đảo** có hình hòn đảo với mũi tên đi lên. Đảo đã cao nhất có hình hòn đảo, có sao chờ nhận thì hiện hình ngôi sao.
+
+Đã kiểm tra: lint, build:github, các bài kiểm thử liên quan, bài trình duyệt của các đảo, ảnh chụp trong game ở điện thoại dọc, ngang và máy tính, có và không có WebGL. Chưa kiểm tra: tốc độ trên điện thoại và máy tính có card đồ họa thật.
+
 ## 26/12/2026 · Tổ Ấm: xem trước mọi món trong nhà trước khi mua, ảnh mới
 
 Chủ game nhắn "khi chỉnh sửa giao diện nhà, trang trí... khi ấn vào, cái nào đang có thì hiển thị xem trước để người dùng biết hiệu ứng đồ sắp mua" và "sửa lại ảnh của tổ ấm, lấy tổ ấm xịn nhất".

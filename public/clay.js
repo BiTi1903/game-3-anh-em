@@ -31,8 +31,9 @@ export function clayLook(name){
  look.name=name;return look
 }
 // A `mapped` lump also measures its surfaces, so that bricks, tiles and
-// balusters keep their size on every tower and wall.
-export function clay(quality=1,mapped=false){
+// balusters keep their size on every tower and wall. A `round` lump holds only
+// balls, and each point knows the radius of its own.
+export function clay(quality=1,mapped=false,balls=false){
  const pos=[],nor=[],rgb=[],idx=[],uvs=[],p=new T.Vector3(),n=new T.Vector3();
  const e1=new T.Vector3(),e2=new T.Vector3(),turned=new T.Matrix3();
  const round=k=>Math.max(5,Math.round(k*quality));
@@ -83,7 +84,13 @@ export function clay(quality=1,mapped=false){
   surface(k,Math.max(4,Math.round(k*.62)),(u,v,o)=>{
    const r=Math.sin(v*Math.PI);
    o.set(x+a*r*Math.sin(u*tau),y-b*Math.cos(v*Math.PI),z+c*r*Math.cos(u*tau))
-  },color,m)
+  },color,m);
+  if(!balls)return;
+  const heart=new T.Vector3(x,y,z),r=a*(m?m.getMaxScaleOnAxis():1);
+  if(m)heart.applyMatrix4(m);
+  for(let i=uvs.length/2;i<pos.length/3;i++){
+   p.fromArray(pos,i*3).sub(heart).normalize().toArray(nor,i*3);uvs.push(r,0)
+  }
  }
  // Turn an outline of [radius, height] points, from the foot to the tip.
  function lathe(outline,color,m,seg=18,wave){
@@ -132,7 +139,7 @@ export function clay(quality=1,mapped=false){
  function arch(x,y,z,w,h,d,color,m){
   const s=new T.Shape(),r=w/2;
   s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI);
-  const g=new T.ExtrudeGeometry(s,{depth:d,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:round(8)});
+  const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:quality>=.75,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:quality<.75?4:round(8)});
   g.translate(x,y,z);solid(g,color,m)
  }
  function hoop(x,y,z,r,t,color,m,flat=false,seg=24){
@@ -157,11 +164,11 @@ export function clay(quality=1,mapped=false){
   let y0=1e9,y1=-1e9;
   for(const [,y,,r] of puffs){y0=Math.min(y0,y-r*.8);y1=Math.max(y1,y+r*.8)}
   const paint=grade(low,high,y0,y1),dark=tone(low);
-  puffs.forEach(([x,y,z,r],i)=>ball(x,y,z,r,r*.92,r,(q,...rest)=>{
+  puffs.forEach(([x,y,z,r],i)=>ball(x,y,z,r,balls?r:r*.92,r,(q,...rest)=>{
    const c=paint(q,...rest);
    let near=1;
    puffs.forEach(([a,b,d,s],j)=>{if(i!==j)near=Math.min(near,Math.hypot(q.x-a,(q.y-b)/.92,q.z-d)/s-1)});
-   return near<.22?c.lerp(dark,.62*(1-smooth(-.02,.22,near))):c
+   return near<.22&&!balls?c.lerp(dark,.62*(1-smooth(-.02,.22,near))):c
   },m,seg))
  }
  // `look` names the material: true is a plain glow, and see clay-looks.js.
@@ -169,7 +176,7 @@ export function clay(quality=1,mapped=false){
   if(!idx.length)return null;
   const g=new T.BufferGeometry();
   for(const [name,data] of [['position',pos],['normal',nor],['color',rgb]])g.setAttribute(name,new T.Float32BufferAttribute(data,3));
-  if(mapped)g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  if(uvs.length)g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
   g.setIndex(pos.length>196605?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
   const m=new T.Mesh(g,clayLook(look===true?'glow':look||'clay'));
   parent.add(m);return m

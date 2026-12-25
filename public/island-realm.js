@@ -83,7 +83,7 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
  // The great stair down to the clearing, one flight for each terrace.
  levels.forEach(([,d,h],n)=>{
   const floor=n?levels[n-1][2]:0,zf=rz*(back+d),count=Math.round((h-floor)/.1),wide=(rank===3?1:1.25)-n*.18;
-  for(let i=0;i<count;i++)stone.plank(0,floor+(h-floor)*(i+.5)/count,zf+.06+.095*(count-1-i),wide,(h-floor)/count+.03,.2,top?grade(0xf3dcb0,0xffffff,floor,h):grade(s.brick[0],s.brick[1],floor-.1,h),null,.02);
+  for(let i=0;i<count;i++)(rank===3?solid:stone).plank(0,floor+(h-floor)*(i+.5)/count,zf+.06+.095*(count-1-i),wide,(h-floor)/count+.03,.2,p=>{const lap=(p.y-floor)*count/(h-floor)-i;return (top?grade(0xf3dcb0,0xffffff,floor,h):grade(s.brick[0],s.brick[1],floor-.4,h))(p).multiplyScalar(lap>.8?1.12:.62+.16*Math.max(0,lap))},null,.02);
   // A carpet with golden hems lies on every step.
   if(rank>3)for(let i=0;i<count;i++){
    const y=floor+(h-floor)*(i+1)/count+.018,z=zf+.06+.095*(count-1-i);
@@ -132,8 +132,8 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
     tile.surface(24,6,(u,v,p)=>{const t=u*tau,[k,c]=rows[Math.round(v*6)],e=1+.06*Math.abs(Math.cos(t*3))**7;p.set(k*e*r*q*Math.sin(t),yy+h*c+lift(t,k),k*e*r*q*Math.cos(t))},grade(...roof,yy-.05,yy+h*.4),m);
     for(let j=0;j<6;j++){
      const t=j*tau/6;
-     gild.tube(rows.slice(2).map(([k,c])=>{const e=1.06*k*r*q;return [e*Math.sin(t),yy+h*c+lift(t,k)+.015,e*Math.cos(t)]}),()=>.018+r*.012,golden(yy,yy+h*.4),m,5,6);
-     gild.ball(1.62*r*q*Math.sin(t),yy+.24*r,1.62*r*q*Math.cos(t),r*.06,r*.08,r*.06,gold[1],m,6)
+     gild.tube(rows.slice(2).map(([k,c])=>{const e=1.06*k*r*q;return [e*Math.sin(t),yy+h*c+lift(t,k)+.015,e*Math.cos(t)]}),()=>.018+r*.012,golden(yy,yy+h*.4),m,5,lite?3:6);
+     if(!lite)gild.ball(1.62*r*q*Math.sin(t),yy+.24*r,1.62*r*q*Math.cos(t),r*.06,r*.08,r*.06,gold[1],m,6)
     }
     if(!i)stone.lathe([[r*.62,yy+h*.3],[r*.6,yy+h*.46]],grade(...wall,yy+h*.2,yy+h*.5),m,14)
    }
@@ -148,20 +148,20 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
  // A lit window in a golden frame, with a sill.
  const pane=(y,z,w,h,m)=>{
   gild.arch(0,y-.03,z,w*1.36,h*1.16,.02,golden(y-.1,y+h),m);light.arch(0,y,z+.018,w,h,.02,(p)=>new T.Color(s.lit).lerp(new T.Color(0xffa94a),.45*Math.max(0,1-(p.y-y)/h)),m);
-  for(const [b,c,d] of [[h*.45,w*.09,h*.9],[h*.5,w,w*.09]])gild.box(0,y+b,z+.045,c,d,.012,gold[0],m);
-  gild.box(0,y-.04,z+.04,w*1.6,.03,.07,golden(y-.06,y),m)
+  if(!lite)for(const [b,c,d] of [[h*.45,w*.09,h*.9],[h*.5,w,w*.09]])gild.box(0,y+b,z+.045,c,d,.012,gold[0],m);
+  if(!lite)gild.box(0,y-.04,z+.04,w*1.6,.03,.07,golden(y-.06,y),m)
  };
  const tower=(x,y,z,r,h,peak,m,bands=1)=>{
   const q=place(x,y,z,0,1,m);
   stone.lathe([[r*1.2,-.02],[r*1.18,.07],[r*1.02,.13],[r*.99,h*.3],[r*.96,h*.65],[r*.94,h-.12],[r*1.12,h-.03],[r*1.12,h+.02]],grade(...wall,0,h),q,seg);
   gild.lathe([[r*1.1,h-.04],[r*1.18,h-.02],[r*1.2,h+.04],[r*.9,h+.06]],golden(h-.06,h+.05),q,seg);
-  for(let i=1;i<=bands;i++)gild.hoop(0,h*i/(bands+1),0,r*.99,.02,golden(h*i/(bands+1)-.03,h*i/(bands+1)+.03),q,true,seg);
+  if(!lite)for(let i=1;i<=bands;i++)gild.hoop(0,h*i/(bands+1),0,r*.99,.02,golden(h*i/(bands+1)-.03,h*i/(bands+1)+.03),q,true,seg);
   for(let j=0;j<Math.max(1,Math.round(h/.62));j++)for(const a of [-.62,.0,.62]){const t=tilt(0,0,0,0,a,0,q);pane(.24+j*.56,r*.95,r*.3,r*.62,t)}
   cap(h+.04,r,peak,q);
   // A pennant flies from every tower of a castle.
   if(rank>3&&s.cap!=='dome'){
    const y=h+peak*1.2,flag=new T.Shape();flag.moveTo(0,0);flag.quadraticCurveTo(.12,.05,.3,-.05);flag.quadraticCurveTo(.12,-.1,0,-.17);
-   gild.lathe([[.012,y-.2],[.01,y+.26]],gold[1],q,5);const cloth=new T.ExtrudeGeometry(flag,{depth:.012,bevelEnabled:false});cloth.translate(.01,y+.24,0);
+   gild.lathe([[.012,y-.2],[.01,y+.26]],gold[1],q,5);const cloth=new T.ExtrudeGeometry(flag,{depth:.012,bevelEnabled:false,curveSegments:3});cloth.translate(.01,y+.24,0);
    solid.solid(cloth,grade(...roof,y,y+.3),q)
   }
  };
@@ -278,10 +278,11 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
  const cloud=night?[0x7a68d8,0xe8dcff]:autumn?[0xff9f7a,0xfff2d8]:aqua?[0xe9a8dc,0xffffff]:[0x9fd0f6,0xffffff];
  // Clouds are thin at the edge, so the far ones are laid down first.
  const bank=[];
- for(let i=0;i<19;i++){
-  const a=i*tau/19+.2,front=Math.cos(a)>0,q=front?1.05:1.14;
+ const flock=lite?14:19;
+ for(let i=0;i<flock;i++){
+  const a=i*tau/flock+.2,front=Math.cos(a)>0,q=front?1.05:1.14;
   bank.push([Math.sin(a)*q,front?-2.5+.3*(i%3):-1.35,Math.cos(a)*q,.46+.13*(i%3),i])
  }
- for(const [x,y,z,r,i] of bank.sort((a,b)=>a[2]-b[2]))puff.crown([[r*.3,r*.46,-.12,r*.62],[-r*.42,r*.34,-.08,r*.56],[r*1.05,-.06,-.02,r*.7],[-r*1.08,-.08,0,r*.68],[r*1.75,-.14,.02,r*.42],[-r*1.7,-.16,.02,r*.4],[0,0,.06,r]],...cloud,place(rx*x,y,rz*z,(i%5-2)*.12),lite?9:12)
+ for(const [x,y,z,r,i] of bank.sort((a,b)=>a[2]-b[2]))puff.crown([[r*.34,r*.5,-.12,r*.72],[-r*.46,r*.38,-.08,r*.66],[r*1.75,-.14,-.06,r*.56],[-r*1.7,-.16,-.06,r*.54],[r*1.02,-.06,-.02,r*.86],[-r*1.04,-.08,0,r*.84],[0,0,.06,r*1.18]],...cloud,place(rx*x,y,rz*z,(i%5-2)*.12),lite?9:12)
 }
 const drumsTop=rank=>rank===5?1.7:1.4;
