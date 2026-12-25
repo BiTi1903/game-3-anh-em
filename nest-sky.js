@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=d5ef087946b5';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=d5ef087946b5';
-import {glare} from './nest-motion.js?v=d5ef087946b5';
-import {kit} from './nest-kit.js?v=d5ef087946b5';
-import {items} from './nest-data.js?v=d5ef087946b5';
-import {cell,storey} from './nest-rules.js?v=d5ef087946b5';
-import {airNow,partOf} from './nest-weather.js?v=d5ef087946b5';
+import * as T from './three.module.min.js?v=f676e5d9223a';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=f676e5d9223a';
+import {glare} from './nest-motion.js?v=f676e5d9223a';
+import {kit} from './nest-kit.js?v=f676e5d9223a';
+import {items} from './nest-data.js?v=f676e5d9223a';
+import {cell,storey} from './nest-rules.js?v=f676e5d9223a';
+import {airNow,partOf} from './nest-weather.js?v=f676e5d9223a';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);

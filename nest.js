@@ -1,19 +1,19 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=d5ef087946b5';
-import {gameDate} from './clock.js?v=d5ef087946b5';
-import {photoURL,releasePhoto} from './photo-export.js?v=d5ef087946b5';
-import {petNames} from './pet-names.js?v=d5ef087946b5';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=d5ef087946b5';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=d5ef087946b5';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=d5ef087946b5';
-import {ranks,rankOpen} from './nest-vip.js?v=d5ef087946b5';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=d5ef087946b5';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=d5ef087946b5';
-import * as view from './nest-view.js?v=d5ef087946b5';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=d5ef087946b5';
-import {nestScene} from './nest-scene.js?v=d5ef087946b5';
-import {outings,outingHTML} from './nest-outing.js?v=d5ef087946b5';
-import {canRide,canAct} from './nest-play.js?v=d5ef087946b5';
-import {airWords,partOf,skyOf} from './nest-weather.js?v=d5ef087946b5';
+import {knownFriends,rememberFriend} from './known-friends.js?v=f676e5d9223a';
+import {gameDate} from './clock.js?v=f676e5d9223a';
+import {photoURL,releasePhoto} from './photo-export.js?v=f676e5d9223a';
+import {petNames} from './pet-names.js?v=f676e5d9223a';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=f676e5d9223a';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=f676e5d9223a';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=f676e5d9223a';
+import {ranks,rankOpen} from './nest-vip.js?v=f676e5d9223a';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=f676e5d9223a';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=f676e5d9223a';
+import * as view from './nest-view.js?v=f676e5d9223a';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=f676e5d9223a';
+import {nestScene} from './nest-scene.js?v=f676e5d9223a';
+import {outings,outingHTML} from './nest-outing.js?v=f676e5d9223a';
+import {canRide,canAct} from './nest-play.js?v=f676e5d9223a';
+import {airWords,partOf,skyOf} from './nest-weather.js?v=f676e5d9223a';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;

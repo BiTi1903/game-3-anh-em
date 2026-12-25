@@ -1,15 +1,15 @@
-import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=d5ef087946b5';
-import {ic} from './art.js?v=d5ef087946b5';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=d5ef087946b5';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=d5ef087946b5';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=d5ef087946b5';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=d5ef087946b5';
-import {sets,goals} from './nest-treasure.js?v=d5ef087946b5';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=d5ef087946b5';
-import {hasTint,hasWood} from './nest-models.js?v=d5ef087946b5';
-import {petNames} from './pet-names.js?v=d5ef087946b5';
-import {places} from './places.js?v=d5ef087946b5';
-import {money,brief as short,decimal} from './format.js?v=d5ef087946b5';
+import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=f676e5d9223a';
+import {ic} from './art.js?v=f676e5d9223a';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=f676e5d9223a';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=f676e5d9223a';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=f676e5d9223a';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=f676e5d9223a';
+import {sets,goals} from './nest-treasure.js?v=f676e5d9223a';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=f676e5d9223a';
+import {hasTint,hasWood} from './nest-models.js?v=f676e5d9223a';
+import {petNames} from './pet-names.js?v=f676e5d9223a';
+import {places} from './places.js?v=f676e5d9223a';
+import {money,brief as short,decimal} from './format.js?v=f676e5d9223a';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',

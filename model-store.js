@@ -1,4 +1,4 @@
-import {modelFile} from './asset-list.js?v=d5ef087946b5';
+import {modelFile} from './asset-list.js?v=f676e5d9223a';
 
 // Models prepared by scripts/pack-models.mjs. A missing file, an old browser or
 // a lost connection resolves to null: build the model here.
