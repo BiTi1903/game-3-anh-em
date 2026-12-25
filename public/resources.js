@@ -13,9 +13,11 @@ export function amount(type,value){
 const words={'phần ăn':'food','phần':'food','ngọc cá':'pearl','ngọc biển':'pearl','ngọc':'pearl','vỏ ốc':'shell','hạt hiếm':'seed','hạt':'seed','sao':'star',
  'cám viên':'feed','cám rau':'feed1','cám tảo':'feed2','cám rồng':'feed3','vàng':'coin','lượt tưới':'water'};
 const letter='[A-Za-zÀ-ỹ]',count='[+−-]?\\d[\\d.]*(?:[–/]\\d[\\d.]*)?';
-const units=new RegExp('(?<![\\w,.À-ỹ])('+count+')(?: đến (\\d[\\d.]*))? ('+Object.keys(words).join('|')+')(?!'+letter+'| (?:trăm|giống|mầm))','gi');
+// Safari before 16.4 has no lookbehind and stops the whole game on one, so the
+// character in front is matched and put back.
+const units=new RegExp('(^|[^\\w,.À-ỹ])('+count+')(?: đến (\\d[\\d.]*))? ('+Object.keys(words).join('|')+')(?!'+letter+'| (?:trăm|giống|mầm))','gi');
 // "Cần 12 sao" becomes "Cần ★ 12". Tags and their attributes stay as they are.
-export const withIcons=html=>String(html).replace(/(^|>)([^<]+)/g,(all,edge,text)=>edge+text.replace(units,(_,from,to,unit)=>chip(words[unit.toLowerCase()],to?from+'–'+to:from,unit)));
+export const withIcons=html=>String(html).replace(/(^|>)([^<]+)/g,(all,edge,text)=>edge+text.replace(units,(_,before,from,to,unit)=>before+chip(words[unit.toLowerCase()],to?from+'–'+to:from,unit)));
 const plain=text=>String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 // Write a line that is not markup, with its amounts as pictures.
 export function writeLine(el,text){

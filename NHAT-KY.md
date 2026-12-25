@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 25/12/2026 · Sửa lỗi kết nối khi mở game trên iPhone, iPad (PR 61)
+
+Chủ game nhắn "Ios bị lỗi kết nối", ở màn hình đầu tiên khi mở link bằng Safari. Mạng và máy chủ không lỗi, có hai chỗ Safari không chạy được:
+
+- **Trang `/dao-bi-an/`** báo "Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé." Safari bỏ qua thẻ `<base>` khi trang tự gọi `import('./launch.js')`, nên tìm tệp này trong `/dao-bi-an/` và gặp lỗi 404. Chrome thì tìm đúng `/game-3-anh-em/`. Giờ trang ghi đủ đường dẫn. Trang nằm ở kho `BiTi1903.github.io`, nên phải chép `dist/github/dao-bi-an/index.html` sang đó thì link mới hết lỗi.
+- **iOS cũ hơn 16.4** báo "Chưa tải đủ dữ liệu game" sau khi đăng nhập, từ PR 60. `resources.js` dùng một kiểu tìm chữ (lookbehind) mà các bản đó chưa có. Đã viết lại, chữ và icon hiện ra giống hệt.
+
+Thêm `safari.test.mjs` để hai lỗi này không quay lại.
+
+Đã kiểm tra: tái hiện lỗi trên game thật bằng WebKitGTK 2.52 (cùng nhân với Safari), bản sửa vào được màn đăng nhập. Bộ máy JavaScript của WebKit 2.36 (đời Safari 15.4) từ chối kiểu tìm chữ cũ. So 371.709 đoạn chữ trước và sau, không khác. Lint, build:github, test:ui. Chưa kiểm tra: iPhone thật.
+
 ## 25/12/2026 · Đồng bộ giao diện, màu galaxy, đủ hoạt ảnh (PR 60)
 
 Chủ game gửi 17 ảnh kèm nhận xét: "ko được giảm đồ họa", "thay hết = icon", "các nút cần ngang bằng nhau", "khi nâng cấp cái gì đó thì phải cho xem bản hiện tại", "đổi lại màu galaxy, màu hồng nhẹ". Phần Trứng bí ẩn và cửa hàng nằm ở PR 59.
