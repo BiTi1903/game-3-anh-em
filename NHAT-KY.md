@@ -2,6 +2,47 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sửa duyệt thiết bị quản trị
+
+Workflow **Admin devices** báo lỗi `Cannot find package 'esbuild'` từ khi có trang admin Vườn Hộ Vệ, nên không duyệt thêm được thiết bị. `deploy-cloudflare.mjs` giờ chỉ gọi phần đóng gói trang admin lúc phát hành. Thêm một bài vào `admin-tools.test.mjs` để lỗi này không quay lại. Chưa kiểm tra: chạy lại workflow thật, vì cần chủ kho bấm.
+
+## 25/12/2026 · Gói nạp kim cương và thanh toán trong game (PR 63)
+
+Chủ game nhắn "nghiên cứu và thêm các gói nạp cho tôi, thanh toán ingame, lên sẵn hết cho tôi".
+
+- **Cửa hàng nạp** (`topup-shop.js`): bấm số kim cương ở sảnh để mở. Có Gói tân thủ 20.000 đ, Thẻ tháng 49.000 đ và 6 gói từ 10.000 đ đến 500.000 đ, lần đầu mua mỗi gói được gấp đôi. Đổi kim cương ra vàng ngay trong đó.
+- **Thanh toán** bằng mã VietQR vẽ ngay trong game (`vietqr.js`), quét bằng app ngân hàng hoặc MoMo. SePay báo tiền vào, máy chủ (`worker/topup.js`) tìm mã đơn rồi cộng quà. Thoát game sau khi chuyển vẫn nhận được. SePay gửi lại nhiều lần cũng chỉ cộng một lần.
+- **Trang admin** có mục **Nạp tiền**: tài khoản nhận tiền, khóa SePay, mở và ngừng bán, doanh thu, đơn hàng, khoản chuyển cần xem. Giá và quà từng gói sửa ở **Con số**.
+- **Đang tắt.** Người chơi chưa thấy nút nạp cho tới khi chủ game nhập tài khoản nhận tiền, nối SePay và bấm **Mở bán**. Cách làm ở README.
+- Kho dữ liệu thêm ba bảng mới (`0009_topup.sql`), không đụng bảng cũ.
+
+Đã kiểm tra: mua, nhận quà, nhận thẻ tháng, đổi vàng và xác nhận tay trên máy cục bộ với cuộc gọi SePay giả lập, ở 320, 390, 844 và 1366 px. Mã QR đọc lại đúng bằng jsQR. `topup.test.mjs`, lint, build:github, test:ui. Chưa kiểm tra: tiền thật, app ngân hàng thật và SePay thật.
+## 26/12/2026 · Vườn Hộ Vệ: quái phản ứng thật khi trúng đòn, cắn cây và gục ngã (PR 62)
+
+Chủ game nhắn "làm thêm hiệu ứng tương tác khi bắn trúng quái,... quái ăn... làm hiệu ứng tương tác thật hơn". Chỉ hình ảnh thay đổi, sát thương, tốc độ và độ khó giữ nguyên.
+
+- **Trúng đạn**: quái bật ngửa, nhắm tịt mắt rồi lấy lại thăng bằng. Đạn vỡ thành miếng cà rốt, hạt bắp, mảnh băng, giọt nho rơi nảy trên đất. Nước quả dính lên người, lên nồi hoặc lên khiên rồi chảy xuống. Dâu tây làm đóng băng ở chân, Thanh long làm bén lửa và bốc khói.
+- **Vỡ giáp**: nồi văng ra lăn trên cỏ, khiên gỗ gãy thành từng tấm, vương miện của quái tinh anh rơi xuống.
+- **Quái gục** theo đòn cuối: ngã ngửa nổ đom đóm mắt, cháy đen rồi rã thành tro, đóng băng rồi vỡ, bị Táo đỏ hất tung. Bóng Mờ bay lên, Mẹ Bầy tan thành vũng, Cá Nóc phồng lên rồi nổ. Trùm rung lên, đổ sập xuống sân.
+- **Quái ăn cây**: há miệng, chồm tới cắn rồi nhai, cây bị giật và văng mẩu. Cây mất dần từng miếng theo máu, được hồi máu thì lành lại. Cây bị ăn hết thì quái nuốt chửng và ợ một cái, trên đất còn cái hố. Khổng Lồ giơ chùy lấy đà rồi đập cây bẹp dí.
+- **Đuổi chuột**: có búa gõ xuống, nồi trên đầu chuột văng ra.
+- Thắng màn thì xem hết cảnh quái cuối ngã (1 đến 2 giây) rồi bảng kết quả mới hiện. Thưởng đã lưu trước đó.
+
+Phần phản ứng nằm ở `guard-react.js`, luật chơi không đọc gì từ tệp này. Máy bật giảm chuyển động thì quái chỉ mờ đi, không văng, không rung. Đấu súng Pixel không có quái nên giữ nguyên.
+
+Đã kiểm tra: lint, build:github, test Vườn Hộ Vệ, 54 trận máy tự chơi cho kết quả giống hệt bản trước, bài trình duyệt của Vườn Hộ Vệ, chơi thật màn 1-1 ở khung dọc, ngang và web. Vườn đông 30 quái: mỗi khung hình thêm khoảng 1 ms trên máy không có card đồ họa. Chưa kiểm tra: điện thoại thật.
+
+## 26/12/2026 · Tổ Ấm: xem trước mọi món trong nhà trước khi mua, ảnh mới
+
+Chủ game nhắn "khi chỉnh sửa giao diện nhà, trang trí... khi ấn vào, cái nào đang có thì hiển thị xem trước để người dùng biết hiệu ứng đồ sắp mua" và "sửa lại ảnh của tổ ấm, lấy tổ ấm xịn nhất".
+
+- **Đồ trang trí**: chạm món nào cũng thấy ngay trong nhà, kể cả món chưa đủ cấp, món trong Kho báu và lúc nhà đã đầy. Bảng ghi tác dụng: điểm cộng thật, phòng vừa đủ đồ, ngồi, nằm, phát nhạc, sáng khi trời tối. Đèn tự chuyển sang buổi tối để thấy ánh sáng. Ghế và giường có nút **Ngồi thử**, **Nằm thử**, nhạc cụ có **Nghe thử**.
+- **Giấy dán, sàn, cửa, mái, mặt đất**: chạm một mẫu là căn nhà khoác lên ngay, có nhãn **Đang xem thử** và số điểm cộng. Chạm tường hay phòng khác thì thử ở chỗ đó. Mua xong mẫu ở lại đúng chỗ vừa thử. Mẫu đã có thì bấm **Dán phòng này**. Bản thiết kế, điểm và bản lưu không đổi khi mới xem thử.
+- **Kho báu**: chạm hình có dấu con mắt để xem thử món hiếm trong nhà. Món chưa mở hiện rõ hình thay cho bóng đen.
+- **Ảnh Tổ Ấm** (`art/nest-house.webp`) là cung điện mái vòm vàng trên mây, dựng từ đồ cấp cao nhất trong game.
+
+Đã kiểm tra: lint, build:github, bài trình duyệt của Tổ Ấm ở sáu cỡ màn, ảnh chụp trên máy tính và điện thoại. Chưa kiểm tra: điện thoại thật.
+
 ## 25/12/2026 · Sửa lỗi kết nối khi mở game trên iPhone, iPad (PR 61)
 
 Chủ game nhắn "Ios bị lỗi kết nối", ở màn hình đầu tiên khi mở link bằng Safari. Mạng và máy chủ không lỗi, có hai chỗ Safari không chạy được:

@@ -101,6 +101,16 @@ export async function checkAdmin(browser){
   await click('[data-scope=site]');await page.waitForSelector('[data-restore="2"]');
   await click('[data-restore="0"]');await page.waitForSelector('#confirm .changes');
   await click('#cancel');
+  // Selling opens only once an account, a key and a call from SePay are there.
+  await click('nav [data-tab=topup]');await page.waitForSelector('#till');await check();
+  assert.equal(await page.isDisabled('#topupOpen'),true);
+  await page.selectOption('#till [name=bank]','970422');await page.fill('#till [name=account]','0123 456 789');await page.fill('#till [name=name]','Nguyen Van A');
+  await click('#till .primary');await page.waitForSelector('#status:text("Đã lưu tài khoản")');
+  await click('#topupKey');const secret=await page.textContent('#sepayKey');await click('#yes');await page.waitForSelector('#topupKey:text("Đổi khóa")');
+  assert.equal(await page.isDisabled('#topupOpen'),true);
+  assert.equal((await page.request.post(url+'/api/topup/sepay',{headers:{Authorization:'Apikey '+secret},data:{id:1,transferType:'in',transferAmount:2000,content:'thu'}})).status(),200);
+  await click('#topupCheck');await click('#topupOpen:enabled');await click('#yes');await page.waitForSelector('h2:text("Đang bán gói nạp")');await check();
+  await click('#topupOpen');await click('#yes');await page.waitForSelector('h2:text("Chưa bán gói nạp")');
   await click('nav [data-tab=key]');await page.waitForSelector('[data-code]');await check();
   await click('nav [data-tab=history]');await page.waitForSelector('[data-restore="2"]');await check();
   // The owner finds a player by login name and issues a one-time code.

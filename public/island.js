@@ -296,7 +296,8 @@ export async function enterIsland(user,sendRoom){
   for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
    const button=$('[data-act='+action+']');
    button.innerHTML=ic(icon)+brief(value);
-   button.title='Tạp hóa · '+fmt(value)+' '+label;
+   const plus=action==='gems'&&canTopup();button.classList.toggle('canTopup',plus);
+   button.title=(plus?'Nạp kim cương · ':'Tạp hóa · ')+fmt(value)+' '+label;
    button.setAttribute('aria-label',button.title)
   }
   $('#tools [data-act=sound]').innerHTML=user.sound?emblem(13):ic('mute');
@@ -467,7 +468,16 @@ export async function enterIsland(user,sendRoom){
    }
   }finally{view.dispose()}
  }
- function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
+ const canTopup=()=>!offline&&site.topup;
+ function topup(){
+  if(canTopup())openMode(()=>import('./topup-shop.js'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
+ }
+ // `n` times the rate of the shop, as many as the player asked for at once.
+ function trade(n){
+  if(!Number.isSafeInteger(n)||n<1||user.gems<purse.trade*n)return false;
+  user.gems-=purse.trade*n;user.coins+=purse.tradeGold*n;refresh();tone('exchange');return true
+ }
+ function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+(canTopup()?act('topup',ic('gem')+' Nạp kim cương','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+(user.gems>=purse.trade*20?act('exchange',ic('gem')+fmt(purse.trade*10)+' đổi '+ic('coin')+fmt(purse.tradeGold*10),'yellow primary',10):'')+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
  function profile(){
   const {level,have,need}=levelProgress(user.xp);
   panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level+' · '+have+'/'+need+' EXP</div></div>'+act('journey','Cách nhận EXP và lên cấp','blue primary')+'<label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
@@ -527,6 +537,10 @@ export async function enterIsland(user,sendRoom){
  window.addEventListener('battlepaid',({detail})=>{
   paying=false;clearTimeout(receiptTimer);refresh();
   if(!stats)toast('Đã nhận thưởng · +'+detail.coins+' vàng · +'+detail.xp+' EXP')
+ });
+ window.addEventListener('topuppaid',({detail})=>{
+  refresh();tone('reward');
+  toast('Đã nhận '+[detail.gems&&fmt(detail.gems)+' kim cương',detail.coins&&fmt(detail.coins)+' vàng'].filter(Boolean).join(' và '))
  });
  window.addEventListener('giftpaid',({detail})=>{
   refresh();
@@ -841,7 +855,7 @@ export async function enterIsland(user,sendRoom){
   },
   visits:()=>plaza.openList(),
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
-  profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
+  profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:()=>canTopup()?topup():wallet(),topup,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openBook('intro')},
   discoveries:()=>openBook('quests'),
@@ -858,7 +872,7 @@ export async function enterIsland(user,sendRoom){
   soloPhoto:()=>openMode(()=>import('./photo.js'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
-  exchange(){if(user.gems<purse.trade)return;user.gems-=purse.trade;user.coins+=purse.tradeGold;refresh();wallet();tone('exchange')},
+  exchange(n){if(trade(n||1))wallet()},
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
   goalGo(i){close();goDoor(goals[i].feature)},
