@@ -61,6 +61,14 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 
 /* Dock */
 /* Out in the yard: what stands beside the player, and how to drive it. */
+/* Weather over the picture when there is no GPU to draw it */
+.nsAir{position:absolute;inset:0 0 var(--dock);overflow:hidden;pointer-events:none;background:linear-gradient(rgb(20 30 74/var(--dark,0)),rgb(28 40 92/var(--dark,0))),linear-gradient(rgb(226 233 238/calc(var(--mist,0)*1.1)),rgb(226 233 238/calc(var(--mist,0)*.6)))}
+.nsAir::after{content:"";position:absolute;inset:0;background:#eef2ff;opacity:calc(var(--lit,0)*.5)}
+.nsAir i{position:absolute;inset:-240px 0 0 -80px;display:none}.nsAir[data-fall=rain] i:first-child,.nsAir[data-fall=snow] i:first-child,.nsAir[data-hard="1"] i{display:block}
+.nsAir[data-fall=rain] i{background:var(--rain) 0 0/160px 240px;animation:nsRain .5s linear infinite}.nsAir[data-fall=snow] i{background:var(--snow) 0 0/200px 240px;animation:nsSnow 5s linear infinite}
+.nsAir i:last-child{background-position:70px 90px!important;animation-duration:.42s!important;opacity:.8}.nsAir[data-fall=snow] i:last-child{animation:nsBlow 2.6s linear infinite!important}
+@keyframes nsRain{to{transform:translate(-14px,240px)}}@keyframes nsSnow{to{transform:translate(0,240px)}}@keyframes nsBlow{to{transform:translate(200px,240px)}}
+
 #tableGames .nest .nsNear{position:absolute;z-index:3;right:max(12px,var(--safe-r));bottom:calc(var(--drawer,0px) + 14px);gap:9px;min-height:54px;padding:6px 16px 6px 12px;border-radius:28px;background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line),0 6px 18px #1d3a4a33;color:var(--text);text-align:left;animation:nsNear .22s ease-out}
 .nsNear .nsIcon{width:26px;height:26px;color:var(--chosen-line)}.nsNear span{display:grid}.nsNear b{font-size:16px;line-height:1.2}.nsNear small{font-size:13px;line-height:1.25;color:var(--ink-soft)}
 @keyframes nsNear{from{opacity:0;translate:0 8px}}
@@ -175,6 +183,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsGiftRow{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:15px;background:var(--ui-chosen);text-align:left}.nsGiftRow .nsThumb{width:58px}.nsGiftRow b{display:block}
 .nsPick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #tableGames .nest .nsPick button{flex-direction:column;gap:3px;min-height:60px;padding:6px 2px;font-size:13px}#tableGames .nest .nsPick [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
+.nsPick[data-many="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}.nsPick .nsIcon{width:24px;height:24px}
+.nsSheet p.nsNow{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:12px 14px;border-radius:16px;background:var(--ui-chosen,#e6f3fb);font-size:14px;line-height:1.35}.nsNow .nsIcon{flex:none;width:34px;height:34px;color:var(--chosen-line)}.nsNow b{display:block;font-size:16px}
 .nsSaves li,.nsFriends li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}.nsSaves li:last-child,.nsFriends li:last-child{border:0}.nsSaves span,.nsFriends b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
 .nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
@@ -235,7 +245,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 
 /* Wide screens: tasks down the left, the drawer on the right */
 @container (orientation:landscape){
- .nest:not(.shooting):has(.nsDock:not([hidden])) .nsView{left:calc(76px + var(--safe-l));width:calc(100% - 76px - var(--safe-l));height:100%}
+ .nest:not(.shooting):has(.nsDock:not([hidden])) :is(.nsView,.nsAir){left:calc(76px + var(--safe-l));width:calc(100% - 76px - var(--safe-l));height:100%}
  .nsDock{right:auto;top:0;bottom:0;height:auto;width:calc(76px + var(--safe-l));grid-auto-flow:row;grid-auto-rows:minmax(0,64px);grid-template-columns:minmax(0,1fr);align-content:center;padding:max(6px,var(--notch)) 6px max(6px,var(--home)) max(6px,var(--safe-l))}
  #tableGames .nest .nsDock button{min-height:0;height:100%}
  .nest:has(.nsDock:not([hidden])) :is(.nsHead,.nsSide){left:calc(84px + var(--safe-l))}
@@ -312,4 +322,4 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsBody>.nsGiftRow .nsSwatch,.nsGiftRow.big .nsSwatch{flex:none;width:108px}.nsGiftRow.big .nsThumb{width:84px}
 @container (max-width:370px){.nsRank .did :is(.nsSwatch,.nsThumb){display:none}.nsRank .nsJobs{padding:0 11px}}
 
-@media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear{animation:none}}
+@media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear{animation:none}.nsAir i{animation-play-state:paused}}

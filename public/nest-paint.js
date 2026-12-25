@@ -4,7 +4,10 @@ import * as T from './three.module.min.js';
 // into a small map of the house, seen from above, so that a room full of lamps
 // costs no more than an empty one and light stops at the walls.
 export const lamps={map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35}};
-const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;
+// Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
+// is and how far leaves have turned. nest-sky.js sets them.
+export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0}};
+const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;
 const head=`varying vec3 vSpot;varying vec3 vFace;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
 vec4 lampAt(vec3 n){
@@ -13,10 +16,22 @@ vec4 lampAt(vec3 n){
  return texture2D(lampMap,vec2(q.x,(f+q.y)/lampRows));
 }
 vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
-// `floor` also takes the soft contact shadows kept in the map's alpha. `night`
-// lets the glowing parts of a picture grow stronger after dark.
-export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow}={}){
+const wetShine='roughnessFactor=mix(mix(roughnessFactor,.3,airDamp*.6),.9,airSnow);';
+const sky=`uniform sampler2D roofMap;uniform float airCover,airWet,airFallen;
+float airHash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float airNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(airHash(i),airHash(i+vec2(1.,0.)),f.x),mix(airHash(i+vec2(0.,1.)),airHash(i+1.),f.x),f.y);}
+float airOpen(){
+ float f=clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.);
+ vec2 q=(vSpot.xz-lampBox.xy)*lampBox.zw;
+ return q.x<0.||q.y<0.||q.x>1.||q.y>1.?1.:1.-step(.5,texture2D(roofMap,vec2(q.x,(f+q.y)/lampRows)).r);
+}`;
+// `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
+// outdoors, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
+// soft contact shadows kept in the map's alpha. `night` lets the glowing parts
+// of a picture grow stronger after dark.
+export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air=''}={}){
  material.onBeforeCompile=s=>{
+  if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
   Object.assign(s.uniforms,{lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,glowPower:glow});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}`).replace('#include <project_vertex>',`#include <project_vertex>
@@ -26,8 +41,8 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #endif
 vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-${head}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);
+${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
 vec3 nestC=material.diffuseColor;
 #ifdef STANDARD
@@ -35,16 +50,27 @@ vec3 nestC=material.diffuseColor;
  nestC+=diffuseColor.rgb*metalnessFactor*.55;reflectedLight.indirectDiffuse+=diffuseColor.rgb*metalnessFactor*.05;
 #endif
 reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;`);
-  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;');
+  // Snow lies in patches first and rain darkens what looks up.
+  if(air)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+float airSnow=0.,airDamp=0.;
+if(airCover+airWet+airFallen>.002){
+ float airUp=${air==='rim'?'step(-.42,vSpot.y)':'normalize(vFace).y*(gl_FrontFacing?1.:-1.)'},airFree=${air==='roof'||air==='rim'?'1.':'airOpen()'},airN=airNoise(vSpot.xz*.42${air==='roof'?'':'+vSpot.y'})*.62+airNoise(vSpot.xz*1.9${air==='roof'?'':'+vSpot.y*2.3'})*.38;
+${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.13,.02),vec3(.95,.50,.05),airNoise(vSpot.xz*.9+vSpot.y))*(.3+diffuseColor.g*1.5),airGreen*${air==='leaf'?'.9':'.5'});`}
+ airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
+}`);
+  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;');
+  else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine);
   if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };
- material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0);
+ material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0)+air;
  return material
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
- const make=(o={},glow)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
- return {solid:make(),glass:make(clear),off:make({},{value:.04}),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
+ const make=(o={},glow,air='item')=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
+ return {solid:make(),leaf:make({},undefined,'leaf'),glass:make(clear,undefined,''),off:make({},{value:.04}),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
 }
 // Time of day: sky top, sky bottom, sun, sun strength, sky light, ground light,
 // ambient strength, sun place, lamp strength, glow, fog.
@@ -55,14 +81,14 @@ export const hours={
  mua:{name:'Ngày mưa',sky:0x8ea6b8,low:0xc8d6de,sun:0xe6eef4,power:.95,over:0xd6e4ee,under:0xb9b6ae,fill:1.15,at:[-5,14,6],lamp:.55,glow:.8}
 };
 // What shiny things reflect: a soft sky, a warm floor and two bright windows.
-export function surroundings(renderer,hour){
- const h=hours[hour],scene=new T.Scene(),gen=new T.PMREMGenerator(renderer),night=hour==='toi'?.55:1;
+export function surroundings(renderer,h=hours.sang,dark=0){
+ const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer),night=1-.45*dark;
  const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[],top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
  for(let i=0;i<p.count;i++){const y=p.getY(i)/20;y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4));rgb.push(c.r,c.g,c.b)}
  ball.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  scene.add(new T.Mesh(ball,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,toneMapped:false})));
  const pane=(x,y,z,w,t,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,t),new T.MeshBasicMaterial({color:new T.Color(h.sun).multiplyScalar(k),side:T.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);scene.add(m)};
- pane(-9,9,8,7,7,hour==='toi'?2:7);pane(10,7,-6,5,8,hour==='toi'?1:3);pane(2,14,0,8,5,hour==='toi'?1.2:2.4);
+ pane(-9,9,8,7,7,7-5*dark);pane(10,7,-6,5,8,3-2*dark);pane(2,14,0,8,5,2.4-1.2*dark);
  const target=gen.fromScene(scene,.03);gen.dispose();scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
  return target
 }

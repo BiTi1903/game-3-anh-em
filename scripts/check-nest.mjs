@@ -151,9 +151,19 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[
  await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');await press(p,'[data-tab=erase]');await look('erase');
  await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
- await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
+ await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsSide [data-do=sky]');await look('sky');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
+});
+
+test('A chosen sky stays with the home, and the light for work is clear',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),look=async()=>(await saved(p)).nest.look,fall=()=>p.locator('.nsAir').getAttribute('data-fall');
+ await press(p,'[data-do=sky]');assert.match(await p.locator('.nsNow').innerText(),/^Mùa .+Trời đổi sau khoảng \d+ phút/s);
+ for(const [k,v] of [['hour','toi'],['sky','bao'],['season','dong']])await press(p,'.nsSheet [data-'+k+'='+v+']');
+ assert.match(await p.locator('.nsNow').innerText(),/^Mùa đông, buổi tối, bão tuyết/);assert.deepEqual(await look(),{hour:'toi',sky:'bao',season:'dong',walls:'cut'});
+ await press(p,'.nsSheet [data-do=shut]');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');await snap(p,'blizzard');
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');
+ await press(p,'[data-do=sky]');await press(p,'.nsSheet [data-sky=auto]');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-mode=deco]');await p.waitForFunction(()=>!document.querySelector('.nsAir').dataset.fall);assert.equal(await fall(),'')
 });
 
 test('Every change is kept at once, and a full phone says so',async t=>{

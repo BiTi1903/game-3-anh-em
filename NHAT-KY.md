@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: ngày đêm, bốn mùa, mưa nắng, bão tuyết
+
+Chủ game nhắn "thêm thời tiết, ngày đêm, mùa nắng mưa, bão tuyết,...".
+
+- **Tự trôi theo giờ chung**: một ngày đêm trong Tổ Ấm dài 48 phút, trời đổi sau 10 phút, mỗi mùa 24 giờ. Bạn bè sang nhà nhau thấy cùng một bầu trời. Các mốc này và độ hay gặp của từng kiểu trời theo mùa sửa ở **Con số**, mục **Ngày đêm, mùa và thời tiết**.
+- **Bảy kiểu trời**: nắng, nhiều mây, mưa, mưa giông có chớp và sấm, sương mù, tuyết rơi, bão tuyết. Mưa làm sân ướt, tuyết đọng dần trên đất, mái và cây. Tạnh mưa có cầu vồng. Trong nhà luôn khô.
+- **Bốn mùa**: xuân có cánh hoa bay, hạ hay giông, thu cỏ cây ngả vàng và lá rơi, đông có tuyết. Ban đêm có sao, trăng, đom đóm.
+- **Nút trời** ở mép trái mở bảng **Trời và mùa** để chọn cố định thời điểm, thời tiết, mùa hoặc để Tự động. Nhà cũ đang để Ban ngày chuyển sang Tự động, nhà để Trời mưa vẫn mưa.
+- Lúc trang trí, xây, sơn thì trời để Tự động sẽ sáng và khô cho dễ nhìn.
+- Máy không có WebGL dùng lớp phủ nhẹ cho mưa, tuyết, đêm. Người bật giảm chuyển động không thấy chớp.
+- Tệp mới: `nest-weather.js` (giờ và tỉ lệ), `nest-sky.js` (ánh sáng, mưa, tuyết), `tests/nest-weather.test.mjs`.
+
+Đã kiểm tra: lint, build:github, các bài Tổ Ấm trong Node và trình duyệt, ảnh chụp từng kiểu trời, có và không có WebGL. Chưa kiểm tra: độ mượt khi mưa, tuyết trên điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: đất rộng hơn tới cấp 15, 28 loại xe, lái xe và chơi ngoài sân
 
 Chủ game nhắn "thêm cơ chế level nhà ở tổ ấm,...cho mở rộng đất hơn. và thêm tương tác với các vật ở ngoài như ghế, xe máy,...bạn thêm các vật ở ngoài như xe cộ,..nhiều loại...".

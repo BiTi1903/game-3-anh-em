@@ -16,7 +16,7 @@ await page.evaluate(async()=>{
  const cell=176,h=hours.sang,paint=paints(false),wide=cat=>sets.some(q=>q.id===cat)?[V.rareAcross,232]:[V.across,cell];
  const body=(id,colour=0,t=1.3)=>{const b=bodyOf(model(id,colour),k=>paint[k]);stir(b,t);return b};
  const make=(w,h)=>{const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h);r.setClearColor(0,0);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;return r};
- const small=make(464,464),env=surroundings(small,'sang');
+ const small=make(464,464),env=surroundings(small);
  // A high sun keeps the shadow of a thumbnail inside its own cell.
  const stage=(R0,c,ground,at=[.35,1.7,.6])=>{
   const s=new T.Scene();s.environment=env.texture;
@@ -65,7 +65,7 @@ await page.evaluate(async()=>{
  };
  // A whole home: its roof on for the lobby, or open from above for the first choice.
  const whole=(home,w,high,o)=>{
-  const r=make(w*2,high*2),env2=surroundings(r,'sang'),s=stage(o.reach,new T.Vector3(0,1,0),o.lawn?undefined:-.05,o.lawn?h.at:undefined);s.environment=env2.texture;
+  const r=make(w*2,high*2),env2=surroundings(r),s=stage(o.reach,new T.Vector3(0,1,0),o.lawn?undefined:-.05,o.lawn?h.at:undefined);s.environment=env2.texture;
   if(o.lawn)s.add(B.buildIsland(home,1,{paint,low:false}));
   const lot=R.lotOf(1),rooms=R.roomsOf(home,0,lot);
   const walls=B.buildWalls(home,0,rooms,{tall:w=>o.roof||!(w.d?rooms.where.get(R.cell(w.x-1,w.z))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside:rooms.where.get(R.cell(w.x,w.z-1))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside),paint,low:false});
@@ -96,7 +96,7 @@ await page.evaluate(async()=>{
  };
  const heights={hoi:4.7,tien:4,phep:4,sao:4.1,thien:4.1};
  window.banner=id=>{
-  const set=sets.find(q=>q.id===id),W=900,H=500,r=make(W*2,H*2),env2=surroundings(r,'sang'),s=stage(6.4,new T.Vector3(0,1,0),undefined,[-.5,1.25,.9]);s.environment=env2.texture;r.toneMappingExposure=.9;
+  const set=sets.find(q=>q.id===id),W=900,H=500,r=make(W*2,H*2),env2=surroundings(r),s=stage(6.4,new T.Vector3(0,1,0),undefined,[-.5,1.25,.9]);s.environment=env2.texture;r.toneMappingExposure=.9;
   const pale=new T.Color(set.ink[0]),deep=new T.Color(set.ink[1]),floor=(y,k,c)=>{const m=new T.Mesh(new T.CylinderGeometry(5.3*k,5.4*k,.22,96),new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.05}));m.scale.z=.6;m.position.y=y;m.receiveShadow=true;s.add(m)};
   floor(-.11,1,pale.clone().lerp(deep,.2));floor(-.33,1.05,deep.clone().lerp(pale,.45));floor(-.55,1.1,deep);
   glare(.75);
@@ -115,7 +115,7 @@ await page.evaluate(async()=>{
  // on the clouds with golden domes. Each wing is a room of its own, so that it
  // gets a dome of its own.
  window.house=()=>{
-  const W=600,H=500,lot=R.lotOf(10),r=make(W*2,H*2),env2=surroundings(r,'sang'),s=stage(12,new T.Vector3(0,4,0),undefined,[-.55,1.2,1]);s.environment=env2.texture;r.toneMappingExposure=.98;
+  const W=600,H=500,lot=R.lotOf(10),r=make(W*2,H*2),env2=surroundings(r),s=stage(12,new T.Vector3(0,4,0),undefined,[-.55,1.2,1]);s.environment=env2.texture;r.toneMappingExposure=.98;
   const home=R.draft(({room,open,put,home})=>{
    for(const f of [0,1])room(-3,-3,3,3,11,27,40,f);
    for(const x of [-7,3])room(x,-2,x+4,2,11,27,40);

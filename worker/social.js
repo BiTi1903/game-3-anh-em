@@ -156,7 +156,7 @@ async function homeVisit(db,d,uid){
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.

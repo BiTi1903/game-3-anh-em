@@ -242,7 +242,7 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  const {homes}=await (await ask({garden:'homes'},guest)).json();assert.equal(homes.length,1);assert.equal(homes[0].name,'Chủ Nhà');
  assert.deepEqual((await (await ask({garden:'homes'},host)).json()).homes,[]);
  const seen=await (await ask({garden:'home',target:homes[0].id},guest)).json();
- assert.deepEqual(Object.keys(seen.nest).sort(),['hour','level','plan','score']);assert.equal(seen.nest.hour,'toi');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
+ assert.deepEqual(Object.keys(seen.nest).sort(),['hour','level','plan','score','season','sky']);assert.equal(seen.nest.hour,'toi');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
  assert.deepEqual(seen.nest.plan,encode(decode(nest.plan,{level:3,own:nest.own})));assert.doesNotMatch(JSON.stringify(seen),/4321|coins|own/);
  // Furniture its owner does not have is left out of the picture.
  put({...nest,plan:{...nest.plan,i:[...nest.plan.i,['piano',0,0,0,0,0,0,100]]}});
