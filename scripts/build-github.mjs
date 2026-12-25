@@ -125,7 +125,8 @@ const shell=page.split('</head>')[0].replace(link,'<link rel="modulepreload" hre
 </div>
 <script type="module">
 const screen=document.getElementById('boot');
-try{await import('./launch.js')}catch(error){
+// Safari resolves an inline import against the page address and skips <base>.
+try{await import('${assets}launch.js')}catch(error){
  console.error(error);
  document.body.replaceChildren(screen);
  screen.querySelector('p').textContent='Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé.';
