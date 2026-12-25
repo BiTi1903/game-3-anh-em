@@ -25,9 +25,12 @@ export async function checkDevices(browser,first,url,account,password){
   await second.fill('#accountName',account);await second.fill('#gamePass',password);
   await second.click('#gate button.sun');
   // As on the first device, wait for the local server's unbundled game modules.
-  await second.click('dialog.recovery button',{timeout:30000});
+  await second.waitForSelector('#islandLoad',{state:'detached',timeout:30000});
   await saved(second);
   await second.waitForSelector('#profile .fullName:text("Mây nhỏ")');
+  // What the player has read or chosen follows the account, so the same notice stays away.
+  await second.waitForTimeout(500);
+  assert.equal(await second.locator('dialog.recovery').count(),0);
   // Logging in on a second device supersedes the earlier session like a real online game.
   await first.evaluate(()=>window.dispatchEvent(new Event('online')));
   await first.waitForSelector('[data-act=reenter]');

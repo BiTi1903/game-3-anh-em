@@ -11,6 +11,7 @@ await page.evaluate(async()=>{
  document.body.dataset.graphics='detail';
  const T=await import('/three.module.min.js'),{model}=await import('/nest-models.js'),{items,openings,roofs}=await import('/nest-data.js'),{paints,surroundings,hours}=await import('/nest-paint.js');
  const {bodyOf,boundsOf,stir,glare}=await import('/nest-motion.js'),{loadClay}=await import('/nest-sculpt.js'),{sets}=await import('/nest-treasure.js');await loadClay();
+ const {kit}=await import('/nest-kit.js');
  const R=await import('/nest-rules.js'),B=await import('/nest-build.js'),V=await import('/nest-view.js');
  const cell=176,h=hours.sang,paint=paints(false),wide=cat=>sets.some(q=>q.id===cat)?[V.rareAcross,232]:[V.across,cell];
  const body=(id,colour=0,t=1.3)=>{const b=bodyOf(model(id,colour),k=>paint[k]);stir(b,t);return b};
@@ -110,12 +111,34 @@ await page.evaluate(async()=>{
   r.dispose();r.forceContextLoss();return out.toDataURL('image/webp',.84)
  };
  window.start=i=>whole(R.decode(R.packs[i].plan,{level:1}),840,600,{lawn:true,sky:true,reach:11,yaw:.62,pitch:.66,box:new T.Box3(new T.Vector3(-6.2,0,-4.6),new T.Vector3(6.2,1.6,5))});
- // The cottage of the lobby is a small home of its own.
- window.house=()=>whole(R.draft(({room,open,put,home})=>{
-  room(-3,-2,2,2,0,0,5);open(-1,2,0,3);open(-3,2,0,8);open(1,2,0,8);open(2,-1,1,11);
-  put('sakura',-3.7,1.2,0,{s:120});put('flowerbed',-2.1,2.45);put('flowerbed',1.4,2.45);put('postlamp',.35,2.9);put('mailbox',-1.6,3.5);put('stones',-.5,2.7);put('stones',-.45,3.5,90);
-  put('topiary',2.6,2.3);for(const x of [-3.6,-2.6])put('fence',x,3.8);for(const x of [.9,1.9,2.9])put('fence',x,3.8);home.roof=[0,0]
- }),480,400,{roof:true,vivid:true,reach:7,yaw:.5,pitch:.3,box:new T.Box3(new T.Vector3(-4,0,-2.2),new T.Vector3(3.2,4,3.9))})
+ // The home on the button of Tổ Ấm: the finest one a player can build, a palace
+ // on the clouds with golden domes. Each wing is a room of its own, so that it
+ // gets a dome of its own.
+ window.house=()=>{
+  const W=600,H=500,lot=R.lotOf(10),r=make(W*2,H*2),env2=surroundings(r,'sang'),s=stage(12,new T.Vector3(0,4,0),undefined,[-.55,1.2,1]);s.environment=env2.texture;r.toneMappingExposure=.98;
+  const home=R.draft(({room,open,put,home})=>{
+   for(const f of [0,1])room(-3,-3,3,3,11,27,40,f);
+   for(const x of [-7,3])room(x,-2,x+4,2,11,27,40);
+   for(const x of [-6,-5,4,5])open(x,2,0,13);
+   for(const x of [-2,1])for(const f of [0,1])open(x,3,0,13,f);
+   open(-1,3,0,17);open(0,3,0,17);open(-1,3,0,9,1);open(0,3,0,9,1);
+   for(const z of [-1,0])open(7,z,1,13);for(const z of [-2,1])open(3,z,1,13,1);open(3,-1,1,9,1);open(3,0,1,9,1);
+   home.roof=[10,3]
+  });
+  for(const f of [0,1]){
+   const rooms=R.roomsOf(home,f,lot);s.add(B.buildWalls(home,f,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,f,{paint,low:false}));
+   for(const q of rooms.list)if(q.inside)s.add(B.buildRoof(home,f,{...rooms,list:[q]},{paint,low:false}))
+  }
+  const k=kit(12),white=[0xffffff,'cloth'],tau=Math.PI*2;
+  const base=(y,h,w,c)=>k.at(0,y,1.1,{s:[1,1,.7]},()=>k.cyl(0,0,0,w,h,c,{s:72}));
+  base(-.62,.5,8.3,[0xf3ead6,'satin']);base(-.16,.1,8.38,[0xf2bd48,'metal']);base(-.08,.08,8.2,[0x86cf74,'matte']);k.box(0,-.01,5,2.6,.03,3.4,[0xfbf3e2,'satin'],.01);
+  for(let i=0;i<26;i++){const a=(i+.5)/26*tau,n=.62+.36*Math.abs(Math.sin(i*2.3)),x=Math.sin(a)*8.1,z=1.1+Math.cos(a)*5.7;k.crown(x,-.95,z,[[0,0,0,1.15*n],[.8,-.2,.2,.8*n],[-.8,-.25,.1,.85*n],[.2,.4*n,-.1,.7*n]],white,14)}
+  for(let i=0;i<3;i++)k.box(0,-.02,3.5+i*.45,3.4+i*.5,.3-i*.09,.46,[0xfbf6ea,'satin'],.03);
+  const b=bodyOf(k.finish(),key=>paint[key]);s.add(b);
+  for(const [id,x,z,turn,size,c=0] of [['topiary',-2.7,4.2,0,1.35],['topiary',2.7,4.2,0,1.35],['fountain',0,5.4,0,.95],['flowerround',-4.9,3.7,0,1.3],['flowerround',4.9,3.7,0,1.3],['sakura',-7,2.7,0,1.1],['postlamp',-1.7,5.3,0,1],['postlamp',1.7,5.3,0,1],['sakura',7,2.7,0,.95]]){const q=body(id,c);q.position.set(x,.02,z);q.rotation.y=turn*Math.PI/180;q.scale.setScalar(size);s.add(q)}
+  const cam=new T.PerspectiveCamera(20,W/H,.1,200);cover(cam,new T.Box3(new T.Vector3(-8.7,-1.7,1),new T.Vector3(9.3,11.3,3)),.34,.17);r.render(s,cam);
+  const out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');g.imageSmoothingQuality='high';g.filter='saturate(1.35) contrast(1.06)';g.drawImage(r.domElement,0,0,W,H);r.dispose();return out.toDataURL('image/webp',.9)
+ }
 });
 const save=async(name,url)=>{await savePicture(name,url);console.log(name,Math.round((await readFile('public/art/'+name+'.webp')).length/1024)+' KB')};
 const shelves=await page.evaluate(async()=>Object.keys((await import('/nest-view.js')).shelves)),want=process.argv.slice(2),all=!want.length;

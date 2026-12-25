@@ -9,6 +9,7 @@ import {player} from '../public/player.js';
 import {doorSign} from '../public/guard-door.js';
 import {defend,attempt,usualRank,journey,today} from './fixtures/guard-bot.mjs';
 import {withNumbers} from '../public/numbers.js';
+import {reactions} from '../public/guard-react.js';
 
 const step=(g,seconds)=>{for(let i=0;i<seconds*30;i++)tick(g,1/30)};
 // A quiet lawn: no wave arrives unless the test sends one.
@@ -306,4 +307,39 @@ test('The greenhouse names the next level, its aim and the next prize',()=>{
  assert.deepEqual([at(79).title,at(79).goal,at(79).gift],['8-10','Hạ Vua Giông','Mở 2 dạng Quả phượng']);
  assert.equal(doorSign({}).title,'Màn 1-1');assert.equal(at(80).gift,'');assert.equal(chapters.length,worlds.length);
  for(let i=0;i<80;i++)assert.ok(at(i).goal)
+});
+// Records what is drawn without a screen.
+const easel=()=>{const seen=[];return {seen,add:(type,x,y,more)=>seen.push({type,...more}),get:(k,make)=>make(),scale:()=>1,rage:()=>.45,shake(){},foe:(c,key,size,whole,tint,face)=>seen.push({type:'foe',key,tint,face}),plant:(c,id,marks)=>seen.push({type:'plant',id,marks}),stamp:()=>({width:1,height:1})}};
+const paper=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+test('Foes flinch, lose their gear and fall, bitten plants keep the marks, and none of it changes a match',()=>{
+ globalThis.Path2D??=class{};
+ const g=lawn({team:[0,2]}),art=easel(),feel=reactions({cw:80,ch:80,u:30,X:x=>x*80,Y:r=>r*80,plant:()=>70},art);
+ const frame=()=>{feel.step(g,1/60,false);for(let r=0;r<rows;r++)feel.row(paper,r,1/60,0);feel.ground(paper,g);feel.air(paper)};
+ const read=()=>{for(const e of g.events){
+  const own=feel.known(e.id);
+  if(e.type==='hit')feel.strike(own,e.x,e.row,e.shot);else if(e.type==='bite')feel.bitten(g,e.row,e.x);else if(e.type==='eaten')feel.lose(g,e);
+  else if(e.type==='break')feel.shed(own);else if(e.type==='down')feel.drop(own)
+ }g.events.length=0};
+ const pot=spawn(g,'pot',2,5);frame();
+ // The pot takes the first blows, so the face under it stays calm.
+ hurt(g,pot,50,'shot');frame();assert.equal(feel.pose(pot).face,'');
+ hurt(g,pot,pot.armor,'shot');assert.equal(g.events.find(e=>e.type==='break').id,pot.id);
+ read();hurt(g,pot,30,'shot');frame();
+ const leaning=feel.pose(pot);assert.equal(leaning.face,'hurt');assert.ok(leaning.tilt>0);
+ const still=JSON.stringify(g);for(let i=0;i<30;i++)frame();assert.equal(JSON.stringify(g),still);
+ // Bites stay visible until the plant is healed.
+ g.sun=500;place(g,1*cols+2,0);const p=g.grid[cols+2];p.wait=1e9;p.hp=p.max*.5;
+ feel.bitten(g,1,2.6);assert.equal(feel.sway(p,.01).marks,2);p.hp=p.max;assert.equal(feel.sway(p,.01).marks,0);
+ const eater=spawn(g,'nibble',1,3);p.hp=1;
+ for(let i=0;i<40&&g.grid[cols+2];i++)tick(g,1/30);
+ assert.deepEqual(g.events.filter(e=>e.type==='eaten').map(e=>[e.plant,e.by]),[[0,'nibble']]);
+ frame();read();art.seen.length=0;frame();
+ assert.ok(art.seen.some(s=>s.type==='plant'&&s.marks===3));assert.equal(feel.pose(eater).face,'chew');
+ // Fire leaves soot, frost leaves ice, and the last fall is waited for.
+ for(const [how,tint] of [['fire','soot'],['cold','ice']]){
+  const e=spawn(g,'dash',3,5);frame();hurt(g,e,1e4,how);g.next=1e9;tick(g,1/30);read();art.seen.length=0;frame();
+  assert.ok(art.seen.some(s=>s.type==='foe'&&s.key==='dash'&&s.tint===tint),how)
+ }
+ assert.ok(feel.ending()>0&&feel.ending()<=2.2);
+ for(let i=0;i<120;i++)frame();assert.equal(feel.ending(),0)
 });

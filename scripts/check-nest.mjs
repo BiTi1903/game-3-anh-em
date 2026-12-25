@@ -173,6 +173,26 @@ test('A piece on trial never counts, and a floor on trial is never laid',async t
  const t0=(await saved(p)).nest.plan.f[0].t;assert.ok(t0.length&&!t0.filter((v,i)=>i%3===2).includes(Number(dear.slice(1))))
 });
 
+test('Everything can be seen in the home before it is bought',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:2,day:'x'}}),plan=async()=>(await saved(p)).nest.plan,first=await saved(p),same=async why=>{const s=await saved(p);assert.equal(s.coins,first.coins,why);assert.deepEqual(s.nest.plan??null,first.nest.plan??null,why)};
+ // A sofa for a later home level: in the room, with its effects, but not for sale.
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=royalsofa]');
+ assert.match(await p.locator('.nsHeld').innerText(),/Xem thử[\s\S]*Ngồi được/);assert.equal(await p.locator('[data-do=buy]').count(),0);assert.match(await p.locator('.nsActs').innerText(),/cấp nhà 7/);
+ await press(p,'[data-tool=demo]');assert.equal(await p.locator('[data-tool=demo]').getAttribute('aria-pressed'),'true');await press(p,'[data-tool=drop]');await same('the sofa');
+ // A rare piece straight from its collection.
+ await press(p,'[data-tab=bau]');await press(p,'[data-set='+sets[0].id+']');await press(p,'[data-try='+sets[0].ids[3]+']');assert.match(await p.locator('.nsHeld').innerText(),new RegExp(items[sets[0].ids[3]].name));
+ await press(p,'.nsActs [data-set]');assert.equal(await p.locator('.nsLadder li').count(),8);await press(p,'.nsSheet [data-do=shut]');await same('the rare piece');
+ // Papers, doors, roofs and grounds: worn at once, taken off on the way out.
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w20]');assert.match(await p.locator('.nsBuy').innerText(),/Đang xem thử/);await press(p,'[data-do=untry]');assert.equal(await p.locator('.nsBuy .nsLive').count(),0);
+ await press(p,'[data-skin=w12]');await press(p,'[data-mode=build]');await press(p,'[data-tab=door]');await press(p,'[data-skin=o13]');await press(p,'[data-tab=roof]');await press(p,'[data-skin=r10]');assert.match(await p.locator('.nsBuy').innerText(),/Đang xem thử/);await press(p,'[data-tab=ground]');await press(p,'[data-skin=g2]');await press(p,'[data-do=back]');await same('the finishes');
+ // Bought while on show, it stays where it was seen.
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await press(p,'[data-do=buySkin]');const s=await saved(p);assert.ok(s.nest.skins.includes('w12')&&s.coins<first.coins);assert.ok((await plan()).f[0].w.filter(v=>v===12).length>10);
+ // A paper that is already theirs is put on show, too, and then used.
+ const sides=async id=>(await plan()).f[0].w.filter((v,i)=>i%6>2&&i%6<5&&v===id).length;
+ await press(p,'[data-skin=w2]');assert.equal(await sides(2),0);await press(p,'[data-do=useSkin]');assert.ok(await sides(2)>10);
+ await press(p,'[data-do=undo]');assert.ok(await sides(12)>10&&!await sides(2))
+});
+
 test('Tools, colours and keys stay where the hand left them',async t=>{
  const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),inside=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect(),d=document.querySelector('.nsDrawer').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1&&r.top>=d.top-1&&r.bottom<=d.bottom+1},q);
  // Taking down stays in sight when the phone turns.
@@ -217,6 +237,6 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
  await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="24"]');await press(p,'.nsSheet footer .go');await still(p);await snap(p,'vip-done');
  await press(p,'[data-do=deliver]');const text=await p.locator('.nsThanks').innerText();assert.match(text,/Giấy dán cành anh đào/);assert.match(text,/Gánh phở khuya/);await snap(p,'vip-thanks');
  const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
- await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('.nsBuy').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
+ await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('[data-do=buySkin]').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
  assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.deepEqual((await saved(p)).nestDrafts,[])
 });

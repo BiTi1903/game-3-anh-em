@@ -63,8 +63,8 @@ export async function settings(db){
  const {rev,settings:saved}=JSON.parse(row.secret);
  return {rev,settings:{...defaults(),...saved}}
 }
-export async function publicSettings(req,db){
+export async function publicSettings(req,db,topup=false){
  if(req.method!=='POST')return error('Yêu cầu không hợp lệ.',405);
  const {rev,settings:config}=await settings(db);
- return answer({rev,settings:config})
+ return answer({rev,settings:config,topup})
 }
