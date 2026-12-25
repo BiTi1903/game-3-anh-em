@@ -56,6 +56,17 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nest:has(.nsVisitor:not([hidden])) .nsHint{bottom:calc(var(--drawer,0px) + 90px)}
 
 /* Dock */
+/* Out in the yard: what stands beside the player, and how to drive it. */
+#tableGames .nest .nsNear{position:absolute;z-index:3;right:max(12px,var(--safe-r));bottom:calc(var(--drawer,0px) + 14px);gap:9px;min-height:54px;padding:6px 16px 6px 12px;border-radius:28px;background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line),0 6px 18px #1d3a4a33;color:var(--text);text-align:left;animation:nsNear .22s ease-out}
+.nsNear .nsIcon{width:26px;height:26px;color:var(--chosen-line)}.nsNear span{display:grid}.nsNear b{font-size:16px;line-height:1.2}.nsNear small{font-size:13px;line-height:1.25;color:var(--ink-soft)}
+@keyframes nsNear{from{opacity:0;translate:0 8px}}
+.nsRide{position:absolute;z-index:4;inset:auto max(12px,var(--safe-r)) calc(var(--drawer,0px) + 14px) max(12px,var(--safe-l));display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}.nsRide[hidden]{display:none}.nsRide>*{pointer-events:auto}.nsRide[data-kind=act]{justify-content:flex-end}
+.nsStick{width:116px;height:116px;flex:none;border-radius:50%;background:#fffcf3a6;box-shadow:inset 0 0 0 3px #fffcf3,0 4px 14px #1d3a4a2e;display:grid;place-items:center;touch-action:none;cursor:grab}
+.nsStick i{width:52px;height:52px;border-radius:50%;background:var(--ui-fill);box-shadow:0 3px 8px #1d3a4a59;pointer-events:none}
+.nsOut{display:grid;gap:8px;justify-items:end}#tableGames .nest .nsOut button{min-height:48px;padding:0 16px 0 12px;gap:8px;border-radius:26px;font-size:15px;white-space:nowrap}#tableGames .nest .nsOut button:not(.go){background:var(--sheet);color:var(--text)}
+.nest.riding :is(.nsHint,.nsVisitor){display:none}
+.nest:has(.nsVisitor:not([hidden])) .nsNear{bottom:calc(var(--drawer,0px) + 88px)!important}
+.nest:has(.nsNear:not([hidden])) .nsHint{bottom:calc(var(--drawer,0px) + 82px)}.nest:has(.nsNear:not([hidden])):has(.nsVisitor:not([hidden])) .nsHint{bottom:calc(var(--drawer,0px) + 156px)}
 .nsDock{position:absolute;z-index:5;left:0;right:0;bottom:0;height:var(--dock);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px max(8px,var(--safe-r)) max(6px,var(--home)) max(8px,var(--safe-l));background:var(--ui-fill);color:var(--shell-ink)}
 #tableGames .nest .nsDock button{position:relative;flex-direction:column;gap:2px;min-width:0;min-height:52px;padding:4px 2px;border-radius:12px;background:none;color:var(--shell-ink);font-size:12.5px;line-height:1.15;white-space:nowrap}
 #tableGames .nest .nsDock button[aria-pressed=true]{background:var(--shell-ink);color:var(--text)}
@@ -214,7 +225,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsPlans img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}.nsPlans b{margin-top:4px;font-size:17px;font-weight:850}.nsPlans span{font-size:14px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
 
 /* Taking a photo hides every panel */
-.nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor){display:none}
+.nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor,.nsNear,.nsRide){display:none!important}
 .nsShoot{position:absolute;z-index:6;left:50%;bottom:max(14px,var(--home));translate:-50% 0;display:flex;gap:7px;padding:7px;border-radius:20px;background:#fffcf3ee;white-space:nowrap}
 #tableGames .nest .nsShoot button{min-height:48px}
 
@@ -294,3 +305,5 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsWishes b{flex:none;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}.nsWishes .nsIcon{width:20px;height:20px;color:#8a9aa3}.nsWishes .ok :is(.nsIcon,b){color:var(--ui-text)}.nsWishes .bad :is(.nsIcon,b){color:#a2321c}.nsWishes .bonus .nsIcon{color:#d98a00}.nsWishes .bonus.ok .nsIcon{color:var(--ui-text)}
 .nsBody>.nsGiftRow .nsSwatch,.nsGiftRow.big .nsSwatch{flex:none;width:108px}.nsGiftRow.big .nsThumb{width:84px}
 @container (max-width:370px){.nsRank .did :is(.nsSwatch,.nsThumb){display:none}.nsRank .nsJobs{padding:0 11px}}
+
+@media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear{animation:none}}

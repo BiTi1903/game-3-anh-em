@@ -123,6 +123,13 @@ export function effect({note,noise},key,value=0){
   case 'chatSend':swish(0,540,2150);bubble(.032,480);break;
   case 'rank':paper();pluck(.059,622);break;
   case 'more':paper();tap(.079,526);break;
+  // Tổ Ấm: a horn, a bell, an engine that starts, a storm, a ball in the net.
+  case 'nest:horn':for(const t of [0,.17])for(const hz of [392,494])note(t,hz,t?.24:.12,.05,'triangle',hz);break;
+  case 'nest:bell':for(const t of [0,.12]){note(t,1760,.3,.045);note(t,2637,.22,.02)}break;
+  case 'nest:start':noise(0,320,.3,.12,900,.7,.05);for(let i=0;i<4;i++)note(.05+i*.055,88+i*16,.09,.06,'triangle',70+i*14);break;
+  case 'nest:thunder':noise(0,900,1.5,.3,70,.5,.02);note(.03,82,1.2,.085,'triangle',34);noise(.35,420,1.4,.16,60,.5,.12);break;
+  case 'nest:wind':noise(0,420,1.6,.11,1100,.8,.7);break;
+  case 'nest:bounce':note(0,165,.2,.06,'sine',392);break;
   default:{
    // Less frequent controls keep a stable two-part acoustic signature.
    let seed=0;for(const c of key)seed=(seed*31+c.charCodeAt(0))%997;

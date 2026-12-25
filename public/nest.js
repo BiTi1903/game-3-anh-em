@@ -11,6 +11,8 @@ import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,ope
 import * as view from './nest-view.js';
 import {effectsOf,demoOf,soundOf} from './nest-acts.js';
 import {nestScene} from './nest-scene.js';
+import {outings,outingHTML} from './nest-outing.js';
+import {canRide,canAct} from './nest-play.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -24,7 +26,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
  let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',brush='room',score=null,hush=0,want='';
  let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],lesson=-1,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
- let trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
+ let outing=null,trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
  const drafts={},who={id:profile??name,name};
  const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?limitOf(ctx.job):lotOf(level).room,vip=()=>free()&&isVip(ctx.i);
  const seen=()=>({state,placed:placed(home),free:free(),coins:user.coins,user});
@@ -64,7 +66,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(!was)return;
   const now=placed(home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
  }
- function adopt(plan){trial=null;home=decode(plan,mine()?{level,own:state.own,paid:state.skins}:{level});scene.load(home,level)}
+ function adopt(plan){outing?.cut();trial=null;home=decode(plan,mine()?{level,own:state.own,paid:state.skins}:{level});scene.load(home,level)}
  // A piece that is only being tried on adds nothing: every score on the page and
  // the price of the next level come from here.
  const settled=()=>ghost&&held?{...home,items:home.items.filter(it=>it!==held)}:home;
@@ -87,9 +89,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  function frame(){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div>'+
-   '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
+   '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
-  scene=nestScene(find('.nsView'),{onCamera:follow});
+  scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played});
+  outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor()});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
   find('.nsView').pointOf=scene.screen
@@ -191,7 +194,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // ---- Moving between parts ---------------------------------------------------------
  function setMode(next,key){
   if(next==='jobs'){openSheet('orders');return}
-  drop();const from=mode;mode=next;want='';box.dataset.mode=mode;
+  drop();outing.cut();const from=mode;mode=next;want='';box.dataset.mode=mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===tool))tool='room';
   const live=mode==='walk';
@@ -230,8 +233,18 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   for(const p of scene.herd){const q=scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y:h.y,path:[]})}
  }
  let onFloor=0;
+ // ---- Out in the yard ---------------------------------------------------------------
+ const sounds={score:'reward',bounce:'nest:bounce',slide:'zoom',swim:'water',bump:'rail',cook:'pan:bake',pour:'water',drum:'rack',toss:'gems',pull:'cue',dig:'pan:add'};
+ const played=what=>{if(sounds[what]&&!sheetName)tone(sounds[what])};
+ // A vehicle stays where its owner parks it, as long as that is on their land.
+ function parked({kind,it,was,moved}){
+  visitor();if(kind!=='ride'||!moved)return;
+  if(trouble(home,it,level)){Object.assign(it,was);toast('Chỗ đó nằm ngoài khu đất, xe đã về chỗ cũ.')}
+  scene.refresh('items');if(mine())done()
+ }
  // The view climbs the stairs with the player.
  function follow(){
+  outing?.tick();
   if(mode==='walk'&&scene.hero&&scene.hero.f!==onFloor){onFloor=scene.hero.f;scene.set({f:onFloor});side()}
  }
  function setFloor(f){
@@ -244,7 +257,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   drop();scene.set({f});scene.goal.y=f*storey;tone('floor',f);bar();drawer()
  }
  function enterMine(){
-  trial=null;ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own,paid:state.skins});last=picture();unsaved=false;
+  outing.cut();trial=null;ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own,paid:state.skins});last=picture();unsaved=false;
   scene.view.f=0;onFloor=0;scene.set({walls:['cut','full','low'].includes(state.look.walls)?state.look.walls:'cut'});scene.load(home,level);scene.setHour(state.look.hour);
   scene.leave();count();scene.frameAll({yaw:.62,now:true});setMode('walk')
  }
@@ -360,7 +373,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(kind==='lamp'){demo={kind,hour:scene.hour};scene.setHour('toi');scene.lit(true);return}
   if(kind==='sound'){tone(soundOf(held.id));return}
   // Somebody comes in and tries it.
-  scene.enter({hero:user.hero,look:user.look||[]});Object.assign(scene.hero,{f:held.f,x:held.x,z:held.z});scene.rest(held);scene.live(true,false);demo={kind};tone('dress')
+  scene.enter({hero:user.hero,look:user.look||[]});Object.assign(scene.hero,{f:held.f,x:held.x,z:held.z});kind==='ride'||kind==='play'?scene.try(held):scene.rest(held);scene.live(true,false);demo={kind};tone('dress')
  }
  function endShow(){
   if(!demo)return;const {kind,hour}=demo;demo=null;
@@ -493,6 +506,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   function walkTo(e){
    const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pets');return}
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
+   if(outing.riding()){const p=scene.onFloor(e.x,e.y,0);if(p)scene.driveTo(p.x,p.z);return}
+   // A fire goes on and off with a tap. The button beside it is for warming up.
+   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&scene.playing?.it!==it){outing.cut();outing.use(it);learnt(0);return}
+   if(outing.on()){outing.off();if(!q)return}
    if(q&&(q.seat||q.lie)){if(!scene.go(it.f,it.x,it.z,()=>{scene.rest(it);tone('dress');learnt(0)})){tone('error')}return}
    if(it?.id==='stairs'){const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
    if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();learnt(0);return}
@@ -649,7 +666,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
  function visitor(){
-  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&mode==='walk'&&state.day!==day&&!shooting;el.hidden=!here;if(!here)return;
+  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!outing.on()&&mode==='walk'&&state.day!==day&&!shooting;el.hidden=!here;if(!here)return;
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
   el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'
  }
@@ -679,7 +696,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  async function callOn(id){
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
-   rememberFriend(id);shut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
+   rememberFriend(id);shut();outing.cut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
    scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setHour(nest.hour);scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
   }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
@@ -829,7 +846,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   back,
   stop(){
    if(!alive)return;
-   drop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }

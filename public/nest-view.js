@@ -35,6 +35,8 @@ const paths={
  friends:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-7 7-7s7 3 7 7M16.500 4a3.500 3.500 0 0 1 0 6.600M18 14.500c2.500.800 4 3 4 6.500',
  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',find:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21',minus:'M5 12h14',plus:'M12 5v14M5 12h14',eye:'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',swap:'M4 8h14M15 4l4 4-4 4M20 16H6M9 12l-4 4 4 4',
  music:'M9 17.500V5.500l10-2v12M9 17.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0ZM19 15.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0Z',
+ wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
+ horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
  help:'M8 8.600a4 4 0 1 1 6.200 3.300Q12 13.300 12 15.400M12 20v.1',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-7h8v7',
  room:'M4 4h16v16H4zM4 13h7M15 20v-4',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
  erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5'
@@ -175,7 +177,7 @@ const dots=(row,title,list,names,on,cls='')=>'<div class="nsHue"><p>'+title+' ·
 // `gain` is what the home would really win with this piece, `short` what the next
 // level still misses then, `told` what just happened to it.
 // `shut` says why it cannot be bought yet, `effects` what it does in this home.
-const demoWord={lamp:['toi','Buổi tối'],sit:['sofa','Ngồi<i> thử</i>'],lie:['sofa','Nằm<i> thử</i>'],sound:['music','Nghe<i> thử</i>']};
+const demoWord={lamp:['toi','Buổi tối'],sit:['sofa','Ngồi<i> thử</i>'],lie:['sofa','Nằm<i> thử</i>'],sound:['music','Nghe<i> thử</i>'],ride:['wheel','Lái<i> thử</i>'],play:['play','Chơi<i> thử</i>']};
 export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coins,part:open,room,knob,gain,short,told,stock}){
  const q=items[it.id],star=(state.shine[it.id]||0)+1,cost=q.price,low=q.name.toLowerCase();
  const tool=(k,ico,text,o={})=>'<button data-tool="'+k+'"'+(o.off?' disabled':'')+(o.fold?' aria-pressed="'+(open===k)+'"':o.on!==undefined?' aria-pressed="'+o.on+'"':'')+(o.key?' title="'+text+' · phím '+o.key+'"':'')+'>'+icon(ico)+'<span>'+text+'</span></button>';
