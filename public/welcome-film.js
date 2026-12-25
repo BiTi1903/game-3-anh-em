@@ -1,4 +1,4 @@
-import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js';
+import {filmAsset,filmSeconds,savedFilm,saveFilm,downloadFilm} from './film-asset.js';
 import {assetPlan,setAssets} from './asset-store.js';
 
 const seen='anh3.welcomeFilm.v1';
@@ -21,9 +21,9 @@ export function welcomeFilm(warn,complete){
  dialog.setAttribute('aria-label','Trailer Đảo Bí Ẩn');
  dialog.innerHTML=`<div class="filmFrame">
   <video playsinline preload="auto" disablepictureinpicture disableremoteplayback
-   aria-label="Thời trang, đảo Pet, bể cá, Vườn Trăng, Vườn Hộ Vệ, Mê Cung, Bắn Súng và Làm Bếp"></video>
+   aria-label="Biển đêm, cá voi và cây vũ trụ, trứng nở ra rồng bảy màu, Đảo Bí Ẩn đang chờ bạn khám phá"></video>
   <div class="filmLoad" tabindex="-1" autofocus>
-   <div class="filmTitle"><strong>${complete?'Phim mở đầu':'Tải trailer 4K'}</strong><b>0%</b></div>
+   <div class="filmTitle"><strong>${complete?'Phim mở đầu':'Tải phim'}</strong><b>0%</b></div>
    <progress aria-label="Đã tải phim" max="100" value="0"></progress>
    <div class="filmInfo"><span>Video mở đầu · ${film.label}</span><span></span></div>
    ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải phần còn lại khi vào sảnh</label>':''}
@@ -157,7 +157,7 @@ export function welcomeFilm(warn,complete){
  video.onloadedmetadata=()=>{
   if(done)return;
   if(video.videoWidth!==film.size[0]||video.videoHeight!==film.size[1]||
-   !Number.isFinite(video.duration)||Math.abs(video.duration-25)>.1)return invalidVideo();
+   !Number.isFinite(video.duration)||Math.abs(video.duration-filmSeconds)>.1)return invalidVideo();
   if(fresh&&!complete)saveFilm(film,fresh);
   fresh=null;
   // The optional queue is picked up by resumeAssets in the lobby, not while

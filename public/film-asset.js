@@ -3,16 +3,18 @@
 const cacheName='anh3-intro';
 export const partSize=4*1024*1024;
 const release=null;
+export const filmSeconds=47.6;
 export function filmAsset(portrait,light){
  const name=portrait?'doc':'ngang',path='intro/'+name;
- // A first visit gets the 4 MB copy, sharp enough for a phone. It is streamed
- // once and not kept.
- if(light)return {poster:path+'.webp?v=25s',url:new URL(path+'-720.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?4024327:4043225,label:'HD',size:portrait?[720,1280]:[1280,720]};
- return {poster:path+'.webp?v=25s',url:new URL(path+'-4k.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?48258457:48273334,hashes:release?.[name],label:'4K',size:portrait?[2160,3840]:[3840,2160]}
+ // A first visit gets the light copy, sharp enough for a phone. It is
+ // downloaded once and not kept.
+ if(light)return {poster:path+'.webp?v=48s',url:new URL(path+'-720.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?9309485:9324525,label:'HD',size:portrait?[720,1280]:[1280,720]};
+ return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?18172638:18197813,hashes:release?.[name],label:'Full HD',size:portrait?[1080,1920]:[1920,1080]}
 }
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
+const kept=()=>new Set([filmAsset(true),filmAsset(false)].flatMap(film=>[film.url,...(film.hashes||[]).map((_,i)=>partURL(film,i))]));
 
 export async function savedFilm({url,bytes}){
  try{
@@ -30,7 +32,7 @@ function store(cache,key,blob){
 }
 export function saveFilm(film,blob){
  // The verified pieces are already playable as one Blob. Do not write a
- // second 48 MB copy. Keep the other orientation if it was downloaded.
+ // second copy. Keep the other orientation if it was downloaded.
  writing=(async()=>{
   const cache=await caches.open(cacheName);
   if(!film.pieces)await store(cache,film.url,blob);
@@ -45,8 +47,10 @@ export function saveFilm(film,blob){
 export async function filmBytes(){
  try{
   await writing;
-  const cache=await caches.open(cacheName);
+  const cache=await caches.open(cacheName),current=kept();
   const sizes=await Promise.all((await cache.keys()).map(async key=>{
+   // Free the space of a film from an older release.
+   if(!current.has(key.url)){await cache.delete(key);return 0}
    const response=await cache.match(key);
    return Number(response?.headers.get('Content-Length'))||0
   }));

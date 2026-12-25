@@ -173,7 +173,7 @@
 #welcomeFilm .filmFrame{position:relative;width:100%;height:100%;overflow:hidden;background:#081d38;user-select:none}
 #welcomeFilm video{position:relative;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* Keep the whole composition after rotation or on square and ultra-wide screens.
-   Do not fetch the other 4K file mid-playback. */
+   Do not fetch the other file mid-playback. */
 @media(max-aspect-ratio:3/2),(min-aspect-ratio:39/20){
  #welcomeFilm.landscape video{object-fit:contain}
  #welcomeFilm.landscape .filmFrame::before{content:"";position:absolute;inset:-6%;background:var(--poster) center/cover;filter:blur(24px) brightness(.48)}

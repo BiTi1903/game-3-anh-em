@@ -36,7 +36,7 @@ const films=media=>media.filter(f=>f.endsWith('.mp4'));
 const trailer='**/intro/*.mp4*';
 
 for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
- test('The '+name+' 4K trailer plays with audio to the end without a scrub or reload on rotation',async t=>{
+ test('The '+name+' trailer plays with audio to the end without a scrub or reload on rotation',async t=>{
   const {page,media}=await visitor(t,w,h);
   await network(page,{downlink:8});
   await page.goto(home);
@@ -45,22 +45,22 @@ for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
   assert.equal(await page.locator('#playLocal').count(),0);
   const video=await start(page);
   assert.ok(await video.evaluate(v=>!v.muted&&v.volume>0&&v.playsInline&&!v.controls&&v.src.startsWith('blob:')));
-  assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]),h>w?[2160,3840,25]:[3840,2160,25]);
+  assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration*10)/10]),h>w?[1080,1920,47.6]:[1920,1080,47.6]);
   assert.ok(await video.evaluate(v=>v.clientWidth===innerWidth&&v.clientHeight===innerHeight));
   assert.equal(await page.locator('#welcomeFilm .filmLoad').isVisible(),false);
-  await video.evaluate(v=>{v.currentTime=13});
+  await video.evaluate(v=>{v.currentTime=30});
   await page.waitForFunction(()=>!document.querySelector('#welcomeFilm video').seeking);
   assert.ok(await video.evaluate(v=>v.currentTime<10));
   await page.setViewportSize({width:h,height:w});
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#welcomeFilm video')).objectFit==='contain');
-  await video.evaluate(v=>{v.playbackRate=3});
+  await video.evaluate(v=>{v.playbackRate=6});
   await page.waitForFunction(()=>document.querySelector('#welcomeFilm video').currentTime>=10);
   assert.equal(await page.locator('#welcomeFilm button:visible').innerText(),'Đóng');
   await page.mouse.click(100,100);
   assert.ok(await video.evaluate(v=>v.isConnected&&!v.paused));
   await closed(page);
   assert.equal(await page.inputValue('#accountName'),'May');
-  assert.deepEqual(films(media),[name+'-4k.mp4']);
+  assert.deepEqual(films(media),[name+'-1080.mp4']);
   media.length=0;
   await page.reload();
   await page.waitForSelector('#accountName');
@@ -68,7 +68,7 @@ for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
  })
 }
 
-test('4K playback is held until the very last bytes have arrived',async t=>{
+test('Playback is held until the very last bytes have arrived',async t=>{
  const {page,media}=await visitor(t,390,844,{deviceScaleFactor:3});
  await network(page,{effectiveType:'4g',downlink:24});
  await page.addInitScript(()=>{
@@ -90,10 +90,10 @@ test('4K playback is held until the very last bytes have arrived',async t=>{
  assert.ok(await page.locator('#welcomeFilm progress').isVisible());
  await page.evaluate(()=>window.sendEnd());
  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
- assert.deepEqual(films(media),['doc-4k.mp4'])
+ assert.deepEqual(films(media),['doc-1080.mp4'])
 });
 
-test('Metered and slow links still request only 4K on replay. Partial and low resolution responses never play',async t=>{
+test('Metered and slow links still request only the Full HD file on replay. Partial and low resolution responses never play',async t=>{
  for(const [net,status] of [[{downlink:1.8},206],[{downlink:10,saveData:true},200]]){
   const {page,media}=await visitor(t,1280,720);
   await network(page,net);
@@ -104,7 +104,7 @@ test('Metered and slow links still request only 4K on replay. Partial and low re
   await page.locator('.warn').waitFor();
   await closed(page);
   assert.equal(await page.evaluate(()=>window.played),false);
-  assert.deepEqual(films(media),['ngang-4k.mp4'])
+  assert.deepEqual(films(media),['ngang-1080.mp4'])
  }
 });
 
@@ -155,7 +155,7 @@ test('A missing film does not block sign-in',async t=>{
  await page.goto(home);
  await page.click('#watchFilm');
  await page.locator('.warn').waitFor();
- assert.deepEqual(films(media),['doc-4k.mp4']);
+ assert.deepEqual(films(media),['doc-1080.mp4']);
  await closed(page);
  await page.fill('#accountName','May')
 });
@@ -211,7 +211,7 @@ test('First visit plays before the form, recovers blocked autoplay, and reloads 
  assert.ok(await v.evaluate(x=>x.muted));
  await page.mouse.click(150,300);
  assert.equal(await v.evaluate(x=>x.muted),false);
- await v.evaluate(x=>x.playbackRate=4);
+ await v.evaluate(x=>x.playbackRate=8);
  await closed(page);
  await page.waitForSelector('#accountName');
  media.length=0;
@@ -231,7 +231,7 @@ for(const name of ['iPhone 13','Pixel 7']){
    window.overlap=false;
    new MutationObserver(()=>{window.overlap||=!!document.querySelector('#welcomeFilm')&&!!document.querySelector('#installGuide')}).observe(document.body,{childList:true})
   });
-  await page.locator('#welcomeFilm video').evaluate(v=>{v.playbackRate=4});
+  await page.locator('#welcomeFilm video').evaluate(v=>{v.playbackRate=8});
   await closed(page);
   await page.locator('#installGuide').waitFor();
   assert.equal(await page.evaluate(()=>window.overlap),false);
@@ -297,26 +297,26 @@ test('A first install can retry a partial download and keeps the choice of extra
  assert.equal(await page.locator('#accountName').count(),0);
  const plan=await page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.assets')));
  assert.ok(plan.asked&&!plan.on);
- await page.locator('#welcomeFilm video').evaluate(v=>v.playbackRate=4);
+ await page.locator('#welcomeFilm video').evaluate(v=>v.playbackRate=8);
  await closed(page);
  await page.waitForSelector('#accountName');
  assert.deepEqual(films(media),Array(3).fill('ngang-720.mp4'));
  media.length=0;
  const movie=await start(page);
- assert.equal(await movie.evaluate(v=>v.videoWidth),3840);
+ assert.equal(await movie.evaluate(v=>v.videoWidth),1920);
  await page.click('#welcomeFilm .filmSkip');
  await closed(page);
  await page.reload();
  await page.waitForSelector('#accountName');
  media.length=0;broken=true;
  await start(page);
- assert.deepEqual(films(media),[],'The icon plays the kept 4K copy')
+ assert.deepEqual(films(media),[],'The icon plays the kept copy')
 });
 
-test('A 4K download resumes after losing Wi-Fi, retries a damaged range and replays offline',async t=>{
+test('A film download resumes after losing Wi-Fi, retries a damaged range and replays offline',async t=>{
  const {page}=await visitor(t,390,844,{isMobile:true,hasTouch:true});
  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
- const data=await readFile('dist/github/intro/doc-4k.mp4');
+ const data=await readFile('dist/github/intro/doc-1080.mp4');
  let interrupted=true,active=0,peak=0,damaged=true;
  const requests=[];
  await page.route(trailer,async route=>{
@@ -349,8 +349,8 @@ test('A 4K download resumes after losing Wi-Fi, retries a damaged range and repl
  await start(page);
  assert.equal(requests.length,distinct-saved,'Only missing pieces should cross the network');
  const video=page.locator('#welcomeFilm video');
- assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]),[2160,3840,25]);
- await video.evaluate(v=>v.playbackRate=4);
+ assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration*10)/10]),[1080,1920,47.6]);
+ await video.evaluate(v=>v.playbackRate=8);
  await closed(page);
  requests.length=0;
  await page.reload();
