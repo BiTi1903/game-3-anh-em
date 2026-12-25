@@ -4,15 +4,24 @@ const cacheName='anh3-intro';
 export const partSize=4*1024*1024;
 const release=null;
 export const filmSeconds=47.6;
-export function filmAsset(portrait,light){
+export function filmAsset(portrait,modest){
  const name=portrait?'doc':'ngang',path='intro/'+name;
- // A first visit gets the light copy, sharp enough for a phone. It is
- // downloaded once and not kept.
- if(light)return {poster:path+'.webp?v=48s',url:new URL(path+'-720.mp4?v=48s',document.baseURI).href,
-  bytes:portrait?9309485:9324525,label:'HD',size:portrait?[720,1280]:[1280,720]};
- return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
-  bytes:portrait?18172638:18197813,hashes:release?.[name],label:'Full HD',size:portrait?[1080,1920]:[1920,1080]}
+ // Everyone watches the 2K film. The Full HD copy is only for a device whose
+ // video decoder stops below that.
+ if(modest)return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?18172638:18197813,label:'Full HD',size:portrait?[1080,1920]:[1920,1080]};
+ return {poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?73005162:72841457,hashes:release?.[name],label:'2K',size:portrait?[1440,2560]:[2560,1440]}
 }
+let sharp;
+// Ask the device once. A browser that cannot tell gets the 2K film as well.
+export const plays2K=portrait=>sharp??=(async()=>{
+ try{
+  const [width,height]=filmAsset(portrait).size;
+  const answer=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640032"',width,height,bitrate:12e6,framerate:30}});
+  return answer.supported
+ }catch{return true}
+})();
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
 const kept=()=>new Set([filmAsset(true),filmAsset(false)].flatMap(film=>[film.url,...(film.hashes||[]).map((_,i)=>partURL(film,i))]));
 
@@ -64,7 +73,7 @@ export async function clearFilms(){
 
 async function read(res,bytes,progress){
  const length=res.headers.has('Content-Encoding')?0:Number(res.headers.get('Content-Length'));
- if(length&&length!==bytes)throw Error('Unexpected trailer size');
+ if(length&&length!==bytes)throw Error('Unexpected film size');
  let blob;
  if(res.body&&typeof TransformStream==='function'){
   const stream=res.body.pipeThrough(new TransformStream({
@@ -78,7 +87,7 @@ async function read(res,bytes,progress){
   blob=await res.blob();
   progress(blob.size)
  }
- if(blob.size!==bytes)throw Error('Incomplete trailer');
+ if(blob.size!==bytes)throw Error('Incomplete film');
  return blob
 }
 async function matches(blob,hash){
@@ -95,7 +104,7 @@ export async function downloadFilm(film,signal,progress,retry){
   progress(received,transferred)
  }
  async function whole(response){
-  if(response.status!==200||response.headers.has('Content-Range'))throw Error('Incomplete trailer');
+  if(response.status!==200||response.headers.has('Content-Range'))throw Error('Incomplete film');
   received=0;
   const blob=await read(response,bytes,report);
   film.pieces=null;
@@ -141,10 +150,10 @@ export async function downloadFilm(film,signal,progress,retry){
     const res=response||await request(i);
     if(!valid(res,i)){
      await res.body?.cancel();
-     throw Error('Unexpected trailer range')
+     throw Error('Unexpected film range')
     }
     const blob=await read(res,length(i),n=>{counted+=n;report(n)});
-    if(!await matches(blob,hashes[i]))throw Error('Corrupt trailer range');
+    if(!await matches(blob,hashes[i]))throw Error('Corrupt film range');
     pieces[i]=blob;
     if(cache)await store(cache,partURL(film,i),blob).catch(()=>{});
     return
@@ -161,12 +170,12 @@ export async function downloadFilm(film,signal,progress,retry){
   const i=queue.shift(),first=await request(i);
   if(first.status===200)return whole(first);
   if(first.status===416)return whole(await fetch(url,options));
-  if(!valid(first,i))throw Error('Unexpected trailer range');
+  if(!valid(first,i))throw Error('Unexpected film range');
   await Promise.all(Array.from({length:Math.min(4,queue.length+1)},async(_,lane)=>{
    if(lane===0)await part(i,first);
    while(queue.length&&!signal.aborted)await part(queue.shift())
   }))
  }
- if(signal.aborted||received!==bytes)throw Error('Incomplete trailer');
+ if(signal.aborted||received!==bytes)throw Error('Incomplete film');
  return new Blob(pieces,{type:'video/mp4'})
 }

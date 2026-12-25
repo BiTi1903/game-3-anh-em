@@ -26,7 +26,7 @@ const edit=async (file,fn)=>{
 // when an interrupted download is resumed from the device.
 const films={};
 for(const name of ['doc','ngang']){
- const file=await readFile(out+'intro/'+name+'-1080.mp4');
+ const file=await readFile(out+'intro/'+name+'-1440.mp4');
  const chunks=films[name]=[];
  for(let at=0;at<file.length;at+=partSize){
   chunks.push(createHash('sha256').update(file.subarray(at,at+partSize)).digest('hex'))

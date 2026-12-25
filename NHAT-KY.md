@@ -2,13 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 25/12/2026 · Phim mở đầu mới dài 47,6 giây (PR 57)
+## 25/12/2026 · Phim mở đầu mới dài 47,6 giây, 2K (PR 57)
 
-Chủ game nhắn "đẩy video mới nhất lên". Phim mới là bản dựng lần 4, thay trailer 25 giây.
+Chủ game nhắn "đẩy video mới nhất lên", rồi "đẩy lên bản full ko giảm chất lượng" và "vậy giảm 2K cũng được". Phim mới là bản dựng lần 4, thay trailer 25 giây.
 
-- **Bản ngang** nén từ phim 4K. **Bản dọc** dựng lại từ đầu theo khung 9:16, máy quay lùi rộng hơn và chữ to hơn, không cắt hai bên của bản ngang.
-- Mỗi chiều có hai chất lượng: 720p khoảng 9 MB cho lần đầu mở game, Full HD khoảng 18 MB cho nút xem lại ở màn đăng nhập. Cách tải giữ nguyên: chờ đủ phim rồi mới phát, tải tiếp khi rớt mạng, nút **Vào game** bấm được ngay từ đầu.
-- Xóa bốn tệp phim cũ, thư mục `public/intro` từ 105 MB còn 55 MB. Máy từng lưu phim 4K cũ được xóa bản đó khi mở game, trả lại tới 97 MB.
+- **Bản ngang** 2560 × 1440 làm từ phim 4K. **Bản dọc** 1440 × 2560 dựng lại từ đầu theo khung 9:16, máy quay lùi rộng hơn và chữ to hơn, không cắt hai bên của bản ngang. Mỗi bản 73 MB. Bản 4K gốc nặng 285 MB, GitHub chặn tệp trên 100 MB nên không đưa lên được.
+- Lần đầu mở game và nút xem lại đều chiếu bản 2K. Máy không giải mã được 2K thì tự nhận bản Full HD 18 MB.
+- Cách tải giữ nguyên: chờ đủ phim rồi mới phát, tải tiếp khi rớt mạng, nút **Vào game** bấm được ngay từ đầu. Phim đã tải được giữ trên máy, xem lại không tải lại. Máy từng lưu phim 4K cũ được xóa bản đó khi mở game.
+- Bảng tải ghi **Tải tài nguyên**, dòng dưới ghi **Phim mở đầu · 2K**. Bỏ chữ trailer ở mọi chỗ người chơi thấy.
 - Người đã xem phim cũ hoặc đã đăng nhập không bị chiếu lại. Muốn xem thì bấm nút phim cạnh logo ở màn đăng nhập.
 
 Mã dựng phim và bản 4K không nằm trong kho này. Đã kiểm tra: lint, build:github, bài test phim mở đầu và kho tài nguyên, ảnh chụp phim ở màn dọc và ngang. Chưa kiểm tra: điện thoại thật và tốc độ tải trên mạng di động thật.

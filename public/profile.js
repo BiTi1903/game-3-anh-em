@@ -1,4 +1,4 @@
-import {welcomeFilm,firstTrailer} from './welcome-film.js';
+import {welcomeFilm,firstFilm} from './welcome-film.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js';
 import {followServer,serverNow} from './clock.js';
@@ -153,7 +153,7 @@ export function resume(showForm=()=>{}){
    root.innerHTML=`<section class="welcome">
     <div class="intro">
      <div id="mark"></div>
-     ${start?`<button type="button" id="watchFilm" title="Xem trailer" aria-label="Xem trailer Đảo Bí Ẩn" aria-haspopup="dialog">
+     ${start?`<button type="button" id="watchFilm" title="Xem phim mở đầu" aria-label="Xem phim mở đầu Đảo Bí Ẩn" aria-haspopup="dialog">
       <svg aria-hidden="true" viewBox="0 0 36 36">
        <rect x="3" y="11" width="30" height="22" rx="5" fill="#153f61"/>
        <path d="M3 11 2 6Q2 4 4 4L29 1Q31 1 31.5 3L32 7Z" fill="#153f61"/>
@@ -238,7 +238,7 @@ export function resume(showForm=()=>{}){
    }
   }
   async function restore(){
-   if(!remembered()){await firstTrailer(invite,localKey);screen();offerInstall();return}
+   if(!remembered()){await firstFilm(invite,localKey);screen();offerInstall();return}
    offerInstall();
    busy=true;
    // Keep the initial splash mounted while the server verifies the saved

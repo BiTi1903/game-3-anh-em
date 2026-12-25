@@ -53,7 +53,7 @@ export function bindInstall(root){
   history.replaceState(null,'',url.pathname+url.search);showInstall()
  }
 }
-// Sign-in calls this once the opening trailer is out of the way.
+// Sign-in calls this once the opening film is out of the way.
 export function offerInstall(){
  const query=new URLSearchParams(location.search);
  if(['pool','tienlen','phong','bep','dau'].some(key=>query.has(key)))return;
