@@ -293,7 +293,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* A panel narrower than its words keeps the pictures out of the tabs. */
 @container (orientation:landscape) and (max-width:720px){.nsShelf>button span{display:none}#tableGames .nest .nsPaint button .nsIcon{display:none}#tableGames .nest .nsPaint button{padding-inline:9px}#tableGames .nest .nsActs button{font-size:14px;gap:4px}#tableGames .nest .nsActs .nsIcon{display:none}#tableGames .nest .nsActs .nsGold svg{display:block}}
 @container (max-width:350px){.nsShelf>button span{display:none}}
-@container (orientation:landscape) and (max-width:720px){.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
+@container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
  .nsHeld .nsMid:has(>.nsBuy+.nsBuy){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}.nsHeld .nsMid>.nsBuy{display:contents}.nsHeld .nsBuy:has(+.nsBuy) p{display:none}.nsHeld .nsBuy+.nsBuy p{order:3;grid-column:1/-1;padding:0 4px;font-size:13px;line-height:1.25}
  #tableGames .nest .nsHeld .nsBuy button{flex-direction:column;gap:0;min-height:44px;padding:3px 4px;font-size:14px}.nsHeld .nsBuy button>.nsIcon{display:none}
  .nsCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -323,3 +323,28 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @container (max-width:370px){.nsRank .did :is(.nsSwatch,.nsThumb){display:none}.nsRank .nsJobs{padding:0 11px}}
 
 @media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear{animation:none}.nsAir i{animation-play-state:paused}}
+
+/* The lessons: a light on one part, a hand that shows the move, a card with the words */
+.nsGuide{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}.nsGuide[hidden]{display:none}
+.nsGuide[data-dim=all]{background:#12304a8c}
+.nsRing{position:absolute;display:none;border-radius:16px;box-shadow:0 0 0 3px #ffd84d,0 0 0 200vmax #12304a99;transition:left .26s,top .26s,width .26s,height .26s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+.nsGuide:is([data-dim=spot],[data-dim=soft]) .nsRing{display:block}
+/* The home stays bright while the player works in it. */
+.nsGuide[data-dim=soft] .nsRing{box-shadow:0 0 0 3px #ffd84d,0 0 0 200vmax #12304a3d}
+.nsCoach{position:absolute;left:0;top:0;width:min(340px,calc(100% - 24px));padding:12px 14px 14px;border-radius:18px;background:var(--sheet);box-shadow:0 8px 26px #12304a59;pointer-events:auto;overflow:hidden;transition:transform .26s cubic-bezier(.23,1,.32,1)}
+.nest .nsCoach header{display:flex;align-items:center;gap:10px}.nsCoach header>span{display:flex;flex:1;align-items:baseline;justify-content:space-between;gap:8px}.nsCoach b{font-size:17px;line-height:1.2;font-weight:850}.nsCoach small{color:var(--ink-soft);font-size:13px;font-variant-numeric:tabular-nums}
+.nsCoach .nsPet{width:42px;height:42px}.nsCoach p{margin-top:7px!important;font-size:15px;line-height:1.45}
+.nest .nsCoach footer{display:flex;margin-top:11px}#tableGames .nest .nsCoach footer button{flex:1;min-height:46px;font-size:15px}.nest .nsCoach .did{align-items:center;gap:6px;min-height:46px;color:#1e7a4c;font-size:15px;font-weight:850}
+.nsWay{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--rule)}.nsWay i{display:block;height:100%;background:var(--go);transition:width .3s}
+.nsCoach.nudge{animation:nsNudge .32s}
+@keyframes nsNudge{25%{translate:-7px 0}60%{translate:6px 0}85%{translate:-3px 0}}
+.nsFinger{position:absolute;width:46px;height:46px;margin:-8px 0 0 -14px;filter:drop-shadow(0 3px 5px #12304a66);animation:nsTap 1.3s ease-in-out infinite}.nsFinger[hidden]{display:none}
+.nsFinger svg{display:block;width:100%;height:100%;overflow:visible}.nsFinger path{fill:#fff;stroke:#2f2461;stroke-width:2.2}.nsFinger circle{fill:#ffd84d;opacity:.75;transform-origin:17px 11px;animation:nsRipple 1.3s ease-out infinite}
+.nsFinger[data-move=drag]{animation:nsDrag 2.2s ease-in-out infinite}.nsFinger[data-move=drag] circle{animation:none}
+@keyframes nsTap{0%,55%,to{translate:0 7px;scale:1}28%{translate:0 0;scale:.93}}
+@keyframes nsRipple{0%,24%{opacity:0;transform:scale(.3)}30%{opacity:.8}70%,to{opacity:0;transform:scale(1.7)}}
+@keyframes nsDrag{0%{translate:-34px 0;opacity:0}14%{opacity:1}72%{translate:46px 0;opacity:1}90%,to{translate:46px 0;opacity:0}}
+.nest.guided :is(.nsHint,.nsVisitor,.nsSaved,.nsNear){display:none!important}
+@container (max-height:430px){.nsCoach{width:min(320px,calc(100% - 24px));padding:9px 12px 11px}.nsCoach .nsPet{width:34px;height:34px}.nsCoach p{margin-top:4px!important;font-size:14px;line-height:1.38}.nest .nsCoach footer{margin-top:8px}#tableGames .nest .nsCoach footer button,.nest .nsCoach .did{min-height:44px}}
+@container (max-height:430px) and (min-width:800px){.nsCoach{width:400px}}
+@media (prefers-reduced-motion:reduce){.nsRing,.nsCoach,.nsWay i{transition:none}.nsFinger,.nsFinger circle,.nsCoach.nudge{animation:none!important}.nsFinger circle{opacity:.75}}

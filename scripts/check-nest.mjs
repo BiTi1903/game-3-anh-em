@@ -4,14 +4,17 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
-import {packs,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
+import {chapters} from '../public/nest-guide.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
 const shots=process.env.SHOTS,stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
+// A home that is already lived in knows its lessons, unless the test is about them.
 async function open(t,viewport,save={},before){
+ if(save.nest&&!save.learning)save={...save,nest:{...save.nest,guide:[...lessons]}};
  const page=await browser.newPage({viewport,isMobile:viewport.width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
  page.on('pageerror',e=>errors.push(e.stack));
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
@@ -51,11 +54,35 @@ const faults=page=>page.evaluate(()=>{
  return bad
 });
 
+// Does what every step of the lessons asks for, the way a player would, up to
+// the step called `until`. Returns the titles it has seen.
+const coach=p=>p.locator('.nsCoach'),titleOf=p=>p.evaluate(()=>{const e=document.querySelector('.nsGuide');return e&&!e.hidden?e.querySelector('b').textContent:''});
+const hand=p=>p.evaluate(()=>{const f=document.querySelector('.nsFinger'),b=document.querySelector('.nest').getBoundingClientRect();return [b.left+parseFloat(f.style.left),b.top+parseFloat(f.style.top)]});
+async function learn(p,name,until){
+ const seen=[],size=p.viewportSize(),mid=[size.width*.55,size.height*.5];
+ for(let title;(title=await titleOf(p))&&title!==until;){
+  assert.ok(!seen.includes(title),'stuck at '+title);seen.push(title);
+  const go=coach(p).locator('[data-guide]'),step=[...chapters.home,...chapters.job].find(q=>q.title===title);await p.waitForTimeout(1000);await snap(p,name+'-'+String(seen.length).padStart(2,'0'));
+  assert.deepEqual(await faults(p),[],title);
+  if(!step.done)await go.tap();
+  else if(['walk','use'].includes(step.finger)){await p.touchscreen.tap(...await hand(p))}
+  else if(title==='Xoay và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
+  else if(step.finger==='drag'){const from=await hand(p);await drag(p,from,[from[0]+44,from[1]+20])}
+  else if(title==='Xoay, đổi màu, mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
+  else if(title==='Đặt vào trong phòng')await press(p,'[data-tool=done]');
+  else if(title==='Chọn một món'&&await p.locator('.nsLack').count())await press(p,'.nsDrawer [data-item]');
+  else await p.touchscreen.tap(...await hand(p));
+  // A lamp or a chair out of reach still lets the player go on.
+  await p.waitForFunction(t=>{const e=document.querySelector('.nsGuide');return !e||e.hidden||e.querySelector('b').textContent!==t},title,{timeout:16000})
+ }
+ return seen
+}
+
 test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
  assert.ok(await p.locator('[data-do=choose]').isDisabled());await press(p,'[data-pack="1"]');await press(p,'[data-pack="0"]');assert.equal((await saved(p)).nest,undefined);await press(p,'[data-do=choose]');
- assert.match(await p.locator('.nsHint').innerText(),/^1\/3/);assert.ok(await p.locator('.nsVeil').isHidden());await still(p);await snap(p,'walk');
+ assert.ok(await p.locator('.nsVeil').isHidden());assert.equal((await learn(p,'new')).length,chapters.home.length);assert.deepEqual((await saved(p)).nest.guide,['home']);await snap(p,'walk');
  // The guest of the day leaves gold once.
  const gift=await p.locator('.nsVisitor').innerText();assert.match(gift,/ghé chơi/);await press(p,'.nsVisitor');
  assert.ok(await p.locator('.nsVisitor').isHidden());let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
@@ -283,4 +310,25 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
+test('The lessons lead an old home too, go on where they were left and come once',async t=>{
+ const p=await open(t,{width:844,height:390},{nest:stateOf(0),learning:true});await coach(p).waitFor();
+ // Nothing else can be touched, and nothing is spent, before its turn has come.
+ await p.locator('.nsDock [data-mode=jobs]').tap({force:true});await p.locator('.nsHome').tap({force:true});assert.ok(await p.locator('.nsVeil').isHidden());assert.equal(await titleOf(p),chapters.home[0].title);
+ const first=await learn(p,'old','Chọn một món');assert.equal(first.length,5);
+ await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
+ const rest=await learn(p,'old2'),s=await saved(p);assert.deepEqual([...first,...rest],chapters.home.map(q=>q.title));
+ assert.equal(s.coins,4000);assert.deepEqual(s.nest.guide,['home']);
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await still(p);assert.equal(await titleOf(p),'');
+ // They can be seen again, and left at once.
+ await press(p,'[data-do=extras]');await press(p,'[data-do=help]');await snap(p,'help');await press(p,'[data-do=replay]');assert.equal(await titleOf(p),chapters.home[0].title);
+ await press(p,'[data-do=back]');assert.equal(await titleOf(p),'');assert.ok(await p.locator('.nsDock').isVisible())
+});
+for(const [width,height] of [[320,568],[667,375]])test('The first guest shows how an order is done on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{...stateOf(0),guide:['home']},learning:true});
+ await press(p,'[data-mode=jobs]');await press(p,'[data-job="0"]');
+ assert.deepEqual(await learn(p,'job-'+width),chapters.job.map(q=>q.title));
+ assert.deepEqual((await saved(p)).nest.guide,['home','job']);
+ // The room is the player's now, with the first piece already in it.
+ assert.match(await p.locator('.nsNeeds').innerText(),/Cần 2 món/);await press(p,'[data-do=lack]');assert.ok(await p.locator('.nsDrawer [data-item]').count())
 });

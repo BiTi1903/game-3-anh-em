@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: hướng dẫn từng bước bắt buộc
+
+Chủ game nhắn "thêm hướng dẫn cách chơi, chi tiết làm nv, cách đặt đồ, cách thao tác này kia", bắt buộc cho cả người mới và người đang chơi.
+
+- **Mở Tổ Ấm là có hướng dẫn**: 20 bước ngắn, mỗi bước chiếu sáng đúng một chỗ, có bàn tay chỉ và thẻ chữ. Người chơi tự làm: đi lại, xoay, phóng to, ngồi ghế, bật đèn, chọn đồ xem thử, kéo đặt, xoay, mua hay hủy, xây phòng, sơn, mở Đơn khách, lên cấp, đổi trời, ra sân, trò chuyện.
+- **Đơn khách đầu tiên** có thêm 6 bước: đọc lời khách, xem đồ còn thiếu, chọn, đặt vào phòng, giao phòng và cách được 3 sao.
+- **Bắt buộc một lần cho mỗi tài khoản**, người đã có nhà cũng thấy. Chỗ khác bị khóa cho tới lượt. Thoát giữa chừng thì lần mở sau làm tiếp ở bước cũ, tải lại trang thì làm lại từ đầu. Bước nào chờ quá 14 giây có nút **Bỏ qua bước này** để không ai bị kẹt.
+- Xem lại ở dấu ba chấm, **Cách chơi**, **Xem lại hướng dẫn từng bước**. Bảng Cách chơi thêm xe, cầu sang nhà bạn, trời và mùa.
+- Ba gợi ý nhỏ cũ (1/3 đến 3/3) được thay bằng hướng dẫn này. Tiền thưởng trong lời hướng dẫn đọc từ **Con số**.
+- Bản lưu nhà thêm mục `guide` ghi phần đã học, máy chủ kiểm tra mục này.
+- Tệp mới: `nest-guide.js`, `tests/nest-guide.test.mjs`. `check-nest.mjs` chơi hết hướng dẫn ở màn dọc và ngang.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: cây cầu sang nhà bạn bè
 
 Chủ game nhắn "nếu có nhà bạn bè bên cạnh thì nối bằng cây cầu đi qua".
