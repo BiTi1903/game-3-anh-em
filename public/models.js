@@ -28,7 +28,7 @@ export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4
 export const teaColors={black:0xde975b,berry:0xf57998,matcha:0x88ab45,taro:0xb492ed,peach:0xffa744,cocoa:0x744434,melon:0x77ce89,coconut:0xffefd2,honey:0xffad16,coffee:0x9b5536,blue:0x7d89ee,galaxy:0x7455ed};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false}={}){
+export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false,pets=skinned}={}){
  const detail=avatarDetail(avatar,compact);
  const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
@@ -138,7 +138,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
    const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#45180583');a.addColorStop(.5,'#61220548');a.addColorStop(1,'#61220500');g.fillStyle=a;g.fillRect(0,0,128,128)
   }),true,true)
  }
- const {batch,snapshot,bindParts,joinRig,rigProbe,batchLook,unlitLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
+ const {batch,snapshot,bindParts,joinRig,rigProbe,rigLook,rigGlow,batchLook,unlitLook}=meshBatch({compact,materials,mesh,cached,satinSpec});
  function clear(p){
   p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
  }
@@ -185,9 +185,10 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
  const orb=(p,x,y,z,r,c)=>ball(p,x,y,z,r,r,r,c);
  // Parts whose colour runs from one end to the other. A batch absorbs them.
  const tinted=()=>cached(materials,'tinted',()=>new T.MeshPhongMaterial({vertexColors:true}));
- function petCoat(prism){
-  if(!prism)return cached(materials,'plush',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec})));
-  return cached(materials,'opal',()=>opal(compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:52,specular:0x5a5568})))
+ // A joined pet wears a copy, because skinned and plain meshes cannot share one shader.
+ function petCoat(prism,joined=''){
+  if(!prism)return cached(materials,'plush'+joined,()=>compact?new T.MeshLambertMaterial({vertexColors:true}):plush(new T.MeshPhongMaterial({vertexColors:true,shininess:16,specular:satinSpec})));
+  return cached(materials,'opal'+joined,()=>opal(compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:52,specular:0x5a5568})))
  }
  function petModel(parent,pet,stage=0,mastery=0,lineage=0){
   const index=[13,15,21,23,27,28].includes(pet)?2:[5,6,8,12,14,17,20,24,25,29].includes(pet)?1:0;
@@ -208,7 +209,10 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
    }
    batch(badge);batch(badge,true)
   }
-  velvet(rig,petCoat(petGrade(pet)===4));
+  const prism=petGrade(pet)===4;
+  velvet(rig,petCoat(prism));
+  // A legendary pet has up to forty moving parts. Draw them in two or three calls.
+  if(pets)joinRig(rig,null,new T.Box3().setFromObject(rig).applyMatrix4(rig.matrixWorld.clone().invert()),new Map([[petCoat(prism),petCoat(prism,'Rig')],[batchLook(),rigLook()],[unlitLook(),rigGlow()]]));
   return rig
  }
  // Panels carry their trim on +z. Repeat it on the reverse of each panel, so

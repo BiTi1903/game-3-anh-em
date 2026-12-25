@@ -6,7 +6,7 @@ import {offscreen} from './preview-queue.js';
 export function schoolKey({id,form=0,mark=0,rare}){
  return [id,form,mark,rare?1:0].join('/')
 }
-export function schoolGeometry({vertices,indices}){
+function schoolGeometry({vertices,indices}){
  const data=new T.InterleavedBuffer(vertices,9),g=new T.BufferGeometry();
  for(const [i,name] of ['position','normal','color'].entries())
   g.setAttribute(name,new T.InterleavedBufferAttribute(data,3,i*3));

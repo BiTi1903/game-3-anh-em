@@ -2,6 +2,33 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 25/12/2026 · Sửa theo báo cáo review lần 2 (PR 58)
+
+Chủ game gửi báo cáo review và nhắn "chỗ nào hợp lý thì sửa hết". Mã quà và mật khẩu 6 số giữ nguyên như đã chốt ngày 24/12.
+
+Giao diện:
+
+- **Sảnh**: tên nhân vật không còn bị cổng Vườn Hộ Vệ và nhãn Tổ Ấm đè, cổng không che rồng đi cùng, nút Phối đồ cao 44 px.
+- **Thời trang** màn ngang nhỏ: nhóm đồ thành một cột bên trái nên thấy hai hàng đồ. Bộ Thánh Nữ Pha Lê có nền tối hơn để không chìm.
+- **Vườn Hộ Vệ**: màn dọc thấy ngay hàng cây đầu tiên, mục tiêu ba sao chuyển xuống dưới. Thanh Cây, Dạng, Bùa, Pet đứng yên khi cuộn.
+- **Đảo Mây**: tầng trên không bị thanh đầu trang cắt, huy hiệu không đè lên hình của nút, màn ngang thấp vẫn thấy Pet trợ thủ. **Đảo San Hô**: màn dọc cho cá bơi trong vùng cao hơn và cách nhau xa hơn.
+- **Tổ Ấm**: người chơi vào sâu trong nhà hơn, mỗi Pet có chỗ đứng riêng cùng phòng và tự tránh khi đứng chồng lên nhau.
+- Nút trong các bảng cao 44 px trên mọi cỡ máy, chữ nhỏ nhất 12 px. Ngọc, sao và phần ăn có dấu chấm ngăn hàng nghìn. Nút quay về trên ba đảo chỉ còn mũi tên, giống Tổ Ấm và Vườn Hộ Vệ.
+
+Hiệu suất:
+
+- Máy Android 6 GB RAM không còn bị ép xuống mức Thấp. Máy nào chạy chậm thật thì được hạ mức và nhớ trong 14 ngày.
+- Sảnh ẩn hẳn khi mở Đảo Mây, Đảo Pet hoặc Thời trang.
+- Pet ở sảnh, Thời trang, Tổ Ấm và Mê Cung gộp thành một khối có xương: Pet Thần thoại từ 32 đến 36 lượt vẽ còn 6. Bài test `pet-rig.test.mjs` so chuyển động của khối gộp với bản rời.
+- Đồ Tổ Ấm ở mức Thấp giảm từ 919.000 còn 668.000 tam giác cho cả 326 món, riêng bồn hoa tròn từ 15.396 còn 7.004.
+
+Code: bỏ chữ `export` ở hơn 30 hàm chỉ dùng trong tệp của nó, bỏ CSS `.choosePet`.
+
+Báo cáo nói chưa đúng, nên không sửa: `.closetView`, `.storeView`, `.st-*` và `.r-*` vẫn đang dùng. Cây hạt hiếm trả 1,7 đến 1,8 điểm mỗi phút, cao hơn cây thường 1 điểm mỗi phút, vì báo cáo đọc nhầm cột EXP của Pet thành số phút.
+
+Chưa làm: tách `pet-farm.js` và các hàm quá dài, 328 khai báo CSS bị ghi đè, hằng số `LOOK_SLOT`, đường cong EXP sau cấp 15, phân quyền thiết bị admin. Trần `xpAllowance` đổi được trong trang admin.
+
+Đã kiểm tra: lint, toàn bộ test, test:ui, bài Vườn Hộ Vệ, Tổ Ấm và ba đảo, ảnh chụp ở sáu cỡ màn dọc và ngang. Chưa kiểm tra: điện thoại thật.
 ## 25/12/2026 · Phim mở đầu mới dài 47,6 giây, 2K (PR 57)
 
 Chủ game nhắn "đẩy video mới nhất lên", rồi "đẩy lên bản full ko giảm chất lượng" và "vậy giảm 2K cũng được". Phim mới là bản dựng lần 4, thay trailer 25 giây.

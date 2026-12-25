@@ -112,7 +112,7 @@ function missing(){
  for(const path of single)queue.push({path});
  return queue
 }
-export async function loadAssets(){
+async function loadAssets(){
  if(phase!=='idle'||!await openAssets()||phase!=='idle')return;
  const mine=++ticket,queue=missing();
  phase='loading';problem='';tell();

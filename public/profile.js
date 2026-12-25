@@ -3,7 +3,7 @@ import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js';
 import {followServer,serverNow} from './clock.js';
 import {site,loadSettings,configRev,followConfig} from './site.js';
-export function mergeBattle(user,receipt,rev){
+function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true

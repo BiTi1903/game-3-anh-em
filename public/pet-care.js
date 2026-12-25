@@ -9,7 +9,7 @@ import {traits,petDiet,accessories,bonds} from './pet-traits.js';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,bondStep,
  crops,gates,points,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay,heldFood,larderRoom} from './farm.js';
 
-export function completedJobs(jobs,now){
+function completedJobs(jobs,now){
  let count=0;
  for(const job of jobs)if(job.ready<=now)count++;
  return count
@@ -56,7 +56,7 @@ export function hungerTag(f,k,now=serverNow()){
  return stage?'<i class="hungerTag" data-stage="'+stage+'">'+(stage===2?'Đói lả':'Đói')+'</i>':''
 }
 // What being hungry means right now, or how long the last meal lasts.
-export function hungerLine(f,k,now=serverNow()){
+function hungerLine(f,k,now=serverNow()){
  const until=petFullUntil(f,k),stage=petStage(f,k,now);
  if(!until||away(f,k))return '';
  return '<p class="petHunger" data-stage="'+stage+'">'+(stage===2?'<b>Đói lả</b> · Cho ăn một bữa là đi làm lại được':

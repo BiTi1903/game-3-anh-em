@@ -98,7 +98,7 @@ function validLayout(a){
  for(const i of reached)for(const j of [i-9,i+9,i-1,i+1])if(a[j]==='.'&&Math.abs(j%9-i%9)<=1)reached.add(j);
  return a.every((k,i)=>k==='.'?reached.has(i):k==='plant'||[i-9,i+9,i-1,i+1].some(j=>reached.has(j)&&Math.abs(j%9-i%9)<=1))
 }
-export function dishRadius(o){
+function dishRadius(o){
  if(o.kind==='cup')return [.115,.126,.104][o.style]||.115;
  if(o.kind==='pizza'||o.kind==='cake')return (o.size||30)/100;
  return .072

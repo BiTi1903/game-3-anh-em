@@ -8,7 +8,7 @@ import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from 
 import {ic} from './art.js';
 import {money} from './format.js';
 
-export function handStage(canvas,user,tile=false){
+function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,5);
  const light=new T.DirectionalLight(0xfff5ee,2);light.position.set(-2,6,3);

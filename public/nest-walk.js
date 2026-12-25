@@ -71,5 +71,17 @@ export function walkways(home,level){
   }
   return {points:out,arrived:best===b}
  }
- return {path,near,spot,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
+ // A place beside (x,z) in the same room, an arm's length from everyone in `taken`.
+ function beside(f,x,z,taken,gap=.95){
+  const from=near(f,x,z,20);if(from<0)return null;
+  let best=from,room=-1;
+  for(const far of [1,1.5,2.1])for(let i=0;i<12;i++){
+   const n=id(f,x+far*Math.cos(i*2.4),z+far*Math.sin(i*2.4));if(!free(n)||!sees(from,n))continue;
+   const q=spot(n),d=Math.min(...taken.map(t=>Math.hypot(t.x-q.x,t.z-q.z)));
+   if(d>=gap)return q;
+   if(d>room){room=d;best=n}
+  }
+  return spot(best)
+ }
+ return {path,near,spot,beside,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
 }

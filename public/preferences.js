@@ -12,15 +12,21 @@ export function preset(mode,device=globalThis.navigator){
  if(mode==='speed'||mode==='detail')return mode;
  // Safari reports 4 cores for every device below 8 and never reports memory, so
  // 4 cores alone says nothing there. automaticQuality still steps down if slow.
+ // Chromium rounds memory to 2, 4 or 8, so a 6 GB phone reports 4 as well.
  const memory=device?.deviceMemory,cores=device?.hardwareConcurrency;
- const slow=cores<=(memory===undefined?2:4)||memory<=4||device?.connection?.saveData;
+ const slow=cores<=(memory===undefined?2:4)||memory<4||device?.connection?.saveData;
  return slow?'speed':'detail'
 }
 // Only observe active lobby frames. Under about 25 frames a second for a while
 // is too slow to enjoy. Auto can downshift once per visit, never
 // while the user is in another scene or after choosing a manual preset.
+// A device that was too slow starts low for the next two weeks.
+const slowKey='anh3.slowUntil';
+function wasSlow(){
+ try{return Number(localStorage.getItem(slowKey))>Date.now()}catch{return false}
+}
 export function automaticQuality(){
- let slow=0,limited=false;
+ let slow=0,limited=wasSlow();
  return {
   resolve(mode,device){return limited&&mode!=='detail'&&mode!=='speed'?'speed':preset(mode,device)},
   sample(mode,ms,software){
@@ -28,7 +34,8 @@ export function automaticQuality(){
    if(!software){
     if(ms<=0||ms>=1200){slow=0;return false}
     slow=ms>40?slow+1:Math.max(0,slow-2);
-    if(slow<14)return false
+    if(slow<14)return false;
+    try{localStorage.setItem(slowKey,Date.now()+14*864e5)}catch{/* Decide again on the next visit. */}
    }
    limited=true;
    return true

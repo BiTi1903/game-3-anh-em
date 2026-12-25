@@ -229,7 +229,10 @@
  .gameShelf small{font-size:12px;margin-top:2px}
 }
 @media (orientation:landscape) and (max-height:480px){
- #modal .gameShelf button{flex-direction:row}
+ #modal .gameShelf button{flex-direction:row;min-height:clamp(48px,17dvh,64px)}
+ /* The name of the group stands beside its games. */
+ .gameShelf section{display:grid;grid-template-columns:minmax(92px,16%) minmax(0,1fr);align-items:center;gap:8px}
+ .gameShelf section h3{margin:0}
  .gameShelf section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
  .gameShelf section:last-child small{display:none}
 }

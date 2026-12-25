@@ -38,7 +38,7 @@ const habits=[null,
  [1.58,.18,2],[2.12,.2,3],[1.36,.09,0],[.7,.04,2],[1.02,.06,1],[.9,.05,0]
 ];
 let terrainArt;
-export function prepareIsland(){
+function prepareIsland(){
  if(!terrainArt){
   const art=terrainArt={image:null};
   art.ready=picture('art/island-turf.webp').then(image=>{

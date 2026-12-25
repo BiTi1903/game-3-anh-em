@@ -123,6 +123,7 @@
 #tableGames .guard .gdDeck.ask button{box-shadow:inset 0 0 0 2px var(--chosen-line)}
 @media(max-width:560px) and (orientation:portrait){.gdDeck:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape){.gdDeck{grid-template-columns:repeat(var(--wide,6),minmax(0,1fr))}}
+@media(orientation:landscape) and (max-width:620px){.gdDeck{gap:3px}}
 .gdSquad .gdTabs{margin-bottom:9px}
 .gdPick .gdCost{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:1px;padding:0 4px;border-radius:7px;background:#fffffff0;color:#5a3a05;font:850 12px/1.5 Nunito,sans-serif}.gdCost svg{width:12px;height:12px}
 .gdPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
@@ -216,7 +217,12 @@
  #tableGames .gdCards button{flex-direction:column;gap:0;padding:2px}#tableGames .gdCards canvas{width:46px}.gdCards b{font-size:15px;line-height:17px}
 }
 @media(max-height:640px) and (orientation:portrait){#tableGames .guard .gdWorlds button{height:62px;width:112px}#tableGames .guard .gdNode{width:44px;height:44px}#tableGames .guard .gdNode.boss{width:54px;height:54px}#tableGames .guard .gdPlay{min-height:48px}.gdNode .gdStars{top:calc(100% - 14px);padding:1px 4px}.gdNode .gdStars i{font-size:12px}#tableGames .guard .gdPlay{font-size:18px;gap:0 10px}.gdRule{display:none}.gdBanner{display:none}.gdPrep{padding:10px;gap:10px}.gdBrief>p{font-size:13.5px;margin-bottom:7px}.gdAims{gap:2px 10px}.gdAims li{font-size:12.5px;gap:4px}.gdAims svg{width:14px;height:14px}.gdTray p{font-size:12.5px}.gdPlay small{font-size:12.5px}.guard .gdPlay small canvas{width:22px}}
-@media(min-width:700px),(orientation:landscape){.gdPrep{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+@media(min-width:700px),(orientation:landscape){.gdPrep{grid-template:auto 1fr/minmax(0,2fr) minmax(0,3fr)}.gdSquad{grid-area:1/2/3/3}.gdWin{grid-column:1}}
+/* Upright, the first row of plants must show above the team without scrolling. */
+@media(max-width:560px) and (orientation:portrait){.gdPrep{gap:10px}.gdBanner{height:58px}.gdBrief>h3{display:none}.gdBrief>p{font-size:14px;line-height:1.3;margin-bottom:8px}}
+/* The tabs stay in reach while the cards below them scroll. */
+#tableGames .guard .gdSquad .gdTabs{position:sticky;top:0;z-index:2;background:var(--sheet);box-shadow:0 -14px var(--sheet)}
+@media(max-height:640px) and (orientation:portrait){.gdSay{min-height:44px}.gdSay p span{display:none}.gdTray{padding-block:8px 10px}}
 @media(min-width:700px){
  .gdAlbum{grid-template-columns:minmax(240px,2fr) 3fr;grid-template-rows:minmax(0,1fr)}
  .gdDetail{align-self:start;overflow:auto;max-height:100%}
@@ -256,7 +262,7 @@
  .gdTray{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:9px;align-items:center;padding:5px 8px}.gdSay{min-height:44px;gap:6px}.gdSay b{font-size:14px;line-height:17px}.gdSay p span{font-size:12.5px;line-height:15px}
  #tableGames .guard .gdDeck button,.gdDeck>i{min-height:44px}#tableGames .guard .gdDeck button{display:flex;justify-content:center;align-items:center;gap:1px}#tableGames .guard .gdDeck canvas{width:28px}
  .gdPlay small{font-size:12px}.guard .gdPlay small canvas{width:22px}
- @media(max-width:700px){.gdTray{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)}#tableGames .guard .gdSay{flex-direction:column;align-items:stretch;gap:2px}.gdSay:has(button:not([hidden])) p span{display:none}.gdSay p span{font-size:12px;line-height:14px}.guard[data-screen=team]:has(.gdGo small) .gdChip{display:none}}
+ @media(max-width:700px){.gdTray{grid-template-columns:minmax(0,1fr) minmax(0,2.5fr)}#tableGames .guard .gdSay{flex-direction:column;align-items:stretch;gap:2px}.gdSay:has(button:not([hidden])) p span{display:none}.gdSay p span{font-size:12px;line-height:14px}.guard[data-screen=team]:has(.gdGo small) .gdChip{display:none}}
 }
 @media(orientation:landscape){.guard[data-screen=play][data-mode=whack]{grid-template-columns:0 minmax(0,1fr);column-gap:0}}
 @media(prefers-reduced-motion:reduce){#tableGames .guard .gdNode.next,#tableGames .guard .gdCards .lead{animation:none}#tableGames .guard .gdCards .lead{box-shadow:0 0 0 4px #ffc94a}.gdCry.go{animation-timing-function:steps(1)}}

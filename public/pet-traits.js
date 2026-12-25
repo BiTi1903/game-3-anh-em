@@ -178,7 +178,7 @@ export function petSkill(id,level=1,awakened=false){
 
 // The same skill in two or three words, for an egg that is still a secret.
 export const skillRoles={grow:'Trồng nhanh',cook:'Nấu nhanh',order:'Thêm sao đơn hàng',lucky:'Cây đột biến',bounty:'Thêm phần ăn',water:'Tưới mau lớn',pearl:'Thêm ngọc cá',expedition:'Thám hiểm'};
-export function skillText(kind,value,extra=0){
+function skillText(kind,value,extra=0){
  if(kind==='grow')return 'Giảm '+value+'% thời gian trồng cây';
  if(kind==='cook')return 'Nấu và ép nhanh hơn '+value+'%';
  if(kind==='order')return 'Thêm '+value+' sao mỗi đơn hàng, chuyến tàu hoặc lượt khách';
@@ -191,7 +191,7 @@ export function skillText(kind,value,extra=0){
 }
 
 // The badge colour is shared by the hatchery, portraits and the live model.
-export const inheritance={speed:{color:0x78dbff},food:{color:0x7ed689},stars:{color:0xffaf64}};
+const inheritance={speed:{color:0x78dbff},food:{color:0x7ed689},stars:{color:0xffaf64}};
 derive(()=>{
  inheritance.speed.bonus='làm nhanh hơn '+work.kinSpeed+'%';
  inheritance.food.bonus='+'+work.kinFood+' phần ăn';

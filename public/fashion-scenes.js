@@ -34,7 +34,7 @@ export function fashionScene(look){
  const scene=locations.get(look?.[21]);
  if(scene&&hasCoreLook(look))return scene
 }
-export function bestFashionScene(looks){
+function bestFashionScene(looks){
  let best;
  for(const look of looks){
   const scene=fashionScene(look);
