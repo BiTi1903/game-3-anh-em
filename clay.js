@@ -1,4 +1,5 @@
-import * as T from './three.module.min.js?v=9313741af5cf';
+import * as T from './three.module.min.js?v=1129b769aa87';
+import {stuffs,stuffLook} from './clay-looks.js?v=1129b769aa87';
 
 // Soft scenery for the islands. Each piece is a smooth surface with painted
 // light in its vertex colours. Everything added to one lump is one draw call,
@@ -25,16 +26,20 @@ export function tilt(x,y,z,rx=0,ry=0,rz=0,parent){
 }
 
 export function clayLook(name){
+ if(stuffs.includes(name))return stuffLook(name);
  const look=name==='glow'?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshLambertMaterial({vertexColors:true});
  look.name=name;return look
 }
-export function clay(quality=1){
- const pos=[],nor=[],rgb=[],idx=[],p=new T.Vector3(),n=new T.Vector3();
+// A `mapped` lump also measures its surfaces, so that bricks, tiles and
+// balusters keep their size on every tower and wall. A `round` lump holds only
+// balls, and each point knows the radius of its own.
+export function clay(quality=1,mapped=false,balls=false){
+ const pos=[],nor=[],rgb=[],idx=[],uvs=[],p=new T.Vector3(),n=new T.Vector3();
  const e1=new T.Vector3(),e2=new T.Vector3(),turned=new T.Matrix3();
  const round=k=>Math.max(5,Math.round(k*quality));
  // u runs around the shape, v from its foot to its tip.
  function surface(nu,nv,at,color,m,closed=true,flip=false){
-  const base=pos.length/3,w=closed?nu:nu+1,paint=painter(color);
+  const seam=mapped&&closed,base=pos.length/3,w=closed&&!mapped?nu:nu+1,paint=painter(color);
   for(let j=0;j<=nv;j++)for(let i=0;i<w;i++){
    at(i/nu,j/nv,p);
    const c=paint(p,i/nu,j/nv);rgb.push(c.r,c.g,c.b);
@@ -53,9 +58,25 @@ export function clay(quality=1){
    const a=base+j*w+i,b=base+j*w+(i+1)%w;
    face(a,b,b+w);face(a,b+w,a+w)
   }
+  if(mapped)measure(base,w,nv,closed);
+  // Both edges of a mapped seam lie on the same spot and share one normal.
+  if(seam)for(let j=0;j<=nv;j++)for(let q=0;q<3;q++){const a=(base+j*w)*3+q,b=a+(w-1)*3;nor[a]=nor[b]=nor[a]+nor[b]}
   for(let k=base*3;k<nor.length;k+=3){
    const l=Math.hypot(nor[k],nor[k+1],nor[k+2]);
    if(l)for(let q=0;q<3;q++)nor[k+q]/=l;else nor[k+1]=1
+  }
+ }
+ // Lengths along the widest row and up the first column. A closed surface
+ // takes a whole number of quarters, which every pattern repeats in.
+ function measure(base,w,nv,closed){
+  const at=i=>pos.slice(i*3,i*3+3),gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  let around=0;
+  for(let j=0;j<=nv;j++){let l=0;for(let i=1;i<w;i++)l+=gap(at(base+j*w+i-1),at(base+j*w+i));around=Math.max(around,l)}
+  if(closed)around=Math.max(1,Math.round(around*4))/4;
+  let up=0;
+  for(let j=0;j<=nv;j++){
+   if(j)up+=gap(at(base+j*w),at(base+(j-1)*w));
+   for(let i=0;i<w;i++)uvs.push(around*i/(w-1),up)
   }
  }
  function ball(x,y,z,a,b,c,color,m,seg=12){
@@ -63,7 +84,13 @@ export function clay(quality=1){
   surface(k,Math.max(4,Math.round(k*.62)),(u,v,o)=>{
    const r=Math.sin(v*Math.PI);
    o.set(x+a*r*Math.sin(u*tau),y-b*Math.cos(v*Math.PI),z+c*r*Math.cos(u*tau))
-  },color,m)
+  },color,m);
+  if(!balls)return;
+  const heart=new T.Vector3(x,y,z),r=a*(m?m.getMaxScaleOnAxis():1);
+  if(m)heart.applyMatrix4(m);
+  for(let i=uvs.length/2;i<pos.length/3;i++){
+   p.fromArray(pos,i*3).sub(heart).normalize().toArray(nor,i*3);uvs.push(r,0)
+  }
  }
  // Turn an outline of [radius, height] points, from the foot to the tip.
  function lathe(outline,color,m,seg=18,wave){
@@ -95,6 +122,7 @@ export function clay(quality=1){
   for(let i=0;i<g.position.count;i++){
    p.fromBufferAttribute(g.position,i);n.fromBufferAttribute(g.normal,i);
    const c=paint(p,0,0);rgb.push(c.r,c.g,c.b);
+   if(mapped)uvs.push(Math.abs(n.x)>.7?p.z:p.x,Math.abs(n.y)>.7?p.z:p.y);
    if(m){p.applyMatrix4(m);n.applyMatrix3(turned).normalize()}
    pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z)
   }
@@ -107,10 +135,11 @@ export function clay(quality=1){
   const g=new T.ExtrudeGeometry(s,{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:1});
   g.translate(x,y,z-d/2+b);solid(g,color,m)
  }
+ const box=(x,y,z,w,h,d,color,m)=>solid(new T.BoxGeometry(w,h,d).translate(x,y,z),color,m);
  function arch(x,y,z,w,h,d,color,m){
   const s=new T.Shape(),r=w/2;
   s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI);
-  const g=new T.ExtrudeGeometry(s,{depth:d,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:round(8)});
+  const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:quality>=.75,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:quality<.75?4:round(8)});
   g.translate(x,y,z);solid(g,color,m)
  }
  function hoop(x,y,z,r,t,color,m,flat=false,seg=24){
@@ -135,20 +164,22 @@ export function clay(quality=1){
   let y0=1e9,y1=-1e9;
   for(const [,y,,r] of puffs){y0=Math.min(y0,y-r*.8);y1=Math.max(y1,y+r*.8)}
   const paint=grade(low,high,y0,y1),dark=tone(low);
-  puffs.forEach(([x,y,z,r],i)=>ball(x,y,z,r,r*.92,r,(q,...rest)=>{
+  puffs.forEach(([x,y,z,r],i)=>ball(x,y,z,r,balls?r:r*.92,r,(q,...rest)=>{
    const c=paint(q,...rest);
    let near=1;
    puffs.forEach(([a,b,d,s],j)=>{if(i!==j)near=Math.min(near,Math.hypot(q.x-a,(q.y-b)/.92,q.z-d)/s-1)});
-   return near<.22?c.lerp(dark,.62*(1-smooth(-.02,.22,near))):c
+   return near<.22&&!balls?c.lerp(dark,.62*(1-smooth(-.02,.22,near))):c
   },m,seg))
  }
- function mesh(parent,glow=false){
+ // `look` names the material: true is a plain glow, and see clay-looks.js.
+ function mesh(parent,look=false){
   if(!idx.length)return null;
   const g=new T.BufferGeometry();
   for(const [name,data] of [['position',pos],['normal',nor],['color',rgb]])g.setAttribute(name,new T.Float32BufferAttribute(data,3));
+  if(uvs.length)g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
   g.setIndex(pos.length>196605?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
-  const m=new T.Mesh(g,clayLook(glow?'glow':'clay'));
+  const m=new T.Mesh(g,clayLook(look===true?'glow':look||'clay'));
   parent.add(m);return m
  }
- return {surface,ball,lathe,tube,solid,plank,arch,hoop,skirt,crown,mesh}
+ return {surface,ball,lathe,tube,solid,plank,box,arch,hoop,skirt,crown,mesh}
 }

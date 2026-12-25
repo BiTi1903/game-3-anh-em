@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=9313741af5cf';
-import {grade,place,tilt} from './clay.js?v=9313741af5cf';
+import * as T from './three.module.min.js?v=1129b769aa87';
+import {grade,place,tilt} from './clay.js?v=1129b769aa87';
 
 // Where the paved yard lies from rank 3 on.
 export const yardZ=.42;
@@ -19,7 +19,7 @@ const petals=[
 ];
 const strings=[[0xffe28a,0xff9fb0,0x9ee8ff],[0xffffff,0xffc3d4,0xa8f6ff],[0xffd15c,0xff9a4a,0xffeaa8],[0xfff0a8,0xc9b6ff,0x9df4ff]];
 
-export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shadow}){
+export function flourish({solid,light,leaf,tile,puff,index,rx,rz,lz,k,rank,lite,rand,pick,shadow}){
  const aqua=index===1,autumn=index===2,night=index===3,tint=petals[index];
  const home=place(0,0,lz,0,k);
  const starShape=r=>{
@@ -77,12 +77,12 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
    star(0,1.44,-.02,.12,goldLight,m)
   }else{
    solid.lathe([[.46,0],[.46,.1],[.41,.12],[.4,.62]],grade(0xe6c388,0xfffbe9,.05,.6),m,14);
-   for(let i=0;i<3;i++)solid.skirt(.54+i*.16,.34,.62-i*.18,.03+.04*(2-i),s<0?grade(0x2f6fb4,0x8fd0ff,.52+i*.16,.86+i*.16):grade(0xc98a1c,0xffe07a,.52+i*.16,.86+i*.16),m,8,.08);
+   tile.lathe([[.4,.6],[.62,.54],[.61,.58],[.44,.72],[.26,.92],[.03,1.18]],s<0?grade(0x2f6fb4,0x8fd0ff,.52,1.1):grade(0xc98a1c,0xffe07a,.52,1.1),m,16);
    solid.arch(0,.05,.37,.27,.42,.05,0x8a4526,m);
    for(const d of sides)light.ball(d*.25,.42,.31,.075,.075,.03,0xffeaa0,m,8);
    solid.ball(0,1.2,0,.055,.07,.055,gold,m,7)
   }
-  if(!aqua)for(let i=0;i<4;i++)solid.ball((i<2?-1:1)*(.4+.1*(i%2)),.09,.3-.12*(i%2),.13,.12,.12,grade(night?0x5b4ab4:autumn?0xc4561f:0x3f9a33,night?0xb79cff:autumn?0xffb63e:0xc6e94e,0,.2),m,7);
+  if(!aqua)for(let i=0;i<4;i++)leaf.ball((i<2?-1:1)*(.4+.1*(i%2)),.09,.3-.12*(i%2),.14,.13,.13,grade(night?0x5b4ab4:autumn?0xc4561f:0x3f9a33,night?0xb79cff:autumn?0xffb63e:0xc6e94e,0,.2),m,7);
   // Bulbs hang from the roof to a post, with a slack in the middle.
   const from=[s*.55*k,1.75*k,lz+.55*k],px=s*rx*.8,pz=-rz*.17,n=lite?9:13;
   solid.lathe([[.07,0],[.04,.06],[.03,1.2]],night?grade(0x5a48ae,0xc0b0ff,0,1.1):grade(0x8f4c2c,0xc27a45,0,1.1),place(px,0,pz),7);
@@ -130,7 +130,7 @@ export function flourish({solid,light,index,rx,rz,lz,k,rank,lite,rand,pick,shado
    const a=(u-.5)*Math.PI,r=3.12-.62*v;p.set(r*Math.sin(a),.35+r*1.13*Math.cos(a),lz-.95)
   },(p,u,v)=>bow[Math.round(v*5)],null,false,!back);
   for(const s of sides){
-   solid.crown([[s*2.8,.32,lz-.8,.42],[s*3.2,.24,lz-.75,.3],[s*2.4,.24,lz-.72,.32],[s*2.75,.2,lz-.5,.3]],0xbfe0f6,0xffffff,null,11);
+   puff.crown([[s*2.8,.32,lz-.8,.42],[s*3.2,.24,lz-.75,.3],[s*2.4,.24,lz-.72,.32],[s*2.75,.2,lz-.5,.3]],0xbfe0f6,0xffffff,null,11);
    // Two hot-air balloons over the hill.
    const m=place(s*(.75+rx*.62),2.35+.35*(s>0),lz+.2,0,.86),c=s<0?[0xff6f61,0xfff3dc]:[0x4aa8e8,0xfff0b8];
    solid.lathe([[.1,-.52],[.28,-.3],[.48,.02],[.5,.28],[.36,.54],[.001,.66]],(p,u)=>new T.Color(c[Math.floor(u*8+.01)%2]),m,24);

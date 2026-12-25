@@ -1,16 +1,17 @@
-import {serverNow} from './clock.js?v=9313741af5cf';
-import {frameGate,habitatBudget} from './scene-surface.js?v=9313741af5cf';
-import {present} from './frame-meter.js?v=9313741af5cf';
-import * as T from './three.module.min.js?v=9313741af5cf';
-import {studio,group} from './models.js?v=9313741af5cf';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=9313741af5cf';
-import {frameBudget} from './frame-budget.js?v=9313741af5cf';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=9313741af5cf';
-import {water} from './reef-water.js?v=9313741af5cf';
-import {reefTime,prismBuild} from './reef-prism.js?v=9313741af5cf';
-import {reefSpells} from './reef-spells.js?v=9313741af5cf';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=9313741af5cf';
-import {wideScene} from './terrain-view.js?v=9313741af5cf';
+import {serverNow} from './clock.js?v=1129b769aa87';
+import {frameGate,habitatBudget} from './scene-surface.js?v=1129b769aa87';
+import {present} from './frame-meter.js?v=1129b769aa87';
+import * as T from './three.module.min.js?v=1129b769aa87';
+import {studio,group} from './models.js?v=1129b769aa87';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=1129b769aa87';
+import {frameBudget} from './frame-budget.js?v=1129b769aa87';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=1129b769aa87';
+import {water} from './reef-water.js?v=1129b769aa87';
+import {reefTime,prismBuild} from './reef-prism.js?v=1129b769aa87';
+import {reefSpells} from './reef-spells.js?v=1129b769aa87';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=1129b769aa87';
+import {wideScene} from './terrain-view.js?v=1129b769aa87';
+import {habits,nextLeg,wish} from './reef-swim.js?v=1129b769aa87';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
@@ -90,7 +91,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  // rather than crowd into the band that fits a wide one.
  const crest=()=>Math.max(Math.min(1.75,height*.54),Math.min(3,height*(1-2*tallBand[0])-.4));
  let arrangement,focusId,pending=0;
- const visibleFish=[],leaders=new Map();
+ const visibleFish=[];
  let schoolScale,region;
  const distant=schoolModels(kit,renderer.cpu);
  // Only a device without a graphics card simplifies the fish nobody chose.
@@ -207,7 +208,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
     const radius=tank.fish.length>6?Math.sqrt(i/(tank.fish.length-1)):1;
     a={...model(f,cheap),f,form:f.form,x:i?range()*.94*radius*Math.cos(2.4*i):0,
      y:i?1.53*radius*Math.sin(2.4*i)+Math.max(0,crest()-1.75)*.5*(1+radius*Math.sin(2.4*i)):.25,z:Math.sin(i)*1.2,
-     nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
+     habit:habits(f,nature(f)),poseAt:0,dx:i%2?-.28:.28,dy:0,dz:0,turn:i%2?Math.PI:0,pitch:0,until:0,phase:Math.random()*23};
     const bought=arrivals.indexOf(f.key);
     if(bought>=0){
      arrivals.splice(bought,1);
@@ -221,11 +222,10 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   });
   if(regroup){
    nextSteer=0;
-   leaders.clear();visibleFish.length=0;
+   visibleFish.length=0;
    for(const a of school.values()){
-    if(a.root.visible)visibleFish.push(a);
-    a.leader=leaders.get(a.f.id);
-    if(!a.leader&&a.root.visible)leaders.set(a.f.id,a)
+    if(a.mate){a.mate=null;a.until=0}
+    if(a.root.visible)visibleFish.push(a)
    }
   }
   if(!!pending!==canvas.hasAttribute('aria-busy')){
@@ -431,41 +431,32 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   a.animate(a.phase,1);
   if(a.splashed&&a.dy>-.75||a.fall>3){a.fall=undefined;a.until=0}
  }
+ // A friend for a short while: one of the same kind, or whoever is near.
+ function friend(a){
+  let best,near=Infinity;
+  for(const b of visibleFish){
+   if(b===a||b.mate===a||b.fall!==undefined||meals.has(b.f.key))continue;
+   const d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)*(b.f.id===a.f.id?.35:1);
+   if(d<near){near=d;best=b}
+  }
+  return best
+ }
+ const sea={limit:1,low:0,high:1,decor:tank.decor,reach:1,friend};
  function swim(a,dt,now,limit,lower,upper,edge){
   if(a.fall!==undefined&&!meals.has(a.f.key)){plunge(a,dt,upper);return}
   const dot=meals.get(a.f.key),hunting=!!dot,featured=a.f.key===focusId;
   const hungry=a.hunger>0;
-  if(elapsed>=a.until||!hunting&&(a.tx-a.x)**2+(a.ty-a.y)**2+(a.tz-a.z)**2<.48**2){
-   // Hold waypoints >2x longer and keep cruising forward until near a wall,
-   // cutting pointless mid-tank turns by well over 50%.
-   a.until=elapsed+(a.nature===0?9:14)+Math.random()*10;
-   const heading=Math.abs(a.dx)>.05?Math.sign(a.dx):(Math.cos(a.turn)>=0?1:-1);
-   const atWall=heading*a.x>limit*.55;
-   const dir=atWall?-heading:(Math.random()<.14?-heading:heading);
-   const step=(.45+Math.random()*.72)*limit;
-   a.tx=clamp(a.x+dir*step,-limit,limit);
-   a.ty=hungry
-    ?clamp(.35+Math.random()*Math.min(1.15,height*.35),-1.2,Math.min(1.75,height*.5))
-    :Math.random()*(crest()+Math.min(1.65,height*.5))-Math.min(1.65,height*.5);
-   a.tz=Math.random()*2.8-1.4;
-   if(!hungry&&a.nature===1){a.ty=a.ty*.55-.55;a.tz=-Math.abs(a.tz)}
-   if(!hungry&&a.nature===1&&tank.decor.length&&Math.random()<.22){
-    const shelter=tank.decor[a.f.key%tank.decor.length];
-    a.tx=shelter.x*reach();a.ty=-1.35;a.tz=shelter.z
-   }
-  }
-  const aim=dot?.position;
-  let dx=(hunting?aim.x:a.tx)-a.x,dy=(hunting?aim.y:a.ty+Math.sin(elapsed*(hungry?.68:.36)+a.phase*.22)*(hungry?.12:.16))-a.y,dz=(hunting?aim.z:a.tz)-a.z;
-  if(!hunting&&!(a.greetUntil>elapsed)&&a.leader&&!meals.has(a.leader.f.key)){
-   // Followers keep a staggered lane instead of converging on one point.
-   const b=a.leader,pull=a.f.meals<3?.85:a.nature===2?.72:.46;
-   const gap=(a.root.scale.x+b.root.scale.x)*.88;
-   const lane=(a.f.key%2?1:-1)*gap*.56;
-   // Look ahead into a turn, keeping a little space for the leader.
-   const lead=clamp(b.dx*.32,-gap*.62,gap*.62);
-   dx+=(clamp(b.x+lead-Math.cos(b.turn)*gap,-limit,limit)-a.x-dx)*pull;
-   dy+=(clamp(b.y+lane,-1.85,crest()+.2)-a.y-dy)*pull;
-   dz+=(b.z-lane-a.z-dz)*pull
+  const called=a.greetUntil>elapsed;
+  sea.limit=limit;sea.high=hungry?Math.min(1.5,height*.45):crest();sea.low=hungry?.2:-Math.min(1.65,height*.5);
+  if(!hunting&&!called&&(elapsed>=a.until||a.leg===undefined))nextLeg(a,sea,elapsed);
+  let dx,dy,dz,pace=0;
+  if(hunting||called){
+   const aim=dot?.position;
+   dx=(hunting?aim.x:a.tx)-a.x;dy=(hunting?aim.y:a.ty)-a.y;dz=(hunting?aim.z:a.tz)-a.z
+  }else{
+   const way=wish(a,elapsed);
+   dx=way.x;dy=way.y;dz=way.z;pace=way.speed;
+   if(way.near)a.until=0
   }
   const distance=Math.hypot(dx,dy,dz);
   if(dot&&distance<.39&&(now-dot.started)/1000>.24){
@@ -473,13 +464,12 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   // The whole tank moves at a calm pace: half of what it was at first.
   const sprint=2.6;
-  const cruise=reduced.matches?.16:a.nature===0?.52:a.nature===1?.29:.43;
   const mood=a.hunger===2?.46:hungry?.7:1;
-  const speed=hunting?Math.min(sprint,Math.max(.9,distance*2.1)):a.chaseUntil>elapsed?Math.min(1.7,distance*1.3):mood*Math.min(cruise,Math.max(cruise*.42,distance*.34));
+  const speed=hunting?Math.min(sprint,Math.max(.9,distance*2.1)):a.chaseUntil>elapsed?Math.min(1.7,distance*1.3):called?Math.min(.6,distance):reduced.matches?.16:mood*pace;
   const factor=speed/Math.max(.01,distance);
   dx*=factor;dy*=factor;dz*=factor;
   if(!hunting){dx+=a.pushX*.33;dy+=a.pushY*.33;dz+=a.pushZ*.33}
-  const mix=Math.min(1,dt*(hunting?5:a.chaseUntil>elapsed?2.1:.8));
+  const mix=Math.min(1,dt*(hunting?5:a.chaseUntil>elapsed?2.1:a.habit.turn*(.75+pace)));
   a.dx+=(dx-a.dx)*mix;a.dy+=(dy-a.dy)*mix;a.dz+=(dz-a.dz)*mix;
   if(!hunting){
    a.dz+=clamp(-a.z+clamp(a.z,-1.85,1.85),-1,1)*dt*7;
@@ -502,8 +492,10 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   const droop=!hunting&&a.hunger===2?-.16+.05*Math.sin(elapsed*1.2+a.phase):!hunting&&hungry?.09*Math.sin(elapsed+a.phase):0;
   const p=reduced.matches?1:clamp((elapsed-(a.showAt??-9))/showTime,0,1),roll=p<1?Math.PI*2*p*p*(3-2*p):0;
-  a.root.rotation.set(flat(a.f.id)?roll+.88+.14*Math.cos(a.phase):roll,a.turn,clamp(a.dy*.35+droop,-.42,.42),'YXZ');
-  a.phase+=dt*(.45+speed);
+  // Lean into a climb or a dive, then level out.
+  a.pitch+=(clamp(a.dy*.85,-.5,.5)-a.pitch)*Math.min(1,dt*2.4);
+  a.root.rotation.set(flat(a.f.id)?roll+.88+.14*Math.cos(a.phase):roll,a.turn,clamp(a.pitch+droop,-.52,.52),'YXZ');
+  a.phase+=dt*(.45+speed*1.15)*a.habit.beat;
   const margin=1.8*a.root.scale.x;
   const screenY=(a.y-camera.position.y)*vertical-(a.z-camera.position.z)*depth;
   const near=Math.abs(a.x-camera.position.x)<width/zoom+margin&&Math.abs(screenY-(camera.top+camera.bottom)*.5)<height/zoom+margin;
@@ -585,6 +577,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   const lower=inset+height*(1-2*band[1]),upper=inset+height*(1-2*band[0]);
   // A slower steering tick can reuse accelerations between draws, but
   // always resample for a meal or a new school before moving its first fish.
+  sea.decor=tank.decor;sea.reach=reach();
   if(meals.size||elapsed>=nextSteer){
    steer();nextSteer=elapsed+(visibleFish.length>8?1/24:0)
   }

@@ -1,4 +1,4 @@
-import{o as i}from"./pack-base.js?v=9313741af5cf";function u(c,p){const e=document.createElement("dialog");e.className="recovery",e.innerHTML=`<form><h2>\u0110\u1EB7t l\u1EA1i m\u1EADt kh\u1EA9u</h2>
+import{o as i}from"./pack-base.js?v=1129b769aa87";function u(c,p){const e=document.createElement("dialog");e.className="recovery",e.innerHTML=`<form><h2>\u0110\u1EB7t l\u1EA1i m\u1EADt kh\u1EA9u</h2>
  <p>Nh\u1EAFn ch\u1EE7 game t\xEAn \u0111\u0103ng nh\u1EADp c\u1EE7a b\u1EA1n \u0111\u1EC3 xin m\xE3. M\xE3 kh\xF4i ph\u1EE5c \u0111\xE3 l\u01B0u tr\u01B0\u1EDBc \u0111\xE2y v\u1EABn d\xF9ng \u0111\u01B0\u1EE3c. M\u1ED7i m\xE3 ch\u1EC9 d\xF9ng m\u1ED9t l\u1EA7n.</p>
  <p class="helpLine" hidden></p>
  <label>T\xEAn t\xE0i kho\u1EA3n<input name="account" required maxlength="24"></label>
