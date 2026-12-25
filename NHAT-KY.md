@@ -10,6 +10,7 @@ Chủ game nhắn "thêm hướng dẫn cách chơi, chi tiết làm nv, cách �
 - **Đơn khách đầu tiên** có thêm 6 bước: đọc lời khách, xem đồ còn thiếu, chọn, đặt vào phòng, giao phòng và cách được 3 sao.
 - **Bắt buộc một lần cho mỗi tài khoản**, người đã có nhà cũng thấy. Chỗ khác bị khóa cho tới lượt. Thoát giữa chừng thì lần mở sau làm tiếp ở bước cũ, tải lại trang thì làm lại từ đầu. Bước nào chờ quá 14 giây có nút **Bỏ qua bước này** để không ai bị kẹt.
 - Xem lại ở dấu ba chấm, **Cách chơi**, **Xem lại hướng dẫn từng bước**. Bảng Cách chơi thêm xe, cầu sang nhà bạn, trời và mùa.
+- Lúc đang học, trời để Tự động luôn sáng và khô cho dễ nhìn.
 - Ba gợi ý nhỏ cũ (1/3 đến 3/3) được thay bằng hướng dẫn này. Tiền thưởng trong lời hướng dẫn đọc từ **Con số**.
 - Bản lưu nhà thêm mục `guide` ghi phần đã học, máy chủ kiểm tra mục này.
 - Tệp mới: `nest-guide.js`, `tests/nest-guide.test.mjs`. `check-nest.mjs` chơi hết hướng dẫn ở màn dọc và ngang.
