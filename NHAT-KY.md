@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 25/12/2026 · Gói nạp kim cương và thanh toán trong game (PR SO_PR)
+## 25/12/2026 · Gói nạp kim cương và thanh toán trong game (PR 63)
 
 Chủ game nhắn "nghiên cứu và thêm các gói nạp cho tôi, thanh toán ingame, lên sẵn hết cho tôi".
 
