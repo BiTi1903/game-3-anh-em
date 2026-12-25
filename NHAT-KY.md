@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: cây cầu sang nhà bạn bè
+
+Chủ game nhắn "nếu có nhà bạn bè bên cạnh thì nối bằng cây cầu đi qua".
+
+- **Nhà bạn nằm ngay cạnh**: hai bên đảo nhà mình là đảo nhà của bạn, vẽ đúng tường, mái, sân và xe của họ, có biển tên. Mỗi bên một cây cầu gỗ.
+- **Đi qua thật**: lại gần cầu hiện nút **Sang nhà bạn**, hoặc chạm thẳng vào cầu hay đảo bên kia. Nhân vật và thú cưng đi bộ qua cầu, sang tới nơi là đang ở nhà bạn, không có màn chờ. Đi tiếp sang nhà kế, hoặc quay lại cầu để về.
+- **Ai ở cạnh**: xếp thành một dãy, bạn bè đã ghé trước, rồi tới người chơi gần đây, tối đa 11 nhà. Nhà không mở được thì bỏ qua. Chỉ có một bạn thì chỉ có một cầu. Chơi trên máy, không có mạng thì không có cầu.
+- Nhà bên cạnh ẩn đi lúc trang trí, xây, sơn. Đang lái xe phải xuống xe mới qua cầu. Máy không có WebGL thấy nhà bạn nhưng không thấy đồ ngoài sân và biển tên.
+- Tệp mới: `nest-street.js` (cầu và đảo bên cạnh), `nest-neighbours.js` (ai ở cạnh ai), `tests/nest-street.test.mjs`. `check-nest.mjs` thêm bài đi qua cầu và đi về.
+- Chưa kiểm tra: độ mượt trên điện thoại thật khi hai bên đều là nhà lớn nhiều đồ.
+
 ## 26/12/2026 · Tổ Ấm: ngày đêm, bốn mùa, mưa nắng, bão tuyết
 
 Chủ game nhắn "thêm thời tiết, ngày đêm, mùa nắng mưa, bão tuyết,...".

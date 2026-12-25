@@ -11,12 +11,12 @@ let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
 const shots=process.env.SHOTS,stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
-async function open(t,viewport,save={}){
+async function open(t,viewport,save={},before){
  const page=await browser.newPage({viewport,isMobile:viewport.width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
  page.on('pageerror',e=>errors.push(e.stack));
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
  page.setDefaultTimeout(9000);
- await localRoutes(page);
+ await localRoutes(page);await before?.(page);
  await page.addInitScript(save=>{
   if(!localStorage.getItem('anh3.d1.local.v1'))localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Bé Mây',graphics:'speed',xp:900,coins:4000,gems:30,...save}))
  },save);
@@ -260,4 +260,27 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
  const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
  await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('[data-do=buySkin]').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
  assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.deepEqual((await saved(p)).nestDrafts,[])
+});
+
+// The page of a player with friends: the server is played by the test.
+const besideFriends=(page,homes)=>Promise.all([
+ page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {homes:Object.entries(homes).map(([id,h])=>({id,name:h.name}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
+ page.route(/\/pack-nest\.js/,r=>{
+  const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();
+  url.searchParams.set('real',1);const real=JSON.stringify(url.href);
+  return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,visit:window.callHome});`})
+ })
+]);
+test('A bridge joins the home of a friend: walk over, look around and walk back',async t=>{
+ const nest=(i,level)=>({level,plan:packs[i].plan,hour:'toi',sky:'nang',season:'xuan',score:900}),friends={a:{name:'Bé Sóc',nest:nest(1,6)}};
+ const p=await open(t,{width:390,height:844},{nest:stateOf(0)},page=>besideFriends(page,friends));
+ await p.mouse.move(195,400);for(let i=0;i<12;i++)await p.mouse.wheel(0,260);await still(p);
+ await p.touchscreen.tap(...await at(p,7,0,5));
+ const near=p.locator('.nsNear');await near.waitFor();assert.match(await near.innerText(),/Sang nhà bạn\s+Nhà Bé Sóc/);await snap(p,'bridge');assert.deepEqual(await faults(p),[]);
+ await near.tap();await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:20000});
+ // A guest sees the evening of that home and no tools, and the way back is at hand.
+ assert.equal(await p.locator('.nest').getAttribute('data-sky'),'toi');assert.ok(await p.locator('.nsDock').isHidden());
+ assert.match(await near.innerText(),/Về nhà mình/);await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
+ await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
+ assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });

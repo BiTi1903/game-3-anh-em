@@ -14,6 +14,7 @@ import {nestScene} from './nest-scene.js';
 import {outings,outingHTML} from './nest-outing.js';
 import {canRide,canAct} from './nest-play.js';
 import {airWords,partOf,skyOf} from './nest-weather.js';
+import {neighbourhood} from './nest-neighbours.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -93,7 +94,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
   scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onSky:skied});
-  outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor()});
+  outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor(),cross:crossTo});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
   find('.nsView').pointOf=scene.screen
@@ -198,7 +199,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   drop();outing.cut();const from=mode;mode=next;want='';box.dataset.mode=mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===tool))tool='room';
-  const live=mode==='walk';scene.calm(!live);skyline();
+  const live=mode==='walk';scene.calm(!live);scene.sideBy(live);skyline();
   if(live){
    scene.set({out:false});scene.grid(false);
    if(!scene.hero)arrive();
@@ -212,11 +213,11 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    scene.grid(mode==='build'&&!scene.view.out)
   }
   hint(live?'walk':mode==='deco'?'deco':mode==='build'?tool:tab==='f'?'f':'w');
-  dock();bar();drawer();visitor()
+  dock();bar();drawer();visitor();if(live)nextDoor()
  }
  function arrive(){
   const pets=(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)}));
-  scene.enter({hero:user.hero,look:user.look||[]},ctx.kind==='guest'?[]:pets);
+  scene.enter({hero:user.hero,look:user.look||[]},pets);
   // Step in through the front door.
   const rooms=scene.rooms(0);let at=null;
   for(const w of home.floors[0].walls.values()){
@@ -513,6 +514,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   }
   function walkTo(e){
    const pet=scene.petAt(e.x,e.y);if(pet){scene.pet(pet);tone('pet:pet',pet.id);return}
+   if(scene.crossing)return;
    const it=scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
    if(outing.riding()){const p=scene.onFloor(e.x,e.y,0);if(p)scene.driveTo(p.x,p.z);return}
    // A fire goes on and off with a tap. The button beside it is for warming up.
@@ -522,7 +524,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    if(it?.id==='stairs'){const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
    if(q&&q.lamp){it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);if(mine())done();learnt(0);return}
    if(q&&soundOf(it.id))tone(soundOf(it.id));
-   const p=q?{x:it.x,z:it.z}:scene.onFloor(e.x,e.y);if(p)scene.go(scene.view.f,p.x,p.z)
+   const p=q?{x:it.x,z:it.z}:scene.onFloor(e.x,e.y),next=p&&!q&&!scene.view.f&&scene.bridgeAt(p.x,p.z);if(next){crossTo(next);return}
+   if(p)scene.go(scene.view.f,p.x,p.z)
   }
   function press(e){
    if(e.button===1||e.button===2)return {free:true,move:(e,dx,dy)=>scene.pan(dx,dy)};
@@ -619,7 +622,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  function levelUp(){
   // Ask the home itself once more before any gold is spent.
   count();const next=levels[state.level];if(!next||score.total<next.need||!spend(next.cost))return;
-  state.level++;user.xp+=nestPay.up;level=state.level;adopt(JSON.parse(last));keep(true);tone('upgrade');shut();count();scene.frameAll({k:1});bar();drawer();
+  state.level++;user.xp+=nestPay.up;level=state.level;adopt(JSON.parse(last));keep(true);tone('upgrade');shut();count();scene.frameAll({k:1});bar();drawer();if(mode==='walk')nextDoor();
   const came=ranks.filter((r,n)=>r.level===level&&rankOpen(n,level,state.jobs)).map(r=>r.name);
   toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.'+(came.length?' '+came[0]+' vừa gửi đơn cho bạn.':''))
  }
@@ -705,9 +708,36 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  async function callOn(id){
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
-   rememberFriend(id);shut();outing.cut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
+   rememberFriend(id);shut();outing.cut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',id,name:who,score:nest.score};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
    scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(skyOf(nest),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
   }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
+ }
+
+ // ---- Next door -----------------------------------------------------------------------------
+ // Friends live on the islands beside this one. A bridge leads over, and the
+ // walk goes on in the next home as if it were one street.
+ const lane=visit&&!offline?neighbourhood({profile:profile??name,visit,known:knownFriends}):null;
+ let calls=0,pointed=false;
+ async function nextDoor(){
+  const at=ctx.id||'',turn=++calls;if(!lane||free())return;
+  try{
+   const list=await lane.beside(at);if(!alive||turn!==calls||mode!=='walk'||free()||(ctx.id||'')!==at)return;
+   scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level}:
+    {side,id,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(state.plan,{level:state.level,own:state.own,paid:state.skins}),level:state.level}));
+   if(!pointed&&list.some(q=>q.id)&&mine()&&lesson<0){pointed=true;toast('Có cầu sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+' ở hai bên sân.')}
+  }catch{/* Without neighbours the home stands alone. */}
+ }
+ function crossTo(n){
+  if(outing.riding()){toast('Xuống xe rồi hãy qua cầu nhé.');return}
+  outing.cut();if(!scene.cross(n.side,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
+ }
+ function land(n){
+  if(!alive||mode!=='walk')return;
+  shut();trial=null;past=[];ahead=[];onFloor=0;unsaved=false;level=n.level;
+  if(n.id){rememberFriend(n.id);ctx={kind:'guest',id:n.id,name:n.who,score:n.nest.score};home=decode(n.nest.plan,{level})}
+  else{ctx={kind:'mine'};level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins})}
+  last=picture();scene.walkOn(n,home,level);scene.setAir(n.id?skyOf(n.nest):state.look,{calm:false});count();
+  dock();bar();drawer();visitor();skyline();tone('bloom');toast(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!');nextDoor()
  }
 
  // ---- Photos ---------------------------------------------------------------------------------
