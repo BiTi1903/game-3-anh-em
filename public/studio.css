@@ -132,7 +132,9 @@
 @media (orientation:landscape) and (max-height:420px){
  #modal.custom10 .mirror button[data-room=compare]{font-size:0;width:34px;padding:0}
  #modal.custom10 .mirror button[data-room=compare]:before{content:'⇄';font:22px/1 sans-serif}
- #modal.custom10 .mirror button[data-room=zoom]{padding:4px 6px;min-height:32px;font-size:12px}
+ #modal.custom10 .mirror button[data-room=zoom]{padding:0;width:var(--tap);min-height:32px;font-size:0}
+ #modal.custom10 .mirror button[data-room=zoom]:before{content:"";display:block;width:23px;height:23px;margin:auto;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5M10.5 8v5M8 10.5h5'/%3E%3C/svg%3E") center/contain no-repeat}
+ #modal.custom10 .mirror:has([data-room=previewHero]) small{display:none}
 }
 @media (orientation:landscape) and (max-height:390px){
  #modal:has(.photo10){max-height:98dvh;width:min(98vw,820px)}
@@ -214,6 +216,8 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 }
 #modal.closetView .wardBuy strong{background:#e2eff6;color:#235175;padding:7px;border-radius:12px;font-size:12px}
 #modal.custom10 .mirror[data-scenery]{background-image:radial-gradient(ellipse at 50% 46%,#29264165,#35214b32 60%,transparent 84%),linear-gradient(#1b274538,transparent 40%,#22113144),var(--scene-art)}
+/* White cloth needs a darker hall behind it. */
+#modal.custom10 .mirror[data-scenery="119"]{background-image:radial-gradient(ellipse at 50% 52%,#171445b8,#1b174a8c 58%,#1b174a4d 92%),linear-gradient(#1b274538,transparent 40%,#22113144),var(--scene-art)}
 @media(orientation:landscape) and (max-height:475px){
  #modal.custom10 .drawers{gap:4px}
  #modal.closetView #categories10 button{font-size:clamp(12px,1.58vw,13px);height:38px;min-height:38px;flex-direction:row;gap:3px}
@@ -248,6 +252,14 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
    #modal.custom10 #swatch10.illustrated:not(.catalog) button[data-opt]{height:calc(50cqh - 4px)}
   }
  }
+}
+/* The five groups stand on the left, so two rows of clothes fit beside them. */
+@media(orientation:landscape) and (min-width:700px) and (min-height:350px) and (max-height:475px){
+ #modal.closetView .drawers{display:grid;grid-template:auto minmax(0,1fr) auto/clamp(70px,9vw,88px) minmax(0,1fr);gap:5px 7px}
+ #modal.closetView #categories10{grid-area:1/1/4/2;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:5px}
+ #modal.closetView #categories10 button{height:auto;flex-direction:column;justify-content:center;gap:2px}
+ #modal.closetView #categories10 svg{height:24px}
+ #modal.closetView :is(#types10,#swatch10,.wardBuy){grid-column:2;min-width:0}
 }
 
 #modal.custom10 .modal-head button.filterToggle{width:auto;max-width:26vw;min-height:35px;padding:4px 10px;font:850 13px Nunito;white-space:nowrap;color:#164968;border:1px solid #b9eff5;background:#e1f6fb;border-radius:14px;box-shadow:none}

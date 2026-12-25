@@ -233,7 +233,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   const look=(k,name)=>'<button data-spy="'+k+'" aria-pressed="'+(k===spy)+'" aria-label="'+name+(fresh(k)?', mới':'')+'">'+foeArt(k)+(fresh(k)?'<em>Mới</em>':'')+'</button>';
   show('team',head(title,mode==='daily'?'':wallet())+'<div class="gdPrep"><section class="gdBrief"><div class="gdBanner">'+landArt(land)+'<p><b>'+(boss?boss.name:mode==='plain'?where.name:modes[mode].name)+'</b><span>'+(modes[mode].goal)+'</span></p>'+(boss?foeArt(land):'')+'</div><p>'+note+(plan.hard?' Quái ở chế độ Khó trâu và đông hơn.':'')+' <b id="gdBudget"></b></p>'+(mode==='trek'?trail():'')+
    '<h3>'+(mode==='whack'?'Chuột sẽ trồi lên':'Quái sẽ tới')+'</h3><div role="group" class="gdFoes" aria-label="Chọn quái để xem">'+(boss?look(land,boss.name):'')+seen.map(k=>look(k,foes[k].name)).join('')+'</div><div class="gdTip" id="gdTip" aria-live="polite"></div>'+
-   (free?'':'<h3>Mục tiêu ba sao</h3>'+starGoals(aims(mode))+(mode==='whack'?'':'<p class="gdNote" id="gdRescue"></p>'))+'</section>'+
+   '</section>'+
    (mode==='whack'?'':'<section class="gdSquad"><div role="group" class="gdTabs" aria-label="Chuẩn bị" style="--k:'+parts.length+'">'+parts.map(([k,name])=>'<button data-part="'+k+'" aria-pressed="'+(part===k)+'">'+name+'</button>').join('')+'</div>'+
    '<div data-panel="plants"><div class="gdPick">'+
    (plan.fixed?plan.team:plants.map((_,i)=>i).sort((a,b)=>has(state,b)-has(state,a)||(plants[a].kind!=='sun')-(plants[b].kind!=='sun')||plants[a].after-plants[b].after)).map(i=>{
@@ -244,7 +244,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    (options.length?'<div data-panel="shapes"></div>':'')+'<div data-panel="charms">'+(places?'<div class="gdCharms">'+charms.map((c,i)=>hasCharm(state,i)?'<button data-charm="'+i+'" aria-pressed="'+kit.includes(i)+'">'+charmIcons[c.key]+'<span><b>'+c.name+'</b><small>'+c.text(c.value)+'</small></span></button>':'').join('')+'</div>':'')+
    (places<3?'<p class="gdNote">Thắng '+charmGoals[places]+' màn để mở ô bùa'+(places?' tiếp theo':' đầu tiên')+'.</p>':'')+'</div>'+
    '<div data-panel="pets"><div class="gdPets">'+plan.pets.map(p=>'<button data-pet="'+p.id+'" aria-pressed="'+(p===plan.pet)+'" aria-label="'+p.name+', '+petPowers[p.kind].name+'">'+petIcon(p.id)+(p.lent?'<em>Mượn</em>':'')+'</button>').join('')+'</div>'+
-   '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+'</div>'+
+   '<p class="gdNote" id="gdPetNote"></p><p class="gdNote">Khi có cặp cây hợp sức, bạn có thể dùng lượt gọi Pet để che chở cặp đó trong '+String(rule.shelter).replace('.',',')+' giây.</p></div></section>')+
+   (free?'':'<section class="gdWin"><h3>Mục tiêu ba sao</h3>'+starGoals(aims(mode))+(mode==='whack'?'':'<p class="gdNote" id="gdRescue"></p>')+'</section>')+'</div>'+
    (plan.fixed?'':'<div class="gdTray"><div class="gdSay"><p id="gdSay" role="status"></p><button data-do="keep" hidden>Hủy đổi</button></div><div role="group" class="gdDeck"></div></div>')+'<button data-do="start" class="gdGo"><span>Vào vườn'+(why?'<small>'+why+'</small>':'')+'</span></button>');
   foeNote();
   const row=find('.gdFoes'),at=find('.gdFoes [aria-pressed=true]').getBoundingClientRect();

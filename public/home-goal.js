@@ -2,7 +2,7 @@
 // island and the chosen place, so every step on another island leads back here.
 import {builds,furnitureCost,homeFor,islandSlots} from './farm.js';
 
-export const houseOf=(f,pet)=>[...f.builds[homeFor(pet)]||[],...f.vault[homeFor(pet)]||[]].find(b=>!b.kind&&b.pet===pet);
+const houseOf=(f,pet)=>[...f.builds[homeFor(pet)]||[],...f.vault[homeFor(pet)]||[]].find(b=>!b.kind&&b.pet===pet);
 // Stars that a house on the island adds to every shift of its owner.
 export const houseShare=(f,pet)=>(f.builds[homeFor(pet)]?.find(b=>!b.kind&&b.pet===pet)?.rank||0)*builds.bonus[0];
 export const freeSlot=(f,area,slot)=>Number.isInteger(slot)&&slot>=0&&slot<islandSlots(f.lodges[area]?.rank||1)&&!f.builds[area].some(b=>b.slot===slot);

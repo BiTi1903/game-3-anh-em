@@ -348,6 +348,12 @@ export function nestScene(canvas,{onCamera}={}){
   }
   for(const p of herd){
    if(!step(p,1.35,dt)){
+    // Nobody stands inside somebody else for long.
+    if(t>(p.check||0)){
+     p.check=t+.8;
+     const crowd=[hero,...herd].filter(o=>o&&o!==p&&o.f===p.f);
+     if(crowd.some(o=>!o.path.length&&Math.hypot(o.x-p.x,o.z-p.z)<.6)){const q=ways().beside(p.f,p.x,p.z,crowd);p.path=q&&ways().path(p,q)?.points||[];p.wait=1+Math.random()*3}
+    }
     p.wait-=dt;
     if(p.wait<0){
      p.wait=2+Math.random()*5;

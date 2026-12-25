@@ -467,7 +467,7 @@
 @media(orientation:portrait){
  .gardening .farmLayout{grid-template-rows:auto minmax(0,1fr)}
  .gardening .cloudRow{padding-inline:6%}
- .gardening .grove{grid-auto-rows:clamp(112px,calc(50% - 3px),224px)}
+ .gardening .grove{grid-auto-rows:clamp(112px,calc(50% - 3px),69vw)}
 }
 .gardening .cloudRow[data-floor="3"]:before{filter:drop-shadow(0 6px 5px #408cbd80) drop-shadow(0 -3px 5px #b6f4ff)}
 .gardening .cloudRow[data-floor="4"]:before{filter:drop-shadow(0 6px 9px #896bc9) drop-shadow(0 -5px 8px #fff4ab)}
@@ -565,7 +565,6 @@
 .farmPopup .visitReef{display:block;background:#0b6993 url(art/lagoon.webp) center/cover;border-radius:18px;touch-action:none;width:100%;height:clamp(158px,44dvh,395px)}
 .farmPopup #petAlias{display:block;width:100%;margin-top:7px;padding:9px;border:2px solid #528bad;border-radius:12px;font:inherit;color:#164865;background:#fff}
 @media(max-height:380px) and (orientation:landscape){
- #modal .skyFarm .choosePet :is(button,b){font-size:12px;padding:3px 4px}
 }
 @media(prefers-reduced-motion:no-preference){
  .gardening .cloudRow:not(.sleeping) [data-growth="shoot"] b{animation:budRise .45s both}
@@ -611,7 +610,6 @@
  #modal .skyFarm .recipeGrid .uses{grid-column:1/-1;justify-content:flex-start}
  #modal .skyFarm .recipeGrid [data-farm=cook]{grid-column:1/-1;min-height:37px;padding:3px}
  #modal .petDetail .petInfo .stages button{min-height:34px;font-size:12px}
- #modal .petDetail .petInfo .choosePet button{min-width:34px;min-height:34px}
  #modal .petDetail .gardenPage>.farmTools button{padding:4px 3px;min-height:35px}
 }
 @media(orientation:landscape) and (max-height:355px){

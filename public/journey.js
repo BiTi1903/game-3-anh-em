@@ -178,5 +178,5 @@ export function journeyHint(user){
  return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
 }
 // Locked doors far ahead stay out of sight. The nearest ones show their level.
-export const nearLevels=3;
+const nearLevels=3;
 export const isNear=(user,key)=>openLevel(key)<=levelOf(user.xp)+nearLevels;

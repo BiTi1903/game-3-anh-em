@@ -115,7 +115,7 @@ export function covers(it,x,z,grow=0){
  return Math.abs(dx*c-dz*s)<=w&&Math.abs(dx*s+dz*c)<=d
 }
 // The three squares above a staircase stay open.
-export function stairCells(it){
+function stairCells(it){
  const a=Math.round(it.r/90)%4,out=[],[dx,dz]=[[0,1],[1,0],[0,-1],[-1,0]][a];
  for(const t of [-1,0,1])out.push([Math.floor(it.x+dx*t),Math.floor(it.z+dz*t)]);
  return out

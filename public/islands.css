@@ -88,6 +88,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 #modal .gardening .skills button:disabled{opacity:1;filter:none}
 #modal .skyFarm :is(.skills,.isleActions) .sceneIcon{display:block;width:21px;height:21px}
 #modal .skyFarm :is(.skills,.isleActions) button b{position:absolute;top:3px;right:4px;min-width:18px;padding:1px 4px;border-radius:999px;background:var(--shell);color:#fff;font:850 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+#modal .skyFarm .skills button b{top:-6px;right:-2px;box-shadow:0 0 0 2px var(--sheet)}
 #modal .skyFarm :is(.skills,.isleActions) button b[hidden]{display:none}
 
 /* Garden dock: what to do next, the tools, then the journey and the helper. */
@@ -115,7 +116,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
  #modal .gardening .skills button,#modal .gardening .skills button:last-child:nth-child(odd){grid-column:span 2;min-height:clamp(44px,14dvh,56px);gap:2px;padding:3px 2px;font-size:12px}
  #modal .gardening .skills button:nth-child(n+4):nth-last-child(-n+2){grid-column:span 3}
  #modal .gardening .skills .sceneIcon{width:17px;height:17px}
- #modal .gardening .skills button b:not([hidden]){position:static;padding:0 5px;font-size:12px;line-height:14px}
+ #modal .gardening .skills button b:not([hidden]){position:static;box-shadow:none;padding:0 5px;font-size:12px;line-height:14px}
  #modal .gardening .skills button:has(b:not([hidden])) .sceneIcon{display:none}
  #modal .gardenDock .forecast button,#modal .gardenDock .dockLinks button{min-height:36px;padding-inline:8px;font-size:12px}
 }
@@ -299,6 +300,11 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--shell)}
 .lagoon .survey progress{appearance:none;border:0;border-radius:6px;overflow:hidden;background:#cbdfe8}
 /* Words that a small screen can spare, rather than smaller letters. */
 @media(max-width:340px),(orientation:landscape) and (max-width:620px){#modal .skyFarm .petInfo .stages .roomy{display:none}#modal .skyFarm .petInfo .stages>span{flex-basis:auto}}
+/* The narrowest phones: stars above food, and the place name gives way. */
+@media(max-width:340px){#modal .skyFarm .placeTitle:has(.farmMoney:not([hidden])) strong{display:none}
+ #modal.farmView .skyFarm header .farmMoney{display:grid;grid-template-columns:16px auto;gap:1px 3px;border-radius:12px}
+ #modal.farmView .skyFarm header .farmMoney[hidden]{display:none}
+ #tableGames .lagoon header .reefTitle strong{font-size:13px}}
 @media(max-width:340px){#modal .skyFarm nav .roomy{display:none}#modal .skyFarm nav{gap:2px;padding-inline:4px}#modal .skyFarm nav button{flex:1 0 auto;padding-inline:3px;font-size:12px;letter-spacing:-.04em}}
 /* Drawn 40 wide, touched 44 wide: half of each gap belongs to the button beside it. */
 @media(max-width:389px){body #modal.farmView .skyFarm header>button:not(.isle):not(.wanderer):not(:first-child){min-width:40px}

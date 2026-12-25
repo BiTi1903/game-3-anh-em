@@ -60,7 +60,7 @@ const part=key=>'<i class="nsThumb" style="background-image:url(art/nest-build.w
 // Papers, floors and grounds share one sheet. Drawing them in the browser takes
 // a phone several seconds.
 export const skinCells=[...walls.map((_,i)=>'w'+i),...floors.map((_,i)=>'f'+i),...grounds.map((_,i)=>'g'+i)],skinAcross=12;
-export const skinArt=key=>skinCells.includes(key)?'<i class="nsSwatch" style="background-image:url(art/nest-skins.webp);'+cellAt(skinCells.indexOf(key),skinCells.length,skinAcross)+'"></i>':part(key);
+const skinArt=key=>skinCells.includes(key)?'<i class="nsSwatch" style="background-image:url(art/nest-skins.webp);'+cellAt(skinCells.indexOf(key),skinCells.length,skinAcross)+'"></i>':part(key);
 const plan=i=>'<img alt="" width="420" height="300" src="art/nest-start'+i+'.webp">';
 
 // ---- Drawer -----------------------------------------------------------------
@@ -83,7 +83,7 @@ export function card(id,{state,placed,free,chosen}){
 }
 // ---- All shelves in one sheet --------------------------------------------------
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
-export const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
+const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 export function finds({query='',sieve='',kind,job,...seen}){
  const {state,placed,coins,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
@@ -110,7 +110,7 @@ export const lessons=start=>[firstTry[start],'Vào Trang trí, chạm một chi�
 
 // ---- Kho báu ------------------------------------------------------------------
 const banner=set=>'<img class="nsBanner" alt="" width="900" height="500" loading="lazy" src="art/nest-set-'+set.id+'.webp">';
-export const goalText=q=>goals[q.goal].replace('{n}',money(q.need));
+const goalText=q=>goals[q.goal].replace('{n}',money(q.need));
 // What stands between the player and the next piece of a collection.
 const steps={kinds:'loại đồ',stars:'sao',full:'đơn 3 sao',gleam:'đồ 3 sao',skins:'mẫu',hero:'cấp nhân vật',pets:'loại Pet',fish:'loài cá',garden:'điểm vườn',guard:'màn'};
 const soon=l=>l.closed?'<span>'+icon('lock')+items[l.now.id].name+' · Nhà cấp '+l.set.level+(l.goal?' · '+money(Math.min(l.goal.at,l.goal.need))+'/'+money(l.goal.need)+' '+steps[l.goal.goal]:'')+' · '+money(items[l.now.id].price)+' vàng</span>':!l.now?icon('check')+'Đã đủ bộ':l.now.state==='gift'?icon('gift')+'Nhận quà đủ bộ':l.now.state==='open'?'Mua được: '+items[l.now.id].name:goalText(l.now)+' · '+money(l.now.at)+'/'+money(l.now.need);
@@ -119,7 +119,7 @@ export const treasury=list=>'<div class="nsSets">'+list.map(l=>'<button class="n
 // The ladder of one collection: what is owned, what can be bought now, what the
 // next piece asks for, and the shapes of those that come later.
 // Where a goal is reached. The other islands and Vườn Hộ Vệ lie outside the home.
-export const goalDoors={kinds:'Xem đồ chưa có',stars:'Mở đơn khách',full:'Mở đơn khách',gleam:'Chọn đồ để nâng',skins:'Chọn mẫu mới',pets:'Đến '+places.pets,fish:'Đến '+places.fish,garden:'Đến '+places.farm,guard:'Đến Vườn Hộ Vệ'};
+const goalDoors={kinds:'Xem đồ chưa có',stars:'Mở đơn khách',full:'Mở đơn khách',gleam:'Chọn đồ để nâng',skins:'Chọn mẫu mới',pets:'Đến '+places.pets,fish:'Đến '+places.fish,garden:'Đến '+places.farm,guard:'Đến Vườn Hộ Vệ'};
 export function collection(l,{state,placed,coins}){
  const row=(q,i)=>{
   const it=items[q.id],stock=(state.own[q.id]||0)-(placed[q.id]||0),last=i===l.list.length-1;

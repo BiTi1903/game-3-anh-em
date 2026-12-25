@@ -1,6 +1,5 @@
-/* Shared minimum targets. Rooms with a full row of tools keep 40 on the smallest phones. */
+/* Shared minimum target of every button. */
 :root{--tap:44px}
-@media(max-width:360px),(max-height:370px){#kitchen,#modal:not(.farmView),#tableGames:not(:has(.lagoon)){--tap:40px}}
 body #modal.farmView .skyFarm :is(header,nav,.petInfo,.gardenPage,.farmPopup) button:not(.wanderer,.isle,[data-farm=plot]),
 body #modal.custom10 :is(.mirror button,.chooseHands,.filterToggle,#categories10 button,#types10 button),
 body #modal .exit,
@@ -15,8 +14,6 @@ body #modal.farmView .skyFarm .lift .stop{flex:0 0 var(--tap);width:var(--tap)}
 body #modal.farmView .skyFarm .lift .stop.hasRipe:after{top:1px;right:1px}
 body #modal.farmView .flight:not(.meadow){grid-template-columns:minmax(0,1fr) calc(var(--tap) + 6px)}
 body #modal.farmView .skyFarm .gardenPage .floorName{padding-block:3px}
-body #modal.farmView .skyFarm .choosePet button{padding-inline:4px}
-body #modal.farmView .skyFarm .choosePet button b{white-space:normal;text-wrap:balance;line-height:1.1;overflow-wrap:anywhere}
 #modal .gardening .cloudRow button[data-farm=plot][data-phase=ripe]>span{padding-inline:9px}
 body #modal.farmView .skyFarm .wanderer.chosen small{
  max-width:140px;overflow:hidden;text-overflow:ellipsis;padding:4px 8px;
@@ -140,6 +137,9 @@ body :is(#kitchen .panTop button,#kitchen .snapKitchen,#modal .panTabs .savePhot
  min-height:var(--tap);min-width:var(--tap);touch-action:manipulation;
  font-family:Nunito,sans-serif;line-height:1.12;border-radius:13px;box-sizing:border-box
 }
+body #modal .body :is(.primary:not(.photo10 *),.row>button,.rankTabs button,#nickname,#giftCode),
+body #modal :is(.gunPanel button,.pan3>button,.joinPan :is(button,input)){min-height:var(--tap)}
+#modal .body .primary+label{display:block;margin-top:14px}
 body :is(#modal .photoPrint a,#modal .panTabs .savePhoto,#bpResult a){
  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 16px
 }

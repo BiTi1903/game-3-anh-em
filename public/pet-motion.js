@@ -7,7 +7,7 @@ const smooth=x=>x*x*(3-2*x);
 
 // The first and the resting frames are also baked into thumbnails and distant
 // models, so neither may fall on a blink.
-export function blinking(t,id){
+function blinking(t,id){
  const phase=(t+.5+id*.61%2.2)%4.3;
  return phase<.12||id%3===0&&phase>.23&&phase<.33
 }

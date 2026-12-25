@@ -235,8 +235,17 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
  #modal .gardening .skills button{font-size:12px}
  #modal .gardenDock .forecast .nextStep{font-size:13px;line-height:16px}
 }
-/* The narrowest header keeps its money in sight: the arrow alone means back. */
-@media(max-width:360px){:is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=exit],[data-farm=back],[data-reef=exit]){width:44px;padding:0;font-size:0}}
+/* On the shortest phones the helper stands beside the journey and says what it does. */
+@media(orientation:landscape) and (max-height:380px){
+ #modal .gardenDock .dockLinks{flex-wrap:nowrap}
+ #modal .gardenDock .dockLinks button{flex:0 0 auto}
+ #modal .skyFarm .gardenDock .helperSkillBar{flex:1 1 0;min-width:0}
+ #modal .gardenDock .helperSkillBar b{display:none}
+ #modal .gardenDock .helperSkillBar small{font-size:12px;line-height:14px}
+}
+/* One way out everywhere: the same arrow as in the home and the greenhouse. */
+:is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=exit],[data-farm=back],[data-reef=exit]),
+#modal .atHome .gardenPage>.zoneHeading button[data-farm=back]{width:44px;padding:0;font-size:0}
 
 /* ---- The shop of the reef: look at one, then one button takes the pearls --- */
 #tableGames .lagoon dialog .reefItem{display:grid;grid-template-rows:auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:2px;min-width:0;padding:8px 4px 10px;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--text);text-align:center}
@@ -372,10 +381,9 @@ body #modal.farmView .skyFarm .lift button.stepTier{display:grid;place-items:cen
 @media(max-width:360px){.lagoon .reefTitle strong{font-size:15px;letter-spacing:-.03em}.lagoon .dishPick b{font-size:13px;letter-spacing:-.02em}}
 @media(max-width:640px){#modal .skyFarm nav button,#tableGames .lagoon .bar button{letter-spacing:-.03em}}
 #tableGames .lagoon button.pearlClam[data-stage]{min-height:44px}
-#lobby #heroName:not(.lineup) .nameSlot{min-height:44px}
 /* Six names side by side stay apart: two short lines, or a wider button. */
 @media(max-width:359px) and (orientation:portrait){#dock .dockName{white-space:normal;width:min-content;line-height:14px}}
-@media(orientation:landscape) and (max-width:700px){#lobby #dock{grid-template-columns:repeat(3,64px)}#lobby #dock button{width:64px}#dock .dockName{letter-spacing:-.03em}}
+@media(orientation:landscape) and (max-width:700px){#dock .dockName{letter-spacing:-.03em}}
 
 /* The other lists of the reef and the workshop follow the same rule. */
 #tableGames .lagoon :is(.pairCard,.seabed) button:enabled{border:0;border-radius:12px;background:var(--sky);color:var(--text)}

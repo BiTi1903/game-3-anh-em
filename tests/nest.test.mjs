@@ -110,6 +110,19 @@ test('Walls stop feet and doors let them through',()=>{
  assert.equal(walkways(home,1).path({f:0,x:-1.5,z:3},{f:0,x:-1.5,z:-.2}).arrived,false)
 });
 
+test('Three pets come in beside the player, not in one heap',()=>{
+ for(const level of [1,2,3]){
+  const state=own(0),home=decode(state.plan,{level,own:state.own}),ways=walkways(home,level);
+  for(const at of [{f:0,x:-1.5,z:-.2},{f:0,x:-1.5,z:3},{f:0,x:0,z:0}]){
+   const start=ways.reach(at.f,at.x,at.z),taken=[start];
+   for(let i=0;i<3;i++)taken.push(ways.beside(start.f,start.x,start.z,taken));
+   for(let i=1;i<4;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(taken[i].x-taken[j].x,taken[i].z-taken[j].z)>.6);
+   // No wall between them.
+   for(const q of taken.slice(1))assert.ok(Math.hypot(q.x-start.x,q.z-start.z)<2.4&&ways.path(start,q).points.length<4)
+  }
+ }
+});
+
 test('Guests ask, look around and pay with stars',()=>{
  for(const job of jobs.slice(0,everyday)){
   const home=jobRoom(job);assert.equal(judge(job,home).stars,0);

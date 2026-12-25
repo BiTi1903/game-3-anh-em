@@ -12,7 +12,7 @@ const beak=path('M24 39Q32 30 40 39L32 45Z',gold);
 const round=(color,d='M8 36Q9 13 32 13T56 36C62 62 3 62 8 36Z')=>path(d,color,2.7);
 const cats=path('M29 37q3-2 6 0l-3 3z M32 40q-4 6-7 1m7-1q4 6 7 1',ink,2);
 const charm=path('M32 61C16 53 26 44 32 51C38 44 48 53 32 61Z','#ff5274',1.8,ink,'giggle');
-export const animalArt={
+const animalArt={
  chick:[round('#ffda58'),path('M24 17Q16 4 27 9Q31-3 36 9Q48 5 41 17Z',berry),path('M8 37Q-2 39 10 50L16 48M56 37Q66 39 54 50L48 48',gold),cheeks,happy,beak,glint(52,8)],
  cow:[path('M13 23Q4 19 11 6Q15 16 24 13M51 23Q60 19 53 6Q49 16 40 13',gold),path('M19 23Q0 11 4 26Q7 34 17 30M45 23Q64 11 60 26Q57 34 47 30','#8c5a48'),round(milk),path('M12 26Q14 18 26 15Q32 23 24 27T12 26M44 31Q49 25 54 30Q59 45 45 41Z','#644459',0),...eyes(21,33),path('M12 47C12 35 52 35 52 47S12 61 12 47Z','#ffa8ab'),dot(24,46,2.4,ink),dot(40,46,2.4,ink),path('M27 51q5 3 10 0')],
  puppy:[round('#e59545'),path('M19 15C5 8-2 40 9 37Q16 36 19 15M45 15C59 8 66 40 55 37Q48 36 45 15','#915039'),path('M28 25Q32 13 36 25L39 37C60 37 42 59 32 52C22 59 4 37 25 37Z',milk,0),...eyes(21,32,4),path('M27 42v8a5 6 0 0 0 10 0v-8',rose,2,ink,'giggle'),cats,glint(42,3)],

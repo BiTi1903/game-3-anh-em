@@ -160,7 +160,7 @@ function breakers(parent,index,rx,rz,quality){
 export const islandSpan=rank=>{const grow=1+.06*(rank-1);return {narrow:2.81*grow,wide:6.15*grow,depth:3.36*grow}};
 // The house grows a little faster than the view widens, so each rank reads as
 // a bigger home and not a smaller one.
-export const houseSize=rank=>[1,1.09,1.18,1.26,1.36][rank-1]||1;
+const houseSize=rank=>[1,1.09,1.18,1.26,1.36][rank-1]||1;
 export const islandFile=(index,rank,lightweight)=>['isle',index,rank,lightweight?'lite':'full'].join('-');
 export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const q=lightweight?.7:1.15,land=lands[index],aqua=index===1,autumn=index===2,night=index===3;

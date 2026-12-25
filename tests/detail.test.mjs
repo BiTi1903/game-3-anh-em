@@ -12,11 +12,13 @@ test('Graphics default follows hardware with per-device overrides',()=>{
  assert.ok(deviceFields.includes('graphics'));
  const fast={hardwareConcurrency:8,deviceMemory:8};
  assert.equal(preset('auto',fast),'detail');
- for(const d of [{deviceMemory:4},{hardwareConcurrency:2},{connection:{saveData:true}}]){
+ for(const d of [{deviceMemory:2},{deviceMemory:4,hardwareConcurrency:4},{hardwareConcurrency:2},{connection:{saveData:true}}]){
   assert.equal(preset('auto',{...fast,...d}),'speed');
   assert.equal(preset('detail',d),'detail')
  }
  assert.equal(preset('speed',fast),'speed');
+ // Chromium reports 4 for a phone with 6 GB.
+ assert.equal(preset('auto',{...fast,deviceMemory:4}),'detail');
  // Safari on iPhone: 4 cores whatever the chip, and no deviceMemory.
  assert.equal(preset('auto',{hardwareConcurrency:4}),'detail');
  assert.equal(preset('auto',{hardwareConcurrency:4,deviceMemory:8}),'speed')
@@ -31,7 +33,20 @@ test('Auto ignores isolated spikes and background tabs, then backs off on sustai
  for(let i=0;i<14;i++)q.sample('auto',100);
  assert.equal(q.resolve('auto',device),'speed');
  assert.equal(q.resolve('detail',device),'detail');
- assert.equal(automaticQuality().sample('auto',0,true),true)
+ assert.equal(automaticQuality().sample('auto',0,true),true);
+ // The next visit on the same device starts low, for two weeks.
+ const kept=new Map(),before=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>kept.get(k)??null,setItem:(k,v)=>kept.set(k,String(v))}});
+ try{
+  const first=automaticQuality();
+  for(let i=0;i<14;i++)first.sample('auto',100);
+  assert.equal(automaticQuality().resolve('auto',device),'speed');
+  assert.equal(automaticQuality().resolve('detail',device),'detail');
+  for(const k of kept.keys())kept.set(k,String(Date.now()-1));
+  assert.equal(automaticQuality().resolve('auto',device),'detail')
+ }finally{
+  if(before)Object.defineProperty(globalThis,'localStorage',before);else delete globalThis.localStorage
+ }
 });
 
 test('Care, growth, water quality and adoption survive a reload without duplicate pearls',()=>{

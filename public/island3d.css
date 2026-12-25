@@ -354,3 +354,5 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 @media(orientation:landscape) and (max-height:360px){
  #gate #firstFit .fitView{margin:0 4px 3px 0}
 }
+/* A window over the whole screen: the lobby below it needs no painting. */
+body:has(>#modal:is(.farmView,.custom10)[open]) #lobby{visibility:hidden}

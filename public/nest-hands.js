@@ -61,7 +61,7 @@ export function hang(it,{w,side,at,y},free=false){
 }
 export const onCeiling=it=>{it.y=Math.max(0,wallHigh-headOf(it));return it};
 // The wall square that holds a piece.
-export function wallBehind(home,it){
+function wallBehind(home,it){
  const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;
  return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
 }

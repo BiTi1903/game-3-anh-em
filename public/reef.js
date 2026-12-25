@@ -86,6 +86,9 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  }
  const observe=new ResizeObserver(resize);observe.observe(canvas);resize();
  const range=()=>Math.min(5.2,width*(h<410?.72:.84));
+ // A tall screen has open water above the coral. Let the school use it
+ // rather than crowd into the band that fits a wide one.
+ const crest=()=>Math.max(Math.min(1.75,height*.54),Math.min(3,height*(1-2*tallBand[0])-.4));
  let arrangement,focusId,pending=0;
  const visibleFish=[],leaders=new Map();
  let schoolScale,region;
@@ -201,7 +204,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
     // The earlier single ellipse stacked neighbours before steering settled.
     const radius=tank.fish.length>6?Math.sqrt(i/(tank.fish.length-1)):1;
     a={...model(f,cheap),f,form:f.form,x:i?range()*.94*radius*Math.cos(2.4*i):0,
-     y:i?1.53*radius*Math.sin(2.4*i):.25,z:Math.sin(i)*1.2,
+     y:i?1.53*radius*Math.sin(2.4*i)+Math.max(0,crest()-1.75)*.5*(1+radius*Math.sin(2.4*i)):.25,z:Math.sin(i)*1.2,
      nature:nature(f),poseAt:0,dx:.28,dy:0,dz:0,turn:0,until:0,phase:Math.random()*23};
     const bought=arrivals.indexOf(f.key);
     if(bought>=0){
@@ -441,7 +444,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    a.tx=clamp(a.x+dir*step,-limit,limit);
    a.ty=hungry
     ?clamp(.35+Math.random()*Math.min(1.15,height*.35),-1.2,Math.min(1.75,height*.5))
-    :Math.random()*Math.min(3.4,height*1.04)-Math.min(1.65,height*.5);
+    :Math.random()*(crest()+Math.min(1.65,height*.5))-Math.min(1.65,height*.5);
    a.tz=Math.random()*2.8-1.4;
    if(!hungry&&a.nature===1){a.ty=a.ty*.55-.55;a.tz=-Math.abs(a.tz)}
    if(!hungry&&a.nature===1&&tank.decor.length&&Math.random()<.22){
@@ -459,7 +462,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    // Look ahead into a turn, keeping a little space for the leader.
    const lead=clamp(b.dx*.32,-gap*.62,gap*.62);
    dx+=(clamp(b.x+lead-Math.cos(b.turn)*gap,-limit,limit)-a.x-dx)*pull;
-   dy+=(clamp(b.y+lane,-1.85,1.95)-a.y-dy)*pull;
+   dy+=(clamp(b.y+lane,-1.85,crest()+.2)-a.y-dy)*pull;
    dz+=(b.z-lane-a.z-dz)*pull
   }
   const distance=Math.hypot(dx,dy,dz);
@@ -479,7 +482,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(!hunting){
    a.dz+=clamp(-a.z+clamp(a.z,-1.85,1.85),-1,1)*dt*7;
    a.dx+=clamp(-a.x+clamp(a.x,-limit,limit),-1,1)*dt*7;
-   a.dy+=clamp(-a.y+clamp(a.y,-1.95,2.1),-1,1)*dt*7
+   a.dy+=clamp(-a.y+clamp(a.y,-1.95,crest()+.35),-1,1)*dt*7
   }
   a.x+=a.dx*dt;a.y+=a.dy*dt;a.z+=a.dz*dt;
   // Keep the centre of each fish inside the visible swimming band. Use
@@ -513,7 +516,9 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  // Soft projected separation supplements the 3D steering on small screens.
  // A meal stays locked to the intended fish; the others pass around it.
  function separate(dt){
-  const least=Math.min(1,86*height/(h*zoom)),strength=Math.min(.52,18*dt);
+  // At least 43 px between two fish, and up to 60 px when the water has room.
+  const room=.62*Math.sqrt(w*h*.5/visibleFish.length);
+  const least=Math.min(1.2,2*clamp(room,43,60)*height/(h*zoom)),strength=Math.min(.52,18*dt);
   for(let i=1;i<visibleFish.length;i++){
    const a=visibleFish[i];
    for(let j=0;j<i;j++){

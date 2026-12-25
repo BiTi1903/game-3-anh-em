@@ -63,7 +63,7 @@ export function mealGain(f,id,crop){
 }
 // A meal keeps a pet full. Richer crops count as a better dish. A pet that
 // still grows may eat on while full, a grown one waits until it is hungry.
-export const petMeals=[['Ăn nhẹ',8,2],['Bữa thường',12,3],['Bữa no',18,5],['Đại tiệc',24,8]].map(([name,hours,bond])=>({name,hours,bond}));
+const petMeals=[['Ăn nhẹ',8,2],['Bữa thường',12,3],['Bữa no',18,5],['Đại tiệc',24,8]].map(([name,hours,bond])=>({name,hours,bond}));
 table('pets.meals',{area:'pets',title:'Bữa ăn của Pet',name:m=>m.name},petMeals,{hours:['No trong',{time:'h',min:1,max:240}],bond:['Thân thiết của Pet cấp 10',{max:100}]});
 export const petMeal=crop=>{
  const {grow}=crops[crop],tier=grow<5?0:grow<12?1:grow<30?2:3;
@@ -107,7 +107,7 @@ function unpackFood(f){
  if(moved){f.food+=moved;f.heldFood-=moved}
  return moved
 }
-export const restartFood=20;
+const restartFood=20;
 // Perks that add food to a harvest are paid by growing time, so a quick crop
 // cannot farm them. The remainder is kept for the next pot.
 export const quickHarvestMin=6;
@@ -308,7 +308,7 @@ export function jobTarget(f,now){
  return stocked||jobs[0]?.id||free[0]||f.hatched[0]||0
 }
 export const away=(f,k)=>f.trip?.id===k?'Thám hiểm':shiftFor(f,k)?'Làm việc':'';
-export const expansionCost=n=>land.row[n];
+const expansionCost=n=>land.row[n];
 // Store normalized island coordinates so placement survives rotation of
 // the device and island expansion. Old slots keep their perimeter positions.
 export function locationOf(b){
