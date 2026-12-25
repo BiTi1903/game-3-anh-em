@@ -9,6 +9,10 @@ const pressable='button,summary,select,a[href],[role=button],[role=tab],[role=sw
 // A recording that arrives later than this no longer belongs to the action.
 const tooLate=.7;
 
+// The sign-in screens make their own soundscape before the lobby does. The next
+// one takes over the page and the audio device that the first tap unlocked.
+let desk=null;
+
 export function soundscape(user,create=()=>new AudioContext({latencyHint:'interactive'}),bank=soundBank()){
  const doc=globalThis.document;
  let ctx,air,heard=0;
@@ -87,12 +91,15 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
  }
  // The shared press sound, for every screen there is and every one to come.
  function listen(){
+  const over=new AbortController(),when={capture:true,signal:over.signal};
+  ctx=desk?.leave();if(ctx){mixer(ctx,user);air.begin()}
+  desk={leave(){over.abort();air.end();return ctx}};
   let down=false;
   const pressed=e=>{const b=e.isTrusted&&e.target.closest?.(pressable);return b&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'&&!b.closest('[data-quiet]')};
   doc.addEventListener('pointerdown',e=>{
    down=false;if(!pressed(e))return;
    const before=heard;setTimeout(()=>{down=heard!==before},0)
-  },true);
+  },when);
   doc.addEventListener('click',e=>{
    air?.begin();
    if(!pressed(e)||!user.sound)return;
@@ -102,13 +109,13 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    // Let the pressed state paint first. WebKit needs a synchronous gesture.
    if(!ctx&&globalThis.chrome)requestAnimationFrame(()=>setTimeout(answer,0));
    else{try{wake()}catch{}setTimeout(answer,0)}
-  },true);
+  },when);
   // Nothing may keep sounding behind another app.
   doc.addEventListener('visibilitychange',()=>{
    if(!ctx||ctx.state==='closed')return;
    if(doc.hidden)ctx.suspend?.()?.catch?.(()=>{});
    else if(user.sound)ctx.resume?.()?.catch?.(()=>{})
-  })
+  },when)
  }
  if(doc?.addEventListener){air=sceneAir(doc,()=>ctx,user,bank);listen()}
  return {tone,mix,prime,audio:()=>ctx}

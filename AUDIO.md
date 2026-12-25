@@ -6,7 +6,7 @@ Tiếng trong game cắt từ bản thu thật rồi chỉnh cao độ, độ d�
 
 | Tệp | Việc |
 | --- | --- |
-| `public/sound.js` | Phát tiếng. Màn hình gọi `tone('tên')`. Bấm nút nào không có tiếng riêng thì tự phát tiếng nút chung, nên nút mới không cần gắn gì. Muốn một nút im lặng, thêm `data-quiet`. |
+| `public/sound.js` | Phát tiếng. Màn hình gọi `tone('tên')`. Bấm nút nào không có tiếng riêng thì tự phát tiếng nút chung, nên nút mới không cần gắn gì. Muốn một nút im lặng, thêm `data-quiet`. Màn đăng nhập tự bật âm thanh trước, sảnh nhận tiếp bộ phát đó. |
 | `public/sound-cues.js` | Bảng tên tiếng: dùng bản thu nào, to nhỏ, trễ bao lâu, cao thấp. |
 | `public/sound-bank.js` | Tải gói âm khi cần, giải mã, bỏ bớt bản lâu không dùng. |
 | `public/sound-scene.js` | Tiếng nền nhẹ của từng nơi: sóng ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. |

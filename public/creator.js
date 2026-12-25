@@ -16,7 +16,9 @@ const frames={37:[1.28,.58],13:[1.22,.4],7:[1.31,.74],9:[1.32,.62],10:[1.27,.43]
 const iconsForView=list=>list.map(([k,label])=>'<button type="button" data-camera="'+k+'" aria-label="'+label+'" title="'+label+'">'+symbol(k)+'</button>').join('');
 const paint=n=>'#'+n.toString(16).padStart(6,'0');
 const pressed=b=>' aria-pressed="'+b+'"';
-export function createPlayer(root,draft,back,next){
+// What trying on something from each tab sounds like. The rest are plain buttons.
+const tries=['','tryHair','','tryClothes','tryClothes','tryShoe',''];
+export function createPlayer(root,draft,back,next,tone=()=>{}){
  document.body.dataset.graphics=preset(draft?.graphics);
  const u=draft||player({hero:1,name:'',followName:false,journey:{done:[]}});
  const fitting=new Map([[u.hero,u.look]]);
@@ -122,6 +124,7 @@ export function createPlayer(root,draft,back,next){
    zoom=false;point('front')
   }else if(slot!==undefined){
    if(b.getAttribute('aria-pressed')==='true')return;
+   if(tries[tab])tone(tries[tab]);
    u.look=choose(u.look,+slot,items(+slot)[+index]);fitting.set(u.hero,u.look);
    if(+slot===20&&+index)u.look[19]=0;
    if(+slot===19&&+index)u.look[20]=0;
@@ -141,9 +144,9 @@ export function createPlayer(root,draft,back,next){
  $('#returnGate').onclick=()=>{done();back()};
  $('#choosePin').onclick=()=>{
   u.name=name.value.replace(/[<>\x00-\x1f]/g,'').trim();
-  if(!u.name){$('.warn').textContent='Đặt tên nhân vật trước nhé!';name.focus();return}
+  if(!u.name){tone('error');$('.warn').textContent='Đặt tên nhân vật trước nhé!';name.focus();return}
   u.looks={[u.hero]:u.look};
-  done();next(u)
+  tone('tableReady');done();next(u)
  };
  name.oninput=()=>$('.warn').textContent='';
  name.onkeydown=e=>{if(e.key==='Enter')name.blur()};

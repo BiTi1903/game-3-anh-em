@@ -53,5 +53,5 @@ export function sceneAir(doc,audio,user,bank){
   if(name!==now){now=name;stop()}
   if(name)start(name,ctx)
  }
- return {look,stop,begin(){timer??=setInterval(look,900)}}
+ return {look,stop,begin(){timer??=setInterval(look,900)},end(){clearInterval(timer);stop()}}
 }
