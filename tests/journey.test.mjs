@@ -35,7 +35,7 @@ test('Doors open by level and never by the day; older profiles keep everything',
  const u=fresh();
  assert.deepEqual(['farm','bloom','pets','fish'].map(k=>isOpen(u,k)),[true,true,false,false]);
  u.xp=expFor(5);assert.ok(isOpen(u,'fish')&&!isOpen(u,'dive'));
- assert.deepEqual(opensBetween(1,3),['pets','workshop','store']);
+ assert.deepEqual(opensBetween(1,3),['pets','workshop']);
  const old=player({hero:1,name:'Cũ',xp:0});
  for(const [,keys] of ladder)for(const k of keys)assert.ok(isOpen(old,k));
  assert.equal(journeyHint(old),'');assert.deepEqual(openGoals(old),[]);

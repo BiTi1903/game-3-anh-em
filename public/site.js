@@ -35,16 +35,16 @@ export function followConfig(rev,idle){
 }
 export async function purchaseWarning(){
  if(!online)return '';
- if(site.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+ if(site.closed.includes('store'))return 'Đang tạm dừng mua đồ.';
  try{
   const {settings}=await readSettings();
-  if(settings.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+  if(settings.closed.includes('store'))return 'Đang tạm dừng mua đồ.';
   if(JSON.stringify(settings.prices)!==JSON.stringify(site.prices))return 'Giá đã thay đổi. Mở lại game để xem giá mới.';
   return ''
  }catch{return 'Chưa kiểm tra được giá. Vui lòng thử lại.'}
 }
 export function updateMenu(root){
- for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act],#shopGold')){
+ for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act]')){
   const key=b.dataset.act,name=site.labels[key];
   const span=b.querySelector('small')?.parentElement;
   const text=b.querySelector('.placeName,.dockName')?.firstChild??(span?.querySelector('small')?span.firstChild:b.lastChild);

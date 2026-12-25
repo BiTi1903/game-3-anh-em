@@ -10,6 +10,8 @@ import {setShopPrices} from './closet.js';
 import {showScenery} from './fashion-scenes.js';
 import {missionPanel,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
+import {farmDay,tend} from './farm.js';
+import {giftReady,reachesEggs} from './mystery-egg.js';
 import {gameMenu} from './game-menu.js';
 import {preferences,controlsLayout,automaticQuality} from './preferences.js';
 import {roomCadence} from './room-sync.js';
@@ -28,7 +30,7 @@ import {unlocked,newItems,showPrizes} from './unlocks.js';
 import {offline,playerCloud,roomHeaders,firstVisit,profileKey} from './profile.js';
 import {matchReward} from './recipes.js';
 import {places} from './places.js';
-import {gameDate} from './clock.js';
+import {gameDate,serverNow} from './clock.js';
 import {levelOf,levelProgress} from './experience.js';
 import {paced,isOpen,openLevel,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
@@ -86,7 +88,7 @@ export async function enterIsland(user,sendRoom){
  }
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
-  lobby.dataset.hold=['guns','ranks','store','cameraMenu','visits'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
+  lobby.dataset.hold=['guns','ranks','cameraMenu','visits'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
   for(const b of lobby.querySelectorAll('#hobbies [data-act]')){
    const sealed=!isOpen(user,b.dataset.act),tag=b.querySelector('.sealTag');
    b.classList.toggle('sealed',sealed);
@@ -263,7 +265,8 @@ export async function enterIsland(user,sendRoom){
  let lastReadyQuests=null;
  function showMenu(){
   resetMissions();
-  const readyCount=missions.filter(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k)).length;
+  const gift=reachesEggs(user.farm)&&isOpen(user,'pets')&&giftReady(user,farmDay(serverNow()));
+  const readyCount=missions.filter(([k,,v])=>user.daily[k]>=v&&!user.daily.claimed.includes(k)).length+Number(gift);
   if(lastReadyQuests!==null&&readyCount>lastReadyQuests){
    tone('reward');toast('🎁 Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
   }
@@ -464,7 +467,7 @@ export async function enterIsland(user,sendRoom){
    }
   }finally{view.dispose()}
  }
- function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('store',ic('bag')+' Cửa hàng trang phục','yellow primary')+act('exchange',ic('gem')+purse.trade+' đổi lấy '+fmt(purse.tradeGold)+' vàng','yellow primary','',user.gems<purse.trade)+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
+ function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
  function profile(){
   const {level,have,need}=levelProgress(user.xp);
   panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level+' · '+have+'/'+need+' EXP</div></div>'+act('journey','Cách nhận EXP và lên cấp','blue primary')+'<label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
@@ -749,7 +752,7 @@ export async function enterIsland(user,sendRoom){
  if(allowPreload)$('#lobby').addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
   const action=e.target.closest('[data-act]')?.dataset.act;
-  if(action==='dress'||action==='store')warmWardrobe(user.hero,action==='store'?0:21)
+  if(action==='dress')warmWardrobe(user.hero,21)
  },{passive:true});
  if(window.requestIdleCallback&&allowPreload){
   const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
@@ -770,7 +773,7 @@ export async function enterIsland(user,sendRoom){
  },{passive:true});
  function visitFarm(extra={}){
   return openMode(loadFarm,lib=>lib.openFarm({
-   ...extra,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView)
+   ...extra,openMissions:quests,user,refresh,tone,panel,toast,esc,exit:close,openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView)
   }))
  }
  function openSide(load,joinCode,direct=false,resumeView){
@@ -830,7 +833,7 @@ export async function enterIsland(user,sendRoom){
   },
   visits:()=>!offline&&openMode(loadFarm,lib=>lib.openVisits({user,refresh,panel,esc,visit:args=>call('plaza',args),exit:close})),
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
-  profile,characters,store:()=>openEditor('store'),dress:()=>openEditor(),pets:()=>visitFarm({album:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
+  profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:wallet,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openBook('intro')},
   discoveries:()=>openBook('quests'),
@@ -857,6 +860,10 @@ export async function enterIsland(user,sendRoom){
   },
   questGo(i){handlers[missionTarget(missions[i][0],user.daily,user)]()},
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
+  eggGift(){
+   if(!tend(user,0,'questEgg'))return;
+   refresh();quests();tone('reward');toast('Đã nhận Trứng bí ẩn. Mở trứng ở '+places.pets+'.')
+  },
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},
   sound(){user.sound=!user.sound;mix();if(user.sound)tone('soundOn');drawHeader();save();if(mode==='settings')settings();if(mode==='pause')pause()},
   showFps(){user.showFps=!user.showFps;controlsLayout(user);save();settings()},
@@ -967,7 +974,6 @@ export async function enterIsland(user,sendRoom){
   delete $('#party').dataset.looks;
   drawStage();party();stageSize.observe(fresh)
  }
- $('#shopGold').insertAdjacentHTML('afterbegin',emblem(7));
  $('#soloCamera').insertAdjacentHTML('afterbegin',emblem(6));
  let shownPage=discoveryLevel(user);
  function openBook(source){

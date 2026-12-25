@@ -40,7 +40,7 @@ import {potStyle} from './planters.js';
 import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js';
 import {options} from './closet.js';
 import {evolution} from './player.js';
-import {traits,petDiet,talent,petSkill,petGrade,skillRoles,inherited,accessories,bonds} from './pet-traits.js';
+import {traits,petDiet,talent,petSkill,petGrade,petGrades,skillRoles,inherited,accessories,bonds} from './pet-traits.js';
 import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js';
 import {mountMap,skyRoute} from './cloud-map.js';
 import {lowPower} from './render.js';
@@ -48,6 +48,9 @@ import {gallery} from './pet-gallery.js';
 import {warmPreviews} from './preview-queue.js';
 import {petFrame,petLine} from './pets.js';
 import {stage} from './doll.js';
+import {mystery,giftReady,reachesEggs} from './mystery-egg.js';
+import {mysteryCard,mysteryGuide,eggStage} from './mystery-panel.js';
+import {confirmPurchase} from './purchase.js';
 
 const comma=n=>String(n).replace('.',',');
 // Pets have XP of their own, so EXP for the character names who gets it.
@@ -84,7 +87,7 @@ export function openVisits({user,refresh,panel,exit,visit,esc}){
  modal.addEventListener('close',()=>{if(popup.open)popup.close()},{once:true});
  friends.open('friends')
 }
-export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,album=false,buildHome=false,workshop:showWorkshop=false}){
+export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,workshop:showWorkshop=false}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const names=speciesNames.map((name,i)=>petName(user.petNames?.[i])||name);
  panel(places.farm,'<section class="skyFarm"></section>','farm',true);
@@ -97,7 +100,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    button('reef','<img class="illustration" alt="" src="art/isle-reef.webp"><span>San Hô</span><b hidden></b>',0)+'</nav>'+
   '<dialog class="farmPopup" aria-labelledby="farmTitle"></dialog><div class="farmNotice" role="status" hidden></div>';
  const $=q=>root.querySelector(q),canvas=$('canvas'),page=$('.gardenPage'),popup=$('.farmPopup');
- let f=gardenState(user.farm),id=f.helper,crop=0,tab=album?3:showWorkshop&&f.harvests&&isOpen(user,'workshop')?1:0,clock,closed=false,appearance='',model,popupModel;
+ let f=gardenState(user.farm),id=f.helper,crop=0,tab=album||hatchery?3:showWorkshop&&f.harvests&&isOpen(user,'workshop')?1:0,clock,closed=false,appearance='',model,popupModel;
  const pictures=gallery(page),rewardsGallery=gallery(popup),rowsShown=floors.map(()=>0);
  let bench=0,explorer=0,stockAll=false;
  // Batches chosen for a crop in the mill. Left alone, one tap grinds all it can.
@@ -122,7 +125,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // Food that waited for room moves in when the barn has grown or been emptied.
  if(heldFood(f)&&tend(user,0,'unpack')){f=user.farm;refresh('farm')}
  hungryCount=hungryPets(f).length;
- let profileTab=0,zone=-1,detail=0,preview=-1,section=3,noticeTimer,day=farmDay(serverNow()),lastPrizes=null,nestDue=f.nest?.ready>serverNow();
+ let profileTab=0,zone=-1,detail=0,preview=-1,section=hatchery?0:3,noticeTimer,day=farmDay(serverNow()),lastPrizes=null,nestDue=f.nest?.ready>serverNow();
  const simple=lowPower();
  root.classList.toggle('breeze',simple);
  const owned=k=>f.hatched.includes(k);
@@ -203,9 +206,9 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function dispose(){
   if(closed)return;
-  closed=true;screen.dispose();clearTimeout(reel);tabJob.cancel();coach.dispose();mountJob.cancel();selectionJob.cancel();document.removeEventListener('visibilitychange',resume);cancelWarmup();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();view.dispose();pictures.dispose();rewardsGallery.dispose();modal.removeEventListener('cancel',onCancel,true);pasture?.dispose();model?.dispose();popupModel?.dispose();popupModel=null
+  closed=true;screen.dispose();clearTimeout(reel);clearTimeout(unboxing?.timer);unboxing=null;tabJob.cancel();coach.dispose();mountJob.cancel();selectionJob.cancel();document.removeEventListener('visibilitychange',resume);cancelWarmup();clearTimeout(clock);clearTimeout(noticeTimer);observer.disconnect();resize.disconnect();view.dispose();pictures.dispose();rewardsGallery.dispose();modal.removeEventListener('cancel',onCancel,true);pasture?.dispose();model?.dispose();popupModel?.dispose();popupModel=null
  }
- popup.addEventListener('close',()=>{if(popup.open)return;rewardsGallery.reset();popupModel?.dispose();popupModel=null});
+ popup.addEventListener('close',()=>{if(popup.open)return;if(unboxing)revealEgg(false);rewardsGallery.reset();popupModel?.dispose();popupModel=null});
  function notice(message){
   const box=$('.farmNotice');clearTimeout(noticeTimer);
   box.innerHTML=message;box.hidden=false;
@@ -227,6 +230,38 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   popupModel.front();
   popupModel.dress(-1,demo,petFrame(k,g),false,f.mastery[k],f.kin[k]);
   popupModel.interact('play')
+ }
+ // A mystery egg is settled and saved before it shakes, so closing the page in
+ // the middle loses nothing.
+ let unboxing=null;
+ function openMystery(){
+  const before=f;
+  if(!tend(user,0,'openEgg')){tone('error');notice('Chưa có quả nào để mở.');return}
+  f=user.farm;id=f.helper;refresh('farm');
+  dialog('Trứng bí ẩn','<p>Bé nào sẽ ra đây?</p>',eggStage('shaking'),button('revealEgg','Mở nhanh'));
+  tone('inspect');
+  unboxing={pet:f.hatched.find(k=>!before.hatched.includes(k))||0,stars:f.stars-before.stars,
+   timer:setTimeout(()=>revealEgg(),matchMedia('(prefers-reduced-motion: reduce)').matches?250:1900)}
+ }
+ function revealEgg(shown=true){
+  const {pet,stars,timer:wait}=unboxing,{grade,eggs:left}=f.mystery;
+  clearTimeout(wait);unboxing=null;render();
+  if(pet)voice('hatch',pet);else tone('reward');
+  if(!shown){notice(pet?'Đã đón '+eggName(pet,names[pet],true):'Đã nhận '+resource('star',stars));return}
+  const again=left?button('openEgg','Mở tiếp '+resource('egg',left)):'',tag='<span class="petGradeTag" data-grade="'+grade+'">'+petGrades[grade]+'</span>';
+  if(pet){
+   dialog(eggName(pet,names[pet])+(f.variants.includes(pet)?' · Ánh kim':''),'<p class="eggFacts">'+tag+habitats[homeFor(pet)].name+'</p><p>'+petSkill(pet,1).summary+'</p>',
+    eggStage('opened',grade,'<canvas class="petReward3d" width="320" height="320" aria-hidden="true"></canvas>'),again+button('petBack','Thăm bé',pet,false,'gold'));
+   showRewardPet(pet)
+  }else dialog('Nhận '+resource('star',stars),'<p class="eggFacts">'+tag+'Bạn đã có đủ bé phẩm này.</p>',
+   eggStage('opened',grade,'<span class="eggStars">'+resource('star','+'+stars)+'</span>'),again+button('dismiss','Nhận',0,false,'gold'))
+ }
+ async function buyMystery(){
+  const {price}=mystery,short=price-(user.coins||0);
+  if(short>0){tone('error');notice('Thiếu '+resource('coin',short)+' · Làm nhiệm vụ để kiếm thêm');return}
+  if(!await confirmPurchase('Trứng bí ẩn',price)||closed)return;
+  if(!tend(user,0,'buyEgg')){tone('error');notice('Chưa mua được. Thử lại nhé.');return}
+  f=user.farm;refresh('farm');render();tone('buy');notice('Đã mua '+resource('egg',1)+' · Bấm Mở trứng để đón bé')
  }
  function guide(){
   if(newKeeper()&&!detail&&(tab===0||tab===1||tab===3)){
@@ -782,7 +817,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    go(to);return
   }
   if(!unlocked(3)){notice(lockReason(3));return}
-  section=place==='trips'&&hasTrip()?2:3;zone=-1;go(3)
+  section=place==='eggs'?0:place==='trips'&&hasTrip()?2:3;zone=-1;go(3)
  }
  const tabJob=afterPaint(),mountJob=afterPaint(),selectionJob=afterPaint();
  let cancelOuting,cameraRestore,pendingOuting,restoreMap,lastIsland=-1,zoomed=false,selected=0,activityPet=0,caring=false,pasture,warmup,mounted;
@@ -1053,14 +1088,14 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   }
   const menu=[3,1,0,2].map(i=>{
    const label=['Ấp trứng','Sổ Pet','Thám hiểm','Bản đồ'][i];
-   const job=i===0?f.nest:i===2?f.trip:null;
-   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón pet':'Nhận quà',true)+'</small>':''),i,false,i===section?'gold':'')
+   const job=i===0?f.nest:i===2?f.trip:null,waiting=i===0&&f.mystery?.eggs;
+   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón pet':'Nhận quà',true)+'</small>':waiting?'<i class="eggDot">'+waiting+'</i>':''),i,false,i===section?'gold':'')
   });
   const header='<div class="farmTools nurseryTabs">'+menu.join('')+'</div>';
   if(section===3)return header+(zone<0?habitatList():zonePage());
   if(section===1)return header+collection();
   if(section===2)return header+expedition();
-  return header+(active?'<article class="nest">'+cloudEgg(f.nest.index)+eggName(active.pet,names[active.pet])+button('hatch',timer(f.nest.ready,'Đón pet'))+'</article>':'')+
+  return header+(reachesEggs(f)?mysteryCard(user,f,day):'')+(active?'<article class="nest">'+cloudEgg(f.nest.index)+eggName(active.pet,names[active.pet])+button('hatch',timer(f.nest.ready,'Đón pet'))+'</article>':'')+
    (f.hatched.length===eggs.length?'<h3>Đã đón đủ '+eggs.length+' loài!</h3>'+button('nursery','Mở Sổ Pet',1,false,'gold'):
    '<div class="eggCatalog">'+eggs.filter(e=>!owned(e.pet)&&e!==active)
     .sort((a,b)=>byGrade(a.pet,b.pet))
@@ -1391,7 +1426,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    day=farmDay(now);
    if(popup.open&&popup.querySelector('[data-farm=rain]'))floorInfo(4);
    if(popup.open&&popup.querySelector('.seedGuide'))seedGuide(seedSource);
-   if(!detail&&tab===4){render();return}
+   if(!detail&&(tab===4||tab===3&&section===0)){render();return}
   }
   const cargo=$('[data-farm=cargo]');
   if(cargo&&f.cargo?.ready<=now&&cargo.querySelector('[data-until]')){render();return}
@@ -1517,7 +1552,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     if($('.farmNotice').hidden)notice('🎁 Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
    }
    lastPrizes=prizes;
-   const counters=[ripe,f.queue.filter(j=>j.ready<=now).length+Number(f.press>0&&f.press<=now),Number(f.cargo?.ready<=now),income+[f.trip,f.nest,...f.homes.flat()].filter(j=>j&&j.ready<=now).length,prizes,user.aquarium&&lifeStatus(user,now).fish?'!':0];
+   const counters=[ripe,f.queue.filter(j=>j.ready<=now).length+Number(f.press>0&&f.press<=now),Number(f.cargo?.ready<=now),income+[f.trip,f.nest,...f.homes.flat()].filter(j=>j&&j.ready<=now).length+(reachesEggs(f)?(f.mystery?.eggs||0)+Number(giftReady(user,day)):0),prizes,user.aquarium&&lifeStatus(user,now).fish?'!':0];
    root.querySelectorAll('nav b').forEach((b,i)=>{
     if(b.hidden!==!counters[i])b.hidden=!counters[i];
     const value=String(counters[i]||'');
@@ -1739,6 +1774,15 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    user.petNames=Object.fromEntries(f.hatched.map(i=>[i,i===n?alias:petName(user.petNames?.[i])]).filter(([,value])=>value));
    names[n]=alias||speciesNames[n];popup.close();refresh('farm');render();return
   }
+  if(op==='eggGuide'){dialog('Trứng bí ẩn',mysteryGuide(f),'',button('dismiss','Đã hiểu',0,false,'gold'));return}
+  if(op==='buyEgg'){buyMystery();return}
+  if(op==='openEgg'){openMystery();return}
+  if(op==='revealEgg'){if(unboxing)revealEgg();return}
+  if(op==='heroQuests'){openMissions?.();return}
+  if(op==='questEgg'){
+   if(!tend(user,0,op)){tone('error');notice('Xong đủ nhiệm vụ hôm nay để nhận trứng.');return}
+   f=user.farm;refresh('farm');render();tone('reward');rewardTap();notice('Đã nhận '+resource('egg','+'+mystery.gift));return
+  }
   if(op==='gild'){
    if(tend(user,n,op)){f=user.farm;refresh('farm');render();tone('reward');notice('✦ '+names[n]+' đã hóa Ánh kim')}
    return
@@ -1756,6 +1800,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   if(op==='petGarden'){homeward=n;go(0);notice(pointsText(f,crops[habitats[homeFor(n)].crop].need)+' để mở '+crops[habitats[homeFor(n)].crop].name);return}
   if(op==='petBack'){
    homeward=0;
+   if(popup.open)popup.close();
    if(!owned(n))return;
    selected=n;zone=homeFor(n);section=3;activityPet=0;caring=f.trip?.id!==n;go(3);return
   }

@@ -96,6 +96,11 @@ function keepFoodRule(previous,next){
   next.farm.scoreRule=scoreRule;
   if(farm.helped)next.farm.helped=farm.helped
  }
+ // Nor does it know the mystery eggs.
+ if(farm?.mystery&&next.farm&&next.farm.mystery===undefined){
+  next.farm.mystery=farm.mystery;
+  if(next.farm.log?.day===farm.log.day)for(const k of ['eggs','gift'])if(farm.log[k])next.farm.log[k]=farm.log[k]
+ }
  const sent=next.aquarium;
  if(farm?.hunger&&next.farm&&next.farm.hunger===undefined)next.farm.hunger=farm.hunger;
  if(bag?.rule!==feedRule||!sent?.rations||sent.rations.rule===feedRule)return;

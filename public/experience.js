@@ -71,7 +71,7 @@ export function farmExp(user,action,{picked,earned,stars,before,farm}){
  else if(action==='cargo'&&farm.cargoCount>before.cargoCount)total+=exp.cargo;
  else if(action==='gather'||action==='gatherAll')total+=exp.shift*(farm.jobs-before.jobs);
  else if(action==='return')total+=exp.trip[before.route];
- else if(action==='hatch')total+=exp.hatch(petGrade(farm.hatched.at(-1)));
+ else if(action==='hatch'||action==='openEgg'&&farm.hatched.length>before.pets)total+=exp.hatch(petGrade(farm.hatched.at(-1)));
  gainExp(user,total)
 }
 // Only the first fish of a species pays, so buying and selling earns nothing.
