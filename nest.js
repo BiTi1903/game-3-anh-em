@@ -1,16 +1,16 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=1129b769aa87';
-import {gameDate} from './clock.js?v=1129b769aa87';
-import {photoURL,releasePhoto} from './photo-export.js?v=1129b769aa87';
-import {petNames} from './pet-names.js?v=1129b769aa87';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=1129b769aa87';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=1129b769aa87';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=1129b769aa87';
-import {ranks,rankOpen} from './nest-vip.js?v=1129b769aa87';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=1129b769aa87';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=1129b769aa87';
-import * as view from './nest-view.js?v=1129b769aa87';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=1129b769aa87';
-import {nestScene} from './nest-scene.js?v=1129b769aa87';
+import {knownFriends,rememberFriend} from './known-friends.js?v=a98a814193db';
+import {gameDate} from './clock.js?v=a98a814193db';
+import {photoURL,releasePhoto} from './photo-export.js?v=a98a814193db';
+import {petNames} from './pet-names.js?v=a98a814193db';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=a98a814193db';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=a98a814193db';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=a98a814193db';
+import {ranks,rankOpen} from './nest-vip.js?v=a98a814193db';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=a98a814193db';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=a98a814193db';
+import * as view from './nest-view.js?v=a98a814193db';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=a98a814193db';
+import {nestScene} from './nest-scene.js?v=a98a814193db';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -25,7 +25,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',brush='room',score=null,hush=0,want='';
  let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],lesson=-1,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
  let trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
- const drafts={},who={id:profile??name,name};
+ const drafts={};
+ adoptDrafts(user,{id:profile??name,name},save);
  const mine=()=>ctx.kind==='mine',free=()=>ctx.kind==='job',room=()=>free()?limitOf(ctx.job):lotOf(level).room,vip=()=>free()&&isVip(ctx.i);
  const seen=()=>({state,placed:placed(home),free:free(),coins:user.coins,user});
  const usable=key=>free()||hasSkin(state,key),kit=()=>free()?tools.slice(0,5):tools;
@@ -36,17 +37,16 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  function keep(now){
   if(!state||!mine()&&!vip())return;
   // Every finished change is on this device before the next one. Only the server
-  // waits, until the hands rest. The half-done room of a hard guest stays here.
-  let ok;
-  if(vip())ok=keepDraft(who,ctx.i,JSON.parse(last));
-  else{state.plan=JSON.parse(last);user.nest=state;ok=save(now?undefined:900)!==false}
-  if(!ok&&!unsaved&&vip())toast('Chưa lưu được phòng này trên máy. Bộ nhớ của máy đã đầy.');
+  // waits, until the hands rest.
+  if(vip())keepDraft(user,ctx.i,JSON.parse(last));
+  else{state.plan=JSON.parse(last);user.nest=state}
+  const ok=save(now?undefined:900)!==false;
   unsaved=!ok;stamp()
  }
  let stamped=0;
  function stamp(){
   const el=find('.nsSaved');if(!el)return;
-  clearTimeout(stamped);el.classList.toggle('bad',unsaved);el.innerHTML=unsaved?'Chưa lưu được':icon('check')+'Đã lưu trên máy';el.hidden=mode==='walk'&&!unsaved;
+  clearTimeout(stamped);el.classList.toggle('bad',unsaved);el.innerHTML=unsaved?'Chưa lưu được':icon('check')+'Đã lưu';el.hidden=mode==='walk'&&!unsaved;
   if(!unsaved)stamped=setTimeout(()=>{el.hidden=true},1600)
  }
  const picture=()=>JSON.stringify(encode(home));
@@ -86,7 +86,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // ---- Frame ------------------------------------------------------------------
  function frame(){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
-   '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div>'+
+   '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>';
   scene=nestScene(find('.nsView'),{onCamera:follow});
@@ -578,7 +578,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),who,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,scene.hour,ctx.kind!=='mine'),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,scene.hour,ctx.kind!=='mine'),help:()=>view.help(),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
@@ -622,8 +622,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(!jobReady(state,i))return;
   shut();drop();
   const job=jobs[i],hard=isVip(i);ctx={kind:'job',job,i};level=levelOf(job);
-  if(fresh)forgetDraft(who,i);unsaved=false;ask='';
-  home=hard?findDraft(who,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
+  if(fresh){forgetDraft(user,i);save(900)}unsaved=false;ask='';
+  home=hard?findDraft(user,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level}):jobRoom(job);last=picture();past=[];ahead=[];score=null;
   scene.leave();scene.live(false,false);onFloor=0;scene.set({f:0,out:false});scene.load(home,level);scene.setHour(job.hour||'sang');mode='deco';
   const k=Math.max(job.size[0]/lotOf(level).w,job.size[1]/lotOf(level).d)*1.25;setMode('deco','new');scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom')
  }
@@ -635,14 +635,15 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const {gift,skin}=ctx.job,before=ranks.map((_,n)=>rankOpen(n,state.level,state.jobs)),waiting=newJobs(state);
   if(!old){state.own[gift]=(state.own[gift]||0)+1;if(skin&&!hasSkin(state,skin))state.skins.push(skin)}
   state.jobs[key]=Math.max(old,stars);if(daily)state.order=today;
-  user.coins+=pay.gold;user.xp+=pay.xp;user.nest=state;save();tone(stars>2?'bloomWin':'reward');ctx.over=true;
+  user.coins+=pay.gold;user.xp+=pay.xp;user.nest=state;
   // A hard room that can still win a star waits for its builder.
-  const kept=vip()&&stars<3;if(kept)keepDraft(who,ctx.i,JSON.parse(last));else{forgetDraft(who,ctx.i);delete drafts[ctx.i]}
+  const kept=vip()&&stars<3;if(kept)keepDraft(user,ctx.i,JSON.parse(last));else{forgetDraft(user,ctx.i);delete drafts[ctx.i]}
+  save();tone(stars>2?'bloomWin':'reward');ctx.over=true;
   openSheet('thanks',view.thanks(ctx.job,stars,pay,old?'':gift,{skin,kept,opened:ranks.map((_,n)=>n).filter(n=>!before[n]&&rankOpen(n,state.level,state.jobs)),next:vip()?newJobs(state).find(i=>!waiting.includes(i)):undefined}))
  }
  function goHome(){
   // A room that could not be kept asks once more before it is left.
-  if(vip()&&unsaved&&!ctx.over&&!ctx.sure){ctx.sure=true;tone('error');toast('Phòng này chưa lưu được trên máy. Bấm quay lại lần nữa để rời đi và bỏ phần chưa lưu.');return}
+  if(vip()&&unsaved&&!ctx.over&&!ctx.sure){ctx.sure=true;tone('error');toast('Phòng này chưa lưu được. Bấm quay lại lần nữa để rời đi và bỏ phần chưa lưu.');return}
   if(free()&&!vip()&&!ctx.over)drafts[ctx.i]=encode(home);
   held=null;ghost=false;shut();enterMine()
  }

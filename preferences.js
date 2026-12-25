@@ -1,13 +1,15 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=1129b769aa87';
-import {enableMeter} from './frame-meter.js?v=1129b769aa87';
-import {purse} from './shop-numbers.js?v=1129b769aa87';
-import {money} from './format.js?v=1129b769aa87';
+import {assetSettings,bindAssets} from './asset-panel.js?v=a98a814193db';
+import {enableMeter} from './frame-meter.js?v=a98a814193db';
+import {purse} from './shop-numbers.js?v=a98a814193db';
+import {money} from './format.js?v=a98a814193db';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
 };
-export const deviceFields=[...Object.keys(switches),...Object.keys(sliders),'graphics','cameraDistance','thirdKitchen','mazeMusic'];
+// Every other setting belongs to the account, see account-settings.js.
+export const deviceFields=['graphics'];
+export const choices=[...Object.keys(switches),...Object.keys(sliders)];
 export function preset(mode,device=globalThis.navigator){
  if(mode==='speed'||mode==='detail')return mode;
  // Safari reports 4 cores for every device below 8 and never reports memory, so

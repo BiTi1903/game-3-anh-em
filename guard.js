@@ -1,15 +1,15 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=1129b769aa87';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=1129b769aa87';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=1129b769aa87';
-import {guardPay as pay} from './guard-pay.js?v=1129b769aa87';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=1129b769aa87';
-import {petGrades,petSkill} from './pet-traits.js?v=1129b769aa87';
-import {petData} from './guard-pets.js?v=1129b769aa87';
-import {advanceTasks} from './growth.js?v=1129b769aa87';
-import {gameDate} from './clock.js?v=1129b769aa87';
-import {produce} from './planters.js?v=1129b769aa87';
-import {preset} from './preferences.js?v=1129b769aa87';
-import {money} from './format.js?v=1129b769aa87';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=a98a814193db';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=a98a814193db';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=a98a814193db';
+import {guardPay as pay} from './guard-pay.js?v=a98a814193db';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=a98a814193db';
+import {petGrades,petSkill} from './pet-traits.js?v=a98a814193db';
+import {petData} from './guard-pets.js?v=a98a814193db';
+import {advanceTasks} from './growth.js?v=a98a814193db';
+import {gameDate} from './clock.js?v=a98a814193db';
+import {produce} from './planters.js?v=a98a814193db';
+import {preset} from './preferences.js?v=a98a814193db';
+import {money} from './format.js?v=a98a814193db';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -565,13 +565,13 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    const f=foes[g.culprit],best=f?.beat.filter(usable).slice(0,2).map(i=>plants[i].name).join(' hoặc ');
    return (f?'<b>'+f.name+'</b>':'Quái')+(g.flowerLost?' đã phá bông hoa ở làn ':' lọt qua làn ')+((g.breach??0)+1)+'.'+(f?' '+f.text:'')+(best&&!plan.fixed?' Thử '+best+'.':'')
   }
-  // The day's own best stays on this device: fewer plants lost, then faster.
+  // The day's own best: fewer plants lost, then faster. It used to stay on the device.
   function dayBest(){
-   const now={day:gameDate(),lost:g.lostPlants,time:Math.round(g.time)};let old;
-   try{old=JSON.parse(localStorage.getItem('guardDay'))}catch{}
+   const now={day:gameDate(),lost:g.lostPlants,time:Math.round(g.time)};let old=user.guardDay;
+   if(!old)try{old=JSON.parse(localStorage.getItem('guardDay'))}catch{}
    if(old?.day!==now.day)old=null;
    const better=!old||now.lost<old.lost||now.lost===old.lost&&now.time<old.time,best=better?now:old;
-   if(better)try{localStorage.setItem('guardDay',JSON.stringify(now))}catch{}
+   if(better){user.guardDay=now;save()}
    return '<p class="gdNote">'+(better&&old?'Tốt hơn lần trước. ':'')+'Tốt nhất hôm nay: '+clock(best.time)+', mất '+best.lost+' cây. Cả nhà cùng vườn, cùng cây và cùng Pet nên so được với nhau.</p>'
   }
   function finish(){

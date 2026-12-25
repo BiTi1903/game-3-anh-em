@@ -1,19 +1,26 @@
-import {messageLine} from './stickers.js?v=1129b769aa87';
+import {messageLine} from './stickers.js?v=a98a814193db';
 
-// Keep existing rows and their scroll anchor while older messages expire.
-// Lobby and room sequences are independent, even when message IDs coincide.
-export function chatFeed(feed,currentRoom,join){
+const clock=at=>new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+// Keep existing rows and the place the player is reading while messages arrive
+// below, older ones load above or the oldest expire. Lobby and room sequences
+// are independent, even when message IDs coincide. `older` is asked for the page
+// before this one when the reader nears the top.
+export function chatFeed(feed,currentRoom,join,older=()=>{}){
  let version='',channel='';
+ feed.addEventListener('scroll',()=>{if(feed.scrollTop<60&&feed.scrollHeight>feed.clientHeight)older()},{passive:true});
  return function draw(messages,me,address,force=false){
   const room=currentRoom()?.code||'';
-  const next=[address,room,me,messages.length,messages.at(-1)?.id].join('|');
+  const next=[address,room,me,messages.length,messages[0]?.id,messages.at(-1)?.id].join('|');
   if(version===next&&!force)return;
   const changed=address!==channel;
   if(changed)feed.replaceChildren();
   channel=address;version=next;
   const follow=force||changed||feed.scrollHeight-feed.scrollTop-feed.clientHeight<24;
+  const anchor=!follow&&Array.from(feed.children).find(el=>el.offsetTop+el.offsetHeight>feed.scrollTop+feed.offsetTop);
+  const offset=anchor?anchor.offsetTop-feed.scrollTop:0;
   const previous=new Map(Array.from(feed.children,el=>[el.dataset.id,el]));
-  for(const m of messages.slice(-18)){
+  let place=feed.firstChild;
+  for(const m of messages){
    const id=String(m.id),mine=m.from===me;
    const offer=!mine&&m.emote==='invite'&&m.roomCode&&m.roomCode!==room;
    let row=previous.get(id);
@@ -22,9 +29,11 @@ export function chatFeed(feed,currentRoom,join){
     if(!mine){
      const name=document.createElement('b');name.textContent=m.name;row.append(name)
     }
-    const line=document.createElement('span');messageLine(line,m);row.append(line);
-    feed.append(row)
+    const line=document.createElement('span');messageLine(line,m);
+    const time=document.createElement('time');time.textContent=clock(m.at);row.append(line,time)
    }else previous.delete(id);
+   if(row===place)place=place.nextSibling;
+   else feed.insertBefore(row,place);
    const action=row.querySelector('button');
    if(offer&&!action){
     const b=document.createElement('button');b.type='button';b.textContent='Vào '+m.roomCode;
@@ -32,7 +41,8 @@ export function chatFeed(feed,currentRoom,join){
    }else if(!offer)action?.remove()
   }
   for(const el of previous.values())el.remove();
-  if(follow)feed.scrollTop=feed.scrollHeight
+  if(follow)feed.scrollTop=feed.scrollHeight;
+  else if(anchor?.isConnected)feed.scrollTop=anchor.offsetTop-offset
  }
 }
 

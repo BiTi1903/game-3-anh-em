@@ -1,14 +1,14 @@
-import {ic} from './art.js?v=1129b769aa87';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=1129b769aa87';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=1129b769aa87';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=1129b769aa87';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=1129b769aa87';
-import {sets,goals} from './nest-treasure.js?v=1129b769aa87';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=1129b769aa87';
-import {hasTint,hasWood} from './nest-models.js?v=1129b769aa87';
-import {petNames} from './pet-names.js?v=1129b769aa87';
-import {places} from './places.js?v=1129b769aa87';
-import {money,brief as short,decimal} from './format.js?v=1129b769aa87';
+import {ic} from './art.js?v=a98a814193db';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=a98a814193db';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=a98a814193db';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=a98a814193db';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=a98a814193db';
+import {sets,goals} from './nest-treasure.js?v=a98a814193db';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=a98a814193db';
+import {hasTint,hasWood} from './nest-models.js?v=a98a814193db';
+import {petNames} from './pet-names.js?v=a98a814193db';
+import {places} from './places.js?v=a98a814193db';
+import {money,brief as short,decimal} from './format.js?v=a98a814193db';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -221,10 +221,10 @@ export function growth(state,score,coins,count){
   cosyOk?goldOk?'<button class="go" data-do="levelUp">Nâng cấp '+gold(next.cost)+'</button>':'<button disabled>Thiếu '+money(next.cost-coins)+' vàng</button>':'<button data-do="more" data-to="deco">Trang trí thêm '+money(next.need-score.total)+' điểm</button>')
 }
 // Two lists: the everyday guests, and the hard ones that open rank by rank.
-export function orders(state,{tab,daily,done,who,coins=0,score=0}){
+export function orders(state,{tab,daily,done,user,coins=0,score=0}){
  const vip=tab==='vip',fresh=newJobs(state),dot=k=>fresh.some(i=>isVip(i)===(k==='vip'));
  const tabs='<div class="nsTabs nsWho" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
- return sheet('Đơn của khách',tabs+(vip?nobles(state,{who,coins,score}):regulars(state,daily,done)))
+ return sheet('Đơn của khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
 }
 function regulars(state,daily,done){
  const open=openJobs(state),list=[...Array(open).keys()],row=i=>{
@@ -244,7 +244,7 @@ function wayTo(r,state,stars,coins,score){
  if(cost>coins)out.push('Kiếm vàng: đơn khách quen trả tới '+money(nestPay.jobGold+3*nestPay.starGold)+' vàng mỗi đơn, thêm khách ghé nhà và khách quen hôm nay mỗi ngày.');
  return out.length?'<p class="nsNote">'+out.join(' ')+'</p>':''
 }
-function nobles(state,{who,coins,score}){
+function nobles(state,{user,coins,score}){
  const stars=starsOf(state.jobs),ahead=ranks.findIndex((_,n)=>!rankOpen(n,state.level,state.jobs));
  return '<p class="nsNote">Khách quý khó tính và có yêu cầu riêng. Bù lại, mỗi đơn tặng một mẫu đẹp <b>không cửa hàng nào bán</b>. Bạn đang có <b>'+stars+' sao</b> từ mọi đơn.</p>'+ranks.map((r,n)=>{
   const list=ordersOf(n),done=list.filter(k=>state.jobs[k]).length,open=rankOpen(n,state.level,state.jobs),pay=payOf(vipJobs[list[0]-everyday-1]);
@@ -253,7 +253,7 @@ function nobles(state,{who,coins,score}){
    '<span class="'+(state.level>=r.level?'ok':'')+'">'+icon(state.level>=r.level?'check':'up')+'Nhà cấp '+r.level+'</span><span class="'+(stars>=r.stars?'ok':'')+'">'+icon(stars>=r.stars?'check':'star')+Math.min(stars,r.stars)+'/'+r.stars+' sao</span></div>'+
    (n===ahead?wayTo(r,state,stars,coins,score):'')+'<div class="nsPeek">'+list.map(k=>{const key=jobs[k-1].skin;return '<span>'+skinArt(key)+'<small>'+skinOf(key).name+'</small></span>'}).join('')+'</div></section>';
   return '<section class="nsRank" style="--ink:'+r.ink[1]+';--pale:'+r.ink[0]+'">'+head+'<ul class="nsJobs">'+list.map((k,at)=>{
-   const j=jobs[k-1],got=state.jobs[k]||0,ready=orderOpen(k,state.level,state.jobs),half=ready&&hasDraft(who,k-1);
+   const j=jobs[k-1],got=state.jobs[k]||0,ready=orderOpen(k,state.level,state.jobs),half=ready&&hasDraft(user,k-1);
    return '<li class="'+(got?'did':ready?'now':'wait')+'">'+petFace(j.who)+'<div><b>'+j.name+'</b>'+(ready&&!got?'<p>'+j.say+'</p>':'')+'<small>'+(got?starRow(got):ready?icon('gift')+skinName(j.skin):icon('lock')+(open?'Sau đơn “'+jobs[list[at-1]-1].name+'”':'Chưa đủ điều kiện'))+'</small></div>'+skinArt(j.skin)+
     (ready?'<button data-job="'+(k-1)+'"'+(got?'':' class="go"')+'>'+(half?'Làm tiếp':got>2?'Làm lại':got?'Thêm sao':'Nhận')+'</button>':'')+'</li>'}).join('')+'</ul></section>'
  }).join('')

@@ -1,6 +1,7 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=1129b769aa87';
-import {applyLook,recallLook} from './look.js?v=1129b769aa87';
+import {applyNumbers} from './numbers.js?v=a98a814193db';
+import {applyLook,recallLook} from './look.js?v=a98a814193db';
+import {noticeMark} from './account-settings.js?v=a98a814193db';
 export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{},topup:false};
 let online=false,revision=0,loading;
 if(globalThis.document)recallLook();
@@ -58,14 +59,14 @@ export function updateMenu(root){
   }
  }
 }
-export function showNotice(){
+export function showNotice(user,save){
  const message=site.text.notice;
  if(!message)return;
- try{if(localStorage.getItem('anh3.notice')===message)return}catch{}
+ if(user.noticeSeen===noticeMark(message))return;
  const dialog=document.createElement('dialog');
  dialog.className='recovery';
  dialog.innerHTML='<form method="dialog"><h2>Thông báo</h2><p></p><button class="yellow">Đã hiểu</button></form>';
  dialog.querySelector('p').textContent=message;dialog.querySelector('p').style.overflowWrap='anywhere';
- dialog.onclose=()=>{dialog.remove();try{localStorage.setItem('anh3.notice',message)}catch{}};
+ dialog.onclose=()=>{dialog.remove();user.noticeSeen=noticeMark(message);save()};
  document.body.append(dialog);dialog.showModal()
 }

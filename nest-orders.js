@@ -1,8 +1,8 @@
-import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js?v=1129b769aa87';
-import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js?v=1129b769aa87';
-import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=1129b769aa87';
-import {placeOf} from './nest-ladder.js?v=1129b769aa87';
-import {money} from './format.js?v=1129b769aa87';
+import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js?v=a98a814193db';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js?v=a98a814193db';
+import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=a98a814193db';
+import {placeOf} from './nest-ladder.js?v=a98a814193db';
+import {money} from './format.js?v=a98a814193db';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
@@ -129,20 +129,27 @@ export function payOf(job){
 }
 
 // ---- Rooms left half done --------------------------------------------------------
-// A hard order can take days, so its room waits on this device. `who` is
-// {id,name}: a room belongs to the id of a profile, which stays when the player
-// takes another name. Every player has six places of their own.
-const shelf='anh3.nest.orders.v1',most=6;
-const read=()=>{try{const v=JSON.parse(localStorage.getItem(shelf));return Array.isArray(v)?v.filter(d=>d&&typeof d==='object'):[]}catch{return []}};
-// False when the store of this device is full or closed.
-const write=list=>{try{localStorage.setItem(shelf,JSON.stringify(list));return true}catch{return false}};
-// Rooms from before 24 December 2026 know only the name their player had then.
-const ownedBy=who=>d=>d.id===undefined?d.who===who.name:d.id===who.id;
-const drafts=who=>{const mine=ownedBy(who),all=read();return {mine:all.filter(mine),rest:all.filter(d=>!mine(d))}};
-export function keepDraft(who,i,plan){
- const {mine,rest}=drafts(who);
- return write([{id:who.id,i,plan},...mine.filter(d=>d.i!==i).map(d=>({id:who.id,i:d.i,plan:d.plan})).slice(0,most-1),...rest])
+// A hard order can take days, so its room waits in the player's save, one for
+// each guest and at most six.
+const most=6;
+const kept=user=>Array.isArray(user.nestDrafts)?user.nestDrafts:[];
+export function keepDraft(user,i,plan){user.nestDrafts=[{i,plan},...kept(user).filter(d=>d.i!==i)].slice(0,most)}
+export function forgetDraft(user,i){if(hasDraft(user,i))user.nestDrafts=kept(user).filter(d=>d.i!==i)}
+export function findDraft(user,i,job){const d=kept(user).find(d=>d.i===i);return d?decode(d.plan,{level:levelOf(job)}):null}
+export const hasDraft=(user,i)=>kept(user).some(d=>d.i===i);
+
+// These rooms used to stay on the device, under the id of a profile or, before
+// 24 December 2026, under the name its player had then. `who` is {id,name}. Those
+// of this player move to the save, and leave the device once `save` took them.
+const shelf='anh3.nest.orders.v1';
+export function adoptDrafts(user,who,save){
+ let all;
+ try{all=JSON.parse(localStorage.getItem(shelf))}catch{}
+ if(!Array.isArray(all))return;
+ const mine=d=>d&&typeof d==='object'&&(d.id===undefined?d.who===who.name:d.id===who.id);
+ const found=all.filter(mine),fresh=found.filter(d=>!hasDraft(user,d.i));
+ if(!found.length)return;
+ if(fresh.length)user.nestDrafts=[...kept(user),...fresh.map(({i,plan})=>({i,plan}))].slice(0,most);
+ if(save()===false)return;
+ try{localStorage.setItem(shelf,JSON.stringify(all.filter(d=>!mine(d))))}catch{}
 }
-export function forgetDraft(who,i){const {mine,rest}=drafts(who);return !mine.some(d=>d.i===i)||write([...mine.filter(d=>d.i!==i),...rest])}
-export function findDraft(who,i,job){const d=drafts(who).mine.find(d=>d.i===i);return d?decode(d.plan,{level:levelOf(job)}):null}
-export const hasDraft=(who,i)=>drafts(who).mine.some(d=>d.i===i);

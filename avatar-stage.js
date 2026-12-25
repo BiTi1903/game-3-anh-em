@@ -1,12 +1,12 @@
-import {showScenery} from './fashion-scenes.js?v=1129b769aa87';
-import {present} from './frame-meter.js?v=1129b769aa87';
-import * as T from './three.module.min.js?v=1129b769aa87';
-import {petAction,petBounds} from './pets.js?v=1129b769aa87';
-import {studio} from './models.js?v=1129b769aa87';
-import {frameBudget} from './frame-budget.js?v=1129b769aa87';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js?v=1129b769aa87';
-import {idleSlot} from './render-idle.js?v=1129b769aa87';
-import {arrive,interacting,whenCalm} from './calm.js?v=1129b769aa87';
+import {showScenery} from './fashion-scenes.js?v=a98a814193db';
+import {present} from './frame-meter.js?v=a98a814193db';
+import * as T from './three.module.min.js?v=a98a814193db';
+import {petAction,petBounds} from './pets.js?v=a98a814193db';
+import {studio} from './models.js?v=a98a814193db';
+import {frameBudget} from './frame-budget.js?v=a98a814193db';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js?v=a98a814193db';
+import {idleSlot} from './render-idle.js?v=a98a814193db';
+import {arrive,interacting,whenCalm} from './calm.js?v=a98a814193db';
 
 // One fitting room is kept ready while the lobby is on screen: a GL context,
 // linked shaders, fabrics and the worn outfit. It is built in idle time, and

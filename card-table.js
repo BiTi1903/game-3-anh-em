@@ -1,7 +1,8 @@
-import {turnMs,showClock} from './turn-clock.js?v=1129b769aa87';
-import {tableExp} from './experience.js?v=1129b769aa87';
-import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=1129b769aa87';
-import {request} from './duels.js?v=1129b769aa87';
+import {turnMs,showClock} from './turn-clock.js?v=a98a814193db';
+import {tableExp} from './experience.js?v=a98a814193db';
+import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=a98a814193db';
+import {request} from './duels.js?v=a98a814193db';
+import {kickButton,sure} from './kick.js?v=a98a814193db';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';
@@ -80,7 +81,8 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
   const seats=players.map((p,i)=>{
    const rank=order.indexOf(i);
    const detail=!playing?(i===0?'Chủ bàn':'Sẵn sàng'):rank>=0?'Hạng '+(rank+1):passed.includes(i)?'Đã bỏ':p.count+' lá';
-   return '<div class="'+(i===turn&&!ended?'acting':rank>=0?'placed':'')+'"><i class="seatBadge">'+esc(Array.from(p.name)[0]||'•')+'</i><b>'+esc(p.name)+'</b><small>'+(me===i?'Bạn · ':'')+detail+'</small></div>'
+   return '<div class="'+(i===turn&&!ended?'acting':rank>=0?'placed':'')+'"><i class="seatBadge">'+esc(Array.from(p.name)[0]||'•')+'</i><b>'+esc(p.name)+'</b><small>'+(me===i?'Bạn · ':'')+detail+'</small>'+
+    (code&&me===g.host&&i!==me&&(!playing||ended)?kickButton('data-table="kick" data-seat="'+i+'"',esc(p.name)):'')+'</div>'
   });
   const own=seats.splice(me,1)[0];
   const go=me===(g.host??0)&&players.length>1?button('start',ended?'Ván mới':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
@@ -141,8 +143,10 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
    }
   }catch(e){
    if(closed)return;
+   // The list of games opens over anything said before it.
+   if(g&&[403,404].includes(e.status))quit();
    toast(e.message||'Không kết nối được bàn.');
-   if(g&&[403,404].includes(e.status)){quit();return}
+   if(closed)return
   }finally{
    inflight=submitting=false;
    if(!closed&&g&&!local){
@@ -171,6 +175,10 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
   const k=b.dataset.table;
+  if(k==='kick'){
+   const seat=+b.dataset.seat,who=g.players[seat].name;
+   tone('leave');if(sure(b))send('kick',{seat,who});return
+  }
   if(k)tone(k==='move'?'cardDrop':k==='solo'||k==='start'?'shuffle':k);
   if(k==='exit'||k==='cancel'){back();return}
   if(k==='leave'){quit();return}

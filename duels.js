@@ -1,13 +1,14 @@
-import {turnMs} from './turn-clock.js?v=1129b769aa87';
-import {tableExp} from './experience.js?v=1129b769aa87';
-import {portrait3d} from './doll.js?v=1129b769aa87';
-import {roomHeaders,offline} from './profile.js?v=1129b769aa87';
-import {side,winningLine} from './caro.js?v=1129b769aa87';
-import {mazeLevels} from './arena-config.js?v=1129b769aa87';
-import {aquarium} from './aquarium.js?v=1129b769aa87';
-import {petLevel} from './farm.js?v=1129b769aa87';
-import {places} from './places.js?v=1129b769aa87';
-import {money,decimal} from './format.js?v=1129b769aa87';
+import {turnMs} from './turn-clock.js?v=a98a814193db';
+import {tableExp} from './experience.js?v=a98a814193db';
+import {portrait3d} from './doll.js?v=a98a814193db';
+import {roomHeaders,offline} from './profile.js?v=a98a814193db';
+import {side,winningLine} from './caro.js?v=a98a814193db';
+import {mazeLevels} from './arena-config.js?v=a98a814193db';
+import {aquarium} from './aquarium.js?v=a98a814193db';
+import {petLevel} from './farm.js?v=a98a814193db';
+import {places} from './places.js?v=a98a814193db';
+import {money,decimal} from './format.js?v=a98a814193db';
+import {kickButton,sure} from './kick.js?v=a98a814193db';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -214,7 +215,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    (s.local?'':'<canvas class="duelAvatar" data-seat="'+i+'" aria-hidden="true" width="144" height="144"></canvas>')+
    '<b>'+(i?'○':'✕')+'</b><span>'+esc(q.name)+'</span><small>'+
    (s.ready[i]&&!s.start?'✓':!s.local&&i===s.me?'Bạn':'')+'</small></div>'
-  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s));
+  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s)+
+   (!s.local&&!s.me&&s.players[1]&&!playing&&!s.left?kickButton('data-pvp="kick"',esc(s.players[1].name)):''));
   if(!s.local)showPlayers(s.players);
   board.classList.toggle('turn',!!playing&&(s.local||s.turn===s.me));
   s.board.forEach((v,i)=>{
@@ -336,6 +338,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const op=b.dataset.pvp,v=b.dataset.val;
   if(op==='move'&&e.detail)return;
   if(op!=='move')tone(op);
+  if(op==='kick')return sure(b)&&send('kick',{who:b.dataset.name});
   if(op==='rule'){
    blockBoth=v==='1';
    for(const el of document.querySelectorAll('.caroRules button'))el.setAttribute('aria-pressed',String(el===b));
