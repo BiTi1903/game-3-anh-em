@@ -1,5 +1,5 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=34b4151982dd';
+import {applyNumbers} from './numbers.js?v=87f95fef1d42';
 export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{},numbers:{}};
 let online=false,revision=0,loading;
 async function readSettings(){

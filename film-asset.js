@@ -2,17 +2,28 @@
 // file URL for existing downloads. Pages adds hashes for resumable ranges.
 const cacheName='anh3-intro';
 export const partSize=4*1024*1024;
-const release={"doc":["8562d3c335e87fd9c3f7a3c6b5093083af7122dd0718e23cfe2ae1b1c6778f10","a72ffd59fb9721031ea917f0a71b193aa44749608adf9aed1d4173c286dd265a","b66f429166a39becf7b6e2741df780e8fb3124d63b986da965009b90a40c3dc5","701866dc57654acdb646850752e53c6c849e04f603c4281a666cd3945f62831c","6d2f38f22b1683ccb19af440f27b5a430f290d25739d0a1c8498184ba9dc63ee","cf32f88c0607af826a6f34040ee788266be7c8485e7734787660a81ce2212da8","2af804361c4dd6981e473ebf713a2ddf24513e11011567dcd2821531dddda55b","f91d4b52f3f4435cda1f789a5d4226b3ab84059f63fe0735da0fb3bd97f5d29c","d15dce63c8a8e35e2e572a50089c4bae743a2aa4fc4196d9c65782027bf1e4a9","93c22e364763c6e005517e173e1f204bd8c3c09ca9090329eea9139afc3061a9","98aa19433ed7aa3ad9aecfce3ebe929eb34eb0dedddda58bc4e3dad0963af6e6","a4eed276531f9edfbc6467777be432eb7f7caf3c64460627cf54529b7be7afcf"],"ngang":["adaa206accca12f061ef9d360598d7b96835627f56f84c499dc4b9b8a16953dd","8cfc47e270b950b92195327273485395174674e3dfb96a41deaec12dc20009bd","3199117b47c142b4c9e675eda46c927340a9904f66a8f0316546e63329624ab3","b75059afae7607d0d069d2bd83af3999d0a3e9d189be69ef91856dfc7585003a","9f688bf09fbdcd27a1fb27b20b3f9529ed376c3e8ec1a7ecb553b9913e0795ed","3fcd9013204f788808546563c4b15ec2d31334a2b4f260162c1978a63abaeff1","c2bfc2700348f18b4ca63ff51f8ede19b28cb5c87e25f0cf323ec1da14501aa4","4a0fb6094b84185f31d629df816908daa54d58874061a8146096ca93dd75d024","03dfb9ffef3807c787082c03d3d6cd7a22690c47ab28b134c07200045d5a0636","2b5778d22b1433fff6a43dbe61843e7fc8d3ec47ba159275ca06de51734451e4","b0c590e2a5b26307666256bd7f4effdc14eecd8501c03cdac63e9c84fb3cecf0","1840f503b0c7c0a910923a92d26fb0c307a74012085145e5f3b580b364c0a042"]};
-export function filmAsset(portrait,light){
+const release={"doc":["ea7325b9fd367452ac37c0555100acab41fe1aea5055be1c40a8c42f31905b15","50ccb48cbcc84f8a15ac90d07e38896f7ca9bae1bede618c4b218458c7837df3","4fbdf25eedb04408227e2dd6c6c52bf68ee417e52e75849374cd2105ba4ccecf","d601acaeb16e9ecee2a7a75bae8b38f372d6f1f69c70eb7e8156147dafa76009","768c2c45a7a42276035004f63aa16855b58cf812717387d53c76e14eee5db22c","2ea50e72cff72e9f1745976cce72f7c9c52daee92a288562f6070b42e2c59dbd","28088ca9fb768f34fb7ffeb78d1f29c8ae94783257b22c741980e3da0a757aed","9da01c158d166db2a909952c889026e7beaa1412dedcdbd258c608664cdd9281","ef39e7378f3a386fba795eafc106f5b9c182e95c0032c75e98c0f78b8c2d6082","ae15c1896604e4a813f95ee71f99e43d03550e3fdbd1ef79c59396a999e1ec4e","972943d79ccf16f026c0c86ad171b23a830720e96567ea36cde8e30e2345578d","f8448ab09a4e2b5ed89ac8dce47ecd2b21aef577fbe185a23968e920020adf3c","cf570ee07c212836fc831228e96347fbb274fa573b421286663b1a0ebe5d4520","c5391fea7d3cc98fb0ba40c5d2c97385c01db26a862ae1e07ffd0f2562579a60","5a1014fa7e7fa0c69995e28eb76cbb52603584c06a6f71238ab15dc6158c0a11","67dbca84db94878c966635bfbe95aa776d21ebb47e64859592557655396f6c6b","752820423cd3e2fbaeb133ef132edc1f104540b7a72d6bd0e58431c5f261ccee","2c213fdad5d7683c5c5a6b64cc99b3a60d1dfa938fb4abd73ae4de9419898488"],"ngang":["2f69e4e40cd2fe7ffea891d76c02a4c522602fb79818163195f13147307aa6da","6a4b3f5c0acbd489e7d666afbcd5db5db1f958fb5578cc2fd64cf4210cda8a7c","3419a9f5c98a68d3ac726cd7e798c36009852a48dbb10ce73f5841c5cd5b2234","c7da0d2780ef8bd10e551ea8f3118824f6de218f1c3beac8fe306188d20170b4","7912fe09fabbb48c9ba404cb2f4bbd2bbeafff6ab7e033886f7faa4693d63c5f","b2ebce8195cb72383c0c658c5575eef650d3413a93eadcc1abcf8eb940de1c08","c9dd4d7f842d6fb7762f00caa6af7c6306eb8c9db275bc124360a20a43281de4","adc9a96e94091bde2d136970b676eec0f15d2a19a76134fbd8fcd39ffb625046","4587f17ef0057fd85be33cb3563907dcbf13aba14c3ee4b33897916f4ee2afd7","57fd538c981fc1476560d1878b84fe4199d49432bb440ee28679a723c4eae007","4f4e2fdd907143dbfb767806555b94da0b3d7925e925631978bfa5169ffa5bee","5d61bf081610ae18a76dbf8eefccb7e8a1e6b57832cd38debd86d9d8a1c0b303","1246bf35edef877373122b45506c0641da3ef670a5380f5db49a19b54123b14e","84731c1219fdd15081447066590c5e7356466e0f4351fed91bbd32f4d8a9eea3","8d9e3959ff9469350f08cec00b7d2e5db2841b1ae6bc1741d345fc29e9cc20de","cd00c01198c4382373565b5cf7549c90eaedb954a57e50c8d766e42a9601c544","b19567bb0408f49f988050623bc891aedc048674691433a166f28d256c0a398d","8b916d02ba084ba9396df76016117f01f01fd11fadafd17856598a8aef8958ec"]};
+export const filmSeconds=47.6;
+export function filmAsset(portrait,modest){
  const name=portrait?'doc':'ngang',path='intro/'+name;
- // A first visit gets the 4 MB copy, sharp enough for a phone. It is streamed
- // once and not kept.
- if(light)return {poster:path+'.webp?v=25s',url:new URL(path+'-720.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?4024327:4043225,label:'HD',size:portrait?[720,1280]:[1280,720]};
- return {poster:path+'.webp?v=25s',url:new URL(path+'-4k.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?48258457:48273334,hashes:release?.[name],label:'4K',size:portrait?[2160,3840]:[3840,2160]}
+ // Everyone watches the 2K film. The Full HD copy is only for a device whose
+ // video decoder stops below that.
+ if(modest)return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?18172638:18197813,label:'Full HD',size:portrait?[1080,1920]:[1920,1080]};
+ return {poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
+  bytes:portrait?73005162:72841457,hashes:release?.[name],label:'2K',size:portrait?[1440,2560]:[2560,1440]}
 }
+let sharp;
+// Ask the device once. A browser that cannot tell gets the 2K film as well.
+export const plays2K=portrait=>sharp??=(async()=>{
+ try{
+  const [width,height]=filmAsset(portrait).size;
+  const answer=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640032"',width,height,bitrate:12e6,framerate:30}});
+  return answer.supported
+ }catch{return true}
+})();
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
+const kept=()=>new Set([filmAsset(true),filmAsset(false)].flatMap(film=>[film.url,...(film.hashes||[]).map((_,i)=>partURL(film,i))]));
 
 export async function savedFilm({url,bytes}){
  try{
@@ -30,7 +41,7 @@ function store(cache,key,blob){
 }
 export function saveFilm(film,blob){
  // The verified pieces are already playable as one Blob. Do not write a
- // second 48 MB copy. Keep the other orientation if it was downloaded.
+ // second copy. Keep the other orientation if it was downloaded.
  writing=(async()=>{
   const cache=await caches.open(cacheName);
   if(!film.pieces)await store(cache,film.url,blob);
@@ -45,8 +56,10 @@ export function saveFilm(film,blob){
 export async function filmBytes(){
  try{
   await writing;
-  const cache=await caches.open(cacheName);
+  const cache=await caches.open(cacheName),current=kept();
   const sizes=await Promise.all((await cache.keys()).map(async key=>{
+   // Free the space of a film from an older release.
+   if(!current.has(key.url)){await cache.delete(key);return 0}
    const response=await cache.match(key);
    return Number(response?.headers.get('Content-Length'))||0
   }));
@@ -60,7 +73,7 @@ export async function clearFilms(){
 
 async function read(res,bytes,progress){
  const length=res.headers.has('Content-Encoding')?0:Number(res.headers.get('Content-Length'));
- if(length&&length!==bytes)throw Error('Unexpected trailer size');
+ if(length&&length!==bytes)throw Error('Unexpected film size');
  let blob;
  if(res.body&&typeof TransformStream==='function'){
   const stream=res.body.pipeThrough(new TransformStream({
@@ -74,7 +87,7 @@ async function read(res,bytes,progress){
   blob=await res.blob();
   progress(blob.size)
  }
- if(blob.size!==bytes)throw Error('Incomplete trailer');
+ if(blob.size!==bytes)throw Error('Incomplete film');
  return blob
 }
 async function matches(blob,hash){
@@ -91,7 +104,7 @@ export async function downloadFilm(film,signal,progress,retry){
   progress(received,transferred)
  }
  async function whole(response){
-  if(response.status!==200||response.headers.has('Content-Range'))throw Error('Incomplete trailer');
+  if(response.status!==200||response.headers.has('Content-Range'))throw Error('Incomplete film');
   received=0;
   const blob=await read(response,bytes,report);
   film.pieces=null;
@@ -137,10 +150,10 @@ export async function downloadFilm(film,signal,progress,retry){
     const res=response||await request(i);
     if(!valid(res,i)){
      await res.body?.cancel();
-     throw Error('Unexpected trailer range')
+     throw Error('Unexpected film range')
     }
     const blob=await read(res,length(i),n=>{counted+=n;report(n)});
-    if(!await matches(blob,hashes[i]))throw Error('Corrupt trailer range');
+    if(!await matches(blob,hashes[i]))throw Error('Corrupt film range');
     pieces[i]=blob;
     if(cache)await store(cache,partURL(film,i),blob).catch(()=>{});
     return
@@ -157,12 +170,12 @@ export async function downloadFilm(film,signal,progress,retry){
   const i=queue.shift(),first=await request(i);
   if(first.status===200)return whole(first);
   if(first.status===416)return whole(await fetch(url,options));
-  if(!valid(first,i))throw Error('Unexpected trailer range');
+  if(!valid(first,i))throw Error('Unexpected film range');
   await Promise.all(Array.from({length:Math.min(4,queue.length+1)},async(_,lane)=>{
    if(lane===0)await part(i,first);
    while(queue.length&&!signal.aborted)await part(queue.shift())
   }))
  }
- if(signal.aborted||received!==bytes)throw Error('Incomplete trailer');
+ if(signal.aborted||received!==bytes)throw Error('Incomplete film');
  return new Blob(pieces,{type:'video/mp4'})
 }
