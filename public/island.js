@@ -360,7 +360,7 @@ export async function enterIsland(user,sendRoom){
    const maxSeats=connection?.race?.seats||4;
    const label=connection?'<button data-act="invite" class="code">'+connection.code+' '+ic('copy')+'</button>':'Chơi chung';
    const body='<div class="party-title">'+label+'<b>'+members.length+'/'+maxSeats+'</b></div><div class="actions">'+(connection?
-   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Kick'):'')+act('leave',ic('door')+' Rời phòng'):
+   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Kick'):'')+act('leave',ic('door')+' Rời<span> phòng</span>'):
    act('join',ic('door')+' Nhập mã phòng','blue joinCode'))+'</div>';
    const looks=members.map(p=>p.id+':'+p.hero+':'+p.look).join('|')+'@'+me();
    if(room.dataset.looks!==looks){
