@@ -83,7 +83,7 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
  // The great stair down to the clearing, one flight for each terrace.
  levels.forEach(([,d,h],n)=>{
   const floor=n?levels[n-1][2]:0,zf=rz*(back+d),count=Math.round((h-floor)/.1),wide=(rank===3?1:1.25)-n*.18;
-  for(let i=0;i<count;i++)(rank===3?solid:stone).plank(0,floor+(h-floor)*(i+.5)/count,zf+.06+.095*(count-1-i),wide,(h-floor)/count+.03,.2,p=>{const lap=(p.y-floor)*count/(h-floor)-i;return (top?grade(0xf3dcb0,0xffffff,floor,h):grade(s.brick[0],s.brick[1],floor-.4,h))(p).multiplyScalar(lap>.8?1.12:.62+.16*Math.max(0,lap))},null,.02);
+  for(let i=0;i<count;i++)(rank===3?solid:stone).plank(0,floor+(h-floor)*(i+.5)/count,zf+.06+.095*(count-1-i),wide,(h-floor)/count+.03,.2,p=>{const lap=(p.y-floor)*count/(h-floor)-i;return (top?grade(0xf3dcb0,0xffffff,floor,h):grade(s.brick[0],s.brick[1],floor-.4,h))(p).multiplyScalar(lap>.8?1:.6+.16*Math.max(0,lap))},null,.02);
   // A carpet with golden hems lies on every step.
   if(rank>3)for(let i=0;i<count;i++){
    const y=floor+(h-floor)*(i+1)/count+.018,z=zf+.06+.095*(count-1-i);
@@ -278,7 +278,7 @@ export function realm({island,solid,light,leaf,stone,tile,gild,rail,puff,cliff,f
  const cloud=night?[0x7a68d8,0xe8dcff]:autumn?[0xff9f7a,0xfff2d8]:aqua?[0xe9a8dc,0xffffff]:[0x9fd0f6,0xffffff];
  // Clouds are thin at the edge, so the far ones are laid down first.
  const bank=[];
- const flock=lite?14:19;
+ const flock=lite?13:19;
  for(let i=0;i<flock;i++){
   const a=i*tau/flock+.2,front=Math.cos(a)>0,q=front?1.05:1.14;
   bank.push([Math.sin(a)*q,front?-2.5+.3*(i%3):-1.35,Math.cos(a)*q,.46+.13*(i%3),i])

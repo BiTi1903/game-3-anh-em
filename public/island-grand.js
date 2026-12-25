@@ -159,7 +159,7 @@ export function grand({solid,light,leaf,stone,tile,gild,rail:lace,puff,cliff,fal
  },grade(look.stone[0],look.stone[1],-.55,-.36),null,true,true)
  }
  // A balustrade follows the shore and leaves the jetty open.
- const rail=top?[0xd98a26,0xffe08a]:look.stone,posts=lite?16:20,gap=.24,metal=top?gild:stone;
+ const rail=top?[0xd98a26,0xffe08a]:look.stone,posts=lite?14:20,gap=.24,metal=top?gild:stone;
  for(let i=0;i<posts;i++){
   const a=gap+(tau*.5-gap-.62)*(Math.floor(i/2)/(posts/2-1)),q=(i%2?a:-a),r=bend(q);
   const m=place(rx*r*Math.sin(q),0,rz*r*Math.cos(q));
