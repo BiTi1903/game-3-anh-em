@@ -6,7 +6,7 @@ import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js';
 import {serverNow} from './clock.js';
 import {amount as resource,withIcons,writeLine,giftIcon} from './resources.js';
 import {cropTag,unseen} from './legend.js';
-import {versus,versusRows} from './versus.js';
+import {versus,versusRows,arrow} from './versus.js';
 import {hatchEgg} from './hatch-egg.js';
 import {eggName,portraitPosition} from './discoveries.js';
 import {
@@ -59,7 +59,9 @@ const comma=n=>String(n).replace('.',',');
 const heroExp=n=>'Nhân vật +'+n+' EXP';
 const speciesNames=options.find(o=>o.slot===32).list;
 const tabs=['Vườn','Xưởng','Giao hàng',places.pets,'Nhiệm vụ'];
-const cloudEgg=index=>index!=null?hatchEgg(index+1):'<span aria-hidden="true" class="cloudEgg" data-tone="0"><i></i></span>';
+// Between two hatchings the nest shows the mystery egg, the same picture as on
+// its card in the hatchery.
+const cloudEgg=index=>index!=null?hatchEgg(index+1):'<span aria-hidden="true" class="cloudEgg"><img alt="" draggable="false" src="art/mystery-egg.webp" width="448" height="558"></span>';
 const progress=(n,max)=>'<progress value="'+n+'" max="'+max+'"></progress>';
 const sortedSeeds=crops.map((_,i)=>i).sort((a,b)=>crops[a].need-crops[b].need);
 const hints=[
@@ -668,7 +670,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  function stationUpgrade(i){
   const isOven=i===1,rank=isOven?f.oven:f.barn,max=isOven?3:6,cost=isOven?costOfOven(f):costOfBarn(f);
   const rows=isOven?[['Món nấu cùng lúc',oven.slots+rank,oven.slots+rank+1]]:[['Chỗ để nông sản',capacity(f),capacity(f)+store.perBarn],[resource('food','')+' chứa được',larder(f),larder(f)+store.larderBarn]];
-  return '<article class="stationRank"><div><b>'+(isOven?'Lò':'Kho')+' cấp '+(rank+1)+(isOven?' · '+f.queue.length+'/'+(oven.slots+rank):'')+(rank===max?' · Cao nhất':' › cấp '+(rank+2))+'</b>'+(rank===max?'':versusRows(rows))+'</div>'+
+  return '<article class="stationRank"><div><b>'+(isOven?'Lò':'Kho')+' cấp '+(rank+1)+(isOven?' · '+f.queue.length+'/'+(oven.slots+rank):'')+(rank===max?' · Cao nhất':' '+arrow+' cấp '+(rank+2))+'</b>'+(rank===max?'':versusRows(rows))+'</div>'+
    (rank===max?'':button(isOven?'oven':'upgrade',f.harvests<gates.deliver?pointsText(f,gates.deliver):'Nâng · '+resource('star',cost),0,f.harvests<gates.deliver||f.stars<cost))+'</article>'
  }
  function pantry(){
@@ -698,7 +700,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const queue=f.queue.length?'<div class="jobLine">'+f.queue.map(q=>'<span>'+recipes[q.index].name+' '+timer(q.ready,'Xong')+'</span>').join('')+button('take','Nhận món',0,false,'gold')+'</div>':'';
   if(bench===2)return bar+'<h3>Xưởng mật dâu</h3><p class="recipeLine">'+cropTag(1)+' + '+cropTag(0)+' → '+syrupFood+' phần ăn và '+resource('honey',1)+'</p>'+
    (!f.pressBuilt?button('millBuild',f.harvests<gates.press?'Xây ở '+points(gates.press)+' điểm vườn':'Xây máy ép '+resource('star',press.build),0,f.harvests<gates.press||f.stars<press.build,'gold'):
-   '<article class="stationRank"><div><b>Máy ép · Cấp '+(f.pressRank+1)+(pressCost(f)?' › cấp '+(f.pressRank+2):' · Cao nhất')+'</b>'+(pressCost(f)?versusRows([['Mỗi mẻ',span(pressSeconds(f)*1000),span(pressSeconds({...f,pressRank:f.pressRank+1})*1000)],['Nước cốt mỗi mẻ',press.juice[f.pressRank],press.juice[f.pressRank+1]]]):'<p>'+span(pressSeconds(f)*1000)+' · '+press.juice[f.pressRank]+' nước cốt mỗi mẻ</p>')+'</div>'+
+   '<article class="stationRank"><div><b>Máy ép · Cấp '+(f.pressRank+1)+(pressCost(f)?' '+arrow+' cấp '+(f.pressRank+2):' · Cao nhất')+'</b>'+(pressCost(f)?versusRows([['Mỗi mẻ',span(pressSeconds(f)*1000),span(pressSeconds({...f,pressRank:f.pressRank+1})*1000)],['Nước cốt mỗi mẻ',press.juice[f.pressRank],press.juice[f.pressRank+1]]]):'<p>'+span(pressSeconds(f)*1000)+' · '+press.juice[f.pressRank]+' nước cốt mỗi mẻ</p>')+'</div>'+
     (pressCost(f)?button('pressUpgrade','Nâng · '+resource('star',pressCost(f)),f.pressRank+1,!!f.press||f.stars<pressCost(f)):'Tối đa')+'</article>'+
    '<article>'+ingredient(1,press.berries)+(f.press?button('bottle',timer(f.press,'Nhận nước cốt'),0,false,'gold'):button('press','Ép · '+span(pressSeconds(f)*1000),0,f.stock[1]<press.berries))+'</article>'+
    '<article><div>Nước cốt '+f.pulp+'/1 · '+ingredient(0,press.carrots)+'</div>'+button('syrup','Nấu mật',0,!f.pulp||f.stock[0]<press.carrots)+'</article><p>Còn '+resource('honey',f.nectar)+' · Cá ăn mật nhận thêm 3 ngọc.</p>');
@@ -1001,11 +1003,12 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const roaming=slots.map(p=>resident(p)+' type="button" aria-label="'+names[p]+'" data-index="'+p+'" data-grade="'+evolution(user,p)+'" data-mastery="'+(f.mastery[p]||0)+'" data-kin="'+(f.kin[p]||0)+'" '+(away(f,p)?'data-busy ':petStage(f,p)?'data-hunger="'+petStage(f,p)+'" ':'')+'class="wanderer'+(highlight&&k===p?' chosen':'')+'"></button>').join('');
   const income=islandStatus(f,zone);
   // Short words for the eye, the whole sentence for a screen reader.
+  const islandIcon=({stars,cost})=>stars?'collect':cost?'raise':'isle';
   const act=(op,picture,label,cls='',count=0,spoken='')=>'<button class="'+cls+'" data-farm="'+op+'" data-index="'+zone+'"'+(spoken?' aria-label="'+spoken+'"':'')+'>'+glyph(picture)+'<span>'+label+'</span>'+(count?'<b>'+count+'</b>':'')+'</button>';
   const keep=reserved(),meals=mealPlan(f,zone,keep).length,hungry=mealPlan(f,zone,keep,serverNow(),true).length,shifts=shiftPlan(f,zone,keep).length;
   const goal=homeGoal(user);
   // Batch care starts at two pets. One pet is quicker from its own card.
-  const actions='<div class="isleActions">'+(residents.length?act('island','collect',income.stars?'Thu '+income.stars+' sao':income.cost?'Nâng đảo':'Xem đảo','income'+(income.stars?' gold':'')+(income.stars&&income.stars>=income.most?' full':'')):'')+
+  const actions='<div class="isleActions">'+(residents.length?act('island',islandIcon(income),income.stars?'Thu '+income.stars+' sao':income.cost?'Nâng đảo':'Xem đảo','income'+(income.stars?' gold':'')+(income.stars&&income.stars>=income.most?' full':'')):'')+
    (l&&(open('build')&&f.harvests>=gates.deliver||f.builds[zone].length)?act('construct','build','Xây đảo','construct'):'')+
    (meals<2?'':hungry?act('feedAll','feed','Cho ăn',income.stars?'':'gold',hungry,'Cho '+hungry+' bé đang đói ăn'):act('feedAll','feed','Ăn thêm','',meals,'Cho '+meals+' bé ăn thêm để lên cấp, xem trước món sẽ dùng'))+
    (shifts>1?act('workAll','work','Giao việc','',shifts,'Giao việc cho '+shifts+' bé đang rảnh'):'')+'</div>'+
@@ -1529,7 +1532,11 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   const collect=$('.income');
   if(collect){
    const {stars,most}=islandStatus(f,zone,now),balance='Thu '+stars+' sao',label=collect.querySelector('span');
-   if(stars)writeLine(label,balance);
+   if(stars){
+    // The first star turns the upgrade button into the one that collects.
+    if(!label.textContent.startsWith('Thu'))collect.querySelector('svg').outerHTML=glyph('collect');
+    writeLine(label,balance)
+   }
    collect.classList.toggle('full',stars>0&&stars>=most)
   }
   if(showNav){

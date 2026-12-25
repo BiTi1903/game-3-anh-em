@@ -713,20 +713,11 @@
 #modal.visiting>.modal-head{display:none}
 #modal.visiting .body,#modal.visiting .skyFarm{height:0;padding:0}
 .cloudEgg{
- --shell:#70dcdb;--edge:#2397bd;position:relative;display:inline-block;flex:none;width:72px;aspect-ratio:1;
+ position:relative;display:inline-block;flex:none;width:72px;aspect-ratio:1;
  background:radial-gradient(ellipse 49% 15% at 50% 79%,#9dd8ff 31%,#efffff 70%,#89c3ea 85%,transparent 94%);
  filter:drop-shadow(0 4px 3px #23497757);pointer-events:none
 }
-.cloudEgg[data-tone="1"]{--shell:#ffc896;--edge:#ee886b}
-.cloudEgg[data-tone="2"]{--shell:#f8afd5;--edge:#cb6ca9}
-.cloudEgg[data-tone="3"]{--shell:#b3dc7b;--edge:#63ad85}
-.cloudEgg[data-tone="4"]{--shell:#bdb9ff;--edge:#826bdb}
-.cloudEgg i{position:absolute;inset:5% 21% 19%;border-radius:50% 50% 49% 49%/63% 63% 38% 38%;
- background:radial-gradient(ellipse 13% 10% at 33% 21%,#fff 8%,#fffa 69%,transparent 80%),
- radial-gradient(ellipse at 24% 56%,#fff9c6 9%,transparent 11%),radial-gradient(ellipse at 75% 36%,#fff9c6 7%,transparent 9%),
- radial-gradient(ellipse at 52% 74%,#fff9c6 11%,transparent 13%),radial-gradient(ellipse at 36% 25%,#fffee4,var(--shell) 49%,var(--edge) 84%);
- box-shadow:inset 1px 2px 2px #fffe,inset -2px -3px 4px #17459435;rotate:9deg
-}
+.cloudEgg img{position:absolute;left:50%;top:-4%;width:auto;height:88%;transform:translateX(-50%) rotate(5deg)}
 .cloudEgg:after,.cloudEgg:before{content:"";position:absolute;z-index:1;background:radial-gradient(ellipse at 50% 25%,white,#c7efff 59%,#87b8de);border-radius:50%;width:29%;height:20%;left:5%;bottom:14%;box-shadow:.55em .22em 0 -.03em #ebfaff}
 .cloudEgg:after{left:67%;bottom:15%;transform:scaleX(-1)}
 #modal .skyFarm .skyNest .cloudEgg{width:100%;height:auto}
