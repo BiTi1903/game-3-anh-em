@@ -1,14 +1,15 @@
-import {present} from './frame-meter.js?v=ce7ca418d6b0';
-import {derive} from './numbers.js?v=ce7ca418d6b0';
-import {arena,arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=ce7ca418d6b0';
+import {present} from './frame-meter.js?v=34b4151982dd';
+import {derive} from './numbers.js?v=34b4151982dd';
+import {arena,arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=34b4151982dd';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=ce7ca418d6b0';
-import {frameBudget} from './frame-budget.js?v=ce7ca418d6b0';
-import {highRefreshCap} from './render.js?v=ce7ca418d6b0';
-import {createArcade} from './arcade.js?v=ce7ca418d6b0';
-export {preparePixel} from './arcade.js?v=ce7ca418d6b0';
-import {nightScore} from './score.js?v=ce7ca418d6b0';
-import {colors,defaults as names} from './art.js?v=ce7ca418d6b0';
+import {restoreRoster} from './room-sync.js?v=34b4151982dd';
+import {frameBudget} from './frame-budget.js?v=34b4151982dd';
+import {highRefreshCap} from './render.js?v=34b4151982dd';
+import {createArcade} from './arcade.js?v=34b4151982dd';
+export {preparePixel} from './arcade.js?v=34b4151982dd';
+import {nightScore} from './score.js?v=34b4151982dd';
+import {colors,defaults as names} from './art.js?v=34b4151982dd';
+import {decimal} from './format.js?v=34b4151982dd';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
@@ -356,7 +357,7 @@ function chargeMeter(power){
  ctx.strokeStyle=full?'#ffe675':power>.55?'#ffa741':'#55fbe4';ctx.lineWidth=4;ctx.stroke();
  ctx.restore();
  for(let i=0;i<10;i++)box(-40+i*8,33,6,5,1,power>=(i+1)/10?full?'#ffe675':'#6df4ef':'#143151');
- label(full?'ĐẦY · THẢ ĐỂ BẮN':Math.floor(power*100)+'% · '+(power*2).toFixed(1)+' s',0,52,13,full?'#ffeb79':'#fff')
+ label(full?'ĐẦY · THẢ ĐỂ BẮN':Math.floor(power*100)+'% · '+decimal(power*2)+' s',0,52,13,full?'#ffeb79':'#fff')
 }
 function drawBattle({w,h,dt,now,dpr}){
  ctx.setTransform(dpr,0,0,dpr,0,0);

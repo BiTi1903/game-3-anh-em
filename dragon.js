@@ -1,7 +1,7 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=ce7ca418d6b0';
-import {talent} from './pet-traits.js?v=ce7ca418d6b0';
-import {tube,smile,blush,gaze} from './pet-look.js?v=ce7ca418d6b0';
-import {temper} from './pet-motion.js?v=ce7ca418d6b0';
+import {petGrowth,stardust} from './pet-evolution.js?v=34b4151982dd';
+import {talent} from './pet-traits.js?v=34b4151982dd';
+import {tube,smile,blush,gaze} from './pet-look.js?v=34b4151982dd';
+import {temper} from './pet-motion.js?v=34b4151982dd';
 
 const families={
  6:[0x56cdb6,0x1c7a85,0xe6ffe6,0x9df2ea],
@@ -43,10 +43,27 @@ export function dragonModel(pet,id,grade,kit){
   // The hatchling has round brow dots, its elders a swept brow.
   if(small)ball(head,s*.074,.076,.133,.02,.0125,.011,deep,12).rotation.z=-s*.2;
   else blade(head,'quill',s*.045,.058,.147,s*.1,.082,-s*1.32,deep);
-  const horn=blade(head,'crest',s*.093,.11,-.002,s*.141,.119+.023*tier,-s*(sea?.84:fire?.22:.43),fire?deep:gold);
-  horn.rotation.x=-.44;
+  // Every family has a head of its own: leaf ears, antlers, ram horns, fan fins.
+  if(small)for(let i=0;i<2;i++){
+   const leaf=blade(head,'scale',s*(.112+.02*i),.092-.052*i,-.006,s*.17,.2+.02*tier,-s*(.72+.62*i),i?light:coat);
+   leaf.rotation.x=-.2
+  }else if(wind){
+   tube(kit,head,[[s*.06,.12,.01],[s*.085,.2,-.03],[s*.14,.27,-.05],[s*.13,.36+.02*tier,-.09]],[.019,.016,.012,.003],[gold,ivory],{seg:8});
+   tube(kit,head,[[s*.1,.225,-.038],[s*.185,.26,-.01],[s*.215,.32,-.005]],[.013,.01,.002],[gold,ivory],{seg:7})
+  }else if(fire){
+   tube(kit,head,[[s*.075,.115,-.01],[s*.15,.18,-.06],[s*.215,.12,-.07],[s*.205,.03,-.02],[s*.168,.025,.035]],[.037,.034,.027,.018,.003],[deep,0x3a1230,gold],{seg:9})
+  }else for(let i=0;i<4;i++){
+   // Webbed ears, wide like a sail in the current.
+   const fan=blade(head,'quill',s*.115,.045,-.01,s*.15,.225-.024*Math.abs(i-1),-s*(.62+.42*i),i%2?light:belly);
+   fan.rotation.x=-.12
+  }
   if(wind||tier>0)blade(head,'crest',s*.119,.145,-.026,s*.079,.106,-s*1.02,light);
-  for(let i=0;i<3+tier;i++){
+  // Clouds gather around the neck of the wind dragon.
+  if(wind)for(let i=0;i<4;i++){
+   const a=.42+i*.62;
+   ball(rig,s*.172*Math.sin(a),-.062,.03+.15*Math.cos(a),.062-.004*i,.046,.054,i%2?0xdff3ff:0xffffff,11)
+  }
+  if(!small&&!sea)for(let i=0;i<3+tier;i++){
    const plume=blade(head,fire?'crest':'quill',s*.131,.073-i*.032,.01,s*.124,.109+.023*Math.sin(i),-s*(.89+i*.31),[deep,light,coat][i%3]);
    plume.rotation.y=s*.39
   }
@@ -111,6 +128,16 @@ export function dragonModel(pet,id,grade,kit){
    }
   }
  }
+ // A sprout, a mane of flames or a coral comb.
+ if(small){
+  tube(kit,head,[[0,.14,.03],[.004,.19,.02],[-.012,.235,.024]],[.0095,.008,.006],0x4fae6b,{seg:7});
+  for(const s of sides)blade(head,'quill',-.012+s*.004,.228,.024,s*.17,.15+.012*tier,-s*.98,s>0?0x86e58d:0x55c07a)
+ }else if(fire)for(let i=0;i<5+tier;i++){
+  const a=i*.33;
+  blade(head,'crest',0,.135*Math.cos(a)+.012,.045-.17*Math.sin(a),.1,.185-.014*i,0,i%2?gold:light).rotation.x=-.28-a
+ }else if(sea){
+  for(let i=0;i<4;i++)blade(head,'quill',0,.12-.01*i,.055-.05*i,.1,.13+.03*Math.min(i,2),0,i%2?deep:light).rotation.x=-.5-.24*i
+ }
  smile(kit,head,-.079,.222,.0145,deep);
  const look=gaze(kit,head,{x:.083,y:.008,z:.142,yaw:.36,size:small?1.1:1.02,rim:deep,
   iris:fire?0xe8761c:sea?0x2fa79a:wind?0x2f7fd6:0x1f9aa0,light:fire?0xffe27a:light});
@@ -126,8 +153,11 @@ export function dragonModel(pet,id,grade,kit){
   ball(part,0,0,-.024,width,width*.91,.072,coat,10);
   blade(part,'crest',0,width*.71,-.015,.082,.061+.011*tier,0,i%2?deep:gold).rotation.x=-.72
  }
- for(const s of sides){
-  const plume=blade(lastPlate,'quill',0,0,-.027,.17,.174,s*.56,fire?gold:light);
+ // The tail ends in a leaf, a cloud, a flame or a fluke.
+ if(wind)for(const [x,y,z,r] of [[0,.01,-.05,.062],[.048,.022,-.03,.044],[-.046,.018,-.036,.046],[.006,.05,-.065,.042]])ball(lastPlate,x,y,z,r,r*.86,r,y>.04?0xdff3ff:0xffffff,11);
+ else if(small)blade(lastPlate,'scale',0,0,-.02,.24,.26,0,0x6fd486).rotation.x=-1.3;
+ else for(const s of fire?[-1,0,1]:sides){
+  const plume=blade(lastPlate,fire?'crest':'quill',0,0,-.027,fire?.17:.25,fire?.25-.05*Math.abs(s):.27,s*(fire?.5:.86),fire&&!s?gold:light);
   plume.rotation.order='XYZ';plume.rotation.x=-1.36
  }
  if(grade>=7){

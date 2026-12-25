@@ -1,14 +1,15 @@
-import {gameDate} from './clock.js?v=ce7ca418d6b0';
-import {photoURL,releasePhoto} from './photo-export.js?v=ce7ca418d6b0';
-import {petNames} from './pet-names.js?v=ce7ca418d6b0';
-import {items,levels,jobs,nestPay} from './nest-data.js?v=ce7ca418d6b0';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=ce7ca418d6b0';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=ce7ca418d6b0';
-import {ranks,rankOpen} from './nest-vip.js?v=ce7ca418d6b0';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=ce7ca418d6b0';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=ce7ca418d6b0';
-import * as view from './nest-view.js?v=ce7ca418d6b0';
-import {nestScene} from './nest-scene.js?v=ce7ca418d6b0';
+import {knownFriends,rememberFriend} from './known-friends.js?v=34b4151982dd';
+import {gameDate} from './clock.js?v=34b4151982dd';
+import {photoURL,releasePhoto} from './photo-export.js?v=34b4151982dd';
+import {petNames} from './pet-names.js?v=34b4151982dd';
+import {items,levels,jobs,nestPay} from './nest-data.js?v=34b4151982dd';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=34b4151982dd';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=34b4151982dd';
+import {ranks,rankOpen} from './nest-vip.js?v=34b4151982dd';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=34b4151982dd';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=34b4151982dd';
+import * as view from './nest-view.js?v=34b4151982dd';
+import {nestScene} from './nest-scene.js?v=34b4151982dd';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -587,13 +588,24 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  async function findFriends(){
   if(offline||!visit){toast('Vào mạng để thăm nhà bạn nhé.');return}
   openSheet('friends',view.neighbours(null));
-  try{const {homes}=await visit({garden:'homes'});if(alive&&sheetName==='friends')openSheet('friends',view.neighbours(homes.map(h=>({id:h.id,name:esc(h.name)}))))}
+  try{const homes=await neighbours();if(alive&&sheetName==='friends')openSheet('friends',view.neighbours(homes))}
   catch(e){if(alive){shut();toast(e.message||'Chưa tìm được hàng xóm. Thử lại nhé.')}}
+ }
+ const neighbours=async q=>(await visit({garden:'homes',known:knownFriends(),q})).homes.map(h=>({id:h.id,name:esc(h.name)}));
+ // Typing asks once the player pauses, and only the last answer is shown.
+ let asking=0;
+ function searchFriends(q){
+  const turn=++asking;
+  setTimeout(async()=>{
+   if(turn!==asking||!alive)return;
+   try{const homes=await neighbours(q),list=find('.nsNeighbours');if(turn===asking&&alive&&list)list.innerHTML=view.friendRows(homes,q)}
+   catch(e){if(turn===asking&&alive)toast(e.message||'Chưa tìm được hàng xóm. Thử lại nhé.')}
+  },450)
  }
  async function callOn(id){
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
-   shut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
+   rememberFriend(id);shut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',name:who,score:nest.score};last=picture();past=[];ahead=[];
    scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setHour(nest.hour);scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
   }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
@@ -700,6 +712,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  box.addEventListener('pointerdown',e=>{sliding=!!e.target.dataset?.slide},true);
  box.addEventListener('keydown',()=>{sliding=false},true);
  box.addEventListener('input',e=>{
+  if(e.target.dataset.friends){searchFriends(e.target.value.trim());return}
   if(e.target.dataset.find){query=e.target.value;find('.nsFinds').innerHTML=view.finds(finding());return}
   const d=e.target.dataset.slide;if(!d||!held)return;let v=Number(e.target.value);
   if(sliding&&d==='r'&&Math.abs(v-Math.round(v/90)*90)<=5&&v<355){v=Math.round(v/90)*90;e.target.value=v}

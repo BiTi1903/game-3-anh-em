@@ -1,5 +1,5 @@
-import {voyage} from './voyage.js?v=ce7ca418d6b0';
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
+import {voyage} from './voyage.js?v=34b4151982dd';
+import {atelier} from './atelier.js?v=34b4151982dd';
 
 // Each piece can be worn independently, including with older collections.
 const sides=[-1,1],pearl=0xfffaed;
@@ -61,15 +61,17 @@ export function* couture(look,body,head,limbs,kit,motion){
   const {cut,boy,cloth,edge,gem}=style(skirt),fabric=cloth;
   sew(body,fabric,[[.358,.228,.195],[.431,.271,.25],[.52,.282,.271]]);
   if(boy)for(const s of sides){
-   const leg=limbs[s===1?2:0],w=[.151,.123,.117,.126,.141,.101,.149,.11][cut];
-   sew(leg,silk(fabric),[[-.319,.093],[-.303,w],[-.165,w+.009],[-.07,.142],[.018,.13]]);
+   const leg=limbs[s===1?2:0],w=[.175,.123,.117,.126,.141,.101,.149,.11][cut];
+   // The bamboo swordsman wears wide pleated trousers.
+   if(cut===0)sew(leg,silk(fabric),[[-.316,.12],[-.303,.178],[-.18,.176],[-.07,.155],[.018,.13]],5);
+   else sew(leg,silk(fabric),[[-.319,.093],[-.303,w],[-.165,w+.009],[-.07,.142],[.018,.13]]);
    sew(leg,edge,[[-.301,w+.005],[-.265,w+.008]]);
    bar(leg,[s*w,-.26,.02],[s*.136,-.056,.034],.012,edge);
    if(cut%2===0)stone(leg,0,-.157,w+.013,.063,edge,gem)
   }else{
-   const y=[.21,.14,.218,.228,.193,.273,.303,.109][cut],r=[.44,.395,.46,.452,.485,.424,.407,.536][cut];
+   const y=[.112,.098,.218,.228,.193,.273,.303,.109][cut],r=[.352,.442,.46,.452,.485,.424,.407,.536][cut];
    const folds=[8,6,10,8,10,12,8,12][cut];
-   tailor.skirt(body,silk(fabric),edge,.534,y,r,folds);
+   tailor.skirt(body,silk(fabric),edge,.534,y,r,folds,['column','mermaid'][cut]);
    if(cut===5||cut===7||cut===3){
     tailor.skirt(body,cut===7?gem:fabric,edge,.55,y+.084,r+.012,folds);
     if(cut===7)tailor.skirt(body,fabric,edge,.564,y+.169,r+.018,folds)

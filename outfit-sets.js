@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
-import {lookFor,priceOf,retiredKey} from './closet.js?v=ce7ca418d6b0';
+import {atelier} from './atelier.js?v=34b4151982dd';
+import {lookFor,priceOf,retiredKey} from './closet.js?v=34b4151982dd';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -7,7 +7,7 @@ const designs=[
  ['Ngọc Lan','Dạ Yến',1,1,1],
  ['Ballet Hồng','Biển Xanh',0,0,0],
  ['Anh Đào','Tia Chớp',0,1,0],
- ['Dạ Hội','Champagne',1,0,1],
+ ['Dạ Hội','Champagne',1,0,0],
  ['Kẹo Bông','Matcha',0,0,1],
  ['Nữ Hoàng Băng','Hoàng Tử Sao',1,1,0],
  ['Hồ Điệp Pha Lê','Long Kỵ Sĩ',0,2,2],
@@ -22,6 +22,10 @@ function setParts(index,h){
  const top=21+original*2+h;
  return {7:atelier[top-41]?.hair??(h?9:11),21:top,23:top-1,24:8+shoe*2+h,28:11+wing*2+h,43:13+head*2+h}
 }
+// Dạ Hội and Champagne used to share the wings of Ngọc Lan and Dạ Yến. Whoever
+// owns that pair keeps a complete set and wears it as before.
+const evening=designs.findIndex(([name])=>name==='Dạ Hội'),oldWing=h=>13+h;
+const fitsPart=(index,h,slot,id,worn)=>worn===id||index===evening&&slot===28&&worn===oldWing(h);
 export function matchingSet(hero,slot,id){
  return designs.findIndex((_,i)=>setParts(i,hero)[slot]===id)
 }
@@ -40,10 +44,12 @@ export function outfitSet(user,index,base=user.look){
  const parts=setParts(index,h);
  const missing=[];
  let price=0;
+ const has=key=>!!user.purchases?.includes(key);
+ if(index===evening&&!has('28:'+parts[28])&&has('28:'+oldWing(h)))parts[28]=oldWing(h);
  for(const [slot,id] of Object.entries(parts)){
   look[slot]=id;
   const key=slot+':'+id;
-  if(!user.purchases?.includes(key)){missing.push(key);price+=priceOf(+slot,id)}
+  if(!has(key)){missing.push(key);price+=priceOf(+slot,id)}
  }
  return {name:h?boy:girl,look,price,missing}
 }
@@ -61,10 +67,10 @@ export function hasCoreLook(l){
  const top=l[21],h=Number(top%2===0),i=matchingSet(h,21,top);
  if(i<0||!designs[i])return false;
  const parts=setParts(i,h);
- return [21,23,24,28,43].every(slot=>l[slot]===parts[slot])
+ return [21,23,24,28,43].every(slot=>fitsPart(i,h,slot,parts[slot],l[slot]))
 }
 export function wearingSet(l){
  const h=Number(l[21]%2===0),i=matchingSet(h,21,l[21]);
- return !!designs[i]&&Object.entries(setParts(i,h)).every(([slot,id])=>l[slot]===id)
+ return !!designs[i]&&Object.entries(setParts(i,h)).every(([slot,id])=>fitsPart(i,h,+slot,id,l[slot]))
 }
 export const setCount=designs.length;

@@ -1,6 +1,6 @@
-import {legends} from './legends.js?v=ce7ca418d6b0';
-import {moonFashion} from './moon-fashion.js?v=ce7ca418d6b0';
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
+import {legends} from './legends.js?v=34b4151982dd';
+import {moonFashion} from './moon-fashion.js?v=34b4151982dd';
+import {atelier} from './atelier.js?v=34b4151982dd';
 
 const {PI,sin,cos}=Math;
 const sides=[-1,1],pearl=0xfff8e7;
@@ -106,14 +106,21 @@ export function gala(index,slot,body,head,limbs,kit,motion){
     }
    }
    if(cut===3)for(const s of sides)plume(crown,s*.29,.054,.14,-s*.65,.245,.071,cloth);
-   if(cut===1)for(const s of sides)ball(crown,s*.41,-.193,-.237,.161,.357,.114,pearl,12).rotation.z=s*.29;
+   if(cut===1)for(const s of sides)for(let j=0;j<3;j++){
+     // A veil of overlapping panels follows the back of the head to the shoulders.
+     const a=PI-s*(.5+j*.46),panel=group(crown,.42*sin(a),.012,.41*cos(a));
+     panel.rotation.set(-.24,a,0,'YXZ');
+     tailor.tail(panel,j===1?0xffe9ee:pearl,.6-j*.05,.12);
+     dot(panel,0,-.6+j*.05,.02,.02,gem)
+    }
    if(cut===0)star(crown,0,.245,.408,.079,0xffef9a)
   }
  }else if(slot===28){
   for(const s of sides){
    const wing=group(body,s*.178,.756,-.365);
    if(cut===0){
-    const hoop=group(wing,s*.285,.223,0);
+    // Behind the hair, or the head would cut the hoops open.
+    const hoop=group(wing,s*.285,.223,-.15);
     ring(hoop,0,0,0,.404,.018,edge);
     ring(hoop,0,0,0,.358,.009,gem).scale.y=.64;
     for(let j=0;j<7;j++){

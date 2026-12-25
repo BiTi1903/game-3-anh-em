@@ -1,9 +1,10 @@
-import {numbers} from './numbers.js?v=ce7ca418d6b0';
-import {colorReward} from './battle-rewards.js?v=ce7ca418d6b0';
+import {numbers} from './numbers.js?v=34b4151982dd';
+import {colorReward} from './battle-rewards.js?v=34b4151982dd';
+import {money,decimal} from './format.js?v=34b4151982dd';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
- if(s>=60){const m=Math.floor(s/60),r=(s-m*60).toFixed(1).padStart(4,'0');return m+'p '+r+'s'}
- return s.toFixed(1)+'s'
+ if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}
+ return decimal(s)+'s'
 }
 
 const rule=numbers('games.color',{area:'games',title:'Tìm màu'},{
@@ -25,7 +26,7 @@ export function colorRound(level,assist=false){
 export function bootColor({user,save,toast,tone,onBack}){
  const root=document.querySelector('#colorGame');
  let level=1,timeLeft=60,timer=0,ended=false,active=false;
- let colorMistakes=0,colorRunStart=0,colorCleared=0,colorTotalSec=0;
+ let colorMistakes=0,colorRunStart=0,colorCleared=0,colorTotalSec=0,colorGold=0;
  let manualPause=false,pausedAt=document.hidden?performance.now():null,pausedMs=0,deadline=0;
  const clock=()=>(pausedAt??performance.now())-pausedMs;
  function syncPause(){
@@ -35,7 +36,7 @@ export function bootColor({user,save,toast,tone,onBack}){
  document.addEventListener('visibilitychange',syncPause);
  function updateTime(){
   timeLeft=Math.max(0,(deadline-clock())/1000);
-  const label='⏱ '+(timeLeft<3?timeLeft.toFixed(1):Math.ceil(timeLeft))+'s',el=root.querySelector('.hueTime');
+  const label='⏱ '+(timeLeft<3?decimal(timeLeft):Math.ceil(timeLeft))+'s',el=root.querySelector('.hueTime');
   if(el&&el.textContent!==label)el.textContent=label;
   return timeLeft>0
  }
@@ -47,7 +48,7 @@ export function bootColor({user,save,toast,tone,onBack}){
 
  function startColor(lv=1,board=1){
   level=lv;ended=false;active=true;
-  if(lv===1){colorMistakes=0;colorRunStart=clock();colorCleared=0;colorTotalSec=0}
+  if(lv===1){colorMistakes=0;colorRunStart=clock();colorCleared=0;colorTotalSec=0;colorGold=0}
   document.querySelector('#lobby').hidden=true;
   root.hidden=false;
   const {grid,delta,boards,seconds}=colorRound(level,user.colorAssist);
@@ -90,8 +91,8 @@ export function bootColor({user,save,toast,tone,onBack}){
     if(board<boards){tone(720,.08,860);startColor(level,board+1);return}
     colorCleared=level;
     colorTotalSec=Math.max(0.1,Math.round(((clock()-colorRunStart)/1000)*10)/10);
-    const {xp,coins}=colorReward(level);
-    user.coins=(user.coins||0)+coins;
+    const {xp,coins}=colorReward(level,user.colorBest);
+    user.coins=(user.coins||0)+coins;colorGold+=coins;
     user.xp=(user.xp||0)+xp;
     if(level>(user.colorBest||0)||(level===user.colorBest&&(!user.colorBestTime||colorTotalSec<user.colorBestTime))){
      user.colorBest=level;
@@ -125,7 +126,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   const ov=root.querySelector('.hueOverlay');
   ov.hidden=false;
   const heading=reason==='mistakes'?'❌ Sai '+rule.lives+' lần ở Màn '+level+'!':'⏰ Hết giờ ở Màn '+level+'!';
-  const runSummary=colorCleared>0?'Vượt <b>'+colorCleared+' ải</b> trong <b>'+fmtSec(colorTotalSec)+'</b>':'Chưa vượt qua ải nào';
+  const runSummary=colorCleared>0?'Vượt <b>'+colorCleared+' ải</b> trong <b>'+fmtSec(colorTotalSec)+'</b> · +'+money(colorGold)+' vàng':'Chưa vượt qua ải nào';
   const bestSummary=(user.colorBest||0)+' ải'+(user.colorBestTime?' · '+fmtSec(user.colorBestTime):'');
   ov.innerHTML='<div class="hueCard"><h3>'+heading+'</h3><p>'+runSummary+'<br>Kỷ lục Tìm màu: <b>'+bestSummary+'</b></p><div class="hueBtns"><button type="button" class="yellow" data-hue="retryColor">Chơi lại từ Màn 1</button><button type="button" class="light" data-hue="exit">Về sảnh</button></div></div>'
  }

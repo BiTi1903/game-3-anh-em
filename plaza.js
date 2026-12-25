@@ -1,10 +1,11 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=ce7ca418d6b0';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=ce7ca418d6b0';
-import {voiceChat} from './voice.js?v=ce7ca418d6b0';
-import {roomInvites,visibleChat} from './room-invites.js?v=ce7ca418d6b0';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=ce7ca418d6b0';
-import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=ce7ca418d6b0';
-import {glyph} from './scene-ui.js?v=ce7ca418d6b0';
+import {knownFriends} from './known-friends.js?v=34b4151982dd';
+import {chatFeed,fitChat} from './chat-panel.js?v=34b4151982dd';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=34b4151982dd';
+import {voiceChat} from './voice.js?v=34b4151982dd';
+import {roomInvites,visibleChat} from './room-invites.js?v=34b4151982dd';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=34b4151982dd';
+import {chatLimit,chatText,EMOTES,reactions} from './chat.js?v=34b4151982dd';
+import {glyph} from './scene-ui.js?v=34b4151982dd';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -293,7 +294,7 @@ export function bootPlaza({user,offline,call,info,currentRoom,session,joinRoom,i
   try{
    const listAccounts=Date.now()-directoryAt>90000;
    const room=currentRoom();
-   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,...payload});
+   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];
    const nextChat=visibleChat(raw,data.me||meId);
    const fresh=accept(nextChat,id);

@@ -1,5 +1,5 @@
-import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=ce7ca418d6b0';
-import {assetPlan,setAssets} from './asset-store.js?v=ce7ca418d6b0';
+import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=34b4151982dd';
+import {assetPlan,setAssets} from './asset-store.js?v=34b4151982dd';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstTrailer(invite,localKey){
@@ -14,7 +14,7 @@ export function firstTrailer(invite,localKey){
 const mb=bytes=>(bytes/1e6).toFixed(1).replace('.',',');
 export function welcomeFilm(warn,complete){
  if(document.getElementById('welcomeFilm'))return complete?.();
- const portrait=matchMedia('(orientation: portrait)').matches,film=filmAsset(portrait);
+ const portrait=matchMedia('(orientation: portrait)').matches,film=filmAsset(portrait,!!complete);
  const dialog=document.createElement('dialog');
  dialog.id='welcomeFilm';
  dialog.className=portrait?'portrait':'landscape';
@@ -23,12 +23,13 @@ export function welcomeFilm(warn,complete){
   <video playsinline preload="auto" disablepictureinpicture disableremoteplayback
    aria-label="Thời trang, đảo Pet, bể cá, Vườn Trăng, Vườn Hộ Vệ, Mê Cung, Bắn Súng và Làm Bếp"></video>
   <div class="filmLoad" tabindex="-1" autofocus>
-   <div class="filmTitle"><strong>${complete?'Tải tài nguyên':'Tải trailer 4K'}</strong><b>0%</b></div>
-   <progress aria-label="Đã tải trailer 4K" max="100" value="0"></progress>
-   <div class="filmInfo"><span>Video mở đầu · 4K</span><span></span></div>
+   <div class="filmTitle"><strong>${complete?'Phim mở đầu':'Tải trailer 4K'}</strong><b>0%</b></div>
+   <progress aria-label="Đã tải phim" max="100" value="0"></progress>
+   <div class="filmInfo"><span>Video mở đầu · ${film.label}</span><span></span></div>
    ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải phần còn lại khi vào sảnh</label>':''}
    <div class="filmRetry" role="alert" hidden>Mất kết nối hoặc tệp tải chưa đủ. <button type="button">Tải lại</button></div>
   </div>
+  <button type="button" class="filmSkip">${complete?'Vào game':'Đóng'}</button>
  </div>`;
  const frame=dialog.firstElementChild,video=frame.querySelector('video'),meter=frame.querySelector('progress');
  const panel=meter.parentElement,retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
@@ -51,9 +52,19 @@ export function welcomeFilm(warn,complete){
   complete?.()
  }
  const dismiss=()=>finish();
+ // The film is a welcome, never a gate: the button, Escape and Back leave it at
+ // any time, also while it loads or when the network is gone.
+ function skip(){
+  remember();finish()
+ }
+ function remember(){
+  if(!complete)return;
+  if(extra)setAssets({asked:true,on:extra.checked});
+  try{localStorage.setItem(seen,'1')}catch{}
+ }
  // A page restored by browser Back must still wait for the download.
  const leave=event=>{if(!event.persisted)dismiss()};
- const failed=()=>finish('Không phát được trailer 4K. Kiểm tra kết nối hoặc thử lại trên thiết bị hỗ trợ 4K nhé.');
+ const failed=()=>finish('Không phát được trailer. Kiểm tra kết nối rồi thử lại nhé.');
  function interrupted(){
   if(done)return;
   if(!complete||url)return failed();
@@ -72,11 +83,11 @@ export function welcomeFilm(warn,complete){
   const now=performance.now();
   if(!network){
    started=now;measured=now;
-   description.textContent=received?'Đã lưu · 4K':'Video mở đầu · 4K'
+   description.textContent=(received?'Đã lưu · ':'Video mở đầu · ')+film.label
   }else if(now-measured>=450){
    measured=now;
    const rate=network*1000/(now-started);
-   description.textContent='4K · '+(rate>=1e5?mb(rate)+' MB/s':Math.round(rate/1000)+' KB/s')
+   description.textContent=film.label+' · '+(rate>=1e5?mb(rate)+' MB/s':Math.round(rate/1000)+' KB/s')
   }
   const value=Math.min(99,Math.floor(received*100/film.bytes));
   if(value===meter.value&&received)return;
@@ -89,13 +100,13 @@ export function welcomeFilm(warn,complete){
   const {signal}=controller;
   progress(0);
   try{
-   const saved=!again&&await savedFilm(film);
+   const saved=!complete&&!again&&await savedFilm(film);
    if(signal.aborted)return;
    const blob=saved||await downloadFilm(film,signal,(n,net)=>{if(!signal.aborted)progress(n,net)},again);
    if(signal.aborted)return;
    cached=!!saved;
    if(!saved)fresh=blob;
-   description.textContent='Đang mở video 4K';
+   description.textContent='Đang mở video';
    waitForProgress();
    url=URL.createObjectURL(blob);
    video.src=url
@@ -124,10 +135,11 @@ export function welcomeFilm(warn,complete){
  function expand(){
   if(!document.fullscreenElement&&document.fullscreenEnabled)frame.requestFullscreen?.().catch(()=>{})
  }
- dialog.oncancel=e=>e.preventDefault();
+ dialog.oncancel=e=>{e.preventDefault();skip()};
  dialog.onclose=dismiss;
- dialog.onclick=()=>{
-  if(!ready)return;
+ frame.querySelector('.filmSkip').onclick=skip;
+ dialog.onclick=e=>{
+  if(!ready||done||e.target.closest('button'))return;
   if(video.muted){video.muted=false;if(video.paused)play()}
   expand()
  };
@@ -144,15 +156,13 @@ export function welcomeFilm(warn,complete){
  video.onerror=invalidVideo;
  video.onloadedmetadata=()=>{
   if(done)return;
-  if(video.videoWidth!==(portrait?2160:3840)||video.videoHeight!==(portrait?3840:2160)||
+  if(video.videoWidth!==film.size[0]||video.videoHeight!==film.size[1]||
    !Number.isFinite(video.duration)||Math.abs(video.duration-25)>.1)return invalidVideo();
-  if(fresh){saveFilm(film,fresh);fresh=null}
-  // Never mark a partial first download as complete. The optional queue is
-  // picked up by resumeAssets in the lobby, not while decoding this film.
-  if(complete){
-   if(extra)setAssets({asked:true,on:extra.checked});
-   try{localStorage.setItem(seen,'1')}catch{}
-  }
+  if(fresh&&!complete)saveFilm(film,fresh);
+  fresh=null;
+  // The optional queue is picked up by resumeAssets in the lobby, not while
+  // decoding this film.
+  remember();
   meter.value=100;percent.textContent='100%';amount.textContent=mb(film.bytes)+' MB';
   retry.remove();
   ready=true;play()

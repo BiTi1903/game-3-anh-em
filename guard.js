@@ -1,14 +1,15 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=ce7ca418d6b0';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=ce7ca418d6b0';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=ce7ca418d6b0';
-import {guardPay as pay} from './guard-pay.js?v=ce7ca418d6b0';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=ce7ca418d6b0';
-import {petGrades,petSkill} from './pet-traits.js?v=ce7ca418d6b0';
-import {petData} from './guard-pets.js?v=ce7ca418d6b0';
-import {advanceTasks} from './growth.js?v=ce7ca418d6b0';
-import {gameDate} from './clock.js?v=ce7ca418d6b0';
-import {produce} from './planters.js?v=ce7ca418d6b0';
-import {preset} from './preferences.js?v=ce7ca418d6b0';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=34b4151982dd';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=34b4151982dd';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=34b4151982dd';
+import {guardPay as pay} from './guard-pay.js?v=34b4151982dd';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=34b4151982dd';
+import {petGrades,petSkill} from './pet-traits.js?v=34b4151982dd';
+import {petData} from './guard-pets.js?v=34b4151982dd';
+import {advanceTasks} from './growth.js?v=34b4151982dd';
+import {gameDate} from './clock.js?v=34b4151982dd';
+import {produce} from './planters.js?v=34b4151982dd';
+import {preset} from './preferences.js?v=34b4151982dd';
+import {money} from './format.js?v=34b4151982dd';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -569,7 +570,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    if(gift.plant!==null&&state.team.length<slots(state)){user.guard.team.push(gift.plant);state=guardState(user.guard)}
    save();refresh?.();
    tone(won||gift.best?'arenaWin':'arenaEnd');
-   const paid=[gift.coins?'<span>+'+gift.coins+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
+   const paid=[gift.coins?'<span>+'+money(gift.coins)+' vàng</span>':'',gift.xp?'<span>+'+gift.xp+' EXP</span>':'',gift.seeds?'<span>'+icons.seed+'+'+gift.seeds+' hạt giống</span>':''].join('');
    const more=won&&Number.isInteger(plan.level)&&!offRoad(g.mode)&&plan.level+1<levelCount&&(!plan.hard||hardOpen(state,plan.level+1));
    const swap=!won&&!plan.fixed&&g.mode!=='endless'&&state.wins.length>0;
    const boss=gift.first&&g.mode==='boss'&&!plan.hard?g.world:-1,learnt=boss<0?-1:formGoals.indexOf(state.wins.length),trekking=g.mode==='trek',going=trekking&&won&&!gift.end;

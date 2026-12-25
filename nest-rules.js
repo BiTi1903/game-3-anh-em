@@ -1,6 +1,6 @@
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=ce7ca418d6b0';
-import {vipAllowed} from './nest-vip.js?v=ce7ca418d6b0';
-import {fairLadder,isPrize} from './nest-ladder.js?v=ce7ca418d6b0';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=34b4151982dd';
+import {vipAllowed} from './nest-vip.js?v=34b4151982dd';
+import {fairLadder,isPrize} from './nest-ladder.js?v=34b4151982dd';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -139,7 +139,6 @@ export function placed(home){const out={};for(const it of home.items)out[it.id]=
 // ---- What a profile holds --------------------------------------------------
 export const freeSkin=key=>!skins[key[0]]?.[key.slice(1)]?.price;
 // A finish that only a guest gives. Its price is there for the cosy points.
-export const onlyGift=key=>!!skins[key[0]]?.[key.slice(1)]?.only;
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);

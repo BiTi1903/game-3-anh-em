@@ -1,11 +1,12 @@
-import {present} from './frame-meter.js?v=ce7ca418d6b0';
-import {frameBudget} from './frame-budget.js?v=ce7ca418d6b0';
-import {confirmPurchase} from './purchase.js?v=ce7ca418d6b0';
-import * as T from './three.module.min.js?v=ce7ca418d6b0';
-import {rendererFor,software,highRefreshCap} from './render.js?v=ce7ca418d6b0';
-import {hand,animateHand,food} from './pantry-art.js?v=ce7ca418d6b0';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=ce7ca418d6b0';
-import {ic} from './art.js?v=ce7ca418d6b0';
+import {present} from './frame-meter.js?v=34b4151982dd';
+import {frameBudget} from './frame-budget.js?v=34b4151982dd';
+import {confirmPurchase} from './purchase.js?v=34b4151982dd';
+import * as T from './three.module.min.js?v=34b4151982dd';
+import {rendererFor,software,highRefreshCap} from './render.js?v=34b4151982dd';
+import {hand,animateHand,food} from './pantry-art.js?v=34b4151982dd';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=34b4151982dd';
+import {ic} from './art.js?v=34b4151982dd';
+import {money} from './format.js?v=34b4151982dd';
 
 export function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
@@ -96,7 +97,7 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
   const grid=q('.handTiles');
   grid.innerHTML=catalog[slot].map((item,n)=>{
    const {owned}=handAccess(user,item);
-   const note=owned?'Đã có':item.price?item.price+' vàng':item.need+' nhiệm vụ';
+   const note=owned?'Đã có':item.price?money(item.price)+' vàng':item.need+' nhiệm vụ';
    return '<button data-sample="'+n+'"><canvas width="140" height="110"></canvas><b>'+item.name+'</b><small>'+
     (owned?ic('check'):item.price?ic('coin'):ic('lock'))+note+'</small></button>'
   }).join('');

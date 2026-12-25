@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=ce7ca418d6b0';
+import * as T from './three.module.min.js?v=34b4151982dd';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
@@ -47,11 +47,24 @@ export function tailoring({compact,geo,mesh,bar,ball,box}){
  function tail(p,c,length,width){
   return sew(p,c,[[-length,width*.5,.012,0,.006],[-length*.9,width*.86,.016,0,.009],[-length*.5,width*.94,.02,0,.009],[-.06,width*.8,.026,0,.006],[0,width*.55,.028]],4)
  }
- function skirt(body,c,hem,top,bottom,radius,folds){
-  const y=f=>bottom+f*(top-bottom),r=radius;
+ // Every cut keeps its hem at `radius`, where a set hangs its trim.
+ function skirt(body,c,hem,top,bottom,radius,folds,cut=''){
+  const y=f=>bottom+f*(top-bottom),r=radius,waist=[top,Math.min(.267,r-.05),.247,0,.002];
+  if(cut==='bubble'){
+   // Gathered at the hem, fullest just above it.
+   sew(body,c,[[y(.02),r-.07,r*.9-.063,0,.006],[y(.16),r-.012,r*.9-.011,0,.017],[y(.36),r+.016,r*.9+.014,0,.021],[y(.62),r-.02,r*.9-.018,0,.017],[y(.86),r-.092,r*.9-.07,0,.008],waist],folds);
+   sew(body,hem,[[bottom-.012,r-.09,r*.9-.081,0,.006],[bottom-.022,r-.055,r*.9-.05,0,.009],[y(.09),r-.032,r*.9-.029,0,.012],[y(.12),r-.06,r*.9-.054,0,.009]],folds);
+   return
+  }
+  if(cut==='column'){
+   sew(body,c,[[y(.02),r-.012,r*.9-.01,0,.005],[y(.35),r-.012,r*.9-.01,0,.004],[y(.72),.3,.276,0,.003],waist],folds);
+   sew(body,hem,[[bottom+.01,r-.05,r*.9-.05],[bottom,r-.004,r*.9-.004,0,.006],[y(.085),r+.002,r*.9+.002,0,.006],[y(.1),r-.02,r*.9-.018,0,.005]],folds);
+   return
+  }
   // Turn the edge under the skirt so the lining is visible from below.
   const edge=[y(.15),r-.009,r*.90-.008,0,.018];
-  sew(body,c,[edge,[y(.22),r-.016,r*.9-.014,0,.017],[y(.45),r-.05,r*.90-.039,0,.013],[y(.77),r-.092,r*.90-.07,0,.008],[top,Math.min(.267,r-.1),.247,0,.002]],folds);
+  if(cut==='mermaid')sew(body,c,[edge,[y(.2),r-.036,r*.9-.032,0,.017],[y(.34),.337,.3,0,.012],[y(.48),.293,.268,0,.005],[y(.78),.287,.267],waist],folds);
+  else sew(body,c,[edge,[y(.22),r-.016,r*.9-.014,0,.017],[y(.45),r-.05,r*.90-.039,0,.013],[y(.77),r-.092,r*.90-.07,0,.008],[top,Math.min(.267,r-.1),.247,0,.002]],folds);
   sew(body,hem,[[bottom+.014,r-.053,r*.90-.06,0,.013],[bottom,r-.008,r*.90-.01,0,.018],[y(.07),r,r*.90,0,.019],edge],folds)
  }
  function shoes(shin,u,id,c,sole,accent){

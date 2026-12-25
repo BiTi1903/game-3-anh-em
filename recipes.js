@@ -17,8 +17,8 @@ export const foods={
  pearl:'Trân châu',jelly:'Thạch dừa',pudding:'Bánh flan',cream:'Kem sữa',berrybits:'Dâu cắt lát',oreo:'Vụn bánh',redbean:'Đậu đỏ',mint:'Bạc hà',caramel:'Caramen',mango:'Hạt xoài nổ',stars:'Thạch sao',crystal:'Ngọc pha lê'
 };
 export const bases=['classic','thin','stuffed','green','charcoal','rainbow'],sauces=['tomato','pesto','white','bbq','chili','curry'],flavors=['black','berry','matcha','taro','cocoa','peach','blue','melon','coffee','coconut','honey','galaxy'];
-export const meat=['pepperoni','ham','bacon','chicken','beef','fish','squid','egg','shrimp'];
-export const decor=['heart','flower','bear','cat','bow','sun','cloud','goldstar','crown'];
+const meat=['pepperoni','ham','bacon','chicken','beef','fish','squid','egg','shrimp'];
+const decor=['heart','flower','bear','cat','bow','sun','cloud','goldstar','crown'];
 export const pizzaTops=['pepperoni','mushroom','basil','pepper','pineapple','olive','corn','onion','cherry','broccoli',...meat.filter(k=>k!=='shrimp'&&k!=='pepperoni'),...decor.slice(0,7)];
 export const teaTops=['pearl','jelly','pudding','cream','berrybits','oreo','redbean','mint','caramel'];
 export const rewardFor=k=>rewards.find(r=>r.pizza===k||r.tea===k);

@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
+import {atelier} from './atelier.js?v=34b4151982dd';
 
 const {sin,cos,PI}=Math;
 const sides=[-1,1],ivory=0xfffaed,ink=0x292048;
@@ -69,9 +69,9 @@ export function legends(index,slot,body,head,limbs,kit,motion){
  }else if(slot===23){
   const length=[.428,.489,.331,.356][cut];
   if(!boy){
-   const width=[.493,.446,.535,.431][cut];
+   const width=[.493,.362,.507,.431][cut];
    const y=.545-length;
-   tailor.skirt(body,brocade(),edge,.545,y,width,pink?12:10);
+   tailor.skirt(body,brocade(),edge,.545,y,width,pink?12:10,lotus?'column':pink&&'bubble');
    if(pink||thunder)tailor.skirt(body,pink?ivory:ink,edge,.553,y+length*.63,width-.102,10);
    for(let j=0;j<16;j++){
     const a=j*PI/8,p=group(body,(width+.009)*sin(a),y+.038,(width*.9+.011)*cos(a));
@@ -82,7 +82,7 @@ export function legends(index,slot,body,head,limbs,kit,motion){
    }
   }else for(const s of sides){
    const leg=limbs[s>0?2:0];
-   tailor.sew(leg,lotus||thunder?ink:cloth,[[-.284,.104],[-.197,.124],[-.086,lotus?.163:.136],[.04,.133]]);
+   tailor.sew(leg,lotus||thunder?ink:cloth,lotus?[[-.292,.13],[-.28,.172],[-.17,.176],[-.07,.157],[.04,.133]]:[[-.284,.104],[-.197,.124],[-.086,.136],[.04,.133]]);
    cyl(leg,0,-.236,0,.129,.033,trim);
    bar(leg,[s*.092,-.223,.086],[s*.105,-.041,.105],.013,trim)
   }

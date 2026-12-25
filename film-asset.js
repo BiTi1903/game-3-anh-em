@@ -3,10 +3,14 @@
 const cacheName='anh3-intro';
 export const partSize=4*1024*1024;
 const release={"doc":["8562d3c335e87fd9c3f7a3c6b5093083af7122dd0718e23cfe2ae1b1c6778f10","a72ffd59fb9721031ea917f0a71b193aa44749608adf9aed1d4173c286dd265a","b66f429166a39becf7b6e2741df780e8fb3124d63b986da965009b90a40c3dc5","701866dc57654acdb646850752e53c6c849e04f603c4281a666cd3945f62831c","6d2f38f22b1683ccb19af440f27b5a430f290d25739d0a1c8498184ba9dc63ee","cf32f88c0607af826a6f34040ee788266be7c8485e7734787660a81ce2212da8","2af804361c4dd6981e473ebf713a2ddf24513e11011567dcd2821531dddda55b","f91d4b52f3f4435cda1f789a5d4226b3ab84059f63fe0735da0fb3bd97f5d29c","d15dce63c8a8e35e2e572a50089c4bae743a2aa4fc4196d9c65782027bf1e4a9","93c22e364763c6e005517e173e1f204bd8c3c09ca9090329eea9139afc3061a9","98aa19433ed7aa3ad9aecfce3ebe929eb34eb0dedddda58bc4e3dad0963af6e6","a4eed276531f9edfbc6467777be432eb7f7caf3c64460627cf54529b7be7afcf"],"ngang":["adaa206accca12f061ef9d360598d7b96835627f56f84c499dc4b9b8a16953dd","8cfc47e270b950b92195327273485395174674e3dfb96a41deaec12dc20009bd","3199117b47c142b4c9e675eda46c927340a9904f66a8f0316546e63329624ab3","b75059afae7607d0d069d2bd83af3999d0a3e9d189be69ef91856dfc7585003a","9f688bf09fbdcd27a1fb27b20b3f9529ed376c3e8ec1a7ecb553b9913e0795ed","3fcd9013204f788808546563c4b15ec2d31334a2b4f260162c1978a63abaeff1","c2bfc2700348f18b4ca63ff51f8ede19b28cb5c87e25f0cf323ec1da14501aa4","4a0fb6094b84185f31d629df816908daa54d58874061a8146096ca93dd75d024","03dfb9ffef3807c787082c03d3d6cd7a22690c47ab28b134c07200045d5a0636","2b5778d22b1433fff6a43dbe61843e7fc8d3ec47ba159275ca06de51734451e4","b0c590e2a5b26307666256bd7f4effdc14eecd8501c03cdac63e9c84fb3cecf0","1840f503b0c7c0a910923a92d26fb0c307a74012085145e5f3b580b364c0a042"]};
-export function filmAsset(portrait){
+export function filmAsset(portrait,light){
  const name=portrait?'doc':'ngang',path='intro/'+name;
+ // A first visit gets the 4 MB copy, sharp enough for a phone. It is streamed
+ // once and not kept.
+ if(light)return {poster:path+'.webp?v=25s',url:new URL(path+'-720.mp4?v=25s',document.baseURI).href,
+  bytes:portrait?4024327:4043225,label:'HD',size:portrait?[720,1280]:[1280,720]};
  return {poster:path+'.webp?v=25s',url:new URL(path+'-4k.mp4?v=25s',document.baseURI).href,
-  bytes:portrait?48258457:48273334,hashes:release?.[name]}
+  bytes:portrait?48258457:48273334,hashes:release?.[name],label:'4K',size:portrait?[2160,3840]:[3840,2160]}
 }
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
 

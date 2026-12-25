@@ -1,21 +1,22 @@
-import {serverNow,actionTime} from './clock.js?v=ce7ca418d6b0';
-import {companionPath} from './companion.js?v=ce7ca418d6b0';
-import {trialProgress} from './pet-trials.js?v=ce7ca418d6b0';
-import {outing} from './island-games.js?v=ce7ca418d6b0';
-import {lifeTask} from './growth.js?v=ce7ca418d6b0';
-import {farmExp} from './experience.js?v=ce7ca418d6b0';
-import {recordStep,drawFor} from './activity.js?v=ce7ca418d6b0';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=ce7ca418d6b0';
-import {foodRule} from './fish-food.js?v=ce7ca418d6b0';
-import {shareMeals} from './meal-plan.js?v=ce7ca418d6b0';
+import {serverNow,actionTime} from './clock.js?v=34b4151982dd';
+import {companionPath} from './companion.js?v=34b4151982dd';
+import {trialProgress} from './pet-trials.js?v=34b4151982dd';
+import {outing} from './island-games.js?v=34b4151982dd';
+import {lifeTask} from './growth.js?v=34b4151982dd';
+import {farmExp} from './experience.js?v=34b4151982dd';
+import {recordStep,drawFor} from './activity.js?v=34b4151982dd';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=34b4151982dd';
+import {foodRule} from './fish-food.js?v=34b4151982dd';
+import {shareMeals} from './meal-plan.js?v=34b4151982dd';
 
-import {aquarium} from './aquarium.js?v=ce7ca418d6b0';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=ce7ca418d6b0';
-import {numbers,table,derive} from './numbers.js?v=ce7ca418d6b0';
+import {aquarium} from './aquarium.js?v=34b4151982dd';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=34b4151982dd';
+import {numbers,table,derive} from './numbers.js?v=34b4151982dd';
+import {money} from './format.js?v=34b4151982dd';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=ce7ca418d6b0';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=34b4151982dd';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=ce7ca418d6b0';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=34b4151982dd';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -123,7 +124,7 @@ export const boostsLeft=(f,now)=>boostLimit-(f.log.day===farmDay(now)?f.log.boos
 // farm.harvests is the garden score behind every gate. Each crop pays its own
 // points from the catalog, and so does helping a friend.
 export const pointsLeft=(f,goal)=>Math.max(0,goal-f.harvests);
-export const points=n=>n.toLocaleString('vi-VN');
+export const points=money;
 export const pointsText=(f,goal)=>'Thêm '+points(pointsLeft(f,goal))+' điểm vườn';
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
@@ -168,6 +169,8 @@ export function routeSeconds(seconds,skill){
  const pct=skill?.kind==='expedition'?skill.value:0;
  return Math.max(20,Math.ceil(seconds*(100-pct)/100))
 }
+// A bigger order takes longer to grow, so its gold follows its stars.
+export const orderGold=stars=>trade.order+trade.orderStar*stars;
 export const orderStars=(base,skill)=>base+(skill?.kind==='order'?skill.value:0);
 export const routeStars=(route,level,skill)=>route.stars+Math.floor(level/2)+(skill?.kind==='expedition'?skill.extra:0);
 export const pressSeconds=f=>{
@@ -516,7 +519,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   for(const [i,n] of uses)farm.stock[i]-=n;
   return true
  }
- let earned=0;
+ let earned=0,orderSize=0;
  const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index};
  if(action==='tutorial'){
   if(farm.tutorial)return false;
@@ -793,7 +796,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.harvests<gates.deliver)return false;
   const order=orders(farm)[index];
   if(!order||!spend(order[1]))return false;
-  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+trade.order;record('delivered')
+  farm.stars+=orderStars(order[2],helperSkill);user.coins=(user.coins||0)+orderGold(order[2]);orderSize=order[2];record('delivered')
  }else if(action==='upgrade'||action==='oven'){
   const barn=action==='upgrade',cost=barn?costOfBarn(farm):costOfOven(farm);
   if(farm.stars<cost||(barn?farm.barn>=6:farm.oven>=3))return false;
@@ -902,7 +905,7 @@ function applyStep(user,farm,id,action,index,crop,now){
  else if(action==='mill'||action==='take')lifeTask(user,'mill');
  else if(action==='meal'||action==='feed'||action==='feedOne'||action==='treat'||action==='snack')lifeTask(user,'petMeal');
  else if(action==='gather'||action==='gatherAll'||action==='return')lifeTask(user,'islandJob');
- farmExp(user,action,{picked,before:earlier,farm});
+ farmExp(user,action,{picked,earned,stars:orderSize,before:earlier,farm});
  recordStep(user,now,0,id,action,index,crop);
  return true
 }
@@ -948,8 +951,8 @@ function repeat(user,now,run){
 export const dryPots=(f,now)=>f.plots.filter(p=>p&&!p.watered&&p.ready>now).length;
 export const waterAll=(user,id,now=serverNow())=>
  repeat(user,now,(farm,step)=>farm.plots.forEach((_,i)=>step(id,'sprinkle',i)));
-export const millAll=(user,id,crop,keep=0,now=serverNow())=>
- repeat(user,now,(farm,step)=>{while(farm.stock[crop]-crops[crop].mill>=keep&&step(id,'mill',crop));});
+export const millAll=(user,id,crop,keep=0,now=serverNow(),most=Infinity)=>
+ repeat(user,now,(farm,step)=>{for(let n=0;n<most&&farm.stock[crop]-crops[crop].mill>=keep&&step(id,'mill',crop);)n++});
 export const claimAll=(user,id,now=serverNow())=>
  repeat(user,now,(farm,step,at)=>tasks(farm,at,aquarium(user.aquarium,at))
   .forEach((t,i)=>{if(!t.claimed&&t.value>=t.goal)step(id,'claim',i)}));

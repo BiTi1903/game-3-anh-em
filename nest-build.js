@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=ce7ca418d6b0';
-import {kit,shade} from './nest-kit.js?v=ce7ca418d6b0';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=ce7ca418d6b0';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=ce7ca418d6b0';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=ce7ca418d6b0';
-import {dress} from './nest-paint.js?v=ce7ca418d6b0';
+import * as T from './three.module.min.js?v=34b4151982dd';
+import {kit,shade} from './nest-kit.js?v=34b4151982dd';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=34b4151982dd';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=34b4151982dd';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=34b4151982dd';
+import {dress} from './nest-paint.js?v=34b4151982dd';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -106,6 +106,18 @@ export function doorLeaf(o){
  const made=k.finish(false);leaves.set(o,made);return made
 }
 
+// Hand the finished shapes and the tiled skins of one part over to the scene.
+const solidOnly=key=>key==='solid';
+function addShapes(out,k,paint,casts=()=>true){
+ for(const [key,g] of Object.entries(k.finish(false))){
+  const m=new T.Mesh(g,paint[key]);m.castShadow=casts(key);m.receiveShadow=true;out.add(m)
+ }
+}
+function addMeshes(out,all,k,{low,paint,casts}){
+ all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
+ addShapes(out,k,paint,casts)
+}
+
 // ---- Walls -----------------------------------------------------------------
 // `tall(w)` says which walls stand at full height in the current view.
 export function buildWalls(home,f,rooms,{tall,paint,low}){
@@ -149,8 +161,7 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
    hinge.userData={wall:w,rest:ry,swing:0};out.add(hinge);doors.push(hinge)
   }
  }
- all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
- for(const [key,g] of Object.entries(k.finish(false))){const m=new T.Mesh(g,paint[key]);m.castShadow=key==='solid';m.receiveShadow=true;out.add(m)}
+ addMeshes(out,all,k,{low,paint,casts:solidOnly});
  out.userData.doors=doors;out.userData.tiles=tiles;return out
 }
 
@@ -167,8 +178,7 @@ export function buildFloor(home,f,{low,paint}){
    const w=dx?.05:1,d=dz?.05:1;k.box(x+.5+dx*.485,-deep,z+.5+dz*.485,w,deep+.004,d,up?trim:0xd9d0c0,.012)
   }
  }
- all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
- for(const [key,g] of Object.entries(k.finish(false))){const m=new T.Mesh(g,paint[key]);m.castShadow=m.receiveShadow=true;out.add(m)}
+ addMeshes(out,all,k,{low,paint});
  return out
 }
 
@@ -395,8 +405,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
   }
   if((form==='steep'||form==='dome'||form==='curve')&&!look){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}
  }
- all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
- for(const [key,g] of Object.entries(k.finish(false))){const m=new T.Mesh(g,paint[key]);m.castShadow=m.receiveShadow=true;out.add(m)}
+ addMeshes(out,all,k,{low,paint});
  return out
 }
 
@@ -425,7 +434,7 @@ export function buildIsland(home,level,{low,paint}){
  // The jetty where guests step off a cloud.
  for(let i=0;i<4;i++)k.box(0,-.09,Z-.2+i*.32,1.7,.07,.28,[0xc08d58,'wood'],.014);
  for(const s of [-1,1]){k.rod(s*.86,-.5,Z+.8,s*.86,.72,Z+.8,.05,[0x9a6b45,'wood']);k.rod(s*.86,-.2,Z-.24,s*.86,.72,Z-.24,.05,[0x9a6b45,'wood']);k.tube([[s*.86,.6,Z-.24],[s*.86,.5,Z+.28],[s*.86,.6,Z+.8]],.018,0xf0dfb8,{steps:8});k.ball(s*.86,.76,Z+.8,.075,.075,.075,[0xffdf8a,'glow'],10)}
- for(const [key,q] of Object.entries(k.finish(false))){const m=new T.Mesh(q,paint[key]);m.receiveShadow=true;m.castShadow=key==='solid';out.add(m)}
+ addShapes(out,k,paint,solidOnly);
  return out
 }
 const rocks={};

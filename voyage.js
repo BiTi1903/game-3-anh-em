@@ -1,7 +1,7 @@
-import {hasCoreLook} from './outfit-sets.js?v=ce7ca418d6b0';
-import {festival} from './festival.js?v=ce7ca418d6b0';
-import {gala} from './gala.js?v=ce7ca418d6b0';
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
+import {hasCoreLook} from './outfit-sets.js?v=34b4151982dd';
+import {festival} from './festival.js?v=34b4151982dd';
+import {gala} from './gala.js?v=34b4151982dd';
+import {atelier} from './atelier.js?v=34b4151982dd';
 
 // Runs in steps, one per garment, see chefSteps.
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
@@ -48,7 +48,7 @@ export function* voyage(look,body,head,limbs,kit,motion){
    if(boy||cut===5){
     for(const s of sides){
      const leg=limbs[s===1?2:0];
-     tailor.sew(leg,woven,[[-.31,.094],[-.24,.113],[-.126,cut===1?.181:.137],[.027,.133]]);
+     tailor.sew(leg,woven,[[-.31,.094],[-.24,.113],[-.126,cut===1?.2:.137],[.027,.133]]);
      cyl(leg,0,-.243,0,.125,.044,edge);
      box(leg,s*.108,-.119,.089,.081,.104,.063,accent,.012)
     }
@@ -58,8 +58,9 @@ export function* voyage(look,body,head,limbs,kit,motion){
     }
    }else{
     const y=[.117,.208,.18,.098,.224][cut],r=[.458,.401,.495,.479,.459][cut];
-    tailor.skirt(body,woven,edge,.552,y,r,12);
-    if(cut===3)for(let i=1;i<=3;i++)tailor.skirt(body,i%2?cloth:edge,accent,.565+i*.002,y+i*.093,r-.019*i,12);
+    tailor.skirt(body,woven,edge,.552,y,r,12,cut===3&&'mermaid');
+    // Flamenco ruffles climb from the hem to the knee.
+    if(cut===3)for(let i=1;i<=3;i++)tailor.sew(body,i%2?cloth:edge,[[y+i*.06-.022,r-.036*i+.004,(r-.036*i)*.9,0,.024],[y+i*.06+.012,r-.036*i-.022,(r-.036*i)*.9-.024,0,.016],[y+i*.06+.05,.31-.006*i,.28-.006*i,0,.006]],12);
     for(let j=0;j<12;j++){
      const a=PI*j/6,p=group(body,(r+.005)*sin(a),y+.067,(r*.9+.005)*cos(a));p.rotation.y=a;
      if(cut===2)flower(p,0,0,0,j%2?edge:accent,.05);

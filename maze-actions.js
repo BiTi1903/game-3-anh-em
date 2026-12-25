@@ -1,5 +1,6 @@
-import * as T from './three.module.min.js?v=ce7ca418d6b0';
-import {cleanPaint,vanishMs,maze} from './garden.js?v=ce7ca418d6b0';
+import * as T from './three.module.min.js?v=34b4151982dd';
+import {cleanPaint,vanishMs,maze} from './garden.js?v=34b4151982dd';
+import {decimal} from './format.js?v=34b4151982dd';
 
 const palette=['#fff483','#77ffe0','#ff92b8','#e5aaff','#fffef6'];
 const inkNames=['Vàng','Ngọc','Hồng','Tím','Trắng'];
@@ -131,7 +132,7 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   const tired=!!jab&&now<jab.at+1050;
   if(hide.disabled!==(left>0))hide.disabled=left>0;
   if(hit.disabled!==tired)hit.disabled=tired;
-  const cooldown=tired?'Hồi '+(Math.ceil((jab.at+1050-now)/100)/10).toFixed(1)+'s':'Đấm';
+  const cooldown=tired?'Hồi '+decimal(Math.ceil((jab.at+1050-now)/100)/10)+'s':'Đấm';
   if(hit.lastElementChild.textContent!==cooldown)hit.lastElementChild.textContent=cooldown;
   const dim=unseen&&playing;
   haze.toggleAttribute('hidden',!dim);

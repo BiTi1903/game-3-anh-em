@@ -1,26 +1,26 @@
-import {inherited} from './pet-traits.js?v=ce7ca418d6b0';
-import {brilliantCut} from './gem-cut.js?v=ce7ca418d6b0';
-import {sculpted} from './sculpt.js?v=ce7ca418d6b0';
-import {armSkin,legSkin} from './figure.js?v=ce7ca418d6b0';
-import {hairOf,shirtOf} from './garment-colors.js?v=ce7ca418d6b0';
-import {tailoring} from './tailoring.js?v=ce7ca418d6b0';
-import {atelier} from './atelier.js?v=ce7ca418d6b0';
-import {meshBatch} from './mesh-batch.js?v=ce7ca418d6b0';
-import {avatarDetail} from './avatar-detail.js?v=ce7ca418d6b0';
-import {fabricStore} from './fabric.js?v=ce7ca418d6b0';
-import {hairLocks} from './runway.js?v=ce7ca418d6b0';
-import {gait} from './locomotion.js?v=ce7ca418d6b0';
-import {makePet,animatePet,petGrowth} from './pets.js?v=ce7ca418d6b0';
-import {velvet,plush,satin} from './pet-look.js?v=ce7ca418d6b0';
-import {opal} from './pet-aura.js?v=ce7ca418d6b0';
-import {petGrade} from './pet-traits.js?v=ce7ca418d6b0';
-import {sparkles} from './sparkle.js?v=ce7ca418d6b0';
-import {adorn} from './finery.js?v=ce7ca418d6b0';
-import {eyes,makeup,skinOf,lookFor} from './closet.js?v=ce7ca418d6b0';
-import * as T from './three.module.min.js?v=ce7ca418d6b0';
-import {RoundedBoxGeometry} from './rounded.js?v=ce7ca418d6b0';
-import {thumb} from './food-art.js?v=ce7ca418d6b0';
-import {mealModel} from './meal-model.js?v=ce7ca418d6b0';
+import {inherited} from './pet-traits.js?v=34b4151982dd';
+import {brilliantCut} from './gem-cut.js?v=34b4151982dd';
+import {sculpted} from './sculpt.js?v=34b4151982dd';
+import {armSkin,legSkin} from './figure.js?v=34b4151982dd';
+import {hairOf,shirtOf} from './garment-colors.js?v=34b4151982dd';
+import {tailoring} from './tailoring.js?v=34b4151982dd';
+import {atelier} from './atelier.js?v=34b4151982dd';
+import {meshBatch} from './mesh-batch.js?v=34b4151982dd';
+import {avatarDetail} from './avatar-detail.js?v=34b4151982dd';
+import {fabricStore} from './fabric.js?v=34b4151982dd';
+import {hairLocks} from './runway.js?v=34b4151982dd';
+import {gait} from './locomotion.js?v=34b4151982dd';
+import {makePet,animatePet,petGrowth} from './pets.js?v=34b4151982dd';
+import {velvet,plush,satin} from './pet-look.js?v=34b4151982dd';
+import {opal} from './pet-aura.js?v=34b4151982dd';
+import {petGrade} from './pet-traits.js?v=34b4151982dd';
+import {sparkles} from './sparkle.js?v=34b4151982dd';
+import {adorn} from './finery.js?v=34b4151982dd';
+import {eyes,makeup,skinOf,lookFor} from './closet.js?v=34b4151982dd';
+import * as T from './three.module.min.js?v=34b4151982dd';
+import {RoundedBoxGeometry} from './rounded.js?v=34b4151982dd';
+import {thumb} from './food-art.js?v=34b4151982dd';
+import {mealModel} from './meal-model.js?v=34b4151982dd';
 export const pi=Math.PI;
 // Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
 const smoother=new Set(['cheeks','curl','cascade','flight']);
@@ -60,7 +60,8 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
   const m=mesh(p,geo('b'+seg,()=>new T.SphereGeometry(1,seg,Math.max(distant?3:detail||compact?4:8,seg*.7|0))),c,x,y,z);m.scale.set(a,b,d);return m
  }
  function ring(p,x,y,z,r,t,c,flat=false,n=32){
-  if(detail)n=Math.min(n,r>.16?detail.edge:detail.smallEdge);
+  // A thin hoop as wide as the head shows its corners long before a band does.
+  if(detail)n=Math.min(n,r>.33&&t<.03&&!flat?detail.edge*2:r>.16?detail.edge:detail.smallEdge);
   else if(compact)n=Math.min(n,distant?9:14);
   const m=mesh(p,geo('r'+n+'-'+(t/r),()=>new T.TorusGeometry(1,t/r,detail||compact?4:8,n)),c,x,y,z);
   m.scale.setScalar(r);if(flat)m.rotation.x=-pi/2;return m
@@ -442,9 +443,23 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
    ball(top,0,.395,-.457,.158,.163,.16,color)
   }
   const lids=group(top,0,-.044,0);
+  // Features are modelled on a flat plane. Lay them on the round face, or their
+  // outer ends stand off it when the head is seen from the side.
+  const hug=(from,x,y,z,turn,tilt,flat)=>{
+   const lean=new T.Quaternion().setFromEuler(new T.Euler(tilt,turn,0));
+   for(const part of top.children.slice(from)){
+    if(Math.abs(part.position.x-x)>.1||part.position.z>.5)continue;
+    part.position.set(part.position.x-x,part.position.y-y,(part.position.z-z)*flat).applyQuaternion(lean);
+    part.position.x+=x;part.position.y+=y;part.position.z+=z;
+    part.quaternion.premultiply(lean);
+    if(!tilt)part.scale.z*=flat
+   }
+  };
   const eyeGlow=new T.Color(eyes[iris]||0x783f25).lerp(new T.Color(0xffc982),.47);
+  // Closed or drawn eyes stay still, the others blink.
+  const wink=u=>[6,14,15,17,18].includes(expression)||[2,4].includes(expression)&&u===1;
   for(const u of [-1,1]){
-   const x=u*.155,eyec=iris?eyes[iris]:0x633738;
+   const x=u*.155,eyec=iris?eyes[iris]:0x633738,first=top.children.length;
    if(expression===14)mesh(top,new T.TorusGeometry(.052,.011,8,18,pi),espresso,x,-.023,.457).rotation.z=pi;
    else if(expression===17){
     ball(top,x,-.043,.446,.08,.083,.025,ivory);
@@ -452,9 +467,8 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
      const t=i*.5;
      orb(top,x+.0054*t*Math.sin(t),-.043+.0054*t*Math.cos(t),.47,.011,espresso)
     }
-   }else if(eyesKind===3||[6,15,18].includes(expression)||([2,4].includes(expression)&&u===1))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
+   }else if(eyesKind===3||wink(u))mesh(top,new T.TorusGeometry(.053,.012,8,16,pi),espresso,x,-.056,.446);
    else{
-    const start=top.children.length;
     const sy=eyesKind===2?.068:eyesKind===4?.037:eyesKind===5?.107:.094;
     ball(top,x,-.044,.425,.081,sy+.006,.029,ivory,22);
     if(!hero&&eyesKind!==4)ball(top,x+u*.063,-.038+sy*.61,.437,.024,.008,.009,espresso,10).rotation.z=u*.55;
@@ -467,11 +481,14 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
     star(top,x+.023,-.046-sy*.26,.476,.013,0xfffcee);
     if(!hero&&eyesKind!==4)ball(top,x+u*.066,-.042+sy*.37,.442,.018,.006,.007,espresso,8).rotation.z=u*.32;
     if(eyesKind===1||eyesKind===5)orb(top,x+.016,-.042+sy*.15,.476,.01,glow(0xffffff));
-    for(const part of top.children.slice(start)){
-     part.position.y+=.044;lids.add(part)
-    }
    }
+   hug(first,x,-.04,.429,u*.36,0,.62);
+   if(eyesKind!==3&&!wink(u))for(const part of top.children.slice(first)){
+    part.position.y+=.044;lids.add(part)
+   }
+   const brows=top.children.length;
    ball(top,x,.086,.418,.056,.010,.018,0x653938).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.11,0,.4,-.41][brow]||0);
+   hug(brows,x,.086,.411,u*.36,0,.8);
    if(blush<3){
     ball(top,u*.247,-.13,.37,.064,.025,.012,blush===1?0xf2a677:0xf6a99a).rotation.y=u*.57;
     if(blush!==2)for(const d of [-1,1])ball(top,u*(.24+d*.012),-.13,.39-d*.008,.004,.011,.004,0xffdcbe,8).rotation.z=-.42
@@ -540,6 +557,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
   if(clip&&clip<=5)badge(top,.29,.189,.385,.212,['','flower','bow','goldstar','heart','berrybits'][clip]);
   if(nose!==3)ball(top,0,-.093,.465,nose===1?.033:.019,nose===1?.022:.015,.013,nose===2?peach:new T.Color(skin).multiplyScalar(.78));
   const lipstick=lip?(makeup[lip]||espresso):([4,5,12,13,14,15].includes(look[15])?0xff998d:0x813a38);
+  const lips=top.children.length;
   if(expression===12||expression===13){
    mesh(top,new T.TorusGeometry(.046,.012,8,18,pi),espresso,0,-.206,.463);
    if(expression===13)for(const u of [-1,1])ball(top,.223*u,-.144,.367,.091,.063,.046,0xff7670)
@@ -580,6 +598,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
    mesh(top,new T.TorusGeometry(.045,lip?.017:.008,8,22,pi),lipstick,0,-.16,.443).rotation.z=pi;
    if(lip)ball(top,0,-.195,.445,.033,.016,.012,lipstick)
   }
+  if(![3,7,15,16].includes(expression))hug(lips,0,-.166,.443,0,.32,.7);
   if(prank===1){
    for(const u of [-1,1]){
     ring(top,.154*u,-.037,.516,.118,.018,navy);
