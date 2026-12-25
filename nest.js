@@ -1,15 +1,15 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=22e51d991d90';
-import {gameDate} from './clock.js?v=22e51d991d90';
-import {photoURL,releasePhoto} from './photo-export.js?v=22e51d991d90';
-import {petNames} from './pet-names.js?v=22e51d991d90';
-import {items,levels,jobs,nestPay} from './nest-data.js?v=22e51d991d90';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=22e51d991d90';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=22e51d991d90';
-import {ranks,rankOpen} from './nest-vip.js?v=22e51d991d90';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=22e51d991d90';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=22e51d991d90';
-import * as view from './nest-view.js?v=22e51d991d90';
-import {nestScene} from './nest-scene.js?v=22e51d991d90';
+import {knownFriends,rememberFriend} from './known-friends.js?v=d5932cc6884a';
+import {gameDate} from './clock.js?v=d5932cc6884a';
+import {photoURL,releasePhoto} from './photo-export.js?v=d5932cc6884a';
+import {petNames} from './pet-names.js?v=d5932cc6884a';
+import {items,levels,jobs,nestPay} from './nest-data.js?v=d5932cc6884a';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey} from './nest-rules.js?v=d5932cc6884a';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft} from './nest-orders.js?v=d5932cc6884a';
+import {ranks,rankOpen} from './nest-vip.js?v=d5932cc6884a';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=d5932cc6884a';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=d5932cc6884a';
+import * as view from './nest-view.js?v=d5932cc6884a';
+import {nestScene} from './nest-scene.js?v=d5932cc6884a';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;

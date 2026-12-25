@@ -1,9 +1,12 @@
-import {art,farmIcon} from './farm-art.js?v=22e51d991d90';
-import {button} from './farm-controls.js?v=22e51d991d90';
-import {work} from './farm-numbers.js?v=22e51d991d90';
-import {petNames} from './pet-names.js?v=22e51d991d90';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,bondStep,awakenCost,heldFood,larder,points,homeFor} from './farm.js?v=22e51d991d90';
-import {trialProgress} from './pet-trials.js?v=22e51d991d90';
+import {art,farmIcon} from './farm-art.js?v=d5932cc6884a';
+import {button,span} from './farm-controls.js?v=d5932cc6884a';
+import {legend} from './legend.js?v=d5932cc6884a';
+import {versus} from './versus.js?v=d5932cc6884a';
+import {work} from './farm-numbers.js?v=d5932cc6884a';
+import {petNames} from './pet-names.js?v=d5932cc6884a';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,helping,bondStep,awakenCost,heldFood,larder,millRate,points,pointsText,seedCost,syrupFood,homeFor} from './farm.js?v=d5932cc6884a';
+import {trialProgress} from './pet-trials.js?v=d5932cc6884a';
+import {mystery} from './mystery-egg.js?v=d5932cc6884a';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};
@@ -15,7 +18,7 @@ const shortcuts={seeds:'seedGuide'};
 // Every word of the pet islands that a new player has to guess at. The numbers
 // come from the rules, so they follow a change made on the admin page. A way
 // is [title, detail, destination]. Destinations are handled in pet-farm.js.
-export function glossary(f,open){
+function entries(f){
  const relicRoute=routes[2],firstRank=lodging.stars.findIndex(n=>n>0);
  const trade=kind=>foodTrades.filter(t=>t.kind===kind).map(t=>['Đổi phần ăn',t.food+' phần ăn đổi '+t.label.replace('+',''),'mill']);
  // Lower grades hatch without parents now, so name the pets that cannot turn.
@@ -39,6 +42,10 @@ export function glossary(f,open){
    ['Cách kiếm','Mỗi chuyến thám hiểm '+relicRoute.name+' mang về 1 quả. Pet cần cấp '+relicRoute.level+'.','trips'],
    ['Cách dùng 1','Mở hồ sơ Pet, bấm ✦ Ánh kim để đổi 1 quả thay cho '+gilding.shards+' mảnh.'],
    ['Cách dùng 2','Để dành khi ấp trứng. Tỉ lệ nở ra Pet Ánh kim tăng từ '+gilding.chance+'% lên '+gilding.relicChance+'%. Chỉ mất trứng khi nở ra Ánh kim.']]},
+  {name:'Trứng bí ẩn',icon:'<img class="illustration goldEgg" src="art/mystery-egg.webp" alt="">',have:f.mystery?.eggs||0,
+   what:'Mở ra là có ngay một Pet ngẫu nhiên, không cần Pet bố mẹ hay chờ ấp.',ways:[
+   ...(mystery.daily?[['Mua bằng vàng','Mỗi ngày mua được '+mystery.daily+' quả.','eggs']]:[]),
+   ...(mystery.gift?[['Làm nhiệm vụ','Xong '+mystery.missions+' nhiệm vụ trong ngày được tặng '+mystery.gift+' quả.','eggs']]:[])]},
   {name:'Pet Ánh kim',icon:'<i class="glintMark" aria-hidden="true">✦</i>',have:f.variants.length,
    what:'Pet có lông óng ánh, mỗi ca làm việc thêm '+work.gilded+' sao. Mọi Pet nở từ trứng đều hóa được'+(plain.length?', trừ '+plain.join(', '):'')+'.',ways:[
    ['Gom mảnh Ánh kim','Mỗi ca làm việc Pet được 1 mảnh. Đủ '+gilding.shards+' mảnh thì bấm ✦ Ánh kim trong hồ sơ. Mảnh của Pet nào dùng cho Pet đó. Đang có '+glint+' mảnh.','islands'],
@@ -55,11 +62,28 @@ export function glossary(f,open){
    ['Cần có',awakenCost+' sao, '+awakenCrops.map(([i,n])=>n+' '+crops[i].name.toLowerCase()).join(' và ')+'.']]},
   {name:'Bậc Pet',icon:farmIcon(4),what:'Tập sự, Đồng hành, Hộ vệ, Huyền thoại, Thần thoại. Bậc cao thì thưởng cao hơn.',ways:[
    ['Cách lên bậc','Mở hồ sơ Pet, vào Kỹ năng rồi bấm Nâng bậc để xem cần gì.','islands']]}
- ].map(({name,icon,have,what,ways},i)=>'<details name="petWords"'+(i===open?' open':'')+'><summary><span class="wordIcon">'+icon+'</span><span><b>'+name+'</b><small>'+what+'</small></span>'+
-  (have==null?'':'<strong aria-label="Đang có '+have+'">'+have+'</strong>')+'</summary><ul>'+
-  ways.map(([title,detail,to])=>'<li><span><b>'+title+'</b>'+detail+'</span>'+(to?shortcuts[to]?button(shortcuts[to],'Xem ›',1):button('wordGo','Tới ›',wordPlaces.indexOf(to)):'')+'</li>').join('')+'</ul></details>').join('')
+ ]
 }
-export const wordPlaces=['islands','trips','orders','quests','mill'];
+export const glossary=(f,open)=>entries(f).map(({name,icon,have,what,ways},i)=>'<details name="petWords"'+(i===open?' open':'')+'><summary><span class="wordIcon">'+icon+'</span><span><b>'+name+'</b><small>'+what+'</small></span>'+
+  (have==null?'':'<strong aria-label="Đang có '+have+'">'+have+'</strong>')+'</summary><ul>'+
+  ways.map(([title,detail,to])=>'<li><span><b>'+title+'</b>'+detail+'</span>'+(to?shortcuts[to]?button(shortcuts[to],'Xem ›',1):button('wordGo','Tới ›',wordPlaces.indexOf(to)):'')+'</li>').join('')+'</ul></details>').join('');
+// What the pictures of one place mean, for the page behind its "?". A map
+// lists the pictures that are on it, and the crops where they are used.
+const placeWords=[['Sao','Hạt hiếm','Phần ăn'],['Phần ăn','Sao'],['Sao','Ngọc cá','Hạt hiếm'],['Sao','Phần ăn','Hạt hiếm','Trứng bí ẩn','Trứng ánh kim','Thân thiết'],['Sao','Phần ăn']];
+export function placeLegend(f,tab){
+ const known=entries(f).filter(w=>placeWords[tab].includes(w.name)).map(w=>({...w,how:w.ways.map(([title])=>title).join(', ')+'.'}));
+ const extra=[
+  [{icon:farmIcon(0),name:'Điểm vườn',have:points(f.harvests),what:'Mở tầng mây, giống cây, công thức, đơn tàu và trứng Pet. Dùng để mở chứ không bị trừ.',how:'Hái cây chín, tưới giúp bạn bè (+'+points(helping.points)+' mỗi bạn).'}],
+  [{icon:chip('honey'),name:'Mật dâu',have:f.nectar,what:'Thêm vào cám để cá nhả nhiều ngọc hơn. Nấu xong còn được '+syrupFood+' phần ăn.',how:'Ép dâu lấy nước cốt ở Máy ép rồi nấu với cà rốt.'}],
+  [{icon:chip('coin'),name:'Vàng',what:'Mua thời trang và đồ cho nhân vật ở sảnh.',how:'Giao đơn hàng, gửi tàu mây, chơi các trò ở sảnh.'},
+   {icon:'<i class="glintMark" aria-hidden="true">EXP</i>',name:'EXP nhân vật',what:'Lên cấp nhân vật để mở thêm đảo và trạm mới.',how:'Giao đơn hàng, gửi tàu mây, chơi các trò.'}],[],[]
+ ][tab];
+ const plants=crops.map((c,i)=>({c,i})).filter(({c})=>c.need<=Math.max(3,f.harvests*1.5+10)).sort((a,b)=>a.c.need-b.c.need).map(({c,i})=>({icon:art(i),name:c.name,have:tab?f.stock[i]:null,
+  what:'Xay '+millRate(c)+'. Hái được +'+points(c.points)+' điểm vườn. Chín sau '+span(c.seconds*1000)+'.',
+  how:c.need>f.harvests?pointsText(f,c.need)+' để mở.':seedCost(i)?'Gieo ở Vườn, mỗi chậu tốn '+seedCost(i)+' hạt hiếm.':'Gieo miễn phí ở Vườn.'}));
+ return legend([...extra,...known])+(tab===4?'':legend(plants,'Cây trồng'))
+}
+export const wordPlaces=['islands','trips','orders','quests','mill','eggs'];
 
 // The resident that can join an island soonest, and how far the player is. The
 // species stays a secret until its egg hatches.
@@ -71,29 +95,32 @@ function nextResident(f,area){
   ...trialProgress(f,egg.pet).map(t=>t.value+'/'+t.goal+' '+t.label.toLowerCase())];
  return 'Bé kế tiếp: '+(steps.join(' · ')||'ấp được ngay')
 }
-// The upgrade sheet of one island: what it gives now, then what the next level
-// asks for. It says nothing about what later levels hold.
-export function islandSheet(f,area,{rank,top,cost,jobs,residents,rate,most,slots},perk){
- const {cap}=habitats[area],faster=lodging.faster[rank-1];
- const row=(icon,label,value,note='')=>'<li><span class="wordIcon">'+icon+'</span><span><b>'+label+'</b>'+(note?'<small>'+note+'</small>':'')+'</span><strong>'+value+'</strong></li>';
- const now=[
-  rate?row(art('star'),'Đảo sinh sao',rate+' sao / '+spell(lodging.minutes),'Đầy sau '+spell(lodging.minutes*lodging.cycles)+' · Tối đa '+most+' sao'):
-   row(art('star'),'Đảo sinh sao','Chưa có','Nâng đảo để có thêm nguồn sao này'),
-  row(farmIcon(1),'Chỗ xây công trình',slots+' ô'),
-  row(art('food'),'Phần ăn mỗi ca làm','Tối đa '+cap,'Cho mỗi Pet đi làm'),
-  faster?row(farmIcon(4),'Pet làm xong sớm hơn',faster+'%'):'',
-  top&&perk?row(art('egg'),'Quà thêm mỗi ca',perk):''
- ].join('');
+// The upgrade sheet of one island: how it looks and what it gives now beside
+// the next level, then what that level asks for.
+export function islandSheet(f,area,{rank,top,cost,jobs,residents},perks){
+ const label=(icon,text)=>'<i class="wordIcon">'+icon+'</i>'+text;
+ const look=level=>({name:'Cấp '+level,picture:'<img src="art/haven-'+area+'-'+level+'.webp" alt="'+habitats[area].name+' cấp '+level+'">'});
+ const income=level=>lodging.stars[level-1]?lodging.stars[level-1]+' sao / '+spell(lodging.minutes):'Chưa có';
+ const pace=level=>lodging.faster[level-1]?'−'+lodging.faster[level-1]+'%':'Bình thường';
+ const facts=[
+  [label(art('star'),'Đảo sinh sao'),income],
+  [label(art('star'),'Chứa tối đa'),level=>lodging.stars[level-1]*lodging.cycles+' sao'],
+  [label(farmIcon(1),'Ô xây công trình'),level=>lodging.slots[level-1]+' ô'],
+  [label(farmIcon(4),'Thời gian làm việc'),pace],
+  ...(perks&&rank>3?[[label(art('egg'),'Quà thêm mỗi ca'),level=>level===5?perks:'Chưa có']]:[])
+ ];
+ if(top)return '<div class="islandPlan maxed"><section><div class="versus solo"><figure class="now">'+look(rank).picture+'<b>Cấp '+rank+' · Cao nhất</b></figure></div></section><section><ul class="versusRows">'+
+  facts.map(([name,at])=>'<li class="same"><span>'+name+'</span><b>'+at(rank)+'</b></li>').join('')+'</ul></section></div>';
  const need=(have,goal,label,note,to,word)=>{
   const done=have>=goal;
   return '<li class="'+(done?'done':'')+'"><span class="tick" aria-hidden="true">'+(done?'✓':'')+'</span><span><b>'+label+'</b>'+(note&&!done?'<small>'+note+'</small>':'')+'</span>'+
    '<strong>'+Math.min(have,goal)+'/'+goal+'</strong>'+(done||!to?'':button(to[0],word,to[1]))+'</li>'
  };
- return '<div class="islandPlan"><section><h3>Đảo đang có</h3><ul>'+now+'</ul></section><section>'+
-  (top?'<p class="planTop">✦ Đảo đã ở cấp cao nhất</p>':'<h3>Cần có để lên cấp '+(rank+1)+'</h3><ul class="planNeeds">'+
+ return '<div class="islandPlan"><section>'+versus(look(rank),look(rank+1),facts.map(([name,at])=>[name,at(rank),at(rank+1)]))+'</section><section>'+
+  '<h3>Cần có để lên cấp '+(rank+1)+'</h3><ul class="planNeeds">'+
    need(f.layout[area].length,residents,'Pet sống trên đảo',nextResident(f,area),['planEggs',area],'Ấp trứng ›')+
    (jobs?need(f.jobs,jobs,'Ca làm đã xong','Tính chung cả bốn đảo'):'')+
-   need(f.stars,cost,'Sao','',['words',0],'Cách kiếm ›')+'</ul>')+'</section></div>'
+   need(f.stars,cost,'Sao','',['words',0],'Cách kiếm ›')+'</ul></section></div>'
 }
 // Shown once the level is paid for, so the change on the island gets a name.
 const homes=['Cối xay gió','Lâu đài vỏ ốc','Nhà dưới cây lớn','Đài thiên văn'];

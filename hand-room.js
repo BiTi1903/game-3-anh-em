@@ -1,12 +1,12 @@
-import {present} from './frame-meter.js?v=22e51d991d90';
-import {frameBudget} from './frame-budget.js?v=22e51d991d90';
-import {confirmPurchase} from './purchase.js?v=22e51d991d90';
-import * as T from './three.module.min.js?v=22e51d991d90';
-import {rendererFor,software,highRefreshCap} from './render.js?v=22e51d991d90';
-import {hand,animateHand,food} from './pantry-art.js?v=22e51d991d90';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=22e51d991d90';
-import {ic} from './art.js?v=22e51d991d90';
-import {money} from './format.js?v=22e51d991d90';
+import {present} from './frame-meter.js?v=d5932cc6884a';
+import {frameBudget} from './frame-budget.js?v=d5932cc6884a';
+import {confirmPurchase} from './purchase.js?v=d5932cc6884a';
+import * as T from './three.module.min.js?v=d5932cc6884a';
+import {rendererFor,software,highRefreshCap} from './render.js?v=d5932cc6884a';
+import {hand,animateHand,food} from './pantry-art.js?v=d5932cc6884a';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=d5932cc6884a';
+import {ic} from './art.js?v=d5932cc6884a';
+import {money} from './format.js?v=d5932cc6884a';
 
 function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);
@@ -66,11 +66,10 @@ function handStage(canvas,user,tile=false){
   dispose(){disposed=true;cancelAnimationFrame(frame);remove(model);renderer.dispose();renderer.forceContextLoss()}}
 }
 
-export function handRoom({user,quests,panel,close,save,toast,tone,store=false,back}){
+export function handRoom({user,quests,panel,close,save,toast,tone,back}){
  const modal=document.querySelector('#modal'),q=s=>modal.querySelector(s);
  const catalog=handCatalog(user.hero),owned=wornHands(user);
  let slot=0,sample=owned.slice(),x=0,job=0;
- if(store)sample[0]=catalog[0].findIndex(e=>e.price);
  panel('Tay bếp','<section class="handStudio">'+
   '<div class="handMirror"><canvas aria-label="Xoay hai bàn tay 3D"></canvas><span>↔ Kéo để xoay</span><button data-pose>Cầm ly</button></div>'+
   '<div class="handDrawer"><div class="handTabs">'+handTabs.map((t,s)=>'<button data-finger="'+s+'">'+t+'</button>').join('')+'</div>'+
@@ -97,7 +96,7 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
   const grid=q('.handTiles');
   grid.innerHTML=catalog[slot].map((item,n)=>{
    const {owned}=handAccess(user,item);
-   const note=owned?'Đã có':item.price?money(item.price)+' vàng':item.need+' nhiệm vụ';
+   const note=owned?'Đã có':item.price?money(item.price):item.need+' nhiệm vụ';
    return '<button data-sample="'+n+'"><canvas width="140" height="110"></canvas><b>'+item.name+'</b><small>'+
     (owned?ic('check'):item.price?ic('coin'):ic('lock'))+note+'</small></button>'
   }).join('');
@@ -117,15 +116,15 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
  }
  function update(redraw=false){
   const index=sample[slot],item=catalog[slot][index],access=handAccess(user,item);
-  q('.handGold').textContent=user.coins+' vàng';
+  q('.handGold').innerHTML=ic('coin')+money(user.coins);
   if(redraw)tiles();
   stage.fit(sample);
   for(const el of modal.querySelectorAll('[data-finger]'))el.setAttribute('aria-pressed',+el.dataset.finger===slot);
   for(const el of modal.querySelectorAll('[data-sample]'))el.setAttribute('aria-pressed',+el.dataset.sample===index);
   const button=q('[data-equip]');
-  const hint=access.owned?'Đã sở hữu':item.price?user.coins>=item.price?'Thử trước khi mua':'Thiếu '+(item.price-user.coins)+' vàng':'Còn '+access.left+' nhiệm vụ';
-  q('.handFooter output').textContent=item.name+' · '+hint;
-  button.textContent=access.owned?'Đeo ngay':item.price?'Mua · '+item.price+' vàng':'Đang khóa';
+  const hint=access.owned?'Đã sở hữu':item.price?user.coins>=item.price?'Thử trước khi mua':'Thiếu '+ic('coin')+money(item.price-user.coins):'Còn '+access.left+' nhiệm vụ';
+  q('.handFooter output').innerHTML=item.name+' · '+hint;
+  button.innerHTML=access.owned?'Đeo ngay':item.price?'Mua '+ic('coin')+money(item.price):'Đang khóa';
   const short=!access.owned&&(!item.price||user.coins<item.price);
   button.disabled=!quests&&short;
   button.classList.toggle('needGold',short);
@@ -136,7 +135,6 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
   if(btn.hasAttribute('data-finger')){
    tone('finger');
    slot=+btn.dataset.finger;sample=owned.slice();
-   if(store)sample[slot]=catalog[slot].findIndex(e=>e.price);
    update(true);return
   }
   if(btn.hasAttribute('data-sample')){
@@ -149,7 +147,7 @@ export function handRoom({user,quests,panel,close,save,toast,tone,store=false,ba
   const n=sample[slot],item=catalog[slot][n];
   if(!handAccess(user,item).owned){
    if(quests&&(!item.price||user.coins<item.price)){quests();return}
-   if(item.price&&user.coins>=item.price&&!(await confirmPurchase(item.name,item.price,user.coins)))return;
+   if(item.price&&user.coins>=item.price&&!(await confirmPurchase(item.name,item.price)))return;
    if(!purchaseHand(user,slot,n)){toast('Kiếm thêm vàng từ đơn khách, nhiệm vụ, bắn súng hoặc mê cung nhé!');return}
    tone('buy');owned[slot]=n;save();update(true);toast('Đã mua '+item.name+'! Chọn Đeo ngay để dùng.');return
   }

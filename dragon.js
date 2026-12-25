@@ -1,7 +1,7 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=22e51d991d90';
-import {talent} from './pet-traits.js?v=22e51d991d90';
-import {tube,smile,blush,gaze} from './pet-look.js?v=22e51d991d90';
-import {temper} from './pet-motion.js?v=22e51d991d90';
+import {petGrowth,stardust} from './pet-evolution.js?v=d5932cc6884a';
+import {talent} from './pet-traits.js?v=d5932cc6884a';
+import {tube,smile,blush,gaze} from './pet-look.js?v=d5932cc6884a';
+import {temper} from './pet-motion.js?v=d5932cc6884a';
 
 const families={
  6:[0x56cdb6,0x1c7a85,0xe6ffe6,0x9df2ea],

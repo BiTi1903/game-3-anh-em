@@ -1,12 +1,11 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=22e51d991d90';
-import {icon as symbol} from './game-menu.js?v=22e51d991d90';
-import {places} from './places.js?v=22e51d991d90';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=d5932cc6884a';
+import {icon as symbol} from './game-menu.js?v=d5932cc6884a';
+import {places} from './places.js?v=d5932cc6884a';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[
  ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm đảo và trò mới.'],
- ['#menu [data-act=dress]','shirt','Thời trang','Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
- ['#shopGold','extra','Cửa hàng','Thử đồ miễn phí. Dùng vàng mua đồ, làm nhiệm vụ để mở khóa Pet và trang phục.','store'],
+ ['#menu [data-act=dress]','shirt','Thời trang','Thử đồ miễn phí, mua ngay tại chỗ bằng vàng hoặc làm nhiệm vụ để mở. Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
  ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
  ['#hobbies [data-act=farm]','sprout',places.farm,'Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
@@ -25,8 +24,7 @@ export function tour(tone,open=()=>true){
   let n=0;
   function locate(){
    if(!d.open)return;
-   let target=document.querySelector(steps[n][0]);
-   if(target?.id==='shopGold'&&!target.offsetWidth)target=document.querySelector('[data-act=wallet]');
+   const target=document.querySelector(steps[n][0]);
    if(!target?.offsetWidth){spot.hidden=true;return}
    spot.hidden=false;
    const r=target.getBoundingClientRect();

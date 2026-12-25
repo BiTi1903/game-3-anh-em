@@ -1,22 +1,23 @@
-import {serverNow,actionTime} from './clock.js?v=22e51d991d90';
-import {companionPath} from './companion.js?v=22e51d991d90';
-import {trialProgress} from './pet-trials.js?v=22e51d991d90';
-import {outing} from './island-games.js?v=22e51d991d90';
-import {lifeTask} from './growth.js?v=22e51d991d90';
-import {farmExp} from './experience.js?v=22e51d991d90';
-import {recordStep,drawFor} from './activity.js?v=22e51d991d90';
-import {eggs,parentsNeeded,traits,talent,petDiet,petSkill} from './pet-traits.js?v=22e51d991d90';
-import {foodRule} from './fish-food.js?v=22e51d991d90';
-import {shareMeals} from './meal-plan.js?v=22e51d991d90';
+import {serverNow,actionTime} from './clock.js?v=d5932cc6884a';
+import {companionPath} from './companion.js?v=d5932cc6884a';
+import {trialProgress} from './pet-trials.js?v=d5932cc6884a';
+import {outing} from './island-games.js?v=d5932cc6884a';
+import {lifeTask} from './growth.js?v=d5932cc6884a';
+import {farmExp} from './experience.js?v=d5932cc6884a';
+import {recordStep,drawFor} from './activity.js?v=d5932cc6884a';
+import {eggs,parentsNeeded,traits,talent,petDiet,petSkill,petGrades} from './pet-traits.js?v=d5932cc6884a';
+import {foodRule} from './fish-food.js?v=d5932cc6884a';
+import {shareMeals} from './meal-plan.js?v=d5932cc6884a';
+import {mystery,rollEgg,eggsLeft,giftTaken,giftReady,unmet} from './mystery-egg.js?v=d5932cc6884a';
 
-import {aquarium} from './aquarium.js?v=22e51d991d90';
-import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=22e51d991d90';
-import {numbers,table,derive} from './numbers.js?v=22e51d991d90';
-import {money} from './format.js?v=22e51d991d90';
+import {aquarium} from './aquarium.js?v=d5932cc6884a';
+import {catalog,gates,gardenLevels,gardenScore,helping,scoreRule,seeding,seedPrice} from './farm-catalog.js?v=d5932cc6884a';
+import {numbers,table,derive} from './numbers.js?v=d5932cc6884a';
+import {money} from './format.js?v=d5932cc6884a';
 import {store,oven,press,trade,requests,freight,grow,research,rare,perks,speedups,boosts,foodTrades,land,story,daily,milestones,
- growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=22e51d991d90';
+ growth,levels,friendship,routes,habitats,work,mastery,builds,perkMinutes} from './farm-numbers.js?v=d5932cc6884a';
 export {eggs,parentsNeeded,gates,gardenLevels,helping,seeding,seedPrice,requests,freight,speedups,foodTrades,levels,routes,habitats};
-export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=22e51d991d90';
+export {store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,builds} from './farm-numbers.js?v=d5932cc6884a';
 export const crops=catalog.crops;
 export const recipes=catalog.recipes;
 export const floors=catalog.floors;
@@ -340,6 +341,7 @@ export function visitor(f,now){
 // Timestamps and ten-minute delivery IDs must not be clipped like inventory.
 const stamp=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const count=n=>Number.isSafeInteger(n)&&n>0?Math.min(999999,n):0;
+const mysteryBox=box=>({eggs:count(box?.eggs),bought:count(box?.bought),gifted:count(box?.gifted),grade:Math.min(petGrades.length-1,count(box?.grade))});
 const flags=(list,max)=>Array.from({length:max},(_,i)=>i).filter(i=>Array.isArray(list)&&list.includes(i));
 const helpKey=/^\d{5}-[0-9a-f]{10}$/;
 export function gardenState(raw={}){
@@ -438,7 +440,7 @@ export function gardenState(raw={}){
  const barn=Math.min(6,count(raw.barn)),kept=raw.foodRule===foodRule;
  const foodBefore=count(kept?raw.foodBefore:raw.food),crumbs=Math.min(perkSeconds-1,count(raw.crumbs));
  const food=Math.min(kept?larder({barn}):restartFood,kept||!harvests?count(raw.food):restartFood),held=kept?count(raw.heldFood):0;
- const log={day:count(raw.log?.day),swaps:Math.min(99,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
+ const log={day:count(raw.log?.day),swaps:Math.min(99,count(raw.log?.swaps)),rain:raw.log?.rain===true,...(count(raw.log?.boosts)?{boosts:Math.min(boostLimit,count(raw.log.boosts))}:{}),...(count(raw.log?.eggs)?{eggs:count(raw.log.eggs)}:{}),...(raw.log?.gift===true?{gift:true}:{}),claimed:flags(raw.log?.claimed,story.length+daily.length)};
  for(const [,key] of daily)log[key]=count(raw.log?.[key]);
  const vault=habitats.map((h,i)=>(Array.isArray(raw.vault?.[i])?raw.vault[i]:[]).slice(0,24)
   .filter(v=>Number.isInteger(v?.kind)&&furnitureCost(v.kind)&&(v.kind||layout[i].includes(v.pet)))
@@ -451,7 +453,7 @@ export function gardenState(raw={}){
   plots,expanded,pots,fed,awakened,improved,builds,mastery,research,affection,variants,preferred,mail,drops:count(raw.drops),
   visitor:stamp(raw.visitor),cargo,cargoCount:count(raw.cargoCount),press,pulp:count(raw.pulp),pressBuilt:raw.pressBuilt===true,pressRank:raw.pressBuilt===true?Math.min(2,count(raw.pressRank)):0,nectar:count(raw.nectar),seeds:count(raw.seeds),relics:count(raw.relics),
   replant:raw.replant!==false,food,foodRule,...(raw.hunger===1?{hunger:1}:{}),...(foodBefore?{foodBefore}:{}),...(held?{heldFood:held}:{}),...(crumbs?{crumbs}:{}),harvests,scoreRule,...(helped.length?{helped}:{}),stock:crops.map((_,i)=>count(raw.stock?.[i])),
-  boosts:speedups.map((_,i)=>count(raw.boosts?.[i])),
+  boosts:speedups.map((_,i)=>count(raw.boosts?.[i])),...(raw.mystery?{mystery:mysteryBox(raw.mystery)}:{}),
   barn,oven:ovenRank,stars:count(raw.stars),delivered:count(raw.delivered),queue,nest,hatched,trip,homes,layout,lodges,
   helper,nursery:2,tutorial:nursery.tutorial===true,
   trips:count(raw.trips),cooked:count(raw.cooked),claimed:flags(raw.claimed,story.length+daily.length+milestones.length).filter(i=>i<story.length||i>=story.length+daily.length),log}
@@ -520,7 +522,7 @@ function applyStep(user,farm,id,action,index,crop,now){
   return true
  }
  let earned=0,orderSize=0;
- const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index};
+ const picked=[],earlier={cooked:farm.cooked,jobs:farm.jobs,cargoCount:farm.cargoCount,route:farm.trip?.index,pets:farm.hatched.length};
  if(action==='tutorial'){
   if(farm.tutorial)return false;
   farm.tutorial=true
@@ -807,16 +809,27 @@ function applyStep(user,farm,id,action,index,crop,now){
   farm.stars-=egg.stars;farm.nest={index,ready:now+egg.seconds*1000}
  }else if(action==='hatch'){
   if(!farm.nest||farm.nest.ready>now)return false;
-  const pet=eggs[farm.nest.index].pet;
-  // Lower grades hatch without their parents. Only those at home count.
-  const parents=eggs[farm.nest.index].parents.filter(owns);
-  // The closer parent passes down colour and one work speciality.
-  if(parents.length)farm.kin[pet]=parents.reduce((a,b)=>farm.affection[a]>=farm.affection[b]?a:b);
-  if(parents.length&&random()<(farm.relics?gilding.relicChance:gilding.chance)/100){
-   farm.variants.push(pet);if(farm.relics)farm.relics--
+  welcome(eggs[farm.nest.index],true);farm.nest=null
+ }else if(action==='buyEgg'){
+  if(!farm.hatched.length||!eggsLeft(farm,farmDay(now))||!unmet(farm).length)return false;
+  // The replay on the server has no purse. It checks the gold with the balance.
+  if(user.look){
+   if((user.coins||0)<mystery.price)return false;
+   user.coins-=mystery.price
   }
-  farm.adopted[pet]=now;farm.games[pet]=[0,0,0,0,now+petHunger.start*hourMs];
-  farm.hatched.push(pet);if(!farm.preferred)farm.preferred=pet;farm.nest=null
+  const box=farm.mystery=mysteryBox(farm.mystery);
+  box.eggs++;box.bought++;farm.log.eggs=(farm.log.eggs||0)+1
+ }else if(action==='questEgg'){
+  if(!farm.hatched.length||!mystery.gift||giftTaken(farm,farmDay(now))||user.look&&!giftReady(user,farmDay(now)))return false;
+  const box=farm.mystery=mysteryBox(farm.mystery);
+  box.eggs+=mystery.gift;box.gifted++;farm.log.gift=true
+ }else if(action==='openEgg'){
+  const box=farm.mystery;
+  if(!farm.hatched.length||!box?.eggs)return false;
+  const {grade,pet}=rollEgg(farm,random);
+  box.eggs--;box.grade=grade;
+  // A grade without a new pet pays stars. The golden relic waits for the nest.
+  if(pet)welcome(eggs.find(e=>e.pet===pet),false);else farm.stars+=mystery.again[grade]
  }else if(action==='buildIsland'||action==='pickup'){
   if(!habitats[index])return false;
   const {stars,rank,cost,canUpgrade}=islandStatus(farm,index,now);
@@ -875,6 +888,17 @@ function applyStep(user,farm,id,action,index,crop,now){
   if(farm.trip.index===2)farm.relics++;
   farm.trip=null;record('trips')
  }else return false;
+ function welcome({pet,parents},relic){
+  // Lower grades hatch without their parents. Only those at home count.
+  const family=parents.filter(owns),golden=relic&&farm.relics;
+  // The closer parent passes down colour and one work speciality.
+  if(family.length)farm.kin[pet]=family.reduce((a,b)=>farm.affection[a]>=farm.affection[b]?a:b);
+  if(family.length&&random()<(golden?gilding.relicChance:gilding.chance)/100){
+   farm.variants.push(pet);if(golden)farm.relics--
+  }
+  farm.adopted[pet]=now;farm.games[pet]=[0,0,0,0,now+petHunger.start*hourMs];
+  farm.hatched.push(pet);if(!farm.preferred)farm.preferred=pet
+ }
  function harvest({i,amount}){
   const p=farm.plots[i];
   const floor=tierOf(farm,i);picked.push(crops[p.crop].seconds);earned+=crops[p.crop].points;

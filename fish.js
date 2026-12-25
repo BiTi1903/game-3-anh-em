@@ -1,28 +1,30 @@
-export {warmSchool} from './school-cache.js?v=22e51d991d90';
-import {tankPlan} from './reef-numbers.js?v=22e51d991d90';
-import {serverNow} from './clock.js?v=22e51d991d90';
-import {places} from './places.js?v=22e51d991d90';
-import {amount} from './resources.js?v=22e51d991d90';
-import {money} from './format.js?v=22e51d991d90';
-import {reefGlass} from './reef-care.js?v=22e51d991d90';
-import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=22e51d991d90';
-import {isOpen,lockText} from './journey.js?v=22e51d991d90';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=22e51d991d90';
-import {gradeName} from './grade-name.js?v=22e51d991d90';
-import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=22e51d991d90';
-import {changeSeason,fishAction} from './world.js?v=22e51d991d90';
+export {warmSchool} from './school-cache.js?v=d5932cc6884a';
+import {tankPlan} from './reef-numbers.js?v=d5932cc6884a';
+import {serverNow} from './clock.js?v=d5932cc6884a';
+import {places} from './places.js?v=d5932cc6884a';
+import {amount,withIcons,writeLine,giftIcon} from './resources.js?v=d5932cc6884a';
+import {legend} from './legend.js?v=d5932cc6884a';
+import {versus} from './versus.js?v=d5932cc6884a';
+import {money} from './format.js?v=d5932cc6884a';
+import {reefGlass} from './reef-care.js?v=d5932cc6884a';
+import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=d5932cc6884a';
+import {isOpen,lockText} from './journey.js?v=d5932cc6884a';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=d5932cc6884a';
+import {gradeName} from './grade-name.js?v=d5932cc6884a';
+import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=d5932cc6884a';
+import {changeSeason,fishAction} from './world.js?v=d5932cc6884a';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,hunger,hungerStage,fullLeft,lifeLeft,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=22e51d991d90';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=22e51d991d90';
-import {tankView} from './tank-view.js?v=22e51d991d90';
-import {homeGoal} from './home-goal.js?v=22e51d991d90';
-import {petName} from './garden-guide.js?v=22e51d991d90';
-import {petNames} from './pet-names.js?v=22e51d991d90';
-import {sceneSurface} from './scene-surface.js?v=22e51d991d90';
+} from './aquarium.js?v=d5932cc6884a';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=d5932cc6884a';
+import {tankView} from './tank-view.js?v=d5932cc6884a';
+import {homeGoal} from './home-goal.js?v=d5932cc6884a';
+import {petName} from './garden-guide.js?v=d5932cc6884a';
+import {petNames} from './pet-names.js?v=d5932cc6884a';
+import {sceneSurface} from './scene-surface.js?v=d5932cc6884a';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">'+glyph('back')+'Về</button>';
@@ -39,6 +41,7 @@ const longTime=ms=>{const m=Math.ceil(ms/60000);return m<60?m+' phút':Math.floo
 // One bowl per grade, in the colour of the grade.
 const feedType=grade=>'feed'+(grade||'');
 const dishName=(grade,lit)=>gradeName(grade,dishes[grade].name,lit);
+const dishMark=grade=>amount(feedType(grade),'');
 const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].filter(Boolean).join(' ');
 const tips=[
  'Chạm ảnh để chọn cá, số sau dấu # là mã riêng của mỗi con. Thanh xanh là tốt, vàng là cần để ý, đỏ là thấp. Cho ăn đều để cá lên cấp và thân thiết hơn, đủ điều kiện thì nâng bậc để có thêm ngọc mỗi bữa. Bể phụ hiện ra khi bể đầy.',
@@ -50,8 +53,24 @@ const tips=[
  'Phẩm càng cao thì cá no càng lâu, lớn càng nhanh, và cũng khó kiếm hơn. Cám viên tự hồi. Ba phẩm còn lại có từ nhiệm vụ, lặn biển, đổi phần ăn của Đảo Mây hoặc mua bằng ngọc.',
  'Hoàn thành từng việc rồi bấm Nhận để cất cám vào kho. Việc khó hơn thưởng cám phẩm cao hơn, xong cả ba việc có thêm Cám rồng. Lượt lặn được tính khi nhận quà ở Lặn biển. Nhiệm vụ làm mới lúc 0 giờ Việt Nam.'
 ];
-const tipButton=i=>'<button data-reef="tip" aria-label="Cách chơi '+(names[i]||(i===7?'Nhiệm vụ':'Kho cám'))+'" aria-expanded="false" aria-controls="reefTip">'+glyph('help')+'</button>';
-const tipText=i=>'<div id="reefTip" hidden>'+tips[i]+'</div>';
+const tipName=i=>names[i]||(i===7?'Nhiệm vụ':'Kho cám');
+const tipButton=i=>'<button data-reef="tip" data-id="'+i+'" aria-label="Cách chơi '+tipName(i)+'" aria-haspopup="dialog">'+glyph('help')+'</button>';
+// Every way to earn one grade of feed, read from the tables that pay it.
+const feedWays=i=>[...(i?[]:['Tự hồi 1 viên mỗi '+bag.refill+' phút']),...fishTasks.filter(t=>t.grade===i&&t.prize).map(t=>t.name+' được '+t.prize+' viên'),
+ ...(dives[i]&&bag.dive[i]?['Lặn '+dives[i][0]+' được '+bag.dive[i]+' viên']:[]),'mua bằng ngọc',...(dishes[i].garden?['đổi '+dishes[i].garden+' phần ăn lấy 1 viên']:[])].join(', ')+'.';
+// The pictures of the tank, with a name, a use and a source for each.
+const words={
+ pearl:{icon:amount('pearl',''),name:'Ngọc cá',what:'Mua cá, cám và đồ trang trí, nâng bể, nâng bậc cá, xây nhà cho Pet.',how:'Cá no trong bể sạch tự tạo ngọc, chạm con sò để nhận. Mỗi bữa ăn và mỗi chuyến lặn cũng có ngọc.'},
+ shell:{icon:amount('shell',''),name:'Vỏ ốc',what:'Mua các loài cá quý và nâng cá lên bậc cao.',how:'Cho cá đi Lặn biển rồi nhận quà khi cá về.'},
+ food:{icon:amount('food',''),name:'Phần ăn',what:'Đổi lấy cám ở Kho cám.',how:'Xay nông sản ở '+places.farm+', cho Pet làm việc.'},
+ honey:{icon:amount('honey',''),name:'Mật dâu',what:'Trộn vào bữa ăn từ Cám rau trở lên, cá nhả thêm 3 ngọc.',how:'Nấu ở Máy ép trong Xưởng.'},
+ seed:{icon:amount('seed',''),name:'Hạt hiếm',what:'Gieo các giống cây quý ở '+places.farm+'.',how:'Khảo sát đủ lượt một vùng biển.'},
+ water:{icon:amount('water',''),name:'Lượt tưới',what:'Tưới cây ở '+places.farm+' cho chín nhanh hơn.',how:'Khảo sát đủ lượt một vùng biển.'}
+};
+const feedWord=i=>({icon:dishMark(i),name:dishes[i].name,what:'Cá no '+dishes[i].hours+' giờ, lớn thêm '+dishes[i].growth+', thân thiết +'+dishes[i].bond+', ngọc mỗi bữa '+dishes[i].tip+'%.',how:feedWays(i)});
+const feedWords=()=>dishes.map((_,i)=>feedWord(i));
+const tipWords=[()=>[words.pearl,words.shell,...feedWords()],()=>[words.pearl,words.shell],()=>[words.pearl],()=>[words.pearl,words.shell,...feedWords(),words.water,words.seed],
+ ()=>[words.pearl],()=>[words.pearl,words.shell],()=>[...feedWords(),words.pearl,words.food,words.honey],feedWords];
 // Every percentage on this island uses the same three colours.
 const meterLevel=value=>value>=70?'good':value>=35?'fair':'low';
 const fishName=f=>(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1);
@@ -72,8 +91,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    '<svg viewBox="0 0 72 60" aria-hidden="true"><defs><linearGradient id="coralShell" x2="0" y2="1"><stop stop-color="#fff1c9"/><stop offset="1" stop-color="#ed7392"/></linearGradient><radialGradient id="moonPearl" cx=".33" cy=".24" r=".76"><stop stop-color="white"/><stop offset=".5" stop-color="#b7faff"/><stop offset="1" stop-color="#a597fd"/></radialGradient></defs>'+
    '<g class="clamLid"><path d="M35 51Q-2 25 9 19Q9 10 20 11Q26 1 36 7Q46 1 52 11Q63 10 63 19Q74 25 37 51Z" stroke="#fff2df" stroke-width="2" fill="url(#coralShell)"/><path d="M12 20L33 46 22 13M36 9V43M50 13L39 46 60 20" fill="none" stroke="#db788a" stroke-width="2"/></g>'+
    '<ellipse cx="36" cy="43" rx="28" ry="11" fill="#95457b" stroke="#ffe2c3" stroke-width="3"/><circle cx="36" cy="32" r="16" fill="url(#moonPearl)"/><path d="M7 42Q36 57 65 42Q54 70 7 42" fill="url(#coralShell)" stroke="#ffe7c6" stroke-width="2"/></svg><b></b><small hidden></small></button>'+
-  '<footer><div class="reefDepth" hidden>'+['Hàng sau','Ở giữa','Phía trước'].map((name,i)=>btn('depth',name,i-1)).join('')+btn('cancelPlace','Hủy')+'</div><output aria-live="polite"></output><div class="dishPick" role="group" aria-label="Chọn thức ăn" hidden></div><div class="bar"><button data-reef="watch" aria-pressed="false">'+glyph('feed')+'<span>Cho ăn</span></button>'+tool('book','Đàn cá')+tool('shop','Cửa hàng')+tool('decor','Bố trí')+tool('library','Thư viện')+'</div></footer><dialog aria-label="Sổ cá"></dialog></section>';
- const $=q=>root.querySelector(q),book=$('dialog'),surface=sceneSurface($('canvas')),canvas=surface.canvas,spot=$('.feedSpot');
+  '<footer><div class="reefDepth" hidden>'+['Hàng sau','Ở giữa','Phía trước'].map((name,i)=>btn('depth',name,i-1)).join('')+btn('cancelPlace','Hủy')+'</div><output aria-live="polite"></output><div class="dishPick" role="group" aria-label="Chọn thức ăn" hidden></div><div class="bar"><button data-reef="watch" aria-pressed="false">'+glyph('feed')+'<span>Cho ăn</span></button>'+tool('book','Đàn cá')+tool('shop','Cửa hàng')+tool('decor','Bố trí')+tool('library','Thư viện')+'</div></footer><dialog class="reefBook" aria-label="Sổ cá"></dialog><dialog class="reefHelp" id="reefTip" aria-labelledby="reefTipTitle"></dialog></section>';
+ const $=q=>root.querySelector(q),book=$('.reefBook'),help=$('.reefHelp'),surface=sceneSurface($('canvas')),canvas=surface.canvas,spot=$('.feedSpot');
  let watching=true;
  function disarm(){watching=true}
  const observing=()=>watching||display.classList.contains('reefCinema');
@@ -94,13 +113,14 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  const canServe=(i=dish)=>stockOf(tank,i)>0;
  const anyFood=()=>dishes.some((_,i)=>canServe(i));
  // The same four buttons appear above the bar while feeding.
- const dishMenu=()=>dishes.map(({hours},i)=>'<button data-reef="dish" data-id="'+i+'" data-grade="'+i+'" aria-pressed="'+(i===dish)+'" class="'+(canServe(i)?'':'short')+'">'+
-  '<b>'+dishName(i)+'</b><small>No '+hours+' giờ</small><span>'+(canServe(i)?amount(feedType(i),stockOf(tank,i)):'Hết')+'</span></button>').join('');
+ const dishMenu=()=>dishes.map(({hours,name},i)=>'<button data-reef="dish" title="'+name+'" data-id="'+i+'" data-grade="'+i+'" aria-pressed="'+(i===dish)+'" class="'+(canServe(i)?'':'short')+'">'+
+  amount(feedType(i),canServe(i)?'×'+stockOf(tank,i):'Hết')+'<small>No '+hours+' giờ</small></button>').join('');
  function writeAmount(q,type,value,label=false,prefix=''){
   const el=$(q),key=[type,value,label,prefix].join('/');
   if(el.dataset.amount!==key){el.innerHTML=prefix+amount(type,value,label);el.dataset.amount=key}
  }
- function write(q,text){const el=$(q);if(el.textContent!==text)el.textContent=text}
+ const write=(q,text)=>writeLine($(q),text);
+ const paint=html=>{book.innerHTML=withIcons(html)};
  let shown='';
  function say(text){notice=text;until=Date.now()+3100;hud()}
  function timer(action,ready,title){
@@ -134,7 +154,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }
   const {hungry,tired}=schoolStatus(tank);
   // Why pearls come slower, right under the clam that collects them.
-  const slow=!showClam?'':!clearEnough(tank)?'Nước đục · Ngừng ngọc':tired?tired+' cá ngừng nhả ngọc':hungry?'Ngọc chậm':'',why=clam.querySelector('small');
+  const slow=!showClam?'':!clearEnough(tank)?'Nước đục · Ngừng ngọc':tired?tired+' cá đói lả, ngừng nhả':hungry?'Đang chậm':'',why=clam.querySelector('small');
   if(why.hidden===!!slow)why.hidden=!slow;
   if(slow)write('.pearlClam small',slow);
   // The house being saved for, with the way back once the pearls are there.
@@ -154,13 +174,13 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   display.classList.toggle('weakSchool',!!tired);
   const pendingTasks=fishTasks.filter((_,j)=>taskReady(r,j)).length;
   if(lastPendingTasks!==null&&pendingTasks>lastPendingTasks){
-   tone('reward');notice='🎁 Hoàn thành nhiệm vụ cá! Bấm Quà để nhận thưởng.';until=Date.now()+3600
+   tone('reward');notice=giftIcon()+'Hoàn thành nhiệm vụ cá! Bấm Quà để nhận thưởng.';until=Date.now()+3600
   }
   lastPendingTasks=pendingTasks;
   writeAmount('header [data-reef=pantry] small',feedType(dish),stockOf(tank,dish),false);
   const rewards=$('.reefPrizes'),hideRewards=!pendingTasks||placing!=null||display.classList.contains('reefCinema');
   if(rewards.hidden!==hideRewards)rewards.hidden=hideRewards;
-  if(pendingTasks)write('.reefPrizes','🎁 Quà · '+pendingTasks);
+  if(pendingTasks&&+rewards.dataset.count!==pendingTasks){rewards.dataset.count=pendingTasks;rewards.innerHTML=giftIcon()+'Quà · '+pendingTasks}
   $('[data-reef=pantry]').classList.toggle('empty',!anyFood());
   const purity=Math.max(0,Math.round(100-pollution(tank)*20));
   write('.water b','Sạch '+purity+'%');write('.water i',biomes[tank.region]);
@@ -187,16 +207,16 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   }
   const label=observing()?'Chạm cá để chọn, chạm kính để gọi cá lại gần.':feedLabel;
   if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
-  const honey=dish&&syrup&&user.farm?.nectar?' · Kèm 1 mật':'';
+  const honey=dish&&syrup&&user.farm?.nectar?' · Kèm '+amount('honey',1):'';
   const step=!user.hideFishGuide&&!feeding&&!placing&&!display.classList.contains('reefCinema')&&tankStep(tank,access,t);
   // The hand and the line under the tank name the same step. The dish says how
   // long it lasts, so the line has room for the mouths that are left.
   const hint=tank.dirt>=filtration(tank)?'Vuốt vùng đục để cho ăn tiếp':
-   !observing()?!canServe()?'Hết '+dishes[dish].name+' · Chạm kho cám để xem cách kiếm':(hungry?'Còn '+hungry+' cá đói · Chạm nước':'Chạm nước để thả '+dishes[dish].name)+honey:
+   !observing()?!canServe()?'Hết '+dishMark(dish)+' · Chạm kho cám để xem cách kiếm':(hungry?'Còn '+hungry+' cá đói · Chạm nước':'Chạm nước để thả '+dishMark(dish))+honey:
    step?{wipe:'Vuốt vùng đục để lau',shop:'Mở cửa hàng để đón cá thứ hai',feed:'Bấm Cho ăn để bắt đầu'}[step[0]]:
-   tired?tired+' cá đói lả · '+(anyFood()?'Cho ăn ngay':'Hết cám'):
-   !anyFood()?'Hết cám · Chạm kho cám để xem cách kiếm':
-   hungry?hungry+' cá đói · Ngọc còn '+hunger.pearls+'%':
+   tired?tired+' cá đói lả · '+(anyFood()?'Cho ăn ngay':'Hết '+dishMark(0)):
+   !anyFood()?'Hết '+dishMark(0)+' · Chạm kho cám để xem cách kiếm':
+   hungry?hungry+' cá đói · '+amount('pearl','còn '+hunger.pearls+'%'):
    tank.egg&&left(tank.egg.ready)===0?'Trứng đã nở · Đàn cá → Lai tạo':
    tank.dive&&left(tank.dive.ready)===0?'Đã về bến · Lặn biển':
    income.nearFull?'Kho ngọc '+(income.full?'đầy':'sắp đầy'):
@@ -205,7 +225,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   // These lines are all written here, and a fish keeps the colour of its rank.
   const line=placing?'Chạm để đặt '+furniture[placing.type][0]:
    feeding?'Đã cho '+caught+' cá ăn'+(hungry?' · Còn '+hungry+' cá đói':''):Date.now()<until?notice:hint;
-  if(line!==shown){shown=line;$('output').innerHTML=line}
+  if(line!==shown){shown=line;$('output').innerHTML=withIcons(line)}
   if(step?.[0]==='feed'&&watching)coach.show(watch,'Bấm Cho ăn để bắt đầu');
   else if(step)coach.show(step[0]==='wipe'?glass.first():step[0]==='feed'?spot:$('.bar [data-reef='+step[0]+']'),step[1]);
   else coach.clear();
@@ -224,7 +244,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
     '<span class="questCount">'+value+'/'+goal+'</span>';
    const bar=done||ready?'':'<progress value="'+value+'" max="'+goal+'" aria-label="'+name+'"></progress>';
    return '<article data-task="'+j+'" class="'+(done?'collected':ready?'ready':'')+'">'+glyph(['book','clean','map','collect'][j])+
-    '<div class="questInfo"><b>'+name+'</b><small>'+amount(feedType(grade),'+'+prize)+' '+dishName(grade)+'</small>'+bar+'</div>'+action+'</article>'
+    '<div class="questInfo"><b>'+name+'</b><small>'+amount(feedType(grade),'+'+prize)+'</small>'+bar+'</div>'+action+'</article>'
   }).join('')+'</div>'
  }
  // How each grade is earned. Dives name the water that brings it home.
@@ -243,12 +263,12 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  function pantry(prizes=false,fresh=false){
   const r=foodProgress(tank);
   tab=-1;preview=false;
-  book.innerHTML='<div class="reefHead"><h3>'+(prizes?'Nhiệm vụ':'Kho cám')+'</h3>'+btn(prizes?'pantry':'prizes',prizes?'Kho cám':'Nhiệm vụ')+tipButton(prizes?7:6)+closeBook+'</div>'+tipText(prizes?7:6)+
+  paint('<div class="reefHead"><h3>'+(prizes?'Nhiệm vụ':'Kho cám')+'</h3>'+btn(prizes?'pantry':'prizes',prizes?'Kho cám':'Nhiệm vụ')+tipButton(prizes?7:6)+closeBook+'</div>'+
    '<section class="feedSupply'+(prizes?' prizes':'')+'" data-day="'+r.day+'">'+
    (prizes?dailyQuests(r):'<div class="feedBag">'+(fresh?'<p class="feedNews"><b>Cám mới có 4 phẩm</b>Mỗi phẩm no một thời gian riêng. Kho cám bắt đầu lại từ 0, bạn kiếm lại ở từng thẻ bên dưới.</p>':'')+
    '<div class="feedPurse">Đang có '+amount('pearl',tank.pearls,true)+(user.farm?' '+amount('food',gardenFood(),true):'')+'</div>'+
    '<div class="feedCards">'+dishes.map(feedCard).join('')+'</div>'+
-   '<article class="pearlBank"><b>Bể '+(tank.rank+1)+' · Ngọc tích lũy<small></small></b>'+btn('income','Nhận',0,true)+'</article></div>')+'</section>';
+   '<article class="pearlBank"><b>Con sò · Bể cấp '+(tank.rank+1)+'<small></small></b>'+btn('income','Nhận',0,true)+'</article></div>')+'</section>');
   showBook();book.scrollTop=0;tickBook()
  }
  // One short line under each bar says what the number means right now.
@@ -298,7 +318,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    stats.classList.toggle('weakFish',stage>0);
    write('.pearlPace',busy(active)?'Tạm nghỉ khi lặn':stage===2?'Ngừng tạo ngọc, không đi lặn, không ghép đôi':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':(!active.fed||active.fed<active.life?'Sau khi ăn · +'+pearlRate(active):'+'+pearlRate(active,stage))+' ngọc/giờ'+(stage?' · No thì +'+pearlRate(active):''));
    write('.careTip',busy(active)?'Đang lặn':tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':stage===2?'Đói lả · Cho ăn một bữa là khỏe':stage?'Đang đói · Đói lả sau '+longTime(lifeLeft(active)):
-    t?'Ăn '+dishes[dish].name+' được sau '+soon(t):bonus?'Thả thức ăn · +'+bonus+' ngọc':c.health<70||c.joy<50&&tank.dirt?'Vuốt vùng đục để lau':'Sẵn sàng ăn')
+    t?'Ăn được sau '+soon(t):bonus?'Thả thức ăn · +'+bonus+' ngọc':c.health<70||c.joy<50&&tank.dirt?'Vuốt vùng đục để lau':'Sẵn sàng ăn')
   }
   for(const b of book.querySelectorAll('[data-ready]')){
    const n=left(+b.dataset.ready);
@@ -369,7 +389,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   dropped(f,now){
    if(observing())return false;
    if(!canServe()){
-    if(anyFood()){say('Hết '+dishes[dish].name+' · Chọn loại khác');return false}
+    if(anyFood()){say('Hết '+dishMark(dish)+' · Chọn loại khác');return false}
     disarm();reef.finishMeal();pantry();return false
    }
    if(!feeding)earned=caught=0;
@@ -378,7 +398,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    unlock();save();if(+canvas.dataset.focus!==f.key)reef.focusOn(f.key);tone('sow');until=0;hud();return true
   },
   blocked(selected){
-   say(tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':selected&&wait(selected,serverNow(),dish)?'Cá còn no · Ăn '+dishes[dish].name+' được sau '+soon(wait(selected,serverNow(),dish)):'Cả đàn còn no hoặc đang lặn'+(dish<3?' · Cám no lâu hơn thì ăn được sớm hơn':''))
+   say(tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':selected&&wait(selected,serverNow(),dish)?'Cá còn no · Ăn '+dishMark(dish)+' được sau '+soon(wait(selected,serverNow(),dish)):'Cả đàn còn no hoặc đang lặn'+(dish<3?' · Cám no lâu hơn thì ăn được sớm hơn':''))
   },
   eaten(){
    feeding=false;rewardTap();tone('reward');reef.sync();
@@ -536,25 +556,24 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  function wares(id){
   const full=tank.fish.length+Number(!!tank.egg)>=fishLimit(tank),shells=shelf?0:needShells(id);
   const cost=shelf?furniture[id][1]:species[id][1]||5,seen=!!shelf||discovered(tank,id);
-  const price=cost+' ngọc'+(shells?' · '+shells+' vỏ ốc':'');
+  const price=amount('pearl',cost)+(shells?' '+amount('shell',shells):'');
   const block=shelf?tank.decor.length>=12?'Bể đã đủ 12 món':'':full?'Bể đã đầy':tank.shells<shells?'Còn thiếu '+(shells-tank.shells)+' vỏ ốc':'';
   return {seen,price,name:shelf?furniture[id][0]:seen?species[id][0]:'Bí ẩn',
    picture:shelf?'<span class="reefOrnament" style="background-position:'+id%4*100/3+'% '+Math.floor(id/4)*100+'%"></span>':seen?portrait(id):mystery(id),
-   block:block||(tank.pearls<cost?'Còn thiếu '+money(cost-tank.pearls)+' ngọc':''),
-   after:'Sau khi mua còn '+money(tank.pearls-cost)+' ngọc'+(shells?' và '+money(tank.shells-shells)+' vỏ ốc':'')}
+   block:block||(tank.pearls<cost?'Còn thiếu '+money(cost-tank.pearls)+' ngọc':'')}
  }
  // The choice is looked at first, large. Pearls leave the purse only through
  // the one button under the list, which names the fish and its price.
  const picked=[-1,-1];
  function shopFront(){
-  const id=picked[shelf],{name,seen,price,picture,block,after}=wares(id);
-  return '<div class="shopPick"><div class="shopStage'+(seen?'':' unseen')+'">'+picture+'</div><div class="shopBuy"><p role="status"><b>'+(shelf||seen?name:'Loài mới')+'</b><span'+(block?' class="lack"':'')+'>'+(block||after)+'</span></p>'+
+  const id=picked[shelf],{name,seen,price,picture,block}=wares(id);
+  return '<div class="shopPick"><div class="shopStage'+(seen?'':' unseen')+'">'+picture+'</div><div class="shopBuy"><p role="status"><b>'+(shelf||seen?name:'Loài mới')+'</b>'+(block?'<span class="lack">'+block+'</span>':'')+'</p>'+
    btn(shelf?'place':'buy',(shelf?'Chọn chỗ đặt':'Mua '+(seen?name.toLowerCase():'loài bí ẩn'))+' · '+price,id,!!block)+'</div></div>'
  }
  function pickWare(id){
   picked[shelf]=id;
   for(const b of book.querySelectorAll('[data-reef=pick]'))b.setAttribute('aria-pressed',String(+b.dataset.id===id));
-  book.querySelector('.shopPick').outerHTML=shopFront();
+  book.querySelector('.shopPick').outerHTML=withIcons(shopFront());
   guideOffer();images.draw();tone('guide')
  }
  // A new keeper is shown the button that brings the second fish home.
@@ -583,7 +602,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   return '<section class="fishFocus">'+progression(tank,f,btn,preview,free(f),!!(access&2),!!(access&4)&&!levelLock(3),starving&&!preview)+'</section>'+
    '<section class="fishCare'+(starving?' first':'')+'"><div class="vitals">'+[['full','No'],['health','Sức khỏe'],['bond','Thân thiết']].map(([j,s])=>'<div><span>'+s+'</span><b data-vital="'+j+'"></b><small></small></div>').join('')+'</div>'+
    '<div class="fishNow"><b class="careTip"></b><span class="pearlPace"></span></div>'+
-   (starving?btn('feedThis',anyFood()?'Cho cá này ăn ›':'Hết cám · Xem cách kiếm ›',f.key):'')+
+   (starving?btn('feedThis',anyFood()?'Cho cá này ăn ›':'Hết '+dishMark(0)+' · Xem cách kiếm ›',f.key):'')+
    (access&4?row('Bán cá này',canSell(tank,f)?'Nuôi lớn hơn thì giá cao hơn':busy(f)?'Đang đi lặn':'Bể cần còn ít nhất một cá',btn('sell','Bán '+amount('pearl',sellPrice(f)),f.key,!free(f)||!canSell(tank,f))):'')+
    (dish&&user.farm?.nectar?row('Mật','+3 ngọc mỗi bữa từ Cám rau trở lên',btn('syrup',syrup?'Đang bật':'Đang tắt')):'')+
    spareTank(f)+'</section>';
@@ -598,7 +617,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   chip.disabled=true;
   layout.querySelector('.fishFocus').remove();
   layout.querySelector('.fishCare').remove();
-  layout.insertAdjacentHTML('beforeend',fishDetails(f));
+  layout.insertAdjacentHTML('beforeend',withIcons(fishDetails(f)));
   images.draw();tickBook();
   cancelAnimationFrame(alignFrame);
   alignFrame=requestAnimationFrame(()=>{
@@ -648,8 +667,8 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    '<div class="reefPart withAction"><h3>Đồ trang trí · '+tank.decor.length+'/12</h3>'+btn('goDecor','Mua thêm ›')+'</div>'+
    (tank.decor.length?'<p class="reefNote">Thu hồi được hoàn nửa giá.</p>':'<p class="reefNote">Bể chưa có đồ trang trí.</p>')+
    tank.decor.map((d,j)=>row(furniture[d.type][0]+' #'+(j+1),'Cấp '+d.rank+(d.rank===3?' · Tối đa':d.rank===1?' · Thêm lá':' · Thêm pha lê'),
-    '<div class="ornamentTools">'+(d.rank<3?btn('polish','Nâng '+amount('pearl',decorCost(d)),j,tank.pearls<decorCost(d)):'')+btn('move','Dời',j)+btn('remove','Thu +'+amount('pearl',decorRefund(d)),j)+'</div>')).join('');
-  book.innerHTML=head+tipText(i)+body;
+    '<div class="ornamentTools">'+(d.rank<3?btn('polish','Nâng ›',j):'')+btn('move','Dời',j)+btn('remove','Thu +'+amount('pearl',decorRefund(d)),j)+'</div>')).join('');
+  paint(head+body);
   if(i===1&&(levelLock(4)||!(access&8)))lockTool(book.querySelector('[data-reef=shelf][data-id="1"]'),levelLock(4)||reefHints[8]);
   for(const button of book.querySelectorAll('.reefTabs button')){
    const mask=tools[+button.dataset.id];
@@ -698,11 +717,10 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    return
   }
   if(op==='tip'){
-   const note=book.querySelector('#reefTip');
-   note.hidden=!note.hidden;b.setAttribute('aria-expanded',String(!note.hidden));
-   if(!note.hidden)book.scrollTop=0;
-   return
+   help.innerHTML='<div class="reefHead"><h3 id="reefTipTitle">'+tipName(id)+'</h3><button data-reef="tipClose" aria-label="Đóng">'+glyph('close')+'</button></div><p>'+tips[id]+'</p>'+withIcons(legend(tipWords[id]()));
+   help.showModal();help.scrollTop=0;tone('guide');return
   }
+  if(op==='tipClose'){help.close();return}
   if(op==='coach'){user.hideFishGuide=!user.hideFishGuide;save();book.close();return}
   if(op==='watch'){
    if(placing)return;
@@ -774,7 +792,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='pair'){
    if(levelLock(2)){book.close();say(levelLock(2));return}
    if(!(access&16)){
-    book.innerHTML='<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Nuôi hai cá đến cấp 2 để mở Lai tạo. Mỗi cá cần 3 bữa.</p>'+btn('tab','Xem đàn cá');
+    paint('<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Nuôi hai cá đến cấp 2 để mở Lai tạo. Mỗi cá cần 3 bữa.</p>'+btn('tab','Xem đàn cá'));
     return
    }
    target=id;
@@ -824,16 +842,17 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
    const locks=[[2,'Cửa hàng','shop'],[4,'Lặn biển','dive'],[8,'Trang trí','decor'],[16,'Lai tạo','breed']]
     .map(([mask,label,icon])=>[label,icon,levelLock({4:3,8:4,16:2}[mask])||(access&mask?'':reefHints[mask])]).filter(l=>l[2]);
    const step=(icon,title,text,extra='')=>'<section class="reefStep">'+glyph(icon)+'<div><h4>'+title+'</h4><p>'+text+'</p>'+extra+'</div></section>';
-   book.innerHTML='<div class="reefHead"><h3>Cách nuôi cá</h3>'+closeBook+'</div><div class="reefSteps">'+
+   paint('<div class="reefHead"><h3>Cách nuôi cá</h3>'+closeBook+'</div><div class="reefSteps">'+
     step('feed','Cho ăn','Bấm Cho ăn, chọn loại cám rồi chạm nước. Mỗi lần chạm cho một cá ăn. Phẩm cao hơn thì no lâu hơn và khó kiếm hơn.',
-     '<div class="dishHours">'+dishes.map((d,i)=>'<span>'+dishName(i)+'<b>'+d.hours+' giờ</b></span>').join('')+'</div>')+
+     '<div class="dishHours">'+dishes.map((d,i)=>'<span>'+dishMark(i)+dishName(i)+'<b>'+d.hours+' giờ</b></span>').join('')+'</div>')+
     step('collect','Nhận ngọc','Cá còn no và bể sạch từ '+tankPlan.clear+'% sẽ tự tạo ngọc, cá đói tạo ít hơn. Chạm con sò dưới đáy bể để nhận.')+
     step('clean','Lau bể','Vuốt lên vệt đục trên kính cho tới khi nước trong.')+
     step('boost','Nâng bậc','Mỗi 3 bữa cá lên một cấp. Đủ cấp, thân thiết và ngọc thì nâng bậc trong Đàn cá để có thêm ngọc mỗi bữa. Từ bậc 3 cần cả vỏ ốc.')+
     step('book','Khi cá đói','Một bữa của phẩm nào cũng làm cá khỏe lại. Cá không bao giờ mất, không tụt cấp, không giảm thân thiết. Cá trong bể phụ và cá đang lặn không đói.',
      '<ul class="hungerSteps"><li data-stage="0"><b>No</b>Tạo đủ ngọc</li><li data-stage="1"><b>Đói</b>Ngọc còn '+hunger.pearls+'%</li><li data-stage="2"><b>Đói lả</b>Sau '+hunger.weak+' giờ đói. Ngừng ngọc, không đi lặn, không ghép đôi</li></ul>')+'</div>'+
     (!(access&4)?btn('coach',user.hideFishGuide?'Chỉ cho tôi':'Tắt chỉ dẫn'):'')+
-    (locks.length?'<h4 class="lockTitle">Sắp mở</h4>'+locks.map(([label,icon,reason])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+reason+'</p>').join(''):'');
+    (locks.length?'<h4 class="lockTitle">Sắp mở</h4>'+locks.map(([label,icon,reason])=>'<p class="fishGoal"><b>'+glyph(icon)+label+'</b>'+reason+'</p>').join(''):'')+
+    legend([words.pearl,words.shell,...feedWords(),words.honey],'Các icon trong bể'));
    showBook();book.scrollTop=0;return
   }
   if(op==='depth'&&placing){placing.z=id;hud();return}
@@ -861,12 +880,21 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='sell'){
    const f=[...tank.fish,...tank.reserve].find(f=>f.key===id);
    if(!f||!canSell(tank,f)){panel();return}
-   book.innerHTML='<div class="sellFish"><h3>Bán '+fishTitle(f)+'?</h3>'+portrait(f.id,f.form,f.rare,f.mark)+'<p>Cấp '+level(f)+' · '+formName(f.id,f.form)+'. Bán rồi không lấy lại được.</p>'+
-    '<div class="farewell">'+btn('close','Giữ lại')+btn('confirm','Bán '+amount('pearl',sellPrice(f),true),id)+'</div></div>';
+   paint('<div class="sellFish"><h3>Bán '+fishTitle(f)+'?</h3>'+portrait(f.id,f.form,f.rare,f.mark)+'<p>Cấp '+level(f)+' · '+formName(f.id,f.form)+'. Bán rồi không lấy lại được.</p>'+
+    '<div class="farewell">'+btn('close','Giữ lại')+btn('confirm','Bán '+amount('pearl',sellPrice(f),true),id)+'</div></div>');
    images.draw();return
   }
-  if(['polish','remove','move'].includes(op)&&!tank.decor[id]){panel(4);return}
-  if(op==='polish'){commit(op,id,{rank:tank.decor[id].rank+1,from:{...tank.decor[id]}});return}
+  if(['polish','polishNow','remove','move'].includes(op)&&!tank.decor[id]){panel(4);return}
+  if(op==='polish'){
+   // The piece as it stands and as it will stand, before any pearl is paid.
+   const d=tank.decor[id],price=decorCost(d),look=rank=>({name:'Cấp '+rank,picture:'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="d-'+d.type+'-'+rank+'"></canvas>'});
+   trail.push({tab:4,entry,target,shelf,schoolFilter,preview,key:active.key,top:book.scrollTop});
+   paint('<div class="reefHead"><h3>Nâng '+furniture[d.type][0].toLowerCase()+'</h3>'+closeBook+'</div>'+
+    versus(look(d.rank),look(d.rank+1),[['Trang trí thêm',d.rank===1?'Chưa có':'Lá',d.rank===1?'Lá':'Lá và pha lê'],['Thu hồi được',amount('pearl',decorRefund(d)),amount('pearl',decorRefund({...d,rank:d.rank+1}))]])+
+    '<div class="farewell">'+btn('close','Để sau')+btn('polishNow',tank.pearls<price?'Thiếu '+amount('pearl',price-tank.pearls):'Nâng · '+amount('pearl',price),id,tank.pearls<price)+'</div>');
+   images.draw();book.scrollTop=0;return
+  }
+  if(op==='polishNow'){trail.pop();commit('polish',id,{rank:tank.decor[id].rank+1,from:{...tank.decor[id]}});return}
   if(op==='remove'){commit(op,id,{from:{...tank.decor[id]}});return}
   if(op==='move'||op==='place'){
    placeTop=book.scrollTop;

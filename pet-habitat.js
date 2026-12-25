@@ -1,25 +1,25 @@
-import {whenIdle} from './render-idle.js?v=22e51d991d90';
-import {outingScene} from './outing-scene.js?v=22e51d991d90';
-import {changeCharm} from './island-companion.js?v=22e51d991d90';
-import {present} from './frame-meter.js?v=22e51d991d90';
-import {park} from './park.js?v=22e51d991d90';
-import * as T from './three.module.min.js?v=22e51d991d90';
-import {studio,group} from './models.js?v=22e51d991d90';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=22e51d991d90';
-import {constrained} from './render.js?v=22e51d991d90';
-import {offscreen} from './preview-queue.js?v=22e51d991d90';
-import {picture} from './picture.js?v=22e51d991d90';
-import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=22e51d991d90';
-import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=22e51d991d90';
-import {islandEffects} from './island-fx.js?v=22e51d991d90';
-import {assemble} from './model-pack.js?v=22e51d991d90';
-import {loadModel,readyModel} from './model-store.js?v=22e51d991d90';
-import {petAura,auraTime} from './pet-aura.js?v=22e51d991d90';
-import {petGrowth} from './pets.js?v=22e51d991d90';
-import {petGrade} from './pet-traits.js?v=22e51d991d90';
-import {prismScale} from './pet-prism.js?v=22e51d991d90';
-import {titanReach} from './pet-titans.js?v=22e51d991d90';
-import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=22e51d991d90';
+import {whenIdle} from './render-idle.js?v=d5932cc6884a';
+import {outingScene} from './outing-scene.js?v=d5932cc6884a';
+import {changeCharm} from './island-companion.js?v=d5932cc6884a';
+import {present} from './frame-meter.js?v=d5932cc6884a';
+import {park} from './park.js?v=d5932cc6884a';
+import * as T from './three.module.min.js?v=d5932cc6884a';
+import {studio,group} from './models.js?v=d5932cc6884a';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=d5932cc6884a';
+import {constrained,softwareDriver} from './render.js?v=d5932cc6884a';
+import {offscreen} from './preview-queue.js?v=d5932cc6884a';
+import {picture} from './picture.js?v=d5932cc6884a';
+import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js?v=d5932cc6884a';
+import {buildIsland,islandFile,shoreArt} from './pet-islands.js?v=d5932cc6884a';
+import {islandEffects} from './island-fx.js?v=d5932cc6884a';
+import {assemble} from './model-pack.js?v=d5932cc6884a';
+import {loadModel,readyModel} from './model-store.js?v=d5932cc6884a';
+import {petAura,auraTime} from './pet-aura.js?v=d5932cc6884a';
+import {petGrowth} from './pets.js?v=d5932cc6884a';
+import {petGrade} from './pet-traits.js?v=d5932cc6884a';
+import {prismScale} from './pet-prism.js?v=d5932cc6884a';
+import {titanReach} from './pet-titans.js?v=d5932cc6884a';
+import {measure,rest,requestPet,petReady,petModelOf} from './pet-rest.js?v=d5932cc6884a';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -77,16 +77,21 @@ export function habitatScene(user){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,80);
  const detail=!renderer.cpu&&!small&&wideScene(user?.graphics);
  const redraw=!small&&!renderer.cpu?()=>{dirty=true;wake()}:undefined;
- const kit=studio({compact:!detail,redraw}),actors=new Map();
+ // Without a graphics card only a few residents at a time can move their joints.
+ // Every other device animates all of them, chosen or not.
+ const weak=renderer.cpu||softwareDriver(),pets=!renderer.cpu;
+ const kit=studio({compact:!detail,redraw,pets}),actors=new Map();
  const distant=studio({compact:true,distant:true});
+ // The residents nobody chose. Their joints share a few draw calls.
+ const crowd=weak?distant:detail?studio({compact:true,pets}):kit;
  // A capable phone draws the chosen pet with the full model once the player
  // brings it close, measured in the pixels it really covers. That size already
  // includes the resolution the frame time allows.
  let closeKit,near=false;
- const nearKit=()=>closeKit??=studio({redraw});
+ const nearKit=()=>closeKit??=studio({redraw,pets});
  const focal=()=>near?nearKit():kit;
- const levelOf=maker=>maker===distant?0:maker===kit?1:2;
- const levelFor=featured=>small||!featured?0:near?2:1;
+ const levelOf=maker=>maker===crowd?0:maker===kit?1:2;
+ const levelFor=featured=>small||!featured?0:near?2:kit===crowd?0:1;
  // Scenery sits behind the selected high-detail pet and is drawn once into the
  // backdrop, so larger screens can afford rounder trees and roofs. Cache the
  // terrain kit across visits and keep the actor's full articulated rig.
@@ -263,7 +268,7 @@ export function habitatScene(user){
   effects.root.visible=show&&next===effectsKey;
   effects.animate(t,canvas.height*camera.zoom/(camera.top-camera.bottom))
  }
- let scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
+ let nextJoint=0,scale=pacing.scale,ratio=1,dirty=true,settle=0,covered=false;
  // While the player zooms, tilts or pans, the ground makes do with fewer pixels
  // and only the chosen pet keeps its joints. Both return once the view rests.
  let moving=false,restAt=0,landAt=0;
@@ -316,7 +321,7 @@ export function habitatScene(user){
    }
    // Return the last close-up to its cached rig outside the tap handler.
    for(const old of actors.values()){
-    if(old===a||old.maker===distant)continue;
+    if(old===a||old.maker===crowd)continue;
     if(old.reactUntil>performance.now()){
      if(a.maker===focal()){
       clearTimeout(swapTimer);
@@ -351,12 +356,7 @@ export function habitatScene(user){
   if(reactUntil>performance.now()){next.reactUntil=reactUntil;move(next,'pet')}
   trimReserve();dirty=true;wake()
  }
- function releasePose(a){
-  if(!a?.still)return;
-  distant.clear(a.still);a.still.removeFromParent();a.still=null
- }
  function retire(a){
-  releasePose(a);
   if(a.rig&&!a.rig.parent)a.body.add(a.rig);
   a.root.removeFromParent();
   const token=tokenFor(a.id,a.grade,a.mastery,a.kin,levelOf(a.maker));
@@ -433,8 +433,8 @@ export function habitatScene(user){
   // Show the prepared model first. promote() adds the close-up in idle time.
   if(still&&featured&&!small&&!complete)return make(id,grade,mastery,kin,false);
   const root=group(scene),body=group(root);
-  const maker=featured&&!small?focal():distant;
-  if(still&&maker===distant){
+  const maker=featured&&!small?focal():crowd;
+  if(still&&maker===crowd){
    const proxy=assemble(still,distant.batchLook),{diameter,foot}=still.meta;
    body.add(proxy);
    const marker=maker.ring(root,0,.026,0,.352,.022,maker.glow(0x83fff0),true);
@@ -665,14 +665,14 @@ export function habitatScene(user){
   for(const a of actors.values()){
    const {root,body,rig,button,seed,homeX,homeZ,radius}=a;
    const chosen=a.id===active&&highlight,responding=now<a.reactUntil;
-   const walking=!preview&&!reduced&&!paused&&!a.busy&&!a.weary&&!chosen;
+   const walking=!preview&&!reduced&&!paused&&!a.busy&&!chosen;
    const called=(walking||!paused&&!a.busy&&chosen)&&now<a.until;
    if(walking&&!called&&now>=a.wander){
     const lodge=where.stops.find(b=>b.pet===a.id);
     const visit=lodge||where.stops.find(b=>b.kind===a.habit[2]&&b.kind);
     a.visit=visit&&Math.random()<.46?visit:null;
     const energy=a.habit[0],sleepy=energy<1.2;
-    const rest=!chosen&&(a.visit?.kind===0||Math.random()<(sleepy?.32:energy>2?.06:.14));
+    const rest=!chosen&&(a.visit?.kind===0||Math.random()<(a.weary?.4:sleepy?.32:energy>2?.06:.14));
     const friend=!rest&&!a.visit&&Math.random()<(energy>2?.56:.32)&&[...actors.values()].find(b=>
      b!==a&&!b.busy&&!b.chase&&!b.visit&&!(highlight&&b.id===active)&&!(b.nap>now)&&!(b.until>now)&&
      Math.abs(b.homeX-homeX)<radius*1.85&&Math.abs(b.homeZ-homeZ)<radius);
@@ -694,8 +694,8 @@ export function habitatScene(user){
    const play=walking&&!called&&a.chase;
    const visit=called?a.destination:walking&&a.visit;
    const settled=visit&&Math.hypot(a.x-visit.x,a.z-visit.z)<radius*.73;
-   // A worn-out pet lies down at home until it is fed.
-   const asleep=!responding&&(a.weary&&!called||walking&&(!called||visit)&&now<a.nap&&(!visit||settled));
+   // A nap closes the eyes and lowers the body. The pet keeps breathing.
+   const asleep=!responding&&walking&&(!called||visit)&&now<a.nap&&(!visit||settled);
    const mood=responding?({8:'≈',9:'💧',10:'Gừ!',11:'Gào!',12:'🔥',13:'❄',14:'✧',29:'✦'}[a.id]||'♥'):asleep?'Zzz':play?now-play.start<900?'♥':'♪':settled?['♥','≈','✦','☀'][visit.kind]:'';
    if(mood!==a.mood){button.dataset.mood=mood;a.mood=mood}
    let dx=called?a.goalX:chosen?a.x:homeX+(walking?a.dx:0);
@@ -744,8 +744,8 @@ export function habitatScene(user){
    body.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(reduced?1:Math.min(1,dt*5));
    const stride=Math.sin(t*(4+1.4*a.habit[0])+seed);
    const lift=walking&&a.habit[1]>=.15&&!asleep?.095*(1+Math.sin(t*2.7+seed)):0;
-   body.position.y=a.foot+.045+Math.abs(stride)*speed*a.habit[1]+lift-(asleep?.057:0);
-   let roll=asleep?.26:stride*speed*.09;
+   body.position.y=a.foot+.045+Math.abs(stride)*speed*a.habit[1]+lift-(a.doze=(a.doze||0)+((asleep?.05:0)-(a.doze||0))*(reduced?1:Math.min(1,dt*4)));
+   let roll=stride*speed*.09;
    if(responding&&!reduced){
     const pulse=Math.sin(Math.min(1,(a.reactUntil-now)/900)*Math.PI);
     const hop=pulse*pulse;
@@ -755,17 +755,17 @@ export function habitatScene(user){
     if(a.id===10||a.id===11)body.position.z=.09*pulse
    }else body.position.z=0;
    body.rotation.z+=(roll-body.rotation.z)*(reduced?1:Math.min(1,dt*10));
-   body.scale.y=(reduced?1:1+.014*Math.sin(t*(asleep?1.6:2.9)+seed))/a.diameter;
-   body.rotation.x=settled&&visit.kind===1?.24+.12*stride:0;
+   body.scale.y=(reduced?1:1+(asleep?.028:.014)*Math.sin(t*(asleep?1.6:2.9)+seed))/a.diameter;
+   body.rotation.x=settled&&visit.kind===1?.24+.12*stride:a.doze*1.6;
    // Leave the close-up at a smaller size than it starts at, so a slow pinch
    // cannot swap the model back and forth.
    if(chosen&&!detail&&!small){
     const covered=side*ratio*scale;
     if(near?covered<190:covered>=230){near=!near;primeAfterDraw=true}
    }
-   const far=side<75||Math.abs(point.x)>.78||a.z<.5;
-   const resting=a.id===active&&!highlight;
-   const lively=!(!chosen&&!responding&&(small||renderer.cpu||resting||moving&&a.proxy||scale<=.71||far&&count>=5||count>7&&scale<.94));
+   // Without a graphics card the residents take turns, three at a time.
+   const turn=(Math.floor(now/4500)+a.index)%Math.max(1,Math.ceil(count/3))===0;
+   const lively=!weak||chosen||responding||turn&&!moving;
    // Without joints the prepared model hops and turns in one piece.
    if(lively&&!a.rig&&(!jointless||chosen))jointless=a;
    const rigid=!lively||!a.rig||now<a.rigReady;
@@ -778,17 +778,12 @@ export function habitatScene(user){
    if(a.proxy)a.proxy.visible=rigid;
    // After sustained slow frames, batch the resting close-up once at full
    // precision. Breathing and light remain live. Any input restores the rig.
-   const still=rig&&!rigid&&chosen&&!called&&!quest&&count>3&&small&&pacing.fps<=30&&scale<=.625&&!responding&&now>=settle;
-   if(still&&!a.still){
-    if(!rig.parent)body.add(rig);
-    rig.animate(1.15);a.still=group(body);distant.snapshot(body,a.still,0)
-   }
-   if(a.still)a.still.visible=!!still;
-   if((rigid||still)&&rig?.parent)rig.removeFromParent();
-   else if(!rigid&&!still&&!rig.parent)body.add(rig);
-   if(!rigid&&!still&&(chosen||responding||now>=(a.nextPose||0))){
-    rig.animate(reduced&&!responding?0:asleep?0:t);
-    a.nextPose=now+(resting||far?(scale<.875?165:100):count>3?highlight&&!chosen?80:50:0)
+   if(rigid&&rig?.parent)rig.removeFromParent();
+   else if(!rigid&&!rig.parent)body.add(rig);
+   if(!rigid&&(!weak||chosen||responding||now>=(a.nextPose||0))){
+    rig.sleeping=asleep;
+    rig.animate(reduced&&!responding?0:t);
+    a.nextPose=now+80
    }
    if(a.aura){
     a.aura.burst(responding&&!reduced?1-(a.reactUntil-now)/(a.reactFor||1400):0);
@@ -829,7 +824,8 @@ export function habitatScene(user){
   quest?.hide();
   gate.submitted();present(canvas,now);
   // The tap has been answered on screen. Now build the joints it asked for.
-  if(jointless&&!waiting)addRig(jointless);
+  // One pet at a time, so an island full of them never stalls the first seconds.
+  if(jointless&&!waiting&&(jointless.id===active||now>=nextJoint)){addRig(jointless);nextJoint=performance.now()+70}
   else if(!waiting&&!pending.length)stock();
   if(primeAfterDraw&&!pending.length&&!waiting){primeAfterDraw=false;promote()}
   if(transition){
@@ -872,7 +868,6 @@ export function habitatScene(user){
   pet.goalX=point.x/fit;pet.goalZ=Math.max(-rz*.42,point.z/fit);
   pet.nap=pet.reactUntil=0;pet.destination=pet.chase=pet.visit=null;
   pet.until=performance.now()+Math.max(1750,1000+Math.hypot(pet.goalX-pet.x,pet.goalZ-pet.z)*320);
-  releasePose(pet);
   if(!motion.matches&&host.animate&&host.getAnimations){
    const ring=host.querySelector('.walkTarget')||document.createElement('i');
    ring.className='walkTarget';ring.setAttribute('aria-hidden','true');
@@ -1094,7 +1089,7 @@ export function habitatScene(user){
    highlight=on;
    const old=actors.get(active);
    if(old&&(!on||id!==active)){
-    releasePose(old);old.until=old.reactUntil=0;old.button.style.zIndex='2'
+    old.until=old.reactUntil=0;old.button.style.zIndex='2'
    }
    if(portraitView&&(!on||id!==active)){
     ({zoom,pitch,panX,panZ}=portraitView);portraitView=null;frameIsland()
@@ -1135,7 +1130,7 @@ export function habitatScene(user){
     Promise.all([loadModel(file),atlas.ready]).then(()=>{if(landFile===file){landSettled=true;wake()}})
    }
    for(const a of actors.values()){
-    if(a.maker!==(!small&&a.id===active?focal():distant)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery&&(+b.dataset.kin||0)===a.kin)){
+    if(a.maker!==(!small&&a.id===active?focal():crowd)||!nodes.some(b=>+b.dataset.index===a.id&&+b.dataset.grade===a.grade&&(+b.dataset.mastery||0)===a.mastery&&(+b.dataset.kin||0)===a.kin)){
      retire(a);actors.delete(a.id)
     }
    }
@@ -1181,6 +1176,6 @@ export function habitatScene(user){
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    effects?.dispose();clearLands();bitmap?.close();scenery(true);shadows?.dispose();
    for(const a of actors.values())if(a.rig&&!a.rig.parent)a.body.add(a.rig);
-   scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);closeKit?.dispose(new T.Group());distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
+   scene.background=null;target?.dispose();actors.clear();for(const a of reserve.values())a.maker.clear(a.root);reserve.clear();kit.dispose(scene);closeKit?.dispose(new T.Group());if(crowd!==kit&&crowd!==distant)crowd.dispose(new T.Group());distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }
 }

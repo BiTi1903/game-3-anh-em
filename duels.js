@@ -1,13 +1,13 @@
-import {turnMs} from './turn-clock.js?v=22e51d991d90';
-import {tableExp} from './experience.js?v=22e51d991d90';
-import {portrait3d} from './doll.js?v=22e51d991d90';
-import {roomHeaders,offline} from './profile.js?v=22e51d991d90';
-import {side,winningLine} from './caro.js?v=22e51d991d90';
-import {mazeLevels} from './arena-config.js?v=22e51d991d90';
-import {aquarium} from './aquarium.js?v=22e51d991d90';
-import {petLevel} from './farm.js?v=22e51d991d90';
-import {places} from './places.js?v=22e51d991d90';
-import {money,decimal} from './format.js?v=22e51d991d90';
+import {turnMs} from './turn-clock.js?v=d5932cc6884a';
+import {tableExp} from './experience.js?v=d5932cc6884a';
+import {portrait3d} from './doll.js?v=d5932cc6884a';
+import {roomHeaders,offline} from './profile.js?v=d5932cc6884a';
+import {side,winningLine} from './caro.js?v=d5932cc6884a';
+import {mazeLevels} from './arena-config.js?v=d5932cc6884a';
+import {aquarium} from './aquarium.js?v=d5932cc6884a';
+import {petLevel} from './farm.js?v=d5932cc6884a';
+import {places} from './places.js?v=d5932cc6884a';
+import {money,decimal} from './format.js?v=d5932cc6884a';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -64,7 +64,25 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
   [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
    '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+'</div>';
+ // The board on screen stays until the next one has arrived, so a tap on a
+ // filter changes the rows and nothing else. A board seen before shows at once.
+ const boards=new Map();
+ let ranking=0;
+ function rankPage(kind,tabs,board,note){
+  const buttons=tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('');
+  const old=$('#modal[open] #rankSelf');
+  if(!old){
+   panel('Bảng xếp hạng',scopeBar(!!board)+'<div class="rankTabs'+(board?'':' many')+'">'+buttons+
+    '</div><div id="rankSelf" role="status">Đang tải…</div><small id="rankNote">'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');return
+  }
+  const strip=$('.rankTabs'),known=[...strip.children].map(b=>b.dataset.val).join();
+  if(known===tabs.join())for(const b of strip.children)b.className=b.dataset.val===kind?'blue':'light';
+  else{strip.className='rankTabs'+(board?'':' many');strip.innerHTML=buttons}
+  for(const b of document.querySelectorAll('.rankScope button'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
+  $('#rankNote').textContent=note
+ }
  async function rank(kind='all'){
+  const turn=++ranking;
   const board=islandBoards[kind];
   const unit=stageUnit[kind],stageMode=!!unit;
   if(offline&&board){
@@ -84,29 +102,40 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   }
   const tabs=board?islandTabs:gameTabs;
   const note=board?board.note:stageMode?'Ưu tiên nhiều '+unit+' hơn, sau đó là thời gian ngắn hơn.':'Thắng +3 · Hòa +1 · Thua +0. Bằng điểm xét số trận thắng.';
-  panel('Bảng xếp hạng',scopeBar(!!board)+'<div class="rankTabs'+(board?'':' many')+'">'+tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
-   '</div><div id="rankSelf" role="status">Đang tải…</div><small>'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');
+  rankPage(kind,tabs,board,note);
   const el=$('#rankRows'),summary=$('#rankSelf'),more=$('#rankMore');
   const stats=r=>board?board.stats(r):stageMode?fmtSec(r.time):r.wins+'/'+r.games+' thắng';
   const value=r=>board?board.value(r):stageMode?r.stages+' '+unit:r.pts+' đ';
   let offset=0;
+  function show(res){
+   if(!offset)el.replaceChildren();
+   el.removeAttribute('aria-busy');
+   const self=res.self||res.rows.find(r=>r.me);
+   summary.textContent=self?'Hạng của bạn · #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng';
+   el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
+   if(!el.children.length)el.textContent=board?'Chưa có ai có tiến độ trên đảo này.':stageMode?'Chưa có ai vượt '+unit+'.':'Chưa có trận đấu.';
+   more.hidden=res.nextOffset==null;more.textContent='Xem thêm'
+  }
   async function load(){
    more.disabled=true;more.textContent='Đang tải…';
    try{
     const res=await request({op:'rank',kind,offset});
-    if(!el.isConnected)return;
-    const self=res.self||res.rows.find(r=>r.me);
-    summary.textContent=self?'Hạng của bạn · #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng';
-    el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
-    if(!el.children.length)el.textContent=board?'Chưa có ai có tiến độ trên đảo này.':stageMode?'Chưa có ai vượt '+unit+'.':'Chưa có trận đấu.';
-    offset=res.nextOffset;
-    more.hidden=offset==null;more.textContent='Xem thêm'
+    if(!el.isConnected||turn!==ranking)return;
+    if(!offset)boards.set(kind,res);
+    show(res);offset=res.nextOffset
    }catch{
-    if(!offset)summary.textContent='Chưa tải được bảng điểm.';
+    if(turn!==ranking)return;
+    if(!offset){
+     if(!boards.has(kind))el.replaceChildren();
+     summary.textContent='Chưa tải được bảng điểm.'
+    }
+    el.removeAttribute('aria-busy');
     more.hidden=false;more.textContent='Thử lại'
-   }finally{more.disabled=false}
+   }finally{if(turn===ranking)more.disabled=false}
   }
   more.onclick=()=>{tone('more');load()};
+  if(boards.has(kind))show(boards.get(kind));
+  else if(el.children.length)el.setAttribute('aria-busy','true');
   await load()
  }
  // Keep the two rendered models across turns, timer ticks and rematches.

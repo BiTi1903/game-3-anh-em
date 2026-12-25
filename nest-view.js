@@ -1,14 +1,14 @@
-import {ic} from './art.js?v=22e51d991d90';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=22e51d991d90';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=22e51d991d90';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=22e51d991d90';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=22e51d991d90';
-import {sets,goals} from './nest-treasure.js?v=22e51d991d90';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=22e51d991d90';
-import {hasTint,hasWood} from './nest-models.js?v=22e51d991d90';
-import {petNames} from './pet-names.js?v=22e51d991d90';
-import {places} from './places.js?v=22e51d991d90';
-import {money,brief as short,decimal} from './format.js?v=22e51d991d90';
+import {ic} from './art.js?v=d5932cc6884a';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=d5932cc6884a';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=d5932cc6884a';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=d5932cc6884a';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=d5932cc6884a';
+import {sets,goals} from './nest-treasure.js?v=d5932cc6884a';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=d5932cc6884a';
+import {hasTint,hasWood} from './nest-models.js?v=d5932cc6884a';
+import {petNames} from './pet-names.js?v=d5932cc6884a';
+import {places} from './places.js?v=d5932cc6884a';
+import {money,brief as short,decimal} from './format.js?v=d5932cc6884a';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -180,7 +180,7 @@ export function inspector(it,{state,free,ghost,coins,part:open,room,knob,gain,sh
    '<div class="nsSlide"><button data-step="-1" aria-label="'+word[0]+' một nấc">'+icon('minus')+'</button><input type="range" data-slide="'+k+'" aria-label="'+at.name+'" min="'+at.min+'" max="'+at.max+'" step="5" value="'+at.at+'" aria-valuetext="'+knobText(k,at.at)+'"><button data-step="1" aria-label="'+word[1]+' một nấc">'+icon('plus')+'</button></div>'
  }
  if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' cùng màu, cùng cỡ.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':gold(cost))+'</button></div>'+
-  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món.</p>'+(coins<shineCost(it.id,star)?'<button disabled>Thiếu '+money(shineCost(it.id,star)-coins)+' vàng</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
+  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món.</p>'+(coins<shineCost(it.id,star)?'<button disabled>Thiếu '+money(shineCost(it.id,star)-coins)+' vàng</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
  if(ghost&&(room<1||coins<cost))more='<p class="nsNote">'+(room<1?'Nhà đã đầy chỗ. Nâng cấp nhà hoặc cất bớt đồ.':'Làm đơn của khách để kiếm thêm vàng.')+'</p>'+more;
  const row='<div class="nsTools">'+(q.kind==='w'?'':tool('turn','turn','Xoay',{key:'R'}))+tool('color','drop','Màu',{fold:1,off:!hasTint(it.id)&&!hasWood(it.id)})+(it.id==='stairs'?'':tool('size','tune','Chỉnh',{fold:1}))+(ghost?'':free?tool('copy','copy','Nhân bản'):tool('more','more','Thêm',{fold:1}))+'</div>';
  // The way out and the way on keep their places before and after buying.

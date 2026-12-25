@@ -1,5 +1,8 @@
-import {missionOrder,progress} from './growth.js?v=22e51d991d90';
-import {isOpen,missionFeature,paced} from './journey.js?v=22e51d991d90';
+import {missionOrder,progress} from './growth.js?v=d5932cc6884a';
+import {isOpen,missionFeature,paced} from './journey.js?v=d5932cc6884a';
+import {mysteryRow} from './mystery-panel.js?v=d5932cc6884a';
+import {farmDay} from './farm.js?v=d5932cc6884a';
+import {serverNow} from './clock.js?v=d5932cc6884a';
 
 export function missionTarget(key,daily,user={}){
  if(key==='play'&&!isOpen(user,'map'))return 'bloom';
@@ -30,5 +33,5 @@ export function missionPanel(user,act,ic){
   // The first level has one thing to do. These two pages join later.
   (isOpen(user,'pets')?act('discoveries','Sổ khám phá','blue primary'):'')+(isOpen(user,'visits')?act('compareGrowth','So chiều cao','light primary'):'')+prizes+
   '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Mỗi nhiệm vụ xong được thêm 10 EXP và giúp Chibi lớn lên.</p></section>'+
-  '<div class="stack questList">'+rows+more+'</div></div>'
+  '<div class="stack questList">'+(isOpen(user,'pets')?mysteryRow(user,act,farmDay(serverNow())):'')+rows+more+'</div></div>'
 }

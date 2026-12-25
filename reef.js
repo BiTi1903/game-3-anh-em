@@ -1,16 +1,16 @@
-import {serverNow} from './clock.js?v=22e51d991d90';
-import {frameGate,habitatBudget} from './scene-surface.js?v=22e51d991d90';
-import {present} from './frame-meter.js?v=22e51d991d90';
-import * as T from './three.module.min.js?v=22e51d991d90';
-import {studio,group} from './models.js?v=22e51d991d90';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=22e51d991d90';
-import {frameBudget} from './frame-budget.js?v=22e51d991d90';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=22e51d991d90';
-import {water} from './reef-water.js?v=22e51d991d90';
-import {reefTime,prismBuild} from './reef-prism.js?v=22e51d991d90';
-import {reefSpells} from './reef-spells.js?v=22e51d991d90';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=22e51d991d90';
-import {wideScene} from './terrain-view.js?v=22e51d991d90';
+import {serverNow} from './clock.js?v=d5932cc6884a';
+import {frameGate,habitatBudget} from './scene-surface.js?v=d5932cc6884a';
+import {present} from './frame-meter.js?v=d5932cc6884a';
+import * as T from './three.module.min.js?v=d5932cc6884a';
+import {studio,group} from './models.js?v=d5932cc6884a';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=d5932cc6884a';
+import {frameBudget} from './frame-budget.js?v=d5932cc6884a';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=d5932cc6884a';
+import {water} from './reef-water.js?v=d5932cc6884a';
+import {reefTime,prismBuild} from './reef-prism.js?v=d5932cc6884a';
+import {reefSpells} from './reef-spells.js?v=d5932cc6884a';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=d5932cc6884a';
+import {wideScene} from './terrain-view.js?v=d5932cc6884a';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
@@ -93,11 +93,13 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const visibleFish=[],leaders=new Map();
  let schoolScale,region;
  const distant=schoolModels(kit,renderer.cpu);
- let crowded=small||softwareDriver()||tank.fish.length>10,calmSince=0;
+ // Only a device without a graphics card simplifies the fish nobody chose.
+ // Everywhere else the whole school keeps the full model and its moving fins.
+ const weak=renderer.cpu||softwareDriver();
  function quality(f){
   const background=f.key!==focusId&&!meals.has(f.key);
-  if(background&&crowded&&tank.fish.length>6&&!close)return 2;
-  return small||background&&tank.fish.length>(detail?7:3)?1:0
+  if(weak&&background&&tank.fish.length>6&&!close)return 2;
+  return small?1:0
  }
  // Retain a few recently viewed rigs when switching focus. Position,
  // hunger and schooling always belong to the live fish, never to the pool.
@@ -158,7 +160,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  function syncBed(){
   const changed=region!==tank.region;
   if(changed){
-   region=tank.region;bed.region(region);
+   region=tank.region;
    seaLight.color.set([0xc8f4ff,0x86f7bf,0xe2baff,0x809efc,0xffcf99][region])
   }
   const furniture=JSON.stringify(tank.decor);
@@ -508,9 +510,8 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
    a.animate(a.phase,Math.min(1,2*speed*(a.hunger===2?.65:1)));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=!featured&&!hunting&&(school.size>6||small||crowded)&&!close;
-   const delay=far?(renderer.cpu?.24:crowded||pacing.scale<.85?.16:.1):crowded&&(renderer.cpu||pacing.fps<=30)?.07:.034;
-   a.poseAt=elapsed+(skip?delay:0)
+   const skip=weak&&!featured&&!hunting&&!close;
+   a.poseAt=elapsed+(skip?far?.16:.05:0)
   }
  }
  // Soft projected separation supplements the 3D steering on small screens.
@@ -546,17 +547,6 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(now>nextHUD){
    nextHUD=now+500;events.hud();
    const stamp=serverNow();for(const a of school.values())a.hunger=a.f.key===tank.dive?.key?0:hungerStage(a.f,stamp)
-  }
-  // Use sustained pressure, not one slow touch, to switch the school.
-  // Recover gradually and leave the selected or feeding fish articulated.
-  if(!small&&!reduced.matches){
-   if(pacing.scale<=.75||pacing.fps<=30){
-    calmSince=0;
-    if(!crowded){crowded=true;pending=1}
-   }else if(crowded&&pacing.scale===1){
-    calmSince||=now;
-    if(now-calmSince>4000){crowded=false;calmSince=0;pending=1}
-   }else calmSince=0
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
   const addingBed=submitted&&!bed;
@@ -596,7 +586,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   // A slower steering tick can reuse accelerations between draws, but
   // always resample for a meal or a new school before moving its first fish.
   if(meals.size||elapsed>=nextSteer){
-   steer();nextSteer=elapsed+(crowded||visibleFish.length>8?1/24:0)
+   steer();nextSteer=elapsed+(visibleFish.length>8?1/24:0)
   }
   for(const a of visibleFish)swim(a,dt,now,limit,lower,upper,edge);
   if(visibleFish.length>8)separate(dt);

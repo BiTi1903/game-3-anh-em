@@ -1,22 +1,22 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=22e51d991d90';
-import {derive,numbers,table} from './numbers.js?v=22e51d991d90';
-import {places} from './places.js?v=22e51d991d90';
-import {requests} from './farm-numbers.js?v=22e51d991d90';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=22e51d991d90';
-import {guardPay} from './guard-pay.js?v=22e51d991d90';
-import {nestPay} from './nest-pay.js?v=22e51d991d90';
-import {money} from './format.js?v=22e51d991d90';
+import {levelOf,levelProgress,exp} from './experience.js?v=d5932cc6884a';
+import {derive,numbers,table} from './numbers.js?v=d5932cc6884a';
+import {places} from './places.js?v=d5932cc6884a';
+import {requests} from './farm-numbers.js?v=d5932cc6884a';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=d5932cc6884a';
+import {guardPay} from './guard-pay.js?v=d5932cc6884a';
+import {nestPay} from './nest-pay.js?v=d5932cc6884a';
+import {money} from './format.js?v=d5932cc6884a';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
 export const ladder=[
- [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop','store']],[4,['orders','farmQuests']],
+ [1,['farm','dress','bloom']],[2,['pets']],[3,['workshop']],[4,['orders','farmQuests']],
  [5,['fish','camera']],[6,['guard','visits']],[7,['kitchen','nest']],[8,['trips','maze']],
  [9,['map','guns']],[10,['ranks','caro']],[11,['dive','cards']],[12,['cargo','build']],
  [13,['pool']],[14,['decor']],[15,['breed']],[16,['press','colorFind']]
 ];
 export const featureNames={
- farm:places.farm,dress:'Thời trang',bloom:'Bom Hoa',pets:places.pets,workshop:'Xưởng',store:'Cửa hàng',
+ farm:places.farm,dress:'Thời trang',bloom:'Bom Hoa',pets:places.pets,workshop:'Xưởng',
  orders:'Giao hàng',farmQuests:'Nhiệm vụ vườn',fish:places.fish,camera:'Máy ảnh',guard:'Vườn Hộ Vệ',visits:'Ghé thăm bạn',
  kitchen:'Bếp',trips:'Pet thám hiểm',maze:'Mê cung',map:'Đấu súng',guns:'Kho súng',ranks:'Xếp hạng',caro:'Cờ caro',
  dive:'Lặn biển',cards:'Tiến lên',cargo:'Tàu mây',build:'Xây đảo Pet',pool:'Bida',decor:'Trang trí bể cá',
@@ -24,7 +24,7 @@ export const featureNames={
 };
 export const doorNotes={
  pets:'Ấp trứng, đón Pet và cho bé ăn nông sản vừa hái.',workshop:'Xay nông sản lấy thức ăn, nấu món theo công thức.',
- store:'Thử đồ miễn phí, mua bằng vàng.',orders:'Giao nông sản để nhận sao, vàng và EXP.',farmQuests:'Sao và thức ăn cho từng mốc của vườn.',
+ orders:'Giao nông sản để nhận sao, vàng và EXP.',farmQuests:'Sao và thức ăn cho từng mốc của vườn.',
  fish:'Nuôi đàn cá, cho ăn để kiếm ngọc.',camera:'Chụp riêng hoặc chụp nhóm.',guard:'Trồng cây chặn quái vào vườn.',visits:'Thăm đảo của bạn và tặng quà mỗi ngày.',
  kitchen:'Pha trà sữa, nướng pizza và mở quán.',trips:'Pet từ cấp 2 đi thám hiểm mang về hạt hiếm.',maze:'Tìm cổng xanh, một mình hoặc đua cùng bạn.',
  map:'Đấu súng Pixel trên 4 bản đồ.',guns:'Nâng súng và đổi skin.',ranks:'So điểm với mọi người.',caro:'Xếp năm quân liên tiếp để thắng.',

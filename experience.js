@@ -1,8 +1,8 @@
-import {numbers} from './numbers.js?v=22e51d991d90';
-import {petGrade} from './pet-traits.js?v=22e51d991d90';
-import {neededRank} from './aquarium.js?v=22e51d991d90';
-import {requests,trade} from './farm-numbers.js?v=22e51d991d90';
-import {payRate} from './battle-rewards.js?v=22e51d991d90';
+import {numbers} from './numbers.js?v=d5932cc6884a';
+import {petGrade} from './pet-traits.js?v=d5932cc6884a';
+import {neededRank} from './aquarium.js?v=d5932cc6884a';
+import {requests,trade} from './farm-numbers.js?v=d5932cc6884a';
+import {payRate} from './battle-rewards.js?v=d5932cc6884a';
 
 // One character level for the whole game. The first levels come quickly. From
 // level 15 on, each level takes 100 EXP. No level needs more EXP than under the
@@ -71,7 +71,7 @@ export function farmExp(user,action,{picked,earned,stars,before,farm}){
  else if(action==='cargo'&&farm.cargoCount>before.cargoCount)total+=exp.cargo;
  else if(action==='gather'||action==='gatherAll')total+=exp.shift*(farm.jobs-before.jobs);
  else if(action==='return')total+=exp.trip[before.route];
- else if(action==='hatch')total+=exp.hatch(petGrade(farm.hatched.at(-1)));
+ else if(action==='hatch'||action==='openEgg'&&farm.hatched.length>before.pets)total+=exp.hatch(petGrade(farm.hatched.at(-1)));
  gainExp(user,total)
 }
 // Only the first fish of a species pays, so buying and selling earns nothing.

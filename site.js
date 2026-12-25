@@ -1,7 +1,9 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=22e51d991d90';
-export const site={registration:true,theme:'auto',text:{},labels:{},closed:[],prices:{},numbers:{}};
+import {applyNumbers} from './numbers.js?v=d5932cc6884a';
+import {applyLook,recallLook} from './look.js?v=d5932cc6884a';
+export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{}};
 let online=false,revision=0,loading;
+if(globalThis.document)recallLook();
 async function readSettings(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
  try{
@@ -17,7 +19,7 @@ export async function loadSettings(){
  try{
   const result=await readSettings();
   revision=result.rev;
-  Object.assign(site,result.settings);applyNumbers(site.numbers??={})
+  Object.assign(site,result.settings);applyNumbers(site.numbers??={});applyLook(site.colors)
  }catch{/* A configuration outage must not prevent login. */}
 }
 // Which published revision this page plays by. Saves carry it.
@@ -35,16 +37,16 @@ export function followConfig(rev,idle){
 }
 export async function purchaseWarning(){
  if(!online)return '';
- if(site.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+ if(site.closed.includes('store'))return 'Đang tạm dừng mua đồ.';
  try{
   const {settings}=await readSettings();
-  if(settings.closed.includes('store'))return 'Cửa hàng đang tạm đóng.';
+  if(settings.closed.includes('store'))return 'Đang tạm dừng mua đồ.';
   if(JSON.stringify(settings.prices)!==JSON.stringify(site.prices))return 'Giá đã thay đổi. Mở lại game để xem giá mới.';
   return ''
  }catch{return 'Chưa kiểm tra được giá. Vui lòng thử lại.'}
 }
 export function updateMenu(root){
- for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act],#shopGold')){
+ for(const b of root.querySelectorAll('.gameShelf [data-act],#hobbies [data-act]')){
   const key=b.dataset.act,name=site.labels[key];
   const span=b.querySelector('small')?.parentElement;
   const text=b.querySelector('.placeName,.dockName')?.firstChild??(span?.querySelector('small')?span.firstChild:b.lastChild);

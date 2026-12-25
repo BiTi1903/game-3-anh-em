@@ -1,10 +1,14 @@
-import {purchaseWarning} from './site.js?v=22e51d991d90';
-export function confirmPurchase(name,price,balance){
+import {purchaseWarning} from './site.js?v=d5932cc6884a';
+import {ic} from './art.js?v=d5932cc6884a';
+import {money} from './format.js?v=d5932cc6884a';
+// The coin stands for the word on the button, a screen reader still says it.
+export function confirmPurchase(name,price){
  const dialog=document.createElement('dialog');
  dialog.className='recovery';
  dialog.innerHTML='<form method="dialog"><h2>Xác nhận mua</h2><p></p><button class="yellow" value="yes"></button><button class="light" autofocus value="no">Hủy</button></form>';
- dialog.querySelector('p').textContent=name+' · Sau khi mua còn '+(balance-price)+' vàng.';
- dialog.querySelector('button').textContent='Mua với '+price+' vàng';
+ dialog.querySelector('p').textContent=name;
+ const pay=dialog.querySelector('button');
+ pay.innerHTML='Mua '+ic('coin')+money(price);pay.setAttribute('aria-label','Mua với '+money(price)+' vàng');
  document.body.append(dialog);
  return new Promise(resolve=>{
   const form=dialog.querySelector('form'),yes=form.querySelector('button');
@@ -12,7 +16,7 @@ export function confirmPurchase(name,price,balance){
    if(e.submitter!==yes)return;
    e.preventDefault();
    if(yes.disabled)return;
-   yes.disabled=true;yes.textContent='Đang kiểm tra…';
+   yes.disabled=true;yes.textContent='Đang kiểm tra…';yes.removeAttribute('aria-label');
    const warning=await purchaseWarning();
    if(!dialog.open)return;
    if(!warning){dialog.close('yes');return}
