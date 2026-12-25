@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=3e38f317e5d8';
-import {kit,shade} from './nest-kit.js?v=3e38f317e5d8';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=3e38f317e5d8';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=3e38f317e5d8';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=3e38f317e5d8';
-import {dress} from './nest-paint.js?v=3e38f317e5d8';
+import * as T from './three.module.min.js?v=d5ef087946b5';
+import {kit,shade} from './nest-kit.js?v=d5ef087946b5';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=d5ef087946b5';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=d5ef087946b5';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=d5ef087946b5';
+import {dress} from './nest-paint.js?v=d5ef087946b5';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -225,10 +225,10 @@ function roofMaterial(style,color,low){
  if(rareTiles[look]){
   const c=document.createElement('canvas');c.width=c.height=256;rareTiles[look](c.getContext('2d'),256,roofColors[color][1]);
   const o={map:texture(c),side:T.DoubleSide,...(look==='glass'?{transparent:true,depthWrite:false}:{})},[roughness,metalness]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1]}[look];
-  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:.9}));roofMats.set(id,m);return m
+  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:.9}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
  }
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}));roofMats.set(id,m);return m
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 // Squares that need a roof: indoors, with no floor above them.
@@ -434,11 +434,11 @@ export function buildIsland(home,level,{low,paint}){
  // The jetty where guests step off a cloud.
  for(let i=0;i<4;i++)k.box(0,-.09,Z-.2+i*.32,1.7,.07,.28,[0xc08d58,'wood'],.014);
  for(const s of [-1,1]){k.rod(s*.86,-.5,Z+.8,s*.86,.72,Z+.8,.05,[0x9a6b45,'wood']);k.rod(s*.86,-.2,Z-.24,s*.86,.72,Z-.24,.05,[0x9a6b45,'wood']);k.tube([[s*.86,.6,Z-.24],[s*.86,.5,Z+.28],[s*.86,.6,Z+.8]],.018,0xf0dfb8,{steps:8});k.ball(s*.86,.76,Z+.8,.075,.075,.075,[0xffdf8a,'glow'],10)}
- addShapes(out,k,paint,solidOnly);
+ addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);
  return out
 }
 const rocks={};
-const rockMat=low=>rocks[low?1:0]??=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,flatShading:true,envMapIntensity:.6});
+const rockMat=low=>rocks[low?1:0]??=dress(low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,flatShading:true,envMapIntensity:.6}),{air:'rim'});
 
 // ---- Lamp light and contact shadows, seen from above -----------------------
 const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,1],fishtank:[.42,.82,1],longden:[1,.46,.28],longdenday:[1,.6,.34],lampmush:[1,.55,.5],fairy:[1,.78,.6],tv:[.5,.72,1],retrotv:[.6,.78,1],deskgame:[.66,.5,1],arcade:[.8,.5,1],xmastree:[1,.78,.5],shower:[1,1,1],vending:[.75,.88,1],

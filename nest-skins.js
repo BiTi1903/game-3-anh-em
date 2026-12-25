@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=3e38f317e5d8';
-import {walls,floors,grounds} from './nest-data.js?v=3e38f317e5d8';
-import {dress} from './nest-paint.js?v=3e38f317e5d8';
-import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js?v=3e38f317e5d8';
+import * as T from './three.module.min.js?v=d5ef087946b5';
+import {walls,floors,grounds} from './nest-data.js?v=d5ef087946b5';
+import {dress} from './nest-paint.js?v=d5ef087946b5';
+import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js?v=d5ef087946b5';
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
@@ -95,7 +95,7 @@ export function skinMaterial(key,low){
  if(mats.has(id))return mats.get(id);
  const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine});
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
  mats.set(id,m);return m
 }
 export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

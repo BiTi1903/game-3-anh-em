@@ -1,31 +1,31 @@
-import * as T from './three.module.min.js?v=3e38f317e5d8';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=3e38f317e5d8';
-import {frameBudget} from './frame-budget.js?v=3e38f317e5d8';
-import {animatePet,petAction,petBounds} from './pets.js?v=3e38f317e5d8';
-import {studio} from './models.js?v=3e38f317e5d8';
-import {gait} from './locomotion.js?v=3e38f317e5d8';
-import {kit} from './nest-kit.js?v=3e38f317e5d8';
-import {items,openings,roofs} from './nest-data.js?v=3e38f317e5d8';
-import {model,forget} from './nest-models.js?v=3e38f317e5d8';
-import {paints,lamps,hours,surroundings} from './nest-paint.js?v=3e38f317e5d8';
-import {bodyOf,stir,eachMesh,glare} from './nest-motion.js?v=3e38f317e5d8';
-import {loadClay} from './nest-sculpt.js?v=3e38f317e5d8';
-import {forgetSkins,texture} from './nest-skins.js?v=3e38f317e5d8';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=3e38f317e5d8';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=3e38f317e5d8';
-import {walkways} from './nest-walk.js?v=3e38f317e5d8';
-import {playground} from './nest-play.js?v=3e38f317e5d8';
+import * as T from './three.module.min.js?v=d5ef087946b5';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=d5ef087946b5';
+import {frameBudget} from './frame-budget.js?v=d5ef087946b5';
+import {animatePet,petAction,petBounds} from './pets.js?v=d5ef087946b5';
+import {studio} from './models.js?v=d5ef087946b5';
+import {gait} from './locomotion.js?v=d5ef087946b5';
+import {items,openings,roofs} from './nest-data.js?v=d5ef087946b5';
+import {model,forget} from './nest-models.js?v=d5ef087946b5';
+import {paints,lamps,outside} from './nest-paint.js?v=d5ef087946b5';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=d5ef087946b5';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=d5ef087946b5';
+import {loadClay} from './nest-sculpt.js?v=d5ef087946b5';
+import {forgetSkins,texture} from './nest-skins.js?v=d5ef087946b5';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=d5ef087946b5';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=d5ef087946b5';
+import {walkways} from './nest-walk.js?v=d5ef087946b5';
+import {playground} from './nest-play.js?v=d5ef087946b5';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
-const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
-export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
+export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
- let home,level=1,view={f:0,walls:'cut',out:false},hour='sang',alive=true,frame=0,dirty=3,shade=true,env=null,lampMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
+ let home,level=1,view={f:0,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
  const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,glow=false,relit=0,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
@@ -90,7 +90,7 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
  function rebuild(){
   const all=stale.has('all'),lot=lotOf(level),options={low,paint};
   if(all||stale.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
-  if(all||stale.has('ground')){if(parts.island)freeGroup(parts.island);world.add(parts.island=buildIsland(home,level,options))}
+  if(all||stale.has('ground')){if(parts.island)freeGroup(parts.island);world.add(parts.island=buildIsland(laid<0?home:{...home,ground:laid},level,options))}
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||stale.has('walls')||stale.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,options))}
@@ -108,13 +108,13 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   syncItems();
   if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}
   shape=cutKey();stale.clear();shade=true;fixed=false;
-  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();sunPlace(r)
+  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();air.sunPlace()
  }
- function sunPlace(r=14){const v=new T.Vector3(...hours[hour].at).normalize().multiplyScalar(r+16);sun.position.copy(v);sun.target.position.set(0,0,0)}
  function light(lot){
   if(cpu)return;
   const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
   lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,out.now?.kind==='ride'?out.now.it.n:glow?0:heldId);
+  roofMap?.dispose();roofMap=outside.map.value=roofPicture(home,lot.floors,box,rooms);
   lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
  }
  // The renderer without a GPU keeps what stands still, with its depth, and draws
@@ -126,7 +126,7 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   const take=o=>{if(moving.has(o)||!o.visible)return;if(o.isMesh)still.push(o);else o.children.forEach(take)};take(world);
   renderer.setStatic(...still)
  }
- const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:paint.solid;
+ const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid;
  function dress(it){
   let b=bodies.get(it.n);
   const look=it.id+':'+it.c;
@@ -160,46 +160,13 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
  }
 
  // ---- Sky, clouds and weather ----------------------------------------------
- const backdrop=document.createElement('canvas');backdrop.width=8;backdrop.height=256;let skyTexture=null;
- const clouds=new T.Group();extras.add(clouds);
- {
-  const k=kit(9),puff=[];for(let i=0;i<3;i++){const g=kit(20+i);g.crown(0,0,0,[[0,0,0,1.1],[1.1,-.12,.1,.8],[-1.15,-.15,0,.85],[.45,.35,-.2,.75],[-.5,.3,.2,.7],[1.9,-.3,0,.45]],0xffffff,10);puff.push(g.finish(false).solid)}
-  const soft=low?new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9}):new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9,envMapIntensity:1.1});
-  for(let i=0;i<13;i++){const m=new T.Mesh(puff[i%3],soft);clouds.add(m)}
-  k.finish()
- }
- function layClouds(){const r=lotOf(level).w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);m.userData={a,d};m.position.set(Math.sin(a)*d,-7.5+((i*53)%9)*.95-(i%4===0?-1:0),Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})}
- let bits=null;
- function weather(){
-  if(bits){bits.removeFromParent();bits.geometry.dispose();bits.material.dispose();bits=null}
-  if(cpu)return;
-  const kind=hour==='mua'?'rain':hour==='toi'?'fly':home?.items.some(i=>['sakura','dao','mai'].includes(i.id))?'petal':null;if(!kind)return;
-  const lot=lotOf(level),n=kind==='rain'?(low?260:520):kind==='fly'?46:60,pos=new Float32Array(n*(kind==='rain'?6:3)),g=new T.BufferGeometry();
-  const seeds=Array.from({length:n},()=>[(Math.random()-.5)*(lot.w+8),Math.random()*12,(Math.random()-.5)*(lot.d+8),Math.random()*tau]);
-  g.setAttribute('position',new T.BufferAttribute(pos,3));
-  bits=kind==='rain'?new T.LineSegments(g,new T.LineBasicMaterial({color:0xdbeaf5,transparent:true,opacity:.42})):new T.Points(g,new T.PointsMaterial({color:kind==='fly'?0xffe27a:0xffc2d4,size:kind==='fly'?.13:.11,transparent:true,opacity:.95,sizeAttenuation:true}));
-  bits.frustumCulled=false;bits.userData={kind,seeds};extras.add(bits)
- }
- function drift(t){
-  for(const m of clouds.children){const u=m.userData;m.position.x=Math.sin(u.a+t*.008)*u.d;m.position.z=Math.cos(u.a+t*.008)*u.d}
-  if(!bits)return;
-  const {kind,seeds}=bits.userData,p=bits.geometry.attributes.position,a=p.array;
-  seeds.forEach(([x,y,z,r],i)=>{
-   if(kind==='rain'){const h=((y-t*13)%12+12)%12-1;a.set([x+h*.06,h,z,x+h*.06+.02,h+.42,z],i*6)}
-   else if(kind==='fly')a.set([x+Math.sin(t*.5+r)*.9,.5+y*.16+Math.sin(t*.9+r*3)*.3,z+Math.cos(t*.43+r)*.9],i*3);
-   else a.set([x+Math.sin(t*.7+r)*.8+((t*.3+r)%3),((y-t*.42)%6+6)%6,z+Math.cos(t*.6+r)*.6],i*3)
-  });p.needsUpdate=true
- }
- function setHour(name){
-  hour=Object.hasOwn(hours,name)?name:'sang';onHour?.(hour);const h=hours[hour],g=backdrop.getContext('2d'),paintSky=g.createLinearGradient(0,0,0,256),css=c=>'#'+c.toString(16).padStart(6,'0');
-  paintSky.addColorStop(0,css(h.sky));paintSky.addColorStop(.75,css(h.low));paintSky.addColorStop(1,css(h.low));g.fillStyle=paintSky;g.fillRect(0,0,8,256);
-  if(cpu)scene.background=new T.Color(h.low).lerp(new T.Color(h.sky),.4);
-  else{skyTexture?.dispose();skyTexture=texture(backdrop);skyTexture.wrapS=skyTexture.wrapT=T.ClampToEdgeWrapping;scene.background=skyTexture}
-  sun.color.setHex(h.sun);sun.intensity=h.power;sky.color.setHex(h.over);sky.groundColor.setHex(h.under);sky.intensity=h.fill*(low?1.7:1);
-  lamps.power.value=h.lamp*2.1;lamps.glow.value=h.glow;glare(h.glow);
-  if(!low){env?.dispose();env=surroundings(renderer,hour);scene.environment=env.texture;const k=hour==='toi'?.5:.72;for(const key of ['solid','glass','off','held','bad'])paint[key].envMapIntensity=k}
-  sunPlace(Math.hypot(lotOf(level).w,lotOf(level).d)/2+2.2);if(home)weather();shade=true;dirty=3
- }
+ // Small shifts of the sun wait for the next picture; the renderer without a
+ // GPU keeps its picture, because its light never changes.
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say:at=>onSky?.(at),
+  changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
+ // Without shaders the lawn itself changes: it turns gold, or white under snow.
+ let laid=-1;
+ const groundNow=()=>!cpu||!home||!air.now?-1:air.now.cover>.6?2:air.now.autumn>.5&&!home.ground?1:-1;
 
  // ---- Pointing -------------------------------------------------------------
  const caster=new T.Raycaster(),ndc=new T.Vector2(),flatPlane=new T.Plane(new T.Vector3(0,1,0),0),spot=new T.Vector3();
@@ -383,10 +350,11 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
  }
 
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,clock=0,cutAt=0,drawn=0,turnover=0;
+ let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
-  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||!!relit||gliding||!calm&&!!bits||dirty>0;
+  if(now>airAt){airAt=now+1000;air.tick(now,0)}
+  const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||!!relit||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
   // Over a kept picture a frame costs next to nothing, so the piece in hand need
   // not wait for the slow pace of a whole one.
@@ -400,7 +368,7 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   // The light of a lamp in hand follows it, a few times a second.
   if(relit&&now>relit){relit=0;stale.add('lamps')}
   if(stale.size)rebuild();
-  if(live||bits||dirty>0||gliding)drift(clock);
+  air.tick(now,dt);air.drift(clock,dt,camera);
   paintNow(dt);if(dirty>0)dirty--;
   onCamera?.()
  }
@@ -411,12 +379,12 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   renderer.render(scene,camera)
  }
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
- canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');setHour(hour)});
+ canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');air.restore()});
  frame=requestAnimationFrame(draw);
  const api={
   cpu,low,camera,goal,eye,view,
-  load(next,lv){home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');layClouds();limit();weather();dirty=3},
-  refresh(...what){for(const w of what)stale.add(w);if(what.includes('items'))weather.old!==home.items.length&&(weather.old=home.items.length,hour==='sang'&&weather());dirty=Math.max(dirty,2)},
+  load(next,lv){home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');air.layClouds();limit();dirty=3},
+  refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it);if(glow)relit||=performance.now()+110}shade=!cpu;dirty=Math.max(dirty,2)},
   // `riders` stand on the piece and move with it.
@@ -424,7 +392,8 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
   lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
-  setHour,get hour(){return hour},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for work.
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),rainbow:()=>air.after(),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??overview(o.k);limit();if(o.now)Object.assign(eye,goal);dirty=2},
   orbit(dx,dy){goal.yaw-=dx*.0062;goal.pitch+=dy*.0052;limit();dirty=2},
@@ -451,9 +420,9 @@ export function nestScene(canvas,{onCamera,onPlay,onHour}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();lampMap?.dispose();env?.dispose();skyTexture?.dispose();sun.shadow.map?.dispose();for(const key of ['solid','glass','off','held','bad'])paint[key].dispose();
+   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };
- setHour('sang');api.isDoor=isDoor;api.openings=openings;return api
+ air.set({});api.isDoor=isDoor;api.openings=openings;return api
 }

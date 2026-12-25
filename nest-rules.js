@@ -1,6 +1,7 @@
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=3e38f317e5d8';
-import {vipAllowed} from './nest-vip.js?v=3e38f317e5d8';
-import {fairLadder,isPrize} from './nest-ladder.js?v=3e38f317e5d8';
+import {skyOf} from './nest-weather.js?v=d5ef087946b5';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=d5ef087946b5';
+import {vipAllowed} from './nest-vip.js?v=d5ef087946b5';
+import {fairLadder,isPrize} from './nest-ladder.js?v=d5ef087946b5';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -154,7 +155,7 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{hour:String(raw.look?.hour||'sang').slice(0,8),walls:String(raw.look?.walls||'cut').slice(0,8)}
+  look:{...skyOf(raw.look),walls:String(raw.look?.walls||'cut').slice(0,8)}
  }
 }
 

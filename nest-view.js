@@ -1,14 +1,15 @@
-import {ic} from './art.js?v=3e38f317e5d8';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=3e38f317e5d8';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=3e38f317e5d8';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=3e38f317e5d8';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=3e38f317e5d8';
-import {sets,goals} from './nest-treasure.js?v=3e38f317e5d8';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=3e38f317e5d8';
-import {hasTint,hasWood} from './nest-models.js?v=3e38f317e5d8';
-import {petNames} from './pet-names.js?v=3e38f317e5d8';
-import {places} from './places.js?v=3e38f317e5d8';
-import {money,brief as short,decimal} from './format.js?v=3e38f317e5d8';
+import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=d5ef087946b5';
+import {ic} from './art.js?v=d5ef087946b5';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=d5ef087946b5';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=d5ef087946b5';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=d5ef087946b5';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=d5ef087946b5';
+import {sets,goals} from './nest-treasure.js?v=d5ef087946b5';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=d5ef087946b5';
+import {hasTint,hasWood} from './nest-models.js?v=d5ef087946b5';
+import {petNames} from './pet-names.js?v=d5ef087946b5';
+import {places} from './places.js?v=d5ef087946b5';
+import {money,brief as short,decimal} from './format.js?v=d5ef087946b5';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -29,6 +30,9 @@ const paths={
  camera:'M3 8h4l2-3h6l2 3h4v12H3zM8.500 13.500a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0',
  sang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  chieu:'M4 16a8 8 0 0 1 16 0M2 16h20M6 20h12M12 3v2M4.500 7.500 6 9M19.500 7.500 18 9',toi:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z',
+ may:'M7 18a4.500 4.500 0 0 1-.500-9A6.500 6.500 0 0 1 19 10.500 3.800 3.800 0 0 1 18 18Z',giong:'M7 14a4 4 0 0 1-.500-8A6 6 0 0 1 18 7.500 3.300 3.300 0 0 1 17.500 14M13 11l-3 5h4l-3 5',suong:'M6 11a4 4 0 0 1 .500-5A6 6 0 0 1 18 7.500c1.500.500 2 2 1.500 3.500M3 14.500h18M5 18h14M8 21.500h8',tuyet:'M12 2v20M3.400 7l17.200 10M20.600 7 3.400 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',
+ bao:'M3 8h10a2.700 2.700 0 1 0-2.700-2.700M3 12h15a2.800 2.800 0 1 1-2.800 2.800M3 16h7a2.500 2.500 0 1 1-2.500 2.500M18 5v.1M21 8v.1M15 21v.1M20 21v.1',nang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
+ xuan:'M12 12c-3-2-3-6 0-8 3 2 3 6 0 8ZM12 12c0-3.600 3.500-5.500 6.500-4 .500 3.500-2.500 5.500-6.500 4ZM12 12c3 2 3 6 0 8-3-2-3-6 0-8ZM12 12c-4 1.500-7-.500-6.500-4 3-1.500 6.500.400 6.500 4Z',ha:'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v7a2.500 2.500 0 0 0 5 0',thu:'M5 19C4 10 9 4 20 4c0 11-6 16-15 15ZM5 19 14 10M10 14v-4M10 14h4',dong:'M12 4a3 3 0 0 1 2.300 5A4.500 4.500 0 0 1 12 19a4.500 4.500 0 0 1-2.300-10A3 3 0 0 1 12 4ZM12 13v.1M12 16v.1M10.900 6.500v.1M13.100 6.500v.1M4 8l4 4M20 8l-4 4',auto:'M20 12a8 8 0 1 1-2.400-5.700M20 3v4.500h-4.500M12 8v4l3 2',
  mua:'M7 15a4 4 0 0 1-.500-8A6 6 0 0 1 18 8.500 3.300 3.300 0 0 1 17.500 15M8 18l-1 3M12.500 18l-1 3M17 18l-1 3',
  lock:'M5 10.500h14V21H5zM8 10.500V7a4 4 0 0 1 8 0v3.500',star:'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z',
  gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S9 2.500 12 7c3-4.500 5-4 5-2.500S15 7 12 7Z',
@@ -307,10 +311,15 @@ export function thanks(job,stars,pay,gift,{skin,opened,next,kept}={}){
  const news=opened?.length?'<p class="nsNote"><b>'+opened.map(n=>ranks[n].name).join(', ')+'</b> vừa tới. Xem ở mục Khách quý nhé!</p>':next!==undefined?'<p class="nsNote">Khách kế tiếp đang chờ: <b>'+jobs[next].name+'</b>.</p>':stars<3?'<p class="nsNote">Muốn thêm sao, quay lại đơn này lúc nào cũng được'+(kept?', căn phòng vẫn còn đó':'')+'.</p>':'';
  return sheet(job.name,'<div class="nsThanks">'+petFace(job.who)+starRow(stars)+'<p>'+(stars>2?'Đẹp hơn cả trong mơ! Cảm ơn bạn nhiều lắm!':stars>1?'Em thích lắm! Cảm ơn bạn nhé!':'Có phòng mới rồi! Cảm ơn bạn!')+'</p><p class="nsPay">'+(pay.gold?gold(pay.gold)+' <b>+'+pay.xp+' EXP</b>':'Lần này không có thêm sao mới nên chưa có thưởng.')+'</p>'+gifts+news+'</div>','<button data-do="snap">'+icon('camera')+'Chụp ảnh</button><button class="go" data-do="leaveJob">Về nhà</button>')
 }
-export const extras=(state,look,hour,guest)=>sheet('Thêm',
- '<h3>Thời điểm</h3><div class="nsPick">'+[['sang','Ban ngày'],['chieu','Hoàng hôn'],['toi','Buổi tối'],['mua','Trời mưa']].map(([k,t])=>'<button data-hour="'+k+'" aria-pressed="'+(k===hour)+'">'+icon(k)+t+'</button>').join('')+'</div>'+
+export const skyFace=at=>at.sky==='nang'?{toi:'toi',chieu:'chieu'}[partOf(at.t)]||'nang':at.sky;
+// Time, weather and season. 'Tự động' follows the clock that all homes share.
+const picks=(kind,names,now)=>'<div class="nsPick" data-many="'+Object.keys(names).length+'">'+Object.entries(names).map(([k,t])=>'<button data-'+kind+'="'+k+'" aria-pressed="'+(k===now)+'">'+icon(k)+(kind==='season'?t.replace('Mùa ','').replace(/^./,c=>c.toUpperCase()):t.replace('Trời ','').replace(/^./,c=>c.toUpperCase()))+'</button>').join('')+'</div>';
+export const heaven=(look,at)=>sheet('Trời và mùa','<p class="nsNow">'+icon(skyFace(at))+'<span><b>'+airWords(at)+'</b>'+(look.sky==='auto'?'Trời đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.':'Bạn đã chọn cố định kiểu trời này.')+'</span></p>'+
+ '<h3>Thời điểm</h3>'+picks('hour',hourNames,look.hour)+'<h3>Thời tiết</h3>'+picks('sky',skyNames,look.sky)+'<h3>Mùa</h3>'+picks('season',seasonNames,look.season)+
+ '<p class="nsNote">Để Tự động thì ngày đêm, mưa nắng và bốn mùa tự trôi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời sáng để dễ nhìn.</p>');
+export const extras=(state,look,guest)=>sheet('Thêm',
  (guest?'':'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
- '<div class="nsLinks"><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ '<div class="nsLinks"><button data-do="sky">'+icon('nang')+'Trời và mùa</button><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 export const help=()=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay, đổi màu, phóng to thu nhỏ, đặt đồ nhỏ lên bàn, treo tranh lên tường.'],
