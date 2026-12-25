@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Vườn Hộ Vệ: quái phản ứng thật khi trúng đòn, cắn cây và gục ngã (PR 62)
+
+Chủ game nhắn "làm thêm hiệu ứng tương tác khi bắn trúng quái,... quái ăn... làm hiệu ứng tương tác thật hơn". Chỉ hình ảnh thay đổi, sát thương, tốc độ và độ khó giữ nguyên.
+
+- **Trúng đạn**: quái bật ngửa, nhắm tịt mắt rồi lấy lại thăng bằng. Đạn vỡ thành miếng cà rốt, hạt bắp, mảnh băng, giọt nho rơi nảy trên đất. Nước quả dính lên người, lên nồi hoặc lên khiên rồi chảy xuống. Dâu tây làm đóng băng ở chân, Thanh long làm bén lửa và bốc khói.
+- **Vỡ giáp**: nồi văng ra lăn trên cỏ, khiên gỗ gãy thành từng tấm, vương miện của quái tinh anh rơi xuống.
+- **Quái gục** theo đòn cuối: ngã ngửa nổ đom đóm mắt, cháy đen rồi rã thành tro, đóng băng rồi vỡ, bị Táo đỏ hất tung. Bóng Mờ bay lên, Mẹ Bầy tan thành vũng, Cá Nóc phồng lên rồi nổ. Trùm rung lên, đổ sập xuống sân.
+- **Quái ăn cây**: há miệng, chồm tới cắn rồi nhai, cây bị giật và văng mẩu. Cây mất dần từng miếng theo máu, được hồi máu thì lành lại. Cây bị ăn hết thì quái nuốt chửng và ợ một cái, trên đất còn cái hố. Khổng Lồ giơ chùy lấy đà rồi đập cây bẹp dí.
+- **Đuổi chuột**: có búa gõ xuống, nồi trên đầu chuột văng ra.
+- Thắng màn thì xem hết cảnh quái cuối ngã (1 đến 2 giây) rồi bảng kết quả mới hiện. Thưởng đã lưu trước đó.
+
+Phần phản ứng nằm ở `guard-react.js`, luật chơi không đọc gì từ tệp này. Máy bật giảm chuyển động thì quái chỉ mờ đi, không văng, không rung. Đấu súng Pixel không có quái nên giữ nguyên.
+
+Đã kiểm tra: lint, build:github, test Vườn Hộ Vệ, 54 trận máy tự chơi cho kết quả giống hệt bản trước, bài trình duyệt của Vườn Hộ Vệ, chơi thật màn 1-1 ở khung dọc, ngang và web. Vườn đông 30 quái: mỗi khung hình thêm khoảng 1 ms trên máy không có card đồ họa. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: xem trước mọi món trong nhà trước khi mua, ảnh mới
 
 Chủ game nhắn "khi chỉnh sửa giao diện nhà, trang trí... khi ấn vào, cái nào đang có thì hiển thị xem trước để người dùng biết hiệu ứng đồ sắp mua" và "sửa lại ảnh của tổ ấm, lấy tổ ấm xịn nhất".
