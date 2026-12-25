@@ -108,7 +108,7 @@
  #modal .topup .topupPack{padding:10px 6px 6px}
  .topupPack .topupArt{width:min(100%,76px)}
  .topupAmount{font-size:17px}
- .topupPack em{top:4px;left:4px;padding:3px 7px;font-size:11.5px}
+ .topupPack em{top:4px;left:4px;padding:3px 7px;font-size:12px}
  #modal .topup .topupPack .topupPrice{padding-inline:4px;font-size:14px}
  #modal .topup .topupSpecial{grid-template-columns:78px minmax(0,1fr) auto;padding-block:8px}
  #modal .topup .topupSpecial .topupArt{grid-row:auto}

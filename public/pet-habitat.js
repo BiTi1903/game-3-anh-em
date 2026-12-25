@@ -11,6 +11,7 @@ import {offscreen} from './preview-queue.js';
 import {picture} from './picture.js';
 import {terrainWindow,panDelta,minIslandZoom,minIslandPitch,maxIslandPitch,defaultIslandPitch,terrainPadding,islandFrame,islandPicture,wideScene} from './terrain-view.js';
 import {buildIsland,islandFile,shoreArt} from './pet-islands.js';
+import {castLight,stuffs,stuffLook,taps} from './clay-looks.js';
 import {islandEffects} from './island-fx.js';
 import {assemble} from './model-pack.js';
 import {loadModel,readyModel} from './model-store.js';
@@ -115,19 +116,19 @@ export function habitatScene(user){
  let first=true,bakeLand=false,rebuild=false,target,projection='',terrainStep=0,plan;
  const pacing=habitatBudget(renderer);
  let landCamera=new T.OrthographicCamera();
- let baked,bitmap,painting=false;
+ let baked,bitmap,cast,pantry,painting=false;
  let threaded=renderer.cpu&&!!(globalThis.createImageBitmap&&globalThis.OffscreenCanvas&&globalThis.Worker);
  const lands=new Map();
  function discard(entry){
   if(entry.world)terrainKit.clear(entry.world.island);
-  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close();
+  distant.clear(entry.where.land);entry.target?.dispose();entry.bitmap?.close();entry.cast?.dispose();
   if(!renderer.cpu)renderer.renderLists?.dispose()
  }
  function clearLands(){
   for(const entry of lands.values())discard(entry);
   lands.clear()
  }
- const invalidate=()=>{clearLands();baked=null;dirty=rebuild=true;wake()};
+ const invalidate=()=>{clearLands();cast?.dispose();baked=cast=null;dirty=rebuild=true;wake()};
  canvas.addEventListener('webglcontextrestored',invalidate);
  // Ask the driver to compile the common material variants during map
  // idle time. No render or readback, and no rigs for unopened islands.
@@ -140,6 +141,10 @@ export function habitatScene(user){
   distant.ball(sample,0,0,0,1,1,1,distant.glow(0xffffff));
   const tile=distant.shade(sample,0,0,0,1).material.map;
   distant.flat(sample,0,0,0,1,1,tile,true);
+  // Stone, tiles and leaves are the longest shaders of an island. These
+  // materials stay, because a program leaves with the last one that uses it.
+  pantry??=stuffs.map(name=>{const look=stuffLook(name);look.shared=true;look.defines={...look.defines,...taps(sharpness)};return look});
+  for(const look of pantry)distant.ball(sample,0,0,0,1,1,1,0xffffff).material=look;
   renderer.compile(sample,camera,scene);
   if(!detail){
    target??=landTarget(1,1);
@@ -179,6 +184,12 @@ export function habitatScene(user){
  // in flight and reuse a padded bitmap across nearby care/zoom views.
  function terrain(){
   return world??=buildIsland(scene,terrainKit,area,rx,rz,+host.dataset.rank,atlas.image||{},!detail,readyModel(landFile))
+ }
+ // Sunlight and shaded corners are measured once for each island.
+ const sharpness=small?1024:2048;
+ function sunlight(){
+  if(cast||renderer.cpu||!where)return;
+  cast=castLight(renderer,[terrain().island,where.land],rx,rz,sharpness,1)
  }
  function showBitmap(){
   if(!bitmap)return false;
@@ -498,7 +509,7 @@ export function habitatScene(user){
   lands.delete(next);
   scenery(false);scene.background=null;backdrop.remove();
   if(where&&(world||bitmap)){
-   lands.set(key,{world,where,target,baked,landCamera,bitmap});
+   lands.set(key,{world,where,target,baked,landCamera,bitmap,cast});
    if(lands.size>(small?1:2)){
     const [id,entry]=lands.entries().next().value;
     lands.delete(id);discard(entry)
@@ -506,11 +517,11 @@ export function habitatScene(user){
   }else{
    if(world)terrainKit.clear(world.island);
    if(where)distant.clear(where.land);
-   target?.dispose();bitmap?.close()
+   target?.dispose();bitmap?.close();cast?.dispose()
   }
   bitmap=saved?.bitmap;
   key=next;rebuild=true;first=!saved;
-  world=saved?.world;where=saved?.where;target=saved?.target;baked=saved?.baked;
+  world=saved?.world;where=saved?.where;target=saved?.target;baked=saved?.baked;cast=saved?.cast;
   landCamera=saved?.landCamera||new T.OrthographicCamera();
   terrainStep=saved?0:1;shorePainted=false;
   if(!saved)host.setAttribute('data-arriving','')
@@ -646,7 +657,7 @@ export function habitatScene(user){
   if(!reduced)auraTime.value=t;
   if(!waiting){
    if(bakeLand&&rebuild&&reuseTerrain()){scene.background=target.texture;scenery(false);rebuild=false}
-   if(!bakeLand||rebuild){terrain().animate(reduced?0:t);where.animate(reduced?0:t)}
+   if(!bakeLand||rebuild){sunlight();terrain().animate(reduced?0:t);where.animate(reduced?0:t)}
    landscape()
   }
   // Give the browser an input/paint opportunity between the two expensive
@@ -1047,7 +1058,7 @@ export function habitatScene(user){
  function blueprint(sheet){
    if(!host)return;
    if(!where){plan=sheet;wake();return}
-   terrain();
+   sunlight();terrain();
    // Read the same island from above, so a tap maps to x/rx and z/rz.
    const top=new T.OrthographicCamera(-rx,rx,rz,-rz,.1,50);
    top.position.y=18;top.up.set(0,0,-1);top.lookAt(0,0,0);

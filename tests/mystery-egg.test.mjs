@@ -127,7 +127,7 @@ test('Admin sets the price and the limit, the server follows, and a forged page 
  }
  const home=await call('home'),group=home.numbers.find(g=>g.title==='Trứng bí ẩn');
  assert.equal(group.area,'pets');
- for(const [key,base] of [['price',1000],['daily',3],['missions',5],['gift',1],['odds.0',35],['odds.4',2],['again.4',120]])
+ for(const [key,base] of [['price',1000],['daily',3],['missions',5],['gift',1],['odds.0',45],['odds.4',2],['again.4',120]])
   assert.equal(group.fields.find(f=>f.id==='pets.mystery.'+key)?.base,base,key);
  const buy=u=>assert.ok(tend(u,0,'buyEgg')),open=u=>assert.ok(tend(u,0,'openEgg'));
  let r=await save({},0,u=>{buy(u);open(u)});

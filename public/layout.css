@@ -25,7 +25,7 @@ body .legend .wordIcon .resource{padding:0;gap:0;background:none;min-width:0}
 .legend b{display:block;font:850 15px/1.3 Nunito,sans-serif;color:var(--ui-text)}
 body .legend p{margin:1px 0 0;padding:0;font:650 13.5px/1.42 Nunito,sans-serif;color:var(--ui-text);text-align:left;background:none}
 body .legend .how{margin-top:4px;color:var(--ui-text-soft)}
-.legend .how i{margin-right:6px;padding:1px 7px;border-radius:99px;background:var(--ui-soft);color:var(--ui-soft-ink);font:800 11.5px/1.5 Nunito,sans-serif}
+.legend .how i{margin-right:6px;padding:1px 7px;border-radius:99px;background:var(--ui-soft);color:var(--ui-soft-ink);font:800 12px/1.5 Nunito,sans-serif}
 .legend>li>strong{position:absolute;top:13px;right:14px;font:850 15px/1 Nunito,sans-serif;color:var(--ui-text);font-variant-numeric:tabular-nums}
 .legendTitle{margin:14px 0 0;font:850 16px/1.3 Nunito,sans-serif;color:var(--ui-text);text-align:left}
 
@@ -40,14 +40,17 @@ body .legend .how{margin-top:4px;color:var(--ui-text-soft)}
 .versus figure>img{width:100%;height:clamp(84px,19dvh,150px);object-fit:contain}
 #modal .versus figure>img.produce{width:clamp(64px,15dvh,112px);height:clamp(84px,19dvh,150px);object-fit:contain}
 .versus figure>.illustration{width:clamp(64px,15dvh,112px);height:auto;aspect-ratio:1}
-.versusArrow{width:26px;fill:none;stroke:var(--ui-fill);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.versusArrow{width:26px;fill:none;stroke:var(--ui-text);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 body .versusRows{display:grid;gap:4px;width:100%;margin:0 0 8px;padding:0;list-style:none}
-body .versusRows>li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:36px;margin:0;padding:5px 10px;border-radius:11px;background:var(--ui-chosen);color:var(--ui-text);font:650 13.5px/1.3 Nunito,sans-serif;text-align:left}
+body .versusRows>li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:6px;min-height:36px;margin:0;padding:5px 10px;border-radius:11px;background:var(--ui-chosen);color:var(--ui-text);font:650 13.5px/1.3 Nunito,sans-serif;text-align:left}
 body .versusRows>li>span{display:flex;align-items:center;gap:6px}
 .versusRows .wordIcon{flex:none}
 body .versusRows>li>:is(b,em){font:800 13.5px/1.25 Nunito,sans-serif;text-align:center}
 body .versusRows>li>em{padding:4px 6px;border-radius:9px;background:var(--ui-go);color:var(--ui-go-ink)}
 body .versusRows>li.same>em{background:none;color:inherit;opacity:.7}
+.versusRows .versusArrow{width:20px;stroke-width:3.4}
+.versusRows .same .versusArrow{opacity:.35}
+.stationRank b>.versusArrow{width:1.15em;margin:0 1px;vertical-align:-.2em}
 body .versusRows>.versusTop{min-height:0;padding-block:0;background:none;font-size:12px}
 body .versusRows>.versusTop>:is(b,em){padding:0;background:none;color:var(--ui-text-soft);font:800 12px/1.4 Nunito,sans-serif}
 .versus+.versusRows>.versusTop{display:none}
@@ -112,10 +115,10 @@ body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
  #modal .skyFarm .stationRank>button{min-width:84px;padding-inline:8px}
  #modal .skyFarm .stationRank .versusRows{margin:2px 0 0;gap:0}
  #modal .skyFarm .stationRank .versusRows>.versusTop{display:none}
- #modal .skyFarm .stationRank .versusRows>li{display:flex;flex-wrap:wrap;gap:0 6px;min-height:0;padding:0;background:none;font-size:12px;line-height:1.25}
+ #modal .skyFarm .stationRank .versusRows>li{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;min-height:0;padding:0;background:none;font-size:12px;line-height:1.25}
  #modal .skyFarm .stationRank .versusRows>li>:is(b,em){font-size:12px;line-height:1.25}
  #modal .skyFarm .stationRank .versusRows>li>em{padding:0 6px}
- #modal .skyFarm .stationRank .versusRows>li>em::before{content:"→ "}
+ .stationRank .versusRows .versusArrow{width:14px}
  #modal .skyFarm .recipeGrid article{grid-template-columns:1fr 1fr}
  #modal .skyFarm .recipeGrid article>:not(button){grid-column:1/-1}
  #modal .skyFarm .recipeGrid article>button{grid-column:auto!important;min-height:42px}
@@ -149,7 +152,7 @@ body #modal .body .rankTabs button{min-height:44px;padding:5px 4px;font:850 13px
 #rankRows{transition:opacity .15s}#rankRows[aria-busy]{opacity:.55}
 
 /* The frame meter reads beside the name of the game, not on top of it. */
-body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden]))) #fpsMeter{box-sizing:border-box;inset:max(6px,env(safe-area-inset-top)) auto auto calc(50% + clamp(75px,10.5vw,165px) + 6px);transform:none;width:min-content;min-width:86px;font-size:11px;line-height:13px;white-space:normal;text-align:left}
+body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden]))) #fpsMeter{box-sizing:border-box;inset:max(6px,env(safe-area-inset-top)) auto auto calc(50% + clamp(75px,10.5vw,165px) + 6px);transform:none;width:min-content;min-width:86px;font-size:12px;line-height:13px;white-space:normal;text-align:left}
 
 /* Computers and large tablets: sheets use the width of the screen, and one row
    of controls has one height. */

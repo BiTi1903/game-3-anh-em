@@ -12,8 +12,24 @@ Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên 
 - **Kick**: chủ phòng bấm hai lần để đưa một người ra khỏi phòng chơi, bếp, Tiến lên, Bida hoặc Caro. Không kick được giữa trận, vì rời trận bị tính điểm. Người bị kick chỉ vào lại được khi chủ phòng mời.
 - **Theo tài khoản**: cài đặt (âm thanh, nút bấm, góc nhìn, tắt thông báo chat, tắt loa), nhà bạn hay ghé, kỷ lục Vườn Hộ Vệ trong ngày và phòng khách quý Tổ Ấm đang làm dở. Lần đầu vào game sau bản này, máy đang dùng tự chuyển những thứ đó lên. Chỉ mức hình ảnh Thấp hoặc Cao ở lại từng máy.
 - Bỏ các dòng báo tự động lưu. Nút **Tài khoản** chỉ báo khi mất kết nối hoặc phải đăng nhập lại.
+- Thanh phòng của chủ phòng: bấm mã phòng để mời bạn, nhường chỗ cho nút Kick trên màn hình hẹp. Ba chỗ chữ dưới 12 px (`layout.css`, `topup.css`) lên 12 px.
 
 Đã kiểm tra: `social.test.mjs`, `account-settings.test.mjs` và toàn bộ test, lint, build:github, test:ui, bài trình duyệt của Tổ Ấm. Chơi thử hai tài khoản trên máy cục bộ ở khung dọc và ngang: chat hai thẻ, kick ở cả năm trò, đổi máy, mất mạng rồi có lại. Chưa kiểm tra: điện thoại thật.
+
+## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
+
+Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".
+
+- **Rồng** (`island-dragon.js`): vảy xếp lớp, bụng khoang, đầu có hàm răng, lưỡi, mắt hổ phách, sừng, râu, bờm, vây lưng, bốn chân có vuốt, đuôi lửa, ngậm ngọc. Bốn đảo bốn màu. Điện thoại dùng bản nhẹ bằng một nửa.
+- **Đảo cấp 3 đến 5** (`island-realm.js`, `island-grand.js`): tường xếp đá, mái ngói cong từng lớp, cửa sổ khung vàng sáng đèn, lan can con tiện, bậc thang trải thảm, chậu cây tỉa, cờ đuôi nheo, thác nước, vách đá nứt, mây xốp. Cây và đèn của mọi cấp cũng đổi. `clay-looks.js` giữ các chất liệu, `castLight()` đổ bóng nắng và làm tối các góc, tính một lần cho mỗi đảo.
+- **Ảnh đảo** trên bản đồ và trong bảng nâng cấp (`art/haven-*.webp`) chụp lại từ đảo mới bằng `scripts/island-atlas.mjs`.
+- **Đàn cá** (`reef-swim.js`): mỗi con tự chọn lối bơi: dạo, lượn vòng, lao nhanh, trồi lặn, nghỉ, rỉa san hô, thỉnh thoảng đi theo bạn một đoạn. Mỗi con một nhịp vẫy đuôi.
+- **Trứng giữa bốn đảo** dùng đúng hình Trứng bí ẩn. Khi đang ấp vẫn hiện trứng của bé đó.
+- **Bảng so sánh nâng cấp** có mũi tên giữa giá trị hiện tại và sau khi nâng. Mũi tên cũ giữa hai ảnh có sẵn nhưng tàng hình, vì `--ui-fill` giờ là một dải màu nên không dùng làm nét vẽ được.
+- **Tỉ lệ Trứng bí ẩn**: Thường 35% lên 45%, Hiếm 38% xuống 28%. Sử thi 18%, Huyền thoại 7%, Thần thoại 2% giữ nguyên. Bảng hiện và lúc quay đọc cùng một số. Nếu trang quản trị đã lưu tỉ lệ riêng thì số đó vẫn được dùng.
+- **Nút Nâng đảo** có hình hòn đảo với mũi tên đi lên. Đảo đã cao nhất có hình hòn đảo, khi có sao chờ nhận thì nút thành **Nhận sao** với hình giỏ.
+
+Đã kiểm tra: lint, build:github, các bài kiểm thử liên quan, bài trình duyệt của các đảo, ảnh chụp trong game ở điện thoại dọc, ngang và máy tính, có và không có WebGL. Chưa kiểm tra: tốc độ trên điện thoại và máy tính có card đồ họa thật.
 
 ## 26/12/2026 · Sửa duyệt thiết bị quản trị
 
