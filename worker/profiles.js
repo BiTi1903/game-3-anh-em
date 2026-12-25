@@ -6,6 +6,7 @@ import {checkpointWorld,rebaseWorld,resumeWorld,sameJournal,validWorld} from './
 import {timedAnswer} from './responses.js';
 import {countDay,dayKey} from './stats.js';
 import {validEconomy,xpAllowance} from './economy.js';
+import {settingFields} from '../public/account-settings.js';
 import {hashText,siteKey,mac,sessionId,issueSession,renewSession,allowAttempt,passwordDigest,passwordMatches,resetHash} from './access.js';
 
 // Phones with a wrong clock set their garden and fish timers from this.
@@ -16,6 +17,19 @@ const error=(message,status=400)=>answer({error:message},status);
 function publicSave(raw){
  const data=JSON.parse(raw);delete data.earn;
  return data
+}
+// What a page keeps with the account besides the progress: settings, friends to
+// visit, today's best garden and rooms left half done. None of it can be spent,
+// so a value that makes no sense is left out and the save still goes through.
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+function tidyKept(u){
+ if(u.settings!==undefined){
+  const from=record(u.settings)?u.settings:{};
+  u.settings=Object.fromEntries(settingFields.filter(k=>typeof from[k]==='boolean'||Number.isFinite(from[k])||typeof from[k]==='string'&&from[k].length<=80).map(k=>[k,from[k]]))
+ }
+ if(u.friends!==undefined)u.friends=Array.isArray(u.friends)?u.friends.filter(id=>/^[0-9a-f]{10}$/.test(id)).slice(0,24):[];
+ if(u.guardDay!==undefined&&!(record(u.guardDay)&&/^[\d-]{8,10}$/.test(u.guardDay.day)&&Number.isFinite(u.guardDay.lost)&&Number.isFinite(u.guardDay.time)))delete u.guardDay;
+ if(u.nestDrafts!==undefined)u.nestDrafts=Array.isArray(u.nestDrafts)?u.nestDrafts.filter(d=>Number.isSafeInteger(d?.i)&&record(d.plan)&&JSON.stringify(d.plan).length<=60000).slice(0,6).map(({i,plan})=>({i,plan})):[]
 }
 // The former 24-character card can only be imported while choosing a new PIN.
 async function priorSave(db,card){
@@ -156,7 +170,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  }
  if(!u||![0,1].includes(u.hero)||!Array.isArray(u.look)||!Array.isArray(u.gun)||!Number.isFinite(u.coins)||!Number.isFinite(u.xp))return error('Hồ sơ chưa đầy đủ.');
  // A single active look belongs to the character originally chosen for this PIN.
- delete u.battleReceipt;delete u.rebasedAt;
+ delete u.battleReceipt;delete u.rebasedAt;tidyKept(u);
  if(u.looks)u.looks={[u.hero]:u.look};
  const now=Date.now();
  let firstToday=false;

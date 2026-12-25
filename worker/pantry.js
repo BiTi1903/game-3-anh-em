@@ -4,7 +4,9 @@ import {advanceTasks} from '../public/growth.js';
 import {handIndices} from '../public/hand-fashion.js';
 import {startRoom,operate,carried} from '../public/pantry.js';
 import {sessionId} from './access.js';
-import {answer,error,reader} from './responses.js';
+import {answer,error,limit,reader} from './responses.js';
+import {addKicked,isKicked,kickGone,kickedOut,publicId} from './kick.js';
+import {closeChat} from './social.js';
 import {cleanName,nameSql,shownName} from './names.js';
 import {lookFor} from '../public/closet.js';
 
@@ -46,13 +48,14 @@ async function updateKitchen(req,db,d){
  const savedHero=account?JSON.parse(account.data):await sql("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?',uid);
  const hero=savedHero&&(savedHero.hero===0||savedHero.hero===1)?savedHero.hero:(d.hero===1?1:0);
  const number=(x,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):0;
- const seat={uid,visit:crypto.randomUUID(),t:now,name:cleanName(savedHero&&(account?shownName(savedHero):savedHero.name),'Bạn'),hero,
+ const seat={uid,visit:crypto.randomUUID(),t:now,in:now,name:cleanName(savedHero&&(account?shownName(savedHero):savedHero.name),'Bạn'),hero,
   x:number(d.at?.x,-5.5,5.5),z:number(d.at?.z,-4.9,4.9),yaw:number(d.at?.yaw,-7,7)};
  seat.handStyle=handIndices(d.handStyle);
  seat.look=lookFor(seat.hero,d.look);
  const pose=action==='sync'&&typeof d.pose==='string'&&Object.hasOwn(kitchenActions,d.pose)?{kind:d.pose,at:now}:undefined;
  const fresh=q=>q?.pose?.at>now-actionDuration?q.pose:undefined;
- const packed=(key,me,state,seats,rev,result,paidRev)=>answer({code:key,me,visit:seats[me]?.visit,rev,now,result,paidRev,
+ let owner=uid;
+ const packed=(key,me,state,seats,rev,result,paidRev)=>answer({code:key,me,host:seats.findIndex(q=>q?.uid===owner),visit:seats[me]?.visit,rev,now,result,paidRev,
   state:rev===d.rev&&!join?undefined:state,players:seats.flatMap((q,id)=>q?[{id,x:q.x,z:q.z,yaw:q.yaw,name:q.name,hero:q.hero,look:q.look,handStyle:q.handStyle,pose:fresh(q)}]:[])});
  if(create){
   const state=startRoom(d.mode,now);
@@ -74,6 +77,7 @@ async function updateKitchen(req,db,d){
  for(let attempt=0;attempt<6;attempt++){
   const row=await sql("SELECT * FROM rooms WHERE code=? AND phase='kitchen'",code);
   if(!row)return error('Không tìm thấy phòng bếp này.',404);
+  owner=row.host;
   const seats=[0,1,2,3].map(i=>JSON.parse(row['p'+i]));
   const state=JSON.parse(row.frame);
   let rev=row.round;
@@ -88,13 +92,16 @@ async function updateKitchen(req,db,d){
    if(me<0)return answer({paidRev:receipt.rev,result:receipt.result,receiptOnly:true});
    return packed(code,me,state,seats,rev,receipt.result,receipt.rev)
   }
+  // The fifth seat of a kitchen is never sat on. It keeps who may not come back.
+  let removed;
+  if(me<0&&await isKicked(JSON.parse(row.p4)?.kicked,uid))return error(kickedOut,403);
   if(me<0&&!join)return error('Hãy nhập lại mã để tiếp tục bếp đã lưu.',403);
   if(me<0)me=seats.indexOf(null);
   if(me<0)return error('Phòng đã đủ 4 người.');
   const prev=seats[me];let result;
   if(!join&&prev){
    if(d.visit&&d.visit!==prev.visit)return leave?answer({ok:true}):error('Phòng đã mở ở phiên khác.',403);
-   seat.visit=prev.visit||seat.visit
+   seat.visit=prev.visit||seat.visit;seat.in=prev.in
   }
   seat.pose=pose||fresh(prev);
   // Keep idle seats alive without rewriting the entire restaurant on each poll.
@@ -104,7 +111,14 @@ async function updateKitchen(req,db,d){
      String(prev.handStyle)===String(seat.handStyle)&&String(prev.look)===String(seat.look))
    return packed(code,me,state,seats,rev);
   if(leave)vacate(me);
-  else{
+  else if(action==='kick'){
+   if(uid!==row.host)return error('Chỉ chủ bếp mới kick được.',403);
+   const n=limit(d.seat,3),guest=seats[n];
+   if(!guest||n===me||guest.name!==d.who)return error(kickGone,409);
+   vacate(n);rev++;
+   removed=JSON.stringify({kicked:addKicked(JSON.parse(row.p4)?.kicked,await publicId(guest.uid))});
+   seat.last=prev.last;seat.reply=prev.reply;seats[me]=seat
+  }else{
    seat.last=prev?.last;seat.reply=prev?.reply;
    if(cmd&&action==='sync'){
     if(typeof d.nonce!=='string'||d.nonce.length>48)return error('Thiếu số thao tác.');
@@ -124,8 +138,8 @@ async function updateKitchen(req,db,d){
   }
   // Include the heartbeat sequence in the compare-and-swap. Two simultaneous
   // interactions cannot take the same cup or collect the same payment.
-  const update="UPDATE rooms SET touched=?,arena=arena+1,round=?,frame=?,p0=?,p1=?,p2=?,p3=? WHERE code=? AND phase='kitchen' AND arena=?";
-  const values=()=>[now,rev,JSON.stringify(state),...seats.map(s=>JSON.stringify(s)),code,row.arena];
+  const update="UPDATE rooms SET touched=?,arena=arena+1,round=?,frame=?,p0=?,p1=?,p2=?,p3=?"+(removed?',p4=?':'')+" WHERE code=? AND phase='kitchen' AND arena=?";
+  const values=()=>[now,rev,JSON.stringify(state),...seats.map(s=>JSON.stringify(s)),...(removed?[removed]:[]),code,row.arena];
   if(payment){
    const user=JSON.parse(account.data);
    result.streakBefore=receipt?.code===code?receipt.streak:0;
@@ -144,6 +158,7 @@ async function updateKitchen(req,db,d){
    return error('Bếp vừa thay đổi, đang kiểm tra lại hóa đơn.',409)
   }
   const next=await sql(update+' RETURNING code',...values());
+  if(next&&leave&&!seats.some(Boolean))await closeChat(db,'chat:kitchen:'+code+':'+await publicId(row.host));
   if(next)return leave?answer({ok:true}):packed(code,me,state,seats,rev,result)
  }
  return error('Bếp đang bận. Đang thử lại…',409)

@@ -7,7 +7,9 @@ const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
 };
-export const deviceFields=[...Object.keys(switches),...Object.keys(sliders),'graphics','cameraDistance','thirdKitchen','mazeMusic'];
+// Every other setting belongs to the account, see account-settings.js.
+export const deviceFields=['graphics'];
+export const choices=[...Object.keys(switches),...Object.keys(sliders)];
 export function preset(mode,device=globalThis.navigator){
  if(mode==='speed'||mode==='detail')return mode;
  // Safari reports 4 cores for every device below 8 and never reports memory, so

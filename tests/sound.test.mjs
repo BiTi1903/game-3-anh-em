@@ -6,6 +6,8 @@ import {soundBank,openPack,packOf,takesOf,firstSound,known} from '../public/soun
 import {packs,airs} from '../public/sound-list.js';
 import {soundscape} from '../public/sound.js';
 import {sceneOf,packsFor,sceneAir} from '../public/sound-scene.js';
+import {rides} from '../public/nest-play.js';
+import {startOf,hornOf} from '../public/nest-acts.js';
 import {traits} from '../public/pet-traits.js';
 
 const folder=new URL('../public/art/sound/',import.meta.url);
@@ -127,6 +129,10 @@ test('Each place has its own air, and a match or a video has none',()=>{
  assert.equal(sceneOf(page({open:['#lobby'],hidden:true})),'');
  for(const open of ['.guard','.nest','.lagoon','#kitchen','#battle','#maze'])for(const pack of packsFor(page({open:[open]})))assert.ok(Object.hasOwn(packs,pack),pack);
  for(const world of [0,1,2,3,4,5,6,7])assert.ok(Object.hasOwn(airs,sceneOf(page({open:['.guard'],data:{world:String(world)}}))))
+});
+test('Every vehicle has a sound for setting off and one for its horn',()=>{
+ for(const id of Object.keys(rides))for(const name of [startOf(id),hornOf(id)])assert.notEqual(clipOf(name),'tap',id+' '+name);
+ assert.equal(hornOf('police'),'o.siren');assert.equal(hornOf('car'),'o.horn');assert.equal(startOf('xemay'),'o.motor');assert.equal(hornOf('pony'),'o.whinny')
 });
 test('The air of a place comes back when the player returns to it',async()=>{
  const started=[],param=()=>({value:0,setTargetAtTime(){},setValueAtTime(){},cancelScheduledValues(){}});

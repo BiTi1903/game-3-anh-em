@@ -4,7 +4,7 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
-import {packs} from '../public/nest-rules.js';
+import {packs,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
 
 let browser;
@@ -26,6 +26,7 @@ async function open(t,viewport,save={}){
  await page.waitForSelector(save.nest?'.nsDock button':'.nsStart');
  return page
 }
+const stateOf=start=>stateFrom({start}),withItem=(id,x,z)=>{const h=decode(packs[0].plan,{level:6});addItem(h,id,{x,z,r:0});return encode(h)};
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/nest-'+name+'.png'});
 const at=(page,x,y,z)=>page.evaluate(p=>{const q=document.querySelector('.nsView').pointOf(...p);return [q.x,q.y]},[x,y,z]);
@@ -210,6 +211,16 @@ test('Tools, colours and keys stay where the hand left them',async t=>{
 
 // A hard guest: the ranks, the letter with every wish, building in their house,
 // and a room that is still there after a visit home and a reload.
+for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven through the yard and parked on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,scooter:1},plan:withItem('scooter',-2,6)}}),row=async()=>(await saved(p)).nest.plan.i.find(r=>r[0]==='scooter'),was=await row();
+ await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.5,6));const off=p.locator('[data-out=off]');await off.waitFor();assert.deepEqual(await faults(p),[]);await snap(p,'ride-'+width);
+ const s=await p.locator('.nsStick').boundingBox(),x=s.x+s.width/2,y=s.y+s.height/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+44,y);await p.waitForTimeout(1500);await p.mouse.up();
+ await off.tap();await off.waitFor({state:'detached'});const now=await row();assert.ok(Math.hypot(now[2]-was[2],now[3]-was[3])>50,was+' to '+now);
+ // The next stroll offers it again by a button beside the player.
+ await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
+});
+
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
@@ -223,7 +234,7 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
  // Draw a bedroom, leave, and find it again after a reload.
  await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
  await press(p,'[data-mode=deco]');await press(p,'[data-item=fireplace]');await press(p,'[data-tool=done]');await look('deco');
- const walls=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1'))?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
+ const walls=()=>saved(p).then(s=>s.nestDrafts?.[0].plan.f[0].w.length/6),n=await walls();assert.ok(n>40,'the new walls are kept: '+n);
  await press(p,'[data-do=back]');await p.waitForSelector('[data-mode=jobs]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');
  assert.match(await p.locator('[data-job="36"]').innerText(),/Làm tiếp/);await press(p,'[data-job="36"]');await look('again');assert.equal(await walls(),n);
  await press(p,'[data-do=restart]');await press(p,'[data-do=restart]');await p.waitForTimeout(200);assert.equal(await p.locator('[data-do=restart]').count(),0);
@@ -233,11 +244,10 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
 test('A finished hard room pays, gives its finish and brings the next guest',async t=>{
  const {jobs}=await import('../public/nest-data.js'),{encode}=await import('../public/nest-rules.js'),{furnish}=await import('../tests/nest-builder.mjs');
  let made;for(let seed=1;made?.mark.stars!==3;seed++)made=furnish(jobs[24],{seed,tries:500});
- const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)}}),before=await saved(p);
- await p.evaluate(plan=>localStorage.setItem('anh3.nest.orders.v1',JSON.stringify([{who:'Bé Mây',i:24,plan}])),encode(made.home));
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:4,day:'x',jobs:stars(7)},nestDrafts:[{i:24,plan:encode(made.home)}]}),before=await saved(p);
  await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="24"]');await press(p,'.nsSheet footer .go');await still(p);await snap(p,'vip-done');
  await press(p,'[data-do=deliver]');const text=await p.locator('.nsThanks').innerText();assert.match(text,/Giấy dán cành anh đào/);assert.match(text,/Gánh phở khuya/);await snap(p,'vip-thanks');
  const s=await saved(p),{ranks}=await import('../public/nest-vip.js');assert.equal(s.nest.jobs[25],3);assert.ok(s.nest.skins.includes('w32'));assert.equal(s.coins-before.coins,ranks[0].gold+3*ranks[0].starGold);
  await press(p,'[data-do=leaveJob]');await press(p,'[data-mode=paint]');await press(p,'[data-skin=w32]');assert.equal(await p.locator('[data-do=buySkin]').count(),0);await still(p);await p.touchscreen.tap(...await at(p,-1.5,1.7,-4));await p.waitForTimeout(1100);await snap(p,'vip-paper');
- assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('anh3.nest.orders.v1')).length),0)
+ assert.ok((await saved(p)).nest.plan.f[0].w.includes(32));assert.deepEqual((await saved(p)).nestDrafts,[])
 });

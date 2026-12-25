@@ -7,13 +7,13 @@ export {nestPay} from './nest-pay.js';
 
 export const cats=[
  ['khach','Phòng khách'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
- ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['viet','Góc Việt'],['le','Lễ hội'],['thu','Thú cưng']
+ ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Góc Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
 export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".
-export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:'tủ hoặc kệ',light:'đèn',plant:'cây xanh',art:'tranh hoặc đồ treo',rug:'thảm',cook:'bếp nấu',sink:'bồn rửa',fridge:'tủ lạnh',bath:'bồn tắm hoặc vòi sen',toilet:'bồn cầu',play:'đồ chơi',music:'nhạc cụ',screen:'màn hình',book:'sách',pet:'đồ cho thú cưng',water:'hồ nước',fire:'lửa ấm',fest:'đồ lễ hội',mirror:'gương',food:'món ăn',flower:'hoa'};
+export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:'tủ hoặc kệ',light:'đèn',plant:'cây xanh',art:'tranh hoặc đồ treo',rug:'thảm',cook:'bếp nấu',sink:'bồn rửa',fridge:'tủ lạnh',bath:'bồn tắm hoặc vòi sen',toilet:'bồn cầu',play:'đồ chơi',music:'nhạc cụ',screen:'màn hình',book:'sách',pet:'đồ cho thú cưng',water:'hồ nước',fire:'lửa ấm',fest:'đồ lễ hội',mirror:'gương',food:'món ăn',flower:'hoa',ride:'xe'};
 
 // id | name | group | width | depth | height | gold | comfort | home level |
 // place (f floor, r rug, w wall, t on a table, c ceiling) | style | kinds | more
@@ -218,8 +218,8 @@ gardenlamp|Đèn đá nấm|vuon|.4|.4|.6|90|5|1|f|xanh|light|l.4
 stones|Lối đá|vuon|1|1|.04|25|2|1|r|xanh|rug|
 rock|Hòn non bộ|vuon|1.1|.8|.8|150|7|2|f|viet|art|
 mailbox|Thùng thư|vuon|.35|.4|1.15|60|4|1|f|keo|store|
-bicycle|Xe đạp|vuon|.55|1.6|1|230|10|2|f|hien|play|
-car|Xe hơi mini|vuon|1.4|2.5|1.35|3000|64|9|f|keo|play|
+bicycle|Xe đạp|xe|.55|1.6|1|230|10|2|f|hien|play|
+car|Xe hơi mini|xe|1.4|2.5|1.35|3000|64|9|f|keo|play|
 slide|Cầu trượt|vuon|.9|2.2|1.6|460|16|3|f|keo|play|
 trampoline|Bạt nhún|vuon|2|2|.7|620|20|4|f|keo|play|
 sandbox|Hố cát|vuon|1.6|1.6|.3|180|8|2|f|keo|play|
@@ -231,14 +231,14 @@ phich|Phích nước hoa|viet|.2|.2|.42|40|3|1|t|viet|food|
 quatcoc|Quạt con cóc|viet|.32|.28|.42|70|4|1|t|viet|store|a
 mamcom|Mâm cơm nhà|viet|.75|.75|.2|120|8|1|t|viet|food|
 trada|Bộ bàn trà đá vỉa hè|viet|1.4|1.4|.75|110|8|1|f|viet|table,seat|
-xemay|Xe máy cổ|viet|.6|1.7|1.05|1200|34|5|f|viet|play|
+xemay|Xe máy cổ|xe|.6|1.7|1.05|1200|34|5|f|viet|play|
 tuche|Tủ chè khảm trai|viet|1.7|.5|1.25|980|28|5|f|viet|store|s1.25
 sap|Sập gụ|viet|2|1.4|.45|1100|30|6|f|viet|bed,seat|q.45
 nonla|Nón lá treo tường|viet|.55|.2|.55|30|3|1|w|viet|art|u1.4
 dongho|Tranh đàn gà|viet|.8|.05|.6|85|6|1|w|viet|art|u1.3
 longden|Lồng đèn Hội An|viet|.5|.5|.8|110|7|1|c|viet|light|l.2
 longdenday|Dây lồng đèn|viet|2|.3|.6|260|12|3|w|viet|light|u1.75 l.2
-xichlo|Xích lô|viet|1|2.4|1.5|1500|40|7|f|viet|play|
+xichlo|Xích lô|xe|1|2.4|1.5|1500|40|7|f|viet|play|
 chuoi|Bụi chuối|viet|1.5|1.5|2.4|150|8|2|f|viet|plant|
 caumay|Hàng cau|viet|1.1|1.1|3.6|220|10|3|f|viet|plant|
 sencup|Bình hoa sen|viet|.36|.36|.62|120|7|2|t|viet|flower|
@@ -266,6 +266,52 @@ fishtank|Bể cá lớn|thu|1.5|.55|1.4|1450|42|6|f|xanh|pet,water,light|l1.1
 birdcage|Lồng chim|thu|.45|.45|1.6|260|11|3|f|sang|pet|
 yarn|Cuộn len|thu|.22|.2|.18|25|2|1|t|keo|pet,play|
 stairs|Cầu thang|khach|1|3|2.7|200|6|1|f|moc|store|
+skateboard|Ván trượt|xe|.28|.85|.2|90|5|1|f|keo|play,ride|
+kickscooter|Xe trượt đẩy|xe|.42|.95|1|120|6|1|f|keo|play,ride|
+trike|Xe ba bánh|xe|.6|.95|.75|140|7|1|f|keo|play,ride|
+ebike|Xe đạp điện|xe|.6|1.7|1.05|360|13|2|f|hien|ride|
+tandem|Xe đạp đôi|xe|.55|2.4|1.1|480|16|3|f|keo|play,ride|
+scooter|Xe tay ga|xe|.65|1.8|1.2|980|28|4|f|keo|ride|
+pony|Ngựa con|xe|.75|2|1.7|1500|38|6|f|moc|play,ride|
+buffalo|Trâu làng|xe|1|2.3|1.6|820|26|4|f|viet|play,ride|
+foodcart|Xe bánh mì|xe|1|2.1|2.15|680|24|3|f|viet|food,ride|
+tuktuk|Xe lam|xe|1.25|2.5|1.8|1700|42|5|f|viet|play,ride|
+golfcart|Xe điện sân vườn|xe|1.25|2.3|1.85|1900|46|6|f|hien|ride|
+sportbike|Mô tô thể thao|xe|.7|2|1.2|2300|52|7|f|hien|play,ride|
+tractor|Máy cày|xe|1.5|2.4|1.7|2500|54|7|f|moc|play,ride|
+jeep|Xe địa hình|xe|1.45|2.9|1.65|3400|66|8|f|xanh|play,ride|
+icecream|Xe kem|xe|1.45|2.9|2.9|3700|70|8|f|keo|food,ride,music|a
+pickup|Xe bán tải|xe|1.5|3.3|1.55|3900|72|9|f|moc|store,ride|
+police|Xe cảnh sát|xe|1.45|2.95|1.5|4300|78|10|f|hien|play,ride|
+digger|Máy xúc|xe|1.4|2.9|2.05|4600|82|10|f|hien|play,ride|
+camper|Xe cắm trại|xe|1.6|3.4|1.8|5200|90|11|f|xanh|bed,ride|
+firetruck|Xe cứu hỏa|xe|1.55|3.55|1.75|5800|96|11|f|keo|play,ride|
+racecar|Xe đua|xe|1.6|3.2|1|6600|104|12|f|hien|play,ride|
+hotrod|Xe độ lửa|xe|1.5|2.8|1.05|7000|108|12|f|keo|play,ride|
+convertible|Xe mui trần|xe|1.5|3.2|1.1|7600|114|13|f|sang|ride|
+bus|Xe buýt hai tầng|xe|1.6|3.6|2.35|8800|124|13|f|hien|play,ride|
+airballoon|Khinh khí cầu|xe|2.05|2.05|4.35|9800|132|13|f|keo|play,ride|
+carriage|Cỗ xe bí ngô|xe|1.75|2.7|2.25|11000|142|14|f|sang|seat,ride|q.86
+helicopter|Trực thăng|xe|1.5|3.5|1.75|12800|154|14|f|hien|play,ride|
+biplane|Máy bay cánh kép|xe|3.15|2.75|1.75|15000|170|15|f|sang|play,ride|
+seesaw|Bập bênh|vuon|2.6|.55|.8|280|12|2|f|keo|play|
+eggswing|Xích đu trứng|vuon|1.15|1.3|2|760|26|5|f|hien|seat,play|q.5
+roundabout|Vòng xoay|vuon|1.8|1.8|.95|540|20|4|f|keo|play|
+monkeybars|Thang leo|vuon|2.2|.95|1.95|420|16|3|f|keo|play|
+goalpost|Khung thành|vuon|2.6|1|1.65|320|13|2|f|hien|play|
+jacuzzi|Bồn sục ngoài trời|vuon|2.25|2.6|.95|2400|54|8|f|hien|water,bath|a
+campset|Lều cắm trại|vuon|2.25|2.3|1.6|640|22|4|f|xanh|bed,light|b.2 l1.1
+treehouse|Nhà trên cây|vuon|2.9|2.7|4.2|3400|68|9|f|xanh|plant,play,light|l2.2
+garage|Nhà để xe|vuon|2.75|3.95|2.65|2900|60|8|f|moc|store,light|l1.8
+gaspump|Trạm xăng nhỏ|vuon|1.65|.9|2.3|1300|36|6|f|hien|light|l1.4
+trafficlight|Đèn giao thông|vuon|.4|.4|2.35|260|10|3|f|hien|light|l1.8
+roadsign|Biển chỉ đường|vuon|.6|.4|1.95|80|4|1|f|moc|art|
+windmill|Cối xay gió|vuon|1.7|1.7|4|2700|58|8|f|moc|play|a
+basketboat|Thuyền thúng|vuon|1.45|1.45|.5|330|13|3|f|viet|seat,play|q.28
+sprinkler|Vòi phun tưới|vuon|.4|.4|.45|95|5|1|f|xanh|water|a
+stonechess|Bàn cờ đá|vuon|1.55|1.55|.75|380|15|3|f|viet|table,seat,play|
+parking|Chỗ đậu xe|vuon|2|3.4|.03|120|6|2|r|hien|rug|
+road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
 `;
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.
@@ -276,7 +322,7 @@ export const items=Object.fromEntries([...rows.trim().split('\n'),...rare].map(l
  return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
   top:extra.s||0,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
-const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:10};
+const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
 const split=keep=>Object.fromEntries(Object.entries(items).filter(([,q])=>!q.level===keep)),worth={price:['Giá',{...gold,min:1}],comfort:['Điểm ấm cúng',stars]};
 table('nest.items',{area:'nest',title:'Đồ trang trí',name:i=>i.name},split(false),{...worth,level:['Mở ở cấp nhà',step]});
 table('nest.rare',{area:'nest',title:'Kho báu · Từng món',name:i=>i.name,note:'Món cuối mỗi bộ là quà. Giá của nó chỉ dùng để tính giá nâng sao.'},split(true),worth);
@@ -355,12 +401,21 @@ export const woodNames=['Gỗ gốc','Sồi','Óc chó','Bạch dương','Anh đ
 
 // A bigger home: the land, its floors and how much it holds.
 export const levels=[
- {name:'Nhà nhỏ',w:12,d:10,floors:1,room:70,cost:0,need:0},{name:'Nhà xinh',w:14,d:12,floors:1,room:100,cost:600,need:700},{name:'Nhà hai tầng',w:14,d:14,floors:2,room:130,cost:1200,need:950},
- {name:'Nhà vườn',w:16,d:14,floors:2,room:165,cost:2200,need:1250},{name:'Biệt thự nhỏ',w:16,d:16,floors:2,room:200,cost:3600,need:1600},{name:'Nhà ba tầng',w:18,d:16,floors:3,room:240,cost:5500,need:2050},
- {name:'Biệt thự',w:18,d:18,floors:3,room:280,cost:8000,need:2600},{name:'Dinh thự',w:20,d:18,floors:3,room:320,cost:11500,need:3200},{name:'Lâu đài',w:22,d:20,floors:3,room:370,cost:16000,need:3900},{name:'Cung điện mây',w:24,d:20,floors:3,room:430,cost:22000,need:4700}
+ {name:'Nhà nhỏ',w:12,d:10,floors:1,room:70,cost:0,need:0},{name:'Nhà xinh',w:14,d:12,floors:1,room:100,cost:600,need:700},{name:'Nhà hai tầng',w:16,d:14,floors:2,room:130,cost:1200,need:950},
+ {name:'Nhà vườn',w:18,d:14,floors:2,room:165,cost:2200,need:1250},{name:'Biệt thự nhỏ',w:18,d:16,floors:2,room:200,cost:3600,need:1600},{name:'Nhà ba tầng',w:20,d:16,floors:3,room:240,cost:5500,need:2050},
+ {name:'Biệt thự',w:20,d:18,floors:3,room:280,cost:8000,need:2600},{name:'Dinh thự',w:22,d:18,floors:3,room:320,cost:11500,need:3200},{name:'Lâu đài',w:24,d:20,floors:3,room:370,cost:16000,need:3900},{name:'Cung điện mây',w:26,d:20,floors:3,room:430,cost:22000,need:4700},
+ {name:'Trang viên',w:28,d:22,floors:3,room:470,cost:30000,need:5600},{name:'Đại trang viên',w:30,d:24,floors:3,room:510,cost:40000,need:6600},{name:'Làng cổ tích',w:32,d:26,floors:3,room:550,cost:52000,need:7700},
+ {name:'Vương quốc nhỏ',w:34,d:28,floors:3,room:590,cost:66000,need:8900},{name:'Thiên cung',w:36,d:30,floors:3,room:640,cost:82000,need:10200}
 ];
-export const maxFloors=3,roomMost=430;
+export const maxFloors=3,roomMost=640;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
+// How fast each vehicle goes, in metres a second.
+export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe cộ'},Object.fromEntries(Object.entries({
+ bicycle:3.2,ebike:3.8,tandem:3.2,trike:2.2,kickscooter:3,skateboard:3.6,scooter:4.4,xemay:4.2,sportbike:6,
+ pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
+ pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
+ carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4
+}).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{
  cost:[[1.5,3],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]

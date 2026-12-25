@@ -78,7 +78,8 @@ export function furnish(job,{seed=1,tries=6000,limit=limitOf(job)}={}){
    const p=footprint(t),lamps=fits(i=>i.tags.includes(r.to)&&i.kind==='f'&&i.w<.6&&i.h<2.4);for(const s of [-1,1]){const l=choose(lamps),off=p.w+items[l].w/2+.08,x=t.x+Math.cos(p.a)*off*s,z=t.z-Math.sin(p.a)*off*s;put(l,{f:t.f,x,z},true)}
   },
   out(r){put(choose(fits(i=>i.tags.includes(r.kind)&&i.kind==='f')),yard())},
-  up(r){if(!home.items.some(i=>i.id==='stairs'))put('stairs',cellIn(some(inside.filter(q=>!q.f&&!plan.has(q))||inside)));put(choose(fits(i=>i.tags.includes(r.kind))),cellIn(some(inside.filter(q=>q.f))))},
+  // The hole of new stairs takes away the floor under what stood there.
+  up(r){if(!home.items.some(i=>i.id==='stairs')){put('stairs',cellIn(some(inside.filter(q=>!q.f&&!plan.has(q))||inside)));home.items=home.items.filter(o=>!trouble(home,o,level))}put(choose(fits(i=>i.tags.includes(r.kind))),cellIn(some(inside.filter(q=>q.f))))},
   bright(){const at=anywhere();put(choose(fits(i=>i.tags.includes('light')&&(i.kind==='c'||i.kind==='f'&&size(i)<.4))),at)},
   rooms(){const [room,k]=some([...plan]),has=new Set(home.items.filter(o=>o.f===room.f&&areas[o.f].at(o.x,o.z)===room.r).flatMap(o=>items[o.id].tags)),want=roomNeeds[k].find(t=>!has.has(t));if(want)small(choose(fits(i=>i.tags.includes(want)&&(size(i)<3||want==='bed'))),cellIn(room))},
   hues(){const it=some(home.items.filter(i=>hasTint(i.id)));if(it)it.c=Math.floor(rnd()*15)+1},

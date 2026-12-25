@@ -2,6 +2,48 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Âm thanh toàn game làm lại từ bản thu thật
+
+Chủ game nhắn "âm thanh ấn, âm thanh pet, âm thanh này kia, bạn có thể thêm, chỉnh lại cho chính xác, nghe hay thực tế, đặc biệt các pet mỗi pet âm thanh riêng, nút bấm thì chung, tiếng tương tác,..game vườn hộ vệ...tất cả âm thanh của game".
+
+- **42 pet, 42 giọng**: mỗi pet ba tiếng (gọi, vuốt ve, chơi) phần lớn cắt từ tiếng con vật thật như mèo, sư tử, cáo, nai, cú, công, cá voi, hải cẩu, bò rừng. Con nào không có bản thu thì dùng họ hàng gần, ví dụ hổ lấy từ mèo hạ giọng. Rồng, phượng, kỳ lân ghép từ nhiều con. Pet nhỏ giọng cao, pet lớn giọng trầm, pet thức tỉnh có thêm tiếng chuông.
+- **Nút bấm** chung một tiếng gõ nhẹ. Nút mới sau này tự có tiếng, không cần gắn. Bấm vào việc có tiếng riêng thì chỉ nghe tiếng đó.
+- **Tương tác** có tiếng đúng việc: gieo hạt, tưới, hái, xúc đất, nấu ăn, rót nước, thái, chiên, mặc đồ, đồng xu, bài, bida, cờ, xịt màu, bước chân.
+- **Vườn Hộ Vệ**: đạn trúng khác nhau theo loại (cà rốt, băng, bắp, nho, lửa), quái nhai, vỡ giáp, nổ, sét, gió, thủy triều. Tám trùm tám giọng, mỗi trùm kêu lúc đến, lúc ra chiêu và lúc gục.
+- **Tổ Ấm**: đàn, trống, sáo, ghi-ta chơi câu nhạc thật. 32 xe có tiếng nổ máy và còi riêng: xe máy, trực thăng, máy bay, còi cảnh sát, nhạc xe kem, ngựa hí, trâu kêu. Bạt nhún, cầu trượt, bơi, bóng rổ có tiếng.
+- **Tiếng nền nhẹ** của từng nơi: sóng ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. Chỉnh bằng thanh **Nhạc nền**.
+- Bản thu là CC0 hoặc phạm vi công cộng, danh sách ở `scripts/sound/sources.json`, cách làm lại ở `AUDIO.md`. Tổng 3,7 MB, mở game chỉ tải khoảng 0,4 MB, phần khác tải khi tới.
+- Bỏ `effects.js` và `pet-voices.js`.
+
+Đã kiểm tra: đo 383 tiếng trong Chromium (không câm, không vỡ tiếng, vang trong 60 ms), thử trong game (một lần bấm một tiếng, tắt tiếng thì im), thu một ván Vườn Hộ Vệ, `sound`, `pets`, `guard`, `nest` và các bài liên quan, lint, build:github. Chưa kiểm tra: chưa ai nghe bằng tai, chưa thử loa điện thoại thật và iPhone.
+
+## 26/12/2026 · Tổ Ấm: đất rộng hơn tới cấp 15, 28 loại xe, lái xe và chơi ngoài sân
+
+Chủ game nhắn "thêm cơ chế level nhà ở tổ ấm,...cho mở rộng đất hơn. và thêm tương tác với các vật ở ngoài như ghế, xe máy,...bạn thêm các vật ở ngoài như xe cộ,..nhiều loại...".
+
+- **Cấp nhà**: từ 10 lên 15 cấp. Mỗi cấp mở thêm đất, cấp 10 là 26×20, cấp 15 "Thiên cung" là 36×30, chứa tới 640 món. Các cấp 3 đến 10 cũng rộng hơn trước. Giá, điểm cần có và sức chứa sửa ở **Con số**.
+- **Kệ Xe cộ** mới trong Trang trí: 32 món, thêm 28 xe mới từ ván trượt, xe máy, xe buýt hai tầng, xe cứu hỏa đến khinh khí cầu, trực thăng, máy bay cánh quạt. **Sân vườn** thêm 18 món như bập bênh, xích đu trứng, khung thành, bồn sục, nhà trên cây, trạm xăng.
+- **Lái xe**: chạm vào xe hoặc đứng cạnh rồi bấm nút hiện ra. Có cần lái, còi, phím mũi tên hoặc WASD trên máy tính. Xe không đi xuyên tường, đỗ ở đâu nằm lại ở đó. Trực thăng, máy bay, khinh khí cầu bay qua mái nhà rồi hạ xuống chỗ trống. Tốc độ từng xe sửa ở **Con số**, mục **Tốc độ xe cộ**.
+- **Chơi ngoài sân**: xích đu, bập bênh (pet ngồi đầu bên kia), đu quay, võng, bạt nhún, cầu trượt, hồ bơi, bồn tắm, bóng rổ, đá bóng, thang đu, nhà cây, tưới cây, nướng đồ ăn và nhiều món khác. Sang nhà bạn cũng chơi được, xe của bạn ấy trở về chỗ cũ khi mình rời đi.
+- Xem trước đồ sắp mua giờ có **Lái thử** và **Chơi thử**.
+- Tệp mới: `nest-outdoor.js` (mô hình), `nest-play.js` (cách lái và chơi), `nest-outing.js` (nút bấm), `tests/nest-play.test.mjs`.
+
+Đã kiểm tra: lint, build:github, các bài Tổ Ấm trong Node và trình duyệt, ảnh chụp dọc và ngang, có và không có WebGL. Chưa kiểm tra: độ mượt khi lái xe trên điện thoại thật.
+
+## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR #65)
+
+Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên máy chủ hết", "thêm nút kick cho trưởng phòng", "xem lại chat phòng và chat sảnh khác nhau, đang trong phòng ko xem được chat sảnh. chat sảnh lưu luôn trong 12 tiếng", "out phòng là mn đều mất hết tn phòng đó" và "tổ ấm cũng chưa có chat".
+
+- **Chat sảnh** giữ tin 12 giờ trong bảng mới `lobby_chat` (`0010_lobby_chat.sql`), kéo lên để tải tin cũ. Trong phòng có hai thẻ **Phòng** và **Sảnh**, thẻ kia hiện số tin chưa đọc. Mỗi tin có giờ gửi.
+- **Chat phòng** không lưu lại. Máy chủ chỉ giữ tạm tối đa 10 phút để chuyển tin, người mới vào không thấy tin trước lúc vào, rời phòng là mất, đóng phòng là xóa. Hiểu câu "mn đều mất hết" là người rời phòng mất tin, người còn trong phòng vẫn thấy.
+- **Tổ Ấm** có nút chat ở góc phải, cạnh hoàn tác.
+- **Kick**: chủ phòng bấm hai lần để đưa một người ra khỏi phòng chơi, bếp, Tiến lên, Bida hoặc Caro. Không kick được giữa trận, vì rời trận bị tính điểm. Người bị kick chỉ vào lại được khi chủ phòng mời.
+- **Theo tài khoản**: cài đặt (âm thanh, nút bấm, góc nhìn, tắt thông báo chat, tắt loa), nhà bạn hay ghé, kỷ lục Vườn Hộ Vệ trong ngày và phòng khách quý Tổ Ấm đang làm dở. Lần đầu vào game sau bản này, máy đang dùng tự chuyển những thứ đó lên. Chỉ mức hình ảnh Thấp hoặc Cao ở lại từng máy.
+- Bỏ các dòng báo tự động lưu. Nút **Tài khoản** chỉ báo khi mất kết nối hoặc phải đăng nhập lại.
+- Thanh phòng của chủ phòng: bấm mã phòng để mời bạn, nhường chỗ cho nút Kick trên màn hình hẹp. Ba chỗ chữ dưới 12 px (`layout.css`, `topup.css`) lên 12 px.
+
+Đã kiểm tra: `social.test.mjs`, `account-settings.test.mjs` và toàn bộ test, lint, build:github, test:ui, bài trình duyệt của Tổ Ấm. Chơi thử hai tài khoản trên máy cục bộ ở khung dọc và ngang: chat hai thẻ, kick ở cả năm trò, đổi máy, mất mạng rồi có lại. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
 
 Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".

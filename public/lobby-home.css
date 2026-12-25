@@ -135,6 +135,11 @@
 #lobby #party .actions button{min-height:36px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
 #lobby #party .actions .blue{background:#fffbea;color:var(--ui-text)}
+/* With Kick on the bar the code opens the invitation, so each button keeps its room. */
+#party:has([data-act=members]) .actions [data-act=invite]{display:none}
+#lobby #party:has([data-act=members]){padding-left:6px}
+#lobby #party:has([data-act=members]) .code{padding:0 10px;border-radius:12px;background:#fffbea;color:var(--ui-text)}
+@media(orientation:landscape){#party:has([data-act=members]) :is(.party-title b,[data-act=leave] span){display:none}}
 #lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:750 clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:var(--ui-text);font-size:clamp(16px,2.6vmin,22px)}
@@ -221,6 +226,7 @@
  #lobby #heroName.lineup .nameSlot{padding:.2em .1em;max-width:4.6em}
  #party .party-title b,#party .code svg{display:none}
  #lobby #party .party-title .code{font-size:13px}
+ #lobby #party:has([data-act=members]) button{padding:0 .55em}
 }
 /* A small dot stands for the line about a guest or a prize where only the name fits. */
 @media(orientation:portrait),(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){

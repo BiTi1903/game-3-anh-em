@@ -30,6 +30,8 @@ const cues={
  rail:n=>['rail',{gain:.2+.8*(n||0)}],pocket:'pocket',stone:n=>['stone',{rate:n?1.12:1}],aim:'tick',
  // other games
  bomb:'fuse',bloomWin:'win2',arenaWin:'win',mazeClear:'win2',arenaEnd:'lose',bloomEnd:'lose',
+ // Tổ Ấm: the yard and the weather
+ 'nest:horn':'o.horn','nest:bell':'o.bike','nest:start':'o.car','nest:bounce':['o.boing',{gap:.3}],'nest:thunder':'g.bolt','nest:wind':'g.gale',
  'fx:cannon':n=>['cannon',{gain:.45+.55*(n||0),rate:1.2-.2*(n||0)}],'fx:power':['heal',{rate:1.12}],
  'hue:right':n=>['right',{rate:tone(n)}],'fx:tap':'tap'
 };

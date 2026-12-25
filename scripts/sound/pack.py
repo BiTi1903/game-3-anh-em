@@ -8,7 +8,7 @@ import sfx,pets,fx,guard,air,tune
 UI='tap tick error switch paper swish pop send message invite join leave start ready count coin buy sold gem reward claim unlock upgrade win win2 lose level cloth wear zip shoe hair jewel shutter stamp'.split()
 FARM='sow sowall harvest gather water raincall dig sprout breed mill cook build floor journey eat gulp crack hatch evolve trip home bubble splash'.split()
 KITCHEN='take place bin sprinkle whisk lid cut sizzle serve pour ding deliver'.split()
-SHARP=set('card carddrop punch hurt mod reload shutter sow sowall dig harvest eat crack sprout gather zip bump cue rail bubble spray hatch cloth hair coin gun g.bite g.bolt g.slime g.plant g.eaten g.mole g.root g.card'.split())
+SHARP=set('card carddrop punch hurt mod reload shutter sow sowall dig harvest eat crack sprout gather zip bump cue rail bubble spray hatch cloth hair coin gun g.bite g.bolt g.slime g.plant g.eaten g.mole g.root g.card o.basket o.boing o.tom o.sleigh'.split())
 BOSS=set('g.wave g.big g.omen g.portal g.tide g.ebb g.gale g.erupt g.bolt g.win g.lose g.honey g.root g.freeze g.eclipse g.ink g.vault g.bigdown g.stomp'.split())
 def where(k): return 'boss' if k in BOSS or k[:6]=='g.boss' else 'guard' if k[:2]=='g.' else 'tune' if k[:2] in ('t.','o.') else 'ui' if k in UI else 'farm' if k in FARM else 'kitchen' if k in KITCHEN else 'games'
 def mp3(x,rate):

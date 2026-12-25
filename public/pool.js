@@ -1,10 +1,11 @@
 import {turnMs,showClock} from './turn-clock.js';
 import {tableExp} from './experience.js';
 import {present} from './frame-meter.js';
+import {kickButton,sure} from './kick.js';
 import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
-export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCode,tableChanged,invite}){
+export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joinCode,tableChanged,invite}){
  const select='<select aria-label="Số lỗ"><option value="8">8 lỗ</option><option value="6">6 lỗ</option></select>';
  const btn=(key,text,style='light')=>'<button data-pool="'+key+'" class="'+style+'">'+text+'</button>';
  const q=s=>root.querySelector(s);
@@ -18,7 +19,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
  function mount(pockets){
   root.innerHTML='<div class="pool"><header>'+btn('exit','‹ Trò chơi')+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
    (room?btn('copy',room.code):select)+'</header><div class="poolScore"><span role="status"></span><time></time></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
-   '<footer><span></span>'+btn('again','Ván mới','yellow')+'</footer></div>';
+   '<footer><span></span>'+(room&&!room.me?kickButton('data-pool="kick"',esc(room.players[1])):'')+btn('again','Ván mới','yellow')+'</footer></div>';
   board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');
   clock=q('time');turnLabel=q('.poolScore span');
   if(!room)deadline=Date.now()+turnMs;
@@ -132,6 +133,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
    (g.group==null?' · Bàn mở':remaining?' · '+remaining+(own?' bi sọc':' bi trơn'):' · Đánh bi 8');
   const again=q('[data-pool=again]');
   if(room){
+   const kick=q('[data-pool=kick]');if(kick)kick.hidden=!room.calm;
    again.hidden=!result;
    again.disabled=busy||room.again.includes(room.me);
    again.textContent=room.again.includes(room.me)?'Đã sẵn sàng':room.again.length?'Đồng ý chơi lại':'Chơi lại'
@@ -205,7 +207,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
  function clearBoard(){
   cancelAnimationFrame(raf);observer?.disconnect();board=null;aim=null;settled=null
  }
- function apply(next){
+ function apply(next,left='Bạn chơi đã rời bàn. Gửi lại mã để mời bạn khác.'){
   if(room&&next.seq<=room.seq)return;
   const last=room;room=next;
   if(last?.players.length!==room.players.length)tableChanged();
@@ -216,7 +218,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
   unlockAt=Date.now()+Math.max(0,(shot?.until||0)-next.now);
   if(next.players.length<2||!board)confirming=false;
   if(next.players.length<2){
-   if(board)toast('Bạn chơi đã rời bàn. Gửi lại mã để mời bạn khác.');
+   if(board)toast(left);
    clearBoard();waiting();return
   }
   if(!board){mount(next.pockets);tone('tableReady');return}
@@ -255,10 +257,10 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
-   apply(next)
+   apply(next,op==='kick'?'Đã kick '+extra.who:undefined)
   }catch(err){
    if(closed||poll&&seq!==room?.seq)return;
-   if(room&&[403,404].includes(err.status)){toast('Bàn đã đóng.');onBack();return}
+   if(room&&[403,404].includes(err.status)){onBack();toast(err.message);return}
    if(!poll||!err.status)toast(err.message||'Đang thử kết nối lại.');
    if(!poll&&room&&!polling)queueMicrotask(()=>send('poll'))
   }finally{
@@ -284,6 +286,7 @@ export function openTable({root,user,save,onBack,tone,offline,copy,toast,joinCod
   if(confirming||sending)return;
   if(key==='invite'){invite();return}
   if(key==='copy'){copy(room.code);return}
+  if(key==='kick'){const b=e.target.closest('button');if(sure(b))send('kick',{who:b.dataset.name});return}
   if(key==='local')mount(+q('select').value);
   if(key==='create')send('create',{pockets:+q('select').value});
   if(key==='join')send('join',{code:q('input').value.trim().toUpperCase()});

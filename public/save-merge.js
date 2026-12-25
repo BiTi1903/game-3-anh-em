@@ -3,6 +3,9 @@ import {eggSpend,eggsMoved} from './mystery-egg.js';
 // revision. Interdependent balances, purchases and rewards travel together.
 const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime','giftClaims','journey','levelGift','guard','guardBest','guardBestTime','nest'];
 const world=['farm','aquarium','islandSeason','islandArchive','worldAt','worldSeq'];
+// Choices, not possessions. When two copies differ, the one in play wins and
+// nothing counts as lost.
+const choices=new Set(['settings','friends','guardDay','nestDrafts']);
 const derived=new Set(['looks','battleReceipt','_steps','worldStart','rebasedAt']);
 const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const changed=(a,b,keys)=>keys.some(k=>!same(a[k],b[k]));
@@ -21,7 +24,7 @@ export function mergePartial(base,local,remote,steps=[]){
  let dropped=false;
  for(const keys of groups){
   if(!changed(base,local,keys))continue;
-  if(changed(base,remote,keys)&&changed(local,remote,keys)){dropped=true;continue}
+  if(!choices.has(keys[0])&&changed(base,remote,keys)&&changed(local,remote,keys)){dropped=true;continue}
   for(const k of keys){
    if(Object.hasOwn(local,k))merged[k]=local[k];
    else delete merged[k]
