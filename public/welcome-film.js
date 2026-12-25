@@ -1,8 +1,8 @@
-import {filmAsset,savedFilm,saveFilm,downloadFilm} from './film-asset.js';
+import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js';
 import {assetPlan,setAssets} from './asset-store.js';
 
 const seen='anh3.welcomeFilm.v1';
-export function firstTrailer(invite,localKey){
+export function firstFilm(invite,localKey){
  try{
   const store=localStorage;
   if(store.getItem(seen)||invite||store.getItem(localKey)||store.getItem('anh3.lastName')||
@@ -14,19 +14,21 @@ export function firstTrailer(invite,localKey){
 const mb=bytes=>(bytes/1e6).toFixed(1).replace('.',',');
 export function welcomeFilm(warn,complete){
  if(document.getElementById('welcomeFilm'))return complete?.();
- const portrait=matchMedia('(orientation: portrait)').matches,film=filmAsset(portrait,!!complete);
+ const portrait=matchMedia('(orientation: portrait)').matches;
+ let film=filmAsset(portrait),modest=false;
+ const settle=()=>{modest=true;film=filmAsset(portrait,true)};
  const dialog=document.createElement('dialog');
  dialog.id='welcomeFilm';
  dialog.className=portrait?'portrait':'landscape';
- dialog.setAttribute('aria-label','Trailer Đảo Bí Ẩn');
+ dialog.setAttribute('aria-label','Phim mở đầu Đảo Bí Ẩn');
  dialog.innerHTML=`<div class="filmFrame">
   <video playsinline preload="auto" disablepictureinpicture disableremoteplayback
-   aria-label="Thời trang, đảo Pet, bể cá, Vườn Trăng, Vườn Hộ Vệ, Mê Cung, Bắn Súng và Làm Bếp"></video>
+   aria-label="Biển đêm, cá voi và cây vũ trụ, trứng nở ra rồng bảy màu, Đảo Bí Ẩn đang chờ bạn khám phá"></video>
   <div class="filmLoad" tabindex="-1" autofocus>
-   <div class="filmTitle"><strong>${complete?'Phim mở đầu':'Tải trailer 4K'}</strong><b>0%</b></div>
-   <progress aria-label="Đã tải phim" max="100" value="0"></progress>
-   <div class="filmInfo"><span>Video mở đầu · ${film.label}</span><span></span></div>
-   ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải phần còn lại khi vào sảnh</label>':''}
+   <div class="filmTitle"><strong>Tải tài nguyên</strong><b>0%</b></div>
+   <progress aria-label="Tài nguyên đã tải" max="100" value="0"></progress>
+   <div class="filmInfo"><span>Phim mở đầu · ${film.label}</span><span></span></div>
+   ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải tài nguyên còn lại khi vào sảnh</label>':''}
    <div class="filmRetry" role="alert" hidden>Mất kết nối hoặc tệp tải chưa đủ. <button type="button">Tải lại</button></div>
   </div>
   <button type="button" class="filmSkip">${complete?'Vào game':'Đóng'}</button>
@@ -64,7 +66,7 @@ export function welcomeFilm(warn,complete){
  }
  // A page restored by browser Back must still wait for the download.
  const leave=event=>{if(!event.persisted)dismiss()};
- const failed=()=>finish('Không phát được trailer. Kiểm tra kết nối rồi thử lại nhé.');
+ const failed=()=>finish('Không phát được phim mở đầu. Kiểm tra kết nối rồi thử lại nhé.');
  function interrupted(){
   if(done)return;
   if(!complete||url)return failed();
@@ -83,7 +85,7 @@ export function welcomeFilm(warn,complete){
   const now=performance.now();
   if(!network){
    started=now;measured=now;
-   description.textContent=(received?'Đã lưu · ':'Video mở đầu · ')+film.label
+   description.textContent=(received?'Đã lưu · ':'Phim mở đầu · ')+film.label
   }else if(now-measured>=450){
    measured=now;
    const rate=network*1000/(now-started);
@@ -100,13 +102,15 @@ export function welcomeFilm(warn,complete){
   const {signal}=controller;
   progress(0);
   try{
+   if(!modest&&!await plays2K(portrait))settle();
+   if(signal.aborted)return;
    const saved=!complete&&!again&&await savedFilm(film);
    if(signal.aborted)return;
    const blob=saved||await downloadFilm(film,signal,(n,net)=>{if(!signal.aborted)progress(n,net)},again);
    if(signal.aborted)return;
    cached=!!saved;
    if(!saved)fresh=blob;
-   description.textContent='Đang mở video';
+   description.textContent='Đang mở phim';
    waitForProgress();
    url=URL.createObjectURL(blob);
    video.src=url
@@ -147,9 +151,13 @@ export function welcomeFilm(warn,complete){
  video.onended=dismiss;
  function invalidVideo(){
   if(done)return;
-  if(!cached||ready)return failed();
   // Even a local file of the right size can be corrupt. Try the network once.
-  cached=false;
+  // A phone that promised 2K and cannot show it gets the Full HD copy.
+  if(!cached||ready){
+   if(modest)return failed();
+   settle()
+  }
+  cached=ready=false;position=0;panel.hidden=false;
   URL.revokeObjectURL(url);url=null;
   load(true)
  }
@@ -157,14 +165,14 @@ export function welcomeFilm(warn,complete){
  video.onloadedmetadata=()=>{
   if(done)return;
   if(video.videoWidth!==film.size[0]||video.videoHeight!==film.size[1]||
-   !Number.isFinite(video.duration)||Math.abs(video.duration-25)>.1)return invalidVideo();
+   !Number.isFinite(video.duration)||Math.abs(video.duration-filmSeconds)>.1)return invalidVideo();
   if(fresh&&!complete)saveFilm(film,fresh);
   fresh=null;
   // The optional queue is picked up by resumeAssets in the lobby, not while
   // decoding this film.
   remember();
   meter.value=100;percent.textContent='100%';amount.textContent=mb(film.bytes)+' MB';
-  retry.remove();
+  retry.hidden=true;
   ready=true;play()
  };
  video.onseeking=()=>{

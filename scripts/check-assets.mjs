@@ -42,7 +42,9 @@ test('Files are downloaded once, reused on the next visit, and only a changed on
  await visit();
  await page.evaluate(async()=>{
   const store=await caches.open('anh3-intro');
-  await store.put('/intro-test.mp4',new Response('example',{headers:{'Content-Length':'7'}}))
+  const film=name=>new URL('intro/'+name,document.baseURI).href,body=()=>new Response('example',{headers:{'Content-Length':'7'}});
+  await store.put(film('doc-1440.mp4?v=48s'),body());
+  await store.put(film('doc-4k.mp4?v=25s'),body())
  });
  await page.tap('.assetGate [data-asset=all]');
  await complete();
@@ -79,6 +81,7 @@ test('Files are downloaded once, reused on the next visit, and only a changed on
  assert.ok(!sent.some(path=>path.startsWith('bundles/')));
  assert.ok(!sent.includes('three.module.min.js'),'Unchanged code must be reused');
 
+ assert.deepEqual(await page.evaluate(async()=>(await (await caches.open('anh3-intro')).keys()).map(key=>key.url.split('/').at(-1))),['doc-1440.mp4?v=48s'],'The film of an older release is removed');
  // Clearing removes the files and nothing else.
  await page.tap('[data-asset=clear]');
  assert.equal(await page.locator('[data-asset=clear]').innerText(),'Bấm lần nữa để xóa');
