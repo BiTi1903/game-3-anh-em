@@ -1,8 +1,8 @@
-import {symbol} from './symbols.js?v=3a567017b215';
-import {turnMs} from './turn-clock.js?v=3a567017b215';
-import {places} from './places.js?v=3a567017b215';
-import {isNear,isOpen,openLevel} from './journey.js?v=3a567017b215';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=3a567017b215';
+import {symbol} from './symbols.js?v=2c911f3165f5';
+import {turnMs} from './turn-clock.js?v=2c911f3165f5';
+import {places} from './places.js?v=2c911f3165f5';
+import {isNear,isOpen,openLevel} from './journey.js?v=2c911f3165f5';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=2c911f3165f5';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  house:'<path d="M5 13v11h18V13" fill="#fff3da"/><path d="M2 14 14 4l12 10" fill="#ee7a5f"/><path d="M11 24v-7h6v7" fill="#8a5a3c"/>',
@@ -54,6 +54,6 @@ export function gameMenu(act,others,offline,user={}){
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('guard','Vườn Hộ Vệ','80 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
   row('Nhà của bạn',card('nest','Tổ Ấm','Xây và trang trí nhà','house'))+
-  row('Ba hòn đảo',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
+  row('Đảo Kỳ Bí',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
   (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
 }
