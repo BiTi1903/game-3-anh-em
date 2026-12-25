@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sửa duyệt thiết bị quản trị
+
+Workflow **Admin devices** báo lỗi `Cannot find package 'esbuild'` từ khi có trang admin Vườn Hộ Vệ, nên không duyệt thêm được thiết bị. `deploy-cloudflare.mjs` giờ chỉ gọi phần đóng gói trang admin lúc phát hành. Thêm một bài vào `admin-tools.test.mjs` để lỗi này không quay lại. Chưa kiểm tra: chạy lại workflow thật, vì cần chủ kho bấm.
+
 ## 25/12/2026 · Gói nạp kim cương và thanh toán trong game (PR 63)
 
 Chủ game nhắn "nghiên cứu và thêm các gói nạp cho tôi, thanh toán ingame, lên sẵn hết cho tôi".

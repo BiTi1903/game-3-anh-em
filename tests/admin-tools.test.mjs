@@ -1,5 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {cpSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {player} from '../public/player.js';
 import {gardenState} from '../public/farm.js';
 import {aquarium} from '../public/aquarium.js';
@@ -66,4 +71,13 @@ test('Figures count each player once a day and read play from the saves',async()
  assert.equal(info.status,200);assert.equal(info.total,1);assert.equal(info.week,1);
  assert.equal(info.days.length,14);assert.deepEqual([info.days[0].active,info.days[0].joined],[2,1],'the day of joining and one later save');assert.equal(info.days[0].gold,0);assert.equal(info.days[1].gold,null);
  assert.deepEqual(info.games.caro,{players:2,matches:2});assert.equal(info.games.nest.players,0)
+});
+test('Approving a device needs no installed package',()=>{
+ // The Admin devices workflow holds the production token and installs nothing.
+ const folder=mkdtempSync(join(tmpdir(),'anh3-device-'));
+ try{
+  for(const file of ['scripts/admin-device.mjs','scripts/deploy-cloudflare.mjs','scripts/pack-admin.mjs','production.json','wrangler.json'])cpSync(file,join(folder,file));
+  const run=spawnSync(process.execPath,['--input-type=module','-e','await import('+JSON.stringify(pathToFileURL(join(folder,'scripts/admin-device.mjs')).href)+')'],{cwd:folder,encoding:'utf8'});
+  assert.equal(run.status,0,run.stderr)
+ }finally{rmSync(folder,{recursive:true,force:true})}
 });
