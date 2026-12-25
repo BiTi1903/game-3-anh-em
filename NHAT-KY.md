@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: đất rộng hơn tới cấp 15, 28 loại xe, lái xe và chơi ngoài sân
+
+Chủ game nhắn "thêm cơ chế level nhà ở tổ ấm,...cho mở rộng đất hơn. và thêm tương tác với các vật ở ngoài như ghế, xe máy,...bạn thêm các vật ở ngoài như xe cộ,..nhiều loại...".
+
+- **Cấp nhà**: từ 10 lên 15 cấp. Mỗi cấp mở thêm đất, cấp 10 là 26×20, cấp 15 "Thiên cung" là 36×30, chứa tới 640 món. Các cấp 3 đến 10 cũng rộng hơn trước. Giá, điểm cần có và sức chứa sửa ở **Con số**.
+- **Kệ Xe cộ** mới trong Trang trí: 32 món, thêm 28 xe mới từ ván trượt, xe máy, xe buýt hai tầng, xe cứu hỏa đến khinh khí cầu, trực thăng, máy bay cánh quạt. **Sân vườn** thêm 18 món như bập bênh, xích đu trứng, khung thành, bồn sục, nhà trên cây, trạm xăng.
+- **Lái xe**: chạm vào xe hoặc đứng cạnh rồi bấm nút hiện ra. Có cần lái, còi, phím mũi tên hoặc WASD trên máy tính. Xe không đi xuyên tường, đỗ ở đâu nằm lại ở đó. Trực thăng, máy bay, khinh khí cầu bay qua mái nhà rồi hạ xuống chỗ trống. Tốc độ từng xe sửa ở **Con số**, mục **Tốc độ xe cộ**.
+- **Chơi ngoài sân**: xích đu, bập bênh (pet ngồi đầu bên kia), đu quay, võng, bạt nhún, cầu trượt, hồ bơi, bồn tắm, bóng rổ, đá bóng, thang đu, nhà cây, tưới cây, nướng đồ ăn và nhiều món khác. Sang nhà bạn cũng chơi được, xe của bạn ấy trở về chỗ cũ khi mình rời đi.
+- Xem trước đồ sắp mua giờ có **Lái thử** và **Chơi thử**.
+- Tệp mới: `nest-outdoor.js` (mô hình), `nest-play.js` (cách lái và chơi), `nest-outing.js` (nút bấm), `tests/nest-play.test.mjs`.
+
+Đã kiểm tra: lint, build:github, các bài Tổ Ấm trong Node và trình duyệt, ảnh chụp dọc và ngang, có và không có WebGL. Chưa kiểm tra: độ mượt khi lái xe trên điện thoại thật.
+
 ## 26/12/2026 · Đảo Pet: rồng và đảo cấp cao vẽ lại, cá bơi tự do, bảng nâng cấp có mũi tên
 
 Chủ game nhắn "sửa lại giao diện các map nâng cấp thì con rồng, chi tiết các cấp sau làm đẹp, giống thật hơn, chi tiết hơn, render lại cho đẹp", "cho đàn cá bơi tự do hơn, không bơi giống như nhau nữa", "trứng ở giữa 4 map chưa giống trứng kia", "chỗ này phải dùng dấu -> hoặc icon", "tỉ lệ thường mà lại thấp hơn hiếm?" và "icon nâng đảo làm icon khác đúng hơn, đẹp hơn".

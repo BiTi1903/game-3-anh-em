@@ -29,7 +29,6 @@ export function outdoor({pi,tau,sides,shade,around,corners,legs,trunk,treeCrown,
   k.pad(0,t-.02,(z1+z2-slope)/2,w,roof,z2-z1-slope+.12,top,.2,20)
  };
  const plate=(k,y,z,turn=0)=>k.at(0,y,z,{ry:turn},()=>{k.box(0,0,0,.26,.09,.012,W,.004);k.flat(-.04,.045,.0075,.12,.028,K);k.flat(.075,.045,.0075,.05,.028,K)});
- const wing=(c,s)=>[shade(c,s),'gloss'];
  return {
   // ---- On two wheels, or none ------------------------------------------------
   skateboard:[0xff7d6b,0xd9ad72,(k,p)=>{

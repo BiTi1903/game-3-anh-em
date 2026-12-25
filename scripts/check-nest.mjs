@@ -4,7 +4,7 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
-import {packs} from '../public/nest-rules.js';
+import {packs,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
 
 let browser;
@@ -26,6 +26,7 @@ async function open(t,viewport,save={}){
  await page.waitForSelector(save.nest?'.nsDock button':'.nsStart');
  return page
 }
+const stateOf=start=>stateFrom({start}),withItem=(id,x,z)=>{const h=decode(packs[0].plan,{level:6});addItem(h,id,{x,z,r:0});return encode(h)};
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/nest-'+name+'.png'});
 const at=(page,x,y,z)=>page.evaluate(p=>{const q=document.querySelector('.nsView').pointOf(...p);return [q.x,q.y]},[x,y,z]);
@@ -210,6 +211,16 @@ test('Tools, colours and keys stay where the hand left them',async t=>{
 
 // A hard guest: the ranks, the letter with every wish, building in their house,
 // and a room that is still there after a visit home and a reload.
+for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven through the yard and parked on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,scooter:1},plan:withItem('scooter',-2,6)}}),row=async()=>(await saved(p)).nest.plan.i.find(r=>r[0]==='scooter'),was=await row();
+ await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.5,6));const off=p.locator('[data-out=off]');await off.waitFor();assert.deepEqual(await faults(p),[]);await snap(p,'ride-'+width);
+ const s=await p.locator('.nsStick').boundingBox(),x=s.x+s.width/2,y=s.y+s.height/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+44,y);await p.waitForTimeout(1500);await p.mouse.up();
+ await off.tap();await off.waitFor({state:'detached'});const now=await row();assert.ok(Math.hypot(now[2]-was[2],now[3]-was[3])>50,was+' to '+now);
+ // The next stroll offers it again by a button beside the player.
+ await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
+});
+
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};

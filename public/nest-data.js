@@ -409,6 +409,13 @@ export const levels=[
 ];
 export const maxFloors=3,roomMost=640;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
+// How fast each vehicle goes, in metres a second.
+export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe cộ'},Object.fromEntries(Object.entries({
+ bicycle:3.2,ebike:3.8,tandem:3.2,trike:2.2,kickscooter:3,skateboard:3.6,scooter:4.4,xemay:4.2,sportbike:6,
+ pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
+ pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
+ carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4
+}).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{
  cost:[[1.5,3],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]

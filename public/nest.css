@@ -242,6 +242,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nest:has(.nsDrawer:not([hidden])) :is(.nsBack,.nsSaved){right:calc(var(--side) + 8px)}
  .nsKit,.nsKit[data-count="5"]{grid-template-columns:repeat(4,minmax(0,1fr))}.nsKit[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}.nsKit:has([data-tab=erase][aria-pressed=true]){grid-template-columns:minmax(0,1.36fr) repeat(3,minmax(0,1fr))}.nsKit[data-count="5"]:has([data-tab=erase][aria-pressed=true]){grid-template-columns:minmax(0,1fr) minmax(0,1.36fr) minmax(0,1fr)}
  .nest:has(.nsNeeds) :is(.nsSide,.nsBack){top:calc(max(8px,var(--notch)) + 54px)}.nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 104px)}
+ .nest:has(.nsDock:not([hidden])) .nsRide{left:calc(92px + var(--safe-l))}
  .nest .nsHint,#tableGames .nest .nsVisitor{bottom:14px}.nest .nsHint{left:calc(136px + var(--safe-l))}.nest:has(.nsVisitor:not([hidden])) .nsHint{bottom:86px}
  .nest:has(.nsDrawer:not([hidden])) .nsHint{right:calc(var(--side) + 8px)}
  .nsVeil{align-items:center}.nsSheet{border-radius:22px;max-height:92%}.nsSheet>footer{padding-bottom:14px}
