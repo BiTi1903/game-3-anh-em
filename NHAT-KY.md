@@ -18,6 +18,19 @@ Chủ game nhắn "cho 3 hòn đảo đó vào 1 giao diện riêng, 1 hòn đ�
 
 Đã kiểm tra: lint, build:github, 531 bài trong `tests`, bài trình duyệt của bản phát hành, ba đảo, Vườn Hộ Vệ, Tổ Ấm, trang admin và hai thiết bị. Chụp sảnh ở 1536 × 760, 844 × 390, 568 × 320, 390 × 844 và 360 × 640. Bốn tài khoản cùng một phòng trên máy cục bộ. Chưa kiểm tra: điện thoại thật. Biết trước: `check-ui.mjs` dừng ở nút **Thêm** của Bếp trên khung 320 px, bản chính trước đó cũng vậy.
 
+## 26/12/2026 · Tổ Ấm: đất rộng hơn tới cấp 15, 28 loại xe, lái xe và chơi ngoài sân
+
+Chủ game nhắn "thêm cơ chế level nhà ở tổ ấm,...cho mở rộng đất hơn. và thêm tương tác với các vật ở ngoài như ghế, xe máy,...bạn thêm các vật ở ngoài như xe cộ,..nhiều loại...".
+
+- **Cấp nhà**: từ 10 lên 15 cấp. Mỗi cấp mở thêm đất, cấp 10 là 26×20, cấp 15 "Thiên cung" là 36×30, chứa tới 640 món. Các cấp 3 đến 10 cũng rộng hơn trước. Giá, điểm cần có và sức chứa sửa ở **Con số**.
+- **Kệ Xe cộ** mới trong Trang trí: 32 món, thêm 28 xe mới từ ván trượt, xe máy, xe buýt hai tầng, xe cứu hỏa đến khinh khí cầu, trực thăng, máy bay cánh quạt. **Sân vườn** thêm 18 món như bập bênh, xích đu trứng, khung thành, bồn sục, nhà trên cây, trạm xăng.
+- **Lái xe**: chạm vào xe hoặc đứng cạnh rồi bấm nút hiện ra. Có cần lái, còi, phím mũi tên hoặc WASD trên máy tính. Xe không đi xuyên tường, đỗ ở đâu nằm lại ở đó. Trực thăng, máy bay, khinh khí cầu bay qua mái nhà rồi hạ xuống chỗ trống. Tốc độ từng xe sửa ở **Con số**, mục **Tốc độ xe cộ**.
+- **Chơi ngoài sân**: xích đu, bập bênh (pet ngồi đầu bên kia), đu quay, võng, bạt nhún, cầu trượt, hồ bơi, bồn tắm, bóng rổ, đá bóng, thang đu, nhà cây, tưới cây, nướng đồ ăn và nhiều món khác. Sang nhà bạn cũng chơi được, xe của bạn ấy trở về chỗ cũ khi mình rời đi.
+- Xem trước đồ sắp mua giờ có **Lái thử** và **Chơi thử**.
+- Tệp mới: `nest-outdoor.js` (mô hình), `nest-play.js` (cách lái và chơi), `nest-outing.js` (nút bấm), `tests/nest-play.test.mjs`.
+
+Đã kiểm tra: lint, build:github, các bài Tổ Ấm trong Node và trình duyệt, ảnh chụp dọc và ngang, có và không có WebGL. Chưa kiểm tra: độ mượt khi lái xe trên điện thoại thật.
+
 ## 26/12/2026 · Chat sảnh và chat phòng, nút kick, mọi thứ theo tài khoản (PR #65)
 
 Chủ game nhắn "tôi muốn người chơi làm gì cũng đồng bộ trên máy chủ hết", "thêm nút kick cho trưởng phòng", "xem lại chat phòng và chat sảnh khác nhau, đang trong phòng ko xem được chat sảnh. chat sảnh lưu luôn trong 12 tiếng", "out phòng là mn đều mất hết tn phòng đó" và "tổ ấm cũng chưa có chat".

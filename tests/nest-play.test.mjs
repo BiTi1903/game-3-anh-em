@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../public/three.module.min.js';
+import {items,levels,rideSpeed,openings} from '../public/nest-data.js';
+import {models} from '../public/nest-models.js';
+import {addItem,emptyHome,groundAt,lotOf,setWall} from '../public/nest-rules.js';
+import {walkways} from '../public/nest-walk.js';
+import {rides,acts,canRide,canAct,verbOf,playground} from '../public/nest-play.js';
+
+// A player made of empty joints, enough to be posed.
+function doll(){
+ const a=new T.Group(),limb=()=>{const g=new T.Group();a.add(g);return g};
+ return {a,limbs:[limb(),limb(),limb(),limb()],top:limb()}
+}
+function yard(change,level=6){
+ const home=emptyHome(),bodies=new Map(),said=[],hero={x:0,z:3,y:0,f:0,yaw:0,path:[],actor:doll()};change(home);
+ for(const it of home.items){const b=new T.Group();b.userData={it,moves:[],stars:[],lively:canRide(it.id)};b.position.set(it.x,0,it.z);bodies.set(it.n,b)}
+ const host={home,bodies,hero,herd:[],world:new T.Group(),paint:{solid:new T.MeshBasicMaterial()},ground:(f,x,z)=>groundAt(home,f,x,z),lot:()=>lotOf(level),tall:()=>3,
+  ways:it=>walkways({...home,items:home.items.filter(o=>o!==it)},level),roomy:()=>false,say:w=>said.push(w),shaken(){}};
+ return {home,hero,said,play:playground(host)}
+}
+const run=(play,s)=>{for(let t=0;t<s;t+=.04)play.frame(.04,t)};
+
+test('Every vehicle can be driven at a speed the owner may change, and every toy can be used',()=>{
+ for(const [id,r] of Object.entries(rides)){
+  assert.ok(items[id]&&models[id],id);assert.ok(rideSpeed[id]>0,id);assert.equal(r.at.length,3,id);assert.ok(verbOf(id),id)
+ }
+ assert.deepEqual(Object.keys(rideSpeed).sort(),Object.keys(rides).sort());
+ for(const [id,a] of Object.entries(acts)){assert.ok(items[id],id);assert.ok(a.say,id);assert.ok(!canRide(id),id)}
+ for(const q of Object.values(items))if(q.cat==='xe')assert.ok(canRide(q.id),q.name);
+ assert.ok(Object.values(items).filter(q=>q.cat==='xe').length>=30);assert.ok(!canAct('sofa2')&&!canRide('sofa2'))
+});
+
+test('A vehicle drives where the stick points, stops at a wall and is parked where it was left',()=>{
+ const {home,hero,play}=yard(h=>{addItem(h,'scooter',{x:0,z:3,r:0});for(let x=-6;x<6;x++)setWall(h,0,x,6,0,{o:0})}),it=home.items[0];
+ assert.ok(play.start(it));play.stick(1,0);run(play,1.2);
+ assert.ok(hero.x>1.5&&Math.abs(hero.z-3)<1.2,'drove to '+hero.x+' '+hero.z);
+ play.stick(0,1);run(play,3);assert.ok(hero.z>4&&hero.z<6,'the wall holds it at '+hero.z);
+ play.stick(0,0);run(play,1);let old=null;play.park(()=>{old=play.stop()});
+ assert.ok(old.moved&&old.was.x===0);assert.ok(Math.abs(it.x-hero.x)<.1&&it.r>=0&&it.r<360);assert.equal(hero.rest,null)
+});
+
+test('What flies crosses the wall and comes down in a clearing',()=>{
+ const {home,hero,play}=yard(h=>{addItem(h,'helicopter',{x:0,z:3,r:0});for(let x=-6;x<6;x++)setWall(h,0,x,6,0,{o:0});for(let i=0;i<4;i++)addItem(h,'tree',{x:-3+i*2,z:-3})}),it=home.items[0];
+ play.start(it);run(play,3);assert.ok(hero.y>3,'flies at '+hero.y);play.stick(0,-1);run(play,2);play.stick(0,0);
+ let old=null;play.park(()=>{old=play.stop()});run(play,20);assert.ok(old,'has landed');
+ const lot=lotOf(6);assert.ok(Math.abs(it.x)<lot.w/2&&Math.abs(it.z)<lot.d/2&&it.y===0);
+ for(const o of home.items)if(o!==it)assert.ok(Math.hypot(o.x-it.x,o.z-it.z)>1,'stands clear of the trees')
+});
+
+test('Every toy moves the player without a broken pose, and lets go again',()=>{
+ for(const id of Object.keys(acts)){
+  const {home,hero,play}=yard(h=>addItem(h,id,{x:0,z:0,r:90})),it=home.items[0];assert.ok(play.start(it),id);
+  for(const part of [.1,.9,1.7,2.4]){run(play,part);const p=hero.actor.a.position;assert.ok([p.x,p.y,p.z,...hero.actor.limbs.flatMap(l=>[l.rotation.x,l.rotation.z])].every(Number.isFinite),id);assert.ok(Math.hypot(p.x,p.z)<4&&p.y>-1&&p.y<5,id+' '+p.toArray())}
+  play.stop();assert.equal(hero.rest,null,id);assert.equal(play.now,null)
+ }
+});
+
+test('Each level opens more land, and the last ones open the largest garden',()=>{
+ for(let i=1;i<levels.length;i++){const a=lotOf(i),b=lotOf(i+1);assert.ok(b.w*b.d>a.w*a.d||b.floors>a.floors,'level '+(i+1));assert.ok(b.w>=a.w&&b.d>=a.d)}
+ assert.equal(levels.length,15);assert.ok(lotOf(15).w>=36&&openings.length)
+});
