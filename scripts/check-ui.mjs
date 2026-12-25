@@ -192,7 +192,7 @@ try{
  await click('[data-act=settings]');await click('[data-act=showFps]');
  assert.equal(await page.locator('#fpsMeter').count(),0);
  await click('#modal .exit');
- await click('[data-act=farm]');
+ await openIsle(page,'farm');
  await reachable('[data-farm=plot],[data-farm=exit]');
  const locked=async(q)=>{
   const el=page.locator(q);
@@ -283,7 +283,7 @@ try{
  await page.waitForSelector('.smudge',{state:'detached'});
  assert.equal((await tankState()).dirt,0);
  assert.equal((await tankState()).rations.done[1],1);
- await click('[data-reef=exit]');
+ await click('[data-reef=exit]');await click('#modal.islesView .exit');
  await click('#map');
  for(const [mode,attr,start] of [['cards','table','solo'],['pool','pool','local']]){
   await click('#modal [data-act='+mode+']');
@@ -338,7 +338,7 @@ try{
  await page.waitForSelector('.plazaFeed .mine .st-animal');
  await click('.plazaMin');
  const farm=(action,index)=>click('[data-farm='+action+']'+(index==null?'':'[data-index="'+index+'"]'));
- await click('[data-act=farm]');
+ await openIsle(page,'farm');
  assert.equal(await page.locator('.gardenDock [data-farm=seeds],[data-farm=water],[data-stock],[data-farm=friends]').count(),0);
  await click('#gameChatToggle');
  await click('#gameChat [data-phrase="Ghé vườn nhé!"]');
@@ -595,11 +595,11 @@ try{
  await farm('alias',1);
  assert.match(await page.locator('.petHead').innerText(),/Bông/);
  assert.equal(await page.locator('[data-farm=feed]').count(),0);
- // Back returns from the pet profile to its book, then to the lobby.
+ // Back returns from the pet profile to its book, then to Đảo Kỳ Bí.
  await page.evaluate(()=>window.anh3Back());
  await page.waitForSelector('.speciesCard[data-index="1"]');
  await page.evaluate(()=>window.anh3Back());
- await page.waitForSelector('#modal .skyFarm',{state:'hidden'});
+ await page.waitForSelector('#modal .skyFarm',{state:'hidden'});await click('#modal.islesView .exit');
  assert.equal(await page.locator('[data-act=wallet]').first().innerText(),'18');
  // One EXP for the pet's meal, ten for that daily mission, six for the guest.
  assert.equal(await page.locator('#profile progress').getAttribute('value'),'17');
@@ -793,7 +793,7 @@ try{
  assert.equal(traded.stock[0],5);
  await farm('seedBack');await farm('dismiss');
  assert.equal(await page.locator(book).count(),0);
- await farm('exit');
+ await farm('exit');await click('#modal.islesView .exit');
  await page.waitForSelector(book);
  assert.match(await page.innerText('.bookPages'),/3 \/ 4/);
  await click('[data-turn="-1"]');

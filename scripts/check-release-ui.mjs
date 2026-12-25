@@ -73,6 +73,9 @@ test('Pages opens the offline lobby, map instructions and arenas, and Back close
  assert.ok(await p.isVisible('.grove'));
  await p.goBack();
  await p.waitForSelector('.grove',{state:'hidden'});
+ assert.ok(await p.isVisible('#modal.islesView #hobbies'));
+ await p.goBack();
+ await p.waitForSelector('#modal',{state:'hidden'});
  assert.ok(await p.isVisible('#lobby'))
 });
 
