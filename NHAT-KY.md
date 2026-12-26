@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tách màn Tổ Ấm thành các phần nhỏ
+
+Bước bảy của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `nest.js` từ 1.087 dòng còn 108 dòng: trạng thái, nối các phần, nút quay lại. Phần còn lại nằm trong 14 tệp: `nest-keep`, `nest-page`, `nest-drawer`, `nest-lessons`, `nest-modes`, `nest-yard`, `nest-trial`, `nest-held`, `nest-draft`, `nest-touch`, `nest-sheets`, `nest-rooms`, `nest-visits`, `nest-taps`.
+- Hàm nhận chạm dài 240 dòng nay chia làm hai: xây và sơn ở `nest-draft.js`, chạm và kéo ở `nest-touch.js`.
+- Không đổi giao diện, giá, thưởng, luật hay bản lưu.
+- `tests/screen-parts.test.mjs` nay kiểm cả Tổ Ấm.
+
+Đã kiểm tra trên máy ảo: máy bấm ngẫu nhiên 16 lượt trên năm kiểu nhà, dọc và ngang, bản cũ và bản mới cho cùng màn hình, bản lưu, âm thanh và hình ngôi nhà. `scripts/check-nest.mjs` cũng qua, có cả thăm nhà bạn và phòng khách quý. Chưa kiểm tra: card đồ họa thật và điện thoại thật.
+
 ## 26/12/2026 · Quản trị và hộp thư trong game (đẩy thẳng main, không qua PR)
 
 - Làm lại tổng quan, điều hướng máy tính và điện thoại, tìm thông số, xem trước giao diện bằng hình, màu và phông chữ của game.
