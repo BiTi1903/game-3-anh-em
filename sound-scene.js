@@ -1,5 +1,5 @@
-import {airs,song} from './sound-list.js?v=e697c6430add';
-import {mixer} from './score.js?v=e697c6430add';
+import {airs,song} from './sound-list.js?v=e05e95bde3b7';
+import {mixer} from './score.js?v=e05e95bde3b7';
 // What plays quietly behind the place on screen: our song in the lobby, birds in
 // a garden, crickets at night, the weather in Tổ Ấm. It follows the page, so a
 // new screen needs no wiring, and it uses the "Nhạc nền" slider. Mazes and

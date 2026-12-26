@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=e697c6430add';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=e697c6430add';
-import {chatText,EMOTES,reactions} from './chat.js?v=e697c6430add';
+import {chatFeed,fitChat} from './chat-panel.js?v=e05e95bde3b7';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=e05e95bde3b7';
+import {chatText,EMOTES,reactions} from './chat.js?v=e05e95bde3b7';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
@@ -63,7 +63,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
- toggle.dataset.chat='lobby';toggle.dataset.mode='lobby';
+ toggle.dataset.chat='lobby';
  toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
@@ -251,8 +251,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
    history=messages;me=self;
    const inRoom=!!channel.room,key=inRoom?'room':'lobby';
    toggle.classList.toggle('inRoom',inRoom);
-   if(toggle.dataset.mode!==key){
-    toggle.dataset.mode=key;toggle.dataset.chat=key;
+   if(toggle.dataset.chat!==key){
+    toggle.dataset.chat=key;
     toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }

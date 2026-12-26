@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=e697c6430add';
-import {cleanPaint,vanishMs,maze} from './garden.js?v=e697c6430add';
-import {decimal} from './format.js?v=e697c6430add';
+import * as T from './three.module.min.js?v=e05e95bde3b7';
+import {cleanPaint,vanishMs,maze} from './garden.js?v=e05e95bde3b7';
+import {decimal} from './format.js?v=e05e95bde3b7';
 
 const palette=['#fff483','#77ffe0','#ff92b8','#e5aaff','#fffef6'];
 const inkNames=['Vàng','Ngọc','Hồng','Tím','Trắng'];

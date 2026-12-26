@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=e697c6430add';
+import {numbers} from './numbers.js?v=e05e95bde3b7';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
 // clock alone, so friends who visit each other stand under the same sky. `look`
 // is what a scene asks for: hour, sky and season, each 'auto' or fixed.
@@ -31,7 +31,7 @@ export function weatherAt(now){
 // Hours from 0 to 24. The night takes under a third of the day.
 export function hourAt(now){const u=now/(climate.day*minute)%1;return u<.7?5.5+u/.7*13.5:(19+(u-.7)/.3*10.5)%24}
 const fixed={sang:14,chieu:17.5,toi:22};
-// What to draw now. `calm` is the bright, dry light for building and decorating.
+// What to draw now. `calm` is the bright, dry light for lessons.
 export function airNow(look,{now=Date.now(),calm=false}={}){
  const {hour,sky,season}=look;
  const t=hour!=='auto'?fixed[hour]:calm?14:hourAt(now);

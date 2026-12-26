@@ -1,23 +1,23 @@
-import {isRow} from './nest-rows.js?v=e697c6430add';
-import {airWords,nextSky} from './nest-weather.js?v=e697c6430add';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=e697c6430add';
-import {ic} from './art.js?v=e697c6430add';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=e697c6430add';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs,most} from './nest-rules.js?v=e697c6430add';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=e697c6430add';
-import {isSpecial} from './nest-spells.js?v=e697c6430add';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=e697c6430add';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=e697c6430add';
-import {sets,goals} from './nest-treasure.js?v=e697c6430add';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=e697c6430add';
-import {symbol} from './symbols.js?v=e697c6430add';
-import {emblem} from './nest-emblem.js?v=e697c6430add';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=e697c6430add';
-import {picture} from './nest-guide-art.js?v=e697c6430add';
-import {hasTint,hasWood} from './nest-models.js?v=e697c6430add';
-import {petNames} from './pet-names.js?v=e697c6430add';
-import {places} from './places.js?v=e697c6430add';
-import {money,decimal} from './format.js?v=e697c6430add';
+import {isRow} from './nest-rows.js?v=e05e95bde3b7';
+import {airWords,nextSky} from './nest-weather.js?v=e05e95bde3b7';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=e05e95bde3b7';
+import {ic} from './art.js?v=e05e95bde3b7';
+import {bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=e05e95bde3b7';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs,most} from './nest-rules.js?v=e05e95bde3b7';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=e05e95bde3b7';
+import {isSpecial} from './nest-spells.js?v=e05e95bde3b7';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=e05e95bde3b7';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=e05e95bde3b7';
+import {sets,goals} from './nest-treasure.js?v=e05e95bde3b7';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=e05e95bde3b7';
+import {symbol} from './symbols.js?v=e05e95bde3b7';
+import {emblem} from './nest-emblem.js?v=e05e95bde3b7';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=e05e95bde3b7';
+import {picture} from './nest-guide-art.js?v=e05e95bde3b7';
+import {hasTint,hasWood} from './nest-models.js?v=e05e95bde3b7';
+import {petNames} from './pet-names.js?v=e05e95bde3b7';
+import {places} from './places.js?v=e05e95bde3b7';
+import {money,decimal} from './format.js?v=e05e95bde3b7';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -348,10 +348,22 @@ const seasonCards=(state,now)=>'<h3>Góc bốn mùa</h3><p class="nsNote">Mỗi 
  return '<li'+(k===now?' class="on"':'')+'>'+emblem(k)+'<span><b>'+q.name+'</b><small>'+q.steps[stage]+'</small><i class="nsDots" aria-hidden="true">'+Array.from({length:stages},(_,i)=>'<i'+(i<stage?' class="on"':'')+'></i>').join('')+'</i><small>'+(stage<stages?'Còn '+left+' '+q.thing:'Đã đẹp nhất')+'</small></span></li>'
 }).join('')+'</ul>';
 export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[season].thing+' trong sân</b><small>Hôm nay '+n+'/'+yard.most+', bấm để đi tới</small></span>';
+export const bridgeShop=state=>sheet('Cầu nối nhà','<p class="nsNote">Chọn nửa cầu phía nhà mình. Nửa bên kia do bạn chọn. Chạm cầu để đi bộ hoặc lái xe qua.</p><div class="nsSpans">'+
+ Object.entries(bridges).map(([key,q],i)=>'<button data-bridge="'+key+'" aria-pressed="'+(key===state.bridge)+'"><i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'+q.name+(key===state.bridge?icon('check'):'')+'</button>').join('')+'</div>');
+const portalLink='<button data-do="portals">'+icon('star')+'Hiệu ứng Tele</button>';
+export function portalShop(state,user,key){
+ const owned=k=>k==='mist'||state.portals.includes(k),active=state.portal===key,q=portals[key];
+ const options=Object.entries(portals).map(([k,p])=>'<button data-portal="'+k+'" aria-pressed="'+(key===k)+'"><b>'+p.name+'</b>'+
+  (state.portal===k?'<small>Đang dùng</small>':owned(k)?'<small>'+(k==='mist'?'Miễn phí':'Đã có')+'</small>':tag(p))+'</button>').join('');
+ const label=active?'Đang dùng':owned(key)?'Trang bị':canPay(q,user)?'Mua và dùng · '+priceOf(q):'Thiếu '+amount(lacks(q,user),kindOf(q));
+ return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas><b>'+q.name+'</b></div><div class="nsChoices">'+options+'</div>'+
+  '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần, dùng mãi.</span></p></div>',
+  '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
+}
 export const extras=(state,air,guest)=>sheet('Thêm',
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
- '<div class="nsLinks"><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ '<div class="nsLinks">'+(guest?'':'<button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 // `again`: the chapter that can be seen again, whole or part by part.
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
@@ -368,11 +380,12 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
- ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Nhìn từ sau lưng: gạt cần để đi, vuốt để nhìn quanh, chụm để lại gần. Đổi góc bằng nút camera bên trái.']
+ ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Góc thứ ba theo sau lưng, tự xoay khi đi và chỉ cho thu phóng. Góc thứ nhất nhìn từ mắt nhân vật, vuốt để nhìn quanh. Gạt cần để đi ở cả hai góc. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
 // A friend without a home stands in the list too, only there is nowhere to call.
-const friendRow=f=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p>'+
+const friendRow=f=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.tele?'Trong Tổ Ấm':f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p>'+
+ (f.tele?'<button class="go" data-tele="'+f.id+'" aria-label="Tele đến '+f.name+'">Tele</button>':'')+
  (f.here?'<span>Đang ở đây</span>':f.level===0?'':'<button data-friend="'+f.id+'" aria-label="Ghé chơi nhà '+f.name+'">Ghé chơi</button>')+'</li>';
 export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(friendRow).join('')+'</ul>':'<p class="nsNote">'+(q?'Không có ai tên này.':'Chưa có bạn nào. Rủ bạn vào game rồi quay lại nhé.')+'</p>';
-export const neighbours=(list,away)=>sheet('Bạn bè',!list?'<p class="nsNote">Đang tìm bạn bè…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>',away?'<button data-do="leaveJob">'+icon('back')+'Về nhà mình</button>':'');
+export const neighbours=(list,away)=>sheet('Bạn bè',!list?'<p class="nsNote">Đang tìm bạn bè…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>',portalLink+(away?'<button data-do="leaveJob">'+icon('back')+'Về nhà mình</button>':''));
 export const photo=url=>sheet('Ảnh nhà bạn','<img class="nsShot" alt="Ảnh ngôi nhà vừa chụp" src="'+url+'">','<button data-do="shut">Đóng</button><a class="go" download="to-am.png" href="'+url+'">Lưu ảnh</a>');

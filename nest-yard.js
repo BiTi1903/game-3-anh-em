@@ -1,13 +1,13 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=e697c6430add';
-import {petNames} from './pet-names.js?v=e697c6430add';
-import {nestPay} from './nest-data.js?v=e697c6430add';
-import {trouble} from './nest-hands.js?v=e697c6430add';
-import * as view from './nest-view.js?v=e697c6430add';
-import {money} from './nest-view.js?v=e697c6430add';
-import {plays,spells} from './nest-spells.js?v=e697c6430add';
-import {partOf} from './nest-weather.js?v=e697c6430add';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=e697c6430add';
+import {gameDate} from './clock.js?v=e05e95bde3b7';
+import {petNames} from './pet-names.js?v=e05e95bde3b7';
+import {nestPay} from './nest-data.js?v=e05e95bde3b7';
+import {trouble} from './nest-hands.js?v=e05e95bde3b7';
+import * as view from './nest-view.js?v=e05e95bde3b7';
+import {money} from './nest-view.js?v=e05e95bde3b7';
+import {plays,spells} from './nest-spells.js?v=e05e95bde3b7';
+import {partOf} from './nest-weather.js?v=e05e95bde3b7';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=e05e95bde3b7';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
@@ -35,7 +35,8 @@ export function nestYard(app){
  // Rain, wind and crickets come from sound-scene.js, which reads this mark.
  const skyline=()=>{const {sky,t}=ui.scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
  // A vehicle stays where its owner parks it, as long as that is on their land.
- function parked({kind,it,was,moved}){
+ function parked({kind,it,was,moved,foreign}){
+  if(foreign){visitor();toast('Xe đã về chỗ đậu ở nhà xuất phát.');return}
   visitor();if(kind!=='ride'||!moved)return;
   if(trouble(ui.home,it,ui.level)){Object.assign(it,was);toast('Chỗ đó nằm ngoài khu đất, xe đã về chỗ cũ.')}
   ui.scene.refresh('items');if(mine())done()

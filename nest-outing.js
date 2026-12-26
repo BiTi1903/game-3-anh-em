@@ -1,12 +1,12 @@
-import {items} from './nest-data.js?v=e697c6430add';
-import {footprint} from './nest-rules.js?v=e697c6430add';
-import {canRide,canAct,verbOf,rides} from './nest-play.js?v=e697c6430add';
-import {canCast} from './nest-spells.js?v=e697c6430add';
-import {icon} from './nest-view.js?v=e697c6430add';
-import {startOf,hornOf} from './nest-acts.js?v=e697c6430add';
+import {items} from './nest-data.js?v=e05e95bde3b7';
+import {footprint} from './nest-rules.js?v=e05e95bde3b7';
+import {canRide,canAct,verbOf,rides} from './nest-play.js?v=e05e95bde3b7';
+import {canCast} from './nest-spells.js?v=e05e95bde3b7';
+import {icon} from './nest-view.js?v=e05e95bde3b7';
+import {startOf,hornOf} from './nest-acts.js?v=e05e95bde3b7';
 // The buttons of a stroll through the yard: one that offers the vehicle or the
 // swing beside the player, and a stick, a horn and a way to get off again. On foot
-// the stick is there as well, while the camera stands behind the player.
+// the stick is there as well, in both views that follow the player.
 export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,cast}){
@@ -23,7 +23,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
    const d=gap(it,h);if(d<far){far=d;best=it}
   }
   // Nothing to play with here, but perhaps a bridge.
-  if(!best&&h&&!on()&&free())best=scene.bridgeNear();
+  if(!best&&h&&(!on()||riding())&&free())best=scene.bridgeNear();
   if(best===offer&&near.hidden===!best)return;offer=best;near.hidden=!best;
   if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
   else if(best)near.innerHTML=icon(canRide(best.id)?'wheel':canCast(best.id)?'star':'play')+'<span><b>'+verbOf(best.id)+'</b><small>'+items[best.id].name+'</small></span>'
@@ -46,7 +46,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   })){tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')}
  }
  function off(){
-  if(!on()||leaving)return;leaving=true;pull=null;pressed.clear();tone('back');
+  if(!on()||leaving||scene.crossing)return;leaving=true;pull=null;pressed.clear();tone('back');
   if(rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old)parked(old);looked=0})
  }
@@ -55,7 +55,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  // Stop at once, because the home is about to change. The vehicle goes back.
  function cut(){
   const old=scene.playing&&scene.cut();pull=null;pressed.clear();leaving=false;if(!old){offer=null;near.hidden=true;return}
-  if(old.was&&!old.show){Object.assign(old.it,old.was);scene.touch(old.it)}
+  if(old.was&&!old.show&&!old.foreign){Object.assign(old.it,old.was);scene.touch(old.it)}
   back();show();near.hidden=true
  }
  function horn(){const id=scene.playing?.it.id;if(rides[id])tone(hornOf(id))}
@@ -82,7 +82,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   use,off,cut,riding,on,
   // Once for each picture. The stick follows the camera.
   tick(now=performance.now()){
-   const foot=walking()&&scene.cam==='back';if(foot!==afoot){afoot=foot;if(!on())show()}
+   const foot=walking()&&scene.cam!=='free';if(foot!==afoot){afoot=foot;if(!on())show()}
    if(riding()||walking()){
     let [x,y]=pull||[0,0];for(const k of pressed){x+=arrows[k][0];y+=arrows[k][1]}
     const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}

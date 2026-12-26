@@ -1,6 +1,6 @@
 // Fingers, wheel and keys on an island: zoom, tilt, pan, and calling the chosen pet.
-import * as T from './three.module.min.js?v=e697c6430add';
-import {defaultIslandPitch,maxIslandPitch,minIslandPitch,minIslandZoom,panDelta} from './terrain-view.js?v=e697c6430add';
+import * as T from './three.module.min.js?v=e05e95bde3b7';
+import {defaultIslandPitch,maxIslandPitch,minIslandPitch,minIslandZoom,panDelta} from './terrain-view.js?v=e05e95bde3b7';
 
 export function islandTouch(app){
  const {user,view,gate,camera,actors,point,motion}=app;

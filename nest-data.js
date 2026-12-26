@@ -1,11 +1,31 @@
-import {numbers,table,derive} from './numbers.js?v=e697c6430add';
-import {sets} from './nest-treasure.js?v=e697c6430add';
-import {special} from './nest-special.js?v=e697c6430add';
-import {purse} from './shop-numbers.js?v=e697c6430add';
-import {vipJobs,ruleNames} from './nest-vip.js?v=e697c6430add';
-export {nestPay} from './nest-pay.js?v=e697c6430add';
+import {numbers,table,derive} from './numbers.js?v=e05e95bde3b7';
+import {sets} from './nest-treasure.js?v=e05e95bde3b7';
+import {special} from './nest-special.js?v=e05e95bde3b7';
+import {purse} from './shop-numbers.js?v=e05e95bde3b7';
+import {vipJobs,ruleNames} from './nest-vip.js?v=e05e95bde3b7';
+export {nestPay} from './nest-pay.js?v=e05e95bde3b7';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
+
+const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
+ lotus:[1200,'Sen Ngọc',{unit:'vàng',min:1}],solar:[3200,'Nhật Thực',{unit:'vàng',min:1}],
+ prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}]
+});
+export const bridges={
+ wood:{name:'Gỗ đèn lồng',half:1.15},
+ jade:{name:'Ngọc bích',half:1.34},
+ cloud:{name:'Đường mây',half:1.5},
+ rainbow:{name:'Cầu vồng ngang',half:1.65},
+ royal:{name:'Hoàng gia',half:1.78},
+ city:{name:'Đại lộ ánh sao',half:1.95}
+};
+export const portals={
+ mist:{name:'Mây trắng',price:0},
+ lotus:{name:'Sen Ngọc',get price(){return prices.lotus}},
+ solar:{name:'Nhật Thực',get price(){return prices.solar}},
+ prism:{name:'Cánh Pha Lê',get gems(){return prices.prism}},
+ nova:{name:'Thiên Hà',get gems(){return prices.nova}}
+};
 
 export const cats=[
  ...special.map(q=>[q.id,q.name,q.icon]),
@@ -315,6 +335,9 @@ sprinkler|Vòi phun tưới|vuon|.4|.4|.45|95|5|1|f|xanh|water|a
 stonechess|Bàn cờ đá|vuon|1.55|1.55|.75|380|15|3|f|viet|table,seat,play|
 parking|Chỗ đậu xe|vuon|2|3.4|.03|120|6|2|r|hien|rug|
 road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
+coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
+tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
+auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
 `;
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.
@@ -443,7 +466,7 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  bicycle:3.2,ebike:3.8,tandem:3.2,trike:2.2,kickscooter:3,skateboard:3.6,scooter:4.4,xemay:4.2,sportbike:6,
  pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
  pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
- carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4
+ carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{

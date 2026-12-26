@@ -1,31 +1,32 @@
-import {releasePhoto} from './photo-export.js?v=e697c6430add';
-import {decode,hasSkin,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=e697c6430add';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=e697c6430add';
-import {ladders} from './nest-ladder.js?v=e697c6430add';
-import * as view from './nest-view.js?v=e697c6430add';
-import {icon} from './nest-view.js?v=e697c6430add';
-import {cover,painted} from './nest-loading.js?v=e697c6430add';
-import {nestKeep} from './nest-keep.js?v=e697c6430add';
-import {nestPage} from './nest-page.js?v=e697c6430add';
-import {nestDrawer} from './nest-drawer.js?v=e697c6430add';
-import {nestLessons} from './nest-lessons.js?v=e697c6430add';
-import {nestModes} from './nest-modes.js?v=e697c6430add';
-import {nestYard} from './nest-yard.js?v=e697c6430add';
-import {nestTrial} from './nest-trial.js?v=e697c6430add';
-import {nestHeld} from './nest-held.js?v=e697c6430add';
-import {nestDraft} from './nest-draft.js?v=e697c6430add';
-import {nestTouch} from './nest-touch.js?v=e697c6430add';
-import {nestSheets} from './nest-sheets.js?v=e697c6430add';
-import {nestRooms} from './nest-rooms.js?v=e697c6430add';
-import {nestVisits} from './nest-visits.js?v=e697c6430add';
-import {nestMeet} from './nest-meet.js?v=e697c6430add';
-import {nestTaps} from './nest-taps.js?v=e697c6430add';
+import {releasePhoto} from './photo-export.js?v=e05e95bde3b7';
+import {decode,hasSkin,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=e05e95bde3b7';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=e05e95bde3b7';
+import {ladders} from './nest-ladder.js?v=e05e95bde3b7';
+import * as view from './nest-view.js?v=e05e95bde3b7';
+import {icon} from './nest-view.js?v=e05e95bde3b7';
+import {cover,painted} from './nest-loading.js?v=e05e95bde3b7';
+import {nestKeep} from './nest-keep.js?v=e05e95bde3b7';
+import {nestPage} from './nest-page.js?v=e05e95bde3b7';
+import {nestDrawer} from './nest-drawer.js?v=e05e95bde3b7';
+import {nestLessons} from './nest-lessons.js?v=e05e95bde3b7';
+import {nestModes} from './nest-modes.js?v=e05e95bde3b7';
+import {nestYard} from './nest-yard.js?v=e05e95bde3b7';
+import {nestTrial} from './nest-trial.js?v=e05e95bde3b7';
+import {nestHeld} from './nest-held.js?v=e05e95bde3b7';
+import {nestDraft} from './nest-draft.js?v=e05e95bde3b7';
+import {nestTouch} from './nest-touch.js?v=e05e95bde3b7';
+import {nestSheets} from './nest-sheets.js?v=e05e95bde3b7';
+import {nestRooms} from './nest-rooms.js?v=e05e95bde3b7';
+import {nestVisits} from './nest-visits.js?v=e05e95bde3b7';
+import {nestPortals} from './nest-portals.js?v=e05e95bde3b7';
+import {nestMeet} from './nest-meet.js?v=e05e95bde3b7';
+import {nestTaps} from './nest-taps.js?v=e05e95bde3b7';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
 // The collection a player was looking at when they left for another island.
 let comeBack='';
-export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,session,door}){
+export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,session,door,spot}){
  const box=document.createElement('div');
  box.className='nest';
  root.replaceChildren(box);
@@ -65,10 +66,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
  const app={
-  user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,scope,touched,paints,drafts,comeBackTo,
+  user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,loose,isShelf,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestMeet,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){
@@ -91,11 +92,13 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  if(ui.state){
   const id=comeBack;comeBack='';
   app.moveIn(door||cover(),()=>{
+   if(spot?.tele)return;
    app.teach('home');
    // Back from another island: open the collection the player came from.
    if(id&&!ui.guide.on&&ladders(ui.state,user).some(l=>l.set.id===id)){app.setMode('deco');ui.tab='bau';app.drawer();app.showSet(id)}
   })
  }else{
+  if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');
   box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
   if(door)painted().then(()=>door.take(null).done())
  }

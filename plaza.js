@@ -1,13 +1,13 @@
-import {knownFriends} from './known-friends.js?v=e697c6430add';
-import {chatFeed,fitChat} from './chat-panel.js?v=e697c6430add';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=e697c6430add';
-import {voiceChat} from './voice.js?v=e697c6430add';
-import {roomInvites,visibleChat} from './room-invites.js?v=e697c6430add';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=e697c6430add';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=e697c6430add';
-import {glyph} from './scene-ui.js?v=e697c6430add';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=e697c6430add';
-import {serverNow} from './clock.js?v=e697c6430add';
+import {knownFriends} from './known-friends.js?v=e05e95bde3b7';
+import {chatFeed,fitChat} from './chat-panel.js?v=e05e95bde3b7';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=e05e95bde3b7';
+import {voiceChat} from './voice.js?v=e05e95bde3b7';
+import {roomInvites,visibleChat} from './room-invites.js?v=e05e95bde3b7';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=e05e95bde3b7';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=e05e95bde3b7';
+import {glyph} from './scene-ui.js?v=e05e95bde3b7';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=e05e95bde3b7';
+import {serverNow} from './clock.js?v=e05e95bde3b7';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -15,7 +15,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
+export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -186,7 +186,7 @@ export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,sessio
   search=text;found=[];clearTimeout(searching);renderOnline();
   if(text)searching=setTimeout(async()=>{
    const list=await gardens(text);
-   if(text===search){found=list;renderOnline()}
+   if(text===search){found=list;renderOnline();street(true)}
   },450)
  }
  // Water and food from friends arrive with the list of gardens.
@@ -201,10 +201,20 @@ export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,sessio
    return data.friends
   }catch{return []}
  }
+ let inside=new Set(),askedAt=0,requestStreet=0;
+ async function street(force=false){
+  if(!listOpen||!canTele?.()||!force&&Date.now()-askedAt<5000)return;
+  const ids=[...new Set([...found,...users].map(u=>u.id))];
+  if(!ids.length)return;
+  const turn=++requestStreet;askedAt=Date.now();
+  const reply=await call('plaza',{garden:'street',ids}).catch(()=>null);
+  if(turn!==requestStreet||!listOpen)return;
+  inside=new Set(reply?.inside);renderOnline()
+ }
  function openList(){
   if(offline)return;
   listOpen=true;chatOpen=false;selected=null;search='';found=[];
-  renderChat();renderOnline();send();gardens();schedule()
+  inside.clear();renderChat();renderOnline();send();gardens();street(true);schedule()
  }
  function renderFriendsDrawer(others){
   let drawer=onlineBar.querySelector('.friendsDrawer');
@@ -223,11 +233,13 @@ export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,sessio
    others.push(...found.filter(u=>u.id!==meId&&!others.some(o=>o.id===u.id)))
   }
   const rows=others.length?others.map(u=>{
-   const status=asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?({pool:'Bida',caro:'Cờ caro',kitchen:'Đang làm bếp',maze:'Mê cung',photo:'Chụp nhóm',tienlen:'Tiến lên',arena:'Phòng chơi'})[u.activity]||'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
+   const tele=inside.has(u.id)&&canTele?.();
+   const status=tele?'Trong Tổ Ấm':asks.some(a=>a.from===u.id)?'Xin vào phòng':u.online?(u.inRoom?({pool:'Bida',caro:'Cờ caro',kitchen:'Đang làm bếp',maze:'Mê cung',photo:'Chụp nhóm',tienlen:'Tiến lên',arena:'Phòng chơi'})[u.activity]||'Trong phòng':'Online'):offlineTime(u.lastSeen,Date.now()+serverDelta);
    const action=roomButtons(u);
    return '<div class="fRow'+(u.online?' on':' off')+'" data-plaza-user="'+esc(u.id)+'">'+
     '<span class="dot'+(u.online?'':' off')+'"></span>'+
     '<div class="fMeta"><b>'+esc(u.name)+'</b><small>'+status+'</small></div>'+
+    (tele?'<button type="button" class="fTele" data-tele="'+esc(u.id)+'" aria-label="Tele đến '+esc(u.name)+'">Tele</button>':'')+
     (visits?'<button type="button" class="fVisit" data-plaza-visit="'+esc(u.id)+'" aria-label="Ghé thăm '+esc(u.name)+'">Ghé thăm</button>':'')+
     (action?'<div class="fActs">'+action+'</div>':'')+'</div>'
   }).join(''):'<p class="plazaHint">'+(wanted?'Không có ai tên “'+esc(search)+'”.':'Chưa có bạn nào.')+'</p>';
@@ -326,6 +338,8 @@ export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,sessio
    if(listOpen){listOpen=false;selected=null;renderOnline()}else openList();
    return
   }
+  const target=e.target.closest('[data-tele]')?.dataset.tele;
+  if(target&&inside.has(target)&&canTele?.()){listOpen=false;renderOnline();teleport(target);return}
   const guest=e.target.closest('[data-plaza-visit]')?.dataset.plazaVisit;
   if(guest){tone('visits');visit([...users,...found].find(u=>u.id===guest));return}
   if(e.target.closest('[data-plaza-close]')){selected=null;renderOnline();return}
@@ -416,7 +430,7 @@ export function bootPlaza({onMail,user,save,offline,call,info,currentRoom,sessio
    const inviteFeed=!booted?news.filter(m=>m.emote==='invite'&&m.target===meId&&m.from!==meId&&serverNow-m.at<25000):fresh;
    booted=true;
    invites.receive(inviteFeed,asks);
-   if(!gameChat.active())renderOnline();
+   if(!gameChat.active()){renderOnline();street()}
    renderChat(fresh);
    return true
   }catch(e){

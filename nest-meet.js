@@ -4,6 +4,8 @@ const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
  const greeted=new Map();
+ let arrival=null;
+ function announceArrival(){arrival={key:ui.state.portal,home:at(),until:Date.now()+4000}}
  let ws=null,next=0,wait=3000,place='',told='',sent=0,seen=0,last=null,pinged=0,asleep=0,came=0,over=false;
  // Where the player is: '' is their own home. A room built for a guest is private.
  const at=()=>ui.ctx.kind==='job'?null:ui.ctx.id||'';
@@ -23,7 +25,9 @@ export function nestMeet(app){
  }
  function hear(d){
   const {crowd}=ui.scene;
-  if(d.in){crowd.enter(d.in);greet(d.in)}
+  if(d.flash){
+   if(d.at===at()&&d.p[1]===ui.scene.view.f)app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false)
+  }else if(d.in){crowd.enter(d.in);greet(d.in)}
   else if(d.out)crowd.leave(d.out);
   else if(d.id)crowd.move(d.id,d.p,d.it);
   else if('seen' in d){if(d.seen>seen)told='';seen=d.seen}
@@ -51,6 +55,14 @@ export function nestMeet(app){
   if(now-pinged>25000){pinged=now;ws.send('ping')}
   if(ws.bufferedAmount>4096)return;
   const spot=JSON.stringify([here,ui.scene.beside]),q=pose(),said=JSON.stringify(q);
+  if(arrival){
+   const {home,key,until}=arrival;arrival=null;
+   if(q&&home===here&&here!==null&&now<until){
+    if(spot!==place)ws.send(JSON.stringify({at:here,by:ui.scene.beside,...q}));
+    ws.send(said);ws.send(JSON.stringify({flash:key}));
+    place=spot;told=said;sent=came=now;return
+   }
+  }
   if(spot!==place){
    if(here!==null&&!q)return;
    if(place.split(',')[0]!==spot.split(',')[0])came=now;
@@ -62,5 +74,5 @@ export function nestMeet(app){
  }
  const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
  function partWays(){clearInterval(timer);drop()}
- return {partWays};
+ return {partWays,announceArrival};
 }

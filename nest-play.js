@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=e697c6430add';
-import {items,rideSpeed} from './nest-data.js?v=e697c6430add';
-import {footprint} from './nest-rules.js?v=e697c6430add';
-import {kit} from './nest-kit.js?v=e697c6430add';
-import {pose,stir} from './nest-motion.js?v=e697c6430add';
-import {spells} from './nest-spells.js?v=e697c6430add';
+import * as T from './three.module.min.js?v=e05e95bde3b7';
+import {items,rideSpeed} from './nest-data.js?v=e05e95bde3b7';
+import {footprint} from './nest-rules.js?v=e05e95bde3b7';
+import {kit} from './nest-kit.js?v=e05e95bde3b7';
+import {pose,stir} from './nest-motion.js?v=e05e95bde3b7';
+import {spells} from './nest-spells.js?v=e05e95bde3b7';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -23,7 +23,8 @@ export const rides={
  camper:ride([-.3,.48,.76],'drive'),firetruck:ride([-.28,.5,.56],'drive'),racecar:ride([0,.52,-.16],'drive'),hotrod:ride([-.2,.75,-.46],'drive'),
  convertible:ride([-.24,.68,.04],'drive'),bus:ride([-.3,.74,.96],'drive',{turn:3}),carriage:ride([0,.93,.86],'drive'),tractor:ride([0,.86,-.44],'drive',{turn:3}),
  sleigh:ride([0,.52,.38],'drive',{fly:.8}),hbumper:ride([0,.5,-.2],'drive',{turn:5}),gcloud:ride([0,.42,0],'float',{fly:.6}),
- airballoon:ride([0,.12,0],'wave',{fly:1.6}),helicopter:ride([0,.84,.06],'drive',{fly:2.2}),biplane:ride([0,.93,-.16],'drive',{fly:1.8})
+ airballoon:ride([0,.12,0],'wave',{fly:1.6}),helicopter:ride([0,.84,.06],'drive',{fly:2.2}),biplane:ride([0,.93,-.16],'drive',{fly:1.8}),
+ coralgt:ride([-.28,.5,-.13],'drive',{fit:.57}),tide:ride([-.28,.5,-.13],'drive',{fit:.64}),auroragt:ride([-.28,.5,-.13],'drive',{fit:.57,fly:2})
 };
 // Everything else somebody can do outside. on: the part of the model that
 // carries the player · back: how far from the middle they stand.
@@ -43,6 +44,8 @@ export const acts={
  windmill:act('use','Ngắm cối xay',{arms:'wave'}),basketboat:act('soak','Chèo thuyền thúng',{at:[0,.02,-.08],row:1}),drums:act('use','Đánh trống',{arms:'drum'}),arcade:act('use','Chơi máy',{arms:'drum'}),pooltable:act('use','Chơi bida',{arms:'pull'}),
  ymoon:act('ride','Đu xích đu trăng',{at:[0,.52,.05],sit:'swing',on:0}),yfount:act('use','Thả xu ước nguyện',{arms:'toss'}),yfall:act('use','Cho cá chép ăn',{arms:'toss'}),yswan:act('use','Cho thiên nga ăn',{arms:'toss'}),ywish:act('use','Treo điều ước',{arms:'pull'})
 };
+// The little driver sits inside the cockpit at every size of the car.
+export const driverFit=(id,scale)=>rides[id]?.fit?rides[id].fit*clamp(scale,30,300)/100:1;
 export const canRide=id=>Object.hasOwn(rides,id),canAct=id=>Object.hasOwn(acts,id);
 // What the button beside a piece says.
 export function verbOf(id){
@@ -117,6 +120,7 @@ export function playground(host){
   stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
   if(r){now={kind:'ride',show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
   else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys().visible=true}
+  if(r?.fit){now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)}
   host.shaken(true);return true
  }
  // Leave everything as it stands. A vehicle stays where it was driven.
@@ -124,7 +128,9 @@ export function playground(host){
   if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
+  if(old.before&&host.hero)host.hero.actor.a.scale.copy(old.before);
   if(old.show){old.b.rotation.set(0,old.it.r*pi/180,(old.it.t||0)*pi/180);delete old.b.userData.trip;stir(old.b,0)}
+  else if(old.foreign)old.b.removeFromParent();
   else if(old.kind==='ride'){
    const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});delete it.t;
    b.rotation.set(0,it.r*pi/180,0);old.moved=Math.hypot(it.x-old.was.x,it.z-old.was.z)>.2||Math.abs(turn((it.r-old.was.r)*pi/180))>.15
@@ -155,7 +161,12 @@ export function playground(host){
   if(power>.05)d.yaw=turn(d.yaw+(Math.abs(rate*dt)>Math.abs(off)?off:rate*dt));
   const top=air&&d.up<.5?0:rideSpeed[d.it.id]*power*Math.max(.18,Math.cos(clamp(off,-1.5,1.5)));d.v+=(top-d.v)*(1-Math.exp(-dt*(top>d.v?2.4:4.5)));if(d.v<.02&&!power)d.v=0;
   const step=d.v*dt,dx=d.show?0:Math.sin(d.yaw)*step,dz=d.show?0:Math.cos(d.yaw)*step;
-  if(air){const lot=host.lot(),X=lot.w/2+9,Z=lot.d/2+9;d.x=clamp(d.x+dx,-X,X);d.z=clamp(d.z+dz,-Z,Z)}
+  if(d.span){
+   // Follow the found path up to the bridge, then the centre line. Unlike yard
+   // collisions, the strip over the gap has no cells in either home's grid.
+   const p=d.path[0];
+   if(p){const x=p.x-d.x,z=p.z-d.z,k=Math.min(1,step/(Math.hypot(x,z)||1));d.x+=x*k;d.z+=z*k}
+  }else if(air){const lot=host.lot(),X=lot.w/2+9,Z=lot.d/2+9;d.x=clamp(d.x+dx,-X,X);d.z=clamp(d.z+dz,-Z,Z)}
   else if(step&&!d.show){
    const was=hits(d,d.x,d.z,d.yaw),ok=(x,z)=>{const h=hits(d,x,z,d.yaw);return !h||h<=was&&was>0&&h<7};
    if(ok(d.x+dx,d.z+dz)){d.x+=dx;d.z+=dz;d.stuck=0}
@@ -174,11 +185,14 @@ export function playground(host){
   const floor=host.ground(d.show?d.it.f:0,d.x,d.z)+(d.show?d.it.y:0),shake=air?Math.sin(d.since*1.6)*.05*d.up:Math.sin(g.run*7)*.008*Math.min(1,d.v);
   d.b.position.set(d.x,floor+d.alt+shake,d.z);d.b.rotation.set(air?.12*d.v/rideSpeed[d.it.id]*d.up:(top-d.v)*-.012,d.yaw,d.lean);stir(d.b,d.since);
   const hero=host.hero,s=scaleOf(d.it),[x,y,z]=r.at,stand=['board','kick','push','wave'].includes(r.sit),a=hero.actor.a;
-  v.set(x*s,y*s-(stand?0:.26),z*s).applyEuler(d.b.rotation).add(d.b.position);a.position.copy(v);
+  v.set(x*s,y*s-(stand?0:.26*(d.fit||1)),z*s).applyEuler(d.b.rotation).add(d.b.position);a.position.copy(v);
   if(r.sit==='push')a.position.y=floor;
   e.set(d.b.rotation.x,d.yaw+(r.sit==='board'?pi/2:0),d.b.rotation.z,'YXZ');a.rotation.copy(e);
   limbs(hero.actor,holds[r.sit](d.since,g));
   Object.assign(hero,{x:d.x,z:d.z,y:d.alt,yaw:d.yaw,f:d.show?d.it.f:0});
+  if(d.span&&!d.path.length){
+   const {n,then}=d.span;d.span=null;d.v=0;then(n)
+  }
   if(d.land&&!d.path.length&&d.alt===0){const fn=d.land;d.land=null;fn()}
  }
  // The nearest place where the whole vehicle fits.
@@ -194,8 +208,16 @@ export function playground(host){
   if(!now.r.fly){if(Math.hypot(at.x-now.x,at.z-now.z)<1.2){now.x=at.x;now.z=at.z}now.v=0;then();return}
   now.path=[at];now.land=then
  }
+ function cross(n,then){
+  const d=now;if(d?.kind!=='ride'||d.show||d.span||d.land)return false;
+  const entry={f:0,x:n.from-n.side*1.65,z:n.z};
+  const route=d.r.fly?{points:[entry],arrived:true}:host.ways(d.it).path({f:0,x:d.x,z:d.z},entry);
+  if(!route?.arrived||route.points.some(p=>p.f))return false;
+  d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.from,z:n.z},{x:n.to+n.side*2.4,z:n.z}];
+  return true
+ }
  function driveTo(x,z){
-  if(now?.kind!=='ride'||now.land)return false;now.stick=null;
+  if(now?.kind!=='ride'||now.span||now.land)return false;now.stick=null;
   if(now.r.fly){now.path=[{x,z}];return true}
   const p=host.ways(now.it).path({f:0,x:now.x,z:now.z},{f:0,x,z});if(!p)return false;
   now.path=p.points.slice(1);if(!now.path.length)now.path=[{x,z}];return true
@@ -271,11 +293,11 @@ export function playground(host){
  // Where somebody should stand to begin.
  function gate(it){const a=acts[it.id],p=footprint(it),r=rides[it.id],f=a?.back??(a?.do==='use'||a?.do==='climb'?p.d+.38:0);if(r?.sit==='push')return world(it,0,0,r.at[2]);return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}}
  return {
-  start,stop,park,driveTo,settle,
+  start,stop,park,driveTo,cross,settle,
   get now(){return now},get busy(){return now||easing.size>0},
   // The wheels, the ball and the seats that move without the rest of the home.
   loose:()=>[now?.b,ball?.visible&&ball,...easing].filter(Boolean),
-  stick(x,z){if(now?.kind==='ride'&&!now.land)now.stick=x||z?{x,z}:null},
+  stick(x,z){if(now?.kind==='ride'&&!now.land&&!now.span)now.stick=x||z?{x,z}:null},
   frame(dt,t){if(!now)return false;host.hero.actor.animated&&host.hero.actor.animate(t);now.kind==='ride'?drive(now,dt):play(now,dt,t);return true},
   end(){stop();easing.clear();if(ball){ball.geometry.dispose();ball.removeFromParent();ball=null}},
   gate

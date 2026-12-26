@@ -1,11 +1,11 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=e697c6430add';
-import * as T from './three.module.min.js?v=e697c6430add';
-import {animatePet,petBounds} from './pets.js?v=e697c6430add';
-import {items} from './nest-data.js?v=e697c6430add';
-import {model} from './nest-models.js?v=e697c6430add';
-import {bodyOf,stir} from './nest-motion.js?v=e697c6430add';
-import {person} from './nest-paint.js?v=e697c6430add';
-import {canRide} from './nest-play.js?v=e697c6430add';
+import {companionMotion,walkingLook} from './nest-companions.js?v=e05e95bde3b7';
+import * as T from './three.module.min.js?v=e05e95bde3b7';
+import {animatePet,petBounds} from './pets.js?v=e05e95bde3b7';
+import {items} from './nest-data.js?v=e05e95bde3b7';
+import {model} from './nest-models.js?v=e05e95bde3b7';
+import {bodyOf,stir} from './nest-motion.js?v=e05e95bde3b7';
+import {person} from './nest-paint.js?v=e05e95bde3b7';
+import {canRide,driverFit} from './nest-play.js?v=e05e95bde3b7';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -20,7 +20,7 @@ export function poseOf(hero,now){
  if(!busy)return {p:[rest?rest.lie?2:1:0,hero.f,hero.x,hero.y,hero.z,turn(hero.yaw)].map(fine),it:null};
  const p=[3,hero.f,...a.position.toArray(),turn(hero.yaw),...a.quaternion.toArray(),...joints(actor).map(([o,k])=>o[k])];
  if(!now)return {p:p.map(fine),it:null};
- const {it,b}=now,{run,rev,gait,steer}=b.userData.trip,was=now.was||it,r=b.rotation;
+ const {it,b}=now,{run,rev,gait,steer}=b.userData.trip,was=now.foreign?{x:999,z:999}:now.was||it,r=b.rotation;
  return {p:[...p,...b.position.toArray(),r.x,turn(r.y),r.z,run,rev,gait,steer].map(fine),it:[it.id,it.c,it.s,fine(was.x),fine(was.z)]}
 }
 // The name over somebody's head, as wide as the name.
@@ -67,7 +67,7 @@ export function company(host){
  function* build(q){
   const kit=host.kit();q.root=new T.Group();q.root.visible=false;world.add(q.root);
   const actor=yield* kit.chefSteps(q.root,q.hero,walkingLook(q.look),'',true,false,null,'kitchen');
-  actor.a.scale.multiplyScalar(size);person(actor.a);yield;
+  actor.a.scale.multiplyScalar(size);q.scale=actor.a.scale.clone();person(actor.a);yield;
   if(q.pet&&(!low||!cpu)){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);rig.scale.multiplyScalar(s);q.dog={rig,id:q.pet[0],foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
   if(!cpu){q.sign=tag(q.name);q.sign.visible=false;extras.add(q.sign)}
   q.actor=actor;q.fresh=true;host.changed()
@@ -128,6 +128,7 @@ export function company(host){
    const see=!!o&&!!q.to&&host.shown(q.to[1]);if(see!==q.root.visible){q.root.visible=see;host.changed()}if(q.sign)q.sign.visible=see;
    if(!see){if(q.ride)unride(q);continue}
    q.since+=dt;const p=q.now=between(q.from,q.to,Math.min(1,q.since/q.span)),{actor}=q,a=actor.a,x=p[2]+o.x,z=p[4]+o.z;
+   a.scale.copy(q.scale);if(q.it&&p.length===most)a.scale.multiplyScalar(driverFit(q.it[0],q.it[2]));
    if(q.fresh){q.fresh=false;a.position.set(x,p[3],z)}
    if(p[0]===0){a.position.set(x,p[3],z);a.rotation.set(0,p[5],0);actor.ride(x,z,p[5],dt,0);actor.animated&&actor.animate(t)}
    else if(p[0]<3){const k=1-Math.exp(-dt*9);a.position.x+=(x-a.position.x)*k;a.position.y+=(p[3]-a.position.y)*k;a.position.z+=(z-a.position.z)*k;a.rotation.set(p[0]===2?-Math.PI/2:0,p[5],0,'YXZ');host.repose(actor,p[0]===2,t)}
