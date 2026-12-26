@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh
+
+- Trong Tổ Ấm, nút chat mở kênh **Tổ Ấm** riêng, chung cho mọi người đang ở Tổ Ấm. Tin ở đó không hiện ở sảnh, tin sảnh không bật lên trong nhà. Số chưa đọc, bản nháp và tin cũ của hai kênh cũng riêng.
+- Thẻ **Sảnh** vẫn nằm cạnh để xem hoặc nhắn khi cần. Lời mời vào phòng vẫn tới như trước. Đang có phòng thì có thêm thẻ **Phòng**.
+- Máy chủ thêm bảng D1 `nest_chat` (`drizzle/0013_nest_chat.sql`), giữ tin 12 giờ, không đổi bảng cũ.
+- Đã kiểm tra bằng hai người chơi giả với mã máy chủ thật trong bộ nhớ, ở 390×844 và 844×390, ba thẻ ở 320×568 và 568×320. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR 91)
 
 - Tổ Ấm: hai mục Khách quen và Khách quý hiện đủ, chia đôi chiều rộng. Trước đó chúng dùng chung lớp `nsWho` với ảnh đại diện bạn bè nên co còn 40 px.

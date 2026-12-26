@@ -82,6 +82,8 @@ test('Drafts survive channel switches but never enter another room',async()=>{
  pick('arena:ABCDEF');assert.equal(field.value,'riêng');
  pick('arena:ABCDAA','arena:ABCDAA');assert.equal(field.value,'');
  assert.ok(!drafts.has('arena:ABCDEF'))
+ // The lobby and Tổ Ấm each keep theirs.
+ pick('nest','');field.value='ở nhà';pick('lobby','');assert.equal(field.value,'chung');pick('nest','');assert.equal(field.value,'ở nhà')
 });
 
 test('Fallback backs off at rest, wakes on motion and does not delay WebSocket traffic',async()=>{

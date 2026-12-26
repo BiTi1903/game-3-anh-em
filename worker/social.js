@@ -234,7 +234,10 @@ export async function plazaRoom(req,db,d,arenas){
   return answer(await result.json(),result.status)
  }
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
- if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before));
+ // Tổ Ấm has its own conversation. A page asks for it with `nest`, the last message
+ // it holds, and speaks there with `place`.
+ const place=d.place==='nest'?'nest':'lobby';
+ if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before,place));
  const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name,'+mailStampSql+' FROM player_saves WHERE id=?').bind(uid,uid).first();
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
  const name=cleanName(saved?.name,'Tân binh');
@@ -245,7 +248,10 @@ export async function plazaRoom(req,db,d,arenas){
   const reason=await lockedSticker(db,uid,[emote]);
   if(reason)return error(reason,409)
  }
- const target=typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
+ if(place==='nest'&&emote==='invite')return error('Mời bạn từ danh sách bạn bè nhé.');
+ const target=place==='lobby'&&typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
+ // A sticker for Tổ Ấm does not float up in the lobby.
+ const shown=place==='lobby'?emote:'';
  const sql=reader(db);
  await sql("INSERT INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES('PLAZA0','plaza',?,'plaza',0,'{}','{\"users\":[]}') ON CONFLICT(code) DO NOTHING",now);
  const kind=['arena','maze','photo','kitchen','caro','tienlen','pool'].includes(d.roomKind)?d.roomKind:'arena';
@@ -278,10 +284,10 @@ export async function plazaRoom(req,db,d,arenas){
    asks=asks.filter(a=>a!==ask)
   }
   const self={id:meId,name,hero,t:now,roomCode,kind,
-   emote:emote||(oldSelf&&oldSelf.emoteAt>now-9000?oldSelf.emote:''),
-   emoteAt:emote?now:(oldSelf?.emoteAt||0)};
+   emote:shown||(oldSelf&&oldSelf.emoteAt>now-9000?oldSelf.emote:''),
+   emoteAt:shown?now:(oldSelf?.emoteAt||0)};
   activeUsers=[self,...prevUsers.filter(u=>u.id!==meId)].slice(0,24);
-  if(!emote&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<12000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
+  if(!shown&&!d.ask&&!d.answerId&&oldSelf?.kind===kind&&now-oldSelf.t<12000&&oldSelf.name===name&&oldSelf.hero===hero&&oldSelf.roomCode===roomCode)break;
   const nextFrame=JSON.stringify({users:activeUsers,asks,seen});
   const ok=await sql("UPDATE rooms SET touched=?,arena=arena+1,frame=? WHERE code='PLAZA0' AND phase='plaza' AND arena=? RETURNING arena",now,nextFrame,row.arena);
   if(ok)break;
@@ -289,7 +295,7 @@ export async function plazaRoom(req,db,d,arenas){
  }
  // An invitation from the host also lets someone back in who was removed.
  if(emote==='invite'&&target&&roomCode)await forgive(db,kind,roomCode,uid,target);
- if(text||emote)await sayInLobby(db,now,{from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:''});
+ if(text||emote)await sayInLobby(db,now,{from:meId,name,hero,text,emote,target:targetUser?.id||target,targetName:targetUser?.name||'',roomCode:emote==='invite'?roomCode:''},place);
  // Auto-friends: list all registered accounts (the 32 most recent and the friends the page knows) merged with live online presence.
  const onlineMap=new Map(activeUsers.map(u=>[u.id,u]));
  const friends=[];
@@ -320,5 +326,6 @@ export async function plazaRoom(req,db,d,arenas){
  }
  return answer({me:meId,now,users:friends,mailStamp:saved?.mailStamp,
   asks:asks.filter(a=>a.to===meId&&a.code===roomCode&&a.kind===kind).map(({id,name,from})=>({id,name,from})),
+  ...Number.isSafeInteger(d.nest)?{nest:await lobbyChat(db,meId,now,d.nest,'nest')}:{},
   ...await lobbyChat(db,meId,now,d.after)})
 }

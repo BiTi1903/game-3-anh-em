@@ -3,6 +3,7 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
+import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {joints} from '../public/nest-rows.js';
@@ -479,6 +480,47 @@ for(const [width,height] of [[390,844],[844,390]])test('Chat leaves all three ho
   assert.ok(after.every((v,i)=>Math.abs(v-before[i])<(i?.9:.001)),mode+' '+before+' -> '+after)
  }
  await change();assert.equal(await p.locator('.nsSide [data-do=cam]').getAttribute('data-view'),'free')
+});
+
+// Two players and the real rooms of the Worker, on a database that lives in memory.
+test('Tổ Ấm and the lobby talk apart, on a phone held either way',async t=>{
+ const server=await gameServer(),size={an:{width:390,height:844},bo:{width:844,height:390}},pages={};
+ for(const [key,name] of [['an','An'],['bo','Bo']]){
+  const p=await browser.newPage({viewport:size[key],isMobile:true,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
+  p.on('pageerror',e=>errors.push(e.stack));t.after(async()=>{await p.close();assert.deepEqual(errors,[])});p.setDefaultTimeout(9000);
+  await localRoutes(p);await server.join(p,{hero:0,name,graphics:'speed',xp:900,coins:4000,gems:30,nest:{...stateOf(0),guide:[...lessons]}});pages[key]=p
+ }
+ const {an,bo}=pages,inside=async p=>{await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000})};
+ const heard=p=>p.locator('#gameChat .gcFeed .pMsg').allInnerTexts(),say=async(p,panel,text)=>{await p.fill(panel+' input',text);await press(p,panel+' [type=submit]')};
+ const tabs=p=>p.locator('#gameChat button[data-channel]').evaluateAll(list=>list.map(b=>[b.firstChild.data,b.getAttribute('aria-pressed')]));
+ await inside(an);
+ // Bo is still in the lobby. What is said there does not pop up over the home of An.
+ await press(bo,'.plazaToggle');await say(bo,'#plazaChat','Chào cả sảnh');await bo.locator('.plazaFeed .mine').waitFor();
+ await an.waitForTimeout(3000);assert.ok(await an.locator('#gameChatPop').isHidden());assert.ok(await an.locator('#gameChatToggle i').isHidden());
+ await press(an,'#gameChatToggle');assert.deepEqual(await tabs(an),[['Tổ Ấm','true'],['Sảnh','false']]);
+ assert.equal(await an.getAttribute('#gameChat input','placeholder'),'Nhắn trong Tổ Ấm…');assert.deepEqual(await heard(an),[]);
+ assert.equal(await an.locator('#gameChat button[data-channel=lobby] i').innerText(),'1');await snap(an,'chat-empty');
+ await say(an,'#gameChat','Nhà mình có hồ cá');
+ // The lobby hears nothing of it.
+ await bo.waitForTimeout(2500);assert.equal(await bo.locator('.plazaFeed .pMsg').count(),1);
+ await press(bo,'.plazaMin');await inside(bo);await press(bo,'#gameChatToggle');
+ await bo.locator('#gameChat .pMsg',{hasText:'Nhà mình có hồ cá'}).waitFor();assert.equal((await heard(bo)).length,1);
+ await say(bo,'#gameChat','Cho mình ghé nhé');
+ // It pops up over the home, and the badge counts it.
+ await an.locator('#gameChatPop',{hasText:'Cho mình ghé nhé'}).waitFor();assert.equal(await an.locator('#gameChatToggle i').innerText(),'1');
+ await press(an,'#gameChatToggle');await an.locator('#gameChat .pMsg:not(.mine)').waitFor();assert.equal((await heard(an)).length,2);
+ for(const [key,p] of Object.entries(pages)){
+  if(await p.isHidden('#gameChat'))await press(p,'#gameChatToggle');
+  const out=await p.locator('#gameChat .gcHead').evaluate(el=>[...el.querySelectorAll('button')].filter(b=>{if(!b.checkVisibility())return false;const r=b.getBoundingClientRect(),q=el.getBoundingClientRect();return r.left<q.left-1||r.right>q.right+1||r.height<35}).map(b=>b.className||b.textContent));
+  assert.deepEqual(out,[],key);await snap(p,'chat-'+key)
+ }
+ // The lobby is one tap away and holds its own words, also for what is being typed.
+ await an.fill('#gameChat input','đang gõ');await press(an,'#gameChat button[data-channel=lobby]');
+ assert.deepEqual((await heard(an)).map(s=>s.includes('Chào cả sảnh')),[true]);assert.equal(await an.inputValue('#gameChat input'),'');await snap(an,'chat-lobby');
+ await press(an,'#gameChat button[data-channel=nest]');assert.equal(await an.inputValue('#gameChat input'),'đang gõ');
+ // Outside, the chat is the lobby's again.
+ await press(an,'.gcClose');await press(an,'[data-do=back]');await press(an,'.plazaToggle');
+ assert.equal(await an.innerText('.plazaPanelHead b'),'Chat sảnh');assert.equal(await an.locator('.plazaFeed .pMsg').count(),1)
 });
 
 for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and turn the home, and a stick walks behind the player on a screen of '+width+' by '+height,async t=>{
