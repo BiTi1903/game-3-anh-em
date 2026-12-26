@@ -14,7 +14,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    <label>Tiêu đề<input name="title" required maxlength="80" placeholder="Tiêu đề hiển thị trong hộp thư"></label>
    <label>Nội dung<textarea name="body" required maxlength="1200" rows="6" placeholder="Viết lời nhắn cho người chơi"></textarea></label>
    <small id="bodyCount"></small>
-   <button class="wide primary">Xem trước khi gửi</button></form></section>
+   <div class="sendBar"><button class="wide primary">Xem trước khi gửi</button></div></form></section>
    <section><div class="row spread"><h2>Lịch sử gửi</h2><button id="mailReload">Làm mới</button></div>
    <div id="outbox"></div></section></div>`;
   const form=$('#compose'),f=form.elements;
@@ -28,8 +28,9 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    dirty=!!(f.title.value||f.body.value)
   }
   function receiver(){
-   const slot=$('#recipient');
-   form.querySelector('.primary').disabled=f.audience.value==='one'&&!to;
+   const slot=$('#recipient'),all=f.audience.value==='all',send=form.querySelector('.primary');
+   send.disabled=!all&&!to;
+   send.textContent=all?'Xem trước · Toàn máy chủ':to?'Xem trước · '+to.name+' · '+to.id.slice(0,8):'Chọn người nhận trước';
    if(f.audience.value==='all'){
     slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người chơi online trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
    }
@@ -91,7 +92,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    if(!title||!body||/[<>]/.test(title+body))return toast('Điền tiêu đề và nội dung, không dùng dấu < hoặc >.');
    const name=all?'toàn máy chủ':to.name+' · '+id.slice(0,8);
    run(async()=>{
-    if(!await confirmChange('Gửi '+(kind==='notice'?'thông báo':'thư')+' đến '+name+'?',title+'\n\n'+body,all?'Gửi toàn máy chủ':kind==='notice'?'Gửi thông báo':'Gửi thư'))return;
+    if(!await confirmChange('Gửi '+(kind==='notice'?'thông báo':'thư')+' đến '+name+'?',title+'\n\n'+body,all?'Gửi toàn máy chủ':'Gửi cho '+name))return;
     await api('sendMail',{id,kind,title,body,sendId});
     sendId=crypto.randomUUID();f.body.value=f.title.value='';f.audience.value='one';to=null;receiver();describe();
     toast('Đã gửi đến '+name+'.');await sent()

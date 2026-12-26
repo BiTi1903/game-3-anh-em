@@ -20,6 +20,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - Với một người nhận, `messages.js` tải danh sách tài khoản chưa khóa bằng `players` theo từng trang. Có thể tìm theo tên, tài khoản hoặc mã hồ sơ. Chọn người trước khi xem lại và gửi.
 - `messages.js` gọi `sendMail`, `sentMail`, `withdrawMail`. Lịch sử gửi của admin giữ cả hai loại để cho phép thu hồi. Chỉ `kind=letter` có trong hộp thư, số chưa đọc và biên nhận. Mọi truy vấn kiểm tra người nhận và trạng thái thu hồi.
 - `mailBadge` gửi riêng tối đa năm thông báo gần nhất trong 24 giờ sau mã thiết bị đã xem. Dải chữ tự chạy qua cả màn chơi và hộp thoại. Không có nút mở hay đóng, không ghi nội dung thông báo vào hồ sơ hay nhật ký thao tác. Thông báo cố định cần bấm Đã hiểu trong cấu hình trang hoạt động độc lập.
+- `headSize` đo chiều cao thật của thanh đầu trang vào `--head`. Thanh tìm trang phục `.stick` dính ngay dưới đó, màn thấp thì dính sát mép trên. `countShop` đếm giá trong nháp khác bản đã xuất bản. Nút gửi `.sendBar` dính ở đáy và ghi tên cùng mã người nhận.
 - Thiết bị ký yêu cầu bằng khóa riêng. Chỉ duyệt qua workflow **Admin devices**.
 - Cấu hình nằm một dòng trong `game_settings`, kiểm tra bằng `cleanSettings`. Lịch sử ở `admin_events`.
 - Tài nguyên sửa được trong hồ sơ khai ở `worker/player-edit.js`.

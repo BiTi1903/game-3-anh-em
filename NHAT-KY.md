@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR_SO)
+
+- Theo trang 12 của báo cáo giao diện. Nút gửi thư ghi tên và mã người nhận, dính ở đáy màn hình khi cuộn, nút xác nhận cuối cũng ghi lại.
+- Giá trang phục: thanh tìm kiếm dính theo khi cuộn, có số giá chưa xuất bản. Lọc lại thì danh sách về đầu.
+- Thống kê: 14 ngày không ai chơi thì hiện "Chưa có lượt chơi được ghi nhận trong kỳ này." Ngày trong bảng không còn bị ngắt dòng trên điện thoại.
+- Đã kiểm tra lint, build GitHub Pages, 12 kiểm thử quản trị và Chromium dọc, ngang với SQLite riêng. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Tele, góc nhìn, xe và cầu Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Chat giữ nguyên vị trí và camera. Ba góc gồm tổng quát, sau lưng chỉ thu phóng và góc thứ nhất vuốt để nhìn. Chuyển công cụ trong nhà giữ giờ và thời tiết.
