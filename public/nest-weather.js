@@ -14,7 +14,9 @@ export const climate=numbers('nest.weather',{area:'nest',title:'Tổ Ấm · Ng�
  xuan:[[36,24,20,4,16,0,0],'Mùa xuân',odds],
  ha:[[48,14,16,22,0,0,0],'Mùa hạ',odds],
  thu:[[34,30,18,4,14,0,0],'Mùa thu',odds],
- dong:[[24,18,0,0,12,30,16],'Mùa đông',odds]
+ dong:[[24,18,0,0,12,30,16],'Mùa đông',odds],
+ turn:[120,'Trời chuyển dần từ kiểu này sang kiểu khác trong',{time:'s',min:10,max:900}],
+ beast:[3,'Rồng hoặc cá voi ngân hà bay qua, trung bình mỗi',{time:'m',min:1,max:240}]
 });
 const minute=60000;
 // Nobody chooses the sky over a home: it changes by itself, for everybody at
@@ -31,16 +33,30 @@ export function weatherAt(now){
 // Hours from 0 to 24. The night takes under a third of the day.
 export function hourAt(now){const u=now/(climate.day*minute)%1;return u<.7?5.5+u/.7*13.5:(19+(u-.7)/.3*10.5)%24}
 const fixed={sang:14,chieu:17.5,toi:22};
-// What to draw now. `calm` is the bright, dry light for lessons.
+// The dragon of the day and the galaxy whale of the night cross the sky once in
+// each stretch of time, never at the same moment of it and for all friends at once.
+export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.12+.7*chance(n+7919))*long)}}
+// What to draw now. `calm` is the bright, dry light for lessons. While one kind of
+// weather or one season turns into the next, `from`, `to` and `fading` say what is on
+// its way out, what comes and how far the change is, from 0 to 1.
 export function airNow(look,{now=Date.now(),calm=false}={}){
  const {hour,sky,season}=look;
  const t=hour!=='auto'?fixed[hour]:calm?14:hourAt(now);
  const current=sky!=='auto'?sky:calm?'nang':weatherAt(now),part=season==='auto'?seasonAt(now):season;
  // The first part of a sunny spell after rain. The window is shared with visitors.
- const spell=climate.spell*minute;
+ const spell=climate.spell*minute,into=now%spell,turn=Math.min(climate.turn*1000,spell/2);
  const after=!calm&&sky==='auto'&&part!=='dong'&&t>=6.4&&t<18&&current==='nang'&&
-  now%spell<Math.min(3*minute,spell/3)&&['mua','giong'].includes(weatherAt(now-spell));
- return {t,sky:current,season:part,after}
+  into>=turn*.6&&into<turn*.6+Math.min(3*minute,spell/3)&&['mua','giong'].includes(weatherAt(now-spell));
+ const air={t,sky:current,season:part,after};
+ if(calm)return air;
+ // A new season comes in slowly, over five times as long.
+ const year=climate.season*60*minute,grow=Math.min(turn*5,year/4),old={sky:sky==='auto'&&into<turn?weatherAt(now-into-1):current,season:season==='auto'&&now%year<grow?seasonAt(now-year):part};
+ if(old.sky!==current||old.season!==part){
+  air.from=old;air.to={sky:current,season:part};air.fading={sky:old.sky===current?1:into/turn,season:old.season===part?1:now%year/grow};
+  // What people call the weather changes when they can see it.
+  if(air.fading.sky<.42)air.sky=old.sky
+ }
+ return air
 }
 export const nextSky=(now=Date.now())=>climate.spell*minute-now%(climate.spell*minute);
 export const partOf=t=>t<5||t>=19?'toi':t<16.6?'sang':'chieu';

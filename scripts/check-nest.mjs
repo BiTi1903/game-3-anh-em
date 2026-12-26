@@ -274,8 +274,8 @@ for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post
 });
 
 test('The sky changes by itself for everybody, never when switching modes',async t=>{
- // The first moment from now on with a certain sky. The home of an old save that once chose sunshine follows it.
- const until=sky=>{for(let at=Date.now();;at+=60000)if(airNow(openSky(),{now:at}).sky===sky&&airNow(openSky(),{now:at+90000}).sky===sky)return at-Date.now()};
+ // The first moment from now on with a certain sky, once it has come all the way. The home of an old save that once chose sunshine follows it.
+ const until=sky=>{for(let at=Date.now();;at+=60000)if([-150000,0,90000].every(d=>airNow(openSky(),{now:at+d}).sky===sky))return at-Date.now()};
  for(const [sky,falls] of [['tuyet','snow'],['mua','rain']]){
   const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x',look:{hour:'sang',sky:'nang',season:'ha'}}},page=>page.addInitScript(late=>{const now=Date.now.bind(Date);Date.now=()=>now()+late},until(sky))),fall=()=>p.locator('.nsAir').getAttribute('data-fall');
   assert.equal(await fall(),falls);assert.equal(await p.locator('[data-do=sky],[data-sky=auto]').count(),0);await snap(p,'sky-'+sky);

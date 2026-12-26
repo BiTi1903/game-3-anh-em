@@ -12,6 +12,15 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Năm đơn Khách quý từng đòi sơn màu đổi sang yêu cầu làm được: bày nhiều phong cách, đặt ghế cạnh lửa. Số thứ tự đơn và quà giữ nguyên.
 - Sửa danh sách Khách quý bị các hạng chồng lên nhau, do trùng tên lớp CSS với nhãn Kho báu.
 - Đã kiểm tra bằng máy xếp thử đạt 3 sao mọi đơn, bộ kiểm tra giao diện Tổ Ấm ở các cỡ màn dọc và ngang, lint, build. Chưa thử trên điện thoại thật và hai máy thật cùng dùng một món.
+## 27/12/2026 · Bầu trời Tổ Ấm: vũ trụ, rồng, cá voi ngân hà, mây mới, trời chuyển dần (đẩy thẳng main, không qua PR)
+
+- Ban đêm quanh đảo là vũ trụ tối: dải ngân hà, tinh vân tím hồng xanh, năm thiên hà xa, hành tinh có vành đai, hàng nghìn ngôi sao nhiều màu, sao băng bay ngang màn hình. Trăng, cực quang mùa đông giữ như cũ.
+- Mỗi vài phút ban ngày có rồng vàng bay ngang, há miệng gầm và phun lửa sao. Ban đêm là cá voi ngân hà cùng cá voi con, để lại vệt sao. Mọi người thấy cùng lúc. Tiếng gầm và tiếng cá voi là bản thu của PR 95.
+- Mây vẽ lại từ khối mây 3D, sáng tối theo mặt trời, có biển mây dưới đảo. Mỗi mùa một kiểu. Mây tan rồi tụ lại, không đổi hết cùng lúc.
+- Thời tiết chuyển dần trong hai phút, mùa trong mười phút. Mây kéo tới trước rồi mới mưa, tạnh mưa rồi mây mới tan.
+- Admin có thêm hai số ở nhóm **Ngày đêm, mùa và thời tiết**: thời gian trời chuyển và bao lâu có rồng hoặc cá voi.
+- Mức hình thấp (vẽ bằng CPU) có sao, hành tinh, rồng và cá voi bản đơn giản, mây kiểu cũ.
+- Đã thử bằng trình duyệt với GPU giả lập ở 390×844 và 844×390, nhà mở mái, nhà có mái, camera sau lưng, mức hình thấp. Chưa thử độ mượt lúc rồng bay trên điện thoại thật.
 ## 27/12/2026 · Âm thanh bớt lặp, thêm ngẫu nhiên (PR 95)
 
 - Tiếng nền không còn là một vòng cố định. Lớp nền đều cắt khúc ngẫu nhiên, còn chim, cu gáy, dế, ếch, cú, gió, lá, giọt mưa, hải âu, bong bóng là từng tiếng lẻ, chọn ngẫu nhiên bản thu, lúc kêu, xa gần và trái phải.
