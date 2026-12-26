@@ -10,6 +10,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đảo Mây: Gieo hết, Tưới hết, Thu nhanh khi chưa dùng được vẫn mờ nhưng chạm vào thì báo lý do.
 - Giữ nguyên thẻ Trứng bí ẩn: nút Mua đã nổi nhất khi chưa có trứng, và tỉ lệ nở nên thấy trước khi trả tiền.
 - Đã kiểm tra lint, build Pages, 82 bài kiểm thử, 41 bài trình duyệt và ảnh ở 320×568, 360×780, 390×844, 568×320, 844×390, 1366×768. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR 90)
 
 - Theo trang 12 của báo cáo giao diện. Nút gửi thư ghi tên và mã người nhận, dính ở đáy màn hình khi cuộn, nút xác nhận cuối cũng ghi lại.
