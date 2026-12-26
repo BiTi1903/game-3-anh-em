@@ -1,0 +1,121 @@
+// Every button of Tổ Ấm by its data attribute.
+import {items,levels} from './nest-data.js?v=9727d928cd8a';
+import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=9727d928cd8a';
+import {judge} from './nest-orders.js?v=9727d928cd8a';
+import * as view from './nest-view.js?v=9727d928cd8a';
+import {kindOf,lacks} from './nest-price.js?v=9727d928cd8a';
+import {site} from './site.js?v=9727d928cd8a';
+import {cover} from './nest-loading.js?v=9727d928cd8a';
+import {modes} from './nest-page.js?v=9727d928cd8a';
+
+export function nestTaps(app){
+ const {
+  ui,user,save,tone,toast,onBack,offline,box,find,scope,paints,mine,free,loose,usable,keep,remember,done,jump,adopt,count,spend,pay,spots,bar,side,
+  hint,easy,teach,drawer,shelve,openTab,setMode,pack,camera,walkView,arrive,gatherPets,setFloor,untry,moveIn,facade,rescope,tryOn,wearTrial,hold,drop,
+  pick,buyHeld,change,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goHome,seek,takeGift,findFriends,callOn,shoot,
+  snapNow,wear,turnKnob
+ }=app;
+ const actions={
+  back:app.back,shut(){shut();tone('close')},undo:()=>jump(ui.past,ui.ahead),redo:()=>jump(ui.ahead,ui.past),
+  grow(){drop();openSheet('grow');tone('homes')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
+  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
+  more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.view.f+1),
+  walls(){const list=['cut','full','low'],next=list[(list.indexOf(ui.scene.view.walls)+1)%3];ui.scene.set({walls:next});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
+  out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
+  swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
+  cam(){
+   ui.cams++;
+   const back=camera()!=='back';ui.state.look.cam=back?'back':'free';remember();walkView();if(!back)ui.scene.goal.yaw=ui.scene.near(.62);tone('zoom');side();
+   if(!ui.guide.on)toast(back?'Camera tự xoay theo hướng bạn đi.':'Về góc tổng quát.')
+  },
+  pets(){
+   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());const h=ui.scene.hero;
+   if(h){const spot=ui.scene.ways().reach(h.f,h.x,h.z);if(spot)gatherPets(spot,groundAt(ui.home,spot.f,spot.x,spot.z))}
+   tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
+  },
+  views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},
+  replay(b){shut();ui.guide.start(free()?'job':'home',true,b.dataset.part);easy()},
+  lack(){
+   ui.asked++;
+   const lack=view.lackOf(judge(ui.ctx.job,ui.home));if(!lack.kind){openSheet('brief');return}
+   drop();if(ui.mode!=='deco')setMode('deco');
+   // A piece that stands in the wrong place is picked up, one that is missing is shown.
+   const it=lack.away&&ui.home.items.find(o=>items[o.id].tags.includes(lack.kind)&&!ui.scene.rooms(o.f).at(o.x,o.z)?.inside);
+   if(it){if(ui.scene.view.f!==it.f)ui.scene.set({f:it.f});hold(it);tone('pan:take');return}
+   ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
+  },
+  purse(){
+   const q=ui.held&&ui.ghost?items[ui.held.id]:null,n=q?lacks(q,user):0;tone('more');
+   openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
+  },
+  buy:buyHeld,buySkin(){
+   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(ui.state,key)||q.only||q.level>ui.state.level||!pay(q))return;
+   ui.state.skins.push(key);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
+   if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Chạm bức tường khác để gắn thêm.')
+  },
+  useSkin(){if(!ui.trial)return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
+  shine(){
+   const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
+   ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
+  },
+  levelUp,deliver,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+ };
+ box.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
+  if(b.disabled)return;
+  const d=b.dataset;
+  if(d.pack!==undefined){
+   ui.chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);
+   const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[ui.chosen].name;tone('tab',ui.chosen);return
+  }
+  if(d.do==='choose'){ui.state=nestState({start:ui.chosen});user.nest=ui.state;save();tone('unlock');moveIn(cover({say:'Đang dựng ngôi nhà đầu tiên…'}),()=>teach('home'));return}
+  if(d.do){actions[d.do]?.(b);return}
+  if(d.mode){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
+  if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
+  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+ui.sieve+'"]')?.focus({preventScroll:true});return}
+  if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
+  if(d.tab){
+   if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');return}
+   untry();
+   if(ui.mode==='build'){ui.tool=d.tab;ui.want='';ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
+   else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
+   else openTab(d.tab);
+   tone('tab',1);drawer();return
+  }
+  if(d.scope){rescope(d.scope);return}
+  if(d.coin){ui.coin=d.coin;spots.delete('deco:'+ui.tab);tone('tab',ui.coin==='gem'?2:1);drawer();return}
+  if(d.away){shut();onBack({door:d.away});return}
+  if(d.item){if(ui.sheetName){shut();if(ui.mode!=='deco')setMode('deco')}pick(d.item);return}
+  if(d.knob){ui.knob=d.knob;tone('tab',1);drawer();return}
+  if(d.step){const k=view.knobs(ui.held,loose())[ui.knob]?ui.knob:'s';turnKnob(k,Number(d.step));tone('adjust',Math.abs(view.knobs(ui.held,loose())[k].at)/6);return}
+  if(d.set){drop();tone('tab',2);showSet(d.set);return}
+  if(d.try){placeRare(d.try);return}
+  if(d.take){takeRare(d.take);return}
+  if(d.place){placeRare(d.place);return}
+  if(d.tool){handTool(d.tool);return}
+  if(d.tint!==undefined){change(it=>{it.c=(it.c>>4)*16+Number(d.tint)});tone('mix');drawer();return}
+  if(d.wood!==undefined){change(it=>{it.c=it.c%16+Number(d.wood)*16});tone('mix');drawer();return}
+  if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
+  if(d.skin){
+   const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
+   if(k==='f'&&ui.mode==='build')ui.laid=d.skin;
+   else if((k==='r'||k==='g')&&usable(d.skin)){ui.want='';wear(d.skin)}
+   else{
+    if(k==='r'||k==='g')ui.want=off?'':d.skin;else{ui.skin[k]=d.skin;if(k==='f'&&usable(d.skin))ui.laid=d.skin}
+    // Touching what is on show takes it off again. A door that is already theirs
+    // waits for the wall it goes on.
+    if(off||k==='o'&&usable(d.skin))untry();else{tryOn(d.skin);if(!ui.trial&&ui.mode==='paint'&&usable(d.skin))toast(k==='f'?'Sàn ở đây đang là mẫu này rồi. Chạm chỗ khác để lát.':'Tường ở đây đang là mẫu này rồi. Chạm chỗ khác để dán.')}
+   }
+   drawer();return
+  }
+  if(d.keep!==undefined){
+   const i=Number(d.keep),old=ui.state.saves[i];if(old&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chắc chưa?';return}
+   ui.state.saves[i]={name:levels[ui.level-1].name+' · '+ui.score.total+' điểm',plan:JSON.parse(ui.last)};keep(true);tone('handSave');openSheet('extras');toast('Đã lưu bản thiết kế '+(i+1)+'.');return
+  }
+  if(d.load!==undefined){drop();adopt(ui.state.saves[d.load].plan);done();shut();tone('homes');toast('Đã đổi sang bản thiết kế '+(Number(d.load)+1)+'. Bấm hoàn tác nếu muốn quay lại.');if(ui.mode==='walk'){ui.scene.leave();arrive()}return}
+  if(d.job){takeJob(Number(d.job));return}
+  if(d.friend)callOn(d.friend)
+ });
+ return {};
+}

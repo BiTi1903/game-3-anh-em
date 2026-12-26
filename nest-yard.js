@@ -1,0 +1,58 @@
+// What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
+import {gameDate} from './clock.js?v=9727d928cd8a';
+import {petNames} from './pet-names.js?v=9727d928cd8a';
+import {nestPay} from './nest-data.js?v=9727d928cd8a';
+import {trouble} from './nest-hands.js?v=9727d928cd8a';
+import * as view from './nest-view.js?v=9727d928cd8a';
+import {money} from './nest-view.js?v=9727d928cd8a';
+import {plays,spells} from './nest-spells.js?v=9727d928cd8a';
+import {partOf} from './nest-weather.js?v=9727d928cd8a';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=9727d928cd8a';
+
+export function nestYard(app){
+ const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
+ const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
+ const played=(what,it=ui.scene.playing?.it)=>{const sound=what==='cast'?spells[it.id].sound:what==='bump'?sounds.bump:plays[it?.id]?.sound||sounds[it?.id]||sounds[what];if(sound&&!ui.sheetName)tone(sound)};
+ // One touch of a special piece: the player goes there, reaches out, and it answers.
+ const castOn=it=>{ui.outing.cut();ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound))};
+ // The sky has changed by itself, or thunder follows its light.
+ function skied(at){
+  if(at==='thunder'){if(!ui.sheetName)setTimeout(()=>{if(ui.alive&&!document.hidden)tone('nest:thunder')},500+Math.random()*1000);return}
+  if(ui.alive&&ui.home){skyline();side();seasons();visitor()}
+ }
+ // The corner of the season, and in the player's own yard the things of today.
+ function seasons(){
+  const day=gameDate(),f=mine()?ui.state.finds:ui.ctx.finds;
+  ui.scene.season({stage:k=>stageOf(f,k),hunt:mine()&&ui.guide?.on!=='home'?{day,gone:i=>ui.state.finds.day===day&&!!(ui.state.finds.got>>i&1),found}:null})
+ }
+ function found(i){
+  const season=ui.scene.sky.season,q=pickUp(ui.state.finds,season,i,gameDate());if(!q)return;
+  user.coins+=q.gold;user.xp+=q.xp;keep(q.done);tone(q.done||q.grown?'reward':'coin');bar();visitor();
+  const {name,thing,steps}=corners[season],pay='+'+money(q.gold)+' vàng, +'+q.xp+' EXP';
+  if(q.grown)seasons();
+  toast(q.grown?name+' lớn thêm: '+steps[q.stage]+'! '+pay+'.':q.done?'Nhặt đủ '+thing+' hôm nay! '+pay+'.':'Nhặt được '+thing+' '+q.n+'/'+finds.most+'. '+pay+'.')
+ }
+ // Rain, wind and crickets come from sound-scene.js, which reads this mark.
+ const skyline=()=>{const {sky,t}=ui.scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
+ // A vehicle stays where its owner parks it, as long as that is on their land.
+ function parked({kind,it,was,moved}){
+  visitor();if(kind!=='ride'||!moved)return;
+  if(trouble(ui.home,it,ui.level)){Object.assign(it,was);toast('Chỗ đó nằm ngoài khu đất, xe đã về chỗ cũ.')}
+  ui.scene.refresh('items');if(mine())done()
+ }
+ // Once a day a pet from the island drops in and leaves something for a cosy home.
+ const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
+ function visitor(){
+  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
+  el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
+  if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n);return}
+  const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
+  el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'
+ }
+ function seek(){if(!ui.scene.toFind()){tone('error');toast(ui.scene.finds?'Chưa có lối đi tới đó.':'Sân đang chật, dọn bớt đồ rồi quay lại nhé.')}else tone('tab',2)}
+ function takeGift(){
+  const day=gameDate();if(ui.state.day===day)return;
+  const pay=visitorPay();ui.state.day=day;user.coins+=pay.gold;user.xp+=pay.xp;keep(true);tone('reward');toast('Khách khen nhà ấm cúng! Bạn nhận '+money(pay.gold)+' vàng và '+pay.xp+' EXP.');visitor();bar()
+ }
+ return {played,castOn,skied,seasons,skyline,parked,visitor,seek,takeGift};
+}
