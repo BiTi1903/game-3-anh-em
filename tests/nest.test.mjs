@@ -11,7 +11,7 @@ import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
 import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
 import {everyday} from '../public/nest-vip.js';
-import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry} from '../public/nest-hands.js';
+import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry,reach,scopes} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
@@ -248,4 +248,32 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  put({...nest,plan:{...nest.plan,i:[...nest.plan.i,['piano',0,0,0,0,0,0,100]]}});
  assert.ok(!(await (await ask({garden:'home',target:homes[0].id},guest)).json()).nest.plan.i.some(r=>r[0]==='piano'));
  assert.equal((await ask({garden:'home',target:'0000000000'},guest)).status,404);assert.equal((await ask({garden:'homes'})).status,401)
+});
+
+test('One touch of paper changes a piece, a wall, a room, the outside or every room',()=>{
+ const home=emptyHome(),lot=lotOf(3),walls=()=>[...home.floors[0].walls.values()],at=(x,z,d)=>walls().find(w=>w.x===x&&w.z===z&&w.d===d);
+ // Two rooms side by side, 4 by 3 and 3 by 3, that share the wall at x = 1.
+ layRoom(home,0,{x1:-3,z1:-2,x2:1,z2:1});layRoom(home,0,{x1:1,z1:-2,x2:4,z2:1});
+ const touch=(kind,scope,spot)=>reach(home,3,kind,scope,{f:0,...spot}),sides=list=>new Set(list.map(([w,n])=>[w.x,w.z,w.d,n].join())),back=at(-2,-2,0),inner={o:back,n:'b'},outer={o:back,n:'a'};
+ assert.deepEqual(touch('w','one',inner),[[back,'b']]);
+ // Inside, the back wall of the left room ends where the other room begins. Outside it goes on.
+ assert.deepEqual([...sides(touch('w','line',inner))].sort(),[-3,-2,-1,0].map(x=>x+',-2,0,b').sort());
+ assert.equal(touch('w','line',outer).length,7);
+ assert.equal(touch('w','room',inner).length,2*(4+3));assert.equal(touch('w','out',inner).length,2*(7+3));assert.equal(touch('w','all',inner).length,2*(4+3)+2*(3+3));
+ // Nothing is both inside and outside, and together they are every side there is.
+ const all=sides(touch('w','all',inner)),out=sides(touch('w','out',inner));assert.ok([...all].every(k=>!out.has(k)));assert.equal(all.size+out.size,walls().length*2);
+ for(const [scope,n] of [['one',1],['room',12],['all',21]])assert.equal(touch('f',scope,{o:home.floors[0].tiles.get((-2+40)*100-1+40),n:'id'}).length,n,scope);
+ // A short wall that meets the long one ends the stretch on its own side only.
+ layWall(home,0,wallRun({x:-1,z:-2},{x:-1,z:-1}));
+ assert.deepEqual([...sides(touch('w','line',inner))].sort(),['-2,-2,0,b','-3,-2,0,b']);assert.equal(touch('w','line',outer).length,7);
+ // Every floor of the home takes part in the outside, but no floor the lot does not have.
+ layRoom(home,1,{x1:-3,z1:-2,x2:1,z2:1});const more=touch('w','out',inner).length;assert.equal(more,2*(7+3)+(lot.floors>1?2*(4+3):0));
+ assert.deepEqual(Object.keys(scopes),['w','f'])
+});
+
+test('The camera and the pets of a walk are kept with the home',()=>{
+ const look=nestState({start:0}).look;assert.equal(look.cam,'free');assert.equal(look.pets,true);
+ assert.deepEqual(['back','top','x',undefined].map(cam=>nestState({start:0,look:{cam}}).look.cam),['back','top','free','free']);
+ assert.equal(nestState({start:0,look:{pets:false}}).look.pets,false);assert.equal(nestState(nestState({start:0,look:{pets:false,cam:'top'}})).look.cam,'top');
+ const home=own();assert.notEqual(validNest({nest:{...home,look:{...home.look,cam:'back',pets:false}},coins:0},{nest:home,coins:0}),false)
 });

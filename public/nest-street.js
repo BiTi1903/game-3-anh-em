@@ -6,6 +6,7 @@ import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,freeGroup} from './nest-build.js';
 import {roomsOf,lotOf,groundAt} from './nest-rules.js';
 import {leafy} from './nest-sky.js';
+import {sips} from './nest-loading.js';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -48,7 +49,7 @@ function plate(text){
 function gather(yard){
  yard.updateMatrixWorld(true);const sets=new Map(),v=new T.Vector3(),turned=new T.Matrix3();
  yard.traverse(m=>{if(m.isMesh){if(!sets.has(m.material))sets.set(m.material,[]);sets.get(m.material).push(m)}});
- return [...sets].map(([mat,all])=>{
+ return [...sets].map(([mat,all])=>()=>{
   const names=Object.keys(all[0].geometry.attributes),size=all.reduce((n,m)=>n+m.geometry.attributes.position.count,0),out=new T.BufferGeometry(),index=[];
   for(const key of names){const k=all[0].geometry.attributes[key].itemSize;out.setAttribute(key,new T.Float32BufferAttribute(new Float32Array(size*k),k))}
   let from=0;
@@ -64,41 +65,44 @@ function gather(yard){
   out.setIndex(index);return new T.Mesh(out,mat)
  })
 }
-// A neighbour's home from outside: walls, roofs and what stands in the yard.
-function house({home,level},{low,cpu,paint}){
- const out=new T.Group(),lot=lotOf(level),options={low,paint},rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
- out.add(buildIsland(home,level,options));
- for(let f=0;f<lot.floors;f++){
-  if(f&&home.floors[f].tiles.size)out.add(buildFloor(home,f,options));
-  if(home.floors[f].walls.size)out.add(buildWalls(home,f,rooms[f],{tall:()=>true,...options}));
-  out.add(buildRoof(home,f,rooms[f],options))
+// A neighbour's home from outside: walls, roofs and what stands in the yard. It
+// grows inside `out` piece by piece, so that the player who is walking here
+// never stops. `gone` says that nobody needs it any more.
+async function house(out,{home,level},{low,cpu,paint,rest,gone}){
+ const lot=lotOf(level),options={low,paint},put=o=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});out.add(o);return rest()},rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
+ await put(buildIsland(home,level,options));
+ for(let f=0;f<lot.floors&&!gone();f++){
+  if(f&&home.floors[f].tiles.size)await put(buildFloor(home,f,options));if(gone())return;
+  if(home.floors[f].walls.size)await put(buildWalls(home,f,rooms[f],{tall:()=>true,...options}));if(gone())return;
+  await put(buildRoof(home,f,rooms[f],options))
  }
- if(!cpu){
-  const yard=new T.Group(),list=home.items.filter(it=>it.f<lot.floors&&'fr'.includes(items[it.id].kind)&&!rooms[it.f]?.at(it.x,it.z)?.inside).sort((a,b)=>{const p=items[a.id],q=items[b.id];return q.w*q.d*q.h-p.w*p.d*p.h}).slice(0,low?14:46);
-  for(const it of list){
-   const g=model(it.id,it.c,.75);if(g.wait)continue;
-   const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
-   b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
-  }
-  out.add(...gather(yard))
+ if(cpu||gone())return;
+ const yard=new T.Group(),list=home.items.filter(it=>it.f<lot.floors&&'fr'.includes(items[it.id].kind)&&!rooms[it.f]?.at(it.x,it.z)?.inside).sort((a,b)=>{const p=items[a.id],q=items[b.id];return q.w*q.d*q.h-p.w*p.d*p.h}).slice(0,low?14:46);
+ for(const it of list){
+  const g=model(it.id,it.c,.75);await rest();if(gone())return;if(g.wait)continue;
+  const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
+  b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
  }
- out.traverse(o=>{o.castShadow=false;o.raycast=()=>{}});return out
+ for(const piece of gather(yard)){const mesh=piece();await put(mesh);if(gone())return}
 }
 export function street({world,extras,low,cpu,paint,level,changed}){
- let list=[],seen='';
- function clear(){for(const n of list){freeGroup(n.group);if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen=''}
+ let list=[],seen='',round=0,shown=true;
+ function clear(){for(const n of list){freeGroup(n.group);if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen='';round++}
  return {
   // next: [{side,key,name,home,level}]
-  set(next){
+  async set(next){
    const key=next.map(n=>[n.side,n.key,n.name,n.level]).join('|')+level();if(key===seen)return;clear();seen=key;
+   const turn=round,rest=sips(7),gone=()=>turn!==round;
+   // The bridges first: they are what the player looks for.
    for(const n of next){
-    const c=crossing(level(),n.level,n.side),group=new T.Group(),far=house(n,{low,cpu,paint});far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));world.add(group);
-    let sign=null;if(!cpu){sign=plate(n.name);sign.position.set(c.from+c.side*.5,2.15,c.z);extras.add(sign)}
-    list.push({...n,...c,group,sign})
+    const c=crossing(level(),n.level,n.side),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);
+    let sign=null;if(!cpu){sign=plate(n.name);sign.position.set(c.from+c.side*.5,2.15,c.z);sign.visible=shown;extras.add(sign)}
+    list.push({...n,...c,group,far,sign})
    }
-   changed(list)
+   changed(list);
+   for(const n of [...list]){await house(n.far,n,{low,cpu,paint,rest,gone});if(gone())return;changed(list)}
   },
-  show(on){let was=false;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
+  show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
   clear(){if(list.length){clear();changed(list)}},
   get list(){return list},
   ground(x,z){for(const c of list){const y=planks(c,x,z);if(y!==null)return y}return null},

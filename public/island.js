@@ -3,6 +3,7 @@ import {resumeAssets} from './asset-store.js';
 import {discoveryLevel} from './discoveries.js';
 import {warmWardrobe} from './wardrobe-thumbs.js';
 import {afterPaint} from './after-paint.js';
+import {cover} from './nest-loading.js';
 import {idleSlot,whenIdle} from './render-idle.js';
 import {watchLife,lifeStatus} from './life-status.js';
 import {islesPage,drawIsles} from './isles.js';
@@ -824,7 +825,8 @@ export async function enterIsland(user,sendRoom){
    openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView,fromIsles)
   }))
  }
- function openSide(load,joinCode,direct=false,resumeView,fromIsles=mode==='isles'){
+ // `door` is a loading screen that is already up. The game takes it over.
+ function openSide(load,joinCode,direct=false,resumeView,fromIsles=mode==='isles',door){
   return openMode(load,lib=>{
    close();closeSideGame();
    const root=$('#tableGames');
@@ -833,7 +835,7 @@ export async function enterIsland(user,sendRoom){
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
    catch(e){onBack();throw e}
   })
  }
@@ -844,7 +846,10 @@ export async function enterIsland(user,sendRoom){
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();mode='joinPhoto'},
   modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js')),
   guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
-  nest:()=>openSide(()=>import('./nest.js'),undefined,true),
+  nest(){
+   if(document.querySelector('.nestDoor'))return;
+   const door=cover({leave(){opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door).finally(door.free)
+  },
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;

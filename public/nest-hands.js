@@ -1,5 +1,5 @@
 import {items} from './nest-data.js';
-import {addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
+import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -159,6 +159,36 @@ export function wipe(home,f,{x1,z1,x2,z2},{tiles=true}={}){
  return n
 }
 export const upstairsFalls=(home,level)=>home.floors.slice(1,lotOf(level).floors).some((q,i)=>[...q.tiles.values()].some(t=>!carried(home,i+1,t.x,t.z)));
+// ---- Papers and floors ------------------------------------------------------
+// How much one touch changes, from a single square of wall to every room.
+export const scopes={w:['one','line','room','out','all'],f:['one','room','all']};
+// The room that a wall side looks into. Nothing means the open air.
+const beside=(area,w,s)=>{const [x,z]=s==='b'?[w.x,w.z]:w.d?[w.x-1,w.z]:[w.x,w.z-1],room=area.at(x+.5,z+.5);return room?.inside?room:null};
+// What a touch at `spot` ({f, o: a wall or a square of floor, n: 'a', 'b' or 'id'})
+// changes, as pairs of a thing and the name of its side.
+export function reach(home,level,kind,scope,spot){
+ const lot=lotOf(level),floors=home.floors.slice(0,lot.floors).map((q,f)=>({q,f})),area=f=>roomsOf(home,f,lot);
+ if(scope==='one')return [[spot.o,spot.n]];
+ if(kind==='f'){
+  const squares=(f,keep)=>{const rooms=area(f);return [...home.floors[f].tiles.values()].filter(t=>keep(rooms.at(t.x+.5,t.z+.5),rooms)).map(t=>[t,'id'])};
+  if(scope==='all')return floors.flatMap(({f})=>squares(f,r=>r?.inside));
+  return squares(spot.f,(r,rooms)=>{const room=rooms.at(spot.o.x+.5,spot.o.z+.5);return r===room||!r?.inside&&!room?.inside})
+ }
+ const outside=({q,f})=>{const rooms=area(f);return [...q.walls.values()].flatMap(w=>['a','b'].filter(s=>!beside(rooms,w,s)).map(s=>[w,s]))};
+ if(scope==='out')return floors.flatMap(outside);
+ if(scope==='all')return floors.flatMap(({f})=>area(f).list.filter(r=>r.inside).flatMap(r=>[...sidesOf(home,f,r)]));
+ const rooms=area(spot.f),room=beside(rooms,spot.o,spot.n);
+ if(scope==='room')return room?[...sidesOf(home,spot.f,room)]:outside(floors[spot.f]);
+ // Along the wall until it ends, turns, or another wall meets it on this side.
+ const {o:w,n:s}=spot,walls=home.floors[spot.f].walls,out=[[w,s]];
+ for(const way of [-1,1])for(let k=way;;k+=way){
+  const next=walls.get(w.d?edge(w.x,w.z+k,1):edge(w.x+k,w.z,0)),joint=k+(way<0?1:0),
+   meets=w.d?walls.get(edge(s==='b'?w.x:w.x-1,w.z+joint,0)):walls.get(edge(w.x+joint,s==='b'?w.z:w.z-1,1));
+  if(!next||meets||beside(rooms,next,s)!==room)break;
+  out.push([next,s])
+ }
+ return out
+}
 // Pieces whose wall or floor is gone go back to the store room.
 export function sweep(home,level){
  const lost=home.items.filter(it=>trouble(home,it,level));

@@ -215,3 +215,21 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
  #welcomeFilm .filmLoad label{margin-top:5px}
  #welcomeFilm progress{margin:6px 0 4px}
 }
+/* The way into Tổ Ấm. Only transform and opacity move, so it keeps moving while
+   the home is being built. */
+.nestDoor{
+ position:fixed;z-index:900;inset:0;isolation:isolate;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;
+ padding:max(14px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom));gap:clamp(7px,1.9vmin,16px);
+ background:#4a2a80 url(art/mystic-sky.webp) center/cover;color:#fff8f2;font:750 15px/1.45 Nunito,sans-serif;text-align:center;transition:opacity .22s ease-out
+}
+@media(orientation:portrait){.nestDoor{background-image:url(art/mystic-sky-tall.webp)}}
+.nestDoor.gone{opacity:0;pointer-events:none}
+.nestDoor img{width:min(62vw,44dvh,320px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 16px 18px #2a125080);will-change:transform}
+.nestDoor strong{font:850 clamp(24px,6vmin,36px)/1.1 Nunito,sans-serif;paint-order:stroke fill;-webkit-text-stroke:6px #2a1e5a}
+.nestDoor .sailTrack i{width:100%;transform-origin:0 50%;transform:scaleX(var(--ready,.06));transition:transform .28s ease-out}
+.nestDoor p{margin:0;max-width:min(88vw,400px)}.nestDoor .doorSay{font-weight:850;font-size:16px;text-shadow:0 1px 3px #2a1e5a}
+.nestDoor .doorTip{padding:9px 15px;border-radius:15px;background:#2a1e5ab8}.nestDoor .doorTip b{color:#ffd866;font-weight:850;margin-right:3px}
+.nestDoor button{min-height:46px;margin:2px 0 0;padding:8px 22px;border:0;border-radius:14px;background:#fff6dc;color:#2a1e5a;font:850 15px Nunito,sans-serif;cursor:pointer}.nestDoor button[hidden]{display:none}
+@media(max-height:430px){.nestDoor{gap:5px}.nestDoor img{width:min(36dvh,170px)}.nestDoor .doorTip{padding:6px 13px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.nestDoor img{animation:markFloat 3.4s ease-in-out infinite}}
+

@@ -26,7 +26,7 @@ test('A choice stays, a home from before the weather keeps its rain, and work ha
  assert.deepEqual(skyOf({hour:'sang'}),{hour:'auto',sky:'auto',season:'auto'});assert.deepEqual(skyOf({hour:'mua'}),{hour:'auto',sky:'mua',season:'auto'});
  assert.deepEqual(skyOf({hour:'toi'}),{hour:'toi',sky:'auto',season:'auto'});assert.deepEqual(skyOf({hour:'sang',sky:'bao',season:'dong'}),{hour:'sang',sky:'bao',season:'dong'});
  assert.deepEqual(skyOf({hour:'x',sky:'<b>',season:5}),{hour:'auto',sky:'auto',season:'auto'});assert.deepEqual(skyOf(null),{hour:'auto',sky:'auto',season:'auto'});
- const look=nestState({start:0,look:{hour:'chieu',sky:'suong',season:'thu',walls:'low'}}).look;assert.deepEqual(look,{hour:'chieu',sky:'suong',season:'thu',walls:'low'});assert.deepEqual(nestState({start:0,look}).look,look);
+ const look=nestState({start:0,look:{hour:'chieu',sky:'suong',season:'thu',walls:'low'}}).look;assert.deepEqual(look,{hour:'chieu',sky:'suong',season:'thu',walls:'low',cam:'free',pets:true});assert.deepEqual(nestState({start:0,look}).look,look);
  for(let i=0;i<60;i++){const air=airNow({hour:'auto',sky:'auto',season:'auto'},{now:start+i*37*minute,calm:true});assert.equal(air.sky,'nang');assert.equal(partOf(air.t),'sang')}
  assert.equal(airNow({hour:'toi',sky:'giong',season:'ha'},{calm:true}).sky,'giong');
  for(const sky of Object.keys(skyNames).slice(1))for(const season of Object.keys(seasonNames).slice(1))assert.match(airWords({t:9,sky,season}),/^Mùa .+, buổi sáng, .+\.$/);

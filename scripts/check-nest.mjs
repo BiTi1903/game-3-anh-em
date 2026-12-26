@@ -27,6 +27,8 @@ async function open(t,viewport,save={},before){
  await page.waitForSelector('#islandLoad',{state:'detached'});
  await page.locator('#nest').tap();
  await page.waitForSelector(save.nest?'.nsDock button':'.nsStart');
+ // The home is ready behind the loading screen, which then opens.
+ await page.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
  return page
 }
 const stateOf=start=>stateFrom({start}),withItem=(id,x,z)=>{const h=decode(packs[0].plan,{level:6});addItem(h,id,{x,z,r:0});return encode(h)};
@@ -42,7 +44,7 @@ const faults=page=>page.evaluate(()=>{
  const bad=[],W=innerWidth,H=innerHeight;
  for(const el of document.querySelectorAll('.nest button,.nest a.go,.nest .nsHint,.nest .nsHome')){
   if(!el.checkVisibility())continue;
-  const r=el.getBoundingClientRect(),row=el.closest('.nsTabs:not(.nsPaint),.nsNeeds,.nsDots,.nsList,.nsBody,.nsStart,.nsMid'),d=!row&&el.closest('.nsDrawer')?.getBoundingClientRect(),name=(el.getAttribute('aria-label')||el.textContent).slice(0,30);
+  const r=el.getBoundingClientRect(),row=el.closest('.nsTabs:not(.nsPaint),.nsScope,.nsNeeds,.nsDots,.nsList,.nsBody,.nsStart,.nsMid'),d=!row&&el.closest('.nsDrawer')?.getBoundingClientRect(),name=(el.getAttribute('aria-label')||el.textContent).slice(0,30);
   if(!row&&(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1))bad.push('off '+name);
   if(d&&(r.right>d.right+1||r.bottom>d.bottom+1))bad.push('under the edge of its panel '+name);
   if(el.matches('button,a')&&(r.width<43.5||r.height<43.5))bad.push('small '+name+' '+Math.round(r.width)+'x'+Math.round(r.height));
@@ -59,7 +61,7 @@ const faults=page=>page.evaluate(()=>{
 const coach=p=>p.locator('.nsCoach'),titleOf=p=>p.evaluate(()=>{const e=document.querySelector('.nsGuide');return e&&!e.hidden?e.querySelector('b').textContent:''});
 const hand=p=>p.evaluate(()=>{const f=document.querySelector('.nsFinger'),b=document.querySelector('.nest').getBoundingClientRect();return [b.left+parseFloat(f.style.left),b.top+parseFloat(f.style.top)]});
 async function learn(p,name,until){
- const seen=[],size=p.viewportSize(),mid=[size.width*.55,size.height*.5];
+ const seen=[],size=p.viewportSize(),mid=[size.width*.55,size.height*.5];await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
  for(let title;(title=await titleOf(p))&&title!==until;){
   assert.ok(!seen.includes(title),'stuck at '+title);seen.push(title);
   const go=coach(p).locator('[data-guide]'),step=[...chapters.home,...chapters.job].find(q=>q.title===title);await p.waitForTimeout(1000);await snap(p,name+'-'+String(seen.length).padStart(2,'0'));
@@ -187,7 +189,7 @@ test('A chosen sky stays with the home, and the light for work is clear',async t
  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),look=async()=>(await saved(p)).nest.look,fall=()=>p.locator('.nsAir').getAttribute('data-fall');
  await press(p,'[data-do=sky]');assert.match(await p.locator('.nsNow').innerText(),/^Mùa .+Trời đổi sau khoảng \d+ phút/s);
  for(const [k,v] of [['hour','toi'],['sky','bao'],['season','dong']])await press(p,'.nsSheet [data-'+k+'='+v+']');
- assert.match(await p.locator('.nsNow').innerText(),/^Mùa đông, buổi tối, bão tuyết/);assert.deepEqual(await look(),{hour:'toi',sky:'bao',season:'dong',walls:'cut'});
+ assert.match(await p.locator('.nsNow').innerText(),/^Mùa đông, buổi tối, bão tuyết/);assert.deepEqual(await look(),{hour:'toi',sky:'bao',season:'dong',walls:'cut',cam:'free',pets:true});
  await press(p,'.nsSheet [data-do=shut]');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');await snap(p,'blizzard');
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');
  await press(p,'[data-do=sky]');await press(p,'.nsSheet [data-sky=auto]');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-mode=deco]');await p.waitForFunction(()=>!document.querySelector('.nsAir').dataset.fall);assert.equal(await fall(),'')
@@ -298,6 +300,43 @@ const besideFriends=(page,homes)=>Promise.all([
   return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,visit:window.callHome});`})
  })
 ]);
+test('Paper goes on a piece, a wall, a room, the outside or every room',async t=>{
+ for(const viewport of [{width:390,height:844},{width:568,height:320}]){
+  const p=await open(t,viewport,{coins:9000,nest:stateOf(1)}),count=async n=>(await saved(p)).nest.plan.f[0].w.filter((v,i)=>i%6>2&&i%6<5&&v===n).length,go=p.locator('.nsBuy .go');
+  await press(p,'[data-mode=paint]');await press(p,'[data-scope=one]');await press(p,'[data-skin=w12]');assert.deepEqual(await faults(p),[]);
+  // Nothing counts before it is bought. Then exactly what was on show stays.
+  assert.equal(await count(12),0);assert.match(await go.innerText(),/Mua/);await press(p,'[data-do=buySkin]');assert.equal(await count(12),1);
+  const sizes=[1];for(const [scope,word] of [['line','Dán bức này'],['room','Dán phòng này'],['all','Dán mọi phòng'],['out','Dán mặt ngoài']]){
+   await press(p,'[data-scope='+scope+']');assert.equal(await go.innerText(),word);assert.equal(await count(12),sizes.at(-1));await still(p);await snap(p,'scope-'+scope+'-'+viewport.width);assert.deepEqual(await faults(p),[]);
+   await press(p,'[data-do=useSkin]');sizes.push(await count(12));assert.ok(sizes.at(-1)>sizes.at(-2),scope+' '+sizes)
+  }
+  // Now every side of every wall wears it. One step back is the outside alone.
+  assert.equal(sizes.at(-1),(await saved(p)).nest.plan.f[0].w.length/3);await press(p,'[data-do=undo]');assert.equal(await count(12),sizes.at(-2));
+  // The floor has its own choice, and a finger on one square changes that square.
+  await press(p,'[data-tab=f]');await press(p,'[data-scope=one]');await still(p);const tiles=async()=>(await saved(p)).nest.plan.f[0].t.filter((v,i)=>i%3===2).join(),before=(await tiles()).split(',');
+  await press(p,'[data-skin=f10]');await press(p,'[data-do=buySkin]');const after=(await tiles()).split(',');assert.equal(after.filter((v,i)=>v!==before[i]).length,1);
+  await p.close()
+ }
+});
+
+test('On a walk the camera goes along as the player likes, and pets come or stay',async t=>{
+ const p=await open(t,{width:844,height:390},{nest:stateOf(1),farm:{nursery:2,hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}}),look=async()=>(await saved(p)).nest.look,yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf());
+ const pets=p.locator('.nsSide [data-do=pets]'),cam=p.locator('.nsSide [data-do=cam]');assert.equal(await pets.getAttribute('aria-pressed'),'true');assert.deepEqual(await faults(p),[]);
+ const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.match(await cam.getAttribute('aria-label'),/theo sau lưng/);await still(p);const behind=await yaw();
+ // Behind the player the view turns with the way they walk. From above it does not.
+ await p.touchscreen.tap(603,289);await p.waitForTimeout(2600);const turned=await yaw();assert.ok(Math.abs(turned-behind)>.3,behind+' '+turned);
+ await press(p,'.nsSide [data-do=cam]');assert.match(await cam.getAttribute('aria-label'),/từ trên cao/);await still(p);await p.touchscreen.tap(400,250);await p.waitForTimeout(1500);assert.ok(Math.abs(await yaw()-turned)<.01);
+ await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['top',false]);assert.ok(Number.isFinite(rest));
+ // Both are still so the next time.
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.match(await cam.getAttribute('aria-label'),/từ trên cao/)
+});
+
+test('A loading picture covers the way in from the first moment',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:stateOf(0)});await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});await still(p);
+ await p.evaluate(()=>{const seen=window.doorSeen=[],t0=performance.now();document.querySelector('#nest').click();seen.push(!!document.querySelector('.nestDoor'));const watch=()=>{const d=document.querySelector('.nestDoor');seen.push([Math.round(performance.now()-t0),d?.innerText||'',!!document.querySelector('.nsDock button')]);if(d||seen.length<4)requestAnimationFrame(watch)};requestAnimationFrame(watch)});
+ await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});const seen=await p.evaluate(()=>window.doorSeen);assert.equal(seen[0],true);assert.match(seen[1][1],/Tổ Ấm/);assert.ok(seen.at(-1)[2]);await p.waitForSelector('.nsDock button');assert.deepEqual(await faults(p),[])
+});
+
 test('A bridge joins the home of a friend: walk over, look around and walk back',async t=>{
  const nest=(i,level)=>({level,plan:packs[i].plan,hour:'toi',sky:'nang',season:'xuan',score:900}),friends={a:{name:'Bé Sóc',nest:nest(1,6)}};
  const p=await open(t,{width:390,height:844},{nest:stateOf(0)},page=>besideFriends(page,friends));
@@ -315,7 +354,7 @@ test('The lessons lead an old home too, go on where they were left and come once
  const p=await open(t,{width:844,height:390},{nest:stateOf(0),learning:true});await coach(p).waitFor();
  // Nothing else can be touched, and nothing is spent, before its turn has come.
  await p.locator('.nsDock [data-mode=jobs]').tap({force:true});await p.locator('.nsHome').tap({force:true});assert.ok(await p.locator('.nsVeil').isHidden());assert.equal(await titleOf(p),chapters.home[0].title);
- const first=await learn(p,'old','Chọn một món');assert.equal(first.length,5);
+ const first=await learn(p,'old','Chọn một món');assert.equal(first.length,6);
  await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
  const rest=await learn(p,'old2'),s=await saved(p);assert.deepEqual([...first,...rest],chapters.home.map(q=>q.title));
  assert.equal(s.coins,4000);assert.deepEqual(s.nest.guide,['home']);
