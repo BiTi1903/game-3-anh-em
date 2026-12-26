@@ -50,8 +50,9 @@ export function soundBank(load=download,limit=90){
    clips.delete(key);held-=clip.buffer.duration
   }
  }
- // Returns {buffer,from} when the clip is ready, or a promise of it.
- function clip(ctx,key){
+ // Returns {buffer,from} when the clip is ready, or a promise of it. A long
+ // clip that is heard once in a while is not kept: `once` leaves it to the caller.
+ function clip(ctx,key,once=false){
   let hit=clips.get(key);
   if(hit&&hit.ctx===ctx){
    clips.delete(key);clips.set(key,hit);return hit.buffer?hit:hit.wait
@@ -60,7 +61,9 @@ export function soundBank(load=download,limit=90){
   hit.wait=(async()=>{
    const read=await file(packOf(key)),buffer=await decode(ctx,read(entry(key)));
    hit.from=firstSound(buffer.getChannelData(0),buffer.sampleRate);hit.buffer=buffer;hit.wait=null;
-   held+=buffer.duration;tidy();return hit
+   if(once)clips.delete(key);
+   else{held+=buffer.duration;tidy()}
+   return hit
   })();
   hit.wait.catch(()=>{if(clips.get(key)===hit)clips.delete(key)});
   return hit.wait

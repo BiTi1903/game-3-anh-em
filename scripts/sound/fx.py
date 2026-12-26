@@ -10,7 +10,9 @@ def run(inst,ms,step,dur,g=1,at=0): return [(play(inst,m,dur),at+i*step,g*(1 if 
 def kn(i,a,d,r=1.,low=60,b=.04,gate=0): return pk(vs(c(i,a,d*r,gate,.002,b,low),r))
 def sw(i,a,d,r=1.,top=6000,low=120): return pk(lp(vs(c(i,a,d*r,0,.02,d*.5,low),r),top))
 def swell(d,f0,f1,k=1.): return pk(air(d,f0,f1))*k
-def timp(note,r=1.,d=1.2): return pk(fade(vs(raw({'F2':373914,'A2':373915,'C3':373916}[note],0,d*r+.05),r)[:int(d*SR)],.001,d*.6))
+TIMP={'F2':(373914,.46),'A2':(373915,1.82),'C3':(373916,1.49)}
+def timp(note,r=1.,d=1.2):   # the drums ring sharp of their names, so bring each one down to its note
+    i,off=TIMP[note];r*=2**(-off/12);return pk(fade(vs(raw(i,0,d*r+.05),r)[:int(d*SR)],.001,d*.6))
 def boom(i,a,d,r=1.,top=5200): return pk(lp(vs(c(i,a,d*r,0,.002,d*.6,38),r),top))
 wood=lambda r=1.:kn(406278,0,.13,r)
 desk=lambda r=1.:kn(137084,.01,.15,r,50)
