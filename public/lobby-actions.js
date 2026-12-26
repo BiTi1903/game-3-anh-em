@@ -1,5 +1,6 @@
 // Every button of the lobby by its data-act, and the keys.
 import {cover} from './nest-loading.js';
+import {fameTips} from './fame-tips.js';
 import {missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
 import {tend} from './farm.js';
@@ -29,6 +30,10 @@ export function lobbyActions(app){
   nest(){
    if(document.querySelector('.nestDoor'))return;
    const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door).finally(door.free)
+  },
+  fame(){
+   if(document.querySelector('.nestDoor'))return;
+   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'fame-hall',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js'),undefined,true,undefined,undefined,door).finally(door.free)
   },
   pool:()=>openSide(()=>import('./pool.js')),fish:()=>openSide(loadTank,null,true),
   follow(){

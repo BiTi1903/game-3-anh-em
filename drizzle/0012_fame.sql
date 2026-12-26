@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS fame_hearts (
+  day INTEGER NOT NULL,
+  giver TEXT NOT NULL,
+  target TEXT NOT NULL,
+  PRIMARY KEY(day,giver,target)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS fame_board (
+  id INTEGER PRIMARY KEY,
+  made INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  hidden TEXT NOT NULL
+);

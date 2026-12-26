@@ -4,8 +4,8 @@ import {cardRoom} from './card-room.js';
 import {lookFor} from '../public/closet.js';
 import {side,winningLine} from '../public/caro.js';
 import {mazeLevels} from '../public/arena-config.js';
-import {levels} from '../public/farm.js';
-import {oldScores,scoreRule} from '../public/farm-catalog.js';
+import {islandBoards,saved} from './boards.js';
+import {fameApi} from './fame.js';
 import {sessionId} from './access.js';
 import {answer,error} from './responses.js';
 import {addKicked,isKicked,kickGone,kickLater,kickedOut,publicId} from './kick.js';
@@ -35,23 +35,6 @@ function rankPage(result,mode,offset){
  if(self)delete self.inPage;
  return answer({mode,rows,self,nextOffset:page.length>pageSize?(offset??0)+pageSize:null})
 }
-// Progress on each island comes from the save the server has already replayed.
-// Ties on the score fall back to the second value. Reads scan the saves on
-// purpose: an index here would add row writes to every autosave.
-const saved=path=>"CAST(coalesce(json_extract(data,'$."+path+"'),0) AS INTEGER)";
-const listed=path=>"coalesce(json_array_length(data,'$."+path+"'),0)";
-// A save its owner has not opened since the points changed is shown on today's scale.
-const oldScore=oldScores.toReversed().map(([from,points,each])=>'WHEN '+saved('farm.harvests')+'>='+from+' THEN '+points+'+('+saved('farm.harvests')+'-'+from+')*'+each).join(' ');
-const islandBoards={
- farm:{score:'(CASE WHEN '+saved('farm.scoreRule')+'='+scoreRule+' THEN '+saved('farm.harvests')+' '+oldScore+' ELSE 0 END)',extra:saved('farm.delivered')},
- // Every pet starts at level 1 and gains one for each threshold its meals reach.
- pets:{score:listed('farm.hatched'),extra:listed('farm.hatched')+"+coalesce((SELECT SUM("+
-  levels.slice(1).map(n=>'(value>='+n+')').join('+')+") FROM json_each(data,'$.farm.fed')),0)"},
- // Count species the way the tank does: those met before plus those kept now.
- fish:{score:"(SELECT count(*) FROM (SELECT value FROM json_each(data,'$.aquarium.seen') UNION "+
-  ['fish','reserve'].map(list=>"SELECT json_extract(value,'$.id') FROM json_each(data,'$.aquarium."+list+"')").join(' UNION ')+'))',
-  extra:saved('aquarium.rank')+'+1'}
-};
 async function ranking(db,id,kind,offset){
  const start=offset??0,end=start+pageSize+1;
  if(!Number.isSafeInteger(end)||!Number.isSafeInteger(start)||start<0||offset===null)return error('Trang không hợp lệ.');
@@ -128,6 +111,7 @@ export async function duelApi(req,db){
  let d;try{d=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
  if(!d||typeof d!=='object')return error('Dữ liệu không hợp lệ.');
  if(d.op==='rank')return ranking(db,id,d.kind,d.offset);
+ if(d.op==='fame'||d.op==='heart')return fameApi(db,id,d);
  if(d.kind==='pool')return poolRoom(db,id,d,makeCode);
  if(d.kind==='tienlen')return cardRoom(db,id,d,makeCode);
  if(!['create','join','find','ready','poll','again','move','leave','kick'].includes(d.op))return error('Thao tác không hợp lệ.');
