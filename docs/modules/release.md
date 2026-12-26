@@ -52,6 +52,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `drizzle/0010_lobby_chat.sql` | Tin sảnh |  |
 | `drizzle/0011_game_mail.sql` | Thư trong game, chỉ mục người nhận và biên nhận theo tài khoản. |  |
 | `drizzle/0012_fame.sql` | Bảng tim và bảng danh vọng đã tính |  |
+| `drizzle/0013_nest_chat.sql` | Tin Tổ Ấm |  |
 | `scripts/atlas-page.mjs` | Trang trống để script vẽ ảnh bằng mẫu trong game |  |
 | `scripts/build-github.mjs` | `npm run build:github`: sửa đường dẫn API, đóng gói cho Pages |  |
 | `scripts/build.mjs` | `npm run build` |  |
@@ -59,6 +60,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `scripts/deploy-cloudflare.mjs` | Kiểm tra D1, migration, phát hành Worker |  |
 | `scripts/dev.mjs` | `npm run dev` |  |
 | `scripts/local-pages.mjs` | Mở bản build trong Chromium, chặn mạng thật |  |
+| `scripts/local-server.mjs` | API phòng thật trên cơ sở dữ liệu trong bộ nhớ, để thử nhiều người chơi |  |
 | `scripts/pack-pages.mjs` | Gộp JS và CSS bằng Rollup, esbuild |  |
 | `scripts/test-core.mjs` | `npm test`: đúng số bài đã định của bản phát hành |  |
 | `scripts/validate-artifact.mjs` | Kiểm tra bản `npm run build` |  |

@@ -30,7 +30,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 `avatar-detail.js`, `avatar-stage.js` ~700, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~500, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
 
 ### [Chat, bạn bè và thoại](docs/modules/chat.md)
-Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
+Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 `chat-panel.js`, `chat.js`, `game-chat.css` ~300, `game-chat.js`, `plaza.js` ~500, `room-invites.js`, `sticker-art.js`, `sticker-book.js`, `stickers.js`, `voice-processor.js`, `voice.js`, `worker/lobby-chat.js`, `worker/social.js` ~300, `worker/stickers.js`, `worker/voice.js`
 
 ### [Sảnh Danh Vọng](docs/modules/fame.md)
@@ -91,7 +91,7 @@ Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
 ### [Build, máy chủ cục bộ và phát hành](docs/modules/release.md)
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
-`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
+`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `drizzle/0013_nest_chat.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/local-server.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
 
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.

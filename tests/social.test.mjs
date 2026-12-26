@@ -55,6 +55,27 @@ test('The lobby keeps twelve hours of messages and hands them out a page at a ti
  assert.deepEqual(texts(await plaza(1,{after:sent.chat[0].id})).sort(),['hai','một'])
 });
 
+test('Tổ Ấm talks in a channel of its own, and nothing said there reaches the lobby',async()=>{
+ const last=(await plaza(0,{after:0})).chat.at(-1).id;
+ assert.equal((await plaza(0,{after:last})).nest,undefined,'a page outside Tổ Ấm never asks for it');
+ const sent=await plaza(0,{text:'Nhà mình có hồ cá',place:'nest',nest:0,after:last});
+ assert.deepEqual([sent.nest.chat.map(m=>[m.name,m.text]),texts(sent)],[[['Mai','Nhà mình có hồ cá']],[]]);
+ await plaza(1,{text:'Ở sảnh nè',after:last});
+ const both=await plaza(2,{nest:0,after:last});
+ assert.deepEqual([texts(both.nest),texts(both)],[['Nhà mình có hồ cá'],['Ở sảnh nè']]);
+ assert.deepEqual((await plaza(2,{nest:both.nest.chat[0].id,after:last})).nest.chat,[]);
+ // A sticker stays there too. The lobby neither shows it nor floats it over the player.
+ await plaza(0,{emote:'laugh',place:'nest',target:me[1],after:last});
+ const seen=await plaza(1,{nest:0,after:last});
+ assert.deepEqual([seen.nest.chat.at(-1).emote,seen.nest.chat.at(-1).target,texts(seen)],['laugh','',['Ở sảnh nè']]);
+ assert.equal(seen.users.find(u=>u.id===me[0]).emote,'');
+ await plaza(0,{emote:'chick',place:'nest'},409);
+ await plaza(0,{emote:'invite',place:'nest',target:me[1],roomCode:'ABCDEF'},400);
+ // Older pages come from the same channel.
+ const page=await plaza(1,{before:seen.nest.chat.at(-1).id,place:'nest'});
+ assert.deepEqual([texts(page),page.more],[['Nhà mình có hồ cá'],false])
+});
+
 test('A room only talks to the people inside it, from the moment they sit down',async()=>{
  const host=await call(0,'create'),code=host.code,channel={kind:'arena',code};
  const lobby=(await plaza(0,{after:0})).chat.at(-1).id;

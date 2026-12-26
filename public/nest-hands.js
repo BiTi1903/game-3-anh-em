@@ -123,6 +123,7 @@ export function trouble(home,it,level){
  if(!inLot(lot,x,z)&&q.kind!=='w')return 'Chỗ này nằm ngoài khu đất.';
  if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
  if(q.kind==='w')return wallBehind(home,it)?'':'Món này cần một bức tường.';
+ if(it.f&&!home.floors[it.f].tiles.size)return 'Tầng '+(it.f+1)+' còn trống. Vào Xây nhà vẽ phòng trước nhé.';
  if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
  return ''
 }

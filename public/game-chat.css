@@ -321,6 +321,11 @@ body[data-room-voice=mic] #gameChatToggle.inRoom::after{
 #gameChat.line[data-game=color] .gcPhrases button:nth-child(n+4){display:none}
 #gameChat.line[data-game=color] .gcWrite{flex:1}
 #gameChat .gcHead b{white-space:nowrap}
+/* At home with a room still open there are three tabs, the speaker and the mic. */
+@media(max-width:440px){
+ #gameChat .gcHead:has([data-channel=nest]+[data-channel=room]){flex-wrap:wrap;justify-content:flex-end}
+ #gameChat .gcHead:has([data-channel=nest]+[data-channel=room]) b{flex:1 0 100%}
+}
 #gameChat.line :is(.gcFeed,form,.gcHead>:not(.gcClose)){display:none!important}
 #gameChat.line .gcHead{order:3;flex:none}
 #gameChat.line .gcPhrases{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
