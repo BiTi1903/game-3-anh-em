@@ -21,7 +21,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 ## Phát hành
 - Đẩy lên `main` là phát hành thật: workflow **Chibi release** chạy `check`, `backend` (migration và Worker), `pages` (nhánh `gh-pages`).
 - `production.json` ghi tên Worker, D1 và địa chỉ API. Trang ngắn `/dao-bi-an/` nằm ở kho `BiTi1903.github.io`, chép tay khi đổi trang khởi động.
-- `npm test` đòi đúng số bài đã ghi trong `scripts/test-core.mjs`. Thêm hay bớt bài ở sáu tệp đó thì sửa số.
+- `npm test` đòi đúng số bài đã ghi trong `scripts/test-core.mjs`. Khi thêm hoặc bớt bài trong danh sách `files` hoặc `scripts/check-release-ui.mjs`, cập nhật số tương ứng. Hiện có 41 bài chính và 11 bài trình duyệt, gồm Sảnh Danh Vọng.
 
 ## Dễ sai
 - `build-github.mjs` thay chuỗi trong mã nguồn, ví dụ `fetch('/api/duel',{`. Đổi cách viết các dòng gọi API là build báo lỗi.

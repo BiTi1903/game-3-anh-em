@@ -284,3 +284,16 @@ body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
  #lobby #plazaChat:has(#mailbox) .plazaToggle span{display:none}
  #lobby:has(#mailbox) #brand{width:min(38vw,24dvh,calc(100vw - 2 * var(--side) - 208px))}
 }
+
+/* Keep every digit of the same balance shown in Tổ Ấm. */
+@media(max-width:1350px){
+ #lobby #tools.longBalance .currency{flex-direction:column;gap:0;padding-inline:6px;font-size:13px;line-height:1.2;white-space:nowrap}
+ #lobby #tools.longBalance .currency svg{width:18px;height:18px}
+ #lobby #tools.longBalance .currency.canTopup::after{top:-3px;bottom:auto}
+}
+@media(max-width:359px){
+ #lobby #tools.longBalance .currency{padding-inline:4px;font-size:12px}
+}
+@media(orientation:landscape) and (min-width:701px) and (max-width:900px){
+ #lobby #brand:has(+ #tools.longBalance){position:static;min-width:0;translate:none;margin-left:auto}
+}

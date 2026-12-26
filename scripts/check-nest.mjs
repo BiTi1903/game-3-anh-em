@@ -110,6 +110,36 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/)
 });
 
+test('Tổ Ấm and the lobby show the same exact balance after rewards and purchases',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:123456,gems:200,nest:{start:0,level:3}});
+ const homeGold=p.locator('.nsPurse .nsGold').first(),back=()=>press(p,'.nsHead [data-do=back]');
+ const lobby=async()=>{
+  await p.waitForSelector('#lobby:not([hidden])');
+  const {coins,gems}=await saved(p);
+  for(const [key,n] of [['wallet',coins],['gems',gems]]){
+   const button=p.locator('#tools [data-act='+key+']'),exact=n.toLocaleString('vi-VN');
+   assert.equal(await button.innerText(),exact);
+   assert.ok((await button.getAttribute('aria-label')).includes(exact))
+  }
+ };
+ assert.equal(await homeGold.innerText(),'123.456');
+ await press(p,'.nsVisitor');
+ const earned=(await saved(p)).coins;assert.ok(earned>123456);
+ assert.equal(await homeGold.innerText(),earned.toLocaleString('vi-VN'));
+ await back();await lobby();
+ // Spending changes the wallet without changing EXP.
+ await p.setViewportSize({width:844,height:390});
+ await press(p,'#nest');await p.waitForSelector('.nsPurse');await p.waitForSelector('.nestDoor',{state:'detached'});
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');
+ assert.equal((await saved(p)).coins,earned-items.armchair.price);
+ assert.equal(await homeGold.innerText(),(earned-items.armchair.price).toLocaleString('vi-VN'));
+ await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');
+ assert.equal((await saved(p)).gems,200-items.zcrown.gems);
+ await back();await back();await lobby()
+});
+
 test('Rooms, doors, paper and floors are drawn by finger and can be undone',async t=>{
  const p=await open(t,{width:844,height:390},{nest:{start:0,day:'x'}});
  await press(p,'[data-mode=build]');await still(p);

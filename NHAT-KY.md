@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Đồng bộ số dư ở Tổ Ấm và sảnh (đẩy thẳng main, không qua PR)
+
+- Tái hiện khi nhận quà rồi mua ghế. Bản lưu đúng, số vàng cũ vẫn hiện khi về sảnh. Cập nhật thanh sảnh cả khi chỉ chi tiền, không ghi thêm giao dịch.
+- Hiển thị đủ số vàng, kim cương ở cả hai nơi. Thu gọn bố cục khi có nhiều chữ số. Thêm kiểm tra quay về sau nhận quà, mua vật phẩm bằng vàng và kim cương.
+- Sửa bộ đếm kiểm thử phát hành từ 10 thành 11 để tính bài Sảnh Danh Vọng đã thêm ở PR #85.
+- Dùng Chromium với dữ liệu cục bộ và máy chủ mô phỏng. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Sảnh Danh Vọng 3D (PR #85)
 
 Nơi trưng nhân vật thật của người đứng đầu, theo yêu cầu của bi. Không có bản đồ đi lại, chỉ vuốt để qua từng sảnh.

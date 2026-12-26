@@ -10,7 +10,8 @@
 - `enterIsland` nối các phần `lobby-*.js`. Mỗi phần là một hàm nhận `app` và trả về những hàm phần khác cần, phần đứng sau gọi qua `app.tên()`. Mọi thứ đang hiện nằm trong `ui`. `lobbyHero` thêm sau cùng vì phải chờ mẫu nhân vật tải xong. `tests/screen-parts.test.mjs` bắt tên thiếu hoặc sai thứ tự.
 - Nút mang `data-act="tên"`, bảng `handlers` trong `lobby-actions.js` nối tên với hàm. `panel(title, body, kind)` mở cửa sổ `#modal`, `openMode(load, show)` tải một màn khi cần, `openSide(load)` mở trò chiếm cả màn trong `#tableGames`.
 - Trò trong `#tableGames` xuất hàm `openTable({root, user, save, refresh, tone, toast, onBack, …})` và trả về đối tượng có `stop()`.
-- `refresh('farm')` chỉ lưu và cập nhật vàng, EXP. `refresh()` vẽ lại cả sảnh.
+- `syncHeader()` đối chiếu vàng, kim cương và EXP vừa hiển thị với hồ sơ. `openSide` gọi khi trở về từ trò toàn màn hình, trước khi chuyển sang cửa sổ khác. Không lưu thêm hay chờ mạng. `refresh('farm')` dùng lại hàm này rồi lưu khi nhân vật không thay đổi.
+- Số dư ở sảnh và Tổ Ấm đều dùng `money()` để hiện đủ chữ số. Kiểm tra cả khi nhận thưởng và khi chỉ chi tiền, EXP không đổi.
 - Phòng nhiều người (`call`, `sync`, `perform` trong `lobby-room.js`, `launch` trong `lobby-match.js`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
 
 ## Dễ sai
@@ -43,7 +44,7 @@
 | `public/lobby-front.js` | Phần nhìn quanh nhân vật: thanh trên, thanh nút, bảng tên, ô phòng, `refresh` | `lobbyFront` |
 | `public/lobby-games.js` | Tải và mở Bếp, Caro, Bom Hoa, Tìm màu, bảng Chọn trò | `lobbyGames` |
 | `public/lobby-hero.js` | Nhân vật trên bãi cỏ: xoay, chạm, đổi mức hình ảnh, lời Pet nói | `lobbyHero` |
-| `public/lobby-home.css` | Bố cục sảnh |  |
+| `public/lobby-home.css` ~300 | Bố cục sảnh |  |
 | `public/lobby-invites.js` | Mời, vào phòng, chuyển phòng, kick, ảnh nhóm | `lobbyInvites` |
 | `public/lobby-isles.js` | Vào ba đảo, vào trò trong `#tableGames` (`openSide`) và đường về | `lobbyIsles` |
 | `public/lobby-match.js` | Một trận: bắt đầu, tạm dừng, kết quả, nhận thưởng | `lobbyMatch` |
