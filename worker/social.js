@@ -25,8 +25,10 @@ async function accountsOf(db,wanted){
 // Who a player can meet: the 32 who played last, the friends this page already
 // knows, or the names that match a search. With `homes`, only those with a house.
 const rosterSize=32;
+// A player who has said nothing for this long has left.
+const onlineFor=35000;
 async function people(db,{uid,known,q,homes}){
- const base="SELECT id,updated,json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE '+(homes?"json_type(data,'$.nest')='object'":'1=1');
+ const base="SELECT id,updated,json_extract(data,'$.hero') AS hero,"+(homes?"json_extract(data,'$.nest.level') AS level,":'')+nameSql+' AS name FROM player_saves WHERE '+(homes?"json_type(data,'$.nest')='object'":'1=1');
  const query=typeof q==='string'?q.normalize('NFC').trim().slice(0,14):'';
  const {results}=query?await db.prepare('SELECT * FROM ('+base+') WHERE name GLOB ? ORDER BY updated DESC LIMIT '+rosterSize).bind(namePattern(query)).all():
   await db.prepare(base+' ORDER BY updated DESC LIMIT '+rosterSize).bind().all();
@@ -151,7 +153,16 @@ async function requestHost(sql,friend,now){
 // The homes of Tổ Ấm. A guest sees the layout, the stars of the pieces, the hour
 // and the score, and nothing else of the owner's save.
 async function homeVisit(db,d,uid){
- if(d.garden==='homes')return answer({homes:(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name})=>({id,name}))});
+ if(d.garden==='homes'){
+  const homes=(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name,hero,level})=>({id,name,hero:hero===1?1:0,level:Number.isSafeInteger(level)?level:1}));
+  // The street asks for homes alone. The list of friends also names whoever has
+  // not built one yet, and says who is online.
+  if(!d.all)return answer({homes});
+  const rest=(await people(db,{uid,q:d.q})).filter(p=>!homes.some(h=>h.id===p.id)).map(({id,name,hero})=>({id,name,hero:hero===1?1:0,level:0}));
+  const row=await db.prepare("SELECT frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'").bind().first(),{users=[],seen={}}=JSON.parse(row?.frame||'{}'),now=Date.now();
+  const online=new Set(users.filter(u=>u&&u.t>=now-onlineFor).map(u=>u.id));
+  return answer({now,homes:[...homes,...rest].map(p=>({...p,online:online.has(p.id),lastSeen:seen[p.id]||0}))})
+ }
  const [owner]=await accountsOf(db,[d.target]);
  const saved=owner&&owner!==uid&&await db.prepare("SELECT json_extract(data,'$.nest') AS nest,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(owner).first();
  const state=nestState(JSON.parse(saved?.nest||'null'));
@@ -208,7 +219,7 @@ async function gardenVisit(db,d,uid,me,now){
 export async function plazaRoom(req,db,d){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
- const now=Date.now(),cut=now-35000,meId=await publicId(uid);
+ const now=Date.now(),cut=now-onlineFor,meId=await publicId(uid);
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
  if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before));
  const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();

@@ -365,7 +365,7 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
 
 // The page of a player with friends: the server is played by the test.
 const besideFriends=(page,homes)=>Promise.all([
- page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {homes:Object.entries(homes).map(([id,h])=>({id,name:h.name}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
+ page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {now:Date.now(),homes:Object.entries(homes).filter(([,h])=>(h.nest||q.all)&&(!q.q||h.name.includes(q.q))).map(([id,h])=>({id,name:h.name,hero:h.hero||0,level:h.nest?.level||0,online:!!h.online,lastSeen:h.seen||0}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
  page.route(/\/pack-nest\.js/,r=>{
   const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();
   url.searchParams.set('real',1);const real=JSON.stringify(url.href);
@@ -421,6 +421,20 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of friends says who is online and leads to a home and back on a screen of '+width+' by '+height,async t=>{
+ const nest=(i,level)=>({level,plan:packs[i].plan,hour:'toi',sky:'nang',season:'xuan',score:900}),now=Date.now();
+ const friends={a:{name:'Bé Sóc',nest:nest(1,6),seen:now-7200000},b:{name:'Gấu Con Tinh Nghịch',hero:1},c:{name:'Anh Hai',hero:1,nest:nest(0,3),online:true}};
+ for(let i=0;i<7;i++)friends['d'+i]={name:'Bạn '+i,nest:nest(0,1),hero:i%2,seen:now-(i+1)*86400000};
+ const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends)),rows=p.locator('.nsFriends li');
+ assert.deepEqual(await faults(p),[]);await snap(p,'friends-button-'+width);await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
+ assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Offline · Chưa xây nhà$/);
+ assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/2 giờ trước · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
+ await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
+ await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
+ // From the home of one friend straight to the next, or back.
+ await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
+ await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
 for(const [width,height] of [[390,844],[844,390]])test('Things of the season are found in the yard and grow a corner on a screen of '+width+' by '+height,async t=>{
  const day=gameDate(),nest=stateOf(1),p=await open(t,{width,height},{nest:{...nest,day,finds:{day:'',got:0,xuan:4,ha:4,thu:4,dong:4}}});
