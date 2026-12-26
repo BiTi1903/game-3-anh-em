@@ -27,7 +27,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
-`avatar-detail.js`, `avatar-stage.js` ~600, `battle-rewards.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `models.js` ~900, `player.js`, `profile.js` ~500, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
+`avatar-detail.js`, `avatar-stage.js` ~600, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~500, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
 
 ### [Chat, bạn bè và thoại](docs/modules/chat.md)
 Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
