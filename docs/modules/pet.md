@@ -1,0 +1,93 @@
+# Đảo Pet
+
+42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
+
+Đối chiếu tới commit `a730c08`.
+
+## Luồng chính
+- Giao diện nằm trong `pet-farm.js` (xem [farm.md](farm.md)): `siteMap` bản đồ, `habitatList` danh sách đảo, `zonePage` một hòn đảo, `showPet` hồ sơ, `nursery` nhà ấp, `expedition` thám hiểm, `construction` sơ đồ xây, `upgradeIsland` nâng đảo.
+- `mountIsland` gắn cảnh `habitatScene(user)` của `pet-habitat.js`. Ảnh tĩnh hiện trước (`previewIsland`), mẫu tải ngầm (`fetchIsland`), rồi mới đổi sang cảnh sống.
+- Chọn Pet bằng cột trái (`resident-rail.js`). Chạm Pet trên đảo không đổi lựa chọn. Vật trong trò nhỏ vẫn nhận chạm.
+- Luật chăm sóc cũng là `tend()` trong `farm.js`: `meal`, `evolveFeed`, `stroke`, `brush`, `bath`, `ball`, `feast`, `work`, `gather`, `travel`, `return`, `hatch`, `breed`, `gild`, `mastery`, `awaken`.
+
+## Mẫu Pet
+- `makePet` trong `pets.js` là cửa vào duy nhất, rồi chọn nhóm mẫu: `island-pets.js`, `dragon.js`, `guardians.js`, `pet-prism.js` (ngũ sắc, cỡ lớn ở `pet-titans.js`). Mặt và lông dùng chung ở `pet-look.js`, nhịp cử động ở `pet-motion.js`.
+- Dáng theo cấp nằm ở `pet-evolution.js`. Bậc dáng 10 là đã thức tỉnh.
+- Đảo có 5 cấp. Địa hình ở `pet-islands.js`, cấp 3 trở lên thêm `island-ranks.js`, `island-grand.js`, `island-realm.js`, cấp 5 có rồng ở `island-dragon.js`.
+- Build dựng sẵn mẫu Pet và đảo bằng chính mã này (`scripts/pack-models.mjs`), nên không cần xuất tay.
+
+## Dữ liệu và luật
+- Mã Pet từ 1 đến 42 là vĩnh viễn, `0` là không có. Tên lấy từ ô đồ 32 trong `closet.js` qua `pet-names.js`.
+- `farm.hatched` Pet đã có, `farm.fed` điểm trưởng thành, `farm.awakened`, `farm.mastery`, `farm.homes` ca làm theo đảo, `farm.trip` chuyến đi, `farm.layout` công trình. Đảo của từng loài ở `habitats` trong `farm-numbers.js`.
+- Phẩm, trứng, kỹ năng ở `pet-traits.js`. Trứng bí ẩn trả bằng vàng, nên ví và vườn phải đi cùng nhau khi trộn bản lưu (`eggsMoved`).
+
+## Dễ sai
+- Thêm loài mới cần: tên ở `closet.js`, `pet-traits.js`, `habitats`, mẫu, giọng ở `scripts/sound/pets.py`, ảnh `node scripts/portrait-atlas.mjs`.
+- Đổi địa hình thì chạy `node scripts/island-atlas.mjs`, nếu không ảnh bản đồ lệch với cảnh thật.
+- Xem cả hai đường vẽ: có WebGL và không có WebGL.
+
+## Kiểm thử
+`node --test tests/pets.test.mjs tests/pet-care.test.mjs tests/pet-islands.test.mjs tests/companions.test.mjs`. Giao diện: `npm run build:github && npm run test:ui:islands`.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `public/clay-looks.js` | Chất liệu đá, cỏ, đất vẽ bằng shader | `stuffs` `stuffLook` `soilLook` `taps` `castLight` |
+| `public/clay.js` | Khối mềm có màu theo đỉnh để dựng cảnh đảo | `grade` `place` `tilt` `clayLook` `clay` |
+| `public/cloud-map.js` | Bản đồ bốn đảo và đường nối | `skyRoute` `mountMap` |
+| `public/companion.js` | Lợi ích khi Pet theo giúp ở vườn, đảo, bể cá | `companionPath` `companionMeal` |
+| `public/dragon.js` | Mẫu các loài rồng | `dragonModel` |
+| `public/guardians.js` | Mẫu các loài hộ vệ, linh thú | `guardian` |
+| `public/hatch-egg.js` | Hình trứng của từng loài | `hatchEgg` |
+| `public/home-goal.js` | Mục tiêu dành ngọc xây nhà riêng cho Pet | `houseShare` `freeSlot` `homeGoal` `pinHome` `dropHome` |
+| `public/island-companion.js` | Đổi phụ kiện của Pet trên đảo | `changeCharm` |
+| `public/island-dragon.js` | Rồng quấn cung điện ở đảo cấp 5 | `dragonVertex` `dragonFragment` `dragonSkin` |
+| `public/island-fx.js` | Hiệu ứng động của đảo | `islandEffects` |
+| `public/island-games.js` | Luật trò nhỏ và tính cách Pet | `outings` `characters` `personality` `outing` |
+| `public/island-grand.js` | Đảo con và khối lớn quanh đảo cấp cao | `islets` `grand` |
+| `public/island-map.css` | Bản đồ đảo, tổ ấp, sơ đồ xây |  |
+| `public/island-pets.js` | Các loài thêm cho bốn đảo | `fin` `islandPet` |
+| `public/island-ranks.js` | Trang trí đảo từ cấp 3 | `yardZ` `flourish` |
+| `public/island-realm.js` | Bậc thềm, cung điện, thác; `groundAt` cho biết độ cao mặt đất | `terraces` `groundAt` `footOf` `palaceZ` `falls` `realm` |
+| `public/island-travel.js` | Người, chim, vật bay quanh đảo và lá chắn | `airborne` `travelVertex` `travelFragment` `travellers` `shield` |
+| `public/meal-plan.js` | Chia món cho cả đảo sao cho nhiều Pet được ăn nhất | `shareMeals` |
+| `public/mystery-egg.js` | Luật trứng bí ẩn: tỉ lệ, giá, quà; máy chủ dùng để tính tiền | `mystery` `oddsOf` `unmet` `rollEgg` `eggsLeft` `giftTaken` `missionsDone` `giftReady` `reachesEggs` `eggBill` `eggSpend` `eggsMoved` |
+| `public/mystery-panel.js` | Giao diện mua và mở trứng bí ẩn | `mysteryCard` `mysteryGuide` `mysteryRow` `eggStage` |
+| `public/mystery.css` | Trứng bí ẩn |  |
+| `public/outing-scene.js` | Trò nhỏ trên đảo: bắt bướm, mò ngọc, tìm mật, nối sao | `outingScene` |
+| `public/park.js` | Công trình người chơi xây trên đảo | `park` |
+| `public/pet-aura.js` | Hào quang của Pet phẩm cao nhất | `five` `auraTime` `opal` `petAura` |
+| `public/pet-care.js` | Bảng chăm sóc: món ăn, đói no, thân thiết, nhận ca làm | `updateClaim` `shardReward` `foodGain` `holdNote` `bondGoal` `hungerTag` `dishes` `careTab` `mealSheet` `careCard` |
+| `public/pet-evolution.js` | Đổi dáng theo cấp và lúc thức tỉnh | `petGrowth` `regalia` `stardust` |
+| `public/pet-gallery.js` | Ảnh chân dung Pet trong danh sách | `portraitSize` `gallery` |
+| `public/pet-glossary.js` | Sổ giải thích Đảo Pet và tin nâng đảo | `spell` `glossary` `placeLegend` `wordPlaces` `islandSheet` `islandNews` |
+| `public/pet-habitat.js` ~1200 | Cảnh 3D một hòn đảo: `habitatScene`, camera, Pet đi lại, chụp ảnh, chế độ xây | `fetchIsland` `previewIsland` `habitatScene` |
+| `public/pet-islands.js` ~500 | Dựng địa hình bốn đảo theo cấp | `wobble` `shoreArt` `islandSpan` `islandFile` `islandModel` `buildIsland` |
+| `public/pet-look.js` | Mặt, lông, chất liệu dùng chung cho mọi loài | `ink` `tube` `arc` `smile` `blush` `whiskers` `gaze` `velvet` `plush` `satin` |
+| `public/pet-motion.js` | Nhịp thở, nhảy, chớp mắt chung | `flick` `temper` `stretch` |
+| `public/pet-names.js` | Tên loài theo mã Pet | `petNames` |
+| `public/pet-prism.js` ~500 | Mẫu Pet ngũ sắc | `prismScale` `prismPet` |
+| `public/pet-rest.js` | Tư thế nghỉ và mẫu dựng sẵn của Pet | `petFile` `petForms` `measure` `rest` `restingPet` `requestPet` `petReady` `petModelOf` |
+| `public/pet-titans.js` ~400 | Pet ngũ sắc cỡ lớn | `titanLooks` `titanReach` `titan` |
+| `public/pet-traits.js` | Phẩm, trứng, kỹ năng, món ruột, phụ kiện, di truyền của từng loài | `traits` `petDiet` `eggs` `petGrades` `hatching` `parentsNeeded` `petGrade` `talent` `petSkill` `skillRoles` `inherited` `accessories` `bonds` `equippedCharm` |
+| `public/pet-trials.js` | Thử thách tích lũy để ấp trứng hiếm | `trialProgress` |
+| `public/pets.js` ~500 | Cửa vào của mọi mẫu Pet: `makePet`, cử động, khung hình, câu nói | `petGrowth` `petFrame` `petBounds` `animatePet` `petAction` `makePet` `petLine` |
+| `public/resident-rail.js` | Cột chọn Pet bên trái, cập nhật mà không mất chỗ cuộn | `updateCare` `flagResident` `revealResident` `alignResidents` |
+| `public/terrain-preview.js` | Vẽ ảnh đảo trong worker khi không dùng cảnh sống | `landscape` |
+| `public/terrain-view.js` | Khung nhìn, góc và mức phóng của đảo; chọn ảnh nền chờ | `minIslandZoom` `minIslandPitch` `terrainPadding` `terrainWindow` `panDelta` `islandFrame` `islandShots` `islandPicture` `wideScene` |
+| `scripts/archipelago.py` | Blender: ảnh bản đồ và nhà ấp |  |
+| `scripts/island-atlas.mjs` | Vẽ lại ảnh đảo theo cấp, chạy sau khi đổi địa hình |  |
+| `scripts/portrait-atlas.mjs` | Vẽ lại ảnh chân dung Pet |  |
+| `scripts/sky_studio.py` | Blender: khối mẫu của bộ đảo mây |  |
+| `tests/archipelago.test.mjs` | Đảo Pet: ánh kim, ghép đôi, dời công trình |  |
+| `tests/companions.test.mjs` | Kỹ năng cuối và lợi ích của Pet theo giúp |  |
+| `tests/island-life.test.mjs` | EXP và thưởng khi sống trên đảo |  |
+| `tests/island-paths.test.mjs` | Ca làm, cư dân, sticker, hàng chậu |  |
+| `tests/mystery-egg.test.mjs` | Trứng bí ẩn |  |
+| `tests/pet-care.test.mjs` | Đói no và chăm sóc |  |
+| `tests/pet-islands.test.mjs` | Địa hình và cư dân các đảo |  |
+| `tests/pet-rig.test.mjs` | Khung xương Pet |  |
+| `tests/pets.test.mjs` | Mẫu mọi loài, chạy khi phát hành |  |
+<!-- hết tệp -->
