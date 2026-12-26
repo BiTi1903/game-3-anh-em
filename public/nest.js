@@ -3,7 +3,7 @@ import {gameDate} from './clock.js';
 import {photoURL,releasePhoto} from './photo-export.js';
 import {petNames} from './pet-names.js';
 import {items,levels,jobs,nestPay,openings} from './nest-data.js';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf,cams} from './nest-rules.js';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js';
 import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js';
 import {ranks,rankOpen} from './nest-vip.js';
 import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js';
@@ -13,7 +13,7 @@ import {effectsOf,demoOf,soundOf} from './nest-acts.js';
 import {nestScene} from './nest-scene.js';
 import {outings,outingHTML} from './nest-outing.js';
 import {canRide,canAct,rides} from './nest-play.js';
-import {airWords,partOf,skyOf} from './nest-weather.js';
+import {openSky,partOf} from './nest-weather.js';
 import {neighbourhood} from './nest-neighbours.js';
 import {guide as guideOf,guideHTML} from './nest-guide.js';
 import {cover,painted,sips} from './nest-loading.js';
@@ -151,8 +151,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const lot=lotOf(level),v=scene.view,edit=mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // With a piece in hand only two ways to look stay out. The rest folds away.
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(scene.goal.pitch>1.4)+'"'):'',
-   rest=(lot.floors>1&&(!free()||ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+(edit||free()?'':b('sky','Trời và mùa: '+airWords(scene.sky),icon(view.skyFace(scene.sky))))+
-    (edit?'':b('cam','Camera '+camNames[state.look.cam]+'. Đổi góc nhìn',icon({free:'cam',back:'chase',top:'top'}[state.look.cam]))+(user.farm?.hatched?.length?b('pets',state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+state.look.pets+'"'):''));
+   rest=(lot.floors>1&&(!free()||ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
+    (edit?'':b('cam',camera()==='back'?'Camera tự xoay theo hướng đi. Về góc tổng quát':'Camera góc tổng quát. Cho tự xoay theo hướng đi',icon('chase'),' aria-pressed="'+(camera()==='back')+'"')+(user.farm?.hatched?.length?b('pets',state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+state.look.pets+'"'):''));
   fill(find('.nsSide'),held?turns+b('views',open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+open+'"')+(open?rest:''):rest+turns)
  }
  function dock(){
@@ -266,9 +266,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const pack=()=>state.look.pets?(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)})):[];
  // Where the camera starts on a walk. A phone held upright sees less to the sides.
  // Then on the road and in the air.
- const walkViews={free:[9.5,11,.62,13,24,.5],back:[7.4,8.6,.46,10,17,.42],top:[14,16.5,1.2,18,28,1.1]},camNames={free:'tự do',back:'theo sau lưng',top:'từ trên cao'};
+ const walkViews={free:[9.5,11,.62,13,24,.5],back:[7.4,8.6,.46,10,17,.42]},camera=()=>state.look.cam;
  function walkView(ride=rides[scene.playing?.it.id]){
-  const kind=state.look.cam,[across,tall,pitch,road,air,down]=walkViews[kind],h=scene.hero;scene.cam=kind;
+  const kind=camera(),[across,tall,pitch,road,air,down]=walkViews[kind],h=scene.hero;scene.cam=kind;
   Object.assign(scene.goal,{dist:ride?ride.fly?air:road:wide()?across:tall,pitch:ride?.fly?down:pitch});
   if(kind==='back'&&h){const to=(scene.playing?.yaw??h.yaw)+Math.PI-scene.goal.yaw;scene.goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
  }
@@ -323,7 +323,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  function enterMine(){
   outing.cut();trial=null;ctx={kind:'mine'};level=state.level;past=[];ahead=[];home=decode(state.plan,{level,own:state.own,paid:state.skins});last=picture();unsaved=false;
-  scene.view.f=0;onFloor=0;scene.set({walls:['cut','full','low'].includes(state.look.walls)?state.look.walls:'cut'});scene.load(home,level);scene.setAir(state.look,{now:true,calm:false});
+  scene.view.f=0;onFloor=0;scene.set({walls:['cut','full','low'].includes(state.look.walls)?state.look.walls:'cut'});scene.load(home,level);scene.setAir(openSky(),{now:true,calm:false});
   scene.leave();count();scene.frameAll({yaw:.62,now:true});setMode('walk')
  }
 
@@ -723,7 +723,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,scene.view.walls,ctx.kind!=='mine'),sky:()=>view.heaven(demo?.air||scene.air,scene.sky),help:()=>view.help(ctx.kind!=='guest'),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,free()?null:scene.sky,ctx.kind!=='mine'),help:()=>view.help(ctx.kind!=='guest'),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
@@ -828,7 +828,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85)||way.open)return;
    way.take(null);rememberFriend(id);shut();outing.cut();level=nest.level;home=next;ctx={kind:'guest',id,name:who,score:nest.score};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
-   scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(skyOf(nest),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');
+   scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(openSky(),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');
    way.step(.92);await scene.prepare(rest);if(!alive)return;await way.done();tone('bloom')
   }catch(e){way.close();if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
@@ -857,7 +857,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   shut();trial=null;past=[];ahead=[];onFloor=0;unsaved=false;level=n.level;
   if(n.id){rememberFriend(n.id);ctx={kind:'guest',id:n.id,name:n.who,score:n.nest.score};home=decode(n.nest.plan,{level})}
   else{ctx={kind:'mine'};level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins})}
-  last=picture();scene.walkOn(n,home,level);scene.setAir(n.id?skyOf(n.nest):state.look,{calm:false});count();
+  last=picture();scene.walkOn(n,home,level);scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!');nextDoor()
  }
 
@@ -877,14 +877,14 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const actions={
   back,shut(){shut();tone('close')},undo:()=>jump(past,ahead),redo:()=>jump(ahead,past),
   grow(){drop();openSheet('grow');tone('homes')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();guests='vip';openSheet('orders');tone('mail')},
-  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ctx.i,true)},extras(){openSheet('extras');tone('more')},sky(){openSheet('sky');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
+  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(scene.view.f+1),
   walls(){const list=['cut','full','low'],next=list[(list.indexOf(scene.view.walls)+1)%3];scene.set({walls:next});if(mine()){state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   cam(){
-   const next=cams[(cams.indexOf(state.look.cam)+1)%cams.length];state.look.cam=next;remember();walkView();tone('zoom');side();
-   toast({free:'Góc nhìn tự do: camera đi cùng bạn, hướng nhìn do bạn xoay.',back:'Camera theo sau lưng và quay theo hướng bạn đi.',top:'Nhìn từ trên cao xuống, dễ thấy cả sân.'}[next])
+   const back=camera()!=='back';state.look.cam=back?'back':'free';remember();walkView();if(!back)scene.goal.yaw=scene.near(.62);tone('zoom');side();
+   toast(back?'Camera tự xoay theo hướng bạn đi.':'Về góc tổng quát.')
   },
   pets(){
    const on=state.look.pets=!state.look.pets;remember();scene.pets(pack());const h=scene.hero;
@@ -962,10 +962,6 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
     if(off||k==='o'&&usable(d.skin))untry();else{tryOn(d.skin);if(!trial&&mode==='paint'&&usable(d.skin))toast(k==='f'?'Sàn ở đây đang là mẫu này rồi. Chạm chỗ khác để lát.':'Tường ở đây đang là mẫu này rồi. Chạm chỗ khác để dán.')}
    }
    drawer();return
-  }
-  for(const key of ['hour','sky','season'])if(d[key]){
-   const look={...(demo?.air||scene.air),[key]:d[key]},rain=['mua','giong'].includes(scene.sky.sky);if(demo?.air)demo.air=look;scene.setAir(look);if(mine()){Object.assign(state.look,{hour:look.hour,sky:look.sky,season:look.season});keep()}
-   if(rain&&scene.sky.sky==='nang')scene.rainbow();tone('preview');skyline();side();openSheet('sky');return
   }
   if(d.keep!==undefined){
    const i=Number(d.keep),old=state.saves[i];if(old&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chắc chưa?';return}

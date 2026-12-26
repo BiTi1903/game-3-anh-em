@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {besides,neighbourhood,rowOf} from '../public/nest-neighbours.js';
-import {crossing,planks} from '../public/nest-street.js';
+import * as T from '../public/three.module.min.js';
+import {crossing,planks,street,joined} from '../public/nest-street.js';
+import {packs,decode,lotOf} from '../public/nest-rules.js';
+import {paints} from '../public/nest-paint.js';
 
 const people=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'Bạn '+i}));
 
@@ -43,4 +46,34 @@ test('Two homes of any size share one bridge, seen from both sides',()=>{
   const mid=(go.from+go.to)/2;assert.ok(planks(go,mid,go.z)>.4);assert.ok(planks(go,go.from,go.z)<.1);assert.ok(planks(go,go.to,go.z)<.1);
   assert.equal(planks(go,0,go.z),null);assert.equal(planks(go,mid,go.z+2),null)
  }
+});
+
+test('The homes beside are looked at like the own one: roof, walls and floor',async()=>{
+ globalThis.requestAnimationFrame??=fn=>setTimeout(fn,0);
+ globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(_,k)=>k==='createImageData'||k==='getImageData'?(w,h)=>({data:new Uint8ClampedArray((w||1)*(h||1)*4)}):()=>({addColorStop(){}}),set:()=>true})})};
+ const world=new T.Group(),two=decode(packs.at(-1).plan,{level:15}),one=decode(packs[0].plan,{level:3});let drawn=0;
+ const lane=street({world,extras:new T.Group(),low:true,cpu:true,paint:paints(true),level:()=>6,changed(){},redraw(){drawn++}});
+ const shown=i=>lane.list[i].far.children.filter(o=>o.visible).map(o=>o.name),has=(i,q)=>shown(i).some(k=>k.startsWith(q)),still=async()=>{for(let was=-1;was!==drawn;){was=drawn;await new Promise(r=>setTimeout(r,250))}};
+ lane.view({out:true,walls:'cut',f:0,face:[1,1]});
+ await lane.set([{side:1,key:'a',name:'A',home:two,level:15},{side:-1,key:'b',name:'B',home:one,level:3}]);
+ for(const i of [0,1]){assert.ok(has(i,'roof0'));assert.ok(has(i,'walls0full'));assert.ok(!has(i,'in,'),'nothing is drawn under a roof')}
+ for(const [v,walls] of [[{walls:'cut',face:[1,1]},'walls0cut1,1'],[{walls:'cut',face:[-1,1]},'walls0cut-1,1'],[{walls:'low',face:[1,1]},'walls0low'],[{walls:'full',face:[1,1]},'walls0full']]){
+  lane.view({out:false,f:0,...v});await still();
+  for(const i of [0,1]){assert.ok(!has(i,'roof'));assert.deepEqual(shown(i).filter(k=>k.startsWith('walls')),[walls]);assert.ok(has(i,'floor0'));assert.ok(has(i,'in,'),'furniture stands in the open rooms')}
+ }
+ // A home without a second floor keeps showing its ground floor.
+ lane.view({out:false,f:1,walls:'cut',face:[1,1]});await still();
+ assert.deepEqual(shown(1).filter(k=>k.startsWith('walls')),['walls0cut1,1']);
+ const tall=two.floors.slice(0,lotOf(15).floors).filter((q,f)=>f<2&&(q.walls.size||q.tiles.size)).length;assert.deepEqual(shown(0).filter(k=>k.startsWith('walls')),tall>1?['walls0full','walls1cut1,1']:['walls0cut1,1']);
+ lane.view({out:true,f:0,walls:'cut',face:[1,1]});await still();assert.ok(has(0,'roof0')&&has(1,'roof0'))
+});
+
+test('Lamps and roofs of homes side by side share one map without mixing',()=>{
+ const tile=(x,z,w,d,rows,v)=>{const data=new Uint8Array(w*2*d*2*rows*4);for(let i=0;i<data.length;i++)data[i]=i%4===3?200:v+Math.floor(i/(w*2*d*2*4));const map=new T.DataTexture(data,w*2,d*2*rows);return {map,rows,box:{x,z,w,d}}};
+ const own=tile(-3,-2,6,4,1,10);assert.equal(joined([own]),own);
+ const all=joined([own,tile(5,-3.5,4,4,2,50),tile(-9,0,4,2,1,90)]),{map:{image},box,rows}=all;
+ assert.deepEqual([box,rows,image.width,image.height],[{x:-9,z:-3.5,w:18,d:5.5},2,36,22]);
+ const at=(x,z,f)=>{const k=((f*11+Math.floor((z-box.z)*2))*36+Math.floor((x-box.x)*2))*4;return [image.data[k],image.data[k+3]]};
+ assert.deepEqual(at(0,0,0),[10,200]);assert.deepEqual(at(0,0,1),[10,200],'the air above the last floor belongs to it');
+ assert.deepEqual([at(6,-3,0),at(6,-3,1),at(-8,1,0),at(4,0,0),at(-8,-3,1)],[[50,200],[51,200],[90,200],[0,255],[0,255]])
 });

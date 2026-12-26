@@ -1,4 +1,4 @@
-import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js';
+import {airWords,nextSky} from './nest-weather.js';
 import {ic} from './art.js';
 import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
 import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js';
@@ -313,15 +313,10 @@ export function thanks(job,stars,pay,gift,{skin,opened,next,kept}={}){
  const news=opened?.length?'<p class="nsNote"><b>'+opened.map(n=>ranks[n].name).join(', ')+'</b> vừa tới. Xem ở mục Khách quý nhé!</p>':next!==undefined?'<p class="nsNote">Khách kế tiếp đang chờ: <b>'+jobs[next].name+'</b>.</p>':stars<3?'<p class="nsNote">Muốn thêm sao, quay lại đơn này lúc nào cũng được'+(kept?', căn phòng vẫn còn đó':'')+'.</p>':'';
  return sheet(job.name,'<div class="nsThanks">'+petFace(job.who)+starRow(stars)+'<p>'+(stars>2?'Đẹp hơn cả trong mơ! Cảm ơn bạn nhiều lắm!':stars>1?'Em thích lắm! Cảm ơn bạn nhé!':'Có phòng mới rồi! Cảm ơn bạn!')+'</p><p class="nsPay">'+(pay.gold?gold(pay.gold)+' <b>+'+pay.xp+' EXP</b>':'Lần này không có thêm sao mới nên chưa có thưởng.')+'</p>'+gifts+news+'</div>','<button data-do="snap">'+icon('camera')+'Chụp ảnh</button><button class="go" data-do="leaveJob">Về nhà</button>')
 }
-export const skyFace=at=>at.sky==='nang'?{toi:'toi',chieu:'chieu'}[partOf(at.t)]||'nang':at.sky;
-// Time, weather and season. 'Tự động' follows the clock that all homes share.
-const picks=(kind,names,now)=>'<div class="nsPick" data-many="'+Object.keys(names).length+'">'+Object.entries(names).map(([k,t])=>'<button data-'+kind+'="'+k+'" aria-pressed="'+(k===now)+'">'+icon(k)+(kind==='season'?t.replace('Mùa ','').replace(/^./,c=>c.toUpperCase()):t.replace('Trời ','').replace(/^./,c=>c.toUpperCase()))+'</button>').join('')+'</div>';
-export const heaven=(look,at)=>sheet('Trời và mùa','<p class="nsNow">'+icon(skyFace(at))+'<span><b>'+airWords(at)+'</b>'+(look.sky==='auto'?'Trời đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.':'Bạn đã chọn cố định kiểu trời này.')+'</span></p>'+
- '<h3>Thời điểm</h3>'+picks('hour',hourNames,look.hour)+'<h3>Thời tiết</h3>'+picks('sky',skyNames,look.sky)+'<h3>Mùa</h3>'+picks('season',seasonNames,look.season)+
- '<p class="nsNote">Để Tự động thì ngày đêm, mưa nắng và bốn mùa tự trôi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời sáng để dễ nhìn.</p>');
-export const extras=(state,look,guest)=>sheet('Thêm',
+export const extras=(state,air,guest)=>sheet('Thêm',
+ (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
- '<div class="nsLinks"><button data-do="sky">'+icon('nang')+'Trời và mùa</button><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ '<div class="nsLinks"><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay, đổi màu, phóng to thu nhỏ, đặt đồ nhỏ lên bàn, treo tranh lên tường.'],
@@ -332,7 +327,7 @@ export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
- ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự đổi. Bấm nút trời để chọn theo ý mình.'],
+ ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại hướng dẫn từng bước</button>':'');
 export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">'+(q?'Chưa có nhà nào của người tên này.':'Chưa có ai xây nhà. Rủ bạn mở Tổ Ấm rồi quay lại nhé.')+'</p>';

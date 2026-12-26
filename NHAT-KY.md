@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: hết đen người, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem
+
+Chủ game nhắn: "Thời tiết ko được chỉnh, mặc định thay đổi", "Xem giao diện người đen thui nè có đúng ko", "Camera 1 góc là người đi tới đâu tự xoay theo hướng đó, 1 góc là góc tổng quát cũ", "Khi ấn xem mái, tường...các nút bên trái á, thì các nhà khác cũng vậy".
+
+- **Người đen thui là lỗi ánh sáng**: nhân vật và pet dùng chất liệu khác đồ trong nhà nên không nhận ánh sáng trời và ánh đèn. Nay người và pet sáng theo trời, ấm lên khi đứng gần đèn, và không bao giờ tối hẳn. Trời giông cũng sáng hơn một chút.
+- **Thời tiết**: bỏ nút Trời và mùa ở bên trái và trong mục Thêm. Giờ, trời và mùa tự đổi theo đồng hồ, mọi nhà giống nhau. Nhà từng chọn trời riêng cũng trở lại tự đổi. Mục Thêm chỉ ghi trời lúc này và bao lâu nữa thì đổi. Lúc trang trí, xây nhà và chụp phòng khách vẫn dùng ánh sáng rõ như trước.
+- **Camera** còn hai góc: tự xoay theo hướng đi, và góc tổng quát cũ. Bỏ góc nhìn từ trên cao. Tự kéo tay thì camera nhường 0,9 giây, đứng lại 1,4 giây thì thôi xoay.
+- **Nhà bên cạnh** theo các nút bên trái: mở hay đậy mái, tường cắt, thấp hay đủ, và tầng đang xem. Mở mái thì thấy đồ trong nhà bạn, đèn nhà bạn sáng buổi tối, tuyết không rơi vào trong. Nhà ít tầng hơn thì giữ tầng cao nhất của nhà đó. Máy yếu chỉ vẽ những món lớn.
+- Hướng dẫn bớt bước Trời và mùa, còn 20 bước. Không có con số mới nào về giá, thưởng hay mốc mở.
+- `tests/nest-street.test.mjs` thêm bài cho nhà bên cạnh và bản đồ đèn chung. `check-nest.mjs` đổi bài thời tiết và camera theo cách mới.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: đổi tường theo mảng, camera theo hướng đi, tắt bật pet, màn hình tải
 
 Chủ game nhắn: "Thêm tắt bật pet theo ở tổ ấm", "Thêm góc nhìn camera hướng di chuyển người chơi, và tối ưu góc nhìn, hướng hiện tại", "Vào tổ ẩm bị khựng thì chuyển sang giao diện loading đi", "chỉnh lại cơ chế [đổi tường] cho đúng. Từng mảng, cả phòng...".

@@ -17,7 +17,7 @@ export const chapters={
   {title:'Chào mừng tới Tổ Ấm',say:()=>'Đây là nhà riêng của bạn. Làm theo từng bước ngắn là biết đi lại, đặt đồ, xây nhà và làm đơn khách.',go:'Bắt đầu',place:'walk'},
   {title:'Đi lại',say:q=>q.mouse?'Bấm vào sàn hoặc sân để đi tới đó. Phím mũi tên cũng được.':'Chạm vào sàn hoặc sân để đi tới đó.',place:'walk',free,finger:'walk',done:(q,was)=>far(q,was)>.9},
   {title:'Xoay và phóng to',say:q=>q.mouse?'Kéo chuột để xoay quanh nhà. Lăn chuột để phóng to, thu nhỏ.':'Kéo một ngón để xoay quanh nhà. Chụm hai ngón để phóng to, thu nhỏ.',place:'walk',free,finger:'drag',done:(q,was)=>Math.abs(q.yaw-was.yaw)>.3||Math.abs(q.pitch-was.pitch)>.25||Math.abs(q.dist/was.dist-1)>.15},
-  {title:'Đổi góc nhìn',say:()=>'Bấm nút này để camera đi theo sau lưng, nhìn từ trên cao, hoặc để bạn tự xoay.',place:'walk',at:'.nsSide [data-do=cam]'},
+  {title:'Đổi góc nhìn',say:()=>'Bấm nút này để camera tự xoay theo hướng bạn đi. Bấm lần nữa để về góc tổng quát.',place:'walk',at:'.nsSide [data-do=cam]'},
   {title:'Dùng đồ trong nhà',say:()=>'Chạm ghế để ngồi, giường để nằm, đèn để bật tắt. Chạm một món thử nhé.',place:'walk',free,finger:'use',rest:1300,done:(q,was)=>q.using||q.changes!==was.changes},
   {title:'Trang trí',say:()=>'Đồ đạc nằm ở đây. Bấm Trang trí để mở.',at:'.nsDock [data-mode=deco]',done:q=>q.mode==='deco'},
   {title:'Chọn một món',say:()=>'Chạm món này. Nó hiện ngay trong nhà để bạn xem thử, chưa mất vàng.',place:'shop',at:q=>q.card,done:q=>q.held},
@@ -31,8 +31,7 @@ export const chapters={
   {title:'Đơn khách là nhiệm vụ',say:()=>'Làm đơn để có vàng, EXP và quà. Bấm Đơn khách xem ai đang chờ.',place:'walk',at:'.nsDock [data-mode=jobs]',done:q=>q.sheet==='orders'},
   {title:'Cách làm nhiệm vụ',say:()=>'Bấm Nhận, đặt đủ đồ khách cần vào phòng, rồi bấm Giao phòng. Đồ được mượn, không mất vàng. Mỗi đơn mới được '+money(nestPay.jobGold)+' vàng, '+nestPay.job+' EXP, mỗi sao thêm '+money(nestPay.starGold)+' vàng.',place:'orders',at:'.nsJobs li'},
   {title:'Lên cấp nhà',say:()=>'Trái tim là điểm ấm cúng, thêm đồ thì điểm tăng. Đủ điểm và vàng, bấm vào đây để có đất rộng hơn, thêm tầng và thêm xe.',place:'walk',at:'.nsHome'},
-  {title:'Trời và mùa',say:()=>'Ngày đêm, mưa nắng, bốn mùa tự đổi. Bấm nút này khi muốn chọn trời theo ý mình.',place:'walk',at:'.nsSide [data-do=sky]'},
-  {title:'Ra sân chơi',say:()=>'Mua xe, xích đu, hồ bơi trong Trang trí. Lại gần thì hiện nút để lái hoặc chơi. Có nhà bạn bè ở cạnh thì hai bên sân có cầu đi sang.',place:'walk'},
+  {title:'Ra sân chơi',say:()=>'Ngày đêm, mưa nắng, bốn mùa tự đổi. Mua xe, xích đu, hồ bơi trong Trang trí. Lại gần thì hiện nút để lái hoặc chơi. Có nhà bạn bè ở cạnh thì hai bên sân có cầu đi sang.',place:'walk'},
   {title:'Trò chuyện',say:()=>'Nhắn cho mọi người ngay trong Tổ Ấm bằng nút này.',place:'walk',at:'.nsTalk button',skip:q=>!q.talk},
   {title:'Xong rồi!',say:()=>'Giờ nhà là của bạn. Muốn xem lại, bấm dấu ba chấm rồi chọn Cách chơi.',go:'Vào chơi',place:'walk'}
  ],

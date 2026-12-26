@@ -3,9 +3,9 @@ import {items} from './nest-data.js';
 import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
-import {buildIsland,buildFloor,buildWalls,buildRoof,freeGroup} from './nest-build.js';
-import {roomsOf,lotOf,groundAt} from './nest-rules.js';
-import {leafy} from './nest-sky.js';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js';
+import {roomsOf,lotOf,groundAt,cell,edge} from './nest-rules.js';
+import {leafy,roofPicture} from './nest-sky.js';
 import {sips} from './nest-loading.js';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
@@ -65,43 +65,108 @@ function gather(yard){
   out.setIndex(index);return new T.Mesh(out,mat)
  })
 }
-// A neighbour's home from outside: walls, roofs and what stands in the yard. It
-// grows inside `out` piece by piece, so that the player who is walking here
-// never stops. `gone` says that nobody needs it any more.
-async function house(out,{home,level},{low,cpu,paint,rest,gone}){
- const lot=lotOf(level),options={low,paint},put=o=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});out.add(o);return rest()},rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
- await put(buildIsland(home,level,options));
- for(let f=0;f<lot.floors&&!gone();f++){
-  if(f&&home.floors[f].tiles.size)await put(buildFloor(home,f,options));if(gone())return;
-  if(home.floors[f].walls.size)await put(buildWalls(home,f,rooms[f],{tall:()=>true,...options}));if(gone())return;
-  await put(buildRoof(home,f,rooms[f],options))
+// The lamps of a home and its roofs, each painted into a small map from above.
+export const mapBox=lot=>({x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2});
+// Joins the maps of homes that stand side by side. Where no home stands there is
+// no lamp, no shadow and open sky; above its last floor a home repeats that one.
+// tiles: [{map,box,rows}], the first one is always the home in the middle.
+export function joined(tiles){
+ if(tiles.length<2)return tiles[0];
+ const x=Math.min(...tiles.map(t=>t.box.x)),z=Math.min(...tiles.map(t=>t.box.z)),w=Math.max(...tiles.map(t=>t.box.x+t.box.w))-x,d=Math.max(...tiles.map(t=>t.box.z+t.box.d))-z,rows=Math.max(...tiles.map(t=>t.rows)),
+  first=tiles[0].map,per=first.image.width/tiles[0].box.w,W=Math.round(w*per),D=Math.round(d*per),data=new Uint8Array(W*D*rows*4);
+ for(let i=3;i<data.length;i+=4)data[i]=255;
+ for(const {map:{image},box,rows:own} of tiles){
+  const long=image.width*4,deep=image.height/own,i=Math.round((box.x-x)*per),j=Math.round((box.z-z)*per);
+  for(let f=0;f<rows;f++)for(let n=0;n<deep;n++){const at=(Math.min(f,own-1)*deep+n)*long;data.set(image.data.subarray(at,at+long),((f*D+j+n)*W+i)*4)}
  }
- if(cpu||gone())return;
- const yard=new T.Group(),list=home.items.filter(it=>it.f<lot.floors&&'fr'.includes(items[it.id].kind)&&!rooms[it.f]?.at(it.x,it.z)?.inside).sort((a,b)=>{const p=items[a.id],q=items[b.id];return q.w*q.d*q.h-p.w*p.d*p.h}).slice(0,low?14:46);
- for(const it of list){
-  const g=model(it.id,it.c,.75);await rest();if(gone())return;if(g.wait)continue;
-  const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
-  b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
- }
- for(const piece of gather(yard)){const mesh=piece();await put(mesh);if(gone())return}
+ const map=new T.DataTexture(data,W,D*rows);map.magFilter=first.magFilter;map.minFilter=first.minFilter;map.needsUpdate=true;return {map,box:{x,z,w,d},rows}
 }
-export function street({world,extras,low,cpu,paint,level,changed}){
- let list=[],seen='',round=0,shown=true;
- function clear(){for(const n of list){freeGroup(n.group);if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen='';round++}
+// A neighbour's home. It is looked at in the same way as the home in the middle:
+// with its roof, or without it down to one floor, and with the same walls cut
+// away. Each piece is made when a view first needs it, a little at a time, so
+// that the player who is walking here never stops.
+function house(out,{home,level},{low,cpu,paint}){
+ const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
+  top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
+ // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
+ const most=cpu?{in:12,out:6}:low?{in:18,out:14}:{in:90,out:46},size=it=>{const q=items[it.id];return q.w*q.d*q.h};
+ for(const it of home.items.filter(it=>it.f<lot.floors).sort((a,b)=>size(b)-size(a))){
+  const q=items[it.id],where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';if(where==='out'&&!'fr'.includes(q.kind)||!most[where])continue;most[where]--;
+  let lid=it.f+1,key='';while(lid<lot.floors&&!home.floors[lid].tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))lid++;
+  const wall=q.kind==='w'?wallOf(home,it):null;
+  if(wall)key=[wall.d,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
+  key=[where,it.f,lid,key].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
+ }
+ async function furnish(list,rest,gone){
+  const yard=new T.Group(),all=new T.Group();
+  for(const it of list){
+   const g=model(it.id,it.c,.75);await rest();if(gone())return null;if(g.wait)continue;
+   const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
+   b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
+  }
+  for(const piece of gather(yard)){all.add(piece());await rest();if(gone()){freeGroup(all);return null}}
+  return all
+ }
+ // What this view shows: the building first, then what stands in it.
+ function wanted(v){
+  const f=v.out?lot.floors-1:Math.min(v.f,top),build=[['island',()=>buildIsland(home,level,options)]],rule=tallRule(rooms[f],v.walls,v.face);
+  for(let g=0;g<=f;g++){
+   const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+v.face:v.walls;
+   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,options)]);
+   if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
+   if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms[g],options)])
+  }
+  return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}
+ }
+ const put=(key,o,on)=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o)};
+ let whole=false;
+ return {
+  maps:null,
+  paintMaps(){const box=mapBox(lot);this.maps={rows:lot.floors,box,lamp:lampPicture(home,lot.floors,box,0),roof:roofPicture(home,lot.floors,box,rooms)}},
+  // Until the new pieces are ready the old ones stay. False when nobody waits any more.
+  async show(v,{rest,gone,seen}){
+   const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
+   for(const [key,make] of build)if(!made.has(key)){put(key,make(),!whole);await rest();if(gone())return false}
+   whole=true;for(const [key,o] of made)o.visible=names.has(key);
+   // A few cut walls are kept for a camera that turns back.
+   const spare=[...made.keys()].filter(key=>key.startsWith('walls')&&!names.has(key));for(const key of spare.slice(0,-(low?3:9))){freeGroup(made.get(key));made.delete(key)}
+   seen();
+   for(const [key,{list}] of fill)if(!made.has(key)){const o=await furnish(list,rest,gone);if(!o)return false;put(key,o,true);seen()}
+   return true
+  },
+  end(){this.maps?.lamp.dispose();this.maps?.roof.dispose();this.maps=null}
+ }
+}
+const wallOf=(home,it)=>{const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))};
+const sides=(area,w)=>[area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),area.where.get(cell(w.x,w.z))];
+export function street({world,extras,low,cpu,paint,level,changed,redraw}){
+ let list=[],seen='',round=0,shown=true,sight=null,looked='';
+ // Brings every home to the current view. A newer call takes over.
+ async function work(){
+  const turn=++round,rest=sips(7),gone=()=>turn!==round;if(!sight)return;
+  for(const n of [...list]){
+   if(!cpu&&!n.house.maps){n.house.paintMaps();changed(shown?list:[]);await rest();if(gone())return}
+   if(!await n.house.show(sight,{rest,gone,seen:redraw}))return
+  }
+ }
+ function clear(){for(const n of list){freeGroup(n.group);n.house.end();if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen='';round++}
  return {
   // next: [{side,key,name,home,level}]
   async set(next){
    const key=next.map(n=>[n.side,n.key,n.name,n.level]).join('|')+level();if(key===seen)return;clear();seen=key;
-   const turn=round,rest=sips(7),gone=()=>turn!==round;
    // The bridges first: they are what the player looks for.
    for(const n of next){
     const c=crossing(level(),n.level,n.side),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);
     let sign=null;if(!cpu){sign=plate(n.name);sign.position.set(c.from+c.side*.5,2.15,c.z);sign.visible=shown;extras.add(sign)}
-    list.push({...n,...c,group,far,sign})
+    list.push({...n,...c,group,far,sign,house:house(far,n,{low,cpu,paint})})
    }
    changed(list);
-   for(const n of [...list]){await house(n.far,n,{low,cpu,paint,rest,gone});if(gone())return;changed(list)}
+   await work()
   },
+  // How the home in the middle is looked at: {out,walls,f,face}.
+  view(v){const key=v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:'');if(key===looked)return;looked=key;sight=v;if(list.length)work()},
+  // The maps of the homes in sight, in the world of the home in the middle.
+  maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
   clear(){if(list.length){clear();changed(list)}},
   get list(){return list},
