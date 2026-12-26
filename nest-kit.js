@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=477293ade952';
-import {clay} from './nest-sculpt.js?v=477293ade952';
+import * as T from './three.module.min.js?v=eac5bb93b082';
+import {clay} from './nest-sculpt.js?v=eac5bb93b082';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.
-const tau=Math.PI*2,looks={matte:[.86,0,0],wood:[.58,0,0],cloth:[1,0,0],gloss:[.2,0,0],metal:[.3,.9,0],glow:[.7,0,1],glass:[.05,0,0],pearl:[.22,.35,.04],ice:[.06,.12,.2],soft:[.6,0,.45],satin:[.42,.12,0]};
+const tau=Math.PI*2,looks={matte:[.86,0,0],wood:[.58,0,0],cloth:[1,0,0],gloss:[.2,0,0],metal:[.3,.9,0],glow:[.7,0,1],glass:[.05,0,0],pearl:[.22,.35,.04],ice:[.06,.12,.2],soft:[.6,0,.45],satin:[.42,.12,0],gem:[.03,.12,.13]};
 const tone=new T.Color(),v=new T.Vector3(),q=new T.Vector3(),n3=new T.Matrix3();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // A lighter (up to 1) or a darker (down to -1) neighbour of a colour.

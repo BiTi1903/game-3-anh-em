@@ -1,5 +1,5 @@
-import {unit,shotY,coverHeight,themes,seas} from './arena-config.js?v=477293ade952';
-import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=477293ade952';
+import {unit,shotY,coverHeight,themes,seas} from './arena-config.js?v=eac5bb93b082';
+import {energySprite,skyline,blasterIcon,fighterIcon,flashSprite,ink,oval} from './arcade-art.js?v=eac5bb93b082';
 
 // Coordinates in the playfield use 28 units per metre. The camera looks
 // along +X at yaw zero. Match the 3D sight line, field of view and pitch.

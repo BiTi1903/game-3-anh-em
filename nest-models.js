@@ -1,7 +1,10 @@
-import {kit,shade} from './nest-kit.js?v=477293ade952';
-import {items,tints,woods} from './nest-data.js?v=477293ade952';
-import {wonders} from './nest-wonders.js?v=477293ade952';
-import {outdoor} from './nest-outdoor.js?v=477293ade952';
+import {kit,shade} from './nest-kit.js?v=eac5bb93b082';
+import {items,tints,woods} from './nest-data.js?v=eac5bb93b082';
+import {wonders} from './nest-wonders.js?v=eac5bb93b082';
+import {outdoor} from './nest-outdoor.js?v=eac5bb93b082';
+import {cuts} from './nest-cuts.js?v=eac5bb93b082';
+import {jewels} from './nest-jewels.js?v=eac5bb93b082';
+import {scenery} from './nest-scenery.js?v=eac5bb93b082';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
@@ -348,7 +351,8 @@ function blossom(k,c,pot2,light){
  for(let i=0;i<10;i++)k.ball(Math.sin(i*2.4)*.42,.008,Math.cos(i*2.4)*.42,.025,.005,.02,c,5)
 }
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
-Object.assign(models,wonders(brushes),outdoor(brushes));
+const fine={...brushes,...cuts(brushes)};
+Object.assign(models,wonders(brushes),outdoor(brushes),jewels(fine),scenery(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 export function model(id,colour=0,quality=1){

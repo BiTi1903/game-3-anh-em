@@ -1,8 +1,9 @@
-import * as T from './three.module.min.js?v=477293ade952';
-import {items,rideSpeed} from './nest-data.js?v=477293ade952';
-import {footprint} from './nest-rules.js?v=477293ade952';
-import {kit} from './nest-kit.js?v=477293ade952';
-import {pose,stir} from './nest-motion.js?v=477293ade952';
+import * as T from './three.module.min.js?v=eac5bb93b082';
+import {items,rideSpeed} from './nest-data.js?v=eac5bb93b082';
+import {footprint} from './nest-rules.js?v=eac5bb93b082';
+import {kit} from './nest-kit.js?v=eac5bb93b082';
+import {pose,stir} from './nest-motion.js?v=eac5bb93b082';
+import {spells} from './nest-spells.js?v=eac5bb93b082';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -39,14 +40,15 @@ export const acts={
  bed_veg:act('use','Tưới rau',{arms:'pour'}),flowerbed:act('use','Tưới hoa',{arms:'pour'}),flowerround:act('use','Tưới hoa',{arms:'pour'}),greenhouse:act('use','Chăm cây',{arms:'pour'}),
  well:act('use','Múc nước',{arms:'pull'}),telescope:act('use','Ngắm sao',{arms:'look'}),sandbox:act('use','Xây lâu đài cát',{arms:'dig'}),snowman:act('use','Đắp người tuyết',{arms:'dig'}),
  fountain:act('use','Thả đồng xu',{arms:'toss'}),pond:act('use','Cho cá ăn',{arms:'toss'}),gaspump:act('use','Đổ xăng',{arms:'pour'}),mailbox:act('use','Mở thùng thư',{arms:'look'}),
- windmill:act('use','Ngắm cối xay',{arms:'wave'}),basketboat:act('soak','Chèo thuyền thúng',{at:[0,.02,-.08],row:1}),drums:act('use','Đánh trống',{arms:'drum'}),arcade:act('use','Chơi máy',{arms:'drum'}),pooltable:act('use','Chơi bida',{arms:'pull'})
+ windmill:act('use','Ngắm cối xay',{arms:'wave'}),basketboat:act('soak','Chèo thuyền thúng',{at:[0,.02,-.08],row:1}),drums:act('use','Đánh trống',{arms:'drum'}),arcade:act('use','Chơi máy',{arms:'drum'}),pooltable:act('use','Chơi bida',{arms:'pull'}),
+ ymoon:act('ride','Đu xích đu trăng',{at:[0,.52,.05],sit:'swing',on:0}),yfount:act('use','Thả xu ước nguyện',{arms:'toss'}),yfall:act('use','Cho cá chép ăn',{arms:'toss'}),yswan:act('use','Cho thiên nga ăn',{arms:'toss'}),ywish:act('use','Treo điều ước',{arms:'pull'})
 };
 export const canRide=id=>Object.hasOwn(rides,id),canAct=id=>Object.hasOwn(acts,id);
 // What the button beside a piece says.
 export function verbOf(id){
  const q=items[id],r=rides[id];
  if(r)return r.fly?'Bay thử':r.sit==='saddle'?'Cưỡi':r.sit==='push'?'Đẩy xe':r.sit==='bike'||r.sit==='kick'||r.sit==='board'?'Chạy xe':'Lái xe';
- return acts[id]?.say||(q.lie?'Nằm nghỉ':q.seat?'Ngồi':'')
+ return acts[id]?.say||spells[id]?.say||(q.lie?'Nằm nghỉ':q.seat?'Ngồi':'')
 }
 
 // ---- Arms and legs ------------------------------------------------------------
@@ -85,8 +87,14 @@ const arms={
  dig:t=>{const s=Math.sin(t*4);return {hip:both(-1.5),knee:both(2.1),arm:[-1+.3*s,-1-.3*s],out:.06,spine:.3,low:.3}},
  toss:t=>{const u=t%2.4/2.4;return {arm:[-.1,u<.25?-.6-u*6:u<.4?-2.1+(u-.25)*9:-.5],out:.14,nod:.08}},
  wave:t=>({arm:[-.1,-2.7],out:.25+.25*Math.sin(t*6),look:Math.sin(t*.6)*.3}),
- drum:t=>({arm:[-1.1+.28*Math.sin(t*11),-1.1-.28*Math.sin(t*11)],out:.12,elbow:-.35,nod:.12+.05*Math.sin(t*11)})
+ drum:t=>({arm:[-1.1+.28*Math.sin(t*11),-1.1-.28*Math.sin(t*11)],out:.12,elbow:-.35,nod:.12+.05*Math.sin(t*11)}),
+ reach:t=>({arm:[-.1,-1.35+.08*Math.sin(t*5)],out:.05,spine:.12,nod:.12}),
+ shake:t=>({arm:both(-1.25+.1*Math.sin(t*16)),out:.05,elbow:-.2,spine:.08}),
+ taste:t=>({arm:[-.1,-1.7+.2*Math.sin(t*5)],out:.02,elbow:-1.2,nod:.08*Math.sin(t*10)}),
+ hug:t=>({arm:both(-1.3),out:-.12+.03*Math.sin(t*4),elbow:-.4,spine:.14,look:.12*Math.sin(t*3)})
 };
+// One short movement of somebody who stands beside a piece.
+export const gesture=(actor,name,t)=>limbs(actor,(arms[name]||arms.reach)(t));
 
 // ---- One player outside ----------------------------------------------------------
 export function playground(host){
@@ -116,9 +124,9 @@ export function playground(host){
   if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
-  if(old.show){old.b.rotation.set(0,old.it.r*pi/180,0);delete old.b.userData.trip;stir(old.b,0)}
+  if(old.show){old.b.rotation.set(0,old.it.r*pi/180,(old.it.t||0)*pi/180);delete old.b.userData.trip;stir(old.b,0)}
   else if(old.kind==='ride'){
-   const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});
+   const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});delete it.t;
    b.rotation.set(0,it.r*pi/180,0);old.moved=Math.hypot(it.x-old.was.x,it.z-old.was.z)>.2||Math.abs(turn((it.r-old.was.r)*pi/180))>.15
   }else easing.add(old.b);
   host.shaken(true);return old

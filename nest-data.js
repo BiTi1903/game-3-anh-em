@@ -1,15 +1,18 @@
-import {numbers,table,derive} from './numbers.js?v=477293ade952';
-import {sets} from './nest-treasure.js?v=477293ade952';
-import {vipJobs,ruleNames} from './nest-vip.js?v=477293ade952';
-export {nestPay} from './nest-pay.js?v=477293ade952';
+import {numbers,table,derive} from './numbers.js?v=eac5bb93b082';
+import {sets} from './nest-treasure.js?v=eac5bb93b082';
+import {special} from './nest-special.js?v=eac5bb93b082';
+import {purse} from './shop-numbers.js?v=eac5bb93b082';
+import {vipJobs,ruleNames} from './nest-vip.js?v=eac5bb93b082';
+export {nestPay} from './nest-pay.js?v=eac5bb93b082';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
 export const cats=[
+ ...special.map(q=>[q.id,q.name,q.icon]),
  ['khach','Phòng khách'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
  ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Góc Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
-export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung'};
+export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".
@@ -316,16 +319,22 @@ road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.
 const rare=sets.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,d,h,price,comfort,kind,tags,more]=row.split('|');return [id,name,q.id,w,d,h,price,comfort,0,kind,q.style,tags,more].join('|')}));
-export const items=Object.fromEntries([...rows.trim().split('\n'),...rare].map(line=>{
+// Diamond prices, by id. Every other piece is paid for with gold.
+const stones={},fancy=special.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,d,h,price,gems,comfort,level,kind,tags,more]=row.split('|');if(gems)stones[id]=num(gems);return [id,name,q.id,w,d,h,price,comfort,level,kind,q.style,tags,more].join('|')}));
+export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy].map(line=>{
  const [id,name,cat,w,d,h,price,comfort,level,kind,style,tags,more='']=line.split('|'),extra={};
  for(const part of more.split(/[ ,]/))if(part)extra[part[0]]=part.length>1?num(part.slice(1)):1;
- return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
+ return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
   top:extra.s||0,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
 const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
-const split=keep=>Object.fromEntries(Object.entries(items).filter(([,q])=>!q.level===keep)),worth={price:['Giá',{...gold,min:1}],comfort:['Điểm ấm cúng',stars]};
+const split=keep=>Object.fromEntries(Object.entries(items).filter(([,q])=>!q.level===keep&&!q.gems)),worth={price:['Giá',{...gold,min:1}],comfort:['Điểm ấm cúng',stars]};
 table('nest.items',{area:'nest',title:'Đồ trang trí',name:i=>i.name},split(false),{...worth,level:['Mở ở cấp nhà',step]});
 table('nest.rare',{area:'nest',title:'Kho báu · Từng món',name:i=>i.name,note:'Món cuối mỗi bộ là quà. Giá của nó chỉ dùng để tính giá nâng sao.'},split(true),worth);
+const precious=Object.fromEntries(Object.entries(items).filter(([,q])=>q.gems));
+table('nest.gems',{area:'nest',title:'Đồ mua bằng kim cương',name:i=>i.name},precious,{gems:['Giá',{unit:'kim cương',min:1}],comfort:['Điểm ấm cúng',stars],level:['Mở ở cấp nhà',step]});
+// What a diamond piece is worth in gold. Its stars are paid for with gold.
+derive(()=>{for(const q of Object.values(precious))q.price=Math.round(q.gems*purse.tradeGold/purse.trade)});
 
 // Paper, paint and floors are bought once and used without limit. The number is
 // the id that a wall or a tile stores. 0 is always free.

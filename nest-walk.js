@@ -1,5 +1,6 @@
-import {items} from './nest-data.js?v=477293ade952';
-import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=477293ade952';
+import {items} from './nest-data.js?v=eac5bb93b082';
+import {gates} from './nest-special.js?v=eac5bb93b082';
+import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=eac5bb93b082';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){
@@ -18,11 +19,12 @@ export function walkways(home,level){
  }
  for(const it of home.items){
   const q=items[it.id],tall=q.h*it.s/100;
-  if(q.kind!=='f'||it.f>=rows||tall<.12&&it.id!=='pool'||it.id==='stones')continue;
-  const p=footprint(it,.06);
+  // What floats overhead stops nobody, and an arch is there to walk through.
+  if(q.kind!=='f'||it.f>=rows||tall<.12&&it.id!=='pool'||it.id==='stones'||it.y>1.9)continue;
+  const p=footprint(it,.06),gate=(gates[it.id]||0)*p.w,cos=Math.cos(p.a),sin=Math.sin(p.a);
   for(let x=it.x-p.half;x<=it.x+p.half+.2;x+=.2)for(let z=it.z-p.deep;z<=it.z+p.deep+.2;z+=.2){
    const n=id(it.f,x,z);if(n<0)continue;
-   const c=spot(n);if(covers(it,c.x,c.z,.04))shut[n]=1
+   const c=spot(n);if(covers(it,c.x,c.z,.04)&&!(gate&&Math.abs((c.x-it.x)*cos-(c.z-it.z)*sin)<gate))shut[n]=1
   }
   if(it.id==='stairs'&&it.f+1<rows){
    const [dx,dz]=stairStep(it),foot=id(it.f,it.x+dx*1.7,it.z+dz*1.7),top=id(it.f+1,it.x-dx*1.7,it.z-dz*1.7);

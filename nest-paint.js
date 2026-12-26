@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=477293ade952';
+import * as T from './three.module.min.js?v=eac5bb93b082';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
 // costs no more than an empty one and light stops at the walls.
-export const lamps={map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35}};
+export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35}};
 // Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0}};
@@ -25,6 +25,13 @@ float airOpen(){
  vec2 q=(vSpot.xz-lampBox.xy)*lampBox.zw;
  return q.x<0.||q.y<0.||q.x>1.||q.y>1.?1.:1.-step(.5,texture2D(roofMap,vec2(q.x,(f+q.y)/lampRows)).r);
 }`;
+// Cut stones flash: what a facet mirrors falls into small cells of the world
+// around it, and a few of those burn. Turn the view and other facets catch fire.
+const fireOf=`if(vSurf.x<.045){
+ vec3 fireR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix)*6.5+vSpot*.9+gemTick*.12,fireI=floor(fireR),fireF=abs(fract(fireR)-.5);
+ float fireH=fract(sin(dot(fireI,vec3(12.9898,78.233,37.719)))*43758.5453),fireS=step(.84,fireH)*smoothstep(.5,.16,max(fireF.x,max(fireF.y,fireF.z)));
+ totalEmissiveRadiance+=mix(vec3(1.),.5+.5*cos(6.2832*(fireH*9.+vec3(0.,.33,.67))),.4)*fireS*.95;
+}`;
 // `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
 // outdoors, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
 // soft contact shadows kept in the map's alpha. `night` lets the glowing parts
@@ -32,7 +39,7 @@ float airOpen(){
 export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air=''}={}){
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,glowPower:glow});
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,glowPower:glow});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}`).replace('#include <project_vertex>',`#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
@@ -41,7 +48,7 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #endif
 vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
 vec3 nestC=material.diffuseColor;
@@ -60,7 +67,7 @@ ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffus
  airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
 }`);
-  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;');
+  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;'+(material.isMeshStandardMaterial?fireOf:''));
   else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine);
   if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };

@@ -1,19 +1,21 @@
-import {airWords,nextSky} from './nest-weather.js?v=477293ade952';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=477293ade952';
-import {ic} from './art.js?v=477293ade952';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=477293ade952';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=477293ade952';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=477293ade952';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=477293ade952';
-import {sets,goals} from './nest-treasure.js?v=477293ade952';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=477293ade952';
-import {emblem} from './nest-emblem.js?v=477293ade952';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=477293ade952';
-import {picture} from './nest-guide-art.js?v=477293ade952';
-import {hasTint,hasWood} from './nest-models.js?v=477293ade952';
-import {petNames} from './pet-names.js?v=477293ade952';
-import {places} from './places.js?v=477293ade952';
-import {money,brief as short,decimal} from './format.js?v=477293ade952';
+import {airWords,nextSky} from './nest-weather.js?v=eac5bb93b082';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=eac5bb93b082';
+import {ic} from './art.js?v=eac5bb93b082';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=eac5bb93b082';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs,most} from './nest-rules.js?v=eac5bb93b082';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=eac5bb93b082';
+import {isSpecial} from './nest-spells.js?v=eac5bb93b082';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=eac5bb93b082';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=eac5bb93b082';
+import {sets,goals} from './nest-treasure.js?v=eac5bb93b082';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=eac5bb93b082';
+import {emblem} from './nest-emblem.js?v=eac5bb93b082';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=eac5bb93b082';
+import {picture} from './nest-guide-art.js?v=eac5bb93b082';
+import {hasTint,hasWood} from './nest-models.js?v=eac5bb93b082';
+import {petNames} from './pet-names.js?v=eac5bb93b082';
+import {places} from './places.js?v=eac5bb93b082';
+import {money,brief as short,decimal} from './format.js?v=eac5bb93b082';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -43,6 +45,7 @@ const paths={
  lock:'M5 10.500h14V21H5zM8 10.500V7a4 4 0 0 1 8 0v3.500',star:'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z',
  gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S9 2.500 12 7c3-4.500 5-4 5-2.500S15 7 12 7Z',
  friends:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-7 7-7s7 3 7 7M16.500 4a3.500 3.500 0 0 1 0 6.600M18 14.500c2.500.800 4 3 4 6.500',
+ free:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',find:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21',minus:'M5 12h14',plus:'M12 5v14M5 12h14',eye:'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',swap:'M4 8h14M15 4l4 4-4 4M20 16H6M9 12l-4 4 4 4',
  music:'M9 17.500V5.500l10-2v12M9 17.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0ZM19 15.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0Z',
  wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
@@ -53,9 +56,11 @@ const paths={
 };
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
 export {money};
-export const gold=n=>'<span class="nsGold">'+ic('coin')+money(n)+'</span>';
+export const gold=n=>amount(n);
 // A long sum gets a short form for narrow screens.
-export const purse=n=>n<1e6?gold(n):'<span class="nsGold">'+ic('coin')+'<span class="long">'+money(n)+'</span><span class="brief">'+short(n)+'</span></span>';
+const brieflyOf=(n,kind)=>n<1e6?amount(n,kind):'<span class="nsGold'+(kind==='gem'?' nsGem':'')+'">'+ic(kind)+'<span class="long">'+money(n)+'</span><span class="brief">'+short(n)+'</span></span>';
+// What the player has to spend. It opens the page that says how to earn more.
+export const purse=({coins,gems=0})=>'<button class="nsChip nsPurse" data-do="purse" aria-label="'+money(coins)+' vàng và '+money(gems)+' kim cương. Xem cách có thêm">'+brieflyOf(coins,'coin')+brieflyOf(gems,'gem')+'</button>';
 const starRow=(n,of=3)=>'<span class="nsStars" role="img" aria-label="'+n+' trên '+of+' sao">'+Array.from({length:of},(_,i)=>'<i class="'+(i<n?'on':'')+'">'+icon('star')+'</i>').join('')+'</span>';
 export {starRow};
 export const petFace=id=>'<i class="nsPet" style="background-position:'+(id-1)%7/.06+'% '+Math.floor((id-1)/7)/.06+'%"></i>';
@@ -77,8 +82,8 @@ const skinArt=key=>skinCells.includes(key)?'<i class="nsSwatch" style="backgroun
 const plan=i=>'<img alt="" width="420" height="300" src="art/nest-start'+i+'.webp">';
 
 // ---- Drawer -----------------------------------------------------------------
-// Kho and Kho báu come first, then the shelves used last (`recent`).
-export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?1:2,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t))]};
+// Kho, Kho báu and the two special shelves come first, then those used last (`recent`).
+export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?1:4,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t))]};
 const shelvesOf=(kind,job)=>[kind==='job'?['can','Khách cần']:['kho','Kho'],...(kind==='mine'?[['bau','Kho báu','gem']]:shopStyles.includes(job.like)?[]:[['@'+job.like,styles[job.like]]]),...cats,...shopStyles.map(k=>['@'+k,styles[k]])];
 // `ask` is a kind the guest still misses: it comes first.
 export const listOf=(tab,{state,placed,job,ask})=>
@@ -91,18 +96,25 @@ export const toolGrid=(tools,on)=>'<div class="nsKit" role="group" aria-label="D
 export const eraser=(text,can)=>'<div class="nsErase">'+icon('erase')+'<p>'+text+'</p><span><button data-do="undo"'+(can?'':' disabled')+'>'+icon('undo')+'Hoàn tác</button><button data-do="endErase">'+icon('close')+'Thoát xóa</button></span></div>';
 export function card(id,{state,placed,free,chosen}){
  const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),shut=!free&&q.level>state.level&&stock<1;
- const foot=free?'<small>Mượn</small>':stock>0?'<small class="have">Có '+stock+'</small>':shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic('coin')+money(q.price)+'</small>';
- return '<button class="nsCard'+(shut?' shut':'')+'" data-item="'+id+'" aria-pressed="'+(id===chosen)+'" aria-label="'+q.name+', '+(free?'cho mượn':stock>0?'có '+stock+' món trong kho':shut?'mở ở cấp nhà '+q.level:q.price+' vàng')+'">'+thumb(id)+'<b>'+q.name+'</b>'+foot+'</button>'
+ const foot=free?'<small>Mượn</small>':stock>0?'<small class="have">Có '+stock+'</small>':shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>',stars=state.shine[id]||0;
+ return '<button class="nsCard'+(shut?' shut':'')+(q.gems?' gem':isSpecial(id)?' fine':'')+'" data-item="'+id+'" aria-pressed="'+(id===chosen)+'" aria-label="'+q.name+', '+(free?'cho mượn':stock>0?'có '+stock+' món trong kho':shut?'mở ở cấp nhà '+q.level:priceOf(q))+(stars?', '+(stars+1)+' sao':'')+'">'+thumb(id)+(stars?'<i class="nsShine">'+icon('star').repeat(stars+1)+'</i>':'')+'<b>'+q.name+'</b>'+foot+'</button>'
+}
+// A special shelf sells for gold and for diamonds. Two buttons keep them apart, so
+// that nobody reads a price wrong. `coin` is the side in view.
+export function fineShelf(ids,{coin='coin',...s}){
+ if(s.free)return '<div class="nsCards">'+ids.map(id=>card(id,s)).join('')+'</div>';
+ const side=k=>ids.filter(id=>kindOf(items[id])===k),have=k=>side(k).filter(id=>s.state.own[id]>0).length;
+ return '<div class="nsPays" role="group" aria-label="Mua bằng gì">'+Object.entries(units).map(([k,name])=>'<button class="'+k+'" data-coin="'+k+'" aria-pressed="'+(k===coin)+'">'+ic(k)+'<span><small>Mua bằng</small><b>'+name.replace(/^./,c=>c.toUpperCase())+'</b></span><small title="Đã có">'+have(k)+'/'+side(k).length+'</small></button>').join('')+'</div><div class="nsCards">'+side(coin).map(id=>card(id,s)).join('')+'</div>'
 }
 // ---- All shelves in one sheet --------------------------------------------------
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
 const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 export function finds({query='',sieve='',kind,job,...seen}){
- const {state,placed,coins,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
+ const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
  if(!word&&!sieve)return '<div class="nsAlls">'+shelvesOf(kind,job).map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:listOf(k,{...seen,job})[0];return '<button data-tab="'+k+'">'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
  const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
-  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:mayBuy(id,state,user)&&items[id].price<=coins))));
+  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:mayBuy(id,state,user)&&canPay(items[id],user)))));
  if(!job)list.sort((a,b)=>(items[a].level>state.level)-(items[b].level>state.level)||items[a].price-items[b].price);
  return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+list.map(id=>card(id,seen)).join('')+'</div>'
 }
@@ -117,6 +129,7 @@ const words={
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
  'w:room':['Chạm một bức tường, cả phòng đổi theo.','Bấm một bức tường, cả phòng đổi theo.'],'w:out':['Chạm vào nhà, toàn bộ mặt ngoài đổi theo.','Bấm vào nhà, toàn bộ mặt ngoài đổi theo.'],'w:all':['Chạm một bức tường, mọi phòng trong nhà đổi theo.','Bấm một bức tường, mọi phòng trong nhà đổi theo.'],
  'f:one':['Chạm từng ô sàn, hoặc kéo để lát liền nhiều ô.','Bấm từng ô sàn, hoặc kéo để lát liền nhiều ô.'],'f:room':['Chạm vào sàn, cả phòng đổi theo.','Bấm vào sàn, cả phòng đổi theo.'],'f:all':['Chạm vào sàn, mọi phòng trong nhà đổi theo.','Bấm vào sàn, mọi phòng trong nhà đổi theo.'],
+loose:['Tự do: kéo lên món khác để xếp chồng. Vào Chỉnh để nghiêng, nâng cao.'],
 walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
 };
 export const hintOf=(key,mouse)=>words[key]?.[mouse?1:0]||words[key]?.[0]||'';
@@ -151,9 +164,9 @@ export function found(id,l){
 export const skinOf=key=>skins[key[0]][key.slice(1)];
 // Who gives a finish that no shop sells.
 const giver=key=>vipJobs.findIndex(j=>j.skin===key);
-const cost=(state,key,free)=>{const q=skinOf(key);return free||hasSkin(state,key)?'':q.only?'<small>'+icon('gift')+'Quà tặng</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic('coin')+money(q.price)+'</small>'};
+const cost=(state,key,free)=>{const q=skinOf(key);return free||hasSkin(state,key)?'':q.only?'<small>'+icon('gift')+'Quà tặng</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>'};
 const picked=on=>on?'<em class="nsTick">'+icon('check')+'</em>':'';
-const label=(state,key,free)=>{const q=skinOf(key);return q.name+(free||hasSkin(state,key)?'':q.only?', quà của khách quý':', '+q.price+' vàng')};
+const label=(state,key,free)=>{const q=skinOf(key);return q.name+(free||hasSkin(state,key)?'':q.only?', quà của khách quý':', '+priceOf(q))};
 export const swatches=(kind,{state,free,chosen,owned})=>'<div class="nsSwatches">'+skinCells.filter(key=>key[0]===kind&&(!owned||free||hasSkin(state,key))).map(key=>
  '<button data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free)+'">'+skinArt(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+cost(state,key,free)+'</button>').join('')+'</div>';
 export const parts=(kind,{state,free,chosen})=>'<div class="nsCards">'+buildCells.filter(key=>key[0]===kind).map(key=>'<button class="nsCard" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free)+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free)||'<small class="have">'+(freeSkin(key)?'Miễn phí':'Đã có')+'</small>')+'</button>').join('')+'</div>';
@@ -164,51 +177,54 @@ export const roofRow=on=>'<div class="nsDots" data-row="roof" role="group" aria-
 // Under the list: what is on show in the home right now, what it adds, and the
 // one step that makes it stay.
 const useWord={w:{one:'Dán mảng này',line:'Dán bức này',room:'Dán phòng này',out:'Dán mặt ngoài',all:'Dán mọi phòng'},f:{one:'Lát ô này',room:'Lát phòng này',all:'Lát mọi phòng'}};
-export const buyBar=(state,key,coins,free,trial)=>{
+export const buyBar=(state,key,user,free,trial)=>{
  const mine=free||hasSkin(state,key),shown=trial?.key===key;
  if(mine&&!shown)return '';
  const p=skinOf(key),i=giver(key),off=shown?'<button class="nsOff" data-do="untry" aria-label="Bỏ xem thử '+p.name+'" title="Bỏ xem thử">'+icon('close')+'</button>':'',
   say='<p><b>'+p.name+'</b> '+(shown?'<span class="nsLive">'+icon('eye')+'Đang xem thử'+(trial.gain>0?' · '+icon('heart')+'+'+money(trial.gain):'')+'</span>':'');
  if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[key[0]][trial.scope]+'</button></div>';
  if(p.only)return '<div class="nsBuy">'+say+' Quà của '+ranks[vipJobs[i].rank].name.toLowerCase()+', khi bạn làm xong đơn “'+vipJobs[i].name+'”.</p>'+off+'<button data-do="vip">'+icon('mail')+'Xem đơn</button></div>';
- return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">Mua một lần, dùng bao nhiêu cũng được.</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':coins<p.price?'<button disabled>Thiếu '+money(p.price-coins)+' vàng</button>':'<button class="go" data-do="buySkin">Mua '+gold(p.price)+'</button>')+'</div>'
+ return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">Mua một lần, dùng bao nhiêu cũng được.</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':lacks(p,user)?'<button data-do="purse">Thiếu '+amount(lacks(p,user),kindOf(p))+'</button>':'<button class="go" data-do="buySkin">Mua '+tag(p)+'</button>')+'</div>'
 };
 
 // ---- The piece in hand --------------------------------------------------------
 // What the panel "Chỉnh" can turn. One at a time, so that the piece stays in sight.
-export const knobs=it=>{
- const q=items[it.id],high=270-Math.round(q.h*it.s);
- return {s:{name:'Cỡ',min:50,max:180,at:it.s},...(q.kind==='w'?{}:{r:{name:'Hướng',min:0,max:355,at:it.r}}),...(q.kind==='r'||high<5?{}:{y:{name:'Độ cao',min:0,max:high,at:Math.round(it.y*100)}})}
+// `loose` opens the wider ranges of a player who places things freely.
+export const knobs=(it,loose)=>{
+ const q=items[it.id],y=Math.round(it.y*100),room=270-Math.round(q.h*it.s),high=q.kind==='w'?room:Math.max(loose?most.high*100-200:room,y),[small,big]=loose?[most.small,most.big]:[Math.min(50,it.s),Math.max(180,it.s)];
+ return {s:{name:'Cỡ',min:small,max:big,at:it.s},...(q.kind==='w'?{}:{r:{name:'Hướng',min:0,max:355,at:it.r}}),...(q.kind==='r'&&!loose||high<5?{}:{y:{name:'Độ cao',min:0,max:high,at:y}}),...(loose||it.t?{t:{name:'Nghiêng',min:-most.lean,max:most.lean,at:it.t||0}}:{})}
 };
-export const knobText=(k,v)=>k==='s'?v+'%':k==='r'?v+'°':decimal(v/100,2)+' m';
+export const knobText=(k,v)=>k==='s'?v+'%':k==='y'?decimal(v/100,2)+' m':v+'°';
 const pale=c=>((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150;
 const dots=(row,title,list,names,on,cls='')=>'<div class="nsHue"><p>'+title+' · <b>'+names[on]+'</b></p><div class="nsDots" data-row="'+row+'" role="group" aria-label="'+title+'">'+list.map((c,i)=>
  '<button data-'+row+'="'+i+'" aria-pressed="'+(on===i)+'" aria-label="'+names[i]+'"><i class="'+cls+(c===null?' plain':'')+(c===null||pale(c)?'':' deep')+'"'+(c===null?'':' style="background-color:#'+c.toString(16).padStart(6,'0')+'"')+'>'+(on===i?icon('check'):'')+'</i></button>').join('')+'</div></div>';
 // `gain` is what the home would really win with this piece, `short` what the next
 // level still misses then, `told` what just happened to it.
 // `shut` says why it cannot be bought yet, `effects` what it does in this home.
-const demoWord={lamp:['toi','Buổi tối'],sit:['sofa','Ngồi<i> thử</i>'],lie:['sofa','Nằm<i> thử</i>'],sound:['music','Nghe<i> thử</i>'],ride:['wheel','Lái<i> thử</i>'],play:['play','Chơi<i> thử</i>']};
-export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coins,part:open,room,knob,gain,short,told,stock}){
- const q=items[it.id],star=(state.shine[it.id]||0)+1,cost=q.price,low=q.name.toLowerCase();
+const demoWord={lamp:['toi','Buổi tối'],sit:['sofa','Ngồi<i> thử</i>'],lie:['sofa','Nằm<i> thử</i>'],sound:['music','Nghe<i> thử</i>'],ride:['wheel','Lái<i> thử</i>'],play:['play','Chơi<i> thử</i>'],cast:['star','Chạm<i> thử</i>']};
+export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coins,user,part:open,room,knob,gain,short,told,stock,loose}){
+ const q=items[it.id],star=(state.shine[it.id]||0)+1,lack=lacks(q,user),low=q.name.toLowerCase();
  const tool=(k,ico,text,o={})=>'<button data-tool="'+k+'"'+(o.off?' disabled':'')+(o.fold?' aria-pressed="'+(open===k)+'"':o.on!==undefined?' aria-pressed="'+o.on+'"':'')+(o.key?' title="'+text+' · phím '+o.key+'"':'')+'>'+icon(ico)+'<span>'+text+'</span></button>';
  const facts=told||(free?'Cho mượn':ghost?icon('heart')+'+'+money(gain)+' điểm'+(short>0?' · còn thiếu '+money(short):short===0?' · đủ điểm lên cấp':''):styles[q.style]+' · '+icon('heart')+Math.round(comfortOf(state,it.id))+(star>1?' · '+star+' sao':''));
  const head='<header><b>'+(ghost?'<i class="nsLive">'+icon('eye')+'Xem thử</i>':'')+q.name+'</b><small'+(told?' class="told"':'')+'>'+facts+'</small></header>';
  let more='';
  if(open==='color')more=(hasTint(it.id)?dots('tint','Màu chính',tints,tintNames,it.c%16):'')+(hasWood(it.id)?dots('wood','Màu gỗ',woods,woodNames,it.c>>4,'wood'):'');
  if(open==='size'){
-  const all=knobs(it),k=all[knob]?knob:'s',at=all[k],word=k==='s'?['Thu nhỏ','Phóng to']:k==='r'?['Xoay trái','Xoay phải']:['Hạ xuống','Nâng lên'];
+  const all=knobs(it,loose),k=all[knob]?knob:'s',at=all[k],word={s:['Thu nhỏ','Phóng to'],r:['Xoay trái','Xoay phải'],y:['Hạ xuống','Nâng lên'],t:['Nghiêng trái','Nghiêng phải']}[k];
   more='<div class="nsKnobs" role="group" aria-label="Kích thước và góc">'+Object.entries(all).map(([i,n])=>'<button data-knob="'+i+'" aria-pressed="'+(i===k)+'">'+n.name+'<b>'+knobText(i,n.at)+'</b></button>').join('')+'</div>'+
-   '<div class="nsSlide"><button data-step="-1" aria-label="'+word[0]+' một nấc">'+icon('minus')+'</button><input type="range" data-slide="'+k+'" aria-label="'+at.name+'" min="'+at.min+'" max="'+at.max+'" step="5" value="'+at.at+'" aria-valuetext="'+knobText(k,at.at)+'"><button data-step="1" aria-label="'+word[1]+' một nấc">'+icon('plus')+'</button></div>'
+   '<div class="nsSlide"><button data-step="-1" aria-label="'+word[0]+' một nấc">'+icon('minus')+'</button><input type="range" data-slide="'+k+'" aria-label="'+at.name+'" min="'+at.min+'" max="'+at.max+'" step="5" value="'+at.at+'" aria-valuetext="'+knobText(k,at.at)+'"><button data-step="1" aria-label="'+word[1]+' một nấc">'+icon('plus')+'</button></div>'+
+   // A narrow panel has no room for a fifth tool, so this one waits here.
+   (it.id==='stairs'?'':'<button class="nsLoose" data-tool="loose" aria-pressed="'+!!loose+'">'+icon('free')+'Đặt tự do</button>')
  }
- if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' cùng màu, cùng cỡ.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':gold(cost))+'</button></div>'+
-  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món.</p>'+(coins<shineCost(it.id,star)?'<button disabled>Thiếu '+money(shineCost(it.id,star)-coins)+' vàng</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
+ if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' cùng màu, cùng cỡ.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button></div>'+
+  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món'+(star>1?' và đốm vàng bay quanh':' và ánh lấp lánh')+'.</p>'+(coins<shineCost(it.id,star)?'<button data-do="purse">Thiếu '+gold(shineCost(it.id,star)-coins)+'</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
  // The effects make room for the colours or the size while those are open.
  if(ghost&&!more&&effects.length)more='<ul class="nsDoes">'+effects.map(([k,t,plus])=>'<li'+(plus?' class="plus"':'')+'>'+icon(k)+'<span>'+t+'</span></li>').join('')+'</ul>';
- if(shut)more='<p class="nsNote">'+(shut.set?'Món hiếm của bộ <b>'+shut.name+'</b> trong Kho báu.':'Mua được khi nhà lên cấp '+shut.level+', giá '+money(cost)+' vàng.')+'</p>'+more;
- else if(ghost&&(room<1||coins<cost))more='<p class="nsNote">'+(room<1?'Nhà đã đầy chỗ. Nâng cấp nhà hoặc cất bớt đồ.':'Làm đơn của khách để kiếm thêm vàng.')+'</p>'+more;
- const row='<div class="nsTools">'+(q.kind==='w'?'':tool('turn','turn','Xoay',{key:'R'}))+tool('color','drop','Màu',{fold:1,off:!hasTint(it.id)&&!hasWood(it.id)})+(it.id==='stairs'?'':tool('size','tune','Chỉnh',{fold:1}))+(ghost?demo?tool('demo',...demoWord[demo],{on:showing}):'':free?tool('copy','copy','Nhân bản'):tool('more','more','Thêm',{fold:1}))+'</div>';
+ if(shut)more='<p class="nsNote">'+(shut.set?'Món hiếm của bộ <b>'+shut.name+'</b> trong Kho báu.':'Mua được khi nhà lên cấp '+shut.level+', giá '+priceOf(q)+'.')+'</p>'+more;
+ else if(ghost&&(room<1||lack))more='<p class="nsNote">'+(room<1?'Nhà đã đầy chỗ. Nâng cấp nhà hoặc cất bớt đồ.':q.gems?'Kim cương có từ nhiệm vụ hằng ngày và quà lên cấp.':'Làm đơn của khách để kiếm thêm vàng.')+'</p>'+more;
+ const row='<div class="nsTools">'+(q.kind==='w'?'':tool('turn','turn','Xoay',{key:'R'}))+tool('color','drop','Màu',{fold:1,off:!hasTint(it.id)&&!hasWood(it.id)})+(it.id==='stairs'?'':tool('size','tune','Chỉnh',{fold:1})+tool('loose','free','Tự do',{on:!!loose}))+(ghost?demo?tool('demo',...demoWord[demo],{on:showing}):'':free?tool('copy','copy','Nhân bản'):tool('more','more','Thêm',{fold:1}))+'</div>';
  // The way out and the way on keep their places before and after buying.
- const acts='<div class="nsActs">'+(ghost?'<button data-tool="drop" title="Hủy xem thử · phím Esc">Hủy xem thử</button>'+(shut?shut.set?'<button data-set="'+shut.set+'">'+icon('gem')+'Xem cách mở</button>':'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+shut.level+'</button>':room<1?'<button data-do="grow">Xem nâng cấp</button>':coins<cost?'<button data-do="jobs">Thiếu '+money(cost-coins)+' vàng</button>':'<button class="go" data-do="buy" title="Mua · phím Enter">Mua '+gold(cost)+'</button>'):
+ const acts='<div class="nsActs">'+(ghost?'<button data-tool="drop" title="Hủy xem thử · phím Esc">Hủy xem thử</button>'+(shut?shut.set?'<button data-set="'+shut.set+'">'+icon('gem')+'Xem cách mở</button>':'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+shut.level+'</button>':room<1?'<button data-do="grow">Xem nâng cấp</button>':lack?'<button data-do="purse">Thiếu '+amount(lack,kindOf(q))+'</button>':'<button class="go'+(q.gems?' gem':'')+'" data-do="buy" title="Mua · phím Enter">Mua '+tag(q)+'</button>'):
   '<button data-tool="store" title="'+(free?'Trả lại':'Cất vào kho')+' · phím Delete">'+icon('box')+(free?'Trả lại':'Cất vào kho')+'</button><button data-tool="done" title="Xong · phím Enter">'+icon('check')+'Xong</button>')+'</div>';
  return '<section class="nsHeld" aria-label="'+q.name+'">'+head+(more?'<div class="nsMid" data-row="mid:'+open+'">'+more+'</div>':'')+row+acts+'</section>'
 }
@@ -216,6 +232,14 @@ export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coin
 // ---- Sheets -------------------------------------------------------------------
 const sheet=(title,body,foot='')=>'<header><h2>'+title+'</h2><button data-do="shut" aria-label="Đóng">'+icon('close')+'</button></header><div class="nsBody">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'');
 const bar=(now,of)=>'<span class="nsBar"><i style="width:'+Math.min(100,now/of*100)+'%"></i></span>';
+// How to earn more of both. `want` is what the piece in hand still misses.
+export function purseSheet({coins,gems,want,topup,away}){
+ const {low,high}=earned(),{give,get}=trade(),row=(kind,title,text,button)=>'<li>'+icon(kind)+'<p><b>'+title+'</b>'+text+'</p>'+button+'</li>',go=(k,t)=>away?'':'<button data-away="'+k+'">'+t+'</button>';
+ return sheet('Vàng và kim cương','<div class="nsWealth"><p class="coin">'+ic('coin')+'<b>'+money(coins)+'</b><small>vàng</small></p><p class="gem">'+ic('gem')+'<b>'+money(gems)+'</b><small>kim cương</small></p></div>'+
+  (want?'<p class="nsNote">Bạn còn thiếu <b>'+money(want.n)+' '+units[want.kind]+'</b> để có '+want.name+'.</p>':'')+
+  '<h3>Kiếm kim cương</h3><ul class="nsEarn">'+row('check','Nhiệm vụ hằng ngày','Mỗi nhiệm vụ được '+(low<high?low+' đến '+high:high)+' kim cương, ngày nào cũng có việc mới.',go('quests','Mở'))+row('up','Quà lên cấp','Cấp nhân vật càng cao, quà càng nhiều kim cương.',go('journey','Mở'))+(topup?row('plus','Nạp thêm','Nhận kim cương ngay.',go('topup','Nạp')):'')+'</ul>'+
+  '<h3>Kiếm vàng</h3><ul class="nsEarn">'+row('mail','Đơn của khách','Mỗi đơn mới được '+money(nestPay.jobGold)+' vàng, thêm '+money(nestPay.starGold)+' vàng mỗi sao.',away?'':'<button data-do="jobs">Mở</button>')+row('swap','Đổi kim cương',money(give)+' kim cương đổi được '+money(get)+' vàng.',go('wallet','Đổi'))+'</ul>')
+}
 // `homes` says for each home how cosy it is and how many pieces stand in it.
 export function start(homes){
  return '<div class="nsStart"><h2>Chọn ngôi nhà đầu tiên</h2><p>Sau này bạn đập tường, xây thêm phòng và đổi mọi thứ tùy ý.</p><div class="nsPlans" role="group" aria-label="Ba mẫu nhà">'+packs.map((p,i)=>'<button data-pack="'+i+'" aria-pressed="false">'+plan(i)+'<span><b>'+p.name+'</b><span>'+p.say+'</span><small>'+icon('heart')+money(homes[i].score)+'/'+money(levels[1].need)+' điểm lên cấp 2</small><small>'+icon('box')+'Còn '+(levels[0].room-homes[i].count)+' chỗ đặt đồ</small></span></button>').join('')+'</div></div><div class="nsChoose"><button class="go" data-do="choose" disabled>Chạm một ngôi nhà để chọn</button></div>'
@@ -270,8 +294,8 @@ function nobles(state,{user,coins,score}){
     (ready?'<button data-job="'+(k-1)+'"'+(got?'':' class="go"')+'>'+(half?'Làm tiếp':got>2?'Làm lại':got?'Thêm sao':'Nhận')+'</button>':'')+'</li>'}).join('')+'</ul></section>'
  }).join('')
 }
-const amount=(n,unit)=>money(n)+(unit==='%'?'%':'');
-const progress=q=>money(q.have)+'/'+amount(q.want,wishes[q.rule.is].unit);
+const howMuch=(n,unit)=>money(n)+(unit==='%'?'%':'');
+const progress=q=>money(q.have)+'/'+howMuch(q.want,wishes[q.rule.is].unit);
 // The row above the room: what is still missing comes first.
 // A hard order lists its wishes. An everyday one names what is missing, and shows
 // the way to more stars once the room can be handed over.
@@ -331,6 +355,8 @@ export const extras=(state,air,guest)=>sheet('Thêm',
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay, đổi màu, phóng to thu nhỏ, đặt đồ nhỏ lên bàn, treo tranh lên tường.'],
+ ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
+ ['free','Tự do','Lúc cầm một món, bấm Tự do để đặt đâu cũng được: xếp chồng lên nhau, xoay từng chút, nghiêng, nâng cao, phóng to gấp ba.'],
  ['gem','Kho báu','Mười bộ sưu tập hiếm. Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],

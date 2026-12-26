@@ -1,23 +1,24 @@
-import {items} from './nest-data.js?v=477293ade952';
-import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=477293ade952';
+import {items} from './nest-data.js?v=eac5bb93b082';
+import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=eac5bb93b082';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
 const snap=(v,s=step)=>Math.round(v/s)*s,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const headOf=it=>items[it.id].h*it.s/100;
-// Small things that stand on a piece travel with it.
+// What stands on a piece travels with it, and so does what stands on that.
 export function ridersOf(home,it){
- const top=it.y+items[it.id].top*it.s/100;
- return items[it.id].top?home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='t'&&Math.abs(o.y-top)<.08&&covers(it,o.x,o.z,.05)):[]
+ const out=[],next=[it],on=(o,p)=>{const kind=items[o.id].kind;return kind!=='w'&&kind!=='c'&&o.f===p.f&&o.y>p.y+.04&&o.y<p.y+headOf(p)+.12&&covers(p,o.x,o.z,.05)};
+ while(next.length){const under=next.pop();for(const o of home.items)if(o!==it&&!out.includes(o)&&on(o,under)){out.push(o);next.push(o)}}
+ return out
 }
 const place=it=>({x:it.x,z:it.z,y:it.y,r:it.r,s:it.s});
 export const spotOf=place;
 // Move the riders from where the piece was to where it is now.
 export function carry(riders,was,it){
- const turn=(it.r-was.r)*Math.PI/180,c=Math.cos(turn),n=Math.sin(turn),k=it.s/was.s,top=items[it.id].top;
+ const turn=(it.r-was.r)*Math.PI/180,c=Math.cos(turn),n=Math.sin(turn),k=it.s/was.s;
  for(const o of riders){
   const dx=(o.x-was.x)*k,dz=(o.z-was.z)*k;
-  o.x=it.x+dx*c+dz*n;o.z=it.z-dx*n+dz*c;o.r=(o.r+it.r-was.r+720)%360;o.y=it.y+top*it.s/100
+  o.x=it.x+dx*c+dz*n;o.z=it.z-dx*n+dz*c;o.r=(o.r+it.r-was.r+720)%360;o.y=it.y+(o.y-was.y)*k
  }
 }
 // A piece on the floor: a quarter-metre grid, flush with a wall or with the

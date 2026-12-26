@@ -1,13 +1,14 @@
-import {items} from './nest-data.js?v=477293ade952';
-import {footprint} from './nest-rules.js?v=477293ade952';
-import {canRide,canAct,verbOf,rides} from './nest-play.js?v=477293ade952';
-import {icon} from './nest-view.js?v=477293ade952';
-import {startOf,hornOf} from './nest-acts.js?v=477293ade952';
+import {items} from './nest-data.js?v=eac5bb93b082';
+import {footprint} from './nest-rules.js?v=eac5bb93b082';
+import {canRide,canAct,verbOf,rides} from './nest-play.js?v=eac5bb93b082';
+import {canCast} from './nest-spells.js?v=eac5bb93b082';
+import {icon} from './nest-view.js?v=eac5bb93b082';
+import {startOf,hornOf} from './nest-acts.js?v=eac5bb93b082';
 // The buttons of a stroll through the yard: one that offers the vehicle or the
 // swing beside the player, and a stick, a horn and a way to get off again.
 export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight}){
+export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,cast}){
  const near=box.querySelector('.nsNear'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,looked=0,pull=null,view=null,leaving=false;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
@@ -16,14 +17,14 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  function look(){
   const h=scene.hero;let best=null,far=1.3;
   if(h&&!h.rest&&!on()&&free())for(const it of home().items){
-   if(it.f!==h.f||!canRide(it.id)&&!canAct(it.id))continue;
+   if(it.f!==h.f||!canRide(it.id)&&!canAct(it.id)&&!canCast(it.id))continue;
    const d=gap(it,h);if(d<far){far=d;best=it}
   }
   // Nothing to play with here, but perhaps a bridge.
   if(!best&&h&&!on()&&free())best=scene.bridgeNear();
   if(best===offer&&near.hidden===!best)return;offer=best;near.hidden=!best;
   if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
-  else if(best)near.innerHTML=icon(canRide(best.id)?'wheel':'play')+'<span><b>'+verbOf(best.id)+'</b><small>'+items[best.id].name+'</small></span>'
+  else if(best)near.innerHTML=icon(canRide(best.id)?'wheel':canCast(best.id)?'star':'play')+'<span><b>'+verbOf(best.id)+'</b><small>'+items[best.id].name+'</small></span>'
  }
  function show(){
   const q=scene.playing;panel.hidden=!q;box.classList.toggle('riding',!!q);if(!q){panel.innerHTML='';return}
@@ -33,6 +34,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  }
  function use(it){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
+  if(canCast(it.id)){cast(it);return}
   if(!scene.use(it,()=>{
    near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};

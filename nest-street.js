@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=477293ade952';
-import {items} from './nest-data.js?v=477293ade952';
-import {kit} from './nest-kit.js?v=477293ade952';
-import {model} from './nest-models.js?v=477293ade952';
-import {bodyOf} from './nest-motion.js?v=477293ade952';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=477293ade952';
-import {roomsOf,lotOf,groundAt,cell,edge} from './nest-rules.js?v=477293ade952';
-import {leafy,roofPicture} from './nest-sky.js?v=477293ade952';
-import {cornerMesh} from './nest-season.js?v=477293ade952';
-import {stageOf} from './nest-finds.js?v=477293ade952';
-import {sips} from './nest-loading.js?v=477293ade952';
+import * as T from './three.module.min.js?v=eac5bb93b082';
+import {items} from './nest-data.js?v=eac5bb93b082';
+import {kit} from './nest-kit.js?v=eac5bb93b082';
+import {model} from './nest-models.js?v=eac5bb93b082';
+import {bodyOf} from './nest-motion.js?v=eac5bb93b082';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=eac5bb93b082';
+import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=eac5bb93b082';
+import {leafy,roofPicture} from './nest-sky.js?v=eac5bb93b082';
+import {cornerMesh} from './nest-season.js?v=eac5bb93b082';
+import {stageOf} from './nest-finds.js?v=eac5bb93b082';
+import {sips} from './nest-loading.js?v=eac5bb93b082';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -104,7 +104,7 @@ function house(out,{home,level,finds},{low,cpu,paint}){
   for(const it of list){
    const g=model(it.id,it.c,.75);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
-   b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
+   const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }
   for(const piece of gather(yard)){all.add(piece());await rest();if(gone()){freeGroup(all);return null}}
   return all
