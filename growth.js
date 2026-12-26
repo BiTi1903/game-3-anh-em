@@ -1,6 +1,6 @@
-import {gameDate} from './clock.js?v=b7cc013537e9';
-import {exp,gainExp} from './experience.js?v=b7cc013537e9';
-import {derive,numbers,table} from './numbers.js?v=b7cc013537e9';
+import {gameDate} from './clock.js?v=6d7e96be0085';
+import {exp,gainExp} from './experience.js?v=6d7e96be0085';
+import {derive,numbers,table} from './numbers.js?v=6d7e96be0085';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
