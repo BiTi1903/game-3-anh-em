@@ -51,11 +51,11 @@ try{
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Bé Mây',graphics:'speed',xp:100,coins:100,gems:30}));
   window.heard=[];
   const start=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...args){window.heard.push({at:performance.now(),loop:this.loop,seconds:this.buffer.duration});return start.apply(this,args)}
+  AudioBufferSourceNode.prototype.start=function(...args){const one={at:performance.now(),loop:this.loop,seconds:this.buffer.duration};window.heard.push(one);this.addEventListener('ended',()=>{one.end=performance.now()});return start.apply(this,args)}
  });
  await game.goto(home+'?may=1');
  await game.waitForSelector('#islandLoad',{state:'detached'});
- const presses=()=>game.evaluate(()=>window.heard.filter(h=>!h.loop).length);
+ const presses=()=>game.evaluate(()=>window.heard.filter(h=>!h.loop&&h.seconds<20).length);
  await game.locator('#map').click();
  await game.waitForFunction(()=>window.heard.some(h=>!h.loop&&h.seconds<.3),undefined,{timeout:8000});
  // Every kind of button, one after another: each press is heard once.
@@ -64,23 +64,40 @@ try{
  assert.equal(await presses(),before+1);
  await game.locator('[data-act=settings]').first().click();await game.waitForTimeout(250);
  assert.equal(await presses(),before+2);
- // The lobby has its waves, and they stop with the sound switch.
- await game.waitForFunction(()=>window.heard.some(h=>h.loop),undefined,{timeout:8000});
- assert.ok(asked.includes('ui')&&asked.includes('air-beach'));
+ // The lobby has its song and nothing else, and it stops with the sound switch.
+ const singing=()=>game.waitForFunction(()=>window.heard.some(h=>h.seconds>20&&!h.loop&&!h.end),undefined,{timeout:8000});
+ await singing();
+ assert.ok(asked.includes('ui')&&asked.includes('song-1'));
+ assert.ok(!asked.some(name=>name.startsWith('air-')),'no waves or weather in the lobby');
  assert.ok(!asked.includes('guard')&&!asked.includes('games'),'other places are not downloaded yet');
- await game.locator('#modal [data-act=sound]').click();await game.waitForTimeout(200);
+ await game.locator('#modal [data-act=sound]').click();await game.waitForTimeout(1500);
+ assert.ok(await game.evaluate(()=>window.heard.every(h=>h.seconds<20||h.end)));
  const muted=await presses();
  await game.locator('#modal [data-act=close],#modal .close').first().click();await game.waitForTimeout(250);
  assert.equal(await presses(),muted);
+ // A storm in Tổ Ấm is heard there and is gone right after walking out.
+ await game.locator('[data-act=settings]').first().click();await game.locator('#modal [data-act=sound]').click();
+ await game.locator('#modal [data-act=close],#modal .close').first().click();await singing();
+ await game.locator('#nest').click();await game.waitForSelector('.nest');
+ await game.evaluate(()=>{document.querySelector('.nest').dataset.sky='bao'});
+ await game.waitForFunction(()=>window.heard.some(h=>h.loop&&Math.abs(h.seconds-19)<1.6&&!h.end),undefined,{timeout:15000});
+ assert.ok(asked.includes('air-storm'));
+ // The song waits outside.
+ await game.waitForFunction(()=>window.heard.every(h=>h.seconds<20||h.loop||h.end),undefined,{timeout:2000});
+ for(let i=0;i<8&&await game.locator('.nest').count();i++){await game.evaluate(()=>window.anh3Back());await game.waitForTimeout(150)}
+ const left=await game.evaluate(()=>performance.now());
+ await game.waitForFunction(()=>window.heard.every(h=>!h.loop||h.end),undefined,{timeout:3000});await singing();
+ const quiet=await game.evaluate(()=>Math.max(...window.heard.filter(h=>h.loop).map(h=>h.end)))-left;
+ assert.ok(quiet<1600,'the storm followed for '+quiet+' ms');
  assert.deepEqual(errors,[]);
- console.log('Game: one shared press sound, waves at the lobby, silent when switched off')
+ console.log('Game: one shared press sound, the song in the lobby, the storm gone '+Math.max(0,Math.round(quiet))+' ms after leaving Tổ Ấm, silent when switched off')
  // A new player hears the buttons from the very first screen, and the lobby
  // takes over from there without a second press sound.
  const fresh=await (await browser.newContext({viewport:{width:844,height:390},serviceWorkers:'block'})).newPage();
  fresh.on('pageerror',e=>errors.push(e.message));await localRoutes(fresh);
  await fresh.addInitScript(()=>{
   window.heard=[];const start=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...args){if(!this.loop)window.heard.push(this.buffer.duration);return start.apply(this,args)}
+  AudioBufferSourceNode.prototype.start=function(...args){if(!this.loop&&this.buffer.duration<20)window.heard.push(this.buffer.duration);return start.apply(this,args)}
  });
  const count=()=>fresh.evaluate(()=>window.heard.length);
  await fresh.goto(home+'?may=1');await fresh.locator('.firstTabs [data-t="1"]').click();
