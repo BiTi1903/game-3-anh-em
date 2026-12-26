@@ -276,6 +276,17 @@
  #lobby #greenhouse{margin-right:5px}
  #lobby #fameDoor{margin-right:calc(var(--house) + 28px)}
 }
+@media(orientation:portrait) and (max-height:639px){
+ /* Play, open a room and join one share a row, so the player keeps the height. */
+ #lobby aside:has(#play[data-act=create]:not([hidden])):has(#map:not([hidden])){grid-template-columns:1.3fr 1fr .9fr}
+ #lobby aside:has(#play[data-act=create]:not([hidden])):has(#map:not([hidden]))>#goal{grid-column:1/-1}
+ #lobby aside:has(#play[data-act=create]:not([hidden])):has(#map:not([hidden]))>#party.solo{grid-column:3;order:1;padding:0;background:none}
+ #lobby aside>#party.solo .party-title{display:none}
+ #lobby aside>#party.solo :is(.actions,.joinCode){flex:1;height:100%;min-width:0}
+ #lobby aside>#party.solo .joinCode{padding:0 4px;white-space:normal;line-height:1.1;font-size:13px}
+ #lobby aside:has(#party.solo)>#map{font-size:17px}
+ #lobby aside:has(#party.solo)>#play[data-act=create]{padding:0 4px;font-size:14px}
+}
 body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 
 /* Leave the name of the game clear between the online count and both buttons. */

@@ -43,7 +43,7 @@ button,.stick,.mStick{-webkit-touch-callout:none}
 @media(pointer:coarse),(max-width:820px),(max-height:540px){
  :root{--pad:max(3.8vw,calc(var(--safe-l) + 8px),calc(var(--safe-r) + 8px))}
  #gate{padding-inline:max(12px,var(--safe-l)) max(12px,var(--safe-r))}
- #hud .sq{min-width:40px;min-height:40px}
+ #hud .sq{min-width:44px;min-height:44px}
  #hud{left:max(2%,calc(var(--safe-l) + 6px));right:max(2%,calc(var(--safe-r) + 6px));top:max(1.9%,calc(var(--notch) + 5px))}
  #battle{--ctl:clamp(80px,min(26vw,22dvh),125px);--ctl-y:max(4dvh,calc(var(--home) + 12px),var(--host-space,0px));--off-l:max(4vw,calc(var(--safe-l) + 10px));--off-r:max(4vw,calc(var(--safe-r) + 10px))}
  .largeTouch #battle{--ctl:clamp(96px,min(32vw,27dvh),151px)}
@@ -58,7 +58,7 @@ button,.stick,.mStick{-webkit-touch-callout:none}
  #battle #ammo{bottom:var(--ctl-y);font-size:14px;white-space:nowrap;padding:.55em .76em}
  #battle #feed{top:calc(var(--notch) + 55px);right:var(--off-r)}
  #maze .mHeader{top:max(2%,calc(var(--notch) + 5px));left:max(2%,var(--safe-l));right:max(2%,var(--safe-r))}
- #maze .mHeader button,#maze #mMusic{min-height:43px}
+ #maze .mHeader button,#maze #mMusic{min-height:44px}
  #maze :is(#mTask,#mFriends){left:max(2%,var(--safe-l))}
  #maze #mFriends{top:max(23%,calc(var(--notch) + 112px))}
  #maze .mStick{left:max(4vw,calc(var(--safe-l) + 10px));touch-action:none}

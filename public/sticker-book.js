@@ -1,4 +1,5 @@
 import {gardenScore} from './farm-catalog.js';
+import {money} from './format.js';
 // Stable chat keys and photo IDs. All goals are lifetime counters, never balances.
 export const firstAnimal=12;
 export const animals=[
@@ -22,5 +23,7 @@ export function stickerProgress(user,a){
  const raw=a.field==='seen'?[...(tank?.seen||[]),...(tank?.fish||[]).map(f=>f.id),...(tank?.reserve||[]).map(f=>f.id)]:a.field==='harvests'?gardenScore(user?.farm):user?.farm?.[a.field];
  const count=Array.isArray(raw)?new Set(raw).size:Number.isSafeInteger(raw)?Math.max(0,raw):0;
  const value=Math.min(count,a.goal);
- return {open:value>=a.goal,label:a.task+' · '+value+'/'+a.goal}
+ // A long goal reads as a share on the narrow card. The full count is in `detail`.
+ return {open:value>=a.goal,value,goal:a.goal,label:a.task+' · '+(a.goal>999?Math.floor(100*value/a.goal)+'%':value+'/'+a.goal),
+  detail:a.task+' '+money(value)+'/'+money(a.goal)}
 }

@@ -37,3 +37,8 @@
  #prizes.newDoors[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
  .newDoors :is(.prizeHeader,.prizeList){grid-column:1/-1}
 }
+.newDoors .prizeList>div>div{flex:1;min-width:0}
+.newDoors .prizeList button{flex:none;min-height:44px;padding:0 12px;font-size:15px}
+.newDoors .prizeList svg{width:1em;height:1em}
+.newDoors .prizeList .waiting{border-style:dashed;background:#fff9eb}
+.newDoors .prizeList .waiting small{color:#8a3d12}

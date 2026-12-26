@@ -63,7 +63,7 @@ export function farmGarden(app){
   const tool=(op,icon,label,off=false,cls='',badge='')=>button(op,glyph(icon)+'<span>'+label+'</span><b'+(badge?'':' hidden')+'>'+badge+'</b>',0,off,cls);
   const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',!ui.f.plots.includes(null)):'')+
    (fast?tool('waterAll','water','Tưới hết',true)+tool('collect','collect','Thu nhanh',true,'gold'):'')+
-   (level>=10?tool('replant','swap','Tự gieo',false,ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt'):'')+
+   (level>=10?tool('replant','swap','Tự gieo',false,ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
    tool('boostMenu','boost','Tăng tốc',false,'boostBtn',boostTotal||'');
   const goal=gardenGoal(count);
   const beds='<div class="weather" aria-hidden="true"></div><div class="flight'+(stops?'':' meadow')+'"><div class="grove" tabindex="0" aria-label="Các tầng mây">'+rows.join('')+'</div>'+stops+'</div>';

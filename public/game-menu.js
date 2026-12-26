@@ -1,7 +1,7 @@
 import {symbol} from './symbols.js';
 import {turnMs} from './turn-clock.js';
 import {places} from './places.js';
-import {isNear,isOpen,openLevel} from './journey.js';
+import {featureOf,isNear,isOpen,openLevel} from './journey.js';
 import {arenaMaps,bloomMapIds} from './arena-config.js';
 import {boards} from './fame-rules.js';
 const pictures={
@@ -43,9 +43,10 @@ function aimGuide(user){
 export function gameMenu(act,others,offline,user={}){
  let tips='',hidden=0;
  const card=(action,label,note,key=action)=>{
-  if(!isOpen(user,action)){
-   if(!isNear(user,action)){hidden++;return ''}
-   return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
+  const door=featureOf(action);
+  if(!isOpen(user,door)){
+   if(!isNear(user,door)){hidden++;return ''}
+   return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(door)+'</small></span>','light lockedGame')
   }
   tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+(action==='map'?aimGuide(user):guides[action])+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')

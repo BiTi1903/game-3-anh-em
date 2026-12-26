@@ -2,7 +2,7 @@
 
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
 
-Đối chiếu tới commit `3b38c44`.
+Đối chiếu tới commit `5ea62fe`.
 
 ## Luồng chính
 - Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `lobby-isles.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
@@ -20,6 +20,8 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Sao, hạt hiếm, phần ăn nằm trong `user.farm`. Ngọc nằm trong `user.aquarium`. Vàng và EXP nằm ở `user`.
 
 ## Dễ sai
+- Có hai điều kiện cho một tính năng: cấp nhân vật (`journey.js`) và điểm vườn hay Pet, cá (`door-needs.js`). Báo mở phải hỏi `doorNeed`, đừng chỉ xem cấp.
+- Tin ở `#toast.compact` (lên cấp, xong mục tiêu) đang hiện thì `.farmNotice` của lần hái không hiện, để mỗi lúc chỉ có một dòng.
 - Máy chủ phát lại đúng từng thao tác bằng chính các tệp luật này. Luật mới phải cho cùng kết quả với cùng giờ và cùng thứ tự. Không dùng `Math.random()` hay `Date.now()` trong luật, dùng `drawFor(user)` và tham số `now`.
 - Không đổi thứ tự cây, công thức, đơn hàng, loài Pet: bản lưu giữ số thứ tự.
 - Thao tác `feed`, `feedOne`, `snack`, `treat` đã bỏ, chỉ còn để phát lại nhật ký của máy cũ.
@@ -34,6 +36,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
+| `public/door-needs.js` | Tính năng đã mở theo cấp còn thiếu gì mới dùng được: điểm vườn, Pet cấp 2, cá cấp 2. Hộp quà lên cấp và chỗ dẫn tới cùng đọc | `doorPoints` `doorNeed` |
 | `public/farm-actions.js` | Các thao tác đổi bản lưu (`execute`, `runBatch`) và điều người chơi thấy, nghe sau đó | `farmActions` |
 | `public/farm-art.js` | Icon và hình từ các tấm ảnh ghép của nông trại | `farmIcon` `gleam` `aura` `art` `emblem` `outingMark` |
 | `public/farm-catalog.js` | Bảng cây, công thức, tầng, mốc mở, điểm vườn, hạt hiếm. Không đổi thứ tự hàng | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `rareEffort` `scoreRule` `oldScores` `gardenScore` `scoreLimit` và 1 tên khác |

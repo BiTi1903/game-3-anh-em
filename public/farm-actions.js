@@ -201,7 +201,8 @@ export function farmActions(app){
    if(before.harvests<gates.crate&&ui.f.harvests>=gates.crate&&open('cargo'))opened.push('Tàu mây · Gửi hàng lấy ngọc cá');
    if(before.harvests<gates.terrace&&ui.f.harvests>=gates.terrace)opened.push('Nâng cấp tầng');
    if(opened.length)reward('Vừa mở khóa',opened.join(' · '),farmIcon(0));
-   else notice('Đã hái '+(ui.f.log.harvests-(before.log.day===ui.f.log.day?before.log.harvests:0))+' ô · +'+points(ui.f.harvests-before.harvests)+' điểm vườn')
+   // The news of a new level already stands on top, and one line at a time is enough.
+   else if(!document.querySelector('#toast')?.matches('.compact.show'))notice('Đã hái '+(ui.f.log.harvests-(before.log.day===ui.f.log.day?before.log.harvests:0))+' ô · +'+points(ui.f.harvests-before.harvests)+' điểm vườn')
   }
  }
  return {batches,runBatch,execute};

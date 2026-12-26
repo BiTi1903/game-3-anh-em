@@ -2,7 +2,7 @@
 
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
 
-Đối chiếu tới commit `2db79a9`.
+Đối chiếu tới commit `5ea62fe`.
 
 ## Mẫu nhân vật
 - `studio()` trong `models.js` là hộp dụng cụ của một cảnh 3D: vật liệu, khối, chữ, bộ nhớ đệm. Nó ghép các phần `model-*.js` vào `kit`, phần sau dùng được đồ của phần trước. Mọi cảnh 3D trong game đều có một `studio` và phải gọi `dispose`.
@@ -24,6 +24,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - Mục tiêu ở sảnh là `goals` trong `journey.js`, `doorOf` cho biết bấm vào thì mở màn nào, `spotOf` cho biết tới đúng chỗ nào trong màn đó (`arrive()` của `pet-farm.js`, `spot` của `fish.js`).
 
 ## Dễ sai
+- Hộp quà lên cấp (`showDoors` trong `lobby-progress.js`) cho mỗi tính năng một nút riêng, mục dùng được ngay đứng trước. Sảnh Danh Vọng mở cùng lúc với `ranks`, mọi lối vào hỏi `featureOf('fame')`.
 - EXP mỗi lần lưu có trần (`cheat` trong `battle-rewards.js`). Thưởng lớn hơn trần làm máy chủ từ chối bản lưu.
 - Đổi mẫu nhân vật ảnh hưởng ảnh nhỏ quần áo, chân dung và worker, nên phải chạy lại script vẽ ảnh.
 

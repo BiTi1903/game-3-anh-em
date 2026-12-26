@@ -575,7 +575,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   function pause(){
    if(g.state!=='playing')return;
    g.state='paused';
-   curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
+   curtain('<div class="gdTalk"></div><h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
   }
   // Something new gets a word before the match: a garden or a way to
   // play. New foes are shown earlier, while the team is chosen.

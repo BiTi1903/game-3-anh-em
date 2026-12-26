@@ -7,6 +7,7 @@ import {goldPerExp,colorPay,colorReward} from '../public/battle-rewards.js';
 import {mergeProgress} from '../public/save-merge.js';
 import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
 import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint} from '../public/journey.js';
+import {doorNeed,doorPoints} from '../public/door-needs.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -39,7 +40,18 @@ test('Doors open by level and never by the day; older profiles keep everything',
  const old=player({hero:1,name:'Cũ',xp:0});
  for(const [,keys] of ladder)for(const k of keys)assert.ok(isOpen(old,k));
  assert.equal(journeyHint(old),'');assert.deepEqual(openGoals(old),[]);
- assert.equal(featureOf('soloPhoto'),'camera');assert.equal(featureOf('settings'),'')
+ assert.equal(featureOf('soloPhoto'),'camera');assert.equal(featureOf('settings'),'');
+ assert.equal(featureOf('fame'),'ranks')
+});
+test('An open door still says what is missing',()=>{
+ const fresh=player();
+ assert.match(doorNeed(fresh,'press'),/điểm vườn/);
+ assert.match(doorNeed({...fresh,farm:{harvests:5000,hatched:[1],fed:{}}},'trips'),/Pet cấp 2/);
+ assert.match(doorNeed(fresh,'breed'),/0\/2/);
+ assert.equal(doorNeed(fresh,'colorFind'),'');
+ assert.equal(doorNeed({...fresh,farm:{harvests:5000,hatched:[],fed:{}}},'press'),'');
+ assert.equal(doorPoints({harvests:0,pressBuilt:true},'press')<=doorPoints({harvests:0},'press'),true);
+ assert.match(doorNeed({...fresh,farm:{harvests:5000,hatched:[],fed:{}}},'build'),/Pet đầu tiên/)
 });
 test('Each goal pays once, survives a reload and waits for its door',()=>{
  let u=fresh();const now=1000;

@@ -9,7 +9,7 @@
 }
 #maze .mHeader [data-m=exit]{margin-right:auto}
 #maze .mHeader [data-act=invite]{background:#0f8186;color:#fff}
-#maze .mHeader :is(#mMusic,#gameChatToggle){position:relative;inset:auto;width:43px;height:43px;padding:0}
+#maze .mHeader :is(#mMusic,#gameChatToggle){position:relative;inset:auto;width:44px;height:44px;padding:0}
 #maze .mHeader #mMusic[aria-pressed=false]{color:#a7c7dd}
 #maze .mHeader #gameChatToggle{background:#aaf3f5;color:#143859}
 #maze .mHeader #gameChatToggle[aria-expanded=true]{background:#ffe79e}
@@ -23,12 +23,12 @@
 #maze .mStick i{background:#dffaf7;border:2px solid #dffffb}
 @media(max-width:640px){
  #maze .mHeader{gap:4px}
- #maze .mHeader button{padding:0;width:41px;min-height:41px}
+ #maze .mHeader button{padding:0;width:44px;min-height:44px}
  #maze .mHeader button span{display:none}
  #maze .mHeader #mTime{min-width:0;font-size:16px;padding-inline:10px}
 }
 @media(max-width:440px){
- #maze .mHeader #mTime{left:49px;transform:none}
+ #maze .mHeader #mTime{left:52px;transform:none}
 }
 #mTask b{margin-right:.32em}#mTask span{margin-left:.2em;color:#feefb5}
 #mFriends{left:2%;top:max(22%,8.63em);display:grid;justify-items:start;gap:.39em;pointer-events:none}

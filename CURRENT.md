@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `d701382`.
+Đối chiếu tới commit `5ea62fe`.
 
 ## Đang chạy
 
@@ -19,7 +19,7 @@ Không có việc nào dở dang.
 
 ## Lỗi và giới hạn đã biết
 
-- Rà giao diện trên bản `84ef876` thấy một số cửa báo mở theo cấp trước khi đủ điểm vườn, Danh Vọng có hai điều kiện vào khác nhau. Ở 320 × 568 nhân vật sảnh bị thu nhỏ khi hiện mục tiêu. Cần xử lý riêng các mục này.
+- Thời trang ở chế độ nét cao trên GPU giả lập còn một khung 250 đến 300 ms khi mở lần đầu. Chưa biết trên điện thoại thật.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -28,6 +28,7 @@ Không có việc nào dở dang.
 
 Những điều này không kiểm tra được trong máy ảo, nên đừng ghi là đã chạy tốt:
 
+- Bàn phím điện thoại thật khi đặt lại mật khẩu và khi nhắn tin trong trận nằm ngang.
 - Điện thoại thật, nhất là Safari và iPhone. Cài cập nhật APK từ 3.5.0 lên 3.5.1 trên Android thật.
 - Thấy nhau trong Tổ Ấm trên điện thoại thật và mạng di động.
 - Trận nhiều người bằng nhiều máy thật, thoại trong phòng.
@@ -46,6 +47,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Sửa giao diện theo bản review: quà lên cấp, chat trong trận, sảnh máy nhỏ, Sổ Pet, số cám, vùng chạm.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
 - Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.

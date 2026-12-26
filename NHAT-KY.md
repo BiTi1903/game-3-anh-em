@@ -14,6 +14,15 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Vẽ lại ba cổng sảnh và các đảo sau cổng Đảo Kỳ Bí. Màn dọc vẫn có chỗ cho Danh Vọng. Bốn sảnh có tranh riêng sau nhân vật và bục 3D, nút chọn bằng ảnh và bảng Top 10 dễ đọc hơn.
 - Phong bì báo số thư chưa đọc, lọc thư trước khi phân trang. Tách thông báo chạy ngang khỏi thư, huy hiệu và biên nhận. Chạm để xem, đóng bằng ×. Dùng mã đã xem theo thiết bị và tài khoản. Tối đa năm thông báo gần nhất trong 24 giờ. Admin có thể thu hồi từ lịch sử gửi. Không xóa dữ liệu cũ.
 - Kiểm tra lint, build Pages, 117 bài kiểm thử liên quan và các luồng Chromium về phim, xoay màn hình, Hộ Vệ, Danh Vọng, admin gửi thư và thông báo. Xem cả CPU và WebGL giả lập. Chưa kiểm tra bằng điện thoại thật.
+## 26/12/2026 · Sửa giao diện theo bản review 19 trang (PR 88)
+
+- Bể cá: số cám và số ngọc là hai nhãn riêng, cho ăn xong đếm đúng. Phẩm đang chọn hết thì báo và chỉ vào kho cám.
+- Quà lên cấp: mỗi tính năng có nút riêng, mục chơi được ngay đứng trước, mục còn thiếu ghi rõ thiếu gì (`door-needs.js`). Sảnh Danh Vọng mở cùng cấp với Bảng xếp hạng ở mọi lối vào.
+- Sảnh máy nhỏ dọc: Chọn trò, Tạo phòng, Nhập mã chung một hàng để nhân vật to hơn. Đặt lại mật khẩu có mục chỉ chỗ lấy mã và chia hai cột khi nằm ngang.
+- Chat trong trận khi nằm ngang mở thành một hàng câu nhanh, không che bàn. Bấm Nhắn tin mới mở khung lớn, trên khung có lượt và giờ. Vườn Hộ Vệ đưa chat vào cửa sổ Tạm dừng.
+- Sổ Pet, trang Pet, Xưởng, dụng cụ vườn, bài trên tay Tiến lên và bảng xếp hạng xếp lại cho màn ngang 568 × 320. Tên phụ ở bốn sảnh Danh Vọng lên 12 px. Các nút nhỏ lên 44 px. Tìm màu có dấu ✕ và ✓. Sticker có thanh tiến độ. Lên cấp lúc hái chỉ hiện một dòng tin.
+- Đo lại lần khựng ở Thời trang: chế độ tốc độ không có khung nào quá 60 ms, chế độ nét cao với GPU giả lập có một lần khoảng 250 đến 300 ms do dựng hình bằng CPU. Không sửa phần này.
+- Kiểm tra bằng Chromium ngang và dọc với dữ liệu mô phỏng. Chưa thử trên điện thoại thật, nhất là bàn phím che ô nhập ở iPhone và Android.
 
 ## 26/12/2026 · Đảo Bí Ẩn 3.5.1 cho Android (đẩy thẳng main, không qua PR)
 

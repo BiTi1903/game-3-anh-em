@@ -75,8 +75,10 @@ export function farmPet(app){
   const rank=shown===10?'✦ Thức tỉnh':'Cấp '+(shown+1);
   const skShown=petSkill(k,Math.min(shown+1,10),shown===10);
   const look=g=>'<button data-farm="preview" data-index="'+g+'" aria-pressed="'+(shown===g)+'" aria-label="Xem ngoại hình '+(g===10?'thức tỉnh':'cấp '+(g+1))+'">'+(g===10?'✦':g+1)+'</button>';
-  // The stage only turns pages. The words live on the sheet below it.
-  $('.petInfo').innerHTML='<button data-farm="prev" data-index="0" aria-label="Pet trước">'+glyph('back')+'</button><div class="evoCaption">'+(level&&shown!==real?'Xem thử · '+rank+' · '+gift(k,shown).name:'')+'</div>'+
+  const roles=!level?'':button('helper',away(ui.f,k)||(ui.id===k?'Đang chăm vườn':'Chọn chăm vườn'),k,ui.id===k||!idle(k))+'<button data-farm="equip" data-index="'+k+'" aria-pressed="'+(user.look[32]===k)+'">'+(user.look[32]===k?'Đang đi cùng':'Đi cùng ở sảnh')+'</button>';
+  // The stage only turns pages. The words live on the sheet below it. A phone held
+  // sideways keeps the two choices here, where no scrolling hides them.
+  $('.petInfo').innerHTML='<button data-farm="prev" data-index="0" aria-label="Pet trước">'+glyph('back')+'</button><div class="evoCaption">'+(level&&shown!==real?'Xem thử · '+rank+' · '+gift(k,shown).name:'')+'</div>'+(level&&shown===real?'<div class="petQuick">'+roles+'</div>':'')+
    '<button data-farm="next" data-index="0" aria-label="Pet tiếp theo">'+glyph('next')+'</button>';
   const eggConds=!level?('<div class="condList">'+
    (e.need?condRow('Điểm vườn '+points(Math.min(ui.f.harvests,e.need))+'/'+points(e.need),ui.f.harvests>=e.need,button('tab','Vườn ›',0)):'')+
@@ -92,8 +94,8 @@ export function farmPet(app){
   const parts=list=>list.filter(Boolean).map(part=>'<section class="petPart">'+part+'</section>').join('');
   const access=level?parts([
    careTab(ui.f,k,{level,name:names[k],asking:ui.asking}),
-   level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'')+'</div>',
-   '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools">'+button('helper',away(ui.f,k)||(ui.id===k?'Đang chăm vườn':'Chọn chăm vườn'),k,ui.id===k||!idle(k))+'<button data-farm="equip" data-index="'+k+'" aria-pressed="'+(user.look[32]===k)+'">'+(user.look[32]===k?'Đang đi cùng':'Đi cùng ở sảnh')+'</button></div>'+
+   level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"')+'</div>',
+   '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools petRole">'+roles+'</div>'+
    '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div>']):
    parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))]);
   const nextMilestone=level<start?start:level<peak?peak:10;

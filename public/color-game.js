@@ -46,7 +46,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   if(root){root.hidden=true;root.replaceChildren()}
  }
 
- function startColor(lv=1,board=1){
+ function startColor(lv=1,board=1,found=false){
   level=lv;ended=false;active=true;
   if(lv===1){colorMistakes=0;colorRunStart=clock();colorCleared=0;colorTotalSec=0;colorGold=0}
   document.querySelector('#lobby').hidden=true;
@@ -63,7 +63,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   if(board===1)deadline=clock()+seconds*1000;
   timeLeft=Math.max(0,(deadline-clock())/1000);
   const livesLabel=()=>'❤️'.repeat(Math.max(0,rule.lives-colorMistakes))+'🖤'.repeat(Math.min(rule.lives,colorMistakes));
-  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
+  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>'+(found?'<i class="hueRight" role="status" aria-label="Đúng">✓</i> ':'')+'Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
    '<div class="colorStage"><div class="colorGrid'+(user.colorAssist?' contrastGrid':'')+'" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="hueOverlay" hidden></div>';
@@ -88,7 +88,7 @@ export function bootColor({user,save,toast,tone,onBack}){
    const idx=+tile.dataset.tile;
    if(idx===odd){
     clearInterval(timer);
-    if(board<boards){tone('fx:right');startColor(level,board+1);return}
+    if(board<boards){tone('fx:right');startColor(level,board+1,true);return}
     colorCleared=level;
     colorTotalSec=Math.max(0.1,Math.round(((clock()-colorRunStart)/1000)*10)/10);
     const {xp,coins}=colorReward(level,user.colorBest);
@@ -100,12 +100,12 @@ export function bootColor({user,save,toast,tone,onBack}){
     }
     save();
     tone('hue:right',level%11);
-    startColor(level+1)
+    startColor(level+1,1,true)
    }else{
     colorMistakes++;
     const lost=level>=10?rule.missLate:rule.miss;deadline-=lost;
     tone('fx:wrong');
-    tile.classList.remove('missShake');void tile.offsetWidth;tile.classList.add('missShake');
+    tile.classList.remove('missShake');void tile.offsetWidth;tile.classList.add('missShake','missed');
     const prog=root.querySelector('.hueProg');
     if(prog)prog.textContent=livesLabel();
     if(colorMistakes>=rule.lives){loseColor(odd,'mistakes');return}

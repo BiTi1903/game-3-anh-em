@@ -73,12 +73,13 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const buttons=tabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('');
   const old=$('#modal[open] #rankSelf');
   if(!old){
-   panel('Bảng xếp hạng',scopeBar(!!board)+'<div class="rankTabs'+(board?'':' many')+'">'+buttons+
-    '</div><div id="rankSelf" role="status">Đang tải…</div><small id="rankNote">'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');return
+   panel('Bảng xếp hạng',scopeBar(!!board)+'<div id="rankSelf" role="status">Đang tải…</div><div class="rankTabs'+(board?'':' many')+'">'+buttons+
+    '</div><small id="rankNote">'+note+'</small><section id="rankRows"></section><button class="light" id="rankMore" hidden>Xem thêm</button>','ranks');return
   }
   const strip=$('.rankTabs'),known=[...strip.children].map(b=>b.dataset.val).join();
   if(known===tabs.join())for(const b of strip.children)b.className=b.dataset.val===kind?'blue':'light';
   else{strip.className='rankTabs'+(board?'':' many');strip.innerHTML=buttons}
+  strip.querySelector('.blue')?.scrollIntoView({block:'nearest',inline:'center'});
   for(const b of document.querySelectorAll('.rankScope button'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
   $('#rankNote').textContent=note
  }
@@ -112,7 +113,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    if(!offset)el.replaceChildren();
    el.removeAttribute('aria-busy');
    const self=res.self||res.rows.find(r=>r.me);
-   summary.textContent=self?'Hạng của bạn · #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng';
+   summary.textContent=title[kind]+' · '+(self?'Hạng của bạn #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng');
    el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
    if(!el.children.length)el.textContent=board?'Chưa có ai có tiến độ trên đảo này.':stageMode?'Chưa có ai vượt '+unit+'.':'Chưa có trận đấu.';
    more.hidden=res.nextOffset==null;more.textContent='Xem thêm'

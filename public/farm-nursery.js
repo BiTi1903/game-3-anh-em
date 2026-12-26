@@ -85,7 +85,7 @@ export function farmNursery(app){
   const found=ui.petFilter?'<p class="filterNote" role="status"><b>'+petFilters[ui.petFilter][0]+' · '+list.length+' bé</b>'+button('petFilter','Bỏ lọc '+glyph('close'))+'</p>':'';
   const groups=habitats.map(({name,pets},i)=>[name,list.filter(k=>homeFor(k)===i),pets.filter(owned).length,pets.length])
    .filter(([,here])=>here.length).map(([name,here,got,all])=>'<h3 class="petLand">'+name+'<small>'+(ui.petFilter?here.length+' kết quả':got+'/'+all+' bé')+'</small></h3><div class="speciesGrid">'+here.map(card).join('')+'</div>').join('');
-  return '<div class="filterHead">'+bar+found+'</div>'+(groups||'<p>'+['','Không có bé nào đang đói.','Các bé đều đang bận.','Chưa có quà nào chờ nhận.','Chưa có bé nào sắp lên cấp.'][ui.petFilter]+'</p>')
+  return '<div class="petBook"><div class="filterHead">'+bar+found+'</div><div class="petLands">'+(groups||'<p>'+['','Không có bé nào đang đói.','Các bé đều đang bận.','Chưa có quà nào chờ nhận.','Chưa có bé nào sắp lên cấp.'][ui.petFilter]+'</p>')+'</div></div>'
  }
  function expedition(){
   const trip=ui.f.trip,list=trip?[trip.id]:visibleSpecies();
