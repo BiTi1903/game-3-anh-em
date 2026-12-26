@@ -60,11 +60,14 @@ export function farmGarden(app){
   const stops=count>1?'<div class="lift" aria-label="Chọn tầng">'+arrow(1,'Lên tầng')+
    floors.slice(0,count).map((_,n)=>button('lift',n+1,n,false,'stop')).reverse().join('')+arrow(-1,'Xuống tầng')+'</div>':'';
   const boostTotal=(ui.f.boosts||[]).reduce((a,b)=>a+b,0),fast=ui.f.plots.length>=quickHarvestMin;
-  const tool=(op,icon,label,off=false,cls='',badge='')=>button(op,glyph(icon)+'<span>'+label+'</span><b'+(badge?'':' hidden')+'>'+badge+'</b>',0,off,cls);
-  const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',!ui.f.plots.includes(null)):'')+
-   (fast?tool('waterAll','water','Tưới hết',true)+tool('collect','collect','Thu nhanh',true,'gold'):'')+
-   (level>=10?tool('replant','swap','Tự gieo',false,ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
-   tool('boostMenu','boost','Tăng tốc',false,'boostBtn',boostTotal||'');
+  const tool=(op,icon,label,off='',cls='',badge='')=>{
+   const b=button(op,glyph(icon)+'<span>'+label+'</span><b'+(badge?'':' hidden')+'>'+badge+'</b>',0,false,cls);
+   return off?b.replace('<button','<button data-lock="'+off+'" aria-disabled="true"'):b
+  };
+  const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',ui.f.plots.includes(null)?'':'Chậu nào cũng có cây rồi'):'')+
+   (fast?tool('waterAll','water','Tưới hết','Chưa có cây cần tưới')+tool('collect','collect','Thu nhanh','Chưa có chậu chín','gold'):'')+
+   (level>=10?tool('replant','swap','Tự gieo','',ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
+   tool('boostMenu','boost','Tăng tốc','','boostBtn',boostTotal||'');
   const goal=gardenGoal(count);
   const beds='<div class="weather" aria-hidden="true"></div><div class="flight'+(stops?'':' meadow')+'"><div class="grove" tabindex="0" aria-label="Các tầng mây">'+rows.join('')+'</div>'+stops+'</div>';
   if(firstRun())return [beds,'<div class="gardenDock firstPlant"><div class="cropSteps" aria-label="Vụ đầu">'+

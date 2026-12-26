@@ -2,7 +2,7 @@
 
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
 
-Đối chiếu tới commit `04005c2`.
+Đối chiếu tới commit `9136df1`.
 
 ## Luồng chính
 - Giao diện là một phần của màn nông trại, cách các phần nối nhau xem [farm.md](farm.md). `farm-isles.js`: `habitatList` bản đồ bốn đảo, `zonePage` một hòn đảo, `upgradeIsland` nâng đảo. `farm-pet.js`: `showPet` hồ sơ. `farm-nursery.js`: `nursery` nhà ấp, `collection` Sổ Pet, `expedition` thám hiểm. `farm-build.js`: `construction` sơ đồ xây.
@@ -22,6 +22,7 @@
 - Phẩm, trứng, kỹ năng ở `pet-traits.js`. Trứng bí ẩn trả bằng vàng, nên ví và vườn phải đi cùng nhau khi trộn bản lưu (`eggsMoved`).
 
 ## Dễ sai
+- Tên món trên nút cho ăn chỉ dành cho trình đọc màn hình, nên không được ẩn hình món ở bất kỳ cỡ màn nào.
 - Thêm loài mới cần: tên ở `closet.js`, `pet-traits.js`, `habitats`, mẫu, giọng ở `scripts/sound/pets.py`, ảnh `node scripts/portrait-atlas.mjs`.
 - Đổi địa hình thì chạy `node scripts/island-atlas.mjs`, nếu không ảnh bản đồ lệch với cảnh thật.
 - Xem cả hai đường vẽ: có WebGL và không có WebGL.

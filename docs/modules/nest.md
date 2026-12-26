@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `48808cb`.
+Đối chiếu tới commit `9136df1`.
 
 ## Luồng chính
 - Tham số `picture` của `cover()` là đường dẫn ảnh tương đối đầy đủ. Mặc định `art/nest-house.webp`, Danh Vọng dùng `app/laurels.webp`.
@@ -45,6 +45,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
+- `.nsWho` là ảnh đại diện trong danh sách bạn, `.nsKinds` là thanh Khách quen và Khách quý. Đừng dùng chung một lớp.
 - Mọi nhà dùng chung một Durable Object tên `nest-street`. Tên, trang phục, Pet lấy từ bản lưu trên máy chủ, không lấy từ trang. Vị trí không ghi vào D1.
 - Tư thế là một dãy số, thứ tự ghi ở đầu `nest-company.js`. Đổi thứ tự hay số khớp thì bản cũ và bản mới không hiểu nhau, `usable` phải bỏ qua dãy lạ.
 - Dãy nhà (`rowOf`) xếp theo mã khi có từ 12 người trở xuống, nên hai người cạnh nhau luôn thấy nhau và cầu nối đúng bên. Đông hơn thì mỗi người có dãy riêng, có thể chỉ một bên thấy bên kia.
