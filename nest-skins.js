@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=e3a51b7bd72d';
-import {walls,floors,grounds} from './nest-data.js?v=e3a51b7bd72d';
-import {dress} from './nest-paint.js?v=e3a51b7bd72d';
-import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js?v=e3a51b7bd72d';
+import * as T from './three.module.min.js?v=7f1d1e8618df';
+import {walls,floors,grounds} from './nest-data.js?v=7f1d1e8618df';
+import {dress} from './nest-paint.js?v=7f1d1e8618df';
+import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js?v=7f1d1e8618df';
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;

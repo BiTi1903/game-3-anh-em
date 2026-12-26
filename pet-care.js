@@ -1,14 +1,14 @@
-import {serverNow} from './clock.js?v=e3a51b7bd72d';
-import {amount as resource} from './resources.js?v=e3a51b7bd72d';
-import {cropTag,unseen} from './legend.js?v=e3a51b7bd72d';
-import {art,farmIcon} from './farm-art.js?v=e3a51b7bd72d';
-import {time,timer,span,button} from './farm-controls.js?v=e3a51b7bd72d';
-import {eggName} from './discoveries.js?v=e3a51b7bd72d';
-import {glyph} from './scene-ui.js?v=e3a51b7bd72d';
-import {outings} from './island-games.js?v=e3a51b7bd72d';
-import {traits,petDiet,accessories,bonds} from './pet-traits.js?v=e3a51b7bd72d';
+import {serverNow} from './clock.js?v=7f1d1e8618df';
+import {amount as resource} from './resources.js?v=7f1d1e8618df';
+import {cropTag,unseen} from './legend.js?v=7f1d1e8618df';
+import {art,farmIcon} from './farm-art.js?v=7f1d1e8618df';
+import {time,timer,span,button} from './farm-controls.js?v=7f1d1e8618df';
+import {eggName} from './discoveries.js?v=7f1d1e8618df';
+import {glyph} from './scene-ui.js?v=7f1d1e8618df';
+import {outings} from './island-games.js?v=7f1d1e8618df';
+import {traits,petDiet,accessories,bonds} from './pet-traits.js?v=7f1d1e8618df';
 import {levels,shiftFor,homeFor,islandPrize,petWork,routes,evolutionFoodCost,seedFoodYield,bondStep,
- crops,gates,points,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay,heldFood,larderRoom} from './farm.js?v=e3a51b7bd72d';
+ crops,gates,points,pointsText,mealGain,petMeal,petStage,petPace,petFullUntil,petHunger,habitats,away,farmDay,heldFood,larderRoom} from './farm.js?v=7f1d1e8618df';
 
 function completedJobs(jobs,now){
  let count=0;

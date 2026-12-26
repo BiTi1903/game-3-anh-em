@@ -1,25 +1,25 @@
-import {releasePhoto} from './photo-export.js?v=e3a51b7bd72d';
-import {decode,hasSkin,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=e3a51b7bd72d';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=e3a51b7bd72d';
-import {ladders} from './nest-ladder.js?v=e3a51b7bd72d';
-import * as view from './nest-view.js?v=e3a51b7bd72d';
-import {icon} from './nest-view.js?v=e3a51b7bd72d';
-import {cover,painted} from './nest-loading.js?v=e3a51b7bd72d';
-import {nestKeep} from './nest-keep.js?v=e3a51b7bd72d';
-import {nestPage} from './nest-page.js?v=e3a51b7bd72d';
-import {nestDrawer} from './nest-drawer.js?v=e3a51b7bd72d';
-import {nestLessons} from './nest-lessons.js?v=e3a51b7bd72d';
-import {nestModes} from './nest-modes.js?v=e3a51b7bd72d';
-import {nestYard} from './nest-yard.js?v=e3a51b7bd72d';
-import {nestTrial} from './nest-trial.js?v=e3a51b7bd72d';
-import {nestHeld} from './nest-held.js?v=e3a51b7bd72d';
-import {nestDraft} from './nest-draft.js?v=e3a51b7bd72d';
-import {nestTouch} from './nest-touch.js?v=e3a51b7bd72d';
-import {nestSheets} from './nest-sheets.js?v=e3a51b7bd72d';
-import {nestRooms} from './nest-rooms.js?v=e3a51b7bd72d';
-import {nestVisits} from './nest-visits.js?v=e3a51b7bd72d';
-import {nestMeet} from './nest-meet.js?v=e3a51b7bd72d';
-import {nestTaps} from './nest-taps.js?v=e3a51b7bd72d';
+import {releasePhoto} from './photo-export.js?v=7f1d1e8618df';
+import {decode,hasSkin,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=7f1d1e8618df';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=7f1d1e8618df';
+import {ladders} from './nest-ladder.js?v=7f1d1e8618df';
+import * as view from './nest-view.js?v=7f1d1e8618df';
+import {icon} from './nest-view.js?v=7f1d1e8618df';
+import {cover,painted} from './nest-loading.js?v=7f1d1e8618df';
+import {nestKeep} from './nest-keep.js?v=7f1d1e8618df';
+import {nestPage} from './nest-page.js?v=7f1d1e8618df';
+import {nestDrawer} from './nest-drawer.js?v=7f1d1e8618df';
+import {nestLessons} from './nest-lessons.js?v=7f1d1e8618df';
+import {nestModes} from './nest-modes.js?v=7f1d1e8618df';
+import {nestYard} from './nest-yard.js?v=7f1d1e8618df';
+import {nestTrial} from './nest-trial.js?v=7f1d1e8618df';
+import {nestHeld} from './nest-held.js?v=7f1d1e8618df';
+import {nestDraft} from './nest-draft.js?v=7f1d1e8618df';
+import {nestTouch} from './nest-touch.js?v=7f1d1e8618df';
+import {nestSheets} from './nest-sheets.js?v=7f1d1e8618df';
+import {nestRooms} from './nest-rooms.js?v=7f1d1e8618df';
+import {nestVisits} from './nest-visits.js?v=7f1d1e8618df';
+import {nestMeet} from './nest-meet.js?v=7f1d1e8618df';
+import {nestTaps} from './nest-taps.js?v=7f1d1e8618df';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 

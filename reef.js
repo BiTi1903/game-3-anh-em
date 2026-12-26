@@ -1,17 +1,17 @@
-import {serverNow} from './clock.js?v=e3a51b7bd72d';
-import {frameGate,habitatBudget} from './scene-surface.js?v=e3a51b7bd72d';
-import {present} from './frame-meter.js?v=e3a51b7bd72d';
-import * as T from './three.module.min.js?v=e3a51b7bd72d';
-import {studio,group} from './models.js?v=e3a51b7bd72d';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=e3a51b7bd72d';
-import {frameBudget} from './frame-budget.js?v=e3a51b7bd72d';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=e3a51b7bd72d';
-import {water} from './reef-water.js?v=e3a51b7bd72d';
-import {reefTime,prismBuild} from './reef-prism.js?v=e3a51b7bd72d';
-import {reefSpells} from './reef-spells.js?v=e3a51b7bd72d';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=e3a51b7bd72d';
-import {wideScene} from './terrain-view.js?v=e3a51b7bd72d';
-import {habits,nextLeg,wish} from './reef-swim.js?v=e3a51b7bd72d';
+import {serverNow} from './clock.js?v=7f1d1e8618df';
+import {frameGate,habitatBudget} from './scene-surface.js?v=7f1d1e8618df';
+import {present} from './frame-meter.js?v=7f1d1e8618df';
+import * as T from './three.module.min.js?v=7f1d1e8618df';
+import {studio,group} from './models.js?v=7f1d1e8618df';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=7f1d1e8618df';
+import {frameBudget} from './frame-budget.js?v=7f1d1e8618df';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=7f1d1e8618df';
+import {water} from './reef-water.js?v=7f1d1e8618df';
+import {reefTime,prismBuild} from './reef-prism.js?v=7f1d1e8618df';
+import {reefSpells} from './reef-spells.js?v=7f1d1e8618df';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=7f1d1e8618df';
+import {wideScene} from './terrain-view.js?v=7f1d1e8618df';
+import {habits,nextLeg,wish} from './reef-swim.js?v=7f1d1e8618df';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){

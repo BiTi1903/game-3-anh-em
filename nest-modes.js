@@ -1,12 +1,12 @@
-import {companions,companionSpot} from './nest-companions.js?v=e3a51b7bd72d';
-import {evolution} from './player.js?v=e3a51b7bd72d';
+import {companions,companionSpot} from './nest-companions.js?v=7f1d1e8618df';
+import {evolution} from './player.js?v=7f1d1e8618df';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=e3a51b7bd72d';
-import * as view from './nest-view.js?v=e3a51b7bd72d';
-import {rides} from './nest-play.js?v=e3a51b7bd72d';
-import {openSky} from './nest-weather.js?v=e3a51b7bd72d';
-import {sips} from './nest-loading.js?v=e3a51b7bd72d';
-import {mend} from './nest-rows.js?v=e3a51b7bd72d';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=7f1d1e8618df';
+import * as view from './nest-view.js?v=7f1d1e8618df';
+import {rides} from './nest-play.js?v=7f1d1e8618df';
+import {openSky} from './nest-weather.js?v=7f1d1e8618df';
+import {sips} from './nest-loading.js?v=7f1d1e8618df';
+import {mend} from './nest-rows.js?v=7f1d1e8618df';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;

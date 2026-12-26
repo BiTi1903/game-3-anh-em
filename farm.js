@@ -1,33 +1,33 @@
 // The farm rules every screen, test and the server import. The rules themselves are in farm-rules-*.js,
 // the save in farm-save.js and the actions in farm-step*.js. This file runs one action or a whole batch.
-import {crops,gates,helping} from './farm-catalog.js?v=e3a51b7bd72d';
-import {serverNow,actionTime} from './clock.js?v=e3a51b7bd72d';
-import {recordStep} from './activity.js?v=e3a51b7bd72d';
-import {petDiet} from './pet-traits.js?v=e3a51b7bd72d';
-import {shareMeals} from './meal-plan.js?v=e3a51b7bd72d';
-import {aquarium} from './aquarium.js?v=e3a51b7bd72d';
-import {levels,habitats,grow} from './farm-numbers.js?v=e3a51b7bd72d';
-import {away,petStage,petLevel,petFullUntil} from './farm-rules-pets.js?v=e3a51b7bd72d';
-import {tiers,progress} from './farm-rules-garden.js?v=e3a51b7bd72d';
-import {storePrize} from './farm-rules-store.js?v=e3a51b7bd72d';
-import {tasks,farmDay} from './farm-rules-day.js?v=e3a51b7bd72d';
-import {gardenState,helpKey} from './farm-save.js?v=e3a51b7bd72d';
-import {applyStep} from './farm-step.js?v=e3a51b7bd72d';
-export {crops,recipes,floors,terraces,gates,gardenLevels,helping,seeding,seedPrice} from './farm-catalog.js?v=e3a51b7bd72d';
-export {eggs,parentsNeeded} from './pet-traits.js?v=e3a51b7bd72d';
+import {crops,gates,helping} from './farm-catalog.js?v=7f1d1e8618df';
+import {serverNow,actionTime} from './clock.js?v=7f1d1e8618df';
+import {recordStep} from './activity.js?v=7f1d1e8618df';
+import {petDiet} from './pet-traits.js?v=7f1d1e8618df';
+import {shareMeals} from './meal-plan.js?v=7f1d1e8618df';
+import {aquarium} from './aquarium.js?v=7f1d1e8618df';
+import {levels,habitats,grow} from './farm-numbers.js?v=7f1d1e8618df';
+import {away,petStage,petLevel,petFullUntil} from './farm-rules-pets.js?v=7f1d1e8618df';
+import {tiers,progress} from './farm-rules-garden.js?v=7f1d1e8618df';
+import {storePrize} from './farm-rules-store.js?v=7f1d1e8618df';
+import {tasks,farmDay} from './farm-rules-day.js?v=7f1d1e8618df';
+import {gardenState,helpKey} from './farm-save.js?v=7f1d1e8618df';
+import {applyStep} from './farm-step.js?v=7f1d1e8618df';
+export {crops,recipes,floors,terraces,gates,gardenLevels,helping,seeding,seedPrice} from './farm-catalog.js?v=7f1d1e8618df';
+export {eggs,parentsNeeded} from './pet-traits.js?v=7f1d1e8618df';
 export {requests,freight,speedups,foodTrades,levels,routes,habitats,store,oven,press,trade,perkMinutes,grow,research,rare,perks,growth,friendship,work,mastery,
- builds} from './farm-numbers.js?v=e3a51b7bd72d';
+ builds} from './farm-numbers.js?v=7f1d1e8618df';
 export {awakenCost,awakenCrops,bondStep,abilities,petLevel,evolutionFoodCost,mealGain,petMeal,petHunger,petFullUntil,petStage,hungryPets,petPace,
- activePetSkill,homeFor,petWork,shiftFor,jobTarget,away,dragons,masteryNames,specialtyBonus,petUpgrade} from './farm-rules-pets.js?v=e3a51b7bd72d';
+ activePetSkill,homeFor,petWork,shiftFor,jobTarget,away,dragons,masteryNames,specialtyBonus,petUpgrade} from './farm-rules-pets.js?v=7f1d1e8618df';
 export {routeSeconds,routeStars,islandTiers,lodging,islandPerk,islandSlots,unlockedIsland,islandStatus,homeYield,locationOf,siteOpen,furnitureCost,islandPrize,
- buildBonus,improveBuilding} from './farm-rules-isles.js?v=e3a51b7bd72d';
-export {gilding,canGild,canBreed} from './farm-rules-hatch.js?v=e3a51b7bd72d';
+ buildBonus,improveBuilding} from './farm-rules-isles.js?v=7f1d1e8618df';
+export {gilding,canGild,canBreed} from './farm-rules-hatch.js?v=7f1d1e8618df';
 export {tabNeed,farmAccess,improveCost,perkSeconds,quickHarvestMin,pointsLeft,points,pointsText,harvestPlan,tiers,needsBoth,pendingTasks,gardenRank,tierRows,
- potKey,tierOf,rowOf,rowStart,expansionPlan,floorSeeds,seedSwaps,seedTrades,seedCost,seedPots,growTime,dryPots,cropRanks,cropUpgrade,harvestBonus} from './farm-rules-garden.js?v=e3a51b7bd72d';
+ potKey,tierOf,rowOf,rowStart,expansionPlan,floorSeeds,seedSwaps,seedTrades,seedCost,seedPots,growTime,dryPots,cropRanks,cropUpgrade,harvestBonus} from './farm-rules-garden.js?v=7f1d1e8618df';
 export {boostLimit,syrupFood,seedFoodYield,millRate,larder,fitsLarder,larderRoom,heldFood,boostTargets,boostsLeft,capacity,stored,cookSeconds,pressSeconds,
- pressCost,costOfBarn,costOfOven,enough} from './farm-rules-store.js?v=e3a51b7bd72d';
-export {orderGold,orderStars,orders,farmDay,tasks,shipments,climate,visitor} from './farm-rules-day.js?v=e3a51b7bd72d';
-export {gardenState} from './farm-save.js?v=e3a51b7bd72d';
+ pressCost,costOfBarn,costOfOven,enough} from './farm-rules-store.js?v=7f1d1e8618df';
+export {orderGold,orderStars,orders,farmDay,tasks,shipments,climate,visitor} from './farm-rules-day.js?v=7f1d1e8618df';
+export {gardenState} from './farm-save.js?v=7f1d1e8618df';
 
 export function tend(user,id,action,index=0,crop=0,now=serverNow(),replaying=false){
  // These retired actions exist only to restore journals from older clients.

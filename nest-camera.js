@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. Behind the player it is the camera of a big adventure game: it
 // stands at their back, swings with a swipe and never looks through a wall.
-import {items} from './nest-data.js?v=e3a51b7bd72d';
-import {covers,edge,footprint,storey,wallHigh} from './nest-rules.js?v=e3a51b7bd72d';
+import {items} from './nest-data.js?v=7f1d1e8618df';
+import {covers,edge,footprint,storey,wallHigh} from './nest-rules.js?v=7f1d1e8618df';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
