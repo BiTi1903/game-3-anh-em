@@ -1,14 +1,14 @@
-import {turnMs} from './turn-clock.js?v=b787d2811cca';
-import {tableExp} from './experience.js?v=b787d2811cca';
-import {portrait3d} from './doll.js?v=b787d2811cca';
-import {roomHeaders,offline} from './profile.js?v=b787d2811cca';
-import {side,winningLine} from './caro.js?v=b787d2811cca';
-import {mazeLevels} from './arena-config.js?v=b787d2811cca';
-import {aquarium} from './aquarium.js?v=b787d2811cca';
-import {petLevel} from './farm.js?v=b787d2811cca';
-import {places} from './places.js?v=b787d2811cca';
-import {money,decimal} from './format.js?v=b787d2811cca';
-import {kickButton,sure} from './kick.js?v=b787d2811cca';
+import {turnMs} from './turn-clock.js?v=bbb9f09dd6e0';
+import {tableExp} from './experience.js?v=bbb9f09dd6e0';
+import {portrait3d} from './doll.js?v=bbb9f09dd6e0';
+import {roomHeaders,offline} from './profile.js?v=bbb9f09dd6e0';
+import {side,winningLine} from './caro.js?v=bbb9f09dd6e0';
+import {mazeLevels} from './arena-config.js?v=bbb9f09dd6e0';
+import {aquarium} from './aquarium.js?v=bbb9f09dd6e0';
+import {petLevel} from './farm.js?v=bbb9f09dd6e0';
+import {places} from './places.js?v=bbb9f09dd6e0';
+import {money,decimal} from './format.js?v=bbb9f09dd6e0';
+import {kickButton,sure} from './kick.js?v=bbb9f09dd6e0';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -64,7 +64,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
   [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
-   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+'</div>';
+   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame">Danh Vọng</button>')+'</div>';
  // The board on screen stays until the next one has arrived, so a tap on a
  // filter changes the rows and nothing else. A board seen before shows at once.
  const boards=new Map();

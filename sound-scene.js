@@ -1,5 +1,5 @@
-import {airs,song} from './sound-list.js?v=b787d2811cca';
-import {mixer} from './score.js?v=b787d2811cca';
+import {airs,song} from './sound-list.js?v=bbb9f09dd6e0';
+import {mixer} from './score.js?v=bbb9f09dd6e0';
 // What plays quietly behind the place on screen: our song in the lobby, birds in
 // a garden, crickets at night, the weather in Tổ Ấm. It follows the page, so a
 // new screen needs no wiring, and it uses the "Nhạc nền" slider. Mazes and
@@ -12,6 +12,7 @@ export function sceneOf(doc){
  const guard=up('.guard');if(guard)return worlds[guard.dataset.world]||'garden';
  const nest=up('.nest');if(nest)return skies[nest.dataset.sky]||'garden';
  if(up('.lagoon'))return 'sea';
+ if(up('.fame'))return 'song';
  return up('#lobby')?'song':''
 }
 // What the player is about to need, so that the first tap there is not late.
@@ -20,6 +21,7 @@ export function packsFor(doc){
  if(up('.guard'))return ['guard','boss','farm'];
  if(up('.nest'))return ['kitchen','farm','tune'];
  if(up('.lagoon'))return ['farm'];
+ if(up('.fame'))return [];
  if(up('#kitchen'))return ['kitchen'];
  if(up('#battle')||up('#maze')||up('#colorGame')||up('#duels')||up('#tableGames'))return ['games'];
  return doc.querySelector('#modal[open] .skyFarm')?['farm']:[]

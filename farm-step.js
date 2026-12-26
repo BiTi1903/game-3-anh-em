@@ -1,18 +1,18 @@
 // One farm action. The browser runs it on a tap and the server replays the same journal.
 // Each action checks first and returns false before it changes anything.
-import {crops} from './farm-catalog.js?v=b787d2811cca';
-import {lifeTask} from './growth.js?v=b787d2811cca';
-import {farmExp} from './experience.js?v=b787d2811cca';
-import {drawFor,recordStep} from './activity.js?v=b787d2811cca';
-import {petLevel,activePetSkill,away} from './farm-rules-pets.js?v=b787d2811cca';
-import {farmAccess,tiers,progress} from './farm-rules-garden.js?v=b787d2811cca';
-import {larder,unpackFood} from './farm-rules-store.js?v=b787d2811cca';
-import {farmDay,climate} from './farm-rules-day.js?v=b787d2811cca';
-import {owns} from './farm-step-shared.js?v=b787d2811cca';
-import {gardenSteps} from './farm-step-garden.js?v=b787d2811cca';
-import {storeSteps} from './farm-step-store.js?v=b787d2811cca';
-import {petSteps} from './farm-step-pets.js?v=b787d2811cca';
-import {islandSteps} from './farm-step-isles.js?v=b787d2811cca';
+import {crops} from './farm-catalog.js?v=bbb9f09dd6e0';
+import {lifeTask} from './growth.js?v=bbb9f09dd6e0';
+import {farmExp} from './experience.js?v=bbb9f09dd6e0';
+import {drawFor,recordStep} from './activity.js?v=bbb9f09dd6e0';
+import {petLevel,activePetSkill,away} from './farm-rules-pets.js?v=bbb9f09dd6e0';
+import {farmAccess,tiers,progress} from './farm-rules-garden.js?v=bbb9f09dd6e0';
+import {larder,unpackFood} from './farm-rules-store.js?v=bbb9f09dd6e0';
+import {farmDay,climate} from './farm-rules-day.js?v=bbb9f09dd6e0';
+import {owns} from './farm-step-shared.js?v=bbb9f09dd6e0';
+import {gardenSteps} from './farm-step-garden.js?v=bbb9f09dd6e0';
+import {storeSteps} from './farm-step-store.js?v=bbb9f09dd6e0';
+import {petSteps} from './farm-step-pets.js?v=bbb9f09dd6e0';
+import {islandSteps} from './farm-step-isles.js?v=bbb9f09dd6e0';
 
 // Every action has one owner. A name the client made up finds nothing.
 const actions=new Map(Object.entries({...gardenSteps,...storeSteps,...petSteps,...islandSteps}));
