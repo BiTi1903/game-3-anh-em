@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng
+## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng (PR #71)
 
 Chủ game nhắn: "Ở ngoài sảnh thì âm thanh thời tiết tổ ấm ko có nghe ở sảnh, ồn lắm. Làm 1 bản nhạc nhẹ chill cho tôi luôn".
 
