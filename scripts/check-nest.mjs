@@ -90,7 +90,8 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.ok(await p.locator('.nsVeil').isHidden());assert.equal((await learn(p,'new')).length,chapters.home.length);assert.deepEqual((await saved(p)).nest.guide,['home']);await snap(p,'walk');
  // The guest of the day leaves gold once.
  const gift=await p.locator('.nsVisitor').innerText();assert.match(gift,/ghé chơi/);await press(p,'.nsVisitor');
- assert.ok(await p.locator('.nsVisitor').isHidden());let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
+ // Then the same place shows the way to the things of the season.
+ assert.match(await p.locator('.nsVisitor').innerText(),/Nhặt [\s\S]*0\/5/);let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
  assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành[\s\S]*Mua/);await snap(p,'ghost');
  await press(p,'[data-tool=color]');await press(p,'[data-tint="5"]');await press(p,'[data-do=buy]');

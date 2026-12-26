@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: mặt trời, đom đóm, bốn mùa và hướng dẫn mới
+
+Chủ game muốn ban đêm có đom đóm, ban ngày có mặt trời, mùa nào cũng có nét riêng, và hướng dẫn phải dễ hiểu, đẹp.
+
+- **Trời**: ban ngày có mặt trời với tia nắng, ban đêm có trăng, sao nhấp nháy, sao băng và đom đóm. Mây tan bớt khi ngang qua mặt trời, mặt trăng.
+- **Bốn mùa**: xuân có cánh hoa và bướm, hạ có nắng gắt và nhiều đom đóm, thu có lá rơi và đèn trời ban đêm, đông có tuyết, băng lấp lánh và cực quang.
+- **Góc bốn mùa**: mỗi ngày có 5 món theo mùa trong sân (nụ đào, hạt nắng, lá phong, nắm tuyết). Đi tới gần để nhặt, mỗi món 4 EXP và 32 vàng, nhặt đủ được thêm 20 EXP và 160 vàng. Cứ 5 món thì góc của mùa đó lớn một bậc: cây đào, vườn hướng dương, góc Trung Thu, người tuyết. Bạn sang chơi và nhà bên cạnh cũng thấy. Xem ở nút ba chấm.
+- **Hướng dẫn** viết lại thành năm chặng: Đi dạo, Trang trí, Xây và sơn, Nhiệm vụ, Ra sân. Mỗi bước một hai câu ngắn và một hình động cho thấy phải làm gì. Đổi góc nhìn, dời đồ và xem thử màu nay phải tự làm chứ không chỉ đọc. Thêm bước Góc bốn mùa, lái xe. Có bìa chào mừng và bìa hoàn thành. Cách chơi cho xem lại từng chặng.
+- Người đã học xong không bị bắt học lại.
+- Con số mới trong admin: nhóm **Tổ Ấm · Góc bốn mùa**. Máy chủ kiểm tra số món nhặt theo ngày.
+- Tệp mới: `nest-orbs.js`, `nest-finds.js`, `nest-season.js`, `nest-emblem.js`, `nest-guide-art.js`, `tests/nest-season.test.mjs`.
+- Chưa kiểm tra: điện thoại thật. Trên máy yếu không có WebGL, đom đóm và cánh hoa bay không hiện.
+
 ## 26/12/2026 · Tách phần dựng đảo 3D thành các phần nhỏ (PR #74)
 
 Bước hai của đợt tách tệp lớn theo bản đánh giá mã nguồn.
