@@ -1,13 +1,13 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=390bff94b0d8';
-import {present} from './frame-meter.js?v=390bff94b0d8';
-import {frameBudget} from './frame-budget.js?v=390bff94b0d8';
-import {highRefreshCap} from './render.js?v=390bff94b0d8';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=390bff94b0d8';
-import {cleanLook} from './closet.js?v=390bff94b0d8';
-import {offer,options} from './closet.js?v=390bff94b0d8';
-import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=390bff94b0d8';
-import {sticker} from './stickers.js?v=390bff94b0d8';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=390bff94b0d8';
+import {photoURL,releasePhoto} from './photo-export.js?v=0540f5a9dc55';
+import {present} from './frame-meter.js?v=0540f5a9dc55';
+import {frameBudget} from './frame-budget.js?v=0540f5a9dc55';
+import {highRefreshCap} from './render.js?v=0540f5a9dc55';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=0540f5a9dc55';
+import {cleanLook} from './closet.js?v=0540f5a9dc55';
+import {offer,options} from './closet.js?v=0540f5a9dc55';
+import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=0540f5a9dc55';
+import {sticker} from './stickers.js?v=0540f5a9dc55';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=0540f5a9dc55';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={

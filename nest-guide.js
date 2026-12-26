@@ -1,5 +1,5 @@
-import {nestPay} from './nest-data.js?v=390bff94b0d8';
-import {picture} from './nest-guide-art.js?v=390bff94b0d8';
+import {nestPay} from './nest-data.js?v=0540f5a9dc55';
+import {picture} from './nest-guide-art.js?v=0540f5a9dc55';
 // The lessons of Tổ Ấm. Everybody walks through them once: `home` when the game
 // opens, `job` in the first room of a guest. Most steps end when the player has
 // done the thing, the others with a button. Whoever leaves goes on where they
@@ -31,8 +31,8 @@ export const chapters={
  home:[
   {id:'hello',big:true,title:'Chào mừng tới Tổ Ấm',say:()=>'Đây là nhà riêng của bạn. Qua 5 chặng ngắn là chơi được hết.',go:'Bắt đầu',place:'walk'},
   {id:'walk',part:'stroll',title:'Đi lại',say:q=>q.mouse?'Bấm vào sàn để đi tới đó. Phím mũi tên cũng được.':'Chạm vào sàn hay sân để đi tới đó.',place:'walk',free,finger:'walk',done:(q,was)=>far(q,was)>.9},
-  {id:'look',title:'Xoay và phóng to',say:q=>q.mouse?'Kéo chuột để xoay quanh nhà. Lăn chuột để phóng to.':'Kéo một ngón để xoay quanh nhà. Chụm hai ngón để phóng to.',place:'walk',free,finger:'drag',done:(q,was)=>Math.abs(q.yaw-was.yaw)>.3||Math.abs(q.pitch-was.pitch)>.25||Math.abs(q.dist/was.dist-1)>.15},
-  {id:'cam',title:'Đổi góc nhìn',say:(q,was=q)=>q.cams===was.cams?'Bấm nút này, camera sẽ tự xoay theo hướng bạn đi.':'Camera đang theo bạn. Bấm lần nữa để về góc tổng quát.',place:'walk',at:'.nsSide [data-do=cam]',bright:true,done:(q,was)=>q.cams-was.cams>1},
+  {id:'look',title:'Kéo và phóng to',say:q=>q.behind?(q.mouse?'Kéo chuột để nhìn quanh. Lăn chuột để lại gần hay ra xa.':'Vuốt một ngón để nhìn quanh. Chụm hai ngón để lại gần hay ra xa.'):q.mouse?'Kéo chuột để dời góc nhìn, lăn để phóng to, kéo chuột phải để xoay.':'Kéo một ngón để dời góc nhìn. Hai ngón chụm để phóng to, vặn để xoay.',place:'walk',free,finger:'drag',done:(q,was)=>Math.abs(q.yaw-was.yaw)>.3||!q.behind&&Math.hypot(q.gx-was.gx,q.gz-was.gz)>.8||Math.abs(q.pitch-was.pitch)>.25||Math.abs(q.dist/was.dist-1)>.15},
+  {id:'cam',title:'Đổi góc nhìn',say:(q,was=q)=>q.cams===was.cams?'Bấm nút này, camera sẽ đứng sau lưng và xoay theo hướng bạn đi.':'Camera đang ở sau lưng bạn. Bấm lần nữa để về góc tổng quát.',place:'walk',at:'.nsSide [data-do=cam]',bright:true,done:(q,was)=>q.cams-was.cams>1},
   {id:'use',title:'Dùng đồ trong nhà',say:()=>'Chạm ghế để ngồi, giường để nằm, đèn để bật tắt. Chạm thử nhé.',place:'walk',free,finger:'use',rest:1300,done:(q,was)=>q.using||q.changes!==was.changes},
   {id:'deco',part:'decor',title:'Mở Trang trí',say:()=>'Đồ đạc nằm hết ở đây. Bấm Trang trí để mở.',at:'.nsDock [data-mode=deco]',done:q=>q.mode==='deco'},
   {id:'pick',title:'Chọn một món',say:()=>'Chạm món này. Nó hiện ngay trong nhà để xem thử, chưa mất vàng.',place:'shop',at:q=>q.card,done:q=>q.held},

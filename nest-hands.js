@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=390bff94b0d8';
-import {isRow,join} from './nest-rows.js?v=390bff94b0d8';
-import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=390bff94b0d8';
+import {items} from './nest-data.js?v=0540f5a9dc55';
+import {isRow,join} from './nest-rows.js?v=0540f5a9dc55';
+import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=0540f5a9dc55';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;

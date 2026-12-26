@@ -1,5 +1,5 @@
 // What every group of farm actions needs: who lives here, paying crops and counting a job.
-import {enough} from './farm-rules-store.js?v=390bff94b0d8';
+import {enough} from './farm-rules-store.js?v=0540f5a9dc55';
 
 export const owns=(farm,k)=>farm.hatched.includes(k);
 

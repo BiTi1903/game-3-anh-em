@@ -1,4 +1,4 @@
-import {site} from './site.js?v=390bff94b0d8';
+import {site} from './site.js?v=0540f5a9dc55';
 // The owner gives a one-time code after checking who is asking. Codes that players
 // saved before the game stopped giving them out still work here.
 export function openRecovery(api,account){

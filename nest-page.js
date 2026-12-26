@@ -1,19 +1,19 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=390bff94b0d8';
-import {lotOf} from './nest-rules.js?v=390bff94b0d8';
-import {judge,newJobs} from './nest-orders.js?v=390bff94b0d8';
-import * as view from './nest-view.js?v=390bff94b0d8';
-import {icon,money} from './nest-view.js?v=390bff94b0d8';
-import {nestScene} from './nest-scene.js?v=390bff94b0d8';
-import {outingHTML,outings} from './nest-outing.js?v=390bff94b0d8';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=390bff94b0d8';
+import {items,levels} from './nest-data.js?v=0540f5a9dc55';
+import {lotOf} from './nest-rules.js?v=0540f5a9dc55';
+import {judge,newJobs} from './nest-orders.js?v=0540f5a9dc55';
+import * as view from './nest-view.js?v=0540f5a9dc55';
+import {icon,money} from './nest-view.js?v=0540f5a9dc55';
+import {nestScene} from './nest-scene.js?v=0540f5a9dc55';
+import {outingHTML,outings} from './nest-outing.js?v=0540f5a9dc55';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=0540f5a9dc55';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export function nestPage(app){
  const {ui,user,name,profile,tone,toast,esc,box,find,wide,mine,free,vip,rareNow}=app;
  let marked='';
  function frame(){
-  box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để xoay góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
+  box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để đổi góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác và bạn bè"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
@@ -73,7 +73,7 @@ export function nestPage(app){
   // With a piece in hand only two ways to look stay out. The rest folds away.
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
    rest=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
-    (edit?'':b('cam',app.camera()==='back'?'Camera tự xoay theo hướng đi. Về góc tổng quát':'Camera góc tổng quát. Cho tự xoay theo hướng đi',icon('chase'),' aria-pressed="'+(app.camera()==='back')+'"')+(user.farm?.hatched?.length?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
+    (edit?'':b('cam',app.camera()==='back'?'Đang nhìn từ sau lưng. Về góc tổng quát':'Đang nhìn tổng quát. Cho camera theo sau lưng',icon('chase'),' aria-pressed="'+(app.camera()==='back')+'"')+(user.farm?.hatched?.length?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   fill(find('.nsSide'),ui.held?turns+b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"')+(ui.open?rest:''):rest+turns)
  }
  function dock(){

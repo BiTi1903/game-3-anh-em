@@ -1,11 +1,11 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=390bff94b0d8';
-import {lotOf,storey} from './nest-rules.js?v=390bff94b0d8';
-import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=390bff94b0d8';
-import {isRow,join} from './nest-rows.js?v=390bff94b0d8';
-import {soundOf} from './nest-acts.js?v=390bff94b0d8';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=390bff94b0d8';
-import {canAct,canRide} from './nest-play.js?v=390bff94b0d8';
+import {items} from './nest-data.js?v=0540f5a9dc55';
+import {lotOf,storey} from './nest-rules.js?v=0540f5a9dc55';
+import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=0540f5a9dc55';
+import {isRow,join} from './nest-rows.js?v=0540f5a9dc55';
+import {soundOf} from './nest-acts.js?v=0540f5a9dc55';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=0540f5a9dc55';
+import {canAct,canRide} from './nest-play.js?v=0540f5a9dc55';
 
 export function nestTouch(app){
  const {
@@ -58,11 +58,28 @@ export function nestTouch(app){
   if(p)ui.scene.go(ui.scene.view.f,p.x,p.z)
  }
  function hands(canvas){
-  const fingers=new Map();let act=null,start=null,long=0;
-  const spread=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
+  const fingers=new Map();let act=null,start=null,pair=null,long=0;
+  // One finger moves the land, or the view around the player when the camera
+  // stands behind them.
+  const swing=(e,dx,dy)=>ui.scene.orbit(dx,dy),slide=(e,dx,dy)=>ui.scene.chase||ui.shooting?swing(e,dx,dy):ui.scene.drag({x:e.x-dx,y:e.y-dy},e);
+  const spread=()=>{const [a,b]=[...fingers.values()];return {ax:a.x,ay:a.y,bx:b.x,by:b.y,x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(24,Math.hypot(a.x-b.x,a.y-b.y)),a:Math.atan2(b.y-a.y,b.x-a.x)}};
+  // Two fingers: side by side they turn and tip the view. Pinched or twisted, the
+  // land under them comes closer or turns with them. The first bit of the way says
+  // which it is, and it stays that until they leave.
+  function two(){
+   const now=spread(),{from,last}=pair;
+   if(!pair.kind){
+    const a=[now.ax-from.ax,now.ay-from.ay],b=[now.bx-from.bx,now.by-from.by],la=Math.hypot(...a),lb=Math.hypot(...b);if(Math.max(la,lb)<8||Math.min(la,lb)<3&&Math.max(la,lb)<16)return;
+    pair.kind=Math.min(la,lb)>3&&(a[0]*b[0]+a[1]*b[1])/(la*lb)>.8&&Math.abs(now.d-from.d)<(la+lb)*.42?'swing':'pinch';pair.last=now;return
+   }
+   pair.last=now;if(pair.kind==='swing'){ui.scene.orbit(now.x-last.x,now.y-last.y);return}
+   // Fingers never pinch quite straight, so a small twist is not meant.
+   const by=Math.atan2(Math.sin(now.a-last.a),Math.cos(now.a-last.a));pair.twist+=by;pair.turns||=Math.abs(pair.twist)>.16;
+   ui.scene.drag(last,now,{scale:last.d/now.d,twist:pair.turns?by:0})
+  }
   function press(e){
-   if(e.button===1||e.button===2)return {free:true,move:(e,dx,dy)=>ui.scene.pan(dx,dy)};
-   const turn={free:true,move:(e,dx,dy)=>ui.scene.orbit(dx,dy)};
+   if(e.button===2)return {free:true,move:swing};
+   const turn={free:true,move:slide};if(e.button===1)return turn;
    if(ui.shooting)return turn;
    if(ui.mode==='walk')return {...turn,tap:()=>walkTo(e)};
    if(ui.mode==='deco'){
@@ -77,7 +94,7 @@ export function nestTouch(app){
    }
    if(ui.mode==='paint'){
     if(scope[paints()]!=='one'||!surface(e))return {...turn,tap(){if(paintAt(e)){tone('apply');done()}drawer()}};
-    // A drag along a wall or over a floor goes on painting. From anywhere else it turns the view.
+    // A drag along a wall or over a floor goes on painting. From anywhere else it moves the view.
     let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n)done();drawer()};
     return {move(e){if(from){one(from,true);from=null}one(e,true)},tap(){one(e);end()},end,cancel:end}
    }
@@ -91,30 +108,28 @@ export function nestTouch(app){
    // Words over the home step aside for the first touch.
    ui.mouse=e.pointerType==='mouse';if(!find('.nsHint').dataset.stay)find('.nsHint').hidden=true;
    canvas.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,point(e));clearTimeout(long);
-   if(fingers.size===2){act?.cancel?.();if(!act?.free&&act?.end&&!act.cancel)act.end(true);act=null;start=spread();return}
-   start={x:e.clientX,y:e.clientY,moved:false};act=press(point(e))
+   if(fingers.size===2){act?.cancel?.();if(!act?.free&&act?.end&&!act.cancel)act.end(true);act=null;ui.scene.grip(true);start=null;pair={from:spread(),last:null,kind:'',twist:0,turns:false};return}
+   start={x:e.clientX,y:e.clientY,moved:false};act=press(point(e));if(act?.free)ui.scene.grip(true)
   });
   canvas.addEventListener('pointermove',e=>{
    const p=fingers.get(e.pointerId);if(!p)return;
    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-   if(fingers.size===2){
-    const now=spread();ui.scene.pan(now.x-start.x,now.y-start.y);ui.scene.zoom(start.d/now.d);ui.scene.goal.yaw+=Math.atan2(Math.sin(now.a-start.a),Math.cos(now.a-start.a));
-    if(ui.mode==='walk')ui.scene.live(true,false);start=now;return
-   }
+   if(pair&&fingers.size===2){two();return}
    if(!act||!start)return;
    if(!start.moved){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<(e.pointerType==='touch'?9:5))return;start.moved=true;clearTimeout(long)}
    act.move?.(point(e),dx,dy)
   });
   const up=e=>{
    if(!fingers.delete(e.pointerId))return;clearTimeout(long);
-   if(fingers.size){act=null;start=null;return}
-   const now=act,moved=start?.moved;act=null;start=null;if(!now)return;
+   // The finger that stays goes on moving the view, from where it is.
+   if(fingers.size){pair=null;ui.scene.grip(true);act={free:true,move:slide};start={moved:true};return}
+   ui.scene.grip(false);const now=act,moved=start?.moved;act=null;start=null;if(!now)return;
    if(e.type==='pointercancel'){now.cancel?now.cancel():now.end?.(moved);return}
    if(!moved)now.tap?.();now.end?.(moved)
   };
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('wheel',e=>{e.preventDefault();ui.scene.zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022))},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();ui.scene.drag(point(e),point(e),{scale:Math.exp(Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.008:.0024))})},{passive:false});
   canvas.addEventListener('keydown',keys)
  }
  function keys(e){
@@ -127,9 +142,8 @@ export function nestTouch(app){
   }
   if(!move)return;
   e.preventDefault();
-  // Arrows follow the screen, whichever way the camera looks.
+  // Arrows follow the screen, whichever way the camera looks. On a walk nest-outing.js has them.
   const c=Math.cos(ui.scene.goal.yaw),s=Math.sin(ui.scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
-  if(ui.mode==='walk'&&ui.scene.hero){ui.scene.byKey();ui.scene.go(ui.scene.hero.f,ui.scene.hero.x+dx*1.1,ui.scene.hero.z+dz*1.1);return}
   if(ui.held&&items[ui.held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{exact:true,lot:lotOf(ui.level)})});return}
   ui.scene.pan(-move[0]*40,-move[1]*40)
  }

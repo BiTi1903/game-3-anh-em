@@ -1,12 +1,12 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels} from './nest-data.js?v=390bff94b0d8';
-import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=390bff94b0d8';
-import {judge} from './nest-orders.js?v=390bff94b0d8';
-import * as view from './nest-view.js?v=390bff94b0d8';
-import {kindOf,lacks} from './nest-price.js?v=390bff94b0d8';
-import {site} from './site.js?v=390bff94b0d8';
-import {cover} from './nest-loading.js?v=390bff94b0d8';
-import {modes} from './nest-page.js?v=390bff94b0d8';
+import {items,levels} from './nest-data.js?v=0540f5a9dc55';
+import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=0540f5a9dc55';
+import {judge} from './nest-orders.js?v=0540f5a9dc55';
+import * as view from './nest-view.js?v=0540f5a9dc55';
+import {kindOf,lacks} from './nest-price.js?v=0540f5a9dc55';
+import {site} from './site.js?v=0540f5a9dc55';
+import {cover} from './nest-loading.js?v=0540f5a9dc55';
+import {modes} from './nest-page.js?v=0540f5a9dc55';
 
 export function nestTaps(app){
  const {
@@ -25,8 +25,8 @@ export function nestTaps(app){
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   cam(){
    ui.cams++;
-   const back=camera()!=='back';ui.state.look.cam=back?'back':'free';remember();walkView();if(!back)ui.scene.goal.yaw=ui.scene.near(.62);tone('zoom');side();
-   if(!ui.guide.on)toast(back?'Camera tự xoay theo hướng bạn đi.':'Về góc tổng quát.')
+   const back=camera()!=='back';ui.state.look.cam=back?'back':'free';remember();if(!back)ui.scene.goal.yaw=ui.scene.near(.62);walkView();tone('zoom');side();
+   if(!ui.guide.on)toast(back?'Gạt cần để đi, vuốt màn hình để nhìn quanh.':'Kéo một ngón để dời, hai ngón để phóng to và xoay.')
   },
   pets(){
    const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());const h=ui.scene.hero;

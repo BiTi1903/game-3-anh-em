@@ -1,0 +1,158 @@
+// The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
+// that move it. Behind the player it is the camera of a big adventure game: it
+// stands at their back, swings with a swipe and never looks through a wall.
+import {items} from './nest-data.js?v=0540f5a9dc55';
+import {covers,edge,footprint,storey,wallHigh} from './nest-rules.js?v=0540f5a9dc55';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
+export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// How much each camera takes in, in degrees: [screen on its side, held upright].
+const lenses={land:[32,40],chase:[50,64]};
+// From near the view is low, like somebody looking into a room, and from far
+// away it is high, like a map.
+export const slope=dist=>.56+.42*clamp((dist-6)/22,0,1);
+
+// Where the ray through a point of the screen meets the floor the camera looks
+// at. Close to the horizon it stops, or a finger would throw the land away.
+// see: {half: tangent of half the lens, w, h, ox, oy: shift of the picture}.
+export function under(g,see,px,py){
+ const t=see.half,a=((px+see.ox)*2/see.w-1)*t*see.w/see.h,b=Math.min(1-(py+see.oy)*2/see.h,Math.tan(Math.max(.02,g.pitch-.2))/t)*t;
+ const s=Math.sin(g.yaw),c=Math.cos(g.yaw),up=Math.sin(g.pitch),flat=Math.cos(g.pitch),k=Math.min(g.dist*4,up*g.dist/(up-flat*b));
+ return {x:g.x+s*flat*g.dist+k*(-s*flat+c*a-s*up*b),z:g.z+c*flat*g.dist+k*(-c*flat-s*a-c*up*b)}
+}
+// Come to rest at `to` without overshooting: [value, speed].
+export function damp(v,to,speed,time,most,dt){
+ const w=2/time,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=clamp(v-to,-most*time,most*time),q=(speed+w*d)*dt;
+ return [v-d+(d+q)*e,(speed-w*q)*e]
+}
+// How far the camera can stand back from `p` before a wall, a tall piece or a
+// tree comes between. tall(w): is this wall up in the picture.
+export const bulky=home=>home.items.filter(it=>{const q=items[it.id],s=it.s/100;return q.kind==='f'&&it.y+q.h*s>1.25&&Math.min(q.w,q.d)*s>.5});
+export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
+ const c=Math.cos(pitch),dx=Math.sin(yaw)*c,dy=Math.sin(pitch),dz=Math.cos(yaw)*c,floor=f*storey,walls=home.floors[f]?.walls,step=.1,gap=.42;
+ const near=big.filter(it=>it.f===f&&!covers(it,p.x,p.z,.1)&&Math.hypot(it.x-p.x,it.z-p.z)<dist+footprint(it).half+footprint(it).deep);
+ let i=Math.floor(p.x),j=Math.floor(p.z);
+ for(let d=step;d<dist+gap;d+=step){
+  const x=p.x+dx*d,y=p.y+dy*d-floor,z=p.z+dz*d,u=Math.floor(x),v=Math.floor(z);
+  for(const w of [u!==i&&walls?.get(edge(Math.max(u,i),j,1)),v!==j&&walls?.get(edge(u,Math.max(v,j),0))])if(w&&y<(tall(w)?wallHigh:.3))return Math.max(0,d-gap);
+  i=u;j=v;
+  if(d>.5&&near.some(it=>y>it.y&&y<it.y+items[it.id].h*it.s/100&&covers(it,x,z,.12)))return Math.max(0,d-gap)
+ }
+ return dist
+}
+
+// lot(): the land · open(): is the house seen with its roof · back(p,yaw,pitch,dist):
+// see room() · still(): somebody who wants no movement of its own.
+export function nestCamera({camera,lot,open,back,still=()=>false,time=()=>performance.now()}){
+ const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
+ // chase: behind the player. held: a finger is on the picture. swayed: when the
+ // player last turned or moved the view.
+ let chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,rise=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
+ const lens=(on=chase)=>lenses[on?'chase':'land'][see.w<see.h?1:0];
+ // How far away the camera stands to see so much ground in the free part of the picture.
+ function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
+ const overview=(k=1)=>{const l=lot();return fits(l.w+1,l.d*.85+5)*k};
+ const bounds=()=>{const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+2]}};
+ function limit(){
+  if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
+  // A little further than the edge, and it comes back by itself: see step().
+  const b=bounds(),soft=held?1.6:0;for(const k of ['x','z'])goal[k]=clamp(goal[k],b[k][0]-soft,b[k][1]+soft);
+  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12)))
+ }
+ function pose(){
+  const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
+  camera.position.set(eye.x+Math.sin(eye.yaw)*c*d,Math.max(low,eye.y+Math.sin(p)*d),eye.z+Math.cos(eye.yaw)*c*d);camera.lookAt(eye.x,eye.y,eye.z)
+ }
+ const aimed=()=>goal.pitch+rise+lift;
+ const moving=()=>!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
+ function widen(k){const to=lens();if(fov===to)return;fov=k===1||Math.abs(to-fov)<.05?to:fov+(to-fov)*k;camera.fov=fov;camera.updateProjectionMatrix()}
+ function resize(w,h,ox,oy,inset){
+  Object.assign(see,{w,h,ox,oy,half:Math.tan(lens()*Math.PI/360)});Object.assign(free,{w:Math.max(120,w-inset.left-inset.right),h:Math.max(120,h-inset.top-inset.bottom)});
+  if(camera.aspect!==w/h)fov=lens();
+  // Panels cover an edge of the screen: aim the middle of the rest at the home.
+  camera.aspect=w/h;camera.fov=fov;ox||oy?camera.setViewOffset(w,h,ox,oy,w,h):camera.clearViewOffset();camera.updateProjectionMatrix()
+ }
+ // The view arrives. Under a finger it does so almost at once.
+ function settle(dt){
+  // Arrive for good, or the picture kept for a still view would never match.
+  const now=dt===Infinity,all=now||!moving(),quick=held||glide,k=all?1:ease(dt,quick?26:10),walk=all?1:ease(dt,chase?11:quick?26:10);
+  widen(now?1:ease(dt,6));see.half=Math.tan(lens()*Math.PI/360);
+  eye.x+=(goal.x-eye.x)*walk;eye.z+=(goal.z-eye.z)*walk;eye.y+=(goal.y-eye.y)*(all?1:ease(dt,chase?7:10));
+  eye.dist+=(goal.dist-eye.dist)*k;eye.pitch+=(aimed()-eye.pitch)*k;eye.yaw+=turn(goal.yaw-eye.yaw)*k;
+  if(chase){
+   // Quickly in front of what is in the way, slowly back again. Where there is
+   // little room behind the player, the camera climbs and looks down on them, so
+   // that it never comes closer than `close`.
+   const close=Math.min(eye.dist,Math.max(2.5,reach[0])),plain=back(eye,eye.yaw,goal.pitch,eye.dist),flat=plain*Math.cos(goal.pitch),tight=plain<close;
+   const up=tight?Math.max(0,Math.min(1.35,Math.acos(clamp(flat/close,0,1)))-goal.pitch):0;
+   lift=now||Math.abs(up-lift)<.002?up:lift+(up-lift)*ease(dt,tight?6:2.6);if(now)eye.pitch=aimed();
+   const want=tight?clamp(flat/Math.max(.05,Math.cos(eye.pitch)),.95,close):plain;
+   boom=now||Math.abs(want-boom)<.003?want:boom+(want-boom)*ease(dt,want<boom?20:2.6);late=boom!==want||lift!==up
+  }else{lift=0;boom=eye.dist;late=false}
+  pose()
+ }
+ // ---- Fingers ----------------------------------------------------------------
+ const mark=()=>{const t=time();swayed=t;trail.push({t,x:goal.x,z:goal.z,yaw:goal.yaw,pitch:goal.pitch});while(trail.length>2&&t-trail[0].t>110)trail.shift()};
+ function hold(on){
+  if(on){held=true;glide=null;trail=[];return}
+  if(!held)return;held=false;if(!trail.length)return;
+  // The view glides on after a flick, as a list does.
+  const t=time(),a=trail[0],b=trail.at(-1),s=a&&(b.t-a.t)/1000;trail=[];swayed=t;
+  if(!s||s<.02||t-b.t>90||still())return;
+  const far=eye.dist*1.6,v={x:clamp((b.x-a.x)/s,-far,far),z:clamp((b.z-a.z)/s,-far,far),yaw:clamp((b.yaw-a.yaw)/s,-4.5,4.5),pitch:clamp((b.pitch-a.pitch)/s,-1.6,1.6)};
+  if(chase)v.x=v.z=0;
+  if(Math.hypot(v.x,v.z)>eye.dist*.05||Math.abs(v.yaw)+Math.abs(v.pitch)>.35)glide=v
+ }
+ // Swing around what the camera looks at.
+ function orbit(dx,dy){const k=chase?1:.8;if(chase&&held&&!trail.length)goal.yaw=eye.yaw;goal.yaw-=dx*.0074*k;goal.pitch+=dy*.0054*k;limit();mark()}
+ // The land follows the fingers from one point to another, while it is pinched
+ // and twisted around them.
+ function drag(from,to,{scale=1,twist=0}={}){
+  if(chase){goal.dist*=scale;limit();mark();return}
+  const a=under(goal,see,from.x,from.y),was=goal.dist;
+  goal.dist*=scale;goal.yaw+=twist;limit();
+  if(goal.pitch<1.4)goal.pitch+=slope(goal.dist)-slope(was);
+  limit();const b=under(goal,see,to.x,to.y),edges=bounds();
+  for(const k of ['x','z']){const by=a[k]-b[k],out=by>0?goal[k]-edges[k][1]:edges[k][0]-goal[k];goal[k]+=out>0?by*Math.max(0,1-out/1.6)*.5:by}
+  limit();mark()
+ }
+ // ---- The player -------------------------------------------------------------
+ // who: {x,y,z, head: where they go or null, yaw: where they look, stick: steered
+ // by hand, fast: metres a second, up: the height that is watched from above}
+ function chaseOf(who,dt,now){
+  goal.x=who.x;goal.z=who.z;goal.y=who.y+1.3;
+  if(who.head!==null)went=now;
+  // The turn is finished after the last step, too. A swipe has the say for a while.
+  if(held||glide||now-went>1500||now-swayed<1300){spin=0;return}
+  const off=turn((who.head??who.yaw)+Math.PI-goal.yaw),calm=who.stick?clamp(1.15-Math.abs(off)/2.3,0,1):1;
+  // A stick pulled towards the player turns the hero, not the world.
+  const [yaw,v]=damp(goal.yaw,goal.yaw+off,spin,.42,2*calm+.001,dt);goal.yaw=yaw;spin=v*calm
+ }
+ // From above the player goes about in the middle of the picture, and the view
+ // only comes along when they are about to leave it.
+ function keep(who,dt,now){
+  goal.y+=(who.up-goal.y)*ease(dt,5);
+  if(!held&&!glide&&who.fast>.05&&now-swayed>900)show(who,who.wide?.1:.22,ease(dt,who.wide?6:4.5))
+ }
+ // Bring the player into so much of the picture, from the middle to every side.
+ function show(who,part=.36,far=1){
+  const t=see.half*2/see.h*goal.dist*part,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),x=who.x-goal.x,z=who.z-goal.z,a=x*c-z*s,b=-x*s-z*c;
+  const w=free.w*t,h=free.h*t/Math.max(.4,Math.sin(goal.pitch)),da=a-clamp(a,-w,w),db=b-clamp(b,-h,h);
+  goal.x+=(da*c-db*s)*far;goal.z+=(-da*s-db*c)*far
+ }
+ function step(dt,now,who,hidden){
+  if(glide){
+   const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
+   if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
+  }else if(!held&&!chase){const b=bounds();for(const k of ['x','z'])goal[k]+=(clamp(goal[k],...b[k])-goal[k])*ease(dt,9)}
+  if(who)chase?chaseOf(who,dt,now):keep(who,dt,now);
+  rise+=((who&&!chase&&hidden?Math.max(0,1.02-goal.pitch):0)-rise)*ease(dt,3);if(rise<.002&&!hidden)rise=0;
+  settle(dt)
+ }
+ return {
+  eye,goal,pose,moving,limit,resize,settle,step,show,hold,orbit,drag,fits,overview,
+  get chase(){return chase},
+  // Another camera, or the same one for something larger. near, far: how close
+  // and how far the fingers can bring it.
+  set(on,near=2.4,far=9){if(on!==chase){chase=on;spin=0;glide=null;boom=eye.dist}reach=[near,far];swayed=went=-1e9;limit()}
+ }
+}
