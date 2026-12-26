@@ -3,7 +3,6 @@
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
 Đối chiếu tới commit `db6e6ce`.
-Đối chiếu tới commit `3e13e12`.
 
 ## Đang chạy
 

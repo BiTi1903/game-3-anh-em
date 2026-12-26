@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Hàng rào và đồ trong Tổ Ấm khớp thẳng hàng (PR #86)
+## 26/12/2026 · Hàng rào và đồ trong Tổ Ấm khớp thẳng hàng (PR #87)
 
 Trước khi sửa, thả một đoạn hàng rào lệch tối đa 30 cm so với chỗ đúng thì chỉ 7 đến 9% khớp, đặt tự do còn 1%.
 
