@@ -1,8 +1,8 @@
 // Storage rules: barn, larder, mill, oven, press and the boosts that shorten a wait.
-import {derive} from './numbers.js?v=759429898ddc';
-import {boosts,press,growth,store,oven} from './farm-numbers.js?v=759429898ddc';
-import {activePetSkill} from './farm-rules-pets.js?v=759429898ddc';
-import {farmDay} from './farm-rules-day.js?v=759429898ddc';
+import {derive} from './numbers.js?v=dd851ab2fa81';
+import {boosts,press,growth,store,oven} from './farm-numbers.js?v=dd851ab2fa81';
+import {activePetSkill} from './farm-rules-pets.js?v=dd851ab2fa81';
+import {farmDay} from './farm-rules-day.js?v=dd851ab2fa81';
 
 export let boostLimit,syrupFood,seedFoodYield;
 derive(()=>{boostLimit=boosts.daily;syrupFood=press.syrup;seedFoodYield=growth.seed});
