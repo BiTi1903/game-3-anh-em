@@ -2,7 +2,7 @@
 
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `7c4fc9d`.
 
 ## Luồng chính
 - Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `island.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.

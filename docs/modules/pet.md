@@ -2,7 +2,7 @@
 
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `7c4fc9d`.
 
 ## Luồng chính
 - Giao diện là một phần của màn nông trại, cách các phần nối nhau xem [farm.md](farm.md). `farm-isles.js`: `habitatList` bản đồ bốn đảo, `zonePage` một hòn đảo, `upgradeIsland` nâng đảo. `farm-pet.js`: `showPet` hồ sơ. `farm-nursery.js`: `nursery` nhà ấp, `collection` Sổ Pet, `expedition` thám hiểm. `farm-build.js`: `construction` sơ đồ xây.

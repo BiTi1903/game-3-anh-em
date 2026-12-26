@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Tách mã nông trại và Đảo Pet thành các phần nhỏ (PR #PRNUM)
+## 26/12/2026 · Tách mã nông trại và Đảo Pet thành các phần nhỏ (PR #73)
 
 Chủ game gửi bản đánh giá mã nguồn: hàm `openFarm()` dài 2.312 dòng, nên tách theo chức năng, giữ nguyên dữ liệu và cách chơi.
 
