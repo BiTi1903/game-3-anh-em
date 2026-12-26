@@ -9,7 +9,8 @@ import {readFileSync} from 'node:fs';
 const screens=[
  {file:'pet-farm.js',state:'ui',prefix:'farm',late:{farmTaps:['screen']}},
  {file:'pet-habitat.js',state:'view',prefix:'island',late:{}},
- {file:'fish.js',state:'ui',prefix:'fish',late:{fishTank:[]}}
+ {file:'fish.js',state:'ui',prefix:'fish',late:{fishTank:[]}},
+ {file:'island.js',state:'ui',prefix:'lobby',late:{lobbyHero:['stage','portrait3d','petLine','plaza']}}
 ];
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'');
 const names=list=>list.split(',').map(name=>name.trim()).filter(Boolean);

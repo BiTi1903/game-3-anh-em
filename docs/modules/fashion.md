@@ -5,7 +5,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
-- `openEditor` ở `island.js` mở `dressing()` trong `doll.js`. `tiles()` vẽ ô đồ, `tryLook()` thử, `chooseOption()` chọn màu, `showSet()` mua cả bộ. Mua luôn hỏi lại qua `purchase.js`.
+- `openEditor` ở `lobby-panels.js` mở `dressing()` trong `doll.js`. `tiles()` vẽ ô đồ, `tryLook()` thử, `chooseOption()` chọn màu, `showSet()` mua cả bộ. Mua luôn hỏi lại qua `purchase.js`.
 - Ảnh nhỏ lấy từ tấm ảnh ghép (`wardrobe-thumbs.js`), món chưa có ảnh thì worker vẽ (`preview-queue.js`).
 - Khi dựng nhân vật, `chef` trong `models.js` gọi `adorn` (`finery.js`), rồi lần lượt `runway`, `couture`, `voyage`, `gala` hoặc `festival`. Số thứ tự món quyết định tệp nào dựng.
 

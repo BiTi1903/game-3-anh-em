@@ -5,7 +5,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 Đối chiếu tới commit `3b38c44`.
 
 ## Luồng chính
-- Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `island.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
+- Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `lobby-isles.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
 - `openFarm` chỉ mở, đóng và nối các phần. `ui` là những gì đang hiện (thẻ, đảo, Pet đang chọn, `ui.f` là bản lưu vườn), khai báo một chỗ. `app` là thứ các phần cho nhau dùng.
 - Mỗi tệp `farm-*.js` là một phần dạng `farmGarden(app)`: lấy từ `app` ở dòng đầu những gì phần **trước** nó đã đưa ra, gọi phần sau bằng `app.tên()` lúc chạy, rồi trả về những hàm phần khác cần. Thứ tự các phần nằm trong `pet-farm.js`. `tests/screen-parts.test.mjs` báo khi nối sai.
 - Nút mang `data-farm="tên"`. `farm-taps.js` nghe mọi nút, xử lý việc chung, rồi chuyển cho `seedTaps`, `gardenTaps`, `workshopTaps`... Nút không ai nhận thì đi vào `execute(op, n)` trong `farm-actions.js`, chỗ đổi bản lưu. `runBatch` cho các nút làm một chạm.
