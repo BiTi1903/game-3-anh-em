@@ -165,6 +165,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* The piece in hand: its name, one thing to turn, the tools, and at the foot the
    way out beside the way on. Only the middle may scroll. */
 .nest[data-open=held] .nsDrawer{max-height:64%}
+/* One more length of a fence: the quickest way to a long row. */
+#tableGames .nest .nsLink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:4px 14px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--chosen-line);color:var(--chosen-line)}.nsLink span,.nsLink small{white-space:nowrap}.nsLink small{font-size:13px;font-weight:750}
 .nsHeld{display:flex;flex-direction:column;gap:7px;min-height:0;padding:10px 10px 9px}.nsHeld>*{flex:none}
 .nsHeld header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;padding:0 4px}
 .nsHeld header b{font-size:17px;font-weight:850;line-height:1.2}.nsHeld header small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:750;line-height:1.35;color:var(--ink-soft);font-variant-numeric:tabular-nums}
@@ -329,7 +331,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @container (max-width:360px){.nsPays small{display:none}}
 /* Five tools side by side in the panel of a phone held sideways: one short word each. */
 @container (orientation:landscape) and (max-width:960px){.nsTools i{display:none}}
-@container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsPays button{gap:6px;padding:5px 8px}.nsPays small{display:none}.nsPays svg{width:22px;height:22px}#tableGames .nest .nsTools [data-tool=loose]{display:none}.nsMid .nsLoose{display:flex!important;width:100%;margin-top:5px}#tableGames .nest .nsLoose[aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
+@container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsLink{padding-inline:8px;font-size:14px}.nsLink>.nsIcon{display:none}#tableGames .nest .nsPays button{gap:6px;padding:5px 8px}.nsPays small{display:none}.nsPays svg{width:22px;height:22px}#tableGames .nest .nsTools [data-tool=loose]{display:none}.nsMid .nsLoose{display:flex!important;width:100%;margin-top:5px}#tableGames .nest .nsLoose[aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
  .nsScope{grid-auto-columns:max-content;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 6px}#tableGames .nest .nsScope button{padding-inline:9px;white-space:nowrap}
  #tableGames .nest .nsPaint button{min-height:44px}
  .nsDrawer>.nsBuy{flex-wrap:wrap;gap:2px 8px;padding:3px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;display:flex;gap:4px 8px;font-size:13px;line-height:1.25}.nsDrawer>.nsBuy .nsLive{flex-wrap:nowrap}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy .go{flex:1;padding-inline:8px}#tableGames .nest .nsDrawer>.nsBuy .nsOff{width:44px}

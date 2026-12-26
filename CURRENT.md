@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `f0c97eb`.
+Đối chiếu tới commit `4809d70`.
 
 ## Đang chạy
 
@@ -42,6 +42,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
 - Số vàng và kim cương ở sảnh cập nhật ngay khi rời Tổ Ấm, hiển thị đủ chữ số.
 - PR 85: Sảnh Danh Vọng, 11 sảnh 3D trưng người đứng đầu, thả tim. Xem [fame.md](docs/modules/fame.md).
 - Tổ Ấm: nút Bạn bè cạnh nút chat, danh sách có online, cấp nhà và ghé chơi.
