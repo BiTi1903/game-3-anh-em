@@ -35,7 +35,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Điện thoại thật, nhất là Safari và iPhone. Cài cập nhật APK từ 3.5.0 lên 3.5.1 trên Android thật.
 - Thấy nhau trong Tổ Ấm trên điện thoại thật và mạng di động.
 - Trận nhiều người bằng nhiều máy thật, thoại trong phòng.
-- Âm thanh và nhạc sảnh nghe bằng tai.
+- Âm thanh và nhạc sảnh nghe bằng tai, nhất là tiếng nền ngẫu nhiên mới và tiếng rồng, cá voi.
 - Thanh toán SePay bằng tiền thật.
 - Sảnh Danh Vọng với số người chơi thật: tốc độ tính bảng và độ mượt trên máy yếu.
 - Độ khó Vườn Hộ Vệ với người chơi thật, hiện mới đo bằng máy chơi thử.
@@ -50,6 +50,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Âm thanh bớt lặp: tiếng nền, hộp nhạc, sấm, nhạc sảnh và nhạc mê cung đều bốc thăm mỗi lần, xem [AUDIO.md](AUDIO.md).
 - Tổ Ấm có kênh chat riêng, không lẫn với chat sảnh.
 - Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Sửa giao diện điện thoại theo báo cáo UI/UX ngày 27/12: Khách quý, món Pet ăn, cửa hàng cá, lặn biển, lý do nút vườn chưa dùng được.
