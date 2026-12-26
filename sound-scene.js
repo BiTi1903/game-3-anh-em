@@ -1,5 +1,5 @@
-import {airs} from './sound-list.js?v=41085aa81d43';
-import {mixer} from './score.js?v=41085aa81d43';
+import {airs} from './sound-list.js?v=027aefe916fb';
+import {mixer} from './score.js?v=027aefe916fb';
 // The quiet air of the place on screen: waves at the lobby, birds in a garden,
 // crickets at night. It follows the page, so a new screen needs no wiring, and
 // it uses the "Nhạc nền" slider. Mazes and shooting keep their own music.

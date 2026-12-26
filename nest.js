@@ -1,21 +1,22 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=41085aa81d43';
-import {gameDate} from './clock.js?v=41085aa81d43';
-import {photoURL,releasePhoto} from './photo-export.js?v=41085aa81d43';
-import {petNames} from './pet-names.js?v=41085aa81d43';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=41085aa81d43';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf} from './nest-rules.js?v=41085aa81d43';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=41085aa81d43';
-import {ranks,rankOpen} from './nest-vip.js?v=41085aa81d43';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=41085aa81d43';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf} from './nest-hands.js?v=41085aa81d43';
-import * as view from './nest-view.js?v=41085aa81d43';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=41085aa81d43';
-import {nestScene} from './nest-scene.js?v=41085aa81d43';
-import {outings,outingHTML} from './nest-outing.js?v=41085aa81d43';
-import {canRide,canAct} from './nest-play.js?v=41085aa81d43';
-import {airWords,partOf,skyOf} from './nest-weather.js?v=41085aa81d43';
-import {neighbourhood} from './nest-neighbours.js?v=41085aa81d43';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=41085aa81d43';
+import {knownFriends,rememberFriend} from './known-friends.js?v=027aefe916fb';
+import {gameDate} from './clock.js?v=027aefe916fb';
+import {photoURL,releasePhoto} from './photo-export.js?v=027aefe916fb';
+import {petNames} from './pet-names.js?v=027aefe916fb';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=027aefe916fb';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf,cams} from './nest-rules.js?v=027aefe916fb';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=027aefe916fb';
+import {ranks,rankOpen} from './nest-vip.js?v=027aefe916fb';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=027aefe916fb';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf,reach} from './nest-hands.js?v=027aefe916fb';
+import * as view from './nest-view.js?v=027aefe916fb';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=027aefe916fb';
+import {nestScene} from './nest-scene.js?v=027aefe916fb';
+import {outings,outingHTML} from './nest-outing.js?v=027aefe916fb';
+import {canRide,canAct,rides} from './nest-play.js?v=027aefe916fb';
+import {airWords,partOf,skyOf} from './nest-weather.js?v=027aefe916fb';
+import {neighbourhood} from './nest-neighbours.js?v=027aefe916fb';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=027aefe916fb';
+import {cover,painted,sips} from './nest-loading.js?v=027aefe916fb';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -23,12 +24,14 @@ const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build'
 const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['erase','Xóa'],['roof','Mái'],['ground','Đất']];
 // The collection a player was looking at when they left for another island.
 let comeBack='';
-export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit}){
+export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,door}){
  const box=document.createElement('div');box.className='nest';root.replaceChildren(box);
  const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
- let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',brush='room',score=null,hush=0,want='';
+ let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',score=null,hush=0,want='';
  let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],drags=0,asked=0,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ // How much one touch of paper or floor changes, and what was touched last.
+ const scope={w:'room',f:'room'},touched={w:null,f:null},paints=()=>tab==='f'?'f':'w';
  let outing=null,guide=null,trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
  const drafts={};
  adoptDrafts(user,{id:profile??name,name},save);
@@ -48,6 +51,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const ok=save(now?undefined:900)!==false;
   unsaved=!ok;stamp()
  }
+ // How the player likes to see things is theirs in every home.
+ const remember=()=>{user.nest=state;save(900)};
  let stamped=0;
  function stamp(){
   const el=find('.nsSaved');if(!el)return;
@@ -94,12 +99,12 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
-  scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onSky:skied});
-  outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor(),cross:crossTo});
+  scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onSky:skied,behind:true});
+  outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor(),cross:crossTo,sight:walkView});
   guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:doing,open:goTo,spot:pointAt,finish:taught,tone});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
-  find('.nsView').pointOf=scene.screen
+  Object.assign(find('.nsView'),{pointOf:scene.screen,yawOf:()=>scene.goal.yaw})
  }
  // Fill a part of the page and keep the player's place in it: what the keyboard
  // was on, and how far every row had been moved. `spots` remembers the rows of
@@ -121,7 +126,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const card=find('.nsList [data-skin][aria-pressed=true]'),mark=card?mode+card.dataset.skin:'';
   if(mark&&mark!==marked){const l=card.closest('.nsList'),a=card.getBoundingClientRect(),b=l.getBoundingClientRect();if(a.bottom>b.bottom-6)l.scrollTop+=Math.min(a.bottom-b.bottom+6,a.top-b.top-6);else if(a.top<b.top)l.scrollTop-=b.top-a.top+6}
   marked=mark;
-  for(const r of box.querySelectorAll('.nsDrawer :is(.nsTabs,.nsDots)')){
+  for(const r of box.querySelectorAll('.nsDrawer :is(.nsTabs,.nsScope,.nsDots)')){
    const on=r.querySelector('[aria-pressed=true]');if(!on||r.scrollWidth<=r.clientWidth)continue;
    const a=on.getBoundingClientRect(),b=r.getBoundingClientRect(),edge=Math.min(24,b.width/6);
    if(a.left<b.left+edge)r.scrollLeft-=b.left+edge-a.left;else if(a.right>b.right-edge)r.scrollLeft+=a.right-b.right+edge
@@ -146,7 +151,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const lot=lotOf(level),v=scene.view,edit=mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // With a piece in hand only two ways to look stay out. The rest folds away.
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(scene.goal.pitch>1.4)+'"'):'',
-   rest=(lot.floors>1&&(!free()||ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+(edit||free()?'':b('sky','Trời và mùa: '+airWords(scene.sky),icon(view.skyFace(scene.sky))));
+   rest=(lot.floors>1&&(!free()||ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+(edit||free()?'':b('sky','Trời và mùa: '+airWords(scene.sky),icon(view.skyFace(scene.sky))))+
+    (edit?'':b('cam','Camera '+camNames[state.look.cam]+'. Đổi góc nhìn',icon({free:'cam',back:'chase',top:'top'}[state.look.cam]))+(user.farm?.hatched?.length?b('pets',state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+state.look.pets+'"'):''));
   fill(find('.nsSide'),held?turns+b('views',open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+open+'"')+(open?rest:''):rest+turns)
  }
  function dock(){
@@ -224,7 +230,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
     (['door','roof','ground'].includes(tool)?view.buyBar(state,chosen,user.coins,free(),trial):'')
   }else if(mode==='paint'){
    const k=tab==='f'?'f':'w';kind='paint:'+k;
-   html=view.paintTabs(k,brush==='room')+list(kind,view.swatches(k,{...s,chosen:skin[k]}))+view.buyBar(state,skin[k],user.coins,free(),trial)
+   html=view.paintTabs(k,scope[k])+list(kind,view.swatches(k,{...s,chosen:skin[k]}))+view.buyBar(state,skin[k],user.coins,free(),trial)
   }
   el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
  }
@@ -242,7 +248,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(live){
    scene.set({out:false});scene.grid(false);
    if(!scene.hero)arrive();
-   Object.assign(scene.goal,{dist:wide()?9.5:11,pitch:.62});scene.live(true,true)
+   walkView();scene.live(true,true)
   }else{
    if(from==='walk'||key==='new'){scene.leave();scene.live(false,false);scene.frameAll({pitch:mode==='build'?1.05:.86,k:.86})}
    if(mode==='paint'&&tab!=='f')tab='w';
@@ -251,12 +257,23 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    if(mode==='build')scene.set({out:['roof','ground'].includes(tool)});else scene.set({out:false});
    scene.grid(mode==='build'&&!scene.view.out)
   }
-  hint(live?'walk':mode==='deco'?'deco':mode==='build'?tool:tab==='f'?'f':'w');
-  dock();bar();drawer();visitor();if(live)nextDoor()
+  hint(live?'walk':mode==='deco'?'deco':mode==='build'?tool:paints()+':'+scope[paints()]);
+  dock();bar();drawer();visitor();if(live)nextDoor();
+  // Walls are painted from closer by, once the drawer has taken its place.
+  if(mode==='paint'&&!facade()&&from==='walk')scene.frameHome({pitch:.86})
+ }
+ // Pets that walk along: the last three to hatch, unless the player leaves them at home.
+ const pack=()=>state.look.pets?(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)})):[];
+ // Where the camera starts on a walk. A phone held upright sees less to the sides.
+ // Then on the road and in the air.
+ const walkViews={free:[9.5,11,.62,13,24,.5],back:[7.4,8.6,.46,10,17,.42],top:[14,16.5,1.2,18,28,1.1]},camNames={free:'tự do',back:'theo sau lưng',top:'từ trên cao'};
+ function walkView(ride=rides[scene.playing?.it.id]){
+  const kind=state.look.cam,[across,tall,pitch,road,air,down]=walkViews[kind],h=scene.hero;scene.cam=kind;
+  Object.assign(scene.goal,{dist:ride?ride.fly?air:road:wide()?across:tall,pitch:ride?.fly?down:pitch});
+  if(kind==='back'&&h){const to=(scene.playing?.yaw??h.yaw)+Math.PI-scene.goal.yaw;scene.goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
  }
  function arrive(){
-  const pets=(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)}));
-  scene.enter({hero:user.hero,look:user.look||[]},pets);
+  scene.enter({hero:user.hero,look:user.look||[]},pack());
   // Step in through the front door.
   const rooms=scene.rooms(0);let at=null;
   for(const w of home.floors[0].walls.values()){
@@ -266,12 +283,12 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   }
   const spot=scene.ways().reach(0,at?.x??0,at?.z??lotOf(level).d/2);if(spot)put(spot)
  }
+ // Each pet gets a place of its own beside the player, not one heap in the doorway.
+ function gatherPets(spot,y){const taken=[spot];for(const p of scene.herd){const q=scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y,path:[]})}}
  function put(spot){
   const h=scene.hero;if(!h)return;if(h.rest)scene.stand();
   h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(home,spot.f,spot.x,spot.z)});
-  // Each pet gets a place of its own beside the player, not one heap in the doorway.
-  const taken=[spot];
-  for(const p of scene.herd){const q=scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y:h.y,path:[]})}
+  gatherPets(spot,h.y)
  }
  let onFloor=0;
  // ---- Out in the yard ---------------------------------------------------------------
@@ -321,16 +338,60 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(look&&['x','z','dist'].every(k=>scene.goal[k]===look[k]))Object.assign(scene.goal,from);
   scene.refresh(...shows);return true
  }
+ // ---- Behind the loading screen ----------------------------------------------------
+ // The home, its people and its light are made ready in small helpings.
+ let arriving=null;
+ async function furnish(way,rest,list,from=.4,to=.76){
+  const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;
+  for(const [i,it] of kinds.entries()){clay=scene.warm(it)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!alive)return false}
+  if(clay)await Promise.race([scene.clay().catch(()=>{}),new Promise(done=>setTimeout(done,2500))]);
+  return alive
+ }
+ async function moveIn(way,then){
+  const rest=sips();arriving=way.take(()=>onBack());
+  try{
+   way.step(.34,'Đang dọn sân vườn…');await rest(true);if(!alive)return;
+   frame();await rest(true);
+   if(!alive||!await furnish(way,rest,decode(state.plan,{level:state.level,own:state.own,paid:state.skins}).items))return;
+   way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!alive)return;
+   enterMine();then?.();
+   way.step(.9,'Đang bật đèn…');await rest(true);if(!alive)return;
+   await scene.prepare(rest);if(!alive)return;
+   arriving=null;await way.done()
+  }catch(e){if(alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
+ }
  // The room the camera looks at, or the one closest to it.
  function roomInView(f){
   const {list,at}=scene.rooms(f),{x,z}=scene.goal,here=at(x,z);if(here?.inside)return here;
   const far=q=>Math.min(...q.cells.map(c=>Math.hypot(c[0]+.5-x,c[1]+.5-z)));
   return list.filter(q=>q.inside&&q.cells.length>1).sort((a,b)=>far(a)-far(b))[0]||null
  }
- // The two sides of every wall around a room. All of the outside counts as one.
- function* faces(f,room){
-  if(room?.inside){yield* sidesOf(home,f,room);return}
-  const rooms=scene.rooms(f);for(const w of home.floors[f].walls.values())for(const [s,x,z] of [['a',w.d?w.x-1:w.x,w.d?w.z:w.z-1],['b',w.x,w.z]])if(!rooms.at(x+.5,z+.5)?.inside)yield [w,s]
+ // What the brush starts from before anybody has touched the home: the last thing
+ // the finger was on while it is in sight, or else what stands closest.
+ function startAt(k){
+  const f=scene.view.f,t=touched[k],here=home.floors[f],{x,z}=scene.goal,mid=o=>k==='w'?[o.d?o.x:o.x+.5,o.d?o.z+.5:o.z]:[o.x+.5,o.z+.5];
+  if(t?.f===f&&(!t.from||Math.hypot(t.from.x-x,t.from.z-z)<1.5)&&(k==='w'?here.walls.get(edge(t.o.x,t.o.z,t.o.d)):here.tiles.get((t.o.x+40)*100+t.o.z+40))===t.o){
+   const [a,b]=mid(t.o),p=scene.screen(a,f*storey+(k==='w'?1.3:0),b),r=find('.nsView').getBoundingClientRect();if(p.front&&p.x>r.left&&p.x<r.right&&p.y>r.top&&p.y<r.bottom)return t
+  }
+  const room=roomInView(f),far=o=>{const [a,b]=mid(o);return Math.hypot(a-x,b-z)},close=list=>list.sort((a,b)=>far(a[0])-far(b[0]))[0];
+  let best;
+  if(k==='f')best=close((room?tilesOf(f,room):[...here.tiles.values()]).map(t=>[t,'id']));
+  else{
+   // Without a room any wall will do, on the side that faces the camera.
+   const all=room?[...sidesOf(home,f,room)]:[...here.walls.values()].map(w=>[w,Math[w.d?'sin':'cos'](scene.goal.yaw)>0?'b':'a']),tall=all.filter(([w])=>scene.tall(w));best=close(tall.length?tall:all)
+  }
+  return best?{f,o:best[0],n:best[1]}:null
+ }
+ // The outer walls are painted from outside, with the roof on.
+ function facade(){
+  const out=tab!=='f'&&scope.w==='out';if(scene.view.out===out)return false;
+  scene.set({out});scene.frameHome(out?{pitch:.52,high:7}:{pitch:.86});side();return true
+ }
+ function rescope(s){
+  const k=paints(),shown=trial?.key===skin[k];untry();scope[k]=s;facade();hint(k+':'+s);
+  // What is on show grows or shrinks at once: that says best what a word means.
+  if(shown||touched[k])tryOn(skin[k]);
+  tone('tab',1);drawer()
  }
  const tilesOf=(f,room)=>[...home.floors[f].tiles.values()].filter(t=>scene.rooms(f).at(t.x+.5,t.z+.5)===room);
  // A door or a window to change: the closest one that stands at full height.
@@ -339,11 +400,11 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const walls=[...home.floors[f].walls.values()].sort((a,b)=>far(a)-far(b)),same=walls.filter(w=>w.o&&!!openings[w.o].door===door);
   return same.find(scene.tall)||walls.find(w=>scene.tall(w)&&!w.o)||same[0]||walls[0]
  }
- // `at` is what the finger chose: a room for papers and floors, a wall for doors.
+ // `at` is what the finger chose: places for papers and floors, a wall for doors.
  function tryOn(key,at){
   untry();
   const k=key[0],id=Number(key.slice(1)),f=scene.view.f,undo=[],set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
-  let shows,look=null;
+  let shows,look=null,how='',spots=[];
   if(k==='r'){set(home.roof,0,id);shows=['roof']}
   else if(k==='g'){set(home,'ground',id);shows=['ground']}
   else if(k==='o'){
@@ -352,13 +413,16 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    if(!scene.tall(w))scene.goal.yaw+=Math.PI;
    set(w,'o',id);shows=['walls','items'];look={x:w.d?w.x:w.x+.5,z:w.d?w.z+.5:w.z,dist:11}
   }else{
-   const room=at||roomInView(f);if(!room){toast('Tầng này chưa có phòng để xem thử.');return}
-   if(k==='w'){for(const [w,s] of faces(f,room))set(w,s,id);shows=['walls']}else{for(const t of tilesOf(f,room))set(t,'id',id);shows=['floors']}
-   if(room.inside&&!at&&!usable(key)){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:9+Math.sqrt(n)*1.5}}
+   how=scope[k];spots=at||[startAt(k)].filter(Boolean);if(!spots.length&&!['out','all'].includes(how)){toast(k==='w'?'Tầng này chưa có tường để xem thử.':'Tầng này chưa có sàn để xem thử.');return}
+   for(const spot of spots.length?spots:[null])for(const [o,n] of reach(home,level,k,how,spot))set(o,n,id);
+   shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!usable(key)&&roomInView(f);
+   if(room){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:12+Math.sqrt(n)*2}}
   }
   if(!undo.length)return;
   const {x,z,dist}=scene.goal,from={x,z,dist};if(look){look.dist=Math.min(dist,look.dist);Object.assign(scene.goal,look)}
-  trial={key,undo,shows,look,from,gain:score?tally(home,level,state).total-score.total:0};scene.refresh(...shows)
+  // Shown without a finger: it counts as touched until the camera goes elsewhere.
+  if(how&&!at&&spots[0])touched[k]={...spots[0],from:{x:scene.goal.x,z:scene.goal.z}};
+  trial={key,undo,shows,look,from,scope:how,spots,gain:score?tally(home,level,state).total-score.total:0};scene.refresh(...shows)
  }
  // What is on show stays: it was just bought, or it already belongs to the home.
  function wearTrial(){trial=null;done()}
@@ -532,19 +596,31 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    const lost=sweep(home,level);if(lost.length)toast(lost.length+(mine()?' món đồ đã được cất vào kho.':' món đồ mượn đã trả lại khách.'));
    scene.refresh('walls','floors','items');tone(sound);done()
   }
-  // Paint one piece, or everything of its kind in the room under the finger. A
-  // finish that nobody has bought is only put on show there.
-  function paintAt(e,single){
-   const f=scene.view.f,k=tab==='f'?'f':'w',id=Number(skin[k].slice(1)),paper=k==='w',hit=paper&&scene.wallAt(e.x,e.y),p=!paper&&at(e);
-   if(paper?!hit:!p)return false;
-   const {x,z,d}=hit?.w||{},room=scene.rooms(f).at(...(paper?hit.side==='b'?[x+.5,z+.5]:d?[x-.5,z+.5]:[x+.5,z-.5]:[p.px,p.pz]));
-   if(!usable(skin[k])){if(!paper&&!home.floors[f].tiles.has((p.x+40)*100+p.z+40))return false;tryOn(skin[k],room||{inside:false,cells:[]});tone('tab',1);drawer();return false}
+  // The wall side or the square of floor under the finger.
+  function surface(e){
+   if(paints()==='w'){const out=scene.view.out,hit=scene.wallAt(e.x,e.y,out?null:undefined);return hit&&{f:hit.f,o:hit.w,n:hit.side}}
+   const f=scene.view.f,p=at(e),t=p&&home.floors[f].tiles.get((p.x+40)*100+p.z+40);return t?{f,o:t,n:'id'}:null
+  }
+  // Paint what is under the finger and as much around it as the player chose. A
+  // finish that nobody has bought is only put on show. True when something stays.
+  function paintAt(e,dragged){
+   const k=paints(),key=skin[k],how=scope[k],spot=surface(e);if(!spot)return false;
+   const id=Number(key.slice(1));touched[k]=spot;
+   if(!usable(key)){
+    let spots=[spot];
+    if(['one','line'].includes(how)&&trial?.key===key){
+     // Piece after piece joins the show. A second tap takes one off again.
+     const had=trial.spots.findIndex(q=>reach(home,level,k,how,q).some(([o,n])=>o===spot.o&&n===spot.n));
+     if(had>=0&&dragged)return false;
+     spots=had>=0?trial.spots.filter((_,i)=>i!==had):[...trial.spots,spot]
+    }
+    if(spots.length)tryOn(key,spots);else untry();
+    tone('tab',1);return false
+   }
    untry();let n=0;
-   const lay=(o,name)=>{if(o&&o[name]!==id){o[name]=id;n++}};
-   if(paper){if(single)lay(hit.w,hit.side);else for(const [w,s] of faces(f,room))lay(w,s)}
-   else{const here=home.floors[f].tiles.get((p.x+40)*100+p.z+40);if(!here)return false;if(single)lay(here,'id');else for(const t of tilesOf(f,room))lay(t,'id')}
+   for(const [o,name] of reach(home,level,k,how,spot))if(o[name]!==id){o[name]=id;n++}
    if(!n)return false;
-   scene.refresh(paper?'walls':'floors');return true
+   scene.refresh(k==='w'?'walls':'floors');return true
   }
   function door(e){
    const hit=scene.wallAt(e.x,e.y);if(!hit){toast('Chạm đúng vào một bức tường để gắn cửa.');return}
@@ -582,8 +658,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
     return {...turn,wait:it,tap(){if(it){hold(it);tone('pan:take')}}}
    }
    if(mode==='paint'){
-    if(brush==='room'||!usable(skin[tab==='f'?'f':'w']))return {...turn,tap(){if(paintAt(e)){tone('apply');done();drawer()}}};
-    let n=0;const one=e=>{if(paintAt(e,true)){n++;tone('pan:apply')}};one(e);return {move:one,end(){if(n)done()},cancel(){if(n)done()}}
+    if(scope[paints()]!=='one'||!surface(e))return {...turn,tap(){if(paintAt(e)){tone('apply');done()}drawer()}};
+    // A drag along a wall or over a floor goes on painting. From anywhere else it turns the view.
+    let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n)done();drawer()};
+    return {move(e){if(from){one(from,true);from=null}one(e,true)},tap(){one(e);end()},end,cancel:end}
    }
    if(tool==='door')return {...turn,tap:()=>door(e)};
    if(tool==='roof'||tool==='ground')return turn;
@@ -634,7 +712,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   e.preventDefault();
   // Arrows follow the screen, whichever way the camera looks.
   const c=Math.cos(scene.goal.yaw),s=Math.sin(scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
-  if(mode==='walk'&&scene.hero){scene.go(scene.hero.f,scene.hero.x+dx*1.1,scene.hero.z+dz*1.1);return}
+  if(mode==='walk'&&scene.hero){scene.byKey();scene.go(scene.hero.f,scene.hero.x+dx*1.1,scene.hero.z+dz*1.1);return}
   if(held&&items[held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(home,o,o.x+X*.25,o.z+Z*.25,{free:true,lot:lotOf(level)})});return}
   scene.pan(-move[0]*40,-move[1]*40)
  }
@@ -745,11 +823,14 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   },450)
  }
  async function callOn(id){
+  const way=cover({title:'Thăm nhà bạn',say:'Đang gõ cửa…'});
   try{
-   const {nest,name:who}=await visit({garden:'home',target:id});if(!alive)return;
-   rememberFriend(id);shut();outing.cut();level=nest.level;home=decode(nest.plan,{level});ctx={kind:'guest',id,name:who,score:nest.score};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
-   scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(skyOf(nest),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');tone('bloom')
-  }catch(e){if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
+   const {nest,name:who}=await visit({garden:'home',target:id});if(!alive||way.open)return;
+   const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85)||way.open)return;
+   way.take(null);rememberFriend(id);shut();outing.cut();level=nest.level;home=next;ctx={kind:'guest',id,name:who,score:nest.score};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
+   scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(skyOf(nest),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');
+   way.step(.92);await scene.prepare(rest);if(!alive)return;await way.done();tone('bloom')
+  }catch(e){way.close();if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
 
  // ---- Next door -----------------------------------------------------------------------------
@@ -761,9 +842,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const at=ctx.id||'',turn=++calls;if(!lane||free())return;
   try{
    const list=await lane.beside(at);if(!alive||turn!==calls||mode!=='walk'||free()||(ctx.id||'')!==at)return;
-   scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level}:
+   const built=scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level}:
     {side,id,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(state.plan,{level:state.level,own:state.own,paid:state.skins}),level:state.level}));
    if(!pointed&&list.some(q=>q.id)&&mine()&&!guide.on){pointed=true;toast('Có cầu sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+' ở hai bên sân.')}
+   await built
   }catch{/* Without neighbours the home stands alone. */}
  }
  function crossTo(n){
@@ -800,6 +882,15 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   walls(){const list=['cut','full','low'],next=list[(list.indexOf(scene.view.walls)+1)%3];scene.set({walls:next});if(mine()){state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
+  cam(){
+   const next=cams[(cams.indexOf(state.look.cam)+1)%cams.length];state.look.cam=next;remember();walkView();tone('zoom');side();
+   toast({free:'Góc nhìn tự do: camera đi cùng bạn, hướng nhìn do bạn xoay.',back:'Camera theo sau lưng và quay theo hướng bạn đi.',top:'Nhìn từ trên cao xuống, dễ thấy cả sân.'}[next])
+  },
+  pets(){
+   const on=state.look.pets=!state.look.pets;remember();scene.pets(pack());const h=scene.hero;
+   if(h){const spot=scene.ways().reach(h.f,h.x,h.z);if(spot)gatherPets(spot,groundAt(home,spot.f,spot.x,spot.z))}
+   tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
+  },
   views(){open=!open;tone('more');side()},endErase(){tool='room';tone('back');drawer()},shelves(){query=sieve='';openSheet('catalogue');tone('more')},
   replay(){shut();guide.start(free()?'job':'home',true);easy()},
   lack(){
@@ -811,7 +902,6 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    if(it){if(scene.view.f!==it.f)scene.set({f:it.f});hold(it);tone('pan:take');return}
    tab='can';ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
-  brush(){brush=brush==='room'?'one':'room';tone('tab',1);drawer()},
   buy:buyHeld,buySkin(){
    const key=want||skin[mode==='paint'?tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(state,key)||q.only||q.level>state.level||!spend(q.price))return;
    state.skins.push(key);if(key[0]==='f')laid=key;tone('buy');const worn=trial?.key===key;if(worn)wearTrial();else if(want)wear(key);want='';keep(true);count();bar();drawer();
@@ -835,7 +925,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);
    const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[chosen].name;tone('tab',chosen);return
   }
-  if(d.do==='choose'){state=nestState({start:chosen});user.nest=state;save();tone('unlock');frame();enterMine();teach('home');return}
+  if(d.do==='choose'){state=nestState({start:chosen});user.nest=state;save();tone('unlock');moveIn(cover({say:'Đang dựng ngôi nhà đầu tiên…'}),()=>teach('home'));return}
   if(d.do){actions[d.do]?.(b);return}
   if(d.mode){if(d.mode!==mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){guests=d.guests;tone('tab',guests?1:0);openSheet('orders');return}
@@ -845,10 +935,11 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    if(sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');return}
    untry();
    if(mode==='build'){tool=d.tab;want='';scene.set({out:['roof','ground'].includes(tool)});scene.grid(!scene.view.out);if(scene.view.out)scene.frameAll({pitch:.52,k:.95});hint(tool);side()}
-   else if(mode==='paint'){tab=d.tab;hint(tab)}
+   else if(mode==='paint'){tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();return
   }
+  if(d.scope){rescope(d.scope);return}
   if(d.item){if(sheetName){shut();if(mode!=='deco')setMode('deco')}pick(d.item);return}
   if(d.knob){knob=d.knob;tone('tab',1);drawer();return}
   if(d.step){const k=view.knobs(held)[knob]?knob:'s';turnKnob(k,Number(d.step));tone('adjust',view.knobs(held)[k].at/6);return}
@@ -868,7 +959,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
     if(k==='r'||k==='g')want=off?'':d.skin;else{skin[k]=d.skin;if(k==='f'&&usable(d.skin))laid=d.skin}
     // Touching what is on show takes it off again. A door that is already theirs
     // waits for the wall it goes on.
-    off||k==='o'&&usable(d.skin)?untry():tryOn(d.skin)
+    if(off||k==='o'&&usable(d.skin))untry();else{tryOn(d.skin);if(!trial&&mode==='paint'&&usable(d.skin))toast(k==='f'?'Sàn ở đây đang là mẫu này rồi. Chạm chỗ khác để lát.':'Tường ở đây đang là mẫu này rồi. Chạm chỗ khác để dán.')}
    }
    drawer();return
   }
@@ -911,6 +1002,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const watch=new ResizeObserver(()=>{if(scene)layout()});watch.observe(box);
 
  function back(){
+  if(arriving){arriving.close();onBack();return}
   // Lessons go on where they were left the next time. Seen again, they just end.
   if(guide?.on){
    const {on}=guide,again=state.guide.includes(on);guide.stop();shut();tone('back');
@@ -928,15 +1020,21 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  let chosen=-1;
  if(state){
-  frame();enterMine();teach('home');
-  // Back from another island: open the collection the player came from.
-  const id=comeBack;comeBack='';if(id&&!guide.on&&ladders(state,user).some(l=>l.set.id===id)){setMode('deco');tab='bau';drawer();showSet(id)}
- }else box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
+  const id=comeBack;comeBack='';
+  moveIn(door||cover(),()=>{
+   teach('home');
+   // Back from another island: open the collection the player came from.
+   if(id&&!guide.on&&ladders(state,user).some(l=>l.set.id===id)){setMode('deco');tab='bau';drawer();showSet(id)}
+  })
+ }else{
+  box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
+  if(door)painted().then(()=>door.take(null).done())
+ }
  return {
   back,
   stop(){
    if(!alive)return;
-   guide?.stop();drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   arriving?.close();guide?.stop();drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }

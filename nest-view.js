@@ -1,15 +1,15 @@
-import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=41085aa81d43';
-import {ic} from './art.js?v=41085aa81d43';
-import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=41085aa81d43';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=41085aa81d43';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=41085aa81d43';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=41085aa81d43';
-import {sets,goals} from './nest-treasure.js?v=41085aa81d43';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=41085aa81d43';
-import {hasTint,hasWood} from './nest-models.js?v=41085aa81d43';
-import {petNames} from './pet-names.js?v=41085aa81d43';
-import {places} from './places.js?v=41085aa81d43';
-import {money,brief as short,decimal} from './format.js?v=41085aa81d43';
+import {airWords,hourNames,nextSky,partOf,seasonNames,skyNames} from './nest-weather.js?v=027aefe916fb';
+import {ic} from './art.js?v=027aefe916fb';
+import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=027aefe916fb';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=027aefe916fb';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=027aefe916fb';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=027aefe916fb';
+import {sets,goals} from './nest-treasure.js?v=027aefe916fb';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=027aefe916fb';
+import {hasTint,hasWood} from './nest-models.js?v=027aefe916fb';
+import {petNames} from './pet-names.js?v=027aefe916fb';
+import {places} from './places.js?v=027aefe916fb';
+import {money,brief as short,decimal} from './format.js?v=027aefe916fb';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -30,6 +30,8 @@ const paths={
  camera:'M3 8h4l2-3h6l2 3h4v12H3zM8.500 13.500a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0',
  sang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  chieu:'M4 16a8 8 0 0 1 16 0M2 16h20M6 20h12M12 3v2M4.500 7.500 6 9M19.500 7.500 18 9',toi:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z',
+ chase:'M12 2l4 5h-3v3h-2V7H8zM12 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM6.500 22c0-3 2.500-4.500 5.500-4.500s5.500 1.500 5.500 4.500',
+ cam:'M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 11l6-3.500v9L15 13z',paw:'M12 12.500c2.600 0 5 2.400 5 4.900 0 1.700-1.200 2.600-2.600 2.600-1 0-1.600-.5-2.400-.5s-1.400.5-2.400.5C8.200 20 7 19.100 7 17.400c0-2.500 2.400-4.900 5-4.900ZM5.200 13.500a1.700 2.200 0 1 0 0-4.400 1.700 2.200 0 0 0 0 4.400ZM18.800 13.500a1.700 2.200 0 1 0 0-4.400 1.700 2.200 0 0 0 0 4.400ZM9.200 8.700a1.700 2.300 0 1 0 0-4.600 1.700 2.300 0 0 0 0 4.600ZM14.800 8.700a1.700 2.300 0 1 0 0-4.600 1.700 2.300 0 0 0 0 4.600Z',
  bridge:'M2 17c5-7 15-7 20 0M2 17v3M22 17v3M7 13V8M12 11.700V6.500M17 13V8M2 11c2 0 4-1 5-3 2 2.500 8 2.500 10 0 1 2 3 3 5 3',may:'M7 18a4.500 4.500 0 0 1-.500-9A6.500 6.500 0 0 1 19 10.500 3.800 3.800 0 0 1 18 18Z',giong:'M7 14a4 4 0 0 1-.500-8A6 6 0 0 1 18 7.500 3.300 3.300 0 0 1 17.500 14M13 11l-3 5h4l-3 5',suong:'M6 11a4 4 0 0 1 .500-5A6 6 0 0 1 18 7.500c1.500.500 2 2 1.500 3.500M3 14.500h18M5 18h14M8 21.500h8',tuyet:'M12 2v20M3.400 7l17.200 10M20.600 7 3.400 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',
  bao:'M3 8h10a2.700 2.700 0 1 0-2.700-2.700M3 12h15a2.800 2.800 0 1 1-2.800 2.800M3 16h7a2.500 2.500 0 1 1-2.500 2.500M18 5v.1M21 8v.1M15 21v.1M20 21v.1',nang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  xuan:'M12 12c-3-2-3-6 0-8 3 2 3 6 0 8ZM12 12c0-3.600 3.500-5.500 6.500-4 .500 3.500-2.500 5.500-6.500 4ZM12 12c3 2 3 6 0 8-3-2-3-6 0-8ZM12 12c-4 1.500-7-.500-6.500-4 3-1.500 6.500.400 6.500 4Z',ha:'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v7a2.500 2.500 0 0 0 5 0',thu:'M5 19C4 10 9 4 20 4c0 11-6 16-15 15ZM5 19 14 10M10 14v-4M10 14h4',dong:'M12 4a3 3 0 0 1 2.300 5A4.500 4.500 0 0 1 12 19a4.500 4.500 0 0 1-2.300-10A3 3 0 0 1 12 4ZM12 13v.1M12 16v.1M10.900 6.500v.1M13.100 6.500v.1M4 8l4 4M20 8l-4 4',auto:'M20 12a8 8 0 1 1-2.400-5.700M20 3v4.500h-4.500M12 8v4l3 2',
@@ -108,7 +110,10 @@ const words={
  room:['Kéo trên sàn để vẽ một căn phòng. Hai ngón để xoay góc nhìn.','Kéo để vẽ phòng. Chuột phải để dời góc nhìn, lăn để thu phóng.'],wall:['Kéo dọc theo ô để dựng tường.'],door:['Chạm vào tường để gắn. Chạm lần nữa để bỏ.','Bấm vào tường để gắn. Bấm lần nữa để bỏ.'],tile:['Kéo để lát nền, sân hoặc lối đi.'],
  erase:['Chạm một bức tường để bỏ, hoặc kéo để dọn cả vùng.','Bấm một bức tường để bỏ, hoặc kéo để dọn cả vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
- w:['Chạm vào tường để dán.','Bấm vào tường để dán.'],f:['Chạm vào sàn để lát.','Bấm vào sàn để lát.'],walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
+ 'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
+ 'w:room':['Chạm một bức tường, cả phòng đổi theo.','Bấm một bức tường, cả phòng đổi theo.'],'w:out':['Chạm vào nhà, toàn bộ mặt ngoài đổi theo.','Bấm vào nhà, toàn bộ mặt ngoài đổi theo.'],'w:all':['Chạm một bức tường, mọi phòng trong nhà đổi theo.','Bấm một bức tường, mọi phòng trong nhà đổi theo.'],
+ 'f:one':['Chạm từng ô sàn, hoặc kéo để lát liền nhiều ô.','Bấm từng ô sàn, hoặc kéo để lát liền nhiều ô.'],'f:room':['Chạm vào sàn, cả phòng đổi theo.','Bấm vào sàn, cả phòng đổi theo.'],'f:all':['Chạm vào sàn, mọi phòng trong nhà đổi theo.','Bấm vào sàn, mọi phòng trong nhà đổi theo.'],
+walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
 };
 export const hintOf=(key,mouse)=>words[key]?.[mouse?1:0]||words[key]?.[0]||'';
 // ---- Kho báu ------------------------------------------------------------------
@@ -148,18 +153,19 @@ const label=(state,key,free)=>{const q=skinOf(key);return q.name+(free||hasSkin(
 export const swatches=(kind,{state,free,chosen,owned})=>'<div class="nsSwatches">'+skinCells.filter(key=>key[0]===kind&&(!owned||free||hasSkin(state,key))).map(key=>
  '<button data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free)+'">'+skinArt(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+cost(state,key,free)+'</button>').join('')+'</div>';
 export const parts=(kind,{state,free,chosen})=>'<div class="nsCards">'+buildCells.filter(key=>key[0]===kind).map(key=>'<button class="nsCard" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free)+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free)||'<small class="have">'+(freeSkin(key)?'Miễn phí':'Đã có')+'</small>')+'</button>').join('')+'</div>';
-// Walls or floors, and how much one tap paints. The whole word always shows.
-export const paintTabs=(k,whole)=>'<div class="nsTabs nsPaint" role="group" aria-label="Sơn">'+[['w','wall','Tường'],['f','tile','Sàn']].map(([t,i,n])=>'<button data-tab="'+t+'" aria-pressed="'+(k===t)+'">'+icon(i)+n+'</button>').join('')+'<button class="nsBrush" data-do="brush" aria-label="Mỗi lần chạm sơn '+(whole?'cả phòng':'một mảng')+'. Đổi">'+icon('swap')+(whole?'Cả phòng':'Từng mảng')+'</button></div>';
+// Walls or floors, and how much one touch changes.
+const scopeNames={w:{one:'Từng mảng',line:'Cả bức',room:'Cả phòng',out:'Mặt ngoài',all:'Mọi phòng'},f:{one:'Từng ô',room:'Cả phòng',all:'Mọi phòng'}};
+export const paintTabs=(k,scope)=>'<div class="nsTabs nsPaint" role="group" aria-label="Sơn">'+[['w','wall','Tường'],['f','tile','Sàn']].map(([t,i,n])=>'<button data-tab="'+t+'" aria-pressed="'+(k===t)+'">'+icon(i)+n+'</button>').join('')+'</div><div class="nsScope" data-row="scope" role="group" aria-label="Mỗi lần chạm đổi bao nhiêu">'+Object.entries(scopeNames[k]).map(([s,t])=>'<button data-scope="'+s+'" aria-pressed="'+(s===scope)+'">'+t+'</button>').join('')+'</div>';
 export const roofRow=on=>'<div class="nsDots" data-row="roof" role="group" aria-label="Màu mái">'+roofColors.map(([n,c],i)=>'<button data-roof="'+i+'" aria-pressed="'+(i===on)+'" aria-label="'+n+'"><i class="'+(pale(parseInt(c.slice(1),16))?'':'deep')+'" style="background:'+c+'">'+(i===on?icon('check'):'')+'</i></button>').join('')+'</div>';
 // Under the list: what is on show in the home right now, what it adds, and the
 // one step that makes it stay.
-const useWord={w:'Dán phòng này',f:'Lát phòng này'};
+const useWord={w:{one:'Dán mảng này',line:'Dán bức này',room:'Dán phòng này',out:'Dán mặt ngoài',all:'Dán mọi phòng'},f:{one:'Lát ô này',room:'Lát phòng này',all:'Lát mọi phòng'}};
 export const buyBar=(state,key,coins,free,trial)=>{
  const mine=free||hasSkin(state,key),shown=trial?.key===key;
  if(mine&&!shown)return '';
  const p=skinOf(key),i=giver(key),off=shown?'<button class="nsOff" data-do="untry" aria-label="Bỏ xem thử '+p.name+'" title="Bỏ xem thử">'+icon('close')+'</button>':'',
   say='<p><b>'+p.name+'</b> '+(shown?'<span class="nsLive">'+icon('eye')+'Đang xem thử'+(trial.gain>0?' · '+icon('heart')+'+'+money(trial.gain):'')+'</span>':'');
- if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[key[0]]+'</button></div>';
+ if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[key[0]][trial.scope]+'</button></div>';
  if(p.only)return '<div class="nsBuy">'+say+' Quà của '+ranks[vipJobs[i].rank].name.toLowerCase()+', khi bạn làm xong đơn “'+vipJobs[i].name+'”.</p>'+off+'<button data-do="vip">'+icon('mail')+'Xem đơn</button></div>';
  return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">Mua một lần, dùng bao nhiêu cũng được.</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':coins<p.price?'<button disabled>Thiếu '+money(p.price-coins)+' vàng</button>':'<button class="go" data-do="buySkin">Mua '+gold(p.price)+'</button>')+'</div>'
 };
@@ -321,7 +327,7 @@ export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay, đổi màu, phóng to thu nhỏ, đặt đồ nhỏ lên bàn, treo tranh lên tường.'],
  ['gem','Kho báu','Mười bộ sưu tập hiếm. Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí.'],
- ['brush','Sơn sửa','Chọn giấy dán hoặc sàn rồi chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
+ ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],

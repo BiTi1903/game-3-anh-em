@@ -1,7 +1,7 @@
-import {skyOf} from './nest-weather.js?v=41085aa81d43';
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=41085aa81d43';
-import {vipAllowed} from './nest-vip.js?v=41085aa81d43';
-import {fairLadder,isPrize} from './nest-ladder.js?v=41085aa81d43';
+import {skyOf} from './nest-weather.js?v=027aefe916fb';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=027aefe916fb';
+import {vipAllowed} from './nest-vip.js?v=027aefe916fb';
+import {fairLadder,isPrize} from './nest-ladder.js?v=027aefe916fb';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -144,7 +144,7 @@ export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
 const count=v=>Number.isInteger(v)&&v>0&&v<1000?v:0;
-export const lessons=['home','job'];
+export const lessons=['home','job'],cams=['free','back','top'];
 export function nestState(raw){
  if(!raw||typeof raw!=='object'||!packs[raw.start])return null;
  const pack=packs[raw.start],own={},pick=(list,test)=>[...new Set((Array.isArray(list)?list:[]).filter(test))];
@@ -156,7 +156,7 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{...skyOf(raw.look),walls:String(raw.look?.walls||'cut').slice(0,8)},
+  look:{...skyOf(raw.look),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false},
   // The lessons of nest-guide.js this player has finished.
   guide:pick(raw.guide,k=>lessons.includes(k))
  }

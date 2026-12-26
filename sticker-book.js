@@ -1,4 +1,4 @@
-import {gardenScore} from './farm-catalog.js?v=41085aa81d43';
+import {gardenScore} from './farm-catalog.js?v=027aefe916fb';
 // Stable chat keys and photo IDs. All goals are lifetime counters, never balances.
 export const firstAnimal=12;
 export const animals=[
