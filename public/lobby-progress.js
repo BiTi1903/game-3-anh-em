@@ -7,6 +7,7 @@ import {symbol} from './symbols.js';
 import {newItems,showPrizes,unlocked} from './unlocks.js';
 import {gameDate} from './clock.js';
 import {levelOf} from './experience.js';
+import {offline} from './profile.js';
 import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js';
 
 export function lobbyProgress(app){
@@ -37,6 +38,7 @@ export function lobbyProgress(app){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
   drawGreenhouse();drawNest();
+  $('#fameDoor').hidden=offline||!isOpen(user,'ranks')||site.closed.includes('fame');
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }

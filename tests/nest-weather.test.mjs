@@ -25,7 +25,7 @@ test('A day runs from morning through night, and the night is the shorter part',
 test('Nobody chooses the sky over a home, not even one that did before, and work has clear light',()=>{
  const open={hour:'auto',sky:'auto',season:'auto'};assert.deepEqual(openSky(),open);
  for(const old of [{hour:'sang'},{hour:'mua'},{hour:'toi'},{hour:'sang',sky:'bao',season:'dong'},{hour:'x',sky:'<b>',season:5},null]){const {hour,sky,season}=nestState({start:0,look:old}).look;assert.deepEqual({hour,sky,season},open)}
- const look=nestState({start:0,look:{hour:'chieu',sky:'suong',season:'thu',walls:'low'}}).look;assert.deepEqual(look,{...open,walls:'low',cam:'free',pets:true,loose:false});assert.deepEqual(nestState({start:0,look}).look,look);
+ const look=nestState({start:0,look:{hour:'chieu',sky:'suong',season:'thu',walls:'low'}}).look;assert.deepEqual(look,{...open,walls:'low',cam:'free',pets:true,loose:false,rows:false});assert.deepEqual(nestState({start:0,look}).look,look);
  for(let i=0;i<60;i++){const air=airNow({hour:'auto',sky:'auto',season:'auto'},{now:start+i*37*minute,calm:true});assert.equal(air.sky,'nang');assert.equal(partOf(air.t),'sang')}
  assert.equal(airNow({hour:'toi',sky:'giong',season:'ha'},{calm:true}).sky,'giong');
  for(const sky of Object.keys(skyNames).slice(1))for(const season of Object.keys(seasonNames).slice(1))assert.match(airWords({t:9,sky,season}),/^Mùa .+, buổi sáng, .+\.$/);

@@ -4,6 +4,7 @@ import * as view from './nest-view.js';
 import {rides} from './nest-play.js';
 import {openSky} from './nest-weather.js';
 import {sips} from './nest-loading.js';
+import {mend} from './nest-rows.js';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -74,8 +75,15 @@ export function nestModes(app){
   }
   app.drop();ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
  }
+ // Once for every home: rows of fences laid before posts met by themselves are
+ // closed. The first undo brings the old places back.
+ function straight(){
+  if(ui.state.look.rows)return;ui.state.look.rows=true;
+  if(!mend(ui.home,ui.level))return;
+  ui.past.push(ui.last);ui.last=picture();app.keep();setTimeout(()=>{if(ui.alive)toast('Hàng rào trong sân đã được nối thẳng lại.')},2600)
+ }
  function enterMine(){
-  ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;
+  ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
  }

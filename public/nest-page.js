@@ -14,7 +14,7 @@ export function nestPage(app){
  let marked='';
  function frame(){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để đổi góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
-   '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác"></div><div class="nsTalk"></div>'+
+   '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác và bạn bè"></div><div class="nsTalk"></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera:app.follow,onPlay:app.played,onSky:app.skied,behind:true});
@@ -61,10 +61,11 @@ export function nestPage(app){
   }else if(ui.ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+'</small></div>'+more);
   else{
    const next=levels[ui.level],ready=next&&ui.score.total>=next.need&&user.coins>=next.cost;
-   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+money(ui.score.total)+(next?'/'+money(next.need):'')+(ready?' · Lên cấp!':'')+'</small></button>'+purse+more)
+   const score='<span class="nsScore">'+money(ui.score.total)+(next?'<span class="nsGoal">/'+money(next.need)+'</span>':'')+(ready?' · ':'')+'</span>';
+   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+(ready?'Lên cấp!':'')+'</small></button>'+purse+more)
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
-  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':'');
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?'<button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');
   side()
  }
  function side(){

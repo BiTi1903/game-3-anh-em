@@ -11,7 +11,7 @@ function checkCount(group,expected){
  if(n!==expected)throw Error('Release budget requires '+expected+' cases, found '+n+' in '+group.join(', '))
 }
 checkCount(files,41);
-checkCount(ui,10);
+checkCount(ui,11);
 const result=spawnSync(process.execPath,['--test',...files],{stdio:'inherit'});
 if(result.error)throw result.error;
 process.exitCode=result.status??1;

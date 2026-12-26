@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
+import {joints} from '../public/nest-rows.js';
 import {sets} from '../public/nest-treasure.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
@@ -110,6 +111,36 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.match(await p.locator('[data-item=armchair]').textContent(),/Có 1/)
 });
 
+test('Tổ Ấm and the lobby show the same exact balance after rewards and purchases',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:123456,gems:200,nest:{start:0,level:3}});
+ const homeGold=p.locator('.nsPurse .nsGold').first(),back=()=>press(p,'.nsHead [data-do=back]');
+ const lobby=async()=>{
+  await p.waitForSelector('#lobby:not([hidden])');
+  const {coins,gems}=await saved(p);
+  for(const [key,n] of [['wallet',coins],['gems',gems]]){
+   const button=p.locator('#tools [data-act='+key+']'),exact=n.toLocaleString('vi-VN');
+   assert.equal(await button.innerText(),exact);
+   assert.ok((await button.getAttribute('aria-label')).includes(exact))
+  }
+ };
+ assert.equal(await homeGold.innerText(),'123.456');
+ await press(p,'.nsVisitor');
+ const earned=(await saved(p)).coins;assert.ok(earned>123456);
+ assert.equal(await homeGold.innerText(),earned.toLocaleString('vi-VN'));
+ await back();await lobby();
+ // Spending changes the wallet without changing EXP.
+ await p.setViewportSize({width:844,height:390});
+ await press(p,'#nest');await p.waitForSelector('.nsPurse');await p.waitForSelector('.nestDoor',{state:'detached'});
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');
+ assert.equal((await saved(p)).coins,earned-items.armchair.price);
+ assert.equal(await homeGold.innerText(),(earned-items.armchair.price).toLocaleString('vi-VN'));
+ await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');
+ await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');
+ assert.equal((await saved(p)).gems,200-items.zcrown.gems);
+ await back();await back();await lobby()
+});
+
 test('Rooms, doors, paper and floors are drawn by finger and can be undone',async t=>{
  const p=await open(t,{width:844,height:390},{nest:{start:0,day:'x'}});
  await press(p,'[data-mode=build]');await still(p);
@@ -213,6 +244,26 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  await press(p,'.nsNear');await p.waitForTimeout(700);await snap(p,'touch-'+width);assert.deepEqual(await faults(p),[]);
  // What is missing leads to the page that says how to earn it.
  await press(p,'.nsPurse');assert.match(await p.locator('.nsSheet').innerText(),/Nhiệm vụ hằng ngày/);await press(p,'[data-away=quests]');await p.waitForSelector('.missionList, .quests, #modal[open]')
+});
+
+for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post under a finger, go on with one tap and old gaps close on a screen of '+width+' by '+height,async t=>{
+ // Three lengths laid by hand long ago, each a little off, and nothing in the way.
+ const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>items[i.id].kind!=='f'||i.z<1);for(const [x,z] of [[-1.5,3.5],[-.35,3.6],[.55,3.45]])addItem(plan,'fencestone',{x,z});
+ const p=await open(t,{width,height},{coins:9000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,fencestone:4}}}),fences=async()=>(await saved(p)).nest.plan.i.filter(r=>r[0]==='fencestone').map(r=>({x:r[2]/100,z:r[3]/100,r:r[5]||0,s:100,id:'fencestone',f:0,y:0})),joined=async()=>{const list=await fences();return list.reduce((n,it)=>n+joints({items:list},it).length,0)/2};
+ await p.waitForTimeout(600);assert.equal(await joined(),2);assert.equal((await saved(p)).nest.look.rows,true);
+ // The next one from the store room goes on with the row, and the one after it is bought.
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=kho]');await press(p,'[data-item=fencestone]');await p.waitForTimeout(500);assert.equal(await joined(),3);
+ const purse=(await saved(p)).coins;await press(p,'[data-tool=link]');await p.waitForTimeout(500);assert.equal(await joined(),4);assert.equal((await saved(p)).coins,purse-items.fencestone.price);assert.deepEqual(await faults(p),[]);await snap(p,'fence-'+width);
+ // Turned, it swings around the post it shares.
+ await press(p,'[data-tool=turn]');await press(p,'[data-tool=turn]');await p.waitForTimeout(300);assert.equal(await joined(),4);
+ // Pulled away it stands alone; let go near the post again it joins, also when placed freely.
+ for(const free of [false,true]){
+  if(free){if(await p.locator('.nsTools [data-tool=loose]').isVisible())await press(p,'.nsTools [data-tool=loose]');else{await press(p,'[data-tool=size]');await press(p,'.nsLoose');await press(p,'[data-tool=size]')}}
+  // The finger holds the piece at some height, so it aims as far above the spot.
+  const go=async(x,z)=>{await still(p);const it=(await fences()).at(-1),from=await at(p,it.x,.4,it.z),foot=await at(p,it.x,0,it.z),to=await at(p,x,0,z);await drag(p,from,[to[0]+from[0]-foot[0],to[1]+from[1]-foot[1]])},home=(await fences()).at(-1);
+  await go(home.x-1.4,home.z+1.8);assert.equal(await joined(),3);
+  await go(home.x+.14,home.z+.12);assert.equal(await joined(),4,JSON.stringify([free,home,await fences()]))
+ }
 });
 
 test('The sky changes by itself for everybody, and the light for work is clear',async t=>{
@@ -344,7 +395,7 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
 
 // The page of a player with friends: the server is played by the test.
 const besideFriends=(page,homes)=>Promise.all([
- page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {homes:Object.entries(homes).map(([id,h])=>({id,name:h.name}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
+ page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {now:Date.now(),homes:Object.entries(homes).filter(([,h])=>(h.nest||q.all)&&(!q.q||h.name.includes(q.q))).map(([id,h])=>({id,name:h.name,hero:h.hero||0,level:h.nest?.level||0,online:!!h.online,lastSeen:h.seen||0}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
  page.route(/\/pack-nest\.js/,r=>{
   const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();
   url.searchParams.set('real',1);const real=JSON.stringify(url.href);
@@ -424,6 +475,20 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of friends says who is online and leads to a home and back on a screen of '+width+' by '+height,async t=>{
+ const nest=(i,level)=>({level,plan:packs[i].plan,hour:'toi',sky:'nang',season:'xuan',score:900}),now=Date.now();
+ const friends={a:{name:'Bé Sóc',nest:nest(1,6),seen:now-7200000},b:{name:'Gấu Con Tinh Nghịch',hero:1},c:{name:'Anh Hai',hero:1,nest:nest(0,3),online:true}};
+ for(let i=0;i<7;i++)friends['d'+i]={name:'Bạn '+i,nest:nest(0,1),hero:i%2,seen:now-(i+1)*86400000};
+ const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends)),rows=p.locator('.nsFriends li');
+ assert.deepEqual(await faults(p),[]);await snap(p,'friends-button-'+width);await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
+ assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Offline · Chưa xây nhà$/);
+ assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/2 giờ trước · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
+ await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
+ await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
+ // From the home of one friend straight to the next, or back.
+ await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
+ await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
 for(const [width,height] of [[390,844],[844,390]])test('Things of the season are found in the yard and grow a corner on a screen of '+width+' by '+height,async t=>{
  const day=gameDate(),nest=stateOf(1),p=await open(t,{width,height},{nest:{...nest,day,finds:{day:'',got:0,xuan:4,ha:4,thu:4,dong:4}}});

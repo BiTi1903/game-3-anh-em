@@ -12,7 +12,6 @@ import {serverNow} from './clock.js';
 import {levelProgress} from './experience.js';
 import {isOpen} from './journey.js';
 import {drawFaces,face,ic} from './art.js';
-import {brief} from './format.js';
 
 export function lobbyFront(app){
  const {ui,user,$,playerName,resetMissions,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
@@ -52,21 +51,32 @@ export function lobbyFront(app){
   labels.disconnect();
   for(const name of document.querySelectorAll('#lobby .fullName'))labels.observe(name.parentNode)
  }
- let shownCoins;
+ let shownCoins,shownGems;
+ // A side game can save purchases and rewards while the lobby is hidden.
+ // Repaint the changed counters on return without starting another save.
+ function syncHeader(){
+  if(user.xp!==ui.shownXp)drawHeader();
+  else if(user.coins!==shownCoins||user.gems!==shownGems)drawBalances()
+ }
  function drawHeader(){
-  shownCoins=user.coins;ui.shownXp=user.xp;
+  ui.shownXp=user.xp;
   const {level,have,need}=levelProgress(user.xp);
   $('#profile').innerHTML=face(user.hero)+'<span class="profile-data"><span><span class="nameSlot"><strong class="fullName">'+esc(playerName())+'</strong></span>'+ic('edit')+'</span><small>Cấp '+level+'<progress value="'+have+'" max="'+need+'"></progress></small></span>';
   observeNames();
-  for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
-   const button=$('[data-act='+action+']');
-   button.innerHTML=ic(icon)+brief(value);
-   const plus=action==='gems'&&app.canTopup();button.classList.toggle('canTopup',plus);
-   button.title=(plus?'Nạp kim cương · ':'Tạp hóa · ')+fmt(value)+' '+label;
-   button.setAttribute('aria-label',button.title)
-  }
+  drawBalances();
   $('#tools [data-act=sound]').innerHTML=user.sound?emblem(13):ic('mute');
   drawFaces($('#profile'),{[user.hero]:user.look});
+ }
+ function drawBalances(){
+  shownCoins=user.coins;shownGems=user.gems;
+  $('#tools').classList.toggle('longBalance',user.coins>=100000||user.gems>=100000);
+  for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
+   const button=$('[data-act='+action+']'),text=fmt(value);
+   button.innerHTML=ic(icon)+text;
+   const plus=action==='gems'&&app.canTopup();button.classList.toggle('canTopup',plus);
+   button.title=(plus?'Nạp kim cương · ':'Tạp hóa · ')+text+' '+label;
+   button.setAttribute('aria-label',button.title)
+  }
  }
  function lobbyLooks(){
   const members=people();
@@ -146,10 +156,10 @@ export function lobbyFront(app){
  function refresh(source){
   // Normal farm operations do not change the lobby avatar or party.
   if(source==='farm'&&user.look[51]===evolution(user)){
-   if(user.coins!==shownCoins||user.xp!==ui.shownXp)drawHeader();
+   syncHeader();
    return save()
   }
   user.look[51]=evolution(user);drawHeader();drawStage();showMenu();$('#party').dataset.body='';party();save()
  }
- return {showMenu,drawHeader,drawStage,playerRows,groupFaces,party,refresh};
+ return {showMenu,drawHeader,syncHeader,drawStage,playerRows,groupFaces,party,refresh};
 }

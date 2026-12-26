@@ -2,7 +2,7 @@
 
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
 
-Đối chiếu tới commit `fe7a476`.
+Đối chiếu tới commit `f0c97eb`.
 
 Worker và máy chủ cục bộ dùng cùng hai gói do `scripts/pack-admin.mjs` tạo cho trang quản trị. Áp dụng migration `0011_game_mail.sql` trước khi phát hành tính năng hộp thư, giữ nguyên các bảng hồ sơ hiện có.
 
@@ -21,7 +21,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 ## Phát hành
 - Đẩy lên `main` là phát hành thật: workflow **Chibi release** chạy `check`, `backend` (migration và Worker), `pages` (nhánh `gh-pages`).
 - `production.json` ghi tên Worker, D1 và địa chỉ API. Trang ngắn `/dao-bi-an/` nằm ở kho `BiTi1903.github.io`, chép tay khi đổi trang khởi động.
-- `npm test` đòi đúng số bài đã ghi trong `scripts/test-core.mjs`. Thêm hay bớt bài ở sáu tệp đó thì sửa số.
+- `npm test` đòi đúng số bài đã ghi trong `scripts/test-core.mjs`. Khi thêm hoặc bớt bài trong danh sách `files` hoặc `scripts/check-release-ui.mjs`, cập nhật số tương ứng. Hiện có 41 bài chính và 11 bài trình duyệt, gồm Sảnh Danh Vọng.
 
 ## Dễ sai
 - `build-github.mjs` thay chuỗi trong mã nguồn, ví dụ `fetch('/api/duel',{`. Đổi cách viết các dòng gọi API là build báo lỗi.
@@ -46,6 +46,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `drizzle/0009_topup.sql` | Đơn nạp |  |
 | `drizzle/0010_lobby_chat.sql` | Tin sảnh |  |
 | `drizzle/0011_game_mail.sql` | Thư trong game, chỉ mục người nhận và biên nhận theo tài khoản. |  |
+| `drizzle/0012_fame.sql` | Bảng tim và bảng danh vọng đã tính |  |
 | `scripts/atlas-page.mjs` | Trang trống để script vẽ ảnh bằng mẫu trong game |  |
 | `scripts/build-github.mjs` | `npm run build:github`: sửa đường dẫn API, đóng gói cho Pages |  |
 | `scripts/build.mjs` | `npm run build` |  |
@@ -59,7 +60,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `server.mjs` | Máy chủ cục bộ dùng SQLite, cùng API với Worker |  |
 | `worker/bootstrap.js` | Tạo bảng khi D1 còn trống | `ready` |
 | `worker/cloudflare.js` | Điểm vào Worker thật, danh sách migration | `RoomVoice` `ArenaLive` |
-| `scripts/check-release-ui.mjs` ~400 | Trình duyệt: các đường chính của bản phát hành |  |
+| `scripts/check-release-ui.mjs` ~500 | Trình duyệt: các đường chính của bản phát hành |  |
 | `tests/bootstrap.test.mjs` | Tạo bảng lần đầu |  |
 | `tests/codemap.test.mjs` | công cụ bản đồ mã nguồn |  |
 | `tests/published.test.mjs` | CORS của API |  |

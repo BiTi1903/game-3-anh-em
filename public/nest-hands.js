@@ -1,4 +1,5 @@
 import {items} from './nest-data.js';
+import {isRow,join} from './nest-rows.js';
 import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
@@ -21,15 +22,46 @@ export function carry(riders,was,it){
   o.x=it.x+dx*c+dz*n;o.z=it.z-dx*n+dz*c;o.r=(o.r+it.r-was.r+720)%360;o.y=it.y+(o.y-was.y)*k
  }
 }
-// A piece on the floor: a quarter-metre grid, flush with a wall or with the
-// piece beside it. `free` turns the help off.
-export function settle(home,it,x,z,{free=false,lot}={}){
- const q=items[it.id];
+// What lines up with a piece on one axis: its middle, or one of its two edges,
+// level with the same of another. `mine` and `its` are half of their sizes.
+const levels=(at,its,mine)=>[at,at-its+mine,at+its-mine];
+// Finds the line that a piece is closest to. `list` holds [other piece, how close
+// it must be]; the one it already touches may pull from further away.
+function lineUp(axis,want,mine,list){
+ let best=null;
+ for(const [o,near] of list){
+  const n=footprint(o),its=axis==='x'?n.half:n.deep,square=o.r%90===0;
+  for(const [i,to] of levels(o[axis],its,mine).entries()){
+   if(i&&(!square||mine===null))continue;
+   const off=Math.abs(to-want);if(off<near&&(!best||off<best.off-1e-6))best={off,to,o,line:i?to+(i===1?-mine:mine):to}
+  }
+ }
+ return best
+}
+// Which pieces a piece lines up with: rugs with rugs, lamps with the tables below
+// them, and what stands on a table with the rest of that table.
+const mates=(home,it,skip)=>home.items.filter(o=>{
+ if(o===it||o.f!==it.f||skip?.has(o.n))return false;
+ const a=items[it.id].kind,b=items[o.id].kind;
+ if(a==='t'&&b==='f'&&items[o.id].top&&it.y>.04)return Math.abs(o.y+items[o.id].top*o.s/100-it.y)<.06&&covers(o,it.x,it.z,.1);
+ return a==='c'?b==='c'||b==='f'&&!!items[o.id].top:a==='t'?(b==='t'||b==='f')&&Math.abs(o.y-it.y)<.06:a===b
+});
+// A piece on the floor: a quarter-metre grid, flush with a wall or with the piece
+// beside it, in line with what stands near, and post to post in a row of fences.
+// `free` takes the grid away and leaves a light pull. `exact` takes all help away.
+// `marks` collects the lines that it was caught by, for the picture.
+export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
+ const q=items[it.id],row=isRow(it);
  if(it.id==='stairs'){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
+ else if(exact){it.x=Math.round(x*100)/100;it.z=Math.round(z*100)/100}
  else{
-  it.x=snap(x,free?.05:step);it.z=snap(z,free?.05:step);
-  if(!free&&(q.kind==='f'||q.kind==='r')&&it.r%90===0){
-   const p=footprint(it);let bx=.32,bz=.32,nx=it.x,nz=it.z;
+  const joined=row&&join(home,it,x,z,{reach:free?.36:.5,lot});
+  if(joined){const {post,...at}=joined;marks?.push({post});return Object.assign(it,at)}
+  // The first fence of a row keeps its posts on half metres, so that two rows can meet.
+  const grid=free||q.kind==='t'&&it.y>.04?.05:row&&it.r%90===0&&it.s===100?.5:step;it.x=snap(x,grid);it.z=snap(z,grid);
+  if(grid===.5&&lot){if(Math.abs(it.x)>lot.w/2-.1)it.x-=Math.sign(it.x)*.5;if(Math.abs(it.z)>lot.d/2-.1)it.z-=Math.sign(it.z)*.5}
+  const square=it.r%90===0,p=footprint(it),list=mates(home,it,skip),beside=new Map();let bx=free?.1:.32,bz=bx,nx=null,nz=null;
+  if((q.kind==='f'||q.kind==='r')&&square){
    for(const w of home.floors[it.f].walls.values())for(const side of [-1,1]){
     if(w.d){
      if(z+p.deep<=w.z+.05||z-p.deep>=w.z+.95)continue;
@@ -39,26 +71,45 @@ export function settle(home,it,x,z,{free=false,lot}={}){
      const to=w.z+side*(thick/2+p.deep),off=Math.abs(to-z);if(off<bz){bz=off;nz=to}
     }
    }
-   if(q.kind==='f')for(const o of home.items){
-    if(o===it||o.f!==it.f||items[o.id].kind!=='f'||o.r%90)continue;
+   const reach=free?.1:.2;
+   for(const o of list){
+    if(o.r%90)continue;
     const n=footprint(o),dx=Math.abs(o.x-x),dz=Math.abs(o.z-z);
-    if(dz<Math.max(n.deep,p.deep)*.8)for(const side of [-1,1]){const to=o.x+side*(n.half+p.half),off=Math.abs(to-x);if(off<Math.min(bx,.16)){bx=off;nx=to}}
-    if(dx<Math.max(n.half,p.half)*.8)for(const side of [-1,1]){const to=o.z+side*(n.deep+p.deep),off=Math.abs(to-z);if(off<Math.min(bz,.16)){bz=off;nz=to}}
+    if(dz<Math.max(n.deep,p.deep)*.8)for(const side of [-1,1]){const to=o.x+side*(n.half+p.half),off=Math.abs(to-x);if(off<Math.min(bx,reach)){bx=off;nx=to;beside.set('x',o)}}
+    if(dx<Math.max(n.half,p.half)*.8)for(const side of [-1,1]){const to=o.z+side*(n.deep+p.deep),off=Math.abs(to-z);if(off<Math.min(bz,reach)){bz=off;nz=to;beside.set('z',o)}}
    }
-   it.x=nx;it.z=nz
   }
+  // What is not held by a wall or a neighbour looks for a line: first with the
+  // piece it touches, then with those up to four metres away, its own kind first.
+  const lines=(axis,want,touch)=>lineUp(axis,want,square&&q.kind!=='c'?axis==='x'?p.half:p.deep:null,list.flatMap(o=>{
+   const n=footprint(o),gap=axis==='x'?Math.abs(o.z-z)-n.deep-p.deep:Math.abs(o.x-x)-n.half-p.half,on=Math.abs(o[axis]-want)<=(axis==='x'?n.half+p.half:n.deep+p.deep)+.2;
+   if(o===touch)return [[o,free?.16:.3]];
+   return on&&gap<4?[[o,(q.kind==='t'?.035:free?.06:.13)+(o.id===it.id&&q.kind!=='t'&&!free?.05:0)]]:[]
+  }));
+  const lx=nx===null&&lines('x',x,beside.get('z')),lz=nz===null&&lines('z',z,beside.get('x'));
+  if(nx!==null)it.x=nx;else if(lx){it.x=lx.to;marks?.push({x:lx.line,z:[lx.o.z,z]})}
+  if(nz!==null)it.z=nz;else if(lz){it.z=lz.to;marks?.push({z:lz.line,x:[lz.o.x,x]})}
  }
  if(lot){const edgeX=lot.w/2-.1,edgeZ=lot.d/2-.1;it.x=clamp(it.x,-edgeX,edgeX);it.z=clamp(it.z,-edgeZ,edgeZ)}
  return it
 }
 // A piece on a wall. `hit` names the wall, its side, a point along it and a height.
-export function hang(it,{w,side,at,y},free=false){
+export function hang(it,{w,side,at,y},free=false,near=[]){
  const q=items[it.id],tall=headOf(it),out=(side==='b'?1:-1)*thick/2;
  it.r=w.d?side==='b'?90:270:side==='b'?0:180;
  const along=snap(at,free?.05:step);
  if(w.d){it.x=w.x+out;it.z=along}else{it.z=w.z+out;it.x=along}
  let high=y-tall/2;if(!free&&q.up&&Math.abs(high-q.up)<.14)high=q.up;
- it.y=clamp(snap(high,.05),0,Math.max(0,wallHigh-tall));return it
+ it.y=clamp(snap(high,.05),0,Math.max(0,wallHigh-tall));
+ // Pictures on one wall hang level with each other, or under each other.
+ const long=w.d?'z':'x',flat=w.d?'x':'z',pull=free?.05:.1,wide=q.w*it.s/200;let by=pull,bl=pull,ny=it.y,nl=it[long];
+ for(const o of near){
+  if(o===it||o.f!==it.f||o.r!==it.r||items[o.id].kind!=='w'||Math.abs(o[flat]-it[flat])>.05||Math.abs(o[long]-along)>4)continue;
+  const its=headOf(o),half=items[o.id].w*o.s/200;
+  for(const to of [o.y+(its-tall)/2,o.y,o.y+its-tall]){const off=Math.abs(to-(y-tall/2));if(off<by&&to>=0&&to+tall<=wallHigh){by=off;ny=to}}
+  for(const to of [o[long],o[long]-half+wide,o[long]+half-wide]){const off=Math.abs(to-at);if(off<bl){bl=off;nl=to}}
+ }
+ it.y=ny;it[long]=nl;return it
 }
 export const onCeiling=it=>{it.y=Math.max(0,wallHigh-headOf(it));return it};
 // The wall square that holds a piece.

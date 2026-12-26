@@ -13,6 +13,44 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sửa lời hướng dẫn, bảng Cách chơi. Thêm `nest-camera.js`, `tests/nest-camera.test.mjs` và bài thử vuốt bằng hai ngón trong `scripts/check-nest.mjs`.
 
 Đã kiểm tra trên máy ảo: vuốt, chụm, vặn, cần gạt ở màn 320, 390 dọc và 667, 844 ngang, cả bản vẽ không có card đồ họa. Chưa kiểm tra: cảm giác tay và độ mượt trên điện thoại thật.
+## 26/12/2026 · Hàng rào và đồ trong Tổ Ấm khớp thẳng hàng (PR #87)
+
+Trước khi sửa, thả một đoạn hàng rào lệch tối đa 30 cm so với chỗ đúng thì chỉ 7 đến 9% khớp, đặt tự do còn 1%.
+
+- Hàng rào gỗ, tường đá, hàng rào cây, hoa hồng và ánh sao nối cột vào cột: thẳng, vuông góc hay chéo đều liền. Xoay hoặc chỉnh cỡ thì đoạn đó quay quanh cột chung, không rời hàng.
+- Nút **Nối thêm đoạn** đặt tiếp một đoạn ở đầu hàng, lấy trong kho trước, hết thì mua đúng giá cũ. Lấy hàng rào từ cửa hàng cũng tự nối tiếp hàng đang thấy.
+- Đồ khác hút theo tâm hoặc mép của món gần đó, tranh treo ngang nhau. Lúc kéo có vạch và vòng tròn hồng chỉ chỗ đang thẳng hàng. Đặt tự do vẫn hút nhẹ, phím mũi tên thì không hút.
+- Vẽ lại năm mẫu hàng rào cho cột nằm đúng hai đầu, góc hết hở.
+- Hàng rào người chơi đã đặt lệch được nắn một lần khi vào nhà, mỗi đoạn dời nhiều nhất 40 cm, bấm Hoàn tác thì về như cũ. Hai nhà mẫu có một đoạn lệch 10 cm cũng đã sửa.
+
+Đo lại: 100% khớp khi đặt thường, 95% khi đặt tự do. Không đổi giá và số lượng đồ. Đã kiểm tra trên máy ảo ở 320×568, 390×844, 568×320, 667×375, 844×390. Chưa kiểm tra: điện thoại thật.
+## 26/12/2026 · Đồng bộ số dư ở Tổ Ấm và sảnh (đẩy thẳng main, không qua PR)
+
+- Tái hiện khi nhận quà rồi mua ghế. Bản lưu đúng, số vàng cũ vẫn hiện khi về sảnh. Cập nhật thanh sảnh cả khi chỉ chi tiền, không ghi thêm giao dịch.
+- Hiển thị đủ số vàng, kim cương ở cả hai nơi. Thu gọn bố cục khi có nhiều chữ số. Thêm kiểm tra quay về sau nhận quà, mua vật phẩm bằng vàng và kim cương.
+- Sửa bộ đếm kiểm thử phát hành từ 10 thành 11 để tính bài Sảnh Danh Vọng đã thêm ở PR #85.
+- Dùng Chromium với dữ liệu cục bộ và máy chủ mô phỏng. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Sảnh Danh Vọng 3D (PR #85)
+
+Nơi trưng nhân vật thật của người đứng đầu, theo yêu cầu của bi. Không có bản đồ đi lại, chỉ vuốt để qua từng sảnh.
+
+- Mười một sảnh: Danh Vọng, Nhan Sắc, Thời Trang, Tinh Tú, Đấu Trường, Hộ Vệ, Bếp Ngọt, Tổ Ấm, Đảo Mây, Đảo Pet, Đảo San Hô. Mỗi sảnh có bục, phông nền, ánh sáng và hiệu ứng riêng: cánh vàng và hào quang, cổng tim hoa hồng, sàn diễn đèn bóng, sao vàng, khiên kiếm và lửa, vỏ sò và bong bóng.
+- Ba người đứng đầu mặc đúng bộ đồ đang mặc, đội vương miện vàng, bạc, đồng. Chạm để ngắm gần, vuốt để xoay. Có top 10 của từng sảnh và hạng của mình.
+- Thả tim: mỗi ngày 5 tim, tim cộng điểm đẹp trong 7 ngày. Số tim, cách chấm điểm và nhịp tính lại sửa được trong admin, mục Nhân vật.
+- Vào từ nút Danh Vọng ở sảnh, Chọn trò và Bảng xếp hạng. Admin đóng được mục này.
+- Máy chủ thêm hai bảng D1 `fame_hearts` và `fame_board` (`drizzle/0012_fame.sql`), không đổi bảng cũ.
+
+Đã kiểm tra trên máy ảo: đủ 11 sảnh ở ba mức vẽ, dọc và ngang từ 320 đến 1366, vuốt, xem người hạng 4 trở đi, thả tim, mất mạng rồi thử lại, mở và đóng nhiều lần. Chưa kiểm tra: điện thoại thật, và bảng với số người chơi thật.
+## 26/12/2026 · Danh sách bạn bè trong Tổ Ấm (PR #84)
+
+- Lúc dạo chơi có nút **Bạn bè** (hai người) cạnh nút chat, cả ở nhà mình lẫn khi đang ở nhà bạn. Trước đây danh sách nằm trong nút ba chấm và chỉ có tên.
+- Mỗi bạn có hình nam nữ, chấm xanh khi đang online, lần cuối vào game, cấp nhà và nút **Ghé chơi**. Bạn chưa xây nhà vẫn có tên, ghi "Chưa xây nhà".
+- Thứ tự: đang online, nhà từng ghé, rồi những bạn khác. Tìm theo tên như cũ.
+- Đang ở nhà bạn thì sang thẳng nhà bạn khác hoặc bấm **Về nhà mình**.
+- Máy chủ: `garden:'homes'` nhận thêm `all`, trả thêm cấp nhà, online và lần cuối vào. Cầu sang nhà bên cạnh vẫn chỉ hỏi những bạn có nhà.
+
+Đã kiểm tra trên máy ảo ở màn 390×844, 844×390 và 320×568. Bài thử camera đi dạo lúc qua lúc không, bản trước khi sửa cũng vậy. Chưa kiểm tra: điện thoại thật và hai người chơi thật cùng online.
 
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 

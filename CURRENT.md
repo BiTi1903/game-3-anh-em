@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `2db79a9`.
+Đối chiếu tới commit `4809d70`.
 
 ## Đang chạy
 
@@ -29,6 +29,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Trận nhiều người bằng nhiều máy thật, thoại trong phòng.
 - Âm thanh và nhạc sảnh nghe bằng tai.
 - Thanh toán SePay bằng tiền thật.
+- Sảnh Danh Vọng với số người chơi thật: tốc độ tính bảng và độ mượt trên máy yếu.
 - Độ khó Vườn Hộ Vệ với người chơi thật, hiện mới đo bằng máy chơi thử.
 
 ## Chờ chủ game quyết định
@@ -42,6 +43,10 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
+- Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
+- Số vàng và kim cương ở sảnh cập nhật ngay khi rời Tổ Ấm, hiển thị đủ chữ số.
+- PR 85: Sảnh Danh Vọng, 11 sảnh 3D trưng người đứng đầu, thả tim. Xem [fame.md](docs/modules/fame.md).
+- Tổ Ấm: nút Bạn bè cạnh nút chat, danh sách có online, cấp nhà và ghé chơi.
 - Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.
 - Tổ Ấm: mặt trời, trăng sao, đom đóm và nét riêng của bốn mùa, Góc bốn mùa nhặt mỗi ngày, hướng dẫn mới năm chặng có hình.
 - Tổ Ấm: người và Pet hết bị đen, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem.
