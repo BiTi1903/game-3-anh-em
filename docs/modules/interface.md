@@ -28,6 +28,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
+| `public/arrival.css` | Màn tải Cổng Sao, dòng thác và chế độ giảm chuyển động |  |
 | `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
 | `public/desktop.css` | Máy tính và máy bảng lớn |  |
 | `public/format.js` | Cách viết số kiểu Việt | `money` `decimal` `brief` |

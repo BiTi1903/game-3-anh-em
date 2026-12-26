@@ -1,0 +1,69 @@
+/* Also inlined by build-github for /dao-bi-an/ before the game shell loads. */
+#islandLoad{
+ --sky:url(art/mystic-sky-tall.webp);
+ position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;
+ box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ display:grid;grid-template-areas:"logo" "isle" "status";place-content:center;place-items:center;
+ row-gap:clamp(12px,3.5dvh,40px);text-align:center;
+ background:radial-gradient(ellipse at 50% 46%,transparent 35%,#140e4c4d 100%),var(--sky) center/cover #322467
+}
+#islandLoad[hidden],#islandLoad [hidden]{display:none!important}
+#islandLoad .arrivalLogo{grid-area:logo;width:min(77vw,43dvh,440px);height:auto;display:block}
+.islandMark{grid-area:isle;width:min(96vw,56dvh,680px);aspect-ratio:1;position:relative;pointer-events:none}
+.islandMark img,.islandMark svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.islandMark img:not(.lit)+svg{visibility:hidden}
+.islandMark .vortex{opacity:.62;transform-origin:880px 295px}
+.islandMark .starlight{opacity:.88}
+.islandMark .spray{opacity:0}
+.islandMark .cascade,.islandMark .ripples{opacity:.73;stroke-dasharray:12 54 31 83;stroke-width:4}
+.islandMark .cascade path:nth-child(2){stroke-width:7;opacity:.55;stroke-dashoffset:90}
+.islandMark .cascade path:nth-child(3){stroke-dashoffset:60;stroke-width:3}
+.arrivalStatus{grid-area:status;width:min(70vw,40dvh,358px);display:grid;justify-items:center;gap:14px;position:relative}
+.arrivalStatus:before{content:"";position:absolute;inset:-70% -24%;z-index:-1;background:radial-gradient(ellipse,#1a124eab,transparent 69%);pointer-events:none}
+.arrivalStatus strong{
+ color:#fffdee;font:800 clamp(18px,3.5vmin,25px)/1.25 system-ui,sans-serif;letter-spacing:.01em;
+ paint-order:stroke fill;-webkit-text-stroke:4px #201947;text-shadow:0 3px 1px #221744
+}
+#islandLoad .sailTrack{
+ position:relative;box-sizing:border-box;background:#1a2258;width:100%;height:16px;padding:3px;
+ border:2px solid #ffe496;border-radius:24px;box-shadow:0 0 0 2px #2c214f,0 5px 12px #19134166
+}
+#islandLoad .sailTrack:before,#islandLoad .sailTrack:after{
+ content:"";position:absolute;top:50%;width:8px;height:8px;box-sizing:border-box;
+ background:#fff6cd;box-shadow:0 0 0 2px #372151;transform:translateY(-50%) rotate(45deg)
+}
+#islandLoad .sailTrack:before{right:calc(100% + 12px)}
+#islandLoad .sailTrack:after{left:calc(100% + 12px)}
+#islandLoad .sailTrack i{
+ display:block;position:relative;height:100%;width:var(--ready,8%);border-radius:10px;overflow:visible;transition:none;
+ background:linear-gradient(90deg,#3eacff,#65fff5 65%,#fff7bd);box-shadow:0 0 7px #71eaff
+}
+#islandLoad .sailTrack i:after{
+ content:"";position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:24px;background:#fffde2;
+ clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
+}
+.arrivalStatus button{font:bold 16px system-ui;padding:12px 28px;border-radius:24px;color:#25183e;background:#ffe08b;border:2px solid #fff4cc}
+@media(orientation:landscape){
+ #islandLoad{
+  --sky:url(art/mystic-sky.webp);grid-template-areas:"isle logo" "isle status";
+  grid-template-rows:1fr 1fr;column-gap:min(4vw,70px);row-gap:clamp(12px,6dvh,60px);
+ }
+ .islandMark{width:min(49vw,84dvh,820px)}
+ #islandLoad .arrivalLogo{width:min(37vw,71dvh,540px);align-self:end}
+ .arrivalStatus{width:min(30vw,58dvh,385px);align-self:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .islandMark .spray{animation:isleMist 1.1s ease-out infinite}
+ .islandMark .spray+.spray{animation-delay:-.55s}
+ .islandMark .vortex{animation:starOrbit 6s linear infinite}
+ .islandMark .starlight{animation:starPulse 1.9s ease-in-out infinite alternate}
+ .islandMark .cascade path,.islandMark .ripples{animation:isleFall .82s linear infinite}
+ .islandMark .cascade path:nth-child(2){animation-duration:.62s;animation-delay:-.23s}
+ .islandMark .cascade path:nth-child(3){animation-duration:.46s;animation-delay:-.12s}
+ .islandMark .ripples{animation-duration:1.4s}
+ #islandLoad .sailTrack i{transition:width .2s ease-out}
+ @keyframes isleMist{0%{transform:translateY(12px)}25%{opacity:.9}100%{opacity:0;transform:translateY(-57px)}}
+ @keyframes starOrbit{to{transform:rotate(1turn)}}
+ @keyframes starPulse{from{opacity:.23}to{opacity:1}}
+ @keyframes isleFall{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+}

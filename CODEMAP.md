@@ -55,7 +55,7 @@ Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày
 
 ### [Giao diện chung](docs/modules/interface.md)
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
-`art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css`, `mobile.css`, `panels.css` ~400, `polish.css` ~300, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
+`arrival.css`, `art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css`, `mobile.css`, `panels.css` ~400, `polish.css` ~300, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
 
 ### [Bếp](docs/modules/kitchen.md)
 Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán, bếp chung và đồ tay.

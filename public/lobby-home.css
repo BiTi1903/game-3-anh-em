@@ -191,7 +191,7 @@
  #lobby{--gap:6px;--slot:64px}
  #lobby #dock button{font-size:12px;letter-spacing:-.03em}
  #lobby #brand{top:54px}
- #lobby #brand>svg{display:none}
+ #lobby #brand>img{display:none}
  #lobby #profile .profile-data>span svg{display:none}
  #lobby #cardLink{padding:0 7px;letter-spacing:-.02em}
  #lobby #heroName.lineup{font-size:12px}

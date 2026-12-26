@@ -21,6 +21,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 ## Phát hành
 - Đẩy lên `main` là phát hành thật: workflow **Chibi release** chạy `check`, `backend` (migration và Worker), `pages` (nhánh `gh-pages`).
 - `production.json` ghi tên Worker, D1 và địa chỉ API. Trang ngắn `/dao-bi-an/` nằm ở kho `BiTi1903.github.io`, chép tay khi đổi trang khởi động.
+- Khi đổi `#islandLoad` hay `arrival.css`, build lại và đồng bộ `dao-bi-an/index.html` ở kho trang ngắn sau khi game lên Pages. Trang này nhúng màn tải trước khi có CSS chính. `launch.js` giữ nguyên nút DOM đó và chỉ lắp tiếp từ `#gate`. Đổi mã `data-scene` nếu bản mới đòi cấu trúc mới.
 - `npm test` đòi đúng số bài đã ghi trong `scripts/test-core.mjs`. Khi thêm hoặc bớt bài trong danh sách `files` hoặc `scripts/check-release-ui.mjs`, cập nhật số tương ứng. Hiện có 41 bài chính và 11 bài trình duyệt, gồm Sảnh Danh Vọng.
 
 ## Dễ sai

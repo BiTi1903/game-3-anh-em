@@ -99,6 +99,11 @@ await writeFile(out+'index.html',page.replace(link,link+loginPreload));
 const entry='<script type="module" src="main.js?v='+revision+'"></script>';
 if(!page.includes(entry)||!page.includes('</head><body>'))throw Error('Thiếu điểm khởi động game');
 const body=page.split('<body>')[1].split('</body>')[0].replace(entry,'');
+// Reuse the same loader node so the waterfall and portal keep moving through handoff.
+const gate=body.indexOf('<main id="gate"');
+const loader=body.slice(0,gate).trim();
+if(gate<0||!loader.startsWith('<div id="islandLoad"'))throw Error('Thiếu màn vào đảo');
+const arrival=await transform(await readFile(out+'arrival.css','utf8'),{loader:'css',minifyWhitespace:true});
 await writeFile(out+'launch.js',`// Fetch the login modules while the stylesheet loads.
 for(const file of ['main.js','pack-profile.js','pack-base.js']){
  const preload=document.createElement('link');
@@ -115,29 +120,29 @@ await new Promise((resolve,reject)=>{
  style.onerror=reject;
  document.head.append(style)
 });
-document.body.innerHTML=${JSON.stringify(body)};
+if(!document.querySelector('#islandLoad[data-scene="star"]')){
+ document.body.innerHTML=${JSON.stringify(loader)}
+}
+document.body.insertAdjacentHTML('beforeend',${JSON.stringify(body.slice(gate))});
+document.getElementById('arrivalStyle')?.remove();
 await import('./main.js?v=${revision}');
 `);
 const shell=page.split('</head>')[0].replace(link,'<link rel="modulepreload" href="launch.js">').trimEnd()+`
-<style>
-#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#4a2a80 url(art/mystic-sky.webp) center/cover;color:#fff8f2;font:bold 20px system-ui}
-@media(orientation:portrait){#boot{background-image:url(art/mystic-sky-tall.webp)}}
-#boot img{width:min(94vw,66dvh,560px);height:auto}
-#boot p{margin:10px;text-shadow:0 2px 4px #2a1e5a}
-</style>
+<style id="arrivalStyle">${arrival.code}</style>
 </head><body>
-<div id="boot" role="status">
- <img alt="" width="960" height="960" src="art/loading-island.webp">
- <p>Đang vào đảo…</p><button hidden onclick="location.reload()">Thử lại</button>
-</div>
+${loader}
 <script type="module">
-const screen=document.getElementById('boot');
+const screen=document.getElementById('islandLoad');
 // Safari resolves an inline import against the page address and skips <base>.
 try{await import('${assets}launch.js')}catch(error){
  console.error(error);
  document.body.replaceChildren(screen);
- screen.querySelector('p').textContent='Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé.';
- screen.querySelector('button').hidden=false
+ screen.hidden=false;
+ screen.querySelector('.sailTrack').hidden=true;
+ screen.querySelector('strong').textContent='Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé.';
+ const retry=screen.querySelector('button');
+ retry.hidden=false;
+ retry.onclick=()=>location.reload()
 }
 </script>
 </body></html>\n`;

@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Cổng Sao Trên Mây và logo Đảo Bí Ẩn (đẩy thẳng main, không qua PR)
+
+- Vẽ lại đảo có thác nước hai tầng, cổng sao chuyển động, rương vàng và đèn trên bậc đá. Bỏ hai cây hồng. Màn ngang đặt đảo cạnh logo, màn dọc đặt đảo ở giữa.
+- Trang `/dao-bi-an/` và game dùng chung màn tải. Giữ nguyên cảnh qua bước nhận CSS và mã đăng nhập, theo tiến độ thật, tắt hiệu ứng khi máy yêu cầu giảm chuyển động.
+- Thay chữ hiệu ở đăng nhập và sảnh, biểu tượng web, ảnh đảo trong quản trị và biểu tượng trong mã nguồn Android. Không thay tệp APK đã ký.
+- Thử Chromium với dữ liệu cục bộ, quay ngang và dọc, thử lại sau lỗi tải. Chưa đo trên điện thoại thật, chưa ký APK mới.
+
 ## 26/12/2026 · Sảnh Danh Vọng của ba đảo và Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Mở thẳng Đảo Mây, chuyển qua Đảo Pet, Đảo San Hô và Tổ Ấm trên một hàng. Mỗi bảng có Top 10 riêng. Bỏ bảng tổng và sáu mục khác khỏi Danh Vọng. Vị trí VIP để trống đến khi mở nạp.

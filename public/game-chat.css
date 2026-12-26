@@ -177,7 +177,7 @@
 #gameChat :is(.roomSpk,.roomMic) svg,.plazaPanelHead :is(.roomSpk,.roomMic) svg{display:block;margin:auto}
 #voiceBar[hidden],.roomSpk[hidden],.roomMic[hidden]{display:none}
 
-#brand:has(#voiceBar:not([hidden]))>svg{visibility:hidden}
+#brand:has(#voiceBar:not([hidden]))>img{visibility:hidden}
 #brand #voiceBar{position:absolute;pointer-events:auto;top:50%;left:50%;right:auto;translate:-50% -50%;width:max-content;white-space:nowrap}
 @media(orientation:landscape) and (max-width:700px){
  /* Below the status bar, which has no room left for it. */

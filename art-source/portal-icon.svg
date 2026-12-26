@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <title>Đảo Bí Ẩn</title>
+ <defs>
+  <linearGradient id="night" x2=".36" y2="1">
+   <stop stop-color="#131c59"/><stop offset=".6" stop-color="#423494"/><stop offset="1" stop-color="#b169d5"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".24" y2="1">
+   <stop stop-color="#fff9bc"/><stop offset=".28" stop-color="#ffdb52"/><stop offset=".69" stop-color="#ffad25"/><stop offset="1" stop-color="#fff5ac"/>
+  </linearGradient>
+  <radialGradient id="sky">
+   <stop stop-color="#e4ffff"/><stop offset=".25" stop-color="#6dfaff"/><stop offset=".51" stop-color="#2c93e9"/><stop offset="1" stop-color="#292070"/>
+  </radialGradient>
+  <path id="spark" d="M0-175Q19-24 133 0Q19 24 0 175Q-19 24-133 0Q-19-24 0-175Z"/>
+  <path id="arms" d="M-136 12C-132-71-33-135 65-106C-4-107-98-49-136 12M-113 58Q-86-26-28-52Q-76-13-113 58"/>
+ </defs>
+ <path fill="url(#night)" d="M0 0H512V512H0Z"/>
+ <g transform="translate(256 256)">
+  <circle r="210" fill="none" stroke="#ffc751" stroke-width="3" opacity=".54"/>
+  <circle r="182" fill="url(#sky)" stroke="#121947" stroke-width="38" cy="6"/>
+  <circle r="177" fill="url(#sky)" stroke="url(#gold)" stroke-width="30"/>
+  <circle r="153" fill="none" stroke="#ffe899" stroke-width="5"/>
+  <g fill="#6bfbff"><use href="#arms"/><use href="#arms" transform="rotate(180)"/></g>
+  <use href="#spark" fill="#fff" stroke="#fff7b2" stroke-width="8" stroke-linejoin="round"/>
+  <use href="#spark" fill="url(#gold)" transform="scale(.72)"/>
+  <path fill="#fff" d="M0-56L20 0L0 56L-20 0Z"/>
+  <g fill="#fffad2"><use href="#spark" transform="translate(-155 -140) scale(.28)"/><use href="#spark" transform="translate(160 133) scale(.21)"/><use href="#spark" transform="translate(107 -80) scale(.11)"/><use href="#spark" transform="translate(-95 85) scale(.11)"/></g>
+ </g>
+</svg>

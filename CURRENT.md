@@ -17,6 +17,8 @@ Không có việc nào dở dang.
 
 ## Lỗi và giới hạn đã biết
 
+- Rà giao diện trên bản `84ef876` thấy một số cửa báo mở theo cấp trước khi đủ điểm vườn, Danh Vọng có hai điều kiện vào khác nhau. Ở 320 × 568 nhân vật sảnh bị thu nhỏ khi hiện mục tiêu. Cần xử lý riêng các mục này.
+- Biểu tượng Android trong mã nguồn đã đổi. Bản APK đã phát hành vẫn giữ biểu tượng cũ tới lần ký sau.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).

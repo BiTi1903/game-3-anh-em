@@ -15,7 +15,7 @@ main{position:relative;width:100vw;height:100dvh;overflow:hidden}
 header{position:absolute;top:3.7%;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;height:calc(5.25 * var(--u));z-index:2}
 .glass,.sq,.currency,.blue{background:var(--navy);border:0;border-radius:var(--round)}
 progress{appearance:none;display:block;height:.65em;width:5.3em;border-radius:1em;background:#0a2044;overflow:hidden;border:1.5px solid #0a2044;flex:1}
-progress::-webkit-progress-bar{background:#0a2044}progress::-webkit-progress-value{background:#51e6f4}progress::-moz-progress-bar{background:#09ccea}#brand svg{width:100%;height:auto;overflow:visible}.currency{position:relative;gap:.65em;background:color-mix(in srgb,var(--ui-bar) 93%,transparent);font-size:1.03em;height:2.3em;border-radius:1.1em;padding-right:.96em;border-width:1.5px}.currency svg{margin-left:-.25em;width:2.48em;height:2.48em}
+progress::-webkit-progress-bar{background:#0a2044}progress::-webkit-progress-value{background:#51e6f4}progress::-moz-progress-bar{background:#09ccea}#brand>img{display:block;width:100%;height:auto}.currency{position:relative;gap:.65em;background:color-mix(in srgb,var(--ui-bar) 93%,transparent);font-size:1.03em;height:2.3em;border-radius:1.1em;padding-right:.96em;border-width:1.5px}.currency svg{margin-left:-.25em;width:2.48em;height:2.48em}
 .sq{width:2.65em;height:2.65em;border-radius:.85em}.sq svg{width:1.6em;height:1.6em}
 
 .item{display:inline-block;aspect-ratio:1;background:url(art/items.webp) var(--pos)/200% 200%;width:3em;flex-shrink:0}

@@ -12,6 +12,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - Người đang mở game nhận số mới sau lần lưu kế tiếp. Máy chủ kiểm tra bản lưu bằng cả số cũ lẫn số mới (`numbersAt`).
 
 ## Trang admin
+- `admin/brand.js` đóng gói ảnh đảo `public/app/star-island.webp` cùng bản quản trị, dùng chung tranh với màn tải game.
 - `admin/app.js` điều khiển điều hướng, bản nháp cấu hình, tìm kiếm và hồ sơ. Giao diện dùng phông và hình từ game qua `brand.js`, màu theo `lookVars`. Đóng gói thành `admin/app.bundle.js`, phục vụ tại `/admin/app.js`. Không sửa tệp sinh ra.
 - Các lệnh `op` gửi tới `/api/admin`. Cấu hình cũ chỉ được đưa vào bản nháp. Sửa hồ sơ, gửi thư và giao dịch nạp tiền có hiệu lực ngay khi xác nhận.
 - Tìm người theo tên, tài khoản hoặc từ 8 ký tự đầu mã hồ sơ. Tìm vật phẩm lọc cả kho và danh sách cấp. `revokeNest` chỉ thu hồi phần dư, giữ đồ ban đầu và số lượng cần cho nhà hiện tại cùng mọi bản bố trí đã lưu.

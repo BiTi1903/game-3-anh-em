@@ -1,7 +1,7 @@
 // Only these static assets are included at build time. No requests to game pages.
 import nunito from '../public/art/nunito-variable.woff2';
 import sky from '../public/art/mystic-sky.webp';
-import island from '../public/art/loading-island.webp';
+import island from '../public/app/star-island.webp';
 import garden from '../public/art/isle-garden.webp';
 import pets from '../public/art/isle-pets.webp';
 import reef from '../public/art/isle-reef.webp';

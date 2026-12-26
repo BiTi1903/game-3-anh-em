@@ -24,6 +24,36 @@ async function visitor(t,width,height,options={},fresh=false){
  return {page,media}
 }
 
+test('The short link keeps the island while login starts, including a rotation',async t=>{
+ const {page}=await visitor(t,390,844);
+ const launch=Promise.withResolvers(),entry=Promise.withResolvers();
+ t.after(()=>{launch.resolve();entry.resolve()});
+ await page.route('**/launch.js*',async route=>{await launch.promise;await route.fallback()});
+ await page.route('**/main.js*',async route=>{await entry.promise;await route.fallback()});
+ await page.goto(home,{waitUntil:'commit'});
+ const island=page.locator('#islandLoad');
+ await island.locator('img.lit').waitFor();
+ const fits=()=>island.evaluate(root=>[...root.children].every(el=>{
+  const r=el.getBoundingClientRect();
+  return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+ }));
+ assert.ok(await fits());
+ const first=await island.elementHandle();
+ launch.resolve();
+ await page.locator('#gate').waitFor({state:'attached'});
+ assert.ok(await first.evaluate(el=>el===document.getElementById('islandLoad')));
+ await page.setViewportSize({width:568,height:320});
+ assert.ok(await fits());
+ const motion=()=>island.evaluate(root=>root.getAnimations({subtree:true}).map(a=>a.animationName));
+ assert.ok((await motion()).includes('isleFall'));
+ assert.ok((await motion()).includes('starOrbit'));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.deepEqual(await motion(),[]);
+ entry.resolve();
+ await page.locator('#gate #brand img').waitFor();
+ assert.equal(await island.isVisible(),false)
+});
+
 const network=(page,net)=>page.addInitScript(value=>Object.defineProperty(navigator,'connection',{value}),net);
 async function start(page){
  await page.click('#watchFilm');

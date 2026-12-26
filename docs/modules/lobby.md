@@ -7,6 +7,8 @@
 ## Luồng chính
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh nút chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh để kiểm tra thư mới, tối đa một lần mỗi 90 giây trừ khi đọc thư. Mở thư mới đánh dấu đã đọc. Chỉ hiện thông báo khi ở sảnh rảnh, tránh che trận và hộp thoại.
+- Màn tải dùng `#islandLoad` trong `index.html`, ảnh `app/star-island.webp` và các nét SVG trên hệ tọa độ 1254 × 1254. Khi thay tranh phải căn lại tâm cổng (880, 295) và hai dòng nước. `main.js` đẩy tiến độ vào `.sailTrack` theo các bước tải thật.
+- Logo `app/dao-bi-an.svg` dùng cho màn tải, đăng nhập và sảnh. Ba PNG web xuất từ `art-source/portal-icon.svg` ở 180, 192 và 512 px. Android dùng ảnh 512 px ở `android/res/drawable-nodpi/icon.png` cho lần ký APK tiếp theo.
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
 - `enterIsland` nối các phần `lobby-*.js`. Mỗi phần là một hàm nhận `app` và trả về những hàm phần khác cần, phần đứng sau gọi qua `app.tên()`. Mọi thứ đang hiện nằm trong `ui`. `lobbyHero` thêm sau cùng vì phải chờ mẫu nhân vật tải xong. `tests/screen-parts.test.mjs` bắt tên thiếu hoặc sai thứ tự.
 - Nút mang `data-act="tên"`, bảng `handlers` trong `lobby-actions.js` nối tên với hàm. `panel(title, body, kind)` mở cửa sổ `#modal`, `openMode(load, show)` tải một màn khi cần, `openSide(load)` mở trò chiếm cả màn trong `#tableGames`.

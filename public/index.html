@@ -28,12 +28,14 @@
 <meta name="twitter:image" content="https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg?v=daobian1">
 <meta name="twitter:image:alt" content="Đảo Bí Ẩn · Hai bạn nữ và một bạn nam chibi trên mây">
 <link rel="icon" type="image/png" sizes="192x192" href="/app/anh3-192.png">
-<link rel="preload" as="image" href="art/loading-island.webp" fetchpriority="high">
+<link rel="preload" as="image" href="app/dao-bi-an.svg" fetchpriority="high">
+<link rel="preload" as="image" href="app/star-island.webp" fetchpriority="high">
 <link rel="preload" as="image" href="art/mystic-sky.webp" media="(orientation:landscape)" fetchpriority="high">
 <link rel="preload" as="image" href="art/mystic-sky-tall.webp" media="(orientation:portrait)" fetchpriority="high">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="welcome.css">
+<link rel="stylesheet" href="arrival.css">
 <link rel="stylesheet" href="lobby.css">
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="refresh.css">
@@ -70,34 +72,57 @@
 <link rel="stylesheet" href="mystery.css">
 <link rel="stylesheet" href="topup.css">
 <link rel="stylesheet" href="layout.css"></head><body>
-<div id="islandLoad" role="status" aria-live="polite">
- <div class="islandMark"><img alt="" src="art/loading-island.webp" width="960" height="960" fetchpriority="high"></div>
- <strong>Đang vào đảo…</strong>
- <div class="sailTrack" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i></i></div>
+<div id="islandLoad" data-scene="star" role="status" aria-live="polite">
+ <img class="arrivalLogo" width="748" height="202" src="app/dao-bi-an.svg" alt="Đảo Bí Ẩn" fetchpriority="high">
+ <div class="islandMark" aria-hidden="true">
+  <img alt="" src="app/star-island.webp" width="960" height="960" fetchpriority="high" onload="this.classList.add('lit')">
+  <svg viewBox="0 0 1254 1254" fill="none" stroke-linecap="round" focusable="false">
+   <g class="cascade" stroke="#edffff">
+    <path d="M416 221 Q472 227 469 286 Q464 370 472 466 M339 657 Q322 720 326 821 Q327 953 302 1093 M379 644 Q352 704 360 826 L340 1118 M444 640 Q426 709 435 811 L449 1131"/>
+    <path d="M451 228 Q489 234 481 312 L491 470 M355 643 Q331 685 347 799 L321 1139 M398 640 Q374 696 378 879 L373 1180 M459 636 Q433 693 448 817 L476 1127"/>
+    <path d="M425 223 Q462 229 455 294 L453 443 M364 661 Q350 704 361 813 L355 1066 M421 648 Q400 697 408 803 L412 1170 M338 677 Q327 759 332 849 L320 1063"/>
+   </g>
+   <g class="ripples" stroke="#fff" stroke-width="4">
+    <path d="M463 490 Q498 487 521 503 T576 525 M552 545 Q615 569 506 596 L393 635 M629 593 Q639 610 519 621 L425 643"/>
+    <path d="M379 1096 q-31 -71 -76 -34 m116 57 q19 -76 45 -58 M345 1137 q-63 -61 -94 -4 M403 1184 q58 -72 130 -37"/>
+   </g>
+   <g fill="#e3ffff" class="spray">
+    <circle cx="320" cy="1127" r="9"/><circle cx="280" cy="1110" r="6"/>
+    <circle cx="443" cy="1131" r="10"/><circle cx="495" cy="1123" r="5"/>
+    <circle cx="400" cy="1167" r="7"/><circle cx="472" cy="474" r="5"/>
+   </g>
+   <g fill="#fff" class="spray">
+    <circle cx="244" cy="1138" r="6"/><circle cx="336" cy="1093" r="5"/>
+    <circle cx="456" cy="1092" r="6"/><circle cx="516" cy="1142" r="8"/>
+    <circle cx="428" cy="1151" r="7"/><circle cx="506" cy="485" r="4"/>
+   </g>
+   <g class="vortex" stroke="#c7feff">
+    <path d="M880 298 C965 269 962 167 848 163 C996 152 1001 280 880 298Z" fill="#508eff"/>
+    <path d="M876 293 C792 323 798 422 914 427 C775 443 756 315 876 293Z" fill="#bd7fff"/>
+    <path d="M866 294 C819 254 749 308 773 369 M895 296 C941 336 1012 281 988 217" stroke-width="4"/>
+    <circle cx="880" cy="295" r="132" stroke-width="3" stroke-dasharray="26 16 3 6 8 148.35"/>
+    <g fill="#fff">
+     <circle cx="759" cy="286" r="6"/><circle cx="1001" cy="304" r="6"/>
+     <circle cx="885" cy="204" r="4"/><circle cx="875" cy="386" r="4"/>
+    </g>
+   </g>
+   <g class="starlight" fill="#fffbe1">
+    <path d="M883 222 Q885 290 945 291 Q884 294 883 362 Q880 293 820 291 Q880 288 883 222"/>
+    <path d="M262 481 Q264 505 286 506 Q264 507 262 532 Q261 507 238 506 Q261 505 262 481"/>
+    <path d="M1088 477 Q1091 514 1119 515 Q1091 517 1088 551 Q1086 517 1058 515 Q1086 514 1088 477"/>
+   </g>
+  </svg>
+ </div>
+ <div class="arrivalStatus">
+  <strong>Đang vào đảo…</strong>
+  <div class="sailTrack" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i></i></div>
+  <button hidden type="button">Thử lại</button>
+ </div>
 </div>
 <main id="gate" hidden></main>
 <main id="lobby" hidden>
 <header><button id="profile" class="glass" data-act="profile"></button>
-<button id="cardLink" data-act="account">Tài khoản</button><div id="brand"><svg viewBox="-4 -13 460 136" role="img" aria-label="Đảo Bí Ẩn">
-<defs>
- <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fff"/><stop offset=".50" stop-color="#c3f6ff"/><stop offset="1" stop-color="#52c1ff"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffffae"/><stop offset=".48" stop-color="#ffe73a"/><stop offset=".51" stop-color="#ffbf1e"/><stop offset="1" stop-color="#ff781b"/></linearGradient>
- <g id="letters" font-family="Nunito, sans-serif" font-weight="900" stroke-linejoin="round" paint-order="stroke">
-  <text x="24" y="90" font-size="74" textLength="168" lengthAdjust="spacingAndGlyphs">ĐẢO</text>
-  <text x="209" y="90" font-size="72" textLength="218" lengthAdjust="spacingAndGlyphs">BÍ ẨN</text>
- </g>
- <path id="glint" d="M0 -18Q3 -3 15 0Q3 3 0 18Q-3 3 -15 0Q-3 -3 0 -18Z"/>
-</defs>
-<g transform="rotate(-2.5 224 56) translate(6 0) skewX(-9)" stroke="#0a2551" stroke-linejoin="round">
- <path d="M40 16L68 23L80 2L96 20L144 6L136 37L168 53L134 69L148 100L106 91L82 114L72 94L34 104L42 75L14 48L48 45Z" fill="#ff9926" stroke-width="6"/>
- <path d="M52 27L82 19L98 31L136 20L120 53L148 56L118 66L134 89L98 82L62 96L72 71L36 44Z" fill="#ffe33c" stroke="none"/>
- <use href="#letters" stroke-width="20" transform="translate(0 6)"/><use href="#letters" stroke-width="19"/>
- <text font-family="Nunito, sans-serif" font-weight="900" x="24" y="90" font-size="74" textLength="168" lengthAdjust="spacingAndGlyphs" fill="url(#gold)" stroke="#fff8a4" stroke-width="2">ĐẢO</text>
- <text font-family="Nunito, sans-serif" font-weight="900" x="209" y="90" font-size="72" textLength="218" lengthAdjust="spacingAndGlyphs" fill="url(#cream)" stroke="#ffffff" stroke-width="2">BÍ ẨN</text>
- <use href="#glint" transform="translate(36 28)" stroke-width="4.5" fill="#ffdf35"/>
- <use href="#glint" transform="translate(418 24) scale(.88)" stroke-width="4.5" fill="white"/>
- <use href="#glint" transform="translate(262 20) scale(.62)" stroke-width="5" fill="#fff"/>
-</g></svg></div>
+<button id="cardLink" data-act="account">Tài khoản</button><div id="brand"><img src="app/dao-bi-an.svg" width="748" height="202" alt="Đảo Bí Ẩn"></div>
 <div id="tools"><button data-act="wallet" class="currency" aria-label="Tạp hóa Đảo Bí Ẩn · Vàng" title="Tạp hóa Đảo Bí Ẩn"></button><button data-act="gems" class="currency" aria-label="Tạp hóa Đảo Bí Ẩn · Kim cương" title="Tạp hóa Đảo Bí Ẩn"></button><button class="sq" data-act="sound" aria-label="Âm thanh"></button><button class="sq" data-act="settings" aria-label="Cài đặt" data-icon="gear"></button></div></header>
 <div id="stage">
 <div id="base"></div><button id="hero" data-act="dress" aria-label="Mở thời trang"><canvas width="720" height="740"></canvas></button>
