@@ -19,7 +19,6 @@ Không có việc nào dở dang.
 
 ## Lỗi và giới hạn đã biết
 
-- Thời trang ở chế độ nét cao trên GPU giả lập còn một khung 250 đến 300 ms khi mở lần đầu. Chưa biết trên điện thoại thật.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -28,6 +27,7 @@ Không có việc nào dở dang.
 
 Những điều này không kiểm tra được trong máy ảo, nên đừng ghi là đã chạy tốt:
 
+- Mở Thời trang lần đầu ở chế độ nét cao trên điện thoại thật, mới đo bằng GPU giả lập.
 - Bàn phím điện thoại thật khi đặt lại mật khẩu và khi nhắn tin trong trận nằm ngang.
 - Điện thoại thật, nhất là Safari và iPhone. Cài cập nhật APK từ 3.5.0 lên 3.5.1 trên Android thật.
 - Thấy nhau trong Tổ Ấm trên điện thoại thật và mạng di động.

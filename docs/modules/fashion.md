@@ -15,6 +15,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - `lookFor(hero, look)` làm sạch bộ đồ. `fits` cho biết món hợp nam hay nữ. `cleanLook` cắt giá trị ngoài danh mục.
 
 ## Dễ sai
+- Tủ được dựng sẵn khi người chơi đứng yên ở sảnh. Bấm vào sớm hơn thì `advance` trong `avatar-stage.js` đưa bộ đồ đầu tiên lên card đồ họa mỗi khung một phần (`partsOf`, `uploadPart`). Đừng gộp lại thành một lần vẽ, sẽ khựng.
 - Danh mục chỉ thêm ở cuối. Món bỏ đi thì giữ chỗ trống và khai trong `retiredKey`.
 - Bộ mới thêm vào `atelier.js` (cả tên, màu, giá theo cặp nữ nam) rồi viết phần dựng, sau đó chạy `node scripts/wardrobe-atlas.mjs`.
 - Máy chủ dùng chung `closet.js` để tính tiền trong `worker/economy.js`, nên tệp này không được đụng tới trang.

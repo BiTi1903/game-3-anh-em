@@ -244,6 +244,22 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   renderer.setViewport(0,0,1,1);renderer.render(scene,cam);renderer.setViewport(view);
   if(other){actor.a.removeFromParent();if(model)model.a.visible=true}
  }
+ // Meshes that share a material belong together: the first one pays for all.
+ function partsOf(root){
+  const parts=new Map();
+  root.traverseVisible(m=>{
+   if(!m.isMesh)return;
+   const key=[m.material].flat()[0];
+   if(parts.has(key))parts.get(key).push(m);else parts.set(key,[m])
+  });
+  return [...parts.values()]
+ }
+ function uploadPart(actor,part){
+  const keep=new Set(part),hidden=[];
+  actor.a.traverse(m=>{if(m.isMesh&&!keep.has(m)){hidden.push([m,m.layers.mask]);m.layers.mask=0}});
+  upload(actor);
+  for(const [m,mask] of hidden)m.layers.mask=mask
+ }
  // True when a frame was drawn.
  function render(){
   if(asleep){upload(model);return false}
@@ -449,7 +465,15 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  // One step towards the outfit the player chose.
  function advance(limit){
   const outfit=outfits.get(wanted.pose);
-  if(outfit){if(outfit.ready)show(outfit);return}
+  if(outfit){
+   if(!outfit.ready)return;
+   // The first outfit goes to the GPU one part per frame before it is drawn.
+   if(mirror&&!model&&!asleep&&!renderer.cpu){
+    outfit.parts??=partsOf(outfit.model.a);
+    if(outfit.parts.length){uploadPart(outfit.model,outfit.parts.shift());return}
+   }
+   show(outfit);return
+  }
   if(job?.pose!==wanted.pose){drop();start(wanted)}
   build(limit)
  }

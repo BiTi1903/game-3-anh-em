@@ -37,7 +37,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
 | `public/avatar-detail.js` | Mức chi tiết của đầu, tay chân | `avatarDetail` |
-| `public/avatar-stage.js` ~600 | `stage`: vẽ nhân vật ở sảnh, gương, nhóm bạn; giữ sẵn mẫu đã dựng | `withoutPet` `closeRoom` `fittingRoom` `stage` |
+| `public/avatar-stage.js` ~700 | `stage`: vẽ nhân vật ở sảnh, gương, nhóm bạn; giữ sẵn mẫu đã dựng | `withoutPet` `closeRoom` `fittingRoom` `stage` |
 | `public/battle-rewards.js` | EXP và vàng của mọi trò, trần chống gian lận | `bloomXp` `arenaXp` `mazePay` `colorPay` `kitchenPay` `battleReward` `mazeReward` `colorReward` `cheat` `payRate` `goldPerExp` |
 | `public/chef-clothes.js` | Áo, váy, vòng cổ, vòng tay, ba lô và cánh | `chefClothes` `chefJewellery` `chefBack` |
 | `public/chef-costumes.js` | Đồ hóa trang, đồ đùa và Pet đứng cạnh | `chefCostume` `chefPet` |

@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Mở Thời trang nét cao đỡ khựng (PR_LINK)
+
+- Bấm vào Thời trang ngay khi vừa vào sảnh thì bộ đồ đầu tiên được đưa vào card đồ họa từng phần, mỗi khung một phần, thay vì cả bộ trong một khung. Hình vẽ ra không đổi.
+- Đo trong Chromium với GPU giả lập, chế độ nét cao, bấm sau khi vào sảnh 0,9 giây: tác vụ dài nhất từ 230 đến 300 ms còn 70 đến 146 ms. Đổi lại nhân vật hiện chậm hơn khoảng 0,1 giây trên máy 60 khung một giây (ước tính 8 khung). Ở sảnh từ 6 giây thì tủ đã dựng sẵn, dài nhất khoảng 60 đến 80 ms.
+- Chưa đo trên điện thoại thật.
+
 ## 26/12/2026 · Dạo chơi cùng Pet ở Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Tách Pet khỏi nhân vật khi dạo chơi, ưu tiên loài đang đeo, giữ khoảng cách, tìm đường qua cửa và cầu thang. Thú chạy, loài có cánh bay, loài dưới nước lượn thấp. Khách thấy Pet chính và cấp đã lưu khi kết nối.
