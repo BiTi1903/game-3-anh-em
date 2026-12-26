@@ -74,7 +74,11 @@ test('Only a signed-in account gets in, and its name and clothes come from the s
  const ask=p=>openNest(new Request('https://test.invalid',{headers:{'Sec-WebSocket-Protocol':p}}),env);
  assert.equal((await ask('nest-v1')).status,401);assert.equal((await ask('nest-v1, s'+auth.slice(0,-1)+(auth.endsWith('0')?'1':'0'))).status,401);
  assert.equal(await ask('nest-v1, s'+auth),'in');
- assert.deepEqual([guest.room,guest.id,guest.name,guest.hero,guest.pet],['nest-street',await publicId(uid),'Mây',1,[7,10]]);assert.ok(guest.look.length>40)
+ assert.deepEqual([guest.room,guest.id,guest.name,guest.hero,guest.pet],['nest-street',await publicId(uid),'Mây',1,[7,10]]);assert.ok(guest.look.length>40);
+ const look=guest.look;look[32]=4;
+ Object.assign(save,{look:JSON.stringify(look),fed:'{"4":888}',mastery:'{"4":3}'});
+ await ask('nest-v1, s'+auth);assert.deepEqual(guest.pet,[4,9,3]);
+ save.pets=0;await ask('nest-v1, s'+auth);assert.equal(guest.pet,null)
 });
 
 test('Between two messages a player moves evenly and turns the short way',()=>{

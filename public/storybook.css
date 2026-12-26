@@ -5,7 +5,8 @@
  --amber:var(--ui-go);
  --cloud-border:var(--ui-soft-edge)
 }
-#gate{background:#9cbfc7 url(art/cloud-port.webp) 35% center/cover}
+#gate{background:#625187 url(app/twilight.webp) center/cover}
+@media(orientation:portrait){#gate{background-position:16% center}}
 #gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:0}
 #gate .sheet h1,#gate .sheet label,#gate .sheet .gateLinks button,#gate .sheet #forgot{color:var(--pine)}
 #gate .sheet input:not([type=checkbox]){border:1.5px solid #9bb6c1;background:#fffdf7;color:var(--ink)}

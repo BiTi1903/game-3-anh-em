@@ -99,16 +99,16 @@
 #lobby #greenhouse{position:relative;grid-column:3;display:block;width:var(--house);padding:0;background:none;border:0;box-shadow:none;z-index:2;min-width:0;align-self:end;justify-self:end}
 #lobby #greenhouse[hidden]{display:none}
 #greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
-#greenhouse .lit{position:absolute;left:-28%;bottom:48%;width:52%}#greenhouse .lit[hidden]{display:none}
-#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-2% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
-#greenhouse span:empty,#greenhouse em{display:none}#greenhouse :is(i,em){font-style:normal}
-#greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#8d2450}
+#greenhouse .lit{position:absolute;left:-7%;bottom:62%;width:36%}#greenhouse .lit[hidden]{display:none}
+#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-14% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse span:empty{display:none}#greenhouse em{font-weight:900}#greenhouse :is(i,em){font-style:normal}
+#greenhouse b{font-weight:700;color:#ffebbb}#greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#ffbdcc}
 
 /* Sảnh Danh Vọng, small, in the space beside the player. A party needs that room. */
 #lobby #fameDoor{position:relative;display:block;grid-column:1;grid-row:4;align-self:start;justify-self:start;width:var(--fame);padding:0;background:none;border:0;box-shadow:none;z-index:2}
 #lobby #fameDoor[hidden],#lobby #stage.groupStage~#fameDoor{display:none}
 #fameDoor img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
-#fameDoor span{position:relative;display:block;width:max-content;margin:-9% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--fame) * .12),17px)/1.2 Nunito;white-space:nowrap}
+#fameDoor span{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--fame) * .12),17px)/1.2 Nunito;white-space:nowrap}
 
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
@@ -142,8 +142,6 @@
 
 @media(hover:hover) and (pointer:fine){
  #lobby :is(#isles,#greenhouse,#fameDoor):hover img{translate:0 -7px}
- #lobby :is(#isles .placeName,#greenhouse span,#fameDoor span){transition:background .2s ease}
- #lobby :is(#isles:hover .placeName,#greenhouse:hover span,#fameDoor:hover span){background:var(--ui-soft)}
  #lobby #dock button:hover .illustration{translate:0 -3px}
  #lobby #dock button:hover{background:#ffffff1f}
  #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
@@ -151,7 +149,7 @@
 @media(orientation:landscape){
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
-  --isle:min(27vw,51dvh,460px);--house:min(19vw,33dvh,290px);--fame:min(12vw,22dvh,176px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
+  --isle:min(24vw,43dvh,390px);--house:min(16vw,29dvh,240px);--fame:min(14vw,25dvh,218px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
   --dock-w:calc(5 * var(--slot) + 8px);--aside:calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
   grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
  }
@@ -205,10 +203,11 @@
  #greenhouse span{max-width:none;white-space:nowrap}
 }
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
- #lobby{--isle:min(25vw,47dvh);--house:min(17vw,25dvh)}
+ #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--fame:min(14vw,23dvh)}
  #lobby #isles{align-self:end;margin:0 0 calc(var(--dock-h) + var(--gap) + 4px)}
- #greenhouse :is(small,i){display:none}
- #greenhouse span{margin-top:-6%}
+ #greenhouse :is(small,b){display:none}
+ #greenhouse em{display:block}
+ #greenhouse span{margin-top:-10%}
  /* Joining and opening a room share one line. */
  #lobby aside{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
  #lobby aside>:is(#goal,#party),#lobby #map:has(~#play[hidden]),#lobby #map[hidden]~#play{grid-column:1/-1}
@@ -227,9 +226,9 @@
 @media(orientation:portrait){
  #lobby{
   --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 5),104px);
-  --isle:min(47vw,23dvh,360px);--house:min(33vw,15dvh,240px);--fame:min(24vw,12.5dvh,170px);--plate-h:clamp(44px,6dvh,60px);
+  --isle:min(30vw,16dvh,220px);--house:var(--isle);--fame:var(--isle);--plate-h:clamp(44px,6dvh,60px);
   --side:max(8px,var(--safe-l),var(--safe-r));
-  grid-template:"top top top" auto "social . chat" auto "isles . gate" auto "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) auto minmax(0,1fr);
+  grid-template:"top top top" auto "social . chat" auto "isles fame gate" calc(var(--isle) + 12px) "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
   row-gap:var(--gap);background-position:84% top
  }
  #lobby[data-scenery]{background-position:center,center,center}
@@ -240,14 +239,15 @@
  #lobby #tools button{height:var(--tap);min-width:44px}
  #lobby #tools .currency{padding:0 7px 0 5px;gap:3px}
  #lobby #brand{top:var(--under);width:min(38vw,24dvh,280px)}
- #lobby #cardLink{position:absolute;top:calc(var(--under) + var(--tap) + var(--gap));right:var(--side);padding:0 10px}
+ #lobby #cardLink{position:absolute;top:calc(var(--under) + var(--tap) + 2 * var(--gap) + var(--isle) + 12px);right:var(--side);padding:0 7px;max-width:29vw;white-space:normal}
  #onlineBar,#plazaChat{margin-top:0}
  #onlineBar{grid-row:2/5}
  #onlineBar .onlineHead{padding:0 10px;font-size:13px}
- /* The island and the gate hang over the player, who has the lawn alone with the pet. */
+ /* A single row for all three destinations, even on short phones. */
  #lobby #stage{margin-top:calc(-1 * var(--gap))}
- #lobby #isles{grid-row:3;margin-block:calc(2px - var(--gap)) 6px}
- #lobby #greenhouse{grid-row:3;margin-bottom:6px}
+ #lobby :is(#isles,#greenhouse,#fameDoor){grid-row:3;justify-self:center;align-self:center}
+ #lobby #fameDoor{grid-column:2}
+ #lobby :is(#isles .placeName,#greenhouse span,#fameDoor span){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
  #lobby aside{grid-template-columns:1.25fr 1fr}
@@ -263,21 +263,21 @@
  #lobby #plazaChat .plazaToggle{padding:0 9px;gap:4px;font-size:13px}
  #lobby #dock button{font-size:12px;letter-spacing:-.04em}
 }
-/* On a short screen the player keeps the lawn. The hall is under Chọn trò and Xếp hạng. */
-@media(orientation:portrait) and (max-height:639px){#lobby #fameDoor{display:none}}
+@media(orientation:landscape) and (min-width:901px) and (max-height:620px){
+ #lobby:has(#goal:not([hidden])){--house:22dvh;--fame:20dvh}
+ #lobby:has(#goal:not([hidden])) #greenhouse :is(b,small){display:none}
+}
+@media(orientation:landscape) and (max-height:365px){
+ #lobby{--isle:min(21vw,32dvh)}
+ #lobby:has(#goal:not([hidden])){--house:clamp(44px,100dvh - 278px,66px);--fame:var(--house)}
+ #lobby:has(#goal:not([hidden])) :is(#fameDoor,#greenhouse) span{margin-top:-21%}
+ #lobby:has(#goal:not([hidden])) #greenhouse{margin-right:calc(46px - var(--house) / 2)}
+ #lobby:has(#goal:not([hidden])) #fameDoor{margin-right:calc(135px - var(--house) / 2)}
+ #lobby #greenhouse{margin-right:5px}
+ #lobby #fameDoor{margin-right:calc(var(--house) + 28px)}
+}
 body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 
-/* System mail uses the chat shelf, away from play and purchases. */
-#lobby #plazaChat .postButton{position:relative;min-height:44px;min-width:44px;padding:0;border:0;border-radius:16px;background:#fffbea;color:var(--ui-text);backdrop-filter:none}
-#lobby #plazaChat.open .postButton{display:none}
-#mailbox i{position:absolute;top:-6px;right:-6px;min-width:21px;padding-inline:4px;border:2px solid white;background:#c11c49;border-radius:12px;color:white;font:800 12px/17px Nunito}
-#modal .mailList{display:grid;gap:10px;text-align:left;color:var(--ui-text);overflow-wrap:anywhere}
-.mailList details{background:var(--ui-chosen);border-radius:14px;margin-bottom:8px;padding:0 14px}
-.mailList summary{cursor:pointer;min-height:48px;padding:12px 0;font:750 16px/1.3 Nunito}
-.mailList summary small{font-size:13px}
-.mailList summary strong{display:block}
-.mailList .fresh summary small:before{content:'Mới · ';color:#ad1649;font-weight:900}
-#modal .mailList p{white-space:pre-wrap;padding-bottom:14px;text-align:left;font:650 16px/1.5 Nunito}
 /* Leave the name of the game clear between the online count and both buttons. */
 @media(orientation:portrait) and (max-width:500px){
  #lobby #plazaChat:has(#mailbox) .plazaToggle{width:44px;padding:0;gap:0}

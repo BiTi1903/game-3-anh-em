@@ -19,6 +19,7 @@ Worker và máy chủ cục bộ dùng cùng hai gói do `scripts/pack-admin.mjs
 Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:github` trước.
 
 ## Phát hành
+- Khi đổi tranh sảnh, chạy kiểm thử Sảnh Danh Vọng trong `scripts/check-release-ui.mjs` để kiểm tra giải mã đủ bốn ảnh từ bản đóng gói. Kiểm thử admin dùng cơ sở dữ liệu tạm để kiểm tra cả hai luồng gửi.
 - Đẩy lên `main` là phát hành thật: workflow **Chibi release** chạy `check`, `backend` (migration và Worker), `pages` (nhánh `gh-pages`).
 - `production.json` ghi tên Worker, D1 và địa chỉ API. Trang ngắn `/dao-bi-an/` nằm ở kho `BiTi1903.github.io`, chép tay khi đổi trang khởi động.
 - Khi đổi `#islandLoad` hay `arrival.css`, build lại và đồng bộ `dao-bi-an/index.html` ở kho trang ngắn sau khi game lên Pages. Trang này nhúng màn tải trước khi có CSS chính. `launch.js` giữ nguyên nút DOM đó và chỉ lắp tiếp từ `#gate`. Đổi mã `data-scene` nếu bản mới đòi cấu trúc mới.

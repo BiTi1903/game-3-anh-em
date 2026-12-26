@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" fill="none" stroke="#ffe9ac">
+ <defs>
+  <g id="ray">
+   <path d="M0-97L13-25L48-48L25-13L0 0L-13-25Z" fill="#ffd49c" fill-opacity=".32"/>
+   <path d="M0-97L-13-25L0 0Z M48-48L13-25L0 0Z" fill="#fff5d4"/>
+  </g>
+ </defs>
+ <circle r="76"/><circle r="69" stroke-dasharray="2 4"/>
+ <use href="#ray"/><use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(270)"/>
+ <circle r="10" fill="#fbffff"/>
+</svg>

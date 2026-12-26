@@ -5,6 +5,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 Đối chiếu tới commit `74e9a13`.
 
 ## Thứ tự CSS
+- Nền đăng nhập trong `storybook.css`, lớp tải phim trong `welcome.css`. Kiểu hộp thư và dải thông báo nằm trong `mailbox.css`, nạp sau `lobby-home.css`.
 - Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
 - Tệp CSS mới phải thêm vào `index.html`. Tên chỉ dùng chữ thường, số, dấu chấm, gạch ngang và nằm thẳng trong `public/`, vì build đọc theo mẫu đó.
 - Trước khi xóa một lớp CSS, nhớ rằng tên lớp có thể được ghép lúc chạy, như `section+'View'` trong `doll.js` hay `'r-'+type` trong `resources.js`. Tìm cả phần đầu và phần đuôi của tên.

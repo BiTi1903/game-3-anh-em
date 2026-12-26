@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
+import * as T from '../public/three.module.min.js';
+import {orbs} from '../public/nest-orbs.js';
 import {nestState} from '../public/nest-rules.js';
 import {jobs} from '../public/nest-data.js';
 import {applyNumbers} from '../public/numbers.js';
@@ -15,6 +17,33 @@ test('The clock alone decides the sky, so friends stand under the same one',()=>
  assert.deepEqual(Object.keys(met).sort(),['dong','ha','thu','xuan']);
  for(const [s,list] of Object.entries(met)){assert.ok(list.size>=3,s);assert.equal(['tuyet','bao'].some(k=>list.has(k)),s==='dong',s)}
  assert.ok(met.ha.has('giong')&&met.dong.has('bao'));assert.ok(nextSky(start+minute)<=climate.spell*minute)
+});
+
+test('Rainbows are shared for a short time in daylight after rain, never during winter or at night',()=>{
+ let seen=0;
+ for(let now=start;now<start+96*hour;now+=minute){
+  const air=airNow(openSky(),{now});
+  if(!air.after)continue;
+  seen++;assert.ok(air.t>=6.4&&air.t<18);assert.notEqual(air.season,'dong');assert.equal(air.sky,'nang');
+  assert.ok(['mua','giong'].includes(weatherAt(now-climate.spell*minute)));
+  assert.equal(airNow(openSky(),{now,calm:true}).after,false);
+  assert.equal(airNow(openSky(),{now:now+3*minute}).after,false)
+ }
+ assert.ok(seen)
+});
+
+test('The sun and moon stay in world space when the camera turns or zooms',()=>{
+ const group=new T.Group(),camera=new T.PerspectiveCamera(),sky=orbs({group,low:true,cpu:true});
+ const [sun,moon]=group.children;
+ for(const night of [0,1]){
+  const light={x:2,y:4,z:-5,night,hot:1,grey:0};
+  sky.update(light,{camera});assert.equal(sun.visible,!night);assert.equal(moon.visible,!!night);
+  const body=night?moon:sun,at=body.position.clone(),size=body.scale.clone();
+  camera.rotation.y+=1.1;camera.position.x+=7;camera.fov+=15;camera.updateProjectionMatrix();
+  sky.update(light,{camera});assert.deepEqual(body.position,at);assert.deepEqual(body.scale,size);
+  sky.update({...light,grey:1},{camera});assert.ok(!sun.visible&&!moon.visible)
+ }
+ sky.end()
 });
 
 test('A day runs from morning through night, and the night is the shorter part',()=>{

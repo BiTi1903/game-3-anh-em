@@ -12,6 +12,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - Trang phục nằm ở [fashion.md](fashion.md).
 
 ## Hồ sơ
+- `profile.js` truyền bộ lọc chưa đọc và mã thông báo đã xem sang API. Chỉ gửi mã theo phiên của đúng người nhận, không trộn thư vào bản lưu.
 - `mailbox` ở `profile.js` dùng phiên đăng nhập để đọc thư, số thư mới và xác nhận đã đọc. Thư nằm ngoài dữ liệu tiến độ, không ghi vào `player()`.
 - `player()` tạo hoặc đọc hồ sơ. `user.hero` là 0 (nữ) hoặc 1 (nam) và không đổi được sau khi tạo.
 - `resume()` trong `profile.js` lo màn đăng nhập, `playerCloud()` lo tự lưu. Phần lưu và đồng bộ xem [account.md](account.md).

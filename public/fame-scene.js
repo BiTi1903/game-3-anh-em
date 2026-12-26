@@ -16,8 +16,8 @@ import {groundPicture,reach,themes} from './fame-themes.js';
 // behind them and the air around them. fame.js holds the page and the data.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;
 const tall=2.05;
-export function fameScene(canvas,{onTags,onLost}={}){
- const {renderer,size}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
+export function fameScene(canvas,{onTags,onLost,backdrop}={}){
+ const {renderer,size}=gameSurface(canvas,{alpha:true,smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
  const scene=new T.Scene(),root=new T.Group(),air=new T.Group(),camera=new T.PerspectiveCamera(34,1,.5,160),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches,paint=paints(low),kept=[lamps.power.value,lamps.glow.value,outside.cover.value,outside.wet.value,outside.fallen.value];
  lamps.power.value=outside.cover.value=outside.wet.value=outside.fallen.value=0;
@@ -88,16 +88,20 @@ export function fameScene(canvas,{onTags,onLost}={}){
   sun.color.set(theme.light.sun);sun.intensity=theme.light.power;fill.color.set(theme.light.over);fill.groundColor.set(theme.light.under);fill.intensity=theme.light.fill*(low?1.35:1);
   left.color.set(theme.light.left);right.color.set(theme.light.right);left.intensity=right.intensity=1.5;lamps.glow.value=theme.glow;
   if(!low){hall.env=surroundings(renderer,{sky:theme.sky.top,low:theme.sky.low,under:theme.ground.a,sun:theme.light.sun},.3);scene.environment=hall.env.texture}
-  hall.fx.sky(theme.sky);yield;
+  // The painted vista is outside the render target. Keep the procedural set
+  // when a picture is missing from the offline cache.
+  const painted=backdrop&&(!backdrop.complete||backdrop.naturalWidth>0);
+  if(!painted)hall.fx.sky(theme.sky);
+  yield;
   const ground=hall.ground=new T.Mesh(new T.CircleGeometry(reach,cpu?40:72),groundMaterial(theme.ground));ground.rotation.x=-Math.PI/2;ground.receiveShadow=shadows;root.add(ground);yield;
   const edge=theme.ground.edge,rim=made(k=>{k.lathe(0,-.5,0,[[reach-.5,0],[reach-.1,.1],[reach+.16,.28],[reach+.2,.42],[reach+.12,.5],[reach-.1,.505]],[edge,theme.ground.shine?'gloss':'matte'],80);k.lathe(0,-3.4,0,[[0,0],[1.6,.5],[3.6,1.5],[5.2,2.4],[reach-.4,2.95]],theme.ground.kind==='grass'||theme.ground.kind==='sand'?0x8a684c:0x8d7fb5,34);if(theme.ground.shine)k.hoop(0,-.12,0,reach+.2,.05,[0xf2bd4c,'metal'],{lie:true,s:80})});
   const rimBody=piece(rim);hall.bodies.push(rimBody);hall.rim=rimBody;yield;
-  if(wide){
+  if(!painted&&wide){
    // One static mesh outside the mirror and shadow passes.
    const town=piece(made(horizon[key]),air);
    town.traverse(m=>{m.castShadow=m.receiveShadow=false});hall.bodies.push(town);yield
   }
-  const back=made(scenery[key]);hall.bodies.push(piece(back));collect(hall.lights,back,new T.Matrix4());yield;
+  if(!painted){const back=made(scenery[key]);hall.bodies.push(piece(back));collect(hall.lights,back,new T.Matrix4());yield}
   for(const [i,s] of spots.entries()){
    const g=made(k=>podiums[key](k,s.r,s.h,i),i+3),b=piece(g);b.position.set(s.x,0,s.z);hall.bodies.push(b);s.body=b;b.updateMatrix();collect(hall.lights,g,b.matrix);
    const m=new T.Mesh(new T.PlaneGeometry(s.r*3.7,s.r*3.7),new T.MeshBasicMaterial({map:shadowMap(),color:0,transparent:true,opacity:.42,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(s.x,.012,s.z);m.renderOrder=1;root.add(m);hall.shades.push(m);yield
@@ -110,7 +114,7 @@ export function fameScene(canvas,{onTags,onLost}={}){
    const rig=S.petModel(root,id,2),b=petBounds(rig),s=1.3/Math.max(.4,b.max.y-b.min.y);rig.scale.multiplyScalar(s);rig.position.set(x,-b.min.y*s,z);rig.rotation.y=ry;hall.pets.push(rig);yield
   }
   if(!cpu){
-   const {fx}=hall,dim=theme.day?.45:1;fx.halos(hall.lights,theme.glow);theme.fx(fx);for(const a of theme.air)fx.swarm(a);if(theme.cloud)fx.clouds({colors:theme.cloud});
+   const {fx}=hall,dim=theme.day?.45:1;fx.halos(hall.lights,theme.glow);theme.fx(fx);for(const a of theme.air)fx.swarm(a);if(!painted&&theme.cloud)fx.clouds({colors:theme.cloud});
    fx.beams(spots.map((s,i)=>[s.x,s.h,s.z,s.r*.94,i?3.4:4.4,i?[0,0xdfe9ff,0xffc49a][i]:theme.beam,(i?.3:.5)*dim]));
    fx.rune([0,.03,.1],wide?3.4:2.9,theme.beam,.07,.5*dim);spots.forEach((s,i)=>{s.rune=fx.rune([s.x,s.h+.03,s.z],s.r*.92,theme.beam,i%2?-.3:.3,.55*dim)});
    hall.love=fx.burst();hall.cheer=fx.burst({shape:['star','paper','spark'],n:46,colors:[0xffe27a,0xffffff,theme.beam,0xff9ac0]});yield

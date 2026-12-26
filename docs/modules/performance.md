@@ -17,6 +17,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 - Đóng màn là phải dừng vòng lặp, trả geometry, material, texture và renderer.
 
 ## Tải tài nguyên
+- `gameSurface` chỉ bật `alpha` theo yêu cầu của Danh Vọng. Nền tĩnh do trình duyệt ghép, nhân vật và bục vẫn vẽ bằng WebGL hoặc CPU.
 - Màn đăng nhập và sảnh có gói riêng (`scripts/pack-pages.mjs`), còn lại tải khi mở bằng `import()`.
 - Build dựng sẵn mẫu Pet và đảo vào `art/model/`, trang tải qua `loadModel`, thiếu thì tự dựng.
 - `sw.js` giữ tệp theo mã băm trong `asset-list.json`. Thêm ảnh mới không cần khai. Tài khoản và tiến độ không bao giờ được giữ ở đây.

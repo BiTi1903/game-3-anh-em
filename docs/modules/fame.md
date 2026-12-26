@@ -17,9 +17,9 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 ## Thêm hoặc sửa một sảnh
 
 1. `boards` trong `fame-rules.js`: khóa, tên sảnh, cách ghi điểm, tư thế khi người chơi chưa chọn dáng.
-2. `podiums`, `scenery` và `horizon` trong `fame-sets.js`: bục và phông nền, dựng bằng bộ cọ của Tổ Ấm (`nest-kit.js`, `nest-cuts.js`).
+2. `podiums` trong `fame-sets.js` dựng bục. `panoramas` trong `fame.js` nạp từng phông WebP phía sau canvas trong suốt. Nếu lúc dựng chưa có ảnh do lỗi tải, dùng `scenery` và `horizon` làm phương án dự phòng.
 3. `themes` trong `fame-themes.js`: trời, đèn, sàn, đồ bày thêm và hiệu ứng bay.
-4. Mỗi nút có biểu tượng trong `signs` ở `fame.js`. Kiểm tra số cột trong `.fameHalls` của `fame.css`.
+4. Ảnh chọn sảnh trong `islands`, ký hiệu chuyển sảnh trong `signs` ở `fame.js`. Kiểm tra số cột trong `.fameHalls` của `fame.css`.
 5. `worker/fame.js`: cách xếp hạng.
 
 ## Chỗ dễ sai
@@ -28,8 +28,8 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 - Máy vẽ bằng CPU không có hiệu ứng, bóng và phản chiếu. Không đưa `redraw` cho `studio()` ở mức đó, nếu không vải phủ mất màu tóc.
 - Sảnh nền sáng đặt `day:true` để tia sáng và đèn không làm cháy hình.
 - `#tableGames button` và `#tableGames header` có kiểu chung, nên luật cho nút trong `fame.css` phải bắt đầu bằng `#tableGames`.
-- Nút ở sảnh ẩn khi có nhóm và trên màn dọc thấp hơn 640px, vì chỗ đó dành cho nhân vật.
-- Mẫu `scenery.fame` và `podiums.fame` chỉ dùng để vẽ ảnh nút và màn tải bằng `node scripts/build-fame-art.mjs`. Cảnh xa `horizon` gộp vào một khối tĩnh trên màn ngang, bỏ qua lượt vẽ bóng và phản chiếu.
+- Nút Danh Vọng ở sảnh ẩn khi có nhóm. Màn dọc ngắn vẫn hiện cả ba cổng khi chơi đơn và đã đạt cấp mở.
+- Mẫu `scenery.fame` và `podiums.fame` trong `scripts/build-fame-art.mjs` tạo ảnh cũ. Nút và màn chuyển hiện dùng `app/laurels.webp`.
 
 ## Tệp
 

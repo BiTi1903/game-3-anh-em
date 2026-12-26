@@ -58,7 +58,7 @@ export function roomHeaders(op){
  return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat'||op==='topup')?{'X-Game-Session':session}:{}
 }
 export const mailbox={
- list:before=>api('inbox',{before}),read:seq=>api('readMail',{seq}),badge:()=>api('mailBadge')
+ list:(before,unread)=>api('inbox',{before,unread}),read:seq=>api('readMail',{seq}),badge:after=>api('mailBadge',{after})
 };
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});

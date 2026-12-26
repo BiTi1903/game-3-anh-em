@@ -7,12 +7,12 @@ import {site} from './site.js';
 
 // Đảo Kỳ Bí: one island in the lobby, and the page behind it with the three
 // islands the player comes back to every day.
-const art={farm:'garden',pets:'pets',fish:'reef'};
+const art={farm:'app/windmill.webp',pets:'app/hatchling.webp',fish:'app/coral.webp'};
 const about={farm:'Trồng và chế biến',pets:'Chăm và khám phá',fish:'Nuôi cá và lặn biển'};
 const allPets=()=>options.find(o=>o.slot===32).list.length-1;
 
 export const islesPage=()=>'<nav id="hobbies" aria-label="Các hòn đảo">'+Object.entries(places).map(([key,name],i)=>
- '<button data-act="'+key+'" style="--n:'+i+'"><img alt="" src="art/isle-'+art[key]+'.webp" width="896" height="896"><span class="placeName">'+name+'<small></small></span></button>').join('')+'</nav>';
+ '<button data-act="'+key+'" style="--n:'+i+'"><img alt="" src="'+art[key]+'" width="560" height="560"><span class="placeName">'+name+'<small></small></span></button>').join('')+'</nav>';
 
 // What the player has built there so far. Before the first visit: what it is for.
 function progress(user,key){

@@ -1,10 +1,11 @@
-// One copy per message, even for a broadcast. Receipts live outside the save
-// so restoring a profile never replays its announcements.
+// The admin outbox is shared. Only letters can enter a player inbox or
+// get a receipt. Notices are temporary lobby broadcasts.
 import {answer,error,timedAnswer} from './responses.js';
 import {plain} from './settings.js';
 
 const textOk=(v,n)=>typeof v==='string'&&v.trim()&&plain(v.replaceAll('\n',' '),n);
-const visible="withdrawn IS NULL AND recipient IN ('all',?)";
+const audience="withdrawn IS NULL AND recipient IN ('all',?)";
+const visible=audience+" AND kind='letter'";
 const cursor=n=>Number.isSafeInteger(n)&&n>0;
 const deviceOk='EXISTS(SELECT 1 FROM admin_devices WHERE fingerprint=?)';
 
@@ -53,10 +54,18 @@ export async function inbox(db,uid,p){
  if(!cursor(before))return error('Mốc thư không hợp lệ.');
  const unread='NOT EXISTS(SELECT 1 FROM mail_reads r WHERE r.player=? AND r.mail=game_mail.seq)';
  if(p.op==='mailBadge'){
-  const {results}=await db.prepare(`SELECT seq,kind,title FROM game_mail WHERE ${visible} AND ${unread} ORDER BY seq DESC LIMIT 10`).bind(uid,uid).all();
-  return timedAnswer({count:results.length,notice:results.find(m=>m.kind==='notice')})
+  const after=cursor(p.after)?p.after:0;
+  const [letters,news]=await db.batch([
+   db.prepare(`SELECT seq FROM game_mail WHERE ${visible} AND ${unread} ORDER BY seq DESC LIMIT 10`).bind(uid,uid),
+   db.prepare(`SELECT seq,title,body,sent FROM game_mail WHERE ${audience} AND kind='notice' AND sent>? AND seq>?
+    ORDER BY seq DESC LIMIT 5`).bind(uid,Date.now()-86400000,after)
+  ]);
+  return timedAnswer({count:letters.results.length,notices:news.results.reverse()})
  }
- const {results}=await db.prepare(`SELECT seq,title,body,kind,sent,${unread} AS unread
-  FROM game_mail WHERE ${visible} AND seq<? ORDER BY seq DESC LIMIT 21`).bind(uid,uid,before).all();
+ // Filter before pagination so an unread letter can be found beyond page one.
+ const only=p.unread===true;
+ const {results}=await db.prepare(`SELECT seq,title,body,kind,sent,${only?'1':unread} AS unread
+  FROM game_mail WHERE ${visible} AND seq<?${only?' AND '+unread:''} ORDER BY seq DESC LIMIT 21`)
+  .bind(...(only?[uid,before,uid]:[uid,uid,before])).all();
  return timedAnswer({messages:results.slice(0,20),more:results.length>20})
 }

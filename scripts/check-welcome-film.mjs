@@ -372,6 +372,15 @@ test('A first install can retry a partial download and keeps the choice of extra
  await waiting();
  await page.reload();
  await waiting();
+ for(const viewport of [{width:320,height:568},{width:568,height:320},{width:844,height:390}]){
+  await page.setViewportSize(viewport);
+  await page.locator('.starStage img').evaluate(img=>img.decode());
+  assert.ok(await page.locator('.filmCard').evaluate(card=>{
+   const r=card.getBoundingClientRect(),skip=document.querySelector('.filmSkip').getBoundingClientRect();
+   return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.top>=skip.bottom
+  }),viewport.width+'px retry controls fit');
+ }
+ assert.ok(await page.locator('.starStage .orbit').evaluate(el=>el.getAnimations().some(a=>a.playState==='running')));
  await page.uncheck('.filmLoad input');
  broken=false;
  await page.tap('.filmRetry button');

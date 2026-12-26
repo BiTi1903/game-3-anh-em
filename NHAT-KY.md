@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Dạo chơi cùng Pet ở Tổ Ấm (đẩy thẳng main, không qua PR)
+
+- Tách Pet khỏi nhân vật khi dạo chơi, ưu tiên loài đang đeo, giữ khoảng cách, tìm đường qua cửa và cầu thang. Thú chạy, loài có cánh bay, loài dưới nước lượn thấp. Khách thấy Pet chính và cấp đã lưu khi kết nối.
+- Neo mặt trời, mặt trăng, cực quang, sao băng và cầu vồng trong không gian 3D. Trời vừa nắng sau mưa mới có cầu vồng, chỉ ban ngày và ngoài mùa đông. Vẽ lại viền đảo, bến đèn, cây, hàng rào, đèn và hộp thư ngoài sân.
+- Kiểm tra `lint`, bản dựng Pages, bộ kiểm thử Tổ Ấm và thao tác trong Chromium bao gồm đi dạo, đổi góc nhìn, ghé nhà bạn. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Lâu đài hoàng đạo, sảnh và hộp thư (đẩy thẳng main, không qua PR)
+
+- Nền hoàng hôn cho đăng nhập, giữ ba nhân vật. Màn tải tài nguyên trước phim có lâu đài, sao và vòng 12 cung xoay, tự dừng khi giảm chuyển động. Giữ màn vào đảo và APK 3.5.1.
+- Vẽ lại ba cổng sảnh và các đảo sau cổng Đảo Kỳ Bí. Màn dọc vẫn có chỗ cho Danh Vọng. Bốn sảnh có tranh riêng sau nhân vật và bục 3D, nút chọn bằng ảnh và bảng Top 10 dễ đọc hơn.
+- Phong bì báo số thư chưa đọc, lọc thư trước khi phân trang. Tách thông báo chạy ngang khỏi thư, huy hiệu và biên nhận. Chạm để xem, đóng bằng ×. Dùng mã đã xem theo thiết bị và tài khoản. Tối đa năm thông báo gần nhất trong 24 giờ. Admin có thể thu hồi từ lịch sử gửi. Không xóa dữ liệu cũ.
+- Kiểm tra lint, build Pages, 117 bài kiểm thử liên quan và các luồng Chromium về phim, xoay màn hình, Hộ Vệ, Danh Vọng, admin gửi thư và thông báo. Xem cả CPU và WebGL giả lập. Chưa kiểm tra bằng điện thoại thật.
+
 ## 26/12/2026 · Đảo Bí Ẩn 3.5.1 cho Android (đẩy thẳng main, không qua PR)
 
 - Build và ký APK với biểu tượng Cổng Sao, tăng mã phiên bản lên 12. Giữ mã gói, chứng thư của 3.5.0, địa chỉ mở game và liên kết mời tại `https://biti1903.github.io/dao-bi-an/`.

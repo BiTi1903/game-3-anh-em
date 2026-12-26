@@ -134,14 +134,30 @@ test('Letters and notices are scoped to the session, idempotent and retractable'
  assert.equal((await inbox(b,'readMail',{seq})).status,404);
  assert.equal((await inbox(a)).messages[0].body,letter.body);
  const note=await call('sendMail',{...letter,id:'all',kind:'notice',sendId:crypto.randomUUID()});
- assert.equal((await inbox(a,'mailBadge')).count,2);
- assert.equal((await inbox(b,'mailBadge')).notice.seq,note.seq);
- for(let i=0;i<2;i++)assert.equal((await inbox(a,'readMail',{seq:note.seq})).status,200);
  assert.equal((await inbox(a,'mailBadge')).count,1);
- assert.equal((await inbox(b)).messages[0].unread,1);
+ const badge=await inbox(b,'mailBadge');
+ assert.equal(badge.count,0);
+ assert.equal(badge.notices[0].seq,note.seq);
+ assert.equal((await inbox(b,'mailBadge',{after:note.seq})).notices.length,0);
+ assert.equal((await inbox(b)).messages.length,0);
+ assert.equal((await inbox(b,'readMail',{seq:note.seq})).status,404);
+ assert.equal((await inbox(a,'inbox',{unread:true})).messages[0].seq,seq);
+ for(let i=0;i<2;i++)assert.equal((await inbox(a,'readMail',{seq})).status,200);
+ assert.equal((await inbox(a,'mailBadge')).count,0);
+ assert.equal((await inbox(a,'inbox',{unread:true})).messages.length,0);
+ assert.equal((await inbox(a)).messages[0].unread,0);
+ sql.prepare('UPDATE game_mail SET sent=0 WHERE seq=?').run(note.seq);
+ assert.equal((await inbox(b,'mailBadge')).notices.length,0);
+ sql.prepare('UPDATE game_mail SET sent=? WHERE seq=?').run(Date.now(),note.seq);
  assert.equal((await call('withdrawMail',{seq:note.seq})).status,200);
  assert.equal((await call('withdrawMail',{seq:note.seq})).status,409);
+ assert.deepEqual((await inbox(b,'mailBadge')).notices,[]);
  assert.equal((await inbox(b)).messages.length,0);
  assert.equal((await call('sentMail')).messages.length,2);
- assert.equal(sql.prepare("SELECT count(*) AS n FROM admin_events WHERE target='mail'").get().n,3)
+ assert.equal(sql.prepare("SELECT count(*) AS n FROM admin_events WHERE target='mail'").get().n,3);
+ const privateNotice=await call('sendMail',{...letter,id,kind:'notice',sendId:crypto.randomUUID()});
+ assert.equal((await inbox(a,'mailBadge')).notices[0].seq,privateNotice.seq);
+ assert.deepEqual((await inbox(b,'mailBadge')).notices,[]);
+ assert.equal((await inbox(a)).messages.length,1);
+ assert.equal(sql.prepare('SELECT count(*) AS n FROM mail_reads').get().n,1)
 });

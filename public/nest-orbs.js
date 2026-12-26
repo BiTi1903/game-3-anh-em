@@ -1,8 +1,6 @@
 import * as T from './three.module.min.js';
-// What hangs in the sky of Tổ Ấm: sun, moon, stars, shooting stars and the
-// northern lights. The camera looks down on an island among the clouds, so all
-// of it is placed in the picture and not above the horizon, where nobody would
-// ever see it. Sun and moon slide along when the camera turns.
+// Keep celestial objects in world space. The low horizon is intentional:
+// a camera looking down over a floating island can still see it when tilted up.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),far=112;
 const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map};
 function round(g,s,stops,r=s/2){const q=g.createRadialGradient(s/2,s/2,0,s/2,s/2,r);for(const [at,c] of stops)q.addColorStop(at,c);g.fillStyle=q;g.fillRect(0,0,s,s)}
@@ -25,15 +23,15 @@ void main(){float t=uTime*(.5+pick.x*1.9)+pick.y*40.;vBig=smoothstep(.9,1.,pick.
 const starF=`varying float vA,vBig;varying vec3 vC;
 void main(){vec2 q=gl_PointCoord-.5;float l=length(q),k=mix(1.-smoothstep(.2,.5,l),max(1.-smoothstep(.02,.16,l),max((1.-smoothstep(0.,.035,abs(q.x))),(1.-smoothstep(0.,.035,abs(q.y))))*pow(max(0.,1.-l*2.),1.6)),vBig);if(k*vA<.01)discard;gl_FragColor=vec4(vC,k*vA);}`;
 const lightsV='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const lightsF=`uniform float uTime,uAlpha,uTurn;varying vec2 vUv;
+const lightsF=`uniform float uTime,uAlpha;varying vec2 vUv;
 vec3 veil(float x,float y,float t,vec3 low,vec3 high){
  float base=.3+.13*sin(x*.8+t*.13)+.06*sin(x*2.1-t*.21)+.025*sin(x*5.3+t*.3),u=y-base,ray=.55+.45*sin(x*9.+sin(x*2.3+t*.2)*3.+t*.25)*sin(x*3.7-t*.17);
  return mix(low,high,clamp(u*2.6,0.,1.))*smoothstep(0.,.05,u)*exp(-max(u,0.)*(3.4+2.*ray))*(.45+.75*ray);}
-void main(){float x=vUv.x*5.+uTurn,side=smoothstep(0.,.18,vUv.x)*(1.-smoothstep(.82,1.,vUv.x))*(1.-smoothstep(.75,1.,vUv.y));
+void main(){float x=vUv.x*16.,side=smoothstep(0.,.18,vUv.x)*(1.-smoothstep(.82,1.,vUv.x))*(1.-smoothstep(.75,1.,vUv.y));
  vec3 c=veil(x,vUv.y,uTime,vec3(.16,.95,.55),vec3(.5,.28,.95))+.7*veil(x*1.3+4.,vUv.y+.16,uTime*1.2,vec3(.12,.75,.85),vec3(.85,.3,.8));gl_FragColor=vec4(c*side*uAlpha,1.);}`;
 
 export function orbs({group,low,cpu}){
- const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o}),all=[],dir=new T.Vector3(),color=new T.Color(),bright={blending:T.AdditiveBlending};
+ const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o}),all=[],color=new T.Color(),bright={blending:T.AdditiveBlending};
  const add=(o,order=-2)=>{o.visible=false;o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=order;group.add(o);all.push(o);return o};
  const sprite=(map,o,order)=>add(new T.Sprite(new T.SpriteMaterial(plain({map,...o}))),order);
  const shaded=(vertexShader,fragmentShader,uniforms,o)=>new T.ShaderMaterial(plain({vertexShader,fragmentShader,uniforms,...o}));
@@ -52,44 +50,56 @@ export function orbs({group,low,cpu}){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('pick',new T.BufferAttribute(pick,2));
   stars=add(new T.Points(g,shaded(starV,starF,{uTime:{value:0},uPx:{value:1},uAlpha:{value:0}})),-3);
   fall=sprite(canvas(256,16,streak),bright,-2);
-  if(!low)lights=add(new T.Mesh(new T.PlaneGeometry(1,1),shaded(lightsV,lightsF,{uTime:{value:0},uAlpha:{value:0},uTurn:{value:0}},bright)),-3)
+  if(!low){
+   const veil=new T.CylinderGeometry(122,122,95,48,1,true,.48,5.3);
+   lights=add(new T.Mesh(veil,shaded(lightsV,lightsF,{uTime:{value:0},uAlpha:{value:0}},{...bright,side:T.BackSide})),-3);
+   lights.position.y=9
+  }
  }
- // A place in the picture, x and y from -1 to 1, far behind the island.
- const put=(o,camera,x,y,size)=>{dir.set(x,y,.5).unproject(camera).sub(camera.position).normalize();o.position.copy(camera.position).addScaledVector(dir,far);if(size)o.scale.set(size,size,1);if(cpu)o.quaternion.copy(camera.quaternion)};
- const facing=new T.Vector3();let shown=false;
+ const facing=new T.Vector3(),centre=new T.Vector3();let shown=false;
+ // The sprite faces the lens but its centre and radius never depend on the camera.
+ function place(o,size,camera){
+  o.position.copy(centre);o.scale.set(size,size,1);
+  if(cpu)o.quaternion.copy(camera.quaternion)
+ }
  return {
   // Where the sun or the moon is seen, or null.
   get facing(){return shown?facing:null},
   // n: the light of nest-sky.js, with `aurora` and `hot` from the season.
-  update(n,{t,dt,camera,yaw,px,still}){
-   camera.updateMatrixWorld();
-   const clear=clamp(1-n.grey*1.05),night=clamp((n.night-.35)/.4),day=clamp((.62-n.night)/.35),high=n.y/Math.hypot(n.x,n.y,n.z),turn=Math.atan2(n.x,n.z)-yaw-Math.PI,wide=camera.aspect>1;
-   const x=Math.sin(turn)*(wide?.46:.34),y=(wide?.42:.5)+.26*clamp((high-.2)/.55),size=2*far*Math.tan(camera.fov*Math.PI/360)*(wide?.2:.115)*(n.night>.5?.8:1+.18*n.hot);
+  update(n,{t,camera,px,still}){
+   const clear=clamp(1-n.grey*1.15),night=clamp((n.night-.5)*3),day=clamp((.5-n.night)*3);
+   const high=n.y/Math.hypot(n.x,n.y,n.z),elevation=.012+.07*clamp((high-.2)/.6);
+   centre.set(n.x,elevation*Math.hypot(n.x,n.z),n.z).normalize().multiplyScalar(far);
+   const size=n.night>.5?8.2:9.2+1.2*n.hot;
    const show=(o,k)=>{if(!o)return;o.visible=k>.02;if(!cpu)o.material.opacity=k};
    const lit=clear*day,dark=clear*night;
    show(sun.body,cpu?lit>.4?1:0:lit);show(moon.body,cpu?dark>.4?1:0:dark);
-   if(sun.body.visible)put(sun.body,camera,x,y,size);if(moon.body.visible)put(moon.body,camera,x,y,size);
-   shown=lit>.3||dark>.3;if(shown)facing.copy((sun.body.visible?sun:moon).body.position).sub(camera.position).normalize();
+   if(sun.body.visible)place(sun.body,size,camera);if(moon.body.visible)place(moon.body,size,camera);
+   shown=lit>.3||dark>.3;if(shown)facing.copy(centre).sub(camera.position).normalize();
    if(cpu)return;
    show(sun.haze,lit*.85);show(sun.rays,lit*.95);show(sun.flare,lit*(.13+.05*n.hot));show(moon.haze,dark*.5);
    const breath=still?0:Math.sin(t*.7);
    if(lit>.02){
-    put(sun.haze,camera,x,y,size*(3.6+.15*breath));put(sun.rays,camera,x,y,size*(1.92+.06*breath));sun.rays.material.rotation=still?0:t*.05;if(sun.flare)put(sun.flare,camera,x,y,size*7.5);
+    place(sun.haze,size*(3.6+.15*breath));place(sun.rays,size*(1.92+.06*breath));sun.rays.material.rotation=still?0:t*.05;if(sun.flare)place(sun.flare,size*7.5);
     // The lower the sun, the redder it burns.
     const red=clamp((.62-high)/.35);sun.body.material.color.setRGB(1,1-.24*red,1-.5*red);sun.rays.material.color.copy(sun.body.material.color);sun.haze.material.color.setHex(0xffe09a).lerp(color.setHex(0xff9a5c),red)
    }
-   if(moon.haze.visible)put(moon.haze,camera,x,y,size*3.4);
+   if(moon.haze.visible)place(moon.haze,size*3.4);
    const s=stars.material.uniforms;s.uAlpha.value=n.night*clear;stars.visible=s.uAlpha.value>.02;s.uTime.value=still?0:t%3600;s.uPx.value=px;
    if(lights){
     const u=lights.material.uniforms,k=n.aurora*night*clamp(1.15-n.grey);u.uAlpha.value=k*.8;lights.visible=k>.02;
-    if(lights.visible){const h=2*far*Math.tan(camera.fov*Math.PI/360);put(lights,camera,0,.5);lights.quaternion.copy(camera.quaternion);lights.scale.set(h*camera.aspect*1.25,h*.72,1);u.uTime.value=still?0:t%3600;u.uTurn.value=-yaw*3}
+    if(lights.visible)u.uTime.value=still?0:t%3600
    }
    // Now and then a shooting star, more of them in summer.
    if(dark>.5&&!still){
     if(!next)next=t+3+Math.random()*6;
-    if(t>next){start=t;next=t+(n.hot>.5?5:9)+Math.random()*10;from=[-.2+Math.random()*1.1,.95,Math.random()*.25]}
-    const u=(t-start)/.95;fall.visible=!!from&&u<1;
-    if(fall.visible){const a=.55+from[2],dx=-Math.cos(a)*u*1.1/Math.max(1,camera.aspect),dy=-Math.sin(a)*u*1.1;put(fall,camera,from[0]+dx,from[1]+dy);fall.scale.set(size*2.2,size*.09,1);fall.material.rotation=Math.PI+a;fall.material.opacity=Math.sin(Math.min(1,u)*Math.PI)*dark}
+    if(t>next){start=t;next=t+(n.hot>.5?5:9)+Math.random()*10;from=Math.random()*tau}
+    const u=(t-start)/.95;fall.visible=from!==null&&u<1;
+    if(fall.visible){
+     const turn=from+.56*u;
+     fall.position.set(Math.sin(turn)*far,28-u*42,Math.cos(turn)*far);
+     fall.scale.set(16,.75,1);fall.material.rotation=Math.PI+.62;fall.material.opacity=Math.sin(Math.PI*u)*dark
+    }
    }else{next=0;fall.visible=false}
   },
   end(){for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}

@@ -23,12 +23,12 @@ export function sips(budget=10){
 }
 // Sảnh Danh Vọng waits behind the same screen, with a picture and tips of its own.
 // leave: what the way back does while the home is not there yet.
-export function cover({title='Tổ Ấm',say='Đang mở cửa…',ready='Vào nhà thôi!',slowly='Nhà có nhiều đồ, đang dựng thêm chút nữa.',picture='nest-house',hints=tips,leave}={}){
+export function cover({title='Tổ Ấm',say='Đang mở cửa…',ready='Vào nhà thôi!',slowly='Nhà có nhiều đồ, đang dựng thêm chút nữa.',picture='art/nest-house.webp',hints=tips,leave}={}){
  const el=document.createElement('div'),began=performance.now();let at=0,shut=false,taken=false;
  // The code of the home comes over the network. Building it afterwards does not.
  let late='Mạng hơi chậm, chờ thêm chút nhé.';
  el.className='nestDoor';el.setAttribute('role','status');
- el.innerHTML='<img alt="" src="art/'+picture+'.webp" width="320" height="320"><strong></strong><div class="sailTrack" role="progressbar" aria-label="Đang tải '+title+'" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="doorSay"></p><p class="doorTip"><b>Mẹo</b> '+hints[Math.floor(Math.random()*hints.length)]+'</p><button type="button" hidden>Quay lại</button>';
+ el.innerHTML='<img alt="" src="'+picture+'" width="320" height="320"><strong></strong><div class="sailTrack" role="progressbar" aria-label="Đang tải '+title+'" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="doorSay"></p><p class="doorTip"><b>Mẹo</b> '+hints[Math.floor(Math.random()*hints.length)]+'</p><button type="button" hidden>Quay lại</button>';
  const [name,text,track,back]=['strong','.doorSay','.sailTrack','button'].map(q=>el.querySelector(q));name.textContent=title;
  const slow=setTimeout(()=>{back.hidden=false;text.textContent=late},9000);
  const door={

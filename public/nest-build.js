@@ -421,7 +421,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
 
 // ---- The island in the sky -------------------------------------------------
 export function buildIsland(home,level,{low,paint}){
- const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31);
+ const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
  for(const [x,z] of ring){top.pos.push(x,-.05,z);top.nor.push(0,1,0);top.uv.push(x/2,-z/2)}
@@ -429,7 +429,7 @@ export function buildIsland(home,level,{low,paint}){
  const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;out.add(lawn);
  // Layers of soil and rock that taper into nothing.
  const grass=grounds[home.ground]?.edge??[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
- const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x9aa0a4],[.74,-2.35,0x858c93],[.5,-3.5,0x747c85],[.2,-4.6,0x666e78],[0,-5.2,0x5c646e]];
+ const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x98a2be],[.74,-2.35,0x808ab1],[.5,-3.5,0x696e9c],[.2,-4.6,0x515783],[0,-5.2,0x45466c]];
  const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z])=>[x*s*(j>4?.94+rnd()*.12:1),y+(j>4?(rnd()-.5)*.5:0),z*s*(j>4?.94+rnd()*.12:1),col]));
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<ring.length;i++){
   const n=(i+1)%ring.length,a=rows[j][i],b=rows[j][n],d=rows[j+1][i],e=rows[j+1][n];
@@ -437,13 +437,41 @@ export function buildIsland(home,level,{low,paint}){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();
  const rock=new T.Mesh(g,rockMat(low));out.add(rock);
- for(let i=0;i<26;i++){
-  const p=ring[Math.floor(i/26*ring.length)],s=.93+.05*rnd();if(Math.abs(p[0])<1.6&&p[1]>0)continue;
-  if(i%3)k.crown(p[0]*s,-.05,p[1]*s,[[0,.12,0,.24],[.2,.08,.1,.17],[-.18,.07,.08,.16]],grounds[home.ground]?.edge??(home.ground===2?0xeef4fa:home.ground===1?0xd8a848:0x6fb457),8);else k.ball(p[0]*s,.02,p[1]*s,.2,.15,.18,0xb4b1a8,8)
+ // Space the border along the straight edges as well as the rounded corners.
+ const ice=home.ground===2,leaf=grounds[home.ground]?.edge??(ice?0xeef4fa:home.ground===1?0xd8a848:0x6fb457);
+ for(const side of [-1,1])for(const front of [true,false]){
+  const span=(front?X:Z)-1.35,n=Math.ceil(span*1.25);
+  for(let i=0;i<=n;i++){
+   const at=span*(2*i/n-1),edge=side*((front?Z:X)-.26-rnd()*.28),x=front?at:edge,z=front?edge:at;
+   if(front&&side>0&&Math.abs(x)<1.65||!front&&Math.abs(z)<1.5)continue;
+   if(i%4===1){
+    for(const [dx,h,col] of [[0,.66,0x6ad5eb],[.18,.4,0xb7a4ff],[-.14,.3,0xa1f9eb]])
+     k.lathe(x+dx,-.06,z+dx*.42,[[.09,0],[.11,h*.64],[0,h]],[col,'ice'],5)
+   }else{
+    k.crown(x,-.05,z,[[0,.12,0,.25],[.2,.08,.1,.17],[-.18,.07,.08,.16]],leaf,8);
+    if(!ice&&i%4===2)k.bloom(x,.31,z,.125,side>0?0xff936e:0xfff4c7,0xffcb58,5,{rx:.45});
+    if(i%4===0)for(let j=-1;j<=1;j++)k.leaf(x,.08,z,.89-.17*Math.abs(j),.23,Math.atan2(front?0:side,front?side:0)+j*.45,.14,leaf,1.4)
+   }
+  }
  }
- // The jetty where guests step off a cloud.
- for(let i=0;i<4;i++)k.box(0,-.09,Z-.2+i*.32,1.7,.07,.28,[0xc08d58,'wood'],.014);
- for(const s of [-1,1]){k.rod(s*.86,-.5,Z+.8,s*.86,.72,Z+.8,.05,[0x9a6b45,'wood']);k.rod(s*.86,-.2,Z-.24,s*.86,.72,Z-.24,.05,[0x9a6b45,'wood']);k.tube([[s*.86,.6,Z-.24],[s*.86,.5,Z+.28],[s*.86,.6,Z+.8]],.018,0xf0dfb8,{steps:8});k.ball(s*.86,.76,Z+.8,.075,.075,.075,[0xffdf8a,'glow'],10)}
+ // The jetty, including two matching lanterns, shares the island's one batch.
+ const gold=[0xefbc61,'metal'],wood=[0x88523f,'wood'],jade=[0x236574,'metal'];
+ for(let i=0;i<5;i++)k.box(0,-.115,Z-.26+i*.28,1.84,.095,.265,[i%2?0xde9d68:0xd59159,'wood'],.014);
+ for(const s of [-1,1]){
+  const x=s*.84;
+  k.box(x,-.21,Z+.29,.15,.12,1.52,wood,.02);
+  for(const z of [Z-.24,Z+.82]){
+   k.rod(x,-.46,z,x,.69,z,.068,wood,{s:8});
+   for(const y of [.07,.6])k.cyl(x,y,z,.081,.043,gold,{s:8});
+   if(z<Z)k.ball(x,.72,z,.089,.084,.089,gold,8)
+  }
+  k.tube([[x,.61,Z-.24],[x,.45,Z+.28],[x,.61,Z+.82]],.023,0xffdeb1,{steps:7});
+  const z=Z+.82;
+  k.lathe(x,.65,z,[[.07,0],[.17,.052],[.14,.09]],jade,8);
+  k.lathe(x,.74,z,[[.115,0],[.145,.18],[.1,.25]],[0xffdb87,'glow'],8);
+  k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
+  k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
+ }
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);
  return out
 }

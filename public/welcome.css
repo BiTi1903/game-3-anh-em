@@ -182,26 +182,65 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
 }
 #welcomeFilm .filmSkip:active{transform:translateY(2px)}
 #welcomeFilm .filmSkip:focus-visible{outline:3px solid #ffd056;outline-offset:3px}
-#welcomeFilm .filmLoad{
- position:absolute;bottom:max(6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
- width:min(91%,410px);box-sizing:border-box;background:linear-gradient(#113e66f7,#0a2448f7);
- padding:15px 18px;color:white;border:2px solid #fff3bc;border-radius:20px;
- box-shadow:0 5px 0 #082243bc,0 9px 24px #071a3959;line-height:1.3;font-variant-numeric:tabular-nums
+/* The clock sits between the sky and the spires. Both moving layers leave
+   the compositor together as soon as the film starts playing. */
+#welcomeFilm .filmLoad:not([hidden]){
+ position:absolute;inset:0;isolation:isolate;display:grid;grid-template-rows:minmax(100px,1fr) auto;
+ align-items:center;justify-items:center;overflow:auto;overflow-x:hidden;box-sizing:border-box;
+ padding-bottom:max(4dvh,env(safe-area-inset-bottom));
+ background:radial-gradient(ellipse at 28% 47%,#814dcc61,transparent 58%),
+ radial-gradient(ellipse at 83% 59%,#0884ab65,transparent 55%),linear-gradient(#090a2a,#29205d 48%,#12224c 75%,#070a25)
+}
+#welcomeFilm .filmLoad::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(1.5px circle,#fffbce,transparent) 7px 12px/87px 109px,
+ radial-gradient(1px circle,#fff,transparent) 0 0/59px 75px,
+ radial-gradient(1px circle,#d5deffbd,transparent) 21px 7px/32px 39px
+}
+.filmArt{position:relative;align-self:stretch;justify-self:stretch;container-type:size;pointer-events:none}
+.starStage{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(144vw,75dvh);width:min(144cqw,90cqh);aspect-ratio:1;
+ background:radial-gradient(closest-side at 50% 32%,#fff8bf 0%,#fbccff 7%,#955cff94 29%,transparent 85%)}
+.starStage :is(i,img){position:absolute;aspect-ratio:1;pointer-events:none}
+.starStage .orbit{left:10%;width:80%;top:-12%;background:url(app/zodiac.svg) center/contain no-repeat}
+.starStage .compass{left:38%;width:24%;top:16%;background:url(app/north-star.svg) center/contain no-repeat}
+.starStage img{width:100%;height:auto;aspect-ratio:auto;bottom:0;left:0}
+@keyframes zodiacTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+ .starStage .orbit{animation:zodiacTurn 64s linear infinite}
+ .starStage .compass{animation:zodiacTurn 42s linear infinite reverse}
+}
+#welcomeFilm .filmCard{
+ position:relative;width:min(92%,432px);box-sizing:border-box;
+ padding:clamp(14px,3vmin,24px);color:#fffdf4;border:1.5px solid #ffdc98;border-radius:23px;
+ background:linear-gradient(128deg,#392967f5,#16163ef5 60%,#152d55f5);
+ box-shadow:inset 0 0 0 4px #121132,inset 0 0 0 5px #ffe69144,0 8px 30px #05082188;
+ line-height:1.3;font-variant-numeric:tabular-nums
 }
 #welcomeFilm .filmTitle,#welcomeFilm .filmInfo{display:flex;justify-content:space-between;align-items:center;gap:6px}
-#welcomeFilm .filmTitle{font-size:clamp(18px,4.6vmin,22px)}
-#welcomeFilm .filmTitle b{color:#ffe197}
-#welcomeFilm progress{display:block;width:100%;height:14px;margin:10px 0 7px;appearance:none;background:#092143;border:2px solid #789abc;border-radius:12px;overflow:hidden}
-#welcomeFilm progress::-webkit-progress-bar{background:#092143}
-#welcomeFilm progress::-webkit-progress-value{background:linear-gradient(#ffeb9e,#ffb337);border-radius:10px}
-#welcomeFilm progress::-moz-progress-bar{background:#ffcf56}
-#welcomeFilm .filmInfo{color:#d7f4ff;font-size:clamp(13px,3.6vw,16px)}
-#welcomeFilm .filmLoad label{display:flex;align-items:center;gap:9px;margin:10px 0 -8px;border-top:1px solid #85b4d055;min-height:44px;cursor:pointer;font-size:clamp(14px,3.9vw,16px)}
+#welcomeFilm .filmTitle{font-size:clamp(18px,4.6vmin,24px)}
+#welcomeFilm .filmTitle b{color:#ffda84}
+#welcomeFilm progress{display:block;width:100%;height:13px;margin:10px 0 7px;appearance:none;background:#0e0e30;border:1px solid #b0abdc;border-radius:12px;overflow:hidden}
+#welcomeFilm progress::-webkit-progress-bar{background:#0e0e30}
+#welcomeFilm progress::-webkit-progress-value{background:linear-gradient(100deg,#9a73ff,#ecd3ff 50%,#ffc35a 85%,#fffbc5);border-radius:10px}
+#welcomeFilm progress::-moz-progress-bar{background:linear-gradient(100deg,#9a73ff,#ffcf56)}
+#welcomeFilm .filmInfo{color:#d2e6ff;font-size:clamp(13px,3.6vmin,16px)}
+#welcomeFilm .filmLoad label{display:flex;align-items:center;gap:9px;margin:10px 0 -6px;border-top:1px solid #aba1f655;min-height:44px;cursor:pointer;font-size:clamp(14px,3.6vmin,16px)}
 #welcomeFilm .filmLoad input{width:20px;height:20px;accent-color:#ffd056;margin:0;flex-shrink:0}
 #welcomeFilm .filmRetry{margin-top:10px;font-size:15px}
 #welcomeFilm .filmRetry button{min-height:44px;padding:0 17px;border-radius:15px;background:#ffcc58;color:#533408}
+@media(min-aspect-ratio:6/5){
+ #welcomeFilm .filmLoad:not([hidden]){
+  grid-template:1fr/minmax(0,1.4fr) minmax(266px,1fr);padding:0 max(3vw,env(safe-area-inset-right)) 0 0
+ }
+ .starStage{width:min(114cqw,86cqh);bottom:3%}
+ #welcomeFilm .filmCard{width:min(100%,448px);margin:calc(66px + env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+}
+@media(min-aspect-ratio:6/5) and (min-height:500px){
+ #welcomeFilm .filmCard{margin-top:max(100px,18dvh)}
+ #welcomeFilm .filmCard::before{content:"";position:absolute;bottom:calc(100% + 4dvh);left:10%;width:80%;aspect-ratio:748/202;background:url(app/dao-bi-an.svg) center/contain no-repeat}
+}
 @media(max-height:440px){
- #welcomeFilm .filmLoad{padding:10px 16px;bottom:max(4%,env(safe-area-inset-bottom))}
+ #welcomeFilm .filmCard{padding:11px 15px}
  #welcomeFilm .filmLoad label{margin-top:5px}
  #welcomeFilm progress{margin:6px 0 4px}
 }

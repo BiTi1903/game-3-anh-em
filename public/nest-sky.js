@@ -149,7 +149,7 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
  if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
 export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,storeys,home,goal,view,say,changed}){
- let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,rainbowUntil=0,envKey='',skyKey='',shine=1;
+ let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1;
  const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3();
  // The picture behind everything.
  const backdrop=document.createElement('canvas');backdrop.width=8;backdrop.height=256;
@@ -165,12 +165,15 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
  let bow=null,spark=null;const bodies=orbs({group,low,cpu});const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
- if(!cpu){
-  const ring=new T.RingGeometry(34,40,72,7,0,Math.PI),at=ring.attributes.position,rgb=[],hues=[0x8f6bd8,0x5f86e6,0x4fb6e2,0x62c98a,0xf2dc5c,0xf5a04e,0xe8615c];
-  for(let i=0;i<at.count;i++){const u=(Math.hypot(at.getX(i),at.getY(i))-34)/6*6,k=Math.min(5,Math.floor(u));a.setHex(hues[k]).lerp(b.setHex(hues[k+1]),u-k);rgb.push(a.r,a.g,a.b)}
+ {
+  const ring=new T.RingGeometry(34,40,low?36:72,7,0,Math.PI),at=ring.attributes.position,rgb=[],hues=[0x8f6bd8,0x5f86e6,0x4fb6e2,0x62c98a,0xf2dc5c,0xf5a04e,0xe8615c];
+  for(let i=0;i<at.count;i++){const u=clamp(Math.hypot(at.getX(i),at.getY(i))-34,0,6),k=Math.min(5,Math.floor(u));a.setHex(hues[k]).lerp(b.setHex(hues[k+1]),u-k);rgb.push(a.r,a.g,a.b)}
   ring.setAttribute('color',new T.Float32BufferAttribute(rgb,3));bow=new T.Mesh(ring,new T.MeshBasicMaterial(plain({vertexColors:true,opacity:0,side:T.DoubleSide})));
+  bow.visible=false;bow.raycast=()=>{};group.add(bow);
+ }
+ if(!cpu){
   spark=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial(plain({color:0xf4f6ff})));spark.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(24*6),3));
-  for(const o of [bow,spark]){o.visible=false;o.frustumCulled=false;o.raycast=()=>{};group.add(o)}
+  spark.visible=false;spark.frustumCulled=false;spark.raycast=()=>{};group.add(spark)
  }
  // ---- Rain, snow, petals, leaves and fireflies ------------------------------------
  const uniforms={uTime:{value:0},uRows:lamps.rows,uMapBox:lamps.box,uRoof:outside.map,uOpen:{value:0},uMid:{value:new T.Vector3()},uBox:{value:new T.Vector3(30,15,30)},uMoved:{value:moved},uPx:{value:600},uFall:{value:fall},uLot:{value:new T.Vector2(24,20)}};
@@ -232,13 +235,12 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  let easing=false,sunAt='',seenAt=-1;
  function aim(at=performance.now(),jump=false){
   next=at+(cpu?20000:4000);was=airNow(look,{calm});want=airOf(was);blossom=!calm&&(home()?.items||[]).some(i=>['sakura','dao','mai'].includes(i.id));if(calm)for(const k of ['petal','leaf','flutter','fluff','lantern'])want[k]=0;if(calm&&was.sky==='nang')want.snow=0;
-  if(was.after&&!(rainbowUntil>at))rainbowUntil=at+1e9;else if(!was.after&&rainbowUntil>at+1e6)rainbowUntil=0;
   const words=was.sky+was.season+partOf(was.t);if(words!==seenAir){if(seenAir&&!jump)say?.({...was});seenAir=words}
   if(!now||jump){now={...want};easing=false;settle()}else easing=true
  }
  function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();if(key!==sunAt){sunAt=key;sunPlace()}changed()}
  function strike(){
-  const p=spark.geometry.attributes.position,r=goal.yaw+Math.PI+(rnd()-.5)*1.1,far=46;let x=goal.x+Math.sin(r)*far,z=goal.z+Math.cos(r)*far,y=26;
+  const p=spark.geometry.attributes.position,r=rnd()*Math.PI*2,far=52;let x=Math.sin(r)*far,z=Math.cos(r)*far,y=26;
   for(let i=0;i<24;i++){const X=x+(rnd()-.5)*3.4,Z=z+(rnd()-.5)*3.4,Y=y-2.1;p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,X,Y,Z);x=X;y=Y;z=Z}p.needsUpdate=true
  }
  return {
@@ -268,7 +270,15 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     // A cloud melts where it would hide the sun or the moon.
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
-   const px=cpu?1:renderer.getPixelRatio();if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,yaw:goal.yaw,px,still:!!quiet?.matches})}
+   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches})}
+   // The bow is on the horizon opposite the sun, independent of walking or orbiting.
+   const arc=was.after&&now.grey<.2&&now.night<.05?.4:0;
+   bow.material.opacity+=(arc-bow.material.opacity)*(cpu?1:Math.min(1,dt*1.3));bow.visible=bow.material.opacity>.01;
+   if(bow.visible){
+    const bearing=Math.atan2(now.x,now.z);
+    bow.rotation.y=bearing;bow.position.set(-Math.sin(bearing)*72,-20,-Math.cos(bearing)*72);
+    bow.scale.setScalar(.79)
+   }
    if(cpu)return;
    const rain=now.rain>.02,mist=now.fog,far=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
    fall.set(now.wind*7,-13,now.wind*3);const speed=rain?1:0;
@@ -279,8 +289,6 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);for(const k of ['fly','lantern','flutter','glint','litter','carpet','fluff'])show(falls[k],now[k]);
    falls.snow.material.uniforms.uSize.value=.1+.05*now.wind;falls.snow.material.uniforms.uColor.value.setRGB(dim,dim,1-now.night*.3);falls.rain.material.uniforms.uAlpha.value=.5-.2*now.night;
    const veil=Math.sqrt(mist);scene.fog.near=mix(far*1.5+40,far*.34,veil);scene.fog.far=mix(far*6+400,far*1.95+4,Math.sqrt(veil));
-   const arc=rainbowUntil>performance.now()&&!now.rain&&now.night<.3&&now.grey<.7?.3:0;bow.material.opacity+=(arc-bow.material.opacity)*Math.min(1,dt*.6);bow.visible=bow.material.opacity>.01;
-   if(bow.visible){bow.scale.setScalar(.68);bow.position.set(goal.x-Math.sin(goal.yaw)*42,-10,goal.z-Math.cos(goal.yaw)*42);bow.rotation.y=goal.yaw}
   },
   restore(){envKey=skyKey='';if(now)settle()},
   end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}

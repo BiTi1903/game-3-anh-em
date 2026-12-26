@@ -6,8 +6,8 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
  async function show(player=null){
   forget();to=player;
   $('#view').innerHTML=`<div class="columns mailDesk">
-   <section><h2>Soạn thư</h2><form id="compose">
-   <label>Loại tin<select name="kind"><option value="letter">Thư trong game</option><option value="notice">Thông báo ở sảnh</option></select></label>
+   <section><h2>Thư và thông báo</h2><form id="compose">
+   <label>Loại tin<select name="kind"><option value="letter">Thư trong game</option><option value="notice">Thông báo chạy ngang</option></select></label>
    <small id="kindNote"></small>
    <label>Người nhận<select name="audience"><option value="one">Một người chơi</option><option value="all">Toàn máy chủ</option></select></label>
    <div id="recipient"></div>
@@ -15,12 +15,15 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    <label>Nội dung<textarea name="body" required maxlength="1200" rows="6" placeholder="Viết lời nhắn cho người chơi"></textarea></label>
    <small id="bodyCount"></small>
    <button class="wide primary">Xem trước khi gửi</button></form></section>
-   <section><div class="row spread"><h2>Thư đã gửi</h2><button id="mailReload">Làm mới</button></div>
+   <section><div class="row spread"><h2>Lịch sử gửi</h2><button id="mailReload">Làm mới</button></div>
    <div id="outbox"></div></section></div>`;
   const form=$('#compose'),f=form.elements;
   let sendId=crypto.randomUUID(),searchSerial=0;
   function describe(){
-   $('#kindNote').textContent=f.kind.value==='notice'?'Lưu trong hộp thư và báo ở sảnh khi đồng bộ.':'Người nhận thấy số thư chưa đọc ở sảnh.';
+   const news=f.kind.value==='notice';
+   $('#kindNote').textContent=news?'Hiện một lần trên mỗi thiết bị khi vào sảnh trong 24 giờ sau khi gửi. Chạm để đọc đủ nội dung. Không lưu vào hộp thư.':'Hiện chấm đỏ và số chưa đọc trên phong bì. Người nhận mở thư để đọc.';
+   f.title.placeholder=news?'Tiêu đề thông báo':'Tiêu đề hiển thị trong hộp thư';
+   f.body.placeholder=news?'Viết ngắn gọn để người chơi dễ đọc khi chữ chạy ngang':'Viết lời nhắn cho người chơi';
    $('#bodyCount').textContent=f.body.value.length+' / 1.200 ký tự';
    dirty=!!(f.title.value||f.body.value)
   }
@@ -28,7 +31,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    const slot=$('#recipient');
    const serial=++searchSerial;
    if(f.audience.value==='all'){
-    slot.innerHTML='<p class="warning">Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.</p>';return
+    slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người vào sảnh trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
    }
    if(to){
     slot.innerHTML=`<div class="line"><b>${esc(to.name)} · ${esc(to.id.slice(0,8))}</b><button type="button">Đổi</button></div>`;
@@ -53,6 +56,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
     },300)
    }
   }
+  f.kind.onchange=()=>{if(f.audience.value==='all')receiver()};
   f.audience.onchange=receiver;form.oninput=describe;receiver();describe();
   form.onsubmit=e=>{
    e.preventDefault();
@@ -62,7 +66,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    if(!title||!body||/[<>]/.test(title+body))return toast('Điền tiêu đề và nội dung, không dùng dấu < hoặc >.');
    const name=all?'toàn máy chủ':to.name+' · '+id.slice(0,8);
    run(async()=>{
-    if(!await confirmChange('Gửi '+(kind==='notice'?'thông báo':'thư')+' đến '+name+'?',title+'\n\n'+body,all?'Gửi toàn máy chủ':'Gửi thư'))return;
+    if(!await confirmChange('Gửi '+(kind==='notice'?'thông báo':'thư')+' đến '+name+'?',title+'\n\n'+body,all?'Gửi toàn máy chủ':kind==='notice'?'Gửi thông báo':'Gửi thư'))return;
     await api('sendMail',{id,kind,title,body,sendId});
     sendId=crypto.randomUUID();f.body.value=f.title.value='';f.audience.value='one';f.kind.value='letter';to=null;receiver();describe();
     toast('Đã gửi đến '+name+'.');await sent()
@@ -77,15 +81,16 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    out.insertAdjacentHTML('beforeend',messages.map(m=>`<article class="letter"><small>${m.kind==='notice'?'Thông báo':'Thư'} #${m.seq} · ${when(m.sent)}</small>
     <details><summary>${esc(m.title)}</summary><p>${esc(m.body)}</p></details>
     <div class="row spread"><span>${m.recipient==='all'?'Toàn máy chủ':esc(m.recipient.slice(0,8))}</span>
-    ${m.withdrawn?'<small>Đã thu hồi</small>':'<button data-withdraw="'+m.seq+'" class="danger">Thu hồi</button>'}</div></article>`).join('')+(more?'<button data-earlier="'+messages.at(-1).seq+'">Xem thêm</button>':''));
-   if(!out.children.length)out.innerHTML='<p class="empty">Chưa có thư đã gửi.</p>'
+    ${m.withdrawn?'<small>Đã thu hồi</small>':'<button data-kind="'+m.kind+'" data-withdraw="'+m.seq+'" class="danger">Thu hồi</button>'}</div></article>`).join('')+(more?'<button data-earlier="'+messages.at(-1).seq+'">Xem thêm</button>':''));
+   if(!out.children.length)out.innerHTML='<p class="empty">Chưa gửi tin nào.</p>'
   }
   out.onclick=e=>{
    const d=e.target.closest('button')?.dataset;
    if(d?.earlier)run(()=>sent(+d.earlier));
    if(d?.withdraw)run(async()=>{
-    if(!await confirmChange('Thu hồi thư #'+d.withdraw+'?','Thư sẽ biến mất khi người chơi tải lại hộp thư. Người nhận có thể đã đọc nội dung.','Thu hồi'))return;
-    await api('withdrawMail',{seq:+d.withdraw});toast('Đã thu hồi thư.');await sent()
+    const news=d.kind==='notice';
+    if(!await confirmChange('Thu hồi '+(news?'thông báo':'thư')+' #'+d.withdraw+'?',news?'Dừng phát ở lần đồng bộ kế tiếp.':'Thư sẽ biến mất khi người chơi tải lại hộp thư. Người nhận có thể đã đọc nội dung.','Thu hồi'))return;
+    await api('withdrawMail',{seq:+d.withdraw});toast(news?'Đã thu hồi thông báo.':'Đã thu hồi thư.');await sent()
    })
   };
   await sent()

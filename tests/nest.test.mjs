@@ -12,6 +12,8 @@ import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,vali
 import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
 import {everyday} from '../public/nest-vip.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry,reach,scopes} from '../public/nest-hands.js';
+import * as T from '../public/three.module.min.js';
+import {companions,walkingLook,companionMotion,steerCompanion} from '../public/nest-companions.js';
 import {walkways} from '../public/nest-walk.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
@@ -108,6 +110,36 @@ test('Walls stop feet and doors let them through',()=>{
  assert.ok(inside.points.some((p,i,l)=>i&&l[i-1].z>1&&p.z<1.2&&p.x>-2&&p.x<-1)||inside.points.every(p=>p.x>-2.1&&p.x<-.9));
  for(const w of home.floors[0].walls.values())if(isDoor(w))w.o=0;
  assert.equal(walkways(home,1).path({f:0,x:-1.5,z:3},{f:0,x:-1.5,z:-.2}).arrived,false)
+});
+
+test('The chosen companion leaves the outfit, follows through a door and waits at a distance',()=>{
+ const look=Array(53).fill(0);look[32]=12;look[51]=8;
+ assert.deepEqual(companions(look,[12,1,2,3,3]),[12,3,2]);assert.deepEqual(companions(look,[1,2,3,4]),[4,3,2]);
+ assert.equal(walkingLook(look)[32],0);assert.equal(look[32],12);assert.equal(walkingLook(look)[51],8);
+ const state=own(),home=decode(state.plan,{level:1,own:state.own}),w=walkways(home,1);
+ const hero={...w.reach(0,-1.5,-.2),yaw:Math.PI};
+ const pets=[12,8,2].map((id,slot)=>({id,slot,x:slot-1,z:3,y:0,f:0,foot:0,path:[],yaw:0,check:0,rig:new T.Group()}));
+ for(const p of pets){
+  steerCompanion(p,hero,pets,()=>w,1);
+  assert.ok(p.path.length);const target=p.path.at(-1);
+  assert.ok(w.direct(target,hero));assert.ok(Math.hypot(target.x-hero.x,target.z-hero.z)>.85);
+  Object.assign(p,target,{path:[]});steerCompanion(p,hero,pets,()=>w,2);
+  assert.equal(p.path.length,0);companionMotion(p,true,.05,2)
+ }
+ const [dragon,dolphin,cat]=pets.map(p=>p.rig.position.y-p.y);
+ assert.ok(dragon>.78&&dolphin>.4&&dolphin<.61&&cat>=0&&cat<.1);
+ const p=pets[0];Object.assign(p,{x:hero.x+.1,z:hero.z});
+ steerCompanion(p,hero,pets,()=>w,4);assert.ok(p.path.length)
+});
+
+test('A pet keeps its route across a staircase until it has reached the next floor',()=>{
+ const home=emptyHome();
+ for(const f of [0,1])layRoom(home,f,{x1:-3,z1:-3,x2:3,z2:3});
+ addItem(home,'stairs',{x:.5,z:.5});
+ const w=walkways(home,3),p={f:0,x:-2,z:2,slot:0,path:[],check:0},hero={f:1,x:-2,z:-2,yaw:0};
+ steerCompanion(p,hero,[p],()=>w,1);const route=p.path;
+ assert.equal(route.at(-1).f,1);
+ hero.x=2;steerCompanion(p,hero,[p],()=>w,2);assert.equal(p.path,route)
 });
 
 test('Three pets come in beside the player, not in one heap',()=>{

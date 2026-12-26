@@ -1,3 +1,5 @@
+import {petLevel} from '../public/farm-rules-pets.js';
+import {companions} from '../public/nest-companions.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
 // player who crosses a bridge keeps the same connection. It passes on where
 // people are and how they stand. Nothing is stored and nothing here touches a save.
@@ -17,11 +19,16 @@ export async function openNest(request,env){
  if(kind!==protocol||!auth?.startsWith('s'))return new Response(null,{status:401});
  const uid=await sessionId(new Request(request.url,{headers:{'X-Game-Session':auth.slice(1)}}),env.DB);
  // Name, clothes and pet come from the save, never from the page.
- const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.nest.look.pets') AS pets,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  if(!row)return new Response(null,{status:401});
  const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
- const hero=row.hero===1?1:0,pet=row.pets===0?0:list(row.hatched).at(-1);
- const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look:lookFor(hero,list(row.look)),pet:Number.isInteger(pet)&&pet>0?[pet,list(row.awakened).includes(pet)?10:0]:null};
+ const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=row.pets===0?0:companions(look,list(row.hatched))[0];
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null};
+ if(Number.isInteger(pet)&&pet>0){
+  const fed=JSON.parse(row.fed||'{}'),mastery=JSON.parse(row.mastery||'{}')?.[pet];
+  guest.pet=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
+  if(Number.isInteger(mastery)&&mastery>0)guest.pet.push(Math.min(4,mastery))
+ }
  return env.ARENAS.getByName(streetKey).fetch('https://nest.invalid/nest',{headers:{Upgrade:'websocket','X-Nest-Guest':encodeURIComponent(JSON.stringify(guest))}})
 }
 

@@ -6,6 +6,8 @@ import {fameScene} from './fame-scene.js';
 // Sảnh Danh Vọng: four independent halls. A swipe goes to the next
 // hall, a tap on a winner brings them close.
 export const halls=boards;
+const panoramas={farm:'app/hall-farm.webp',pets:'app/hall-pets.webp',fish:'app/hall-fish.webp',nest:'app/hall-nest.webp'};
+const islands={farm:'app/windmill.webp',pets:'app/hatchling.webp',fish:'app/coral.webp',nest:'app/manor.webp'};
 const signs={
  heart:'M12 21C2 14 1 8 5 5q4-3 7 1 3-4 7-1c4 3 3 9-7 16Z',
  nest:'M12 2.5L22 11h-2.8v10h-5.2v-6h-4v6H4.8V11H2z',
@@ -20,14 +22,14 @@ let kept=null;
 
 export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}){
  const box=document.createElement('div');box.className='fame';
- box.innerHTML='<canvas class="fameView" aria-hidden="true"></canvas><div class="fameVeil" aria-hidden="true"><i></i></div>'+
+ box.innerHTML='<img class="fameVista" alt=""><canvas class="fameView" aria-hidden="true"></canvas><div class="fameVeil" aria-hidden="true"><i></i></div>'+
   '<header class="fameTop"><button type="button" data-f="back" aria-label="Về sảnh">'+glyph('back')+'</button><div class="fameName" aria-live="polite"><strong></strong><span></span></div><button type="button" class="fameLeft" data-f="hearts"></button></header>'+
   '<div class="fameTags"></div><button type="button" class="fameTurn prev" data-f="prev" aria-label="Sảnh trước">'+glyph('back')+'</button><button type="button" class="fameTurn next" data-f="next" aria-label="Sảnh sau">'+glyph('next')+'</button>'+
   '<footer class="fameDock"><div class="fameMine"><span></span><button type="button" class="fameGo" data-f="list">Top 10</button></div><nav class="fameHalls" aria-label="Các sảnh">'+
-  halls.map((h,i)=>'<button type="button" data-hall="'+i+'" aria-label="'+esc(h.hall)+'" style="--hue:'+css(h.color)+'">'+sign(h.key)+'<small>'+esc(h.hall.replace('Sảnh ',''))+'</small></button>').join('')+'</nav></footer>'+
+  halls.map((h,i)=>'<button type="button" data-hall="'+i+'" aria-label="'+esc(h.hall)+'" style="--hue:'+css(h.color)+'"><img alt="" src="'+islands[h.key]+'"><small>'+esc(h.hall.replace('Sảnh ',''))+'</small></button>').join('')+'</nav></footer>'+
   '<section class="famePanel" hidden></section>';
  root.replaceChildren(box);
- const $=q=>box.querySelector(q),canvas=$('.fameView'),panel=$('.famePanel'),tags=$('.fameTags'),veil=$('.fameVeil');
+ const $=q=>box.querySelector(q),canvas=$('.fameView'),backdrop=$('.fameVista'),panel=$('.famePanel'),tags=$('.fameTags'),veil=$('.fameVeil');
  let data=null,at=0,focus=-1,guest=null,scene=null,alive=true,moving=0,open='',busy=false,failed='';
  const hall=()=>halls[at],rows=()=>data?.boards[hall().key]||[],who=r=>r&&data.people[r[0]];
  const wide=()=>box.clientWidth>box.clientHeight;
@@ -58,6 +60,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
  }
  function drawFrame(){
   const h=hall(),mine=data?.mine[h.key];
+  if(box.dataset.hall!==h.key){backdrop.hidden=false;backdrop.src=panoramas[h.key]}
   box.dataset.hall=h.key;box.style.setProperty('--hue',css(h.color));
   $('.fameName strong').textContent=h.hall;$('.fameName span').textContent=h.name;
   $('.fameMine span').innerHTML=failed?'<small>'+esc(failed)+'</small>':!data?'<small>Đang tải bảng danh vọng…</small>':mine?'<small>Hạng của bạn</small><b>'+rankText(mine)+' · '+esc(h.value([0,...mine]))+'</b>':'<small>Hạng của bạn</small><b>Chưa có điểm</b>';
@@ -179,10 +182,11 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
  });
 
  // ---- Opening ------------------------------------------------------------------------------------
+ on(backdrop,'error',()=>{backdrop.hidden=true});
  drawFrame();door?.take(()=>onBack()).step(.3,'Đang mời các nhà vô địch…');
  (async()=>{
   await load();if(!alive)return;door?.step(.55,'Đang thắp sáng sảnh…');drawFrame();
-  try{scene=fameScene(canvas,{onTags:place,onLost(){if(alive){toast('Máy vừa thu hồi bộ nhớ đồ họa. Hãy vào lại sảnh.');onBack()}}})}
+  try{scene=fameScene(canvas,{backdrop,onTags:place,onLost(){if(alive){toast('Máy vừa thu hồi bộ nhớ đồ họa. Hãy vào lại sảnh.');onBack()}}})}
   catch(e){console.error(e);door?.close();toast('Máy này chưa mở được cảnh 3D.');onBack();return}
   await go(0,false);if(!alive)return;await door?.done()
  })();

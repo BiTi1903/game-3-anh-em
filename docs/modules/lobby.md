@@ -6,7 +6,10 @@
 
 ## Luồng chính
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
-- Khi chơi online, `island.js` gắn `mountMailbox` cạnh nút chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh để kiểm tra thư mới, tối đa một lần mỗi 90 giây trừ khi đọc thư. Mở thư mới đánh dấu đã đọc. Chỉ hiện thông báo khi ở sảnh rảnh, tránh che trận và hộp thoại.
+- Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh, tối đa một lần mỗi 90 giây trừ khi đọc thư. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
+- `#mailRibbon` nhận riêng thông báo từ `mailBadge`, dừng khi có hộp thoại hoặc chat. Xem xong hoặc bấm × chỉ ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Nút thông báo mở bảng đọc tạm. Khi giảm chuyển động, nội dung đứng yên.
+- Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.
+- Trong `welcome-film.js`, `.filmLoad` bọc cả lâu đài và thẻ tiến độ. Ẩn cả lớp khi phim phát. Vòng hoàng đạo và sao trong `app/` xoay bằng CSS nếu thiết bị cho phép. Đây là màn tải tài nguyên trước trailer.
 - Màn tải dùng `#islandLoad` trong `index.html`, ảnh `app/star-island.webp` và các nét SVG trên hệ tọa độ 1254 × 1254. Khi thay tranh phải căn lại tâm cổng (880, 295) và hai dòng nước. `main.js` đẩy tiến độ vào `.sailTrack` theo các bước tải thật.
 - Logo `app/dao-bi-an.svg` dùng cho màn tải, đăng nhập và sảnh. Ba PNG web xuất từ `art-source/portal-icon.svg` ở 180, 192 và 512 px. Android dùng ảnh 512 px ở `android/res/drawable-nodpi/icon.png` từ bản APK 3.5.1. Nút cài trong `mobile.js` chỉ xuất hiện sau khi máy chủ xác nhận có tệp đúng kiểu.
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
@@ -57,7 +60,8 @@
 | `public/lobby-room.js` | Phòng chung: gọi máy chủ (`call`), đồng bộ (`sync`), nhận trạng thái mới (`setRoom`) | `lobbyRoom` |
 | `public/lobby-window.js` | Cửa sổ chung `panel`, thông báo ngắn `toast`, tải trò `openMode` | `lobbyWindow` |
 | `public/lobby.css` | Phim tour và phần cũ của sảnh |  |
-| `public/mailbox.js` | Hộp thư trong sảnh, huy hiệu chưa đọc và thông báo khi đồng bộ. | `mountMailbox` |
+| `public/mailbox.css` | Phong bì, bảng thư và dải thông báo ở sảnh |  |
+| `public/mailbox.js` | Danh sách thư, số chưa đọc và thông báo chạy ngang | `mountMailbox` |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |
 | `public/places.js` | Tên ba đảo, chỉ khai ở đây | `places` |
@@ -68,7 +72,7 @@
 | `scripts/loading_island.py` | Ảnh tải cũ, giữ tham khảo |  |
 | `scripts/lobby_isles.py` ~1200 | Blender: cảnh sảnh |  |
 | `scripts/lobby_sky.py` | Vẽ trời |  |
-| `scripts/check-welcome-film.mjs` ~400 | Trình duyệt: phim mở đầu |  |
+| `scripts/check-welcome-film.mjs` ~500 | Trình duyệt: phim mở đầu |  |
 | `tests/discoveries.test.mjs` | Sổ khám phá |  |
 | `tests/dismiss.test.mjs` | Đóng cửa sổ |  |
 | `tests/mobile.test.mjs` | Cài đặt, APK, trang ngoại tuyến; chạy khi phát hành |  |

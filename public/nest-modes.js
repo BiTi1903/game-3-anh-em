@@ -1,3 +1,5 @@
+import {companions,companionSpot} from './nest-companions.js';
+import {evolution} from './player.js';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
 import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js';
 import * as view from './nest-view.js';
@@ -31,8 +33,7 @@ export function nestModes(app){
   // Walls are painted from closer by, once the drawer has taken its place.
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
  }
- // Pets that walk along: the last three to hatch, unless the player leaves them at home.
- const pack=()=>ui.state.look.pets?(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)})):[];
+ const pack=()=>ui.state.look.pets?companions(user.look,user.farm?.hatched).map(id=>({id,grade:evolution(user,id),mastery:user.farm?.mastery?.[id]||0})):[];
  // Behind the player on foot, on the road and in the air: how far off on a wide
  // and on a tall screen, how steep, and how near and far two fingers can bring it.
  const behind={walk:[4.8,5.8,.34,2.4,9],road:[8,10,.32,4,16],air:[12,15,.34,6,24]};
@@ -55,11 +56,18 @@ export function nestModes(app){
   const spot=ui.scene.ways().reach(0,at?.x??0,at?.z??lotOf(ui.level).d/2);if(spot)put(spot)
  }
  // Each pet gets a place of its own beside the player, not one heap in the doorway.
- function gatherPets(spot,y){const taken=[spot];for(const p of ui.scene.herd){const q=ui.scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y,path:[]})}}
+ function gatherPets(){
+  const {hero,herd}=ui.scene,w=ui.scene.ways(),taken=[hero];
+  for(const p of herd){
+   const q=companionSpot(w,p,hero,taken)||hero;
+   taken.push(q);
+   Object.assign(p,{f:q.f,x:q.x,z:q.z,y:groundAt(ui.home,q.f,q.x,q.z),path:[],check:p.slot*.12})
+  }
+ }
  function put(spot){
   const h=ui.scene.hero;if(!h)return;if(h.rest)ui.scene.stand();
   h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(ui.home,spot.f,spot.x,spot.z)});
-  gatherPets(spot,h.y)
+  gatherPets()
  }
  // The view climbs the stairs with the player.
  function follow(){

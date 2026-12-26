@@ -155,6 +155,11 @@ export async function checkAdmin(browser){
   await click('#compose .primary');await click('#cancel');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM game_mail').get().n,0);
   await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw]');
+  await page.selectOption('#compose [name=audience]','all');
+  await page.selectOption('#compose [name=kind]','letter');
+  await page.fill('#compose [name=title]','Quà từ đảo');
+  await page.fill('#compose [name=body]','Hẹn bạn trên đảo!');
+  await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw][data-kind=letter]');
   db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
   await click('nav [data-tab=people]');await page.waitForSelector('#retry');
   await page.goto(url+'/');await page.waitForSelector('#gate h1:text("Xin chào!")');
@@ -185,8 +190,14 @@ export async function checkAdmin(browser){
    assert.ok(mail&&mail.width>=44&&mail.height>=44&&mail.x+mail.width<=width,'Mail touch target at '+width);
    if(width<height)assert.ok(logo.x+logo.width<=chat.x,'Chat overlaps brand at '+width)
   }
-  await click('#mailbox');await click('.mailRows summary:has-text("Hẹn ở Đảo Mây")');
-  await page.waitForSelector('.mailRows p:text("Hôm nay có hội chợ.")');
+  await click('#mailRibbon .newsOpen');
+  await page.waitForSelector('.newsDetail p:text("Hôm nay có hội chợ.")');
+  await click('#modal .exit');
+  await page.waitForSelector('#mailbox i:text("1")');
+  await click('#mailbox');await click('.mailList nav button:has-text("Chưa đọc")');
+  await click('.mailRows summary:has-text("Quà từ đảo")');
+  await page.waitForSelector('.mailRows p:text("Hẹn bạn trên đảo!")');
+  assert.equal(await page.locator('.mailRows summary:has-text("Hẹn ở Đảo Mây")').count(),0);
   await page.waitForSelector('#mailbox i',{state:'hidden'});
   await click('#modal .exit');
   await click('#isles');
