@@ -1,28 +1,28 @@
-import * as T from './three.module.min.js?v=6c1f20a55355';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=6c1f20a55355';
-import {frameBudget} from './frame-budget.js?v=6c1f20a55355';
-import {animatePet,petAction,petBounds} from './pets.js?v=6c1f20a55355';
-import {studio} from './models.js?v=6c1f20a55355';
-import {gait} from './locomotion.js?v=6c1f20a55355';
-import {items,openings,roofs} from './nest-data.js?v=6c1f20a55355';
-import {model,forget} from './nest-models.js?v=6c1f20a55355';
-import {paints,lamps,outside} from './nest-paint.js?v=6c1f20a55355';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=6c1f20a55355';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=6c1f20a55355';
-import {loadClay} from './nest-sculpt.js?v=6c1f20a55355';
-import {forgetSkins,texture} from './nest-skins.js?v=6c1f20a55355';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=6c1f20a55355';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=6c1f20a55355';
-import {walkways} from './nest-walk.js?v=6c1f20a55355';
-import {playground} from './nest-play.js?v=6c1f20a55355';
-import {street} from './nest-street.js?v=6c1f20a55355';
+import * as T from './three.module.min.js?v=4442ab9e092c';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=4442ab9e092c';
+import {frameBudget} from './frame-budget.js?v=4442ab9e092c';
+import {animatePet,petAction,petBounds} from './pets.js?v=4442ab9e092c';
+import {studio} from './models.js?v=4442ab9e092c';
+import {gait} from './locomotion.js?v=4442ab9e092c';
+import {items,openings,roofs} from './nest-data.js?v=4442ab9e092c';
+import {model,forget} from './nest-models.js?v=4442ab9e092c';
+import {paints,lamps,outside} from './nest-paint.js?v=4442ab9e092c';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=4442ab9e092c';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=4442ab9e092c';
+import {loadClay} from './nest-sculpt.js?v=4442ab9e092c';
+import {forgetSkins,texture} from './nest-skins.js?v=4442ab9e092c';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=4442ab9e092c';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=4442ab9e092c';
+import {walkways} from './nest-walk.js?v=4442ab9e092c';
+import {playground} from './nest-play.js?v=4442ab9e092c';
+import {street} from './nest-street.js?v=4442ab9e092c';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;

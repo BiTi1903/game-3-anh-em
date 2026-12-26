@@ -1,15 +1,15 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=6c1f20a55355';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=6c1f20a55355';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=6c1f20a55355';
-import {guardPay as pay} from './guard-pay.js?v=6c1f20a55355';
-import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=6c1f20a55355';
-import {petGrades,petSkill} from './pet-traits.js?v=6c1f20a55355';
-import {petData} from './guard-pets.js?v=6c1f20a55355';
-import {advanceTasks} from './growth.js?v=6c1f20a55355';
-import {gameDate} from './clock.js?v=6c1f20a55355';
-import {produce} from './planters.js?v=6c1f20a55355';
-import {preset} from './preferences.js?v=6c1f20a55355';
-import {money} from './format.js?v=6c1f20a55355';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=4442ab9e092c';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=4442ab9e092c';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=4442ab9e092c';
+import {guardPay as pay} from './guard-pay.js?v=4442ab9e092c';
+import {guardArt,foePicture,plantPictures,roadMap,worldPicture} from './guard-art.js?v=4442ab9e092c';
+import {petGrades,petSkill} from './pet-traits.js?v=4442ab9e092c';
+import {petData} from './guard-pets.js?v=4442ab9e092c';
+import {advanceTasks} from './growth.js?v=4442ab9e092c';
+import {gameDate} from './clock.js?v=4442ab9e092c';
+import {produce} from './planters.js?v=4442ab9e092c';
+import {preset} from './preferences.js?v=4442ab9e092c';
+import {money} from './format.js?v=4442ab9e092c';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={

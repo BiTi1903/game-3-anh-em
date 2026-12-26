@@ -1,22 +1,22 @@
-import {knownFriends,rememberFriend} from './known-friends.js?v=6c1f20a55355';
-import {gameDate} from './clock.js?v=6c1f20a55355';
-import {photoURL,releasePhoto} from './photo-export.js?v=6c1f20a55355';
-import {petNames} from './pet-names.js?v=6c1f20a55355';
-import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=6c1f20a55355';
-import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf,cams} from './nest-rules.js?v=6c1f20a55355';
-import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=6c1f20a55355';
-import {ranks,rankOpen} from './nest-vip.js?v=6c1f20a55355';
-import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=6c1f20a55355';
-import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf,reach} from './nest-hands.js?v=6c1f20a55355';
-import * as view from './nest-view.js?v=6c1f20a55355';
-import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=6c1f20a55355';
-import {nestScene} from './nest-scene.js?v=6c1f20a55355';
-import {outings,outingHTML} from './nest-outing.js?v=6c1f20a55355';
-import {canRide,canAct,rides} from './nest-play.js?v=6c1f20a55355';
-import {airWords,partOf,skyOf} from './nest-weather.js?v=6c1f20a55355';
-import {neighbourhood} from './nest-neighbours.js?v=6c1f20a55355';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=6c1f20a55355';
-import {cover,painted,sips} from './nest-loading.js?v=6c1f20a55355';
+import {knownFriends,rememberFriend} from './known-friends.js?v=4442ab9e092c';
+import {gameDate} from './clock.js?v=4442ab9e092c';
+import {photoURL,releasePhoto} from './photo-export.js?v=4442ab9e092c';
+import {petNames} from './pet-names.js?v=4442ab9e092c';
+import {items,levels,jobs,nestPay,openings} from './nest-data.js?v=4442ab9e092c';
+import {nestState,packs,encode,decode,addItem,lotOf,placed,tally,hasSkin,shineCost,edge,groundAt,isDoor,wallHigh,storey,sidesOf,cams} from './nest-rules.js?v=4442ab9e092c';
+import {jobOfDay,jobRoom,judge,inRoom,lent,levelOf,limitOf,isVip,jobReady,newJobs,payOf,keepDraft,findDraft,forgetDraft,adoptDrafts} from './nest-orders.js?v=4442ab9e092c';
+import {ranks,rankOpen} from './nest-vip.js?v=4442ab9e092c';
+import {ladder,ladders,openNow,mayBuy,isPrize,placeOf} from './nest-ladder.js?v=4442ab9e092c';
+import {ridersOf,spotOf,carry,settle,hang,onCeiling,trouble,openSpot,openTop,openWall,span,canCarry,layFloor,layRoom,wallRun,layWall,wipe,upstairsFalls,sweep,headOf,reach} from './nest-hands.js?v=4442ab9e092c';
+import * as view from './nest-view.js?v=4442ab9e092c';
+import {effectsOf,demoOf,soundOf} from './nest-acts.js?v=4442ab9e092c';
+import {nestScene} from './nest-scene.js?v=4442ab9e092c';
+import {outings,outingHTML} from './nest-outing.js?v=4442ab9e092c';
+import {canRide,canAct,rides} from './nest-play.js?v=4442ab9e092c';
+import {airWords,partOf,skyOf} from './nest-weather.js?v=4442ab9e092c';
+import {neighbourhood} from './nest-neighbours.js?v=4442ab9e092c';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=4442ab9e092c';
+import {cover,painted,sips} from './nest-loading.js?v=4442ab9e092c';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the finger,
 // the plan and the picture; the rules live in nest-rules.js, the words in nest-view.js.
 const {icon,money}=view;
@@ -51,6 +51,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const ok=save(now?undefined:900)!==false;
   unsaved=!ok;stamp()
  }
+ // A warning goes away once the server or this device has the change after all.
+ const recheck=()=>{if(unsaved){unsaved=save()===false;stamp()}};
+ window.addEventListener('progresskept',recheck);
  // How the player likes to see things is theirs in every home.
  const remember=()=>{user.nest=state;save(900)};
  let stamped=0;
@@ -788,6 +791,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  function goHome(){
   // A room that could not be kept asks once more before it is left.
+  recheck();
   if(vip()&&unsaved&&!ctx.over&&!ctx.sure){ctx.sure=true;tone('error');toast('Phòng này chưa lưu được. Bấm quay lại lần nữa để rời đi và bỏ phần chưa lưu.');return}
   if(free()&&!vip()&&!ctx.over)drafts[ctx.i]=encode(home);
   held=null;ghost=false;shut();enterMine()
@@ -1034,7 +1038,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   back,
   stop(){
    if(!alive)return;
-   arriving?.close();guide?.stop();drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   arriving?.close();guide?.stop();drop();outing?.cut();outing?.stop();alive=false;window.removeEventListener('progresskept',recheck);clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }

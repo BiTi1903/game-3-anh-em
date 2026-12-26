@@ -1,8 +1,9 @@
-import {missionOrder,progress} from './growth.js?v=6c1f20a55355';
-import {isOpen,missionFeature,paced} from './journey.js?v=6c1f20a55355';
-import {mysteryRow} from './mystery-panel.js?v=6c1f20a55355';
-import {farmDay} from './farm.js?v=6c1f20a55355';
-import {serverNow} from './clock.js?v=6c1f20a55355';
+import {missionOrder,progress} from './growth.js?v=4442ab9e092c';
+import {isOpen,missionFeature,paced} from './journey.js?v=4442ab9e092c';
+import {mysteryRow} from './mystery-panel.js?v=4442ab9e092c';
+import {farmDay} from './farm.js?v=4442ab9e092c';
+import {serverNow} from './clock.js?v=4442ab9e092c';
+import {exp} from './experience.js?v=4442ab9e092c';
 
 export function missionTarget(key,daily,user={}){
  if(key==='play'&&!isOpen(user,'map'))return 'bloom';
@@ -32,6 +33,6 @@ export function missionPanel(user,act,ic){
  return '<div class="questPanel"><section>'+progress(user)+act('journey','Cấp nhân vật và EXP','blue primary')+
   // The first level has one thing to do. These two pages join later.
   (isOpen(user,'pets')?act('discoveries','Sổ khám phá','blue primary'):'')+(isOpen(user,'visits')?act('compareGrowth','So chiều cao','light primary'):'')+prizes+
-  '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Mỗi nhiệm vụ xong được thêm 10 EXP và giúp Chibi lớn lên.</p></section>'+
+  '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Mỗi nhiệm vụ xong được thêm '+exp.mission+' EXP và giúp Chibi lớn lên.</p></section>'+
   '<div class="stack questList">'+(isOpen(user,'pets')?mysteryRow(user,act,farmDay(serverNow())):'')+rows+more+'</div></div>'
 }

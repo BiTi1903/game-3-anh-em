@@ -1,13 +1,13 @@
-import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=6c1f20a55355';
-import {options,fits} from './closet.js?v=6c1f20a55355';
-import {items,access} from './wardrobe.js?v=6c1f20a55355';
-import {foods,rewards,earned} from './recipes.js?v=6c1f20a55355';
-import {milestones,rank} from './growth.js?v=6c1f20a55355';
-import {symbol} from './symbols.js?v=6c1f20a55355';
+import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=4442ab9e092c';
+import {options,fits} from './closet.js?v=4442ab9e092c';
+import {items,access} from './wardrobe.js?v=4442ab9e092c';
+import {foods,rewards,earned} from './recipes.js?v=4442ab9e092c';
+import {milestones,rank} from './growth.js?v=4442ab9e092c';
+import {symbol} from './symbols.js?v=4442ab9e092c';
 
 export function unlocked(user){
  const set=new Map();
- for(let k=1;k<rank(user);k++)set.set('rank'+k,['size','Chibi cấp '+(k+1),milestones[k]]);
+ for(let k=1;k<rank(user);k++)set.set('rank'+k,['size','Diện mạo mới',milestones[k]]);
  for(const o of [...options].sort((a,b)=>Number(b.slot===32)-Number(a.slot===32))){
   for(const item of items(o.slot)){
    const state=access(user,o.slot,item);

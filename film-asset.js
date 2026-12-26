@@ -5,12 +5,13 @@ export const partSize=4*1024*1024;
 const release={"doc":["ea7325b9fd367452ac37c0555100acab41fe1aea5055be1c40a8c42f31905b15","50ccb48cbcc84f8a15ac90d07e38896f7ca9bae1bede618c4b218458c7837df3","4fbdf25eedb04408227e2dd6c6c52bf68ee417e52e75849374cd2105ba4ccecf","d601acaeb16e9ecee2a7a75bae8b38f372d6f1f69c70eb7e8156147dafa76009","768c2c45a7a42276035004f63aa16855b58cf812717387d53c76e14eee5db22c","2ea50e72cff72e9f1745976cce72f7c9c52daee92a288562f6070b42e2c59dbd","28088ca9fb768f34fb7ffeb78d1f29c8ae94783257b22c741980e3da0a757aed","9da01c158d166db2a909952c889026e7beaa1412dedcdbd258c608664cdd9281","ef39e7378f3a386fba795eafc106f5b9c182e95c0032c75e98c0f78b8c2d6082","ae15c1896604e4a813f95ee71f99e43d03550e3fdbd1ef79c59396a999e1ec4e","972943d79ccf16f026c0c86ad171b23a830720e96567ea36cde8e30e2345578d","f8448ab09a4e2b5ed89ac8dce47ecd2b21aef577fbe185a23968e920020adf3c","cf570ee07c212836fc831228e96347fbb274fa573b421286663b1a0ebe5d4520","c5391fea7d3cc98fb0ba40c5d2c97385c01db26a862ae1e07ffd0f2562579a60","5a1014fa7e7fa0c69995e28eb76cbb52603584c06a6f71238ab15dc6158c0a11","67dbca84db94878c966635bfbe95aa776d21ebb47e64859592557655396f6c6b","752820423cd3e2fbaeb133ef132edc1f104540b7a72d6bd0e58431c5f261ccee","2c213fdad5d7683c5c5a6b64cc99b3a60d1dfa938fb4abd73ae4de9419898488"],"ngang":["2f69e4e40cd2fe7ffea891d76c02a4c522602fb79818163195f13147307aa6da","6a4b3f5c0acbd489e7d666afbcd5db5db1f958fb5578cc2fd64cf4210cda8a7c","3419a9f5c98a68d3ac726cd7e798c36009852a48dbb10ce73f5841c5cd5b2234","c7da0d2780ef8bd10e551ea8f3118824f6de218f1c3beac8fe306188d20170b4","7912fe09fabbb48c9ba404cb2f4bbd2bbeafff6ab7e033886f7faa4693d63c5f","b2ebce8195cb72383c0c658c5575eef650d3413a93eadcc1abcf8eb940de1c08","c9dd4d7f842d6fb7762f00caa6af7c6306eb8c9db275bc124360a20a43281de4","adc9a96e94091bde2d136970b676eec0f15d2a19a76134fbd8fcd39ffb625046","4587f17ef0057fd85be33cb3563907dcbf13aba14c3ee4b33897916f4ee2afd7","57fd538c981fc1476560d1878b84fe4199d49432bb440ee28679a723c4eae007","4f4e2fdd907143dbfb767806555b94da0b3d7925e925631978bfa5169ffa5bee","5d61bf081610ae18a76dbf8eefccb7e8a1e6b57832cd38debd86d9d8a1c0b303","1246bf35edef877373122b45506c0641da3ef670a5380f5db49a19b54123b14e","84731c1219fdd15081447066590c5e7356466e0f4351fed91bbd32f4d8a9eea3","8d9e3959ff9469350f08cec00b7d2e5db2841b1ae6bc1741d345fc29e9cc20de","cd00c01198c4382373565b5cf7549c90eaedb954a57e50c8d766e42a9601c544","b19567bb0408f49f988050623bc891aedc048674691433a166f28d256c0a398d","8b916d02ba084ba9396df76016117f01f01fd11fadafd17856598a8aef8958ec"]};
 export const filmSeconds=47.6;
 export function filmAsset(portrait,modest){
+ portrait=!!portrait;
  const name=portrait?'doc':'ngang',path='intro/'+name;
  // Everyone watches the 2K film. The Full HD copy is only for a device whose
  // video decoder stops below that.
- if(modest)return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
+ if(modest)return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
   bytes:portrait?18172638:18197813,label:'Full HD',size:portrait?[1080,1920]:[1920,1080]};
- return {poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
+ return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
   bytes:portrait?73005162:72841457,hashes:release?.[name],label:'2K',size:portrait?[1440,2560]:[2560,1440]}
 }
 let sharp;
@@ -23,7 +24,11 @@ export const plays2K=portrait=>sharp??=(async()=>{
  }catch{return true}
 })();
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
-const kept=()=>new Set([filmAsset(true),filmAsset(false)].flatMap(film=>[film.url,...(film.hashes||[]).map((_,i)=>partURL(film,i))]));
+// The one list of what the film may be stored as: upright and sideways, each in
+// 2K and in Full HD. Saving, counting and cleaning up all go by it.
+const editions=()=>[true,false].flatMap(portrait=>[false,true].map(modest=>filmAsset(portrait,modest)));
+const partsOf=film=>(film.hashes||[]).map((_,i)=>partURL(film,i));
+const kept=()=>new Set(editions().flatMap(film=>[film.url,...partsOf(film)]));
 
 export async function savedFilm({url,bytes}){
  try{
@@ -41,16 +46,15 @@ function store(cache,key,blob){
 }
 export function saveFilm(film,blob){
  // The verified pieces are already playable as one Blob. Do not write a
- // second copy. Keep the other orientation if it was downloaded.
+ // second copy. Keep the other orientation if it was downloaded, and only the
+ // edition that was watched of this one.
  writing=(async()=>{
   const cache=await caches.open(cacheName);
-  if(!film.pieces)await store(cache,film.url,blob);
-  const current=new Set();
-  for(const item of [filmAsset(true),filmAsset(false)]){
-   if(item.url!==film.url||!film.pieces)current.add(item.url);
-   if(item.url!==film.url||film.pieces)item.hashes?.forEach((_,i)=>current.add(partURL(item,i)))
-  }
-  for(const entry of await cache.keys())if(!current.has(entry.url))await cache.delete(entry)
+  const current=new Set(film.pieces?partsOf(film):[film.url]);
+  for(const item of editions())if(item.portrait!==film.portrait)for(const key of [item.url,...partsOf(item)])current.add(key);
+  // Clean up first: a phone that is nearly full may need that very space.
+  for(const entry of await cache.keys())if(!current.has(entry.url))await cache.delete(entry);
+  if(!film.pieces)await store(cache,film.url,blob)
  })().catch(()=>{})
 }
 export async function filmBytes(){

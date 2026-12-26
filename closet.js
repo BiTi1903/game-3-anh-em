@@ -1,4 +1,4 @@
-import {extendCatalog} from './atelier.js?v=6c1f20a55355';
+import {extendCatalog} from './atelier.js?v=4442ab9e092c';
 // 0–6 keep the original equipment slots for existing profiles.
 export const hairPaint=[0,0x432538,0x965134,0xffb23e,0xfa5c93,0xb08bea,0x469bde,0x60ccb3,0xe0dcec,0xcb3846];
 export const skinPaint=[0xffcca3,0xffe4ca,0xeaa66e,0xc27852,0x8d5132,0x5b3129,0xffebde,0xffd4be,0xf5c6a0,0xe7b798,0xd69b79,0xb9795d,0x995940,0x784635,0x60382e,0x42251f];
@@ -146,9 +146,9 @@ for(const slot of [21,23])for(const ids of cuts[slot]){
 }
 let shopPrices={};
 export function setShopPrices(overrides){shopPrices=overrides}
-export function priceOf(slot,index){
- return shopPrices[slot+':'+index]??(prices[slot]?.[index]||0)
-}
+// What a piece costs before the shop changes any price.
+export const listPrice=(slot,index)=>prices[slot]?.[index]||0;
+export const priceOf=(slot,index)=>shopPrices[slot+':'+index]??listPrice(slot,index);
 export function offer(user,slot,index){
  const o=options[slot-7];
  const price=priceOf(slot,index);

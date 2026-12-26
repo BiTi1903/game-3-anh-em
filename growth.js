@@ -1,6 +1,6 @@
-import {gameDate} from './clock.js?v=6c1f20a55355';
-import {exp,gainExp} from './experience.js?v=6c1f20a55355';
-import {derive,numbers,table} from './numbers.js?v=6c1f20a55355';
+import {gameDate} from './clock.js?v=4442ab9e092c';
+import {exp,gainExp} from './experience.js?v=4442ab9e092c';
+import {derive,numbers,table} from './numbers.js?v=4442ab9e092c';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
@@ -37,7 +37,10 @@ const grown=numbers('hero.growth',{area:'hero',title:'Chibi lớn lên'},{
 export const steps=[0];
 derive(()=>steps.splice(1,3,...grown.steps));
 export const rank=user=>steps.filter(n=>(user.tasksDone||0)>=n).length;
+// The four looks of the character. They are named, not numbered: levels belong
+// to the character's EXP and to each pet.
 export const milestones=['Nhỏ xíu','Lấp lánh','Tỏa sáng','Ngôi sao'];
+const prizes=['Vương miện','Cánh','Hào quang'];
 export function resetDaily(user,date=gameDate()){
  if(user.daily?.date!==date)user.daily={date,claimed:[],done:[]};
  const d=user.daily;
@@ -66,8 +69,8 @@ export function lifeTask(user,key,count=1){
 }
 export function progress(user){
  const level=rank(user),count=user.tasksDone||0;
- return '<div class="growthTrack"><div><b>★ Chibi cấp '+level+' · '+milestones[level-1]+'</b><small>'+count+' nhiệm vụ</small></div>'+
+ return '<div class="growthTrack"><div><b>★ Diện mạo · '+milestones[level-1]+'</b><small>'+(level===4?count+' nhiệm vụ':count+'/'+steps[level]+' nhiệm vụ mở '+prizes[level-1])+'</small></div>'+
  '<progress aria-label="Tiến độ lớn lên" max="'+steps[3]+'" value="'+Math.min(steps[3],count)+'"></progress>'+
- '<div>'+steps.slice(1).map((v,i)=>'<span class="'+(v<=count?'reached':'')+'">'+(v<=count?'✓ ':'')+v+' · '+['Vương miện','Cánh','Hào quang'][i]+'</span>').join('')+'</div>'+
+ '<div>'+steps.slice(1).map((v,i)=>'<span class="'+(v<=count?'reached':'')+'">'+(v<=count?'✓ ':'')+v+' · '+prizes[i]+'</span>').join('')+'</div>'+
  '<small>'+(level===4?'Bạn đã đạt cỡ chibi lớn nhất!':'Thêm '+(steps[level]-count)+' nhiệm vụ để lớn hơn một chút. Tự mở đồ ngay khi hoàn thành.')+'</small></div>'
 }

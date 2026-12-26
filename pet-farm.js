@@ -1,14 +1,14 @@
-import {money} from './format.js?v=6c1f20a55355';
-import {time,timer,brief,button,updateTimers,span} from './farm-controls.js?v=6c1f20a55355';
-import {paintPlots,cropPicture} from './garden-plots.js?v=6c1f20a55355';
-import {careCard,careTab,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js?v=6c1f20a55355';
-import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=6c1f20a55355';
-import {serverNow} from './clock.js?v=6c1f20a55355';
-import {amount as resource,withIcons,writeLine,giftIcon} from './resources.js?v=6c1f20a55355';
-import {cropTag,unseen} from './legend.js?v=6c1f20a55355';
-import {versus,versusRows,arrow} from './versus.js?v=6c1f20a55355';
-import {hatchEgg} from './hatch-egg.js?v=6c1f20a55355';
-import {eggName,portraitPosition} from './discoveries.js?v=6c1f20a55355';
+import {money} from './format.js?v=4442ab9e092c';
+import {time,timer,brief,button,updateTimers,span} from './farm-controls.js?v=4442ab9e092c';
+import {paintPlots,cropPicture} from './garden-plots.js?v=4442ab9e092c';
+import {careCard,careTab,dishes,updateClaim,shardReward,hungerTag,foodGain,holdNote,bondGoal,mealSheet} from './pet-care.js?v=4442ab9e092c';
+import {homeGoal,houseShare,freeSlot,pinHome,dropHome} from './home-goal.js?v=4442ab9e092c';
+import {serverNow} from './clock.js?v=4442ab9e092c';
+import {amount as resource,withIcons,writeLine,giftIcon} from './resources.js?v=4442ab9e092c';
+import {cropTag,unseen} from './legend.js?v=4442ab9e092c';
+import {versus,versusRows,arrow} from './versus.js?v=4442ab9e092c';
+import {hatchEgg} from './hatch-egg.js?v=4442ab9e092c';
+import {eggName,portraitPosition} from './discoveries.js?v=4442ab9e092c';
 import {
  islandTiers,islandPerk,lodging,gilding,unlockedIsland,shiftFor,petWork,
  boostTargets,boostsLeft,boostLimit,gates,gardenLevels,helping,helpsLeft,points,pointsLeft,pointsText,seedPots,seedSwaps,seeding,parentsNeeded,farmAccess,seedFoodYield,larder,fitsLarder,larderRoom,heldFood,millRate,syrupFood,bondStep,petMeal,petStage,petPace,petHunger,hungryPets,tabNeed,quickHarvestMin,harvestPlan,speedups,foodTrades,activePetSkill,cookSeconds,routeSeconds,orderStars,orderGold,routeStars,
@@ -16,43 +16,43 @@ import {
  pressSeconds,pressCost,masteryNames,specialtyBonus,petUpgrade,cropUpgrade,cropRanks,harvestBonus,buildBonus,improveBuilding,
  siteOpen,locationOf,freight,growTime,seedCost,away,tiers,tierOf,potKey,rowStart,rowOf,tierRows,expansionPlan,gardenRank,climate,visitor,furnitureCost,
  terraces,improveCost,awakenCost,awakenCrops,store,oven,press,trade,grow,rare,perks,perkMinutes,friendship,work,mastery,builds,crops,levels,abilities,petLevel,gardenState,tend,sweep,dryPots,waterAll,millAll,claimAll,mealPlan,mealGain,feedPets,shiftPlan,workIsland,islandStatus,eggs,canBreed,capacity,stored,costOfBarn,costOfOven,orders,recipes,enough,floors,routes,tasks,farmDay,habitats,homeFor
-} from './farm.js?v=6c1f20a55355';
-import {companionPath} from './companion.js?v=6c1f20a55355';
-import {species} from './aquarium.js?v=6c1f20a55355';
-import {lifeStatus} from './life-status.js?v=6c1f20a55355';
-import {trialProgress} from './pet-trials.js?v=6c1f20a55355';
-import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=6c1f20a55355';
-import {glossary,placeLegend,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=6c1f20a55355';
-import {photoLink} from './photo-export.js?v=6c1f20a55355';
-import {site} from './site.js?v=6c1f20a55355';
-import {places} from './places.js?v=6c1f20a55355';
-import {playGuide,firstCrop,lockTool} from './play-guide.js?v=6c1f20a55355';
-import {exp} from './experience.js?v=6c1f20a55355';
-import {isNear,isOpen,lockText,paced} from './journey.js?v=6c1f20a55355';
-import {afterPaint} from './after-paint.js?v=6c1f20a55355';
-import {changeSeason} from './world.js?v=6c1f20a55355';
-import {petName,pinned} from './garden-guide.js?v=6c1f20a55355';
-import {mapScreen} from './farm-screen.js?v=6c1f20a55355';
-import {gardenGestures} from './garden-view.js?v=6c1f20a55355';
-import {personality,characters,outings} from './island-games.js?v=6c1f20a55355';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=6c1f20a55355';
-import {landmark} from './orchard.js?v=6c1f20a55355';
-import {visits} from './farm-visits.js?v=6c1f20a55355';
-import {potStyle} from './planters.js?v=6c1f20a55355';
-import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=6c1f20a55355';
-import {options} from './closet.js?v=6c1f20a55355';
-import {evolution} from './player.js?v=6c1f20a55355';
-import {traits,petDiet,talent,petSkill,petGrade,petGrades,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=6c1f20a55355';
-import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=6c1f20a55355';
-import {mountMap,skyRoute} from './cloud-map.js?v=6c1f20a55355';
-import {lowPower} from './render.js?v=6c1f20a55355';
-import {gallery} from './pet-gallery.js?v=6c1f20a55355';
-import {warmPreviews} from './preview-queue.js?v=6c1f20a55355';
-import {petFrame,petLine} from './pets.js?v=6c1f20a55355';
-import {stage} from './doll.js?v=6c1f20a55355';
-import {mystery,giftReady,reachesEggs} from './mystery-egg.js?v=6c1f20a55355';
-import {mysteryCard,mysteryGuide,eggStage} from './mystery-panel.js?v=6c1f20a55355';
-import {confirmPurchase} from './purchase.js?v=6c1f20a55355';
+} from './farm.js?v=4442ab9e092c';
+import {companionPath} from './companion.js?v=4442ab9e092c';
+import {species} from './aquarium.js?v=4442ab9e092c';
+import {lifeStatus} from './life-status.js?v=4442ab9e092c';
+import {trialProgress} from './pet-trials.js?v=4442ab9e092c';
+import {updateCare,flagResident,alignResidents,revealResident} from './resident-rail.js?v=4442ab9e092c';
+import {glossary,placeLegend,islandSheet,islandNews,wordPlaces,spell} from './pet-glossary.js?v=4442ab9e092c';
+import {photoLink} from './photo-export.js?v=4442ab9e092c';
+import {site} from './site.js?v=4442ab9e092c';
+import {places} from './places.js?v=4442ab9e092c';
+import {playGuide,firstCrop,lockTool} from './play-guide.js?v=4442ab9e092c';
+import {exp} from './experience.js?v=4442ab9e092c';
+import {isNear,isOpen,lockText,paced} from './journey.js?v=4442ab9e092c';
+import {afterPaint} from './after-paint.js?v=4442ab9e092c';
+import {changeSeason} from './world.js?v=4442ab9e092c';
+import {petName,pinned} from './garden-guide.js?v=4442ab9e092c';
+import {mapScreen} from './farm-screen.js?v=4442ab9e092c';
+import {gardenGestures} from './garden-view.js?v=4442ab9e092c';
+import {personality,characters,outings} from './island-games.js?v=4442ab9e092c';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=4442ab9e092c';
+import {landmark} from './orchard.js?v=4442ab9e092c';
+import {visits} from './farm-visits.js?v=4442ab9e092c';
+import {potStyle} from './planters.js?v=4442ab9e092c';
+import {art,emblem,farmIcon,aura,outingMark} from './farm-art.js?v=4442ab9e092c';
+import {options} from './closet.js?v=4442ab9e092c';
+import {evolution} from './player.js?v=4442ab9e092c';
+import {traits,petDiet,talent,petSkill,petGrade,petGrades,skillRoles,inherited,accessories,bonds} from './pet-traits.js?v=4442ab9e092c';
+import {habitatScene,fetchIsland,previewIsland} from './pet-habitat.js?v=4442ab9e092c';
+import {mountMap,skyRoute} from './cloud-map.js?v=4442ab9e092c';
+import {lowPower} from './render.js?v=4442ab9e092c';
+import {gallery} from './pet-gallery.js?v=4442ab9e092c';
+import {warmPreviews} from './preview-queue.js?v=4442ab9e092c';
+import {petFrame,petLine} from './pets.js?v=4442ab9e092c';
+import {stage} from './doll.js?v=4442ab9e092c';
+import {mystery,giftReady,reachesEggs} from './mystery-egg.js?v=4442ab9e092c';
+import {mysteryCard,mysteryGuide,eggStage} from './mystery-panel.js?v=4442ab9e092c';
+import {confirmPurchase} from './purchase.js?v=4442ab9e092c';
 
 const comma=n=>String(n).replace('.',',');
 // Pets have XP of their own, so EXP for the character names who gets it.
@@ -91,7 +91,7 @@ export function openVisits({user,refresh,panel,exit,visit,esc,friend}){
  modal.addEventListener('close',()=>{if(popup.open)popup.close()},{once:true});
  friends.open('visit',friend)
 }
-export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,workshop:showWorkshop=false}){
+export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,spot='',workshop:showWorkshop=false}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const names=speciesNames.map((name,i)=>petName(user.petNames?.[i])||name);
  panel(places.farm,'<section class="skyFarm"></section>','farm',true);
@@ -112,6 +112,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // The filter of the pet book, the pet whose crop the player went to grow, and
  // the meals on the sheet that is open.
  let petFilter=0,homeward=0,feast=[];
+ // The order whose goods the player went to grow: a way back to it stays in the garden.
+ let errand=null;
  // Whether the profile asks before portions buy a level, and until when the
  // second tap of one press is ignored after something was eaten.
  let asking=false,calm=0;
@@ -551,7 +553,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    '</div><progress max="100" value="0" aria-label="Cây đang lớn"></progress>'+'</div>'];
   const sk=activePetSkill(f);
   const helper=sk?'<button class="helperSkillBar" data-farm="inspect" data-index="'+id+'" aria-label="Trợ thủ '+names[id]+' · '+sk.name+' · '+sk.summary+'">'+icon(id)+'<span><b>'+names[id]+'</b><small>'+sk.summary+'</small></span></button>':'';
-  return [beds,'<div class="gardenDock">'+'<div class="forecast">'+(owned(homeward)?button('petBack','‹ '+names[homeward],homeward,false,'petBack'):'')+button('season',climate(serverNow()).name)+'<button class="nextStep" data-farm="jump" role="status"></button></div>'+
+  return [beds,'<div class="gardenDock">'+'<div class="forecast">'+(owned(homeward)?button('petBack','‹ '+names[homeward],homeward,false,'petBack'):errand?button('orderBack','‹ '+errand.name,0,false,'petBack'):'')+button('season',climate(serverNow()).name)+'<button class="nextStep" data-farm="jump" role="status"></button></div>'+
    '<div class="farmTools skills">'+skills+'</div>'+
    '<div class="farmTools dockLinks">'+button('journey','<span>'+goal+'</span>')+helper+'</div></div>']
  }
@@ -773,7 +775,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     return short&&!done?'<button '+search(k)+' title="'+label+'" aria-label="'+label+' · Tìm">'+content+' ›</button>':'<span title="'+label+'">'+content+'</span>'
    }).join('');
    const lack=uses.find(([k,n])=>f.stock[k]<n);
-   return '<article class="orderCard'+(ok&&!done?' payable':'')+'"'+(guest?' data-turn="'+i+'"':'')+'><b>'+name+(guest?'<small>Còn '+timer(v.ready,'Hết giờ')+'</small>':'')+'</b>'+
+   return '<article class="orderCard'+(ok&&!done?' payable':'')+'"'+(guest?' data-turn="'+i+'"':'')+' data-name="'+name+'"><b>'+name+(guest?'<small>Còn '+timer(v.ready,'Hết giờ')+'</small>':'')+'</b>'+
     (!guest?pinButton('order',i):'')+'<div class="orderGoods">'+goods+'</div><small>'+price+'</small>'+
     (lack&&!done?'<button class="findGoods" '+search(lack[0])+'>Tìm nguyên liệu</button>':button(guest?'customer':'deliver',done?'Đã giao':'Giao',i,done,main?'gold':''))+'</article>'
   }
@@ -1637,6 +1639,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  function go(n){
   if(!unlocked(n)){notice(lockReason(n));return}
+  if(n===2||n===3)errand=null;
   if(n===3)homeward=0;
   tab=n;detail=0;preview=-1;render(true)
  }
@@ -1807,12 +1810,21 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    petFilter=n;section=1;zone=-1;go(3);return
   }
   if(op==='larder'){bench=0;if(unlocked(1))go(1);else notice(lockReason(1));return}
-  if(op==='petGarden'){homeward=n;go(0);notice(pointsText(f,crops[habitats[homeFor(n)].crop].need)+' để mở '+crops[habitats[homeFor(n)].crop].name);return}
+  if(op==='petGarden'){errand=null;homeward=n;go(0);notice(pointsText(f,crops[habitats[homeFor(n)].crop].need)+' để mở '+crops[habitats[homeFor(n)].crop].name);return}
   if(op==='petBack'){
    homeward=0;
    if(popup.open)popup.close();
    if(!owned(n))return;
    selected=n;zone=homeFor(n);section=3;activityPet=0;caring=f.trip?.id!==n;go(3);return
+  }
+  if(op==='orderBack'){
+   const {name,shipping:dock}=errand;
+   shipping=dock;go(2);
+   if(dock)return;
+   const card=Array.from(page.querySelectorAll('.orderCard')).find(el=>el.dataset.name===name);
+   if(card)card.scrollIntoView({block:'nearest',inline:'nearest'});
+   else notice(name+' không còn chờ nữa. Hàng vẫn còn trong kho.');
+   return
   }
   if(op==='feedAll'){
    // Hungry pets eat at once. A meal that only feeds growth, or that takes the
@@ -1910,6 +1922,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(popup.open){library();return}
    if(tab===3||detail){petFilter=0;section=1;zone=-1;caring=false;go(3)}
    else if(tab===1)works();else library();return
+  }
+  if((op==='grow'||op==='cultivar')&&tab===2&&!popup.open){
+   const card=b.closest('.orderCard');
+   homeward=0;errand={name:card?.dataset.name||'Tàu mây',shipping}
   }
   if(op==='cultivar'){tone('inspect');cultivar(n);return}
 
@@ -2265,6 +2281,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    tone('error');
    const missing=picking&&harvestPlan(f,id,serverNow(),op==='plot'?n:undefined).missing;
    if(missing)notice('Cần thêm '+missing+' chỗ · Mở Xưởng');
+   else if(op==='customer'&&visitor(f,serverNow()).turn!==n){render(true);notice('Khách vừa rời đi. Hàng vẫn còn trong kho.')}
    else if(stored(f)>=capacity(f))notice('Kho đầy · Xay hoặc giao hàng');
    else notice('Chưa đủ điều kiện');
    return
@@ -2396,10 +2413,28 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    else notice('Đã hái '+(f.log.harvests-(before.log.day===f.log.day?before.log.harvests:0))+' ô · +'+points(f.harvests-before.harvests)+' điểm vườn')
   }
  };
- const planned=buildHome&&homeGoal(user);
+ // A goal opens the place where it is done. A place that waits for garden points
+ // says so over the garden, where they are earned.
+ function arrive(){
+  const [n,need]={orders:[2],cargo:[2,open('cargo')&&!f.cargo&&gates.crate],quests:[4],oven:[1,gates.cook],press:[1,!f.pressBuilt&&gates.press],trips:[3],build:[3]}[spot];
+  if(!unlocked(n)||f.harvests<need){render();notice(unlocked(n)?pointsText(f,need)+' để mở '+(spot==='cargo'?'Tàu mây':spot==='press'?'Máy ép dâu':'lò nấu'):lockReason(n));return}
+  bench=spot==='oven'?1:spot==='press'?2:0;shipping=spot==='cargo';
+  zone=-1;section=spot==='trips'&&hasTrip()?2:3;
+  if(spot==='build'&&f.hatched.length){
+   // An island with a pet at work cannot be built on until its shift is over.
+   selected=f.hatched.find(k=>!f.homes[homeFor(k)].length)||f.hatched[0];zone=homeFor(selected)
+  }
+  go(n);
+  if(spot==='build'&&zone>=0)construction();
+  if(spot==='trips'&&!hasTrip())notice('Cho một bé lên cấp 2 để đi thám hiểm');
+  if(spot==='orders')page.querySelector('.orderCard.payable')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ const planned=(buildHome||spot==='build')&&homeGoal(user);
  if(planned){
   // Back from the reef with enough pearls: the same place, ready to build.
   tab=section=3;zone=planned.area;selected=planned.pet;render();construction()
- }else if(resumeView)restore(resumeView.view);else render();
+ }else if(resumeView)restore(resumeView.view);
+ else if(!spot)render();
+ else arrive();
 
 }

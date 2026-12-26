@@ -1,9 +1,10 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=6c1f20a55355';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=6c1f20a55355';
-import {chatText,EMOTES,reactions} from './chat.js?v=6c1f20a55355';
+import {chatFeed,fitChat} from './chat-panel.js?v=4442ab9e092c';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=4442ab9e092c';
+import {chatText,EMOTES,reactions} from './chat.js?v=4442ab9e092c';
 export {EMOTES,reactions};
 export const phrases={
- farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
+ farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
+ pets:['Ghé đảo nhé!','Xem pet mới!','Đi thám hiểm thôi'],
  reef:['Ngắm cá nào!','Đến giờ ăn!','Cá đẹp quá!'],
  nest:['Ghé nhà mình nhé!','Nhà đẹp quá!','Đang trang trí nè'],
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
@@ -14,6 +15,8 @@ export const phrases={
  color:['Thấy rồi!','Khó quá!','Qua màn rồi!','Màu này!','Tinh mắt quá!','Thử lại nhé!']
 };
 
+// Games against the clock, where a message may cover one line and no more.
+const quick=['battle','maze','kitchen','duels','color'];
 // The first snapshot is history, even when empty. Later snapshots can arrive out of order.
 export function chatCursor(){
  let last=null,latest=0;
@@ -67,11 +70,11 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   '<div class="gcPhrases"></div><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
  const pop=document.createElement('div');
  pop.id='gameChatPop';pop.hidden=true;pop.setAttribute('role','status');
- pop.innerHTML='<b></b><span></span>';
+ pop.innerHTML='<b></b><span></span><i hidden></i>';
  document.body.append(panel,pop);
  const $=s=>panel.querySelector(s),feed=$('.gcFeed'),input=$('input'),mute=$('.gcMute');
  const drafts=new Map();
- let game='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false;
+ let game='',topic='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false,waiting=0;
  function muteState(){
   mute.setAttribute('aria-pressed',String(quiet));
   mute.title=quiet?'Hiện thông báo chat':'Ẩn thông báo chat';
@@ -91,6 +94,11 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   if(msg.from!==me&&(quiet||msg.target&&msg.target!==me))return;
   const host=popHost();
   if(pop.parentNode!==host)host.append(pop);
+  // Messages that follow each other share the line. The number says how many came.
+  waiting=pop.hidden||msg.from===me?1:waiting+1;
+  const more=pop.querySelector('i');more.hidden=waiting<2;more.textContent=waiting>9?'9+':waiting;
+  more.setAttribute('aria-label',waiting+' tin mới');
+  pop.classList.toggle('brief',quick.includes(game));
   pop.querySelector('b').textContent=msg.from===me?displayName():(msg.name||'Người chơi');
   messageLine(pop.querySelector('span'),msg);
   pop.classList.toggle('gcReaction',!!msg.emote&&!msg.text);
@@ -161,6 +169,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   const nest=root?.querySelector(':scope>.nest');
   // The home swaps its first page for the rooms inside its own frame.
   if(nest)observer.observe(nest,{childList:true});
+  // Đảo Mây and Đảo Pet are pages of one window, which marks the open one.
+  if(farm)observer.observe(farm,{attributes:true,attributeFilter:['class']});
   const next=bar?(farm?'farm':reef?'reef':nest?'nest':root.querySelector('.colorStage')?'color':root.id):'';
   // A modal dialog makes all siblings inert. Keep one feed and input,
   // moving them into its top layer while this map is active.
@@ -171,8 +181,14 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   if(next!==game){
    close();pop.hidden=true;game=next;panel.dataset.game=game;feed.replaceChildren();
    enter();
-   if(!game){toggle.remove();return}
-   $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[game]).map(text=>{
+   if(!game){topic='';toggle.remove();return}
+  }
+  // Another page of the same place changes the quick words only. The channel,
+  // the open panel and what is being typed stay.
+  const about=farm&&farm.matches('.atlasMode,.petDetail')?'pets':game;
+  if(game&&topic!==about){
+   topic=about;
+   $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[topic]).map(text=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=b.dataset.phrase=text;return b
    }))

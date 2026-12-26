@@ -1,30 +1,30 @@
-export {warmSchool} from './school-cache.js?v=6c1f20a55355';
-import {tankPlan} from './reef-numbers.js?v=6c1f20a55355';
-import {serverNow} from './clock.js?v=6c1f20a55355';
-import {places} from './places.js?v=6c1f20a55355';
-import {amount,withIcons,writeLine,giftIcon} from './resources.js?v=6c1f20a55355';
-import {legend} from './legend.js?v=6c1f20a55355';
-import {versus} from './versus.js?v=6c1f20a55355';
-import {money} from './format.js?v=6c1f20a55355';
-import {reefGlass} from './reef-care.js?v=6c1f20a55355';
-import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=6c1f20a55355';
-import {isOpen,lockText} from './journey.js?v=6c1f20a55355';
-import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=6c1f20a55355';
-import {gradeName} from './grade-name.js?v=6c1f20a55355';
-import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=6c1f20a55355';
-import {changeSeason,fishAction} from './world.js?v=6c1f20a55355';
+export {warmSchool} from './school-cache.js?v=4442ab9e092c';
+import {tankPlan} from './reef-numbers.js?v=4442ab9e092c';
+import {serverNow} from './clock.js?v=4442ab9e092c';
+import {places} from './places.js?v=4442ab9e092c';
+import {amount,withIcons,writeLine,giftIcon} from './resources.js?v=4442ab9e092c';
+import {legend} from './legend.js?v=4442ab9e092c';
+import {versus} from './versus.js?v=4442ab9e092c';
+import {money} from './format.js?v=4442ab9e092c';
+import {reefGlass} from './reef-care.js?v=4442ab9e092c';
+import {dishes,bag,rationCapacity,foodStock,stockOf,foodProgress,fishTasks,taskCount,taskGoal,taskReady,whyNot,bagIdle} from './fish-food.js?v=4442ab9e092c';
+import {isOpen,lockText} from './journey.js?v=4442ab9e092c';
+import {playGuide,reefNeeds,reefHints,lockTool,tankStep} from './play-guide.js?v=4442ab9e092c';
+import {gradeName} from './grade-name.js?v=4442ab9e092c';
+import {illustrations,portrait,mystery,byRarity,discovered,indexPage,speciesPage,progression} from './fish-guide.js?v=4442ab9e092c';
+import {changeSeason,fishAction} from './world.js?v=4442ab9e092c';
 import {
  glassPatches,schoolStatus,clearEnough,dividends,pearlRate,hunger,hungerStage,fullLeft,lifeLeft,
  nextMeal,schoolMatches,canSell,fishUpgrade,reefMilestones,filtration,pollution,
  hybrids,pairing,mealBonus,surveys,biomes,
  rarity,formName,diveShells,diveDuration,diveReward,decorCost,decorRefund,aquarium,level,species,wait,breedPlan,fishLimit,tankLimits,nextTank,condition,sellPrice,neededRank,fishGrade,needShells,furniture,dives
-} from './aquarium.js?v=6c1f20a55355';
-import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=6c1f20a55355';
-import {tankView} from './tank-view.js?v=6c1f20a55355';
-import {homeGoal} from './home-goal.js?v=6c1f20a55355';
-import {petName} from './garden-guide.js?v=6c1f20a55355';
-import {petNames} from './pet-names.js?v=6c1f20a55355';
-import {sceneSurface} from './scene-surface.js?v=6c1f20a55355';
+} from './aquarium.js?v=4442ab9e092c';
+import {glyph,dismissSheet,rewardTap} from './scene-ui.js?v=4442ab9e092c';
+import {tankView} from './tank-view.js?v=4442ab9e092c';
+import {homeGoal} from './home-goal.js?v=4442ab9e092c';
+import {petName} from './garden-guide.js?v=4442ab9e092c';
+import {petNames} from './pet-names.js?v=4442ab9e092c';
+import {sceneSurface} from './scene-surface.js?v=4442ab9e092c';
 
 const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 const closeBook='<button data-reef="close" aria-label="Về">'+glyph('back')+'Về</button>';
@@ -76,7 +76,7 @@ const meterLevel=value=>value>=70?'good':value>=35?'fair':'low';
 const fishName=f=>(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1);
 // The same name in the colour of its rank. `lit` is for the dark status line.
 const fishTitle=(f,lit)=>gradeName(fishGrade(f.id),(f.rare?'✦ ':'')+species[f.id][0],lit)+' · #'+(f.key+1);
-export function openTable({root,user,save,refresh=save,tone,onBack}){
+export function openTable({root,user,save,refresh=save,tone,onBack,spot:arrival=''}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const tank=user.aquarium=aquarium(user.aquarium);
  // The first visit starts the hunger clock on an older save, and winds up the
@@ -479,9 +479,23 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const rect=button.getBoundingClientRect(),view=list.getBoundingClientRect();
   if(rect.left<view.left||rect.right>view.right)list.scrollLeft+=rect.left-view.left+(rect.width-view.width)/2
  }
+ // Where the names of the pages do not all fit, the row fades on the side that
+ // has more of them.
+ function tabEdges(){
+  const row=book.querySelector('.reefTabs');if(!row)return;
+  row.classList.toggle('before',row.scrollLeft>1);
+  row.classList.toggle('after',row.scrollLeft+row.clientWidth<row.scrollWidth-1);
+  row.onscroll=tabEdges
+ }
+ function revealTab(offset){
+  const row=book.querySelector('.reefTabs');
+  if(row)revealChoice(row.querySelector('[aria-pressed=true]'),offset??row.scrollLeft);
+  tabEdges()
+ }
  const realign=new ResizeObserver(()=>{
   const strip=book.querySelector('.schoolJump');
-  if(book.open&&strip)revealChoice(strip.querySelector(':disabled'),strip.scrollLeft)
+  if(book.open&&strip)revealChoice(strip.querySelector(':disabled'),strip.scrollLeft);
+  if(book.open)revealTab()
  });
  realign.observe(book);
  let bookTimer;
@@ -679,7 +693,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   showBook();images.draw();
   book.scrollTop=detail?0:oldScroll;
   revealChoice(book.querySelector('.schoolJump :disabled'),left);
-  revealChoice(book.querySelector('.reefTabs [aria-pressed=true]'),nav);
+  revealTab(nav);
   for(const b of book.querySelectorAll('[data-reef=region]'))b.setAttribute('aria-pressed',String(+b.dataset.id===tank.region));
   hud()
  }
@@ -754,7 +768,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='unfold'){
    const open=!book.querySelector('.reefNav').classList.toggle('folded');
    b.setAttribute('aria-expanded',String(open));tone('guide');
-   if(open)revealChoice(book.querySelector('.reefTabs [aria-pressed=true]'),0);
+   if(open)revealTab(0);
    return
   }
   if(op==='exit'){back();return}
@@ -943,5 +957,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  }
  // Say once why every bowl is empty after the restart.
  if(restarted)pantry(false,true);
+ // A goal opens the page where it is done. A page that is still locked says why.
+ else if(arrival){
+  const i={shop:1,breed:2,dive:3,decor:4}[arrival];if(i===1)shelf=0;
+  panel(i);
+  if(!book.open)say(reefHints[tools[i]]||'')
+ }
  return {back,stop(){if(closed)return;closed=true;lowSide.onchange=null;document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();cancelAnimationFrame(alignFrame);images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
 }

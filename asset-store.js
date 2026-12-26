@@ -1,11 +1,11 @@
 // Which game files are on this device, and downloading the rest ahead of use.
 // sw.js stores and checks the files. This module decides what to ask it for and
 // when. Accounts and progress are elsewhere and are never touched here.
-import {filmBytes,clearFilms} from './film-asset.js?v=6c1f20a55355';
-import {assetList} from './asset-list.js?v=6c1f20a55355';
-import {revision} from './asset-release.js?v=6c1f20a55355';
-import {calm} from './calm.js?v=6c1f20a55355';
-import {places} from './places.js?v=6c1f20a55355';
+import {filmBytes,clearFilms} from './film-asset.js?v=4442ab9e092c';
+import {assetList} from './asset-list.js?v=4442ab9e092c';
+import {revision} from './asset-release.js?v=4442ab9e092c';
+import {calm} from './calm.js?v=4442ab9e092c';
+import {places} from './places.js?v=4442ab9e092c';
 
 const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',sound:'Âm thanh',clips:'Video giới thiệu'};
 const key='anh3.assets';
@@ -89,6 +89,10 @@ export function assetStatus(){
 // Only Android and ChromeOS tell a page whether it is on Wi-Fi.
 export const knowsWifi=()=>!!navigator.connection?.type;
 const playing=()=>!!document.querySelector('#battle:not([hidden]),#maze:not([hidden]),#duels:not([hidden]),#kitchen:not([hidden]),#colorGame:not([hidden]),#tableGames:not([hidden])');
+// Đảo Mây and Đảo Pet are a window over the lobby, where a player may stay for
+// long. The rest still comes in there, but one file at a time and only while
+// nothing moves late.
+const strolling=()=>!!document.querySelector('#modal[open] .skyFarm');
 // Why nothing may be downloaded at this moment, or ''.
 function hold(){
  if(!navigator.onLine)return 'offline';
@@ -97,8 +101,8 @@ function hold(){
  if(navigator.connection?.saveData)return 'saver';
  return playing()?'play':''
 }
-// Eight lanes for a foreground download, four in an idle lobby. A slow
-// renderer still gets one lane while the user is idle, never during a match.
+// Eight lanes for a foreground download, four in an idle lobby, one on an
+// island. A slow renderer still gets one lane while the user is idle, never during a match.
 export function hurryAssets(on){hurry=on;tell()}
 function missing(){
  const single=new Set(wanted().map(file=>file.path).filter(path=>!saved.has(path)));
@@ -122,8 +126,9 @@ async function loadAssets(){
   while(queue.length&&mine===ticket){
    const waiting=hold();
    if(!index&&waiting!==lastWait){lastWait=waiting;tell()}
-   if(waiting||!hurry&&index>=4){await pause(350);continue}
-   if(!hurry&&!calm(index===0)){await pause(200);continue}
+   const island=!hurry&&strolling();
+   if(waiting||!hurry&&index>=(island?1:4)){await pause(350);continue}
+   if(!hurry&&!calm(index===0&&!island)){await pause(200);continue}
    const file=queue.shift();
    const task=file.paths?{task:'bundle',index:file.index}:{task:'keep',path:file.path};
    const result=await ask({...task,foreground:hurry}).catch(()=>({ok:false}));

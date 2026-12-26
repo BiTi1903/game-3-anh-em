@@ -1,21 +1,21 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=6c1f20a55355';
-import {remember,remembered,forget,recalled} from './remember.js?v=6c1f20a55355';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=6c1f20a55355';
-import {followServer,serverNow} from './clock.js?v=6c1f20a55355';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=6c1f20a55355';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=4442ab9e092c';
+import {remember,remembered,forget,recalled} from './remember.js?v=4442ab9e092c';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=4442ab9e092c';
+import {followServer,serverNow} from './clock.js?v=4442ab9e092c';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=4442ab9e092c';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=6c1f20a55355';
-import {deviceFields} from './preferences.js?v=6c1f20a55355';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=6c1f20a55355';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=6c1f20a55355';
-import {symbol} from './symbols.js?v=6c1f20a55355';
+import {progressSender} from './activity.js?v=4442ab9e092c';
+import {deviceFields} from './preferences.js?v=4442ab9e092c';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=4442ab9e092c';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=4442ab9e092c';
+import {symbol} from './symbols.js?v=4442ab9e092c';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=6c1f20a55355';
-const loadPlayer=()=>import('./player.js?v=6c1f20a55355');
+export {dismissOutside} from './dismiss.js?v=4442ab9e092c';
+const loadPlayer=()=>import('./player.js?v=4442ab9e092c');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -29,7 +29,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=6c1f20a55355'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=4442ab9e092c'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -124,7 +124,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=6c1f20a55355').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=4442ab9e092c').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -186,7 +186,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=6c1f20a55355'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=4442ab9e092c'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -277,7 +277,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false,leaving='';
  function onExpired(){
   if(expired&&kickedShown)return;
   expired=true;kickedShown=true;
@@ -312,7 +312,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  }
  // Saving happens on its own, so nobody is told about it. The account button and
  // its window only speak up when this device cannot reach the server.
- let trouble='';
+ let trouble='',stored='';
  function update(problem=''){
   trouble=problem;
   badge.textContent=expired?'! Đăng nhập lại':problem?dirty?'! Chưa lưu được':'! Mất kết nối':'Tài khoản';
@@ -320,18 +320,30 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const el=document.querySelector('#syncNote');
   if(el){el.textContent=problem;el.hidden=!problem}
  }
- function cache(){
-  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');return true}
-  catch{toast('Không thể lưu tạm trên máy.');return false}
+ // `stored` is the progress this device has written down. A write that failed
+ // empties it, so that the same progress is written again at the next chance.
+ function cache(quiet){
+  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');stored=last;return true}
+  catch{stored='';if(!quiet)toast('Không thể lưu tạm trên máy.');return false}
  }
+ // Nothing is lost if the game closes now: the server or this device has it.
+ const safe=()=>!dirty||stored===last;
+ // Tell a screen that shows a warning that its change is safe after all.
+ const settled=()=>window.dispatchEvent(new Event('progresskept'));
  // Every save is on this device before it returns. `wait` is how long the server
  // may wait for it, so that a run of small changes goes up once. The answer says
- // whether this device kept it.
+ // whether the latest progress is safe, also when nothing changed since the last
+ // call. Trying again writes the same copy and sends nothing twice.
  function save(wait=300){
   if(expired)return false;
   const prefs=JSON.stringify(Object.fromEntries(deviceFields.map(k=>[k,user[k]])));
   try{if(prefs!==storedPrefs){localStorage.setItem(preferencesKey,prefs);storedPrefs=prefs}}catch{toast('Không lưu được cài đặt máy này.')}
-  const data=JSON.stringify(progressData(user));if(data===last)return true;
+  const data=JSON.stringify(progressData(user));
+  if(data===last){
+   if(safe())return true;
+   if(!cache(true))return false;
+   settled();return true
+  }
   last=data;dirty=true;pause=wait;
   const kept=cache();update(trouble);clearTimeout(timer);timer=setTimeout(upload,pause);return kept
  }
@@ -347,7 +359,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   inFlight=submit(data,rev,steps,()=>{}).then(r=>{
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
+   const warned=!stored;
    if(dirty)cache();else{remove(cacheKey);playedRev=null}
+   if(warned&&safe())settled();
    newer(r);
    // The server replayed these actions under newer rules. Keep playing and
    // take its copy once this page is clean and back in the lobby.
@@ -367,6 +381,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
     setTimeout(()=>checkLatest(true),0);
     return
    }
+   // Space may have been freed while the network is still away.
+   if(!safe()&&cache(true))settled();
    update(e.status?e.message:'Mạng chậm. Game đang tự kết nối lại, bạn cứ chơi tiếp.');
    if(!e.status||e.status>=500||e.status===429){
     retry={snap,rev};timer=setTimeout(upload,8000)
@@ -484,11 +500,15 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   },
   confirmPayment(next){rev=Math.max(rev,next)},
   actions:{account,rescue,reenter:async()=>{await forget();location.reload()},
-  signout:async()=>{if(!expired)await flush();await forget();remove('anh3.lastName');location.reload()}
+  signout:async()=>{
+   if(!expired)await flush();
+   // The last change is nowhere but on this page. Ask once before it goes.
+   if(!expired&&!safe()&&leaving!==last){leaving=last;toast('Tiến độ mới nhất chưa lưu được. Bấm Đăng xuất lần nữa để bỏ phần đó.');return}
+   await forget();remove('anh3.lastName');location.reload()}
  }}
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=6c1f20a55355'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=4442ab9e092c'),loadStyles()]);
  openRecovery(api,account)
 }

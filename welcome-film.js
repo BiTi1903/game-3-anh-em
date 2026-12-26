@@ -1,5 +1,5 @@
-import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=6c1f20a55355';
-import {assetPlan,setAssets} from './asset-store.js?v=6c1f20a55355';
+import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=4442ab9e092c';
+import {assetPlan,setAssets} from './asset-store.js?v=4442ab9e092c';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstFilm(invite,localKey){
@@ -104,7 +104,12 @@ export function welcomeFilm(warn,complete){
   try{
    if(!modest&&!await plays2K(portrait))settle();
    if(signal.aborted)return;
-   const saved=!complete&&!again&&await savedFilm(film);
+   let saved=!again&&await savedFilm(film);
+   if(!saved&&!again&&!modest){
+    // The Full HD copy is only here because this device could not show 2K.
+    saved=await savedFilm(filmAsset(portrait,true));
+    if(saved)settle()
+   }
    if(signal.aborted)return;
    const blob=saved||await downloadFilm(film,signal,(n,net)=>{if(!signal.aborted)progress(n,net)},again);
    if(signal.aborted)return;
@@ -166,7 +171,7 @@ export function welcomeFilm(warn,complete){
   if(done)return;
   if(video.videoWidth!==film.size[0]||video.videoHeight!==film.size[1]||
    !Number.isFinite(video.duration)||Math.abs(video.duration-filmSeconds)>.1)return invalidVideo();
-  if(fresh&&!complete)saveFilm(film,fresh);
+  if(fresh)saveFilm(film,fresh);
   fresh=null;
   // The optional queue is picked up by resumeAssets in the lobby, not while
   // decoding this film.

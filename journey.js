@@ -1,11 +1,11 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=6c1f20a55355';
-import {derive,numbers,table} from './numbers.js?v=6c1f20a55355';
-import {places} from './places.js?v=6c1f20a55355';
-import {requests} from './farm-numbers.js?v=6c1f20a55355';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=6c1f20a55355';
-import {guardPay} from './guard-pay.js?v=6c1f20a55355';
-import {nestPay} from './nest-pay.js?v=6c1f20a55355';
-import {money} from './format.js?v=6c1f20a55355';
+import {levelOf,levelProgress,exp} from './experience.js?v=4442ab9e092c';
+import {derive,numbers,table} from './numbers.js?v=4442ab9e092c';
+import {places} from './places.js?v=4442ab9e092c';
+import {requests} from './farm-numbers.js?v=4442ab9e092c';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=4442ab9e092c';
+import {guardPay} from './guard-pay.js?v=4442ab9e092c';
+import {nestPay} from './nest-pay.js?v=4442ab9e092c';
+import {money} from './format.js?v=4442ab9e092c';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -113,6 +113,11 @@ export const doors={
  pets:'pets',trips:'pets',build:'pets',fish:'fish',dive:'fish',decor:'fish',breed:'fish',camera:'cameraMenu'
 };
 export const doorOf=key=>doors[key]||key;
+// The place inside that screen where it is done, so that no tab is left to find.
+// Two goals are done somewhere else than their feature starts.
+const spots={orders:'orders',farmQuests:'quests',cargo:'cargo',press:'press',trips:'trips',build:'build',dive:'dive',decor:'decor',breed:'breed'};
+const goalSpots={cook:'oven',school:'shop'};
+export const spotOf=(key,goal)=>goalSpots[goal]||spots[key]||'';
 // The lobby and the game list open these actions.
 export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard'})[action]||(needs[action]?action:'');
 export const missionFeature=key=>({
@@ -161,19 +166,22 @@ export function journeyPanel(user,act,icon){
  const path=steps?'<section><h3>Sắp mở</h3><ol class="ladder">'+steps+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
  const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
  const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
- const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>Quà cấp '+waiting.map(g=>g.level).join(', ')+'<small>+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
+ const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>'+(waiting.length>1?waiting.length+' mốc quà · Cấp ':'Quà cấp ')+waiting.map(g=>g.level).join(', ')+'<small>'+(waiting.length>1?'Tổng ':'')+'+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
   ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':'';
  const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
  return '<div class="journeyPanel">'+bar+(waiting.length?gifts:'')+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+(waiting.length?'':gifts)+
   '<details class="expList"'+(on&&(list||steps)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
 }
+// The goal in that line, which a tap goes straight to. Anything else in it opens
+// the page of the character level.
+export const hintGoal=user=>waitingGifts(user).length?null:openGoals(user)[0]||null;
 // One line for the lobby: a gift to take, the goal at hand, or the next door.
 export function journeyHint(user){
  const waiting=waitingGifts(user);
- if(waiting.length)return '<span>Quà cấp '+waiting.at(-1).level+'</span><b>Nhận</b>';
+ if(waiting.length)return '<span>Quà cấp '+waiting.at(-1).level+(waiting.length>1?' và '+(waiting.length-1)+' mốc trước':'')+'</span><b>Nhận</b>';
  if(!paced(user))return '';
  const [goal]=openGoals(user);
- if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP</b>';
+ if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP ›</b>';
  const {level,have,need}=levelProgress(user.xp),next=ladder.find(([n])=>n>level);
  return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
 }

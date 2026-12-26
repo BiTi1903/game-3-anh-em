@@ -1,5 +1,5 @@
-import {atelier} from './atelier.js?v=6c1f20a55355';
-import {lookFor,priceOf,retiredKey} from './closet.js?v=6c1f20a55355';
+import {atelier} from './atelier.js?v=4442ab9e092c';
+import {listPrice,lookFor,priceOf,retiredKey} from './closet.js?v=4442ab9e092c';
 
 // A set is a combination of existing item IDs. Owning the pieces also
 // unlocks the whole set, including for players who bought them separately.
@@ -30,10 +30,11 @@ export function matchingSet(hero,slot,id){
  return designs.findIndex((_,i)=>setParts(i,hero)[slot]===id)
 }
 export const tiers=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thoại','Hào Quang'];
+// A sale changes what a set costs, never its rarity: that follows the list price.
 export function tierOfSet(index,hero){
  const parts=setParts(index,hero);
  if(parts[21]>=115&&parts[21]<=120)return 5;
- const value=Object.entries(parts).reduce((n,[k,id])=>n+priceOf(+k,id),0);
+ const value=Object.entries(parts).reduce((n,[k,id])=>n+listPrice(+k,id),0);
  return value<2200?0:value<3800?1:value<5300?2:value<7000?3:4
 }
 export function outfitSet(user,index,base=user.look){

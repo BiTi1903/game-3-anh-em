@@ -1,8 +1,8 @@
-import {turnMs,showClock} from './turn-clock.js?v=6c1f20a55355';
-import {tableExp} from './experience.js?v=6c1f20a55355';
-import {present} from './frame-meter.js?v=6c1f20a55355';
-import {kickButton,sure} from './kick.js?v=6c1f20a55355';
-import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=6c1f20a55355';
+import {turnMs,showClock} from './turn-clock.js?v=4442ab9e092c';
+import {tableExp} from './experience.js?v=4442ab9e092c';
+import {present} from './frame-meter.js?v=4442ab9e092c';
+import {kickButton,sure} from './kick.js?v=4442ab9e092c';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=4442ab9e092c';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joinCode,tableChanged,invite}){
@@ -88,6 +88,12 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
     c.save();
     c.setLineDash([5,8]);line(cue.x,cue.y,hit.x,hit.y,2.6,tint);c.setLineDash([]);
     c.beginPath();c.arc(hit.x,hit.y,R,0,2*Math.PI);c.strokeStyle=tint;c.stroke();
+    // The sign says the same as the colour, for those who cannot tell them apart.
+    if(b){
+     const m=R*.42;
+     if(hit.legal){line(hit.x-m,hit.y,hit.x-m*.2,hit.y+m*.8,3,tint);line(hit.x-m*.2,hit.y+m*.8,hit.x+m,hit.y-m*.7,3,tint)}
+     else{line(hit.x-m,hit.y-m,hit.x+m,hit.y+m,3,tint);line(hit.x-m,hit.y+m,hit.x+m,hit.y-m,3,tint)}
+    }
     if(b){
      c.beginPath();c.rect(0,0,W,H);c.clip();
      line(b.x,b.y,b.x+4*(b.x-hit.x),b.y+4*(b.y-hit.y),3,tint)
@@ -253,7 +259,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=6c1f20a55355')).request;
+   request??=(await import('./duels.js?v=4442ab9e092c')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
