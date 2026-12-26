@@ -171,12 +171,12 @@ export function beasts({group,low,cpu,camera,goal,lot,roof,say}){
   let far=Math.max(eye,18)+half*1.15,small=1;const down=ray.y<0?-camera.position.y/ray.y:Infinity,x=camera.position.x+ray.x*down,z=camera.position.z+ray.z*down;
   if(down<far&&Math.abs(x)<half&&Math.abs(z)<half){far=Math.max(5,(roof()+2.4-camera.position.y)/ray.y);if(far>down*.9)far=down*.7}
   far=Math.min(far,120);
-  const tall=far*tan*2,wide=tall*camera.aspect,size=kind==='whale'?clamp(wide/13,tall/38,tall/21):clamp(wide/21,tall/46,tall/23);
+  const tall=far*tan*2,wide=tall*camera.aspect,size=kind==='whale'?clamp(wide/13,tall/38,tall/21):clamp(wide/23,tall/56,tall/23);
   // Turned a little, so that the belly shows from above.
   small=size;const body=(kind==='whale'?13:27)*small,s=turned?-1:1,over=1+body*2.3/wide;
   at(-s,high-(kind==='whale'?.12:.16),far*1.04,a);at(s,high+.1,far*.98,b);dir.copy(b).sub(a);const across=dir.length();dir.normalize();a.addScaledVector(dir,-body*.35);
   const total=across+body*1.75+across*.06;side.set(0,1,0).cross(dir).normalize();
-  return {kind,small,body,total,a:a.clone(),dir:dir.clone(),side:side.clone(),near:Math.sign(v.copy(camera.position).sub(a).dot(side))||1,time:total/(kind==='whale'?Math.max(tall*.11,wide*.1):Math.max(tall*.2,wide*.17)),u:0,said:0,over,open:0,px:tan}
+  return {kind,small,body,total,a:a.clone(),dir:dir.clone(),side:side.clone(),near:Math.sign(v.copy(camera.position).sub(a).dot(side))||1,time:total/(kind==='whale'?Math.max(tall*.11,wide*.1):Math.max(tall*.13,wide*.14)),u:0,said:0,over,open:0,px:tan}
  }
  function hide(){if(!pass)return;const q=made[pass.kind];for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}pass=null}
  return {

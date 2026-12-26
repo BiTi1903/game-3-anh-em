@@ -83,7 +83,7 @@ export function cosmos({group,low,cpu,renderer}){
   const flat=(shape,c,opacity=1)=>new T.Mesh(shape,new T.MeshBasicMaterial(plain({color:c,opacity,side:T.DoubleSide}))),world=new T.Group(),ring=(from,arc,z)=>{const o=flat(new T.RingGeometry(1.4,2.05,30,1,from,arc),0xf1d9ae,.95);o.scale.y=.3;o.position.z=z;return o};
   world.add(flat(new T.CircleGeometry(1.35,24),0x5fb7e6,.2),ring(0,Math.PI,.02),flat(new T.CircleGeometry(1,28),0x4f93c4),ring(Math.PI,Math.PI,.12));world.children[2].position.z=.06;
   for(const [y,h,c] of [[.42,.2,0x8fdcd6],[-.05,.16,0x79c0dc],[-.5,.2,0x3a659c]]){const w=Math.sqrt(1-y*y)*.97,o=flat(new T.PlaneGeometry(w*2,h),c);o.position.set(0,y,.08);world.add(o)}
-  for(const o of world.children)o.raycast=()=>{};const spot=toward(3.64,-.6).multiplyScalar(125);add(world,-3).scale.setScalar(5);
+  for(const o of world.children)o.raycast=()=>{};const spot=toward(3.64,-.67).multiplyScalar(125);add(world,-3).scale.setScalar(5);
   return {update(n,{dark,camera}){stars.visible=world.visible=dark>.45;if(!world.visible)return;stars.position.copy(camera.position);world.position.copy(camera.position).add(spot);world.quaternion.copy(camera.quaternion);world.rotateZ(.38)},async ready(){},end(){for(const o of all)o.traverse(q=>{q.geometry?.dispose();q.material?.dispose()})}}
  }
  // ---- The dome ---------------------------------------------------------------------
@@ -124,7 +124,7 @@ export function cosmos({group,low,cpu,renderer}){
   paint(art,art,planet(['#d98a8f','#b85f86','#e6a08a','#97497f','#c97390','#7b3a75'],false,'#ff9fc4')),
   paint(art,art,planet(['#cbb7ff','#a68ff0','#d9ccff','#8a74dc','#b7a3f6','#6e5cc4'],false,'#c3b2ff'))
  ];
- const planets=[[0,toward(3.64,-.6),13],[1,toward(3.33,-.33),4.6],[2,toward(5.75,-.6),7],[0,toward(.95,-.52),14],[1,toward(2.3,-.55),9],[2,toward(2.62,.2),9],[0,toward(5.1,.24),13]].map(([k,at,s])=>{const o=add(new T.Sprite(new T.SpriteMaterial(plain({map:worlds[k],color:0xd9def2}))),-7);o.userData.at=at.multiplyScalar(edge);o.scale.setScalar(s*edge*.01*(k?1:1.55));return o});
+ const planets=[[0,toward(3.64,-.67),12],[1,toward(3.33,-.33),4.6],[2,toward(5.75,-.6),7],[0,toward(.95,-.52),14],[1,toward(2.3,-.55),9],[2,toward(2.62,.2),9],[0,toward(5.1,.24),13]].map(([k,at,s])=>{const o=add(new T.Sprite(new T.SpriteMaterial(plain({map:worlds[k],color:0xd9def2}))),-7);o.userData.at=at.multiplyScalar(edge);o.scale.setScalar(s*edge*.01*(k?1:1.55));return o});
  const fall=add(new T.Sprite(new T.SpriteMaterial(plain({map:paint(256,16,streak),blending:T.AdditiveBlending}))),-6);
  let start=0,next=0;const from=new T.Vector3(),way=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3();
  return {
