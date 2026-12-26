@@ -10,13 +10,14 @@ const screens=[
  {file:'pet-farm.js',state:'ui',prefix:'farm',late:{farmTaps:['screen']}},
  {file:'pet-habitat.js',state:'view',prefix:'island',late:{}},
  {file:'fish.js',state:'ui',prefix:'fish',late:{fishTank:[]}},
- {file:'island.js',state:'ui',prefix:'lobby',late:{lobbyHero:['stage','portrait3d','petLine','plaza']}}
+ {file:'island.js',state:'ui',prefix:'lobby',late:{lobbyHero:['stage','portrait3d','petLine','plaza']}},
+ {file:'nest.js',state:'ui',prefix:'nest',late:{}}
 ];
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'');
 const names=list=>list.split(',').map(name=>name.trim()).filter(Boolean);
 const gives=code=>names(code.match(/\n return \{([\s\S]*?)\};\n\}\n$/)?.[1]||'');
 const takes=code=>names(code.match(/\n const \{([\s\S]*?)\}=app;/)?.[1]||'');
-const declared=list=>new Set([...list.replace(/\/\/.*$/gm,'').matchAll(/(?:^|[,{\n])\s*([\w$]+)(?=[:,]|$)/g)].map(m=>m[1]));
+const declared=list=>new Set([...list.replace(/\/\/.*$/gm,'').trim().matchAll(/(?:^|[,{\n])\s*([\w$]+)(?=[:,]|$)/g)].map(m=>m[1]));
 
 for(const {file,state,prefix,late} of screens){
  const main=read(file);

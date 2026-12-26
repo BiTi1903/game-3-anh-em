@@ -1,0 +1,101 @@
+// Going from walking to building and back, up the stairs, and into the home behind its loading screen.
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js';
+import * as view from './nest-view.js';
+import {rides} from './nest-play.js';
+import {openSky} from './nest-weather.js';
+import {sips} from './nest-loading.js';
+
+export function nestModes(app){
+ const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
+ function setMode(next,key){
+  if(next==='jobs'){app.openSheet('orders');return}
+  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';box.dataset.mode=ui.mode;
+  // The tool of another home may not exist in this one.
+  if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
+  const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
+  if(live){
+   ui.scene.set({out:false});ui.scene.grid(false);
+   if(!ui.scene.hero)arrive();
+   walkView();ui.scene.live(true,true)
+  }else{
+   if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86})}
+   if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
+   if(ui.mode==='deco'&&(key!=='same'))ui.tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
+   if(ui.mode==='deco')shelve();
+   if(ui.mode==='build')ui.scene.set({out:['roof','ground'].includes(ui.tool)});else ui.scene.set({out:false});
+   ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out)
+  }
+  hint(live?'walk':ui.mode==='deco'?'deco':ui.mode==='build'?ui.tool:paints()+':'+scope[paints()]);
+  dock();bar();drawer();app.visitor();if(live)app.nextDoor();
+  // Walls are painted from closer by, once the drawer has taken its place.
+  if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
+ }
+ // Pets that walk along: the last three to hatch, unless the player leaves them at home.
+ const pack=()=>ui.state.look.pets?(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)})):[];
+ // Where the camera starts on a walk. A phone held upright sees less to the sides.
+ // Then on the road and in the air.
+ const walkViews={free:[9.5,11,.62,13,24,.5],back:[7.4,8.6,.46,10,17,.42]};
+ const camera=()=>ui.state.look.cam;
+ function walkView(ride=rides[ui.scene.playing?.it.id]){
+  const kind=camera(),[across,tall,pitch,road,air,down]=walkViews[kind],h=ui.scene.hero;ui.scene.cam=kind;
+  Object.assign(ui.scene.goal,{dist:ride?ride.fly?air:road:wide()?across:tall,pitch:ride?.fly?down:pitch});
+  if(kind==='back'&&h){const to=(ui.scene.playing?.yaw??h.yaw)+Math.PI-ui.scene.goal.yaw;ui.scene.goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
+ }
+ function arrive(){
+  ui.scene.enter({hero:user.hero,look:user.look||[]},pack());
+  // Step in through the front door.
+  const rooms=ui.scene.rooms(0);let at=null;
+  for(const w of ui.home.floors[0].walls.values()){
+   if(!isDoor(w))continue;
+   const [bx,bz,ax,az]=[w.x+.5,w.z+.5,w.d?w.x-.5:w.x+.5,w.d?w.z+.5:w.z-.5],b=rooms.at(bx,bz)?.inside,a=rooms.at(ax,az)?.inside;
+   if(a!==b&&(!at||w.z>at.w.z))at={w,x:(w.d?w.x:w.x+.5)+(w.d?(b?1:-1)*1.8:0),z:(w.d?w.z+.5:w.z)+(w.d?0:(b?1:-1)*1.8)}
+  }
+  const spot=ui.scene.ways().reach(0,at?.x??0,at?.z??lotOf(ui.level).d/2);if(spot)put(spot)
+ }
+ // Each pet gets a place of its own beside the player, not one heap in the doorway.
+ function gatherPets(spot,y){const taken=[spot];for(const p of ui.scene.herd){const q=ui.scene.ways().beside(spot.f,spot.x,spot.z,taken)||spot;taken.push(q);Object.assign(p,{f:spot.f,x:q.x,z:q.z,y,path:[]})}}
+ function put(spot){
+  const h=ui.scene.hero;if(!h)return;if(h.rest)ui.scene.stand();
+  h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(ui.home,spot.f,spot.x,spot.z)});
+  gatherPets(spot,h.y)
+ }
+ // The view climbs the stairs with the player.
+ function follow(){
+  ui.outing?.tick();
+  if(ui.mode==='walk'&&ui.scene.hero&&ui.scene.hero.f!==ui.onFloor){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
+ }
+ function setFloor(f){
+  const lot=lotOf(ui.level);f=(f+lot.floors)%lot.floors;
+  if(ui.mode==='walk'&&ui.scene.hero){
+   const spot=ui.scene.ways().reach(f,ui.scene.hero.x,ui.scene.hero.z);
+   if(!spot||f&&!ui.home.floors[f].tiles.size){toast('Tầng '+(f+1)+' chưa có sàn. Vào Xây nhà để làm nhé.');tone('error');return}
+   put(spot);return
+  }
+  app.drop();ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
+ }
+ function enterMine(){
+  ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;
+  ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
+  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
+ }
+ async function furnish(way,rest,list,from=.4,to=.76){
+  const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;
+  for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
+  if(clay)await Promise.race([ui.scene.clay().catch(()=>{}),new Promise(done=>setTimeout(done,2500))]);
+  return ui.alive
+ }
+ async function moveIn(way,then){
+  const rest=sips();ui.arriving=way.take(()=>onBack());
+  try{
+   way.step(.34,'Đang dọn sân vườn…');await rest(true);if(!ui.alive)return;
+   frame();await rest(true);
+   if(!ui.alive||!await furnish(way,rest,decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins}).items))return;
+   way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!ui.alive)return;
+   enterMine();then?.();
+   way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;
+   await ui.scene.prepare(rest);if(!ui.alive)return;
+   ui.arriving=null;await way.done()
+  }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
+ }
+ return {setMode,pack,camera,walkView,arrive,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
+}
