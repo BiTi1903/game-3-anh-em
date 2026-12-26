@@ -2,7 +2,7 @@
 
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 ## Lệnh
 | Lệnh | Việc |

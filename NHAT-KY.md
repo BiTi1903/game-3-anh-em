@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Pull request PRNUM · Bộ tài liệu ghi nhớ dự án
+## 26/12/2026 · Pull request 72 · Bộ tài liệu ghi nhớ dự án
 
 Chủ game muốn mỗi phiên làm việc chỉ đọc phần liên quan để tiết kiệm token, nhưng không giới hạn phạm vi đọc khi cần.
 

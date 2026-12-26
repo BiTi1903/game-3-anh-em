@@ -2,7 +2,7 @@
 
 Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 - `photo()` trong `photo.js` dựng nhân vật, nền theo bộ đồ (`fashion-scenes.js`), tư thế và món đang cầm (`photo-hold.js`).
 - `enterBooth` trong `booth.js` là phòng ảnh nhóm: mỗi người gửi tư thế, chủ phòng bấm chụp bằng lệnh `snap` của `/api/room`, mọi máy vẽ cùng một ảnh.

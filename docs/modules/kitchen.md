@@ -2,7 +2,7 @@
 
 Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán, bếp chung và đồ tay.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
 - `bootKitchen` trong `kitchen.js` giữ trạng thái và giao diện, `restaurant()` trong `restaurant.js` là cảnh 3D. `tap(p)` xử lý chạm, `send(cmd)` gửi lệnh, `sync()` hỏi máy chủ.

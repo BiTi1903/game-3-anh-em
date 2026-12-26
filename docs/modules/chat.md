@@ -2,7 +2,7 @@
 
 Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
 - `bootPlaza` trong `plaza.js` là nguồn chung: hỏi máy chủ, giữ tin, người online, tin chưa đọc. Chuyển thẻ Phòng và Sảnh bằng `showTab`.

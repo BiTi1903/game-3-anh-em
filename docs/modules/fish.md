@@ -2,7 +2,7 @@
 
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
 - `openTable` trong `fish.js` dựng màn trong `#tableGames`. `hud()` thanh trên, `panel(i)` các thẻ, `commit(op, id, args)` là chỗ duy nhất đổi dữ liệu.

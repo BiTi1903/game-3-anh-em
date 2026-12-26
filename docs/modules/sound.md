@@ -2,7 +2,7 @@
 
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 
-Đối chiếu tới commit `027aefe`.
+Đối chiếu tới commit `a730c08`.
 
 Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.md). Đọc tệp đó trước khi đổi tiếng.
 
