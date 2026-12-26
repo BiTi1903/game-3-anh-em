@@ -80,6 +80,26 @@ test('Pages opens the offline lobby, map instructions and arenas, and Back close
  assert.ok(await p.isVisible('#lobby'))
 });
 
+test('Every group of games is one tap away on a low screen, and the wardrobe tells worn, owned and tried apart',async t=>{
+ const p=await game(t,landscape);
+ await tap(p,'#map');
+ await tap(p,'.shelfNav button:last-child');
+ const inside=await p.locator('.gameShelf [data-act=fish]').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('#modal').getBoundingClientRect().bottom);
+ assert.ok(inside,'Đảo San Hô is still below the fold');
+ await tap(p,'#modal .exit');
+ await tap(p,'#menu [data-act=dress]');
+ await tap(p,'#categories10 [data-opt="3"]');
+ await tap(p,'#types10 [data-opt="21"]');
+ const worn=p.locator('#swatch10 button.worn');
+ assert.match(await worn.innerText(),/Đang mặc/);
+ await tap(p,'#swatch10 button[data-state=owned]:not(.set)');
+ // Trying a piece on moves the gold border. The label stays on what is saved.
+ const tried=p.locator('#swatch10 button.set');
+ assert.equal(await tried.locator('.hanger').count(),1);
+ assert.match(await worn.innerText(),/Đang mặc/);
+ assert.equal(await p.locator('#swatch10 button.worn.set').count(),0)
+});
+
 test('Owned pets and hatchable species occupy separate graded lists',async t=>{
  const p=await game(t);
  await openIsle(p,'pets');

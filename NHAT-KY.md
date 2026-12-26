@@ -10,6 +10,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đảo Mây: Gieo hết, Tưới hết, Thu nhanh khi chưa dùng được vẫn mờ nhưng chạm vào thì báo lý do.
 - Giữ nguyên thẻ Trứng bí ẩn: nút Mua đã nổi nhất khi chưa có trứng, và tỉ lệ nở nên thấy trước khi trả tiền.
 - Đã kiểm tra lint, build Pages, 82 bài kiểm thử, 41 bài trình duyệt và ảnh ở 320×568, 360×780, 390×844, 568×320, 844×390, 1366×768. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tạo nhân vật, Chọn trò và Thời trang trên máy nhỏ (PR 92)
+
+- Tạo nhân vật: thanh mục lộ một phần mục Giày và mờ ở mép còn cuộn. Ô màu da ở máy hẹp xếp 7 ô một hàng, vùng chạm liền nhau: 43 × 41 px ở 360 × 780, trước là 36 × 39.
+- Chọn trò: màn ngang thấp có cột nhóm bên trái, một chạm là tới Đảo Kỳ Bí. Còn trò bên dưới thì mép dưới mờ và có mũi tên. Dưới biển Đảo Kỳ Bí ở sảnh ghi "Vườn · Pet · Cá".
+- Thời trang: viền vàng chỉ món đang thử, nhãn Đang mặc chỉ món đã lưu, hình móc áo chỉ món đã có. Ô chưa có ảnh hiện bóng áo, vẫn chọn và thử được trong lúc chờ.
+- Đã kiểm tra lint, build Pages, 70 bài kiểm thử liên quan, 12 bài giao diện của bản phát hành và Chromium ở 320 × 568, 360 × 780, 390 × 844, 568 × 320, 844 × 390, 1366 × 768. Chưa thử trên điện thoại thật.
 
 ## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR 90)
 
