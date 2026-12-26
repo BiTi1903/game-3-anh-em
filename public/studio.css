@@ -269,8 +269,8 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
 .wardOptions::backdrop{background:#061a3696}
 #modal.custom10 .wardOptions header{position:sticky;top:0;min-height:55px;padding:8px 0;display:flex;justify-content:space-between;align-items:center;background:var(--ui-chosen);font-size:17px}
 #modal .wardOptions div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-#modal.custom10 .wardOptions button{min-width:0;min-height:42px;border:1px solid var(--ui-soft-edge);border-radius:14px;background:var(--ui-soft);color:var(--ui-text);box-shadow:none;padding:4px;font:850 14px Nunito}
-#modal.custom10 .wardOptions header button{font-size:23px;line-height:1;min-height:36px;width:36px;border-radius:50%}
+#modal.custom10 .wardOptions button{min-width:0;min-height:44px;border:1px solid var(--ui-soft-edge);border-radius:14px;background:var(--ui-soft);color:var(--ui-text);box-shadow:none;padding:4px;font:850 14px Nunito}
+#modal.custom10 .wardOptions header button{font-size:23px;line-height:1;min-height:44px;width:44px;border-radius:50%}
 #modal.custom10 .wardOptions button[aria-pressed=true]{background:var(--ui-fill);color:white;border-color:var(--ui-bar)}
 #modal.custom10 .wardOptions button[aria-pressed=true]:before{content:'✓';margin-right:6px;color:#a3ffdd}
 @media(orientation:landscape) and (min-width:510px){

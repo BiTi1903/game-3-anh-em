@@ -72,7 +72,7 @@ export function lobbyIsles(app){
     closeSideGame();$('#lobby').hidden=false;app.syncHeader();party();tableChanged();
     if(to==='buildHome'){visitFarm({buildHome:true},fromIsles);return}
     // A goal of Tổ Ấm that is reached on another island.
-    if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))app.handlers[key]();return}
+    if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(key)&&!closed(feature)&&!(feature&&locked(feature)))app.handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
    try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args),session:()=>roomHeaders('plaza')['X-Game-Session']})}
    catch(e){onBack();throw e}

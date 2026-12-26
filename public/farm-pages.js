@@ -8,6 +8,7 @@ import {site} from './site.js';
 import {places} from './places.js';
 import {lockTool} from './play-guide.js';
 import {isNear,lockText} from './journey.js';
+import {doorPoints} from './door-needs.js';
 import {mountMap} from './cloud-map.js';
 import {tabs} from './farm-shared.js';
 
@@ -193,7 +194,7 @@ export function farmPages(app){
  // A goal opens the place where it is done. A place that waits for garden points
  // says so over the garden, where they are earned.
  function arrive(){
-  const [n,need]={orders:[2],cargo:[2,open('cargo')&&!ui.f.cargo&&gates.crate],quests:[4],oven:[1,gates.cook],press:[1,!ui.f.pressBuilt&&gates.press],trips:[3],build:[3]}[spot];
+  const [n,need]={orders:[2],cargo:[2,open('cargo')&&doorPoints(ui.f,'cargo')],quests:[4],oven:[1,gates.cook],press:[1,doorPoints(ui.f,'press')],trips:[3],build:[3]}[spot];
   if(!unlocked(n)||ui.f.harvests<need){render();notice(unlocked(n)?pointsText(ui.f,need)+' để mở '+(spot==='cargo'?'Tàu mây':spot==='press'?'Máy ép dâu':'lò nấu'):lockReason(n));return}
   ui.bench=spot==='oven'?1:spot==='press'?2:0;ui.shipping=spot==='cargo';
   ui.zone=-1;ui.section=spot==='trips'&&hasTrip()?2:3;

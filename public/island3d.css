@@ -358,3 +358,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 }
 /* A window over the whole screen: the lobby below it needs no painting. */
 body:has(>#modal:is(.farmView,.custom10)[open]) #lobby{visibility:hidden}
+/* Right and wrong are told by a mark too, not by sound or movement alone. */
+.colorTile.missed{position:relative}
+.colorTile.missed::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 clamp(18px,5vmin,34px)/1 Nunito,sans-serif;text-shadow:0 0 5px #10203f,0 0 2px #10203f}
+.hueTitle .hueRight{font-style:normal;color:#9dffc4}

@@ -17,6 +17,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Bảng loài ở đầu `aquarium.js`, giá và thời gian ở `reef-numbers.js`, đồ trang trí ở `reef-decor.js`.
 
 ## Dễ sai
+- Số cám và số ngọc trên đầu bể là hai nhãn riêng, `.feed` và `.pearls`. Đừng tìm theo thứ tự thẻ.
 - Máy chủ phát lại bằng cùng mã, nên luật ở đây cũng không dùng giờ máy hay số ngẫu nhiên thường. Xem [account.md](account.md).
 - Không đổi thứ tự loài, vùng lặn, đồ trang trí.
 - `reef-data.js` là dữ liệu lưới, đọc chỉ tốn token.

@@ -149,7 +149,7 @@ export function farmClock(app){
    // The result of the last tap comes first. The badge on the tab says the rest.
    if(ui.lastPrizes!==null&&prizes>ui.lastPrizes&&ui.tab!==4){
     tone('reward');
-    if($('.farmNotice').hidden)notice(giftIcon()+'Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
+    if($('.farmNotice').hidden&&!document.querySelector('#toast')?.matches('.compact.show'))notice(giftIcon()+'Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
    }
    ui.lastPrizes=prizes;
    const counters=[ripe,ui.f.queue.filter(j=>j.ready<=now).length+Number(ui.f.press>0&&ui.f.press<=now),Number(ui.f.cargo?.ready<=now),income+[ui.f.trip,ui.f.nest,...ui.f.homes.flat()].filter(j=>j&&j.ready<=now).length+(reachesEggs(ui.f)?(ui.f.mystery?.eggs||0)+Number(giftReady(user,ui.day)):0),prizes,user.aquarium&&lifeStatus(user,now).fish?'!':0];

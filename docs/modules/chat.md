@@ -21,6 +21,8 @@ Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuy�
 - Thoại đi qua WebSocket tới Durable Object `RoomVoice`, không ghi vào D1.
 
 ## Dễ sai
+- Trong trận, điện thoại nằm ngang mở chat ra một hàng câu nhanh (`#gameChat.line`) để không che bàn. Trò nào có hàng này nằm ở `timed`, ô lượt đọc từ bộ chọn trong `turnLine`. Đổi lớp CSS của ô lượt trong một trò thì sửa cả `turnLine` của `game-chat.js`. Tin mới vẫn tính là chưa đọc cho tới khi bấm Nhắn tin.
+- Vườn Hộ Vệ chỉ có nút chat trong cửa sổ Tạm dừng, cạnh nút Tiếp tục.
 - Mỗi lần hỏi máy chủ là một lần đọc hoặc ghi D1, đừng tăng nhịp hỏi.
 - Danh sách tin phải giữ chỗ đang đọc khi có tin mới (`chatFeed`).
 - Nút chat nằm chung thanh công cụ của từng trò, xem cả màn ngang thấp.

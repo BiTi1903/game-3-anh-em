@@ -1,6 +1,6 @@
 /* The launcher belongs to each game's own toolbar, away from the two thumb zones. */
 #gameChatToggle{
- position:relative;flex:0 0 43px;height:42px;min-height:40px;padding:0;pointer-events:auto;
+ position:relative;flex:0 0 44px;height:44px;min-height:44px;padding:0;pointer-events:auto;
  border-radius:15px;color:var(--ui-text);border:0;
  background:var(--ui-soft)}
 #gameChatToggle svg{width:27px;height:27px}
@@ -222,13 +222,13 @@
 #lobby #plazaChat .plazaPanelHead,#lobby #plazaChat .plazaForm{display:flex;align-items:center;gap:6px}
 #lobby #plazaChat .plazaPanelHead b{flex:1;font-size:17px}
 #lobby #plazaChat .plazaPanel button:not([hidden]){min-height:38px;color:white;border:0;box-shadow:none;background:#ffffff1a;border-radius:12px;font:850 14px Nunito}
-#lobby #plazaChat .plazaPanel button.plazaMin{width:38px;font-size:25px}
+#lobby #plazaChat .plazaPanel button.plazaMin{width:44px;min-height:44px;font-size:25px}
 #lobby #plazaChat .plazaPanel button:is([aria-pressed=true],.pJoinLink){background:var(--ui-soft);color:var(--ui-text)}
 #lobby #plazaChat .plazaPanel .pJoinLink{padding-inline:10px}
-#lobby #plazaChat .plazaForm button[type=submit]{width:54px;min-height:42px;color:#61380c;background:#ffc966;text-shadow:none}
-#lobby #plazaChat .plazaForm input{flex:1;min-width:0;min-height:42px;padding:6px 10px;color:var(--ui-text);background:white;user-select:text;font:650 16px Nunito;border-radius:12px}
+#lobby #plazaChat .plazaForm button[type=submit]{width:54px;min-height:44px;color:#61380c;background:#ffc966;text-shadow:none}
+#lobby #plazaChat .plazaForm input{flex:1;min-width:0;min-height:44px;padding:6px 10px;color:var(--ui-text);background:white;user-select:text;font:650 16px Nunito;border-radius:12px}
 #plazaChat[aria-busy] form button{opacity:.55;pointer-events:none}
-#lobby #plazaChat .plazaForm [data-album],#gameChat form [data-album]{min-height:42px;background:#ffffff23;width:42px}
+#lobby #plazaChat .plazaForm [data-album],#gameChat form [data-album]{min-height:44px;background:#ffffff23;width:44px}
 #onlineBar .pCardBtns [data-album]{padding:1px}
 #lobby #plazaChat .plazaFeed,#gameChat .gcFeed{
  display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
@@ -261,7 +261,7 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 #stickerBook{width:min(434px,95vw);overflow:hidden;max-height:94dvh;padding:8px 10px 12px;background:#fffbef;color:var(--ui-text);border:0}
 #stickerBook[open]{display:flex;flex-direction:column;gap:7px}
 #stickerBook header{position:static;height:auto;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:6px;font:750 18px Nunito}
-#stickerBook header button{border-radius:50%;background:var(--ui-soft);width:38px;height:38px;font-size:24px}
+#stickerBook header button{border-radius:50%;background:var(--ui-soft);width:44px;height:44px;font-size:24px}
 #stickerBook section{min-height:0;overflow:auto;overscroll-behavior:contain}
 #stickerBook section div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #stickerBook section div:first-child{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:7px}
@@ -271,6 +271,11 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 #stickerBook button:disabled:after{position:absolute;content:'🔒';font-size:12px;top:5px;right:4px}
 #stickerBook button:disabled svg{opacity:.72;filter:saturate(.65)}
 #stickerBook small{font:650 12px/1.2 Nunito;overflow-wrap:anywhere;text-wrap:balance}
+#stickerBook section div:first-child button{min-height:44px;justify-content:center;align-items:center}
+#stickerBook progress{width:76%;height:5px;margin:2px auto 0;border:0;border-radius:3px;overflow:hidden;background:#dccfe6}
+#stickerBook progress::-webkit-progress-bar{background:#dccfe6}
+#stickerBook progress::-webkit-progress-value{background:#7a3f9c}
+#stickerBook progress::-moz-progress-bar{background:#7a3f9c}
 #stickerBook button:disabled *{animation:none}
 @media(orientation:landscape) and (max-height:490px){
  #stickerBook{width:min(720px,96vw);padding:5px 8px 8px;gap:4px}
@@ -279,7 +284,6 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
  #stickerBook .st-animal{width:34px}
  #stickerBook small{font-size:12px}
  #stickerBook section div:first-child .sticker{width:31px;height:31px}
- #stickerBook header button{height:34px}
 }
 @media(max-width:360px) and (max-height:640px){
  #stickerBook section button{padding:2px 1px}
@@ -303,3 +307,25 @@ body[data-room-voice=off] #gameChatToggle.inRoom::after{background:#91354d}
 body[data-room-voice=mic] #gameChatToggle.inRoom::after{
  width:16px;height:16px;background:#067352 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='6' y='1' width='4' height='9' rx='2' fill='white'/%3E%3Cpath d='M4 7a4 4 0 0 0 8 0M8 11v4' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") center/90% no-repeat
 }
+
+/* One line of quick words over a game with a clock, on a phone held sideways. */
+#gameChat .gcWrite{display:none}
+#gameChat .gcTurn{flex:0 1 auto;min-width:0;padding:4px 10px;border-radius:12px;background:#ffdc68;color:#402600;font:850 14px/1.2 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gameChat .gcTurn[hidden]{display:none}
+#gameChat.line{top:var(--gc-line,56px);width:min(470px,calc(100vw - 18px));height:auto;display:flex;gap:5px;align-items:center;padding:2px 4px;border-radius:15px}
+/* The board of Cờ caro and the tiles of Tìm màu stay clear: the words stand beside them. */
+#gameChat.line[data-game=duels]{inset:auto auto max(4px,var(--home)) var(--gc-left,9px);width:min(206px,36vw)}
+#gameChat.line[data-game=color]{width:172px;flex-wrap:wrap;padding:5px}
+#gameChat.line[data-game=color] .gcPhrases{flex:1 0 100%;flex-direction:column;overflow:visible}
+#gameChat.line[data-game=color] .gcPhrases button{flex:none;width:100%}
+#gameChat.line[data-game=color] .gcPhrases button:nth-child(n+4){display:none}
+#gameChat.line[data-game=color] .gcWrite{flex:1}
+#gameChat .gcHead b{white-space:nowrap}
+#gameChat.line :is(.gcFeed,form,.gcHead>:not(.gcClose)){display:none!important}
+#gameChat.line .gcHead{order:3;flex:none}
+#gameChat.line .gcPhrases{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+#gameChat.line .gcPhrases button{flex:1 0 auto;min-height:44px;padding:2px 9px}
+#gameChat.line .gcWrite{display:block;flex:none;min-height:44px;padding:2px 11px;background:#ffd563;color:#663903;font-size:13.5px}
+.guard .gdSheet{position:relative}
+.guard .gdTalk{position:absolute;top:10px;right:10px}
+.guard .gdTalk #gameChatToggle{width:44px}
