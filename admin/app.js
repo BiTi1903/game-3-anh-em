@@ -154,6 +154,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('.navOpen')){drawer(false);$('#menuToggle').focus()}
 });
 
+// The header wraps on narrow screens, so what sticks below it follows its real height.
+const headSize=new ResizeObserver(([e])=>document.documentElement.style.setProperty('--head',Math.floor(e.target.getBoundingClientRect().height)+'px'));
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
@@ -166,6 +168,7 @@ function shell(showPage=true){
  <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">${icon('check')} Xuất bản</button></div>
  <button id="reload" aria-label="Làm mới tổng quan" title="Làm mới" ${tab==='home'?'':'hidden'}>${icon('reload')}<span>Làm mới</span></button></header>
  <div id="view"></div></main></div>`;
+ headSize.disconnect();headSize.observe($('header'));
  const render={home,numbers,guard,design,play,shop,people,mail:()=>post.show(),topup,stats,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
@@ -175,6 +178,7 @@ function sync(){
  const changes=differences(model.settings,draft).length;
  $('#actions').hidden=!changes||!!$('#player')||tab==='mail';
  $('#reload').hidden=!!changes||tab!=='home';
+ if(tab==='shop'&&$('#itemCount'))countShop();
  $('#dirty').textContent=changes?', '+changes+' thay đổi chưa xuất bản':'';
  $('#actions').title='Áp dụng cấu hình chung cho web và app online';
  for(const n of document.querySelectorAll('[data-preview]'))n.textContent=draft.text[n.dataset.preview]||defaults[n.dataset.preview]
@@ -498,22 +502,28 @@ const pageSize=20;
 function pager(start,more){
  return `<div class="row spread pager"><button data-start="${start-pageSize}" ${start?'':'disabled'}>Trang trước</button><b>${1+start/pageSize}</b><button data-start="${start+pageSize}" ${more?'':'disabled'}>Trang sau</button></div>`
 }
-let shopStart=0,productQuery='',category='',customOnly=false;
+let shopFound=0,shopStart=0,productQuery='',category='',customOnly=false;
 function shop(){
  $('#view').innerHTML=`<section>
- <div class="filters"><input id="filter" type="search" aria-label="Tên trang phục" placeholder="Tìm trang phục" value="${esc(productQuery)}"><select id="group" aria-label="Nhóm trang phục"><option value="">Tất cả nhóm</option>${Array.from(new Set(model.catalog.map(i=>i.group))).map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
- <div class="row spread">${check('id="customOnly"','Chỉ giá đã đổi',customOnly)}<small id="itemCount"></small></div>
+ <div class="stick"><div class="filters"><input id="filter" type="search" aria-label="Tên trang phục" placeholder="Tìm trang phục" value="${esc(productQuery)}"><select id="group" aria-label="Nhóm trang phục"><option value="">Tất cả nhóm</option>${Array.from(new Set(model.catalog.map(i=>i.group))).map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
+ <div class="row spread">${check('id="customOnly"','Chỉ giá đã đổi',customOnly)}<small id="itemCount"></small></div></div>
  <div id="list"></div></section>`;
  $('#group').value=category;
- $('#filter').oninput=$('#group').onchange=$('#customOnly').onchange=()=>goods(0);
+ $('#filter').oninput=$('#group').onchange=$('#customOnly').onchange=()=>{goods(0);window.scrollTo(0,0)};
  goods(shopStart)
+}
+// How many prices wait for Xuất bản, beside the number of items found.
+function countShop(){
+ const old=model.settings.prices,keys=new Set([...Object.keys(old),...Object.keys(draft.prices)]);
+ const moved=[...keys].filter(k=>old[k]!==draft.prices[k]).length;
+ $('#itemCount').textContent=number(shopFound)+' vật phẩm'+(moved?' · '+moved+' giá chưa xuất bản':'')
 }
 function goods(start){
  productQuery=$('#filter').value;category=$('#group').value;customOnly=$('#customOnly').checked;
  const q=fold(productQuery);
  const list=model.catalog.filter(i=>(!category||i.group===category)&&fold(i.name+' '+i.group+' '+i.key).includes(q)&&(!customOnly||Object.hasOwn(draft.prices,i.key)));
  shopStart=start=Math.min(start,Math.max(0,Math.ceil(list.length/pageSize)-1)*pageSize);
- $('#itemCount').textContent=number(list.length)+' vật phẩm';
+ shopFound=list.length;countShop();
  $('#list').innerHTML=list.length?list.slice(start,start+pageSize).map(i=>`<div class="line product">
  <label for="price-${i.key}">${esc(i.name)}<small>${esc(i.group)} · ${i.heroes.length===2?'Cả hai':i.heroes[0]?'Nam':'Nữ'} · Gốc ${number(i.price)}</small></label>
  <input id="price-${i.key}" type="number" inputmode="numeric" min="1" max="1000000" data-price="${i.key}" value="${draft.prices[i.key]??''}" placeholder="${i.price}">
@@ -675,7 +685,7 @@ async function stats(){
  const peak=Math.max(1,...s.days.map(d=>d.active));
  const games=Object.entries(s.games).sort(([,a],[,b])=>b.players-a.players);
  $('#view').innerHTML=`<section class="trend"><div class="row spread"><h2>Người chơi trong 14 ngày</h2><small>Giờ Việt Nam</small></div>
- <div class="bars">${[...s.days].reverse().map(d=>`<div title="${d.day} · ${number(d.active)} người"><strong>${number(d.active)}</strong><svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="${100-100*d.active/peak}" width="20" height="${100*d.active/peak}" rx="3"/></svg><small>${d.day.slice(8)}</small></div>`).join('')}</div></section>
+ ${s.days.some(d=>d.active)?`<div class="bars">${[...s.days].reverse().map(d=>`<div title="${d.day} · ${number(d.active)} người"><strong>${number(d.active)}</strong><svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="${100-100*d.active/peak}" width="20" height="${100*d.active/peak}" rx="3"/></svg><small>${d.day.slice(8)}</small></div>`).join('')}</div>`:'<p class="empty">Chưa có lượt chơi được ghi nhận trong kỳ này.</p>'}</section>
  <div class="columns"><section class="overview"><h2>Người chơi</h2>
  ${[['Tất cả tài khoản',s.total],['Chơi trong 7 ngày qua',s.week],['Chơi trong 30 ngày qua',s.month],['Vàng đang có',s.coins],['Người nhiều vàng nhất',s.richest],['Kim cương đang có',s.gems]].map(([k,v])=>`<div class="line">${k} <strong>${number(v)}</strong></div>`).join('')}</section>
  <section><h2>14 ngày gần đây</h2><table class="figures"><thead><tr><th>Ngày</th><th>Người chơi</th><th>Tài khoản mới</th><th>Tổng vàng đầu ngày</th></tr></thead><tbody>
