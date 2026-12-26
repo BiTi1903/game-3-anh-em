@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Danh sách bạn bè trong Tổ Ấm (PR #84)
+
+- Lúc dạo chơi có nút **Bạn bè** (hai người) cạnh nút chat, cả ở nhà mình lẫn khi đang ở nhà bạn. Trước đây danh sách nằm trong nút ba chấm và chỉ có tên.
+- Mỗi bạn có hình nam nữ, chấm xanh khi đang online, lần cuối vào game, cấp nhà và nút **Ghé chơi**. Bạn chưa xây nhà vẫn có tên, ghi "Chưa xây nhà".
+- Thứ tự: đang online, nhà từng ghé, rồi những bạn khác. Tìm theo tên như cũ.
+- Đang ở nhà bạn thì sang thẳng nhà bạn khác hoặc bấm **Về nhà mình**.
+- Máy chủ: `garden:'homes'` nhận thêm `all`, trả thêm cấp nhà, online và lần cuối vào. Cầu sang nhà bên cạnh vẫn chỉ hỏi những bạn có nhà.
+
+Đã kiểm tra trên máy ảo ở màn 390×844, 844×390 và 320×568. Bài thử camera đi dạo lúc qua lúc không, bản trước khi sửa cũng vậy. Chưa kiểm tra: điện thoại thật và hai người chơi thật cùng online.
+
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 
 Bước tám, cũng là tệp lớn cuối cùng trong bản đánh giá mã nguồn.
