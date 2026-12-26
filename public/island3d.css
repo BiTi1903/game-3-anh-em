@@ -342,7 +342,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  background:radial-gradient(ellipse at 50% 44%,#fff8dc77 0%,#ffefd212 54%,#80462740),url(art/atelier.webp) center/100% 100% #ebd1b4}
 #gate #firstFit .angles{gap:clamp(5px,1dvh,10px)}
 #gate #firstFit .angles button{width:clamp(42px,6dvh,50px);border-radius:50%}
-#gate #firstFit .angles button[aria-pressed=true]{}
 #gate #firstFit .sideL{left:7px}
 #gate #firstFit .sideR{right:7px}
 #gate #firstFit .fitView small{bottom:2%;padding:3px 9px;font-size:12px}

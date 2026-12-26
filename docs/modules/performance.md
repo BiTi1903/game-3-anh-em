@@ -2,7 +2,7 @@
 
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `ebd6816`.
 
 ## Vẽ
 - Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
@@ -23,6 +23,8 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 
 ## Đo
 `node scripts/measure-map.mjs` đo thời gian mở màn trên dữ liệu cục bộ. Máy ảo vẽ bằng CPU nên số FPS không thay cho điện thoại thật.
+
+Đo ngày 26/12/2026 trên bản build: bốn màn sảnh, nông trại, đảo Pet, nuôi cá không gán lại `innerHTML` khi đứng yên. Mở rồi đóng mỗi đảo bốn lần thì bộ nhớ JavaScript và số phần tử không tăng dần.
 
 ## Kiểm thử
 `node --test tests/render-budget.test.mjs tests/mobile-render.test.mjs tests/steps.test.mjs tests/preview-queue.test.mjs tests/model-pack.test.mjs`. Tải tài nguyên: `npm run build:github && npm run test:ui:assets`.

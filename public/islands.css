@@ -14,7 +14,7 @@
 :is(#modal .skyFarm,#tableGames .lagoon) header>button[hidden]{display:none}
 :is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=guide],[data-reef=help],[data-farm=fullscreen]){width:44px;padding:0;font-size:19px}
 :is(#modal .skyFarm,#tableGames .lagoon) header .sceneIcon{width:22px;height:22px}
-:is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=exit],[data-farm=back],[data-reef=exit]){gap:2px;padding:0 9px 0 5px}
+:is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=exit],[data-farm=back],[data-reef=exit]){gap:2px}
 :is(#modal .skyFarm,#tableGames .lagoon) header>:is([data-farm=exit],[data-farm=back],[data-reef=exit]) .sceneIcon{width:18px;height:18px}
 body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle{width:44px;padding:0;color:var(--shell)}
 body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-expanded=true],.inRoom){background:var(--amber)}
@@ -101,7 +101,6 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 #modal .gardenDock .helperSkillBar .petIcon{flex:none;width:30px;height:30px}
 #modal .gardenDock .helperSkillBar>span:last-child{min-width:0;display:grid}
 #modal .gardenDock .helperSkillBar :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-#modal .gardenDock .helperSkillBar small{font-size:12px;font-weight:650}
 @media(orientation:landscape){
  #modal .gardening .gardenDock{grid-area:1/2/3/3;align-self:center;width:100%;max-height:100%;overflow:auto;scrollbar-width:none}
  #modal .gardening .skills{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -127,7 +126,7 @@ body :is(#modal .skyFarm,#tableGames .lagoon) header #gameChatToggle:is([aria-ex
 #modal .gardenDock .forecast:has(.petBack) [data-farm=season]{display:none}
 #modal .gardenDock .dockLinks{flex-wrap:wrap}
 #modal .gardenDock .dockLinks button{flex:1 1 auto}
-#modal .gardenDock .helperSkillBar small{overflow:visible;white-space:normal;line-height:1.2}
+#modal .gardenDock .helperSkillBar small{overflow:visible;white-space:normal}
 @media(orientation:landscape) and (max-height:460px){
  #modal .skyFarm .gardenDock .helperSkillBar{flex:1 0 100%}
  #modal .skyFarm .gardenDock .helperSkillBar>span:last-child{display:flex;flex-wrap:wrap;gap:0 6px}
@@ -233,7 +232,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--ui-fill)}
 }
 @media(orientation:portrait){
  #modal .skyFarm .isleActions{bottom:calc(max(8px,var(--home)) + 74px);grid-auto-columns:minmax(0,1fr);width:max-content;max-width:calc(100% - 2*var(--rim))}
- #modal .skyFarm .isleActions button{padding-inline:7px;font-size:12px}
+ #modal .skyFarm .isleActions button{padding-inline:7px}
 }
 @media(orientation:landscape){
  #modal .skyFarm.atHome header{top:var(--ceiling);left:auto;width:max-content}
@@ -287,7 +286,7 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--ui-fill)}
  .reefNav .reefHead{display:contents}
  #tableGames .lagoon .reefNav [data-reef=close]{grid-area:1/1;margin:0}
  #tableGames .lagoon .reefNav .reefTabs{grid-area:1/2;margin:0}
- #tableGames .lagoon .reefNav .reefWallet{grid-area:1/3;margin-right:46px;flex-direction:column;gap:2px;padding:5px 11px;border-radius:13px;font-size:12px}
+ #tableGames .lagoon .reefNav .reefWallet{grid-area:1/3;margin-right:46px}
  #tableGames .lagoon .reefNav [data-reef=tip]{grid-area:1/3;justify-self:end}
  #tableGames .lagoon .reefTabs button{flex-direction:row;gap:5px;min-height:44px;font-size:clamp(12px,1.55vw,14px)}
  #tableGames .lagoon .reefNav:before{content:none}
@@ -313,11 +312,11 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--ui-fill)}
 /* On a short landscape phone the resident rail owns the left edge. */
 @media(orientation:landscape) and (max-width:760px){
  #modal .skyFarm .isleActions{left:auto;right:var(--rim);translate:none}
- #modal .skyFarm .isleActions button{gap:5px;padding-inline:9px;font-size:12px}
+ #modal .skyFarm .isleActions button{gap:5px;padding-inline:9px}
 }
 @media(orientation:landscape) and (max-width:620px){
  #modal .skyFarm.atHome .isleActions .sceneIcon{display:none}
- #modal .gardening .skills button{gap:4px;font-size:12px}
+ #modal .gardening .skills button{gap:4px}
 }
 
 /* The meal sheet: who eats what, then what is left in the barn. */

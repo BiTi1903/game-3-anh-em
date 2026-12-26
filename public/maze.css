@@ -31,7 +31,6 @@
  #maze .mHeader #mTime{left:49px;transform:none}
 }
 #mTask b{margin-right:.32em}#mTask span{margin-left:.2em;color:#feefb5}
-#mTask svg{}
 #mFriends{left:2%;top:max(22%,8.63em);display:grid;justify-items:start;gap:.39em;pointer-events:none}
 #mFriends span{font-size:max(12px,.87em);pointer-events:none}
 .mStick{width:min(15vw,20dvh);aspect-ratio:1;border:.19em solid #ffffd591;border-radius:50%;bottom:6%;left:4%;display:grid;place-items:center;touch-action:none}

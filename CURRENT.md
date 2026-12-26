@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `89b94fe`.
+Đối chiếu tới commit `ebd6816`.
 
 ## Đang chạy
 
@@ -14,7 +14,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
-| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn CSS ba đảo. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác.  |
+| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn `island.js`, `models.js`, `nest.js`. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác |
 | Tổ Ấm: đồ đặc biệt để cày và mua | `nest-data.js` và các bảng món | |
 
 ## Lỗi và giới hạn đã biết
