@@ -1,20 +1,20 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=036f08f507c2';
-import {paintPlots} from './garden-plots.js?v=036f08f507c2';
-import {serverNow} from './clock.js?v=036f08f507c2';
-import {amount as resource,withIcons} from './resources.js?v=036f08f507c2';
-import {versus,versusRows} from './versus.js?v=036f08f507c2';
+import {button,time} from './farm-controls.js?v=a3682af61f0d';
+import {paintPlots} from './garden-plots.js?v=a3682af61f0d';
+import {serverNow} from './clock.js?v=a3682af61f0d';
+import {amount as resource,withIcons} from './resources.js?v=a3682af61f0d';
+import {versus,versusRows} from './versus.js?v=a3682af61f0d';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=036f08f507c2';
-import {pinned} from './garden-guide.js?v=036f08f507c2';
-import {gardenGestures} from './garden-view.js?v=036f08f507c2';
-import {glyph} from './scene-ui.js?v=036f08f507c2';
-import {landmark} from './orchard.js?v=036f08f507c2';
-import {potStyle} from './planters.js?v=036f08f507c2';
-import {art,farmIcon} from './farm-art.js?v=036f08f507c2';
-import {comma,icon} from './farm-shared.js?v=036f08f507c2';
+} from './farm.js?v=a3682af61f0d';
+import {pinned} from './garden-guide.js?v=a3682af61f0d';
+import {gardenGestures} from './garden-view.js?v=a3682af61f0d';
+import {glyph} from './scene-ui.js?v=a3682af61f0d';
+import {landmark} from './orchard.js?v=a3682af61f0d';
+import {potStyle} from './planters.js?v=a3682af61f0d';
+import {art,farmIcon} from './farm-art.js?v=a3682af61f0d';
+import {comma,icon} from './farm-shared.js?v=a3682af61f0d';
 
 export function farmGarden(app){
  const {
@@ -60,11 +60,14 @@ export function farmGarden(app){
   const stops=count>1?'<div class="lift" aria-label="Chọn tầng">'+arrow(1,'Lên tầng')+
    floors.slice(0,count).map((_,n)=>button('lift',n+1,n,false,'stop')).reverse().join('')+arrow(-1,'Xuống tầng')+'</div>':'';
   const boostTotal=(ui.f.boosts||[]).reduce((a,b)=>a+b,0),fast=ui.f.plots.length>=quickHarvestMin;
-  const tool=(op,icon,label,off=false,cls='',badge='')=>button(op,glyph(icon)+'<span>'+label+'</span><b'+(badge?'':' hidden')+'>'+badge+'</b>',0,off,cls);
-  const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',!ui.f.plots.includes(null)):'')+
-   (fast?tool('waterAll','water','Tưới hết',true)+tool('collect','collect','Thu nhanh',true,'gold'):'')+
-   (level>=10?tool('replant','swap','Tự gieo',false,ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
-   tool('boostMenu','boost','Tăng tốc',false,'boostBtn',boostTotal||'');
+  const tool=(op,icon,label,off='',cls='',badge='')=>{
+   const b=button(op,glyph(icon)+'<span>'+label+'</span><b'+(badge?'':' hidden')+'>'+badge+'</b>',0,false,cls);
+   return off?b.replace('<button','<button data-lock="'+off+'" aria-disabled="true"'):b
+  };
+  const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',ui.f.plots.includes(null)?'':'Chậu nào cũng có cây rồi'):'')+
+   (fast?tool('waterAll','water','Tưới hết','Chưa có cây cần tưới')+tool('collect','collect','Thu nhanh','Chưa có chậu chín','gold'):'')+
+   (level>=10?tool('replant','swap','Tự gieo','',ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
+   tool('boostMenu','boost','Tăng tốc','','boostBtn',boostTotal||'');
   const goal=gardenGoal(count);
   const beds='<div class="weather" aria-hidden="true"></div><div class="flight'+(stops?'':' meadow')+'"><div class="grove" tabindex="0" aria-label="Các tầng mây">'+rows.join('')+'</div>'+stops+'</div>';
   if(firstRun())return [beds,'<div class="gardenDock firstPlant"><div class="cropSteps" aria-label="Vụ đầu">'+

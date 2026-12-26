@@ -1,23 +1,23 @@
-import {isRow} from './nest-rows.js?v=036f08f507c2';
-import {airWords,nextSky} from './nest-weather.js?v=036f08f507c2';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=036f08f507c2';
-import {ic} from './art.js?v=036f08f507c2';
-import {bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=036f08f507c2';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs,most} from './nest-rules.js?v=036f08f507c2';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=036f08f507c2';
-import {isSpecial} from './nest-spells.js?v=036f08f507c2';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=036f08f507c2';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=036f08f507c2';
-import {sets,goals} from './nest-treasure.js?v=036f08f507c2';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=036f08f507c2';
-import {symbol} from './symbols.js?v=036f08f507c2';
-import {emblem} from './nest-emblem.js?v=036f08f507c2';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=036f08f507c2';
-import {picture} from './nest-guide-art.js?v=036f08f507c2';
-import {hasTint,hasWood} from './nest-models.js?v=036f08f507c2';
-import {petNames} from './pet-names.js?v=036f08f507c2';
-import {places} from './places.js?v=036f08f507c2';
-import {money,decimal} from './format.js?v=036f08f507c2';
+import {isRow} from './nest-rows.js?v=a3682af61f0d';
+import {airWords,nextSky} from './nest-weather.js?v=a3682af61f0d';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=a3682af61f0d';
+import {ic} from './art.js?v=a3682af61f0d';
+import {bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=a3682af61f0d';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs,most} from './nest-rules.js?v=a3682af61f0d';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=a3682af61f0d';
+import {isSpecial} from './nest-spells.js?v=a3682af61f0d';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=a3682af61f0d';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=a3682af61f0d';
+import {sets,goals} from './nest-treasure.js?v=a3682af61f0d';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=a3682af61f0d';
+import {symbol} from './symbols.js?v=a3682af61f0d';
+import {emblem} from './nest-emblem.js?v=a3682af61f0d';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=a3682af61f0d';
+import {picture} from './nest-guide-art.js?v=a3682af61f0d';
+import {hasTint,hasWood} from './nest-models.js?v=a3682af61f0d';
+import {petNames} from './pet-names.js?v=a3682af61f0d';
+import {places} from './places.js?v=a3682af61f0d';
+import {money,decimal} from './format.js?v=a3682af61f0d';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -260,7 +260,7 @@ export function growth(state,score,coins,count){
 // Two lists: the everyday guests, and the hard ones that open rank by rank.
 export function orders(state,{tab,daily,done,user,coins=0,score=0}){
  const vip=tab==='vip',fresh=newJobs(state),dot=k=>fresh.some(i=>isVip(i)===(k==='vip'));
- const tabs='<div class="nsTabs nsWho" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
+ const tabs='<div class="nsTabs nsKinds" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
  return sheet('Đơn của khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
 }
 function regulars(state,daily,done){

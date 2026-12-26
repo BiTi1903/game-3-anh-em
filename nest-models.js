@@ -1,11 +1,11 @@
-import {kit,shade} from './nest-kit.js?v=036f08f507c2';
-import {items,tints,woods} from './nest-data.js?v=036f08f507c2';
-import {wonders} from './nest-wonders.js?v=036f08f507c2';
-import {tourers} from './nest-cars.js?v=036f08f507c2';
-import {outdoor} from './nest-outdoor.js?v=036f08f507c2';
-import {cuts} from './nest-cuts.js?v=036f08f507c2';
-import {jewels} from './nest-jewels.js?v=036f08f507c2';
-import {scenery} from './nest-scenery.js?v=036f08f507c2';
+import {kit,shade} from './nest-kit.js?v=a3682af61f0d';
+import {items,tints,woods} from './nest-data.js?v=a3682af61f0d';
+import {wonders} from './nest-wonders.js?v=a3682af61f0d';
+import {tourers} from './nest-cars.js?v=a3682af61f0d';
+import {outdoor} from './nest-outdoor.js?v=a3682af61f0d';
+import {cuts} from './nest-cuts.js?v=a3682af61f0d';
+import {jewels} from './nest-jewels.js?v=a3682af61f0d';
+import {scenery} from './nest-scenery.js?v=a3682af61f0d';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;

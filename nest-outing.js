@@ -1,9 +1,9 @@
-import {items} from './nest-data.js?v=036f08f507c2';
-import {footprint} from './nest-rules.js?v=036f08f507c2';
-import {canRide,canAct,verbOf,rides} from './nest-play.js?v=036f08f507c2';
-import {canCast} from './nest-spells.js?v=036f08f507c2';
-import {icon} from './nest-view.js?v=036f08f507c2';
-import {startOf,hornOf} from './nest-acts.js?v=036f08f507c2';
+import {items} from './nest-data.js?v=a3682af61f0d';
+import {footprint} from './nest-rules.js?v=a3682af61f0d';
+import {canRide,canAct,verbOf,rides} from './nest-play.js?v=a3682af61f0d';
+import {canCast} from './nest-spells.js?v=a3682af61f0d';
+import {icon} from './nest-view.js?v=a3682af61f0d';
+import {startOf,hornOf} from './nest-acts.js?v=a3682af61f0d';
 // The buttons of a stroll through the yard: one that offers the vehicle or the
 // swing beside the player, and a stick, a horn and a way to get off again. On foot
 // the stick is there as well, in both views that follow the player.

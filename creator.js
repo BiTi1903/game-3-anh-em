@@ -1,10 +1,10 @@
-import {choose,items} from './wardrobe.js?v=036f08f507c2';
-import {symbol} from './symbols.js?v=036f08f507c2';
-import {genders,choices,initialLook,player} from './player.js?v=036f08f507c2';
-import {options,starterChoices} from './closet.js?v=036f08f507c2';
-import {preset} from './preferences.js?v=036f08f507c2';
-import {warmPreviews} from './preview-queue.js?v=036f08f507c2';
-import {stage,outfitPreviews} from './doll.js?v=036f08f507c2';
+import {choose,items} from './wardrobe.js?v=a3682af61f0d';
+import {symbol} from './symbols.js?v=a3682af61f0d';
+import {genders,choices,initialLook,player} from './player.js?v=a3682af61f0d';
+import {options,starterChoices} from './closet.js?v=a3682af61f0d';
+import {preset} from './preferences.js?v=a3682af61f0d';
+import {warmPreviews} from './preview-queue.js?v=a3682af61f0d';
+import {stage,outfitPreviews} from './doll.js?v=a3682af61f0d';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
@@ -52,9 +52,17 @@ export function createPlayer(root,draft,back,next,tone=()=>{}){
   })
  }
  const resize=new ResizeObserver(()=>repaint());resize.observe(canvas);
+ // A bar that goes on past its edge fades there.
+ const bar=$('.firstTabs');
+ function edges(){
+  bar.classList.toggle('moreLeft',bar.scrollLeft>2);
+  bar.classList.toggle('moreRight',bar.scrollLeft+bar.clientWidth<bar.scrollWidth-2)
+ }
+ bar.onscroll=edges;
+ const width=new ResizeObserver(edges);width.observe(bar);
  const tiles=outfitPreviews($('#firstOptions'));
  const warm=setTimeout(warmPreviews,220);
- function done(){clearTimeout(warm);cancelAnimationFrame(redraw);resize.disconnect();tiles.dispose();v.dispose()}
+ function done(){clearTimeout(warm);cancelAnimationFrame(redraw);resize.disconnect();width.disconnect();tiles.dispose();v.dispose()}
  function point(k){
   const zoomButton=$('[data-camera=zoom]');
   if(k==='zoom')zoom=!zoom;
@@ -150,5 +158,5 @@ export function createPlayer(root,draft,back,next,tone=()=>{}){
  };
  name.oninput=()=>$('.warn').textContent='';
  name.onkeydown=e=>{if(e.key==='Enter')name.blur()};
- show();$('[data-camera=front]').setAttribute('aria-pressed','true')
+ show();edges();$('[data-camera=front]').setAttribute('aria-pressed','true')
 }

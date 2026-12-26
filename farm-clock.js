@@ -1,15 +1,15 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {updateTimers} from './farm-controls.js?v=036f08f507c2';
-import {dishes,updateClaim} from './pet-care.js?v=036f08f507c2';
-import {serverNow} from './clock.js?v=036f08f507c2';
-import {giftIcon,writeLine} from './resources.js?v=036f08f507c2';
-import {climate,dryPots,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=036f08f507c2';
-import {lifeStatus} from './life-status.js?v=036f08f507c2';
-import {firstCrop} from './play-guide.js?v=036f08f507c2';
-import {pinned} from './garden-guide.js?v=036f08f507c2';
-import {glyph} from './scene-ui.js?v=036f08f507c2';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=036f08f507c2';
+import {hold,updateTimers} from './farm-controls.js?v=a3682af61f0d';
+import {dishes,updateClaim} from './pet-care.js?v=a3682af61f0d';
+import {serverNow} from './clock.js?v=a3682af61f0d';
+import {giftIcon,writeLine} from './resources.js?v=a3682af61f0d';
+import {climate,dryPots,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=a3682af61f0d';
+import {lifeStatus} from './life-status.js?v=a3682af61f0d';
+import {firstCrop} from './play-guide.js?v=a3682af61f0d';
+import {pinned} from './garden-guide.js?v=a3682af61f0d';
+import {glyph} from './scene-ui.js?v=a3682af61f0d';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=a3682af61f0d';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;
@@ -84,7 +84,7 @@ export function farmClock(app){
    const tip=$('.nextStep'),all=$('[data-farm=collect]'),water=$('[data-farm=waterAll]');
    if(water){
     const dry=dryPots(ui.f,now),badge=water.querySelector('b'),text=String(dry||'');
-    if(badge.textContent!==text){badge.textContent=text;badge.hidden=!dry;water.disabled=!dry}
+    if(badge.textContent!==text){badge.textContent=text;badge.hidden=!dry;hold(water,dry?'':'Chưa có cây cần tưới')}
    }
    const pin=pinned(ui.f,user.farmPin,now),plan=ripe?harvestPlan(ui.f,ui.id,now):null;
    if(tip){
@@ -100,7 +100,7 @@ export function farmClock(app){
     const text=!ripe?'0':!count?'Đầy':partial?count+'/'+ripe:String(count);
     if(badge.textContent!==text)badge.textContent=text;
     badge.hidden=!ripe;
-    if(all.disabled!==!count)all.disabled=!count
+    hold(all,count?'':label)
    }
   }
   const journeyStatus=$('[data-return-at]');
