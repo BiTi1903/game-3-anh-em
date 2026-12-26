@@ -474,4 +474,10 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsSpans [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsSpans button>.nsIcon{position:absolute;right:10px;top:10px;background:var(--sheet);color:var(--chosen-line);border-radius:50%}
 @container (orientation:landscape){.nsSpans{grid-template-columns:repeat(3,minmax(0,1fr))}.nsSpans i{max-width:116px}}
-#tableGames .nest.riding .nsNear{bottom:calc(var(--drawer,0px) + 130px);max-width:min(240px,75%)}
+/* By a bridge the way over is the main button, a good step above the one that ends the ride. */
+#tableGames .nest.riding .nsNear{bottom:calc(var(--drawer,0px) + 142px);max-width:min(240px,75%);background:var(--go);color:var(--go-ink)}
+#tableGames .nest.riding .nsNear :is(.nsIcon,small){color:inherit}
+#tableGames .nest.riding:has(.nsNear:not([hidden])) .nsOut .go{background:var(--sheet);color:var(--text)}
+.nest.riding .nsOut{gap:14px}
+/* Without the tools at the bottom, on a visit, the weather reaches the edge of the screen. */
+.nest:has(.nsDock[hidden]) .nsAir{bottom:0}

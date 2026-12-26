@@ -8,6 +8,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Thẻ **Sảnh** vẫn nằm cạnh để xem hoặc nhắn khi cần. Lời mời vào phòng vẫn tới như trước. Đang có phòng thì có thêm thẻ **Phòng**.
 - Máy chủ thêm bảng D1 `nest_chat` (`drizzle/0013_nest_chat.sql`), giữ tin 12 giờ, không đổi bảng cũ.
 - Đã kiểm tra bằng hai người chơi giả với mã máy chủ thật trong bộ nhớ, ở 390×844 và 844×390, ba thẻ ở 320×568 và 568×320. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Nút thoát các trò, hàng nút Bếp và nút gần cầu (PR 93)
+
+- Theo trang 9 và 11 của báo cáo giao diện. Nút rời trò cùng một mũi tên và ghi nơi về: Về sảnh ở Cờ caro, Tìm màu, Mê cung, Bếp, và Chọn trò ở Bida, Tiến lên. Bảng tạm dừng của Đấu súng, Bom Hoa ghi Về sảnh, Vườn Hộ Vệ ghi Về bản đồ.
+- Tạm dừng cùng hình và nằm ngoài cùng bên phải ở Đấu súng, Bom Hoa, Tìm màu, Vườn Hộ Vệ.
+- Bếp còn 5 nút ở hàng trên. Chụp ảnh, động tác và góc nhìn vào Thêm, dấu ? đổi thành Gợi ý.
+- Tổ Ấm: đang lái gần cầu thì nút qua cầu màu vàng, nút xuống xe màu nhạt và cách xa hơn. Mưa, tuyết phủ hết màn hình khi thăm nhà bạn. Tên chủ nhà vốn đã hiện cố định ở góc trên.
+- Đã kiểm tra lint, build Pages, 139 bài kiểm thử liên quan, các bài giao diện và Chromium ở 320 × 568, 360 × 780, 568 × 320, 844 × 390. Chưa thử trên điện thoại thật.
 
 ## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR 91)
 

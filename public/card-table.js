@@ -3,6 +3,7 @@ import {tableExp} from './experience.js';
 import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js';
 import {request} from './duels.js';
 import {kickButton,sure} from './kick.js';
+import {wayOut} from './art.js';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';
@@ -15,7 +16,7 @@ function fan(cards,hand=false){
 export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite}){
  let g,local,hint=[],selected=[],timer,countdown,submitting=false,inflight=false,pending,closed=false,offset=0,closing=false;
  const draw=body=>{
-  root.innerHTML='<div class="felt"><header>'+button('exit','‹ Trò chơi')+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
+  root.innerHTML='<div class="felt"><header>'+button('exit',wayOut('Chọn trò'))+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
  };
  function menu(){
   draw('<section class="cardMenu"><div class="showDeck" aria-hidden="true">'+fan([28,33,38,43,51])+'</div><h2>Tiến lên miền Nam</h2>'+

@@ -10,7 +10,7 @@ import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js';
 import {mazeActions} from './maze-actions.js';
 import {studio,group,pi,ivory,wood,brass} from './models.js';
 import {hands} from './hands.js';
-import {ic} from './art.js';
+import {ic,wayOut} from './art.js';
 import {clay,grade,place} from './clay.js';
 import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js';
 import {decimal} from './format.js';
@@ -311,7 +311,7 @@ export function previewGardens(modal){
 export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone,chime,toast,initial,live,submit}){
  const score=nightScore(audio),race=!!live(),theme=()=>race?raceGarden(code()):level,title=()=>gardens[theme()][0];
  const open=()=>room?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
- root.innerHTML='<canvas class="mazeView"></canvas><div class="mHeader"><button data-m="exit" aria-label="Về sảnh">'+ic('door')+'<span>Sảnh</span></button><strong id="mTime">0:00</strong><button id="mMusic" data-m="music" aria-label="Nhạc"></button><button data-act="invite" aria-label="Mời bạn">'+ic('users')+'<span>Mời</span></button></div>'+
+ root.innerHTML='<canvas class="mazeView"></canvas><div class="mHeader"><button data-m="exit" aria-label="Về sảnh">'+wayOut('Về sảnh')+'</button><strong id="mTime">0:00</strong><button id="mMusic" data-m="music" aria-label="Nhạc"></button><button data-act="invite" aria-label="Mời bạn">'+ic('users')+'<span>Mời</span></button></div>'+
  '<div id="mTask"></div><div id="mFriends"></div><div class="mStick"><i></i></div><div id="mGuide"></div><div id="countIn" hidden></div><section id="mWin" hidden></section>';
  const $=q=>root.querySelector(q),canvas=$('.mazeView'),{renderer,size}=gameSurface(canvas);
  const camera=new T.PerspectiveCamera(72,1,.028,115);camera.rotation.order='YXZ';

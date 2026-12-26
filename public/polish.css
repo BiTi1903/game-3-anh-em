@@ -121,7 +121,6 @@
 #kitchen .panTip [data-pan=recipe]{display:block;white-space:normal;line-height:1.1;padding:0 22px 4px 0;text-align:left;max-width:100%}
 #kitchen .panTip [data-pan=unpin]{position:absolute;top:0;right:0;width:31px;height:31px;font-size:19px}
 #kitchen .panTip [data-pan=hint]{width:36px;min-height:32px;background:#f4dabc}
-#kitchen:has(.panTip:not([hidden])) .snapKitchen{display:none}
 #kitchen:has(.panTip:not([hidden])) .panOrders{max-width:calc(100% - min(46vw,244px) - 3 * var(--edge))}
 @media(orientation:landscape) and (max-height:460px){
  #modal.panSheet .pan3{gap:9px}
@@ -213,11 +212,9 @@
 }
 .photo10 label.printName{display:flex;align-items:center;gap:8px;cursor:pointer;grid-column:1/-1}
 .photo10 #printName{width:21px;height:21px;margin:0;accent-color:#1684c3}
-#kitchen .panTop [data-pan=poses]{font-size:21px;line-height:1}
-#kitchen .panTop [data-pan=help]{background:#ffec90;color:#50391e;font-size:18px}
+#kitchen .panTop [data-pan=help]{background:#ffec90;color:#50391e}
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
-#kitchen .panTop [data-pan=camera]{margin-left:auto}
-#kitchen .panTop [data-pan=book]{margin-left:0}
+#kitchen .panTop [data-pan=book]{margin-left:auto}
 #petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:750 clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
 #petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:0;transform:rotate(45deg)}
 .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(13px,1.9dvh,17px)}

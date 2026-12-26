@@ -1,7 +1,7 @@
 import {photoLink} from './photo-export.js';
 import {kitchenActions,actionDuration} from './kitchen-actions.js';
 import {reservation,kitchenLink} from './kitchen-link.js';
-import {ic} from './art.js';
+import {ic,wayOut} from './art.js';
 import {kickButton,sure} from './kick.js';
 import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js';
 import {applyDish} from './dish-reward.js';
@@ -85,19 +85,15 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    rackOnly=false;tool='';pin=-1;mode=state.mode;aimTag='';tab=0;kind='cup';size=500;style=0;
    close();visible=true;root.hidden=false;document.querySelector('#lobby').hidden=true;
    root.innerHTML='<canvas class="panorama" aria-label="Bếp 3D"></canvas><div class="people3"></div>'+
-    '<div class="panTop">'+btn('back',ic('door')+'<span>Sảnh</span>')+btn('camera',user.thirdKitchen?'Góc 3':'Góc 1')+btn('book','Sổ món')+btn('poses','😄')+btn('help','?')+btn('more','Thêm')+'</div>'+
-    '<button class="snapKitchen" data-pan="snap" aria-label="Chụp ảnh" title="Chụp ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>'+
+    '<div class="panTop">'+btn('back',wayOut('Về sảnh'))+btn('book','Sổ món')+btn('help','Gợi ý')+btn('more','Thêm')+'</div>'+
     '<div class="panOrders"></div><div class="panTip" hidden></div><div class="pad3d"><i></i></div><div class="panDot"></div><span class="aimName" hidden></span><output class="info3" hidden></output>'+
     '<output class="purse3" aria-label="Vàng"></output><div class="carry3"></div><div class="panKeys"></div><div class="panBar">'+btn('base','Ly & bánh')+btn('stock','Nguyên liệu')+btn('tools','Dụng cụ')+'</div>';
-   for(const [key,label] of Object.entries({back:'Về sảnh',poses:'Động tác',help:'Hướng dẫn bếp',camera:'Đổi góc nhìn'})){
-    $('.panTop [data-pan='+key+']').setAttribute('aria-label',label)
-   }
-   for(const [k,title] of [['poses','Động tác'],['help','Gợi ý và thoát kẹt']]){
-    const b=$('[data-pan='+k+']');b.title=title;b.setAttribute('aria-label',title)
+   for(const [key,label] of Object.entries({back:'Về sảnh',help:'Gợi ý và thoát kẹt'})){
+    const b=$('.panTop [data-pan='+key+']');b.title=label;b.setAttribute('aria-label',label)
    }
    root.className=mode==='serve'?'serving3':'';
    paint=lib.paintMeal;art=lib;
-   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm ? → Về lối đi. Món trên tay vẫn được giữ.'),
+   view=lib.restaurant({root,user,read,aim,tap,head,blocked:()=>msg('Vướng quầy? Bấm Gợi ý → Về lối đi. Món trên tay vẫn được giữ.'),
     ready:()=>msg(key?'Đã vào bếp '+code:mode==='serve'?'Chạm đơn để xem cách làm · Tự chọn cách nấu':'Kéo để nhìn · Chạm để lấy hoặc đặt đồ'),
     failed:e=>{console.error(e);if(visible)back();toast('Chưa mở được bếp. Hãy thử lại.')}});
    busy=false;urgent=false;queue.length=0;
@@ -268,7 +264,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   send({type:h.kind==='part'?'apply':'place',id:p.id,x:p.x,z:p.z,amount})
  }
  function tap(p){
-  if(!p){msg('Nhìn xuống mặt kệ trống hoặc tiến gần hơn. Bấm ? nếu bị kẹt.');return}
+  if(!p){msg('Nhìn xuống mặt kệ trống hoặc tiến gần hơn. Bấm Gợi ý nếu bị kẹt.');return}
   const h=held();
   if(p.k==='table'&&mode==='serve'&&!p.obj&&(!h||vessels[h.kind])){guest(p.i);return}
   if(!p.obj&&stockKeys.includes(p.k)&&h?.kind!=='part'){
@@ -388,7 +384,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='ok'){close();return}
   if(k==='kick'){kick(b);return}
   if(k==='more'){
-   show('Bếp của bạn','<h3 class="code3">'+code+' · '+players.length+'/4</h3><div class="roomGuests"></div><div class="panTabs">'+(offline?'':btn('copy','Mời bạn'))+btn('copyCode','Sao chép mã')+btn('snap','Chụp ảnh')+btn('hands','Tay bếp')+btn('map','Xếp quán')+(user.thirdKitchen?btn('distance','Góc 3 · '+(user.cameraDistance===2.18?'Gần':user.cameraDistance===3.3?'Xa':'Vừa')):'')+btn('help','Cách chơi')+'</div>',false);drawGuests();return
+   show('Bếp của bạn','<h3 class="code3">'+code+' · '+players.length+'/4</h3><div class="roomGuests"></div><div class="panTabs">'+(offline?'':btn('copy','Mời bạn'))+btn('copyCode','Sao chép mã')+btn('snap','Chụp ảnh')+btn('poses','Động tác')+btn('camera',user.thirdKitchen?'Đổi sang góc 1':'Đổi sang góc 3')+btn('hands','Tay bếp')+btn('map','Xếp quán')+(user.thirdKitchen?btn('distance','Góc 3 · '+(user.cameraDistance===2.18?'Gần':user.cameraDistance===3.3?'Xa':'Vừa')):'')+btn('help','Cách chơi')+'</div>',false);drawGuests();return
   }
   if(k==='poses'){
    const icons={kiss:'😘',jump:'🤸',dance:'💃',laugh:'😂',lie:'😴',cry:'😭'};
@@ -414,7 +410,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
    show('Phòng '+code,'<p>Bếp này chỉ lưu trên thiết bị.</p>'+btn('copyCode','Sao chép mã'),false);return
   }
   if(k==='copyCode'){copy(code);return}
-  if(k==='camera'){user.thirdKitchen=view.toggle();b.textContent=user.thirdKitchen?'Góc 3':'Góc 1';save();return}
+  if(k==='camera'){user.thirdKitchen=view.toggle();close();save();return}
   if(k==='use'){tap(view.pick());return}
   if(k==='place'){const p=view.pick();if(p)send({type:'place',x:p.x,z:p.z});else msg('Nhìn xuống chỗ cần đặt.');return}
   if(k==='trash'&&cooking()?.parts.length){

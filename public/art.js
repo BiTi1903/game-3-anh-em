@@ -7,6 +7,8 @@ const detail={
  crown:'<path d="M2 6l5 4 5-7 5 7 5-4-3 13H5Z" fill="#ffe337" stroke="#ffa308" stroke-width="1.7"/><path d="M5 16h14" stroke="#f99700" stroke-width="2"/><path d="M10 11l2-3 2 3-2 3z" fill="#ff6924"/>'
 };
 export const ic=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+(detail[k]||'<path d="'+icons[k]+'" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>')+'</svg>';
+// The button that leaves a game says where it leads, with the same arrow everywhere.
+export const wayOut=to=>'<span class="wayOut">'+ic('prev')+to+'</span>';
 export const item=i=>'<span class="item" style="--pos:'+(i%2*100)+'% '+(i>1?100:0)+'%"></span>';
 export function face(i){return '<span class="face" style="--color:'+colors[i]+'"><canvas data-face="'+i+'" width="190" height="190"></canvas></span>'}
 const cache=new Map();

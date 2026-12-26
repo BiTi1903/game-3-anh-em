@@ -9,6 +9,7 @@ import {petLevel} from './farm.js';
 import {places} from './places.js';
 import {money,decimal} from './format.js';
 import {kickButton,sure} from './kick.js';
+import {wayOut} from './art.js';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -204,7 +205,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   resetDrag();clearSelection();
   stage.hidden=false;
   if(!stage.firstElementChild){
-   stage.innerHTML='<section class="duelSide"><header>'+button('back','‹ Sảnh')+'<b>'+title.caro+'</b></header></section>'+
+   stage.innerHTML='<section class="duelSide"><header>'+button('back',wayOut('Về sảnh'))+'<b>'+title.caro+'</b></header></section>'+
     '<div id="caroBoard">'+s.board.map((_,i)=>'<button data-pvp="move" data-val="'+i+'"></button>').join('')+'</div>'
   }
   const panel=stage.firstElementChild,board=stage.lastElementChild;

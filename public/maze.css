@@ -24,11 +24,12 @@
 @media(max-width:640px){
  #maze .mHeader{gap:4px}
  #maze .mHeader button{padding:0;width:44px;min-height:44px}
- #maze .mHeader button span{display:none}
+ #maze .mHeader [data-act=invite] span{display:none}
+ #maze .mHeader [data-m=exit]{width:auto;padding-inline:9px 12px}
  #maze .mHeader #mTime{min-width:0;font-size:16px;padding-inline:10px}
 }
 @media(max-width:440px){
- #maze .mHeader #mTime{left:52px;transform:none}
+ #maze .mHeader #mTime{left:86px;transform:none}
 }
 #mTask b{margin-right:.32em}#mTask span{margin-left:.2em;color:#feefb5}
 #mFriends{left:2%;top:max(22%,8.63em);display:grid;justify-items:start;gap:.39em;pointer-events:none}
