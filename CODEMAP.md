@@ -47,7 +47,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 
 ### [Vườn Hộ Vệ](docs/modules/guard.md)
 Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày, Viễn chinh và vườn vô tận.
-`admin/guard-bot.js`, `admin/guard-page.js`, `guard-art.js` ~800, `guard-data.js` ~400, `guard-door.js`, `guard-pay.js`, `guard-pets.js`, `guard-progress.js`, `guard-react.js` ~300, `guard-rules.js` ~800, `guard-scene.js`, `guard.css` ~300, `guard.js` ~800, `scripts/measure-guard.mjs`
+`admin/guard-bot.js`, `admin/guard-page.js`, `guard-art.js` ~800, `guard-data.js` ~400, `guard-door.js`, `guard-map.js`, `guard-pay.js`, `guard-pets.js`, `guard-progress.js`, `guard-react.js` ~300, `guard-rules.js` ~800, `guard-scene.js`, `guard.css` ~400, `guard.js` ~800, `scripts/measure-guard.mjs`
 
 ### [Giao diện chung](docs/modules/interface.md)
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.

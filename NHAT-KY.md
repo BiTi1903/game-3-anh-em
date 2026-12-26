@@ -14,6 +14,21 @@ Chủ game muốn mỗi phiên làm việc chỉ đọc phần liên quan để 
 - Tệp mới: `scripts/codemap.mjs`, `tests/codemap.test.mjs`.
 - Chưa kiểm tra: mô tả từng tệp viết theo code, đã dò tự động tên hàm và tên tệp, nhưng chưa có người đọc lại từng câu.
 
+## 26/12/2026 · Vườn Hộ Vệ: làm lại giao diện bản đồ và chọn đội ([PR 69](https://github.com/BiTi1903/game-3-anh-em/pull/69))
+
+Chủ game nhắn "Giao diện vườn hộ vệ làm lại đẹp hơn", kèm ảnh màn bản đồ và màn chọn đội.
+
+- **Bản đồ**: khu vườn phủ kín màn hình thay cho khung nhỏ. Đường đi uốn mềm, có luống cây, cỏ ven đường, đoạn đã qua có chấm trắng. Cuối đường là nơi trùm đang giữ, tối cho tới khi thắng.
+- **Chọn vườn**: tám hình tròn nằm gọn một hàng, vòng vàng quanh mỗi hình là số sao. Vuốt ngang bản đồ để đổi vườn. Vườn chưa mở vẫn xem trước được, trước đây bấm không được.
+- **Nút màn**: có viền sáng, màn kiểu riêng hiện cả hình lẫn số, Pet đang mang đứng trên màn sắp chơi. Năm mục dưới cùng gom vào một thanh, mỗi mục một màu.
+- **Chọn đội**: quái đứng trên bãi cỏ của vườn, chạm con nào thì thông tin hiện ngay dưới chân nó. Thẻ cây để giá, hình, tên không đè lên nhau, cây chưa mở hiện bóng. Đội hình và nút Vào vườn nằm chung một tấm. Lỗi mất phần dưới của hai ô "Hợp để đối phó" và mất phần trên của tên vườn đã hết.
+- **Sổ tay, Thành tựu, Chuyện trên đảo, Viễn chinh, Đuổi chuột** dùng cùng cảnh nền và cùng kiểu tấm.
+- Không đổi luật, số, thưởng hay bản lưu. Màn đấu giữ nguyên. Nút vẫn phẳng, màu vẫn theo bộ màu chọn trong admin.
+- Đã xem [21ar/open-ui](https://github.com/21ar/open-ui) theo yêu cầu: đó là thư viện ảnh và video quay màn hình của app khác, không có mã giao diện để ghép và không ghi giấy phép, nên không chép tệp nào. Chỉ tham khảo cách chọn màn của Duolingo ABC: mỗi vườn chiếm cả màn hình, vườn khóa vẫn xem được.
+- Tệp mới: `guard-map.js` (vẽ cảnh nền và đường đi). `check-guard.mjs` thêm bài vuốt đổi vườn và xem vườn chưa mở.
+
+Đã kiểm tra: lint, build:github, chín bài trình duyệt của Vườn Hộ Vệ, các bài `guard`, `look`, `pages`, `pixel-ui`, `release`, `safari`, `sound`, ảnh chụp ở tám cỡ màn dọc, ngang và máy tính. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Pull request 70 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
 
 Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục nào sửa rồi thì bỏ qua. Chưa sửa thấy hợp lý thì sửa".

@@ -14,7 +14,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
-| Vườn Hộ Vệ: làm lại giao diện bản đồ và chọn đội ([PR 69](https://github.com/BiTi1903/game-3-anh-em/pull/69)) | `guard*.js`, `guard.css` | thêm `guard-map.js` thay `roadMap` |
 | Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js`, CSS ba đảo | tránh sửa lớn các tệp này ở nhánh khác. Tên tệp trong `farm.md`, `pet.md`, `fish.md` sẽ đổi |
 | Tổ Ấm: xem trước đồ, nhân vật bị đen, thời tiết, camera, nút xem mái | `nest*.js`, `nest.css` | |
 
@@ -45,5 +44,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- PR 69: giao diện mới cho bản đồ và chọn đội Vườn Hộ Vệ, không đổi luật.
 - PR 70: mục tiêu ở sảnh dẫn thẳng tới chỗ làm, đảo Tổ Ấm rộng hơn, sửa lỗi theo hai báo cáo rà soát.
 - PR 71: nhạc sảnh riêng, bỏ tiếng sóng, thời tiết Tổ Ấm chỉ nghe trong Tổ Ấm.
