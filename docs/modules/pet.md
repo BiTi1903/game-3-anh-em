@@ -5,8 +5,8 @@
 Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
-- Giao diện nằm trong `pet-farm.js` (xem [farm.md](farm.md)): `siteMap` bản đồ, `habitatList` danh sách đảo, `zonePage` một hòn đảo, `showPet` hồ sơ, `nursery` nhà ấp, `expedition` thám hiểm, `construction` sơ đồ xây, `upgradeIsland` nâng đảo.
-- `mountIsland` gắn cảnh `habitatScene(user)` của `pet-habitat.js`. Ảnh tĩnh hiện trước (`previewIsland`), mẫu tải ngầm (`fetchIsland`), rồi mới đổi sang cảnh sống.
+- Giao diện là một phần của màn nông trại, cách các phần nối nhau xem [farm.md](farm.md). `farm-isles.js`: `habitatList` bản đồ bốn đảo, `zonePage` một hòn đảo, `upgradeIsland` nâng đảo. `farm-pet.js`: `showPet` hồ sơ. `farm-nursery.js`: `nursery` nhà ấp, `collection` Sổ Pet, `expedition` thám hiểm. `farm-build.js`: `construction` sơ đồ xây.
+- `mountIsland` (`farm-isles.js`) gắn cảnh `habitatScene(user)` của `pet-habitat.js`. Ảnh tĩnh hiện trước (`previewIsland`), mẫu tải ngầm (`fetchIsland`), rồi mới đổi sang cảnh sống.
 - Chọn Pet bằng cột trái (`resident-rail.js`). Chạm Pet trên đảo không đổi lựa chọn. Vật trong trò nhỏ vẫn nhận chạm.
 - Luật chăm sóc cũng là `tend()` trong `farm.js`: `meal`, `evolveFeed`, `stroke`, `brush`, `bath`, `ball`, `feast`, `work`, `gather`, `travel`, `return`, `hatch`, `breed`, `gild`, `mastery`, `awaken`.
 
@@ -39,6 +39,10 @@
 | `public/cloud-map.js` | Bản đồ bốn đảo và đường nối | `skyRoute` `mountMap` |
 | `public/companion.js` | Lợi ích khi Pet theo giúp ở vườn, đảo, bể cá | `companionPath` `companionMeal` |
 | `public/dragon.js` | Mẫu các loài rồng | `dragonModel` |
+| `public/farm-build.js` | Sơ đồ xây trên Đảo Pet: đặt nhà, dời, cất và lấy lại công trình Houses and decorations on a pet island: the site map, moving and storing. | `farmBuild` |
+| `public/farm-isles.js` ~300 | Bản đồ bốn đảo, một hòn đảo với cư dân, chọn Pet và nâng đảo Đảo Pet: the map of the islands, one island with its residents, and building on it. | `farmIsles` |
+| `public/farm-nursery.js` | Nhà ấp, trứng bí ẩn, Sổ Pet và thám hiểm Eggs, the pet book and expeditions. | `farmNursery` |
+| `public/farm-pet.js` | Hồ sơ một Pet: chăm sóc, chơi đùa, kỹ năng, ngoại hình, đổi tên, phụ kiện The page of one pet: feeding, play, skills and looks. | `farmPet` |
 | `public/guardians.js` | Mẫu các loài hộ vệ, linh thú | `guardian` |
 | `public/hatch-egg.js` | Hình trứng của từng loài | `hatchEgg` |
 | `public/home-goal.js` | Mục tiêu dành ngọc xây nhà riêng cho Pet | `houseShare` `freeSlot` `homeGoal` `pinHome` `dropHome` |
