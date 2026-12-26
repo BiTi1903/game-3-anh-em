@@ -7,6 +7,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 ## Thứ tự CSS
 - Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
 - Tệp CSS mới phải thêm vào `index.html`. Tên chỉ dùng chữ thường, số, dấu chấm, gạch ngang và nằm thẳng trong `public/`, vì build đọc theo mẫu đó.
+- Trước khi xóa một lớp CSS, nhớ rằng tên lớp có thể được ghép lúc chạy, như `section+'View'` trong `doll.js` hay `'r-'+type` trong `resources.js`. Tìm cả phần đầu và phần đuôi của tên.
 - `panels.css`, `layout.css` nạp cuối và nói lời cuối về bảng và khoảng cách. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 

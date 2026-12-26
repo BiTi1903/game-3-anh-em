@@ -14,7 +14,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
-| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn CSS ba đảo. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác.  |
+| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn `island.js`, `models.js`, `nest.js`. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác |
 | Tổ Ấm: đom đóm ban đêm, nét riêng từng mùa, xem lại hướng dẫn | `nest-weather.js`, `nest-sky.js`, `nest-guide.js` | |
 | Tổ Ấm: đồ đặc biệt để cày và mua | `nest-data.js` và các bảng món | |
 

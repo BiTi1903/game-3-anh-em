@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Bỏ CSS không còn tác dụng và đo lại độ nặng (PR #77)
+
+Bước năm của đợt dọn mã theo bản đánh giá mã nguồn.
+
+- Bỏ 48 khai báo CSS luôn bị luật sau đè mất và ba lớp không nơi nào dùng (`planTop`, `chatTrigger`, `evoGain`). Trong gần 20.000 khai báo chỉ có chừng đó là thừa, phần còn lại là chỉnh riêng cho từng màn và cỡ máy.
+- Đo trên bản build, máy ảo chậm 4 lần: sảnh, nông trại, đảo Pet và nuôi cá không vẽ lại chữ và nút khi đứng yên. Mở rồi đóng mỗi đảo bốn lần, số phần tử và bộ nhớ JavaScript gần như không tăng.
+- Sảnh chỉ tải trước nông trại và bể cá lúc rảnh, cho người đã chơi hai chỗ đó. Các màn khác tải khi mở.
+
+Đã kiểm tra: hình ở nông trại, đảo Pet và nuôi cá giống hệt bản cũ, dọc và ngang. Các màn khác chỉ dựa vào phép so luật CSS, chưa so hình. Chưa kiểm tra: bộ nhớ của card đồ họa và điện thoại thật.
+
 ## 26/12/2026 · Tách màn nuôi cá thành các phần nhỏ (PR #76)
 
 Bước bốn của đợt tách tệp lớn theo bản đánh giá mã nguồn.
