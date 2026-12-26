@@ -1,17 +1,17 @@
 // The windows about the player: character, tasks, shop, profile, settings and help.
-import {site} from './site.js?v=b2ba2709e64b';
-import {missionPanel} from './mission-panel.js?v=b2ba2709e64b';
-import {emblem} from './farm-art.js?v=b2ba2709e64b';
-import {reachesEggs} from './mystery-egg.js?v=b2ba2709e64b';
-import {preferences} from './preferences.js?v=b2ba2709e64b';
-import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=b2ba2709e64b';
-import {genders} from './player.js?v=b2ba2709e64b';
-import {purse} from './shop-numbers.js?v=b2ba2709e64b';
-import {offline} from './profile.js?v=b2ba2709e64b';
-import {places} from './places.js?v=b2ba2709e64b';
-import {levelProgress} from './experience.js?v=b2ba2709e64b';
-import {isOpen} from './journey.js?v=b2ba2709e64b';
-import {drawHero,face,ic,names} from './art.js?v=b2ba2709e64b';
+import {site} from './site.js?v=b787d2811cca';
+import {missionPanel} from './mission-panel.js?v=b787d2811cca';
+import {emblem} from './farm-art.js?v=b787d2811cca';
+import {reachesEggs} from './mystery-egg.js?v=b787d2811cca';
+import {preferences} from './preferences.js?v=b787d2811cca';
+import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=b787d2811cca';
+import {genders} from './player.js?v=b787d2811cca';
+import {purse} from './shop-numbers.js?v=b787d2811cca';
+import {offline} from './profile.js?v=b787d2811cca';
+import {places} from './places.js?v=b787d2811cca';
+import {levelProgress} from './experience.js?v=b787d2811cca';
+import {isOpen} from './journey.js?v=b787d2811cca';
+import {drawHero,face,ic,names} from './art.js?v=b787d2811cca';
 
 export function lobbyPanels(app){
  const {user,$,modal,playerName,resetMissions,save,fmt,esc,act,toast,tone,mix,cloud,openMode,refresh,close,panel}=app;
@@ -22,7 +22,7 @@ export function lobbyPanels(app){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js?v=b2ba2709e64b'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js?v=b787d2811cca'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  function quests(){
   resetMissions();panel('Nhiệm vụ hôm nay',missionPanel(user,act,ic),'quests')
@@ -50,7 +50,7 @@ export function lobbyPanels(app){
  }
  const canTopup=()=>!offline&&site.topup;
  function topup(){
-  if(canTopup())openMode(()=>import('./topup-shop.js?v=b2ba2709e64b'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
+  if(canTopup())openMode(()=>import('./topup-shop.js?v=b787d2811cca'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
  }
  // `n` times the rate of the shop, as many as the player asked for at once.
  function trade(n){

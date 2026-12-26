@@ -1,12 +1,12 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels} from './nest-data.js?v=b2ba2709e64b';
-import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=b2ba2709e64b';
-import {judge} from './nest-orders.js?v=b2ba2709e64b';
-import * as view from './nest-view.js?v=b2ba2709e64b';
-import {kindOf,lacks} from './nest-price.js?v=b2ba2709e64b';
-import {site} from './site.js?v=b2ba2709e64b';
-import {cover} from './nest-loading.js?v=b2ba2709e64b';
-import {modes} from './nest-page.js?v=b2ba2709e64b';
+import {items,levels} from './nest-data.js?v=b787d2811cca';
+import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=b787d2811cca';
+import {judge} from './nest-orders.js?v=b787d2811cca';
+import * as view from './nest-view.js?v=b787d2811cca';
+import {kindOf,lacks} from './nest-price.js?v=b787d2811cca';
+import {site} from './site.js?v=b787d2811cca';
+import {cover} from './nest-loading.js?v=b787d2811cca';
+import {modes} from './nest-page.js?v=b787d2811cca';
 
 export function nestTaps(app){
  const {

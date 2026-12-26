@@ -1,12 +1,12 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {items} from './nest-data.js?v=b2ba2709e64b';
-import {addItem,lotOf,placed,storey,wallHigh} from './nest-rules.js?v=b2ba2709e64b';
-import {inRoom,lent} from './nest-orders.js?v=b2ba2709e64b';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=b2ba2709e64b';
-import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=b2ba2709e64b';
-import * as view from './nest-view.js?v=b2ba2709e64b';
-import {demoOf,soundOf} from './nest-acts.js?v=b2ba2709e64b';
-import {isSpecial,spells} from './nest-spells.js?v=b2ba2709e64b';
+import {items} from './nest-data.js?v=b787d2811cca';
+import {addItem,lotOf,placed,storey,wallHigh} from './nest-rules.js?v=b787d2811cca';
+import {inRoom,lent} from './nest-orders.js?v=b787d2811cca';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=b787d2811cca';
+import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=b787d2811cca';
+import * as view from './nest-view.js?v=b787d2811cca';
+import {demoOf,soundOf} from './nest-acts.js?v=b787d2811cca';
+import {isSpecial,spells} from './nest-spells.js?v=b787d2811cca';
 
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,wide,mine,free,room,loose,keep,remember,done,pay,bar,side,hint,drawer,untry}=app;

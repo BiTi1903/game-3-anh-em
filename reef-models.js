@@ -1,11 +1,11 @@
-import {sculpted} from './sculpt.js?v=b2ba2709e64b';
-import {reefData} from './reef-data.js?v=b2ba2709e64b';
-import * as T from './three.module.min.js?v=b2ba2709e64b';
-import {schoolKey,preparedSchool} from './school-cache.js?v=b2ba2709e64b';
-import {group} from './models.js?v=b2ba2709e64b';
-import {species,fishGrade} from './aquarium.js?v=b2ba2709e64b';
-import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=b2ba2709e64b';
-import {giants,giantBody,giantParts} from './sea-giants.js?v=b2ba2709e64b';
+import {sculpted} from './sculpt.js?v=b787d2811cca';
+import {reefData} from './reef-data.js?v=b787d2811cca';
+import * as T from './three.module.min.js?v=b787d2811cca';
+import {schoolKey,preparedSchool} from './school-cache.js?v=b787d2811cca';
+import {group} from './models.js?v=b787d2811cca';
+import {species,fishGrade} from './aquarium.js?v=b787d2811cca';
+import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=b787d2811cca';
+import {giants,giantBody,giantParts} from './sea-giants.js?v=b787d2811cca';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){

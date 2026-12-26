@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=b2ba2709e64b';
+import {atelier} from './atelier.js?v=b787d2811cca';
 
 const {sin,cos,PI}=Math;
 const sides=[-1,1],ivory=0xfffaed,ink=0x292048;

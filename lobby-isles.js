@@ -1,12 +1,12 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=b2ba2709e64b';
-import {lifeStatus} from './life-status.js?v=b2ba2709e64b';
-import {drawIsles,islesPage} from './isles.js?v=b2ba2709e64b';
-import {glyph} from './scene-ui.js?v=b2ba2709e64b';
-import {updateMenu} from './site.js?v=b2ba2709e64b';
-import {offline,profileKey} from './profile.js?v=b2ba2709e64b';
-import {serverNow} from './clock.js?v=b2ba2709e64b';
-import {doorOf,featureOf} from './journey.js?v=b2ba2709e64b';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=b787d2811cca';
+import {lifeStatus} from './life-status.js?v=b787d2811cca';
+import {drawIsles,islesPage} from './isles.js?v=b787d2811cca';
+import {glyph} from './scene-ui.js?v=b787d2811cca';
+import {updateMenu} from './site.js?v=b787d2811cca';
+import {offline,profileKey} from './profile.js?v=b787d2811cca';
+import {serverNow} from './clock.js?v=b787d2811cca';
+import {doorOf,featureOf} from './journey.js?v=b787d2811cca';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
@@ -19,10 +19,10 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=b2ba2709e64b'):()=>import('./card-table.js?v=b2ba2709e64b'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=b787d2811cca'):()=>import('./card-table.js?v=b787d2811cca'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=b2ba2709e64b');
- const loadTank=()=>import('./fish.js?v=b2ba2709e64b');
+ const loadFarm=()=>import('./pet-farm.js?v=b787d2811cca');
+ const loadTank=()=>import('./fish.js?v=b787d2811cca');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,

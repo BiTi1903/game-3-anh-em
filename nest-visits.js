@@ -1,20 +1,25 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=b2ba2709e64b';
-import {decode} from './nest-rules.js?v=b2ba2709e64b';
-import * as view from './nest-view.js?v=b2ba2709e64b';
-import {openSky} from './nest-weather.js?v=b2ba2709e64b';
-import {neighbourhood} from './nest-neighbours.js?v=b2ba2709e64b';
-import {cover,sips} from './nest-loading.js?v=b2ba2709e64b';
+import {knownFriends,rememberFriend} from './known-friends.js?v=b787d2811cca';
+import {decode} from './nest-rules.js?v=b787d2811cca';
+import * as view from './nest-view.js?v=b787d2811cca';
+import {openSky} from './nest-weather.js?v=b787d2811cca';
+import {neighbourhood} from './nest-neighbours.js?v=b787d2811cca';
+import {offlineTime} from './plaza.js?v=b787d2811cca';
+import {cover,sips} from './nest-loading.js?v=b787d2811cca';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
  async function findFriends(){
-  if(offline||!visit){toast('Vào mạng để thăm nhà bạn nhé.');return}
-  openSheet('friends',view.neighbours(null));
-  try{const homes=await neighbours();if(ui.alive&&ui.sheetName==='friends')openSheet('friends',view.neighbours(homes))}
-  catch(e){if(ui.alive){shut();toast(e.message||'Chưa tìm được hàng xóm. Thử lại nhé.')}}
+  if(offline||!visit){toast('Vào mạng để xem bạn bè nhé.');return}
+  tone('friends');openSheet('friends',view.neighbours(null,ui.ctx.kind==='guest'));
+  try{const homes=await neighbours();if(ui.alive&&ui.sheetName==='friends')openSheet('friends',view.neighbours(homes,ui.ctx.kind==='guest'))}
+  catch(e){if(ui.alive){shut();toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}}
  }
- const neighbours=async q=>(await visit({garden:'homes',known:knownFriends(),q})).homes.map(h=>({id:h.id,name:esc(h.name)}));
+ // Whoever is online comes first, then homes visited before, then the rest.
+ async function neighbours(q){
+  const known=knownFriends(),{homes,now}=await visit({garden:'homes',all:true,known,q}),place=f=>f.level===0?99:known.includes(f.id)?known.indexOf(f.id):98;
+  return homes.map(f=>({...f,name:esc(f.name),seen:f.online?'Đang online':now?offlineTime(f.lastSeen,now):'',here:f.id===ui.ctx.id})).sort((a,b)=>!!b.online-!!a.online||place(a)-place(b))
+ }
  // Typing asks once the player pauses, and only the last answer is shown.
  let asking=0;
  function searchFriends(q){
@@ -22,7 +27,7 @@ export function nestVisits(app){
   setTimeout(async()=>{
    if(turn!==asking||!ui.alive)return;
    try{const homes=await neighbours(q),list=find('.nsNeighbours');if(turn===asking&&ui.alive&&list)list.innerHTML=view.friendRows(homes,q)}
-   catch(e){if(turn===asking&&ui.alive)toast(e.message||'Chưa tìm được hàng xóm. Thử lại nhé.')}
+   catch(e){if(turn===asking&&ui.alive)toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}
   },450)
  }
  async function callOn(id){

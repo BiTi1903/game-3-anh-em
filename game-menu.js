@@ -1,8 +1,8 @@
-import {symbol} from './symbols.js?v=b2ba2709e64b';
-import {turnMs} from './turn-clock.js?v=b2ba2709e64b';
-import {places} from './places.js?v=b2ba2709e64b';
-import {isNear,isOpen,openLevel} from './journey.js?v=b2ba2709e64b';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=b2ba2709e64b';
+import {symbol} from './symbols.js?v=b787d2811cca';
+import {turnMs} from './turn-clock.js?v=b787d2811cca';
+import {places} from './places.js?v=b787d2811cca';
+import {isNear,isOpen,openLevel} from './journey.js?v=b787d2811cca';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=b787d2811cca';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  house:'<path d="M5 13v11h18V13" fill="#fff3da"/><path d="M2 14 14 4l12 10" fill="#ee7a5f"/><path d="M11 24v-7h6v7" fill="#8a5a3c"/>',

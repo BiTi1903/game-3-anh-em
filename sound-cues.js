@@ -1,4 +1,4 @@
-import {known} from './sound-bank.js?v=b2ba2709e64b';
+import {known} from './sound-bank.js?v=b787d2811cca';
 // Which recording answers each action. Every button in the game shares one
 // sound, `tap`; a name that is not listed here is a button.
 //

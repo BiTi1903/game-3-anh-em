@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=b2ba2709e64b';
-import {colorReward} from './battle-rewards.js?v=b2ba2709e64b';
-import {money,decimal} from './format.js?v=b2ba2709e64b';
+import {numbers} from './numbers.js?v=b787d2811cca';
+import {colorReward} from './battle-rewards.js?v=b787d2811cca';
+import {money,decimal} from './format.js?v=b787d2811cca';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}
