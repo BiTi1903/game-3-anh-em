@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: nút Chạm thử hết bị cắt chữ (PR #81)
+
+- Điện thoại cầm ngang cỡ 844×390 nay hiện chữ ngắn trên năm nút của món đang xem thử, như màn ngang nhỏ hơn.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: sân vườn ban đêm bớt chói, pháo hoa trong khung hình (PR #80)
 
 - Bày nhiều đèn sát nhau ngoài sân thì mặt cỏ không còn cháy sáng gần trắng. Đèn trong nhà giữ nguyên. Sửa ở `lampPicture` của `nest-build.js`.
