@@ -92,8 +92,9 @@ export function cornerSpot(home,level){
  const free=([a,b])=>!home.items.some(it=>{const q=items[it.id];return !it.f&&q.kind!=='w'&&q.kind!=='c'&&Math.hypot(it.x-a,it.z-b)<1.05+Math.hypot(q.w,q.d)*it.s/220})&&![...at.walls.values()].some(w=>Math.hypot(w.x+(w.d?0:.5)-a,w.z+(w.d?.5:0)-b)<1.6)&&!at.tiles.has((Math.floor(a-Math.sign(a))+40)*100+Math.floor(b-Math.sign(b))+40);
  return [[x,z],[-x,z],[x,-z],[-x,-z]].find(free)||null
 }
-// Lanterns light the ground of a corner that has grown far enough.
-export const cornerLamp=(home,level,season,stage)=>{const at=season&&stage>2&&cornerSpot(home,level);return at?[{n:-1,id:'gardenlamp',f:0,x:at[0],y:0,z:at[1],r:0,s:130}]:[]};
+// Lanterns light the ground of a corner that has grown far enough, and the top of
+// its tree, which reaches the height of the second floor.
+export const cornerLamp=(home,level,season,stage)=>{const at=season&&stage>2&&cornerSpot(home,level);return at?home.floors.map((_,f)=>({n:-1-f,id:'gardenlamp',f,x:at[0],y:0,z:at[1],r:0,s:130})):[]};
 export function cornerMesh(home,level,season,stage,{paint,low}){
  const at=season&&builds[season]&&cornerSpot(home,level);if(!at)return null;
  const g=cornerShape(season,stage,low?.6:1),b=bodyOf(g,key=>key==='glass'?paint.glass:paint.solid,{plain:true});
