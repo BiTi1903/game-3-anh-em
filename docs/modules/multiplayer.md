@@ -13,6 +13,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 - `arenaLink` dùng WebSocket tới Durable Object `ArenaLive`. Mất kết nối thì quay về HTTP, nhịp do `roomCadence` quyết định. Khoảng 9 giây một lần vẫn ghi HTTP để D1 có bản mới.
 - Khung hình sau khung đầu bỏ ngoại hình cho nhẹ, `restoreRoster` ghép lại theo số ghế.
 - Bếp có đường riêng: di chuyển qua WebSocket, còn hàng, đơn và tiền luôn qua HTTP. Xem [kitchen.md](kitchen.md).
+- Tổ Ấm cũng dùng lớp `ArenaLive` nhưng ở đối tượng riêng `nest-street`, xem [nest.md](nest.md).
 
 ## Trả thưởng
 - Kết thúc trận, `settleBattle` cộng thưởng trong một giao dịch, mỗi trận một lần nhờ khóa của `match_points`. Trang nhận bằng `reconcile`.

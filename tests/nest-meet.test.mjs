@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {NestStreet,openNest} from '../worker/nest-live.js';
+import {issueSession,siteKey} from '../worker/access.js';
+import {publicId} from '../worker/kick.js';
+import {between,company} from '../public/nest-company.js';
+import {Group} from '../public/three.module.min.js';
+import {studio} from '../public/models.js';
+
+// A street with sockets that live in memory. `heard` is what a page was told.
+function street(t){
+ const list=[],{WebSocketPair,Response}=globalThis;
+ class Socket{
+  readyState=1;heard=[];
+  serializeAttachment(v){this.kept=structuredClone(v)}
+  deserializeAttachment(){return structuredClone(this.kept)}
+  send(text){this.heard.push(JSON.parse(text))}
+  close(code){this.readyState=2;this.code=code}
+ }
+ globalThis.WebSocketPair=class{constructor(){this[0]={};this[1]=new Socket()}};
+ globalThis.Response=class{constructor(body,o){this.status=o.status}};
+ t.after(()=>Object.assign(globalThis,{WebSocketPair,Response}));
+ const ctx={acceptWebSocket:ws=>list.push(ws),getWebSockets:()=>list.filter(ws=>ws.readyState<3)};
+ const o={ctx,nest:new NestStreet(ctx)};
+ o.join=(id,name=id)=>{
+  o.nest.open({headers:new Headers({'X-Nest-Guest':encodeURIComponent(JSON.stringify({id,name,hero:0,look:[1,2],pet:null}))})});
+  const ws=list.at(-1);return Object.assign(ws,{say:d=>o.nest.message(ws,JSON.stringify(d)),take:()=>ws.heard.splice(0)})
+ };
+ return o
+}
+const a='a'.repeat(10),b='b'.repeat(10),c='c'.repeat(10),stand=(x=0)=>[0,0,x,0,0,0];
+
+test('Players in one home see each other, and each reads the name of a home from their own side',t=>{
+ const s=street(t),ann=s.join(a,'Ân'),bo=s.join(b);
+ ann.say({at:'',by:[],p:stand(1)});assert.deepEqual(ann.take(),[]);
+ bo.say({at:a,by:[],p:stand(2)});
+ assert.deepEqual(ann.take().map(d=>d.in?[d.in.id,d.in.at,d.in.p[2]]:d),[[b,'',2],{seen:1}]);
+ assert.deepEqual(bo.take().map(d=>d.in?[d.in.name,d.in.at,d.in.p[2]]:d),[['Ân',a,1],{seen:1}]);
+ bo.say({p:stand(3)});assert.deepEqual(ann.take(),[{id:b,p:stand(3)}]);assert.deepEqual(bo.take(),[]);
+ bo.say({at:null,by:[]});assert.deepEqual(ann.take(),[{out:b},{seen:0}]);assert.deepEqual(bo.take(),[{out:a},{seen:0}])
+});
+
+test('Next door counts as in sight, a home further away does not, and a bridge changes only the home',t=>{
+ const s=street(t),ann=s.join(a),bo=s.join(b),cy=s.join(c);
+ ann.say({at:'',by:[b],p:stand()});bo.say({at:'',by:[a],p:stand()});cy.say({at:'',by:[],p:stand()});
+ assert.deepEqual(ann.take().map(d=>d.in?.at??d),[b,{seen:1}]);assert.deepEqual(cy.take(),[]);bo.take();
+ bo.say({at:a,by:[''],p:stand(9)});
+ assert.deepEqual(ann.take().map(d=>d.in&&[d.in.id,d.in.at,d.in.p[2]]),[[b,'',9]]);
+ // A closed page leaves everywhere at once.
+ bo.readyState=2;s.nest.close(bo);assert.deepEqual(ann.take(),[{out:b},{seen:0}])
+});
+
+test('One account stands in one place, also after the object has rested',t=>{
+ const s=street(t),ann=s.join(a),bo=s.join(b);ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});ann.take();
+ s.nest=new NestStreet(s.ctx);bo.say=d=>s.nest.message(bo,JSON.stringify(d));bo.say({p:stand(4)});assert.deepEqual(ann.take(),[{id:b,p:stand(4)}]);
+ const again=s.join(b);assert.equal(bo.code,4000);assert.deepEqual(ann.take(),[{out:b},{seen:0}]);
+ s.nest.close(bo);assert.deepEqual(ann.take(),[]);
+ s.nest.message(again,JSON.stringify({at:a,by:[],p:stand(5)}));assert.equal(ann.take()[0].in.p[2],5)
+});
+
+test('A pose that makes no sense and a flood of messages go no further',t=>{
+ const s=street(t),ann=s.join(a),bo=s.join(b);ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});ann.take();
+ for(const p of [[0,0,1,2,3],[0,0,999,0,0,0],[7,0,0,0,0,0],[0,0,'1',0,0,0],Array(40).fill(0),'x'])bo.say({p});
+ bo.say({p:stand(),it:['<b>',0,100,0,0]});assert.deepEqual(ann.take(),[]);
+ for(let i=0;i<200;i++)bo.say({p:stand(i/10)});assert.ok(ann.take().length<30);
+ s.nest.message(ann,'{');assert.equal(ann.code,1008)
+});
+
+test('Only a signed-in account gets in, and its name and clothes come from the save',async()=>{
+ const uid='d'.repeat(64),save={hero:1,look:'[1,2,3]',hatched:'[4,7]',awakened:'[7]',pets:1,name:'<Mây>'};
+ const DB={prepare:sql=>({bind:()=>({first:()=>sql.includes('game_settings')?{secret:'fixture'}:save})})};
+ const auth=await issueSession(await siteKey(DB),uid);let guest;
+ const env={DB,ARENAS:{getByName:name=>({fetch:(url,{headers})=>{guest={name,...JSON.parse(decodeURIComponent(headers['X-Nest-Guest']))};guest.room=name;return 'in'}})}};
+ const ask=p=>openNest(new Request('https://test.invalid',{headers:{'Sec-WebSocket-Protocol':p}}),env);
+ assert.equal((await ask('nest-v1')).status,401);assert.equal((await ask('nest-v1, s'+auth.slice(0,-1)+(auth.endsWith('0')?'1':'0'))).status,401);
+ assert.equal(await ask('nest-v1, s'+auth),'in');
+ assert.deepEqual([guest.room,guest.id,guest.name,guest.hero,guest.pet],['nest-street',await publicId(uid),'Mây',1,[7,10]]);assert.ok(guest.look.length>40)
+});
+
+test('Between two messages a player moves evenly and turns the short way',()=>{
+ const half=between([0,0,0,0,0,3],[0,0,2,0,4,-3],.5);assert.deepEqual(half.slice(0,5),[0,0,1,0,2]);assert.ok(Math.abs(Math.abs(half[5])-Math.PI)<1e-9);
+ // Another way to stand begins at once.
+ assert.deepEqual(between([0,0,0,0,0,0],[1,0,2,0,4,1],.5),[1,0,2,0,4,1]);
+ const busy=q=>[3,0,0,0,0,0,...q,...Array(16).fill(0)],turned=between(busy([0,0,0,1]),busy([0,0,0,-1]),.5);assert.ok(Math.abs(Math.hypot(...turned.slice(6,10))-1)<1e-9)
+});
+
+test('Somebody next door is dressed, walks over the bridge without a jump and leaves nothing behind',t=>{
+ const {document,Image}=globalThis,ctx=new Proxy({},{get:()=>()=>ctx});t.after(()=>Object.assign(globalThis,{document,Image}));
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};globalThis.Image=class{};
+ const world=new Group(),lane={list:[{id:b,x:30,dz:2}]},kit=studio({compact:true});
+ const crowd=company({world,extras:new Group(),low:true,cpu:true,paint:{},bodies:new Map(),lane,kit:()=>kit,home:()=>({items:[]}),shown:f=>f===0,repose(){},ridden(){},changed(){},parked(){}});
+ const run=n=>{for(let i=0;i<n;i++)crowd.frame(.05,i*.05)},at=()=>world.children[0].children[0].position;
+ crowd.settle('');crowd.show(true);crowd.enter({id:b,name:'Bo',hero:1,look:[],pet:null,at:b,p:stand(-20),it:null});run(30);
+ assert.ok(world.children[0].visible);assert.deepEqual([at().x,at().z],[10,2]);assert.deepEqual(crowd.guests(),[]);
+ // The same spot has other numbers in the home on this side.
+ crowd.enter({id:b,name:'Bo',hero:1,look:[],pet:null,at:'',p:[0,0,9,0,2,0],it:null});crowd.frame(.01,2);assert.ok(Math.abs(at().x-10)<.2);
+ run(10);assert.equal(at().x,9);assert.equal(crowd.guests().length,1);
+ // Upstairs is out of sight, and so is everybody while the owner builds.
+ crowd.move(b,[0,1,9,3,2,0]);run(3);assert.equal(world.children[0].visible,false);crowd.move(b,stand(9));run(3);assert.ok(world.children[0].visible);
+ crowd.show(false);assert.equal(world.children[0].visible,false);assert.deepEqual(crowd.guests(),[]);
+ crowd.leave(b);assert.equal(world.children.length,0)
+});

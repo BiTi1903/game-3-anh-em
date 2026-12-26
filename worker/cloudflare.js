@@ -8,6 +8,7 @@ import topup from '../drizzle/0009_topup.sql';
 import mail from '../drizzle/0011_game_mail.sql';
 import lobbyChat from '../drizzle/0010_lobby_chat.sql';
 import {openVoice} from './voice.js';
+import {openNest} from './nest-live.js';
 export {RoomVoice} from './voice.js';
 export {ArenaLive} from './live.js';
 import game from './index.js';
@@ -35,11 +36,12 @@ export default {
       if(page)return page
     }
     const voice=/^\/api\/voice\/(arena|kitchen|caro|pool|tienlen)\/([A-Z0-9]{6})$/.exec(path);
-    if (voice||/^\/api\/live\/[A-Z0-9]{6}$/.test(path)) {
+    if (voice||path==='/api/live/nest'||/^\/api\/live\/[A-Z0-9]{6}$/.test(path)) {
       const origin=request.headers.get('Origin');
       const local=url.hostname==='127.0.0.1'&&origin===url.origin;
       if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket'||!local&&origin!=='https://biti1903.github.io')
         return new Response(null,{status:403});
+      if(path==='/api/live/nest')return openNest(request,env);
       if(voice)return openVoice(request,env,voice[1],voice[2]);
       return env.ARENAS.getByName(path.slice(-6)).fetch(request)
     }

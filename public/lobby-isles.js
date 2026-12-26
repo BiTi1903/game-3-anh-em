@@ -4,7 +4,7 @@ import {lifeStatus} from './life-status.js';
 import {drawIsles,islesPage} from './isles.js';
 import {glyph} from './scene-ui.js';
 import {updateMenu} from './site.js';
-import {offline,profileKey} from './profile.js';
+import {offline,profileKey,roomHeaders} from './profile.js';
 import {serverNow} from './clock.js';
 import {doorOf,featureOf} from './journey.js';
 
@@ -72,7 +72,7 @@ export function lobbyIsles(app){
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))app.handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
-   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args)})}
+   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args),session:()=>roomHeaders('plaza')['X-Game-Session']})}
    catch(e){onBack();throw e}
   })
  }

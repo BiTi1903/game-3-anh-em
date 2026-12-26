@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: người chơi thấy nhau (PR #__)
+
+Trước đây Tổ Ấm chỉ tải ngôi nhà của bạn bè, chưa từng gửi vị trí người chơi, nên hai người cùng một nhà cũng không thấy nhau.
+
+- Ở cùng nhà hoặc đứng ở hai nhà cạnh nhau đều thấy nhân vật của nhau, có tên trên đầu và một Pet đi theo.
+- Thấy cả lúc bạn đi, lên tầng, ngồi, nằm, lái xe, chơi đồ ngoài sân và đi qua cầu.
+- Có người sang nhà thì hiện lời báo. Ai vào sau tự đứng tránh sang bên.
+- Khi có từ 12 nhà trở xuống, mọi người dùng chung một dãy nhà, nên nhà bên cạnh của người này cũng là nhà bên cạnh của người kia.
+- Phòng đơn khách vẫn là chỗ riêng. Không đổi luật, giá, thưởng hay bản lưu.
+
+Đã kiểm tra trên máy ảo với máy chủ Cloudflare chạy cục bộ: hai và ba tài khoản cùng lúc, đi qua cầu, xe, xích đu, giường, ghế, mất mạng rồi nối lại, cùng tài khoản trên hai máy. Chưa kiểm tra: điện thoại thật, mạng di động, trên 3 người cùng lúc. Trên máy yếu vẽ bằng CPU thì không có tên trên đầu và chỉ thấy tối đa 2 người.
+
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 
 Bước tám, cũng là tệp lớn cuối cùng trong bản đánh giá mã nguồn.

@@ -151,7 +151,7 @@ async function requestHost(sql,friend,now){
 // The homes of Tổ Ấm. A guest sees the layout, the stars of the pieces, the hour
 // and the score, and nothing else of the owner's save.
 async function homeVisit(db,d,uid){
- if(d.garden==='homes')return answer({homes:(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name})=>({id,name}))});
+ if(d.garden==='homes')return answer({homes:(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name})=>({id,name})),me:await publicId(uid)});
  const [owner]=await accountsOf(db,[d.target]);
  const saved=owner&&owner!==uid&&await db.prepare("SELECT json_extract(data,'$.nest') AS nest,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(owner).first();
  const state=nestState(JSON.parse(saved?.nest||'null'));

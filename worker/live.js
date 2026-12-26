@@ -1,14 +1,17 @@
 import {openKitchenStream,relay,notifyExit} from './kitchen-live.js';
+import {NestStreet} from './nest-live.js';
 import {liveFrame,readSeat} from './index.js';
 
 const awayTime=90000;
 // A room keeps only transient movement in memory. The D1 row remains the
 // authority for seats, the round number, checkpoints and final results.
 export class ArenaLive {
- constructor(ctx,env){this.ctx=ctx;this.db=env.DB;this.seen=new Map();this.away=new Map()}
+ constructor(ctx,env){this.ctx=ctx;this.db=env.DB;this.seen=new Map();this.away=new Map();this.nest=new NestStreet(ctx)}
  async fetch(request){
   const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(p=>p.trim());
-  const code=new URL(request.url).pathname.split('/').pop();
+  const path=new URL(request.url).pathname,code=path.split('/').pop();
+  // Only openNest asks for this path. A page can reach nothing but /api/live/CODE.
+  if(path==='/nest')return this.nest.open(request);
   if(protocols[0]==='kitchen-v1')return openKitchenStream(this.ctx,this.db,code,protocols[1]);
   const auth=/^p([0-3])r(\d{1,10})t([a-f0-9-]{36})$/.exec(protocols[1]);
   if(protocols[0]!=='arena-v1'||!auth)return new Response(null,{status:403});
@@ -42,6 +45,7 @@ export class ArenaLive {
  }
  webSocketMessage(ws,message){
   const meta=ws.deserializeAttachment();
+  if(meta?.nest)return this.nest.message(ws,message);
   if(meta?.kitchen)return relay(this.ctx,this.db,ws,meta,message);
   // After hibernation require a fresh, authenticated handshake.
   if(!this.row||typeof message!=='string'||message.length>40000)return ws.close(1008,'resync');
@@ -64,8 +68,9 @@ export class ArenaLive {
  }
  webSocketClose(ws,code){
   const meta=ws.deserializeAttachment();
-  if(meta?.kitchen)notifyExit(this.ctx,ws);
+  if(meta?.nest)this.nest.close(ws);
+  else if(meta?.kitchen)notifyExit(this.ctx,ws);
   else if(code===4001&&meta?.me)this.away.set(meta.me,{at:Date.now(),round:meta.round});
   ws.close(code===1000?1000:1001,'bye')}
- webSocketError(ws){ws.close(1011,'reconnect')}
+ webSocketError(ws){if(ws.deserializeAttachment()?.nest)this.nest.close(ws);ws.close(1011,'reconnect')}
 }
