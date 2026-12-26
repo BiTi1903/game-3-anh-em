@@ -1,12 +1,12 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=7392986db649';
-import {lotOf} from './nest-rules.js?v=7392986db649';
-import {judge,newJobs} from './nest-orders.js?v=7392986db649';
-import * as view from './nest-view.js?v=7392986db649';
-import {icon,money} from './nest-view.js?v=7392986db649';
-import {nestScene} from './nest-scene.js?v=7392986db649';
-import {outingHTML,outings} from './nest-outing.js?v=7392986db649';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=7392986db649';
+import {items,levels} from './nest-data.js?v=6608d1d91440';
+import {lotOf} from './nest-rules.js?v=6608d1d91440';
+import {judge,newJobs} from './nest-orders.js?v=6608d1d91440';
+import * as view from './nest-view.js?v=6608d1d91440';
+import {icon,money} from './nest-view.js?v=6608d1d91440';
+import {nestScene} from './nest-scene.js?v=6608d1d91440';
+import {outingHTML,outings} from './nest-outing.js?v=6608d1d91440';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=6608d1d91440';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -75,12 +75,15 @@ export function nestPage(app){
  }
  function side(){
   const lot=lotOf(ui.level),v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
-  // With a piece in hand only two ways to look stay out. The rest folds away.
+  // Keep the floor switch handy. Fold the camera controls while building.
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   rest=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
+   floor=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):''),viewsMenu=b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
-  fill(find('.nsSide'),ui.held?turns+b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"')+(ui.open?rest:''):rest+turns)
+  const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
+  const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
+   ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
+  fill(find('.nsSide'),buttons)
  }
  function dock(){
   const list=ui.ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ui.ctx.job.build):modes,fresh=mine()&&newJobs(ui.state).length>0;
@@ -97,6 +100,7 @@ export function nestPage(app){
   if(!ui.alive||!ui.scene)return;
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
   ui.scene.inset(ui.shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  if(ui.closeUp)app.fitHeld();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()
  }
  const sizeNote=t=>{const el=find('.nsHint');el.dataset.stay='';if(t){clearTimeout(ui.hush);el.hidden=false;el.textContent=t}else el.hidden=true};

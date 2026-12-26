@@ -1,5 +1,5 @@
-import {table} from './numbers.js?v=7392986db649';
-// Kho báu of Tổ Ấm: ten collections of eight rare pieces. A collection opens
+import {table} from './numbers.js?v=6608d1d91440';
+// Kho báu of Tổ Ấm: collections of eight rare pieces. A collection opens
 // with the home level. Its pieces open one after another: a piece can be bought
 // when the piece before it is owned and its own goal is met. The last piece is
 // a gift for whoever owns the other seven. Never rename an id, and append only.
@@ -12,7 +12,7 @@ export const goals={
 // id, name, style, home level, colours of the banner, words, goals of the first
 // seven pieces, then the pieces: id | name | width | depth | height | gold |
 // comfort | place | kinds | more. The columns are those of nest-data.js.
-const set=(id,name,style,level,ink,say,steps,rows)=>({id,name,style,level,ink,say,steps:steps.map(([goal,need])=>({goal,need})),rows,ids:rows.trim().split('\n').map(r=>r.split('|')[0])});
+const set=(id,name,style,level,ink,say,steps,rows,grade)=>({id,name,grade,style,level,ink,say,steps:steps.map(([goal,need])=>({goal,need})),rows,ids:rows.trim().split('\n').map(r=>r.split('|')[0])});
 export const sets=[
  set('ngot','Xứ sở kẹo','keo',2,['#ffd9e6','#ff86ac'],'Bánh kẹo to bằng cái nhà, đoàn tàu chạy vòng quanh.',[['kinds',52],['stars',8],['kinds',66],['gleam',2],['full',4],['stars',18],['kinds',82]],`
 kstool|Ghế đôn macaron|.5|.5|.42|600|30|f|seat|q.42
@@ -103,9 +103,27 @@ hchand|Đèn chùm mặt trời|1.35|1.35|1.35|10000|125|c|light|l.7
 hbed|Giường thiên thần|2.6|2.6|2.9|12500|150|f|bed,light|b.6,l1.4
 hpeacock|Chim công ngọc|2.55|1.1|2|15000|175|f|pet,art,light|l1
 hphoenix|Phượng hoàng lửa|3.4|1.6|2.3|20000|210|f|pet,fire,light|l1.5
-hpalace|Cung điện lơ lửng|4.1|3.8|3.95|26000|320|f|art,light|l1.8`)
+hpalace|Cung điện lơ lửng|4.1|3.8|3.95|26000|320|f|art,light|l1.8`),
+ set('lien','Liên Hoa Lưu Ly','lien',11,['#d6fff1','#169984'],'Đài sen hồng, chuông ngọc và lầu sen trên mặt hồ.',[['kinds',170],['skins',36],['full',26],['hero',41],['gleam',48],['guard',74],['stars',96]],`
+jlotus|Đèn sen ngậm ngọc|1.1|1.1|.92|7500|105|f|art,light|l.62
+jseat|Ghế cánh sen|1.3|1.25|1.12|8800|120|f|seat|q.51
+jbell|Chuông gió lưu ly|1.05|1.05|1.55|10500|138|c|art,light|l.75
+jmirror|Gương hồ ngọc|1.55|.65|2.12|13000|160|f|art,light|l1.4
+jspring|Suối sen đôi|2.25|2.25|1.85|15500|185|f|art,light|l1.2
+jbridge|Cầu sen trăng|2.9|1.6|1.55|19000|215|f|art,light|l1.15
+jgate|Cổng ngọc như ý|3.2|1.08|3.3|24000|255|f|art,light|l2.6
+jpagoda|Lầu sen lưu ly|3.8|3.8|4.1|30000|380|f|art,light|l2.2`,'Huyền thoại'),
+ set('tinhvan','Đền Tinh Tú','tinhvan',13,['#e5deff','#472289'],'Những hành tinh xoay quanh một ngôi đền lơ lửng giữa các vì sao.',[['kinds',190],['full',30],['hero',44],['skins',42],['guard',78],['gleam',55],['stars',108]],`
+zxgem|Lõi sao băng|1|1|1.45|9000|125|f|art,light|l1
+zxmoon|Đèn trăng khuyết|1.5|1.35|1.68|11000|145|c|light|l.77
+zxdesk|Bàn chòm sao|1.8|1.8|.85|13500|165|f|table,light|l.62
+zxscope|Kính ngắm ngân hà|1.6|1.7|2|16000|190|f|art,light|l1.6
+zxsolar|Thiên cầu vạn sắc|2|2|2.45|19500|220|f|art,light|l1.5
+zxthrone|Ngai sao Bắc Đẩu|2|1.5|2.6|24000|255|f|seat,light|q.59,l1.9
+zxportal|Cổng xoáy tinh vân|3.5|1.45|3.62|30000|300|f|art,light|l1.8
+zxtemple|Thần điện tinh tú|4.2|4.2|4.45|40000|460|f|art,light|l2.4`,'Thần thoại')
 ];
 export const setIds=sets.map(q=>q.id);
 table('nest.sets',{area:'nest',title:'Kho báu · Bộ sưu tập',name:q=>q.name},sets,{
- level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:10}],...Object.fromEntries(Array.from({length:7},(_,i)=>['steps.'+i+'.need',[(q)=>'Món '+(i+1)+' · '+goals[q.steps[i].goal].replace('{n}','…'),{min:0}]]))
+ level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:15}],...Object.fromEntries(Array.from({length:7},(_,i)=>['steps.'+i+'.need',[(q)=>'Món '+(i+1)+' · '+goals[q.steps[i].goal].replace('{n}','…'),{min:0}]]))
 });

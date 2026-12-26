@@ -1,16 +1,16 @@
 // What to do next: the way up the clouds, garden points and missions.
-import {button,span} from './farm-controls.js?v=7392986db649';
-import {holdNote} from './pet-care.js?v=7392986db649';
-import {serverNow} from './clock.js?v=7392986db649';
-import {amount as resource} from './resources.js?v=7392986db649';
+import {button,span} from './farm-controls.js?v=6608d1d91440';
+import {holdNote} from './pet-care.js?v=6608d1d91440';
+import {serverNow} from './clock.js?v=6608d1d91440';
+import {amount as resource} from './resources.js?v=6608d1d91440';
 import {
  crops,floors,gardenLevels,gardenRank,gates,habitats,helping,helpsLeft,homeFor,jobTarget,larder,needsBoth,pendingTasks,points,pointsLeft,pointsText,
  tasks,tiers
-} from './farm.js?v=7392986db649';
-import {places} from './places.js?v=7392986db649';
-import {paced} from './journey.js?v=7392986db649';
-import {art,farmIcon} from './farm-art.js?v=7392986db649';
-import {progress,sortedSeeds} from './farm-shared.js?v=7392986db649';
+} from './farm.js?v=6608d1d91440';
+import {places} from './places.js?v=6608d1d91440';
+import {paced} from './journey.js?v=6608d1d91440';
+import {art,farmIcon} from './farm-art.js?v=6608d1d91440';
+import {progress,sortedSeeds} from './farm-shared.js?v=6608d1d91440';
 
 export function farmGoals(app){
  const {ui,user,$,popup,openTank,open,hasTrip,unlocked,notice,dialog,persistGuide,library}=app;

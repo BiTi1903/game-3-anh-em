@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=7392986db649';
-import {covers,edge,footprint,storey,wallHigh} from './nest-rules.js?v=7392986db649';
+import {items} from './nest-data.js?v=6608d1d91440';
+import {covers,edge,footprint,lean,storey,wallHigh} from './nest-rules.js?v=6608d1d91440';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -42,7 +42,7 @@ export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
 
 // lot(): the land · open(): is the house seen with its roof · back(p,yaw,pitch,dist):
 // see room() · still(): somebody who wants no movement of its own.
-export function nestCamera({camera,lot,open,back,still=()=>false,time=()=>performance.now()}){
+export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
@@ -51,16 +51,45 @@ export function nestCamera({camera,lot,open,back,still=()=>false,time=()=>perfor
  // How far away the camera stands to see so much ground in the free part of the picture.
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
  const overview=(k=1)=>{const l=lot();return fits(l.w+1,l.d*.85+5)*k};
- const bounds=()=>{const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+2]}};
+ // Keep the editing limits on the player's plot. While walking, let the whole
+ // street fit at any bearing, with room above the roofs and in front of the lens.
+ const panorama=lots=>{
+  const w=lots.x[1]-lots.x[0],d=lots.z[1]-lots.z[0],a=Math.abs(Math.cos(goal.yaw)),b=Math.abs(Math.sin(goal.yaw));
+  return fits(w*a+d*b+4,w*b+d*a+12)+.5*(w*b+d*a)+7
+ };
+ const bounds=()=>{const lots=street();if(lots)return lots;const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+2]}};
  function limit(){
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
   // A little further than the edge, and it comes back by itself: see step().
   const b=bounds(),soft=held?1.6:0;for(const k of ['x','z'])goal[k]=clamp(goal[k],b[k][0]-soft,b[k][1]+soft);
-  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12)))
+  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12),street()?panorama(b):0))
+ }
+ // Fit every corner of the tilted box in the visible area, including the corners
+ // closer to the lens. Use the final drawer dimensions, not the previous frame.
+ function framePiece(it,base,w,h,inset,keepAngle=false){
+  const q=items[it.id],k=it.s/200,a=it.r*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+  const {t,x,y,z}=lean(it),ct=Math.cos(t),st=Math.sin(t),half=q.h*k;
+  const wall=q.kind==='w',flat=q.kind==='r';
+  if(!keepAngle){
+   goal.pitch=wall?.32:flat?1.23:q.kind==='c'?.43:.56;
+   if(wall||flat||q.kind==='f')goal.yaw+=turn(a+(wall||flat?0:.42)-goal.yaw)
+  }
+  goal.x=it.x+x-half*st*ca;goal.z=it.z+z+half*st*sa;goal.y=base+it.y+y+half*ct;
+  const c=Math.cos(goal.yaw-a),s=Math.sin(goal.yaw-a),up=Math.sin(goal.pitch),out=Math.cos(goal.pitch);
+  const scale=Math.tan(lenses.land[w<h?1:0]*Math.PI/360)/h;
+  const across=Math.max(96,w-inset.left-inset.right)*scale*.76,high=Math.max(90,h-inset.top-inset.bottom)*scale*.74;
+  let dist=4;
+  for(const dx of [-q.w*k,q.w*k])for(const dy of [-half,half])for(const dz of [-q.d*k,q.d*k]){
+   const u=dx*ct-dy*st,v=dx*st+dy*ct,front=u*s+dz*c,depth=front*out+v*up;
+   dist=Math.max(dist,depth+Math.abs(u*c-dz*s)/across,depth+Math.abs(v*out-front*up)/high)
+  }
+  goal.dist=dist;glide=null;limit()
  }
  function pose(){
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
+  const far=d>100?Math.ceil((d+180)/100)*100:190;
+  if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
   if(mode==='first'){
    camera.position.set(eye.x,eye.y,eye.z);
    camera.lookAt(eye.x-Math.sin(eye.yaw)*c,eye.y-Math.sin(p),eye.z-Math.cos(eye.yaw)*c);return
@@ -123,6 +152,12 @@ export function nestCamera({camera,lot,open,back,still=()=>false,time=()=>perfor
   if(goal.pitch<1.4)goal.pitch+=slope(goal.dist)-slope(was);
   limit();const b=under(goal,see,to.x,to.y),edges=bounds();
   for(const k of ['x','z']){const by=a[k]-b[k],out=by>0?goal[k]-edges[k][1]:edges[k][0]-goal[k];goal[k]+=out>0?by*Math.max(0,1-out/1.6)*.5:by}
+  // Pinching all the way out also returns an off-centre view to the street.
+  if(scale>1&&street()){
+   const a=clamp((goal.dist/panorama(edges)-.74)/.26,0,1);
+   for(const k of ['x','z'])goal[k]+=((edges[k][0]+edges[k][1])*.5-goal[k])*a;
+   if(a>0)goal.pitch=Math.max(goal.pitch,1.05*a)
+  }
   limit();mark()
  }
  // ---- The player -------------------------------------------------------------
@@ -164,7 +199,7 @@ export function nestCamera({camera,lot,open,back,still=()=>false,time=()=>perfor
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,limit,resize,settle,step,show,hold,orbit,drag,fits,overview,
+  eye,goal,pose,moving,limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

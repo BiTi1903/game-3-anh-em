@@ -1,17 +1,17 @@
 // Pet actions: meals, games, mastery, trips, eggs and hatching.
-import {crops,gates} from './farm-catalog.js?v=7392986db649';
-import {outing} from './island-games.js?v=7392986db649';
-import {petDiet,traits,eggs,petSkill} from './pet-traits.js?v=7392986db649';
-import {eggsLeft,unmet,mystery,giftTaken,giftReady,rollEgg} from './mystery-egg.js?v=7392986db649';
-import {aquarium} from './aquarium.js?v=7392986db649';
-import {levels,friendship,routes,mastery} from './farm-numbers.js?v=7392986db649';
-import {petHunger,hourMs,away,petStage,petMeal,mealGain,fillPet,evolutionFoodCost,petMeals,awakenCost,awakenCrops,homeFor,petUpgrade,petPace} from './farm-rules-pets.js?v=7392986db649';
-import {routeSeconds,routeStars} from './farm-rules-isles.js?v=7392986db649';
-import {gilding,canGild,canBreed} from './farm-rules-hatch.js?v=7392986db649';
-import {storePrize} from './farm-rules-store.js?v=7392986db649';
-import {farmDay} from './farm-rules-day.js?v=7392986db649';
-import {mysteryBox} from './farm-save.js?v=7392986db649';
-import {owns,spend,record} from './farm-step-shared.js?v=7392986db649';
+import {crops,gates} from './farm-catalog.js?v=6608d1d91440';
+import {outing} from './island-games.js?v=6608d1d91440';
+import {petDiet,traits,eggs,petSkill} from './pet-traits.js?v=6608d1d91440';
+import {eggsLeft,unmet,mystery,giftTaken,giftReady,rollEgg} from './mystery-egg.js?v=6608d1d91440';
+import {aquarium} from './aquarium.js?v=6608d1d91440';
+import {levels,friendship,routes,mastery} from './farm-numbers.js?v=6608d1d91440';
+import {petHunger,hourMs,away,petStage,petMeal,mealGain,fillPet,evolutionFoodCost,petMeals,awakenCost,awakenCrops,homeFor,petUpgrade,petPace} from './farm-rules-pets.js?v=6608d1d91440';
+import {routeSeconds,routeStars} from './farm-rules-isles.js?v=6608d1d91440';
+import {gilding,canGild,canBreed} from './farm-rules-hatch.js?v=6608d1d91440';
+import {storePrize} from './farm-rules-store.js?v=6608d1d91440';
+import {farmDay} from './farm-rules-day.js?v=6608d1d91440';
+import {mysteryBox} from './farm-save.js?v=6608d1d91440';
+import {owns,spend,record} from './farm-step-shared.js?v=6608d1d91440';
 
 function welcome(step,{pet,parents},relic){
  const {farm,now,random}=step;

@@ -1,18 +1,20 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=7392986db649';
-import {petNames} from './pet-names.js?v=7392986db649';
-import {nestPay} from './nest-data.js?v=7392986db649';
-import {trouble} from './nest-hands.js?v=7392986db649';
-import * as view from './nest-view.js?v=7392986db649';
-import {money} from './nest-view.js?v=7392986db649';
-import {plays,spells} from './nest-spells.js?v=7392986db649';
-import {partOf} from './nest-weather.js?v=7392986db649';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=7392986db649';
+import {gameDate} from './clock.js?v=6608d1d91440';
+import {petNames} from './pet-names.js?v=6608d1d91440';
+import {nestPay} from './nest-data.js?v=6608d1d91440';
+import {trouble} from './nest-hands.js?v=6608d1d91440';
+import * as view from './nest-view.js?v=6608d1d91440';
+import {money} from './nest-view.js?v=6608d1d91440';
+import {plays,spells} from './nest-spells.js?v=6608d1d91440';
+import {partOf} from './nest-weather.js?v=6608d1d91440';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=6608d1d91440';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
  const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
- const played=(what,it=ui.scene.playing?.it)=>{const sound=what==='cast'?spells[it.id].sound:what==='bump'?sounds.bump:plays[it?.id]?.sound||sounds[it?.id]||sounds[what];if(sound&&!ui.sheetName)tone(sound)};
+ const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
+  if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
+  if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?spells[it.id].sound:what==='bump'?sounds.bump:plays[it?.id]?.sound||sounds[it?.id]||sounds[what];if(sound&&!ui.sheetName)tone(sound)};
  // One touch of a special piece: the player goes there, reaches out, and it answers.
  const castOn=it=>{ui.outing.cut();ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound))};
  // The sky has changed by itself, or thunder follows its light.

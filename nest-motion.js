@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=7392986db649';
+import * as T from './three.module.min.js?v=6608d1d91440';
 // Pieces that move and shine. A model lists its moving parts and its lights;
 // here they become meshes that turn, float or swing around their own point.
 const turn=new T.Matrix4(),shift=new T.Matrix4(),axes={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)},spot=new T.Vector3();
@@ -14,12 +14,13 @@ const wrap=v=>v-Math.floor(v);
 // The last ones answer a touch: `trip.open` goes from 0 to 1 and back.
 // lid: how far a lid or a petal turns · lift: how high something rises
 // grow: how small it is before · when: which part of the opening moves it
-const parked={run:0,rev:0,gait:0},opens=m=>!!(m.lid||m.lift||m.grow!==undefined),driven=m=>!!(m.roll||m.engine||m.stride||m.swing||m.play)||opens(m)&&!m.spin&&!m.bob&&!m.ride&&!m.sway;
+const parked={run:0,rev:0,gait:0},opens=m=>!!(m.lid||m.lift||m.grow!==undefined),driven=m=>!!(m.water||m.roll||m.engine||m.stride||m.swing||m.play)||opens(m)&&!m.spin&&!m.bob&&!m.ride&&!m.sway;
 const share=(open,[a,b]=[0,1])=>{const u=Math.min(1,Math.max(0,(open-a)/(b-a)));return u*u*(3-2*u)};
 export function pose(out,{base,move},t,trip=parked){
  const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0,roll=0,engine=0,stride=0,swing=0,play=0,lid=0,lift=0,grow,when}=move,far=trip.open?share(trip.open,when):0,
   a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0)+trip.run*roll+trip.rev*engine+Math.sin(trip.run*3.4)*stride*.55*trip.gait+Math.sin(trip.rev*.5)*swing+Math.sin(trip.rev*rate)*play*trip.gait+lid*far;
  let x=0,y=(bob?Math.sin(t*(move.beat||rate)+phase)*bob:0)+lift*far,z=0,s=(pulse?1+Math.sin(t*rate+phase)*pulse:1)*(grow===undefined?1:grow+(1-grow)*far);
+ if(move.water)s*=Math.max(.0001,trip.gait||0);
  if(rise){const u=wrap(t*rate+phase);y+=u*rise;s*=Math.sin(Math.PI*Math.min(1,u*1.05+.02))}
  out.copy(base);
  if(ride){spot.set(...ride).applyAxisAngle(axes[axis],a);x+=spot.x;y+=spot.y;z+=spot.z}

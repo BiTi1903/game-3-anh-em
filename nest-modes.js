@@ -1,18 +1,18 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=7392986db649';
-import {evolution} from './player.js?v=7392986db649';
+import {equippedPet,companionSpot} from './nest-companions.js?v=6608d1d91440';
+import {evolution} from './player.js?v=6608d1d91440';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=7392986db649';
-import * as view from './nest-view.js?v=7392986db649';
-import {rides} from './nest-play.js?v=7392986db649';
-import {openSky} from './nest-weather.js?v=7392986db649';
-import {sips} from './nest-loading.js?v=7392986db649';
-import {mend} from './nest-rows.js?v=7392986db649';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=6608d1d91440';
+import * as view from './nest-view.js?v=6608d1d91440';
+import {rides} from './nest-play.js?v=6608d1d91440';
+import {openSky} from './nest-weather.js?v=6608d1d91440';
+import {sips} from './nest-loading.js?v=6608d1d91440';
+import {mend} from './nest-rows.js?v=6608d1d91440';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
-  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';box.dataset.mode=ui.mode;
+  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
@@ -31,6 +31,7 @@ export function nestModes(app){
   hint(live?'walk':ui.mode==='deco'?'deco':ui.mode==='build'?ui.tool:paints()+':'+scope[paints()]);
   dock();bar();drawer();app.visitor();if(live)app.nextDoor();
   // Walls are painted from closer by, once the drawer has taken its place.
+  if(ui.mode==='build'&&from!=='build'&&from!=='walk')ui.scene.frameAll({pitch:1.05,k:.86});
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
  }
  const equipped=()=>equippedPet(user.look,user.farm?.hatched);

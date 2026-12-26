@@ -1,7 +1,8 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=7392986db649';
-import {money} from './format.js?v=7392986db649';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=7392986db649';
-import {canCast} from './nest-spells.js?v=7392986db649';
+import {items,styles,rooms,cosy} from './nest-data.js?v=6608d1d91440';
+import {money} from './format.js?v=6608d1d91440';
+import {capacity} from './nest-seats.js?v=6608d1d91440';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=6608d1d91440';
+import {canCast} from './nest-spells.js?v=6608d1d91440';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
@@ -29,6 +30,8 @@ export function effectsOf(it,{now,then,moves}){
  if(canRide(it.id))out.push(['wheel',rides[it.id].fly?'Lái bay trên mái nhà':verbOf(it.id)+' quanh sân']);
  else if(canAct(it.id))out.push(['play',verbOf(it.id)]);
  else if(canCast(it.id))out.push(['star','Chạm để '+verbOf(it.id).replace(/^./,c=>c.toLowerCase())]);
+ const n=capacity(it.id);
+ if(n>1)out.push(['sofa',it.id==='bunk'?'2 tầng · 1 người mỗi tầng':n+' chỗ'+(canRide(it.id)?' gồm cả người lái':'')]);
  if(q.lamp)out.push(['sang','Sáng khi trời tối']);
  if(q.lie&&!canAct(it.id))out.push(['sofa','Nằm nghỉ được']);else if(q.seat&&!canAct(it.id)&&!canRide(it.id)&&!canCast(it.id))out.push(['sofa','Ngồi được']);
  if(q.tags.includes('music'))out.push(['music','Phát nhạc']);

@@ -1,15 +1,18 @@
-import {numbers,table,derive} from './numbers.js?v=7392986db649';
-import {sets} from './nest-treasure.js?v=7392986db649';
-import {special} from './nest-special.js?v=7392986db649';
-import {purse} from './shop-numbers.js?v=7392986db649';
-import {vipJobs,ruleNames} from './nest-vip.js?v=7392986db649';
-export {nestPay} from './nest-pay.js?v=7392986db649';
+import {numbers,table,derive} from './numbers.js?v=6608d1d91440';
+import {sets} from './nest-treasure.js?v=6608d1d91440';
+import {special} from './nest-special.js?v=6608d1d91440';
+import {purse} from './shop-numbers.js?v=6608d1d91440';
+import {vipJobs,ruleNames} from './nest-vip.js?v=6608d1d91440';
+export {nestPay} from './nest-pay.js?v=6608d1d91440';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
 const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
  lotus:[1200,'Sen Ngọc',{unit:'vàng',min:1}],solar:[3200,'Nhật Thực',{unit:'vàng',min:1}],
- prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}]
+ prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}],
+ ray:[650,'Trụ Ánh Sáng',{unit:'vàng',min:1}],sakura:[1900,'Mưa Hoa Đào',{unit:'vàng',min:1}],
+ frost:[2700,'Băng Tinh',{unit:'vàng',min:1}],rune:[35,'Thánh Trận',{unit:'kim cương',min:1}],
+ aurora:[48,'Cực Quang',{unit:'kim cương',min:1}]
 });
 export const bridges={
  wood:{name:'Gỗ đèn lồng',half:1.15},
@@ -24,7 +27,12 @@ export const portals={
  lotus:{name:'Sen Ngọc',get price(){return prices.lotus}},
  solar:{name:'Nhật Thực',get price(){return prices.solar}},
  prism:{name:'Cánh Pha Lê',get gems(){return prices.prism}},
- nova:{name:'Thiên Hà',get gems(){return prices.nova}}
+ nova:{name:'Thiên Hà',get gems(){return prices.nova}},
+ ray:{name:'Trụ Ánh Sáng',get price(){return prices.ray}},
+ sakura:{name:'Mưa Hoa Đào',get price(){return prices.sakura}},
+ frost:{name:'Băng Tinh',get price(){return prices.frost}},
+ rune:{name:'Thánh Trận',get gems(){return prices.rune}},
+ aurora:{name:'Cực Quang',get gems(){return prices.aurora}}
 };
 
 export const cats=[
@@ -32,7 +40,7 @@ export const cats=[
  ['khach','Phòng khách'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
  ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Góc Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
-export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ'};
+export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',lien:'Lưu ly',tinhvan:'Tinh tú'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".
@@ -243,7 +251,7 @@ rock|Hòn non bộ|vuon|1.1|.8|.8|150|7|2|f|viet|art|
 mailbox|Thùng thư|vuon|.35|.4|1.15|60|4|1|f|keo|store|
 bicycle|Xe đạp|xe|.55|1.6|1|230|10|2|f|hien|play|
 car|Xe hơi mini|xe|1.4|2.5|1.35|3000|64|9|f|keo|play|
-slide|Cầu trượt|vuon|.9|2.2|1.6|460|16|3|f|keo|play|
+slide|Cầu trượt|vuon|.9|2.2|2.36|460|16|3|f|keo|play|
 trampoline|Bạt nhún|vuon|2|2|.7|620|20|4|f|keo|play|
 sandbox|Hố cát|vuon|1.6|1.6|.3|180|8|2|f|keo|play|
 hoop|Cột bóng rổ|vuon|1.1|.9|2.6|350|12|3|f|hien|play|
