@@ -1,13 +1,13 @@
-import {knownFriends} from './known-friends.js?v=6608d1d91440';
-import {chatFeed,fitChat} from './chat-panel.js?v=6608d1d91440';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=6608d1d91440';
-import {voiceChat} from './voice.js?v=6608d1d91440';
-import {roomInvites,visibleChat} from './room-invites.js?v=6608d1d91440';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=6608d1d91440';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=6608d1d91440';
-import {glyph} from './scene-ui.js?v=6608d1d91440';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=6608d1d91440';
-import {serverNow} from './clock.js?v=6608d1d91440';
+import {knownFriends} from './known-friends.js?v=24c50f556478';
+import {chatFeed,fitChat} from './chat-panel.js?v=24c50f556478';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=24c50f556478';
+import {voiceChat} from './voice.js?v=24c50f556478';
+import {roomInvites,visibleChat} from './room-invites.js?v=24c50f556478';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=24c50f556478';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=24c50f556478';
+import {glyph} from './scene-ui.js?v=24c50f556478';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=24c50f556478';
+import {serverNow} from './clock.js?v=24c50f556478';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -36,7 +36,12 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  const roomCursor=()=>{const next=chatCursor();next([],0);return next};
  let channel=null,scope='lobby',roomMessages=[],roomAccept=roomCursor(),roomBusy=0,home=null;
  let more=false,fetching=false;
- const selectedUnread=(source=scope)=>source==='room'?roomUnread:unreadIds;
+ // Tổ Ấm talks among itself. Its messages come with the same answer as the lobby's,
+ // asked for only while a home is on screen, and the two never mix.
+ const nest={on:false,messages:[],accept:chatCursor(),unread:new Set(),more:false};
+ const selectedUnread=(source=scope)=>({room:roomUnread,nest:nest.unread})[source]||unreadIds;
+ // The channel that belongs to the place on screen.
+ const front=()=>nest.on?'nest':channel?'room':'lobby';
  const reading=source=>scope===source&&(chatOpen||gameChat?.open());
  function updateUnread(source,messages,fresh){
   const ids=selectedUnread(source);
@@ -46,6 +51,18 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   for(const id of ids)if(!messages.some(m=>m.id===id))ids.delete(id)
  }
  function syncChannel(){
+  const moved=syncNest();
+  return syncRoom()||moved
+ }
+ // What was said while the player was out is history. Only later messages are news.
+ function syncNest(){
+  const on=gameChat?.game()==='nest';
+  if(on===nest.on)return false;
+  nest.on=on;nest.accept=chatCursor();nest.unread.clear();scope=front();
+  if(on&&!offline)send();
+  return true
+ }
+ function syncRoom(){
   const r=!offline&&currentRoom();
   const kind=r&&['kitchen','caro','pool','tienlen'].includes(r.kind)?r.kind:'arena';
   const key=r?.code?kind+':'+r.code:'';
@@ -56,23 +73,24 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   else if(channel?.kind==='arena')home={...channel,messages:roomMessages,accept:roomAccept};
   const back=key&&home?.key===key?home:null;
   channel=key?{kind,code:r.code,key,since:back?.since}:null;
-  scope=channel?'room':'lobby';
+  scope=front();
   roomUnread.clear();roomMessages=back?.messages||[];roomAccept=back?.accept||roomCursor();
   if(channel)sendRoom();
   return true
  }
  function tabs(){
   const input=chatBox.querySelector('input');
-  const key=scope==='room'?channel.key:'lobby';
-  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':'Nhắn ở sảnh…';
-  const address={key,hint,room:channel?.key};
+  const key=scope==='room'?channel.key:scope;
+  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':scope==='nest'?'Nhắn trong Tổ Ấm…':'Nhắn ở sảnh…';
+  const address={key,hint,room:channel?.key,front:front()};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];
   const tab=(name,text)=>{
    const n=scope===name?0:selectedUnread(name).size;
    return '<button type="button" data-channel="'+name+'" aria-pressed="'+(scope===name)+'">'+text+(n?'<i>'+(n>9?'9+':n)+'</i>':'')+'</button>'
   };
-  const label=channel?tab('room','Phòng')+tab('lobby','Sảnh'):offline?'Chat trên máy':'Chat sảnh';
+  const own=(nest.on?tab('nest','Tổ Ấm'):'')+(channel?tab('room','Phòng'):'');
+  const label=offline?'Chat trên máy':own?own+tab('lobby','Sảnh'):'Chat sảnh';
   for(const el of headers){
    if(!el||el.dataset.tabs===label)continue;
    el.dataset.tabs=label;el.innerHTML=label;
@@ -81,23 +99,25 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   return address
  }
  function showTab(name){
-  if(scope===name||name==='room'&&!channel)return;
+  if(scope===name||name==='room'&&!channel||name==='nest'&&!nest.on)return;
   scope=name;selectedUnread().clear();tone('chatOpen');renderChat();
   if(name==='room')sendRoom();else send();
   schedule()
  }
- // A closed chat opens on the room again.
+ // A closed chat opens on the channel of this place again.
  function settle(){
-  if(!channel)scope='lobby';
-  else if(!reading('lobby'))scope='room'
+  if(!reading(scope)||scope==='room'&&!channel||scope==='nest'&&!nest.on)scope=front()
  }
- // The page of lobby messages before the oldest one here, up to twelve hours back.
+ // The page of messages before the oldest one here, up to twelve hours back.
  async function loadOlder(){
-  if(offline||fetching||!more||scope!=='lobby'||!chat.length)return;
+  const place=scope,list=place==='nest'?nest.messages:chat;
+  if(offline||fetching||place==='room'||!list.length||!(place==='nest'?nest.more:more))return;
   fetching=true;
   try{
-   const page=await call('plaza',{before:chat[0].id});
-   more=!!page.more;chat=mergeChat(chat,page.chat||[]);renderChat()
+   const page=await call('plaza',{before:list[0].id,place}),older=page.chat||[];
+   if(place==='nest'){nest.more=!!page.more;nest.messages=mergeChat(nest.messages,older)}
+   else{more=!!page.more;chat=mergeChat(chat,older)}
+   renderChat()
   }catch{/* The next scroll asks again. */}
   finally{fetching=false}
  }
@@ -139,7 +159,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  async function post(payload){
   if(syncChannel())renderChat();
   const target=channel,where=scope;
-  const ok=await (where==='room'?sendRoom(payload):send(payload));
+  const ok=await (where==='room'?sendRoom(payload):send(where==='nest'?{...payload,place:'nest'}:payload));
   if(syncChannel())renderChat();
   return ok&&target===channel&&where===scope
  }
@@ -262,9 +282,10 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  function renderChat(fresh=[],source='lobby'){
   syncChannel();settle();
   const inRoom=!!channel,key=inRoom?'room':'lobby';
-  const messages=scope==='room'?roomMessages:chat;
-  const unread={lobby:unreadIds.size,room:roomUnread.size};
-  gameChat?.update(messages,meId,unread,scope===source?fresh:[],tabs());
+  const messages=scope==='room'?roomMessages:scope==='nest'?nest.messages:chat;
+  const unread={lobby:unreadIds.size,room:roomUnread.size,nest:nest.unread.size+roomUnread.size};
+  // People who share a room are still heard while one of them is at home.
+  gameChat?.update(messages,meId,unread,scope===source||source==='room'?fresh:[],tabs());
   const toggle=chatBox.querySelector('.plazaToggle');
   if(toggle){
    if(toggle.dataset.chat!==key){
@@ -280,7 +301,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   chatBox.classList.toggle('open',chatOpen);
   if(!chatOpen)return;
   if(opening)fit();
-  drawFeed(messages,meId,scope==='room'?channel.key:'lobby',opening||fresh.some(m=>m.from===meId))
+  drawFeed(messages,meId,scope==='room'?channel.key:scope,opening||fresh.some(m=>m.from===meId))
  }
 
  function mountChat(){
@@ -372,6 +393,15 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   }
  };
 
+ function hearNest(page,id,serverNow){
+  if(!page||!nest.on)return;
+  const fresh=nest.accept(page.chat,id);
+  if(!fresh)return;
+  if(page.reset){nest.more=!!page.more;if(nest.more)nest.messages=[]}
+  nest.messages=mergeChat(nest.messages,page.chat).filter(m=>m.at>=serverNow-lobbyChatLife);
+  updateUnread('nest',nest.messages,fresh);
+  renderChat(fresh,'nest')
+ }
  let booted=false;
  async function send(payload={}){
   if(payload.text)tone('chatSend');
@@ -381,9 +411,10 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   }
   if(offline){
    if(payload.text||payload.emote){
-    chat.push({id:++request,from:meId,name:info().name,hero:info().hero,text:payload.text||'',emote:payload.emote||'',at:Date.now()});
-    if(chat.length>roomKeep)chat.shift();
-    renderChat([chat.at(-1)])
+    const list=payload.place==='nest'?nest.messages:chat;
+    list.push({id:++request,from:meId,name:info().name,hero:info().hero,text:payload.text||'',emote:payload.emote||'',at:Date.now()});
+    if(list.length>roomKeep)list.shift();
+    renderChat([list.at(-1)],payload.place||'lobby')
    }
    return true
   }
@@ -393,7 +424,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   try{
    const listAccounts=Date.now()-directoryAt>90000;
    const room=currentRoom();
-   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,after:chat.at(-1)?.id??0,...payload});
+   const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,after:chat.at(-1)?.id??0,nest:nest.on?nest.messages.at(-1)?.id??0:undefined,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];
    const serverNow=data.now||Date.now();
    const news=visibleChat(raw,data.me||meId);
@@ -431,6 +462,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    booted=true;
    invites.receive(inviteFeed,asks);
    if(!gameChat.active()){renderOnline();street()}
+   hearNest(data.nest,id,serverNow);
    renderChat(fresh);
    return true
   }catch(e){
@@ -444,7 +476,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   clearTimeout(timer);
   if(stopped||offline)return;
   const open=chatOpen||gameChat?.open()||invites?.picking();
-  const delay=open?1100:channel||listOpen?1500:2500,lobbyTab=open&&scope==='lobby';
+  const delay=open?1100:channel||listOpen?1500:2500,lobbyTab=open&&scope!=='room';
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();

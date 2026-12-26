@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=6608d1d91440';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=6608d1d91440';
-import {chatText,EMOTES,reactions} from './chat.js?v=6608d1d91440';
+import {chatFeed,fitChat} from './chat-panel.js?v=24c50f556478';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=24c50f556478';
+import {chatText,EMOTES,reactions} from './chat.js?v=24c50f556478';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
@@ -46,7 +46,7 @@ const bell=icon('<path d="M6 9a6 6 0 0 1 12 0c0 5 1 5 2 7H4c1-2 2-2 2-7Zm4 11q2 
 const cross=icon('<path d="m6 6 12 12M6 18 18 6"/>');
 const arrow=icon('<path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h14"/>');
 
-// Each input keeps only the lobby and the current room. Never carry a draft
+// Each input keeps only the lobby, Tổ Ấm and the current room. Never carry a draft
 // across an invite, a rematch with a different code, or a room exit.
 export function switchDraft(input,drafts,{key,hint,room}){
  const prev=input.dataset.channel;
@@ -55,7 +55,7 @@ export function switchDraft(input,drafts,{key,hint,room}){
   input.value=drafts.get(key)||'';
   input.dataset.channel=key
  }
- for(const id of drafts.keys())if(id!=='lobby'&&id!==room)drafts.delete(id);
+ for(const id of drafts.keys())if(id!=='lobby'&&id!=='nest'&&id!==room)drafts.delete(id);
  input.placeholder=hint;
  return prev!==key
 }
@@ -243,17 +243,19 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  attach();
  return {
   active:()=>!!game,
+  // Which game is on screen. Tổ Ấm talks in a channel of its own.
+  game:()=>game,
   // One line of quick words shows no messages, so they stay unread.
   open:()=>!panel.hidden&&!inLine(),
   notify,
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
    history=messages;me=self;
-   const inRoom=!!channel.room,key=inRoom?'room':'lobby';
+   const key=channel.front,inRoom=key==='room';
    toggle.classList.toggle('inRoom',inRoom);
    if(toggle.dataset.chat!==key){
     toggle.dataset.chat=key;
-    toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':'Chat sảnh');
+    toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':key==='nest'?'Chat Tổ Ấm':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i'),shown=!panel.hidden,open=shown&&!inLine();

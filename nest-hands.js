@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=6608d1d91440';
-import {isRow,join} from './nest-rows.js?v=6608d1d91440';
-import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=6608d1d91440';
+import {items} from './nest-data.js?v=24c50f556478';
+import {isRow,join} from './nest-rows.js?v=24c50f556478';
+import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=24c50f556478';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -123,6 +123,7 @@ export function trouble(home,it,level){
  if(!inLot(lot,x,z)&&q.kind!=='w')return 'Chỗ này nằm ngoài khu đất.';
  if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
  if(q.kind==='w')return wallBehind(home,it)?'':'Món này cần một bức tường.';
+ if(it.f&&!home.floors[it.f].tiles.size)return 'Tầng '+(it.f+1)+' còn trống. Vào Xây nhà vẽ phòng trước nhé.';
  if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
  return ''
 }

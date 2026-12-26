@@ -1,5 +1,5 @@
-import {numbers,derive} from './numbers.js?v=6608d1d91440';
-import {mazeLevels} from './arena-config.js?v=6608d1d91440';
+import {numbers,derive} from './numbers.js?v=24c50f556478';
+import {mazeLevels} from './arena-config.js?v=24c50f556478';
 // A room code and level uniquely determine the paths and the opening in the boundary.
 // Levels no longer in the picker stay in this table: saves count them, and races
 // derive their layout from its length, which every client in a race must share.

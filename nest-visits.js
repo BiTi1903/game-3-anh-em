@@ -1,12 +1,12 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=6608d1d91440';
-import {walkways} from './nest-walk.js?v=6608d1d91440';
-import {decode} from './nest-rules.js?v=6608d1d91440';
-import * as view from './nest-view.js?v=6608d1d91440';
-import {openSky} from './nest-weather.js?v=6608d1d91440';
-import {neighbourhood} from './nest-neighbours.js?v=6608d1d91440';
-import {offlineTime} from './plaza.js?v=6608d1d91440';
-import {cover,sips} from './nest-loading.js?v=6608d1d91440';
+import {knownFriends,rememberFriend} from './known-friends.js?v=24c50f556478';
+import {walkways} from './nest-walk.js?v=24c50f556478';
+import {decode} from './nest-rules.js?v=24c50f556478';
+import * as view from './nest-view.js?v=24c50f556478';
+import {openSky} from './nest-weather.js?v=24c50f556478';
+import {neighbourhood} from './nest-neighbours.js?v=24c50f556478';
+import {offlineTime} from './plaza.js?v=24c50f556478';
+import {cover,sips} from './nest-loading.js?v=24c50f556478';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
