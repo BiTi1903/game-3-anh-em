@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `bdb3abd`.
+Đối chiếu tới commit `722289b`.
 
 ## Luồng chính
 - Tổ Ấm dùng chung `user.coins` và `user.gems` với sảnh. Sau giao dịch sửa ví trong hồ sơ rồi cập nhật `bar()`. Khi về sảnh, `syncHeader()` đọc lại số dư đã thay đổi. Kiểm thử trong `scripts/check-nest.mjs` so sánh trực tiếp hai màn với bản lưu.
