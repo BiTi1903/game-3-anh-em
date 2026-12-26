@@ -81,3 +81,67 @@ test('Approving a device needs no installed package',()=>{
   assert.equal(run.status,0,run.stderr)
  }finally{rmSync(folder,{recursive:true,force:true})}
 });
+
+test('Checkpoint preview is read-only, rejects stale restores, and single undo cannot charge twice',async()=>{
+ const {approve,sql,call}=await sandbox();approve();
+ const id='8bcd1234'+'e'.repeat(56),user=player({name:'Mây',coins:240});
+ user.nest={start:0,own:{},level:2};
+ sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify(user),Date.now());
+ const person=async()=>(await call('player',{id})).player;
+ const {rev,ownedNest}=await person(),reason='Ngày hội';
+ assert.equal((await call('players',{offset:0,query:id.slice(0,8)})).players[0].id,id);
+ const {seq}=await call('checkpoint',{id,rev,reason});
+ assert.ok(seq);
+ assert.equal((await call('checkpoint',{id,rev,reason})).status,409);
+ const item=ownedNest[0].id;
+ const patch=patch=>call('edit',{id,rev,reason,patch});
+ assert.equal((await patch({revokeNest:[[item,1]]})).status,400);
+ assert.equal((await patch({grantNest:[[item,999]]})).status,400);
+ assert.equal((await patch({grantNest:[[item,2]],coins:300})).status,200);
+ const without=await call('edit',{id,rev:rev+1,reason,patch:{revokeNest:[[item,1]],coins:360}});
+ assert.equal(without.player.ownedNest.find(i=>i.id===item).free,1);
+ const entries=(await call('history',{scope:id,query:'ngay hoi',before:100})).events;
+ assert.equal(entries.length,3);
+ const undo={id,rev:rev+2,seq:entries[0].seq,reason};
+ const {after}=await call('previewUndo',undo);
+ assert.equal(after.values.coins,300);assert.equal(after.ownedNest.find(i=>i.id===item).free,2);
+ assert.equal((await person()).values.coins,360);
+ assert.equal((await call('undoPlayer',undo)).status,200);
+ assert.equal((await call('undoPlayer',{...undo,rev:rev+3})).status,409);
+ assert.equal((await call('undoPlayer',{...undo,seq,whole:true})).status,409);
+ const restore={...undo,seq,whole:true,rev:rev+3};
+ assert.equal((await call('previewUndo',restore)).after.values.coins,240);
+ assert.equal((await call('undoPlayer',restore)).player.values.coins,240)
+});
+
+test('Letters and notices are scoped to the session, idempotent and retractable',async()=>{
+ const {approve,post,call,sql}=await sandbox();
+ const create=async account=>(await post({op:'new',account,password:'351792',data:player({name:account})},'profile')).session;
+ const a=await create('apple12'),b=await create('berry12');
+ assert.ok(a&&b);
+ const inbox=(session,op='inbox',p={})=>post({op,...p},'profile',origin,session);
+ const letter={kind:'letter',sendId:crypto.randomUUID(),title:'Xin chào',body:'Chúc mừng!\nChúc bạn chơi vui.'};
+ assert.equal((await call('sendMail',{...letter,id:'all'})).status,403);
+ approve();
+ const id=(await call('players',{query:'apple12',offset:0})).players[0].id;
+ assert.equal((await call('sendMail',{...letter,id,body:' '})).status,400);
+ assert.equal((await call('sendMail',{...letter,id:'a'.repeat(64)})).status,409);
+ const {seq}=await call('sendMail',{...letter,id});
+ assert.ok(seq);
+ assert.equal((await call('sendMail',{...letter,id})).status,409);
+ assert.equal((await inbox('')).status,401);
+ assert.equal((await inbox(b,'inbox',{id})).messages.length,0);
+ assert.equal((await inbox(b,'readMail',{seq})).status,404);
+ assert.equal((await inbox(a)).messages[0].body,letter.body);
+ const note=await call('sendMail',{...letter,id:'all',kind:'notice',sendId:crypto.randomUUID()});
+ assert.equal((await inbox(a,'mailBadge')).count,2);
+ assert.equal((await inbox(b,'mailBadge')).notice.seq,note.seq);
+ for(let i=0;i<2;i++)assert.equal((await inbox(a,'readMail',{seq:note.seq})).status,200);
+ assert.equal((await inbox(a,'mailBadge')).count,1);
+ assert.equal((await inbox(b)).messages[0].unread,1);
+ assert.equal((await call('withdrawMail',{seq:note.seq})).status,200);
+ assert.equal((await call('withdrawMail',{seq:note.seq})).status,409);
+ assert.equal((await inbox(b)).messages.length,0);
+ assert.equal((await call('sentMail')).messages.length,2);
+ assert.equal(sql.prepare("SELECT count(*) AS n FROM admin_events WHERE target='mail'").get().n,3)
+});

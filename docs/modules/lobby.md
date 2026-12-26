@@ -2,9 +2,10 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `339a030`.
+Đối chiếu tới commit `fe7a476`.
 
 ## Luồng chính
+- Khi chơi online, `island.js` gắn `mountMailbox` cạnh nút chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh để kiểm tra thư mới, tối đa một lần mỗi 90 giây trừ khi đọc thư. Mở thư mới đánh dấu đã đọc. Chỉ hiện thông báo khi ở sảnh rảnh, tránh che trận và hộp thoại.
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
 - `enterIsland` nối các phần `lobby-*.js`. Mỗi phần là một hàm nhận `app` và trả về những hàm phần khác cần, phần đứng sau gọi qua `app.tên()`. Mọi thứ đang hiện nằm trong `ui`. `lobbyHero` thêm sau cùng vì phải chờ mẫu nhân vật tải xong. `tests/screen-parts.test.mjs` bắt tên thiếu hoặc sai thứ tự.
 - Nút mang `data-act="tên"`, bảng `handlers` trong `lobby-actions.js` nối tên với hàm. `panel(title, body, kind)` mở cửa sổ `#modal`, `openMode(load, show)` tải một màn khi cần, `openSide(load)` mở trò chiếm cả màn trong `#tableGames`.
@@ -52,6 +53,7 @@
 | `public/lobby-room.js` | Phòng chung: gọi máy chủ (`call`), đồng bộ (`sync`), nhận trạng thái mới (`setRoom`) | `lobbyRoom` |
 | `public/lobby-window.js` | Cửa sổ chung `panel`, thông báo ngắn `toast`, tải trò `openMode` | `lobbyWindow` |
 | `public/lobby.css` | Phim tour và phần cũ của sảnh |  |
+| `public/mailbox.js` | Hộp thư trong sảnh, huy hiệu chưa đọc và thông báo khi đồng bộ. | `mountMailbox` |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |
 | `public/places.js` | Tên ba đảo, chỉ khai ở đây | `places` |

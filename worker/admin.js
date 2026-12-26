@@ -6,6 +6,7 @@ import {areas,numberList,numberName,numberText} from '../public/numbers.js';
 import {looks,parts as lookParts} from '../public/look.js';
 import {applyPatch,detail,fishCatalog,limits,nestCatalog,petCatalog,resources,revert,tankSize} from './player-edit.js';
 import {nameSql,namePattern} from './names.js';
+import {mailAdmin} from './mail.js';
 import {stats} from './stats.js';
 import {topupAdmin} from './topup.js';
 
@@ -76,6 +77,7 @@ async function write(db,device,p,row,user,{summary,undo,block,now}){
  ];
  if(block!==undefined)statements.push(db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) SELECT ?,? WHERE changes()=1')
   .bind('block:'+p.id,block?'locked':String(now)));
+ if(p.op==='undoPlayer'&&!p.whole)statements.push(db.prepare("UPDATE admin_events SET snapshot=json_set(snapshot,'$.undone',1) WHERE seq=? AND target=? AND changes()=1").bind(p.seq,p.id));
  const [result]=await db.batch(statements);
  return result.results.length?answer({player:detail({...row,data,rev:p.rev+1,updated:now,blocked:block??row.blocked})}):conflict()
 }
@@ -112,23 +114,42 @@ async function issueReset(db,device,p,row){
  ]);
  return result.results.length?answer({code,player:detail({...row,rev:p.rev+1,codeUntil:until})}):conflict()
 }
+// A checkpoint has a unique negative revision. It never changes the player's
+// revision, activity time or session and cannot contain a password.
+async function checkpoint(db,device,p,row){
+ if(!plain(p.reason,100)||!p.reason.trim())return invalid();
+ if(row.rev!==p.rev)return conflict();
+ if(row.data.length>largest)return error('Hồ sơ quá lớn để tạo bản sao.');
+ const saved=await db.prepare(`INSERT INTO admin_events(at,device,target,revision,summary,snapshot)
+  SELECT ?,?,?,?,?,? WHERE ${known} AND EXISTS(SELECT 1 FROM player_saves WHERE id=? AND rev=?)
+  ON CONFLICT(target,revision) DO NOTHING RETURNING seq`).bind(Date.now(),device,p.id,-row.rev-1,
+   'Điểm khôi phục · '+p.reason.trim(),keep(row,{full:true}),device,p.id,row.rev).first();
+ return saved?answer({seq:saved.seq}):error('Bản này đã có điểm khôi phục hoặc hồ sơ vừa thay đổi.',409)
+}
 // `whole` puts the save back as it was before the change and loses everything the
 // player did since. The usual undo only takes the change itself back.
 async function undoPlayer(db,device,p,row){
- if(!Number.isSafeInteger(p.seq)||p.seq<1||!plain(p.reason,100)||!p.reason.trim())return invalid();
+ const preview=p.op==='previewUndo';
+ if(!Number.isSafeInteger(p.seq)||p.seq<1||(p.whole!==undefined&&typeof p.whole!=='boolean')||
+    (!preview&&(!plain(p.reason,100)||!p.reason.trim())))return invalid();
  if(row.rev!==p.rev)return conflict();
  const entry=await db.prepare('SELECT revision,snapshot FROM admin_events WHERE seq=? AND target=?').bind(p.seq,p.id).first();
  if(!entry?.snapshot)return error('Không có bản sao lưu để hoàn tác thao tác này.',404);
  const snap=JSON.parse(entry.snapshot),now=Date.now(),before=JSON.parse(row.data);
+ const finish=(user,summary,block)=>{
+  if(preview)return answer({after:detail({...row,data:JSON.stringify(user),blocked:block??row.blocked}),summary});
+  return write(db,device,p,row,user,{summary,undo:{full:true},block,now})
+ };
  if(p.whole===true){
   if(typeof snap.data!=='string')return error('Lần sửa này không có bản sao cả hồ sơ.',404);
   const block=typeof snap.blocked==='boolean'&&snap.blocked!==!!row.blocked?snap.blocked:undefined;
-  return write(db,device,p,row,JSON.parse(snap.data),{summary:'Khôi phục cả hồ sơ về trước bản '+entry.revision,undo:{full:true},block,now})
+  return finish(JSON.parse(snap.data),'Khôi phục cả hồ sơ về bản '+(entry.revision<0?-entry.revision-1:entry.revision-1),block)
  }
+ if(snap.undone)return error('Thay đổi này đã được hoàn tác.',409);
  if(!snap.undo||snap.undo.full)return error('Lần sửa này chỉ khôi phục được cả hồ sơ.',409);
  const {changes,block}=revert(before,snap.undo,!!row.blocked,now);
  if(!changes.length)return error('Không còn gì để hoàn tác. Người chơi đã dùng hoặc đổi phần này rồi.',409);
- return write(db,device,p,row,before,{summary:'Hoàn tác bản '+entry.revision+': '+changes.join(', '),undo:{full:true},block,now})
+ return finish(before,'Hoàn tác bản '+entry.revision+': '+changes.join(', '),block)
 }
 // One gift for many players in a single statement. The event goes in first under
 // the time of the request, so the same request can never pay twice.
@@ -163,14 +184,15 @@ async function gift(db,device,p){
 }
 async function listPlayers(db,p){
  const status=p.status??'all';
- if(!plain(p.query??'',30)||!Number.isInteger(p.offset)||p.offset<0||p.offset>1000000||
+ if(!plain(p.query??'',64)||!Number.isInteger(p.offset)||p.offset<0||p.offset>1000000||
     !['all','active','blocked'].includes(status))return invalid();
  const q=(p.query||'').normalize('NFC').trim().toLowerCase();
  const id=q?await loginId(db,q):'';
  const filters=[],args=[];
  if(q){
   filters.push('(id=? OR lower(name) GLOB ?)');
-  args.push(id,namePattern(q))
+  args.push(id,namePattern(q));
+  if(/^[a-f0-9]{8,64}$/.test(q)){filters[0]='('+filters[0]+' OR id GLOB ?)';args.push(q+'*')}
  }
  if(status!=='all')filters.push(status==='blocked'?'blocked=1':'blocked=0');
  const sql=`WITH profiles AS (
@@ -186,13 +208,20 @@ async function listPlayers(db,p){
 }
 async function history(db,p){
  const scope=p.scope??'all';
- if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players'].includes(scope)&&!identifier(scope))return invalid();
- const filter=scope==='all'?'':scope==='players'?" AND target!='site'":' AND target=?';
+ if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players','mail'].includes(scope)&&!identifier(scope))return invalid();
+ let filter=scope==='all'?'':scope==='players'?" AND length(target)=64":' AND target=?';
+ const query=(p.query||'');
+ if(!plain(query,80))return invalid();
+ const args=scope==='site'||scope==='mail'||identifier(scope)?[scope]:[];
+ if(query.trim()){
+  filter+=' AND (lower(summary) GLOB ? OR instr(target,?)>0 OR CAST(revision AS TEXT)=?)';
+  args.push(namePattern(query.trim().toLowerCase()),query.trim().toLowerCase(),query.trim())
+ }
  const sql=`SELECT seq,at,substr(device,1,10) AS device,target,revision,summary,snapshot IS NOT NULL AS canUndo,
-  target!='site' AND json_type(snapshot,'$.undo')='object' AND json_type(snapshot,'$.undo.full') IS NULL AS single,
+  target!='site' AND json_type(snapshot,'$.undo')='object' AND json_type(snapshot,'$.undo.full') IS NULL AND json_type(snapshot,'$.undone') IS NULL AS single,
   target!='site' AND json_type(snapshot,'$.data')='text' AS whole
   FROM admin_events WHERE seq<?${filter} ORDER BY seq DESC LIMIT 26`;
- const {results}=await db.prepare(sql).bind(p.before,...(scope==='site'||identifier(scope)?[scope]:[])).all();
+ const {results}=await db.prepare(sql).bind(p.before,...args).all();
  return answer({events:results.slice(0,25),more:results.length>25})
 }
 
@@ -223,15 +252,17 @@ export async function admin(req,db,release){
   const {results}=await db.prepare('SELECT fingerprint,approved FROM admin_devices ORDER BY approved DESC LIMIT 100').bind().all();
   return answer({devices:results})
  }
+ if(['sendMail','sentMail','withdrawMail'].includes(p.op))return mailAdmin(db,device,p);
  if(p.op==='players')return listPlayers(db,p);
  if(p.op==='stats')return answer(await stats(db));
  if(p.op==='gift')return gift(db,device,p);
  if(typeof p.op==='string'&&p.op.startsWith('topup'))return topupAdmin(db,device,p);
- if(p.op==='player'||p.op==='edit'||p.op==='resetCode'||p.op==='undoPlayer'){
+ if(['player','edit','resetCode','undoPlayer','previewUndo','checkpoint'].includes(p.op)){
   if(!identifier(p.id))return invalid();
   const row=await db.prepare(playerQuery).bind(p.id).first();
   if(!row)return error('Không tìm thấy người chơi.',404);
   if(p.op==='player')return answer({player:detail(row)});
+  if(p.op==='checkpoint')return checkpoint(db,device,p,row);
   if(p.op==='resetCode')return issueReset(db,device,p,row);
   return p.op==='edit'?edit(db,device,p,row):undoPlayer(db,device,p,row)
  }

@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `07b9e00`.
+Đối chiếu tới commit `17098cc`.
 
 ## Luồng chính
 - Nút Tổ Ấm ở sảnh mở `cover()` của `nest-loading.js` ngay lập tức, rồi `openTable` trong `nest.js` dựng nhà phía sau.

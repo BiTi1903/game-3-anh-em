@@ -23,7 +23,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 
 ### [Quản trị, Con số và nạp tiền](docs/modules/admin.md)
 Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.
-`admin/app.js` ~1100, `admin/index.html`, `admin/style.css` ~300, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
+`admin/app.js` ~1100, `admin/brand.js`, `admin/index.html`, `admin/messages.js`, `admin/style.css` ~500, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/mail.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
@@ -59,7 +59,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 
 ### [Sảnh](docs/modules/lobby.md)
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
-`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css`, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `main.js`, `mobile.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`
+`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css`, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `mailbox.js`, `main.js`, `mobile.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`
 
 ### [Trò chơi nhỏ](docs/modules/minigames.md)
 Đấu súng, Bom Hoa, Mê cung, Caro, Tiến lên, Bida và Tìm màu.
@@ -87,7 +87,7 @@ Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
 ### [Build, máy chủ cục bộ và phát hành](docs/modules/release.md)
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
-`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
+`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
 
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.

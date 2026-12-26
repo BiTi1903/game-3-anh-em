@@ -27,10 +27,21 @@ export async function checkAdmin(browser){
    for(const [width,height] of [[320,568],[390,844],[568,320],[1280,768]]){
     await page.setViewportSize({width,height});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width)
+    if(await page.locator('dialog[open]').count()){
+     assert.ok(await page.locator('dialog[open]').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Dialog overflows at '+width);
+     continue
+    }
+    const menu=page.locator('#menuToggle');
+    if(await menu.isVisible())await menu.click();
     assert.ok(await page.evaluate(()=>[...document.querySelectorAll('nav button')].every(b=>{
      const r=b.getBoundingClientRect();
      return r.left>=0&&r.right<=innerWidth+1&&r.height>=44&&b.scrollWidth<=b.clientWidth+1
-    })),'Menu text overlaps at '+width)
+    })),'Menu text overlaps at '+width);
+    if(await menu.isVisible()){
+     assert.ok(await page.locator('nav').isVisible());
+     await page.keyboard.press('Escape');
+     assert.ok(!await page.locator('nav').isVisible())
+    }
    }
   };
   await page.goto(url+'/admin/');
@@ -84,7 +95,7 @@ export async function checkAdmin(browser){
   // Take back that one change. Gold earned since then stays.
   db.prepare("UPDATE player_saves SET data=json_set(data,'$.coins',1300),rev=rev+1 WHERE id=?").run(id);
   await click('#playerHistory');await page.waitForSelector('.events .line');
-  await click('[data-undo]:not([data-whole])');await click('#yes');await page.waitForSelector('#player h2+ p:text("Bản 4")');
+  await click('[data-undo]:not([data-whole])');await page.fill('#confirm [name=reason]','Hủy lần sửa thử');await click('#confirm .primary');await page.waitForSelector('#player h2+ p:text("Bản 4")');
   const back=JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data);
   assert.equal(back.coins,66+player({}).coins);assert.equal(back.purchases.length,0);
   db.prepare("DELETE FROM admin_events WHERE summary LIKE 'Hoàn tác%'").run();
@@ -120,6 +131,10 @@ export async function checkAdmin(browser){
   await page.fill('#search input',lost.account);await click('#search button');
   await page.waitForFunction(()=>document.querySelectorAll('#list .profile').length===1);
   await click('[data-id]');await page.waitForSelector('#forgotten');await check();
+  await click('#checkpoint');await page.fill('#confirm [name=reason]','Trước hỗ trợ');await click('#confirm .primary');
+  await click('#playerHistory');await page.fill('#findHistory input','truoc ho tro');await click('#findHistory button');
+  await click('#list [data-whole]');await page.waitForSelector('#confirmTitle:has-text("Khôi phục toàn bộ")');
+  await click('#cancel');await click('#view [data-id]');
   await click('#forgotten');
   await page.fill('#confirm [name=account]','sai ten');await page.fill('#confirm [name=reason]','Nhắn từ số quen');
   await click('#confirm .primary');await page.waitForSelector('#confirm .wrong:text("không khớp")');
@@ -128,7 +143,18 @@ export async function checkAdmin(browser){
   assert.match(resetCode,/^([A-HJ-NP-Z2-9]{4}-){2}[A-HJ-NP-Z2-9]{4}$/);await check();
   await click('#yes');await page.waitForSelector('#player h2+ p+ p:text("đang chờ dùng")');
   assert.equal((await page.content()).includes(resetCode),false);
+  await click('#writeMail');await page.waitForSelector('#recipient b:has-text("Mây")');
   await page.reload();await page.waitForSelector('#registration');
+  // A notice is first reviewed, then sent once. Verify delivery using a
+  // real, separate player session later, without a connection to production.
+  await click('nav [data-tab=mail]');await page.waitForSelector('#compose');await check();
+  await page.selectOption('#compose [name=audience]','all');
+  await page.selectOption('#compose [name=kind]','notice');
+  await page.fill('#compose [name=title]','Hẹn ở Đảo Mây');
+  await page.fill('#compose [name=body]','Hôm nay có hội chợ.');
+  await click('#compose .primary');await click('#cancel');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM game_mail').get().n,0);
+  await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw]');
   db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
   await click('nav [data-tab=people]');await page.waitForSelector('#retry');
   await page.goto(url+'/');await page.waitForSelector('#gate h1:text("Xin chào!")');
@@ -152,6 +178,17 @@ export async function checkAdmin(browser){
   await page.waitForSelector('dialog.recovery p:text("Thông báo thử")',{timeout:30000});
   await click('dialog.recovery button');
   assert.equal(await page.locator('body').getAttribute('data-palette'),'ocean');
+  await page.waitForSelector('#mailbox i:text("1")');
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,768]]){
+   await page.setViewportSize({width,height});
+   const [logo,chat,mail]=await Promise.all(['#brand','.plazaToggle','#mailbox'].map(s=>page.locator(s).first().boundingBox()));
+   assert.ok(mail&&mail.width>=44&&mail.height>=44&&mail.x+mail.width<=width,'Mail touch target at '+width);
+   if(width<height)assert.ok(logo.x+logo.width<=chat.x,'Chat overlaps brand at '+width)
+  }
+  await click('#mailbox');await click('.mailRows summary:has-text("Hẹn ở Đảo Mây")');
+  await page.waitForSelector('.mailRows p:text("Hôm nay có hội chợ.")');
+  await page.waitForSelector('#mailbox i',{state:'hidden'});
+  await click('#modal .exit');
   await click('#isles');
   assert.equal(await page.locator('#hobbies [data-act=fish]').isDisabled(),true);
   assert.ok((await page.textContent('#hobbies [data-act=farm]')).includes('Khu vườn'));

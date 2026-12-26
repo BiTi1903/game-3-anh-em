@@ -2,10 +2,11 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `339a030`.
+Đối chiếu tới commit `fe7a476`.
 
 ## Đang chạy
 
+- Quản trị có mốc khôi phục từng hồ sơ và mục Thư & thông báo. Thư toàn máy chủ hiển thị cả với tài khoản mới cho tới khi thu hồi. Hướng dẫn trong README.
 - Trang và API phát hành tự động mỗi lần `main` đổi. Gộp hai pull request sát nhau làm bản đang phát hành dừng giữa chừng, nên chờ bản trước xong rồi mới gộp tiếp.
 - APK chỉ mở trang web, không phải build lại khi sửa game.
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.

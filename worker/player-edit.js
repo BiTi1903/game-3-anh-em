@@ -7,7 +7,7 @@ import {gardenScore,scoreLimit} from '../public/farm-catalog.js';
 import {species,aquarium,fishLimit} from '../public/aquarium.js';
 import {guardState} from '../public/guard-progress.js';
 import {levelCount} from '../public/guard-data.js';
-import {nestState} from '../public/nest-rules.js';
+import {nestState,packs,placed,decode} from '../public/nest-rules.js';
 import {items,levels} from '../public/nest-data.js';
 import {changeSeason} from '../public/world.js';
 
@@ -49,6 +49,15 @@ function valuesOf(user){
  }
  return values
 }
+// Keep starter furniture and every copy needed by the active or saved plans.
+function furniture(state){
+ if(!state)return [];
+ const held={...packs[state.start].own};
+ for(const plan of [state.plan,...state.saves.map(s=>s?.plan)].filter(Boolean)){
+  for(const [id,n] of Object.entries(placed(decode(plan))))held[id]=Math.max(held[id]||0,n)
+ }
+ return Object.entries(state.own).map(([id,n])=>({id,n,free:Math.max(0,n-(held[id]||0))}))
+}
 export function detail(row){
  const user=JSON.parse(row.data),own=nestState(user.nest)?.own||{};
  return {id:row.id,rev:row.rev,updated:row.updated,blocked:!!row.blocked,hero:user.hero,
@@ -56,7 +65,7 @@ export function detail(row){
   items:(Array.isArray(user.purchases)?user.purchases:[]).filter(x=>typeof x==='string'&&/^(hand:[01]:)?\d+:\d+$/.test(x)),
   ownedPets:Array.isArray(user.farm?.hatched)?user.farm.hatched.filter(n=>Number.isInteger(n)&&n>=1&&n<=eggs.length):[],
   ownedFishList:Array.isArray(user.aquarium?.fish)?user.aquarium.fish.filter(f=>Number.isInteger(f?.id)&&!!species[f.id]&&Number.isSafeInteger(f?.key)).map(f=>({key:f.key,id:f.id,name:species[f.id][0],form:f.form||0,rare:!!f.rare,diving:user.aquarium?.dive?.key===f.key})):[],
-  hasNest:!!nestState(user.nest),nestThings:Object.values(own).reduce((a,b)=>a+b,0),
+  ownedNest:furniture(nestState(user.nest)),hasNest:!!nestState(user.nest),nestThings:Object.values(own).reduce((a,b)=>a+b,0),
   hasEgg:!!user.aquarium?.egg,hasArchive:!!user.islandArchive,
   pets:user.farm?.hatched?.length||0,fish:user.aquarium?.fish?.length||0,harvests:gardenScore(user.farm)}
 }
@@ -186,14 +195,20 @@ export function applyPatch(user,current,patch,now){
     changes.push('Xóa cá '+(species[gone.id]?.[0]||'#'+gone.id)+' (#'+gone.key+', bậc '+(gone.form||0)+(gone.rare?', hiếm':'')+')')
    }
    if(undo.revokeFish)user.aquarium=aquarium(tank,now)
-  }else if(key==='grantNest'){
+  }else if(key==='grantNest'||key==='revokeNest'){
    // Furniture as [item, count]. Only a player who has moved in has a home to put it in.
    if(!Array.isArray(value)||value.length>30||!nestState(user.nest))return bad();
+   const giving=key==='grantNest',inventory=new Map(furniture(nestState(user.nest)).map(v=>[v.id,v]));
+   const used=new Set();
    for(const row of value){
     const [id,n]=Array.isArray(row)?row:[];
+    if(typeof id!=='string'||used.has(id)||(undo[giving?'revokeNest':'grantNest']||[]).some(v=>v[0]===id))return bad();
+    used.add(id);
     if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<1||n>20)return bad();
-    addThings(user,id,n);(undo.grantNest??=[]).push([id,n]);
-    changes.push('Tặng '+items[id].name+(n>1?' × '+n:'')+' (Tổ Ấm)')
+    if(giving&&(inventory.get(id)?.n||0)+n>999)return bad('Vượt số lượng đồ có thể cất trong kho.');
+    if(!giving&&n>(inventory.get(id)?.free||0))return bad('Chỉ thu hồi được đồ dư trong kho, chưa dùng trong nhà và các bản lưu.');
+    addThings(user,id,giving?n:-n);(undo[key]??=[]).push([id,n]);
+    changes.push((giving?'Tặng ':'Thu hồi ')+items[id].name+(n>1?' × '+n:'')+' (Tổ Ấm)')
    }
   }else{
    const max=Object.hasOwn(limits,key)?limits[key]:-1;
@@ -242,9 +257,16 @@ export function revert(user,undo,blocked,now){
   if(gone.length)changes.push('Thu lại '+gone.length+' cá');
   if(home.length)changes.push('Trả lại '+home.length+' cá')
  }
- if(undo.grantNest&&nestState(user.nest)){
-  for(const [id,n] of undo.grantNest)addThings(user,id,-n);
-  changes.push('Thu lại '+things(undo.grantNest)+' đồ Tổ Ấm')
+ if((undo.grantNest||undo.revokeNest)&&nestState(user.nest)){
+  const inventory=new Map(furniture(nestState(user.nest)).map(v=>[v.id,v]));
+  for(const [id,n] of undo.grantNest||[]){
+   const take=Math.min(inventory.get(id)?.free||0,n);
+   if(take){addThings(user,id,-take);changes.push('Thu lại '+items[id].name+' × '+take)}
+  }
+  for(const [id,n] of undo.revokeNest||[]){
+   const give=Math.min(999-(inventory.get(id)?.n||0),n);
+   if(give){addThings(user,id,give);changes.push('Trả lại '+items[id].name+' × '+give)}
+  }
  }
  return {changes,block}
 }

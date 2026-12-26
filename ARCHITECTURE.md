@@ -48,6 +48,8 @@ Chiều phụ thuộc: màn chơi dùng luật, luật dùng `numbers.js`. Luậ
 
 ## Con số chỉnh được
 
+Trang quản trị gửi thư qua `/api/admin` đã ký. Worker lưu một bản nội dung trong `game_mail` và ghi thao tác vào `admin_events`. Sảnh đọc thư qua `/api/profile`, máy chủ lấy người nhận từ phiên và lưu trạng thái đọc trong `mail_reads`. Khôi phục hồ sơ không làm mất thư hoặc phát lại thông báo đã đọc.
+
 Tệp luật khai số bằng `numbers()` và `table()`. Admin sửa, `game_settings` giữ, trang và Worker nhận qua `/api/config`. Vì vậy số phải được đọc lúc dùng. Xem [admin.md](docs/modules/admin.md).
 
 ## Chơi cùng nhau
