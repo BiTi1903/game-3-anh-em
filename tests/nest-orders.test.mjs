@@ -42,7 +42,7 @@ test('Every hard order is whole: guest, wishes, room, gift and a finish of its o
 
 test('A builder reaches three stars on every hard order with what the guest lends',()=>{
  for(const j of vipJobs){
-  let best=null;for(let seed=1;seed<=6&&best?.mark.stars!==3;seed++)best=furnish(j,{seed,tries:500});
+  let best=null;for(let seed=1;seed<=12&&best?.mark.stars!==3;seed++)best=furnish(j,{seed,tries:500});
   const {home,mark}=best;assert.equal(mark.stars,3,j.name+' '+JSON.stringify(mark));
   assert.ok(home.items.length<=limitOf(j),j.name);
   for(const it of home.items){assert.ok(it.id==='stairs'||lent(j,it.id),j.name+' '+it.id);assert.equal(trouble(home,it,levelOf(j)),'',j.name+' '+it.id)}

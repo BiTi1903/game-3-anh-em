@@ -259,6 +259,9 @@ body[data-graphics=speed] dialog::backdrop,body:has(.budgetCanvas) #modal::backd
  #modal.closetView #categories10 button{height:auto;flex-direction:column;justify-content:center;gap:2px}
  #modal.closetView #categories10 svg{height:24px}
  #modal.closetView :is(#types10,#swatch10,.wardBuy){grid-column:2;min-width:0}
+ /* The top row is empty while the other hero is only being looked at. */
+ #modal.closetView #swatch10{grid-row:2}
+ #modal.closetView .wardBuy{grid-row:3}
 }
 
 #modal.custom10 .modal-head button.filterToggle{width:auto;max-width:26vw;min-height:35px;padding:4px 10px;font:850 13px Nunito;white-space:nowrap;color:var(--ui-text);border:1px solid var(--ui-soft-edge);background:var(--ui-soft);border-radius:14px;box-shadow:none}

@@ -14,6 +14,49 @@ Chủ game nhắn: "Thời tiết ko được chỉnh, mặc định thay đổi
 - `tests/nest-street.test.mjs` thêm bài cho nhà bên cạnh và bản đồ đèn chung. `check-nest.mjs` đổi bài thời tiết và camera theo cách mới.
 - Chưa kiểm tra: điện thoại thật.
 
+## 26/12/2026 · Pull request 70 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
+
+Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục nào sửa rồi thì bỏ qua. Chưa sửa thấy hợp lý thì sửa".
+
+- **Mục tiêu ở sảnh**: chạm dòng mục tiêu là tới đúng chỗ làm. Đơn hàng đủ đồ thì chạm hai lần là giao xong, trước đây phải tự tìm sang mục Giao hàng. Tàu mây, thám hiểm, xây đảo, lò nấu, máy ép, cửa hàng cá, lai tạo, lặn biển và trang trí bể cũng mở thẳng. Chỗ nào chưa đủ điều kiện thì báo còn thiếu gì. Danh sách mục tiêu và lộ trình cấp vẫn ở Hồ sơ và Nhiệm vụ.
+- **Đơn thiếu đồ**: đi trồng nguyên liệu thì vườn có nút quay về đúng đơn đó. Khách vừa rời đi lúc bấm Giao thì báo rõ, hàng vẫn còn trong kho.
+- **Chọn trò, màn ngang thấp**: khung hướng dẫn chiếm cả hàng, chữ rộng 695px ở 844 × 390 (trước 94px). Nút "Xem lộ trình" cao đủ 44px.
+- **Đấu súng**: hướng dẫn nói đúng cách chơi bằng tay hoặc bằng chuột và phím. Trước đây nhắc "Bật tăng tốc" trong khi điện thoại không có nút đó.
+- **Đảo Pet**: nút Chat vẫn còn khi đang chăm một bé.
+- **Tin nhắn trong trận**: chỉ một dòng, tin đến liên tiếp có số đếm. Chỗ khác giữ ba dòng, tên người gửi to hơn.
+- **Diện mạo**: "Chibi cấp 1" đổi thành "Diện mạo · Nhỏ xíu, 0/3 nhiệm vụ mở Vương miện" để không lẫn với cấp nhân vật và cấp Pet. Nhiều quà cấp chờ nhận thì ghi số mốc và tổng quà.
+- **EXP nhiệm vụ**: lời hướng dẫn đọc số trong Con số, không còn ghi cứng 10.
+- **Phẩm bộ đồ**: tính theo giá gốc, giảm giá không còn làm tụt phẩm.
+- **Bida**: chỗ bi chạm có dấu ✓ hoặc ✕ bên cạnh màu. **Tổ Ấm**: chờ quá 9 giây thì nói đúng là mạng chậm hay đang dựng nhà.
+- **Bếp, máy rộng 320px**: nút "Thêm" bị cắt ở mép phải, nay cả bảy nút nằm trong màn hình.
+- Đã có sẵn nên bỏ qua: lưu khi đầy bộ nhớ, tủ đồ màn ngang, phim Full HD, tab Rạn san hô, học tiếp Tổ Ấm, tải ngầm, ghim nhà Pet, gợi ý nguyên liệu ở Bếp, chỉ đường ở Mê cung.
+- Chưa làm: gộp nút ở sảnh, đổi chi phí EXP cấp 14 đến 16, ảnh kỷ niệm nhà Pet, rút ngắn hướng dẫn Tổ Ấm (chủ game đã chọn học đủ các bước), tách tệp mã lớn. Vùng tác dụng khi đặt cây ở Vườn Hộ Vệ để lại vì giao diện đó đang được làm lại ở pull request 69.
+- Chưa kiểm tra: điện thoại thật, Safari, bản APK, trận nhiều người thật.
+
+## 26/12/2026 · Pull request 70 · Đảo Tổ Ấm rộng hơn, và sửa các lỗi trong báo cáo rà soát bản 41085aa
+
+Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nâng cấp lv thì to hơn", và gửi báo cáo rà soát bản `41085aa`. Từng lỗi trong báo cáo được thử lại trên bản mới nhất trước khi sửa.
+
+**Đảo Tổ Ấm rộng hơn**
+
+- Nhà cấp 1 từ 12 × 10 thành 12 × 12, rộng thêm đúng 20%. Mỗi cấp cao hơn được cộng thêm nhiều hơn, từ 25% đến 40%. Cấp 2 là 16 × 14, cấp 15 là 42 × 36 (trước là 36 × 30). Cấp sau luôn rộng hơn cấp trước.
+- Đất chia theo ô chẵn quanh giữa đảo, nên mỗi cấp lấy cỡ gần nhất không nhỏ hơn mức cần. Nhà và đồ đã đặt giữ nguyên chỗ, đất chỉ thêm ở mép ngoài.
+- Nhóm **Đất của đảo nhà** trong Con số có hai số sửa được: rộng thêm ở cấp 1 (20%) và mỗi cấp thêm nữa (1%). Giảm hai số này thì phần xây ở mép đất ngoài cỡ mới sẽ mất.
+- Giới hạn cỡ bản lưu nhà tăng từ 320.000 lên 400.000 ký tự cho hợp với đất mới.
+
+**Lỗi trong báo cáo**
+
+- **01, điện thoại đầy bộ nhớ**: thử lưu lại không còn báo thành công khi máy chưa ghi được. Chữ "Chưa lưu được" ở Tổ Ấm chỉ tắt khi thay đổi đã nằm trên máy hoặc trên máy chủ. Đăng xuất lúc còn thay đổi chưa giữ được thì hỏi lại một lần.
+- **02, tủ đồ xem nhân vật khác giới ở 844 × 390**: danh sách áo cao 3px, nay cao 277px.
+- **03, phim giới thiệu Full HD**: máy không chạy được 2K nay giữ bản Full HD, lần sau xem không tải lại. Mỗi chiều màn hình giữ một bản.
+- **04, khựng khi dựng nhà**: màn hình tải của bản trước đã sửa. Khung hình dài nhất lúc chọn nhà giảm từ 203 đến 244 ms xuống 93 đến 140 ms trên trình duyệt giả lập.
+- **05, sáu mục ở Rạn san hô trên màn 568 × 320**: thành một hàng vuốt ngang, chữ không còn tràn. Quầy bếp trên màn ngang thấp dùng thẻ thấp hơn, ô nhập mã nằm trong màn hình.
+- **06, tải ngầm ở Đảo Mây và Đảo Pet**: mỗi lúc chỉ tải một nhóm tệp, như các trò khác.
+- **07, câu chat nhanh ở Đảo Pet**: có câu riêng thay vì câu của nông trại. Đổi qua lại giữa Đảo Mây và Đảo Pet không mất tin đang gõ.
+- **08, đang học dở mà tải lại trang**: học tiếp ở bước cũ. Bước đang học nhớ theo từng tài khoản trên máy đó.
+- Thêm bài kiểm tra cho các lỗi trên: `tests/save-retry.test.mjs`, và các bài mới trong `check-release-ui`, `check-nest`, `check-welcome-film`, `check-islands`, `check-assets`. `check-ui` cho phép năm tệp ở màn đăng nhập, vì bản hiện tại đã tải thêm tệp âm thanh ở đó.
+- Chưa kiểm tra: điện thoại thật, Safari, bản APK, mạng thật và máy chủ thật. Đo trên trình duyệt giả lập không thấy việc tải ngầm ở Đảo Mây và Đảo Pet làm chậm khung hình, nên mục 06 chỉ là phòng ngừa.
+
 ## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng (PR #71)
 
 Chủ game nhắn: "Ở ngoài sảnh thì âm thanh thời tiết tổ ấm ko có nghe ở sảnh, ồn lắm. Làm 1 bản nhạc nhẹ chill cho tôi luôn".

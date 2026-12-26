@@ -63,6 +63,14 @@
 #gameChatPop b{color:#ffdc75;white-space:normal;overflow-wrap:anywhere;max-width:min(40vw,17ch);flex:none}
 #gameChatPop span{min-width:0;overflow-wrap:anywhere;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #gameChatPop.gcReaction span{font-size:28px}
+#gameChatPop b{font-size:17px}
+#gameChatPop i{flex:none;min-width:20px;padding:1px 5px;border-radius:12px;background:#e41c54;color:white;font:800 13px/1.3 Nunito,sans-serif;text-align:center}
+#gameChatPop i[hidden]{display:none}
+/* In a match one line is enough, and the game stays in view under it. */
+#gameChatPop.brief{min-width:0;max-width:min(78vw,400px);padding:5px 14px;gap:7px}
+#gameChatPop.brief b{font-size:15px;max-width:12ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gameChatPop.brief span{-webkit-line-clamp:1;font-size:15px}
+#gameChatPop.brief.gcReaction span{font-size:22px}
 @media(prefers-reduced-motion:no-preference){
  #gameChat{animation:gcIn .16s ease-out}
  #gameChatPop{animation:gcIn .2s ease-out, gcOut .24s ease-in 5.25s forwards}

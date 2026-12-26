@@ -7,12 +7,12 @@ import http from 'node:http';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
-import {launchBrowser} from './local-pages.mjs';
+import {launchBrowser,openIsle} from './local-pages.mjs';
 
 const dir=resolve('dist/github'),assets='/game-3-anh-em/';
 const types={js:'text/javascript',css:'text/css',html:'text/html;charset=utf-8',json:'application/json',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',mp4:'video/mp4'};
 const changed=new Map();
-let browser,server,home,sent=[];
+let browser,server,home,sent=[],lag=0,active=0,peak=0,groups=0;
 before(async()=>{
  server=http.createServer((req,res)=>{
   let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -23,7 +23,11 @@ before(async()=>{
   const body=changed.get(path)||readFileSync(file),tag='"'+createHash('md5').update(body).digest('hex')+'"';
   const head={'Content-Type':types[path.split('.').at(-1)]||'application/octet-stream','Cache-Control':'max-age=0',ETag:tag};
   if(req.headers['if-none-match']===tag){res.writeHead(304,head);return res.end()}
-  sent.push(path);res.writeHead(200,head);res.end(body)
+  sent.push(path);
+  // How many groups are on their way at once. A real network takes a while.
+  if(!lag){res.writeHead(200,head);return res.end(body)}
+  const group=path.startsWith('bundles/');if(group){active++;peak=Math.max(peak,active);groups++}
+  setTimeout(()=>{if(group)active--;res.writeHead(200,head);res.end(body)},lag)
  });
  await new Promise(ready=>server.listen(0,ready));
  home='http://localhost:'+server.address().port+'/dao-bi-an/?may=1';
@@ -93,4 +97,34 @@ test('Files are downloaded once, reused on the next visit, and only a changed on
  assert.equal(await page.evaluate(()=>caches.has('anh3-intro')),false);
  assert.deepEqual(errors,[]);
  await context.close()
+});
+
+test('On Đảo Pet the rest comes in one group at a time, and not at all under a finger',async()=>{
+ const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await context.addInitScript(()=>{
+  const ids=[1,2,3,4];
+  localStorage.setItem('anh3.d1.local.v1',JSON.stringify({hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:500,farm:{nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5}}));
+  localStorage.setItem('anh3.installSeen','1');
+  if(sessionStorage.getItem('fill'))localStorage.setItem('anh3.assets',JSON.stringify({asked:true,on:true,wifi:true,hd:false}));
+  else localStorage.setItem('anh3.assets',JSON.stringify({asked:true,on:false,wifi:true,hd:false}))
+ });
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ const lobby=async()=>{await page.waitForSelector('#map');await page.waitForSelector('#islandLoad',{state:'detached'})};
+ await page.goto(home);await lobby();await page.waitForFunction(()=>navigator.serviceWorker.controller);
+ // Hold the queue in the lobby until the island is open.
+ await page.evaluate(()=>sessionStorage.setItem('fill','1'));
+ await page.reload();await lobby();
+ const hold=()=>page.evaluate(()=>document.dispatchEvent(new PointerEvent('pointerdown',{pointerId:77}))),free=()=>page.evaluate(()=>document.dispatchEvent(new PointerEvent('pointerup',{pointerId:77})));
+ await hold();await openIsle(page,'pets');await page.waitForSelector('.skyFarm.atlasMode');
+ lag=150;await page.waitForTimeout(1200);active=peak=groups=0;
+ await page.waitForTimeout(1500);assert.equal(groups,0);
+ await free();await page.waitForTimeout(5000);
+ assert.ok(groups>2,'groups on the island: '+groups);assert.equal(peak,1);
+ // Back in the lobby they come four at a time again.
+ await page.locator('#modal .skyFarm header [data-farm=exit]').tap();await page.locator('#modal .exit').tap();
+ await page.waitForFunction(()=>!document.querySelector('#modal[open]'));
+ for(let i=0;i<60&&peak<2;i++)await page.waitForTimeout(150);
+ assert.ok(peak>1&&peak<=4,'lanes in the lobby: '+peak);
+ lag=0;await context.close();assert.deepEqual(errors,[])
 });

@@ -24,15 +24,17 @@ export function sips(budget=10){
 // leave: what the way back does while the home is not there yet.
 export function cover({title='Tổ Ấm',say='Đang mở cửa…',leave}={}){
  const el=document.createElement('div'),began=performance.now();let at=0,shut=false,taken=false;
+ // The code of the home comes over the network. Building it afterwards does not.
+ let late='Mạng hơi chậm, chờ thêm chút nhé.';
  el.className='nestDoor';el.setAttribute('role','status');
  el.innerHTML='<img alt="" src="art/nest-house.webp" width="320" height="320"><strong></strong><div class="sailTrack" role="progressbar" aria-label="Đang tải Tổ Ấm" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="doorSay"></p><p class="doorTip"><b>Mẹo</b> '+tips[Math.floor(Math.random()*tips.length)]+'</p><button type="button" hidden>Quay lại</button>';
  const [name,text,track,back]=['strong','.doorSay','.sailTrack','button'].map(q=>el.querySelector(q));name.textContent=title;
- const slow=setTimeout(()=>{back.hidden=false;text.textContent='Mạng hơi chậm, chờ thêm chút nhé.'},9000);
+ const slow=setTimeout(()=>{back.hidden=false;text.textContent=late},9000);
  const door={
   // How far it is, from 0 to 1. It never goes back.
   step(n,words){at=Math.max(at,Math.min(1,n));track.setAttribute('aria-valuenow',Math.round(at*100));track.style.setProperty('--ready',at);if(words)text.textContent=words},
   // From here on somebody else opens the door.
-  take(next){taken=true;leave=next;return door},
+  take(next){taken=true;leave=next;late='Nhà có nhiều đồ, đang dựng thêm chút nữa.';return door},
   get open(){return shut},
   close(){if(shut)return;shut=true;clearTimeout(slow);el.classList.add('gone');setTimeout(()=>el.remove(),240)},
   // A look at a finished bar, and no flash when everything was already there.

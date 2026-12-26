@@ -4,6 +4,8 @@ import {player,choices} from '../public/player.js';
 import {advanceTasks,missions,rank,resetDaily} from '../public/growth.js';
 import {offer,cleanLook} from '../public/closet.js';
 import {earned,rewards} from '../public/recipes.js';
+import {missionPanel} from '../public/mission-panel.js';
+import {applyNumbers} from '../public/numbers.js';
 
 test('Both starters share base proportions and have different clothes and accessories',()=>{
  const [male,female]=choices.map(hero=>player({hero}));
@@ -39,4 +41,12 @@ test('A maxed player can complete the daily gun task without buying an upgrade',
  advanceTasks(u,{play:1},'2030-05-02');assert.equal(u.tasksDone,2);
  const fresh=player();advanceTasks(fresh,{play:1},'2030-05-02');
  assert.ok(!fresh.daily.done.includes('upgrade'))
+});
+test('The page of missions quotes the EXP of the admin page and names the look, not a level',()=>{
+ const act=(a,label)=>'<button>'+label+'</button>',ic=()=>'',page=u=>missionPanel(u,act,ic),u=player();
+ resetDaily(u);
+ try{applyNumbers({'hero.exp.mission':17});assert.match(page(u),/được thêm 17 EXP/)}finally{applyNumbers({})}
+ assert.match(page(u),/được thêm 10 EXP/);
+ assert.match(page(u),/Diện mạo · Nhỏ xíu/);assert.match(page(u),/0\/3 nhiệm vụ mở Vương miện/);
+ u.tasksDone=10;assert.match(page(u),/Diện mạo · Ngôi sao<\/b><small>10 nhiệm vụ</)
 });

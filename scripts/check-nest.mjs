@@ -2,7 +2,7 @@
 // page, with the renderer that needs no GPU. Run after build:github.
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
-import {launchBrowser,home,localRoutes} from './local-pages.mjs';
+import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
@@ -206,6 +206,26 @@ test('Every change is kept at once, and a full phone says so',async t=>{
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}});await press(p,'[data-roof="2"]');assert.match(await p.locator('.nsSaved.bad').innerText(),/Chưa lưu được/)
 });
 
+test('Online, a full phone goes on saying so until the change is kept, and the server gets it once',async t=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.stack));t.after(async()=>{await page.close();assert.deepEqual(errors,[])});page.setDefaultTimeout(15000);
+ await localRoutes(page);await page.addInitScript(()=>{localStorage.setItem('anh3.welcomeFilm.v1','1');localStorage.setItem('anh3.installSeen','1')});
+ const server=account({hero:0,name:'Bé Mây',graphics:'speed',xp:900,coins:4000,gems:30,nest:{...stateOf(0),guide:[...lessons],day:'x'}});
+ const enter=async()=>{await signIn(page,server);await page.locator('#nest').tap();await page.waitForSelector('.nsDock button');await page.waitForSelector('.nestDoor',{state:'detached',timeout:30000})};
+ await enter();await press(page,'[data-mode=build]');await press(page,'[data-tab=roof]');await page.waitForTimeout(1500);
+ server.up=false;server.taken.length=0;
+ await page.evaluate(()=>{const put=Storage.prototype.setItem;window.room=()=>{Storage.prototype.setItem=put};Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}});
+ const bad=page.locator('.nsSaved.bad'),leave=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'))}),onDevice=()=>page.evaluate(()=>Object.entries(localStorage).find(([k])=>/pending\.[^.]+$/.test(k))?.[1]||'');
+ // Twice the same answer: nothing was written the second time either.
+ await press(page,'[data-roof="4"]');await bad.waitFor();await press(page,'[data-roof="4"]');await still(page);assert.ok(await bad.isVisible());await leave();assert.ok(await bad.isVisible());
+ // Room again: going to another app is enough to write it down.
+ await page.evaluate(()=>window.room());await leave();await bad.waitFor({state:'hidden'});assert.equal(JSON.parse(await onDevice()).data.nest.plan.r[1],4);assert.equal(server.taken.length,0);
+ // The game is closed before the network is back. The next visit has the roof and hands it in.
+ const {coins}=JSON.parse(await onDevice()).data;server.up=true;await enter();
+ await press(page,'[data-mode=build]');await press(page,'[data-tab=roof]');assert.equal(await page.locator('[data-roof="4"]').getAttribute('aria-pressed'),'true');
+ await page.waitForTimeout(2500);assert.equal(server.data.nest.plan.r[1],4);assert.equal(server.data.coins,coins);assert.equal(server.taken.length,1)
+});
+
 test('A piece on trial never counts, and a floor on trial is never laid',async t=>{
  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),cosy=()=>p.locator('.nsHome small').innerText(),now=await cosy(),dear='f'+floors.findIndex((q,i)=>q.price>0&&q.level===1&&!packs[0].skins?.includes('f'+i));
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');assert.match(await p.locator('.nsHeld').innerText(),/\+\d+ điểm/);assert.equal(await cosy(),now);
@@ -358,6 +378,9 @@ test('The lessons lead an old home too, go on where they were left and come once
  await p.locator('.nsDock [data-mode=jobs]').tap({force:true});await p.locator('.nsHome').tap({force:true});assert.ok(await p.locator('.nsVeil').isHidden());assert.equal(await titleOf(p),chapters.home[0].title);
  const first=await learn(p,'old','Chọn một món');assert.equal(first.length,6);
  await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
+ // Closing the game keeps the place, too. With a piece in hand it goes back to choosing one.
+ const again=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await coach(p).waitFor();await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});return titleOf(p)};
+ assert.equal(await again(),'Chọn một món');await learn(p,'old1','Xoay, đổi màu, mua');assert.equal(await again(),'Chọn một món');assert.equal((await saved(p)).coins,4000);
  const rest=await learn(p,'old2'),s=await saved(p);assert.deepEqual([...first,...rest],chapters.home.map(q=>q.title));
  assert.equal(s.coins,4000);assert.deepEqual(s.nest.guide,['home']);
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await still(p);assert.equal(await titleOf(p),'');

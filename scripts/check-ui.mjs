@@ -35,8 +35,9 @@ try{
  await page.waitForSelector('#accountName');
  assert.equal(page.url(),invite);
  assert.equal(await page.getAttribute('link[rel=canonical]','href'),home);
- // launch, main, pack-profile and the part of it shared with the drawing worker.
- assert.ok(scripts.length<=4,'Unexpected login scripts: '+scripts.join(', '));
+ // launch, main, pack-profile, the part of it shared with the drawing worker, and
+ // the sounds of the sign-in buttons.
+ assert.ok(scripts.length<=5,'Unexpected login scripts: '+scripts.join(', '));
  await click('#installGame');
  await click('#installGuide [data-device=android]');
  await page.waitForSelector('#androidApk .apkGet');

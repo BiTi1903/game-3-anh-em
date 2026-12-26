@@ -125,6 +125,35 @@ test('A device without a 2K decoder gets the Full HD film',async t=>{
  }
 });
 
+test('The Full HD film is kept on the device and replays without a request, sideways and after the first visit too',async t=>{
+ for(const [name,w,h,fresh,honest] of [['ngang',1280,720,false,true],['doc',390,844,true,true],['doc',390,844,false,false]]){
+  const {page,media}=await visitor(t,w,h,{},fresh);
+  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
+  if(honest)await page.addInitScript(()=>{navigator.mediaCapabilities.decodingInfo=async()=>({supported:false})});
+  else await page.route('**/intro/doc-1440.mp4*',async r=>r.fulfill({status:200,contentType:'video/mp4',body:Buffer.alloc((await readFile('dist/github/intro/doc-1440.mp4')).length)}));
+  await page.goto(home);
+  if(fresh){
+   await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+   await page.click('.filmSkip');await closed(page)
+  }else await start(page);
+  const kept=()=>page.evaluate(async()=>{
+   const store=await caches.open('anh3-intro');
+   return Promise.all((await store.keys()).map(async key=>[new URL(key.url).pathname.split('/').at(-1),(await (await store.match(key)).blob()).size]))
+  });
+  const size=(await readFile('dist/github/intro/'+name+'-1080.mp4')).length;
+  await page.waitForFunction(async size=>{
+   const store=await caches.open('anh3-intro'),sizes=await Promise.all((await store.keys()).map(async key=>(await (await store.match(key)).blob()).size));
+   return sizes.includes(size)
+  },size);
+  assert.deepEqual(await kept(),[[name+'-1080.mp4',size]],'only the edition that was watched');
+  media.length=0;
+  await page.route(anyFilm,r=>r.abort('internetdisconnected'));
+  await page.reload();
+  assert.equal(await (await start(page)).evaluate(v=>Math.min(v.videoWidth,v.videoHeight)),1080);
+  assert.deepEqual(films(media),[])
+ }
+});
+
 test('Room links and reduced motion skip all film downloads',async t=>{
  for(const query of ['?phong=ABCDEF','']){
   const {page,media}=await visitor(t,568,320,{reducedMotion:query?'no-preference':'reduce'},true);
