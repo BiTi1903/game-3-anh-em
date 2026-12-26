@@ -1,19 +1,19 @@
 // Every button of the lobby by its data-act, and the keys.
-import {cover} from './nest-loading.js?v=fde546c3e713';
-import {missionTarget} from './mission-panel.js?v=fde546c3e713';
-import {emblem} from './farm-art.js?v=fde546c3e713';
-import {tend} from './farm.js?v=fde546c3e713';
-import {controlsLayout} from './preferences.js?v=fde546c3e713';
-import {shareRoom} from './mobile.js?v=fde546c3e713';
-import {missions} from './growth.js?v=fde546c3e713';
-import {guns as gunPrices} from './shop-numbers.js?v=fde546c3e713';
-import {symbol} from './symbols.js?v=fde546c3e713';
-import {showPrizes} from './unlocks.js?v=fde546c3e713';
-import {offline} from './profile.js?v=fde546c3e713';
-import {places} from './places.js?v=fde546c3e713';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js?v=fde546c3e713';
-import {ic,names} from './art.js?v=fde546c3e713';
-import {bloomMapIds} from './arena-config.js?v=fde546c3e713';
+import {cover} from './nest-loading.js?v=759429898ddc';
+import {missionTarget} from './mission-panel.js?v=759429898ddc';
+import {emblem} from './farm-art.js?v=759429898ddc';
+import {tend} from './farm.js?v=759429898ddc';
+import {controlsLayout} from './preferences.js?v=759429898ddc';
+import {shareRoom} from './mobile.js?v=759429898ddc';
+import {missions} from './growth.js?v=759429898ddc';
+import {guns as gunPrices} from './shop-numbers.js?v=759429898ddc';
+import {symbol} from './symbols.js?v=759429898ddc';
+import {showPrizes} from './unlocks.js?v=759429898ddc';
+import {offline} from './profile.js?v=759429898ddc';
+import {places} from './places.js?v=759429898ddc';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js?v=759429898ddc';
+import {ic,names} from './art.js?v=759429898ddc';
+import {bloomMapIds} from './arena-config.js?v=759429898ddc';
 
 export function lobbyActions(app){
  const {
@@ -24,13 +24,13 @@ export function lobbyActions(app){
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
-  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=fde546c3e713')),
-  guard:()=>openSide(()=>import("./guard.js?v=fde546c3e713")),greenhouse:()=>openSide(()=>import('./guard.js?v=fde546c3e713'),undefined,true),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=759429898ddc')),
+  guard:()=>openSide(()=>import("./guard.js?v=759429898ddc")),greenhouse:()=>openSide(()=>import('./guard.js?v=759429898ddc'),undefined,true),
   nest(){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=fde546c3e713'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=759429898ddc'),undefined,true,undefined,undefined,door).finally(door.free)
   },
-  pool:()=>openSide(()=>import('./pool.js?v=fde546c3e713')),fish:()=>openSide(loadTank,null,true),
+  pool:()=>openSide(()=>import('./pool.js?v=759429898ddc')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -80,7 +80,7 @@ export function lobbyActions(app){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp riêng','yellow')+(offline?'':act('groupPhoto','Ảnh nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=fde546c3e713'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=759429898ddc'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(n){if(trade(n||1))wallet()},
