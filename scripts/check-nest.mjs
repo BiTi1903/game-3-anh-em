@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
+import {joints} from '../public/nest-rows.js';
 import {sets} from '../public/nest-treasure.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
@@ -243,6 +244,26 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  await press(p,'.nsNear');await p.waitForTimeout(700);await snap(p,'touch-'+width);assert.deepEqual(await faults(p),[]);
  // What is missing leads to the page that says how to earn it.
  await press(p,'.nsPurse');assert.match(await p.locator('.nsSheet').innerText(),/Nhiệm vụ hằng ngày/);await press(p,'[data-away=quests]');await p.waitForSelector('.missionList, .quests, #modal[open]')
+});
+
+for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post under a finger, go on with one tap and old gaps close on a screen of '+width+' by '+height,async t=>{
+ // Three lengths laid by hand long ago, each a little off, and nothing in the way.
+ const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>items[i.id].kind!=='f'||i.z<1);for(const [x,z] of [[-1.5,3.5],[-.35,3.6],[.55,3.45]])addItem(plan,'fencestone',{x,z});
+ const p=await open(t,{width,height},{coins:9000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,fencestone:4}}}),fences=async()=>(await saved(p)).nest.plan.i.filter(r=>r[0]==='fencestone').map(r=>({x:r[2]/100,z:r[3]/100,r:r[5]||0,s:100,id:'fencestone',f:0,y:0})),joined=async()=>{const list=await fences();return list.reduce((n,it)=>n+joints({items:list},it).length,0)/2};
+ await p.waitForTimeout(600);assert.equal(await joined(),2);assert.equal((await saved(p)).nest.look.rows,true);
+ // The next one from the store room goes on with the row, and the one after it is bought.
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=kho]');await press(p,'[data-item=fencestone]');await p.waitForTimeout(500);assert.equal(await joined(),3);
+ const purse=(await saved(p)).coins;await press(p,'[data-tool=link]');await p.waitForTimeout(500);assert.equal(await joined(),4);assert.equal((await saved(p)).coins,purse-items.fencestone.price);assert.deepEqual(await faults(p),[]);await snap(p,'fence-'+width);
+ // Turned, it swings around the post it shares.
+ await press(p,'[data-tool=turn]');await press(p,'[data-tool=turn]');await p.waitForTimeout(300);assert.equal(await joined(),4);
+ // Pulled away it stands alone; let go near the post again it joins, also when placed freely.
+ for(const free of [false,true]){
+  if(free){if(await p.locator('.nsTools [data-tool=loose]').isVisible())await press(p,'.nsTools [data-tool=loose]');else{await press(p,'[data-tool=size]');await press(p,'.nsLoose');await press(p,'[data-tool=size]')}}
+  // The finger holds the piece at some height, so it aims as far above the spot.
+  const go=async(x,z)=>{await still(p);const it=(await fences()).at(-1),from=await at(p,it.x,.4,it.z),foot=await at(p,it.x,0,it.z),to=await at(p,x,0,z);await drag(p,from,[to[0]+from[0]-foot[0],to[1]+from[1]-foot[1]])},home=(await fences()).at(-1);
+  await go(home.x-1.4,home.z+1.8);assert.equal(await joined(),3);
+  await go(home.x+.14,home.z+.12);assert.equal(await joined(),4,JSON.stringify([free,home,await fences()]))
+ }
 });
 
 test('The sky changes by itself for everybody, and the light for work is clear',async t=>{

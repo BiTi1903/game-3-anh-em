@@ -13,6 +13,17 @@ Trước đây Tổ Ấm chỉ tải ngôi nhà của bạn bè, chưa từng g�
 - Phòng đơn khách vẫn là chỗ riêng. Không đổi luật, giá, thưởng hay bản lưu.
 
 Đã kiểm tra trên máy ảo với máy chủ Cloudflare chạy cục bộ: hai và ba tài khoản cùng lúc, đi qua cầu, xe, xích đu, giường, ghế, mất mạng rồi nối lại, cùng tài khoản trên hai máy. Chưa kiểm tra: điện thoại thật, mạng di động, trên 3 người cùng lúc. Trên máy yếu vẽ bằng CPU thì không có tên trên đầu và chỉ thấy tối đa 2 người.
+## 26/12/2026 · Hàng rào và đồ trong Tổ Ấm khớp thẳng hàng (PR #87)
+
+Trước khi sửa, thả một đoạn hàng rào lệch tối đa 30 cm so với chỗ đúng thì chỉ 7 đến 9% khớp, đặt tự do còn 1%.
+
+- Hàng rào gỗ, tường đá, hàng rào cây, hoa hồng và ánh sao nối cột vào cột: thẳng, vuông góc hay chéo đều liền. Xoay hoặc chỉnh cỡ thì đoạn đó quay quanh cột chung, không rời hàng.
+- Nút **Nối thêm đoạn** đặt tiếp một đoạn ở đầu hàng, lấy trong kho trước, hết thì mua đúng giá cũ. Lấy hàng rào từ cửa hàng cũng tự nối tiếp hàng đang thấy.
+- Đồ khác hút theo tâm hoặc mép của món gần đó, tranh treo ngang nhau. Lúc kéo có vạch và vòng tròn hồng chỉ chỗ đang thẳng hàng. Đặt tự do vẫn hút nhẹ, phím mũi tên thì không hút.
+- Vẽ lại năm mẫu hàng rào cho cột nằm đúng hai đầu, góc hết hở.
+- Hàng rào người chơi đã đặt lệch được nắn một lần khi vào nhà, mỗi đoạn dời nhiều nhất 40 cm, bấm Hoàn tác thì về như cũ. Hai nhà mẫu có một đoạn lệch 10 cm cũng đã sửa.
+
+Đo lại: 100% khớp khi đặt thường, 95% khi đặt tự do. Không đổi giá và số lượng đồ. Đã kiểm tra trên máy ảo ở 320×568, 390×844, 568×320, 667×375, 844×390. Chưa kiểm tra: điện thoại thật.
 ## 26/12/2026 · Đồng bộ số dư ở Tổ Ấm và sảnh (đẩy thẳng main, không qua PR)
 
 - Tái hiện khi nhận quà rồi mua ghế. Bản lưu đúng, số vàng cũ vẫn hiện khi về sảnh. Cập nhật thanh sảnh cả khi chỉ chi tiền, không ghi thêm giao dịch.
