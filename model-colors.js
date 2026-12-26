@@ -1,5 +1,5 @@
 // Colours and small helpers every 3D model shares.
-import * as T from './three.module.min.js?v=84ef87604b26';
+import * as T from './three.module.min.js?v=5042a92572b5';
 
 export const pi=Math.PI;
 export const wood=0xab542c,oat=0xffefd2,honey=0xeaa05a,ivory=0xfffaf1,brass=0xf4ae43,red=0xe9442b,espresso=0x492b28,navy=0x24414c,green=0x168780,peach=0xff8292;

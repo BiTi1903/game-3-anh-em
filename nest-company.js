@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=84ef87604b26';
-import {animatePet,petBounds} from './pets.js?v=84ef87604b26';
-import {items} from './nest-data.js?v=84ef87604b26';
-import {model} from './nest-models.js?v=84ef87604b26';
-import {bodyOf,stir} from './nest-motion.js?v=84ef87604b26';
-import {person} from './nest-paint.js?v=84ef87604b26';
-import {canRide} from './nest-play.js?v=84ef87604b26';
+import * as T from './three.module.min.js?v=5042a92572b5';
+import {animatePet,petBounds} from './pets.js?v=5042a92572b5';
+import {items} from './nest-data.js?v=5042a92572b5';
+import {model} from './nest-models.js?v=5042a92572b5';
+import {bodyOf,stir} from './nest-motion.js?v=5042a92572b5';
+import {person} from './nest-paint.js?v=5042a92572b5';
+import {canRide} from './nest-play.js?v=5042a92572b5';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
