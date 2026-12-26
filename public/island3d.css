@@ -32,7 +32,6 @@
 .panTop,.panBar,.panKeys,.panOrders{position:absolute;display:flex;gap:6px;align-items:center}
 .panTop{top:var(--top);left:var(--edge);right:max(9px,env(safe-area-inset-right));overflow-x:auto;scrollbar-width:none}
 .panTop::-webkit-scrollbar{display:none}
-.panTop button:nth-child(3){margin-left:auto}
 .panBar{bottom:var(--low);left:50%;transform:translateX(-50%)}
 .panKeys{right:max(12px,env(safe-area-inset-right));bottom:calc(45px + var(--low));align-items:end;flex-direction:column}
 .panTop button,.panBar button,.panKeys button,.panOrders button,.panTip button{white-space:nowrap;font:inherit;background:#fff9eefa;border:1px solid #fff9e9;border-radius:13px;padding:6px 10px;min-height:39px}
@@ -93,7 +92,6 @@
 @media(max-width:590px){
  .panTop,.panBar{gap:4px}
  .panTop button,.panBar button{font-size:13px;padding:4px 6px;min-height:35px;border-radius:10px}
- .panTop button:first-child span{display:none}
  .panOrders{max-width:50%;top:calc(var(--top) + 41px)}
  .panOrders button{padding:2px}
  .panOrders canvas{width:25px}
@@ -266,9 +264,6 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
  #lobby *,#gate *,#modal *{animation:none!important}
 }
 
-#kitchen .snapKitchen{position:absolute;right:var(--edge);width:41px;height:41px;border-radius:50%;background:#fff7e9;color:#1d5861;border:0;padding:7px}
-.snapKitchen svg{width:100%;height:100%}
-#kitchen:has(.panTip:not([hidden])) .snapKitchen{right:calc(min(42vw,244px) + 2 * var(--edge))}
 .kitchenPhoto{display:block;max-height:55dvh;max-width:100%;margin:auto;border-radius:14px}
 .panTabs .savePhoto{background:var(--ui-fill);color:white;padding:10px 20px;border-radius:14px;font:750 16px Nunito}
 .kitchenPoses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}

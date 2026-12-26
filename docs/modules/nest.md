@@ -27,6 +27,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Hiệu ứng Tele dùng chung một bộ vẽ canvas cho xem thử và khi đến nơi. Mây trắng miễn phí. Giá nằm ở `nest.tele`. `portals` lưu mã đã mua, `portal` lưu mã đang dùng. `validNest` kiểm tra quyền sở hữu và tính vàng, `nestGems` tính kim cương. Gửi tư thế mới trước hiệu ứng. Máy chủ lấy quyền từ bản lưu và chỉ báo cho người cùng nhà.
 - Trong **Thêm → Cầu nối nhà**, chủ nhà chọn `bridge` cho nửa cầu của mình. `crossing` ghép hai mẫu và `planks` tính độ cao, bề rộng theo cùng một đường nối. Cầu vồng và đại lộ luôn ngang. Máy chủ gửi kiểu cầu cùng bản vẽ cho khách.
 - Đang lái có thể chạm cầu hoặc dùng nút sang nhà. `playground.cross` dẫn xe theo đường tới cầu, `walkOn` dời xe và người sang hệ tọa độ mới. Xe khách đi cùng người lái, không ghi vào bản vẽ. Khi xuống xe ở nhà khác, xe trở về chỗ cũ. Chỉ ghép lại với món gốc khi về đúng nhà.
+- Đang lái mà gần cầu thì nút qua cầu màu vàng, nút xuống xe chuyển màu nhạt (`.riding` trong `nest.css`).
 - Hướng dẫn: `nest-guide.js` có hai phần, `home` gồm năm chặng và `job` cho đơn đầu tiên. Nó hỏi `doing()` trong `nest-lessons.js` xem người chơi đang làm gì, `goTo` mở đúng chỗ, `pointAt` chọn chỗ cho bàn tay chỉ. Mỗi bước có một hình cùng `id` trong `nest-guide-art.js`. Cách chơi cho xem lại cả bài hoặc từng chặng.
 
 ## Dữ liệu và luật

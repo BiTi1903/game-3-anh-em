@@ -8,6 +8,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 - `bootKitchen` trong `kitchen.js` giữ trạng thái và giao diện, `restaurant()` trong `restaurant.js` là cảnh 3D. `tap(p)` xử lý chạm, `send(cmd)` gửi lệnh, `sync()` hỏi máy chủ.
 - `operate(s, seat, c, now)` trong `pantry.js` là luật chung. Chơi một mình chạy ngay trên máy, bếp chung chạy trong `worker/pantry.js`.
 - Tính tiền: `applyDish` cộng thưởng, trên máy chủ nằm cùng giao dịch với phòng.
+- Thanh trên chỉ có Về sảnh, Chat, Sổ món, Gợi ý và Thêm. Chụp ảnh, động tác và góc nhìn nằm trong Thêm.
 
 ## Dữ liệu và luật
 - Món đang làm được đóng gói bằng `pack`, `unpack` (`cafe-net.js`) và `packProp` (`dish-reward.js`).

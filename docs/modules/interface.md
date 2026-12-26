@@ -16,6 +16,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).
 - Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.
 - Nút tối thiểu 44px (`--tap`). Vàng là việc chính lúc này, xanh nhạt là việc khác.
+- Nút rời trò dùng `wayOut('Về sảnh')` hoặc `wayOut('Chọn trò')` của `art.js`, ghi đúng nơi nó dẫn tới. Nút Tạm dừng dùng `ic('pause')`, nằm ngoài cùng bên phải.
 - Icon nét dùng `glyph()`, tài nguyên dùng `amount()` để có cả hình lẫn chữ cho trình đọc màn hình.
 - Số viết bằng `money`, `decimal`, `brief` trong `format.js`.
 - Cửa sổ đóng khi chạm ra ngoài, trừ khi có `data-hold`.
@@ -30,7 +31,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
 | `public/arrival.css` | Màn tải Cổng Sao, dòng thác và chế độ giảm chuyển động |  |
-| `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
+| `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `wayOut` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
 | `public/desktop.css` | Máy tính và máy bảng lớn |  |
 | `public/format.js` | Cách viết số kiểu Việt | `money` `decimal` `brief` |
 | `public/grade-name.js` | Tên có màu theo phẩm | `gradeName` |

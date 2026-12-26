@@ -12,6 +12,7 @@ import {gameDate} from './clock.js';
 import {produce} from './planters.js';
 import {preset} from './preferences.js';
 import {money} from './format.js';
+import {ic} from './art.js';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -21,7 +22,7 @@ const icons={
  seed:svg('<path fill="#9a6232" d="M12 23C4 23 2.5 14 7 8l5-6 5 6c4.5 6 3 15-5 15Z"/><path fill="#d49a5c" d="M11 20C6.5 19 6 13.5 8.5 10L11 7z"/>'),
  drop:svg('<path fill="#7feaf7" d="m12 1.5 3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L12 18.3 5.4 22l1.4-7.5L1.3 9.3l7.5-.9z"/><path fill="#e6feff" d="M12 5v8l-6-3 4-.5z"/>'),
  shovel:svg('<g transform="rotate(40 12 12)"><path fill="#a8642f" d="M10.8 6h2.4v9h-2.4z"/><path fill="#f2a53a" d="M8 1h8v3q0 3-4 3T8 4z"/><path fill="#c3d2dc" d="M7 14h10v4q0 4-5 6-5-2-5-6z"/></g>'),
- pause:svg('<path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/>'),
+ pause:ic('pause'),
  fast:svg('<path fill="currentColor" d="m3 5 9 7-9 7zM12 5l9 7-9 7z"/>'),
  lock:svg('<path fill="currentColor" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3h-2.5V7a1.5 1.5 0 0 0-3 0v3z"/>'),
  crown:svg('<path fill="currentColor" d="M3 19h18v2.5H3zM2 6l5.5 4L12 3l4.5 7L22 6l-1.5 11h-17z"/>'),
@@ -406,8 +407,8 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   const kept=plan.mode==='stock'?state.team.filter(i=>!usable(i)):[];
   user.guard={...guardState(user.guard),...(plan.fixed?{}:{team:[...kept,...plan.team].slice(0,slots(state))}),...(plan.pet.lent?{}:{pet:plan.pet.id})};
   const others=owned.filter(p=>p!==plan.pet),watch=Array.from({length:5},(_,i)=>(others.length?others[i%others.length]:plan.pet).id);
-  show('play','<div class="gdTop"><button data-do="pause" aria-label="Tạm dừng">'+icons.pause+'</button><output class="gdSun" aria-label="Nắng">'+icons.sun+'<b></b></output>'+
-   '<div class="gdBar"><i></i>'+flags(g).map(x=>'<u style="left:'+x*100+'%"></u>').join('')+'<span></span></div><button data-do="speed" aria-pressed="'+double+'" aria-label="Chơi nhanh gấp đôi">'+icons.fast+'</button></div>'+
+  show('play','<div class="gdTop"><output class="gdSun" aria-label="Nắng">'+icons.sun+'<b></b></output>'+
+   '<div class="gdBar"><i></i>'+flags(g).map(x=>'<u style="left:'+x*100+'%"></u>').join('')+'<span></span></div><button data-do="speed" aria-pressed="'+double+'" aria-label="Chơi nhanh gấp đôi">'+icons.fast+'</button><button data-do="pause" aria-label="Tạm dừng">'+icons.pause+'</button></div>'+
    '<div class="gdField"><canvas class="gdGround" aria-hidden="true"></canvas><canvas class="gdStage" tabindex="0" role="application" aria-label="Vườn năm làn tám ô. Phím mũi tên để chọn ô, Enter để trồng, số để chọn thẻ."></canvas><output class="gdAir" hidden></output><strong class="gdCry" aria-live="assertive"></strong></div>'+
    '<div class="gdHint" role="status"></div><div class="gdTools"><div class="gdCards"></div><div class="gdKit"><button data-tool="dig" aria-label="Xẻng">'+icons.shovel+'<small>Xẻng</small></button><button data-tool="star" aria-label="Giọt sao">'+icons.drop+'<small></small></button><button data-do="pet" aria-label="'+petPowers[plan.pet.kind].name+'">'+petIcon(plan.pet.id)+'<small></small><em></em></button></div></div><div class="gdCover" hidden></div>');
   const field=find('.gdField'),ground=find('.gdGround'),stage=find('.gdStage'),art=guardArt(),ctx=stage.getContext('2d'),lawn=ground.getContext('2d');
@@ -575,7 +576,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   function pause(){
    if(g.state!=='playing')return;
    g.state='paused';
-   curtain('<div class="gdTalk"></div><h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
+   curtain('<div class="gdTalk"></div><h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Về bản đồ sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Về bản đồ sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Về bản đồ</button>')
   }
   // Something new gets a word before the match: a garden or a way to
   // play. New foes are shown earlier, while the team is chosen.

@@ -297,9 +297,11 @@ try{
  }
  await click('#modal [data-act=kitchen]');
  await click('[data-pan=create]');await page.locator('.panorama').waitFor();
- await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=poses],.panTop [data-pan=back]');
+ await reachable('.panTop [data-pan=book],.panTop [data-pan=more],.panTop [data-pan=help],.panTop [data-pan=back]');
  assert.equal(await page.locator('.panTop [data-pan=book]').evaluate(e=>getComputedStyle(e).color),'rgb(18, 55, 86)');
- await click('.snapKitchen');
+ await click('.panTop [data-pan=more]');
+ await reachable('#modal [data-pan=snap],#modal [data-pan=poses],#modal [data-pan=camera]');
+ await click('#modal [data-pan=snap]');
  await page.waitForSelector('.savePhoto[href^="blob:"]');
  await page.waitForFunction(()=>document.querySelector('.kitchenPhoto')?.naturalWidth>0);
  await click('#modal [data-pan=ok]');

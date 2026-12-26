@@ -1,6 +1,7 @@
 import {numbers} from './numbers.js';
 import {colorReward} from './battle-rewards.js';
 import {money,decimal} from './format.js';
+import {ic,wayOut} from './art.js';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}
@@ -63,7 +64,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   if(board===1)deadline=clock()+seconds*1000;
   timeLeft=Math.max(0,(deadline-clock())/1000);
   const livesLabel=()=>'❤️'.repeat(Math.max(0,rule.lives-colorMistakes))+'🖤'.repeat(Math.min(rule.lives,colorMistakes));
-  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">‹ Sảnh</button><div class="hueTitle"><b>'+(found?'<i class="hueRight" role="status" aria-label="Đúng">✓</i> ':'')+'Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12" stroke="currentColor" stroke-width="4"/></svg></button></header>'+
+  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">'+wayOut('Về sảnh')+'</button><div class="hueTitle"><b>'+(found?'<i class="hueRight" role="status" aria-label="Đúng">✓</i> ':'')+'Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng">'+ic('pause')+'</button></header>'+
    '<div class="colorStage"><div class="colorGrid'+(user.colorAssist?' contrastGrid':'')+'" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="hueOverlay" hidden></div>';
