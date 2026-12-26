@@ -1,25 +1,25 @@
-import * as T from './three.module.min.js?v=bbb9f09dd6e0';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=bbb9f09dd6e0';
-import {frameBudget} from './frame-budget.js?v=bbb9f09dd6e0';
-import {animatePet,petAction,petBounds} from './pets.js?v=bbb9f09dd6e0';
-import {studio} from './models.js?v=bbb9f09dd6e0';
-import {gait} from './locomotion.js?v=bbb9f09dd6e0';
-import {items,openings,roofs} from './nest-data.js?v=bbb9f09dd6e0';
-import {model,forget} from './nest-models.js?v=bbb9f09dd6e0';
-import {paints,lamps,outside,bright,person} from './nest-paint.js?v=bbb9f09dd6e0';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=bbb9f09dd6e0';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=bbb9f09dd6e0';
-import {magic} from './nest-magic.js?v=bbb9f09dd6e0';
-import {lightField,adorn} from './nest-lights.js?v=bbb9f09dd6e0';
-import {spells,plays,cheers} from './nest-spells.js?v=bbb9f09dd6e0';
-import {loadClay} from './nest-sculpt.js?v=bbb9f09dd6e0';
-import {forgetSkins,texture} from './nest-skins.js?v=bbb9f09dd6e0';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=bbb9f09dd6e0';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,most,lean as leanOf} from './nest-rules.js?v=bbb9f09dd6e0';
-import {walkways} from './nest-walk.js?v=bbb9f09dd6e0';
-import {playground,gesture} from './nest-play.js?v=bbb9f09dd6e0';
-import {street,mapBox,joined} from './nest-street.js?v=bbb9f09dd6e0';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=bbb9f09dd6e0';
+import * as T from './three.module.min.js?v=b9971bc26b04';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=b9971bc26b04';
+import {frameBudget} from './frame-budget.js?v=b9971bc26b04';
+import {animatePet,petAction,petBounds} from './pets.js?v=b9971bc26b04';
+import {studio} from './models.js?v=b9971bc26b04';
+import {gait} from './locomotion.js?v=b9971bc26b04';
+import {items,openings,roofs} from './nest-data.js?v=b9971bc26b04';
+import {model,forget} from './nest-models.js?v=b9971bc26b04';
+import {paints,lamps,outside,bright,person} from './nest-paint.js?v=b9971bc26b04';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=b9971bc26b04';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=b9971bc26b04';
+import {magic} from './nest-magic.js?v=b9971bc26b04';
+import {lightField,adorn} from './nest-lights.js?v=b9971bc26b04';
+import {spells,plays,cheers} from './nest-spells.js?v=b9971bc26b04';
+import {loadClay} from './nest-sculpt.js?v=b9971bc26b04';
+import {forgetSkins,texture} from './nest-skins.js?v=b9971bc26b04';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=b9971bc26b04';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,most,lean as leanOf} from './nest-rules.js?v=b9971bc26b04';
+import {walkways} from './nest-walk.js?v=b9971bc26b04';
+import {playground,gesture} from './nest-play.js?v=b9971bc26b04';
+import {street,mapBox,joined} from './nest-street.js?v=b9971bc26b04';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=b9971bc26b04';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -263,6 +263,19 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function clearGuide(){for(const m of [...guide.children])m.removeFromParent();dirty=2}
  function patch(x1,z1,x2,z2,y,bad){const m=new T.Mesh(unit,bad?rose:mint);m.position.set((x1+x2)/2,y,(z1+z2)/2);m.scale.set(Math.max(.02,Math.abs(x2-x1)),1,Math.max(.02,Math.abs(z2-z1)));m.renderOrder=3;guide.add(m);return m}
  function slab(x,y,z,w,h,d,bad){const m=new T.Mesh(box,bad?rose:mint);m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=3;guide.add(m)}
+ // The lines and posts that caught the piece in hand, see `settle`.
+ const thread=new T.MeshBasicMaterial({color:0xff4f9a,transparent:true,opacity:.95,depthWrite:false,depthTest:false,toneMapped:false,side:T.DoubleSide}),knot=new T.RingGeometry(.09,.15,24).rotateX(-Math.PI/2),threads=new T.Group();extras.add(threads);
+ function lines(list,it){
+  if(!list.length&&!threads.children.length)return;
+  for(const m of [...threads.children])m.removeFromParent();dirty=Math.max(dirty,2);
+  const y=groundAt(home,it.f,it.x,it.z)+('wc'.includes(items[it.id].kind)?0:it.y)+.04;
+  for(const {post,x,z} of list){
+   const m=new T.Mesh(post?knot:unit,thread);m.renderOrder=6;m.raycast=()=>{};
+   if(post)m.position.set(post.x,y,post.z);
+   else{const along=Array.isArray(x)?x:z,a=Math.min(...along)-.35,b=Math.max(...along)+.35;if(along===x){m.position.set((a+b)/2,y,z);m.scale.set(b-a,1,.035)}else{m.position.set(x,y,(a+b)/2);m.scale.set(.035,1,b-a)}}
+   threads.add(m)
+  }
+ }
  // Light up squares of a floor, joined into as few strips as they need.
  const zoned=new T.Group();let zoneKey='';extras.add(zoned);
  function zone(cells=[],f=0){
@@ -572,7 +585,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   pan(dx,dy){const k=goal.dist*Math.tan(camera.fov*Math.PI/360)*2/H,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),v=dy*k/Math.max(.35,Math.sin(goal.pitch));goal.x-=dx*k*c+v*s;goal.z-=-dx*k*s+v*c;limit();dirty=2},
   zoom(k){goal.dist*=k;limit();dirty=2},
   onFloor,wallAt,itemAt,itemsAt,topAt,restAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
-  grid:showGrid,clearGuide,patch,slab,zone,
+  grid:showGrid,clearGuide,patch,slab,zone,lines,
   // One touch of a piece, see `cast`, and light around it: 'buy', 'star' or 'light'.
   cast,cheer(it,name){charm.flash(it,cheers[name])},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.

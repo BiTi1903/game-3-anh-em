@@ -1,9 +1,9 @@
-import {items} from './nest-data.js?v=bbb9f09dd6e0';
-import {footprint} from './nest-rules.js?v=bbb9f09dd6e0';
-import {canRide,canAct,verbOf,rides} from './nest-play.js?v=bbb9f09dd6e0';
-import {canCast} from './nest-spells.js?v=bbb9f09dd6e0';
-import {icon} from './nest-view.js?v=bbb9f09dd6e0';
-import {startOf,hornOf} from './nest-acts.js?v=bbb9f09dd6e0';
+import {items} from './nest-data.js?v=b9971bc26b04';
+import {footprint} from './nest-rules.js?v=b9971bc26b04';
+import {canRide,canAct,verbOf,rides} from './nest-play.js?v=b9971bc26b04';
+import {canCast} from './nest-spells.js?v=b9971bc26b04';
+import {icon} from './nest-view.js?v=b9971bc26b04';
+import {startOf,hornOf} from './nest-acts.js?v=b9971bc26b04';
 // The buttons of a stroll through the yard: one that offers the vehicle or the
 // swing beside the player, and a stick, a horn and a way to get off again.
 export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';

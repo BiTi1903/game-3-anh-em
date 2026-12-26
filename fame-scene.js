@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=bbb9f09dd6e0';
-import {constrained,gameSurface,highRefreshCap,lowPower} from './render.js?v=bbb9f09dd6e0';
-import {frameBudget} from './frame-budget.js?v=bbb9f09dd6e0';
-import {present} from './frame-meter.js?v=bbb9f09dd6e0';
-import {prepareGpu,spread} from './steps.js?v=bbb9f09dd6e0';
-import {studio} from './models.js?v=bbb9f09dd6e0';
-import {animatePet,petBounds} from './pets.js?v=bbb9f09dd6e0';
-import {forget,model} from './nest-models.js?v=bbb9f09dd6e0';
-import {loadClay} from './nest-sculpt.js?v=bbb9f09dd6e0';
-import {bodyOf,stir} from './nest-motion.js?v=bbb9f09dd6e0';
-import {lamps,outside,paints,surroundings} from './nest-paint.js?v=bbb9f09dd6e0';
-import {effects,forgetPictures,picture} from './fame-fx.js?v=bbb9f09dd6e0';
-import {crown,draw,podiums,scenery} from './fame-sets.js?v=bbb9f09dd6e0';
-import {groundPicture,reach,themes} from './fame-themes.js?v=bbb9f09dd6e0';
+import * as T from './three.module.min.js?v=b9971bc26b04';
+import {constrained,gameSurface,highRefreshCap,lowPower} from './render.js?v=b9971bc26b04';
+import {frameBudget} from './frame-budget.js?v=b9971bc26b04';
+import {present} from './frame-meter.js?v=b9971bc26b04';
+import {prepareGpu,spread} from './steps.js?v=b9971bc26b04';
+import {studio} from './models.js?v=b9971bc26b04';
+import {animatePet,petBounds} from './pets.js?v=b9971bc26b04';
+import {forget,model} from './nest-models.js?v=b9971bc26b04';
+import {loadClay} from './nest-sculpt.js?v=b9971bc26b04';
+import {bodyOf,stir} from './nest-motion.js?v=b9971bc26b04';
+import {lamps,outside,paints,surroundings} from './nest-paint.js?v=b9971bc26b04';
+import {effects,forgetPictures,picture} from './fame-fx.js?v=b9971bc26b04';
+import {crown,draw,podiums,scenery} from './fame-sets.js?v=b9971bc26b04';
+import {groundPicture,reach,themes} from './fame-themes.js?v=b9971bc26b04';
 // One hall of Sảnh Danh Vọng at a time: three winners on their podiums, the set
 // behind them and the air around them. fame.js holds the page and the data.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;

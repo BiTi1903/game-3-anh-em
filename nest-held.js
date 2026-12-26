@@ -1,12 +1,13 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {items} from './nest-data.js?v=bbb9f09dd6e0';
-import {addItem,lotOf,placed,storey,wallHigh} from './nest-rules.js?v=bbb9f09dd6e0';
-import {inRoom,lent} from './nest-orders.js?v=bbb9f09dd6e0';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=bbb9f09dd6e0';
-import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=bbb9f09dd6e0';
-import * as view from './nest-view.js?v=bbb9f09dd6e0';
-import {demoOf,soundOf} from './nest-acts.js?v=bbb9f09dd6e0';
-import {isSpecial,spells} from './nest-spells.js?v=bbb9f09dd6e0';
+import {items} from './nest-data.js?v=b9971bc26b04';
+import {addItem,lotOf,placed,storey,wallHigh} from './nest-rules.js?v=b9971bc26b04';
+import {inRoom,lent} from './nest-orders.js?v=b9971bc26b04';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=b9971bc26b04';
+import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=b9971bc26b04';
+import * as view from './nest-view.js?v=b9971bc26b04';
+import {demoOf,soundOf} from './nest-acts.js?v=b9971bc26b04';
+import {extend,hinge,isRow,swing} from './nest-rows.js?v=b9971bc26b04';
+import {isSpecial,spells} from './nest-spells.js?v=b9971bc26b04';
 
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,wide,mine,free,room,loose,keep,remember,done,pay,bar,side,hint,drawer,untry}=app;
@@ -54,6 +55,8 @@ export function nestHeld(app){
   const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error')};
   if(q.kind==='w'){if(!openWall(ui.home,it,x,z,ui.scene.tall)&&!openWall(ui.home,it,x,z,()=>true)){lost();toast('Tầng này chưa có tường để treo.');return}}
   else if(q.kind==='c'){openSpot(ui.home,it,x,z,ui.level);const at=ui.scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(ui.home,it,it.x,it.z)}onCeiling(it)}
+  // A fence goes on with the row in sight that was worked on last.
+  else if(isRow(it)&&ui.home.items.some(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9)&&extend(ui.home,it,ui.home.items.findLast(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9),ui.level));
   else if(q.kind!=='t'||!openTop(ui.home,it,x,z))openSpot(ui.home,it,x,z,ui.level,{x:Math.sin(ui.scene.goal.yaw),z:Math.cos(ui.scene.goal.yaw)});
   if(trouble(ui.home,it,ui.level)){lost();toast(trouble(ui.home,it,ui.level)||'Chưa có chỗ trống ở tầng này.');return}
   tone('pan:take');ui.scene.refresh('items');const isNew=!borrow&&stock<1;if(!isNew&&Math.hypot(it.x-x,it.z-z)>3)Object.assign(ui.scene.goal,{x:it.x,z:it.z});
@@ -81,6 +84,15 @@ export function nestHeld(app){
   if(!pay(q))return;
   ui.state.own[ui.held.id]=(ui.state.own[ui.held.id]||0)+1;ui.ghost=false;tone('buy');ui.scene.cheer(ui.held,'buy');after(ui.held);keep(true);ui.told=ui.held.n;ui.scene.hold(ui.held,false,ridersOf(ui.home,ui.held));bar();drawer();hint('held')
  }
+ // One more length of the fence in hand, bought and set at the end of its row.
+ function link(){
+  const from=ui.held,id=from.id,q=items[id],borrow=free(),stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0);
+  if(ui.home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
+  const it=addItem(ui.home,id,{f:from.f}),back=()=>{ui.home.items=ui.home.items.filter(o=>o!==it)};
+  if(!extend(ui.home,it,from,ui.level)){back();tone('error');toast('Hai đầu hàng này đã kín. Kéo đoạn này ra chỗ trống nhé.');return}
+  if(!borrow&&stock<1){if(!pay(q)){back();return}ui.state.own[id]=(ui.state.own[id]||0)+1}
+  ui.scene.refresh('items');hold(it);if(!borrow&&stock<1){ui.scene.cheer(it,'buy');ui.told=it.n}tone('buy');after(it);if(!borrow)keep(true);bar();Object.assign(ui.scene.goal,{x:it.x,z:it.z});drawer()
+ }
  function stow(it){
   const riders=ridersOf(ui.home,it);quiet();endShow();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
@@ -103,15 +115,20 @@ export function nestHeld(app){
   if(k==='store'){stow(it);return}
   if(k==='demo'){ui.demo?endShow():show();if(ui.demo)tone('tab',2);drawer();return}
   if(k==='loose'){ui.state.look.loose=!loose();if(mine())keep();else remember();tone('tab',loose()?3:0);hint(loose()?'loose':'held');drawer();return}
+  // A fence turns around the post it shares with its neighbour.
+  if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,loose()?15:45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
+  if(k==='link'){link();return}
   if(k==='turn'&&loose()&&it.id!=='stairs'){change(o=>{o.r=(Math.round(o.r/15)*15+15)%360});tone('adjust',it.r/12);drawer();return}
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
-  if(k==='copy'){const {c,s,r}=it,id=it.id;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id){change(o=>{o.c=c;o.s=s;if(items[id].kind!=='w')o.r=r});drawer()}return}
+  if(k==='copy'){const {c,s,r}=it,id=it.id;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)){change(o=>{o.c=c;o.s=s;if(items[id].kind!=='w')o.r=r});drawer()}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);if(ui.panel==='size'||ui.panel==='color')near();drawer()
  }
+ // A fence keeps its hold on its neighbour while it turns or grows.
+ const set=(k,v,quiet)=>change(it=>{if(isRow(it)&&(k==='r'||k==='s'))hinge(ui.home,it,o=>{o[k]=v});else it[k]=k==='y'?v/100:v},quiet);
  // One step of what the slider turns. A turn goes round, the others end.
  function turnKnob(k,by){
   const {min,max,at}=view.knobs(ui.held,loose())[k],v=k==='r'?(Math.round(at/5)*5+by*5+360)%360:Math.min(max,Math.max(min,at+by*5));
-  change(it=>{it[k]=k==='y'?v/100:v})
+  set(k,v)
  }
  // A finger that slides past a right angle is caught by it. Keys and the two
  // buttons still reach every step.
@@ -123,7 +140,7 @@ export function nestHeld(app){
   if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding());return}
   const d=e.target.dataset.slide;if(!d||!ui.held)return;let v=Number(e.target.value);
   if(sliding&&d==='r'&&Math.abs(v-Math.round(v/90)*90)<=5&&v<355){v=Math.round(v/90)*90;e.target.value=v}
-  change(it=>{it[d]=d==='y'?v/100:v},true);const text=view.knobText(d,v);e.target.setAttribute('aria-valuetext',text);find('.nsKnobs [aria-pressed=true] b').textContent=text
+  set(d,v,true);const text=view.knobText(d,v);e.target.setAttribute('aria-valuetext',text);find('.nsKnobs [aria-pressed=true] b').textContent=text
  });
  box.addEventListener('change',e=>{if(e.target.dataset.slide&&ui.held)after(ui.held)});
  return {hold,drop,glow,after,pick,shutBy,endShow,buyHeld,stow,change,handTool,turnKnob};

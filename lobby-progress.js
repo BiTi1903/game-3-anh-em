@@ -1,14 +1,14 @@
 // What the player has reached: tasks, levels, the doors that open and the save after each change.
-import {discoveryLevel} from './discoveries.js?v=bbb9f09dd6e0';
-import {site} from './site.js?v=bbb9f09dd6e0';
-import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=bbb9f09dd6e0';
-import {evolution} from './player.js?v=bbb9f09dd6e0';
-import {symbol} from './symbols.js?v=bbb9f09dd6e0';
-import {newItems,showPrizes,unlocked} from './unlocks.js?v=bbb9f09dd6e0';
-import {gameDate} from './clock.js?v=bbb9f09dd6e0';
-import {levelOf} from './experience.js?v=bbb9f09dd6e0';
-import {offline} from './profile.js?v=bbb9f09dd6e0';
-import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=bbb9f09dd6e0';
+import {discoveryLevel} from './discoveries.js?v=b9971bc26b04';
+import {site} from './site.js?v=b9971bc26b04';
+import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=b9971bc26b04';
+import {evolution} from './player.js?v=b9971bc26b04';
+import {symbol} from './symbols.js?v=b9971bc26b04';
+import {newItems,showPrizes,unlocked} from './unlocks.js?v=b9971bc26b04';
+import {gameDate} from './clock.js?v=b9971bc26b04';
+import {levelOf} from './experience.js?v=b9971bc26b04';
+import {offline} from './profile.js?v=b9971bc26b04';
+import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=b9971bc26b04';
 
 export function lobbyProgress(app){
  const {ui,user,$,closed,toast,tone,cloud,openMode}=app;
@@ -48,7 +48,7 @@ export function lobbyProgress(app){
   const door=$('#greenhouse');
   door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
   if(door.hidden)return;
-  const {doorSign}=await import('./guard-door.js?v=bbb9f09dd6e0'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  const {doorSign}=await import('./guard-door.js?v=b9971bc26b04'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
   door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
@@ -112,7 +112,7 @@ export function lobbyProgress(app){
   user.look[51]=evolution(user);return cloud.save(wait)
  }
  function openBook(source){
-  openMode(()=>import('./tour.js?v=bbb9f09dd6e0'),m=>{
+  openMode(()=>import('./tour.js?v=b9971bc26b04'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    ui.shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{

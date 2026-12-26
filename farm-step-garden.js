@@ -1,10 +1,10 @@
 // Garden actions: sowing, watering, picking, pots, rows and seeds.
-import {gates,crops,seedPrice} from './farm-catalog.js?v=bbb9f09dd6e0';
-import {companionPath} from './companion.js?v=bbb9f09dd6e0';
-import {traits} from './pet-traits.js?v=bbb9f09dd6e0';
-import {rare,perks,grow} from './farm-numbers.js?v=bbb9f09dd6e0';
-import {seedCost,growTime,tierOf,perkSeconds,potKey,expansionPlan,stride,cropUpgrade,floorSeeds,seedTrades,improveCost,quickHarvestMin,harvestPlan} from './farm-rules-garden.js?v=bbb9f09dd6e0';
-import {spend} from './farm-step-shared.js?v=bbb9f09dd6e0';
+import {gates,crops,seedPrice} from './farm-catalog.js?v=b9971bc26b04';
+import {companionPath} from './companion.js?v=b9971bc26b04';
+import {traits} from './pet-traits.js?v=b9971bc26b04';
+import {rare,perks,grow} from './farm-numbers.js?v=b9971bc26b04';
+import {seedCost,growTime,tierOf,perkSeconds,potKey,expansionPlan,stride,cropUpgrade,floorSeeds,seedTrades,improveCost,quickHarvestMin,harvestPlan} from './farm-rules-garden.js?v=b9971bc26b04';
+import {spend} from './farm-step-shared.js?v=b9971bc26b04';
 
 const canPlant=(farm,i)=>farm.seeds>=seedCost(i);
 

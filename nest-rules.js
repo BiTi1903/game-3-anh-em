@@ -1,8 +1,8 @@
-import {openSky} from './nest-weather.js?v=bbb9f09dd6e0';
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=bbb9f09dd6e0';
-import {vipAllowed} from './nest-vip.js?v=bbb9f09dd6e0';
-import {fairLadder,isPrize} from './nest-ladder.js?v=bbb9f09dd6e0';
-import {findsOf,validFinds} from './nest-finds.js?v=bbb9f09dd6e0';
+import {openSky} from './nest-weather.js?v=b9971bc26b04';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=b9971bc26b04';
+import {vipAllowed} from './nest-vip.js?v=b9971bc26b04';
+import {fairLadder,isPrize} from './nest-ladder.js?v=b9971bc26b04';
+import {findsOf,validFinds} from './nest-finds.js?v=b9971bc26b04';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -167,7 +167,7 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true},
+  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true,rows:raw.look?.rows===true},
   // The lessons of nest-guide.js this player has finished.
   guide:pick(raw.guide,k=>lessons.includes(k)),
   // What was found in the yard, season by season.
@@ -209,7 +209,7 @@ const plans=[
   put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.5});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('clock',4.94,-1.55,270,{y:1.6});
   put('toilet',4.5,-.6);put('basin',3.5,-.7);put('mirrorbath',3.5,-.94,0,{y:1.15});put('bathtub',3.3,.52,180);put('towel',4.94,.35,270,{y:.9});put('duck',2.6,.55,40,{y:.5});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5);put('tree',-4.6,3.4);put('bush',-3.4,4.2,0,{s:80});put('flowerbed',3.4,1.75);put('benchout',3.2,3.3,200);put('postlamp',.6,2.2);put('sakura',5,3.9);
-  for(const x of [-5.5,-4.5,-3.5,-2.6])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,0]
+  for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,0]
  }),extra:{succulent:2,books:1,rugstripe:1,paint2:1,stool:2},skins:['w7']},
  {name:'Nhà kẹo ngọt',say:'Hồng phấn, bạc hà và thật nhiều gối mềm.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,1,2,2,5);room(1,-4,5,1,2,3,5);
@@ -218,7 +218,7 @@ const plans=[
   put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:80});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-3.4,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
   put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.5});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-1.35,270,{y:1.55});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5,0,{c:2});put('sakura',-4.5,3.2);put('sakura',4.9,3.6);put('flowerbed',-3.6,1.6);put('trampoline',2.4,3);put('postlamp',.6,2.2);
-  for(const x of [-5.5,-4.5,-3.5,-2.6])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,2]
+  for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,2]
  }),extra:{succulent:2,blocks:1,rugstripe:1,tulips:1,fairy:1},skins:['o5']},
  {name:'Nhà quê Việt',say:'Tường vàng, chõng tre, hàng cau và chén trà đá.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,0,10,0,30);room(1,-4,5,0,10,0,30);

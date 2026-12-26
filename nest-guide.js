@@ -1,5 +1,5 @@
-import {nestPay} from './nest-data.js?v=bbb9f09dd6e0';
-import {picture} from './nest-guide-art.js?v=bbb9f09dd6e0';
+import {nestPay} from './nest-data.js?v=b9971bc26b04';
+import {picture} from './nest-guide-art.js?v=b9971bc26b04';
 // The lessons of Tổ Ấm. Everybody walks through them once: `home` when the game
 // opens, `job` in the first room of a guest. Most steps end when the player has
 // done the thing, the others with a button. Whoever leaves goes on where they
