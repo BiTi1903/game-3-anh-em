@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Âm thanh bớt lặp, thêm ngẫu nhiên (PR 95)
+
+- Tiếng nền không còn là một vòng cố định. Lớp nền đều cắt khúc ngẫu nhiên, còn chim, cu gáy, dế, ếch, cú, gió, lá, giọt mưa, hải âu, bong bóng là từng tiếng lẻ, chọn ngẫu nhiên bản thu, lúc kêu, xa gần và trái phải.
+- Tổ Ấm: giông có gió giật và sấm xa, bão tuyết có tiếng gió thay cho tiếng mưa, mùa đông ít chim. Trời đổi thì tiếng nền chuyển dần. Sấm có 5 bản. Hộp nhạc có 7 bài thay vì một câu, đàn và quả cầu mỗi lần một nét.
+- Nhạc sảnh có 8 đoạn thay vì 4, thứ tự bốc thăm, thỉnh thoảng nghỉ 10 đến 26 giây. Nhạc mê cung và bắn súng đổi câu sau mỗi ô nhịp.
+- Tiếng bấm, quà, nhạc cụ, giọng Pet: không phát lại bản vừa rồi, mỗi lần cao thấp và to nhỏ lệch một chút. Thêm bản thu cho 27 tiếng hay nghe.
+- Thêm sẵn tiếng `nest:dragon` và `nest:whale` cho rồng và cá voi trên trời Tổ Ấm.
+- Đã kiểm tra bằng 22 bài kiểm thử âm thanh, đo 386 tiếng trong Chromium và đo độ to, phổ âm của từng nơi. Chưa ai nghe bằng tai, chưa thử loa điện thoại thật.
+
 ## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn (PR 94)
 
 - Trong Tổ Ấm, nút chat mở kênh **Tổ Ấm** riêng, chung cho mọi người đang ở Tổ Ấm. Tin ở đó không hiện ở sảnh, tin sảnh không bật lên trong nhà. Số chưa đọc, bản nháp và tin cũ của hai kênh cũng riêng.
