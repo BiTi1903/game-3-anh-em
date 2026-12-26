@@ -233,7 +233,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
    }))
   }
   if(bar&&toggle.parentNode!==bar){
-   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"],[data-reef="help"],[data-farm="guide"]'))
+   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-hue="pause"],[data-pan="book"],[data-reef="help"],[data-farm="guide"]'))
   }
  }
  const observer=new MutationObserver(attach);

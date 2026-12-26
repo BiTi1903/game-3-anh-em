@@ -2,6 +2,7 @@ import {turnMs,showClock} from './turn-clock.js';
 import {tableExp} from './experience.js';
 import {present} from './frame-meter.js';
 import {kickButton,sure} from './kick.js';
+import {wayOut} from './art.js';
 import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
@@ -9,7 +10,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
  const select='<select aria-label="Số lỗ"><option value="8">8 lỗ</option><option value="6">6 lỗ</option></select>';
  const btn=(key,text,style='light')=>'<button data-pool="'+key+'" class="'+style+'">'+text+'</button>';
  const q=s=>root.querySelector(s);
- root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida</strong>'+select+'</header>'+
+ root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit',wayOut('Chọn trò'))+'<strong>Bida</strong>'+select+'</header>'+
   '<section class="cardMenu"><div class="poolLogo" aria-hidden="true"><i>1</i><i>8</i><i>9</i></div><h2>Bida hai người</h2>'+
   (offline?'':btn('create','Tạo bàn PvP · Tính hạng','blue')+'<div class="joinCards"><input aria-label="Mã bàn bida" placeholder="Mã bàn" autocapitalize="characters" maxlength="6">'+btn('join','Vào bàn')+'</div>')+
   btn('local','Hai người chung máy','yellow')+'<small>'+turnMs/1000+' giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
@@ -17,7 +18,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
  let board,c,pick,status,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
  let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
  function mount(pockets){
-  root.innerHTML='<div class="pool"><header>'+btn('exit','‹ Trò chơi')+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
+  root.innerHTML='<div class="pool"><header>'+btn('exit',wayOut('Chọn trò'))+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
    (room?btn('copy',room.code):select)+'</header><div class="poolScore"><span role="status"></span><time></time></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
    '<footer><span></span>'+(room&&!room.me?kickButton('data-pool="kick"',esc(room.players[1])):'')+btn('again','Ván mới','yellow')+'</footer></div>';
   board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');
@@ -29,7 +30,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
   observer=new ResizeObserver(resize);observer.observe(root);resize()
  }
  function waiting(){
-  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit','‹ Trò chơi')+'<strong>Bida · '+room.pockets+' lỗ</strong></header>'+
+  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit',wayOut('Chọn trò'))+'<strong>Bida · '+room.pockets+' lỗ</strong></header>'+
    '<section class="cardMenu"><h2>Đợi bạn vào bàn</h2><span>Gửi mã này cho bạn cùng chơi</span>'+
    btn('copy',room.code,'poolCode yellow')+btn('invite','Mời bạn','blue')+'<small>Chạm để sao chép mã · 1/2 người</small></section></div>'
  }
