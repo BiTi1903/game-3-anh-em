@@ -8,7 +8,8 @@ import {afterPaint} from './after-paint.js';
 import {places} from './places.js';
 import {petGrade} from './pet-traits.js';
 import {gradeName} from './grade-name.js';
-import {habitatScene,previewIsland} from './pet-habitat.js';
+import {previewIsland} from './island-picture.js';
+import {habitatScene} from './pet-habitat.js';
 import {rememberFriend} from './known-friends.js';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered

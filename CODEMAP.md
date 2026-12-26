@@ -35,7 +35,7 @@ Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuy�
 
 ### [Đảo Mây (nông trại)](docs/modules/farm.md)
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
-`farm-art.js`, `farm-catalog.js`, `farm-controls.js`, `farm-numbers.js`, `farm-screen.js`, `farm-visits.js`, `farm.css` ~900, `farm.js` ~1100, `garden-guide.js`, `garden-plots.js`, `garden-view.js`, `legend.js`, `life-status.js`, `orchard.js`, `pet-farm.js` ~2400, `planters.js`, `play-guide.css`, `play-guide.js`, `versus.js`, `scripts/garden-atlas.mjs`, `scripts/measure-map.mjs`, `scripts/planters.py`
+`farm-actions.js`, `farm-art.js`, `farm-catalog.js`, `farm-clock.js`, `farm-controls.js`, `farm-garden.js`, `farm-goals.js`, `farm-guide.js`, `farm-numbers.js`, `farm-pages.js`, `farm-screen.js`, `farm-seeds.js`, `farm-shared.js`, `farm-sheets.js`, `farm-status.js`, `farm-taps.js`, `farm-visits.js`, `farm-workshop.js`, `farm.css` ~900, `farm.js` ~1100, `garden-guide.js`, `garden-plots.js`, `garden-view.js`, `legend.js`, `life-status.js`, `orchard.js`, `pet-farm.js`, `planters.js`, `play-guide.css`, `play-guide.js`, `versus.js`, `scripts/garden-atlas.mjs`, `scripts/measure-map.mjs`, `scripts/planters.py`
 
 ### [Thời trang](docs/modules/fashion.md)
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
@@ -79,7 +79,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 
 ### [Đảo Pet](docs/modules/pet.md)
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
-`clay-looks.js`, `clay.js`, `cloud-map.js`, `companion.js`, `dragon.js`, `guardians.js`, `hatch-egg.js`, `home-goal.js`, `island-companion.js`, `island-dragon.js`, `island-fx.js`, `island-games.js`, `island-grand.js`, `island-map.css`, `island-pets.js`, `island-ranks.js`, `island-realm.js`, `island-travel.js`, `meal-plan.js`, `mystery-egg.js`, `mystery-panel.js`, `mystery.css`, `outing-scene.js`, `park.js`, `pet-aura.js`, `pet-care.js`, `pet-evolution.js`, `pet-gallery.js`, `pet-glossary.js`, `pet-habitat.js` ~1200, `pet-islands.js` ~500, `pet-look.js`, `pet-motion.js`, `pet-names.js`, `pet-prism.js` ~500, `pet-rest.js`, `pet-titans.js` ~400, `pet-traits.js`, `pet-trials.js`, `pets.js` ~500, `resident-rail.js`, `terrain-preview.js`, `terrain-view.js`, `scripts/archipelago.py`, `scripts/island-atlas.mjs`, `scripts/portrait-atlas.mjs`, `scripts/sky_studio.py`
+`clay-looks.js`, `clay.js`, `cloud-map.js`, `companion.js`, `dragon.js`, `farm-build.js`, `farm-isles.js` ~300, `farm-nursery.js`, `farm-pet.js`, `guardians.js`, `hatch-egg.js`, `home-goal.js`, `island-companion.js`, `island-dragon.js`, `island-fx.js`, `island-games.js`, `island-grand.js`, `island-ground.js`, `island-map.css`, `island-paint.js`, `island-pets.js`, `island-picture.js`, `island-ranks.js`, `island-realm.js`, `island-residents.js`, `island-rigs.js`, `island-touch.js`, `island-travel.js`, `meal-plan.js`, `mystery-egg.js`, `mystery-panel.js`, `mystery.css`, `outing-scene.js`, `park.js`, `pet-aura.js`, `pet-care.js`, `pet-evolution.js`, `pet-gallery.js`, `pet-glossary.js`, `pet-habitat.js`, `pet-islands.js` ~500, `pet-look.js`, `pet-motion.js`, `pet-names.js`, `pet-prism.js` ~500, `pet-rest.js`, `pet-titans.js` ~400, `pet-traits.js`, `pet-trials.js`, `pets.js` ~500, `resident-rail.js`, `terrain-preview.js`, `terrain-view.js`, `scripts/archipelago.py`, `scripts/island-atlas.mjs`, `scripts/portrait-atlas.mjs`, `scripts/sky_studio.py`
 
 ### [Chụp ảnh](docs/modules/photo.md)
 Chụp một mình trong Thời trang và phòng ảnh nhóm.
