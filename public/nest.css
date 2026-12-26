@@ -15,7 +15,7 @@
 /* The page styles every header and footer of a full screen game. Here they are plain rows. */
 .nest :is(header,footer):not(.nsHead){position:static;inset:auto;width:auto;height:auto;margin:0;background:none;z-index:auto}
 .nsGold,.nsChip{display:inline-flex;align-items:center;gap:4px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
-.nsGold svg{width:18px;height:18px;flex:none}.nsGold .brief{display:none}
+.nsGold svg{width:18px;height:18px;flex:none}.nsGem{color:#5a35b8}.nsGold .brief{display:none}
 .nsStars{display:inline-flex;gap:1px;color:#b9c6cc}.nsStars .nsIcon{width:15px;height:15px}.nsStars .on{color:#d98a00}.nsStars .on .nsIcon{fill:#ffc53a}
 .nsPet{display:block;flex:none;width:52px;height:52px;border-radius:50%;background:#e3f1e6 url(art/portraits.webp) no-repeat;background-size:700% 700%}
 
@@ -31,6 +31,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHome small .nsIcon{width:14px;height:14px;color:#d2556a;fill:#f2909f}.nsHome small .nsStars .nsIcon{color:inherit;fill:none}.nsHome small .nsStars .on .nsIcon{fill:#ffc53a}
 #tableGames .nest .nsHead .nsHome.ready{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}.nsHome.ready small{color:var(--chosen-line)}
 .nsChip{min-height:44px;margin-left:auto;padding:0 12px 0 9px;border-radius:12px;font-size:15px}
+#tableGames .nest .nsHead .nsPurse{flex:none;gap:10px;margin-left:auto;padding:0 12px 0 9px;font-size:15px;font-weight:850}
+@container (max-width:430px){#tableGames .nest .nsHead .nsPurse{flex-direction:column;align-items:flex-start;gap:0;padding:2px 9px 2px 7px;font-size:13.5px;line-height:1.3}.nsPurse svg{width:15px;height:15px}}
 #tableGames .nest .nsHead [data-do=deliver]{margin-left:auto;flex:none;white-space:nowrap}
 #tableGames .nest .nsHead .nsLack{flex:0 1 auto;flex-direction:column;align-items:flex-end;gap:0;margin-left:auto;padding:4px 12px;text-align:right}
 .nsLack b,.nsLack small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}.nsLack b{font-weight:850;font-size:14px}.nsLack small{font-size:13px;font-weight:700;color:var(--ink-soft)}
@@ -110,6 +112,21 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsCard .cost,.nsSwatches .cost{font-size:14px;font-weight:850;color:var(--text)}.nsCard .lock,.nsSwatches .lock{display:block;font-weight:650;text-align:center;text-wrap:balance}.lock svg{display:inline-block;margin-right:3px;vertical-align:-2px}
 .nsCard small svg,.nsSwatches small svg{width:15px;height:15px}.nsCard .have{color:var(--ui-text)}
 .nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}
+/* The special shelves. Gold pieces stand on warm cream, diamond pieces on ice with a
+   rim of light, and the two buttons above them wear the same two colours. */
+.nsPays{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+#tableGames .nest .nsPays button{justify-content:flex-start;gap:8px;min-height:50px;padding:5px 10px;text-align:left;line-height:1.2}
+.nsPays svg{flex:none;width:26px;height:26px}.nsPays span{display:grid}.nsPays b{font-weight:850;font-size:14px}.nsPays small{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+#tableGames .nest .nsPays .coin{background:#fff3d2}#tableGames .nest .nsPays .gem{background:linear-gradient(120deg,#e6f3ff,#f1e8ff)}
+#tableGames .nest .nsPays .coin[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #d98a00}#tableGames .nest .nsPays .gem[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #7a4fe0}
+#tableGames .nest .nsCard.fine{background:linear-gradient(#fff8e6,#ffeec4)}
+#tableGames .nest .nsCard.gem{overflow:hidden;background:linear-gradient(160deg,#f3f9ff,#dcecff 45%,#ecdfff);box-shadow:inset 0 0 0 1.5px #a98df0}
+#tableGames .nest .nsCard.gem::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,#fff0 44%,#ffffffb8 50%,#fff0 56%);translate:-60% 0;animation:nsGlint 5.5s ease-in-out infinite;pointer-events:none}
+.nsCard.gem:nth-child(3n)::after{animation-delay:.7s}.nsCard.gem:nth-child(3n+1)::after{animation-delay:1.3s}
+@keyframes nsGlint{0%,62%{translate:-60% 0}100%{translate:60% 0}}
+.nsCard.gem .cost{color:#5a35b8}#tableGames .nest .nsCard:is(.gem,.fine)[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--chosen-line)}
+.nsShine{position:absolute;top:5px;left:5px;display:flex;color:#d98a00}.nsShine .nsIcon{width:14px;height:14px;fill:#ffc53a}
+#tableGames .nest .go.gem{background:linear-gradient(120deg,#6a3fd6,#8f55ea);color:#fff}#tableGames .nest .go.gem .nsGem{color:#fff}
 .nsSwatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
 #tableGames .nest .nsSwatches button{flex-direction:column;justify-content:flex-start;gap:3px;padding:4px 4px 7px;border-radius:12px;background:var(--ui-chosen);font-size:13px;line-height:1.2}
 .nsSwatch{display:block;width:100%;aspect-ratio:18/11;border-radius:10px;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px #1d476b26}
@@ -212,6 +229,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsLadder small{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.3;color:var(--ink-soft)}.nsLadder small .nsIcon{width:15px;height:15px}.nsLadder .have{color:var(--ui-text)}
 .nsStep{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}.nsStep .nsBar{flex:1}.nsStep .nsBar i{background:#d98a00}
 #tableGames .nest .nsLadder button{flex:none;min-width:70px;font-variant-numeric:tabular-nums}
+.nsWealth{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nsWealth p{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;padding:10px 13px;border-radius:15px;background:#fff3d2}.nsWealth .gem{background:linear-gradient(120deg,#e6f3ff,#f1e8ff)}.nsWealth svg{grid-row:1/3;width:32px;height:32px}.nsWealth b{font-size:19px;font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums}.nsWealth small{font-size:13px;color:var(--ink-soft)}
+.nsEarn{display:grid}.nsEarn li{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--rule)}.nsEarn li:last-child{border:0}.nsEarn .nsIcon{color:var(--ui-text-soft)}.nsEarn p{flex:1;font-size:14px;line-height:1.38;color:var(--ink-soft)}.nsEarn b{display:block;font-size:15px;color:var(--text)}#tableGames .nest .nsEarn button{flex:none;min-width:66px}
 .nsFound{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 12px 18px;border-radius:20px;background:radial-gradient(circle at 50% 42%,#fff,var(--pale) 78%);overflow:hidden;text-align:center}
 .nsFound>:not(.nsRays){position:relative}
 .nsRays{position:absolute;left:50%;top:44%;width:720px;height:720px;margin:-360px;border-radius:50%;background:repeating-conic-gradient(var(--ink) 0 9deg,#0000 9deg 24deg);opacity:.17;mask:radial-gradient(circle,#000 12%,#0000 66%);animation:nsTurn 46s linear infinite}
@@ -219,7 +238,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsFound .nsThumb{width:min(230px,60%);animation:nsPop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes nsPop{from{scale:.6;opacity:0}}
 .nsFound b{font-size:21px;font-weight:850;line-height:1.25}.nsFound p{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--ui-text)}.nsFound p .nsIcon{width:16px;height:16px;color:#d2556a;fill:#f2909f}
-@media (prefers-reduced-motion:reduce){.nsRays,.nsFound .nsThumb{animation:none}}
+@media (prefers-reduced-motion:reduce){.nsRays,.nsFound .nsThumb,#tableGames .nest .nsCard.gem::after{animation:none}}
 
 /* Every shelf, or what answers to a word */
 .nsFind{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--ui-chosen)}.nsFind .nsIcon{color:var(--ink-soft)}

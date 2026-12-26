@@ -68,3 +68,5 @@ yfount|Đài phun pha lê|2.6|2.6|2.7||240|130|7|f|water,light|l1.2 a
 ytree|Cây đèn lồng cổ thụ|3|3|3.8||260|138|7|f|plant,light|l2
 yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8`}
 ];
+// Arches: how much of their width is open to walk through.
+export const gates={yarch:.68,yrain:.5,ystring:.86};

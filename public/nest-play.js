@@ -124,9 +124,9 @@ export function playground(host){
   if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
-  if(old.show){old.b.rotation.set(0,old.it.r*pi/180,0);delete old.b.userData.trip;stir(old.b,0)}
+  if(old.show){old.b.rotation.set(0,old.it.r*pi/180,(old.it.t||0)*pi/180);delete old.b.userData.trip;stir(old.b,0)}
   else if(old.kind==='ride'){
-   const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});
+   const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});delete it.t;
    b.rotation.set(0,it.r*pi/180,0);old.moved=Math.hypot(it.x-old.was.x,it.z-old.was.z)>.2||Math.abs(turn((it.r-old.was.r)*pi/180))>.15
   }else easing.add(old.b);
   host.shaken(true);return old
