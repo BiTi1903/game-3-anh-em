@@ -5,7 +5,7 @@ import {special,gates} from '../public/nest-special.js';
 import {spells,plays,cheers,canCast,isSpecial,gleams} from '../public/nest-spells.js';
 import {showOf,flights} from '../public/nest-magic.js';
 import {canAct,canRide,verbOf} from '../public/nest-play.js';
-import {demoOf} from '../public/nest-acts.js';
+import {useOf} from '../public/nest-use.js';
 import {nestState,decode,encode,emptyHome,addItem,setWall,validNest,nestGems,shineCost,footprint,lean,most} from '../public/nest-rules.js';
 import {ridersOf,spotOf,carry,settle} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
@@ -60,7 +60,7 @@ test('The server takes diamonds for them and refuses a save that did not pay',()
 test('A touch is answered: each spell has words, a sound that exists and a show that ends',()=>{
  for(const id of Object.keys({...spells,...plays}))assert.ok(items[id]&&isSpecial(id)&&gleams(id),id);
  for(const id of Object.keys(plays))assert.ok(canAct(id),id);
- for(const id of Object.keys(spells)){assert.ok(!canAct(id)&&!canRide(id),id+' has one use');assert.equal(demoOf(id),'cast');assert.equal(verbOf(id),spells[id].say);if(spells[id].sit)assert.ok(items[id].seat,id)}
+ for(const id of Object.keys(spells)){assert.ok(!canAct(id)&&!canRide(id),id+' has one use');assert.equal(useOf(id),'cast');assert.equal(verbOf(id),spells[id].say);if(spells[id].sit)assert.ok(items[id].seat,id)}
  for(const {sound} of [...Object.values(spells),...Object.values(plays),{sound:'nest:spark'}])for(const [clip] of cue(sound).parts){assert.notEqual(clip,'tap',sound);assert.ok(known(clip),sound+' '+clip)}
  const all=[...Object.keys(spells).map(id=>[id,spells[id].show]),...Object.keys(plays).map(id=>[id,plays[id].show]),...Object.values(cheers).map(show=>['zstars',show])],used=new Set();
  for(const [id,show] of all)for(const few of [1,.28]){
@@ -127,7 +127,7 @@ test('The shop keeps gold and diamonds apart in words and pictures',()=>{
  const it={id:'zslipper',n:1,s:100,y:0,r:0,c:0},panel=more=>view.inspector(it,{...s,ghost:true,room:9,gain:4,short:-1,...more});
  assert.match(panel(),/data-do="purse">Thiếu .*nsGem.*>5</);assert.match(panel({user:{coins:0,gems:45}}),/class="go gem" data-do="buy".*nsGem.*>45</);
  const sheet=view.purseSheet({coins:9,gems:4,want:{n:5,kind:'gem',name:'giày thủy tinh'},topup:false});assert.match(sheet,/thiếu <b>5 kim cương<\/b>/);assert.doesNotMatch(sheet,/topup/);assert.match(view.purseSheet({coins:9,gems:4,topup:true}),/data-away="topup"/);
- // Placing freely opens the wider ranges and the knob that leans a piece.
- assert.equal(view.knobs(it).t,undefined);assert.equal(view.knobs(it).s.max,180);assert.deepEqual([view.knobs(it,true).s.min,view.knobs(it,true).s.max,view.knobs(it,true).t.max],[most.small,most.big,most.lean]);
- assert.equal(view.knobs({...it,s:260}).s.max,260,'a larger piece keeps its size when the mode is off')
+ // Every piece has one look: it is turned, bought and put away, nothing else.
+ for(const held of [panel(),panel({ghost:false}),panel({ghost:false,part:'more'}),panel({ghost:false,free:true})]){const tools=[...held.matchAll(/data-tool="(\w+)"/g)].map(m=>m[1]);assert.ok(tools.includes('turn')&&!tools.some(k=>['color','size','loose','demo'].includes(k)),tools.join());assert.doesNotMatch(held,/data-(slide|knob|tint|wood)|Chỉnh|Tự do|Màu/)}
+ assert.ok(!view.inspector({...it,id:Object.keys(items).find(id=>items[id].kind==='w')},{...s,ghost:true,room:9}).includes('nsTools'),'nothing to turn on a wall')
 });

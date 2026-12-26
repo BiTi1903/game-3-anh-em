@@ -6,6 +6,7 @@ import {trouble} from './nest-hands.js';
 import * as view from './nest-view.js';
 import {money} from './nest-view.js';
 import {plays,spells} from './nest-spells.js';
+import {acts} from './nest-play.js';
 import {partOf} from './nest-weather.js';
 import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js';
 
@@ -14,7 +15,7 @@ export function nestYard(app){
  const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
  const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
   if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
-  if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?(spells[it.id].sound==='nest:box'?'nest:tune':spells[it.id].sound):what==='bump'?sounds.bump:plays[it?.id]?.sound||sounds[it?.id]||sounds[what];if(sound&&!ui.sheetName)tone(sound)};
+  if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?(spells[it.id].sound==='nest:box'?'nest:tune':spells[it.id].sound):what==='bump'?sounds.bump:acts[it?.id]?.sound??plays[it?.id]?.sound??(sounds[it?.id]||sounds[what]);if(sound&&!ui.sheetName)tone(sound)};
  // One touch of a special piece: the player goes there, reaches out, and it answers.
  const castOn=it=>{ui.outing.cut();ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound))};
  // The sky has changed by itself, or thunder follows its light.
@@ -47,7 +48,7 @@ export function nestYard(app){
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
  function visitor(){
-  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
+  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&!ui.scene.hero?.rest&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
   el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
   if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n);return}
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();

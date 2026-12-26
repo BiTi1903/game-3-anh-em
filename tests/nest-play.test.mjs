@@ -90,7 +90,7 @@ test('Shared furniture and toys fit the model, release the rider and never dupli
   const id=item.id;
   if(!item.lie&&!item.seat&&!canAct(id)&&!canRide(id))continue;
   assert.ok(driverFit(id,100)>0&&driverFit(id,100)<=1,id);
-  assert.equal(driverFit(id,50),driverFit(id,100)/2,id);
+  assert.equal(driverFit(id,50),driverFit(id,100)/(acts[id]?.do==='use'&&!acts[id].at?1:2),id);
   if(canRide(id))assert.equal(capacity(id),1+(passengers[id]?.length||0),id);
   if((item.lie||item.seat)&&!canAct(id)&&!canRide(id))assert.equal(restSpots(id).length,capacity(id),id)
  }

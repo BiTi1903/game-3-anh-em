@@ -33,7 +33,7 @@ export const ruleNames={
  cost:'Tổng giá đồ nhiều nhất',most:'Số món nhiều nhất',same:'Số bản nhiều nhất của một món',none:'Số món bị cấm được phép',top:'Số món bày trên bàn',wall:'Số món treo tường',
  near:'Số món đặt gần',view:'Số món cạnh cửa sổ',sides:'Số món có đèn hai bên',out:'Số món ngoài sân',up:'Số món trên tầng',
  open:'Phần trăm sàn để trống',bright:'Phần trăm sàn có đèn chiếu',paper:'Phần trăm tường dán đúng mẫu',floor:'Phần trăm sàn lát đúng mẫu',
- rooms:'Số phòng riêng',hues:'Số màu sơn khác nhau',tint:'Số món sơn đúng màu',cosy:'Điểm ấm cúng',mix:'Số phong cách'
+ rooms:'Số phòng riêng',cosy:'Điểm ấm cúng',mix:'Số phong cách'
 };
 // Shells: the walls, the ground and the light a guest already has. x runs to
 // the right, z towards the front, both in metres from the middle of the land.
@@ -52,8 +52,8 @@ export const vipJobs=[
   needs:{cook:1,table:3,seat:6,food:3,light:4},rules:[{is:'cost',n:2400}],loved:8,variety:15,gift:'xemay',skin:'f25'}),
  job(0,24,'Phòng ngủ đáy biển','bien','Dưới biển tối lắm. Thắp đèn cho sáng khắp phòng giúp mình nhé.',{size:[7,6],hour:'toi',ground:3,roof:[3,4],plan:hall(7,6,{tile:18,inner:4,outer:4,glass:10}),
   needs:{bed:1,store:2,light:4,rug:1,art:2},rules:[{is:'bright',n:85}],loved:7,variety:16,gift:'aquarium',skin:'w33'}),
- job(0,23,'Tiệm bánh bảy màu','keo','Tiệm của em phải đủ màu như cầu vồng. Sơn lại đồ đạc nha!',{size:[7,6],roof:[3,2],plan:hall(7,6,{tile:7,inner:2,outer:2,door:5}),
-  needs:{table:3,seat:6,food:6,store:2,light:2},rules:[{is:'hues',n:7}],loved:10,variety:18,gift:'fridgeretro',skin:'f24'}),
+ job(0,23,'Tiệm bánh bảy màu','keo','Tiệm của em phải rực rỡ như cầu vồng. Gom đồ đủ mọi kiểu về nha!',{size:[7,6],roof:[3,2],plan:hall(7,6,{tile:7,inner:2,outer:2,door:5}),
+  needs:{table:3,seat:6,food:6,store:2,light:2},rules:[{is:'mix',each:1,n:7}],loved:10,variety:18,gift:'fridgeretro',skin:'f24'}),
  // ---- Khách sành điệu: two twists, or more than one room
  job(1,26,'Thư viện lò sưởi','moc','Mùa thu là để ngồi bên lửa, đọc sách, và có chỗ duỗi chân.',{size:[8,8],hour:'chieu',ground:1,roof:[0,7],
   plan:q=>{q.tile(-4,-4,4,0,1);q.tile(-4,0,0,4,1);q.line(-4,-4,4,-4,23,0);q.line(-4,-4,-4,4,23,0);q.line(4,-4,4,0,0,23);q.line(0,0,4,0,0,23);q.line(0,0,0,4,0,23);q.line(-4,4,0,4,0,23);q.open(-2,4,0,1);for(const x of [-3,-1,1,2])q.open(x,-4,0,9);for(const z of [-2,0,2])q.open(-4,z,1,8);q.open(2,0,0,11)},
@@ -83,19 +83,19 @@ export const vipJobs=[
   needs:{bed:2,fire:1,seat:5,light:8,bath:1,toilet:1,sink:1,store:3},rules:[{is:'rooms',list:[0,4],n:2},{is:'near',kind:'seat',to:'fire',n:3},{is:'bright',n:85}],loved:10,variety:30,gift:'stovewood',skin:'r7'}),
  job(3,20,'Thủy cung mini','bien','Khách tham quan cần lối đi rộng, sàn xanh như nước và tường đầy tranh.',{size:[11,8],level:2,ground:3,roof:[2,3],build:true,plan:hall(11,8,{tile:4,inner:0,outer:4,glass:9}),
   needs:{water:4,pet:6,seat:6,light:7,plant:4,art:5},rules:[{is:'open',n:58},{is:'floor',ids:[18,27],n:70},{is:'wall',n:6},{is:'cosy',n:1100}],loved:12,variety:32,gift:'pool',skin:'o14'}),
- job(3,21,'Rạp xiếc trong nhà','hoi','Càng nhiều màu càng vui! Nhưng đừng đặt hoài một món nha.',{size:[11,9],level:2,hour:'toi',ground:4,roof:[3,0],build:true,plan:hall(11,9,{tile:7,inner:12,outer:12,glass:10,door:3}),
-  needs:{play:9,music:2,seat:12,light:7,food:4},rules:[{is:'hues',n:9},{is:'same',n:4},{is:'open',n:50}],loved:8,variety:36,gift:'arcade',skin:'w37'}),
+ job(3,21,'Rạp xiếc trong nhà','hoi','Càng nhiều kiểu càng vui! Nhưng đừng đặt hoài một món nha.',{size:[11,9],level:2,hour:'toi',ground:4,roof:[3,0],build:true,plan:hall(11,9,{tile:7,inner:12,outer:12,glass:10,door:3}),
+  needs:{play:9,music:2,seat:12,light:7,food:4},rules:[{is:'mix',each:1,n:9},{is:'same',n:4},{is:'open',n:50}],loved:8,variety:36,gift:'arcade',skin:'w37'}),
  job(3,35,'Nhà vườn của ông','viet','Ông chỉ cần nhà gọn, vườn xanh, không tivi không máy tính.',{size:[9,7],level:4,roof:[4,1],build:true,
   plan:q=>{q.room(-7,-6,2,1,10,30,30);q.open(-3,1,0,1);for(const x of [-6,-5,-1,0])q.open(x,1,0,12);for(const x of [-6,-3,0])q.open(x,-6,0,12);q.open(-7,-3,1,12);q.open(2,-3,1,12);q.tile(-7,1,2,2,20)},
   needs:{bed:2,cook:1,sink:1,fridge:1,table:3,seat:8,food:4,plant:12,water:2},rules:[{is:'rooms',list:[0,2,3],n:3},{is:'out',kind:'plant',n:9},{is:'none',kinds:['screen'],n:0},{is:'cost',n:6500}],loved:16,variety:34,gift:'xichlo',skin:'o15'}),
  // ---- Khách hoàng gia: upstairs, and four twists at once
- job(4,37,'Lò rèn dung nham','rong','Đỏ, thật đỏ! Và đừng để cây cỏ gần ta, cháy hết đấy.',{size:[11,8],level:2,hour:'toi',ground:1,roof:[5,8],build:true,plan:q=>{q.room(-6,-4,1,4,10,21,21);q.room(1,-4,5,4,10,21,21);q.open(1,0,1,4);q.open(-3,4,0,3);for(const x of [-5,-1])q.open(x,4,0,11);for(const x of [-5,-3,-1,3])q.open(x,-4,0,11);q.open(-6,0,1,11);q.open(5,0,1,11);q.open(2,4,0,11)},
-  needs:{fire:5,store:4,table:3,seat:6,light:8,art:5,water:1},rules:[{is:'none',kinds:['plant','flower'],n:0},{is:'tint',ids:[3,14],n:12,name:'đỏ hoặc san hô'},{is:'wall',n:7},{is:'cosy',n:1500}],loved:9,variety:34,gift:'clockbig',skin:'f29'}),
+ job(4,37,'Lò rèn dung nham','rong','Ghế phải kề bên lửa! Và đừng để cây cỏ gần ta, cháy hết đấy.',{size:[11,8],level:2,hour:'toi',ground:1,roof:[5,8],build:true,plan:q=>{q.room(-6,-4,1,4,10,21,21);q.room(1,-4,5,4,10,21,21);q.open(1,0,1,4);q.open(-3,4,0,3);for(const x of [-5,-1])q.open(x,4,0,11);for(const x of [-5,-3,-1,3])q.open(x,-4,0,11);q.open(-6,0,1,11);q.open(5,0,1,11);q.open(2,4,0,11)},
+  needs:{fire:5,store:4,table:3,seat:6,light:8,art:5,water:1},rules:[{is:'none',kinds:['plant','flower'],n:0},{is:'near',kind:'seat',to:'fire',n:4},{is:'wall',n:7},{is:'cosy',n:1500}],loved:9,variety:34,gift:'clockbig',skin:'f29'}),
  job(4,40,'Nhà cổ hai tầng','viet','Nhà xưa thì phòng ngủ ở trên gác, dưới nhà để tiếp khách và nấu nướng.',{size:[9,7],level:3,hour:'chieu',roof:[4,1],build:true,
   plan:q=>{q.room(-5,-5,4,2,10,30,30);q.room(-5,-5,4,2,0,30,30,1);q.open(-1,2,0,1);for(const x of [-4,-3,1,2])q.open(x,2,0,12);for(const x of [-4,-1,2]){q.open(x,-5,0,12);q.open(x,-5,0,12,1);q.open(x,2,0,12,1)}for(const f of [0,1]){q.open(-5,-2,1,12,f);q.open(4,-2,1,12,f)}},
   needs:{bed:3,table:4,seat:10,store:5,light:8,art:6,food:4,cook:1,sink:1,fridge:1},rules:[{is:'rooms',list:[0,0,2,3],n:4},{is:'up',kind:'bed',n:2},{is:'none',kinds:['screen'],n:0},{is:'same',n:4}],loved:24,variety:38,gift:'tuche',skin:'r9'}),
- job(4,33,'Điện ngũ sắc','rong','Ngai vàng ở giữa, đèn chầu hai bên, và đủ mười sắc màu.',{size:[12,9],level:2,hour:'toi',roof:[4,0],build:true,plan:hall(12,9,{tile:12,inner:28,outer:10,glass:11,door:3}),
-  needs:{seat:12,art:8,light:10,music:2,rug:3,fire:2,table:3},rules:[{is:'hues',n:10},{is:'sides',kind:'seat',to:'light',n:2},{is:'open',n:52},{is:'cosy',n:1800}],loved:10,variety:38,gift:'chandelier',skin:'w38'}),
+ job(4,33,'Điện ngũ sắc','rong','Ngai vàng ở giữa, đèn chầu hai bên, và báu vật của đủ mười phương.',{size:[12,9],level:2,hour:'toi',roof:[4,0],build:true,plan:hall(12,9,{tile:12,inner:28,outer:10,glass:11,door:3}),
+  needs:{seat:12,art:8,light:10,music:2,rug:3,fire:2,table:3},rules:[{is:'mix',each:1,n:10},{is:'sides',kind:'seat',to:'light',n:2},{is:'open',n:52},{is:'cosy',n:1800}],loved:10,variety:38,gift:'chandelier',skin:'w38'}),
  job(4,39,'Học viện phép thuật','phep','Học trò học dưới nhà, ngủ trên gác. Bàn học nào cũng phải có ánh sáng.',{size:[10,8],level:3,hour:'mua',roof:[5,6],build:true,
   plan:q=>{q.room(-5,-5,5,3,1,22,22);q.room(-5,-5,5,3,1,22,22,1);q.open(0,3,0,3);for(const x of [-4,-2,2,4]){q.open(x,3,0,11);q.open(x,3,0,11,1);q.open(x,-5,0,11);q.open(x,-5,0,11,1)}for(const f of [0,1])for(const z of [-3,0]){q.open(-5,z,1,11,f);q.open(5,z,1,11,f)}},
   needs:{book:8,table:8,seat:12,store:5,light:12,bed:4,music:1,rug:3},rules:[{is:'rooms',list:[5,5,0,6],n:4},{is:'up',kind:'bed',n:4},{is:'bright',n:80},{is:'view',kind:'seat',n:4}],loved:12,variety:42,gift:'cabinet',skin:'f30'}),
@@ -105,7 +105,7 @@ export const vipJobs=[
   needs:{bed:4,screen:5,table:5,seat:10,light:14,food:4,plant:6,play:4,rug:3,bath:1,toilet:1,sink:1},rules:[{is:'rooms',list:[0,0,4,7],n:4},{is:'up',kind:'bed',n:2},{is:'paper',ids:[20,39],n:65},{is:'bright',n:85}],loved:12,variety:50,limit:110,gift:'deskgame',skin:'w39'}),
  job(5,42,'Khu rừng thủy tinh','tien','Mang cả khu rừng vào nhà, nhưng đừng để cái cây nào giống cái cây nào.',{size:[10,8],level:4,ground:4,roof:[3,4],build:true,
   plan:q=>{q.room(-7,-6,3,2,17,3,3);q.open(-2,2,0,3);for(const x of [-6,-4,0,2])q.open(x,2,0,9);for(const x of [-6,-4,-2,0,2])q.open(x,-6,0,9);for(const z of [-5,-3,-1]){q.open(-7,z,1,9);q.open(3,z,1,9)}},
-  needs:{plant:18,flower:10,water:3,seat:8,light:12,pet:4,table:3},rules:[{is:'out',kind:'plant',n:10},{is:'view',kind:'seat',n:6},{is:'same',n:3},{is:'hues',n:10},{is:'cosy',n:2100}],loved:16,variety:50,limit:110,gift:'fountain',skin:'f31'}),
+  needs:{plant:18,flower:10,water:3,seat:8,light:12,pet:4,table:3},rules:[{is:'out',kind:'plant',n:10},{is:'view',kind:'seat',n:6},{is:'same',n:3},{is:'mix',each:2,n:8},{is:'cosy',n:2100}],loved:16,variety:50,limit:110,gift:'fountain',skin:'f31'}),
  job(5,34,'Bảo tàng bảy báu','trang','Báu vật bảy phương về chung một nhà. Mỗi món chỉ được có đôi, treo kín tường, mà lối đi vẫn rộng.',{size:[14,10],level:4,hour:'chieu',roof:[6,9],build:true,
   plan:q=>{q.room(-7,-6,0,4,11,27,1);q.room(0,-6,7,4,11,27,1);q.open(0,-1,1,4);q.open(0,-2,1,4);q.open(-4,4,0,3);for(const x of [-6,-2,1,3,5])q.open(x,4,0,11);for(const x of [-5,-2,2,5])q.open(x,-6,0,11);q.open(-7,-3,1,11);q.open(-7,1,1,11);q.open(7,-3,1,11);q.open(7,1,1,11)},
   needs:{art:18,light:12,seat:6,store:5,music:3,water:2},rules:[{is:'mix',each:5,n:7},{is:'wall',n:14},{is:'same',n:2},{is:'open',n:58},{is:'cosy',n:2000}],loved:10,variety:56,limit:110,gift:'grand',skin:'r10'}),

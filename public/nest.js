@@ -15,6 +15,7 @@ import {nestTrial} from './nest-trial.js';
 import {nestHeld} from './nest-held.js';
 import {nestDraft} from './nest-draft.js';
 import {nestTouch} from './nest-touch.js';
+import {nestUse} from './nest-use.js';
 import {nestSheets} from './nest-sheets.js';
 import {nestRooms} from './nest-rooms.js';
 import {nestVisits} from './nest-visits.js';
@@ -37,7 +38,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   // The home on screen: whose it is, its plan and its picture.
   state:nestState(user.nest),scene:null,home:null,level:1,ctx:{kind:'mine'},mode:'walk',alive:true,arriving:null,onFloor:0,chosen:-1,
   // The piece in hand, and where the camera stood before it came closer.
-  held:null,ghost:false,wasAt:null,panel:'',knob:'s',told:0,demo:null,closeUp:null,
+  held:null,ghost:false,wasAt:null,panel:'',told:0,closeUp:null,
   // The drawer: its tab, the tool, the finishes that are picked and the one on trial.
   tab:'kho',tabs:[],tool:'room',skin:{w:'w0',f:'f0',o:'o1'},laid:'f0',samples:false,want:'',trial:null,coin:'coin',ask:'',open:false,
   // Saving, undo and score.
@@ -60,16 +61,15 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const vip=()=>free()&&isVip(ui.ctx.i);
  const seen=()=>({state:ui.state,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
- const loose=()=>ui.state.look.loose===true;
  const isShelf=k=>['ngoc','canh'].includes(k);
  const usable=key=>free()||hasSkin(ui.state,key);
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
  const app={
   user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
-  mine,free,room,vip,seen,loose,isShelf,usable,floorKey,back
+  mine,free,room,vip,seen,isShelf,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){

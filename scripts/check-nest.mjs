@@ -75,7 +75,7 @@ async function learn(p,name,until){
   else if(title==='Đổi góc nhìn'){await press(p,'.nsSide [data-do=cam]');await p.waitForTimeout(300);assert.match(await coach(p).innerText(),/lần nữa/);await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=cam]')}
   else if(title==='Kéo và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
   else if(step.finger==='drag'){const from=await hand(p);await drag(p,from,[from[0]+44,from[1]+20])}
-  else if(title==='Xoay, đổi màu, mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
+  else if(title==='Xoay rồi mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
   else if(title==='Đặt vào trong phòng')await press(p,'[data-tool=done]');
   else if(title==='Chọn một món'&&await p.locator('.nsLack').count())await press(p,'.nsDrawer [data-item]');
   else await p.touchscreen.tap(...await hand(p));
@@ -96,10 +96,11 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.match(await p.locator('.nsVisitor').innerText(),/Nhặt [\s\S]*0\/5/);let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
  assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành[\s\S]*Mua/);await snap(p,'ghost');
- await press(p,'[data-tool=color]');await press(p,'[data-tint="5"]');await press(p,'[data-do=buy]');
+ // One look for each piece: there is nothing to paint, to resize or to try.
+ assert.equal(await p.locator('.nsHeld :is([data-tool=color],[data-tool=size],[data-tool=loose],[data-tool=demo])').count(),0);await press(p,'[data-do=buy]');
  s=await saved(p);assert.equal(s.coins,start-items.armchair.price);assert.equal(s.nest.own.armchair,1);
  await press(p,'[data-tool=done]');
- s=await saved(p);const chair=s.nest.plan.i.find(r=>r[0]==='armchair');assert.ok(chair&&chair[6]===5);
+ s=await saved(p);const chair=s.nest.plan.i.find(r=>r[0]==='armchair');assert.ok(chair&&chair[6]===0&&chair[7]===100);
  // Pick it up again, drag it, then undo.
  await still(p);await p.touchscreen.tap(...await at(p,chair[2]/100,.45,chair[3]/100));assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành/);
  await still(p);await drag(p,await at(p,chair[2]/100,.4,chair[3]/100),await at(p,chair[2]/100-1,.4,chair[3]/100+.5));
@@ -213,7 +214,7 @@ test('Kho báu opens one rare piece after another and gives the last one',async 
 for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[1024,768]])test('Every panel fits a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:2,level:3,own:{...packs[2].own,...Object.fromEntries(sets[0].ids.slice(0,7).map(id=>[id,1]))}}}),name=width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
- await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-do=shelves]');await look('shelves');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=color]');await look('color');await press(p,'[data-tool=size]');await look('size');
+ await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-do=shelves]');await look('shelves');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=turn]');await look('turned');
  await press(p,'[data-do=buy]');await press(p,'[data-tool=more]');await look('more');await press(p,'[data-tool=done]');
  await press(p,'[data-tab=canh]');await look('fine');await press(p,'[data-coin=gem]');await look('gems');await press(p,'[data-item=ylantern]');await look('gem-ghost');await press(p,'.nsActs [data-do=purse]');await look('purse');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tool=drop]');
  await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
@@ -226,23 +227,27 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[
 
 for(const [width,height] of [[390,844],[667,375]])test('A special piece is bought with diamonds, stands anywhere and answers a touch on a screen of '+width+' by '+height,async t=>{
  const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>items[i.id].kind!=='f'||i.z<1);addItem(plan,'yrock',{x:0,z:3.4,s:200});
- const p=await open(t,{width,height},{gems:200,coins:90000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,yrock:1}}}),row=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id),loose=async()=>{if(await p.locator('.nsTools [data-tool=loose]').isVisible())await press(p,'.nsTools [data-tool=loose]');else{await press(p,'[data-tool=size]');await press(p,'.nsLoose');await press(p,'[data-tool=size]')}};
+ // A slipper from the days when pieces were placed freely: larger, painted, leaning and in the air.
+ addItem(plan,'zslipper',{x:-3,z:3.4,y:.6,s:260,c:3,t:25});
+ const p=await open(t,{width,height},{gems:200,coins:90000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,yrock:1,zslipper:1}}}),row=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id);
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');await p.waitForTimeout(500);
  assert.equal((await saved(p)).gems,200);await press(p,'[data-do=buy]');await p.waitForTimeout(400);await snap(p,'crown-'+width);
  let s=await saved(p);assert.deepEqual([s.gems,s.coins,s.nest.own.zcrown],[200-items.zcrown.gems,90000,1]);assert.match(await p.locator('.nsPurse').getAttribute('aria-label'),new RegExp(' '+(200-items.zcrown.gems)+' kim cương'));
  // Two more stars, paid for in gold.
  await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');await press(p,'[data-do=shine]');s=await saved(p);assert.equal(s.nest.shine.zcrown,2);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);await press(p,'[data-tool=done]');
- // Placed freely, a crown rests on a rock in the garden, and may lean.
- await still(p);const [,,x,z,y]=await row('zcrown');await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));await loose();await still(p);
- const foot=await at(p,x/100,y/100,z/100),from=await at(p,x/100,y/100+.15,z/100),to=await at(p,0,1.2,3.4);await drag(p,from,[to[0]+from[0]-foot[0],to[1]+from[1]-foot[1]]);
- const down=await row('zcrown');assert.ok(down[4]>60&&Math.hypot(down[2],down[3]-340)<130,JSON.stringify(down));
- await press(p,'[data-tool=size]');await press(p,'[data-knob=t]');await press(p,'[data-step="1"]');await press(p,'[data-step="1"]');assert.equal((await row('zcrown'))[9],10);await still(p);await snap(p,'loose-'+width);await press(p,'[data-tool=done]');
+ // It is carried into the garden, and the old slipper stays just as it was.
+ const kept=await row('zslipper');assert.deepEqual([kept[4],kept[6],kept[7],kept[9]],[60,3,260,25]);
+ await still(p);const [,,x,z,y]=await row('zcrown');await p.mouse.move(width*.3,height*.7);for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));
+ for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);
+ await drag(p,await at(p,x/100,y/100+.15,z/100),await at(p,-1.5,0,3.8));
+ const down=await row('zcrown');assert.ok(down[4]===0&&Math.hypot(down[2]+150,down[3]-380)<60,JSON.stringify(down));assert.deepEqual(await row('zslipper'),kept);
+ await still(p);await snap(p,'garden-'+width);await press(p,'[data-tool=done]');
  // On a walk the button beside it opens the crown, and so does a finger.
  await press(p,'[data-mode=walk]');await still(p);await press(p,'[data-do=out]').catch(()=>{});await press(p,'[data-do=out]').catch(()=>{});
  for(let i=0;i<6;i++){await p.mouse.move(width/2,height*.45);await p.mouse.wheel(0,60)}await still(p);
  // The rock may lie under the edge of a low screen: walk closer until it can be touched.
  if(await p.locator('.nsVisitor').isVisible())await press(p,'.nsVisitor');
- for(let i=0;i<4;i++){const [u,v]=await at(p,0,.4,3.4);if(v<height*.75){await p.touchscreen.tap(u,v);break}await p.touchscreen.tap(u,height*.72);await still(p)}
+ for(let i=0;i<4;i++){const [u,v]=await at(p,-1.5,.2,3.8);if(v<height*.75){await p.touchscreen.tap(u,v);break}await p.touchscreen.tap(u,height*.72);await still(p)}
  await p.waitForFunction(()=>/vương miện/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''),undefined,{timeout:12000});
  await press(p,'.nsNear');await p.waitForTimeout(700);await snap(p,'touch-'+width);assert.deepEqual(await faults(p),[]);
  // What is missing leads to the page that says how to earn it.
@@ -259,19 +264,18 @@ for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post
  const purse=(await saved(p)).coins;await press(p,'[data-tool=link]');await p.waitForTimeout(500);assert.equal(await joined(),4);assert.equal((await saved(p)).coins,purse-items.fencestone.price);assert.deepEqual(await faults(p),[]);await snap(p,'fence-'+width);
  // Turned, it swings around the post it shares.
  await press(p,'[data-tool=turn]');await press(p,'[data-tool=turn]');await p.waitForTimeout(300);assert.equal(await joined(),4);
- // Pulled away it stands alone; let go near the post again it joins, also when placed freely.
- for(const free of [false,true]){
-  if(free){if(await p.locator('.nsTools [data-tool=loose]').isVisible())await press(p,'.nsTools [data-tool=loose]');else{await press(p,'[data-tool=size]');await press(p,'.nsLoose');await press(p,'[data-tool=size]')}}
+ // Pulled away it stands alone; let go near the post again it joins, time after time.
+ for(const time of [1,2]){
   // The finger holds the piece at some height, so it aims as far above the spot.
   const go=async(x,z)=>{await still(p);const it=(await fences()).at(-1),from=await at(p,it.x,.4,it.z),foot=await at(p,it.x,0,it.z),to=await at(p,x,0,z);await drag(p,from,[to[0]+from[0]-foot[0],to[1]+from[1]-foot[1]])},home=(await fences()).at(-1);
   await go(home.x-1.4,home.z+1.8);assert.equal(await joined(),3);
-  await go(home.x+.14,home.z+.12);assert.equal(await joined(),4,JSON.stringify([free,home,await fences()]))
+  await go(home.x+.14,home.z+.12);assert.equal(await joined(),4,JSON.stringify([time,home,await fences()]))
  }
 });
 
 test('The sky changes by itself for everybody, never when switching modes',async t=>{
- // The first moment from now on with a certain sky. The home of an old save that once chose sunshine follows it.
- const until=sky=>{for(let at=Date.now();;at+=60000)if(airNow(openSky(),{now:at}).sky===sky&&airNow(openSky(),{now:at+90000}).sky===sky)return at-Date.now()};
+ // The first moment from now on with a certain sky, once it has come all the way. The home of an old save that once chose sunshine follows it.
+ const until=sky=>{for(let at=Date.now();;at+=60000)if([-150000,0,90000].every(d=>airNow(openSky(),{now:at+d}).sky===sky))return at-Date.now()};
  for(const [sky,falls] of [['tuyet','snow'],['mua','rain']]){
   const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x',look:{hour:'sang',sky:'nang',season:'ha'}}},page=>page.addInitScript(late=>{const now=Date.now.bind(Date);Date.now=()=>now()+late},until(sky))),fall=()=>p.locator('.nsAir').getAttribute('data-fall');
   assert.equal(await fall(),falls);assert.equal(await p.locator('[data-do=sky],[data-sky=auto]').count(),0);await snap(p,'sky-'+sky);
@@ -288,7 +292,7 @@ test('Every change is kept at once, and a full phone says so',async t=>{
  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),plan=async()=>(await saved(p)).nest.plan,home=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button')};
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-roof="4"]');assert.equal((await plan()).r[1],4);await home();assert.equal((await plan()).r[1],4);
  await press(p,'[data-mode=deco]');await still(p);const r=(await plan()).i.find(r=>items[r[0]].tags.includes('sofa'));
- await p.touchscreen.tap(...await at(p,r[2]/100,.4,r[3]/100));await press(p,'[data-tool=color]');await press(p,'[data-tint="6"]');const painted=(await plan()).i.find(q=>q[0]===r[0]);assert.equal(painted[6],6);
+ await p.touchscreen.tap(...await at(p,r[2]/100,.4,r[3]/100));await press(p,'[data-tool=turn]');const turned=(await plan()).i.find(q=>q[0]===r[0]);assert.equal(turned[5],(r[5]+45)%360);
  await press(p,'[data-do=undo]');assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);assert.match(await p.locator('.nsSaved').innerText(),/Đã lưu/);await home();assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}});await press(p,'[data-roof="2"]');assert.match(await p.locator('.nsSaved.bad').innerText(),/Chưa lưu được/)
 });
@@ -327,7 +331,7 @@ test('Everything can be seen in the home before it is bought',async t=>{
  // A sofa for a later home level: in the room, with its effects, but not for sale.
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=royalsofa]');
  assert.match(await p.locator('.nsHeld').innerText(),/Xem thử[\s\S]*Ngồi được/);assert.equal(await p.locator('[data-do=buy]').count(),0);assert.match(await p.locator('.nsActs').innerText(),/cấp nhà 7/);
- await press(p,'[data-tool=demo]');assert.equal(await p.locator('[data-tool=demo]').getAttribute('aria-pressed'),'true');await press(p,'[data-tool=drop]');await same('the sofa');
+ await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]');await same('the sofa');
  // A rare piece straight from its collection.
  await press(p,'[data-tab=bau]');await press(p,'[data-set='+sets[0].id+']');await press(p,'[data-try='+sets[0].ids[3]+']');assert.match(await p.locator('.nsHeld').innerText(),new RegExp(items[sets[0].ids[3]].name));
  await press(p,'.nsActs [data-set]');assert.equal(await p.locator('.nsLadder li').count(),8);await press(p,'.nsSheet [data-do=shut]');await same('the rare piece');
@@ -342,18 +346,17 @@ test('Everything can be seen in the home before it is bought',async t=>{
  await press(p,'[data-do=undo]');assert.ok(await sides(12)>10&&!await sides(2))
 });
 
-test('Tools, colours and keys stay where the hand left them',async t=>{
+test('Tools, swatches and keys stay where the hand left them',async t=>{
  const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),inside=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect(),d=document.querySelector('.nsDrawer').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1&&r.top>=d.top-1&&r.bottom<=d.bottom+1},q);
  // Taking down stays in sight when the phone turns.
  await press(p,'[data-mode=build]');await press(p,'[data-tab=erase]');for(const [width,height] of [[844,390],[390,844],[568,320],[390,844]]){await p.setViewportSize({width,height});await p.waitForTimeout(250);assert.ok(await inside('[data-tab=erase]'),width+' wide')}
  // The roof is no tool of a guest's room.
  await press(p,'[data-tab=roof]');await press(p,'[data-mode=jobs]');await press(p,'[data-guests=vip]');await press(p,'[data-job="36"]');await press(p,'.nsSheet footer .go');await press(p,'[data-mode=build]');assert.equal(await p.locator('.nsKit [aria-pressed=true]').getAttribute('data-tab'),'room');await press(p,'[data-do=back]');if(!await p.locator('[data-mode=jobs]').count())await press(p,'[data-do=back]');
- // The last colour of a row neither scrolls away nor loses the keyboard.
- await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await press(p,'[data-tool=color]');
+ // The last colour of the roof neither scrolls away nor loses the keyboard.
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');
  for(const [width,height] of [[320,568],[568,320],[640,360],[667,375]]){
-  await p.setViewportSize({width,height});await p.waitForTimeout(300);const last=p.locator('[data-tint]').last(),row=()=>p.evaluate(()=>[...document.querySelectorAll('[data-tint]')].at(-1).closest('.nsDots').scrollLeft);await last.scrollIntoViewIfNeeded();const was=await row();await last.focus();await p.keyboard.press('Enter');
-  assert.ok(Math.abs(await row()-was)<40,'the row stays at '+width);assert.ok(await p.evaluate(()=>document.activeElement===[...document.querySelectorAll('[data-tint]')].at(-1)),'the keyboard stays at '+width);
-  for(const k of ['size','color']){if(await p.locator('[data-tool='+k+']').getAttribute('aria-pressed')!=='true')await press(p,'[data-tool='+k+']');await p.waitForTimeout(120);assert.deepEqual(await faults(p),[],k+' at '+width)}
+  await p.setViewportSize({width,height});await p.waitForTimeout(300);const last=p.locator('[data-roof]').last(),row=()=>p.evaluate(()=>[...document.querySelectorAll('[data-roof]')].at(-1).closest('.nsDots').scrollLeft);await last.scrollIntoViewIfNeeded();const was=await row();await last.focus();await p.keyboard.press('Enter');
+  assert.ok(Math.abs(await row()-was)<40,'the row stays at '+width);assert.ok(await p.evaluate(()=>document.activeElement===[...document.querySelectorAll('[data-roof]')].at(-1)),'the keyboard stays at '+width);assert.deepEqual(await faults(p),[],'at '+width)
  }
 });
 
@@ -369,6 +372,22 @@ for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven thro
  await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
 });
 
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The button beside the player names what each piece is for on a screen of '+width+' by '+height,async t=>{
+ // One step inside the front door, where a stroll begins.
+ const h=decode(packs[0].plan,{level:6}),plan=id=>{const o={...h,items:[]};addItem(o,id,{x:-1.5,z:-1.8,r:0});return encode(o)};
+ for(const [id,say,out] of [['armchair',/Ngồi\s+Ghế bành/,/Đứng dậy/],['fridge',/Lấy đồ uống\s+Tủ lạnh/,/Đóng tủ/],['gardenlamp',/Tắt\s+/,null]]){
+  const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,[id]:1},plan:plan(id)}}),near=p.locator('.nsNear');
+  await near.waitFor({timeout:15000});assert.match(await near.innerText(),say);assert.deepEqual(await faults(p),[]);await snap(p,'near-'+id+'-'+width);
+  await near.tap();
+  if(!out){await p.waitForFunction(()=>/Bật/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''));continue}
+  const off=p.locator('[data-out=off]');await off.waitFor();assert.match(await off.innerText(),out);assert.ok(!await near.isVisible());await p.waitForTimeout(900);assert.deepEqual(await faults(p),[]);await snap(p,'busy-'+id+'-'+width);
+  if(id==='armchair'){await off.tap();await off.waitFor({state:'detached'});await near.waitFor();continue}
+  // Seen from behind, the stick alone is enough to leave, and the same finger walks on.
+  await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor();
+  const r=await p.locator('.nsStick').boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width/2,r.y+r.height,{steps:4});
+  await off.waitFor({state:'detached'});await p.mouse.up()
+ }
+});
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]])test('A hard guest is served on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{coins:20000,nest:{start:0,level:7,day:'x',jobs:{...stars(21),25:3,26:2}}}),name='vip-'+width+'x'+height,seen=[];
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
@@ -554,7 +573,7 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  const p=await open(t,{width:390,height:844},{nest:stateOf(0)},page=>besideFriends(page,friends));
  await p.mouse.move(195,400);for(let i=0;i<12;i++)await p.mouse.wheel(0,260);await still(p);
  await p.touchscreen.tap(...await at(p,7,0,5));
- const near=p.locator('.nsNear');await near.waitFor();assert.match(await near.innerText(),/Sang nhà bạn\s+Nhà Bé Sóc/);const above=await p.locator('.nest').getAttribute('data-sky');await snap(p,'bridge');assert.deepEqual(await faults(p),[]);
+ const near=p.locator('.nsNear');await near.filter({hasText:'Sang nhà bạn'}).waitFor({timeout:15000});assert.match(await near.innerText(),/Sang nhà bạn\s+Nhà Bé Sóc/);const above=await p.locator('.nest').getAttribute('data-sky');await snap(p,'bridge');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:20000});
  // The sky is the same on both sides. A guest has no tools, and the way back is at hand.
  const sky=()=>p.locator('.nest').getAttribute('data-sky');assert.equal(await sky(),above);assert.ok(await p.locator('.nsDock').isHidden());
@@ -567,11 +586,17 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  const friends={a:{name:'Bé Sóc',nest:nest(1,6),seen:now-7200000},b:{name:'Gấu Con Tinh Nghịch',hero:1},c:{name:'Anh Hai',hero:1,nest:nest(0,3),online:true}};
  for(let i=0;i<7;i++)friends['d'+i]={name:'Bạn '+i,nest:nest(0,1),hero:i%2,seen:now-(i+1)*86400000};
  const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends)),rows=p.locator('.nsFriends li');
- assert.deepEqual(await faults(p),[]);await snap(p,'friends-button-'+width);await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
+ assert.deepEqual(await faults(p),[]);await snap(p,'friends-button-'+width);
+ // One button puts out every lamp of one's own home, and lights them again.
+ const lamps=async()=>(await saved(p)).nest.plan.i.filter(r=>items[r[0]].lamp).map(r=>r[8]);assert.ok((await lamps()).length>1);
+ await press(p,'[aria-label="Tắt đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===1));await p.waitForTimeout(400);await snap(p,'dark-'+width);await press(p,'[aria-label="Bật đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===0));
+ await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
  assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Offline · Chưa xây nhà$/);
  assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/2 giờ trước · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
  await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
+ // Their lamps are theirs, and a home of level 6 with one floor offers no floor to build.
+ assert.equal(await p.locator('[data-do=lights],[data-do=floor]').count(),0);
  // From the home of one friend straight to the next, or back.
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
  await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
@@ -592,7 +617,7 @@ test('The lessons lead an old home too, go on where they were left and come once
  await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
  // Closing the game keeps the place, too. With a piece in hand it goes back to choosing one.
  const again=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await coach(p).waitFor();await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});return titleOf(p)};
- assert.equal(await again(),'Chọn một món');await learn(p,'old1','Xoay, đổi màu, mua');assert.equal(await again(),'Chọn một món');assert.equal((await saved(p)).coins,4000);
+ assert.equal(await again(),'Chọn một món');await learn(p,'old1','Xoay rồi mua');assert.equal(await again(),'Chọn một món');assert.equal((await saved(p)).coins,4000);
  const rest=await learn(p,'old2'),s=await saved(p);assert.deepEqual([...first,...rest],chapters.home.map(q=>q.title));
  assert.equal(s.coins,4000);assert.deepEqual(s.nest.guide,['home']);
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await still(p);assert.equal(await titleOf(p),'');

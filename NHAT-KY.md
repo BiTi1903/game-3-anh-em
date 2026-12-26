@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tương tác đồ vật trong Tổ Ấm, tắt đèn cả nhà, mỗi món một dáng (PR 96)
+
+- Lại gần món nào thì nút bên cạnh ghi món đó dùng để làm gì: ngồi, nằm, bật tắt đèn, mở nhạc, lên tầng, lái, chơi. Trước đó ghế, giường, đèn, cầu thang không có nút. Đang ngồi hay nằm có nút **Đứng dậy**, gạt cần đi thì tự thôi việc đang làm.
+- Thêm hơn 70 việc với đồ trong nhà và ngoài sân, có cử chỉ, tiếng và đồ cầm tay: đọc sách, nấu, uống trà, gõ máy, tưới cây, chải đầu, đánh đàn. Sửa chỗ đứng và hướng của máy chạy bộ, kính thiên văn, trống, nhà kính, cây xăng. Nâng bảy ghế để nhân vật không chìm vào đệm.
+- Nút bóng đèn cạnh nút bạn bè tắt hoặc bật hết đèn, chỉ chủ nhà thấy.
+- Thăm nhà bạn chỉ hiện nút tầng khi nhà đó đã xây tầng trên.
+- Trang trí bỏ Chỉnh, Tự do, Lái thử và Màu. Đồ đã đặt giữ nguyên màu, cỡ, độ nghiêng. Cất đi rồi đặt lại thì về dáng gốc.
+- Năm đơn Khách quý từng đòi sơn màu đổi sang yêu cầu làm được: bày nhiều phong cách, đặt ghế cạnh lửa. Số thứ tự đơn và quà giữ nguyên.
+- Sửa danh sách Khách quý bị các hạng chồng lên nhau, do trùng tên lớp CSS với nhãn Kho báu.
+- Hai bài kiểm thử hay hỏng tùy lúc chạy đã chắc hơn: nhãn Đang mặc trong tủ đồ (đọc trước khi trình duyệt vẽ xong) và trời Tổ Ấm (đọc lúc thời tiết đang chuyển).
+- Đã kiểm tra bằng máy xếp thử đạt 3 sao mọi đơn, bộ kiểm tra giao diện Tổ Ấm ở các cỡ màn dọc và ngang, lint, build. Chưa thử trên điện thoại thật và hai máy thật cùng dùng một món.
 ## 27/12/2026 · Bầu trời Tổ Ấm: vũ trụ, rồng, cá voi ngân hà, mây mới, trời chuyển dần (đẩy thẳng main, không qua PR)
 
 - Ban đêm quanh đảo là vũ trụ tối: dải ngân hà, tinh vân tím hồng xanh, năm thiên hà xa, hành tinh có vành đai, hàng nghìn ngôi sao nhiều màu, sao băng bay ngang màn hình. Trăng, cực quang mùa đông giữ như cũ.
