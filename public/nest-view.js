@@ -1,3 +1,4 @@
+import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
@@ -218,6 +219,7 @@ export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coin
  }
  if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' cùng màu, cùng cỡ.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button></div>'+
   '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món'+(star>1?' và đốm vàng bay quanh':' và ánh lấp lánh')+'.</p>'+(coins<shineCost(it.id,star)?'<button data-do="purse">Thiếu '+gold(shineCost(it.id,star)-coins)+'</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
+ if(!open&&!ghost&&isRow(it))more='<button class="nsLink" data-tool="link">'+icon('plus')+'<span>Nối thêm đoạn</span>'+(free?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button>';
  // The effects make room for the colours or the size while those are open.
  if(ghost&&!more&&effects.length)more='<ul class="nsDoes">'+effects.map(([k,t,plus])=>'<li'+(plus?' class="plus"':'')+'>'+icon(k)+'<span>'+t+'</span></li>').join('')+'</ul>';
  if(shut)more='<p class="nsNote">'+(shut.set?'Món hiếm của bộ <b>'+shut.name+'</b> trong Kho báu.':'Mua được khi nhà lên cấp '+shut.level+', giá '+priceOf(q)+'.')+'</p>'+more;

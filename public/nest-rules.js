@@ -167,7 +167,7 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true},
+  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true,rows:raw.look?.rows===true},
   // The lessons of nest-guide.js this player has finished.
   guide:pick(raw.guide,k=>lessons.includes(k)),
   // What was found in the yard, season by season.

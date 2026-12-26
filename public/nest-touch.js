@@ -2,6 +2,7 @@
 import {items} from './nest-data.js';
 import {lotOf,storey} from './nest-rules.js';
 import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js';
+import {isRow,join} from './nest-rows.js';
 import {soundOf} from './nest-acts.js';
 import {canCast,gleams,isSpecial} from './nest-spells.js';
 import {canAct,canRide} from './nest-play.js';
@@ -17,17 +18,22 @@ export function nestTouch(app){
   const skip=new Set([it.n,...riders.map(r=>r.n)]),base=loose()&&ui.scene.screen(it.x,it.f*storey+it.y,it.z);let moved=false;
   return {
    move(e){
-    const old=spotOf(it);if(ui.demo&&ui.demo.kind!=='lamp')endShow();
-    if(q.kind==='w'){const hit=ui.scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit,loose())}
+    const old=spotOf(it),lot=lotOf(ui.level),marks=[];if(ui.demo&&ui.demo.kind!=='lamp')endShow();
+    if(q.kind==='w'){const hit=ui.scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit,loose(),ui.home.items)}
     // Placed freely, the foot of the piece rests on whatever lies under it.
-    else if(loose()&&it.id!=='stairs'&&q.kind!=='c'){const at=ui.scene.restAt(e.x+base.x-from.x,e.y+base.y-from.y,skip);if(!at)return;settle(ui.home,it,at.x,at.z,{free:true,lot:lotOf(ui.level)});it.y=at.y}
+    else if(loose()&&it.id!=='stairs'&&q.kind!=='c'){
+     // A fence looks for its neighbour on the ground first: it must not climb it.
+     const g=isRow(it)&&ui.scene.onFloor(e.x,e.y,it.f,was.y),near=g&&join(ui.home,it,g.x+grab.dx,g.z+grab.dz,{reach:.36,lot}),at=near||ui.scene.restAt(e.x+base.x-from.x,e.y+base.y-from.y,skip);if(!at)return;
+     it.y=at.y;settle(ui.home,it,at.x,at.z,{free:true,lot,skip,marks})
+    }
     else if(q.kind==='t'){
      const top=ui.scene.topAt(e.x,e.y,skip);
-     if(top){it.x=Math.round(top.x*20)/20;it.z=Math.round(top.z*20)/20;it.y=top.y}else{const g=ui.scene.onFloor(e.x,e.y,it.f);if(!g)return;settle(ui.home,it,g.x,g.z,{lot:lotOf(ui.level)});it.y=0}
-    }else{const g=ui.scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(ui.home,it,g.x+grab.dx,g.z+grab.dz,{lot:lotOf(ui.level),free:loose()})}
-    if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)ui.scene.touch(o);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);ui.scene.touch(it);if(free())glow()}
+     const g=top||ui.scene.onFloor(e.x,e.y,it.f);if(!g)return;it.y=top?top.y:0;settle(ui.home,it,g.x,g.z,{lot,skip,marks})
+    }else{const g=ui.scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(ui.home,it,g.x+grab.dx,g.z+grab.dz,{lot,free:loose(),skip,marks})}
+    if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)ui.scene.touch(o);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);ui.scene.touch(it);ui.scene.lines(marks,it);if(free())glow()}
    },
    end(){
+    ui.scene.lines([],it);
     const why=trouble(ui.home,it,ui.level);
     if(why&&!ui.ghost){carry(riders,spotOf(it),Object.assign(it,was));for(const o of riders)ui.scene.touch(o);ui.scene.touch(it);ui.scene.hold(it,false,riders);tone('error');toast(why);return}
     if(moved){tone('pan:place');ui.told=0;after(it);ui.drags++}
@@ -124,7 +130,7 @@ export function nestTouch(app){
   // Arrows follow the screen, whichever way the camera looks.
   const c=Math.cos(ui.scene.goal.yaw),s=Math.sin(ui.scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
   if(ui.mode==='walk'&&ui.scene.hero){ui.scene.byKey();ui.scene.go(ui.scene.hero.f,ui.scene.hero.x+dx*1.1,ui.scene.hero.z+dz*1.1);return}
-  if(ui.held&&items[ui.held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{free:true,lot:lotOf(ui.level)})});return}
+  if(ui.held&&items[ui.held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{exact:true,lot:lotOf(ui.level)})});return}
   ui.scene.pan(-move[0]*40,-move[1]*40)
  }
  return {hands};
