@@ -14,6 +14,17 @@ Chủ game muốn ban đêm có đom đóm, ban ngày có mặt trời, mùa nà
 - Con số mới trong admin: nhóm **Tổ Ấm · Góc bốn mùa**. Máy chủ kiểm tra số món nhặt theo ngày.
 - Tệp mới: `nest-orbs.js`, `nest-finds.js`, `nest-season.js`, `nest-emblem.js`, `nest-guide-art.js`, `tests/nest-season.test.mjs`.
 - Chưa kiểm tra: điện thoại thật. Trên máy yếu không có WebGL, đom đóm và cánh hoa bay không hiện.
+## 26/12/2026 · Tách luật nông trại thành các phần nhỏ (PR #75)
+
+Bước ba của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `farm.js` từ 1.110 dòng còn khoảng 150 dòng. Luật nằm trong `farm-rules-*.js` (vườn, kho, Pet, đảo, ấp, ngày), bản lưu trong `farm-save.js`, thao tác trong `farm-step*.js`.
+- Chuỗi hơn 60 nhánh `else if` trong một hàm nay là bốn bảng thao tác, mỗi thao tác một hàm ngắn.
+- Mọi nơi vẫn nhập từ `farm.js` như cũ. Không đổi số, mã nhóm, thứ tự trong trang admin, phần thưởng hay bản lưu.
+- `worker/numbers.js` ghi rõ thêm ba tệp để thứ tự nhóm số trong trang admin giữ nguyên.
+- Thêm `tests/farm-steps.test.mjs`.
+
+Đã kiểm tra: 144.000 thao tác ngẫu nhiên chạy song song trên luật cũ và luật mới, có cả lần đổi gần 400 số như trong trang admin, cho kết quả và bản lưu giống hệt nhau. Danh sách số trong trang admin giống hệt nhau. Chưa kiểm tra: điện thoại thật.
 
 ## 26/12/2026 · Tách phần dựng đảo 3D thành các phần nhỏ (PR #74)
 

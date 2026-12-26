@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `04005c2`.
+Đối chiếu tới commit `3b38c44`.
 
 ## Đang chạy
 
@@ -14,14 +14,14 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
-| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn `farm.js`, `fish.js`, CSS ba đảo. `pet-farm.js` và `pet-habitat.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác. Tên tệp trong `pet.md`, `farm.md`, `fish.md` sẽ đổi |
+| Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn `fish.js`, CSS ba đảo. `pet-farm.js`, `pet-habitat.js`, `farm.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác. Tên tệp trong `pet.md`, `farm.md`, `fish.md` sẽ đổi |
 | Tổ Ấm: đồ đặc biệt để cày và mua | `nest-data.js` và các bảng món | |
 
 ## Lỗi và giới hạn đã biết
 
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
-- Tệp còn quá lớn, khó đọc và khó sửa: `island.js`, `farm.js`, `nest.js`. Đang tách, xem bảng trên.
+- Tệp còn quá lớn, khó đọc và khó sửa: `island.js`, `fish.js`, `nest.js`. Đang tách, xem bảng trên.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
 
 ## Chưa kiểm tra
