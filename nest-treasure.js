@@ -1,4 +1,4 @@
-import {table} from './numbers.js?v=0540f5a9dc55';
+import {table} from './numbers.js?v=84ef87604b26';
 // Kho báu of Tổ Ấm: ten collections of eight rare pieces. A collection opens
 // with the home level. Its pieces open one after another: a piece can be bought
 // when the piece before it is owned and its own goal is met. The last piece is

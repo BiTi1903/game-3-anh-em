@@ -1,4 +1,4 @@
-import {mailbox} from './profile.js?v=0540f5a9dc55';
+import {mailbox} from './profile.js?v=84ef87604b26';
 
 // Keep mail separate from the general chat and from anything a save can roll back.
 export function mountMailbox({$,ui,modal,panel,toast,esc,tone}){
