@@ -13,6 +13,12 @@ Trước khi sửa, thả một đoạn hàng rào lệch tối đa 30 cm so v�
 - Hàng rào người chơi đã đặt lệch được nắn một lần khi vào nhà, mỗi đoạn dời nhiều nhất 40 cm, bấm Hoàn tác thì về như cũ. Hai nhà mẫu có một đoạn lệch 10 cm cũng đã sửa.
 
 Đo lại: 100% khớp khi đặt thường, 95% khi đặt tự do. Không đổi giá và số lượng đồ. Đã kiểm tra trên máy ảo ở 320×568, 390×844, 568×320, 667×375, 844×390. Chưa kiểm tra: điện thoại thật.
+## 26/12/2026 · Đồng bộ số dư ở Tổ Ấm và sảnh (đẩy thẳng main, không qua PR)
+
+- Tái hiện khi nhận quà rồi mua ghế. Bản lưu đúng, số vàng cũ vẫn hiện khi về sảnh. Cập nhật thanh sảnh cả khi chỉ chi tiền, không ghi thêm giao dịch.
+- Hiển thị đủ số vàng, kim cương ở cả hai nơi. Thu gọn bố cục khi có nhiều chữ số. Thêm kiểm tra quay về sau nhận quà, mua vật phẩm bằng vàng và kim cương.
+- Sửa bộ đếm kiểm thử phát hành từ 10 thành 11 để tính bài Sảnh Danh Vọng đã thêm ở PR #85.
+- Dùng Chromium với dữ liệu cục bộ và máy chủ mô phỏng. Chưa thử trên điện thoại thật.
 
 ## 26/12/2026 · Sảnh Danh Vọng 3D (PR #85)
 
