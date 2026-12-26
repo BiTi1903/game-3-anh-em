@@ -488,7 +488,10 @@ export function lampPicture(home,rows,box,skip){
   if(i>=0&&j>=0&&i<W&&j<D){const k=(f*D+j)*W+i;ao[k]=Math.min(ao[k],isDoor(w)?1:[.74,.86,.95][m])}
  }
  // Many lamps together stop short of white, and keep their colour.
- for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,soft=m>.42?(.42+.3*(1-Math.exp((.42-m)/.3)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
+ // Pale grass shines back more than a floor does, so a garden of lamps gets less.
+ const inside=new Uint8Array(W*D*rows).fill(1),ground=home.floors[0].tiles;
+ for(let j=0;j<D;j++)for(let i=0;i<W;i++)if(!ground.has(cell(Math.floor(box.x+(i+.5)/dense),Math.floor(box.z+(j+.5)/dense))))inside[j*W+i]=0;
+ for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,[knee,more]=inside[k]?[.42,.3]:[.15,.12],soft=m>knee?(knee+more*(1-Math.exp((knee-m)/more)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
  const t=new T.DataTexture(data,W,D*rows);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
 // How much light gets from one spot to another past the walls between them.

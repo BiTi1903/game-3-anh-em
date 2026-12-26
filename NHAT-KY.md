@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: sân vườn ban đêm bớt chói, pháo hoa trong khung hình (PR #80)
+
+- Bày nhiều đèn sát nhau ngoài sân thì mặt cỏ không còn cháy sáng gần trắng. Đèn trong nhà giữ nguyên. Sửa ở `lampPicture` của `nest-build.js`.
+- Pháo hoa của Đài pháo hoa nổ thấp hơn và to hơn, đứng cạnh là thấy. Trước đây nổ cao quá mép trên màn hình.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: 59 món đặc biệt, chạm được, đặt tự do (PR #78)
 
 Chủ game muốn thêm nhiều món siêu đẹp, nhỏ, chi tiết, lấp lánh, mua bằng vàng và kim cương để có cái mà cày, chạm vào phải hoạt động thật, xây tự do hơn và nhiều cảnh ngoài trời hơn.

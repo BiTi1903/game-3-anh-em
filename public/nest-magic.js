@@ -41,17 +41,18 @@ const bits={
   return each(n,i=>{const a=i*2.4,out=(.3+rnd()*.7)*R,up=1.6+rnd()*1.3,g=6.4;return [shape,colors[i%colors.length],rnd()*.07,2*up/g+.02,.035+rnd()*.025,0,t=>[ox+Math.sin(a)*out*t*1.5,top+up*t-g*.5*t*t,oz+Math.cos(a)*out*t*1.5]]})},
  mist({rnd,box,n,colors}){const R=clamp(Math.max(box.w,box.d,box.h)*.5,.15,1);
   return each(n,i=>{const a=rnd()*tau,v=.4+rnd()*.5;return ['puff',colors[i%colors.length],i*.05,1.1+rnd()*.5,R*(.2+rnd()*.16),0,t=>[Math.sin(a)*R*.5*t,box.h*.85+R*v*t,Math.cos(a)*R*.5*t],.4]})},
- // Rockets climb one after the other and burst high over the roofs.
+ // Rockets climb one after the other and burst over the garden, low enough to be
+ // in the picture when the player stands beside them.
  works({rnd,box,n=6,colors,rays=34}){
   const out=[];
   for(let k=0;k<n;k++){
-   const wait=k*.62+rnd()*.2,x=(rnd()-.5)*6,z=(rnd()-.5)*5,top=6.4+rnd()*3,climb=.85,c=colors[k%colors.length],c2=colors[(k+2)%colors.length],size=2.1+rnd()*1.1;
+   const wait=k*.62+rnd()*.2,x=(rnd()-.5)*6,z=(rnd()-.5)*5,top=4.2+rnd()*2.1,climb=.85,c=colors[k%colors.length],c2=colors[(k+2)%colors.length],size=1.7+rnd()*.9;
    out.push(['star',0xfff3c4,wait,climb,.17,6,t=>{const u=1-(1-t/climb)**2;return [x*u,box.h*.8+(top-box.h*.8)*u,z*u]}]);
    for(let j=0;j<4;j++)out.push(['star',0xffc65c,wait+.08+j*.07,.5,.07,0,t=>{const w=.08+j*.07,u=1-(1-w/climb)**2;return [x*u,box.h*.8+(top-box.h*.8)*u-.5*t,z*u]}]);
    out.push(['puff',c,wait+climb,.35,1.3,0,()=>[x,top,z],.35]);
    for(let j=0;j<rays;j++){
     const u=1-(j+.5)/rays*2,r=Math.sqrt(1-u*u),a=j*2.4,q=j%3?1:.62,far=size*q;
-    out.push(['star',j%3?c:c2,wait+climb,1.35+rnd()*.6,.15*(.7+rnd()*.6),2,t=>{const e=(1-Math.exp(-3*t))/3*3;return [x+Math.sin(a)*r*far*e,top+u*far*e-.55*t*t,z+Math.cos(a)*r*far*e]}])
+    out.push(['star',j%3?c:c2,wait+climb,1.35+rnd()*.6,.18*(.7+rnd()*.6),2,t=>{const e=(1-Math.exp(-3*t))/3*3;return [x+Math.sin(a)*r*far*e,top+u*far*e-.55*t*t,z+Math.cos(a)*r*far*e]}])
    }
   }
   return out
