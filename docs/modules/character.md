@@ -2,10 +2,12 @@
 
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
 
-Đối chiếu tới commit `fe7a476`.
+Đối chiếu tới commit `2db79a9`.
 
 ## Mẫu nhân vật
-- `studio()` trong `models.js` là hộp dụng cụ: vật liệu, khối, chữ, bộ nhớ đệm. `chef()` dựng một nhân vật, `chefSteps()` là bản chia bước để không đứng hình. Mọi cảnh 3D trong game đều có một `studio`.
+- `studio()` trong `models.js` là hộp dụng cụ của một cảnh 3D: vật liệu, khối, chữ, bộ nhớ đệm. Nó ghép các phần `model-*.js` vào `kit`, phần sau dùng được đồ của phần trước. Mọi cảnh 3D trong game đều có một `studio` và phải gọi `dispose`.
+- `chef()` trong `chef.js` dựng một nhân vật, `chefSteps()` là bản chia bước để không đứng hình. Mỗi phần `chef-*.js` nhận `kit` (dụng cụ) và `who` (người đang dựng), ghi thêm vào `who` những gì phần sau cần.
+- Đừng đổi thứ tự gọi trong `chefSteps`: các mảnh được ghép theo thứ tự tạo ra, đổi là lệch hình. `tests/chef-parts.test.mjs` báo nếu một phần dùng thứ chưa có.
 - `stage()` trong `avatar-stage.js` vẽ nhân vật ở sảnh, trong gương và nhóm bạn, giữ lại các mẫu vừa dựng theo hạn mức bộ nhớ.
 - Trang phục nằm ở [fashion.md](fashion.md).
 
@@ -25,7 +27,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - Đổi mẫu nhân vật ảnh hưởng ảnh nhỏ quần áo, chân dung và worker, nên phải chạy lại script vẽ ảnh.
 
 ## Kiểm thử
-`node --test tests/player.test.mjs tests/growth.test.mjs tests/journey.test.mjs tests/sculpt.test.mjs`.
+`node --test tests/player.test.mjs tests/growth.test.mjs tests/journey.test.mjs tests/sculpt.test.mjs tests/chef-parts.test.mjs tests/detail.test.mjs`.
 
 ## Tệp
 
@@ -35,6 +37,17 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/avatar-detail.js` | Mức chi tiết của đầu, tay chân | `avatarDetail` |
 | `public/avatar-stage.js` ~600 | `stage`: vẽ nhân vật ở sảnh, gương, nhóm bạn; giữ sẵn mẫu đã dựng | `withoutPet` `closeRoom` `fittingRoom` `stage` |
 | `public/battle-rewards.js` | EXP và vàng của mọi trò, trần chống gian lận | `bloomXp` `arenaXp` `mazePay` `colorPay` `kitchenPay` `battleReward` `mazeReward` `colorReward` `cheat` `payRate` `goldPerExp` |
+| `public/chef-clothes.js` | Áo, váy, vòng cổ, vòng tay, ba lô và cánh | `chefClothes` `chefJewellery` `chefBack` |
+| `public/chef-costumes.js` | Đồ hóa trang, đồ đùa và Pet đứng cạnh | `chefCostume` `chefPet` |
+| `public/chef-eyes.js` | Mắt, lông mày, má và kính | `chefGaze` `chefEye` `chefBrow` |
+| `public/chef-face.js` | Mũi, miệng, kính đùa | `chefFace` |
+| `public/chef-hats.js` | Vương miện và mũ | `chefHat` |
+| `public/chef-head.js` | Đầu, tóc hai bên, tai và bông tai | `chefHead` `chefSide` `chefEar` `chefCurls` |
+| `public/chef-limbs.js` | Chân, tất, giày, tay áo, găng | `chefLimbs` |
+| `public/chef-look.js` | Đọc tóc, da, áo, phụ kiện từ `look` và dựng khung người | `chefLook` |
+| `public/chef-poses.js` | Dáng đứng, hiệu ứng quanh dáng, súng, chớp mắt và vung tay | `chefEffects` `chefGun` `chefMotion` |
+| `public/chef-rig.js` | Bộ đồ đội Đấu súng, thân có khớp và bản nhẹ nhìn từ xa | `chefTeamKit` `chefRide` |
+| `public/chef.js` | `chef`: gọi từng phần theo thứ tự cố định để dựng một nhân vật | `chefs` |
 | `public/creator.js` | Màn tạo nhân vật | `createPlayer` |
 | `public/experience.js` | EXP từng nguồn và cấp | `expFor` `levelOf` `levelProgress` `exp` `gainExp` `tableExp` `farmExp` `fishExp` |
 | `public/figure.js` | Da liền khớp tay chân | `legSkin` `armSkin` |
@@ -44,7 +57,12 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/journey.js` | Mục nào mở ở cấp nào, mục tiêu, quà lên cấp | `ladder` `featureNames` `doorNotes` `paced` `openLevel` `isOpen` `lockText` `opensBetween` `goals` `openGoals` `settleGoals` `levelGifts` `waitingGifts` `claimGifts` và 10 tên khác |
 | `public/locomotion.js` | Bước chân theo quãng đường đi | `gait` |
 | `public/mission-panel.js` | Bảng Nhiệm vụ | `missionTarget` `missionPanel` |
-| `public/models.js` ~900 | `studio`: vật liệu, khối cơ bản và `chef` dựng nhân vật; các cảnh khác cũng dùng | `pi` `wood` `teaColors` `group` `studio` |
+| `public/model-colors.js` | Màu dùng chung, `group`, `V` | `pi` `wood` `teaColors` `group` `V` |
+| `public/model-pets.js` | Khoác lông cho Pet và ghép thành ít lần vẽ | `modelPets` |
+| `public/model-props.js` | Chậu cây, chai, cốc, đá quý, ngôi sao | `modelProps` |
+| `public/model-shapes.js` | Khối cơ bản và vật liệu: hộp, trụ, cầu, vòng, lưới nặn | `modelShapes` |
+| `public/model-surfaces.js` | Vải, nhãn chữ, icon và bóng đổ vẽ bằng canvas | `modelSurfaces` |
+| `public/models.js` | `studio`: vật liệu, khối cơ bản và `chef` dựng nhân vật; các cảnh khác cũng dùng | `pi` `wood` `oat` `honey` `ivory` `brass` `red` `espresso` `navy` `green` `peach` `teaColors` `group` `studio` |
 | `public/player.js` | Hồ sơ mới, bộ đồ đầu, đọc hồ sơ cũ | `evolution` `genders` `choices` `initialLook` `player` |
 | `public/profile.js` ~500 | Đăng nhập, đăng ký, tự lưu, đồng bộ, lấy lại bản lưu | `dismissOutside` `loadStyles` `firstVisit` `roomHeaders` `mailbox` `profileKey` `offline` `resume` `playerCloud` |
 | `public/rounded.js` | Hộp bo góc của Three.js | `RoundedBoxGeometry` |
@@ -54,6 +72,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/skin.js` | Ống thịt liền mạch theo đường tâm | `skinSurface` `taper` |
 | `scripts/blender_mesh.py` | Hàm chung để xuất lưới từ Blender |  |
 | `scripts/sculpt.py` | Blender: lưới nhân vật |  |
+| `tests/chef-parts.test.mjs` | Các phần dựng nhân vật chỉ lấy thứ đã có |  |
 | `tests/growth.test.mjs` | Nhiệm vụ và cấp |  |
 | `tests/journey.test.mjs` | Mở tính năng theo cấp |  |
 | `tests/player.test.mjs` | Hồ sơ mới và hồ sơ cũ |  |
