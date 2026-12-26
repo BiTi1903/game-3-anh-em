@@ -2,6 +2,7 @@
 import {chromium} from 'playwright-core';
 import {existsSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
+import {goals} from '../public/journey.js';
 
 const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/chromium',chromium.executablePath()].find(p=>p&&existsSync(p));
 export async function launchBrowser(){
@@ -47,3 +48,5 @@ export async function openIsle(page,key){
  if(!await isle.isVisible())await page.locator('#isles').click();
  await isle.click()
 }
+// A new player with these goals left, at a level that has opened every door.
+export const leftGoals=(...left)=>({xp:5600,levelGift:14,journey:{done:goals.map(g=>g.id).filter(id=>!left.includes(id))}});

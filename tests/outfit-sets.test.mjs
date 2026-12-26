@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {setShopPrices} from '../public/closet.js';
 import {buySet,wearingSet,setCount,outfitSet,tierOfSet,hasCoreLook} from '../public/outfit-sets.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
@@ -118,4 +119,8 @@ test('An old set never costs more than a Hào Quang set, and Dạ Hội keeps it
   assert.deepEqual(pack.missing,[]);assert.equal(pack.look[28],13+hero);
   assert.ok(wearingSet(pack.look)&&hasCoreLook(pack.look));assert.ok(wearingSet(first.look))
  }
+});
+test('A sale changes what a set costs and never its rarity',()=>{
+ const tiers=()=>[0,1].map(hero=>Array.from({length:setCount},(_,i)=>tierOfSet(i,hero))),before=tiers(),user=player({hero:0}),price=outfitSet(user,1).price;
+ try{setShopPrices({'21:27':1125,'21:28':1125});assert.equal(outfitSet(user,1).price,price-375);assert.deepEqual(tiers(),before)}finally{setShopPrices({})}
 });

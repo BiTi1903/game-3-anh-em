@@ -2,6 +2,25 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
+
+Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục nào sửa rồi thì bỏ qua. Chưa sửa thấy hợp lý thì sửa".
+
+- **Mục tiêu ở sảnh**: chạm dòng mục tiêu là tới đúng chỗ làm. Đơn hàng đủ đồ thì chạm hai lần là giao xong, trước đây phải tự tìm sang mục Giao hàng. Tàu mây, thám hiểm, xây đảo, lò nấu, máy ép, cửa hàng cá, lai tạo, lặn biển và trang trí bể cũng mở thẳng. Chỗ nào chưa đủ điều kiện thì báo còn thiếu gì. Danh sách mục tiêu và lộ trình cấp vẫn ở Hồ sơ và Nhiệm vụ.
+- **Đơn thiếu đồ**: đi trồng nguyên liệu thì vườn có nút quay về đúng đơn đó. Khách vừa rời đi lúc bấm Giao thì báo rõ, hàng vẫn còn trong kho.
+- **Chọn trò, màn ngang thấp**: khung hướng dẫn chiếm cả hàng, chữ rộng 695px ở 844 × 390 (trước 94px). Nút "Xem lộ trình" cao đủ 44px.
+- **Đấu súng**: hướng dẫn nói đúng cách chơi bằng tay hoặc bằng chuột và phím. Trước đây nhắc "Bật tăng tốc" trong khi điện thoại không có nút đó.
+- **Đảo Pet**: nút Chat vẫn còn khi đang chăm một bé.
+- **Tin nhắn trong trận**: chỉ một dòng, tin đến liên tiếp có số đếm. Chỗ khác giữ ba dòng, tên người gửi to hơn.
+- **Diện mạo**: "Chibi cấp 1" đổi thành "Diện mạo · Nhỏ xíu, 0/3 nhiệm vụ mở Vương miện" để không lẫn với cấp nhân vật và cấp Pet. Nhiều quà cấp chờ nhận thì ghi số mốc và tổng quà.
+- **EXP nhiệm vụ**: lời hướng dẫn đọc số trong Con số, không còn ghi cứng 10.
+- **Phẩm bộ đồ**: tính theo giá gốc, giảm giá không còn làm tụt phẩm.
+- **Bida**: chỗ bi chạm có dấu ✓ hoặc ✕ bên cạnh màu. **Tổ Ấm**: chờ quá 9 giây thì nói đúng là mạng chậm hay đang dựng nhà.
+- **Bếp, máy rộng 320px**: nút "Thêm" bị cắt ở mép phải, nay cả bảy nút nằm trong màn hình.
+- Đã có sẵn nên bỏ qua: lưu khi đầy bộ nhớ, tủ đồ màn ngang, phim Full HD, tab Rạn san hô, học tiếp Tổ Ấm, tải ngầm, ghim nhà Pet, gợi ý nguyên liệu ở Bếp, chỉ đường ở Mê cung.
+- Chưa làm: gộp nút ở sảnh, đổi chi phí EXP cấp 14 đến 16, ảnh kỷ niệm nhà Pet, rút ngắn hướng dẫn Tổ Ấm (chủ game đã chọn học đủ các bước), tách tệp mã lớn. Vùng tác dụng khi đặt cây ở Vườn Hộ Vệ để lại vì giao diện đó đang được làm lại ở pull request 69.
+- Chưa kiểm tra: điện thoại thật, Safari, bản APK, trận nhiều người thật.
+
 ## 26/12/2026 · Đảo Tổ Ấm rộng hơn, và sửa các lỗi trong báo cáo rà soát bản 41085aa
 
 Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nâng cấp lv thì to hơn", và gửi báo cáo rà soát bản `41085aa`. Từng lỗi trong báo cáo được thử lại trên bản mới nhất trước khi sửa.

@@ -1,7 +1,8 @@
 // The one-tap tools of the three islands, used the way a player uses them.
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
-import {launchBrowser,home,localRoutes,openIsle} from './local-pages.mjs';
+import {launchBrowser,home,localRoutes,openIsle,account,signIn,leftGoals} from './local-pages.mjs';
+import {goals} from '../public/journey.js';
 import {phrases} from '../public/game-chat.js';
 
 let browser;
@@ -26,7 +27,7 @@ async function game(t,viewport,change={}){
     day:Math.floor((now+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
    hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,
-   farm:{...farm,...change.farm},aquarium:{...aquarium,...change.aquarium}
+   ...change.user,farm:{...farm,...change.farm},aquarium:{...aquarium,...change.aquarium}
   }))
  },change);
  await page.goto(home+'?may=1');
@@ -277,6 +278,69 @@ test('The quick words of the chat follow the island, and what is being typed sta
  await tap(p,'nav [data-farm=tab][data-index="3"]');
  await tap(p,'#gameChatToggle');
  assert.deepEqual(await words(),phrases.pets)
+});
+
+test('Every goal opens the page where it is done',async t=>{
+ const places={cook:'[data-farm=cook]',trip:'.trailMissions',cargo:'.cargoHelp',build:'.farmPopup[open] .buildPanel',press:'[data-farm=bench][data-index="2"].gold',
+  school:'.reefBook[open] .reefShelves',breed:'.reefTabs [data-id="2"][aria-pressed=true]',dive:'.reefTabs [data-id="3"][aria-pressed=true]',decor:'.reefTabs [data-id="4"][aria-pressed=true]'};
+ const ids=Object.keys(places);
+ for(let i=0;i<ids.length;i+=3){
+  const three=ids.slice(i,i+3),change=leftGoals(...three);
+  const p=await game(t,i%2?landscape:portrait,{user:change,...three.includes('school')&&{aquarium:{fish:[{key:0,id:0,meals:15,fed:0}],next:1}}});
+  for(const id of three){
+   await tap(p,'#profile');await tap(p,'#modal [data-act=journey]');
+   await p.locator('.journeyPanel [data-id="'+goals.findIndex(g=>g.id===id)+'"][data-act=goalGo]').tap();
+   await p.waitForSelector(places[id]).catch(()=>assert.fail(id+' opened somewhere else'));
+   // Back closes one layer at a time until the lobby is there again.
+   for(let n=0;n<5&&!await p.locator('#profile:visible').count()|await p.locator('#modal[open]').count();n++){
+    await p.locator('.farmPopup[open] [data-farm=dismiss],.reefBook[open] [data-reef=close],.skyFarm:not(:has(.farmPopup[open])) [data-farm=back],.skyFarm:not(:has(.farmPopup[open])) [data-farm=exit],.lagoon:not(:has(.reefBook[open])) header [data-reef=exit]').locator('visible=true').first().tap()
+   }
+  }
+ }
+});
+test('The guide of a group of games takes its whole row, and the chat stays while a pet is cared for',async t=>{
+ for(const viewport of [{width:844,height:390},landscape,portrait]){
+  const p=await game(t,viewport);
+  await tap(p,'#map');
+  await tap(p,'.modeTips summary');
+  const [guide,line,shelf]=await p.locator('.modeTips[open]').evaluate(el=>[el,el.querySelector('p'),el.closest('.gameShelf')].map(n=>{const r=n.getBoundingClientRect();return [r.width,r.height]}));
+  assert.ok(line[0]>shelf[0]*.85,'words need room: '+line[0]);
+  assert.ok(guide[1]<viewport.height*.6,'guide '+guide[1]);
+  assert.match(await p.innerText('.modeTips[open]'),/nút đỏ để bắn/);
+  await tap(p,'#modal .exit');
+  await openIsle(p,'pets');
+  await p.locator('.isle[data-index="0"]').tap();
+  await p.locator('.residents [data-index="1"]').tap();
+  await p.waitForSelector('.skyFarm.caring .carePanel');
+  await tap(p,'#gameChatToggle');
+  assert.ok(await p.isVisible('#gameChat'));
+  await tap(p,'#gameChat .gcClose');
+  assert.equal(await p.locator('.skyFarm.caring .residents [data-index="1"].chosen').count(),1);
+  // The two round buttons in the corner do not cover each other.
+  const [chat,help]=await Promise.all(['#gameChatToggle','.careGuide'].map(q=>p.locator(q).boundingBox()));
+  assert.ok(chat.width>=44&&chat.height>=44&&chat.x+chat.width<=help.x,JSON.stringify([chat,help]))
+ }
+});
+
+test('A message in a match takes one line and counts the ones that follow it',async t=>{
+ const p=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ t.after(()=>p.close());p.setDefaultTimeout(20000);
+ await localRoutes(p);
+ const chat=[{id:1,from:'x1',name:'Cún',text:'Hôm qua',at:Date.now()}];
+ await p.route('**/api/room',route=>{
+  const after=route.request().postDataJSON().after||0;
+  return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{now:Date.now(),me:'me1',users:[],chat:chat.filter(m=>m.id>after)}})
+ });
+ await p.addInitScript(()=>{localStorage.setItem('anh3.welcomeFilm.v1','1');localStorage.setItem('anh3.installSeen','1')});
+ await signIn(p,account({hero:0,name:'Bé Mây',graphics:'speed',xp:5600,coins:4000,gems:30}));
+ await tap(p,'#map');await tap(p,'.gameShelf [data-act=maze]');await tap(p,'[data-act=enterGarden]');
+ await p.waitForSelector('#maze #gameChatToggle');
+ for(const [text,count] of [['Bạn đang chơi gì đó, cho mình vào chơi cùng với được không nè',[]],['Alo alo',['2']]]){
+  chat.push({id:chat.length+1,from:'x1',name:'Cún Con Dễ Thương',text,at:Date.now()});
+  await p.waitForFunction(text=>{const pop=document.querySelector('#gameChatPop');return !pop.hidden&&pop.querySelector('span').textContent.includes(text)},text);
+  assert.deepEqual(await p.locator('#gameChatPop i:visible').allInnerTexts(),count);
+  assert.ok((await p.locator('#gameChatPop').boundingBox()).height<=36)
+ }
 });
 
 for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},landscape}))

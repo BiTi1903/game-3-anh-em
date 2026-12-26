@@ -207,3 +207,5 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
  #modal .pan3 .chooseShop button{min-height:64px;padding:6px 8px 6px 72px;align-items:flex-start;text-align:left}
  #modal .pan3 .chooseShop button:before{top:50%;left:38px;width:54px}
 }
+/* The narrowest phones: the last of the seven tools used to end past the edge. */
+@media(max-width:345px){body #kitchen .panTop button{flex:1 1 0;min-width:0;padding-inline:0}}

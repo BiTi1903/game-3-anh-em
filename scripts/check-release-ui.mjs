@@ -1,7 +1,7 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
-import {launchBrowser,home,localRoutes,openIsle} from './local-pages.mjs';
+import {launchBrowser,home,localRoutes,openIsle,leftGoals} from './local-pages.mjs';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -370,6 +370,31 @@ test('Names of the reef pages and the code of a kitchen fit a phone held sideway
   }),q)
 });
 
+test('The goal in the lobby is two taps from done, and an order keeps its place while its crop grows',async t=>{
+ const p=await game(t,portrait,leftGoals('order'));
+ assert.match(await p.innerText('#goal'),/Giao một đơn hàng/);
+ await tap(p,'#goal');
+ const card=p.locator('.orderCard.payable[class]:not([data-turn])').first();
+ await card.locator('[data-farm=deliver]').tap();
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).journey.done.includes('order'));
+ assert.equal((await save(p)).farm.delivered,1);
+ // Nothing in the barn: the crop is one tap away, and so is the way back.
+ const farm={nursery:2,hatched:[1],helper:1,fed:{1:26},tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[]};
+ for(const viewport of [portrait,landscape]){
+  const q=await game(t,viewport,{...leftGoals('order'),farm});
+  await tap(q,'#goal');
+  const wanted=q.locator('.orderCard:not([data-turn])').first(),name=await wanted.getAttribute('data-name');
+  await wanted.locator('.findGoods').tap();
+  await tap(q,'.seedTray [data-farm=dismiss]');
+  const back=q.locator('[data-farm=orderBack]');
+  assert.equal(await back.innerText(),'‹ '+name);
+  await back.tap();
+  assert.ok(await q.locator('.orderCard[data-name="'+name+'"]').isVisible());
+  await q.locator('nav [data-farm=tab][data-index="0"]').tap();
+  await q.waitForSelector('.gardenDock');
+  assert.equal(await back.count(),0)
+ }
+});
 test('A Full HD film is downloaded once',async t=>{
  const p=await browser.newPage({viewport:portrait,serviceWorkers:'block'});
  t.after(()=>p.close());

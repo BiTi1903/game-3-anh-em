@@ -15,6 +15,8 @@ export const phrases={
  color:['Thấy rồi!','Khó quá!','Qua màn rồi!','Màu này!','Tinh mắt quá!','Thử lại nhé!']
 };
 
+// Games against the clock, where a message may cover one line and no more.
+const quick=['battle','maze','kitchen','duels','color'];
 // The first snapshot is history, even when empty. Later snapshots can arrive out of order.
 export function chatCursor(){
  let last=null,latest=0;
@@ -68,11 +70,11 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   '<div class="gcPhrases"></div><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
  const pop=document.createElement('div');
  pop.id='gameChatPop';pop.hidden=true;pop.setAttribute('role','status');
- pop.innerHTML='<b></b><span></span>';
+ pop.innerHTML='<b></b><span></span><i hidden></i>';
  document.body.append(panel,pop);
  const $=s=>panel.querySelector(s),feed=$('.gcFeed'),input=$('input'),mute=$('.gcMute');
  const drafts=new Map();
- let game='',topic='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false;
+ let game='',topic='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false,waiting=0;
  function muteState(){
   mute.setAttribute('aria-pressed',String(quiet));
   mute.title=quiet?'Hiện thông báo chat':'Ẩn thông báo chat';
@@ -92,6 +94,11 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   if(msg.from!==me&&(quiet||msg.target&&msg.target!==me))return;
   const host=popHost();
   if(pop.parentNode!==host)host.append(pop);
+  // Messages that follow each other share the line. The number says how many came.
+  waiting=pop.hidden||msg.from===me?1:waiting+1;
+  const more=pop.querySelector('i');more.hidden=waiting<2;more.textContent=waiting>9?'9+':waiting;
+  more.setAttribute('aria-label',waiting+' tin mới');
+  pop.classList.toggle('brief',quick.includes(game));
   pop.querySelector('b').textContent=msg.from===me?displayName():(msg.name||'Người chơi');
   messageLine(pop.querySelector('span'),msg);
   pop.classList.toggle('gcReaction',!!msg.emote&&!msg.text);

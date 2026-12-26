@@ -88,6 +88,12 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
     c.save();
     c.setLineDash([5,8]);line(cue.x,cue.y,hit.x,hit.y,2.6,tint);c.setLineDash([]);
     c.beginPath();c.arc(hit.x,hit.y,R,0,2*Math.PI);c.strokeStyle=tint;c.stroke();
+    // The sign says the same as the colour, for those who cannot tell them apart.
+    if(b){
+     const m=R*.42;
+     if(hit.legal){line(hit.x-m,hit.y,hit.x-m*.2,hit.y+m*.8,3,tint);line(hit.x-m*.2,hit.y+m*.8,hit.x+m,hit.y-m*.7,3,tint)}
+     else{line(hit.x-m,hit.y-m,hit.x+m,hit.y+m,3,tint);line(hit.x-m,hit.y+m,hit.x+m,hit.y-m,3,tint)}
+    }
     if(b){
      c.beginPath();c.rect(0,0,W,H);c.clip();
      line(b.x,b.y,b.x+4*(b.x-hit.x),b.y+4*(b.y-hit.y),3,tint)

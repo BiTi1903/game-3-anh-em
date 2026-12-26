@@ -240,6 +240,9 @@
  .gameShelf section h3{margin:0}
  .gameShelf section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
  .gameShelf section:last-child small{display:none}
+ /* An open guide needs the whole row: beside the games its lines are a word long. */
+ .gameShelf section:has(.modeTips[open]){grid-template-columns:minmax(0,1fr)}
+ .gameShelf .modeTips[open] p{margin-block:4px}
 }
 
 /* Portrait studio. The viewfinder and the exported picture share a 4:5 frame. */

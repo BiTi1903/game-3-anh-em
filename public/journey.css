@@ -32,6 +32,7 @@
 .gameShelf .lockedGame{background:var(--ui-chosen);color:var(--ui-text-soft)}
 .gameShelf .lockedGame i{opacity:.75}
 .gameShelf .moreGames{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:4px 0 0}
+#modal .gameShelf .moreGames button{min-height:var(--tap);padding-inline:14px}
 @media(orientation:landscape) and (max-height:480px){
  #prizes.newDoors[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
  .newDoors :is(.prizeHeader,.prizeList){grid-column:1/-1}

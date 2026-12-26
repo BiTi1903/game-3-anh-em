@@ -76,7 +76,7 @@ const meterLevel=value=>value>=70?'good':value>=35?'fair':'low';
 const fishName=f=>(f.rare?'✦ ':'')+species[f.id][0]+' · #'+(f.key+1);
 // The same name in the colour of its rank. `lit` is for the dark status line.
 const fishTitle=(f,lit)=>gradeName(fishGrade(f.id),(f.rare?'✦ ':'')+species[f.id][0],lit)+' · #'+(f.key+1);
-export function openTable({root,user,save,refresh=save,tone,onBack}){
+export function openTable({root,user,save,refresh=save,tone,onBack,spot:arrival=''}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const tank=user.aquarium=aquarium(user.aquarium);
  // The first visit starts the hunger clock on an older save, and winds up the
@@ -957,5 +957,11 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
  }
  // Say once why every bowl is empty after the restart.
  if(restarted)pantry(false,true);
+ // A goal opens the page where it is done. A page that is still locked says why.
+ else if(arrival){
+  const i={shop:1,breed:2,dive:3,decor:4}[arrival];if(i===1)shelf=0;
+  panel(i);
+  if(!book.open)say(reefHints[tools[i]]||'')
+ }
  return {back,stop(){if(closed)return;closed=true;lowSide.onchange=null;document.removeEventListener('visibilitychange',revisit);clearInterval(bookTimer);coach.dispose();realign.disconnect();cancelAnimationFrame(alignFrame);images.dispose();reef.stop();root.onclick=null;root.replaceChildren()}}
 }
