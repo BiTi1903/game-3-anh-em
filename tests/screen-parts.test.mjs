@@ -8,7 +8,8 @@ import {readFileSync} from 'node:fs';
 // `late` parts are added by hand after the loop, together with the names listed beside them.
 const screens=[
  {file:'pet-farm.js',state:'ui',prefix:'farm',late:{farmTaps:['screen']}},
- {file:'pet-habitat.js',state:'view',prefix:'island',late:{}}
+ {file:'pet-habitat.js',state:'view',prefix:'island',late:{}},
+ {file:'fish.js',state:'ui',prefix:'fish',late:{fishTank:[]}}
 ];
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'');
 const names=list=>list.split(',').map(name=>name.trim()).filter(Boolean);

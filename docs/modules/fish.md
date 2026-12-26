@@ -5,7 +5,8 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 Đối chiếu tới commit `a730c08`.
 
 ## Luồng chính
-- `openTable` trong `fish.js` dựng màn trong `#tableGames`. `hud()` thanh trên, `panel(i)` các thẻ, `commit(op, id, args)` là chỗ duy nhất đổi dữ liệu.
+- `openTable` trong `fish.js` dựng màn trong `#tableGames`. Màn chia thành các phần `fish-*.js` nối qua `app`, trạng thái chung nằm trong `ui`, giống màn nông trại. `hud()` (`fish-hud.js`) thanh trên, `panel(i)` (`fish-book.js`) các thẻ, `commit(op, id, args)` (`fish-taps.js`) cho mua, bán, lai, lặn, trang trí. Cho ăn và lau kính nằm ở `fish-tank.js`.
+- Nút mang `data-reef="tên"`, xử lý theo thứ tự trong `fish-taps.js`. Có dòng làm việc chung rồi để dòng sau xử tiếp, nên đừng đổi thứ tự.
 - `commit` gọi `fishAction` trong `world.js`, hàm này gọi `care()` của `aquarium.js`, cộng EXP và ghi nhật ký cho máy chủ phát lại.
 - Cảnh mở chậm một nhịp qua `tank-view.js`, rồi `reefScene` trong `reef.js`. Cách bơi riêng từng con ở `reef-swim.js`.
 
@@ -22,7 +23,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Có hai đường dựng cá: cá thường ở `reef-models.js`, cá ngũ sắc ở `reef-prism.js`.
 
 ## Kiểm thử
-`node --test tests/reef-life.test.mjs tests/reef-swim.test.mjs tests/detail.test.mjs tests/island-paths.test.mjs`. Giao diện: `npm run build:github && npm run test:ui:islands`.
+`node --test tests/screen-parts.test.mjs tests/reef-life.test.mjs tests/reef-swim.test.mjs tests/detail.test.mjs tests/island-paths.test.mjs`. Giao diện: `npm run build:github && npm run test:ui:islands`.
 
 ## Tệp
 
@@ -30,10 +31,21 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
 | `public/aquarium.js` ~500 | Luật bể cá: `aquarium` đọc bản lưu, `care` chạy thao tác; bảng loài, lặn, ngọc, đói no. Máy chủ dùng chung | `neededRank` `needShells` `species` `furniture` `dives` `tankLimits` `fishLimit` `nextRoom` `filtration` `pollution` `glassPatches` `mealCount` `schoolMeal` `nextTank` và 40 tên khác |
+| `public/fish-book.js` | Cuốn sổ mở trên bể: các thẻ, đường quay lại và số đổi khi sổ đang mở (`panel`, `back`, `tickBook`) | `fishBook` |
+| `public/fish-breed.js` | Trang Lai tạo và Lặn biển | `fishBreed` |
 | `public/fish-food.js` | Bốn phẩm cám, kho cám và nạp lại theo giờ | `dishes` `bag` `fishTasks` `foodRule` `rationCapacity` `refillMs` `loadFood` `foodStock` `stockOf` `bagIdle` `startBag` `spendMeal` `addFood` `foodProgress` và 6 tên khác |
+| `public/fish-frame.js` | Khung HTML của màn bể cá trước khi có số | `lagoon` |
 | `public/fish-guide.js` | Sổ cá, trang loài, ảnh mẫu | `portrait` `illustrations` `specimenStudio` `byRarity` `mystery` `discovered` `indexPage` `speciesPage` `progression` |
+| `public/fish-hud.js` | Phần nổi trên mặt nước: độ sạch, con sò, nút thức ăn, dòng gợi ý, mục nào đã mở | `fishHud` |
+| `public/fish-pantry.js` | Kho cám, nhiệm vụ cá và trang hướng dẫn | `fishPantry` |
 | `public/fish-powers.js` | Sức mạnh của cá khi tiến hóa cuối | `fishPower` `activePower` |
-| `public/fish.js` ~1000 | Màn hình Đảo San Hô: `openTable`, cho ăn, cửa hàng, sổ cá, nâng bể; mọi thao tác đi qua `commit` | `warmSchool` `openTable` |
+| `public/fish-school.js` | Trang Đàn cá: dải cá, con đang chọn, bể phụ | `fishSchool` |
+| `public/fish-shop.js` | Cửa hàng cá, đồ trang trí, nâng bể, bán cá và nâng đồ | `fishShop` |
+| `public/fish-status.js` | Câu hỏi về bản lưu: cá nào rảnh, còn cám không, thẻ nào còn khóa | `fishStatus` |
+| `public/fish-tank.js` | Bể sống dưới trang: lau kính, phóng to, chạm nước và chạm cá | `fishTank` |
+| `public/fish-taps.js` | Mọi nút `data-reef`; thao tác đổi bản lưu đi qua `commit` | `fishTaps` |
+| `public/fish-words.js` | Nút nhỏ, tên cá, cách viết thời gian và bảng chú thích dùng chung cho các trang bể cá | `btn` `closeBook` `tool` `row` `names` `tabIcons` `duration` `left` `byFish` `soon` `longTime` `feedType` `dishName` `dishMark` và 13 tên khác |
+| `public/fish.js` | Màn Đảo San Hô: `openTable` mở, nối các phần và đóng. `ui` là những gì đang hiện | `warmSchool` `openTable` |
 | `public/lagoon.css` ~600 | Toàn bộ giao diện bể cá |  |
 | `public/reef-care.js` | Lau vết bẩn trên kính | `reefGlass` |
 | `public/reef-data.js` | Lưới tự sinh từ Blender, không đọc, không sửa tay | `reefData` |
