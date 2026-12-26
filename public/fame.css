@@ -1,0 +1,83 @@
+/* Sảnh Danh Vọng */
+.fame{--hue:#f0a92c;--glass:color-mix(in srgb,var(--ui-bar-deep) 78%,transparent);--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));position:absolute;inset:0;overflow:hidden;background:var(--ui-bar-deep);color:#fff;font:700 15px/1.3 Nunito,sans-serif;container-type:size;user-select:none;-webkit-user-select:none}
+#tableGames :where(.fame) button{padding:0;font:850 15px/1.2 Nunito,sans-serif;min-width:44px;min-height:44px;touch-action:manipulation}
+#tableGames .fameGo{background:#ffd050;color:#4f2a07;border:0;white-space:nowrap}
+#tableGames .fame button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fameView{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.fame svg{width:22px;height:22px;flex:none}
+.fameSign,.fameHeart{fill:currentColor}
+/* The light that covers the change of halls */
+.fameVeil{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .34s ease-out;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--hue) 55%,#fff) 0,var(--hue) 26%,color-mix(in srgb,var(--hue) 40%,var(--ui-bar-deep)) 68%,var(--ui-bar-deep) 100%)}
+.fameVeil.on{opacity:1;transition-duration:.16s}
+.fameVeil i{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#fff2;box-shadow:0 0 0 12px #ffffff1f,0 0 60px #fff8;transform:scale(.7);transition:transform .34s cubic-bezier(.2,1.5,.4,1)}
+.fameVeil.on i{transform:none}
+.fameVeil svg{width:62px;height:62px;filter:drop-shadow(0 3px 6px #0004)}
+#tableGames .fameTop{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) var(--r) 0 var(--l);pointer-events:none}
+#tableGames .fameTop>button{pointer-events:auto;border-radius:16px;background:var(--glass);border:1.5px solid #ffffff40;color:#fff;padding:0 11px;gap:5px}
+.fameName{flex:1;min-width:0;text-align:center;text-shadow:0 2px 6px #1a0f3f99}
+#tableGames .fameName strong{display:block;font:400 clamp(21px,6.4cqw,30px)/1.1 Titan,Nunito,sans-serif;color:#fff6d8;paint-order:stroke fill;-webkit-text-stroke:5px color-mix(in srgb,var(--hue) 35%,var(--ui-bar-deep))}
+.fameName span{display:inline-block;margin-top:3px;padding:2px 12px 3px;border-radius:12px;background:var(--glass);border:1.5px solid color-mix(in srgb,var(--hue) 70%,transparent);font-weight:850;font-size:14px;text-shadow:none}
+.fameLeft .fameHeart,#tableGames .fameDo .fameHeart,.fame dd .fameHeart{color:#ff5f95}
+.fameTags{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
+#tableGames .fameTag{position:absolute;left:0;top:0;pointer-events:auto;width:min(31cqw,150px);margin:-4px 0 0 calc(min(31cqw,150px)/-2);display:grid;justify-items:center;align-content:center;gap:0;padding:14px 6px 5px;border-radius:14px;background:var(--glass);border:1.5px solid var(--medal);color:#fff;text-align:center;box-shadow:0 5px 14px #140a3066}
+.place1{--medal:#ffd257;--deep:#8a5200}.place2{--medal:#dfe9f7;--deep:#4a5a78}.place3{--medal:#f3b083;--deep:#7a3a16}
+#tableGames .fameTag i,.famePanel i{font-style:normal;display:grid;place-items:center;border-radius:50%;background:var(--medal,var(--ui-soft));color:var(--deep,var(--ui-text));font-weight:900}
+#tableGames .fameTag i{position:absolute;top:-13px;width:26px;height:26px;font-size:15px;border:2px solid #fff;box-shadow:0 2px 6px #0005}
+#tableGames .fameTag b,#tableGames .fameTag small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tableGames .fameTag b{font-weight:850;font-size:14px;line-height:1.25}#tableGames .fameTag small{font-weight:700;font-size:12px;color:#ffe9b8}
+#tableGames .fameTag.mine{background:color-mix(in srgb,var(--hue) 55%,var(--ui-bar-deep))}#tableGames .fameTag.empty b{font-size:12px;color:#e6dcf4}
+.fame.moving .fameTags,.fame[data-open=card] .fameTags,.fame[data-open=list] .fameTags{opacity:0;pointer-events:none}
+.fame.moving .fameTag,.fame[data-open=card] .fameTag,.fame[data-open=list] .fameTag{pointer-events:none}
+#tableGames .fameTurn{position:absolute;top:43%;border-radius:50%;width:44px;height:44px;background:var(--glass);border:1.5px solid #ffffff40;color:#fff}
+#tableGames .fameTurn.prev{left:var(--l)}#tableGames .fameTurn.next{right:var(--r)}
+#tableGames .fame[data-open=card] .fameTurn,#tableGames .fame[data-open=list] .fameTurn,#tableGames .fame:is([data-open=card],[data-open=list]) .fameDock{display:none}
+#tableGames .fameDock{position:absolute;inset:auto 0 0;display:grid;gap:8px;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,color-mix(in srgb,var(--ui-bar-deep) 88%,transparent) 34%)}
+.fameMine{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 var(--r) 0 var(--l)}
+.fameMine span{min-width:0;display:grid}.fameMine small{font-weight:700;font-size:13px;color:#e4daf2}.fameMine b{font-weight:850;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tableGames .fameMine button{padding:0 18px;border-radius:15px;flex:none}
+.fameHalls{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px var(--r) 3px var(--l);overscroll-behavior-x:contain}.fameHalls::-webkit-scrollbar{display:none}
+#tableGames .fameHalls button{flex:none;display:grid;justify-items:center;gap:3px;width:76px;min-height:62px;padding:7px 0 6px;border-radius:16px;color:#fff;background:color-mix(in srgb,var(--hue) 34%,var(--ui-bar-deep));border:2px solid #ffffff2e}
+.fameHalls small{font-weight:800;font-size:12px;letter-spacing:-.02em;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fameHalls svg{width:25px;height:25px}
+#tableGames .fameHalls [aria-pressed=true]{background:var(--hue);border-color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--hue) 60%,transparent)}
+/* One winner, or the list of ten */
+.famePanel{position:absolute;z-index:5;inset:auto 0 0;color:var(--ui-text);background:color-mix(in srgb,var(--ui-chosen) 97%,transparent);border-radius:24px 24px 0 0;border-top:3px solid var(--hue);padding:14px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:0 -10px 34px #140a3059;animation:fameUp .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes fameUp{from{transform:translateY(40px);opacity:0}}
+.famePanel h2{margin:0;font:900 20px/1.2 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famePanel>small{display:block;text-align:center;font-weight:700;font-size:13px;color:var(--ui-text-soft)}
+#tableGames .fameClose{position:absolute;top:8px;right:8px;border-radius:50%;color:var(--ui-text)}
+.fameWho{display:flex;align-items:center;gap:12px;padding-right:46px;min-width:0}.fameWho>div{min-width:0}.fameWho i{width:44px;height:44px;font-size:22px;flex:none;box-shadow:inset 0 0 0 3px #fff9}.fameWho p{margin:1px 0 0;font-weight:700;font-size:14px;color:var(--ui-text-soft)}
+.famePanel dl{display:flex;gap:8px;margin:11px 0}.famePanel dl div{flex:1;min-width:0;text-align:center;padding:7px 4px;border-radius:14px;background:var(--ui-soft);border:1px solid var(--ui-soft-edge)}
+.famePanel dt{white-space:nowrap;font-weight:700;font-size:12px;color:var(--ui-text-soft)}.famePanel dd{margin:0;font-weight:850;font-size:15px;display:flex;align-items:center;justify-content:center;gap:3px}.famePanel dd svg{width:16px;height:16px}
+#tableGames .fameDo{display:flex;gap:9px;margin-bottom:8px}#tableGames .fameDo button{border-radius:16px}#tableGames .fameDo .fameGo{flex:1;min-height:48px;font-size:17px;gap:7px}#tableGames .fameSide{width:54px;background:var(--ui-soft);border:1.5px solid var(--ui-soft-edge)}#tableGames .fameDo [disabled]{filter:grayscale(.7);opacity:.62}
+.famePanel.list{max-height:min(70cqh,560px);display:flex;flex-direction:column;padding-inline:0;padding-top:12px}
+.fameHead{padding:0 60px 0 18px}.fameHow{margin:2px 18px 9px;font-weight:700;font-size:13px;color:var(--ui-text-soft)}
+.famePanel ol{list-style:none;margin:0;padding:0 12px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;display:grid;gap:5px;align-content:start}
+#tableGames .famePanel li button{width:100%;min-height:50px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:4px 12px 4px 8px;border-radius:14px;background:var(--ui-soft);border:1px solid var(--ui-soft-edge);color:var(--ui-text);text-align:left}
+.famePanel li i{width:32px;height:32px;font-size:15px;flex:none}.famePanel li span{flex:1;min-width:0;display:grid}.famePanel li b{font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.famePanel li small{font-weight:700;font-size:12px;color:var(--ui-text-soft)}.famePanel li strong{font-weight:850;font-size:14px;white-space:nowrap}
+#tableGames .famePanel li .mine{border:2px solid var(--hue);background:color-mix(in srgb,var(--hue) 16%,#fff)}
+.fameNone{padding:22px 10px;text-align:center;font-weight:800;color:var(--ui-text-soft)}.fameSelf{margin:8px 18px 0;font-weight:800;text-align:center}.famePanel.list>small{padding:8px 16px 0}
+@container (orientation:landscape){
+ #tableGames .fame:is([data-open=card],[data-open=list]) .fameTop{right:min(44%,360px)}#tableGames .fame:is([data-open=card],[data-open=list]) .fameLeft{display:none}
+ #tableGames .fameDock{display:flex;align-items:center;gap:0;padding-top:14px}
+ .fameHalls{order:-1;flex:1;min-width:0;mask-image:linear-gradient(90deg,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent)}
+ #tableGames .fameHalls button{display:flex;justify-content:center;gap:5px;width:auto;min-height:46px;padding:0 13px}
+ .fameHalls svg{width:20px;height:20px}
+ .fameMine{flex:none;max-width:46%;padding-left:8px}
+ .famePanel{inset:0 0 0 auto;width:min(44%,360px);border-radius:24px 0 0 24px;border-top:0;border-left:3px solid var(--hue);animation-name:fameSide;display:flex;flex-direction:column;justify-content:center;padding-left:16px;overflow-y:auto}
+ .famePanel.card{inset:50% var(--r) auto auto;translate:0 -50%;max-height:calc(100% - 16px);border:3px solid var(--hue);border-radius:24px}
+ .famePanel.list{max-height:none;justify-content:flex-start;padding-left:0}
+ #tableGames .fameName strong{font-size:clamp(20px,7cqh,30px)}
+}
+@keyframes fameSide{from{transform:translateX(40px);opacity:0}}
+@container (orientation:landscape) and (max-height:430px){
+ #tableGames .fameTop{padding-top:max(5px,env(safe-area-inset-top))}.fameName span{margin-top:1px;font-size:13px}
+ #tableGames .fameTag{width:min(13cqw,124px);margin-left:calc(min(13cqw,124px)/-2);padding:11px 3px 3px}#tableGames .fameTag i{top:-14px;width:24px;height:24px}
+ .famePanel dl{gap:5px;margin:8px 0}.famePanel dl div{padding:4px 2px}.famePanel dt{letter-spacing:-.02em}#tableGames .fameDock{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}
+@container (min-width:900px) and (min-height:560px){
+ #tableGames .fameTag{width:176px;margin-left:-88px;padding:14px 10px 8px}#tableGames .fameTag b{font-size:17px}#tableGames .fameTag small{font-size:14px}#tableGames .fameTag i{width:32px;height:32px;top:-17px;font-size:17px}
+ #tableGames .fameTurn{width:56px;height:56px}#tableGames .fameHalls button{min-height:52px;font-size:15px}.fameHalls small{font-size:14px}.fameMine b{font-size:18px}
+ .fameHalls{mask-image:none;-webkit-mask-image:none;justify-content:safe center}
+}
+@media(prefers-reduced-motion:reduce){.fameVeil,.fameVeil i,.famePanel{transition:none;animation:none}}

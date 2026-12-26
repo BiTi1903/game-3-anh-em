@@ -2,7 +2,7 @@
 
 Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy chủ phía sau.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `3e13e12`.
 
 ## Hai loại phòng
 - **Phòng sảnh** (bảng `rooms`, `/api/room`): Đấu súng, Bom Hoa, Mê cung, ảnh nhóm và Bếp. Tối đa 4 người, mã 6 ký tự. Các lệnh `create`, `join`, `sync`, `start`, `finish`, `reset`, `duel` (đua mê cung), `snap` (ảnh nhóm), `kick`, `leave`.
@@ -41,6 +41,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 | `public/room-sync.js` | Nhịp hỏi phòng và ghép danh sách người chơi | `quickPolls` `roomCadence` `restoreRoster` |
 | `public/turn-clock.js` | Thời gian mỗi lượt | `turnMs` `showClock` |
 | `worker/battle-payout.js` | Trả thưởng trận đúng một lần | `settleBattle` |
+| `worker/boards.js` | Đọc bản lưu và ba bảng đảo, dùng chung cho Xếp hạng và Sảnh Danh Vọng | `saved` `islandBoards` |
 | `worker/card-room.js` | Bàn Tiến lên | `cardRoom` |
 | `worker/index.js` ~400 | Định tuyến API và `/api/room`: tạo, vào, đồng bộ, kết thúc, ảnh nhóm, mê cung | `readSeat` `liveFrame` `room` `profile` |
 | `worker/kick.js` | Danh sách bị kick và mời lại | `publicId` `kickedOut` `kickLater` `kickGone` `addKicked` `isKicked` `forgive` |

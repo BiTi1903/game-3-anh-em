@@ -33,6 +33,10 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 `chat-panel.js`, `chat.js`, `game-chat.css` ~300, `game-chat.js`, `plaza.js` ~500, `room-invites.js`, `sticker-art.js`, `sticker-book.js`, `stickers.js`, `voice-processor.js`, `voice.js`, `worker/lobby-chat.js`, `worker/social.js` ~300, `worker/stickers.js`, `worker/voice.js`
 
+### [Sảnh Danh Vọng](docs/modules/fame.md)
+Mười một sảnh 3D trưng nhân vật thật của người đứng đầu: đẹp nhất, nhiều đồ nhất, cấp cao nhất và các bảng của từng trò, từng đảo.
+`fame-fx.js`, `fame-rules.js`, `fame-scene.js`, `fame-sets.js`, `fame-themes.js`, `fame-tips.js`, `fame.css`, `fame.js`, `scripts/build-fame-art.mjs`, `worker/fame.js`
+
 ### [Đảo Mây (nông trại)](docs/modules/farm.md)
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
 `farm-actions.js`, `farm-art.js`, `farm-catalog.js`, `farm-clock.js`, `farm-controls.js`, `farm-garden.js`, `farm-goals.js`, `farm-guide.js`, `farm-numbers.js`, `farm-pages.js`, `farm-rules-day.js`, `farm-rules-garden.js`, `farm-rules-hatch.js`, `farm-rules-isles.js`, `farm-rules-pets.js`, `farm-rules-store.js`, `farm-save.js`, `farm-screen.js`, `farm-seeds.js`, `farm-shared.js`, `farm-sheets.js`, `farm-status.js`, `farm-step-garden.js`, `farm-step-isles.js`, `farm-step-pets.js`, `farm-step-shared.js`, `farm-step-store.js`, `farm-step.js`, `farm-taps.js`, `farm-visits.js`, `farm-workshop.js`, `farm.css` ~900, `farm.js`, `garden-guide.js`, `garden-plots.js`, `garden-view.js`, `legend.js`, `life-status.js`, `orchard.js`, `pet-farm.js`, `planters.js`, `play-guide.css`, `play-guide.js`, `versus.js`, `scripts/garden-atlas.mjs`, `scripts/measure-map.mjs`, `scripts/planters.py`
@@ -67,7 +71,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 
 ### [Chơi nhiều người](docs/modules/multiplayer.md)
 Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy chủ phía sau.
-`functions/api/duel.js`, `functions/api/room.js`, `duels.css`, `duels.js` ~400, `kick.js`, `live.js`, `room-sync.js`, `turn-clock.js`, `worker/battle-payout.js`, `worker/card-room.js`, `worker/index.js` ~400, `worker/kick.js`, `worker/live.js`, `worker/pool-room.js`, `worker/ranked.js`, `worker/responses.js`, `worker/tables.js`
+`functions/api/duel.js`, `functions/api/room.js`, `duels.css`, `duels.js` ~400, `kick.js`, `live.js`, `room-sync.js`, `turn-clock.js`, `worker/battle-payout.js`, `worker/boards.js`, `worker/card-room.js`, `worker/index.js` ~400, `worker/kick.js`, `worker/live.js`, `worker/pool-room.js`, `worker/ranked.js`, `worker/responses.js`, `worker/tables.js`
 
 ### [Tổ Ấm](docs/modules/nest.md)
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
@@ -87,7 +91,7 @@ Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
 ### [Build, máy chủ cục bộ và phát hành](docs/modules/release.md)
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
-`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
+`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
 
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
