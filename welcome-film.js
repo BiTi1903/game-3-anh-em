@@ -1,5 +1,5 @@
-import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=bfee317d7e99';
-import {assetPlan,setAssets} from './asset-store.js?v=bfee317d7e99';
+import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=e3a51b7bd72d';
+import {assetPlan,setAssets} from './asset-store.js?v=e3a51b7bd72d';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstFilm(invite,localKey){
@@ -25,16 +25,21 @@ export function welcomeFilm(warn,complete){
   <video playsinline preload="auto" disablepictureinpicture disableremoteplayback
    aria-label="Biển đêm, cá voi và cây vũ trụ, trứng nở ra rồng bảy màu, Đảo Bí Ẩn đang chờ bạn khám phá"></video>
   <div class="filmLoad" tabindex="-1" autofocus>
-   <div class="filmTitle"><strong>Tải tài nguyên</strong><b>0%</b></div>
-   <progress aria-label="Tài nguyên đã tải" max="100" value="0"></progress>
-   <div class="filmInfo"><span>Phim mở đầu · ${film.label}</span><span></span></div>
-   ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải tài nguyên còn lại khi vào sảnh</label>':''}
-   <div class="filmRetry" role="alert" hidden>Mất kết nối hoặc tệp tải chưa đủ. <button type="button">Tải lại</button></div>
+   <div class="filmArt" aria-hidden="true"><div class="starStage">
+    <i class="orbit"></i><i class="compass"></i><img alt="" src="app/moon-court.webp" width="1230" height="820">
+   </div></div>
+   <div class="filmCard">
+    <div class="filmTitle"><strong>Tải tài nguyên</strong><b>0%</b></div>
+    <progress aria-label="Tài nguyên đã tải" max="100" value="0"></progress>
+    <div class="filmInfo"><span>Phim mở đầu · ${film.label}</span><span></span></div>
+    ${complete&&!assetPlan().asked?'<label><input type="checkbox" checked> Tải tài nguyên còn lại khi vào sảnh</label>':''}
+    <div class="filmRetry" role="alert" hidden>Mất kết nối hoặc tệp tải chưa đủ. <button type="button">Tải lại</button></div>
+   </div>
   </div>
   <button type="button" class="filmSkip">${complete?'Vào game':'Đóng'}</button>
  </div>`;
  const frame=dialog.firstElementChild,video=frame.querySelector('video'),meter=frame.querySelector('progress');
- const panel=meter.parentElement,retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
+ const panel=frame.querySelector('.filmLoad'),retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
  const description=panel.querySelector('.filmInfo :first-child');
  const percent=panel.querySelector('b'),amount=panel.querySelector('.filmInfo :last-child');
  if(!dialog.showModal||!video.canPlayType('video/mp4')){warn('Máy này chưa hỗ trợ phát video.');complete?.();return}

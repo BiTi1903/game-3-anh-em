@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=bfee317d7e99';
-import * as T from './three.module.min.js?v=bfee317d7e99';
+import {timed} from './frame-meter.js?v=e3a51b7bd72d';
+import * as T from './three.module.min.js?v=e3a51b7bd72d';
 
-import {preset} from './preferences.js?v=bfee317d7e99';
+import {preset} from './preferences.js?v=e3a51b7bd72d';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -24,9 +24,9 @@ export function resolutionScale(){
 
 // Keep touch coordinates and overlays in CSS pixels. Resize the drawing buffer
 // only on viewport or quality changes, never once per animation frame.
-export function gameSurface(canvas,{cpu=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55}={}){
+export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55}={}){
  const mode=globalThis.document?.body?.dataset?.graphics;
- const renderer=cpu?software(canvas,false,pixelLimit):rendererFor(canvas,false,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit});
+ const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit});
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}

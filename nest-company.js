@@ -1,10 +1,11 @@
-import * as T from './three.module.min.js?v=bfee317d7e99';
-import {animatePet,petBounds} from './pets.js?v=bfee317d7e99';
-import {items} from './nest-data.js?v=bfee317d7e99';
-import {model} from './nest-models.js?v=bfee317d7e99';
-import {bodyOf,stir} from './nest-motion.js?v=bfee317d7e99';
-import {person} from './nest-paint.js?v=bfee317d7e99';
-import {canRide} from './nest-play.js?v=bfee317d7e99';
+import {companionMotion,walkingLook} from './nest-companions.js?v=e3a51b7bd72d';
+import * as T from './three.module.min.js?v=e3a51b7bd72d';
+import {animatePet,petBounds} from './pets.js?v=e3a51b7bd72d';
+import {items} from './nest-data.js?v=e3a51b7bd72d';
+import {model} from './nest-models.js?v=e3a51b7bd72d';
+import {bodyOf,stir} from './nest-motion.js?v=e3a51b7bd72d';
+import {person} from './nest-paint.js?v=e3a51b7bd72d';
+import {canRide} from './nest-play.js?v=e3a51b7bd72d';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -65,9 +66,9 @@ export function company(host){
  // Dressing somebody takes a phone longer than one frame, so it goes in steps.
  function* build(q){
   const kit=host.kit();q.root=new T.Group();q.root.visible=false;world.add(q.root);
-  const actor=yield* kit.chefSteps(q.root,q.hero,q.look,'',true,false,null,'kitchen');
+  const actor=yield* kit.chefSteps(q.root,q.hero,walkingLook(q.look),'',true,false,null,'kitchen');
   actor.a.scale.multiplyScalar(size);person(actor.a);yield;
-  if(q.pet&&!low){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);rig.scale.multiplyScalar(s);q.dog={rig,foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
+  if(q.pet&&(!low||!cpu)){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);rig.scale.multiplyScalar(s);q.dog={rig,id:q.pet[0],foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
   if(!cpu){q.sign=tag(q.name);q.sign.visible=false;extras.add(q.sign)}
   q.actor=actor;q.fresh=true;host.changed()
  }
@@ -106,11 +107,15 @@ export function company(host){
  function follow(q,p,o,dt,t){
   const d=q.dog,x=p[2]+o.x,z=p[4]+o.z;if(!d)return;
   // It trots behind and waits beside whoever sits or plays.
-  if(d.x===null||Math.hypot(d.x-x,d.z-z)>7){d.x=x-Math.sin(p[5]+.7)*.8;d.z=z-Math.cos(p[5]+.7)*.8;d.y=p[3]}
-  const dx=x-d.x,dz=z-d.z,far=Math.hypot(dx,dz),go=p[0]===0&&far>.95?Math.min(far-.9,dt*Math.min(4,far*1.8)):0;
+  if(d.x===null||Math.hypot(d.x-x,d.z-z)>7){d.x=x-Math.sin(p[5]+.7)*1.32;d.z=z-Math.cos(p[5]+.7)*1.32;d.y=p[3]}
+  const dx=x-d.x,dz=z-d.z,far=Math.hypot(dx,dz),go=p[0]===0&&far>1.4?Math.min(far-1.32,dt*Math.min(4,far*1.8)):0;
   if(go){d.x+=dx/far*go;d.z+=dz/far*go;d.yaw+=turn(Math.atan2(dx,dz)-d.yaw)*Math.min(1,dt*10)}
   if(p[0]===0)d.y+=(p[3]-d.y)*Math.min(1,dt*9);
-  d.rig.position.set(d.x,d.y-d.foot+(go?Math.abs(Math.sin(t*9))*.07:0),d.z);d.rig.rotation.y=d.yaw;animatePet(d.rig,t*1000)
+  if(!go&&far<.95){
+   const reach=1-Math.exp(-dt*7);
+   d.x+=(x-Math.sin(p[5]+.7)*1.32-d.x)*reach;d.z+=(z-Math.cos(p[5]+.7)*1.32-d.z)*reach
+  }
+  companionMotion(d,go,dt,t);animatePet(d.rig,t*1000)
  }
  function frame(dt,t){
   let dressed=0,busy=false;for(const q of crowd.values())if(q.actor)dressed++;

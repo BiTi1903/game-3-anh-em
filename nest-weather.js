@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=bfee317d7e99';
+import {numbers} from './numbers.js?v=e3a51b7bd72d';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
 // clock alone, so friends who visit each other stand under the same sky. `look`
 // is what a scene asks for: hour, sky and season, each 'auto' or fixed.
@@ -34,9 +34,13 @@ const fixed={sang:14,chieu:17.5,toi:22};
 // What to draw now. `calm` is the bright, dry light for building and decorating.
 export function airNow(look,{now=Date.now(),calm=false}={}){
  const {hour,sky,season}=look;
- return {t:hour!=='auto'?fixed[hour]:calm?14:hourAt(now),sky:sky!=='auto'?sky:calm?'nang':weatherAt(now),season:season==='auto'?seasonAt(now):season,
-  // The rain that has just gone leaves a rainbow behind.
-  after:sky==='auto'&&!calm&&['mua','giong'].includes(weatherAt(now-climate.spell*minute))}
+ const t=hour!=='auto'?fixed[hour]:calm?14:hourAt(now);
+ const current=sky!=='auto'?sky:calm?'nang':weatherAt(now),part=season==='auto'?seasonAt(now):season;
+ // The first part of a sunny spell after rain. The window is shared with visitors.
+ const spell=climate.spell*minute;
+ const after=!calm&&sky==='auto'&&part!=='dong'&&t>=6.4&&t<18&&current==='nang'&&
+  now%spell<Math.min(3*minute,spell/3)&&['mua','giong'].includes(weatherAt(now-spell));
+ return {t,sky:current,season:part,after}
 }
 export const nextSky=(now=Date.now())=>climate.spell*minute-now%(climate.spell*minute);
 export const partOf=t=>t<5||t>=19?'toi':t<16.6?'sang':'chieu';

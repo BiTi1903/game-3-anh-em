@@ -1,12 +1,12 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels} from './nest-data.js?v=bfee317d7e99';
-import {groundAt,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=bfee317d7e99';
-import {judge} from './nest-orders.js?v=bfee317d7e99';
-import * as view from './nest-view.js?v=bfee317d7e99';
-import {kindOf,lacks} from './nest-price.js?v=bfee317d7e99';
-import {site} from './site.js?v=bfee317d7e99';
-import {cover} from './nest-loading.js?v=bfee317d7e99';
-import {modes} from './nest-page.js?v=bfee317d7e99';
+import {items,levels} from './nest-data.js?v=e3a51b7bd72d';
+import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=e3a51b7bd72d';
+import {judge} from './nest-orders.js?v=e3a51b7bd72d';
+import * as view from './nest-view.js?v=e3a51b7bd72d';
+import {kindOf,lacks} from './nest-price.js?v=e3a51b7bd72d';
+import {site} from './site.js?v=e3a51b7bd72d';
+import {cover} from './nest-loading.js?v=e3a51b7bd72d';
+import {modes} from './nest-page.js?v=e3a51b7bd72d';
 
 export function nestTaps(app){
  const {
@@ -29,8 +29,8 @@ export function nestTaps(app){
    if(!ui.guide.on)toast(back?'Gạt cần để đi, vuốt màn hình để nhìn quanh.':'Kéo một ngón để dời, hai ngón để phóng to và xoay.')
   },
   pets(){
-   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());const h=ui.scene.hero;
-   if(h){const spot=ui.scene.ways().reach(h.f,h.x,h.z);if(spot)gatherPets(spot,groundAt(ui.home,spot.f,spot.x,spot.z))}
+   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());
+   if(on&&ui.scene.hero)gatherPets()
    tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
   },
   views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},

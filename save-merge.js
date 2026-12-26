@@ -1,4 +1,4 @@
-import {eggSpend,eggsMoved} from './mystery-egg.js?v=bfee317d7e99';
+import {eggSpend,eggsMoved} from './mystery-egg.js?v=e3a51b7bd72d';
 // Three-way reconciliation. Never copy a local snapshot over a newer server
 // revision. Interdependent balances, purchases and rewards travel together.
 const ledger=['coins','gems','xp','tasksDone','daily','purchases','gun','rounds','kills','wins','duelWins','gardenTimes','mazeStages','mazeBestTime','colorBest','colorBestTime','giftClaims','journey','levelGift','guard','guardBest','guardBestTime','nest'];

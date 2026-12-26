@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=bfee317d7e99';
+import * as T from './three.module.min.js?v=e3a51b7bd72d';
 // Light and everything that floats in Sảnh Danh Vọng. Each effect is one draw:
 // the movement happens on the GPU, from a clock that all of them share.
 const tau=Math.PI*2,canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c};
@@ -93,7 +93,7 @@ const pieceF='uniform sampler2D uMap;varying vec2 vUv;varying vec4 vC;void main(
 const beamV='attribute vec4 tint;varying vec2 vUv;varying vec4 vC;varying float vEdge;void main(){vUv=uv;vC=tint;vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*mat3(instanceMatrix)*normal);vEdge=abs(dot(n,normalize(-m.xyz)));gl_Position=projectionMatrix*m;}';
 const beamF='uniform float uTime,uShow;varying vec2 vUv;varying vec4 vC;varying float vEdge;void main(){float y=vUv.y,a=pow(1.-y,1.7)*smoothstep(0.,.02,y)*pow(vEdge,1.6),r=.82+.18*sin(vUv.x*50.+uTime*.6)*sin(vUv.x*19.-uTime*.4);gl_FragColor=vec4(vC.rgb,a*r*vC.a*uShow);}';
 const rayV='varying vec2 vUv;void main(){vUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const rayF='uniform float uTime,uShow;uniform vec3 uTint;varying vec2 vUv;void main(){float r=length(vUv),a=atan(vUv.y,vUv.x),k=pow(.5+.5*sin(a*12.+uTime*.16),3.)*.6+pow(.5+.5*sin(a*19.-uTime*.11+1.),4.)*.5;float f=smoothstep(1.,.12,r);gl_FragColor=vec4(uTint,(k*f*f*.5+pow(f,3.)*.16)*uShow);}';
+const rayF='uniform float uTime,uShow,uStrength;uniform vec3 uTint;varying vec2 vUv;void main(){float r=length(vUv),a=atan(vUv.y,vUv.x),k=pow(.5+.5*sin(a*12.+uTime*.16),3.)*.6+pow(.5+.5*sin(a*19.-uTime*.11+1.),4.)*.5;float f=smoothstep(1.,.12,r);gl_FragColor=vec4(uTint,(k*f*f*.5+pow(f,3.)*.16)*uShow*uStrength);}';
 const boomV=`attribute vec4 ray;attribute float group;uniform float uTime,uPx,uShow;uniform vec3 uWide;varying vec4 vC;
 float hash(float n){return fract(sin(n*91.7)*43758.5453);}
 void main(){float period=2.6+hash(group)*2.2,t=uTime/period+hash(group+3.),turn=floor(t),u=fract(t)*period,k=group*17.+turn*3.1;
@@ -154,7 +154,7 @@ export function effects(group,{low=false,cpu=false}={}){
    }
    g.dispose()
   },
-  rays([x,y,z],size,c,k=1){if(cpu)return;const m=add(new T.Mesh(new T.PlaneGeometry(size,size),shader(rayV,rayF,{uTint:{value:paint(c).multiplyScalar(k)}})),1);m.position.set(x,y,z);return m},
+  rays([x,y,z],size,c,k=1){if(cpu)return;const m=add(new T.Mesh(new T.PlaneGeometry(size,size),shader(rayV,rayF,{uTint:{value:paint(c)},uStrength:{value:k}},false)),1);m.position.set(x,y,z);return m},
   fireworks({wide=[16,7.5,-7],n=5}={}){
    if(cpu)return;const g=new T.BufferGeometry(),each=few(130),pos=[],ray=[],set=[];
    for(let b=0;b<n;b++)for(let i=0;i<each;i++){const y=1-2*(i+.5)/each,r=Math.sqrt(1-y*y),a=i*2.39996,k=.86+rnd()*.2;pos.push(0,0,0);ray.push(Math.cos(a)*r*k,y*k,Math.sin(a)*r*k,rnd());set.push(b+1)}

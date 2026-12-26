@@ -1,4 +1,4 @@
-import {picture} from './fame-fx.js?v=bfee317d7e99';
+import {picture} from './fame-fx.js?v=e3a51b7bd72d';
 // The look of each hall: sky, light, ground, the pieces around the winners and
 // what floats in the air. fame-sets.js models the backdrops.
 const tau=Math.PI*2,css=c=>'#'+c.toString(16).padStart(6,'0'),both=(id,x,z,s,ry=0,o={})=>[[id,-x,z,s,ry,o],[id,x,z,s,-ry,o]];
@@ -10,19 +10,19 @@ export const themes={
  nest:{sky:{top:0x122a52,mid:0x3f6f9a,low:0xf7c39a,glow:0xffd9a0,at:[0,.2,-1],size:.1,stars:.9,clouds:.55},
   light:{sun:0xffeed2,power:2.4,over:0xd6e8ff,under:0xa88868,fill:1.35,left:0xffc06a,right:0x6fd6c8},glow:1,ground:{kind:'wood',a:0xd9a06a,b:0xb97a4c,line:0x3fa898,shine:.3,edge:0x8a5a3a},
   beam:0xffd9a0,cloud:[0xf6d6d0,0xcfdcf6,0xffe6d2],
-  props:[...both('lampfloor',2.45,-1.45,1.15),...both('monstera',3.35,-.15,1.05,.3),['grand',-4.9,-.2,.9,.7,{wide:1}],['royalsofa',4.8,-.4,1.1,-.6,{wide:1}]],
+  props:[...both('lampfloor',3.6,-1.45,.89),...both('monstera',3.7,-.15,.85,.3),['grand',-4.9,-.2,.9,.7,{wide:1}],['royalsofa',4.8,-.4,1.1,-.6,{wide:1}]],
   air:[{shape:'glow',n:36,colors:[0xffe0a0,0xffc97a],glow:true,twinkle:true,spin:0,size:[.12,.3],drift:[0,.12,0],box:[9,6,4],sway:.5},{shape:'lantern',n:12,colors:[0xffb45c,0xffd07a,0xff8f6a],spin:0,size:[.32,.6],drift:[.06,.22,0],box:[15,7,2.5],mid:[0,4.6,-5]},{shape:['heart','star'],n:18,colors:[0xffffff,0xffb7a8,0x9fe6d8],spin:.15,size:[.08,.16],drift:[0,.3,0],box:[7,5,3]}],
   fx(){}},
  farm:{day:true,sky:{top:0x2f8ae6,mid:0x86cfff,low:0xe4f6e4,glow:0xfff2b0,orb:0xfff6c8,at:[-.62,.5,-1],size:.1,sun:1,clouds:1},
   light:{sun:0xfff4d6,power:1.9,over:0xf0f8ff,under:0xc8c8a0,fill:1.15,left:0xffe08a,right:0xa8e6ff},glow:.6,ground:{kind:'grass',a:0x9ad65e,b:0x62b04c,line:0xe9cf9a,shine:0,edge:0x9a7048},
   beam:0xfff0a0,cloud:[0xffffff,0xf2fbff,0xffffff],
-  props:[['yrain',0,-4.8,3.15,0,{y:.62}],['windmill',-4.42,-3.85,1.48,.3,{y:.38}],...both('ysun',3.45,.52,.81,.25),['tree',5.7,-1.5,1.2,0,{wide:1}],['tree',-5.6,-1.4,1.3,0,{wide:1}]],
+  props:[...both('ysun',3.45,.52,.81,.25),['tree',5.7,-1.5,1.2,0,{wide:1}],['tree',-5.6,-1.4,1.3,0,{wide:1}]],
   air:[{shape:'butterfly',n:12,colors:[0xffffff,0xffd65c,0x8fd6ff,0xffa8c8],flap:true,spin:.25,size:[.22,.38],drift:[.24,.05,0],box:[9,3.4,3],mid:[0,2.7,.5],sway:.8},{shape:'fluff',n:34,colors:[0xffffff],spin:.12,size:[.16,.3],drift:[.35,.14,0],box:[11,6,5],sway:.4},{shape:'leaf',n:18,colors:[0xb8e06a,0xffd65c],size:[.09,.16],drift:[.3,-.3,0],box:[11,7,5]}],
   fx(fx){fx.rays([0,4.2,-3.4],8,0xfff3b8,.34)}},
  pets:{day:true,sky:{top:0x6a8cf5,mid:0xb9b0ff,low:0xffd4ec,glow:0xffe0f0,orb:0xffffff,at:[.6,.5,-1],size:.08,sun:1,clouds:1},
   light:{sun:0xfff4ec,power:1.75,over:0xf4eeff,under:0xe8c8e0,fill:1.1,left:0xffa8d8,right:0x9fd0ff},glow:.8,ground:{kind:'paws',a:0xd8c6ff,b:0xa98ee8,line:0xffffff,shine:.3,edge:0xffffff},
   beam:0xc8d8ff,cloud:[0xffffff,0xffeef8,0xeae6ff],pets:true,
-  props:[...both('hballoon',3.75,-2.4,1.86,.2),...both('gcloud',4.7,.35,1.3,0,{wide:1}),['tuni',5.6,-1,1,-.5,{wide:1}],['ibear',-5.5,-.9,1.2,.5,{wide:1}]],
+  props:[...both('gcloud',4.7,.35,1.3,0,{wide:1}),['tuni',5.6,-1,1,-.5,{wide:1}],['ibear',-5.5,-.9,1.2,.5,{wide:1}]],
   air:[{shape:'bubble',n:48,colors:[0xffffff,0xffd3ec,0xcfe6ff,0xfff0c0],spin:0,size:[.14,.46],drift:[.05,.45,0],box:[10,7,5],sway:.4},{shape:'paw',n:16,colors:[0xff9ccb,0xffffff,0x9fc8ff],spin:.1,size:[.14,.26],drift:[0,.3,0],box:[8,6,3]},{shape:'heart',n:16,colors:[0xff8fb8,0xffffff],spin:.12,size:[.1,.2],drift:[0,.4,0],box:[8,6,4]}],
   fx(fx){fx.rays([0,3.85,-2.6],6.4,0xffd0ea,.34)}},
  fish:{sky:{top:0x2fc6e8,mid:0x0f7fb8,low:0x0a4a86,glow:0x9ff4ff,at:[0,1.4,-1],size:.1,deep:1},

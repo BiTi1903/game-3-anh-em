@@ -1,4 +1,4 @@
-import {glyph} from './scene-ui.js?v=bfee317d7e99';
+import {glyph} from './scene-ui.js?v=e3a51b7bd72d';
 // Room codes can overlap across game types. Carry the destination in
 // the readable invitation text, with a fallback for older, textless invites.
 const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};

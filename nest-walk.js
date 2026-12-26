@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=bfee317d7e99';
-import {gates} from './nest-special.js?v=bfee317d7e99';
-import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=bfee317d7e99';
+import {items} from './nest-data.js?v=e3a51b7bd72d';
+import {gates} from './nest-special.js?v=e3a51b7bd72d';
+import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=e3a51b7bd72d';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){
@@ -73,17 +73,26 @@ export function walkways(home,level){
   }
   return {points:out,arrived:best===b}
  }
- // A place beside (x,z) in the same room, an arm's length from everyone in `taken`.
- function beside(f,x,z,taken,gap=.95){
+ function direct(from,to){
+  const a=near(from.f,from.x,from.z),b=near(to.f,to.x,to.z);
+  return a>=0&&b>=0&&from.f===to.f&&sees(a,b)
+ }
+ function pursue(from,to){
+  if(direct(from,to))return [{...to,y:groundAt(home,to.f,to.x,to.z)}];
+  return path(from,to)?.points
+ }
+ // A place in the same room, an arm's length from everyone in `taken`.
+ function beside(f,x,z,taken,gap=.95,angle=0){
   const from=near(f,x,z,20);if(from<0)return null;
   let best=from,room=-1;
-  for(const far of [1,1.5,2.1])for(let i=0;i<12;i++){
-   const n=id(f,x+far*Math.cos(i*2.4),z+far*Math.sin(i*2.4));if(!free(n)||!sees(from,n))continue;
+  for(const far of [Math.max(1,gap+.15),1.55,2.1])for(let i=0;i<12;i++){
+   const direction=angle+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/6;
+   const n=id(f,x+far*Math.cos(direction),z+far*Math.sin(direction));if(!free(n)||!sees(from,n))continue;
    const q=spot(n),d=Math.min(...taken.map(t=>Math.hypot(t.x-q.x,t.z-q.z)));
    if(d>=gap)return q;
    if(d>room){room=d;best=n}
   }
   return spot(best)
  }
- return {path,near,spot,beside,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
+ return {path,near,spot,beside,pursue,direct,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
 }
