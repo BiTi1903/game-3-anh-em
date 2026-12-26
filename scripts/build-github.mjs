@@ -58,6 +58,7 @@ await edit('manifest.webmanifest',s=>{
 await cp(out+'3 Anh Em.apk',out+'anh-3-3d.apk');
 await edit('voice.js',s=>s.replace("key,location.href","key,'"+api+"'"));
 await edit('kitchen-link.js',s=>s.replace("code,location.href","code,'"+api+"'"));
+await edit('nest-meet.js',s=>s.replace("nest',location.href","nest','"+api+"'"));
 await edit('live.js',s=>s.replace("payload.code,location.href","payload.code,'"+api+"'"));
 await edit('mobile.js',s=>s.replace("register('/sw.js'",`register((location.pathname.startsWith('${home}')?'${home}sw.js':'${assets}sw.js')`));
 await edit('app/offline.html',s=>s.replace('src="/app/','src="'+assets+'app/'));

@@ -13,6 +13,17 @@ test('The friends a player knows live closest, and the row has an end',()=>{
  assert.equal(rowOf(people(32),[]).length,12);assert.deepEqual(rowOf([],[]),[''])
 });
 
+test('A few players all live in the same row, so each sees who sees them',()=>{
+ for(const n of [2,3,5,12]){
+  const all=people(n).map(q=>({...q,id:'k'+(q.id.slice(1)*7%n)+q.id})),rows=all.map(me=>[me.id,rowOf(all.filter(q=>q!==me),[],me.id)]);
+  for(const [me,row] of rows)for(const {side,id} of besides(row,'')){
+   const back=besides(rows.find(([who])=>who===id)[1],'');assert.ok(back.some(q=>q.id===me&&q.side===-side),n+' '+me+' '+id)
+  }
+ }
+ // An older server does not say who is asking, and a crowd does not fit.
+ assert.deepEqual(rowOf(people(3),['p2']),['','p2','p0','p1']);assert.equal(rowOf(people(12),['p5'],'me')[1],'p5')
+});
+
 test('Every bridge leads back over the same side it came from',()=>{
  for(const n of [1,2,3,8]){
   const row=rowOf(people(n),[]);

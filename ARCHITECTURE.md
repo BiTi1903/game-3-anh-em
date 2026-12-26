@@ -14,7 +14,7 @@ Các phần của game nối với nhau thế nào. Chi tiết từng tính năn
        ▼
   worker/index.js  Cloudflare Worker
        ├─ D1: tài khoản, phòng, bàn, cấu hình, nạp tiền
-       └─ Durable Objects: ArenaLive (khung trận, vị trí trong Bếp), RoomVoice (thoại)
+       └─ Durable Objects: ArenaLive (khung trận, vị trí trong Bếp và Tổ Ấm), RoomVoice (thoại)
 ```
 
 - Trang phát hành trên GitHub Pages (nhánh `gh-pages`), API trên Worker. Hai nơi khác tên miền, nên `build-github.mjs` thay `/api/…` bằng địa chỉ trong `production.json`.
