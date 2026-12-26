@@ -2,7 +2,7 @@
 
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 
-Đối chiếu tới commit `74e9a13`.
+Đối chiếu tới commit `3088af7`.
 
 ## Thứ tự CSS
 - Nền đăng nhập trong `storybook.css`, lớp tải phim trong `welcome.css`. Kiểu hộp thư và dải thông báo nằm trong `mailbox.css`, nạp sau `lobby-home.css`.
