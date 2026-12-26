@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Tổ Ấm: người chơi thấy nhau (PR #__)
+## 26/12/2026 · Tổ Ấm: người chơi thấy nhau (PR #86)
 
 Trước đây Tổ Ấm chỉ tải ngôi nhà của bạn bè, chưa từng gửi vị trí người chơi, nên hai người cùng một nhà cũng không thấy nhau.
 
