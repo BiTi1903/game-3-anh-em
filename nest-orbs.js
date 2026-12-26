@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=9727d928cd8a';
+import * as T from './three.module.min.js?v=b2ba2709e64b';
 // What hangs in the sky of Tổ Ấm: sun, moon, stars, shooting stars and the
 // northern lights. The camera looks down on an island among the clouds, so all
 // of it is placed in the picture and not above the horizon, where nobody would
