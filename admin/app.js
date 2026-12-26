@@ -40,7 +40,7 @@ const themeNames={auto:'Theo nhân vật',peach:'Đào',ocean:'Đại dương'};
 const lookOf=v=>v?.id==='custom'?v:model.looks[v?.id]||model.looks.galaxy;
 const lookKey=v=>v?.id==='custom'?JSON.stringify([v.bar,v.end,v.soft,v.go,v.stars]):v?.id||'galaxy';
 const lookTitle=v=>v?.id==='custom'?'Tự chọn ('+[v.bar,v.end,v.soft,v.go].join(' ')+(v.stars?', có sao':'')+')':lookOf(v).name;
-const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Thông báo sảnh',help:'Cách liên hệ khi quên mật khẩu'};
+const textNames={welcome:'Lời chào',enter:'Nút đăng nhập',signup:'Nút đăng ký',notice:'Hộp thoại khi vào sảnh',help:'Cách liên hệ khi quên mật khẩu'};
 const keys=(a,b)=>new Set([...Object.keys(a),...Object.keys(b)]);
 function differences(base,next){
  const rows=[];
@@ -468,10 +468,11 @@ const defaults={welcome:'Chào bạn!',enter:'Vào chơi',signup:'Tạo tài kho
 function design(){
  const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
+ <small>Để chữ chạy ngang, vào Thư &amp; thông báo và chọn Thông báo chạy ngang.</small>
  <label>Màu màn hình chào<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
  <section class="sample" data-theme="${draft.theme}"><small>Mô phỏng đăng nhập</small><div class="heroes"><i></i><i></i><i></i></div>
  <div class="loginDemo"><h2 data-preview="welcome"></h2><span>Tên tài khoản</span><span>Mật khẩu 6 số</span><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':'<b class="paused">Tạm dừng đăng ký</b>'}</div>
- <div class="noticePreview"><small>Thông báo sảnh</small><p data-preview="notice"></p></div></section></div>
+ <div class="noticePreview"><small>Hộp thoại khi vào sảnh</small><p data-preview="notice"></p></div></section></div>
  <section class="looks"><h2>Màu giao diện chung</h2><p>Áp dụng cho thanh, bảng, thẻ và nút ở mọi nơi trong game. Màu chữ tự đổi theo nền để luôn dễ đọc.</p>
  <div class="lookSets" role="group" aria-label="Bộ màu có sẵn">${Object.entries(model.looks).map(([id,v])=>`<button data-look="${id}"><i data-swatch="${id}"></i>${v.name}</button>`).join('')}<button data-look="custom"><i data-swatch="custom"></i>Tự chọn</button></div>
  <div class="columns"><div id="lookInputs">${Object.entries(model.lookParts).map(([k,v])=>`<label class="lookInput">${v}<input type="color" data-colour="${k}"></label>`).join('')}${check('id="lookStars"','Rắc sao lên nền thanh',false)}</div>

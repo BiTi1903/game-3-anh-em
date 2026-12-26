@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Chọn người nhận, hiện tin mới khi đang chơi (đẩy thẳng main, không qua PR)
+
+- Thư & thông báo hiện danh sách người nhận ngay, có tìm kiếm, xem thêm, chọn và đổi theo mã hồ sơ. Giữ loại tin sau khi gửi, luôn yêu cầu chọn lại người nhận.
+- Sảnh báo mã tin mới của riêng tài khoản và toàn máy chủ. Game lấy thông báo chạy ngang và chấm đỏ báo thư chưa đọc ở lượt đồng bộ tiếp theo, không chờ danh sách bạn. Chỉ thư vào hộp thư. Có mạng trở lại hoặc quay lại game sẽ kiểm tra ngay.
+- Đã kiểm tra lint, build Pages, 53 bài kiểm thử và Chromium dọc, ngang với SQLite riêng. Thử hai người trùng tên, chữ chạy khi đang online, thông báo không tạo thư và chấm đỏ hết sau khi đọc. Chưa thử trên Android thật hoặc gửi tin tới người chơi thật.
+
 ## 26/12/2026 · Một Pet đi cùng và thông báo toàn game (đẩy thẳng main, không qua PR)
 
 - Tổ Ấm chỉ gọi đúng Pet đang đeo, giữ kiểu chạy hoặc bay và lựa chọn cho nghỉ. Ô Pet trống thì không hiện nút gọi. Khách cũng không tự chọn Pet mới ấp thay thế.

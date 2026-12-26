@@ -1,3 +1,4 @@
+import {mailStampSql} from './mail.js';
 import {lockedSticker} from './stickers.js';
 import {nestState,decode,encode,tally} from '../public/nest-rules.js';
 import {cornerIds} from '../public/nest-finds.js';
@@ -222,7 +223,7 @@ export async function plazaRoom(req,db,d){
  const now=Date.now(),cut=now-onlineFor,meId=await publicId(uid);
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
  if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before));
- const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name,'+mailStampSql+' FROM player_saves WHERE id=?').bind(uid,uid).first();
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
  const name=cleanName(saved?.name,'Tân binh');
  const roomCode=typeof d.roomCode==='string'&&/^[A-Z0-9]{6}$/.test(d.roomCode.toUpperCase())?d.roomCode.toUpperCase():'';
@@ -305,7 +306,7 @@ export async function plazaRoom(req,db,d){
   if(friend.inRoom&&active)friend.activity=active.kind;
   if(friend.roomCode!==roomCode)friend.roomCode=''
  }
- return answer({me:meId,now,users:friends,
+ return answer({me:meId,now,users:friends,mailStamp:saved?.mailStamp,
   asks:asks.filter(a=>a.to===meId&&a.code===roomCode&&a.kind===kind).map(({id,name,from})=>({id,name,from})),
   ...await lobbyChat(db,meId,now,d.after)})
 }

@@ -1,5 +1,5 @@
 // The admin outbox is shared. Only letters can enter a player inbox or
-// get a receipt. Notices are temporary lobby broadcasts.
+// get a receipt. Notices are temporary in-game broadcasts.
 import {answer,error,timedAnswer} from './responses.js';
 import {plain} from './settings.js';
 
@@ -8,6 +8,11 @@ const audience="withdrawn IS NULL AND recipient IN ('all',?)";
 const visible=audience+" AND kind='letter'";
 const cursor=n=>Number.isSafeInteger(n)&&n>0;
 const deviceOk='EXISTS(SELECT 1 FROM admin_devices WHERE fingerprint=?)';
+
+// Two seeks on the mailbox index, scoped to the signed-in player and broadcasts.
+// The plaza sends only these cursors. Fetch the content via the profile API.
+export const mailStampSql=`coalesce((SELECT seq FROM game_mail WHERE recipient=? AND withdrawn IS NULL ORDER BY seq DESC LIMIT 1),0)
+ || ':' || coalesce((SELECT seq FROM game_mail WHERE recipient='all' AND withdrawn IS NULL ORDER BY seq DESC LIMIT 1),0) AS mailStamp`;
 
 export async function mailAdmin(db,device,p){
  const now=Date.now();
@@ -55,12 +60,13 @@ export async function inbox(db,uid,p){
  const unread='NOT EXISTS(SELECT 1 FROM mail_reads r WHERE r.player=? AND r.mail=game_mail.seq)';
  if(p.op==='mailBadge'){
   const after=cursor(p.after)?p.after:0;
-  const [letters,news]=await db.batch([
+  const [letters,news,stamp]=await db.batch([
    db.prepare(`SELECT seq FROM game_mail WHERE ${visible} AND ${unread} ORDER BY seq DESC LIMIT 10`).bind(uid,uid),
    db.prepare(`SELECT seq,title,body,sent FROM game_mail WHERE ${audience} AND kind='notice' AND sent>? AND seq>?
-    ORDER BY seq DESC LIMIT 5`).bind(uid,Date.now()-86400000,after)
+    ORDER BY seq DESC LIMIT 5`).bind(uid,Date.now()-86400000,after),
+   db.prepare('SELECT '+mailStampSql).bind(uid)
   ]);
-  return timedAnswer({count:letters.results.length,notices:news.results.reverse()})
+  return timedAnswer({mailStamp:stamp.results[0].mailStamp,count:letters.results.length,notices:news.results.reverse()})
  }
  // Filter before pagination so an unread letter can be found beyond page one.
  const only=p.unread===true;

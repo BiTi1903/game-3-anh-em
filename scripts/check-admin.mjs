@@ -156,11 +156,24 @@ export async function checkAdmin(browser){
   await click('#compose .primary');await click('#cancel');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM game_mail').get().n,0);
   await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw]');
-  await page.selectOption('#compose [name=audience]','all');
+  // Choose by name, then switch to the other player with the same display name by login.
   await page.selectOption('#compose [name=kind]','letter');
+  await click('#recipient button:has-text("bbbbbbbb")');
+  await page.waitForSelector('#recipient b:has-text("bbbbbbbb")');
+  await click('#recipient button');
+  await page.fill('#recipient input',lost.account);
+  await page.waitForFunction(()=>document.querySelectorAll('#recipient .matches button').length===1);
+  await click('#recipient .matches button:has-text("Mây")');
+  await page.fill('#compose [name=title]','Thư cá nhân');
+  await page.fill('#compose [name=body]','Gửi riêng');
+  await click('#compose .primary');await click('#yes');
+  await page.waitForSelector('#outbox summary:text("Thư cá nhân")');
+  const other=db.prepare('SELECT id FROM player_saves WHERE id<>?').get(id);
+  assert.equal(db.prepare("SELECT recipient FROM game_mail WHERE title='Thư cá nhân'").get().recipient,other.id);
+  await page.selectOption('#compose [name=audience]','all');
   await page.fill('#compose [name=title]','Quà từ đảo');
   await page.fill('#compose [name=body]','Hẹn bạn trên đảo!');
-  await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw][data-kind=letter]');
+  await click('#compose .primary');await click('#yes');await page.waitForSelector('#outbox summary:text("Quà từ đảo")');
   db.prepare('DELETE FROM admin_devices WHERE fingerprint=?').run(code);
   await click('nav [data-tab=people]');await page.waitForSelector('#retry');
   await page.goto(url+'/');await page.waitForSelector('#gate h1:text("Xin chào!")');
@@ -189,6 +202,11 @@ export async function checkAdmin(browser){
    await page.setViewportSize({width,height});
    const [logo,chat,mail]=await Promise.all(['#brand','.plazaToggle','#mailbox'].map(s=>page.locator(s).first().boundingBox()));
    assert.ok(mail&&mail.width>=44&&mail.height>=44&&mail.x+mail.width<=width,'Mail touch target at '+width);
+   assert.ok(await page.locator('#mailbox i').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.right<=innerWidth&&r.top>=0&&getComputedStyle(el).backgroundColor==='rgb(219, 32, 74)'&&
+     document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#mailbox')!==null
+   }),'Unread badge at '+width);
    if(width<height)assert.ok(logo.x+logo.width<=chat.x,'Chat overlaps brand at '+width)
   }
   const ribbon=page.locator('#mailRibbon');
@@ -209,6 +227,23 @@ export async function checkAdmin(browser){
   assert.equal(await page.locator('.mailRows summary:has-text("Hẹn ở Đảo Mây")').count(),0);
   await page.waitForSelector('#mailbox i',{state:'hidden'});
   await click('#modal .exit');
+  // New deliveries while the player stays in game must not wait for the directory.
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const deliver=db.prepare("INSERT INTO game_mail(send_id,recipient,kind,title,body,sent) VALUES(?,'all',?,?,?,?)");
+  deliver.run(crypto.randomUUID(),'notice','Tin trực tiếp','Đang chạy ngang',Date.now());
+  await ribbon.waitFor({timeout:10000});
+  assert.match(await ribbon.textContent(),/Đang chạy ngang/);
+  const start=await ribbon.locator('b').evaluate(el=>el.getBoundingClientRect().x);
+  await page.waitForFunction(x=>document.querySelector('#mailRibbon b')?.getBoundingClientRect().x<x-10,start);
+  assert.ok(await page.isHidden('#mailbox i'));
+  deliver.run(crypto.randomUUID(),'letter','Thư trực tiếp','Thư mới',Date.now());
+  await page.waitForSelector('#mailbox i:text("1")',{timeout:10000});
+  await click('#mailbox');
+  await click('.mailRows summary:has-text("Thư trực tiếp")');
+  assert.equal(await page.locator('.mailRows summary').count(),2);
+  await page.waitForSelector('#mailbox i',{state:'hidden'});
+  await click('#modal .exit');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await click('#isles');
   assert.equal(await page.locator('#hobbies [data-act=fish]').isDisabled(),true);
   assert.ok((await page.textContent('#hobbies [data-act=farm]')).includes('Khu vườn'));

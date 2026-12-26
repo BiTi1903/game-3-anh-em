@@ -18,7 +18,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    <section><div class="row spread"><h2>Lịch sử gửi</h2><button id="mailReload">Làm mới</button></div>
    <div id="outbox"></div></section></div>`;
   const form=$('#compose'),f=form.elements;
-  let sendId=crypto.randomUUID(),searchSerial=0;
+  let sendId=crypto.randomUUID();
   function describe(){
    const news=f.kind.value==='notice';
    $('#kindNote').textContent=news?'Chạy ngang trên mọi màn hình sau khi đăng nhập, mỗi thiết bị một lần trong 24 giờ. Không thể bấm mở và không lưu vào hộp thư.':'Hiện chấm đỏ và số chưa đọc trên phong bì. Người nhận mở thư để đọc.';
@@ -29,7 +29,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
   }
   function receiver(){
    const slot=$('#recipient');
-   const serial=++searchSerial;
+   form.querySelector('.primary').disabled=f.audience.value==='one'&&!to;
    if(f.audience.value==='all'){
     slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người chơi online trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
    }
@@ -37,26 +37,51 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
     slot.innerHTML=`<div class="line"><b>${esc(to.name)} · ${esc(to.id.slice(0,8))}</b><button type="button">Đổi</button></div>`;
     slot.querySelector('button').onclick=()=>{to=null;receiver()};return
    }
-   slot.innerHTML='<input type="search" aria-label="Tìm người nhận" placeholder="Tên, tài khoản hoặc mã hồ sơ" maxlength="64"><div class="matches" aria-live="polite"></div>';
+   slot.innerHTML='<label>Chọn người nhận<input type="search" aria-label="Tìm người nhận" placeholder="Tên, tài khoản hoặc mã hồ sơ" maxlength="64" autocomplete="off"></label><div class="matches" aria-live="polite"></div>';
    const field=slot.querySelector('input'),list=slot.querySelector('.matches');
    let timer,ticket=0;
-   field.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
-   field.oninput=()=>{
+   // Only the latest search in the current picker can offer a recipient.
+   function search(offset=0,delay=0){
+    clearTimeout(timer);
     const query=field.value.trim(),n=++ticket;
-    clearTimeout(timer);list.replaceChildren();
-    if(!query)return;
+    const active=()=>field.isConnected&&ticket===n;
+    if(!offset)list.replaceChildren();
+    const status=document.createElement('small');
+    status.textContent='Đang tải danh sách…';list.append(status);
     timer=setTimeout(async()=>{
-     if(serial!==searchSerial||!field.isConnected)return;
+     if(!active())return;
      try{
-      const {players,more}=await api('players',{query,offset:0,status:'active'});
-      if(n!==ticket||serial!==searchSerial)return;
-      list.innerHTML=players.map((p,i)=>`<button type="button" class="line" data-index="${i}">${esc(p.name)}<small>${esc(p.id.slice(0,8))}</small></button>`).join('')+(more?'<small>Gõ thêm để tìm chính xác.</small>':'')||'Không tìm thấy người chơi.';
-      list.onclick=e=>{const b=e.target.closest('button');if(b){to=players[+b.dataset.index];receiver()}}
-     }catch{if(n===ticket)list.textContent='Không tìm được người nhận. Thử lại.'}
-    },300)
+      const {players,more}=await api('players',{query,offset,status:'active'});
+      if(!active())return;
+      status.remove();
+      for(const p of players){
+       const choice=document.createElement('button');
+       choice.type='button';choice.className='line';
+       choice.innerHTML='<span>'+esc(p.name||'Chưa đặt tên')+'<small>'+esc(p.id.slice(0,8))+'</small></span><strong>Chọn</strong>';
+       choice.onclick=()=>{to=p;receiver()};
+       list.append(choice)
+      }
+      if(!list.children.length)list.textContent=query?'Không tìm thấy người chơi.':'Chưa có người chơi.';
+      if(more){
+       const next=document.createElement('button');
+       next.type='button';next.textContent='Xem thêm người chơi';
+       next.onclick=()=>{next.remove();search(offset+players.length)};
+       list.append(next)
+      }
+     }catch{
+      if(!active())return;
+      const retry=document.createElement('button');
+      retry.type='button';retry.textContent='Chưa tải được danh sách · Thử lại';
+      retry.onclick=()=>{retry.remove();search(offset)};
+      status.replaceWith(retry)
+     }
+    },delay)
    }
+   field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
+   field.oninput=()=>search(0,250);
+   search()
   }
-  f.kind.onchange=()=>{if(f.audience.value==='all')receiver()};
+  f.kind.onchange=()=>{describe();if(f.audience.value==='all')receiver()};
   f.audience.onchange=receiver;form.oninput=describe;receiver();describe();
   form.onsubmit=e=>{
    e.preventDefault();
@@ -68,7 +93,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    run(async()=>{
     if(!await confirmChange('Gửi '+(kind==='notice'?'thông báo':'thư')+' đến '+name+'?',title+'\n\n'+body,all?'Gửi toàn máy chủ':kind==='notice'?'Gửi thông báo':'Gửi thư'))return;
     await api('sendMail',{id,kind,title,body,sendId});
-    sendId=crypto.randomUUID();f.body.value=f.title.value='';f.audience.value='one';f.kind.value='letter';to=null;receiver();describe();
+    sendId=crypto.randomUUID();f.body.value=f.title.value='';f.audience.value='one';to=null;receiver();describe();
     toast('Đã gửi đến '+name+'.');await sent()
    })
   };

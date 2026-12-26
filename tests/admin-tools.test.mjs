@@ -120,6 +120,9 @@ test('Letters and notices are scoped to the session, idempotent and retractable'
  const a=await create('apple12'),b=await create('berry12');
  assert.ok(a&&b);
  const inbox=(session,op='inbox',p={})=>post({op,...p},'profile',origin,session);
+ const stamp=async session=>(await post({op:'plaza',directory:false},'room',origin,session)).mailStamp;
+ const emptyStamp=await stamp(b);
+ assert.ok(emptyStamp);
  const letter={kind:'letter',sendId:crypto.randomUUID(),title:'Xin chào',body:'Chúc mừng!\nChúc bạn chơi vui.'};
  assert.equal((await call('sendMail',{...letter,id:'all'})).status,403);
  approve();
@@ -128,6 +131,10 @@ test('Letters and notices are scoped to the session, idempotent and retractable'
  assert.equal((await call('sendMail',{...letter,id:'a'.repeat(64)})).status,409);
  const {seq}=await call('sendMail',{...letter,id});
  assert.ok(seq);
+ const personal=await stamp(a);
+ assert.notEqual(personal,emptyStamp);
+ assert.equal(personal,(await inbox(a,'mailBadge')).mailStamp);
+ assert.equal(await stamp(b),emptyStamp);
  assert.equal((await call('sendMail',{...letter,id})).status,409);
  assert.equal((await inbox('')).status,401);
  assert.equal((await inbox(b,'inbox',{id})).messages.length,0);
@@ -137,6 +144,9 @@ test('Letters and notices are scoped to the session, idempotent and retractable'
  assert.equal((await inbox(a,'mailBadge')).count,1);
  const badge=await inbox(b,'mailBadge');
  assert.equal(badge.count,0);
+ assert.notEqual(badge.mailStamp,emptyStamp);
+ assert.equal(await stamp(b),badge.mailStamp);
+ assert.notEqual(await stamp(a),personal);
  assert.equal(badge.notices[0].seq,note.seq);
  assert.equal((await inbox(b,'mailBadge',{after:note.seq})).notices.length,0);
  assert.equal((await inbox(b)).messages.length,0);
@@ -150,6 +160,8 @@ test('Letters and notices are scoped to the session, idempotent and retractable'
  assert.equal((await inbox(b,'mailBadge')).notices.length,0);
  sql.prepare('UPDATE game_mail SET sent=? WHERE seq=?').run(Date.now(),note.seq);
  assert.equal((await call('withdrawMail',{seq:note.seq})).status,200);
+ assert.equal(await stamp(b),emptyStamp);
+ assert.equal(await stamp(a),personal);
  assert.equal((await call('withdrawMail',{seq:note.seq})).status,409);
  assert.deepEqual((await inbox(b,'mailBadge')).notices,[]);
  assert.equal((await inbox(b)).messages.length,0);

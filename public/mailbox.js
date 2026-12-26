@@ -89,18 +89,22 @@ export function mountMailbox(app){
  button.innerHTML=envelope+'<i hidden></i>';
  $('#plazaChat').append(button);
  const badge=button.querySelector('i'),news=announcements();
- let serial=0,loading=0,latest=0;
- async function update(force=false){
-  if(!force&&(document.hidden||loading||Date.now()-latest<90000))return;
-  latest=Date.now();
+ let serial=0,loading=0,latest=0,stamp,retryAt=0;
+ async function update(force=false,incoming){
+  const now=Date.now();
+  const changed=incoming!==undefined&&incoming!==stamp;
+  if(!force&&(document.hidden||loading||now<retryAt||(!changed&&now-latest<90000)))return;
   const token=++serial;loading=token;
   try{
-   const {count,notices=[]}=await mailbox.badge(news.seen);
+   const {count,notices=[],mailStamp}=await mailbox.badge(news.seen);
    if(token!==loading)return;
    badge.hidden=!count;badge.textContent=count>9?'9+':String(count);
    button.setAttribute('aria-label','Hộp thư'+(count?', '+badge.textContent+' thư chưa đọc':''));
-   news.sync(notices)
-  }catch{/* Reading mail on demand remains available when the badge is offline. */}
+   news.sync(notices);
+   stamp=mailStamp;latest=Date.now();retryAt=0
+  }catch{
+   if(token===loading){latest=0;retryAt=Date.now()+5000}
+  }
   finally{if(token===loading)loading=0}
  }
  function show(){
@@ -152,7 +156,9 @@ export function mountMailbox(app){
   more.onclick=page;page()
  }
  button.onclick=show;
- // The directory already syncs during play. No separate polling loop.
- document.addEventListener('visibilitychange',()=>{news.visibility();update()});
- return ()=>update()
+ // Reuse the plaza heartbeat during play. The 90 s refresh is a fallback.
+ function wake(){if(!document.hidden&&!loading)update(true)}
+ document.addEventListener('visibilitychange',()=>{news.visibility();wake()});
+ window.addEventListener('online',wake);
+ return incoming=>update(false,incoming)
 }

@@ -109,7 +109,7 @@ export async function enterIsland(user,sendRoom){
  bindFriends(user,app.save);
  let refreshMail;
  app.plaza=bootPlaza({
-  onDirectory:()=>refreshMail?.(),
+  onMail:stamp=>refreshMail?.(stamp),
   user,save:app.save,offline,call:app.call,info,currentRoom:app.currentRoom,copy:app.copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:app.joinInvitation,inviteRoom:()=>app.perform('create',{silent:true}),
   toast:app.toast,tone,chime:()=>tone('request'),esc:app.esc,canVisit:()=>isOpen(user,'visits')&&!site.closed.includes('visits'),saved:()=>app.refresh('farm'),

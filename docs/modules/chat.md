@@ -6,7 +6,7 @@ Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuy�
 
 ## Luồng chính
 - Thanh loa và mic đặt ở `#brand`. Khi đang hiện, chỉ ẩn ảnh logo trực tiếp bên trong để các nút thoại vẫn nhận chạm.
-- Nút Hộp thư cạnh Chat ở sảnh dùng API hồ sơ riêng. `onDirectory` cho hộp thư biết lúc danh sách bạn làm mới. Thư không ghi vào chat sảnh hoặc phòng.
+- Nút Hộp thư cạnh Chat ở sảnh dùng API hồ sơ riêng. Mỗi phản hồi sảnh mới gọi `onMail` với `mailStamp` gồm hai mã tin chưa thu hồi mới nhất cho tài khoản và toàn máy chủ. Máy chủ lấy mã theo chỉ mục `mailbox` trong truy vấn hồ sơ sẵn có. Thư không ghi vào chat sảnh hoặc phòng.
 - `bootPlaza` trong `plaza.js` là nguồn chung: hỏi máy chủ, giữ tin, người online, tin chưa đọc. Chuyển thẻ Phòng và Sảnh bằng `showTab`.
 - `bootGameChat` trong `game-chat.js` gắn nút chat vào thanh công cụ của từng trò và dùng lại dữ liệu của `plaza.js`. `notify` hiện tin ngắn khi đang chơi.
 - Máy chủ: `plazaRoom` (sảnh, bạn bè, ghé vườn, ghé nhà) và `roomChat` (phòng) trong `worker/social.js`.

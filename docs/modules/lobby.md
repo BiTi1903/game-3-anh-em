@@ -6,7 +6,7 @@
 
 ## Luồng chính
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
-- Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Dùng nhịp đồng bộ danh sách bạn cả khi đang chơi, tối đa một lần mỗi 90 giây trừ khi đọc thư. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
+- Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Khi sảnh báo `mailStamp` mới, gọi `mailBadge` để cập nhật chấm đỏ và dải chữ, kể cả trong trận. Đọc thư, mở lại game hoặc có mạng trở lại cũng làm mới. Mốc 90 giây chỉ dùng để kiểm tra lại khi không có tin mới. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
 - `#mailRibbon` nhận riêng thông báo từ `mailBadge`. Gắn trực tiếp vào trang để chạy liên tục khi chuyển màn, vào trận, mở chat hay hộp thoại. Lớp nổi dùng `popover=manual` và `pointer-events:none`, không có nút hay cửa sổ đọc. Xoay máy giữ tiến độ. Khi giảm chuyển động, từng đoạn chữ lần lượt hiện ra.
 - Dải chữ tạm dừng khi trang ở nền. Chạy hết mới ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Thu hồi có hiệu lực ở lần đồng bộ kế tiếp.
 - Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.

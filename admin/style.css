@@ -429,7 +429,10 @@ dialog p{white-space:pre-wrap}
 .letter p{white-space:pre-wrap}
 .letter summary{font-size:16px;padding-block:8px;font-weight:850}
 .letter .row{color:var(--soft);font-size:14px;flex-wrap:wrap}
-.matches{max-height:200px;overflow:auto}
+.matches{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:0 12px}
+.matches>.line{min-height:48px;padding:7px 2px}
+.matches strong{color:var(--violet);font-size:14px}
+.matches>small,.matches>button:not(.line){margin:8px 0}
 .bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;text-align:center;font-size:13px;overflow:auto}
 .bars svg{display:block;margin:6px auto;width:min(78%,38px);height:112px;fill:#8867d1}
 .bars div:last-child svg{fill:var(--violet)}

@@ -23,7 +23,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 
 ### [Quản trị, Con số và nạp tiền](docs/modules/admin.md)
 Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.
-`admin/app.js` ~1100, `admin/brand.js`, `admin/index.html`, `admin/messages.js`, `admin/style.css` ~500, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/mail.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
+`admin/app.js` ~1200, `admin/brand.js`, `admin/index.html`, `admin/messages.js`, `admin/style.css` ~500, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/mail.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
