@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {cue} from '../public/sound-cues.js';
 import {soundBank,openPack,packOf,takesOf,firstSound,known} from '../public/sound-bank.js';
-import {packs,airs} from '../public/sound-list.js';
+import {packs,airs,song} from '../public/sound-list.js';
 import {soundscape} from '../public/sound.js';
 import {sceneOf,packsFor,sceneAir} from '../public/sound-scene.js';
 import {rides} from '../public/nest-play.js';
@@ -17,7 +17,7 @@ const clipOf=name=>cue(name).parts[0][0];
 const pause=(ms=0)=>new Promise(resolve=>setTimeout(resolve,ms));
 
 test('Every clip in the list is in its pack, and every pack is one the game can ask for',async()=>{
- const wanted=new Set([...Object.keys(packs),...Object.keys(airs).map(k=>'air-'+k),...traits.slice(1).map((_,i)=>'pet-'+(i+1))]);
+ const wanted=new Set([...Object.keys(packs),...Object.keys(airs).map(k=>'air-'+k),...[...song.order].map(k=>'song-'+k),...traits.slice(1).map((_,i)=>'pet-'+(i+1))]);
  assert.deepEqual((await readdir(folder)).map(f=>f.replace('.bin','')).sort(),[...wanted].sort());
  for(const [pack,line] of Object.entries(packs)){
   const read=openPack(await load(pack));
@@ -27,12 +27,13 @@ test('Every clip in the list is in its pack, and every pack is one the game can 
    assert.equal(packOf(name),pack);assert.equal(takesOf(name),Number(count))
   }
  }
- for(const k of Object.keys(airs))assert.ok(openPack(await load('air-'+k))(k).byteLength>50000,k)
+ for(const k of Object.keys(airs))assert.ok(openPack(await load('air-'+k))(k).byteLength>50000,k);
+ for(const k of song.order)assert.ok(openPack(await load('song-'+k))('song').byteLength>200000,k)
 });
 test('A pack stays small enough for a phone on a slow connection',async()=>{
  let total=0;
  for(const name of await readdir(folder)){const size=(await load(name.replace('.bin',''))).byteLength;total+=size;assert.ok(size<420*1024,name+' '+size)}
- assert.ok(total<4.5*1024*1024,String(total))
+ assert.ok(total<5*1024*1024,String(total))
 });
 test('All buttons share one sound, also the ones nobody has thought of yet',()=>{
  for(const key of ['tab','back','close','settings','modes','home','join','leave','start','journey','level','farm','wallet','seed','guide','a-new-button','constructor','toString'])assert.equal(clipOf(key),'tap',key)
@@ -119,8 +120,8 @@ test('Silence added by the encoder is skipped',()=>{
 });
 test('Each place has its own air, and a match or a video has none',()=>{
  const page=({open=[],data={},hidden=false})=>({hidden,querySelector:s=>open.includes(s)?{dataset:data,closest:()=>null}:null});
- assert.equal(sceneOf(page({open:['#lobby']})),'beach');
- assert.equal(sceneOf(page({open:['#lobby','#modal[open] .skyFarm']})),'garden');
+ assert.equal(sceneOf(page({open:['#lobby']})),'song');
+ assert.equal(sceneOf(page({open:['#lobby','#modal[open] .skyFarm']})),'song');
  assert.equal(sceneOf(page({open:['.lagoon']})),'sea');
  assert.equal(sceneOf(page({open:['.guard'],data:{world:'4'}})),'night');
  assert.equal(sceneOf(page({open:['.nest'],data:{sky:'mua'}})),'rain');
@@ -134,16 +135,46 @@ test('Every vehicle has a sound for setting off and one for its horn',()=>{
  for(const id of Object.keys(rides))for(const name of [startOf(id),hornOf(id)])assert.notEqual(clipOf(name),'tap',id+' '+name);
  assert.equal(hornOf('police'),'o.siren');assert.equal(hornOf('car'),'o.horn');assert.equal(startOf('xemay'),'o.motor');assert.equal(hornOf('pony'),'o.whinny')
 });
-test('The air of a place comes back when the player returns to it',async()=>{
+// Places on screen by selector, and every recording the scene starts there.
+function stage(...open){
  const started=[],param=()=>({value:0,setTargetAtTime(){},setValueAtTime(){},cancelScheduledValues(){}});
  const node=()=>({connect(){},disconnect(){},gain:param(),frequency:param(),Q:param(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});
- const ctx={state:'running',currentTime:1,destination:{},createGain:node,createBiquadFilter:node,createDynamicsCompressor:node,createBufferSource:()=>({...node(),start(){started.push(1)},stop(){}})};
- let open=['#lobby'];
- const doc={hidden:false,querySelector:selector=>open.includes(selector)?{closest:()=>null,dataset:{}}:null};
+ const ctx={state:'running',currentTime:1,destination:{},createGain:node,createBiquadFilter:node,createDynamicsCompressor:node,createBufferSource:()=>{const n={...node(),start(at){n.at=at;started.push(n)},stop(at){n.ends=at}};return n}};
+ const place={open,sky:''},doc={hidden:false,querySelector:selector=>place.open.includes(selector)?{closest:()=>null,dataset:{sky:place.sky}}:null};
  // Like the real bank: a promise the first time, the clip itself after that.
- const ready=new Set(),bank={warm(){},clip:(_,key)=>ready.has(key)?{buffer:{},from:0}:(ready.add(key),Promise.resolve({buffer:{},from:0}))};
- const air=sceneAir(doc,()=>ctx,{sound:true},bank);
- air.look();await pause();assert.equal(started.length,1);
- open=['#battle'];air.look();await pause();assert.equal(started.length,1);
- open=['#lobby'];air.look();await pause();assert.equal(started.length,2)
+ const ready=new Set(),bank={warm(){},clip:(_,key)=>ready.has(key)?{buffer:{key},from:0}:(ready.add(key),Promise.resolve({buffer:{key},from:0}))};
+ const moves=[],user={sound:true},air=sceneAir(doc,()=>ctx,user,bank,name=>moves.push(name));
+ return {started,ctx,place,user,moves,look:async()=>{air.look();await pause()}}
+}
+test('The air of a place comes back when the player returns to it',async()=>{
+ const {started,place,look}=stage('.lagoon');
+ await look();assert.equal(started.length,1);
+ place.open=['#battle'];await look();assert.equal(started.length,1);
+ place.open=['.lagoon'];await look();assert.equal(started.length,2)
+});
+test('The lobby plays its song without a gap and never the weather',async()=>{
+ const {started,ctx,look}=stage('#lobby');
+ for(let i=0;i<460;i++){await look();ctx.currentTime+=.5}
+ assert.ok(started.length>=8);
+ assert.equal(started.slice(0,8).map(n=>n.buffer.key).join(),[...song.order].map(k=>'song-'+k+'/song').join());
+ for(let i=1;i<started.length;i++)assert.ok(Math.abs(started[i].at-started[i-1].at-song.length)<1e-6)
+});
+test('The weather of Tổ Ấm ends at the door, and the song goes on with its next part',async()=>{
+ const {started,ctx,place,user,moves,look}=stage('#lobby');
+ await look();assert.equal(started[0].buffer.key,'song-1/song');
+ Object.assign(place,{open:['.nest','#lobby'],sky:'bao'});await look();
+ assert.equal(started[1].buffer.key,'air-storm/storm');assert.ok(started[1].loop);assert.ok(started[0].ends<ctx.currentTime+1);
+ ctx.currentTime+=5;place.open=['#lobby'];await look();
+ assert.ok(started[1].ends<ctx.currentTime+1);assert.equal(started[2].buffer.key,'song-2/song');
+ assert.deepEqual(moves,['song','storm','song']);
+ user.musicVolume=0;await look();assert.ok(started[2].ends<ctx.currentTime+1);await look();assert.equal(started.length,3)
+});
+test('Thunder that is still rolling fades when the player walks out',()=>{
+ const {ctx,started}=device(),old=globalThis.document;let open='.nest';
+ globalThis.document={hidden:false,addEventListener(){},querySelector:s=>s===open?{closest:()=>null,dataset:{sky:'bao'}}:null};
+ try{
+  const {tone,mix}=soundscape({sound:true},()=>ctx,bankOf());
+  tone('nest:thunder');tone('buy');mix();assert.ok(!started[0][2].stopped);
+  open='#lobby';mix();assert.ok(started[0][2].stopped);assert.ok(!started[1][2].stopped)
+ }finally{globalThis.document=old}
 });
