@@ -173,7 +173,16 @@ test('Guests ask, look around and pay with stars',()=>{
 });
 
 test('Rare collections open one piece at a time, each at a harder goal',()=>{
- assert.equal(sets.length,10);
+ assert.equal(sets.length,12);
+ assert.deepEqual(sets.slice(-2).map(s=>[s.id,s.level,s.grade]),[['lien',11,'Huyền thoại'],['tinhvan',13,'Thần thoại']]);
+ for(const s of sets.slice(-2)){
+  const nest={...own(),level:s.level-1},user=profile();
+  assert.ok(ladder(s,nest,user).closed);
+  nest.level++;nest.own=Object.fromEntries(s.ids.slice(0,7).map(id=>[id,1]));
+  const prize=ladder(s,nest,user).now;
+  assert.equal(prize.state,'gift');assert.equal(prize.id,s.ids[7]);assert.ok(!mayBuy(prize.id,nest,user));
+  assert.ok(items[prize.id].comfort>items.hpalace.comfort)
+ }
  // No goal asks for more than the game holds.
  const common=Object.values(items).filter(q=>q.level).length,most={kinds:common,stars:jobs.length*3,full:jobs.length,gleam:common,skins:walls.length+floors.length+openings.length,hero:50,pets:eggs.length,fish:species.length,garden:Infinity,guard:guardLevels.length};
  for(const s of sets)for(const q of s.steps)assert.ok(q.need<=most[q.goal],s.name+' '+q.goal);
@@ -184,7 +193,7 @@ test('Rare collections open one piece at a time, each at a harder goal',()=>{
   const past={};for(const q of s.steps){assert.ok(q.need>(past[q.goal]||0),s.name+' '+q.goal);past[q.goal]=q.need}
   assert.ok(items[s.ids[7]].comfort>=Math.max(...s.ids.map(id=>items[id].comfort)),s.name)
  }
- const [first,,,,,,,,,last]=sets,state={...own(),level:1},user=profile();state.own={...state.own};
+ const first=sets[0],last=sets.at(-1),state={...own(),level:1},user=profile();state.own={...state.own};
  assert.deepEqual(openNow(state,user),[]);
  state.level=first.level;let l=ladder(first,state,user);
  assert.deepEqual(l.list.map(q=>q.state),['next',...Array(7).fill('shut')]);assert.ok(l.now.at>0&&l.now.at<l.now.need);

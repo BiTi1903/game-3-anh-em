@@ -211,7 +211,7 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
 }
 .filmArt{position:relative;align-self:stretch;justify-self:stretch;container-type:size;pointer-events:none}
 .starStage{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(144vw,75dvh);width:min(144cqw,90cqh);aspect-ratio:1;
- background:radial-gradient(closest-side at 50% 32%,#fff8bf 0%,#fbccff 7%,#955cff94 29%,transparent 85%)}
+ background:radial-gradient(closest-side at 50% 32%,#fff 0%,#e5deff 6%,#9362ff80 29%,transparent 85%)}
 .starStage :is(i,img){position:absolute;aspect-ratio:1;pointer-events:none}
 .starStage .orbit{left:10%;width:80%;top:-12%;background:url(app/zodiac.svg) center/contain no-repeat}
 .starStage .compass{left:38%;width:24%;top:16%;background:url(app/north-star.svg) center/contain no-repeat}

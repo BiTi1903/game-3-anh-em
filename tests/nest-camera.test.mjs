@@ -104,3 +104,32 @@ test('No wall, wardrobe or tree comes between the camera and the player',()=>{
 test('A value comes to rest without going too far',()=>{
  for(const dt of [1/120,1/30,1/12]){let v=0,s=0,top=0;for(let t=0;t<4;t+=dt){[v,s]=damp(v,1,s,.42,2,dt);top=Math.max(top,v)}near(v,1,.002);assert.ok(top<1.01,dt+' '+top)}
 });
+
+test('A decoration is centred above the drawer and the street fits at maximum zoom out',()=>{
+ for(const [w,h] of [[390,844],[844,390]]){
+  const lots={x:[-74,62],z:[-23,28]},inset={top:58,right:w>h?298:0,bottom:w>h?0:182,left:w>h?84:0};
+  let wide=false;
+  const {cam,seen,camera}=rig({w,h,street:()=>wide?lots:null});
+  const ox=(inset.right-inset.left)/2,oy=(inset.bottom-inset.top)/2;
+  cam.resize(w,h,ox,oy,inset);
+  const check=(x,y,z)=>{
+   const p=seen(x,y,z);
+   assert.ok(p.x>inset.left&&p.y>inset.top&&p.x<w-inset.right&&p.y<h-inset.bottom,JSON.stringify(p));
+   assert.ok(new T.Vector3(x,y,z).project(camera).z<1)
+  };
+  for(const [id,height,r] of [['zxtemple',4.45,90],['mirrorbath',.8,180]]){
+   const it={id,r,x:-3,y:id==='mirrorbath'?1.15:0,z:2,s:100};
+   cam.framePiece(it,3,w,h,inset);cam.settle(Infinity);
+   const mid=seen(-3,3+it.y+height/2,2);
+   near(mid.x,w/2-ox,.1);near(mid.y,h/2-oy,.1);
+   if(id==='zxtemple')for(const dx of [-2.1,2.1])for(const dz of [-2.1,2.1])for(const dy of [0,4.45])check(-3+dx,3+dy,2+dz);
+   else near(Math.cos(cam.goal.yaw),-1,.001)
+  }
+  wide=true;
+  for(const yaw of [0,.62,Math.PI/2]){
+   Object.assign(cam.goal,{x:4,y:.6,z:2,pitch:.89,dist:12,yaw});
+   const m={x:w/2,y:h/2};cam.drag(m,m,{scale:100});cam.settle(Infinity);
+   for(const x of lots.x)for(const z of lots.z)for(const y of [0,11])check(x,y,z)
+  }
+ }
+});

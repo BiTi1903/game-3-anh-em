@@ -67,22 +67,23 @@ public final class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(22,141,237));
+        web.setBackgroundColor(Color.rgb(33,27,77));
         root.addView(web);
         notice = new LinearLayout(this);
         notice.setGravity(Gravity.CENTER);
         notice.setOrientation(LinearLayout.VERTICAL);
-        notice.setBackgroundColor(Color.rgb(16,65,117));
+        // The standalone build has no generated R class and ships under several package names.
+        notice.setBackgroundResource(getResources().getIdentifier("dawn", "drawable", getPackageName()));
         notice.setClickable(true);
         ImageView logo = new ImageView(this);
-        logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-        int side = Math.round(98 * getResources().getDisplayMetrics().density);
+        logo.setImageResource(getResources().getIdentifier("star_gate", "drawable", getPackageName()));
+        int side = Math.round(156 * getResources().getDisplayMetrics().density);
         notice.addView(logo, side, side);
         status = new TextView(this);
         status.setTextColor(Color.WHITE);
         status.setGravity(Gravity.CENTER);
         status.setTextSize(18);
-        status.setPadding(30,30,30,25);
+        status.setPadding(30,0,30,25);
         notice.addView(status);
         retry = new Button(this);
         retry.setText("Thử lại");

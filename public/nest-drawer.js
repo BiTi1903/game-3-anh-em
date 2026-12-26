@@ -1,16 +1,17 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
 import {items,levels} from './nest-data.js';
+import {lotOf,storey} from './nest-rules.js';
 import {ladders} from './nest-ladder.js';
 import * as view from './nest-view.js';
 import {icon,money} from './nest-view.js';
 import {demoOf} from './nest-acts.js';
 import {kindOf,units} from './nest-price.js';
 
-const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['erase','Xóa'],['roof','Mái'],['ground','Đất']];
+const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
  const {ui,user,box,find,scope,mine,free,room,seen,loose,isShelf,floorKey,gain,effects,rareNow,fill,layout}=app;
  let recent=[];
- const kit=()=>free()?tools.slice(0,5):tools;
+ const kit=()=>free()?tools.filter(([k])=>k!=='roof'&&k!=='ground'):tools;
  function drawer(){
   const el=find('.nsDrawer');if(!el||!ui.home)return;
   let html='',kind='';const list=(key,inner)=>'<div class="nsList" data-row="'+key+'">'+inner+'</div>';
@@ -21,11 +22,21 @@ export function nestDrawer(app){
    kind='deco:'+ui.tab;const all=view.listOf(ui.tab,{...s,job:ui.ctx.job,ask:ui.ask});
    html=view.tabRow(ui.tabs,ui.tab,'Loại đồ',rareNow()?'bau':'')+list(kind,ui.tab==='bau'?view.treasury(ladders(ui.state,user)):isShelf(ui.tab)?view.fineShelf(all,{...s,coin:ui.coin}):all.length?'<div class="nsCards">'+all.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(ui.tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
   }else if(ui.mode==='build'){
-   kind='build:'+ui.tool;const key={door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground,}[ui.tool]||'',chosen=ui.want||key,say='<p class="nsNote">'+view.hintOf(ui.tool,ui.mouse)+'</p>';
-   html=view.toolGrid(kit(),ui.tool)+(ui.tool==='erase'?view.eraser(view.hintOf(ui.tool,ui.mouse),ui.past.length):list(kind,say+
-    (ui.tool==='door'?view.parts('o',{...s,chosen}):ui.tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',{...s,chosen}):ui.tool==='ground'?view.swatches('g',{...s,chosen}):
-     ui.tool==='wall'?'':view.swatches('f',{...s,chosen:floorKey(),owned:true}))))+
-    (['door','roof','ground'].includes(ui.tool)?view.buyBar(ui.state,chosen,user,free(),ui.trial):'')
+   const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
+   kind='build:'+tool;
+   html=view.toolGrid(kit(),tool);
+   if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
+   else if(tool==='room'||tool==='tile'){
+    const floor=floorKey();
+    html+=view.floorPicker(floor,ui.samples,view.hintOf(tool,ui.mouse));
+    if(ui.samples)html+=list(kind,view.swatches('f',{...s,chosen:floor,owned:true}))
+   }else if(tool==='wall')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>';
+   else{
+    const options={...s,chosen};
+    const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);
+    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial);
+    html+=list(kind,(tool==='door'&&!buy?'<p class="nsNote">'+view.hintOf(tool,ui.mouse)+'</p>':'')+choices)+buy
+   }
   }else if(ui.mode==='paint'){
    const k=ui.tab==='f'?'f':'w';kind='paint:'+k;
    html=view.paintTabs(k,scope[k])+list(kind,view.swatches(k,{...s,chosen:ui.skin[k]}))+view.buyBar(ui.state,ui.skin[k],user,free(),ui.trial)
@@ -35,5 +46,29 @@ export function nestDrawer(app){
  // The shelves of the shop, with the last two used right behind Kho báu.
  const shelve=()=>{ui.tabs=view.tabsOf(ui.ctx.kind,ui.ctx.job,recent)};
  function openTab(k){ui.tab=k;ui.ask='';if(!['kho','bau','can'].includes(k)&&!(isShelf(k)&&mine()))recent=[k,...recent.filter(q=>q!==k)].slice(0,2)}
- return {kit,drawer,shelve,openTab};
+ // Look at the room the player has actually furnished. Never change floors
+ // or move a piece to make the category match.
+ function visitShelf(tab){
+  const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
+  if(['kho','bau','can'].includes(tab))return;
+  const outdoor=['canh','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
+   (tab[0]==='@'?items[it.id].style===tab.slice(1):items[it.id].cat===tab));
+  const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);
+  let spot=match.sort((a,b)=>distance(a)-distance(b))[0];
+  if(!spot&&outdoor&&!f){
+   const lot=lotOf(ui.level);
+   spot={x:0,z:lot.d*.31};
+   while(spot.z<lot.d/2-1&&area.at(spot.x,spot.z)?.inside)spot.z++
+  }
+  if(!spot){
+   const room=area.list.filter(r=>r.inside).sort((a,b)=>b.cells.length-a.cells.length)[0];
+   if(!room)return;
+   const cells=room.cells,mid=i=>cells.reduce((n,c)=>n+c[i]+.5,0)/cells.length;
+   const x=mid(0),z=mid(1),d=c=>Math.hypot(c[0]+.5-x,c[1]+.5-z);
+   const [a,b]=cells.reduce((m,c)=>d(c)<d(m)?c:m);spot={x:a+.5,z:b+.5}
+  }
+  scene.set({out:false});
+  scene.frameAll({x:spot.x,z:spot.z,y:f*storey+.65,pitch:.88,dist:outdoor?14:11})
+ }
+ return {kit,drawer,shelve,openTab,visitShelf};
 }

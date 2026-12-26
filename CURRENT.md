@@ -5,6 +5,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 Đối chiếu tới commit `8846edc`.
 
 ## Đang chạy
+- Tổ Ấm thêm định vị, thu nhỏ đến các nhà đang thấy, tự căn đồ khi trang trí, chia chỗ theo từng món, năm hiệu ứng Tele và hai bộ Kho báu. Khi qua cầu, khách đi cùng xuống xe ở nhà hiện tại.
 
 - Tổ Ấm có ba góc nhìn. Chat giữ nguyên camera. Đổi công cụ giữ giờ và thời tiết. Bạn bè có Tele và cửa hàng hiệu ứng. Xe có thể sang nhà bên qua cầu ghép từ hai nửa do từng chủ nhà chọn.
 - Tổ Ấm chỉ có một Pet đang trang bị đi theo. Tháo Pet hoặc cho nghỉ thì đi một mình. Mặt trời, trăng và cầu vồng theo vị trí trong cảnh 3D.
@@ -15,6 +16,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
+- Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 
 Không có việc nào dở dang.
 

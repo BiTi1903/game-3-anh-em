@@ -1,0 +1,14 @@
+<!-- Keep the emblem inside Android 12's circular splash mask. The surrounding sky is transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp" android:height="192dp" android:viewportWidth="192" android:viewportHeight="192">
+    <path android:fillColor="#104DEBFF" android:pathData="M96,29a67,67 0,1 0,0 134a67,67 0,1 0,0 -134"/>
+    <path android:strokeColor="#70FFF0CC" android:strokeWidth="1" android:pathData="M96,37a59,59 0,1 0,0 118a59,59 0,1 0,0 -118"/>
+    <path android:fillColor="#302A77" android:strokeColor="#FFCF59" android:strokeWidth="5" android:pathData="M96,45a51,51 0,1 0,0 102a51,51 0,1 0,0 -102"/>
+    <path android:fillColor="#1B85CB" android:strokeColor="#FFF0B1" android:strokeWidth="1.4" android:pathData="M96,53a43,43 0,1 0,0 86a43,43 0,1 0,0 -86"/>
+    <path android:fillColor="#50F2FF" android:pathData="M55,96Q69,63 108,60Q89,76 79,101Z M137,96Q123,129 84,132Q103,116 113,91Z"/>
+    <path android:fillColor="#FFCA4D" android:strokeColor="#FFF5BA" android:strokeWidth="2.4"
+        android:pathData="M96,41Q101,87 141,96Q101,105 96,151Q91,105 51,96Q91,87 96,41Z"/>
+    <path android:fillColor="#FFF4C0" android:pathData="M96,46L96,96L54,96Q91,85 96,46 M96,146L96,96L138,96Q101,107 96,146"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M96,73Q99,91 111,96Q99,101 96,119Q93,101 81,96Q93,91 96,73Z"/>
+    <path android:fillColor="#FFF7CC" android:pathData="M53,45Q54,56 62,58Q54,60 53,71Q52,60 44,58Q52,56 53,45Z M141,122Q142,132 150,134Q142,136 141,146Q140,136 132,134Q140,132 141,122Z M124,63L126,70L131,72L126,74L124,81L122,74L117,72L122,70Z M69,111L71,116L75,117L71,119L69,124L67,119L63,117L67,116Z"/>
+</vector>

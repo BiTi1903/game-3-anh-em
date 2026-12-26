@@ -1,5 +1,6 @@
 import {items} from './nest-data.js';
 import {footprint} from './nest-rules.js';
+import {capacity,available} from './nest-seats.js';
 import {canRide,canAct,verbOf,rides} from './nest-play.js';
 import {canCast} from './nest-spells.js';
 import {icon} from './nest-view.js';
@@ -11,7 +12,7 @@ export const outingHTML='<button class="nsNear" data-out="use" hidden></button><
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,cast}){
  const near=box.querySelector('.nsNear'),panel=box.querySelector('.nsRide'),pressed=new Set();
- let offer=null,looked=0,pull=null,view=null,leaving=false,afoot=false,finger=null;
+ let offer=null,lastOffer='',looked=0,pull=null,view=null,leaving=false,afoot=false,finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
  const walking=()=>!on()&&free()&&!!scene.hero;
  // How far the player stands from the edge of a piece.
@@ -20,20 +21,28 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   const h=scene.hero;let best=null,far=1.3;
   if(h&&!h.rest&&!on()&&free())for(const it of home().items){
    if(it.f!==h.f||!canRide(it.id)&&!canAct(it.id)&&!canCast(it.id))continue;
-   const d=gap(it,h);if(d<far){far=d;best=it}
+   const lift=canRide(it.id)&&scene.crowd.lift(it);
+   const d=lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h);if(d<far){far=d;best=it}
   }
   // Nothing to play with here, but perhaps a bridge.
   if(!best&&h&&(!on()||riding())&&free())best=scene.bridgeNear();
-  if(best===offer&&near.hidden===!best)return;offer=best;near.hidden=!best;
+  const mask=best&&!best.side?scene.crowd.occupied(best):0;
+  if(best===offer&&near.hidden===!best&&lastOffer===mask)return;
+  lastOffer=mask;offer=best;near.hidden=!best;near.disabled=false;
   if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
-  else if(best)near.innerHTML=icon(canRide(best.id)?'wheel':canCast(best.id)?'star':'play')+'<span><b>'+verbOf(best.id)+'</b><small>'+items[best.id].name+'</small></span>'
+  else if(best){
+   const id=best.id,n=capacity(id),full=available(id,mask)<0;
+   near.disabled=full;
+   const verb=full?'Đang có người':canRide(id)&&mask?'Đi cùng':verbOf(id);
+   near.innerHTML=icon(canRide(id)?'wheel':canCast(id)?'star':'play')+'<span><b>'+verb+'</b><small>'+items[id].name+(n>1?' · '+n+' chỗ':'')+'</small></span>'
+  }
  }
  function show(){
   const q=scene.playing,stick=says=>'<div class="nsStick" role="application" tabindex="0" aria-label="'+says+' Kéo về hướng muốn đi, hoặc dùng phím mũi tên."><i></i></div>';
   pull=null;finger=null;panel.hidden=!q&&!afoot;box.classList.toggle('riding',!!q);box.classList.toggle('afoot',!q&&afoot);panel.dataset.kind=q?.kind||'walk';
   if(!q){panel.innerHTML=afoot?stick('Cần đi.'):'';return}
   panel.innerHTML=(q.kind==='ride'?stick('Cần lái.'):'')+
-   '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':'Thôi chơi')+'</span></button></div>'
+   '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>'
  }
  function use(it){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
@@ -47,7 +56,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  }
  function off(){
   if(!on()||leaving||scene.crossing)return;leaving=true;pull=null;pressed.clear();tone('back');
-  if(rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
+  if(riding()&&rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old)parked(old);looked=0})
  }
  // Back on foot, with the view the player had. Another camera since then starts afresh.

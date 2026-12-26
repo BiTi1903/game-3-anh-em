@@ -1,0 +1,6 @@
+<resources>
+ <style name="Anh3Theme" parent="Anh3Base">
+  <item name="android:windowSplashScreenBackground">#211B4D</item>
+  <item name="android:windowSplashScreenAnimatedIcon">@drawable/star_gate</item>
+ </style>
+</resources>

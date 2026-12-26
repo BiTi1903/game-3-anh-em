@@ -1,3 +1,4 @@
+import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
@@ -35,7 +36,7 @@ export async function openNest(request,env){
 const homeId=/^[0-9a-f]{10}$/,itemId=/^\w{1,20}$/;
 // How somebody stands: the kind, the floor, and then only numbers.
 const validPose=p=>Array.isArray(p)&&p.length>=6&&p.length<=36&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)&&[0,1,2,3].includes(p[0])&&Math.abs(p[2])<80&&Math.abs(p[3])<80&&Math.abs(p[4])<80;
-const validItem=q=>Array.isArray(q)&&q.length===5&&typeof q[0]==='string'&&itemId.test(q[0])&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
+const validItem=q=>Array.isArray(q)&&typeof q[0]==='string'&&itemId.test(q[0])&&(q.length===5||q.length===6&&Number.isInteger(q[5])&&q[5]>=0&&q[5]<capacity(q[0]))&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
 export class NestStreet{
  constructor(ctx){
   this.ctx=ctx;this.known=new Map();this.rates=new Map();this.swept=0;
@@ -97,14 +98,26 @@ export class NestStreet{
   }
   const next={...me};
   if(d.p!==undefined){if(!validPose(d.p)||d.it&&!validItem(d.it))return;next.p=d.p;next.it=d.it||null}
+  // Resolve simultaneous taps here before publishing either conflicting pose.
+  // Occupancy lives only as long as this connection's current pose.
+  if(d.at!==undefined){
+   const real=v=>v===''?me.id:typeof v==='string'&&homeId.test(v)?v:null;
+   next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,3).map(real).filter(Boolean):[];
+   if(!d.p)next.it=null
+  }
+  if(next.at&&next.it?.length===6){
+   const [id,,,x,z,seat]=next.it;
+   let mask=0;
+   for(const q of all)if(q.ws!==ws&&q.who.at===next.at)mask|=occupied(q.who.it,q.who.p?.[1],id,x,z,next.p[1]);
+   const free=available(id,mask,seat);
+   if(free!==seat){this.send(ws,{seat:free,it:next.it,f:next.p[1]});return}
+  }
   if(d.at===undefined){
    if(!next.p)return;
    this.keep(ws,next);
    for(const q of all)if(q.ws!==ws&&sees(q.who,next.at))this.send(q.ws,{id:next.id,p:next.p,it:next.it||undefined});
    return
   }
-  const real=v=>v===''?me.id:typeof v==='string'&&homeId.test(v)?v:null;
-  next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,3).map(real).filter(Boolean):[];
   this.keep(ws,next);
   for(const q of all)if(q.ws!==ws){
    this.tell(q.ws,q.who,me,q.who,next);

@@ -2,13 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn
+## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn (PR 94)
 
 - Trong Tổ Ấm, nút chat mở kênh **Tổ Ấm** riêng, chung cho mọi người đang ở Tổ Ấm. Tin ở đó không hiện ở sảnh, tin sảnh không bật lên trong nhà. Số chưa đọc, bản nháp và tin cũ của hai kênh cũng riêng.
 - Thẻ **Sảnh** vẫn nằm cạnh để xem hoặc nhắn khi cần. Lời mời vào phòng vẫn tới như trước. Đang có phòng thì có thêm thẻ **Phòng**.
 - Tổ Ấm: đang dạo chơi mà bấm nút tầng còn trống thì vào thẳng Xây nhà ở tầng đó, có sẵn dụng cụ Phòng. Trước đó chỉ báo chưa có sàn. Đặt đồ lên tầng trống cũng nhắc vẽ phòng trước.
 - Máy chủ thêm bảng D1 `nest_chat` (`drizzle/0013_nest_chat.sql`), giữ tin 12 giờ, không đổi bảng cũ.
 - Đã kiểm tra bằng hai người chơi giả với mã máy chủ thật trong bộ nhớ, ở 390×844 và 844×390, ba thẻ ở 320×568 và 568×320. Chưa thử trên điện thoại thật.
+## 26/12/2026 · Góc nhìn, đồ tương tác, Kho báu và Tele (đẩy thẳng main, không qua PR)
+
+- Tổng quát thu nhỏ xem được các nhà đã tải và có nút quay lại nhân vật. Trang trí căn theo món, mở đúng khu vực, giữ góc rộng khi nối rào và tránh vật chắn. Xây nhà gọn bảng mẫu và góc nhìn.
+- Chọn vị trí theo mô hình và kích thước, có kiểm tra chỗ cùng nhà, tầng, món và vị trí khi bấm đồng thời. Tách đệm giường tầng, chỗ ngồi, ghế lái và khách đi cùng. Sửa xích đu, cầu trượt, bập bênh, mâm xoay, bổ sung hoạt động phòng tắm và tách đường bơi.
+- Liên Hoa Lưu Ly và Đền Tinh Tú có 16 mẫu mới, gồm hai quà đủ bộ. Năm hiệu ứng Tele mới, sửa trục sáng, vòng hoàng đạo màu trắng trong. Nền mở ứng dụng Android và biểu tượng vector mới ở mã nguồn.
+- Đã thử bằng hồ sơ cục bộ, mô phỏng nhiều kết nối, kiểm tra giao diện dọc và ngang, lint và build GitHub. Chưa thử hết mọi phối cảnh, cỡ đồ, số người trên điện thoại thật và đường truyền di động. Chỉ kiểm tra bản Android ký thử, giữ APK phát hành 3.5.1.
 
 ## 27/12/2026 · Nút thoát các trò, hàng nút Bếp và nút gần cầu (PR 93)
 
