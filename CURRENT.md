@@ -15,7 +15,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
 | Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn CSS ba đảo. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác.  |
-| Tổ Ấm: đồ đặc biệt để cày và mua | `nest-data.js` và các bảng món | |
 
 ## Lỗi và giới hạn đã biết
 
@@ -44,6 +43,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.
 - Tổ Ấm: mặt trời, trăng sao, đom đóm và nét riêng của bốn mùa, Góc bốn mùa nhặt mỗi ngày, hướng dẫn mới năm chặng có hình.
 - Tổ Ấm: người và Pet hết bị đen, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem.
 - PR 69: giao diện mới cho bản đồ và chọn đội Vườn Hộ Vệ, không đổi luật.

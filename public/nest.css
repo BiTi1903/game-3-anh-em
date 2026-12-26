@@ -318,6 +318,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* A panel narrower than its words keeps the pictures out of the tabs. */
 @container (orientation:landscape) and (max-width:720px){.nsShelf>button span{display:none}#tableGames .nest .nsPaint button .nsIcon{display:none}#tableGames .nest .nsPaint button{padding-inline:9px}#tableGames .nest .nsActs button{font-size:14px;gap:4px}#tableGames .nest .nsActs .nsIcon{display:none}#tableGames .nest .nsActs .nsGold svg{display:block}}
 @container (max-width:350px){.nsShelf>button span{display:none}}
+@container (max-width:360px){.nsPays small{display:none}}
 @container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsPays button{gap:6px;padding:5px 8px}.nsPays small{display:none}.nsPays svg{width:22px;height:22px}#tableGames .nest .nsTools [data-tool=loose]{display:none}.nsMid .nsLoose{display:flex!important;width:100%;margin-top:5px}#tableGames .nest .nsLoose[aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
  .nsScope{grid-auto-columns:max-content;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 6px}#tableGames .nest .nsScope button{padding-inline:9px;white-space:nowrap}
  #tableGames .nest .nsPaint button{min-height:44px}

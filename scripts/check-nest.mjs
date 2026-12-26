@@ -206,7 +206,10 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  // On a walk the button beside it opens the crown, and so does a finger.
  await press(p,'[data-mode=walk]');await still(p);await press(p,'[data-do=out]').catch(()=>{});await press(p,'[data-do=out]').catch(()=>{});
  for(let i=0;i<6;i++){await p.mouse.move(width/2,height*.45);await p.mouse.wheel(0,60)}await still(p);
- await p.touchscreen.tap(...await at(p,0,.4,3.4));await p.waitForFunction(()=>/vương miện/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''),undefined,{timeout:12000});
+ // The rock may lie under the edge of a low screen: walk closer until it can be touched.
+ if(await p.locator('.nsVisitor').isVisible())await press(p,'.nsVisitor');
+ for(let i=0;i<4;i++){const [u,v]=await at(p,0,.4,3.4);if(v<height*.75){await p.touchscreen.tap(u,v);break}await p.touchscreen.tap(u,height*.72);await still(p)}
+ await p.waitForFunction(()=>/vương miện/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''),undefined,{timeout:12000});
  await press(p,'.nsNear');await p.waitForTimeout(700);await snap(p,'touch-'+width);assert.deepEqual(await faults(p),[]);
  // What is missing leads to the page that says how to earn it.
  await press(p,'.nsPurse');assert.match(await p.locator('.nsSheet').innerText(),/Nhiệm vụ hằng ngày/);await press(p,'[data-away=quests]');await p.waitForSelector('.missionList, .quests, #modal[open]')
