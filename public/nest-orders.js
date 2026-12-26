@@ -1,4 +1,4 @@
-import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay,tintNames} from './nest-data.js';
+import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js';
 import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js';
 import {everyday,ranks,orderOpen,reach} from './nest-vip.js';
 import {placeOf} from './nest-ladder.js';
@@ -82,10 +82,8 @@ export const wishes={
  paper:{unit:'%',say:r=>'Dán giấy '+names(walls,r.ids)+' lên '+r.n+'% tường trong nhà',chip:r=>'Tường '+names(walls,r.ids.slice(0,1)),have:(r,s)=>{const all=s.sides();return share(all.filter(id=>r.ids.includes(id)).length,all.length)}},
  floor:{unit:'%',say:r=>'Lát '+names(floors,r.ids)+' lên '+r.n+'% sàn trong nhà',chip:r=>'Sàn '+names(floors,r.ids.slice(0,1)),have:(r,s)=>{const all=s.cells();return share(all.filter(c=>r.ids.includes(s.home.floors[c.f].tiles.get((c.x+40)*100+c.z+40).id)).length,all.length)}},
  rooms:{say:r=>'Đủ '+roomList(r.list)+', mỗi phòng có tường kín và cửa riêng',chip:()=>'Phòng riêng',have:(r,s)=>matched(s,r.list)},
- hues:{say:r=>'Sơn đồ đạc đủ '+r.n+' màu khác nhau',chip:()=>'Màu sơn',have:(r,s)=>new Set(s.home.items.map(it=>it.c%16).filter(Boolean)).size},
- tint:{say:r=>'Sơn '+r.n+' món màu '+r.name,chip:r=>'Màu '+low(tintNames[r.ids.at(-1)]),have:(r,s)=>s.home.items.filter(it=>r.ids.includes(it.c%16)).length},
  cosy:{unit:'điểm',say:r=>'Đạt '+money(r.n)+' điểm ấm cúng',chip:()=>'Ấm cúng',have:(r,s)=>{const seen={};let n=0;for(const it of s.home.items){n+=items[it.id].comfort*(seen[it.id]?cosy.repeat/100:1);seen[it.id]=1}return Math.round(n)}},
- mix:{say:r=>'Có '+r.n+' phong cách, mỗi phong cách từ '+r.each+' món',chip:()=>'Phong cách',have:(r,s)=>{const n={};for(const it of s.home.items){const k=items[it.id].style;n[k]=(n[k]||0)+1}return Object.keys(styles).filter(k=>n[k]>=r.each).length}}
+ mix:{say:r=>r.each>1?'Có '+r.n+' phong cách, mỗi phong cách từ '+r.each+' món':'Bày đồ của '+r.n+' phong cách khác nhau',chip:()=>'Phong cách',have:(r,s)=>{const n={};for(const it of s.home.items){const k=items[it.id].style;n[k]=(n[k]||0)+1}return Object.keys(styles).filter(k=>n[k]>=r.each).length}}
 };
 
 // Where a needed piece counts. An everyday guest has one room: only what stands

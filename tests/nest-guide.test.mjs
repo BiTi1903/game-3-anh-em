@@ -59,7 +59,7 @@ test('A step ends when the player has done it',()=>{
  assert.ok(step('Dùng đồ trong nhà').done({...now,using:true},now));assert.ok(step('Dùng đồ trong nhà').done({...now,changes:1},now));
  const cam=step('Đổi góc nhìn');assert.ok(!cam.done({...now,cams:1},now));assert.ok(!cam.done({...now,cams:2},now));assert.ok(cam.done({...now,cams:3},now));assert.notEqual(cam.say({...now,cams:1},now),cam.say(now,now));
  assert.ok(step('Dời đồ đã có').done({...now,ghost:false},now));assert.ok(!step('Dời đồ đã có').done(now,now));assert.ok(step('Xem thử màu').done({...now,trial:true},now));
- const buy=step('Xoay, đổi màu, mua');assert.ok(!buy.done(now,now));assert.ok(buy.done({...now,ghost:false},now));assert.ok(buy.done({...now,held:false},now));
+ const buy=step('Xoay rồi mua');assert.ok(!buy.done(now,now));assert.ok(buy.done({...now,ghost:false},now));assert.ok(buy.done({...now,held:false},now));
  // A piece from the store room is not for sale: only putting it down counts.
  const own={...now,ghost:false};assert.ok(!buy.done(own,own));
  // The pay in the words is the pay of the game.

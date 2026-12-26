@@ -5,17 +5,14 @@ import {inRoom,lent} from './nest-orders.js';
 import {isPrize,mayBuy,placeOf} from './nest-ladder.js';
 import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js';
 import * as view from './nest-view.js';
-import {demoOf,soundOf} from './nest-acts.js';
-import {extend,hinge,isRow,swing} from './nest-rows.js';
-import {spells} from './nest-spells.js';
+import {extend,isRow,swing} from './nest-rows.js';
 
 export function nestHeld(app){
- const {ui,user,tone,toast,box,find,mine,free,room,loose,keep,remember,done,pay,bar,side,hint,drawer,untry}=app;
+ const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
  function hold(it,isNew=false,focus=true){
   if(ui.held===it)return;
   drop();ui.held=it;ui.ghost=isNew;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
   // A long press starts a drag. The camera must not move the object under that finger.
-  if(isNew&&['lamp','cast'].includes(demoOf(it.id)))show();
   drawer();if(focus)near();side()
  }
  const unchanged=()=>ui.closeUp&&Object.entries(ui.closeUp.to).every(([k,v])=>ui.scene.goal[k]===v);
@@ -43,7 +40,7 @@ export function nestHeld(app){
  // Let go. A piece that was never paid for goes back to the shop.
  function drop(){
   if(untry()){ui.want='';drawer()}
-  if(!ui.held)return;quiet();endShow();
+  if(!ui.held)return;quiet();
   const it=ui.held,paid=!ui.ghost;let lost=false;ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   if(!paid||trouble(ui.home,it,ui.level)){
    if(paid&&ui.wasAt&&!trouble(ui.home,Object.assign(it,ui.wasAt),ui.level))ui.scene.touch(it);
@@ -79,19 +76,6 @@ export function nestHeld(app){
  }
  // Why the piece in hand cannot be bought yet: a home level or a collection.
  const shutBy=id=>{const at=placeOf(id);return mayBuy(id,ui.state,user)?null:at?{set:at.set.id,name:at.set.name}:{level:items[id].level}};
- function show(){
-  const kind=demoOf(ui.held.id);endShow();
-  if(kind==='lamp'){ui.demo={kind,air:ui.scene.air};ui.scene.setAir({...ui.scene.air,hour:'toi',sky:'nang'});ui.scene.lit(true);return}
-  // A piece that answers a touch does so at once, a shining one in the dark.
-  if(kind==='cast'){if(items[ui.held.id].lamp){ui.demo={kind:'lamp',air:ui.scene.air};ui.scene.setAir({...ui.scene.air,hour:'toi',sky:'nang'});ui.scene.lit(true)}const it=ui.held;ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound),true);return}
-  if(kind==='sound'){tone(soundOf(ui.held.id));return}
-  // Somebody comes in and tries it.
-  ui.scene.enter({hero:user.hero,look:user.look||[]});Object.assign(ui.scene.hero,{f:ui.held.f,x:ui.held.x,z:ui.held.z});kind==='ride'||kind==='play'?ui.scene.try(ui.held):ui.scene.rest(ui.held);ui.scene.live(true,false);ui.demo={kind};tone('dress')
- }
- function endShow(){
-  if(!ui.demo)return;const {kind,air}=ui.demo;ui.demo=null;
-  if(kind==='lamp'){ui.scene.lit(false);ui.scene.setAir(air)}else{ui.scene.leave();ui.scene.live(false,false)}
- }
  function buyHeld(){
   const q=items[ui.held.id];if(shutBy(ui.held.id))return;
   if(ui.home.items.length>room()){toast('Nhà đã đầy. Nâng cấp nhà để đặt thêm.');return}
@@ -109,52 +93,30 @@ export function nestHeld(app){
   ui.scene.refresh('items');hold(it);if(!borrow&&stock<1){ui.scene.cheer(it,'buy');ui.told=it.n}tone('buy');after(it);if(!borrow)keep(true);bar();Object.assign(ui.scene.goal,{x:it.x,z:it.z});drawer()
  }
  function stow(it){
-  const riders=ridersOf(ui.home,it);quiet();endShow();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
+  const riders=ridersOf(ui.home,it);quiet();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
  }
- function change(fn,quiet){
-  const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;if(ui.demo?.kind!=='lamp')endShow();fn(it);
-  const q=items[it.id];
-  // A lamp keeps to the ceiling unless its height is what changes.
-  if(q.kind==='c'&&!loose()&&was.s!==it.s)onCeiling(it);
-  if(q.kind==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
+ function change(fn){
+  const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;fn(it);
+  if(items[it.id].kind==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
   carry(riders,was,it);for(const o of riders)ui.scene.touch(o);ui.scene.touch(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);
-  if(!quiet)after(it)
+  after(it)
  }
  function handTool(k){
   const it=ui.held;if(!it)return;ui.told=0;
   if(k==='done'){drop();tone('pan:place');return}
   if(k==='drop'){drop();tone('back');return}
   if(k==='store'){stow(it);return}
-  if(k==='demo'){ui.demo?endShow():show();if(ui.demo)tone('tab',2);drawer();return}
-  if(k==='loose'){ui.state.look.loose=!loose();if(mine())keep();else remember();tone('tab',loose()?3:0);hint(loose()?'loose':'held');drawer();return}
   // A fence turns around the post it shares with its neighbour.
-  if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,loose()?15:45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
+  if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
   if(k==='link'){link();return}
-  if(k==='turn'&&loose()&&it.id!=='stairs'){change(o=>{o.r=(Math.round(o.r/15)*15+15)%360});tone('adjust',it.r/12);drawer();return}
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
-  if(k==='copy'){const {c,s,r}=it,id=it.id;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)){change(o=>{o.c=c;o.s=s;if(items[id].kind!=='w')o.r=r});drawer()}return}
-  ui.panel=ui.panel===k?'':k;tone('tab',1);drawer();if(ui.panel==='size'||ui.panel==='color')near(true)
+  if(k==='copy'){const {r,id}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{o.r=r});drawer()}return}
+  ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }
- // A fence keeps its hold on its neighbour while it turns or grows.
- const set=(k,v,quiet)=>change(it=>{if(isRow(it)&&(k==='r'||k==='s'))hinge(ui.home,it,o=>{o[k]=v});else it[k]=k==='y'?v/100:v},quiet);
- // One step of what the slider turns. A turn goes round, the others end.
- function turnKnob(k,by){
-  const {min,max,at}=view.knobs(ui.held,loose())[k],v=k==='r'?(Math.round(at/5)*5+by*5+360)%360:Math.min(max,Math.max(min,at+by*5));
-  set(k,v)
- }
- // A finger that slides past a right angle is caught by it. Keys and the two
- // buttons still reach every step.
- let sliding=false;
- box.addEventListener('pointerdown',e=>{sliding=!!e.target.dataset?.slide},true);
- box.addEventListener('keydown',()=>{sliding=false},true);
  box.addEventListener('input',e=>{
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
-  if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding());return}
-  const d=e.target.dataset.slide;if(!d||!ui.held)return;let v=Number(e.target.value);
-  if(sliding&&d==='r'&&Math.abs(v-Math.round(v/90)*90)<=5&&v<355){v=Math.round(v/90)*90;e.target.value=v}
-  set(d,v,true);const text=view.knobText(d,v);e.target.setAttribute('aria-valuetext',text);find('.nsKnobs [aria-pressed=true] b').textContent=text
+  if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
  });
- box.addEventListener('change',e=>{if(e.target.dataset.slide&&ui.held)after(ui.held)});
- return {hold,drop,glow,after,fitHeld,pick,shutBy,endShow,buyHeld,stow,change,handTool,turnKnob};
+ return {hold,drop,glow,after,fitHeld,pick,shutBy,buyHeld,stow,change,handTool};
 }

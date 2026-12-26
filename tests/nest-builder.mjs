@@ -1,7 +1,6 @@
 import {items,openings} from '../public/nest-data.js';
 import {addItem,roomsOf,lotOf,setWall,footprint} from '../public/nest-rules.js';
 import {openSpot,openTop,openWall,onCeiling,trouble,layRoom,headOf} from '../public/nest-hands.js';
-import {hasTint} from '../public/nest-models.js';
 import {jobRoom,judge,lent,levelOf,limitOf} from '../public/nest-orders.js';
 // A builder for the tests. It furnishes a guest's home the way a player does:
 // one piece at a time, only where the game lets it stand, and it keeps what
@@ -82,8 +81,6 @@ export function furnish(job,{seed=1,tries=6000,limit=limitOf(job)}={}){
   up(r){if(!home.items.some(i=>i.id==='stairs')){put('stairs',cellIn(some(inside.filter(q=>!q.f&&!plan.has(q))||inside)));home.items=home.items.filter(o=>!trouble(home,o,level))}put(choose(fits(i=>i.tags.includes(r.kind))),cellIn(some(inside.filter(q=>q.f))))},
   bright(){const at=anywhere();put(choose(fits(i=>i.tags.includes('light')&&(i.kind==='c'||i.kind==='f'&&size(i)<.4))),at)},
   rooms(){const [room,k]=some([...plan]),has=new Set(home.items.filter(o=>o.f===room.f&&areas[o.f].at(o.x,o.z)===room.r).flatMap(o=>items[o.id].tags)),want=roomNeeds[k].find(t=>!has.has(t));if(want)small(choose(fits(i=>i.tags.includes(want)&&(size(i)<3||want==='bed'))),cellIn(room))},
-  hues(){const it=some(home.items.filter(i=>hasTint(i.id)));if(it)it.c=Math.floor(rnd()*15)+1},
-  tint(r){const it=some(home.items.filter(i=>hasTint(i.id)&&!r.ids.includes(i.c%16)));if(it)it.c=some(r.ids);else moves.many()},
   cosy(){const used=new Set(home.items.map(i=>i.id));small(choose(fits(i=>!used.has(i.id)&&i.comfort>16)),rnd()<.35?yard():anywhere())},
   mix(r){const n={};for(const it of home.items)n[items[it.id].style]=(n[items[it.id].style]||0)+1;const s=some(Object.keys(n).filter(k=>n[k]<r.each).sort((a,b)=>n[b]-n[a]).slice(0,3)),used=new Set(home.items.map(i=>i.id));put(choose(fits(i=>i.style===s&&!used.has(i.id)&&(i.kind!=='f'||size(i)<1))),anywhere())},
   same(){const n={};for(const i of home.items)n[i.id]=(n[i.id]||0)+1;const it=some(home.items.filter(i=>n[i.id]===Math.max(...Object.values(n))));home.items=home.items.filter(o=>o!==it)},

@@ -57,7 +57,7 @@ sofal|Sofa góc chữ L|khach|2.5|1.7|.8|780|26|4|f|hien|seat,sofa|q.42
 armchair|Ghế bành|khach|.95|.9|.95|170|8|1|f|moc|seat|q.42
 royalsofa|Trường kỷ nhung|khach|1.9|.85|1.1|1300|34|7|f|sang|seat,sofa|q.45
 cloudsofa|Sofa mây|khach|2|1|.95|900|28|5|f|keo|seat,sofa|q.44
-beanbag|Ghế lười|khach|.9|.9|.7|110|6|1|f|keo|seat|q.36
+beanbag|Ghế lười|khach|.9|.9|.7|110|6|1|f|keo|seat|q.42
 rocker|Ghế bập bênh|khach|.7|1|1.05|190|9|2|f|moc|seat|q.45
 stool|Ghế đôn tròn|khach|.45|.45|.42|45|3|1|f|moc|seat|q.42
 ottoman|Đôn nệm|khach|.7|.5|.4|80|4|1|f|sang|seat|q.4
@@ -433,11 +433,10 @@ table('nest.grounds',{area:'nest',title:'Mặt đất',name:p=>p.name},grounds,s
 // The kinds of finishes a profile can own, by the letter in front of the id.
 export const skins={w:walls,f:floors,r:roofs,o:openings,g:grounds};
 
-// Main colours and woods a player can give any piece. 0 keeps its own colour.
+// Every piece has one look of its own: 0. The others stay for pieces that were
+// painted while Tổ Ấm still had a colour tool, and for homes that came with them.
 export const tints=[null,0xfff0da,0xf7a8b8,0xee7a5f,0xf8cc62,0x9ad7bd,0x3fa39b,0x8cc4ef,0x38557f,0xb8a1e5,0x8a4f7d,0x9ba6b2,0x43474f,0xfbfaf6,0xcf4441,0x55835a];
-export const tintNames=['Màu gốc','Kem','Hồng','San hô','Vàng bơ','Bạc hà','Ngọc','Xanh trời','Xanh đêm','Tím nhạt','Mận','Xám','Than','Trắng','Đỏ','Rêu'];
 export const woods=[null,0xdaa469,0x87583a,0xf0d8b2,0xb8643f,0xf6f1e8,0x3d3431];
-export const woodNames=['Gỗ gốc','Sồi','Óc chó','Bạch dương','Anh đào','Sơn trắng','Mun'];
 
 // A bigger home: the land, its floors and how much it holds. w and d are the
 // land each level began with; the one below makes it wider.

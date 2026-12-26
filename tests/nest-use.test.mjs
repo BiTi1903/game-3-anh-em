@@ -1,0 +1,40 @@
+// What a piece offers whoever stands beside it, the quiet doings at home and all lamps at once.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {items} from '../public/nest-data.js';
+import {addItem,emptyHome} from '../public/nest-rules.js';
+import {cue} from '../public/sound-cues.js';
+import {acts} from '../public/nest-play.js';
+import {chores} from '../public/nest-chores.js';
+import {propNames} from '../public/nest-props.js';
+import {isQuiet,lightsOf,nearestOf,offerOf,switchAll,useOf} from '../public/nest-use.js';
+
+test('Every quiet doing belongs to a piece and has words, a movement, a sound and a prop that exist',()=>{
+ const play=readFileSync(new URL('../public/nest-play.js',import.meta.url),'utf8');
+ assert.ok(Object.keys(chores).length>60);
+ for(const [id,a] of Object.entries(chores)){
+  assert.ok(items[id],id);assert.equal(acts[id],a,id+' has one doing');assert.ok(a.say&&a.say.length<=20,id+' '+a.say);assert.equal(useOf(id),'act',id);
+  if(a.arms)assert.match(play,new RegExp('\\b'+a.arms+'\\b'),id+' '+a.arms);
+  if(a.prop)assert.ok(propNames.includes(a.prop),id+' '+a.prop);
+  if(a.sound)assert.ok(cue(a.sound)?.parts?.length,id+' '+a.sound)
+ }
+});
+test('The button names the use of each piece, and the one the player faces comes first',()=>{
+ const home=emptyHome(),chair=addItem(home,'armchair',{x:0,z:1}),lamp=addItem(home,'lampfloor',{x:.4,z:.8}),stairs=addItem(home,'stairs',{x:4,z:4});
+ assert.deepEqual([useOf('armchair'),useOf('bed2'),useOf('lampfloor'),useOf('stairs'),useOf('rugr')],['sit','lie','lamp','stairs','']);
+ assert.equal(offerOf(lamp,0).say,'Tắt');lamp.off=1;assert.equal(offerOf(lamp,0).say,'Bật');
+ assert.equal(offerOf(stairs,0).say,'Lên tầng 2');assert.equal(offerOf(stairs,1).say,'Xuống tầng 1');
+ assert.ok(offerOf(chair,0,1).full);assert.equal(offerOf(chair,0,1).say,'Đang có người');
+ const gap=(it)=>Math.hypot(it.x,it.z)-.5,me={f:0,x:0,z:0,yaw:0};
+ assert.equal(nearestOf(home.items,me,gap),chair);assert.equal(nearestOf([lamp],me,gap),lamp);assert.equal(nearestOf(home.items,{...me,f:1},gap),null);
+ assert.equal(nearestOf([],me,gap),null);
+ // Beside a bridge only the lively pieces keep the button.
+ assert.deepEqual(['armchair','lampfloor','fridge','swing','scooter','zcrown'].map(isQuiet),[true,true,true,false,false,false])
+});
+test('One button puts out every lamp, and lights them all once none shines',()=>{
+ const home=emptyHome();assert.equal(switchAll(home),'');assert.deepEqual(lightsOf(home),{n:0,lit:false});
+ const a=addItem(home,'lampfloor',{x:1,z:1}),b=addItem(home,'lampfloor',{x:2,z:1}),chair=addItem(home,'armchair');a.off=1;
+ assert.equal(switchAll(home),'off');assert.deepEqual([a.off,b.off,chair.off],[1,1,chair.off]);assert.ok(!chair.off);assert.deepEqual(lightsOf(home),{n:2,lit:false});
+ assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[0,0])
+});
