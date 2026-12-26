@@ -122,8 +122,9 @@ const marks=[
 ];
 export const landmark=(c,x,y,s,world)=>marks[world](c,x,y,s);
 
-// Paints a whole view. `line` is where the hills end and flat land begins.
-export function scenery(c,w,h,world,ground,{mark=.72,size=1}={}){
+// Paints a whole view. The hills end and flat land begins at `ground`. A view may
+// go without its landmark (`mark` null) and without the trees on the hills.
+export function scenery(c,w,h,world,ground,{mark=.72,size=1,grove=true}={}){
  const k=lands[world],roll=dots(world*911+77),s=Math.min(w*.5,ground)*size;
  const sky=c.createLinearGradient(0,0,0,ground);sky.addColorStop(0,k.sky[0]);sky.addColorStop(1,k.sky[1]);
  c.fillStyle=sky;c.fillRect(0,0,w,h);
@@ -141,9 +142,9 @@ export function scenery(c,w,h,world,ground,{mark=.72,size=1}={}){
   c.fillStyle=k.hills[i];c.beginPath();c.moveTo(0,h);c.lineTo(0,base);
   for(let x=0;x<=20;x++)c.lineTo(w*x/20,base-amp*(.5+.5*Math.sin(x*.55+i*2.1+world)));
   c.lineTo(w,h);c.closePath();c.fill();
-  if(i===1&&world!==3)for(let q=0;q<7;q++){const x=w*(q+roll()*.8)/7;tree(c,x,base-amp*(.3+.5*(.5+.5*Math.sin(x/w*11+2.1+world)))+ground*.03,s*.11,world,roll())}
+  if(grove&&i===1&&world!==3)for(let q=0;q<7;q++){const x=w*(q+roll()*.8)/7;tree(c,x,base-amp*(.3+.5*(.5+.5*Math.sin(x/w*11+2.1+world)))+ground*.03,s*.11,world,roll())}
  }
- landmark(c,w*mark,ground*1.02,s*.62,world);
+ if(mark!==null)landmark(c,w*mark,ground*1.02,s*.62,world);
  c.fillStyle=k.land;c.fillRect(0,ground,w,h-ground)
 }
 // Where the beds lie on a picture of this size: 8 columns, 5 rows. The first

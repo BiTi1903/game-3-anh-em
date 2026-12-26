@@ -1,0 +1,78 @@
+# Đảo Mây (nông trại)
+
+Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
+
+Đối chiếu tới commit `7c4fc9d`.
+
+## Luồng chính
+- Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `island.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
+- `openFarm` chỉ mở, đóng và nối các phần. `ui` là những gì đang hiện (thẻ, đảo, Pet đang chọn, `ui.f` là bản lưu vườn), khai báo một chỗ. `app` là thứ các phần cho nhau dùng.
+- Mỗi tệp `farm-*.js` là một phần dạng `farmGarden(app)`: lấy từ `app` ở dòng đầu những gì phần **trước** nó đã đưa ra, gọi phần sau bằng `app.tên()` lúc chạy, rồi trả về những hàm phần khác cần. Thứ tự các phần nằm trong `pet-farm.js`. `tests/farm-parts.test.mjs` báo khi nối sai.
+- Nút mang `data-farm="tên"`. `farm-taps.js` nghe mọi nút, xử lý việc chung, rồi chuyển cho `seedTaps`, `gardenTaps`, `workshopTaps`... Nút không ai nhận thì đi vào `execute(op, n)` trong `farm-actions.js`, chỗ đổi bản lưu. `runBatch` cho các nút làm một chạm.
+- `render()` (`farm-pages.js`) vẽ lại cả thẻ, `tick()` (`farm-clock.js`) chỉ cập nhật đồng hồ, `refreshPlots()` (`farm-garden.js`) chỉ sửa chậu.
+- Mọi thay đổi dữ liệu đi qua `tend(user, id, action, index, crop)` trong `farm.js`. `id` là mã Pet làm việc đó, `0` là người chơi tự làm. Kéo hàng dùng `sweep`, làm hết dùng `waterAll`, `millAll`, `claimAll`, `feedPets`, `workIsland`. Sau đó gán lại `ui.f=user.farm`.
+
+## Dữ liệu và luật
+- Bản lưu ở `user.farm`, luôn đọc qua `gardenState()`. Thêm trường mới thì phải thêm ở đó, nếu không trường sẽ mất ở lần lưu sau.
+- `farm.harvests` là **điểm vườn**, không phải số lần hái. Mốc mở nằm ở `gates` trong `farm-catalog.js`.
+- Ngày tính theo giờ Việt Nam (`farmDay`). Mỗi tầng có 3 chậu một hàng, mở tối đa 4 hàng. Mã chậu đi qua `potKey`, `tierOf`, `rowOf`, đừng tự tính.
+- Sao, hạt hiếm, phần ăn nằm trong `user.farm`. Ngọc nằm trong `user.aquarium`. Vàng và EXP nằm ở `user`.
+
+## Dễ sai
+- Máy chủ phát lại đúng từng thao tác bằng chính `farm.js`. Luật mới phải cho cùng kết quả với cùng giờ và cùng thứ tự. Không dùng `Math.random()` hay `Date.now()` trong luật, dùng `drawFor(user)` và tham số `now`.
+- Không đổi thứ tự cây, công thức, đơn hàng, loài Pet: bản lưu giữ số thứ tự.
+- Thao tác `feed`, `feedOne`, `snack`, `treat` đã bỏ, chỉ còn để phát lại nhật ký của máy cũ.
+- Thêm trạng thái màn hình mới thì khai báo trong `ui` ở `pet-farm.js`. Biến chỉ một phần dùng thì để ngay trong phần đó.
+- Món đang giữ cho đơn đã ghim không được dùng khi xay hết hoặc cho cả đảo ăn (tham số `keep`).
+
+## Kiểm thử
+`node --test tests/farm-parts.test.mjs tests/cloud-farm.test.mjs tests/cloud-journey.test.mjs tests/batch-care.test.mjs tests/ecosystem.test.mjs`. Đổi giao diện thì chạy thêm `npm run build:github && npm run test:ui:islands`.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `public/farm-actions.js` | Các thao tác đổi bản lưu (`execute`, `runBatch`) và điều người chơi thấy, nghe sau đó Every action that changes the save, and what the player sees and hears after it. | `farmActions` |
+| `public/farm-art.js` | Icon và hình từ các tấm ảnh ghép của nông trại | `farmIcon` `gleam` `aura` `art` `emblem` `outingMark` |
+| `public/farm-catalog.js` | Bảng cây, công thức, tầng, mốc mở, điểm vườn, hạt hiếm. Không đổi thứ tự hàng | `gates` `gardenLevels` `helping` `seeding` `seedPrice` `rareEffort` `scoreRule` `oldScores` `gardenScore` `scoreLimit` `catalog` |
+| `public/farm-clock.js` | `tick()` mỗi giây: đồng hồ đếm ngược, huy hiệu, báo tin. Chỉ sửa chỗ đổi, không vẽ lại trang Runs once a second while something is growing: countdowns, badges and news. | `farmClock` |
+| `public/farm-controls.js` | Nút, đồng hồ đếm ngược, cách viết thời gian trong màn vườn | `time` `brief` `span` `button` `timer` `updateTimers` |
+| `public/farm-garden.js` | Đảo Mây: tầng, chậu, thanh công cụ, thông tin tầng và chậu, tăng tốc Đảo Mây: floors, pots and the dock under them. | `farmGarden` |
+| `public/farm-goals.js` | Hành trình lên mây, cách kiếm điểm vườn, thẻ Nhiệm vụ What to do next: the way up the clouds, garden points and missions. | `farmGoals` |
+| `public/farm-guide.js` | Hướng dẫn: bàn tay chỉ lần đầu, trang "?", sổ giải thích, danh mục cây và công trình Help: the pointer of the first harvest, the page guides and the word list. | `farmGuide` |
+| `public/farm-numbers.js` | Giá, thời gian, thưởng của kho, lò, đơn hàng, Tàu mây, tăng tốc, nhiệm vụ vườn, Pet, công trình | `store` `oven` `press` `requests` `trade` `freight` `grow` `research` `rare` `perks` `perkMinutes` `speedups` `boosts` `foodTrades` và 12 tên khác |
+| `public/farm-pages.js` | `render()`, đổi thẻ, nút Về, nhớ chỗ đang xem khi sang bể cá Which page is on screen: tabs, the way back and drawing the current page. | `farmPages` |
+| `public/farm-screen.js` | Nút toàn màn hình của bản đồ | `mapScreen` |
+| `public/farm-seeds.js` | Chọn giống: khay hạt, sổ giống, hạt hiếm, thẻ cây trồng Choosing what to sow: the tray over the dock, the seed book and rare seeds. | `farmSeeds` |
+| `public/farm-shared.js` | Tên, dấu và mẩu HTML nhỏ mà mọi phần dùng chung Names, marks and small pieces of markup that every part of the farm uses. | `comma` `heroExp` `speciesNames` `tabs` `cloudEgg` `progress` `sortedSeeds` `step` `placeStyle` `icon` `gift` `specialty` |
+| `public/farm-sheets.js` | Bảng nổi, dòng báo và ảnh Pet trên bảng nhận thưởng The notice at the edge and the sheet over the farm, with the pet shown on it. | `farmSheets` |
+| `public/farm-status.js` | Câu hỏi về bản lưu: đã mở gì, Pet nào rảnh, cấp mấy. Không vẽ, không đổi dữ liệu What the player has opened and what a pet is free to do. | `farmStatus` |
+| `public/farm-taps.js` | Một chỗ nghe mọi nút `data-farm`, rồi chuyển cho phần sở hữu nút đó One listener for every button of the farm. What concerns the whole screen is dealt | `farmTaps` |
+| `public/farm-visits.js` | Ghé thăm vườn, đảo và bể cá của bạn; tưới giúp, gửi quà | `visits` |
+| `public/farm-workshop.js` | Kho, lò, máy ép, đơn hàng và Tàu mây The barn, oven and press, and the orders and ships their goods leave on. | `farmWorkshop` |
+| `public/farm.css` ~900 | Khung chung của `#modal.farmView`: vườn, xưởng, bến hàng, đảo |  |
+| `public/farm.js` ~1100 | Luật vườn và Đảo Pet: `gardenState` đọc bản lưu, `tend` chạy mọi thao tác, các hàm tính sẵn cho giao diện. Máy chủ dùng chung | `eggs` `parentsNeeded` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `requests` `freight` `speedups` `foodTrades` `levels` `routes` `habitats` và 121 tên khác |
+| `public/garden-guide.js` | Tên Pet đang nuôi, món cần tiếp theo, đơn đã ghim | `petName` `nextFood` `pinned` |
+| `public/garden-plots.js` | Vẽ chậu cây theo giai đoạn | `cropPicture` `paintPlots` |
+| `public/garden-view.js` | Vuốt gieo, tưới, hái theo hàng và cuộn giữa các tầng | `gardenGestures` |
+| `public/legend.js` | Thẻ cây trồng và dòng giải thích trong trang "?" | `unseen` `cropTag` `legendRow` `legend` |
+| `public/life-status.js` | Việc cần làm ở ba đảo, để sảnh báo | `lifeStatus` `watchLife` |
+| `public/orchard.js` | Hình cối xay, nhà cửa ở rìa mỗi tầng | `landmark` |
+| `public/pet-farm.js` | Màn hình chung của Đảo Mây và Đảo Pet: `openFarm` dựng các thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ; `openVisits` ghé thăm từ sảnh | `openVisits` `openFarm` |
+| `public/planters.js` | Kiểu chậu, mầm và quả | `potStyle` `sprout` `produce` |
+| `public/play-guide.css` | Lớp hướng dẫn và bàn tay chỉ |  |
+| `public/play-guide.js` | Hướng dẫn lần đầu ở vườn và bể cá, có bàn tay chỉ | `firstCrop` `reefNeeds` `reefHints` `tankStep` `lockTool` `playGuide` |
+| `public/versus.js` | Khung so sánh trước và sau khi nâng cấp | `arrow` `versusRows` `versus` |
+| `scripts/garden-atlas.mjs` | Vẽ lại ảnh mầm cây |  |
+| `scripts/measure-map.mjs` | Đo thời gian mở bản đồ, không phải đạt hay hỏng |  |
+| `scripts/planters.py` | Blender: vẽ ảnh chậu |  |
+| `scripts/check-islands.mjs` ~400 | Trình duyệt: thao tác nhanh của ba đảo |  |
+| `tests/batch-care.test.mjs` | Tưới hết, xay hết, nhận hết, cho cả đảo ăn |  |
+| `tests/clock.test.mjs` | Giờ máy chủ và thao tác lúc đồng hồ máy sai |  |
+| `tests/cloud-farm.test.mjs` | Vườn từ đầu tới cuối: bản lưu cũ, trứng, nhiệm vụ, đảo, lò |  |
+| `tests/cloud-journey.test.mjs` | Giao hàng, thám hiểm, Tàu mây, công trình |  |
+| `tests/ecosystem.test.mjs` | Vườn, Pet và cá dùng chung tài nguyên |  |
+| `tests/farm-parts.test.mjs` | Các phần của màn nông trại nối đúng với nhau: tên lấy từ `app` và `ui` đều có thật The parts of the farm screen hand each other functions through `app`. Lint cannot see |  |
+| `tests/first-steps.test.mjs` | Hướng dẫn lần đầu |  |
+<!-- hết tệp -->

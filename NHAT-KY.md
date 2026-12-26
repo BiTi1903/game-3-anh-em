@@ -2,6 +2,55 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tách mã nông trại và Đảo Pet thành các phần nhỏ (PR #73)
+
+Chủ game gửi bản đánh giá mã nguồn: hàm `openFarm()` dài 2.312 dòng, nên tách theo chức năng, giữ nguyên dữ liệu và cách chơi.
+
+- `pet-farm.js` còn khoảng 160 dòng, chỉ mở, đóng và nối các phần. Phần còn lại nằm trong 16 tệp `farm-*.js`, tệp dài nhất khoảng 300 dòng: vườn, chọn giống, xưởng và giao hàng, mục tiêu, bản đồ đảo, xây đảo, nhà ấp, hồ sơ Pet, đồng hồ, thao tác, nút bấm.
+- Trạng thái đang hiện trên màn hình gom vào một chỗ (`ui`), trước đây là 47 biến rải khắp hàm.
+- Không đổi giao diện, số, thưởng hay bản lưu.
+- `tests/farm-parts.test.mjs` báo lỗi khi các phần nối sai với nhau.
+
+Đã kiểm tra: chạy bản cũ và bản mới cạnh nhau với cùng giờ và cùng thứ tự bấm, trên bốn kiểu tài khoản từ mới chơi tới lâu năm, dọc và ngang. 151 loại nút cho màn hình, âm thanh và bản lưu giống hệt nhau. Các bài trình duyệt của ba đảo và bản phát hành đều qua. Chưa kiểm tra: điện thoại thật.
+
+## 26/12/2026 · Pull request 72 · Bộ tài liệu ghi nhớ dự án
+
+Chủ game muốn mỗi phiên làm việc chỉ đọc phần liên quan để tiết kiệm token, nhưng không giới hạn phạm vi đọc khi cần.
+
+- **AGENTS.md** giữ nguyên các quy tắc cũ, thêm mục Tiết kiệm token, cách tìm phụ thuộc và cách giữ tài liệu khớp với code. **CLAUDE.md** nạp sẵn AGENTS.md, CODEMAP.md và CURRENT.md cho Claude Code.
+- **CODEMAP.md** là bản đồ theo module, **ARCHITECTURE.md** là cách các phần nối với nhau, **CURRENT.md** là việc đang làm và lỗi còn lại, dưới 100 dòng.
+- **docs/modules/** có 19 trang, mỗi tính năng một trang: luồng chính, dữ liệu, chỗ dễ sai, bài test, từng tệp làm gì và xuất ra hàm nào. Mỗi trang ghi mã commit đã đối chiếu.
+- `npm run docs` tự thêm, bỏ và đổi tên tệp trong bản đồ, chạy cùng `npm run lint`. `npm run docs -- uses`, `outline` và `check` tìm phụ thuộc, liệt kê hàm và báo trang đã cũ.
+- Không đổi gì trong game.
+- Tệp mới: `scripts/codemap.mjs`, `tests/codemap.test.mjs`.
+- Chưa kiểm tra: mô tả từng tệp viết theo code, đã dò tự động tên hàm và tên tệp, nhưng chưa có người đọc lại từng câu.
+## 26/12/2026 · Tổ Ấm: hết đen người, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem
+
+Chủ game nhắn: "Thời tiết ko được chỉnh, mặc định thay đổi", "Xem giao diện người đen thui nè có đúng ko", "Camera 1 góc là người đi tới đâu tự xoay theo hướng đó, 1 góc là góc tổng quát cũ", "Khi ấn xem mái, tường...các nút bên trái á, thì các nhà khác cũng vậy".
+
+- **Người đen thui là lỗi ánh sáng**: nhân vật và pet dùng chất liệu khác đồ trong nhà nên không nhận ánh sáng trời và ánh đèn. Nay người và pet sáng theo trời, ấm lên khi đứng gần đèn, và không bao giờ tối hẳn. Trời giông cũng sáng hơn một chút.
+- **Thời tiết**: bỏ nút Trời và mùa ở bên trái và trong mục Thêm. Giờ, trời và mùa tự đổi theo đồng hồ, mọi nhà giống nhau. Nhà từng chọn trời riêng cũng trở lại tự đổi. Mục Thêm chỉ ghi trời lúc này và bao lâu nữa thì đổi. Lúc trang trí, xây nhà và chụp phòng khách vẫn dùng ánh sáng rõ như trước.
+- **Camera** còn hai góc: tự xoay theo hướng đi, và góc tổng quát cũ. Bỏ góc nhìn từ trên cao. Tự kéo tay thì camera nhường 0,9 giây, đứng lại 1,4 giây thì thôi xoay.
+- **Nhà bên cạnh** theo các nút bên trái: mở hay đậy mái, tường cắt, thấp hay đủ, và tầng đang xem. Mở mái thì thấy đồ trong nhà bạn, đèn nhà bạn sáng buổi tối, tuyết không rơi vào trong. Nhà ít tầng hơn thì giữ tầng cao nhất của nhà đó. Máy yếu chỉ vẽ những món lớn.
+- Hướng dẫn bớt bước Trời và mùa, còn 20 bước. Không có con số mới nào về giá, thưởng hay mốc mở.
+- `tests/nest-street.test.mjs` thêm bài cho nhà bên cạnh và bản đồ đèn chung. `check-nest.mjs` đổi bài thời tiết và camera theo cách mới.
+- Chưa kiểm tra: điện thoại thật.
+
+## 26/12/2026 · Vườn Hộ Vệ: làm lại giao diện bản đồ và chọn đội ([PR 69](https://github.com/BiTi1903/game-3-anh-em/pull/69))
+
+Chủ game nhắn "Giao diện vườn hộ vệ làm lại đẹp hơn", kèm ảnh màn bản đồ và màn chọn đội.
+
+- **Bản đồ**: khu vườn phủ kín màn hình thay cho khung nhỏ. Đường đi uốn mềm, có luống cây, cỏ ven đường, đoạn đã qua có chấm trắng. Cuối đường là nơi trùm đang giữ, tối cho tới khi thắng.
+- **Chọn vườn**: tám hình tròn nằm gọn một hàng, vòng vàng quanh mỗi hình là số sao. Vuốt ngang bản đồ để đổi vườn. Vườn chưa mở vẫn xem trước được, trước đây bấm không được.
+- **Nút màn**: có viền sáng, màn kiểu riêng hiện cả hình lẫn số, Pet đang mang đứng trên màn sắp chơi. Năm mục dưới cùng gom vào một thanh, mỗi mục một màu.
+- **Chọn đội**: quái đứng trên bãi cỏ của vườn, chạm con nào thì thông tin hiện ngay dưới chân nó. Thẻ cây để giá, hình, tên không đè lên nhau, cây chưa mở hiện bóng. Đội hình và nút Vào vườn nằm chung một tấm. Lỗi mất phần dưới của hai ô "Hợp để đối phó" và mất phần trên của tên vườn đã hết.
+- **Sổ tay, Thành tựu, Chuyện trên đảo, Viễn chinh, Đuổi chuột** dùng cùng cảnh nền và cùng kiểu tấm.
+- Không đổi luật, số, thưởng hay bản lưu. Màn đấu giữ nguyên. Nút vẫn phẳng, màu vẫn theo bộ màu chọn trong admin.
+- Đã xem [21ar/open-ui](https://github.com/21ar/open-ui) theo yêu cầu: đó là thư viện ảnh và video quay màn hình của app khác, không có mã giao diện để ghép và không ghi giấy phép, nên không chép tệp nào. Chỉ tham khảo cách chọn màn của Duolingo ABC: mỗi vườn chiếm cả màn hình, vườn khóa vẫn xem được.
+- Tệp mới: `guard-map.js` (vẽ cảnh nền và đường đi). `check-guard.mjs` thêm bài vuốt đổi vườn và xem vườn chưa mở.
+
+Đã kiểm tra: lint, build:github, chín bài trình duyệt của Vườn Hộ Vệ, các bài `guard`, `look`, `pages`, `pixel-ui`, `release`, `safari`, `sound`, ảnh chụp ở tám cỡ màn dọc, ngang và máy tính. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Pull request 70 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
 
 Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục nào sửa rồi thì bỏ qua. Chưa sửa thấy hợp lý thì sửa".

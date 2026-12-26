@@ -81,6 +81,24 @@ export function paints(low){
 }
 // Time of day: sky top, sky bottom, sun, sun strength, sky light, ground light,
 // ambient strength, sun place, lamp strength, glow, fog.
+// The player and the pets come from other parts of the game, with materials that
+// know neither lamps nor the light all around a home. `bright` is what they get
+// on top; nest-scene.js sets it to where the player stands.
+export const bright={value:new T.Color(0,0,0)};
+const known=new WeakSet();
+export function person(root){
+ root.traverse(o=>{
+  for(const m of [o.material].flat())if((m?.isMeshPhongMaterial||m?.isMeshLambertMaterial||m?.isMeshStandardMaterial)&&!known.has(m)){
+   known.add(m);const first=m.onBeforeCompile,key=m.customProgramCacheKey();
+   m.onBeforeCompile=(s,renderer)=>{
+    first.call(m,s,renderer);s.uniforms.personLight=bright;
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 personLight;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=personLight*diffuseColor.rgb*(.74+.26*normal.y+.1*normal.z);')
+   };
+   m.customProgramCacheKey=()=>key+'|person';m.needsUpdate=true
+  }
+ })
+}
+
 export const hours={
  sang:{name:'Buổi sáng',sky:0x8fd0f7,low:0xe6f5ff,sun:0xfff1d8,power:2.2,over:0xdff1ff,under:0xe7d8bd,fill:.95,at:[-8,13,9],lamp:.16,glow:.3},
  chieu:{name:'Chiều hoàng hôn',sky:0xf6a58a,low:0xffe3b8,sun:0xffb878,power:2.1,over:0xffdcc4,under:0xd8a98c,fill:.8,at:[-13,7.5,7],lamp:.62,glow:.85},

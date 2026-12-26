@@ -5,7 +5,7 @@
 const tips=[
  'Chạm một món trong Trang trí để xem thử ngay trong nhà, chưa mất vàng.',
  'Trong Sơn sửa, bạn chọn được đổi từng mảng tường, cả bức, cả phòng hay mặt ngoài.',
- 'Bấm nút máy quay để camera đi theo sau lưng bạn.',
+ 'Bấm nút camera để góc nhìn tự xoay theo hướng bạn đi.',
  'Lại gần xe ngoài sân sẽ có nút để lái.',
  'Làm đơn khách để có vàng, EXP và đồ tặng.',
  'Phòng đủ loại đồ và cùng phong cách được thêm điểm ấm cúng.',
