@@ -1,4 +1,4 @@
-import {mailbox,profileKey} from './profile.js?v=c66f2b9b0159';
+import {mailbox,profileKey} from './profile.js?v=e697c6430add';
 
 const envelope='<svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#683c54" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="28" height="21" rx="5" fill="#ffcd65"/><path d="M3 24l10-9h6l10 9" fill="#ffe698"/><path d="M3 9q0-3 4-3h18q4 0 4 3L16 20Z" fill="#fff7dd"/><circle cx="16" cy="18" r="4.6" fill="#ef6180"/><path stroke="none" fill="white" d="m16 15 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5l9-5v16l-9-5H3zM8 15l2 6H6l-2-6M20 9q3 3 0 6"/></svg>';
@@ -89,18 +89,22 @@ export function mountMailbox(app){
  button.innerHTML=envelope+'<i hidden></i>';
  $('#plazaChat').append(button);
  const badge=button.querySelector('i'),news=announcements();
- let serial=0,loading=0,latest=0;
- async function update(force=false){
-  if(!force&&(document.hidden||loading||Date.now()-latest<90000))return;
-  latest=Date.now();
+ let serial=0,loading=0,latest=0,stamp,retryAt=0;
+ async function update(force=false,incoming){
+  const now=Date.now();
+  const changed=incoming!==undefined&&incoming!==stamp;
+  if(!force&&(document.hidden||loading||now<retryAt||(!changed&&now-latest<90000)))return;
   const token=++serial;loading=token;
   try{
-   const {count,notices=[]}=await mailbox.badge(news.seen);
+   const {count,notices=[],mailStamp}=await mailbox.badge(news.seen);
    if(token!==loading)return;
    badge.hidden=!count;badge.textContent=count>9?'9+':String(count);
    button.setAttribute('aria-label','Hộp thư'+(count?', '+badge.textContent+' thư chưa đọc':''));
-   news.sync(notices)
-  }catch{/* Reading mail on demand remains available when the badge is offline. */}
+   news.sync(notices);
+   stamp=mailStamp;latest=Date.now();retryAt=0
+  }catch{
+   if(token===loading){latest=0;retryAt=Date.now()+5000}
+  }
   finally{if(token===loading)loading=0}
  }
  function show(){
@@ -152,7 +156,9 @@ export function mountMailbox(app){
   more.onclick=page;page()
  }
  button.onclick=show;
- // The directory already syncs during play. No separate polling loop.
- document.addEventListener('visibilitychange',()=>{news.visibility();update()});
- return ()=>update()
+ // Reuse the plaza heartbeat during play. The 90 s refresh is a fallback.
+ function wake(){if(!document.hidden&&!loading)update(true)}
+ document.addEventListener('visibilitychange',()=>{news.visibility();wake()});
+ window.addEventListener('online',wake);
+ return incoming=>update(false,incoming)
 }

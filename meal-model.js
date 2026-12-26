@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=c66f2b9b0159';
-import {inks,straws,cupFillings} from './food-art.js?v=c66f2b9b0159';
+import * as T from './three.module.min.js?v=e697c6430add';
+import {inks,straws,cupFillings} from './food-art.js?v=e697c6430add';
 
 export function mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red}){
  return function meal(p,d,ready=false,underway=false,withStraw=true){
