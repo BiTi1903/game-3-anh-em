@@ -2,13 +2,13 @@
 for(const file of ['main.js','pack-profile.js','pack-base.js']){
  const preload=document.createElement('link');
  preload.rel='modulepreload';
- preload.href=file+'?v=e05e95bde3b7';
+ preload.href=file+'?v=036f08f507c2';
  document.head.append(preload)
 }
 const style=document.createElement('link');
 style.rel='stylesheet';
-style.href='entry.css?v=e05e95bde3b7';
-style.dataset.game='game.css?v=e05e95bde3b7';
+style.href='entry.css?v=036f08f507c2';
+style.dataset.game='game.css?v=036f08f507c2';
 await new Promise((resolve,reject)=>{
  style.onload=resolve;
  style.onerror=reject;
@@ -19,4 +19,4 @@ if(!document.querySelector('#islandLoad[data-scene="star"]')){
 }
 document.body.insertAdjacentHTML('beforeend',"<main id=\"gate\" hidden></main>\n<main id=\"lobby\" hidden>\n<header><button id=\"profile\" class=\"glass\" data-act=\"profile\"></button>\n<button id=\"cardLink\" data-act=\"account\">Tài khoản</button><div id=\"brand\"><img src=\"app/dao-bi-an.svg\" width=\"748\" height=\"202\" alt=\"Đảo Bí Ẩn\"></div>\n<div id=\"tools\"><button data-act=\"wallet\" class=\"currency\" aria-label=\"Tạp hóa Đảo Bí Ẩn · Vàng\" title=\"Tạp hóa Đảo Bí Ẩn\"></button><button data-act=\"gems\" class=\"currency\" aria-label=\"Tạp hóa Đảo Bí Ẩn · Kim cương\" title=\"Tạp hóa Đảo Bí Ẩn\"></button><button class=\"sq\" data-act=\"sound\" aria-label=\"Âm thanh\"></button><button class=\"sq\" data-act=\"settings\" aria-label=\"Cài đặt\" data-icon=\"gear\"></button></div></header>\n<div id=\"stage\">\n<div id=\"base\"></div><button id=\"hero\" data-act=\"dress\" aria-label=\"Mở thời trang\"><canvas width=\"720\" height=\"740\"></canvas></button>\n<div id=\"switcher\"><h1><button data-act=\"characters\" id=\"heroName\" title=\"Nhân vật của bạn\"></button></h1></div>\n</div>\n<button id=\"isles\" data-act=\"isles\"><img alt=\"\" src=\"app/waygate.webp\" width=\"540\" height=\"540\"><span class=\"placeName\">Đảo Kỳ Bí</span></button>\n<button id=\"greenhouse\" data-act=\"greenhouse\" aria-label=\"Vườn Hộ Vệ\" hidden><img class=\"lit\" alt=\"\" width=\"200\" height=\"200\" hidden><img alt=\"\" loading=\"lazy\" src=\"app/bastion.webp\" width=\"420\" height=\"420\"><span></span></button>\n<button id=\"fameDoor\" data-act=\"fame\" hidden><img alt=\"\" loading=\"lazy\" src=\"app/laurels.webp\" width=\"420\" height=\"420\"><span>Danh Vọng</span></button>\n<aside>\n<button id=\"goal\" data-act=\"goalHint\" hidden></button>\n<section id=\"party\" class=\"glass\"></section>\n<button id=\"map\" data-act=\"modes\"></button>\n<button id=\"play\" class=\"yellow\" data-act=\"play\"></button>\n</aside>\n<div id=\"onlineBar\" class=\"glass\" aria-label=\"Bạn bè đang online\"></div>\n<div id=\"plazaChat\" aria-label=\"Trò chuyện sảnh\"></div>\n<div id=\"dock\"><nav id=\"menu\" aria-label=\"Trang bị\"></nav><button id=\"soloCamera\" data-act=\"cameraMenu\"><span class=\"dockName\">Máy ảnh</span><i class=\"badge\" hidden></i></button></div>\n</main>\n<main id=\"tableGames\" hidden></main><main id=\"duels\" hidden></main><main id=\"maze\" hidden></main><main id=\"kitchen\" hidden></main><main id=\"colorGame\" hidden></main>\n<main id=\"battle\" hidden>\n<canvas id=\"arena\"></canvas>\n<div id=\"hud\"><div id=\"health\" class=\"glass\"></div><div id=\"time\" class=\"glass\"></div><button class=\"sq\" data-act=\"pause\" data-icon=\"pause\" aria-label=\"Tùy chọn trận\"></button></div>\n<div id=\"feed\"></div><div id=\"count\"></div><div id=\"touchMove\" class=\"stick\"><i></i></div><div id=\"touchAim\" class=\"stick\"><i data-icon=\"target\"></i></div>\n<div id=\"ammo\"></div>\n</main>\n<dialog id=\"modal\"></dialog><div role=\"status\" id=\"toast\" popover=\"manual\"></div>\n\n");
 document.getElementById('arrivalStyle')?.remove();
-await import('./main.js?v=e05e95bde3b7');
+await import('./main.js?v=036f08f507c2');

@@ -1,11 +1,11 @@
 // The picture of an island that stands in until the live one is ready, and the
 // downloads that can start before it opens.
-import {picture} from './picture.js?v=e05e95bde3b7';
-import {constrained} from './render.js?v=e05e95bde3b7';
-import {islandPicture,wideScene} from './terrain-view.js?v=e05e95bde3b7';
-import {islandFile} from './pet-islands.js?v=e05e95bde3b7';
-import {loadModel} from './model-store.js?v=e05e95bde3b7';
-import {requestPet} from './pet-rest.js?v=e05e95bde3b7';
+import {picture} from './picture.js?v=036f08f507c2';
+import {constrained} from './render.js?v=036f08f507c2';
+import {islandPicture,wideScene} from './terrain-view.js?v=036f08f507c2';
+import {islandFile} from './pet-islands.js?v=036f08f507c2';
+import {loadModel} from './model-store.js?v=036f08f507c2';
+import {requestPet} from './pet-rest.js?v=036f08f507c2';
 
 let terrainArt;
 export function prepareIsland(){
