@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Sửa giao diện theo bản review 19 trang (PR_LINK)
+## 26/12/2026 · Sửa giao diện theo bản review 19 trang (PR 88)
 
 - Bể cá: số cám và số ngọc là hai nhãn riêng, cho ăn xong đếm đúng. Phẩm đang chọn hết thì báo và chỉ vào kho cám.
 - Quà lên cấp: mỗi tính năng có nút riêng, mục chơi được ngay đứng trước, mục còn thiếu ghi rõ thiếu gì (`door-needs.js`). Sảnh Danh Vọng mở cùng cấp với Bảng xếp hạng ở mọi lối vào.
