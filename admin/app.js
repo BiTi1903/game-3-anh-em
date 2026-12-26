@@ -1,3 +1,6 @@
+import {islet} from './brand.js';
+import {lookVars} from '../public/look.js';
+import {messages} from './messages.js';
 const $=s=>document.querySelector(s);
 const root=$('#root'),modal=$('#confirm');
 const workflow='https://github.com/BiTi1903/game-3-anh-em/actions/workflows/admin.yml';
@@ -8,6 +11,9 @@ const number=n=>Number(n||0).toLocaleString('vi-VN');
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
 const encoder=new TextEncoder();
 const icons={
+ mail:'M3 5h18v14H3z M3 6l9 7 9-7',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M19 5 5 19',
+ reload:'M3 11a9 9 0 1 1 2 7M3 5v6h6',next:'m9 5 7 7-7 7',
+ backup:'M3 7h18v14H3zM2 3h20v4H2z M9 12h6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  numbers:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
  guard:'M12 21V10M12 12Q4 12 4 4q8 0 8 8Zm0 2q8 0 8-8-8 0-8 8ZM5 21h14',
@@ -24,33 +30,8 @@ const icons={
 };
 const picture=(src,cls='')=>src?`<img src="${src}" alt="" class="pic ${cls}">`:'';
 const icon=id=>`<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
-const logo='<div class="brand"><b>?</b> Đảo Bí Ẩn</div>';
-// One small island for each area of numbers: grass, rock and its picture.
-const islands={
- garden:['#7fcb6a','#4f9a56','<path fill="#ff9a3d" d="M40 34 34 14q6-5 12 0z"/><path fill="none" stroke="#2f7a45" stroke-width="3" d="M40 13V5m0 7-6-6m6 6 6-6"/>'],
- pets:['#ffc861','#c98a35','<g fill="#7a4a21"><ellipse cx="40" cy="28" rx="8" ry="7"/><circle cx="29" cy="20" r="4"/><circle cx="36" cy="13" r="4"/><circle cx="45" cy="13" r="4"/><circle cx="52" cy="20" r="4"/></g>'],
- reef:['#7fd6e8','#3b93b8','<path fill="#ff7f63" d="M24 22q14-16 29 0q-15 16-29 0zm27 0 11-9v18z"/><circle cx="33" cy="20" r="2.4" fill="#142d56"/>'],
- hero:['#c3b1f5','#7f69c9','<path fill="#ffe27a" stroke="#142d56" stroke-width="2" d="m40 4 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>'],
- games:['#ff9f8e','#cf5b51','<rect x="21" y="11" width="38" height="22" rx="11" fill="#142d56"/><path stroke="#fff" stroke-width="3" d="M28 22h9m-4.500-4.500v9"/><circle cx="47" cy="25" r="2.600" fill="#ffd24a"/><circle cx="53" cy="19" r="2.600" fill="#7fd6e8"/>'],
- nest:['#f6c89f','#b9784a','<path fill="#e2694f" d="M20 21 40 5l20 16z"/><path fill="#fff3dc" d="M25 20h30v15H25z"/><path fill="#7a4a21" d="M36 25h8v10h-8z"/>'],
- shop:['#ffe08a','#d4a02c','<circle cx="40" cy="20" r="14" fill="#ffc21f" stroke="#a96f00" stroke-width="2"/><circle cx="40" cy="20" r="9" fill="none" stroke="#fff3c4" stroke-width="3"/>']
-};
-const islet=k=>{
- const [land,rock,shape]=islands[k]||islands.games;
- return `<svg viewBox="0 0 80 62" class="islet" aria-hidden="true"><path fill="${rock}" d="M8 38h64q-6 13-19 15l-8 7-9-6Q15 53 8 38z"/><ellipse cx="40" cy="37" rx="34" ry="8" fill="${land}"/>${shape}</svg>`
-};
-const art=`<svg aria-hidden="true" viewBox="0 0 440 306" class="land">
- <circle cx="279" cy="106" r="67" fill="#ffcc69"/>
- <path stroke="#fff9ce" stroke-width="3" stroke-linecap="round" d="M203 39l-4-5m55-11-2-9m99 39 7-5m-42-23 2-7M90 72v12m-6-6h12m285 33v10m-5-5h10"/>
- <path fill="#cbf4df" d="M41 133q8-15 26-12a28 28 0 0 1 54 0q20-1 25 12zm255-36q4-10 17-9a22 22 0 0 1 42 0q16-2 20 9z"/>
- <path fill="#48a994" d="M0 205q84-115 184-34t256-31v166H0z"/>
- <path fill="#9dd8a5" d="M0 223q69-7 163-40t277 36v87H0z"/>
- <path fill="#ffe4ab" d="M165 134h87v60h-87z"/><path fill="#ff885d" d="M148 139l61-48 61 48z"/><path fill="#bf5337" d="M188 194v-21a14 14 0 0 1 28 0v21z"/>
- <path fill="#155956" d="M227 152h14v16h-14zM209 114a6 6 0 1 0 0 12 6 6 0 1 0 0-12"/>
- <path fill="#fff1c9" d="M196 193q119 26 54 63t103 50h81q-230-11-129-58 59-33-95-55z"/>
- <g fill="#12685b"><path d="M70 230l31-81 30 81zm38 6 35-109 31 109zm198-10 42-116 47 116z"/></g>
- <path fill="#143f41" d="M0 178q144 115 269 128H0zm440 35q-71 12-117 93h117z"/>
- <g fill="#ffd773"><circle cx="80" cy="250" r="6"/><circle cx="61" cy="268" r="4"/><circle cx="99" cy="274" r="5"/><circle cx="375" cy="282" r="4"/><circle cx="391" cy="265" r="6"/></g></svg>`;
+const logo='<div class="brand"><i aria-hidden="true"></i><div>Đảo Bí Ẩn<small>Quản trị game</small></div></div>';
+const post=messages({$,api,run,toast,esc,when,confirmChange});
 let pair,key,code,model,draft,tab='home',timer,busy=false,profileDirty=false;
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim();
 const dirty=()=>model&&differences(model.settings,draft).length>0;
@@ -128,7 +109,7 @@ async function api(op,data={}){
  const info=await response.json().catch(()=>({}));
  if(response.ok&&!Object.keys(info).length)throw Error('Phản hồi không hợp lệ. Hãy kiểm tra lịch sử trước khi thử lại.');
  if(response.status===403){
-  model=draft=lastPlayer=null;profileDirty=false;
+  model=draft=lastPlayer=null;profileDirty=false;post.forget();
   query=productQuery=category=numberQuery='';numberGroup='';changedOnly=false;accountStatus=historyScope='all';customOnly=false;
   offset=shopStart=listTop=0;modal.replaceChildren();gate()
  }
@@ -148,11 +129,11 @@ async function run(fn){
 const deviceBlock=()=>`<div class="device"><code id="code">${code}</code><button id="copy">${icon('copy')} Sao chép</button></div>`;
 const link=`<a href="${workflow}" rel="noopener noreferrer" target="_blank">Admin devices ${icon('arrow')}</a>`;
 function gate(){
- root.innerHTML=`<section class="auth"><div class="poster">${logo}<div class="caption">Không gian<br>quản trị</div>${art}</div>
+ root.innerHTML=`<section class="auth"><div class="poster">${logo}<div class="caption">Đảo Bí Ẩn</div><div class="land"></div></div>
  <main><span class="label">${icon('key')} Quyền truy cập</span><h1>Duyệt thiết bị</h1>
- <p>Mỗi trình duyệt cần được chủ kho GitHub duyệt một lần để quản lý game.</p>
+ <p>Chủ kho GitHub duyệt một lần cho mỗi trình duyệt.</p>
  ${deviceBlock()}
- <ol><li>Sao chép mã của thiết bị này.</li><li>Mở ${link}, chọn <b>Run workflow</b> trên <b>main</b>.</li><li>Chọn <b>approve</b>, dán mã vào <b>device</b> và chạy. Khi GitHub báo thành công, quay lại đây.</li></ol>
+ <ol><li>Sao chép mã thiết bị phía trên.</li><li>Mở ${link}, chọn <b>Run workflow</b> trên <b>main</b>.</li><li>Chọn <b>approve</b>, dán mã vào <b>device</b> và chạy. Khi GitHub báo thành công, quay lại đây.</li></ol>
  <button class="primary wide" id="retry">Kiểm tra quyền ${icon('check')}</button>
  <small>Chỉ duyệt mã trên thiết bị của bạn. Tránh dùng tab ẩn danh.</small></main></section>`
 }
@@ -161,24 +142,39 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',numbers:'Con số',guard:'Vườn Hộ Vệ',shop:'Quần áo',play:'Mục chơi',design:'Giao diện',people:'Người chơi',topup:'Nạp tiền',stats:'Thống kê',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',stats:'Thống kê',people:'Người chơi',mail:'Thư & thông báo',topup:'Nạp tiền',numbers:'Thông số',guard:'Vườn Hộ Vệ',shop:'Trang phục',play:'Mục chơi',design:'Giao diện',history:'Lịch sử',key:'Thiết bị'};
+const headings={home:'Điều hành',numbers:'Cấu hình game',history:'Hệ thống'};
+const drawer=open=>{
+ const frame=$('.layout');if(!frame)return;
+ frame.classList.toggle('navOpen',open);
+ $('#menuToggle').setAttribute('aria-expanded',String(open));
+ if(open)$('nav [aria-current]')?.focus()
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.navOpen')){drawer(false);$('#menuToggle').focus()}
+});
+
 const button=(k,label)=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${label}</button>`;
 const check=(id,title,on)=>`<label class="toggle"><input type="checkbox" ${id} ${on?'checked':''}><span>${title}</span></label>`;
 function shell(showPage=true){
  profileDirty=false;
- root.innerHTML=`<div class="layout"><aside>${logo}<nav aria-label="Khu vực quản trị">${Object.entries(names).map(([k,v])=>button(k,v)).join('')}</nav>
- <a href="${game}" target="_blank" rel="noopener">${icon('arrow')} Mở game</a></aside>
- <main><header><div><small>Bản ${model.rev}<span id="dirty"></span></small><h1>${names[tab]}</h1></div>
- <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">Xuất bản</button></div></header>
+ root.innerHTML=`<div class="layout"><aside id="sideBar">${logo}<nav aria-label="Khu vực quản trị">${Object.entries(names).map(([k,v])=>(headings[k]?'<small>'+headings[k]+'</small>':'')+button(k,v)).join('')}</nav>
+ <a href="${game}" target="_blank" rel="noopener">Mở game ${icon('arrow')}</a></aside>
+ <button class="shade" id="closeMenu" aria-label="Đóng menu" tabindex="-1"></button>
+ <main><header><button id="menuToggle" aria-controls="sideBar" aria-expanded="false" aria-label="Menu quản trị">${icon('menu')}</button>
+ <div class="heading"><h1>${names[tab]}</h1><small>Bản ${model.rev}<span id="dirty"></span></small></div>
+ <div class="row" id="actions"><button id="discard">Bỏ sửa</button><button class="primary" id="publish">${icon('check')} Xuất bản</button></div>
+ <button id="reload" aria-label="Làm mới tổng quan" title="Làm mới" ${tab==='home'?'':'hidden'}>${icon('reload')}<span>Làm mới</span></button></header>
  <div id="view"></div></main></div>`;
- const render={home,numbers,guard,design,play,shop,people,topup,stats,history:historyList,key:devices}[tab];
+ const render={home,numbers,guard,design,play,shop,people,mail:()=>post.show(),topup,stats,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
 }
 function sync(){
  const changes=differences(model.settings,draft).length;
- $('#actions').hidden=!changes||!!$('#player');
+ $('#actions').hidden=!changes||!!$('#player')||tab==='mail';
+ $('#reload').hidden=!!changes||tab!=='home';
  $('#dirty').textContent=changes?', '+changes+' thay đổi chưa xuất bản':'';
  $('#actions').title='Áp dụng cấu hình chung cho web và app online';
  for(const n of document.querySelectorAll('[data-preview]'))n.textContent=draft.text[n.dataset.preview]||defaults[n.dataset.preview]
@@ -187,22 +183,28 @@ function sync(){
 const changedIn=list=>list.reduce((n,g)=>n+g.fields.filter(f=>f.id in draft.numbers).length,0);
 function home(){
  const count=Object.keys(model.features).length;
- $('#view').innerHTML=`<div class="sea"><form id="find" role="search"><label for="findNumber">Bạn muốn chỉnh gì?</label>
- <div class="searchBox">${icon('search')}<input id="findNumber" type="search" placeholder="Ví dụ: giá nâng bể, thời gian ấp" autocomplete="off"><button class="primary">Tìm</button></div></form>
+ const metric=(kind,label,value,act)=>`<button class="metric" ${act}><i>${icon(kind)}</i><span>${label}<strong>${value}</strong></span>${icon('next')}</button>`;
+ $('#view').innerHTML=`<div class="metrics">
+ ${metric('people','Người chơi',number(model.total),'data-tab="people"')}
+ ${metric('key','Đã khóa',number(model.locked),'id="lockedList"')}
+ ${metric('play','Mục đang mở',count-draft.closed.length+' / '+count,'data-tab="play"')}
+ ${metric('shop','Món đổi giá',number(Object.keys(draft.prices).length),'data-tab="shop"')}</div>
+ <div class="sea"><div class="skyArt"></div><form id="find" role="search">
+ <label for="findNumber">Tra cứu thông số</label>
+ <div class="searchBox">${icon('search')}<input id="findNumber" type="search" placeholder="Giá nâng bể, thời gian ấp…" autocomplete="off"><button class="primary">Tìm</button></div></form></div>
+ <div class="homeGrid"><section><h2>Cấu hình theo khu vực</h2>
  <div class="isles">${Object.entries(model.areas).map(([k,title])=>{
   const list=model.numbers.filter(g=>g.area===k),moved=changedIn(list);
-  return `<button data-area="${k}">${islet(k)}<b>${title}</b><small>${moved?moved+' số đã đổi':number(list.reduce((n,g)=>n+g.fields.length,0))+' con số'}</small></button>`
- }).join('')}</div></div>
- <div class="columns"><section class="overview"><div class="row spread"><h2>Game đang chạy</h2><button id="reload">Làm mới</button></div>
- <button class="line" data-tab="people">Người chơi <strong>${number(model.total)}</strong></button>
- <button class="line" id="lockedList">Tài khoản đã khóa <strong>${number(model.locked)}</strong></button>
- <button class="line" data-tab="play">Mục chơi đang mở <strong>${count-draft.closed.length} / ${count}</strong></button>
- <button class="line" data-tab="shop">Quần áo đã đổi giá <strong>${Object.keys(draft.prices).length}</strong></button>
- <button class="line" data-tab="key">Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button></section>
- <section><h2>Đăng ký tài khoản</h2>${check('id="registration"','Cho phép tạo tài khoản mới',draft.registration)}<p>Người chơi hiện có vẫn đăng nhập được khi tắt đăng ký.</p>
- <hr><p>${model.published?'Xuất bản lần cuối '+when(model.published)+'.':'Đang dùng cấu hình gốc.'} Bản máy chủ ${esc(model.release.slice(0,12))}.${dirty()?' Trang này đang hiện bản nháp của bạn.':''}</p></section></div>`;
+  return `<button data-area="${k}">${islet(k)}<span><b>${title}</b><small>${moved?moved+' số đã đổi':number(list.reduce((n,g)=>n+g.fields.length,0))+' thông số'}</small></span></button>`
+ }).join('')}<button data-tab="guard"><i class="islet art-games"></i><span><b>Vườn Hộ Vệ</b><small>Chỉnh và thử màn</small></span></button></div></section>
+ <div><section class="quick"><h2>Thao tác nhanh</h2>
+ ${[['people','Tra cứu hồ sơ'],['mail','Gửi thư, thông báo'],['history','Lịch sử và khôi phục']].map(([k,v])=>`<button class="line" data-tab="${k}">${icon(k)}${v}${icon('next')}</button>`).join('')}</section>
+ <section class="overview"><h2>Truy cập</h2>${check('id="registration"','Cho phép đăng ký mới',draft.registration)}
+ <button class="line" data-tab="key">Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button></section></div></div>
+ <small class="release">${model.published?'Xuất bản lúc '+when(model.published):'Cấu hình gốc'} · Máy chủ ${esc(model.release.slice(0,12))}</small>`;
  $('#find').onsubmit=e=>{e.preventDefault();numberQuery=$('#findNumber').value.trim();changedOnly=false;tab='numbers';shell()}
 }
+
 // ---- Every number of the game. The server sends the groups, the limits and
 // the original values. The draft keeps only what differs from the original.
 let numberArea='garden',numberGroup='',numberQuery='',changedOnly=false;
@@ -287,13 +289,14 @@ function numbers(){
  $('#changedOnly').onchange=e=>{changedOnly=e.target.checked;numberView()};
  numberView()
 }
-function numberView(){
+function numberView(page=0){
+ if(!Number.isInteger(page))page=0;
  const box=$('#numbers');
  if(!box)return;
  $('#movedCount').textContent='('+changedIn(model.numbers)+')';
  const words=fold(numberQuery).split(/\s+/).filter(Boolean);
  if(words.length||changedOnly){
-  let left=60;
+  let left=60,skip=page*60;
   const found=model.numbers.map(g=>[g,lines(g).filter(list=>(!changedOnly||list.some(f=>f.id in draft.numbers))&&
    words.every(w=>fold([model.areas[g.area],g.title,list[0].row,...list.map(f=>f.label)].join(' ')).includes(w)))]).filter(([,rows])=>rows.length);
   // A group named by the search comes before a group that only mentions it.
@@ -301,10 +304,14 @@ function numberView(){
   const total=found.reduce((n,[,rows])=>n+rows.length,0),html=[];
   for(const [g,rows] of found){
    if(left<=0)break;
-   html.push(groupHtml(g,rows.slice(0,left)));left-=rows.length
+   if(skip>=rows.length){skip-=rows.length;continue}
+   const subset=rows.slice(skip,skip+left);skip=0;
+   html.push(groupHtml(g,subset));left-=subset.length
   }
+  if(total&&page*60>=total)return numberView();
   box.className='';
-  box.innerHTML=total?(total>60?`<p>Có ${number(total)} dòng, đang hiện 60 dòng đầu. Gõ thêm chữ để thu hẹp.</p>`:'')+html.join(''):
+  const pages=total>60?`<div class="row spread resultsPager"><button data-results="${page-1}" ${page?'':'disabled'}>Trước</button><b>${page*60+1}–${Math.min(total,(page+1)*60)} / ${number(total)}</b><button data-results="${page+1}" ${(page+1)*60>=total?'disabled':''}>Sau</button></div>`:'';
+  box.innerHTML=total?pages+html.join('')+pages:
    `<p class="empty">${words.length?'Không tìm thấy con số nào. Thử từ ngắn hơn, ví dụ “giá” hoặc “thời gian”.':'Mọi con số đang ở giá trị gốc.'}</p>`;
   return
  }
@@ -462,27 +469,24 @@ function design(){
  const t=textNames;
  $('#view').innerHTML=`<div class="columns"><section><h2>Màn hình vào game</h2>${Object.entries(t).map(([k,v])=>`<label>${v}<input type="text" data-text="${k}" maxlength="${model.textLimits[k]}" placeholder="${defaults[k]||'Để trống để tắt'}" value="${esc(draft.text[k])}"></label>`).join('')}
  <label>Màu màn hình chào<select id="theme">${Object.entries(themeNames).map(([k,v])=>`<option value="${k}" ${draft.theme===k?'selected':''}>${v}</option>`).join('')}</select></label></section>
- <section class="sample" data-theme="${draft.theme}"><small>Xem trước</small><h2 data-preview="welcome"></h2><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':''}<p data-preview="notice"></p></section></div>
+ <section class="sample" data-theme="${draft.theme}"><small>Mô phỏng đăng nhập</small><div class="heroes"><i></i><i></i><i></i></div>
+ <div class="loginDemo"><h2 data-preview="welcome"></h2><span>Tên tài khoản</span><span>Mật khẩu 6 số</span><b data-preview="enter"></b>${draft.registration?'<b data-preview="signup"></b>':'<b class="paused">Tạm dừng đăng ký</b>'}</div>
+ <div class="noticePreview"><small>Thông báo sảnh</small><p data-preview="notice"></p></div></section></div>
  <section class="looks"><h2>Màu giao diện chung</h2><p>Áp dụng cho thanh, bảng, thẻ và nút ở mọi nơi trong game. Màu chữ tự đổi theo nền để luôn dễ đọc.</p>
  <div class="lookSets" role="group" aria-label="Bộ màu có sẵn">${Object.entries(model.looks).map(([id,v])=>`<button data-look="${id}"><i data-swatch="${id}"></i>${v.name}</button>`).join('')}<button data-look="custom"><i data-swatch="custom"></i>Tự chọn</button></div>
  <div class="columns"><div id="lookInputs">${Object.entries(model.lookParts).map(([k,v])=>`<label class="lookInput">${v}<input type="color" data-colour="${k}"></label>`).join('')}${check('id="lookStars"','Rắc sao lên nền thanh',false)}</div>
  <div class="lookDemo" aria-hidden="true"><div class="demoBar"><b>Đảo Mây</b><span>321</span></div><div class="demoSheet"><h3>Tên bảng</h3><p>Chữ trong bảng và phần mô tả.</p><div class="demoCard">Thẻ đang chọn</div><div class="row"><b class="demoSoft">Nút thường</b><b class="demoGo">Nút chính</b></div></div></div></div></section>`;paintLooks();sync()
 }
-const shineOf=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
-// The page's rules allow no style written in the markup, so colours are set here.
 function dress(node,v){
- const set=(k,x)=>node.style.setProperty(k,x);
- for(const k of ['bar','end','go'])set('--'+k,v[k]);
- set('--calm',v.soft);
- set('--on',(shineOf(v.bar)+shineOf(v.end))/2>.32?'#1c1430':'#fff8f2');set('--goInk',shineOf(v.go)>.24?'#442807':'#fffdf6');
- set('--words',shineOf(v.bar)>.16?'#2c2440':v.bar);set('--calmInk',shineOf(v.soft)>.2?'var(--words)':'#fffdf6');node.classList.toggle('starry',!!v.stars)
+ const vars=lookVars(v);
+ for(const [k,value] of Object.entries(vars))node.style.setProperty(k,value)
 }
 function paintLooks(){
  const now=lookOf(draft.colors),custom=draft.colors?.id==='custom';
  for(const b of document.querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',String(b.dataset.look===(draft.colors?.id||'galaxy')));
- for(const i of document.querySelectorAll('[data-swatch]'))dress(i,i.dataset.swatch==='custom'?now:model.looks[i.dataset.swatch]);
+ for(const i of document.querySelectorAll('[data-swatch]'))dress(i,i.dataset.swatch==='custom'?draft.colors:{id:i.dataset.swatch});
  for(const n of document.querySelectorAll('[data-colour]'))n.value=now[n.dataset.colour];
- $('#lookStars').checked=!!now.stars;$('#lookInputs').classList.toggle('chosen',custom);dress($('.lookDemo'),now)
+ $('#lookStars').checked=!!now.stars;$('#lookInputs').classList.toggle('chosen',custom);dress($('.lookDemo'),draft.colors);dress($('.sample'),draft.colors)
 }
 // Touching any colour starts a set of the owner's own from the one on screen.
 function ownLook(change){const {bar,end,soft,go,stars}=lookOf(draft.colors);draft.colors={id:'custom',bar,end,soft,go,stars:!!stars,...change};paintLooks()}
@@ -506,7 +510,7 @@ function shop(){
 function goods(start){
  productQuery=$('#filter').value;category=$('#group').value;customOnly=$('#customOnly').checked;
  const q=fold(productQuery);
- const list=model.catalog.filter(i=>(!category||i.group===category)&&fold(i.name).includes(q)&&(!customOnly||Object.hasOwn(draft.prices,i.key)));
+ const list=model.catalog.filter(i=>(!category||i.group===category)&&fold(i.name+' '+i.group+' '+i.key).includes(q)&&(!customOnly||Object.hasOwn(draft.prices,i.key)));
  shopStart=start=Math.min(start,Math.max(0,Math.ceil(list.length/pageSize)-1)*pageSize);
  $('#itemCount').textContent=number(list.length)+' vật phẩm';
  $('#list').innerHTML=list.length?list.slice(start,start+pageSize).map(i=>`<div class="line product">
@@ -519,7 +523,7 @@ let query='',offset=0,accountStatus='all',listTop=0,historyScope='all',lastPlaye
 function people(){
  profileDirty=false;lastPlayer=null;
  $('#view').innerHTML=`<section><form id="search">
- <input type="search" maxlength="30" aria-label="Tìm người chơi" value="${esc(query)}" placeholder="Tên hoặc đúng tài khoản">
+ <input type="search" maxlength="64" aria-label="Tìm người chơi" value="${esc(query)}" placeholder="Tên, tài khoản hoặc mã hồ sơ">
  <select id="accountStatus" aria-label="Trạng thái tài khoản"><option value="all">Tất cả</option><option value="active">Đang mở</option><option value="blocked">Đã khóa</option></select>
  <button class="primary">Tìm</button></form>
  <div id="list">Đang tải…</div></section>
@@ -603,8 +607,8 @@ function topupView(s){
  }
 }
 // One line of text that goes into the history.
-function askReason(title,body,label,yes){
- modal.innerHTML=`<form><h2 id="confirmTitle">${esc(title)}</h2><p>${esc(body)}</p><label>${esc(label)}<input name="reason" required maxlength="100" autocomplete="off" placeholder="Ghi vào lịch sử"></label>
+function askReason(title,body,label,yes,rows=[]){
+ modal.innerHTML=`<form><h2 id="confirmTitle">${esc(title)}</h2><p>${esc(body)}</p>${review(rows)}<label>${esc(label)}<input name="reason" required maxlength="100" autocomplete="off" placeholder="Ghi vào lịch sử"></label>
  <p role="alert" class="wrong"></p><div class="row end"><button type="button" id="cancel">Hủy</button><button class="primary">${esc(yes)}</button></div></form>`;
  let reason='';
  modal.querySelector('form').onsubmit=e=>{
@@ -667,8 +671,11 @@ async function topupClick(n,d){
 }
 async function stats(){
  const s=await api('stats'),share=n=>s.total?Math.round(n/s.total*100)+'%':'0%';
+ const peak=Math.max(1,...s.days.map(d=>d.active));
  const games=Object.entries(s.games).sort(([,a],[,b])=>b.players-a.players);
- $('#view').innerHTML=`<div class="columns"><section class="overview"><h2>Người chơi</h2>
+ $('#view').innerHTML=`<section class="trend"><div class="row spread"><h2>Người chơi trong 14 ngày</h2><small>Giờ Việt Nam</small></div>
+ <div class="bars">${[...s.days].reverse().map(d=>`<div title="${d.day} · ${number(d.active)} người"><strong>${number(d.active)}</strong><svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="${100-100*d.active/peak}" width="20" height="${100*d.active/peak}" rx="3"/></svg><small>${d.day.slice(8)}</small></div>`).join('')}</div></section>
+ <div class="columns"><section class="overview"><h2>Người chơi</h2>
  ${[['Tất cả tài khoản',s.total],['Chơi trong 7 ngày qua',s.week],['Chơi trong 30 ngày qua',s.month],['Vàng đang có',s.coins],['Người nhiều vàng nhất',s.richest],['Kim cương đang có',s.gems]].map(([k,v])=>`<div class="line">${k} <strong>${number(v)}</strong></div>`).join('')}</section>
  <section><h2>14 ngày gần đây</h2><table class="figures"><thead><tr><th>Ngày</th><th>Người chơi</th><th>Tài khoản mới</th><th>Tổng vàng đầu ngày</th></tr></thead><tbody>
  ${s.days.map(d=>`<tr><th>${d.day.slice(8)}/${d.day.slice(5,7)}</th><td>${number(d.active)}</td><td>${number(d.joined)}</td><td>${d.gold==null?'':number(d.gold)}</td></tr>`).join('')}</tbody></table>
@@ -688,6 +695,22 @@ async function openProfile(id){
  if(tab!=='people'){tab='people';shell(false)}
  editor(player)
 }
+function profileDiff(before,after){
+ const rows=[];
+ function add(title,old,value){if(old!==value)rows.push({title,old,value})}
+ add('Tên',before.name,after.name);
+ add('Tài khoản',before.blocked?'Đã khóa':'Đang mở',after.blocked?'Đã khóa':'Đang mở');
+ for(const k of keys(before.values,after.values))add(model.resources[k],before.values[k]??'—',after.values[k]??'—');
+ const inventory=p=>new Map([
+  ...p.items.map(k=>['Trang phục · '+(model.byKey.get(k)?.name||k)+' #'+k,1]),
+  ...p.ownedPets.map(id=>['Pet · '+(model.petCatalog.find(v=>v.id===id)?.name||id),1]),
+  ...p.ownedFishList.map(f=>['Cá · '+f.name+' #'+f.key,'Bậc '+f.form+(f.rare?' ★':'')]),
+  ...p.ownedNest.map(({id,n})=>['Tổ Ấm · '+(model.nestCatalog.find(v=>v.id===id)?.name||id),n])
+ ]);
+ const a=inventory(before),b=inventory(after);
+ for(const key of new Set([...a.keys(),...b.keys()]))add(key,a.get(key)??'—',b.get(key)??'—');
+ return rows
+}
 function editor(p){
  profileDirty=false;lastPlayer=p;window.scrollTo(0,0);
  const items=model.catalog.filter(item=>item.heroes.includes(p.hero)&&!p.items.includes(item.key));
@@ -696,12 +719,13 @@ function editor(p){
  const petCount=model.petCatalog.length,fishList=model.fishCatalog||[];
  const ownedFishList=p.ownedFishList||[];
  const fishRoom=Math.max(0,model.tankSize-(p.fish||0)-(p.hasEgg?1:0));
- $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><span class="row"><button id="forgotten">${icon('key')} Quên mật khẩu</button><button id="playerHistory">${icon('history')} Lịch sử</button></span></div><form id="player"><section>
+ $('#view').innerHTML=`<div class="row spread"><button id="return">${icon('back')} Danh sách</button><span class="row profileTools"><button id="writeMail">${icon('mail')} Gửi thư</button><button id="checkpoint">${icon('backup')} Tạo mốc</button><button id="forgotten">${icon('key')} Quên mật khẩu</button><button id="playerHistory">${icon('history')} Lịch sử</button></span></div><form id="player"><section>
  <h2>${esc(p.name)} · ${esc(p.id.slice(0,8))}</h2><p>Bản ${p.rev} · ${when(p.updated)} · ${number(p.pets)} Pet · ${number(p.fish)} cá · ${number(p.harvests)} điểm vườn</p>
  ${p.codeUntil?`<p>Mã đặt lại mật khẩu đang chờ dùng, hết hạn ${when(p.codeUntil)}.</p>`:p.resetAt?`<p>Đã đặt lại mật khẩu ${when(p.resetAt)}.</p>`:''}
  <div class="grid"><label>Tên hiển thị<input name="nickname" required value="${esc(p.name)}" maxlength="14"></label>
  ${check('name="blocked"','Khóa tài khoản online',p.blocked)}
  ${p.hasArchive?check('name="restoreArchive"','Khôi phục vườn, Pet & cá cũ',false):''}</div></section>
+ <div class="profileJumps">${[['petSearch','Pet'],['fishSearch','Cá'],['giftSearch','Trang phục'],...(p.hasNest?[['nestSearch','Tổ Ấm']]:[]),['balance','Tài nguyên'],['savePanel','Lưu hồ sơ']].map(([k,label])=>`<button type="button" data-jump="${k}">${label}</button>`).join('')}</div>
  <section><h2>Pet (${number(p.pets)}/${petCount})</h2>
  <div class="filters"><input type="search" id="petSearch" aria-label="Tìm Pet" placeholder="Tìm tên hoặc phẩm Pet">
  <select name="petGift" aria-label="Tặng Pet"></select></div>
@@ -720,12 +744,18 @@ function editor(p){
  ${p.hasNest?`<section><h2>Đồ Tổ Ấm (${number(p.nestThings)} món)</h2>
  <div class="filters"><input type="search" id="nestSearch" aria-label="Tìm đồ Tổ Ấm" placeholder="Tìm tên đồ">
  <select name="nestGift" aria-label="Tặng đồ Tổ Ấm"></select></div>
- <div id="nestGifts"></div><small id="nestGiftCount"></small></section>`:''}
- <section><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="${k==='nest.level'?1:0}" max="${model.limits[k]}" required value="${esc(v)}"></label>`).join('')}</div></section>
- <section><label>Lý do cập nhật<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
+ <div id="nestGifts"></div><small id="nestGiftCount"></small><small>Kho đồ · Chỉ được thu hồi số lượng dư, không dùng trong nhà hoặc bản bố trí đã lưu.</small><div id="ownedNest" class="ownedList"></div></section>`:''}
+ <section id="balance"><h2>Tài nguyên &amp; tiến độ</h2><div class="grid">${Object.entries(p.values).map(([k,v])=>`<label>${model.resources[k]}<input type="number" name="${k}" min="${k==='nest.level'?1:0}" max="${model.limits[k]}" required value="${esc(v)}"></label>`).join('')}</div></section>
+ <section id="savePanel"><label>Lý do cập nhật<input name="reason" required maxlength="100" placeholder="Ghi vào lịch sử, không nhập thông tin riêng tư"></label>
  <p>Chỉnh sửa hồ sơ có hiệu lực ngay. Người chơi sẽ tự động đồng bộ về máy khi ở sảnh.</p>
  <button class="primary">Lưu hồ sơ</button></section></form>`;
  const form=$('#player');
+ for(const button of form.querySelectorAll('[data-jump]'))button.onclick=()=>{
+  const el=document.getElementById(button.dataset.jump);
+  el.closest('section').scrollIntoView({block:'start'});
+  (el.matches('input')?el:el.querySelector('input'))?.focus({preventScroll:true})
+ };
+ const revokeNest=new Map();
  const gifts=new Set(),select=form.elements.gift;
  const petGifts=new Set(),petSelect=form.elements.petGift;
  const fishGifts=[],fishSelect=form.elements.fishGift;
@@ -735,7 +765,7 @@ function editor(p){
  const fishById=new Map(fishList.map(x=>[x.id,x]));
  function giftOptions(){
   const q=fold($('#giftSearch').value);
-  const available=items.filter(i=>!gifts.has(i.key)&&fold(i.name+' '+i.group).includes(q));
+  const available=items.filter(i=>!gifts.has(i.key)&&fold(i.name+' '+i.group+' '+i.key).includes(q));
   select.disabled=!available.length||gifts.size>=30;
   select.innerHTML=`<option value="">${!available.length?'Không có món phù hợp':gifts.size>=30?'Đã chọn 30 món':'Chọn món chưa sở hữu'}</option>`+
    available.map(i=>`<option value="${i.key}">${esc(i.name)} · ${esc(i.group)}</option>`).join('');
@@ -765,15 +795,29 @@ function editor(p){
   nestSelect.innerHTML=`<option value="">${full?'Đã chọn 30 món':available.length?'Chọn món để tặng':'Không tìm thấy món'}</option>`+available.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
   $('#nestGifts').innerHTML=Array.from(nestGifts,([id,n])=>`<button type="button" data-remove-nest="${esc(id)}" title="Bớt một món">+ ${esc(nestById.get(id).name)}${n>1?' × '+n:''} ×</button>`).join('');
   $('#nestGiftCount').textContent=nestGifts.size?'Chọn lại cùng món để tặng thêm, bấm vào món để bớt.':'Đồ tặng vào kho của ngôi nhà.';
-  checkEdited()
+  const owned=$('#ownedNest');
+  owned.innerHTML=p.ownedNest.map(({id,n,free})=>{
+   const name=nestById.get(id)?.name||id,count=revokeNest.get(id)||0;
+   return `<label class="stockItem" data-needle="${esc(name+' '+id)}">${esc(name)} × ${n}
+   <small>${free?'Thu hồi tối đa '+Math.min(20,free):'Đang dùng hoặc đồ gốc'}</small>
+   ${free?`<input aria-label="Thu hồi ${esc(name)}" type="number" data-take="${esc(id)}" min="0" max="${Math.min(20,free)}" required value="${count}">`:''}</label>`
+  }).join('');
+  filterOwned('nestSearch','ownedNest');checkEdited()
+ }
+ function filterOwned(from,to){
+  const q=fold($('#'+from).value);
+  for(const item of document.querySelectorAll('#'+to+' > *')){
+   item.hidden=!!q&&!fold(item.dataset.needle||item.title||item.textContent).includes(q)
+  }
  }
  function refreshOwned(){
   const op=$('#ownedPets');
-  if(op)op.innerHTML=[...ownedPets].map(id=>`<button type="button" data-del-pet="${id}" class="${revokePets.has(id)?'marked':''}">${esc(petById.get(id)?.name||('Pet '+id))} ${revokePets.has(id)?'↩':'×'}</button>`).join('');
+  if(op)op.innerHTML=[...ownedPets].map(id=>`<button type="button" data-del-pet="${id}" data-needle="${esc((petById.get(id)?.name||id)+' '+(petById.get(id)?.grade||''))}" class="${revokePets.has(id)?'marked':''}">${esc(petById.get(id)?.name||('Pet '+id))} ${revokePets.has(id)?'↩':'×'}</button>`).join('');
   const of=$('#ownedFish');
   if(of)of.innerHTML=ownedFishList.map(f=>`<button type="button" data-del-fish="${f.key}" class="${revokeFish.has(f.key)?'marked':''}">${esc(f.name)} #${f.key}${f.diving?' (lặn)':''}${f.rare?' ★':''} ${revokeFish.has(f.key)?'↩':'×'}</button>`).join('');
   const oi=$('#ownedItems');
-  if(oi)oi.innerHTML=p.items.map(k=>`<button type="button" data-del-item="${k}" class="${revokeItems.has(k)?'marked':''}">${esc(model.byKey.get(k)?.name||k)} ${revokeItems.has(k)?'↩':'×'}</button>`).join('');
+  if(oi)oi.innerHTML=p.items.map(k=>`<button type="button" data-del-item="${k}" data-needle="${esc((model.byKey.get(k)?.name||k)+' '+(model.byKey.get(k)?.group||'')+' '+k)}" class="${revokeItems.has(k)?'marked':''}">${esc(model.byKey.get(k)?.name||k)} ${revokeItems.has(k)?'↩':'×'}</button>`).join('');
+  filterOwned('giftSearch','ownedItems');filterOwned('petSearch','ownedPets');filterOwned('fishSearch','ownedFish');
   fishOptions();checkEdited()
  }
  function refreshGifts(){
@@ -792,12 +836,12 @@ function editor(p){
   checkEdited()
  }
  function checkEdited(){
-  profileDirty=!!gifts.size||!!petGifts.size||!!fishGifts.length||!!nestGifts.size||!!revokeItems.size||!!revokePets.size||!!revokeFish.size||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift','nestGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
+  profileDirty=!!revokeNest.size||!!gifts.size||!!petGifts.size||!!fishGifts.length||!!nestGifts.size||!!revokeItems.size||!!revokePets.size||!!revokeFish.size||Array.from(form.elements).some(n=>n.name&&!['gift','petGift','fishGift','nestGift'].includes(n.name)&&(n.type==='checkbox'?n.checked!==n.defaultChecked:n.value!==n.defaultValue))
  }
  form.oninput=checkEdited;
- $('#giftSearch').oninput=giftOptions;
- $('#petSearch').oninput=petOptions;
- $('#fishSearch').oninput=fishOptions;
+ $('#giftSearch').oninput=()=>{giftOptions();filterOwned('giftSearch','ownedItems')};
+ $('#petSearch').oninput=()=>{petOptions();filterOwned('petSearch','ownedPets')};
+ $('#fishSearch').oninput=()=>{fishOptions();filterOwned('fishSearch','ownedFish')};
  select.onchange=()=>{if(select.value){gifts.add(select.value);refreshGifts()}};
  petSelect.onchange=()=>{if(petSelect.value){petGifts.add(Number(petSelect.value));refreshPets()}};
  fishSelect.onchange=()=>{if(fishSelect.value&&fishGifts.length<fishRoom+revokeFish.size){fishGifts.push(Number(fishSelect.value));refreshFish()}};
@@ -806,6 +850,11 @@ function editor(p){
  $('#fishGifts').onclick=e=>{const k=e.target.closest('button')?.dataset.removeFish;if(k!==undefined){fishGifts.splice(Number(k),1);refreshFish()}};
  if(nestSelect){
   $('#nestSearch').oninput=refreshNest;
+  $('#ownedNest').oninput=e=>{
+   const el=e.target,id=el.dataset.take;
+   if(el.valueAsNumber>0)revokeNest.set(id,el.valueAsNumber);else revokeNest.delete(id);
+   el.closest('label').classList.toggle('marked',revokeNest.has(id));checkEdited()
+  };
   nestSelect.onchange=()=>{const id=nestSelect.value;if(id){nestGifts.set(id,Math.min(20,(nestGifts.get(id)||0)+1));refreshNest()}};
   $('#nestGifts').onclick=e=>{const id=e.target.closest('button')?.dataset.removeNest;if(id){const n=nestGifts.get(id)-1;if(n)nestGifts.set(id,n);else nestGifts.delete(id);refreshNest()}}
  }
@@ -824,10 +873,16 @@ function editor(p){
   if(p.hasArchive&&data.has('restoreArchive')){patch.restoreArchive=true;details.push('Khôi phục vườn, Pet & cá cũ')}
   if(revokePets.size){patch.revokePets=[...revokePets];details.push('Xóa Pet '+patch.revokePets.map(id=>petById.get(id)?.name||id).join(', '))}
   if(petGifts.size){patch.grantPets=[...petGifts];details.push('Tặng Pet '+patch.grantPets.map(id=>petById.get(id)?.name||id).join(', '))}
-  if(revokeFish.size){patch.revokeFish=[...revokeFish];details.push('Xóa '+patch.revokeFish.length+' cá')}
+  if(revokeFish.size){patch.revokeFish=[...revokeFish];details.push('Thu hồi cá '+patch.revokeFish.map(key=>ownedFishList.find(f=>f.key===key).name+' #'+key).join(', '))}
   if(fishGifts.length){patch.grantFish=[...fishGifts];details.push('Tặng cá '+patch.grantFish.map(id=>fishById.get(id)?.name||id).join(', '))}
+  if(revokeItems.size>50)return toast('Tối đa 50 trang phục mỗi lần thu hồi.');
   if(revokeItems.size){patch.revoke=[...revokeItems];details.push('Xóa '+patch.revoke.map(k=>model.byKey.get(k)?.name||k).join(', '))}
   if(gifts.size){patch.grant=[...gifts];details.push('Tặng '+patch.grant.map(k=>model.byKey.get(k).name).join(', '))}
+  if(revokeNest.size){
+   if(revokeNest.size>30)return toast('Tối đa 30 loại đồ mỗi lần thu hồi.');
+   if([...revokeNest.keys()].some(id=>nestGifts.has(id)))return toast('Không thể vừa tặng vừa thu hồi cùng một món.');
+   patch.revokeNest=[...revokeNest];details.push('Thu hồi đồ Tổ Ấm '+patch.revokeNest.map(([id,n])=>nestById.get(id).name+' × '+n).join(', '))
+  }
   if(nestGifts.size){patch.grantNest=[...nestGifts];details.push('Tặng đồ Tổ Ấm '+patch.grantNest.map(([id,n])=>nestById.get(id).name+(n>1?' × '+n:'')).join(', '))}
   for(const [k,v] of Object.entries(p.values)){
    const n=Number(data.get(k));
@@ -835,7 +890,7 @@ function editor(p){
   }
   if(!details.length)return toast('Chưa thay đổi hồ sơ.');
   run(async()=>{
-   if(!await confirmChange('Cập nhật '+p.name+'?',details.join(' · ')+' — '+reason,'Lưu ngay'))return;
+   if(!await confirmChange('Cập nhật '+p.name+'?',details.join('\n')+'\nLý do · '+reason,'Lưu ngay'))return;
    try{
     const result=await api('edit',{id:p.id,rev:p.rev,patch,reason});
     if(p.blocked!==result.player.blocked)model.locked+=result.player.blocked?1:-1;
@@ -889,22 +944,25 @@ function resetPassword(p){
  })
 }
 // Lines in the history that belong to no single player.
-const shared={gift:'Quà chung',topup:'Nạp tiền'};
+let historyQuery='';
+const shared={mail:'Hộp thư',gift:'Quà chung',topup:'Nạp tiền'};
 async function historyList(before=Number.MAX_SAFE_INTEGER){
- const {events,more}=await api('history',{before,scope:historyScope});
+ const {events,more}=await api('history',{before,scope:historyScope,query:historyQuery});
  const site=historyScope==='site',personal=historyScope.length===64;
  if(before===Number.MAX_SAFE_INTEGER){
   $('#view').innerHTML=`<section><div class="row spread"><h2>${personal?'Hồ sơ '+esc(historyScope.slice(0,8)):'Thay đổi gần đây'}</h2>
    ${personal?`<button data-id="${esc(historyScope)}">Mở hồ sơ</button>`:'<button data-restore="0">Cấu hình gốc</button>'}</div>
-   <div class="segments">${Object.entries({all:'Tất cả',site:'Cấu hình',players:'Người chơi'}).map(([k,v])=>`<button data-scope="${k}" aria-pressed="${historyScope===k}">${v}</button>`).join('')}</div>
-   <div id="list" class="events"></div></section>`
+   <form id="findHistory" class="searchBox">${icon('search')}<input type="search" aria-label="Tìm lịch sử" value="${esc(historyQuery)}" maxlength="80" placeholder="Từ khóa, lý do, mã hồ sơ…"><button>Tìm</button></form>
+   <div class="segments">${Object.entries({all:'Tất cả',site:'Cấu hình',players:'Người chơi',mail:'Hộp thư'}).map(([k,v])=>`<button data-scope="${k}" aria-pressed="${historyScope===k}">${v}</button>`).join('')}</div>
+   <div id="list" class="events"></div></section>`;
+  $('#findHistory').onsubmit=e=>{e.preventDefault();historyQuery=$('#findHistory input').value.trim();run(()=>historyList())}
  }
  $('#older')?.remove();
  $('#list').insertAdjacentHTML('beforeend',events.map(e=>{
   const actions=e.target==='site'
    ?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`
-   :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="${e.revision}" data-target="${esc(e.target)}" data-at="${e.at}">Về trước lần này</button>`:''}${personal||site||Object.hasOwn(shared,e.target)?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
-  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:shared[e.target]||'Hồ sơ · Bản '+e.revision} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
+   :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-at="${e.at}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="true" data-target="${esc(e.target)}" data-at="${e.at}" class="danger">${e.revision<0?'Khôi phục mốc':'Khôi phục cả hồ sơ'}</button>`:''}${personal||site||Object.hasOwn(shared,e.target)?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
+  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:shared[e.target]||'Hồ sơ · Bản '+(e.revision<0?-e.revision-1:e.revision)} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
  }).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{
@@ -989,9 +1047,12 @@ async function publish(){
 }
 root.addEventListener('click',e=>{
  const n=e.target.closest('button');
+ if(n?.id==='menuToggle'||n?.id==='closeMenu'){drawer(n.id==='menuToggle');return}
  if(!n||!root.contains(n)||n.closest('form'))return;
  run(async()=>{
   const d=n.dataset;
+  if('results' in d){numberView(+d.results);window.scrollTo(0,0);return}
+  if(tab==='mail'&&d.tab&&post.dirty()&&!await confirmChange('Rời trang soạn thư?','Thư đang viết chưa được gửi.','Bỏ thư nháp'))return;
   if(n.id==='copy'||d.code){
    try{await navigator.clipboard.writeText(d.code||code);toast('Đã sao chép mã thiết bị.')}
    catch{
@@ -1016,7 +1077,7 @@ root.addEventListener('click',e=>{
   if(d.origin){for(const f of model.numbers.find(g=>g.id===d.origin).fields){delete draft.numbers[f.id];shownUnit.delete(f.id)}if(tab==='guard')gardenView();else numberView();sync();return}
   if(d.reset){delete draft.prices[d.reset];goods(shopStart);sync();return}
   if(d.scope){historyScope=d.scope;return historyList()}
-  if(profileDirty&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;
+  if(profileDirty&&n.id!=='checkpoint'&&!await confirmChange('Rời hồ sơ?','Những chỉnh sửa chưa lưu sẽ bị mất.','Rời hồ sơ'))return;
   if(n.id==='publish')return publish();
   if(n.id==='discard'&&await confirmChange('Bỏ bản nháp?','Phục hồi cấu hình đã xuất bản.','Bỏ sửa')){draft=structuredClone(model.settings);draft.numbers??={};return shell()}
   if(n.id==='forgotten'){
@@ -1024,10 +1085,16 @@ root.addEventListener('click',e=>{
    if(player)editor(player);
    return
   }
-  if(n.id==='playerHistory'){historyScope=lastPlayer.id;tab='history';return shell()}
+  if(n.id==='writeMail'){tab='mail';shell(false);return post.show(lastPlayer)}
+  if(n.id==='checkpoint'){
+   const reason=await askReason('Tạo điểm khôi phục cho '+lastPlayer.name+'?','Chỉ lưu dữ liệu trên máy chủ ở bản '+lastPlayer.rev+'. Không gồm sửa đổi chưa lưu. Mỗi bản tạo được một mốc.','Tên mốc hoặc lý do','Tạo mốc');
+   if(reason){await api('checkpoint',{id:lastPlayer.id,rev:lastPlayer.rev,reason});toast('Đã sao lưu. Mở Lịch sử để khôi phục.')}
+   return
+  }
+  if(n.id==='playerHistory'){historyQuery='';historyScope=lastPlayer.id;tab='history';return shell()}
   if(d.look){if(d.look==='custom')ownLook({});else{draft.colors={id:d.look};paintLooks()}sync();return}
   if(d.tab){
-   if(d.tab==='history')historyScope='all';
+   if(d.tab==='history'){historyScope='all';historyQuery=''}
    if(d.tab==='numbers'){numberGroup=numberQuery='';changedOnly=false}
    if(d.tab==='topup'){orderStart=0;orderStatus=''}
    if(d.tab==='people'&&tab!=='people'){accountStatus='all';offset=0;query=''}
@@ -1053,10 +1120,13 @@ root.addEventListener('click',e=>{
   if(d.undo&&d.target){
    const {player}=await api('player',{id:d.target});
    const whole=!!d.whole;
-   if(!await (whole?
-    confirmChange('Đưa cả hồ sơ '+player.name+' về trước '+when(+d.at)+'?','Mọi thứ người chơi kiếm được từ lúc đó đến nay sẽ mất, gồm cả vàng, Pet và cá mới. Chỉ dùng khi hồ sơ bị hỏng.','Đưa về bản cũ'):
-    confirmChange('Hoàn tác thay đổi này của '+player.name+'?','Chỉ lấy lại đúng phần bạn đã sửa lần đó. Những gì người chơi kiếm được sau đó giữ nguyên.','Hoàn tác')))return;
-   const result=await api('undoPlayer',{id:player.id,rev:player.rev,seq:+d.undo,reason:whole?'Đưa cả hồ sơ về bản cũ':'Hoàn tác chỉnh sửa',...(whole?{whole}:{})});
+   const {after,summary}=await api('previewUndo',{id:player.id,rev:player.rev,seq:+d.undo,whole});
+   const rows=profileDiff(player,after);
+   const label=player.name+' · '+player.id.slice(0,8);
+   const reason=await askReason(whole?'Khôi phục toàn bộ '+label+'?':'Hoàn tác cho '+label+'?',
+    when(+d.at||Date.now())+' · '+summary+(whole?'\nMọi tiến độ sau mốc này sẽ bị thay thế, bao gồm các phần không hiện trong bảng. Mật khẩu và thư giữ nguyên.':'\nCác thay đổi khác vẫn được giữ.'),'Lý do thay đổi',whole?'Khôi phục cả hồ sơ':'Hoàn tác',rows);
+   if(!reason)return;
+   const result=await api('undoPlayer',{id:player.id,rev:player.rev,seq:+d.undo,reason,...(whole?{whole}:{})});
    if(player.blocked!==result.player.blocked)model.locked+=result.player.blocked?1:-1;
    if(tab!=='people'){tab='people';shell(false)}
    editor(result.player);toast(whole?'Đã đưa hồ sơ về bản cũ.':'Đã hoàn tác thay đổi.')
@@ -1067,7 +1137,7 @@ root.addEventListener('submit',e=>{
  if(!e.target.dataset.bulk)return;
  e.preventDefault();bulkChange(e.target)
 });
-window.addEventListener('beforeunload',e=>{if(dirty()||profileDirty){e.preventDefault();e.returnValue=true}});
+window.addEventListener('beforeunload',e=>{if(dirty()||profileDirty||tab==='mail'&&post.dirty()){e.preventDefault();e.returnValue=true}});
 try{
  pair=await deviceKeys();
  key=hex(await crypto.subtle.exportKey('raw',pair.publicKey));

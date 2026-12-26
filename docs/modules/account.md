@@ -16,6 +16,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 - **Trường mới của hồ sơ** phải có chỗ trong `save-merge.js`: `ledger` nếu dính tới tiền hay thưởng, `choices` nếu chỉ là lựa chọn. Cài đặt thì khai trong `settingFields` của `account-settings.js`.
 
 ## Khác
+- Lệnh `inbox`, `mailBadge` và `readMail` ở `worker/profiles.js` chỉ dùng mã tài khoản lấy từ phiên hiện hành. Không nhận mã người đọc từ nội dung yêu cầu. Dữ liệu thư không tham gia trộn tiến độ.
 - Tài khoản mới đăng nhập ở máy khác thì phiên cũ hết hạn, mỗi tài khoản một phiên.
 - Mật khẩu 6 số, máy chủ chỉ giữ bản băm. Quên thì chủ game cấp mã ở trang admin.
 - Thời gian trong game lấy từ `serverNow()`, không lấy `Date.now()`.

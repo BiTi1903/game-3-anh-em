@@ -12,7 +12,11 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - Người đang mở game nhận số mới sau lần lưu kế tiếp. Máy chủ kiểm tra bản lưu bằng cả số cũ lẫn số mới (`numbersAt`).
 
 ## Trang admin
-- `admin/app.js` là một tệp, gửi lệnh `op` tới `/api/admin`: `home`, `publish`, `devices`, `players`, `player`, `edit`, `undoPlayer`, `resetCode`, `gift`, `stats`, `history`, `revision` và nhóm `topup…`.
+- `admin/app.js` điều khiển điều hướng, bản nháp cấu hình, tìm kiếm và hồ sơ. Giao diện dùng phông và hình từ game qua `brand.js`, màu theo `lookVars`. Đóng gói thành `admin/app.bundle.js`, phục vụ tại `/admin/app.js`. Không sửa tệp sinh ra.
+- Các lệnh `op` gửi tới `/api/admin`. Cấu hình cũ chỉ được đưa vào bản nháp. Sửa hồ sơ, gửi thư và giao dịch nạp tiền có hiệu lực ngay khi xác nhận.
+- Tìm người theo tên, tài khoản hoặc từ 8 ký tự đầu mã hồ sơ. Tìm vật phẩm lọc cả kho và danh sách cấp. `revokeNest` chỉ thu hồi phần dư, giữ đồ ban đầu và số lượng cần cho nhà hiện tại cùng mọi bản bố trí đã lưu.
+- `checkpoint` ghi mốc vào `admin_events` với revision âm bằng `-rev-1`, mỗi phiên bản một mốc. `previewUndo` trả phần thay đổi có thể hiển thị, không ghi. `undoPlayer` kiểm tra lại phiên bản, yêu cầu lý do, cho hoàn tác một lần phần còn áp dụng được hoặc thay toàn bộ tiến độ và trạng thái khóa từ bản sao. Không đổi mật khẩu hay biên nhận thư. Không có bản sao đầy đủ nếu dữ liệu vượt ngưỡng `largest`.
+- `messages.js` gọi `sendMail`, `sentMail`, `withdrawMail`. Mã gửi duy nhất tránh phát lại. Gửi chung tạo một thư cho cả người đăng ký sau, tới khi thu hồi. Nhật ký ghi mã thư và đối tượng, không chép nội dung. Không gửi email hoặc thông báo hệ điều hành.
 - Thiết bị ký yêu cầu bằng khóa riêng. Chỉ duyệt qua workflow **Admin devices**.
 - Cấu hình nằm một dòng trong `game_settings`, kiểm tra bằng `cleanSettings`. Lịch sử ở `admin_events`.
 - Tài nguyên sửa được trong hồ sơ khai ở `worker/player-edit.js`.
@@ -33,9 +37,11 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
-| `admin/app.js` ~1100 | Toàn bộ giao diện quản trị |  |
+| `admin/app.js` ~1100 | Điều hướng, cấu hình, hồ sơ và lịch sử quản trị |  |
+| `admin/brand.js` | Đóng gói phông Nunito và hình đảo, nhân vật dùng trong quản trị. | `islet` |
 | `admin/index.html` | Trang quản trị |  |
-| `admin/style.css` ~300 | Giao diện quản trị |  |
+| `admin/messages.js` | Tìm người nhận, duyệt nội dung, gửi thư và thu hồi. | `messages` |
+| `admin/style.css` ~500 | Giao diện quản trị |  |
 | `public/look.js` | Bộ màu chủ game chọn | `looks` `parts` `defaultLook` `cleanLook` `lookOf` `lookName` `contrast` `lookVars` `paintLook` `applyLook` `recallLook` |
 | `public/numbers.js` | `numbers`, `table`, `derive`: khai báo và áp số admin | `areas` `groups` `numbers` `table` `derive` `numbersNow` `applyNumbers` `withNumbers` `numberError` `numbersProblem` `cleanNumbers` `numberList` `numberName` `numberText` |
 | `public/site.js` | Tải cấu hình đã xuất bản, đóng mục, thông báo | `site` `loadSettings` `configRev` `followConfig` `purchaseWarning` `updateMenu` `showNotice` |
@@ -48,6 +54,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 | `scripts/pack-admin.mjs` | Đóng gói `admin/guard-page.js` |  |
 | `worker/admin-shell.js` | Phục vụ tệp trang quản trị | `adminAsset` |
 | `worker/admin.js` | `/api/admin`: thiết bị, xuất bản, người chơi, tặng quà, lịch sử | `admin` |
+| `worker/mail.js` | Thư cá nhân và toàn máy chủ, biên nhận đã đọc, kiểm tra người nhận và nhật ký gửi. | `mailAdmin` `inbox` |
 | `worker/numbers.js` | Danh sách tệp có số và số đang áp dụng | `numbersRev` `useNumbers` `numbersAt` |
 | `worker/player-edit.js` | Sửa hồ sơ người chơi, hoàn tác | `petCatalog` `fishCatalog` `nestCatalog` `tankSize` `resources` `limits` `detail` `applyPatch` `revert` |
 | `worker/settings.js` | Cấu hình công khai và kiểm tra | `features` `textLimits` `themes` `settingKey` `plain` `record` `catalog` `cleanSettings` `defaults` `settings` `publicSettings` |

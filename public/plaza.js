@@ -15,7 +15,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
+export function bootPlaza({onDirectory,user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -378,6 +378,7 @@ export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinR
   inflight++;
   try{
    const listAccounts=Date.now()-directoryAt>90000;
+   if(listAccounts)onDirectory?.();
    const room=currentRoom();
    const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,after:chat.at(-1)?.id??0,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];

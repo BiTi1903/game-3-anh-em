@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Quản trị và hộp thư trong game (đẩy thẳng main, không qua PR)
+
+- Làm lại tổng quan, điều hướng máy tính và điện thoại, tìm thông số, xem trước giao diện bằng hình, màu và phông chữ của game.
+- Tìm người theo mã, tìm vật phẩm và lịch sử, cấp hoặc thu hồi đồ trong hồ sơ, bảo vệ đồ nhà đang dùng. Thêm mốc thủ công, xem trước khôi phục và chặn hoàn tác lặp.
+- Thư riêng, thư chung, thông báo ở sảnh, thu hồi và trạng thái đọc theo tài khoản. Migration 0011 chỉ thêm bảng và chỉ mục cho hộp thư.
+- Thử bằng Chromium và SQLite cục bộ. Chưa thử trên điện thoại thật hoặc ghi vào tài khoản thật.
+
 ## 26/12/2026 · Tổ Ấm: nút Chạm thử hết bị cắt chữ (PR #81)
 
 - Điện thoại cầm ngang cỡ 844×390 nay hiện chữ ngắn trên năm nút của món đang xem thử, như màn ngang nhỏ hơn.

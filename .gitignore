@@ -1,7 +1,7 @@
 dist
 *.sqlite*
 node_modules
-admin/guard.bundle.js
+admin/*.bundle.js
 .wrangler
 .netlify
 .env*

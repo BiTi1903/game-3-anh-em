@@ -1,3 +1,4 @@
+import {inbox} from './mail.js';
 import {settings} from './settings.js';
 import {numbersAt,numbersRev,useNumbers} from './numbers.js';
 import {numbersNow,withNumbers} from '../public/numbers.js';
@@ -42,6 +43,11 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
  const body=await req.text();if(body.length>950000)return error('Sổ món quá lớn. Hãy xóa bớt công thức.',413);
  let p;try{p=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
+ if(['inbox','mailBadge','readMail'].includes(p?.op)){
+  const uid=await sessionId(req,db);
+  if(!uid)return error('Phiên đã hết hạn. Hãy đăng nhập lại.',401);
+  return inbox(db,uid,p)
+ }
  if(p?.op==='latest'){
   const uid=await sessionId(req,db);
   if(!uid)return error('Phiên đã hết hạn. Hãy đăng nhập lại.',401);

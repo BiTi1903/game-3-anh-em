@@ -57,9 +57,12 @@ let playedRev=null;
 export function roomHeaders(op){
  return (op==='create'||op==='join'||op==='duel'||op==='pantry'||op==='plaza'||op==='roomChat'||op==='topup')?{'X-Game-Session':session}:{}
 }
+export const mailbox={
+ list:before=>api('inbox',{before}),read:seq=>api('readMail',{seq}),badge:()=>api('mailBadge')
+};
 async function api(op,payload={}){
  const body=JSON.stringify({op,...payload});
- const auth=op==='latest'||op==='receipt'||op==='save'?{'X-Game-Session':session}:{};
+ const auth=['latest','receipt','save','mailBadge','inbox','readMail'].includes(op)?{'X-Game-Session':session}:{};
  const sent=performance.now();
  const response=await fetch('api/profile',{method:'POST',headers:{'Content-Type':'application/json',...auth},body,
   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(16000),keepalive:op==='save'&&new Blob([body]).size<60000});

@@ -1,3 +1,4 @@
+import {mountMailbox} from './mailbox.js';
 import {offerAssets} from './asset-panel.js';
 import {resumeAssets} from './asset-store.js';
 import {discoveryLevel} from './discoveries.js';
@@ -106,12 +107,15 @@ export async function enterIsland(user,sendRoom){
  $('#lobby').hidden=false;
  app.refresh();
  bindFriends(user,app.save);
+ let refreshMail;
  app.plaza=bootPlaza({
+  onDirectory:()=>refreshMail?.(),
   user,save:app.save,offline,call:app.call,info,currentRoom:app.currentRoom,copy:app.copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:app.joinInvitation,inviteRoom:()=>app.perform('create',{silent:true}),
   toast:app.toast,tone,chime:()=>tone('request'),esc:app.esc,canVisit:()=>isOpen(user,'visits')&&!site.closed.includes('visits'),saved:()=>app.refresh('farm'),
   visit:friend=>app.openMode(app.loadFarm,lib=>lib.openVisits({user,refresh:app.refresh,panel:app.panel,esc:app.esc,friend,visit:args=>app.call('plaza',args),exit:app.close}))
  });
+ if(!offline){refreshMail=mountMailbox(app);refreshMail()}
  const query=new URL(location.href).searchParams;
  const invitationDuel=query.get('dau');
  ui.linkedMaze=query.get('maze')==='1';

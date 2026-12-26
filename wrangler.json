@@ -17,7 +17,7 @@
         "**/*.sql",
         "**/admin/*.html",
         "**/admin/*.css",
-        "**/admin/app.js",
+        "**/admin/app.bundle.js",
         "**/admin/guard.bundle.js"
       ],
       "fallthrough": true

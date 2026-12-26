@@ -52,12 +52,15 @@ sqlite.exec(readFileSync('drizzle/0007_scores.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0008_administration.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0009_topup.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0010_lobby_chat.sql','utf8'));
-const adminFiles={html:readFileSync('admin/index.html'),css:readFileSync('admin/style.css'),js:readFileSync('admin/app.js')};
+sqlite.exec(readFileSync('drizzle/0011_game_mail.sql','utf8'));
+const adminFiles={html:readFileSync('admin/index.html'),css:readFileSync('admin/style.css')};
 // The garden tab needs a packed script. Without esbuild it shows plain numbers.
 try{
  await (await import('./scripts/pack-admin.mjs')).packAdmin();
+ adminFiles.js=readFileSync('admin/app.bundle.js');
  adminFiles.guard=readFileSync('admin/guard.bundle.js')
 }catch(e){
+ adminFiles.js??="document.getElementById('root').textContent='Chưa đóng gói được trang quản trị. Kiểm tra npm ci và chạy lại máy chủ.'";
  adminFiles.guard='export const missing=true';
  console.error('Chưa đóng gói được trang Vườn Hộ Vệ của Admin: '+e.message)
 }
