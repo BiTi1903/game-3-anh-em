@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
+## 26/12/2026 · Pull request 70 · Mục tiêu dẫn thẳng tới chỗ làm, và các mục còn lại của báo cáo trải nghiệm bản 027aefe
 
 Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục nào sửa rồi thì bỏ qua. Chưa sửa thấy hợp lý thì sửa".
 
@@ -21,7 +21,7 @@ Chủ game gửi báo cáo trải nghiệm bản `027aefe` và nhắn: "Mục n�
 - Chưa làm: gộp nút ở sảnh, đổi chi phí EXP cấp 14 đến 16, ảnh kỷ niệm nhà Pet, rút ngắn hướng dẫn Tổ Ấm (chủ game đã chọn học đủ các bước), tách tệp mã lớn. Vùng tác dụng khi đặt cây ở Vườn Hộ Vệ để lại vì giao diện đó đang được làm lại ở pull request 69.
 - Chưa kiểm tra: điện thoại thật, Safari, bản APK, trận nhiều người thật.
 
-## 26/12/2026 · Đảo Tổ Ấm rộng hơn, và sửa các lỗi trong báo cáo rà soát bản 41085aa
+## 26/12/2026 · Pull request 70 · Đảo Tổ Ấm rộng hơn, và sửa các lỗi trong báo cáo rà soát bản 41085aa
 
 Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nâng cấp lv thì to hơn", và gửi báo cáo rà soát bản `41085aa`. Từng lỗi trong báo cáo được thử lại trên bản mới nhất trước khi sửa.
 
