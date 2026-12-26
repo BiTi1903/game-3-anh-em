@@ -20,6 +20,7 @@ export function nestYard(app){
  // The sky has changed by itself, or thunder follows its light.
  function skied(at){
   if(at==='thunder'){if(!ui.sheetName)setTimeout(()=>{if(ui.alive&&!document.hidden)tone('nest:thunder')},500+Math.random()*1000);return}
+  if(at==='dragon'||at==='whale'){if(!ui.sheetName&&!document.hidden)tone('nest:'+at);return}
   if(ui.alive&&ui.home){skyline();side();seasons();visitor()}
  }
  // The corner of the season, and in the player's own yard the things of today.

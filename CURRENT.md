@@ -50,6 +50,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay qua.
 - Tổ Ấm có kênh chat riêng, không lẫn với chat sảnh.
 - Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Sửa giao diện điện thoại theo báo cáo UI/UX ngày 27/12: Khách quý, món Pet ăn, cửa hàng cá, lặn biển, lý do nút vườn chưa dùng được.

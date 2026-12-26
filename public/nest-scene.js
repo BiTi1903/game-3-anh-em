@@ -178,7 +178,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home)stale.add('season');onSky?.(at)},
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
   changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
  let laid=-1;
@@ -636,7 +636,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Everything the first picture needs, while a loading screen is up. The
   // graphics chip gets its programs without holding the page.
   async prepare(rest){
-   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);if(!alive)return;
+   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);await air.ready();if(!alive)return;
    rig.settle(Infinity);lean(1);resize();fit(W,H);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
@@ -652,7 +652,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:kind=>{air.fly(kind);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){

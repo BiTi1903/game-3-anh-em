@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Bầu trời Tổ Ấm: vũ trụ, rồng, cá voi ngân hà, mây mới, trời chuyển dần (đẩy thẳng main, không qua PR)
+
+- Ban đêm quanh đảo là vũ trụ tối: dải ngân hà, tinh vân tím hồng xanh, năm thiên hà xa, hành tinh có vành đai, hàng nghìn ngôi sao nhiều màu, sao băng bay ngang màn hình. Trăng, cực quang mùa đông giữ như cũ.
+- Mỗi vài phút ban ngày có rồng vàng bay ngang, há miệng gầm và phun lửa sao. Ban đêm là cá voi ngân hà cùng cá voi con, để lại vệt sao. Mọi người thấy cùng lúc. Tiếng gầm và tiếng cá voi là bản thu của PR 95.
+- Mây vẽ lại từ khối mây 3D, sáng tối theo mặt trời, có biển mây dưới đảo. Mỗi mùa một kiểu. Mây tan rồi tụ lại, không đổi hết cùng lúc.
+- Thời tiết chuyển dần trong hai phút, mùa trong mười phút. Mây kéo tới trước rồi mới mưa, tạnh mưa rồi mây mới tan.
+- Admin có thêm hai số ở nhóm **Ngày đêm, mùa và thời tiết**: thời gian trời chuyển và bao lâu có rồng hoặc cá voi.
+- Mức hình thấp (vẽ bằng CPU) có sao, hành tinh, rồng và cá voi bản đơn giản, mây kiểu cũ.
+- Đã thử bằng trình duyệt với GPU giả lập ở 390×844 và 844×390, nhà mở mái, nhà có mái, camera sau lưng, mức hình thấp. Chưa thử độ mượt lúc rồng bay trên điện thoại thật.
+
 ## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn (PR 94)
 
 - Trong Tổ Ấm, nút chat mở kênh **Tổ Ấm** riêng, chung cho mọi người đang ở Tổ Ấm. Tin ở đó không hiện ở sảnh, tin sảnh không bật lên trong nhà. Số chưa đọc, bản nháp và tin cũ của hai kênh cũng riêng.
