@@ -189,7 +189,7 @@
 .gdRule b{font-weight:850}.gdRule>span b{font-size:17px;line-height:20px;font-variant-numeric:tabular-nums}.gdRule>span svg{width:18px;height:18px}.gdRule>span small{grid-column:1/3;font:700 12px/14px Nunito,sans-serif}
 /* The tabs stay in reach while the cards below them scroll. */
 #tableGames .guard .gdSquad .gdTabs{position:sticky;top:-12px;z-index:2;margin-bottom:10px;background:var(--sheet)}
-.guard .gdNote{margin-top:9px;font:650 14px/20px Nunito,sans-serif;color:var(--ui-text-soft)}.guard .gdNote b{font-weight:850;color:var(--ui-text)}
+.guard .gdNote{font:650 14px/20px Nunito,sans-serif;color:var(--ui-text-soft)}.guard .gdNote b{font-weight:850;color:var(--ui-text)}
 .gdPrep .gdAims{margin:0}.gdPrep .gdAims li{font:650 14px/20px Nunito,sans-serif}
 /* A plant card: what it costs, its picture, its name and its job. */
 .gdPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}

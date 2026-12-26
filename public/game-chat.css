@@ -80,7 +80,6 @@
 @media(max-width:650px){
  #duels .duelSide header button:first-child{padding-inline:5px;white-space:nowrap}
  #duels .duelSide header b{font-size:13px}
- #colorGame .hueTitle{flex-basis:46%}
  #colorGame .hueTitle b{font-size:13px}
 
  #colorGame .colorGrid{width:min(88vw,67dvh,500px)}
@@ -145,11 +144,10 @@
 #kitchen .panTop button{touch-action:manipulation}
 @media(max-width:530px){
  #kitchen .panTop{justify-content:space-between}
- #kitchen .panTop button{padding-inline:5px}
  #kitchen #gameChatToggle{margin:0;flex-basis:37px}
 }
 @media(max-width:359px){
- #kitchen .panTop button{font-size:12px;padding-inline:3px}
+ #kitchen .panTop button{font-size:12px}
 }
 
 #modal .quality{display:grid;gap:8px}
@@ -222,7 +220,7 @@
  border-radius:20px;border:1.5px solid var(--ui-soft-edge);box-shadow:0 10px 28px #05163366;padding:8px 10px 11px
 }
 #lobby #plazaChat .plazaPanelHead,#lobby #plazaChat .plazaForm{display:flex;align-items:center;gap:6px}
-#lobby #plazaChat .plazaPanelHead b{flex:1;padding-left:4px;font-size:17px}
+#lobby #plazaChat .plazaPanelHead b{flex:1;font-size:17px}
 #lobby #plazaChat .plazaPanel button:not([hidden]){min-height:38px;color:white;border:0;box-shadow:none;background:#ffffff1a;border-radius:12px;font:850 14px Nunito}
 #lobby #plazaChat .plazaPanel button.plazaMin{width:38px;font-size:25px}
 #lobby #plazaChat .plazaPanel button:is([aria-pressed=true],.pJoinLink){background:var(--ui-soft);color:var(--ui-text)}

@@ -40,9 +40,6 @@
 #modal.custom10 .modal-head h2{white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;font-size:clamp(15px,4.2vmin,23px)}
 #swatch10 .emptyFilter{grid-column:1/-1;text-align:center;align-self:center;font:650 15px Nunito;padding:10px}
 #modal.custom10 #swatch10 button[hidden]{display:none}
-@media (max-width:385px){
- #modal.custom10 .modal-head{padding:0 6px}
-}
 #modal.custom10 .modal-head{gap:7px}
 #modal.custom10 .modal-head :is(.exit,.chooseHands){min-height:34px;min-width:34px}
 #modal.custom10 #types10 button{font-size:clamp(12px,1.1vw,16px);min-height:32px}

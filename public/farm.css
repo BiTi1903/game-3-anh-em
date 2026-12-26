@@ -245,7 +245,7 @@
 .clearing .livePets{position:absolute;inset:0;width:100%;height:100%}
 /* A fixed box. The scene only scales it, and the label and mood undo that scale. */
 #modal .skyFarm .wanderer{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;display:grid;align-items:end;justify-items:center;border-radius:15px;background:none;border:none;box-shadow:none;padding:0}
-#modal .skyFarm .wanderer small{border-radius:18px;background:var(--ink);color:white;z-index:1;white-space:nowrap;border:1px solid white;margin-top:-7%}
+#modal .skyFarm .wanderer small{border-radius:18px;background:var(--ink);color:white;z-index:1;white-space:nowrap;border:1px solid white}
 #modal .skyFarm .wanderer.chosen small{background:#ffec94;color:#603421}
 #modal .skyFarm .arrange{position:absolute;right:8px;top:8px;min-height:30px;font-size:max(12px,.9em);padding:3px 10px}
 
@@ -431,7 +431,6 @@
 .skyFarm .farmPopup .nextRank p{font-size:max(12px,.94em)}
 #modal .skyFarm .training{background:var(--ui-bar);color:#fff8ce}
 #modal .skyFarm .training small{color:#d7fffe}
-#modal .skyFarm .farmPopup footer button{padding-inline:5px}
 #modal .skyFarm .farmPopup:has(.speciesBook) footer{position:sticky;bottom:-15px;z-index:2;padding-block:5px;background:#fffaf0}
 @media(max-height:440px) and (min-width:590px){
  #modal .skyFarm .farmPopup:has(.speciesBook){width:min(88vw,728px)}
@@ -601,7 +600,7 @@
  #modal .gardening .farmLayout{grid-template-columns:minmax(0,1fr) clamp(228px,33%,340px)}
  .skyFarm .ovenRail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:10px;margin-bottom:7px}
  #modal .skyFarm .ovenRail :is(.stationRank,.bench){margin:0}
- #modal .skyFarm .stationRank{padding:4px 7px;gap:5px;background:var(--ui-chosen)}
+ #modal .skyFarm .stationRank{padding:4px 7px;background:var(--ui-chosen)}
  #modal .skyFarm .stationRank small{font-size:12px}
  #modal .skyFarm .ovenRail button{min-height:36px;padding:3px 5px;white-space:nowrap}
  #modal .skyFarm .recipeGrid{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));align-items:start;gap:8px}
@@ -842,7 +841,6 @@
 .islandPlan .tick{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid #d3a04a;display:grid;place-items:center;margin-left:4px;font:850 13px/1 Nunito,sans-serif;color:#fff}
 .islandPlan .done .tick{background:#2b8a55;border-color:#2b8a55}
 #modal.farmView .skyFarm .farmPopup .islandPlan li button,#modal.farmView .skyFarm .farmPopup .petWords li button{min-height:38px;padding:4px 11px;border:0;border-radius:11px;background:var(--ui-fill);color:#fff;font:850 13px/1.2 Nunito,sans-serif;white-space:nowrap}
-.skyFarm .farmPopup .planTop{margin-top:12px;padding:10px;border-radius:12px;background:#fff0bf;color:#6b4300;font-weight:750;text-align:center}
 .wordIcon{display:grid;place-items:center;width:30px;height:30px}
 .wordIcon .illustration{width:30px;height:30px;object-fit:contain}
 #modal .wordIcon .resource>i{width:26px;height:26px}

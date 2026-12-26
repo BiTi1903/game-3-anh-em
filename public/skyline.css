@@ -6,7 +6,6 @@ body #modal .gameShelf button[data-act]{
  background:#fff8e8;
  border-color:#d4ac73;color:var(--ui-text)}
 body #modal .gameShelf button[data-act=fish]{background:var(--ui-soft);border-color:var(--ui-soft-edge)}
-body #modal.custom10 .wardBuy button:enabled{}
 body #modal .mirror button[data-room]{background:color-mix(in srgb,var(--ui-bar) 91%,transparent);color:#fffae9;border:0}
 
 /* Names retain the same alignment as the characters when the phone rotates. */
