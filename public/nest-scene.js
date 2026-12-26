@@ -19,7 +19,8 @@ import {street} from './nest-street.js';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
-export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
+// `behind`: nothing is drawn until prepare() has made the first picture.
+export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,140),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
@@ -27,21 +28,25 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
  let home,level=1,view={f:0,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
- const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,glow=false,relit=0,walk=null,loose=new Set(),fixed=false,hushed=0;
+ const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,glow=false,relit=0,waiting=behind,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
  // ---- Camera ---------------------------------------------------------------
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye};
+ // How the camera goes along on a walk: 'free' keeps its direction, 'back' stays
+ // behind the player, 'top' looks down. `rise` lifts it over a house in the way.
+ let cam='free',swayed=0,rise=0,keyed=0;const lead={x:0,z:0};
  function place(k){
   // Arrive for good, or the picture kept for a still view would never match.
   if(!moving())k=1;
-  for(const key of ['x','y','z','pitch','dist'])eye[key]+=(goal[key]-eye[key])*k;
+  for(const key of ['x','y','z','dist'])eye[key]+=(goal[key]-eye[key])*k;
+  eye.pitch+=(goal.pitch+rise-eye.pitch)*k;
   eye.yaw+=turn(goal.yaw-eye.yaw)*k;
   const c=Math.cos(eye.pitch);
   camera.position.set(eye.x+Math.sin(eye.yaw)*c*eye.dist,eye.y+Math.sin(eye.pitch)*eye.dist,eye.z+Math.cos(eye.yaw)*c*eye.dist);
   camera.lookAt(eye.x,eye.y,eye.z)
  }
- const moving=()=>Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(goal.pitch-eye.pitch)*4>.004;
+ const moving=()=>Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(goal.pitch+rise-eye.pitch)*4>.004;
  function limit(){
   const lot=lotOf(level);
   goal.x=clamp(goal.x,-lot.w/2-1,lot.w/2+1);goal.z=clamp(goal.z,-lot.d/2-1,lot.d/2+2);goal.pitch=clamp(goal.pitch,view.out?.12:.24,1.5);goal.dist=clamp(goal.dist,4,lot.w*2.6+8)
@@ -63,25 +68,27 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   }
  }
  // How far back the whole land fits on this screen.
- function overview(k=1){
-  const lot=lotOf(level),w=Math.max(120,W-inset.left-inset.right),h=Math.max(120,H-inset.top-inset.bottom),t=Math.tan(camera.fov*Math.PI/360)*2/H;
-  return Math.max((lot.w+1)/(t*w),(lot.d*.85+5)/(t*h))*k
+ function overview(k=1){const lot=lotOf(level);return fits(lot.w+1,lot.d*.85+5)*k}
+ // How far away the camera stands to see so much ground in the free part of the picture.
+ function fits(across,deep){
+  const w=Math.max(120,W-inset.left-inset.right),h=Math.max(120,H-inset.top-inset.bottom),t=Math.tan(camera.fov*Math.PI/360)*2/H;
+  return Math.max(across/(t*w),deep/(t*h))
  }
 
  // ---- Which walls are cut away ---------------------------------------------
- const flat={floors:[]};
+ const flat={floors:[]},eyed=()=>live&&hero&&hero.f===view.f?hero:goal;
  function facing(){const c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);return [Math.abs(s)<.3?0:Math.sign(s),Math.abs(c)<.3?0:Math.sign(c)]}
  function tallFor(f){
   if(view.out||view.walls==='full'||f<view.f)return ()=>true;
   if(view.walls==='low')return ()=>false;
-  const [sx,sz]=facing(),area=rooms[f],here=area?.at(goal.x,goal.z);
+  const [sx,sz]=facing(),area=rooms[f],spot=eyed(),here=area?.at(spot.x,spot.z);
   return w=>{
    const s=w.d?sx:sz;if(!s)return true;
    const b=area.where.get(cell(w.x,w.z)),a=area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),near=s>0?b:a,far=s>0?a:b;
    return !far?.inside||here?.inside&&near===here&&far!==here
   }
  }
- const cutKey=()=>view.out+view.walls+view.f+(view.walls==='cut'&&!view.out?facing().join()+(rooms[view.f]?.at(goal.x,goal.z)?.inside?rooms[view.f].at(goal.x,goal.z).id:'-'):'');
+ const cutKey=()=>{const {x,z}=eyed(),here=rooms[view.f]?.at(x,z);return view.out+view.walls+view.f+(view.walls==='cut'&&!view.out?facing().join()+(here?.inside?here.id:'-'):'')};
  function wallOf(it){
   const q=Math.round(it.r/90)%4,d=q%2,at=home.floors[it.f].walls;
   return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
@@ -174,12 +181,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
  function aim(px,py){const r=canvas.getBoundingClientRect();ndc.set((px-r.left)/r.width*2-1,1-(py-r.top)/r.height*2);place(0);camera.updateMatrixWorld();caster.setFromCamera(ndc,camera);return caster.ray}
  // Where the ray meets a level height above floor f.
  function onFloor(px,py,f=view.f,y=0){const ray=aim(px,py);flatPlane.constant=-(f*storey+y);return ray.intersectPlane(flatPlane,spot)?{x:spot.x,z:spot.z,far:ray.origin.distanceTo(spot)}:null}
- function wallAt(px,py,f=view.f){
+ // A home seen from outside has walls on every floor: `on` null looks at all of them.
+ function wallAt(px,py,on=view.f){
   const ray=aim(px,py);let best=null;
-  for(const w of home.floors[f].walls.values()){
+  for(const [f,q] of on===null?[...home.floors.entries()]:[[on,home.floors[on]]])for(const w of q.walls.values()){
    const axis=w.d?'x':'z',other=w.d?'z':'x',line=w.d?w.x:w.z,start=w.d?w.z:w.x,dir=ray.direction[axis];if(Math.abs(dir)<1e-4)continue;
    const t=(line-ray.origin[axis])/dir,u=ray.origin[other]+ray.direction[other]*t-start,y=ray.origin.y+ray.direction.y*t-f*storey,high=flat.floors[f]?.(w)?wallHigh:.45;
-   if(t>0&&u>=0&&u<=1&&y>=0&&y<=high&&(!best||t<best.far))best={w,far:t,u,y,side:dir<0?'b':'a',at:start+u}
+   if(t>0&&u>=0&&u<=1&&y>=0&&y<=high&&(!best||t<best.far))best={w,f,far:t,u,y,side:dir<0?'b':'a',at:start+u}
   }
   return best
  }
@@ -259,16 +267,21 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,who.look,'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
   fixed=false;hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
+  bring(pets);shade=true;dirty=3
+ }
+ // Pets that go along, or none.
+ function bring(pets){
+  const kitS=hold();
   for(const [i,p] of pets.slice(0,3).entries()){
    const rig=kitS.petModel(world,p.id,p.grade||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
    rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,f:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[],wait:i*1.4+.6,hop:0})
   }
-  shade=true;dirty=3
  }
+ function dismiss(){for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0}
  function leave(){
   if(!S.kit)return;fixed=false;out.end();
   if(hero){S.kit.clear(hero.actor.a);hero.actor.a.removeFromParent();hero=null}
-  for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0
+  dismiss();rise=lead.x=lead.z=0
  }
  const ways=()=>walk??=walkways(home,level);
  ways.fresh=()=>{walk=null;return ways()};
@@ -374,10 +387,46 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   }
  }
 
+ // ---- The camera on a walk -------------------------------------------------------
+ // The point a little way ahead on the path, so that corners do not shake the view.
+ function ahead(p,far){
+  let at=p;for(const q of p.path){const d=Math.hypot(q.x-at.x,q.z-at.z);if(d>=far){const k=far/d;return {x:at.x+(q.x-at.x)*k,z:at.z+(q.z-at.z)*k}}far-=d;at=q}
+  return at
+ }
+ // A house with its roof or all its walls on hides whoever is behind it, and so
+ // does a tree right in front of the camera that follows.
+ let veiled=false,peeked=0;
+ function hidden(now){
+  if(now-peeked<180)return veiled;
+  peeked=now;veiled=false;if(hero.f||out.now?.r?.fly)return false;
+  const house=view.out||view.walls==='full',area=rooms[0],here=area?.at(hero.x,hero.z),c=Math.cos(goal.pitch)*goal.dist,rich=Math.tan(goal.pitch),high=it=>items[it.id].h*it.s/100,
+   trees=cam==='back'?home.items.filter(it=>!it.f&&high(it)>1.7&&'fr'.includes(items[it.id].kind)&&it!==out.now?.it&&!area?.at(it.x,it.z)?.inside):[];
+  if(house||trees.length)for(let d=.7;d<c&&d*rich<6&&!veiled;d+=.5){
+   const x=hero.x+Math.sin(goal.yaw)*d,z=hero.z+Math.cos(goal.yaw)*d,q=house&&d*rich<wallHigh+1&&area?.at(x,z);
+   veiled=!!q?.inside&&q!==here||trees.some(it=>d*rich+.4<high(it)&&covers(it,x,z))
+  }
+  return veiled
+ }
+ function accompany(dt,now){
+  const drive=out.now?.kind==='ride'?out.now:null,fast=drive?drive.v:hero.path.length?2.6:0,k=1-Math.exp(-dt*4);let head=null;
+  if(drive){if(fast>.35)head=drive.yaw}
+  else if(fast){const q=ahead(hero,2.4);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.7)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
+  // More of what lies ahead than of what is left behind.
+  const reach=head===null?0:cam==='top'?.8:Math.min(2.6,.5+fast*.34),ease=1-Math.exp(-dt*1.7);
+  lead.x+=((head===null?0:Math.sin(head)*reach)-lead.x)*ease;lead.z+=((head===null?0:Math.cos(head)*reach)-lead.z)*ease;
+  goal.x+=(hero.x+lead.x-goal.x)*k;goal.z+=(hero.z+lead.z-goal.z)*k;goal.y+=((drive?.r?.fly?hero.y*.8:hero.f*storey)+(cam==='back'?.95:.6)-goal.y)*k;
+  if(cam==='back'&&head!==null&&now-swayed>2400){
+   // A stick or an arrow key towards the player turns the hero, not the world.
+   const off=turn(head+Math.PI-goal.yaw),calm=drive?.stick||!drive&&now-keyed<500?Math.max(0,1-Math.abs(off)/2.5):1;
+   goal.yaw+=clamp(off*2.1,-2.3,2.3)*calm*dt
+  }
+  const up=hidden(now)?Math.max(0,1.02-goal.pitch):0;rise+=(up-rise)*(1-Math.exp(-dt*3))
+ }
+
  // ---- Loop ------------------------------------------------------------------
  let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0;
  function draw(now){
-  frame=requestAnimationFrame(draw);if(!alive||!home||document.hidden)return;
+  frame=requestAnimationFrame(draw);if(!alive||!home||waiting||document.hidden)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
   const gliding=moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||!!relit||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
@@ -387,7 +436,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   clock+=dt;drawn=now;
   if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%6===0))shade=true}
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
-  if(follow&&hero){const k=1-Math.exp(-dt*4);goal.x+=(hero.x-goal.x)*k;goal.z+=(hero.z-goal.z)*k;goal.y+=((out.now?.r?.fly?hero.y*.8:hero.f*storey)+.5-goal.y)*k}
+  if(follow&&hero)accompany(dt,now);
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
@@ -408,6 +457,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
  frame=requestAnimationFrame(draw);
  const api={
   cpu,low,camera,goal,eye,view,
+  // Shape one piece ahead of time. True when it still waits for the animals' file.
+  warm:it=>!!model(it.id,it.c,low?.75:1).wait,clay:()=>loadClay(low),
+  // Everything the first picture needs, while a loading screen is up. The
+  // graphics chip gets its programs without holding the page.
+  async prepare(rest){
+   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);if(!alive)return;
+   place(1);lean(1);resize();fit(W,H);
+   if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
+   if(!alive)return;
+   waiting=false;shade=true;dirty=3;paintNow();await rest(true)
+  },
   load(next,lv){lane.clear();home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');air.layClouds();limit();dirty=3},
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
@@ -420,15 +480,24 @@ export function nestScene(canvas,{onCamera,onPlay,onSky}={}){
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for work.
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),rainbow:()=>air.after(),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
+  // The house without the rest of the lot: on a large lot its walls are small.
+  frameHome(o={}){
+   const walls=home.floors.slice(0,lotOf(level).floors).flatMap(q=>[...q.walls.values()]);if(!walls.length){api.frameAll(o);return}
+   const xs=walls.flatMap(w=>[w.x,w.x+1-w.d]),zs=walls.flatMap(w=>[w.z,w.z+w.d]),x1=Math.min(...xs),x2=Math.max(...xs),z1=Math.min(...zs),z2=Math.max(...zs),c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw)),w=x2-x1,d=z2-z1;
+   api.frameAll({x:(x1+x2)/2,z:(z1+z2)/2,...o});goal.dist=Math.min(overview(.95),Math.max(9,fits(w*c+d*s+1,(w*s+d*c)*.85+(o.high||3.5))));limit()
+  },
   frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??overview(o.k);limit();if(o.now)Object.assign(eye,goal);dirty=2},
-  orbit(dx,dy){goal.yaw-=dx*.0062;goal.pitch+=dy*.0052;limit();dirty=2},
+  orbit(dx,dy){swayed=performance.now();goal.yaw-=dx*.0062;goal.pitch+=dy*.0052;limit();dirty=2},
   pan(dx,dy){const k=goal.dist*Math.tan(camera.fov*Math.PI/360)*2/H,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw),v=dy*k/Math.max(.35,Math.sin(goal.pitch));goal.x-=dx*k*c+v*s;goal.z-=-dx*k*s+v*c;limit();dirty=2},
   zoom(k){goal.dist*=k;limit();dirty=2},
   onFloor,wallAt,itemAt,itemsAt,topAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
   grid:showGrid,clearGuide,patch,slab,zone,
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
-  enter,leave,go,rest,stand,ways,get hero(){return hero},herd,pet(p){petAction(p.rig);p.hop=1},
+  enter,leave,go,rest,stand,ways,get hero(){return hero},herd,
+  byKey(){keyed=performance.now()},
+  pets(list){dismiss();if(hero)bring(list);fixed=false;shade=true;dirty=3},
+  get cam(){return cam},set cam(kind){cam=kind;swayed=0;dirty=3},pet(p){petAction(p.rig);p.hop=1},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
   try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),

@@ -7,7 +7,7 @@ import {startOf,hornOf} from './nest-acts.js';
 // swing beside the player, and a stick, a horn and a way to get off again.
 export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,started,cross}){
+export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight}){
  const near=box.querySelector('.nsNear'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,looked=0,pull=null,view=null,leaving=false;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
@@ -35,8 +35,8 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross}){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
   if(!scene.use(it,()=>{
    near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
-   const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out};
-   if(r){scene.goal.dist=Math.max(dist,r.fly?24:13);if(r.fly){scene.set({out:true});scene.goal.pitch=.5}}
+   const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
+   if(r){if(r.fly)scene.set({out:true});sight(r)}
    started(it)
   })){tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')}
  }
@@ -45,7 +45,8 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross}){
   if(rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old)parked(old);looked=0})
  }
- const back=()=>{if(view){scene.goal.dist=view.dist;scene.goal.pitch=view.pitch;scene.set({out:view.out});view=null}};
+ // Back on foot, with the view the player had. Another camera since then starts afresh.
+ const back=()=>{if(view){const {dist,pitch,out,cam}=view;view=null;scene.set({out});if(cam===scene.cam)Object.assign(scene.goal,{dist,pitch});else sight()}};
  // Stop at once, because the home is about to change. The vehicle goes back.
  function cut(){
   const old=scene.playing&&scene.cut();pull=null;pressed.clear();leaving=false;if(!old){offer=null;near.hidden=true;return}

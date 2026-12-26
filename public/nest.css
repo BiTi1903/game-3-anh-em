@@ -87,14 +87,18 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* Drawer */
 .nsDrawer{position:absolute;z-index:4;left:0;right:0;bottom:var(--dock);display:flex;flex-direction:column;max-height:min(40%,350px);border-radius:18px 18px 0 0;background:var(--sheet)}
 .nest[data-open=deco] .nsDrawer{height:min(40%,350px)}
+.nest[data-open=paint] .nsDrawer{max-height:min(45%,385px)}
 .nsShelf{display:flex;flex:none;border-bottom:1px solid var(--rule)}.nsShelf .nsTabs{flex:1;border:0;padding-left:5px;-webkit-mask-image:linear-gradient(90deg,#0000,#000 14px);mask-image:linear-gradient(90deg,#0000,#000 14px)}
 #tableGames .nest .nsShelf>button{flex:none;margin:4px 3px 4px 8px;min-height:44px;padding:4px 11px}.nsShelf>button .nsIcon{width:19px;height:19px}
 .nsTabs{display:flex;flex:none;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 6px;border-bottom:1px solid var(--rule)}
 #tableGames .nest .nsTabs button{position:relative;flex:none;min-height:46px;padding:4px 11px;border-radius:0;background:none;color:var(--ink-soft);white-space:nowrap}
 #tableGames .nest .nsTabs button .nsIcon{width:19px;height:19px}
 #tableGames .nest .nsTabs button[data-tab][aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--chosen-line)}
-#tableGames .nest .nsTabs .nsBrush{margin:4px 2px 4px auto;min-height:44px;border-radius:12px;background:var(--ui-soft);color:var(--text)}
 .nsPaint{overflow:hidden}
+/* How much one touch paints. One row, all choices in sight on a phone held upright. */
+.nsScope{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none;gap:4px;padding:6px 8px;border-bottom:1px solid var(--rule)}
+#tableGames .nest .nsScope button{min-height:44px;padding:3px 2px;border-radius:12px;background:var(--ui-soft);color:var(--text);font-size:13.5px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+#tableGames .nest .nsScope [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:9px}
 .nsCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
 #tableGames .nest .nsCard{flex-direction:column;gap:1px;padding:5px 5px 7px;border-radius:12px;background:var(--ui-chosen);font-size:14px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:104px 132px}
@@ -251,7 +255,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nest:has(.nsDock:not([hidden])) :is(.nsHead,.nsSide){left:calc(84px + var(--safe-l))}
  .nsHead{flex-wrap:nowrap}.nsNeeds{order:0;flex:1 1 0;min-width:0}#tableGames .nest:has(.nsNeeds) .nsHome{flex:none}
  .nsDrawer{left:auto;right:0;top:calc(max(8px,var(--notch)) + 52px);bottom:0;width:var(--side);max-height:none;border-radius:20px 0 0;padding-right:var(--safe-r)}
- .nest[data-open=deco] .nsDrawer{height:auto}
+ .nest[data-open=deco] .nsDrawer{height:auto}.nest[data-open=paint] .nsDrawer{max-height:none}
  .nest[data-open=held] .nsDrawer{top:auto;max-height:calc(100% - 60px - var(--notch,0px))}
  .nest:has(.nsDrawer:not([hidden])) :is(.nsTalk,.nsSaved){right:calc(var(--side) + 8px)}
  .nest:has(.nsDrawer:not([hidden])) .nsBack{right:calc(var(--side) + 58px)}
@@ -278,7 +282,11 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  #tableGames .nest .nsHead:has(.nsLack) .nsHome{flex:1 1 0}.nest .nsHead:has(.nsLack) .nsLack{flex:1.15 1 0;padding-inline:8px}
  .nsGold .long{display:none}.nsGold .brief{display:inline}
 }
+@container (orientation:portrait) and (max-height:760px){
+ #tableGames .nest .nsPaint button{min-height:44px}.nsScope{padding-block:4px}.nsDrawer>.nsBuy .way{display:none}
+}
 @container (orientation:portrait) and (max-height:640px){
+ .nest[data-open=paint] .nsDrawer{max-height:49%}.nest[data-open=paint] .nsHint{left:110px}.nsDrawer>.nsBuy{flex-wrap:wrap;gap:3px 8px;padding:4px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;line-height:1.25}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy button:not(.nsOff){flex:1}
  .nsSide{flex-wrap:wrap;max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 60px)}
  .nest:has(.nsNeeds) .nsSide{max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 98px)}
  .nsHeld{gap:5px;padding-block:8px 7px}
@@ -294,6 +302,9 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @container (orientation:landscape) and (max-width:720px){.nsShelf>button span{display:none}#tableGames .nest .nsPaint button .nsIcon{display:none}#tableGames .nest .nsPaint button{padding-inline:9px}#tableGames .nest .nsActs button{font-size:14px;gap:4px}#tableGames .nest .nsActs .nsIcon{display:none}#tableGames .nest .nsActs .nsGold svg{display:block}}
 @container (max-width:350px){.nsShelf>button span{display:none}}
 @container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
+ .nsScope{grid-auto-columns:max-content;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 6px}#tableGames .nest .nsScope button{padding-inline:9px;white-space:nowrap}
+ #tableGames .nest .nsPaint button{min-height:44px}
+ .nsDrawer>.nsBuy{flex-wrap:wrap;gap:2px 8px;padding:3px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;display:flex;gap:4px 8px;font-size:13px;line-height:1.25}.nsDrawer>.nsBuy .nsLive{flex-wrap:nowrap}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy .go{flex:1;padding-inline:8px}#tableGames .nest .nsDrawer>.nsBuy .nsOff{width:44px}
  .nsHeld .nsMid:has(>.nsBuy+.nsBuy){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}.nsHeld .nsMid>.nsBuy{display:contents}.nsHeld .nsBuy:has(+.nsBuy) p{display:none}.nsHeld .nsBuy+.nsBuy p{order:3;grid-column:1/-1;padding:0 4px;font-size:13px;line-height:1.25}
  #tableGames .nest .nsHeld .nsBuy button{flex-direction:column;gap:0;min-height:44px;padding:3px 4px;font-size:14px}.nsHeld .nsBuy button>.nsIcon{display:none}
  .nsCards{grid-template-columns:repeat(2,minmax(0,1fr))}}

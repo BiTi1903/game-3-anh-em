@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: đổi tường theo mảng, camera theo hướng đi, tắt bật pet, màn hình tải
+
+Chủ game nhắn: "Thêm tắt bật pet theo ở tổ ấm", "Thêm góc nhìn camera hướng di chuyển người chơi, và tối ưu góc nhìn, hướng hiện tại", "Vào tổ ẩm bị khựng thì chuyển sang giao diện loading đi", "chỉnh lại cơ chế [đổi tường] cho đúng. Từng mảng, cả phòng...".
+
+- **Đổi tường**: trong **Sơn sửa** có hàng chọn mỗi lần đổi bao nhiêu. Tường: Từng mảng, Cả bức, Cả phòng, Mặt ngoài, Mọi phòng. Sàn: Từng ô, Cả phòng, Mọi phòng. Trước đây chỉ có một nút nhỏ đổi qua lại, và mẫu chưa mua luôn thử lên cả phòng dù đang chọn từng mảng.
+- Chọn mẫu là thấy ngay đúng phần đang chọn. Đổi sang phần khác thì chỗ xem thử lớn ra hoặc nhỏ lại theo. Từng mảng: chạm từng mảng hay kéo dọc tường để thử nhiều mảng, chạm lại để bỏ, rồi mua một lần. Mặt ngoài tự chuyển sang nhìn cả nhà có mái, đổi tường ngoài của mọi tầng.
+- Khi sơn, camera lại gần căn nhà thay vì nhìn cả khu đất, nên mảng tường dễ chạm hơn.
+- **Camera**: nút máy quay lúc Dạo chơi đổi giữa tự do, theo sau lưng và từ trên cao. Theo sau lưng thì camera quay theo hướng đi hoặc hướng lái, tự kéo tay thì camera nhường khoảng 2,4 giây. Góc nào cũng nhìn trước một đoạn về phía đang đi, và nâng lên khi nhà hoặc cây che mất nhân vật.
+- **Pet**: nút bàn chân tắt bật pet đi theo, dùng được cả khi đang lái xe hay ở nhà bạn. Chỉ hiện khi đã có pet. Lựa chọn camera và pet lưu theo nhà (`look.cam`, `look.pets`).
+- **Màn hình tải**: bấm Tổ Ấm hiện ngay hình nhà, thanh tiến trình và một mẹo chơi. Việc dựng nhà chia nhỏ phía sau. Quá 9 giây có nút Quay lại. Thăm nhà bạn từ danh sách và dựng ngôi nhà đầu tiên cũng có. Đảo nhà bạn ở hai bên dựng dần, không làm đứng hình lúc đang đi.
+- Hướng dẫn có thêm bước Đổi góc nhìn (21 bước). Không có con số mới nào về giá, thưởng hay mốc mở.
+- Tệp mới: `nest-loading.js`. `tests/nest.test.mjs` và `check-nest.mjs` thêm bài cho cả bốn phần.
+- Chưa kiểm tra: điện thoại thật. Giả lập máy chậm 4 lần thì vào nhà mất khoảng 4 giây, màn hình tải hiện sau chưa tới 0,1 giây.
+
 ## 26/12/2026 · Tổ Ấm: hướng dẫn từng bước bắt buộc
 
 Chủ game nhắn "thêm hướng dẫn cách chơi, chi tiết làm nv, cách đặt đồ, cách thao tác này kia", bắt buộc cho cả người mới và người đang chơi.
