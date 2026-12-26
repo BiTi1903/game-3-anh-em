@@ -7,7 +7,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 ## Luồng chính
 - Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `island.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
 - `openFarm` chỉ mở, đóng và nối các phần. `ui` là những gì đang hiện (thẻ, đảo, Pet đang chọn, `ui.f` là bản lưu vườn), khai báo một chỗ. `app` là thứ các phần cho nhau dùng.
-- Mỗi tệp `farm-*.js` là một phần dạng `farmGarden(app)`: lấy từ `app` ở dòng đầu những gì phần **trước** nó đã đưa ra, gọi phần sau bằng `app.tên()` lúc chạy, rồi trả về những hàm phần khác cần. Thứ tự các phần nằm trong `pet-farm.js`. `tests/farm-parts.test.mjs` báo khi nối sai.
+- Mỗi tệp `farm-*.js` là một phần dạng `farmGarden(app)`: lấy từ `app` ở dòng đầu những gì phần **trước** nó đã đưa ra, gọi phần sau bằng `app.tên()` lúc chạy, rồi trả về những hàm phần khác cần. Thứ tự các phần nằm trong `pet-farm.js`. `tests/screen-parts.test.mjs` báo khi nối sai.
 - Nút mang `data-farm="tên"`. `farm-taps.js` nghe mọi nút, xử lý việc chung, rồi chuyển cho `seedTaps`, `gardenTaps`, `workshopTaps`... Nút không ai nhận thì đi vào `execute(op, n)` trong `farm-actions.js`, chỗ đổi bản lưu. `runBatch` cho các nút làm một chạm.
 - `render()` (`farm-pages.js`) vẽ lại cả thẻ, `tick()` (`farm-clock.js`) chỉ cập nhật đồng hồ, `refreshPlots()` (`farm-garden.js`) chỉ sửa chậu.
 - Mọi thay đổi dữ liệu đi qua `tend(user, id, action, index, crop)` trong `farm.js`. `id` là mã Pet làm việc đó, `0` là người chơi tự làm. Kéo hàng dùng `sweep`, làm hết dùng `waterAll`, `millAll`, `claimAll`, `feedPets`, `workIsland`. Sau đó gán lại `ui.f=user.farm`.
@@ -26,7 +26,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Món đang giữ cho đơn đã ghim không được dùng khi xay hết hoặc cho cả đảo ăn (tham số `keep`).
 
 ## Kiểm thử
-`node --test tests/farm-parts.test.mjs tests/cloud-farm.test.mjs tests/cloud-journey.test.mjs tests/batch-care.test.mjs tests/ecosystem.test.mjs`. Đổi giao diện thì chạy thêm `npm run build:github && npm run test:ui:islands`.
+`node --test tests/screen-parts.test.mjs tests/cloud-farm.test.mjs tests/cloud-journey.test.mjs tests/batch-care.test.mjs tests/ecosystem.test.mjs`. Đổi giao diện thì chạy thêm `npm run build:github && npm run test:ui:islands`.
 
 ## Tệp
 
@@ -73,6 +73,6 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `tests/cloud-farm.test.mjs` | Vườn từ đầu tới cuối: bản lưu cũ, trứng, nhiệm vụ, đảo, lò |  |
 | `tests/cloud-journey.test.mjs` | Giao hàng, thám hiểm, Tàu mây, công trình |  |
 | `tests/ecosystem.test.mjs` | Vườn, Pet và cá dùng chung tài nguyên |  |
-| `tests/farm-parts.test.mjs` | Các phần của màn nông trại nối đúng với nhau: tên lấy từ `app` và `ui` đều có thật The parts of the farm screen hand each other functions through `app`. Lint cannot see |  |
 | `tests/first-steps.test.mjs` | Hướng dẫn lần đầu |  |
+| `tests/screen-parts.test.mjs` | Các phần của màn nông trại nối đúng với nhau: tên lấy từ `app` và `ui` đều có thật The parts of the farm screen hand each other functions through `app`. Lint cannot see |  |
 <!-- hết tệp -->

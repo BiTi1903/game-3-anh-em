@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tách phần dựng đảo 3D thành các phần nhỏ (PR #74)
+
+Bước hai của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `pet-habitat.js` từ 1.192 dòng còn khoảng 270 dòng, chỉ mở, đóng và nối các phần. Phần còn lại nằm trong 6 tệp `island-*.js`: mặt đảo, mẫu Pet, ngón tay, từng Pet, khung hình, ảnh tĩnh.
+- Vòng vẽ mỗi khung hình trước là một hàm khoảng 270 dòng, nay phần của từng con Pet tách riêng.
+- Không đổi hình, cách di chuyển, số hay bản lưu.
+- `tests/farm-parts.test.mjs` đổi tên thành `tests/screen-parts.test.mjs`, kiểm cả màn nông trại và cảnh đảo.
+
+Đã kiểm tra: bản cũ và bản mới đi cùng một vòng (mở đảo, chọn Pet, kéo, phóng to, xem gần, nhảy, cho ăn, chụp ảnh, chơi đảo, xoay máy) cho hình trên đảo giống hệt từng điểm ảnh khi vẽ bằng CPU. Khi vẽ bằng WebGL giả lập, các bước đều khớp với một trong những lần chạy của bản cũ. Chưa kiểm tra: card đồ họa thật và điện thoại thật.
+
 ## 26/12/2026 · Tách mã nông trại và Đảo Pet thành các phần nhỏ (PR #73)
 
 Chủ game gửi bản đánh giá mã nguồn: hàm `openFarm()` dài 2.312 dòng, nên tách theo chức năng, giữ nguyên dữ liệu và cách chơi.

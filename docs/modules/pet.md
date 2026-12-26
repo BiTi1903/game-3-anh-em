@@ -6,7 +6,7 @@
 
 ## Luồng chính
 - Giao diện là một phần của màn nông trại, cách các phần nối nhau xem [farm.md](farm.md). `farm-isles.js`: `habitatList` bản đồ bốn đảo, `zonePage` một hòn đảo, `upgradeIsland` nâng đảo. `farm-pet.js`: `showPet` hồ sơ. `farm-nursery.js`: `nursery` nhà ấp, `collection` Sổ Pet, `expedition` thám hiểm. `farm-build.js`: `construction` sơ đồ xây.
-- `mountIsland` (`farm-isles.js`) gắn cảnh `habitatScene(user)` của `pet-habitat.js`. Ảnh tĩnh hiện trước (`previewIsland`), mẫu tải ngầm (`fetchIsland`), rồi mới đổi sang cảnh sống.
+- `mountIsland` (`farm-isles.js`) gắn cảnh `habitatScene(user)` của `pet-habitat.js`. Ảnh tĩnh hiện trước (`previewIsland`), mẫu tải ngầm (`fetchIsland`), cả hai ở `island-picture.js`, rồi mới đổi sang cảnh sống. Cảnh sống gồm các phần `island-ground.js`, `island-rigs.js`, `island-touch.js`, `island-residents.js`, `island-paint.js`: mỗi phần nhận `app`, trạng thái chung nằm trong `view`. `tests/screen-parts.test.mjs` báo khi các phần nối sai.
 - Chọn Pet bằng cột trái (`resident-rail.js`). Chạm Pet trên đảo không đổi lựa chọn. Vật trong trò nhỏ vẫn nhận chạm.
 - Luật chăm sóc cũng là `tend()` trong `farm.js`: `meal`, `evolveFeed`, `stroke`, `brush`, `bath`, `ball`, `feast`, `work`, `gather`, `travel`, `return`, `hatch`, `breed`, `gild`, `mastery`, `awaken`.
 
@@ -51,10 +51,16 @@
 | `public/island-fx.js` | Hiệu ứng động của đảo | `islandEffects` |
 | `public/island-games.js` | Luật trò nhỏ và tính cách Pet | `outings` `characters` `personality` `outing` |
 | `public/island-grand.js` | Đảo con và khối lớn quanh đảo cấp cao | `islets` `grand` |
+| `public/island-ground.js` | Mặt đảo: cây, nhà và đường đi, vẽ sẵn một lần rồi đặt sau lưng Pet | `islandGround` |
 | `public/island-map.css` | Bản đồ đảo, tổ ấp, sơ đồ xây |  |
+| `public/island-paint.js` | Một khung hình của đảo: dựng dần mặt đất, tạo dáng từng Pet rồi vẽ | `islandPaint` |
 | `public/island-pets.js` | Các loài thêm cho bốn đảo | `fin` `islandPet` |
+| `public/island-picture.js` | Ảnh tĩnh hiện trong lúc chờ đảo sống, và tải trước mẫu của đảo sắp mở | `prepareIsland` `fetchIsland` `previewIsland` |
 | `public/island-ranks.js` | Trang trí đảo từ cấp 3 | `yardZ` `flourish` |
 | `public/island-realm.js` | Bậc thềm, cung điện, thác; `groundAt` cho biết độ cao mặt đất | `terraces` `groundAt` `footOf` `palaceZ` `falls` `realm` |
+| `public/island-residents.js` | Từng Pet trong một khung hình: đi đâu, ngủ, chơi với bạn, dáng đi và vị trí nhãn tên | `islandResidents` |
+| `public/island-rigs.js` | Mẫu 3D của từng Pet: mẫu gần, mẫu xa và cách đổi mẫu không đứng hình | `habits` `answers` `islandRigs` |
+| `public/island-touch.js` | Ngón tay và con lăn trên đảo: phóng to, nghiêng, kéo, chạm để gọi Pet | `islandTouch` |
 | `public/island-travel.js` | Người, chim, vật bay quanh đảo và lá chắn | `airborne` `travelVertex` `travelFragment` `travellers` `shield` |
 | `public/meal-plan.js` | Chia món cho cả đảo sao cho nhiều Pet được ăn nhất | `shareMeals` |
 | `public/mystery-egg.js` | Luật trứng bí ẩn: tỉ lệ, giá, quà; máy chủ dùng để tính tiền | `mystery` `oddsOf` `unmet` `rollEgg` `eggsLeft` `giftTaken` `missionsDone` `giftReady` `reachesEggs` `eggBill` `eggSpend` `eggsMoved` |
@@ -67,7 +73,7 @@
 | `public/pet-evolution.js` | Đổi dáng theo cấp và lúc thức tỉnh | `petGrowth` `regalia` `stardust` |
 | `public/pet-gallery.js` | Ảnh chân dung Pet trong danh sách | `portraitSize` `gallery` |
 | `public/pet-glossary.js` | Sổ giải thích Đảo Pet và tin nâng đảo | `spell` `glossary` `placeLegend` `wordPlaces` `islandSheet` `islandNews` |
-| `public/pet-habitat.js` ~1200 | Cảnh 3D một hòn đảo: `habitatScene`, camera, Pet đi lại, chụp ảnh, chế độ xây | `fetchIsland` `previewIsland` `habitatScene` |
+| `public/pet-habitat.js` | Cảnh 3D một hòn đảo: trạng thái `view`, nối các phần `island-*.js`, gắn và gỡ khỏi trang | `habitatScene` |
 | `public/pet-islands.js` ~500 | Dựng địa hình bốn đảo theo cấp | `wobble` `shoreArt` `islandSpan` `islandFile` `islandModel` `buildIsland` |
 | `public/pet-look.js` | Mặt, lông, chất liệu dùng chung cho mọi loài | `ink` `tube` `arc` `smile` `blush` `whiskers` `gaze` `velvet` `plush` `satin` |
 | `public/pet-motion.js` | Nhịp thở, nhảy, chớp mắt chung | `flick` `temper` `stretch` |
