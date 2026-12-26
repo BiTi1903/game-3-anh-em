@@ -60,7 +60,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `server.mjs` | Máy chủ cục bộ dùng SQLite, cùng API với Worker |  |
 | `worker/bootstrap.js` | Tạo bảng khi D1 còn trống | `ready` |
 | `worker/cloudflare.js` | Điểm vào Worker thật, danh sách migration | `RoomVoice` `ArenaLive` |
-| `scripts/check-release-ui.mjs` ~400 | Trình duyệt: các đường chính của bản phát hành |  |
+| `scripts/check-release-ui.mjs` ~500 | Trình duyệt: các đường chính của bản phát hành |  |
 | `tests/bootstrap.test.mjs` | Tạo bảng lần đầu |  |
 | `tests/codemap.test.mjs` | công cụ bản đồ mã nguồn |  |
 | `tests/published.test.mjs` | CORS của API |  |
