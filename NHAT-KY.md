@@ -11,6 +11,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Admin có thêm hai số ở nhóm **Ngày đêm, mùa và thời tiết**: thời gian trời chuyển và bao lâu có rồng hoặc cá voi.
 - Mức hình thấp (vẽ bằng CPU) có sao, hành tinh, rồng và cá voi bản đơn giản, mây kiểu cũ.
 - Đã thử bằng trình duyệt với GPU giả lập ở 390×844 và 844×390, nhà mở mái, nhà có mái, camera sau lưng, mức hình thấp. Chưa thử độ mượt lúc rồng bay trên điện thoại thật.
+## 27/12/2026 · Âm thanh bớt lặp, thêm ngẫu nhiên (PR 95)
+
+- Tiếng nền không còn là một vòng cố định. Lớp nền đều cắt khúc ngẫu nhiên, còn chim, cu gáy, dế, ếch, cú, gió, lá, giọt mưa, hải âu, bong bóng là từng tiếng lẻ, chọn ngẫu nhiên bản thu, lúc kêu, xa gần và trái phải.
+- Tổ Ấm: giông có gió giật và sấm xa, bão tuyết có tiếng gió thay cho tiếng mưa, mùa đông ít chim. Trời đổi thì tiếng nền chuyển dần. Sấm có 5 bản. Hộp nhạc có 7 bài thay vì một câu, đàn và quả cầu mỗi lần một nét.
+- Nhạc sảnh có 8 đoạn thay vì 4, thứ tự bốc thăm, thỉnh thoảng nghỉ 10 đến 26 giây. Nhạc mê cung và bắn súng đổi câu sau mỗi ô nhịp.
+- Tiếng bấm, quà, nhạc cụ, giọng Pet: không phát lại bản vừa rồi, mỗi lần cao thấp và to nhỏ lệch một chút. Thêm bản thu cho 27 tiếng hay nghe.
+- Thêm sẵn tiếng `nest:dragon` và `nest:whale` cho rồng và cá voi trên trời Tổ Ấm.
+- Đã kiểm tra bằng 22 bài kiểm thử âm thanh, đo 386 tiếng trong Chromium và đo độ to, phổ âm của từng nơi. Chưa ai nghe bằng tai, chưa thử loa điện thoại thật.
 
 ## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn (PR 94)
 

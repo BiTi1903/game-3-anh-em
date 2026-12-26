@@ -9,21 +9,29 @@ Tiếng trong game cắt từ bản thu thật rồi chỉnh cao độ, độ d�
 | `public/sound.js` | Phát tiếng. Màn hình gọi `tone('tên')`. Bấm nút nào không có tiếng riêng thì tự phát tiếng nút chung, nên nút mới không cần gắn gì. Muốn một nút im lặng, thêm `data-quiet`. Màn đăng nhập tự bật âm thanh trước, sảnh nhận tiếp bộ phát đó. |
 | `public/sound-cues.js` | Bảng tên tiếng: dùng bản thu nào, to nhỏ, trễ bao lâu, cao thấp. |
 | `public/sound-bank.js` | Tải gói âm khi cần, giải mã, bỏ bớt bản lâu không dùng. |
-| `public/sound-scene.js` | Âm nền của từng nơi: bản nhạc ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. |
+| `public/sound-scene.js` | Âm nền của từng nơi: bản nhạc ở sảnh, chim trong vườn, dế ban đêm, mưa, giông, bão, tuyết, lửa, dưới nước. |
+| `public/sound-chance.js` | Bốc thăm như chia bài: hết lượt mới xáo lại, không trúng bản vừa phát. |
 | `public/sound-list.js` | Danh sách tự sinh, không sửa tay. |
-| `public/art/sound/*.bin` | Các gói âm, mỗi pet một gói. Mở game chỉ tải gói `ui` và đoạn nhạc đầu của sảnh. |
+| `public/art/sound/*.bin` | Các gói âm, mỗi pet một gói. Mở game chỉ tải gói `ui` và đoạn nhạc đang phát ở sảnh, gói quà tải sau đó. |
 
 Tên có dấu chấm (`g.hit`, `t.piano`, `o.car`) hoặc `fx:tên` gọi thẳng một bản thu. `tests/sound.test.mjs` báo lỗi nếu màn hình gọi tên không có.
 
-Tiếng nền đi theo trang: Vườn Hộ Vệ đọc `data-world`, Tổ Ấm đọc `data-sky` của `.nest` (`sang`, `chieu`, `toi`, `mua`, `bao`, `tuyet`). Thời tiết chỉ nghe ở trong Tổ Ấm: bước ra sảnh là tắt trong khoảng nửa giây, kể cả tiếng sấm đang vang.
+Tiếng nền đi theo trang: Vườn Hộ Vệ đọc `data-world`, Tổ Ấm đọc `data-sky` của `.nest` (`sang`, `chieu`, `toi`, `mua`, `giong`, `bao` là bão tuyết, `tuyet`) và `data-season`. Mùa đông ít chim, không có dế. Thời tiết chỉ nghe ở trong Tổ Ấm: bước ra sảnh là tắt trong khoảng nửa giây, kể cả tiếng sấm đang vang.
 
-Bản nhạc sảnh gồm 4 đoạn, mỗi đoạn 8 nhịp ở tốc độ 72, dài 26,7 giây. Các đoạn cùng giọng Đô trưởng và cùng kiểu mở đầu nên nối theo thứ tự nào cũng khớp. Thứ tự hiện tại là 1 2 3 1 4 3 2 4, hơn 3 phút rưỡi mới lặp lại. Vào trò chơi rồi quay ra thì nhạc chơi đoạn kế tiếp. Muốn sửa giai điệu hay hợp âm, sửa các dòng `SONG1` đến `SONG4`, `VERSE`, `CHORUS`, `QUIET` trong `song.py` rồi chạy lại `pack.py`.
+Không có tiếng nào lặp đều:
+
+- **Tiếng nền** gồm một lớp đều rất nhỏ và các tiếng lẻ. Lớp đều cắt thành từng khúc 8 đến 15 giây, bắt đầu ở chỗ bất kỳ, gối lên nhau, tai trái và tai phải khác nhau. Tiếng lẻ như chim, cu gáy, dế, ếch, cú, gió, giọt mưa chọn ngẫu nhiên bản thu, lúc kêu, số lần, xa gần và trái phải. Lâu lâu cả nơi im một lúc. Sửa ở bảng `places` trong `sound-scene.js`.
+- **Tiếng bấm và tương tác** có nhiều bản thu thì không phát lại bản vừa rồi, mỗi lần cao thấp và to nhỏ lệch một chút.
+- **Hộp nhạc Tổ Ấm** có bảy bài: "Ah vous dirai-je, maman" hai nửa, "Frère Jacques", "Ode to Joy" và "Für Elise" của Beethoven, bài ru của Brahms, đều đã hết bản quyền từ lâu, và một câu riêng của game.
+- **Nhạc mê cung và bắn súng** bốc câu nhạc mới sau mỗi ô nhịp, đổi bè trầm sau mỗi bốn ô nhịp.
+
+Bản nhạc sảnh gồm 8 đoạn, mỗi đoạn 8 nhịp ở tốc độ 72, dài 26,7 giây. Các đoạn cùng giọng Đô trưởng và cùng kiểu mở đầu nên nối theo thứ tự nào cũng khớp. Thứ tự bốc thăm, hết 8 đoạn mới xáo lại. Sau 4 đến 7 đoạn nhạc nghỉ 10 đến 26 giây. Vào trò chơi rồi quay ra thì nhạc chơi đoạn kế tiếp. Muốn sửa giai điệu hay hợp âm, sửa các dòng nốt trong `song.py` rồi đóng gói lại.
 
 Trong **Cài đặt → Âm thanh**: thanh **Hiệu ứng** chỉnh nút và tương tác, **Tiếng pet** chỉnh pet, **Nhạc nền** chỉnh nhạc và tiếng nền của từng nơi.
 
 ## Làm lại hoặc thêm tiếng
 
-Công thức nằm trong `scripts/sound/`: `pets.py` (42 pet), `fx.py` (nút, vườn, bếp, trò nhỏ), `guard.py` (Vườn Hộ Vệ), `tune.py` (nhạc cụ, đồ ngoài trời), `air.py` (tiếng nền), `song.py` (nhạc sảnh). Chạy trong một thư mục trống:
+Công thức nằm trong `scripts/sound/`: `pets.py` (42 pet), `fx.py` (nút, vườn, bếp, trò nhỏ), `guard.py` (Vườn Hộ Vệ), `tune.py` (nhạc cụ, đồ ngoài trời), `more.py` (bản thu thêm cho tiếng hay nghe), `air.py` (lớp nền đều), `wild.py` (tiếng lẻ của từng nơi), `song.py` (nhạc sảnh). Chạy trong một thư mục trống:
 
 ```
 pip install numpy scipy librosa soundfile
