@@ -96,6 +96,13 @@ header h1{margin:0;font-size:clamp(22px,2vw,30px);letter-spacing:-.6px}
 .grid section{margin:0}
 .filters{gap:10px}
 .filters+.row{margin:16px 0 8px}
+/* The search stays in reach over a list of hundreds. */
+:root:has(.stick){scroll-padding-top:calc(var(--head,76px) + 130px)}
+.stick{position:sticky;top:var(--head,76px);z-index:2;margin:0 -6px;padding:6px 6px 2px;background:#fff;box-shadow:0 1.5px var(--line)}
+.stick .filters{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.stick .filters>*{margin:0}
+.stick .filters+.row{margin:4px 0}
+.stick small{text-align:right;text-wrap:balance}
 .toggle{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
 .toggle input{appearance:none;margin:0;padding:3px;width:46px;min-height:0;height:26px;border:0;background:#93a6c0;border-radius:30px;cursor:pointer;flex:none}
 .toggle input:after{content:"";display:block;background:#fff;height:20px;width:20px;border-radius:50%;transition:transform .15s}
@@ -405,6 +412,9 @@ dialog::backdrop{background:#142d5680}
 @media(max-height:456px){
  header{position:static}
  :root{scroll-padding-top:6px}
+ :root:has(.stick){scroll-padding-top:70px}
+ .stick{top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+ .stick small{max-width:112px;line-height:1.2}
  dialog{max-height:94dvh}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -422,8 +432,12 @@ dialog p{white-space:pre-wrap}
 #confirm{box-shadow:0 15px 60px #180a4940;border:0}
 #confirm .end{flex-wrap:wrap}
 #confirm .end button{flex:1}
+#confirm #yes{flex:2 1 auto;overflow-wrap:anywhere}
 #compose small{margin:6px 0}
-#compose .wide{margin-top:12px}
+/* Who gets it stays on the button while the form scrolls. */
+.sendBar{position:sticky;bottom:0;z-index:1;margin:12px -6px 0;padding:8px 6px;background:#fff}
+.sendBar button{overflow-wrap:anywhere}
+:root:has(.sendBar){scroll-padding-bottom:90px}
 .mailDesk{grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr))}
 .letter{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
 .letter p{white-space:pre-wrap}
@@ -438,6 +452,7 @@ dialog p{white-space:pre-wrap}
 .bars div:last-child svg{fill:var(--violet)}
 .figures{overflow-wrap:anywhere}
 .figures th,.figures td{max-width:35vw}
+.figures tbody th{overflow-wrap:break-word}
 @media(max-width:620px){
  .bars{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:14px}
  .bars svg{height:58px}

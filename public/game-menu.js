@@ -40,8 +40,33 @@ function aimGuide(user){
  const [move,aim]=user.leftHand?['phải','trái']:['trái','phải'];
  return 'Kéo bên '+move+' để di chuyển, kéo bên '+aim+' để ngắm, chạm nút đỏ để bắn. Nấp sau vật cản để né đạn.'
 }
+// On a low screen the groups stand beside the games. A tap goes to a group, and
+// the group in view stays marked while the games scroll. A soft edge says that
+// there is more below.
+export function shelfNav(modal){
+ const shelf=modal.querySelector('.gameShelf'),nav=modal.querySelector('.shelfNav'),rows=[...shelf.querySelectorAll(':scope>section')];
+ const mark=n=>[...nav?.children||[]].forEach((b,i)=>i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ const left=()=>modal.scrollHeight-modal.clientHeight-modal.scrollTop;
+ let held=0;
+ function follow(){
+  // The window is shared: the next page in it scrolls on its own.
+  if(!shelf.isConnected){modal.onscroll=null;watch.disconnect();return}
+  shelf.classList.toggle('moreBelow',left()>8);
+  if(performance.now()<held)return;
+  const top=modal.querySelector('.modal-head').getBoundingClientRect().bottom+40;
+  mark(left()<2&&modal.scrollTop?rows.length-1:Math.max(0,rows.findLastIndex(r=>r.getBoundingClientRect().top<=top)))
+ }
+ const watch=new ResizeObserver(follow);watch.observe(shelf);
+ modal.onscroll=follow;
+ if(nav)nav.onclick=e=>{
+  const b=e.target.closest('[data-shelf]');if(!b)return;
+  held=performance.now()+700;mark(+b.dataset.shelf);
+  rows[+b.dataset.shelf].scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ }
+}
 export function gameMenu(act,others,offline,user={}){
  let tips='',hidden=0;
+ const groups=[];
  const card=(action,label,note,key=action)=>{
   const door=featureOf(action);
   if(!isOpen(user,door)){
@@ -55,15 +80,19 @@ export function gameMenu(act,others,offline,user={}){
   if(!html){tips='';return ''}
   const guide=!tips?'<h3>'+title+'</h3>':'<details class="modeTips" name="modeTip"><summary>'+title+'<span aria-label="Cách chơi">?</span></summary>'+tips+'</details>';
   tips='';
+  groups.push(title);
   return '<section>'+guide+'<div>'+html+'</div></section>'
  };
  const cooks=others.filter(p=>p.cafe).length,garden=others.filter(p=>p.maze).length;
  const action=row('Hành động',card('map','Đấu súng','Pixel · '+arenaMaps.length+' bản đồ','aim')+card('bloom','Bom Hoa',bloomMapIds.length+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
  const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Đấu với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
- return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
+ const shelf=(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('guard','Vườn Hộ Vệ','80 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
   row('Nhà và danh vọng',card('nest','Tổ Ấm','Xây và trang trí nhà','house')+(offline?'':card('fame','Sảnh Danh Vọng',boards.length+' sảnh 3D','crown')))+
-  row('Đảo Kỳ Bí',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
+  row('Đảo Kỳ Bí',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'));
+ // One or two groups need no list of their own.
+ const nav=groups.length<3?'':'<nav class="shelfNav" aria-label="Nhóm trò">'+groups.map((name,i)=>'<button type="button" data-shelf="'+i+'"'+(i?'':' aria-current="true"')+'>'+name+'</button>').join('')+'</nav>';
+ return nav+'<div class="gameShelf">'+shelf+
   (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
 }

@@ -189,6 +189,11 @@
 #modal .skins [aria-pressed=true]{background:#ffe476;border-color:#c7810c}
 .skins [aria-pressed=true]:after{content:'✓';position:absolute;top:5px;right:5px;padding:4px 8px;border-radius:50%;background:#fff391;color:var(--ui-text)}
 .gameShelf{display:grid;gap:14px;text-align:left}
+.gameShelf:after{content:'';position:sticky;bottom:0;z-index:1;height:34px;margin-top:-48px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' fill='none' stroke='%2338276b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 3 7 6 7-6'/%3E%3C/svg%3E") center bottom 3px/24px 12px no-repeat,linear-gradient(transparent,var(--paper) 70%);opacity:0;transition:opacity .18s}
+.gameShelf.moreBelow:after{opacity:1}
+.shelfNav{display:none}
+#modal .shelfNav button{min-height:44px;padding:4px 10px;border:0;border-radius:12px;box-shadow:none;background:var(--ui-soft);color:var(--ui-text);font:850 13px/1.15 Nunito,sans-serif;text-align:left;justify-content:start}
+#modal .shelfNav button[aria-current]{background:var(--ui-fill);color:var(--shell-ink)}
 .gameShelf h3{margin:0 0 6px;font:850 16px Nunito;color:var(--ui-text-soft)}
 .gameShelf section>div{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
 .gameShelf section:last-child>div{grid-template-columns:repeat(4,1fr)}
@@ -232,6 +237,7 @@
 @media (orientation:landscape) and (max-height:480px),(orientation:portrait) and (max-height:660px){
  #modal:has(.gameShelf) .body{padding:6px 10px 10px}
  .gameShelf{gap:6px}
+ .gameShelf:after{margin-top:-40px}
  .gameShelf h3{margin:0 0 3px;font-size:14px}
  .gameShelf section>div{gap:6px}
  #modal .gameShelf button{padding:4px 2px;font-size:13px;gap:2px;min-height:44px;align-items:center;justify-content:center}
@@ -240,14 +246,12 @@
 }
 @media (orientation:landscape) and (max-height:480px){
  #modal .gameShelf button{flex-direction:row;min-height:clamp(48px,17dvh,64px)}
- /* The name of the group stands beside its games. */
- .gameShelf section{display:grid;grid-template-columns:minmax(92px,16%) minmax(0,1fr);align-items:center;gap:8px}
- .gameShelf section h3{margin:0}
- .gameShelf section:last-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
- .gameShelf section:last-child small{display:none}
- /* An open guide needs the whole row: beside the games its lines are a word long. */
- .gameShelf section:has(.modeTips[open]){grid-template-columns:minmax(0,1fr)}
- .gameShelf .modeTips[open] p{margin-block:4px}
+ /* The groups stand beside the games, so none is out of sight below. */
+ #modal .shelfNav{display:grid;gap:2px;align-self:start;position:sticky;top:63px}
+ #modal .shelfNav button{min-height:clamp(42px,13.4dvh,46px)}
+ #modal .body:has(>.shelfNav){display:grid;grid-template-columns:minmax(118px,21%) minmax(0,1fr);gap:10px;padding-top:4px}
+ .gameShelf section{scroll-margin-top:63px}
+ #modal .gameShelf small{display:block}
 }
 
 /* Portrait studio. The viewfinder and the exported picture share a 4:5 frame. */

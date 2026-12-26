@@ -28,6 +28,8 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - EXP mỗi lần lưu có trần (`cheat` trong `battle-rewards.js`). Thưởng lớn hơn trần làm máy chủ từ chối bản lưu.
 - Đổi mẫu nhân vật ảnh hưởng ảnh nhỏ quần áo, chân dung và worker, nên phải chạy lại script vẽ ảnh.
 
+- Màn tạo nhân vật: thanh mục mờ ở mép còn cuộn (`moreLeft`, `moreRight`). Ô màu da xếp 7 ô một hàng ở khung hẹp, 8 ô khi quá thấp, xem 360×780, 320×568 và 568×320 khi sửa.
+
 ## Kiểm thử
 `node --test tests/player.test.mjs tests/growth.test.mjs tests/journey.test.mjs tests/sculpt.test.mjs tests/chef-parts.test.mjs tests/detail.test.mjs`.
 

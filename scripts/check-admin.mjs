@@ -58,6 +58,16 @@ export async function checkAdmin(browser){
   await page.selectOption('#theme','ocean');
   await click('nav [data-tab=play]');await click('[data-mode=fish]');await page.fill('[data-name=farm]','Khu vườn');await check();
   await click('nav [data-tab=shop]');await page.locator('[data-price]').first().fill('2345');await check();
+  assert.match(await page.textContent('#itemCount'),/ · 1 giá chưa xuất bản$/);
+  // The search stays right under the header, whatever height that takes.
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,768]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.scrollTo(0,600));
+   await page.waitForFunction(()=>{
+    const bar=document.querySelector('.stick').getBoundingClientRect(),head=document.querySelector('header').getBoundingClientRect();
+    return bar.top>=0&&Math.abs(bar.top-Math.max(0,head.bottom))<=1&&bar.bottom<innerHeight/2
+   })
+  }
   await click('#customOnly');assert.equal(await page.locator('[data-price]').count(),1);
   // Vườn Hộ Vệ: change one level by its picture and let the machine try it.
   await click('nav [data-tab=guard]');await page.waitForSelector('.levelEdit .pic');
@@ -104,7 +114,7 @@ export async function checkAdmin(browser){
   await click('#gift .primary');await page.waitForSelector('#confirmTitle:text("Tặng 1 người?")');await click('#yes');
   await page.waitForSelector('#status:text("Đã tặng 500 vàng cho 1 người.")');
   assert.equal(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).coins,back.coins+500);
-  await click('nav [data-tab=stats]');await page.waitForSelector('.figures');assert.equal(await page.locator('.figures').first().locator('tbody tr').count(),14);await check();
+  await click('nav [data-tab=stats]');await page.waitForSelector('.figures');assert.equal(await page.locator('.figures').first().locator('tbody tr').count(),14);await page.waitForSelector('.trend .empty');await check();
   await click('nav [data-tab=people]');await page.waitForSelector('#list .profile');await click('[data-id]');
   await click('#playerHistory');await page.waitForSelector('.events .line');
   assert.equal(await page.locator('.events .line').count(),1);
@@ -160,13 +170,14 @@ export async function checkAdmin(browser){
   await page.selectOption('#compose [name=kind]','letter');
   await click('#recipient button:has-text("bbbbbbbb")');
   await page.waitForSelector('#recipient b:has-text("bbbbbbbb")');
+  assert.equal(await page.textContent('.sendBar button'),'Xem trước · Mây · bbbbbbbb');
   await click('#recipient button');
   await page.fill('#recipient input',lost.account);
   await page.waitForFunction(()=>document.querySelectorAll('#recipient .matches button').length===1);
   await click('#recipient .matches button:has-text("Mây")');
   await page.fill('#compose [name=title]','Thư cá nhân');
   await page.fill('#compose [name=body]','Gửi riêng');
-  await click('#compose .primary');await click('#yes');
+  await click('#compose .primary');assert.match(await page.textContent('#yes'),/^Gửi cho Mây · [a-f0-9]{8}$/);await click('#yes');
   await page.waitForSelector('#outbox summary:text("Thư cá nhân")');
   const other=db.prepare('SELECT id FROM player_saves WHERE id<>?').get(id);
   assert.equal(db.prepare("SELECT recipient FROM game_mail WHERE title='Thư cá nhân'").get().recipient,other.id);

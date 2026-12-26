@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tạo nhân vật, Chọn trò và Thời trang trên máy nhỏ (PR 92)
+
+- Tạo nhân vật: thanh mục lộ một phần mục Giày và mờ ở mép còn cuộn. Ô màu da ở máy hẹp xếp 7 ô một hàng, vùng chạm liền nhau: 43 × 41 px ở 360 × 780, trước là 36 × 39.
+- Chọn trò: màn ngang thấp có cột nhóm bên trái, một chạm là tới Đảo Kỳ Bí. Còn trò bên dưới thì mép dưới mờ và có mũi tên. Dưới biển Đảo Kỳ Bí ở sảnh ghi "Vườn · Pet · Cá".
+- Thời trang: viền vàng chỉ món đang thử, nhãn Đang mặc chỉ món đã lưu, hình móc áo chỉ món đã có. Ô chưa có ảnh hiện bóng áo, vẫn chọn và thử được trong lúc chờ.
+- Đã kiểm tra lint, build Pages, 70 bài kiểm thử liên quan, 12 bài giao diện của bản phát hành và Chromium ở 320 × 568, 360 × 780, 390 × 844, 568 × 320, 844 × 390, 1366 × 768. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR 90)
+
+- Theo trang 12 của báo cáo giao diện. Nút gửi thư ghi tên và mã người nhận, dính ở đáy màn hình khi cuộn, nút xác nhận cuối cũng ghi lại.
+- Giá trang phục: thanh tìm kiếm dính theo khi cuộn, có số giá chưa xuất bản. Lọc lại thì danh sách về đầu.
+- Thống kê: 14 ngày không ai chơi thì hiện "Chưa có lượt chơi được ghi nhận trong kỳ này." Ngày trong bảng không còn bị ngắt dòng trên điện thoại.
+- Đã kiểm tra lint, build GitHub Pages, 12 kiểm thử quản trị và Chromium dọc, ngang với SQLite riêng. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Tele, góc nhìn, xe và cầu Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Chat giữ nguyên vị trí và camera. Ba góc gồm tổng quát, sau lưng chỉ thu phóng và góc thứ nhất vuốt để nhìn. Chuyển công cụ trong nhà giữ giờ và thời tiết.

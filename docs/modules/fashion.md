@@ -2,7 +2,7 @@
 
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
 
-Đối chiếu tới commit `50af6f7`.
+Đối chiếu tới commit `78fa3ed`.
 
 ## Luồng chính
 - `openEditor` ở `lobby-panels.js` mở `dressing()` trong `doll.js`. `tiles()` vẽ ô đồ, `tryLook()` thử, `chooseOption()` chọn màu, `showSet()` mua cả bộ. Mua luôn hỏi lại qua `purchase.js`.
@@ -19,6 +19,8 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Danh mục chỉ thêm ở cuối. Món bỏ đi thì giữ chỗ trống và khai trong `retiredKey`.
 - Bộ mới thêm vào `atelier.js` (cả tên, màu, giá theo cặp nữ nam) rồi viết phần dựng, sau đó chạy `node scripts/wardrobe-atlas.mjs`.
 - Máy chủ dùng chung `closet.js` để tính tiền trong `worker/economy.js`, nên tệp này không được đụng tới trang.
+- Ba dấu trong ô đồ không được lẫn nhau: viền vàng (`.set`) là món đang thử, nhãn **Đang mặc** (`.worn`, theo `user.look`) là món đã lưu, hình móc áo là món đã có. Tạo dáng dùng nhãn **Đang dùng**.
+- Ô chưa có ảnh hiện bóng áo (`#swatch10.garments`) hoặc hình tròn. Vẽ xong phải thêm lớp `painted` cho canvas để bỏ bóng.
 - Từng món phải mặc lẻ được, và ghép được với đồ của bộ khác.
 
 ## Kiểm thử
