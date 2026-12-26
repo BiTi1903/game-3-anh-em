@@ -1,8 +1,8 @@
-import {openSky} from './nest-weather.js?v=b9971bc26b04';
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=b9971bc26b04';
-import {vipAllowed} from './nest-vip.js?v=b9971bc26b04';
-import {fairLadder,isPrize} from './nest-ladder.js?v=b9971bc26b04';
-import {findsOf,validFinds} from './nest-finds.js?v=b9971bc26b04';
+import {openSky} from './nest-weather.js?v=390bff94b0d8';
+import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=390bff94b0d8';
+import {vipAllowed} from './nest-vip.js?v=390bff94b0d8';
+import {fairLadder,isPrize} from './nest-ladder.js?v=390bff94b0d8';
+import {findsOf,validFinds} from './nest-finds.js?v=390bff94b0d8';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.

@@ -1,4 +1,4 @@
-import {bases,sauces,flavors} from './recipes.js?v=b9971bc26b04';
+import {bases,sauces,flavors} from './recipes.js?v=390bff94b0d8';
 // All recipes share the same coordinates, from the large cooking surface to cookbook thumbnails.
 const tau=Math.PI*2;
 export const inks=['#fff5da','#ed3226','#ffbf00','#358c44','#642c25','#f64c8c','#7751e8','#11d0e3'];

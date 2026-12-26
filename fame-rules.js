@@ -1,8 +1,8 @@
-import {numbers} from './numbers.js?v=b9971bc26b04';
-import {listPrice,options,retiredKey} from './closet.js?v=b9971bc26b04';
-import {matchingSet,tierOfSet,tiers,wearingSet} from './outfit-sets.js?v=b9971bc26b04';
-import {money} from './format.js?v=b9971bc26b04';
-import {places} from './places.js?v=b9971bc26b04';
+import {numbers} from './numbers.js?v=390bff94b0d8';
+import {listPrice,options,retiredKey} from './closet.js?v=390bff94b0d8';
+import {matchingSet,tierOfSet,tiers,wearingSet} from './outfit-sets.js?v=390bff94b0d8';
+import {money} from './format.js?v=390bff94b0d8';
+import {places} from './places.js?v=390bff94b0d8';
 
 // Sảnh Danh Vọng: which boards have a hall, how each one is scored and what
 // the page says about it. The Worker ranks with the same file.

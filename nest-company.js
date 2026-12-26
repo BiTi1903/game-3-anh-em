@@ -1,0 +1,158 @@
+import * as T from './three.module.min.js?v=390bff94b0d8';
+import {animatePet,petBounds} from './pets.js?v=390bff94b0d8';
+import {items} from './nest-data.js?v=390bff94b0d8';
+import {model} from './nest-models.js?v=390bff94b0d8';
+import {bodyOf,stir} from './nest-motion.js?v=390bff94b0d8';
+import {person} from './nest-paint.js?v=390bff94b0d8';
+import {canRide} from './nest-play.js?v=390bff94b0d8';
+// The other players: in this home and in the homes beside it. nest-meet.js says
+// who comes, where they are and when they leave. Here they get a body that walks,
+// sits, rides and plays just as its owner does on another screen.
+const turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),fine=v=>Math.round(v*1000)/1000,size=.72;
+// What somebody looks like now, as plain numbers: the kind (0 on foot, 1 sitting,
+// 2 lying, 3 busy with something), the floor, the place and the way they face.
+// Busy people add how the body is turned, how every joint is bent, and the
+// vehicle they are on.
+const joints=({joints:{spine,knees},limbs,wrists,top})=>[[spine.rotation,'x'],[spine.position,'y'],...knees.map(k=>[k.rotation,'x']),...limbs.flatMap(l=>[[l.rotation,'x'],[l.rotation,'z']]),...wrists.map(w=>[w.rotation,'x']),[top.rotation,'x'],[top.rotation,'y']];
+export function poseOf(hero,now){
+ const {actor,rest}=hero,a=actor.a,busy=now||hero.gesture&&!hero.path.length;
+ if(!busy)return {p:[rest?rest.lie?2:1:0,hero.f,hero.x,hero.y,hero.z,turn(hero.yaw)].map(fine),it:null};
+ const p=[3,hero.f,...a.position.toArray(),turn(hero.yaw),...a.quaternion.toArray(),...joints(actor).map(([o,k])=>o[k])];
+ if(!now)return {p:p.map(fine),it:null};
+ const {it,b}=now,{run,rev,gait,steer}=b.userData.trip,was=now.was||it,r=b.rotation;
+ return {p:[...p,...b.position.toArray(),r.x,turn(r.y),r.z,run,rev,gait,steer].map(fine),it:[it.id,it.c,it.s,fine(was.x),fine(was.z)]}
+}
+// The name over somebody's head, as wide as the name.
+function tag(text){
+ const el=document.createElement('canvas'),g=el.getContext('2d'),font='800 60px Nunito,sans-serif';g.font=font;
+ el.width=Math.ceil(g.measureText(text).width||200)+56;el.height=92;g.font=font;
+ g.fillStyle='#fffcf3';g.strokeStyle='#2f2461';g.lineWidth=5;g.beginPath();g.roundRect(4,4,el.width-8,84,40);g.fill();g.stroke();
+ g.fillStyle='#2f2461';g.textAlign='center';g.textBaseline='middle';g.fillText(text,el.width/2,50);
+ const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.scale.set(el.width/92*.36,.36,1);s.raycast=()=>{};s.renderOrder=5;return s
+}
+const body=26,most=36,angles=new Set([5,29,30,31]);
+// Between two messages: halfway there is halfway in every number.
+export function between(a,b,u){
+ if(a.length!==b.length||a[0]!==b[0])return b;
+ const out=b.map((v,i)=>i<2?v:angles.has(i)?a[i]+turn(v-a[i])*u:a[i]+(v-a[i])*u);
+ if(b[0]===3){
+  const s=a[6]*b[6]+a[7]*b[7]+a[8]*b[8]+a[9]*b[9]<0?-1:1;let l=0;
+  for(let i=6;i<10;i++){out[i]=a[i]+(b[i]*s-a[i])*u;l+=out[i]**2}
+  l=Math.sqrt(l)||1;for(let i=6;i<10;i++)out[i]/=l
+ }
+ return out
+}
+// host: world, extras, low, cpu, paint, kit(), bodies, home(), lane, shown(f),
+// repose(actor,lie,t), ridden(), changed() when a body comes or goes, and parked()
+// when a vehicle is free again.
+export function company(host){
+ const {world,extras,low,cpu,paint}=host,crowd=new Map(),room=cpu?2:low?4:8;
+ let here='',on=false;
+ // Where the home that somebody is in stands, seen from the home in the middle.
+ const offset=at=>at===here?{x:0,z:0}:(n=>n&&{x:n.x,z:n.dz})(host.lane.list.find(n=>n.id===at));
+ const usable=(p,it)=>Array.isArray(p)&&(p[0]===3?p.length===body||p.length===most&&!!it&&Object.hasOwn(items,it[0]):p.length===6);
+ function undress(q){
+  if(q.root){host.kit().clear(q.root);q.root.removeFromParent()}
+  if(q.sign){q.sign.material.map.dispose();q.sign.material.dispose();q.sign.removeFromParent()}
+  unride(q);q.root=q.actor=q.sign=q.dog=q.steps=null;host.changed()
+ }
+ function unride(q){
+  const w=q.ride;if(!w)return;
+  // The owner leaves it where it now stands. After a guest it is back in its place.
+  if(w.it&&q.id===here)Object.assign(w.it,{x:w.b.position.x,z:w.b.position.z,y:0,r:(Math.round(w.b.rotation.y*180/Math.PI)+360)%360});
+  w.b.removeFromParent();q.ride=null;host.parked()
+ }
+ // Dressing somebody takes a phone longer than one frame, so it goes in steps.
+ function* build(q){
+  const kit=host.kit();q.root=new T.Group();q.root.visible=false;world.add(q.root);
+  const actor=yield* kit.chefSteps(q.root,q.hero,q.look,'',true,false,null,'kitchen');
+  actor.a.scale.multiplyScalar(size);person(actor.a);yield;
+  if(q.pet&&!low){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);rig.scale.multiplyScalar(s);q.dog={rig,foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
+  if(!cpu){q.sign=tag(q.name);q.sign.visible=false;extras.add(q.sign)}
+  q.actor=actor;q.fresh=true;host.changed()
+ }
+ function enter(who){
+  const old=crowd.get(who.id),q=old||{id:who.id,to:null,from:null,at:null,heard:0,span:.15};
+  if(old&&JSON.stringify([old.hero,old.look,old.pet,old.name])!==JSON.stringify([who.hero,who.look,who.pet,who.name]))undress(old);
+  const was=old&&offset(old.at),is=offset(who.at),shift=was&&is?{x:was.x-is.x,z:was.z-is.z}:null;
+  Object.assign(q,{name:who.name,hero:who.hero,look:who.look,pet:who.pet,at:who.at});crowd.set(who.id,q);
+  // Over a bridge they walk on from where they are, in the numbers of the next home.
+  if(q.now&&shift){q.now=q.now.slice();q.now[2]+=shift.x;q.now[4]+=shift.z}else q.now=null;
+  q.to=null;move(who.id,who.p,who.it)
+ }
+ function move(id,p,it){
+  const q=crowd.get(id);if(!q||!usable(p,it))return;
+  const t=performance.now();q.span=Math.min(.26,Math.max(.09,(t-q.heard)/1000))+.02;q.heard=t;
+  // Somebody who goes upstairs by a button, or was out of sight, is simply there.
+  q.from=q.now&&Math.hypot(q.now[2]-p[2],q.now[3]-p[3],q.now[4]-p[4])<5?q.now:p;q.to=p;q.it=it||null;q.since=0
+ }
+ function leave(id){const q=crowd.get(id);if(q){undress(q);crowd.delete(id)}}
+ // The vehicle under somebody. The one that is parked here stays hidden meanwhile.
+ function drive(q,p,o,t){
+  const [id,c,s,x,z]=q.it,inside=q.at===here,ride=canRide(id);
+  const real=inside&&host.home().items.reduce((best,it)=>{const d=Math.hypot(it.x-x,it.z-z);return it.id===id&&d<(best?.d??1.5)?{d,it}:best},null)?.it,b=real&&host.bodies.get(real.n);
+  if(!ride){
+   // A swing or a wheel goes round here as well.
+   if(b&&host.ridden()!==b){b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};stir(b,t)}
+   unride(q);return
+  }
+  if(q.ride?.key!==id+c+s){
+   unride(q);const g=model(id,Number.isInteger(c)?c:0,low?.75:1);if(g.wait)return;
+   q.ride={key:id+c+s,b:bodyOf(g,key=>key==='glass'?paint.glass:paint.solid,{plain:true}),real:null,it:null};q.ride.b.rotation.order='YXZ';q.ride.b.scale.setScalar(Math.min(300,Math.max(30,s))/100);world.add(q.ride.b);host.changed()
+  }
+  const w=q.ride,taken=b&&host.ridden()!==b?b:null;if(taken!==w.real){w.real=taken;w.it=taken?real:null;host.parked()}
+  w.b.visible=q.root.visible;w.b.position.set(p[26]+o.x,p[27],p[28]+o.z);w.b.rotation.set(p[29],p[30],p[31]);w.b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};stir(w.b,t)
+ }
+ function follow(q,p,o,dt,t){
+  const d=q.dog,x=p[2]+o.x,z=p[4]+o.z;if(!d)return;
+  // It trots behind and waits beside whoever sits or plays.
+  if(d.x===null||Math.hypot(d.x-x,d.z-z)>7){d.x=x-Math.sin(p[5]+.7)*.8;d.z=z-Math.cos(p[5]+.7)*.8;d.y=p[3]}
+  const dx=x-d.x,dz=z-d.z,far=Math.hypot(dx,dz),go=p[0]===0&&far>.95?Math.min(far-.9,dt*Math.min(4,far*1.8)):0;
+  if(go){d.x+=dx/far*go;d.z+=dz/far*go;d.yaw+=turn(Math.atan2(dx,dz)-d.yaw)*Math.min(1,dt*10)}
+  if(p[0]===0)d.y+=(p[3]-d.y)*Math.min(1,dt*9);
+  d.rig.position.set(d.x,d.y-d.foot+(go?Math.abs(Math.sin(t*9))*.07:0),d.z);d.rig.rotation.y=d.yaw;animatePet(d.rig,t*1000)
+ }
+ function frame(dt,t){
+  let dressed=0,busy=false;for(const q of crowd.values())if(q.actor)dressed++;
+  for(const q of crowd.values()){
+   const o=offset(q.at);
+   if(!q.actor){
+    if(!o||!q.to||busy||dressed>=room)continue;
+    busy=true;q.steps??=build(q);q.steps.next();if(!q.actor)continue;q.steps=null
+   }
+   const see=!!o&&!!q.to&&host.shown(q.to[1]);if(see!==q.root.visible){q.root.visible=see;host.changed()}if(q.sign)q.sign.visible=see;
+   if(!see){if(q.ride)unride(q);continue}
+   q.since+=dt;const p=q.now=between(q.from,q.to,Math.min(1,q.since/q.span)),{actor}=q,a=actor.a,x=p[2]+o.x,z=p[4]+o.z;
+   if(q.fresh){q.fresh=false;a.position.set(x,p[3],z)}
+   if(p[0]===0){a.position.set(x,p[3],z);a.rotation.set(0,p[5],0);actor.ride(x,z,p[5],dt,0);actor.animated&&actor.animate(t)}
+   else if(p[0]<3){const k=1-Math.exp(-dt*9);a.position.x+=(x-a.position.x)*k;a.position.y+=(p[3]-a.position.y)*k;a.position.z+=(z-a.position.z)*k;a.rotation.set(p[0]===2?-Math.PI/2:0,p[5],0,'YXZ');host.repose(actor,p[0]===2,t)}
+   else{a.position.set(x,p[3],z);a.quaternion.set(p[6],p[7],p[8],p[9]);joints(actor).forEach(([part,key],i)=>{part[key]=p[10+i]});actor.animated&&actor.animate(t)}
+   if(p.length===most&&q.it)drive(q,p,o,t);else unride(q);
+   follow(q,p,o,dt,t);
+   q.sign?.position.set(a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55),a.position.z)
+  }
+ }
+ // While the player builds or decorates nobody walks through the picture.
+ function show(yes){
+  on=yes;if(yes)return;
+  for(const q of crowd.values()){if(q.root)q.root.visible=false;if(q.sign)q.sign.visible=false;unride(q)}
+ }
+ return {
+  enter,move,leave,show,frame:(dt,t)=>{if(on)frame(dt,t)},
+  // The home in the middle has another name. Whoever was on screen keeps their place.
+  settle(at){
+   if(at===here)return;
+   const was=new Map([...crowd.values()].map(q=>[q,offset(q.at)]));here=at;
+   for(const [q,o] of was)if(!o||!offset(q.at)){q.now=null;q.from=q.to;q.fresh=true;if(q.dog)q.dog.x=null}
+  },
+  // The player crossed: everything moved by the distance between the two homes.
+  walkOn(at,dx,dz){here=at;for(const q of crowd.values())for(const o of [q.actor?.a.position,q.dog])if(o&&o.x!==null){o.x-=dx;o.z-=dz}},
+  // Who stands in this home, for doors that open.
+  guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
+  // A parked vehicle that somebody is driving elsewhere.
+  takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
+  loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b]).filter(Boolean),
+  clear(){for(const id of [...crowd.keys()])leave(id)},
+  get list(){return [...crowd.values()].map(({id,name,at,actor,root,now})=>({id,name,at,dressed:!!actor,shown:!!root?.visible,now}))}
+ }
+}

@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=b9971bc26b04';
-import {gates} from './nest-special.js?v=b9971bc26b04';
-import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=b9971bc26b04';
+import {items} from './nest-data.js?v=390bff94b0d8';
+import {gates} from './nest-special.js?v=390bff94b0d8';
+import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt} from './nest-rules.js?v=390bff94b0d8';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){

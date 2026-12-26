@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=b9971bc26b04';
+import * as T from './three.module.min.js?v=390bff94b0d8';
 
 // What the scenery of an island is made of. Each look draws its own detail in
 // the fragment shader, on top of the painted vertex colours: courses of stone,

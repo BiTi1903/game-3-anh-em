@@ -1,12 +1,12 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=b9971bc26b04';
-import {lifeStatus} from './life-status.js?v=b9971bc26b04';
-import {drawIsles,islesPage} from './isles.js?v=b9971bc26b04';
-import {glyph} from './scene-ui.js?v=b9971bc26b04';
-import {updateMenu} from './site.js?v=b9971bc26b04';
-import {offline,profileKey} from './profile.js?v=b9971bc26b04';
-import {serverNow} from './clock.js?v=b9971bc26b04';
-import {doorOf,featureOf} from './journey.js?v=b9971bc26b04';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=390bff94b0d8';
+import {lifeStatus} from './life-status.js?v=390bff94b0d8';
+import {drawIsles,islesPage} from './isles.js?v=390bff94b0d8';
+import {glyph} from './scene-ui.js?v=390bff94b0d8';
+import {updateMenu} from './site.js?v=390bff94b0d8';
+import {offline,profileKey,roomHeaders} from './profile.js?v=390bff94b0d8';
+import {serverNow} from './clock.js?v=390bff94b0d8';
+import {doorOf,featureOf} from './journey.js?v=390bff94b0d8';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
@@ -19,10 +19,10 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=b9971bc26b04'):()=>import('./card-table.js?v=b9971bc26b04'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=390bff94b0d8'):()=>import('./card-table.js?v=390bff94b0d8'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=b9971bc26b04');
- const loadTank=()=>import('./fish.js?v=b9971bc26b04');
+ const loadFarm=()=>import('./pet-farm.js?v=390bff94b0d8');
+ const loadTank=()=>import('./fish.js?v=390bff94b0d8');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
@@ -74,7 +74,7 @@ export function lobbyIsles(app){
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))app.handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
-   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args)})}
+   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args),session:()=>roomHeaders('plaza')['X-Game-Session']})}
    catch(e){onBack();throw e}
   })
  }

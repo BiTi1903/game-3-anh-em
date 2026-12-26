@@ -1,10 +1,10 @@
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=b9971bc26b04';
-import * as view from './nest-view.js?v=b9971bc26b04';
-import {rides} from './nest-play.js?v=b9971bc26b04';
-import {openSky} from './nest-weather.js?v=b9971bc26b04';
-import {sips} from './nest-loading.js?v=b9971bc26b04';
-import {mend} from './nest-rows.js?v=b9971bc26b04';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=390bff94b0d8';
+import * as view from './nest-view.js?v=390bff94b0d8';
+import {rides} from './nest-play.js?v=390bff94b0d8';
+import {openSky} from './nest-weather.js?v=390bff94b0d8';
+import {sips} from './nest-loading.js?v=390bff94b0d8';
+import {mend} from './nest-rows.js?v=390bff94b0d8';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
