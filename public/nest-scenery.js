@@ -129,7 +129,7 @@ export function scenery({pi,tau,sides,shade,around,corners,glow,glass,gloss,clot
    // Antlers of gold that carry blossoms and stones.
    for(const s of sides){const A=[[s*.045,1.5,.37],[s*.13,1.66,.3],[s*.27,1.8,.3],[s*.25,2.02,.36]];k.tube(A,.018,tip,{steps:16,s:7,end:.007});for(const [f,t] of [[[s*.12,1.65,.3],[s*.07,1.84,.4]],[[s*.22,1.75,.29],[s*.4,1.86,.24]],[[s*.27,1.84,.31],[s*.38,2.0,.34]]]){k.tube([f,[(f[0]+t[0])/2+s*.01,(f[1]+t[1])/2-.015,(f[2]+t[2])/2],t],.012,tip,{steps:6,s:6,end:.005});drop(k,t[0],t[1]-.0,t[2],.018,fire,{n:6})}for(const q of [A[1],A[2],[s*.38,1.85,.245]])smallRose(k,q[0],q[1]+.012,q[2]+.012,.036,s>0?0xff8fc0:0xffd1e2,{rx:.5});star(k,s*.25,2.07,.36,.045,0xffd35c,{look:'glow'})}
    for(let i=0;i<9;i++){const a=(i-4)*.34;smallRose(k,Math.sin(a)*.135,1.08-.03*Math.cos(a*2),.235+Math.cos(a)*.12,.04,[0xff8fc0,0xffffff,0xffd35c][i%3],{ry:a,rx:1})}
-   for(let i=0;i<16;i++){const a=i*2.4,y=.92+.1*Math.cos(i),z=-.3+.035*i;star(k,Math.sin(i%2?1.1:-1.1)*.172,y,z,.022,0xffd35c,{ry:i%2?pi/2:-pi/2,look:'glow',deep:.2})}
+   for(let i=0;i<16;i++){const y=.92+.1*Math.cos(i),z=-.3+.035*i;star(k,Math.sin(i%2?1.1:-1.1)*.172,y,z,.022,0xffd35c,{ry:i%2?pi/2:-pi/2,look:'glow',deep:.2})}
   });for(let i=0;i<7;i++)k.move(Math.sin(i*2.4)*.45,.25,Math.cos(i*2.4)*.55,{rise:1.5,rate:.09,phase:i/7},()=>k.ball(0,0,0,.013,.013,.013,glow(0xfff3b0),6));k.halo(0,1.1,0,1.1,0xffedc4);k.halo(.25,2.17,.4,.12,0xffffff,true);k.halo(-.25,2.17,.4,.1,0xffffff,true);k.halo(.2,1.1,.3,.09,0xffffff,true);k.halo(-.22,.95,-.2,.08,0xfff0c0,true);k.halo(.1,1.55,.6,.07,0xffffff,true)}],
  yswan:[0xffffff,0,(k,p)=>{
   // A lake with a round shore of stones and flowers.

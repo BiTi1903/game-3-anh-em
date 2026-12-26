@@ -522,7 +522,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   home.items=home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?scene.refresh('floors','walls','items'):scene.refresh('items');done();drawer();side()
  }
  // Bring the piece to the middle of what the panel leaves free.
- const near=()=>{const {x,z,y,dist}=scene.goal,q=items[held.id],size=Math.max(q.w,q.d,q.h)*held.s/100,close=ghost?Math.max(7.5,size*3+5):wide()?10:12;closeUp={from:closeUp?.from||{x,z,y,dist},to:{x:held.x,z:held.z,y:held.f*storey+held.y,dist:Math.min(dist,close)}};Object.assign(scene.goal,closeUp.to)};
+ const near=()=>{const {x,z,y,dist}=scene.goal,q=items[held.id],size=Math.max(q.w,q.d,q.h)*held.s/100,close=ghost?isSpecial(held.id)?Math.max(4.6,size*2.6+3.4):Math.max(7.5,size*3+5):wide()?10:12;closeUp={from:closeUp?.from||{x,z,y,dist},to:{x:held.x,z:held.z,y:held.f*storey+held.y+(isSpecial(held.id)&&q.kind!=='c'?Math.min(1.6,q.h*held.s*.004):0),dist:Math.min(dist,close)}};Object.assign(scene.goal,closeUp.to)};
  function change(fn,quiet){
   const it=held,riders=ridersOf(home,it),was=spotOf(it);told=0;if(demo?.kind!=='lamp')endShow();fn(it);
   const q=items[it.id];

@@ -100,7 +100,7 @@ export function card(id,{state,placed,free,chosen}){
 export function fineShelf(ids,{coin='coin',...s}){
  if(s.free)return '<div class="nsCards">'+ids.map(id=>card(id,s)).join('')+'</div>';
  const side=k=>ids.filter(id=>kindOf(items[id])===k),have=k=>side(k).filter(id=>s.state.own[id]>0).length;
- return '<div class="nsPays" role="group" aria-label="Mua bằng gì">'+Object.entries(units).map(([k,name])=>'<button class="'+k+'" data-coin="'+k+'" aria-pressed="'+(k===coin)+'">'+ic(k)+'<span><b>Mua bằng '+name+'</b><small>Đã có '+have(k)+'/'+side(k).length+' món</small></span></button>').join('')+'</div><div class="nsCards">'+side(coin).map(id=>card(id,s)).join('')+'</div>'
+ return '<div class="nsPays" role="group" aria-label="Mua bằng gì">'+Object.entries(units).map(([k,name])=>'<button class="'+k+'" data-coin="'+k+'" aria-pressed="'+(k===coin)+'">'+ic(k)+'<span><small>Mua bằng</small><b>'+name.replace(/^./,c=>c.toUpperCase())+'</b></span><small title="Đã có">'+have(k)+'/'+side(k).length+'</small></button>').join('')+'</div><div class="nsCards">'+side(coin).map(id=>card(id,s)).join('')+'</div>'
 }
 // ---- All shelves in one sheet --------------------------------------------------
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
@@ -208,7 +208,9 @@ export function inspector(it,{state,free,ghost,shut,effects=[],demo,showing,coin
  if(open==='size'){
   const all=knobs(it,loose),k=all[knob]?knob:'s',at=all[k],word={s:['Thu nhỏ','Phóng to'],r:['Xoay trái','Xoay phải'],y:['Hạ xuống','Nâng lên'],t:['Nghiêng trái','Nghiêng phải']}[k];
   more='<div class="nsKnobs" role="group" aria-label="Kích thước và góc">'+Object.entries(all).map(([i,n])=>'<button data-knob="'+i+'" aria-pressed="'+(i===k)+'">'+n.name+'<b>'+knobText(i,n.at)+'</b></button>').join('')+'</div>'+
-   '<div class="nsSlide"><button data-step="-1" aria-label="'+word[0]+' một nấc">'+icon('minus')+'</button><input type="range" data-slide="'+k+'" aria-label="'+at.name+'" min="'+at.min+'" max="'+at.max+'" step="5" value="'+at.at+'" aria-valuetext="'+knobText(k,at.at)+'"><button data-step="1" aria-label="'+word[1]+' một nấc">'+icon('plus')+'</button></div>'
+   '<div class="nsSlide"><button data-step="-1" aria-label="'+word[0]+' một nấc">'+icon('minus')+'</button><input type="range" data-slide="'+k+'" aria-label="'+at.name+'" min="'+at.min+'" max="'+at.max+'" step="5" value="'+at.at+'" aria-valuetext="'+knobText(k,at.at)+'"><button data-step="1" aria-label="'+word[1]+' một nấc">'+icon('plus')+'</button></div>'+
+   // A narrow panel has no room for a fifth tool, so this one waits here.
+   (it.id==='stairs'?'':'<button class="nsLoose" data-tool="loose" aria-pressed="'+!!loose+'">'+icon('free')+'Đặt tự do</button>')
  }
  if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' cùng màu, cùng cỡ.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button></div>'+
   '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món'+(star>1?' và đốm vàng bay quanh':' và ánh lấp lánh')+'.</p>'+(coins<shineCost(it.id,star)?'<button data-do="purse">Thiếu '+gold(shineCost(it.id,star)-coins)+'</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';

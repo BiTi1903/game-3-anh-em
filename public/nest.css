@@ -116,7 +116,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
    rim of light, and the two buttons above them wear the same two colours. */
 .nsPays{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
 #tableGames .nest .nsPays button{justify-content:flex-start;gap:8px;min-height:50px;padding:5px 10px;text-align:left;line-height:1.2}
-.nsPays svg{flex:none;width:26px;height:26px}.nsPays span{display:grid}.nsPays b{font-weight:850;font-size:14px}.nsPays small{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.nsPays svg{flex:none;width:26px;height:26px}.nsPays span{display:grid;flex:1}.nsPays b{font-weight:850;font-size:14px}.nsPays small{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
 #tableGames .nest .nsPays .coin{background:#fff3d2}#tableGames .nest .nsPays .gem{background:linear-gradient(120deg,#e6f3ff,#f1e8ff)}
 #tableGames .nest .nsPays .coin[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #d98a00}#tableGames .nest .nsPays .gem[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #7a4fe0}
 #tableGames .nest .nsCard.fine{background:linear-gradient(#fff8e6,#ffeec4)}
@@ -176,7 +176,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsKnobs button{flex-direction:column;gap:0;min-width:0;padding:3px 2px;background:none;font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}.nsKnobs b{font-size:14px;font-weight:850;color:var(--text)}
 #tableGames .nest .nsKnobs [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsSlide{display:flex;align-items:center;gap:8px;margin-top:5px}#tableGames .nest .nsSlide button{flex:none;width:44px;padding:0}
-.nsSlide input{flex:1;height:44px;margin:0;accent-color:var(--chosen-line);background:none}
+.nsMid .nsLoose{display:none!important}.nsSlide input{flex:1;height:44px;margin:0;accent-color:var(--chosen-line);background:none}
 
 /* Sheets */
 .nsVeil{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#12304a8c}
@@ -316,7 +316,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* A panel narrower than its words keeps the pictures out of the tabs. */
 @container (orientation:landscape) and (max-width:720px){.nsShelf>button span{display:none}#tableGames .nest .nsPaint button .nsIcon{display:none}#tableGames .nest .nsPaint button{padding-inline:9px}#tableGames .nest .nsActs button{font-size:14px;gap:4px}#tableGames .nest .nsActs .nsIcon{display:none}#tableGames .nest .nsActs .nsGold svg{display:block}}
 @container (max-width:350px){.nsShelf>button span{display:none}}
-@container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
+@container (orientation:landscape) and (max-width:720px){#tableGames .nest .nsPays button{gap:6px;padding:5px 8px}.nsPays small{display:none}.nsPays svg{width:22px;height:22px}#tableGames .nest .nsTools [data-tool=loose]{display:none}.nsMid .nsLoose{display:flex!important;width:100%;margin-top:5px}#tableGames .nest .nsLoose[aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}#tableGames .nest .nsTools button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}.nsTools i,.nsBuy .way,.nsErase button .nsIcon{display:none}
  .nsScope{grid-auto-columns:max-content;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 6px}#tableGames .nest .nsScope button{padding-inline:9px;white-space:nowrap}
  #tableGames .nest .nsPaint button{min-height:44px}
  .nsDrawer>.nsBuy{flex-wrap:wrap;gap:2px 8px;padding:3px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;display:flex;gap:4px 8px;font-size:13px;line-height:1.25}.nsDrawer>.nsBuy .nsLive{flex-wrap:nowrap}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy .go{flex:1;padding-inline:8px}#tableGames .nest .nsDrawer>.nsBuy .nsOff{width:44px}

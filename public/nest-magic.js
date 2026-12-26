@@ -5,7 +5,7 @@ import {spells,plays} from './nest-spells.js';
 // The light that a touch wakes: lids that open, and stars, petals and fireworks
 // that fly up and are gone. Every flight is a formula of its age, so a picture
 // may come late without anything jumping. nest-scene.js asks for one frame at a time.
-const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,u)=>a+(b-a)*u;
+const tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // ---- Shapes ----------------------------------------------------------------------
 const outline=list=>{const s=new T.Shape();list.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));return s};
 const starry=(n,k)=>outline(Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n,r=i%2?k:1;return [Math.sin(a)*r,Math.cos(a)*r]}));
