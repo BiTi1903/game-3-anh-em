@@ -181,12 +181,38 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[
  const look=async k=>{await p.waitForTimeout(320);for(const f of await faults(p))seen.push(k+': '+f);await snap(p,name+'-'+k)};
  await look('walk');await press(p,'[data-mode=deco]');await look('store');await press(p,'[data-do=shelves]');await look('shelves');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await look('ghost');await press(p,'[data-tool=color]');await look('color');await press(p,'[data-tool=size]');await look('size');
  await press(p,'[data-do=buy]');await press(p,'[data-tool=more]');await look('more');await press(p,'[data-tool=done]');
+ await press(p,'[data-tab=canh]');await look('fine');await press(p,'[data-coin=gem]');await look('gems');await press(p,'[data-item=ylantern]');await look('gem-ghost');await press(p,'.nsActs [data-do=purse]');await look('purse');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-tool=drop]');
  await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');await press(p,'[data-tab=erase]');await look('erase');
  await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
  await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
+});
+
+for(const [width,height] of [[390,844],[667,375]])test('A special piece is bought with diamonds, stands anywhere and answers a touch on a screen of '+width+' by '+height,async t=>{
+ const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>items[i.id].kind!=='f'||i.z<1);addItem(plan,'yrock',{x:0,z:3.4,s:200});
+ const p=await open(t,{width,height},{gems:200,coins:90000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,yrock:1}}}),row=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id),loose=async()=>{if(await p.locator('.nsTools [data-tool=loose]').isVisible())await press(p,'.nsTools [data-tool=loose]');else{await press(p,'[data-tool=size]');await press(p,'.nsLoose');await press(p,'[data-tool=size]')}};
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');await p.waitForTimeout(500);
+ assert.equal((await saved(p)).gems,200);await press(p,'[data-do=buy]');await p.waitForTimeout(400);await snap(p,'crown-'+width);
+ let s=await saved(p);assert.deepEqual([s.gems,s.coins,s.nest.own.zcrown],[200-items.zcrown.gems,90000,1]);assert.match(await p.locator('.nsPurse').getAttribute('aria-label'),new RegExp(' '+(200-items.zcrown.gems)+' kim cương'));
+ // Two more stars, paid for in gold.
+ await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');await press(p,'[data-do=shine]');s=await saved(p);assert.equal(s.nest.shine.zcrown,2);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);await press(p,'[data-tool=done]');
+ // Placed freely, a crown rests on a rock in the garden, and may lean.
+ await still(p);const [,,x,z,y]=await row('zcrown');await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));await loose();await still(p);
+ const foot=await at(p,x/100,y/100,z/100),from=await at(p,x/100,y/100+.15,z/100),to=await at(p,0,1.2,3.4);await drag(p,from,[to[0]+from[0]-foot[0],to[1]+from[1]-foot[1]]);
+ const down=await row('zcrown');assert.ok(down[4]>60&&Math.hypot(down[2],down[3]-340)<130,JSON.stringify(down));
+ await press(p,'[data-tool=size]');await press(p,'[data-knob=t]');await press(p,'[data-step="1"]');await press(p,'[data-step="1"]');assert.equal((await row('zcrown'))[9],10);await still(p);await snap(p,'loose-'+width);await press(p,'[data-tool=done]');
+ // On a walk the button beside it opens the crown, and so does a finger.
+ await press(p,'[data-mode=walk]');await still(p);await press(p,'[data-do=out]').catch(()=>{});await press(p,'[data-do=out]').catch(()=>{});
+ for(let i=0;i<6;i++){await p.mouse.move(width/2,height*.45);await p.mouse.wheel(0,60)}await still(p);
+ // The rock may lie under the edge of a low screen: walk closer until it can be touched.
+ if(await p.locator('.nsVisitor').isVisible())await press(p,'.nsVisitor');
+ for(let i=0;i<4;i++){const [u,v]=await at(p,0,.4,3.4);if(v<height*.75){await p.touchscreen.tap(u,v);break}await p.touchscreen.tap(u,height*.72);await still(p)}
+ await p.waitForFunction(()=>/vương miện/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''),undefined,{timeout:12000});
+ await press(p,'.nsNear');await p.waitForTimeout(700);await snap(p,'touch-'+width);assert.deepEqual(await faults(p),[]);
+ // What is missing leads to the page that says how to earn it.
+ await press(p,'.nsPurse');assert.match(await p.locator('.nsSheet').innerText(),/Nhiệm vụ hằng ngày/);await press(p,'[data-away=quests]');await p.waitForSelector('.missionList, .quests, #modal[open]')
 });
 
 test('The sky changes by itself for everybody, and the light for work is clear',async t=>{

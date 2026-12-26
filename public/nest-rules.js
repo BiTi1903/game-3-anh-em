@@ -11,6 +11,9 @@ import {findsOf,validFinds} from './nest-finds.js';
 // never moves what already stands there. A wall fills one side of a square:
 // d 0 runs along x, d 1 along z. Side a looks towards the smaller coordinate.
 export const storey=2.8,wallHigh=2.7,thick=.12;
+// How far a player may go who places things freely: sizes in percent, metres above
+// the floor, and degrees to either side.
+export const most={small:30,big:300,high:8,lean:90};
 export const cell=(x,z)=>(x+40)*100+z+40;
 export const edge=(x,z,d)=>cell(x,z)*2+d;
 const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
@@ -33,7 +36,7 @@ export const setTile=(home,f,x,z,id)=>home.floors[f].tiles.set(cell(x,z),{x,z,id
 export function encode(home){
  return {
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
-  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,i.off?1:0]),r:home.roof,g:home.ground
+  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,i.off?1:0,...(i.t?[i.t]:[])]),r:home.roof,g:home.ground
  }
 }
 // Read any stored plan, however old or damaged. Things outside the land, on a
@@ -53,10 +56,10 @@ export function decode(plan,{level=levels.length,own,paid}={}){
  }
  for(const row of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room)){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
-  const [id,f,x,z,y,r,c,s,off]=row;
+  const [id,f,x,z,y,r,c,s,off,t]=row;
   if(left){if(!(left[id]>0))continue;left[id]--}
   if(int(f,0,lot.floors-1,-1)<0)continue;
-  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,270)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,50,180,100),off:off?1:0})
+  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off?1:0,...(int(t,-most.lean,most.lean,0)?{t}:{})})
  }
  home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);
  return home
@@ -116,6 +119,13 @@ export function covers(it,x,z,grow=0){
  const {w,d,a}=footprint(it,grow),dx=x-it.x,dz=z-it.z,c=Math.cos(a),s=Math.sin(a);
  return Math.abs(dx*c-dz*s)<=w&&Math.abs(dx*s+dz*c)<=d
 }
+// A piece that leans (`t` degrees to its side) keeps touching what it stands on.
+// A picture turns about its middle and a lamp about its hook. Where to draw it.
+export function lean(it){
+ const t=(it.t||0)*Math.PI/180;if(!t)return {t:0,x:0,y:0,z:0};
+ const {kind,w,h}=items[it.id],s=it.s/100,a=it.r*Math.PI/180,arm=h*s*({w:.5,c:1}[kind]||0),off=arm*Math.sin(t);
+ return {t,x:off*Math.cos(a),y:arm?arm*(1-Math.cos(t)):Math.abs(Math.sin(t))*w*s/2,z:-off*Math.sin(a)}
+}
 // The three squares above a staircase stay open.
 function stairCells(it){
  const a=Math.round(it.r/90)%4,out=[],[dx,dz]=[[0,1],[1,0],[0,-1],[-1,0]][a];
@@ -157,7 +167,7 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false},
+  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true},
   // The lessons of nest-guide.js this player has finished.
   guide:pick(raw.guide,k=>lessons.includes(k)),
   // What was found in the yard, season by season.
@@ -254,7 +264,7 @@ export function validNest(next,prev){
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
   // The last piece of a collection is a gift.
-  if(!isPrize(id))debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  if(!isPrize(id)&&!items[id].gems)debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);
@@ -264,7 +274,7 @@ export function validNest(next,prev){
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
   if(had.has(k)||given.has(k))continue;
   if(q.only)return false;
-  debit+=q.price
+  if(!q.gems)debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
  for(const [id,n] of Object.entries(now.shine)){
@@ -277,4 +287,12 @@ export function validNest(next,prev){
  for(let i=was.level;i<now.level;i++)debit+=levels[i].cost;
  if(!fairLadder(now,was,next,prev))return false;
  return debit
+}
+// The diamonds the same save spent on the home. Ask only after validNest agreed.
+export function nestGems(next,prev){
+ const now=next.nest,was=prev?.nest||{own:packs[now?.start]?.own,skins:[]};let gems=0;
+ if(!now)return 0;
+ for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0))*items[id].gems;
+ for(const k of now.skins)if(!was.skins?.includes(k))gems+=skins[k[0]][k.slice(1)].gems||0;
+ return gems
 }

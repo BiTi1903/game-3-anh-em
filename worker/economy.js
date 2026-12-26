@@ -4,7 +4,7 @@ import {handCatalog} from '../public/hand-fashion.js';
 import {missions} from '../public/growth.js';
 import {validGuard} from '../public/guard-progress.js';
 import {guardPay} from '../public/guard-pay.js';
-import {validNest} from '../public/nest-rules.js';
+import {validNest,nestGems} from '../public/nest-rules.js';
 import {cheat,colorPay,goldPerExp,mazePay} from '../public/battle-rewards.js';
 import {gameDate} from '../public/clock.js';
 import {levelOf} from '../public/experience.js';
@@ -82,6 +82,7 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  const nestDebit=validNest(next,prev);
  if(nestDebit===false)return false;
  debit+=nestDebit;
+ const stones=nestGems(next,prev);
  const eggDebit=eggBill(next,prev);
  if(eggDebit===null)return false;
  debit+=eggDebit;
@@ -91,7 +92,7 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  if(!Number.isSafeInteger(gifts)||gifts<taken||gifts>Math.max(taken,levelGifts.length))return false;
  const fresh=levelGifts.slice(taken,gifts);
  if(fresh.some(g=>levelOf(next.xp)<g.level))return false;
- if(!prev)return !gifts&&!debit&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
+ if(!prev)return !gifts&&!debit&&!stones&&!next.xp&&next.coins===purse.coins&&!next.tasksDone&&(next.gems??30)===purse.gems&&!(next.giftClaims??0)&&validGuard(next,null,0);
  const gain=next.xp-prev.xp;
  if(gain<0||gain>allowance)return false;
  if(!validGuard(next,prev,gain))return false;
@@ -111,7 +112,8 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
   if(!(next.daily[key]>=amount))return false;
   gold+=c;gems+=g
  }
- const exchanged=(prev.gems??30)+gems-(next.gems??30);
+ // Diamonds pay for special furniture; the rest that is missing was changed into gold.
+ const exchanged=(prev.gems??30)+gems-stones-(next.gems??30);
  if(exchanged<0||exchanged%purse.trade!==0)return false;
  const reward=next.coins+debit-prev.coins-gold-exchanged/purse.trade*purse.tradeGold-codeGain*purse.code;
  // The colour game pays more gold per EXP the further it goes.

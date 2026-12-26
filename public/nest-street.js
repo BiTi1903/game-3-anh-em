@@ -4,7 +4,7 @@ import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js';
-import {roomsOf,lotOf,groundAt,cell,edge} from './nest-rules.js';
+import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {cornerMesh} from './nest-season.js';
 import {stageOf} from './nest-finds.js';
@@ -104,7 +104,7 @@ function house(out,{home,level,finds},{low,cpu,paint}){
   for(const it of list){
    const g=model(it.id,it.c,.75);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
-   b.position.set(it.x,it.y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);yard.add(b)
+   const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }
   for(const piece of gather(yard)){all.add(piece());await rest();if(gone()){freeGroup(all);return null}}
   return all

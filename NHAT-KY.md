@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: 59 món đặc biệt, chạm được, đặt tự do (PR #78)
+
+Chủ game muốn thêm nhiều món siêu đẹp, nhỏ, chi tiết, lấp lánh, mua bằng vàng và kim cương để có cái mà cày, chạm vào phải hoạt động thật, xây tự do hơn và nhiều cảnh ngoài trời hơn.
+
+- **Kệ Lấp lánh**: 25 món nhỏ cho trong nhà, từ hũ sao 360 vàng tới tủ kính châu báu 200 kim cương. **Kệ Cảnh ngoài trời**: 34 món cho sân, có suối, thác, cây, vườn hoa, đảo bay, cổng sao, pháo hoa.
+- Mỗi kệ có hai ngăn **Vàng** và **Kim cương**. Nút tiền ở góc hiện cả hai loại, bấm vào thấy còn thiếu bao nhiêu và kiếm ở đâu. Thiếu tiền thì nút mua ghi rõ thiếu mấy.
+- **Chạm là hoạt động**: mở hộp nhẫn, hộp nhạc quay, bắn pháo hoa, thả đèn trời, ngồi đài sen, đi qua cổng sao. Nhân vật tự đi tới rồi làm động tác, có hiệu ứng và tiếng. Xem thử trong cửa hàng cũng chạm được.
+- **Nâng sao thấy được**: 2 sao thì món đồ lấp lánh, 3 sao có đốm vàng bay quanh. Áp dụng cho mọi món trong Tổ Ấm, bạn sang chơi cũng thấy.
+- **Đặt tự do**: bật Tự do để đặt lệch ô, chồng món nọ lên món kia, nâng cao tới 8 m, phóng 30 đến 300% và nghiêng. Kéo món nằm dưới thì món nằm trên đi theo.
+- Đèn và ánh sao của cả nhà nay chỉ tốn hai lượt vẽ thay vì mỗi đèn một lượt.
+- Con số mới trong admin: nhóm **Đồ mua bằng kim cương**. Món mua bằng vàng nằm trong nhóm **Đồ trang trí**. Máy chủ kiểm tra và trừ kim cương.
+- Tệp mới: `nest-special.js`, `nest-jewels.js`, `nest-scenery.js`, `nest-cuts.js`, `nest-spells.js`, `nest-magic.js`, `nest-lights.js`, `nest-price.js`, `tests/nest-special.test.mjs`.
+- Máy yếu không có WebGL vẫn chạm và mở được, nhưng quầng sáng và ánh lấp lánh không hiện.
+- Chưa kiểm tra: điện thoại thật, độ mượt khi bày cả trăm món trên máy yếu, tiếng nghe bằng tai.
 ## 26/12/2026 · Bỏ CSS không còn tác dụng và đo lại độ nặng (PR #77)
 
 Bước năm của đợt dọn mã theo bản đánh giá mã nguồn.
