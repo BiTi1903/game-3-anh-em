@@ -44,6 +44,7 @@ Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nân
 - **08, đang học dở mà tải lại trang**: học tiếp ở bước cũ. Bước đang học nhớ theo từng tài khoản trên máy đó.
 - Thêm bài kiểm tra cho các lỗi trên: `tests/save-retry.test.mjs`, và các bài mới trong `check-release-ui`, `check-nest`, `check-welcome-film`, `check-islands`, `check-assets`. `check-ui` cho phép năm tệp ở màn đăng nhập, vì bản hiện tại đã tải thêm tệp âm thanh ở đó.
 - Chưa kiểm tra: điện thoại thật, Safari, bản APK, mạng thật và máy chủ thật. Đo trên trình duyệt giả lập không thấy việc tải ngầm ở Đảo Mây và Đảo Pet làm chậm khung hình, nên mục 06 chỉ là phòng ngừa.
+
 ## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng (PR #71)
 
 Chủ game nhắn: "Ở ngoài sảnh thì âm thanh thời tiết tổ ấm ko có nghe ở sảnh, ồn lắm. Làm 1 bản nhạc nhẹ chill cho tôi luôn".
