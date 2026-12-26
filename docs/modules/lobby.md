@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `05ef46c`.
+Đối chiếu tới commit `48808cb`.
 
 ## Luồng chính
 - Trong Bạn bè, nút Tele mở Tổ Ấm qua `openSide` với `spot.tele` là mã công khai. Giữ màn tải cho đến khi biết điểm đến. Nút Ghé thăm vẫn mở vườn.

@@ -2,7 +2,7 @@
 
 Các phần của game nối với nhau thế nào. Chi tiết từng tính năng ở `docs/modules/`, danh sách tệp ở [CODEMAP.md](CODEMAP.md).
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `48808cb`.
 
 ## Tổng quan
 
