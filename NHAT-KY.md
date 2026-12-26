@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Tổ Ấm: 59 món đặc biệt, chạm được, đặt tự do
+## 26/12/2026 · Tổ Ấm: 59 món đặc biệt, chạm được, đặt tự do (PR #78)
 
 Chủ game muốn thêm nhiều món siêu đẹp, nhỏ, chi tiết, lấp lánh, mua bằng vàng và kim cương để có cái mà cày, chạm vào phải hoạt động thật, xây tự do hơn và nhiều cảnh ngoài trời hơn.
 
