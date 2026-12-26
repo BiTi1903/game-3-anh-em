@@ -48,6 +48,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Máy nhỏ: thanh mục tạo nhân vật, cột nhóm ở Chọn trò, nhãn Đang mặc và móc áo trong tủ đồ, bóng áo khi chờ ảnh.
 - Sửa giao diện theo bản review: quà lên cấp, chat trong trận, sảnh máy nhỏ, Sổ Pet, số cám, vùng chạm.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.

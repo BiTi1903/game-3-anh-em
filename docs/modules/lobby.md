@@ -24,6 +24,7 @@
 
 ## Dễ sai
 - Thêm một mục chơi cần: nút hoặc dòng trong `game-menu.js`, `handlers` trong `lobby-actions.js`, cấp mở trong `journey.js`, tên trong `features` của `worker/settings.js` để admin đóng được.
+- Chọn trò cuộn bằng chính `#modal`, không phải `.body`. Màn ngang thấp có cột nhóm `.shelfNav`, `shelfNav()` trong `game-menu.js` đánh dấu nhóm đang xem và hiện mũi tên khi còn trò bên dưới. Cột chỉ có khi mở từ ba nhóm trở lên.
 - Tên ba đảo chỉ khai ở `places.js`.
 - Kiểm tra `closed(key)` và `locked(key)` trước khi mở mục, cả khi đi từ lời mời hoặc mục tiêu.
 - Bố cục sảnh nằm hết trong `lobby-home.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
@@ -42,7 +43,7 @@
 | `public/dismiss.js` | Chạm ra ngoài để đóng cửa sổ | `dismissOutside` |
 | `public/doc.html` | Trang xem game trong khung điện thoại dọc trên máy tính |  |
 | `public/film-asset.js` | Tải và giữ phim theo từng phần | `partSize` `filmSeconds` `filmAsset` `plays2K` `savedFilm` `saveFilm` `filmBytes` `clearFilms` `downloadFilm` |
-| `public/game-menu.js` | Danh sách Chọn trò | `icon` `gameMenu` |
+| `public/game-menu.js` | Danh sách Chọn trò | `icon` `shelfNav` `gameMenu` |
 | `public/index.html` | Khung trang, thứ tự CSS và các vùng màn hình |  |
 | `public/island.js` | Mở sảnh: chuẩn bị hồ sơ, trạng thái `ui`, nối các phần `lobby-*.js`, đọc liên kết mời | `enterIsland` |
 | `public/isles.css` | Đảo Kỳ Bí |  |

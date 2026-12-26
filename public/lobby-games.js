@@ -1,6 +1,6 @@
 // The other games of the lobby. Each one is loaded when it is first opened.
 import {updateMenu} from './site.js';
-import {gameMenu} from './game-menu.js';
+import {gameMenu,shelfNav} from './game-menu.js';
 import {offline} from './profile.js';
 
 export function lobbyGames(app){
@@ -35,7 +35,7 @@ export function lobbyGames(app){
   modal.classList.add('bloomChoice');ui.bloom.drawPreviews(modal,ui.bloomSeed)
  }
  function modePicker(){
-  panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline,user),'modes',true);updateMenu(modal)
+  panel('Chọn trò',gameMenu(act,people().filter(p=>p.id!==me()),offline,user),'modes',true);updateMenu(modal);shelfNav(modal)
  }
  return {loadBloom,loadKitchen,loadDuels,loadArena,openKitchen,openCaro,playPuzzle,selectBloom,modePicker};
 }
