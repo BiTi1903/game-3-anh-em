@@ -1,30 +1,30 @@
 // Đảo Pet: the map of the islands, one island with its residents, and building on it.
-import {money} from './format.js?v=dd851ab2fa81';
-import {brief,button,timer} from './farm-controls.js?v=dd851ab2fa81';
-import {bondGoal,careCard,hungerTag,mealSheet} from './pet-care.js?v=dd851ab2fa81';
-import {homeGoal} from './home-goal.js?v=dd851ab2fa81';
-import {serverNow} from './clock.js?v=dd851ab2fa81';
-import {amount as resource,withIcons} from './resources.js?v=dd851ab2fa81';
-import {hatchEgg} from './hatch-egg.js?v=dd851ab2fa81';
-import {eggName} from './discoveries.js?v=dd851ab2fa81';
+import {money} from './format.js?v=df760cc5ab3e';
+import {brief,button,timer} from './farm-controls.js?v=df760cc5ab3e';
+import {bondGoal,careCard,hungerTag,mealSheet} from './pet-care.js?v=df760cc5ab3e';
+import {homeGoal} from './home-goal.js?v=df760cc5ab3e';
+import {serverNow} from './clock.js?v=df760cc5ab3e';
+import {amount as resource,withIcons} from './resources.js?v=df760cc5ab3e';
+import {hatchEgg} from './hatch-egg.js?v=df760cc5ab3e';
+import {eggName} from './discoveries.js?v=df760cc5ab3e';
 import {
  away,canBreed,eggs,farmDay,friendship,gates,habitats,heldFood,homeFor,islandPerk,islandStatus,islandTiers,larder,larderRoom,mealPlan,petStage,petWork,
  routes,shiftFor,shiftPlan,tend,unlockedIsland
-} from './farm.js?v=dd851ab2fa81';
-import {flagResident,revealResident} from './resident-rail.js?v=dd851ab2fa81';
-import {islandSheet} from './pet-glossary.js?v=dd851ab2fa81';
-import {photoLink} from './photo-export.js?v=dd851ab2fa81';
-import {afterPaint} from './after-paint.js?v=dd851ab2fa81';
-import {characters,outings,personality} from './island-games.js?v=dd851ab2fa81';
-import {glyph,rewardTap} from './scene-ui.js?v=dd851ab2fa81';
-import {art,emblem,outingMark} from './farm-art.js?v=dd851ab2fa81';
-import {evolution} from './player.js?v=dd851ab2fa81';
-import {petGrade} from './pet-traits.js?v=dd851ab2fa81';
-import {fetchIsland,previewIsland} from './island-picture.js?v=dd851ab2fa81';
-import {habitatScene} from './pet-habitat.js?v=dd851ab2fa81';
-import {skyRoute} from './cloud-map.js?v=dd851ab2fa81';
-import {warmPreviews} from './preview-queue.js?v=dd851ab2fa81';
-import {cloudEgg,icon,placeStyle} from './farm-shared.js?v=dd851ab2fa81';
+} from './farm.js?v=df760cc5ab3e';
+import {flagResident,revealResident} from './resident-rail.js?v=df760cc5ab3e';
+import {islandSheet} from './pet-glossary.js?v=df760cc5ab3e';
+import {photoLink} from './photo-export.js?v=df760cc5ab3e';
+import {afterPaint} from './after-paint.js?v=df760cc5ab3e';
+import {characters,outings,personality} from './island-games.js?v=df760cc5ab3e';
+import {glyph,rewardTap} from './scene-ui.js?v=df760cc5ab3e';
+import {art,emblem,outingMark} from './farm-art.js?v=df760cc5ab3e';
+import {evolution} from './player.js?v=df760cc5ab3e';
+import {petGrade} from './pet-traits.js?v=df760cc5ab3e';
+import {fetchIsland,previewIsland} from './island-picture.js?v=df760cc5ab3e';
+import {habitatScene} from './pet-habitat.js?v=df760cc5ab3e';
+import {skyRoute} from './cloud-map.js?v=df760cc5ab3e';
+import {warmPreviews} from './preview-queue.js?v=df760cc5ab3e';
+import {cloudEgg,icon,placeStyle} from './farm-shared.js?v=df760cc5ab3e';
 
 export function farmIsles(app){
  const {ui,user,root,$,page,popup,refresh,tone,names,idle,simple,owned,levelOf,byGrade,open,newKeeper,notice,dialog,showRewardPet,reserved}=app;

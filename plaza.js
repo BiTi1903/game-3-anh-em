@@ -1,13 +1,13 @@
-import {knownFriends} from './known-friends.js?v=dd851ab2fa81';
-import {chatFeed,fitChat} from './chat-panel.js?v=dd851ab2fa81';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=dd851ab2fa81';
-import {voiceChat} from './voice.js?v=dd851ab2fa81';
-import {roomInvites,visibleChat} from './room-invites.js?v=dd851ab2fa81';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=dd851ab2fa81';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=dd851ab2fa81';
-import {glyph} from './scene-ui.js?v=dd851ab2fa81';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=dd851ab2fa81';
-import {serverNow} from './clock.js?v=dd851ab2fa81';
+import {knownFriends} from './known-friends.js?v=df760cc5ab3e';
+import {chatFeed,fitChat} from './chat-panel.js?v=df760cc5ab3e';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=df760cc5ab3e';
+import {voiceChat} from './voice.js?v=df760cc5ab3e';
+import {roomInvites,visibleChat} from './room-invites.js?v=df760cc5ab3e';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=df760cc5ab3e';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=df760cc5ab3e';
+import {glyph} from './scene-ui.js?v=df760cc5ab3e';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=df760cc5ab3e';
+import {serverNow} from './clock.js?v=df760cc5ab3e';
 
 export function offlineTime(last,now){
  if(!last)return 'Offline';
@@ -15,7 +15,7 @@ export function offlineTime(last,now){
  if(!mins)return 'Vừa offline';
  return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
 }
-export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
+export function bootPlaza({onDirectory,user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');
  const chatBox=document.querySelector('#plazaChat');
  const heroStage=document.querySelector('#stage');
@@ -378,6 +378,7 @@ export function bootPlaza({user,save,offline,call,info,currentRoom,session,joinR
   inflight++;
   try{
    const listAccounts=Date.now()-directoryAt>90000;
+   if(listAccounts)onDirectory?.();
    const room=currentRoom();
    const data=await call('plaza',{roomCode:room?.locked?'':room?.code||'',roomKind:room?.kind,directory:listAccounts,known:listAccounts?knownFriends():undefined,after:chat.at(-1)?.id??0,...payload});
    const raw=Array.isArray(data.chat)?data.chat:[];

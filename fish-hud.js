@@ -1,17 +1,17 @@
 // What lies over the water: purity, the clam, the food buttons, the hint line and what is unlocked.
-import {tankPlan} from './reef-numbers.js?v=dd851ab2fa81';
-import {serverNow} from './clock.js?v=dd851ab2fa81';
-import {amount,giftIcon,withIcons} from './resources.js?v=dd851ab2fa81';
-import {money} from './format.js?v=dd851ab2fa81';
-import {dishes,fishTasks,foodProgress,stockOf,taskReady} from './fish-food.js?v=dd851ab2fa81';
-import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=dd851ab2fa81';
-import {fishAction} from './world.js?v=dd851ab2fa81';
-import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=dd851ab2fa81';
-import {rewardTap} from './scene-ui.js?v=dd851ab2fa81';
-import {homeGoal} from './home-goal.js?v=dd851ab2fa81';
-import {petName} from './garden-guide.js?v=dd851ab2fa81';
-import {petNames} from './pet-names.js?v=dd851ab2fa81';
-import {dishMark,feedType,left,meterLevel} from './fish-words.js?v=dd851ab2fa81';
+import {tankPlan} from './reef-numbers.js?v=df760cc5ab3e';
+import {serverNow} from './clock.js?v=df760cc5ab3e';
+import {amount,giftIcon,withIcons} from './resources.js?v=df760cc5ab3e';
+import {money} from './format.js?v=df760cc5ab3e';
+import {dishes,fishTasks,foodProgress,stockOf,taskReady} from './fish-food.js?v=df760cc5ab3e';
+import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=df760cc5ab3e';
+import {fishAction} from './world.js?v=df760cc5ab3e';
+import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=df760cc5ab3e';
+import {rewardTap} from './scene-ui.js?v=df760cc5ab3e';
+import {homeGoal} from './home-goal.js?v=df760cc5ab3e';
+import {petName} from './garden-guide.js?v=df760cc5ab3e';
+import {petNames} from './pet-names.js?v=df760cc5ab3e';
+import {dishMark,feedType,left,meterLevel} from './fish-words.js?v=df760cc5ab3e';
 
 export function fishHud(app){
  const {ui,user,$,canvas,save,tone,tank,book,spot,canServe,anyFood,writeAmount,write,display,coach,view,levelLock}=app;

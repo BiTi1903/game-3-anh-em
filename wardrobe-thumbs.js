@@ -1,7 +1,7 @@
-import {fits} from './closet.js?v=dd851ab2fa81';
-import {items} from './wardrobe.js?v=dd851ab2fa81';
-import {picture} from './picture.js?v=dd851ab2fa81';
-import {setCount} from './outfit-sets.js?v=dd851ab2fa81';
+import {fits} from './closet.js?v=df760cc5ab3e';
+import {items} from './wardrobe.js?v=df760cc5ab3e';
+import {picture} from './picture.js?v=df760cc5ab3e';
+import {setCount} from './outfit-sets.js?v=df760cc5ab3e';
 
 const frames={7:[1.3,.77],9:[1.32,.64],10:[1.29,.44],12:[1.3,.61],13:[1.22,.4],16:[1.26,.46],17:[1.32,.45],18:[1.29,.53],19:[1.48,.83],20:[1.42,.72],21:[.61,.53],23:[.36,.45],24:[.195,.36],25:[1.2,.57],26:[.75,.37],27:[.68,.55],28:[.83,1.06],33:[1.29,.58],37:[1.28,.58],39:[1.26,.58],40:[1.21,.37],41:[1.19,.6],42:[.72,.33],43:[1.54,.83],48:[.64,.38]};
 

@@ -1,35 +1,36 @@
-import {offerAssets} from './asset-panel.js?v=dd851ab2fa81';
-import {resumeAssets} from './asset-store.js?v=dd851ab2fa81';
-import {discoveryLevel} from './discoveries.js?v=dd851ab2fa81';
-import {idleSlot} from './render-idle.js?v=dd851ab2fa81';
-import {watchLife} from './life-status.js?v=dd851ab2fa81';
-import {bindFriends} from './known-friends.js?v=dd851ab2fa81';
-import {showNotice,site,updateMenu} from './site.js?v=dd851ab2fa81';
-import {setShopPrices} from './closet.js?v=dd851ab2fa81';
-import {emblem} from './farm-art.js?v=dd851ab2fa81';
-import {automaticQuality,controlsLayout} from './preferences.js?v=dd851ab2fa81';
-import {setHandPrices} from './hand-fashion.js?v=dd851ab2fa81';
-import {bootPlaza} from './plaza.js?v=dd851ab2fa81';
-import {soundscape} from './sound.js?v=dd851ab2fa81';
-import {advanceTasks} from './growth.js?v=dd851ab2fa81';
-import {unlocked} from './unlocks.js?v=dd851ab2fa81';
-import {firstVisit,offline,playerCloud,roomHeaders} from './profile.js?v=dd851ab2fa81';
-import {levelOf} from './experience.js?v=dd851ab2fa81';
-import {isOpen,paced} from './journey.js?v=dd851ab2fa81';
-import {defaults,ic,names} from './art.js?v=dd851ab2fa81';
-import {lobbyWindow} from './lobby-window.js?v=dd851ab2fa81';
-import {lobbyProgress} from './lobby-progress.js?v=dd851ab2fa81';
-import {lobbyFront} from './lobby-front.js?v=dd851ab2fa81';
-import {lobbyPanels} from './lobby-panels.js?v=dd851ab2fa81';
-import {lobbyArms} from './lobby-arms.js?v=dd851ab2fa81';
-import {lobbyMaze} from './lobby-maze.js?v=dd851ab2fa81';
-import {lobbyGames} from './lobby-games.js?v=dd851ab2fa81';
-import {lobbyIsles} from './lobby-isles.js?v=dd851ab2fa81';
-import {lobbyMatch} from './lobby-match.js?v=dd851ab2fa81';
-import {lobbyRoom} from './lobby-room.js?v=dd851ab2fa81';
-import {lobbyInvites} from './lobby-invites.js?v=dd851ab2fa81';
-import {lobbyActions} from './lobby-actions.js?v=dd851ab2fa81';
-import {lobbyHero} from './lobby-hero.js?v=dd851ab2fa81';
+import {mountMailbox} from './mailbox.js?v=df760cc5ab3e';
+import {offerAssets} from './asset-panel.js?v=df760cc5ab3e';
+import {resumeAssets} from './asset-store.js?v=df760cc5ab3e';
+import {discoveryLevel} from './discoveries.js?v=df760cc5ab3e';
+import {idleSlot} from './render-idle.js?v=df760cc5ab3e';
+import {watchLife} from './life-status.js?v=df760cc5ab3e';
+import {bindFriends} from './known-friends.js?v=df760cc5ab3e';
+import {showNotice,site,updateMenu} from './site.js?v=df760cc5ab3e';
+import {setShopPrices} from './closet.js?v=df760cc5ab3e';
+import {emblem} from './farm-art.js?v=df760cc5ab3e';
+import {automaticQuality,controlsLayout} from './preferences.js?v=df760cc5ab3e';
+import {setHandPrices} from './hand-fashion.js?v=df760cc5ab3e';
+import {bootPlaza} from './plaza.js?v=df760cc5ab3e';
+import {soundscape} from './sound.js?v=df760cc5ab3e';
+import {advanceTasks} from './growth.js?v=df760cc5ab3e';
+import {unlocked} from './unlocks.js?v=df760cc5ab3e';
+import {firstVisit,offline,playerCloud,roomHeaders} from './profile.js?v=df760cc5ab3e';
+import {levelOf} from './experience.js?v=df760cc5ab3e';
+import {isOpen,paced} from './journey.js?v=df760cc5ab3e';
+import {defaults,ic,names} from './art.js?v=df760cc5ab3e';
+import {lobbyWindow} from './lobby-window.js?v=df760cc5ab3e';
+import {lobbyProgress} from './lobby-progress.js?v=df760cc5ab3e';
+import {lobbyFront} from './lobby-front.js?v=df760cc5ab3e';
+import {lobbyPanels} from './lobby-panels.js?v=df760cc5ab3e';
+import {lobbyArms} from './lobby-arms.js?v=df760cc5ab3e';
+import {lobbyMaze} from './lobby-maze.js?v=df760cc5ab3e';
+import {lobbyGames} from './lobby-games.js?v=df760cc5ab3e';
+import {lobbyIsles} from './lobby-isles.js?v=df760cc5ab3e';
+import {lobbyMatch} from './lobby-match.js?v=df760cc5ab3e';
+import {lobbyRoom} from './lobby-room.js?v=df760cc5ab3e';
+import {lobbyInvites} from './lobby-invites.js?v=df760cc5ab3e';
+import {lobbyActions} from './lobby-actions.js?v=df760cc5ab3e';
+import {lobbyHero} from './lobby-hero.js?v=df760cc5ab3e';
 
 // The lobby. This file wakes the profile and joins the parts; each part has a file of its own.
 export async function enterIsland(user,sendRoom){
@@ -90,7 +91,7 @@ export async function enterIsland(user,sendRoom){
  for(const part of [lobbyWindow,lobbyProgress,lobbyFront,lobbyPanels,lobbyArms,lobbyMaze,lobbyGames,lobbyIsles,lobbyMatch,lobbyRoom,lobbyInvites,lobbyActions])Object.assign(app,part(app));
  if(window.requestIdleCallback&&window.chrome)idleSlot().schedule(prime);
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=ic(el.dataset.icon));
- const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=dd851ab2fa81'),import('./pets.js?v=dd851ab2fa81')]);
+ const [{stage,portrait3d},{petLine}]=await Promise.all([import('./doll.js?v=df760cc5ab3e'),import('./pets.js?v=df760cc5ab3e')]);
  Object.assign(app,{stage,portrait3d,petLine});
  Object.assign(app,lobbyHero(app));
  $('#soloCamera').insertAdjacentHTML('afterbegin',emblem(6));
@@ -106,12 +107,15 @@ export async function enterIsland(user,sendRoom){
  $('#lobby').hidden=false;
  app.refresh();
  bindFriends(user,app.save);
+ let refreshMail;
  app.plaza=bootPlaza({
+  onDirectory:()=>refreshMail?.(),
   user,save:app.save,offline,call:app.call,info,currentRoom:app.currentRoom,copy:app.copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:app.joinInvitation,inviteRoom:()=>app.perform('create',{silent:true}),
   toast:app.toast,tone,chime:()=>tone('request'),esc:app.esc,canVisit:()=>isOpen(user,'visits')&&!site.closed.includes('visits'),saved:()=>app.refresh('farm'),
   visit:friend=>app.openMode(app.loadFarm,lib=>lib.openVisits({user,refresh:app.refresh,panel:app.panel,esc:app.esc,friend,visit:args=>app.call('plaza',args),exit:app.close}))
  });
+ if(!offline){refreshMail=mountMailbox(app);refreshMail()}
  const query=new URL(location.href).searchParams;
  const invitationDuel=query.get('dau');
  ui.linkedMaze=query.get('maze')==='1';
@@ -127,7 +131,7 @@ export async function enterIsland(user,sendRoom){
  if(atLeisure())await offerAssets({panel:app.panel,modal,close:app.close,free:atLeisure});
  resumeAssets();
  if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)
-  app.openMode(()=>import('./tour.js?v=dd851ab2fa81'),m=>m.tour(tone,key=>isOpen(user,key)));
+  app.openMode(()=>import('./tour.js?v=df760cc5ab3e'),m=>m.tour(tone,key=>isOpen(user,key)));
  if(invitationDuel&&!offline)app.openCaro(invitationDuel.slice(0,6));
  if(linked)app.join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)app.openKitchen(invitedKitchen);
