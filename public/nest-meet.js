@@ -1,0 +1,66 @@
+// Meeting other players. This part tells the server where the player stands and
+// brings in whoever is in the same home or in one of the homes beside it.
+const beat=120,idle=3000,greetAgain=300000;
+export function nestMeet(app){
+ const {ui,offline,session,tone,toast}=app;
+ const greeted=new Map();
+ let ws=null,next=0,wait=3000,place='',told='',sent=0,seen=0,last=null,pinged=0,asleep=0,came=0,over=false;
+ // Where the player is: '' is their own home. A room built for a guest is private.
+ const at=()=>ui.ctx.kind==='job'?null:ui.ctx.id||'';
+ // On a walk others see every step. While somebody builds they stand where they were.
+ const pose=()=>last=ui.mode==='walk'&&ui.scene.pose()||last;
+ function drop(){const old=ws;ws=null;place=told='';seen=0;ui.scene?.crowd.clear();if(old)try{old.close()}catch{}}
+ function connect(now){
+  next=now+wait;wait=Math.min(60000,wait*2);
+  const url=new URL('/api/live/nest',location.href);url.protocol=url.protocol==='https:'?'wss:':'ws:';
+  let socket;try{socket=new WebSocket(url,['nest-v1','s'+session()])}catch{return}
+  ws=socket;pinged=now;
+  socket.onopen=()=>{if(ws===socket)wait=3000};
+  socket.onclose=e=>{if(ws!==socket)return;drop();next=Date.now()+wait;
+   // The same account was opened somewhere else and is there now.
+   if(e.code===4000)over=true};
+  socket.onmessage=e=>{if(ws===socket&&e.data!=='pong')try{hear(JSON.parse(e.data))}catch(error){console.error(error);socket.close()}}
+ }
+ function hear(d){
+  const {crowd}=ui.scene;
+  if(d.in){crowd.enter(d.in);greet(d.in)}
+  else if(d.out)crowd.leave(d.out);
+  else if(d.id)crowd.move(d.id,d.p,d.it);
+  else if('seen' in d){if(d.seen>seen)told='';seen=d.seen}
+ }
+ function greet({id,name,at:home}){
+  if(home!==at()||Date.now()-(greeted.get(id)||0)<greetAgain)return;
+  greeted.set(id,Date.now());if(ui.sheetName||ui.guide?.on)return;
+  tone('tab',2);toast(app.mine()?name+' đang ở nhà bạn.':name+' cũng đang ở đây.')
+ }
+ // Everybody comes in through the same door. The last one steps aside.
+ function makeRoom(){
+  const h=ui.scene.hero,near=ui.scene.crowd.guests();
+  if(!h||h.path.length||h.rest||!near.some(q=>Math.abs(q.y-h.y)<1&&Math.hypot(q.x-h.x,q.z-h.z)<.7))return;
+  came=0;const to=ui.scene.ways().beside(h.f,h.x,h.z,[h,...near]);if(to)ui.scene.go(h.f,to.x,to.z)
+ }
+ function tick(){
+  if(!ui.alive||!ui.scene||ui.arriving||over)return;
+  const now=Date.now();
+  // A page out of sight stands still. After a while it lets go, and comes back later.
+  if(document.hidden){asleep||=now;if(ws&&now-asleep>20000)drop();return}
+  asleep=0;const here=at();ui.scene.crowd.settle(here??'');
+  if(!ws){if(here!==null&&now>=next)connect(now);return}
+  if(ws.readyState!==1)return;
+  if(ui.mode==='walk'&&now-came<4000)makeRoom();
+  if(now-pinged>25000){pinged=now;ws.send('ping')}
+  if(ws.bufferedAmount>4096)return;
+  const spot=JSON.stringify([here,ui.scene.beside]),q=pose(),said=JSON.stringify(q);
+  if(spot!==place){
+   if(here!==null&&!q)return;
+   if(place.split(',')[0]!==spot.split(',')[0])came=now;
+   place=spot;told=said;sent=now;ws.send(JSON.stringify({at:here,by:ui.scene.beside,...here===null?{}:q}));return
+  }
+  // Nobody is watching: a word now and then, so that a guest finds the player in place.
+  if(here===null||!q||said===told||!seen&&now-sent<idle)return;
+  told=said;sent=now;ws.send(JSON.stringify(q))
+ }
+ const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
+ function partWays(){clearInterval(timer);drop()}
+ return {partWays};
+}

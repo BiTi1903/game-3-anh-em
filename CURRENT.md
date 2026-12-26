@@ -26,6 +26,7 @@ Không có việc nào dở dang.
 Những điều này không kiểm tra được trong máy ảo, nên đừng ghi là đã chạy tốt:
 
 - Điện thoại thật, nhất là Safari và iPhone; bản APK mới.
+- Thấy nhau trong Tổ Ấm trên điện thoại thật và mạng di động.
 - Trận nhiều người bằng nhiều máy thật, thoại trong phòng.
 - Âm thanh và nhạc sảnh nghe bằng tai.
 - Thanh toán SePay bằng tiền thật.
@@ -43,6 +44,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
+- Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.
 - Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
 - Số vàng và kim cương ở sảnh cập nhật ngay khi rời Tổ Ấm, hiển thị đủ chữ số.
 - PR 85: Sảnh Danh Vọng, 11 sảnh 3D trưng người đứng đầu, thả tim. Xem [fame.md](docs/modules/fame.md).

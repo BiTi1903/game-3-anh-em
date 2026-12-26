@@ -157,7 +157,7 @@ async function homeVisit(db,d,uid){
   const homes=(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name,hero,level})=>({id,name,hero:hero===1?1:0,level:Number.isSafeInteger(level)?level:1}));
   // The street asks for homes alone. The list of friends also names whoever has
   // not built one yet, and says who is online.
-  if(!d.all)return answer({homes});
+  if(!d.all)return answer({homes,me:await publicId(uid)});
   const rest=(await people(db,{uid,q:d.q})).filter(p=>!homes.some(h=>h.id===p.id)).map(({id,name,hero})=>({id,name,hero:hero===1?1:0,level:0}));
   const row=await db.prepare("SELECT frame FROM rooms WHERE code='PLAZA0' AND phase='plaza'").bind().first(),{users=[],seen={}}=JSON.parse(row?.frame||'{}'),now=Date.now();
   const online=new Set(users.filter(u=>u&&u.t>=now-onlineFor).map(u=>u.id));

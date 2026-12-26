@@ -1,0 +1,112 @@
+// Who is in which home of Tổ Ấm right now. One object serves every home, so a
+// player who crosses a bridge keeps the same connection. It passes on where
+// people are and how they stand. Nothing is stored and nothing here touches a save.
+import {sessionId} from './access.js';
+import {publicId} from './kick.js';
+import {cleanName,nameSql} from './names.js';
+import {lookFor} from '../public/closet.js';
+
+// Only this name is outside the six characters of a room code.
+const streetKey='nest-street',protocol='nest-v1';
+// Movement comes about eight times a second. A slow network delivers it in bursts.
+const burst=24,rate=12,longest=900;
+// A page says 'ping' every 25 seconds. A phone that fell asleep stops, and its player goes.
+const asleep=80000;
+export async function openNest(request,env){
+ const [kind,auth]=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(s=>s.trim());
+ if(kind!==protocol||!auth?.startsWith('s'))return new Response(null,{status:401});
+ const uid=await sessionId(new Request(request.url,{headers:{'X-Game-Session':auth.slice(1)}}),env.DB);
+ // Name, clothes and pet come from the save, never from the page.
+ const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.nest.look.pets') AS pets,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ if(!row)return new Response(null,{status:401});
+ const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
+ const hero=row.hero===1?1:0,pet=row.pets===0?0:list(row.hatched).at(-1);
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look:lookFor(hero,list(row.look)),pet:Number.isInteger(pet)&&pet>0?[pet,list(row.awakened).includes(pet)?10:0]:null};
+ return env.ARENAS.getByName(streetKey).fetch('https://nest.invalid/nest',{headers:{Upgrade:'websocket','X-Nest-Guest':encodeURIComponent(JSON.stringify(guest))}})
+}
+
+const homeId=/^[0-9a-f]{10}$/,itemId=/^\w{1,20}$/;
+// How somebody stands: the kind, the floor, and then only numbers.
+const validPose=p=>Array.isArray(p)&&p.length>=6&&p.length<=36&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)&&[0,1,2,3].includes(p[0])&&Math.abs(p[2])<80&&Math.abs(p[3])<80&&Math.abs(p[4])<80;
+const validItem=q=>Array.isArray(q)&&q.length===5&&typeof q[0]==='string'&&itemId.test(q[0])&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
+export class NestStreet{
+ constructor(ctx){
+  this.ctx=ctx;this.known=new Map();this.rates=new Map();this.swept=0;
+  // Answered without waking the object up.
+  const Pair=globalThis.WebSocketRequestResponsePair;if(Pair)ctx.setWebSocketAutoResponse(new Pair('ping','pong'))
+ }
+ // Everybody who is connected. After a rest the object reads them from their sockets.
+ people(){
+  return this.ctx.getWebSockets('nest').filter(ws=>ws.readyState===1).map(ws=>{
+   let who=this.known.get(ws);if(!who){who=ws.deserializeAttachment();this.known.set(ws,who)}
+   return {ws,who}
+  }).filter(q=>!q.who.gone)
+ }
+ sweep(now){
+  if(now-this.swept<10000)return;this.swept=now;
+  for(const {ws,who} of this.people())if(now-Math.max(who.since,+(this.ctx.getWebSocketAutoResponseTimestamp?.(ws)||0))>asleep){this.leave(ws);try{ws.close(1001,'asleep')}catch{}}
+ }
+ keep(ws,who){this.known.set(ws,who);ws.serializeAttachment(who)}
+ send(ws,data){try{ws.send(JSON.stringify(data))}catch{}}
+ open(request){
+  const who=JSON.parse(decodeURIComponent(request.headers.get('X-Nest-Guest')));
+  this.sweep(Date.now());
+  // One account stands in one place. The page that was opened last counts.
+  for(const old of this.people())if(old.who.id===who.id){this.leave(old.ws);try{old.ws.close(4000,'replaced')}catch{}}
+  const [client,ws]=Object.values(new WebSocketPair());
+  this.ctx.acceptWebSocket(ws,['nest']);
+  this.keep(ws,{nest:true,...who,at:null,by:[],p:null,it:null,seen:0,since:Date.now()});
+  return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':protocol}})
+ }
+ // A player's own home has no name for that player.
+ name(home,to){return home===to.id?'':home}
+ shown(who,to){const {id,name,hero,look,pet,p,it}=who;return {in:{id,name,hero,look,pet,p,it,at:this.name(who.at,to)}}}
+ message(ws,raw){
+  if(typeof raw!=='string'||raw.length>longest)return ws.close(1009,'frame');
+  const now=Date.now(),r=this.rates.get(ws)||{left:burst,at:now};
+  r.left=Math.min(burst,r.left+(now-r.at)/1000*rate)-1;r.at=now;this.rates.set(ws,r);if(r.left<0){r.left=0;return}
+  let d;try{d=JSON.parse(raw)}catch{return ws.close(1008,'json')}
+  this.sweep(now);
+  const all=this.people(),me=all.find(q=>q.ws===ws)?.who;
+  if(!me||!d||typeof d!=='object')return;
+  const next={...me};
+  if(d.p!==undefined){if(!validPose(d.p)||d.it&&!validItem(d.it))return;next.p=d.p;next.it=d.it||null}
+  if(d.at===undefined){
+   if(!next.p)return;
+   this.keep(ws,next);
+   for(const q of all)if(q.ws!==ws&&sees(q.who,next.at))this.send(q.ws,{id:next.id,p:next.p,it:next.it||undefined});
+   return
+  }
+  const real=v=>v===''?me.id:typeof v==='string'&&homeId.test(v)?v:null;
+  next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,3).map(real).filter(Boolean):[];
+  this.keep(ws,next);
+  for(const q of all)if(q.ws!==ws){
+   this.tell(q.ws,q.who,me,q.who,next);
+   this.tell(ws,me,q.who,next,q.who)
+  }
+  this.count()
+ }
+ // What changes for one viewer when a viewer or the person in view has moved.
+ tell(ws,viewer,person,viewerNow,personNow){
+  const was=sees(viewer,person.at),is=sees(viewerNow,personNow.at);
+  if(is&&(!was||person.at!==personNow.at))this.send(ws,this.shown(personNow,viewerNow));
+  else if(was&&!is)this.send(ws,{out:person.id})
+ }
+ // Nobody needs the steps of a player whom nobody sees.
+ count(){
+  const all=this.people();
+  for(const {ws,who} of all){
+   const seen=all.filter(q=>q.ws!==ws&&sees(q.who,who.at)).length;
+   if(seen!==who.seen){this.keep(ws,{...who,seen});this.send(ws,{seen})}
+  }
+ }
+ leave(ws){
+  const who=this.known.get(ws)||ws.deserializeAttachment();this.rates.delete(ws);
+  if(!who||who.gone)return;
+  try{this.keep(ws,{...who,gone:true})}catch{}
+  for(const q of this.people())if(q.ws!==ws&&sees(q.who,who.at))this.send(q.ws,{out:who.id});
+  this.count()
+ }
+ close(ws){this.leave(ws);this.known.delete(ws)}
+}
+const sees=(who,home)=>!!home&&(who.at===home||who.by.includes(home));
