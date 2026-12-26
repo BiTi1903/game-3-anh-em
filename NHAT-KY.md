@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tạo nhân vật, Chọn trò và Thời trang trên máy nhỏ (PR 91)
+## 27/12/2026 · Tạo nhân vật, Chọn trò và Thời trang trên máy nhỏ (PR 92)
 
 - Tạo nhân vật: thanh mục lộ một phần mục Giày và mờ ở mép còn cuộn. Ô màu da ở máy hẹp xếp 7 ô một hàng, vùng chạm liền nhau: 43 × 41 px ở 360 × 780, trước là 36 × 39.
 - Chọn trò: màn ngang thấp có cột nhóm bên trái, một chạm là tới Đảo Kỳ Bí. Còn trò bên dưới thì mép dưới mờ và có mũi tên. Dưới biển Đảo Kỳ Bí ở sảnh ghi "Vườn · Pet · Cá".
