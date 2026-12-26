@@ -2,7 +2,7 @@
 
 Mười một sảnh 3D trưng nhân vật thật của người đứng đầu: đẹp nhất, nhiều đồ nhất, cấp cao nhất và các bảng của từng trò, từng đảo.
 
-Đối chiếu tới commit `96074e4`.
+Đối chiếu tới commit `3e13e12`.
 
 ## Luồng chính
 

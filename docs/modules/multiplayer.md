@@ -2,7 +2,7 @@
 
 Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy chủ phía sau.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `3e13e12`.
 
 ## Hai loại phòng
 - **Phòng sảnh** (bảng `rooms`, `/api/room`): Đấu súng, Bom Hoa, Mê cung, ảnh nhóm và Bếp. Tối đa 4 người, mã 6 ký tự. Các lệnh `create`, `join`, `sync`, `start`, `finish`, `reset`, `duel` (đua mê cung), `snap` (ảnh nhóm), `kick`, `leave`.
