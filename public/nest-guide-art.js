@@ -1,4 +1,4 @@
-import {emblem} from './nest-view.js';
+import {emblem} from './nest-emblem.js';
 // The little moving pictures of the lessons. Each shows the one thing a step
 // asks for, so that it can be done without reading. The classes that start with
 // p- move; their rules are in nest.css.
@@ -37,6 +37,7 @@ const pictures={
  work:()=>box(14,14,44,68,7,white,'stroke="'+lilac+'" stroke-width="3"')+[26,46,66].map((y,i)=>box(31,y-2.500,20,5,2.500,lilac)+tick(23,y,'p-show p-'+(i+1))).join('')+star(76,30,9,gold,'p-show p-1')+star(80,52,9,gold,'p-show p-2')+star(74,73,9,gold,'p-show p-3'),
  grow:()=>at(48,56,'<g transform="translate(-48 -53)">'+lawn()+'</g>'+house(0,4,.8),'p-grow')+heart(48,16,1.300,'p-beat'),
  yard:()=>['xuan','ha','thu','dong'].map((k,i)=>'<g class="p-beat p-'+(i%3+1)+'">'+emblem(k).replace('<svg class="nsEmblem"','<svg x="'+(i%2?50:8)+'" y="'+(i>1?50:8)+'" width="38" height="38"')+'</g>').join(''),
+ ride:()=>lawn()+at(48,58,box(-28,-14,56,17,7,'#ff7d92')+path('M-17-14-10-27H9L18-14Z','#ffb3c1')+path('M-12-15-7.500-24H-1V-15ZM2-15V-24H7.500L13-15Z','#dff3ff')+box(22,-9,7,5,2,gold)+dot(-15,4,7,ink)+dot(15,4,7,ink)+dot(-15,4,2.800,white)+dot(15,4,2.800,white),'p-drive')+line('M10 36h10M6 44h9',white,3,'class="p-show p-1"'),
  talk:()=>at(38,36,path('M-26-20H20a8 8 0 0 1 8 8V4a8 8 0 0 1-8 8H-12l-10 9V12h-4a8 8 0 0 1-8-8V-12a8 8 0 0 1 8-8Z',lilac)+[-14,-3,8].map(x=>dot(x,-4,3,ink)).join(''),'p-pop')+at(60,66,path('M-20-14H20a7 7 0 0 1 7 7V5a7 7 0 0 1-7 7h2v8L12 12H-20a7 7 0 0 1-7-7V-7a7 7 0 0 1 7-7Z',gold)+heart(0,0,.8),'p-pop p-2'),
  end:()=>lawn()+house(48,62,1.2,'p-bob')+confetti(),
  read:()=>box(18,12,60,70,7,white,'stroke="'+lilac+'" stroke-width="3"')+dot(34,29,9,'#ffd9bf')+box(48,25,22,5,2.500,lilac)+[46,56,66].map((y,i)=>box(27,y,[42,34,38][i],5,2.500,i?lilac:pink,'class="p-show p-'+(i+1)+'"')).join(''),

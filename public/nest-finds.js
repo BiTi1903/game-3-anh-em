@@ -43,6 +43,6 @@ export function validFinds(now,was){
  const old=findsOf(was);let more=0;
  for(const k of cornerIds){if(!Number.isSafeInteger(now[k])||now[k]<old[k])return false;more+=now[k]-old[k]}
  // A phone may have been offline for days, or still have older numbers.
- const days=old.day&&now.day?Math.max(0,Math.round((Date.parse(now.day)-Date.parse(old.day))/86400000)):30;
+ const days=!now.day?-1:old.day?Math.max(0,Math.round((Date.parse(now.day)-Date.parse(old.day))/86400000)):30;
  return more<=12*(days+1)
 }

@@ -30,7 +30,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const find=q=>box.querySelector(q),wide=()=>box.clientWidth>box.clientHeight;
  let state=nestState(user.nest),scene=null,home=null,level=1,ctx={kind:'mine'},mode='walk',alive=true;
  let held=null,ghost=false,wasAt=null,panel='',knob='s',tab='kho',tool='room',skin={w:'w0',f:'f0',o:'o1'},laid='f0',score=null,hush=0,want='';
- let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],drags=0,asked=0,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ let known=null,told=0,unsaved=false,open=false,ask='',query='',sieve='',recent=[],tabs=[],drags=0,asked=0,cams=0,closeUp=null,marked='',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
  // How much one touch of paper or floor changes, and what was touched last.
  const scope={w:'room',f:'room'},touched={w:null,f:null},paints=()=>tab==='f'?'f':'w';
  let outing=null,guide=null,trial=null,demo=null,past=[],ahead=[],last='',sheetName='',photoUrl='',shooting=false,guests=null;
@@ -105,7 +105,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   scene=nestScene(find('.nsView'),{onCamera:follow,onPlay:played,onSky:skied,behind:true});
   outing=outings({box,scene,home:()=>home,free:()=>mode==='walk'&&!shooting&&!sheetName,tone,toast,parked,started:()=>visitor(),cross:crossTo,sight:walkView});
-  guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:doing,open:goTo,spot:pointAt,finish:taught,tone});
+  guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:doing,open:goTo,spot:pointAt,finish:taught,refit:layout,tone});
   hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
   Object.assign(find('.nsView'),{pointOf:scene.screen,yawOf:()=>scene.goal.yaw})
@@ -172,7 +172,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // ---- Lessons --------------------------------------------------------------------
  // nest-guide.js leads the player by the hand. It asks what they are doing and
  // has the right part of the home opened.
- const doing=()=>({mode,sheet:sheetName,held:!!held,ghost,drags,asked,mouse,changes:past.length,using:!!scene.hero?.rest||!!outing.on(),lack:free()&&!judge(ctx.job,home).done,talk:!!find('.nsTalk button'),
+ const doing=()=>({mode,sheet:sheetName,held:!!held,ghost,drags,asked,cams,mouse,trial:!!trial,placed:home.items.length,changes:past.length,using:!!scene.hero?.rest||!!outing.on(),lack:free()&&!judge(ctx.job,home).done,talk:!!find('.nsTalk button'),
   // The cheapest thing in the open list that stands on the floor: it is easy to move and to keep.
   card:mode==='deco'&&!held&&[...box.querySelectorAll('.nsCards [data-item]')].filter(e=>items[e.dataset.item].kind==='f'&&items[e.dataset.item].level<=level&&!stockOf(e.dataset.item)).map(e=>e.dataset.item).sort((a,b)=>items[a].price-items[b].price).map(id=>'[data-item="'+id+'"]')[0]||'.nsDrawer',
   x:scene.hero?.x||0,z:scene.hero?.z||0,yaw:scene.goal.yaw,pitch:scene.goal.pitch,dist:scene.goal.dist});
@@ -187,15 +187,16 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(place==='shop'||place==='shelf'&&tab==='bau'){openTab('khach');spots.delete('deco:khach');drawer()}
  }
  // Where the hand of a lesson points: a free spot to walk to, something to sit
- // on or to light, or the piece in hand. `anew` looks for another one.
+ // on, to light or to lift, or the piece in hand. `anew` looks for another one.
  let mark=null;
  function pointAt(what,anew){
   if(held)return scene.screen(held.x,held.f*storey+held.y+.3,held.z);
-  const h=scene.hero,f=scene.view.f;if(!h||what==='drag')return null;
-  const view3=find('.nsView').getBoundingClientRect(),clear=(x,y,z,it)=>{const p=scene.screen(x,y,z),q=scene.itemAt(p.x,p.y,o=>items[o.id].kind!=='r');return p.front&&p.x>view3.left+60&&p.x<view3.right-60&&p.y>view3.top+110&&p.y<view3.bottom-190&&(it?q===it:!q)};
+  const h=scene.hero,f=scene.view.f;if(what==='drag'||!h&&what!=='lift')return null;
+  const view3=find('.nsView').getBoundingClientRect(),panel=find('.nsDrawer'),side3=!panel.hidden&&panel.getBoundingClientRect(),beside=side3&&side3.left>view3.left+view3.width*.4,wall={x:beside?side3.left:Infinity,y:side3&&!beside?side3.top:Infinity},clear=(x,y,z,it)=>{const p=scene.screen(x,y,z),q=scene.itemAt(p.x,p.y,o=>items[o.id].kind!=='r');return p.front&&p.x>view3.left+60&&p.x<Math.min(view3.right,wall.x)-60&&p.y>view3.top+110&&p.y<Math.min(view3.bottom-190,wall.y-20)&&(it?q===it:!q)};
   if(anew){
    mark=null;const near=[];
    if(what==='walk')for(const far of [2,1.4,3])for(let k=0;k<8;k++){const a=scene.goal.yaw+k*2.4,q=scene.ways().reach(f,h.x+Math.sin(a)*far,h.z+Math.cos(a)*far);if(q&&Math.hypot(q.x-h.x,q.z-h.z)>1.1)near.push({x:q.x,y:f*storey,z:q.z})}
+   else if(what==='lift')for(const it of home.items.filter(o=>o.f===f&&items[o.id].kind==='f').sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)))near.push({it,x:it.x,y:f*storey+it.y+items[it.id].h*.6*it.s/100,z:it.z});
    else for(const it of home.items.filter(o=>o.f===f&&(items[o.id].seat||items[o.id].lie||items[o.id].lamp)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z)))near.push({it,x:it.x,y:f*storey+it.y+(items[it.id].seat||items[it.id].h*.8)*it.s/100,z:it.z});
    mark=near.find(q=>clear(q.x,q.y,q.z,q.it))||null
   }
@@ -212,7 +213,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  function layout(){
   if(!alive||!scene)return;
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
-  scene.inset(shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top,right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  scene.inset(shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()
  }
 
@@ -739,7 +740,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,free()?null:scene.sky,ctx.kind!=='mine'),help:()=>view.help(ctx.kind!=='guest'),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
+   grow:()=>view.growth(state,score,user.coins,home.items.length),orders:()=>view.orders(state,{tab:guests??=newJobs(state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(state,gameDate()),done:state.order===gameDate(),user,coins:user.coins,score:score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(state,free()?null:scene.sky,ctx.kind!=='mine'),help:()=>view.help(ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ctx.job,judge(ctx.job,home),{vip:vip(),half:home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
@@ -903,8 +904,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   out(){drop();scene.set({out:!scene.view.out});if(mode!=='walk')scene.grid(mode==='build'&&!scene.view.out);tone('tab',3);side()},
   swing(){scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=scene.goal.pitch>1.4;scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   cam(){
+   cams++;
    const back=camera()!=='back';state.look.cam=back?'back':'free';remember();walkView();if(!back)scene.goal.yaw=scene.near(.62);tone('zoom');side();
-   toast(back?'Camera tự xoay theo hướng bạn đi.':'Về góc tổng quát.')
+   if(!guide.on)toast(back?'Camera tự xoay theo hướng bạn đi.':'Về góc tổng quát.')
   },
   pets(){
    const on=state.look.pets=!state.look.pets;remember();scene.pets(pack());const h=scene.hero;
@@ -912,7 +914,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
   },
   views(){open=!open;tone('more');side()},endErase(){tool='room';tone('back');drawer()},shelves(){query=sieve='';openSheet('catalogue');tone('more')},
-  replay(){shut();guide.start(free()?'job':'home',true);easy()},
+  replay(b){shut();guide.start(free()?'job':'home',true,b.dataset.part);easy()},
   lack(){
    asked++;
    const lack=view.lackOf(judge(ctx.job,home));if(!lack.kind){openSheet('brief');return}
