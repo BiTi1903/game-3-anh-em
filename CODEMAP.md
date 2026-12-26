@@ -71,7 +71,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 
 ### [Tổ Ấm](docs/modules/nest.md)
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
-`nest-acts.js`, `nest-build.js` ~500, `nest-data.js` ~500, `nest-guide.js`, `nest-hands.js`, `nest-kit.js`, `nest-ladder.js`, `nest-loading.js`, `nest-models.js` ~400, `nest-motion.js`, `nest-neighbours.js`, `nest-orders.js`, `nest-outdoor.js` ~300, `nest-outing.js`, `nest-paint.js`, `nest-patterns.js`, `nest-pay.js`, `nest-play.js`, `nest-rules.js`, `nest-scene.js` ~500, `nest-sculpt.js`, `nest-skins.js`, `nest-sky.js`, `nest-street.js`, `nest-treasure.js`, `nest-view.js` ~300, `nest-vip.js`, `nest-walk.js`, `nest-weather.js`, `nest-wonders.js`, `nest.css` ~400, `nest.js` ~1000, `scripts/build-nest-art.mjs`, `scripts/nest_sculpt.py`
+`nest-acts.js`, `nest-build.js` ~500, `nest-data.js` ~500, `nest-emblem.js`, `nest-finds.js`, `nest-guide-art.js`, `nest-guide.js`, `nest-hands.js`, `nest-kit.js`, `nest-ladder.js`, `nest-loading.js`, `nest-models.js` ~400, `nest-motion.js`, `nest-neighbours.js`, `nest-orbs.js`, `nest-orders.js`, `nest-outdoor.js` ~300, `nest-outing.js`, `nest-paint.js`, `nest-patterns.js`, `nest-pay.js`, `nest-play.js`, `nest-rules.js`, `nest-scene.js` ~600, `nest-sculpt.js`, `nest-season.js`, `nest-skins.js`, `nest-sky.js` ~300, `nest-street.js`, `nest-treasure.js`, `nest-view.js` ~300, `nest-vip.js`, `nest-walk.js`, `nest-weather.js`, `nest-wonders.js`, `nest.css` ~400, `nest.js` ~1100, `scripts/build-nest-art.mjs`, `scripts/nest_sculpt.py`
 
 ### [Hiệu suất và tài nguyên](docs/modules/performance.md)
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.

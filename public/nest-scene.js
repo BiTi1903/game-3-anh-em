@@ -16,6 +16,7 @@ import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor
 import {walkways} from './nest-walk.js';
 import {playground} from './nest-play.js';
 import {street,mapBox,joined} from './nest-street.js';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -108,15 +109,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(parts.roofs[f])parts.roofs[f].visible=view.out
   }
   syncItems();
-  if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}else if(stale.has('beside'))spread();
-  lane.view({out:view.out,walls:view.walls,f:view.f,face:facing()});
+  if(all||['walls','floors','items','lamps','season'].some(k=>stale.has(k))){walk=null;light(lot)}else if(stale.has('beside'))spread();
+  if(all||['walls','floors','items','season'].some(k=>stale.has(k)))placeCorner();
+  lane.view({out:view.out,walls:view.walls,f:view.f,face:facing(),season:outdoors()});
   shape=cutKey();stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();air.sunPlace()
  }
  function light(lot){
   if(cpu)return;
   const box=mapBox(lot);
-  lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,out.now?.kind==='ride'?out.now.it.n:glow?0:heldId);
+  lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},lot.floors,box,out.now?.kind==='ride'?out.now.it.n:glow?0:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,lot.floors,box,rooms);
   mine={box,rows:lot.floors,lamp:lampMap,roof:roofMap};spread()
  }
@@ -133,7 +135,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // that changes the rest sets `fixed` to false, and it is gathered again.
  function gather(){
   if(!cpu||fixed)return;fixed=true;
-  const still=[],moving=new Set([hero?.actor.a,...out.loose(),...herd.map(p=>p.rig),...parts.floors.flatMap(p=>p.walls?.userData.doors||[]),...[...loose].map(n=>bodies.get(n)),...(live?[...bodies.values()].flatMap(b=>b.userData.lively?b.userData.moves:[]):[])]);
+  const still=[],moving=new Set([hero?.actor.a,...out.loose(),...herd.map(p=>p.rig),...yard.moving(),...parts.floors.flatMap(p=>p.walls?.userData.doors||[]),...[...loose].map(n=>bodies.get(n)),...(live?[...bodies.values()].flatMap(b=>b.userData.lively?b.userData.moves:[]):[])]);
   const take=o=>{if(moving.has(o)||!o.visible)return;if(o.isMesh)still.push(o);else o.children.forEach(take)};take(world);
   renderer.setStatic(...still)
  }
@@ -173,7 +175,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say:at=>onSky?.(at),
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home)stale.add('season');onSky?.(at)},
   changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
  let laid=-1;
@@ -324,6 +326,25 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  const shown=f=>view.out||f<=view.f;
  // ---- Next door --------------------------------------------------------------------
+ // ---- The corner of the season and the things in the yard ---------------------
+ // `stage` tells how far a corner has grown. `hunt` is there in the player's own
+ // home: {day,gone(i),found(i)}.
+ const yard=yardThings({world,paint,low,cpu}),outdoors=()=>air.look.season?air.at?.season||'':'',calmer=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');let bloom={stage:()=>0,hunt:null},laidOut='',cornerKey='';
+ function placeCorner(){
+  const season=outdoors(),at=season&&cornerSpot(home,level),key=season&&at?season+bloom.stage(season)+at:'';
+  if(key!==cornerKey||!parts.corner&&key){if(parts.corner)freeGroup(parts.corner);cornerKey=key;parts.corner=key?cornerMesh(home,level,season,bloom.stage(season),{paint,low}):null;if(parts.corner)world.add(parts.corner);redraw()}
+  layOut()
+ }
+ function layOut(){
+  const season=outdoors(),hunt=live&&bloom.hunt,key=hunt&&season?season+hunt.day+level+home.items.length:'';if(key===laidOut)return;laidOut=key;
+  if(!key){yard.clear();return}
+  const gate={f:0,x:0,z:lotOf(level).d/2+.6};
+  yard.lay({home,level,rooms:rooms[0],season,day:hunt.day,gone:hunt.gone,reach(x,z){const p=ways().reach(0,x,z);return p&&ways().path(gate,{f:0,x:p.x,z:p.z})?.arrived?p:null}})
+ }
+ function lookAround(dt){
+  yard.tick(clock,dt,calmer?.matches);if(!live||!hero||hero.f||!bloom.hunt)return;
+  const t=yard.touched(hero.x,hero.z);if(t){yard.take(t.i);bloom.hunt.found(t.i)}
+ }
  const redraw=()=>{fixed=false;dirty=Math.max(dirty,3)};
  const lane=street({world,extras,low,cpu,paint,level:()=>level,changed(list){air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
@@ -454,6 +475,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   clock+=dt;drawn=now;
   if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%6===0))shade=true}
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
+  if(live&&!calm)lookAround(dt);
   if(follow&&hero)accompany(dt,now);
   if(hero)brighten();
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
@@ -526,7 +548,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!hero.rest&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z):null,
   get crossing(){return !!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   cut:()=>out.stop(),get playing(){return out.now},
-  live(on,track=on){if(live!==on)fixed=false;live=on;follow=track;dirty=3},
+  live(on,track=on){if(live!==on){fixed=false;stale.add('season')}live=on;follow=track;dirty=3},
+  // Which corner stands here and what lies in the yard. The next thing to find
+  // is where the player is led to.
+  season(o){bloom={stage:()=>0,hunt:null,...o};laidOut='';stale.add('season');dirty=3},
+  toFind(){const t=hero&&!hero.f?yard.nearest(hero.x,hero.z):yard.list[0];return t?go(0,t.x,t.z):false},get finds(){return yard.list.length},
   petAt(px,py){const ray=aim(px,py);for(const p of herd){const v=new T.Vector3(p.x,p.y+.3,p.z);if(p.rig.visible&&ray.distanceToPoint(v)<.42)return p}return null},
   // One still picture, without helpers, at the size of the screen or larger.
   photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();place(1);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)}guide.visible=g;return canvas},
@@ -536,7 +562,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
+   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

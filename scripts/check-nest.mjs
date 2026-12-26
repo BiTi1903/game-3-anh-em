@@ -8,6 +8,7 @@ import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../pub
 import {sets} from '../public/nest-treasure.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
+import {gameDate} from '../public/clock.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -69,6 +70,7 @@ async function learn(p,name,until){
   assert.deepEqual(await faults(p),[],title);
   if(!step.done)await go.tap();
   else if(['walk','use'].includes(step.finger)){await p.touchscreen.tap(...await hand(p))}
+  else if(title==='Đổi góc nhìn'){await press(p,'.nsSide [data-do=cam]');await p.waitForTimeout(300);assert.match(await coach(p).innerText(),/lần nữa/);await press(p,'.nsSide [data-do=cam]')}
   else if(title==='Xoay và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
   else if(step.finger==='drag'){const from=await hand(p);await drag(p,from,[from[0]+44,from[1]+20])}
   else if(title==='Xoay, đổi màu, mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
@@ -88,7 +90,8 @@ test('A new owner picks a home, buys a chair, moves it, takes it back and finds 
  assert.ok(await p.locator('.nsVeil').isHidden());assert.equal((await learn(p,'new')).length,chapters.home.length);assert.deepEqual((await saved(p)).nest.guide,['home']);await snap(p,'walk');
  // The guest of the day leaves gold once.
  const gift=await p.locator('.nsVisitor').innerText();assert.match(gift,/ghé chơi/);await press(p,'.nsVisitor');
- assert.ok(await p.locator('.nsVisitor').isHidden());let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
+ // Then the same place shows the way to the things of the season.
+ assert.match(await p.locator('.nsVisitor').innerText(),/Nhặt [\s\S]*0\/5/);let s=await saved(p);const start=s.coins;assert.ok(start>4000&&s.nest.day);
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=armchair]');
  assert.match(await p.locator('.nsHeld').innerText(),/Ghế bành[\s\S]*Mua/);await snap(p,'ghost');
  await press(p,'[data-tool=color]');await press(p,'[data-tint="5"]');await press(p,'[data-do=buy]');
@@ -372,6 +375,14 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
+for(const [width,height] of [[390,844],[844,390]])test('Things of the season are found in the yard and grow a corner on a screen of '+width+' by '+height,async t=>{
+ const day=gameDate(),nest=stateOf(1),p=await open(t,{width,height},{nest:{...nest,day,finds:{day:'',got:0,xuan:4,ha:4,thu:4,dong:4}}});
+ const chip=p.locator('.nsVisitor'),before=await saved(p);await chip.waitFor();assert.match(await chip.innerText(),/Hôm nay 0\/5/);assert.deepEqual(await faults(p),[]);await snap(p,'finds-'+width);
+ // The chip walks there, and the first one makes the corner grow.
+ await chip.tap();await p.waitForFunction(()=>/1\/5/.test(document.querySelector('.nsVisitor').innerText),null,{timeout:25000});
+ const s=await saved(p),f=s.nest.finds;assert.equal(f.day,day);assert.equal(f.xuan+f.ha+f.thu+f.dong,17);assert.equal(s.xp-before.xp,4);assert.equal(s.coins-before.coins,32);assert.match(await p.locator('#toast').innerText(),/lớn thêm/);
+ await press(p,'[data-do=extras]');await p.locator('.nsSeasons li').nth(3).scrollIntoViewIfNeeded();assert.equal(await p.locator('.nsSeasons li').count(),4);assert.equal(await p.locator('.nsSeasons .nsDots .on').count(),1);assert.deepEqual(await faults(p),[]);await snap(p,'corner-'+width)
+});
 test('The lessons lead an old home too, go on where they were left and come once',async t=>{
  const p=await open(t,{width:844,height:390},{nest:stateOf(0),learning:true});await coach(p).waitFor();
  // Nothing else can be touched, and nothing is spent, before its turn has come.
@@ -385,8 +396,11 @@ test('The lessons lead an old home too, go on where they were left and come once
  assert.equal(s.coins,4000);assert.deepEqual(s.nest.guide,['home']);
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await still(p);assert.equal(await titleOf(p),'');
  // They can be seen again, and left at once.
- await press(p,'[data-do=extras]');await press(p,'[data-do=help]');await snap(p,'help');await press(p,'[data-do=replay]');assert.equal(await titleOf(p),chapters.home[0].title);
- await press(p,'[data-do=back]');assert.equal(await titleOf(p),'');assert.ok(await p.locator('.nsDock').isVisible())
+ await press(p,'[data-do=extras]');await press(p,'[data-do=help]');await snap(p,'help');assert.deepEqual(await faults(p),[]);await press(p,'.nsSheet footer [data-do=replay]');assert.equal(await titleOf(p),chapters.home[0].title);
+ await press(p,'[data-do=back]');assert.equal(await titleOf(p),'');assert.ok(await p.locator('.nsDock').isVisible());
+ // Or one part alone.
+ await press(p,'[data-do=extras]');await press(p,'[data-do=help]');await press(p,'[data-part=yard]');
+ assert.deepEqual(await learn(p,'part'),chapters.home.filter(q=>q.of==='yard').map(q=>q.title));assert.ok(await p.locator('.nsDock').isVisible())
 });
 for(const [width,height] of [[320,568],[667,375]])test('The first guest shows how an order is done on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:{...stateOf(0),guide:['home']},learning:true});

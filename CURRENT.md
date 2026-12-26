@@ -15,7 +15,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 | Việc | Đụng tới | Lưu ý |
 | --- | --- | --- |
 | Tách các tệp lớn, giữ nguyên cách chơi và bản lưu | còn `island.js`, `models.js`, `nest.js`. `pet-farm.js`, `pet-habitat.js`, `farm.js`, `fish.js` đã tách xong | tránh sửa lớn các tệp này ở nhánh khác |
-| Tổ Ấm: đom đóm ban đêm, nét riêng từng mùa, xem lại hướng dẫn | `nest-weather.js`, `nest-sky.js`, `nest-guide.js` | |
 | Tổ Ấm: đồ đặc biệt để cày và mua | `nest-data.js` và các bảng món | |
 
 ## Lỗi và giới hạn đã biết
@@ -41,10 +40,11 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Đổi chi phí EXP cấp 14 đến 16.
 - Ảnh kỷ niệm nhà Pet.
 
-Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn.
+Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
 
+- Tổ Ấm: mặt trời, trăng sao, đom đóm và nét riêng của bốn mùa, Góc bốn mùa nhặt mỗi ngày, hướng dẫn mới năm chặng có hình.
 - Tổ Ấm: người và Pet hết bị đen, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem.
 - PR 69: giao diện mới cho bản đồ và chọn đội Vườn Hộ Vệ, không đổi luật.
 - PR 70: mục tiêu ở sảnh dẫn thẳng tới chỗ làm, đảo Tổ Ấm rộng hơn, sửa lỗi theo hai báo cáo rà soát.

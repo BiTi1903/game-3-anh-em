@@ -5,6 +5,7 @@ import {kit} from './nest-kit.js';
 import {items} from './nest-data.js';
 import {cell,storey} from './nest-rules.js';
 import {airNow,partOf} from './nest-weather.js';
+import {orbs} from './nest-orbs.js';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -24,8 +25,17 @@ const kinds={
  tuyet:{grey:.7,top:0xb2c5d6,low:0xe4ebf2,power:.62,fill:1.06,cloud:.35,lamp:.35,glow:.4,snow:.42,cover:.86,wind:.1,fog:.08},
  bao:{grey:1,top:0x9cadbd,low:0xd0dbe4,power:.34,fill:1,cloud:.7,lamp:.65,glow:.7,snow:1,cover:1,wind:1,fog:.55}
 };
-const seasons={xuan:{petal:1},ha:{},thu:{autumn:1,leaf:1},dong:{cover:.5}};
-const colours=['sky','low','sun','over','under'],numbers=['power','fill','lamp','glow','grey','cloud','rain','snow','wet','cover','wind','fog','storm','autumn','petal','leaf','night','x','y','z'],slow=new Set(['cover','wet','autumn']);
+// What a season adds, whatever the weather: things in the air by day (petal,
+// leaf, flutter, fluff) and by night (fly, lantern, aurora), what lies on the
+// lawn (litter: petals, carpet: leaves, glint: ice), a light snow that never
+// quite stops in winter, and a tint of the sky by day.
+const seasons={
+ xuan:{petal:1,flutter:1,litter:1,fly:.55,tint:[0xa4d6fb,0xfff0f4]},
+ ha:{flutter:.6,fluff:1,fly:1,hot:1,tint:[0x5bb9f7,0xd9f4ff]},
+ thu:{autumn:1,leaf:1,carpet:1,fly:.5,lantern:1,tint:[0x9ccaea,0xffeccd]},
+ dong:{cover:.8,flurry:.1,glint:1,aurora:1,tint:[0xaed4f2,0xf4f9ff]}
+};
+const colours=['sky','low','sun','over','under'],numbers=['power','fill','lamp','glow','grey','cloud','rain','snow','wet','cover','wind','fog','storm','autumn','petal','leaf','flutter','fluff','fly','lantern','litter','carpet','glint','aurora','hot','night','x','y','z'],slow=new Set(['cover','wet','autumn','litter','carpet','glint']);
 const a=new T.Color(),b=new T.Color();
 // One flat list of colours and strengths, so that two skies can be mixed.
 export function airOf({t,sky,season}){
@@ -38,6 +48,7 @@ export function airOf({t,sky,season}){
  out.power*=1-.8*Math.max(0,1-Math.abs(t-18.95)/.5)-.8*Math.max(0,1-Math.abs(t-5.3)/.7);
  out.night=t<4.6||t>19.4?1:t<6.4?clamp((6.4-t)/1.8):t>18?clamp((t-18)/1.4):0;
  const grey=k.grey||0,light=1-out.night*.8;
+ if(s.tint){const u=(1-out.night)*.5*clamp((out.y-6)/6);out.sky=a.setHex(out.sky).lerp(b.setHex(s.tint[0]),u).getHex();out.low=a.setHex(out.low).lerp(b.setHex(s.tint[1]),u).getHex()}
  if(grey){
   // Clouds dim whatever light there is. At night they are nearly black.
   out.sky=a.setHex(out.sky).lerp(b.setHex(k.top).multiplyScalar(light),grey).getHex();out.low=a.setHex(out.low).lerp(b.setHex(k.low).multiplyScalar(light),grey).getHex();
@@ -48,6 +59,11 @@ export function airOf({t,sky,season}){
  out.grey=grey;out.cover=Math.max(k.cover||0,out.wet?0:s.cover||0);
  const dry=!out.rain&&!out.snow&&sky!=='suong';
  out.autumn=s.autumn||0;out.petal=dry?(s.petal||0)*(1-out.night*.6):0;out.leaf=dry?s.leaf||0:0;
+ const daily=1-out.night,open=dry?1:0;if(!out.rain)out.snow=Math.max(out.snow,s.flurry||0);
+ out.flutter=open*(s.flutter||0)*daily*(1-grey*.6);out.fluff=open*(s.fluff||0)*daily;out.lantern=open*(s.lantern||0)*out.night;
+ // Fireflies stay away from rain and frost, not from a cloud or two.
+ out.fly=out.rain||out.cover>.3?0:(s.fly??.6)*out.night;
+ out.litter=(s.litter||0)*(1-out.cover);out.carpet=(s.carpet||0)*(1-out.cover);out.glint=(s.glint||0)*(1-grey*.7);out.aurora=s.aurora||0;out.hot=s.hot||0;
  return out
 }
 
@@ -63,20 +79,74 @@ float edge(vec3 p){vec3 d=abs(p-uMid)/(uBox*.5);return (1.-smoothstep(.75,1.,max
 const rainV=shared+`attribute float tail;uniform vec3 uFall;
 void main(){vec3 p=place(vec3(1.,.85+.3*seed.w,1.));vA=step(seed.w,uAmount)*dry(p)*edge(p)*step(0.,p.y)*(1.-tail*.85);p-=normalize(uFall)*tail*(.45+.3*seed.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const rainF=`uniform vec3 uColor;uniform float uAlpha;varying float vA;void main(){if(vA<.01)discard;gl_FragColor=vec4(uColor,vA*uAlpha);}`;
-const flakeV=shared+`uniform float uSize,uKind,uPx;varying float vTurn;varying float vPick;
-void main(){float r=seed.w*6.283;vec3 p;float s=uSize*(.6+.8*fract(seed.w*7.31));vPick=fract(seed.w*13.7);vTurn=0.;
- if(uKind<.5)p=place(vec3(.75+.5*seed.w,.7+.6*seed.w,.75+.5*seed.w))+vec3(sin(uTime*1.3+r),0.,cos(uTime*1.1+r))*.16;
- else if(uKind<1.5){p=place(vec3(1.,.6+.7*seed.w,1.))+vec3(sin(uTime*.9+r),.25*sin(uTime*1.7+r),cos(uTime*.8+r))*.7;vTurn=uTime*(1.+seed.w*2.)+r;}
- else if(uKind<2.5)p=vec3(uMid.x+(seed.x-.5)*uBox.x+sin(uTime*.5+r)*.9,.4+seed.y*2.6+sin(uTime*.9+r*3.)*.3,uMid.z+(seed.z-.5)*uBox.z+cos(uTime*.43+r)*.9);
- else{float n=floor(uTime*1.7+seed.w*9.),u=fract(uTime*1.7+seed.w*9.);p=vec3(fract(seed.x+n*.618)-.5,0.,fract(seed.z+n*.755)-.5)*uBox;p.xz+=floor(uMid.xz/2.)*2.;p.y=.03;s*=.3+u;vTurn=u;}
- vA=step(seed.w,uAmount)*dry(p)*edge(p);if(uKind>1.5&&uKind<2.5)vA*=.35+.65*pow(.5+.5*sin(uTime*1.9+r*5.),2.);if(uKind>2.5)vA*=1.-vTurn;else vA*=step(0.,p.y);
- vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=vA<.01?0.:max(1.5,s*uPx/-m.z);}`;
-const flakeF=`uniform vec3 uColor,uOther;uniform float uAlpha,uKind;varying float vA,vTurn,vPick;
-void main(){vec2 q=gl_PointCoord-.5;float k;
- if(uKind>.5&&uKind<1.5){float c=cos(vTurn),s=sin(vTurn);q=mat2(c,-s,s,c)*q;q.y*=1.6+.9*sin(vTurn*1.7);k=1.-smoothstep(.36,.48,length(q));}
- else if(uKind>2.5){float d=length(vec2(q.x,q.y*2.));k=smoothstep(.3,.38,d)*(1.-smoothstep(.42,.5,d));}
- else k=1.-smoothstep(uKind>1.5?.02:.2,.5,length(q));
- if(k*vA<.01)discard;gl_FragColor=vec4(mix(uColor,uOther,vPick),k*vA*uAlpha);}`;
+// One kind of flake for each number, so that each gets a small program of its own:
+// 0 snow, 1 petals and leaves, 2 fireflies, 3 splashes, 4 sky lanterns,
+// 5 butterflies, 6 glints of ice, 7 what has fallen on the lawn, 8 dandelion fluff.
+const flakeV=shared+`uniform float uSize,uPx,uLeast,uMost;uniform vec2 uLot;varying float vTurn;varying float vPick;
+void main(){float r=seed.w*6.283,s=uSize*(.6+.8*fract(seed.w*7.31)),k=1.;vec3 p;vPick=fract(seed.w*13.7);vTurn=0.;
+#if KIND==0
+ p=place(vec3(.75+.5*seed.w,.7+.6*seed.w,.75+.5*seed.w))+vec3(sin(uTime*1.3+r),0.,cos(uTime*1.1+r))*.16;
+#elif KIND==1
+ p=place(vec3(1.,.6+.7*seed.w,1.))+vec3(sin(uTime*.9+r),.25*sin(uTime*1.7+r),cos(uTime*.8+r))*.7;vTurn=uTime*(1.+seed.w*2.)+r;
+#elif KIND==2
+ vec2 q=(seed.xz-.5)*(uLot+5.);p=vec3(q.x+sin(uTime*.5+r)*1.3+sin(uTime*1.7+r*3.)*.2,.35+seed.y*seed.y*3.2+sin(uTime*.9+r*3.)*.35,q.y+cos(uTime*.43+r)*1.3);
+ k=.12+.88*pow(.5+.5*sin(uTime*(1.1+seed.y)+r*5.),2.);
+#elif KIND==3
+ float n=floor(uTime*1.7+seed.w*9.),u=fract(uTime*1.7+seed.w*9.);p=vec3(fract(seed.x+n*.618)-.5,0.,fract(seed.z+n*.755)-.5)*uBox;p.xz+=floor(uMid.xz/2.)*2.;p.y=.03;s*=.3+u;k=1.-u;
+#elif KIND==4
+ float a=seed.x*6.283+uTime*.006,d=max(uLot.x,uLot.y)*.5+4.+seed.z*24.,h=fract(seed.y+uTime*(.008+.006*seed.w));p=vec3(sin(a)*d+sin(uTime*.3+r)*.8,h*38.-15.,cos(a)*d);
+ k=smoothstep(0.,.12,h)*(1.-smoothstep(.8,1.,h));vTurn=sin(uTime*.8+r)*.12;
+#elif KIND==5
+ vec2 q=(seed.xz-.5)*(uLot-1.);float t=uTime*.45+r*3.;p=vec3(q.x+sin(t)*2.6+sin(t*2.7)*.5,.75+seed.y*1.1+sin(uTime*1.1+r*3.)*.3+sin(uTime*7.+r)*.05,q.y+cos(t*.9)*2.6);
+ vPick=floor(vPick*3.)*.5;vTurn=uTime*(9.+4.*seed.y)+r;
+#elif KIND==6
+ vec2 q=(seed.xz-.5)*(uLot+2.);p=vec3(q.x,.07,q.y);k=pow(max(0.,sin(uTime*(.9+seed.w)+r*9.)),18.);
+#elif KIND==7
+ vec2 q=(seed.xz-.5)*(uLot+2.);p=vec3(q.x,.035,q.y);vTurn=r*7.;
+#else
+ p=place(vec3(.8,-.45-.4*seed.w,.8))+vec3(sin(uTime*.7+r),.3*sin(uTime*1.1+r),cos(uTime*.6+r))*.6;vTurn=sin(uTime*.6+r)*.6;
+#endif
+ vec4 m=viewMatrix*vec4(p,1.);
+ // Nothing that flies past the lens covers the picture.
+ vA=step(seed.w,uAmount)*k*smoothstep(2.5,6.5,-m.z);
+#if KIND==4
+#elif KIND==2||KIND==5||KIND==6||KIND==7
+ vA*=dry(p);
+#elif KIND==3
+ vA*=dry(p)*edge(p);
+#else
+ vA*=dry(p)*edge(p)*step(0.,p.y);
+#endif
+ gl_Position=projectionMatrix*m;gl_PointSize=vA<.01?0.:max(uLeast*uPx,min(s*uPx/-m.z,uPx*uMost));}`;
+const flakeF=`uniform vec3 uColor,uOther;uniform float uAlpha;varying float vA,vTurn,vPick;
+vec2 spin(vec2 q,float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c)*q;}
+float blob(vec2 q,vec2 at,vec2 r){return 1.-smoothstep(.82,1.,length((q-at)/r));}
+void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther,vPick);
+#if KIND==0
+ k=1.-smoothstep(.2,.5,l);
+#elif KIND==1
+ q=spin(q,vTurn);q.y*=1.6+.9*sin(vTurn*1.7);k=1.-smoothstep(.36,.48,length(q));c*=.9+.16*smoothstep(-.12,.12,q.x);
+#elif KIND==2
+ // A small hot light in a soft halo.
+ float core=1.-smoothstep(.05,.13,l),halo=pow(max(0.,1.-l*2.),2.4);k=max(core,halo*.7);c=mix(c,vec3(1.,1.,.86),core);
+#elif KIND==3
+ float d=length(vec2(q.x,q.y*2.));k=smoothstep(.3,.38,d)*(1.-smoothstep(.42,.5,d));
+#elif KIND==4
+ q=spin(q,vTurn);float up=q.y+.5,w=.17+.07*sin(clamp((.78-up)/.56,0.,1.)*2.2),body=(1.-smoothstep(w-.025,w,abs(q.x)))*smoothstep(.2,.24,up)*(1.-smoothstep(.73,.76,up)),halo=pow(max(0.,1.-l*2.),2.);
+ c=mix(uOther,uColor,smoothstep(.25,.7,up));c=mix(c,vec3(1.,.96,.72),body*smoothstep(.5,.74,up)*(1.-smoothstep(0.,.2,abs(q.x)))*.9);c*=1.-.25*body*(1.-smoothstep(.0,.02,abs(abs(q.x)-w*.5)-.004));k=max(body,halo*.42);
+#elif KIND==5
+ float open=.22+.78*abs(sin(vTurn));vec2 w=vec2(abs(q.x)/open,q.y);
+ float up=blob(w,vec2(.23,-.13),vec2(.21,.19)),low=blob(w,vec2(.17,.14),vec2(.15,.15)),rim=1.-max(blob(w,vec2(.22,-.13),vec2(.15,.13)),blob(w,vec2(.16,.14),vec2(.1,.1))),body=blob(q,vec2(0.),vec2(.035,.22));
+ c=vPick<.25?uColor:vPick<.75?uOther:vec3(.55,.74,1.);c=mix(c,vec3(1.),blob(w,vec2(.24,-.15),vec2(.05,.05))*.8);c=mix(c,c*.42,rim);c=mix(c,vec3(.22,.16,.2),body);k=max(max(up,low),body);
+#elif KIND==6
+ k=max(pow(max(0.,1.-l*5.),1.5),max((1.-smoothstep(0.,.03,abs(q.x))),(1.-smoothstep(0.,.03,abs(q.y))))*pow(max(0.,1.-l*2.),2.));
+#elif KIND==7
+ q.y*=1.7;q=spin(q,vTurn);q.y*=1.5+.4*sin(vTurn*3.);k=1.-smoothstep(.36,.46,length(q));c*=.84+.3*step(0.,q.x);
+#else
+ // Fine hairs around a seed.
+ q=spin(q,vTurn);float a=atan(q.x,-q.y),fan=step(-.1,-q.y)*(.35+.65*pow(abs(cos(a*4.5)),3.));k=max(fan*(1.-smoothstep(.2,.48,l)),(1.-smoothstep(.0,.03,abs(q.x)))*step(0.,q.y)*step(q.y,.42));
+#endif
+ if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
 export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,storeys,home,goal,view,say,changed}){
  let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,rainbowUntil=0,envKey='',skyKey='',shine=1;
@@ -92,32 +162,29 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   const puff=[];for(let i=0;i<3;i++){const g=kit(20+i);g.crown(0,0,0,[[0,0,0,1.1],[1.1,-.12,.1,.8],[-1.15,-.15,0,.85],[.45,.35,-.2,.75],[-.5,.3,.2,.7],[1.9,-.3,0,.45]],0xffffff,10);puff.push(g.finish(false).solid)}
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }
- // ---- Stars, sun and moon, rainbow, lightning ------------------------------------
- let stars=null,disc=null,bow=null,spark=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
+ // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
+ let bow=null,spark=null;const bodies=orbs({group,low,cpu});const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  if(!cpu){
-  const n=low?170:420,p=new Float32Array(n*3);
-  for(let i=0;i<n;i++){const r=rnd()*tau,y=rnd()*1.35-.45,c=Math.sqrt(Math.max(.05,1-y*y));p.set([Math.sin(r)*c*118,y*118,Math.cos(r)*c*118],i*3)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));stars=new T.Points(g,new T.PointsMaterial(plain({color:0xeaf0ff,size:low?1.6:2.2,sizeAttenuation:false,opacity:0})));
-  const el=document.createElement('canvas');el.width=el.height=128;const c=el.getContext('2d'),shade=c.createRadialGradient(64,64,20,64,64,64);shade.addColorStop(0,'#fff');shade.addColorStop(.34,'#fffbe6');shade.addColorStop(.4,'#fff3c466');shade.addColorStop(1,'#fff3c400');c.fillStyle=shade;c.fillRect(0,0,128,128);
-  const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;disc=new T.Sprite(new T.SpriteMaterial(plain({map})));disc.scale.setScalar(20);
   const ring=new T.RingGeometry(34,40,72,7,0,Math.PI),at=ring.attributes.position,rgb=[],hues=[0x8f6bd8,0x5f86e6,0x4fb6e2,0x62c98a,0xf2dc5c,0xf5a04e,0xe8615c];
   for(let i=0;i<at.count;i++){const u=(Math.hypot(at.getX(i),at.getY(i))-34)/6*6,k=Math.min(5,Math.floor(u));a.setHex(hues[k]).lerp(b.setHex(hues[k+1]),u-k);rgb.push(a.r,a.g,a.b)}
   ring.setAttribute('color',new T.Float32BufferAttribute(rgb,3));bow=new T.Mesh(ring,new T.MeshBasicMaterial(plain({vertexColors:true,opacity:0,side:T.DoubleSide})));
   spark=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial(plain({color:0xf4f6ff})));spark.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(24*6),3));
-  for(const o of [stars,disc,bow,spark]){o.visible=false;o.frustumCulled=false;o.raycast=()=>{};group.add(o)}
+  for(const o of [bow,spark]){o.visible=false;o.frustumCulled=false;o.raycast=()=>{};group.add(o)}
  }
  // ---- Rain, snow, petals, leaves and fireflies ------------------------------------
- const uniforms={uTime:{value:0},uRows:lamps.rows,uMapBox:lamps.box,uRoof:outside.map,uOpen:{value:0},uMid:{value:new T.Vector3()},uBox:{value:new T.Vector3(30,15,30)},uMoved:{value:moved},uPx:{value:600},uFall:{value:fall}};
+ const uniforms={uTime:{value:0},uRows:lamps.rows,uMapBox:lamps.box,uRoof:outside.map,uOpen:{value:0},uMid:{value:new T.Vector3()},uBox:{value:new T.Vector3(30,15,30)},uMoved:{value:moved},uPx:{value:600},uFall:{value:fall},uLot:{value:new T.Vector2(24,20)}};
  const bits=[];
- function bit(kind,n,size,color,other,alpha){
+ function bit(kind,n,size,color,other,alpha,glows){
   const lines=kind===9,k=lines?2:1,seed=new Float32Array(n*k*4),tail=lines&&new Float32Array(n*2),g=new T.BufferGeometry();
   for(let i=0;i<n;i++){const s=[rnd(),rnd(),rnd(),(i+.5)/n];for(let j=0;j<k;j++){seed.set(s,(i*k+j)*4);if(lines)tail[i*2+j]=j}}
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*k*3),3));g.setAttribute('seed',new T.BufferAttribute(seed,4));if(lines)g.setAttribute('tail',new T.BufferAttribute(tail,1));
-  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:lines?rainV:flakeV,fragmentShader:lines?rainF:flakeF,uniforms:{...uniforms,uAmount:{value:0},uSize:{value:size},uKind:{value:kind},uColor:{value:new T.Color().setRGB(...color)},uOther:{value:new T.Color().setRGB(...other||color)},uAlpha:{value:alpha}}});
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:glows?T.AdditiveBlending:T.NormalBlending,defines:{KIND:kind},vertexShader:lines?rainV:flakeV,fragmentShader:lines?rainF:flakeF,uniforms:{...uniforms,uAmount:{value:0},uSize:{value:size},uLeast:{value:[2,5,6].includes(kind)?.0085:.0012},uMost:{value:kind===4?.09:kind===2||kind===5?.05:.026},uColor:{value:new T.Color().setRGB(...color)},uOther:{value:new T.Color().setRGB(...other||color)},uAlpha:{value:alpha}}});
   const o=lines?new T.LineSegments(g,m):new T.Points(g,m);o.frustumCulled=false;o.visible=false;o.raycast=()=>{};o.renderOrder=4;group.add(o);bits.push(o);return o
  }
- const falls=cpu?null:{rain:bit(9,low?420:1300,0,[.86,.93,.98],null,.5),splash:bit(3,low?70:240,.26,[.92,.97,1],null,.55),snow:bit(0,low?520:1900,.1,[1,1,1],null,.95),petal:bit(1,low?40:90,.17,[1,.76,.84],[1,.9,.94],.95),leaf:bit(1,low?40:90,.22,[.86,.36,.1],[.95,.7,.18],.95),fly:bit(2,46,.2,[1,.89,.48],null,.95)};
+ const falls=cpu?null:{rain:bit(9,low?420:1300,0,[.86,.93,.98],null,.5),splash:bit(3,low?70:240,.26,[.92,.97,1],null,.55),snow:bit(0,low?520:1900,.1,[1,1,1],null,.95),petal:bit(1,low?40:90,.17,[1,.76,.84],[1,.9,.94],.95),leaf:bit(1,low?40:90,.22,[.86,.36,.1],[.95,.7,.18],.95),fly:bit(2,low?44:130,.62,[1,.86,.36],[.78,1,.42],.95,true),
+  lantern:bit(4,low?16:34,2.3,[1,.62,.2],[.93,.27,.12],.96),flutter:bit(5,low?8:18,.6,[1,.62,.78],[1,.8,.26],1),glint:bit(6,low?90:260,.42,[1,1,1],[.72,.9,1],.95,true),
+  litter:bit(7,low?110:320,.22,[1,.72,.82],[1,.88,.93],.95),carpet:bit(7,low?110:320,.27,[.84,.3,.08],[.96,.68,.16],.95),fluff:bit(8,low?26:70,.24,[1,1,1],[1,.98,.9],.9)};
  // Without a GPU the same weather is a sheet over the picture.
  let sheet=null;
  if(cpu&&canvas.after){sheet=document.createElement('div');sheet.className='nsAir';sheet.setAttribute('aria-hidden','true');sheet.innerHTML='<i></i><i></i>';canvas.after(sheet);
@@ -145,7 +212,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   if(!cpu&&!low){const shineNow=mix(.72,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
   if(sheet){
    const s=sheet.style;s.setProperty('--dark',(n.night*.42+n.storm*.16).toFixed(2));s.setProperty('--mist',(n.fog*.5).toFixed(2));s.setProperty('--lit',flash.toFixed(2));
-   sheet.dataset.fall=n.rain>.05?'rain':n.snow>.05?'snow':'';sheet.dataset.hard=n.rain>.8||n.snow>.8?'1':''
+   sheet.dataset.fall=n.rain>.05?'rain':n.snow>.2?'snow':'';sheet.dataset.hard=n.rain>.8||n.snow>.8?'1':''
   }
  }
  // The reflections cost a few pictures, so they follow the sky in large steps.
@@ -162,9 +229,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(const key of colours)if(now[key]!==want[key]){const p=a.setHex(now[key]),q=b.setHex(want[key]),d=Math.abs(p.r-q.r)+Math.abs(p.g-q.g)+Math.abs(p.b-q.b);now[key]=all||d<.012?want[key]:p.lerp(q,k).getHex();if(d>=.012)far+=d}
   return far>.01
  }
- let easing=false,sunAt='';
+ let easing=false,sunAt='',seenAt=-1;
  function aim(at=performance.now(),jump=false){
-  next=at+(cpu?20000:4000);was=airNow(look,{calm});want=airOf(was);blossom=!calm&&(home()?.items||[]).some(i=>['sakura','dao','mai'].includes(i.id));if(calm)want.petal=want.leaf=0;
+  next=at+(cpu?20000:4000);was=airNow(look,{calm});want=airOf(was);blossom=!calm&&(home()?.items||[]).some(i=>['sakura','dao','mai'].includes(i.id));if(calm)for(const k of ['petal','leaf','flutter','fluff','lantern'])want[k]=0;if(calm&&was.sky==='nang')want.snow=0;
   if(was.after&&!(rainbowUntil>at))rainbowUntil=at+1e9;else if(!was.after&&rainbowUntil>at+1e6)rainbowUntil=0;
   const words=was.sky+was.season+partOf(was.t);if(words!==seenAir){if(seenAir&&!jump)say?.({...was});seenAir=words}
   if(!now||jump){now={...want};easing=false;settle()}else easing=true
@@ -181,10 +248,10 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   calm(on){if(calm!==on){calm=on;aim()}},
   // The homes next door: a cloud that drifts there sinks below them.
   beside(list){isles=list},
-  layClouds(){const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})},
+  layClouds(){const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,
   // Does anything here need new pictures? A still sky lets the game rest.
-  get busy(){return easing||flash>0||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.night*(now.grey<.5?1:0)>.02||blossom)},
+  get busy(){return easing||flash>0||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){
    if(!now)return;if(at>next)aim(at);
    if(easing){easing=blend(1-Math.exp(-dt*1.5));settle()}
@@ -197,24 +264,26 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   },
   // Once a drawn frame.
   drift(t,dt,camera,tall){
-   for(const m of clouds.children){const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)))}
-   if(cpu||!now)return;
+   for(const m of clouds.children){const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
+    // A cloud melts where it would hide the sun or the moon.
+    const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
+   if(!now)return;
+   const px=cpu?1:renderer.getPixelRatio();if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,yaw:goal.yaw,px,still:!!quiet?.matches})}
+   if(cpu)return;
    const rain=now.rain>.02,mist=now.fog,far=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
    fall.set(now.wind*7,-13,now.wind*3);const speed=rain?1:0;
    moved.x+=dt*(rain?fall.x:.25+now.wind*5.4);moved.y+=dt*(rain?fall.y:now.snow>.02?-1.1-now.wind*1.6:-.5);moved.z+=dt*(rain?fall.z:.1+now.wind*2.2);if(speed)fall.normalize();
-   uniforms.uTime.value=t%3600;uniforms.uOpen.value=view.out?1:0;uniforms.uMid.value.set(goal.x,6.5,goal.z);const l=lot(),w=Math.ceil(Math.min(Math.max(l.w,l.d)+10,Math.max(18,far*1.15))/8)*8;uniforms.uBox.value.set(w,15,w);
+   uniforms.uTime.value=t%3600;uniforms.uOpen.value=view.out?1:0;uniforms.uMid.value.set(goal.x,6.5,goal.z);const l=lot(),w=Math.ceil(Math.min(Math.max(l.w,l.d)+10,Math.max(18,far*1.15))/8)*8;uniforms.uBox.value.set(w,15,w);uniforms.uLot.value.set(l.w,l.d);
    uniforms.uPx.value=renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
    const dim=1-now.night*.45,show=(o,k)=>{o.visible=k>.02;o.material.uniforms.uAmount.value=k};
-   show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);show(falls.fly,now.night*(now.grey<.5&&!now.snow&&now.cover<.4?1:0));
+   show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);for(const k of ['fly','lantern','flutter','glint','litter','carpet','fluff'])show(falls[k],now[k]);
    falls.snow.material.uniforms.uSize.value=.1+.05*now.wind;falls.snow.material.uniforms.uColor.value.setRGB(dim,dim,1-now.night*.3);falls.rain.material.uniforms.uAlpha.value=.5-.2*now.night;
    const veil=Math.sqrt(mist);scene.fog.near=mix(far*1.5+40,far*.34,veil);scene.fog.far=mix(far*6+400,far*1.95+4,Math.sqrt(veil));
-   const clear=1-now.grey;stars.material.opacity=now.night*clear;stars.visible=stars.material.opacity>.02;
-   disc.position.copy(v.set(now.x,now.y,now.z).normalize()).setY(.1+.05*v.y).multiplyScalar(110);disc.position.x*=-1;disc.position.z=-Math.abs(disc.position.z);disc.material.opacity=clear*.9;disc.scale.setScalar(now.night>.5?13:20);disc.visible=clear>.05;
    const arc=rainbowUntil>performance.now()&&!now.rain&&now.night<.3&&now.grey<.7?.3:0;bow.material.opacity+=(arc-bow.material.opacity)*Math.min(1,dt*.6);bow.visible=bow.material.opacity>.01;
    if(bow.visible){bow.scale.setScalar(.68);bow.position.set(goal.x-Math.sin(goal.yaw)*42,-10,goal.z-Math.cos(goal.yaw)*42);bow.rotation.y=goal.yaw}
   },
   restore(){envKey=skyKey='';if(now)settle()},
-  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}for(const o of [stars,disc,bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
+  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };
 }
 const size2=new T.Vector2();
