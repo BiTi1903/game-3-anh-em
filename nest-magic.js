@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=24c50f556478';
-import {items} from './nest-data.js?v=24c50f556478';
-import {stir} from './nest-motion.js?v=24c50f556478';
-import {spells,plays} from './nest-spells.js?v=24c50f556478';
+import * as T from './three.module.min.js?v=fa2810515abb';
+import {items} from './nest-data.js?v=fa2810515abb';
+import {stir} from './nest-motion.js?v=fa2810515abb';
+import {spells,plays} from './nest-spells.js?v=fa2810515abb';
 // The light that a touch wakes: lids that open, and stars, petals and fireworks
 // that fly up and are gone. Every flight is a formula of its age, so a picture
 // may come late without anything jumping. nest-scene.js asks for one frame at a time.
@@ -131,7 +131,7 @@ export function magic(host){
     if(b!==o.b){b.userData.trip=o.b.userData.trip;o.b=b}
     const g=b.userData.trip;if((o.left-=dt)<0)o.to=0;
     g.open=clamp(g.open+(o.to?dt/1.15:-dt/.9),0,1);g.rev+=dt*o.turn*g.open;stir(b,t);
-    if(o.every&&o.to&&(o.next-=dt)<0){o.next=o.every;flash(o.it,o.show);host.say?.(o.it)}
+    if(o.every&&o.to&&(o.next-=dt)<0){o.next=o.every*(1+Math.random());flash(o.it,o.show);host.say?.(o.it)}
     if(!o.to&&g.open===0){open.delete(n);host.changed()}
    }
    for(const one of [...shows]){one.age+=dt;if(one.age>one.life)end(one);else paint(one)}

@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=24c50f556478';
-import {items,rideSpeed} from './nest-data.js?v=24c50f556478';
-import {footprint} from './nest-rules.js?v=24c50f556478';
-import {kit} from './nest-kit.js?v=24c50f556478';
-import {passengers,available} from './nest-seats.js?v=24c50f556478';
-import {stir} from './nest-motion.js?v=24c50f556478';
-import {spells} from './nest-spells.js?v=24c50f556478';
+import * as T from './three.module.min.js?v=fa2810515abb';
+import {items,rideSpeed} from './nest-data.js?v=fa2810515abb';
+import {footprint} from './nest-rules.js?v=fa2810515abb';
+import {kit} from './nest-kit.js?v=fa2810515abb';
+import {passengers,available} from './nest-seats.js?v=fa2810515abb';
+import {stir} from './nest-motion.js?v=fa2810515abb';
+import {spells} from './nest-spells.js?v=fa2810515abb';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

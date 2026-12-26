@@ -1,13 +1,14 @@
-import {mixer} from './score.js?v=24c50f556478';
-import {soundBank,takesOf} from './sound-bank.js?v=24c50f556478';
-import {cue} from './sound-cues.js?v=24c50f556478';
-import {sceneAir} from './sound-scene.js?v=24c50f556478';
+import {mixer} from './score.js?v=fa2810515abb';
+import {soundBank,takesOf} from './sound-bank.js?v=fa2810515abb';
+import {deck} from './sound-chance.js?v=fa2810515abb';
+import {cue} from './sound-cues.js?v=fa2810515abb';
+import {sceneAir} from './sound-scene.js?v=fa2810515abb';
 
 // Anything the player can press. They all share one sound, heard only when the
 // press itself did not already make a more telling one.
 const pressable='button,summary,select,a[href],[role=button],[role=tab],[role=switch],[role=option],input[type=checkbox],input[type=radio]';
 // Weather that must not follow the player out to the lobby.
-const weather=new Set(['g.bolt','g.gale']);
+const weather=new Set(['o.thunder','o.dragon','o.whale','g.gale']);
 // A recording that arrives later than this no longer belongs to the action.
 const tooLate=.7;
 
@@ -77,10 +78,11 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    const track={ctx,key:plan.key,pet:plan.pet,bus:ctx.createGain(),sources:new Set(),waiting:0,off:false};
    track.bus.connect(mixer(ctx)[plan.pet?'pet':'fx']);playing.push(track);
    if(plain){note(track,at,name,value||.1,level,gain,type);return}
-   for(const [clip,wait,volume,rate] of plan.parts){
-    const many=takesOf(clip),n=many>1?(turn.get(clip)??Math.floor(Math.random()*many)):0;
-    if(many>1)turn.set(clip,(n+1)%many);
-    const pitch=rate*(1+plan.vary*(Math.random()*2-1)),hit=bank.clip(ctx,n?clip+'~'+n:clip);
+   // Never the same take twice in a row, and never quite as high or as loud.
+   const lift=1+plan.vary*(Math.random()*2-1),soft=1-.14*Math.random();
+   for(const [clip,wait,loud,rate] of plan.parts){
+    const many=takesOf(clip);if(many>1&&!turn.has(clip))turn.set(clip,deck([...Array(many).keys()]));
+    const n=many>1?turn.get(clip)():0,pitch=rate*lift,volume=loud*soft,hit=bank.clip(ctx,n?clip+'~'+n:clip);
     if(hit.buffer)place(track,hit,at+wait,volume,pitch);
     else{
      track.waiting++;
