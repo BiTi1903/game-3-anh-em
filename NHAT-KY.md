@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR_SO)
+## 26/12/2026 · Trang quản trị dễ tìm và xác nhận hơn (PR 90)
 
 - Theo trang 12 của báo cáo giao diện. Nút gửi thư ghi tên và mã người nhận, dính ở đáy màn hình khi cuộn, nút xác nhận cuối cũng ghi lại.
 - Giá trang phục: thanh tìm kiếm dính theo khi cuộn, có số giá chưa xuất bản. Lọc lại thì danh sách về đầu.
