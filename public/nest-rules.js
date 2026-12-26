@@ -250,7 +250,7 @@ export function validNest(next,prev){
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
   // The last piece of a collection is a gift.
-  if(!isPrize(id))debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  if(!isPrize(id)&&!items[id].gems)debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);
@@ -260,7 +260,7 @@ export function validNest(next,prev){
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
   if(had.has(k)||given.has(k))continue;
   if(q.only)return false;
-  debit+=q.price
+  if(!q.gems)debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
  for(const [id,n] of Object.entries(now.shine)){
@@ -273,4 +273,12 @@ export function validNest(next,prev){
  for(let i=was.level;i<now.level;i++)debit+=levels[i].cost;
  if(!fairLadder(now,was,next,prev))return false;
  return debit
+}
+// The diamonds the same save spent on the home. Ask only after validNest agreed.
+export function nestGems(next,prev){
+ const now=next.nest,was=prev?.nest||{own:packs[now?.start]?.own,skins:[]};let gems=0;
+ if(!now)return 0;
+ for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0))*items[id].gems;
+ for(const k of now.skins)if(!was.skins?.includes(k))gems+=skins[k[0]][k.slice(1)].gems||0;
+ return gems
 }

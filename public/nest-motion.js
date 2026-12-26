@@ -11,11 +11,15 @@ const wrap=v=>v-Math.floor(v);
 // roll: turns with the road · engine: turns with the engine · stride: a leg or
 // a tail · swing: how far the arm of a digger moves · play: a seat that swings
 // while somebody sits in it
-const parked={run:0,rev:0,gait:0},driven=m=>!!(m.roll||m.engine||m.stride||m.swing||m.play);
+// The last ones answer a touch: `trip.open` goes from 0 to 1 and back.
+// lid: how far a lid or a petal turns · lift: how high something rises
+// grow: how small it is before · when: which part of the opening moves it
+const parked={run:0,rev:0,gait:0},opens=m=>!!(m.lid||m.lift||m.grow!==undefined),driven=m=>!!(m.roll||m.engine||m.stride||m.swing||m.play)||opens(m)&&!m.spin&&!m.bob&&!m.ride&&!m.sway;
+const share=(open,[a,b]=[0,1])=>{const u=Math.min(1,Math.max(0,(open-a)/(b-a)));return u*u*(3-2*u)};
 export function pose(out,{base,move},t,trip=parked){
- const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0,roll=0,engine=0,stride=0,swing=0,play=0}=move,
-  a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0)+trip.run*roll+trip.rev*engine+Math.sin(trip.run*3.4)*stride*.55*trip.gait+Math.sin(trip.rev*.5)*swing+Math.sin(trip.rev*rate)*play*trip.gait;
- let x=0,y=bob?Math.sin(t*(move.beat||rate)+phase)*bob:0,z=0,s=pulse?1+Math.sin(t*rate+phase)*pulse:1;
+ const {axis='y',spin=0,sway=0,bob=0,pulse=0,rise=0,ride,rate=1,phase=0,roll=0,engine=0,stride=0,swing=0,play=0,lid=0,lift=0,grow,when}=move,far=trip.open?share(trip.open,when):0,
+  a=spin*t*Math.PI*2+(sway?Math.sin(t*rate+phase)*sway:spin?phase:0)+trip.run*roll+trip.rev*engine+Math.sin(trip.run*3.4)*stride*.55*trip.gait+Math.sin(trip.rev*.5)*swing+Math.sin(trip.rev*rate)*play*trip.gait+lid*far;
+ let x=0,y=(bob?Math.sin(t*(move.beat||rate)+phase)*bob:0)+lift*far,z=0,s=(pulse?1+Math.sin(t*rate+phase)*pulse:1)*(grow===undefined?1:grow+(1-grow)*far);
  if(rise){const u=wrap(t*rate+phase);y+=u*rise;s*=Math.sin(Math.PI*Math.min(1,u*1.05+.02))}
  out.copy(base);
  if(ride){spot.set(...ride).applyAxisAngle(axes[axis],a);x+=spot.x;y+=spot.y;z+=spot.z}
@@ -48,7 +52,8 @@ export function bodyOf(g,matOf,{plain=false}={}){
  const add=(to,set)=>{for(const key of ['solid','glass'])if(set[key]){const m=new T.Mesh(set[key],matOf(key));m.userData.key=key;m.castShadow=key==='solid';m.receiveShadow=true;to.add(m)}if(!plain&&set.lights){lights(to,set.lights);for(const s of to.children)if(s.userData.light){b.userData.lights.push(s);if(s.userData.star)b.userData.stars.push(s)}}};
  add(b,g);
  for(const part of g.parts||[]){const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part=part;pose(o.matrix,part,0);add(o,part);b.add(o);b.userData.moves.push(o)}
- // Does anything move here without a driver?
+ // Does anything move here without a driver, or answer a touch?
+ b.userData.opens=b.userData.moves.some(o=>opens(o.userData.part.move));
  b.userData.lively=b.userData.stars.length>0||b.userData.moves.some(o=>!driven(o.userData.part.move));
  return b
 }
