@@ -2,6 +2,30 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Đảo Tổ Ấm rộng hơn, và sửa các lỗi trong báo cáo rà soát bản 41085aa
+
+Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nâng cấp lv thì to hơn", và gửi báo cáo rà soát bản `41085aa`. Từng lỗi trong báo cáo được thử lại trên bản mới nhất trước khi sửa.
+
+**Đảo Tổ Ấm rộng hơn**
+
+- Nhà cấp 1 từ 12 × 10 thành 12 × 12, rộng thêm đúng 20%. Mỗi cấp cao hơn được cộng thêm nhiều hơn, từ 25% đến 40%. Cấp 2 là 16 × 14, cấp 15 là 42 × 36 (trước là 36 × 30). Cấp sau luôn rộng hơn cấp trước.
+- Đất chia theo ô chẵn quanh giữa đảo, nên mỗi cấp lấy cỡ gần nhất không nhỏ hơn mức cần. Nhà và đồ đã đặt giữ nguyên chỗ, đất chỉ thêm ở mép ngoài.
+- Nhóm **Đất của đảo nhà** trong Con số có hai số sửa được: rộng thêm ở cấp 1 (20%) và mỗi cấp thêm nữa (1%). Giảm hai số này thì phần xây ở mép đất ngoài cỡ mới sẽ mất.
+- Giới hạn cỡ bản lưu nhà tăng từ 320.000 lên 400.000 ký tự cho hợp với đất mới.
+
+**Lỗi trong báo cáo**
+
+- **01, điện thoại đầy bộ nhớ**: thử lưu lại không còn báo thành công khi máy chưa ghi được. Chữ "Chưa lưu được" ở Tổ Ấm chỉ tắt khi thay đổi đã nằm trên máy hoặc trên máy chủ. Đăng xuất lúc còn thay đổi chưa giữ được thì hỏi lại một lần.
+- **02, tủ đồ xem nhân vật khác giới ở 844 × 390**: danh sách áo cao 3px, nay cao 277px.
+- **03, phim giới thiệu Full HD**: máy không chạy được 2K nay giữ bản Full HD, lần sau xem không tải lại. Mỗi chiều màn hình giữ một bản.
+- **04, khựng khi dựng nhà**: màn hình tải của bản trước đã sửa. Khung hình dài nhất lúc chọn nhà giảm từ 203 đến 244 ms xuống 93 đến 140 ms trên trình duyệt giả lập.
+- **05, sáu mục ở Rạn san hô trên màn 568 × 320**: thành một hàng vuốt ngang, chữ không còn tràn. Quầy bếp trên màn ngang thấp dùng thẻ thấp hơn, ô nhập mã nằm trong màn hình.
+- **06, tải ngầm ở Đảo Mây và Đảo Pet**: mỗi lúc chỉ tải một nhóm tệp, như các trò khác.
+- **07, câu chat nhanh ở Đảo Pet**: có câu riêng thay vì câu của nông trại. Đổi qua lại giữa Đảo Mây và Đảo Pet không mất tin đang gõ.
+- **08, đang học dở mà tải lại trang**: học tiếp ở bước cũ. Bước đang học nhớ theo từng tài khoản trên máy đó.
+- Thêm bài kiểm tra cho các lỗi trên: `tests/save-retry.test.mjs`, và các bài mới trong `check-release-ui`, `check-nest`, `check-welcome-film`, `check-islands`, `check-assets`. `check-ui` cho phép năm tệp ở màn đăng nhập, vì bản hiện tại đã tải thêm tệp âm thanh ở đó.
+- Chưa kiểm tra: điện thoại thật, Safari, bản APK, mạng thật và máy chủ thật. Đo trên trình duyệt giả lập không thấy việc tải ngầm ở Đảo Mây và Đảo Pet làm chậm khung hình, nên mục 06 chỉ là phòng ngừa.
+
 ## 26/12/2026 · Tổ Ấm: đổi tường theo mảng, camera theo hướng đi, tắt bật pet, màn hình tải
 
 Chủ game nhắn: "Thêm tắt bật pet theo ở tổ ấm", "Thêm góc nhìn camera hướng di chuyển người chơi, và tối ưu góc nhìn, hướng hiện tại", "Vào tổ ẩm bị khựng thì chuyển sang giao diện loading đi", "chỉnh lại cơ chế [đổi tường] cho đúng. Từng mảng, cả phòng...".

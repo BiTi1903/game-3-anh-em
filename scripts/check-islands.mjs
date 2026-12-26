@@ -2,6 +2,7 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,openIsle} from './local-pages.mjs';
+import {phrases} from '../public/game-chat.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -258,6 +259,24 @@ test('A pinned house leads from the island to the reef and back to its place',as
  await tap(p,'.reefGoal.ready');
  await tap(p,'.houseGoal [data-farm=lot][data-index="1"]');
  await saved(p,'user.farm.builds[0].some(b=>b.pet===arg&&b.slot===1)&&!user.homeGoal',pet)
+});
+
+test('The quick words of the chat follow the island, and what is being typed stays',async t=>{
+ const p=await game(t,portrait),words=()=>p.locator('.gcPhrases button').allInnerTexts();
+ await openIsle(p,'pets');
+ await tap(p,'#gameChatToggle');
+ assert.deepEqual(await words(),phrases.pets);
+ await p.fill('#gameChat input','Chờ mình');
+ await tap(p,'.gcClose');
+ await tap(p,'nav [data-farm=tab][data-index="0"]');
+ await tap(p,'#gameChatToggle');
+ assert.deepEqual(await words(),phrases.farm);
+ assert.equal(await p.inputValue('#gameChat input'),'Chờ mình');
+ assert.equal(await p.getAttribute('#gameChat input','data-channel'),'lobby');
+ await tap(p,'.gcClose');
+ await tap(p,'nav [data-farm=tab][data-index="3"]');
+ await tap(p,'#gameChatToggle');
+ assert.deepEqual(await words(),phrases.pets)
 });
 
 for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},landscape}))

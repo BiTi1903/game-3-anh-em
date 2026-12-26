@@ -3,7 +3,8 @@ import {openStickers,stickerButton,messageLine} from './stickers.js';
 import {chatText,EMOTES,reactions} from './chat.js';
 export {EMOTES,reactions};
 export const phrases={
- farm:['Ghé vườn nhé!','Pet xinh quá!','Tưới giúp mình'],
+ farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
+ pets:['Ghé đảo nhé!','Xem pet mới!','Đi thám hiểm thôi'],
  reef:['Ngắm cá nào!','Đến giờ ăn!','Cá đẹp quá!'],
  nest:['Ghé nhà mình nhé!','Nhà đẹp quá!','Đang trang trí nè'],
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
@@ -71,7 +72,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  document.body.append(panel,pop);
  const $=s=>panel.querySelector(s),feed=$('.gcFeed'),input=$('input'),mute=$('.gcMute');
  const drafts=new Map();
- let game='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false;
+ let game='',topic='',quiet=!!user.quietChat,hideTimer,history=[],me='',pending=false;
  function muteState(){
   mute.setAttribute('aria-pressed',String(quiet));
   mute.title=quiet?'Hiện thông báo chat':'Ẩn thông báo chat';
@@ -161,6 +162,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   const nest=root?.querySelector(':scope>.nest');
   // The home swaps its first page for the rooms inside its own frame.
   if(nest)observer.observe(nest,{childList:true});
+  // Đảo Mây and Đảo Pet are pages of one window, which marks the open one.
+  if(farm)observer.observe(farm,{attributes:true,attributeFilter:['class']});
   const next=bar?(farm?'farm':reef?'reef':nest?'nest':root.querySelector('.colorStage')?'color':root.id):'';
   // A modal dialog makes all siblings inert. Keep one feed and input,
   // moving them into its top layer while this map is active.
@@ -171,8 +174,14 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   if(next!==game){
    close();pop.hidden=true;game=next;panel.dataset.game=game;feed.replaceChildren();
    enter();
-   if(!game){toggle.remove();return}
-   $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[game]).map(text=>{
+   if(!game){topic='';toggle.remove();return}
+  }
+  // Another page of the same place changes the quick words only. The channel,
+  // the open panel and what is being typed stay.
+  const about=farm&&farm.matches('.atlasMode,.petDetail')?'pets':game;
+  if(game&&topic!==about){
+   topic=about;
+   $('.gcPhrases').replaceChildren(...(root.classList.contains('bloom')?['Né bom!','Chạy thôi!','Chơi lại nhé?']:phrases[topic]).map(text=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=b.dataset.phrase=text;return b
    }))

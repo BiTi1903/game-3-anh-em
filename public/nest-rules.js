@@ -233,7 +233,7 @@ export function validNest(next,prev){
  if(!now||typeof now!=='object'||Array.isArray(now)||Object.keys(now).some(k=>!keys.includes(k)))return false;
  const pack=packs[old?old.start:now.start];
  if(!pack||old&&now.start!==old.start||!Number.isInteger(now.start))return false;
- if(JSON.stringify([now.plan,now.saves,now.look]).length>320000)return false;
+ if(JSON.stringify([now.plan,now.saves,now.look]).length>400000)return false;
  if(now.guide!==undefined&&!(Array.isArray(now.guide)&&now.guide.length<=lessons.length&&now.guide.every(k=>lessons.includes(k))))return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;

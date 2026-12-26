@@ -6,6 +6,7 @@ import {models} from '../public/nest-models.js';
 import {addItem,emptyHome,groundAt,lotOf,setWall} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {rides,acts,canRide,canAct,verbOf,playground} from '../public/nest-play.js';
+import {applyNumbers} from '../public/numbers.js';
 
 // A player made of empty joints, enough to be posed.
 function doll(){
@@ -54,6 +55,15 @@ test('Every toy moves the player without a broken pose, and lets go again',()=>{
   for(const part of [.1,.9,1.7,2.4]){run(play,part);const p=hero.actor.a.position;assert.ok([p.x,p.y,p.z,...hero.actor.limbs.flatMap(l=>[l.rotation.x,l.rotation.z])].every(Number.isFinite),id);assert.ok(Math.hypot(p.x,p.z)<4&&p.y>-1&&p.y<5,id+' '+p.toArray())}
   play.stop();assert.equal(hero.rest,null,id);assert.equal(play.now,null)
  }
+});
+
+test('Every plot is at least a fifth larger than it began, grows with each level, and follows the admin page',()=>{
+ const began=[[12,10],[14,12],[16,14],[18,14],[18,16],[20,16],[20,18],[22,18],[24,20],[26,20],[28,22],[30,24],[32,26],[34,28],[36,30]],areas=()=>levels.map(l=>l.w*l.d);
+ assert.deepEqual([levels[0].w,levels[0].d],[12,12]);
+ const check=extra=>levels.forEach((l,i)=>{const [w,d]=began[i];assert.ok(l.w>=w&&l.d>=d&&l.w%2===0&&l.d%2===0,l.name);assert.ok(l.w*l.d>=w*d*(1+extra/100),l.name);if(i)assert.ok(l.w*l.d>levels[i-1].w*levels[i-1].d&&l.w>=levels[i-1].w&&l.d>=levels[i-1].d,l.name)});
+ check(20);const usual=areas();
+ try{for(const [extra,step] of [[0,0],[60,4],[35,0]]){applyNumbers({'nest.land.extra':extra,'nest.land.step':step});check(extra)}}finally{applyNumbers({})}
+ assert.deepEqual(areas(),usual)
 });
 
 test('Each level opens more land, and the last ones open the largest garden',()=>{

@@ -95,6 +95,16 @@ body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
  #modal .skyFarm .farmPopup:has(.journeyBody){padding-top:17px}
 }
 
+/* Six names need more room than a small phone on its side has. They keep their
+   width there and the row moves. It fades where there is more. */
+@media(orientation:landscape) and (min-width:520px) and (max-width:660px){
+ #tableGames .lagoon .reefNav .reefTabs{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+ #tableGames .lagoon .reefNav .reefTabs button{flex:1 0 auto;min-width:48px;padding-inline:9px}
+}
+.lagoon .reefTabs.before{mask-image:linear-gradient(90deg,#0003,#000 26px)}
+.lagoon .reefTabs.after{mask-image:linear-gradient(270deg,#0003,#000 26px)}
+.lagoon .reefTabs.before.after{mask-image:linear-gradient(90deg,#0003,#000 26px calc(100% - 26px),#0003)}
+
 /* Đảo Mây and Đảo Pet */
 .skyFarm .placeTitle strong{margin-right:4px}
 #modal .skyFarm.atHome .carePanel .petDish>strong{min-width:46px;text-align:center}
@@ -188,3 +198,12 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
 #modal .skyFarm .gardenPage>.pastGoals>summary::after{content:"›";transition:rotate .16s}
 #modal .skyFarm .gardenPage>.pastGoals[open]>summary::after{rotate:90deg}
 #modal .skyFarm .gardenPage>.pastGoals>summary::-webkit-details-marker{display:none}
+
+/* Bếp: on a phone held sideways the two ways to play lie flat, so that the code
+   of a friend can be typed without scrolling first. */
+@media(orientation:landscape) and (max-height:430px){
+ #modal .pan3:has(.joinPan){gap:9px}
+ #modal .pan3 .chooseShop{margin:0 0 2px}
+ #modal .pan3 .chooseShop button{min-height:64px;padding:6px 8px 6px 72px;align-items:flex-start;text-align:left}
+ #modal .pan3 .chooseShop button:before{top:50%;left:38px;width:54px}
+}

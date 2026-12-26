@@ -479,9 +479,23 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   const rect=button.getBoundingClientRect(),view=list.getBoundingClientRect();
   if(rect.left<view.left||rect.right>view.right)list.scrollLeft+=rect.left-view.left+(rect.width-view.width)/2
  }
+ // Where the names of the pages do not all fit, the row fades on the side that
+ // has more of them.
+ function tabEdges(){
+  const row=book.querySelector('.reefTabs');if(!row)return;
+  row.classList.toggle('before',row.scrollLeft>1);
+  row.classList.toggle('after',row.scrollLeft+row.clientWidth<row.scrollWidth-1);
+  row.onscroll=tabEdges
+ }
+ function revealTab(offset){
+  const row=book.querySelector('.reefTabs');
+  if(row)revealChoice(row.querySelector('[aria-pressed=true]'),offset??row.scrollLeft);
+  tabEdges()
+ }
  const realign=new ResizeObserver(()=>{
   const strip=book.querySelector('.schoolJump');
-  if(book.open&&strip)revealChoice(strip.querySelector(':disabled'),strip.scrollLeft)
+  if(book.open&&strip)revealChoice(strip.querySelector(':disabled'),strip.scrollLeft);
+  if(book.open)revealTab()
  });
  realign.observe(book);
  let bookTimer;
@@ -679,7 +693,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   showBook();images.draw();
   book.scrollTop=detail?0:oldScroll;
   revealChoice(book.querySelector('.schoolJump :disabled'),left);
-  revealChoice(book.querySelector('.reefTabs [aria-pressed=true]'),nav);
+  revealTab(nav);
   for(const b of book.querySelectorAll('[data-reef=region]'))b.setAttribute('aria-pressed',String(+b.dataset.id===tank.region));
   hud()
  }
@@ -754,7 +768,7 @@ export function openTable({root,user,save,refresh=save,tone,onBack}){
   if(op==='unfold'){
    const open=!book.querySelector('.reefNav').classList.toggle('folded');
    b.setAttribute('aria-expanded',String(open));tone('guide');
-   if(open)revealChoice(book.querySelector('.reefTabs [aria-pressed=true]'),0);
+   if(open)revealTab(0);
    return
   }
   if(op==='exit'){back();return}

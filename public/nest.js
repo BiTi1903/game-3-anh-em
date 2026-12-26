@@ -51,6 +51,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const ok=save(now?undefined:900)!==false;
   unsaved=!ok;stamp()
  }
+ // A warning goes away once the server or this device has the change after all.
+ const recheck=()=>{if(unsaved){unsaved=save()===false;stamp()}};
+ window.addEventListener('progresskept',recheck);
  // How the player likes to see things is theirs in every home.
  const remember=()=>{user.nest=state;save(900)};
  let stamped=0;
@@ -788,6 +791,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  }
  function goHome(){
   // A room that could not be kept asks once more before it is left.
+  recheck();
   if(vip()&&unsaved&&!ctx.over&&!ctx.sure){ctx.sure=true;tone('error');toast('Phòng này chưa lưu được. Bấm quay lại lần nữa để rời đi và bỏ phần chưa lưu.');return}
   if(free()&&!vip()&&!ctx.over)drafts[ctx.i]=encode(home);
   held=null;ghost=false;shut();enterMine()
@@ -1034,7 +1038,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   back,
   stop(){
    if(!alive)return;
-   arriving?.close();guide?.stop();drop();outing?.cut();outing?.stop();alive=false;clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
+   arriving?.close();guide?.stop();drop();outing?.cut();outing?.stop();alive=false;window.removeEventListener('progresskept',recheck);clearTimeout(hush);clearTimeout(stamped);watch.disconnect();if(photoUrl)releasePhoto(photoUrl);scene?.stop();scene=null;box.remove()
   }
  }
 }
