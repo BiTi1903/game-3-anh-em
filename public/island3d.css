@@ -350,9 +350,12 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #gate #firstFit #firstOptions{padding-bottom:4px;scroll-padding-block:6px;overflow-x:hidden}
 @media(max-height:720px),(orientation:landscape) and (max-height:800px){
  #gate #firstFit .firstTabs{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x;margin:5px 0 1px;padding-bottom:5px}
- #gate #firstFit .firstTabs button{flex:1 0 51px;flex-direction:column;font-size:12px;gap:1px;line-height:1.1;scroll-snap-align:start}
+ #gate #firstFit .firstTabs button{flex:1 0 47px;flex-direction:column;font-size:12px;gap:1px;line-height:1.1;scroll-snap-align:start}
  #gate #firstFit .firstTabs button span{display:block}
  #gate #firstFit .firstTabs button[data-t="6"]{flex-basis:65px}
+ #gate #firstFit .firstTabs{--l:#000;--r:#000;scroll-padding-inline:4px;mask:linear-gradient(90deg,var(--l),#000 28px calc(100% - 28px),var(--r))}
+ #gate #firstFit .firstTabs.moreLeft{--l:#0002}
+ #gate #firstFit .firstTabs.moreRight{--r:#0002}
 }
 @media(orientation:landscape) and (max-height:360px){
  #gate #firstFit .fitView{margin:0 4px 3px 0}
