@@ -1,0 +1,123 @@
+// What the player has reached: tasks, levels, the doors that open and the save after each change.
+import {discoveryLevel} from './discoveries.js';
+import {site} from './site.js';
+import {advanceTasks,milestones,rank,resetDaily} from './growth.js';
+import {evolution} from './player.js';
+import {symbol} from './symbols.js';
+import {newItems,showPrizes,unlocked} from './unlocks.js';
+import {gameDate} from './clock.js';
+import {levelOf} from './experience.js';
+import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js';
+
+export function lobbyProgress(app){
+ const {ui,user,$,closed,toast,tone,cloud,openMode}=app;
+ function resetMissions(){resetDaily(user)}
+ function earn(steps){
+  const {fresh,grew}=advanceTasks(user,steps);
+  if(fresh.length){ui.shownTasks=user.tasksDone;app.showMenu();if(grew)app.drawStage()}
+  const after=unlocked(user),additions=newItems(ui.catalog,after);
+  ui.catalog=after;
+  if(additions.length){
+   user.lastRewards=additions;
+   setTimeout(()=>{tone('unlock');showPrizes(additions)},260)
+  }else if(fresh.length)toast('✓ Đã hoàn thành '+fresh.length+' nhiệm vụ. Vào Nhiệm vụ để nhận vàng!')
+ }
+ function trackJourney(){
+  const paid=settleGoals(user),level=levelOf(user.xp);
+  let news=paid.length?'✓ '+paid.at(-1).title+' · +'+paid.reduce((n,g)=>n+g.pay,0)+' EXP':'';
+  if(level>ui.shownLevel){
+   const doors=paced(user)?opensBetween(ui.shownLevel,level):[];
+   ui.newDoors.push(...doors);ui.shownLevel=level;tone('unlock');
+   news='★ Lên cấp '+level+(doors.length?' · Mở '+doors.map(k=>featureNames[k]).join(', '):waitingGifts(user).length?' · Có quà chờ nhận':'')
+  }
+  drawJourney();
+  return news
+ }
+ function drawJourney(){
+  const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
+  lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
+  drawGreenhouse();drawNest();
+  chip.hidden=!hint;
+  if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
+ }
+ // The gate of Vườn Hộ Vệ stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
+ // the tables of that game, so it is filled in a moment later.
+ async function drawGreenhouse(){
+  const door=$('#greenhouse');
+  door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
+  if(door.hidden)return;
+  const {doorSign}=await import('./guard-door.js'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
+  door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
+  mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
+ }
+ // Tổ Ấm in the dock: its badge says that a guest or a new house waits there.
+ function drawNest(){
+  const door=$('#nest'),home=user.nest;
+  if(!door)return;
+  door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
+  const gift=!home?'Nhận nhà mới':home.day!==gameDate()?'Có khách ghé chơi':'';
+  door.querySelector('.badge').hidden=!gift;
+  door.title=door.ariaLabel='Tổ Ấm. '+(gift||'Nhà cấp '+home.level)
+ }
+ const locked=key=>{
+  if(isOpen(user,key))return false;
+  toast(lockText(key));return true
+ };
+ function showDoors(){
+  // Skip a door the player already walked through on the way home.
+  const seen=k=>goals.some(g=>g.feature===k&&user.journey.done.includes(g.id));
+  const doors=ui.newDoors.filter(k=>!seen(k));ui.newDoors=[];
+  if(!doors.length)return;
+  const d=document.createElement('dialog');
+  d.id='prizes';d.className='newDoors';d.setAttribute('aria-labelledby','doorTitle');
+  d.innerHTML='<div class="prizeHeader"><h2 id="doorTitle">Lên cấp '+ui.shownLevel+'!</h2><p>Vừa mở '+doors.length+' tính năng</p></div><div class="prizeList">'+
+   doors.map(k=>'<div><div><b>'+featureNames[k]+'</b><small>'+doorNotes[k]+'</small></div></div>').join('')+
+   '</div><button class="yellow" value="go">Đến '+featureNames[doors[0]]+' '+symbol('next')+'</button><button class="light" value="">Để sau</button>';
+  document.body.append(d);
+  d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};
+  d.onclose=()=>{d.remove();if(d.returnValue)goDoor(doors[0])};
+  tone('unlock');d.showModal();d.querySelector('button').focus({preventScroll:true})
+ }
+ // `goal`: the one that sent the player there. It may be done at another spot.
+ function goDoor(key,goal){
+  const action=doorOf(key),spot=spotOf(key,goal);
+  if(closed(action))return;
+  if(!spot)return app.handlers[action]();
+  return action==='fish'?app.openSide(app.loadTank,null,true,undefined,undefined,undefined,spot):app.visitFarm({spot})
+ }
+ // `wait`: how long the server may wait for this change. See playerCloud.
+ function save(wait){
+  const news=trackJourney();
+  if(ui.shownTasks!==user.tasksDone){
+   const grew=rank({tasksDone:ui.shownTasks})<rank(user);
+   ui.shownTasks=user.tasksDone;
+   app.showMenu();
+   if(grew)app.drawStage();
+   const after=unlocked(user),additions=newItems(ui.catalog,after);
+   ui.catalog=after;
+   if(additions.length){
+    user.lastRewards=additions;tone('unlock')
+   }
+   // In a garden or a tank the result of the tap stays readable. The lobby
+   // marks the prize when the player comes home.
+   if(grew||additions.length){
+    toast(grew?'★ Diện mạo mới: '+milestones[rank(user)-1]+' · Xem quà trong Nhiệm vụ':'✓ Xong nhiệm vụ · Quà ở sảnh',ui.mode==='farm'||!!ui.sideGame)
+   }
+  }
+  if(news)toast(news,ui.mode==='farm'||!!ui.sideGame);
+  if(ui.shownXp!==undefined&&user.xp!==ui.shownXp&&!$('#lobby').hidden)app.drawHeader();
+  user.look[51]=evolution(user);return cloud.save(wait)
+ }
+ function openBook(source){
+  openMode(()=>import('./tour.js'),m=>{
+   if(source!=='quests'&&document.querySelector('dialog[open]'))return;
+   ui.shownPage=discoveryLevel(user);
+   m.discover(user,tone,source).then(action=>{
+    if(action==='guide')return m.tour(tone,key=>isOpen(user,key));
+    if((action==='pets'||action==='farm')&&!closed(action)&&!locked(action))app.handlers[action]()
+   })
+  })
+ }
+ return {resetMissions,earn,drawNest,locked,showDoors,goDoor,save,openBook};
+}

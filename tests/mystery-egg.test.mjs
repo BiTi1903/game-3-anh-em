@@ -181,7 +181,7 @@ test('Two devices never split an egg from the gold that paid for it',()=>{
 test('Clothes are bought in the wardrobe: no way leads to the removed shop',()=>{
  const read=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
  assert.doesNotMatch(read('index.html'),/data-act="store"|shopGold/);
- assert.doesNotMatch(read('island.js'),/openEditor\('store'\)|act\('store'/);
+ for(const file of ['island.js','lobby-actions.js','lobby-panels.js'])assert.doesNotMatch(read(file),/openEditor\('store'\)|act\('store'/);
  assert.doesNotMatch(read('doll.js'),/goStore|storeView/);
  assert.match(read('doll.js'),/confirmPurchase/)
 });
