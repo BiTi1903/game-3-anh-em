@@ -13,6 +13,12 @@ export const brief=ms=>split(ms).map(([n,unit],i)=>(i?String(n).padStart(2,'0'):
 // A fixed length reads better without its empty seconds or minutes.
 export const span=ms=>time(ms).replace(/ 00 (giây|phút)$/,'');
 export const button=(op,label,index=0,disabled=false,cls='')=>'<button class="'+cls+'" data-farm="'+op+'" data-index="'+index+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+// A button that cannot run yet still answers a tap with its reason.
+export function hold(b,reason){
+ if((b.dataset.lock||'')===reason)return;
+ if(reason){b.dataset.lock=reason;b.setAttribute('aria-disabled','true')}
+ else{delete b.dataset.lock;b.removeAttribute('aria-disabled')}
+}
 export const timer=(ready,label,small=false)=>'<span data-until="'+ready+'" data-done="'+label+'"'+(small?' data-brief':'')+'>'+(small?brief:time)(ready-serverNow())+'</span>';
 
 // All labels, buttons and accessible descriptions use one server timestamp.

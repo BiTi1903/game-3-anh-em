@@ -1,6 +1,6 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {updateTimers} from './farm-controls.js';
+import {hold,updateTimers} from './farm-controls.js';
 import {dishes,updateClaim} from './pet-care.js';
 import {serverNow} from './clock.js';
 import {giftIcon,writeLine} from './resources.js';
@@ -84,7 +84,7 @@ export function farmClock(app){
    const tip=$('.nextStep'),all=$('[data-farm=collect]'),water=$('[data-farm=waterAll]');
    if(water){
     const dry=dryPots(ui.f,now),badge=water.querySelector('b'),text=String(dry||'');
-    if(badge.textContent!==text){badge.textContent=text;badge.hidden=!dry;water.disabled=!dry}
+    if(badge.textContent!==text){badge.textContent=text;badge.hidden=!dry;hold(water,dry?'':'Chưa có cây cần tưới')}
    }
    const pin=pinned(ui.f,user.farmPin,now),plan=ripe?harvestPlan(ui.f,ui.id,now):null;
    if(tip){
@@ -100,7 +100,7 @@ export function farmClock(app){
     const text=!ripe?'0':!count?'Đầy':partial?count+'/'+ripe:String(count);
     if(badge.textContent!==text)badge.textContent=text;
     badge.hidden=!ripe;
-    if(all.disabled!==!count)all.disabled=!count
+    hold(all,count?'':label)
    }
   }
   const journeyStatus=$('[data-return-at]');

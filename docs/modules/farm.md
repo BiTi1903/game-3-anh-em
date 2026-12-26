@@ -2,7 +2,7 @@
 
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
 
-Đối chiếu tới commit `5ea62fe`.
+Đối chiếu tới commit `9136df1`.
 
 ## Luồng chính
 - Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `lobby-isles.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
@@ -20,6 +20,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Sao, hạt hiếm, phần ăn nằm trong `user.farm`. Ngọc nằm trong `user.aquarium`. Vàng và EXP nằm ở `user`.
 
 ## Dễ sai
+- Nút dụng cụ vườn chưa dùng được thì gọi `hold(nút, lý do)` thay vì `disabled`, để chạm vào vẫn báo lý do. `farmTaps` đọc `data-lock` và dừng ở đó.
 - Có hai điều kiện cho một tính năng: cấp nhân vật (`journey.js`) và điểm vườn hay Pet, cá (`door-needs.js`). Báo mở phải hỏi `doorNeed`, đừng chỉ xem cấp.
 - Tin ở `#toast.compact` (lên cấp, xong mục tiêu) đang hiện thì `.farmNotice` của lần hái không hiện, để mỗi lúc chỉ có một dòng.
 - Máy chủ phát lại đúng từng thao tác bằng chính các tệp luật này. Luật mới phải cho cùng kết quả với cùng giờ và cùng thứ tự. Không dùng `Math.random()` hay `Date.now()` trong luật, dùng `drawFor(user)` và tham số `now`.
@@ -41,7 +42,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `public/farm-art.js` | Icon và hình từ các tấm ảnh ghép của nông trại | `farmIcon` `gleam` `aura` `art` `emblem` `outingMark` |
 | `public/farm-catalog.js` | Bảng cây, công thức, tầng, mốc mở, điểm vườn, hạt hiếm. Không đổi thứ tự hàng | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `rareEffort` `scoreRule` `oldScores` `gardenScore` `scoreLimit` và 1 tên khác |
 | `public/farm-clock.js` | `tick()` mỗi giây: đồng hồ đếm ngược, huy hiệu, báo tin. Chỉ sửa chỗ đổi, không vẽ lại trang | `farmClock` |
-| `public/farm-controls.js` | Nút, đồng hồ đếm ngược, cách viết thời gian trong màn vườn | `time` `brief` `span` `button` `timer` `updateTimers` |
+| `public/farm-controls.js` | Nút, đồng hồ đếm ngược, cách viết thời gian trong màn vườn | `time` `brief` `span` `button` `hold` `timer` `updateTimers` |
 | `public/farm-garden.js` | Đảo Mây: tầng, chậu, thanh công cụ, thông tin tầng và chậu, tăng tốc | `farmGarden` |
 | `public/farm-goals.js` | Hành trình lên mây, cách kiếm điểm vườn, thẻ Nhiệm vụ | `farmGoals` |
 | `public/farm-guide.js` | Hướng dẫn: bàn tay chỉ lần đầu, trang "?", sổ giải thích, danh mục cây và công trình | `farmGuide` |

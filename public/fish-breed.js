@@ -10,6 +10,9 @@ export function fishBreed(app){
  function currentFish(f,role){
   return '<div class="chosenFish">'+portrait(f.id,f.form,f.rare,f.mark)+'<div><small>'+role+'</small><b>'+fishTitle(f)+' · Cấp '+level(f)+'</b></div>'+btn('tab','Đổi cá',0)+'</div>'
  }
+ // Two kinds of gifts share their pictures, so each row says whose it is. A
+ // tap names every picture.
+ const loot=(name,gifts)=>'<button class="diveLoot" data-reef="tip" data-id="3" aria-haspopup="dialog"><b>'+name+'</b>'+gifts+'</button>';
  function expedition(f){
   const mission=tank.dive,diver=mission?tank.fish.find(busy):f;
   const intro=mission?row('Đang lặn · '+dives[mission.area][0],fishTitle(diver),timer('return',mission.ready,'Nhận quà'),portrait(diver.id)):
@@ -21,8 +24,8 @@ export function fishBreed(app){
    const prize=done?'Đã nhận quà':amount('pearl',pearls,true)+' '+amount('water',drops,true)+(seeds?' '+amount('seed',seeds,true):'');
    const action=!done&&visits>=goal?btn('survey','Nhận quà',j):visits?btn('region',tank.region===j+1?'Đang ở':'Đến vùng',j+1,tank.region===j+1):'';
    return '<section class="seabed" data-zone="'+j+'"><div class="diveTitle"><b>'+name+'</b><small>Cấp '+l+'</small></div>'+
-    '<div class="diveLoot">'+amount('pearl',diveReward(diver,j),true)+' '+amount('shell',diveShells(diver,j),true)+(bag.dive[j]?' '+amount(feedType(j),bag.dive[j],true):'')+'</div>'+send+
-    '<div class="survey"><b>Khảo sát '+Math.min(visits,goal)+'/'+goal+'</b>'+action+'<progress aria-label="Khảo sát '+name+'" value="'+Math.min(visits,goal)+'" max="'+goal+'"></progress><small>'+prize+'</small></div></section>'
+    loot('Quà chuyến lặn',amount('pearl',diveReward(diver,j),true)+' '+amount('shell',diveShells(diver,j),true)+(bag.dive[j]?' '+amount(feedType(j),bag.dive[j],true):''))+send+
+    '<div class="survey"><b>Khảo sát '+Math.min(visits,goal)+'/'+goal+'</b>'+action+'<progress aria-label="Khảo sát '+name+'" value="'+Math.min(visits,goal)+'" max="'+goal+'"></progress>'+(done?'<small>'+prize+'</small>':loot('Quà khảo sát',prize))+'</div></section>'
   }).join('')+'</div>'
  }
  function breeding(f,room){

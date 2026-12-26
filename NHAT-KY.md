@@ -10,6 +10,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Tổ Ấm: đang lái gần cầu thì nút qua cầu màu vàng, nút xuống xe màu nhạt và cách xa hơn. Mưa, tuyết phủ hết màn hình khi thăm nhà bạn. Tên chủ nhà vốn đã hiện cố định ở góc trên.
 - Đã kiểm tra lint, build Pages, 139 bài kiểm thử liên quan, các bài giao diện và Chromium ở 320 × 568, 360 × 780, 568 × 320, 844 × 390. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR 91)
+
+- Tổ Ấm: hai mục Khách quen và Khách quý hiện đủ, chia đôi chiều rộng. Trước đó chúng dùng chung lớp `nsWho` với ảnh đại diện bạn bè nên co còn 40 px.
+- Đảo Pet: nút cho ăn luôn có hình món, kể cả màn 320, 360 px và ngang 568 px. Pet ăn hai món thì hình đứng trước số, chữ không chui dưới nút Ăn.
+- Đảo San Hô: màn ngang hẹp tới 760 px đưa bốn mục cửa hàng xuống hàng riêng, không còn đè nhau 9 px. Lặn biển ghi rõ Quà chuyến lặn và Quà khảo sát, chạm vào hàng quà để xem tên từng món.
+- Đảo Mây: Gieo hết, Tưới hết, Thu nhanh khi chưa dùng được vẫn mờ nhưng chạm vào thì báo lý do.
+- Giữ nguyên thẻ Trứng bí ẩn: nút Mua đã nổi nhất khi chưa có trứng, và tỉ lệ nở nên thấy trước khi trả tiền.
+- Đã kiểm tra lint, build Pages, 82 bài kiểm thử, 41 bài trình duyệt và ảnh ở 320×568, 360×780, 390×844, 568×320, 844×390, 1366×768. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tạo nhân vật, Chọn trò và Thời trang trên máy nhỏ (PR 92)
 
 - Tạo nhân vật: thanh mục lộ một phần mục Giày và mờ ở mép còn cuộn. Ô màu da ở máy hẹp xếp 7 ô một hàng, vùng chạm liền nhau: 43 × 41 px ở 360 × 780, trước là 36 × 39.

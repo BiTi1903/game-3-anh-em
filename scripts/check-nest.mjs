@@ -374,7 +374,10 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[1024,768]]
  await press(p,'[data-do=vip]');await look('ranks');
  assert.equal(await p.locator('.nsRank').count(),6);assert.equal(await p.locator('.nsRank.shut').count(),2);assert.equal(await p.locator('.nsRank [data-job]').count(),6);
  await p.locator('.nsRank').nth(3).scrollIntoViewIfNeeded();await look('later');await p.locator('.nsRank').nth(5).scrollIntoViewIfNeeded();await look('last');
- await press(p,'[data-guests=""]');await look('everyday');await press(p,'[data-guests=vip]');
+ await press(p,'[data-guests=""]');await look('everyday');
+ // Both kinds of guests are in view at once, side by side and a finger high.
+ assert.ok(await p.locator('.nsKinds').evaluate(bar=>{const box=bar.getBoundingClientRect(),[a,b]=[...bar.children].map(x=>x.getBoundingClientRect());return [a,b].every(r=>r.height>=44&&r.left>=box.left-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1)&&a.top===b.top&&a.right<=b.left+1&&Math.abs(a.width-b.width)<2}));
+ await press(p,'[data-guests=vip]');
  await press(p,'[data-job="36"]');await look('brief');assert.equal(await p.locator('.nsWishes').first().locator('li').count(),3);await press(p,'.nsSheet footer .go');await look('room');
  // Draw a bedroom, leave, and find it again after a reload.
  await press(p,'[data-mode=build]');await still(p);await drag(p,await at(p,-4.5,0,-3.5),await at(p,-1.5,0,-1.5));await look('build');
