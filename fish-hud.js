@@ -1,17 +1,17 @@
 // What lies over the water: purity, the clam, the food buttons, the hint line and what is unlocked.
-import {tankPlan} from './reef-numbers.js?v=e5adaa8e8d1e';
-import {serverNow} from './clock.js?v=e5adaa8e8d1e';
-import {amount,giftIcon,withIcons} from './resources.js?v=e5adaa8e8d1e';
-import {money} from './format.js?v=e5adaa8e8d1e';
-import {dishes,fishTasks,foodProgress,stockOf,taskReady} from './fish-food.js?v=e5adaa8e8d1e';
-import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=e5adaa8e8d1e';
-import {fishAction} from './world.js?v=e5adaa8e8d1e';
-import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=e5adaa8e8d1e';
-import {rewardTap} from './scene-ui.js?v=e5adaa8e8d1e';
-import {homeGoal} from './home-goal.js?v=e5adaa8e8d1e';
-import {petName} from './garden-guide.js?v=e5adaa8e8d1e';
-import {petNames} from './pet-names.js?v=e5adaa8e8d1e';
-import {dishMark,feedType,left,meterLevel} from './fish-words.js?v=e5adaa8e8d1e';
+import {tankPlan} from './reef-numbers.js?v=bfee317d7e99';
+import {serverNow} from './clock.js?v=bfee317d7e99';
+import {amount,giftIcon,withIcons} from './resources.js?v=bfee317d7e99';
+import {money} from './format.js?v=bfee317d7e99';
+import {dishes,fishTasks,foodProgress,foodStock,stockOf,taskReady} from './fish-food.js?v=bfee317d7e99';
+import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=bfee317d7e99';
+import {fishAction} from './world.js?v=bfee317d7e99';
+import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=bfee317d7e99';
+import {rewardTap} from './scene-ui.js?v=bfee317d7e99';
+import {homeGoal} from './home-goal.js?v=bfee317d7e99';
+import {petName} from './garden-guide.js?v=bfee317d7e99';
+import {petNames} from './pet-names.js?v=bfee317d7e99';
+import {dishMark,feedType,left,longTime,meterLevel} from './fish-words.js?v=bfee317d7e99';
 
 export function fishHud(app){
  const {ui,user,$,canvas,save,tone,tank,book,spot,canServe,anyFood,writeAmount,write,display,coach,view,levelLock}=app;
@@ -31,7 +31,7 @@ export function fishHud(app){
   if(+display.dataset.region!==tank.region)display.dataset.region=tank.region;
   const r=foodProgress(tank);
   const income=dividends(tank);
-  writeAmount('header [data-reef=pantry]>span','pearl',money(tank.pearls)+(income.amount?' ＋':''));
+  writeAmount('header .pearls','pearl',money(tank.pearls)+(income.amount?' ＋':''));
   const clam=$('.pearlClam'),showClam=!!tank.tide&&!ui.placing&&!display.classList.contains('reefCinema');
   if(clam.hidden===showClam)clam.hidden=!showClam;
   if(showClam){
@@ -69,11 +69,14 @@ export function fishHud(app){
    tone('reward');ui.notice=giftIcon()+'Hoàn thành nhiệm vụ cá! Bấm Quà để nhận thưởng.';ui.until=Date.now()+3600
   }
   lastPendingTasks=pendingTasks;
-  writeAmount('header [data-reef=pantry] small',feedType(ui.dish),stockOf(tank,ui.dish),false);
+  const portions=stockOf(tank,ui.dish),supply=$('header [data-reef=pantry]');
+  writeAmount('header .feed',feedType(ui.dish),portions);
+  const inStore='Kho cám và ngọc. '+money(tank.pearls)+' ngọc, '+(portions?portions+' phần ':'hết ')+dishes[ui.dish].name;
+  if(supply.getAttribute('aria-label')!==inStore)supply.setAttribute('aria-label',inStore);
   const rewards=$('.reefPrizes'),hideRewards=!pendingTasks||ui.placing!=null||display.classList.contains('reefCinema');
   if(rewards.hidden!==hideRewards)rewards.hidden=hideRewards;
   if(pendingTasks&&+rewards.dataset.count!==pendingTasks){rewards.dataset.count=pendingTasks;rewards.innerHTML=giftIcon()+'Quà · '+pendingTasks}
-  $('[data-reef=pantry]').classList.toggle('empty',!anyFood());
+  supply.classList.toggle('empty',!portions);
   const purity=Math.max(0,Math.round(100-pollution(tank)*20));
   write('.water b','Sạch '+purity+'%');write('.water i',biomes[tank.region]);
   if(display.dataset.water!==String(purity)){
@@ -104,7 +107,7 @@ export function fishHud(app){
   // The hand and the line under the tank name the same step. The dish says how
   // long it lasts, so the line has room for the mouths that are left.
   const hint=tank.dirt>=filtration(tank)?'Vuốt vùng đục để cho ăn tiếp':
-   !observing()?!canServe()?'Hết '+dishMark(ui.dish)+' · Chạm kho cám để xem cách kiếm':(hungry?'Còn '+hungry+' cá đói · Chạm nước':'Chạm nước để thả '+dishMark(ui.dish))+honey:
+   !observing()?!canServe()?'Hết '+dishMark(ui.dish)+(ui.dish?'':' · Thêm sau '+longTime(foodStock(tank).next-serverNow()))+' · Chạm kho cám để xem cách kiếm':(hungry?'Còn '+hungry+' cá đói · Chạm nước':'Chạm nước để thả '+dishMark(ui.dish))+honey:
    step?{wipe:'Vuốt vùng đục để lau',shop:'Mở cửa hàng để đón cá thứ hai',feed:'Bấm Cho ăn để bắt đầu'}[step[0]]:
    tired?tired+' cá đói lả · '+(anyFood()?'Cho ăn ngay':'Hết '+dishMark(0)):
    !anyFood()?'Hết '+dishMark(0)+' · Chạm kho cám để xem cách kiếm':

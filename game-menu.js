@@ -1,9 +1,9 @@
-import {symbol} from './symbols.js?v=e5adaa8e8d1e';
-import {turnMs} from './turn-clock.js?v=e5adaa8e8d1e';
-import {places} from './places.js?v=e5adaa8e8d1e';
-import {isNear,isOpen,openLevel} from './journey.js?v=e5adaa8e8d1e';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=e5adaa8e8d1e';
-import {boards} from './fame-rules.js?v=e5adaa8e8d1e';
+import {symbol} from './symbols.js?v=bfee317d7e99';
+import {turnMs} from './turn-clock.js?v=bfee317d7e99';
+import {places} from './places.js?v=bfee317d7e99';
+import {featureOf,isNear,isOpen,openLevel} from './journey.js?v=bfee317d7e99';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=bfee317d7e99';
+import {boards} from './fame-rules.js?v=bfee317d7e99';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  house:'<path d="M5 13v11h18V13" fill="#fff3da"/><path d="M2 14 14 4l12 10" fill="#ee7a5f"/><path d="M11 24v-7h6v7" fill="#8a5a3c"/>',
@@ -43,9 +43,10 @@ function aimGuide(user){
 export function gameMenu(act,others,offline,user={}){
  let tips='',hidden=0;
  const card=(action,label,note,key=action)=>{
-  if(!isOpen(user,action)){
-   if(!isNear(user,action)){hidden++;return ''}
-   return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
+  const door=featureOf(action);
+  if(!isOpen(user,door)){
+   if(!isNear(user,door)){hidden++;return ''}
+   return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(door)+'</small></span>','light lockedGame')
   }
   tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+(action==='map'?aimGuide(user):guides[action])+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')

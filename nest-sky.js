@@ -1,11 +1,11 @@
-import * as T from './three.module.min.js?v=e5adaa8e8d1e';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=e5adaa8e8d1e';
-import {glare} from './nest-motion.js?v=e5adaa8e8d1e';
-import {kit} from './nest-kit.js?v=e5adaa8e8d1e';
-import {items} from './nest-data.js?v=e5adaa8e8d1e';
-import {cell,storey} from './nest-rules.js?v=e5adaa8e8d1e';
-import {airNow,partOf} from './nest-weather.js?v=e5adaa8e8d1e';
-import {orbs} from './nest-orbs.js?v=e5adaa8e8d1e';
+import * as T from './three.module.min.js?v=bfee317d7e99';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=bfee317d7e99';
+import {glare} from './nest-motion.js?v=bfee317d7e99';
+import {kit} from './nest-kit.js?v=bfee317d7e99';
+import {items} from './nest-data.js?v=bfee317d7e99';
+import {cell,storey} from './nest-rules.js?v=bfee317d7e99';
+import {airNow,partOf} from './nest-weather.js?v=bfee317d7e99';
+import {orbs} from './nest-orbs.js?v=bfee317d7e99';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);

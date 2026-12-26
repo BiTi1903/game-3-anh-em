@@ -1,15 +1,16 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {money} from './format.js?v=e5adaa8e8d1e';
-import {serverNow} from './clock.js?v=e5adaa8e8d1e';
-import {withIcons} from './resources.js?v=e5adaa8e8d1e';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=e5adaa8e8d1e';
-import {alignResidents,updateCare} from './resident-rail.js?v=e5adaa8e8d1e';
-import {site} from './site.js?v=e5adaa8e8d1e';
-import {places} from './places.js?v=e5adaa8e8d1e';
-import {lockTool} from './play-guide.js?v=e5adaa8e8d1e';
-import {isNear,lockText} from './journey.js?v=e5adaa8e8d1e';
-import {mountMap} from './cloud-map.js?v=e5adaa8e8d1e';
-import {tabs} from './farm-shared.js?v=e5adaa8e8d1e';
+import {money} from './format.js?v=bfee317d7e99';
+import {serverNow} from './clock.js?v=bfee317d7e99';
+import {withIcons} from './resources.js?v=bfee317d7e99';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=bfee317d7e99';
+import {alignResidents,updateCare} from './resident-rail.js?v=bfee317d7e99';
+import {site} from './site.js?v=bfee317d7e99';
+import {places} from './places.js?v=bfee317d7e99';
+import {lockTool} from './play-guide.js?v=bfee317d7e99';
+import {isNear,lockText} from './journey.js?v=bfee317d7e99';
+import {doorPoints} from './door-needs.js?v=bfee317d7e99';
+import {mountMap} from './cloud-map.js?v=bfee317d7e99';
+import {tabs} from './farm-shared.js?v=bfee317d7e99';
 
 export function farmPages(app){
  const {
@@ -193,7 +194,7 @@ export function farmPages(app){
  // A goal opens the place where it is done. A place that waits for garden points
  // says so over the garden, where they are earned.
  function arrive(){
-  const [n,need]={orders:[2],cargo:[2,open('cargo')&&!ui.f.cargo&&gates.crate],quests:[4],oven:[1,gates.cook],press:[1,!ui.f.pressBuilt&&gates.press],trips:[3],build:[3]}[spot];
+  const [n,need]={orders:[2],cargo:[2,open('cargo')&&doorPoints(ui.f,'cargo')],quests:[4],oven:[1,gates.cook],press:[1,doorPoints(ui.f,'press')],trips:[3],build:[3]}[spot];
   if(!unlocked(n)||ui.f.harvests<need){render();notice(unlocked(n)?pointsText(ui.f,need)+' để mở '+(spot==='cargo'?'Tàu mây':spot==='press'?'Máy ép dâu':'lò nấu'):lockReason(n));return}
   ui.bench=spot==='oven'?1:spot==='press'?2:0;ui.shipping=spot==='cargo';
   ui.zone=-1;ui.section=spot==='trips'&&hasTrip()?2:3;

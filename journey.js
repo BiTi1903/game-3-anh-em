@@ -1,11 +1,11 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=e5adaa8e8d1e';
-import {derive,numbers,table} from './numbers.js?v=e5adaa8e8d1e';
-import {places} from './places.js?v=e5adaa8e8d1e';
-import {requests} from './farm-numbers.js?v=e5adaa8e8d1e';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=e5adaa8e8d1e';
-import {guardPay} from './guard-pay.js?v=e5adaa8e8d1e';
-import {nestPay} from './nest-pay.js?v=e5adaa8e8d1e';
-import {money} from './format.js?v=e5adaa8e8d1e';
+import {levelOf,levelProgress,exp} from './experience.js?v=bfee317d7e99';
+import {derive,numbers,table} from './numbers.js?v=bfee317d7e99';
+import {places} from './places.js?v=bfee317d7e99';
+import {requests} from './farm-numbers.js?v=bfee317d7e99';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=bfee317d7e99';
+import {guardPay} from './guard-pay.js?v=bfee317d7e99';
+import {nestPay} from './nest-pay.js?v=bfee317d7e99';
+import {money} from './format.js?v=bfee317d7e99';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -119,7 +119,7 @@ const spots={orders:'orders',farmQuests:'quests',cargo:'cargo',press:'press',tri
 const goalSpots={cook:'oven',school:'shop'};
 export const spotOf=(key,goal)=>goalSpots[goal]||spots[key]||'';
 // The lobby and the game list open these actions.
-export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard'})[action]||(needs[action]?action:'');
+export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard',fame:'ranks'})[action]||(needs[action]?action:'');
 export const missionFeature=key=>({
  harvest:'farm',mill:'workshop',petMeal:'pets',islandJob:'pets',fishMeal:'fish',upgrade:'guns',play:'bloom',kills:'map',garden:'maze',gardens:'maze'
 })[key]||'kitchen';

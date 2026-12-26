@@ -1,15 +1,15 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {updateTimers} from './farm-controls.js?v=e5adaa8e8d1e';
-import {dishes,updateClaim} from './pet-care.js?v=e5adaa8e8d1e';
-import {serverNow} from './clock.js?v=e5adaa8e8d1e';
-import {giftIcon,writeLine} from './resources.js?v=e5adaa8e8d1e';
-import {climate,dryPots,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=e5adaa8e8d1e';
-import {lifeStatus} from './life-status.js?v=e5adaa8e8d1e';
-import {firstCrop} from './play-guide.js?v=e5adaa8e8d1e';
-import {pinned} from './garden-guide.js?v=e5adaa8e8d1e';
-import {glyph} from './scene-ui.js?v=e5adaa8e8d1e';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=e5adaa8e8d1e';
+import {updateTimers} from './farm-controls.js?v=bfee317d7e99';
+import {dishes,updateClaim} from './pet-care.js?v=bfee317d7e99';
+import {serverNow} from './clock.js?v=bfee317d7e99';
+import {giftIcon,writeLine} from './resources.js?v=bfee317d7e99';
+import {climate,dryPots,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=bfee317d7e99';
+import {lifeStatus} from './life-status.js?v=bfee317d7e99';
+import {firstCrop} from './play-guide.js?v=bfee317d7e99';
+import {pinned} from './garden-guide.js?v=bfee317d7e99';
+import {glyph} from './scene-ui.js?v=bfee317d7e99';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=bfee317d7e99';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;
@@ -149,7 +149,7 @@ export function farmClock(app){
    // The result of the last tap comes first. The badge on the tab says the rest.
    if(ui.lastPrizes!==null&&prizes>ui.lastPrizes&&ui.tab!==4){
     tone('reward');
-    if($('.farmNotice').hidden)notice(giftIcon()+'Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
+    if($('.farmNotice').hidden&&!document.querySelector('#toast')?.matches('.compact.show'))notice(giftIcon()+'Hoàn thành nhiệm vụ! Mở Nhiệm vụ để nhận thưởng.')
    }
    ui.lastPrizes=prizes;
    const counters=[ripe,ui.f.queue.filter(j=>j.ready<=now).length+Number(ui.f.press>0&&ui.f.press<=now),Number(ui.f.cargo?.ready<=now),income+[ui.f.trip,ui.f.nest,...ui.f.homes.flat()].filter(j=>j&&j.ready<=now).length+(reachesEggs(ui.f)?(ui.f.mystery?.eggs||0)+Number(giftReady(user,ui.day)):0),prizes,user.aquarium&&lifeStatus(user,now).fish?'!':0];

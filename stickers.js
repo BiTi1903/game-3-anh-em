@@ -1,7 +1,7 @@
-import {animals,animalFor,stickerProgress} from './sticker-book.js?v=e5adaa8e8d1e';
-import {animalSvg} from './sticker-art.js?v=e5adaa8e8d1e';
-import {EMOTES,reactions} from './chat.js?v=e5adaa8e8d1e';
-import {glyph} from './scene-ui.js?v=e5adaa8e8d1e';
+import {animals,animalFor,stickerProgress} from './sticker-book.js?v=bfee317d7e99';
+import {animalSvg} from './sticker-art.js?v=bfee317d7e99';
+import {EMOTES,reactions} from './chat.js?v=bfee317d7e99';
+import {glyph} from './scene-ui.js?v=bfee317d7e99';
 const faces={
  cry:['#ffe37e','#f9a02d',
   '<path d="m16 25 8 4-8 2m32-6-8 4 8 2"/><path fill="#582844" d="M22 43q10-22 20 0c0 9-20 9-20 0Z"/><path fill="#ff7985" stroke="none" d="M25 45q7-8 14 0-7 7-14 0"/>'+
@@ -40,9 +40,9 @@ export function openStickers(user,send){
  dialog.id='stickerBook';dialog.setAttribute('aria-labelledby','stickerHeading');
  const available=new Set(reactions);
  const cards=animals.map(a=>{
-  const {open,label}=stickerProgress(user,a);
+  const {open,label,detail,value,goal}=stickerProgress(user,a);
   if(open)available.add(a.key);
-  return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small></button>'
+  return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled title="'+detail+'" aria-label="'+a.name+'. '+detail+'"')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small>'+(open?'':'<progress max="'+goal+'" value="'+value+'"></progress>')+'</button>'
  });
  dialog.innerHTML='<header><b id="stickerHeading">Sticker · '+(available.size-reactions.length)+'/'+animals.length+' thú</b><button type="button" aria-label="Đóng sticker">'+glyph('close')+'</button></header>'+
   '<section><div>'+reactions.map(k=>'<button type="button" data-animal="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div><div>'+cards.join('')+'</div></section>';

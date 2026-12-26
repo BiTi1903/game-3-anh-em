@@ -1,9 +1,9 @@
 // Painted surfaces: canvas textures, cloth, labels, icons and soft shadows.
-import * as T from './three.module.min.js?v=e5adaa8e8d1e';
-import {fabricStore} from './fabric.js?v=e5adaa8e8d1e';
-import {pi} from './model-colors.js?v=e5adaa8e8d1e';
-import {satin} from './pet-look.js?v=e5adaa8e8d1e';
-import {thumb} from './food-art.js?v=e5adaa8e8d1e';
+import * as T from './three.module.min.js?v=bfee317d7e99';
+import {fabricStore} from './fabric.js?v=bfee317d7e99';
+import {pi} from './model-colors.js?v=bfee317d7e99';
+import {satin} from './pet-look.js?v=bfee317d7e99';
+import {thumb} from './food-art.js?v=bfee317d7e99';
 
 export function modelSurfaces(kit){
  const {textures,dynamicLabels,materials,cached,compact,etc2,swatchSize,redraw,mesh,geo}=kit;

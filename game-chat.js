@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=e5adaa8e8d1e';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=e5adaa8e8d1e';
-import {chatText,EMOTES,reactions} from './chat.js?v=e5adaa8e8d1e';
+import {chatFeed,fitChat} from './chat-panel.js?v=bfee317d7e99';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=bfee317d7e99';
+import {chatText,EMOTES,reactions} from './chat.js?v=bfee317d7e99';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
@@ -12,11 +12,18 @@ export const phrases={
  maze:['Lối này!','Chờ mình!','Thấy cửa rồi!'],
  kitchen:['Mình làm bánh','Mình pha trà','Xong rồi!'],
  duels:['Tới bạn!','Nước hay!','Chơi lại nhé?'],
+ guard:['Đang giữ vườn!','Màn này khó quá!','Rủ mình với!'],
  color:['Thấy rồi!','Khó quá!','Qua màn rồi!','Màu này!','Tinh mắt quá!','Thử lại nhé!']
 };
 
 // Games against the clock, where a message may cover one line and no more.
 const quick=['battle','maze','kitchen','duels','color'];
+// These and the card and pool tables run a clock too. On a phone held sideways the
+// chat opens there as one line of quick words, below the bar and clear of the turn.
+const timed=[...quick,'tableGames'];
+const sideways='(orientation:landscape) and (max-height:480px)';
+// Whose turn it is and the time left, repeated at the top of the open chat.
+const turnLine={tableGames:'.trick>strong,.poolScore',duels:'.duelSide>strong',battle:'#time',maze:'#mTime',color:'.hueTime'};
 // The first snapshot is history, even when empty. Later snapshots can arrive out of order.
 export function chatCursor(){
  let last=null,latest=0;
@@ -29,7 +36,7 @@ export function chatCursor(){
  }
 }
 
-const slots={tableGames:'.felt header,.pool header,.nsTalk',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
+const slots={tableGames:'.felt header,.pool header,.nsTalk,.gdCover:not([hidden]) .gdTalk',battle:'#hud',maze:'.mHeader',kitchen:'.panTop',duels:'.duelSide header',colorGame:'.hueBar'};
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" fill="none">'+path+'</svg>';
 export const channelArt={
  lobby:icon('<path fill="white" d="M6 18.5 3 21l.8-5A9 9 0 0 1 2 10.8C2 5.8 6 2.5 12 2.5s10 3.3 10 8.3-4 8.4-10 8.4A14 14 0 0 1 6 18.5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>'),
@@ -64,10 +71,10 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
- panel.innerHTML='<div class="gcHead"><b id="gameChatTitle">'+(offline?'Chat trên máy':'Chat chung')+'</b>'+
+ panel.innerHTML='<div class="gcHead"><b id="gameChatTitle">'+(offline?'Chat trên máy':'Chat chung')+'</b><span class="gcTurn" hidden></span>'+
   '<button type="button" class="gcMute">'+bell+'</button><button type="button" class="gcClose" aria-label="Đóng chat">'+cross+'</button></div>'+
   '<div class="gcFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
-  '<div class="gcPhrases"></div><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
+  '<div class="gcPhrases"></div><button type="button" class="gcWrite">Nhắn tin</button><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
  const pop=document.createElement('div');
  pop.id='gameChatPop';pop.hidden=true;pop.setAttribute('role','status');
  pop.innerHTML='<b></b><span></span><i hidden></i>';
@@ -110,19 +117,47 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const render=chatFeed(feed,currentRoom,m=>{close();accept(m)},older);
  const draw=force=>render(history,me,input.dataset.channel,force);
  const fit=fitChat(panel,()=>!panel.hidden,feed);
+ const line=on=>panel.classList.toggle('line',on);
+ const inLine=()=>panel.classList.contains('line');
+ let clock;
+ function turn(){
+  const text=[...document.querySelectorAll(turnLine[game]||'.gcNone')].find(el=>el.offsetWidth)?.innerText.replace(/\s+/g,' ').trim().replace(/^(.*\S)\s+(\S*\ds)$/,'$2 · $1')||'',el=$('.gcTurn');
+  if(el.textContent!==text)el.textContent=text;
+  el.hidden=!text
+ }
  function close(){
+  clearInterval(clock);
   if(panel.contains(document.activeElement))document.activeElement.blur();
   panel.hidden=true;toggle.setAttribute('aria-expanded','false')
  }
  toggle.onclick=()=>{
   if(toggle.getAttribute('aria-expanded')==='true'){tone('chatClose');close();return}
   tone('chatOpen');panel.hidden=false;pop.hidden=true;
-  markRead();fit();draw(true);
-  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
+  line(timed.includes(game)&&matchMedia(sideways).matches);
+  if(inLine()){
+   panel.style.setProperty('--gc-line',Math.round(toggle.getBoundingClientRect().bottom+4)+'px');
+   panel.style.setProperty('--gc-left',Math.round(document.querySelector('.duelSide')?.getBoundingClientRect().left||9)+'px');
+   toggle.setAttribute('aria-expanded','true');return
+  }
+  expand()
  };
+ function expand(){
+  line(false);markRead();fit();draw(true);
+  turn();clearInterval(clock);clock=setInterval(turn,500);
+  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
+ }
+ $('.gcWrite').onclick=()=>{expand();input.focus({preventScroll:true})};
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]'))close()
+  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]')){
+   close();
+   if(!timed.includes(game))return;
+   // The touch that puts the chat away must not also shoot, place or play.
+   e.preventDefault();e.stopPropagation();
+   const swallow=event=>{event.preventDefault();event.stopPropagation()};
+   window.addEventListener('click',swallow,{capture:true,once:true});
+   window.addEventListener('pointerup',()=>setTimeout(()=>window.removeEventListener('click',swallow,true),60),{capture:true,once:true})
+  }
  },true);
  document.addEventListener('click',e=>{
   if(!panel.hidden&&e.target.closest('[data-farm=back],[data-farm=exit],[data-reef=exit]')){
@@ -166,12 +201,16 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   const root=farm||roots.find(el=>!el.hidden);
   const reef=root?.querySelector('.lagoon');
   const bar=farm?root.querySelector('header'):reef?reef.querySelector('header'):root?.querySelector(slots[root.id]);
-  const nest=root?.querySelector(':scope>.nest');
+  const nest=root?.querySelector(':scope>.nest'),guard=root?.querySelector(':scope>.guard');
   // The home swaps its first page for the rooms inside its own frame.
   if(nest)observer.observe(nest,{childList:true});
+  // Vườn Hộ Vệ keeps its chat in the pause window.
+  if(guard)observer.observe(guard,{childList:true});
+  const rest=guard?.querySelector('.gdCover');
+  if(rest)observer.observe(rest,{attributes:true,attributeFilter:['hidden'],childList:true});
   // Đảo Mây and Đảo Pet are pages of one window, which marks the open one.
   if(farm)observer.observe(farm,{attributes:true,attributeFilter:['class']});
-  const next=bar?(farm?'farm':reef?'reef':nest?'nest':root.querySelector('.colorStage')?'color':root.id):'';
+  const next=bar?(farm?'farm':reef?'reef':nest?'nest':guard?'guard':root.querySelector('.colorStage')?'color':root.id):'';
   // A modal dialog makes all siblings inert. Keep one feed and input,
   // moving them into its top layer while this map is active.
   const host=farm?modal:document.body;
@@ -204,7 +243,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  attach();
  return {
   active:()=>!!game,
-  open:()=>!panel.hidden,
+  // One line of quick words shows no messages, so they stay unread.
+  open:()=>!panel.hidden&&!inLine(),
   notify,
   update(messages,self,unread,fresh,channel){
    if(switchDraft(input,drafts,channel)){pop.hidden=true;feed.replaceChildren()}
@@ -216,8 +256,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
     toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
-   const count=unread[key],badge=toggle.querySelector('i'),open=!panel.hidden;
-   toggle.setAttribute('aria-expanded',String(open));
+   const count=unread[key],badge=toggle.querySelector('i'),shown=!panel.hidden,open=shown&&!inLine();
+   toggle.setAttribute('aria-expanded',String(shown));
    badge.hidden=!count||open;
    badge.textContent=count>9?'9+':String(count);
    if(!panel.hidden)draw(fresh.some(m=>m.from===me));

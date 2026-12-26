@@ -1,28 +1,28 @@
 // The page of one pet: feeding, play, skills and looks.
-import {money} from './format.js?v=e5adaa8e8d1e';
-import {button,span,timer} from './farm-controls.js?v=e5adaa8e8d1e';
-import {bondGoal,careTab} from './pet-care.js?v=e5adaa8e8d1e';
-import {amount as resource,withIcons} from './resources.js?v=e5adaa8e8d1e';
-import {cropTag} from './legend.js?v=e5adaa8e8d1e';
-import {versus} from './versus.js?v=e5adaa8e8d1e';
-import {hatchEgg} from './hatch-egg.js?v=e5adaa8e8d1e';
-import {eggName} from './discoveries.js?v=e5adaa8e8d1e';
+import {money} from './format.js?v=bfee317d7e99';
+import {button,span,timer} from './farm-controls.js?v=bfee317d7e99';
+import {bondGoal,careTab} from './pet-care.js?v=bfee317d7e99';
+import {amount as resource,withIcons} from './resources.js?v=bfee317d7e99';
+import {cropTag} from './legend.js?v=bfee317d7e99';
+import {versus} from './versus.js?v=bfee317d7e99';
+import {hatchEgg} from './hatch-egg.js?v=bfee317d7e99';
+import {eggName} from './discoveries.js?v=bfee317d7e99';
 import {
  abilities,awakenCost,awakenCrops,away,bondStep,canGild,crops,eggs,enough,friendship,gilding,habitats,homeFor,levels,masteryNames,parentsNeeded,
  perkMinutes,perks,petUpgrade,points,specialtyBonus,tend,work
-} from './farm.js?v=e5adaa8e8d1e';
-import {companionPath} from './companion.js?v=e5adaa8e8d1e';
-import {species} from './aquarium.js?v=e5adaa8e8d1e';
-import {trialProgress} from './pet-trials.js?v=e5adaa8e8d1e';
-import {petName} from './garden-guide.js?v=e5adaa8e8d1e';
-import {characters,outings,personality} from './island-games.js?v=e5adaa8e8d1e';
-import {glyph} from './scene-ui.js?v=e5adaa8e8d1e';
-import {aura,farmIcon} from './farm-art.js?v=e5adaa8e8d1e';
-import {evolution} from './player.js?v=e5adaa8e8d1e';
-import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=e5adaa8e8d1e';
-import {petFrame,petLine} from './pets.js?v=e5adaa8e8d1e';
-import {stage} from './doll.js?v=e5adaa8e8d1e';
-import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=e5adaa8e8d1e';
+} from './farm.js?v=bfee317d7e99';
+import {companionPath} from './companion.js?v=bfee317d7e99';
+import {species} from './aquarium.js?v=bfee317d7e99';
+import {trialProgress} from './pet-trials.js?v=bfee317d7e99';
+import {petName} from './garden-guide.js?v=bfee317d7e99';
+import {characters,outings,personality} from './island-games.js?v=bfee317d7e99';
+import {glyph} from './scene-ui.js?v=bfee317d7e99';
+import {aura,farmIcon} from './farm-art.js?v=bfee317d7e99';
+import {evolution} from './player.js?v=bfee317d7e99';
+import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=bfee317d7e99';
+import {petFrame,petLine} from './pets.js?v=bfee317d7e99';
+import {stage} from './doll.js?v=bfee317d7e99';
+import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=bfee317d7e99';
 
 export function farmPet(app){
  const {ui,user,$,page,popup,canvas,refresh,tone,names,idle,simple,owned,levelOf,byGrade,hasTrip,notice,dialog,needs,eggInfo,portrait,incubate,visibleSpecies}=app;
@@ -75,8 +75,10 @@ export function farmPet(app){
   const rank=shown===10?'✦ Thức tỉnh':'Cấp '+(shown+1);
   const skShown=petSkill(k,Math.min(shown+1,10),shown===10);
   const look=g=>'<button data-farm="preview" data-index="'+g+'" aria-pressed="'+(shown===g)+'" aria-label="Xem ngoại hình '+(g===10?'thức tỉnh':'cấp '+(g+1))+'">'+(g===10?'✦':g+1)+'</button>';
-  // The stage only turns pages. The words live on the sheet below it.
-  $('.petInfo').innerHTML='<button data-farm="prev" data-index="0" aria-label="Pet trước">'+glyph('back')+'</button><div class="evoCaption">'+(level&&shown!==real?'Xem thử · '+rank+' · '+gift(k,shown).name:'')+'</div>'+
+  const roles=!level?'':button('helper',away(ui.f,k)||(ui.id===k?'Đang chăm vườn':'Chọn chăm vườn'),k,ui.id===k||!idle(k))+'<button data-farm="equip" data-index="'+k+'" aria-pressed="'+(user.look[32]===k)+'">'+(user.look[32]===k?'Đang đi cùng':'Đi cùng ở sảnh')+'</button>';
+  // The stage only turns pages. The words live on the sheet below it. A phone held
+  // sideways keeps the two choices here, where no scrolling hides them.
+  $('.petInfo').innerHTML='<button data-farm="prev" data-index="0" aria-label="Pet trước">'+glyph('back')+'</button><div class="evoCaption">'+(level&&shown!==real?'Xem thử · '+rank+' · '+gift(k,shown).name:'')+'</div>'+(level&&shown===real?'<div class="petQuick">'+roles+'</div>':'')+
    '<button data-farm="next" data-index="0" aria-label="Pet tiếp theo">'+glyph('next')+'</button>';
   const eggConds=!level?('<div class="condList">'+
    (e.need?condRow('Điểm vườn '+points(Math.min(ui.f.harvests,e.need))+'/'+points(e.need),ui.f.harvests>=e.need,button('tab','Vườn ›',0)):'')+
@@ -92,8 +94,8 @@ export function farmPet(app){
   const parts=list=>list.filter(Boolean).map(part=>'<section class="petPart">'+part+'</section>').join('');
   const access=level?parts([
    careTab(ui.f,k,{level,name:names[k],asking:ui.asking}),
-   level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'')+'</div>',
-   '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools">'+button('helper',away(ui.f,k)||(ui.id===k?'Đang chăm vườn':'Chọn chăm vườn'),k,ui.id===k||!idle(k))+'<button data-farm="equip" data-index="'+k+'" aria-pressed="'+(user.look[32]===k)+'">'+(user.look[32]===k?'Đang đi cùng':'Đi cùng ở sảnh')+'</button></div>'+
+   level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"')+'</div>',
+   '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools petRole">'+roles+'</div>'+
    '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div>']):
    parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))]);
   const nextMilestone=level<start?start:level<peak?peak:10;

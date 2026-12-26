@@ -1,17 +1,17 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=e5adaa8e8d1e';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=e5adaa8e8d1e';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=e5adaa8e8d1e';
-import {guardPay as pay} from './guard-pay.js?v=e5adaa8e8d1e';
-import {guardArt,foePicture,plantPictures,worldPicture} from './guard-art.js?v=e5adaa8e8d1e';
-import {gardenMap,meadow,roads} from './guard-map.js?v=e5adaa8e8d1e';
-import {lands} from './guard-scene.js?v=e5adaa8e8d1e';
-import {petGrades,petSkill} from './pet-traits.js?v=e5adaa8e8d1e';
-import {petData} from './guard-pets.js?v=e5adaa8e8d1e';
-import {advanceTasks} from './growth.js?v=e5adaa8e8d1e';
-import {gameDate} from './clock.js?v=e5adaa8e8d1e';
-import {produce} from './planters.js?v=e5adaa8e8d1e';
-import {preset} from './preferences.js?v=e5adaa8e8d1e';
-import {money} from './format.js?v=e5adaa8e8d1e';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=bfee317d7e99';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=bfee317d7e99';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=bfee317d7e99';
+import {guardPay as pay} from './guard-pay.js?v=bfee317d7e99';
+import {guardArt,foePicture,plantPictures,worldPicture} from './guard-art.js?v=bfee317d7e99';
+import {gardenMap,meadow,roads} from './guard-map.js?v=bfee317d7e99';
+import {lands} from './guard-scene.js?v=bfee317d7e99';
+import {petGrades,petSkill} from './pet-traits.js?v=bfee317d7e99';
+import {petData} from './guard-pets.js?v=bfee317d7e99';
+import {advanceTasks} from './growth.js?v=bfee317d7e99';
+import {gameDate} from './clock.js?v=bfee317d7e99';
+import {produce} from './planters.js?v=bfee317d7e99';
+import {preset} from './preferences.js?v=bfee317d7e99';
+import {money} from './format.js?v=bfee317d7e99';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -575,7 +575,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   function pause(){
    if(g.state!=='playing')return;
    g.state='paused';
-   curtain('<h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
+   curtain('<div class="gdTalk"></div><h2>Tạm dừng</h2><p>'+(g.mode==='endless'?'Nghỉ ở đợt '+Math.max(1,g.wave)+'. Rời vườn sẽ kết thúc lượt và ghi kỷ lục.':g.mode==='trek'?'Rời vườn sẽ kết thúc chuyến Viễn chinh. Phần thưởng các chặng đã qua vẫn giữ.':'Vườn vẫn giữ nguyên khi bạn nghỉ.')+'</p><button data-do="resume" class="gdGo">Chơi tiếp</button>'+(g.mode==='trek'?'':'<button data-do="again">Chơi lại từ đầu</button>')+'<button data-do="quit">Rời vườn</button>')
   }
   // Something new gets a word before the match: a garden or a way to
   // play. New foes are shown earlier, while the team is chosen.

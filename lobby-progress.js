@@ -1,14 +1,15 @@
 // What the player has reached: tasks, levels, the doors that open and the save after each change.
-import {discoveryLevel} from './discoveries.js?v=e5adaa8e8d1e';
-import {site} from './site.js?v=e5adaa8e8d1e';
-import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=e5adaa8e8d1e';
-import {evolution} from './player.js?v=e5adaa8e8d1e';
-import {symbol} from './symbols.js?v=e5adaa8e8d1e';
-import {newItems,showPrizes,unlocked} from './unlocks.js?v=e5adaa8e8d1e';
-import {gameDate} from './clock.js?v=e5adaa8e8d1e';
-import {levelOf} from './experience.js?v=e5adaa8e8d1e';
-import {offline} from './profile.js?v=e5adaa8e8d1e';
-import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=e5adaa8e8d1e';
+import {discoveryLevel} from './discoveries.js?v=bfee317d7e99';
+import {site} from './site.js?v=bfee317d7e99';
+import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=bfee317d7e99';
+import {evolution} from './player.js?v=bfee317d7e99';
+import {symbol} from './symbols.js?v=bfee317d7e99';
+import {newItems,showPrizes,unlocked} from './unlocks.js?v=bfee317d7e99';
+import {gameDate} from './clock.js?v=bfee317d7e99';
+import {levelOf} from './experience.js?v=bfee317d7e99';
+import {offline} from './profile.js?v=bfee317d7e99';
+import {doorNeed} from './door-needs.js?v=bfee317d7e99';
+import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=bfee317d7e99';
 
 export function lobbyProgress(app){
  const {ui,user,$,closed,toast,tone,cloud,openMode}=app;
@@ -29,16 +30,18 @@ export function lobbyProgress(app){
   if(level>ui.shownLevel){
    const doors=paced(user)?opensBetween(ui.shownLevel,level):[];
    ui.newDoors.push(...doors);ui.shownLevel=level;tone('unlock');
-   news='★ Lên cấp '+level+(doors.length?' · Mở '+doors.map(k=>featureNames[k]).join(', '):waitingGifts(user).length?' · Có quà chờ nhận':'')
+   news='★ Lên cấp '+level+(doors.length?' · Mở '+byReady(doors).map(k=>featureNames[k]).join(', '):waitingGifts(user).length?' · Có quà chờ nhận':'')
   }
   drawJourney();
   return news
  }
+ // What can be played now comes first, a door that waits for something else last.
+ const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a)-!!doorNeed(user,b));
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
   drawGreenhouse();drawNest();
-  $('#fameDoor').hidden=offline||!isOpen(user,'ranks')||site.closed.includes('fame');
+  $('#fameDoor').hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame');
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
@@ -48,7 +51,7 @@ export function lobbyProgress(app){
   const door=$('#greenhouse');
   door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
   if(door.hidden)return;
-  const {doorSign}=await import('./guard-door.js?v=e5adaa8e8d1e'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  const {doorSign}=await import('./guard-door.js?v=bfee317d7e99'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
   door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
@@ -69,16 +72,20 @@ export function lobbyProgress(app){
  function showDoors(){
   // Skip a door the player already walked through on the way home.
   const seen=k=>goals.some(g=>g.feature===k&&user.journey.done.includes(g.id));
-  const doors=ui.newDoors.filter(k=>!seen(k));ui.newDoors=[];
+  const doors=byReady(ui.newDoors.filter(k=>!seen(k)));ui.newDoors=[];
   if(!doors.length)return;
   const d=document.createElement('dialog');
   d.id='prizes';d.className='newDoors';d.setAttribute('aria-labelledby','doorTitle');
-  d.innerHTML='<div class="prizeHeader"><h2 id="doorTitle">Lên cấp '+ui.shownLevel+'!</h2><p>Vừa mở '+doors.length+' tính năng</p></div><div class="prizeList">'+
-   doors.map(k=>'<div><div><b>'+featureNames[k]+'</b><small>'+doorNotes[k]+'</small></div></div>').join('')+
-   '</div><button class="yellow" value="go">Đến '+featureNames[doors[0]]+' '+symbol('next')+'</button><button class="light" value="">Để sau</button>';
+  const needs=doors.map(k=>doorNeed(user,k)),ready=needs.filter(need=>!need).length,wait=doors.length-ready;
+  const count=ready?'Chơi được ngay '+ready+' tính năng'+(wait?' · '+wait+' mục cần thêm một bước':''):'Thêm một bước nữa là dùng được';
+  // Every door has its own button. One that still waits says what is missing.
+  d.innerHTML='<div class="prizeHeader"><h2 id="doorTitle">Lên cấp '+ui.shownLevel+'!</h2><p>'+count+'</p></div><div class="prizeList">'+
+   doors.map((k,i)=>'<div'+(needs[i]?' class="waiting"':'')+'><div><b>'+featureNames[k]+'</b><small>'+(needs[i]||doorNotes[k])+'</small></div>'+
+    '<button class="'+(needs[i]||i?'light':'yellow')+'" value="'+k+'" aria-label="'+(needs[i]?'Xem cách mở ':'Đến ')+featureNames[k]+'">'+(needs[i]?'Cách mở':'Đến')+' '+symbol('next')+'</button></div>').join('')+
+   '</div><button class="light" value="">Để sau</button>';
   document.body.append(d);
   d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};
-  d.onclose=()=>{d.remove();if(d.returnValue)goDoor(doors[0])};
+  d.onclose=()=>{d.remove();if(d.returnValue)goDoor(d.returnValue)};
   tone('unlock');d.showModal();d.querySelector('button').focus({preventScroll:true})
  }
  // `goal`: the one that sent the player there. It may be done at another spot.
@@ -112,7 +119,7 @@ export function lobbyProgress(app){
   user.look[51]=evolution(user);return cloud.save(wait)
  }
  function openBook(source){
-  openMode(()=>import('./tour.js?v=e5adaa8e8d1e'),m=>{
+  openMode(()=>import('./tour.js?v=bfee317d7e99'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    ui.shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{

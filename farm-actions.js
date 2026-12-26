@@ -1,23 +1,23 @@
 // Every action that changes the save, and what the player sees and hears after it.
-import {span} from './farm-controls.js?v=e5adaa8e8d1e';
-import {foodGain,shardReward} from './pet-care.js?v=e5adaa8e8d1e';
-import {houseShare} from './home-goal.js?v=e5adaa8e8d1e';
-import {serverNow} from './clock.js?v=e5adaa8e8d1e';
-import {withIcons} from './resources.js?v=e5adaa8e8d1e';
-import {eggName,portraitPosition} from './discoveries.js?v=e5adaa8e8d1e';
+import {span} from './farm-controls.js?v=bfee317d7e99';
+import {foodGain,shardReward} from './pet-care.js?v=bfee317d7e99';
+import {houseShare} from './home-goal.js?v=bfee317d7e99';
+import {serverNow} from './clock.js?v=bfee317d7e99';
+import {withIcons} from './resources.js?v=bfee317d7e99';
+import {eggName,portraitPosition} from './discoveries.js?v=bfee317d7e99';
 import {
  abilities,capacity,claimAll,crops,eggs,feedPets,floorSeeds,gates,habitats,harvestPlan,homeFor,islandStatus,larder,levels,lodging,mastery,millAll,oven,
  perkMinutes,perks,petLevel,petMeal,petWork,points,pointsText,pressSeconds,quickHarvestMin,recipes,seedCost,stored,sweep,tend,terraces,tiers,visitor,
  waterAll,workIsland
-} from './farm.js?v=e5adaa8e8d1e';
-import {islandNews,spell} from './pet-glossary.js?v=e5adaa8e8d1e';
-import {exp} from './experience.js?v=e5adaa8e8d1e';
-import {paced} from './journey.js?v=e5adaa8e8d1e';
-import {rewardTap} from './scene-ui.js?v=e5adaa8e8d1e';
-import {art,farmIcon} from './farm-art.js?v=e5adaa8e8d1e';
-import {evolution} from './player.js?v=e5adaa8e8d1e';
-import {traits} from './pet-traits.js?v=e5adaa8e8d1e';
-import {heroExp,specialty} from './farm-shared.js?v=e5adaa8e8d1e';
+} from './farm.js?v=bfee317d7e99';
+import {islandNews,spell} from './pet-glossary.js?v=bfee317d7e99';
+import {exp} from './experience.js?v=bfee317d7e99';
+import {paced} from './journey.js?v=bfee317d7e99';
+import {rewardTap} from './scene-ui.js?v=bfee317d7e99';
+import {art,farmIcon} from './farm-art.js?v=bfee317d7e99';
+import {evolution} from './player.js?v=bfee317d7e99';
+import {traits} from './pet-traits.js?v=bfee317d7e99';
+import {heroExp,specialty} from './farm-shared.js?v=bfee317d7e99';
 
 export function farmActions(app){
  const {
@@ -201,7 +201,8 @@ export function farmActions(app){
    if(before.harvests<gates.crate&&ui.f.harvests>=gates.crate&&open('cargo'))opened.push('Tàu mây · Gửi hàng lấy ngọc cá');
    if(before.harvests<gates.terrace&&ui.f.harvests>=gates.terrace)opened.push('Nâng cấp tầng');
    if(opened.length)reward('Vừa mở khóa',opened.join(' · '),farmIcon(0));
-   else notice('Đã hái '+(ui.f.log.harvests-(before.log.day===ui.f.log.day?before.log.harvests:0))+' ô · +'+points(ui.f.harvests-before.harvests)+' điểm vườn')
+   // The news of a new level already stands on top, and one line at a time is enough.
+   else if(!document.querySelector('#toast')?.matches('.compact.show'))notice('Đã hái '+(ui.f.log.harvests-(before.log.day===ui.f.log.day?before.log.harvests:0))+' ô · +'+points(ui.f.harvests-before.harvests)+' điểm vườn')
   }
  }
  return {batches,runBatch,execute};

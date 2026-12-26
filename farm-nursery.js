@@ -1,22 +1,22 @@
 // Eggs, the pet book and expeditions.
-import {button,span,timer} from './farm-controls.js?v=e5adaa8e8d1e';
-import {holdNote,hungerTag} from './pet-care.js?v=e5adaa8e8d1e';
-import {serverNow} from './clock.js?v=e5adaa8e8d1e';
-import {amount as resource} from './resources.js?v=e5adaa8e8d1e';
-import {hatchEgg} from './hatch-egg.js?v=e5adaa8e8d1e';
-import {eggName} from './discoveries.js?v=e5adaa8e8d1e';
+import {button,span,timer} from './farm-controls.js?v=bfee317d7e99';
+import {holdNote,hungerTag} from './pet-care.js?v=bfee317d7e99';
+import {serverNow} from './clock.js?v=bfee317d7e99';
+import {amount as resource} from './resources.js?v=bfee317d7e99';
+import {hatchEgg} from './hatch-egg.js?v=bfee317d7e99';
+import {eggName} from './discoveries.js?v=bfee317d7e99';
 import {
  away,canBreed,crops,eggs,habitats,homeFor,levels,mastery,mealGain,parentsNeeded,petHunger,petPace,petStage,points,pointsText,routes,routeSeconds,
  routeStars,shiftFor,tend
-} from './farm.js?v=e5adaa8e8d1e';
-import {trialProgress} from './pet-trials.js?v=e5adaa8e8d1e';
-import {glyph,rewardTap} from './scene-ui.js?v=e5adaa8e8d1e';
-import {landmark} from './orchard.js?v=e5adaa8e8d1e';
-import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=e5adaa8e8d1e';
-import {mystery,reachesEggs} from './mystery-egg.js?v=e5adaa8e8d1e';
-import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=e5adaa8e8d1e';
-import {confirmPurchase} from './purchase.js?v=e5adaa8e8d1e';
-import {cloudEgg,icon} from './farm-shared.js?v=e5adaa8e8d1e';
+} from './farm.js?v=bfee317d7e99';
+import {trialProgress} from './pet-trials.js?v=bfee317d7e99';
+import {glyph,rewardTap} from './scene-ui.js?v=bfee317d7e99';
+import {landmark} from './orchard.js?v=bfee317d7e99';
+import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=bfee317d7e99';
+import {mystery,reachesEggs} from './mystery-egg.js?v=bfee317d7e99';
+import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=bfee317d7e99';
+import {confirmPurchase} from './purchase.js?v=bfee317d7e99';
+import {cloudEgg,icon} from './farm-shared.js?v=bfee317d7e99';
 
 export function farmNursery(app){
  const {
@@ -85,7 +85,7 @@ export function farmNursery(app){
   const found=ui.petFilter?'<p class="filterNote" role="status"><b>'+petFilters[ui.petFilter][0]+' · '+list.length+' bé</b>'+button('petFilter','Bỏ lọc '+glyph('close'))+'</p>':'';
   const groups=habitats.map(({name,pets},i)=>[name,list.filter(k=>homeFor(k)===i),pets.filter(owned).length,pets.length])
    .filter(([,here])=>here.length).map(([name,here,got,all])=>'<h3 class="petLand">'+name+'<small>'+(ui.petFilter?here.length+' kết quả':got+'/'+all+' bé')+'</small></h3><div class="speciesGrid">'+here.map(card).join('')+'</div>').join('');
-  return '<div class="filterHead">'+bar+found+'</div>'+(groups||'<p>'+['','Không có bé nào đang đói.','Các bé đều đang bận.','Chưa có quà nào chờ nhận.','Chưa có bé nào sắp lên cấp.'][ui.petFilter]+'</p>')
+  return '<div class="petBook"><div class="filterHead">'+bar+found+'</div><div class="petLands">'+(groups||'<p>'+['','Không có bé nào đang đói.','Các bé đều đang bận.','Chưa có quà nào chờ nhận.','Chưa có bé nào sắp lên cấp.'][ui.petFilter]+'</p>')+'</div></div>'
  }
  function expedition(){
   const trip=ui.f.trip,list=trip?[trip.id]:visibleSpecies();
