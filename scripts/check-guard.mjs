@@ -162,6 +162,30 @@ for(const [name,viewport] of Object.entries({portrait:{width:390,height:844},sma
   await p.waitForSelector('.gdMap');await back();await p.waitForSelector('.guard',{state:'detached'});assert.ok(await p.locator('#greenhouse').isVisible())
  });
 
+test('The map turns to the next garden by a swipe and shows one that is still shut',async t=>{
+ const p=await open(t,{width:390,height:844},{guard:{...veteran.guard,wins:Array(7).fill(3)}});
+ const name=()=>p.locator('.gdPlate b').innerText(),swipe=async dx=>{
+  const {x,y,width,height}=await p.locator('.gdMap').boundingBox();
+  await p.evaluate(([x,y,dx])=>{
+   const map=document.querySelector('.gdMap'),send=(type,cx)=>map.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,pointerType:'touch',clientX:cx,clientY:y}));
+   send('pointerdown',x);send('pointerup',x+dx)
+  },[x+width/2,y+height/2,dx])
+ };
+ assert.equal(await name(),'Đồng Cỏ');
+ // The helper marks the level to play, and each stop of the road stays clear of the next.
+ assert.equal(await p.locator('.gdNode.next u').count(),1);
+ assert.deepEqual(await p.locator('.gdNode').evaluateAll(l=>{
+  const at=l.map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width/2]});
+  return at.flatMap((a,i)=>at.slice(i+1).filter(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<a[2]+b[2]).map(()=>i))
+ }),[]);
+ await swipe(-120);assert.equal(await name(),'Đồi Hoa Đào');
+ assert.equal(await p.locator('.gdNode:enabled').count(),0);assert.match(await p.innerText('.gdPlate span'),/1-10/);
+ // The big button still leads to the level that is next.
+ assert.match(await p.innerText('.gdPlay'),/1-8/);
+ await swipe(20);assert.equal(await name(),'Đồi Hoa Đào');
+ await swipe(120);await swipe(120);assert.equal(await name(),'Đồng Cỏ')
+});
+
 test('Every way to play starts, takes a touch and stops without an error',async t=>{
  const p=await open(t,{width:390,height:844},{guard:{...veteran.guard,wins:Array(80).fill(3)}});
  const back=()=>p.evaluate(()=>window.anh3Back());
