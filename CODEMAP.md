@@ -63,7 +63,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 
 ### [Sảnh](docs/modules/lobby.md)
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
-`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css`, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `mailbox.js`, `main.js`, `mobile.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`
+`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css` ~300, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `mailbox.js`, `main.js`, `mobile.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`
 
 ### [Trò chơi nhỏ](docs/modules/minigames.md)
 Đấu súng, Bom Hoa, Mê cung, Caro, Tiến lên, Bida và Tìm màu.

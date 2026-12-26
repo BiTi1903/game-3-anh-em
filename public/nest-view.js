@@ -16,7 +16,7 @@ import {picture} from './nest-guide-art.js';
 import {hasTint,hasWood} from './nest-models.js';
 import {petNames} from './pet-names.js';
 import {places} from './places.js';
-import {money,brief as short,decimal} from './format.js';
+import {money,decimal} from './format.js';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -58,10 +58,8 @@ const paths={
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
 export {money};
 export const gold=n=>amount(n);
-// A long sum gets a short form for narrow screens.
-const brieflyOf=(n,kind)=>n<1e6?amount(n,kind):'<span class="nsGold'+(kind==='gem'?' nsGem':'')+'">'+ic(kind)+'<span class="long">'+money(n)+'</span><span class="brief">'+short(n)+'</span></span>';
 // What the player has to spend. It opens the page that says how to earn more.
-export const purse=({coins,gems=0})=>'<button class="nsChip nsPurse" data-do="purse" aria-label="'+money(coins)+' vàng và '+money(gems)+' kim cương. Xem cách có thêm">'+brieflyOf(coins,'coin')+brieflyOf(gems,'gem')+'</button>';
+export const purse=({coins,gems=0})=>'<button class="nsChip nsPurse" data-do="purse" aria-label="'+money(coins)+' vàng và '+money(gems)+' kim cương. Xem cách có thêm">'+amount(coins)+amount(gems,'gem')+'</button>';
 const starRow=(n,of=3)=>'<span class="nsStars" role="img" aria-label="'+n+' trên '+of+' sao">'+Array.from({length:of},(_,i)=>'<i class="'+(i<n?'on':'')+'">'+icon('star')+'</i>').join('')+'</span>';
 export {starRow};
 export const petFace=id=>'<i class="nsPet" style="background-position:'+(id-1)%7/.06+'% '+Math.floor((id-1)/7)/.06+'%"></i>';
