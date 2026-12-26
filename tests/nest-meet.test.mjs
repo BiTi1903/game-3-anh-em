@@ -106,3 +106,19 @@ test('Somebody next door is dressed, walks over the bridge without a jump and le
  crowd.show(false);assert.equal(world.children[0].visible,false);assert.deepEqual(crowd.guests(),[]);
  crowd.leave(b);assert.equal(world.children.length,0)
 });
+
+test('Tele resolves the current home, excludes private rooms, and shows only owned effects to people there',t=>{
+ const s=street(t),ann=s.join(a,'Ân'),bo=s.join(b),cy=s.join(c);
+ ann.say({at:b,by:[],p:stand(3)});bo.say({at:'',by:[],p:stand()});cy.say({at:null,p:stand()});
+ assert.deepEqual(s.nest.locate({me:b,ids:[a,b,c]}),{inside:[a]});
+ assert.deepEqual(s.nest.locate({me:b,target:a}),{at:'',f:0,x:3,z:0,name:'Ân'});
+ assert.deepEqual(s.nest.locate({me:c,target:a}),{at:b,f:0,x:3,z:0,name:'Ân'});
+ assert.equal(s.nest.locate({me:a,target:c}),null);
+ cy.say({at:'',by:[b],p:stand()});
+ ann.take();bo.take();cy.take();ann.say({flash:'nova'});
+ assert.deepEqual(bo.take(),[{flash:'mist',at:'',p:stand(3).slice(0,5)}]);assert.deepEqual(cy.take(),[]);
+ s.nest.locate({me:b,target:a,portals:['prism']});bo.say({flash:'prism'});bo.say({flash:'prism'});
+ assert.deepEqual(ann.take(),[{flash:'prism',at:b,p:stand().slice(0,5)}]);assert.deepEqual(cy.take(),[]);
+ ann.say({at:null});assert.equal(s.nest.locate({me:b,target:a}),null);
+ bo.readyState=2;s.nest.close(bo);assert.equal(s.nest.locate({me:a,target:b}),null)
+});

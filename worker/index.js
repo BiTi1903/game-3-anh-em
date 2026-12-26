@@ -127,14 +127,14 @@ function roomState(row,me,token,inputsOnly,knownRoster){
   track.group.some(a=>a.id===me&&a.stamp===self.photo.stamp)?{...track,now:Date.now()}:undefined;
  return {code:row.code,me,token,shot,settlement:!!self?.payout,frameDelta:true,roomChat:true,...(inputSync?{inputSync,inputsOnly}:{}),arena:row.arena,round:row.round,phase:row.phase,players,race:track?.duel?{seats:track.seats||2,map:track.map,start:track.start,winner:track.winner,ms:track.ms,now:Date.now()}:null,frame:!track&&me&&row.frame?expandFrame(row,knownRoster):null};
 }
-export async function room(req,db){
+export async function room(req,db,arenas){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
  let d;try{const body=await req.text();if(body.length>40000)return error('Dữ liệu quá lớn.');d=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
  if(!d||typeof d!=='object')return error('Lỗi dữ liệu.');
  if(d.op==='capabilities')return answer({protocol:2,roomChat:true,aimPitch:true,frameDelta:true,kitchenSync:!!db.storage?.saveKitchen||typeof db.batch==='function'});
  if(d.op==='pantry')return kitchenRoom(req,db,d);
  if(d.op==='roomChat')return roomChat(req,db,d);
- if(d.op==='plaza')return plazaRoom(req,db,d);
+ if(d.op==='plaza')return plazaRoom(req,db,d,arenas);
  if(d.op==='create'||d.op==='join'){
   const id=await sessionId(req,db);
   if(!id)return error('Hãy nhập mã chơi trước khi vào phòng.',401);
@@ -388,7 +388,7 @@ async function serve(request,env){
   if(url.pathname==='/api/duel'){try{return await duelApi(request,env.DB)}catch{return error('Chưa kết nối được bảng đấu.',503)}}
   if(url.pathname==='/api/profile'){try{return await profile(request,env.DB,request.headers.get('cf-connecting-ip')||'local',env.D1_FRESH===true)}catch{return error('Chưa kết nối được kho lưu game.',503)}}
   if(url.pathname==='/api/room'){
-   try{return await room(request,env.DB)}catch{return error('Chưa kết nối được phòng. Vui lòng thử lại.',503)}
+   try{return await room(request,env.DB,env.ARENAS)}catch{return error('Chưa kết nối được phòng. Vui lòng thử lại.',503)}
   }
   return typeof asset==='function'?asset(url.pathname):new Response(null,{status:404});
 }

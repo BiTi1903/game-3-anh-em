@@ -18,6 +18,7 @@ import {nestTouch} from './nest-touch.js';
 import {nestSheets} from './nest-sheets.js';
 import {nestRooms} from './nest-rooms.js';
 import {nestVisits} from './nest-visits.js';
+import {nestPortals} from './nest-portals.js';
 import {nestMeet} from './nest-meet.js';
 import {nestTaps} from './nest-taps.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
@@ -25,7 +26,7 @@ import {nestTaps} from './nest-taps.js';
 
 // The collection a player was looking at when they left for another island.
 let comeBack='';
-export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,session,door}){
+export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,session,door,spot}){
  const box=document.createElement('div');
  box.className='nest';
  root.replaceChildren(box);
@@ -65,10 +66,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
  const app={
-  user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,scope,touched,paints,drafts,comeBackTo,
+  user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,loose,isShelf,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestMeet,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){
@@ -91,11 +92,13 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  if(ui.state){
   const id=comeBack;comeBack='';
   app.moveIn(door||cover(),()=>{
+   if(spot?.tele)return;
    app.teach('home');
    // Back from another island: open the collection the player came from.
    if(id&&!ui.guide.on&&ladders(ui.state,user).some(l=>l.set.id===id)){app.setMode('deco');ui.tab='bau';app.drawer();app.showSet(id)}
   })
  }else{
+  if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');
   box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
   if(door)painted().then(()=>door.take(null).done())
  }

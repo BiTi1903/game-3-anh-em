@@ -5,6 +5,7 @@
 Đối chiếu tới commit `05ef46c`.
 
 ## Luồng chính
+- Trong Bạn bè, nút Tele mở Tổ Ấm qua `openSide` với `spot.tele` là mã công khai. Giữ màn tải cho đến khi biết điểm đến. Nút Ghé thăm vẫn mở vườn.
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Khi sảnh báo `mailStamp` mới, gọi `mailBadge` để cập nhật chấm đỏ và dải chữ, kể cả trong trận. Đọc thư, mở lại game hoặc có mạng trở lại cũng làm mới. Mốc 90 giây chỉ dùng để kiểm tra lại khi không có tin mới. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
 - `#mailRibbon` nhận riêng thông báo từ `mailBadge`. Gắn trực tiếp vào trang để chạy liên tục khi chuyển màn, vào trận, mở chat hay hộp thoại. Lớp nổi dùng `popover=manual` và `pointer-events:none`, không có nút hay cửa sổ đọc. Xoay máy giữ tiến độ. Khi giảm chuyển động, từng đoạn chữ lần lượt hiện ra.

@@ -7,7 +7,7 @@ import {canCast} from './nest-spells.js';
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
 // How a vehicle sounds when it sets off and when its horn is pressed.
-const setsOff={helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
+const setsOff={auroragt:'fx:dash',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
 const calls={police:'o.siren',firetruck:'o.siren',icecream:'o.icecream',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',foodcart:'fx:serve',ebike:'o.bike'};
 const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
 export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';

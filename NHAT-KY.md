@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tele, góc nhìn, xe và cầu Tổ Ấm (đẩy thẳng main, không qua PR)
+
+- Chat giữ nguyên vị trí và camera. Ba góc gồm tổng quát, sau lưng chỉ thu phóng và góc thứ nhất vuốt để nhìn. Chuyển công cụ trong nhà giữ giờ và thời tiết.
+- Trong danh sách bạn ở sảnh và Tổ Ấm, Tele tìm đúng nhà và tầng kể cả khi bạn đang đi thăm. Xem thử năm hiệu ứng, mua bốn mẫu bằng vàng hoặc kim cương và trang bị lại miễn phí. Máy chủ kiểm tra tiền, quyền sử dụng và người cùng nhà.
+- Thêm San Hô GT, Thủy Triều S, xe bay Cực Quang và sáu mẫu cầu, gồm đường mây và cầu vồng ngang. Mỗi bên tự chọn nửa cầu. Có thể lái xe qua và về, xe khách không được lưu vào nhà khác.
+- Đã kiểm tra lint, build GitHub Pages, 135 kiểm thử liên quan và Chromium dọc, ngang. Đã thử Worker cục bộ với D1 riêng và ba kết nối WebSocket. Chưa thử trên điện thoại Android thật hoặc nhiều máy qua mạng công cộng.
+
 ## 26/12/2026 · Chọn người nhận, hiện tin mới khi đang chơi (đẩy thẳng main, không qua PR)
 
 - Thư & thông báo hiện danh sách người nhận ngay, có tìm kiếm, xem thêm, chọn và đổi theo mã hồ sơ. Giữ loại tin sau khi gửi, luôn yêu cầu chọn lại người nhận.

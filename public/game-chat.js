@@ -63,7 +63,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
- toggle.dataset.chat='lobby';toggle.dataset.mode='lobby';
+ toggle.dataset.chat='lobby';
  toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
@@ -251,8 +251,8 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
    history=messages;me=self;
    const inRoom=!!channel.room,key=inRoom?'room':'lobby';
    toggle.classList.toggle('inRoom',inRoom);
-   if(toggle.dataset.mode!==key){
-    toggle.dataset.mode=key;toggle.dataset.chat=key;
+   if(toggle.dataset.chat!==key){
+    toggle.dataset.chat=key;
     toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }

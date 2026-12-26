@@ -2,7 +2,7 @@
 // each shelf of the shop, one for doors and roofs, one for papers and floors,
 // the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
 // again after a model or a table row changes:
-//   node scripts/build-nest-art.mjs [shelf … | build | skins | set-<collection> …]
+//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | set-<collection> …]
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -49,6 +49,18 @@ await page.evaluate(async()=>{
    const it=items[ids[i]],box=boundsOf(model(ids[i],0)),c=box.getCenter(new T.Vector3()),r=Math.max(.2,box.getSize(new T.Vector3()).length()/2),s=stage(r,c,it.kind==='w'||it.kind==='c'?undefined:0),cam=new T.PerspectiveCamera(22,1,.02,90);
    glare(.35);s.add(body(ids[i]));cover(cam,box,it.kind==='w'?.4:.6,it.kind==='r'?.85:it.kind==='w'?.2:.42);small.render(s,cam)
   },wide(cat))
+ };
+ window.bridges=async()=>{
+  const {bridge,crossing}=await import('/nest-street.js'),{bridges}=await import('/nest-data.js');
+  const ids=Object.keys(bridges),out=document.createElement('canvas'),w=400,h=200;out.width=w*2;out.height=h*Math.ceil(ids.length/2);
+  const g=out.getContext('2d');
+  for(const [i,id] of ids.entries()){
+   const span=crossing(1,1,1,id,id),mesh=bridge(span,paint),cam=new T.PerspectiveCamera(20,1,.02,90);
+   const c=new T.Vector3((span.from+span.to)/2,id==='city'?1:.35,span.z),s=stage(6,c);
+   s.add(mesh);cam.position.copy(c).add(new T.Vector3(6,14,29));cam.lookAt(c);small.render(s,cam);
+   g.drawImage(small.domElement,0,116,464,232,i%2*w,Math.floor(i/2)*h,w,h)
+  }
+  return out.toDataURL('image/webp',.93)
  };
  window.build=()=>sheet(V.buildCells.length,i=>{
   const key=V.buildCells[i],n=Number(key.slice(1)),cam=new T.PerspectiveCamera(22,1,.02,90),door=key[0]==='o',form=door&&openings[n];
@@ -146,6 +158,7 @@ const collections=await page.evaluate(async()=>(await import('/nest-treasure.js'
 for(const cat of shelves)if(all||want.includes(cat))await save('nest-'+cat,await page.evaluate(c=>window.shelf(c),cat));
 for(const id of collections)if(all||want.includes('set-'+id))await save('nest-set-'+id,await page.evaluate(k=>window.banner(k),id));
 if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>window.finishes()));
+if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate(()=>window.bridges()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))

@@ -39,7 +39,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const S={kit:null};
 
  // ---- Camera ---------------------------------------------------------------
- // 'free' looks at the home from above, 'back' stands behind the player.
+ // 'free' looks at the home from above, 'back' follows the walk and 'first' looks out from the eyes.
  const quiet=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
  const rig=nestCamera({camera,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
   back:(p,yaw,pitch,dist)=>hero?room({home,f:hero.f,tall:w=>!!flat.floors[hero.f]?.(w),big:tallOnes()},p,yaw,pitch,dist):dist}),{eye,goal}=rig;
@@ -142,13 +142,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function dress(it){
   let b=bodies.get(it.n);
   const stars=shineOf(it.id),look=it.id+':'+it.c+':'+stars;
+  if(b&&out.now?.b===b&&out.now.kind==='ride')return b;
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
    const g=model(it.id,it.c,low?.75:1);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
    Object.assign(b.userData,{look:g.wait?'':look,it});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
-  if(out.now?.kind==='ride'&&out.now.b===b)return b;
   const {t,x,y,z}=leanOf(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.004+(it.n%7)*.0022:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);
   eachMesh(b,(m,key)=>{m.material=matOf(it,key)});for(const s of b.userData.lights)s.visible=!it.off;
   return b
@@ -316,7 +316,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  ways.fresh=()=>{walk=null;return ways()};
  // The same ground without the vehicle that is driven over it.
  let open=null;const waysPast=it=>{if(open?.n!==it.n||open.walk!==walk)open={n:it.n,walk:ways(),free:walkways({...home,items:home.items.filter(o=>o!==it)},level)};return open.free};
- const out=playground({world,bodies,herd,ground:(f,x,z)=>groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
+ const out=playground({world,bodies,herd,ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
   // The top of the house, where flying begins.
   tall:()=>storey*Math.max(1,home.floors.filter(q=>q.tiles.size).length)+.6,
   say(what){const it=out.now?.it;if(it&&plays[it.id])charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
@@ -422,6 +422,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // home is loaded with walkOn(); the pets trot behind.
  function cross(side,then){
   const n=lane.list.find(q=>q.side===side);if(!hero||!n)return false;
+  if(out.now?.kind==='ride')return out.cross(n,then);
   const ok=go(0,n.from-n.side*.5,n.z,()=>then(n));if(!ok)return false;
   hero.over=hero.then;
   hero.path.push({f:0,x:n.from,z:n.z,y:0},{f:0,x:(n.from+n.to)/2,z:n.z,y:0},{f:0,x:n.to+n.side*.9,z:n.z,y:0});
@@ -431,12 +432,24 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // The player steps off the bridge into the next home. Everything that is on
  // screen keeps its place, only the names of the places change.
  function walkOn(n,next,lv){
-  out.end();const dx=n.x,dz=n.dz;lane.clear();crowd.walkOn(n.id||'',dx,dz);
+  const ride=out.now?.kind==='ride'?out.now:null;
+  if(!ride)out.end();
+  const dx=n.x,dz=n.dz;lane.clear();crowd.walkOn(n.id||'',dx,dz);
   for(const o of [hero,goal,eye,...herd]){o.x-=dx;o.z-=dz}
   hero.path=[];hero.then=null;home=next;level=lv;
   const side=-n.side,into=ways.fresh().reach(0,hero.x-side*1.6,hero.z);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
   for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x+side*.9;p.z=hero.z-.35;p.path=into?[{f:0,x:hero.x-side*.9,z:hero.z-.5,y:0}]:[]}
-  view.f=0;api.load(next,lv)
+  view.f=0;api.load(next,lv);
+  if(ride){
+   // Carry the mesh, never insert a guest's vehicle into the new floor plan.
+   // Rejoin the original parked piece only on returning to its actual home.
+   const original=n.id===ride.origin&&next.items.find(it=>it.id===ride.it.id&&it.c===ride.it.c&&it.s===ride.it.s&&it.x===ride.was.x&&it.z===ride.was.z);
+   ride.foreign=!original;ride.it=original||{...ride.it,n:-1};ride.b.userData.it=ride.it;
+   if(original)bodies.set(original.n,ride.b);
+   world.add(ride.b);hero.path=[];hero.rest.it=ride.it;
+   ride.x-=dx;ride.z-=dz;ride.b.position.x-=dx;ride.b.position.z-=dz;
+   hero.actor.a.position.x-=dx;hero.actor.a.position.z-=dz
+  }
  }
  // Bends somebody to sit or to lie.
  function repose(actor,lie,t){
@@ -460,7 +473,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     a.rotation.set(lie?-Math.PI/2:0,hero.yaw,0,'YXZ');
     repose(actor,lie,t)
    }
-   a.visible=shown(hero.f)
+   a.visible=rig.mode!=='first'&&shown(hero.f)
   }
   for(const p of herd){
    if(p.seat){animatePet(p.rig,t*1000);continue}
@@ -498,7 +511,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  let hung=new Set();
  function clearView(){
   const next=new Set();
-  if(rig.chase&&hero)for(const b of bodies.values()){
+  if(rig.mode==='back'&&hero)for(const b of bodies.values()){
    const {it,show}=b.userData,q=items[it.id];if(!show||q.kind!=='c'||it.n===heldId||it.f!==hero.f)continue;
    const c=camera.position,s=it.s/100,dx=eye.x-c.x,dy=eye.y-c.y,dz=eye.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
    if(Math.hypot(x-dx*k,y-dy*k,z-dz*k)<Math.max(q.w,q.h)*s/2+.35)next.add(b)
@@ -524,10 +537,18 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(drive){if(fast>.35)head=drive.yaw}
   else if(pull)head=Math.atan2(pull.x,pull.z);
   else if(fast){const q=ahead(hero,1.6);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.5)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
+  if(rig.mode==='first'&&drive?.fit){
+   const a=hero.actor.a.position;
+   return {x:a.x,eyes:a.y+drive.fit*1.08,z:a.z,head,fast,yaw:drive.yaw}
+  }
   return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.f*storey)+.6}
  }
 
- const behindNow=()=>{const on=cam==='back'&&follow;if(on!==rig.chase)rig.set(on);dirty=3};
+ function syncCamera(){
+  const mode=follow?cam:'free';
+  if(mode!==rig.mode){rig.set(mode);fixed=false;shade=true}
+  dirty=3
+ }
  // ---- Loop ------------------------------------------------------------------
  let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0;
  function draw(now){
@@ -585,7 +606,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
   lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
-  // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for work.
+  // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
@@ -617,17 +638,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Which way the player is pulled by a stick or a key, or nothing.
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},
   pets(pet){dismiss();if(hero)bring(pet);fixed=false;shade=true;dirty=3},
-  near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;behindNow()},reach(near,far){rig.set(rig.chase,near,far)},pet(p){petAction(p.rig)},
+  near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
   try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
   // Get off. `then` gets the vehicle once it stands on the ground.
   park(then){out.park(()=>{const old=out.stop();if(!hero)return;hero.f=0;then?.(old);walk=null;const at=ways().beside(0,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(0,hero.x,hero.z);if(at)stand(at)})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
-  neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!hero.rest&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z):null,
-  get crossing(){return !!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
+  neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
+  get crossing(){return !!out.now?.span||!!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   cut:()=>out.stop(),get playing(){return out.now},
-  live(on,track=on){if(live!==on){fixed=false;stale.add('season')}live=on;follow=track;crowd.show(on);behindNow()},
+  live(on,track=on){if(live!==on){fixed=false;stale.add('season')}live=on;follow=track;crowd.show(on);syncCamera()},
   // Which corner stands here and what lies in the yard. The next thing to find
   // is where the player is led to.
   season(o){bloom={stage:()=>0,hunt:null,...o};laidOut='';stale.add('season');dirty=3},

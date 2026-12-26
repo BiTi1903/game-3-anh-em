@@ -60,21 +60,33 @@ test('From above the view comes along only when the player is about to leave it'
  Object.assign(who,{fast:0,head:null,move(){}});cam.hold(true);cam.drag({x:300,y:400},{x:100,y:400});cam.hold(false);run(1,who);const {x}=cam.goal;run(3,who);assert.equal(cam.goal.x,x)
 });
 
-test('Behind the player the camera turns after them smoothly, and a swipe has the say for a while',()=>{
- const {cam,camera,run}=rig();cam.set(true);Object.assign(cam.goal,{x:0,z:0,yaw:0,pitch:.34,dist:5.8});
+test('Behind the player the camera turns after them smoothly, and fingers only zoom',()=>{
+ const {cam,camera,run}=rig();cam.set('back');Object.assign(cam.goal,{x:0,z:0,yaw:0,pitch:.34,dist:5.8});
  const who={x:0,y:0,z:0,head:null,yaw:Math.PI,fast:0,move(){}};run(1,who);near(camera.position.z,5.8*Math.cos(.34),.05);
  // Off to the right: the camera ends up at their back, without a jolt.
  Object.assign(who,{head:Math.PI/2,yaw:Math.PI/2,fast:2.6,move(dt){this.x+=2.6*dt}});let was=cam.eye.yaw,speed=0,jolt=0,most=0;
  run(3,who,()=>{const v=(cam.eye.yaw-was)*60;was=cam.eye.yaw;jolt=Math.max(jolt,Math.abs(v-speed));speed=v;most=Math.max(most,Math.abs(v))});
  near(Math.abs(Math.cos((cam.goal.yaw-(Math.PI*1.5))/2)),1,.001,'behind');assert.ok(jolt<.35,'jolt '+jolt);assert.ok(most<2.2&&most>.8,'speed '+most);
  near(Math.hypot(camera.position.x-who.x,camera.position.z-who.z),5.8*Math.cos(.34),.4);
- // A swipe turns the view, holds it, and then the camera goes back.
- const back=cam.goal.yaw;cam.hold(true);for(let i=0;i<8;i++){cam.orbit(-15,0);run(1/60,who)}run(.2,who);cam.hold(false);const mine=cam.goal.yaw;near(mine-back,15*8*.0074,.02);run(1,who);near(cam.goal.yaw,mine,1e-6);run(3,who);near(cam.goal.yaw,back,.02);
+ const back=cam.goal.yaw;
+ cam.hold(true);for(let i=0;i<8;i++){cam.orbit(-15,10);run(1/60,who)}cam.hold(false);
+ near(cam.goal.yaw,back,.01);near(cam.goal.pitch,.34,.001);
  // A stick pulled straight towards the player does not spin the world.
  Object.assign(who,{head:cam.goal.yaw,stick:true,move(){}});const {yaw}=cam.goal;run(1.5,who);near(cam.goal.yaw,yaw,.05);const kept=cam.goal.yaw;
  // Two fingers change nothing but the distance, and that has limits.
  const {x,z}=cam.goal;cam.drag({x:100,y:400},{x:120,y:420},{scale:1.2,twist:.5});near(cam.goal.dist,5.8*1.2,1e-9);assert.deepEqual([cam.goal.x,cam.goal.z,cam.goal.yaw],[x,z,kept]);
  for(let i=0;i<20;i++)cam.drag({x:0,y:0},{x:0,y:0},{scale:2});assert.equal(cam.goal.dist,9);for(let i=0;i<40;i++)cam.orbit(0,-60);assert.ok(cam.goal.pitch>=-.1);run(1,who);assert.ok(camera.position.y>who.y+.25,'never under the ground')
+});
+
+test('First person stands at eye height, turns in place and keeps the player at the lens',()=>{
+ const {cam,camera,run}=rig({back(){assert.fail('no boom in first person')}});
+ const who={x:2,y:2.8,z:4,head:null,yaw:Math.PI,fast:0};
+ cam.set('first');Object.assign(cam.goal,{yaw:0,pitch:0});run(1,who);
+ near(camera.position.y,4.1,.01);near(camera.position.z,4,.01);
+ cam.orbit(-80,30);run(1,who);const dir=camera.getWorldDirection(new T.Vector3());
+ assert.ok(dir.x<-.4&&dir.y<-.05&&dir.z<0);
+ who.x=4;who.z=-3;run(1/60,who);near(camera.position.x,4,.001);near(camera.position.z,-3,.001);
+ cam.set('free');assert.equal(camera.near,.3);assert.equal(cam.chase,false)
 });
 
 test('No wall, wardrobe or tree comes between the camera and the player',()=>{
@@ -85,7 +97,7 @@ test('No wall, wardrobe or tree comes between the camera and the player',()=>{
  const yard=decode({f:[{w:[],t:[]}],i:[]},{level:8});addItem(yard,'tree',{x:0,z:3});addItem(yard,'mailbox',{x:4,z:3});const big=bulky(yard);assert.deepEqual(big.map(it=>it.id),['tree']);
  const q={x:0,y:1.3,z:0};assert.ok(room({home:yard,f:0,tall:()=>true,big},q,0,.3,6)<3);assert.equal(room({home:yard,f:0,tall:()=>true,big},q,Math.PI,.3,6),6);
  // It comes close at once, goes back slowly, and looks down where there is little room.
- let space=9;const {cam,camera,run}=rig({back:(p,yaw,pitch,dist)=>Math.min(dist,space)});cam.set(true);Object.assign(cam.goal,{yaw:0,pitch:.3,dist:6});const who={x:0,y:0,z:0,head:null,yaw:Math.PI,fast:0},far=()=>camera.position.distanceTo(new T.Vector3(cam.eye.x,cam.eye.y,cam.eye.z));
+ let space=9;const {cam,camera,run}=rig({back:(p,yaw,pitch,dist)=>Math.min(dist,space)});cam.set('back');Object.assign(cam.goal,{yaw:0,pitch:.3,dist:6});const who={x:0,y:0,z:0,head:null,yaw:Math.PI,fast:0},far=()=>camera.position.distanceTo(new T.Vector3(cam.eye.x,cam.eye.y,cam.eye.z));
  run(1,who);near(far(),6,.05);space=1.6;const flat=()=>Math.hypot(camera.position.x-cam.eye.x,camera.position.z-cam.eye.z);run(.25,who);assert.ok(flat()<1.65,'close '+flat());run(1.2,who,()=>assert.ok(flat()<1.65));near(far(),2.5,.1);assert.ok(cam.eye.pitch>.8);space=9;run(.25,who);assert.ok(far()<4.5,'slowly '+far());run(3,who);near(far(),6,.1);near(cam.eye.pitch,.3,.01)
 });
 

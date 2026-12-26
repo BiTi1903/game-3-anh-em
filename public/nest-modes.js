@@ -44,8 +44,12 @@ export function nestModes(app){
  const camera=()=>ui.state.look.cam;
  function walkView(ride=rides[ui.scene.playing?.it.id]){
   const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
-  if(camera()!=='back'){if(ride)Object.assign(goal,ride.fly?{dist:24,pitch:.5}:{dist:Math.max(goal.dist,16)});else ui.scene.frameWalk();return}
-  const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];ui.scene.reach(near,far);Object.assign(goal,{dist:wide()?across:tall,pitch});
+  if(camera()==='free'){if(ride)Object.assign(goal,ride.fly?{dist:24,pitch:.5}:{dist:Math.max(goal.dist,16)});else ui.scene.frameWalk();return}
+  if(camera()==='first')Object.assign(goal,{dist:0,pitch:.14});
+  else{
+   const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];
+   ui.scene.reach(near,far);Object.assign(goal,{dist:wide()?across:tall,pitch})
+  }
   if(h){const to=(ui.scene.playing?.yaw??h.yaw)+Math.PI-goal.yaw;goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
  }
  function arrive(){
@@ -112,8 +116,10 @@ export function nestModes(app){
    enterMine();then?.();
    way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;
    await ui.scene.prepare(rest);if(!ui.alive)return;
-   ui.arriving=null;await way.done()
+   ui.arriving=null;
+   if(app.spot?.tele&&app.visit&&!app.offline){way.step(.95,'Đang tìm bạn…');await app.teleport(app.spot.tele,way)}
+   else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,equipped,pack,camera,walkView,arrive,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
+ return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
 }

@@ -44,7 +44,11 @@ export function nestTouch(app){
   const pet=ui.scene.petAt(e.x,e.y);if(pet){ui.scene.pet(pet);tone('pet:pet',pet.id);return}
   if(ui.scene.crossing)return;
   const it=ui.scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
-  if(ui.outing.riding()){const p=ui.scene.onFloor(e.x,e.y,0);if(p)ui.scene.driveTo(p.x,p.z);return}
+  if(ui.outing.riding()){
+   const p=ui.scene.onFloor(e.x,e.y,0),bridge=p&&ui.scene.bridgeAt(p.x,p.z);
+   if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
+   return
+  }
   // A fire goes on and off with a tap. The button beside it is for warming up.
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}
   if(ui.outing.on()){ui.outing.off();if(!q)return}

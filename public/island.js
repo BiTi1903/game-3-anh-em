@@ -110,6 +110,8 @@ export async function enterIsland(user,sendRoom){
  let refreshMail;
  app.plaza=bootPlaza({
   onMail:stamp=>refreshMail?.(stamp),
+  canTele:()=>isOpen(user,'nest')&&!site.closed.includes('nest'),
+  teleport:id=>app.handlers.nest(id),
   user,save:app.save,offline,call:app.call,info,currentRoom:app.currentRoom,copy:app.copy,session:()=>roomHeaders("roomChat")["X-Game-Session"],
   joinRoom:app.joinInvitation,inviteRoom:()=>app.perform('create',{silent:true}),
   toast:app.toast,tone,chime:()=>tone('request'),esc:app.esc,canVisit:()=>isOpen(user,'visits')&&!site.closed.includes('visits'),saved:()=>app.refresh('farm'),

@@ -57,7 +57,7 @@ export default {
       return Response.json({error:'Chưa kết nối được dữ liệu game.'},
         {status:503, headers:{'cache-control':'no-store'}});
     }
-    const response=await game.fetch(request,{DB:env.DB,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
+    const response=await game.fetch(request,{DB:env.DB,ARENAS:env.ARENAS,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
     response.headers.set('X-Chibi-Release',env.CHIBI_RELEASE||'local');
     return response;
   }

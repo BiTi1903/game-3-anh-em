@@ -27,9 +27,9 @@ export function lobbyActions(app){
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
   modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js')),
   guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
-  nest(){
+  nest(target){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor'))return;

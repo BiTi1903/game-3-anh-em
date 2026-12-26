@@ -35,7 +35,8 @@ export function nestYard(app){
  // Rain, wind and crickets come from sound-scene.js, which reads this mark.
  const skyline=()=>{const {sky,t}=ui.scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
  // A vehicle stays where its owner parks it, as long as that is on their land.
- function parked({kind,it,was,moved}){
+ function parked({kind,it,was,moved,foreign}){
+  if(foreign){visitor();toast('Xe đã về chỗ đậu ở nhà xuất phát.');return}
   visitor();if(kind!=='ride'||!moved)return;
   if(trouble(ui.home,it,ui.level)){Object.assign(it,was);toast('Chỗ đó nằm ngoài khu đất, xe đã về chỗ cũ.')}
   ui.scene.refresh('items');if(mine())done()

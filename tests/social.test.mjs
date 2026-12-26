@@ -138,3 +138,16 @@ test('A kitchen, a card table, a pool table and a Caro room remove a guest the s
   assert.equal((await duel(1,'join',{kind,code})).players.length,2)
  }
 });
+
+test('Only a signed-in player can resolve a public Tele target, through the live street',async()=>{
+ const {ArenaLive}=await import('../worker/live.js');
+ const friends=[{id:me[1],name:'Mây',p:[0,1,2,3,4,0],at:me[2],since:Date.now()}];
+ const live=new ArenaLive({getWebSockets:()=>friends.map(f=>({readyState:1,deserializeAttachment:()=>f}))},{DB});
+ const arenas={getByName(key){assert.equal(key,'nest-street');return {fetch:(url,options)=>live.fetch(new Request(url,options))}}};
+ const ask=(data,status=200,who=0)=>call(who,'plaza',data,status,(req,db)=>room(req,db,arenas));
+ assert.deepEqual(await ask({garden:'street',ids:me}),{inside:[me[1]]});
+ assert.deepEqual(await ask({garden:'tele',target:me[1],me:me[2]}),{at:me[2],name:'Mây',f:1,x:2,z:4});
+ assert.equal((await ask({garden:'tele',target:me[1]},200,2)).at,'');
+ await ask({garden:'tele',target:me[1]},401,7);await ask({garden:'tele',target:me[0]},400);
+ friends[0].at=null;await ask({garden:'tele',target:me[1]},404)
+});

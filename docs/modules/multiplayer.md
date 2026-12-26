@@ -9,6 +9,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 - **Bàn** (bảng `duels`, `/api/duel`): Caro, Tiến lên, bida. Máy chủ giữ luật và lượt đi. Các lệnh `create`, `join`, `find`, `ready`, `poll`, `move`, `again`, `kick`, `leave`, `rank`.
 
 ## Đồng bộ trận
+- Tổ Ấm dùng `ArenaLive` tên `nest-street`. API sảnh xác thực phiên, chuyển danh sách mã hoặc mục tiêu Tele qua đường nội bộ `/locate`. `NestStreet` loại phòng riêng, người chưa có vị trí và kết nối đã đóng. Xem [Tổ Ấm](nest.md).
 - Chủ phòng chạy trận và gửi khung hình, khách chỉ gửi điều khiển. `gameFrame` và `receiveFrame` ở `play.js`, Bom Hoa cũng theo cách này.
 - `arenaLink` dùng WebSocket tới Durable Object `ArenaLive`. Mất kết nối thì quay về HTTP, nhịp do `roomCadence` quyết định. Khoảng 9 giây một lần vẫn ghi HTTP để D1 có bản mới.
 - Khung hình sau khung đầu bỏ ngoại hình cho nhẹ, `restoreRoster` ghép lại theo số ghế.

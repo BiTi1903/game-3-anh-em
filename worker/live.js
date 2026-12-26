@@ -12,6 +12,10 @@ export class ArenaLive {
   const path=new URL(request.url).pathname,code=path.split('/').pop();
   // Only openNest asks for this path. A page can reach nothing but /api/live/CODE.
   if(path==='/nest')return this.nest.open(request);
+  if(path==='/locate'){
+   const result=this.nest.locate(await request.json());
+   return Response.json(result||{error:'Bạn ấy đã rời Tổ Ấm.'},{status:result?200:404,headers:{'cache-control':'no-store'}})
+  }
   if(protocols[0]==='kitchen-v1')return openKitchenStream(this.ctx,this.db,code,protocols[1]);
   const auth=/^p([0-3])r(\d{1,10})t([a-f0-9-]{36})$/.exec(protocols[1]);
   if(protocols[0]!=='arena-v1'||!auth)return new Response(null,{status:403});

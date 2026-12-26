@@ -6,6 +6,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Đang chạy
 
+- Tổ Ấm có ba góc nhìn. Chat giữ nguyên camera. Đổi công cụ giữ giờ và thời tiết. Bạn bè có Tele và cửa hàng hiệu ứng. Xe có thể sang nhà bên qua cầu ghép từ hai nửa do từng chủ nhà chọn.
 - Tổ Ấm chỉ có một Pet đang trang bị đi theo. Tháo Pet hoặc cho nghỉ thì đi một mình. Mặt trời, trăng và cầu vồng theo vị trí trong cảnh 3D.
 - Admin chọn người nhận trong danh sách hoặc tìm theo tên, tài khoản, mã hồ sơ. Khi sảnh báo tin mới, game cập nhật ngay dải chữ và chấm đỏ. Phong bì chỉ đếm thư chưa đọc. Thông báo chỉ chạy ngang, không bấm mở, trên mọi màn hình sau đăng nhập. Mỗi thiết bị phát một lần trong 24 giờ sau khi gửi. Hai loại dùng chung lịch sử gửi để admin có thể thu hồi.
 - Quản trị có mốc khôi phục từng hồ sơ và mục Thư & thông báo. Thư toàn máy chủ hiển thị cả với tài khoản mới cho tới khi thu hồi. Hướng dẫn trong README.

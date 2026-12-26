@@ -3,7 +3,7 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
-import {items,levels,floors,nestPay} from '../public/nest-data.js';
+import {portals,items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {joints} from '../public/nest-rows.js';
 import {sets} from '../public/nest-treasure.js';
@@ -71,7 +71,7 @@ async function learn(p,name,until){
   assert.deepEqual(await faults(p),[],title);
   if(!step.done)await go.tap();
   else if(['walk','use'].includes(step.finger)){await p.touchscreen.tap(...await hand(p))}
-  else if(title==='Đổi góc nhìn'){await press(p,'.nsSide [data-do=cam]');await p.waitForTimeout(300);assert.match(await coach(p).innerText(),/lần nữa/);await press(p,'.nsSide [data-do=cam]')}
+  else if(title==='Đổi góc nhìn'){await press(p,'.nsSide [data-do=cam]');await p.waitForTimeout(300);assert.match(await coach(p).innerText(),/lần nữa/);await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=cam]')}
   else if(title==='Kéo và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
   else if(step.finger==='drag'){const from=await hand(p);await drag(p,from,[from[0]+44,from[1]+20])}
   else if(title==='Xoay, đổi màu, mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
@@ -266,14 +266,18 @@ for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post
  }
 });
 
-test('The sky changes by itself for everybody, and the light for work is clear',async t=>{
+test('The sky changes by itself for everybody, never when switching modes',async t=>{
  // The first moment from now on with a certain sky. The home of an old save that once chose sunshine follows it.
  const until=sky=>{for(let at=Date.now();;at+=60000)if(airNow(openSky(),{now:at}).sky===sky&&airNow(openSky(),{now:at+90000}).sky===sky)return at-Date.now()};
  for(const [sky,falls] of [['tuyet','snow'],['mua','rain']]){
   const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x',look:{hour:'sang',sky:'nang',season:'ha'}}},page=>page.addInitScript(late=>{const now=Date.now.bind(Date);Date.now=()=>now()+late},until(sky))),fall=()=>p.locator('.nsAir').getAttribute('data-fall');
   assert.equal(await fall(),falls);assert.equal(await p.locator('[data-do=sky],[data-sky=auto]').count(),0);await snap(p,'sky-'+sky);
   await press(p,'[data-do=extras]');assert.match(await p.locator('.nsSheet .nsNote').first().innerText(),/^Ngoài trời: Mùa .+ Trời tự đổi sau khoảng \d+ phút/);await press(p,'.nsSheet [data-do=shut]');
-  await press(p,'[data-mode=deco]');await p.waitForFunction(()=>!document.querySelector('.nsAir').dataset.fall);await press(p,'[data-mode=walk]');await p.waitForFunction(f=>document.querySelector('.nsAir').dataset.fall===f,falls);await p.close()
+  const part=()=>p.locator('.nest').getAttribute('data-sky'),before=await part();
+  for(const mode of ['deco','build','paint','walk']){
+   await press(p,'[data-mode='+mode+']');await still(p);assert.equal(await fall(),falls);assert.equal(await part(),before)
+  }
+  await p.close()
  }
 });
 
@@ -395,7 +399,10 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
 
 // The page of a player with friends: the server is played by the test.
 const besideFriends=(page,homes)=>Promise.all([
- page.addInitScript(homes=>{window.callHome=async q=>{if(q.garden==='homes')return {now:Date.now(),homes:Object.entries(homes).filter(([,h])=>(h.nest||q.all)&&(!q.q||h.name.includes(q.q))).map(([id,h])=>({id,name:h.name,hero:h.hero||0,level:h.nest?.level||0,online:!!h.online,lastSeen:h.seen||0}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
+ page.addInitScript(homes=>{window.callHome=async q=>{
+  if(q.garden==='street')return {inside:q.ids.filter(id=>homes[id]?.spot)};
+  if(q.garden==='tele')return {name:homes[q.target].name,...homes[q.target].spot};
+  if(q.garden==='homes')return {now:Date.now(),homes:Object.entries(homes).filter(([,h])=>(h.nest||q.all)&&(!q.q||h.name.includes(q.q))).map(([id,h])=>({id,name:h.name,hero:h.hero||0,level:h.nest?.level||0,online:!!h.online,lastSeen:h.seen||0}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
  page.route(/\/pack-nest\.js/,r=>{
   const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();
   url.searchParams.set('real',1);const real=JSON.stringify(url.href);
@@ -428,6 +435,7 @@ test('On a walk the camera goes along as the player likes, and pets come or stay
  const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'true');await still(p);const behind=await yaw();
  // The view turns with the way the player walks. The overview does not, and it is the one from before.
  await p.touchscreen.tap(603,289);await p.waitForTimeout(2600);const turned=await yaw();assert.ok(Math.abs(turned-behind)>.3,behind+' '+turned);
+ await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('data-view'),'first');
  await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'false');await still(p);const old=await yaw();assert.ok(Math.abs(Math.sin(old-rest))<.01);await p.touchscreen.tap(400,250);await p.waitForTimeout(1500);assert.equal(await yaw(),old);
  await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['back',false]);
  // Both are still so the next time.
@@ -442,6 +450,34 @@ const fingers=async(p,from,to)=>{
  await send('touchStart',from);for(let i=1;i<=12;i++){await send('touchMove',from.map((a,k)=>to(k,i/12)));await p.waitForTimeout(16)}
  await p.waitForTimeout(200);await send('touchEnd',[]);await cdp.detach();await still(p)
 };
+for(const [width,height] of [[390,844],[844,390]])test('Chat leaves all three home cameras in place at '+width,async t=>{
+ const p=await open(t,{width,height},{nest:stateOf(1)});
+ const change=()=>press(p,'.nsSide [data-do=cam]'),x=width*.55,y=height*.45;
+ const picture=()=>p.locator('.nsView').evaluate(canvas=>{
+  const point=canvas.pointOf(0,1,0),other=canvas.pointOf(1,0,1);
+  return [canvas.yawOf(),point.x,point.y,other.x,other.y]
+ });
+ for(const mode of ['free','back','first']){
+  if(mode!=='free')await change();
+  await still(p);
+  if(mode==='free')await fingers(p,[[x,y]],(_,u)=>[x-50*u,y+25*u]);
+  if(mode==='back')await fingers(p,[[x-35,y],[x+35,y]],(k,u)=>[x+(k?1:-1)*(35+12*u),y]);
+  if(mode==='first')await fingers(p,[[x,y]],(_,u)=>[x-70*u,y+20*u]);
+  await still(p);
+  const before=await picture();
+  await press(p,'#gameChatToggle');await p.waitForSelector('#gameChat');
+  assert.equal(await p.getAttribute('.nest','data-mode'),'walk');
+  await p.fill('#gameChat input','Chào nhé');
+  await p.setViewportSize({width,height:Math.round(height*.67)});
+  await press(p,'.gcClose');
+  await p.setViewportSize({width,height});await still(p);
+  assert.equal((await saved(p)).nest.look.cam,mode);
+  const after=await picture();
+  assert.ok(after.every((v,i)=>Math.abs(v-before[i])<(i?.9:.001)),mode+' '+before+' -> '+after)
+ }
+ await change();assert.equal(await p.locator('.nsSide [data-do=cam]').getAttribute('data-view'),'free')
+});
+
 for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and turn the home, and a stick walks behind the player on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:stateOf(1)}),yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf()),x=width*.55,y=height*.45;
  // One finger: the land goes along with it and nothing turns.
@@ -452,12 +488,12 @@ for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and t
  // Twisted, the home turns with them. Side by side, they swing the view.
  await fingers(p,[[x-60,y],[x+60,y]],(k,u)=>[x+(k?1:-1)*60*Math.cos(u*.8),y+(k?1:-1)*60*Math.sin(u*.8)]);const y1=await yaw();assert.ok(y1-y0>.4&&y1-y0<.85,'twist '+(y1-y0));
  await fingers(p,[[x-30,y],[x+30,y]],(k,u)=>[x+(k?30:-30)-90*u,y]);assert.ok(await yaw()-y1>.3);assert.deepEqual(await faults(p),[]);
- // Behind the player: the stick walks, one finger looks around, and a tap still works.
+ // Behind the player: a swipe cannot rotate the view.
  await press(p,'.nsSide [data-do=cam]');await still(p);await p.waitForTimeout(700);assert.deepEqual(await faults(p),[]);await snap(p,'behind-'+width);
- const s=await p.locator('.nsStick').boundingBox(),sx=s.x+s.width/2,sy=s.y+s.height/2,y2=await yaw();await fingers(p,[[x,y]],(k,u)=>[x-80*u,y]);assert.ok(Math.abs(await yaw()-y2-.5)<.25,'swipe '+(await yaw()-y2));
+ const s=await p.locator('.nsStick').boundingBox(),sx=s.x+s.width/2,sy=s.y+s.height/2,y2=await yaw();await fingers(p,[[x,y]],(k,u)=>[x-80*u,y]);assert.equal(await yaw(),y2);
  const here=await at(p,0,0,0);await p.mouse.move(sx,sy);await p.mouse.down();await p.mouse.move(sx,sy+44);await p.waitForTimeout(1300);await p.mouse.up();const there=await at(p,0,0,0);assert.ok(Math.hypot(here[0]-there[0],here[1]-there[1])>40,'walked '+here+' '+there);
  // The stick belongs to this camera on foot alone.
- await press(p,'[data-mode=deco]');await p.locator('.nsStick').waitFor({state:'detached'});await press(p,'[data-mode=walk]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor({state:'detached'});assert.deepEqual(await faults(p),[])
+ await press(p,'[data-mode=deco]');await p.locator('.nsStick').waitFor({state:'detached'});await press(p,'[data-mode=walk]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor({state:'detached'});assert.deepEqual(await faults(p),[])
 });
 
 test('A loading picture covers the way in from the first moment',async t=>{
@@ -527,4 +563,49 @@ for(const [width,height] of [[320,568],[667,375]])test('The first guest shows ho
  assert.deepEqual((await saved(p)).nest.guide,['home','job']);
  // The room is the player's now, with the first piece already in it.
  assert.match(await p.locator('.nsNeeds').innerText(),/Cần 2 món/);await press(p,'[data-do=lack]');assert.ok(await p.locator('.nsDrawer [data-item]').count())
+});
+
+for(const [width,height] of [[390,844],[844,390]])test('Tele previews, buys once and lands beside a friend visiting another home at '+width,async t=>{
+ const nest={level:1,plan:packs[0].plan,score:900};
+ const friends={a:{name:'Bé Sóc',nest,online:true,spot:{at:'b',f:0,x:2,z:4}},b:{name:'Chủ nhà',nest,online:true}};
+ const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends));
+ await press(p,'.nsBack [data-do=visit]');await p.waitForSelector('[data-tele=a]');
+ await still(p);assert.equal(await p.locator('[data-tele]').count(),1);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-do=portals]');await press(p,'[data-portal=nova]');
+ const equip=p.locator('[data-do=equipPortal]');
+ assert.ok(await equip.isDisabled());await still(p);await snap(p,'tele-shop-'+width);assert.deepEqual(await faults(p),[]);
+ for(const key of ['lotus','prism','lotus']){
+  await press(p,'[data-portal='+key+']');
+  assert.ok(await equip.isEnabled());await press(p,'[data-do=equipPortal]');assert.ok(await equip.isDisabled())
+ }
+ const save=await saved(p);
+ assert.equal(save.coins,4000-portals.lotus.price);assert.equal(save.gems,30-portals.prism.gems);
+ assert.deepEqual(save.nest.portals,['lotus','prism']);assert.equal(save.nest.portal,'lotus');
+ await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');
+ await p.waitForSelector('.nsFlash',{timeout:20000});await p.waitForTimeout(550);
+ assert.match(await p.locator('.nsHome').innerText(),/Nhà Chủ nhà/);
+ await snap(p,'tele-arrive-'+width);await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');await p.waitForSelector('.nsFlash');
+ assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
+
+for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('Driving over two half bridges and back without copying a vehicle at '+width,async t=>{
+ const friends={a:{name:'Bé Sóc',nest:{level:1,plan:packs[1].plan,score:900,bridge:'cloud'}}};
+ const nest={start:0,day:'x',level:6,own:{...stateOf(0).own,[id]:1},plan:withItem(id,6,7)};
+ const p=await open(t,{width,height},{nest},page=>besideFriends(page,friends));
+ await press(p,'[data-do=extras]');await press(p,'[data-do=bridges]');await still(p);
+ assert.deepEqual(await faults(p),[]);await snap(p,'bridges-'+width);await press(p,'[data-bridge=rainbow]');
+ assert.equal((await saved(p)).nest.bridge,'rainbow');
+ await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,150);
+ await still(p);if(width>height){await drag(p,[435,261],[435,140]);await still(p)}await snap(p,'parked-'+width);await p.touchscreen.tap(...await at(p,6,.5,7));
+ const off=p.locator('[data-out=off]'),near=p.locator('.nsNear');
+ await off.waitFor({timeout:18000});await still(p);await snap(p,'wheels-'+width);
+ if(id==='coralgt')await p.touchscreen.tap(...await at(p,10,0,7.8));
+ await near.filter({hasText:'Nhà Bé Sóc'}).waitFor({timeout:12000});
+ await near.tap();await p.waitForTimeout(980);await snap(p,'on-bridge-'+width);
+ await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:18000});assert.ok(await off.isVisible());
+ await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'wheels-away-'+width);assert.deepEqual(await faults(p),[]);
+ await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:18000});
+ await off.tap();await off.waitFor({state:'detached',timeout:12000});
+ const s=await saved(p);assert.equal(s.nest.plan.i.filter(r=>r[0]===id).length,1);assert.equal(s.nest.own[id],1);assert.deepEqual(await faults(p),[])
 });

@@ -19,11 +19,11 @@ export async function openNest(request,env){
  if(kind!==protocol||!auth?.startsWith('s'))return new Response(null,{status:401});
  const uid=await sessionId(new Request(request.url,{headers:{'X-Game-Session':auth.slice(1)}}),env.DB);
  // Name, clothes and pet come from the save, never from the page.
- const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  if(!row)return new Response(null,{status:401});
  const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
  const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=row.pets===0?0:equippedPet(look,list(row.hatched));
- const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null};
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,portals:list(row.portals)};
  if(pet){
   const fed=JSON.parse(row.fed||'{}'),mastery=JSON.parse(row.mastery||'{}')?.[pet];
   guest.pet=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
@@ -65,6 +65,18 @@ export class NestStreet{
   this.keep(ws,{nest:true,...who,at:null,by:[],p:null,it:null,seen:0,since:Date.now()});
   return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':protocol}})
  }
+ // A list gets presence only. Resolve the actual home again on each Tele tap.
+ locate({me,ids,target,portals}){
+  this.sweep(Date.now());
+  const people=this.people(),caller=target&&people.find(q=>q.who.id===me);
+  if(caller&&Array.isArray(portals))this.keep(caller.ws,{...caller.who,portals});
+  const live=people.map(q=>q.who).filter(w=>w.id!==me&&w.at&&w.p&&Number.isInteger(w.p[1])&&w.p[1]>=0);
+  if(!target)return {inside:live.filter(w=>ids.includes(w.id)).map(w=>w.id)};
+  const friend=live.find(w=>w.id===target);
+  if(!friend)return null;
+  const [,f,x,,z]=friend.p;
+  return {at:friend.at===me?'':friend.at,f,x,z,name:friend.name}
+ }
  // A player's own home has no name for that player.
  name(home,to){return home===to.id?'':home}
  shown(who,to){const {id,name,hero,look,pet,p,it}=who;return {in:{id,name,hero,look,pet,p,it,at:this.name(who.at,to)}}}
@@ -76,6 +88,13 @@ export class NestStreet{
   this.sweep(now);
   const all=this.people(),me=all.find(q=>q.ws===ws)?.who;
   if(!me||!d||typeof d!=='object')return;
+  if(d.flash){
+   if(!me.at||!me.p||now-(me.flashed||0)<1500)return;
+   const effect=me.portals?.includes(d.flash)?d.flash:'mist';
+   this.keep(ws,{...me,flashed:now});
+   for(const q of all)if(q.ws!==ws&&q.who.at===me.at)this.send(q.ws,{flash:effect,at:this.name(me.at,q.who),p:me.p.slice(0,5)});
+   return
+  }
   const next={...me};
   if(d.p!==undefined){if(!validPose(d.p)||d.it&&!validItem(d.it))return;next.p=d.p;next.it=d.it||null}
   if(d.at===undefined){

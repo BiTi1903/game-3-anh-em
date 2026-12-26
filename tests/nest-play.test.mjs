@@ -70,3 +70,15 @@ test('Each level opens more land, and the last ones open the largest garden',()=
  for(let i=1;i<levels.length;i++){const a=lotOf(i),b=lotOf(i+1);assert.ok(b.w*b.d>a.w*a.d||b.floors>a.floors,'level '+(i+1));assert.ok(b.w>=a.w&&b.d>=a.d)}
  assert.equal(levels.length,15);assert.ok(lotOf(15).w>=36&&openings.length)
 });
+
+test('The three tourers make a complete crossing and keep their driver and original plan',()=>{
+ for(const id of ['coralgt','tide','auroragt']){
+  const {home,hero,play}=yard(h=>addItem(h,id,{x:6,z:7,r:90})),it=home.items[0],bridge={from:11.5,to:19.5,z:7.8,side:1};
+  const original={...it};let landed=0,landingX;
+  assert.ok(play.start(it));assert.ok(play.cross(bridge,n=>{assert.equal(n,bridge);landingX=hero.x;landed++}));
+  play.stick(-1,0);assert.equal(play.driveTo(0,0),false);
+  run(play,8);assert.equal(landed,1);assert.ok(landingX>21,id);assert.equal(hero.rest.it,it);assert.deepEqual(it,original);
+  assert.equal(hero.y>1,id==='auroragt');assert.ok(hero.actor.a.scale.y<.7);
+  play.stop();assert.equal(hero.actor.a.scale.y,1)
+ }
+});

@@ -17,6 +17,8 @@ Các phần của game nối với nhau thế nào. Chi tiết từng tính năn
        └─ Durable Objects: ArenaLive (khung trận, vị trí trong Bếp và Tổ Ấm), RoomVoice (thoại)
 ```
 
+Tele đi từ API sảnh đã xác thực đến `ArenaLive` của Tổ Ấm qua `ARENAS`. Vị trí lấy từ WebSocket đang mở. D1 chỉ cung cấp bản vẽ, kiểu cầu và quyền dùng hiệu ứng.
+
 - Trang phát hành trên GitHub Pages (nhánh `gh-pages`), API trên Worker. Hai nơi khác tên miền, nên `build-github.mjs` thay `/api/…` bằng địa chỉ trong `production.json`.
 - Khi làm việc, `npm run dev` chạy `server.mjs`: cùng mã `worker/`, thay D1 bằng SQLite, không có WebSocket.
 - APK chỉ là vỏ WebView mở trang web, nên sửa game không cần build lại APK.

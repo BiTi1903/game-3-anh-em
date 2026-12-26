@@ -169,7 +169,7 @@ async function homeVisit(db,d,uid){
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
@@ -217,10 +217,22 @@ async function gardenVisit(db,d,uid,me,now){
  await db.prepare("DELETE FROM rooms WHERE phase='plaza' AND code GLOB 'garden:*' AND touched<?").bind(start).run();
  return answer({sent:true,day})
 }
-export async function plazaRoom(req,db,d){
+export async function plazaRoom(req,db,d,arenas){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
  const now=Date.now(),cut=now-onlineFor,meId=await publicId(uid);
+ if(d.garden==='street'||d.garden==='tele'){
+  const valid=id=>typeof id==='string'&&/^[0-9a-f]{10}$/.test(id)&&id!==meId;
+  const target=d.garden==='tele'?d.target:null;
+  if(d.garden==='tele'&&!valid(target))return error('Chọn lại người bạn muốn gặp.');
+  const ids=Array.isArray(d.ids)?d.ids.slice(0,96).filter(valid):[];
+  if(!arenas)return target?error('Bạn ấy đã rời Tổ Ấm.',404):answer({inside:[]});
+  // Also refresh purchases made since this socket opened, only on a Tele tap.
+  const paid=target&&await db.prepare("SELECT json_extract(data,'$.nest.portals') AS items FROM player_saves WHERE id=?").bind(uid).first();
+  const portals=paid?.items?JSON.parse(paid.items):[];
+  const result=await arenas.getByName('nest-street').fetch('https://nest.invalid/locate',{method:'POST',body:JSON.stringify({me:meId,ids,target,portals})});
+  return answer(await result.json(),result.status)
+ }
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
  if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before));
  const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name,'+mailStampSql+' FROM player_saves WHERE id=?').bind(uid,uid).first();

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {items} from './nest-data.js';
+import {bridges,items} from './nest-data.js';
 import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
@@ -12,30 +12,76 @@ import {sips} from './nest-loading.js';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
-const gap=8,half=.85,arch=.5;
+const gap=8,len=gap+.7;
 // Where the bridge starts and where the other home stands. side: 1 right, -1 left.
-export function crossing(level,other,side){
+export function crossing(level,other,side,near='wood',farStyle='wood'){
  const a=lotOf(level),b=lotOf(other),from=a.w/2+1.5,z=a.d/2-2.2;
- return {side,z,from:side*from,to:side*(from+gap),x:side*(from+gap+b.w/2+1.5),dz:z-(b.d/2-2.2)}
+ const arch=[near,farStyle].some(key=>key==='rainbow'||key==='city')?0:.5;
+ return {side,z,near,farStyle,arch,from:side*from,to:side*(from+gap),x:side*(from+gap+b.w/2+1.5),dz:z-(b.d/2-2.2)}
 }
-// How high the planks are there, or null beside the bridge.
+// Ease two different widths into the same seam. Each side supplies half the deck.
+const height=(c,u)=>Math.sin(u*Math.PI)*c.arch;
+function width(c,u){
+ const a=bridges[c.near].half,b=bridges[c.farStyle].half;
+ return a+(b-a)*(.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(u-.3)/.4))))
+}
 export function planks(c,x,z){
- const u=(x*c.side-c.from*c.side+.35)/(gap+.7);return u>=0&&u<=1&&Math.abs(z-c.z)<=half?Math.sin(u*Math.PI)*arch:null
+ const u=((x-c.from)*c.side+.35)/len;
+ return u>=0&&u<=1&&Math.abs(z-c.z)<=width(c,u)?height(c,u):null
 }
-function bridge(c,paint){
- const k=kit(17),wood=[0xc08d58,'wood'],dark=[0x9a6b45,'wood'],n=26,len=gap+.7,y=u=>Math.sin(u*Math.PI)*arch,at=u=>c.from+c.side*(u*len-.35),out=new T.Group();
- for(let i=0;i<n;i++){const u=(i+.5)/n;k.at(at(u),y(u)-.045,c.z,{rz:c.side*Math.cos(u*Math.PI)*arch*Math.PI/len},()=>k.box(0,-.03,0,len/n-.035,.07,half*2,i%4?wood:[0xb07f4d,'wood'],.012))}
- for(const s of [-1,1]){
-  const z=c.z+s*(half-.04);
-  k.tube(Array.from({length:9},(_,i)=>[at(i/8),y(i/8)-.13,z]),.06,dark[0],{steps:24});
-  for(let i=0;i<=6;i++){
-   const u=.02+i/6*.96;k.rod(at(u),y(u)-.2,z,at(u),y(u)+.74,z,i%6?.032:.055,dark);
-   if(i<6){const v=.02+(i+1)/6*.96,m=(u+v)/2;k.tube([[at(u),y(u)+.7,z],[at(m),y(m)+.56,z],[at(v),y(v)+.7,z]],.018,0xf0dfb8,{steps:6});k.tube([[at(u),y(u)+.38,z],[at(m),y(m)+.27,z],[at(v),y(v)+.38,z]],.012,0xf0dfb8,{steps:6})}
-   if(!(i%3))k.ball(at(u),y(u)+.8,z,.085,.085,.085,[0xffdf8a,'glow'],10)
+export function bridge(c,paint){
+ const k=kit(17),out=new T.Group(),gold=[0xf6c358,'metal'],glow=color=>[color,'glow'];
+ const at=u=>c.from+c.side*(u*len-.35),point=(u,s,dy=0)=>[at(u),height(c,u)+dy,c.z+s*width(c,u)];
+ // Mirror each owner's design around the shared midpoint.
+ for(const [far,key] of [[false,c.near],[true,c.farStyle]]){
+  const u=t=>far?1-t/2:t/2,spot=(t,s,h)=>point(u(t),s,h);
+  const wood=key==='wood',city=key==='city',cloud=key==='cloud',rainbow=key==='rainbow',royal=key==='royal';
+  const deck=wood?[0xc58e54,'wood']:city?0x24335e:cloud?0xc2eaff:royal?0x6d468f:[0x65dec0,'pearl'];
+  const edge=wood?[0x945734,'wood']:city?glow(0x4cf3ff):cloud?0xffffff:royal?gold:[0x17666d,'gloss'];
+  const road=(left,right,dy,color)=>k.weave((a,b)=>point(u(a),left+b*(right-left),dy),14,3,color,(far?-1:1)*c.side>0);
+  if(wood){
+   for(let i=0;i<14;i++){
+    const v=u((i+.5)/14);
+    k.at(at(v),height(c,v),c.z,{rz:c.side*Math.cos(v*Math.PI)*c.arch*Math.PI/len},()=>k.box(0,-.075,0,len/28-.017,.075,width(c,v)*2,i%3?deck:[0xb47946,'wood'],.008))
+   }
+  }else if(rainbow){
+   const colors=[0xff4f84,0xff9355,0xffdf4a,0x40e892,0x40d9ff,0x5372ff,0xbb61fd];
+   colors.forEach((color,i)=>road(-1+i*2/7,-1+(i+1)*2/7,0,[color,'soft']))
+  }else road(-1,1,0,deck);
+  for(const s of [-1,1]){
+   const rail=(a,b,h,sag,r,color)=>k.tube(Array.from({length:9},(_,i)=>spot(a+(b-a)*i/8,s,h-sag*Math.sin(i/8*Math.PI))),r,color,{steps:14,s:6});
+   rail(0,1,-.07,0,.082,edge);
+   if(cloud||rainbow){
+    for(let i=0;i<9;i++){
+     const t=(i+.5)/9,[x,y,z]=spot(t,s,0),r=cloud?.34+.16*Math.cos(i*2)**2:.22;
+     k.ball(x,y-.115,z,r,r*.79,r,[i%2?0xf2f8ff:0xcdeaff,'pearl'],12);
+     if(i%3===1)k.at(x,y+.53,z,{ry:Math.PI/2},()=>k.slab(0,0,0,'star',.27,.27,.075,glow(0xffdd6b)))
+    }
+    if(cloud)for(let i=0;i<6;i++)k.ball(...spot((i+.5)/6,s*.52,-.24),.59,.26,.86,0xe4f4ff,12)
+   }else if(city){
+    road(s*.84,s*.88,.012,edge);
+    if(s===1)for(let i=0;i<4;i++)k.box(...spot((i+.5)/4,0,.005),.58,.012,.076,0xffedb5,.003);
+    const [x,y,z]=spot(.3,s,0);k.box(x,y-.2,z,.21,2.62,.18,0x202955);k.box(x,y+2.42,z,.23,.12,.21,edge);
+    for(let i=0;i<=6;i++)k.rod(x,y+2.24,z,...spot(i/6,s,.15),.017,i%2?0xce9bff:edge);
+    rail(0,1,.28,0,.045,edge)
+   }else{
+    for(let i=0;i<=4;i++){
+     if(i===4&&far)continue;
+     const [x,y,z]=spot(i/4,s,0),h=royal?1.12:.78;
+     k.rod(x,y-.12,z,x,y+h,z,i%2?.036:.065,edge);
+     if(i%2===0){
+      k.cyl(x,y+h-.09,z,.111,.075,gold,{s:8});k.ball(x,y+h+.043,z,.105,.13,.105,glow(royal?0xffb6fa:0xffdf84),10);
+      if(royal)k.cyl(x,y+h+.14,z,.165,.29,gold,{top:.005,s:8})
+     }
+    }
+    for(let i=0;i<4;i++){
+     rail(i/4,(i+1)/4,royal?.98:.68,wood?.16:royal?.29:0,.029,wood?0xffdd98:gold);
+     rail(i/4,(i+1)/4,.31,wood?.09:0,.018,edge)
+    }
+    if(!wood)road(.83*s,.89*s,.012,gold)
+   }
   }
  }
- // Lanterns and flowers say where it begins.
- for(const [u,s] of [[0,1],[0,-1],[1,1],[1,-1]]){const x=at(u)-(u?-1:1)*c.side*.3,z=c.z+s*(half+.16);k.crown(x,-.02,z,[[0,.1,0,.17],[.13,.07,.06,.12],[-.12,.06,.05,.11]],[0xf58fb0,0xffd166,0xb48be8][(s+3+u)%3],8)}
  for(const [key,g] of Object.entries(k.finish(false))){const m=new T.Mesh(g,paint[key]);m.receiveShadow=true;out.add(m)}
  return out
 }
@@ -156,10 +202,10 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
  return {
   // next: [{side,key,name,home,level}]
   async set(next){
-   const key=next.map(n=>[n.side,n.key,n.name,n.level]).join('|')+level();if(key===seen)return;clear();seen=key;
+   const key=next.map(n=>[n.side,n.key,n.name,n.level,n.near,n.farStyle]).join('|')+level();if(key===seen)return;clear();seen=key;
    // The bridges first: they are what the player looks for.
    for(const n of next){
-    const c=crossing(level(),n.level,n.side),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);
+    const c=crossing(level(),n.level,n.side,n.near,n.farStyle),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);
     let sign=null;if(!cpu){sign=plate(n.name);sign.position.set(c.from+c.side*.5,2.15,c.z);sign.visible=shown;extras.add(sign)}
     list.push({...n,...c,group,far,sign,house:house(far,n,{low,cpu,paint})})
    }

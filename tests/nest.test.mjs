@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
+import {portals,items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
 import {sets,goals} from '../public/nest-treasure.js';
 import {eggs} from '../public/pet-traits.js';
@@ -284,7 +284,7 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  const [none]=await list(undefined,host);assert.equal(none.name,'Khách');assert.equal(none.level,0);assert.equal((await list(undefined,host)).length,1);
  assert.deepEqual((await list('chủ')).map(f=>f.name),(await list('Chủ')).map(f=>f.name));assert.deepEqual(await list('Không ai'),[]);
  const seen=await (await ask({garden:'home',target:homes[0].id},guest)).json();
- assert.deepEqual(Object.keys(seen.nest).sort(),['finds','hour','level','plan','score','season','shine','sky']);assert.deepEqual(Object.keys(seen.nest.finds),['xuan','ha','thu','dong']);assert.equal(seen.nest.hour,'auto');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
+ assert.deepEqual(Object.keys(seen.nest).sort(),['bridge','finds','hour','level','plan','score','season','shine','sky']);assert.deepEqual(Object.keys(seen.nest.finds),['xuan','ha','thu','dong']);assert.equal(seen.nest.hour,'auto');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
  assert.deepEqual(seen.nest.plan,encode(decode(nest.plan,{level:3,own:nest.own})));assert.doesNotMatch(JSON.stringify(seen),/4321|coins|own/);
  // Furniture its owner does not have is left out of the picture.
  put({...nest,plan:{...nest.plan,i:[...nest.plan.i,['piano',0,0,0,0,0,0,100]]}});
@@ -315,7 +315,23 @@ test('One touch of paper changes a piece, a wall, a room, the outside or every r
 
 test('The camera and the pets of a walk are kept with the home',()=>{
  const look=nestState({start:0}).look;assert.equal(look.cam,'free');assert.equal(look.pets,true);
- assert.deepEqual(['back','top','x',undefined].map(cam=>nestState({start:0,look:{cam}}).look.cam),['back','free','free','free']);
+ assert.deepEqual(['back','first','top','x',undefined].map(cam=>nestState({start:0,look:{cam}}).look.cam),['back','first','free','free','free']);
  assert.equal(nestState({start:0,look:{pets:false}}).look.pets,false);assert.equal(nestState(nestState({start:0,look:{pets:false,cam:'back'}})).look.cam,'back');
  const home=own();assert.notEqual(validNest({nest:{...home,look:{...home.look,cam:'back',pets:false}},coins:0},{nest:home,coins:0}),false)
+});
+
+test('Tele purchases charge the matching currency once, and old homes get the free effect',()=>{
+ const start=profile(own(0),{gems:100});delete start.nest.portals;delete start.nest.portal;
+ const base={...start,nest:nestState(start.nest)};
+ assert.equal(base.nest.portal,'mist');assert.ok(validEconomy(base,start,60000));
+ for(const [key,q] of Object.entries(portals)){
+  if(key==='mist')continue;
+  const next=copy(base);next.nest.portal=key;
+  assert.equal(validNest(next,base),false);
+  next.nest.portals.push(key);assert.ok(!validEconomy(next,base,60000));
+  next.coins-=q.price||0;next.gems-=q.gems||0;
+  assert.ok(validEconomy(next,base,60000),key);assert.equal(validNest(base,next),false);
+  const swap=copy(next);swap.nest.portal='mist';assert.ok(validEconomy(swap,next,60000));
+  swap.nest.portals.push(key);assert.equal(validNest(swap,next),false)
+ }
 });

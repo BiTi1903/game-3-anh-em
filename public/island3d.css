@@ -198,6 +198,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #onlineBar .fActs{display:flex;align-items:center;gap:6px}
 #onlineBar .fActs:has(:nth-child(2)){flex:1 0 100%}
 #onlineBar .fActs:has(:nth-child(2)) button{flex:1}
+#onlineBar .fRow .fTele{background:linear-gradient(130deg,#a0ffec,#9ad6ff);color:#192958;border:1px solid #ddfbff;box-shadow:0 0 10px #6cf8ff52;min-height:42px;min-width:54px}
 #onlineBar .fRow .fVisit{background:#fffbea;color:var(--ui-text)}
 #onlineBar .fRow button:disabled{opacity:.72;min-width:54px}
 #onlineBar .offTag{font:650 12px Nunito;color:#b9c8de;padding:2px 6px}

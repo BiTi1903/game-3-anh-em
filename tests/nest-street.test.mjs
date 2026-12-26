@@ -88,3 +88,15 @@ test('Lamps and roofs of homes side by side share one map without mixing',()=>{
  assert.deepEqual(at(0,0,0),[10,200]);assert.deepEqual(at(0,0,1),[10,200],'the air above the last floor belongs to it');
  assert.deepEqual([at(6,-3,0),at(6,-3,1),at(-8,1,0),at(4,0,0),at(-8,-3,1)],[[50,200],[51,200],[90,200],[0,255],[0,255]])
 });
+
+test('Half spans line up for every pair, including the level road of a rainbow',async()=>{
+ const {bridges}=await import('../public/nest-data.js');
+ for(const a of Object.keys(bridges))for(const b of Object.keys(bridges)){
+  const go=crossing(6,1,1,a,b),back=crossing(1,6,-1,b,a);
+  for(let i=0;i<=32;i++)for(const d of [0,.9,1.2,1.6,2.1]){
+   const x=go.from+i/4,h=planks(go,x,go.z+d),q=planks(back,x-go.x,go.z+d-go.dz);
+   if(a==='rainbow'&&d<1)assert.equal(h,0);
+   if(h===null||q===null)assert.equal(q,h);else assert.ok(Math.abs(h-q)<1e-6)
+  }
+ }
+});

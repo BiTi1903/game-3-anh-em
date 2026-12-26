@@ -1,5 +1,5 @@
 import {openSky} from './nest-weather.js';
-import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
@@ -155,14 +155,18 @@ export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
 const count=v=>Number.isInteger(v)&&v>0&&v<1000?v:0;
-export const lessons=['home','job'],cams=['free','back'];
+export const lessons=['home','job'],cams=['free','back','first'];
+const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
 export function nestState(raw){
  if(!raw||typeof raw!=='object'||!packs[raw.start])return null;
  const pack=packs[raw.start],own={},pick=(list,test)=>[...new Set((Array.isArray(list)?list:[]).filter(test))];
  for(const id in items){const n=Math.max(count(raw.own?.[id]),pack.own[id]||0);if(n)own[id]=n}
  const table=(from,test,top)=>Object.fromEntries(Object.entries(from&&typeof from==='object'?from:{}).filter(([k,v])=>test(k)&&int(v,1,top,0)));
  const level=int(raw.level,1,levels.length,1);
+ const collection=pick(raw.portals,paidPortal);
  return {
+  bridge:typeof raw.bridge==='string'&&Object.hasOwn(bridges,raw.bridge)?raw.bridge:'wood',
+  portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
   v:1,start:raw.start,level,own,skins:pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
@@ -237,7 +241,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['bridge','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -248,10 +252,15 @@ export function validNest(next,prev){
  if(!pack||old&&now.start!==old.start||!Number.isInteger(now.start))return false;
  if(JSON.stringify([now.plan,now.saves,now.look]).length>400000)return false;
  if(now.guide!==undefined&&!(Array.isArray(now.guide)&&now.guide.length<=lessons.length&&now.guide.every(k=>lessons.includes(k))))return false;
+ if(now.bridge!==undefined&&(typeof now.bridge!=='string'||!Object.hasOwn(bridges,now.bridge)))return false;
  if(!validFinds(now.finds,old?.finds))return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;
  let debit=0;
+ const owned=now.portals===undefined?[]:now.portals,previous=was.portals||[];
+ if(!Array.isArray(owned)||owned.length>=Object.keys(portals).length||!owned.every(paidPortal)||new Set(owned).size!==owned.length||
+    previous.some(k=>!owned.includes(k))||now.portal!==undefined&&now.portal!=='mist'&&!owned.includes(now.portal))return false;
+ for(const k of owned)if(!previous.includes(k))debit+=portals[k].price||0;
  const gifts={},given=new Set();
  for(const [k,v] of Object.entries(now.jobs)){
   if(!jobs[k-1]||String(Number(k))!==k||!Number.isInteger(v)||v<1||v>3||v<(was.jobs?.[k]||0))return false;
@@ -292,6 +301,7 @@ export function validNest(next,prev){
 export function nestGems(next,prev){
  const now=next.nest,was=prev?.nest||{own:packs[now?.start]?.own,skins:[]};let gems=0;
  if(!now)return 0;
+ for(const k of now.portals||[])if(!was.portals?.includes(k))gems+=portals[k].gems||0;
  for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0))*items[id].gems;
  for(const k of now.skins)if(!was.skins?.includes(k))gems+=skins[k[0]][k.slice(1)].gems||0;
  return gems

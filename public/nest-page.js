@@ -9,6 +9,11 @@ import {outingHTML,outings} from './nest-outing.js';
 import {guide as guideOf,guideHTML} from './nest-guide.js';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
+export const views={
+ free:{name:'Tổng quát',next:'back',icon:'cam',hint:'Kéo để dời, dùng hai ngón để phóng và xoay.'},
+ back:{name:'Góc thứ ba',next:'first',icon:'chase',hint:'Camera theo sau lưng. Chụm hoặc tách hai ngón để thu phóng.'},
+ first:{name:'Góc thứ nhất',next:'free',icon:'eye',hint:'Vuốt để nhìn quanh, gạt cần để đi.'}
+};
 export function nestPage(app){
  const {ui,user,name,profile,tone,toast,esc,box,find,wide,mine,free,vip,rareNow}=app;
  let marked='';
@@ -71,9 +76,10 @@ export function nestPage(app){
  function side(){
   const lot=lotOf(ui.level),v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // With a piece in hand only two ways to look stay out. The rest folds away.
+  const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
    rest=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
-    (edit?'':b('cam',app.camera()==='back'?'Đang nhìn từ sau lưng. Về góc tổng quát':'Đang nhìn tổng quát. Cho camera theo sau lưng',icon('chase'),' aria-pressed="'+(app.camera()==='back')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
+    (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   fill(find('.nsSide'),ui.held?turns+b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"')+(ui.open?rest:''):rest+turns)
  }
  function dock(){
