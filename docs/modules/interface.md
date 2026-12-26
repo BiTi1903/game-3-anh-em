@@ -2,7 +2,7 @@
 
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 
-Đối chiếu tới commit `26ac875`.
+Đối chiếu tới commit `ebd6816`.
 
 ## Thứ tự CSS
 - Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
