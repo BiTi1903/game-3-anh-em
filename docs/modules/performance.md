@@ -1,0 +1,70 @@
+# Hiệu suất và tài nguyên
+
+Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
+
+Đối chiếu tới commit `a730c08`.
+
+## Vẽ
+- Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
+- `lowPower()` là mức Thấp, `constrained()` thêm cả máy giả lập GPU. Mức Tự động do `preferences.js` chọn.
+- `frameBudget` quyết định khung nào được vẽ và khi nào hạ độ phân giải. Chỉ hạ độ phân giải cảnh, chữ và nút giữ nguyên.
+- `present()` trong `frame-meter.js` đếm khung thật. Người chơi bật bảng đo trong Cài đặt.
+
+## Không đứng hình
+- Dựng nặng viết thành generator rồi chạy bằng `spread()` (`steps.js`). `prepareGpu` nạp shader và ảnh từng bước.
+- Việc nền chờ `whenCalm` hoặc `whenIdle`. Bấm nút thì cho nút hiện trước bằng `afterPaint`.
+- Ảnh nhỏ vẽ trong worker qua `previewQueue`. Mã worker nạp không được đụng `document` lúc tải tệp, nếu không build báo lỗi.
+- Đóng màn là phải dừng vòng lặp, trả geometry, material, texture và renderer.
+
+## Tải tài nguyên
+- Màn đăng nhập và sảnh có gói riêng (`scripts/pack-pages.mjs`), còn lại tải khi mở bằng `import()`.
+- Build dựng sẵn mẫu Pet và đảo vào `art/model/`, trang tải qua `loadModel`, thiếu thì tự dựng.
+- `sw.js` giữ tệp theo mã băm trong `asset-list.json`. Thêm ảnh mới không cần khai. Tài khoản và tiến độ không bao giờ được giữ ở đây.
+
+## Đo
+`node scripts/measure-map.mjs` đo thời gian mở màn trên dữ liệu cục bộ. Máy ảo vẽ bằng CPU nên số FPS không thay cho điện thoại thật.
+
+## Kiểm thử
+`node --test tests/render-budget.test.mjs tests/mobile-render.test.mjs tests/steps.test.mjs tests/preview-queue.test.mjs tests/model-pack.test.mjs`. Tải tài nguyên: `npm run build:github && npm run test:ui:assets`.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `public/after-paint.js` | Cho nút hiện trước rồi mới dựng nặng | `afterPaint` |
+| `public/asset-list.js` | Danh sách tệp game do build ghi | `assetList` `modelFile` |
+| `public/asset-panel.js` | Bảng Tài nguyên trên máy | `offerAssets` `assetSettings` `bindAssets` |
+| `public/asset-release.js` | Mã bản phát hành do build ghi | `revision` |
+| `public/asset-store.js` | Tải sẵn tài nguyên về máy | `assetPlan` `watchAssets` `openAssets` `assetStatus` `knowsWifi` `hurryAssets` `pauseAssets` `keepAssets` `skipAssets` `setAssets` `repairAssets` `clearAssets` `resumeAssets` |
+| `public/assets.css` | Bảng tải tài nguyên |  |
+| `public/calm.js` | Chờ lúc rảnh mới làm việc nền | `interacting` `arrive` `stumble` `calm` `whenCalm` |
+| `public/frame-budget.js` | Giữ nhịp khung hình và hạ độ phân giải khi chậm | `frameBudget` |
+| `public/frame-meter.js` | Đếm khung thật, bật trong Cài đặt | `enableMeter` `timed` `present` |
+| `public/mesh-batch.js` | Gộp lưới cùng chất liệu | `meshBatch` |
+| `public/mesh-lod.js` | Bỏ mặt thừa khi ở xa | `raw` `compactSurface` |
+| `public/model-pack.js` | Dạng nén của mẫu dựng sẵn | `collect` `transfers` `assemble` `encode` `decode` |
+| `public/model-store.js` | Tải mẫu dựng sẵn, thiếu thì dựng tại máy | `loadModel` `readyModel` |
+| `public/picture.js` | Giải mã ảnh ngoài luồng chính | `picture` |
+| `public/preview-queue.js` | Hàng đợi ảnh nhỏ gửi worker | `warmPreviews` `offscreen` `previewQueue` |
+| `public/preview-worker.js` | Web Worker vẽ ảnh nhỏ |  |
+| `public/render-idle.js` | Hoãn một việc tới lúc trình duyệt rảnh | `whenIdle` `idleSlot` |
+| `public/render.js` | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
+| `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
+| `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `spread` `prepareGpu` |
+| `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
+| `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
+| `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
+| `scripts/check-assets.mjs` | Trình duyệt: tải lần đầu và cập nhật |  |
+| `tests/assets.test.mjs` | Service worker và tải lại |  |
+| `tests/calm.test.mjs` | Việc nền biết nhường |  |
+| `tests/camera.test.mjs` | Camera, độ phân giải, bước chân |  |
+| `tests/detail.test.mjs` | Mức đồ họa và bể cá |  |
+| `tests/mobile-render.test.mjs` | Gộp lưới, vải nén, ít mặt |  |
+| `tests/model-pack.test.mjs` | Mẫu dựng sẵn |  |
+| `tests/preview-queue.test.mjs` | Hàng đợi ảnh nhỏ |  |
+| `tests/render-budget.test.mjs` | Nhịp khung và renderer CPU |  |
+| `tests/scene-upgrades.test.mjs` | Hạ độ phân giải, bộ đồ, gợi ý |  |
+| `tests/steps.test.mjs` | Chia việc dựng |  |
+| `tests/streaming.test.mjs` | Chọn nhanh, đàn cá, thử đồ |  |
+<!-- hết tệp -->

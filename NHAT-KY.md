@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Pull request 72 · Bộ tài liệu ghi nhớ dự án
+
+Chủ game muốn mỗi phiên làm việc chỉ đọc phần liên quan để tiết kiệm token, nhưng không giới hạn phạm vi đọc khi cần.
+
+- **AGENTS.md** giữ nguyên các quy tắc cũ, thêm mục Tiết kiệm token, cách tìm phụ thuộc và cách giữ tài liệu khớp với code. **CLAUDE.md** nạp sẵn AGENTS.md, CODEMAP.md và CURRENT.md cho Claude Code.
+- **CODEMAP.md** là bản đồ theo module, **ARCHITECTURE.md** là cách các phần nối với nhau, **CURRENT.md** là việc đang làm và lỗi còn lại, dưới 100 dòng.
+- **docs/modules/** có 19 trang, mỗi tính năng một trang: luồng chính, dữ liệu, chỗ dễ sai, bài test, từng tệp làm gì và xuất ra hàm nào. Mỗi trang ghi mã commit đã đối chiếu.
+- `npm run docs` tự thêm, bỏ và đổi tên tệp trong bản đồ, chạy cùng `npm run lint`. `npm run docs -- uses`, `outline` và `check` tìm phụ thuộc, liệt kê hàm và báo trang đã cũ.
+- Không đổi gì trong game.
+- Tệp mới: `scripts/codemap.mjs`, `tests/codemap.test.mjs`.
+- Chưa kiểm tra: mô tả từng tệp viết theo code, đã dò tự động tên hàm và tên tệp, nhưng chưa có người đọc lại từng câu.
 ## 26/12/2026 · Tổ Ấm: hết đen người, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem
 
 Chủ game nhắn: "Thời tiết ko được chỉnh, mặc định thay đổi", "Xem giao diện người đen thui nè có đúng ko", "Camera 1 góc là người đi tới đâu tự xoay theo hướng đó, 1 góc là góc tổng quát cũ", "Khi ấn xem mái, tường...các nút bên trái á, thì các nhà khác cũng vậy".

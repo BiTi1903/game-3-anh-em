@@ -1,0 +1,64 @@
+# Quản trị, Con số và nạp tiền
+
+Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.
+
+Đối chiếu tới commit `a730c08`.
+
+## Con số
+- Mọi số ảnh hưởng cách chơi khai bằng `numbers(mã, {area, title}, …)` hoặc `table(mã, {…}, hàng, cột)` của `numbers.js` ngay tại tệp luật.
+- Đọc số lúc dùng (`mill.cost`), không chép vào hằng số khi tệp nạp. Giá trị hay câu chữ tính từ số thì đặt trong `derive()`.
+- Mã nhóm, tên khóa và thứ tự hàng là vĩnh viễn, vì số chủ game đã sửa lưu theo `mã.khóa.thứ tự`.
+- Tệp luật mới có số thì thêm vào danh sách import trong `worker/numbers.js`, nếu không trang admin không thấy.
+- Người đang mở game nhận số mới sau lần lưu kế tiếp. Máy chủ kiểm tra bản lưu bằng cả số cũ lẫn số mới (`numbersAt`).
+
+## Trang admin
+- `admin/app.js` là một tệp, gửi lệnh `op` tới `/api/admin`: `home`, `publish`, `devices`, `players`, `player`, `edit`, `undoPlayer`, `resetCode`, `gift`, `stats`, `history`, `revision` và nhóm `topup…`.
+- Thiết bị ký yêu cầu bằng khóa riêng. Chỉ duyệt qua workflow **Admin devices**.
+- Cấu hình nằm một dòng trong `game_settings`, kiểm tra bằng `cleanSettings`. Lịch sử ở `admin_events`.
+- Tài nguyên sửa được trong hồ sơ khai ở `worker/player-edit.js`.
+
+## Nạp tiền
+- Gói ở `topup-packs.js`, mã gói nằm trong đơn nên không đổi tên. `worker/topup.js` tạo đơn, nhận báo tiền từ SePay, cộng quà đúng một lần.
+- Cửa hàng chỉ hiện khi chủ game đã bấm **Mở bán**. Cách bật ở README, mục Nạp tiền.
+
+## Dễ sai
+- Trang admin không được nạp tệp của game, phần cần thiết phải đóng gói qua `scripts/pack-admin.mjs`.
+- Không đưa khóa SePay, token hay mã thiết bị vào kho.
+
+## Kiểm thử
+`node --test tests/admin.test.mjs tests/admin-tools.test.mjs tests/numbers.test.mjs tests/numbers-server.test.mjs tests/topup.test.mjs`.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `admin/app.js` ~1100 | Toàn bộ giao diện quản trị |  |
+| `admin/index.html` | Trang quản trị |  |
+| `admin/style.css` ~300 | Giao diện quản trị |  |
+| `public/look.js` | Bộ màu chủ game chọn | `looks` `parts` `defaultLook` `cleanLook` `lookOf` `lookName` `contrast` `lookVars` `paintLook` `applyLook` `recallLook` |
+| `public/numbers.js` | `numbers`, `table`, `derive`: khai báo và áp số admin | `areas` `groups` `numbers` `table` `derive` `numbersNow` `applyNumbers` `withNumbers` `numberError` `numbersProblem` `cleanNumbers` `numberList` `numberName` `numberText` |
+| `public/site.js` | Tải cấu hình đã xuất bản, đóng mục, thông báo | `site` `loadSettings` `configRev` `followConfig` `purchaseWarning` `updateMenu` `showNotice` |
+| `public/topup-packs.js` | Gói nạp và ngân hàng | `packs` `banks` |
+| `public/topup-shop.js` | Cửa hàng nạp phía người chơi | `openTopup` |
+| `public/topup.css` | Cửa hàng nạp |  |
+| `public/vietqr.js` | Tạo mã VietQR ngay trên máy | `checksum` `vietQr` `qrCode` |
+| `scripts/admin-device.mjs` | Duyệt thiết bị, chạy từ workflow |  |
+| `scripts/build-topup-art.mjs` | Vẽ ảnh gói nạp |  |
+| `scripts/pack-admin.mjs` | Đóng gói `admin/guard-page.js` |  |
+| `worker/admin-shell.js` | Phục vụ tệp trang quản trị | `adminAsset` |
+| `worker/admin.js` | `/api/admin`: thiết bị, xuất bản, người chơi, tặng quà, lịch sử | `admin` |
+| `worker/numbers.js` | Danh sách tệp có số và số đang áp dụng | `numbersRev` `useNumbers` `numbersAt` |
+| `worker/player-edit.js` | Sửa hồ sơ người chơi, hoàn tác | `petCatalog` `fishCatalog` `nestCatalog` `tankSize` `resources` `limits` `detail` `applyPatch` `revert` |
+| `worker/settings.js` | Cấu hình công khai và kiểm tra | `features` `textLimits` `themes` `settingKey` `plain` `record` `catalog` `cleanSettings` `defaults` `settings` `publicSettings` |
+| `worker/stats.js` | Thống kê theo ngày | `dayKey` `countDay` `stats` |
+| `worker/topup.js` | `/api/topup`: đơn nạp, SePay báo tiền, cộng quà | `today` `topupOpen` `codesIn` `receiveTransfer` `topup` `topupAdmin` |
+| `scripts/check-admin.mjs` | Trình duyệt: trang quản trị |  |
+| `tests/admin-tools.test.mjs` | Hoàn tác, tặng quà, thống kê |  |
+| `tests/admin.test.mjs` | Trang quản trị; chạy khi phát hành |  |
+| `tests/fixtures/admin-sandbox.mjs` | Máy chủ quản trị giả cho test |  |
+| `tests/look.test.mjs` | Bộ màu khớp `theme.css` |  |
+| `tests/numbers-server.test.mjs` | Số mới áp ở lần lưu sau |  |
+| `tests/numbers.test.mjs` | Khai báo số |  |
+| `tests/topup.test.mjs` | Nạp tiền |  |
+<!-- hết tệp -->
