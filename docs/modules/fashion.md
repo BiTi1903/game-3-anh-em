@@ -2,7 +2,7 @@
 
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `50af6f7`.
 
 ## Luồng chính
 - `openEditor` ở `lobby-panels.js` mở `dressing()` trong `doll.js`. `tiles()` vẽ ô đồ, `tryLook()` thử, `chooseOption()` chọn màu, `showSet()` mua cả bộ. Mua luôn hỏi lại qua `purchase.js`.
