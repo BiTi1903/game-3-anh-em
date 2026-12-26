@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `339a030`.
 
 ## Luồng chính
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
