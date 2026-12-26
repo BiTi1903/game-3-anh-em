@@ -422,7 +422,8 @@ test('Paper goes on a piece, a wall, a room, the outside or every room',async t=
 });
 
 test('On a walk the camera goes along as the player likes, and pets come or stay',async t=>{
- const p=await open(t,{width:844,height:390},{nest:stateOf(1),farm:{nursery:2,hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}}),look=async()=>(await saved(p)).nest.look,yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf());
+ const outfit=Array(53).fill(0);outfit[32]=2;
+ const p=await open(t,{width:844,height:390},{nest:stateOf(1),look:outfit,farm:{nursery:2,hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}}),look=async()=>(await saved(p)).nest.look,yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf());
  const pets=p.locator('.nsSide [data-do=pets]'),cam=p.locator('.nsSide [data-do=cam]');assert.equal(await pets.getAttribute('aria-pressed'),'true');assert.deepEqual(await faults(p),[]);
  const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'true');await still(p);const behind=await yaw();
  // The view turns with the way the player walks. The overview does not, and it is the one from before.
@@ -430,7 +431,9 @@ test('On a walk the camera goes along as the player likes, and pets come or stay
  await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'false');await still(p);const old=await yaw();assert.ok(Math.abs(Math.sin(old-rest))<.01);await p.touchscreen.tap(400,250);await p.waitForTimeout(1500);assert.equal(await yaw(),old);
  await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['back',false]);
  // Both are still so the next time.
- await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.equal(await cam.getAttribute('aria-pressed'),'true')
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.equal(await cam.getAttribute('aria-pressed'),'true');
+ const alone=await open(t,{width:390,height:844},{nest:stateOf(1),farm:{nursery:2,hatched:[1,2,3]}});
+ assert.equal(await alone.locator('.nsSide [data-do=pets]').count(),0)
 });
 
 // Fingers on the picture, as a phone reports them.

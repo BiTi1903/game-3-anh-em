@@ -33,8 +33,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Một hàng trong `plan.i` có 10 cột, cột cuối là độ nghiêng và bỏ trống khi bằng 0. Bản lưu cũ thiếu cột này vẫn đọc được.
 - Nhà đang thăm gửi kèm `shine` để khách thấy sao của chủ nhà.
 - Cỡ đất từng cấp ở `nest-data.js`, rộng thêm theo nhóm **Đất của đảo nhà** (`nest.land`). Đất luôn chẵn ô quanh giữa đảo.
-- Khi dạo chơi, `walkingLook()` sao chép trang phục và bỏ Pet gắn sẵn ở ô 32. `companions()` ưu tiên Pet đang đeo nếu đã ấp, rồi mới tới Pet nở gần đây, tối đa ba con. Tắt Pet ở Tổ Ấm không thay đổi trang phục ngoài sảnh.
-- Pet tản ra hai bên và sau lưng. `steerCompanion()` chọn đường thẳng khi trống, dùng lối đi trong nhà khi vướng vật, chờ hết cầu thang mới tìm đường khác. Khách thấy Pet chính theo bản lưu khi kết nối, gồm cả mức trưởng thành và tinh thông. Máy dùng CPU ở mức thấp ẩn Pet của khách.
+- Khi dạo chơi, `walkingLook()` sao chép trang phục và bỏ Pet gắn sẵn ở ô 32. `equippedPet()` trả về đúng một Pet nếu ô 32 chứa mã đã ấp. Nếu không, người chơi đi một mình và không có nút gọi Pet. Máy chủ cũng dùng quy tắc này cho khách. Tắt Pet ở Tổ Ấm không thay đổi trang phục ngoài sảnh.
+- Pet đứng chếch sau lưng, giữ khoảng cách khi dừng. `steerCompanion()` chọn đường thẳng khi trống, dùng lối đi trong nhà khi vướng vật, chờ hết cầu thang mới tìm đường khác. Khách thấy Pet chính theo bản lưu khi kết nối, gồm cả mức trưởng thành và tinh thông. Máy dùng CPU ở mức thấp ẩn Pet của khách.
 - Viền đảo, bến gỗ và đèn bến ghép chung trong `buildIsland()`. Cây, bụi hoa, hàng rào, đèn và hộp thư giữ mã vật phẩm cũ trong `nest-models.js`.
 - Trời, giờ, mùa tính từ giờ chung trong `nest-weather.js`, nên bạn bè thấy cùng bầu trời. Người chơi không chỉnh được trời.
 - Nét riêng từng mùa nằm trong bảng ở `nest-sky.js`: xuân cánh hoa và bướm, hạ nắng gắt và đom đóm nhiều, thu lá rơi và đèn trời, đông tuyết, băng lấp lánh và cực quang. Mặt trời, trăng, sao, sao băng ở `nest-orbs.js`. Vị trí theo giờ trong cảnh 3D, độc lập với camera. Cầu vồng phía đối diện mặt trời chỉ có đầu đợt nắng sau mưa ban ngày, trừ mùa đông.
@@ -68,7 +68,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-acts.js` | Chữ, tiếng và tác dụng của từng món | `soundOf` `startOf` `hornOf` `demoOf` `effectsOf` |
 | `public/nest-build.js` ~500 | Dựng tường, sàn, mái, đảo | `freeGroup` `tallRule` `buildWalls` `buildFloor` `forgetRoofs` `buildRoof` `buildIsland` `lampPicture` `roomsOf` `groundAt` |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo và tránh tường | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
-| `public/nest-companions.js` | Chọn Pet đi cùng, chia vị trí, tìm đường và đổi dáng chạy hoặc bay theo loài | `companions` `walkingLook` `companionMotion` `companionSpot` `steerCompanion` |
+| `public/nest-companions.js` | Kiểm tra Pet đang đeo, giữ khoảng cách, tìm đường và đổi dáng chạy hoặc bay theo loài | `equippedPet` `walkingLook` `companionMotion` `companionSpot` `steerCompanion` |
 | `public/nest-company.js` | Thân 3D của người chơi khác: đi, ngồi, nằm, lái xe, tên trên đầu, Pet đi theo | `poseOf` `between` `company` |
 | `public/nest-cuts.js` | Cọ dựng khối cho đồ đặc biệt: đá quý nhiều mặt, vàng, cánh hoa, nước | `cuts` |
 | `public/nest-data.js` ~500 | Bảng đồ đạc, tường, sàn, mái, cấp nhà, đơn khách thường. Mã nằm trong bản lưu | `nestPay` `cats` `styles` `shopStyles` `kinds` `items` `walls` `floors` `roofs` `roofColors` `openings` `grounds` `skins` `tints` và 11 tên khác |

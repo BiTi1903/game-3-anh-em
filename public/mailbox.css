@@ -1,4 +1,4 @@
-/* Mail is persistent. The announcement strip has its own controls and no badge. */
+/* Mail is persistent. Broadcasts are read-only on every screen. */
 #lobby #plazaChat .postButton{position:relative;min-height:44px;min-width:44px;padding:0;border:1px solid #ffdea2;border-radius:16px;background:linear-gradient(#fffef7,#ffefc9);box-shadow:0 2px 0 #8b597e52;backdrop-filter:none}
 #lobby #plazaChat.open .postButton{display:none}
 #lobby #mailbox i{position:absolute;top:-6px;right:-6px;min-width:22px;padding-inline:4px;border:2px solid #fff;background:#db204a;border-radius:14px;color:white;font:900 12px/18px Nunito;box-shadow:0 2px 4px #6c103b66}
@@ -6,45 +6,47 @@
  #mailbox i:not([hidden]){animation:postArrives .42s 2 alternate ease-out}
  @keyframes postArrives{to{transform:scale(1.13)}}
 }
-#lobby #mailRibbon:not([hidden]){
- grid-row:2;grid-column:1/-1;position:absolute;top:var(--gap);justify-self:center;display:flex;align-items:center;
- width:min(46vw,calc(100% - 315px),680px);height:44px;z-index:7;border-radius:25px;
- background:linear-gradient(155deg,#342054f5,#121637f5 62%,#253764f5);box-shadow:inset 0 0 0 1.5px #ffe09b,0 3px 9px #1c0f3a55
+/* Keep taps, drag gestures and keyboard focus on the game, including in dialogs. */
+#mailRibbon,#mailRibbon *{pointer-events:none;user-select:none;-webkit-user-select:none}
+#mailRibbon::backdrop{pointer-events:none;background:transparent}
+#mailRibbon{
+ position:fixed;inset:calc(env(safe-area-inset-top,0px) + clamp(50px,9dvh,84px)) 0 auto;margin:0 auto;
+ z-index:2147483646;box-sizing:border-box;display:flex;align-items:center;gap:8px;
+ width:min(64vw,640px);padding:4px 12px;overflow:hidden;border:1px solid #ffdf98b0;border-radius:24px;
+ background:linear-gradient(120deg,#362456eb,#171937df 70%,#223356e3);box-shadow:0 2px 7px #1c0f3a40;color:#ffda86
 }
-#lobby #mailRibbon button{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:#ffde8e;border-radius:24px}
-#lobby #mailRibbon .newsOpen{flex:1;gap:9px;padding-left:14px}
-#mailRibbon svg{flex:none}
+#mailRibbon svg{flex:none;width:18px;height:18px}
 #mailRibbon span{display:block;flex:1;min-width:0;overflow:hidden;text-align:left}
-#mailRibbon b{display:block;width:max-content;white-space:nowrap;font:800 15px/1.6 Nunito;color:#fff9e7;padding-left:84%;animation:postScroll var(--travel) linear both}
-#lobby #mailRibbon .newsClose{font:500 24px/1 Nunito}
-@keyframes postScroll{to{transform:translateX(-100%)}}
-#lobby:has(#plazaChat.open) #mailRibbon,body:has(dialog[open]) #mailRibbon{visibility:hidden}
-#lobby:has(#plazaChat.open) #mailRibbon b,body:has(dialog[open]) #mailRibbon b,#mailRibbon:has(:focus-visible) b{animation-play-state:paused}
-@media(hover:hover){#mailRibbon:hover b{animation-play-state:paused}}
+#mailRibbon b{display:block;width:max-content;max-width:none;white-space:nowrap;font:800 15px/1.45 Nunito,sans-serif;color:#fff9e7}
 @media(orientation:portrait){
- #lobby #mailRibbon:not([hidden]){top:0;width:min(100% - 204px,540px)}
- #lobby:has(#mailRibbon:not([hidden])) #brand{opacity:0}
- #lobby #mailRibbon .newsOpen{padding-left:10px;gap:6px}
- #mailRibbon b{font-size:14px}
+ #mailRibbon{width:min(92vw,560px)}
+ /* Use the logo slot between lobby controls. The game and dialogs have their own headers. */
+ body:has(>#mailRibbon) #lobby #brand{opacity:0}
+ body:has(>#lobby:not([hidden])):not(:has(dialog[open],#plazaChat.open))>#mailRibbon{
+  --gap:clamp(6px,1.5vmin,14px);top:calc(max(var(--gap),var(--notch,0px)) + clamp(44px,5.9dvh,60px) + var(--gap) + 6px);
+  width:min(calc(100% - 300px),560px)
+ }
 }
 @media(orientation:portrait) and (max-width:500px){
- #lobby #mailRibbon:not([hidden]){justify-self:start;width:calc(100% - 101px)}
- #lobby:has(#mailRibbon:not([hidden])) #onlineBar{grid-row:4}
- #mailRibbon svg{width:18px;height:18px}
+ body:has(>#mailRibbon) #lobby #onlineBar{grid-row:4}
+ body:has(>#lobby:not([hidden])):not(:has(dialog[open],#plazaChat.open))>#mailRibbon{
+  margin-left:max(8px,var(--safe-l,0px));width:calc(100% - 124px - env(safe-area-inset-left) - env(safe-area-inset-right))
+ }
 }
-@media(prefers-reduced-motion:reduce){
- #mailRibbon b{padding-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:postStill 16s}
- @keyframes postStill{from,to{transform:none}}
+@media(orientation:landscape){
+ body:has(#modal[open] .mailList)>#mailRibbon{top:calc(3px + env(safe-area-inset-top))}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #mailRibbon{width:min(60vw,500px);padding:2px 10px;gap:6px}
+ #mailRibbon b{font-size:14px}
 }
 /* Keep the tabs and Close in reach while scrolling long messages. */
-#modal:has(.mailList,.newsDetail){width:min(94vw,600px);padding:0;overflow:hidden;border:2px solid #ffe2a2;border-radius:23px;background:#fffbf3;box-shadow:0 8px 30px #16073370}
-#modal:has(.mailList,.newsDetail) .modal-head{background:linear-gradient(130deg,#33225a,#253a6c);padding:7px 14px;border:0;min-height:58px}
-#modal:has(.mailList,.newsDetail) .modal-head h2{font:900 22px/1.2 Nunito;color:#fff3cb;margin:0;text-shadow:none}
-#modal:has(.mailList,.newsDetail) .modal-head .exit{width:44px;height:44px;min-height:44px;border-radius:50%;background:#ffffff21;color:white;border:1px solid #fff6;margin:0}
-#modal:has(.mailList,.newsDetail) .body{padding:0}
-#modal .newsDetail,#modal .mailList{font:700 15px/1.42 Nunito;color:#282248;text-align:left;overflow-wrap:anywhere}
-#modal .newsDetail{padding:16px;max-height:68dvh;overflow:auto}
-#modal .newsDetail strong{font-size:18px}
+#modal:has(.mailList){width:min(94vw,600px);padding:0;overflow:hidden;border:2px solid #ffe2a2;border-radius:23px;background:#fffbf3;box-shadow:0 8px 30px #16073370}
+#modal:has(.mailList) .modal-head{background:linear-gradient(130deg,#33225a,#253a6c);padding:7px 14px;border:0;min-height:58px}
+#modal:has(.mailList) .modal-head h2{font:900 22px/1.2 Nunito;color:#fff3cb;margin:0;text-shadow:none}
+#modal:has(.mailList) .modal-head .exit{width:44px;height:44px;min-height:44px;border-radius:50%;background:#ffffff21;color:white;border:1px solid #fff6;margin:0}
+#modal:has(.mailList) .body{padding:0}
+#modal .mailList{font:700 15px/1.42 Nunito;color:#282248;text-align:left;overflow-wrap:anywhere}
 #modal .mailList{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(60dvh,460px,100dvh - 125px)}
 #modal .mailList nav{display:flex;background:#efe9f4;border-radius:16px;gap:3px;padding:3px;margin:10px 12px 0}
 #modal .mailList nav button{border-radius:14px;min-height:44px;padding:0;flex:1;margin:0;font:850 15px/1.2 Nunito;background:none;border:0;box-shadow:none;color:#494064}
@@ -63,8 +65,6 @@
 .mailList .fresh summary i{display:inline-block}
 .mailList summary::after{content:"";width:8px;height:8px;border:solid #74648c;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
 .mailList details[open] summary::after{transform:rotate(225deg)}
-#modal :is(.mailList,.newsDetail) p{margin:0;white-space:pre-wrap;text-align:left;color:#372d54;font:650 16px/1.5 Nunito;padding:14px;border-top:1px solid #e3dcea}
-#modal .newsDetail p{padding:12px 0 0;margin-top:10px}
 .mailEmpty{display:grid;justify-items:center;gap:8px;padding:clamp(12px,7dvh,55px) 0;color:#54416b}
 .mailEmpty svg{width:64px;height:64px}
 #modal .mailScroll button{width:100%;margin:0}

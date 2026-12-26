@@ -5,65 +5,93 @@ const speaker='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
 
 // A broadcast never creates a letter or a read receipt. Retain only the
 // sequence number, scoped to this player on this device.
-function announcements({$,panel,esc,ui}){
- const key='anh3.broadcast.'+profileKey(),lobby=$('#lobby'),chat=$('#plazaChat');
- const strip=document.createElement('div');
- strip.id='mailRibbon';strip.hidden=true;
- strip.innerHTML='<button class="newsOpen">'+speaker+'<span aria-live="polite"></span></button><button class="newsClose" aria-label="Đóng thông báo">×</button>';
- lobby.append(strip);
- const line=strip.querySelector('span');
- let seen=0,current,queue=[];
- try{seen=Number(localStorage.getItem(key))||0}catch{/* This session only. */}
- function enough(){
-  if(!current)return;
+function announcements(){
+ const key='anh3.broadcast.'+profileKey(),strip=document.createElement('div');
+ strip.id='mailRibbon';strip.setAttribute('role','status');
+ strip.innerHTML=speaker+'<span><b></b></span>';
+ const line=strip.querySelector('span'),label=line.firstChild;
+ let seen=0,current,queue=[],motion;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Resizing a phone changes the space for each step as well as the travel time.
+ const dimensions=new ResizeObserver(()=>{if(current)layout()});
+ function layout(){
+  const width=Math.max(1,line.clientWidth),length=label.offsetWidth;
+  const pages=Math.max(2,1+Math.ceil((length-width)/(.75*width)));
+  const from=reduced.matches?0:width,to=reduced.matches?Math.min(0,width-length):-length;
+  const frames=[from,to].map(x=>({transform:'translateX('+x+'px)'}));
+  const timing=reduced.matches?{duration:pages*5200,easing:'steps('+pages+', jump-none)'}:{duration:Math.max(9000,(width+length)*12),easing:'linear'};
+  if(!motion){
+   motion=label.animate(frames,{...timing,fill:'forwards'});
+   motion.onfinish=finish
+  }else{
+   const progress=motion.currentTime/motion.effect.getTiming().duration;
+   motion.effect.setKeyframes(frames);motion.effect.updateTiming(timing);
+   motion.currentTime=timing.duration*progress
+  }
+ }
+ function finish(event){
+  if(event.target!==motion)return;
   seen=current.seq;
   try{localStorage.setItem(key,seen)}catch{/* This session only. */}
-  strip.hidden=true;current=null;line.replaceChildren();next()
+  stop();next()
+ }
+ try{seen=Number(localStorage.getItem(key))||0}catch{/* This session only. */}
+ // Keep the same animation above a newly opened dialog or full-screen game.
+ // A manual popover has no controls, focus target, light dismiss or Escape action.
+ function raise(){
+  if(!current)return;
+  if(strip.showPopover){
+   if(strip.matches(':popover-open'))strip.hidePopover();
+   strip.showPopover()
+  }else{
+   const host=document.querySelectorAll('dialog[open]');
+   (host[host.length-1]||document.fullscreenElement||document.body).append(strip)
+  }
+ }
+ const layers=new MutationObserver(records=>{
+  if(records.some(r=>r.target.tagName==='DIALOG'))raise()
+ });
+ function stop(){
+  dimensions.disconnect();layers.disconnect();document.removeEventListener('fullscreenchange',raise);
+  motion.cancel();motion=null;current=null;strip.remove();label.textContent=''
  }
  function next(){
-  if(current||!queue.length||document.hidden||lobby.hidden||ui.connection||ui.running||ui.sideGame||
-   document.querySelector('dialog[open]')||chat.classList.contains('open'))return;
+  if(current||!queue.length||document.hidden)return;
   current=queue.shift();
-  const body=Array.from(current.body.replace(/\s+/g,' '));
-  const text=current.title+'  ·  '+(body.length>140?body.slice(0,140).join('')+'…  ·  Chạm để xem đầy đủ':body.join(''));
-  const label=document.createElement('b');
-  label.textContent=text;
-  label.style.setProperty('--travel',Math.max(9,Math.min(42,6+text.length*.14))+'s');
-  line.replaceChildren(label);
-  strip.querySelector('button').setAttribute('aria-label','Mở thông báo · '+current.title);
-  strip.hidden=false;
-  label.onanimationend=()=>{if(label.isConnected)enough()}
+  label.textContent=(current.title+'  ·  '+current.body).replace(/\s+/g,' ');
+  if(strip.showPopover)strip.popover='manual';
+  document.body.append(strip);raise();
+  layers.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  document.addEventListener('fullscreenchange',raise);
+  // The whole message travels at reading speed, even when it exceeds 140 characters.
+  layout();dimensions.observe(line);dimensions.observe(label)
  }
- strip.querySelector('.newsClose').onclick=enough;
- strip.querySelector('.newsOpen').onclick=()=>{
-  if(!current)return;
-  panel('Thông báo','<div class="newsDetail"><strong>'+esc(current.title)+'</strong><p>'+esc(current.body)+'</p></div>','announcement');
-  enough()
- };
- document.addEventListener('close',next,true);
- new MutationObserver(next).observe(chat,{attributes:true,attributeFilter:['class']});
  return {
-  next,get seen(){return seen},
+  visibility(){
+   if(document.hidden)motion?.pause();
+   else if(motion)motion.play();
+   else next()
+  },
+  get seen(){return seen},
   sync(notices){
    queue=notices.filter(n=>n.seq>seen&&n.seq!==current?.seq);
-   if(current&&!notices.some(n=>n.seq===current.seq)){current=null;strip.hidden=true;line.replaceChildren()}
+   if(current&&!notices.some(n=>n.seq===current.seq))stop();
    next()
   }
  }
 }
 
 export function mountMailbox(app){
- const {$,ui,modal,panel,toast,esc,tone}=app;
+ const {$,modal,panel,toast,esc,tone}=app;
  const button=document.createElement('button');
  button.className='postButton glass';button.id='mailbox';button.title='Hộp thư';
  button.setAttribute('aria-label','Hộp thư');
  button.innerHTML=envelope+'<i hidden></i>';
  $('#plazaChat').append(button);
- const badge=button.querySelector('i'),news=announcements(app);
+ const badge=button.querySelector('i'),news=announcements();
  let serial=0,loading=0,latest=0;
- const visible=()=>!document.hidden&&!$('#lobby').hidden&&!ui.connection&&!ui.running&&!ui.sideGame;
  async function update(force=false){
-  if(!force&&(!visible()||loading||Date.now()-latest<90000))return;
+  if(!force&&(document.hidden||loading||Date.now()-latest<90000))return;
   latest=Date.now();
   const token=++serial;loading=token;
   try{
@@ -124,9 +152,7 @@ export function mountMailbox(app){
   more.onclick=page;page()
  }
  button.onclick=show;
- // Share the lobby visibility cycle. No background interval during play.
- const refresh=()=>{news.next();update()};
- document.addEventListener('visibilitychange',refresh);
- new MutationObserver(refresh).observe($('#lobby'),{attributes:true,attributeFilter:['hidden']});
- return refresh
+ // The directory already syncs during play. No separate polling loop.
+ document.addEventListener('visibilitychange',()=>{news.visibility();update()});
+ return ()=>update()
 }

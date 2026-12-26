@@ -73,7 +73,7 @@ export function nestPage(app){
   // With a piece in hand only two ways to look stay out. The rest folds away.
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
    rest=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):'')+b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
-    (edit?'':b('cam',app.camera()==='back'?'Đang nhìn từ sau lưng. Về góc tổng quát':'Đang nhìn tổng quát. Cho camera theo sau lưng',icon('chase'),' aria-pressed="'+(app.camera()==='back')+'"')+(user.farm?.hatched?.length?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
+    (edit?'':b('cam',app.camera()==='back'?'Đang nhìn từ sau lưng. Về góc tổng quát':'Đang nhìn tổng quát. Cho camera theo sau lưng',icon('chase'),' aria-pressed="'+(app.camera()==='back')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   fill(find('.nsSide'),ui.held?turns+b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"')+(ui.open?rest:''):rest+turns)
  }
  function dock(){

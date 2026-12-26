@@ -21,7 +21,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
   let sendId=crypto.randomUUID(),searchSerial=0;
   function describe(){
    const news=f.kind.value==='notice';
-   $('#kindNote').textContent=news?'Hiện một lần trên mỗi thiết bị khi vào sảnh trong 24 giờ sau khi gửi. Chạm để đọc đủ nội dung. Không lưu vào hộp thư.':'Hiện chấm đỏ và số chưa đọc trên phong bì. Người nhận mở thư để đọc.';
+   $('#kindNote').textContent=news?'Chạy ngang trên mọi màn hình sau khi đăng nhập, mỗi thiết bị một lần trong 24 giờ. Không thể bấm mở và không lưu vào hộp thư.':'Hiện chấm đỏ và số chưa đọc trên phong bì. Người nhận mở thư để đọc.';
    f.title.placeholder=news?'Tiêu đề thông báo':'Tiêu đề hiển thị trong hộp thư';
    f.body.placeholder=news?'Viết ngắn gọn để người chơi dễ đọc khi chữ chạy ngang':'Viết lời nhắn cho người chơi';
    $('#bodyCount').textContent=f.body.value.length+' / 1.200 ký tự';
@@ -31,7 +31,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    const slot=$('#recipient');
    const serial=++searchSerial;
    if(f.audience.value==='all'){
-    slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người vào sảnh trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
+    slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người chơi online trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
    }
    if(to){
     slot.innerHTML=`<div class="line"><b>${esc(to.name)} · ${esc(to.id.slice(0,8))}</b><button type="button">Đổi</button></div>`;

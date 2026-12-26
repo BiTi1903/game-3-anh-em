@@ -18,7 +18,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - Tìm người theo tên, tài khoản hoặc từ 8 ký tự đầu mã hồ sơ. Tìm vật phẩm lọc cả kho và danh sách cấp. `revokeNest` chỉ thu hồi phần dư, giữ đồ ban đầu và số lượng cần cho nhà hiện tại cùng mọi bản bố trí đã lưu.
 - `checkpoint` ghi mốc vào `admin_events` với revision âm bằng `-rev-1`, mỗi phiên bản một mốc. `previewUndo` trả phần thay đổi có thể hiển thị, không ghi. `undoPlayer` kiểm tra lại phiên bản, yêu cầu lý do, cho hoàn tác một lần phần còn áp dụng được hoặc thay toàn bộ tiến độ và trạng thái khóa từ bản sao. Không đổi mật khẩu hay biên nhận thư. Không có bản sao đầy đủ nếu dữ liệu vượt ngưỡng `largest`.
 - `messages.js` gọi `sendMail`, `sentMail`, `withdrawMail`. Lịch sử gửi của admin giữ cả hai loại để cho phép thu hồi. Chỉ `kind=letter` có trong hộp thư, số chưa đọc và biên nhận. Mọi truy vấn kiểm tra người nhận và trạng thái thu hồi.
-- `mailBadge` gửi riêng tối đa năm thông báo gần nhất trong 24 giờ sau mã thiết bị đã xem. Không ghi nội dung thông báo vào hồ sơ hay nhật ký thao tác. Thông báo cố định cần bấm Đã hiểu trong cấu hình trang hoạt động độc lập.
+- `mailBadge` gửi riêng tối đa năm thông báo gần nhất trong 24 giờ sau mã thiết bị đã xem. Dải chữ tự chạy qua cả màn chơi và hộp thoại. Không có nút mở hay đóng, không ghi nội dung thông báo vào hồ sơ hay nhật ký thao tác. Thông báo cố định cần bấm Đã hiểu trong cấu hình trang hoạt động độc lập.
 - Thiết bị ký yêu cầu bằng khóa riêng. Chỉ duyệt qua workflow **Admin devices**.
 - Cấu hình nằm một dòng trong `game_settings`, kiểm tra bằng `cleanSettings`. Lịch sử ở `admin_events`.
 - Tài nguyên sửa được trong hồ sơ khai ở `worker/player-edit.js`.

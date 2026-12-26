@@ -6,8 +6,9 @@
 
 ## Luồng chính
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
-- Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh, tối đa một lần mỗi 90 giây trừ khi đọc thư. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
-- `#mailRibbon` nhận riêng thông báo từ `mailBadge`, dừng khi có hộp thoại hoặc chat. Xem xong hoặc bấm × chỉ ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Nút thông báo mở bảng đọc tạm. Khi giảm chuyển động, nội dung đứng yên.
+- Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Dùng nhịp đồng bộ danh sách bạn cả khi đang chơi, tối đa một lần mỗi 90 giây trừ khi đọc thư. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
+- `#mailRibbon` nhận riêng thông báo từ `mailBadge`. Gắn trực tiếp vào trang để chạy liên tục khi chuyển màn, vào trận, mở chat hay hộp thoại. Lớp nổi dùng `popover=manual` và `pointer-events:none`, không có nút hay cửa sổ đọc. Xoay máy giữ tiến độ. Khi giảm chuyển động, từng đoạn chữ lần lượt hiện ra.
+- Dải chữ tạm dừng khi trang ở nền. Chạy hết mới ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Thu hồi có hiệu lực ở lần đồng bộ kế tiếp.
 - Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.
 - Trong `welcome-film.js`, `.filmLoad` bọc cả lâu đài và thẻ tiến độ. Ẩn cả lớp khi phim phát. Vòng hoàng đạo và sao trong `app/` xoay bằng CSS nếu thiết bị cho phép. Đây là màn tải tài nguyên trước trailer.
 - Màn tải dùng `#islandLoad` trong `index.html`, ảnh `app/star-island.webp` và các nét SVG trên hệ tọa độ 1254 × 1254. Khi thay tranh phải căn lại tâm cổng (880, 295) và hai dòng nước. `main.js` đẩy tiến độ vào `.sailTrack` theo các bước tải thật.
@@ -60,7 +61,7 @@
 | `public/lobby-room.js` | Phòng chung: gọi máy chủ (`call`), đồng bộ (`sync`), nhận trạng thái mới (`setRoom`) | `lobbyRoom` |
 | `public/lobby-window.js` | Cửa sổ chung `panel`, thông báo ngắn `toast`, tải trò `openMode` | `lobbyWindow` |
 | `public/lobby.css` | Phim tour và phần cũ của sảnh |  |
-| `public/mailbox.css` | Phong bì, bảng thư và dải thông báo ở sảnh |  |
+| `public/mailbox.css` | Phong bì, bảng thư và dải thông báo toàn game |  |
 | `public/mailbox.js` | Danh sách thư, số chưa đọc và thông báo chạy ngang | `mountMailbox` |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |

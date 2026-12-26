@@ -151,7 +151,8 @@ export async function checkAdmin(browser){
   await page.selectOption('#compose [name=audience]','all');
   await page.selectOption('#compose [name=kind]','notice');
   await page.fill('#compose [name=title]','Hẹn ở Đảo Mây');
-  await page.fill('#compose [name=body]','Hôm nay có hội chợ.');
+  const notice='Hôm nay có hội chợ. '+'Ghé đảo nhận quà nhé! '.repeat(8)+'Hẹn gặp lúc 19 giờ.';
+  await page.fill('#compose [name=body]',notice);
   await click('#compose .primary');await click('#cancel');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM game_mail').get().n,0);
   await click('#compose .primary');await click('#yes');await page.waitForSelector('[data-withdraw]');
@@ -190,13 +191,21 @@ export async function checkAdmin(browser){
    assert.ok(mail&&mail.width>=44&&mail.height>=44&&mail.x+mail.width<=width,'Mail touch target at '+width);
    if(width<height)assert.ok(logo.x+logo.width<=chat.x,'Chat overlaps brand at '+width)
   }
-  await click('#mailRibbon .newsOpen');
-  await page.waitForSelector('.newsDetail p:text("Hôm nay có hội chợ.")');
-  await click('#modal .exit');
+  const ribbon=page.locator('#mailRibbon');
+  await ribbon.waitFor();
+  assert.ok((await ribbon.textContent()).endsWith(notice));
+  assert.equal(await ribbon.locator('button,a,[tabindex]').count(),0);
+  assert.ok(await ribbon.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el.matches(':popover-open')&&!el.closest('#lobby')&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+  }));
   await page.waitForSelector('#mailbox i:text("1")');
   await click('#mailbox');await click('.mailList nav button:has-text("Chưa đọc")');
   await click('.mailRows summary:has-text("Quà từ đảo")');
   await page.waitForSelector('.mailRows p:text("Hẹn bạn trên đảo!")');
+  assert.ok(await ribbon.evaluate(el=>el.matches(':popover-open')&&el.querySelector('b').getAnimations()[0]?.playState==='running'));
+  await ribbon.evaluate(el=>el.querySelector('b').getAnimations()[0].finish());
+  await ribbon.waitFor({state:'detached'});
   assert.equal(await page.locator('.mailRows summary:has-text("Hẹn ở Đảo Mây")').count(),0);
   await page.waitForSelector('#mailbox i',{state:'hidden'});
   await click('#modal .exit');

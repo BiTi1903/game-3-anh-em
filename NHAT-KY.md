@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Một Pet đi cùng và thông báo toàn game (đẩy thẳng main, không qua PR)
+
+- Tổ Ấm chỉ gọi đúng Pet đang đeo, giữ kiểu chạy hoặc bay và lựa chọn cho nghỉ. Ô Pet trống thì không hiện nút gọi. Khách cũng không tự chọn Pet mới ấp thay thế.
+- Thông báo của admin chạy hết trên mọi màn hình trong game sau đăng nhập, kể cả chat và hộp thoại. Chạm xuyên qua dải chữ. Không có nút mở hay đóng. Thư và số chưa đọc hoạt động riêng.
+- Kiểm tra lint, build Pages, kiểm thử Tổ Ấm và thư, Chromium dọc và ngang với tài khoản thử. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Mở Thời trang nét cao đỡ khựng (PR 89)
 
 - Bấm vào Thời trang ngay khi vừa vào sảnh thì bộ đồ đầu tiên được đưa vào card đồ họa từng phần, mỗi khung một phần, thay vì cả bộ trong một khung. Hình vẽ ra không đổi.

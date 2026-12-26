@@ -1,4 +1,4 @@
-import {companions,companionSpot} from './nest-companions.js';
+import {equippedPet,companionSpot} from './nest-companions.js';
 import {evolution} from './player.js';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
 import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js';
@@ -33,7 +33,11 @@ export function nestModes(app){
   // Walls are painted from closer by, once the drawer has taken its place.
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
  }
- const pack=()=>ui.state.look.pets?companions(user.look,user.farm?.hatched).map(id=>({id,grade:evolution(user,id),mastery:user.farm?.mastery?.[id]||0})):[];
+ const equipped=()=>equippedPet(user.look,user.farm?.hatched);
+ function pack(){
+  const id=ui.state.look.pets&&equipped();
+  return id?{id,grade:evolution(user,id),mastery:user.farm?.mastery?.[id]||0}:null
+ }
  // Behind the player on foot, on the road and in the air: how far off on a wide
  // and on a tall screen, how steep, and how near and far two fingers can bring it.
  const behind={walk:[4.8,5.8,.34,2.4,9],road:[8,10,.32,4,16],air:[12,15,.34,6,24]};
@@ -55,14 +59,11 @@ export function nestModes(app){
   }
   const spot=ui.scene.ways().reach(0,at?.x??0,at?.z??lotOf(ui.level).d/2);if(spot)put(spot)
  }
- // Each pet gets a place of its own beside the player, not one heap in the doorway.
  function gatherPets(){
-  const {hero,herd}=ui.scene,w=ui.scene.ways(),taken=[hero];
-  for(const p of herd){
-   const q=companionSpot(w,p,hero,taken)||hero;
-   taken.push(q);
-   Object.assign(p,{f:q.f,x:q.x,z:q.z,y:groundAt(ui.home,q.f,q.x,q.z),path:[],check:p.slot*.12})
-  }
+  const {hero,herd:[pet]}=ui.scene;
+  if(!pet)return;
+  const q=companionSpot(ui.scene.ways(),pet,hero)||hero;
+  Object.assign(pet,{f:q.f,x:q.x,z:q.z,y:groundAt(ui.home,q.f,q.x,q.z),path:[],check:0})
  }
  function put(spot){
   const h=ui.scene.hero;if(!h)return;if(h.rest)ui.scene.stand();
@@ -114,5 +115,5 @@ export function nestModes(app){
    ui.arriving=null;await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,pack,camera,walkView,arrive,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
+ return {setMode,equipped,pack,camera,walkView,arrive,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
 }
