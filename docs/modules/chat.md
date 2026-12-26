@@ -1,0 +1,52 @@
+# Chat, bạn bè và thoại
+
+Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
+
+Đối chiếu tới commit `a730c08`.
+
+## Luồng chính
+- `bootPlaza` trong `plaza.js` là nguồn chung: hỏi máy chủ, giữ tin, người online, tin chưa đọc. Chuyển thẻ Phòng và Sảnh bằng `showTab`.
+- `bootGameChat` trong `game-chat.js` gắn nút chat vào thanh công cụ của từng trò và dùng lại dữ liệu của `plaza.js`. `notify` hiện tin ngắn khi đang chơi.
+- Máy chủ: `plazaRoom` (sảnh, bạn bè, ghé vườn, ghé nhà) và `roomChat` (phòng) trong `worker/social.js`.
+
+## Dữ liệu và luật
+- Chat sảnh nằm trong bảng `lobby_chat`, giữ 12 giờ, mỗi trang 50 tin. Chat phòng chỉ chuyển tiếp, giữ trên máy chủ 10 phút, rời phòng là mất.
+- Thời hạn và số tin khai trong `chat.js` để hai phía dùng chung. Tin tối đa 80 ký tự, đã bỏ dấu `<` `>`.
+- Người online là các dòng trong phòng `PLAZA0`, quá 35 giây không báo thì coi như rời.
+- Tên hiển thị luôn lấy từ bản lưu trên máy chủ (`worker/names.js`), không tin tên trang gửi lên. Mã công khai của người chơi là 10 ký tự băm, không lộ tài khoản.
+- Sticker thú mở theo mốc, máy chủ kiểm tra bằng `lockedSticker`.
+- Lời mời có hạn 10 phút. Mời lại cùng người phải chờ 5 giây. Mời lại cũng gỡ lệnh kick.
+- Thoại đi qua WebSocket tới Durable Object `RoomVoice`, không ghi vào D1.
+
+## Dễ sai
+- Mỗi lần hỏi máy chủ là một lần đọc hoặc ghi D1, đừng tăng nhịp hỏi.
+- Danh sách tin phải giữ chỗ đang đọc khi có tin mới (`chatFeed`).
+- Nút chat nằm chung thanh công cụ của từng trò, xem cả màn ngang thấp.
+
+## Kiểm thử
+`node --test tests/social.test.mjs tests/game-chat.test.mjs tests/voice.test.mjs`.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `public/chat-panel.js` | Vẽ danh sách tin, giữ chỗ đang đọc | `chatFeed` `fitChat` |
+| `public/chat.js` | Hằng số chung với máy chủ: thời hạn, số tin, biểu cảm, làm sạch chữ | `EMOTES` `chatText` `reactions` `lobbyChatLife` `lobbyPage` `inviteLife` `chatLimit` `chatLifetime` `roomKeep` `mergeChat` |
+| `public/game-chat.css` ~300 | Nút và khung chat |  |
+| `public/game-chat.js` | Nút chat nổi trong mọi trò | `EMOTES` `reactions` `phrases` `chatCursor` `channelArt` `switchDraft` `bootGameChat` |
+| `public/plaza.js` ~500 | Khung chat sảnh và phòng, người online, bạn bè, lời mời | `offlineTime` `bootPlaza` |
+| `public/room-invites.js` | Lời mời vào phòng và link phòng | `inviteText` `inviteKind` `roomLink` `candidates` `visibleChat` `roomInvites` |
+| `public/sticker-art.js` | Hình sticker dạng vector | `animalSvg` `animalStamp` |
+| `public/sticker-book.js` | Sticker thú và mốc mở | `firstAnimal` `animals` `animalFor` `stickerProgress` |
+| `public/stickers.js` | Bảng sticker và biểu cảm | `sticker` `messageLine` `stickerButton` `openStickers` |
+| `public/voice-processor.js` | AudioWorklet cắt gói âm |  |
+| `public/voice.js` | Thoại trong phòng: mic, loa, kết nối | `voiceChat` |
+| `worker/lobby-chat.js` | Tin sảnh trong bảng `lobby_chat` | `lobbyChat` `olderChat` `sayInLobby` `invitedLately` |
+| `worker/social.js` ~300 | Chat phòng, sảnh, bạn bè, ghé nhà, thành viên phòng | `roomMember` `closeChat` `roomChat` `plazaRoom` |
+| `worker/stickers.js` | Kiểm tra sticker đã mở | `lockedSticker` |
+| `worker/voice.js` | Durable Object `RoomVoice` chuyển tiếp gói thoại | `openVoice` `RoomVoice` |
+| `tests/game-chat.test.mjs` | Chat trong trò |  |
+| `tests/social.test.mjs` | Chat sảnh, chat phòng, kick |  |
+| `tests/voice.test.mjs` | Thoại |  |
+<!-- hết tệp -->
