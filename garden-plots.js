@@ -1,6 +1,6 @@
-import {crops} from './farm.js?v=7f1d1e8618df';
-import {brief} from './farm-controls.js?v=7f1d1e8618df';
-import {sprout,produce} from './planters.js?v=7f1d1e8618df';
+import {crops} from './farm.js?v=c66f2b9b0159';
+import {brief} from './farm-controls.js?v=c66f2b9b0159';
+import {sprout,produce} from './planters.js?v=c66f2b9b0159';
 
 export const cropPicture=i=>'<img class="produce" src="'+produce(i)+'" alt="">';
 // Only the pot that was touched last spells out its clock. The bar under each

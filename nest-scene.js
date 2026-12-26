@@ -1,28 +1,28 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=7f1d1e8618df';
-import * as T from './three.module.min.js?v=7f1d1e8618df';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=7f1d1e8618df';
-import {frameBudget} from './frame-budget.js?v=7f1d1e8618df';
-import {animatePet,petAction,petBounds} from './pets.js?v=7f1d1e8618df';
-import {studio} from './models.js?v=7f1d1e8618df';
-import {gait} from './locomotion.js?v=7f1d1e8618df';
-import {items,openings,roofs} from './nest-data.js?v=7f1d1e8618df';
-import {model,forget} from './nest-models.js?v=7f1d1e8618df';
-import {paints,lamps,outside,bright,person} from './nest-paint.js?v=7f1d1e8618df';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=7f1d1e8618df';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=7f1d1e8618df';
-import {magic} from './nest-magic.js?v=7f1d1e8618df';
-import {lightField,adorn} from './nest-lights.js?v=7f1d1e8618df';
-import {spells,plays,cheers} from './nest-spells.js?v=7f1d1e8618df';
-import {loadClay} from './nest-sculpt.js?v=7f1d1e8618df';
-import {forgetSkins,texture} from './nest-skins.js?v=7f1d1e8618df';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=7f1d1e8618df';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js?v=7f1d1e8618df';
-import {walkways} from './nest-walk.js?v=7f1d1e8618df';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=7f1d1e8618df';
-import {playground,gesture} from './nest-play.js?v=7f1d1e8618df';
-import {street,mapBox,joined} from './nest-street.js?v=7f1d1e8618df';
-import {company,poseOf} from './nest-company.js?v=7f1d1e8618df';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=7f1d1e8618df';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=c66f2b9b0159';
+import * as T from './three.module.min.js?v=c66f2b9b0159';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=c66f2b9b0159';
+import {frameBudget} from './frame-budget.js?v=c66f2b9b0159';
+import {animatePet,petAction,petBounds} from './pets.js?v=c66f2b9b0159';
+import {studio} from './models.js?v=c66f2b9b0159';
+import {gait} from './locomotion.js?v=c66f2b9b0159';
+import {items,openings,roofs} from './nest-data.js?v=c66f2b9b0159';
+import {model,forget} from './nest-models.js?v=c66f2b9b0159';
+import {paints,lamps,outside,bright,person} from './nest-paint.js?v=c66f2b9b0159';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=c66f2b9b0159';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=c66f2b9b0159';
+import {magic} from './nest-magic.js?v=c66f2b9b0159';
+import {lightField,adorn} from './nest-lights.js?v=c66f2b9b0159';
+import {spells,plays,cheers} from './nest-spells.js?v=c66f2b9b0159';
+import {loadClay} from './nest-sculpt.js?v=c66f2b9b0159';
+import {forgetSkins,texture} from './nest-skins.js?v=c66f2b9b0159';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=c66f2b9b0159';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js?v=c66f2b9b0159';
+import {walkways} from './nest-walk.js?v=c66f2b9b0159';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=c66f2b9b0159';
+import {playground,gesture} from './nest-play.js?v=c66f2b9b0159';
+import {street,mapBox,joined} from './nest-street.js?v=c66f2b9b0159';
+import {company,poseOf} from './nest-company.js?v=c66f2b9b0159';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=c66f2b9b0159';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -294,19 +294,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- People and pets -------------------------------------------------------
  let hero=null;const herd=[];
  function hold(){return S.kit??=studio({compact:low,skinned:!cpu})}
- function enter(who,pets=[],guest){
+ function enter(who,pet=null,guest){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,walkingLook(who.look),'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
   fixed=false;hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
-  person(actor.a);bring(pets);shade=true;dirty=3
+  person(actor.a);bring(pet);shade=true;dirty=3
  }
- // Pets that go along, or none.
- function bring(pets){
-  const kitS=hold();
-  for(const [i,p] of pets.slice(0,3).entries()){
-   const rig=kitS.petModel(world,p.id,p.grade||0,p.mastery||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
-   person(rig);rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,slot:i,check:i*.12,f:0,y:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[]})
-  }
+ function bring(p){
+  if(!p)return;
+  const rig=hold().petModel(world,p.id,p.grade||0,p.mastery||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
+  person(rig);rig.scale.multiplyScalar(s);
+  herd.push({rig,id:p.id,foot:b.min.y*s,check:0,f:0,y:0,x:hero.x-.8,z:hero.z-.4,yaw:Math.PI,path:[]})
  }
  function dismiss(){for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0}
  function leave(){
@@ -427,7 +425,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const ok=go(0,n.from-n.side*.5,n.z,()=>then(n));if(!ok)return false;
   hero.over=hero.then;
   hero.path.push({f:0,x:n.from,z:n.z,y:0},{f:0,x:(n.from+n.to)/2,z:n.z,y:0},{f:0,x:n.to+n.side*.9,z:n.z,y:0});
-  for(const [i,p] of herd.entries()){const q=ways().path(p,{f:0,x:n.from-n.side*.5,z:n.z});if(!q)continue;p.path=[...q.points,...[n.from,n.to].map(x=>({f:0,x,z:n.z+(i-1)*.4,y:0}))]}
+  for(const p of herd){const q=ways().path(p,{f:0,x:n.from-n.side*.5,z:n.z});if(!q)continue;p.path=[...q.points,...[n.from,n.to].map(x=>({f:0,x,z:n.z-.4,y:0}))]}
   return true
  }
  // The player steps off the bridge into the next home. Everything that is on
@@ -437,7 +435,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   for(const o of [hero,goal,eye,...herd]){o.x-=dx;o.z-=dz}
   hero.path=[];hero.then=null;home=next;level=lv;
   const side=-n.side,into=ways.fresh().reach(0,hero.x-side*1.6,hero.z);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
-  for(const [i,p] of herd.entries()){p.f=0;p.y=0;p.check=clock+.55+i*.15;p.x=hero.x+side*(.9+i*.55);p.z=hero.z+(i-1)*.35;p.path=into?[{f:0,x:hero.x-side*.9,z:hero.z+(i-1)*.5,y:0}]:[]}
+  for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x+side*.9;p.z=hero.z-.35;p.path=into?[{f:0,x:hero.x-side*.9,z:hero.z-.5,y:0}]:[]}
   view.f=0;api.load(next,lv)
  }
  // Bends somebody to sit or to lie.
@@ -466,7 +464,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   for(const p of herd){
    if(p.seat){animatePet(p.rig,t*1000);continue}
-   const speed=steerCompanion(p,hero,herd,ways,t),moving=step(p,speed,dt);
+   const speed=steerCompanion(p,hero,ways,t),moving=step(p,speed,dt);
    if(!moving){
     p.y=footing(p.f,p.x,p.z);
     p.yaw+=turn(Math.atan2(hero.x-p.x,hero.z-p.z)-p.yaw)*Math.min(1,dt*4)
@@ -618,7 +616,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   enter,leave,go,rest,stand,ways,get hero(){return hero},herd,
   // Which way the player is pulled by a stick or a key, or nothing.
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},
-  pets(list){dismiss();if(hero)bring(list);fixed=false;shade=true;dirty=3},
+  pets(pet){dismiss();if(hero)bring(pet);fixed=false;shade=true;dirty=3},
   near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;behindNow()},reach(near,far){rig.set(rig.chase,near,far)},pet(p){petAction(p.rig)},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
