@@ -46,6 +46,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `drizzle/0009_topup.sql` | Đơn nạp |  |
 | `drizzle/0010_lobby_chat.sql` | Tin sảnh |  |
 | `drizzle/0011_game_mail.sql` | Thư trong game, chỉ mục người nhận và biên nhận theo tài khoản. |  |
+| `drizzle/0012_fame.sql` | Bảng tim và bảng danh vọng đã tính |  |
 | `scripts/atlas-page.mjs` | Trang trống để script vẽ ảnh bằng mẫu trong game |  |
 | `scripts/build-github.mjs` | `npm run build:github`: sửa đường dẫn API, đóng gói cho Pages |  |
 | `scripts/build.mjs` | `npm run build` |  |

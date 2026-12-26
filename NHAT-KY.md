@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sảnh Danh Vọng 3D (PR #85)
+
+Nơi trưng nhân vật thật của người đứng đầu, theo yêu cầu của bi. Không có bản đồ đi lại, chỉ vuốt để qua từng sảnh.
+
+- Mười một sảnh: Danh Vọng, Nhan Sắc, Thời Trang, Tinh Tú, Đấu Trường, Hộ Vệ, Bếp Ngọt, Tổ Ấm, Đảo Mây, Đảo Pet, Đảo San Hô. Mỗi sảnh có bục, phông nền, ánh sáng và hiệu ứng riêng: cánh vàng và hào quang, cổng tim hoa hồng, sàn diễn đèn bóng, sao vàng, khiên kiếm và lửa, vỏ sò và bong bóng.
+- Ba người đứng đầu mặc đúng bộ đồ đang mặc, đội vương miện vàng, bạc, đồng. Chạm để ngắm gần, vuốt để xoay. Có top 10 của từng sảnh và hạng của mình.
+- Thả tim: mỗi ngày 5 tim, tim cộng điểm đẹp trong 7 ngày. Số tim, cách chấm điểm và nhịp tính lại sửa được trong admin, mục Nhân vật.
+- Vào từ nút Danh Vọng ở sảnh, Chọn trò và Bảng xếp hạng. Admin đóng được mục này.
+- Máy chủ thêm hai bảng D1 `fame_hearts` và `fame_board` (`drizzle/0012_fame.sql`), không đổi bảng cũ.
+
+Đã kiểm tra trên máy ảo: đủ 11 sảnh ở ba mức vẽ, dọc và ngang từ 320 đến 1366, vuốt, xem người hạng 4 trở đi, thả tim, mất mạng rồi thử lại, mở và đóng nhiều lần. Chưa kiểm tra: điện thoại thật, và bảng với số người chơi thật.
+
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 
 Bước tám, cũng là tệp lớn cuối cùng trong bản đánh giá mã nguồn.

@@ -62,8 +62,7 @@ export function gameMenu(act,others,offline,user={}){
  return '<div class="gameShelf">'+(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('guard','Vườn Hộ Vệ','80 màn · Vô tận','sprout')+card('colorFind','Tìm màu','Chơi đơn'))+
-  row('Nhà của bạn',card('nest','Tổ Ấm','Xây và trang trí nhà','house'))+
-  (offline?'':row('Vinh danh',card('fame','Sảnh Danh Vọng',(boards.length+1)+' sảnh 3D','crown')))+
+  row('Nhà và danh vọng',card('nest','Tổ Ấm','Xây và trang trí nhà','house')+(offline?'':card('fame','Sảnh Danh Vọng',(boards.length+1)+' sảnh 3D','crown')))+
   row('Đảo Kỳ Bí',card('farm',places.farm,'Trồng và chế biến','sprout')+card('pets',places.pets,'Chăm và khám phá','pet')+card('fish',places.fish,'Nuôi cá và lặn biển'))+
   (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
 }
