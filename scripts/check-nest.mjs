@@ -178,7 +178,9 @@ test('A cosy home grows, gets a second floor and stairs',async t=>{
  await press(p,'.nsHome');const text=await p.locator('.nsSheet').innerText();assert.match(text,/Nhà hai tầng/);await snap(p,'grow');
  assert.equal(await p.locator('[data-do=levelUp]').count(),1,text);await press(p,'[data-do=levelUp]');await p.waitForTimeout(300);
  let s=await saved(p);assert.equal(s.nest.level,3);assert.equal(s.coins,30000-levels[2].cost);await snap(p,'grown');if(await p.locator('.nsVeil').isVisible())await press(p,'.nsSheet [data-do=shut]');
- await press(p,'[data-mode=build]');await press(p,'[data-do=floor]');await still(p);await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
+
+ // The button of an empty floor, touched on a walk, leads to the tool that draws it.
+ await press(p,'[data-do=floor]');assert.equal(await p.getAttribute('.nest','data-mode'),'build');assert.equal(await p.innerText('.nsSide [data-do=floor]'),'T2');assert.equal(await p.getAttribute('[data-tab=room]','aria-pressed'),'true');await still(p);await snap(p,'empty-floor');await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
  await press(p,'[data-mode=deco]');await press(p,'[data-do=floor]');await press(p,'[data-tab=khach]');await p.locator('[data-item=stairs]').scrollIntoViewIfNeeded();await press(p,'[data-item=stairs]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await still(p);await snap(p,'stairs');
  s=await saved(p);assert.ok(s.nest.plan.f[1].t.length>=100&&s.nest.plan.i.some(r=>r[0]==='stairs'));
  await press(p,'[data-mode=walk]');await press(p,'[data-do=floor]');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T2');await still(p);await snap(p,'upstairs')

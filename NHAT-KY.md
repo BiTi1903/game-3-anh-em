@@ -2,12 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh
+## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn
 
 - Trong Tổ Ấm, nút chat mở kênh **Tổ Ấm** riêng, chung cho mọi người đang ở Tổ Ấm. Tin ở đó không hiện ở sảnh, tin sảnh không bật lên trong nhà. Số chưa đọc, bản nháp và tin cũ của hai kênh cũng riêng.
 - Thẻ **Sảnh** vẫn nằm cạnh để xem hoặc nhắn khi cần. Lời mời vào phòng vẫn tới như trước. Đang có phòng thì có thêm thẻ **Phòng**.
+- Tổ Ấm: đang dạo chơi mà bấm nút tầng còn trống thì vào thẳng Xây nhà ở tầng đó, có sẵn dụng cụ Phòng. Trước đó chỉ báo chưa có sàn. Đặt đồ lên tầng trống cũng nhắc vẽ phòng trước.
 - Máy chủ thêm bảng D1 `nest_chat` (`drizzle/0013_nest_chat.sql`), giữ tin 12 giờ, không đổi bảng cũ.
 - Đã kiểm tra bằng hai người chơi giả với mã máy chủ thật trong bộ nhớ, ở 390×844 và 844×390, ba thẻ ở 320×568 và 568×320. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Nút thoát các trò, hàng nút Bếp và nút gần cầu (PR 93)
 
 - Theo trang 9 và 11 của báo cáo giao diện. Nút rời trò cùng một mũi tên và ghi nơi về: Về sảnh ở Cờ caro, Tìm màu, Mê cung, Bếp, và Chọn trò ở Bida, Tiến lên. Bảng tạm dừng của Đấu súng, Bom Hoa ghi Về sảnh, Vườn Hộ Vệ ghi Về bản đồ.

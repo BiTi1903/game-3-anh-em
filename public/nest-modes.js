@@ -9,7 +9,7 @@ import {sips} from './nest-loading.js';
 import {mend} from './nest-rows.js';
 
 export function nestModes(app){
- const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
+ const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
   app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';box.dataset.mode=ui.mode;
@@ -81,9 +81,13 @@ export function nestModes(app){
  }
  function setFloor(f){
   const lot=lotOf(ui.level);f=(f+lot.floors)%lot.floors;
+  // An empty floor of one's own is drawn first, so the button leads to the tool for it.
+  if(ui.mode==='walk'&&f&&mine()&&!ui.home.floors[f].tiles.size){
+   ui.tool='room';setMode('build');toast('Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
+  }
   if(ui.mode==='walk'&&ui.scene.hero){
    const spot=ui.scene.ways().reach(f,ui.scene.hero.x,ui.scene.hero.z);
-   if(!spot||f&&!ui.home.floors[f].tiles.size){toast('Tầng '+(f+1)+' chưa có sàn. Vào Xây nhà để làm nhé.');tone('error');return}
+   if(!spot||f&&!ui.home.floors[f].tiles.size){toast('Tầng '+(f+1)+' chưa có gì để xem.');tone('error');return}
    put(spot);return
   }
   app.drop();ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
