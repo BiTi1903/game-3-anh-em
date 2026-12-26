@@ -302,29 +302,6 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
 #modal .skyFarm .filterNote button{display:flex;align-items:center;gap:5px;color:var(--text)}
 .filterNote .sceneIcon{width:16px;height:16px}
 
-/* ---- Before a match: what comes, whom to bring, go ------------------------ */
-.guard .gdPrep{background:color-mix(in srgb,var(--sheet) 99%,transparent);color:var(--text)}
-.guard .gdBrief>p,.guard .gdTip p{font:650 15px/21px Nunito,sans-serif;color:var(--ui-text)}
-.guard .gdBrief>p b{color:var(--text)}
-.guard .gdPrep h3{margin:14px 0 6px;font:850 16px/22px Nunito,sans-serif;color:var(--text)}
-#tableGames .guard .gdFoes button[aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
-.guard .gdTip{margin-top:8px;padding:0;border-radius:0;background:none;color:var(--text)}
-.guard .gdTip b{font-weight:850;color:var(--text)}
-.guard .gdTip small{font:750 13px/18px Nunito,sans-serif;color:var(--ink-soft)}
-.guard .gdTip span{font:750 13px/18px Nunito,sans-serif}
-.guard .gdPrep .gdAims{margin:0}
-.guard .gdPrep .gdAims li{font:650 14px/20px Nunito,sans-serif}
-.guard .gdNote{font:650 14px/20px Nunito,sans-serif;color:var(--ink-soft)}
-.guard .gdNote b{font-weight:850;color:var(--text)}
-#tableGames .guard[data-screen=team] :is(.gdPick,.gdPets,.gdCharms,.gdShape) button{border-radius:12px}
-.guard[data-screen=team] :is(.gdPick,.gdCharms) b{font:850 14px/18px Nunito,sans-serif}
-.guard[data-screen=team] :is(.gdPick,.gdCharms) small,.guard .gdPick [aria-pressed=true] small{font:650 13px/16px Nunito,sans-serif;color:var(--ink-soft)}
-#tableGames .guard[data-screen=team] .gdPick button[aria-pressed=true]::after{right:auto;left:5px}
-@media(orientation:landscape) and (max-height:480px){
- .guard .gdBrief>p,.guard .gdTip p{font-size:14px;line-height:19px}
- .guard .gdPrep h3{margin:8px 0 4px;font-size:14px;line-height:18px}
-}
-
 /* ---- Lists of equals: every card has the same quiet button ---------------- */
 #modal .skyFarm :is(.stockActs button,.hatchCard>button:last-child,.trailTask>button):not(.gold):enabled{border:0;border-radius:12px;background:var(--sky);color:var(--text);box-shadow:none}
 #modal .skyFarm :is(.stockActs button,.hatchCard>button:last-child,.trailTask>button):disabled{border:0;border-radius:12px;background:var(--off);color:var(--off-ink);opacity:1}
@@ -388,7 +365,7 @@ body #modal.farmView .skyFarm .lift button.stepTier{display:grid;place-items:cen
 #tableGames .lagoon dialog .tankPay button:disabled{border:0;background:var(--off);color:var(--off-ink)}
 #modal .skyFarm .recipeGrid article,#modal .skyFarm .ovenRail article{border:1px solid var(--rule);background:#fff}
 #modal .skyFarm .recipeGrid .uses button:enabled:not(.farmPin){background:var(--warn);color:var(--warn-ink)}
-#tableGames .guard[data-screen=album] .gdTabs{padding:0 10px;border-radius:16px;background:var(--sheet)}
+#tableGames .guard[data-screen=album] .gdTabs{margin-top:5px}
 #tableGames .guard .gdShape button[aria-pressed=true]::after{position:static;justify-self:center}
 .guard .gdDetail dd small{font-size:13px}
 @media(orientation:landscape) and (max-width:710px){
