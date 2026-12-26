@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chapters,chapterNames,guideHTML,keepStop,stopOf} from '../public/nest-guide.js';
+import {chapters,chapterNames,guideHTML,keepStop,parts,partsOf,stopOf} from '../public/nest-guide.js';
+import {pictured,picture} from '../public/nest-guide-art.js';
 import {lessons,nestState,validNest,packs} from '../public/nest-rules.js';
 import {nestPay} from '../public/nest-data.js';
 
-const now={mouse:false,ghost:true,held:true,x:0,z:0,yaw:0,pitch:1,dist:10,drags:0,asked:0,changes:0,mode:'walk',sheet:'',card:'.nsDrawer'};
+const now={mouse:false,ghost:true,held:true,x:0,z:0,yaw:0,pitch:1,dist:10,drags:0,asked:0,cams:0,placed:3,trial:false,changes:0,mode:'walk',sheet:'',card:'.nsDrawer'};
 
 test('What a player has finished is kept with the home, and nothing else gets in',()=>{
  assert.deepEqual(chapterNames,lessons);
@@ -20,9 +21,12 @@ test('What a player has finished is kept with the home, and nothing else gets in
 test('Every step says what to do in a few plain words and can be left',()=>{
  for(const name of chapterNames){
   const all=chapters[name],titles=all.map(s=>s.title);assert.equal(new Set(titles).size,titles.length);
+  // A part is a handful of steps in a row, and every step has its picture.
+  for(const p of partsOf(name)){const at=all.map((s,i)=>s.of===p?i:-1).filter(i=>i>=0);assert.ok(parts[p].name&&at.length>1&&at.length<7&&at.at(-1)-at[0]===at.length-1,p);assert.ok(pictured.includes(parts[p].cover),p)}
+  for(const s of all){assert.ok(pictured.includes(s.id),s.id);assert.doesNotMatch(picture(s.id),/undefined|NaN/);assert.equal(!s.of,!!s.big,s.id)}
   for(const s of all){
    for(const mouse of [true,false])for(const ghost of [true,false]){
-    const text=s.say({...now,mouse,ghost});assert.ok(text.length>20&&text.length<190,s.title+' '+text.length);assert.doesNotMatch(text,/[—–]|undefined|NaN/);
+    const text=s.say({...now,mouse,ghost});assert.ok(text.length>20&&text.length<125,s.title+' '+text.length);assert.doesNotMatch(text,/[—–]|undefined|NaN/);
     if(!mouse)assert.doesNotMatch(text,/chuột|phím/i,s.title)
    }
    // The light has a place to fall on, or the home itself is open.
@@ -53,6 +57,8 @@ test('A step ends when the player has done it',()=>{
  assert.ok(step('Đi lại').done({...now,x:1.5},now));assert.ok(!step('Đi lại').done({...now,x:.4},now));
  for(const o of [{yaw:.5},{pitch:.6},{dist:12}])assert.ok(step('Xoay và phóng to').done({...now,...o},now));
  assert.ok(step('Dùng đồ trong nhà').done({...now,using:true},now));assert.ok(step('Dùng đồ trong nhà').done({...now,changes:1},now));
+ const cam=step('Đổi góc nhìn');assert.ok(!cam.done({...now,cams:1},now));assert.ok(cam.done({...now,cams:2},now));assert.notEqual(cam.say({...now,cams:1},now),cam.say(now,now));
+ assert.ok(step('Dời đồ đã có').done({...now,ghost:false},now));assert.ok(!step('Dời đồ đã có').done(now,now));assert.ok(step('Xem thử màu').done({...now,trial:true},now));
  const buy=step('Xoay, đổi màu, mua');assert.ok(!buy.done(now,now));assert.ok(buy.done({...now,ghost:false},now));assert.ok(buy.done({...now,held:false},now));
  // A piece from the store room is not for sale: only putting it down counts.
  const own={...now,ghost:false};assert.ok(!buy.done(own,own));

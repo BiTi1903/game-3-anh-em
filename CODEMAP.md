@@ -35,7 +35,7 @@ Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuy�
 
 ### [Đảo Mây (nông trại)](docs/modules/farm.md)
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
-`farm-actions.js`, `farm-art.js`, `farm-catalog.js`, `farm-clock.js`, `farm-controls.js`, `farm-garden.js`, `farm-goals.js`, `farm-guide.js`, `farm-numbers.js`, `farm-pages.js`, `farm-screen.js`, `farm-seeds.js`, `farm-shared.js`, `farm-sheets.js`, `farm-status.js`, `farm-taps.js`, `farm-visits.js`, `farm-workshop.js`, `farm.css` ~900, `farm.js` ~1100, `garden-guide.js`, `garden-plots.js`, `garden-view.js`, `legend.js`, `life-status.js`, `orchard.js`, `pet-farm.js`, `planters.js`, `play-guide.css`, `play-guide.js`, `versus.js`, `scripts/garden-atlas.mjs`, `scripts/measure-map.mjs`, `scripts/planters.py`
+`farm-actions.js`, `farm-art.js`, `farm-catalog.js`, `farm-clock.js`, `farm-controls.js`, `farm-garden.js`, `farm-goals.js`, `farm-guide.js`, `farm-numbers.js`, `farm-pages.js`, `farm-rules-day.js`, `farm-rules-garden.js`, `farm-rules-hatch.js`, `farm-rules-isles.js`, `farm-rules-pets.js`, `farm-rules-store.js`, `farm-save.js`, `farm-screen.js`, `farm-seeds.js`, `farm-shared.js`, `farm-sheets.js`, `farm-status.js`, `farm-step-garden.js`, `farm-step-isles.js`, `farm-step-pets.js`, `farm-step-shared.js`, `farm-step-store.js`, `farm-step.js`, `farm-taps.js`, `farm-visits.js`, `farm-workshop.js`, `farm.css` ~900, `farm.js`, `garden-guide.js`, `garden-plots.js`, `garden-view.js`, `legend.js`, `life-status.js`, `orchard.js`, `pet-farm.js`, `planters.js`, `play-guide.css`, `play-guide.js`, `versus.js`, `scripts/garden-atlas.mjs`, `scripts/measure-map.mjs`, `scripts/planters.py`
 
 ### [Thời trang](docs/modules/fashion.md)
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
@@ -43,7 +43,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 
 ### [Đảo San Hô (nuôi cá)](docs/modules/fish.md)
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
-`aquarium.js` ~500, `fish-food.js`, `fish-guide.js`, `fish-powers.js`, `fish.js` ~1000, `lagoon.css` ~600, `reef-care.js`, `reef-data.js`, `reef-decor.js`, `reef-models.js` ~600, `reef-numbers.js`, `reef-prism.js` ~400, `reef-spells.js`, `reef-swim.js`, `reef-water.js`, `reef.js` ~600, `school-cache.js`, `sea-giants.js`, `tank-view.js`, `world.js`, `scripts/fish-atlas.mjs`, `scripts/reef.py`
+`aquarium.js` ~500, `fish-book.js`, `fish-breed.js`, `fish-food.js`, `fish-frame.js`, `fish-guide.js`, `fish-hud.js`, `fish-pantry.js`, `fish-powers.js`, `fish-school.js`, `fish-shop.js`, `fish-status.js`, `fish-tank.js`, `fish-taps.js`, `fish-words.js`, `fish.js`, `lagoon.css` ~600, `reef-care.js`, `reef-data.js`, `reef-decor.js`, `reef-models.js` ~600, `reef-numbers.js`, `reef-prism.js` ~400, `reef-spells.js`, `reef-swim.js`, `reef-water.js`, `reef.js` ~600, `school-cache.js`, `sea-giants.js`, `tank-view.js`, `world.js`, `scripts/fish-atlas.mjs`, `scripts/reef.py`
 
 ### [Vườn Hộ Vệ](docs/modules/guard.md)
 Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày, Viễn chinh và vườn vô tận.
@@ -71,7 +71,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 
 ### [Tổ Ấm](docs/modules/nest.md)
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
-`nest-acts.js`, `nest-build.js` ~500, `nest-data.js` ~500, `nest-guide.js`, `nest-hands.js`, `nest-kit.js`, `nest-ladder.js`, `nest-loading.js`, `nest-models.js` ~400, `nest-motion.js`, `nest-neighbours.js`, `nest-orders.js`, `nest-outdoor.js` ~300, `nest-outing.js`, `nest-paint.js`, `nest-patterns.js`, `nest-pay.js`, `nest-play.js`, `nest-rules.js`, `nest-scene.js` ~500, `nest-sculpt.js`, `nest-skins.js`, `nest-sky.js`, `nest-street.js`, `nest-treasure.js`, `nest-view.js` ~300, `nest-vip.js`, `nest-walk.js`, `nest-weather.js`, `nest-wonders.js`, `nest.css` ~400, `nest.js` ~1000, `scripts/build-nest-art.mjs`, `scripts/nest_sculpt.py`
+`nest-acts.js`, `nest-build.js` ~500, `nest-data.js` ~500, `nest-emblem.js`, `nest-finds.js`, `nest-guide-art.js`, `nest-guide.js`, `nest-hands.js`, `nest-kit.js`, `nest-ladder.js`, `nest-loading.js`, `nest-models.js` ~400, `nest-motion.js`, `nest-neighbours.js`, `nest-orbs.js`, `nest-orders.js`, `nest-outdoor.js` ~300, `nest-outing.js`, `nest-paint.js`, `nest-patterns.js`, `nest-pay.js`, `nest-play.js`, `nest-rules.js`, `nest-scene.js` ~600, `nest-sculpt.js`, `nest-season.js`, `nest-skins.js`, `nest-sky.js` ~300, `nest-street.js`, `nest-treasure.js`, `nest-view.js` ~300, `nest-vip.js`, `nest-walk.js`, `nest-weather.js`, `nest-wonders.js`, `nest.css` ~400, `nest.js` ~1100, `scripts/build-nest-art.mjs`, `scripts/nest_sculpt.py`
 
 ### [Hiệu suất và tài nguyên](docs/modules/performance.md)
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.

@@ -2,6 +2,7 @@ import {openSky} from './nest-weather.js';
 import {items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
+import {findsOf,validFinds} from './nest-finds.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -168,7 +169,9 @@ export function nestState(raw){
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
   look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true},
   // The lessons of nest-guide.js this player has finished.
-  guide:pick(raw.guide,k=>lessons.includes(k))
+  guide:pick(raw.guide,k=>lessons.includes(k)),
+  // What was found in the yard, season by season.
+  finds:findsOf(raw.finds)
  }
 }
 
@@ -234,7 +237,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide'];
+const keys=['v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -245,6 +248,7 @@ export function validNest(next,prev){
  if(!pack||old&&now.start!==old.start||!Number.isInteger(now.start))return false;
  if(JSON.stringify([now.plan,now.saves,now.look]).length>400000)return false;
  if(now.guide!==undefined&&!(Array.isArray(now.guide)&&now.guide.length<=lessons.length&&now.guide.every(k=>lessons.includes(k))))return false;
+ if(!validFinds(now.finds,old?.finds))return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;
  let debit=0;

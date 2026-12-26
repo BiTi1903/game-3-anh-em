@@ -102,7 +102,7 @@ export function person(root){
 export const hours={
  sang:{name:'Buổi sáng',sky:0x8fd0f7,low:0xe6f5ff,sun:0xfff1d8,power:2.2,over:0xdff1ff,under:0xe7d8bd,fill:.95,at:[-8,13,9],lamp:.16,glow:.3},
  chieu:{name:'Chiều hoàng hôn',sky:0xf6a58a,low:0xffe3b8,sun:0xffb878,power:2.1,over:0xffdcc4,under:0xd8a98c,fill:.8,at:[-13,7.5,7],lamp:.62,glow:.85},
- toi:{name:'Buổi tối',sky:0x16264f,low:0x40558c,sun:0x9db8ff,power:.62,over:0x6f86c4,under:0x3a3f5e,fill:.42,at:[7,13,6],lamp:1.5,glow:1.5},
+ toi:{name:'Buổi tối',sky:0x16264f,low:0x40558c,sun:0x9db8ff,power:.62,over:0x6f86c4,under:0x3a3f5e,fill:.48,at:[7,13,6],lamp:1.5,glow:1.5},
  mua:{name:'Ngày mưa',sky:0x8ea6b8,low:0xc8d6de,sun:0xe6eef4,power:.95,over:0xd6e4ee,under:0xb9b6ae,fill:1.15,at:[-5,14,6],lamp:.55,glow:.8}
 };
 // What shiny things reflect: a soft sky, a warm floor and two bright windows.

@@ -58,7 +58,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 142px)}
 .nest .nsHint{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:calc(max(8px,var(--safe-r)) + 4px);bottom:calc(var(--drawer,0px) + 12px);margin-inline:auto;width:fit-content;max-width:440px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--ui-bar) 91%,transparent);color:#fff8e6;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;pointer-events:none}
 #tableGames .nest .nsVisitor{position:absolute;z-index:3;left:50%;bottom:calc(var(--drawer,0px) + 14px);translate:-50% 0;gap:10px;padding:6px 16px 6px 7px;border-radius:32px;background:var(--sheet);text-align:left;width:max-content;max-width:calc(100% - 24px)}
-.nsVisitor span{display:grid}.nsVisitor b{font-size:15px}.nsVisitor small{font-size:13px;color:var(--ink-soft)}
+.nsEmblem{flex:none;width:44px;height:44px}.nsVisitor span{display:grid}.nsVisitor b{font-size:15px}.nsVisitor small{font-size:13px;color:var(--ink-soft)}
 .nest:has(.nsVisitor:not([hidden])) .nsHint{bottom:calc(var(--drawer,0px) + 90px)}
 
 /* Dock */
@@ -202,6 +202,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsSay{display:flex;gap:12px;align-items:center}.nsSay .nsPet{width:76px;height:76px}.nsSay p{padding:11px 14px;border-radius:15px;background:var(--ui-chosen);font-size:15px}.nsSay b{display:block;font-size:13px;color:var(--ink-soft)}
 .nsThanks{display:grid;justify-items:center;gap:9px;text-align:center}.nsThanks .nsPet{width:104px;height:104px}.nsThanks .nsStars .nsIcon{width:36px;height:36px}.nsThanks p{font-size:16px}.nsPay{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-weight:800}
 .nsGiftRow{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:15px;background:var(--ui-chosen);text-align:left}.nsGiftRow .nsThumb{width:58px}.nsGiftRow b{display:block}
+.nsSeasons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;padding:0;list-style:none}.nsSeasons li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--rule) 38%,transparent)}.nsSeasons li.on{background:var(--ui-chosen);box-shadow:inset 0 0 0 2px var(--go)}
+.nsSeasons span{display:grid;gap:2px;min-width:0}.nsSeasons b{font-size:15px;line-height:1.2}.nsSeasons small{font-size:13px;line-height:1.25;color:var(--ink-soft)}.nsDots{display:flex;gap:4px;margin:3px 0}.nsDots i{width:18px;height:6px;border-radius:3px;background:var(--rule)}.nsDots i.on{background:var(--go)}
 .nsSaves li,.nsFriends li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}.nsSaves li:last-child,.nsFriends li:last-child{border:0}.nsSaves span,.nsFriends b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
 .nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
@@ -348,20 +350,37 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsBody>.nsGiftRow .nsSwatch,.nsGiftRow.big .nsSwatch{flex:none;width:108px}.nsGiftRow.big .nsThumb{width:84px}
 @container (max-width:370px){.nsRank .did :is(.nsSwatch,.nsThumb){display:none}.nsRank .nsJobs{padding:0 11px}}
 
-@media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear{animation:none}.nsAir i{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce){#tableGames .nest .nsNear,.nsPic *,.nsRing:after{animation:none!important}.nsConfetti{display:none!important}.nsAir i{animation-play-state:paused}}
 
-/* The lessons: a light on one part, a hand that shows the move, a card with the words */
+/* The lessons: a light on one part, a hand that shows the move, a card with a
+   small moving picture and the words. Each part has its own colour. */
 .nsGuide{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}.nsGuide[hidden]{display:none}
-.nsGuide[data-dim=all]{background:#12304a8c}
-.nsRing{position:absolute;display:none;border-radius:16px;box-shadow:0 0 0 3px #ffd84d,0 0 0 200vmax #12304a99;transition:left .26s,top .26s,width .26s,height .26s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+.nsGuide[data-dim=all]{background:radial-gradient(#33246b59,#33246ba6)}
+.nsRing{position:absolute;display:none;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 0 7px #ffc94a,0 0 0 200vmax #33246b73;transition:left .3s,top .3s,width .3s,height .3s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+.nsRing:after{content:"";position:absolute;inset:-7px;border-radius:24px;border:4px solid #ffc94a;animation:nsPulse 1.6s ease-out infinite}
 .nsGuide:is([data-dim=spot],[data-dim=soft]) .nsRing{display:block}
 /* The home stays bright while the player works in it. */
-.nsGuide[data-dim=soft] .nsRing{box-shadow:0 0 0 3px #ffd84d,0 0 0 200vmax #12304a3d}
-.nsCoach{position:absolute;left:0;top:0;width:min(340px,calc(100% - 24px));padding:12px 14px 14px;border-radius:18px;background:var(--sheet);box-shadow:0 8px 26px #12304a59;pointer-events:auto;overflow:hidden;transition:transform .26s cubic-bezier(.23,1,.32,1)}
-.nest .nsCoach header{display:flex;align-items:center;gap:10px}.nsCoach header>span{display:flex;flex:1;align-items:baseline;justify-content:space-between;gap:8px}.nsCoach b{font-size:17px;line-height:1.2;font-weight:850}.nsCoach small{color:var(--ink-soft);font-size:13px;font-variant-numeric:tabular-nums}
-.nsCoach .nsPet{width:42px;height:42px}.nsCoach p{margin-top:7px!important;font-size:15px;line-height:1.45}
-.nest .nsCoach footer{display:flex;margin-top:11px}#tableGames .nest .nsCoach footer button{flex:1;min-height:46px;font-size:15px}.nest .nsCoach .did{align-items:center;gap:6px;min-height:46px;color:#1e7a4c;font-size:15px;font-weight:850}
-.nsWay{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--rule)}.nsWay i{display:block;height:100%;background:var(--go);transition:width .3s}
+.nsGuide[data-dim=soft] .nsRing{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffc94a,0 0 0 200vmax #33246b24}
+@keyframes nsPulse{0%{opacity:.9;transform:none}70%,to{opacity:0;transform:scale(1.05,1.14)}}
+.nsCoach{--part:#efe9ff;position:absolute;left:0;top:0;width:min(360px,calc(100% - 24px));padding:10px;border-radius:24px;background:var(--sheet);box-shadow:0 0 0 3px #fff,0 12px 30px #33246b66;pointer-events:auto;transition:transform .32s cubic-bezier(.23,1,.32,1)}
+.nsCoach[data-part=stroll]{--part:#d6f3e4}.nsCoach[data-part=decor]{--part:#ffe0ea}.nsCoach[data-part=build]{--part:#ffe6cc}.nsCoach[data-part=yard]{--part:#d3eefc}
+.nsPic{display:block;overflow:visible}
+.nsTip{display:flex;align-items:center;gap:12px}.nsTip .nsPic{flex:none;box-sizing:border-box;width:96px;height:96px;padding:6px;border-radius:17px;background:var(--part)}
+.nsTip>span{flex:1}.nest .nsTip small{display:block;color:var(--ink-soft);font-size:12.500px;line-height:1.2;font-weight:800}.nsTip b{display:block;margin-top:2px;font-size:18px;line-height:1.2;font-weight:900}.nsCoach p{margin-top:4px!important;font-size:15px;line-height:1.4;text-wrap:pretty}
+.nest .nsCoach footer{display:flex;margin-top:10px}#tableGames .nest .nsCoach footer button{flex:1;min-height:48px;border-radius:15px;font-size:16px}.nest .nsCoach .did{align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:15px;background:#d6f3e4;color:#14663d;font-size:16px;font-weight:900;animation:nsPop .36s cubic-bezier(.23,1,.32,1)}
+.nsWay{display:flex;gap:5px;margin-top:10px;padding:0 2px 1px}.nsWay>i{flex:1;height:7px;border-radius:4px;background:#e8e1f5;overflow:hidden}.nsWay>.on{flex:1.8}.nsWay i i{display:block;height:100%;border-radius:4px;background:#37b27c;transition:width .4s}.nsWay .on i{background:#ffb52e}
+.nsCoach.in :is(.nsTip,.nsHero,.big>b){animation:nsPop .34s cubic-bezier(.23,1,.32,1)}
+@keyframes nsPop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+/* The first and the last card */
+.nsCoach.big{width:min(400px,calc(100% - 24px));padding:12px 14px 14px;text-align:center}
+.nsHero{position:relative;display:flex;justify-content:center;border-radius:18px;background:linear-gradient(#a9defa,#e3f6ff 70%,#d6f3e4)}.nsHero .nsPic{width:168px;height:158px}.nest .nsHero .nsPet{position:absolute;right:calc(50% - 128px);bottom:8px;width:66px;height:66px}
+.nsCoach.big>b{display:block;margin-top:12px;font-size:23px;line-height:1.15;font-weight:900}
+.nest .nsParts{display:flex;gap:4px;margin:14px 0 2px;padding:0;list-style:none}.nsParts li{position:relative;flex:1;font-size:12.500px;line-height:1.2;font-weight:800}.nsParts li+li:before{content:"";position:absolute;left:calc(-50% + 20px);right:calc(50% + 20px);top:19px;border-top:3px dotted #cbbcf5}
+.nest .nsParts .nsIcon{box-sizing:border-box;display:block;width:40px;height:40px;margin:0 auto 5px;padding:9px;border-radius:50%;background:#efe9ff;color:var(--ui-text)}
+.nsParts li:nth-child(1) .nsIcon{background:#d6f3e4}.nsParts li:nth-child(2) .nsIcon{background:#ffe0ea}.nsParts li:nth-child(3) .nsIcon{background:#ffe6cc}.nsParts li:nth-child(5) .nsIcon{background:#d3eefc}
+.nsConfetti{display:none;position:absolute;inset:0;overflow:hidden}.cheer .nsConfetti{display:block}.nsConfetti i{position:absolute;top:-16px;left:calc(var(--n)*1%);width:9px;height:14px;border-radius:2px;background:#ffc94a;animation:nsFall 3.4s linear var(--d) 3 both}
+.nsConfetti i:nth-child(3n){background:#ff8fb6}.nsConfetti i:nth-child(3n+1){background:#6fd0b4}.nsConfetti i:nth-child(4n){background:#9d86ec;border-radius:50%;height:9px}
+@keyframes nsFall{0%{transform:none}25%{transform:translate(14px,26cqh) rotate(190deg)}50%{transform:translate(-8px,52cqh) rotate(330deg)}75%{transform:translate(12px,78cqh) rotate(520deg)}to{transform:translate(-4px,108cqh) rotate(720deg)}}
 .nsCoach.nudge{animation:nsNudge .32s}
 @keyframes nsNudge{25%{translate:-7px 0}60%{translate:6px 0}85%{translate:-3px 0}}
 .nsFinger{position:absolute;width:46px;height:46px;margin:-8px 0 0 -14px;filter:drop-shadow(0 3px 5px #12304a66);animation:nsTap 1.3s ease-in-out infinite}.nsFinger[hidden]{display:none}
@@ -371,6 +390,36 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @keyframes nsRipple{0%,24%{opacity:0;transform:scale(.3)}30%{opacity:.8}70%,to{opacity:0;transform:scale(1.7)}}
 @keyframes nsDrag{0%{translate:-34px 0;opacity:0}14%{opacity:1}72%{translate:46px 0;opacity:1}90%,to{translate:46px 0;opacity:0}}
 .nest.guided :is(.nsHint,.nsVisitor,.nsSaved,.nsNear){display:none!important}
-@container (max-height:430px){.nsCoach{width:min(320px,calc(100% - 24px));padding:9px 12px 11px}.nsCoach .nsPet{width:34px;height:34px}.nsCoach p{margin-top:4px!important;font-size:14px;line-height:1.38}.nest .nsCoach footer{margin-top:8px}#tableGames .nest .nsCoach footer button,.nest .nsCoach .did{min-height:44px}}
-@container (max-height:430px) and (min-width:800px){.nsCoach{width:400px}}
+@container (max-width:350px){.nsTip{gap:10px}.nsTip .nsPic{width:80px;height:80px}.nsTip b{font-size:17px}.nsCoach p{font-size:14.500px}.nsParts li{font-size:12px}}
+@container (max-height:430px){.nsCoach{width:min(330px,calc(100% - 24px));padding:8px}.nsTip .nsPic{width:78px;height:78px}.nsTip b{font-size:16.500px}.nsCoach p{margin-top:2px!important;font-size:14px;line-height:1.34}.nest .nsCoach footer,.nsWay{margin-top:7px}#tableGames .nest .nsCoach footer button,.nest .nsCoach .did{min-height:44px}
+ .nsCoach.big{display:grid;grid-template-columns:190px 1fr;column-gap:16px;width:min(600px,calc(100% - 24px));padding:12px;text-align:left}.nsHero{grid-row:1/5}.nsHero .nsPic{width:150px;height:100%}.nest .nsHero .nsPet{right:6px;width:54px;height:54px}.nsCoach.big>b{margin-top:2px}.nest .nsParts{margin-top:10px;text-align:center}}
+@container (max-height:430px) and (min-width:800px){.nsCoach{width:390px}}
+/* The parts in Cách chơi, each to be seen again */
+.nsAgain{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:14px}#tableGames .nest .nsAgain button{display:block;min-height:0;padding:8px 6px 9px;border-radius:16px;background:#efe9ff;text-align:center}.nsAgain .nsPic{width:64px;height:64px;margin:0 auto 4px}.nsAgain b{display:block;font-size:13.500px;line-height:1.2;color:var(--ui-text)}
+/* The moving parts of the pictures, see nest-guide-art.js */
+.nsPic [class^=p-]{transform-box:fill-box;transform-origin:50% 50%;animation:2.4s ease-in-out infinite}
+.nsPic .p-2{animation-delay:.25s!important}.nsPic .p-3{animation-delay:.5s!important}
+.nsPic .p-tap{animation-name:pTap;animation-duration:1.4s}.nsPic .p-ring{animation:pRing 1.4s ease-out infinite}
+.nsPic .p-go{animation-name:pGo;transform-box:view-box}.nsPic .p-slide{animation-name:pSlide}.nsPic .p-sway{animation-name:pSway;transform-origin:50% 100%}
+.nsPic .p-orbit{animation:pOrbit 3.2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:50% 58%}
+.nsPic .p-hop{animation-name:pHop}.nsPic .p-glow{animation:pGlow 1.4s steps(2,jump-none) infinite alternate}
+.nsPic .p-pop{animation-name:pPop;transform-origin:50% 100%;animation-duration:3s}.nsPic .p-lift{animation-name:pLift;animation-duration:1.4s}
+.nsPic .p-carry{animation-name:pCarry;animation-duration:2.6s}.nsPic .p-hue{animation:pHue 3s steps(4) infinite}.nsPic .p-beat{animation-name:pBeat;animation-duration:1.2s}
+.nsPic .p-float{animation-name:pFloat;animation-duration:2s}.nsPic .p-bob{animation-name:pBob;animation-duration:2.2s;transform-origin:50% 100%}.nsPic .p-hit{animation-name:pHit;animation-duration:1s;transform-origin:50% 100%}
+.nsPic .p-draw{stroke-dasharray:100;animation:pDraw 2.8s ease-in-out infinite}.nsPic .p-fade{animation:pFade 2.8s ease-in-out infinite}
+.nsPic .p-wipe{animation:pWipe 2.8s ease-in-out infinite;transform-origin:50% 0}.nsPic .p-roll{animation-name:pRoll;animation-duration:2.8s}
+.nsPic .p-one{animation:pOne 3.2s steps(1) infinite}.nsPic .p-all{animation:pAll 3.2s steps(1) infinite}
+.nsPic .p-show{animation-name:pShow;animation-duration:2.8s}.nsPic .p-off{opacity:.2;animation:none}.nsPic .p-off2{animation:none}.nsPic .p-seek{animation-name:pSeek;animation-duration:3s}
+.nsPic .p-grow{animation-name:pGrow;animation-duration:2.6s}.nsPic .p-fall{animation-name:pFall;animation-duration:1.9s;animation-timing-function:ease-in}
+@keyframes pTap{0%,60%,to{transform:translateY(7px)}30%{transform:none}}@keyframes pRing{0%,28%{opacity:0;transform:scale(.4)}36%{opacity:.85}80%,to{opacity:0;transform:scale(1.9)}}
+@keyframes pGo{0%,8%{transform:none}48%{transform:translate(20px,10px)}88%,to{transform:translate(46px,0)}}@keyframes pSlide{0%,to{transform:translateX(-20px)}50%{transform:translateX(20px)}}
+@keyframes pSway{0%,to{transform:skewX(-9deg) scaleX(.9)}50%{transform:skewX(9deg) scaleX(1.05)}}@keyframes pOrbit{from{transform:rotate(-78deg)}to{transform:rotate(78deg)}}
+@keyframes pHop{0%,40%,to{transform:none}20%{transform:translateY(-4px) scaleY(1.05)}}@keyframes pGlow{from{opacity:0}to{opacity:.85}}
+@keyframes pPop{0%{transform:scale(0)}14%{transform:scale(1.12)}22%,90%{transform:none}to{transform:scale(0)}}@keyframes pLift{0%,50%,to{transform:translateY(-5px)}30%{transform:scale(.95)}}
+@keyframes pCarry{0%,12%{transform:none}50%,62%{transform:translate(24px,8px)}to{transform:none}}@keyframes pHue{to{filter:hue-rotate(360deg)}}
+@keyframes pBeat{0%,to{transform:none}35%{transform:scale(1.13)}}@keyframes pFloat{0%,to{transform:none}50%{transform:translateY(-9px)}}@keyframes pBob{0%,to{transform:none}50%{transform:scale(1.03,.96)}}
+@keyframes pHit{0%,to{transform:rotate(24deg)}55%{transform:rotate(-26deg)}}@keyframes pDraw{0%{stroke-dashoffset:100}60%,92%{stroke-dashoffset:0}to{stroke-dashoffset:0;opacity:0}}@keyframes pFade{0%,55%{opacity:0}70%,92%{opacity:1}to{opacity:0}}
+@keyframes pWipe{0%{transform:scaleY(.2)}60%,90%{transform:none}to{transform:scaleY(.2)}}@keyframes pRoll{0%{transform:none}60%,90%{transform:translateY(42px)}to{transform:none}}
+@keyframes pOne{0%{opacity:1}40%,to{opacity:0}}@keyframes pAll{0%{opacity:0}40%{opacity:1}92%,to{opacity:0}}@keyframes pShow{0%,12%{opacity:0;transform:scale(.3)}26%{opacity:1;transform:scale(1.2)}34%,90%{opacity:1;transform:none}to{opacity:0}}
+@keyframes pSeek{0%,to{transform:translate(-14px,-8px)}50%{transform:translate(12px,6px)}}@keyframes pGrow{0%,10%{transform:scale(.62)}50%,90%{transform:none}to{transform:scale(.62)}}@keyframes pFall{0%{transform:translateY(-14px);opacity:0}15%{opacity:1}to{transform:translateY(46px) rotate(260deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nsRing,.nsCoach,.nsWay i{transition:none}.nsFinger,.nsFinger circle,.nsCoach.nudge{animation:none!important}.nsFinger circle{opacity:.75}}

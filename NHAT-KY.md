@@ -2,6 +2,41 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: mặt trời, đom đóm, bốn mùa và hướng dẫn mới
+
+Chủ game muốn ban đêm có đom đóm, ban ngày có mặt trời, mùa nào cũng có nét riêng, và hướng dẫn phải dễ hiểu, đẹp.
+
+- **Trời**: ban ngày có mặt trời với tia nắng, ban đêm có trăng, sao nhấp nháy, sao băng và đom đóm. Mây tan bớt khi ngang qua mặt trời, mặt trăng.
+- **Bốn mùa**: xuân có cánh hoa và bướm, hạ có nắng gắt và nhiều đom đóm, thu có lá rơi và đèn trời ban đêm, đông có tuyết, băng lấp lánh và cực quang.
+- **Góc bốn mùa**: mỗi ngày có 5 món theo mùa trong sân (nụ đào, hạt nắng, lá phong, nắm tuyết). Đi tới gần để nhặt, mỗi món 4 EXP và 32 vàng, nhặt đủ được thêm 20 EXP và 160 vàng. Cứ 5 món thì góc của mùa đó lớn một bậc: cây đào, vườn hướng dương, góc Trung Thu, người tuyết. Bạn sang chơi và nhà bên cạnh cũng thấy. Xem ở nút ba chấm.
+- **Hướng dẫn** viết lại thành năm chặng: Đi dạo, Trang trí, Xây và sơn, Nhiệm vụ, Ra sân. Mỗi bước một hai câu ngắn và một hình động cho thấy phải làm gì. Đổi góc nhìn, dời đồ và xem thử màu nay phải tự làm chứ không chỉ đọc. Thêm bước Góc bốn mùa, lái xe. Có bìa chào mừng và bìa hoàn thành. Cách chơi cho xem lại từng chặng.
+- Người đã học xong không bị bắt học lại.
+- Con số mới trong admin: nhóm **Tổ Ấm · Góc bốn mùa**. Máy chủ kiểm tra số món nhặt theo ngày.
+- Tệp mới: `nest-orbs.js`, `nest-finds.js`, `nest-season.js`, `nest-emblem.js`, `nest-guide-art.js`, `tests/nest-season.test.mjs`.
+- Chưa kiểm tra: điện thoại thật. Trên máy yếu không có WebGL, đom đóm và cánh hoa bay không hiện.
+## 26/12/2026 · Tách màn nuôi cá thành các phần nhỏ (PR #76)
+
+Bước bốn của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `fish.js` từ 967 dòng còn 70 dòng, chỉ mở, đóng và nối các phần. Phần còn lại nằm trong 11 tệp `fish-*.js`: khung, thanh trên, kho cám, lai và lặn, cửa hàng, đàn cá, cuốn sổ, nút bấm, bể sống, trạng thái, chữ dùng chung.
+- Trạng thái đang hiện gom vào một chỗ (`ui`), giống màn nông trại.
+- Không đổi giao diện, số, thưởng hay bản lưu.
+- `tests/screen-parts.test.mjs` nay kiểm cả màn nuôi cá.
+
+Đã kiểm tra: máy bấm ngẫu nhiên 11 lượt, khoảng 60 loại thao tác, trên năm kiểu tài khoản, dọc và ngang. Màn hình, bản lưu, âm thanh và hình bể cá của bản cũ và bản mới giống hệt nhau. Chưa kiểm tra: card đồ họa thật và điện thoại thật.
+
+## 26/12/2026 · Tách luật nông trại thành các phần nhỏ (PR #75)
+
+Bước ba của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `farm.js` từ 1.110 dòng còn khoảng 150 dòng. Luật nằm trong `farm-rules-*.js` (vườn, kho, Pet, đảo, ấp, ngày), bản lưu trong `farm-save.js`, thao tác trong `farm-step*.js`.
+- Chuỗi hơn 60 nhánh `else if` trong một hàm nay là bốn bảng thao tác, mỗi thao tác một hàm ngắn.
+- Mọi nơi vẫn nhập từ `farm.js` như cũ. Không đổi số, mã nhóm, thứ tự trong trang admin, phần thưởng hay bản lưu.
+- `worker/numbers.js` ghi rõ thêm ba tệp để thứ tự nhóm số trong trang admin giữ nguyên.
+- Thêm `tests/farm-steps.test.mjs`.
+
+Đã kiểm tra: 144.000 thao tác ngẫu nhiên chạy song song trên luật cũ và luật mới, có cả lần đổi gần 400 số như trong trang admin, cho kết quả và bản lưu giống hệt nhau. Danh sách số trong trang admin giống hệt nhau. Chưa kiểm tra: điện thoại thật.
+
 ## 26/12/2026 · Tách phần dựng đảo 3D thành các phần nhỏ (PR #74)
 
 Bước hai của đợt tách tệp lớn theo bản đánh giá mã nguồn.
