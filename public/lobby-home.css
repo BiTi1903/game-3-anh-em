@@ -104,6 +104,12 @@
 #greenhouse span:empty,#greenhouse em{display:none}#greenhouse :is(i,em){font-style:normal}
 #greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#8d2450}
 
+/* Sảnh Danh Vọng, small, in the space beside the player. A party needs that room. */
+#lobby #fameDoor{position:relative;display:block;grid-column:1;grid-row:4;align-self:start;justify-self:start;width:var(--fame);padding:0;background:none;border:0;box-shadow:none;z-index:2}
+#lobby #fameDoor[hidden],#lobby #stage.groupStage~#fameDoor{display:none}
+#fameDoor img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
+#fameDoor span{position:relative;display:block;width:max-content;margin:-9% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--fame) * .12),17px)/1.2 Nunito;white-space:nowrap}
+
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
 #menu{display:contents}
@@ -135,9 +141,9 @@
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:var(--ui-text);font-size:clamp(16px,2.6vmin,22px)}
 
 @media(hover:hover) and (pointer:fine){
- #lobby :is(#isles,#greenhouse):hover img{translate:0 -7px}
- #lobby :is(#isles .placeName,#greenhouse span){transition:background .2s ease}
- #lobby :is(#isles:hover .placeName,#greenhouse:hover span){background:var(--ui-soft)}
+ #lobby :is(#isles,#greenhouse,#fameDoor):hover img{translate:0 -7px}
+ #lobby :is(#isles .placeName,#greenhouse span,#fameDoor span){transition:background .2s ease}
+ #lobby :is(#isles:hover .placeName,#greenhouse:hover span,#fameDoor:hover span){background:var(--ui-soft)}
  #lobby #dock button:hover .illustration{translate:0 -3px}
  #lobby #dock button:hover{background:#ffffff1f}
  #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
@@ -145,7 +151,7 @@
 @media(orientation:landscape){
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
-  --isle:min(27vw,51dvh,460px);--house:min(19vw,33dvh,290px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
+  --isle:min(27vw,51dvh,460px);--house:min(19vw,33dvh,290px);--fame:min(12vw,22dvh,176px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
   --dock-w:calc(5 * var(--slot) + 8px);--aside:calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
   grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
  }
@@ -155,6 +161,7 @@
  #lobby #isles{grid-row:2/-1;align-self:center;margin:var(--tap) 0 var(--dock-h)}
  /* It ends where the play buttons begin, however tall they are. */
  #lobby #greenhouse{grid-row:2/4;margin-bottom:max(4px,1dvh)}
+ #lobby #fameDoor{grid-column:3;grid-row:2/4;align-self:end;justify-self:end;margin:0 calc(var(--house) + max(14px,1.6vw)) max(4px,1dvh) 0}
  #dock{width:max-content;max-width:none}
  #lobby #dock button{flex:none;letter-spacing:-.01em}
 }
@@ -220,7 +227,7 @@
 @media(orientation:portrait){
  #lobby{
   --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 5),104px);
-  --isle:min(47vw,23dvh,360px);--house:min(33vw,15dvh,240px);--plate-h:clamp(44px,6dvh,60px);
+  --isle:min(47vw,23dvh,360px);--house:min(33vw,15dvh,240px);--fame:min(24vw,12.5dvh,170px);--plate-h:clamp(44px,6dvh,60px);
   --side:max(8px,var(--safe-l),var(--safe-r));
   grid-template:"top top top" auto "social . chat" auto "isles . gate" auto "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) auto minmax(0,1fr);
   row-gap:var(--gap);background-position:84% top
@@ -256,6 +263,8 @@
  #lobby #plazaChat .plazaToggle{padding:0 9px;gap:4px;font-size:13px}
  #lobby #dock button{font-size:12px;letter-spacing:-.04em}
 }
+/* On a short screen the player keeps the lawn. The hall is under Chọn trò and Xếp hạng. */
+@media(orientation:portrait) and (max-height:639px){#lobby #fameDoor{display:none}}
 body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 
 /* System mail uses the chat shelf, away from play and purchases. */

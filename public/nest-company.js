@@ -28,7 +28,7 @@ function tag(text){
  el.width=Math.ceil(g.measureText(text).width||200)+56;el.height=92;g.font=font;
  g.fillStyle='#fffcf3';g.strokeStyle='#2f2461';g.lineWidth=5;g.beginPath();g.roundRect(4,4,el.width-8,84,40);g.fill();g.stroke();
  g.fillStyle='#2f2461';g.textAlign='center';g.textBaseline='middle';g.fillText(text,el.width/2,50);
- const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));s.scale.set(el.width/92*.36,.36,1);s.raycast=()=>{};return s
+ const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.scale.set(el.width/92*.36,.36,1);s.raycast=()=>{};s.renderOrder=5;return s
 }
 const body=26,most=36,angles=new Set([5,29,30,31]);
 // Between two messages: halfway there is halfway in every number.
@@ -129,7 +129,7 @@ export function company(host){
    else{a.position.set(x,p[3],z);a.quaternion.set(p[6],p[7],p[8],p[9]);joints(actor).forEach(([part,key],i)=>{part[key]=p[10+i]});actor.animated&&actor.animate(t)}
    if(p.length===most&&q.it)drive(q,p,o,t);else unride(q);
    follow(q,p,o,dt,t);
-   q.sign?.position.set(a.position.x,a.position.y+(p[0]===2?.8:1.5),a.position.z)
+   q.sign?.position.set(a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55),a.position.z)
   }
  }
  // While the player builds or decorates nobody walks through the picture.

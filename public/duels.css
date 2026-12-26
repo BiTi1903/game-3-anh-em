@@ -7,7 +7,7 @@
 .caroRules button[aria-pressed=true]{background:var(--evergreen);color:white}
 #caroHelp{font-size:14px;line-height:1.35}
 #caroHint{grid-column:1/-1;font-size:13px;color:#fff;line-height:1.25}
-.rankScope{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:16px;background:var(--ui-chosen)}
+.rankScope{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:16px;background:var(--ui-chosen)}
 body #modal .rankScope button{min-height:44px;padding:6px 10px;border:0;border-radius:12px;background:transparent;color:var(--ui-text);font:850 15px/1.15 Nunito,sans-serif;text-shadow:none}
 body #modal .rankScope button[aria-pressed=true]{background:#f3c66e;color:#4c2c0f}
 .rankTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}

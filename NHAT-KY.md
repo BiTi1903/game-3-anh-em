@@ -13,6 +13,26 @@ Trước đây Tổ Ấm chỉ tải ngôi nhà của bạn bè, chưa từng g�
 - Phòng đơn khách vẫn là chỗ riêng. Không đổi luật, giá, thưởng hay bản lưu.
 
 Đã kiểm tra trên máy ảo với máy chủ Cloudflare chạy cục bộ: hai và ba tài khoản cùng lúc, đi qua cầu, xe, xích đu, giường, ghế, mất mạng rồi nối lại, cùng tài khoản trên hai máy. Chưa kiểm tra: điện thoại thật, mạng di động, trên 3 người cùng lúc. Trên máy yếu vẽ bằng CPU thì không có tên trên đầu và chỉ thấy tối đa 2 người.
+## 26/12/2026 · Sảnh Danh Vọng 3D (PR #85)
+
+Nơi trưng nhân vật thật của người đứng đầu, theo yêu cầu của bi. Không có bản đồ đi lại, chỉ vuốt để qua từng sảnh.
+
+- Mười một sảnh: Danh Vọng, Nhan Sắc, Thời Trang, Tinh Tú, Đấu Trường, Hộ Vệ, Bếp Ngọt, Tổ Ấm, Đảo Mây, Đảo Pet, Đảo San Hô. Mỗi sảnh có bục, phông nền, ánh sáng và hiệu ứng riêng: cánh vàng và hào quang, cổng tim hoa hồng, sàn diễn đèn bóng, sao vàng, khiên kiếm và lửa, vỏ sò và bong bóng.
+- Ba người đứng đầu mặc đúng bộ đồ đang mặc, đội vương miện vàng, bạc, đồng. Chạm để ngắm gần, vuốt để xoay. Có top 10 của từng sảnh và hạng của mình.
+- Thả tim: mỗi ngày 5 tim, tim cộng điểm đẹp trong 7 ngày. Số tim, cách chấm điểm và nhịp tính lại sửa được trong admin, mục Nhân vật.
+- Vào từ nút Danh Vọng ở sảnh, Chọn trò và Bảng xếp hạng. Admin đóng được mục này.
+- Máy chủ thêm hai bảng D1 `fame_hearts` và `fame_board` (`drizzle/0012_fame.sql`), không đổi bảng cũ.
+
+Đã kiểm tra trên máy ảo: đủ 11 sảnh ở ba mức vẽ, dọc và ngang từ 320 đến 1366, vuốt, xem người hạng 4 trở đi, thả tim, mất mạng rồi thử lại, mở và đóng nhiều lần. Chưa kiểm tra: điện thoại thật, và bảng với số người chơi thật.
+## 26/12/2026 · Danh sách bạn bè trong Tổ Ấm (PR #84)
+
+- Lúc dạo chơi có nút **Bạn bè** (hai người) cạnh nút chat, cả ở nhà mình lẫn khi đang ở nhà bạn. Trước đây danh sách nằm trong nút ba chấm và chỉ có tên.
+- Mỗi bạn có hình nam nữ, chấm xanh khi đang online, lần cuối vào game, cấp nhà và nút **Ghé chơi**. Bạn chưa xây nhà vẫn có tên, ghi "Chưa xây nhà".
+- Thứ tự: đang online, nhà từng ghé, rồi những bạn khác. Tìm theo tên như cũ.
+- Đang ở nhà bạn thì sang thẳng nhà bạn khác hoặc bấm **Về nhà mình**.
+- Máy chủ: `garden:'homes'` nhận thêm `all`, trả thêm cấp nhà, online và lần cuối vào. Cầu sang nhà bên cạnh vẫn chỉ hỏi những bạn có nhà.
+
+Đã kiểm tra trên máy ảo ở màn 390×844, 844×390 và 320×568. Bài thử camera đi dạo lúc qua lúc không, bản trước khi sửa cũng vậy. Chưa kiểm tra: điện thoại thật và hai người chơi thật cùng online.
 
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 

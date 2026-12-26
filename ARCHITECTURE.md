@@ -25,7 +25,7 @@ Các phần của game nối với nhau thế nào. Chi tiết từng tính năn
 
 1. **Khởi động**: `index.html` nạp CSS và `main.js`. `profile.js` lo đăng nhập, rồi `island.js` mở sảnh.
 2. **Sảnh** `island.js` nối các phần `lobby-*.js`: mở cửa sổ, tải màn khi cần, giữ phòng nhiều người.
-3. **Màn chơi**: mỗi trò một tệp chính (`pet-farm.js`, `fish.js`, `nest.js`, `guard.js`, `kitchen.js`, `play.js`…). Màn đọc và đổi `user`, rồi gọi `save()`.
+3. **Màn chơi**: mỗi trò một tệp chính (`pet-farm.js`, `fish.js`, `nest.js`, `guard.js`, `kitchen.js`, `play.js`, `fame.js`…). Màn đọc và đổi `user`, rồi gọi `save()`.
 4. **Luật**: tệp thuần, không đụng trang (`farm.js`, `aquarium.js`, `nest-rules.js`, `guard-rules.js`, `pantry.js`, `caro.js`, `tien-len.js`, `pool-physics.js`…). Máy chủ và test nhập cùng tệp này.
 5. **Dùng chung**: mẫu 3D (`models.js`, `pets.js`, `render.js`), âm thanh (`sound.js`), số chỉnh được (`numbers.js`), giao diện (`theme.css`, `symbols.js`, `format.js`).
 

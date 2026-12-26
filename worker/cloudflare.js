@@ -7,6 +7,7 @@ import administration from '../drizzle/0008_administration.sql';
 import topup from '../drizzle/0009_topup.sql';
 import mail from '../drizzle/0011_game_mail.sql';
 import lobbyChat from '../drizzle/0010_lobby_chat.sql';
+import fame from '../drizzle/0012_fame.sql';
 import {openVoice} from './voice.js';
 import {openNest} from './nest-live.js';
 export {RoomVoice} from './voice.js';
@@ -25,7 +26,7 @@ import scores from '../drizzle/0007_scores.sql';
 const schema = [
   ['0000_rooms.sql', rooms], ['0001_profiles.sql', profiles],
   ['0002_game_codes.sql', codes], ['0003_maze.sql', maze],
-  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores], ['0008_administration.sql', administration], ['0009_topup.sql', topup], ['0010_lobby_chat.sql', lobbyChat], ['0011_game_mail.sql', mail]
+  ['0004_password.sql', password], ['0005_ranked.sql', ranked], ['0006_resilience.sql', resilience], ['0007_scores.sql', scores], ['0008_administration.sql', administration], ['0009_topup.sql', topup], ['0010_lobby_chat.sql', lobbyChat], ['0011_game_mail.sql', mail], ['0012_fame.sql', fame]
 ];
 const routes = new Set(['/api/config', '/api/admin', '/api/profile', '/api/duel', '/api/room', '/api/topup', '/api/topup/sepay']);
 export default {

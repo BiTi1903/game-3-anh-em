@@ -241,6 +241,13 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  put(nest);
  const {homes}=await (await ask({garden:'homes'},guest)).json();assert.equal(homes.length,1);assert.equal(homes[0].name,'Chủ Nhà');
  assert.deepEqual((await (await ask({garden:'homes'},host)).json()).homes,[]);
+ assert.deepEqual(Object.keys(homes[0]).sort(),['hero','id','level','name']);assert.equal(homes[0].level,3);
+ // The list of friends: who has a home and who has not, who is online, and nothing private.
+ const list=async(q,s=guest)=>(await (await ask({garden:'homes',all:true,q},s)).json()).homes;
+ const [away]=await list();assert.deepEqual(Object.keys(away).sort(),['hero','id','lastSeen','level','name','online']);assert.equal(away.online,false);assert.equal(away.lastSeen,0);
+ await ask({},host);const [there]=await list();assert.equal(there.online,true);assert.ok(there.lastSeen>0);
+ const [none]=await list(undefined,host);assert.equal(none.name,'Khách');assert.equal(none.level,0);assert.equal((await list(undefined,host)).length,1);
+ assert.deepEqual((await list('chủ')).map(f=>f.name),(await list('Chủ')).map(f=>f.name));assert.deepEqual(await list('Không ai'),[]);
  const seen=await (await ask({garden:'home',target:homes[0].id},guest)).json();
  assert.deepEqual(Object.keys(seen.nest).sort(),['finds','hour','level','plan','score','season','shine','sky']);assert.deepEqual(Object.keys(seen.nest.finds),['xuan','ha','thu','dong']);assert.equal(seen.nest.hour,'auto');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
  assert.deepEqual(seen.nest.plan,encode(decode(nest.plan,{level:3,own:nest.own})));assert.doesNotMatch(JSON.stringify(seen),/4321|coins|own/);

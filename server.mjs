@@ -53,6 +53,7 @@ sqlite.exec(readFileSync('drizzle/0008_administration.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0009_topup.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0010_lobby_chat.sql','utf8'));
 sqlite.exec(readFileSync('drizzle/0011_game_mail.sql','utf8'));
+sqlite.exec(readFileSync('drizzle/0012_fame.sql','utf8'));
 const adminFiles={html:readFileSync('admin/index.html'),css:readFileSync('admin/style.css')};
 // The garden tab needs a packed script. Without esbuild it shows plain numbers.
 try{
