@@ -1,19 +1,19 @@
-import {mazeReward} from './battle-rewards.js?v=e7a23cc4ad7c';
-import {present} from './frame-meter.js?v=e7a23cc4ad7c';
-import {nightScore} from './score.js?v=e7a23cc4ad7c';
-import {spread,prepareGpu} from './steps.js?v=e7a23cc4ad7c';
-import {frameBudget} from './frame-budget.js?v=e7a23cc4ad7c';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=e7a23cc4ad7c';
-import * as T from './three.module.min.js?v=e7a23cc4ad7c';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=e7a23cc4ad7c';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=e7a23cc4ad7c';
-import {mazeActions} from './maze-actions.js?v=e7a23cc4ad7c';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=e7a23cc4ad7c';
-import {hands} from './hands.js?v=e7a23cc4ad7c';
-import {ic} from './art.js?v=e7a23cc4ad7c';
-import {clay,grade,place} from './clay.js?v=e7a23cc4ad7c';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=e7a23cc4ad7c';
-import {decimal} from './format.js?v=e7a23cc4ad7c';
+import {mazeReward} from './battle-rewards.js?v=359abe34f7f1';
+import {present} from './frame-meter.js?v=359abe34f7f1';
+import {nightScore} from './score.js?v=359abe34f7f1';
+import {spread,prepareGpu} from './steps.js?v=359abe34f7f1';
+import {frameBudget} from './frame-budget.js?v=359abe34f7f1';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=359abe34f7f1';
+import * as T from './three.module.min.js?v=359abe34f7f1';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=359abe34f7f1';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=359abe34f7f1';
+import {mazeActions} from './maze-actions.js?v=359abe34f7f1';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=359abe34f7f1';
+import {hands} from './hands.js?v=359abe34f7f1';
+import {ic} from './art.js?v=359abe34f7f1';
+import {clay,grade,place} from './clay.js?v=359abe34f7f1';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=359abe34f7f1';
+import {decimal} from './format.js?v=359abe34f7f1';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
