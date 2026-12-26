@@ -1,9 +1,9 @@
-import {taper} from './skin.js?v=6d7e96be0085';
-import * as T from './three.module.min.js?v=6d7e96be0085';
-import {petGrowth,stardust} from './pet-evolution.js?v=6d7e96be0085';
-import {talent} from './pet-traits.js?v=6d7e96be0085';
-import {tube,smile,blush,gaze} from './pet-look.js?v=6d7e96be0085';
-import {temper,stretch,flick} from './pet-motion.js?v=6d7e96be0085';
+import {taper} from './skin.js?v=477293ade952';
+import * as T from './three.module.min.js?v=477293ade952';
+import {petGrowth,stardust} from './pet-evolution.js?v=477293ade952';
+import {talent} from './pet-traits.js?v=477293ade952';
+import {tube,smile,blush,gaze} from './pet-look.js?v=477293ade952';
+import {temper,stretch,flick} from './pet-motion.js?v=477293ade952';
 
 const cream=0xfff4dd,ink=0x31233f,gold=0xffbd45;
 const coats=[

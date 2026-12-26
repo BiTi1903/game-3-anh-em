@@ -1,7 +1,7 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=6d7e96be0085';
-import {enableMeter} from './frame-meter.js?v=6d7e96be0085';
-import {purse} from './shop-numbers.js?v=6d7e96be0085';
-import {money} from './format.js?v=6d7e96be0085';
+import {assetSettings,bindAssets} from './asset-panel.js?v=477293ade952';
+import {enableMeter} from './frame-meter.js?v=477293ade952';
+import {purse} from './shop-numbers.js?v=477293ade952';
+import {money} from './format.js?v=477293ade952';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
