@@ -13,6 +13,15 @@ Nơi trưng nhân vật thật của người đứng đầu, theo yêu cầu c�
 - Máy chủ thêm hai bảng D1 `fame_hearts` và `fame_board` (`drizzle/0012_fame.sql`), không đổi bảng cũ.
 
 Đã kiểm tra trên máy ảo: đủ 11 sảnh ở ba mức vẽ, dọc và ngang từ 320 đến 1366, vuốt, xem người hạng 4 trở đi, thả tim, mất mạng rồi thử lại, mở và đóng nhiều lần. Chưa kiểm tra: điện thoại thật, và bảng với số người chơi thật.
+## 26/12/2026 · Danh sách bạn bè trong Tổ Ấm (PR #84)
+
+- Lúc dạo chơi có nút **Bạn bè** (hai người) cạnh nút chat, cả ở nhà mình lẫn khi đang ở nhà bạn. Trước đây danh sách nằm trong nút ba chấm và chỉ có tên.
+- Mỗi bạn có hình nam nữ, chấm xanh khi đang online, lần cuối vào game, cấp nhà và nút **Ghé chơi**. Bạn chưa xây nhà vẫn có tên, ghi "Chưa xây nhà".
+- Thứ tự: đang online, nhà từng ghé, rồi những bạn khác. Tìm theo tên như cũ.
+- Đang ở nhà bạn thì sang thẳng nhà bạn khác hoặc bấm **Về nhà mình**.
+- Máy chủ: `garden:'homes'` nhận thêm `all`, trả thêm cấp nhà, online và lần cuối vào. Cầu sang nhà bên cạnh vẫn chỉ hỏi những bạn có nhà.
+
+Đã kiểm tra trên máy ảo ở màn 390×844, 844×390 và 320×568. Bài thử camera đi dạo lúc qua lúc không, bản trước khi sửa cũng vậy. Chưa kiểm tra: điện thoại thật và hai người chơi thật cùng online.
 
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 
