@@ -123,7 +123,7 @@ export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind"
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={
- room:['Kéo trên sàn để vẽ một căn phòng. Hai ngón để xoay góc nhìn.','Kéo để vẽ phòng. Chuột phải để dời góc nhìn, lăn để thu phóng.'],wall:['Kéo dọc theo ô để dựng tường.'],door:['Chạm vào tường để gắn. Chạm lần nữa để bỏ.','Bấm vào tường để gắn. Bấm lần nữa để bỏ.'],tile:['Kéo để lát nền, sân hoặc lối đi.'],
+ room:['Kéo trên sàn để vẽ một căn phòng. Hai ngón để dời và xoay góc nhìn.','Kéo để vẽ phòng. Chuột phải để xoay góc nhìn, lăn để thu phóng.'],wall:['Kéo dọc theo ô để dựng tường.'],door:['Chạm vào tường để gắn. Chạm lần nữa để bỏ.','Bấm vào tường để gắn. Bấm lần nữa để bỏ.'],tile:['Kéo để lát nền, sân hoặc lối đi.'],
  erase:['Chạm một bức tường để bỏ, hoặc kéo để dọn cả vùng.','Bấm một bức tường để bỏ, hoặc kéo để dọn cả vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
@@ -366,7 +366,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
- ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
+ ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Nhìn từ sau lưng: gạt cần để đi, vuốt để nhìn quanh, chụm để lại gần. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
 export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(f=>'<li><b>'+f.name+'</b><button data-friend="'+f.id+'">Ghé chơi</button></li>').join('')+'</ul>':'<p class="nsNote">'+(q?'Chưa có nhà nào của người tên này.':'Chưa có ai xây nhà. Rủ bạn mở Tổ Ấm rồi quay lại nhé.')+'</p>';
 export const neighbours=list=>sheet('Thăm nhà bạn',!list?'<p class="nsNote">Đang tìm hàng xóm…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>');

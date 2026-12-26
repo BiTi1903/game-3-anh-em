@@ -5,7 +5,7 @@ import {pictured,picture} from '../public/nest-guide-art.js';
 import {lessons,nestState,validNest,packs} from '../public/nest-rules.js';
 import {nestPay} from '../public/nest-data.js';
 
-const now={mouse:false,ghost:true,held:true,x:0,z:0,yaw:0,pitch:1,dist:10,drags:0,asked:0,cams:0,placed:3,trial:false,changes:0,mode:'walk',sheet:'',card:'.nsDrawer'};
+const now={mouse:false,ghost:true,held:true,x:0,z:0,yaw:0,gx:0,gz:0,pitch:1,dist:10,drags:0,asked:0,cams:0,placed:3,trial:false,changes:0,mode:'walk',sheet:'',card:'.nsDrawer'};
 
 test('What a player has finished is kept with the home, and nothing else gets in',()=>{
  assert.deepEqual(chapterNames,lessons);
@@ -55,7 +55,7 @@ test('A player goes on where they stopped, with nothing in hand, for each accoun
 test('A step ends when the player has done it',()=>{
  const step=t=>chapters.home.find(s=>s.title===t);
  assert.ok(step('Đi lại').done({...now,x:1.5},now));assert.ok(!step('Đi lại').done({...now,x:.4},now));
- for(const o of [{yaw:.5},{pitch:.6},{dist:12}])assert.ok(step('Xoay và phóng to').done({...now,...o},now));
+ for(const o of [{yaw:.5},{pitch:.6},{dist:12},{gx:2}])assert.ok(step('Kéo và phóng to').done({...now,...o},now));
  assert.ok(step('Dùng đồ trong nhà').done({...now,using:true},now));assert.ok(step('Dùng đồ trong nhà').done({...now,changes:1},now));
  const cam=step('Đổi góc nhìn');assert.ok(!cam.done({...now,cams:1},now));assert.ok(cam.done({...now,cams:2},now));assert.notEqual(cam.say({...now,cams:1},now),cam.say(now,now));
  assert.ok(step('Dời đồ đã có').done({...now,ghost:false},now));assert.ok(!step('Dời đồ đã có').done(now,now));assert.ok(step('Xem thử màu').done({...now,trial:true},now));

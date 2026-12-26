@@ -11,7 +11,7 @@ export function nestLessons(app){
  const doing=()=>({mode:ui.mode,sheet:ui.sheetName,held:!!ui.held,ghost:ui.ghost,drags:ui.drags,asked:ui.asked,cams:ui.cams,mouse:ui.mouse,trial:!!ui.trial,placed:ui.home.items.length,changes:ui.past.length,using:!!ui.scene.hero?.rest||!!ui.outing.on(),lack:free()&&!judge(ui.ctx.job,ui.home).done,talk:!!find('.nsTalk button'),
   // The cheapest thing in the open list that stands on the floor: it is easy to move and to keep.
   card:ui.mode==='deco'&&!ui.held&&[...box.querySelectorAll('.nsCards [data-item]')].filter(e=>items[e.dataset.item].kind==='f'&&!items[e.dataset.item].gems&&items[e.dataset.item].level<=ui.level&&!stockOf(e.dataset.item)).map(e=>e.dataset.item).sort((a,b)=>items[a].price-items[b].price).map(id=>'[data-item="'+id+'"]')[0]||'.nsDrawer',
-  x:ui.scene.hero?.x||0,z:ui.scene.hero?.z||0,yaw:ui.scene.goal.yaw,pitch:ui.scene.goal.pitch,dist:ui.scene.goal.dist});
+  x:ui.scene.hero?.x||0,z:ui.scene.hero?.z||0,yaw:ui.scene.goal.yaw,pitch:ui.scene.goal.pitch,dist:ui.scene.goal.dist,gx:ui.scene.goal.x,gz:ui.scene.goal.z,behind:ui.scene.chase});
  const stockOf=id=>(ui.state.own[id]||0)-(placed(ui.home)[id]||0);
  function goTo(place){
   if(!place)return;

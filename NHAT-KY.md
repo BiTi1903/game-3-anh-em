@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Làm lại hai camera Tổ Ấm (đẩy thẳng main, không qua PR)
+
+- Góc tổng quát: một ngón kéo đất đi theo ngón tay, thả tay thì trượt nhẹ rồi dừng. Hai ngón chụm để phóng to và vặn để xoay quanh đúng chỗ giữa hai ngón. Lúc vào nhà thấy cả căn nhà. Càng lại gần góc nhìn càng thấp. Kéo quá mép đảo thì tự quay lại.
+- Góc theo người: camera đứng sau lưng như game phiêu lưu, vuốt để nhìn quanh, chụm để lại gần hay ra xa, tự xoay êm về sau lưng khi đi. Vướng tường, tủ, cây thì camera tiến lại gần hoặc nhìn từ trên xuống, không đâm xuyên.
+- Góc theo người có cần gạt để đi, trượt dọc tường, vào cửa và lên xuống cầu thang. Vừa đi vừa vuốt được. Chạm sàn để đi vẫn dùng được như cũ.
+- Lái xe, bay cũng theo hai góc mới. Lúc trang trí, xây, sơn thì kéo chỗ trống để dời góc nhìn.
+- Máy tính: kéo chuột trái để dời, chuột phải để xoay, lăn để phóng về phía con trỏ, giữ phím mũi tên hoặc WASD để đi.
+- Tường cắt theo hướng nhìn được giữ lại một lúc nên xoay qua xoay lại không phải dựng lại.
+- Sửa lời hướng dẫn, bảng Cách chơi. Thêm `nest-camera.js`, `tests/nest-camera.test.mjs` và bài thử vuốt bằng hai ngón trong `scripts/check-nest.mjs`.
+
+Đã kiểm tra trên máy ảo: vuốt, chụm, vặn, cần gạt ở màn 320, 390 dọc và 667, 844 ngang, cả bản vẽ không có card đồ họa. Chưa kiểm tra: cảm giác tay và độ mượt trên điện thoại thật.
+
 ## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
 
 Bước tám, cũng là tệp lớn cuối cùng trong bản đánh giá mã nguồn.

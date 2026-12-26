@@ -16,7 +16,7 @@ export function nestModes(app){
   if(live){
    ui.scene.set({out:false});ui.scene.grid(false);
    if(!ui.scene.hero)arrive();
-   walkView();ui.scene.live(true,true)
+   ui.scene.live(true,true);walkView()
   }else{
    if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86})}
    if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
@@ -32,14 +32,15 @@ export function nestModes(app){
  }
  // Pets that walk along: the last three to hatch, unless the player leaves them at home.
  const pack=()=>ui.state.look.pets?(user.farm?.hatched||[]).slice(-3).reverse().map(id=>({id,grade:Math.min(10,Number(user.farm?.awakened?.includes(id))*10)})):[];
- // Where the camera starts on a walk. A phone held upright sees less to the sides.
- // Then on the road and in the air.
- const walkViews={free:[9.5,11,.62,13,24,.5],back:[7.4,8.6,.46,10,17,.42]};
+ // Behind the player on foot, on the road and in the air: how far off on a wide
+ // and on a tall screen, how steep, and how near and far two fingers can bring it.
+ const behind={walk:[4.8,5.8,.34,2.4,9],road:[8,10,.32,4,16],air:[12,15,.34,6,24]};
  const camera=()=>ui.state.look.cam;
  function walkView(ride=rides[ui.scene.playing?.it.id]){
-  const kind=camera(),[across,tall,pitch,road,air,down]=walkViews[kind],h=ui.scene.hero;ui.scene.cam=kind;
-  Object.assign(ui.scene.goal,{dist:ride?ride.fly?air:road:wide()?across:tall,pitch:ride?.fly?down:pitch});
-  if(kind==='back'&&h){const to=(ui.scene.playing?.yaw??h.yaw)+Math.PI-ui.scene.goal.yaw;ui.scene.goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
+  const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
+  if(camera()!=='back'){if(ride)Object.assign(goal,ride.fly?{dist:24,pitch:.5}:{dist:Math.max(goal.dist,16)});else ui.scene.frameWalk();return}
+  const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];ui.scene.reach(near,far);Object.assign(goal,{dist:wide()?across:tall,pitch});
+  if(h){const to=(ui.scene.playing?.yaw??h.yaw)+Math.PI-goal.yaw;goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
  }
  function arrive(){
   ui.scene.enter({hero:user.hero,look:user.look||[]},pack());

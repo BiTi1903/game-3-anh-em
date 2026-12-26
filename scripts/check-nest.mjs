@@ -71,7 +71,7 @@ async function learn(p,name,until){
   if(!step.done)await go.tap();
   else if(['walk','use'].includes(step.finger)){await p.touchscreen.tap(...await hand(p))}
   else if(title==='Đổi góc nhìn'){await press(p,'.nsSide [data-do=cam]');await p.waitForTimeout(300);assert.match(await coach(p).innerText(),/lần nữa/);await press(p,'.nsSide [data-do=cam]')}
-  else if(title==='Xoay và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
+  else if(title==='Kéo và phóng to')await drag(p,mid,[mid[0]+90,mid[1]]);
   else if(step.finger==='drag'){const from=await hand(p);await drag(p,from,[from[0]+44,from[1]+20])}
   else if(title==='Xoay, đổi màu, mua'){await press(p,'[data-tool=turn]');await press(p,'[data-tool=drop]')}
   else if(title==='Đặt vào trong phòng')await press(p,'[data-tool=done]');
@@ -380,6 +380,30 @@ test('On a walk the camera goes along as the player likes, and pets come or stay
  await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['back',false]);
  // Both are still so the next time.
  await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.equal(await cam.getAttribute('aria-pressed'),'true')
+});
+
+// Fingers on the picture, as a phone reports them.
+const fingers=async(p,from,to)=>{
+ const cdp=await p.context().newCDPSession(p),send=(type,list)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:list.map(([x,y],id)=>({x,y,id}))});
+ await send('touchStart',from);for(let i=1;i<=12;i++){await send('touchMove',from.map((a,k)=>to(k,i/12)));await p.waitForTimeout(16)}
+ await p.waitForTimeout(200);await send('touchEnd',[]);await cdp.detach();await still(p)
+};
+for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and turn the home, and a stick walks behind the player on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:stateOf(1)}),yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf()),x=width*.55,y=height*.45;
+ // One finger: the land goes along with it and nothing turns.
+ const y0=await yaw(),a=await at(p,0,0,0);await fingers(p,[[x,y]],(k,u)=>[x-60*u,y+30*u]);const b=await at(p,0,0,0);assert.equal(await yaw(),y0);assert.ok(b[0]<a[0]-35&&b[1]>a[1]+12,a+' '+b);
+ // Two fingers apart: the home gets larger around them, and still nothing turns.
+ const wide=async()=>{const [l,r]=[await at(p,-2,0,0),await at(p,2,0,0)];return Math.hypot(l[0]-r[0],l[1]-r[1])},small=await wide();
+ await fingers(p,[[x-35,y],[x+35,y]],(k,u)=>[x+(k?1:-1)*(35+35*u),y]);const large=await wide();assert.ok(large>small*1.4,small+' '+large);assert.equal(await yaw(),y0);
+ // Twisted, the home turns with them. Side by side, they swing the view.
+ await fingers(p,[[x-60,y],[x+60,y]],(k,u)=>[x+(k?1:-1)*60*Math.cos(u*.8),y+(k?1:-1)*60*Math.sin(u*.8)]);const y1=await yaw();assert.ok(y1-y0>.4&&y1-y0<.85,'twist '+(y1-y0));
+ await fingers(p,[[x-30,y],[x+30,y]],(k,u)=>[x+(k?30:-30)-90*u,y]);assert.ok(await yaw()-y1>.3);assert.deepEqual(await faults(p),[]);
+ // Behind the player: the stick walks, one finger looks around, and a tap still works.
+ await press(p,'.nsSide [data-do=cam]');await still(p);await p.waitForTimeout(700);assert.deepEqual(await faults(p),[]);await snap(p,'behind-'+width);
+ const s=await p.locator('.nsStick').boundingBox(),sx=s.x+s.width/2,sy=s.y+s.height/2,y2=await yaw();await fingers(p,[[x,y]],(k,u)=>[x-80*u,y]);assert.ok(Math.abs(await yaw()-y2-.5)<.25,'swipe '+(await yaw()-y2));
+ const here=await at(p,0,0,0);await p.mouse.move(sx,sy);await p.mouse.down();await p.mouse.move(sx,sy+44);await p.waitForTimeout(1300);await p.mouse.up();const there=await at(p,0,0,0);assert.ok(Math.hypot(here[0]-there[0],here[1]-there[1])>40,'walked '+here+' '+there);
+ // The stick belongs to this camera on foot alone.
+ await press(p,'[data-mode=deco]');await p.locator('.nsStick').waitFor({state:'detached'});await press(p,'[data-mode=walk]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor({state:'detached'});assert.deepEqual(await faults(p),[])
 });
 
 test('A loading picture covers the way in from the first moment',async t=>{
