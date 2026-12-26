@@ -6,6 +6,8 @@ import {sceneAir} from './sound-scene.js';
 // Anything the player can press. They all share one sound, heard only when the
 // press itself did not already make a more telling one.
 const pressable='button,summary,select,a[href],[role=button],[role=tab],[role=switch],[role=option],input[type=checkbox],input[type=radio]';
+// Weather that must not follow the player out to the lobby.
+const weather=new Set(['g.bolt','g.gale']);
 // A recording that arrives later than this no longer belongs to the action.
 const tooLate=.7;
 
@@ -30,10 +32,10 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
   if(!user.sound)return;
   try{if(!ctx)open();for(const clip of ['tap','tap~1'])Promise.resolve(bank.clip(ctx,clip)).catch(()=>{})}catch{}
  }
- function fade(track){
+ function fade(track,slow=.02){
   const at=ctx.currentTime;track.off=true;
-  track.bus.gain.setTargetAtTime(0,at,.02);
-  for(const source of track.sources)source.stop(at+.12)
+  track.bus.gain.setTargetAtTime(0,at,slow);
+  for(const source of track.sources)source.stop(at+slow*6)
  }
  function done(track){
   if(track.sources.size||track.waiting)return;
@@ -72,7 +74,7 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    // One pet speaks at a time. Too many effects at once only make a noise.
    for(let i=playing.length-1;i>=0;i--)if(plan.pet&&playing[i].pet)fade(playing.splice(i,1)[0]);
    if(playing.length>=12)fade(playing.shift());
-   const track={ctx,pet:plan.pet,bus:ctx.createGain(),sources:new Set(),waiting:0,off:false};
+   const track={ctx,key:plan.key,pet:plan.pet,bus:ctx.createGain(),sources:new Set(),waiting:0,off:false};
    track.bus.connect(mixer(ctx)[plan.pet?'pet':'fx']);playing.push(track);
    if(plain){note(track,at,name,value||.1,level,gain,type);return}
    for(const [clip,wait,volume,rate] of plan.parts){
@@ -102,6 +104,8 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
   },when);
   doc.addEventListener('click',e=>{
    air?.begin();
+   // The press may have opened another place.
+   setTimeout(()=>air?.look(),60);
    if(!pressed(e)||!user.sound)return;
    if(down){down=false;return}
    const before=heard,answer=()=>{if(heard===before)tone('tap')};
@@ -117,6 +121,11 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
    else if(user.sound)ctx.resume?.()?.catch?.(()=>{})
   },when)
  }
- if(doc?.addEventListener){air=sceneAir(doc,()=>ctx,user,bank);listen()}
+ if(doc?.addEventListener){
+  air=sceneAir(doc,()=>ctx,user,bank,place=>{
+   if(place==='song')for(let i=playing.length-1;i>=0;i--)if(weather.has(playing[i].key))fade(playing.splice(i,1)[0],.08)
+  });
+  listen()
+ }
  return {tone,mix,prime,audio:()=>ctx}
 }

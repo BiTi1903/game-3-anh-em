@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng (PR #71)
+
+Chủ game nhắn: "Ở ngoài sảnh thì âm thanh thời tiết tổ ấm ko có nghe ở sảnh, ồn lắm. Làm 1 bản nhạc nhẹ chill cho tôi luôn".
+
+- **Sảnh không còn tiếng sóng.** Tiếng này nghe giống mưa gió. Các bảng mở từ sảnh, kể cả Đảo pet, cũng không còn tiếng nền.
+- **Thời tiết Tổ Ấm ở lại trong Tổ Ấm.** Trước đây ra sảnh rồi tiếng bão còn kéo dài tới gần 4 giây. Giờ tắt trong khoảng nửa giây, tiếng sấm đang vang cũng tắt theo.
+- **Nhạc sảnh**: bản nhạc riêng của game, chậm và nhẹ, có piano cũ, đàn hạc, bass, mộc cầm và trống rất khẽ. 4 đoạn nối nhau, hơn 3 phút rưỡi mới lặp. Chỉnh to nhỏ hoặc tắt ở **Cài đặt → Âm thanh → Nhạc nền**. Nhạc dừng khi vào trò chơi, xem phim hoặc chuyển sang ứng dụng khác.
+- **Sửa nốt lệch**: nốt Sol của đàn hạc, chuông và mộc cầm, cùng tiếng trống trầm, bị cao hơn khoảng nửa cung trong tiếng nhận thưởng, thắng, lên cấp, tiếng của vài pet. Bộ mẫu nhạc cụ ghi sai tên nốt. Đã đo lại từng nốt và chỉnh đúng.
+- Tải thêm khoảng 286 KB mỗi đoạn nhạc, tải dần khi đang nghe, rồi máy giữ lại. Đoạn nhạc nghe xong được bỏ khỏi bộ nhớ.
+- Tệp mới: `scripts/sound/song.py`, `art/sound/song-1..4.bin`. Nguồn nhạc cụ đều là CC0, ghi trong `sources.json`.
+- Kiểm tra: `sound.test.mjs` và `check-sound.mjs` thêm bài cho nhạc sảnh, chỗ nối các đoạn, và tiếng bão tắt khi rời Tổ Ấm.
+- Chưa kiểm tra: chưa ai nghe bằng tai, chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Tổ Ấm: đổi tường theo mảng, camera theo hướng đi, tắt bật pet, màn hình tải
 
 Chủ game nhắn: "Thêm tắt bật pet theo ở tổ ấm", "Thêm góc nhìn camera hướng di chuyển người chơi, và tối ưu góc nhìn, hướng hiện tại", "Vào tổ ẩm bị khựng thì chuyển sang giao diện loading đi", "chỉnh lại cơ chế [đổi tường] cho đúng. Từng mảng, cả phòng...".
