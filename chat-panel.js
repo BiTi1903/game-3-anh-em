@@ -1,4 +1,4 @@
-import {messageLine} from './stickers.js?v=aa91a47e1e9f';
+import {messageLine} from './stickers.js?v=e7a23cc4ad7c';
 
 const clock=at=>new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 // Keep existing rows and the place the player is reading while messages arrive

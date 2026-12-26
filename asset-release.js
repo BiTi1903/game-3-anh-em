@@ -1,4 +1,4 @@
 // The GitHub Pages build writes the revision of asset-list.json here.
 // Empty means there is no list: files are not kept on the device, and every
 // 3D model is built there.
-export const revision='aa91a47e1e9f';
+export const revision='e7a23cc4ad7c';
