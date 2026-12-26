@@ -1,11 +1,11 @@
-import {derive,numbers,table} from './numbers.js?v=07266b106086';
+import {derive,numbers,table} from './numbers.js?v=a7523f7c1f2f';
 
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 // Name, growing seconds, growth points for a pet, garden points needed, then the
 // mill: how much fruit goes in and how much food comes out. Then the garden
 // points one pot pays and the rare seeds one pot takes. A pot pays the same
 // points however many the player already has.
-const crops=[
+export const crops=[
  ['Cà rốt',60,1,0,3,1,1],['Dâu tây',240,3,0,2,1,4],['Bí vàng',720,7,0,1,2,12],['Bắp',360,5,10,1,1,6],
  ['Nho tím',900,10,45,1,3,15],['Thanh long',1800,18,80,1,5,30],['Lúa mì',120,2,3,3,1,2],['Táo đỏ',600,8,25,1,2,10],
  ['Hướng dương',1200,14,500,1,4,20],['Đào tiên',2100,24,1400,1,6,35],['Việt quất',2700,32,4000,1,8,45],['Sen trắng',3600,50,7500,1,12,60],
@@ -18,7 +18,7 @@ table('garden.crops',{area:'garden',title:'Cây trồng',name:c=>c.name,
  seconds:['Thời gian trồng',{time:'s',min:1}],points:['Điểm vườn mỗi chậu'],need:['Điểm vườn để mở'],seeds:['Hạt hiếm mỗi chậu',{max:99}],
  grow:['XP cho Pet'],mill:['Số cây mỗi lần xay',{min:1,max:99}],food:['Phần ăn mỗi lần xay']
 });
-const recipes=[
+export const recipes=[
  ['Bánh cà rốt',[[0,2]],15,2],['Mứt dâu',[[1,2]],25,3],['Súp bí',[[2,1],[3,1]],40,5],
  ['Kem cực quang',[[4,1],[5,1]],60,12],['Bánh mì',[[6,2]],20,2],['Bánh táo',[[6,1],[7,1]],35,4],
  ['Ngũ cốc',[[8,1],[3,2]],65,10],['Trà đào',[[9,1],[1,1]],90,11],
@@ -27,8 +27,8 @@ const recipes=[
 ].map(([name,uses,seconds,food])=>({name,uses,seconds:Math.round(seconds*1.2),food,
  // A recipe opens with its last ingredient, also after a crop's goal changes.
  get need(){return Math.max(...uses.map(([i])=>crops[i].need))}}));
-const floors=[0];
-const terraces=[
+export const floors=[0];
+export const terraces=[
  ['Đồng Cỏ','Hái cây để mở tầng tiếp theo.'],
  ['Đồi Hoa Đào','Cây chín nhanh hơn 20%.'],
  ['Rừng Lá Thu','Thêm 1 phần ăn cho mỗi 30 phút cây lớn.'],
