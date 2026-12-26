@@ -1,8 +1,8 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=c5b77c5dffd3';
-import {money} from './format.js?v=c5b77c5dffd3';
-import {capacity} from './nest-seats.js?v=c5b77c5dffd3';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=c5b77c5dffd3';
-import {canCast} from './nest-spells.js?v=c5b77c5dffd3';
+import {items,styles,rooms,cosy} from './nest-data.js?v=9ddcecb9b988';
+import {money} from './format.js?v=9ddcecb9b988';
+import {capacity} from './nest-seats.js?v=9ddcecb9b988';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=9ddcecb9b988';
+import {canCast} from './nest-spells.js?v=9ddcecb9b988';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
@@ -13,14 +13,6 @@ const calls={police:'o.siren',firetruck:'o.siren',icecream:'o.icecream',sleigh:'
 const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
 export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';
 export const hornOf=id=>calls[id]||(rides[id].sit==='saddle'?'o.whinny':['bike','kick'].includes(rides[id].sit)?'o.bike':'o.horn');
-// The one thing worth trying before paying: light, a seat, a bed or a tune.
-export function demoOf(id){
- const q=items[id];
- if(canRide(id))return 'ride';
- if(canAct(id)&&!q.lamp)return 'play';
- if(canCast(id))return 'cast';
- return q.lamp?'lamp':q.lie?'lie':q.seat?'sit':sounds[id]||q.tags.includes('music')?'sound':''
-}
 // [icon, words] for each effect. `now` and `then` are the score of the home
 // without and with the piece.
 export function effectsOf(it,{now,then,moves}){

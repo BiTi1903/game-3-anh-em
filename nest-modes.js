@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=c5b77c5dffd3';
-import {evolution} from './player.js?v=c5b77c5dffd3';
+import {equippedPet,companionSpot} from './nest-companions.js?v=9ddcecb9b988';
+import {evolution} from './player.js?v=9ddcecb9b988';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=c5b77c5dffd3';
-import * as view from './nest-view.js?v=c5b77c5dffd3';
-import {rides} from './nest-play.js?v=c5b77c5dffd3';
-import {openSky} from './nest-weather.js?v=c5b77c5dffd3';
-import {sips} from './nest-loading.js?v=c5b77c5dffd3';
-import {mend} from './nest-rows.js?v=c5b77c5dffd3';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=9ddcecb9b988';
+import * as view from './nest-view.js?v=9ddcecb9b988';
+import {rides} from './nest-play.js?v=9ddcecb9b988';
+import {openSky} from './nest-weather.js?v=9ddcecb9b988';
+import {sips} from './nest-loading.js?v=9ddcecb9b988';
+import {mend} from './nest-rows.js?v=9ddcecb9b988';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -80,8 +80,11 @@ export function nestModes(app){
   ui.outing?.tick();
   if(ui.mode==='walk'&&ui.scene.hero&&ui.scene.hero.f!==ui.onFloor){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
  }
+ // How many floors there are to switch between. A visitor sees those that stand
+ // there: an empty one would only offer the owner a place to build.
+ const floorsOf=()=>ui.ctx.kind==='guest'?1+ui.home.floors.findLastIndex((q,f)=>!f||q.tiles.size>0):free()&&!ui.ctx.job.build?1:lotOf(ui.level).floors;
  function setFloor(f){
-  const lot=lotOf(ui.level);f=(f+lot.floors)%lot.floors;
+  const n=floorsOf();f=(f+n)%n;
   // An empty floor of one's own is drawn first, so the button leads to the tool for it.
   if(ui.mode==='walk'&&f&&mine()&&!ui.home.floors[f].tiles.size){
    ui.tool='room';setMode('build');toast('Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
@@ -126,5 +129,5 @@ export function nestModes(app){
    else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,setFloor,enterMine,furnish,moveIn};
+ return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,setFloor,enterMine,furnish,moveIn};
 }

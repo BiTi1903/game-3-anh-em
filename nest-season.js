@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=c5b77c5dffd3';
-import {items} from './nest-data.js?v=c5b77c5dffd3';
-import {kit} from './nest-kit.js?v=c5b77c5dffd3';
-import {bodyOf} from './nest-motion.js?v=c5b77c5dffd3';
-import {lotOf} from './nest-rules.js?v=c5b77c5dffd3';
-import {finds} from './nest-finds.js?v=c5b77c5dffd3';
+import * as T from './three.module.min.js?v=9ddcecb9b988';
+import {items} from './nest-data.js?v=9ddcecb9b988';
+import {kit} from './nest-kit.js?v=9ddcecb9b988';
+import {bodyOf} from './nest-motion.js?v=9ddcecb9b988';
+import {lotOf} from './nest-rules.js?v=9ddcecb9b988';
+import {finds} from './nest-finds.js?v=9ddcecb9b988';
 // The corner of the four seasons in 3D, and the things that lie in the yard.
 // A corner has five looks, from 0 to 4, and stands on the round tip of the
 // island, where nothing can be built.

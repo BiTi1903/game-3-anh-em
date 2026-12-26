@@ -1,35 +1,27 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=c5b77c5dffd3';
-import {lotOf,storey} from './nest-rules.js?v=c5b77c5dffd3';
-import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=c5b77c5dffd3';
-import {isRow,join} from './nest-rows.js?v=c5b77c5dffd3';
-import {soundOf} from './nest-acts.js?v=c5b77c5dffd3';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=c5b77c5dffd3';
-import {canAct,canRide} from './nest-play.js?v=c5b77c5dffd3';
+import {items} from './nest-data.js?v=9ddcecb9b988';
+import {lotOf} from './nest-rules.js?v=9ddcecb9b988';
+import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=9ddcecb9b988';
+import {gleams} from './nest-spells.js?v=9ddcecb9b988';
+import {canAct,canRide} from './nest-play.js?v=9ddcecb9b988';
 
 export function nestTouch(app){
  const {
-  ui,tone,toast,find,scope,paints,mine,free,loose,done,jump,drawer,castOn,hold,drop,glow,after,endShow,buyHeld,stow,change,handTool,draft,surface,
+  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,surface,
   paintAt,hangDoor
  }=app;
  function dragHeld(e){
-  const it=ui.held,q=items[it.id],riders=ridersOf(ui.home,it),was=spotOf(it),from=e,grab={dx:0,dz:0},p=ui.scene.onFloor(e.x,e.y,it.f,it.y);
+  const it=ui.held,q=items[it.id],riders=ridersOf(ui.home,it),was=spotOf(it),grab={dx:0,dz:0},p=ui.scene.onFloor(e.x,e.y,it.f,it.y);
   if(p&&['f','r','c'].includes(q.kind)&&Math.hypot(p.x-it.x,p.z-it.z)<3)Object.assign(grab,{dx:it.x-p.x,dz:it.z-p.z});
-  const skip=new Set([it.n,...riders.map(r=>r.n)]),base=loose()&&ui.scene.screen(it.x,it.f*storey+it.y,it.z);let moved=false;
+  const skip=new Set([it.n,...riders.map(r=>r.n)]);let moved=false;
   return {
    move(e){
-    const old=spotOf(it),lot=lotOf(ui.level),marks=[];if(ui.demo&&ui.demo.kind!=='lamp')endShow();
-    if(q.kind==='w'){const hit=ui.scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit,loose(),ui.home.items)}
-    // Placed freely, the foot of the piece rests on whatever lies under it.
-    else if(loose()&&it.id!=='stairs'&&q.kind!=='c'){
-     // A fence looks for its neighbour on the ground first: it must not climb it.
-     const g=isRow(it)&&ui.scene.onFloor(e.x,e.y,it.f,was.y),near=g&&join(ui.home,it,g.x+grab.dx,g.z+grab.dz,{reach:.36,lot}),at=near||ui.scene.restAt(e.x+base.x-from.x,e.y+base.y-from.y,skip);if(!at)return;
-     it.y=at.y;settle(ui.home,it,at.x,at.z,{free:true,lot,skip,marks})
-    }
+    const old=spotOf(it),lot=lotOf(ui.level),marks=[];
+    if(q.kind==='w'){const hit=ui.scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit,false,ui.home.items)}
     else if(q.kind==='t'){
      const top=ui.scene.topAt(e.x,e.y,skip);
      const g=top||ui.scene.onFloor(e.x,e.y,it.f);if(!g)return;it.y=top?top.y:0;settle(ui.home,it,g.x,g.z,{lot,skip,marks})
-    }else{const g=ui.scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(ui.home,it,g.x+grab.dx,g.z+grab.dz,{lot,free:loose(),skip,marks})}
+    }else{const g=ui.scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(ui.home,it,g.x+grab.dx,g.z+grab.dz,{lot,skip,marks})}
     if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)ui.scene.touch(o);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);ui.scene.touch(it);ui.scene.lines(marks,it);if(free())glow()}
    },
    end(){
@@ -51,13 +43,9 @@ export function nestTouch(app){
   }
   // A fire goes on and off with a tap. The button beside it is for warming up.
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}
-  if(ui.outing.on()){ui.outing.off();if(!q)return}
-  if(it&&canCast(it.id)){castOn(it);return}
-  if(q&&(q.seat||q.lie)){const seat=ui.scene.nearestSeat(it,e.x,e.y);if(!ui.scene.go(it.f,it.x,it.z,()=>{if(!ui.scene.rest(it,seat))return;tone('dress');if(isSpecial(it.id))ui.scene.cheer(it,'light')})){tone('error')}return}
-  if(it?.id==='stairs'){const up=ui.scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;ui.scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
-  if(q&&q.lamp){it.off=it.off?0:1;ui.scene.refresh('items');tone('adjust',it.off?10:40);if(!it.off&&gleams(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}if(mine())done();return}
-  if(q&&gleams(it.id)&&!soundOf(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}
-  if(q&&soundOf(it.id))tone(soundOf(it.id));
+  if(ui.outing.on()){const same=ui.scene.playing.it===it;ui.outing.off();if(same)return}
+  if(it&&useAt(it,e,it.id==='campfire'?'lamp':undefined))return;
+  if(q&&gleams(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}
   const p=q?{x:it.x,z:it.z}:ui.scene.onFloor(e.x,e.y),next=p&&!q&&!ui.scene.view.f&&ui.scene.bridgeAt(p.x,p.z);if(next){app.crossTo(next);return}
   if(p)ui.scene.go(ui.scene.view.f,p.x,p.z)
  }

@@ -29,7 +29,7 @@ zbeads|Rèm hạt pha lê|1.2|.14|2.2|980||33|3|w|art|u.3
 zmoon|Đèn trăng sao|1|.6|1.3|1200||38|4|c|light|l.8
 zbear|Gấu hoa hồng|.85|.8|1.1|1500||44|4|f|flower,art|
 zmirror|Gương cánh bướm|1.3|.1|1.05||130|86|4|w|mirror,art|u1.1
-zvanity|Bàn phấn ngôi sao|1.35|.85|1.88||170|102|5|f|table,mirror,seat,light|s.76 q.44 l1.4
+zvanity|Bàn phấn ngôi sao|1.35|.85|1.88||170|102|5|f|table,mirror,seat,light|s.76 q.53 l1.4
 zspiral|Đèn chùm mưa pha lê|1.1|1.1|1.5||180|106|5|c|light|l.7
 zcase|Tủ kính châu báu|1.1|.5|2.1||200|114|6|f|store,light|l1.4`},
  {id:'canh',name:'Cảnh ngoài trời',style:'mong',icon:'ground',rows:`
@@ -51,10 +51,10 @@ ystring|Dây đèn vàng|3.2|.3|2.4|780||28|3|f|light|l2
 yshroom|Vòng nấm phát sáng|1.8|1.8|.85|950||32|3|f|light,plant|l.5
 ywillow|Cây liễu rủ|2.6|2.6|3.3|1100||35|4|f|plant|
 ybutter|Vườn bướm|1.7|1.3|1.3|1300||39|4|f|flower,pet|
-yteatime|Bàn trà trong vườn|2.1|1.7|2.5|1600||46|5|f|table,seat,food|q.44
+yteatime|Bàn trà trong vườn|2.1|1.7|2.5|1600||46|5|f|table,seat,food|q.48
 yrocket|Đài pháo hoa|.9|.9|.85|1800||49|5|f|play,fest|a
 ywish|Cây ước nguyện|2.4|2.4|3|2400||60|6|f|plant,art,music|a
-ywist|Giàn hoa tử đằng|2.8|1.7|2.7|2600||64|6|f|flower,seat|q.44
+ywist|Giàn hoa tử đằng|2.8|1.7|2.7|2600||64|6|f|flower,seat|q.49
 ylantern|Chùm đèn trời|1.6|1.6|3||80|64|2|f|light,fest|l1.8
 ycrystal|Cụm pha lê khổng lồ|1.7|1.4|1.9||95|72|3|f|light,art|l.8
 ylotus|Đài sen vàng|1.9|1.9|1.1||120|82|3|f|flower,seat,light|q.42,l.7

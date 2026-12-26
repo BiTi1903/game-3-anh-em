@@ -1,4 +1,4 @@
-import {table} from './numbers.js?v=c5b77c5dffd3';
+import {table} from './numbers.js?v=9ddcecb9b988';
 // Kho báu of Tổ Ấm: collections of eight rare pieces. A collection opens
 // with the home level. Its pieces open one after another: a piece can be bought
 // when the piece before it is owned and its own goal is met. The last piece is
@@ -42,7 +42,7 @@ bseahorse|Cá ngựa ôm ngọc|.7|.7|1.75|2900|66|f|art,light|l1.2
 barch|Hồ cá vòm cổng|3.2|1.2|2.65|3800|80|f|water,pet,light|l1.5
 bdolphin|Đài phun cá heo|2.6|2.6|1.5|5000|125|f|water,light|l.8`),
  set('tien','Rừng tiên','tien',5,['#dff3c9','#5fae62'],'Nấm khổng lồ, kỳ lân và cái cây biết phát sáng.',[['garden',300],['kinds',100],['garden',900],['full',10],['garden',2000],['skins',12],['garden',4000]],`
-tmush|Ghế nấm đỏ|.6|.6|.55|1500|40|f|seat|q.46
+tmush|Ghế nấm đỏ|.6|.6|.55|1500|40|f|seat|q.52
 tjar|Lọ đom đóm|.24|.24|.38|1700|44|t|light|l.15
 tbutter|Đèn đàn bướm|1|1|1|2100|50|c|light,flower|l.5
 tswing|Xích đu hoa|1.9|1.1|2.3|2500|56|f|seat,flower,plant|q.6
@@ -89,7 +89,7 @@ rdragon|Rồng vàng Thăng Long|3.3|2.1|3.2|13000|215|f|art,light|l1.8`),
  set('sao','Trạm vũ trụ','sao',9,['#cfd8ff','#27207a'],'Tên lửa, đĩa bay và cánh cổng sang thiên hà khác.',[['hero',30],['kinds',160],['fish',26],['hero',35],['guard',60],['gleam',36],['hero',40]],`
 splanet|Đèn hệ mặt trời|1.4|1.4|1|4500|68|c|light|l.5
 srobot|Robot giúp việc|.65|.45|1|5200|74|f|play,screen|
-spod|Ghế trứng phi thuyền|1.05|1.05|1.5|6200|86|f|seat,light|q.5,l1
+spod|Ghế trứng phi thuyền|1.05|1.05|1.5|6200|86|f|seat,light|q.55,l1
 sbed|Giường phi thuyền|1.55|2.45|1.2|7400|98|f|bed,light|b.6,l.8
 sdesk|Bàn điều khiển|2|.8|1.4|8800|114|f|table,screen,light|l1.1
 sufo|Đĩa bay|2.35|2.35|2.1|10500|135|f|play,light|l1
@@ -119,7 +119,7 @@ zxmoon|Đèn trăng khuyết|1.5|1.35|1.68|11000|145|c|light|l.77
 zxdesk|Bàn chòm sao|1.8|1.8|.85|13500|165|f|table,light|l.62
 zxscope|Kính ngắm ngân hà|1.6|1.7|2|16000|190|f|art,light|l1.6
 zxsolar|Thiên cầu vạn sắc|2|2|2.45|19500|220|f|art,light|l1.5
-zxthrone|Ngai sao Bắc Đẩu|2|1.5|2.6|24000|255|f|seat,light|q.59,l1.9
+zxthrone|Ngai sao Bắc Đẩu|2|1.5|2.6|24000|255|f|seat,light|q.69,l1.9
 zxportal|Cổng xoáy tinh vân|3.5|1.45|3.62|30000|300|f|art,light|l1.8
 zxtemple|Thần điện tinh tú|4.2|4.2|4.45|40000|460|f|art,light|l2.4`,'Thần thoại')
 ];

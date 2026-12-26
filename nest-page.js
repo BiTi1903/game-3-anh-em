@@ -1,12 +1,12 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=c5b77c5dffd3';
-import {lotOf} from './nest-rules.js?v=c5b77c5dffd3';
-import {judge,newJobs} from './nest-orders.js?v=c5b77c5dffd3';
-import * as view from './nest-view.js?v=c5b77c5dffd3';
-import {icon,money} from './nest-view.js?v=c5b77c5dffd3';
-import {nestScene} from './nest-scene.js?v=c5b77c5dffd3';
-import {outingHTML,outings} from './nest-outing.js?v=c5b77c5dffd3';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=c5b77c5dffd3';
+import {items,levels} from './nest-data.js?v=9ddcecb9b988';
+import {judge,newJobs} from './nest-orders.js?v=9ddcecb9b988';
+import * as view from './nest-view.js?v=9ddcecb9b988';
+import {icon,money} from './nest-view.js?v=9ddcecb9b988';
+import {nestScene} from './nest-scene.js?v=9ddcecb9b988';
+import {outingHTML,outings} from './nest-outing.js?v=9ddcecb9b988';
+import {lightsOf} from './nest-use.js?v=9ddcecb9b988';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=9ddcecb9b988';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -23,7 +23,7 @@ export function nestPage(app){
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera:app.follow,onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,cast:app.castOn});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
@@ -57,6 +57,12 @@ export function nestPage(app){
    if(a.left<b.left+edge)r.scrollLeft-=b.left+edge-a.left;else if(a.right>b.right-edge)r.scrollLeft+=a.right-b.right+edge
   }
  }
+ // One button for all lamps, for the owner alone.
+ function lamps(){
+  if(!mine())return '';
+  const {n,lit}=lightsOf(ui.home),text=lit?'Tắt đèn cả nhà':'Bật đèn cả nhà';
+  return n?'<button data-do="lights" aria-label="'+text+'" title="'+text+'">'+icon(lit?'bulb':'bulboff')+'</button>':''
+ }
  function bar(){
   const head=find('.nsHead');if(!head)return;
   const back='<button data-do="back" aria-label="Quay lại">'+icon('back')+'</button>',purse=view.purse(user),more='<button data-do="extras" aria-label="Thêm">'+icon('more')+'</button>';
@@ -70,15 +76,15 @@ export function nestPage(app){
    fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+(ready?'Lên cấp!':'')+'</small></button>'+purse+more)
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
-  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?'<button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');
   side()
  }
  function side(){
-  const lot=lotOf(ui.level),v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
+  const v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // Keep the floor switch handy. Fold the camera controls while building.
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=(lot.floors>1&&(!free()||ui.ctx.job.build)?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):''),viewsMenu=b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
+   floor=(app.floorsOf()>1?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):''),viewsMenu=b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):

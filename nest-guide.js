@@ -1,5 +1,5 @@
-import {nestPay} from './nest-data.js?v=c5b77c5dffd3';
-import {picture} from './nest-guide-art.js?v=c5b77c5dffd3';
+import {nestPay} from './nest-data.js?v=9ddcecb9b988';
+import {picture} from './nest-guide-art.js?v=9ddcecb9b988';
 // The lessons of Tổ Ấm. Everybody walks through them once: `home` when the game
 // opens, `job` in the first room of a guest. Most steps end when the player has
 // done the thing, the others with a button. Whoever leaves goes on where they
@@ -37,7 +37,7 @@ export const chapters={
   {id:'deco',part:'decor',title:'Mở Trang trí',say:()=>'Đồ đạc nằm hết ở đây. Bấm Trang trí để mở.',at:'.nsDock [data-mode=deco]',done:q=>q.mode==='deco'},
   {id:'pick',title:'Chọn một món',say:()=>'Chạm món này. Nó hiện ngay trong nhà để xem thử, chưa mất vàng.',place:'shop',at:q=>q.card,done:q=>q.held},
   {id:'drag',back:'pick',title:'Kéo tới chỗ ưng ý',say:()=>'Kéo món đồ sang chỗ bạn thích. Màu đỏ là chỗ không đặt được.',place:'deco',free,finger:'drag',keep:q=>q.held,done:(q,was)=>q.drags!==was.drags},
-  {id:'buy',back:'pick',title:'Xoay, đổi màu, mua',say:q=>q.ghost?'Thử xoay, đổi màu, chỉnh cỡ. Ưng thì bấm Mua, chưa ưng thì Hủy xem thử.':'Thử xoay, đổi màu, chỉnh cỡ. Vừa ý thì bấm Xong.',place:'deco',at:'.nsDrawer',tap:'[data-tool=turn]',free,done:(q,was)=>!q.held||was.ghost&&!q.ghost},
+  {id:'buy',back:'pick',title:'Xoay rồi mua',say:q=>q.ghost?'Bấm Xoay cho vừa góc. Ưng thì bấm Mua, chưa ưng thì Hủy xem thử.':'Bấm Xoay cho vừa góc. Vừa ý thì bấm Xong.',place:'deco',at:'.nsDrawer',tap:'[data-tool=turn]',free,done:(q,was)=>!q.held||was.ghost&&!q.ghost},
   {id:'move',title:'Dời đồ đã có',say:q=>(q.mouse?'Bấm':'Chạm')+' một món trong nhà để cầm lên, rồi kéo đi hoặc cất vào kho.',place:'shelf',free,finger:'lift',also:'.nsDrawer,.nsBack',rest:1100,skip:q=>!q.placed,done:q=>q.held&&!q.ghost},
   {id:'build',part:'build',title:'Mở Xây nhà',say:()=>'Thêm phòng, tường, cửa và mái ở đây. Bấm Xây nhà.',place:'shelf',at:'.nsDock [data-mode=build]',done:q=>q.mode==='build'},
   {id:'draw',title:'Vẽ phòng bằng tay',say:()=>'Chọn Phòng rồi kéo trên đất là có phòng mới. Vẽ và sửa không mất vàng.',place:'build',at:'.nsDrawer',free,also:'.nsBack'},

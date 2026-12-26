@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=c5b77c5dffd3';
+import * as T from './three.module.min.js?v=9ddcecb9b988';
 // The clouds over Tổ Ấm. scripts/nest_clouds.py has baked eight of them as small
 // volumes and kept the light of the sun, of the sky and from behind apart, so one
 // picture serves noon, dusk, storm and moonlight. A cloud forms, drifts and melts;
@@ -65,7 +65,7 @@ export function cloudField({group,low}){
    const s=kinds[season]||kinds.ha,ease=tint.set?1-Math.exp(-dt*.05):1;tint.set=true;tint.lit.lerp(a.setHex(s.lit),ease);tint.shade.lerp(a.setHex(s.shade),ease);
    const night=n.night,grey=n.grey,power=clamp(n.power/2.2),storm=n.cloud;
    uniforms.uSun.value.setHex(n.sun).lerp(b.setHex(0xffffff),.35*(1-night)).multiply(tint.lit).multiplyScalar(mix(.3+.9*power,.07,night)*(1-.35*grey));
-   uniforms.uSky.value.setHex(n.over).lerp(b.setHex(n.sky),.45).multiply(tint.shade).multiplyScalar(mix(.86,.17,night)*(1-.42*storm)*mix(1,1.22,grey*(1-storm)));
+   uniforms.uSky.value.setHex(n.over).lerp(b.setHex(n.sky),.45).multiply(tint.shade).multiplyScalar(mix(1.04,.17,night)*(1-.46*storm)*mix(1,1.22,grey*(1-storm)));
    // Looking towards the sun, the clouds get a bright edge.
    v.copy(camera.position).negate().setY(0).normalize();const against=clamp(v.dot(a2.copy(sun).setY(0).normalize())*.5+.5);
    uniforms.uEdge.value.setHex(n.sun).multiplyScalar((.1+.4*against**3)*(1-grey*.8)*mix(clamp(power*1.2),.16,night));

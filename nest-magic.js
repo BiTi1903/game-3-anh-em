@@ -1,7 +1,8 @@
-import * as T from './three.module.min.js?v=c5b77c5dffd3';
-import {items} from './nest-data.js?v=c5b77c5dffd3';
-import {stir} from './nest-motion.js?v=c5b77c5dffd3';
-import {spells,plays} from './nest-spells.js?v=c5b77c5dffd3';
+import * as T from './three.module.min.js?v=9ddcecb9b988';
+import {items} from './nest-data.js?v=9ddcecb9b988';
+import {stir} from './nest-motion.js?v=9ddcecb9b988';
+import {spells,plays} from './nest-spells.js?v=9ddcecb9b988';
+import {chores} from './nest-chores.js?v=9ddcecb9b988';
 // The light that a touch wakes: lids that open, and stars, petals and fireworks
 // that fly up and are gone. Every flight is a formula of its age, so a picture
 // may come late without anything jumping. nest-scene.js asks for one frame at a time.
@@ -118,7 +119,7 @@ export function magic(host){
    if(now!==false)flash(it,p.show);return now
   },
   // One round of a longer game, see `plays`.
-  round(it){const p=plays[it.id];if(!p)return '';flash(it,p.show);if(p.open)toggle(it,{hold:p.open});return p.sound},
+  round(it){const p=plays[it.id]||chores[it.id];if(!p?.show)return;flash(it,p.show);if(p.open)toggle(it,{hold:p.open})},
   shut(it){const o=open.get(it.n);if(o)o.to=0},
   isOpen:it=>!!open.get(it.n)?.to,
   get busy(){return shows.length>0||open.size>0},get opening(){return open.size>0},

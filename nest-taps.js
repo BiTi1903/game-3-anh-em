@@ -1,19 +1,19 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=c5b77c5dffd3';
-import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=c5b77c5dffd3';
-import {judge} from './nest-orders.js?v=c5b77c5dffd3';
-import * as view from './nest-view.js?v=c5b77c5dffd3';
-import {kindOf,lacks} from './nest-price.js?v=c5b77c5dffd3';
-import {site} from './site.js?v=c5b77c5dffd3';
-import {cover} from './nest-loading.js?v=c5b77c5dffd3';
-import {modes,views} from './nest-page.js?v=c5b77c5dffd3';
+import {items,levels,portals,bridges} from './nest-data.js?v=9ddcecb9b988';
+import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=9ddcecb9b988';
+import {judge} from './nest-orders.js?v=9ddcecb9b988';
+import * as view from './nest-view.js?v=9ddcecb9b988';
+import {kindOf,lacks} from './nest-price.js?v=9ddcecb9b988';
+import {site} from './site.js?v=9ddcecb9b988';
+import {cover} from './nest-loading.js?v=9ddcecb9b988';
+import {modes,views} from './nest-page.js?v=9ddcecb9b988';
 
 export function nestTaps(app){
  const {
-  ui,user,save,tone,toast,onBack,offline,box,find,scope,paints,mine,free,loose,usable,keep,remember,done,jump,adopt,count,spend,pay,spots,bar,side,
+  ui,user,save,tone,toast,onBack,offline,box,find,scope,paints,mine,free,usable,keep,remember,done,jump,adopt,count,spend,pay,spots,bar,side,
   hint,easy,teach,drawer,shelve,openTab,setMode,pack,camera,walkView,arrive,gatherPets,setFloor,untry,moveIn,facade,rescope,tryOn,wearTrial,hold,drop,
-  pick,buyHeld,change,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goHome,seek,takeGift,findFriends,callOn,shoot,
-  snapNow,wear,turnKnob
+  pick,buyHeld,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goHome,seek,takeGift,findFriends,callOn,shoot,
+  snapNow,wear
  }=app;
  let chosen;
  function shop(key=ui.state.portal){
@@ -83,7 +83,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+  levelUp,deliver,lights:app.lights,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -112,15 +112,11 @@ export function nestTaps(app){
   if(d.coin){ui.coin=d.coin;spots.delete('deco:'+ui.tab);tone('tab',ui.coin==='gem'?2:1);drawer();return}
   if(d.away){shut();onBack({door:d.away});return}
   if(d.item){if(ui.sheetName){shut();if(ui.mode!=='deco')setMode('deco')}pick(d.item);return}
-  if(d.knob){ui.knob=d.knob;tone('tab',1);drawer();return}
-  if(d.step){const k=view.knobs(ui.held,loose())[ui.knob]?ui.knob:'s';turnKnob(k,Number(d.step));tone('adjust',Math.abs(view.knobs(ui.held,loose())[k].at)/6);return}
   if(d.set){drop();tone('tab',2);showSet(d.set);return}
   if(d.try){placeRare(d.try);return}
   if(d.take){takeRare(d.take);return}
   if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
-  if(d.tint!==undefined){change(it=>{it.c=(it.c>>4)*16+Number(d.tint)});tone('mix');drawer();return}
-  if(d.wood!==undefined){change(it=>{it.c=it.c%16+Number(d.wood)*16});tone('mix');drawer();return}
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
   if(d.skin){
    const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
