@@ -2,6 +2,7 @@
 import {chromium} from 'playwright-core';
 import {existsSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
+import {goals} from '../public/journey.js';
 
 const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/chromium',chromium.executablePath()].find(p=>p&&existsSync(p));
 export async function launchBrowser(){
@@ -24,9 +25,28 @@ export async function localRoutes(page,navigations=[],scripts=[]){
  });
  await page.routeWebSocket('**/*',ws=>ws.close());
 }
+// An account that lives in this test alone. `up=false` is a network that is
+// gone, `taken` are the saves that arrived.
+export const account=data=>({up:true,rev:1,data,taken:[]});
+export async function signIn(page,server){
+ await page.route('**/api/profile',route=>{
+  if(!server.up)return route.abort('internetdisconnected');
+  const {op,...sent}=route.request().postDataJSON(),session='a'.repeat(24)+'.test';
+  if(op==='save'&&sent.rev!==server.rev)return route.fulfill({status:409,headers:{'Access-Control-Allow-Origin':'*'},json:{error:'Bản lưu đã cũ',rev:server.rev,now:Date.now()}});
+  if(op==='save'){server.data=sent.data;server.taken.push(sent);server.rev++}
+  return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{now:Date.now(),session,rev:server.rev,...op==='save'?{}:{data:server.data}}})
+ });
+ await page.goto(home);
+ await page.fill('#accountName','be-may');await page.fill('#gamePass','246813');
+ await page.locator('#gate form .sun').click();
+ await page.waitForSelector('#map');
+ await page.waitForSelector('#islandLoad',{state:'detached'})
+}
 // The three islands share one page behind Đảo Kỳ Bí. Leaving an island returns there.
 export async function openIsle(page,key){
  const isle=page.locator('#hobbies [data-act='+key+']');
  if(!await isle.isVisible())await page.locator('#isles').click();
  await isle.click()
 }
+// A new player with these goals left, at a level that has opened every door.
+export const leftGoals=(...left)=>({xp:5600,levelGift:14,journey:{done:goals.map(g=>g.id).filter(id=>!left.includes(id))}});

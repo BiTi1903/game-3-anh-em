@@ -6,7 +6,7 @@ import {tend,orderGold,requests} from '../public/farm.js';
 import {goldPerExp,colorPay,colorReward} from '../public/battle-rewards.js';
 import {mergeProgress} from '../public/save-merge.js';
 import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
-import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,journeyPanel,journeyHint} from '../public/journey.js';
+import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint} from '../public/journey.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -94,6 +94,19 @@ test('The panel shows three goals, the next levels and only the EXP sources in r
  assert.equal((html.match(/data-act="goalGo"/g)||[]).length,3);
  assert.match(html,/Cấp 4/);assert.doesNotMatch(html,/Cá lặn biển về/);
  assert.match(journeyPanel(player({hero:1,name:'Cũ'}),act,''),/Cá lặn biển về/)
+});
+test('The line in the lobby leads to its goal, and several gifts are counted',()=>{
+ const u=fresh({xp:60});
+ assert.equal(hintGoal(u),openGoals(u)[0]);assert.ok(journeyHint(u).includes(hintGoal(u).title));
+ // Every goal behind a tab of a larger screen names that tab.
+ for(const id of ['order','cargo','trip','build','press','dive','decor','breed','cook','school']){const g=goals.find(g=>g.id===id);assert.ok(spotOf(g.feature,g.id),id)}
+ assert.equal(spotOf('farm','plant'),'');assert.equal(spotOf('orders'),'orders');
+ const old=player({hero:1,name:'Cũ',xp:4000}),many=waitingGifts(old),act=(a,label)=>'<button>'+label+'</button>';
+ assert.ok(many.length>1);assert.equal(hintGoal(old),null);
+ assert.ok(journeyHint(old).includes('và '+(many.length-1)+' mốc trước'));
+ const html=journeyPanel(old,act,'');
+ assert.ok(html.includes(many.length+' mốc quà · Cấp '+many.map(g=>g.level).join(', ')));
+ assert.ok(html.includes('Tổng +'+many.reduce((n,g)=>n+g.coins,0).toLocaleString('vi-VN')+' vàng'))
 });
 test('Tìm màu pays in full only beyond the record',()=>{
  assert.deepEqual(colorReward(6,5),{xp:colorPay.xp,coins:colorPay.gold+6*colorPay.goldLevel});

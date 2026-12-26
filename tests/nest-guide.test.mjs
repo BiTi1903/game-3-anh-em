@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chapters,chapterNames,guideHTML} from '../public/nest-guide.js';
+import {chapters,chapterNames,guideHTML,keepStop,stopOf} from '../public/nest-guide.js';
 import {lessons,nestState,validNest,packs} from '../public/nest-rules.js';
 import {nestPay} from '../public/nest-data.js';
 
@@ -32,6 +32,20 @@ test('Every step says what to do in a few plain words and can be left',()=>{
   }
  }
  assert.match(guideHTML,/role="dialog"/)
+});
+
+test('A player goes on where they stopped, with nothing in hand, for each account and across versions',()=>{
+ const at=(who,chapter='home')=>chapters[chapter][stopOf(who,chapter)].id;
+ for(const all of Object.values(chapters)){
+  assert.equal(new Set(all.map(s=>s.id)).size,all.length);
+  // A step that needs the piece in hand names an earlier one that does not.
+  for(const [i,s] of all.entries())if(s.keep||s.back)assert.ok(all.findIndex(q=>q.id===s.back&&!q.back)<i&&all.some(q=>q.id===s.back),s.id)
+ }
+ assert.equal(at('a'),'hello');keepStop('a','home','sky');assert.equal(at('a'),'sky');assert.equal(at('b'),'hello');assert.equal(at('a','job'),'read');
+ for(const id of ['drag','buy']){keepStop('a','home',id);assert.equal(at('a'),'pick')}
+ // A step that a later version no longer has.
+ keepStop('a','home','gone');assert.equal(at('a'),'hello');
+ keepStop('a','home','sky');keepStop('a','home');assert.equal(at('a'),'hello')
 });
 
 test('A step ends when the player has done it',()=>{

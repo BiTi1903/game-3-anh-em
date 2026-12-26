@@ -7,7 +7,7 @@ import {symbol} from './symbols.js';
 
 export function unlocked(user){
  const set=new Map();
- for(let k=1;k<rank(user);k++)set.set('rank'+k,['size','Chibi cấp '+(k+1),milestones[k]]);
+ for(let k=1;k<rank(user);k++)set.set('rank'+k,['size','Diện mạo mới',milestones[k]]);
  for(const o of [...options].sort((a,b)=>Number(b.slot===32)-Number(a.slot===32))){
   for(const item of items(o.slot)){
    const state=access(user,o.slot,item);

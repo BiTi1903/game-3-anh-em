@@ -28,7 +28,7 @@ import {bootPlaza} from './plaza.js';
 import {soundscape} from './sound.js';
 import {shareRoom} from './mobile.js';
 import {roomLink} from './room-invites.js';
-import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress} from './growth.js';
+import {steps as growthSteps,missions,resetDaily,advanceTasks,rank,progress,milestones} from './growth.js';
 import {genders,evolution} from './player.js';
 import {purse,guns as gunPrices} from './shop-numbers.js';
 import {symbol} from './symbols.js';
@@ -38,7 +38,7 @@ import {matchReward} from './recipes.js';
 import {places} from './places.js';
 import {gameDate,serverNow} from './clock.js';
 import {levelOf,levelProgress} from './experience.js';
-import {paced,isOpen,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,doorNotes,journeyPanel,journeyHint} from './journey.js';
+import {paced,isOpen,lockText,featureOf,featureNames,opensBetween,settleGoals,waitingGifts,claimGifts,goals,doorOf,spotOf,doorNotes,journeyPanel,journeyHint,hintGoal} from './journey.js';
 import {registerPortrait,names,defaults,ic,item,face,drawFaces,drawHero} from './art.js';
 import {gunStats,arenaNames,arenaMaps,bloomMapIds,mazeLevels,sharedGardens,mapOpen} from './arena-config.js';
 import {money,brief,decimal} from './format.js';
@@ -138,9 +138,12 @@ export async function enterIsland(user,sendRoom){
   d.onclose=()=>{d.remove();if(d.returnValue)goDoor(doors[0])};
   tone('unlock');d.showModal();d.querySelector('button').focus({preventScroll:true})
  }
- function goDoor(key){
-  const action=doorOf(key);
-  if(!closed(action))handlers[action]()
+ // `goal`: the one that sent the player there. It may be done at another spot.
+ function goDoor(key,goal){
+  const action=doorOf(key),spot=spotOf(key,goal);
+  if(closed(action))return;
+  if(!spot)return handlers[action]();
+  return action==='fish'?openSide(loadTank,null,true,undefined,undefined,undefined,spot):visitFarm({spot})
  }
  // `wait`: how long the server may wait for this change. See playerCloud.
  function save(wait){
@@ -158,7 +161,7 @@ export async function enterIsland(user,sendRoom){
    // In a garden or a tank the result of the tap stays readable. The lobby
    // marks the prize when the player comes home.
    if(grew||additions.length){
-    toast(grew?'★ Chibi lên cấp '+rank(user)+' · Xem quà trong Nhiệm vụ':'✓ Xong nhiệm vụ · Quà ở sảnh',mode==='farm'||!!sideGame)
+    toast(grew?'★ Diện mạo mới: '+milestones[rank(user)-1]+' · Xem quà trong Nhiệm vụ':'✓ Xong nhiệm vụ · Quà ở sảnh',mode==='farm'||!!sideGame)
    }
   }
   if(news)toast(news,mode==='farm'||!!sideGame);
@@ -461,7 +464,7 @@ export async function enterIsland(user,sendRoom){
  }
  function compareGrowth(){
   const current=rank(user),levels=current===4?[1,4]:[current,current+1];
-  const figures=levels.map(n=>'<figure><canvas width="350" height="360"></canvas><figcaption>Cấp '+n+(n===current?' · Hiện tại':'')+'</figcaption></figure>');
+  const figures=levels.map(n=>'<figure><canvas width="350" height="360"></canvas><figcaption>'+milestones[n-1]+(n===current?' · Hiện tại':'')+'</figcaption></figure>');
   panel('Chibi lớn lên', '<div class="growthCompare">'+figures.join('')+'</div>'+
    '<p class="note">Cùng trang phục và góc máy · '+(current===4?'Đã lớn tối đa':'Mốc tiếp theo cần '+growthSteps[current]+' nhiệm vụ')+'</p>'+
    act('quests','‹ Nhiệm vụ','yellow primary'),'growth');
@@ -826,7 +829,7 @@ export async function enterIsland(user,sendRoom){
   }))
  }
  // `door` is a loading screen that is already up. The game takes it over.
- function openSide(load,joinCode,direct=false,resumeView,fromIsles=mode==='isles',door){
+ function openSide(load,joinCode,direct=false,resumeView,fromIsles=mode==='isles',door,spot){
   return openMode(load,lib=>{
    close();closeSideGame();
    const root=$('#tableGames');
@@ -835,7 +838,7 @@ export async function enterIsland(user,sendRoom){
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
-   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
+   try{sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>plaza.pickFriends(),visit:args=>call('plaza',args)})}
    catch(e){onBack();throw e}
   })
  }
@@ -906,10 +909,11 @@ export async function enterIsland(user,sendRoom){
   exchange(n){if(trade(n||1))wallet()},
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
-  goalGo(i){close();goDoor(goals[i].feature)},
+  goalGo(i){close();goDoor(goals[i].feature,goals[i].id)},
+  goalHint(){const goal=hintGoal(user);if(goal)return goDoor(goal.feature,goal.id);handlers.journey()},
   levelGift(){
    const {count,coins,gems}=claimGifts(user);if(!count)return;
-   refresh();handlers.journey();tone('reward');toast('Đã nhận '+fmt(coins)+' vàng, '+gems+' kim cương')
+   refresh();handlers.journey();tone('reward');toast('Đã nhận '+(count>1?count+' mốc quà: ':'')+fmt(coins)+' vàng, '+gems+' kim cương')
   },
   questGo(i){handlers[missionTarget(missions[i][0],user.daily,user)]()},
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},

@@ -19,7 +19,6 @@ export function icon(key){
 const guides={
  nest:'Chọn một ngôi nhà rồi tự xây phòng, sơn tường, đặt đồ. Trang trí phòng cho khách để kiếm vàng.',
  guard:'Trồng cây để chặn quái đi từ bên phải. Trồng cùng loại lên nhau để cây lên sao. Gọi Pet khi nguy cấp.',
- map:'Dùng cần trái để di chuyển, kéo bên phải để ngắm và bắn. Bật tăng tốc để né đạn.',
  bloom:'Đặt bom để mở đường, rồi tránh các ô trong tầm nổ.',
  maze:'Tìm cổng xanh. Chọn khám phá để tự tìm đường hoặc đua cùng bạn.',
  cards:'Lá viền sáng là gợi ý. Chơi đến khi xếp đủ hạng.',
@@ -31,6 +30,13 @@ const guides={
  pets:'Chọn Pet để xem món bé ăn. Chạm đất trên đảo để gọi bé tới.',
  fish:'Bật Cho ăn rồi chạm nước, mỗi lần một viên. Vuốt vùng đục để lau bể.'
 };
+// The two ways to play Đấu súng, told apart the same way as its own buttons are.
+const fingers='(pointer:coarse),(max-width:820px)';
+function aimGuide(user){
+ if(!(globalThis.matchMedia?.(fingers).matches??true))return 'Đi bằng WASD, rê chuột để ngắm, nhấp trái để bắn. Nhấn Shift để tăng tốc né đạn.';
+ const [move,aim]=user.leftHand?['phải','trái']:['trái','phải'];
+ return 'Kéo bên '+move+' để di chuyển, kéo bên '+aim+' để ngắm, chạm nút đỏ để bắn. Nấp sau vật cản để né đạn.'
+}
 export function gameMenu(act,others,offline,user={}){
  let tips='',hidden=0;
  const card=(action,label,note,key=action)=>{
@@ -38,7 +44,7 @@ export function gameMenu(act,others,offline,user={}){
    if(!isNear(user,action)){hidden++;return ''}
    return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(action)+'</small></span>','light lockedGame')
   }
-  tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+guides[action]+'</p>';
+  tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+(action==='map'?aimGuide(user):guides[action])+'</p>';
   return act(action,'<i>'+icon(key)+'</i><span>'+label+'<small>'+note+'</small></span>','light')
  };
  const row=(title,html)=>{

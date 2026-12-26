@@ -91,7 +91,7 @@ export function openVisits({user,refresh,panel,exit,visit,esc,friend}){
  modal.addEventListener('close',()=>{if(popup.open)popup.close()},{once:true});
  friends.open('visit',friend)
 }
-export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,workshop:showWorkshop=false}){
+export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resumeView,openMissions,album=false,hatchery=false,buildHome=false,spot='',workshop:showWorkshop=false}){
  if(!user.islandSeason&&changeSeason(user))refresh();
  const names=speciesNames.map((name,i)=>petName(user.petNames?.[i])||name);
  panel(places.farm,'<section class="skyFarm"></section>','farm',true);
@@ -112,6 +112,8 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  // The filter of the pet book, the pet whose crop the player went to grow, and
  // the meals on the sheet that is open.
  let petFilter=0,homeward=0,feast=[];
+ // The order whose goods the player went to grow: a way back to it stays in the garden.
+ let errand=null;
  // Whether the profile asks before portions buy a level, and until when the
  // second tap of one press is ignored after something was eaten.
  let asking=false,calm=0;
@@ -551,7 +553,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    '</div><progress max="100" value="0" aria-label="Cây đang lớn"></progress>'+'</div>'];
   const sk=activePetSkill(f);
   const helper=sk?'<button class="helperSkillBar" data-farm="inspect" data-index="'+id+'" aria-label="Trợ thủ '+names[id]+' · '+sk.name+' · '+sk.summary+'">'+icon(id)+'<span><b>'+names[id]+'</b><small>'+sk.summary+'</small></span></button>':'';
-  return [beds,'<div class="gardenDock">'+'<div class="forecast">'+(owned(homeward)?button('petBack','‹ '+names[homeward],homeward,false,'petBack'):'')+button('season',climate(serverNow()).name)+'<button class="nextStep" data-farm="jump" role="status"></button></div>'+
+  return [beds,'<div class="gardenDock">'+'<div class="forecast">'+(owned(homeward)?button('petBack','‹ '+names[homeward],homeward,false,'petBack'):errand?button('orderBack','‹ '+errand.name,0,false,'petBack'):'')+button('season',climate(serverNow()).name)+'<button class="nextStep" data-farm="jump" role="status"></button></div>'+
    '<div class="farmTools skills">'+skills+'</div>'+
    '<div class="farmTools dockLinks">'+button('journey','<span>'+goal+'</span>')+helper+'</div></div>']
  }
@@ -773,7 +775,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
     return short&&!done?'<button '+search(k)+' title="'+label+'" aria-label="'+label+' · Tìm">'+content+' ›</button>':'<span title="'+label+'">'+content+'</span>'
    }).join('');
    const lack=uses.find(([k,n])=>f.stock[k]<n);
-   return '<article class="orderCard'+(ok&&!done?' payable':'')+'"'+(guest?' data-turn="'+i+'"':'')+'><b>'+name+(guest?'<small>Còn '+timer(v.ready,'Hết giờ')+'</small>':'')+'</b>'+
+   return '<article class="orderCard'+(ok&&!done?' payable':'')+'"'+(guest?' data-turn="'+i+'"':'')+' data-name="'+name+'"><b>'+name+(guest?'<small>Còn '+timer(v.ready,'Hết giờ')+'</small>':'')+'</b>'+
     (!guest?pinButton('order',i):'')+'<div class="orderGoods">'+goods+'</div><small>'+price+'</small>'+
     (lack&&!done?'<button class="findGoods" '+search(lack[0])+'>Tìm nguyên liệu</button>':button(guest?'customer':'deliver',done?'Đã giao':'Giao',i,done,main?'gold':''))+'</article>'
   }
@@ -1637,6 +1639,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  }
  function go(n){
   if(!unlocked(n)){notice(lockReason(n));return}
+  if(n===2||n===3)errand=null;
   if(n===3)homeward=0;
   tab=n;detail=0;preview=-1;render(true)
  }
@@ -1807,12 +1810,21 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    petFilter=n;section=1;zone=-1;go(3);return
   }
   if(op==='larder'){bench=0;if(unlocked(1))go(1);else notice(lockReason(1));return}
-  if(op==='petGarden'){homeward=n;go(0);notice(pointsText(f,crops[habitats[homeFor(n)].crop].need)+' để mở '+crops[habitats[homeFor(n)].crop].name);return}
+  if(op==='petGarden'){errand=null;homeward=n;go(0);notice(pointsText(f,crops[habitats[homeFor(n)].crop].need)+' để mở '+crops[habitats[homeFor(n)].crop].name);return}
   if(op==='petBack'){
    homeward=0;
    if(popup.open)popup.close();
    if(!owned(n))return;
    selected=n;zone=homeFor(n);section=3;activityPet=0;caring=f.trip?.id!==n;go(3);return
+  }
+  if(op==='orderBack'){
+   const {name,shipping:dock}=errand;
+   shipping=dock;go(2);
+   if(dock)return;
+   const card=Array.from(page.querySelectorAll('.orderCard')).find(el=>el.dataset.name===name);
+   if(card)card.scrollIntoView({block:'nearest',inline:'nearest'});
+   else notice(name+' không còn chờ nữa. Hàng vẫn còn trong kho.');
+   return
   }
   if(op==='feedAll'){
    // Hungry pets eat at once. A meal that only feeds growth, or that takes the
@@ -1910,6 +1922,10 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    if(popup.open){library();return}
    if(tab===3||detail){petFilter=0;section=1;zone=-1;caring=false;go(3)}
    else if(tab===1)works();else library();return
+  }
+  if((op==='grow'||op==='cultivar')&&tab===2&&!popup.open){
+   const card=b.closest('.orderCard');
+   homeward=0;errand={name:card?.dataset.name||'Tàu mây',shipping}
   }
   if(op==='cultivar'){tone('inspect');cultivar(n);return}
 
@@ -2265,6 +2281,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    tone('error');
    const missing=picking&&harvestPlan(f,id,serverNow(),op==='plot'?n:undefined).missing;
    if(missing)notice('Cần thêm '+missing+' chỗ · Mở Xưởng');
+   else if(op==='customer'&&visitor(f,serverNow()).turn!==n){render(true);notice('Khách vừa rời đi. Hàng vẫn còn trong kho.')}
    else if(stored(f)>=capacity(f))notice('Kho đầy · Xay hoặc giao hàng');
    else notice('Chưa đủ điều kiện');
    return
@@ -2396,10 +2413,28 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
    else notice('Đã hái '+(f.log.harvests-(before.log.day===f.log.day?before.log.harvests:0))+' ô · +'+points(f.harvests-before.harvests)+' điểm vườn')
   }
  };
- const planned=buildHome&&homeGoal(user);
+ // A goal opens the place where it is done. A place that waits for garden points
+ // says so over the garden, where they are earned.
+ function arrive(){
+  const [n,need]={orders:[2],cargo:[2,open('cargo')&&!f.cargo&&gates.crate],quests:[4],oven:[1,gates.cook],press:[1,!f.pressBuilt&&gates.press],trips:[3],build:[3]}[spot];
+  if(!unlocked(n)||f.harvests<need){render();notice(unlocked(n)?pointsText(f,need)+' để mở '+(spot==='cargo'?'Tàu mây':spot==='press'?'Máy ép dâu':'lò nấu'):lockReason(n));return}
+  bench=spot==='oven'?1:spot==='press'?2:0;shipping=spot==='cargo';
+  zone=-1;section=spot==='trips'&&hasTrip()?2:3;
+  if(spot==='build'&&f.hatched.length){
+   // An island with a pet at work cannot be built on until its shift is over.
+   selected=f.hatched.find(k=>!f.homes[homeFor(k)].length)||f.hatched[0];zone=homeFor(selected)
+  }
+  go(n);
+  if(spot==='build'&&zone>=0)construction();
+  if(spot==='trips'&&!hasTrip())notice('Cho một bé lên cấp 2 để đi thám hiểm');
+  if(spot==='orders')page.querySelector('.orderCard.payable')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ const planned=(buildHome||spot==='build')&&homeGoal(user);
  if(planned){
   // Back from the reef with enough pearls: the same place, ready to build.
   tab=section=3;zone=planned.area;selected=planned.pet;render();construction()
- }else if(resumeView)restore(resumeView.view);else render();
+ }else if(resumeView)restore(resumeView.view);
+ else if(!spot)render();
+ else arrive();
 
 }
