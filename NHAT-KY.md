@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Vườn Hộ Vệ: làm lại giao diện bản đồ và chọn đội (PR_LINK)
+## 26/12/2026 · Vườn Hộ Vệ: làm lại giao diện bản đồ và chọn đội ([PR 69](https://github.com/BiTi1903/game-3-anh-em/pull/69))
 
 Chủ game nhắn "Giao diện vườn hộ vệ làm lại đẹp hơn", kèm ảnh màn bản đồ và màn chọn đội.
 
