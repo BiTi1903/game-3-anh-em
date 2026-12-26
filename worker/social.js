@@ -148,8 +148,8 @@ async function requestHost(sql,friend,now){
  const ids=await Promise.all(members.map(p=>publicId(p.uid)));
  if(ids.includes(friend.id))return publicId(host)
 }
-// The homes of Tổ Ấm. A guest sees the layout, the hour and the score, and
-// nothing else of the owner's save.
+// The homes of Tổ Ấm. A guest sees the layout, the stars of the pieces, the hour
+// and the score, and nothing else of the owner's save.
 async function homeVisit(db,d,uid){
  if(d.garden==='homes')return answer({homes:(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name})=>({id,name}))});
  const [owner]=await accountsOf(db,[d.target]);
@@ -157,7 +157,7 @@ async function homeVisit(db,d,uid){
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.

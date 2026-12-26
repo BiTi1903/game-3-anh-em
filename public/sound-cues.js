@@ -67,10 +67,22 @@ function pet(id,action,level){
   default:return [[call,0,1,r],...glow]
  }
 }
+// The special pieces of Tổ Ấm answer with more than one clip: [clip, seconds
+// from now, loudness, pitch]. The music box plays "Ah vous dirai-je, maman", an
+// old French song, on the kitchen bell.
+const semi=n=>2**(n/12),run=(clip,notes,step,gain,from=0)=>notes.map((n,i)=>[clip,from+i*step,gain,semi(n)]);
+const scores={
+ 'nest:spark':[['jewel',0,.75,1.1]],
+ 'nest:harp':run('jewel',[0,4,7,12],.09,.5),
+ 'nest:open':[['lid',0,.8,1.1],...run('jewel',[4,9],.14,.5,.18)],
+ 'nest:box':[['lid',0,.45,1.2],...run('ding',[0,0,7,7,9,9,7],.4,.34,.2),...run('ding',[5,5,4,4,2,2,0],.4,.34,3.4)],
+ 'nest:works':[['cannon',0,.5,1.2],['cannon',.5,.5,1.3],['blast',1.2,.4,1.25],['cannon',1.1,.45,1.15],['blast',1.8,.4,1.1],['jewel',1.9,.35,1.2],['blast',2.4,.45,.95],['jewel',2.6,.35,1.4]]
+};
 // What to play: {key, pet, gap, vary, parts}. The key keeps one action from
 // being heard twice when two screens answer the same tap.
 export function cue(name,value,level=1){
  if(name.startsWith('pet:'))return {key:name+value,pet:true,gap:.12,vary:0,parts:pet(Number(value)||1,name.slice(4),level)};
+ if(Object.hasOwn(scores,name))return {key:name,pet:false,gap:.2,vary:0,parts:scores[name]};
  // A boss has one voice: when it arrives, when it takes aim and when it falls.
  const [,moment,world]=/^(boss|omen|bossdown):(\d)$/.exec(name)||[];
  if(moment){
