@@ -1,0 +1,80 @@
+// The way to the islands and the tables that take over the screen, and the way back.
+import {warmWardrobe} from './wardrobe-thumbs.js?v=fde546c3e713';
+import {lifeStatus} from './life-status.js?v=fde546c3e713';
+import {drawIsles,islesPage} from './isles.js?v=fde546c3e713';
+import {glyph} from './scene-ui.js?v=fde546c3e713';
+import {updateMenu} from './site.js?v=fde546c3e713';
+import {offline,profileKey} from './profile.js?v=fde546c3e713';
+import {serverNow} from './clock.js?v=fde546c3e713';
+import {doorOf,featureOf} from './journey.js?v=fde546c3e713';
+
+export function lobbyIsles(app){
+ const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
+ function closeSideGame(){
+  ui.sideGame?.stop();ui.sideGame=null;$('#tableGames').hidden=true
+ }
+ function tableChanged(){
+  app.plaza.refresh();
+  if(ui.connection&&!ui.busy&&!ui.inflight)app.schedule()
+ }
+ function enterTable(kind,code){
+  if(closed(kind==='pool'?'pool':'cards'))return;
+  return openSide(kind==='pool'?()=>import('./pool.js?v=fde546c3e713'):()=>import('./card-table.js?v=fde546c3e713'),code)
+ }
+ const loadFarm=()=>import('./pet-farm.js?v=fde546c3e713');
+ const loadTank=()=>import('./fish.js?v=fde546c3e713');
+ // Preload code for previously visited areas only, never a renderer.
+ const connectionInfo=navigator.connection;
+ const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
+  ()=>document.hidden||modal.open||ui.running||ui.busy));
+ const allowPreload=!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType);
+ if(allowPreload)$('#lobby').addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  const action=e.target.closest('[data-act]')?.dataset.act;
+  if(action==='dress')warmWardrobe(user.hero,21)
+ },{passive:true});
+ if(window.requestIdleCallback&&allowPreload){
+  const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
+  const warmArea=()=>{
+   if(document.hidden||modal.open||ui.running||ui.busy||!visits.length)return;
+   visits.shift()().catch(()=>{}).finally(()=>{if(visits.length)requestIdleCallback(warmArea)})
+  };
+  if(visits.length)requestIdleCallback(warmArea)
+ }
+ // Start fetching on touch, but don't allocate a scene or change modes
+ // until click confirms it wasn't a cancelled gesture.
+ modal.addEventListener('pointerdown',e=>{
+  const action=e.target.closest('#hobbies button[data-act]:enabled')?.dataset.act;
+  if(e.button!==0||!e.isPrimary)return;
+  if(action==='farm'||action==='pets')loadFarm().catch(()=>{});
+  if(action==='fish')(allowPreload?warmTank:loadTank)().catch(()=>{})
+ },{passive:true});
+ // Đảo Kỳ Bí. An island that was entered from here leads back to it.
+ function isles(){
+  panel('Đảo Kỳ Bí',islesPage(),'isles');
+  modal.classList.add('islesView');
+  modal.querySelector('.exit').innerHTML=glyph('back')+'Về';
+  updateMenu(modal);drawIsles(modal,user,lifeStatus(user,serverNow()))
+ }
+ function visitFarm(extra={},fromIsles=ui.mode==='isles'){
+  return openMode(loadFarm,lib=>lib.openFarm({
+   ...extra,openMissions:quests,user,refresh,tone,panel,toast,esc,exit(){close();if(fromIsles)isles()},
+   openTank:resumeView=>!closed('fish')&&!locked('fish')&&openSide(loadTank,null,true,resumeView,fromIsles)
+  }))
+ }
+ // `door` is a loading screen that is already up. The game takes it over.
+ function openSide(load,joinCode,direct=false,resumeView,fromIsles=ui.mode==='isles',door,spot){
+  return openMode(load,lib=>{
+   close();closeSideGame();
+   const root=$('#tableGames');
+   root.hidden=false;$('#lobby').hidden=true;
+   const onBack=to=>{closeSideGame();$('#lobby').hidden=false;party();tableChanged();if(to==='buildHome'){visitFarm({buildHome:true},fromIsles);return}
+    // A goal of Tổ Ấm that is reached on another island.
+    if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(feature||key)&&!(feature&&locked(feature)))app.handlers[key]();return}
+    if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
+   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args)})}
+   catch(e){onBack();throw e}
+  })
+ }
+ return {closeSideGame,enterTable,loadFarm,loadTank,isles,visitFarm,openSide};
+}

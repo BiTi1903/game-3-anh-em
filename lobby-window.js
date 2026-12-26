@@ -1,0 +1,70 @@
+// The shared window of the lobby, the short message at the top and the way a game is loaded.
+import {afterPaint} from './after-paint.js?v=fde546c3e713';
+import {whenIdle} from './render-idle.js?v=fde546c3e713';
+import {site} from './site.js?v=fde546c3e713';
+import {drawFaces,ic} from './art.js?v=fde546c3e713';
+import {money} from './format.js?v=fde546c3e713';
+
+export function lobbyWindow(app){
+ const {ui,user,$,modal}=app;
+ const closed=key=>{
+  if(!site.closed.includes(key))return false;
+  toast('Mục này đang tạm đóng.');return true
+ };
+ const fmt=money;
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
+ let toastTimer;
+ function toast(s,compact=false,icon=''){
+  const el=$('#toast');
+  el.textContent=s;
+  if(icon)el.insertAdjacentHTML('afterbegin',icon);
+  el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3000)
+ }
+ async function openMode(load,show){
+  const ticket=++ui.opening,last=ui.mode,host=modal.open?modal:$('#lobby');
+  host.dataset.opening=ticket;
+  try{
+   // Import while the pressed frame is painted, even on a warm module cache.
+   const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve))]);
+   if(ticket===ui.opening&&!ui.running&&last===ui.mode&&!$('#lobby').hidden)await show(game)
+  }catch(e){if(ticket===ui.opening){console.error(e);toast('Chưa tải được trò chơi. Thử lại nhé.')}}
+  finally{if(+host.dataset.opening===ticket)delete host.dataset.opening}
+ }
+ function close(){modal.close();ui.mode='';if(ui.paused){ui.paused=false;ui.match.pauseGame(false)}}
+ // A closed window gives back its buttons and pictures. The wardrobe alone
+ // leaves some 390 elements and 55 canvases, which stayed until the next window.
+ let unshown=false;
+ modal.addEventListener('close',()=>whenIdle(()=>{
+  if(modal.open||unshown)return;
+  for(const canvas of modal.querySelectorAll('canvas'))canvas.width=canvas.height=0;
+  modal.replaceChildren()
+ }));
+ function panel(title,body,kind='',wide=false,defer=false){
+  // The same panel drawn again after a tap keeps its place on the page.
+  const top=modal.open&&ui.mode===kind&&modal.querySelector('.modal-head h2')?.innerHTML===title?modal.scrollTop:0;
+  ui.mode=kind;modal.className=wide?'wide':'';unshown=defer;
+  modal.innerHTML='<div class="modal-head"><h2>'+title+'</h2>'+([ 'result' ].includes(kind)?'':act('close',ic('close'),'exit').replace('<button','<button aria-label="Đóng"'))+'</div><div class="body">'+body+'</div>';
+  function reveal(){
+   unshown=false;
+   if(!modal.open)modal.showModal();
+   modal.scrollTop=top;
+   drawFaces(modal,{[user.hero]:user.look})
+  }
+  // The clothes drawer has many cells. Mount the finished grid before
+  // showModal measures focus targets and performs the first layout.
+  if(defer)return reveal;
+  reveal()
+ }
+ async function copy(s){
+  try{await navigator.clipboard.writeText(s);toast('Đã sao chép!')}
+  catch{
+   const t=document.createElement('input');modal.append(t);t.value=s;t.select();
+   const ok=document.execCommand('copy');t.remove();
+   toast(ok?'Đã sao chép!':'Chọn và sao chép nội dung bên dưới.')
+  }
+ }
+ return {closed,fmt,esc,act,toast,openMode,close,panel,copy};
+}

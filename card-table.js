@@ -1,8 +1,8 @@
-import {turnMs,showClock} from './turn-clock.js?v=eac5bb93b082';
-import {tableExp} from './experience.js?v=eac5bb93b082';
-import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=eac5bb93b082';
-import {request} from './duels.js?v=eac5bb93b082';
-import {kickButton,sure} from './kick.js?v=eac5bb93b082';
+import {turnMs,showClock} from './turn-clock.js?v=fde546c3e713';
+import {tableExp} from './experience.js?v=fde546c3e713';
+import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=fde546c3e713';
+import {request} from './duels.js?v=fde546c3e713';
+import {kickButton,sure} from './kick.js?v=fde546c3e713';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';
