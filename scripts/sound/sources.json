@@ -221,5 +221,22 @@
  ["goldeneagle-1", "Eagle", "National Park Service, Yellowstone", "Public domain", "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLBAEA20160912T07ms.mp3"],
  ["harbor-seal", "Harbor seal roar", "NOAA Fisheries", "Public domain", "https://www.fisheries.noaa.gov/s3/2023-06/Phvi-roar-NOAA-PAGroup-01-harbor-seal-clip.wav"],
  ["redfox-1", "Red fox", "National Park Service, Yellowstone", "Public domain", "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLMJ23200837redfox.mp3"],
- ["sandhillcrane-1", "Sandhill crane", "National Park Service, Yellowstone", "Public domain", "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLFLBCSACR20075171.mp3"]
+ ["sandhillcrane-1", "Sandhill crane", "National Park Service, Yellowstone", "Public domain", "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLFLBCSACR20075171.mp3"],
+ ["383551", "Standup_Bass_Normal_A1.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383551.wav"],
+ ["383569", "Standup_Bass_Normal_C2.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383569.wav"],
+ ["383575", "Standup_Bass_Normal_D2.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383575.wav"],
+ ["383682", "Standup_Bass_Normal_E2.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383682.wav"],
+ ["383690", "Standup_Bass_Normal_F2.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383690.wav"],
+ ["383706", "Standup_Bass_Normal_G2.wav", "pjcohen, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/383706.wav"],
+ ["388685", "Egg Shaker 02.wav", "totalcult, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/388685.wav"],
+ ["388687", "Egg Shaker 04.wav", "totalcult, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/388687.wav"],
+ ["388690", "Egg Shaker 07.wav", "totalcult, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/388690.wav"],
+ ["83116", "Manthey-A2.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83116.wav"],
+ ["83118", "Manthey-A4.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83118.wav"],
+ ["83122", "Manthey-C3.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83122.wav"],
+ ["83124", "Manthey-C5.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83124.wav"],
+ ["83127", "Manthey-D#2.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83127.wav"],
+ ["83129", "Manthey-D#4.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83129.wav"],
+ ["83132", "Manthey-F#2.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83132.wav"],
+ ["83133", "Manthey-F#3.WAV", "Meg, Freesound", "CC0", "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/83133.wav"]
 ]

@@ -44,6 +44,18 @@ Chủ game nhắn: "Thêm diện tích cho đảo, mặc định thêm 20%. Nân
 - **08, đang học dở mà tải lại trang**: học tiếp ở bước cũ. Bước đang học nhớ theo từng tài khoản trên máy đó.
 - Thêm bài kiểm tra cho các lỗi trên: `tests/save-retry.test.mjs`, và các bài mới trong `check-release-ui`, `check-nest`, `check-welcome-film`, `check-islands`, `check-assets`. `check-ui` cho phép năm tệp ở màn đăng nhập, vì bản hiện tại đã tải thêm tệp âm thanh ở đó.
 - Chưa kiểm tra: điện thoại thật, Safari, bản APK, mạng thật và máy chủ thật. Đo trên trình duyệt giả lập không thấy việc tải ngầm ở Đảo Mây và Đảo Pet làm chậm khung hình, nên mục 06 chỉ là phòng ngừa.
+## 26/12/2026 · Âm thanh: sảnh yên hơn, có nhạc chill riêng (PR #71)
+
+Chủ game nhắn: "Ở ngoài sảnh thì âm thanh thời tiết tổ ấm ko có nghe ở sảnh, ồn lắm. Làm 1 bản nhạc nhẹ chill cho tôi luôn".
+
+- **Sảnh không còn tiếng sóng.** Tiếng này nghe giống mưa gió. Các bảng mở từ sảnh, kể cả Đảo pet, cũng không còn tiếng nền.
+- **Thời tiết Tổ Ấm ở lại trong Tổ Ấm.** Trước đây ra sảnh rồi tiếng bão còn kéo dài tới gần 4 giây. Giờ tắt trong khoảng nửa giây, tiếng sấm đang vang cũng tắt theo.
+- **Nhạc sảnh**: bản nhạc riêng của game, chậm và nhẹ, có piano cũ, đàn hạc, bass, mộc cầm và trống rất khẽ. 4 đoạn nối nhau, hơn 3 phút rưỡi mới lặp. Chỉnh to nhỏ hoặc tắt ở **Cài đặt → Âm thanh → Nhạc nền**. Nhạc dừng khi vào trò chơi, xem phim hoặc chuyển sang ứng dụng khác.
+- **Sửa nốt lệch**: nốt Sol của đàn hạc, chuông và mộc cầm, cùng tiếng trống trầm, bị cao hơn khoảng nửa cung trong tiếng nhận thưởng, thắng, lên cấp, tiếng của vài pet. Bộ mẫu nhạc cụ ghi sai tên nốt. Đã đo lại từng nốt và chỉnh đúng.
+- Tải thêm khoảng 286 KB mỗi đoạn nhạc, tải dần khi đang nghe, rồi máy giữ lại. Đoạn nhạc nghe xong được bỏ khỏi bộ nhớ.
+- Tệp mới: `scripts/sound/song.py`, `art/sound/song-1..4.bin`. Nguồn nhạc cụ đều là CC0, ghi trong `sources.json`.
+- Kiểm tra: `sound.test.mjs` và `check-sound.mjs` thêm bài cho nhạc sảnh, chỗ nối các đoạn, và tiếng bão tắt khi rời Tổ Ấm.
+- Chưa kiểm tra: chưa ai nghe bằng tai, chưa thử trên điện thoại thật.
 
 ## 26/12/2026 · Tổ Ấm: đổi tường theo mảng, camera theo hướng đi, tắt bật pet, màn hình tải
 

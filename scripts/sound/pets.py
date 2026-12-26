@@ -8,11 +8,12 @@ def ins(name,note):   # a real instrument note from the Versilian set
         if title.startswith(name+' - '+note+' '): return k
     raise Exception(name+note)
 N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
-def midi(n):
-    n=n.replace('E#','F');return N.index(n[:-1])+12*(int(n[-1])+1)
+def midi(n):   # in this set the files called E# hold an F and the ones called F# hold a G
+    n=n.replace('F#','G').replace('E#','F');return N.index(n[:-1])+12*(int(n[-1])+1)
+OFF={'Glockenspiel':.15,'Harp':-.1,'Marimba':0}   # how far each set is from concert pitch, in semitones
 SETS={'Glockenspiel':['C5','C6','C7','F#4','F#5','F#6'],'Harp':['A2','A4','A6','B1','B3','B5','B6','C3','C5','D2','D4','D6','D7','E#2','E#4','E#6','E1','E3','E5','F#3','F#5'],'Marimba':['B3','B5','C3','C5','C7','E#2','E#4','E#6','F#3','F#5']}
 def play(inst,m,dur=1.2,soft=True):
-    best=min(SETS[inst],key=lambda n:abs(midi(n)-m));x=trim(raw(ins(inst,best)),-46);x=vs(x[:int(dur*SR*2.2)],2**((m-midi(best))/12))[:int(dur*SR)]
+    best=min(SETS[inst],key=lambda n:abs(midi(n)-m));x=trim(raw(ins(inst,best)),-46);x=vs(x[:int(dur*SR*2.2)],2**((m-midi(best)-OFF[inst])/12))[:int(dur*SR)]
     return pk(fade(x,.0008,dur*.6))
 def bells(ms,step=.07,g=.3,dur=1.,inst='Glockenspiel'): return mix(*[(play(inst,m,dur),i*step,g*(.9 if i%2 else 1)) for i,m in enumerate(ms)])
 def shimmer(rate=1,d=1.1): return pk(fade(vs(cut(361427,.23,d*rate+.1,0),rate)[:int(d*SR)],.05,d*.7))

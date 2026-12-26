@@ -1,6 +1,6 @@
 # Âm thanh Đảo Bí Ẩn
 
-Tiếng trong game cắt từ bản thu thật rồi chỉnh cao độ, độ dài và ghép lớp. Nhạc nền vẫn viết bằng Web Audio trong `public/score.js`.
+Tiếng trong game cắt từ bản thu thật rồi chỉnh cao độ, độ dài và ghép lớp. Nhạc ở sảnh là bản nhạc riêng của game, hòa âm trong `scripts/sound/song.py`. Nhạc mê cung và bắn súng viết bằng Web Audio trong `public/score.js`.
 
 ## Trong game
 
@@ -9,19 +9,21 @@ Tiếng trong game cắt từ bản thu thật rồi chỉnh cao độ, độ d�
 | `public/sound.js` | Phát tiếng. Màn hình gọi `tone('tên')`. Bấm nút nào không có tiếng riêng thì tự phát tiếng nút chung, nên nút mới không cần gắn gì. Muốn một nút im lặng, thêm `data-quiet`. Màn đăng nhập tự bật âm thanh trước, sảnh nhận tiếp bộ phát đó. |
 | `public/sound-cues.js` | Bảng tên tiếng: dùng bản thu nào, to nhỏ, trễ bao lâu, cao thấp. |
 | `public/sound-bank.js` | Tải gói âm khi cần, giải mã, bỏ bớt bản lâu không dùng. |
-| `public/sound-scene.js` | Tiếng nền nhẹ của từng nơi: sóng ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. |
+| `public/sound-scene.js` | Âm nền của từng nơi: bản nhạc ở sảnh, chim trong vườn, dế ban đêm, mưa, bão, tuyết, lửa, dưới nước. |
 | `public/sound-list.js` | Danh sách tự sinh, không sửa tay. |
-| `public/art/sound/*.bin` | Các gói âm, mỗi pet một gói. Mở game chỉ tải gói `ui` và tiếng nền của sảnh. |
+| `public/art/sound/*.bin` | Các gói âm, mỗi pet một gói. Mở game chỉ tải gói `ui` và đoạn nhạc đầu của sảnh. |
 
 Tên có dấu chấm (`g.hit`, `t.piano`, `o.car`) hoặc `fx:tên` gọi thẳng một bản thu. `tests/sound.test.mjs` báo lỗi nếu màn hình gọi tên không có.
 
-Tiếng nền đi theo trang: Vườn Hộ Vệ đọc `data-world`, Tổ Ấm đọc `data-sky` của `.nest` (`sang`, `chieu`, `toi`, `mua`, `bao`, `tuyet`).
+Tiếng nền đi theo trang: Vườn Hộ Vệ đọc `data-world`, Tổ Ấm đọc `data-sky` của `.nest` (`sang`, `chieu`, `toi`, `mua`, `bao`, `tuyet`). Thời tiết chỉ nghe ở trong Tổ Ấm: bước ra sảnh là tắt trong khoảng nửa giây, kể cả tiếng sấm đang vang.
+
+Bản nhạc sảnh gồm 4 đoạn, mỗi đoạn 8 nhịp ở tốc độ 72, dài 26,7 giây. Các đoạn cùng giọng Đô trưởng và cùng kiểu mở đầu nên nối theo thứ tự nào cũng khớp. Thứ tự hiện tại là 1 2 3 1 4 3 2 4, hơn 3 phút rưỡi mới lặp lại. Vào trò chơi rồi quay ra thì nhạc chơi đoạn kế tiếp. Muốn sửa giai điệu hay hợp âm, sửa các dòng `SONG1` đến `SONG4`, `VERSE`, `CHORUS`, `QUIET` trong `song.py` rồi chạy lại `pack.py`.
 
 Trong **Cài đặt → Âm thanh**: thanh **Hiệu ứng** chỉnh nút và tương tác, **Tiếng pet** chỉnh pet, **Nhạc nền** chỉnh nhạc và tiếng nền của từng nơi.
 
 ## Làm lại hoặc thêm tiếng
 
-Công thức nằm trong `scripts/sound/`: `pets.py` (42 pet), `fx.py` (nút, vườn, bếp, trò nhỏ), `guard.py` (Vườn Hộ Vệ), `tune.py` (nhạc cụ, đồ ngoài trời), `air.py` (tiếng nền). Chạy trong một thư mục trống:
+Công thức nằm trong `scripts/sound/`: `pets.py` (42 pet), `fx.py` (nút, vườn, bếp, trò nhỏ), `guard.py` (Vườn Hộ Vệ), `tune.py` (nhạc cụ, đồ ngoài trời), `air.py` (tiếng nền), `song.py` (nhạc sảnh). Chạy trong một thư mục trống:
 
 ```
 pip install numpy scipy librosa soundfile
