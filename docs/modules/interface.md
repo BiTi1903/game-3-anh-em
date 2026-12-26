@@ -1,0 +1,55 @@
+# Giao diện chung
+
+Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
+
+Đối chiếu tới commit `027aefe`.
+
+## Thứ tự CSS
+- Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
+- Tệp CSS mới phải thêm vào `index.html`. Tên chỉ dùng chữ thường, số, dấu chấm, gạch ngang và nằm thẳng trong `public/`, vì build đọc theo mẫu đó.
+- `panels.css`, `layout.css` nạp cuối và nói lời cuối về bảng và khoảng cách. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
+- Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
+
+## Quy ước
+- Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).
+- Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.
+- Nút tối thiểu 44px (`--tap`). Vàng là việc chính lúc này, xanh nhạt là việc khác.
+- Icon nét dùng `glyph()`, tài nguyên dùng `amount()` để có cả hình lẫn chữ cho trình đọc màn hình.
+- Số viết bằng `money`, `decimal`, `brief` trong `format.js`.
+- Cửa sổ đóng khi chạm ra ngoài, trừ khi có `data-hold`.
+- Không dùng lookbehind trong regex, iOS dưới 16.4 sẽ không mở được game.
+
+## Kiểm thử
+`node --test tests/pixel-ui.test.mjs tests/look.test.mjs tests/safari.test.mjs`. Xem ảnh ở 320×568, 390×844, 568×320, 844×390 và 1366×768. `npm run test:ui:all` đi hết các màn nhưng lâu, chỉ chạy khi cần.
+
+## Tệp
+
+<!-- tệp -->
+| Tệp | Việc | Xuất ra |
+| --- | --- | --- |
+| `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
+| `public/desktop.css` | Máy tính và máy bảng lớn |  |
+| `public/format.js` | Cách viết số kiểu Việt | `money` `decimal` `brief` |
+| `public/grade-name.js` | Tên có màu theo phẩm | `gradeName` |
+| `public/island-theme.css` | Màu giấy và nhãn, nạp sau |  |
+| `public/island.css` | Thẻ tài khoản, chọn vườn mê cung và nhiều phần nhỏ |  |
+| `public/island3d.css` ~400 | Chỉnh thêm cho nhiều màn, nạp sau |  |
+| `public/islands.css` ~500 | Khung chung của ba đảo: thanh đầu, thanh dưới, dụng cụ |  |
+| `public/layout.css` | Khoảng cách chung, nạp cuối cùng |  |
+| `public/mobile.css` | Vùng an toàn của điện thoại |  |
+| `public/panels.css` ~400 | Ngôn ngữ chung của mọi bảng |  |
+| `public/polish.css` ~300 | Chỉnh cuộn và nút chính của các bảng |  |
+| `public/resources.js` | Hình và chữ của sao, ngọc, cám, hạt | `unseen` `amount` `withIcons` `writeLine` `giftIcon` |
+| `public/scene-ui.js` | Bộ icon nét, đóng bảng, chạm nhận quà | `glyph` `dismissSheet` `rewardTap` |
+| `public/spell-shapes.js` | Hình ánh sáng dùng chung cho Pet và cá | `noise` `signs` `bits` `kinds` |
+| `public/storybook.css` | Màu giấy và nền trời |  |
+| `public/studio.css` | Máy ảnh, bếp, nhiều màn khác |  |
+| `public/style.css` | Chữ, nút, cửa sổ cơ bản |  |
+| `public/symbols.js` | Hình minh họa nhỏ | `symbol` |
+| `public/theme.css` | Biến màu `--ui-*`, nạp đầu tiên |  |
+| `public/touch.css` ~800 | Cỡ chạm tối thiểu, màu phẩm |  |
+| `scripts/titan_vietnamese.py` | Thêm dấu tiếng Việt cho phông Titan One |  |
+| `scripts/check-ui.mjs` ~800 | Trình duyệt: đi hết các màn, chạy lâu |  |
+| `tests/pixel-ui.test.mjs` | Cỡ chữ, tên đảo, cách đọc giờ |  |
+| `tests/safari.test.mjs` | Mã chạy được trên Safari cũ |  |
+<!-- hết tệp -->

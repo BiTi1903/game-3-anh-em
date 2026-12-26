@@ -10,6 +10,8 @@
     "test:all": "node --test tests/*.test.mjs",
     "autopush": "git config --local core.hooksPath .githooks",
     "build:github": "node scripts/build-github.mjs",
+    "docs": "node scripts/codemap.mjs",
+    "prelint": "npm run --silent docs",
     "lint": "eslint public worker admin server.mjs scripts/admin-device.mjs",
     "verify": "npm run lint && npm test && npm run build && npm run build:github && npm run test:ui && npm run worker:check",
     "deploy": "gh workflow run release.yml --repo BiTi1903/game-3-anh-em --ref main",

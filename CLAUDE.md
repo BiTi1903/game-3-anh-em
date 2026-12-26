@@ -1,0 +1,3 @@
+@AGENTS.md
+@CODEMAP.md
+@CURRENT.md
