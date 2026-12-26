@@ -5,6 +5,7 @@
 Đối chiếu tới commit `78fa3ed`.
 
 ## Luồng chính
+- Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
 - Trong Bạn bè, nút Tele mở Tổ Ấm qua `openSide` với `spot.tele` là mã công khai. Giữ màn tải cho đến khi biết điểm đến. Nút Ghé thăm vẫn mở vườn.
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Khi sảnh báo `mailStamp` mới, gọi `mailBadge` để cập nhật chấm đỏ và dải chữ, kể cả trong trận. Đọc thư, mở lại game hoặc có mạng trở lại cũng làm mới. Mốc 90 giây chỉ dùng để kiểm tra lại khi không có tin mới. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.

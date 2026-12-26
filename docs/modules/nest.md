@@ -5,6 +5,10 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 Đối chiếu tới commit `9136df1`.
 
 ## Luồng chính
+- Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
+- Khi dạo chơi ở Tổng quát, `streetBox` là biên của các nhà đã nạp và cầu nối. Nút định vị gọi `locate()` để ngắm nhân vật, giữ hướng nhìn và vị trí đang đứng. Xây nhà gom mẫu vào nút chọn mẫu, thêm góc nhìn trong nút mắt.
+- Giường tầng phân biệt độ cao hai đệm. Ghế dài chọn chỗ gần điểm chạm. Xe chỉ có một người lái, khách đi cùng bám theo xe đang hiển thị và xuống ở nhà hiện tại khi người lái đi qua cầu hoặc rời đi. Bập bênh và mâm xoay nhường chỗ Pet cho bạn.
+- Hai bộ Kho báu Liên Hoa Lưu Ly và Đền Tinh Tú mặc định mở ở cấp nhà 11 và 13. Mỗi bộ có bảy mục tiêu, món thứ tám là quà. Chỉnh trong `nest.sets`, `nest.rare`. Dựng lại hai kệ và ảnh bìa bằng `node scripts/build-nest-art.mjs lien tinhvan set-lien set-tinhvan`.
 - Tham số `picture` của `cover()` là đường dẫn ảnh tương đối đầy đủ. Mặc định `art/nest-house.webp`, Danh Vọng dùng `app/laurels.webp`.
 - Tổ Ấm dùng chung `user.coins` và `user.gems` với sảnh. Sau giao dịch sửa ví trong hồ sơ rồi cập nhật `bar()`. Khi về sảnh, `syncHeader()` đọc lại số dư đã thay đổi. Kiểm thử trong `scripts/check-nest.mjs` so sánh trực tiếp hai màn với bản lưu.
 - Nút Tổ Ấm ở sảnh mở `cover()` của `nest-loading.js` ngay lập tức, rồi `openTable` trong `nest.js` dựng nhà phía sau.
@@ -46,6 +50,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
+- Trường `it` của phiên trực tuyến có thể thêm phần tử thứ sáu là chỉ số chỗ tính từ 0. Máy chủ xét cùng nhà, tầng, mã món và vị trí ban đầu. Khi hai người chọn cùng chỗ, trả về chỉ số còn trống hoặc -1. Người dùng bản cũ chiếm chỗ 0. Chỗ chỉ tồn tại theo tư thế hiện tại, không ghi vào bản lưu.
+- Chỗ ngồi và hướng từng mẫu trong `nest-seats.js` dùng tọa độ cục bộ. Đổi hình học cần chỉnh đồng thời mốc tựa, độ cao và `driverFit` ở `nest-play.js`. Mọi máy dùng cùng kích thước và khớp ghế vào phần đang chuyển động. Chỉ người lái được đổi chỗ đậu.
+- Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
 - `.nsWho` là ảnh đại diện trong danh sách bạn, `.nsKinds` là thanh Khách quen và Khách quý. Đừng dùng chung một lớp.
 - Mọi nhà dùng chung một Durable Object tên `nest-street`. Tên, trang phục, Pet lấy từ bản lưu trên máy chủ, không lấy từ trang. Vị trí không ghi vào D1.
 - Tư thế là một dãy số, thứ tự ghi ở đầu `nest-company.js`. Đổi thứ tự hay số khớp thì bản cũ và bản mới không hiểu nhau, `usable` phải bỏ qua dãy lạ.
@@ -128,7 +135,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-street.js` | Cầu và đảo nhà bạn hai bên | `crossing` `planks` `bridge` `mapBox` `joined` `street` |
 | `public/nest-taps.js` | Mọi nút của Tổ Ấm theo thuộc tính data | `nestTaps` |
 | `public/nest-touch.js` | Chạm, kéo, phím trên hình ngôi nhà và việc mỗi thao tác mở ra | `nestTouch` |
-| `public/nest-treasure.js` | Mười bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
+| `public/nest-treasure.js` | Các bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-view.js` ~400 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `listOf` `tabRow` và 36 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |

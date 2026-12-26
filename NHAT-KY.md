@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Góc nhìn, đồ tương tác, Kho báu và Tele (đẩy thẳng main, không qua PR)
+
+- Tổng quát thu nhỏ xem được các nhà đã tải và có nút quay lại nhân vật. Trang trí căn theo món, mở đúng khu vực, giữ góc rộng khi nối rào và tránh vật chắn. Xây nhà gọn bảng mẫu và góc nhìn.
+- Chọn vị trí theo mô hình và kích thước, có kiểm tra chỗ cùng nhà, tầng, món và vị trí khi bấm đồng thời. Tách đệm giường tầng, chỗ ngồi, ghế lái và khách đi cùng. Sửa xích đu, cầu trượt, bập bênh, mâm xoay, bổ sung hoạt động phòng tắm và tách đường bơi.
+- Liên Hoa Lưu Ly và Đền Tinh Tú có 16 mẫu mới, gồm hai quà đủ bộ. Năm hiệu ứng Tele mới, sửa trục sáng, vòng hoàng đạo màu trắng trong. Nền mở ứng dụng Android và biểu tượng vector mới ở mã nguồn.
+- Đã thử bằng hồ sơ cục bộ, mô phỏng nhiều kết nối, kiểm tra giao diện dọc và ngang, lint và build GitHub. Chưa thử hết mọi phối cảnh, cỡ đồ, số người trên điện thoại thật và đường truyền di động. Chỉ kiểm tra bản Android ký thử, giữ APK phát hành 3.5.1.
+
 ## 27/12/2026 · Nút thoát các trò, hàng nút Bếp và nút gần cầu (PR 93)
 
 - Theo trang 9 và 11 của báo cáo giao diện. Nút rời trò cùng một mũi tên và ghi nơi về: Về sảnh ở Cờ caro, Tìm màu, Mê cung, Bếp, và Chọn trò ở Bida, Tiến lên. Bảng tạm dừng của Đấu súng, Bom Hoa ghi Về sảnh, Vườn Hộ Vệ ghi Về bản đồ.

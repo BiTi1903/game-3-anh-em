@@ -296,7 +296,7 @@ export function playground(host){
    const k=u*2.9,h=Math.abs(Math.sin(k)),n=Math.floor(k/pi),spin=n%3===2?(k/pi-n)*tau:0;beat(n,'bounce');
    place(it,.1*Math.sin(u),.64+h*(.55+.25*(n%3)),.1*Math.cos(u),spin);limbs(hero.actor,{hip:n%3===1?both(-1.2*h):both(0),knee:n%3===1?both(1.4*h):both(.3*(1-h)),wide:n%3===0?.1+.5*h:.1,arm:both(-.3-2.3*h),out:.2+.4*h})
   }else if(a.do==='slide'||a.do==='climb'){
-   const list=a.do==='slide'?slideRun:climbRun,p=along(list,a.do==='slide'?u%5.8:u),c=Math.sin(u*9)*.5;if(a.do==='slide'&&p.how==='slip')beat(Math.floor(u/5.8),'slide');
+   const list=a.do==='slide'?slideRun:climbRun,p=along(list,a.do==='slide'?u%slideRun.at(-1)[0]:u),c=Math.sin(u*9)*.5;if(a.do==='slide'&&p.how==='slip')beat(Math.floor(u/slideRun.at(-1)[0]),'slide');
    if(p.how==='climb'){place(it,p.x,p.y,p.z,a.do==='climb'?pi:0);limbs(hero.actor,{hip:[-.5-c,-.5+c],knee:[.7+c,.7-c],arm:[-1.9+c,-1.9-c],out:.05})}
    else if(p.how==='sit'||p.how==='slip'||p.how==='land'){
     const sitting=p.how==='sit'?soft(p.u):p.how==='land'?1-soft(p.u):1,lean=p.how==='sit'?0:sitting;

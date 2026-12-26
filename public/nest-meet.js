@@ -35,7 +35,7 @@ export function nestMeet(app){
    if(d.seat<0||play.kind==='ride'){
     if(play.kind)ui.outing.off();else ui.scene.stand(ui.scene.ways().reach(play.it.f,play.it.x,play.it.z));
     toast('Chỗ này đã có bạn dùng. Chọn chỗ khác nhé!')
-   }else if(!play.kind)ui.scene.rest(play.it,d.seat);
+   }else if(!play.kind)ui.scene.rest(play.it,d.seat,true);
    else play.seat=d.seat;
    told='';place='';return
   }

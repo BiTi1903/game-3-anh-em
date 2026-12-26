@@ -251,7 +251,7 @@ rock|Hòn non bộ|vuon|1.1|.8|.8|150|7|2|f|viet|art|
 mailbox|Thùng thư|vuon|.35|.4|1.15|60|4|1|f|keo|store|
 bicycle|Xe đạp|xe|.55|1.6|1|230|10|2|f|hien|play|
 car|Xe hơi mini|xe|1.4|2.5|1.35|3000|64|9|f|keo|play|
-slide|Cầu trượt|vuon|.9|2.2|1.6|460|16|3|f|keo|play|
+slide|Cầu trượt|vuon|.9|2.2|2.36|460|16|3|f|keo|play|
 trampoline|Bạt nhún|vuon|2|2|.7|620|20|4|f|keo|play|
 sandbox|Hố cát|vuon|1.6|1.6|.3|180|8|2|f|keo|play|
 hoop|Cột bóng rổ|vuon|1.1|.9|2.6|350|12|3|f|hien|play|

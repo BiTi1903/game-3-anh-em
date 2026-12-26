@@ -72,13 +72,13 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   const {t,x,y,z}=lean(it),ct=Math.cos(t),st=Math.sin(t),half=q.h*k;
   const wall=q.kind==='w',flat=q.kind==='r';
   if(!keepAngle){
-   goal.pitch=wall?.32:flat?1.23:q.kind==='c'?.48:.69;
+   goal.pitch=wall?.32:flat?1.23:q.kind==='c'?.43:.56;
    if(wall||flat||q.kind==='f')goal.yaw+=turn(a+(wall||flat?0:.42)-goal.yaw)
   }
   goal.x=it.x+x-half*st*ca;goal.z=it.z+z+half*st*sa;goal.y=base+it.y+y+half*ct;
   const c=Math.cos(goal.yaw-a),s=Math.sin(goal.yaw-a),up=Math.sin(goal.pitch),out=Math.cos(goal.pitch);
   const scale=Math.tan(lenses.land[w<h?1:0]*Math.PI/360)/h;
-  const across=Math.max(96,w-inset.left-inset.right)*scale*.66,high=Math.max(90,h-inset.top-inset.bottom)*scale*.64;
+  const across=Math.max(96,w-inset.left-inset.right)*scale*.76,high=Math.max(90,h-inset.top-inset.bottom)*scale*.74;
   let dist=4;
   for(const dx of [-q.w*k,q.w*k])for(const dy of [-half,half])for(const dz of [-q.d*k,q.d*k]){
    const u=dx*ct-dy*st,v=dx*st+dy*ct,front=u*s+dz*c,depth=front*out+v*up;

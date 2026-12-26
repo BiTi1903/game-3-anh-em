@@ -19,6 +19,7 @@ import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGro
 import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js';
 import {walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
+import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
 import {playground,gesture,driverFit} from './nest-play.js';
 import {street,mapBox,joined} from './nest-street.js';
@@ -379,11 +380,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function restPoint(it,slot){
   const q=items[it.id],s=it.s/100,a=it.r*Math.PI/180,fit=driverFit(it.id,it.s);
   const [x,z,h=0,face=0]=restSpots(it.id)[slot],ahead=z+(q.lie?.62:q.d*.045);
-  const y=it.y+groundAt(home,it.f,it.x,it.z)+((q.lie||q.seat)+h)*s;
-  return {x:it.x+(x*Math.cos(a)+ahead*Math.sin(a))*s,z:it.z+(ahead*Math.cos(a)-x*Math.sin(a))*s,y:y+(q.lie?.2:-.26)*fit,yaw:a+face,fit}
+  const lean=leanOf(it),level=(q.lie||q.seat)+h,side=x*Math.cos(lean.t)-level*Math.sin(lean.t);
+  const y=it.y+groundAt(home,it.f,it.x,it.z)+lean.y+(level*Math.cos(lean.t)+x*Math.sin(lean.t))*s;
+  return {x:it.x+lean.x+(side*Math.cos(a)+ahead*Math.sin(a))*s,z:it.z+lean.z+(ahead*Math.cos(a)-side*Math.sin(a))*s,y:y+(q.lie?.2:-.26)*fit,yaw:a+face,fit}
  }
- function rest(it,prefer=0){
-  const q=items[it.id],seat=available(it.id,live?crowd.occupied(it):0,prefer);
+ function rest(it,prefer=0,assigned=false){
+  const q=items[it.id],seat=available(it.id,live&&!assigned?crowd.occupied(it):0,prefer);
   if(seat<0){onPlay?.('taken');return false}
   const {x,y,z,yaw,fit}=restPoint(it,seat);
   Object.assign(hero,{path:[],rest:{it,lie:!!q.lie,seat},f:it.f,yaw,x,y,z});
@@ -535,7 +537,25 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // A lamp that hangs between the camera and the player is left out for now.
  let hung=new Set();
  function clearView(){
-  const next=new Set();
+  const next=new Set(),focus=heldId&&bodies.get(heldId)?.userData.it;
+  // Only for a close-up, clear a line from the lens to the selected object.
+  // Reuse the back camera's temporary visibility mask. Never hide the surface
+  // it rests on, the objects it carries, or the neighbours along a fence.
+  if(focus&&Math.hypot(goal.x-focus.x,goal.z-focus.z)<.5&&!isRow(focus)){
+   const cam=camera.position,dx=cam.x-goal.x,dz=cam.z-goal.z,len=dx*dx+dz*dz;
+   const width=Math.min(.48,items[focus.id].w*focus.s/350);
+   if(len>.01)for(const b of bodies.values()){
+    const {it,show}=b.userData;
+    if(!show||it.f!==focus.f||loose.has(it.n))continue;
+    const q=items[it.id],k=it.s/100,top=b.position.y+q.h*k;
+    if(top<goal.y-.12||q.kind==='r')continue;
+    const x=b.position.x-goal.x,z=b.position.z-goal.z,t=(x*dx+z*dz)/len;
+    if(t<=0||t>=1)continue;
+    const height=goal.y+t*(cam.y-goal.y),r=Math.max(q.w,q.d)*k*.46;
+    if(b.position.y>height+width||top<height-width||Math.hypot(x-t*dx,z-t*dz)>r+width)continue;
+    next.add(b)
+   }
+  }
   if(rig.mode==='back'&&hero)for(const b of bodies.values()){
    const {it,show}=b.userData,q=items[it.id];if(!show||q.kind!=='c'||it.n===heldId||it.f!==hero.f)continue;
    const c=camera.position,s=it.s/100,dx=eye.x-c.x,dy=eye.y-c.y,dz=eye.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
@@ -566,7 +586,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const a=hero.actor.a.position;
    return {x:a.x,eyes:a.y+drive.fit*1.08,z:a.z,head,fast,yaw:drive.yaw}
   }
-  return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.f*storey)+.6}
+  return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.rest?Math.max(hero.f*storey,hero.y):hero.f*storey)+.6}
  }
 
  function syncCamera(){

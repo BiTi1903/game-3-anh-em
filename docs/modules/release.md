@@ -6,6 +6,8 @@ Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ �
 
 Worker và máy chủ cục bộ dùng cùng hai gói do `scripts/pack-admin.mjs` tạo cho trang quản trị. Áp dụng migration `0011_game_mail.sql` trước khi phát hành tính năng hộp thư, giữ nguyên các bảng hồ sơ hiện có.
 
+Android dùng `drawable/dawn.xml` và `drawable/star_gate.xml` trước khi WebView tải xong. Android 12 trở lên dùng thêm `values-v31/styles.xml`. Muốn cập nhật lớp này cần ký bản APK mới bằng đúng khóa phát hành. Bản web tự cập nhật riêng.
+
 ## Lệnh
 | Lệnh | Việc |
 | --- | --- |
