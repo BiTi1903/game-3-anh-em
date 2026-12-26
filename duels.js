@@ -1,15 +1,15 @@
-import {turnMs} from './turn-clock.js?v=fa2810515abb';
-import {tableExp} from './experience.js?v=fa2810515abb';
-import {portrait3d} from './doll.js?v=fa2810515abb';
-import {roomHeaders,offline} from './profile.js?v=fa2810515abb';
-import {side,winningLine} from './caro.js?v=fa2810515abb';
-import {mazeLevels} from './arena-config.js?v=fa2810515abb';
-import {aquarium} from './aquarium.js?v=fa2810515abb';
-import {petLevel} from './farm.js?v=fa2810515abb';
-import {places} from './places.js?v=fa2810515abb';
-import {money,decimal} from './format.js?v=fa2810515abb';
-import {kickButton,sure} from './kick.js?v=fa2810515abb';
-import {wayOut} from './art.js?v=fa2810515abb';
+import {turnMs} from './turn-clock.js?v=c5b77c5dffd3';
+import {tableExp} from './experience.js?v=c5b77c5dffd3';
+import {portrait3d} from './doll.js?v=c5b77c5dffd3';
+import {roomHeaders,offline} from './profile.js?v=c5b77c5dffd3';
+import {side,winningLine} from './caro.js?v=c5b77c5dffd3';
+import {mazeLevels} from './arena-config.js?v=c5b77c5dffd3';
+import {aquarium} from './aquarium.js?v=c5b77c5dffd3';
+import {petLevel} from './farm.js?v=c5b77c5dffd3';
+import {places} from './places.js?v=c5b77c5dffd3';
+import {money,decimal} from './format.js?v=c5b77c5dffd3';
+import {kickButton,sure} from './kick.js?v=c5b77c5dffd3';
+import {wayOut} from './art.js?v=c5b77c5dffd3';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];

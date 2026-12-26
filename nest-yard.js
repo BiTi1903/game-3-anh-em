@@ -1,13 +1,13 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=fa2810515abb';
-import {petNames} from './pet-names.js?v=fa2810515abb';
-import {nestPay} from './nest-data.js?v=fa2810515abb';
-import {trouble} from './nest-hands.js?v=fa2810515abb';
-import * as view from './nest-view.js?v=fa2810515abb';
-import {money} from './nest-view.js?v=fa2810515abb';
-import {plays,spells} from './nest-spells.js?v=fa2810515abb';
-import {partOf} from './nest-weather.js?v=fa2810515abb';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=fa2810515abb';
+import {gameDate} from './clock.js?v=c5b77c5dffd3';
+import {petNames} from './pet-names.js?v=c5b77c5dffd3';
+import {nestPay} from './nest-data.js?v=c5b77c5dffd3';
+import {trouble} from './nest-hands.js?v=c5b77c5dffd3';
+import * as view from './nest-view.js?v=c5b77c5dffd3';
+import {money} from './nest-view.js?v=c5b77c5dffd3';
+import {plays,spells} from './nest-spells.js?v=c5b77c5dffd3';
+import {partOf} from './nest-weather.js?v=c5b77c5dffd3';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=c5b77c5dffd3';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
@@ -20,6 +20,7 @@ export function nestYard(app){
  // The sky has changed by itself, or thunder follows its light.
  function skied(at){
   if(at==='thunder'){if(!ui.sheetName)setTimeout(()=>{if(ui.alive&&!document.hidden)tone('nest:thunder')},500+Math.random()*1000);return}
+  if(at==='dragon'||at==='whale'){if(!ui.sheetName&&!document.hidden)tone('nest:'+at);return}
   if(ui.alive&&ui.home){skyline();side();seasons();visitor()}
  }
  // The corner of the season, and in the player's own yard the things of today.

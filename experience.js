@@ -1,8 +1,8 @@
-import {numbers} from './numbers.js?v=fa2810515abb';
-import {petGrade} from './pet-traits.js?v=fa2810515abb';
-import {neededRank} from './aquarium.js?v=fa2810515abb';
-import {requests,trade} from './farm-numbers.js?v=fa2810515abb';
-import {payRate} from './battle-rewards.js?v=fa2810515abb';
+import {numbers} from './numbers.js?v=c5b77c5dffd3';
+import {petGrade} from './pet-traits.js?v=c5b77c5dffd3';
+import {neededRank} from './aquarium.js?v=c5b77c5dffd3';
+import {requests,trade} from './farm-numbers.js?v=c5b77c5dffd3';
+import {payRate} from './battle-rewards.js?v=c5b77c5dffd3';
 
 // One character level for the whole game. The first levels come quickly. From
 // level 15 on, each level takes 100 EXP. No level needs more EXP than under the

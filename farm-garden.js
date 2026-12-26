@@ -1,20 +1,20 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=fa2810515abb';
-import {paintPlots} from './garden-plots.js?v=fa2810515abb';
-import {serverNow} from './clock.js?v=fa2810515abb';
-import {amount as resource,withIcons} from './resources.js?v=fa2810515abb';
-import {versus,versusRows} from './versus.js?v=fa2810515abb';
+import {button,time} from './farm-controls.js?v=c5b77c5dffd3';
+import {paintPlots} from './garden-plots.js?v=c5b77c5dffd3';
+import {serverNow} from './clock.js?v=c5b77c5dffd3';
+import {amount as resource,withIcons} from './resources.js?v=c5b77c5dffd3';
+import {versus,versusRows} from './versus.js?v=c5b77c5dffd3';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=fa2810515abb';
-import {pinned} from './garden-guide.js?v=fa2810515abb';
-import {gardenGestures} from './garden-view.js?v=fa2810515abb';
-import {glyph} from './scene-ui.js?v=fa2810515abb';
-import {landmark} from './orchard.js?v=fa2810515abb';
-import {potStyle} from './planters.js?v=fa2810515abb';
-import {art,farmIcon} from './farm-art.js?v=fa2810515abb';
-import {comma,icon} from './farm-shared.js?v=fa2810515abb';
+} from './farm.js?v=c5b77c5dffd3';
+import {pinned} from './garden-guide.js?v=c5b77c5dffd3';
+import {gardenGestures} from './garden-view.js?v=c5b77c5dffd3';
+import {glyph} from './scene-ui.js?v=c5b77c5dffd3';
+import {landmark} from './orchard.js?v=c5b77c5dffd3';
+import {potStyle} from './planters.js?v=c5b77c5dffd3';
+import {art,farmIcon} from './farm-art.js?v=c5b77c5dffd3';
+import {comma,icon} from './farm-shared.js?v=c5b77c5dffd3';
 
 export function farmGarden(app){
  const {

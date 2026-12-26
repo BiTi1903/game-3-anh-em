@@ -1,30 +1,30 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=fa2810515abb';
-import * as T from './three.module.min.js?v=fa2810515abb';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=fa2810515abb';
-import {frameBudget} from './frame-budget.js?v=fa2810515abb';
-import {animatePet,petAction,petBounds} from './pets.js?v=fa2810515abb';
-import {studio} from './models.js?v=fa2810515abb';
-import {gait} from './locomotion.js?v=fa2810515abb';
-import {items,openings,roofs} from './nest-data.js?v=fa2810515abb';
-import {model,forget} from './nest-models.js?v=fa2810515abb';
-import {paints,lamps,outside,bright,person} from './nest-paint.js?v=fa2810515abb';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=fa2810515abb';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=fa2810515abb';
-import {magic} from './nest-magic.js?v=fa2810515abb';
-import {lightField,adorn} from './nest-lights.js?v=fa2810515abb';
-import {spells,plays,cheers} from './nest-spells.js?v=fa2810515abb';
-import {loadClay} from './nest-sculpt.js?v=fa2810515abb';
-import {forgetSkins,texture} from './nest-skins.js?v=fa2810515abb';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=fa2810515abb';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js?v=fa2810515abb';
-import {walkways} from './nest-walk.js?v=fa2810515abb';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=fa2810515abb';
-import {isRow} from './nest-rows.js?v=fa2810515abb';
-import {restSpots,available} from './nest-seats.js?v=fa2810515abb';
-import {playground,gesture,driverFit} from './nest-play.js?v=fa2810515abb';
-import {street,mapBox,joined} from './nest-street.js?v=fa2810515abb';
-import {company,poseOf} from './nest-company.js?v=fa2810515abb';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=fa2810515abb';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=c5b77c5dffd3';
+import * as T from './three.module.min.js?v=c5b77c5dffd3';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=c5b77c5dffd3';
+import {frameBudget} from './frame-budget.js?v=c5b77c5dffd3';
+import {animatePet,petAction,petBounds} from './pets.js?v=c5b77c5dffd3';
+import {studio} from './models.js?v=c5b77c5dffd3';
+import {gait} from './locomotion.js?v=c5b77c5dffd3';
+import {items,openings,roofs} from './nest-data.js?v=c5b77c5dffd3';
+import {model,forget} from './nest-models.js?v=c5b77c5dffd3';
+import {paints,lamps,outside,bright,person} from './nest-paint.js?v=c5b77c5dffd3';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=c5b77c5dffd3';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=c5b77c5dffd3';
+import {magic} from './nest-magic.js?v=c5b77c5dffd3';
+import {lightField,adorn} from './nest-lights.js?v=c5b77c5dffd3';
+import {spells,plays,cheers} from './nest-spells.js?v=c5b77c5dffd3';
+import {loadClay} from './nest-sculpt.js?v=c5b77c5dffd3';
+import {forgetSkins,texture} from './nest-skins.js?v=c5b77c5dffd3';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=c5b77c5dffd3';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js?v=c5b77c5dffd3';
+import {walkways} from './nest-walk.js?v=c5b77c5dffd3';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=c5b77c5dffd3';
+import {isRow} from './nest-rows.js?v=c5b77c5dffd3';
+import {restSpots,available} from './nest-seats.js?v=c5b77c5dffd3';
+import {playground,gesture,driverFit} from './nest-play.js?v=c5b77c5dffd3';
+import {street,mapBox,joined} from './nest-street.js?v=c5b77c5dffd3';
+import {company,poseOf} from './nest-company.js?v=c5b77c5dffd3';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=c5b77c5dffd3';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -178,7 +178,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home)stale.add('season');onSky?.(at)},
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
   changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
  let laid=-1;
@@ -636,7 +636,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Everything the first picture needs, while a loading screen is up. The
   // graphics chip gets its programs without holding the page.
   async prepare(rest){
-   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);if(!alive)return;
+   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);await air.ready();if(!alive)return;
    rig.settle(Infinity);lean(1);resize();fit(W,H);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
@@ -652,7 +652,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:kind=>{air.fly(kind);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){

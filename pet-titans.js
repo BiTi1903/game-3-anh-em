@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=fa2810515abb';
-import {arc} from './pet-look.js?v=fa2810515abb';
-import {flick} from './pet-motion.js?v=fa2810515abb';
+import * as T from './three.module.min.js?v=c5b77c5dffd3';
+import {arc} from './pet-look.js?v=c5b77c5dffd3';
+import {flick} from './pet-motion.js?v=c5b77c5dffd3';
 
 // Six more companions of the highest rank: a fire dragon, an ice phoenix and
 // four dinosaurs. Unlike the five-coloured guardians each one shines in a light
