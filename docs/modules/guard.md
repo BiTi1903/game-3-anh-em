@@ -2,7 +2,7 @@
 
 Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày, Viễn chinh và vườn vô tận.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `26ac875`.
 
 ## Luồng chính
 - Cổng ở sảnh hoặc Chọn trò mở `openTable` trong `guard.js`. `home()` bản đồ, `prepare()` và `team()` chọn đội, `start()` trận đấu, `album()` sổ tay.
