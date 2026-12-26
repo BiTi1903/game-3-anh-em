@@ -61,6 +61,10 @@ for(const [name,viewport] of Object.entries({portrait,landscape}))
   await tap(p,'.seedTray [data-farm=seed][data-index="0"]');
   await tap(p,'.seedTray [data-farm=dismiss]');
   await p.waitForSelector('.seedTray',{state:'detached'});
+  // A tool with nothing to do says why.
+  assert.equal(await p.getAttribute('.gardenDock [data-farm=collect]','aria-disabled'),'true');
+  await p.locator('.gardenDock [data-farm=collect]').dispatchEvent('click');
+  assert.match(await p.innerText('.farmNotice'),/Chưa có chậu chín/);
   await tap(p,'.gardenDock [data-farm=waterAll]');
   await saved(p,'user.farm.plots.filter(Boolean).length===4&&user.farm.plots.every(p=>!p||p.watered)');
   const food=(await save(p)).farm.food;
@@ -153,8 +157,24 @@ for(const [name,viewport] of Object.entries({narrow:{width:320,height:568},low:l
   await tap(p,'.residents [data-index="1"]');
   assert.match(await p.innerText('.careFacts small'),/^Cấp \d+ · \d+\/\d+ XP/);
   assert.ok(await whole(p,'.careFacts small'));
+  // Each dish shows its picture, and its words stay clear of the button.
+  const dishes=p.locator('.carePanel .petDish');
+  assert.equal(await dishes.count(),2);
+  assert.ok(await dishes.evaluateAll(list=>list.every(b=>{
+   const art=b.querySelector('.illustration').getBoundingClientRect(),range=document.createRange();
+   range.selectNodeContents(b.querySelector('small'));
+   return art.width>=18&&art.height>=18&&range.getBoundingClientRect().right<=b.querySelector('strong').getBoundingClientRect().left+1
+  })));
   await p.evaluate(()=>{for(let i=0;i<4&&document.querySelector('#modal[open]');i++)window.anh3Back()});
   await openIsle(p,'fish');
+  // The four shelves of the shop never share a point.
+  await tap(p,'.bar [data-reef=shop]');
+  assert.ok(await p.locator('.reefShelves button').evaluateAll(list=>list.length===4&&list.every((b,i)=>{
+   const r=b.getBoundingClientRect();
+   return r.width>=60&&r.height>=44&&(!i||list[i-1].getBoundingClientRect().right<=r.left+1)&&
+    [r.left+3,r.right-3].every(x=>document.elementFromPoint(x,r.top+r.height/2)?.closest('button')===b)
+  })));
+  await tap(p,'[data-reef=close]');
   assert.match(await p.innerText('.lagoon .water'),/Sạch \d+%/);
   // The water line lets touches through, so only its box is checked.
   assert.ok(await p.locator('.lagoon .water').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth))

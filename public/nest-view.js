@@ -260,7 +260,7 @@ export function growth(state,score,coins,count){
 // Two lists: the everyday guests, and the hard ones that open rank by rank.
 export function orders(state,{tab,daily,done,user,coins=0,score=0}){
  const vip=tab==='vip',fresh=newJobs(state),dot=k=>fresh.some(i=>isVip(i)===(k==='vip'));
- const tabs='<div class="nsTabs nsWho" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
+ const tabs='<div class="nsTabs nsKinds" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
  return sheet('Đơn của khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
 }
 function regulars(state,daily,done){

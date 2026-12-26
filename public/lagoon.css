@@ -340,7 +340,9 @@
 .lagoon .diveTitle,.lagoon .diveLoot,.lagoon .survey small{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .lagoon .diveTitle{color:var(--tide);font-size:17px;justify-content:space-between}
 #tableGames .lagoon .diveTitle small{background:var(--ui-soft);color:var(--ui-text);border-radius:10px;padding:3px 8px;font-size:12px;margin:0}
-.lagoon .diveLoot{font-size:14px;gap:12px}
+#tableGames .lagoon .seabed button.diveLoot:enabled{justify-content:flex-start;gap:4px 10px;width:100%;min-height:44px;margin:-4px 0;padding:0;border:0;background:none;box-shadow:none;color:var(--ui-text);font:750 14px/1.2 Nunito,sans-serif;text-align:left}
+.lagoon .diveLoot b{margin-right:auto;font-weight:800;font-size:13px;color:var(--ui-text-soft)}
+#tableGames .lagoon .seabed .survey button.diveLoot:enabled{grid-area:auto;grid-column:1/-1;margin:0 0 -6px}
 .lagoon .survey{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;background:var(--ui-chosen);padding:8px 10px;border-radius:13px;font-size:13px}
 .lagoon .survey progress{width:100%;height:7px;accent-color:var(--tide);grid-area:2/1}
 #tableGames .lagoon .survey small{grid-column:1/-1;margin:0;line-height:1.25;font-size:12px;color:var(--ui-text)}

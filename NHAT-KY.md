@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR #PRNUM)
+
+- Tổ Ấm: hai mục Khách quen và Khách quý hiện đủ, chia đôi chiều rộng. Trước đó chúng dùng chung lớp `nsWho` với ảnh đại diện bạn bè nên co còn 40 px.
+- Đảo Pet: nút cho ăn luôn có hình món, kể cả màn 320, 360 px và ngang 568 px. Pet ăn hai món thì hình đứng trước số, chữ không chui dưới nút Ăn.
+- Đảo San Hô: màn ngang hẹp tới 760 px đưa bốn mục cửa hàng xuống hàng riêng, không còn đè nhau 9 px. Lặn biển ghi rõ Quà chuyến lặn và Quà khảo sát, chạm vào hàng quà để xem tên từng món.
+- Đảo Mây: Gieo hết, Tưới hết, Thu nhanh khi chưa dùng được vẫn mờ nhưng chạm vào thì báo lý do.
+- Giữ nguyên thẻ Trứng bí ẩn: nút Mua đã nổi nhất khi chưa có trứng, và tỉ lệ nở nên thấy trước khi trả tiền.
+- Đã kiểm tra lint, build Pages, 82 bài kiểm thử, 41 bài trình duyệt và ảnh ở 320×568, 360×780, 390×844, 568×320, 844×390, 1366×768. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Tele, góc nhìn, xe và cầu Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Chat giữ nguyên vị trí và camera. Ba góc gồm tổng quát, sau lưng chỉ thu phóng và góc thứ nhất vuốt để nhìn. Chuyển công cụ trong nhà giữ giờ và thời tiết.

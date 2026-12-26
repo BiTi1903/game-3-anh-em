@@ -226,8 +226,8 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
 #modal .gardenDock .helperSkillBar b{font:850 14px/18px Nunito,sans-serif}
 #modal .gardenDock .helperSkillBar small{font:650 13px/17px Nunito,sans-serif;color:var(--ink-soft)}
 #modal .gardening .skills button,#modal .skyFarm .isleActions button{border-radius:12px;background:var(--sky);color:var(--text);font:850 13px/16px Nunito,sans-serif}
-#modal .gardening .skills button:disabled{background:var(--off);color:var(--off-ink)}
-#modal .gardening .skills button.gold:enabled{background:var(--go);color:var(--go-ink)}
+#modal .gardening .skills button:is(:disabled,[data-lock]){background:var(--off);color:var(--off-ink)}
+#modal .gardening .skills button.gold:not([data-lock]){background:var(--go);color:var(--go-ink)}
 #modal .gardening .skills .replantOn{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 1.5px var(--chosen-line)}
 @media(orientation:landscape) and (max-height:480px){
  #modal .gardening .skills button{font-size:12px}
@@ -337,7 +337,14 @@ body #modal.farmView .skyFarm .lift button.stepTier{display:grid;place-items:cen
 #modal .skyFarm.atHome .petDishes button strong{flex:none}
 #modal .skyFarm.atHome .carePanel .petDishes button>span{flex:1;overflow:visible}
 @media(max-width:360px),(orientation:landscape) and (max-height:480px) and (max-width:640px){
- #modal .skyFarm.atHome .carePanel .petDishes .illustration{display:none}
+ /* The name of the dish is only spoken, so its picture always stays. */
+ #modal .skyFarm.atHome .carePanel .petDishes .illustration{width:24px;height:24px}
+ /* Two dishes side by side: the picture stands before its number, the gain below. */
+ #modal .skyFarm.atHome .carePanel .petDish:not(:only-child){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 3px;align-content:center;align-items:center;justify-items:start}
+ #modal .skyFarm.atHome .carePanel .petDish:not(:only-child)>span{display:contents}
+ #modal .skyFarm.atHome .carePanel .petDish:not(:only-child) .illustration{width:20px;height:20px}
+ #modal .skyFarm.atHome .carePanel .petDish:not(:only-child) small{grid-area:2/1/3/3;margin:0;letter-spacing:-.03em}
+ #modal .skyFarm.atHome .carePanel .petDish:not(:only-child)>strong{grid-area:1/3/3/4;min-width:38px;padding-inline:3px}
  #modal .skyFarm.atHome .carePanel .careFacts small{letter-spacing:-.03em;white-space:nowrap}
 }
 
